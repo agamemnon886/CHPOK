@@ -41,6 +41,9 @@
  * kernel/core/error_arinc.c is moved here; the enum types are named with _e:
  * pok_ret_e (was pok_ret_t); the Doxygen comment of the file is removed (header
  * files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-18: pok_thread_emit_os_error() is
+ * declared.
  */
 
 #ifndef POK_CORE_ERROR_ARINC_H
@@ -276,6 +279,12 @@ void pok_thread_emit_deadline_missed(pok_thread_t* thread);
  * should be stopped (or restarted).
  */
 void pok_thread_emit_deadline_oor(pok_thread_t* thread);
+
+/*
+ * Reports data of the partition that a check of the kernel refuses: an
+ * illegal request of a thread.
+ */
+void pok_thread_emit_os_error(pok_thread_t* thread);
 
 /** \endcond */
 

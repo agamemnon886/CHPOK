@@ -17,6 +17,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the value of POK_BLOWFISH_KEY
+ * has a space after each comma and spans two lines, so that the
+ * documentation can break it (the same tokens).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -51,7 +54,8 @@ void pok_protocols_blowfish_unmarshall (void* crypted_data, size_t crypted_size,
  * The key of the blowfish protocol (16 bytes); the configuration may define its
  * own.
  */
-#define POK_BLOWFISH_KEY {0x01,0x23,0x45,0x67,0x89,0xab,0xcd,0xef,0xf0,0xe1,0xd2,0xc3,0xb4,0xa5,0x96,0x87}
+#define POK_BLOWFISH_KEY {0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, \
+                          0xf0, 0xe1, 0xd2, 0xc3, 0xb4, 0xa5, 0x96, 0x87}
 #endif
 
 #ifndef POK_BLOWFISH_INIT

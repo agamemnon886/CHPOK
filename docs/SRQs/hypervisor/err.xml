@@ -53,18 +53,18 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMIO_MMIO_ABORT_02
-        HLR_VCPU_HV_REPORT_STATE_01
-        HLR_VCPU_REPORT_FETCH_01
-        HLR_VCPU_HANDLE_SYNC_03
-        HLR_VCPU_HANDLE_EXIT_02
-        HLR_VCPU_HV_ARCH_VCPU_RUN_03
-        HLR_SVM_HANDLE_HLT_02
-        HLR_SVM_HANDLE_IO_02
-        HLR_SVM_REPORT_STATE_01
-        HLR_SVM_HANDLE_EXIT_02
-        HLR_SVM_HV_ARCH_VCPU_RUN_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMIO_MMIO_ABORT_02
+        HLRQ_VCPU_HV_REPORT_STATE_01
+        HLRQ_VCPU_REPORT_FETCH_01
+        HLRQ_VCPU_HANDLE_SYNC_03
+        HLRQ_VCPU_HANDLE_EXIT_02
+        HLRQ_VCPU_HV_ARCH_VCPU_RUN_03
+        HLRQ_SVM_HANDLE_HLT_02
+        HLRQ_SVM_HANDLE_IO_02
+        HLRQ_SVM_REPORT_STATE_01
+        HLRQ_SVM_HANDLE_EXIT_02
+        HLRQ_SVM_HV_ARCH_VCPU_RUN_03</para>
     </formalpara>
   </section>
 
@@ -81,9 +81,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HV_ARCH_VCPU_RUN_03
-        HLR_SVM_HV_ARCH_VCPU_RUN_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HV_ARCH_VCPU_RUN_03
+        HLRQ_SVM_HV_ARCH_VCPU_RUN_03</para>
     </formalpara>
   </section>
 
@@ -100,17 +100,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_VM_LOAD_02
-        HLR_MAIN_ARM64_HV_ARCH_CPU_ID_01
-        HLR_MAIN_ARM64_HV_HALT_FOREVER_01
-        HLR_MAIN_HV_EL2_EXCEPTION_01
-        HLR_CONSOLE_HV_FATAL_01
-        HLR_IDT_READ_CR2_01
-        HLR_IDT_HV_INTERRUPT_02
-        HLR_MAIN_X86_64_HV_HALT_FOREVER_01
-        HLR_MAIN_X86_64_HV_ARCH_CPU_ID_01
-        HLR_MULTIBOOT_VM_LOAD_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_VM_LOAD_02
+        HLRQ_MAIN_ARM64_HV_ARCH_CPU_ID_01
+        HLRQ_MAIN_ARM64_HV_HALT_FOREVER_01
+        HLRQ_MAIN_HV_EL2_EXCEPTION_01
+        HLRQ_CONSOLE_HV_FATAL_01
+        HLRQ_IDT_READ_CR2_01
+        HLRQ_IDT_HV_INTERRUPT_02
+        HLRQ_MAIN_X86_64_HV_HALT_FOREVER_01
+        HLRQ_MAIN_X86_64_HV_ARCH_CPU_ID_01
+        HLRQ_MULTIBOOT_VM_LOAD_02</para>
     </formalpara>
   </section>
 
@@ -129,11 +129,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_PRINT_PORT_HINT_01
-        HLR_LOAD_SETUP_UART_02
-        HLR_MAIN_FIND_SERIAL_PORTS_02
-        HLR_UART_HV_UART_PRESENT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_PRINT_PORT_HINT_01
+        HLRQ_LOAD_SETUP_UART_02
+        HLRQ_MAIN_FIND_SERIAL_PORTS_02
+        HLRQ_UART_HV_UART_PRESENT_01
+        HLRQ_UART_HV_UART_PRESENT_02</para>
     </formalpara>
   </section>
 </chapter>

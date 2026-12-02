@@ -47,7 +47,7 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>
@@ -67,9 +67,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_CHECK_GIC_01
-        HLR_SVM_SVM_SUPPORTED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_CHECK_GIC_01
+        HLRQ_SVM_SVM_SUPPORTED_01</para>
     </formalpara>
   </section>
 
@@ -87,7 +87,7 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>
@@ -107,7 +107,7 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>
@@ -127,7 +127,7 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>
@@ -146,7 +146,7 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>

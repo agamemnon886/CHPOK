@@ -45,6 +45,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_partition_mode_e (was pok_partition_mode_t), pok_ret_e (was pok_ret_t);
  * the Doxygen comment of the file is removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-18: the macro assert_os() is removed:
+ * the checks that it made are made by the code, which reports an illegal
+ * request.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -354,30 +358,5 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t *lock_level);
 pok_ret_e pok_current_partition_dec_lock_level(int32_t *lock_level);
 
 /** \endcond */
-
-
-/*
- * Raise error about inconsistent state of OS.
- * 
- * User space may modify part of OS state directly writting some memory
- * cells. This is faster than syscalls, but may lead to inconsistent state
- * of OS. When kernel code detects inconsistency, it should call this function.
- */
-// TODO: this should raise partition-level error.
-
-/**
- * @macroname `assert_os`
- *
- * @description
- * Checks a condition on data that the partition may have changed (shared with
- * user space): stops the kernel if it is false (assert()). TODO: this should
- * raise partition-level error.
- *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `expr` | The condition. |
- */
-#define assert_os(expr) assert(expr)
 
 #endif /* !POK_PARTITION_ARINC_H */

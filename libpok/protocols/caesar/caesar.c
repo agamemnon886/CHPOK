@@ -19,6 +19,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
+ * None.: they are compiled only with POK_NEEDS_PROTOCOLS_CAESAR, which no
+ * configuration defines.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -68,12 +71,7 @@
  * @llr
  *
  * @design
- * 1. Set `uncrypted` to `(uint8_t*) uncrypted_data`.
- * 2. Set `crypted` to `(uint8_t*) crypted_data`.
- * 3. Set `tmp` to `0`; then while `tmp` is less than `uncrypted_size`, repeat
- *    (after each pass: increment `tmp`):
- *    1. Set `crypted[tmp]` to `(uncrypted[tmp] + 4) % 255`.
- * 4. Set `*crypted_size` to `uncrypted_size`.
+ * None.
  *
  * @calls
  * None.
@@ -126,12 +124,7 @@ void pok_protocols_caesar_marshall (void* uncrypted_data, pok_size_t uncrypted_s
  * @llr
  *
  * @design
- * 1. Set `uncrypted` to `(uint8_t*) uncrypted_data`.
- * 2. Set `crypted` to `(uint8_t*) crypted_data`.
- * 3. Set `tmp` to `0`; then while `tmp` is less than `crypted_size`, repeat
- *    (after each pass: increment `tmp`):
- *    1. Set `uncrypted[tmp]` to `(crypted[tmp] - 4) % 255`.
- * 4. Set `*uncrypted_size` to `crypted_size`.
+ * None.
  *
  * @calls
  * None.

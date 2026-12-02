@@ -19,6 +19,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
+ * None.: they are compiled only with POK_NEEDS_PROTOCOLS_DES, which no
+ * configuration defines.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -65,9 +68,7 @@ int pok_protocols_des_is_init = 0;
  * @llr
  *
  * @design
- * 1. If `pok_protocols_des_is_init` is equal to `1`:
- *    1. Return.
- * 2. Set `pok_protocols_des_is_init` to `1`.
+ * None.
  *
  * @calls
  * None.
@@ -114,14 +115,7 @@ void pok_protocols_des_init ()
  * @llr
  *
  * @design
- * 1. Call `DES_set_key_checked()` with the arguments the address of `cbc_key`
- *    and the address of `schedule`.
- * 2. Call `memcpy()` with the arguments `ivec`, `initVector` and
- *    `sizeof(initVector)`.
- * 3. Call `DES_ncbc_encrypt()` with the arguments `uncrypted_data`,
- *    `crypted_data`, `uncrypted_size`, the address of `schedule`, the address
- *    of `ivec` and `DES_ENCRYPT`.
- * 4. Set `*crypted_size` to `8`.
+ * None.
  *
  * @calls
  * - `DES_set_key_checked()`
@@ -173,14 +167,7 @@ void pok_protocols_des_marshall (void* uncrypted_data, pok_size_t uncrypted_size
  * @llr
  *
  * @design
- * 1. Call `DES_set_key_checked()` with the arguments the address of `cbc_key`
- *    and the address of `schedule`.
- * 2. Call `memcpy()` with the arguments `ivec`, `initVector` and
- *    `sizeof(initVector)`.
- * 3. Call `DES_ncbc_encrypt()` with the arguments `crypted_data`,
- *    `uncrypted_data`, `crypted_size`, the address of `schedule`, the address
- *    of `ivec` and `DES_DECRYPT`.
- * 4. Set `*uncrypted_size` to `8`.
+ * None.
  *
  * @calls
  * - `DES_set_key_checked()`

@@ -49,21 +49,22 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_FIND_SERIAL_PORTS_01
-        HLR_UART_REG_READ32_01
-        HLR_UART_REG_WRITE32_01
-        HLR_UART_REG_READ8_01
-        HLR_UART_REG_WRITE8_01
-        HLR_UART_ARM64_UART_INIT_01
-        HLR_UART_TX_READY_01
-        HLR_UART_HV_UART_WRITE_01
-        HLR_UART_ARM64_UART_PUTC_01
-        HLR_UART_UART_OUT_01
-        HLR_UART_X86_64_UART_INIT_01
-        HLR_UART_X86_64_UART_PUTC_01
-        HLR_CONSOLE_HV_CONSOLE_INIT_01
-        HLR_CONSOLE_HV_CONSOLE_WRITE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_FIND_SERIAL_PORTS_01
+        HLRQ_UART_REG_READ32_01
+        HLRQ_UART_REG_WRITE32_01
+        HLRQ_UART_REG_READ8_01
+        HLRQ_UART_REG_WRITE8_01
+        HLRQ_UART_ARM64_UART_INIT_01
+        HLRQ_UART_TX_READY_01
+        HLRQ_UART_HV_UART_WRITE_01
+        HLRQ_UART_ARM64_UART_PUTC_01
+        HLRQ_UART_UART_OUT_01
+        HLRQ_UART_X86_64_UART_INIT_01
+        HLRQ_UART_X86_64_UART_PUTC_01
+        HLRQ_CONSOLE_HV_CONSOLE_INIT_01
+        HLRQ_CONSOLE_HV_CONSOLE_WRITE_01
+        HLRQ_UART_TX_READY_02</para>
     </formalpara>
   </section>
 
@@ -81,10 +82,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_UART_HV_UART_WRITE_01
-        HLR_CONSOLE_HV_CONSOLE_INIT_01
-        HLR_CONSOLE_HV_CONSOLE_WRITE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_UART_HV_UART_WRITE_01
+        HLRQ_CONSOLE_HV_CONSOLE_INIT_01
+        HLRQ_CONSOLE_HV_CONSOLE_WRITE_01</para>
     </formalpara>
   </section>
 
@@ -102,13 +103,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONSOLE_HV_CONSOLE_LOCK_01
-        HLR_CONSOLE_HV_CONSOLE_UNLOCK_01
-        HLR_CONSOLE_HV_CONSOLE_WRITE_01
-        HLR_PRINTF_FLUSH_01
-        HLR_PRINTF_BUFFER_PUT_01
-        HLR_PRINTF_HV_PRINTF_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONSOLE_HV_CONSOLE_LOCK_01
+        HLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01
+        HLRQ_CONSOLE_HV_CONSOLE_WRITE_01
+        HLRQ_PRINTF_FLUSH_01
+        HLRQ_PRINTF_BUFFER_PUT_01
+        HLRQ_PRINTF_HV_PRINTF_01</para>
     </formalpara>
   </section>
 
@@ -126,8 +127,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONSOLE_HV_CONSOLE_LOCK_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONSOLE_HV_CONSOLE_LOCK_01</para>
     </formalpara>
   </section>
 
@@ -146,14 +147,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMIO_LOG_UNHANDLED_01
-        HLR_VCPU_HV_REPORT_STATE_01
-        HLR_IOPORT_REPORT_PORT_01
-        HLR_CPUS_HV_CPU_MAIN_03
-        HLR_VM_VM_PRINT_01
-        HLR_SVM_LOG_MSR_01
-        HLR_SVM_REPORT_STATE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMIO_LOG_UNHANDLED_01
+        HLRQ_VCPU_HV_REPORT_STATE_01
+        HLRQ_IOPORT_REPORT_PORT_01
+        HLRQ_CPUS_HV_CPU_MAIN_03
+        HLRQ_VM_VM_PRINT_01
+        HLRQ_SVM_LOG_MSR_01
+        HLRQ_SVM_REPORT_STATE_01</para>
     </formalpara>
   </section>
 
@@ -174,20 +175,24 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_SETUP_UART_01
-        HLR_LOAD_HV_ARCH_VM_INIT_01
-        HLR_UART_HV_UART_IS_PL011_01
-        HLR_UART_HV_UART_WRITE_01
-        HLR_UART_HV_UART_RX_READY_01
-        HLR_UART_HV_UART_READ_01
-        HLR_UART_HV_UART_TX_EMPTY_01
-        HLR_VUART_VUART_RESET_01
-        HLR_VUART_ARM64_VUART_ACCESS_01
-        HLR_IOPORT_IOPM_ALLOW_01
-        HLR_IOPORT_IO_INIT_IOPM_01
-        HLR_IOPORT_SERIAL_ACCESS_01
-        HLR_VUART_X86_64_VUART_ACCESS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_SETUP_UART_01
+        HLRQ_LOAD_HV_ARCH_VM_INIT_01
+        HLRQ_UART_HV_UART_IS_PL011_01
+        HLRQ_UART_HV_UART_WRITE_01
+        HLRQ_UART_HV_UART_RX_READY_01
+        HLRQ_UART_HV_UART_READ_01
+        HLRQ_UART_HV_UART_TX_EMPTY_01
+        HLRQ_VUART_VUART_RESET_01
+        HLRQ_VUART_ARM64_VUART_ACCESS_01
+        HLRQ_IOPORT_IOPM_ALLOW_01
+        HLRQ_IOPORT_IO_INIT_IOPM_01
+        HLRQ_IOPORT_SERIAL_ACCESS_01
+        HLRQ_VUART_X86_64_VUART_ACCESS_01
+        HLRQ_UART_HV_UART_IS_PL011_02
+        HLRQ_UART_HV_UART_RX_READY_02
+        HLRQ_UART_HV_UART_TX_EMPTY_02
+        HLRQ_UART_HV_UART_READ_02</para>
     </formalpara>
   </section>
 
@@ -208,18 +213,22 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_SETUP_UART_01
-        HLR_LOAD_HV_ARCH_VM_INIT_01
-        HLR_UART_HV_UART_IS_PL011_01
-        HLR_UART_HV_UART_RX_READY_01
-        HLR_UART_HV_UART_READ_01
-        HLR_UART_HV_UART_TX_EMPTY_01
-        HLR_VUART_ARM64_VUART_ACCESS_01
-        HLR_IOPORT_IOPM_ALLOW_01
-        HLR_IOPORT_IO_INIT_IOPM_01
-        HLR_IOPORT_SERIAL_ACCESS_01
-        HLR_VUART_X86_64_VUART_ACCESS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_SETUP_UART_01
+        HLRQ_LOAD_HV_ARCH_VM_INIT_01
+        HLRQ_UART_HV_UART_IS_PL011_01
+        HLRQ_UART_HV_UART_RX_READY_01
+        HLRQ_UART_HV_UART_READ_01
+        HLRQ_UART_HV_UART_TX_EMPTY_01
+        HLRQ_VUART_ARM64_VUART_ACCESS_01
+        HLRQ_IOPORT_IOPM_ALLOW_01
+        HLRQ_IOPORT_IO_INIT_IOPM_01
+        HLRQ_IOPORT_SERIAL_ACCESS_01
+        HLRQ_VUART_X86_64_VUART_ACCESS_01
+        HLRQ_UART_HV_UART_IS_PL011_02
+        HLRQ_UART_HV_UART_RX_READY_02
+        HLRQ_UART_HV_UART_TX_EMPTY_02
+        HLRQ_UART_HV_UART_READ_02</para>
     </formalpara>
   </section>
 
@@ -236,8 +245,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CPUS_HV_ASSIGN_CPUS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CPUS_HV_ASSIGN_CPUS_01</para>
     </formalpara>
   </section>
   <section xml:id="SRQ_HV_CON_006" role="requirement">
@@ -256,14 +265,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ECAM_MAPPED_01
-        HLR_MAIN_FIND_SERIAL_PORTS_01
-        HLR_FDT_NODE_KIND_01
-        HLR_PCI_CONFIG_READ_01
-        HLR_PCI_CONFIG_WRITE_01
-        HLR_PCI_PCI_FIND_SERIAL_PORTS_01
-        HLR_UART_HV_UART_ADD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ECAM_MAPPED_01
+        HLRQ_MAIN_FIND_SERIAL_PORTS_01
+        HLRQ_FDT_NODE_KIND_01
+        HLRQ_PCI_CONFIG_READ_01
+        HLRQ_PCI_CONFIG_WRITE_01
+        HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01
+        HLRQ_UART_HV_UART_ADD_01
+        HLRQ_FDT_NODE_KIND_08
+        HLRQ_MAIN_ECAM_MAPPED_02</para>
     </formalpara>
   </section>
 </chapter>

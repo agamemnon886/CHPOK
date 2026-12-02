@@ -48,21 +48,22 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_FORMAT_PUT_01
-        HLR_FORMAT_PUT_REPEATED_01
-        HLR_FORMAT_PUT_NUMBER_01
-        HLR_FORMAT_PUT_STRING_01
-        HLR_FORMAT_UNSIGNED_ARGUMENT_01
-        HLR_FORMAT_SIGNED_ARGUMENT_01
-        HLR_FORMAT_PUT_CONVERSION_01
-        HLR_FORMAT_PUT_CONVERSION_02
-        HLR_FORMAT_IS_DIGIT_01
-        HLR_FORMAT_JET_FORMAT_01
-        HLR_MEMCPY_MEMCPY_01
-        HLR_MEMSET_MEMSET_01
-        HLR_PRINTF_BUFFER_PUT_01
-        HLR_PRINTF_HV_PRINTF_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_FORMAT_PUT_01
+        HLRQ_FORMAT_PUT_REPEATED_01
+        HLRQ_FORMAT_PUT_NUMBER_01
+        HLRQ_FORMAT_PUT_STRING_01
+        HLRQ_FORMAT_UNSIGNED_ARGUMENT_01
+        HLRQ_FORMAT_SIGNED_ARGUMENT_01
+        HLRQ_FORMAT_PUT_CONVERSION_01
+        HLRQ_FORMAT_PUT_CONVERSION_02
+        HLRQ_FORMAT_IS_DIGIT_01
+        HLRQ_FORMAT_JET_FORMAT_01
+        HLRQ_MEMCPY_MEMCPY_01
+        HLRQ_MEMSET_MEMSET_01
+        HLRQ_PRINTF_BUFFER_PUT_01
+        HLRQ_PRINTF_HV_PRINTF_01
+        HLRQ_FORMAT_IS_DIGIT_02</para>
     </formalpara>
   </section>
 
@@ -79,9 +80,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CRC_CRC_TABLE_INIT_01
-        HLR_CRC_HV_CRC32_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CRC_CRC_TABLE_INIT_01
+        HLRQ_CRC_HV_CRC32_01</para>
     </formalpara>
   </section>
 </chapter>

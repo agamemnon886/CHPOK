@@ -51,6 +51,16 @@
  * empty branches) is left out of the design; the high level requirements
  * trace to the system requirements split into requirements of one "shall"
  * each.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-02: each high level requirement
+ * states one outcome that a caller sees, with every value that the function
+ * returns and every error that it reports for it (yes and no answers have one
+ * each); the outcomes that had no HLR have one now.
  */
 
 /**
@@ -94,87 +104,105 @@
  * | `start` | `uintptr_t` | The start of the area |
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_X86_64_CHECK_ACCESS_01}: `x86_64_check_access()` shall
- *   tell whether an area of a user space lies in its code, data and heap, or in
- *   its stacks.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_X86_64_CHECK_ACCESS_01}: If an area of a user space
+ *   does not wrap around the address space and lies in the code, data and heap
+ *   of the space or in the stacks of the space in use, `x86_64_check_access()`
+ *   shall return `TRUE`.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_015}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_02}
+ *   - \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_04}
+ * - \hlrid{HLRQ_UACCESS_X86_64_CHECK_ACCESS_02}: If an area of a user space
+ *   wraps around the address space, or lies neither in the code, data and heap
+ *   of the space nor in its stacks in use, `x86_64_check_access()` shall return
+ *   `FALSE`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_MEM_015}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_01}
+ *   - \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_03}
+ *   - \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_05}
+ *   - \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_06}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_X86_64_CHECK_ACCESS_01}: If `addr` plus `size` is less
+ * - \llrid{LLRQ_UACCESS_X86_64_CHECK_ACCESS_01}: If `addr` plus `size` is less
  *   than `addr`, `x86_64_check_access()` shall return `FALSE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_CHECK_ACCESS_01}
- * - \llrid{LLR_UACCESS_X86_64_CHECK_ACCESS_02}: If `addr` plus `size` is not
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_CHECK_ACCESS_02}
+ * - \llrid{LLRQ_UACCESS_X86_64_CHECK_ACCESS_02}: If `addr` plus `size` is not
  *   less than `addr` and is not greater than `POK_PARTITION_MEMORY_BASE` plus
  *   `heap_end` of `ja_spaces[space_id - 1]`, and `addr` is not less than
  *   `POK_PARTITION_MEMORY_BASE`, `x86_64_check_access()` shall return `TRUE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_CHECK_ACCESS_01}
- * - \llrid{LLR_UACCESS_X86_64_CHECK_ACCESS_03}: If `addr` plus `size` is not
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_CHECK_ACCESS_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_CHECK_ACCESS_03}: If `addr` plus `size` is not
  *   less than `addr` and is not greater than `POK_PARTITION_MEMORY_BASE` plus
  *   `heap_end` of the space, and `addr` is less than
  *   `POK_PARTITION_MEMORY_BASE`, `x86_64_check_access()` shall return `FALSE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_CHECK_ACCESS_01}
- * - \llrid{LLR_UACCESS_X86_64_CHECK_ACCESS_04}: If `addr` plus `size` is not
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_CHECK_ACCESS_02}
+ * - \llrid{LLRQ_UACCESS_X86_64_CHECK_ACCESS_04}: If `addr` plus `size` is not
  *   less than `addr`, is greater than `POK_PARTITION_MEMORY_BASE` plus
  *   `heap_end` of the space and is not greater than `POK_PARTITION_MEMORY_BASE`
  *   plus `size_total` of the space, and `addr` is not less than
  *   `POK_PARTITION_MEMORY_BASE` plus `size_total` minus `size_stack_used` of
  *   the space, `x86_64_check_access()` shall return `TRUE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_CHECK_ACCESS_01}
- * - \llrid{LLR_UACCESS_X86_64_CHECK_ACCESS_05}: If `addr` plus `size` is not
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_CHECK_ACCESS_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_CHECK_ACCESS_05}: If `addr` plus `size` is not
  *   less than `addr`, is greater than `POK_PARTITION_MEMORY_BASE` plus
  *   `heap_end` of the space and is not greater than `POK_PARTITION_MEMORY_BASE`
  *   plus `size_total` of the space, and `addr` is less than
  *   `POK_PARTITION_MEMORY_BASE` plus `size_total` minus `size_stack_used` of
  *   the space, `x86_64_check_access()` shall return `FALSE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_CHECK_ACCESS_01}
- * - \llrid{LLR_UACCESS_X86_64_CHECK_ACCESS_06}: If `addr` plus `size` is not
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_CHECK_ACCESS_02}
+ * - \llrid{LLRQ_UACCESS_X86_64_CHECK_ACCESS_06}: If `addr` plus `size` is not
  *   less than `addr`, is greater than `POK_PARTITION_MEMORY_BASE` plus
  *   `heap_end` of the space and is greater than `POK_PARTITION_MEMORY_BASE`
  *   plus `size_total` of the space, `x86_64_check_access()` shall return
  *   `FALSE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_CHECK_ACCESS_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_CHECK_ACCESS_02}
  *
  * @design
  * 1. Set `start` to `(uintptr_t)addr`.
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_01},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_02},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_03},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_04},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_05},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_06}
- * 2. Set `end` to `start + size`. \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_01},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_02},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_03},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_04},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_05},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_06}
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_03},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_04},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_05},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_06}
+ * 2. Set `end` to `start + size`. \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_03},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_04},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_05},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_06}
  * 3. Set `space` to the address of `ja_spaces[space_id - 1U]`.
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_02},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_03},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_04},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_05},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_06}
- * 4. If `end` is less than `start`: \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_01}
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_03},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_04},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_05},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_06}
+ * 4. If `end` is less than `start`:
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_01}
  *    1. Return `FALSE`.
  * 5. If `end` is less than or equal to
  *    `(space->heap_end + POK_PARTITION_MEMORY_BASE)`:
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_02},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_03}
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_03}
  *    1. Return `(start >= POK_PARTITION_MEMORY_BASE)`.
  * 6. Otherwise, if `end` is less than or equal to
  *    `(POK_PARTITION_MEMORY_BASE + space->size_total)`:
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_04},
- *    \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_05}
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_04},
+ *    \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_05}
  *    1. Return `(start >= (POK_PARTITION_MEMORY_BASE + space->size_total -`
  *       `space->size_stack_used))`.
- * 7. Otherwise: \llrref{LLR_UACCESS_X86_64_CHECK_ACCESS_06}
+ * 7. Otherwise: \llrref{LLRQ_UACCESS_X86_64_CHECK_ACCESS_06}
  *    1. Return `FALSE`.
  *
  * @calls
@@ -248,23 +276,26 @@ static pok_bool_t x86_64_check_access(const void* JET_USER addr, size_t size,
  * | `space` | `ja_x86_64_space_t *` | The space |
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_USER_SPACE_SHIFT_01}: `user_space_shift()` shall give
+ * - \hlrid{HLRQ_UACCESS_USER_SPACE_SHIFT_01}: `user_space_shift()` shall give
  *   the difference between the user addresses of a space and the kernel
  *   addresses of its memory.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_006}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_USER_SPACE_SHIFT_01}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_USER_SPACE_SHIFT_01}: `user_space_shift()` shall return
+ * - \llrid{LLRQ_UACCESS_USER_SPACE_SHIFT_01}: `user_space_shift()` shall return
  *   `POK_PARTITION_MEMORY_BASE` minus `phys_base` of `ja_spaces[space_id - 1]`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_USER_SPACE_SHIFT_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_USER_SPACE_SHIFT_01}
  *
  * @design
  * 1. Set `space` to the address of `ja_spaces[space_id - 1U]`.
- *    \llrref{LLR_UACCESS_USER_SPACE_SHIFT_01}
+ *    \llrref{LLRQ_UACCESS_USER_SPACE_SHIFT_01}
  * 2. Return `POK_PARTITION_MEMORY_BASE - space->phys_base`.
- *    \llrref{LLR_UACCESS_USER_SPACE_SHIFT_01}
+ *    \llrref{LLRQ_UACCESS_USER_SPACE_SHIFT_01}
  *
  * @calls
  * None.
@@ -299,33 +330,45 @@ static uintptr_t user_space_shift(jet_space_id space_id)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}:
- *   `ja_user_to_kernel_space()` shall give the kernel address of an accessible
- *   area of a user space, or NULL.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}: If an area of a
+ *   user space is accessible, `ja_user_to_kernel_space()` shall return its
+ *   kernel address.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_006}
  *   - \srqref{SRQ_JET_MEM_015}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02}: If an area of a
+ *   user space is not accessible, `ja_user_to_kernel_space()` shall return
+ *   `NULL`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_MEM_006}
+ *   - \srqref{SRQ_JET_MEM_015}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}: If
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}: If
  *   `x86_64_check_access()` returns true for `addr`, `size` and `space_id`,
  *   `ja_user_to_kernel_space()` shall return `addr` minus the result of
  *   `user_space_shift()` for `space_id`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02}: If
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02}: If
  *   `x86_64_check_access()` returns false for `addr`, `size` and `space_id`,
  *   `ja_user_to_kernel_space()` shall return NULL without calling
  *   `user_space_shift()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02}
  *
  * @design
  * 1. If `x86_64_check_access(addr, size, space_id)` is true:
- *    \llrref{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_01}
  *    1. Return
  *       `(void* JET_KUSER)((uintptr_t)addr - user_space_shift(space_id))`.
- * 2. Otherwise: \llrref{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02}
+ * 2. Otherwise: \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02}
  *    1. Return `NULL`.
  *
  * @calls
@@ -364,33 +407,45 @@ void* JET_KUSER ja_user_to_kernel_space(void* JET_USER addr, size_t size,
  * None.
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}:
- *   `ja_user_to_kernel_ro_space()` shall give the kernel address of an area of
- *   a user space that may be read, or NULL.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}: If an area of a
+ *   user space may be read, `ja_user_to_kernel_ro_space()` shall return its
+ *   kernel address.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_006}
  *   - \srqref{SRQ_JET_MEM_015}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02}: If an area of a
+ *   user space may not be read, `ja_user_to_kernel_ro_space()` shall return
+ *   `NULL`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_MEM_006}
+ *   - \srqref{SRQ_JET_MEM_015}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}: If
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}: If
  *   `x86_64_check_access()` returns true for `addr`, `size` and `space_id`,
  *   `ja_user_to_kernel_ro_space()` shall return `addr` minus the result of
  *   `user_space_shift()` for `space_id`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02}: If
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02}: If
  *   `x86_64_check_access()` returns false for `addr`, `size` and `space_id`,
  *   `ja_user_to_kernel_ro_space()` shall return NULL without calling
  *   `user_space_shift()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02}
  *
  * @design
  * 1. If `x86_64_check_access(addr, size, space_id)` is true:
- *    \llrref{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_01}
  *    1. Return `(const void* JET_KUSER)((uintptr_t)addr -`
  *       `user_space_shift(space_id))`.
- * 2. Otherwise: \llrref{LLR_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02}
+ * 2. Otherwise: \llrref{LLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02}
  *    1. Return `NULL`.
  *
  * @calls
@@ -434,38 +489,49 @@ const void* JET_KUSER ja_user_to_kernel_ro_space(const void* JET_USER addr,
  * | `start` | `uintptr_t` | The address |
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}:
- *   `ja_check_access_exec()` shall tell whether a user address lies in the code
- *   and data of a space, where code may be executed.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}: If a user address lies
+ *   in the code and data of a space, where code may be executed,
+ *   `ja_check_access_exec()` shall return true.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_007}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}: If a user address does
+ *   not lie in the code and data of a space, `ja_check_access_exec()` shall
+ *   return false.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_MEM_007}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}: If `addr` is less than
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}: If `addr` is less than
  *   `POK_PARTITION_MEMORY_BASE` plus `size_normal` of `ja_spaces[space_id - 1]`
  *   and is not less than `POK_PARTITION_MEMORY_BASE`, `ja_check_access_exec()`
  *   shall return true.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}: If `addr` is not less
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}: If `addr` is not less
  *   than `POK_PARTITION_MEMORY_BASE` plus `size_normal` of
  *   `ja_spaces[space_id - 1]`, or is less than `POK_PARTITION_MEMORY_BASE`,
  *   `ja_check_access_exec()` shall return false.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
  *
  * @design
  * 1. Set `start` to `(uintptr_t)addr`.
- *    \llrref{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01},
- *    \llrref{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
  * 2. Set `space` to the address of `ja_spaces[space_id - 1U]`.
- *    \llrref{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01},
- *    \llrref{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
  * 3. Return
  *    `(start < (POK_PARTITION_MEMORY_BASE + space->size_normal)) && (start >=`
  *    `POK_PARTITION_MEMORY_BASE)`.
- *    \llrref{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01},
- *    \llrref{LLR_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_CHECK_ACCESS_EXEC_02}
  *
  * @calls
  * None.
@@ -514,33 +580,46 @@ pok_bool_t ja_check_access_exec(void* JET_USER addr, jet_space_id space_id)
  * | `end` | `uintptr_t` | The end of the area |
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_X86_64_IS_KERNEL_AREA_01}: `x86_64_is_kernel_area()`
- *   shall tell whether the debugger may access an area of the kernel's memory:
- *   below the memory of the partitions.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_X86_64_IS_KERNEL_AREA_01}: If an area of the memory of
+ *   the kernel is not empty, does not wrap around and lies below the memory of
+ *   the partitions, `x86_64_is_kernel_area()` shall return true, so that the
+ *   debugger may access it.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_DBG_004}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_01}
+ * - \hlrid{HLRQ_UACCESS_X86_64_IS_KERNEL_AREA_02}: If an area of the memory of
+ *   the kernel is empty, wraps around, or does not lie below the memory of the
+ *   partitions, `x86_64_is_kernel_area()` shall return false.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_DBG_004}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_02}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_X86_64_IS_KERNEL_AREA_01}: If `size` is not 0, and
+ * - \llrid{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_01}: If `size` is not 0, and
  *   `addr` plus `size` is greater than `addr` and is not greater than
  *   `POK_PARTITION_MEMORY_PHYS_START`, `x86_64_is_kernel_area()` shall return
  *   true.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_IS_KERNEL_AREA_01}
- * - \llrid{LLR_UACCESS_X86_64_IS_KERNEL_AREA_02}: If `size` is 0, or `addr`
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_IS_KERNEL_AREA_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_02}: If `size` is 0, or `addr`
  *   plus `size` is not greater than `addr`, or `addr` plus `size` is greater
  *   than `POK_PARTITION_MEMORY_PHYS_START`, `x86_64_is_kernel_area()` shall
  *   return false.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_IS_KERNEL_AREA_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_IS_KERNEL_AREA_02}
  *
  * @design
- * 1. Set `end` to `addr + size`. \llrref{LLR_UACCESS_X86_64_IS_KERNEL_AREA_01},
- *    \llrref{LLR_UACCESS_X86_64_IS_KERNEL_AREA_02}
+ * 1. Set `end` to `addr + size`.
+ *    \llrref{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_02}
  * 2. Return `(size != 0U) && (end > addr) && (end <=`
  *    `POK_PARTITION_MEMORY_PHYS_START)`.
- *    \llrref{LLR_UACCESS_X86_64_IS_KERNEL_AREA_01},
- *    \llrref{LLR_UACCESS_X86_64_IS_KERNEL_AREA_02}
+ *    \llrref{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_IS_KERNEL_AREA_02}
  *
  * @calls
  * None.
@@ -578,53 +657,68 @@ static pok_bool_t x86_64_is_kernel_area(uintptr_t addr, size_t size)
  * | `res` | `void *` | The kernel address |
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01}: `ja_addr_to_gdb()` shall give
- *   the kernel address of memory that the debugger writes: of the kernel
- *   (space 0) or of a user area, or NULL.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01}: If the memory that the
+ *   debugger writes is in the kernel (space 0) or is a non-empty accessible
+ *   area of a user space, `ja_addr_to_gdb()` shall return its kernel address.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_DBG_004}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_03}
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02}: If the memory that the
+ *   debugger writes is outside the kernel (space 0), or is an empty or
+ *   inaccessible area of a user space, `ja_addr_to_gdb()` shall return `NULL`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_DBG_004}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02}
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_03}
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_04}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01}: If `space_id` is 0 and
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01}: If `space_id` is 0 and
  *   `x86_64_is_kernel_area()` returns true for `addr` and `size`,
  *   `ja_addr_to_gdb()` shall return `addr` as a pointer.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_02}: If `space_id` is 0 and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02}: If `space_id` is 0 and
  *   `x86_64_is_kernel_area()` returns false for `addr` and `size`,
  *   `ja_addr_to_gdb()` shall return NULL.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_03}: If `space_id` is not 0 and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_03}: If `space_id` is not 0 and
  *   `size` is not 0, `ja_addr_to_gdb()` shall return the result of
  *   `ja_user_to_kernel_space()` for `addr`, `size` and `space_id`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_04}: If `space_id` is not 0 and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_04}: If `space_id` is not 0 and
  *   `size` is 0, `ja_addr_to_gdb()` shall return NULL without calling
  *   `ja_user_to_kernel_space()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02}
  *
  * @design
- * 1. Set `res` to `NULL`. \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_02},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_04}
+ * 1. Set `res` to `NULL`. \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_04}
  * 2. If `space_id` is equal to `0U`:
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_02}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02}
  *    1. If `x86_64_is_kernel_area(addr, size)` is true:
  *       1. Set `res` to `(void*)addr`.
- *          \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
+ *          \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01}
  * 3. Otherwise, if `size` is not equal to `0U`:
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_03},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_04}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_03},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_04}
  *    1. Call `ja_user_to_kernel_space()` with the arguments
  *       `(void* JET_USER)addr`, `size` and `space_id`, and store the result in
- *       `res`. \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_03}
- * 4. Return `res`. \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_01},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_02},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_03},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_04}
+ *       `res`. \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_03}
+ * 4. Return `res`. \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_03},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_04}
  *
  * @calls
  * - `x86_64_is_kernel_area()`
@@ -678,53 +772,69 @@ void* ja_addr_to_gdb(uintptr_t addr, size_t size, jet_space_id space_id)
  * | `res` | `const void *` | The kernel address |
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}: `ja_addr_to_gdb_ro()`
- *   shall give the kernel address of memory that the debugger reads: of the
- *   kernel (space 0) or of a user area, or NULL.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}: If the memory that the
+ *   debugger reads is in the kernel (space 0) or is a non-empty accessible area
+ *   of a user space, `ja_addr_to_gdb_ro()` shall return its kernel address.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_DBG_004}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03}
+ * - \hlrid{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}: If the memory that the
+ *   debugger reads is outside the kernel (space 0), or is an empty or
+ *   inaccessible area of a user space, `ja_addr_to_gdb_ro()` shall return
+ *   `NULL`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_DBG_004}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03}
+ *   - \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}: If `space_id` is 0 and
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}: If `space_id` is 0 and
  *   `x86_64_is_kernel_area()` returns true for `addr` and `size`,
  *   `ja_addr_to_gdb_ro()` shall return `addr` as a pointer.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}: If `space_id` is 0 and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}: If `space_id` is 0 and
  *   `x86_64_is_kernel_area()` returns false for `addr` and `size`,
  *   `ja_addr_to_gdb_ro()` shall return NULL.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03}: If `space_id` is not 0 and
- *   `size` is not 0, `ja_addr_to_gdb_ro()` shall return the result of
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03}: If `space_id` is not 0
+ *   and `size` is not 0, `ja_addr_to_gdb_ro()` shall return the result of
  *   `ja_user_to_kernel_ro_space()` for `addr`, `size` and `space_id`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
- * - \llrid{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}: If `space_id` is not 0 and
- *   `size` is 0, `ja_addr_to_gdb_ro()` shall return NULL without calling
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}
+ * - \llrid{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}: If `space_id` is not 0
+ *   and `size` is 0, `ja_addr_to_gdb_ro()` shall return NULL without calling
  *   `ja_user_to_kernel_ro_space()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}
  *
  * @design
- * 1. Set `res` to `NULL`. \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}
+ * 1. Set `res` to `NULL`. \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}
  * 2. If `space_id` is equal to `0U`:
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02}
  *    1. If `x86_64_is_kernel_area(addr, size)` is true:
  *       1. Set `res` to `(const void*)addr`.
- *          \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
+ *          \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01}
  * 3. Otherwise, if `size` is not equal to `0U`:
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}
  *    1. Call `ja_user_to_kernel_ro_space()` with the arguments
  *       `(const void* JET_USER)addr`, `size` and `space_id`, and store the
- *       result in `res`. \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03}
- * 4. Return `res`. \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03},
- *    \llrref{LLR_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}
+ *       result in `res`. \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03}
+ * 4. Return `res`. \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_01},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_02},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_03},
+ *    \llrref{LLRQ_UACCESS_X86_64_JA_ADDR_TO_GDB_RO_04}
  *
  * @calls
  * - `x86_64_is_kernel_area()`

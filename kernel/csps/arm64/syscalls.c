@@ -36,6 +36,10 @@
  * empty branches) is left out of the design; the high level requirements
  * trace to the system requirements split into requirements of one "shall"
  * each.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -83,62 +87,68 @@
  * | `syscall_ret` | `pok_ret_e` | The result |
  *
  * @hlr
- * - \hlrid{HLR_SYSCALLS_ARM64_PROCESS_SYSCALL_01}: `process_syscall()` shall
+ * - \hlrid{HLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01}: `process_syscall()` shall
  *   take a system call from the supervisor call instruction: the identifier in
  *   x0 and the address of the arguments in x1, and give the result back in x0.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_SYS_002}
  *   - \srqref{SRQ_JET_SYS_009}
  *   - \srqref{SRQ_JET_SYS_003}
- * - \hlrid{HLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}: `process_syscall()` shall
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ * - \hlrid{HLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}: `process_syscall()` shall
  *   refuse arguments that the partition may not access with `POK_ERRNO_EFAULT`.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_SYS_005}
  *   - \srqref{SRQ_JET_MEM_006}
  *   - \srqref{SRQ_JET_MEM_016}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01}
+ *
  * @llr
- * - \llrid{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_01}: If
+ * - \llrid{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01}: If
  *   `jet_user_to_kernel_typed()` gives NULL for the address in `x[1]` of
  *   `frame`, `process_syscall()` shall set `x[0]` of `frame` to
  *   `POK_ERRNO_EFAULT`, sign-extended to 64 bits, without calling
  *   `pok_core_syscall()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
- * - \llrid{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}: If
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ * - \llrid{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}: If
  *   `jet_user_to_kernel_typed()` gives an address other than NULL for the
  *   address in `x[1]` of `frame`, `process_syscall()` shall call
  *   `pok_core_syscall()` once with the identifier in `x[0]` of `frame`, that
  *   address and the address of a `pok_syscall_info_t` whose `partition`,
  *   `base_addr` and `thread` are 0, and set `x[0]` of `frame` to its result,
  *   sign-extended to 64 bits.
- *   <br>Traces to:
- *   - \hlrref{HLR_SYSCALLS_ARM64_PROCESS_SYSCALL_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01}
  *
  * @design
  * 1. Set `syscall_info.partition` to `0`.
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
  * 2. Set `syscall_info.base_addr` to `0`.
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
  * 3. Set `syscall_info.thread` to `0`.
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
  * 4. Set `syscall_id` to `(pok_syscall_id_e) frame->x[0]`.
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
  * 5. Set `syscall_args_user` to `(void*)frame->x[1]`.
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_01},
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01},
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
  * 6. Set `syscall_args` to `jet_user_to_kernel_typed(syscall_args_user)`.
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_01},
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
- * 7. If `syscall_args` is NULL: \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_01}
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01},
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ * 7. If `syscall_args` is NULL: \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01}
  *    1. Set `syscall_ret` to `POK_ERRNO_EFAULT`.
- * 8. Otherwise: \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ * 8. Otherwise: \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
  *    1. Call `pok_core_syscall()` with the arguments `syscall_id`,
  *       `syscall_args` and the address of `syscall_info`, and store the result
  *       in `syscall_ret`.
  * 9. Set `frame->x[0]` to `(uint64_t)(int64_t)syscall_ret`.
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_01},
- *    \llrref{LLR_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_01},
+ *    \llrref{LLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_02}
  *
  * @calls
  * - `jet_user_to_kernel()`

@@ -32,6 +32,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-17: low level requirements of one
  * behaviour each; code that compiles to nothing (assertions, (void) x;,
  * empty branches) is left out of the design.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
  */
 
 /**
@@ -60,21 +65,25 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLR_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
+ * - \hlrid{HLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
  *   `partition_idle_thread()` shall run nothing, for ever, in the time that the
  *   schedule gives to no partition.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_SCHED_002}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
+ *
  * @llr
- * - \llrid{LLR_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
+ * - \llrid{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
  *   `partition_idle_thread()` shall call `ja_inf_loop()`, which does not
  *   return.
- *   <br>Traces to:
- *   - \hlrref{HLR_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
  *
  * @design
- * 1. Call `ja_inf_loop()`. \llrref{LLR_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
+ * 1. Call `ja_inf_loop()`.
+ *    \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
  *
  * @calls
  * - `ja_inf_loop()`
@@ -105,22 +114,25 @@ static void partition_idle_thread(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
+ * - \hlrid{HLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
  *   `partition_idle_process_error()` shall treat any error of the idle
  *   partition as fatal.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_HM_010}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
+ *
  * @llr
- * - \llrid{LLR_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
+ * - \llrid{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
  *   `partition_idle_process_error()` shall call `pok_fatal()` with `"Error in
  *   idle partition"`.
- *   <br>Traces to:
- *   - \hlrref{HLR_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
  *
  * @design
  * 1. Call `pok_fatal()` with the argument `"Error in idle partition"`.
- *    \llrref{LLR_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
+ *    \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
  *
  * @calls
  * - `pok_fatal()`

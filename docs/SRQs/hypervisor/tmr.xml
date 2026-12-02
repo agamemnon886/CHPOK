@@ -49,8 +49,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SVM_HV_ARCH_VCPU_INIT_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SVM_HV_ARCH_VCPU_INIT_03</para>
     </formalpara>
   </section>
 
@@ -71,24 +71,27 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PIT_HV_TSC_TO_PIT_TICKS_01
-        HLR_VPIT_CHANNEL_RESET_01
-        HLR_VPIT_VPIT_RESET_01
-        HLR_VPIT_PERIODIC_01
-        HLR_VPIT_ELAPSED_01
-        HLR_VPIT_CURRENT_COUNT_01
-        HLR_VPIT_OUTPUT_01
-        HLR_VPIT_START_01
-        HLR_VPIT_LOAD_01
-        HLR_VPIT_LATCH_01
-        HLR_VPIT_PIT_COMMAND_01
-        HLR_VPIT_WRITE_COUNT_01
-        HLR_VPIT_READ_COUNT_01
-        HLR_VPIT_VPIT_WRITE_01
-        HLR_VPIT_VPIT_READ_01
-        HLR_VPIT_VPIT_WRITE_PORT_B_01
-        HLR_VPIT_VPIT_READ_PORT_B_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PIT_HV_TSC_TO_PIT_TICKS_01
+        HLRQ_VPIT_CHANNEL_RESET_01
+        HLRQ_VPIT_VPIT_RESET_01
+        HLRQ_VPIT_PERIODIC_01
+        HLRQ_VPIT_ELAPSED_01
+        HLRQ_VPIT_CURRENT_COUNT_01
+        HLRQ_VPIT_OUTPUT_01
+        HLRQ_VPIT_START_01
+        HLRQ_VPIT_LOAD_01
+        HLRQ_VPIT_LATCH_01
+        HLRQ_VPIT_PIT_COMMAND_01
+        HLRQ_VPIT_WRITE_COUNT_01
+        HLRQ_VPIT_READ_COUNT_01
+        HLRQ_VPIT_VPIT_WRITE_01
+        HLRQ_VPIT_VPIT_READ_01
+        HLRQ_VPIT_VPIT_WRITE_PORT_B_01
+        HLRQ_VPIT_VPIT_READ_PORT_B_01
+        HLRQ_VPIT_PERIODIC_02
+        HLRQ_VPIT_OUTPUT_02
+        HLRQ_VPIT_VPIT_READ_02</para>
     </formalpara>
   </section>
 
@@ -108,16 +111,18 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VPIC_VPIC_RAISE_01
-        HLR_VPIT_VPIT_RESET_01
-        HLR_VPIT_PERIODIC_01
-        HLR_VPIT_VPIT_TIMER_RUNNING_01
-        HLR_VPIT_UPDATE_TIMER_01
-        HLR_VPIT_LOAD_02
-        HLR_LAPIC_LAPIC_TIMER_PERIODIC_01
-        HLR_LAPIC_LAPIC_TIMER_STOP_01
-        HLR_SVM_DELIVER_TICKS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VPIC_VPIC_RAISE_01
+        HLRQ_VPIT_VPIT_RESET_01
+        HLRQ_VPIT_PERIODIC_01
+        HLRQ_VPIT_VPIT_TIMER_RUNNING_01
+        HLRQ_VPIT_UPDATE_TIMER_01
+        HLRQ_VPIT_LOAD_02
+        HLRQ_LAPIC_LAPIC_TIMER_PERIODIC_01
+        HLRQ_LAPIC_LAPIC_TIMER_STOP_01
+        HLRQ_SVM_DELIVER_TICKS_01
+        HLRQ_VPIT_PERIODIC_02
+        HLRQ_VPIT_VPIT_TIMER_RUNNING_02</para>
     </formalpara>
   </section>
 
@@ -135,9 +140,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HV_ARCH_CPU_ENABLE_02
-        HLR_VCPU_HV_ARCH_VCPU_INIT_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HV_ARCH_CPU_ENABLE_02
+        HLRQ_VCPU_HV_ARCH_VCPU_INIT_02</para>
     </formalpara>
   </section>
 
@@ -154,8 +159,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_GIC_GIC_HANDLE_IRQ_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_GIC_GIC_HANDLE_IRQ_01</para>
     </formalpara>
   </section>
 
@@ -172,8 +177,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VUART_VRTC_ACCESS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VUART_VRTC_ACCESS_01</para>
     </formalpara>
   </section>
 
@@ -192,13 +197,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_HV_COUNTER_HZ_01
-        HLR_PIT_HV_TIMING_INIT_01
-        HLR_PIT_HV_TSC_HZ_01
-        HLR_PIT_HV_LAPIC_HZ_01
-        HLR_LAPIC_LAPIC_TIMER_ONESHOT_01
-        HLR_LAPIC_LAPIC_TIMER_CURRENT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_HV_COUNTER_HZ_01
+        HLRQ_PIT_HV_TIMING_INIT_01
+        HLRQ_PIT_HV_TSC_HZ_01
+        HLRQ_PIT_HV_LAPIC_HZ_01
+        HLRQ_LAPIC_LAPIC_TIMER_ONESHOT_01
+        HLRQ_LAPIC_LAPIC_TIMER_CURRENT_01</para>
     </formalpara>
   </section>
 </chapter>

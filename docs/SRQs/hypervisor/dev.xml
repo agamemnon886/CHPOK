@@ -51,13 +51,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_IOPORT_IO_INIT_IOPM_01
-        HLR_IOPORT_IN_RANGE_01
-        HLR_IOPORT_IO_ACCESS_01
-        HLR_MULTIBOOT_HV_ARCH_VM_INIT_01
-        HLR_SVM_IO_MASK_01
-        HLR_SVM_HANDLE_IO_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_IOPORT_IO_INIT_IOPM_01
+        HLRQ_IOPORT_IN_RANGE_01
+        HLRQ_IOPORT_IO_ACCESS_01
+        HLRQ_MULTIBOOT_HV_ARCH_VM_INIT_01
+        HLRQ_SVM_IO_MASK_01
+        HLRQ_SVM_HANDLE_IO_01
+        HLRQ_IOPORT_IN_RANGE_02
+        HLRQ_SVM_IO_MASK_02
+        HLRQ_SVM_IO_MASK_03
+        HLRQ_SVM_HANDLE_EXIT_04</para>
     </formalpara>
   </section>
 
@@ -77,11 +81,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_IOPORT_ALL_ONES_01
-        HLR_IOPORT_REPORT_PORT_01
-        HLR_IOPORT_OTHER_PORT_01
-        HLR_IOPORT_IO_ACCESS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_IOPORT_ALL_ONES_01
+        HLRQ_IOPORT_REPORT_PORT_01
+        HLRQ_IOPORT_OTHER_PORT_01
+        HLRQ_IOPORT_IO_ACCESS_01
+        HLRQ_IOPORT_ALL_ONES_02
+        HLRQ_IOPORT_ALL_ONES_03
+        HLRQ_IOPORT_OTHER_PORT_03
+        HLRQ_IOPORT_IO_ACCESS_02
+        HLRQ_IOPORT_IO_ACCESS_03</para>
     </formalpara>
   </section>
 
@@ -99,9 +108,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_NPT_NPT_BUILD_01
-        HLR_SVM_HANDLE_CPUID_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_NPT_NPT_BUILD_01
+        HLRQ_SVM_HANDLE_CPUID_01</para>
     </formalpara>
   </section>
 
@@ -123,10 +132,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMIO_DEVICE_OF_01
-        HLR_VUART_ID_REGISTER_01
-        HLR_VUART_STORED_REGISTER_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMIO_DEVICE_OF_01
+        HLRQ_VUART_ID_REGISTER_01
+        HLRQ_VUART_STORED_REGISTER_01
+        HLRQ_VUART_ID_REGISTER_02
+        HLRQ_VUART_STORED_REGISTER_02
+        HLRQ_MMIO_DEVICE_OF_02
+        HLRQ_MMIO_DEVICE_OF_03
+        HLRQ_MMIO_DEVICE_OF_04
+        HLRQ_MMIO_DEVICE_OF_05</para>
     </formalpara>
   </section>
 
@@ -145,14 +160,25 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMIO_DEVICE_OF_01
-        HLR_MMIO_EMULATE_01
-        HLR_MMIO_LOAD_VALUE_01
-        HLR_MMIO_MMIO_ABORT_01
-        HLR_VGICD_VGICD_ACCESS_01
-        HLR_VUART_ARM64_VUART_ACCESS_02
-        HLR_VUART_VRTC_ACCESS_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMIO_DEVICE_OF_01
+        HLRQ_MMIO_EMULATE_01
+        HLRQ_MMIO_LOAD_VALUE_01
+        HLRQ_MMIO_MMIO_ABORT_01
+        HLRQ_VGICD_VGICD_ACCESS_01
+        HLRQ_VUART_ARM64_VUART_ACCESS_02
+        HLRQ_VUART_VRTC_ACCESS_02
+        HLRQ_VGICD_VGICD_ACCESS_02
+        HLRQ_VGICD_VGICD_ACCESS_03
+        HLRQ_VUART_ARM64_VUART_ACCESS_04
+        HLRQ_VUART_VRTC_ACCESS_04
+        HLRQ_MMIO_DEVICE_OF_02
+        HLRQ_MMIO_DEVICE_OF_03
+        HLRQ_MMIO_DEVICE_OF_04
+        HLRQ_MMIO_DEVICE_OF_05
+        HLRQ_MMIO_EMULATE_03
+        HLRQ_MMIO_EMULATE_04
+        HLRQ_VCPU_HANDLE_SYNC_04</para>
     </formalpara>
   </section>
 
@@ -171,14 +197,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMIO_LOG_UNHANDLED_01
-        HLR_MMIO_EMULATE_01
-        HLR_MMIO_EMULATE_02
-        HLR_VUART_ARM64_VUART_ACCESS_02
-        HLR_VUART_ARM64_VUART_ACCESS_03
-        HLR_VUART_VRTC_ACCESS_02
-        HLR_VUART_VRTC_ACCESS_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMIO_LOG_UNHANDLED_01
+        HLRQ_MMIO_EMULATE_01
+        HLRQ_MMIO_EMULATE_02
+        HLRQ_VUART_ARM64_VUART_ACCESS_02
+        HLRQ_VUART_ARM64_VUART_ACCESS_03
+        HLRQ_VUART_VRTC_ACCESS_02
+        HLRQ_VUART_VRTC_ACCESS_03
+        HLRQ_VUART_ARM64_VUART_ACCESS_04
+        HLRQ_VUART_VRTC_ACCESS_04
+        HLRQ_MMIO_EMULATE_04</para>
     </formalpara>
   </section>
 
@@ -196,8 +225,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMIO_MMIO_ABORT_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMIO_MMIO_ABORT_02</para>
     </formalpara>
   </section>
 
@@ -217,10 +246,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HANDLE_SYNC_02
-        HLR_PSCI_SUPPORTED_01
-        HLR_PSCI_PSCI_GUEST_CALL_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HANDLE_SYNC_02
+        HLRQ_PSCI_SUPPORTED_01
+        HLRQ_PSCI_PSCI_GUEST_CALL_01
+        HLRQ_PSCI_SUPPORTED_02
+        HLRQ_PSCI_PSCI_GUEST_CALL_04
+        HLRQ_PSCI_PSCI_GUEST_CALL_05
+        HLRQ_PSCI_PSCI_GUEST_CALL_06
+        HLRQ_PSCI_PSCI_GUEST_CALL_07
+        HLRQ_PSCI_PSCI_GUEST_CALL_08
+        HLRQ_PSCI_PSCI_GUEST_CALL_09</para>
     </formalpara>
   </section>
 </chapter>

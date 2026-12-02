@@ -21,6 +21,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
+ * None.: they are compiled only with POK_NEEDS_PROTOCOLS_DES, which no
+ * configuration defines.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -157,9 +160,7 @@ static const unsigned char odd_parity[256]={
  * @llr
  *
  * @design
- * 1. Set `i` to `0`; then while `i` is less than `DES_KEY_SZ`, repeat (after
- *    each pass: increment `i`):
- *    1. Set `(*key)[i]` to `odd_parity[(*key)[i]]`.
+ * None.
  *
  * @calls
  * None.
@@ -200,11 +201,7 @@ void DES_set_odd_parity(DES_cblock *key)
  * @llr
  *
  * @design
- * 1. Set `i` to `0`; then while `i` is less than `DES_KEY_SZ`, repeat (after
- *    each pass: increment `i`):
- *    1. If `(*key)[i]` is not equal to `odd_parity[(*key)[i]]`:
- *       1. Return `(0)`.
- * 2. Return `(1)`.
+ * None.
  *
  * @calls
  * None.
@@ -278,11 +275,7 @@ static const DES_cblock weak_keys[NUM_WEAK_KEY]={
  * @llr
  *
  * @design
- * 1. Set `i` to `0`; then while `i` is less than `NUM_WEAK_KEY`, repeat (after
- *    each pass: increment `i`):
- *    1. If `memcmp(weak_keys[i],key,sizeof(DES_cblock))` is equal to `0`:
- *       1. Return `(1)`.
- * 2. Return `(0)`.
+ * None.
  *
  * @calls
  * - `memcmp()`
@@ -483,12 +476,7 @@ static const DES_LONG des_skb[8][64]={
  * @llr
  *
  * @design
- * 1. If `DES_check_key` is true:
- *    1. Call `DES_set_key_checked()` with the arguments `key` and `schedule`,
- *       and return its result.
- * 2. Otherwise:
- *    1. Call `DES_set_key_unchecked()` with the arguments `key` and `schedule`.
- *    2. Return `0`.
+ * None.
  *
  * @calls
  * - `DES_set_key_checked()`
@@ -533,12 +521,7 @@ int DES_set_key(const_DES_cblock *key, DES_key_schedule *schedule)
  * @llr
  *
  * @design
- * 1. If `DES_check_key_parity(key)` is false:
- *    1. Return `-1`.
- * 2. If `DES_is_weak_key(key)` is true:
- *    1. Return `-2`.
- * 3. Call `DES_set_key_unchecked()` with the arguments `key` and `schedule`.
- * 4. Return `0`.
+ * None.
  *
  * @calls
  * - `DES_check_key_parity()`
@@ -590,45 +573,7 @@ int DES_set_key_checked(const_DES_cblock *key, DES_key_schedule *schedule)
  * @llr
  *
  * @design
- * 1. Set `k` to the address of `schedule->ks->deslong[0]`.
- * 2. Set `in` to the address of `(*key)[0]`.
- * 3. Use the macro `c2l()` with the arguments `in` and `c`.
- * 4. Use the macro `c2l()` with the arguments `in` and `d`.
- * 5. Use the macro `PERM_OP()` with the arguments `d`, `c`, `t`, `4` and
- *    `0x0f0f0f0fL`.
- * 6. Use the macro `HPERM_OP()` with the arguments `c`, `t`, `-2` and
- *    `0xcccc0000L`.
- * 7. Use the macro `HPERM_OP()` with the arguments `d`, `t`, `-2` and
- *    `0xcccc0000L`.
- * 8. Use the macro `PERM_OP()` with the arguments `d`, `c`, `t`, `1` and
- *    `0x55555555L`.
- * 9. Use the macro `PERM_OP()` with the arguments `c`, `d`, `t`, `8` and
- *    `0x00ff00ffL`.
- * 10. Use the macro `PERM_OP()` with the arguments `d`, `c`, `t`, `1` and
- *     `0x55555555L`.
- * 11. Set `d` to `(((d&0x000000ffL)<<16L)| (d&0x0000ff00L) |`
- *     `((d&0x00ff0000L)>>16L)|((c&0xf0000000L)>>4L))`.
- * 12. Keep only the bits `0x0fffffffL` of `c`.
- * 13. Set `i` to `0`; then while `i` is less than `ITERATIONS`, repeat (after
- *     each pass: increment `i`):
- *     1. If `shifts2[i]` is true:
- *        1. Set `c` to `((c>>2L)|(c<<26L))`.
- *        2. Set `d` to `((d>>2L)|(d<<26L))`.
- *     2. Otherwise:
- *        1. Set `c` to `((c>>1L)|(c<<27L))`.
- *        2. Set `d` to `((d>>1L)|(d<<27L))`.
- *     3. Keep only the bits `0x0fffffffL` of `c`.
- *     4. Keep only the bits `0x0fffffffL` of `d`.
- *     5. Set `s` to `des_skb[0][ (c )&0x3f ]| des_skb[1][((c>> 6L)&0x03)|((c>>`
- *        `7L)&0x3c)]| des_skb[2][((c>>13L)&0x0f)|((c>>14L)&0x30)]|`
- *        `des_skb[3][((c>>20L)&0x01)|((c>>21L)&0x06) | ((c>>22L)&0x38)]`.
- *     6. Set `t` to `des_skb[4][ (d )&0x3f ]| des_skb[5][((d>> 7L)&0x03)|((d>>`
- *        `8L)&0x3c)]| des_skb[6][ (d>>15L)&0x3f ]|`
- *        `des_skb[7][((d>>21L)&0x0f)|((d>>22L)&0x30)]`.
- *     7. Set `t2` to `((t<<16L)|(s&0x0000ffffL))&0xffffffffL`.
- *     8. Set `*(k++)` to `ROTATE(t2,30)&0xffffffffL`.
- *     9. Set `t2` to `((s>>16L)|(t&0xffff0000L))`.
- *     10. Set `*(k++)` to `ROTATE(t2,26)&0xffffffffL`.
+ * None.
  *
  * @calls
  * None.
@@ -722,7 +667,7 @@ void DES_set_key_unchecked(const_DES_cblock *key, DES_key_schedule *schedule)
  * @llr
  *
  * @design
- * 1. Return `(DES_set_key(key,schedule))`.
+ * None.
  *
  * @calls
  * - `DES_set_key()`

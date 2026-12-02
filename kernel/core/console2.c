@@ -23,6 +23,11 @@
  * empty branches) is left out of the design; the high level requirements
  * trace to the system requirements split into requirements of one "shall"
  * each.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
  */
 
 /**
@@ -54,24 +59,27 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLR_CONSOLE2_GETCHAR2_01}: `getchar2()` shall wait for the next
+ * - \hlrid{HLRQ_CONSOLE2_GETCHAR2_01}: `getchar2()` shall wait for the next
  *   character of the debug console and give it.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_CONS_009}
  *   - \srqref{SRQ_JET_DBG_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_CONSOLE2_GETCHAR2_01}
+ *
  * @llr
- * - \llrid{LLR_CONSOLE2_GETCHAR2_01}: `getchar2()` shall call
+ * - \llrid{LLRQ_CONSOLE2_GETCHAR2_01}: `getchar2()` shall call
  *   `data_to_read_1()` until it returns a value other than 0, and then return
  *   the result of `read_serial_1()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_CONSOLE2_GETCHAR2_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_CONSOLE2_GETCHAR2_01}
  *
  * @design
  * 1. While `data_to_read_1()` is equal to `0`:
- *    \llrref{LLR_CONSOLE2_GETCHAR2_01}
+ *    \llrref{LLRQ_CONSOLE2_GETCHAR2_01}
  * 2. Call `read_serial_1()`, and return its result.
- *    \llrref{LLR_CONSOLE2_GETCHAR2_01}
+ *    \llrref{LLRQ_CONSOLE2_GETCHAR2_01}
  *
  * @calls
  * - `data_to_read_1()`

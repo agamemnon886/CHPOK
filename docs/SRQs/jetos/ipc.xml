@@ -51,8 +51,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNELS_INIT_ALL_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNELS_INIT_ALL_01</para>
     </formalpara>
   </section>
 
@@ -70,8 +70,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNELS_INIT_ALL_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNELS_INIT_ALL_01</para>
     </formalpara>
   </section>
 
@@ -93,15 +93,19 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
-        HLR_CHANNEL_POK_CHANNEL_SAMPLING_R_CLEAR_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_SAMPLING_S_CLEAR_MESSAGE_01
-        HLR_PORT_FIND_PORT_QUEUING_01
-        HLR_PORT_POK_PORT_QUEUING_CREATE_01
-        HLR_PORT_POK_PORT_QUEUING_CREATE_PACKED_01
-        HLR_PORT_FIND_PORT_SAMPLING_01
-        HLR_PORT_POK_PORT_SAMPLING_CREATE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_R_CLEAR_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_S_CLEAR_MESSAGE_01
+        HLRQ_PORT_FIND_PORT_QUEUING_01
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_01
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_01
+        HLRQ_PORT_FIND_PORT_SAMPLING_01
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01
+        HLRQ_PORT_FIND_PORT_QUEUING_02
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_05
+        HLRQ_PORT_FIND_PORT_SAMPLING_02
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_05</para>
     </formalpara>
   </section>
 
@@ -121,12 +125,18 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PORT_FIND_PORT_QUEUING_01
-        HLR_PORT_POK_PORT_QUEUING_CREATE_01
-        HLR_PORT_POK_PORT_QUEUING_CREATE_PACKED_01
-        HLR_PORT_FIND_PORT_SAMPLING_01
-        HLR_PORT_POK_PORT_SAMPLING_CREATE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PORT_FIND_PORT_QUEUING_01
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_01
+        HLRQ_PORT_FIND_PORT_SAMPLING_01
+        HLRQ_PORT_FIND_PORT_QUEUING_02
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_04
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_06
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_07
+        HLRQ_PORT_FIND_PORT_SAMPLING_02
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_03
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_04
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_06</para>
     </formalpara>
   </section>
 
@@ -147,14 +157,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_R_N_MESSAGES_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_S_N_MESSAGES_01
-        HLR_PORT_POK_PORT_QUEUING_STATUS_01
-        HLR_PORT_POK_PORT_QUEUING_ID_01
-        HLR_PORT_POK_PORT_SAMPLING_ID_01
-        HLR_PORT_POK_PORT_SAMPLING_STATUS_01
-        HLR_THREAD_POK_THREAD_WQ_GET_NWAITS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_N_MESSAGES_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_N_MESSAGES_01
+        HLRQ_PORT_POK_PORT_QUEUING_STATUS_01
+        HLRQ_PORT_POK_PORT_QUEUING_ID_01
+        HLRQ_PORT_POK_PORT_SAMPLING_ID_01
+        HLRQ_PORT_POK_PORT_SAMPLING_STATUS_01
+        HLRQ_THREAD_POK_THREAD_WQ_GET_NWAITS_01
+        HLRQ_PORT_POK_PORT_QUEUING_ID_03
+        HLRQ_PORT_POK_PORT_SAMPLING_ID_03</para>
     </formalpara>
   </section>
 
@@ -171,14 +183,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_04
-        HLR_CHANNEL_POK_CHANNEL_SAMPLING_R_CLEAR_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_SAMPLING_S_CLEAR_MESSAGE_01
-        HLR_PARTITION_ARINC_PARTITION_ARINC_START_02
-        HLR_PORT_POK_PORT_QUEUING_INIT_01
-        HLR_PORT_POK_PORT_SAMPLING_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_04
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_R_CLEAR_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_S_CLEAR_MESSAGE_01
+        HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02
+        HLRQ_PORT_POK_PORT_QUEUING_INIT_01
+        HLRQ_PORT_POK_PORT_SAMPLING_INIT_01</para>
     </formalpara>
   </section>
 
@@ -195,9 +207,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PORT_GET_PORT_QUEUING_01
-        HLR_PORT_GET_PORT_SAMPLING_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PORT_GET_PORT_QUEUING_01
+        HLRQ_PORT_GET_PORT_SAMPLING_01
+        HLRQ_PORT_GET_PORT_QUEUING_02
+        HLRQ_PORT_GET_PORT_SAMPLING_02</para>
     </formalpara>
   </section>
 
@@ -215,10 +229,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_SAMPLING_INIT_01
-        HLR_CHANNEL_CHANNEL_SAMPLING_MESSAGE_AT_01
-        HLR_CHANNEL_POK_CHANNEL_SAMPLING_SEND_MESSAGE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_INIT_01
+        HLRQ_CHANNEL_CHANNEL_SAMPLING_MESSAGE_AT_01
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_SEND_MESSAGE_01</para>
     </formalpara>
   </section>
 
@@ -237,10 +251,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_SAMPLING_S_GET_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_SAMPLING_SEND_MESSAGE_01
-        HLR_PORT_POK_PORT_SAMPLING_WRITE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_S_GET_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_SEND_MESSAGE_01
+        HLRQ_PORT_POK_PORT_SAMPLING_WRITE_01</para>
     </formalpara>
   </section>
 
@@ -259,10 +273,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_SAMPLING_R_GET_MESSAGE_01
-        HLR_PORT_POK_PORT_SAMPLING_READ_01
-        HLR_PORT_POK_PORT_SAMPLING_READ_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_R_GET_MESSAGE_01
+        HLRQ_PORT_POK_PORT_SAMPLING_READ_01
+        HLRQ_PORT_POK_PORT_SAMPLING_READ_02
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_R_GET_MESSAGE_02
+        HLRQ_PORT_POK_PORT_SAMPLING_READ_04</para>
     </formalpara>
   </section>
 
@@ -280,8 +296,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PORT_POK_PORT_SAMPLING_CREATE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PORT_POK_PORT_SAMPLING_CREATE_06</para>
     </formalpara>
   </section>
 
@@ -298,9 +314,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_SAMPLING_R_CHECK_NEW_MESSAGE_01
-        HLR_PORT_POK_PORT_SAMPLING_CHECK_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_R_CHECK_NEW_MESSAGE_01
+        HLRQ_PORT_POK_PORT_SAMPLING_CHECK_01
+        HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_R_CHECK_NEW_MESSAGE_02
+        HLRQ_PORT_POK_PORT_SAMPLING_CHECK_03</para>
     </formalpara>
   </section>
 
@@ -319,16 +337,18 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_INIT_01
-        HLR_CHANNEL_CHANNEL_QUEUING_CYCLIC_ADD_01
-        HLR_CHANNEL_CHANNEL_QUEUING_CYCLIC_SUB_01
-        HLR_CHANNEL_CHANNEL_QUEUING_MESSAGE_AT_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_01
-        HLR_PORT_PORT_QUEUING_RECEIVE_01
-        HLR_PORT_PORT_QUEUING_SEND_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_INIT_01
+        HLRQ_CHANNEL_CHANNEL_QUEUING_CYCLIC_ADD_01
+        HLRQ_CHANNEL_CHANNEL_QUEUING_CYCLIC_SUB_01
+        HLRQ_CHANNEL_CHANNEL_QUEUING_MESSAGE_AT_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_01
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_01
+        HLRQ_PORT_PORT_QUEUING_SEND_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_03
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_03</para>
     </formalpara>
   </section>
 
@@ -347,12 +367,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_01
-        HLR_PORT_PORT_QUEUING_SEND_01
-        HLR_PORT_POK_PORT_QUEUING_SEND_01
-        HLR_THREAD_POK_THREAD_WQ_IS_EMPTY_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_01
+        HLRQ_PORT_PORT_QUEUING_SEND_01
+        HLRQ_PORT_POK_PORT_QUEUING_SEND_01
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_03
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_02</para>
     </formalpara>
   </section>
 
@@ -373,13 +395,20 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_01
-        HLR_PORT_PORT_QUEUING_SEND_01
-        HLR_PORT_POK_PORT_QUEUING_SEND_02
-        HLR_THREAD_POK_THREAD_WQ_IS_EMPTY_01
-        HLR_THREAD_INTERNAL_THREAD_WAKE_UP_01
-        HLR_THREAD_INTERNAL_THREAD_WAKE_UP_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_01
+        HLRQ_PORT_PORT_QUEUING_SEND_01
+        HLRQ_PORT_POK_PORT_QUEUING_SEND_02
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_03
+        HLRQ_PORT_POK_PORT_QUEUING_SEND_06
+        HLRQ_PORT_POK_PORT_QUEUING_SEND_07
+        HLRQ_PORT_POK_PORT_QUEUING_SEND_10
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_02</para>
     </formalpara>
   </section>
 
@@ -398,12 +427,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_01
-        HLR_PORT_PORT_QUEUING_RECEIVE_01
-        HLR_PORT_POK_PORT_QUEUING_RECEIVE_01
-        HLR_THREAD_POK_THREAD_WQ_IS_EMPTY_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_01
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_01
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_01
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_03
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_03
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_02</para>
     </formalpara>
   </section>
 
@@ -423,14 +456,21 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_01
-        HLR_PORT_PORT_QUEUING_RECEIVE_01
-        HLR_PORT_POK_PORT_QUEUING_RECEIVE_02
-        HLR_THREAD_POK_THREAD_WQ_IS_EMPTY_01
-        HLR_THREAD_INTERNAL_THREAD_WAKE_UP_01
-        HLR_THREAD_INTERNAL_THREAD_WAKE_UP_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_01
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_01
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_02
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_03
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_03
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_10
+        HLRQ_THREAD_POK_THREAD_WQ_IS_EMPTY_02</para>
     </formalpara>
   </section>
 
@@ -449,15 +489,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PORT_POK_PORT_QUEUING_CREATE_02
-        HLR_PORT_POK_PORT_QUEUING_RECEIVE_03
-        HLR_PORT_POK_PORT_QUEUING_SEND_03
-        HLR_THREAD_POK_THREAD_WQ_INIT_01
-        HLR_THREAD_POK_THREAD_WQ_ADD_01
-        HLR_THREAD_POK_THREAD_WQ_ADD_PRIO_01
-        HLR_THREAD_POK_THREAD_WQ_REMOVE_01
-        HLR_THREAD_POK_THREAD_WQ_WAKE_UP_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PORT_POK_PORT_QUEUING_CREATE_02
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_03
+        HLRQ_PORT_POK_PORT_QUEUING_SEND_03
+        HLRQ_THREAD_POK_THREAD_WQ_INIT_01
+        HLRQ_THREAD_POK_THREAD_WQ_ADD_01
+        HLRQ_THREAD_POK_THREAD_WQ_ADD_PRIO_01
+        HLRQ_THREAD_POK_THREAD_WQ_REMOVE_01
+        HLRQ_THREAD_POK_THREAD_WQ_WAKE_UP_01
+        HLRQ_THREAD_POK_THREAD_WQ_WAKE_UP_02</para>
     </formalpara>
   </section>
 
@@ -475,15 +516,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_CHANNEL_QUEUING_SIDE_NOTIFY_01
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_02
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_02
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_02
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_03
-        HLR_PARTITION_POK_PARTITION_ADD_EVENT_01
-        HLR_SCHED_ARINC_PORT_QUEUING_FIRED_01
-        HLR_THREAD_POK_THREAD_WQ_WAKE_UP_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_CHANNEL_QUEUING_SIDE_NOTIFY_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_02
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_02
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_GET_MESSAGE_02
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_03
+        HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01
+        HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01
+        HLRQ_THREAD_POK_THREAD_WQ_WAKE_UP_01
+        HLRQ_THREAD_POK_THREAD_WQ_WAKE_UP_02</para>
     </formalpara>
   </section>
 
@@ -502,8 +544,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_02</para>
     </formalpara>
   </section>
 
@@ -522,10 +564,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_03
-        HLR_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_02
-        HLR_PORT_PORT_QUEUING_RECEIVE_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_03
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_02
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_02
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CONSUME_MESSAGE_04</para>
     </formalpara>
   </section>
 
@@ -542,9 +586,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
-        HLR_PORT_POK_PORT_QUEUING_CLEAR_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
+        HLRQ_PORT_POK_PORT_QUEUING_CLEAR_01</para>
     </formalpara>
   </section>
 </chapter>

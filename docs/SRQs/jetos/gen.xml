@@ -46,7 +46,7 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>
@@ -67,8 +67,8 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_POK_PARTITION_RETURN_USER_FP_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02</para>
     </formalpara>
   </section>
 
@@ -85,7 +85,7 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>
@@ -104,8 +104,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOADER_JET_LOADER_ELF_LOAD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOADER_JET_LOADER_ELF_LOAD_01</para>
     </formalpara>
   </section>
 
@@ -122,7 +122,7 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the whole software,
       not implemented by one function.</para>
     </formalpara>

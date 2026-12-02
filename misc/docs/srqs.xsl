@@ -40,6 +40,11 @@
   HLRs of a Traceability are plain identifiers (no phrase elements, so
   that long ones fit in a line), and the document of each one comes from
   the list that make writes from the C files (jetos.hlrdocs).
+
+  Modified by Kirill Brazhnikov, 2026-11-19: the list of the HLRs and their
+  documents (jetos.hlrdocs) is written by misc/docs/trace.py; the field
+  Traceability of a requirement is called Traces To:; the identifiers of the
+  HLRs start with HLRQ_.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 version="1.0">
@@ -63,9 +68,9 @@
     <xsl:text>\definecolor{jetoshlr}{RGB}{0,100,0}&#10;</xsl:text>
     <xsl:text>\begin{document}&#10;</xsl:text>
   </xsl:param>
-  <!-- The Traceability of a requirement: ragged right, its identifiers
-       in bold. -->
-  <xsl:template match="formalpara[title='Traceability']">
+  <!-- The Traces To field of a requirement: ragged right, its
+       identifiers in bold. -->
+  <xsl:template match="formalpara[title='Traces To:']">
     <xsl:text>{\raggedright&#10;</xsl:text>
     <xsl:if test="not(starts-with(normalize-space(para),
                   'Not applicable'))">
@@ -82,15 +87,15 @@
   </xsl:template>
   <!-- The list of the HLRs and their documents, written by make (the
        absolute path of build/docs/<book>/hlrdocs.xml):
-       <hlrs><h id="HLR_..." d="kernel"/>...</hlrs>, d being kernel,
+       <hlrs><h id="HLRQ_..." d="kernel"/>...</hlrs>, d being kernel,
        boards, shared or hypervisor. -->
   <xsl:param name="jetos.hlrdocs"/>
   <xsl:variable name="jetos.hlrs"
                 select="document($jetos.hlrdocs)/hlrs/h"/>
-  <!-- The HLRs of a Traceability (identifiers separated by white space,
-       unless it is "Not applicable"): each on a line of its own, like
-       the items of a list. -->
-  <xsl:template match="formalpara[title='Traceability']/para[not(
+  <!-- The HLRs of a Traces To field (identifiers separated by white
+       space, unless it is "Not applicable"): each on a line of its own,
+       like the items of a list. -->
+  <xsl:template match="formalpara[title='Traces To:']/para[not(
                        starts-with(normalize-space(.), 'Not applicable'))]
                        /text()">
     <xsl:call-template name="jetos.hlrs">

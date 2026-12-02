@@ -131,6 +131,19 @@
 # applicable"; and that every step of @design is linked to an LLR of its
 # function (itself or through an enclosing step) and every LLR to a step. The
 # SRQ books get the list of the HLRs and their documents, for the links.
+#
+# Modified by Kirill Brazhnikov, 2026-11-18: JETOS_FEATURES lists the features
+# of the kernel (those that kernel/include/config.h and dependencies.h define);
+# Doxygen predefines only them for the kernel and boards documents.
+#
+# Modified by Kirill Brazhnikov, 2026-11-19: make docs-trace accepts a function
+# that is not compiled (None. in @hlr, @llr and @design) and lists it. The
+# traceability check is misc/docs/trace.py (it replaces the awk programs and
+# the shell commands of make docs-trace, and lists the HLRs for the links of
+# the SRQ books); the documents are built by their tools' own commands,
+# without timings, progress or summaries: Doxygen fails on any warning, and
+# make prints the overfull lines of each document. LIBPOK_FEATURES lists the
+# features of libpok, which the libpok document predefines.
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -387,292 +400,91 @@ clean-hv:
 docker-image:
 	$(DOCKER) build -t $(DOCKER_IMAGE) $(DOCKER_DIR)
 
-# The function documentation (README.md, "Function documentation"), one
-# document per component (DOCS): docs/<name>.pdf, configured by
-# misc/docs/Doxyfile.<name>. Doxygen (1.18 or later) turns the header of
-# every C function into LaTeX, which pdflatex makes into the PDF. Both run
-# in the build image, or with NATIVE=1 on the host (doxygen and pdflatex
-# needed). make docs builds the documents one after the other, and
-# make docs-<name> one of them. For each, make shows Doxygen's progress
-# (QUIET = NO in the Doxyfile), the start of each pdflatex pass (pdflatex
-# itself runs in batch mode, silently), the warnings about the headers
-# (build/docs/<name>/warnings.log) and a summary. The whole output is in
-# build/docs/<name>/doxygen.log and latex.log.
+# The documentation (README.md: "Function documentation", "System
+# requirements", "Requirements traceability"), in docs/. make docs-<name>
+# builds docs/<name>.pdf in the build image (with NATIVE=1, on the host),
+# with its logs in build/docs/<name>:
+# - for a component of DOCS, Doxygen (1.18 or later) reads
+#   misc/docs/Doxyfile.<name>, shows its progress and fails on any warning
+#   (warnings.log), and the Makefile of the LaTeX output that it writes
+#   makes the PDF;
+# - for a book of SRQS (docs/SRQs/<name>.xml), xmllint checks it against
+#   the DocBook 5 schema SRQS_RNG and resolves its XIncludes,
+#   misc/docs/trace.py lists the HLRs and their documents for its links,
+#   and dblatex (settings in misc/docs/srqs.xsl) makes the PDF.
+# Each prints the number of its overfull lines. make docs-trace checks the
+# traceability with misc/docs/trace.py, on the host (with TRACE_STRICT=0,
+# functions without requirements and SRQs without HLRs aren't errors).
+# make docs builds every document, then checks the traceability.
 DOCS := boards kernel shared libpok syspart hypervisor
-DOCS_DIR := docs
-DOCS_OUT := build/docs
-DOCS_TARGETS := $(addprefix docs-,$(DOCS))
-DOCS_SHOW_LATEX = | tee $$out/latex.log \
-	| grep --line-buffered -E "^(pdflatex|makeindex) |^Rerunning" \
-	| while read -r line; do \
-		echo "  $$(date +%H:%M:%S) $${line%% ||*}"; \
-	done
-# The commands that build the document $d (a shell variable).
-DOCS_BUILD = out=$(DOCS_OUT)/$$d && pdf=$(DOCS_DIR)/$$d.pdf && \
-	rm -rf $$out && mkdir -p $$out $(DOCS_DIR) && \
-	tex=$$out/latex && t0=$$(date +%s) && \
-	echo "==== $$pdf" && \
-	echo "== Doxygen $$(doxygen -v): misc/docs/Doxyfile.$$d -> $$out" && \
-	{ doxygen misc/docs/Doxyfile.$$d 2>&1; \
-	  echo $$? > $$out/doxygen.rc; } | tee $$out/doxygen.log; \
-	t1=$$(date +%s); \
-	if [ "$$(cat $$out/doxygen.rc)" != 0 ]; then \
-		tail -20 $$out/doxygen.log; \
-		echo "Doxygen failed: see $$out/doxygen.log"; exit 1; \
-	fi; \
-	if [ -s $$out/warnings.log ]; then \
-		echo "== Doxygen warnings ($$out/warnings.log):"; \
-		cat $$out/warnings.log; \
-	fi; \
-	echo "== pdflatex $$tex/refman.tex (several passes, in batch mode)"; \
-	{ make -C $$tex 2>&1; echo $$? > $$out/latex.rc; } \
-		$(DOCS_SHOW_LATEX); \
-	t2=$$(date +%s); \
-	if [ "$$(cat $$out/latex.rc)" != 0 ]; then \
-		tail -20 $$out/latex.log; \
-		grep -A3 "^!" $$tex/refman.log | head -20; \
-		echo "pdflatex failed: see $$tex/refman.log"; exit 1; \
-	fi; \
-	cp $$tex/refman.pdf $$pdf && \
-	funcs=$$(cat $$tex/*_8[ch].tex | \
-		grep -c "doxysubsubsection{.texorpdfstring{[^}]*()}" || true) && \
-	types=$$(cat $$tex/*_8[ch].tex $$(ls $$tex/group__*.tex 2>/dev/null) \
-		| grep -c "jetostype" || true) && \
-	macros=$$(cat $$tex/*_8[ch].tex $$(ls $$tex/group__*.tex 2>/dev/null) \
-		| grep -c "jetosmacro" || true) && \
-	warns=$$(wc -l < $$out/warnings.log) && \
-	pages=$$(sed -n \
-		"s/^Output written on refman.pdf (\([0-9]*\) pages.*/\1/p" \
-		$$tex/refman.log) && \
-	echo "== $$pdf built" && \
-	echo "  Doxygen:    $$((t1 - t0)) s;" \
-		"$$(grep -c "^Parsing file" $$out/doxygen.log) files read" && \
-	echo "  Documented: $$(ls $$tex/*_8[ch].tex | wc -l) files," \
-		"$$funcs functions, $$types types, $$macros macros" && \
-	echo "  Warnings:   $$warns about the headers," \
-		"$$(grep -c "warning:" $$out/doxygen.log) about the" \
-		"configuration ($$out/doxygen.log)" && \
-	echo "  pdflatex:   $$((t2 - t1)) s;" \
-		"$$(grep -c "^pdflatex " $$out/latex.log) passes;" \
-		"$$(grep -c "^Overfull" $$tex/refman.log) overfull lines" && \
-	echo "  PDF:        $$pages pages, $$(du -h $$pdf | cut -f1)" && \
-	printf "  %-20s %5s pages, %4s functions, %4s types, %4s macros," \
-		$$pdf $$pages $$funcs $$types $$macros \
-		> $$out/summary.txt && \
-	printf " %s warnings\n" $$warns >> $$out/summary.txt
-
-# The system requirements documents (README.md, "System requirements"),
-# SRQS: docs/<name>.pdf, from the DocBook 5 book docs/SRQs/<name>.xml and
-# the chapters it includes. xmllint checks the book against the DocBook 5
-# RELAX NG schema (SRQS_RNG) and resolves its XIncludes, and dblatex
-# (settings in misc/docs/srqs.xsl) makes the PDF with pdflatex. make docs
-# builds them before the function documentation, make docs-srqs only
-# them and make docs-<name> one of them. The output of dblatex is in
-# build/docs/<name>/dblatex.log and its LaTeX files in
-# build/docs/<name>/tex. build/docs/<name>/hlrdocs.xml lists each HLR of
-# the C files of TRACE_DIRS with the document that has it (kernel/bsps:
-# boards, the rest of kernel/: kernel, common/: shared, hypervisor/:
-# hypervisor), for the links of the Traceability fields (srqs.xsl).
 SRQS := JetOS_SRQs Hypervisor_SRQs
-SRQS_DIR := $(DOCS_DIR)/SRQs
-SRQS_RNG ?= /usr/share/xml/docbook/schema/rng/5.0/docbook.rng
+DOCS_TARGETS := $(addprefix docs-,$(DOCS))
 SRQS_TARGETS := $(addprefix docs-,$(SRQS))
-# The commands that build the document $d (a shell variable).
-SRQS_BUILD = out=$(DOCS_OUT)/$$d && pdf=$(DOCS_DIR)/$$d.pdf && \
-	src=$(SRQS_DIR)/$$d.xml && \
-	rm -rf $$out && mkdir -p $$out $(DOCS_DIR) && t0=$$(date +%s) && \
-	echo "==== $$pdf" && \
-	echo "== xmllint: $$src, DocBook 5 ($(SRQS_RNG))" && \
-	xmllint --xinclude --noout --relaxng $(SRQS_RNG) $$src && \
-	xmllint --xinclude --output $$out/$$d.xml $$src && \
-	{ echo "<hlrs>"; \
-	  grep -rHo --include="*.c" "\\\\hlrid{HLR_[A-Z0-9_]*}" \
-		$(TRACE_DIRS) | sed \
-		-e "s,^kernel/bsps/[^:]*:,boards ," \
-		-e "s,^kernel/[^:]*:,kernel ," \
-		-e "s,^common/[^:]*:,shared ," \
-		-e "s,^hypervisor/[^:]*:,hypervisor ," \
-		-e "s,.hlrid{\(HLR_[A-Z0-9_]*\)}$$,\1," \
-		-e "s,^\([a-z]*\) \(.*\)$$,<h id=\"\2\" d=\"\1\"/>,"; \
-	  echo "</hlrs>"; } > $$out/hlrdocs.xml && \
-	echo "== dblatex $$out/$$d.xml (pdflatex, several passes)" && \
-	{ dblatex -d --tmpdir=$$out/tex -p misc/docs/srqs.xsl \
-		-P jetos.hlrdocs=$$PWD/$$out/hlrdocs.xml \
-		-o $$out/$$d.pdf $$out/$$d.xml > $$out/dblatex.log 2>&1 || \
-	  { tail -20 $$out/dblatex.log; \
-	    echo "dblatex failed: see $$out/dblatex.log"; exit 1; }; } && \
-	t1=$$(date +%s) && \
-	cp $$out/$$d.pdf $$pdf && \
-	reqs=$$(grep -c "xml:id=\"SRQ_" $$out/$$d.xml || true) && \
-	pages=$$(sed -n \
-		"s/^Output written on .*pdf (\([0-9]*\) pages.*/\1/p" \
-		$$out/tex/$$d.log | tail -1) && \
-	echo "== $$pdf built" && \
-	echo "  Requirements: $$reqs" && \
-	echo "  dblatex:      $$((t1 - t0)) s;" \
-		"$$(grep -c "^Overfull" $$out/tex/$$d.log) overfull lines" && \
-	echo "  PDF:          $$pages pages, $$(du -h $$pdf | cut -f1)" && \
-	printf "  %-24s %5s pages, %4s requirements\n" \
-		$$pdf $$pages $$reqs > $$out/summary.txt
-
-# Requirements traceability (README.md, "Requirements traceability"):
-# make docs-trace reads the @hlr and @llr fields of the function headers in
-# TRACE_DIRS and the Traceability fields of the SRQs in docs/SRQs, and
-# fails if: an SRQ, HLR or LLR identifier is defined twice; an SRQ has no
-# Traceability field; an HLR traces to no SRQ or to one that doesn't exist
-# (SRQ_JET_* from kernel/, SRQ_HV_* from hypervisor/, either from common/);
-# an LLR traces to no HLR or to one of another function; an HLR has no
-# LLR; a step of @design is linked (\llrref, by itself or by a step that
-# encloses it) to no LLR or to an LLR of another function; an LLR is linked
-# to no step; or the Traceability fields and the HLRs' "Traces to:"
-# disagree. The
-# functions without requirements and the SRQs without HLRs are listed in
-# build/docs/trace/trace.txt and are errors too with TRACE_STRICT=1 (the
-# default); an SRQ whose Traceability is "Not applicable" (a constraint on
-# the whole software) needs no HLR, and must have none.
-# It runs on the host (find, awk, sort, comm) and is part of make docs.
-TRACE_DIRS := kernel common hypervisor
-TRACE_OUT := $(DOCS_OUT)/trace
+DOCS_OUT := build/docs
+SRQS_RNG ?= /usr/share/xml/docbook/schema/rng/5.0/docbook.rng
 TRACE_STRICT ?= 1
-
-# The headers: one record per line (FUNC file name covered, HLR id file,
-# LLR id file, HT hlr srq, LT llr hlr, ERR message).
-define TRACE_HEADERS_AWK
-function err(m) { print "ERR " FILENAME ":" FNR ": " m }
-function end_item() {
-	if (item != "" && ntr == 0) { err(item " traces to nothing") }
-	item = ""; ntr = 0; intr = 0
-}
-function end_step(cov) {
-	if (step == "") { return }
-	cov = (pcov || nref > 0) ? 1 : 0
-	if (nl > 0) {
-		print "STEP", cov
-		if (!cov) {
-			err(fn ": step " step " of the design is linked to " \
-			    "no LLR")
-		}
-	}
-	sind[++sn] = sindent; scov[sn] = cov; snum[sn] = num; step = ""
-}
-function end_block(i) {
-	end_item(); end_step()
-	for (i = 1; i <= nh; i++) {
-		if (!(hl[i] in lcount)) { err(hl[i] " has no LLR") }
-	}
-	for (i = 1; i <= nl; i++) {
-		if (!(ll[i] in lused)) {
-			err(ll[i] " is linked to no step of the design")
-		}
-	}
-	if (fn != "") { print "FUNC", FILENAME, fn, (nh > 0) ? 1 : 0 }
-	inblk = 0; sect = ""; fn = ""; nh = 0; nl = 0; sn = 0
-}
-/^\/\*\*/ { inblk = ($$0 !~ /\*\//); sect = ""; fn = ""; nh = 0; nl = 0;
-	sn = 0; step = ""; item = ""; ntr = 0; blk++; next }
-!inblk { next }
-/\*\// { end_block(); next }
-/^ \* @funcname/ { fn = $$3; gsub(/`/, "", fn) }
-/^ \* @hlr/ { end_item(); sect = "H"; next }
-/^ \* @llr/ { end_item(); sect = "L"; next }
-/^ \* @design/ { end_item(); sect = "D"; sn = 0; step = ""; next }
-/^ \* @/ { end_item(); end_step(); sect = ""; next }
-sect == "" { next }
-sect == "D" {
-	line = $$0
-	if (match(line, /^ \* +[0-9]+\. /)) {
-		end_step()
-		num = substr(line, 4, RLENGTH - 5); sub(/^ +/, "", num)
-		match(line, /^ \* +/); sindent = RLENGTH
-		while (sn > 0 && sind[sn] >= sindent) { sn-- }
-		pcov = (sn > 0) ? scov[sn] : 0
-		step = ""
-		for (i = 1; i <= sn; i++) { step = step snum[i] "." }
-		step = step num; nref = 0
-	}
-	while (match(line, /\\llrref\{[A-Z0-9_]+\}/)) {
-		t = substr(line, RSTART + 8, RLENGTH - 9)
-		line = substr(line, RSTART + RLENGTH)
-		if (step == "") {
-			err(t " is linked outside a step of the design")
-		} else if (!(t in lblk) || lblk[t] != blk) {
-			err(fn ": step " step " is linked to " t \
-			    ", not an LLR of this function")
-		} else {
-			lused[t] = 1; nref++
-		}
-	}
-	next
-}
-{
-	line = $$0
-	if (match(line, /^ \* - \\[hl]lrid\{[HL]LR_[A-Z0-9_]+\}:/)) {
-		end_item()
-		item = substr(line, 13, RLENGTH - 14)
-		if (substr(item, 1, 1) != sect) {
-			err(item " is in the wrong field")
-		}
-		if (substr(line, 7, 3) != tolower(substr(item, 1, 3))) {
-			err(item " is written with the wrong command")
-		}
-		print substr(item, 1, 3), item, FILENAME
-		if (sect == "H") { hl[++nh] = item; hblk[item] = blk }
-		if (sect == "L") { ll[++nl] = item; lblk[item] = blk }
-		line = substr(line, RSTART + RLENGTH)
-	}
-	if (item == "") {
-		if (line ~ /[^ *]/) { err("text outside a requirement") }
-		next
-	}
-	p = index(line, "Traces to:")
-	if (p > 0) { intr = 1; line = substr(line, p + 10) }
-	if (!intr) { next }
-	while (match(line, /\\(srq|hlr|llr)ref\{[A-Z0-9_]+\}/)) {
-		t = substr(line, RSTART + 8, RLENGTH - 9)
-		if (substr(line, RSTART + 1, 3) != tolower(substr(t, 1, 3))) {
-			err(t " is written with the wrong command")
-		}
-		line = substr(line, RSTART + RLENGTH)
-		ntr++
-		if (sect == "H") {
-			if ((FILENAME ~ /^kernel\// && t !~ /^SRQ_JET_/) ||
-			    (FILENAME ~ /^hypervisor\// && t !~ /^SRQ_HV_/) ||
-			    t !~ /^SRQ_/) {
-				err(item " traces to " t ", not an SRQ of " \
-				    "this program")
-			}
-			print "HT", item, t
-		} else if (!(t in hblk) || hblk[t] != blk) {
-			err(item " traces to " t ", not an HLR of this " \
-			    "function")
-		} else {
-			lcount[t]++
-			print "LT", item, t
-		}
-	}
-}
-endef
-export TRACE_HEADERS_AWK
-
-# The SRQs: SRQ id file, TF id (a Traceability field), ST srq hlr, NA id
-# (a Traceability that is "Not applicable").
-define TRACE_SRQS_AWK
-/xml:id="SRQ_/ {
-	match($$0, /SRQ_[A-Z0-9_]+/); cur = substr($$0, RSTART, RLENGTH)
-	print "SRQ", cur, FILENAME; tr = 0
-}
-/<title>Traceability<\/title>/ { print "TF", cur; tr = 1; next }
-tr {
-	if ($$0 ~ /<para>Not applicable/) { print "NA", cur }
-	line = $$0
-	while (match(line, /HLR_[A-Z0-9_]+/)) {
-		print "ST", cur, substr(line, RSTART, RLENGTH)
-		line = substr(line, RSTART + RLENGTH)
-	}
-	if ($$0 ~ /<\/para>/) { tr = 0 }
-}
-endef
-export TRACE_SRQS_AWK
+# The features of the kernel (POK_NEEDS_*): those that kernel/include/config.h
+# and dependencies.h define, written out here; keep the list equal to them.
+# Code under any other feature (also POK_NEEDS_WAIT_FOR_GDB, the debug option
+# that an example adds with -D) has no requirements and no design, and the
+# kernel and boards documents don't show it (their Doxyfiles predefine only
+# these features). The list is used only for the documents: the kernel is
+# built with the features of the headers and of -D.
+JETOS_FEATURES := \
+	POK_NEEDS_BLACKBOARDS \
+	POK_NEEDS_BUFFERS \
+	POK_NEEDS_CONSOLE \
+	POK_NEEDS_DEBUG \
+	POK_NEEDS_ERROR_HANDLING \
+	POK_NEEDS_EVENTS \
+	POK_NEEDS_GDB \
+	POK_NEEDS_GETTICK \
+	POK_NEEDS_MONITOR \
+	POK_NEEDS_PARTITIONS \
+	POK_NEEDS_PORTS_QUEUEING \
+	POK_NEEDS_PORTS_SAMPLING \
+	POK_NEEDS_SCHED \
+	POK_NEEDS_SCHED_STOP_SELF \
+	POK_NEEDS_THREADS \
+	POK_NEEDS_THREAD_SLEEP \
+	POK_NEEDS_THREAD_SUSPEND \
+	POK_NEEDS_TIME
+# The features of libpok (POK_NEEDS_*, POK_CONFIG_NEEDS_*,
+# POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE): those that
+# libpok/include/config.h and libpok/include/core/dependencies.h define,
+# written out here; keep the list equal to them. Code under any other
+# feature has no design, and the libpok document doesn't show it (its
+# Doxyfile predefines only these features). The list is used only for the
+# documents: libpok is built with the features of the headers.
+LIBPOK_FEATURES := \
+	POK_CONFIG_NEEDS_FUNC_STRNCASECMP \
+	POK_CONFIG_NEEDS_FUNC_UDIVDI3 \
+	POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE \
+	POK_NEEDS_ARINC653_BLACKBOARD \
+	POK_NEEDS_ARINC653_BUFFER \
+	POK_NEEDS_ARINC653_ERROR \
+	POK_NEEDS_ARINC653_EVENT \
+	POK_NEEDS_ARINC653_MUTEX \
+	POK_NEEDS_ARINC653_PARTITION \
+	POK_NEEDS_ARINC653_PROCESS \
+	POK_NEEDS_ARINC653_QUEUEING \
+	POK_NEEDS_ARINC653_SAMPLING \
+	POK_NEEDS_ARINC653_SEMAPHORE \
+	POK_NEEDS_ARINC653_TIME \
+	POK_NEEDS_BLACKBOARDS \
+	POK_NEEDS_BUFFERS \
+	POK_NEEDS_CONSOLE \
+	POK_NEEDS_DEBUG \
+	POK_NEEDS_ERROR_HANDLING \
+	POK_NEEDS_EVENTS \
+	POK_NEEDS_FUNCTION_TIME_GETTICK \
+	POK_NEEDS_LIBMATH \
+	POK_NEEDS_MIDDLEWARE \
+	POK_NEEDS_PARTITIONS \
+	POK_NEEDS_PORTS_QUEUEING \
+	POK_NEEDS_PORTS_SAMPLING \
+	POK_NEEDS_THREAD_SLEEP \
+	POK_NEEDS_THREADS
 
 ifdef NATIVE
 DOCS_RUN = cd "$(POK_PATH)" &&
@@ -688,99 +500,43 @@ endif
 .PHONY: docs docs-srqs docs-trace clean-docs $(DOCS_TARGETS) \
 	$(SRQS_TARGETS)
 
-docs: $(DOCS_DOCKER_IMAGE)
-	@$(DOCS_RUN) sh -c 'for d in $(SRQS); do { $(SRQS_BUILD); } || exit 1; \
-		done; \
-		for d in $(DOCS); do { $(DOCS_BUILD); } || exit 1; \
-		done; echo "==== Documents"; \
-		for d in $(SRQS) $(DOCS); do \
-			cat $(DOCS_OUT)/$$d/summary.txt; done'
+docs: $(SRQS_TARGETS) $(DOCS_TARGETS)
 	@$(MAKE) --no-print-directory docs-trace
 
-docs-srqs: $(DOCS_DOCKER_IMAGE)
-	@$(DOCS_RUN) sh -c 'for d in $(SRQS); do { $(SRQS_BUILD); } || exit 1; \
-		done; echo "==== Documents"; \
-		for d in $(SRQS); do cat $(DOCS_OUT)/$$d/summary.txt; done'
+docs-srqs: $(SRQS_TARGETS)
 
 $(DOCS_TARGETS): docs-%: $(DOCS_DOCKER_IMAGE)
-	@$(DOCS_RUN) sh -c 'd=$*; $(DOCS_BUILD)'
+	@$(DOCS_RUN) sh -ec 'o=$(DOCS_OUT)/$*; rm -rf $$o; mkdir -p $$o docs; \
+	echo "==== docs/$*.pdf"; \
+	JETOS_FEATURES="$(JETOS_FEATURES)" \
+		LIBPOK_FEATURES="$(LIBPOK_FEATURES)" \
+		doxygen misc/docs/Doxyfile.$*; \
+	make -C $$o/latex > $$o/latex.log 2>&1 || \
+		{ tail -20 $$o/latex.log; exit 1; }; \
+	cp $$o/latex/refman.pdf docs/$*.pdf; \
+	echo "  $$(grep -c ^Overfull $$o/latex/refman.log) overfull lines"'
 
 $(SRQS_TARGETS): docs-%: $(DOCS_DOCKER_IMAGE)
-	@$(DOCS_RUN) sh -c 'd=$*; $(SRQS_BUILD)'
+	@$(DOCS_RUN) sh -ec 'o=$(DOCS_OUT)/$*; rm -rf $$o; mkdir -p $$o docs; \
+	echo "==== docs/$*.pdf"; \
+	xmllint --xinclude --noout --relaxng $(SRQS_RNG) docs/SRQs/$*.xml; \
+	xmllint --xinclude --output $$o/$*.xml docs/SRQs/$*.xml; \
+	python3 misc/docs/trace.py --hlrdocs $$o/hlrdocs.xml; \
+	dblatex -d --tmpdir=$$o/tex -p misc/docs/srqs.xsl \
+		-P jetos.hlrdocs=$$PWD/$$o/hlrdocs.xml -o docs/$*.pdf \
+		$$o/$*.xml > $$o/dblatex.log 2>&1 || \
+		{ tail -20 $$o/dblatex.log; exit 1; }; \
+	echo "  $$(grep -c ^Overfull $$o/tex/$*.log) overfull lines"'
 
 docs-trace:
-	@set -e; o=$(TRACE_OUT); mkdir -p $$o; \
-	find $(TRACE_DIRS) -name '*.c' | LC_ALL=C sort | \
-		xargs awk "$$TRACE_HEADERS_AWK" > $$o/headers.txt; \
-	awk "$$TRACE_SRQS_AWK" $(SRQS_DIR)/*/*.xml > $$o/srqs.txt; \
-	cd $$o; \
-	{ grep '^ERR ' headers.txt || true; } | cut -c5- > errors.txt; \
-	awk '$$1 == "SRQ" { print $$2 }' srqs.txt | LC_ALL=C sort \
-		> srq-ids.txt; \
-	awk '$$1 == "TF" { print $$2 }' srqs.txt | LC_ALL=C sort > tf-ids.txt; \
-	awk '$$1 == "HLR" || $$1 == "LLR" { print $$2 }' headers.txt | \
-		LC_ALL=C sort > req-ids.txt; \
-	uniq -d srq-ids.txt | sed 's/$$/ is defined twice/' >> errors.txt; \
-	uniq -d req-ids.txt | sed 's/$$/ is defined twice/' >> errors.txt; \
-	uniq -d tf-ids.txt | sed 's/$$/ has two Traceability fields/' \
-		>> errors.txt; \
-	LC_ALL=C comm -23 srq-ids.txt tf-ids.txt | \
-		sed 's/$$/ has no Traceability field/' >> errors.txt; \
-	awk '$$1 == "HT" { print $$3, $$2 }' headers.txt | LC_ALL=C sort -u \
-		> pairs-headers.txt; \
-	awk '$$1 == "ST" { print $$2, $$3 }' srqs.txt | LC_ALL=C sort -u \
-		> pairs-srqs.txt; \
-	cut -d" " -f1 pairs-headers.txt | LC_ALL=C sort -u | \
-		LC_ALL=C comm -23 - srq-ids.txt | \
-		sed 's/$$/ is traced to, but no such SRQ exists/' \
-		>> errors.txt; \
-	LC_ALL=C comm -23 pairs-headers.txt pairs-srqs.txt | \
-		awk '{ print $$2 " traces to " $$1 \
-			", whose Traceability does not list it" }' \
-		>> errors.txt; \
-	LC_ALL=C comm -13 pairs-headers.txt pairs-srqs.txt | \
-		awk '{ print $$1 " lists " $$2 \
-			" in Traceability, which does not trace to it" }' \
-		>> errors.txt; \
-	awk '$$1 == "FUNC" && $$4 == 0 { print $$2 ": " $$3 }' headers.txt \
-		> uncovered.txt; \
-	awk '$$1 == "NA" { print $$2 }' srqs.txt | LC_ALL=C sort -u \
-		> na-ids.txt; \
-	cut -d" " -f1 pairs-headers.txt | LC_ALL=C sort -u | \
-		LC_ALL=C comm -12 - na-ids.txt | \
-		sed 's/$$/ is "Not applicable", but HLRs trace to it/' \
-		>> errors.txt; \
-	{ cut -d" " -f1 pairs-srqs.txt; cat na-ids.txt; } | LC_ALL=C sort -u | \
-		LC_ALL=C comm -13 - srq-ids.txt > srqs-without-hlr.txt; \
-	funcs=$$(grep -c '^FUNC ' headers.txt || true); \
-	covered=$$(grep -c '^FUNC .* 1$$' headers.txt || true); \
-	{ echo "SRQs: $$(wc -l < srq-ids.txt | tr -d ' '), without HLRs:" \
-		"$$(wc -l < srqs-without-hlr.txt | tr -d ' ')"; \
-	  echo "HLRs: $$(grep -c '^HLR ' headers.txt || true)," \
-		"LLRs: $$(grep -c '^LLR ' headers.txt || true)"; \
-	  echo "Functions with requirements: $$covered of $$funcs"; \
-	  echo "Design steps: $$(grep -c '^STEP ' headers.txt || true)," \
-		"linked to LLRs: $$(grep -c '^STEP 1$$' headers.txt || true)"; \
-	  echo "Errors: $$(wc -l < errors.txt | tr -d ' ')"; \
-	  cat errors.txt; \
-	  echo "== Functions without requirements"; cat uncovered.txt; \
-	  echo "== SRQs without HLRs"; cat srqs-without-hlr.txt; \
-	} > trace.txt; \
-	echo "==== Traceability ($(TRACE_OUT)/trace.txt)"; \
-	sed -n 1,5p trace.txt; cat errors.txt; \
-	test ! -s errors.txt; \
-	if [ "$(TRACE_STRICT)" = 1 ]; then \
-		{ test ! -s uncovered.txt && \
-		  test ! -s srqs-without-hlr.txt; } || \
-		{ echo "TRACE_STRICT: functions or SRQs are not covered"; \
-		  exit 1; }; \
-	fi
+	@python3 misc/docs/trace.py \
+		$(if $(filter 0,$(TRACE_STRICT)),--no-strict)
 
 # docs/ also holds the sources of the system requirements (docs/SRQs),
 # so only the PDFs are removed.
 clean-docs:
 	rm -rf $(DOCS_OUT)
-	rm -f $(addprefix $(DOCS_DIR)/,$(addsuffix .pdf,$(DOCS) $(SRQS)))
+	rm -f $(addprefix docs/,$(addsuffix .pdf,$(DOCS) $(SRQS)))
 
 # Remove build artifacts directly instead of running `scons -c`: scons
 # has to locate the compiler before it can compute what to clean, and

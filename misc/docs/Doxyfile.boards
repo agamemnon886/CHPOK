@@ -30,6 +30,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-11-15: the board support packages are
 # in kernel/bsps (they were in boards/).
+#
+# Modified by Kirill Brazhnikov, 2026-11-18: only the features of the kernel
+# are predefined (JETOS_FEATURES, listed in the Makefile).
 
 @INCLUDE               = misc/docs/Doxyfile.common
 
@@ -41,3 +44,12 @@ WARN_LOGFILE           = build/docs/boards/warnings.log
 # The C files and headers of kernel/bsps, and the groups of the types and
 # macros.
 INPUT                  = kernel/bsps misc/docs/groups.dox
+
+# Only the features of the kernel (JETOS_FEATURES, which the Makefile lists
+# and passes): code under any other feature has no requirements and is not
+# documented.
+PREDEFINED             = __STDC__=1 \
+                         "__attribute__(x)=" \
+                         JET_USER= \
+                         JET_KUSER= \
+                         $(JETOS_FEATURES)

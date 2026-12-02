@@ -50,14 +50,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_THIS_MPIDR_01
-        HLR_MAIN_ARM64_HV_ARCH_CPU_ID_01
-        HLR_MAIN_ARM64_HV_THIS_CPU_01
-        HLR_CPUS_HV_ASSIGN_CPUS_01
-        HLR_LAPIC_LAPIC_ID_01
-        HLR_MAIN_X86_64_HV_ARCH_CPU_ID_01
-        HLR_MAIN_X86_64_HV_THIS_CPU_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_THIS_MPIDR_01
+        HLRQ_MAIN_ARM64_HV_ARCH_CPU_ID_01
+        HLRQ_MAIN_ARM64_HV_THIS_CPU_01
+        HLRQ_CPUS_HV_ASSIGN_CPUS_01
+        HLRQ_LAPIC_LAPIC_ID_01
+        HLRQ_MAIN_X86_64_HV_ARCH_CPU_ID_01
+        HLRQ_MAIN_X86_64_HV_THIS_CPU_01</para>
     </formalpara>
   </section>
 
@@ -75,10 +75,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_02
-        HLR_CPUS_HV_CPUS_NEEDED_01
-        HLR_MAIN_X86_64_HV_MAIN_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_02
+        HLRQ_CPUS_HV_CPUS_NEEDED_01
+        HLRQ_MAIN_X86_64_HV_MAIN_03</para>
     </formalpara>
   </section>
 
@@ -98,33 +98,39 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_HV_UDELAY_01
-        HLR_MAIN_ARM64_FIND_CPUS_01
-        HLR_MAIN_ARM64_HV_AP_MAIN_01
-        HLR_SMP_ARM64_WAIT_ONLINE_01
-        HLR_SMP_ARM64_HV_SMP_START_01
-        HLR_FDT_USE_PROPERTY_01
-        HLR_PSCI_PSCI_HOST_CPU_ON_01
-        HLR_ACPI_READ8_01
-        HLR_ACPI_READ16_01
-        HLR_ACPI_READ32_01
-        HLR_ACPI_READ64_01
-        HLR_ACPI_CHECKSUM_OK_01
-        HLR_ACPI_SIGNATURE_IS_01
-        HLR_ACPI_FIND_RSDP_IN_01
-        HLR_ACPI_FIND_RSDP_01
-        HLR_ACPI_FIND_MADT_01
-        HLR_ACPI_ACPI_FIND_CPUS_01
-        HLR_PIT_HV_UDELAY_01
-        HLR_LAPIC_LAPIC_SEND_IPI_01
-        HLR_LAPIC_LAPIC_SEND_INIT_01
-        HLR_LAPIC_LAPIC_SEND_SIPI_01
-        HLR_MAIN_X86_64_FIND_CPUS_01
-        HLR_MAIN_X86_64_HV_AP_MAIN_01
-        HLR_SMP_COPY_TRAMPOLINE_01
-        HLR_SMP_X86_64_WAIT_ONLINE_01
-        HLR_SMP_X86_64_HV_SMP_START_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_HV_UDELAY_01
+        HLRQ_MAIN_ARM64_FIND_CPUS_01
+        HLRQ_MAIN_ARM64_HV_AP_MAIN_01
+        HLRQ_SMP_ARM64_WAIT_ONLINE_01
+        HLRQ_SMP_ARM64_HV_SMP_START_01
+        HLRQ_FDT_USE_PROPERTY_01
+        HLRQ_PSCI_PSCI_HOST_CPU_ON_01
+        HLRQ_ACPI_READ8_01
+        HLRQ_ACPI_READ16_01
+        HLRQ_ACPI_READ32_01
+        HLRQ_ACPI_READ64_01
+        HLRQ_ACPI_CHECKSUM_OK_01
+        HLRQ_ACPI_SIGNATURE_IS_01
+        HLRQ_ACPI_FIND_RSDP_IN_01
+        HLRQ_ACPI_FIND_RSDP_01
+        HLRQ_ACPI_FIND_MADT_01
+        HLRQ_ACPI_ACPI_FIND_CPUS_01
+        HLRQ_PIT_HV_UDELAY_01
+        HLRQ_LAPIC_LAPIC_SEND_IPI_01
+        HLRQ_LAPIC_LAPIC_SEND_INIT_01
+        HLRQ_LAPIC_LAPIC_SEND_SIPI_01
+        HLRQ_MAIN_X86_64_FIND_CPUS_01
+        HLRQ_MAIN_X86_64_HV_AP_MAIN_01
+        HLRQ_SMP_COPY_TRAMPOLINE_01
+        HLRQ_SMP_X86_64_WAIT_ONLINE_01
+        HLRQ_SMP_X86_64_HV_SMP_START_01
+        HLRQ_ACPI_CHECKSUM_OK_02
+        HLRQ_ACPI_SIGNATURE_IS_02
+        HLRQ_SMP_ARM64_WAIT_ONLINE_02
+        HLRQ_SMP_X86_64_WAIT_ONLINE_02
+        HLRQ_ACPI_FIND_RSDP_IN_02
+        HLRQ_ACPI_FIND_MADT_02</para>
     </formalpara>
   </section>
 
@@ -141,10 +147,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_AP_MAIN_01
-        HLR_CPUS_HV_CPU_MAIN_01
-        HLR_MAIN_X86_64_HV_AP_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_AP_MAIN_01
+        HLRQ_CPUS_HV_CPU_MAIN_01
+        HLRQ_MAIN_X86_64_HV_AP_MAIN_01</para>
     </formalpara>
   </section>
 
@@ -161,10 +167,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_AP_MAIN_01
-        HLR_CPUS_HV_CPU_MAIN_01
-        HLR_MAIN_X86_64_HV_AP_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_AP_MAIN_01
+        HLRQ_CPUS_HV_CPU_MAIN_01
+        HLRQ_MAIN_X86_64_HV_AP_MAIN_01</para>
     </formalpara>
   </section>
 
@@ -186,9 +192,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HV_ARCH_CPU_ENABLE_02
-        HLR_SVM_HANDLE_CPUID_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HV_ARCH_CPU_ENABLE_02
+        HLRQ_SVM_HANDLE_CPUID_01</para>
     </formalpara>
   </section>
 
@@ -206,12 +212,12 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HV_ARCH_CPU_ENABLE_01
-        HLR_VCPU_HV_ARCH_VCPU_RUN_01
-        HLR_SVM_SVM_PA_01
-        HLR_SVM_HV_ARCH_CPU_ENABLE_01
-        HLR_SVM_HV_ARCH_VCPU_RUN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HV_ARCH_CPU_ENABLE_01
+        HLRQ_VCPU_HV_ARCH_VCPU_RUN_01
+        HLRQ_SVM_SVM_PA_01
+        HLRQ_SVM_HV_ARCH_CPU_ENABLE_01
+        HLRQ_SVM_HV_ARCH_VCPU_RUN_01</para>
     </formalpara>
   </section>
 
@@ -236,17 +242,21 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HV_ARCH_CPU_ENABLE_01
-        HLR_VCPU_HANDLE_SYNC_01
-        HLR_VCPU_HANDLE_EXIT_01
-        HLR_VCPU_HV_ARCH_VCPU_RUN_01
-        HLR_SVM_SVM_INIT_01
-        HLR_SVM_HV_ARCH_VCPU_INIT_02
-        HLR_SVM_SKIP_INSTRUCTION_01
-        HLR_SVM_INJECT_EXCEPTION_01
-        HLR_SVM_HANDLE_EXIT_01
-        HLR_SVM_HV_ARCH_VCPU_RUN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HV_ARCH_CPU_ENABLE_01
+        HLRQ_VCPU_HANDLE_SYNC_01
+        HLRQ_VCPU_HANDLE_EXIT_01
+        HLRQ_VCPU_HV_ARCH_VCPU_RUN_01
+        HLRQ_SVM_SVM_INIT_01
+        HLRQ_SVM_HV_ARCH_VCPU_INIT_02
+        HLRQ_SVM_SKIP_INSTRUCTION_01
+        HLRQ_SVM_INJECT_EXCEPTION_01
+        HLRQ_SVM_HANDLE_EXIT_01
+        HLRQ_SVM_HV_ARCH_VCPU_RUN_01
+        HLRQ_VCPU_HANDLE_EXIT_03
+        HLRQ_SVM_HANDLE_EXIT_03
+        HLRQ_SVM_HANDLE_EXIT_04
+        HLRQ_SVM_HANDLE_EXIT_05</para>
     </formalpara>
   </section>
 
@@ -268,12 +278,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SVM_SVM_INIT_01
-        HLR_SVM_LOG_MSR_01
-        HLR_SVM_VMCB_MSR_01
-        HLR_SVM_HANDLE_MSR_01
-        HLR_SVM_HANDLE_MSR_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SVM_SVM_INIT_01
+        HLRQ_SVM_LOG_MSR_01
+        HLRQ_SVM_VMCB_MSR_01
+        HLRQ_SVM_HANDLE_MSR_01
+        HLRQ_SVM_HANDLE_MSR_02
+        HLRQ_SVM_VMCB_MSR_02</para>
     </formalpara>
   </section>
 
@@ -290,13 +301,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_HALT_FOREVER_01
-        HLR_VCPU_HV_ARCH_VCPU_RUN_03
-        HLR_GIC_GIC_CPU_OFF_01
-        HLR_LAPIC_LAPIC_TIMER_STOP_01
-        HLR_MAIN_X86_64_HV_HALT_FOREVER_01
-        HLR_SVM_HV_ARCH_VCPU_RUN_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_HALT_FOREVER_01
+        HLRQ_VCPU_HV_ARCH_VCPU_RUN_03
+        HLRQ_GIC_GIC_CPU_OFF_01
+        HLRQ_LAPIC_LAPIC_TIMER_STOP_01
+        HLRQ_MAIN_X86_64_HV_HALT_FOREVER_01
+        HLRQ_SVM_HV_ARCH_VCPU_RUN_03</para>
     </formalpara>
   </section>
 </chapter>

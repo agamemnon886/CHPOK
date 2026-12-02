@@ -34,6 +34,15 @@
  * empty branches) is left out of the design; requirements with more than one
  * "shall" are split into requirements of one "shall" each, and the high level
  * requirements trace to the system requirements split in the same way.
+ * Modified by Kirill Brazhnikov, 2026-11-18: the requirements and the design of
+ * jet_boot() describe neither the code under POK_NEEDS_NETWORKING,
+ * POK_NEEDS_INSTRUMENTATION and POK_NEEDS_WAIT_FOR_GDB nor the build without
+ * POK_NEEDS_PARTITIONS: these features are not in the features of the kernel
+ * (JETOS_FEATURES in the Makefile).
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -69,8 +78,7 @@
  * @description
  * Starts the kernel after the architecture and board are set up: initializes
  * the partitions, the monitor and GDB threads, the scheduler and the channels,
- * then starts scheduling (or runs main() without partitions). It doesn't
- * return.
+ * then starts scheduling. It doesn't return.
  *
  * @globals
  * | Name | Type | Description |
@@ -78,111 +86,59 @@
  * | `kernel_state` | `pok_system_state_t` | The kernel's system state |
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tmp` | `uint32_t` | The thread of an instrumentation event |
+ * None.
  *
  * @hlr
- * - \hlrid{HLR_BOOT_JET_BOOT_01}: `jet_boot()` shall initialize, after the
+ * - \hlrid{HLRQ_BOOT_JET_BOOT_01}: `jet_boot()` shall initialize, after the
  *   processor and the board, the partitions, the kernel-only partitions that
  *   are configured, the scheduler and the channels, in this order.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_BOOT_002}
  *   - \srqref{SRQ_JET_CFG_011}
- * - \hlrid{HLR_BOOT_JET_BOOT_02}: `jet_boot()` shall then start the schedule,
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * - \hlrid{HLRQ_BOOT_JET_BOOT_02}: `jet_boot()` shall then start the schedule,
  *   without returning.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_BOOT_004}
  *   - \srqref{SRQ_JET_BOOT_007}
- * - \hlrid{HLR_BOOT_JET_BOOT_03}: `jet_boot()` shall run the application's
- *   `main()` instead when the kernel is built without partitions.
- *   <br>Traces to:
- *   - \srqref{SRQ_JET_BOOT_006}
- * - \hlrid{HLR_BOOT_JET_BOOT_04}: `jet_boot()` shall wait for the debugger
- *   before it starts the schedule when the kernel is built to wait for GDB.
- *   <br>Traces to:
- *   - \srqref{SRQ_JET_DBG_001}
- * - \hlrid{HLR_BOOT_JET_BOOT_05}: `jet_boot()` shall print the start of the
- *   Cheddar description of the module when the kernel is built with
- *   instrumentation.
- *   <br>Traces to:
- *   - \srqref{SRQ_JET_DBG_010}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_BOOT_JET_BOOT_02}
  *
  * @llr
- * - \llrid{LLR_BOOT_JET_BOOT_01}: `jet_boot()` shall set `kernel_state` to
- *   `POK_SYSTEM_STATE_OS_MOD` and then call, in this order, those of these
- *   functions that the configuration enables: `pok_network_init()`
- *   (`POK_NEEDS_NETWORKING`), `pok_partition_arinc_init_all()`
- *   (`POK_NEEDS_PARTITIONS`), `pok_monitor_thread_init()`
- *   (`POK_NEEDS_MONITOR`), `pok_gdb_thread_init()` (`POK_NEEDS_GDB`),
- *   `pok_sched_init()` (`POK_NEEDS_SCHED` or `POK_NEEDS_THREADS`),
- *   `pok_channels_init_all()` (`POK_NEEDS_PORTS_QUEUEING` or
- *   `POK_NEEDS_PORTS_SAMPLING`) and `pok_cons_write()` with `"JET OS kernel
- *   initialized\n"` and 26 (`POK_NEEDS_DEBUG` or `POK_NEEDS_CONSOLE`).
- *   <br>Traces to:
- *   - \hlrref{HLR_BOOT_JET_BOOT_01}
- * - \llrid{LLR_BOOT_JET_BOOT_02}: With `POK_NEEDS_PARTITIONS`, `jet_boot()`
- *   shall end with a call of `pok_sched_start()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_BOOT_JET_BOOT_02}
- * - \llrid{LLR_BOOT_JET_BOOT_03}: Without `POK_NEEDS_PARTITIONS`, `jet_boot()`
- *   shall end with a call of `ja_preempt_enable()` and then of `main()`,
- *   without calling `pok_sched_start()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_BOOT_JET_BOOT_03}
- * - \llrid{LLR_BOOT_JET_BOOT_04}: With `POK_NEEDS_PARTITIONS`, `POK_NEEDS_GDB`
- *   and `POK_NEEDS_WAIT_FOR_GDB`, `jet_boot()` shall call `printf()` with
- *   `"Waiting for GDB connection ...\n"` and then with `"\n"`, and then
- *   `pok_trap()`, before `pok_sched_start()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_BOOT_JET_BOOT_04}
- * - \llrid{LLR_BOOT_JET_BOOT_05}: With `POK_NEEDS_INSTRUMENTATION`,
- *   `jet_boot()` shall call `printf()` with `"[INSTRUMENTATION][CHEDDAR]
- *   <event_table>\n"`, `"[INSTRUMENTATION][CHEDDAR] <processor>\n"` and
- *   `"[INSTRUMENTATION][CHEDDAR] <name>pok_kernel</name>\n"`, in this order,
- *   and then with `"[INSTRUMENTATION][CHEDDAR] <task_activation> 0 task
- *   %%lu</task_activation>\n"` and each number from 0 below
- *   `POK_CONFIG_NB_THREADS`.
- *   <br>Traces to:
- *   - \hlrref{HLR_BOOT_JET_BOOT_05}
+ * - \llrid{LLRQ_BOOT_JET_BOOT_01}: `jet_boot()` shall set `kernel_state` to
+ *   `POK_SYSTEM_STATE_OS_MOD` and then call, in this order,
+ *   `pok_partition_arinc_init_all()`, `pok_monitor_thread_init()`,
+ *   `pok_gdb_thread_init()`, `pok_sched_init()`, `pok_channels_init_all()` and
+ *   `pok_cons_write()` with `"JET OS kernel initialized\n"` and 26.
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_BOOT_JET_BOOT_01}
+ * - \llrid{LLRQ_BOOT_JET_BOOT_02}: `jet_boot()` shall end with a call of
+ *   `pok_sched_start()`.
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_BOOT_JET_BOOT_02}
  *
  * @design
  * 1. Set `kernel_state` to `POK_SYSTEM_STATE_OS_MOD`.
- *    \llrref{LLR_BOOT_JET_BOOT_01}
- * 2. Call `pok_network_init()`. \llrref{LLR_BOOT_JET_BOOT_01}
- * 3. Call `pok_partition_arinc_init_all()`. \llrref{LLR_BOOT_JET_BOOT_01}
- * 4. Call `pok_monitor_thread_init()`. \llrref{LLR_BOOT_JET_BOOT_01}
- * 5. Call `pok_gdb_thread_init()`. \llrref{LLR_BOOT_JET_BOOT_01}
- * 6. Call `pok_sched_init()`. \llrref{LLR_BOOT_JET_BOOT_01}
- * 7. Call `pok_channels_init_all()`. \llrref{LLR_BOOT_JET_BOOT_01}
- * 8. Call `pok_cons_write()` with the arguments `"JET OS kernel initialized\n"`
- *    and `26`. \llrref{LLR_BOOT_JET_BOOT_01}
- * 9. Call `printf()` with the argument
- *    `"[INSTRUMENTATION][CHEDDAR] <event_table>\n"`.
- *    \llrref{LLR_BOOT_JET_BOOT_05}
- * 10. Call `printf()` with the argument
- *     `"[INSTRUMENTATION][CHEDDAR] <processor>\n"`.
- *     \llrref{LLR_BOOT_JET_BOOT_05}
- * 11. Call `printf()` with the argument
- *     `"[INSTRUMENTATION][CHEDDAR] <name>pok_kernel</name>\n"`.
- *     \llrref{LLR_BOOT_JET_BOOT_05}
- * 12. Call `printf()` with the argument `"Waiting for GDB connection ...\n"`.
- *     \llrref{LLR_BOOT_JET_BOOT_04}
- * 13. Call `printf()` with the argument `"\n"`. \llrref{LLR_BOOT_JET_BOOT_04}
- * 14. Call `pok_trap()`. \llrref{LLR_BOOT_JET_BOOT_04}
- * 15. Call `pok_sched_start()`. \llrref{LLR_BOOT_JET_BOOT_02},
- *     \llrref{LLR_BOOT_JET_BOOT_03}
+ *    \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 2. Call `pok_partition_arinc_init_all()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 3. Call `pok_monitor_thread_init()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 4. Call `pok_gdb_thread_init()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 5. Call `pok_sched_init()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 6. Call `pok_channels_init_all()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 7. Call `pok_cons_write()` with the arguments `"JET OS kernel initialized\n"`
+ *    and `26`. \llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 8. Call `pok_sched_start()`. \llrref{LLRQ_BOOT_JET_BOOT_02}
  *
  * @calls
- * - `pok_network_init()`
  * - `pok_partition_arinc_init_all()`
  * - `pok_monitor_thread_init()`
  * - `pok_gdb_thread_init()`
  * - `pok_sched_init()`
  * - `pok_channels_init_all()`
  * - `pok_cons_write()`
- * - `printf()`
- * - `pok_trap()`
  * - `pok_sched_start()`
  */
 void jet_boot (void)

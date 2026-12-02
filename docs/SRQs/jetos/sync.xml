@@ -52,11 +52,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_ARINC_SELECT_THREAD_03
-        HLR_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01
-        HLR_THREAD_ASSERT_THREAD_ID_01
-        HLR_THREAD_JET_MSECTION_ENTER_HELPER_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SELECT_THREAD_03
+        HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01
+        HLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01
+        HLRQ_SCHED_ARINC_SELECT_THREAD_04
+        HLRQ_THREAD_THREAD_ID_IS_USED_01
+        HLRQ_THREAD_THREAD_ID_IS_USED_02
+        HLRQ_THREAD_JET_MSECTION_ENTER_HELPER_03</para>
     </formalpara>
   </section>
 
@@ -75,9 +78,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_ARINC_SELECT_THREAD_03
-        HLR_SCHED_ARINC_JET_RESCHED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SELECT_THREAD_03
+        HLRQ_SCHED_ARINC_JET_RESCHED_01</para>
     </formalpara>
   </section>
 
@@ -96,8 +99,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_JET_MSECTION_WAIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_MSECTION_WAIT_01
+        HLRQ_THREAD_JET_MSECTION_WAIT_07
+        HLRQ_THREAD_JET_MSECTION_WAIT_08</para>
     </formalpara>
   </section>
 
@@ -115,8 +120,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_JET_MSECTION_WAIT_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_MSECTION_WAIT_02</para>
     </formalpara>
   </section>
 
@@ -133,11 +138,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_JET_MSECTION_NOTIFY_01
-        HLR_THREAD_MSECTION_WQ_DEL_01
-        HLR_THREAD_JET_MSECTION_WQ_NOTIFY_01
-        HLR_THREAD_JET_MSECTION_WQ_SIZE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_MSECTION_NOTIFY_01
+        HLRQ_THREAD_MSECTION_WQ_DEL_01
+        HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01
+        HLRQ_THREAD_JET_MSECTION_WQ_SIZE_01
+        HLRQ_THREAD_JET_MSECTION_NOTIFY_04
+        HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04
+        HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05</para>
     </formalpara>
   </section>
 
@@ -156,8 +164,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_ARINC_JET_RESCHED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_JET_RESCHED_01</para>
     </formalpara>
   </section>
 
@@ -175,12 +183,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_ARINC_SELECT_THREAD_02
-        HLR_SCHED_ARINC_JET_RESCHED_02
-        HLR_THREAD_POK_THREAD_STOP_TARGET_02
-        HLR_THREAD_POK_THREAD_STOP_TARGET_03
-        HLR_THREAD_JET_MSECTION_WAIT_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SELECT_THREAD_02
+        HLRQ_SCHED_ARINC_JET_RESCHED_02
+        HLRQ_THREAD_POK_THREAD_STOP_TARGET_02
+        HLRQ_THREAD_POK_THREAD_STOP_TARGET_03
+        HLRQ_THREAD_POK_THREAD_STOP_TARGET_05
+        HLRQ_THREAD_POK_THREAD_STOP_03
+        HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02
+        HLRQ_THREAD_JET_MSECTION_WAIT_09
+        HLRQ_THREAD_JET_MSECTION_WAIT_10</para>
     </formalpara>
   </section>
 </chapter>

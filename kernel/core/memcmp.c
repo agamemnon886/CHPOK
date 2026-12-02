@@ -39,6 +39,16 @@
  * Modified by Kirill Brazhnikov, 2026-11-17: low level requirements of one
  * behaviour each; code that compiles to nothing (assertions, (void) x;,
  * empty branches) is left out of the design.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-02: each high level requirement
+ * states one outcome that a caller sees, with every value that the function
+ * returns and every error that it reports for it (yes and no answers have one
+ * each); the outcomes that had no HLR have one now.
  */
 
 /**
@@ -76,35 +86,45 @@
  * | `s2` | `const unsigned char *` | The second block, as bytes |
  *
  * @hlr
- * - \hlrid{HLR_MEMCMP_MEMCMP_01}: `memcmp()` shall compare `n` bytes of two
- *   blocks and give 0 if they are equal, and otherwise the difference of the
- *   first two bytes that differ.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_MEMCMP_MEMCMP_01}: If the first `n` bytes of two blocks are
+ *   equal, `memcmp()` shall return 0.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_LIB_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_MEMCMP_MEMCMP_02}
+ * - \hlrid{HLRQ_MEMCMP_MEMCMP_02}: If the first `n` bytes of two blocks differ,
+ *   `memcmp()` shall return the difference of the first two bytes that differ,
+ *   taken as unsigned bytes.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_LIB_001}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_MEMCMP_MEMCMP_01}
+ *
  * @llr
- * - \llrid{LLR_MEMCMP_MEMCMP_01}: If the first `n` bytes at `v1` and `v2`,
+ * - \llrid{LLRQ_MEMCMP_MEMCMP_01}: If the first `n` bytes at `v1` and `v2`,
  *   taken as unsigned bytes, differ at an index, `memcmp()` shall return the
  *   byte at `v1` minus the byte at `v2` at the first such index.
- *   <br>Traces to:
- *   - \hlrref{HLR_MEMCMP_MEMCMP_01}
- * - \llrid{LLR_MEMCMP_MEMCMP_02}: If the first `n` bytes at `v1` and `v2` are
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_MEMCMP_MEMCMP_02}
+ * - \llrid{LLRQ_MEMCMP_MEMCMP_02}: If the first `n` bytes at `v1` and `v2` are
  *   equal, `memcmp()` shall return 0.
- *   <br>Traces to:
- *   - \hlrref{HLR_MEMCMP_MEMCMP_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_MEMCMP_MEMCMP_01}
  *
  * @design
- * 1. Set `s1` to `v1`. \llrref{LLR_MEMCMP_MEMCMP_01},
- *    \llrref{LLR_MEMCMP_MEMCMP_02}
- * 2. Set `s2` to `v2`. \llrref{LLR_MEMCMP_MEMCMP_01},
- *    \llrref{LLR_MEMCMP_MEMCMP_02}
+ * 1. Set `s1` to `v1`. \llrref{LLRQ_MEMCMP_MEMCMP_01},
+ *    \llrref{LLRQ_MEMCMP_MEMCMP_02}
+ * 2. Set `s2` to `v2`. \llrref{LLRQ_MEMCMP_MEMCMP_01},
+ *    \llrref{LLRQ_MEMCMP_MEMCMP_02}
  * 3. Set `i` to `0`; then while `i` is less than `n`, repeat (after each pass:
- *    increment `i`): \llrref{LLR_MEMCMP_MEMCMP_01},
- *    \llrref{LLR_MEMCMP_MEMCMP_02}
+ *    increment `i`): \llrref{LLRQ_MEMCMP_MEMCMP_01},
+ *    \llrref{LLRQ_MEMCMP_MEMCMP_02}
  *    1. Set `diff` to `s1[i] - s2[i]`.
- *    2. If `diff` is not equal to `0`: \llrref{LLR_MEMCMP_MEMCMP_01}
+ *    2. If `diff` is not equal to `0`: \llrref{LLRQ_MEMCMP_MEMCMP_01}
  *       1. Return `diff`.
- * 4. Return `0`. \llrref{LLR_MEMCMP_MEMCMP_02}
+ * 4. Return `0`. \llrref{LLRQ_MEMCMP_MEMCMP_02}
  *
  * @calls
  * None.

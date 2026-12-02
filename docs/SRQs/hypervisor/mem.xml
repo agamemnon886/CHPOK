@@ -51,15 +51,15 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_HV_ARCH_VM_INIT_01
-        HLR_STAGE2_TABLE_PA_01
-        HLR_STAGE2_INDEX_OF_01
-        HLR_STAGE2_STAGE2_BUILD_01
-        HLR_VCPU_HV_ARCH_CPU_ENABLE_01
-        HLR_MULTIBOOT_HV_ARCH_VM_INIT_01
-        HLR_NPT_NPT_PA_01
-        HLR_NPT_NPT_BUILD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_HV_ARCH_VM_INIT_01
+        HLRQ_STAGE2_TABLE_PA_01
+        HLRQ_STAGE2_INDEX_OF_01
+        HLRQ_STAGE2_STAGE2_BUILD_01
+        HLRQ_VCPU_HV_ARCH_CPU_ENABLE_01
+        HLRQ_MULTIBOOT_HV_ARCH_VM_INIT_01
+        HLRQ_NPT_NPT_PA_01
+        HLRQ_NPT_NPT_BUILD_01</para>
     </formalpara>
   </section>
 
@@ -78,9 +78,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_STAGE2_STAGE2_BUILD_01
-        HLR_NPT_NPT_BUILD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_STAGE2_STAGE2_BUILD_01
+        HLRQ_NPT_NPT_BUILD_01</para>
     </formalpara>
   </section>
 
@@ -98,12 +98,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMIO_MMIO_ABORT_02
-        HLR_VCPU_REPORT_FETCH_01
-        HLR_VCPU_HANDLE_SYNC_03
-        HLR_NPT_NPT_BUILD_01
-        HLR_SVM_HANDLE_EXIT_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMIO_MMIO_ABORT_02
+        HLRQ_VCPU_REPORT_FETCH_01
+        HLRQ_VCPU_HANDLE_SYNC_03
+        HLRQ_NPT_NPT_BUILD_01
+        HLRQ_SVM_HANDLE_EXIT_02</para>
     </formalpara>
   </section>
 
@@ -123,11 +123,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_STAGE2_MAP_DEVICE_01
-        HLR_STAGE2_STAGE2_BUILD_02
-        HLR_GIC_GIC_GICV_BASE_01
-        HLR_UART_HV_UART_BASE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_STAGE2_MAP_DEVICE_01
+        HLRQ_STAGE2_STAGE2_BUILD_02
+        HLRQ_GIC_GIC_GICV_BASE_01
+        HLRQ_UART_HV_UART_BASE_01
+        HLRQ_UART_HV_UART_BASE_02</para>
     </formalpara>
   </section>
 
@@ -145,8 +146,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_CLEAN_CACHES_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_CLEAN_CACHES_01</para>
     </formalpara>
   </section>
 
@@ -163,8 +164,8 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MMU_HV_MMU_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MMU_HV_MMU_INIT_01</para>
     </formalpara>
   </section>
 </chapter>

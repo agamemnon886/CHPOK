@@ -30,6 +30,16 @@
  * Modified by Kirill Brazhnikov, 2026-11-17: low level requirements of one
  * behaviour each; code that compiles to nothing (assertions, (void) x;,
  * empty branches) is left out of the design.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-02: each high level requirement
+ * states one outcome that a caller sees, with every value that the function
+ * returns and every error that it reports for it (yes and no answers have one
+ * each); the outcomes that had no HLR have one now.
  */
 
 /**
@@ -74,27 +84,38 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLR_GDB_GDB_IS_START_CHAR_01}: `gdb_is_start_char()` shall tell
- *   whether a character from the debug console starts a request of the
- *   debugger: a packet, an acknowledgment or an interrupt.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_GDB_GDB_IS_START_CHAR_01}: If a character from the debug
+ *   console starts a request of the debugger (a packet, an acknowledgment or an
+ *   interrupt), `gdb_is_start_char()` shall return true.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_DBG_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_GDB_GDB_IS_START_CHAR_01}
+ * - \hlrid{HLRQ_GDB_GDB_IS_START_CHAR_02}: If a character from the debug
+ *   console starts no request of the debugger, `gdb_is_start_char()` shall
+ *   return false.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_DBG_001}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_GDB_GDB_IS_START_CHAR_02}
+ *
  * @llr
- * - \llrid{LLR_GDB_GDB_IS_START_CHAR_01}: If `c` is `'$'`, `'+'` or
+ * - \llrid{LLRQ_GDB_GDB_IS_START_CHAR_01}: If `c` is `'$'`, `'+'` or
  *   `GDB_CHAR_INTERRUPT`, `gdb_is_start_char()` shall return true.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_GDB_IS_START_CHAR_01}
- * - \llrid{LLR_GDB_GDB_IS_START_CHAR_02}: If `c` is none of `'$'`, `'+'` and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_GDB_IS_START_CHAR_01}
+ * - \llrid{LLRQ_GDB_GDB_IS_START_CHAR_02}: If `c` is none of `'$'`, `'+'` and
  *   `GDB_CHAR_INTERRUPT`, `gdb_is_start_char()` shall return false.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_GDB_IS_START_CHAR_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_GDB_IS_START_CHAR_02}
  *
  * @design
  * 1. Return
  *    `(c == (int32_t)'$') || (c == (int32_t)'+') || (c == GDB_CHAR_INTERRUPT)`.
- *    \llrref{LLR_GDB_GDB_IS_START_CHAR_01},
- *    \llrref{LLR_GDB_GDB_IS_START_CHAR_02}
+ *    \llrref{LLRQ_GDB_GDB_IS_START_CHAR_01},
+ *    \llrref{LLRQ_GDB_GDB_IS_START_CHAR_02}
  *
  * @calls
  * None.
@@ -121,50 +142,57 @@ static pok_bool_t gdb_is_start_char(int32_t c)
  * | `c` | `int32_t` | The character read |
  *
  * @hlr
- * - \hlrid{HLR_GDB_POK_GDB_THREAD_01}: `pok_gdb_thread()` shall, for ever, read
- *   the debug console and handle each request of the debugger, with the module
- *   stopped (preemption disabled) while it does.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_GDB_POK_GDB_THREAD_01}: `pok_gdb_thread()` shall, for ever,
+ *   read the debug console and handle each request of the debugger, with the
+ *   module stopped (preemption disabled) while it does.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_DBG_001}
  *   - \srqref{SRQ_JET_DBG_003}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_GDB_POK_GDB_THREAD_01}
+ *   - \llrref{LLRQ_GDB_POK_GDB_THREAD_02}
+ *   - \llrref{LLRQ_GDB_POK_GDB_THREAD_03}
+ *   - \llrref{LLRQ_GDB_POK_GDB_THREAD_04}
+ *
  * @llr
- * - \llrid{LLR_GDB_POK_GDB_THREAD_01}: `pok_gdb_thread()` shall call
+ * - \llrid{LLRQ_GDB_POK_GDB_THREAD_01}: `pok_gdb_thread()` shall call
  *   `data_to_read_1()` again and again, without returning.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_POK_GDB_THREAD_01}
- * - \llrid{LLR_GDB_POK_GDB_THREAD_02}: If `data_to_read_1()` returns 1 and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_POK_GDB_THREAD_01}
+ * - \llrid{LLRQ_GDB_POK_GDB_THREAD_02}: If `data_to_read_1()` returns 1 and
  *   `gdb_is_start_char()` returns true for the result of `read_serial_1()`,
  *   `pok_gdb_thread()` shall call, in this order, `ja_preempt_disable()`,
  *   `jet_gdb_request()` with that result, and `ja_preempt_enable()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_POK_GDB_THREAD_01}
- * - \llrid{LLR_GDB_POK_GDB_THREAD_03}: If `data_to_read_1()` returns 1 and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_POK_GDB_THREAD_01}
+ * - \llrid{LLRQ_GDB_POK_GDB_THREAD_03}: If `data_to_read_1()` returns 1 and
  *   `gdb_is_start_char()` returns false for the result of `read_serial_1()`,
  *   `pok_gdb_thread()` shall call none of `ja_preempt_disable()`,
  *   `jet_gdb_request()` and `ja_preempt_enable()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_POK_GDB_THREAD_01}
- * - \llrid{LLR_GDB_POK_GDB_THREAD_04}: If `data_to_read_1()` returns a value
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_POK_GDB_THREAD_01}
+ * - \llrid{LLRQ_GDB_POK_GDB_THREAD_04}: If `data_to_read_1()` returns a value
  *   other than 1, `pok_gdb_thread()` shall not call `read_serial_1()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_POK_GDB_THREAD_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_POK_GDB_THREAD_01}
  *
  * @design
- * 1. Repeat forever: \llrref{LLR_GDB_POK_GDB_THREAD_01}
+ * 1. Repeat forever: \llrref{LLRQ_GDB_POK_GDB_THREAD_01}
  *    1. If `data_to_read_1()` is equal to `1`:
- *       \llrref{LLR_GDB_POK_GDB_THREAD_02}, \llrref{LLR_GDB_POK_GDB_THREAD_03},
- *       \llrref{LLR_GDB_POK_GDB_THREAD_04}
+ *       \llrref{LLRQ_GDB_POK_GDB_THREAD_02},
+ *       \llrref{LLRQ_GDB_POK_GDB_THREAD_03},
+ *       \llrref{LLRQ_GDB_POK_GDB_THREAD_04}
  *       1. Call `read_serial_1()`, and store the result in `c`.
- *          \llrref{LLR_GDB_POK_GDB_THREAD_02},
- *          \llrref{LLR_GDB_POK_GDB_THREAD_03}
+ *          \llrref{LLRQ_GDB_POK_GDB_THREAD_02},
+ *          \llrref{LLRQ_GDB_POK_GDB_THREAD_03}
  *       2. If `gdb_is_start_char(c)` is true:
- *          \llrref{LLR_GDB_POK_GDB_THREAD_02},
- *          \llrref{LLR_GDB_POK_GDB_THREAD_03}
- *          1. Call `ja_preempt_disable()`. \llrref{LLR_GDB_POK_GDB_THREAD_02}
+ *          \llrref{LLRQ_GDB_POK_GDB_THREAD_02},
+ *          \llrref{LLRQ_GDB_POK_GDB_THREAD_03}
+ *          1. Call `ja_preempt_disable()`. \llrref{LLRQ_GDB_POK_GDB_THREAD_02}
  *          2. Call `jet_gdb_request()` with the argument `c`.
- *             \llrref{LLR_GDB_POK_GDB_THREAD_02}
- *          3. Call `ja_preempt_enable()`. \llrref{LLR_GDB_POK_GDB_THREAD_02}
+ *             \llrref{LLRQ_GDB_POK_GDB_THREAD_02}
+ *          3. Call `ja_preempt_enable()`. \llrref{LLRQ_GDB_POK_GDB_THREAD_02}
  *
  * @calls
  * - `data_to_read_1()`
@@ -211,20 +239,23 @@ static void pok_gdb_thread(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_GDB_GDB_PROCESS_ERROR_01}: `gdb_process_error()` shall treat any
- *   error of the GDB partition as fatal.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_GDB_GDB_PROCESS_ERROR_01}: `gdb_process_error()` shall treat
+ *   any error of the GDB partition as fatal.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_HM_010}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_GDB_GDB_PROCESS_ERROR_01}
+ *
  * @llr
- * - \llrid{LLR_GDB_GDB_PROCESS_ERROR_01}: `gdb_process_error()` shall call
+ * - \llrid{LLRQ_GDB_GDB_PROCESS_ERROR_01}: `gdb_process_error()` shall call
  *   `pok_fatal()` with `"Error in gdb"`.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_GDB_PROCESS_ERROR_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_GDB_PROCESS_ERROR_01}
  *
  * @design
  * 1. Call `pok_fatal()` with the argument `"Error in gdb"`.
- *    \llrref{LLR_GDB_GDB_PROCESS_ERROR_01}
+ *    \llrref{LLRQ_GDB_GDB_PROCESS_ERROR_01}
  *
  * @calls
  * - `pok_fatal()`
@@ -260,15 +291,18 @@ static void gdb_process_error(pok_system_state_t partition_state,
  * | `gdb_operations` | `static const pok_part_ops_t` | The operations of the GDB partition |
  *
  * @hlr
- * - \hlrid{HLR_GDB_POK_GDB_THREAD_INIT_01}: `pok_gdb_thread_init()` shall set
+ * - \hlrid{HLRQ_GDB_POK_GDB_THREAD_INIT_01}: `pok_gdb_thread_init()` shall set
  *   up, at boot, the GDB server as a kernel-only partition that runs the GDB
  *   thread, and tell the user where to connect the debugger.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_PART_010}
  *   - \srqref{SRQ_JET_DBG_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_GDB_POK_GDB_THREAD_INIT_01}
+ *
  * @llr
- * - \llrid{LLR_GDB_POK_GDB_THREAD_INIT_01}: `pok_gdb_thread_init()` shall call
+ * - \llrid{LLRQ_GDB_POK_GDB_THREAD_INIT_01}: `pok_gdb_thread_init()` shall call
  *   `pok_partition_init()` with the address of `partition_gdb`, set its
  *   `part_sched_ops` to the address of `partition_sched_ops_kernel`, its
  *   `part_ops` to the address of `gdb_operations` (whose `start` is
@@ -276,22 +310,22 @@ static void gdb_process_error(pok_system_state_t partition_state,
  *   `gdb_process_error`) and its `initial_sp` to the result of
  *   `pok_stack_alloc()` for `KERNEL_STACK_SIZE_DEFAULT`, and then call
  *   `printf()` with `"GDB server: connect GDB to the second serial port\n"`.
- *   <br>Traces to:
- *   - \hlrref{HLR_GDB_POK_GDB_THREAD_INIT_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_GDB_POK_GDB_THREAD_INIT_01}
  *
  * @design
  * 1. Call `pok_partition_init()` with the address of `partition_gdb`.
- *    \llrref{LLR_GDB_POK_GDB_THREAD_INIT_01}
+ *    \llrref{LLRQ_GDB_POK_GDB_THREAD_INIT_01}
  * 2. Set `partition_gdb.part_sched_ops` to the address of
- *    `partition_sched_ops_kernel`. \llrref{LLR_GDB_POK_GDB_THREAD_INIT_01}
+ *    `partition_sched_ops_kernel`. \llrref{LLRQ_GDB_POK_GDB_THREAD_INIT_01}
  * 3. Set `partition_gdb.part_ops` to the address of `gdb_operations`.
- *    \llrref{LLR_GDB_POK_GDB_THREAD_INIT_01}
+ *    \llrref{LLRQ_GDB_POK_GDB_THREAD_INIT_01}
  * 4. Call `pok_stack_alloc()` with the argument `KERNEL_STACK_SIZE_DEFAULT`,
  *    and store the result in `partition_gdb.initial_sp`.
- *    \llrref{LLR_GDB_POK_GDB_THREAD_INIT_01}
+ *    \llrref{LLRQ_GDB_POK_GDB_THREAD_INIT_01}
  * 5. Call `printf()` with the argument
  *    `"GDB server: connect GDB to the second serial port\n"`.
- *    \llrref{LLR_GDB_POK_GDB_THREAD_INIT_01}
+ *    \llrref{LLRQ_GDB_POK_GDB_THREAD_INIT_01}
  *
  * @calls
  * - `pok_partition_init()`

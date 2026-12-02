@@ -51,8 +51,8 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01</para>
     </formalpara>
   </section>
 
@@ -70,8 +70,8 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01</para>
     </formalpara>
   </section>
 
@@ -88,9 +88,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_POK_SCHED_RESTART_01
-        HLR_SCHED_POK_SCHED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_POK_SCHED_RESTART_01
+        HLRQ_SCHED_POK_SCHED_01</para>
     </formalpara>
   </section>
 
@@ -108,7 +108,7 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
+      <title>Traces To:</title>
       <para>Not applicable: a constraint on the configuration, which the
       configuration tool checks when the module is built; no function of
       the kernel implements it.</para>
@@ -128,16 +128,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_POK_SCHED_RESTART_01
-        HLR_SCHED_POK_SCHED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_POK_SCHED_RESTART_01
+        HLRQ_SCHED_POK_SCHED_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_JET_CFG_010" role="requirement">
     <title><phrase role="srq">SRQ_JET_CFG_010</phrase></title>
     <para>The kind of a slot of the schedule shall be partition, spare,
-    monitor, GDB or networking.</para>
+    monitor or GDB.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The slots are what the time partitioning is made of.</para>
@@ -147,9 +147,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_POK_SCHED_01
-        HLR_SCHED_POK_SCHED_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_POK_SCHED_01
+        HLRQ_SCHED_POK_SCHED_INIT_01</para>
     </formalpara>
   </section>
 
@@ -157,12 +157,11 @@
     <title><phrase role="srq">SRQ_JET_CFG_003</phrase></title>
     <para>JetOS shall be built only from a configuration in which: the
       first slot belongs to a partition; every partition has at least one
-      slot in which its periodic processing may start; a slot for
-      networking is present if and only if networking is configured; the
-      memory blocks mapped into one partition do not share pages; names
-      that identify partitions, ports and memory blocks are unique when
-      compared without regard to case; and the sizes of the messages of
-      the two ends of a channel agree.</para>
+      slot in which its periodic processing may start; the memory blocks
+      mapped into one partition do not share pages; names that identify
+      partitions, ports and memory blocks are unique when compared
+      without regard to case; and the sizes of the messages of the two
+      ends of a channel agree.</para>
     <formalpara>
       <title>Rationale</title>
       <para>An inconsistent configuration is found when the module is
@@ -173,9 +172,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOADER_JET_LOADER_ELF_LOAD_05
-        HLR_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOADER_JET_LOADER_ELF_LOAD_05
+        HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01</para>
     </formalpara>
   </section>
 
@@ -192,13 +191,19 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_04
-        HLR_PORT_FIND_PORT_QUEUING_01
-        HLR_PORT_FIND_PORT_SAMPLING_01
-        HLR_STRNCASECMP_TO_UPPER_01
-        HLR_STRNCASECMP_STRNCASECMP_01
-        HLR_THREAD_FIND_THREAD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_04
+        HLRQ_PORT_FIND_PORT_QUEUING_01
+        HLRQ_PORT_FIND_PORT_SAMPLING_01
+        HLRQ_STRNCASECMP_TO_UPPER_01
+        HLRQ_STRNCASECMP_STRNCASECMP_01
+        HLRQ_THREAD_FIND_THREAD_01
+        HLRQ_THREAD_FIND_THREAD_03
+        HLRQ_PORT_FIND_PORT_QUEUING_02
+        HLRQ_PORT_FIND_PORT_SAMPLING_02
+        HLRQ_STRNCASECMP_TO_UPPER_02
+        HLRQ_STRNCASECMP_STRNCASECMP_02
+        HLRQ_STRNCASECMP_STRNCASECMP_03</para>
     </formalpara>
   </section>
 
@@ -217,8 +222,8 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01</para>
     </formalpara>
   </section>
 
@@ -236,8 +241,8 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BOOT_JET_BOOT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BOOT_JET_BOOT_01</para>
     </formalpara>
   </section>
 
@@ -255,9 +260,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_ERROR_GET_MODULE_ACTION_01
-        HLR_ERROR_ARINC_TAKE_PARTITION_ACTION_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_ERROR_GET_MODULE_ACTION_01
+        HLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01</para>
     </formalpara>
   </section>
 
@@ -275,9 +280,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_ERROR_GET_MODULE_ACTION_01
-        HLR_ERROR_ARINC_TAKE_PARTITION_ACTION_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_ERROR_GET_MODULE_ACTION_01
+        HLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01</para>
     </formalpara>
   </section>
 </chapter>

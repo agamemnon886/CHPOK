@@ -18,6 +18,9 @@
  * and its functions.
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ * Modified by Kirill Brazhnikov, 2026-11-19: the design of
+ * pok_time_compute_deadline() is None.: it is compiled only with
+ * POK_NEEDS_TIME, which no configuration defines.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -63,10 +66,7 @@
  * @llr
  *
  * @design
- * 1. If `pok_time_gettick(absolute)` is not equal to `POK_ERRNO_OK`:
- *    1. Return `POK_ERRNO_TIME`.
- * 2. Set `*absolute` to `*absolute + relative`.
- * 3. Return `POK_ERRNO_OK`.
+ * None.
  *
  * @calls
  * - `pok_time_gettick()`

@@ -34,6 +34,16 @@
  * Modified by Kirill Brazhnikov, 2026-11-17: the high level requirements
  * trace to the system requirements split into requirements of one "shall"
  * each.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-02: each high level requirement
+ * states one outcome that a caller sees, with every value that the function
+ * returns and every error that it reports for it (yes and no answers have one
+ * each); the outcomes that had no HLR have one now.
  */
 
 /**
@@ -69,24 +79,27 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_JET_USER_TO_KERNEL_01}: `jet_user_to_kernel()` shall
+ * - \hlrid{HLRQ_UACCESS_JET_USER_TO_KERNEL_01}: `jet_user_to_kernel()` shall
  *   give the kernel address of an area of user memory that the current
  *   partition may read and write, and NULL for any other area.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_006}
  *   - \srqref{SRQ_JET_MEM_015}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_JET_USER_TO_KERNEL_01}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_JET_USER_TO_KERNEL_01}: `jet_user_to_kernel()` shall
+ * - \llrid{LLRQ_UACCESS_JET_USER_TO_KERNEL_01}: `jet_user_to_kernel()` shall
  *   return the result of `ja_user_to_kernel_space()` for the area and the space
  *   of the current partition.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_JET_USER_TO_KERNEL_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_JET_USER_TO_KERNEL_01}
  *
  * @design
  * 1. Call `ja_user_to_kernel_space()` with the arguments `addr`, `size` and
  *    `current_partition->space_id`, and return its result.
- *    \llrref{LLR_UACCESS_JET_USER_TO_KERNEL_01}
+ *    \llrref{LLRQ_UACCESS_JET_USER_TO_KERNEL_01}
  *
  * @calls
  * - `ja_user_to_kernel_space()`
@@ -120,24 +133,27 @@ void* JET_KUSER jet_user_to_kernel(void* JET_USER addr, size_t size)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_JET_USER_TO_KERNEL_RO_01}: `jet_user_to_kernel_ro()`
+ * - \hlrid{HLRQ_UACCESS_JET_USER_TO_KERNEL_RO_01}: `jet_user_to_kernel_ro()`
  *   shall give the kernel address of an area of user memory that the current
  *   partition may read, and NULL for any other area.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_006}
  *   - \srqref{SRQ_JET_MEM_015}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_JET_USER_TO_KERNEL_RO_01}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_JET_USER_TO_KERNEL_RO_01}: `jet_user_to_kernel_ro()`
+ * - \llrid{LLRQ_UACCESS_JET_USER_TO_KERNEL_RO_01}: `jet_user_to_kernel_ro()`
  *   shall return the result of `ja_user_to_kernel_ro_space()` for the area and
  *   the space of the current partition.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_JET_USER_TO_KERNEL_RO_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_JET_USER_TO_KERNEL_RO_01}
  *
  * @design
  * 1. Call `ja_user_to_kernel_ro_space()` with the arguments `addr`, `size` and
  *    `current_partition->space_id`, and return its result.
- *    \llrref{LLR_UACCESS_JET_USER_TO_KERNEL_RO_01}
+ *    \llrref{LLRQ_UACCESS_JET_USER_TO_KERNEL_RO_01}
  *
  * @calls
  * - `ja_user_to_kernel_ro_space()`
@@ -172,23 +188,35 @@ const void* JET_KUSER jet_user_to_kernel_ro(const void* JET_USER addr,
  * None.
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_JET_CHECK_ACCESS_EXEC_01}: `jet_check_access_exec()`
- *   shall tell whether a user address may hold code that the current partition
- *   can execute.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_01}: If a user address may hold
+ *   code that the current partition can execute, `jet_check_access_exec()`
+ *   shall return `TRUE`.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_MEM_007}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_01}
+ * - \hlrid{HLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_02}: If a user address cannot
+ *   hold code that the current partition can execute, `jet_check_access_exec()`
+ *   shall return `FALSE`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_MEM_007}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_01}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_JET_CHECK_ACCESS_EXEC_01}: `jet_check_access_exec()`
+ * - \llrid{LLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_01}: `jet_check_access_exec()`
  *   shall return the result of `ja_check_access_exec()` for the address and the
  *   space of the current partition.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_JET_CHECK_ACCESS_EXEC_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_01}
+ *   - \hlrref{HLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_02}
  *
  * @design
  * 1. Call `ja_check_access_exec()` with the arguments `addr` and
  *    `current_partition->space_id`, and return its result.
- *    \llrref{LLR_UACCESS_JET_CHECK_ACCESS_EXEC_01}
+ *    \llrref{LLRQ_UACCESS_JET_CHECK_ACCESS_EXEC_01}
  *
  * @calls
  * - `ja_check_access_exec()`
@@ -221,25 +249,29 @@ pok_bool_t jet_check_access_exec(void* JET_USER addr)
  * | `null_found` | `pok_bool_t` | Whether the NUL was copied |
  *
  * @hlr
- * - \hlrid{HLR_UACCESS_POK_COPY_NAME_TO_USER_01}: `pok_copy_name_to_user()`
+ * - \hlrid{HLRQ_UACCESS_POK_COPY_NAME_TO_USER_01}: `pok_copy_name_to_user()`
  *   shall copy a name to user memory that the caller has checked, up to and
  *   including its NUL, and never more than `MAX_NAME_LENGTH` characters.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_THR_003}
  *   - \srqref{SRQ_JET_SYS_005}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_UACCESS_POK_COPY_NAME_TO_USER_01}
+ *
  * @llr
- * - \llrid{LLR_UACCESS_POK_COPY_NAME_TO_USER_01}: `pok_copy_name_to_user()`
+ * - \llrid{LLRQ_UACCESS_POK_COPY_NAME_TO_USER_01}: `pok_copy_name_to_user()`
  *   shall copy the characters one by one and stop after the NUL character or
  *   after `MAX_NAME_LENGTH` characters, whichever comes first.
- *   <br>Traces to:
- *   - \hlrref{HLR_UACCESS_POK_COPY_NAME_TO_USER_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_UACCESS_POK_COPY_NAME_TO_USER_01}
  *
  * @design
- * 1. Set `null_found` to `FALSE`. \llrref{LLR_UACCESS_POK_COPY_NAME_TO_USER_01}
+ * 1. Set `null_found` to `FALSE`.
+ *    \llrref{LLRQ_UACCESS_POK_COPY_NAME_TO_USER_01}
  * 2. Set `i` to `0`; then while `null_found` is false and `i` is less than
  *    `MAX_NAME_LENGTH`, repeat (after each pass: increment `i`):
- *    \llrref{LLR_UACCESS_POK_COPY_NAME_TO_USER_01}
+ *    \llrref{LLRQ_UACCESS_POK_COPY_NAME_TO_USER_01}
  *    1. Set `to[i]` to `name[i]`.
  *    2. If `name[i]` is equal to `'\0'`:
  *       1. Set `null_found` to `TRUE`.

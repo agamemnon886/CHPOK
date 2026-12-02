@@ -22,6 +22,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
+ * None.: they are compiled only with POK_NEEDS_PROTOCOLS_BLOWFISH, which no
+ * configuration defines.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -86,12 +89,7 @@ static unsigned char cbc_iv [8]={0xfe,0xdc,0xba,0x98,0x76,0x54,0x32,0x10};
  * @llr
  *
  * @design
- * 1. Mark `uncrypted_size` as not used.
- * 2. Call `BF_set_key()` with the arguments the address of `key`, `16` and
- *    `cbc_key`.
- * 3. Call `BF_ecb_encrypt()` with the arguments `uncrypted_data`,
- *    `crypted_data`, the address of `key` and `BF_ENCRYPT`.
- * 4. Set `*crypted_size` to `8`.
+ * None.
  *
  * @calls
  * - `BF_set_key()`
@@ -139,12 +137,7 @@ void pok_protocols_blowfish_marshall (void* uncrypted_data, size_t uncrypted_siz
  * @llr
  *
  * @design
- * 1. Mark `crypted_size` as not used.
- * 2. Call `BF_set_key()` with the arguments the address of `key`, `16` and
- *    `cbc_key`.
- * 3. Call `BF_ecb_encrypt()` with the arguments `crypted_data`,
- *    `uncrypted_data`, the address of `key` and `BF_DECRYPT`.
- * 4. Set `*uncrypted_size` to `8`.
+ * None.
  *
  * @calls
  * - `BF_set_key()`

@@ -21,6 +21,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-16: high and low level requirements of
  * the functions, traced to the system requirements (docs/SRQs), and the steps
  * of their design linked to the LLRs.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -49,20 +53,23 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLR_KERNEL_POK_KERNEL_RESTART_01}: `pok_kernel_restart()` shall do
+ * - \hlrid{HLRQ_KERNEL_POK_KERNEL_RESTART_01}: `pok_kernel_restart()` shall do
  *   nothing: the module restart of the health monitor is made by the module
  *   error handling, not by this function.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_HM_003}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_KERNEL_POK_KERNEL_RESTART_01}
+ *
  * @llr
- * - \llrid{LLR_KERNEL_POK_KERNEL_RESTART_01}: `pok_kernel_restart()` shall
+ * - \llrid{LLRQ_KERNEL_POK_KERNEL_RESTART_01}: `pok_kernel_restart()` shall
  *   return without any effect.
- *   <br>Traces to:
- *   - \hlrref{HLR_KERNEL_POK_KERNEL_RESTART_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_KERNEL_POK_KERNEL_RESTART_01}
  *
  * @design
- * 1. Do nothing. \llrref{LLR_KERNEL_POK_KERNEL_RESTART_01}
+ * 1. Do nothing. \llrref{LLRQ_KERNEL_POK_KERNEL_RESTART_01}
  *
  * @calls
  * None.
@@ -88,20 +95,23 @@ void pok_kernel_restart (void)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_KERNEL_POK_KERNEL_STOP_01}: `pok_kernel_stop()` shall do
+ * - \hlrid{HLRQ_KERNEL_POK_KERNEL_STOP_01}: `pok_kernel_stop()` shall do
  *   nothing: the shutdown of the module by the health monitor is made by the
  *   module error handling, not by this function.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_HM_003}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_KERNEL_POK_KERNEL_STOP_01}
+ *
  * @llr
- * - \llrid{LLR_KERNEL_POK_KERNEL_STOP_01}: `pok_kernel_stop()` shall return
+ * - \llrid{LLRQ_KERNEL_POK_KERNEL_STOP_01}: `pok_kernel_stop()` shall return
  *   without any effect.
- *   <br>Traces to:
- *   - \hlrref{HLR_KERNEL_POK_KERNEL_STOP_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_KERNEL_POK_KERNEL_STOP_01}
  *
  * @design
- * 1. Do nothing. \llrref{LLR_KERNEL_POK_KERNEL_STOP_01}
+ * 1. Do nothing. \llrref{LLRQ_KERNEL_POK_KERNEL_STOP_01}
  *
  * @calls
  * None.

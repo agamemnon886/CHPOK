@@ -52,9 +52,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_01
-        HLR_MAIN_X86_64_HV_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_01
+        HLRQ_MAIN_X86_64_HV_MAIN_01</para>
     </formalpara>
   </section>
 
@@ -74,10 +74,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_01
-        HLR_CRC_HV_IMAGE_CHECK_01
-        HLR_MAIN_X86_64_HV_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_01
+        HLRQ_CRC_HV_IMAGE_CHECK_01
+        HLRQ_MAIN_X86_64_HV_MAIN_01</para>
     </formalpara>
   </section>
 
@@ -97,8 +97,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CRC_HV_IMAGE_CHECK_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CRC_HV_IMAGE_CHECK_01</para>
     </formalpara>
   </section>
 
@@ -117,11 +117,15 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_CHECK_GIC_01
-        HLR_FDT_VALUE_HAS_STRING_01
-        HLR_FDT_USE_PROPERTY_01
-        HLR_SVM_SVM_SUPPORTED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_CHECK_GIC_01
+        HLRQ_FDT_VALUE_HAS_STRING_01
+        HLRQ_FDT_USE_PROPERTY_01
+        HLRQ_SVM_SVM_SUPPORTED_01
+        HLRQ_FDT_VALUE_HAS_STRING_02
+        HLRQ_SVM_SVM_SUPPORTED_02
+        HLRQ_SVM_SVM_SUPPORTED_03
+        HLRQ_SVM_SVM_SUPPORTED_04</para>
     </formalpara>
   </section>
 
@@ -139,10 +143,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_CHECK_GIC_01
-        HLR_MAIN_X86_64_HV_MAIN_02
-        HLR_SVM_SVM_SUPPORTED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_CHECK_GIC_01
+        HLRQ_MAIN_X86_64_HV_MAIN_02
+        HLRQ_SVM_SVM_SUPPORTED_01
+        HLRQ_SVM_SVM_SUPPORTED_02
+        HLRQ_SVM_SVM_SUPPORTED_03
+        HLRQ_SVM_SVM_SUPPORTED_04</para>
     </formalpara>
   </section>
 
@@ -162,25 +169,37 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_02
-        HLR_SMP_ARM64_WAIT_ONLINE_01
-        HLR_SMP_ARM64_HV_SMP_START_02
-        HLR_FDT_BE32_01
-        HLR_FDT_ALIGN4_01
-        HLR_FDT_NAME_IS_01
-        HLR_FDT_PROP_IS_01
-        HLR_FDT_CELLS_VALUE_01
-        HLR_FDT_NODE_KIND_01
-        HLR_FDT_USE_PROPERTY_01
-        HLR_FDT_FDT_READ_01
-        HLR_ACPI_ACPI_FIND_CPUS_02
-        HLR_MAIN_READ_MBI32_01
-        HLR_MAIN_RAM_END_OF_01
-        HLR_MAIN_X86_64_FIND_CPUS_01
-        HLR_MAIN_X86_64_HV_MAIN_03
-        HLR_SMP_X86_64_WAIT_ONLINE_01
-        HLR_SMP_X86_64_HV_SMP_START_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_02
+        HLRQ_SMP_ARM64_WAIT_ONLINE_01
+        HLRQ_SMP_ARM64_HV_SMP_START_02
+        HLRQ_FDT_BE32_01
+        HLRQ_FDT_ALIGN4_01
+        HLRQ_FDT_NAME_IS_01
+        HLRQ_FDT_PROP_IS_01
+        HLRQ_FDT_CELLS_VALUE_01
+        HLRQ_FDT_NODE_KIND_01
+        HLRQ_FDT_USE_PROPERTY_01
+        HLRQ_FDT_FDT_READ_01
+        HLRQ_ACPI_ACPI_FIND_CPUS_02
+        HLRQ_MAIN_READ_MBI32_01
+        HLRQ_MAIN_RAM_END_OF_01
+        HLRQ_MAIN_X86_64_FIND_CPUS_01
+        HLRQ_MAIN_X86_64_HV_MAIN_03
+        HLRQ_SMP_X86_64_WAIT_ONLINE_01
+        HLRQ_SMP_X86_64_HV_SMP_START_02
+        HLRQ_FDT_NAME_IS_02
+        HLRQ_FDT_PROP_IS_02
+        HLRQ_FDT_NODE_KIND_02
+        HLRQ_FDT_NODE_KIND_03
+        HLRQ_FDT_NODE_KIND_04
+        HLRQ_FDT_NODE_KIND_05
+        HLRQ_FDT_NODE_KIND_06
+        HLRQ_FDT_NODE_KIND_07
+        HLRQ_FDT_FDT_READ_02
+        HLRQ_SMP_ARM64_WAIT_ONLINE_02
+        HLRQ_MAIN_RAM_END_OF_02
+        HLRQ_SMP_X86_64_WAIT_ONLINE_02</para>
     </formalpara>
   </section>
 
@@ -198,9 +217,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_01
-        HLR_MAIN_X86_64_HV_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_01
+        HLRQ_MAIN_X86_64_HV_MAIN_01</para>
     </formalpara>
   </section>
 
@@ -217,9 +236,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_01
-        HLR_MAIN_X86_64_HV_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_01
+        HLRQ_MAIN_X86_64_HV_MAIN_01</para>
     </formalpara>
   </section>
 
@@ -239,14 +258,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_01
-        HLR_GIC_GIC_LIST_REGISTERS_01
-        HLR_UART_ARM64_HV_PORT_NAME_01
-        HLR_UART_X86_64_HV_PORT_NAME_01
-        HLR_CRC_HV_IMAGE_CHECK_02
-        HLR_VM_HV_VMS_INIT_04
-        HLR_MAIN_X86_64_HV_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_01
+        HLRQ_GIC_GIC_LIST_REGISTERS_01
+        HLRQ_UART_ARM64_HV_PORT_NAME_01
+        HLRQ_UART_X86_64_HV_PORT_NAME_01
+        HLRQ_CRC_HV_IMAGE_CHECK_02
+        HLRQ_VM_HV_VMS_INIT_04
+        HLRQ_MAIN_X86_64_HV_MAIN_01
+        HLRQ_UART_X86_64_HV_PORT_NAME_02
+        HLRQ_UART_ARM64_HV_PORT_NAME_02</para>
     </formalpara>
   </section>
 </chapter>

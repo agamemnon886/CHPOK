@@ -51,17 +51,22 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VPIC_CHIP_OF_01
-        HLR_VPIC_FIRST_BIT_01
-        HLR_VPIC_PIC_COMMAND_01
-        HLR_VPIC_PIC_DATA_01
-        HLR_VPIC_VPIC_WRITE_01
-        HLR_VPIC_VPIC_READ_01
-        HLR_VPIC_VPIC_RAISE_01
-        HLR_VPIC_CHIP_REQUEST_01
-        HLR_VPIC_CASCADE_BIT_01
-        HLR_VPIC_ACKNOWLEDGE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VPIC_CHIP_OF_01
+        HLRQ_VPIC_FIRST_BIT_01
+        HLRQ_VPIC_PIC_COMMAND_01
+        HLRQ_VPIC_PIC_DATA_01
+        HLRQ_VPIC_VPIC_WRITE_01
+        HLRQ_VPIC_VPIC_READ_01
+        HLRQ_VPIC_VPIC_RAISE_01
+        HLRQ_VPIC_CHIP_REQUEST_01
+        HLRQ_VPIC_CASCADE_BIT_01
+        HLRQ_VPIC_ACKNOWLEDGE_01
+        HLRQ_VPIC_FIRST_BIT_02
+        HLRQ_VPIC_VPIC_READ_02
+        HLRQ_VPIC_VPIC_READ_03
+        HLRQ_VPIC_CHIP_REQUEST_02
+        HLRQ_VPIC_CASCADE_BIT_02</para>
     </formalpara>
   </section>
 
@@ -79,9 +84,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VPIC_CHIP_RESET_01
-        HLR_VPIC_VPIC_RESET_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VPIC_CHIP_RESET_01
+        HLRQ_VPIC_VPIC_RESET_01</para>
     </formalpara>
   </section>
 
@@ -101,11 +106,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VPIC_VPIC_PENDING_01
-        HLR_VPIC_VPIC_NEXT_01
-        HLR_SVM_INJECT_INTERRUPT_01
-        HLR_SVM_INTERRUPT_READY_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VPIC_VPIC_PENDING_01
+        HLRQ_VPIC_VPIC_NEXT_01
+        HLRQ_SVM_INJECT_INTERRUPT_01
+        HLRQ_SVM_INTERRUPT_READY_01
+        HLRQ_VPIC_VPIC_PENDING_02
+        HLRQ_VPIC_VPIC_NEXT_02
+        HLRQ_SVM_INTERRUPT_READY_02</para>
     </formalpara>
   </section>
 
@@ -122,9 +130,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SVM_INTERRUPT_READY_01
-        HLR_SVM_HANDLE_HLT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SVM_INTERRUPT_READY_01
+        HLRQ_SVM_HANDLE_HLT_01
+        HLRQ_SVM_INTERRUPT_READY_02
+        HLRQ_SVM_HANDLE_EXIT_03</para>
     </formalpara>
   </section>
 
@@ -143,14 +153,21 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_GIC_GIC_HOST_IIDR_01
-        HLR_VGICD_VGICD_RESET_01
-        HLR_VGICD_IN_01
-        HLR_VGICD_PRIORITY_WORD_01
-        HLR_VGICD_READ_WORD_01
-        HLR_VGICD_WRITE_WORD_01
-        HLR_VGICD_VGICD_ACCESS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_GIC_GIC_HOST_IIDR_01
+        HLRQ_VGICD_VGICD_RESET_01
+        HLRQ_VGICD_IN_01
+        HLRQ_VGICD_PRIORITY_WORD_01
+        HLRQ_VGICD_READ_WORD_01
+        HLRQ_VGICD_WRITE_WORD_01
+        HLRQ_VGICD_VGICD_ACCESS_01
+        HLRQ_VGICD_IN_02
+        HLRQ_VGICD_READ_WORD_02
+        HLRQ_VGICD_READ_WORD_03
+        HLRQ_VGICD_WRITE_WORD_02
+        HLRQ_VGICD_WRITE_WORD_03
+        HLRQ_VGICD_VGICD_ACCESS_02
+        HLRQ_VGICD_VGICD_ACCESS_03</para>
     </formalpara>
   </section>
 
@@ -169,14 +186,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_STAGE2_STAGE2_BUILD_02
-        HLR_GIC_GIC_READ32_01
-        HLR_GIC_GIC_WRITE32_01
-        HLR_GIC_GIC_WRITE8_01
-        HLR_GIC_GIC_GICV_BASE_01
-        HLR_GIC_GIC_INIT_CPU_02
-        HLR_GIC_GIC_VCPU_RESET_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_STAGE2_STAGE2_BUILD_02
+        HLRQ_GIC_GIC_READ32_01
+        HLRQ_GIC_GIC_WRITE32_01
+        HLRQ_GIC_GIC_WRITE8_01
+        HLRQ_GIC_GIC_GICV_BASE_01
+        HLRQ_GIC_GIC_INIT_CPU_02
+        HLRQ_GIC_GIC_VCPU_RESET_01</para>
     </formalpara>
   </section>
 
@@ -195,11 +212,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_GIC_GIC_UPDATE_01
-        HLR_GIC_GIC_HANDLE_IRQ_01
-        HLR_VGICD_VGICD_TIMER_ENABLED_01
-        HLR_VGICD_VGICD_TIMER_PRIORITY_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_GIC_GIC_UPDATE_01
+        HLRQ_GIC_GIC_HANDLE_IRQ_01
+        HLRQ_VGICD_VGICD_TIMER_ENABLED_01
+        HLRQ_VGICD_VGICD_TIMER_PRIORITY_01
+        HLRQ_VGICD_VGICD_TIMER_ENABLED_02</para>
     </formalpara>
   </section>
 
@@ -218,9 +236,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_GIC_GIC_UPDATE_01
-        HLR_VGICD_VGICD_TIMER_ENABLED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_GIC_GIC_UPDATE_01
+        HLRQ_VGICD_VGICD_TIMER_ENABLED_01
+        HLRQ_VGICD_VGICD_TIMER_ENABLED_02</para>
     </formalpara>
   </section>
 
@@ -237,9 +256,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_GIC_MAINTENANCE_01
-        HLR_GIC_GIC_HANDLE_IRQ_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_GIC_MAINTENANCE_01
+        HLRQ_GIC_GIC_HANDLE_IRQ_01</para>
     </formalpara>
   </section>
 
@@ -258,16 +277,16 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_GIC_GIC_INIT_01
-        HLR_GIC_GIC_INIT_CPU_01
-        HLR_PIT_HV_LEGACY_PIC_DISABLE_01
-        HLR_IDT_HV_INTERRUPT_01
-        HLR_LAPIC_LAPIC_READ_01
-        HLR_LAPIC_LAPIC_WRITE_01
-        HLR_LAPIC_LAPIC_INIT_BASE_01
-        HLR_LAPIC_LAPIC_INIT_CPU_01
-        HLR_LAPIC_LAPIC_EOI_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_GIC_GIC_INIT_01
+        HLRQ_GIC_GIC_INIT_CPU_01
+        HLRQ_PIT_HV_LEGACY_PIC_DISABLE_01
+        HLRQ_IDT_HV_INTERRUPT_01
+        HLRQ_LAPIC_LAPIC_READ_01
+        HLRQ_LAPIC_LAPIC_WRITE_01
+        HLRQ_LAPIC_LAPIC_INIT_BASE_01
+        HLRQ_LAPIC_LAPIC_INIT_CPU_01
+        HLRQ_LAPIC_LAPIC_EOI_01</para>
     </formalpara>
   </section>
 
@@ -286,12 +305,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HANDLE_EXIT_01
-        HLR_GIC_GIC_HANDLE_IRQ_02
-        HLR_IDT_HV_IDT_INIT_01
-        HLR_IDT_HV_IDT_LOAD_01
-        HLR_IDT_HV_INTERRUPT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HANDLE_EXIT_01
+        HLRQ_GIC_GIC_HANDLE_IRQ_02
+        HLRQ_IDT_HV_IDT_INIT_01
+        HLRQ_IDT_HV_IDT_LOAD_01
+        HLRQ_IDT_HV_INTERRUPT_01</para>
     </formalpara>
   </section>
 
@@ -309,10 +328,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_HV_EL2_EXCEPTION_01
-        HLR_IDT_HV_IDT_INIT_01
-        HLR_IDT_HV_IDT_LOAD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_HV_EL2_EXCEPTION_01
+        HLRQ_IDT_HV_IDT_INIT_01
+        HLRQ_IDT_HV_IDT_LOAD_01</para>
     </formalpara>
   </section>
 </chapter>

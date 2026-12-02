@@ -27,6 +27,9 @@
 # types of libpok, the library of the partitions (libpok/, with the third-party
 # libm and protocols), built by `make docs` or `make docs-libpok`. The shared
 # settings are in misc/docs/Doxyfile.common, which also explains the input.
+#
+# Modified by Kirill Brazhnikov, 2026-11-19: only the features of libpok are
+# predefined (LIBPOK_FEATURES, listed in the Makefile).
 
 @INCLUDE               = misc/docs/Doxyfile.common
 
@@ -38,3 +41,12 @@ WARN_LOGFILE           = build/docs/libpok/warnings.log
 # The C files and headers of libpok/, and the groups of the types and
 # macros.
 INPUT                  = libpok misc/docs/groups.dox
+
+# Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
+# passes): code under any other feature is built by no configuration and is
+# not documented.
+PREDEFINED             = __STDC__=1 \
+                         "__attribute__(x)=" \
+                         JET_USER= \
+                         JET_KUSER= \
+                         $(LIBPOK_FEATURES)

@@ -50,9 +50,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_ARCH_ARM64_POK_ARCH_INIT_02
-        HLR_ARCH_X86_64_POK_ARCH_INIT_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_ARCH_ARM64_POK_ARCH_INIT_02
+        HLRQ_ARCH_X86_64_POK_ARCH_INIT_02</para>
     </formalpara>
   </section>
 
@@ -73,17 +73,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_ARM64_JA_BSP_INIT_01
-        HLR_BSP_X86_64_JA_BSP_INIT_01
-        HLR_ARCH_ARM64_POK_ARCH_INIT_01
-        HLR_GDB_JA_GDB_INIT_01
-        HLR_BOOT_JET_BOOT_01
-        HLR_CHANNEL_POK_CHANNELS_INIT_ALL_01
-        HLR_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01
-        HLR_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01
-        HLR_SCHED_POK_SCHED_INIT_01
-        HLR_ARCH_X86_64_POK_ARCH_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_ARM64_JA_BSP_INIT_01
+        HLRQ_BSP_X86_64_JA_BSP_INIT_01
+        HLRQ_ARCH_ARM64_POK_ARCH_INIT_01
+        HLRQ_GDB_JA_GDB_INIT_01
+        HLRQ_BOOT_JET_BOOT_01
+        HLRQ_CHANNEL_POK_CHANNELS_INIT_ALL_01
+        HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01
+        HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01
+        HLRQ_SCHED_POK_SCHED_INIT_01
+        HLRQ_ARCH_X86_64_POK_ARCH_INIT_01</para>
     </formalpara>
   </section>
 
@@ -101,14 +101,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_ARM64_JA_BSP_INIT_01
-        HLR_BSP_X86_64_JA_BSP_INIT_01
-        HLR_CONS_IOSTREAM_INIT_COMMON_01
-        HLR_CONS_IOSTREAM_INIT_MAIN_01
-        HLR_CONS_IOSTREAM_INIT_DEBUG_01
-        HLR_ARCH_ARM64_POK_ARCH_INIT_01
-        HLR_CONS_JET_CONSOLE_INIT_ALL_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_ARM64_JA_BSP_INIT_01
+        HLRQ_BSP_X86_64_JA_BSP_INIT_01
+        HLRQ_CONS_IOSTREAM_INIT_COMMON_01
+        HLRQ_CONS_IOSTREAM_INIT_MAIN_01
+        HLRQ_CONS_IOSTREAM_INIT_DEBUG_01
+        HLRQ_ARCH_ARM64_POK_ARCH_INIT_01
+        HLRQ_CONS_JET_CONSOLE_INIT_ALL_01</para>
     </formalpara>
   </section>
 
@@ -126,10 +126,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BOOT_JET_BOOT_02
-        HLR_SCHED_POK_SCHED_RESTART_01
-        HLR_SCHED_POK_SCHED_START_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BOOT_JET_BOOT_02
+        HLRQ_SCHED_POK_SCHED_RESTART_01
+        HLRQ_SCHED_POK_SCHED_START_01</para>
     </formalpara>
   </section>
 
@@ -146,10 +146,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BOOT_JET_BOOT_02
-        HLR_SCHED_POK_SCHED_RESTART_01
-        HLR_SCHED_POK_SCHED_START_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BOOT_JET_BOOT_02
+        HLRQ_SCHED_POK_SCHED_RESTART_01
+        HLRQ_SCHED_POK_SCHED_START_01</para>
     </formalpara>
   </section>
 
@@ -167,12 +167,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SPACE_ARM64_MEMORY_BLOCKS_INIT_02
-        HLR_SPACE_ARM64_JA_SPACE_INIT_03
-        HLR_DEBUG_POK_FATAL_01
-        HLR_SPACE_X86_64_MEMORY_BLOCKS_INIT_02
-        HLR_SPACE_X86_64_JA_SPACE_INIT_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02
+        HLRQ_SPACE_ARM64_JA_SPACE_INIT_03
+        HLRQ_DEBUG_POK_FATAL_01
+        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02
+        HLRQ_SPACE_X86_64_JA_SPACE_INIT_03</para>
     </formalpara>
   </section>
 
@@ -190,33 +190,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SPACE_ARM64_MEMORY_BLOCKS_INIT_02
-        HLR_SPACE_ARM64_JA_SPACE_INIT_03
-        HLR_DEBUG_POK_FATAL_02
-        HLR_SPACE_X86_64_MEMORY_BLOCKS_INIT_02
-        HLR_SPACE_X86_64_JA_SPACE_INIT_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02
+        HLRQ_SPACE_ARM64_JA_SPACE_INIT_03
+        HLRQ_DEBUG_POK_FATAL_02
+        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02
+        HLRQ_SPACE_X86_64_JA_SPACE_INIT_03</para>
     </formalpara>
   </section>
 
-  <section xml:id="SRQ_JET_BOOT_006" role="requirement">
-    <title><phrase role="srq">SRQ_JET_BOOT_006</phrase></title>
-    <para>JetOS shall run the application's main function directly, with
-      no partitions, when it is built for a module with no partitions
-      configured.</para>
-    <formalpara>
-      <title>Rationale</title>
-      <para>The kernel started as a single-program operating system
-        before it became a partitioning one; this behaviour is kept for
-        the examples that use it.</para>
-    </formalpara>
-    <formalpara>
-      <title>Verification</title>
-      <para>Test.</para>
-    </formalpara>
-    <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BOOT_JET_BOOT_03</para>
-    </formalpara>
-  </section>
 </chapter>

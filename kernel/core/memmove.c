@@ -21,6 +21,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-17: low level requirements of one
  * behaviour each; code that compiles to nothing (assertions, (void) x;,
  * empty branches) is left out of the design.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
  */
 
 /**
@@ -58,43 +63,48 @@
  * | `s` | `const unsigned char *` | The source, as bytes |
  *
  * @hlr
- * - \hlrid{HLR_MEMMOVE_MEMMOVE_01}: `memmove()` shall copy `count` bytes from a
- *   source block to a destination block that may overlap it, so that the
+ * - \hlrid{HLRQ_MEMMOVE_MEMMOVE_01}: `memmove()` shall copy `count` bytes from
+ *   a source block to a destination block that may overlap it, so that the
  *   destination gets the bytes that the source had, and give the destination.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_LIB_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_MEMMOVE_MEMMOVE_01}
+ *   - \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
+ *   - \llrref{LLRQ_MEMMOVE_MEMMOVE_03}
+ *
  * @llr
- * - \llrid{LLR_MEMMOVE_MEMMOVE_01}: If the address `dest` is not greater than
+ * - \llrid{LLRQ_MEMMOVE_MEMMOVE_01}: If the address `dest` is not greater than
  *   the address `src`, `memmove()` shall copy the `count` bytes at `src` to
  *   `dest`, from the first byte on.
- *   <br>Traces to:
- *   - \hlrref{HLR_MEMMOVE_MEMMOVE_01}
- * - \llrid{LLR_MEMMOVE_MEMMOVE_02}: If the address `dest` is greater than the
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_MEMMOVE_MEMMOVE_01}
+ * - \llrid{LLRQ_MEMMOVE_MEMMOVE_02}: If the address `dest` is greater than the
  *   address `src`, `memmove()` shall copy the `count` bytes at `src` to `dest`,
  *   from the last byte back.
- *   <br>Traces to:
- *   - \hlrref{HLR_MEMMOVE_MEMMOVE_01}
- * - \llrid{LLR_MEMMOVE_MEMMOVE_03}: `memmove()` shall return `dest`.
- *   <br>Traces to:
- *   - \hlrref{HLR_MEMMOVE_MEMMOVE_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_MEMMOVE_MEMMOVE_01}
+ * - \llrid{LLRQ_MEMMOVE_MEMMOVE_03}: `memmove()` shall return `dest`.
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_MEMMOVE_MEMMOVE_01}
  *
  * @design
- * 1. Set `d` to `(unsigned char *) dest`. \llrref{LLR_MEMMOVE_MEMMOVE_01},
- *    \llrref{LLR_MEMMOVE_MEMMOVE_02}
- * 2. Set `s` to `(const unsigned char *) src`. \llrref{LLR_MEMMOVE_MEMMOVE_01},
- *    \llrref{LLR_MEMMOVE_MEMMOVE_02}
+ * 1. Set `d` to `(unsigned char *) dest`. \llrref{LLRQ_MEMMOVE_MEMMOVE_01},
+ *    \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
+ * 2. Set `s` to `(const unsigned char *) src`.
+ *    \llrref{LLRQ_MEMMOVE_MEMMOVE_01}, \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
  * 3. If `(uintptr_t) dest` is less than or equal to `(uintptr_t) src`:
- *    \llrref{LLR_MEMMOVE_MEMMOVE_01}
+ *    \llrref{LLRQ_MEMMOVE_MEMMOVE_01}
  *    1. Set `i` to `0U`; then while `i` is less than `count`, repeat (after
  *       each pass: increment `i`):
  *       1. Set `d[i]` to `s[i]`.
- * 4. Otherwise: \llrref{LLR_MEMMOVE_MEMMOVE_02}
+ * 4. Otherwise: \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
  *    1. Set `i` to `count`.
  *    2. While `i` is greater than `0U`:
  *       1. Decrement `i`.
  *       2. Set `d[i]` to `s[i]`.
- * 5. Return `dest`. \llrref{LLR_MEMMOVE_MEMMOVE_03}
+ * 5. Return `dest`. \llrref{LLRQ_MEMMOVE_MEMMOVE_03}
  *
  * @calls
  * None.

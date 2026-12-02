@@ -45,6 +45,16 @@
  * name the register and range helpers that the functions call; the high
  * level requirements trace to the system requirements split into
  * requirements of one "shall" each.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-02: each high level requirement
+ * states one outcome that a caller sees, with every value that the function
+ * returns and every error that it reports for it (yes and no answers have one
+ * each); the outcomes that had no HLR have one now.
  */
 
 /**
@@ -86,23 +96,26 @@
  * | `port` | `uint32_t` | The port whose bit is cleared |
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_IOPM_ALLOW_01}: `iopm_allow()` shall let a guest access a
- *   range of ports directly.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_IOPORT_IOPM_ALLOW_01}: `iopm_allow()` shall let a guest access
+ *   a range of ports directly.
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_CON_004}
  *   - \srqref{SRQ_HV_CON_005}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_IOPM_ALLOW_01}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_IOPM_ALLOW_01}: For each of the `count` ports from
+ * - \llrid{LLRQ_IOPORT_IOPM_ALLOW_01}: For each of the `count` ports from
  *   `first`, `iopm_allow()` shall clear bit `port % 8` of the byte `port / 8`
  *   of `iopm`, and change no other bit.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IOPM_ALLOW_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IOPM_ALLOW_01}
  *
  * @design
  * 1. Set `port` to `first`; then while `port` is less than
  *    `((uint32_t) first + count)`, repeat (after each pass: increment `port`):
- *    \llrref{LLR_IOPORT_IOPM_ALLOW_01}
+ *    \llrref{LLRQ_IOPORT_IOPM_ALLOW_01}
  *    1. Keep only the bits `(uint8_t) ~(1U << (port % 8U))` of
  *       `iopm[port / 8U]`.
  *
@@ -136,40 +149,45 @@ static void iopm_allow(uint8_t *iopm, uint16_t first, uint32_t count)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_IO_INIT_IOPM_01}: `io_init_iopm()` shall make every port
+ * - \hlrid{HLRQ_IOPORT_IO_INIT_IOPM_01}: `io_init_iopm()` shall make every port
  *   access of a guest exit to the hypervisor, except to its console and GDB
  *   ports when they are the same ports of the host (COM1 and COM2).
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_DEV_001}
  *   - \srqref{SRQ_HV_CON_004}
  *   - \srqref{SRQ_HV_CON_005}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_IO_INIT_IOPM_01}
+ *   - \llrref{LLRQ_IOPORT_IO_INIT_IOPM_02}
+ *   - \llrref{LLRQ_IOPORT_IO_INIT_IOPM_03}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_IO_INIT_IOPM_01}: `io_init_iopm()` shall set the
+ * - \llrid{LLRQ_IOPORT_IO_INIT_IOPM_01}: `io_init_iopm()` shall set the
  *   `SVM_IOPM_SIZE` bytes of `vm->arch.iopm` to `0xFF` with `memset()`, before
  *   it allows a port.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_INIT_IOPM_01}
- * - \llrid{LLR_IOPORT_IO_INIT_IOPM_02}: If and only if the console port of the
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_INIT_IOPM_01}
+ * - \llrid{LLRQ_IOPORT_IO_INIT_IOPM_02}: If and only if the console port of the
  *   VM's configuration is `HV_PORT_COM1`, `io_init_iopm()` shall call
  *   `iopm_allow()` once with `vm->arch.iopm`, `HV_PORT_COM1` and `UART_PORTS`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_INIT_IOPM_01}
- * - \llrid{LLR_IOPORT_IO_INIT_IOPM_03}: If and only if the GDB port of the VM's
- *   configuration is `HV_PORT_COM2`, `io_init_iopm()` shall call `iopm_allow()`
- *   once with `vm->arch.iopm`, `HV_PORT_COM2` and `UART_PORTS`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_INIT_IOPM_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_INIT_IOPM_01}
+ * - \llrid{LLRQ_IOPORT_IO_INIT_IOPM_03}: If and only if the GDB port of the
+ *   VM's configuration is `HV_PORT_COM2`, `io_init_iopm()` shall call
+ *   `iopm_allow()` once with `vm->arch.iopm`, `HV_PORT_COM2` and `UART_PORTS`.
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_INIT_IOPM_01}
  *
  * @design
  * 1. Call `memset()` with the arguments `vm->arch.iopm`, `0xFF` and
- *    `SVM_IOPM_SIZE`. \llrref{LLR_IOPORT_IO_INIT_IOPM_01}
+ *    `SVM_IOPM_SIZE`. \llrref{LLRQ_IOPORT_IO_INIT_IOPM_01}
  * 2. If `vm->config->console_port` is equal to `HV_PORT_COM1`:
- *    \llrref{LLR_IOPORT_IO_INIT_IOPM_02}
+ *    \llrref{LLRQ_IOPORT_IO_INIT_IOPM_02}
  *    1. Call `iopm_allow()` with the arguments `vm->arch.iopm`, `HV_PORT_COM1`
  *       and `UART_PORTS`.
  * 3. If `vm->config->gdb_port` is equal to `HV_PORT_COM2`:
- *    \llrref{LLR_IOPORT_IO_INIT_IOPM_03}
+ *    \llrref{LLRQ_IOPORT_IO_INIT_IOPM_03}
  *    1. Call `iopm_allow()` with the arguments `vm->arch.iopm`, `HV_PORT_COM2`
  *       and `UART_PORTS`.
  *
@@ -211,25 +229,35 @@ void io_init_iopm(hv_vm_t *vm)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_IN_RANGE_01}: `in_range()` shall tell whether a port is
- *   in a range of ports.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_IOPORT_IN_RANGE_01}: If `port` is one of the `count` ports from
+ *   `first`, `in_range()` shall return true.
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_DEV_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_IN_RANGE_01}
+ * - \hlrid{HLRQ_IOPORT_IN_RANGE_02}: If `port` is not one of the `count` ports
+ *   from `first`, `in_range()` shall return false.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_HV_DEV_001}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_IN_RANGE_02}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_IN_RANGE_01}: If `port` is not less than `first` and is
+ * - \llrid{LLRQ_IOPORT_IN_RANGE_01}: If `port` is not less than `first` and is
  *   less than `first` plus `count`, `in_range()` shall return true.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IN_RANGE_01}
- * - \llrid{LLR_IOPORT_IN_RANGE_02}: If `port` is less than `first`, or is not
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IN_RANGE_01}
+ * - \llrid{LLRQ_IOPORT_IN_RANGE_02}: If `port` is less than `first`, or is not
  *   less than `first` plus `count`, `in_range()` shall return false.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IN_RANGE_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IN_RANGE_02}
  *
  * @design
  * 1. Return
  *    `(port >= first) && ((uint32_t) port < ((uint32_t) first + count))`.
- *    \llrref{LLR_IOPORT_IN_RANGE_01}, \llrref{LLR_IOPORT_IN_RANGE_02}
+ *    \llrref{LLRQ_IOPORT_IN_RANGE_01}, \llrref{LLRQ_IOPORT_IN_RANGE_02}
  *
  * @calls
  * None.
@@ -261,34 +289,51 @@ static bool in_range(uint16_t port, uint16_t first, uint32_t count)
  * | `value` | `uint32_t` | The value of all ones |
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_ALL_ONES_01}: `all_ones()` shall give the value of a read
- *   from an absent port: all ones of the size.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_IOPORT_ALL_ONES_01}: If the size of a read from an absent port
+ *   is 1 byte, `all_ones()` shall return `0xFF`.
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_DEV_006}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_ALL_ONES_01}
+ * - \hlrid{HLRQ_IOPORT_ALL_ONES_02}: If the size of a read from an absent port
+ *   is 2 bytes, `all_ones()` shall return `0xFFFF`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_HV_DEV_006}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_ALL_ONES_02}
+ * - \hlrid{HLRQ_IOPORT_ALL_ONES_03}: If the size of a read from an absent port
+ *   is neither 1 nor 2 bytes, `all_ones()` shall return `0xFFFFFFFF`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_HV_DEV_006}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_ALL_ONES_03}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_ALL_ONES_01}: If `size` is 1, `all_ones()` shall return
+ * - \llrid{LLRQ_IOPORT_ALL_ONES_01}: If `size` is 1, `all_ones()` shall return
  *   `0xFF`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_ALL_ONES_01}
- * - \llrid{LLR_IOPORT_ALL_ONES_02}: If `size` is 2, `all_ones()` shall return
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_ALL_ONES_01}
+ * - \llrid{LLRQ_IOPORT_ALL_ONES_02}: If `size` is 2, `all_ones()` shall return
  *   `0xFFFF`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_ALL_ONES_01}
- * - \llrid{LLR_IOPORT_ALL_ONES_03}: If `size` is neither 1 nor 2, `all_ones()`
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_ALL_ONES_02}
+ * - \llrid{LLRQ_IOPORT_ALL_ONES_03}: If `size` is neither 1 nor 2, `all_ones()`
  *   shall return `0xFFFFFFFF`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_ALL_ONES_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_ALL_ONES_03}
  *
  * @design
- * 1. If `size` is equal to `1U`: \llrref{LLR_IOPORT_ALL_ONES_01}
+ * 1. If `size` is equal to `1U`: \llrref{LLRQ_IOPORT_ALL_ONES_01}
  *    1. Set `value` to `0xFFU`.
- * 2. Otherwise, if `size` is equal to `2U`: \llrref{LLR_IOPORT_ALL_ONES_02}
+ * 2. Otherwise, if `size` is equal to `2U`: \llrref{LLRQ_IOPORT_ALL_ONES_02}
  *    1. Set `value` to `0xFFFFU`.
- * 3. Otherwise: \llrref{LLR_IOPORT_ALL_ONES_03}
+ * 3. Otherwise: \llrref{LLRQ_IOPORT_ALL_ONES_03}
  *    1. Set `value` to `0xFFFFFFFFU`.
- * 4. Return `value`. \llrref{LLR_IOPORT_ALL_ONES_01},
- *    \llrref{LLR_IOPORT_ALL_ONES_02}, \llrref{LLR_IOPORT_ALL_ONES_03}
+ * 4. Return `value`. \llrref{LLRQ_IOPORT_ALL_ONES_01},
+ *    \llrref{LLRQ_IOPORT_ALL_ONES_02}, \llrref{LLRQ_IOPORT_ALL_ONES_03}
  *
  * @calls
  * None.
@@ -330,37 +375,42 @@ static uint32_t all_ones(uint32_t size)
  * None.
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_SERIAL_ACCESS_01}: `serial_access()` shall repeat a guest
- *   access to a serial port on the host port that the configuration gives it,
- *   and make it absent if there is none.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_IOPORT_SERIAL_ACCESS_01}: `serial_access()` shall repeat a
+ *   guest access to a serial port on the host port that the configuration gives
+ *   it, and make it absent if there is none.
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_CON_004}
  *   - \srqref{SRQ_HV_CON_005}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_SERIAL_ACCESS_01}
+ *   - \llrref{LLRQ_IOPORT_SERIAL_ACCESS_02}
+ *   - \llrref{LLRQ_IOPORT_SERIAL_ACCESS_03}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_SERIAL_ACCESS_01}: If `host_base` is not `HV_PORT_NONE`,
+ * - \llrid{LLRQ_IOPORT_SERIAL_ACCESS_01}: If `host_base` is not `HV_PORT_NONE`,
  *   `serial_access()` shall call `vuart_access()` once with `host_base`,
  *   `offset`, `size`, `is_in` and `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_SERIAL_ACCESS_01}
- * - \llrid{LLR_IOPORT_SERIAL_ACCESS_02}: If `host_base` is `HV_PORT_NONE` and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_SERIAL_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_SERIAL_ACCESS_02}: If `host_base` is `HV_PORT_NONE` and
  *   `is_in` is true, `serial_access()` shall store the result of `all_ones()`
  *   for `size` at `value`, without calling `vuart_access()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_SERIAL_ACCESS_01}
- * - \llrid{LLR_IOPORT_SERIAL_ACCESS_03}: If `host_base` is `HV_PORT_NONE` and
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_SERIAL_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_SERIAL_ACCESS_03}: If `host_base` is `HV_PORT_NONE` and
  *   `is_in` is false, `serial_access()` shall leave the value at `value` as it
  *   is, without calling `vuart_access()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_SERIAL_ACCESS_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_SERIAL_ACCESS_01}
  *
  * @design
  * 1. If `host_base` is not equal to `HV_PORT_NONE`:
- *    \llrref{LLR_IOPORT_SERIAL_ACCESS_01}
+ *    \llrref{LLRQ_IOPORT_SERIAL_ACCESS_01}
  *    1. Call `vuart_access()` with the arguments `host_base`, `offset`, `size`,
  *       `is_in` and `value`.
- * 2. Otherwise, if `is_in` is true: \llrref{LLR_IOPORT_SERIAL_ACCESS_02},
- *    \llrref{LLR_IOPORT_SERIAL_ACCESS_03}
+ * 2. Otherwise, if `is_in` is true: \llrref{LLRQ_IOPORT_SERIAL_ACCESS_02},
+ *    \llrref{LLRQ_IOPORT_SERIAL_ACCESS_03}
  *    1. Call `all_ones()` with the argument `size`, and store the result in
  *       `*value`.
  *
@@ -404,40 +454,45 @@ static void serial_access(uint16_t host_base, uint16_t offset, uint32_t size,
  * | `bit` | `uint8_t` | The port's bit in that byte |
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_REPORT_PORT_01}: `report_port()` shall report the first
+ * - \hlrid{HLRQ_IOPORT_REPORT_PORT_01}: `report_port()` shall report the first
  *   access of a VM to a port that it does not have.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_DEV_006}
  *   - \srqref{SRQ_HV_CON_003}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_REPORT_PORT_01}
+ *   - \llrref{LLRQ_IOPORT_REPORT_PORT_02}
+ *   - \llrref{LLRQ_IOPORT_REPORT_PORT_03}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_REPORT_PORT_01}: If bit `port % 8` of the byte `port / 8`
- *   of `vm->arch.io_logged` is 0 and `is_in` is true, `report_port()` shall set
- *   that bit and call `hv_printf()` once with `"[hv] %%s: %%s of I/O port 0x%%x
- *   ignored\n"`, the name of the VM, `"read"` and `port`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_REPORT_PORT_01}
- * - \llrid{LLR_IOPORT_REPORT_PORT_02}: If that bit is 0 and `is_in` is false,
+ * - \llrid{LLRQ_IOPORT_REPORT_PORT_01}: If bit `port % 8` of the byte `port /
+ *   8` of `vm->arch.io_logged` is 0 and `is_in` is true, `report_port()` shall
+ *   set that bit and call `hv_printf()` once with `"[hv] %%s: %%s of I/O port
+ *   0x%%x ignored\n"`, the name of the VM, `"read"` and `port`.
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_REPORT_PORT_01}
+ * - \llrid{LLRQ_IOPORT_REPORT_PORT_02}: If that bit is 0 and `is_in` is false,
  *   `report_port()` shall set the bit and call `hv_printf()` once with `"[hv]
  *   %%s: %%s of I/O port 0x%%x ignored\n"`, the name of the VM, `"write"` and
  *   `port`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_REPORT_PORT_01}
- * - \llrid{LLR_IOPORT_REPORT_PORT_03}: If bit `port % 8` of the byte `port / 8`
- *   of `vm->arch.io_logged` is 1, `report_port()` shall leave
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_REPORT_PORT_01}
+ * - \llrid{LLRQ_IOPORT_REPORT_PORT_03}: If bit `port % 8` of the byte `port /
+ *   8` of `vm->arch.io_logged` is 1, `report_port()` shall leave
  *   `vm->arch.io_logged` as it is and not call `hv_printf()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_REPORT_PORT_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_REPORT_PORT_01}
  *
  * @design
- * 1. Set `byte` to `(uint32_t) port / 8U`. \llrref{LLR_IOPORT_REPORT_PORT_01},
- *    \llrref{LLR_IOPORT_REPORT_PORT_02}, \llrref{LLR_IOPORT_REPORT_PORT_03}
+ * 1. Set `byte` to `(uint32_t) port / 8U`. \llrref{LLRQ_IOPORT_REPORT_PORT_01},
+ *    \llrref{LLRQ_IOPORT_REPORT_PORT_02}, \llrref{LLRQ_IOPORT_REPORT_PORT_03}
  * 2. Set `bit` to `(uint8_t) (1U << ((uint32_t) port % 8U))`.
- *    \llrref{LLR_IOPORT_REPORT_PORT_01}, \llrref{LLR_IOPORT_REPORT_PORT_02},
- *    \llrref{LLR_IOPORT_REPORT_PORT_03}
+ *    \llrref{LLRQ_IOPORT_REPORT_PORT_01}, \llrref{LLRQ_IOPORT_REPORT_PORT_02},
+ *    \llrref{LLRQ_IOPORT_REPORT_PORT_03}
  * 3. If `(vm->arch.io_logged[byte] & bit)` is equal to `0U`:
- *    \llrref{LLR_IOPORT_REPORT_PORT_01}, \llrref{LLR_IOPORT_REPORT_PORT_02},
- *    \llrref{LLR_IOPORT_REPORT_PORT_03}
+ *    \llrref{LLRQ_IOPORT_REPORT_PORT_01}, \llrref{LLRQ_IOPORT_REPORT_PORT_02},
+ *    \llrref{LLRQ_IOPORT_REPORT_PORT_03}
  *    1. Set the bits `bit` in `vm->arch.io_logged[byte]`.
  *    2. Call `hv_printf()` with the arguments
  *       `"[hv] %%s: %%s of I/O port 0x%%x ignored\n"`, `vm->config->name`,
@@ -488,95 +543,113 @@ static void report_port(hv_vm_t *vm, uint16_t port, bool is_in)
  * | `action` | `hv_action_e` | What the vCPU does next |
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_OTHER_PORT_01}: `other_port()` shall handle an access to
+ * - \hlrid{HLRQ_IOPORT_OTHER_PORT_01}: `other_port()` shall handle an access to
  *   a port that is not an emulated device: all ones and no effect, the silent
  *   ports not reported and the others reported once.
- *   <br>Traces to:
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_DEV_006}
- * - \hlrid{HLR_IOPORT_OTHER_PORT_02}: `other_port()` shall reset the VM when
- *   the guest writes `0xFE` to port `0x64` or a CPU reset to port `0xCF9`.
- *   <br>Traces to:
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_01}
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_02}
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_03}
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_07}
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_08}
+ * - \hlrid{HLRQ_IOPORT_OTHER_PORT_02}: If the guest writes `0xFE` to port
+ *   `0x64` or a CPU reset to port `0xCF9`, `other_port()` shall return
+ *   `HV_RESET`, so that the VM is reset.
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_VM_007}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_04}
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_05}
+ * - \hlrid{HLRQ_IOPORT_OTHER_PORT_03}: If the access is a read, or a write that
+ *   asks for no reset, `other_port()` shall return `HV_CONTINUE`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_HV_DEV_006}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_OTHER_PORT_06}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_OTHER_PORT_01}: If `is_in` is true and `port` is
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_01}: If `is_in` is true and `port` is
  *   `PORT_KBD_STATUS`, `PORT_KBD_DATA` or `PORT_RESET_CONTROL`, `other_port()`
  *   shall store 0 at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_01}
- * - \llrid{LLR_IOPORT_OTHER_PORT_02}: If `is_in` is true and `port` is none of
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_01}
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_02}: If `is_in` is true and `port` is none of
  *   `PORT_KBD_STATUS`, `PORT_KBD_DATA` and `PORT_RESET_CONTROL`, `other_port()`
  *   shall store the result of `all_ones()` for `size` at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_01}
- * - \llrid{LLR_IOPORT_OTHER_PORT_03}: If `is_in` is false, `other_port()` shall
- *   leave the value at `value` as it is.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_01}
- * - \llrid{LLR_IOPORT_OTHER_PORT_04}: If `is_in` is false, `port` is
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_01}
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_03}: If `is_in` is false, `other_port()`
+ *   shall leave the value at `value` as it is.
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_01}
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_04}: If `is_in` is false, `port` is
  *   `PORT_KBD_STATUS` and the low 8 bits of the value at `value` are
  *   `KBD_CMD_RESET`, `other_port()` shall return `HV_RESET`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_02}
- * - \llrid{LLR_IOPORT_OTHER_PORT_05}: If `is_in` is false, `port` is
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_02}
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_05}: If `is_in` is false, `port` is
  *   `PORT_RESET_CONTROL` and a bit of `RESET_CONTROL_CPU` is set in the value
  *   at `value`, `other_port()` shall return `HV_RESET`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_02}
- * - \llrid{LLR_IOPORT_OTHER_PORT_06}: If `is_in` is true, or `port` is
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_02}
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_06}: If `is_in` is true, or `port` is
  *   `PORT_KBD_STATUS` and the low 8 bits of the value at `value` are not
  *   `KBD_CMD_RESET`, or `port` is `PORT_RESET_CONTROL` and no bit of
  *   `RESET_CONTROL_CPU` is set in the value at `value`, or `port` is neither
  *   `PORT_KBD_STATUS` nor `PORT_RESET_CONTROL`, `other_port()` shall return
  *   `HV_CONTINUE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_01}
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_02}
- * - \llrid{LLR_IOPORT_OTHER_PORT_07}: If `port` is `PORT_KBD_STATUS`,
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_03}
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_07}: If `port` is `PORT_KBD_STATUS`,
  *   `PORT_KBD_DATA`, `PORT_RESET_CONTROL`, `PORT_POST`, `PORT_DELAY` or a port
  *   from `PORT_PCI_FIRST` to `PORT_PCI_LAST` (`in_range()`), `other_port()`
  *   shall not call `report_port()`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_01}
- * - \llrid{LLR_IOPORT_OTHER_PORT_08}: If `port` is none of `PORT_KBD_STATUS`,
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_01}
+ * - \llrid{LLRQ_IOPORT_OTHER_PORT_08}: If `port` is none of `PORT_KBD_STATUS`,
  *   `PORT_KBD_DATA`, `PORT_RESET_CONTROL`, `PORT_POST`, `PORT_DELAY` and the
  *   ports from `PORT_PCI_FIRST` to `PORT_PCI_LAST`, `other_port()` shall call
  *   `report_port()` once with `vm`, `port` and `is_in`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_OTHER_PORT_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_OTHER_PORT_01}
  *
  * @design
- * 1. Set `action` to `HV_CONTINUE`. \llrref{LLR_IOPORT_OTHER_PORT_06}
- * 2. If `is_in` is true: \llrref{LLR_IOPORT_OTHER_PORT_01},
- *    \llrref{LLR_IOPORT_OTHER_PORT_02}, \llrref{LLR_IOPORT_OTHER_PORT_03}
+ * 1. Set `action` to `HV_CONTINUE`. \llrref{LLRQ_IOPORT_OTHER_PORT_06}
+ * 2. If `is_in` is true: \llrref{LLRQ_IOPORT_OTHER_PORT_01},
+ *    \llrref{LLRQ_IOPORT_OTHER_PORT_02}, \llrref{LLRQ_IOPORT_OTHER_PORT_03}
  *    1. Call `all_ones()` with the argument `size`, and store the result in
- *       `*value`. \llrref{LLR_IOPORT_OTHER_PORT_02}
+ *       `*value`. \llrref{LLRQ_IOPORT_OTHER_PORT_02}
  * 3. If `port` is equal to `PORT_KBD_STATUS` or `port` is equal to
- *    `PORT_KBD_DATA`: \llrref{LLR_IOPORT_OTHER_PORT_01},
- *    \llrref{LLR_IOPORT_OTHER_PORT_04}, \llrref{LLR_IOPORT_OTHER_PORT_06},
- *    \llrref{LLR_IOPORT_OTHER_PORT_07}
- *    1. If `is_in` is true: \llrref{LLR_IOPORT_OTHER_PORT_01}
+ *    `PORT_KBD_DATA`: \llrref{LLRQ_IOPORT_OTHER_PORT_01},
+ *    \llrref{LLRQ_IOPORT_OTHER_PORT_04}, \llrref{LLRQ_IOPORT_OTHER_PORT_06},
+ *    \llrref{LLRQ_IOPORT_OTHER_PORT_07}
+ *    1. If `is_in` is true: \llrref{LLRQ_IOPORT_OTHER_PORT_01}
  *       1. Set `*value` to `0U`.
  *    2. Otherwise, if `port` is equal to `PORT_KBD_STATUS` and
  *       `(*value & 0xFFU)` is equal to `KBD_CMD_RESET`:
- *       \llrref{LLR_IOPORT_OTHER_PORT_04}, \llrref{LLR_IOPORT_OTHER_PORT_06}
+ *       \llrref{LLRQ_IOPORT_OTHER_PORT_04}, \llrref{LLRQ_IOPORT_OTHER_PORT_06}
  *       1. Set `action` to `HV_RESET`.
  * 4. Otherwise, if `port` is equal to `PORT_RESET_CONTROL`:
- *    \llrref{LLR_IOPORT_OTHER_PORT_01}, \llrref{LLR_IOPORT_OTHER_PORT_05},
- *    \llrref{LLR_IOPORT_OTHER_PORT_06}, \llrref{LLR_IOPORT_OTHER_PORT_07}
- *    1. If `is_in` is true: \llrref{LLR_IOPORT_OTHER_PORT_01}
+ *    \llrref{LLRQ_IOPORT_OTHER_PORT_01}, \llrref{LLRQ_IOPORT_OTHER_PORT_05},
+ *    \llrref{LLRQ_IOPORT_OTHER_PORT_06}, \llrref{LLRQ_IOPORT_OTHER_PORT_07}
+ *    1. If `is_in` is true: \llrref{LLRQ_IOPORT_OTHER_PORT_01}
  *       1. Set `*value` to `0U`.
  *    2. Otherwise, if `(*value & RESET_CONTROL_CPU)` is not equal to `0U`:
- *       \llrref{LLR_IOPORT_OTHER_PORT_05}, \llrref{LLR_IOPORT_OTHER_PORT_06}
+ *       \llrref{LLRQ_IOPORT_OTHER_PORT_05}, \llrref{LLRQ_IOPORT_OTHER_PORT_06}
  *       1. Set `action` to `HV_RESET`.
  * 5. Otherwise, if `port` is equal to `PORT_POST` or `port` is equal to
  *    `PORT_DELAY` or
  *    `in_range(port, PORT_PCI_FIRST, (PORT_PCI_LAST - PORT_PCI_FIRST) + 1U)` is
- *    true: \llrref{LLR_IOPORT_OTHER_PORT_07}
- * 6. Otherwise: \llrref{LLR_IOPORT_OTHER_PORT_08}
+ *    true: \llrref{LLRQ_IOPORT_OTHER_PORT_07}
+ * 6. Otherwise: \llrref{LLRQ_IOPORT_OTHER_PORT_08}
  *    1. Call `report_port()` with the arguments `vm`, `port` and `is_in`.
- * 7. Return `action`. \llrref{LLR_IOPORT_OTHER_PORT_04},
- *    \llrref{LLR_IOPORT_OTHER_PORT_05}, \llrref{LLR_IOPORT_OTHER_PORT_06}
+ * 7. Return `action`. \llrref{LLRQ_IOPORT_OTHER_PORT_04},
+ *    \llrref{LLRQ_IOPORT_OTHER_PORT_05}, \llrref{LLRQ_IOPORT_OTHER_PORT_06}
  *
  * @calls
  * - `all_ones()`
@@ -648,118 +721,148 @@ static hv_action_e other_port(hv_vm_t *vm, uint16_t port,
  * | `byte` | `uint8_t` | The low byte of the value (the emulated devices are 8-bit) |
  *
  * @hlr
- * - \hlrid{HLR_IOPORT_IO_ACCESS_01}: `io_access()` shall perform a port access
- *   of a guest with the device of the port: the console and GDB ports, the
- *   8259A pair, the 8254 timer, port B and the other ports.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_IOPORT_IO_ACCESS_01}: If the port is a port of an emulated
+ *   device (the console and GDB ports, the 8259A pair, the 8254 timer, port B),
+ *   `io_access()` shall perform the access of the guest with the device and
+ *   return `HV_CONTINUE`.
+ *   <br>Traced From:
  *   - \srqref{SRQ_HV_DEV_001}
  *   - \srqref{SRQ_HV_DEV_006}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_01}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_02}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_03}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_04}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_05}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_06}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_07}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_08}
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_09}
+ * - \hlrid{HLRQ_IOPORT_IO_ACCESS_02}: If the port is not a port of an emulated
+ *   device and the access asks for a reset of the VM, `io_access()` shall
+ *   return `HV_RESET`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_HV_DEV_006}
+ *   - \srqref{SRQ_HV_VM_007}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_10}
+ * - \hlrid{HLRQ_IOPORT_IO_ACCESS_03}: If the port is not a port of an emulated
+ *   device and the access asks for no reset, `io_access()` shall handle it as
+ *   an access to another port and return `HV_CONTINUE`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_HV_DEV_006}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_IOPORT_IO_ACCESS_10}
+ *
  * @llr
- * - \llrid{LLR_IOPORT_IO_ACCESS_01}: If `port` is one of the `UART_PORTS` ports
- *   from `HV_PORT_COM1` (`in_range()`), `io_access()` shall call
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_01}: If `port` is one of the `UART_PORTS`
+ *   ports from `HV_PORT_COM1` (`in_range()`), `io_access()` shall call
  *   `serial_access()` once with the console port of the VM's configuration,
  *   `port` minus `HV_PORT_COM1`, `size`, `is_in` and `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_02}: If `port` is one of the `UART_PORTS` ports
- *   from `HV_PORT_COM2`, `io_access()` shall call `serial_access()` once with
- *   the GDB port of the VM's configuration, `port` minus `HV_PORT_COM2`,
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_02}: If `port` is one of the `UART_PORTS`
+ *   ports from `HV_PORT_COM2`, `io_access()` shall call `serial_access()` once
+ *   with the GDB port of the VM's configuration, `port` minus `HV_PORT_COM2`,
  *   `size`, `is_in` and `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_03}: If `port` is one of the 2 ports from
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_03}: If `port` is one of the 2 ports from
  *   `PORT_PIC_MASTER` or of the 2 ports from `PORT_PIC_SLAVE`, and `is_in` is
  *   true, `io_access()` shall store the result of `vpic_read()` for
  *   `vm->arch.pic` and `port` at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_04}: If `port` is one of the 2 ports from
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_04}: If `port` is one of the 2 ports from
  *   `PORT_PIC_MASTER` or of the 2 ports from `PORT_PIC_SLAVE`, and `is_in` is
  *   false, `io_access()` shall call `vpic_write()` once with `vm->arch.pic`,
  *   `port` and the low 8 bits of the value at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_05}: If `port` is a port from `PORT_PIT_FIRST`
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_05}: If `port` is a port from `PORT_PIT_FIRST`
  *   to `PORT_PIT_LAST` and `is_in` is true, `io_access()` shall store the
  *   result of `vpit_read()` for `vm->arch.pit` and `port` at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_06}: If `port` is a port from `PORT_PIT_FIRST`
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_06}: If `port` is a port from `PORT_PIT_FIRST`
  *   to `PORT_PIT_LAST` and `is_in` is false, `io_access()` shall call
  *   `vpit_write()` once with `vm->arch.pit`, `port` and the low 8 bits of the
  *   value at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_07}: If `port` is `PORT_PORT_B` and `is_in` is
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_07}: If `port` is `PORT_PORT_B` and `is_in` is
  *   true, `io_access()` shall store the result of `vpit_read_port_b()` for
  *   `vm->arch.pit` at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_08}: If `port` is `PORT_PORT_B` and `is_in` is
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_08}: If `port` is `PORT_PORT_B` and `is_in` is
  *   false, `io_access()` shall call `vpit_write_port_b()` once with
  *   `vm->arch.pit` and the low 8 bits of the value at `value`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_09}: If `port` is a port of the `UART_PORTS`
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_09}: If `port` is a port of the `UART_PORTS`
  *   from `HV_PORT_COM1` or from `HV_PORT_COM2`, of the 2 from `PORT_PIC_MASTER`
  *   or from `PORT_PIC_SLAVE`, from `PORT_PIT_FIRST` to `PORT_PIT_LAST`, or
  *   `PORT_PORT_B`, `io_access()` shall return `HV_CONTINUE`.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
- * - \llrid{LLR_IOPORT_IO_ACCESS_10}: If `port` is none of the `UART_PORTS`
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_01}
+ * - \llrid{LLRQ_IOPORT_IO_ACCESS_10}: If `port` is none of the `UART_PORTS`
  *   ports from `HV_PORT_COM1` and from `HV_PORT_COM2`, the 2 ports from
  *   `PORT_PIC_MASTER` and from `PORT_PIC_SLAVE`, the ports from
  *   `PORT_PIT_FIRST` to `PORT_PIT_LAST` and `PORT_PORT_B`, `io_access()` shall
  *   call `other_port()` once with `vm`, `port`, `size`, `is_in` and `value`,
  *   and return its result.
- *   <br>Traces to:
- *   - \hlrref{HLR_IOPORT_IO_ACCESS_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_02}
+ *   - \hlrref{HLRQ_IOPORT_IO_ACCESS_03}
  *
  * @design
- * 1. Set `action` to `HV_CONTINUE`. \llrref{LLR_IOPORT_IO_ACCESS_09}
- * 2. Set `byte` to `(uint8_t) *value`. \llrref{LLR_IOPORT_IO_ACCESS_04},
- *    \llrref{LLR_IOPORT_IO_ACCESS_06}, \llrref{LLR_IOPORT_IO_ACCESS_08}
+ * 1. Set `action` to `HV_CONTINUE`. \llrref{LLRQ_IOPORT_IO_ACCESS_09}
+ * 2. Set `byte` to `(uint8_t) *value`. \llrref{LLRQ_IOPORT_IO_ACCESS_04},
+ *    \llrref{LLRQ_IOPORT_IO_ACCESS_06}, \llrref{LLRQ_IOPORT_IO_ACCESS_08}
  * 3. If `in_range(port, HV_PORT_COM1, UART_PORTS)` is true:
- *    \llrref{LLR_IOPORT_IO_ACCESS_01}
+ *    \llrref{LLRQ_IOPORT_IO_ACCESS_01}
  *    1. Call `serial_access()` with the arguments `vm->config->console_port`,
  *       `(uint16_t) (port - HV_PORT_COM1)`, `size`, `is_in` and `value`.
  * 4. Otherwise, if `in_range(port, HV_PORT_COM2, UART_PORTS)` is true:
- *    \llrref{LLR_IOPORT_IO_ACCESS_02}
+ *    \llrref{LLRQ_IOPORT_IO_ACCESS_02}
  *    1. Call `serial_access()` with the arguments `vm->config->gdb_port`,
  *       `(uint16_t) (port - HV_PORT_COM2)`, `size`, `is_in` and `value`.
  * 5. Otherwise, if
  *    `in_range(port, PORT_PIC_MASTER, 2U) || in_range(port, PORT_PIC_SLAVE,`
- *    `2U)` holds: \llrref{LLR_IOPORT_IO_ACCESS_03},
- *    \llrref{LLR_IOPORT_IO_ACCESS_04}
- *    1. If `is_in` is true: \llrref{LLR_IOPORT_IO_ACCESS_03}
+ *    `2U)` holds: \llrref{LLRQ_IOPORT_IO_ACCESS_03},
+ *    \llrref{LLRQ_IOPORT_IO_ACCESS_04}
+ *    1. If `is_in` is true: \llrref{LLRQ_IOPORT_IO_ACCESS_03}
  *       1. Call `vpic_read()` with the arguments the address of `vm->arch.pic`
  *          and `port`, and store the result in `*value`.
- *    2. Otherwise: \llrref{LLR_IOPORT_IO_ACCESS_04}
+ *    2. Otherwise: \llrref{LLRQ_IOPORT_IO_ACCESS_04}
  *       1. Call `vpic_write()` with the arguments the address of
  *          `vm->arch.pic`, `port` and `byte`.
  * 6. Otherwise, if
  *    `in_range(port, PORT_PIT_FIRST, (PORT_PIT_LAST - PORT_PIT_FIRST) + 1U)` is
- *    true: \llrref{LLR_IOPORT_IO_ACCESS_05}, \llrref{LLR_IOPORT_IO_ACCESS_06}
- *    1. If `is_in` is true: \llrref{LLR_IOPORT_IO_ACCESS_05}
+ *    true: \llrref{LLRQ_IOPORT_IO_ACCESS_05}, \llrref{LLRQ_IOPORT_IO_ACCESS_06}
+ *    1. If `is_in` is true: \llrref{LLRQ_IOPORT_IO_ACCESS_05}
  *       1. Call `vpit_read()` with the arguments the address of `vm->arch.pit`
  *          and `port`, and store the result in `*value`.
- *    2. Otherwise: \llrref{LLR_IOPORT_IO_ACCESS_06}
+ *    2. Otherwise: \llrref{LLRQ_IOPORT_IO_ACCESS_06}
  *       1. Call `vpit_write()` with the arguments the address of
  *          `vm->arch.pit`, `port` and `byte`.
  * 7. Otherwise, if `port` is equal to `PORT_PORT_B`:
- *    \llrref{LLR_IOPORT_IO_ACCESS_07}, \llrref{LLR_IOPORT_IO_ACCESS_08}
- *    1. If `is_in` is true: \llrref{LLR_IOPORT_IO_ACCESS_07}
+ *    \llrref{LLRQ_IOPORT_IO_ACCESS_07}, \llrref{LLRQ_IOPORT_IO_ACCESS_08}
+ *    1. If `is_in` is true: \llrref{LLRQ_IOPORT_IO_ACCESS_07}
  *       1. Call `vpit_read_port_b()` with the address of `vm->arch.pit`, and
  *          store the result in `*value`.
- *    2. Otherwise: \llrref{LLR_IOPORT_IO_ACCESS_08}
+ *    2. Otherwise: \llrref{LLRQ_IOPORT_IO_ACCESS_08}
  *       1. Call `vpit_write_port_b()` with the arguments the address of
  *          `vm->arch.pit` and `byte`.
- * 8. Otherwise: \llrref{LLR_IOPORT_IO_ACCESS_10}
+ * 8. Otherwise: \llrref{LLRQ_IOPORT_IO_ACCESS_10}
  *    1. Call `other_port()` with the arguments `vm`, `port`, `size`, `is_in`
  *       and `value`, and store the result in `action`.
- * 9. Return `action`. \llrref{LLR_IOPORT_IO_ACCESS_09},
- *    \llrref{LLR_IOPORT_IO_ACCESS_10}
+ * 9. Return `action`. \llrref{LLRQ_IOPORT_IO_ACCESS_09},
+ *    \llrref{LLRQ_IOPORT_IO_ACCESS_10}
  *
  * @calls
  * - `in_range()`

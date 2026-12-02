@@ -20,6 +20,16 @@
  * Modified by Kirill Brazhnikov, 2026-11-17: low level requirements of one
  * behaviour each; code that compiles to nothing (assertions, (void) x;,
  * empty branches) is left out of the design.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-02: each high level requirement
+ * states one outcome that a caller sees, with every value that the function
+ * returns and every error that it reports for it (yes and no answers have one
+ * each); the outcomes that had no HLR have one now.
  */
 
 /**
@@ -57,33 +67,42 @@
  * | `i` | `size_t` | The index of the character |
  *
  * @hlr
- * - \hlrid{HLR_STRCHR_STRCHR_01}: `strchr()` shall give the address of the
- *   first occurrence of a character in a string, the NUL included, or NULL if
- *   it is not there.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_STRCHR_STRCHR_01}: If a character occurs in a string, the NUL
+ *   included, `strchr()` shall return the address of its first occurrence.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_LIB_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_STRCHR_STRCHR_01}
+ * - \hlrid{HLRQ_STRCHR_STRCHR_02}: If a character does not occur in a string,
+ *   the NUL included, `strchr()` shall return `NULL`.
+ *   <br>Traced From:
+ *   - \srqref{SRQ_JET_LIB_001}
+ *
+ *   Traces To:
+ *   - \llrref{LLRQ_STRCHR_STRCHR_02}
+ *
  * @llr
- * - \llrid{LLR_STRCHR_STRCHR_01}: If `c` converted to `char` is one of the
+ * - \llrid{LLRQ_STRCHR_STRCHR_01}: If `c` converted to `char` is one of the
  *   characters of `s` up to and including its `'\0'`, `strchr()` shall return
  *   the address of the first such character.
- *   <br>Traces to:
- *   - \hlrref{HLR_STRCHR_STRCHR_01}
- * - \llrid{LLR_STRCHR_STRCHR_02}: If `c` converted to `char` is neither `'\0'`
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_STRCHR_STRCHR_01}
+ * - \llrid{LLRQ_STRCHR_STRCHR_02}: If `c` converted to `char` is neither `'\0'`
  *   nor one of the characters of `s` before its `'\0'`, `strchr()` shall return
  *   NULL.
- *   <br>Traces to:
- *   - \hlrref{HLR_STRCHR_STRCHR_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_STRCHR_STRCHR_02}
  *
  * @design
- * 1. Set `i` to `0U`. \llrref{LLR_STRCHR_STRCHR_01},
- *    \llrref{LLR_STRCHR_STRCHR_02}
- * 2. While `s[i]` is not equal to `(char)c`: \llrref{LLR_STRCHR_STRCHR_01},
- *    \llrref{LLR_STRCHR_STRCHR_02}
- *    1. If `s[i]` is equal to `'\0'`: \llrref{LLR_STRCHR_STRCHR_02}
+ * 1. Set `i` to `0U`. \llrref{LLRQ_STRCHR_STRCHR_01},
+ *    \llrref{LLRQ_STRCHR_STRCHR_02}
+ * 2. While `s[i]` is not equal to `(char)c`: \llrref{LLRQ_STRCHR_STRCHR_01},
+ *    \llrref{LLRQ_STRCHR_STRCHR_02}
+ *    1. If `s[i]` is equal to `'\0'`: \llrref{LLRQ_STRCHR_STRCHR_02}
  *       1. Return `NULL`.
- *    2. Increment `i`. \llrref{LLR_STRCHR_STRCHR_01}
- * 3. Return `(char *)&s[i]`. \llrref{LLR_STRCHR_STRCHR_01}
+ *    2. Increment `i`. \llrref{LLRQ_STRCHR_STRCHR_01}
+ * 3. Return `(char *)&s[i]`. \llrref{LLRQ_STRCHR_STRCHR_01}
  *
  * @calls
  * None.

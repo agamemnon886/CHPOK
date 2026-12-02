@@ -585,8 +585,8 @@ file per chapter. A requirement is a section of its chapter, whose
 chapter; an identifier is never changed, nor used again. A requirement
 states one behaviour with exactly one "shall"; a requirement with two is
 split into two, the first keeping the identifier and the second getting
-the next free number of the area, and the HLRs that traced to it trace
-to the part that they implement:
+the next free number of the area, and the HLRs that were traced from it
+are traced from the part that they implement:
 
     <section xml:id="SRQ_JET_TIME_002" role="requirement">
       <title><phrase role="srq">SRQ_JET_TIME_002</phrase></title>
@@ -601,9 +601,9 @@ to the part that they implement:
         <para>Test.</para>
       </formalpara>
       <formalpara>
-        <title>Traceability</title>
-        <para>HLR_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
-          HLR_TIME_POK_CLOCK_GETTIME_01</para>
+        <title>Traces To:</title>
+        <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+          HLRQ_TIME_POK_CLOCK_GETTIME_01</para>
       </formalpara>
     </section>
 
@@ -611,9 +611,11 @@ to the part that they implement:
 `xmllint` (an invalid book stops the build) and makes the PDF with
 `dblatex` and the settings of `misc/docs/srqs.xsl`, both in the build
 image (with `NATIVE=1`: the host's `xmllint` and `dblatex`, and
-`SRQS_RNG=<path>` for the schema, `docbook.rng`). It shows the number of
-requirements, the pages and the overfull lines of each document; the
-output of `dblatex` is in `build/docs/<name>/dblatex.log`.
+`SRQS_RNG=<path>` for the schema, `docbook.rng`). The links of the
+`Traces To:` fields need the document of each HLR, which
+`misc/docs/trace.py --hlrdocs` lists from the C files. `make` prints the
+number of overfull lines of each document; the output of `dblatex` is in
+`build/docs/<name>/dblatex.log`.
 
 ### Requirements traceability
 
@@ -625,11 +627,39 @@ and low level requirements (LLRs), which are written in the `@hlr` and
 - Each HLR and each LLR has exactly one "shall", as each SRQ has: a
   requirement with two is split into two requirements, each with its
   own identifier and traces.
-- An HLR states what a function shall do, seen from its callers, and
-  traces to one or more SRQs of its program (`SRQ_JET_*` from `kernel/`,
-  `SRQ_HV_*` from `hypervisor/`, either from `common/`).
-- An LLR states how the function does it, close to its code, and traces
-  to one or more HLRs of the same function. The LLRs are written for the
+- An HLR states what a function shall do, seen from its callers. It is
+  traced from one or more SRQs of its program (`SRQ_JET_*` from
+  `kernel/`, `SRQ_HV_*` from `hypervisor/`, either from `common/`),
+  which it lists after `Traced From:`, and it traces to the LLRs of
+  the same function that implement it, which it lists after
+  `Traces To:`. The HLRs describe the function as a black box: its
+  inputs, its outputs and what a caller observes (functional behaviour,
+  timing, interfaces and the handling of failures), never its locals or
+  the internal functions that it calls:
+  - An HLR states one outcome: a condition that the caller sees and the
+    response to it, which names every output of that outcome: the value
+    returned, the error code stored for a process, the error reported to
+    the health monitor (in the same HLR when one condition gives them
+    together), the object written. "If the partition may not read the
+    time-out at `timeout`, `pok_thread_suspend()` shall return
+    `POK_ERRNO_EFAULT` without suspending the current process."
+  - So each value that a function returns and each error code or error
+    that it sets has an HLR of its own: a function that answers yes or
+    no has one HLR for each answer (`TRUE` and `FALSE`, 1 and 0), a
+    lookup one for a value found and one for none (`NULL`, 0), and a
+    command of the monitor one for each message that it prints. An HLR
+    that bundles several outcomes is split as an SRQ is: it keeps its
+    identifier for the first outcome, and the others get the next free
+    numbers of the function.
+  - A fixed value is written in code font (`POK_ERRNO_EINVAL`, `NULL`,
+    `0xFF`); a computed result is named by its meaning ("the number of
+    bytes read", "the address of the first such byte").
+  - A new HLR is traced from the SRQs of the behaviour that it states
+    and traces to the LLRs that produce its outcome; an LLR may be
+    traced from several HLRs (a computed predicate from both answers).
+- An LLR states how the function does it, close to its code. It is
+  traced from one or more HLRs of the same function, which it lists
+  after `Traced From:`. The LLRs are written for the
   tests of DO-178C software level A: each LLR is covered by test cases
   of its own, which together reach every statement, decision and
   condition of the code. So an LLR states one behaviour, a condition and
@@ -644,12 +674,36 @@ and low level requirements (LLRs), which are written in the `@hlr` and
   - A check that stops the software (a fatal error, `unreachable()`)
     has an LLR of its own.
   - Code that compiles to nothing has no LLR and no step in `@design`:
-    `assert()` and `assert_os()` (the requirements and the design
-    describe the code as it is built with `NDEBUG`), `(void) x;` for an
-    unused parameter, and an empty branch (`else { }`). The case of an
-    empty branch still has an LLR, which says what is left as it is,
-    linked to the step of its `if`: a test of the condition being false
-    needs it.
+    `assert()` (the requirements and the design describe the code as it
+    is built with `NDEBUG`), `(void) x;` for an unused parameter, and an
+    empty branch (`else { }`). The case of an empty branch still has an
+    LLR, which says what is left as it is, linked to the step of its
+    `if`: a test of the condition being false needs it.
+  - Code under a feature that is not a feature of the kernel doesn't
+    exist for the requirements: it has no SRQ, HLR or LLR and no step in
+    `@design`, and no requirement or design mentions it. The features of
+    the kernel are the list `JETOS_FEATURES` in the `Makefile`: the
+    `POK_NEEDS_*` macros that `kernel/include/config.h` and
+    `dependencies.h` define, written out by hand and kept equal to them.
+    Code under any other `POK_NEEDS_*` macro (`POK_NEEDS_NETWORKING`,
+    `POK_NEEDS_INSTRUMENTATION`, `POK_NEEDS_IO`, ..., and the debug
+    option `POK_NEEDS_WAIT_FOR_GDB` that an example adds with `-D`), and
+    the `#else` of a feature that is always built, is outside the
+    requirements. A function all of whose code is such has `None.` in
+    `@hlr`, `@llr` and `@design`. The kernel and boards documents show
+    only the code of the features of the kernel (their Doxyfiles
+    predefine `JETOS_FEATURES`). `make docs-trace` accepts `None.`,
+    alone, in all three fields and lists the function as outside the
+    requirements; it doesn't check that the function is not compiled
+    (a review does). The list is used only for the documents: it
+    doesn't change how the kernel is built. libpok has no requirements,
+    but its designs follow the same rule: its features are the list
+    `LIBPOK_FEATURES` in the `Makefile` (those that
+    `libpok/include/config.h` and `libpok/include/core/dependencies.h`
+    define), a libpok function that no configuration compiles (the
+    virtual ports, the protocols DES, Blowfish and Caesar, ...) has
+    `None.` in `@design`, and the libpok document shows only the code of
+    these features.
   - A loop is one LLR (its tests take no, one and several rounds); the
     branches inside it have theirs.
   - Code without branches is one LLR that states every call and every
@@ -659,50 +713,57 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     values; what it does for another key is another LLR.
 - Every HLR has at least one LLR.
 - Every step of `@design` is linked to the LLRs that it implements,
-  with `\llrref{LLR_...}` at the end of the step (several separated by
+  with `\llrref{LLRQ_...}` at the end of the step (several separated by
   commas). A step inside an `if`, a loop or a `switch` is linked to the
   LLRs of the steps that enclose it too, so a link on the step of a loop
   covers every step inside it; such a step adds its own links only where
   they are more precise. Every LLR is linked to at least one step, so
   that the trace from the code to the LLRs goes both ways.
-- The `Traceability` field of each SRQ lists, by hand, the HLRs that
-  trace to it, so that the trace goes both ways: SRQ to HLR in the
-  requirements document, HLR to SRQ and LLR to HLR in the function
+- The `Traces To:` field of each SRQ lists, by hand, the HLRs that are
+  traced from it, and the `Traces To:` of each HLR its LLRs, so that
+  the trace goes both ways: SRQ to HLR in the requirements document,
+  HLR to SRQ, HLR to LLR and LLR to HLR in the function
   documentation.
-- Every function has HLRs and LLRs, and every SRQ has HLRs, except an
-  SRQ that is a constraint on the whole software (the same behaviour on
-  both architectures, the coding rules, the licence, the build): its
-  `Traceability` is `Not applicable: ...`, and no HLR traces to it. It
-  is verified by its verification method (analysis, review or test) of
-  the whole software.
+- Every function that is compiled (with the features of the kernel,
+  `JETOS_FEATURES`) has HLRs and LLRs; a function that is not compiled
+  has none. Every SRQ has HLRs, except an SRQ that is a constraint on
+  the whole software (the same behaviour on both architectures, the
+  coding rules, the licence, the build): its `Traces To:` is
+  `Not applicable: ...`, and no HLR is traced from it. It is verified
+  by its
+  verification method (analysis, review or test) of the whole software.
 
-Identifiers use underscores: `HLR_<FILE>_<FUNCTION>_<NN>` and
-`LLR_<FILE>_<FUNCTION>_<NN>`, where `<FILE>` is the name of the C file
+Identifiers use underscores: `HLRQ_<FILE>_<FUNCTION>_<NN>` and
+`LLRQ_<FILE>_<FUNCTION>_<NN>`, where `<FILE>` is the name of the C file
 without `.c` and `<FUNCTION>` the name of the function, both in
 capitals, and `<NN>` numbers the HLRs (and the LLRs) of the function
-from 01 (`HLR_TIME_POK_CLOCK_GETTIME_01` for `pok_clock_gettime()` in
+from 01 (`HLRQ_TIME_POK_CLOCK_GETTIME_01` for `pok_clock_gettime()` in
 `kernel/core/time.c`). A file and a function whose names are the same
 on both architectures (`ja_space_switch()` in
 `kernel/csps/x86_64/space.c` and `kernel/csps/arm64/space.c`) have the
 architecture after the name of the file:
-`HLR_SPACE_X86_64_JA_SPACE_SWITCH_01` and
-`HLR_SPACE_ARM64_JA_SPACE_SWITCH_01`. An identifier changes only with
-the name of its function or file (and then in the `Traceability` of its
+`HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01` and
+`HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01`. An identifier changes only with
+the name of its function or file (and then in the `Traces To:` of its
 SRQs too), and the number of a removed requirement is not used again.
 
-`make docs-trace` (also run by `make docs`) checks the trace with `find`,
-`awk`, `sort` and `comm` on the host, and fails if an identifier is
-defined twice, an SRQ has no `Traceability` field, an HLR traces to no
-SRQ or to one that doesn't exist or belongs to the other program, an LLR
-traces to no HLR or to an HLR of another function, an HLR has no LLR, a
-step of `@design` is linked to no LLR (by itself or by a step that
-encloses it) or to an LLR of another function, an LLR is linked to no
-step, the `Traceability` fields and the HLRs disagree, an SRQ that is `Not
-applicable` has HLRs, or a function has no requirements or an SRQ no
-HLRs. It writes the counts, the errors, the functions without
-requirements and the SRQs without HLRs to `build/docs/trace/trace.txt`.
-`make docs-trace TRACE_STRICT=0` only reports the last two (for work in
-progress).
+`make docs-trace` (also run by `make docs`) checks the trace with
+`misc/docs/trace.py` (Python 3, on the host), which fails if an
+identifier is defined twice, an SRQ has no `Traces To:` field, an HLR
+is traced from no SRQ or from one that doesn't exist or belongs to the
+other program, an LLR is traced from no HLR or from an HLR of another
+function, an LLR has `Traces To:`, an HLR has no LLR, the `Traces To:`
+of an HLR and the `Traced From:` of its LLRs disagree, a step of
+`@design` is linked to no LLR (by itself or by a step that encloses it)
+or to an LLR of another function, an LLR is linked to no step, the
+`Traces To:` fields of the SRQs and the HLRs disagree, an SRQ that is
+`Not applicable` has HLRs, `None.` is not alone in each of `@hlr`, `@llr`
+and `@design` of a function, or a function has no requirements or an
+SRQ no HLRs. It writes the counts, the errors, the functions without
+requirements, the functions outside the requirements (`None.`, not
+compiled) and the SRQs without HLRs to `build/docs/trace/trace.txt`.
+`make docs-trace TRACE_STRICT=0` (`misc/docs/trace.py --no-strict`) only
+reports the last two (for work in progress).
 
 ## Function documentation
 
@@ -739,16 +800,14 @@ Doxygen reads the headers as they are, in its own syntax (Markdown tables
 and lists). Each document has its configuration,
 `misc/docs/Doxyfile.<name>` (its name, its input and its output
 directory), which includes the settings they share,
-`misc/docs/Doxyfile.common` (the aliases and the LaTeX style). For each
-document, `make docs` shows Doxygen's progress (`QUIET = NO` in the
-Doxyfile), the start of each pdflatex pass, the warnings about the
-headers (`build/docs/<name>/warnings.log`: a change should leave none) and
-a summary: the time of each step, the files read and documented, the
-functions, types and macros, the warnings, the pages and overfull lines,
-and the size of the PDF. The whole output is in
-`build/docs/<name>/doxygen.log` and `build/docs/<name>/latex.log`. At the
-end, `make docs` lists the six documents with their pages, functions,
-types, macros and warnings.
+`misc/docs/Doxyfile.common` (the aliases and the LaTeX style). `make
+docs` shows Doxygen's progress (`QUIET = NO`); Doxygen fails on any
+warning about the headers (`WARN_AS_ERROR`) and shows the warnings again
+at its end (they are in `build/docs/<name>/warnings.log`). The LaTeX
+output becomes the PDF with the Makefile that Doxygen writes with it
+(its output is in `build/docs/<name>/latex.log`). For each document,
+`make docs` prints the number of overfull lines, which a change should
+leave at 0.
 
 A document has these chapters:
 - "File Index": the C files of the component.
@@ -834,39 +893,42 @@ A header has these fields, in this order:
      * | `k_val` | `pok_time_t *` | Kernel address of val, or NULL |
      *
      * @hlr
-     * - \hlrid{HLR_TIME_POK_CLOCK_GETTIME_01}: `pok_clock_gettime()`
+     * - \hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: `pok_clock_gettime()`
      *   shall store the system time at the partition address `val` for
      *   the clock `CLOCK_REALTIME` and return `POK_ERRNO_OK`.
-     *   <br>Traces to:
+     *   <br>Traced From:
      *   - \srqref{SRQ_JET_TIME_002}
+     *
+     *   Traces To:
+     *   - \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      * - ...
      *
      * @llr
-     * - \llrid{LLR_TIME_POK_CLOCK_GETTIME_02}: If
+     * - \llrid{LLRQ_TIME_POK_CLOCK_GETTIME_02}: If
      *   `jet_user_to_kernel_typed()` returns an address for `val` and
      *   `clk_id` is `CLOCK_REALTIME`, `pok_clock_gettime()` shall write
      *   the result of `jet_system_time()` at that address and return
      *   `POK_ERRNO_OK`.
-     *   <br>Traces to:
-     *   - \hlrref{HLR_TIME_POK_CLOCK_GETTIME_01}
+     *   <br>Traced From:
+     *   - \hlrref{HLRQ_TIME_POK_CLOCK_GETTIME_01}
      * - ...
      *
      * @design
      * 1. Set `k_val` to `jet_user_to_kernel_typed(val)`.
-     *    \llrref{LLR_TIME_POK_CLOCK_GETTIME_01},
-     *    \llrref{LLR_TIME_POK_CLOCK_GETTIME_02},
-     *    \llrref{LLR_TIME_POK_CLOCK_GETTIME_03}
-     * 2. If `k_val` is NULL: \llrref{LLR_TIME_POK_CLOCK_GETTIME_01}
+     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01},
+     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
+     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
+     * 2. If `k_val` is NULL: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
      *    1. Return `POK_ERRNO_EFAULT`.
-     * 3. Depending on `clk_id`: \llrref{LLR_TIME_POK_CLOCK_GETTIME_02},
-     *    \llrref{LLR_TIME_POK_CLOCK_GETTIME_03}
-     *    1. Case `CLOCK_REALTIME`: \llrref{LLR_TIME_POK_CLOCK_GETTIME_02}
+     * 3. Depending on `clk_id`: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
+     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
+     *    1. Case `CLOCK_REALTIME`: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      *       1. Set `*k_val` to `jet_system_time()`.
      *       2. Leave the switch.
-     *    2. Otherwise (default): \llrref{LLR_TIME_POK_CLOCK_GETTIME_03}
+     *    2. Otherwise (default): \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
      *       1. Set `*k_val` to `-1`.
      *       2. Return `POK_ERRNO_EINVAL`.
-     * 4. Return `POK_ERRNO_OK`. \llrref{LLR_TIME_POK_CLOCK_GETTIME_02}
+     * 4. Return `POK_ERRNO_OK`. \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      *
      * @calls
      * - `jet_user_to_kernel()`
@@ -894,17 +956,20 @@ The fields:
 - `@hlr` and `@llr`: the high and low level requirements of the function
   (see "Requirements traceability"), a list with one item per
   requirement. Its identifier opens the item,
-  `` - \hlrid{HLR_TIME_POK_CLOCK_GETTIME_01}: ``; `<br>Traces to:` ends
-  the item, on a line of its own, followed by a nested list with one
-  item per parent,
-  `` - \srqref{SRQ_JET_TIME_002} `` (an LLR's parent:
-  `` - \hlrref{HLR_TIME_POK_CLOCK_GETTIME_01} ``). The commands
+  `` - \hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: ``. After its text, on
+  a line of its own, `<br>Traced From:` is followed by a nested list
+  with one item per parent, `` - \srqref{SRQ_JET_TIME_002} `` (an
+  LLR's parent: `` - \hlrref{HLRQ_TIME_POK_CLOCK_GETTIME_01} ``). An
+  HLR then has an empty line, `Traces To:` and a nested list with one
+  item per LLR, `` - \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02} `` (the
+  empty line ends the first list; without it, Doxygen would join the
+  two lists). The commands
   (`misc/docs/Doxyfile.common`) write an identifier in bold code font,
   in its color: an SRQ dark red, an HLR dark green, an LLR magenta.
   `\hlrid` and `\llrid` also make the identifier a named destination
-  of the PDF; `\hlrref` links to the HLR in the same document, and
-  `\srqref` to the SRQ in its book (`JetOS_SRQs.pdf` or
-  `Hypervisor_SRQs.pdf`). The `Traceability` of an SRQ in `docs/SRQs`
+  of the PDF; `\hlrref` and `\llrref` link to the HLR or LLR in the
+  same document, and `\srqref` to the SRQ in its book (`JetOS_SRQs.pdf` or
+  `Hypervisor_SRQs.pdf`). The `Traces To:` of an SRQ in `docs/SRQs`
   lists the identifiers of its HLRs, one per line, which the SRQ books
   show one per line, in dark green, each a link to the HLR in the
   function documentation (`kernel.pdf`, `boards.pdf`, `shared.pdf` or
@@ -914,22 +979,24 @@ The fields:
   links between documents name a file in the same directory, so they
   work while the PDFs stay together in `docs/`, in a viewer that follows
   links to other files (Adobe Acrobat Reader, Okular, Evince). Every
-  function in `kernel`, `common` and `hypervisor` has both fields
-  (`make docs-trace` checks it); in the other components they are empty
-  (`None.` in the PDF).
+  compiled function in `kernel`, `common` and `hypervisor` has both
+  fields (`make docs-trace` checks it); a function that is not compiled
+  and the functions of the other components have `None.`.
 - `@design`: every statement of the code, in words and in its order (see
-  below), except the code that compiles to nothing: `assert()` and
-  `assert_os()` (as with `NDEBUG`), `(void) x;` and an empty branch have
-  no step (an `else` with an empty body is left out with its
-  "Otherwise:"; a function whose body is empty keeps the one step "Do
-  nothing."). The statements inside an `if`, a loop or a `switch` are
-  the nested items of its item; the PDF numbers them 4.1., 4.2.1., ...
+  below), except the code that compiles to nothing: `assert()` (as with
+  `NDEBUG`), `(void) x;` and an empty branch have no step (an `else`
+  with an empty body is left out with its "Otherwise:"; a function whose
+  body is empty keeps the one step "Do nothing."), and the code under a
+  feature that is not a feature of the kernel (see "Requirements
+  traceability"). The statements inside an `if`, a loop or a `switch`
+  are the nested items of its item; the PDF numbers them 4.1., 4.2.1.,
+  ...
   A step ends with the LLRs that it implements,
-  `\llrref{LLR_TIME_POK_CLOCK_GETTIME_01}` (magenta links to them, see
+  `\llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}` (magenta links to them, see
   "Requirements traceability"), unless a step that encloses it has
   them:
 
-      * 2. If `k_val` is NULL: \llrref{LLR_TIME_POK_CLOCK_GETTIME_01}
+      * 2. If `k_val` is NULL: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
       *    1. Return `POK_ERRNO_EFAULT`.
 - `@calls`: the functions the body calls, including through macros, one
   `` - `name()` `` per line, in the order of their first call. A call
@@ -951,8 +1018,7 @@ The design describes each statement with these phrases (code in code font,
   arguments `a`, `b` and `c`.", followed by ", and store the result in
   `x`." or ", and return its result." when it does; "Call the function
   `p->f` ..." through a pointer; "Evaluate `e`." for another expression;
-  "Use the macro `M`." for a macro (`assert()` and `assert_os()` have no
-  step);
+  "Use the macro `M`." for a macro (`assert()` has no step);
 - "Return `v`.", "Return.", "Do nothing." (only for a function with an
   empty body), "Execute the assembly code ...", "Go to the label `L`.",
   "Label `L`:";
@@ -1164,8 +1230,11 @@ guards:
 
 - A macro defined differently for each configuration (in the branches of
   an `#if`) has a header in each branch; the document shows the one of
-  the configuration that Doxygen reads (all `POK_NEEDS_*` macros defined,
-  `PREDEFINED` in `misc/docs/Doxyfile.common`).
+  the configuration that Doxygen reads (`PREDEFINED`: the features of
+  the kernel, `JETOS_FEATURES` in the `Makefile`, for the kernel and
+  boards documents; those of libpok, `LIBPOK_FEATURES`, for the libpok
+  document; all `POK_NEEDS_*` macros, in `misc/docs/Doxyfile.common`,
+  for the others).
 - A macro defined in the same way for each architecture (the same name and
   value in `csps/x86_64` and `csps/arm64`) has one header, at its x86_64
   definition, which says so; the arm64 one has a plain comment pointing to

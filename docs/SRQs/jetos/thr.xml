@@ -51,9 +51,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_CREATE_01
-        HLR_THREAD_INTERNAL_THREAD_CREATE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_CREATE_01
+        HLRQ_THREAD_INTERNAL_THREAD_CREATE_01
+        HLRQ_THREAD_POK_THREAD_CREATE_04
+        HLRQ_THREAD_POK_THREAD_CREATE_05</para>
     </formalpara>
   </section>
 
@@ -72,8 +74,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_CREATE_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_CREATE_02
+        HLRQ_THREAD_POK_THREAD_CREATE_06
+        HLRQ_THREAD_POK_THREAD_CREATE_07</para>
     </formalpara>
   </section>
 
@@ -91,9 +95,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_CREATE_02
-        HLR_THREAD_POK_THREAD_SET_PRIORITY_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_CREATE_02
+        HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01
+        HLRQ_THREAD_POK_THREAD_SET_PRIORITY_02</para>
     </formalpara>
   </section>
 
@@ -113,12 +118,20 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_FIND_THREAD_01
-        HLR_THREAD_GET_THREAD_BY_ID_01
-        HLR_THREAD_POK_THREAD_GET_STATUS_01
-        HLR_THREAD_POK_THREAD_FIND_01
-        HLR_UACCESS_POK_COPY_NAME_TO_USER_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_FIND_THREAD_01
+        HLRQ_THREAD_GET_THREAD_BY_ID_01
+        HLRQ_THREAD_POK_THREAD_GET_STATUS_01
+        HLRQ_THREAD_POK_THREAD_FIND_01
+        HLRQ_UACCESS_POK_COPY_NAME_TO_USER_01
+        HLRQ_THREAD_FIND_THREAD_03
+        HLRQ_THREAD_GET_THREAD_BY_ID_02
+        HLRQ_THREAD_POK_THREAD_GET_STATUS_04
+        HLRQ_THREAD_POK_THREAD_GET_STATUS_05
+        HLRQ_THREAD_POK_THREAD_GET_STATUS_06
+        HLRQ_THREAD_POK_THREAD_GET_STATUS_07
+        HLRQ_THREAD_POK_THREAD_GET_STATUS_08
+        HLRQ_THREAD_POK_THREAD_FIND_03</para>
     </formalpara>
   </section>
 
@@ -136,8 +149,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_FIND_THREAD_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_FIND_THREAD_02</para>
     </formalpara>
   </section>
 
@@ -155,13 +168,15 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_ARINC_SELECT_THREAD_01
-        HLR_SCHED_ARINC_SCHED_ARINC_02
-        HLR_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01
-        HLR_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01
-        HLR_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01
-        HLR_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SELECT_THREAD_01
+        HLRQ_SCHED_ARINC_SCHED_ARINC_02
+        HLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01
+        HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01
+        HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01
+        HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01
+        HLRQ_SCHED_ARINC_SELECT_THREAD_05
+        HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02</para>
     </formalpara>
   </section>
 
@@ -179,15 +194,15 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_ARINC_SCHED_ARINC_02
-        HLR_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SCHED_ARINC_02
+        HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_JET_THR_006" role="requirement">
     <title><phrase role="srq">SRQ_JET_THR_006</phrase></title>
-    <para>JetOS shall let a process wait for a duration or until a time,
+    <para>JetOS shall let a process wait for a duration,
     yield to the ready processes of its priority, suspend itself with a
     time-out or without, and end its own activation.</para>
     <formalpara>
@@ -200,19 +215,23 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_SLEEP_01
-        HLR_THREAD_POK_THREAD_SLEEP_UNTIL_01
-        HLR_THREAD_POK_THREAD_YIELD_01
-        HLR_THREAD_POK_THREAD_SUSPEND_01
-        HLR_THREAD_INTERNAL_THREAD_YIELD_01
-        HLR_THREAD_INTERNAL_THREAD_WAIT_01
-        HLR_THREAD_INTERNAL_THREAD_WAKE_UP_01
-        HLR_THREAD_INTERNAL_THREAD_WAKE_UP_02
-        HLR_THREAD_INTERNAL_THREAD_WAIT_TIMED_01
-        HLR_THREAD_INTERNAL_THREAD_SUSPEND_01
-        HLR_THREAD_INTERNAL_THREAD_RESUME_WAITED_01
-        HLR_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_SLEEP_01
+        HLRQ_THREAD_POK_THREAD_YIELD_01
+        HLRQ_THREAD_POK_THREAD_SUSPEND_01
+        HLRQ_THREAD_INTERNAL_THREAD_YIELD_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAIT_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02
+        HLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01
+        HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01
+        HLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01
+        HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03
+        HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04
+        HLRQ_THREAD_POK_THREAD_SUSPEND_05
+        HLRQ_THREAD_POK_THREAD_SUSPEND_06
+        HLRQ_THREAD_POK_THREAD_SUSPEND_07</para>
     </formalpara>
   </section>
 
@@ -230,9 +249,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_SLEEP_01
-        HLR_THREAD_INTERNAL_THREAD_YIELD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_SLEEP_01
+        HLRQ_THREAD_INTERNAL_THREAD_YIELD_01</para>
     </formalpara>
   </section>
 
@@ -250,8 +269,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_SUSPEND_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_SUSPEND_01
+        HLRQ_THREAD_POK_THREAD_SUSPEND_04</para>
     </formalpara>
   </section>
 
@@ -270,15 +290,15 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PORT_POK_PORT_QUEUING_RECEIVE_04
-        HLR_PORT_POK_PORT_QUEUING_SEND_04
-        HLR_THREAD_POK_THREAD_SLEEP_02
-        HLR_THREAD_POK_THREAD_SLEEP_UNTIL_02
-        HLR_THREAD_POK_THREAD_SUSPEND_02
-        HLR_THREAD_POK_SCHED_END_PERIOD_03
-        HLR_THREAD_JET_MSECTION_WAIT_03
-        HLR_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_SLEEP_02
+        HLRQ_THREAD_POK_THREAD_SUSPEND_02
+        HLRQ_THREAD_POK_SCHED_END_PERIOD_03
+        HLRQ_THREAD_JET_MSECTION_WAIT_03
+        HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01
+        HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03
+        HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11
+        HLRQ_PORT_POK_PORT_QUEUING_SEND_11</para>
     </formalpara>
   </section>
 
@@ -295,12 +315,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_RESUME_01
-        HLR_THREAD_POK_THREAD_SUSPEND_TARGET_01
-        HLR_THREAD_INTERNAL_THREAD_SUSPEND_01
-        HLR_THREAD_INTERNAL_THREAD_RESUME_01
-        HLR_THREAD_INTERNAL_THREAD_RESUME_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_RESUME_01
+        HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_01
+        HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01
+        HLRQ_THREAD_INTERNAL_THREAD_RESUME_01
+        HLRQ_THREAD_INTERNAL_THREAD_RESUME_02
+        HLRQ_THREAD_POK_THREAD_RESUME_04
+        HLRQ_THREAD_POK_THREAD_RESUME_05
+        HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04
+        HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05
+        HLRQ_THREAD_INTERNAL_THREAD_RESUME_03</para>
     </formalpara>
   </section>
 
@@ -317,9 +342,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_INTERNAL_THREAD_SUSPEND_01
-        HLR_THREAD_INTERNAL_THREAD_RESUME_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01
+        HLRQ_THREAD_INTERNAL_THREAD_RESUME_01</para>
     </formalpara>
   </section>
 
@@ -338,17 +363,23 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_THREAD_DELAYED_START_INTERNAL_01
-        HLR_THREAD_THREAD_DELAYED_START_INTERNAL_02
-        HLR_THREAD_POK_THREAD_DELAYED_START_01
-        HLR_THREAD_POK_THREAD_START_01
-        HLR_THREAD_POK_THREAD_STOP_TARGET_01
-        HLR_THREAD_POK_THREAD_STOP_01
-        HLR_THREAD_INTERNAL_THREAD_STOP_01
-        HLR_THREAD_INTERNAL_THREAD_STOP_02
-        HLR_THREAD_INTERNAL_THREAD_STOP_03
-        HLR_THREAD_INTERNAL_THREAD_START_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_01
+        HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_02
+        HLRQ_THREAD_POK_THREAD_DELAYED_START_01
+        HLRQ_THREAD_POK_THREAD_START_01
+        HLRQ_THREAD_POK_THREAD_STOP_TARGET_01
+        HLRQ_THREAD_POK_THREAD_STOP_01
+        HLRQ_THREAD_INTERNAL_THREAD_STOP_01
+        HLRQ_THREAD_INTERNAL_THREAD_STOP_02
+        HLRQ_THREAD_INTERNAL_THREAD_STOP_03
+        HLRQ_THREAD_INTERNAL_THREAD_START_01
+        HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_06
+        HLRQ_THREAD_POK_THREAD_DELAYED_START_04
+        HLRQ_THREAD_POK_THREAD_DELAYED_START_05
+        HLRQ_THREAD_POK_THREAD_START_03
+        HLRQ_THREAD_POK_THREAD_STOP_TARGET_07
+        HLRQ_THREAD_INTERNAL_THREAD_START_02</para>
     </formalpara>
   </section>
 
@@ -366,10 +397,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_INTERNAL_THREAD_STOP_01
-        HLR_THREAD_INTERNAL_THREAD_STOP_02
-        HLR_THREAD_INTERNAL_THREAD_START_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_INTERNAL_THREAD_STOP_01
+        HLRQ_THREAD_INTERNAL_THREAD_STOP_02
+        HLRQ_THREAD_INTERNAL_THREAD_START_01
+        HLRQ_THREAD_INTERNAL_THREAD_START_02</para>
     </formalpara>
   </section>
 
@@ -387,9 +419,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SCHED_ARINC_JET_RESCHED_02
-        HLR_THREAD_POK_THREAD_STOP_TARGET_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_JET_RESCHED_02
+        HLRQ_THREAD_POK_THREAD_STOP_TARGET_02</para>
     </formalpara>
   </section>
 
@@ -406,8 +438,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_SET_PRIORITY_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01
+        HLRQ_THREAD_POK_THREAD_SET_PRIORITY_03</para>
     </formalpara>
   </section>
 
@@ -424,9 +457,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_THREAD_SET_PRIORITY_01
-        HLR_THREAD_INTERNAL_THREAD_YIELD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01
+        HLRQ_THREAD_INTERNAL_THREAD_YIELD_01</para>
     </formalpara>
   </section>
 
@@ -445,11 +478,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_THREAD_DELAYED_START_INTERNAL_04
-        HLR_THREAD_POK_SCHED_END_PERIOD_01
-        HLR_THREAD_POK_SCHED_END_PERIOD_02
-        HLR_THREAD_INTERNAL_THREAD_SET_DEADLINE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_04
+        HLRQ_THREAD_POK_SCHED_END_PERIOD_01
+        HLRQ_THREAD_POK_SCHED_END_PERIOD_02
+        HLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01</para>
     </formalpara>
   </section>
 
@@ -468,10 +501,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_THREAD_POK_SCHED_REPLENISH_01
-        HLR_THREAD_POK_SCHED_REPLENISH_02
-        HLR_THREAD_INTERNAL_THREAD_SET_DEADLINE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_SCHED_REPLENISH_01
+        HLRQ_THREAD_POK_SCHED_REPLENISH_02
+        HLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01
+        HLRQ_THREAD_POK_SCHED_REPLENISH_04
+        HLRQ_THREAD_POK_SCHED_REPLENISH_05
+        HLRQ_THREAD_POK_SCHED_REPLENISH_06</para>
     </formalpara>
   </section>
 
@@ -490,11 +526,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01
-        HLR_THREAD_THREAD_DELAYED_START_INTERNAL_05
-        HLR_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01
-        HLR_THREAD_INTERNAL_THREAD_SET_DEADLINE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01
+        HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_05
+        HLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01
+        HLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01</para>
     </formalpara>
   </section>
 
@@ -513,20 +549,20 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_ALLOC_ARM64_POK_STACK_ALLOC_01
-        HLR_SPACE_ARM64_JA_USER_SPACE_JUMP_01
-        HLR_SPACE_ARM64_JA_ALLOC_FP_STORE_01
-        HLR_THREAD_ARM64_JA_CONTEXT_INIT_01
-        HLR_PARTITION_ARINC_THREAD_INIT_01
-        HLR_SCHED_POK_PARTITION_JUMP_USER_01
-        HLR_SCHED_ARINC_THREAD_START_FUNC_01
-        HLR_SCHED_ARINC_SCHED_ARINC_05
-        HLR_ALLOC_X86_64_POK_STACK_ALLOC_01
-        HLR_SPACE_X86_64_JA_USER_SPACE_JUMP_01
-        HLR_SPACE_X86_64_JA_ALLOC_FP_STORE_01
-        HLR_SPACE_JA_FP_SAVE_01
-        HLR_THREAD_X86_64_JA_CONTEXT_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_ALLOC_ARM64_POK_STACK_ALLOC_01
+        HLRQ_SPACE_ARM64_JA_USER_SPACE_JUMP_01
+        HLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01
+        HLRQ_THREAD_ARM64_JA_CONTEXT_INIT_01
+        HLRQ_PARTITION_ARINC_THREAD_INIT_01
+        HLRQ_SCHED_POK_PARTITION_JUMP_USER_01
+        HLRQ_SCHED_ARINC_THREAD_START_FUNC_01
+        HLRQ_SCHED_ARINC_SCHED_ARINC_05
+        HLRQ_ALLOC_X86_64_POK_STACK_ALLOC_01
+        HLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01
+        HLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01
+        HLRQ_SPACE_JA_FP_SAVE_01
+        HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01</para>
     </formalpara>
   </section>
 
@@ -544,14 +580,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_EXCEPTIONS_RETURN_USER_01
-        HLR_SCHED_POK_PARTITION_RETURN_USER_01
-        HLR_SCHED_POK_PARTITION_RETURN_USER_FP_01
-        HLR_SCHED_ARINC_SCHED_ARINC_05
-        HLR_GDT_JA_TSS_SET_RSP0_01
-        HLR_INTERRUPT_JA_INTERRUPT_HANDLER_02
-        HLR_SPACE_JA_FP_RESTORE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_EXCEPTIONS_RETURN_USER_01
+        HLRQ_SCHED_POK_PARTITION_RETURN_USER_01
+        HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01
+        HLRQ_SCHED_ARINC_SCHED_ARINC_05
+        HLRQ_GDT_JA_TSS_SET_RSP0_01
+        HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02
+        HLRQ_SPACE_JA_FP_RESTORE_01</para>
     </formalpara>
   </section>
 
@@ -569,14 +605,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_EXCEPTIONS_RETURN_USER_01
-        HLR_SCHED_POK_PARTITION_RETURN_USER_01
-        HLR_SCHED_POK_PARTITION_RETURN_USER_FP_01
-        HLR_SCHED_POK_PARTITION_JUMP_USER_01
-        HLR_INTERRUPT_JA_INTERRUPT_HANDLER_02
-        HLR_SPACE_JA_FP_SAVE_01
-        HLR_SPACE_JA_FP_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_EXCEPTIONS_RETURN_USER_01
+        HLRQ_SCHED_POK_PARTITION_RETURN_USER_01
+        HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01
+        HLRQ_SCHED_POK_PARTITION_JUMP_USER_01
+        HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02
+        HLRQ_SPACE_JA_FP_SAVE_01
+        HLRQ_SPACE_JA_FP_INIT_01</para>
     </formalpara>
   </section>
 </chapter>

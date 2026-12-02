@@ -61,6 +61,10 @@
  * _e: jet_partition_event_type_e (was jet_partition_event_type_t),
  * pok_start_condition_e (was pok_start_condition_t); the Doxygen comment of the
  * file is removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-18: the description of
+ * pok_part_error_fn_t gives the state of preemption in which the function is
+ * called.
  */
 
 
@@ -236,7 +240,9 @@ typedef void (*pok_part_start_fn_t)(void);
  * (`state_byte_preempt_local`) and the address of the error
  * (`failed_address`).
  *
- * Local preemption is disabled.
+ * Local preemption is enabled; preemption is enabled unless local preemption
+ * was disabled when the error happened. When the function returns,
+ * pok_raise_error() restores both as they were.
  */
 typedef void (*pok_part_error_fn_t)(pok_system_state_t partition_state,
     pok_error_id_t error_id,

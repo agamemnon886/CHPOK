@@ -50,10 +50,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONS_JET_CONSOLE_WRITE_USER_01
-        HLR_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01
-        HLR_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_JET_CONSOLE_WRITE_USER_01
+        HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01
+        HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03</para>
     </formalpara>
   </section>
 
@@ -71,9 +71,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONS_JET_CONSOLE_WRITE_USER_01
-        HLR_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_JET_CONSOLE_WRITE_USER_01
+        HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01</para>
     </formalpara>
   </section>
 
@@ -91,13 +91,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_FORMAT_JET_FORMAT_01
-        HLR_PRINTF_BUF_FLUSH_01
-        HLR_PRINTF_INIT_BUFFERED_OUTPUT_01
-        HLR_PRINTF_BUF_PUTC_01
-        HLR_PRINTF_CLOSE_BUFFERED_OUTPUT_01
-        HLR_PRINTF_PRINTF_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_FORMAT_JET_FORMAT_01
+        HLRQ_PRINTF_BUF_FLUSH_01
+        HLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01
+        HLRQ_PRINTF_BUF_PUTC_01
+        HLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01
+        HLRQ_PRINTF_PRINTF_01</para>
     </formalpara>
   </section>
 
@@ -114,12 +114,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONS_IOSTREAM_WRITE_01
-        HLR_CONS_POK_WRITE_VGA_01
-        HLR_CONS_POK_WRITE_VGA_02
-        HLR_CONS_IOSTREAM_WRITE_COMMON_01
-        HLR_CONS_IOSTREAM_WRITE_MAIN_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_IOSTREAM_WRITE_01
+        HLRQ_CONS_POK_WRITE_VGA_01
+        HLRQ_CONS_POK_WRITE_VGA_02
+        HLRQ_CONS_IOSTREAM_WRITE_COMMON_01
+        HLRQ_CONS_IOSTREAM_WRITE_MAIN_01</para>
     </formalpara>
   </section>
 
@@ -137,25 +137,33 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONS_UART_READ_01
-        HLR_CONS_IOSTREAM_READ_01
-        HLR_CONS_DEBUG_READ_01
-        HLR_CONS_DATA_TO_READ_01
-        HLR_CONS_READ_SERIAL_01
-        HLR_CONS_IOSTREAM_READ_COMMON_01
-        HLR_CONS_IOSTREAM_READ_MAIN_01
-        HLR_CONS_IOSTREAM_READ_DEBUG_01
-        HLR_CONSOLE_SERIAL_PROC_DATA_01
-        HLR_CONSOLE_CONS_INTR_01
-        HLR_CONSOLE_CONS_GETC_01
-        HLR_CONS_JET_CONSOLE_READ_COMMON_01
-        HLR_CONS_JET_CONSOLE_READ_01
-        HLR_CONS_JET_CONSOLE_READ_DEBUG_01
-        HLR_CONS_DATA_TO_READ_0_01
-        HLR_CONS_READ_SERIAL_0_01
-        HLR_CONS_DATA_TO_READ_1_01
-        HLR_CONS_READ_SERIAL_1_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_UART_READ_01
+        HLRQ_CONS_IOSTREAM_READ_01
+        HLRQ_CONS_DEBUG_READ_01
+        HLRQ_CONS_DATA_TO_READ_01
+        HLRQ_CONS_READ_SERIAL_01
+        HLRQ_CONS_IOSTREAM_READ_COMMON_01
+        HLRQ_CONS_IOSTREAM_READ_MAIN_01
+        HLRQ_CONS_IOSTREAM_READ_DEBUG_01
+        HLRQ_CONSOLE_SERIAL_PROC_DATA_01
+        HLRQ_CONSOLE_CONS_INTR_01
+        HLRQ_CONSOLE_CONS_GETC_01
+        HLRQ_CONS_JET_CONSOLE_READ_COMMON_01
+        HLRQ_CONS_JET_CONSOLE_READ_01
+        HLRQ_CONS_JET_CONSOLE_READ_DEBUG_01
+        HLRQ_CONS_DATA_TO_READ_0_01
+        HLRQ_CONS_READ_SERIAL_0_01
+        HLRQ_CONS_DATA_TO_READ_1_01
+        HLRQ_CONS_READ_SERIAL_1_01
+        HLRQ_CONS_READ_SERIAL_0_02
+        HLRQ_CONS_READ_SERIAL_1_02
+        HLRQ_CONSOLE_CONS_GETC_02
+        HLRQ_CONS_DEBUG_READ_02
+        HLRQ_CONS_DATA_TO_READ_02
+        HLRQ_CONS_READ_SERIAL_02
+        HLRQ_CONS_DATA_TO_READ_0_02
+        HLRQ_CONS_DATA_TO_READ_1_02</para>
     </formalpara>
   </section>
 
@@ -172,9 +180,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONSOLE2_GETCHAR2_01
-        HLR_CONSOLE_GETCHAR_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONSOLE2_GETCHAR2_01
+        HLRQ_CONSOLE_GETCHAR_01</para>
     </formalpara>
   </section>
 
@@ -191,18 +199,19 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONS_UART_PUTC_01
-        HLR_CONS_IOSTREAM_WRITE_01
-        HLR_CONS_IS_TRANSMIT_EMPTY_01
-        HLR_CONS_WRITE_SERIAL_01
-        HLR_CONS_IOSTREAM_WRITE_COMMON_01
-        HLR_CONS_IOSTREAM_WRITE_MAIN_01
-        HLR_CONS_JET_CONSOLE_WRITE_COMMON_01
-        HLR_CONS_JET_CONSOLE_WRITE_01
-        HLR_CONS_JET_CONSOLE_WRITE_DEBUG_01
-        HLR_CONS_POK_CONS_WRITE_01
-        HLR_CONS_POK_CONS_WRITE_1_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_UART_PUTC_01
+        HLRQ_CONS_IOSTREAM_WRITE_01
+        HLRQ_CONS_IS_TRANSMIT_EMPTY_01
+        HLRQ_CONS_WRITE_SERIAL_01
+        HLRQ_CONS_IOSTREAM_WRITE_COMMON_01
+        HLRQ_CONS_IOSTREAM_WRITE_MAIN_01
+        HLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01
+        HLRQ_CONS_JET_CONSOLE_WRITE_01
+        HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01
+        HLRQ_CONS_POK_CONS_WRITE_01
+        HLRQ_CONS_POK_CONS_WRITE_1_01
+        HLRQ_CONS_IS_TRANSMIT_EMPTY_02</para>
     </formalpara>
   </section>
 
@@ -219,14 +228,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONS_UART1_PROBE_01
-        HLR_CONS_DEBUG_WRITE_01
-        HLR_CONS_DEBUG_READ_01
-        HLR_CONS_IOSTREAM_INIT_01
-        HLR_CONS_IOSTREAM_WRITE_NULL_01
-        HLR_CONS_IOSTREAM_READ_NULL_01
-        HLR_CONS_IOSTREAM_GET_DEFAULT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_UART1_PROBE_01
+        HLRQ_CONS_DEBUG_WRITE_01
+        HLRQ_CONS_DEBUG_READ_01
+        HLRQ_CONS_IOSTREAM_INIT_01
+        HLRQ_CONS_IOSTREAM_WRITE_NULL_01
+        HLRQ_CONS_IOSTREAM_READ_NULL_01
+        HLRQ_CONS_IOSTREAM_GET_DEFAULT_01
+        HLRQ_CONS_IOSTREAM_GET_DEFAULT_02
+        HLRQ_CONS_DEBUG_WRITE_02
+        HLRQ_CONS_DEBUG_READ_02</para>
     </formalpara>
   </section>
 
@@ -243,11 +255,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CONS_DEBUG_WRITE_01
-        HLR_CONS_IOSTREAM_WRITE_DEBUG_01
-        HLR_CONS_JET_CONSOLE_WRITE_DEBUG_01
-        HLR_CONS_POK_CONS_WRITE_1_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_DEBUG_WRITE_01
+        HLRQ_CONS_IOSTREAM_WRITE_DEBUG_01
+        HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01
+        HLRQ_CONS_POK_CONS_WRITE_1_01
+        HLRQ_CONS_DEBUG_WRITE_02</para>
     </formalpara>
   </section>
 </chapter>

@@ -40,6 +40,10 @@
 # in its color, as a link target (\hlrid, \llrid) or as a link to it
 # (\srqref to the SRQ books, \hlrref and \llrref within the document;
 # \llrref links a step of @design to the LLRs it implements).
+#
+# Modified by Kirill Brazhnikov, 2026-11-19: Doxygen fails on any warning
+# (WARN_AS_ERROR); the invisible marks by which make docs counted the types
+# and the macros (\jetostype, \jetosmacro) are removed.
 
 STRIP_FROM_PATH        = .
 TAB_SIZE               = 8
@@ -59,14 +63,10 @@ OPTIMIZE_OUTPUT_FOR_C  = YES
 # (macroname, description), with the table of its parameters (params:
 # Name, Description) if it has any. A type header puts its type in the
 # group jetos_types, a macro header its macro in jetos_macros
-# (misc/docs/groups.dox). The Name of a type and of a macro start with an
-# invisible mark (\jetostype, \jetosmacro), by which make docs counts
-# them.
+# (misc/docs/groups.dox).
 ALIASES                = "funcname=\par Name:^^" \
-                         "typename=\ingroup jetos_types^^ \
-                             \latexonly\jetostype\endlatexonly\par Name:^^" \
-                         "macroname=\ingroup jetos_macros^^ \
-                             \latexonly\jetosmacro\endlatexonly\par Name:^^" \
+                         "typename=\ingroup jetos_types^^\par Name:^^" \
+                         "macroname=\ingroup jetos_macros^^\par Name:^^" \
                          "description=@details^^\par Description:^^" \
                          "params=\tablespace\par Parameters:^^" \
                          "globals=\tablespace\par Global Variables:^^" \
@@ -114,11 +114,12 @@ LAYOUT_FILE            = misc/docs/DoxygenLayout.xml
 SORT_MEMBER_DOCS       = NO
 SHOW_USED_FILES        = NO
 
-# Doxygen shows its progress (the files it reads and its steps; make docs
-# shows it and keeps it in build/docs/<document>/doxygen.log). The
+# Doxygen shows its progress (the files it reads and its steps). The
 # warnings go to build/docs/<document>/warnings.log (WARN_LOGFILE, set by
-# each document).
+# each document); Doxygen fails if there is any, and shows them again at
+# its end.
 QUIET                  = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS_PRINT
 # The parameters are documented in the @params table, not with @param, so
 # Doxygen doesn't check them; it reports errors in the headers.
 WARN_IF_UNDOCUMENTED   = NO
@@ -171,8 +172,7 @@ LATEX_BATCHMODE        = YES
 # of a section that may hold a table (\tablespace): room for the heading, the
 # header row and a row, else a new page.
 EXTRA_PACKAGES = "{needspace}\newcommand{\jetostablespace}{\Needspace \
-                    {10\baselineskip}}\newcommand{\jetostype}{} \
-                    \newcommand{\jetosmacro}{}"
+                    {10\baselineskip}}"
 EXTRA_PACKAGES += "{xltabular}\ExplSyntaxOn \
     \tl_new:N \l__jetos_table_tl \
     \cs_new_protected:Npn \jetos_table:nn #1 #2 { \

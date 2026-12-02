@@ -19,6 +19,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the design of DES_ncbc_encrypt()
+ * is None.: it is compiled only with POK_NEEDS_PROTOCOLS_DES, which no
+ * configuration defines.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -140,84 +143,7 @@ void DES_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
  * @llr
  *
  * @design
- * 1. Set `l` to `length`.
- * 2. Set `iv` to the address of `(*ivec)[0]`.
- * 3. If `enc` is true:
- *    1. Use the macro `c2l()` with the arguments `iv` and `tout0`.
- *    2. Use the macro `c2l()` with the arguments `iv` and `tout1`.
- *    3. Subtract `8` from `l`; then while `l` is greater than or equal to `0`,
- *       repeat (after each pass: subtract `8` from `l`):
- *       1. Use the macro `c2l()` with the arguments `in` and `tin0`.
- *       2. Use the macro `c2l()` with the arguments `in` and `tin1`.
- *       3. Toggle the bits `tout0` in `tin0`.
- *       4. Set `tin[0]` to `tin0`.
- *       5. Toggle the bits `tout1` in `tin1`.
- *       6. Set `tin[1]` to `tin1`.
- *       7. Call `DES_encrypt1()` with the arguments `(DES_LONG *)tin`,
- *          `_schedule` and `DES_ENCRYPT`.
- *       8. Set `tout0` to `tin[0]`.
- *       9. Use the macro `l2c()` with the arguments `tout0` and `out`.
- *       10. Set `tout1` to `tin[1]`.
- *       11. Use the macro `l2c()` with the arguments `tout1` and `out`.
- *    4. If `l` is not equal to `-8`:
- *       1. Use the macro `c2ln()` with the arguments `in`, `tin0`, `tin1` and
- *          `l+8`.
- *       2. Use the macro `c2ln()` with the arguments `in`, `tin0`, `tin1` and
- *          `l+8`.
- *       3. Use the macro `c2ln()` with the arguments `in`, `tin0`, `tin1` and
- *          `l+8`.
- *       4. Do nothing.
- *       5. Toggle the bits `tout0` in `tin0`.
- *       6. Set `tin[0]` to `tin0`.
- *       7. Toggle the bits `tout1` in `tin1`.
- *       8. Set `tin[1]` to `tin1`.
- *       9. Call `DES_encrypt1()` with the arguments `(DES_LONG *)tin`,
- *          `_schedule` and `DES_ENCRYPT`.
- *       10. Set `tout0` to `tin[0]`.
- *       11. Use the macro `l2c()` with the arguments `tout0` and `out`.
- *       12. Set `tout1` to `tin[1]`.
- *       13. Use the macro `l2c()` with the arguments `tout1` and `out`.
- *    5. Set `iv` to the address of `(*ivec)[0]`.
- *    6. Use the macro `l2c()` with the arguments `tout0` and `iv`.
- *    7. Use the macro `l2c()` with the arguments `tout1` and `iv`.
- * 4. Otherwise:
- *    1. Use the macro `c2l()` with the arguments `iv` and `xor0`.
- *    2. Use the macro `c2l()` with the arguments `iv` and `xor1`.
- *    3. Subtract `8` from `l`; then while `l` is greater than or equal to `0`,
- *       repeat (after each pass: subtract `8` from `l`):
- *       1. Use the macro `c2l()` with the arguments `in` and `tin0`.
- *       2. Set `tin[0]` to `tin0`.
- *       3. Use the macro `c2l()` with the arguments `in` and `tin1`.
- *       4. Set `tin[1]` to `tin1`.
- *       5. Call `DES_encrypt1()` with the arguments `(DES_LONG *)tin`,
- *          `_schedule` and `DES_DECRYPT`.
- *       6. Set `tout0` to `tin[0]^xor0`.
- *       7. Set `tout1` to `tin[1]^xor1`.
- *       8. Use the macro `l2c()` with the arguments `tout0` and `out`.
- *       9. Use the macro `l2c()` with the arguments `tout1` and `out`.
- *       10. Set `xor0` to `tin0`.
- *       11. Set `xor1` to `tin1`.
- *    4. If `l` is not equal to `-8`:
- *       1. Use the macro `c2l()` with the arguments `in` and `tin0`.
- *       2. Set `tin[0]` to `tin0`.
- *       3. Use the macro `c2l()` with the arguments `in` and `tin1`.
- *       4. Set `tin[1]` to `tin1`.
- *       5. Call `DES_encrypt1()` with the arguments `(DES_LONG *)tin`,
- *          `_schedule` and `DES_DECRYPT`.
- *       6. Set `tout0` to `tin[0]^xor0`.
- *       7. Set `tout1` to `tin[1]^xor1`.
- *       8. Use the macro `l2cn()` with the arguments `tout0`, `tout1`, `out`
- *          and `l+8`.
- *       9. Use the macro `l2cn()` with the arguments `tout0`, `tout1`, `out`
- *          and `l+8`.
- *       10. Do nothing.
- *       11. Set `xor0` to `tin0`.
- *       12. Set `xor1` to `tin1`.
- *    5. Set `iv` to the address of `(*ivec)[0]`.
- *    6. Use the macro `l2c()` with the arguments `xor0` and `iv`.
- *    7. Use the macro `l2c()` with the arguments `xor1` and `iv`.
- * 5. Set `tin0` to `tin1=tout0=tout1=xor0=xor1=0`.
- * 6. Set `tin[0]` to `tin[1]=0`.
+ * None.
  *
  * @calls
  * - `DES_encrypt1()`

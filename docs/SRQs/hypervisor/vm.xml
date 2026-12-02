@@ -49,8 +49,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VM_HV_VMS_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VM_HV_VMS_INIT_01</para>
     </formalpara>
   </section>
 
@@ -69,11 +69,11 @@
       <para>Test and analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_STAGE2_STAGE2_BUILD_01
-        HLR_VM_ALIGN_UP_01
-        HLR_VM_HV_VMS_INIT_02
-        HLR_NPT_NPT_BUILD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_STAGE2_STAGE2_BUILD_01
+        HLRQ_VM_ALIGN_UP_01
+        HLRQ_VM_HV_VMS_INIT_02
+        HLRQ_NPT_NPT_BUILD_01</para>
     </formalpara>
   </section>
 
@@ -92,8 +92,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VM_HV_VMS_INIT_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VM_HV_VMS_INIT_03</para>
     </formalpara>
   </section>
 
@@ -113,17 +113,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_ZERO_RAM_01
-        HLR_LOAD_VM_LOAD_01
-        HLR_GIC_GIC_VCPU_RESET_01
-        HLR_VGICD_VGICD_RESET_01
-        HLR_VUART_VUART_RESET_01
-        HLR_VPIC_VPIC_RESET_01
-        HLR_VPIT_VPIT_RESET_01
-        HLR_CPUS_HV_CPU_MAIN_02
-        HLR_MULTIBOOT_ZERO_RAM_01
-        HLR_MULTIBOOT_VM_LOAD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_ZERO_RAM_01
+        HLRQ_LOAD_VM_LOAD_01
+        HLRQ_GIC_GIC_VCPU_RESET_01
+        HLRQ_VGICD_VGICD_RESET_01
+        HLRQ_VUART_VUART_RESET_01
+        HLRQ_VPIC_VPIC_RESET_01
+        HLRQ_VPIT_VPIT_RESET_01
+        HLRQ_CPUS_HV_CPU_MAIN_02
+        HLRQ_MULTIBOOT_ZERO_RAM_01
+        HLRQ_MULTIBOOT_VM_LOAD_01</para>
     </formalpara>
   </section>
 
@@ -145,13 +145,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MULTIBOOT_PUT32_01
-        HLR_MULTIBOOT_PUT_MMAP_ENTRY_01
-        HLR_MULTIBOOT_WRITE_MBI_01
-        HLR_MULTIBOOT_VM_LOAD_01
-        HLR_SVM_SET_SEGMENT_01
-        HLR_SVM_HV_ARCH_VCPU_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MULTIBOOT_PUT32_01
+        HLRQ_MULTIBOOT_PUT_MMAP_ENTRY_01
+        HLRQ_MULTIBOOT_WRITE_MBI_01
+        HLRQ_MULTIBOOT_VM_LOAD_01
+        HLRQ_SVM_SET_SEGMENT_01
+        HLRQ_SVM_HV_ARCH_VCPU_INIT_01</para>
     </formalpara>
   </section>
 
@@ -172,10 +172,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_LOAD_VM_LOAD_01
-        HLR_VCPU_RESET_EL1_01
-        HLR_VCPU_HV_ARCH_VCPU_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_LOAD_VM_LOAD_01
+        HLRQ_VCPU_RESET_EL1_01
+        HLRQ_VCPU_HV_ARCH_VCPU_INIT_01</para>
     </formalpara>
   </section>
 
@@ -194,11 +194,12 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VCPU_HV_ARCH_VCPU_RUN_02
-        HLR_PSCI_PSCI_GUEST_CALL_03
-        HLR_IOPORT_OTHER_PORT_02
-        HLR_SVM_HV_ARCH_VCPU_RUN_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VCPU_HV_ARCH_VCPU_RUN_02
+        HLRQ_PSCI_PSCI_GUEST_CALL_03
+        HLRQ_IOPORT_OTHER_PORT_02
+        HLRQ_SVM_HV_ARCH_VCPU_RUN_02
+        HLRQ_IOPORT_IO_ACCESS_02</para>
     </formalpara>
   </section>
 
@@ -216,8 +217,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_PSCI_PSCI_GUEST_CALL_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_PSCI_PSCI_GUEST_CALL_02</para>
     </formalpara>
   </section>
 
@@ -234,9 +235,9 @@
       <para>Test and analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_STAGE2_STAGE2_BUILD_01
-        HLR_NPT_NPT_BUILD_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_STAGE2_STAGE2_BUILD_01
+        HLRQ_NPT_NPT_BUILD_01</para>
     </formalpara>
   </section>
 
@@ -253,8 +254,8 @@
       <para>Test and analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CPUS_HV_ASSIGN_CPUS_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CPUS_HV_ASSIGN_CPUS_01</para>
     </formalpara>
   </section>
 </chapter>

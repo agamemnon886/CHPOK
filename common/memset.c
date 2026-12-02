@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-16: high and low level requirements of
  * the functions, traced to the system requirements (docs/SRQs), and the steps
  * of their design linked to the LLRs.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the requirements name their
+ * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
+ * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
+ * LLRQ_.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -71,25 +75,28 @@
  * | `i` | `size_t` | The index of the byte |
  *
  * @hlr
- * - \hlrid{HLR_MEMSET_MEMSET_01}: `memset()` shall set `count` bytes of a block
- *   of memory to a byte value, and give the block.
- *   <br>Traces to:
+ * - \hlrid{HLRQ_MEMSET_MEMSET_01}: `memset()` shall set `count` bytes of a
+ *   block of memory to a byte value, and give the block.
+ *   <br>Traced From:
  *   - \srqref{SRQ_JET_LIB_001}
  *   - \srqref{SRQ_HV_LIB_001}
  *
+ *   Traces To:
+ *   - \llrref{LLRQ_MEMSET_MEMSET_01}
+ *
  * @llr
- * - \llrid{LLR_MEMSET_MEMSET_01}: `memset()` shall store `val` converted to
+ * - \llrid{LLRQ_MEMSET_MEMSET_01}: `memset()` shall store `val` converted to
  *   `unsigned char` in each of the `count` bytes at `dest`, from the first byte
  *   on, and return `dest`.
- *   <br>Traces to:
- *   - \hlrref{HLR_MEMSET_MEMSET_01}
+ *   <br>Traced From:
+ *   - \hlrref{HLRQ_MEMSET_MEMSET_01}
  *
  * @design
- * 1. Set `d` to `(unsigned char *) dest`. \llrref{LLR_MEMSET_MEMSET_01}
+ * 1. Set `d` to `(unsigned char *) dest`. \llrref{LLRQ_MEMSET_MEMSET_01}
  * 2. Set `i` to `0U`; then while `i` is less than `count`, repeat (after each
- *    pass: increment `i`): \llrref{LLR_MEMSET_MEMSET_01}
+ *    pass: increment `i`): \llrref{LLRQ_MEMSET_MEMSET_01}
  *    1. Set `d[i]` to `(unsigned char) val`.
- * 3. Return `dest`. \llrref{LLR_MEMSET_MEMSET_01}
+ * 3. Return `dest`. \llrref{LLRQ_MEMSET_MEMSET_01}
  *
  * @calls
  * None.

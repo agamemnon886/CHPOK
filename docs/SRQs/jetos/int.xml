@@ -47,18 +47,18 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_GIC_INIT_01
-        HLR_BSP_JA_BSP_PROCESS_IRQ_01
-        HLR_PIC_POK_PIC_INIT_01
-        HLR_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01
-        HLR_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01
-        HLR_GDT_JA_GDT_INIT_01
-        HLR_GDT_JA_TSS_SET_RSP0_01
-        HLR_INTERRUPT_CPU_LOAD_IDT_01
-        HLR_INTERRUPT_IDT_SET_GATE_01
-        HLR_INTERRUPT_JA_IDT_INIT_01
-        HLR_INTERRUPT_JA_INTERRUPT_HANDLER_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_GIC_INIT_01
+        HLRQ_BSP_JA_BSP_PROCESS_IRQ_01
+        HLRQ_PIC_POK_PIC_INIT_01
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01
+        HLRQ_GDT_JA_GDT_INIT_01
+        HLRQ_GDT_JA_TSS_SET_RSP0_01
+        HLRQ_INTERRUPT_CPU_LOAD_IDT_01
+        HLRQ_INTERRUPT_IDT_SET_GATE_01
+        HLRQ_INTERRUPT_JA_IDT_INIT_01
+        HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01</para>
     </formalpara>
   </section>
 
@@ -76,13 +76,15 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_GIC_INIT_01
-        HLR_BSP_JA_BSP_PROCESS_IRQ_01
-        HLR_PIC_POK_PIC_INIT_01
-        HLR_PIC_POK_PIC_MASK_01
-        HLR_PIC_POK_PIC_UNMASK_01
-        HLR_INTERRUPT_JA_INTERRUPT_HANDLER_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_GIC_INIT_01
+        HLRQ_BSP_JA_BSP_PROCESS_IRQ_01
+        HLRQ_PIC_POK_PIC_INIT_01
+        HLRQ_PIC_POK_PIC_MASK_01
+        HLRQ_PIC_POK_PIC_UNMASK_01
+        HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01
+        HLRQ_PIC_POK_PIC_MASK_02
+        HLRQ_PIC_POK_PIC_UNMASK_02</para>
     </formalpara>
   </section>
 
@@ -100,14 +102,15 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_ARCH_ARM64_JA_PREEMPT_DISABLE_01
-        HLR_ARCH_ARM64_JA_PREEMPT_ENABLE_01
-        HLR_SCHED_POK_PREEMPTION_DISABLE_01
-        HLR_SCHED_POK_PREEMPTION_ENABLE_01
-        HLR_SCHED___POK_PREEMPTION_ENABLE_01
-        HLR_ARCH_X86_64_JA_PREEMPT_DISABLE_01
-        HLR_ARCH_X86_64_JA_PREEMPT_ENABLE_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_ARCH_ARM64_JA_PREEMPT_DISABLE_01
+        HLRQ_ARCH_ARM64_JA_PREEMPT_ENABLE_01
+        HLRQ_SCHED_POK_PREEMPTION_DISABLE_01
+        HLRQ_SCHED_POK_PREEMPTION_ENABLE_01
+        HLRQ_SCHED___POK_PREEMPTION_ENABLE_01
+        HLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01
+        HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01
+        HLRQ_ERROR_POK_RAISE_ERROR_03</para>
     </formalpara>
   </section>
 
@@ -125,10 +128,12 @@
       <para>Analysis.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_ARCH_ARM64_JA_PREEMPT_ENABLED_01
-        HLR_ARCH_GET_FLAGS_01
-        HLR_ARCH_X86_64_JA_PREEMPT_ENABLED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_ARCH_ARM64_JA_PREEMPT_ENABLED_01
+        HLRQ_ARCH_GET_FLAGS_01
+        HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01
+        HLRQ_ARCH_ARM64_JA_PREEMPT_ENABLED_02
+        HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02</para>
     </formalpara>
   </section>
 
@@ -147,11 +152,18 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_EXCEPTIONS_ERROR_ID_FOR_01
-        HLR_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02
-        HLR_INTERRUPT_CPU_READ_CR2_01
-        HLR_INTERRUPT_PROCESS_EXCEPTION_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_EXCEPTIONS_ERROR_ID_FOR_01
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02
+        HLRQ_INTERRUPT_CPU_READ_CR2_01
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_01
+        HLRQ_EXCEPTIONS_ERROR_ID_FOR_02
+        HLRQ_EXCEPTIONS_ERROR_ID_FOR_03
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_03
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_04
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_05
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_06
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_07</para>
     </formalpara>
   </section>
 
@@ -169,14 +181,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_EXCEPTIONS_DUMP_REGISTERS_01
-        HLR_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01
-        HLR_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01
-        HLR_DEBUG_POK_FATAL_01
-        HLR_DEBUG_POK_FATAL_02
-        HLR_INTERRUPT_DUMP_REGISTERS_01
-        HLR_INTERRUPT_PROCESS_EXCEPTION_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_EXCEPTIONS_DUMP_REGISTERS_01
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01
+        HLRQ_DEBUG_POK_FATAL_01
+        HLRQ_DEBUG_POK_FATAL_02
+        HLRQ_INTERRUPT_DUMP_REGISTERS_01
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_02</para>
     </formalpara>
   </section>
 
@@ -193,10 +205,10 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_JA_BSP_PROCESS_IRQ_01
-        HLR_PIC_POK_PIC_EOI_01
-        HLR_PIT_JA_BSP_PROCESS_TIMER_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_JA_BSP_PROCESS_IRQ_01
+        HLRQ_PIC_POK_PIC_EOI_01
+        HLRQ_PIT_JA_BSP_PROCESS_TIMER_01</para>
     </formalpara>
   </section>
 </chapter>

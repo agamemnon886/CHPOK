@@ -51,8 +51,8 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VM_HV_VMS_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VM_HV_VMS_INIT_01</para>
     </formalpara>
   </section>
 
@@ -70,8 +70,8 @@
       <para>Review.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VM_HV_VMS_INIT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VM_HV_VMS_INIT_01</para>
     </formalpara>
   </section>
 
@@ -92,8 +92,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_VM_HV_VMS_INIT_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_VM_HV_VMS_INIT_03</para>
     </formalpara>
   </section>
 
@@ -114,9 +114,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_MAIN_ARM64_HV_MAIN_02
-        HLR_MAIN_X86_64_HV_MAIN_03</para>
+      <title>Traces To:</title>
+      <para>HLRQ_MAIN_ARM64_HV_MAIN_02
+        HLRQ_MAIN_X86_64_HV_MAIN_03</para>
     </formalpara>
   </section>
 
@@ -134,11 +134,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_UART_PORT_OF_01
-        HLR_UART_HV_UART_ADD_01
-        HLR_UART_ARM64_HV_PORT_NAME_01
-        HLR_UART_X86_64_HV_PORT_NAME_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_UART_PORT_OF_01
+        HLRQ_UART_HV_UART_ADD_01
+        HLRQ_UART_ARM64_HV_PORT_NAME_01
+        HLRQ_UART_X86_64_HV_PORT_NAME_01
+        HLRQ_UART_X86_64_HV_PORT_NAME_02
+        HLRQ_UART_PORT_OF_02
+        HLRQ_UART_ARM64_HV_PORT_NAME_02</para>
     </formalpara>
   </section>
 
@@ -156,8 +159,8 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_CRC_HV_IMAGE_CHECK_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_CRC_HV_IMAGE_CHECK_01</para>
     </formalpara>
   </section>
 </chapter>

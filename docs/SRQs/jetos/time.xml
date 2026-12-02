@@ -50,13 +50,13 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_READ_CNTVCT_01
-        HLR_BSP_READ_CNTFRQ_01
-        HLR_BSP_JA_SYSTEM_TIME_01
-        HLR_PIT_READ_TSC_01
-        HLR_PIT_CALIBRATE_TSC_01
-        HLR_PIT_JA_SYSTEM_TIME_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_READ_CNTVCT_01
+        HLRQ_BSP_READ_CNTFRQ_01
+        HLRQ_BSP_JA_SYSTEM_TIME_01
+        HLRQ_PIT_READ_TSC_01
+        HLRQ_PIT_CALIBRATE_TSC_01
+        HLRQ_PIT_JA_SYSTEM_TIME_01</para>
     </formalpara>
   </section>
 
@@ -74,9 +74,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
-        HLR_TIME_POK_CLOCK_GETTIME_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+        HLRQ_TIME_POK_CLOCK_GETTIME_01</para>
     </formalpara>
   </section>
 
@@ -93,9 +93,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
-        HLR_TIME_POK_CLOCK_GETTIME_02</para>
+      <title>Traces To:</title>
+      <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+        HLRQ_TIME_POK_CLOCK_GETTIME_02</para>
     </formalpara>
   </section>
 
@@ -114,11 +114,11 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_JA_CALENDAR_TIME_01
-        HLR_PIT_JA_CALENDAR_TIME_01
-        HLR_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
-        HLR_TIME_JET_TIME_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_JA_CALENDAR_TIME_01
+        HLRQ_PIT_JA_CALENDAR_TIME_01
+        HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+        HLRQ_TIME_JET_TIME_01</para>
     </formalpara>
   </section>
 
@@ -137,17 +137,17 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_WRITE_CNTV_CVAL_01
-        HLR_BSP_WRITE_CNTV_CTL_01
-        HLR_BSP_READ_CNTV_CTL_01
-        HLR_BSP_TIMER_INIT_01
-        HLR_BSP_SET_NEXT_TICK_01
-        HLR_BSP_JA_BSP_PROCESS_IRQ_02
-        HLR_PIT_JA_BSP_PROCESS_TIMER_01
-        HLR_PIT_POK_X86_QEMU_TIMER_INIT_01
-        HLR_SCHED_POK_SCHED_ON_TIME_CHANGED_01
-        HLR_TIME_JET_ON_TICK_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_WRITE_CNTV_CVAL_01
+        HLRQ_BSP_WRITE_CNTV_CTL_01
+        HLRQ_BSP_READ_CNTV_CTL_01
+        HLRQ_BSP_TIMER_INIT_01
+        HLRQ_BSP_SET_NEXT_TICK_01
+        HLRQ_BSP_JA_BSP_PROCESS_IRQ_02
+        HLRQ_PIT_JA_BSP_PROCESS_TIMER_01
+        HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01
+        HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01
+        HLRQ_TIME_JET_ON_TICK_01</para>
     </formalpara>
   </section>
 
@@ -165,15 +165,15 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_DELAYED_EVENT_DELAYED_EVENT_QUEUE_INIT_01
-        HLR_DELAYED_EVENT_DELAYED_EVENT_INIT_01
-        HLR_DELAYED_EVENT_DELAYED_EVENT_ADD_01
-        HLR_DELAYED_EVENT_DELAYED_EVENT_ADD_02
-        HLR_DELAYED_EVENT_DELAYED_EVENT_REMOVE_01
-        HLR_THREAD_INTERNAL_THREAD_DELAY_EVENT_01
-        HLR_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01
-        HLR_THREAD_INTERNAL_THREAD_WAIT_TIMED_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_DELAYED_EVENT_DELAYED_EVENT_QUEUE_INIT_01
+        HLRQ_DELAYED_EVENT_DELAYED_EVENT_INIT_01
+        HLRQ_DELAYED_EVENT_DELAYED_EVENT_ADD_01
+        HLRQ_DELAYED_EVENT_DELAYED_EVENT_ADD_02
+        HLRQ_DELAYED_EVENT_DELAYED_EVENT_REMOVE_01
+        HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01
+        HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01
+        HLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01</para>
     </formalpara>
   </section>
 
@@ -191,13 +191,14 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_DELAYED_EVENT_DELAYED_EVENT_QUEUE_CHECK_01
-        HLR_DELAYED_EVENT_DELAYED_EVENT_ADD_01
-        HLR_DELAYED_EVENT_DELAYED_EVENT_QUEUE_GET_CHECK_TIME_01
-        HLR_PARTITION_POK_PARTITION_SET_TIMER_01
-        HLR_SCHED_ARINC_SCHED_ARINC_01
-        HLR_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_DELAYED_EVENT_DELAYED_EVENT_QUEUE_CHECK_01
+        HLRQ_DELAYED_EVENT_DELAYED_EVENT_ADD_01
+        HLRQ_DELAYED_EVENT_DELAYED_EVENT_QUEUE_GET_CHECK_TIME_01
+        HLRQ_PARTITION_POK_PARTITION_SET_TIMER_01
+        HLRQ_SCHED_ARINC_SCHED_ARINC_01
+        HLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01
+        HLRQ_DELAYED_EVENT_DELAYED_EVENT_QUEUE_GET_CHECK_TIME_02</para>
     </formalpara>
   </section>
 
@@ -215,9 +216,9 @@
       <para>Test.</para>
     </formalpara>
     <formalpara>
-      <title>Traceability</title>
-      <para>HLR_BSP_ARM64_JA_BSP_INIT_02
-        HLR_PIT_JA_CALENDAR_TIME_01</para>
+      <title>Traces To:</title>
+      <para>HLRQ_BSP_ARM64_JA_BSP_INIT_02
+        HLRQ_PIT_JA_CALENDAR_TIME_01</para>
     </formalpara>
   </section>
 </chapter>
