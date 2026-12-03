@@ -21,22 +21,28 @@
  * documented where a guideline can't be followed.
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-03: <config.h> is included before
+ * the test of POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE, so pok_arch_idle() is
+ * no longer built (its design is None.); <asp/alloc.h> is included outside
+ * that test.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 /**
  * @file
- * Architecture helpers of libpok on arm64: the idle loop and the alignment
- * of objects.
+ * Architecture helpers of libpok on arm64: the idle loop (not built: the
+ * generated code configuration always has
+ * POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE) and the alignment of objects.
  */
 
 #include <types.h>
+#include <config.h>
+#include <asp/alloc.h>
 
 #ifndef POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE
 
 #include <arch.h>
-#include <asp/alloc.h>
 
 /**
  * @funcname `pok_arch_idle`
@@ -55,8 +61,7 @@
  * @llr
  *
  * @design
- * 1. While `true` is true:
- *    1. Execute the assembly code `nop`.
+ * None.
  *
  * @calls
  * None.
