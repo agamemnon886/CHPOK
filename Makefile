@@ -47,15 +47,19 @@
 #                        # hypervisor target)
 #   make hv-test         # run the hypervisor tests (tests/hypervisor)
 #   make clean-hv        # clean the hypervisor builds
-#   make docs            # build the documentation of the C functions, one
-#                        # PDF per component: docs/boards.pdf, kernel.pdf,
-#                        # shared.pdf, libpok.pdf, syspart.pdf,
-#                        # hypervisor.pdf
+#   make docs            # build the documentation of the C functions, two
+#                        # PDFs per component (boards, kernel, shared,
+#                        # libpok, syspart, hypervisor):
+#                        # docs/<component>_SRD.pdf (the requirements) and
+#                        # docs/<component>_SDD.pdf (the design)
 #                        # (misc/docs, in Docker)
 #                        # and the system requirements documents
 #                        # docs/JetOS_SRQs.pdf and Hypervisor_SRQs.pdf
 #                        # (docs/SRQs, DocBook 5)
-#   make docs-<name>     # build docs/<name>.pdf only (e.g. make docs-kernel)
+#   make docs-<name>     # build docs/<name>.pdf only
+#                        # (e.g. make docs-kernel_SRD)
+#   make docs-<component> # build both documents of a component
+#                        # (e.g. make docs-kernel)
 #   make docs-srqs       # build the system requirements documents only
 #   make docs-trace      # check the traceability SRQ - HLR - LLR
 #   make clean-docs      # remove the documentation build and the PDFs
@@ -144,6 +148,13 @@
 # without timings, progress or summaries: Doxygen fails on any warning, and
 # make prints the overfull lines of each document. LIBPOK_FEATURES lists the
 # features of libpok, which the libpok document predefines.
+#
+# Modified by Kirill Brazhnikov, 2026-12-05: the document of each component,
+# docs/<component>.pdf, is split into docs/<component>_SRD.pdf, the Software
+# Requirements Document (the description, the parameters and the high level
+# requirements of the functions), and docs/<component>_SDD.pdf, the Software
+# Design Document (everything but the high level requirements); make
+# docs-<component> builds both.
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -231,13 +242,16 @@ help:
 	@echo "                       The same on arm64 (any hv target)"
 	@echo "  make hv-test         Run the hypervisor tests"
 	@echo "  make clean-hv        Clean the hypervisor builds"
-	@echo "  make docs            Build the function docs: docs/boards.pdf,"
-	@echo "                       kernel.pdf, shared.pdf, libpok.pdf,"
-	@echo "                       syspart.pdf and hypervisor.pdf, and"
-	@echo "                       the system requirements:"
+	@echo "  make docs            Build the function docs, two per"
+	@echo "                       component: docs/<component>_SRD.pdf"
+	@echo "                       (requirements) and _SDD.pdf (design),"
+	@echo "                       and the system requirements:"
 	@echo "                       docs/JetOS_SRQs.pdf and"
 	@echo "                       Hypervisor_SRQs.pdf"
-	@echo "  make docs-<name>     Build one of them (e.g. make docs-kernel)"
+	@echo "  make docs-<name>     Build one of them"
+	@echo "                       (e.g. make docs-kernel_SRD)"
+	@echo "  make docs-<component> Build both documents of a component"
+	@echo "                       (e.g. make docs-kernel)"
 	@echo "  make docs-srqs       Build the system requirements only"
 	@echo "  make docs-trace      Check the traceability of the"
 	@echo "                       requirements"
@@ -415,10 +429,18 @@ docker-image:
 # Each prints the number of its overfull lines. make docs-trace checks the
 # traceability with misc/docs/trace.py, on the host (with TRACE_STRICT=0,
 # functions without requirements and SRQs without HLRs aren't errors).
-# make docs builds every document, then checks the traceability.
-DOCS := boards kernel shared libpok syspart hypervisor
+# make docs builds every document, then checks the traceability. Each
+# component of DOC_COMPONENTS has two documents, made from the same
+# headers: its Software Requirements Document, <component>_SRD (the
+# description, the parameters and the high level requirements of the
+# functions), and its Software Design Document, <component>_SDD
+# (everything but the high level requirements); make docs-<component>
+# builds both.
+DOC_COMPONENTS := boards kernel shared libpok syspart hypervisor
+DOCS := $(foreach c,$(DOC_COMPONENTS),$(c)_SRD $(c)_SDD)
 SRQS := JetOS_SRQs Hypervisor_SRQs
 DOCS_TARGETS := $(addprefix docs-,$(DOCS))
+COMPONENT_TARGETS := $(addprefix docs-,$(DOC_COMPONENTS))
 SRQS_TARGETS := $(addprefix docs-,$(SRQS))
 DOCS_OUT := build/docs
 SRQS_RNG ?= /usr/share/xml/docbook/schema/rng/5.0/docbook.rng
@@ -453,8 +475,8 @@ JETOS_FEATURES := \
 # POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE): those that
 # libpok/include/config.h and libpok/include/core/dependencies.h define,
 # written out here; keep the list equal to them. Code under any other
-# feature has no design, and the libpok document doesn't show it (its
-# Doxyfile predefines only these features). The list is used only for the
+# feature has no design, and the libpok documents don't show it (their
+# Doxyfiles predefine only these features). The list is used only for the
 # documents: libpok is built with the features of the headers.
 LIBPOK_FEATURES := \
 	POK_CONFIG_NEEDS_FUNC_STRNCASECMP \
@@ -498,12 +520,14 @@ DOCS_DOCKER_IMAGE := docker-image
 endif
 
 .PHONY: docs docs-srqs docs-trace clean-docs $(DOCS_TARGETS) \
-	$(SRQS_TARGETS)
+	$(SRQS_TARGETS) $(COMPONENT_TARGETS)
 
 docs: $(SRQS_TARGETS) $(DOCS_TARGETS)
 	@$(MAKE) --no-print-directory docs-trace
 
 docs-srqs: $(SRQS_TARGETS)
+
+$(COMPONENT_TARGETS): docs-%: docs-%_SRD docs-%_SDD
 
 $(DOCS_TARGETS): docs-%: $(DOCS_DOCKER_IMAGE)
 	@$(DOCS_RUN) sh -ec 'o=$(DOCS_OUT)/$*; rm -rf $$o; mkdir -p $$o docs; \

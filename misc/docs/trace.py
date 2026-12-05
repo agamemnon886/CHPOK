@@ -45,7 +45,10 @@
 # as @traced_from{ID, ...} or @traces_to{ID, ...} (README.md,
 # "Commands"); a row of a table, @row{name, type, description}, whose type
 # has unbalanced parentheses (a comma of the type not written \,) is an
-# error.
+# error. The fields of a function header must be in their order, with
+# @description, @hlr and @llr (the SRD and the SDD of a component leave
+# out fields by their place); the HLRs are in the Software Requirements
+# Document of their component, docs/<component>_SRD.pdf.
 
 import argparse
 import collections
@@ -60,10 +63,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
 
 # The directories of the C files whose functions have requirements.
 TRACE_DIRS = ("kernel", "common", "hypervisor")
-# The document that has the functions of a C file: the first prefix of
-# its path that matches.
-DOCUMENTS = (("kernel/bsps/", "boards"), ("kernel/", "kernel"),
-             ("common/", "shared"), ("hypervisor/", "hypervisor"))
+# The document that has the HLRs of the functions of a C file: the first
+# prefix of its path that matches, the Software Requirements Document of
+# its component (the design is in the component's SDD).
+DOCUMENTS = (("kernel/bsps/", "boards_SRD"), ("kernel/", "kernel_SRD"),
+             ("common/", "shared_SRD"), ("hypervisor/", "hypervisor_SRD"))
+# The fields of a function header, in their order (README.md, "Function
+# documentation"). The SRD and the SDD of a component, made from the same
+# headers, leave out fields by their place (misc/docs/Doxyfile.srd,
+# Doxyfile.sdd): a header has @description, @hlr and @llr, and its fields
+# are in this order (check_fields(), in the C files of ROW_DIRS).
+FIELDS = ("funcname", "description", "params", "return", "globals",
+          "locals", "hlr", "llr", "design", "calls")
+FIELD = re.compile(r" \* @(" + "|".join(FIELDS) + r")\b")
+REQUIRED_FIELDS = ("description", "hlr", "llr")
 SRQ_FILES = "docs/SRQs/*/*.xml"
 OUT_DIR = "build/docs/trace"
 
@@ -87,7 +100,8 @@ SRQ_FIELD = "Traces To:"
 NONE = " * None."
 # A row of a table: @row{name, type, description} (parameters, variables)
 # or @row{name, @d{description}} (the parameters of a macro), in the C
-# files and headers of ROW_DIRS.
+# files and headers of ROW_DIRS, the directories of the documented code
+# (whose function headers check_fields() checks too).
 ROW = re.compile(r"[\\@]row\{")
 ROW_DIRS = ("kernel", "common", "include", "hypervisor", "libpok", "syspart")
 
@@ -467,6 +481,50 @@ def check_rows():
     return errors
 
 
+def check_fields():
+    """The errors of the fields of the function headers in the C files of
+    ROW_DIRS: a header has @description, @hlr and @llr, and its fields are
+    in their order (FIELDS), on which the SRD and the SDD rely."""
+    errors = []
+    paths = []
+    for top in ROW_DIRS:
+        for d, _, names in os.walk(top):
+            paths += [os.path.join(d, n) for n in names if n.endswith(".c")]
+    for path in sorted(paths):
+        with open(path, encoding="latin-1", newline="") as f:
+            lines = f.read().split("\n")
+        fields = None
+        func = ""
+        for n, line in enumerate(lines, 1):
+            if line.startswith("/**"):
+                fields = [] if "*/" not in line else None
+                func = ""
+                continue
+            if fields is None:
+                continue
+            if "*/" in line:
+                where = "%s:%d: %s: " % (path, n, func)
+                for field in REQUIRED_FIELDS:
+                    if func != "" and field not in fields:
+                        errors.append(where + "the header has no @" + field)
+                for before, field in zip(fields, fields[1:]):
+                    if func != "" and \
+                            FIELDS.index(field) <= FIELDS.index(before):
+                        errors.append(where + "@%s after @%s: the fields "
+                                      "are not in their order"
+                                      % (field, before))
+                        break
+                fields = None
+                continue
+            m = FIELD.match(line)
+            if m:
+                fields.append(m.group(1))
+                if m.group(1) == "funcname":
+                    words = line.split()
+                    func = words[2] if len(words) > 2 else "?"
+    return errors
+
+
 def read_headers():
     """Reads the C files of TRACE_DIRS, in the order of their paths."""
     paths = []
@@ -604,6 +662,7 @@ def main():
     srqs, fields, lists, na = read_srqs()
     errors, without = check(headers, srqs, fields, lists, na)
     errors += check_rows()
+    errors += check_fields()
     uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 0]
     outside = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 2]
     funcs = sum(1 for _, _, c in headers.funcs if c in (0, 1))

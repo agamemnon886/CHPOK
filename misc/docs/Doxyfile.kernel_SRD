@@ -23,28 +23,25 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/kernel.pdf, the documentation of the functions and
-# types of the kernel (kernel/), built by `make docs` or `make docs-kernel`. The
-# shared settings are in misc/docs/Doxyfile.common, which also explains the
-# input.
-#
-# Modified by Kirill Brazhnikov, 2026-11-15: the board support packages,
-# now in kernel/bsps, stay in docs/boards.pdf (EXCLUDE).
-#
-# Modified by Kirill Brazhnikov, 2026-11-18: only the features of the kernel
-# are predefined (JETOS_FEATURES, listed in the Makefile).
+# The configuration of docs/kernel_SRD.pdf, the Software Requirements Document
+# of the kernel (kernel/, without kernel/bsps): the description, the parameters
+# and the high level requirements of its functions, built by `make docs`, `make
+# docs-kernel_SRD` or `make docs-kernel`. Its design, types and macros are in
+# docs/kernel_SDD.pdf (misc/docs/Doxyfile.kernel_SDD). The settings of an SRD
+# are in misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common,
+# which also explains the input.
 
-@INCLUDE               = misc/docs/Doxyfile.common
+@INCLUDE               = misc/docs/Doxyfile.srd
 
-PROJECT_NAME           = "JetOS kernel"
-PROJECT_BRIEF          = "Functions and data types"
-OUTPUT_DIRECTORY       = build/docs/kernel
-WARN_LOGFILE           = build/docs/kernel/warnings.log
+PROJECT_NAME           = "JetOS kernel Software Requirements Document"
+PROJECT_BRIEF          = "Requirements of the functions"
+OUTPUT_DIRECTORY       = build/docs/kernel_SRD
+WARN_LOGFILE           = build/docs/kernel_SRD/warnings.log
 
-# The C files and headers of kernel/, and the groups of the types and
-# macros.
-INPUT                  = kernel misc/docs/groups.dox
-# The board support packages have their own document, docs/boards.pdf.
+# The C files of kernel/ (FILE_PATTERNS of Doxyfile.srd).
+INPUT                  = kernel
+# The board support packages have their own documents,
+# docs/boards_SRD.pdf and boards_SDD.pdf.
 EXCLUDE                = kernel/bsps
 
 # Only the features of the kernel (JETOS_FEATURES, which the Makefile lists
@@ -55,3 +52,6 @@ PREDEFINED             = __STDC__=1 \
                          JET_USER= \
                          JET_KUSER= \
                          $(JETOS_FEATURES)
+
+# The LLRs that the HLRs trace to are in docs/kernel_SDD.pdf.
+EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{kernel_SDD.pdf}"

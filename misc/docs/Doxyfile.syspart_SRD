@@ -23,18 +23,24 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/hypervisor.pdf, the documentation of the functions
-# and types of the hypervisor (hypervisor/), built by `make docs` or `make
-# docs-hypervisor`. The shared settings are in misc/docs/Doxyfile.common, which
+# The configuration of docs/syspart_SRD.pdf, the Software Requirements Document
+# of the system partitions' code (syspart/: drivers and network components):
+# the description, the parameters and the high level requirements of its
+# functions, built by `make docs`, `make docs-syspart_SRD` or `make
+# docs-syspart`. Its design, types and macros are in docs/syspart_SDD.pdf
+# (misc/docs/Doxyfile.syspart_SDD). The settings of an SRD are in
+# misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common, which
 # also explains the input.
 
-@INCLUDE               = misc/docs/Doxyfile.common
+@INCLUDE               = misc/docs/Doxyfile.srd
 
-PROJECT_NAME           = "JetOS hypervisor"
-PROJECT_BRIEF          = "Functions and data types"
-OUTPUT_DIRECTORY       = build/docs/hypervisor
-WARN_LOGFILE           = build/docs/hypervisor/warnings.log
+PROJECT_NAME           = "JetOS syspart Software Requirements Document"
+PROJECT_BRIEF          = "Requirements of the functions"
+OUTPUT_DIRECTORY       = build/docs/syspart_SRD
+WARN_LOGFILE           = build/docs/syspart_SRD/warnings.log
 
-# The C files and headers of hypervisor/, and the groups of the types and
-# macros.
-INPUT                  = hypervisor misc/docs/groups.dox
+# The C files of syspart/ (FILE_PATTERNS of Doxyfile.srd).
+INPUT                  = syspart
+
+# The LLRs that the HLRs trace to are in docs/syspart_SDD.pdf.
+EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{syspart_SDD.pdf}"

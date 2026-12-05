@@ -23,18 +23,29 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/shared.pdf, the documentation of the functions,
-# types and macros that the kernel and the hypervisor share (common/ and
-# include/), built by `make docs` or `make docs-shared`. The shared
-# settings are in misc/docs/Doxyfile.common, which also explains the input.
+# The configuration of docs/shared_SDD.pdf, the Software Design Document of the
+# library and the headers that the kernel and the hypervisor share (common/ and
+# include/): its functions without their high level requirements, its types and
+# its macros, built by `make docs`, `make docs-shared_SDD` or `make
+# docs-shared`. The settings of an SDD are in misc/docs/Doxyfile.sdd, the
+# shared ones in misc/docs/Doxyfile.common, which also explains the input.
+#
+# Modified by Kirill Brazhnikov, 2026-12-05: renamed from
+# misc/docs/Doxyfile.shared; docs/shared.pdf is split into shared_SRD.pdf, the
+# description, the parameters and the high level requirements of the functions
+# (misc/docs/Doxyfile.shared_SRD), and shared_SDD.pdf, everything but the high
+# level requirements.
 
-@INCLUDE               = misc/docs/Doxyfile.common
+@INCLUDE               = misc/docs/Doxyfile.sdd
 
-PROJECT_NAME           = "JetOS shared library"
+PROJECT_NAME           = "JetOS shared library Software Design Document"
 PROJECT_BRIEF          = "Functions and data types"
-OUTPUT_DIRECTORY       = build/docs/shared
-WARN_LOGFILE           = build/docs/shared/warnings.log
+OUTPUT_DIRECTORY       = build/docs/shared_SDD
+WARN_LOGFILE           = build/docs/shared_SDD/warnings.log
 
 # The C files of common/, the headers of include/, and the groups of the
 # types and macros.
 INPUT                  = common include misc/docs/groups.dox
+
+# The HLRs that the LLRs are traced from are in docs/shared_SRD.pdf.
+EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{shared_SRD.pdf}"

@@ -39,9 +39,10 @@
     <para>This document states the system requirements (SRQs) of JetOS.
     The high level requirements of the JetOS functions, which are
     written in the headers of the functions and published in the
-    function documentation (<filename>docs/kernel.pdf</filename>,
-    <filename>docs/boards.pdf</filename> and
-    <filename>docs/shared.pdf</filename>), are traced to the
+    Software Requirements Documents of the components
+    (<filename>docs/kernel_SRD.pdf</filename>,
+    <filename>docs/boards_SRD.pdf</filename> and
+    <filename>docs/shared_SRD.pdf</filename>), are traced to the
     requirements of this document.</para>
   </section>
 

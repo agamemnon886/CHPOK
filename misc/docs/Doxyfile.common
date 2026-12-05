@@ -23,15 +23,19 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The Doxygen settings shared by the five documents that `make docs`
-# builds (from the repository root): docs/boards.pdf, kernel.pdf,
-# libpok.pdf, syspart.pdf and hypervisor.pdf. Each has a configuration of
-# its own, misc/docs/Doxyfile.<document>, which includes this file and
-# gives its name, its input and its output directory
-# (build/docs/<document>). Only the settings that differ from Doxygen's
-# defaults are given. The header format is described in README.md
-# ("Function documentation"); Doxygen reads the headers as they are (no
-# input filter), which needs Doxygen 1.18 or later (its Markdown tables).
+# The Doxygen settings shared by the documents that `make docs` builds (from
+# the repository root), two for each component (boards, kernel, shared, libpok,
+# syspart, hypervisor): docs/<component>_SRD.pdf, the Software Requirements
+# Document (the description, the parameters and the high level requirements of
+# its functions), and docs/<component>_SDD.pdf, the Software Design Document
+# (everything but the high level requirements). Each has a configuration of its
+# own, misc/docs/Doxyfile.<document>, which includes this file (through
+# misc/docs/Doxyfile.srd or Doxyfile.sdd) and gives its name, its input, its
+# output directory (build/docs/<document>) and the other document of its
+# component. Only the settings that differ from Doxygen's defaults are given.
+# The header format is described in README.md ("Function documentation");
+# Doxygen reads the headers as they are (no input filter), which needs Doxygen
+# 1.18 or later (its Markdown tables).
 #
 # Modified by Kirill Brazhnikov, 2026-11-16: the bulleted lists (the high and
 # low level requirements, the calls) are ragged right, so that long names
@@ -50,7 +54,11 @@
 # @endtable (the tables of the parameters and the variables, as HTML tables
 # whose rows may go on over several lines), @traced_from{...} and
 # @traces_to{...} (the trace lists of a requirement, with their labels);
-# the items of the Call Graph are in typewriter without backticks.
+# the items of the Call Graph are in typewriter without backticks. An HLR
+# or an LLR is linked to another document if \jetoshlrpdf or \jetosllrpdf
+# names it (\jetoshlrlink, \jetosllrlink): the SRD and the SDD of a
+# component, which Doxyfile.srd and Doxyfile.sdd make from the same
+# headers.
 
 STRIP_FROM_PATH        = .
 TAB_SIZE               = 8
@@ -70,7 +78,9 @@ OPTIMIZE_OUTPUT_FOR_C  = YES
 # (macroname, description), with the table of its parameters (params:
 # Name, Description) if it has any. A type header puts its type in the
 # group jetos_types, a macro header its macro in jetos_macros
-# (misc/docs/groups.dox).
+# (misc/docs/groups.dox). The SRD and the SDD of a component redefine
+# some of them, to leave out fields (misc/docs/Doxyfile.srd,
+# Doxyfile.sdd).
 ALIASES                = "funcname=\par Name:^^" \
                          "typename=\ingroup jetos_types^^\par Name:^^" \
                          "macroname=\ingroup jetos_macros^^\par Name:^^" \
@@ -93,10 +103,10 @@ ALIASES                = "funcname=\par Name:^^" \
                              {\jetossrqref}{\1}{jetossrq}^^ \
                              {\endlatexonly`\1`\latexonly}\endlatexonly" \
                          "hlrref{1}=\latexonly\jetosreqlink^^ \
-                             {\hyperlink}{\1}{jetoshlr}^^ \
+                             {\jetoshlrlink}{\1}{jetoshlr}^^ \
                              {\endlatexonly`\1`\latexonly}\endlatexonly" \
                          "llrref{1}=\latexonly\jetosreqlink^^ \
-                             {\hyperlink}{\1}{jetosllr}^^ \
+                             {\jetosllrlink}{\1}{jetosllr}^^ \
                              {\endlatexonly`\1`\latexonly}\endlatexonly"
 
 # The commands with which the headers are written (README.md,
@@ -509,10 +519,27 @@ EXTRA_PACKAGES += "{xparse}\ExplSyntaxOn \
         { \href { Hypervisor_SRQs.pdf \c_hash_str #1 } {#2} } \
         { \href { JetOS_SRQs.pdf \c_hash_str #1 } {#2} } } \
     \ExplSyntaxOff"
+# \jetoshlrlink{ID}{text} and \jetosllrlink{ID}{text} link an HLR or an
+# LLR to its place: in this document (\hyperlink) or, if \jetoshlrpdf or
+# \jetosllrpdf isn't empty, in the file that it names, next to this one in
+# docs/. A component has its HLRs in its SRD and its LLRs in its SDD
+# (misc/docs/Doxyfile.srd and Doxyfile.sdd), and the Doxyfile of each names
+# the other.
+EXTRA_PACKAGES += "{xparse}\ExplSyntaxOn \
+    \cs_new:Npn \jetoshlrpdf {} \
+    \cs_new:Npn \jetosllrpdf {} \
+    \cs_new_protected:Npn \__jetos_reqlink:Nnn #1 #2 #3 { \
+      \tl_if_empty:NTF #1 { \hyperlink {#2} {#3} } \
+        { \exp_args:No \href { #1 \c_hash_str #2 } {#3} } } \
+    \NewDocumentCommand \jetoshlrlink { m m } \
+      { \__jetos_reqlink:Nnn \jetoshlrpdf {#1} {#2} } \
+    \NewDocumentCommand \jetosllrlink { m m } \
+      { \__jetos_reqlink:Nnn \jetosllrpdf {#1} {#2} } \
+    \ExplSyntaxOff"
 # \jetosreqlink{link}{target}{color}{text}: the identifier `text`, bold in
-# `color`, as a link (\hyperlink or \jetossrqref) to `target`; it skips
-# the spaces around `text` (the line breaks of the aliases), so that a
-# comma after the link follows it directly.
+# `color`, as a link (\jetossrqref, \jetoshlrlink or \jetosllrlink) to
+# `target`; it skips the spaces around `text` (the line breaks of the
+# aliases), so that a comma after the link follows it directly.
 EXTRA_PACKAGES += "{xcolor}\newcommand{\jetosreqlink}[4]{#1{#2}{ \
     \textcolor{#3}{\bfseries\ignorespaces #4\unskip}}}"
 # \jetosreqlist{ID, ...} (the aliases traced_from and traces_to): the
@@ -530,8 +557,8 @@ EXTRA_PACKAGES += "{xparse}\ExplSyntaxOn \
         { \__jetos_req:nVn {\jetossrqref} \l__jetos_req_tl {jetossrq} } { \
         \str_if_eq:eeTF { \str_range:Nnn \l__jetos_req_tl {1} {5} } \
           { HLRQ_ } \
-          { \__jetos_req:nVn {\hyperlink} \l__jetos_req_tl {jetoshlr} } \
-          { \__jetos_req:nVn {\hyperlink} \l__jetos_req_tl {jetosllr} } } } \
+          { \__jetos_req:nVn {\jetoshlrlink} \l__jetos_req_tl {jetoshlr} } \
+          { \__jetos_req:nVn {\jetosllrlink} \l__jetos_req_tl {jetosllr} } } } \
     \NewDocumentCommand \jetosreqlist { m } { \begin{DoxyItemize} \
       \clist_map_inline:nn {#1} { \item \__jetos_req:n {##1} } \
       \end{DoxyItemize} } \
@@ -679,6 +706,38 @@ EXTRA_PACKAGES += "{needspace}\makeatletter \
     \def\@makechapterhead{\jetos@unindent \jetos@chapterhead} \
     \let\jetos@schapterhead\@makeschapterhead \
     \def\@makeschapterhead{\jetos@unindent \jetos@schapterhead} \
+    \makeatother"
+# The requirements of the field whose heading \jetosplainreqs names (none
+# here: an SRD names High Level Requirements:, an SDD Low Level
+# Requirements:, see Doxyfile.srd and Doxyfile.sdd) are a list without
+# bullets and without its own indentation, so that each starts where the
+# text of a field does (its trace lists keep theirs). The heading makes the
+# next bulleted list such a list; the next heading or section clears it
+# (\jetos@unindent), in case no list follows (None.).
+EXTRA_PACKAGES += "{needspace}\makeatletter \
+    \newif\ifjetos@plain \def\jetosplainreqs{} \
+    \let\jetos@unindent@\jetos@unindent \
+    \def\jetos@unindent{\jetos@unindent@ \global\jetos@plainfalse} \
+    \let\jetos@head@\jetos@head \
+    \def\jetos@head#1{\jetos@head@{#1}\def\jetos@headtitle{#1} \
+      \ifx\jetos@headtitle\jetosplainreqs \global\jetos@plaintrue \fi} \
+    \let\jetos@callitems\jetoscallitems \
+    \def\jetoscallitems{\jetos@callitems \ifjetos@plain \
+      \global\jetos@plainfalse \leftmargin\z@ \itemindent\z@ \
+      \def\makelabel##1{}\fi} \
+    \makeatother"
+# \jetostrace{space}{label}{ID, ...}: a trace list of a requirement, its
+# label (Traced From: or Traces To:) and the list of the identifiers
+# (\jetosreqlist), after the vertical space `space`, shifted right by
+# \jetosindent from the text of the requirement, which it belongs to. The
+# SRDs and the SDDs write their trace lists with it (Doxyfile.srd,
+# Doxyfile.sdd).
+EXTRA_PACKAGES += "{needspace}\makeatletter \
+    \newcommand{\jetostrace}[3]{\par #1 \begingroup \
+      \advance\@totalleftmargin\jetosindent \
+      \advance\linewidth-\jetosindent \
+      \parshape\@ne\@totalleftmargin\linewidth \
+      #2 \jetosreqlist{#3}\par\endgroup} \
     \makeatother"
 
 # Every function is documented, whatever the configuration: all

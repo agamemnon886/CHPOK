@@ -39,9 +39,9 @@
     <para>This document states the system requirements (SRQs) of the
     JetOS hypervisor. The high level requirements of the functions of
     the hypervisor, which are written in the headers of the functions
-    and published in the function documentation
-    (<filename>docs/hypervisor.pdf</filename> and
-    <filename>docs/shared.pdf</filename>), are traced to the
+    and published in the Software Requirements Documents of the
+    components (<filename>docs/hypervisor_SRD.pdf</filename> and
+    <filename>docs/shared_SRD.pdf</filename>), are traced to the
     requirements of this document.</para>
   </section>
 

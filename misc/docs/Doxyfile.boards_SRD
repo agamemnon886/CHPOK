@@ -23,30 +23,32 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/libpok.pdf, the documentation of the functions and
-# types of libpok, the library of the partitions (libpok/, with the third-party
-# libm and protocols), built by `make docs` or `make docs-libpok`. The shared
-# settings are in misc/docs/Doxyfile.common, which also explains the input.
-#
-# Modified by Kirill Brazhnikov, 2026-11-19: only the features of libpok are
-# predefined (LIBPOK_FEATURES, listed in the Makefile).
+# The configuration of docs/boards_SRD.pdf, the Software Requirements Document
+# of the board support packages (kernel/bsps): the description, the parameters
+# and the high level requirements of its functions, built by `make docs`, `make
+# docs-boards_SRD` or `make docs-boards`. Its design, types and macros are in
+# docs/boards_SDD.pdf (misc/docs/Doxyfile.boards_SDD). The settings of an SRD
+# are in misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common,
+# which also explains the input.
 
-@INCLUDE               = misc/docs/Doxyfile.common
+@INCLUDE               = misc/docs/Doxyfile.srd
 
-PROJECT_NAME           = "JetOS libpok"
-PROJECT_BRIEF          = "Functions and data types"
-OUTPUT_DIRECTORY       = build/docs/libpok
-WARN_LOGFILE           = build/docs/libpok/warnings.log
+PROJECT_NAME           = "JetOS boards Software Requirements Document"
+PROJECT_BRIEF          = "Requirements of the functions"
+OUTPUT_DIRECTORY       = build/docs/boards_SRD
+WARN_LOGFILE           = build/docs/boards_SRD/warnings.log
 
-# The C files and headers of libpok/, and the groups of the types and
-# macros.
-INPUT                  = libpok misc/docs/groups.dox
+# The C files of kernel/bsps (FILE_PATTERNS of Doxyfile.srd).
+INPUT                  = kernel/bsps
 
-# Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
-# passes): code under any other feature is built by no configuration and is
-# not documented.
+# Only the features of the kernel (JETOS_FEATURES, which the Makefile lists
+# and passes): code under any other feature has no requirements and is not
+# documented.
 PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
-                         $(LIBPOK_FEATURES)
+                         $(JETOS_FEATURES)
+
+# The LLRs that the HLRs trace to are in docs/boards_SDD.pdf.
+EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{boards_SDD.pdf}"

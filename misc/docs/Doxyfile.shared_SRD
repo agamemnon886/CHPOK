@@ -1,0 +1,47 @@
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The configuration of docs/shared_SRD.pdf, the Software Requirements Document
+# of the library and the headers that the kernel and the hypervisor share
+# (common/ and include/): the description, the parameters and the high level
+# requirements of its functions, built by `make docs`, `make docs-shared_SRD`
+# or `make docs-shared`. Its design, types and macros are in
+# docs/shared_SDD.pdf (misc/docs/Doxyfile.shared_SDD). The settings of an SRD
+# are in misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common,
+# which also explains the input.
+
+@INCLUDE               = misc/docs/Doxyfile.srd
+
+PROJECT_NAME           = "JetOS shared library Software Requirements Document"
+PROJECT_BRIEF          = "Requirements of the functions"
+OUTPUT_DIRECTORY       = build/docs/shared_SRD
+WARN_LOGFILE           = build/docs/shared_SRD/warnings.log
+
+# The C files of common/ (FILE_PATTERNS of Doxyfile.srd; include/ has only
+# headers).
+INPUT                  = common
+
+# The LLRs that the HLRs trace to are in docs/shared_SDD.pdf.
+EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{shared_SDD.pdf}"

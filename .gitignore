@@ -20,6 +20,6 @@ build/
 MISRA.md
 
 # The documents built by make docs: the function documentation
-# (docs/<component>.pdf) and the system requirements (docs/*_SRQs.pdf,
-# whose sources are in docs/SRQs).
+# (docs/<component>_SRD.pdf and _SDD.pdf) and the system requirements
+# (docs/*_SRQs.pdf, whose sources are in docs/SRQs).
 /docs/*.pdf

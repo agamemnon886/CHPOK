@@ -761,7 +761,10 @@ or to an LLR of another function, an LLR is linked to no step, the
 and `@design` of a function, a trace list (`@traced_from{...}`,
 `@traces_to{...}`) is not closed or holds a word that is not a requirement
 identifier, the type of a `@row` has unbalanced parentheses (a comma not
-written `\,`), or a function has no requirements or an SRQ no HLRs. It
+written `\,`), the fields of a function header are not in their order or
+lack `@description`, `@hlr` or `@llr` (the SRD and the SDD leave out
+fields by their place), or a function has no requirements or an SRQ no
+HLRs. It
 writes the counts, the errors, the functions without requirements, the
 functions outside the requirements (`None.`, not compiled) and the SRQs
 without HLRs to `build/docs/trace/trace.txt`.
@@ -775,24 +778,54 @@ third-party `libm` and `protocols`), `syspart` and the C templates of
 `misc` has a Doxygen header right before its definition, except the
 `static inline` functions defined in headers, which have a plain comment
 and aren't documented. `make docs` turns
-the headers into one document per component, with Doxygen and LaTeX in
-the build image (`misc/docker/Dockerfile`, which builds Doxygen 1.18 from
-its source release):
+the headers into two documents per component, its Software Requirements
+Document (SRD), `docs/<component>_SRD.pdf`, and its Software Design
+Document (SDD), `docs/<component>_SDD.pdf`, with Doxygen and LaTeX in the
+build image (`misc/docker/Dockerfile`, which builds Doxygen 1.18 from its
+source release):
 
-| Document | Contents |
-|----------|----------|
-| `docs/boards.pdf` | the board support packages (`kernel/bsps`) |
-| `docs/kernel.pdf` | the kernel (`kernel`, without `kernel/bsps`) |
-| `docs/shared.pdf` | the library and the headers shared by the kernel and the hypervisor (`common`, `include`) |
-| `docs/libpok.pdf` | the library of the partitions (`libpok`) |
-| `docs/syspart.pdf` | the drivers and network components (`syspart`) |
-| `docs/hypervisor.pdf` | the hypervisor (`hypervisor`) |
+| Component | Documents | Contents |
+|-----------|-----------|----------|
+| `boards` | `docs/boards_SRD.pdf`, `docs/boards_SDD.pdf` | the board support packages (`kernel/bsps`) |
+| `kernel` | `docs/kernel_SRD.pdf`, `docs/kernel_SDD.pdf` | the kernel (`kernel`, without `kernel/bsps`) |
+| `shared` | `docs/shared_SRD.pdf`, `docs/shared_SDD.pdf` | the library and the headers shared by the kernel and the hypervisor (`common`, `include`) |
+| `libpok` | `docs/libpok_SRD.pdf`, `docs/libpok_SDD.pdf` | the library of the partitions (`libpok`) |
+| `syspart` | `docs/syspart_SRD.pdf`, `docs/syspart_SDD.pdf` | the drivers and network components (`syspart`) |
+| `hypervisor` | `docs/hypervisor_SRD.pdf`, `docs/hypervisor_SDD.pdf` | the hypervisor (`hypervisor`) |
 
 The functions generated from the C templates of `misc` are in the
 document of the directory that holds the generated file.
 
-    make docs                    # build the six documents
+The two documents of a component are made from the same headers. The SRD
+has the chapters "File Index" and "Functions": each C file with its
+description and the list of its functions, and each function with its
+title, its signature, its "Description:", "Parameters:" and "High Level
+Requirements:" fields, whose requirements have no bullets and start
+where the text of the other fields does, with their "Traced From:" and
+"Traces To:" and the lists of these shifted right, under the requirement
+they belong to, and an empty line before "Traced From:". The functions
+of `libpok` and `syspart` have no high level requirements (the field
+shows "None."): their SRDs give the description and the parameters of
+each function. The SDD is the whole documentation without the high level
+requirements, with the low level requirements set as the SRD sets its
+high level ones. The configurations of a component,
+`misc/docs/Doxyfile.<component>_SRD` and `Doxyfile.<component>_SDD`,
+include `misc/docs/Doxyfile.srd` or `Doxyfile.sdd`, which redefine some
+fields with Doxygen's `\internal`, whose text Doxygen leaves out up to
+`\endinternal` or up to the end of the comment (an `\internal` in that
+text is left out with it). In the SRD, `@return`, `@globals` and
+`@locals` start the text left out, `@hlr` ends it, and `@llr` leaves out
+the rest of the header; in the SDD, `@hlr` starts the text left out and
+`@llr` ends it. So the fields of a header are in their order (below),
+with `@description`, `@hlr` and `@llr`, which `make docs-trace` checks.
+The SRD reads only the C files, so it has no types and no macros (they
+are defined in headers). An HLR links its LLRs to the SDD and an LLR its
+HLRs to the SRD (see "Requirements traceability").
+
+    make docs                    # build the twelve documents
     make docs-<name>             # build docs/<name>.pdf only
+                                 # (e.g. make docs-kernel_SRD)
+    make docs-<component>        # build both documents of a component
                                  # (e.g. make docs-kernel)
     make clean-docs              # remove build/docs and the PDFs
                                  # (make clean does it too)
@@ -812,7 +845,8 @@ output becomes the PDF with the Makefile that Doxygen writes with it
 `make docs` prints the number of overfull lines, which a change should
 leave at 0.
 
-A document has these chapters:
+A document (except an SRD, which has only the first and the last) has
+these chapters:
 - "File Index": the C files of the component.
 - "Data Structures": every type, each in a section of the chapter: the
   structs and unions, then the typedefs, then the enums. The section of a
@@ -962,23 +996,24 @@ The fields:
   After its text, on lines of their own, `@traced_from{...}` lists its
   parents (the SRQs of an HLR, the HLRs of an LLR) and, for an HLR,
   `@traces_to{...}` its LLRs, the identifiers separated by commas; the
-  commands write "Traced From:" (after a line break) and "Traces To:",
-  each with a bulleted list. The commands
-  (`misc/docs/Doxyfile.common`) write an identifier in bold code font,
-  in its color: an SRQ dark red, an HLR dark green, an LLR magenta.
-  `@hlrid` and `@llrid` also make the identifier a named destination
-  of the PDF; the lists link each identifier by its prefix, an HLR or
-  LLR to its place in the same document and an SRQ to the SRQ in its
-  book (`JetOS_SRQs.pdf` or
+  commands write "Traced From:" and "Traces To:", each with a bulleted
+  list, shifted right under the requirement, with an empty line before
+  "Traced From:". The commands (`misc/docs/Doxyfile.common`)
+  write an identifier in bold code font, in its color: an SRQ dark red,
+  an HLR dark green, an LLR magenta. `@hlrid` and `@llrid` also make the
+  identifier a named destination of the PDF; the lists link each
+  identifier by its prefix, an HLR or LLR to its place in the documents
+  of its component (the LLRs of an HLR in its SDD, the HLRs of an LLR in
+  its SRD) and an SRQ to the SRQ in its book (`JetOS_SRQs.pdf` or
   `Hypervisor_SRQs.pdf`). The `Traces To:` of an SRQ in `docs/SRQs`
   lists the identifiers of its HLRs, one per line, which the SRQ books
-  show one per line, in dark green, each a link to the HLR in the
-  function documentation (`kernel.pdf`, `boards.pdf`, `shared.pdf` or
-  `hypervisor.pdf`: `make` finds the document of each HLR from the C
+  show one per line, in dark green, each a link to the HLR in the SRD of
+  its component (`kernel_SRD.pdf`, `boards_SRD.pdf`, `shared_SRD.pdf` or
+  `hypervisor_SRD.pdf`: `make` finds the document of each HLR from the C
   file that defines it, see `misc/docs/srqs.xsl`); the identifiers in
-  the titles of the SRQs (`<phrase role="srq">`) are dark red. The
-  links between documents name a file in the same directory, so they
-  work while the PDFs stay together in `docs/`, in a viewer that follows
+  the titles of the SRQs (`<phrase role="srq">`) are dark red. The links
+  between documents name a file in the same directory, so they work
+  while the PDFs stay together in `docs/`, in a viewer that follows
   links to other files (Adobe Acrobat Reader, Okular, Evince). Every
   compiled function in `kernel`, `common` and `hypervisor` has both
   fields (`make docs-trace` checks it); a function that is not compiled

@@ -23,18 +23,29 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/syspart.pdf, the documentation of the functions and
-# types of the system partitions' code (syspart/: drivers and network
-# components), built by `make docs` or `make docs-syspart`. The shared settings
-# are in misc/docs/Doxyfile.common, which also explains the input.
+# The configuration of docs/syspart_SDD.pdf, the Software Design Document of
+# the system partitions' code (syspart/: drivers and network components): its
+# functions without their high level requirements, its types and its macros,
+# built by `make docs`, `make docs-syspart_SDD` or `make docs-syspart`. The
+# settings of an SDD are in misc/docs/Doxyfile.sdd, the shared ones in
+# misc/docs/Doxyfile.common, which also explains the input.
+#
+# Modified by Kirill Brazhnikov, 2026-12-05: renamed from
+# misc/docs/Doxyfile.syspart; docs/syspart.pdf is split into syspart_SRD.pdf,
+# the description, the parameters and the high level requirements of the
+# functions (misc/docs/Doxyfile.syspart_SRD), and syspart_SDD.pdf, everything
+# but the high level requirements.
 
-@INCLUDE               = misc/docs/Doxyfile.common
+@INCLUDE               = misc/docs/Doxyfile.sdd
 
-PROJECT_NAME           = "JetOS syspart"
+PROJECT_NAME           = "JetOS syspart Software Design Document"
 PROJECT_BRIEF          = "Functions and data types"
-OUTPUT_DIRECTORY       = build/docs/syspart
-WARN_LOGFILE           = build/docs/syspart/warnings.log
+OUTPUT_DIRECTORY       = build/docs/syspart_SDD
+WARN_LOGFILE           = build/docs/syspart_SDD/warnings.log
 
 # The C files and headers of syspart/, and the groups of the types and
 # macros.
 INPUT                  = syspart misc/docs/groups.dox
+
+# The HLRs that the LLRs are traced from are in docs/syspart_SRD.pdf.
+EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{syspart_SRD.pdf}"

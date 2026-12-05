@@ -45,6 +45,9 @@
   documents (jetos.hlrdocs) is written by misc/docs/trace.py; the field
   Traceability of a requirement is called Traces To:; the identifiers of the
   HLRs start with HLRQ_.
+
+  Modified by Kirill Brazhnikov, 2026-12-05: the HLRs of each component are
+  in its Software Requirements Document, <component>_SRD.pdf.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 version="1.0">
@@ -87,8 +90,9 @@
   </xsl:template>
   <!-- The list of the HLRs and their documents, written by make (the
        absolute path of build/docs/<book>/hlrdocs.xml):
-       <hlrs><h id="HLRQ_..." d="kernel"/>...</hlrs>, d being kernel,
-       boards, shared or hypervisor. -->
+       <hlrs><h id="HLRQ_..." d="kernel_SRD"/>...</hlrs>, d being kernel,
+       boards, shared or hypervisor followed by _SRD (the document,
+       without .pdf). -->
   <xsl:param name="jetos.hlrdocs"/>
   <xsl:variable name="jetos.hlrs"
                 select="document($jetos.hlrdocs)/hlrs/h"/>

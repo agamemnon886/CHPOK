@@ -1,0 +1,73 @@
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The settings shared by the Software Requirements Documents (SRD) of the
+# components, docs/<component>_SRD.pdf: the description, the parameters
+# and the high level requirements (HLRs) of the functions, without their
+# design. The SRD of a component has a configuration of its own,
+# misc/docs/Doxyfile.<component>_SRD, which includes this file and gives
+# its name, its input, its output directory and the document of its low
+# level requirements (\jetosllrpdf: its SDD, see misc/docs/Doxyfile.sdd).
+# The other settings are in misc/docs/Doxyfile.common.
+#
+# The SRD and the SDD are made from the same headers: only the fields
+# differ. Doxygen leaves out the text from \internal up to \endinternal,
+# or up to the end of the comment (INTERNAL_DOCS = NO, Doxygen's
+# default), and an \internal in that text is left out with it. So, in a
+# function header (README.md, "Function documentation"), the fields
+# Description: and Parameters: are as in Doxyfile.common; @return,
+# @globals and @locals start the text left out (the return value and the
+# global and local variables; the alias return replaces Doxygen's own
+# command); @hlr ends it and starts the field High Level Requirements: as
+# in Doxyfile.common, whose HLRs have no bullets and start where the text
+# of the other fields does (\jetosplainreqs, in Doxyfile.common), their
+# trace lists shifted right, with an empty line before Traced From:
+# (traced_from, traces_to: \jetostrace, in Doxyfile.common); and @llr
+# starts the text left out up to the end of the header (the LLRs, the
+# design and the call graph).
+# The fields must be in their order (make docs-trace checks it). The
+# section of a function keeps its title and its signature, and the
+# section of a C file its description and the list of its functions. Only
+# the C files are read: the types and the macros, which are defined in
+# headers, are in the SDD. The headers of the few macros that a C file
+# defines (libm's k_tan.c) are left out whole (typename, macroname), as
+# the SRD has no group for them.
+
+@INCLUDE               = misc/docs/Doxyfile.common
+
+ALIASES += "return=\internal"
+ALIASES += "globals=\internal"
+ALIASES += "locals=\internal"
+ALIASES += "hlr=\endinternal\par High Level Requirements:^^"
+ALIASES += "llr=\internal"
+ALIASES += "typename=\internal"
+ALIASES += "macroname=\internal"
+ALIASES += "traced_from{1;}=\latexonly\jetostrace \
+    {\vskip-\parskip \vskip\baselineskip}{Traced From:}{\1}\endlatexonly"
+ALIASES += "traces_to{1;}=\latexonly\jetostrace{}{Traces To:}{\1} \
+    \endlatexonly"
+FILE_PATTERNS          = *.c
+EXTRA_PACKAGES += "{xcolor}\renewcommand*{\jetosplainreqs} \
+    {High Level Requirements:}"
