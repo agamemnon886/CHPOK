@@ -18,47 +18,44 @@
  * and its functions.
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
- * Modified by Kirill Brazhnikov, 2026-11-19: the design of
- * pok_time_compute_deadline() is None.: it is compiled only with
- * POK_NEEDS_TIME, which no configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-11-19: the design of pok_time_get() is
+ * None.: it is compiled only with POK_NEEDS_FUNCTION_TIME_GET, which no
+ * configuration defines.
  * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
  * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * The file is moved from libpok/core/ to libpok/libcore/.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 /**
  * @file
- * pok_time_compute_deadline() of the old POK interface (not built: the
- * generated code configuration always has
- * POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE).
+ * pok_time_get() of the old POK interface.
  */
 
-#include <config.h>
+#include <core/dependencies.h>
 
-#ifndef POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE
+#if ( (! defined (POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE )) || ( defined (POK_NEEDS_FUNCTION_TIME_GET)))
 
-#ifdef POK_NEEDS_TIME
 #include <errno.h>
 #include <types.h>
 #include <core/time.h>
 
 /**
- * @funcname pok_time_compute_deadline
+ * @funcname pok_time_get
  *
  * @description
- * Computes a deadline from now: the current time plus a relative time.
+ * Stores the current time (old POK interface).
  *
  * @params
  * @table
- * @row{relative, const pok_time_t, [in] The relative time.}
- * @row{absolute, pok_time_t *, [out] Where the deadline is stored.}
+ * @row{ms, pok_time_t *, [out] Where the time is stored.}
  * @endtable
  *
- * @return POK_ERRNO_OK, or POK_ERRNO_TIME if the time can't be read.
+ * @return The result of pok_time_gettick().
  *
  * @globals
  * None.
@@ -76,18 +73,10 @@
  * @calls
  * - pok_time_gettick()
  */
-pok_ret_e pok_time_compute_deadline (const pok_time_t relative,
-    pok_time_t* absolute)
+pok_ret_e pok_time_get (pok_time_t* ms)
 {
-   if (pok_time_gettick (absolute) != POK_ERRNO_OK)
-   {
-      return (POK_ERRNO_TIME);
-   }
-   *absolute = *absolute + relative;
-   return POK_ERRNO_OK;
+   return (pok_time_gettick (ms));
 }
-
-#endif
 
 #endif /* POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE */
 

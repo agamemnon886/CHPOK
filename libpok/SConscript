@@ -2,6 +2,7 @@
 #
 # Institute for System Programming of the Russian Academy of Sciences
 # Copyright (C) 2016 ISPRAS
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -15,6 +16,9 @@
 #
 # See the GNU General Public License version 3 for more details.
 #
+# Modified by Kirill Brazhnikov, 2026-12-05: libpok/core is renamed
+# libpok/libcore.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('env')
@@ -27,14 +31,15 @@ Export('libpok_env')
 
 arch        =  SConscript('arch/SConscript')
 arinc653    =  SConscript('arinc653/SConscript')
-core        =  SConscript('core/SConscript')
+libcore     =  SConscript('libcore/SConscript')
 libc        =  SConscript('libc/SConscript')
 libm        =  SConscript('libm/SConscript')
 middleware  =  SConscript('middleware/SConscript')
 protocols   =  SConscript('protocols/SConscript')
 utils       =  SConscript('utils/SConscript')
 
-user_objects = [arch, arinc653, core, libc, libm, middleware, protocols, utils]
+user_objects = [arch, arinc653, libcore, libc, libm, middleware,
+    protocols, utils]
 
 libpok_env.StaticLibrary(target = 'pok',
     source = user_objects)

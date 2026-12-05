@@ -38,6 +38,7 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * The file is moved from libpok/core/ to libpok/libcore/.
  */
 
 /**
