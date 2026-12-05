@@ -24,8 +24,8 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of docs/libpok_SDD.pdf, the Software Design Document of
-# libpok, the library of the partitions (libpok/, with the third-party libm and
-# protocols): its functions without their high level requirements, its types
+# libpok, the library of the partitions (libpok/, with the third-party
+# libm): its functions without their high level requirements, its types
 # and its macros, built by `make docs`, `make docs-libpok_SDD` or `make
 # docs-libpok`. The settings of an SDD are in misc/docs/Doxyfile.sdd, the
 # shared ones in misc/docs/Doxyfile.common, which also explains the input.
@@ -37,7 +37,7 @@
 # misc/docs/Doxyfile.libpok; docs/libpok.pdf is split into libpok_SRD.pdf, the
 # description, the parameters and the high level requirements of the functions
 # (misc/docs/Doxyfile.libpok_SRD), and libpok_SDD.pdf, everything but the high
-# level requirements.
+# level requirements. libpok/protocols is removed.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 

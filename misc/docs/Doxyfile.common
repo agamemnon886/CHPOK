@@ -58,7 +58,9 @@
 # or an LLR is linked to another document if \jetoshlrpdf or \jetosllrpdf
 # names it (\jetoshlrlink, \jetosllrlink): the SRD and the SDD of a
 # component, which Doxyfile.srd and Doxyfile.sdd make from the same
-# headers.
+# headers. POK_NEEDS_PORTS_VIRTUAL and POK_NEEDS_PROTOCOLS* are no
+# longer predefined: only libpok/middleware and libpok/protocols, which
+# are removed, tested them.
 
 STRIP_FROM_PATH        = .
 TAB_SIZE               = 8
@@ -791,11 +793,6 @@ PREDEFINED             = __STDC__=1 \
                          POK_NEEDS_PCI \
                          POK_NEEDS_PORTS_QUEUEING \
                          POK_NEEDS_PORTS_SAMPLING \
-                         POK_NEEDS_PORTS_VIRTUAL \
-                         POK_NEEDS_PROTOCOLS \
-                         POK_NEEDS_PROTOCOLS_BLOWFISH \
-                         POK_NEEDS_PROTOCOLS_CAESAR \
-                         POK_NEEDS_PROTOCOLS_DES \
                          POK_NEEDS_SCHED \
                          POK_NEEDS_SCHED_STOP_SELF \
                          POK_NEEDS_SEMAPHORS \

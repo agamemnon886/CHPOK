@@ -24,13 +24,15 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of docs/libpok_SRD.pdf, the Software Requirements Document
-# of libpok, the library of the partitions (libpok/, with the third-party libm
-# and protocols): the description, the parameters and the high level
+# of libpok, the library of the partitions (libpok/, with the third-party
+# libm): the description, the parameters and the high level
 # requirements of its functions, built by `make docs`, `make docs-libpok_SRD`
 # or `make docs-libpok`. Its design, types and macros are in
 # docs/libpok_SDD.pdf (misc/docs/Doxyfile.libpok_SDD). The settings of an SRD
 # are in misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common,
 # which also explains the input.
+#
+# Modified by Kirill Brazhnikov, 2026-12-05: libpok/protocols is removed.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 

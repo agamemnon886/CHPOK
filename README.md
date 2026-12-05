@@ -700,10 +700,10 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     but its designs follow the same rule: its features are the list
     `LIBPOK_FEATURES` in the `Makefile` (those that
     `libpok/include/config.h` and `libpok/include/core/dependencies.h`
-    define), a libpok function that no configuration compiles (the
-    virtual ports, the protocols DES, Blowfish and Caesar, ...) has
-    `None.` in `@design`, and the libpok document shows only the code of
-    these features.
+    define), a libpok function that no configuration compiles
+    (`pok_arch_idle()`, `pok_time_compute_deadline()`, ...) has `None.`
+    in `@design`, and the libpok document shows only the code of these
+    features.
   - A loop is one LLR (its tests take no, one and several rounds); the
     branches inside it have theirs.
   - Code without branches is one LLR that states every call and every
@@ -774,8 +774,8 @@ reports the last two (for work in progress).
 ## Function documentation
 
 Every C function in `common`, `hypervisor`, `kernel`, `libpok` (with the
-third-party `libm` and `protocols`), `syspart` and the C templates of
-`misc` has a Doxygen header right before its definition, except the
+third-party `libm`), `syspart` and the C templates of `misc` has a
+Doxygen header right before its definition, except the
 `static inline` functions defined in headers, which have a plain comment
 and aren't documented. `make docs` turns
 the headers into two documents per component, its Software Requirements
@@ -1214,9 +1214,8 @@ The rules:
 
 ### Code layout
 
-The C code of `common`, `hypervisor`, `kernel`, `libpok` (with `libm` and
-`protocols`) and `syspart` is laid out so that each kind of definition has
-one place:
+The C code of `common`, `hypervisor`, `kernel`, `libpok` (with `libm`)
+and `syspart` is laid out so that each kind of definition has one place:
 
 - A C file holds `#include` lines, variable definitions (global and
   `static`), function definitions and `MISRA C:2025` deviation comments:

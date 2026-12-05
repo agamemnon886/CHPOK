@@ -30,6 +30,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * The declaration of strtoupper() is removed with libpok/utils, which
+ * defined it and which nothing used.
  */
 
 #ifndef POK_UTILS_H
@@ -77,10 +79,5 @@ static inline void* ALIGN_PTR(void* ptr, uintptr_t align)
  * @endtable
  */
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
-
-// TODO: this should be removed as it transforms possible read-only string.
-/** @prototypes */
-void strtoupper(char* s);
-/** @endprototypes */
 
 #endif

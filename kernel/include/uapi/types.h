@@ -41,6 +41,7 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * pok_size_t is no longer used: libpok/protocols is removed.
  */
 
 
@@ -123,8 +124,8 @@ typedef uint8_t pok_port_id_t;
  * @typename pok_size_t
  *
  * @description
- * A small size in bytes (at most 255), used by the encryption protocols of
- * libpok.
+ * A small size in bytes (at most 255). Not used: it was the size type of
+ * the encryption protocols of libpok, which are removed.
  */
 typedef uint8_t pok_size_t;
 
