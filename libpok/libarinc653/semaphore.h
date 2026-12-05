@@ -24,74 +24,59 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
+ * libpok/libarinc653/.
  */
 
-#ifndef LIBJET_ARINC_BUFFER_H
-#define LIBJET_ARINC_BUFFER_H
+#ifndef LIBJET_ARINC_SEMAPHORE_H
+#define LIBJET_ARINC_SEMAPHORE_H
 
 #include <config.h>
 
-#ifdef POK_NEEDS_ARINC653_BUFFER
+#ifdef POK_NEEDS_ARINC653_SEMAPHORE
 #include <arinc653/types.h>
-#include <arinc653/buffer.h>
+#include <arinc653/semaphore.h>
 #include <msection.h>
 #include <types.h>
 
 /**
- * @typename arinc_buffer_t
+ * @typename arinc_semaphore_t
  *
  * @description
- * A buffer of the partition (CREATE_BUFFER()): a ring of messages, in the
- * preallocated array arinc_buffers.
+ * A semaphore of the partition (CREATE_SEMAPHORE()), in the preallocated array
+ * arinc_semaphores.
  */
 typedef struct {
-    BUFFER_NAME_TYPE buffer_name; /**< The name of the buffer. */
-    
-    MESSAGE_SIZE_TYPE max_message_size; /**< The maximum size of a message. */
-    /**
-     * The capacity of the buffer, in messages.
-     */
-    MESSAGE_RANGE_TYPE max_nb_message;
-    MESSAGE_RANGE_TYPE nb_message; /**< The number of messages in the buffer. */
+    SEMAPHORE_NAME_TYPE semaphore_name; /**< The name of the semaphore. */
     
     /**
-     * The distance between two messages in messages: max_message_size, aligned
-     * for int32_t.
+     * The current value of the semaphore.
      */
-    MESSAGE_SIZE_TYPE message_stride;
-    
+    SEMAPHORE_VALUE_TYPE current_value;
     /**
-     * The messages (max_nb_message of message_stride bytes).
+     * The maximum value of the semaphore.
      */
-    char* messages;
-    /**
-     * The size of each message (max_nb_message entries).
-     */
-    MESSAGE_SIZE_TYPE* messages_size;
-    
-    /**
-     * The index of the oldest message in the ring.
-     */
-    MESSAGE_RANGE_TYPE base_offset;
-    
+    SEMAPHORE_VALUE_TYPE maximum_value;
+
     /**
      * The order of the waiting processes (FIFO or PRIORITY).
      */
     QUEUING_DISCIPLINE_TYPE discipline;
     
     /**
-     * Protects the buffer (a critical section of the partition's processes).
+     * Protects the semaphore (a critical section of the partition's processes).
      */
     msection_t section;
     /**
-     * The processes waiting to send or receive.
+     * The processes waiting for the semaphore.
      */
     msection_wq_t process_queue;
-} arinc_buffer_t;
+} arinc_semaphore_t;
 
-/* Preallocated array of buffers. */
-extern arinc_buffer_t* arinc_buffers;
+/* Preallocated array of semaphores. */
+extern arinc_semaphore_t* arinc_semaphores;
 
-#endif /* POK_NEEDS_ARINC653_BUFFER */
+#endif /* POK_NEEDS_ARINC653_SEMAPHORE */
 
-#endif /* LIBJET_ARINC_BUFFER_H */
+#endif /* LIBJET_ARINC_SEMAPHORE_H */

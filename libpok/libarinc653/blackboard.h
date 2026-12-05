@@ -24,41 +24,48 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
+ * libpok/libarinc653/.
  */
 
-#ifndef LIBJET_ARINC_EVENT_H
-#define LIBJET_ARINC_EVENT_H
+#ifndef LIBJET_ARINC_BLACKBOARD_H
+#define LIBJET_ARINC_BLACKBOARD_H
 
 #include <config.h>
 
-#ifdef POK_NEEDS_ARINC653_EVENT
+#ifdef POK_NEEDS_ARINC653_BLACKBOARD
 #include <arinc653/types.h>
-#include <arinc653/event.h>
+#include <arinc653/blackboard.h>
 #include <msection.h>
 #include <types.h>
 
 /**
- * @typename arinc_event_t
+ * @typename arinc_blackboard_t
  *
  * @description
- * An event of the partition (CREATE_EVENT()), in the preallocated array
- * arinc_events.
+ * A blackboard of the partition (CREATE_BLACKBOARD()), in the preallocated
+ * array arinc_blackboards.
  */
 typedef struct {
-    EVENT_NAME_TYPE event_name; /**< The name of the event. */
+    BLACKBOARD_NAME_TYPE blackboard_name; /**< The name of the blackboard. */
     
-    EVENT_STATE_TYPE event_state; /**< The state of the event (UP or DOWN). */
+    MESSAGE_SIZE_TYPE max_message_size; /**< The maximum size of a message. */
+    
+    char* message; /**< The message displayed (max_message_size bytes). */
+    MESSAGE_SIZE_TYPE message_size; /**< 0 means absent of the message. */
     
     /**
-     * Protects the event (a critical section of the partition's processes).
+     * Protects the blackboard (a critical section of the partition's
+     * processes).
      */
     msection_t section;
-    msection_wq_t process_queue; /**< The processes waiting for the event. */
-} arinc_event_t;
+    msection_wq_t process_queue; /**< The processes waiting for a message. */
+} arinc_blackboard_t;
 
-/* Preallocated array of buffers. */
-extern arinc_event_t* arinc_events;
+/* Preallocated array of blackboards. */
+extern arinc_blackboard_t* arinc_blackboards;
 
-#endif /* POK_NEEDS_ARINC653_EVENT */
+#endif /* POK_NEEDS_ARINC653_BLACKBOARD */
 
-#endif /* LIBJET_ARINC_EVENT_H */
+#endif /* LIBJET_ARINC_BLACKBOARD_H */

@@ -26,6 +26,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
+ * libpok/libarinc653/.
  */
 
 #ifndef LIBJET_ARINC_ALLOC_H

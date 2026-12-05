@@ -24,56 +24,44 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
+ * libpok/libarinc653/.
  */
 
-#ifndef LIBJET_ARINC_SEMAPHORE_H
-#define LIBJET_ARINC_SEMAPHORE_H
+#ifndef LIBJET_ARINC_EVENT_H
+#define LIBJET_ARINC_EVENT_H
 
 #include <config.h>
 
-#ifdef POK_NEEDS_ARINC653_SEMAPHORE
+#ifdef POK_NEEDS_ARINC653_EVENT
 #include <arinc653/types.h>
-#include <arinc653/semaphore.h>
+#include <arinc653/event.h>
 #include <msection.h>
 #include <types.h>
 
 /**
- * @typename arinc_semaphore_t
+ * @typename arinc_event_t
  *
  * @description
- * A semaphore of the partition (CREATE_SEMAPHORE()), in the preallocated array
- * arinc_semaphores.
+ * An event of the partition (CREATE_EVENT()), in the preallocated array
+ * arinc_events.
  */
 typedef struct {
-    SEMAPHORE_NAME_TYPE semaphore_name; /**< The name of the semaphore. */
+    EVENT_NAME_TYPE event_name; /**< The name of the event. */
+    
+    EVENT_STATE_TYPE event_state; /**< The state of the event (UP or DOWN). */
     
     /**
-     * The current value of the semaphore.
-     */
-    SEMAPHORE_VALUE_TYPE current_value;
-    /**
-     * The maximum value of the semaphore.
-     */
-    SEMAPHORE_VALUE_TYPE maximum_value;
-
-    /**
-     * The order of the waiting processes (FIFO or PRIORITY).
-     */
-    QUEUING_DISCIPLINE_TYPE discipline;
-    
-    /**
-     * Protects the semaphore (a critical section of the partition's processes).
+     * Protects the event (a critical section of the partition's processes).
      */
     msection_t section;
-    /**
-     * The processes waiting for the semaphore.
-     */
-    msection_wq_t process_queue;
-} arinc_semaphore_t;
+    msection_wq_t process_queue; /**< The processes waiting for the event. */
+} arinc_event_t;
 
-/* Preallocated array of semaphores. */
-extern arinc_semaphore_t* arinc_semaphores;
+/* Preallocated array of buffers. */
+extern arinc_event_t* arinc_events;
 
-#endif /* POK_NEEDS_ARINC653_SEMAPHORE */
+#endif /* POK_NEEDS_ARINC653_EVENT */
 
-#endif /* LIBJET_ARINC_SEMAPHORE_H */
+#endif /* LIBJET_ARINC_EVENT_H */

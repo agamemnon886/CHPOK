@@ -22,6 +22,9 @@
 # no configuration built, are removed, and libpok/utils (hexdump(),
 # strtoupper()), which nothing called.
 #
+# Modified by Kirill Brazhnikov, 2026-12-06: libpok/arinc653 is renamed
+# libpok/libarinc653.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('env')
@@ -33,12 +36,12 @@ libpok_env['CPPPATH'] = libpok_env['LIBPOK_CPPPATH']
 Export('libpok_env')
 
 arch        =  SConscript('arch/SConscript')
-arinc653    =  SConscript('arinc653/SConscript')
+libarinc653 =  SConscript('libarinc653/SConscript')
 libcore     =  SConscript('libcore/SConscript')
 libc        =  SConscript('libc/SConscript')
 libm        =  SConscript('libm/SConscript')
 
-user_objects = [arch, arinc653, libcore, libc, libm]
+user_objects = [arch, libarinc653, libcore, libc, libm]
 
 libpok_env.StaticLibrary(target = 'pok',
     source = user_objects)

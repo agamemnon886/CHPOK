@@ -23,6 +23,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
+ * libpok/libarinc653/.
  */
 
 #ifndef LIBJET_ARINC_PROCESS_QUEUE_H
