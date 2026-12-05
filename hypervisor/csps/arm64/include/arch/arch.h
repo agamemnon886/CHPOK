@@ -36,6 +36,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * hypervisor/arch/arm64/include/arch/arch.h (the code of the processor
  * architecture is in hypervisor/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef HV_ARCH_ARCH_H
@@ -55,7 +61,7 @@ typedef struct {
 } hv_guest_regs_t;
 
 /**
- * @typename `hv_vgicd_t`
+ * @typename hv_vgicd_t
  *
  * @description
  * Emulated GICv2 distributor of a VM: interrupts 0-31 (one CPU).
@@ -68,7 +74,7 @@ typedef struct {
 } hv_vgicd_t;
 
 /**
- * @typename `hv_vuart_t`
+ * @typename hv_vuart_t
  *
  * @description
  * Emulated PL011 of a VM (unless passed through).
@@ -85,7 +91,7 @@ typedef struct {
 } hv_vuart_t;
 
 /**
- * @macroname `HV_MMIO_GICD`
+ * @macroname HV_MMIO_GICD
  *
  * @description
  * The index of the page of the GIC distributor of the guest (the emulated
@@ -94,7 +100,7 @@ typedef struct {
 #define HV_MMIO_GICD        0U
 
 /**
- * @macroname `HV_MMIO_UART0`
+ * @macroname HV_MMIO_UART0
  *
  * @description
  * The index of the page of the first PL011 of the guest.
@@ -102,7 +108,7 @@ typedef struct {
 #define HV_MMIO_UART0       1U
 
 /**
- * @macroname `HV_MMIO_UART1`
+ * @macroname HV_MMIO_UART1
  *
  * @description
  * The index of the page of the second PL011 of the guest.
@@ -110,7 +116,7 @@ typedef struct {
 #define HV_MMIO_UART1       2U
 
 /**
- * @macroname `HV_MMIO_RTC`
+ * @macroname HV_MMIO_RTC
  *
  * @description
  * The index of the page of the PL031 of the guest.
@@ -118,7 +124,7 @@ typedef struct {
 #define HV_MMIO_RTC         3U
 
 /**
- * @macroname `HV_MMIO_DEVICES`
+ * @macroname HV_MMIO_DEVICES
  *
  * @description
  * The number of the emulated device pages.
@@ -126,7 +132,7 @@ typedef struct {
 #define HV_MMIO_DEVICES     4U
 
 /**
- * @macroname `HV_MMIO_LOG_SIZE`
+ * @macroname HV_MMIO_LOG_SIZE
  *
  * @description
  * The number of bytes of the log of a device page: one bit per 32-bit register

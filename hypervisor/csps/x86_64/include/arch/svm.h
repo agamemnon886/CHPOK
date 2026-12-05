@@ -37,6 +37,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * hypervisor/arch/x86_64/include/arch/svm.h (the code of the processor
  * architecture is in hypervisor/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /*
@@ -51,7 +58,7 @@
 #include <stdint.h>
 
 /**
- * @macroname `VMCB_SIZE`
+ * @macroname VMCB_SIZE
  *
  * @description
  * The size of a VMCB, in bytes (one page).
@@ -65,7 +72,7 @@
  */
 
 /**
- * @macroname `SVM_INTERCEPT_INTR`
+ * @macroname SVM_INTERCEPT_INTR
  *
  * @description
  * Intercept physical interrupts.
@@ -73,7 +80,7 @@
 #define SVM_INTERCEPT_INTR      ((uint32_t) 1U << 0)
 
 /**
- * @macroname `SVM_INTERCEPT_CPUID`
+ * @macroname SVM_INTERCEPT_CPUID
  *
  * @description
  * Intercept the CPUID instruction.
@@ -81,7 +88,7 @@
 #define SVM_INTERCEPT_CPUID     ((uint32_t) 1U << 18)
 
 /**
- * @macroname `SVM_INTERCEPT_HLT`
+ * @macroname SVM_INTERCEPT_HLT
  *
  * @description
  * Intercept the HLT instruction.
@@ -89,7 +96,7 @@
 #define SVM_INTERCEPT_HLT       ((uint32_t) 1U << 24)
 
 /**
- * @macroname `SVM_INTERCEPT_INVLPGA`
+ * @macroname SVM_INTERCEPT_INVLPGA
  *
  * @description
  * Intercept the INVLPGA instruction.
@@ -97,7 +104,7 @@
 #define SVM_INTERCEPT_INVLPGA   ((uint32_t) 1U << 26)
 
 /**
- * @macroname `SVM_INTERCEPT_IOIO`
+ * @macroname SVM_INTERCEPT_IOIO
  *
  * @description
  * Intercept the IN and OUT instructions (those on the ports of the I/O
@@ -106,7 +113,7 @@
 #define SVM_INTERCEPT_IOIO      ((uint32_t) 1U << 27)
 
 /**
- * @macroname `SVM_INTERCEPT_MSR`
+ * @macroname SVM_INTERCEPT_MSR
  *
  * @description
  * Intercept the RDMSR and WRMSR instructions (those on the MSRs of the MSR
@@ -115,7 +122,7 @@
 #define SVM_INTERCEPT_MSR       ((uint32_t) 1U << 28)
 
 /**
- * @macroname `SVM_INTERCEPT_SHUTDOWN`
+ * @macroname SVM_INTERCEPT_SHUTDOWN
  *
  * @description
  * Intercept the shutdown (triple fault) event.
@@ -131,7 +138,7 @@
  */
 
 /**
- * @macroname `SVM_INTERCEPT_VMRUN`
+ * @macroname SVM_INTERCEPT_VMRUN
  *
  * @description
  * Intercept the VMRUN instruction.
@@ -139,7 +146,7 @@
 #define SVM_INTERCEPT_VMRUN     ((uint32_t) 1U << 0)
 
 /**
- * @macroname `SVM_INTERCEPT_VMMCALL`
+ * @macroname SVM_INTERCEPT_VMMCALL
  *
  * @description
  * Intercept the VMMCALL instruction.
@@ -147,7 +154,7 @@
 #define SVM_INTERCEPT_VMMCALL   ((uint32_t) 1U << 1)
 
 /**
- * @macroname `SVM_INTERCEPT_VMLOAD`
+ * @macroname SVM_INTERCEPT_VMLOAD
  *
  * @description
  * Intercept the VMLOAD instruction.
@@ -155,7 +162,7 @@
 #define SVM_INTERCEPT_VMLOAD    ((uint32_t) 1U << 2)
 
 /**
- * @macroname `SVM_INTERCEPT_VMSAVE`
+ * @macroname SVM_INTERCEPT_VMSAVE
  *
  * @description
  * Intercept the VMSAVE instruction.
@@ -163,7 +170,7 @@
 #define SVM_INTERCEPT_VMSAVE    ((uint32_t) 1U << 3)
 
 /**
- * @macroname `SVM_INTERCEPT_STGI`
+ * @macroname SVM_INTERCEPT_STGI
  *
  * @description
  * Intercept the STGI instruction.
@@ -171,7 +178,7 @@
 #define SVM_INTERCEPT_STGI      ((uint32_t) 1U << 4)
 
 /**
- * @macroname `SVM_INTERCEPT_CLGI`
+ * @macroname SVM_INTERCEPT_CLGI
  *
  * @description
  * Intercept the CLGI instruction.
@@ -179,7 +186,7 @@
 #define SVM_INTERCEPT_CLGI      ((uint32_t) 1U << 5)
 
 /**
- * @macroname `SVM_INTERCEPT_SKINIT`
+ * @macroname SVM_INTERCEPT_SKINIT
  *
  * @description
  * Intercept the SKINIT instruction.
@@ -187,7 +194,7 @@
 #define SVM_INTERCEPT_SKINIT    ((uint32_t) 1U << 6)
 
 /**
- * @macroname `SVM_INTERCEPT_MONITOR`
+ * @macroname SVM_INTERCEPT_MONITOR
  *
  * @description
  * Intercept the MONITOR instruction.
@@ -195,7 +202,7 @@
 #define SVM_INTERCEPT_MONITOR   ((uint32_t) 1U << 10)
 
 /**
- * @macroname `SVM_INTERCEPT_MWAIT`
+ * @macroname SVM_INTERCEPT_MWAIT
  *
  * @description
  * Intercept the MWAIT instruction.
@@ -205,7 +212,7 @@
 /** @} */
 
 /**
- * @macroname `SVM_INT_CTL_V_IRQ`
+ * @macroname SVM_INT_CTL_V_IRQ
  *
  * @description
  * The bit of int_ctl that raises a virtual interrupt.
@@ -213,7 +220,7 @@
 #define SVM_INT_CTL_V_IRQ           ((uint32_t) 1U << 8)
 
 /**
- * @macroname `SVM_INT_CTL_V_INTR_PRIO`
+ * @macroname SVM_INT_CTL_V_INTR_PRIO
  *
  * @description
  * The priority field of the virtual interrupt.
@@ -221,7 +228,7 @@
 #define SVM_INT_CTL_V_INTR_PRIO     ((uint32_t) 0xFU << 16)
 
 /**
- * @macroname `SVM_INT_CTL_V_IGN_TPR`
+ * @macroname SVM_INT_CTL_V_IGN_TPR
  *
  * @description
  * The virtual interrupt ignores the task priority register.
@@ -229,7 +236,7 @@
 #define SVM_INT_CTL_V_IGN_TPR       ((uint32_t) 1U << 20)
 
 /**
- * @macroname `SVM_INT_CTL_V_INTR_MASKING`
+ * @macroname SVM_INT_CTL_V_INTR_MASKING
  *
  * @description
  * The guest's interrupt flag masks the physical interrupts too (virtualized).
@@ -237,7 +244,7 @@
 #define SVM_INT_CTL_V_INTR_MASKING  ((uint32_t) 1U << 24)
 
 /**
- * @macroname `SVM_INT_STATE_SHADOW`
+ * @macroname SVM_INT_STATE_SHADOW
  *
  * @description
  * The bit of int_state that tells the guest is in an interrupt shadow.
@@ -245,7 +252,7 @@
 #define SVM_INT_STATE_SHADOW        ((uint32_t) 1U << 0)
 
 /**
- * @macroname `SVM_TLB_DO_NOTHING`
+ * @macroname SVM_TLB_DO_NOTHING
  *
  * @description
  * Do not flush the TLB at the next VMRUN.
@@ -253,7 +260,7 @@
 #define SVM_TLB_DO_NOTHING      0U
 
 /**
- * @macroname `SVM_TLB_FLUSH_ALL`
+ * @macroname SVM_TLB_FLUSH_ALL
  *
  * @description
  * Flush the TLB entries of all the address spaces at the next VMRUN.
@@ -261,7 +268,7 @@
 #define SVM_TLB_FLUSH_ALL       1U
 
 /**
- * @macroname `SVM_NESTED_NP_ENABLE`
+ * @macroname SVM_NESTED_NP_ENABLE
  *
  * @description
  * The bit of nested_ctl that enables nested paging.
@@ -269,7 +276,7 @@
 #define SVM_NESTED_NP_ENABLE    1U
 
 /**
- * @macroname `SVM_EVENT_VALID`
+ * @macroname SVM_EVENT_VALID
  *
  * @description
  * The bit of event_inj that makes the event valid.
@@ -277,7 +284,7 @@
 #define SVM_EVENT_VALID         (1UL << 31)
 
 /**
- * @macroname `SVM_EVENT_TYPE_EXCEPT`
+ * @macroname SVM_EVENT_TYPE_EXCEPT
  *
  * @description
  * The type of an event to inject: an exception.
@@ -291,7 +298,7 @@
  */
 
 /**
- * @macroname `SVM_EXIT_EXCP_BASE`
+ * @macroname SVM_EXIT_EXCP_BASE
  *
  * @description
  * The exit code of the exception 0 (the vector is added to it).
@@ -299,7 +306,7 @@
 #define SVM_EXIT_EXCP_BASE      0x040U
 
 /**
- * @macroname `SVM_EXIT_INTR`
+ * @macroname SVM_EXIT_INTR
  *
  * @description
  * The exit code of a physical interrupt.
@@ -307,7 +314,7 @@
 #define SVM_EXIT_INTR           0x060U
 
 /**
- * @macroname `SVM_EXIT_NMI`
+ * @macroname SVM_EXIT_NMI
  *
  * @description
  * The exit code of a non-maskable interrupt.
@@ -315,7 +322,7 @@
 #define SVM_EXIT_NMI            0x061U
 
 /**
- * @macroname `SVM_EXIT_CPUID`
+ * @macroname SVM_EXIT_CPUID
  *
  * @description
  * The exit code of the CPUID instruction.
@@ -323,7 +330,7 @@
 #define SVM_EXIT_CPUID          0x072U
 
 /**
- * @macroname `SVM_EXIT_HLT`
+ * @macroname SVM_EXIT_HLT
  *
  * @description
  * The exit code of the HLT instruction.
@@ -331,7 +338,7 @@
 #define SVM_EXIT_HLT            0x078U
 
 /**
- * @macroname `SVM_EXIT_INVLPGA`
+ * @macroname SVM_EXIT_INVLPGA
  *
  * @description
  * The exit code of the INVLPGA instruction.
@@ -339,7 +346,7 @@
 #define SVM_EXIT_INVLPGA        0x07AU
 
 /**
- * @macroname `SVM_EXIT_IOIO`
+ * @macroname SVM_EXIT_IOIO
  *
  * @description
  * The exit code of an IN or OUT instruction.
@@ -347,7 +354,7 @@
 #define SVM_EXIT_IOIO           0x07BU
 
 /**
- * @macroname `SVM_EXIT_MSR`
+ * @macroname SVM_EXIT_MSR
  *
  * @description
  * The exit code of an RDMSR or WRMSR instruction.
@@ -355,7 +362,7 @@
 #define SVM_EXIT_MSR            0x07CU
 
 /**
- * @macroname `SVM_EXIT_SHUTDOWN`
+ * @macroname SVM_EXIT_SHUTDOWN
  *
  * @description
  * The exit code of a shutdown (triple fault).
@@ -363,7 +370,7 @@
 #define SVM_EXIT_SHUTDOWN       0x07FU
 
 /**
- * @macroname `SVM_EXIT_VMRUN`
+ * @macroname SVM_EXIT_VMRUN
  *
  * @description
  * The exit code of the VMRUN instruction.
@@ -371,7 +378,7 @@
 #define SVM_EXIT_VMRUN          0x080U
 
 /**
- * @macroname `SVM_EXIT_VMMCALL`
+ * @macroname SVM_EXIT_VMMCALL
  *
  * @description
  * The exit code of the VMMCALL instruction.
@@ -379,7 +386,7 @@
 #define SVM_EXIT_VMMCALL        0x081U
 
 /**
- * @macroname `SVM_EXIT_VMLOAD`
+ * @macroname SVM_EXIT_VMLOAD
  *
  * @description
  * The exit code of the VMLOAD instruction.
@@ -387,7 +394,7 @@
 #define SVM_EXIT_VMLOAD         0x082U
 
 /**
- * @macroname `SVM_EXIT_VMSAVE`
+ * @macroname SVM_EXIT_VMSAVE
  *
  * @description
  * The exit code of the VMSAVE instruction.
@@ -395,7 +402,7 @@
 #define SVM_EXIT_VMSAVE         0x083U
 
 /**
- * @macroname `SVM_EXIT_STGI`
+ * @macroname SVM_EXIT_STGI
  *
  * @description
  * The exit code of the STGI instruction.
@@ -403,7 +410,7 @@
 #define SVM_EXIT_STGI           0x084U
 
 /**
- * @macroname `SVM_EXIT_CLGI`
+ * @macroname SVM_EXIT_CLGI
  *
  * @description
  * The exit code of the CLGI instruction.
@@ -411,7 +418,7 @@
 #define SVM_EXIT_CLGI           0x085U
 
 /**
- * @macroname `SVM_EXIT_SKINIT`
+ * @macroname SVM_EXIT_SKINIT
  *
  * @description
  * The exit code of the SKINIT instruction.
@@ -419,7 +426,7 @@
 #define SVM_EXIT_SKINIT         0x086U
 
 /**
- * @macroname `SVM_EXIT_MONITOR`
+ * @macroname SVM_EXIT_MONITOR
  *
  * @description
  * The exit code of the MONITOR instruction.
@@ -427,7 +434,7 @@
 #define SVM_EXIT_MONITOR        0x08AU
 
 /**
- * @macroname `SVM_EXIT_MWAIT`
+ * @macroname SVM_EXIT_MWAIT
  *
  * @description
  * The exit code of the MWAIT instruction.
@@ -435,7 +442,7 @@
 #define SVM_EXIT_MWAIT          0x08BU
 
 /**
- * @macroname `SVM_EXIT_NPF`
+ * @macroname SVM_EXIT_NPF
  *
  * @description
  * The exit code of a nested page fault.
@@ -443,7 +450,7 @@
 #define SVM_EXIT_NPF            0x400U
 
 /**
- * @macroname `SVM_EXIT_INVALID`
+ * @macroname SVM_EXIT_INVALID
  *
  * @description
  * The exit code of an invalid VMCB (VMRUN failed).
@@ -459,7 +466,7 @@
  */
 
 /**
- * @macroname `SVM_IOIO_IN`
+ * @macroname SVM_IOIO_IN
  *
  * @description
  * The access is an IN; otherwise it is an OUT.
@@ -467,7 +474,7 @@
 #define SVM_IOIO_IN             (1UL << 0)
 
 /**
- * @macroname `SVM_IOIO_STR`
+ * @macroname SVM_IOIO_STR
  *
  * @description
  * The instruction is a string instruction (INS or OUTS).
@@ -475,7 +482,7 @@
 #define SVM_IOIO_STR            (1UL << 2)
 
 /**
- * @macroname `SVM_IOIO_REP`
+ * @macroname SVM_IOIO_REP
  *
  * @description
  * The instruction has a REP prefix.
@@ -483,7 +490,7 @@
 #define SVM_IOIO_REP            (1UL << 3)
 
 /**
- * @macroname `SVM_IOIO_SZ8`
+ * @macroname SVM_IOIO_SZ8
  *
  * @description
  * The access is 8 bits wide.
@@ -491,7 +498,7 @@
 #define SVM_IOIO_SZ8            (1UL << 4)
 
 /**
- * @macroname `SVM_IOIO_SZ16`
+ * @macroname SVM_IOIO_SZ16
  *
  * @description
  * The access is 16 bits wide.
@@ -499,7 +506,7 @@
 #define SVM_IOIO_SZ16           (1UL << 5)
 
 /**
- * @macroname `SVM_IOIO_SZ32`
+ * @macroname SVM_IOIO_SZ32
  *
  * @description
  * The access is 32 bits wide.
@@ -507,7 +514,7 @@
 #define SVM_IOIO_SZ32           (1UL << 6)
 
 /**
- * @macroname `SVM_IOIO_PORT_SHIFT`
+ * @macroname SVM_IOIO_PORT_SHIFT
  *
  * @description
  * The position of the port number in EXITINFO1.
@@ -517,7 +524,7 @@
 /** @} */
 
 /**
- * @macroname `SVM_IOPM_SIZE`
+ * @macroname SVM_IOPM_SIZE
  *
  * @description
  * The size of the I/O permission map, in bytes (12 KiB).
@@ -525,7 +532,7 @@
 #define SVM_IOPM_SIZE           0x3000U
 
 /**
- * @macroname `SVM_MSRPM_SIZE`
+ * @macroname SVM_MSRPM_SIZE
  *
  * @description
  * The size of the MSR permission map, in bytes (8 KiB).
@@ -533,7 +540,7 @@
 #define SVM_MSRPM_SIZE          0x2000U
 
 /**
- * @typename `vmcb_segment_t`
+ * @typename vmcb_segment_t
  *
  * @description
  * Segment register in the save area.
@@ -546,7 +553,7 @@ typedef struct {
 } vmcb_segment_t;
 
 /**
- * @typename `vmcb_control_t`
+ * @typename vmcb_control_t
  *
  * @description
  * Control area: VMCB offsets 0x000-0x3FF.
@@ -683,7 +690,7 @@ typedef struct {
 } vmcb_control_t;
 
 /**
- * @typename `vmcb_save_t`
+ * @typename vmcb_save_t
  *
  * @description
  * State save area: VMCB offsets 0x400-0xFFF. The comments give the VMCB
@@ -732,7 +739,7 @@ typedef struct {
 } vmcb_save_t;
 
 /**
- * @typename `vmcb_t`
+ * @typename vmcb_t
  *
  * @description
  * A VMCB, the virtual machine control block: the control area and the state
@@ -744,7 +751,7 @@ typedef struct {
 } vmcb_t;
 
 /**
- * @typename `hv_guest_regs_t`
+ * @typename hv_guest_regs_t
  *
  * @description
  * The general-purpose registers of a guest that the hypervisor keeps while it
@@ -778,7 +785,7 @@ typedef struct {
  */
 
 /**
- * @macroname `CPUID_EXT_FEATURES`
+ * @macroname CPUID_EXT_FEATURES
  *
  * @description
  * The CPUID function that reports the extended features (SVM, SKINIT).
@@ -786,7 +793,7 @@ typedef struct {
 #define CPUID_EXT_FEATURES      0x80000001U
 
 /**
- * @macroname `CPUID_EXT_ECX_SVM`
+ * @macroname CPUID_EXT_ECX_SVM
  *
  * @description
  * The SVM bit of ECX of CPUID function 0x80000001.
@@ -794,7 +801,7 @@ typedef struct {
 #define CPUID_EXT_ECX_SVM       ((uint32_t) 1U << 2)
 
 /**
- * @macroname `CPUID_SVM_FEATURES`
+ * @macroname CPUID_SVM_FEATURES
  *
  * @description
  * The CPUID function that reports the SVM features.
@@ -802,7 +809,7 @@ typedef struct {
 #define CPUID_SVM_FEATURES      0x8000000AU
 
 /**
- * @macroname `CPUID_SVM_EDX_NPT`
+ * @macroname CPUID_SVM_EDX_NPT
  *
  * @description
  * The nested paging bit of EDX of the SVM features function.
@@ -810,7 +817,7 @@ typedef struct {
 #define CPUID_SVM_EDX_NPT       ((uint32_t) 1U << 0)
 
 /**
- * @macroname `CPUID_1_ECX_MONITOR`
+ * @macroname CPUID_1_ECX_MONITOR
  *
  * @description
  * The MONITOR/MWAIT bit of ECX of CPUID function 1.
@@ -818,7 +825,7 @@ typedef struct {
 #define CPUID_1_ECX_MONITOR     ((uint32_t) 1U << 3)
 
 /**
- * @macroname `CPUID_1_ECX_VMX`
+ * @macroname CPUID_1_ECX_VMX
  *
  * @description
  * The VMX bit of ECX of CPUID function 1.
@@ -826,7 +833,7 @@ typedef struct {
 #define CPUID_1_ECX_VMX         ((uint32_t) 1U << 5)
 
 /**
- * @macroname `CPUID_1_ECX_X2APIC`
+ * @macroname CPUID_1_ECX_X2APIC
  *
  * @description
  * The x2APIC bit of ECX of CPUID function 1.
@@ -834,7 +841,7 @@ typedef struct {
 #define CPUID_1_ECX_X2APIC      ((uint32_t) 1U << 21)
 
 /**
- * @macroname `CPUID_1_ECX_DEADLINE`
+ * @macroname CPUID_1_ECX_DEADLINE
  *
  * @description
  * The TSC deadline timer bit of ECX of CPUID function 1.
@@ -842,7 +849,7 @@ typedef struct {
 #define CPUID_1_ECX_DEADLINE    ((uint32_t) 1U << 24)
 
 /**
- * @macroname `CPUID_1_ECX_HYPERVISOR`
+ * @macroname CPUID_1_ECX_HYPERVISOR
  *
  * @description
  * The hypervisor present bit of ECX of CPUID function 1.
@@ -850,7 +857,7 @@ typedef struct {
 #define CPUID_1_ECX_HYPERVISOR  ((uint32_t) 1U << 31)
 
 /**
- * @macroname `CPUID_1_EDX_APIC`
+ * @macroname CPUID_1_EDX_APIC
  *
  * @description
  * The local APIC bit of EDX of CPUID function 1.
@@ -858,7 +865,7 @@ typedef struct {
 #define CPUID_1_EDX_APIC        ((uint32_t) 1U << 9)
 
 /**
- * @macroname `CPUID_EXT_ECX_SKINIT`
+ * @macroname CPUID_EXT_ECX_SKINIT
  *
  * @description
  * The SKINIT bit of ECX of CPUID function 0x80000001.
@@ -866,7 +873,7 @@ typedef struct {
 #define CPUID_EXT_ECX_SKINIT    ((uint32_t) 1U << 12)
 
 /**
- * @macroname `CPUID_HV_BASE`
+ * @macroname CPUID_HV_BASE
  *
  * @description
  * The first CPUID function of the hypervisor range.
@@ -874,7 +881,7 @@ typedef struct {
 #define CPUID_HV_BASE           0x40000000U
 
 /**
- * @macroname `CPUID_HV_LAST`
+ * @macroname CPUID_HV_LAST
  *
  * @description
  * The last CPUID function of the hypervisor range.
@@ -890,7 +897,7 @@ typedef struct {
  */
 
 /**
- * @macroname `INSN_LEN_CPUID`
+ * @macroname INSN_LEN_CPUID
  *
  * @description
  * The length of the CPUID instruction, in bytes.
@@ -898,7 +905,7 @@ typedef struct {
 #define INSN_LEN_CPUID          2U
 
 /**
- * @macroname `INSN_LEN_MSR`
+ * @macroname INSN_LEN_MSR
  *
  * @description
  * The length of the RDMSR and WRMSR instructions, in bytes.
@@ -906,7 +913,7 @@ typedef struct {
 #define INSN_LEN_MSR            2U
 
 /**
- * @macroname `INSN_LEN_HLT`
+ * @macroname INSN_LEN_HLT
  *
  * @description
  * The length of the HLT instruction, in bytes.
@@ -916,7 +923,7 @@ typedef struct {
 /** @} */
 
 /**
- * @macroname `EXCEPTION_UD`
+ * @macroname EXCEPTION_UD
  *
  * @description
  * The vector of the invalid opcode exception.
@@ -924,7 +931,7 @@ typedef struct {
 #define EXCEPTION_UD            6U
 
 /**
- * @macroname `MULTIBOOT_BOOT_MAGIC`
+ * @macroname MULTIBOOT_BOOT_MAGIC
  *
  * @description
  * The value of EAX when a Multiboot boot loader starts the guest.
@@ -939,7 +946,7 @@ typedef struct {
  */
 
 /**
- * @macroname `GUEST_CODE_SELECTOR`
+ * @macroname GUEST_CODE_SELECTOR
  *
  * @description
  * The code segment selector of the guest at its start.
@@ -947,7 +954,7 @@ typedef struct {
 #define GUEST_CODE_SELECTOR     0x08U
 
 /**
- * @macroname `GUEST_DATA_SELECTOR`
+ * @macroname GUEST_DATA_SELECTOR
  *
  * @description
  * The data segment selector of the guest at its start.
@@ -955,7 +962,7 @@ typedef struct {
 #define GUEST_DATA_SELECTOR     0x10U
 
 /**
- * @macroname `SEG_ATTRIB_CODE32`
+ * @macroname SEG_ATTRIB_CODE32
  *
  * @description
  * The attributes of a 32-bit code segment: granularity, default size, present,
@@ -964,7 +971,7 @@ typedef struct {
 #define SEG_ATTRIB_CODE32       0xC9BU
 
 /**
- * @macroname `SEG_ATTRIB_DATA32`
+ * @macroname SEG_ATTRIB_DATA32
  *
  * @description
  * The attributes of a 32-bit data segment: granularity, big, present, read and
@@ -973,7 +980,7 @@ typedef struct {
 #define SEG_ATTRIB_DATA32       0xC93U
 
 /**
- * @macroname `SEG_ATTRIB_LDT`
+ * @macroname SEG_ATTRIB_LDT
  *
  * @description
  * The attributes of the guest's LDT register at its start.
@@ -981,7 +988,7 @@ typedef struct {
 #define SEG_ATTRIB_LDT          0x082U
 
 /**
- * @macroname `SEG_ATTRIB_TSS_BUSY`
+ * @macroname SEG_ATTRIB_TSS_BUSY
  *
  * @description
  * The attributes of the guest's task register at its start (a busy TSS).
@@ -989,7 +996,7 @@ typedef struct {
 #define SEG_ATTRIB_TSS_BUSY     0x08BU
 
 /**
- * @macroname `GUEST_PAT`
+ * @macroname GUEST_PAT
  *
  * @description
  * The value of the guest's PAT MSR at its start (the reset value).
@@ -997,7 +1004,7 @@ typedef struct {
 #define GUEST_PAT               0x0007040600070406UL
 
 /**
- * @macroname `GUEST_DR6`
+ * @macroname GUEST_DR6
  *
  * @description
  * The value of the guest's DR6 at its start (the reset value).
@@ -1005,7 +1012,7 @@ typedef struct {
 #define GUEST_DR6               0xFFFF0FF0UL
 
 /**
- * @macroname `GUEST_DR7`
+ * @macroname GUEST_DR7
  *
  * @description
  * The value of the guest's DR7 at its start (the reset value).
@@ -1013,7 +1020,7 @@ typedef struct {
 #define GUEST_DR7               0x400UL
 
 /**
- * @macroname `GUEST_RFLAGS`
+ * @macroname GUEST_RFLAGS
  *
  * @description
  * The value of the guest's RFLAGS at its start (only the reserved bit set).
@@ -1023,7 +1030,7 @@ typedef struct {
 /** @} */
 
 /**
- * @macroname `NB_LOGGED_MSRS`
+ * @macroname NB_LOGGED_MSRS
  *
  * @description
  * The number of accesses to unknown MSRs that are logged.
@@ -1047,8 +1054,8 @@ _Static_assert(offsetof(vmcb_t, save.g_pat) == 0x668U, "VMCB g_pat");
  * #VMEXIT (svm_run.S). Physical interrupts which arrived meanwhile are
  * handled before it returns, with interrupts disabled again.
  */
-/** \cond */
+/** @prototypes */
 void svm_vmrun(hv_guest_regs_t *regs, uint64_t vmcb_pa);
-/** \endcond */
+/** @endprototypes */
 
 #endif // HV_SVM_H

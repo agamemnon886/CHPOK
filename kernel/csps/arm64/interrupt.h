@@ -41,6 +41,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/interrupt.h (the CPU support packages are in kernel/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_ARM64_INTERRUPT_H
@@ -60,7 +67,7 @@
  */
 
 /**
- * @macroname `EC_UNKNOWN`
+ * @macroname EC_UNKNOWN
  *
  * @description
  * An unknown reason (e.g. an undefined instruction).
@@ -68,7 +75,7 @@
 #define EC_UNKNOWN          0x00
 
 /**
- * @macroname `EC_ILLEGAL_STATE`
+ * @macroname EC_ILLEGAL_STATE
  *
  * @description
  * An illegal execution state.
@@ -76,7 +83,7 @@
 #define EC_ILLEGAL_STATE    0x0e
 
 /**
- * @macroname `EC_SVC64`
+ * @macroname EC_SVC64
  *
  * @description
  * An SVC instruction in AArch64 state (a syscall).
@@ -84,7 +91,7 @@
 #define EC_SVC64            0x15U
 
 /**
- * @macroname `EC_IABORT_LOWER`
+ * @macroname EC_IABORT_LOWER
  *
  * @description
  * An instruction abort from a lower exception level (EL0: a partition).
@@ -92,7 +99,7 @@
 #define EC_IABORT_LOWER     0x20
 
 /**
- * @macroname `EC_IABORT_CUR`
+ * @macroname EC_IABORT_CUR
  *
  * @description
  * An instruction abort at the current exception level (EL1: the kernel).
@@ -100,7 +107,7 @@
 #define EC_IABORT_CUR       0x21
 
 /**
- * @macroname `EC_PC_ALIGN`
+ * @macroname EC_PC_ALIGN
  *
  * @description
  * A misaligned PC.
@@ -108,7 +115,7 @@
 #define EC_PC_ALIGN         0x22
 
 /**
- * @macroname `EC_DABORT_LOWER`
+ * @macroname EC_DABORT_LOWER
  *
  * @description
  * A data abort from a lower exception level (EL0: a partition).
@@ -116,7 +123,7 @@
 #define EC_DABORT_LOWER     0x24
 
 /**
- * @macroname `EC_DABORT_CUR`
+ * @macroname EC_DABORT_CUR
  *
  * @description
  * A data abort at the current exception level (EL1: the kernel).
@@ -124,7 +131,7 @@
 #define EC_DABORT_CUR       0x25
 
 /**
- * @macroname `EC_SP_ALIGN`
+ * @macroname EC_SP_ALIGN
  *
  * @description
  * A misaligned SP.
@@ -132,7 +139,7 @@
 #define EC_SP_ALIGN         0x26
 
 /**
- * @macroname `EC_FP64`
+ * @macroname EC_FP64
  *
  * @description
  * A trapped floating point exception (AArch64).
@@ -140,7 +147,7 @@
 #define EC_FP64             0x2c
 
 /**
- * @macroname `EC_BRK64`
+ * @macroname EC_BRK64
  *
  * @description
  * A BRK instruction in AArch64 state (a breakpoint).
@@ -156,7 +163,7 @@
  */
 
 /**
- * @macroname `EC_BREAKPOINT_LOWER`
+ * @macroname EC_BREAKPOINT_LOWER
  *
  * @description
  * A hardware breakpoint from EL0 (a partition).
@@ -164,7 +171,7 @@
 #define EC_BREAKPOINT_LOWER 0x30U
 
 /**
- * @macroname `EC_BREAKPOINT_CUR`
+ * @macroname EC_BREAKPOINT_CUR
  *
  * @description
  * A hardware breakpoint at EL1 (the kernel).
@@ -172,7 +179,7 @@
 #define EC_BREAKPOINT_CUR   0x31U
 
 /**
- * @macroname `EC_STEP_LOWER`
+ * @macroname EC_STEP_LOWER
  *
  * @description
  * A software step from EL0.
@@ -180,7 +187,7 @@
 #define EC_STEP_LOWER       0x32U
 
 /**
- * @macroname `EC_STEP_CUR`
+ * @macroname EC_STEP_CUR
  *
  * @description
  * A software step at EL1.
@@ -188,7 +195,7 @@
 #define EC_STEP_CUR         0x33U
 
 /**
- * @macroname `EC_WATCHPOINT_LOWER`
+ * @macroname EC_WATCHPOINT_LOWER
  *
  * @description
  * A watchpoint from EL0.
@@ -196,7 +203,7 @@
 #define EC_WATCHPOINT_LOWER 0x34U
 
 /**
- * @macroname `EC_WATCHPOINT_CUR`
+ * @macroname EC_WATCHPOINT_CUR
  *
  * @description
  * A watchpoint at EL1.
@@ -206,7 +213,7 @@
 /** @} */
 
 /* Exception handlers called from vectors.S. */
-/** \cond */
+/** @prototypes */
 void ja_exception_sync_user(interrupt_frame* frame);
 void ja_exception_sync_kernel(interrupt_frame* frame);
 void ja_exception_irq_kernel(interrupt_frame* frame);
@@ -215,7 +222,7 @@ void ja_exception_unexpected(interrupt_frame* frame, int32_t kind);
 
 /* Handle 'svc' from user space. */
 void process_syscall(interrupt_frame* frame);
-/** \endcond */
+/** @endprototypes */
 
 #ifdef POK_NEEDS_GDB
 /*
@@ -236,7 +243,7 @@ void process_syscall(interrupt_frame* frame);
  *  - ja_gdb_exception_leave() last: debug exceptions are masked, and a
  *    requested single step starts with the return.
  */
-/** \cond */
+/** @prototypes */
 void ja_gdb_init(void);
 void ja_gdb_exception_enter(interrupt_frame* frame);
 void ja_gdb_exception_unmask(void);
@@ -263,7 +270,7 @@ pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t ec,
  * the partition in space 'space_id' (the one which is loaded).
  */
 void ja_gdb_hw_program(jet_space_id space_id);
-/** \endcond */
+/** @endprototypes */
 #endif /* POK_NEEDS_GDB */
 
 #endif /* !POK_ARM64_INTERRUPT_H */

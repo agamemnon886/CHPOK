@@ -27,6 +27,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -42,44 +48,44 @@
 #include "stream.h"
 
 /**
- * @funcname `putchar`
+ * @funcname putchar
  *
  * @description
  * Writes a character to stdout (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character. |
+ * @table
+ * @row{c, int, [in] The character.}
+ * @endtable
  *
  * @return c.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stdout` | `FILE *` | The standard output stream |
+ * @table
+ * @row{stdout, FILE *, The standard output stream}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `op` | `stdio_operation_t` | The output operation |
+ * @table
+ * @row{op, stdio_operation_t, The output operation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `stdio_operation_begin()` with the arguments the address of `op` and
- *    `stdout`.
- * 2. Call `stdio_operation_emit_character()` with the arguments `(char) c` and
- *    the address of `op`.
- * 3. Call `stdio_operation_end()` with the address of `op`.
- * 4. Return `c`.
+ * 1. Call @p stdio_operation_begin() with the arguments the address of @p op
+ *    and @p stdout.
+ * 2. Call @p stdio_operation_emit_character() with the arguments @p{(char) c}
+ *    and the address of @p op.
+ * 3. Call @p stdio_operation_end() with the address of @p op.
+ * 4. Return @p c.
  *
  * @calls
- * - `stdio_operation_begin()`
- * - `stdio_operation_emit_character()`
- * - `stdio_operation_end()`
+ * - stdio_operation_begin()
+ * - stdio_operation_emit_character()
+ * - stdio_operation_end()
  */
 int putchar(int c)
 {

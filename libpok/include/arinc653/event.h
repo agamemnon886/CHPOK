@@ -20,6 +20,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +46,7 @@
 #include <arinc653/process.h>
 
 /**
- * @macroname `POK_EVENT_MAX_NAME_LENGTH`
+ * @macroname POK_EVENT_MAX_NAME_LENGTH
  *
  * @description
  * The size of the name of an event in pok_arinc653_event_layer_t; it must be at
@@ -49,7 +55,7 @@
 #define POK_EVENT_MAX_NAME_LENGTH 30
 
 /**
- * @typename `pok_arinc653_event_layer_t`
+ * @typename pok_arinc653_event_layer_t
  *
  * @description
  * An event of the partition as the kernel knows it: its kernel identifier and
@@ -69,7 +75,7 @@ typedef struct
 extern pok_arinc653_event_layer_t pok_arinc653_events_layers[];
 
 /**
- * @macroname `MAX_NUMBER_OF_EVENTS`
+ * @macroname MAX_NUMBER_OF_EVENTS
  *
  * @description
  * The maximum number of events of a partition (implementation dependent).
@@ -77,7 +83,7 @@ extern pok_arinc653_event_layer_t pok_arinc653_events_layers[];
 #define MAX_NUMBER_OF_EVENTS 63
 
 /**
- * @typename `EVENT_ID_TYPE`
+ * @typename EVENT_ID_TYPE
  *
  * @description
  * The identifier of an event.
@@ -85,7 +91,7 @@ extern pok_arinc653_event_layer_t pok_arinc653_events_layers[];
 typedef APEX_INTEGER EVENT_ID_TYPE;
 
 /**
- * @typename `EVENT_STATE_TYPE`
+ * @typename EVENT_STATE_TYPE
  *
  * @description
  * The state of an event.
@@ -96,7 +102,7 @@ typedef enum {
 } EVENT_STATE_TYPE;
 
 /**
- * @typename `EVENT_NAME_TYPE`
+ * @typename EVENT_NAME_TYPE
  *
  * @description
  * The name of an event.
@@ -104,7 +110,7 @@ typedef enum {
 typedef NAME_TYPE EVENT_NAME_TYPE;
 
 /**
- * @typename `EVENT_STATUS_TYPE`
+ * @typename EVENT_STATUS_TYPE
  *
  * @description
  * The status of an event (GET_EVENT_STATUS()).
@@ -117,7 +123,7 @@ typedef struct {
    WAITING_RANGE_TYPE   WAITING_PROCESSES;
 } EVENT_STATUS_TYPE;
 
-/** \cond */
+/** @prototypes */
 extern void CREATE_EVENT (
       /*IN */ const EVENT_NAME_TYPE EVENT_NAME,
       /*OUT*/ EVENT_ID_TYPE *EVENT_ID,
@@ -140,6 +146,6 @@ extern void GET_EVENT_STATUS (
       /*IN */ EVENT_ID_TYPE EVENT_ID,
       /*OUT*/ EVENT_STATUS_TYPE *EVENT_STATUS ,
       /*OUT*/ RETURN_CODE_TYPE *RETURN_CODE );
-/** \endcond */
+/** @endprototypes */
 #endif
 #endif

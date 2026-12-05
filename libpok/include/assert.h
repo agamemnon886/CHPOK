@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-03: long lines are wrapped at 80
  * columns.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef LIBJET_ASSERT_H
@@ -38,31 +44,31 @@
 #ifdef NDEBUG
 
 /**
- * @macroname `assert`
+ * @macroname assert
  *
  * @description
- * The standard assert(): with NDEBUG, nothing; else, if `expr` is false, prints
- * the expression, the function, the file and the line, and calls abort().
+ * The standard assert(): with NDEBUG, nothing; else, if @p expr is false,
+ * prints the expression, the function, the file and the line, and calls
+ * abort().
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `expr` | The expression that must be true. |
+ * @params_macro
+ * @row{expr, @d{The expression that must be true.}}
+ * @endtable
  */
 #define assert(expr) ((void)0)
 #else
 
 /**
- * @macroname `assert`
+ * @macroname assert
  *
  * @description
- * The standard assert(): with NDEBUG, nothing; else, if `expr` is false, prints
- * the expression, the function, the file and the line, and calls abort().
+ * The standard assert(): with NDEBUG, nothing; else, if @p expr is false,
+ * prints the expression, the function, the file and the line, and calls
+ * abort().
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `expr` | The expression that must be true. |
+ * @params_macro
+ * @row{expr, @d{The expression that must be true.}}
+ * @endtable
  */
 /*
  * MISRA C:2025 Rule 20.10 deviation: the failed expression is printed with

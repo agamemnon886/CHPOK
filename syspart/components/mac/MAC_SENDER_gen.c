@@ -36,6 +36,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-11: in @design, each string
  * literal of the "WRONG CONFIG" message is a code span of its own; the
  * parameters' directions come from the interface (args_dir).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname and
+ * @calls.
  */
 
 /**
@@ -54,21 +59,21 @@
 
 
 /**
- * @funcname `wrapper_mac_sender_send`
+ * @funcname wrapper_mac_sender_send
  *
  * @description
  * The mac_send operation of the in port portA: calls
  * mac_sender_send() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [in] The component. |
- * | `arg1` | `char *` | [in,out] Argument 1 of mac_send. |
- * | `arg2` | `size_t` | [in] Argument 2 of mac_send. |
- * | `arg3` | `size_t` | [in] Argument 3 of mac_send. |
- * | `arg4` | `uint8_t *` | [in] Argument 4 of mac_send. |
- * | `arg5` | `ethertype_e` | [in] Argument 5 of mac_send. |
+ * @table
+ * @row{arg0, self_t *, [in] The component.}
+ * @row{arg1, char *, [in,out] Argument 1 of mac_send.}
+ * @row{arg2, size_t, [in] Argument 2 of mac_send.}
+ * @row{arg3, size_t, [in] Argument 3 of mac_send.}
+ * @row{arg4, uint8_t *, [in] Argument 4 of mac_send.}
+ * @row{arg5, ethertype_e, [in] Argument 5 of mac_send.}
+ * @endtable
  *
  * @return The result of mac_sender_send().
  *
@@ -83,16 +88,16 @@
  * @llr
  *
  * @design
- * 1. Call `mac_sender_send()` with the arguments
- *    `(MAC_SENDER*) arg0`,
- *    `arg1`,
- *    `arg2`,
- *    `arg3`,
- *    `arg4` and
- *    `arg5`, and return its result.
+ * 1. Call @p mac_sender_send() with the arguments
+ *    @p{(MAC_SENDER*) arg0},
+ *    @p{arg1},
+ *    @p{arg2},
+ *    @p{arg3},
+ *    @p{arg4} and
+ *    @p{arg5}, and return its result.
  *
  * @calls
- * - `mac_sender_send()`
+ * - mac_sender_send()
  */
     static ret_e wrapper_mac_sender_send(
         self_t *arg0, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5)
@@ -101,16 +106,16 @@
     }
 
 /**
- * @funcname `wrapper_mac_flush`
+ * @funcname wrapper_mac_flush
  *
  * @description
  * The flush operation of the in port portA: calls
  * mac_flush() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [in] The component. |
+ * @table
+ * @row{arg0, self_t *, [in] The component.}
+ * @endtable
  *
  * @return The result of mac_flush().
  *
@@ -125,11 +130,11 @@
  * @llr
  *
  * @design
- * 1. Call `mac_flush()` with the argument
- *    `(MAC_SENDER*) arg0`, and return its result.
+ * 1. Call @p mac_flush() with the argument
+ *    @p{(MAC_SENDER*) arg0}, and return its result.
  *
  * @calls
- * - `mac_flush()`
+ * - mac_flush()
  */
     static ret_e wrapper_mac_flush(
         self_t *arg0)
@@ -140,7 +145,7 @@
 
 
 /**
- * @funcname `MAC_SENDER_call_portB_send`
+ * @funcname MAC_SENDER_call_portB_send
  *
  * @description
  * Calls the send operation of the component linked to the out
@@ -148,12 +153,12 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_SENDER *` | [in] The component. |
- * | `arg1` | `char *` | [in,out] Argument 1 of send. |
- * | `arg2` | `size_t` | [in] Argument 2 of send. |
- * | `arg3` | `size_t` | [in] Argument 3 of send. |
+ * @table
+ * @row{self, MAC_SENDER *, [in] The component.}
+ * @row{arg1, char *, [in,out] Argument 1 of send.}
+ * @row{arg2, size_t, [in] Argument 2 of send.}
+ * @row{arg3, size_t, [in] Argument 3 of send.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -168,18 +173,18 @@
  * @llr
  *
  * @design
- * 1. If `self->out.portB.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port portB of component "`
- *       `"MAC_SENDER was not initialized\n"`.
- * 2. Call the function `self->out.portB.ops->send` with the arguments
- *    `self->out.portB.owner`,
- *    `arg1`,
- *    `arg2` and
- *    `arg3`, and return its result.
+ * 1. If @p{self->out.portB.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port portB of component "}
+ *       @p{"MAC_SENDER was not initialized\n"}.
+ * 2. Call the function @p{self->out.portB.ops->send} with the arguments
+ *    @p{self->out.portB.owner},
+ *    @p{arg1},
+ *    @p{arg2} and
+ *    @p{arg3}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.portB.ops->send()` (indirect)
  */
       ret_e MAC_SENDER_call_portB_send(MAC_SENDER *self, char * arg1, size_t arg2, size_t arg3)
@@ -192,7 +197,7 @@
          return self->out.portB.ops->send(self->out.portB.owner, arg1, arg2, arg3);
       }
 /**
- * @funcname `MAC_SENDER_call_portB_flush`
+ * @funcname MAC_SENDER_call_portB_flush
  *
  * @description
  * Calls the flush operation of the component linked to the out
@@ -200,9 +205,9 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_SENDER *` | [in] The component. |
+ * @table
+ * @row{self, MAC_SENDER *, [in] The component.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -217,15 +222,15 @@
  * @llr
  *
  * @design
- * 1. If `self->out.portB.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port portB of component "`
- *       `"MAC_SENDER was not initialized\n"`.
- * 2. Call the function `self->out.portB.ops->flush` with the argument
- *    `self->out.portB.owner`, and return its result.
+ * 1. If @p{self->out.portB.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port portB of component "}
+ *       @p{"MAC_SENDER was not initialized\n"}.
+ * 2. Call the function @p{self->out.portB.ops->flush} with the argument
+ *    @p{self->out.portB.owner}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.portB.ops->flush()` (indirect)
  */
       ret_e MAC_SENDER_call_portB_flush(MAC_SENDER *self)
@@ -240,16 +245,16 @@
 
 
 /**
- * @funcname `__MAC_SENDER_init__`
+ * @funcname __MAC_SENDER_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
  * operations of its in ports.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_SENDER *` | [out] The component. |
+ * @table
+ * @row{self, MAC_SENDER *, [out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -262,8 +267,8 @@
  * @llr
  *
  * @design
- * 1. Set `self->in.portA.ops.mac_send` to `wrapper_mac_sender_send`.
- * 2. Set `self->in.portA.ops.flush` to `wrapper_mac_flush`.
+ * 1. Set @p{self->in.portA.ops.mac_send} to @p{wrapper_mac_sender_send}.
+ * 2. Set @p{self->in.portA.ops.flush} to @p{wrapper_mac_flush}.
  *
  * @calls
  * None.
@@ -276,16 +281,16 @@ void __MAC_SENDER_init__(MAC_SENDER *self)
 }
 
 /**
- * @funcname `__MAC_SENDER_activity__`
+ * @funcname __MAC_SENDER_activity__
  *
  * @description
  * One step of the component's activity (called in the loop of the glue
  * code): the component has none.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_SENDER *` | [in] The component. |
+ * @table
+ * @row{self, MAC_SENDER *, [in] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -298,7 +303,7 @@ void __MAC_SENDER_init__(MAC_SENDER *self)
  * @llr
  *
  * @design
- * 1. Mark `self` as not used.
+ * 1. Mark @p self as not used.
  *
  * @calls
  * None.

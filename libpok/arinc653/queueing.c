@@ -36,6 +36,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_queuing_discipline_e (was pok_queuing_discipline_t), pok_ret_e (was
  * pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -59,82 +65,88 @@
 #include <arinc653/arincutils.h>
 
 /**
- * @funcname `CREATE_QUEUING_PORT`
+ * @funcname CREATE_QUEUING_PORT
  *
  * @description
  * Creates a queuing port of the configuration (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `QUEUING_PORT_NAME` | `const QUEUING_PORT_NAME_TYPE` | [in] The name. |
- * | `MAX_MESSAGE_SIZE` | `MESSAGE_SIZE_TYPE` | [in] The maximum size of a message. |
- * | `MAX_NB_MESSAGE` | `MESSAGE_RANGE_TYPE` | [in] The maximum number of messages. |
- * | `PORT_DIRECTION` | `PORT_DIRECTION_TYPE` | [in] SOURCE or DESTINATION. |
- * | `QUEUING_DISCIPLINE` | `QUEUING_DISCIPLINE_TYPE` | [in] The discipline of the waiting processes (FIFO or PRIORITY). |
- * | `QUEUING_PORT_ID` | `QUEUING_PORT_ID_TYPE *` | [out] Where its ID is stored (the kernel's ID plus 1). |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, NO_ACTION (it exists), INVALID_MODE or INVALID_CONFIG. |
+ * @table
+ * @row{QUEUING_PORT_NAME, const QUEUING_PORT_NAME_TYPE, [in] The name.}
+ * @row{MAX_MESSAGE_SIZE, MESSAGE_SIZE_TYPE, [in] The maximum size of a
+ *   message.}
+ * @row{MAX_NB_MESSAGE, MESSAGE_RANGE_TYPE, [in] The maximum number of
+ *   messages.}
+ * @row{PORT_DIRECTION, PORT_DIRECTION_TYPE, [in] SOURCE or DESTINATION.}
+ * @row{QUEUING_DISCIPLINE, QUEUING_DISCIPLINE_TYPE, [in] The discipline of the
+ *   waiting processes (FIFO or PRIORITY).}
+ * @row{QUEUING_PORT_ID, QUEUING_PORT_ID_TYPE *, [out] Where its ID is stored
+ *   (the kernel's ID plus 1).}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, NO_ACTION (it exists), INVALID_MODE or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_direction` | `pok_port_direction_t` | The kernel's direction |
- * | `core_discipline` | `pok_queuing_discipline_e` | The kernel's discipline |
- * | `core_id` | `pok_port_id_t` | The kernel's port ID |
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_direction, pok_port_direction_t, The kernel's direction}
+ * @row{core_discipline, pok_queuing_discipline_e, The kernel's discipline}
+ * @row{core_id, pok_port_id_t, The kernel's port ID}
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Depending on `QUEUING_DISCIPLINE`:
- *    1. Case `PRIORITY`:
- *       1. Set `core_discipline` to `POK_QUEUING_DISCIPLINE_PRIORITY`.
+ * 1. Depending on @p{QUEUING_DISCIPLINE}:
+ *    1. Case @p{PRIORITY}:
+ *       1. Set @p core_discipline to @p{POK_QUEUING_DISCIPLINE_PRIORITY}.
  *       2. Leave the switch.
- *    2. Case `FIFO`:
- *       1. Set `core_discipline` to `POK_QUEUING_DISCIPLINE_FIFO`.
- *       2. Leave the switch.
- *    3. Otherwise (default):
- *       1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
- *       2. Return.
- * 2. Depending on `PORT_DIRECTION`:
- *    1. Case `SOURCE`:
- *       1. Set `core_direction` to `POK_PORT_DIRECTION_OUT`.
- *       2. Leave the switch.
- *    2. Case `DESTINATION`:
- *       1. Set `core_direction` to `POK_PORT_DIRECTION_IN`.
+ *    2. Case @p{FIFO}:
+ *       1. Set @p core_discipline to @p{POK_QUEUING_DISCIPLINE_FIFO}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
- *       1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ *       1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *       2. Return.
- * 3. Call `pok_port_queuing_create()` with the arguments `QUEUING_PORT_NAME`,
- *    `MAX_MESSAGE_SIZE`, `MAX_NB_MESSAGE`, `core_direction`, `core_discipline`
- *    and the address of `core_id`, and store the result in `core_ret`.
- * 4. Set `*QUEUING_PORT_ID` to `(QUEUING_PORT_ID_TYPE) core_id + 1`.
- * 5. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 2. Depending on @p{PORT_DIRECTION}:
+ *    1. Case @p{SOURCE}:
+ *       1. Set @p core_direction to @p{POK_PORT_DIRECTION_OUT}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_EXISTS`
- *          and `NO_ACTION`.
+ *    2. Case @p{DESTINATION}:
+ *       1. Set @p core_direction to @p{POK_PORT_DIRECTION_IN}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_MODE` and
- *          `INVALID_MODE`.
+ *    3. Otherwise (default):
+ *       1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
+ *       2. Return.
+ * 3. Call @p pok_port_queuing_create() with the arguments @p QUEUING_PORT_NAME,
+ *    @p MAX_MESSAGE_SIZE, @p MAX_NB_MESSAGE, @p core_direction,
+ *    @p core_discipline and the address of @p core_id, and store the result in
+ *    @p core_ret.
+ * 4. Set @p{*QUEUING_PORT_ID} to @p{(QUEUING_PORT_ID_TYPE) core_id + 1}.
+ * 5. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
+ *       2. Leave the switch.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EXISTS}
+ *          and @p{NO_ACTION}.
+ *       2. Leave the switch.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
+ *          and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_queuing_create()`
+ * - pok_port_queuing_create()
  */
 void CREATE_QUEUING_PORT (
       /*in */ const QUEUING_PORT_NAME_TYPE    QUEUING_PORT_NAME,
@@ -195,72 +207,74 @@ void CREATE_QUEUING_PORT (
 }
 
 /**
- * @funcname `SEND_QUEUING_MESSAGE`
+ * @funcname SEND_QUEUING_MESSAGE
  *
  * @description
  * Sends a message to a queuing port (ARINC 653 service), waiting up to a
  * time-out if it is full.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `QUEUING_PORT_ID` | `QUEUING_PORT_ID_TYPE` | [in] The port. |
- * | `MESSAGE_ADDR` | `const APEX_BYTE *` | [in] The message. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE` | [in] Its length. |
- * | `TIME_OUT` | `SYSTEM_TIME_TYPE` | [in] The time-out (0: no wait). |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, INVALID_MODE, NOT_AVAILABLE, TIMED_OUT or INVALID_CONFIG. |
+ * @table
+ * @row{QUEUING_PORT_ID, QUEUING_PORT_ID_TYPE, [in] The port.}
+ * @row{MESSAGE_ADDR, const APEX_BYTE *, [in] The message.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE, [in] Its length.}
+ * @row{TIME_OUT, SYSTEM_TIME_TYPE, [in] The time-out (0: no wait).}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, INVALID_MODE, NOT_AVAILABLE, TIMED_OUT or
+ *   INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `QUEUING_PORT_ID` is less than or equal to `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p QUEUING_PORT_ID is less than or equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Call `pok_port_queuing_send()` with the arguments `QUEUING_PORT_ID - 1`,
- *    `MESSAGE_ADDR`, `LENGTH` and the address of `TIME_OUT`, and store the
- *    result in `core_ret`.
- * 3. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 2. Call @p pok_port_queuing_send() with the arguments
+ *    @p{QUEUING_PORT_ID - 1}, @p MESSAGE_ADDR, @p LENGTH and the address of
+ *    @p TIME_OUT, and store the result in @p core_ret.
+ * 3. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_DIRECTION`
- *          and `INVALID_MODE`.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_DIRECTION} and @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_MODE` and
- *          `INVALID_MODE`.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
+ *          and @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    4. Case `MAP_ERROR(POK_ERRNO_FULL, NOT_AVAILABLE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_FULL` and
- *          `NOT_AVAILABLE`.
+ *    4. Case @p{MAP_ERROR(POK_ERRNO_FULL, NOT_AVAILABLE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_FULL}
+ *          and @p{NOT_AVAILABLE}.
  *       2. Leave the switch.
- *    5. Case `MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_TIMEOUT`
- *          and `TIMED_OUT`.
+ *    5. Case @p{MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_TIMEOUT} and @p{TIMED_OUT}.
  *       2. Leave the switch.
- *    6. Case `MAP_ERROR(POK_ERRNO_PARAM, INVALID_CONFIG)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_PARAM` and
- *          `INVALID_CONFIG`.
+ *    6. Case @p{MAP_ERROR(POK_ERRNO_PARAM, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_PARAM}
+ *          and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *    7. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_queuing_send()`
+ * - pok_port_queuing_send()
  */
 void SEND_QUEUING_MESSAGE (
       /*in */ QUEUING_PORT_ID_TYPE      QUEUING_PORT_ID,
@@ -290,75 +304,77 @@ void SEND_QUEUING_MESSAGE (
 }
 
 /**
- * @funcname `RECEIVE_QUEUING_MESSAGE`
+ * @funcname RECEIVE_QUEUING_MESSAGE
  *
  * @description
  * Receives a message from a queuing port (ARINC 653 service), waiting up to a
  * time-out if it is empty.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `QUEUING_PORT_ID` | `QUEUING_PORT_ID_TYPE` | [in] The port. |
- * | `TIME_OUT` | `SYSTEM_TIME_TYPE` | [in] The time-out (0: no wait). |
- * | `MESSAGE_ADDR` | `MESSAGE_ADDR_TYPE` | [out] Where the message is stored. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE *` | [in,out] Where its length is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, INVALID_MODE, NOT_AVAILABLE, TIMED_OUT or INVALID_CONFIG (overflow). |
+ * @table
+ * @row{QUEUING_PORT_ID, QUEUING_PORT_ID_TYPE, [in] The port.}
+ * @row{TIME_OUT, SYSTEM_TIME_TYPE, [in] The time-out (0: no wait).}
+ * @row{MESSAGE_ADDR, MESSAGE_ADDR_TYPE, [out] Where the message is stored.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE *, [in,out] Where its length is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, INVALID_MODE, NOT_AVAILABLE, TIMED_OUT or
+ *   INVALID_CONFIG (overflow).}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `length` | `pok_port_size_t` | The length, as the kernel's type |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{length, pok_port_size_t, The length, as the kernel's type}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `QUEUING_PORT_ID` is less than or equal to `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p QUEUING_PORT_ID is less than or equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `length` to `(pok_port_size_t)*LENGTH`.
- * 3. Call `pok_port_queuing_receive()` with the arguments
- *    `QUEUING_PORT_ID - 1`, the address of `TIME_OUT`, `MESSAGE_ADDR` and the
- *    address of `length`, and store the result in `core_ret`.
- * 4. Set `*LENGTH` to `length`.
- * 5. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 2. Set @p length to @p{(pok_port_size_t)*LENGTH}.
+ * 3. Call @p pok_port_queuing_receive() with the arguments
+ *    @p{QUEUING_PORT_ID - 1}, the address of @p TIME_OUT, @p MESSAGE_ADDR and
+ *    the address of @p length, and store the result in @p core_ret.
+ * 4. Set @p{*LENGTH} to @p length.
+ * 5. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_DIRECTION`
- *          and `INVALID_MODE`.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_DIRECTION} and @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_MODE` and
- *          `INVALID_MODE`.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
+ *          and @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    4. Case `MAP_ERROR(POK_ERRNO_EMPTY, NOT_AVAILABLE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_EMPTY` and
- *          `NOT_AVAILABLE`.
+ *    4. Case @p{MAP_ERROR(POK_ERRNO_EMPTY, NOT_AVAILABLE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EMPTY}
+ *          and @p{NOT_AVAILABLE}.
  *       2. Leave the switch.
- *    5. Case `MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_TIMEOUT`
- *          and `TIMED_OUT`.
+ *    5. Case @p{MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_TIMEOUT} and @p{TIMED_OUT}.
  *       2. Leave the switch.
- *    6. Case `MAP_ERROR(POK_ERRNO_TOOMANY, INVALID_CONFIG)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_TOOMANY`
- *          and `INVALID_CONFIG`.
+ *    6. Case @p{MAP_ERROR(POK_ERRNO_TOOMANY, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_TOOMANY} and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *    7. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_queuing_receive()`
+ * - pok_port_queuing_receive()
  */
 void RECEIVE_QUEUING_MESSAGE (
       /*in */ QUEUING_PORT_ID_TYPE      QUEUING_PORT_ID,
@@ -391,48 +407,49 @@ void RECEIVE_QUEUING_MESSAGE (
 }
 
 /**
- * @funcname `GET_QUEUING_PORT_ID`
+ * @funcname GET_QUEUING_PORT_ID
  *
  * @description
  * Returns the ID of a queuing port by name (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `QUEUING_PORT_NAME` | `const QUEUING_PORT_NAME_TYPE` | [in] The name. |
- * | `QUEUING_PORT_ID` | `QUEUING_PORT_ID_TYPE *` | [out] Where the ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_CONFIG. |
+ * @table
+ * @row{QUEUING_PORT_NAME, const QUEUING_PORT_NAME_TYPE, [in] The name.}
+ * @row{QUEUING_PORT_ID, QUEUING_PORT_ID_TYPE *, [out] Where the ID is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `id` | `pok_port_id_t` | The kernel's port ID |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{id, pok_port_id_t, The kernel's port ID}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_port_queuing_id()` with the arguments `QUEUING_PORT_NAME` and
- *    the address of `id`, and store the result in `core_ret`.
- * 2. If `core_ret` is equal to `POK_ERRNO_OK`:
- *    1. Set `*QUEUING_PORT_ID` to `(QUEUING_PORT_ID_TYPE) id + 1`.
- * 3. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 1. Call @p pok_port_queuing_id() with the arguments @p QUEUING_PORT_NAME and
+ *    the address of @p id, and store the result in @p core_ret.
+ * 2. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p{*QUEUING_PORT_ID} to @p{(QUEUING_PORT_ID_TYPE) id + 1}.
+ * 3. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
  *    2. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_queuing_id()`
+ * - pok_port_queuing_id()
  */
 void GET_QUEUING_PORT_ID (
       /*in */ const QUEUING_PORT_NAME_TYPE    QUEUING_PORT_NAME,
@@ -455,7 +472,7 @@ void GET_QUEUING_PORT_ID (
 }
 
 /**
- * @funcname `GET_QUEUING_PORT_STATUS`
+ * @funcname GET_QUEUING_PORT_STATUS
  *
  * @description
  * Returns the status of a queuing port (ARINC 653 service): the number of
@@ -463,53 +480,57 @@ void GET_QUEUING_PORT_ID (
  * waiting processes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `QUEUING_PORT_ID` | `QUEUING_PORT_ID_TYPE` | [in] The port. |
- * | `QUEUING_PORT_STATUS` | `QUEUING_PORT_STATUS_TYPE *` | [out] Where the status is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_PARAM. |
+ * @table
+ * @row{QUEUING_PORT_ID, QUEUING_PORT_ID_TYPE, [in] The port.}
+ * @row{QUEUING_PORT_STATUS, QUEUING_PORT_STATUS_TYPE *, [out] Where the status
+ *   is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `status` | `pok_port_queuing_status_t` | The kernel's status |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{status, pok_port_queuing_status_t, The kernel's status}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `QUEUING_PORT_ID` is less than or equal to `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p QUEUING_PORT_ID is less than or equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Call `pok_port_queuing_status()` with the arguments `QUEUING_PORT_ID - 1`
- *    and the address of `status`, and store the result in `core_ret`.
- * 3. If `core_ret` is equal to `POK_ERRNO_OK`:
- *    1. Set `QUEUING_PORT_STATUS->NB_MESSAGE` to `status.nb_message`.
- *    2. Set `QUEUING_PORT_STATUS->MAX_NB_MESSAGE` to `status.max_nb_message`.
- *    3. Set `QUEUING_PORT_STATUS->MAX_MESSAGE_SIZE` to
- *       `status.max_message_size`.
- *    4. Depending on `status.direction`:
- *       1. Case `POK_PORT_DIRECTION_OUT`:
- *          1. Set `QUEUING_PORT_STATUS->PORT_DIRECTION` to `SOURCE`.
+ * 2. Call @p pok_port_queuing_status() with the arguments
+ *    @p{QUEUING_PORT_ID - 1} and the address of @p status, and store the result
+ *    in @p core_ret.
+ * 3. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p{QUEUING_PORT_STATUS->NB_MESSAGE} to @p status.nb_message.
+ *    2. Set @p{QUEUING_PORT_STATUS->MAX_NB_MESSAGE} to
+ *       @p status.max_nb_message.
+ *    3. Set @p{QUEUING_PORT_STATUS->MAX_MESSAGE_SIZE} to
+ *       @p status.max_message_size.
+ *    4. Depending on @p{status.direction}:
+ *       1. Case @p{POK_PORT_DIRECTION_OUT}:
+ *          1. Set @p{QUEUING_PORT_STATUS->PORT_DIRECTION} to @p{SOURCE}.
  *          2. Leave the switch.
- *       2. Case `POK_PORT_DIRECTION_IN`:
- *          1. Set `QUEUING_PORT_STATUS->PORT_DIRECTION` to `DESTINATION`.
+ *       2. Case @p{POK_PORT_DIRECTION_IN}:
+ *          1. Set @p{QUEUING_PORT_STATUS->PORT_DIRECTION} to @p{DESTINATION}.
  *          2. Leave the switch.
  *       3. Otherwise (default):
  *          1. Leave the switch.
- *    5. Set `QUEUING_PORT_STATUS->WAITING_PROCESSES` to
- *       `status.waiting_processes`.
- *    6. Set `*RETURN_CODE` to `NO_ERROR`.
+ *    5. Set @p{QUEUING_PORT_STATUS->WAITING_PROCESSES} to
+ *       @p status.waiting_processes.
+ *    6. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  * 4. Otherwise:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *
  * @calls
- * - `pok_port_queuing_status()`
+ * - pok_port_queuing_status()
  */
 void GET_QUEUING_PORT_STATUS (
       /*in */ QUEUING_PORT_ID_TYPE      QUEUING_PORT_ID,
@@ -547,52 +568,53 @@ void GET_QUEUING_PORT_STATUS (
 }
 
 /**
- * @funcname `CLEAR_QUEUING_PORT`
+ * @funcname CLEAR_QUEUING_PORT
  *
  * @description
  * Removes the messages of a destination queuing port (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `QUEUING_PORT_ID` | `QUEUING_PORT_ID_TYPE` | [in] The port. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, INVALID_MODE or INVALID_CONFIG. |
+ * @table
+ * @row{QUEUING_PORT_ID, QUEUING_PORT_ID_TYPE, [in] The port.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, INVALID_MODE or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_port_queuing_clear()` with the argument `QUEUING_PORT_ID - 1`,
- *    and store the result in `core_ret`.
- * 2. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 1. Call @p pok_port_queuing_clear() with the argument
+ *    @p{QUEUING_PORT_ID - 1}, and store the result in @p core_ret.
+ * 2. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_PORT, INVALID_PARAM)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_PORT` and
- *          `INVALID_PARAM`.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_PORT, INVALID_PARAM)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_PORT}
+ *          and @p{INVALID_PARAM}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_MODE` and
- *          `INVALID_MODE`.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
+ *          and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_queuing_clear()`
+ * - pok_port_queuing_clear()
  */
 void CLEAR_QUEUING_PORT (
       /*in */ QUEUING_PORT_ID_TYPE      QUEUING_PORT_ID,

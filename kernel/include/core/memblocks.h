@@ -12,6 +12,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 #ifndef JET_KERNEL_CORE_MEMBLOCKS_H
 #define JET_KERNEL_CORE_MEMBLOCKS_H
@@ -20,9 +24,9 @@
 #include <common.h>
 #include <errno.h>
 
-/** \cond */
+/** @prototypes */
 pok_ret_e pok_memory_block_get_status(
         const char* JET_USER name,
         jet_memory_block_status_t* JET_USER status);
-/** \endcond */
+/** @endprototypes */
 #endif

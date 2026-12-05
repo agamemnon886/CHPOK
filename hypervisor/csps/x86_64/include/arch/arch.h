@@ -36,6 +36,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * hypervisor/arch/x86_64/include/arch/arch.h (the code of the processor
  * architecture is in hypervisor/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef HV_ARCH_ARCH_H
@@ -48,7 +54,7 @@
 #include <arch/x86.h>
 
 /**
- * @typename `vpic_chip_t`
+ * @typename vpic_chip_t
  *
  * @description
  * Virtual 8259A interrupt controller: one chip.
@@ -68,7 +74,7 @@ typedef struct {
 // Master (0) and slave (1) chips, cascaded on IRQ 2.
 
 /**
- * @typename `vpic_t`
+ * @typename vpic_t
  *
  * @description
  * The virtual 8259A interrupt controllers of a VM: the master and the slave.
@@ -78,7 +84,7 @@ typedef struct {
 } vpic_t;
 
 /**
- * @typename `vpit_channel_t`
+ * @typename vpit_channel_t
  *
  * @description
  * Virtual 8254 timer: one channel.
@@ -101,7 +107,7 @@ typedef struct {
 } vpit_channel_t;
 
 /**
- * @typename `vpit_t`
+ * @typename vpit_t
  *
  * @description
  * The virtual 8254 timer of a VM: its three channels and the gates that port
@@ -114,7 +120,7 @@ typedef struct {
 } vpit_t;
 
 /**
- * @macroname `HV_IO_BITMAP_SIZE`
+ * @macroname HV_IO_BITMAP_SIZE
  *
  * @description
  * The number of bytes of a bitmap with one bit per I/O port.
@@ -122,7 +128,7 @@ typedef struct {
 #define HV_IO_BITMAP_SIZE   (0x10000U / 8U)
 
 /**
- * @typename `hv_arch_vm_t`
+ * @typename hv_arch_vm_t
  *
  * @description
  * The state of a virtual machine that depends on the architecture. x86_64: the
@@ -143,7 +149,7 @@ typedef struct {
 } hv_arch_vm_t;
 
 /**
- * @typename `hv_arch_vcpu_t`
+ * @typename hv_arch_vcpu_t
  *
  * @description
  * The state of a virtual CPU that depends on the architecture. x86_64: its VMCB
@@ -162,7 +168,7 @@ typedef struct {
 } hv_arch_vcpu_t;
 
 /**
- * @typename `hv_arch_cpu_t`
+ * @typename hv_arch_cpu_t
  *
  * @description
  * The state of a physical CPU that depends on the architecture. x86_64: the

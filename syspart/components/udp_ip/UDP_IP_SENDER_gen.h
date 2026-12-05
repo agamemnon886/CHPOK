@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef UDP_IP_SENDER_GEN_H
@@ -46,7 +50,7 @@
     #include <interfaces/ethernet_packet_sender_gen.h>
 
 /**
- * @typename `UDP_IP_SENDER_state`
+ * @typename UDP_IP_SENDER_state
  *
  * @description
  * The state of an instance of the UDP_IP_SENDER component
@@ -66,7 +70,7 @@ typedef struct {
 }UDP_IP_SENDER_state;
 
 /**
- * @typename `UDP_IP_SENDER`
+ * @typename UDP_IP_SENDER
  *
  * @description
  * An instance of the UDP_IP_SENDER component: its state and its
@@ -95,7 +99,7 @@ typedef struct {
 } UDP_IP_SENDER;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e udp_ip_send(
           UDP_IP_SENDER *self, char * arg1, size_t arg2, size_t arg3);
@@ -120,7 +124,7 @@ typedef struct {
  */
 void __UDP_IP_SENDER_init__(UDP_IP_SENDER *self);
 void __UDP_IP_SENDER_activity__(UDP_IP_SENDER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

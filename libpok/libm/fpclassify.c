@@ -19,13 +19,18 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 /**
  * @file
- * `__fpclassifyf()` and `__fpclassifyd()` of libpok's math library (fdlibm,
+ * @p{__fpclassifyf()} and @p{__fpclassifyd()} of libpok's math library (fdlibm,
  * from Sun Microsystems).
  */
 #include <config.h>
@@ -36,16 +41,16 @@
 #include "math_private.h"
 
 /**
- * @funcname `__fpclassifyf`
+ * @funcname __fpclassifyf
  *
  * @description
  * Returns the class of a float: FP_NAN, FP_INFINITE, FP_ZERO, FP_SUBNORMAL or
  * FP_NORMAL.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The class.
  *
@@ -53,31 +58,31 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `w` | `uint32_t` | The bits of x |
+ * @table
+ * @row{w, uint32_t, The bits of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `w` and `x`.
- * 2. If `w` is equal to `0x00000000` or `w` is equal to `0x80000000`:
- *    1. Return `FP_ZERO`.
- * 3. Otherwise, if (`w` is greater than or equal to `0x00800000` and `w` is
- *    less than or equal to `0x7f7fffff`) or (`w` is greater than or equal to
- *    `0x80800000` and `w` is less than or equal to `0xff7fffff`):
- *    1. Return `FP_NORMAL`.
- * 4. Otherwise, if (`w` is greater than or equal to `0x00000001` and `w` is
- *    less than or equal to `0x007fffff`) or (`w` is greater than or equal to
- *    `0x80000001` and `w` is less than or equal to `0x807fffff`):
- *    1. Return `FP_SUBNORMAL`.
- * 5. Otherwise, if `w` is equal to `0x7f800000` or `w` is equal to
- *    `0xff800000`:
- *    1. Return `FP_INFINITE`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p w and @p x.
+ * 2. If @p w is equal to @p{0x00000000} or @p w is equal to @p{0x80000000}:
+ *    1. Return @p{FP_ZERO}.
+ * 3. Otherwise, if (@p w is greater than or equal to @p{0x00800000} and @p w is
+ *    less than or equal to @p{0x7f7fffff}) or (@p w is greater than or equal to
+ *    @p{0x80800000} and @p w is less than or equal to @p{0xff7fffff}):
+ *    1. Return @p{FP_NORMAL}.
+ * 4. Otherwise, if (@p w is greater than or equal to @p{0x00000001} and @p w is
+ *    less than or equal to @p{0x007fffff}) or (@p w is greater than or equal to
+ *    @p{0x80000001} and @p w is less than or equal to @p{0x807fffff}):
+ *    1. Return @p{FP_SUBNORMAL}.
+ * 5. Otherwise, if @p w is equal to @p{0x7f800000} or @p w is equal to
+ *    @p{0xff800000}:
+ *    1. Return @p{FP_INFINITE}.
  * 6. Otherwise:
- *    1. Return `FP_NAN`.
+ *    1. Return @p{FP_NAN}.
  *
  * @calls
  * None.
@@ -104,16 +109,16 @@ __fpclassifyf (float x)
 }
 
 /**
- * @funcname `__fpclassifyd`
+ * @funcname __fpclassifyd
  *
  * @description
  * Returns the class of a double: FP_NAN, FP_INFINITE, FP_ZERO, FP_SUBNORMAL or
  * FP_NORMAL.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The class.
  *
@@ -121,34 +126,37 @@ __fpclassifyf (float x)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `lsw` | `uint32_t` | The low word of x |
- * | `msw` | `uint32_t` | The high word of x |
+ * @table
+ * @row{lsw, uint32_t, The low word of x}
+ * @row{msw, uint32_t, The high word of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `msw`, `lsw` and `x`.
- * 2. If (`msw` is equal to `0x00000000` and `lsw` is equal to `0x00000000`) or
- *    (`msw` is equal to `0x80000000` and `lsw` is equal to `0x00000000`):
- *    1. Return `FP_ZERO`.
- * 3. Otherwise, if (`msw` is greater than or equal to `0x00100000` and `msw` is
- *    less than or equal to `0x7fefffff`) or (`msw` is greater than or equal to
- *    `0x80100000` and `msw` is less than or equal to `0xffefffff`):
- *    1. Return `FP_NORMAL`.
- * 4. Otherwise, if `msw` is less than or equal to `0x000fffff` or (`msw` is
- *    greater than or equal to `0x80000000` and `msw` is less than or equal to
- *    `0x800fffff`):
- *    1. Return `FP_SUBNORMAL`.
- * 5. Otherwise, if (`msw` is equal to `0x7ff00000` and `lsw` is equal to
- *    `0x00000000`) or (`msw` is equal to `0xfff00000` and `lsw` is equal to
- *    `0x00000000`):
- *    1. Return `FP_INFINITE`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p msw, @p lsw and
+ *    @p x.
+ * 2. If (@p msw is equal to @p{0x00000000} and @p lsw is equal to
+ *    @p{0x00000000}) or (@p msw is equal to @p{0x80000000} and @p lsw is equal
+ *    to @p{0x00000000}):
+ *    1. Return @p{FP_ZERO}.
+ * 3. Otherwise, if (@p msw is greater than or equal to @p{0x00100000} and
+ *    @p msw is less than or equal to @p{0x7fefffff}) or (@p msw is greater than
+ *    or equal to @p{0x80100000} and @p msw is less than or equal to
+ *    @p{0xffefffff}):
+ *    1. Return @p{FP_NORMAL}.
+ * 4. Otherwise, if @p msw is less than or equal to @p{0x000fffff} or (@p msw is
+ *    greater than or equal to @p{0x80000000} and @p msw is less than or equal
+ *    to @p{0x800fffff}):
+ *    1. Return @p{FP_SUBNORMAL}.
+ * 5. Otherwise, if (@p msw is equal to @p{0x7ff00000} and @p lsw is equal to
+ *    @p{0x00000000}) or (@p msw is equal to @p{0xfff00000} and @p lsw is equal
+ *    to @p{0x00000000}):
+ *    1. Return @p{FP_INFINITE}.
  * 6. Otherwise:
- *    1. Return `FP_NAN`.
+ *    1. Return @p{FP_NAN}.
  *
  * @calls
  * None.

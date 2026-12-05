@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -63,65 +68,67 @@ ln2 =  6.93147180559945286227e-01, /* 0x3FE62E42, 0xFEFA39EF */
 huge=  1.00000000000000000000e+300;
 
 /**
- * @funcname `asinh`
+ * @funcname asinh
  *
  * @description
  * Computes the inverse hyperbolic sine of x (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `huge` | `const double` | A constant of the algorithm |
- * | `ln2` | `const double` | A constant of the algorithm |
- * | `one` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{huge, const double, A constant of the algorithm}
+ * @row{ln2, const double, A constant of the algorithm}
+ * @row{one, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
- * | `ix` | `int32_t` | The high word of x without the sign bit |
- * | `t` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @row{ix, int32_t, The high word of x without the sign bit}
+ * @row{t, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `hx&0x7fffffff`.
- * 3. If `ix` is greater than or equal to `0x7ff00000`:
- *    1. Return `x+x`.
- * 4. If `ix` is less than `0x3e300000`:
- *    1. If `huge+x` is greater than `one`:
- *       1. Return `x`.
- * 5. If `ix` is greater than `0x41b00000`:
- *    1. Set `w` to `__ieee754_log(fabs(x))+ln2`.
- * 6. Otherwise, if `ix` is greater than `0x40000000`:
- *    1. Call `fabs()` with the argument `x`, and store the result in `t`.
- *    2. Call `__ieee754_log()` with the argument
- *       `2.0*t+one/(__ieee754_sqrt(x*x+one)+t)`, and store the result in `w`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
+ *    1. Return @p{x+x}.
+ * 4. If @p ix is less than @p{0x3e300000}:
+ *    1. If @p{huge+x} is greater than @p{one}:
+ *       1. Return @p x.
+ * 5. If @p ix is greater than @p{0x41b00000}:
+ *    1. Set @p w to @p{__ieee754_log(fabs(x))+ln2}.
+ * 6. Otherwise, if @p ix is greater than @p{0x40000000}:
+ *    1. Call @p fabs() with the argument @p x, and store the result in @p t.
+ *    2. Call @p{__ieee754_log()} with the argument
+ *       @p{2.0*t+one/(__ieee754_sqrt(x*x+one)+t)}, and store the result in
+ *       @p w.
  * 7. Otherwise:
- *    1. Set `t` to `x*x`.
- *    2. Call `log1p()` with the argument
- *       `fabs(x)+t/(one+__ieee754_sqrt(one+t))`, and store the result in `w`.
- * 8. If `hx` is greater than `0`:
- *    1. Return `w`.
+ *    1. Set @p t to @p{x*x}.
+ *    2. Call @p log1p() with the argument
+ *       @p{fabs(x)+t/(one+__ieee754_sqrt(one+t))}, and store the result in
+ *       @p w.
+ * 8. If @p hx is greater than @p 0:
+ *    1. Return @p w.
  * 9. Otherwise:
- *    1. Return `-w`.
+ *    1. Return @p{-w}.
  *
  * @calls
- * - `__ieee754_log()`
- * - `fabs()`
- * - `__ieee754_sqrt()`
- * - `log1p()`
+ * - @p{__ieee754_log()}
+ * - fabs()
+ * - @p{__ieee754_sqrt()}
+ * - log1p()
  */
 double
 asinh(double x)

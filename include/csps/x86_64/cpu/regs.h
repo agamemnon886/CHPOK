@@ -23,6 +23,12 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -47,36 +53,34 @@
  */
 #ifdef __ASSEMBLER__
 /**
- * @macroname `X86_U`
+ * @macroname X86_U
  *
  * @description
  * An unsigned constant that both C code and assembly code can use: the
  * constant as it is in assembly code, and with the U suffix in C code.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `v` | The constant, without a suffix. |
+ * @params_macro
+ * @row{v, @d{The constant, without a suffix.}}
+ * @endtable
  */
 #define X86_U(v)                v
 #else
 /**
- * @macroname `X86_U`
+ * @macroname X86_U
  *
  * @description
  * An unsigned constant that both C code and assembly code can use: the
  * constant as it is in assembly code, and with the U suffix in C code.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `v` | The constant, without a suffix. |
+ * @params_macro
+ * @row{v, @d{The constant, without a suffix.}}
+ * @endtable
  */
 #define X86_U(v)                v##U
 #endif
 
 /**
- * @macroname `CR0_PE`
+ * @macroname CR0_PE
  *
  * @description
  * The bit of CR0 that enables protected mode.
@@ -84,7 +88,7 @@
 #define CR0_PE                  X86_U(0x00000001)
 
 /**
- * @macroname `CR0_WP`
+ * @macroname CR0_WP
  *
  * @description
  * The bit of CR0 that makes read-only pages read-only for supervisor
@@ -93,7 +97,7 @@
 #define CR0_WP                  X86_U(0x00010000)
 
 /**
- * @macroname `CR0_PG`
+ * @macroname CR0_PG
  *
  * @description
  * The bit of CR0 that enables paging.
@@ -101,7 +105,7 @@
 #define CR0_PG                  X86_U(0x80000000)
 
 /**
- * @macroname `CR4_PAE`
+ * @macroname CR4_PAE
  *
  * @description
  * The bit of CR4 that enables physical address extension (needed for
@@ -110,7 +114,7 @@
 #define CR4_PAE                 X86_U(0x00000020)
 
 /**
- * @macroname `CR4_PGE`
+ * @macroname CR4_PGE
  *
  * @description
  * The bit of CR4 that enables global pages.
@@ -118,7 +122,7 @@
 #define CR4_PGE                 X86_U(0x00000080)
 
 /**
- * @macroname `MSR_EFER`
+ * @macroname MSR_EFER
  *
  * @description
  * The number of the extended feature enable register MSR.
@@ -126,7 +130,7 @@
 #define MSR_EFER                X86_U(0xC0000080)
 
 /**
- * @macroname `EFER_LME`
+ * @macroname EFER_LME
  *
  * @description
  * The bit of EFER that enables long mode.
@@ -134,7 +138,7 @@
 #define EFER_LME                X86_U(0x00000100)
 
 /**
- * @macroname `EFER_NXE`
+ * @macroname EFER_NXE
  *
  * @description
  * The bit of EFER that enables the no-execute bit of the page
@@ -143,7 +147,7 @@
 #define EFER_NXE                X86_U(0x00000800)
 
 /**
- * @macroname `LARGE_PAGE_SIZE`
+ * @macroname LARGE_PAGE_SIZE
  *
  * @description
  * The size of a large page (a page directory entry with the page

@@ -22,6 +22,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t), pok_syscall_id_e (was pok_syscall_id_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBJET_ASP_SYSCALL_H
@@ -41,7 +45,7 @@
  * If arch defines macro 'LIBJET_ARCH_DECLARE_SYSCALL', it should provide
  * definitions with same usage.
  */
-/** \cond */
+/** @prototypes */
 pok_ret_e lja_syscall0  (pok_syscall_id_e syscall_id);
 
 pok_ret_e lja_syscall1  (pok_syscall_id_e syscall_id,
@@ -68,7 +72,7 @@ pok_ret_e lja_syscall5 (pok_syscall_id_e  syscall_id,
         uint32_t arg3,
         uint32_t arg4,
         uint32_t arg5);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_ARCH_DECLARE_SYSCALL */
 

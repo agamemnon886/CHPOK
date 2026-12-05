@@ -27,6 +27,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -42,17 +48,17 @@
 #include <core/syscall.h>
 
 /**
- * @funcname `clock_gettime`
+ * @funcname clock_gettime
  *
  * @description
  * Returns the time of a clock (POSIX): the clock_gettime syscall, in seconds
  * and nanoseconds.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `clock_id` | `clockid_t` | [in] The clock. |
- * | `tp` | `struct timespec *` | [out] Where the time is stored. |
+ * @table
+ * @row{clock_id, clockid_t, [in] The clock.}
+ * @row{tp, struct timespec *, [out] Where the time is stored.}
+ * @endtable
  *
  * @return 0, or -1 on an error (errno isn't set).
  *
@@ -60,27 +66,27 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `pok_ret_e` | The result of the syscall |
- * | `t` | `pok_time_t` | The time, in nanoseconds |
+ * @table
+ * @row{ret, pok_ret_e, The result of the syscall}
+ * @row{t, pok_time_t, The time, in nanoseconds}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `ret` to
- *    `pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)clock_id,`
- *    `(uintptr_t)&t)`.
- * 2. If `ret` is not equal to `POK_ERRNO_OK`:
- *    1. Return `-1`.
- * 3. Set `tp->tv_sec` to `t / 1000000000`.
- * 4. Set `tp->tv_nsec` to `t % 1000000000`.
- * 5. Return `0`.
+ * 1. Set @p ret to
+ *    @p{pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)clock_id,}
+ *    @p{(uintptr_t)&t)}.
+ * 2. If @p ret is not equal to @p{POK_ERRNO_OK}:
+ *    1. Return @p -1.
+ * 3. Set @p{tp->tv_sec} to @p{t / 1000000000}.
+ * 4. Set @p{tp->tv_nsec} to @p{t % 1000000000}.
+ * 5. Return @p 0.
  *
  * @calls
- * - `lja_do_syscall()`
+ * - lja_do_syscall()
  */
 int clock_gettime(clockid_t clock_id, struct timespec* tp)
 {

@@ -26,6 +26,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef LIBJET_ASSERT_OS_H
@@ -33,21 +40,20 @@
 
 #include <stdint.h>
 
-/** \cond */
+/** @prototypes */
 void assertion_os_fail(const char *expression, const char *file, int32_t line);
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `assert_os`
+ * @macroname assert_os
  *
  * @description
- * Checks a condition of libpok itself: if `expr` is false, calls
+ * Checks a condition of libpok itself: if @p expr is false, calls
  * assertion_os_fail() with the expression, the file and the line.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `expr` | The expression that must be true. |
+ * @params_macro
+ * @row{expr, @d{The expression that must be true.}}
+ * @endtable
  */
 /*
  * MISRA C:2025 Rule 20.10 deviation: the failed expression is printed with

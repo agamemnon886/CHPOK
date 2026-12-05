@@ -23,6 +23,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 /* Stack for the (kernel) thread. */
@@ -44,8 +48,8 @@
  * 
  * May be called only during OS initialization.
  */
-/** \cond */
+/** @prototypes */
 jet_stack_t pok_stack_alloc(uint32_t stack_size);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* JET_ASP_STACK_H */

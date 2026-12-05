@@ -23,6 +23,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -46,18 +52,18 @@
  */
 
 /**
- * @funcname `mac_receive`
+ * @funcname mac_receive
  *
  * @description
  * The handle operation of the component: checks the Ethernet header of a frame
  * and passes its payload to the ARP or the UDP (IPv4) out port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_RECEIVER *` | [in] The component. |
- * | `data` | `const char *` | [in] The frame. |
- * | `len` | `size_t` | [in] Its length. |
+ * @table
+ * @row{self, MAC_RECEIVER *, [in] The component.}
+ * @row{data, const char *, [in] The frame.}
+ * @row{len, size_t, [in] Its length.}
+ * @endtable
  *
  * @return The result of the handler, or EINVAL for a frame that is too short,
  *         not for the partition or of another type.
@@ -66,46 +72,46 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ether_hdr` | `const ether_hdr_t *` | The Ethernet header |
+ * @table
+ * @row{ether_hdr, const ether_hdr_t *, The Ethernet header}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `len` is less than `sizeof(ether_hdr_t)`:
- *    1. Call `printf()` with the argument
- *       `"MAC_RECEIVER: Received packet is too small (even Ethernet "`
- *       `"header doesn't fit)."`.
- *    2. Return `EINVAL`.
- * 2. Set `ether_hdr` to `(const ether_hdr_t *) data`.
- * 3. Subtract `sizeof(*ether_hdr)` from `len`.
- * 4. If `ether_is_multicast(ether_hdr->dst)` is equal to `0` and
- *    `memcmp(ether_hdr->dst, self->state.my_mac, ETH_ALEN)` is not equal to
- *    `0`:
- *    1. Call `printf()` with the arguments
- *       `"MAC_RECEIVER: packet NOT for us: dst= %%x %%x %%x %%x %%x %%x\n"`,
- *       `ether_hdr->dst[0]`, `ether_hdr->dst[1]`, `ether_hdr->dst[2]`,
- *       `ether_hdr->dst[3]`, `ether_hdr->dst[4]` and `ether_hdr->dst[5]`.
- *    2. Return `EINVAL`.
- * 5. If `ether_hdr->ethertype` is equal to `hton16(ETH_P_ARP)`:
- *    1. Call `MAC_RECEIVER_call_port_ARP_handle()` with the arguments `self`,
- *       `ether_hdr->payload` and `len`, and return its result.
- * 6. Otherwise, if `ether_hdr->ethertype` is equal to `hton16(ETH_P_IP)`:
- *    1. Call `MAC_RECEIVER_call_port_UDP_handle()` with the arguments `self`,
- *       `ether_hdr->payload` and `len`, and return its result.
+ * 1. If @p len is less than @p{sizeof(ether_hdr_t)}:
+ *    1. Call @p printf() with the argument
+ *       @p{"MAC_RECEIVER: Received packet is too small (even Ethernet "}
+ *       @p{"header doesn't fit)."}.
+ *    2. Return @p{EINVAL}.
+ * 2. Set @p ether_hdr to @p{(const ether_hdr_t *) data}.
+ * 3. Subtract @p{sizeof(*ether_hdr)} from @p len.
+ * 4. If @p{ether_is_multicast(ether_hdr->dst)} is equal to @p 0 and
+ *    @p{memcmp(ether_hdr->dst, self->state.my_mac, ETH_ALEN)} is not equal to
+ *    @p 0:
+ *    1. Call @p printf() with the arguments
+ *       @p{"MAC_RECEIVER: packet NOT for us: dst= %%x %%x %%x %%x %%x %%x\n"},
+ *       @p{ether_hdr->dst[0]}, @p{ether_hdr->dst[1]}, @p{ether_hdr->dst[2]},
+ *       @p{ether_hdr->dst[3]}, @p{ether_hdr->dst[4]} and @p{ether_hdr->dst[5]}.
+ *    2. Return @p{EINVAL}.
+ * 5. If @p{ether_hdr->ethertype} is equal to @p{hton16(ETH_P_ARP)}:
+ *    1. Call @p MAC_RECEIVER_call_port_ARP_handle() with the arguments @p self,
+ *       @p{ether_hdr->payload} and @p len, and return its result.
+ * 6. Otherwise, if @p{ether_hdr->ethertype} is equal to @p{hton16(ETH_P_IP)}:
+ *    1. Call @p MAC_RECEIVER_call_port_UDP_handle() with the arguments @p self,
+ *       @p{ether_hdr->payload} and @p len, and return its result.
  * 7. Otherwise:
- *    1. Return `EINVAL`.
+ *    1. Return @p{EINVAL}.
  *
  * @calls
- * - `printf()`
- * - `ether_is_multicast()`
- * - `memcmp()`
- * - `hton16()`
- * - `MAC_RECEIVER_call_port_ARP_handle()`
- * - `MAC_RECEIVER_call_port_UDP_handle()`
+ * - printf()
+ * - ether_is_multicast()
+ * - memcmp()
+ * - hton16()
+ * - MAC_RECEIVER_call_port_ARP_handle()
+ * - MAC_RECEIVER_call_port_UDP_handle()
  */
 ret_e mac_receive(MAC_RECEIVER *self, const char *data, size_t len)
 {

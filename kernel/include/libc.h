@@ -36,6 +36,12 @@
  * declared in include/common/string.h, and the types of the formatter
  * (emit_character_t, emitter_t, format_spec_t) are replaced by those of
  * include/common/format.h, both shared with the hypervisor.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -63,7 +69,7 @@
  * extension that makes the compiler check printf formats.
  */
 
-/** \cond */
+/** @prototypes */
 void *memmove(void *dest, const void *src, size_t count);
 int memcmp(const void *v1, const void *v2, size_t n);
 
@@ -81,11 +87,11 @@ char *strchr(const char *s, int c);
 char *strrchr(const char *s, int c);
 
 void *memchr(const void *s, int c, size_t n);
-/** \endcond */
+/** @endprototypes */
 
 #if defined (POK_NEEDS_CONSOLE) || defined (POK_NEEDS_DEBUG) || defined (POK_NEEDS_INSTRUMENTATION) || defined (POK_NEEDS_COVERAGE_INFOS)
 
-/** \cond */
+/** @prototypes */
 int printf(const char *format, ...)__attribute__ ((format(printf, 1, 2)));
 
 /* 
@@ -105,12 +111,12 @@ void monitor(void);
 
 void pok_monitor_thread(void);
 void pok_monitor_thread_init(void);
-/** \endcond */
+/** @endprototypes */
 #endif /* NEEDS_CONSOLE or NEEDS_DEBUG */
 
 
 /**
- * @macroname `BUF_SIZE`
+ * @macroname BUF_SIZE
  *
  * @description
  * The size of the buffer of printf()'s console output (s_file_t), in
@@ -119,7 +125,7 @@ void pok_monitor_thread_init(void);
 #define BUF_SIZE 128U
 
 /**
- * @typename `s_file_t`
+ * @typename s_file_t
  *
  * @description
  * The buffer of the console output of printf(): the characters are
@@ -132,7 +138,7 @@ typedef struct
 } s_file_t;
 
 /**
- * @typename `s_sprintf_t`
+ * @typename s_sprintf_t
  *
  * @description
  * The output of snprintf(): a buffer of a given size and the number of
@@ -150,7 +156,7 @@ typedef struct
 
 
 /**
- * @macroname `BUFMEM`
+ * @macroname BUFMEM
  *
  * @description
  * The number of lines of the history.
@@ -158,7 +164,7 @@ typedef struct
 #define BUFMEM 10
 
 /**
- * @macroname `BUFLEN`
+ * @macroname BUFLEN
  *
  * @description
  * The size of a line of the history, with its terminating NUL.
@@ -166,7 +172,7 @@ typedef struct
 #define BUFLEN 1024
 
 /**
- * @typename `buff_t`
+ * @typename buff_t
  *
  * @description
  * A line of the history of readline().
@@ -179,7 +185,7 @@ typedef struct {
 } buff_t;
 
 /**
- * @macroname `NCOMMANDS`
+ * @macroname NCOMMANDS
  *
  * @description
  * The number of commands of the monitor (the elements of its array commands).
@@ -187,7 +193,7 @@ typedef struct {
 #define NCOMMANDS (sizeof(commands) / sizeof(commands[0]))
 
 /**
- * @macroname `WHITESPACE`
+ * @macroname WHITESPACE
  *
  * @description
  * The characters that separate the words of a command line.
@@ -195,7 +201,7 @@ typedef struct {
 #define WHITESPACE "\t\r\n "
 
 /**
- * @macroname `MAXARGS`
+ * @macroname MAXARGS
  *
  * @description
  * The maximum number of words of a command line, plus one (the NULL that ends
@@ -204,7 +210,7 @@ typedef struct {
 #define MAXARGS 16
 
 /**
- * @typename `command_t`
+ * @typename command_t
  *
  * @description
  * A command of the monitor: its name, its arguments and description (for help)
@@ -220,7 +226,7 @@ typedef struct {
     int32_t (*func)(int32_t argc, char** argv);
 } command_t;
 
-/** \cond */
+/** @prototypes */
 int32_t mon_help(int32_t argc, char **argv);
 
 int32_t help_about(int32_t argc,char **argv);
@@ -238,6 +244,6 @@ int32_t exit_from_monitor(int32_t argc, char **argv); //exit from monitor
 int32_t cpu_reset(int32_t argc, char **argv); //cpu reset
 
 int32_t info_partition(int32_t argc,char ** argv);
-/** \endcond */
+/** @endprototypes */
 
 #endif

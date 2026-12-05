@@ -32,6 +32,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -60,7 +66,7 @@
  */
 
 /**
- * @funcname `heap_exhausted`
+ * @funcname heap_exhausted
  *
  * @description
  * Reports that the partition heap is exhausted: as an application error, as if
@@ -71,29 +77,29 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msg` | `static const char[40]` | The message of the error |
+ * @table
+ * @row{msg, static const char[40], The message of the error}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `printf()` with the argument
- *    `"ERROR: Failed to allocate memory from the heap.\n"`.
- * 2. Call `printf()` with the argument
- *    `"NOTE: Probably, you need to configure more heap for the partition.\n"`.
- * 3. Call `pok_error_raise_application_error()` with the arguments `msg` and
- *    `sizeof(msg) - 1U`.
+ * 1. Call @p printf() with the argument
+ *    @p{"ERROR: Failed to allocate memory from the heap.\n"}.
+ * 2. Call @p printf() with the argument @p{"NOTE: Probably, you need to
+ *    configure more heap for the partition.\n"}.
+ * 3. Call @p pok_error_raise_application_error() with the arguments @p msg and
+ *    @p{sizeof(msg) - 1U}.
  * 4. Repeat forever:
- *    1. Call `pok_partition_set_mode_current()` with the argument
- *       `POK_PARTITION_MODE_IDLE`.
+ *    1. Call @p pok_partition_set_mode_current() with the argument
+ *       @p{POK_PARTITION_MODE_IDLE}.
  *
  * @calls
- * - `printf()`
- * - `pok_error_raise_application_error()`
- * - `pok_partition_set_mode_current()`
+ * - printf()
+ * - pok_error_raise_application_error()
+ * - pok_partition_set_mode_current()
  */
 /*
  * The partition heap is exhausted. Reported as an application error, as
@@ -116,53 +122,54 @@ static _Noreturn void heap_exhausted(void)
 }
 
 /**
- * @funcname `smalloc_aligned`
+ * @funcname smalloc_aligned
  *
  * @description
  * Allocates memory of a size and alignment from the partition heap (not in
  * NORMAL mode); an exhausted heap doesn't return.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size` | `size_t` | [in] The size. |
- * | `alignment` | `size_t` | [in] The alignment. |
+ * @table
+ * @row{size, size_t, [in] The size.}
+ * @row{alignment, size_t, [in] The alignment.}
+ * @endtable
  *
  * @return The memory, or NULL for size 0.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `heap_current` | `char *` | The end of the partition's heap used so far |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
+ * @table
+ * @row{heap_current, char *, The end of the partition's heap used so far}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `obj_end` | `char *` | Its end |
- * | `obj_start` | `char *` | The start of the memory |
+ * @table
+ * @row{obj_end, char *, Its end}
+ * @row{obj_start, char *, The start of the memory}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Check that `kshd.partition_mode != POK_PARTITION_MODE_NORMAL` holds
+ * 1. Check that @p{kshd.partition_mode != POK_PARTITION_MODE_NORMAL} holds
  *    (assert_os: stop otherwise).
- * 2. If `size` is equal to `0U`:
- *    1. Return `NULL`.
- * 3. Call `ALIGN_PTR()` with the arguments `heap_current` and `alignment`, and
- *    store the result in `obj_start`.
- * 4. Set `obj_end` to `obj_start + size`.
- * 5. If `obj_end` is greater than `kshd.heap_end`:
- *    1. Call `heap_exhausted()`.
- * 6. Set `heap_current` to `obj_end`.
- * 7. Return `obj_start`.
+ * 2. If @p size is equal to @p{0U}:
+ *    1. Return @p NULL.
+ * 3. Call @p ALIGN_PTR() with the arguments @p heap_current and @p alignment,
+ *    and store the result in @p obj_start.
+ * 4. Set @p obj_end to @p{obj_start + size}.
+ * 5. If @p obj_end is greater than @p{kshd.heap_end}:
+ *    1. Call @p heap_exhausted().
+ * 6. Set @p heap_current to @p obj_end.
+ * 7. Return @p obj_start.
  *
  * @calls
- * - `assertion_os_fail()`
- * - `ALIGN_PTR()`
- * - `heap_exhausted()`
+ * - assertion_os_fail()
+ * - ALIGN_PTR()
+ * - heap_exhausted()
  */
 void* smalloc_aligned(size_t size, size_t alignment)
 {
@@ -186,16 +193,16 @@ void* smalloc_aligned(size_t size, size_t alignment)
 }
 
 /**
- * @funcname `smalloc`
+ * @funcname smalloc
  *
  * @description
  * Allocates memory of a size from the partition heap, with the alignment for
  * its size.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size` | `size_t` | [in] The size. |
+ * @table
+ * @row{size, size_t, [in] The size.}
+ * @endtable
  *
  * @return The memory, or NULL for size 0.
  *
@@ -210,12 +217,12 @@ void* smalloc_aligned(size_t size, size_t alignment)
  * @llr
  *
  * @design
- * 1. Call `smalloc_aligned()` with the arguments `size` and
- *    `libja_mem_get_alignment(size)`, and return its result.
+ * 1. Call @p smalloc_aligned() with the arguments @p size and
+ *    @p{libja_mem_get_alignment(size)}, and return its result.
  *
  * @calls
- * - `smalloc_aligned()`
- * - `libja_mem_get_alignment()`
+ * - smalloc_aligned()
+ * - libja_mem_get_alignment()
  */
 void* smalloc(size_t size)
 {
@@ -223,61 +230,62 @@ void* smalloc(size_t size)
 }
 
 /**
- * @funcname `scalloc`
+ * @funcname scalloc
  *
  * @description
  * Allocates an array from the partition heap, with the alignment of its
  * elements.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `nmemb` | `size_t` | [in] The number of elements. |
- * | `size` | `size_t` | [in] The size of an element. |
+ * @table
+ * @row{nmemb, size_t, [in] The number of elements.}
+ * @row{size, size_t, [in] The size of an element.}
+ * @endtable
  *
  * @return The memory, or NULL for 0 elements or size 0.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `heap_current` | `char *` | The end of the partition's heap used so far |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
+ * @table
+ * @row{heap_current, char *, The end of the partition's heap used so far}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `alignment` | `size_t` | The alignment of an element |
- * | `mem_end` | `char *` | Its end |
- * | `mem_start` | `char *` | The start of the memory |
- * | `stride` | `size_t` | The distance between elements |
+ * @table
+ * @row{alignment, size_t, The alignment of an element}
+ * @row{mem_end, char *, Its end}
+ * @row{mem_start, char *, The start of the memory}
+ * @row{stride, size_t, The distance between elements}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `size` is equal to `0U` or `nmemb` is equal to `0U`:
- *    1. Return `NULL`.
- * 2. If `nmemb` is equal to `1U`:
- *    1. Call `smalloc()` with the argument `size`, and return its result.
- * 3. Call `libja_mem_get_alignment()` with the argument `size`, and store the
- *    result in `alignment`.
- * 4. Call `ALIGN()` with the arguments `size` and `alignment`, and store the
- *    result in `stride`.
- * 5. Call `ALIGN_PTR()` with the arguments `heap_current` and `alignment`, and
- *    store the result in `mem_start`.
- * 6. Set `mem_end` to `mem_start + (stride * (nmemb - 1U)) + size`.
- * 7. If `mem_end` is greater than `kshd.heap_end`:
- *    1. Call `heap_exhausted()`.
- * 8. Set `heap_current` to `mem_end`.
- * 9. Return `mem_start`.
+ * 1. If @p size is equal to @p{0U} or @p nmemb is equal to @p{0U}:
+ *    1. Return @p NULL.
+ * 2. If @p nmemb is equal to @p{1U}:
+ *    1. Call @p smalloc() with the argument @p size, and return its result.
+ * 3. Call @p libja_mem_get_alignment() with the argument @p size, and store the
+ *    result in @p alignment.
+ * 4. Call @p ALIGN() with the arguments @p size and @p alignment, and store the
+ *    result in @p stride.
+ * 5. Call @p ALIGN_PTR() with the arguments @p heap_current and @p alignment,
+ *    and store the result in @p mem_start.
+ * 6. Set @p mem_end to @p{mem_start + (stride * (nmemb - 1U)) + size}.
+ * 7. If @p mem_end is greater than @p{kshd.heap_end}:
+ *    1. Call @p heap_exhausted().
+ * 8. Set @p heap_current to @p mem_end.
+ * 9. Return @p mem_start.
  *
  * @calls
- * - `smalloc()`
- * - `libja_mem_get_alignment()`
- * - `ALIGN()`
- * - `ALIGN_PTR()`
- * - `heap_exhausted()`
+ * - smalloc()
+ * - libja_mem_get_alignment()
+ * - ALIGN()
+ * - ALIGN_PTR()
+ * - heap_exhausted()
  */
 void* scalloc(size_t nmemb, size_t size)
 {

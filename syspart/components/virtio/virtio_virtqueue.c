@@ -26,6 +26,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the struct types are used by their
  * typedef names.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -39,18 +45,18 @@
 #include <string.h>
 
 /**
- * @funcname `virtio_virtqueue_setup`
+ * @funcname virtio_virtqueue_setup
  *
  * @description
  * Sets up a virtqueue of a size: allocates and zeroes its ring memory, lays the
  * rings out in it and links all descriptors into the free list.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vq` | `virtio_virtqueue_t *` | [out] The virtqueue. |
- * | `size` | `uint16_t` | [in] The number of descriptors. |
- * | `alignment` | `size_t` | [in] The alignment of the used ring. |
+ * @table
+ * @row{vq, virtio_virtqueue_t *, [out] The virtqueue.}
+ * @row{size, uint16_t, [in] The number of descriptors.}
+ * @row{alignment, size_t, [in] The alignment of the used ring.}
+ * @endtable
  *
  * @return The ring memory.
  *
@@ -58,37 +64,37 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint16_t` | The index of a descriptor |
- * | `mem` | `void *` | The ring memory |
- * | `mem_size` | `size_t` | The size of the ring memory |
+ * @table
+ * @row{i, uint16_t, The index of a descriptor}
+ * @row{mem, void *, The ring memory}
+ * @row{mem_size, size_t, The size of the ring memory}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `vring_size()` with the arguments `size` and `alignment`, and store
- *    the result in `mem_size`.
- * 2. Call `smalloc_aligned()` with the arguments `mem_size` and `alignment`,
- *    and store the result in `mem`.
- * 3. Call `memset()` with the arguments `mem`, `0` and `mem_size`.
- * 4. Call `vring_init()` with the arguments the address of `vq->vring`, `size`,
- *    `mem` and `alignment`.
- * 5. Set `vq->free_index` to `0`.
- * 6. Set `vq->num_free` to `size`.
- * 7. Set `vq->last_seen_used` to `0`.
- * 8. Set `i` to `0U`; then while `i` is less than `(size - 1U)`, repeat (after
- *    each pass: increment `i`):
- *    1. Set `vq->vring.desc[i].next` to `(uint16_t) (i + 1U)`.
- * 9. Return `mem`.
+ * 1. Call @p vring_size() with the arguments @p size and @p alignment, and
+ *    store the result in @p mem_size.
+ * 2. Call @p smalloc_aligned() with the arguments @p mem_size and @p alignment,
+ *    and store the result in @p mem.
+ * 3. Call @p memset() with the arguments @p mem, @p 0 and @p mem_size.
+ * 4. Call @p vring_init() with the arguments the address of @p{vq->vring},
+ *    @p size, @p mem and @p alignment.
+ * 5. Set @p{vq->free_index} to @p 0.
+ * 6. Set @p{vq->num_free} to @p size.
+ * 7. Set @p{vq->last_seen_used} to @p 0.
+ * 8. Set @p i to @p{0U}; then while @p i is less than @p{(size - 1U)}, repeat
+ *    (after each pass: increment @p i):
+ *    1. Set @p{vq->vring.desc[i].next} to @p{(uint16_t) (i + 1U)}.
+ * 9. Return @p mem.
  *
  * @calls
- * - `vring_size()`
- * - `smalloc_aligned()`
- * - `memset()`
- * - `vring_init()`
+ * - vring_size()
+ * - smalloc_aligned()
+ * - memset()
+ * - vring_init()
  */
 void* virtio_virtqueue_setup(virtio_virtqueue_t *vq, uint16_t size,
     size_t alignment)

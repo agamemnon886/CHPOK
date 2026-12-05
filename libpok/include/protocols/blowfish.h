@@ -20,6 +20,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the value of POK_BLOWFISH_KEY
  * has a space after each comma and spans two lines, so that the
  * documentation can break it (the same tokens).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -29,7 +35,7 @@
 #include <types.h>
 
 /**
- * @macroname `pok_protocols_blowfish_data_t`
+ * @macroname pok_protocols_blowfish_data_t
  *
  * @description
  * The type of the data that the blowfish protocol encrypts.
@@ -38,17 +44,17 @@
 
 #ifdef POK_NEEDS_PROTOCOLS_BLOWFISH
 
-/** \cond */
+/** @prototypes */
 void pok_protocols_blowfish_marshall (void* uncrypted_data, size_t uncrypted_size, void* crypted_data, size_t* crypted_size);
 
 
 void pok_protocols_blowfish_unmarshall (void* crypted_data, size_t crypted_size, void* uncrypted_data, size_t* uncrypted_size);
-/** \endcond */
+/** @endprototypes */
 
 #ifndef POK_BLOWFISH_KEY
 
 /**
- * @macroname `POK_BLOWFISH_KEY`
+ * @macroname POK_BLOWFISH_KEY
  *
  * @description
  * The key of the blowfish protocol (16 bytes); the configuration may define its
@@ -61,7 +67,7 @@ void pok_protocols_blowfish_unmarshall (void* crypted_data, size_t crypted_size,
 #ifndef POK_BLOWFISH_INIT
 
 /**
- * @macroname `POK_BLOWFISH_INIT`
+ * @macroname POK_BLOWFISH_INIT
  *
  * @description
  * The initialization vector of the blowfish protocol (8 bytes); the

@@ -17,6 +17,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -47,7 +50,7 @@
 /* */
 /*----------------------------------------------------------------------*/
 /*----------------------------------------------------------------------*/
-/** \cond */
+/** @prototypes */
 extern void TIMED_WAIT (
       /*in */ SYSTEM_TIME_TYPE delay_time,
       /*out*/ RETURN_CODE_TYPE *return_code );
@@ -60,7 +63,7 @@ extern void GET_TIME (
       /*out*/ RETURN_CODE_TYPE *return_code );
 /*----------------------------------------------------------------------*/
 void REPLENISH (SYSTEM_TIME_TYPE budget_time, RETURN_CODE_TYPE *return_code);
-/** \endcond */
+/** @endprototypes */
 /*----------------------------------------------------------------------*/
 #endif
 #endif

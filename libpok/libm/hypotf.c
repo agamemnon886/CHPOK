@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -55,17 +60,17 @@ __weak_alias(hypotf, _hypotf)
 #endif
 
 /**
- * @funcname `hypotf`
+ * @funcname hypotf
  *
  * @description
  * Computes sqrt(x*x + y*y), without undue overflow or underflow, in float (C
- * standard): the wrapper of `__ieee754_hypotf()`.
+ * standard): the wrapper of @p{__ieee754_hypotf()}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `y` | `float` | [in] The second argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{y, float, [in] The second argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -80,11 +85,11 @@ __weak_alias(hypotf, _hypotf)
  * @llr
  *
  * @design
- * 1. Call `__ieee754_hypotf()` with the arguments `x` and `y`, and return its
- *    result.
+ * 1. Call @p{__ieee754_hypotf()} with the arguments @p x and @p y, and return
+ *    its result.
  *
  * @calls
- * - `__ieee754_hypotf()`
+ * - @p{__ieee754_hypotf()}
  */
 float
 hypotf(float x, float y)	/* wrapper hypotf */

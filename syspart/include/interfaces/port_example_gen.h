@@ -6,6 +6,9 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks.
  */
 
 #ifndef INTERFACES_PORT_EXAMPLE_H
@@ -39,7 +42,7 @@
 #include <lib/common.h>
 
 /**
- * @typename `port_example_send_fn_t`
+ * @typename port_example_send_fn_t
  *
  * @description
  * The function send of the port_example interface.
@@ -51,7 +54,7 @@ typedef void (*port_example_send_fn_t)(
     size_t arg2);
 
 /**
- * @typename `port_example_flush_fn_t`
+ * @typename port_example_flush_fn_t
  *
  * @description
  * The function flush of the port_example interface.
@@ -61,7 +64,7 @@ typedef void (*port_example_flush_fn_t)(
     self_t * arg0);
 
 /**
- * @typename `port_example`
+ * @typename port_example
  *
  * @description
  * The operations of a port of the port_example interface: those of

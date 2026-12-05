@@ -26,6 +26,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -37,18 +43,18 @@
 #include <libc.h>
 
 /**
- * @funcname `memmove`
+ * @funcname memmove
  *
  * @description
  * Copies a block of memory that may overlap the destination (C standard):
  * forwards if the destination is before the source, backwards otherwise.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `void *` | [out] The destination. |
- * | `src` | `const void *` | [in] The source. |
- * | `count` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{dest, void *, [out] The destination.}
+ * @row{src, const void *, [in] The source.}
+ * @row{count, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return dest.
  *
@@ -56,55 +62,48 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `unsigned char *` | The destination, as bytes |
- * | `i` | `size_t` | The index of the byte |
- * | `s` | `const unsigned char *` | The source, as bytes |
+ * @table
+ * @row{d, unsigned char *, The destination, as bytes}
+ * @row{i, size_t, The index of the byte}
+ * @row{s, const unsigned char *, The source, as bytes}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_MEMMOVE_MEMMOVE_01}: `memmove()` shall copy `count` bytes from
- *   a source block to a destination block that may overlap it, so that the
+ * - @hlrid{HLRQ_MEMMOVE_MEMMOVE_01}: @p memmove() shall copy @p count bytes
+ *   from a source block to a destination block that may overlap it, so that the
  *   destination gets the bytes that the source had, and give the destination.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MEMMOVE_MEMMOVE_01}
- *   - \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
- *   - \llrref{LLRQ_MEMMOVE_MEMMOVE_03}
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_MEMMOVE_MEMMOVE_01, LLRQ_MEMMOVE_MEMMOVE_02,
+ *     LLRQ_MEMMOVE_MEMMOVE_03}
  *
  * @llr
- * - \llrid{LLRQ_MEMMOVE_MEMMOVE_01}: If the address `dest` is not greater than
- *   the address `src`, `memmove()` shall copy the `count` bytes at `src` to
- *   `dest`, from the first byte on.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMMOVE_MEMMOVE_01}
- * - \llrid{LLRQ_MEMMOVE_MEMMOVE_02}: If the address `dest` is greater than the
- *   address `src`, `memmove()` shall copy the `count` bytes at `src` to `dest`,
- *   from the last byte back.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMMOVE_MEMMOVE_01}
- * - \llrid{LLRQ_MEMMOVE_MEMMOVE_03}: `memmove()` shall return `dest`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMMOVE_MEMMOVE_01}
+ * - @llrid{LLRQ_MEMMOVE_MEMMOVE_01}: If the address @p dest is not greater than
+ *   the address @p src, @p memmove() shall copy the @p count bytes at @p src to
+ *   @p dest, from the first byte on.
+ *   @traced_from{HLRQ_MEMMOVE_MEMMOVE_01}
+ * - @llrid{LLRQ_MEMMOVE_MEMMOVE_02}: If the address @p dest is greater than the
+ *   address @p src, @p memmove() shall copy the @p count bytes at @p src to
+ *   @p dest, from the last byte back.
+ *   @traced_from{HLRQ_MEMMOVE_MEMMOVE_01}
+ * - @llrid{LLRQ_MEMMOVE_MEMMOVE_03}: @p memmove() shall return @p dest.
+ *   @traced_from{HLRQ_MEMMOVE_MEMMOVE_01}
  *
  * @design
- * 1. Set `d` to `(unsigned char *) dest`. \llrref{LLRQ_MEMMOVE_MEMMOVE_01},
- *    \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
- * 2. Set `s` to `(const unsigned char *) src`.
- *    \llrref{LLRQ_MEMMOVE_MEMMOVE_01}, \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
- * 3. If `(uintptr_t) dest` is less than or equal to `(uintptr_t) src`:
- *    \llrref{LLRQ_MEMMOVE_MEMMOVE_01}
- *    1. Set `i` to `0U`; then while `i` is less than `count`, repeat (after
- *       each pass: increment `i`):
- *       1. Set `d[i]` to `s[i]`.
- * 4. Otherwise: \llrref{LLRQ_MEMMOVE_MEMMOVE_02}
- *    1. Set `i` to `count`.
- *    2. While `i` is greater than `0U`:
- *       1. Decrement `i`.
- *       2. Set `d[i]` to `s[i]`.
- * 5. Return `dest`. \llrref{LLRQ_MEMMOVE_MEMMOVE_03}
+ * 1. Set @p d to @p{(unsigned char *) dest}. @llrref{LLRQ_MEMMOVE_MEMMOVE_01},
+ *    @llrref{LLRQ_MEMMOVE_MEMMOVE_02}
+ * 2. Set @p s to @p{(const unsigned char *) src}.
+ *    @llrref{LLRQ_MEMMOVE_MEMMOVE_01}, @llrref{LLRQ_MEMMOVE_MEMMOVE_02}
+ * 3. If @p{(uintptr_t) dest} is less than or equal to @p{(uintptr_t) src}:
+ *    @llrref{LLRQ_MEMMOVE_MEMMOVE_01}
+ *    1. Set @p i to @p{0U}; then while @p i is less than @p count, repeat
+ *       (after each pass: increment @p i):
+ *       1. Set @p{d[i]} to @p{s[i]}.
+ * 4. Otherwise: @llrref{LLRQ_MEMMOVE_MEMMOVE_02}
+ *    1. Set @p i to @p count.
+ *    2. While @p i is greater than @p{0U}:
+ *       1. Decrement @p i.
+ *       2. Set @p{d[i]} to @p{s[i]}.
+ * 5. Return @p dest. @llrref{LLRQ_MEMMOVE_MEMMOVE_03}
  *
  * @calls
  * None.

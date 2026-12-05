@@ -38,6 +38,13 @@
  * the Doxygen comment of the file is removed (header files are not documented);
  * the Doxygen headers of the static inline functions are plain comments (they
  * are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_CORE_ERROR_H
@@ -48,7 +55,7 @@
 /* Global error processing. */
 
 /**
- * @typename `pok_error_id_t`
+ * @typename pok_error_id_t
  *
  * @description
  * The ID of an error (POK_ERROR_ID_*): the errors of the health monitoring
@@ -63,7 +70,7 @@ typedef uint8_t pok_error_id_t;
  */
 
 /**
- * @macroname `POK_ERROR_ID_MODPOSTPROCEVENT_ELIST`
+ * @macroname POK_ERROR_ID_MODPOSTPROCEVENT_ELIST
  *
  * @description
  * A module post-processing event list error.
@@ -71,7 +78,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_MODPOSTPROCEVENT_ELIST 0U
 
 /**
- * @macroname `POK_ERROR_ID_ILLEGAL_REQUEST`
+ * @macroname POK_ERROR_ID_ILLEGAL_REQUEST
  *
  * @description
  * An illegal request (e.g. an invalid instruction or syscall).
@@ -79,7 +86,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_ILLEGAL_REQUEST        1U
 
 /**
- * @macroname `POK_ERROR_ID_APPLICATION_ERROR`
+ * @macroname POK_ERROR_ID_APPLICATION_ERROR
  *
  * @description
  * An error raised by the application.
@@ -87,7 +94,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_APPLICATION_ERROR      2U
 
 /**
- * @macroname `POK_ERROR_ID_PARTLOAD_ERROR`
+ * @macroname POK_ERROR_ID_PARTLOAD_ERROR
  *
  * @description
  * A partition load error.
@@ -95,7 +102,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_PARTLOAD_ERROR         3U
 
 /**
- * @macroname `POK_ERROR_ID_NUMERIC_ERROR`
+ * @macroname POK_ERROR_ID_NUMERIC_ERROR
  *
  * @description
  * A numeric error (e.g. a division by zero).
@@ -103,7 +110,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_NUMERIC_ERROR          4U
 
 /**
- * @macroname `POK_ERROR_ID_MEMORY_VIOLATION`
+ * @macroname POK_ERROR_ID_MEMORY_VIOLATION
  *
  * @description
  * A memory violation.
@@ -111,7 +118,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_MEMORY_VIOLATION       5U
 
 /**
- * @macroname `POK_ERROR_ID_DEADLINE_MISSED`
+ * @macroname POK_ERROR_ID_DEADLINE_MISSED
  *
  * @description
  * A deadline missed.
@@ -119,7 +126,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_DEADLINE_MISSED        6U
 
 /**
- * @macroname `POK_ERROR_ID_HARDWARE_FAULT`
+ * @macroname POK_ERROR_ID_HARDWARE_FAULT
  *
  * @description
  * A hardware fault.
@@ -127,7 +134,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_HARDWARE_FAULT         7U
 
 /**
- * @macroname `POK_ERROR_ID_POWER_FAIL`
+ * @macroname POK_ERROR_ID_POWER_FAIL
  *
  * @description
  * A power failure.
@@ -135,7 +142,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_POWER_FAIL             8U
 
 /**
- * @macroname `POK_ERROR_ID_STACK_OVERFLOW`
+ * @macroname POK_ERROR_ID_STACK_OVERFLOW
  *
  * @description
  * A stack overflow.
@@ -143,7 +150,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_STACK_OVERFLOW         9U
 
 /**
- * @macroname `POK_ERROR_ID_PROCINIT_ERROR`
+ * @macroname POK_ERROR_ID_PROCINIT_ERROR
  *
  * @description
  * A process initialization error.
@@ -151,7 +158,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_PROCINIT_ERROR         10U
 
 /**
- * @macroname `POK_ERROR_ID_NOMEMORY_PROCDATA`
+ * @macroname POK_ERROR_ID_NOMEMORY_PROCDATA
  *
  * @description
  * No memory for the data of a process.
@@ -159,7 +166,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_NOMEMORY_PROCDATA      11U
 
 /**
- * @macroname `POK_ERROR_ID_ASSERT`
+ * @macroname POK_ERROR_ID_ASSERT
  *
  * @description
  * A failed assertion.
@@ -167,7 +174,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_ASSERT                 12U
 
 /**
- * @macroname `POK_ERROR_ID_CONFIG_ERROR`
+ * @macroname POK_ERROR_ID_CONFIG_ERROR
  *
  * @description
  * A configuration error.
@@ -175,7 +182,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_CONFIG_ERROR           13U
 
 /**
- * @macroname `POK_ERROR_ID_CHECK_POOL`
+ * @macroname POK_ERROR_ID_CHECK_POOL
  *
  * @description
  * A check of a memory pool failed.
@@ -183,7 +190,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_CHECK_POOL             14U
 
 /**
- * @macroname `POK_ERROR_ID_UNHANDLED_INT`
+ * @macroname POK_ERROR_ID_UNHANDLED_INT
  *
  * @description
  * An unhandled interrupt.
@@ -194,7 +201,7 @@ typedef uint8_t pok_error_id_t;
 
 
 /**
- * @macroname `POK_ERROR_ID_MAX`
+ * @macroname POK_ERROR_ID_MAX
  *
  * @description
  * Maximum error identificator.
@@ -202,7 +209,7 @@ typedef uint8_t pok_error_id_t;
 #define POK_ERROR_ID_MAX 15U
 
 /**
- * @typename `pok_system_state_t`
+ * @typename pok_system_state_t
  *
  * @description
  * The state of the system when an error occurs (POK_SYSTEM_STATE_*): it selects
@@ -217,7 +224,7 @@ typedef uint8_t pok_system_state_t;
  */
 
 /**
- * @macroname `POK_SYSTEM_STATE_INIT_PARTOS`
+ * @macroname POK_SYSTEM_STATE_INIT_PARTOS
  *
  * @description
  * The kernel initializes a partition (its OS part).
@@ -225,7 +232,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_INIT_PARTOS        0U
 
 /**
- * @macroname `POK_SYSTEM_STATE_INIT_PARTUSER`
+ * @macroname POK_SYSTEM_STATE_INIT_PARTUSER
  *
  * @description
  * A partition initializes itself (user space, before NORMAL mode).
@@ -233,7 +240,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_INIT_PARTUSER      1U
 
 /**
- * @macroname `POK_SYSTEM_STATE_INTERRUPT_HANDLER`
+ * @macroname POK_SYSTEM_STATE_INTERRUPT_HANDLER
  *
  * @description
  * The kernel handles an interrupt.
@@ -241,7 +248,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_INTERRUPT_HANDLER  2U
 
 /**
- * @macroname `POK_SYSTEM_STATE_OS_MOD`
+ * @macroname POK_SYSTEM_STATE_OS_MOD
  *
  * @description
  * The kernel runs for the module (not for a partition).
@@ -249,7 +256,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_OS_MOD             3U
 
 /**
- * @macroname `POK_SYSTEM_STATE_OS_PART`
+ * @macroname POK_SYSTEM_STATE_OS_PART
  *
  * @description
  * This is a partition state while it is in kernel space.
@@ -257,7 +264,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_OS_PART            4U
 
 /**
- * @macroname `POK_SYSTEM_STATE_ERROR_HANDLER`
+ * @macroname POK_SYSTEM_STATE_ERROR_HANDLER
  *
  * @description
  * This is a partition state while it is in user space and .is_error_handler
@@ -266,7 +273,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_ERROR_HANDLER      5U
 
 /**
- * @macroname `POK_SYSTEM_STATE_USER`
+ * @macroname POK_SYSTEM_STATE_USER
  *
  * @description
  * This is a partition state while it is in user space and .is_error_handler
@@ -279,7 +286,7 @@ typedef uint8_t pok_system_state_t;
 
 
 /**
- * @macroname `POK_SYSTEM_STATE_MAX`
+ * @macroname POK_SYSTEM_STATE_MAX
  *
  * @description
  * Maximum system state. Should be less than 7.
@@ -287,7 +294,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_MAX                6U
 
 /**
- * @macroname `POK_SYSTEM_STATE_MIN_PARTITION`
+ * @macroname POK_SYSTEM_STATE_MIN_PARTITION
  *
  * @description
  * Minimum system state identificator, which can be used for raise error by
@@ -296,7 +303,7 @@ typedef uint8_t pok_system_state_t;
 #define POK_SYSTEM_STATE_MIN_PARTITION  POK_SYSTEM_STATE_OS_PART
 
 /**
- * @typename `pok_error_levels_t`
+ * @typename pok_error_levels_t
  *
  * @description
  * Selector for error level.
@@ -337,7 +344,7 @@ extern pok_error_levels_t pok_hm_module_selector;
 
 
 /**
- * @typename `pok_error_module_action_t`
+ * @typename pok_error_module_action_t
  *
  * @description
  * The action taken for a module-level error (POK_ERROR_MODULE_ACTION_*).
@@ -352,7 +359,7 @@ typedef uint8_t pok_error_module_action_t;
  */
 
 /**
- * @macroname `POK_ERROR_MODULE_ACTION_IGNORE`
+ * @macroname POK_ERROR_MODULE_ACTION_IGNORE
  *
  * @description
  * Ignore the error.
@@ -360,7 +367,7 @@ typedef uint8_t pok_error_module_action_t;
 #define POK_ERROR_MODULE_ACTION_IGNORE      0U
 
 /**
- * @macroname `POK_ERROR_MODULE_ACTION_SHUTDOWN`
+ * @macroname POK_ERROR_MODULE_ACTION_SHUTDOWN
  *
  * @description
  * Stop the module.
@@ -368,7 +375,7 @@ typedef uint8_t pok_error_module_action_t;
 #define POK_ERROR_MODULE_ACTION_SHUTDOWN    1U 
 
 /**
- * @macroname `POK_ERROR_MODULE_ACTION_RESET`
+ * @macroname POK_ERROR_MODULE_ACTION_RESET
  *
  * @description
  * Restart the module.
@@ -382,7 +389,7 @@ typedef uint8_t pok_error_module_action_t;
 
 
 /**
- * @typename `pok_error_hm_module_t`
+ * @typename pok_error_hm_module_t
  *
  * @description
  * Table of actions for module-level errors.
@@ -414,7 +421,7 @@ extern pok_error_hm_module_t pok_hm_module_table;
  * @arg failed_address: May contain address of failed instruction,
  * if it is applicable for given error.
  */
-/** \cond */
+/** @prototypes */
 void pok_raise_error(pok_error_id_t error_id, pok_bool_t user_space, void* failed_address);
 
 /*
@@ -434,7 +441,7 @@ void pok_raise_error(pok_error_id_t error_id, pok_bool_t user_space, void* faile
 pok_bool_t pok_raise_error_by_partition(pok_system_state_t system_state,
     pok_error_id_t error_id);
 
-/** \endcond */
+/** @endprototypes */
 
 
 // Current state of the module or POK_SYSTEM_STATE_OS_PART.
@@ -450,7 +457,7 @@ extern pok_error_hm_module_t pok_hm_multi_partition_table_default;
 _Static_assert(POK_ERROR_ID_MAX == 15U, "update SHUTDOWN_FOR_ALL_ERRORS");
 
 /**
- * @macroname `SHUTDOWN_FOR_ALL_ERRORS`
+ * @macroname SHUTDOWN_FOR_ALL_ERRORS
  *
  * @description
  * The initializer of one row of pok_hm_multi_partition_table_default (one

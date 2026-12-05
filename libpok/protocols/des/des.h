@@ -12,6 +12,16 @@
  *                                      Copyright (c) 2007-2009 POK team 
  *
  * Created by julien on Tue Dec  8 15:53:28 2009 
+ *
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
+ * The modifications are distributed under the POK licence
+ * (BSD-2-Clause, see POK-LICENSE).
  */
 
 /* crypto/des/des.h */
@@ -92,7 +102,7 @@ extern "C" {
 #endif
 
 /**
- * @typename `DES_cblock`
+ * @typename DES_cblock
  *
  * @description
  * A DES block or key (8 bytes).
@@ -100,7 +110,7 @@ extern "C" {
 typedef unsigned char DES_cblock[8];
 
 /**
- * @typename `const_DES_cblock`
+ * @typename const_DES_cblock
  *
  * @description
  * A DES block or key that is only read (the same type as DES_cblock: with
@@ -111,7 +121,7 @@ typedef /* const */ unsigned char const_DES_cblock[8];
  * and const_DES_cblock * are incompatible pointer types. */
 
 /**
- * @typename `DES_key_schedule`
+ * @typename DES_key_schedule
  *
  * @description
  * The key schedule of DES: the 16 subkeys.
@@ -134,7 +144,7 @@ typedef struct {
 # ifndef OPENSSL_ENABLE_OLD_DES_SUPPORT
 
 /**
- * @macroname `OPENSSL_ENABLE_OLD_DES_SUPPORT`
+ * @macroname OPENSSL_ENABLE_OLD_DES_SUPPORT
  *
  * @description
  * Enables the old DES interface of OpenSSL (unless
@@ -151,7 +161,7 @@ typedef struct {
 */
 
 /**
- * @macroname `DES_KEY_SZ`
+ * @macroname DES_KEY_SZ
  *
  * @description
  * The size of a DES key, in bytes.
@@ -159,7 +169,7 @@ typedef struct {
 #define DES_KEY_SZ 	(sizeof(DES_cblock))
 
 /**
- * @macroname `DES_SCHEDULE_SZ`
+ * @macroname DES_SCHEDULE_SZ
  *
  * @description
  * The size of a key schedule, in bytes.
@@ -167,23 +177,23 @@ typedef struct {
 #define DES_SCHEDULE_SZ (sizeof(DES_key_schedule))
 
 /**
- * @macroname `DES_ENCRYPT`
+ * @macroname DES_ENCRYPT
  *
  * @description
- * Encrypt (the `enc` argument of the DES functions).
+ * Encrypt (the @p enc argument of the DES functions).
  */
 #define DES_ENCRYPT	1
 
 /**
- * @macroname `DES_DECRYPT`
+ * @macroname DES_DECRYPT
  *
  * @description
- * Decrypt (the `enc` argument of the DES functions).
+ * Decrypt (the @p enc argument of the DES functions).
  */
 #define DES_DECRYPT	0
 
 /**
- * @macroname `DES_CBC_MODE`
+ * @macroname DES_CBC_MODE
  *
  * @description
  * The CBC mode of DES_enc_read()/DES_enc_write() (DES_rw_mode).
@@ -191,7 +201,7 @@ typedef struct {
 #define DES_CBC_MODE	0
 
 /**
- * @macroname `DES_PCBC_MODE`
+ * @macroname DES_PCBC_MODE
  *
  * @description
  * The PCBC mode of DES_enc_read()/DES_enc_write() (DES_rw_mode).
@@ -199,84 +209,80 @@ typedef struct {
 #define DES_PCBC_MODE	1
 
 /**
- * @macroname `DES_ecb2_encrypt`
+ * @macroname DES_ecb2_encrypt
  *
  * @description
  * Two-key triple DES in ECB mode: DES_ecb3_encrypt() with the first key used
  * again as the third.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `i` | The input block. |
- * | `o` | The output block. |
- * | `k1` | The first key schedule. |
- * | `k2` | The second key schedule. |
- * | `e` | DES_ENCRYPT or DES_DECRYPT. |
+ * @params_macro
+ * @row{i, @d{The input block.}}
+ * @row{o, @d{The output block.}}
+ * @row{k1, @d{The first key schedule.}}
+ * @row{k2, @d{The second key schedule.}}
+ * @row{e, @d{DES_ENCRYPT or DES_DECRYPT.}}
+ * @endtable
  */
 #define DES_ecb2_encrypt(i,o,k1,k2,e) \
 	DES_ecb3_encrypt((i),(o),(k1),(k2),(k1),(e))
 
 /**
- * @macroname `DES_ede2_cbc_encrypt`
+ * @macroname DES_ede2_cbc_encrypt
  *
  * @description
  * Two-key triple DES in CBC mode: DES_ede3_cbc_encrypt() with the first key
  * used again as the third.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `i` | The input. |
- * | `o` | The output. |
- * | `l` | Its length. |
- * | `k1` | The first key schedule. |
- * | `k2` | The second key schedule. |
- * | `iv` | The initialization vector. |
- * | `e` | DES_ENCRYPT or DES_DECRYPT. |
+ * @params_macro
+ * @row{i, @d{The input.}}
+ * @row{o, @d{The output.}}
+ * @row{l, @d{Its length.}}
+ * @row{k1, @d{The first key schedule.}}
+ * @row{k2, @d{The second key schedule.}}
+ * @row{iv, @d{The initialization vector.}}
+ * @row{e, @d{DES_ENCRYPT or DES_DECRYPT.}}
+ * @endtable
  */
 #define DES_ede2_cbc_encrypt(i,o,l,k1,k2,iv,e) \
 	DES_ede3_cbc_encrypt((i),(o),(l),(k1),(k2),(k1),(iv),(e))
 
 /**
- * @macroname `DES_ede2_cfb64_encrypt`
+ * @macroname DES_ede2_cfb64_encrypt
  *
  * @description
  * Two-key triple DES in 64-bit CFB mode: DES_ede3_cfb64_encrypt() with the
  * first key used again as the third.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `i` | The input. |
- * | `o` | The output. |
- * | `l` | Its length. |
- * | `k1` | The first key schedule. |
- * | `k2` | The second key schedule. |
- * | `iv` | The initialization vector. |
- * | `n` | The position in the block. |
- * | `e` | DES_ENCRYPT or DES_DECRYPT. |
+ * @params_macro
+ * @row{i, @d{The input.}}
+ * @row{o, @d{The output.}}
+ * @row{l, @d{Its length.}}
+ * @row{k1, @d{The first key schedule.}}
+ * @row{k2, @d{The second key schedule.}}
+ * @row{iv, @d{The initialization vector.}}
+ * @row{n, @d{The position in the block.}}
+ * @row{e, @d{DES_ENCRYPT or DES_DECRYPT.}}
+ * @endtable
  */
 #define DES_ede2_cfb64_encrypt(i,o,l,k1,k2,iv,n,e) \
 	DES_ede3_cfb64_encrypt((i),(o),(l),(k1),(k2),(k1),(iv),(n),(e))
 
 /**
- * @macroname `DES_ede2_ofb64_encrypt`
+ * @macroname DES_ede2_ofb64_encrypt
  *
  * @description
  * Two-key triple DES in 64-bit OFB mode: DES_ede3_ofb64_encrypt() with the
  * first key used again as the third.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `i` | The input. |
- * | `o` | The output. |
- * | `l` | Its length. |
- * | `k1` | The first key schedule. |
- * | `k2` | The second key schedule. |
- * | `iv` | The initialization vector. |
- * | `n` | The position in the block. |
+ * @params_macro
+ * @row{i, @d{The input.}}
+ * @row{o, @d{The output.}}
+ * @row{l, @d{Its length.}}
+ * @row{k1, @d{The first key schedule.}}
+ * @row{k2, @d{The second key schedule.}}
+ * @row{iv, @d{The initialization vector.}}
+ * @row{n, @d{The position in the block.}}
+ * @endtable
  */
 #define DES_ede2_ofb64_encrypt(i,o,l,k1,k2,iv,n) \
 	DES_ede3_ofb64_encrypt((i),(o),(l),(k1),(k2),(k1),(iv),(n))
@@ -284,7 +290,7 @@ typedef struct {
 OPENSSL_DECLARE_GLOBAL(int,DES_check_key);	/* defaults to false */
 
 /**
- * @macroname `DES_check_key`
+ * @macroname DES_check_key
  *
  * @description
  * Whether DES_set_key() checks the parity and weakness of keys (a global, false
@@ -294,7 +300,7 @@ OPENSSL_DECLARE_GLOBAL(int,DES_check_key);	/* defaults to false */
 OPENSSL_DECLARE_GLOBAL(int,DES_rw_mode);	/* defaults to DES_PCBC_MODE */
 
 /**
- * @macroname `DES_rw_mode`
+ * @macroname DES_rw_mode
  *
  * @description
  * The mode of DES_enc_read()/DES_enc_write() (a global, DES_PCBC_MODE by
@@ -302,7 +308,7 @@ OPENSSL_DECLARE_GLOBAL(int,DES_rw_mode);	/* defaults to DES_PCBC_MODE */
  */
 #define DES_rw_mode OPENSSL_GLOBAL_REF(DES_rw_mode)
 
-/** \cond */
+/** @prototypes */
 const char *DES_options(void);
 void DES_ecb3_encrypt(const_DES_cblock *input, DES_cblock *output,
 		      DES_key_schedule *ks1,DES_key_schedule *ks2,
@@ -411,10 +417,10 @@ void DES_ofb64_encrypt(const unsigned char *in,unsigned char *out,long length,
 int DES_read_password(DES_cblock *key, const char *prompt, int verify);
 int DES_read_2passwords(DES_cblock *key1, DES_cblock *key2, const char *prompt,
 	int verify);
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `DES_fixup_key_parity`
+ * @macroname DES_fixup_key_parity
  *
  * @description
  * The old name of DES_set_odd_parity().

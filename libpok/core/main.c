@@ -26,6 +26,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: the declaration of main() is moved
  * to libpok/include/init_arinc.h.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -40,7 +46,7 @@
 char* heap_current = NULL;
 
 /**
- * @funcname `pok_partition_start`
+ * @funcname pok_partition_start
  *
  * @description
  * The entry of the partition's main thread: sets up the user-only fields of the
@@ -50,10 +56,11 @@ char* heap_current = NULL;
  * @return 0.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `heap_current` | `char *` | The end of the partition's heap used so far |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
+ * @table
+ * @row{heap_current, char *, The end of the partition's heap used so far}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
  * None.
@@ -63,16 +70,16 @@ char* heap_current = NULL;
  * @llr
  *
  * @design
- * 1. Set `kshd.main_thread_id` to `kshd.current_thread_id`.
- * 2. Set `kshd.error_thread_id` to `JET_THREAD_ID_NONE`.
- * 3. Set `heap_current` to `kshd.heap_start`.
- * 4. Call `libjet_arinc_init()`.
- * 5. Call `main()`.
- * 6. Return `(0)`.
+ * 1. Set @p kshd.main_thread_id to @p kshd.current_thread_id.
+ * 2. Set @p kshd.error_thread_id to @p{JET_THREAD_ID_NONE}.
+ * 3. Set @p heap_current to @p kshd.heap_start.
+ * 4. Call @p libjet_arinc_init().
+ * 5. Call @p main().
+ * 6. Return @p{(0)}.
  *
  * @calls
- * - `libjet_arinc_init()`
- * - `main()`
+ * - libjet_arinc_init()
+ * - main()
  */
 int32_t pok_partition_start (void)
 {

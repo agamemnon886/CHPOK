@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -50,23 +55,23 @@
 #include "math_private.h"
 
 /**
- * @funcname `lgamma`
+ * @funcname lgamma
  *
  * @description
  * Computes the logarithm of the absolute value of the gamma function of x (C
- * standard): the wrapper of `__ieee754_lgamma()`.
+ * standard): the wrapper of @p{__ieee754_lgamma()}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `signgam` | `int` | The sign of gamma(x) of the last lgamma() |
+ * @table
+ * @row{signgam, int, The sign of gamma(x) of the last lgamma()}
+ * @endtable
  *
  * @locals
  * None.
@@ -76,11 +81,11 @@
  * @llr
  *
  * @design
- * 1. Call `__ieee754_lgamma_r()` with the arguments `x` and the address of
- *    `signgam`, and return its result.
+ * 1. Call @p{__ieee754_lgamma_r()} with the arguments @p x and the address of
+ *    @p signgam, and return its result.
  *
  * @calls
- * - `__ieee754_lgamma_r()`
+ * - @p{__ieee754_lgamma_r()}
  */
 double
 lgamma(double x)

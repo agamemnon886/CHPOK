@@ -6,6 +6,9 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks.
  */
 
 #ifndef INTERFACES_SOME_INTERFACE_T_H
@@ -39,7 +42,7 @@
 #include <lib/common.h>
 
 /**
- * @typename `some_interface_t_tick_fn_t`
+ * @typename some_interface_t_tick_fn_t
  *
  * @description
  * The function tick of the some_interface_t interface.
@@ -49,7 +52,7 @@ typedef void (*some_interface_t_tick_fn_t)(
     self_t * arg0);
 
 /**
- * @typename `some_interface_t`
+ * @typename some_interface_t
  *
  * @description
  * The operations of a port of the some_interface_t interface: those of

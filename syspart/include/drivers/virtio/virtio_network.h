@@ -19,13 +19,17 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef POK_DRIVERS_VIRTIO_VIRTIO_NETWORK_H
 #define POK_DRIVERS_VIRTIO_VIRTIO_NETWORK_H
 
-/** \cond */
+/** @prototypes */
 void virtio_net_init(void);
-/** \endcond */
+/** @endprototypes */
 
 #endif // POK_DRIVERS_VIRTIO_VIRTIO_NETWORK_H

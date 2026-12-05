@@ -43,6 +43,11 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -73,7 +78,7 @@
 #endif
 
 /**
- * @funcname `jet_boot`
+ * @funcname jet_boot
  *
  * @description
  * Starts the kernel after the architecture and board are set up: initializes
@@ -81,65 +86,56 @@
  * then starts scheduling. It doesn't return.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `kernel_state` | `pok_system_state_t` | The kernel's system state |
+ * @table
+ * @row{kernel_state, pok_system_state_t, The kernel's system state}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BOOT_JET_BOOT_01}: `jet_boot()` shall initialize, after the
+ * - @hlrid{HLRQ_BOOT_JET_BOOT_01}: @p jet_boot() shall initialize, after the
  *   processor and the board, the partitions, the kernel-only partitions that
  *   are configured, the scheduler and the channels, in this order.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_002}
- *   - \srqref{SRQ_JET_CFG_011}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BOOT_JET_BOOT_01}
- * - \hlrid{HLRQ_BOOT_JET_BOOT_02}: `jet_boot()` shall then start the schedule,
+ *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_CFG_011}
+ *   @traces_to{LLRQ_BOOT_JET_BOOT_01}
+ * - @hlrid{HLRQ_BOOT_JET_BOOT_02}: @p jet_boot() shall then start the schedule,
  *   without returning.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_004}
- *   - \srqref{SRQ_JET_BOOT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BOOT_JET_BOOT_02}
+ *   @traced_from{SRQ_JET_BOOT_004, SRQ_JET_BOOT_007}
+ *   @traces_to{LLRQ_BOOT_JET_BOOT_02}
  *
  * @llr
- * - \llrid{LLRQ_BOOT_JET_BOOT_01}: `jet_boot()` shall set `kernel_state` to
- *   `POK_SYSTEM_STATE_OS_MOD` and then call, in this order,
- *   `pok_partition_arinc_init_all()`, `pok_monitor_thread_init()`,
- *   `pok_gdb_thread_init()`, `pok_sched_init()`, `pok_channels_init_all()` and
- *   `pok_cons_write()` with `"JET OS kernel initialized\n"` and 26.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BOOT_JET_BOOT_01}
- * - \llrid{LLRQ_BOOT_JET_BOOT_02}: `jet_boot()` shall end with a call of
- *   `pok_sched_start()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BOOT_JET_BOOT_02}
+ * - @llrid{LLRQ_BOOT_JET_BOOT_01}: @p jet_boot() shall set @p kernel_state to
+ *   @p{POK_SYSTEM_STATE_OS_MOD} and then call, in this order,
+ *   @p pok_partition_arinc_init_all(), @p pok_monitor_thread_init(),
+ *   @p pok_gdb_thread_init(), @p pok_sched_init(), @p pok_channels_init_all()
+ *   and @p pok_cons_write() with @p{"JET OS kernel initialized\n"} and 26.
+ *   @traced_from{HLRQ_BOOT_JET_BOOT_01}
+ * - @llrid{LLRQ_BOOT_JET_BOOT_02}: @p jet_boot() shall end with a call of
+ *   @p pok_sched_start().
+ *   @traced_from{HLRQ_BOOT_JET_BOOT_02}
  *
  * @design
- * 1. Set `kernel_state` to `POK_SYSTEM_STATE_OS_MOD`.
- *    \llrref{LLRQ_BOOT_JET_BOOT_01}
- * 2. Call `pok_partition_arinc_init_all()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
- * 3. Call `pok_monitor_thread_init()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
- * 4. Call `pok_gdb_thread_init()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
- * 5. Call `pok_sched_init()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
- * 6. Call `pok_channels_init_all()`. \llrref{LLRQ_BOOT_JET_BOOT_01}
- * 7. Call `pok_cons_write()` with the arguments `"JET OS kernel initialized\n"`
- *    and `26`. \llrref{LLRQ_BOOT_JET_BOOT_01}
- * 8. Call `pok_sched_start()`. \llrref{LLRQ_BOOT_JET_BOOT_02}
+ * 1. Set @p kernel_state to @p{POK_SYSTEM_STATE_OS_MOD}.
+ *    @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 2. Call @p pok_partition_arinc_init_all(). @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 3. Call @p pok_monitor_thread_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 4. Call @p pok_gdb_thread_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 5. Call @p pok_sched_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 6. Call @p pok_channels_init_all(). @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 7. Call @p pok_cons_write() with the arguments
+ *    @p{"JET OS kernel initialized\n"} and @p 26.
+ *    @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 8. Call @p pok_sched_start(). @llrref{LLRQ_BOOT_JET_BOOT_02}
  *
  * @calls
- * - `pok_partition_arinc_init_all()`
- * - `pok_monitor_thread_init()`
- * - `pok_gdb_thread_init()`
- * - `pok_sched_init()`
- * - `pok_channels_init_all()`
- * - `pok_cons_write()`
- * - `pok_sched_start()`
+ * - pok_partition_arinc_init_all()
+ * - pok_monitor_thread_init()
+ * - pok_gdb_thread_init()
+ * - pok_sched_init()
+ * - pok_channels_init_all()
+ * - pok_cons_write()
+ * - pok_sched_start()
  */
 void jet_boot (void)
 {

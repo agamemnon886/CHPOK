@@ -28,6 +28,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -52,44 +58,44 @@
  */
 
 /**
- * @funcname `fill_in_mac_header`
+ * @funcname fill_in_mac_header
  *
  * @description
  * Fills in the Ethernet header of a frame: the component's MAC address, the
  * destination and the type.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `state` | `MAC_SENDER_state *` | [in] The component's state. |
- * | `packet` | `mac_packet_t *` | [out] The frame. |
- * | `dst_mac` | `uint8_t *` | [in] The destination MAC address. |
- * | `type` | `ethertype_e` | [in] The Ethernet type. |
+ * @table
+ * @row{state, MAC_SENDER_state *, [in] The component's state.}
+ * @row{packet, mac_packet_t *, [out] The frame.}
+ * @row{dst_mac, uint8_t *, [in] The destination MAC address.}
+ * @row{type, ethertype_e, [in] The Ethernet type.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ether_hdr` | `ether_hdr_t *` | The Ethernet header |
- * | `i` | `int32_t` | The index of a byte of a MAC address |
+ * @table
+ * @row{ether_hdr, ether_hdr_t *, The Ethernet header}
+ * @row{i, int32_t, The index of a byte of a MAC address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `ether_hdr` to the address of `packet->ether_hdr`.
- * 2. Set `i` to `0`; then while `i` is less than `ETH_ALEN`, repeat (after each
- *    pass: increment `i`):
- *    1. Set `ether_hdr->src[i]` to `state->src_mac[i]`.
- *    2. Set `ether_hdr->dst[i]` to `dst_mac[i]`.
- * 3. Call `hton16()` with the argument `type`, and store the result in
- *    `ether_hdr->ethertype`.
+ * 1. Set @p ether_hdr to the address of @p{packet->ether_hdr}.
+ * 2. Set @p i to @p 0; then while @p i is less than @p{ETH_ALEN}, repeat (after
+ *    each pass: increment @p i):
+ *    1. Set @p{ether_hdr->src[i]} to @p{state->src_mac[i]}.
+ *    2. Set @p{ether_hdr->dst[i]} to @p{dst_mac[i]}.
+ * 3. Call @p hton16() with the argument @p type, and store the result in
+ *    @p{ether_hdr->ethertype}.
  *
  * @calls
- * - `hton16()`
+ * - hton16()
  */
 static void fill_in_mac_header(
         MAC_SENDER_state *state,
@@ -108,21 +114,21 @@ static void fill_in_mac_header(
 }
 
 /**
- * @funcname `mac_sender_send`
+ * @funcname mac_sender_send
  *
  * @description
  * The mac_send operation of the component: adds the Ethernet header before the
  * payload and sends the frame.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_SENDER *` | [in] The component. |
- * | `payload` | `char *` | [out] The payload. |
- * | `payload_size` | `size_t` | [in] Its size. |
- * | `max_backstep` | `size_t` | [in] The room before the payload for the headers. |
- * | `dst_mac_addr` | `uint8_t *` | [in] The destination MAC address. |
- * | `ethertype` | `ethertype_e` | [in] The Ethernet type. |
+ * @table
+ * @row{self, MAC_SENDER *, [in] The component.}
+ * @row{payload, char *, [out] The payload.}
+ * @row{payload_size, size_t, [in] Its size.}
+ * @row{max_backstep, size_t, [in] The room before the payload for the headers.}
+ * @row{dst_mac_addr, uint8_t *, [in] The destination MAC address.}
+ * @row{ethertype, ethertype_e, [in] The Ethernet type.}
+ * @endtable
  *
  * @return EOK, or EINVAL if there is no room for the header.
  *
@@ -130,28 +136,28 @@ static void fill_in_mac_header(
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mac_packet` | `void *` | The frame |
+ * @table
+ * @row{mac_packet, void *, The frame}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `max_backstep` is less than `MAC_HEADER_SIZE`:
- *    1. Return `EINVAL`.
- * 2. Set `mac_packet` to `payload - MAC_HEADER_SIZE`.
- * 3. Call `fill_in_mac_header()` with the arguments the address of
- *    `self->state`, `mac_packet`, `dst_mac_addr` and `ethertype`.
- * 4. Call `MAC_SENDER_call_portB_send()` with the arguments `self`,
- *    `mac_packet`, `payload_size + MAC_HEADER_SIZE` and
- *    `max_backstep - MAC_HEADER_SIZE`.
- * 5. Return `EOK`.
+ * 1. If @p max_backstep is less than @p{MAC_HEADER_SIZE}:
+ *    1. Return @p{EINVAL}.
+ * 2. Set @p mac_packet to @p{payload - MAC_HEADER_SIZE}.
+ * 3. Call @p fill_in_mac_header() with the arguments the address of
+ *    @p{self->state}, @p mac_packet, @p dst_mac_addr and @p ethertype.
+ * 4. Call @p MAC_SENDER_call_portB_send() with the arguments @p self,
+ *    @p mac_packet, @p{payload_size + MAC_HEADER_SIZE} and
+ *    @p{max_backstep - MAC_HEADER_SIZE}.
+ * 5. Return @p{EOK}.
  *
  * @calls
- * - `fill_in_mac_header()`
- * - `MAC_SENDER_call_portB_send()`
+ * - fill_in_mac_header()
+ * - MAC_SENDER_call_portB_send()
  */
 ret_e mac_sender_send(MAC_SENDER *self,
         char *payload,
@@ -183,15 +189,15 @@ ret_e mac_sender_send(MAC_SENDER *self,
 
 
 /**
- * @funcname `mac_flush`
+ * @funcname mac_flush
  *
  * @description
  * The flush operation of the component: flushes the out port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_SENDER *` | [in] The component. |
+ * @table
+ * @row{self, MAC_SENDER *, [in] The component.}
+ * @endtable
  *
  * @return EOK.
  *
@@ -206,11 +212,11 @@ ret_e mac_sender_send(MAC_SENDER *self,
  * @llr
  *
  * @design
- * 1. Call `MAC_SENDER_call_portB_flush()` with the argument `self`.
- * 2. Return `EOK`.
+ * 1. Call @p MAC_SENDER_call_portB_flush() with the argument @p self.
+ * 2. Return @p{EOK}.
  *
  * @calls
- * - `MAC_SENDER_call_portB_flush()`
+ * - MAC_SENDER_call_portB_flush()
  */
 ret_e mac_flush(MAC_SENDER *self) {
     (void) MAC_SENDER_call_portB_flush(self);

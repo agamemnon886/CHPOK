@@ -19,6 +19,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef JET_ALLOC_H
@@ -37,9 +41,9 @@
  * Note: Failure to allocate memory is treated as error
  * (that is function never returns NULL).
  */
-/** \cond */
+/** @prototypes */
 void* jet_mem_alloc (size_t size);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif /* JET_ALLOC_H */

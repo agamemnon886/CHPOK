@@ -23,6 +23,12 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -51,7 +57,7 @@
  */
 
 /**
- * @macroname `GICD_CTLR`
+ * @macroname GICD_CTLR
  *
  * @description
  * The distributor control register (1 enables the forwarding of
@@ -60,35 +66,33 @@
 #define GICD_CTLR           0x000U
 
 /**
- * @macroname `GICD_ISENABLER`
+ * @macroname GICD_ISENABLER
  *
  * @description
  * The offset of the n-th set-enable register of the distributor, which
  * enables interrupts 32 * n to 32 * n + 31 (one bit each).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `n` | The number of the register (an interrupt number divided by 32). |
+ * @params_macro
+ * @row{n, @d{The number of the register (an interrupt number divided by 32).}}
+ * @endtable
  */
 #define GICD_ISENABLER(n)   (0x100U + (4U * (n)))
 
 /**
- * @macroname `GICD_IPRIORITYR`
+ * @macroname GICD_IPRIORITYR
  *
  * @description
  * The offset of the priority byte of an interrupt in the distributor
  * (lower values are higher priorities).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `n` | The interrupt number. |
+ * @params_macro
+ * @row{n, @d{The interrupt number.}}
+ * @endtable
  */
 #define GICD_IPRIORITYR(n)  (0x400U + (n))
 
 /**
- * @macroname `GICC_CTLR`
+ * @macroname GICC_CTLR
  *
  * @description
  * The CPU interface control register (1 enables the signalling of
@@ -97,7 +101,7 @@
 #define GICC_CTLR           0x000U
 
 /**
- * @macroname `GICC_PMR`
+ * @macroname GICC_PMR
  *
  * @description
  * The priority mask register of the CPU interface: only interrupts with a
@@ -106,7 +110,7 @@
 #define GICC_PMR            0x004U
 
 /**
- * @macroname `GICC_IAR`
+ * @macroname GICC_IAR
  *
  * @description
  * The interrupt acknowledge register of the CPU interface: reading it
@@ -115,7 +119,7 @@
 #define GICC_IAR            0x00cU
 
 /**
- * @macroname `GICC_EOIR`
+ * @macroname GICC_EOIR
  *
  * @description
  * The end of interrupt register of the CPU interface: writing the value
@@ -126,7 +130,7 @@
 /** @} */
 
 /**
- * @macroname `GIC_SPURIOUS`
+ * @macroname GIC_SPURIOUS
  *
  * @description
  * The first interrupt number that GICC_IAR gives for no interrupt (1020 to

@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -31,16 +37,16 @@
 #include <string.h>
 
 /**
- * @funcname `strcat`
+ * @funcname strcat
  *
  * @description
  * Appends a string to another (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `char *` | [in,out] The string appended to. |
- * | `src` | `const char *` | [in] The string appended. |
+ * @table
+ * @row{dest, char *, [in,out] The string appended to.}
+ * @row{src, const char *, [in] The string appended.}
+ * @endtable
  *
  * @return dest.
  *
@@ -48,26 +54,26 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `size_t` | The length of dest |
- * | `i` | `size_t` | The index of the character of src |
+ * @table
+ * @row{d, size_t, The length of dest}
+ * @row{i, size_t, The index of the character of src}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `strlen()` with the argument `dest`, and store the result in `d`.
- * 2. Set `i` to `0U`.
- * 3. While `src[i]` is not equal to `'\0'`:
- *    1. Set `dest[d + i]` to `src[i]`.
- *    2. Increment `i`.
- * 4. Set `dest[d + i]` to `'\0'`.
- * 5. Return `dest`.
+ * 1. Call @p strlen() with the argument @p dest, and store the result in @p d.
+ * 2. Set @p i to @p{0U}.
+ * 3. While @p{src[i]} is not equal to @p{'\0'}:
+ *    1. Set @p{dest[d + i]} to @p{src[i]}.
+ *    2. Increment @p i.
+ * 4. Set @p{dest[d + i]} to @p{'\0'}.
+ * 5. Return @p dest.
  *
  * @calls
- * - `strlen()`
+ * - strlen()
  */
 char *strcat(char * dest, const char * src)
 {
@@ -85,17 +91,17 @@ char *strcat(char * dest, const char * src)
 }
 
 /**
- * @funcname `strncat`
+ * @funcname strncat
  *
  * @description
  * Appends at most n characters of a string to another, and a NUL (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `char *` | [in,out] The string appended to. |
- * | `src` | `const char *` | [in] The string appended. |
- * | `n` | `size_t` | [in] The maximum number of characters. |
+ * @table
+ * @row{dest, char *, [in,out] The string appended to.}
+ * @row{src, const char *, [in] The string appended.}
+ * @row{n, size_t, [in] The maximum number of characters.}
+ * @endtable
  *
  * @return dest.
  *
@@ -103,26 +109,26 @@ char *strcat(char * dest, const char * src)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `size_t` | The length of dest |
- * | `i` | `size_t` | The index of the character of src |
+ * @table
+ * @row{d, size_t, The length of dest}
+ * @row{i, size_t, The index of the character of src}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `strlen()` with the argument `dest`, and store the result in `d`.
- * 2. Set `i` to `0U`.
- * 3. While `i` is less than `n` and `src[i]` is not equal to `'\0'`:
- *    1. Set `dest[d + i]` to `src[i]`.
- *    2. Increment `i`.
- * 4. Set `dest[d + i]` to `'\0'`.
- * 5. Return `dest`.
+ * 1. Call @p strlen() with the argument @p dest, and store the result in @p d.
+ * 2. Set @p i to @p{0U}.
+ * 3. While @p i is less than @p n and @p{src[i]} is not equal to @p{'\0'}:
+ *    1. Set @p{dest[d + i]} to @p{src[i]}.
+ *    2. Increment @p i.
+ * 4. Set @p{dest[d + i]} to @p{'\0'}.
+ * 5. Return @p dest.
  *
  * @calls
- * - `strlen()`
+ * - strlen()
  */
 char *strncat(char * dest, const char * src, size_t n)
 {

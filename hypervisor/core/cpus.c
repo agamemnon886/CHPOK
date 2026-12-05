@@ -44,6 +44,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -59,7 +65,7 @@ hv_cpu_t hv_cpus[HV_MAX_CPUS];
 uint32_t hv_nb_cpus = 0U;
 
 /**
- * @funcname `hv_cpus_needed`
+ * @funcname hv_cpus_needed
  *
  * @description
  * Returns the number of CPUs that the configuration needs: the total of the
@@ -68,39 +74,35 @@ uint32_t hv_nb_cpus = 0U;
  * @return The number of CPUs needed.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hv_nb_vms` | `const uint32_t` | The number of VMs (generated configuration) |
- * | `hv_vm_configs` | `const hv_vm_config_t[]` | The configuration of each VM |
+ * @table
+ * @row{hv_nb_vms, const uint32_t, The number of VMs (generated configuration)}
+ * @row{hv_vm_configs, const hv_vm_config_t[], The configuration of each VM}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `total` | `uint32_t` | The sum so far |
- * | `i` | `uint32_t` | The index of the VM |
+ * @table
+ * @row{total, uint32_t, The sum so far}
+ * @row{i, uint32_t, The index of the VM}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CPUS_HV_CPUS_NEEDED_01}: `hv_cpus_needed()` shall give the
+ * - @hlrid{HLRQ_CPUS_HV_CPUS_NEEDED_01}: @p hv_cpus_needed() shall give the
  *   number of physical CPUs that the configuration needs: the number of vCPUs
  *   of all VMs.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CPUS_HV_CPUS_NEEDED_01}
+ *   @traced_from{SRQ_HV_CPU_008}
+ *   @traces_to{LLRQ_CPUS_HV_CPUS_NEEDED_01}
  *
  * @llr
- * - \llrid{LLRQ_CPUS_HV_CPUS_NEEDED_01}: `hv_cpus_needed()` shall return the
- *   sum of `nb_cpus` of the first `hv_nb_vms` elements of `hv_vm_configs`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CPUS_HV_CPUS_NEEDED_01}
+ * - @llrid{LLRQ_CPUS_HV_CPUS_NEEDED_01}: @p hv_cpus_needed() shall return the
+ *   sum of @p nb_cpus of the first @p hv_nb_vms elements of @p hv_vm_configs.
+ *   @traced_from{HLRQ_CPUS_HV_CPUS_NEEDED_01}
  *
  * @design
- * 1. Set `total` to `0U`. \llrref{LLRQ_CPUS_HV_CPUS_NEEDED_01}
- * 2. Set `i` to `0U`; then while `i` is less than `hv_nb_vms`, repeat (after
- *    each pass: increment `i`): \llrref{LLRQ_CPUS_HV_CPUS_NEEDED_01}
- *    1. Add `hv_vm_configs[i].nb_cpus` to `total`.
- * 3. Return `total`. \llrref{LLRQ_CPUS_HV_CPUS_NEEDED_01}
+ * 1. Set @p total to @p{0U}. @llrref{LLRQ_CPUS_HV_CPUS_NEEDED_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p hv_nb_vms, repeat
+ *    (after each pass: increment @p i): @llrref{LLRQ_CPUS_HV_CPUS_NEEDED_01}
+ *    1. Add @p{hv_vm_configs[i].nb_cpus} to @p total.
+ * 3. Return @p total. @llrref{LLRQ_CPUS_HV_CPUS_NEEDED_01}
  *
  * @calls
  * None.
@@ -116,87 +118,79 @@ uint32_t hv_cpus_needed(void)
 }
 
 /**
- * @funcname `hv_assign_cpus`
+ * @funcname hv_assign_cpus
  *
  * @description
  * Gives the vCPUs of the VMs, in configuration order, to the CPUs: vCPU j of
  * a VM runs on the next free CPU. Called once by the boot CPU.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_ids` | `const uint32_t[HV_MAX_CPUS]` | [in] The hardware numbers of the CPUs (APIC IDs or MPIDRs), the boot CPU first. |
+ * @table
+ * @row{hw_ids, const uint32_t[HV_MAX_CPUS], [in] The hardware numbers of the
+ *   CPUs (APIC IDs or MPIDRs), the boot CPU first.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hv_cpus` | `hv_cpu_t[HV_MAX_CPUS]` | The CPUs |
- * | `hv_nb_cpus` | `uint32_t` | The number of CPUs used |
- * | `hv_nb_vms` | `const uint32_t` | The number of VMs |
- * | `hv_vm_configs` | `const hv_vm_config_t[]` | The configuration of each VM |
- * | `hv_vms` | `hv_vm_t[HV_MAX_VMS]` | The VMs |
+ * @table
+ * @row{hv_cpus, hv_cpu_t[HV_MAX_CPUS], The CPUs}
+ * @row{hv_nb_cpus, uint32_t, The number of CPUs used}
+ * @row{hv_nb_vms, const uint32_t, The number of VMs}
+ * @row{hv_vm_configs, const hv_vm_config_t[], The configuration of each VM}
+ * @row{hv_vms, hv_vm_t[HV_MAX_VMS], The VMs}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `index` | `uint32_t` | The next CPU to give |
- * | `i` | `uint32_t` | The index of the VM |
- * | `j` | `uint32_t` | The index of the vCPU in the VM |
- * | `cpu` | `hv_cpu_t *` | The CPU being given |
+ * @table
+ * @row{index, uint32_t, The next CPU to give}
+ * @row{i, uint32_t, The index of the VM}
+ * @row{j, uint32_t, The index of the vCPU in the VM}
+ * @row{cpu, hv_cpu_t *, The CPU being given}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CPUS_HV_ASSIGN_CPUS_01}: `hv_assign_cpus()` shall give each
+ * - @hlrid{HLRQ_CPUS_HV_ASSIGN_CPUS_01}: @p hv_assign_cpus() shall give each
  *   vCPU a physical CPU of its own, in the order of the configuration.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_001}
- *   - \srqref{SRQ_HV_VM_010}
- *   - \srqref{SRQ_HV_CON_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01}
- *   - \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02}
- *   - \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
+ *   @traced_from{SRQ_HV_CPU_001, SRQ_HV_VM_010, SRQ_HV_CON_009}
+ *   @traces_to{LLRQ_CPUS_HV_ASSIGN_CPUS_01, LLRQ_CPUS_HV_ASSIGN_CPUS_02,
+ *     LLRQ_CPUS_HV_ASSIGN_CPUS_03}
  *
  * @llr
- * - \llrid{LLRQ_CPUS_HV_ASSIGN_CPUS_01}: `hv_assign_cpus()` shall set
- *   `first_cpu` of each of the first `hv_nb_vms` elements of `hv_vms` to the
- *   sum of `nb_cpus` of the elements of `hv_vm_configs` before it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CPUS_HV_ASSIGN_CPUS_01}
- * - \llrid{LLRQ_CPUS_HV_ASSIGN_CPUS_02}: For each `i` less than `hv_nb_vms` and
- *   each `j` less than `nb_cpus` of `hv_vm_configs[i]`, `hv_assign_cpus()`
- *   shall set, in the element of `hv_cpus` whose index is `first_cpu` of
- *   `hv_vms[i]` plus `j`, `index` to that index, `hw_id` to the element of
- *   `hw_ids` of that index, `vcpu.vm` to the address of `hv_vms[i]` and
- *   `vcpu.index` to `j`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CPUS_HV_ASSIGN_CPUS_01}
- * - \llrid{LLRQ_CPUS_HV_ASSIGN_CPUS_03}: `hv_assign_cpus()` shall set
- *   `hv_nb_cpus` to the sum of `nb_cpus` of the first `hv_nb_vms` elements of
- *   `hv_vm_configs`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CPUS_HV_ASSIGN_CPUS_01}
+ * - @llrid{LLRQ_CPUS_HV_ASSIGN_CPUS_01}: @p hv_assign_cpus() shall set
+ *   @p first_cpu of each of the first @p hv_nb_vms elements of @p hv_vms to the
+ *   sum of @p nb_cpus of the elements of @p hv_vm_configs before it.
+ *   @traced_from{HLRQ_CPUS_HV_ASSIGN_CPUS_01}
+ * - @llrid{LLRQ_CPUS_HV_ASSIGN_CPUS_02}: For each @p i less than @p hv_nb_vms
+ *   and each @p j less than @p nb_cpus of @p{hv_vm_configs[i]},
+ *   @p hv_assign_cpus() shall set, in the element of @p hv_cpus whose index is
+ *   @p first_cpu of @p{hv_vms[i]} plus @p j, @p index to that index, @p hw_id
+ *   to the element of @p hw_ids of that index, @p vcpu.vm to the address of
+ *   @p{hv_vms[i]} and @p vcpu.index to @p j.
+ *   @traced_from{HLRQ_CPUS_HV_ASSIGN_CPUS_01}
+ * - @llrid{LLRQ_CPUS_HV_ASSIGN_CPUS_03}: @p hv_assign_cpus() shall set
+ *   @p hv_nb_cpus to the sum of @p nb_cpus of the first @p hv_nb_vms elements
+ *   of @p hv_vm_configs.
+ *   @traced_from{HLRQ_CPUS_HV_ASSIGN_CPUS_01}
  *
  * @design
- * 1. Set `index` to `0U`. \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01},
- *    \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02}, \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
- * 2. Set `i` to `0U`; then while `i` is less than `hv_nb_vms`, repeat (after
- *    each pass: increment `i`): \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01},
- *    \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02}, \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
- *    1. Set `hv_vms[i].first_cpu` to `index`.
- *       \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01}
- *    2. Set `j` to `0U`; then while `j` is less than
- *       `hv_vm_configs[i].nb_cpus`, repeat (after each pass: increment `j`):
- *       \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02}
- *       1. Set `cpu` to the address of `hv_cpus[index]`.
- *       2. Set `cpu->index` to `index`.
- *       3. Set `cpu->hw_id` to `hw_ids[index]`.
- *       4. Set `cpu->vcpu.vm` to the address of `hv_vms[i]`.
- *       5. Set `cpu->vcpu.index` to `j`.
- *       6. Increment `index`. \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01},
- *          \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02},
- *          \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
- * 3. Set `hv_nb_cpus` to `index`. \llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
+ * 1. Set @p index to @p{0U}. @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01},
+ *    @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02}, @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p hv_nb_vms, repeat
+ *    (after each pass: increment @p i): @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01},
+ *    @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02}, @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
+ *    1. Set @p{hv_vms[i].first_cpu} to @p index.
+ *       @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01}
+ *    2. Set @p j to @p{0U}; then while @p j is less than
+ *       @p{hv_vm_configs[i].nb_cpus}, repeat (after each pass: increment @p j):
+ *       @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02}
+ *       1. Set @p cpu to the address of @p{hv_cpus[index]}.
+ *       2. Set @p{cpu->index} to @p index.
+ *       3. Set @p{cpu->hw_id} to @p{hw_ids[index]}.
+ *       4. Set @p{cpu->vcpu.vm} to the address of @p{hv_vms[i]}.
+ *       5. Set @p{cpu->vcpu.index} to @p j.
+ *       6. Increment @p index. @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_01},
+ *          @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_02},
+ *          @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
+ * 3. Set @p hv_nb_cpus to @p index. @llrref{LLRQ_CPUS_HV_ASSIGN_CPUS_03}
  *
  * @calls
  * None.
@@ -222,7 +216,7 @@ void hv_assign_cpus(const uint32_t hw_ids[HV_MAX_CPUS])
 }
 
 /**
- * @funcname `hv_cpu_main`
+ * @funcname hv_cpu_main
  *
  * @description
  * Runs the vCPU of a CPU: vCPU 0 of a VM loads the VM and runs the guest,
@@ -230,95 +224,79 @@ void hv_assign_cpus(const uint32_t hw_ids[HV_MAX_CPUS])
  * boot; doesn't return.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cpu` | `hv_cpu_t *` | [in,out] The CPU. |
+ * @table
+ * @row{cpu, hv_cpu_t *, [in,out] The CPU.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | The CPU's vCPU |
- * | `vm` | `hv_vm_t *` | The vCPU's VM |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, The CPU's vCPU}
+ * @row{vm, hv_vm_t *, The vCPU's VM}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CPUS_HV_CPU_MAIN_01}: `hv_cpu_main()` shall run the guest of
+ * - @hlrid{HLRQ_CPUS_HV_CPU_MAIN_01}: @p hv_cpu_main() shall run the guest of
  *   the first vCPU of a VM on its CPU and park the other vCPUs, and not return.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_003}
- *   - \srqref{SRQ_HV_CPU_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CPUS_HV_CPU_MAIN_01}
- *   - \llrref{LLRQ_CPUS_HV_CPU_MAIN_02}
- *   - \llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
- * - \hlrid{HLRQ_CPUS_HV_CPU_MAIN_02}: `hv_cpu_main()` shall load the VM and set
- *   the initial state of its first vCPU before the guest runs.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_VM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CPUS_HV_CPU_MAIN_02}
- * - \hlrid{HLRQ_CPUS_HV_CPU_MAIN_03}: `hv_cpu_main()` shall report the start of
- *   a VM and the parking of a vCPU.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CPUS_HV_CPU_MAIN_02}
- *   - \llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
+ *   @traced_from{SRQ_HV_CPU_003, SRQ_HV_CPU_009}
+ *   @traces_to{LLRQ_CPUS_HV_CPU_MAIN_01, LLRQ_CPUS_HV_CPU_MAIN_02,
+ *     LLRQ_CPUS_HV_CPU_MAIN_03}
+ * - @hlrid{HLRQ_CPUS_HV_CPU_MAIN_02}: @p hv_cpu_main() shall load the VM and
+ *   set the initial state of its first vCPU before the guest runs.
+ *   @traced_from{SRQ_HV_VM_004}
+ *   @traces_to{LLRQ_CPUS_HV_CPU_MAIN_02}
+ * - @hlrid{HLRQ_CPUS_HV_CPU_MAIN_03}: @p hv_cpu_main() shall report the start
+ *   of a VM and the parking of a vCPU.
+ *   @traced_from{SRQ_HV_CON_003}
+ *   @traces_to{LLRQ_CPUS_HV_CPU_MAIN_02, LLRQ_CPUS_HV_CPU_MAIN_03}
  *
  * @llr
- * - \llrid{LLRQ_CPUS_HV_CPU_MAIN_01}: `hv_cpu_main()` shall call
- *   `hv_arch_cpu_enable()` once with `cpu`, before any other call.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CPUS_HV_CPU_MAIN_01}
- * - \llrid{LLRQ_CPUS_HV_CPU_MAIN_02}: If `index` of the vCPU of the CPU is 0,
- *   `hv_cpu_main()` shall then call, in this order, `vm_load()` with the VM of
- *   the vCPU, `hv_arch_vcpu_init()` with the vCPU, `hv_printf()` with `"[hv]
- *   %%s: starts on CPU %%u\n"`, the name of the VM and `index` of the CPU, and
- *   `hv_arch_vcpu_run()` with `cpu`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CPUS_HV_CPU_MAIN_01}
- *   - \hlrref{HLRQ_CPUS_HV_CPU_MAIN_02}
- *   - \hlrref{HLRQ_CPUS_HV_CPU_MAIN_03}
- * - \llrid{LLRQ_CPUS_HV_CPU_MAIN_03}: If `index` of the vCPU of the CPU is not
- *   0, `hv_cpu_main()` shall then call `hv_printf()` once with `"[hv] %%s: vCPU
- *   %%u parked on CPU %%u (the guest uses one CPU)\n"`, the name of the VM,
- *   `index` of the vCPU and `index` of the CPU, and then `hv_halt_forever()`,
- *   without calling `vm_load()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CPUS_HV_CPU_MAIN_01}
- *   - \hlrref{HLRQ_CPUS_HV_CPU_MAIN_03}
+ * - @llrid{LLRQ_CPUS_HV_CPU_MAIN_01}: @p hv_cpu_main() shall call
+ *   @p hv_arch_cpu_enable() once with @p cpu, before any other call.
+ *   @traced_from{HLRQ_CPUS_HV_CPU_MAIN_01}
+ * - @llrid{LLRQ_CPUS_HV_CPU_MAIN_02}: If @p index of the vCPU of the CPU is 0,
+ *   @p hv_cpu_main() shall then call, in this order, @p vm_load() with the VM
+ *   of the vCPU, @p hv_arch_vcpu_init() with the vCPU, @p hv_printf() with
+ *   @p{"[hv] %%s: starts on CPU %%u\n"}, the name of the VM and @p index of the
+ *   CPU, and @p hv_arch_vcpu_run() with @p cpu.
+ *   @traced_from{HLRQ_CPUS_HV_CPU_MAIN_01, HLRQ_CPUS_HV_CPU_MAIN_02,
+ *     HLRQ_CPUS_HV_CPU_MAIN_03}
+ * - @llrid{LLRQ_CPUS_HV_CPU_MAIN_03}: If @p index of the vCPU of the CPU is not
+ *   0, @p hv_cpu_main() shall then call @p hv_printf() once with
+ *   @p{"[hv] %%s: vCPU %%u parked on CPU %%u (the guest uses one CPU)\n"}, the
+ *   name of the VM, @p index of the vCPU and @p index of the CPU, and then
+ *   @p hv_halt_forever(), without calling @p vm_load().
+ *   @traced_from{HLRQ_CPUS_HV_CPU_MAIN_01, HLRQ_CPUS_HV_CPU_MAIN_03}
  *
  * @design
- * 1. Set `vcpu` to the address of `cpu->vcpu`.
- *    \llrref{LLRQ_CPUS_HV_CPU_MAIN_02}, \llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
- * 2. Set `vm` to `vcpu->vm`. \llrref{LLRQ_CPUS_HV_CPU_MAIN_02},
- *    \llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
- * 3. Call `hv_arch_cpu_enable()` with the argument `cpu`.
- *    \llrref{LLRQ_CPUS_HV_CPU_MAIN_01}
- * 4. If `vcpu->index` is equal to `0U`: \llrref{LLRQ_CPUS_HV_CPU_MAIN_02}
- *    1. Call `vm_load()` with the argument `vm`.
- *    2. Call `hv_arch_vcpu_init()` with the argument `vcpu`.
- *    3. Call `hv_printf()` with the arguments
- *       `"[hv] %%s: starts on CPU %%u\n"`, `vm->config->name` and `cpu->index`.
- *    4. Call `hv_arch_vcpu_run()` with the argument `cpu`.
- * 5. Otherwise: \llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
- *    1. Call `hv_printf()` with the arguments
- *       `"[hv] %%s: vCPU %%u parked on CPU %%u " "(the guest uses one CPU)\n"`,
- *       `vm->config->name`, `vcpu->index` and `cpu->index`.
- *    2. Call `hv_halt_forever()`.
+ * 1. Set @p vcpu to the address of @p{cpu->vcpu}.
+ *    @llrref{LLRQ_CPUS_HV_CPU_MAIN_02}, @llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
+ * 2. Set @p vm to @p{vcpu->vm}. @llrref{LLRQ_CPUS_HV_CPU_MAIN_02},
+ *    @llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
+ * 3. Call @p hv_arch_cpu_enable() with the argument @p cpu.
+ *    @llrref{LLRQ_CPUS_HV_CPU_MAIN_01}
+ * 4. If @p{vcpu->index} is equal to @p{0U}: @llrref{LLRQ_CPUS_HV_CPU_MAIN_02}
+ *    1. Call @p vm_load() with the argument @p vm.
+ *    2. Call @p hv_arch_vcpu_init() with the argument @p vcpu.
+ *    3. Call @p hv_printf() with the arguments
+ *       @p{"[hv] %%s: starts on CPU %%u\n"}, @p{vm->config->name} and
+ *       @p{cpu->index}.
+ *    4. Call @p hv_arch_vcpu_run() with the argument @p cpu.
+ * 5. Otherwise: @llrref{LLRQ_CPUS_HV_CPU_MAIN_03}
+ *    1. Call @p hv_printf() with the arguments @p{"[hv] %%s: vCPU %%u parked on
+ *       CPU %%u " "(the guest uses one CPU)\n"}, @p{vm->config->name},
+ *       @p{vcpu->index} and @p{cpu->index}.
+ *    2. Call @p hv_halt_forever().
  *
  * @calls
- * - `hv_arch_cpu_enable()`
- * - `vm_load()`
- * - `hv_arch_vcpu_init()`
- * - `hv_printf()`
- * - `hv_arch_vcpu_run()`
- * - `hv_halt_forever()`
+ * - hv_arch_cpu_enable()
+ * - vm_load()
+ * - hv_arch_vcpu_init()
+ * - hv_printf()
+ * - hv_arch_vcpu_run()
+ * - hv_halt_forever()
  */
 void hv_cpu_main(hv_cpu_t *cpu)
 {

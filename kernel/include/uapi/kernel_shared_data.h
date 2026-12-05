@@ -28,6 +28,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_partition_mode_e (was pok_partition_mode_t); the Doxygen comment of the
  * file is removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_UAPI_KERNEL_SHARED_DATA_H
@@ -38,7 +44,7 @@
 #include <uapi/msection.h>
 
 /**
- * @typename `jet_thread_shared_data_t`
+ * @typename jet_thread_shared_data_t
  *
  * @description
  * Data about the thread, shared between kernel and user spaces.
@@ -126,7 +132,7 @@ typedef struct {
 } jet_thread_shared_data_t;
 
 /**
- * @macroname `THREAD_KERNEL_FLAG_KILLED`
+ * @macroname THREAD_KERNEL_FLAG_KILLED
  *
  * @description
  * Thread is killed. When last msection is leaved, jet_sched() should be called.
@@ -134,7 +140,7 @@ typedef struct {
 #define THREAD_KERNEL_FLAG_KILLED 1U
 
 /**
- * @typename `jet_kernel_shared_t`
+ * @typename jet_kernel_shared_t
  *
  * @description
  * Instance of this struct will be shared between kernel and user spaces.

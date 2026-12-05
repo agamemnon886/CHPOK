@@ -30,6 +30,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros are in vbe.h; the
  * struct types are used by their typedef names.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -59,21 +65,21 @@ static int32_t initialized = 0;
 
 
 /**
- * @funcname `vbe_write`
+ * @funcname vbe_write
  *
  * @description
  * Writes a VBE register.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `reg` | `uint16_t` | [in] The register. |
- * | `val` | `uint16_t` | [in] The value. |
+ * @table
+ * @row{reg, uint16_t, [in] The register.}
+ * @row{val, uint16_t, [in] The value.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vga_dev` | `pci_dev_t` | The PCI device of the VGA |
+ * @table
+ * @row{vga_dev, pci_dev_t, The PCI device of the VGA}
+ * @endtable
  *
  * @locals
  * None.
@@ -83,14 +89,14 @@ static int32_t initialized = 0;
  * @llr
  *
  * @design
- * 1. Call `iowrite16()` with the arguments `reg` and
- *    `(void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_INDEX)`.
- * 2. Call `iowrite16()` with the arguments `val` and
- *    `(void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_DATA)`.
+ * 1. Call @p iowrite16() with the arguments @p reg and
+ *    @p{(void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_INDEX)}.
+ * 2. Call @p iowrite16() with the arguments @p val and
+ *    @p{(void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_DATA)}.
  *
  * @calls
- * - `iowrite16()`
- * - `pci_convert_legacy_port()`
+ * - iowrite16()
+ * - pci_convert_legacy_port()
  */
 static void vbe_write(uint16_t reg, uint16_t val)
 {
@@ -99,17 +105,17 @@ static void vbe_write(uint16_t reg, uint16_t val)
 }
 
 /**
- * @funcname `vga_init`
+ * @funcname vga_init
  *
  * @description
  * Initializes the VGA: finds its PCI device, sets the 800x600 32-bit mode and
  * enables the display.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `initialized` | `int32_t` | Whether the VGA is initialized |
- * | `vga_dev` | `pci_dev_t` | The PCI device of the VGA |
+ * @table
+ * @row{initialized, int32_t, Whether the VGA is initialized}
+ * @row{vga_dev, pci_dev_t, The PCI device of the VGA}
+ * @endtable
  *
  * @locals
  * None.
@@ -119,44 +125,45 @@ static void vbe_write(uint16_t reg, uint16_t val)
  * @llr
  *
  * @design
- * 1. Call `printf()` with the argument `"qemu-vga: initializing\n"`.
- * 2. Call `pci_get_dev_by_bdf()` with the arguments `0`, `1`, `0` and the
- *    address of `vga_dev`.
- * 3. If `vga_dev.vendor_id` is equal to `0xFFFFU`:
- *    1. Call `printf()` with the argument
- *       `"qemu-vga: have not found vga device\n"`.
+ * 1. Call @p printf() with the argument @p{"qemu-vga: initializing\n"}.
+ * 2. Call @p pci_get_dev_by_bdf() with the arguments @p 0, @p 1, @p 0 and the
+ *    address of @p vga_dev.
+ * 3. If @p vga_dev.vendor_id is equal to @p{0xFFFFU}:
+ *    1. Call @p printf() with the argument
+ *       @p{"qemu-vga: have not found vga device\n"}.
  *    2. Return.
- * 4. If `vga_dev.resources[PCI_RESOURCE_BAR0].addr` is equal to `0U`:
- *    1. Call `printf()` with the argument `"qemu-vga: BAR0 not mapped\n"`.
+ * 4. If @p{vga_dev.resources[PCI_RESOURCE_BAR0].addr} is equal to @p{0U}:
+ *    1. Call @p printf() with the argument @p{"qemu-vga: BAR0 not mapped\n"}.
  *    2. Return.
- * 5. If `vga_dev.resources[PCI_RESOURCE_ROM].addr` is equal to `0U`:
- *    1. Call `printf()` with the argument `"qemu-vga: ROM not mapped\n"`.
+ * 5. If @p{vga_dev.resources[PCI_RESOURCE_ROM].addr} is equal to @p{0U}:
+ *    1. Call @p printf() with the argument @p{"qemu-vga: ROM not mapped\n"}.
  *    2. Return.
- * 6. Call `printf()` with the arguments `"qemu-vga: bios[0] 0x%%x\n"` and
- *    `ioread8((uint8_t *)vga_dev.resources[PCI_RESOURCE_ROM].addr)`.
- * 7. Call `printf()` with the arguments `"qemu-vga: bios[1] 0x%%x\n"` and
- *    `ioread8((uint8_t *)vga_dev.resources[PCI_RESOURCE_ROM].addr + 1)`.
- * 8. Call `vbe_write()` with the arguments `VBE_DISPI_INDEX_ENABLE` and `0`.
- * 9. Call `vbe_write()` with the arguments `VBE_DISPI_INDEX_XRES` and
- *    `SCREEN_WIDTH`.
- * 10. Call `vbe_write()` with the arguments `VBE_DISPI_INDEX_YRES` and
- *     `SCREEN_HEIGHT`.
- * 11. Call `vbe_write()` with the arguments `VBE_DISPI_INDEX_BPP` and
- *     `SCREEN_BPP`.
- * 12. Call `vbe_write()` with the arguments `VBE_DISPI_INDEX_ENABLE` and `1`.
- * 13. Call `iowrite8()` with the arguments `VGA_PAS` and
- *     `(uint8_t *) pci_convert_legacy_port(&vga_dev, 0x3c0)`.
- * 14. Call `vbe_write()` with the arguments `VBE_DISPI_INDEX_VIRT_WIDTH` and
- *     `SCREEN_WIDTH`.
- * 15. Set `initialized` to `1`.
+ * 6. Call @p printf() with the arguments @p{"qemu-vga: bios[0] 0x%%x\n"} and
+ *    @p{ioread8((uint8_t *)vga_dev.resources[PCI_RESOURCE_ROM].addr)}.
+ * 7. Call @p printf() with the arguments @p{"qemu-vga: bios[1] 0x%%x\n"} and
+ *    @p{ioread8((uint8_t *)vga_dev.resources[PCI_RESOURCE_ROM].addr + 1)}.
+ * 8. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_ENABLE and @p 0.
+ * 9. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_XRES and
+ *    @p{SCREEN_WIDTH}.
+ * 10. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_YRES and
+ *     @p{SCREEN_HEIGHT}.
+ * 11. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_BPP and
+ *     @p{SCREEN_BPP}.
+ * 12. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_ENABLE and
+ *     @p 1.
+ * 13. Call @p iowrite8() with the arguments @p{VGA_PAS} and
+ *     @p{(uint8_t *) pci_convert_legacy_port(&vga_dev, 0x3c0)}.
+ * 14. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_VIRT_WIDTH and
+ *     @p{SCREEN_WIDTH}.
+ * 15. Set @p initialized to @p 1.
  *
  * @calls
- * - `printf()`
- * - `pci_get_dev_by_bdf()`
- * - `ioread8()`
- * - `vbe_write()`
- * - `iowrite8()`
- * - `pci_convert_legacy_port()`
+ * - printf()
+ * - pci_get_dev_by_bdf()
+ * - ioread8()
+ * - vbe_write()
+ * - iowrite8()
+ * - pci_convert_legacy_port()
  */
 void vga_init(void)
 {
@@ -199,15 +206,15 @@ void vga_init(void)
 }
 
 /**
- * @funcname `rgba_to_argb`
+ * @funcname rgba_to_argb
  *
  * @description
  * Converts an RGBA color to ARGB.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `rgba_color` | `uint32_t` | [in] The RGBA color. |
+ * @table
+ * @row{rgba_color, uint32_t, [in] The RGBA color.}
+ * @endtable
  *
  * @return The ARGB color.
  *
@@ -222,7 +229,7 @@ void vga_init(void)
  * @llr
  *
  * @design
- * 1. Return `(rgba_color>>8) | ((rgba_color&0xffU)<<24)`.
+ * 1. Return @p{(rgba_color>>8) | ((rgba_color&0xffU)<<24)}.
  *
  * @calls
  * None.
@@ -237,24 +244,24 @@ static int32_t first = 1;
 static int32_t fb_initialized = 0;
 
 /**
- * @funcname `uwrm_scm_get_direct_fb`
+ * @funcname uwrm_scm_get_direct_fb
  *
  * @description
  * Gives out the frame buffer (once): its front and back surfaces, size and
  * format.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fb` | `uwrm_scm_direct_fb_t *` | [out] Where the frame buffer is described. |
+ * @table
+ * @row{fb, uwrm_scm_direct_fb_t *, [out] Where the frame buffer is described.}
+ * @endtable
  *
  * @return UWRM_OK, or UWRM_ERROR if it was given out already.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fb_initialized` | `int32_t` | Whether the frame buffer was given out |
- * | `vga_dev` | `pci_dev_t` | The PCI device of the VGA |
+ * @table
+ * @row{fb_initialized, int32_t, Whether the frame buffer was given out}
+ * @row{vga_dev, pci_dev_t, The PCI device of the VGA}
+ * @endtable
  *
  * @locals
  * None.
@@ -264,19 +271,19 @@ static int32_t fb_initialized = 0;
  * @llr
  *
  * @design
- * 1. If `fb_initialized` is not equal to `0`:
- *    1. Return `UWRM_ERROR`.
- * 2. Set `fb_initialized` to `1`.
- * 3. Set `fb->hfb` to `DEFAULT_FB_DESCRIPTOR`.
- * 4. Set `fb->back_surface` to
- *    `(uint32_t *)vga_dev.resources[PCI_RESOURCE_BAR0].addr +`
- *    `(SCREEN_WIDTH*SCREEN_HEIGHT)`.
- * 5. Set `fb->front_surface` to
- *    `(void *) vga_dev.resources[PCI_RESOURCE_BAR0].addr`.
- * 6. Set `fb->width` to `SCREEN_WIDTH`.
- * 7. Set `fb->height` to `SCREEN_HEIGHT`.
- * 8. Set `fb->format` to `UWRM_FORMAT_ARGB8888`.
- * 9. Return `UWRM_OK`.
+ * 1. If @p fb_initialized is not equal to @p 0:
+ *    1. Return @p{UWRM_ERROR}.
+ * 2. Set @p fb_initialized to @p 1.
+ * 3. Set @p{fb->hfb} to @p{DEFAULT_FB_DESCRIPTOR}.
+ * 4. Set @p{fb->back_surface} to
+ *    @p{(uint32_t *)vga_dev.resources[PCI_RESOURCE_BAR0].addr +}
+ *    @p{(SCREEN_WIDTH*SCREEN_HEIGHT)}.
+ * 5. Set @p{fb->front_surface} to
+ *    @p{(void *) vga_dev.resources[PCI_RESOURCE_BAR0].addr}.
+ * 6. Set @p{fb->width} to @p{SCREEN_WIDTH}.
+ * 7. Set @p{fb->height} to @p{SCREEN_HEIGHT}.
+ * 8. Set @p{fb->format} to @p{UWRM_FORMAT_ARGB8888}.
+ * 9. Return @p{UWRM_OK}.
  *
  * @calls
  * None.
@@ -300,46 +307,47 @@ int32_t uwrm_scm_get_direct_fb(uwrm_scm_direct_fb_t * fb)
 }
 
 /**
- * @funcname `uwrm_scm_fb_swap`
+ * @funcname uwrm_scm_fb_swap
  *
  * @description
  * Swaps the front and back surfaces of the frame buffer and shows the new front
  * one.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fb` | `uwrm_scm_direct_fb_t *` | [in,out] The frame buffer. |
+ * @table
+ * @row{fb, uwrm_scm_direct_fb_t *, [in,out] The frame buffer.}
+ * @endtable
  *
  * @return UWRM_OK, or UWRM_ERROR for another frame buffer.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `first` | `int32_t` | Whether the front surface is the first half of the frame buffer |
+ * @table
+ * @row{first, int32_t, Whether the front surface is the first half of the frame
+ *   buffer}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tmp` | `void *` | The front surface |
+ * @table
+ * @row{tmp, void *, The front surface}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `fb->hfb` is not equal to `DEFAULT_FB_DESCRIPTOR`:
- *    1. Return `UWRM_ERROR`.
- * 2. Set `tmp` to `fb->front_surface`.
- * 3. Set `fb->front_surface` to `fb->back_surface`.
- * 4. Set `fb->back_surface` to `tmp`.
- * 5. Call `vbe_write()` with the arguments `VBE_DISPI_INDEX_Y_OFFSET` and
- *    `SCREEN_HEIGHT*first`.
- * 6. Set `first` to `1-first`.
- * 7. Return `UWRM_OK`.
+ * 1. If @p{fb->hfb} is not equal to @p{DEFAULT_FB_DESCRIPTOR}:
+ *    1. Return @p{UWRM_ERROR}.
+ * 2. Set @p tmp to @p{fb->front_surface}.
+ * 3. Set @p{fb->front_surface} to @p{fb->back_surface}.
+ * 4. Set @p{fb->back_surface} to @p tmp.
+ * 5. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_Y_OFFSET and
+ *    @p{SCREEN_HEIGHT*first}.
+ * 6. Set @p first to @p{1-first}.
+ * 7. Return @p{UWRM_OK}.
  *
  * @calls
- * - `vbe_write()`
+ * - vbe_write()
  */
 int32_t uwrm_scm_fb_swap(uwrm_scm_direct_fb_t *fb)
 {

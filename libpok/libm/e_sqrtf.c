@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,8 @@
 
 /**
  * @file
- * `__ieee754_sqrtf()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_sqrtf()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 #include <config.h>
 #ifdef POK_NEEDS_LIBMATH
@@ -50,85 +56,85 @@
 static	const float	one	= 1.0, tiny=1.0e-30;
 
 /**
- * @funcname `__ieee754_sqrtf`
+ * @funcname __ieee754_sqrtf
  *
  * @description
  * Computes the square root of x, in float: the IEEE 754 core of sqrtf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const float` | A constant of the algorithm |
- * | `tiny` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{one, const float, A constant of the algorithm}
+ * @row{tiny, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ix` | `int32_t` | The bits of x |
- * | `m` | `int32_t` | A temporary of the computation |
- * | `q` | `int32_t` | A temporary of the computation |
- * | `r` | `uint32_t` | A temporary of the computation |
- * | `s` | `int32_t` | A temporary of the computation |
- * | `sign` | `int32_t` | A temporary of the computation |
- * | `t` | `int32_t` | A temporary of the computation |
- * | `z` | `float` | A temporary of the computation |
+ * @table
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ix, int32_t, The bits of x}
+ * @row{m, int32_t, A temporary of the computation}
+ * @row{q, int32_t, A temporary of the computation}
+ * @row{r, uint32_t, A temporary of the computation}
+ * @row{s, int32_t, A temporary of the computation}
+ * @row{sign, int32_t, A temporary of the computation}
+ * @row{t, int32_t, A temporary of the computation}
+ * @row{z, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `sign` to `(int)0x80000000`.
- * 2. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- * 3. If `(ix&0x7f800000)` is equal to `0x7f800000`:
- *    1. Return `x*x+x`.
- * 4. If `ix` is less than or equal to `0`:
- *    1. If `(ix&(~sign))` is equal to `0`:
- *       1. Return `x`.
- *    2. Otherwise, if `ix` is less than `0`:
- *       1. Return `(x-x)/(x-x)`.
- * 5. Set `m` to `(ix>>23)`.
- * 6. If `m` is equal to `0`:
- *    1. Set `i` to `0`; then while `(ix&0x00800000)` is equal to `0`, repeat
- *       (after each pass: increment `i`):
- *       1. Shift `ix` left by `1` bits.
- *    2. Subtract `i-1` from `m`.
- * 7. Subtract `127` from `m`.
- * 8. Set `ix` to `(ix&0x007fffff)|0x00800000`.
- * 9. If `m&1` is true:
- *    1. Add `ix` to `ix`.
- * 10. Shift `m` right by `1` bits.
- * 11. Add `ix` to `ix`.
- * 12. Set `q` to `s = 0`.
- * 13. Set `r` to `0x01000000`.
- * 14. While `r` is not equal to `0`:
- *     1. Set `t` to `s+r`.
- *     2. If `t` is less than or equal to `ix`:
- *        1. Set `s` to `t+r`.
- *        2. Subtract `t` from `ix`.
- *        3. Add `r` to `q`.
- *     3. Add `ix` to `ix`.
- *     4. Shift `r` right by `1` bits.
- * 15. If `ix` is not equal to `0`:
- *     1. Set `z` to `one-tiny`.
- *     2. If `z` is greater than or equal to `one`:
- *        1. Set `z` to `one+tiny`.
- *        2. If `z` is greater than `one`:
- *           1. Add `2` to `q`.
+ * 1. Set @p sign to @p{(int)0x80000000}.
+ * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ * 3. If @p{(ix&0x7f800000)} is equal to @p{0x7f800000}:
+ *    1. Return @p{x*x+x}.
+ * 4. If @p ix is less than or equal to @p 0:
+ *    1. If @p{(ix&(~sign))} is equal to @p 0:
+ *       1. Return @p x.
+ *    2. Otherwise, if @p ix is less than @p 0:
+ *       1. Return @p{(x-x)/(x-x)}.
+ * 5. Set @p m to @p{(ix>>23)}.
+ * 6. If @p m is equal to @p 0:
+ *    1. Set @p i to @p 0; then while @p{(ix&0x00800000)} is equal to @p 0,
+ *       repeat (after each pass: increment @p i):
+ *       1. Shift @p ix left by @p 1 bits.
+ *    2. Subtract @p{i-1} from @p m.
+ * 7. Subtract @p 127 from @p m.
+ * 8. Set @p ix to @p{(ix&0x007fffff)|0x00800000}.
+ * 9. If @p{m&1} is true:
+ *    1. Add @p ix to @p ix.
+ * 10. Shift @p m right by @p 1 bits.
+ * 11. Add @p ix to @p ix.
+ * 12. Set @p q to @p{s = 0}.
+ * 13. Set @p r to @p{0x01000000}.
+ * 14. While @p r is not equal to @p 0:
+ *     1. Set @p t to @p{s+r}.
+ *     2. If @p t is less than or equal to @p{ix}:
+ *        1. Set @p s to @p{t+r}.
+ *        2. Subtract @p t from @p ix.
+ *        3. Add @p r to @p q.
+ *     3. Add @p ix to @p ix.
+ *     4. Shift @p r right by @p 1 bits.
+ * 15. If @p ix is not equal to @p 0:
+ *     1. Set @p z to @p{one-tiny}.
+ *     2. If @p z is greater than or equal to @p{one}:
+ *        1. Set @p z to @p{one+tiny}.
+ *        2. If @p z is greater than @p{one}:
+ *           1. Add @p 2 to @p q.
  *        3. Otherwise:
- *           1. Add `(q&1)` to `q`.
- * 16. Set `ix` to `(q>>1)+0x3f000000`.
- * 17. Add `(m <<23)` to `ix`.
- * 18. Use the macro `SET_FLOAT_WORD()` with the arguments `z` and `ix`.
- * 19. Return `z`.
+ *           1. Add @p{(q&1)} to @p q.
+ * 16. Set @p ix to @p{(q>>1)+0x3f000000}.
+ * 17. Add @p{(m <<23)} to @p ix.
+ * 18. Use the macro @p SET_FLOAT_WORD() with the arguments @p z and @p ix.
+ * 19. Return @p z.
  *
  * @calls
  * None.

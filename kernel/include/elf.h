@@ -24,6 +24,11 @@
  * types (with their members) and its macros.
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -34,7 +39,7 @@
 #include <stdint.h>
 
 /**
- * @typename `Elf32_Half`
+ * @typename Elf32_Half
  *
  * @description
  * An unsigned 16-bit field of a 32-bit ELF file.
@@ -42,7 +47,7 @@
 typedef uint16_t Elf32_Half;
 
 /**
- * @typename `Elf32_Word`
+ * @typename Elf32_Word
  *
  * @description
  * An unsigned 32-bit field of a 32-bit ELF file.
@@ -50,7 +55,7 @@ typedef uint16_t Elf32_Half;
 typedef uint32_t Elf32_Word;
 
 /**
- * @typename `Elf32_Off`
+ * @typename Elf32_Off
  *
  * @description
  * A file offset in a 32-bit ELF file.
@@ -58,7 +63,7 @@ typedef uint32_t Elf32_Word;
 typedef uint32_t Elf32_Off;
 
 /**
- * @typename `Elf32_Addr`
+ * @typename Elf32_Addr
  *
  * @description
  * An address in a 32-bit ELF file.
@@ -66,7 +71,7 @@ typedef uint32_t Elf32_Off;
 typedef uint32_t Elf32_Addr;
 
 /**
- * @macroname `EI_NIDENT`
+ * @macroname EI_NIDENT
  *
  * @description
  * The size of e_ident, the identification bytes of an ELF header.
@@ -74,7 +79,7 @@ typedef uint32_t Elf32_Addr;
 #define EI_NIDENT (16)
 
 /**
- * @typename `Elf32_Ehdr`
+ * @typename Elf32_Ehdr
  *
  * @description
  * The header of a 32-bit ELF file.
@@ -100,7 +105,7 @@ typedef struct
 /* Program segment header.  */
 
 /**
- * @typename `Elf32_Phdr`
+ * @typename Elf32_Phdr
  *
  * @description
  * Program segment header (32-bit).
@@ -118,7 +123,7 @@ typedef struct
 } Elf32_Phdr;
 
 /**
- * @typename `Elf64_Half`
+ * @typename Elf64_Half
  *
  * @description
  * An unsigned 16-bit field of a 64-bit ELF file.
@@ -126,7 +131,7 @@ typedef struct
 typedef uint16_t Elf64_Half;
 
 /**
- * @typename `Elf64_Word`
+ * @typename Elf64_Word
  *
  * @description
  * An unsigned 32-bit field of a 64-bit ELF file.
@@ -134,7 +139,7 @@ typedef uint16_t Elf64_Half;
 typedef uint32_t Elf64_Word;
 
 /**
- * @typename `Elf64_Xword`
+ * @typename Elf64_Xword
  *
  * @description
  * An unsigned 64-bit field of a 64-bit ELF file.
@@ -142,7 +147,7 @@ typedef uint32_t Elf64_Word;
 typedef uint64_t Elf64_Xword;
 
 /**
- * @typename `Elf64_Off`
+ * @typename Elf64_Off
  *
  * @description
  * A file offset in a 64-bit ELF file.
@@ -150,7 +155,7 @@ typedef uint64_t Elf64_Xword;
 typedef uint64_t Elf64_Off;
 
 /**
- * @typename `Elf64_Addr`
+ * @typename Elf64_Addr
  *
  * @description
  * An address in a 64-bit ELF file.
@@ -158,7 +163,7 @@ typedef uint64_t Elf64_Off;
 typedef uint64_t Elf64_Addr;
 
 /**
- * @typename `Elf64_Ehdr`
+ * @typename Elf64_Ehdr
  *
  * @description
  * The header of a 64-bit ELF file.
@@ -182,7 +187,7 @@ typedef struct
 } Elf64_Ehdr;
 
 /**
- * @typename `Elf64_Phdr`
+ * @typename Elf64_Phdr
  *
  * @description
  * Program segment header (64-bit).
@@ -200,7 +205,7 @@ typedef struct
 } Elf64_Phdr;
 
 /**
- * @macroname `PT_LOAD`
+ * @macroname PT_LOAD
  *
  * @description
  * Segment types (p_type).
@@ -214,7 +219,7 @@ typedef Elf64_Phdr Elf_Phdr;
 #else
 
 /**
- * @typename `Elf_Ehdr`
+ * @typename Elf_Ehdr
  *
  * @description
  * ELF class of the target: partitions are built for the same arch as the
@@ -224,7 +229,7 @@ typedef Elf64_Phdr Elf_Phdr;
 typedef Elf32_Ehdr Elf_Ehdr;
 
 /**
- * @typename `Elf_Phdr`
+ * @typename Elf_Phdr
  *
  * @description
  * The program segment header of the target (Elf64_Phdr on 64-bit targets,

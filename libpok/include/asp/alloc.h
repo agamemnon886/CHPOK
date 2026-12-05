@@ -19,6 +19,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBJET_ASP_ALIGNMENT_H
@@ -29,8 +33,8 @@
 /* 
  * Return maximum alignment for object with given-or-less size.
  */
-/** \cond */
+/** @prototypes */
 size_t libja_mem_get_alignment(size_t obj_size);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_ASP_ALIGNMENT_H */

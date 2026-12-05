@@ -43,6 +43,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/include/arch/gdb.h (the CPU support packages are in
  * kernel/csps); the comments name the new paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_ARM64_GDB_H
@@ -113,7 +119,7 @@
  */
 
 /**
- * @macroname `JA_GDB_HW_BREAKPOINTS`
+ * @macroname JA_GDB_HW_BREAKPOINTS
  *
  * @description
  * The number of hardware breakpoints the GDB server uses at most (the
@@ -122,7 +128,7 @@
 #define JA_GDB_HW_BREAKPOINTS 6U
 
 /**
- * @macroname `JA_GDB_HW_WATCHPOINTS`
+ * @macroname JA_GDB_HW_WATCHPOINTS
  *
  * @description
  * The number of watchpoints the GDB server uses at most.
@@ -139,7 +145,7 @@
  */
 
 /**
- * @macroname `SPSR_D`
+ * @macroname SPSR_D
  *
  * @description
  * Debug exceptions masked.
@@ -147,7 +153,7 @@
 #define SPSR_D       (1ULL << 9)
 
 /**
- * @macroname `SPSR_I`
+ * @macroname SPSR_I
  *
  * @description
  * IRQs masked.
@@ -155,7 +161,7 @@
 #define SPSR_I       (1ULL << 7)
 
 /**
- * @macroname `SPSR_SS`
+ * @macroname SPSR_SS
  *
  * @description
  * Software step: the context steps after the exception return (with MDSCR_SS).
@@ -163,7 +169,7 @@
 #define SPSR_SS      (1ULL << 21)
 
 /**
- * @macroname `SPSR_M_MASK`
+ * @macroname SPSR_M_MASK
  *
  * @description
  * SPSR_EL1.M[4:0], the mode: it is 0 for EL0 (AArch64).
@@ -171,7 +177,7 @@
 #define SPSR_M_MASK  0x1FULL
 
 /**
- * @macroname `SPSR_NZCV`
+ * @macroname SPSR_NZCV
  *
  * @description
  * The flags GDB may change: N, Z, C and V.
@@ -181,7 +187,7 @@
 /** @} */
 
 /**
- * @macroname `DAIF_D`
+ * @macroname DAIF_D
  *
  * @description
  * DAIF: debug exceptions masked.
@@ -195,7 +201,7 @@
  */
 
 /**
- * @macroname `MDSCR_SS`
+ * @macroname MDSCR_SS
  *
  * @description
  * Software step enabled.
@@ -203,7 +209,7 @@
 #define MDSCR_SS     (1ULL << 0)
 
 /**
- * @macroname `MDSCR_KDE`
+ * @macroname MDSCR_KDE
  *
  * @description
  * Debug exceptions are taken at EL1 too (kernel debug).
@@ -211,7 +217,7 @@
 #define MDSCR_KDE    (1ULL << 13)
 
 /**
- * @macroname `MDSCR_MDE`
+ * @macroname MDSCR_MDE
  *
  * @description
  * Breakpoint and watchpoint exceptions enabled.
@@ -228,7 +234,7 @@
  */
 
 /**
- * @macroname `BCR_E`
+ * @macroname BCR_E
  *
  * @description
  * The breakpoint is enabled.
@@ -236,7 +242,7 @@
 #define BCR_E        1ULL
 
 /**
- * @macroname `BCR_PMC_EL1`
+ * @macroname BCR_PMC_EL1
  *
  * @description
  * It matches at EL1.
@@ -244,7 +250,7 @@
 #define BCR_PMC_EL1  (1ULL << 1)
 
 /**
- * @macroname `BCR_PMC_EL0`
+ * @macroname BCR_PMC_EL0
  *
  * @description
  * It matches at EL0.
@@ -252,7 +258,7 @@
 #define BCR_PMC_EL0  (2ULL << 1)
 
 /**
- * @macroname `BCR_BAS_ALL`
+ * @macroname BCR_BAS_ALL
  *
  * @description
  * It matches all 4 bytes of the instruction.
@@ -269,7 +275,7 @@
  */
 
 /**
- * @macroname `WCR_E`
+ * @macroname WCR_E
  *
  * @description
  * The watchpoint is enabled.
@@ -277,7 +283,7 @@
 #define WCR_E        1ULL
 
 /**
- * @macroname `WCR_PAC_EL1`
+ * @macroname WCR_PAC_EL1
  *
  * @description
  * It matches at EL1.
@@ -285,7 +291,7 @@
 #define WCR_PAC_EL1  (1ULL << 1)
 
 /**
- * @macroname `WCR_PAC_EL0`
+ * @macroname WCR_PAC_EL0
  *
  * @description
  * It matches at EL0.
@@ -293,7 +299,7 @@
 #define WCR_PAC_EL0  (2ULL << 1)
 
 /**
- * @macroname `WCR_LSC_LOAD`
+ * @macroname WCR_LSC_LOAD
  *
  * @description
  * It matches loads.
@@ -301,7 +307,7 @@
 #define WCR_LSC_LOAD  (1ULL << 3)
 
 /**
- * @macroname `WCR_LSC_STORE`
+ * @macroname WCR_LSC_STORE
  *
  * @description
  * It matches stores.
@@ -309,7 +315,7 @@
 #define WCR_LSC_STORE (2ULL << 3)
 
 /**
- * @macroname `WCR_BAS_SHIFT`
+ * @macroname WCR_BAS_SHIFT
  *
  * @description
  * The shift of the byte address select field (the bytes of the doubleword
@@ -327,7 +333,7 @@
  */
 
 /**
- * @macroname `REG_SP`
+ * @macroname REG_SP
  *
  * @description
  * GDB's number of sp.
@@ -335,7 +341,7 @@
 #define REG_SP     31U
 
 /**
- * @macroname `REG_PC`
+ * @macroname REG_PC
  *
  * @description
  * GDB's number of pc.
@@ -343,7 +349,7 @@
 #define REG_PC     32U
 
 /**
- * @macroname `REG_CPSR`
+ * @macroname REG_CPSR
  *
  * @description
  * GDB's number of cpsr (PSTATE, from SPSR_EL1).
@@ -351,7 +357,7 @@
 #define REG_CPSR   33U
 
 /**
- * @macroname `REG_V0`
+ * @macroname REG_V0
  *
  * @description
  * GDB's number of v0 (v0 to v31 follow).
@@ -359,7 +365,7 @@
 #define REG_V0     34U
 
 /**
- * @macroname `REG_V31`
+ * @macroname REG_V31
  *
  * @description
  * GDB's number of v31.
@@ -367,7 +373,7 @@
 #define REG_V31    65U
 
 /**
- * @macroname `REG_FPSR`
+ * @macroname REG_FPSR
  *
  * @description
  * GDB's number of fpsr.
@@ -375,7 +381,7 @@
 #define REG_FPSR   66U
 
 /**
- * @macroname `REG_FPCR`
+ * @macroname REG_FPCR
  *
  * @description
  * GDB's number of fpcr.
@@ -391,7 +397,7 @@
  */
 
 /**
- * @macroname `FPSR_MASK`
+ * @macroname FPSR_MASK
  *
  * @description
  * The bits of FPSR that GDB may change.
@@ -399,7 +405,7 @@
 #define FPSR_MASK  0xF800009FULL
 
 /**
- * @macroname `FPCR_MASK`
+ * @macroname FPCR_MASK
  *
  * @description
  * The bits of FPCR that GDB may change.
@@ -416,7 +422,7 @@
  */
 
 /**
- * @macroname `INSN_WFI`
+ * @macroname INSN_WFI
  *
  * @description
  * wfi.
@@ -424,7 +430,7 @@
 #define INSN_WFI         0xD503207FU
 
 /**
- * @macroname `INSN_WFE`
+ * @macroname INSN_WFE
  *
  * @description
  * wfe.
@@ -432,7 +438,7 @@
 #define INSN_WFE         0xD503205FU
 
 /**
- * @macroname `INSN_ERET`
+ * @macroname INSN_ERET
  *
  * @description
  * eret.
@@ -440,7 +446,7 @@
 #define INSN_ERET        0xD69F03E0U
 
 /**
- * @macroname `INSN_MSR_DAIFIMM`
+ * @macroname INSN_MSR_DAIFIMM
  *
  * @description
  * msr daifset/daifclr, \#imm (with INSN_MSR_DAIFIMM_MASK): the op2 field
@@ -449,7 +455,7 @@
 #define INSN_MSR_DAIFIMM 0xD50340DFU
 
 /**
- * @macroname `INSN_MSR_DAIFIMM_MASK`
+ * @macroname INSN_MSR_DAIFIMM_MASK
  *
  * @description
  * The bits that are the same in every msr daifset/daifclr, \#imm.
@@ -457,7 +463,7 @@
 #define INSN_MSR_DAIFIMM_MASK 0xFFFFF0DFU
 
 /**
- * @macroname `INSN_MSR_DAIF`
+ * @macroname INSN_MSR_DAIF
  *
  * @description
  * msr daif, xN (with INSN_MSR_DAIF_MASK).
@@ -465,7 +471,7 @@
 #define INSN_MSR_DAIF    0xD51B4220U
 
 /**
- * @macroname `INSN_MSR_DAIF_MASK`
+ * @macroname INSN_MSR_DAIF_MASK
  *
  * @description
  * The bits that are the same in every msr daif, xN (all but the register).
@@ -475,7 +481,7 @@
 /** @} */
 
 /**
- * @typename `gdb_step_state_e`
+ * @typename gdb_step_state_e
  *
  * @description
  * Single step (see the description at the beginning of gdb.c).

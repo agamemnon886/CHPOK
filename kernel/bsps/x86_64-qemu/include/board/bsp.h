@@ -31,6 +31,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * boards/x86_64-qemu/include/board/bsp.h (the board support packages are in
  * kernel/bsps); the comments name the new paths. COM_LSR is unsigned.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_X86_64_QEMU_BSP_H
@@ -39,7 +45,7 @@
 #include <stdint.h>
 
 /**
- * @macroname `PIT_IRQ`
+ * @macroname PIT_IRQ
  *
  * @description
  * The IRQ of the 8254 PIT (the system tick).
@@ -47,7 +53,7 @@
 #define PIT_IRQ 0U
 
 /**
- * @macroname `EXCEPTION_TIMER`
+ * @macroname EXCEPTION_TIMER
  *
  * @description
  * The interrupt vector of the PIT (its IRQ after the 32 exception vectors,
@@ -56,7 +62,7 @@
 #define EXCEPTION_TIMER (PIT_IRQ + 32U)
 
 /**
- * @macroname `BOARD_RAM_SIZE`
+ * @macroname BOARD_RAM_SIZE
  *
  * @description
  * The size of the RAM, as given with '-m 1G' (1 GiB, the same on arm64,
@@ -66,7 +72,7 @@
 #define BOARD_RAM_SIZE 0x40000000ULL
 
 /**
- * @macroname `BOARD_PARTITION_PHYS_START`
+ * @macroname BOARD_PARTITION_PHYS_START
  *
  * @description
  * Partitions' memory: its physical start address, 16 MiB into the RAM
@@ -83,7 +89,7 @@
  */
 
 /**
- * @macroname `COM0`
+ * @macroname COM0
  *
  * @description
  * The first serial port (the PC's COM1, I/O port 0x3f8): the main
@@ -92,7 +98,7 @@
 #define  COM0      0x3F8
 
 /**
- * @macroname `COM1`
+ * @macroname COM1
  *
  * @description
  * The second serial port (the PC's COM2, I/O port 0x2f8): the debug
@@ -103,7 +109,7 @@
 /** @} */
 
 /**
- * @typename `s_cons_t`
+ * @typename s_cons_t
  *
  * @description
  * The cursor of the VGA text screen (80 x 25 characters) on which the
@@ -125,7 +131,7 @@ typedef struct
  */
 
 /**
- * @macroname `COM_LSR`
+ * @macroname COM_LSR
  *
  * @description
  * In: Line Status Register (COM_LSR_DATA, COM_LSR_RFE).
@@ -133,7 +139,7 @@ typedef struct
 #define COM_LSR		5U
 
 /**
- * @macroname `COM_RX`
+ * @macroname COM_RX
  *
  * @description
  * In: Receive buffer (DLAB=0).
@@ -141,7 +147,7 @@ typedef struct
 #define COM_RX		0
 
 /**
- * @macroname `COM_LSR_DATA`
+ * @macroname COM_LSR_DATA
  *
  * @description
  * COM_LSR: Data available.
@@ -149,7 +155,7 @@ typedef struct
 #define   COM_LSR_DATA	0x01
 
 /**
- * @macroname `COM_LSR_RFE`
+ * @macroname COM_LSR_RFE
  *
  * @description
  * COM_LSR: Error in Received FIFO.

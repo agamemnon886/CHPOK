@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef MAC_SENDER_GEN_H
@@ -45,7 +49,7 @@
     #include <interfaces/preallocated_sender_gen.h>
 
 /**
- * @typename `MAC_SENDER_state`
+ * @typename MAC_SENDER_state
  *
  * @description
  * The state of an instance of the MAC_SENDER component
@@ -57,7 +61,7 @@ typedef struct {
 }MAC_SENDER_state;
 
 /**
- * @typename `MAC_SENDER`
+ * @typename MAC_SENDER
  *
  * @description
  * An instance of the MAC_SENDER component: its state and its
@@ -86,7 +90,7 @@ typedef struct {
 } MAC_SENDER;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e mac_sender_send(
           MAC_SENDER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5);
@@ -111,7 +115,7 @@ typedef struct {
  */
 void __MAC_SENDER_init__(MAC_SENDER *self);
 void __MAC_SENDER_activity__(MAC_SENDER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

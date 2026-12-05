@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -52,16 +57,16 @@ __weak_alias(log, _log)
 #endif
 
 /**
- * @funcname `log`
+ * @funcname log
  *
  * @description
  * Computes the natural logarithm of x (C standard): the wrapper of
- * `__ieee754_log()`.
+ * @p{__ieee754_log()}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -76,10 +81,10 @@ __weak_alias(log, _log)
  * @llr
  *
  * @design
- * 1. Call `__ieee754_log()` with the argument `x`, and return its result.
+ * 1. Call @p{__ieee754_log()} with the argument @p x, and return its result.
  *
  * @calls
- * - `__ieee754_log()`
+ * - @p{__ieee754_log()}
  */
 double
 log(double x)		/* wrapper log */

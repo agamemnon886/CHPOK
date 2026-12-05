@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,7 @@
 
 /**
  * @file
- * `__kernel_cosf()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__kernel_cosf()} of libpok's math library (fdlibm, from Sun Microsystems).
  */
 #include <config.h>
 #ifdef POK_NEEDS_LIBMATH
@@ -58,63 +63,63 @@ C5  =  2.0875723372e-09, /* 0x310f74f6 */
 C6  = -1.1359647598e-11; /* 0xad47d74e */
 
 /**
- * @funcname `__kernel_cosf`
+ * @funcname __kernel_cosf
  *
  * @description
  * The kernel cosine of x + y on [-pi/4, pi/4] (y is the tail of x).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `y` | `float` | [in] The tail of x. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{y, float, [in] The tail of x.}
+ * @endtable
  *
  * @return The cosine.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `C1` | `const float` | A constant of the algorithm |
- * | `C2` | `const float` | A constant of the algorithm |
- * | `C3` | `const float` | A constant of the algorithm |
- * | `C4` | `const float` | A constant of the algorithm |
- * | `C5` | `const float` | A constant of the algorithm |
- * | `C6` | `const float` | A constant of the algorithm |
- * | `one` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{C1, const float, A constant of the algorithm}
+ * @row{C2, const float, A constant of the algorithm}
+ * @row{C3, const float, A constant of the algorithm}
+ * @row{C4, const float, A constant of the algorithm}
+ * @row{C5, const float, A constant of the algorithm}
+ * @row{C6, const float, A constant of the algorithm}
+ * @row{one, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `a` | `float` | A temporary of the computation |
- * | `hz` | `float` | A temporary of the computation |
- * | `ix` | `int32_t` | The bits of x |
- * | `qx` | `float` | A temporary of the computation |
- * | `r` | `float` | A temporary of the computation |
- * | `z` | `float` | A temporary of the computation |
+ * @table
+ * @row{a, float, A temporary of the computation}
+ * @row{hz, float, A temporary of the computation}
+ * @row{ix, int32_t, The bits of x}
+ * @row{qx, float, A temporary of the computation}
+ * @row{r, float, A temporary of the computation}
+ * @row{z, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- * 2. Keep only the bits `0x7fffffff` of `ix`.
- * 3. If `ix` is less than `0x32000000`:
- *    1. If `((int)x)` is equal to `0`:
- *       1. Return `one`.
- * 4. Set `z` to `x*x`.
- * 5. Set `r` to `z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))))`.
- * 6. If `ix` is less than `0x3e99999a`:
- *    1. Return `one - ((float)0.5*z - (z*r - x*y))`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ * 2. Keep only the bits @p{0x7fffffff} of @p ix.
+ * 3. If @p ix is less than @p{0x32000000}:
+ *    1. If @p{((int)x)} is equal to @p 0:
+ *       1. Return @p{one}.
+ * 4. Set @p z to @p{x*x}.
+ * 5. Set @p r to @p{z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))))}.
+ * 6. If @p ix is less than @p{0x3e99999a}:
+ *    1. Return @p{one - ((float)0.5*z - (z*r - x*y))}.
  * 7. Otherwise:
- *    1. If `ix` is greater than `0x3f480000`:
- *       1. Set `qx` to `(float)0.28125`.
+ *    1. If @p ix is greater than @p{0x3f480000}:
+ *       1. Set @p qx to @p{(float)0.28125}.
  *    2. Otherwise:
- *       1. Use the macro `SET_FLOAT_WORD()` with the arguments `qx` and
- *          `ix-0x01000000`.
- *    3. Set `hz` to `(float)0.5*z-qx`.
- *    4. Set `a` to `one-qx`.
- *    5. Return `a - (hz - (z*r-x*y))`.
+ *       1. Use the macro @p SET_FLOAT_WORD() with the arguments @p qx and
+ *          @p{ix-0x01000000}.
+ *    3. Set @p hz to @p{(float)0.5*z-qx}.
+ *    4. Set @p a to @p{one-qx}.
+ *    5. Return @p{a - (hz - (z*r-x*y))}.
  *
  * @calls
  * None.

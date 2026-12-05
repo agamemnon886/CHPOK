@@ -19,6 +19,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -33,16 +39,16 @@
 #include <time.h>
 
 /**
- * @funcname `difftime`
+ * @funcname difftime
  *
  * @description
  * Returns the difference of two calendar times, in seconds (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `time1` | `time_t` | [in] The later time. |
- * | `time0` | `time_t` | [in] The earlier time. |
+ * @table
+ * @row{time1, time_t, [in] The later time.}
+ * @row{time0, time_t, [in] The earlier time.}
+ * @endtable
  *
  * @return time1 - time0.
  *
@@ -57,7 +63,7 @@
  * @llr
  *
  * @design
- * 1. Return `(double) time1 - (double) time0`.
+ * 1. Return @p{(double) time1 - (double) time0}.
  *
  * @calls
  * None.

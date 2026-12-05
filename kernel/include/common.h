@@ -40,6 +40,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_COMMON_H
@@ -49,7 +55,7 @@
 #include <compiler.h>
 
 /**
- * @macroname `JET_USER`
+ * @macroname JET_USER
  *
  * @description
  * Mark pointer as pointer to user space.
@@ -67,7 +73,7 @@
 #define JET_USER
 
 /**
- * @macroname `JET_KUSER`
+ * @macroname JET_KUSER
  *
  * @description
  * Kernel-space address of user memory area.
@@ -97,19 +103,18 @@
  */
 
 /**
- * @macroname `container_of`
+ * @macroname container_of
  *
  * @description
  * Casts pointer to member of structure to pointer to structure itself: the
  * structure of type type whose member member is at ptr. Implementation is taken
  * from Linux kernel.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `ptr` | The pointer to the member. |
- * | `type` | The type of the container struct. |
- * | `member` | The name of the member within the container. |
+ * @params_macro
+ * @row{ptr, @d{The pointer to the member.}}
+ * @row{type, @d{The type of the container struct.}}
+ * @row{member, @d{The name of the member within the container.}}
+ * @endtable
  */
 #define container_of(ptr, type, member) ({                   \
     const typeof( ((type *)0)->member)* container_of_mptr = (ptr); \

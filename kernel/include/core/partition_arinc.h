@@ -49,6 +49,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-18: the macro assert_os() is removed:
  * the checks that it made are made by the code, which reports an illegal
  * request.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -65,7 +72,7 @@
  * \brief This structure contains all needed information for partition management
  */
 /**
- * @typename `pok_partition_arinc_t`
+ * @typename pok_partition_arinc_t
  *
  * @description
  * An ARINC 653 partition: the partition (base_part) and what ARINC 653 adds:
@@ -256,7 +263,7 @@ struct pok_partition_arinc
 };
 
 /**
- * @macroname `current_partition_arinc`
+ * @macroname current_partition_arinc
  *
  * @description
  * The current partition, which must be an ARINC partition.
@@ -264,7 +271,7 @@ struct pok_partition_arinc
 #define current_partition_arinc (current_partition->part_arinc)
 
 /**
- * @macroname `current_thread`
+ * @macroname current_thread
  *
  * @description
  * The current thread of the current partition (which must be an ARINC
@@ -291,7 +298,7 @@ extern const uint8_t pok_partitions_arinc_n;
  * 
  * Note, that this memory is reseted at partition restart.
  */
-/** \cond */
+/** @prototypes */
 void* partition_arinc_im_get(size_t size, size_t alignment);
 
 /* 
@@ -308,13 +315,13 @@ void* partition_arinc_im_current(void);
  */
 void partition_arinc_im_rollback(void* prev_state);
 
-/** \endcond */
+/** @endprototypes */
 
 
 // Main thread is always first allocated (Do not change this!).
 
 /**
- * @macroname `POK_PARTITION_ARINC_MAIN_THREAD_ID`
+ * @macroname POK_PARTITION_ARINC_MAIN_THREAD_ID
  *
  * @description
  * The ID of the main thread of a partition. Main thread is always first
@@ -324,7 +331,7 @@ void partition_arinc_im_rollback(void* prev_state);
 
 
 /* Initialize ARINC partitions. */
-/** \cond */
+/** @prototypes */
 void pok_partition_arinc_init_all(void);
 
 /* Initialize arinc partition. */
@@ -357,6 +364,6 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t *lock_level);
 
 pok_ret_e pok_current_partition_dec_lock_level(int32_t *lock_level);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif /* !POK_PARTITION_ARINC_H */

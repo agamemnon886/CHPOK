@@ -19,6 +19,12 @@
  * documented.
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros of
  * libpok/libm/k_standard.c are moved here.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -48,7 +54,7 @@
 #include <types.h>
 
 /**
- * @macroname `_IEEE_LIBM`
+ * @macroname _IEEE_LIBM
  *
  * @description
  * The library follows IEEE 754 only (no SVID or POSIX error handling).
@@ -56,7 +62,7 @@
 #define _IEEE_LIBM 1
 
 /**
- * @macroname `_LIB_VERSION`
+ * @macroname _LIB_VERSION
  *
  * @description
  * The error handling of the library: _POSIX_.
@@ -64,7 +70,7 @@
 #define _LIB_VERSION   1
 
 /**
- * @macroname `_POSIX_`
+ * @macroname _POSIX_
  *
  * @description
  * The POSIX error handling (_LIB_VERSION).
@@ -72,7 +78,7 @@
 #define _POSIX_        1
 
 /**
- * @macroname `_SVID_`
+ * @macroname _SVID_
  *
  * @description
  * The SVID error handling (_LIB_VERSION).
@@ -80,7 +86,7 @@
 #define _SVID_         2
 
 /**
- * @macroname `_IEEE_`
+ * @macroname _IEEE_
  *
  * @description
  * The IEEE 754 error handling (_LIB_VERSION).
@@ -90,15 +96,14 @@
 extern int signgam;
 
 /**
- * @macroname `__P`
+ * @macroname __P
  *
  * @description
- * The prototype `protos` as it is (a full-blown ANSI C compiler).
+ * The prototype @p protos as it is (a full-blown ANSI C compiler).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `protos` | The parameter list of a prototype. |
+ * @params_macro
+ * @row{protos, @d{The parameter list of a prototype.}}
+ * @endtable
  */
 #define __P(protos)     protos
 
@@ -140,7 +145,7 @@ typedef union
     !(defined(__arm__) && !defined(__VFP_FP__))
 
 /**
- * @typename `ieee_double_shape_type`
+ * @typename ieee_double_shape_type
  *
  * @description
  * A double and its two 32-bit words (on a little endian machine), to get or set
@@ -161,17 +166,16 @@ typedef union
 #endif
 
 /**
- * @macroname `EXTRACT_WORDS`
+ * @macroname EXTRACT_WORDS
  *
  * @description
  * Gets the two 32-bit words of a double.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `ix0` | Receives the more significant word. |
- * | `ix1` | Receives the less significant word. |
- * | `d` | The double. |
+ * @params_macro
+ * @row{ix0, @d{Receives the more significant word.}}
+ * @row{ix1, @d{Receives the less significant word.}}
+ * @row{d, @d{The double.}}
+ * @endtable
  */
 #define EXTRACT_WORDS(ix0,ix1,d)				\
 do {								\
@@ -182,16 +186,15 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
- * @macroname `GET_HIGH_WORD`
+ * @macroname GET_HIGH_WORD
  *
  * @description
  * Gets the more significant 32-bit word of a double.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `i` | Receives the word. |
- * | `d` | The double. |
+ * @params_macro
+ * @row{i, @d{Receives the word.}}
+ * @row{d, @d{The double.}}
+ * @endtable
  */
 #define GET_HIGH_WORD(i,d)					\
 do {								\
@@ -201,16 +204,15 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
- * @macroname `GET_LOW_WORD`
+ * @macroname GET_LOW_WORD
  *
  * @description
  * Gets the less significant 32-bit word of a double.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `i` | Receives the word. |
- * | `d` | The double. |
+ * @params_macro
+ * @row{i, @d{Receives the word.}}
+ * @row{d, @d{The double.}}
+ * @endtable
  */
 #define GET_LOW_WORD(i,d)					\
 do {								\
@@ -220,17 +222,16 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
- * @macroname `INSERT_WORDS`
+ * @macroname INSERT_WORDS
  *
  * @description
  * Sets a double from two 32-bit words.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `d` | Receives the double. |
- * | `ix0` | The more significant word. |
- * | `ix1` | The less significant word. |
+ * @params_macro
+ * @row{d, @d{Receives the double.}}
+ * @row{ix0, @d{The more significant word.}}
+ * @row{ix1, @d{The less significant word.}}
+ * @endtable
  */
 #define INSERT_WORDS(d,ix0,ix1)					\
 do {								\
@@ -241,16 +242,15 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
- * @macroname `SET_HIGH_WORD`
+ * @macroname SET_HIGH_WORD
  *
  * @description
  * Sets the more significant 32-bit word of a double.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `d` | The double changed. |
- * | `v` | The word. |
+ * @params_macro
+ * @row{d, @d{The double changed.}}
+ * @row{v, @d{The word.}}
+ * @endtable
  */
 #define SET_HIGH_WORD(d,v)					\
 do {								\
@@ -261,16 +261,15 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
- * @macroname `SET_LOW_WORD`
+ * @macroname SET_LOW_WORD
  *
  * @description
  * Sets the less significant 32-bit word of a double.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `d` | The double changed. |
- * | `v` | The word. |
+ * @params_macro
+ * @row{d, @d{The double changed.}}
+ * @row{v, @d{The word.}}
+ * @endtable
  */
 #define SET_LOW_WORD(d,v)					\
 do {								\
@@ -281,7 +280,7 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
- * @typename `ieee_float_shape_type`
+ * @typename ieee_float_shape_type
  *
  * @description
  * A float and its 32-bit word, to get or set its bits.
@@ -293,16 +292,15 @@ typedef union
 } ieee_float_shape_type;
 
 /**
- * @macroname `GET_FLOAT_WORD`
+ * @macroname GET_FLOAT_WORD
  *
  * @description
  * Gets the 32-bit word of a float.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `i` | Receives the word. |
- * | `d` | The float. |
+ * @params_macro
+ * @row{i, @d{Receives the word.}}
+ * @row{d, @d{The float.}}
+ * @endtable
  */
 #define GET_FLOAT_WORD(i,d)					\
 do {								\
@@ -312,16 +310,15 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
- * @macroname `SET_FLOAT_WORD`
+ * @macroname SET_FLOAT_WORD
  *
  * @description
  * Sets a float from a 32-bit word.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `d` | Receives the float. |
- * | `i` | The word. |
+ * @params_macro
+ * @row{d, @d{Receives the float.}}
+ * @row{i, @d{The word.}}
+ * @endtable
  */
 #define SET_FLOAT_WORD(d,i)					\
 do {								\
@@ -331,7 +328,7 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /* ieee style elementary functions */
-/** \cond */
+/** @prototypes */
 extern double __ieee754_sqrt __P((double));
 extern double __ieee754_acos __P((double));
 extern double __ieee754_acosh __P((double));
@@ -404,64 +401,61 @@ extern float __kernel_sinf __P((float,float,int));
 extern float __kernel_cosf __P((float,float));
 extern float __kernel_tanf __P((float,float,int));
 extern int   __kernel_rem_pio2f __P((float*,float*,int,int,int,const int*));
-/** \endcond */
+/** @endprototypes */
 
 #ifndef _USE_WRITE
 #ifdef POK_NEEDS_LIBC_STDIO
 #include <libc/stdio.h>
 
 /**
- * @macroname `WRITE2`
+ * @macroname WRITE2
  *
  * @description
  * Writes a message of libm to the console: with printf(), which ignores its
  * length (POK_NEEDS_LIBC_STDIO, without _USE_WRITE).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `u` | The message. |
- * | `v` | Its length. |
+ * @params_macro
+ * @row{u, @d{The message.}}
+ * @row{v, @d{Its length.}}
+ * @endtable
  */
 #define	WRITE2(u,v)	printf (u)
 #else
 
 /**
- * @macroname `WRITE2`
+ * @macroname WRITE2
  *
  * @description
  * Writes a message of libm: does nothing (without POK_NEEDS_LIBC_STDIO and
  * _USE_WRITE).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `u` | The message. |
- * | `v` | Its length. |
+ * @params_macro
+ * @row{u, @d{The message.}}
+ * @row{v, @d{Its length.}}
+ * @endtable
  */
 #define	WRITE2(u,v)
 #endif /* POK_NEEDS_STDIO */
 #else	/* !defined(_USE_WRITE) */
 #include <unistd.h>			/* write */
 /**
- * @macroname `WRITE2`
+ * @macroname WRITE2
  *
  * @description
  * Writes a message of libm to the standard error output with write()
  * (_USE_WRITE).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `u` | The message. |
- * | `v` | Its length. |
+ * @params_macro
+ * @row{u, @d{The message.}}
+ * @row{v, @d{Its length.}}
+ * @endtable
  */
 #define	WRITE2(u,v)	write(2, u, v)
 #undef fflush
 #endif	/* !defined(_USE_WRITE) */
 
 /**
- * @macroname `POK_ERRNO_HUGE_VAL`
+ * @macroname POK_ERRNO_HUGE_VAL
  *
  * @description
  * The result of __kernel_standard() for a value too large: an infinity, its

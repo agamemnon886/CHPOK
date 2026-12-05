@@ -38,6 +38,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-15: the comments name kernel/csps (it
  * was kernel/arch).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -49,7 +55,7 @@
 #include <types.h>
 
 /**
- * @funcname `lja_do_syscall`
+ * @funcname lja_do_syscall
  *
  * @description
  * Performs a syscall. The convention (see kernel/csps/arm64/syscalls.c) is svc
@@ -57,10 +63,10 @@
  * result is returned in x0, other registers are preserved.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `syscall_id` | `pok_syscall_id_e` | [in] The syscall ID. |
- * | `args` | `pok_syscall_args_t *` | [in] The arguments. |
+ * @table
+ * @row{syscall_id, pok_syscall_id_e, [in] The syscall ID.}
+ * @row{args, pok_syscall_args_t *, [in] The arguments.}
+ * @endtable
  *
  * @return The result.
  *
@@ -68,20 +74,20 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x0` | `uint64_t` | Register x0: the ID, then the result |
- * | `x1` | `uint64_t` | Register x1: the address of the arguments |
+ * @table
+ * @row{x0, uint64_t, Register x0: the ID, then the result}
+ * @row{x1, uint64_t, Register x1: the address of the arguments}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `x0` to `(uint64_t)syscall_id`.
- * 2. Set `x1` to `(uint64_t)(uintptr_t)args`.
- * 3. Execute the assembly code `svc #0`.
- * 4. Return `(pok_ret_e)x0`.
+ * 1. Set @p x0 to @p{(uint64_t)syscall_id}.
+ * 2. Set @p x1 to @p{(uint64_t)(uintptr_t)args}.
+ * 3. Execute the assembly code @p{svc #0}.
+ * 4. Return @p{(pok_ret_e)x0}.
  *
  * @calls
  * None.

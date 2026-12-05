@@ -4,6 +4,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 #ifndef POK_MEM_H
 #define POK_MEM_H
@@ -15,7 +19,7 @@
  * 
  * Return 0 if memory cannot be accessed by the user.
  */
-/** \cond */
+/** @prototypes */
 uintptr_t pok_virt_to_phys(uintptr_t virt);
 /* 
  * Return user space address for given physical address.
@@ -23,6 +27,6 @@ uintptr_t pok_virt_to_phys(uintptr_t virt);
  * Return 0 if memory cannot be accessed by the user.
  */
 uintptr_t pok_phys_to_virt(uintptr_t phys);
-/** \endcond */
+/** @endprototypes */
 
 #endif

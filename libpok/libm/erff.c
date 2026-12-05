@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -124,152 +129,152 @@ sb6  =  4.7452853394e+02, /* 0x43ed43a7 */
 sb7  = -2.2440952301e+01; /* 0xc1b38712 */
 
 /**
- * @funcname `erff`
+ * @funcname erff
  *
  * @description
  * Computes the error function of x, in float (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `efx` | `const float` | A constant of the algorithm |
- * | `efx8` | `const float` | A constant of the algorithm |
- * | `erx` | `const float` | A constant of the algorithm |
- * | `one` | `const float` | A constant of the algorithm |
- * | `pa0` | `const float` | A constant of the algorithm |
- * | `pa1` | `const float` | A constant of the algorithm |
- * | `pa2` | `const float` | A constant of the algorithm |
- * | `pa3` | `const float` | A constant of the algorithm |
- * | `pa4` | `const float` | A constant of the algorithm |
- * | `pa5` | `const float` | A constant of the algorithm |
- * | `pa6` | `const float` | A constant of the algorithm |
- * | `pp0` | `const float` | A constant of the algorithm |
- * | `pp1` | `const float` | A constant of the algorithm |
- * | `pp2` | `const float` | A constant of the algorithm |
- * | `pp3` | `const float` | A constant of the algorithm |
- * | `pp4` | `const float` | A constant of the algorithm |
- * | `qa1` | `const float` | A constant of the algorithm |
- * | `qa2` | `const float` | A constant of the algorithm |
- * | `qa3` | `const float` | A constant of the algorithm |
- * | `qa4` | `const float` | A constant of the algorithm |
- * | `qa5` | `const float` | A constant of the algorithm |
- * | `qa6` | `const float` | A constant of the algorithm |
- * | `qq1` | `const float` | A constant of the algorithm |
- * | `qq2` | `const float` | A constant of the algorithm |
- * | `qq3` | `const float` | A constant of the algorithm |
- * | `qq4` | `const float` | A constant of the algorithm |
- * | `qq5` | `const float` | A constant of the algorithm |
- * | `ra0` | `const float` | A constant of the algorithm |
- * | `ra1` | `const float` | A constant of the algorithm |
- * | `ra2` | `const float` | A constant of the algorithm |
- * | `ra3` | `const float` | A constant of the algorithm |
- * | `ra4` | `const float` | A constant of the algorithm |
- * | `ra5` | `const float` | A constant of the algorithm |
- * | `ra6` | `const float` | A constant of the algorithm |
- * | `ra7` | `const float` | A constant of the algorithm |
- * | `rb0` | `const float` | A constant of the algorithm |
- * | `rb1` | `const float` | A constant of the algorithm |
- * | `rb2` | `const float` | A constant of the algorithm |
- * | `rb3` | `const float` | A constant of the algorithm |
- * | `rb4` | `const float` | A constant of the algorithm |
- * | `rb5` | `const float` | A constant of the algorithm |
- * | `rb6` | `const float` | A constant of the algorithm |
- * | `sa1` | `const float` | A constant of the algorithm |
- * | `sa2` | `const float` | A constant of the algorithm |
- * | `sa3` | `const float` | A constant of the algorithm |
- * | `sa4` | `const float` | A constant of the algorithm |
- * | `sa5` | `const float` | A constant of the algorithm |
- * | `sa6` | `const float` | A constant of the algorithm |
- * | `sa7` | `const float` | A constant of the algorithm |
- * | `sa8` | `const float` | A constant of the algorithm |
- * | `sb1` | `const float` | A constant of the algorithm |
- * | `sb2` | `const float` | A constant of the algorithm |
- * | `sb3` | `const float` | A constant of the algorithm |
- * | `sb4` | `const float` | A constant of the algorithm |
- * | `sb5` | `const float` | A constant of the algorithm |
- * | `sb6` | `const float` | A constant of the algorithm |
- * | `sb7` | `const float` | A constant of the algorithm |
- * | `tiny` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{efx, const float, A constant of the algorithm}
+ * @row{efx8, const float, A constant of the algorithm}
+ * @row{erx, const float, A constant of the algorithm}
+ * @row{one, const float, A constant of the algorithm}
+ * @row{pa0, const float, A constant of the algorithm}
+ * @row{pa1, const float, A constant of the algorithm}
+ * @row{pa2, const float, A constant of the algorithm}
+ * @row{pa3, const float, A constant of the algorithm}
+ * @row{pa4, const float, A constant of the algorithm}
+ * @row{pa5, const float, A constant of the algorithm}
+ * @row{pa6, const float, A constant of the algorithm}
+ * @row{pp0, const float, A constant of the algorithm}
+ * @row{pp1, const float, A constant of the algorithm}
+ * @row{pp2, const float, A constant of the algorithm}
+ * @row{pp3, const float, A constant of the algorithm}
+ * @row{pp4, const float, A constant of the algorithm}
+ * @row{qa1, const float, A constant of the algorithm}
+ * @row{qa2, const float, A constant of the algorithm}
+ * @row{qa3, const float, A constant of the algorithm}
+ * @row{qa4, const float, A constant of the algorithm}
+ * @row{qa5, const float, A constant of the algorithm}
+ * @row{qa6, const float, A constant of the algorithm}
+ * @row{qq1, const float, A constant of the algorithm}
+ * @row{qq2, const float, A constant of the algorithm}
+ * @row{qq3, const float, A constant of the algorithm}
+ * @row{qq4, const float, A constant of the algorithm}
+ * @row{qq5, const float, A constant of the algorithm}
+ * @row{ra0, const float, A constant of the algorithm}
+ * @row{ra1, const float, A constant of the algorithm}
+ * @row{ra2, const float, A constant of the algorithm}
+ * @row{ra3, const float, A constant of the algorithm}
+ * @row{ra4, const float, A constant of the algorithm}
+ * @row{ra5, const float, A constant of the algorithm}
+ * @row{ra6, const float, A constant of the algorithm}
+ * @row{ra7, const float, A constant of the algorithm}
+ * @row{rb0, const float, A constant of the algorithm}
+ * @row{rb1, const float, A constant of the algorithm}
+ * @row{rb2, const float, A constant of the algorithm}
+ * @row{rb3, const float, A constant of the algorithm}
+ * @row{rb4, const float, A constant of the algorithm}
+ * @row{rb5, const float, A constant of the algorithm}
+ * @row{rb6, const float, A constant of the algorithm}
+ * @row{sa1, const float, A constant of the algorithm}
+ * @row{sa2, const float, A constant of the algorithm}
+ * @row{sa3, const float, A constant of the algorithm}
+ * @row{sa4, const float, A constant of the algorithm}
+ * @row{sa5, const float, A constant of the algorithm}
+ * @row{sa6, const float, A constant of the algorithm}
+ * @row{sa7, const float, A constant of the algorithm}
+ * @row{sa8, const float, A constant of the algorithm}
+ * @row{sb1, const float, A constant of the algorithm}
+ * @row{sb2, const float, A constant of the algorithm}
+ * @row{sb3, const float, A constant of the algorithm}
+ * @row{sb4, const float, A constant of the algorithm}
+ * @row{sb5, const float, A constant of the algorithm}
+ * @row{sb6, const float, A constant of the algorithm}
+ * @row{sb7, const float, A constant of the algorithm}
+ * @row{tiny, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `P` | `float` | A temporary of the computation |
- * | `Q` | `float` | A temporary of the computation |
- * | `R` | `float` | A temporary of the computation |
- * | `S` | `float` | A temporary of the computation |
- * | `hx` | `int32_t` | The bits of x |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ix` | `int32_t` | The bits of x |
- * | `r` | `float` | A temporary of the computation |
- * | `s` | `float` | A temporary of the computation |
- * | `y` | `float` | A temporary of the computation |
- * | `z` | `float` | A temporary of the computation |
+ * @table
+ * @row{P, float, A temporary of the computation}
+ * @row{Q, float, A temporary of the computation}
+ * @row{R, float, A temporary of the computation}
+ * @row{S, float, A temporary of the computation}
+ * @row{hx, int32_t, The bits of x}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ix, int32_t, The bits of x}
+ * @row{r, float, A temporary of the computation}
+ * @row{s, float, A temporary of the computation}
+ * @row{y, float, A temporary of the computation}
+ * @row{z, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `hx&0x7fffffff`.
- * 3. If `ix` is greater than or equal to `0x7f800000`:
- *    1. Set `i` to `((uint32_t)hx>>31)<<1`.
- *    2. Return `(float)(1-i)+one/x`.
- * 4. If `ix` is less than `0x3f580000`:
- *    1. If `ix` is less than `0x31800000`:
- *       1. If `ix` is less than `0x04000000`:
- *          1. Return `(float)0.125*((float)8.0*x+efx8*x)`.
- *       2. Return `x + efx*x`.
- *    2. Set `z` to `x*x`.
- *    3. Set `r` to `pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))`.
- *    4. Set `s` to `one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))`.
- *    5. Set `y` to `r/s`.
- *    6. Return `x + x*y`.
- * 5. If `ix` is less than `0x3fa00000`:
- *    1. Set `s` to `fabsf(x)-one`.
- *    2. Set `P` to `pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))`.
- *    3. Set `Q` to `one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))`.
- *    4. If `hx` is greater than or equal to `0`:
- *       1. Return `erx + P/Q`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 3. If @p ix is greater than or equal to @p{0x7f800000}:
+ *    1. Set @p i to @p{((uint32_t)hx>>31)<<1}.
+ *    2. Return @p{(float)(1-i)+one/x}.
+ * 4. If @p ix is less than @p{0x3f580000}:
+ *    1. If @p ix is less than @p{0x31800000}:
+ *       1. If @p ix is less than @p{0x04000000}:
+ *          1. Return @p{(float)0.125*((float)8.0*x+efx8*x)}.
+ *       2. Return @p{x + efx*x}.
+ *    2. Set @p z to @p{x*x}.
+ *    3. Set @p r to @p{pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))}.
+ *    4. Set @p s to @p{one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))}.
+ *    5. Set @p y to @p{r/s}.
+ *    6. Return @p{x + x*y}.
+ * 5. If @p ix is less than @p{0x3fa00000}:
+ *    1. Set @p s to @p{fabsf(x)-one}.
+ *    2. Set @p P to @p{pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))}.
+ *    3. Set @p Q to @p{one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))}.
+ *    4. If @p hx is greater than or equal to @p 0:
+ *       1. Return @p{erx + P/Q}.
  *    5. Otherwise:
- *       1. Return `-erx - P/Q`.
- * 6. If `ix` is greater than or equal to `0x40c00000`:
- *    1. If `hx` is greater than or equal to `0`:
- *       1. Return `one-tiny`.
+ *       1. Return @p{-erx - P/Q}.
+ * 6. If @p ix is greater than or equal to @p{0x40c00000}:
+ *    1. If @p hx is greater than or equal to @p 0:
+ *       1. Return @p{one-tiny}.
  *    2. Otherwise:
- *       1. Return `tiny-one`.
- * 7. Call `fabsf()` with the argument `x`, and store the result in `x`.
- * 8. Set `s` to `one/(x*x)`.
- * 9. If `ix` is less than `0x4036DB6E`:
- *    1. Set `R` to
- *       `ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*( ra5+s*(ra6+s*ra7))))))`.
- *    2. Set `S` to
- *       `one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*( sa5+s*(sa6+s*(sa7+s*sa8)))))))`.
+ *       1. Return @p{tiny-one}.
+ * 7. Call @p fabsf() with the argument @p x, and store the result in @p x.
+ * 8. Set @p s to @p{one/(x*x)}.
+ * 9. If @p ix is less than @p{0x4036DB6E}:
+ *    1. Set @p R to
+ *       @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*( ra5+s*(ra6+s*ra7))))))}.
+ *    2. Set @p S to
+ *       @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*( sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
  * 10. Otherwise:
- *     1. Set `R` to `rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*( rb5+s*rb6)))))`.
- *     2. Set `S` to
- *        `one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*( sb5+s*(sb6+s*sb7))))))`.
- * 11. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- * 12. Use the macro `SET_FLOAT_WORD()` with the arguments `z` and
- *     `ix&0xfffff000`.
- * 13. Set `r` to
- *     `__ieee754_expf(-z*z-(float)0.5625)*__ieee754_expf((z-x)*(z+x)+R/S)`.
- * 14. If `hx` is greater than or equal to `0`:
- *     1. Return `one-r/x`.
+ *     1. Set @p R to @p{rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*( rb5+s*rb6)))))}.
+ *     2. Set @p S to
+ *        @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*( sb5+s*(sb6+s*sb7))))))}.
+ * 11. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ * 12. Use the macro @p SET_FLOAT_WORD() with the arguments @p z and
+ *     @p{ix&0xfffff000}.
+ * 13. Set @p r to
+ *     @p{__ieee754_expf(-z*z-(float)0.5625)*__ieee754_expf((z-x)*(z+x)+R/S)}.
+ * 14. If @p hx is greater than or equal to @p 0:
+ *     1. Return @p{one-r/x}.
  * 15. Otherwise:
- *     1. Return `r/x-one`.
+ *     1. Return @p{r/x-one}.
  *
  * @calls
- * - `fabsf()`
- * - `__ieee754_expf()`
+ * - fabsf()
+ * - @p{__ieee754_expf()}
  */
 float
 erff(float x)
@@ -325,159 +330,159 @@ erff(float x)
 }
 
 /**
- * @funcname `erfcf`
+ * @funcname erfcf
  *
  * @description
  * Computes the complementary error function of x, in float (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `erx` | `const float` | A constant of the algorithm |
- * | `half` | `const float` | A constant of the algorithm |
- * | `one` | `const float` | A constant of the algorithm |
- * | `pa0` | `const float` | A constant of the algorithm |
- * | `pa1` | `const float` | A constant of the algorithm |
- * | `pa2` | `const float` | A constant of the algorithm |
- * | `pa3` | `const float` | A constant of the algorithm |
- * | `pa4` | `const float` | A constant of the algorithm |
- * | `pa5` | `const float` | A constant of the algorithm |
- * | `pa6` | `const float` | A constant of the algorithm |
- * | `pp0` | `const float` | A constant of the algorithm |
- * | `pp1` | `const float` | A constant of the algorithm |
- * | `pp2` | `const float` | A constant of the algorithm |
- * | `pp3` | `const float` | A constant of the algorithm |
- * | `pp4` | `const float` | A constant of the algorithm |
- * | `qa1` | `const float` | A constant of the algorithm |
- * | `qa2` | `const float` | A constant of the algorithm |
- * | `qa3` | `const float` | A constant of the algorithm |
- * | `qa4` | `const float` | A constant of the algorithm |
- * | `qa5` | `const float` | A constant of the algorithm |
- * | `qa6` | `const float` | A constant of the algorithm |
- * | `qq1` | `const float` | A constant of the algorithm |
- * | `qq2` | `const float` | A constant of the algorithm |
- * | `qq3` | `const float` | A constant of the algorithm |
- * | `qq4` | `const float` | A constant of the algorithm |
- * | `qq5` | `const float` | A constant of the algorithm |
- * | `ra0` | `const float` | A constant of the algorithm |
- * | `ra1` | `const float` | A constant of the algorithm |
- * | `ra2` | `const float` | A constant of the algorithm |
- * | `ra3` | `const float` | A constant of the algorithm |
- * | `ra4` | `const float` | A constant of the algorithm |
- * | `ra5` | `const float` | A constant of the algorithm |
- * | `ra6` | `const float` | A constant of the algorithm |
- * | `ra7` | `const float` | A constant of the algorithm |
- * | `rb0` | `const float` | A constant of the algorithm |
- * | `rb1` | `const float` | A constant of the algorithm |
- * | `rb2` | `const float` | A constant of the algorithm |
- * | `rb3` | `const float` | A constant of the algorithm |
- * | `rb4` | `const float` | A constant of the algorithm |
- * | `rb5` | `const float` | A constant of the algorithm |
- * | `rb6` | `const float` | A constant of the algorithm |
- * | `sa1` | `const float` | A constant of the algorithm |
- * | `sa2` | `const float` | A constant of the algorithm |
- * | `sa3` | `const float` | A constant of the algorithm |
- * | `sa4` | `const float` | A constant of the algorithm |
- * | `sa5` | `const float` | A constant of the algorithm |
- * | `sa6` | `const float` | A constant of the algorithm |
- * | `sa7` | `const float` | A constant of the algorithm |
- * | `sa8` | `const float` | A constant of the algorithm |
- * | `sb1` | `const float` | A constant of the algorithm |
- * | `sb2` | `const float` | A constant of the algorithm |
- * | `sb3` | `const float` | A constant of the algorithm |
- * | `sb4` | `const float` | A constant of the algorithm |
- * | `sb5` | `const float` | A constant of the algorithm |
- * | `sb6` | `const float` | A constant of the algorithm |
- * | `sb7` | `const float` | A constant of the algorithm |
- * | `tiny` | `const float` | A constant of the algorithm |
- * | `two` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{erx, const float, A constant of the algorithm}
+ * @row{half, const float, A constant of the algorithm}
+ * @row{one, const float, A constant of the algorithm}
+ * @row{pa0, const float, A constant of the algorithm}
+ * @row{pa1, const float, A constant of the algorithm}
+ * @row{pa2, const float, A constant of the algorithm}
+ * @row{pa3, const float, A constant of the algorithm}
+ * @row{pa4, const float, A constant of the algorithm}
+ * @row{pa5, const float, A constant of the algorithm}
+ * @row{pa6, const float, A constant of the algorithm}
+ * @row{pp0, const float, A constant of the algorithm}
+ * @row{pp1, const float, A constant of the algorithm}
+ * @row{pp2, const float, A constant of the algorithm}
+ * @row{pp3, const float, A constant of the algorithm}
+ * @row{pp4, const float, A constant of the algorithm}
+ * @row{qa1, const float, A constant of the algorithm}
+ * @row{qa2, const float, A constant of the algorithm}
+ * @row{qa3, const float, A constant of the algorithm}
+ * @row{qa4, const float, A constant of the algorithm}
+ * @row{qa5, const float, A constant of the algorithm}
+ * @row{qa6, const float, A constant of the algorithm}
+ * @row{qq1, const float, A constant of the algorithm}
+ * @row{qq2, const float, A constant of the algorithm}
+ * @row{qq3, const float, A constant of the algorithm}
+ * @row{qq4, const float, A constant of the algorithm}
+ * @row{qq5, const float, A constant of the algorithm}
+ * @row{ra0, const float, A constant of the algorithm}
+ * @row{ra1, const float, A constant of the algorithm}
+ * @row{ra2, const float, A constant of the algorithm}
+ * @row{ra3, const float, A constant of the algorithm}
+ * @row{ra4, const float, A constant of the algorithm}
+ * @row{ra5, const float, A constant of the algorithm}
+ * @row{ra6, const float, A constant of the algorithm}
+ * @row{ra7, const float, A constant of the algorithm}
+ * @row{rb0, const float, A constant of the algorithm}
+ * @row{rb1, const float, A constant of the algorithm}
+ * @row{rb2, const float, A constant of the algorithm}
+ * @row{rb3, const float, A constant of the algorithm}
+ * @row{rb4, const float, A constant of the algorithm}
+ * @row{rb5, const float, A constant of the algorithm}
+ * @row{rb6, const float, A constant of the algorithm}
+ * @row{sa1, const float, A constant of the algorithm}
+ * @row{sa2, const float, A constant of the algorithm}
+ * @row{sa3, const float, A constant of the algorithm}
+ * @row{sa4, const float, A constant of the algorithm}
+ * @row{sa5, const float, A constant of the algorithm}
+ * @row{sa6, const float, A constant of the algorithm}
+ * @row{sa7, const float, A constant of the algorithm}
+ * @row{sa8, const float, A constant of the algorithm}
+ * @row{sb1, const float, A constant of the algorithm}
+ * @row{sb2, const float, A constant of the algorithm}
+ * @row{sb3, const float, A constant of the algorithm}
+ * @row{sb4, const float, A constant of the algorithm}
+ * @row{sb5, const float, A constant of the algorithm}
+ * @row{sb6, const float, A constant of the algorithm}
+ * @row{sb7, const float, A constant of the algorithm}
+ * @row{tiny, const float, A constant of the algorithm}
+ * @row{two, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `P` | `float` | A temporary of the computation |
- * | `Q` | `float` | A temporary of the computation |
- * | `R` | `float` | A temporary of the computation |
- * | `S` | `float` | A temporary of the computation |
- * | `hx` | `int32_t` | The bits of x |
- * | `ix` | `int32_t` | The bits of x |
- * | `r` | `float` | A temporary of the computation |
- * | `s` | `float` | A temporary of the computation |
- * | `y` | `float` | A temporary of the computation |
- * | `z` | `float` | A temporary of the computation |
+ * @table
+ * @row{P, float, A temporary of the computation}
+ * @row{Q, float, A temporary of the computation}
+ * @row{R, float, A temporary of the computation}
+ * @row{S, float, A temporary of the computation}
+ * @row{hx, int32_t, The bits of x}
+ * @row{ix, int32_t, The bits of x}
+ * @row{r, float, A temporary of the computation}
+ * @row{s, float, A temporary of the computation}
+ * @row{y, float, A temporary of the computation}
+ * @row{z, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `hx&0x7fffffff`.
- * 3. If `ix` is greater than or equal to `0x7f800000`:
- *    1. Return `(float)(((uint32_t)hx>>31)<<1)+one/x`.
- * 4. If `ix` is less than `0x3f580000`:
- *    1. If `ix` is less than `0x23800000`:
- *       1. Return `one-x`.
- *    2. Set `z` to `x*x`.
- *    3. Set `r` to `pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))`.
- *    4. Set `s` to `one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))`.
- *    5. Set `y` to `r/s`.
- *    6. If `hx` is less than `0x3e800000`:
- *       1. Return `one-(x+x*y)`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 3. If @p ix is greater than or equal to @p{0x7f800000}:
+ *    1. Return @p{(float)(((uint32_t)hx>>31)<<1)+one/x}.
+ * 4. If @p ix is less than @p{0x3f580000}:
+ *    1. If @p ix is less than @p{0x23800000}:
+ *       1. Return @p{one-x}.
+ *    2. Set @p z to @p{x*x}.
+ *    3. Set @p r to @p{pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))}.
+ *    4. Set @p s to @p{one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))}.
+ *    5. Set @p y to @p{r/s}.
+ *    6. If @p hx is less than @p{0x3e800000}:
+ *       1. Return @p{one-(x+x*y)}.
  *    7. Otherwise:
- *       1. Set `r` to `x*y`.
- *       2. Add `(x-half)` to `r`.
- *       3. Return `half - r`.
- * 5. If `ix` is less than `0x3fa00000`:
- *    1. Set `s` to `fabsf(x)-one`.
- *    2. Set `P` to `pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))`.
- *    3. Set `Q` to `one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))`.
- *    4. If `hx` is greater than or equal to `0`:
- *       1. Set `z` to `one-erx`.
- *       2. Return `z - P/Q`.
+ *       1. Set @p r to @p{x*y}.
+ *       2. Add @p{(x-half)} to @p r.
+ *       3. Return @p{half - r}.
+ * 5. If @p ix is less than @p{0x3fa00000}:
+ *    1. Set @p s to @p{fabsf(x)-one}.
+ *    2. Set @p P to @p{pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))}.
+ *    3. Set @p Q to @p{one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))}.
+ *    4. If @p hx is greater than or equal to @p 0:
+ *       1. Set @p z to @p{one-erx}.
+ *       2. Return @p{z - P/Q}.
  *    5. Otherwise:
- *       1. Set `z` to `erx+P/Q`.
- *       2. Return `one+z`.
- * 6. If `ix` is less than `0x41e00000`:
- *    1. Call `fabsf()` with the argument `x`, and store the result in `x`.
- *    2. Set `s` to `one/(x*x)`.
- *    3. If `ix` is less than `0x4036DB6D`:
- *       1. Set `R` to
- *          `ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*( ra5+s*(ra6+s*ra7))))))`.
- *       2. Set `S` to `one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(`
- *          `sa5+s*(sa6+s*(sa7+s*sa8)))))))`.
+ *       1. Set @p z to @p{erx+P/Q}.
+ *       2. Return @p{one+z}.
+ * 6. If @p ix is less than @p{0x41e00000}:
+ *    1. Call @p fabsf() with the argument @p x, and store the result in @p x.
+ *    2. Set @p s to @p{one/(x*x)}.
+ *    3. If @p ix is less than @p{0x4036DB6D}:
+ *       1. Set @p R to
+ *          @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*( ra5+s*(ra6+s*ra7))))))}.
+ *       2. Set @p S to @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(}
+ *          @p{sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
  *    4. Otherwise:
- *       1. If `hx` is less than `0` and `ix` is greater than or equal to
- *          `0x40c00000`:
- *          1. Return `two-tiny`.
- *       2. Set `R` to `rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*( rb5+s*rb6)))))`.
- *       3. Set `S` to
- *          `one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*( sb5+s*(sb6+s*sb7))))))`.
- *    5. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- *    6. Use the macro `SET_FLOAT_WORD()` with the arguments `z` and
- *       `ix&0xfffff000`.
- *    7. Set `r` to
- *       `__ieee754_expf(-z*z-(float)0.5625)* __ieee754_expf((z-x)*(z+x)+R/S)`.
- *    8. If `hx` is greater than `0`:
- *       1. Return `r/x`.
+ *       1. If @p hx is less than @p 0 and @p ix is greater than or equal to
+ *          @p{0x40c00000}:
+ *          1. Return @p{two-tiny}.
+ *       2. Set @p R to @p{rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*( rb5+s*rb6)))))}.
+ *       3. Set @p S to
+ *          @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*( sb5+s*(sb6+s*sb7))))))}.
+ *    5. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ *    6. Use the macro @p SET_FLOAT_WORD() with the arguments @p z and
+ *       @p{ix&0xfffff000}.
+ *    7. Set @p r to @p{__ieee754_expf(-z*z-(float)0.5625)*
+ *       __ieee754_expf((z-x)*(z+x)+R/S)}.
+ *    8. If @p hx is greater than @p 0:
+ *       1. Return @p{r/x}.
  *    9. Otherwise:
- *       1. Return `two-r/x`.
+ *       1. Return @p{two-r/x}.
  * 7. Otherwise:
- *    1. If `hx` is greater than `0`:
- *       1. Return `tiny*tiny`.
+ *    1. If @p hx is greater than @p 0:
+ *       1. Return @p{tiny*tiny}.
  *    2. Otherwise:
- *       1. Return `two-tiny`.
+ *       1. Return @p{two-tiny}.
  *
  * @calls
- * - `fabsf()`
- * - `__ieee754_expf()`
+ * - fabsf()
+ * - @p{__ieee754_expf()}
  */
 float
 erfcf(float x)

@@ -23,6 +23,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -40,17 +46,17 @@
  */
 
 /**
- * @funcname `memcpy`
+ * @funcname memcpy
  *
  * @description
  * Copies a block of memory; the blocks must not overlap (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `void *` | [out] The destination. |
- * | `src` | `const void *` | [in] The source. |
- * | `n` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{dest, void *, [out] The destination.}
+ * @row{src, const void *, [in] The source.}
+ * @row{n, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return dest.
  *
@@ -58,23 +64,23 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `unsigned char *` | The destination, as bytes |
- * | `i` | `size_t` | The index of the byte |
- * | `s` | `const unsigned char *` | The source, as bytes |
+ * @table
+ * @row{d, unsigned char *, The destination, as bytes}
+ * @row{i, size_t, The index of the byte}
+ * @row{s, const unsigned char *, The source, as bytes}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `s` to `(const unsigned char*) src`.
- * 2. Set `d` to `(unsigned char*) dest`.
- * 3. Set `i` to `0U`; then while `i` is less than `n`, repeat (after each pass:
- *    increment `i`):
- *    1. Set `d[i]` to `s[i]`.
- * 4. Return `dest`.
+ * 1. Set @p s to @p{(const unsigned char*) src}.
+ * 2. Set @p d to @p{(unsigned char*) dest}.
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after each
+ *    pass: increment @p i):
+ *    1. Set @p{d[i]} to @p{s[i]}.
+ * 4. Return @p dest.
  *
  * @calls
  * None.

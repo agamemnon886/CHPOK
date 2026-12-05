@@ -16,6 +16,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_COMPILER_H
@@ -32,7 +38,7 @@
  */
 
 /**
- * @macroname `barrier`
+ * @macroname barrier
  *
  * @description
  * A compiler memory barrier: the compiler doesn't move memory accesses across
@@ -51,17 +57,16 @@
  */
 
 /**
- * @macroname `ACCESS_ONCE`
+ * @macroname ACCESS_ONCE
  *
  * @description
  * Access (read or write) given variable only once. Do not cache its value.
  * Applicable to simple types, which can be accessed using single asm
  * instruction (a volatile access of the variable's type).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `x` | The variable. |
+ * @params_macro
+ * @row{x, @d{The variable.}}
+ * @endtable
  */
 /*
  * MISRA C:2025 Dir 1.2 deviation: typeof (a GNU extension) gives the volatile
@@ -71,15 +76,14 @@
 #define ACCESS_ONCE(x) (*(volatile typeof(x) *)&(x))
 
 /**
- * @macroname `flag_set`
+ * @macroname flag_set
  *
  * @description
  * Set given variable as a signal of some operation performed before.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `var` | The flag (a pok_bool_t variable). |
+ * @params_macro
+ * @row{var, @d{The flag (a pok_bool_t variable).}}
+ * @endtable
  */
 #define flag_set(var) do { barrier(); ACCESS_ONCE(var) = true; } while (false)
 
@@ -102,7 +106,7 @@ static inline bool flag_test_and_reset(volatile bool *var)
 
 
 /**
- * @macroname `flag_reset`
+ * @macroname flag_reset
  *
  * @description
  * Reset given variable.
@@ -110,10 +114,9 @@ static inline bool flag_test_and_reset(volatile bool *var)
  * Note: Using flag_reset() and flag_test_and_reset() for *single* variable has
  * no sence.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `var` | The flag (a pok_bool_t variable). |
+ * @params_macro
+ * @row{var, @d{The flag (a pok_bool_t variable).}}
+ * @endtable
  */
 #define flag_reset(var) \
     do { barrier(); ACCESS_ONCE(var) = false; } while (false)

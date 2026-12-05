@@ -30,6 +30,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * jet_queuing_overflow_e (was jet_queuing_overflow_t); the Doxygen comment of
  * the file is removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /* 
@@ -46,7 +53,7 @@
 /*********************** Queuing channel ******************************/
 
 /**
- * @typename `pok_channel_queuing_side_t`
+ * @typename pok_channel_queuing_side_t
  *
  * @description
  * One side of the channel: receiver or sender.
@@ -87,7 +94,7 @@ typedef struct {
 
 /* What to do when receiving buffer is full and new message is sent. */
 /**
- * @typename `jet_queuing_overflow_e`
+ * @typename jet_queuing_overflow_e
  *
  * @description
  * What to do when receiving buffer is full and new message is sent.
@@ -111,7 +118,7 @@ typedef enum {
 } jet_queuing_overflow_e;
 
 /**
- * @typename `pok_channel_queuing_t`
+ * @typename pok_channel_queuing_t
  *
  * @description
  * Queuing channel between partitions.
@@ -171,7 +178,7 @@ typedef struct {
  *   - send.max_nb_messages
  *   - recv.max_nb_messages
  */
-/** \cond */
+/** @prototypes */
 void pok_channel_queuing_init(pok_channel_queuing_t* channel);
 
 /* 
@@ -183,12 +190,12 @@ void pok_channel_queuing_side_init(pok_channel_queuing_t* channel,
     pok_channel_queuing_side_t* side,
     uint16_t handler_id);
 
-/** \endcond */
+/** @endprototypes */
 
 
 /**** Operations for receiver. Should be serialized wrt themselves ****/
 /* (Re)initialize receiver connection to the channel. */
-/** \cond */
+/** @prototypes */
 void pok_channel_queuing_r_init(pok_channel_queuing_t* channel);
 
 /*
@@ -219,7 +226,7 @@ void pok_channel_queuing_r_consume_message(
     pok_channel_queuing_t* channel,
     pok_bool_t* message_discarded);
 
-/** \endcond */
+/** @endprototypes */
 
 /***** Operations for sender. Should be serialized wrt themselves *****/
 /* 
@@ -230,7 +237,7 @@ void pok_channel_queuing_r_consume_message(
  * If there is no space in the sender buffer and @subscribe parameter
  * is TRUE, subscribe to notifications when the space will be released.
  */
-/** \cond */
+/** @prototypes */
 char* pok_channel_queuing_s_get_message(
     pok_channel_queuing_t* channel,
     pok_bool_t subscribe);
@@ -254,12 +261,12 @@ void pok_channel_queuing_s_produce_message(
  */
 pok_message_range_t pok_channel_queuing_s_n_messages(pok_channel_queuing_t* channel);
 
-/** \endcond */
+/** @endprototypes */
 
 /*********************** Sampling channel *****************************/
 
 /**
- * @typename `pok_channel_sampling_t`
+ * @typename pok_channel_sampling_t
  *
  * @description
  * Sampling channel.
@@ -319,10 +326,10 @@ typedef struct {
  * 
  *   - max_message_size
  */
-/** \cond */
+/** @prototypes */
 void pok_channel_sampling_init(pok_channel_sampling_t* channel);
 
-/** \endcond */
+/** @endprototypes */
 
 
 /**** Operations for receiver. Should be serialized wrt themselves ****/
@@ -337,7 +344,7 @@ void pok_channel_sampling_init(pok_channel_sampling_t* channel);
  * NOTE: Every new function's call invalidates previous return value.
  * Using this semantic, receiver doesn't need to mark message as consumed.
  */
-/** \cond */
+/** @prototypes */
 const char* pok_channel_sampling_r_get_message(
     pok_channel_sampling_t* channel,
     pok_message_size_t* size,
@@ -355,14 +362,14 @@ void pok_channel_sampling_r_clear_message(pok_channel_sampling_t* channel);
  */
 pok_bool_t pok_channel_sampling_r_check_new_message(pok_channel_sampling_t* channel);
 
-/** \endcond */
+/** @endprototypes */
 
 /***** Operations for sender. Should be serialized wrt themselves *****/
 
 /*
  * Get pointer to the message for fill it.
  */
-/** \cond */
+/** @prototypes */
 char* pok_channel_sampling_s_get_message(
     pok_channel_sampling_t* channel);
 
@@ -378,7 +385,7 @@ void pok_channel_sampling_send_message(
  */
 void pok_channel_sampling_s_clear_message(pok_channel_sampling_t* channel);
 
-/** \endcond */
+/** @endprototypes */
 
 /**********************************************************************/
 /* 
@@ -409,9 +416,9 @@ extern pok_channel_sampling_t pok_channels_sampling[];
  */
 extern uint8_t pok_channels_sampling_n;
 
-/** \cond */
+/** @prototypes */
 void pok_channels_init_all(void);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_KERNEL_CHANNEL_H */

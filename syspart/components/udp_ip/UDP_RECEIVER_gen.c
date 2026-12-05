@@ -36,6 +36,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-11: in @design, each string
  * literal of the "WRONG CONFIG" message is a code span of its own; the
  * parameters' directions come from the interface (args_dir).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname and
+ * @calls.
  */
 
 /**
@@ -54,18 +59,18 @@
 
 
 /**
- * @funcname `wrapper_udp_receive`
+ * @funcname wrapper_udp_receive
  *
  * @description
  * The handle operation of the in port portA: calls
  * udp_receive() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [in] The component. |
- * | `arg1` | `const char *` | [in] Argument 1 of handle. |
- * | `arg2` | `size_t` | [in] Argument 2 of handle. |
+ * @table
+ * @row{arg0, self_t *, [in] The component.}
+ * @row{arg1, const char *, [in] Argument 1 of handle.}
+ * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @endtable
  *
  * @return The result of udp_receive().
  *
@@ -80,13 +85,13 @@
  * @llr
  *
  * @design
- * 1. Call `udp_receive()` with the arguments
- *    `(UDP_RECEIVER*) arg0`,
- *    `arg1` and
- *    `arg2`, and return its result.
+ * 1. Call @p udp_receive() with the arguments
+ *    @p{(UDP_RECEIVER*) arg0},
+ *    @p{arg1} and
+ *    @p{arg2}, and return its result.
  *
  * @calls
- * - `udp_receive()`
+ * - udp_receive()
  */
     static ret_e wrapper_udp_receive(
         self_t *arg0, const char * arg1, size_t arg2)
@@ -97,7 +102,7 @@
 
 
 /**
- * @funcname `UDP_RECEIVER_call_portB_udp_message_handle`
+ * @funcname UDP_RECEIVER_call_portB_udp_message_handle
  *
  * @description
  * Calls the udp_message_handle operation of the component linked to the out
@@ -105,13 +110,13 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `UDP_RECEIVER *` | [in] The component. |
- * | `arg1` | `const char *` | [in] Argument 1 of udp_message_handle. |
- * | `arg2` | `size_t` | [in] Argument 2 of udp_message_handle. |
- * | `arg3` | `uint32_t` | [in] Argument 3 of udp_message_handle. |
- * | `arg4` | `uint16_t` | [in] Argument 4 of udp_message_handle. |
+ * @table
+ * @row{self, UDP_RECEIVER *, [in] The component.}
+ * @row{arg1, const char *, [in] Argument 1 of udp_message_handle.}
+ * @row{arg2, size_t, [in] Argument 2 of udp_message_handle.}
+ * @row{arg3, uint32_t, [in] Argument 3 of udp_message_handle.}
+ * @row{arg4, uint16_t, [in] Argument 4 of udp_message_handle.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -126,19 +131,19 @@
  * @llr
  *
  * @design
- * 1. If `self->out.portB.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port portB of component "`
- *       `"UDP_RECEIVER was not initialized\n"`.
- * 2. Call the function `self->out.portB.ops->udp_message_handle` with the arguments
- *    `self->out.portB.owner`,
- *    `arg1`,
- *    `arg2`,
- *    `arg3` and
- *    `arg4`, and return its result.
+ * 1. If @p{self->out.portB.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port portB of component "}
+ *       @p{"UDP_RECEIVER was not initialized\n"}.
+ * 2. Call the function @p{self->out.portB.ops->udp_message_handle} with the arguments
+ *    @p{self->out.portB.owner},
+ *    @p{arg1},
+ *    @p{arg2},
+ *    @p{arg3} and
+ *    @p{arg4}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.portB.ops->udp_message_handle()` (indirect)
  */
       ret_e UDP_RECEIVER_call_portB_udp_message_handle(UDP_RECEIVER *self, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4)
@@ -153,16 +158,16 @@
 
 
 /**
- * @funcname `__UDP_RECEIVER_init__`
+ * @funcname __UDP_RECEIVER_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
  * operations of its in ports.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `UDP_RECEIVER *` | [out] The component. |
+ * @table
+ * @row{self, UDP_RECEIVER *, [out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -175,7 +180,7 @@
  * @llr
  *
  * @design
- * 1. Set `self->in.portA.ops.handle` to `wrapper_udp_receive`.
+ * 1. Set @p{self->in.portA.ops.handle} to @p{wrapper_udp_receive}.
  *
  * @calls
  * None.
@@ -187,16 +192,16 @@ void __UDP_RECEIVER_init__(UDP_RECEIVER *self)
 }
 
 /**
- * @funcname `__UDP_RECEIVER_activity__`
+ * @funcname __UDP_RECEIVER_activity__
  *
  * @description
  * One step of the component's activity (called in the loop of the glue
  * code): the component has none.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `UDP_RECEIVER *` | [in] The component. |
+ * @table
+ * @row{self, UDP_RECEIVER *, [in] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -209,7 +214,7 @@ void __UDP_RECEIVER_init__(UDP_RECEIVER *self)
  * @llr
  *
  * @design
- * 1. Mark `self` as not used.
+ * 1. Mark @p self as not used.
  *
  * @calls
  * None.

@@ -22,6 +22,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the unused macros
  * POK_THREAD_DEFAULT_PRIORITY, POK_DEFAULT_STACK_SIZE and pok_thread_status are
  * removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_THREAD_H
@@ -37,7 +43,7 @@
 #include <core/syscall.h>
 
 /**
- * @macroname `pok_thread_period`
+ * @macroname pok_thread_period
  *
  * @description
  * The name of the system call pok_sched_end_period() in libpok.

@@ -24,6 +24,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -39,15 +45,15 @@
 #include <core/syscall.h>
 
 /**
- * @funcname `time`
+ * @funcname time
  *
  * @description
  * Returns the calendar time (C standard): the time syscall.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer` | `time_t *` | [out] Where the time is also stored, or NULL. |
+ * @table
+ * @row{timer, time_t *, [out] Where the time is also stored, or NULL.}
+ * @endtable
  *
  * @return The time, or -1 if it isn't available.
  *
@@ -55,24 +61,24 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `time_t` | The time |
+ * @table
+ * @row{ret, time_t, The time}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `pok_syscall1(POK_SYSCALL_TIME, (uintptr_t)&ret)` is not equal to
- *    `POK_ERRNO_OK`:
- *    1. Set `ret` to `(time_t) -1`.
- * 2. If `timer` is not NULL:
- *    1. Set `*timer` to `ret`.
- * 3. Return `ret`.
+ * 1. If @p{pok_syscall1(POK_SYSCALL_TIME, (uintptr_t)&ret)} is not equal to
+ *    @p{POK_ERRNO_OK}:
+ *    1. Set @p ret to @p{(time_t) -1}.
+ * 2. If @p timer is not NULL:
+ *    1. Set @p{*timer} to @p ret.
+ * 3. Return @p ret.
  *
  * @calls
- * - `lja_do_syscall()`
+ * - lja_do_syscall()
  */
 time_t time(time_t *timer)
 {

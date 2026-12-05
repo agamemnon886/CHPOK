@@ -43,6 +43,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -59,7 +65,7 @@
 
 
 /**
- * @funcname `ja_context_init`
+ * @funcname ja_context_init
  *
  * @description
  * Creates the context of a new kernel thread at the top of its stack: it starts
@@ -67,10 +73,10 @@
  * flag.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `sp` | `jet_stack_t` | [in] The stack. |
- * | `entry` | `void (*)(void)` | [in] The thread's entry. |
+ * @table
+ * @row{sp, jet_stack_t, [in] The stack.}
+ * @row{entry, void (*)(void), [in] The thread's entry.}
+ * @endtable
  *
  * @return The context.
  *
@@ -78,53 +84,48 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `jet_context_t *` | The context |
+ * @table
+ * @row{ctx, jet_context_t *, The context}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}: `ja_context_init()` shall
+ * - @hlrid{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}: @p ja_context_init() shall
  *   create the context of a new kernel thread at the top of its stack, so that
  *   switching to it calls the entry, with the interrupt flag that the processor
  *   has now.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- *   - \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}
+ *   @traced_from{SRQ_JET_THR_013}
+ *   @traces_to{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01,
+ *     LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}: `ja_context_init()` shall
- *   set every byte of a context (`jet_context_t`) that ends at `sp` to 0 with
- *   `memset()`, set its `rbp` to 0, its `rbx` to `entry` and its `ret` to the
- *   address of `ja_kernel_thread`, and return its address (`sp` minus its
+ * - @llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}: @p ja_context_init() shall
+ *   set every byte of a context (@p jet_context_t) that ends at @p sp to 0 with
+ *   @p memset(), set its @p rbp to 0, its @p rbx to @p entry and its @p ret to
+ *   the address of @p ja_kernel_thread, and return its address (@p sp minus its
  *   size).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * - \llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}: `ja_context_init()` shall
- *   set `rflags` of the context to `1UL << 9` if `ja_preempt_enabled()` returns
- *   true, and to 0 if it returns false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ *   @traced_from{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * - @llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}: @p ja_context_init() shall
+ *   set @p rflags of the context to @p{1UL << 9} if @p ja_preempt_enabled()
+ *   returns true, and to 0 if it returns false.
+ *   @traced_from{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
  *
  * @design
- * 1. Set `ctx` to `(jet_context_t*)(sp - sizeof(*ctx))`.
- *    \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 2. Call `memset()` with the arguments `ctx`, `0` and `sizeof (*ctx)`.
- *    \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 3. Set `ctx->rflags` to `(1UL << 9)` if `ja_preempt_enabled()` is true,
- *    otherwise `0UL`. \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}
- * 4. Set `ctx->rbp` to `0`. \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 5. Set `ctx->rbx` to `(uint64_t)entry`.
- *    \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 6. Set `ctx->ret` to `(uint64_t)ja_kernel_thread`.
- *    \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 7. Return `ctx`. \llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 1. Set @p ctx to @p{(jet_context_t*)(sp - sizeof(*ctx))}.
+ *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 2. Call @p memset() with the arguments @p ctx, @p 0 and @p{sizeof (*ctx)}.
+ *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 3. Set @p{ctx->rflags} to @p{(1UL << 9)} if @p ja_preempt_enabled() is true,
+ *    otherwise @p{0UL}. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}
+ * 4. Set @p{ctx->rbp} to @p 0. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 5. Set @p{ctx->rbx} to @p{(uint64_t)entry}.
+ *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 6. Set @p{ctx->ret} to @p{(uint64_t)ja_kernel_thread}.
+ *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 7. Return @p ctx. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
  *
  * @calls
- * - `memset()`
- * - `ja_preempt_enabled()`
+ * - memset()
+ * - ja_preempt_enabled()
  */
 /*
  * MISRA C:2025 Rule 11.1 and Rule 11.4 deviation: the initial context is

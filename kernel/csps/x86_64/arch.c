@@ -63,6 +63,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -83,7 +89,7 @@
 #include <asp/arch.h>
 
 /**
- * @funcname `pok_arch_init`
+ * @funcname pok_arch_init
  *
  * @description
  * Initializes the architecture at boot (from entry.S, in 64-bit mode): the GDT,
@@ -96,47 +102,38 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ARCH_X86_64_POK_ARCH_INIT_01}: `pok_arch_init()` shall
+ * - @hlrid{HLRQ_ARCH_X86_64_POK_ARCH_INIT_01}: @p pok_arch_init() shall
  *   initialize the processor and the board at boot: the GDT and task state, the
  *   interrupt table, the board, and the memory spaces with paging.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_002}
- *   - \srqref{SRQ_JET_MEM_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
- * - \hlrid{HLRQ_ARCH_X86_64_POK_ARCH_INIT_02}: `pok_arch_init()` shall be the
+ *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_MEM_002}
+ *   @traces_to{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
+ * - @hlrid{HLRQ_ARCH_X86_64_POK_ARCH_INIT_02}: @p pok_arch_init() shall be the
  *   first C function of the kernel, which the entry code calls in 64-bit mode
  *   after a Multiboot boot loader started the kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_02}
+ *   @traced_from{SRQ_JET_BOOT_001}
+ *   @traces_to{LLRQ_ARCH_X86_64_POK_ARCH_INIT_02}
  *
  * @llr
- * - \llrid{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}: `pok_arch_init()` shall call, in
- *   this order, `ja_gdt_init()`, `ja_idt_init()`, `ja_bsp_init()` and
- *   `ja_space_init()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
- * - \llrid{LLRQ_ARCH_X86_64_POK_ARCH_INIT_02}: `pok_arch_init()` shall be
- *   called once, by `entry.S`, before any other C function of the kernel.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_POK_ARCH_INIT_02}
+ * - @llrid{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}: @p pok_arch_init() shall call,
+ *   in this order, @p ja_gdt_init(), @p ja_idt_init(), @p ja_bsp_init() and
+ *   @p ja_space_init().
+ *   @traced_from{HLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
+ * - @llrid{LLRQ_ARCH_X86_64_POK_ARCH_INIT_02}: @p pok_arch_init() shall be
+ *   called once, by @p entry.S, before any other C function of the kernel.
+ *   @traced_from{HLRQ_ARCH_X86_64_POK_ARCH_INIT_02}
  *
  * @design
- * 1. Call `ja_gdt_init()`. \llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01},
- *    \llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_02}
- * 2. Call `ja_idt_init()`. \llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
- * 3. Call `ja_bsp_init()`. \llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
- * 4. Call `ja_space_init()`. \llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
+ * 1. Call @p ja_gdt_init(). @llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01},
+ *    @llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_02}
+ * 2. Call @p ja_idt_init(). @llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
+ * 3. Call @p ja_bsp_init(). @llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
+ * 4. Call @p ja_space_init(). @llrref{LLRQ_ARCH_X86_64_POK_ARCH_INIT_01}
  *
  * @calls
- * - `ja_gdt_init()`
- * - `ja_idt_init()`
- * - `ja_bsp_init()`
- * - `ja_space_init()`
+ * - ja_gdt_init()
+ * - ja_idt_init()
+ * - ja_bsp_init()
+ * - ja_space_init()
  */
 void pok_arch_init (void)
 {
@@ -148,7 +145,7 @@ void pok_arch_init (void)
 }
 
 /**
- * @funcname `ja_preempt_disable`
+ * @funcname ja_preempt_disable
  *
  * @description
  * Disables interrupts (cli).
@@ -160,23 +157,19 @@ void pok_arch_init (void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}: `ja_preempt_disable()`
+ * - @hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}: @p ja_preempt_disable()
  *   shall disable the interrupts of the processor.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}
+ *   @traced_from{SRQ_JET_INT_002}
+ *   @traces_to{LLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}
  *
  * @llr
- * - \llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}: `ja_preempt_disable()`
- *   shall execute the instruction `cli` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}
+ * - @llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}: @p ja_preempt_disable()
+ *   shall execute the instruction @p cli once.
+ *   @traced_from{HLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}
  *
  * @design
- * 1. Execute the assembly code `cli`.
- *    \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}
+ * 1. Execute the assembly code @p cli.
+ *    @llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_DISABLE_01}
  *
  * @calls
  * None.
@@ -192,7 +185,7 @@ void ja_preempt_disable(void)
 }
 
 /**
- * @funcname `ja_preempt_enable`
+ * @funcname ja_preempt_enable
  *
  * @description
  * Enables interrupts (sti).
@@ -204,23 +197,19 @@ void ja_preempt_disable(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}: `ja_preempt_enable()` shall
+ * - @hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}: @p ja_preempt_enable() shall
  *   enable the interrupts of the processor.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}
+ *   @traced_from{SRQ_JET_INT_002}
+ *   @traces_to{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}
  *
  * @llr
- * - \llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}: `ja_preempt_enable()` shall
- *   execute the instruction `sti` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}
+ * - @llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}: @p ja_preempt_enable() shall
+ *   execute the instruction @p sti once.
+ *   @traced_from{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}
  *
  * @design
- * 1. Execute the assembly code `sti`.
- *    \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}
+ * 1. Execute the assembly code @p sti.
+ *    @llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLE_01}
  *
  * @calls
  * None.
@@ -231,7 +220,7 @@ void ja_preempt_enable(void)
 }
 
 /**
- * @funcname `get_flags`
+ * @funcname get_flags
  *
  * @description
  * Reads RFLAGS.
@@ -242,28 +231,24 @@ void ja_preempt_enable(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `uintptr_t` | RFLAGS |
+ * @table
+ * @row{ret, uintptr_t, RFLAGS}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ARCH_GET_FLAGS_01}: `get_flags()` shall give the flags register
- *   of the processor.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_GET_FLAGS_01}
+ * - @hlrid{HLRQ_ARCH_GET_FLAGS_01}: @p get_flags() shall give the flags
+ *   register of the processor.
+ *   @traced_from{SRQ_JET_INT_007}
+ *   @traces_to{LLRQ_ARCH_GET_FLAGS_01}
  *
  * @llr
- * - \llrid{LLRQ_ARCH_GET_FLAGS_01}: `get_flags()` shall return the value of
- *   RFLAGS, taken with the instructions `pushfq` and `pop`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_GET_FLAGS_01}
+ * - @llrid{LLRQ_ARCH_GET_FLAGS_01}: @p get_flags() shall return the value of
+ *   RFLAGS, taken with the instructions @p pushfq and @p pop.
+ *   @traced_from{HLRQ_ARCH_GET_FLAGS_01}
  *
  * @design
- * 1. Execute the assembly code `pushfq;`. \llrref{LLRQ_ARCH_GET_FLAGS_01}
- * 2. Return `ret`. \llrref{LLRQ_ARCH_GET_FLAGS_01}
+ * 1. Execute the assembly code @p{pushfq;}. @llrref{LLRQ_ARCH_GET_FLAGS_01}
+ * 2. Return @p ret. @llrref{LLRQ_ARCH_GET_FLAGS_01}
  *
  * @calls
  * None.
@@ -284,7 +269,7 @@ static uintptr_t get_flags(void)
 }
 
 /**
- * @funcname `ja_preempt_enabled`
+ * @funcname ja_preempt_enabled
  *
  * @description
  * Tells whether interrupts are enabled (the IF flag of RFLAGS).
@@ -295,46 +280,38 @@ static uintptr_t get_flags(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `flags` | `uintptr_t` | RFLAGS |
+ * @table
+ * @row{flags, uintptr_t, RFLAGS}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}: If the interrupts of the
- *   processor are enabled, `ja_preempt_enabled()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}
- * - \hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}: If the interrupts of the
- *   processor are disabled, `ja_preempt_enabled()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
+ * - @hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}: If the interrupts of the
+ *   processor are enabled, @p ja_preempt_enabled() shall return true.
+ *   @traced_from{SRQ_JET_INT_007}
+ *   @traces_to{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}
+ * - @hlrid{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}: If the interrupts of the
+ *   processor are disabled, @p ja_preempt_enabled() shall return false.
+ *   @traced_from{SRQ_JET_INT_007}
+ *   @traces_to{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
  *
  * @llr
- * - \llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}: If bit 9 (IF) is set in the
- *   result of `get_flags()`, `ja_preempt_enabled()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}
- * - \llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}: If bit 9 (IF) is not set in
- *   the result of `get_flags()`, `ja_preempt_enabled()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
+ * - @llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}: If bit 9 (IF) is set in the
+ *   result of @p get_flags(), @p ja_preempt_enabled() shall return true.
+ *   @traced_from{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01}
+ * - @llrid{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}: If bit 9 (IF) is not set in
+ *   the result of @p get_flags(), @p ja_preempt_enabled() shall return false.
+ *   @traced_from{HLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
  *
  * @design
- * 1. Call `get_flags()`, and store the result in `flags`.
- *    \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01},
- *    \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
- * 2. Return `((flags & (1UL << 9)) != 0U)`.
- *    \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01},
- *    \llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
+ * 1. Call @p get_flags(), and store the result in @p flags.
+ *    @llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01},
+ *    @llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
+ * 2. Return @p{((flags & (1UL << 9)) != 0U)}.
+ *    @llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_01},
+ *    @llrref{LLRQ_ARCH_X86_64_JA_PREEMPT_ENABLED_02}
  *
  * @calls
- * - `get_flags()`
+ * - get_flags()
  */
 pok_bool_t ja_preempt_enabled(void)
 {
@@ -343,7 +320,7 @@ pok_bool_t ja_preempt_enabled(void)
 }
 
 /**
- * @funcname `ja_inf_loop`
+ * @funcname ja_inf_loop
  *
  * @description
  * Halts the CPU forever (hlt in a loop).
@@ -355,24 +332,19 @@ pok_bool_t ja_preempt_enabled(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ARCH_X86_64_JA_INF_LOOP_01}: `ja_inf_loop()` shall halt the
+ * - @hlrid{HLRQ_ARCH_X86_64_JA_INF_LOOP_01}: @p ja_inf_loop() shall halt the
  *   processor for ever.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_011}
- *   - \srqref{SRQ_JET_PART_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_JA_INF_LOOP_01}
+ *   @traced_from{SRQ_JET_DBG_011, SRQ_JET_PART_007}
+ *   @traces_to{LLRQ_ARCH_X86_64_JA_INF_LOOP_01}
  *
  * @llr
- * - \llrid{LLRQ_ARCH_X86_64_JA_INF_LOOP_01}: `ja_inf_loop()` shall execute the
- *   instruction `hlt` again and again, without returning.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_JA_INF_LOOP_01}
+ * - @llrid{LLRQ_ARCH_X86_64_JA_INF_LOOP_01}: @p ja_inf_loop() shall execute the
+ *   instruction @p hlt again and again, without returning.
+ *   @traced_from{HLRQ_ARCH_X86_64_JA_INF_LOOP_01}
  *
  * @design
- * 1. While `true` is true: \llrref{LLRQ_ARCH_X86_64_JA_INF_LOOP_01}
- *    1. Execute the assembly code `hlt`.
+ * 1. While @p true is true: @llrref{LLRQ_ARCH_X86_64_JA_INF_LOOP_01}
+ *    1. Execute the assembly code @p hlt.
  *
  * @calls
  * None.
@@ -391,7 +363,7 @@ _Noreturn void ja_inf_loop(void)
 }
 
 /**
- * @funcname `ja_cpu_reset`
+ * @funcname ja_cpu_reset
  *
  * @description
  * Resets the CPU through the keyboard controller (pulse of the reset line once
@@ -401,40 +373,36 @@ _Noreturn void ja_inf_loop(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `good` | `uint8_t` | The keyboard controller's status |
+ * @table
+ * @row{good, uint8_t, The keyboard controller's status}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ARCH_X86_64_JA_CPU_RESET_01}: `ja_cpu_reset()` shall reset the
+ * - @hlrid{HLRQ_ARCH_X86_64_JA_CPU_RESET_01}: @p ja_cpu_reset() shall reset the
  *   module through the keyboard controller.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_001}
- *   - \srqref{SRQ_JET_DBG_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
+ *   @traced_from{SRQ_JET_BSP_001, SRQ_JET_DBG_008}
+ *   @traces_to{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
  *
  * @llr
- * - \llrid{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}: `ja_cpu_reset()` shall read the
- *   port `0x64` with `inb()` until bit 1 (`0x02`) of the byte read is 0, then
- *   write `0xFE` to the port `0x64` with `outb()` and call `ja_inf_loop()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ARCH_X86_64_JA_CPU_RESET_01}
+ * - @llrid{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}: @p ja_cpu_reset() shall read the
+ *   port @p{0x64} with @p inb() until bit 1 (@p{0x02}) of the byte read is 0,
+ *   then write @p{0xFE} to the port @p{0x64} with @p outb() and call
+ *   @p ja_inf_loop().
+ *   @traced_from{HLRQ_ARCH_X86_64_JA_CPU_RESET_01}
  *
  * @design
- * 1. Set `good` to `0x02`. \llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
- * 2. While `(good & 0x02U)` is not equal to `0U`:
- *    \llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
- *    1. Set `good` to `inb(0x64)`.
- * 3. Use the macro `outb(0x64, 0xFE)`.
- *    \llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
- * 4. Call `ja_inf_loop()`. \llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
+ * 1. Set @p good to @p{0x02}. @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
+ * 2. While @p{(good & 0x02U)} is not equal to @p{0U}:
+ *    @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
+ *    1. Set @p good to @p{inb(0x64)}.
+ * 3. Use the macro @p{outb(0x64, 0xFE)}.
+ *    @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
+ * 4. Call @p ja_inf_loop(). @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
  *
  * @calls
- * - `x86_inb()`
- * - `x86_outb()`
- * - `ja_inf_loop()`
+ * - x86_inb()
+ * - x86_outb()
+ * - ja_inf_loop()
  */
 void ja_cpu_reset(void)
 {

@@ -31,6 +31,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -53,7 +59,7 @@ static arp_answer_t arp_answer_buffer;
  */
 
 /**
- * @funcname `arp_receive`
+ * @funcname arp_receive
  *
  * @description
  * The handle operation of the component: checks an ARP request (Ethernet, IPv4,
@@ -61,84 +67,86 @@ static arp_answer_t arp_answer_buffer;
  * component's MAC address.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARP_ANSWERER *` | [in] The component. |
- * | `data` | `const char *` | [in] The ARP packet. |
- * | `len` | `size_t` | [in] Its length. |
+ * @table
+ * @row{self, ARP_ANSWERER *, [in] The component.}
+ * @row{data, const char *, [in] The ARP packet.}
+ * @row{len, size_t, [in] Its length.}
+ * @endtable
  *
  * @return EOK, or EINVAL for a packet that isn't such a request.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arp_answer_buffer` | `struct (anonymous)` | The answer: an Ethernet header and an ARP packet |
+ * @table
+ * @row{arp_answer_buffer, struct (anonymous), The answer: an Ethernet header
+ *   and an ARP packet}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arp_packet` | `const arp_packet_t *` | The request |
- * | `found` | `int32_t` | Whether the address is one of the component's |
- * | `i` | `int32_t` | The index of an address, then of a byte of a MAC address |
+ * @table
+ * @row{arp_packet, const arp_packet_t *, The request}
+ * @row{found, int32_t, Whether the address is one of the component's}
+ * @row{i, int32_t, The index of an address, then of a byte of a MAC address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `arp_packet` to `(const arp_packet_t *) data`.
- * 2. If `len` is less than `sizeof(*arp_packet)`:
- *    1. Call `printf()` with the argument `"ARP: short arp packet\n"`.
- *    2. Return `EINVAL`.
- * 3. If `arp_packet->htype` is not equal to `hton16(1)`:
- *    1. Call `printf()` with the argument `"ARP: wrong arp packet\n"`.
- *    2. Return `EINVAL`.
- * 4. If `arp_packet->ptype` is not equal to `hton16(ETH_P_IP)`:
- *    1. Call `printf()` with the argument `"ARP: wrong arp packet\n"`.
- *    2. Return `EINVAL`.
- * 5. If `arp_packet->hlen` is not equal to `(uint8_t) ETH_ALEN` or
- *    `arp_packet->plen` is not equal to `4U`:
- *    1. Call `printf()` with the argument `"ARP: wrong arp packet\n"`.
- *    2. Return `EINVAL`.
- * 6. If `arp_packet->oper` is not equal to `hton16(1)`:
- *    1. Call `printf()` with the argument `"ARP: wrong arp packet\n"`.
- *    2. Return `EINVAL`.
- * 7. Set `found` to `0`.
- * 8. Set `i` to `0U`; then while `i` is less than `self->state.good_ips_len`,
- *    repeat (after each pass: increment `i`):
- *    1. If `arp_packet->tpa` is equal to `hton32(self->state.good_ips[i])`:
- *       1. Set `found` to `1`.
+ * 1. Set @p arp_packet to @p{(const arp_packet_t *) data}.
+ * 2. If @p len is less than @p{sizeof(*arp_packet)}:
+ *    1. Call @p printf() with the argument @p{"ARP: short arp packet\n"}.
+ *    2. Return @p{EINVAL}.
+ * 3. If @p{arp_packet->htype} is not equal to @p{hton16(1)}:
+ *    1. Call @p printf() with the argument @p{"ARP: wrong arp packet\n"}.
+ *    2. Return @p{EINVAL}.
+ * 4. If @p{arp_packet->ptype} is not equal to @p{hton16(ETH_P_IP)}:
+ *    1. Call @p printf() with the argument @p{"ARP: wrong arp packet\n"}.
+ *    2. Return @p{EINVAL}.
+ * 5. If @p{arp_packet->hlen} is not equal to @p{(uint8_t) ETH_ALEN} or
+ *    @p{arp_packet->plen} is not equal to @p{4U}:
+ *    1. Call @p printf() with the argument @p{"ARP: wrong arp packet\n"}.
+ *    2. Return @p{EINVAL}.
+ * 6. If @p{arp_packet->oper} is not equal to @p{hton16(1)}:
+ *    1. Call @p printf() with the argument @p{"ARP: wrong arp packet\n"}.
+ *    2. Return @p{EINVAL}.
+ * 7. Set @p found to @p 0.
+ * 8. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{self->state.good_ips_len}, repeat (after each pass: increment @p i):
+ *    1. If @p{arp_packet->tpa} is equal to @p{hton32(self->state.good_ips[i])}:
+ *       1. Set @p found to @p 1.
  *       2. Leave the loop.
- * 9. If `found` is equal to `0`:
- *    1. Call `printf()` with the argument `"ARP: bad ip\n"`.
- *    2. Return `EINVAL`.
- * 10. Call `printf()` with the argument
- *     `"ARP_ANSWERER: we have received a request for our MAC.\n"`.
- * 11. Set `i` to `0`; then while `i` is less than `ETH_ALEN`, repeat (after
- *     each pass: increment `i`):
- *     1. Set `arp_answer_buffer.arp_answer.sha[i]` to `self->state.src_mac[i]`.
- *     2. Set `arp_answer_buffer.arp_answer.tha[i]` to `arp_packet->sha[i]`.
- * 12. Set `arp_answer_buffer.arp_answer.htype` to `arp_packet->htype`.
- * 13. Set `arp_answer_buffer.arp_answer.ptype` to `arp_packet->ptype`.
- * 14. Set `arp_answer_buffer.arp_answer.hlen` to `arp_packet->hlen`.
- * 15. Set `arp_answer_buffer.arp_answer.plen` to `arp_packet->plen`.
- * 16. Call `hton16()` with the argument `2`, and store the result in
- *     `arp_answer_buffer.arp_answer.oper`.
- * 17. Set `arp_answer_buffer.arp_answer.spa` to `arp_packet->tpa`.
- * 18. Set `arp_answer_buffer.arp_answer.tpa` to `arp_packet->spa`.
- * 19. Call `ARP_ANSWERER_call_portB_mac_send()` with the arguments `self`,
- *     `(void *)&arp_answer_buffer.arp_answer`,
- *     `sizeof(arp_answer_buffer.arp_answer)`, `sizeof(ether_hdr_t)`,
- *     `arp_answer_buffer.arp_answer.tha` and `ETH_P_ARP`.
- * 20. Call `ARP_ANSWERER_call_portB_flush()` with the argument `self`.
- * 21. Return `EOK`.
+ * 9. If @p found is equal to @p 0:
+ *    1. Call @p printf() with the argument @p{"ARP: bad ip\n"}.
+ *    2. Return @p{EINVAL}.
+ * 10. Call @p printf() with the argument
+ *     @p{"ARP_ANSWERER: we have received a request for our MAC.\n"}.
+ * 11. Set @p i to @p 0; then while @p i is less than @p{ETH_ALEN}, repeat
+ *     (after each pass: increment @p i):
+ *     1. Set @p{arp_answer_buffer.arp_answer.sha[i]} to
+ *        @p{self->state.src_mac[i]}.
+ *     2. Set @p{arp_answer_buffer.arp_answer.tha[i]} to @p{arp_packet->sha[i]}.
+ * 12. Set @p arp_answer_buffer.arp_answer.htype to @p{arp_packet->htype}.
+ * 13. Set @p arp_answer_buffer.arp_answer.ptype to @p{arp_packet->ptype}.
+ * 14. Set @p arp_answer_buffer.arp_answer.hlen to @p{arp_packet->hlen}.
+ * 15. Set @p arp_answer_buffer.arp_answer.plen to @p{arp_packet->plen}.
+ * 16. Call @p hton16() with the argument @p 2, and store the result in
+ *     @p arp_answer_buffer.arp_answer.oper.
+ * 17. Set @p arp_answer_buffer.arp_answer.spa to @p{arp_packet->tpa}.
+ * 18. Set @p arp_answer_buffer.arp_answer.tpa to @p{arp_packet->spa}.
+ * 19. Call @p ARP_ANSWERER_call_portB_mac_send() with the arguments @p self,
+ *     @p{(void *)&arp_answer_buffer.arp_answer},
+ *     @p{sizeof(arp_answer_buffer.arp_answer)}, @p{sizeof(ether_hdr_t)},
+ *     @p arp_answer_buffer.arp_answer.tha and @p{ETH_P_ARP}.
+ * 20. Call @p ARP_ANSWERER_call_portB_flush() with the argument @p self.
+ * 21. Return @p{EOK}.
  *
  * @calls
- * - `printf()`
- * - `hton16()`
- * - `hton32()`
- * - `ARP_ANSWERER_call_portB_mac_send()`
- * - `ARP_ANSWERER_call_portB_flush()`
+ * - printf()
+ * - hton16()
+ * - hton32()
+ * - ARP_ANSWERER_call_portB_mac_send()
+ * - ARP_ANSWERER_call_portB_flush()
  */
 ret_e arp_receive(ARP_ANSWERER *self, const char *data, size_t len)
 {

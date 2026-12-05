@@ -37,6 +37,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -53,7 +59,7 @@
 #include <core/sched.h>
 
 /**
- * @funcname `partition_idle_thread`
+ * @funcname partition_idle_thread
  *
  * @description
  * The start function of the idle partition: loops forever.
@@ -65,28 +71,24 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
- *   `partition_idle_thread()` shall run nothing, for ever, in the time that the
- *   schedule gives to no partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
+ * - @hlrid{HLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
+ *   @p partition_idle_thread() shall run nothing, for ever, in the time that
+ *   the schedule gives to no partition.
+ *   @traced_from{SRQ_JET_SCHED_002}
+ *   @traces_to{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
- *   `partition_idle_thread()` shall call `ja_inf_loop()`, which does not
+ * - @llrid{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}:
+ *   @p partition_idle_thread() shall call @p ja_inf_loop(), which does not
  *   return.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
+ *   @traced_from{HLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
  *
  * @design
- * 1. Call `ja_inf_loop()`.
- *    \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
+ * 1. Call @p ja_inf_loop().
+ *    @llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_THREAD_01}
  *
  * @calls
- * - `ja_inf_loop()`
+ * - ja_inf_loop()
  */
 static void partition_idle_thread(void)
 {
@@ -94,18 +96,19 @@ static void partition_idle_thread(void)
 }
 
 /**
- * @funcname `partition_idle_process_error`
+ * @funcname partition_idle_process_error
  *
  * @description
  * The error processing of the idle partition: any error in it is fatal.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `partition_state` | `pok_system_state_t` | [in] The system state (not used). |
- * | `error_id` | `pok_error_id_t` | [in] The error (not used). |
- * | `state_byte_preempt_local` | `pok_bool_t` | [in] Whether local preemption was disabled (not used). |
- * | `failed_address` | `void *` | [in] The faulting address (not used). |
+ * @table
+ * @row{partition_state, pok_system_state_t, [in] The system state (not used).}
+ * @row{error_id, pok_error_id_t, [in] The error (not used).}
+ * @row{state_byte_preempt_local, pok_bool_t, [in] Whether local preemption was
+ *   disabled (not used).}
+ * @row{failed_address, void *, [in] The faulting address (not used).}
+ * @endtable
  *
  * @globals
  * None.
@@ -114,28 +117,24 @@ static void partition_idle_thread(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
- *   `partition_idle_process_error()` shall treat any error of the idle
+ * - @hlrid{HLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
+ *   @p partition_idle_process_error() shall treat any error of the idle
  *   partition as fatal.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
+ *   @traced_from{SRQ_JET_HM_010}
+ *   @traces_to{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
- *   `partition_idle_process_error()` shall call `pok_fatal()` with `"Error in
- *   idle partition"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
+ * - @llrid{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}:
+ *   @p partition_idle_process_error() shall call @p pok_fatal() with
+ *   @p{"Error in idle partition"}.
+ *   @traced_from{HLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
  *
  * @design
- * 1. Call `pok_fatal()` with the argument `"Error in idle partition"`.
- *    \llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
+ * 1. Call @p pok_fatal() with the argument @p{"Error in idle partition"}.
+ *    @llrref{LLRQ_PARTITION_IDLE_PARTITION_IDLE_PROCESS_ERROR_01}
  *
  * @calls
- * - `pok_fatal()`
+ * - pok_fatal()
  */
 static void partition_idle_process_error(pok_system_state_t partition_state,
         pok_error_id_t error_id,

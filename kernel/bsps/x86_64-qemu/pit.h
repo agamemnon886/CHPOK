@@ -27,6 +27,12 @@
  * boards/x86_64-qemu/pit.h (the board support packages are in kernel/bsps);
  * port B is in include/bsps/x86_64-qemu/dev/i8254.h, shared with the
  * hypervisor.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,12 +43,12 @@
 /* System control port B, which the hypervisor uses too. */
 #include <dev/i8254.h>
 
-/** \cond */
+/** @prototypes */
 void pok_x86_qemu_timer_init (void);
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `OSCILLATOR_RATE`
+ * @macroname OSCILLATOR_RATE
  *
  * @description
  * The oscillation rate of x86 clock: the input frequency of the 8254 PIT,
@@ -51,7 +57,7 @@ void pok_x86_qemu_timer_init (void);
 #define OSCILLATOR_RATE 1193180U
 
 /**
- * @macroname `PIT_BASE`
+ * @macroname PIT_BASE
  *
  * @description
  * The I/O port of the 8254 PIT's channel 0; channel 2 is at PIT_BASE + 2
@@ -69,7 +75,7 @@ void pok_x86_qemu_timer_init (void);
 /** @} */
 
 /**
- * @macroname `CALIBRATION_PIT_TICKS`
+ * @macroname CALIBRATION_PIT_TICKS
  *
  * @description
  * Duration of TSC calibration (in PIT ticks, at most 0xffff): 50 ms.

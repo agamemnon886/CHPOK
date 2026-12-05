@@ -22,6 +22,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
  * None.: they are compiled only with POK_NEEDS_PROTOCOLS_BLOWFISH, which no
  * configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -109,28 +114,28 @@ to modify the code.
 #endif
 
 /**
- * @funcname `BF_encrypt`
+ * @funcname BF_encrypt
  *
  * @description
  * Encrypts one 64-bit block (two 32-bit halves) with Blowfish: 16 rounds with
  * the key's P-array and S-boxes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `data` | `BF_LONG *` | [in,out] The block, encrypted in place. |
- * | `key` | `const BF_KEY *` | [in] The key schedule. |
+ * @table
+ * @row{data, BF_LONG *, [in,out] The block, encrypted in place.}
+ * @row{key, const BF_KEY *, [in] The key schedule.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k` | `uint32_t *` | The P-array |
- * | `l` | `uint32_t` | The left half |
- * | `r` | `uint32_t` | The right half |
- * | `t` | `uint32_t` | A temporary of a round |
+ * @table
+ * @row{k, uint32_t *, The P-array}
+ * @row{l, uint32_t, The left half}
+ * @row{r, uint32_t, The right half}
+ * @row{t, uint32_t, A temporary of a round}
+ * @endtable
  *
  * @hlr
  *
@@ -220,27 +225,27 @@ void BF_encrypt(BF_LONG *data, const BF_KEY *key)
 #ifndef BF_DEFAULT_OPTIONS
 
 /**
- * @funcname `BF_decrypt`
+ * @funcname BF_decrypt
  *
  * @description
  * Decrypts one 64-bit block with Blowfish (the rounds in reverse order).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `data` | `BF_LONG *` | [in,out] The block, decrypted in place. |
- * | `key` | `const BF_KEY *` | [in] The key schedule. |
+ * @table
+ * @row{data, BF_LONG *, [in,out] The block, decrypted in place.}
+ * @row{key, const BF_KEY *, [in] The key schedule.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k` | `uint32_t *` | The P-array |
- * | `l` | `uint32_t` | The left half |
- * | `r` | `uint32_t` | The right half |
- * | `t` | `uint32_t` | A temporary of a round |
+ * @table
+ * @row{k, uint32_t *, The P-array}
+ * @row{l, uint32_t, The left half}
+ * @row{r, uint32_t, The right half}
+ * @row{t, uint32_t, A temporary of a round}
+ * @endtable
  *
  * @hlr
  *
@@ -328,36 +333,36 @@ void BF_decrypt(BF_LONG *data, const BF_KEY *key)
 	}
 
 /**
- * @funcname `BF_cbc_encrypt`
+ * @funcname BF_cbc_encrypt
  *
  * @description
  * Encrypts or decrypts data with Blowfish in CBC mode; a last partial block is
  * padded.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `in` | `const unsigned char *` | [in] The input. |
- * | `out` | `unsigned char *` | [out] The output. |
- * | `length` | `long` | [in] The length of the input. |
- * | `schedule` | `const BF_KEY *` | [in] The key schedule. |
- * | `ivec` | `unsigned char *` | [in] The initialization vector (updated). |
- * | `encrypt` | `int` | [in] BF_ENCRYPT or BF_DECRYPT. |
+ * @table
+ * @row{in, const unsigned char *, [in] The input.}
+ * @row{out, unsigned char *, [out] The output.}
+ * @row{length, long, [in] The length of the input.}
+ * @row{schedule, const BF_KEY *, [in] The key schedule.}
+ * @row{ivec, unsigned char *, [in] The initialization vector (updated).}
+ * @row{encrypt, int, [in] BF_ENCRYPT or BF_DECRYPT.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `l` | `long` | The length left |
- * | `tin` | `uint32_t[2]` | The block |
- * | `tin0` | `uint32_t` | The first half of the input block |
- * | `tin1` | `uint32_t` | Its second half |
- * | `tout0` | `uint32_t` | The first half of the output block |
- * | `tout1` | `uint32_t` | Its second half |
- * | `xor0` | `uint32_t` | The first half of the vector |
- * | `xor1` | `uint32_t` | Its second half |
+ * @table
+ * @row{l, long, The length left}
+ * @row{tin, uint32_t[2], The block}
+ * @row{tin0, uint32_t, The first half of the input block}
+ * @row{tin1, uint32_t, Its second half}
+ * @row{tout0, uint32_t, The first half of the output block}
+ * @row{tout1, uint32_t, Its second half}
+ * @row{xor0, uint32_t, The first half of the vector}
+ * @row{xor1, uint32_t, Its second half}
+ * @endtable
  *
  * @hlr
  *
@@ -367,8 +372,8 @@ void BF_decrypt(BF_LONG *data, const BF_KEY *key)
  * None.
  *
  * @calls
- * - `BF_encrypt()`
- * - `BF_decrypt()`
+ * - BF_encrypt()
+ * - BF_decrypt()
  */
 void BF_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
 	     const BF_KEY *schedule, unsigned char *ivec, int encrypt)
@@ -454,27 +459,27 @@ void BF_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
 
 
 /**
- * @funcname `BF_ecb_encrypt`
+ * @funcname BF_ecb_encrypt
  *
  * @description
  * Encrypts or decrypts one 8-byte block with Blowfish in ECB mode.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `in` | `const unsigned char *` | [in] The input block. |
- * | `out` | `unsigned char *` | [out] The output block. |
- * | `key` | `const BF_KEY *` | [in] The key schedule. |
- * | `encrypt` | `int` | [in] BF_ENCRYPT or BF_DECRYPT. |
+ * @table
+ * @row{in, const unsigned char *, [in] The input block.}
+ * @row{out, unsigned char *, [out] The output block.}
+ * @row{key, const BF_KEY *, [in] The key schedule.}
+ * @row{encrypt, int, [in] BF_ENCRYPT or BF_DECRYPT.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `uint32_t[2]` | The block |
- * | `l` | `uint32_t` | A half of the block |
+ * @table
+ * @row{d, uint32_t[2], The block}
+ * @row{l, uint32_t, A half of the block}
+ * @endtable
  *
  * @hlr
  *
@@ -484,8 +489,8 @@ void BF_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
  * None.
  *
  * @calls
- * - `BF_encrypt()`
- * - `BF_decrypt()`
+ * - BF_encrypt()
+ * - BF_decrypt()
  */
 void BF_ecb_encrypt(const unsigned char *in, unsigned char *out,
       const BF_KEY *key, int encrypt)

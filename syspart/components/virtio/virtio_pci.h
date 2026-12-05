@@ -41,6 +41,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros and types are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_VIRTIO_PCI_H
@@ -49,7 +55,7 @@
 #include "virtio_config.h"
 
 /**
- * @macroname `VIRTIO_PCI_HOST_FEATURES`
+ * @macroname VIRTIO_PCI_HOST_FEATURES
  *
  * @description
  * A 32-bit r/o bitmask of the features supported by the host.
@@ -57,7 +63,7 @@
 #define VIRTIO_PCI_HOST_FEATURES	0
 
 /**
- * @macroname `VIRTIO_PCI_GUEST_FEATURES`
+ * @macroname VIRTIO_PCI_GUEST_FEATURES
  *
  * @description
  * A 32-bit r/w bitmask of features activated by the guest.
@@ -65,7 +71,7 @@
 #define VIRTIO_PCI_GUEST_FEATURES	4
 
 /**
- * @macroname `VIRTIO_PCI_QUEUE_PFN`
+ * @macroname VIRTIO_PCI_QUEUE_PFN
  *
  * @description
  * A 32-bit r/w PFN for the currently selected queue.
@@ -73,7 +79,7 @@
 #define VIRTIO_PCI_QUEUE_PFN		8
 
 /**
- * @macroname `VIRTIO_PCI_QUEUE_NUM`
+ * @macroname VIRTIO_PCI_QUEUE_NUM
  *
  * @description
  * A 16-bit r/o queue size for the currently selected queue.
@@ -81,7 +87,7 @@
 #define VIRTIO_PCI_QUEUE_NUM		12
 
 /**
- * @macroname `VIRTIO_PCI_QUEUE_SEL`
+ * @macroname VIRTIO_PCI_QUEUE_SEL
  *
  * @description
  * A 16-bit r/w queue selector.
@@ -89,7 +95,7 @@
 #define VIRTIO_PCI_QUEUE_SEL		14
 
 /**
- * @macroname `VIRTIO_PCI_QUEUE_NOTIFY`
+ * @macroname VIRTIO_PCI_QUEUE_NOTIFY
  *
  * @description
  * A 16-bit r/w queue notifier.
@@ -97,7 +103,7 @@
 #define VIRTIO_PCI_QUEUE_NOTIFY		16
 
 /**
- * @macroname `VIRTIO_PCI_STATUS`
+ * @macroname VIRTIO_PCI_STATUS
  *
  * @description
  * An 8-bit device status register.
@@ -105,7 +111,7 @@
 #define VIRTIO_PCI_STATUS		18
 
 /**
- * @macroname `VIRTIO_PCI_ISR`
+ * @macroname VIRTIO_PCI_ISR
  *
  * @description
  * An 8-bit r/o interrupt status register. Reading the value will return the
@@ -115,7 +121,7 @@
 #define VIRTIO_PCI_ISR			19
 
 /**
- * @macroname `VIRTIO_PCI_ISR_CONFIG`
+ * @macroname VIRTIO_PCI_ISR_CONFIG
  *
  * @description
  * The bit of the ISR which indicates a device configuration change.
@@ -125,7 +131,7 @@
 /* MSI-X registers: only enabled if MSI-X is enabled. */
 
 /**
- * @macroname `VIRTIO_MSI_CONFIG_VECTOR`
+ * @macroname VIRTIO_MSI_CONFIG_VECTOR
  *
  * @description
  * A 16-bit vector for configuration changes.
@@ -133,7 +139,7 @@
 #define VIRTIO_MSI_CONFIG_VECTOR        20
 
 /**
- * @macroname `VIRTIO_MSI_QUEUE_VECTOR`
+ * @macroname VIRTIO_MSI_QUEUE_VECTOR
  *
  * @description
  * A 16-bit vector for selected queue notifications.
@@ -141,7 +147,7 @@
 #define VIRTIO_MSI_QUEUE_VECTOR         22
 
 /**
- * @macroname `VIRTIO_MSI_NO_VECTOR`
+ * @macroname VIRTIO_MSI_NO_VECTOR
  *
  * @description
  * Vector value used to disable MSI for queue.
@@ -149,34 +155,32 @@
 #define VIRTIO_MSI_NO_VECTOR            0xffff
 
 /**
- * @macroname `VIRTIO_PCI_CONFIG_OFF`
+ * @macroname VIRTIO_PCI_CONFIG_OFF
  *
  * @description
  * The offset of the configuration space of the device (the rest of the space,
  * defined by each driver): 24 with MSI-X, 20 without.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `msix_enabled` | Whether MSI-X is enabled. |
+ * @params_macro
+ * @row{msix_enabled, @d{Whether MSI-X is enabled.}}
+ * @endtable
  */
 #define VIRTIO_PCI_CONFIG_OFF(msix_enabled)	((msix_enabled) ? 24 : 20)
 
 /**
- * @macroname `VIRTIO_PCI_CONFIG`
+ * @macroname VIRTIO_PCI_CONFIG
  *
  * @description
  * Deprecated: please use VIRTIO_PCI_CONFIG_OFF instead.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `dev` | The device (with msix_enabled). |
+ * @params_macro
+ * @row{dev, @d{The device (with msix_enabled).}}
+ * @endtable
  */
 #define VIRTIO_PCI_CONFIG(dev)	VIRTIO_PCI_CONFIG_OFF((dev)->msix_enabled)
 
 /**
- * @macroname `VIRTIO_PCI_ABI_VERSION`
+ * @macroname VIRTIO_PCI_ABI_VERSION
  *
  * @description
  * Virtio ABI version, this must match exactly.
@@ -184,7 +188,7 @@
 #define VIRTIO_PCI_ABI_VERSION		0
 
 /**
- * @macroname `VIRTIO_PCI_QUEUE_ADDR_SHIFT`
+ * @macroname VIRTIO_PCI_QUEUE_ADDR_SHIFT
  *
  * @description
  * How many bits to shift physical queue address written to QUEUE_PFN. 12 is
@@ -193,7 +197,7 @@
 #define VIRTIO_PCI_QUEUE_ADDR_SHIFT	12
 
 /**
- * @macroname `VIRTIO_PCI_VRING_ALIGN`
+ * @macroname VIRTIO_PCI_VRING_ALIGN
  *
  * @description
  * The alignment to use between consumer and producer parts of vring. x86

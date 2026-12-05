@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef VIRTIO_NET_DEV_GEN_H
@@ -46,7 +50,7 @@
     #include <interfaces/message_handler_gen.h>
 
 /**
- * @typename `VIRTIO_NET_DEV_state`
+ * @typename VIRTIO_NET_DEV_state
  *
  * @description
  * The state of an instance of the VIRTIO_NET_DEV component
@@ -65,7 +69,7 @@ typedef struct {
 }VIRTIO_NET_DEV_state;
 
 /**
- * @typename `VIRTIO_NET_DEV`
+ * @typename VIRTIO_NET_DEV
  *
  * @description
  * An instance of the VIRTIO_NET_DEV component: its state and its
@@ -94,7 +98,7 @@ typedef struct {
 } VIRTIO_NET_DEV;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e send_frame(
           VIRTIO_NET_DEV *self, char * arg1, size_t arg2, size_t arg3);
@@ -118,7 +122,7 @@ typedef struct {
  */
 void __VIRTIO_NET_DEV_init__(VIRTIO_NET_DEV *self);
 void __VIRTIO_NET_DEV_activity__(VIRTIO_NET_DEV *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

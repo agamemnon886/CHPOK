@@ -24,6 +24,11 @@
  * pok_ret_e (was pok_ret_t), pok_syscall_id_e (was pok_syscall_id_t).
  * Modified by Kirill Brazhnikov, 2026-11-15: the comments name kernel/csps (it
  * was kernel/arch).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,7 @@
 #include <types.h>
 
 /**
- * @funcname `lja_do_syscall`
+ * @funcname lja_do_syscall
  *
  * @description
  * Performs a syscall. The convention (see kernel/csps/x86_64/syscalls.c) is int
@@ -45,10 +50,10 @@
  * the result is returned in %%rax, other registers are preserved.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `syscall_id` | `pok_syscall_id_e` | [in] The syscall ID. |
- * | `args` | `pok_syscall_args_t *` | [in] The arguments. |
+ * @table
+ * @row{syscall_id, pok_syscall_id_e, [in] The syscall ID.}
+ * @row{args, pok_syscall_args_t *, [in] The arguments.}
+ * @endtable
  *
  * @return The result.
  *
@@ -56,18 +61,18 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `uint64_t` | The ID, then the result |
+ * @table
+ * @row{ret, uint64_t, The ID, then the result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `ret` to `(uint64_t)syscall_id`.
- * 2. Execute the assembly code `int $0x80`.
- * 3. Return `(pok_ret_e)ret`.
+ * 1. Set @p ret to @p{(uint64_t)syscall_id}.
+ * 2. Execute the assembly code @p{int $0x80}.
+ * 3. Return @p{(pok_ret_e)ret}.
  *
  * @calls
  * None.

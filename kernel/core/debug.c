@@ -54,6 +54,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -80,16 +86,16 @@
  */
 
 /**
- * @funcname `debug_strlen`
+ * @funcname debug_strlen
  *
  * @description
  * Returns the length of a string, for pok_fatal() (which can't rely on the rest
  * of the C library).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `str` | `const char *` | [in] The string. |
+ * @table
+ * @row{str, const char *, [in] The string.}
+ * @endtable
  *
  * @return The number of characters before the NUL.
  *
@@ -97,31 +103,29 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The index of the character |
+ * @table
+ * @row{i, int32_t, The index of the character}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_DEBUG_DEBUG_STRLEN_01}: `debug_strlen()` shall give the number
+ * - @hlrid{HLRQ_DEBUG_DEBUG_STRLEN_01}: @p debug_strlen() shall give the number
  *   of characters of a string before its NUL, without the C library, for the
  *   fatal stop.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_011}
- *
- *   Traces To:
- *   - \llrref{LLRQ_DEBUG_DEBUG_STRLEN_01}
+ *   @traced_from{SRQ_JET_DBG_011}
+ *   @traces_to{LLRQ_DEBUG_DEBUG_STRLEN_01}
  *
  * @llr
- * - \llrid{LLRQ_DEBUG_DEBUG_STRLEN_01}: `debug_strlen()` shall count the
- *   characters from the first one until the first `'\0'` and return the count.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_DEBUG_STRLEN_01}
+ * - @llrid{LLRQ_DEBUG_DEBUG_STRLEN_01}: @p debug_strlen() shall count the
+ *   characters from the first one until the first @p{'\0'} and return the
+ *   count.
+ *   @traced_from{HLRQ_DEBUG_DEBUG_STRLEN_01}
  *
  * @design
- * 1. Set `i` to `0`. \llrref{LLRQ_DEBUG_DEBUG_STRLEN_01}
- * 2. While `str[i]` is not equal to `'\0'`: \llrref{LLRQ_DEBUG_DEBUG_STRLEN_01}
- *    1. Increment `i`.
- * 3. Return `i`. \llrref{LLRQ_DEBUG_DEBUG_STRLEN_01}
+ * 1. Set @p i to @p 0. @llrref{LLRQ_DEBUG_DEBUG_STRLEN_01}
+ * 2. While @p{str[i]} is not equal to @p{'\0'}:
+ *    @llrref{LLRQ_DEBUG_DEBUG_STRLEN_01}
+ *    1. Increment @p i.
+ * 3. Return @p i. @llrref{LLRQ_DEBUG_DEBUG_STRLEN_01}
  *
  * @calls
  * None.
@@ -138,7 +142,7 @@ int32_t debug_strlen (const char* str)
 }
 
 /**
- * @funcname `pok_debug_print_current_state`
+ * @funcname pok_debug_print_current_state
  *
  * @description
  * Prints the state of the current partition and thread (a debugging aid). The
@@ -151,23 +155,19 @@ int32_t debug_strlen (const char* str)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}:
- *   `pok_debug_print_current_state()` shall do nothing (its printing of the
+ * - @hlrid{HLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}:
+ *   @p pok_debug_print_current_state() shall do nothing (its printing of the
  *   state of the current partition and thread is disabled).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_011}
- *
- *   Traces To:
- *   - \llrref{LLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}
+ *   @traced_from{SRQ_JET_DBG_011}
+ *   @traces_to{LLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}
  *
  * @llr
- * - \llrid{LLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}:
- *   `pok_debug_print_current_state()` shall return without any effect.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}
+ * - @llrid{LLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}:
+ *   @p pok_debug_print_current_state() shall return without any effect.
+ *   @traced_from{HLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}
  *
  * @design
- * 1. Do nothing. \llrref{LLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}
+ * 1. Do nothing. @llrref{LLRQ_DEBUG_POK_DEBUG_PRINT_CURRENT_STATE_01}
  *
  * @calls
  * None.
@@ -210,16 +210,16 @@ void pok_debug_print_current_state (void)
 }
 
 /**
- * @funcname `pok_fatal`
+ * @funcname pok_fatal
  *
  * @description
  * Stops the kernel after a fatal error: prints the message and loops forever.
  * It can be called from a kernel thread with preemption enabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `message` | `const char *` | [in] The error message. |
+ * @table
+ * @row{message, const char *, [in] The error message.}
+ * @endtable
  *
  * @globals
  * None.
@@ -228,53 +228,41 @@ void pok_debug_print_current_state (void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_DEBUG_POK_FATAL_01}: `pok_fatal()` shall write `"FATAL ERROR:
- *   "` and the message of a fatal error to the main console, from any context
- *   of the kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_011}
- *   - \srqref{SRQ_JET_BOOT_005}
- *   - \srqref{SRQ_JET_INT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_DEBUG_POK_FATAL_01}
- * - \hlrid{HLRQ_DEBUG_POK_FATAL_02}: `pok_fatal()` shall then stop the kernel,
+ * - @hlrid{HLRQ_DEBUG_POK_FATAL_01}: @p pok_fatal() shall write
+ *   @p{"FATAL ERROR: "} and the message of a fatal error to the main console,
+ *   from any context of the kernel.
+ *   @traced_from{SRQ_JET_DBG_011, SRQ_JET_BOOT_005, SRQ_JET_INT_004}
+ *   @traces_to{LLRQ_DEBUG_POK_FATAL_01}
+ * - @hlrid{HLRQ_DEBUG_POK_FATAL_02}: @p pok_fatal() shall then stop the kernel,
  *   halting the processor for good.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_011}
- *   - \srqref{SRQ_JET_BOOT_008}
- *   - \srqref{SRQ_JET_INT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_DEBUG_POK_FATAL_01}
+ *   @traced_from{SRQ_JET_DBG_011, SRQ_JET_BOOT_008, SRQ_JET_INT_004}
+ *   @traces_to{LLRQ_DEBUG_POK_FATAL_01}
  *
  * @llr
- * - \llrid{LLRQ_DEBUG_POK_FATAL_01}: `pok_fatal()` shall call, in this order,
- *   `ja_preempt_disable()`, `jet_console_write()` with `"FATAL ERROR: \n"` and
- *   13 (without the line feed), `jet_console_write()` with `message` and the
- *   result of `debug_strlen()` for it, `pok_debug_print_current_state()` (the
- *   macro `POK_DEBUG_PRINT_CURRENT_STATE`, with `POK_NEEDS_DEBUG` only) and
- *   `ja_inf_loop()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_POK_FATAL_01}
- *   - \hlrref{HLRQ_DEBUG_POK_FATAL_02}
+ * - @llrid{LLRQ_DEBUG_POK_FATAL_01}: @p pok_fatal() shall call, in this order,
+ *   @p ja_preempt_disable(), @p jet_console_write() with @p{"FATAL ERROR: \n"}
+ *   and 13 (without the line feed), @p jet_console_write() with @p message and
+ *   the result of @p debug_strlen() for it, @p pok_debug_print_current_state()
+ *   (the macro @p{POK_DEBUG_PRINT_CURRENT_STATE}, with @p{POK_NEEDS_DEBUG}
+ *   only) and @p ja_inf_loop().
+ *   @traced_from{HLRQ_DEBUG_POK_FATAL_01, HLRQ_DEBUG_POK_FATAL_02}
  *
  * @design
- * 1. Call `ja_preempt_disable()`. \llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 2. Call `jet_console_write()` with the arguments `"FATAL ERROR: \n"` and
- *    `13`. \llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 3. Call `jet_console_write()` with the arguments `message` and
- *    `debug_strlen(message)`. \llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 4. Use the macro `POK_DEBUG_PRINT_CURRENT_STATE`.
- *    \llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 5. Call `ja_inf_loop()`. \llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 1. Call @p ja_preempt_disable(). @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 2. Call @p jet_console_write() with the arguments @p{"FATAL ERROR: \n"} and
+ *    @p 13. @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 3. Call @p jet_console_write() with the arguments @p message and
+ *    @p{debug_strlen(message)}. @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 4. Use the macro @p{POK_DEBUG_PRINT_CURRENT_STATE}.
+ *    @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 5. Call @p ja_inf_loop(). @llrref{LLRQ_DEBUG_POK_FATAL_01}
  *
  * @calls
- * - `ja_preempt_disable()`
- * - `jet_console_write()`
- * - `debug_strlen()`
- * - `pok_debug_print_current_state()`
- * - `ja_inf_loop()`
+ * - ja_preempt_disable()
+ * - jet_console_write()
+ * - debug_strlen()
+ * - pok_debug_print_current_state()
+ * - ja_inf_loop()
  */
 _Noreturn void pok_fatal (const char* message)
 {
@@ -292,115 +280,102 @@ _Noreturn void pok_fatal (const char* message)
 }
 
 /**
- * @funcname `hexdump`
+ * @funcname hexdump
  *
  * @description
  * Prints a block of memory as hex bytes, 16 per line with their offset and
  * their printable characters.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `const void *` | [in] The memory. |
- * | `len` | `int32_t` | [in] The number of bytes. |
+ * @table
+ * @row{addr, const void *, [in] The memory.}
+ * @row{len, int32_t, [in] The number of bytes.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buff` | `uint8_t[17]` | The printable characters of the current line |
- * | `i` | `int32_t` | The index of the byte |
- * | `pc` | `const uint8_t *` | The memory, as bytes |
+ * @table
+ * @row{buff, uint8_t[17], The printable characters of the current line}
+ * @row{i, int32_t, The index of the byte}
+ * @row{pc, const uint8_t *, The memory, as bytes}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_DEBUG_HEXDUMP_01}: `hexdump()` shall print a block of memory on
- *   the console: 16 bytes per line in hexadecimal, after the offset of the
+ * - @hlrid{HLRQ_DEBUG_HEXDUMP_01}: @p hexdump() shall print a block of memory
+ *   on the console: 16 bytes per line in hexadecimal, after the offset of the
  *   line, followed by the bytes as characters, with a dot for each byte that is
  *   not printable.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_DEBUG_HEXDUMP_01}
- *   - \llrref{LLRQ_DEBUG_HEXDUMP_02}
- *   - \llrref{LLRQ_DEBUG_HEXDUMP_03}
- *   - \llrref{LLRQ_DEBUG_HEXDUMP_04}
- *   - \llrref{LLRQ_DEBUG_HEXDUMP_05}
- *   - \llrref{LLRQ_DEBUG_HEXDUMP_06}
- *   - \llrref{LLRQ_DEBUG_HEXDUMP_07}
+ *   @traced_from{SRQ_JET_DBG_012}
+ *   @traces_to{LLRQ_DEBUG_HEXDUMP_01, LLRQ_DEBUG_HEXDUMP_02,
+ *     LLRQ_DEBUG_HEXDUMP_03, LLRQ_DEBUG_HEXDUMP_04, LLRQ_DEBUG_HEXDUMP_05,
+ *     LLRQ_DEBUG_HEXDUMP_06, LLRQ_DEBUG_HEXDUMP_07}
  *
  * @llr
- * - \llrid{LLRQ_DEBUG_HEXDUMP_01}: If `len` is 0, `hexdump()` shall call
- *   `printf()` once with `"Len is zero\n"` and return.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_HEXDUMP_01}
- * - \llrid{LLRQ_DEBUG_HEXDUMP_02}: For each index `i` less than `len` that is a
- *   multiple of 16 and not 0, `hexdump()` shall call `printf()` with a format
- *   of two spaces and `"%%s\n"`, and the characters of the line before.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_HEXDUMP_01}
- * - \llrid{LLRQ_DEBUG_HEXDUMP_03}: For each index `i` less than `len` that is a
- *   multiple of 16, `hexdump()` shall then call `printf()` with a format of two
- *   spaces and `"%04x "`, and `i`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_HEXDUMP_01}
- * - \llrid{LLRQ_DEBUG_HEXDUMP_04}: For each index `i` less than `len`,
- *   `hexdump()` shall call `printf()` with `" %02x"` and the byte `i` at
- *   `addr`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_HEXDUMP_01}
- * - \llrid{LLRQ_DEBUG_HEXDUMP_05}: If the byte `i` is less than `0x20` or
- *   greater than `0x7e`, `hexdump()` shall put `'.'` at the index `i % 16` of
- *   the characters of the line, followed by `'\0'`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_HEXDUMP_01}
- * - \llrid{LLRQ_DEBUG_HEXDUMP_06}: If the byte `i` is from `0x20` to `0x7e`,
- *   `hexdump()` shall put the byte at the index `i % 16` of the characters of
- *   the line, followed by `'\0'`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_HEXDUMP_01}
- * - \llrid{LLRQ_DEBUG_HEXDUMP_07}: If `len` is not 0, `hexdump()` shall, after
- *   the bytes, call `printf()` with three spaces for each index from `len` up
- *   to the next multiple of 16, and then with a format of two spaces and
- *   `"%%s\n"`, and the characters of the line.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_DEBUG_HEXDUMP_01}
+ * - @llrid{LLRQ_DEBUG_HEXDUMP_01}: If @p len is 0, @p hexdump() shall call
+ *   @p printf() once with @p{"Len is zero\n"} and return.
+ *   @traced_from{HLRQ_DEBUG_HEXDUMP_01}
+ * - @llrid{LLRQ_DEBUG_HEXDUMP_02}: For each index @p i less than @p len that is
+ *   a multiple of 16 and not 0, @p hexdump() shall call @p printf() with a
+ *   format of two spaces and @p{"%%s\n"}, and the characters of the line
+ *   before.
+ *   @traced_from{HLRQ_DEBUG_HEXDUMP_01}
+ * - @llrid{LLRQ_DEBUG_HEXDUMP_03}: For each index @p i less than @p len that is
+ *   a multiple of 16, @p hexdump() shall then call @p printf() with a format of
+ *   two spaces and @p{"%04x "}, and @p i.
+ *   @traced_from{HLRQ_DEBUG_HEXDUMP_01}
+ * - @llrid{LLRQ_DEBUG_HEXDUMP_04}: For each index @p i less than @p len,
+ *   @p hexdump() shall call @p printf() with @p{" %02x"} and the byte @p i at
+ *   @p addr.
+ *   @traced_from{HLRQ_DEBUG_HEXDUMP_01}
+ * - @llrid{LLRQ_DEBUG_HEXDUMP_05}: If the byte @p i is less than @p{0x20} or
+ *   greater than @p{0x7e}, @p hexdump() shall put @p{'.'} at the index
+ *   @p{i % 16} of the characters of the line, followed by @p{'\0'}.
+ *   @traced_from{HLRQ_DEBUG_HEXDUMP_01}
+ * - @llrid{LLRQ_DEBUG_HEXDUMP_06}: If the byte @p i is from @p{0x20} to
+ *   @p{0x7e}, @p hexdump() shall put the byte at the index @p{i % 16} of the
+ *   characters of the line, followed by @p{'\0'}.
+ *   @traced_from{HLRQ_DEBUG_HEXDUMP_01}
+ * - @llrid{LLRQ_DEBUG_HEXDUMP_07}: If @p len is not 0, @p hexdump() shall,
+ *   after the bytes, call @p printf() with three spaces for each index from
+ *   @p len up to the next multiple of 16, and then with a format of two spaces
+ *   and @p{"%%s\n"}, and the characters of the line.
+ *   @traced_from{HLRQ_DEBUG_HEXDUMP_01}
  *
  * @design
- * 1. Set `pc` to `(const uint8_t*)addr`. \llrref{LLRQ_DEBUG_HEXDUMP_04},
- *    \llrref{LLRQ_DEBUG_HEXDUMP_05}, \llrref{LLRQ_DEBUG_HEXDUMP_06}
- * 2. If `len` is equal to `0`: \llrref{LLRQ_DEBUG_HEXDUMP_01}
- *    1. Call `printf()` with the argument `"Len is zero\n"`.
+ * 1. Set @p pc to @p{(const uint8_t*)addr}. @llrref{LLRQ_DEBUG_HEXDUMP_04},
+ *    @llrref{LLRQ_DEBUG_HEXDUMP_05}, @llrref{LLRQ_DEBUG_HEXDUMP_06}
+ * 2. If @p len is equal to @p 0: @llrref{LLRQ_DEBUG_HEXDUMP_01}
+ *    1. Call @p printf() with the argument @p{"Len is zero\n"}.
  *    2. Return.
- * 3. Set `i` to `0`; then while `i` is less than `len`, repeat (after each
- *    pass: increment `i`): \llrref{LLRQ_DEBUG_HEXDUMP_02},
- *    \llrref{LLRQ_DEBUG_HEXDUMP_03}, \llrref{LLRQ_DEBUG_HEXDUMP_04},
- *    \llrref{LLRQ_DEBUG_HEXDUMP_05}, \llrref{LLRQ_DEBUG_HEXDUMP_06}
- *    1. If `(i % 16)` is equal to `0`:
- *       1. If `i` is not equal to `0`: \llrref{LLRQ_DEBUG_HEXDUMP_02}
- *          1. Call `printf()` with a format of two spaces and `"%%s\n"`, and
- *             `buff`.
- *       2. Call `printf()` with a format of two spaces and `"%04x "`, and `i`.
- *          \llrref{LLRQ_DEBUG_HEXDUMP_03}
- *    2. Call `printf()` with the arguments `" %02x"` and `pc[i]`.
- *       \llrref{LLRQ_DEBUG_HEXDUMP_04}
- *    3. If `pc[i]` is less than `0x20U` or `pc[i]` is greater than `0x7eU`:
- *       \llrref{LLRQ_DEBUG_HEXDUMP_05}
- *       1. Set `buff[i % 16]` to `'.'`.
- *    4. Otherwise: \llrref{LLRQ_DEBUG_HEXDUMP_06}
- *       1. Set `buff[i % 16]` to `pc[i]`.
- *    5. Set `buff[(i % 16) + 1]` to `'\0'`. \llrref{LLRQ_DEBUG_HEXDUMP_05},
- *       \llrref{LLRQ_DEBUG_HEXDUMP_06}
- * 4. While `(i % 16)` is not equal to `0`: \llrref{LLRQ_DEBUG_HEXDUMP_07}
- *    1. Call `printf()` with a string of three spaces.
- *    2. Increment `i`.
- * 5. Call `printf()` with a format of two spaces and `"%%s\n"`, and `buff`.
- *    \llrref{LLRQ_DEBUG_HEXDUMP_07}
+ * 3. Set @p i to @p 0; then while @p i is less than @p len, repeat (after each
+ *    pass: increment @p i): @llrref{LLRQ_DEBUG_HEXDUMP_02},
+ *    @llrref{LLRQ_DEBUG_HEXDUMP_03}, @llrref{LLRQ_DEBUG_HEXDUMP_04},
+ *    @llrref{LLRQ_DEBUG_HEXDUMP_05}, @llrref{LLRQ_DEBUG_HEXDUMP_06}
+ *    1. If @p{(i % 16)} is equal to @p 0:
+ *       1. If @p i is not equal to @p 0: @llrref{LLRQ_DEBUG_HEXDUMP_02}
+ *          1. Call @p printf() with a format of two spaces and @p{"%%s\n"}, and
+ *             @p buff.
+ *       2. Call @p printf() with a format of two spaces and @p{"%04x "}, and
+ *          @p i. @llrref{LLRQ_DEBUG_HEXDUMP_03}
+ *    2. Call @p printf() with the arguments @p{" %02x"} and @p{pc[i]}.
+ *       @llrref{LLRQ_DEBUG_HEXDUMP_04}
+ *    3. If @p{pc[i]} is less than @p{0x20U} or @p{pc[i]} is greater than
+ *       @p{0x7eU}: @llrref{LLRQ_DEBUG_HEXDUMP_05}
+ *       1. Set @p{buff[i % 16]} to @p{'.'}.
+ *    4. Otherwise: @llrref{LLRQ_DEBUG_HEXDUMP_06}
+ *       1. Set @p{buff[i % 16]} to @p{pc[i]}.
+ *    5. Set @p{buff[(i % 16) + 1]} to @p{'\0'}. @llrref{LLRQ_DEBUG_HEXDUMP_05},
+ *       @llrref{LLRQ_DEBUG_HEXDUMP_06}
+ * 4. While @p{(i % 16)} is not equal to @p 0: @llrref{LLRQ_DEBUG_HEXDUMP_07}
+ *    1. Call @p printf() with a string of three spaces.
+ *    2. Increment @p i.
+ * 5. Call @p printf() with a format of two spaces and @p{"%%s\n"}, and @p buff.
+ *    @llrref{LLRQ_DEBUG_HEXDUMP_07}
  *
  * @calls
- * - `printf()`
+ * - printf()
  */
 void hexdump (const void *addr, int32_t len)
 {

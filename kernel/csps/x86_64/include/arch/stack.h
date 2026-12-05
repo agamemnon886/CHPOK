@@ -28,6 +28,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/x86_64/include/arch/stack.h (the CPU support packages are in
  * kernel/csps); the comments name the new paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /* Stack for the (kernel) thread. */
@@ -45,7 +51,7 @@
  * it is treated as the last stack frame.
  */
 /**
- * @typename `jet_stack_t`
+ * @typename jet_stack_t
  *
  * @description
  * The address of a kernel stack. Any stack returned by pok_stack_alloc() is

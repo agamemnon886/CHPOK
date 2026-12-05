@@ -22,6 +22,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -38,17 +44,17 @@
  */
 
 /**
- * @funcname `memchr`
+ * @funcname memchr
  *
  * @description
  * Finds the first byte of a value in a block of memory (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const void *` | [in] The memory. |
- * | `c` | `int` | [in] The value (converted to unsigned char). |
- * | `n` | `size_t` | [in] The size of the memory. |
+ * @table
+ * @row{s, const void *, [in] The memory.}
+ * @row{c, int, [in] The value (converted to unsigned char).}
+ * @row{n, size_t, [in] The size of the memory.}
+ * @endtable
  *
  * @return The address of the byte, or NULL if there is none.
  *
@@ -56,23 +62,23 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const unsigned char` | The value |
- * | `i` | `size_t` | The index of the byte |
- * | `mem` | `const unsigned char *` | The memory, as bytes |
+ * @table
+ * @row{ch, const unsigned char, The value}
+ * @row{i, size_t, The index of the byte}
+ * @row{mem, const unsigned char *, The memory, as bytes}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `mem` to `(const unsigned char *)s`.
- * 2. Set `ch` to `(unsigned char)c`.
- * 3. Set `i` to `0U`.
- * 4. While `i` is less than `n` and `mem[i]` is not equal to `ch`:
- *    1. Increment `i`.
- * 5. Return `(void*)&mem[i]` if `i` is less than `n`, otherwise `NULL`.
+ * 1. Set @p mem to @p{(const unsigned char *)s}.
+ * 2. Set @p ch to @p{(unsigned char)c}.
+ * 3. Set @p i to @p{0U}.
+ * 4. While @p i is less than @p n and @p{mem[i]} is not equal to @p{ch}:
+ *    1. Increment @p i.
+ * 5. Return @p{(void*)&mem[i]} if @p i is less than @p n, otherwise @p NULL.
  *
  * @calls
  * None.

@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,8 @@
 
 /**
  * @file
- * `__ieee754_jn()` and `__ieee754_yn()` of libpok's math library (fdlibm, from
+ * @p{__ieee754_jn()} and @p{__ieee754_yn()} of libpok's math library (fdlibm,
+ * from
  * Sun Microsystems).
  */
 /*
@@ -81,169 +87,171 @@ one   =  1.00000000000000000000e+00; /* 0x3FF00000, 0x00000000 */
 static const double zero  =  0.00000000000000000000e+00;
 
 /**
- * @funcname `__ieee754_jn`
+ * @funcname __ieee754_jn
  *
  * @description
  * Computes the Bessel function of the first kind of order n of x: the IEEE 754
  * core of jn().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `int` | [in] The order. |
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{n, int, [in] The order.}
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `invsqrtpi` | `const double` | A constant of the algorithm |
- * | `one` | `const double` | A constant of the algorithm |
- * | `two` | `const double` | A constant of the algorithm |
- * | `zero` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{invsqrtpi, const double, A constant of the algorithm}
+ * @row{one, const double, A constant of the algorithm}
+ * @row{two, const double, A constant of the algorithm}
+ * @row{zero, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `a` | `double` | A temporary of the computation |
- * | `b` | `double` | A temporary of the computation |
- * | `di` | `double` | A temporary of the computation |
- * | `h` | `double` | A temporary of the computation |
- * | `hx` | `int32_t` | The high word of x |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ix` | `int32_t` | A temporary of the computation |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `lx` | `int32_t` | The low word of x |
- * | `m` | `int32_t` | A temporary of the computation |
- * | `q0` | `double` | A temporary of the computation |
- * | `q1` | `double` | A temporary of the computation |
- * | `sgn` | `int32_t` | A temporary of the computation |
- * | `t` | `double` | A temporary of the computation |
- * | `temp` | `double` | A temporary of the computation |
- * | `tmp` | `double` | A temporary of the computation |
- * | `v` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
- * | `z` | `double` | A temporary of the computation |
+ * @table
+ * @row{a, double, A temporary of the computation}
+ * @row{b, double, A temporary of the computation}
+ * @row{di, double, A temporary of the computation}
+ * @row{h, double, A temporary of the computation}
+ * @row{hx, int32_t, The high word of x}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ix, int32_t, A temporary of the computation}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{lx, int32_t, The low word of x}
+ * @row{m, int32_t, A temporary of the computation}
+ * @row{q0, double, A temporary of the computation}
+ * @row{q1, double, A temporary of the computation}
+ * @row{sgn, int32_t, A temporary of the computation}
+ * @row{t, double, A temporary of the computation}
+ * @row{temp, double, A temporary of the computation}
+ * @row{tmp, double, A temporary of the computation}
+ * @row{v, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @row{z, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `temp` to `0`.
- * 2. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 3. Set `ix` to `0x7fffffff&hx`.
- * 4. If `(ix|((uint32_t)(lx|-lx))>>31)` is greater than `0x7ff00000`:
- *    1. Return `x+x`.
- * 5. If `n` is less than `0`:
- *    1. Set `n` to `-n`.
- *    2. Set `x` to `-x`.
- *    3. Toggle the bits `0x80000000` in `hx`.
- * 6. If `n` is equal to `0`:
- *    1. Return `(__ieee754_j0(x))`.
- * 7. If `n` is equal to `1`:
- *    1. Return `(__ieee754_j1(x))`.
- * 8. Set `sgn` to `(n&1)&(hx>>31)`.
- * 9. Call `fabs()` with the argument `x`, and store the result in `x`.
- * 10. If `(ix|lx)` is equal to `0` or `ix` is greater than or equal to
- *     `0x7ff00000`:
- *     1. Set `b` to `zero`.
- * 11. Otherwise, if `(double)n` is less than or equal to `x`:
- *     1. If `ix` is greater than or equal to `0x52D00000`:
- *        1. Depending on `n&3`:
- *           1. Case `0`:
- *              1. Set `temp` to `cos(x)+sin(x)`.
+ * 1. Set @p temp to @p 0.
+ * 2. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 3. Set @p ix to @p{0x7fffffff&hx}.
+ * 4. If @p{(ix|((uint32_t)(lx|-lx))>>31)} is greater than @p{0x7ff00000}:
+ *    1. Return @p{x+x}.
+ * 5. If @p n is less than @p 0:
+ *    1. Set @p n to @p{-n}.
+ *    2. Set @p x to @p{-x}.
+ *    3. Toggle the bits @p{0x80000000} in @p hx.
+ * 6. If @p n is equal to @p 0:
+ *    1. Return @p{(__ieee754_j0(x))}.
+ * 7. If @p n is equal to @p 1:
+ *    1. Return @p{(__ieee754_j1(x))}.
+ * 8. Set @p sgn to @p{(n&1)&(hx>>31)}.
+ * 9. Call @p fabs() with the argument @p x, and store the result in @p x.
+ * 10. If @p{(ix|lx)} is equal to @p 0 or @p ix is greater than or equal to
+ *     @p{0x7ff00000}:
+ *     1. Set @p b to @p zero.
+ * 11. Otherwise, if @p{(double)n} is less than or equal to @p{x}:
+ *     1. If @p ix is greater than or equal to @p{0x52D00000}:
+ *        1. Depending on @p{n&3}:
+ *           1. Case @p 0:
+ *              1. Set @p temp to @p{cos(x)+sin(x)}.
  *              2. Leave the switch.
- *           2. Case `1`:
- *              1. Set `temp` to `-cos(x)+sin(x)`.
+ *           2. Case @p 1:
+ *              1. Set @p temp to @p{-cos(x)+sin(x)}.
  *              2. Leave the switch.
- *           3. Case `2`:
- *              1. Set `temp` to `-cos(x)-sin(x)`.
+ *           3. Case @p 2:
+ *              1. Set @p temp to @p{-cos(x)-sin(x)}.
  *              2. Leave the switch.
- *           4. Case `3`:
- *              1. Set `temp` to `cos(x)-sin(x)`.
+ *           4. Case @p 3:
+ *              1. Set @p temp to @p{cos(x)-sin(x)}.
  *              2. Leave the switch.
- *        2. Set `b` to `invsqrtpi*temp/sqrt(x)`.
+ *        2. Set @p b to @p{invsqrtpi*temp/sqrt(x)}.
  *     2. Otherwise:
- *        1. Call `__ieee754_j0()` with the argument `x`, and store the result
- *           in `a`.
- *        2. Call `__ieee754_j1()` with the argument `x`, and store the result
- *           in `b`.
- *        3. Set `i` to `1`; then while `i` is less than `n`, repeat (after each
- *           pass: increment `i`):
- *           1. Set `temp` to `b`.
- *           2. Set `b` to `b*((double)(i+i)/x) - a`.
- *           3. Set `a` to `temp`.
+ *        1. Call @p{__ieee754_j0()} with the argument @p x, and store the
+ *           result in @p a.
+ *        2. Call @p{__ieee754_j1()} with the argument @p x, and store the
+ *           result in @p b.
+ *        3. Set @p i to @p 1; then while @p i is less than @p n, repeat (after
+ *           each pass: increment @p i):
+ *           1. Set @p temp to @p b.
+ *           2. Set @p b to @p{b*((double)(i+i)/x) - a}.
+ *           3. Set @p a to @p temp.
  * 12. Otherwise:
- *     1. If `ix` is less than `0x3e100000`:
- *        1. If `n` is greater than `33`:
- *           1. Set `b` to `zero`.
+ *     1. If @p ix is less than @p{0x3e100000}:
+ *        1. If @p n is greater than @p 33:
+ *           1. Set @p b to @p zero.
  *        2. Otherwise:
- *           1. Set `temp` to `x*0.5`.
- *           2. Set `b` to `temp`.
- *           3. Set `a` to `one`. Set `i` to `2`; then while `i` is less than or
- *              equal to `n`, repeat (after each pass: increment `i`):
- *              1. Multiply `a` by `(double)i`.
- *              2. Multiply `b` by `temp`.
- *           4. Set `b` to `b/a`.
+ *           1. Set @p temp to @p{x*0.5}.
+ *           2. Set @p b to @p temp.
+ *           3. Set @p a to @p{one}. Set @p i to @p 2; then while @p i is less
+ *              than or equal to @p n, repeat (after each pass: increment @p i):
+ *              1. Multiply @p a by @p{(double)i}.
+ *              2. Multiply @p b by @p temp.
+ *           4. Set @p b to @p{b/a}.
  *     2. Otherwise:
- *        1. Set `w` to `(n+n)/(double)x`.
- *        2. Set `h` to `2.0/(double)x`.
- *        3. Set `q0` to `w`.
- *        4. Set `z` to `w+h`.
- *        5. Set `q1` to `w*z - 1.0`.
- *        6. Set `k` to `1`.
- *        7. While `q1` is less than `1.0e9`:
- *           1. Add `1` to `k`.
- *           2. Add `h` to `z`.
- *           3. Set `tmp` to `z*q1 - q0`.
- *           4. Set `q0` to `q1`.
- *           5. Set `q1` to `tmp`.
- *        8. Set `m` to `n+n`.
- *        9. Set `t` to `zero`. Set `i` to `2*(n+k)`; then while `i` is greater
- *           than or equal to `m`, repeat (after each pass: subtract `2` from
- *           `i`):
- *           1. Set `t` to `one/(i/x-t)`.
- *        10. Set `a` to `t`.
- *        11. Set `b` to `one`.
- *        12. Set `tmp` to `n`.
- *        13. Set `v` to `two/x`.
- *        14. Set `tmp` to `tmp*__ieee754_log(fabs(v*tmp))`.
- *        15. If `tmp` is less than `7.09782712893383973096e+02`:
- *            1. Set `i` to `n-1`. Set `di` to `(double)(i+i)`; then while `i`
- *               is greater than `0`, repeat (after each pass: decrement `i`):
- *               1. Set `temp` to `b`.
- *               2. Multiply `b` by `di`.
- *               3. Set `b` to `b/x - a`.
- *               4. Set `a` to `temp`.
- *               5. Subtract `two` from `di`.
+ *        1. Set @p w to @p{(n+n)/(double)x}.
+ *        2. Set @p h to @p{2.0/(double)x}.
+ *        3. Set @p q0 to @p w.
+ *        4. Set @p z to @p{w+h}.
+ *        5. Set @p q1 to @p{w*z - 1.0}.
+ *        6. Set @p k to @p 1.
+ *        7. While @p q1 is less than @p{1.0e9}:
+ *           1. Add @p 1 to @p k.
+ *           2. Add @p h to @p z.
+ *           3. Set @p tmp to @p{z*q1 - q0}.
+ *           4. Set @p q0 to @p q1.
+ *           5. Set @p q1 to @p tmp.
+ *        8. Set @p m to @p{n+n}.
+ *        9. Set @p t to @p zero. Set @p i to @p{2*(n+k)}; then while @p i is
+ *           greater than or equal to @p m, repeat (after each pass: subtract
+ *           @p 2 from @p i):
+ *           1. Set @p t to @p{one/(i/x-t)}.
+ *        10. Set @p a to @p t.
+ *        11. Set @p b to @p{one}.
+ *        12. Set @p tmp to @p n.
+ *        13. Set @p v to @p{two/x}.
+ *        14. Set @p tmp to @p{tmp*__ieee754_log(fabs(v*tmp))}.
+ *        15. If @p tmp is less than @p{7.09782712893383973096e+02}:
+ *            1. Set @p i to @p{n-1}. Set @p di to @p{(double)(i+i)}; then while
+ *               @p i is greater than @p 0, repeat (after each pass: decrement
+ *               @p i):
+ *               1. Set @p temp to @p b.
+ *               2. Multiply @p b by @p di.
+ *               3. Set @p b to @p{b/x - a}.
+ *               4. Set @p a to @p temp.
+ *               5. Subtract @p two from @p di.
  *        16. Otherwise:
- *            1. Set `i` to `n-1`. Set `di` to `(double)(i+i)`; then while `i`
- *               is greater than `0`, repeat (after each pass: decrement `i`):
- *               1. Set `temp` to `b`.
- *               2. Multiply `b` by `di`.
- *               3. Set `b` to `b/x - a`.
- *               4. Set `a` to `temp`.
- *               5. Subtract `two` from `di`.
- *               6. If `b` is greater than `1e100`:
- *                  1. Divide `a` by `b`.
- *                  2. Divide `t` by `b`.
- *                  3. Set `b` to `one`.
- *        17. Set `b` to `(t*__ieee754_j0(x)/b)`.
- * 13. If `sgn` is equal to `1`:
- *     1. Return `-b`.
+ *            1. Set @p i to @p{n-1}. Set @p di to @p{(double)(i+i)}; then while
+ *               @p i is greater than @p 0, repeat (after each pass: decrement
+ *               @p i):
+ *               1. Set @p temp to @p b.
+ *               2. Multiply @p b by @p di.
+ *               3. Set @p b to @p{b/x - a}.
+ *               4. Set @p a to @p temp.
+ *               5. Subtract @p two from @p di.
+ *               6. If @p b is greater than @p{1e100}:
+ *                  1. Divide @p a by @p b.
+ *                  2. Divide @p t by @p b.
+ *                  3. Set @p b to @p{one}.
+ *        17. Set @p b to @p{(t*__ieee754_j0(x)/b)}.
+ * 13. If @p sgn is equal to @p 1:
+ *     1. Return @p{-b}.
  * 14. Otherwise:
- *     1. Return `b`.
+ *     1. Return @p b.
  *
  * @calls
- * - `__ieee754_j0()`
- * - `__ieee754_j1()`
- * - `fabs()`
- * - `cos()`
- * - `sin()`
- * - `sqrt()`
- * - `__ieee754_log()`
+ * - @p{__ieee754_j0()}
+ * - @p{__ieee754_j1()}
+ * - fabs()
+ * - cos()
+ * - sin()
+ * - sqrt()
+ * - @p{__ieee754_log()}
  */
 double
 __ieee754_jn(int n, double x)
@@ -403,102 +411,103 @@ __ieee754_jn(int n, double x)
 }
 
 /**
- * @funcname `__ieee754_yn`
+ * @funcname __ieee754_yn
  *
  * @description
  * Computes the Bessel function of the second kind of order n of x: the IEEE 754
  * core of yn().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `int` | [in] The order. |
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{n, int, [in] The order.}
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `invsqrtpi` | `const double` | A constant of the algorithm |
- * | `one` | `const double` | A constant of the algorithm |
- * | `zero` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{invsqrtpi, const double, A constant of the algorithm}
+ * @row{one, const double, A constant of the algorithm}
+ * @row{zero, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `a` | `double` | A temporary of the computation |
- * | `b` | `double` | A temporary of the computation |
- * | `high` | `uint32_t` | The high word of b |
- * | `hx` | `int32_t` | The high word of x |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ix` | `int32_t` | A temporary of the computation |
- * | `lx` | `int32_t` | The low word of x |
- * | `sign` | `int32_t` | A temporary of the computation |
- * | `temp` | `double` | A temporary of the computation |
+ * @table
+ * @row{a, double, A temporary of the computation}
+ * @row{b, double, A temporary of the computation}
+ * @row{high, uint32_t, The high word of b}
+ * @row{hx, int32_t, The high word of x}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ix, int32_t, A temporary of the computation}
+ * @row{lx, int32_t, The low word of x}
+ * @row{sign, int32_t, A temporary of the computation}
+ * @row{temp, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `temp` to `0`.
- * 2. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 3. Set `ix` to `0x7fffffff&hx`.
- * 4. If `(ix|((uint32_t)(lx|-lx))>>31)` is greater than `0x7ff00000`:
- *    1. Return `x+x`.
- * 5. If `(ix|lx)` is equal to `0`:
- *    1. Return `-one/zero`.
- * 6. If `hx` is less than `0`:
- *    1. Return `zero/zero`.
- * 7. Set `sign` to `1`.
- * 8. If `n` is less than `0`:
- *    1. Set `n` to `-n`.
- *    2. Set `sign` to `1 - ((n&1)<<1)`.
- * 9. If `n` is equal to `0`:
- *    1. Return `(__ieee754_y0(x))`.
- * 10. If `n` is equal to `1`:
- *     1. Return `(sign*__ieee754_y1(x))`.
- * 11. If `ix` is equal to `0x7ff00000`:
- *     1. Return `zero`.
- * 12. If `ix` is greater than or equal to `0x52D00000`:
- *     1. Depending on `n&3`:
- *        1. Case `0`:
- *           1. Set `temp` to `sin(x)-cos(x)`.
+ * 1. Set @p temp to @p 0.
+ * 2. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 3. Set @p ix to @p{0x7fffffff&hx}.
+ * 4. If @p{(ix|((uint32_t)(lx|-lx))>>31)} is greater than @p{0x7ff00000}:
+ *    1. Return @p{x+x}.
+ * 5. If @p{(ix|lx)} is equal to @p 0:
+ *    1. Return @p{-one/zero}.
+ * 6. If @p hx is less than @p 0:
+ *    1. Return @p{zero/zero}.
+ * 7. Set @p sign to @p 1.
+ * 8. If @p n is less than @p 0:
+ *    1. Set @p n to @p{-n}.
+ *    2. Set @p sign to @p{1 - ((n&1)<<1)}.
+ * 9. If @p n is equal to @p 0:
+ *    1. Return @p{(__ieee754_y0(x))}.
+ * 10. If @p n is equal to @p 1:
+ *     1. Return @p{(sign*__ieee754_y1(x))}.
+ * 11. If @p ix is equal to @p{0x7ff00000}:
+ *     1. Return @p zero.
+ * 12. If @p ix is greater than or equal to @p{0x52D00000}:
+ *     1. Depending on @p{n&3}:
+ *        1. Case @p 0:
+ *           1. Set @p temp to @p{sin(x)-cos(x)}.
  *           2. Leave the switch.
- *        2. Case `1`:
- *           1. Set `temp` to `-sin(x)-cos(x)`.
+ *        2. Case @p 1:
+ *           1. Set @p temp to @p{-sin(x)-cos(x)}.
  *           2. Leave the switch.
- *        3. Case `2`:
- *           1. Set `temp` to `-sin(x)+cos(x)`.
+ *        3. Case @p 2:
+ *           1. Set @p temp to @p{-sin(x)+cos(x)}.
  *           2. Leave the switch.
- *        4. Case `3`:
- *           1. Set `temp` to `sin(x)+cos(x)`.
+ *        4. Case @p 3:
+ *           1. Set @p temp to @p{sin(x)+cos(x)}.
  *           2. Leave the switch.
- *     2. Set `b` to `invsqrtpi*temp/sqrt(x)`.
+ *     2. Set @p b to @p{invsqrtpi*temp/sqrt(x)}.
  * 13. Otherwise:
- *     1. Call `__ieee754_y0()` with the argument `x`, and store the result in
- *        `a`.
- *     2. Call `__ieee754_y1()` with the argument `x`, and store the result in
- *        `b`.
- *     3. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `b`.
- *     4. Set `i` to `1`; then while `i` is less than `n` and `high` is not
- *        equal to `0xfff00000`, repeat (after each pass: increment `i`):
- *        1. Set `temp` to `b`.
- *        2. Set `b` to `((double)(i+i)/x)*b - a`.
- *        3. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `b`.
- *        4. Set `a` to `temp`.
- * 14. If `sign` is greater than `0`:
- *     1. Return `b`.
+ *     1. Call @p{__ieee754_y0()} with the argument @p x, and store the result
+ *        in @p a.
+ *     2. Call @p{__ieee754_y1()} with the argument @p x, and store the result
+ *        in @p b.
+ *     3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p b.
+ *     4. Set @p i to @p 1; then while @p i is less than @p n and @p high is not
+ *        equal to @p{0xfff00000}, repeat (after each pass: increment @p i):
+ *        1. Set @p temp to @p b.
+ *        2. Set @p b to @p{((double)(i+i)/x)*b - a}.
+ *        3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
+ *           @p b.
+ *        4. Set @p a to @p temp.
+ * 14. If @p sign is greater than @p 0:
+ *     1. Return @p b.
  * 15. Otherwise:
- *     1. Return `-b`.
+ *     1. Return @p{-b}.
  *
  * @calls
- * - `__ieee754_y0()`
- * - `__ieee754_y1()`
- * - `sin()`
- * - `cos()`
- * - `sqrt()`
+ * - @p{__ieee754_y0()}
+ * - @p{__ieee754_y1()}
+ * - sin()
+ * - cos()
+ * - sqrt()
  */
 double
 __ieee754_yn(int n, double x)

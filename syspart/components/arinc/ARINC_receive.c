@@ -22,6 +22,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -39,17 +45,17 @@
 #include "ARINC_RECEIVER_gen.h"
 
 /**
- * @funcname `send_msg_to_user_partition_queuing`
+ * @funcname send_msg_to_user_partition_queuing
  *
  * @description
  * Sends a message to the user partition through the queuing port (no wait).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_RECEIVER *` | [in] The component. |
- * | `payload` | `const char *` | [in] The message. |
- * | `length` | `size_t` | [in] Its length. |
+ * @table
+ * @row{self, ARINC_RECEIVER *, [in] The component.}
+ * @row{payload, const char *, [in] The message.}
+ * @row{length, size_t, [in] Its length.}
+ * @endtable
  *
  * @return EOK, EAGAIN if the queue is full (the message is dropped), or EINVAL.
  *
@@ -57,33 +63,34 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `RETURN_CODE_TYPE` | The result of the ARINC 653 service |
+ * @table
+ * @row{ret, RETURN_CODE_TYPE, The result of the ARINC 653 service}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `SEND_QUEUING_MESSAGE()` with the arguments `self->state.port_id`,
- *    `(const APEX_BYTE *) payload`, `length`, `0` and the address of `ret`.
- * 2. If `ret` is not equal to `NO_ERROR`:
- *    1. If `ret` is equal to `NOT_AVAILABLE`:
- *       1. Call `printf()` with the arguments
- *          `"ARINC_RECEIVER: %%s port queue is full, drop packet\n"` and
- *          `self->state.port_name`.
- *       2. Return `EAGAIN`.
+ * 1. Call @p SEND_QUEUING_MESSAGE() with the arguments @p{self->state.port_id},
+ *    @p{(const APEX_BYTE *) payload}, @p length, @p 0 and the address of
+ *    @p ret.
+ * 2. If @p ret is not equal to @p{NO_ERROR}:
+ *    1. If @p ret is equal to @p{NOT_AVAILABLE}:
+ *       1. Call @p printf() with the arguments
+ *          @p{"ARINC_RECEIVER: %%s port queue is full, drop packet\n"} and
+ *          @p{self->state.port_name}.
+ *       2. Return @p{EAGAIN}.
  *    2. Otherwise:
- *       1. Call `printf()` with the arguments
- *          `"ARINC_RECEIVER: %%s port error: %%d\n"`,
- *          `self->state.port_name` and `ret`.
- *       2. Return `EINVAL`.
- * 3. Return `EOK`.
+ *       1. Call @p printf() with the arguments
+ *          @p{"ARINC_RECEIVER: %%s port error: %%d\n"},
+ *          @p{self->state.port_name} and @p ret.
+ *       2. Return @p{EINVAL}.
+ * 3. Return @p{EOK}.
  *
  * @calls
- * - `SEND_QUEUING_MESSAGE()`
- * - `printf()`
+ * - SEND_QUEUING_MESSAGE()
+ * - printf()
  */
 static ret_e send_msg_to_user_partition_queuing(ARINC_RECEIVER *self,
     const char *payload, size_t length)
@@ -114,17 +121,17 @@ static ret_e send_msg_to_user_partition_queuing(ARINC_RECEIVER *self,
 }
 
 /**
- * @funcname `send_msg_to_user_partition_sampling`
+ * @funcname send_msg_to_user_partition_sampling
  *
  * @description
  * Writes a message to the user partition through the sampling port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_RECEIVER *` | [in] The component. |
- * | `payload` | `const char *` | [in] The message. |
- * | `length` | `size_t` | [in] Its length. |
+ * @table
+ * @row{self, ARINC_RECEIVER *, [in] The component.}
+ * @row{payload, const char *, [in] The message.}
+ * @row{length, size_t, [in] Its length.}
+ * @endtable
  *
  * @return EOK or EINVAL.
  *
@@ -132,27 +139,28 @@ static ret_e send_msg_to_user_partition_queuing(ARINC_RECEIVER *self,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `RETURN_CODE_TYPE` | The result of the ARINC 653 service |
+ * @table
+ * @row{ret, RETURN_CODE_TYPE, The result of the ARINC 653 service}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `WRITE_SAMPLING_MESSAGE()` with the arguments `self->state.port_id`,
- *    `(const APEX_BYTE *) payload`, `length` and the address of `ret`.
- * 2. If `ret` is not equal to `NO_ERROR`:
- *    1. Call `printf()` with the arguments
- *       `"ARINC_RECEIVER: %%s port error: %%d\n"`,
- *       `self->state.port_name` and `ret`.
- *    2. Return `EINVAL`.
- * 3. Return `EOK`.
+ * 1. Call @p WRITE_SAMPLING_MESSAGE() with the arguments
+ *    @p{self->state.port_id}, @p{(const APEX_BYTE *) payload}, @p length and
+ *    the address of @p ret.
+ * 2. If @p ret is not equal to @p{NO_ERROR}:
+ *    1. Call @p printf() with the arguments
+ *       @p{"ARINC_RECEIVER: %%s port error: %%d\n"},
+ *       @p{self->state.port_name} and @p ret.
+ *    2. Return @p{EINVAL}.
+ * 3. Return @p{EOK}.
  *
  * @calls
- * - `WRITE_SAMPLING_MESSAGE()`
- * - `printf()`
+ * - WRITE_SAMPLING_MESSAGE()
+ * - printf()
  */
 static ret_e send_msg_to_user_partition_sampling(ARINC_RECEIVER *self,
     const char *payload, size_t length)
@@ -175,43 +183,44 @@ static ret_e send_msg_to_user_partition_sampling(ARINC_RECEIVER *self,
 }
 
 /**
- * @funcname `arinc_receiver_init`
+ * @funcname arinc_receiver_init
  *
  * @description
  * The init function of the component: creates its queuing or sampling port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_RECEIVER *` | [in,out] The component. |
+ * @table
+ * @row{self, ARINC_RECEIVER *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `RETURN_CODE_TYPE` | The result of the ARINC 653 service |
+ * @table
+ * @row{ret, RETURN_CODE_TYPE, The result of the ARINC 653 service}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `self->state.is_queuing_port` is not equal to `0`:
- *    1. Call `CREATE_QUEUING_PORT()` with the arguments
- *       `self->state.port_name`, `self->state.port_max_message_size`,
- *       `self->state.q_port_max_nb_messages`, `self->state.port_direction`,
- *       `FIFO`, the address of `self->state.port_id` and the address of `ret`.
+ * 1. If @p{self->state.is_queuing_port} is not equal to @p 0:
+ *    1. Call @p CREATE_QUEUING_PORT() with the arguments
+ *       @p{self->state.port_name}, @p{self->state.port_max_message_size},
+ *       @p{self->state.q_port_max_nb_messages}, @p{self->state.port_direction},
+ *       @p{FIFO}, the address of @p{self->state.port_id} and the address of
+ *       @p ret.
  * 2. Otherwise:
- *    1. Call `CREATE_SAMPLING_PORT()` with the arguments
- *       `self->state.port_name`, `self->state.port_max_message_size`,
- *       `self->state.port_direction`, `0`, the address of `self->state.port_id`
- *       and the address of `ret`.
+ *    1. Call @p CREATE_SAMPLING_PORT() with the arguments
+ *       @p{self->state.port_name}, @p{self->state.port_max_message_size},
+ *       @p{self->state.port_direction}, @p 0, the address of
+ *       @p{self->state.port_id} and the address of @p ret.
  *
  * @calls
- * - `CREATE_QUEUING_PORT()`
- * - `CREATE_SAMPLING_PORT()`
+ * - CREATE_QUEUING_PORT()
+ * - CREATE_SAMPLING_PORT()
  */
 void arinc_receiver_init(ARINC_RECEIVER *self)
 {
@@ -237,18 +246,18 @@ void arinc_receiver_init(ARINC_RECEIVER *self)
 }
 
 /**
- * @funcname `arinc_receive_message`
+ * @funcname arinc_receive_message
  *
  * @description
  * The handle operation of the component's in port: passes a message to the user
  * partition.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_RECEIVER *` | [in] The component. |
- * | `payload` | `const char *` | [in] The message. |
- * | `payload_size` | `size_t` | [in] Its length. |
+ * @table
+ * @row{self, ARINC_RECEIVER *, [in] The component.}
+ * @row{payload, const char *, [in] The message.}
+ * @row{payload_size, size_t, [in] Its length.}
+ * @endtable
  *
  * @return The result of the send (EOK on success).
  *
@@ -263,16 +272,16 @@ void arinc_receiver_init(ARINC_RECEIVER *self)
  * @llr
  *
  * @design
- * 1. If `self->state.is_queuing_port` is not equal to `0`:
- *    1. Call `send_msg_to_user_partition_queuing()` with the arguments `self`,
- *       `payload` and `payload_size`, and return its result.
+ * 1. If @p{self->state.is_queuing_port} is not equal to @p 0:
+ *    1. Call @p send_msg_to_user_partition_queuing() with the arguments
+ *       @p self, @p payload and @p payload_size, and return its result.
  * 2. Otherwise:
- *    1. Call `send_msg_to_user_partition_sampling()` with the arguments `self`,
- *       `payload` and `payload_size`, and return its result.
+ *    1. Call @p send_msg_to_user_partition_sampling() with the arguments
+ *       @p self, @p payload and @p payload_size, and return its result.
  *
  * @calls
- * - `send_msg_to_user_partition_queuing()`
- * - `send_msg_to_user_partition_sampling()`
+ * - send_msg_to_user_partition_queuing()
+ * - send_msg_to_user_partition_sampling()
  */
 ret_e arinc_receive_message(ARINC_RECEIVER *self, const char *payload,
     size_t payload_size)

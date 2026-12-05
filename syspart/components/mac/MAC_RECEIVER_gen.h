@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef MAC_RECEIVER_GEN_H
@@ -46,7 +50,7 @@
     #include <interfaces/message_handler_gen.h>
 
 /**
- * @typename `MAC_RECEIVER_state`
+ * @typename MAC_RECEIVER_state
  *
  * @description
  * The state of an instance of the MAC_RECEIVER component
@@ -59,7 +63,7 @@ typedef struct {
 }MAC_RECEIVER_state;
 
 /**
- * @typename `MAC_RECEIVER`
+ * @typename MAC_RECEIVER
  *
  * @description
  * An instance of the MAC_RECEIVER component: its state and its
@@ -92,7 +96,7 @@ typedef struct {
 } MAC_RECEIVER;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e mac_receive(
           MAC_RECEIVER *self, const char * arg1, size_t arg2);
@@ -115,7 +119,7 @@ typedef struct {
  */
 void __MAC_RECEIVER_init__(MAC_RECEIVER *self);
 void __MAC_RECEIVER_activity__(MAC_RECEIVER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

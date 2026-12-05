@@ -18,6 +18,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -34,41 +40,41 @@
 #include "time_internal.h"
 
 /**
- * @funcname `localtime_r`
+ * @funcname localtime_r
  *
  * @description
  * Converts a calendar time to a broken-down local time (POSIX): gmtime_r() of a
  * "fake" time, whose UTC is the local time.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer` | `const time_t *` | [in] The calendar time. |
- * | `timeptr` | `struct tm *` | [out] Where the broken-down time is stored. |
+ * @table
+ * @row{timer, const time_t *, [in] The calendar time.}
+ * @row{timeptr, struct tm *, [out] Where the broken-down time is stored.}
+ * @endtable
  *
  * @return timeptr.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timezone` | `long` | The difference between UTC and local time, in seconds |
+ * @table
+ * @row{timezone, long, The difference between UTC and local time, in seconds}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `local_timer` | `time_t` | The fake time |
+ * @table
+ * @row{local_timer, time_t, The fake time}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `local_timer` to `*timer - timezone`.
- * 2. Call `gmtime_r()` with the arguments the address of `local_timer` and
- *    `timeptr`, and return its result.
+ * 1. Set @p local_timer to @p{*timer - timezone}.
+ * 2. Call @p gmtime_r() with the arguments the address of @p local_timer and
+ *    @p timeptr, and return its result.
  *
  * @calls
- * - `gmtime_r()`
+ * - gmtime_r()
  */
 struct tm *localtime_r(const time_t *timer, struct tm* timeptr)
 {
@@ -79,22 +85,22 @@ struct tm *localtime_r(const time_t *timer, struct tm* timeptr)
 }
 
 /**
- * @funcname `localtime`
+ * @funcname localtime
  *
  * @description
  * Converts a calendar time to a broken-down local time (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer` | `const time_t *` | [in] The calendar time. |
+ * @table
+ * @row{timer, const time_t *, [in] The calendar time.}
+ * @endtable
  *
  * @return The broken-down time (a static one).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `global_tm` | `struct tm` | The broken-down time of gmtime() and localtime() |
+ * @table
+ * @row{global_tm, struct tm, The broken-down time of gmtime() and localtime()}
+ * @endtable
  *
  * @locals
  * None.
@@ -104,11 +110,11 @@ struct tm *localtime_r(const time_t *timer, struct tm* timeptr)
  * @llr
  *
  * @design
- * 1. Call `localtime_r()` with the arguments `timer` and the address of
- *    `global_tm`, and return its result.
+ * 1. Call @p localtime_r() with the arguments @p timer and the address of
+ *    @p global_tm, and return its result.
  *
  * @calls
- * - `localtime_r()`
+ * - localtime_r()
  */
 struct tm *localtime(const time_t *timer)
 {

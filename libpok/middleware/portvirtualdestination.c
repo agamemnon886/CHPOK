@@ -23,6 +23,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the design of
  * pok_port_virtual_destination() is None.: it is compiled only with
  * POK_NEEDS_PORTS_VIRTUAL, which no configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -44,17 +49,17 @@
 #include <middleware/port.h>
 
 /**
- * @funcname `pok_port_virtual_destination`
+ * @funcname pok_port_virtual_destination
  *
  * @description
  * Returns a destination of a virtual port (a syscall).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `id` | `const pok_port_id_t` | [in] The port. |
- * | `n` | `uint32_t` | [in] The number of the destination. |
- * | `result` | `uint32_t *` | [out] Where it is stored. |
+ * @table
+ * @row{id, const pok_port_id_t, [in] The port.}
+ * @row{n, uint32_t, [in] The number of the destination.}
+ * @row{result, uint32_t *, [out] Where it is stored.}
+ * @endtable
  *
  * @return The result of the syscall.
  *

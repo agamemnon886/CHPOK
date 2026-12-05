@@ -19,6 +19,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -33,13 +36,13 @@
 #include <libc.h>
 #include <types.h>
 
-/** \cond */
+/** @prototypes */
 void pok_instrumentation_task_archi (const uint32_t id);
 
 void pok_instrumentation_partition_archi (const uint8_t id);
 
 void pok_instrumentation_running_task (const uint32_t id);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_NEEDS_INSTRUMENTATION */
 

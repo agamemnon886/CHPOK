@@ -21,6 +21,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /*
@@ -37,7 +44,7 @@
 #include <stdarg.h>
 
 /**
- * @macroname `BUFSIZ`
+ * @macroname BUFSIZ
  *
  * @description
  * Buffer size use by setbuf(). (Not, that function itself is not accessible).
@@ -45,7 +52,7 @@
 #define BUFSIZ 128U
 
 /**
- * @macroname `_IOFBF`
+ * @macroname _IOFBF
  *
  * @description
  * Input/output is fully buffered.
@@ -53,7 +60,7 @@
 #define _IOFBF 1
 
 /**
- * @macroname `_IOLBF`
+ * @macroname _IOLBF
  *
  * @description
  * Input/output is line-buffered.
@@ -61,7 +68,7 @@
 #define _IOLBF 2
 
 /**
- * @macroname `_IONBF`
+ * @macroname _IONBF
  *
  * @description
  * Input/output is not buffered at all.
@@ -69,7 +76,7 @@
 #define _IONBF 3
 
 /**
- * @macroname `EOF`
+ * @macroname EOF
  *
  * @description
  * The end of a file, or an error (a negative int).
@@ -83,14 +90,14 @@ extern FILE* stdout;
 extern FILE* stdin;
 
 /**
- * @typename `fpos_t`
+ * @typename fpos_t
  *
  * @description
  * A position in a file.
  */
 typedef size_t fpos_t;
 
-/** \cond */
+/** @prototypes */
 int printf(const char * format, ...)
     __attribute__ ((format(printf, 1, 2)));
 int vprintf(const char * format, va_list arg)
@@ -103,6 +110,6 @@ int vsnprintf(char * s, size_t n, const char * format, va_list arg)
 
 int putchar(int c);
 int puts(const char *s);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* __LIBJET_STDIO_H_ */

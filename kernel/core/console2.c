@@ -28,6 +28,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -45,7 +51,7 @@
 
 
 /**
- * @funcname `getchar2`
+ * @funcname getchar2
  *
  * @description
  * Waits for the next character of the debug console and returns it.
@@ -59,31 +65,26 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONSOLE2_GETCHAR2_01}: `getchar2()` shall wait for the next
+ * - @hlrid{HLRQ_CONSOLE2_GETCHAR2_01}: @p getchar2() shall wait for the next
  *   character of the debug console and give it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_009}
- *   - \srqref{SRQ_JET_DBG_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONSOLE2_GETCHAR2_01}
+ *   @traced_from{SRQ_JET_CONS_009, SRQ_JET_DBG_001}
+ *   @traces_to{LLRQ_CONSOLE2_GETCHAR2_01}
  *
  * @llr
- * - \llrid{LLRQ_CONSOLE2_GETCHAR2_01}: `getchar2()` shall call
- *   `data_to_read_1()` until it returns a value other than 0, and then return
- *   the result of `read_serial_1()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE2_GETCHAR2_01}
+ * - @llrid{LLRQ_CONSOLE2_GETCHAR2_01}: @p getchar2() shall call
+ *   @p data_to_read_1() until it returns a value other than 0, and then return
+ *   the result of @p read_serial_1().
+ *   @traced_from{HLRQ_CONSOLE2_GETCHAR2_01}
  *
  * @design
- * 1. While `data_to_read_1()` is equal to `0`:
- *    \llrref{LLRQ_CONSOLE2_GETCHAR2_01}
- * 2. Call `read_serial_1()`, and return its result.
- *    \llrref{LLRQ_CONSOLE2_GETCHAR2_01}
+ * 1. While @p data_to_read_1() is equal to @p 0:
+ *    @llrref{LLRQ_CONSOLE2_GETCHAR2_01}
+ * 2. Call @p read_serial_1(), and return its result.
+ *    @llrref{LLRQ_CONSOLE2_GETCHAR2_01}
  *
  * @calls
- * - `data_to_read_1()`
- * - `read_serial_1()`
+ * - data_to_read_1()
+ * - read_serial_1()
  */
 int32_t
 getchar2(void)

@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -59,16 +64,16 @@
 #include <libm.h>
 
 /**
- * @funcname `roundf`
+ * @funcname roundf
  *
  * @description
  * Computes x rounded to the nearest integer, halfway cases away from 0, in
  * float (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -76,35 +81,35 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int` | A temporary of the computation |
- * | `t` | `float` | A temporary of the computation |
+ * @table
+ * @row{i, int, A temporary of the computation}
+ * @row{t, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `fpclassify(x)`.
- * 2. If `i` is equal to `FP_INFINITE` or `i` is equal to `FP_NAN`:
- *    1. Return `(x)`.
- * 3. If `x` is greater than or equal to `0.0`:
- *    1. Call `floorf()` with the argument `x`, and store the result in `t`.
- *    2. If `x - t` is greater than or equal to `0.5`:
- *       1. Add `1.0` to `t`.
- *    3. Return `(t)`.
+ * 1. Set @p i to @p{fpclassify(x)}.
+ * 2. If @p i is equal to @p{FP_INFINITE} or @p i is equal to @p{FP_NAN}:
+ *    1. Return @p{(x)}.
+ * 3. If @p x is greater than or equal to @p{0.0}:
+ *    1. Call @p floorf() with the argument @p x, and store the result in @p t.
+ *    2. If @p{x - t} is greater than or equal to @p{0.5}:
+ *       1. Add @p{1.0} to @p t.
+ *    3. Return @p{(t)}.
  * 4. Otherwise:
- *    1. Set `x` to `-x`.
- *    2. Call `floorf()` with the argument `x`, and store the result in `t`.
- *    3. If `x - t` is greater than or equal to `0.5`:
- *       1. Add `1.0` to `t`.
- *    4. Return `-t`.
+ *    1. Set @p x to @p{-x}.
+ *    2. Call @p floorf() with the argument @p x, and store the result in @p t.
+ *    3. If @p{x - t} is greater than or equal to @p{0.5}:
+ *       1. Add @p{1.0} to @p t.
+ *    4. Return @p{-t}.
  *
  * @calls
- * - `__fpclassifyf()`
- * - `__fpclassifyd()`
- * - `floorf()`
+ * - @p{__fpclassifyf()}
+ * - @p{__fpclassifyd()}
+ * - floorf()
  */
 float
 roundf(float x)

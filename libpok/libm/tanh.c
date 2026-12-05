@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -72,63 +77,63 @@
 static const double one=1.0, two=2.0, tiny = 1.0e-300;
 
 /**
- * @funcname `tanh`
+ * @funcname tanh
  *
  * @description
  * Computes the hyperbolic tangent of x (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const double` | A constant of the algorithm |
- * | `tiny` | `const double` | A constant of the algorithm |
- * | `two` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{one, const double, A constant of the algorithm}
+ * @row{tiny, const double, A constant of the algorithm}
+ * @row{two, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ix` | `int32_t` | The high word of x without the sign bit |
- * | `jx` | `int32_t` | The high word of x |
- * | `t` | `double` | A temporary of the computation |
- * | `z` | `double` | A temporary of the computation |
+ * @table
+ * @row{ix, int32_t, The high word of x without the sign bit}
+ * @row{jx, int32_t, The high word of x}
+ * @row{t, double, A temporary of the computation}
+ * @row{z, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `jx` and `x`.
- * 2. Set `ix` to `jx&0x7fffffff`.
- * 3. If `ix` is greater than or equal to `0x7ff00000`:
- *    1. If `jx` is greater than or equal to `0`:
- *       1. Return `one/x+one`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p jx and @p x.
+ * 2. Set @p ix to @p{jx&0x7fffffff}.
+ * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
+ *    1. If @p jx is greater than or equal to @p 0:
+ *       1. Return @p{one/x+one}.
  *    2. Otherwise:
- *       1. Return `one/x-one`.
- * 4. If `ix` is less than `0x40360000`:
- *    1. If `ix` is less than `0x3c800000`:
- *       1. Return `x*(one+x)`.
- *    2. If `ix` is greater than or equal to `0x3ff00000`:
- *       1. Call `expm1()` with the argument `two*fabs(x)`, and store the result
- *          in `t`.
- *       2. Set `z` to `one - two/(t+two)`.
+ *       1. Return @p{one/x-one}.
+ * 4. If @p ix is less than @p{0x40360000}:
+ *    1. If @p ix is less than @p{0x3c800000}:
+ *       1. Return @p{x*(one+x)}.
+ *    2. If @p ix is greater than or equal to @p{0x3ff00000}:
+ *       1. Call @p expm1() with the argument @p{two*fabs(x)}, and store the
+ *          result in @p t.
+ *       2. Set @p z to @p{one - two/(t+two)}.
  *    3. Otherwise:
- *       1. Call `expm1()` with the argument `-two*fabs(x)`, and store the
- *          result in `t`.
- *       2. Set `z` to `-t/(t+two)`.
+ *       1. Call @p expm1() with the argument @p{-two*fabs(x)}, and store the
+ *          result in @p t.
+ *       2. Set @p z to @p{-t/(t+two)}.
  * 5. Otherwise:
- *    1. Set `z` to `one - tiny`.
- * 6. Return `z` if `jx` is greater than or equal to `0`, otherwise `-z`.
+ *    1. Set @p z to @p{one - tiny}.
+ * 6. Return @p z if @p jx is greater than or equal to @p 0, otherwise @p{-z}.
  *
  * @calls
- * - `expm1()`
- * - `fabs()`
+ * - expm1()
+ * - fabs()
  */
 double
 tanh(double x)

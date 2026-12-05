@@ -43,6 +43,12 @@
  * kernel/arch/arm64/sysreg.h (the CPU support packages are in kernel/csps);
  * moved from kernel/csps/arm64/sysreg.h, because the hypervisor uses it too;
  * write_sysreg() tells the compiler that the write may change memory.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_ARM64_SYSREG_H
@@ -52,15 +58,14 @@
 #include <stdint.h>
 
 /**
- * @macroname `read_sysreg`
+ * @macroname read_sysreg
  *
  * @description
  * Reads a system register: its value (uint64_t).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `reg` | The name of the register (e.g. daif). |
+ * @params_macro
+ * @row{reg, @d{The name of the register (e.g. daif).}}
+ * @endtable
  */
 /*
  * MISRA C:2025 Dir 1.2 and Dir 4.3 deviation (this header): system registers
@@ -76,16 +81,15 @@
 })
 
 /**
- * @macroname `write_sysreg`
+ * @macroname write_sysreg
  *
  * @description
  * Writes a system register.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `reg` | The name of the register. |
- * | `val` | The value written. |
+ * @params_macro
+ * @row{reg, @d{The name of the register.}}
+ * @row{val, @d{The value written.}}
+ * @endtable
  */
 #define write_sysreg(reg, val) do {                         \
     uint64_t sysreg_val = (uint64_t)(val);                  \
@@ -103,7 +107,7 @@ static inline void isb(void)
 }
 
 /**
- * @macroname `DAIF_I`
+ * @macroname DAIF_I
  *
  * @description
  * DAIF.I: IRQs are masked.

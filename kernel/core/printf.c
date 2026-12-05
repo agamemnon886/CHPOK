@@ -61,6 +61,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -99,73 +105,66 @@
  */
 
 /**
- * @funcname `buf_flush`
+ * @funcname buf_flush
  *
  * @description
  * Writes the buffered characters of printf() to the main console, with
  * interrupts disabled (so that messages don't mix), and empties the buffer.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `file` | `s_file_t *` | [in,out] The buffer. |
+ * @table
+ * @row{file, s_file_t *, [in,out] The buffer.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `need_critical_section` | `pok_bool_t` | Whether interrupts were enabled |
+ * @table
+ * @row{need_critical_section, pok_bool_t, Whether interrupts were enabled}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_BUF_FLUSH_01}: `buf_flush()` shall write the buffered
+ * - @hlrid{HLRQ_PRINTF_BUF_FLUSH_01}: @p buf_flush() shall write the buffered
  *   text of the formatted output to the main console with interrupts disabled,
  *   and empty the buffer.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_BUF_FLUSH_01}
- *   - \llrref{LLRQ_PRINTF_BUF_FLUSH_02}
- *   - \llrref{LLRQ_PRINTF_BUF_FLUSH_03}
+ *   @traced_from{SRQ_JET_CONS_002}
+ *   @traces_to{LLRQ_PRINTF_BUF_FLUSH_01, LLRQ_PRINTF_BUF_FLUSH_02,
+ *     LLRQ_PRINTF_BUF_FLUSH_03}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_BUF_FLUSH_01}: If `ja_preempt_enabled()` returns true,
- *   `buf_flush()` shall call `ja_preempt_disable()` before `pok_cons_write()`
- *   and `ja_preempt_enable()` after it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_BUF_FLUSH_01}
- * - \llrid{LLRQ_PRINTF_BUF_FLUSH_02}: If `ja_preempt_enabled()` returns false,
- *   `buf_flush()` shall call neither `ja_preempt_disable()` nor
- *   `ja_preempt_enable()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_BUF_FLUSH_01}
- * - \llrid{LLRQ_PRINTF_BUF_FLUSH_03}: `buf_flush()` shall call
- *   `pok_cons_write()` once with `buff` and `pos` of `file`, and then set `pos`
- *   of `file` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_BUF_FLUSH_01}
+ * - @llrid{LLRQ_PRINTF_BUF_FLUSH_01}: If @p ja_preempt_enabled() returns true,
+ *   @p buf_flush() shall call @p ja_preempt_disable() before
+ *   @p pok_cons_write() and @p ja_preempt_enable() after it.
+ *   @traced_from{HLRQ_PRINTF_BUF_FLUSH_01}
+ * - @llrid{LLRQ_PRINTF_BUF_FLUSH_02}: If @p ja_preempt_enabled() returns false,
+ *   @p buf_flush() shall call neither @p ja_preempt_disable() nor
+ *   @p ja_preempt_enable().
+ *   @traced_from{HLRQ_PRINTF_BUF_FLUSH_01}
+ * - @llrid{LLRQ_PRINTF_BUF_FLUSH_03}: @p buf_flush() shall call
+ *   @p pok_cons_write() once with @p buff and @p pos of @p file, and then set
+ *   @p pos of @p file to 0.
+ *   @traced_from{HLRQ_PRINTF_BUF_FLUSH_01}
  *
  * @design
- * 1. Call `ja_preempt_enabled()`, and store the result in
- *    `need_critical_section`. \llrref{LLRQ_PRINTF_BUF_FLUSH_01},
- *    \llrref{LLRQ_PRINTF_BUF_FLUSH_02}
- * 2. If `need_critical_section` is true: \llrref{LLRQ_PRINTF_BUF_FLUSH_01},
- *    \llrref{LLRQ_PRINTF_BUF_FLUSH_02}
- *    1. Call `ja_preempt_disable()`. \llrref{LLRQ_PRINTF_BUF_FLUSH_01}
- * 3. Call `pok_cons_write()` with the arguments `file->buff` and `file->pos`.
- *    \llrref{LLRQ_PRINTF_BUF_FLUSH_03}
- * 4. If `need_critical_section` is true: \llrref{LLRQ_PRINTF_BUF_FLUSH_01},
- *    \llrref{LLRQ_PRINTF_BUF_FLUSH_02}
- *    1. Call `ja_preempt_enable()`. \llrref{LLRQ_PRINTF_BUF_FLUSH_01}
- * 5. Set `file->pos` to `0U`. \llrref{LLRQ_PRINTF_BUF_FLUSH_03}
+ * 1. Call @p ja_preempt_enabled(), and store the result in
+ *    @p need_critical_section. @llrref{LLRQ_PRINTF_BUF_FLUSH_01},
+ *    @llrref{LLRQ_PRINTF_BUF_FLUSH_02}
+ * 2. If @p need_critical_section is true: @llrref{LLRQ_PRINTF_BUF_FLUSH_01},
+ *    @llrref{LLRQ_PRINTF_BUF_FLUSH_02}
+ *    1. Call @p ja_preempt_disable(). @llrref{LLRQ_PRINTF_BUF_FLUSH_01}
+ * 3. Call @p pok_cons_write() with the arguments @p{file->buff} and
+ *    @p{file->pos}. @llrref{LLRQ_PRINTF_BUF_FLUSH_03}
+ * 4. If @p need_critical_section is true: @llrref{LLRQ_PRINTF_BUF_FLUSH_01},
+ *    @llrref{LLRQ_PRINTF_BUF_FLUSH_02}
+ *    1. Call @p ja_preempt_enable(). @llrref{LLRQ_PRINTF_BUF_FLUSH_01}
+ * 5. Set @p{file->pos} to @p{0U}. @llrref{LLRQ_PRINTF_BUF_FLUSH_03}
  *
  * @calls
- * - `ja_preempt_enabled()`
- * - `ja_preempt_disable()`
- * - `pok_cons_write()`
- * - `ja_preempt_enable()`
+ * - ja_preempt_enabled()
+ * - ja_preempt_disable()
+ * - pok_cons_write()
+ * - ja_preempt_enable()
  */
 static void buf_flush(s_file_t *file)
 {
@@ -188,7 +187,7 @@ static void buf_flush(s_file_t *file)
 }
 
 /**
- * @funcname `init_buffered_output`
+ * @funcname init_buffered_output
  *
  * @description
  * Returns the empty output buffer of printf().
@@ -199,28 +198,24 @@ static void buf_flush(s_file_t *file)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `res` | `static s_file_t` | The buffer |
+ * @table
+ * @row{res, static s_file_t, The buffer}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}: `init_buffered_output()` shall
- *   give an empty output buffer for the formatted output.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
+ * - @hlrid{HLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}: @p init_buffered_output()
+ *   shall give an empty output buffer for the formatted output.
+ *   @traced_from{SRQ_JET_CONS_002}
+ *   @traces_to{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}: `init_buffered_output()` shall
- *   set the position of its static buffer to 0 and return its address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
+ * - @llrid{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}: @p init_buffered_output()
+ *   shall set the position of its static buffer to 0 and return its address.
+ *   @traced_from{HLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
  *
  * @design
- * 1. Set `res.pos` to `0U`. \llrref{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
- * 2. Return the address of `res`. \llrref{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
+ * 1. Set @p res.pos to @p{0U}. @llrref{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
+ * 2. Return the address of @p res. @llrref{LLRQ_PRINTF_INIT_BUFFERED_OUTPUT_01}
  *
  * @calls
  * None.
@@ -234,55 +229,50 @@ static s_file_t* init_buffered_output(void)
 }
 
 /**
- * @funcname `buf_putc`
+ * @funcname buf_putc
  *
  * @description
  * The character output of printf(): adds a character to the buffer, writing the
  * buffer out when it is full.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | [in] The character. |
- * | `out` | `void *` | [in,out] The buffer. |
+ * @table
+ * @row{c, char, [in] The character.}
+ * @row{out, void *, [in,out] The buffer.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `file` | `s_file_t *` | The buffer |
+ * @table
+ * @row{file, s_file_t *, The buffer}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_BUF_PUTC_01}: `buf_putc()` shall add a character of the
+ * - @hlrid{HLRQ_PRINTF_BUF_PUTC_01}: @p buf_putc() shall add a character of the
  *   formatted output to the buffer, and write the buffer out when it is full.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_BUF_PUTC_01}
- *   - \llrref{LLRQ_PRINTF_BUF_PUTC_02}
+ *   @traced_from{SRQ_JET_CONS_002}
+ *   @traces_to{LLRQ_PRINTF_BUF_PUTC_01, LLRQ_PRINTF_BUF_PUTC_02}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_BUF_PUTC_01}: `buf_putc()` shall store `c` at
- *   `buff[pos]` of the output that `out` points to and increment its `pos`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_BUF_PUTC_01}
- * - \llrid{LLRQ_PRINTF_BUF_PUTC_02}: If and only if `pos` is then `BUF_SIZE`,
- *   `buf_putc()` shall call `buf_flush()` once with the output.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_BUF_PUTC_01}
+ * - @llrid{LLRQ_PRINTF_BUF_PUTC_01}: @p buf_putc() shall store @p c at
+ *   @p{buff[pos]} of the output that @p out points to and increment its @p pos.
+ *   @traced_from{HLRQ_PRINTF_BUF_PUTC_01}
+ * - @llrid{LLRQ_PRINTF_BUF_PUTC_02}: If and only if @p pos is then
+ *   @p{BUF_SIZE}, @p buf_putc() shall call @p buf_flush() once with the output.
+ *   @traced_from{HLRQ_PRINTF_BUF_PUTC_01}
  *
  * @design
- * 1. Set `file` to `out`. \llrref{LLRQ_PRINTF_BUF_PUTC_01}
- * 2. Set `file->buff[file->pos]` to `c`. \llrref{LLRQ_PRINTF_BUF_PUTC_01}
- * 3. Increment `file->pos`. \llrref{LLRQ_PRINTF_BUF_PUTC_01}
- * 4. If `file->pos` is equal to `BUF_SIZE`: \llrref{LLRQ_PRINTF_BUF_PUTC_02}
- *    1. Call `buf_flush()` with the argument `file`.
+ * 1. Set @p file to @p out. @llrref{LLRQ_PRINTF_BUF_PUTC_01}
+ * 2. Set @p{file->buff[file->pos]} to @p c. @llrref{LLRQ_PRINTF_BUF_PUTC_01}
+ * 3. Increment @p{file->pos}. @llrref{LLRQ_PRINTF_BUF_PUTC_01}
+ * 4. If @p{file->pos} is equal to @p{BUF_SIZE}:
+ *    @llrref{LLRQ_PRINTF_BUF_PUTC_02}
+ *    1. Call @p buf_flush() with the argument @p file.
  *
  * @calls
- * - `buf_flush()`
+ * - buf_flush()
  */
 static void buf_putc(char c, void *out)
 {
@@ -297,56 +287,50 @@ static void buf_putc(char c, void *out)
 }
 
 /**
- * @funcname `sprintf_putc`
+ * @funcname sprintf_putc
  *
  * @description
  * The character output of snprintf(): adds a character to the destination, if
  * there is room (one byte stays for the NUL).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | [in] The character. |
- * | `out` | `void *` | [in,out] The destination and its size. |
+ * @table
+ * @row{c, char, [in] The character.}
+ * @row{out, void *, [in,out] The destination and its size.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `out_s` | `s_sprintf_t *` | The destination |
+ * @table
+ * @row{out_s, s_sprintf_t *, The destination}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_SPRINTF_PUTC_01}: `sprintf_putc()` shall add a character
- *   of the formatted output to the destination buffer only while it has room
- *   for it and the final NUL.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_SPRINTF_PUTC_01}
- *   - \llrref{LLRQ_PRINTF_SPRINTF_PUTC_02}
+ * - @hlrid{HLRQ_PRINTF_SPRINTF_PUTC_01}: @p sprintf_putc() shall add a
+ *   character of the formatted output to the destination buffer only while it
+ *   has room for it and the final NUL.
+ *   @traced_from{SRQ_JET_LIB_002}
+ *   @traces_to{LLRQ_PRINTF_SPRINTF_PUTC_01, LLRQ_PRINTF_SPRINTF_PUTC_02}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_SPRINTF_PUTC_01}: If `written` plus 1 is less than
- *   `size` of the output that `out` points to, `sprintf_putc()` shall store `c`
- *   at `ptr[written]` and increment `written`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_SPRINTF_PUTC_01}
- * - \llrid{LLRQ_PRINTF_SPRINTF_PUTC_02}: If `written` plus 1 is not less than
- *   `size`, `sprintf_putc()` shall leave the output as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_SPRINTF_PUTC_01}
+ * - @llrid{LLRQ_PRINTF_SPRINTF_PUTC_01}: If @p written plus 1 is less than
+ *   @p size of the output that @p out points to, @p sprintf_putc() shall store
+ *   @p c at @p{ptr[written]} and increment @p written.
+ *   @traced_from{HLRQ_PRINTF_SPRINTF_PUTC_01}
+ * - @llrid{LLRQ_PRINTF_SPRINTF_PUTC_02}: If @p written plus 1 is not less than
+ *   @p size, @p sprintf_putc() shall leave the output as it is.
+ *   @traced_from{HLRQ_PRINTF_SPRINTF_PUTC_01}
  *
  * @design
- * 1. Set `out_s` to `out`. \llrref{LLRQ_PRINTF_SPRINTF_PUTC_01},
- *    \llrref{LLRQ_PRINTF_SPRINTF_PUTC_02}
- * 2. If `(out_s->written + 1U)` is less than `out_s->size`:
- *    \llrref{LLRQ_PRINTF_SPRINTF_PUTC_01}, \llrref{LLRQ_PRINTF_SPRINTF_PUTC_02}
- *    1. Set `out_s->ptr[out_s->written]` to `c`.
- *       \llrref{LLRQ_PRINTF_SPRINTF_PUTC_01}
- *    2. Increment `out_s->written`. \llrref{LLRQ_PRINTF_SPRINTF_PUTC_01}
+ * 1. Set @p out_s to @p out. @llrref{LLRQ_PRINTF_SPRINTF_PUTC_01},
+ *    @llrref{LLRQ_PRINTF_SPRINTF_PUTC_02}
+ * 2. If @p{(out_s->written + 1U)} is less than @p{out_s->size}:
+ *    @llrref{LLRQ_PRINTF_SPRINTF_PUTC_01}, @llrref{LLRQ_PRINTF_SPRINTF_PUTC_02}
+ *    1. Set @p{out_s->ptr[out_s->written]} to @p c.
+ *       @llrref{LLRQ_PRINTF_SPRINTF_PUTC_01}
+ *    2. Increment @p{out_s->written}. @llrref{LLRQ_PRINTF_SPRINTF_PUTC_01}
  *
  * @calls
  * None.
@@ -363,15 +347,15 @@ static void sprintf_putc(char c, void *out)
 }
 
 /**
- * @funcname `close_buffered_output`
+ * @funcname close_buffered_output
  *
  * @description
  * Writes out what remains in the buffer of printf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `file` | `s_file_t *` | [in,out] The buffer. |
+ * @table
+ * @row{file, s_file_t *, [in,out] The buffer.}
+ * @endtable
  *
  * @globals
  * None.
@@ -380,26 +364,22 @@ static void sprintf_putc(char c, void *out)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}: `close_buffered_output()`
+ * - @hlrid{HLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}: @p close_buffered_output()
  *   shall write out the rest of the buffered formatted output.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}
+ *   @traced_from{SRQ_JET_CONS_002}
+ *   @traces_to{LLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}: `close_buffered_output()`
- *   shall call `buf_flush()` for the buffer.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}
+ * - @llrid{LLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}: @p close_buffered_output()
+ *   shall call @p buf_flush() for the buffer.
+ *   @traced_from{HLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}
  *
  * @design
- * 1. Call `buf_flush()` with the argument `file`.
- *    \llrref{LLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}
+ * 1. Call @p buf_flush() with the argument @p file.
+ *    @llrref{LLRQ_PRINTF_CLOSE_BUFFERED_OUTPUT_01}
  *
  * @calls
- * - `buf_flush()`
+ * - buf_flush()
  */
 static void close_buffered_output(s_file_t *file)
 {
@@ -408,17 +388,17 @@ static void close_buffered_output(s_file_t *file)
 
 
 /**
- * @funcname `printf`
+ * @funcname printf
  *
  * @description
  * Formatted output to the main console (C standard, with the conversions of
  * jet_format()), written as one message with preemption disabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `format` | `const char *` | [in] The format. |
- * | `...` | `...` | [in] The arguments of the conversions. |
+ * @table
+ * @row{format, const char *, [in] The format.}
+ * @row{..., ..., [in] The arguments of the conversions.}
+ * @endtable
  *
  * @return 0.
  *
@@ -426,62 +406,56 @@ static void close_buffered_output(s_file_t *file)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `args` | `va_list` | The variable arguments |
- * | `out_file` | `s_file_t *` | The output buffer |
- * | `preempt_enabled` | `pok_bool_t` | Whether preemption was enabled |
+ * @table
+ * @row{args, va_list, The variable arguments}
+ * @row{out_file, s_file_t *, The output buffer}
+ * @row{preempt_enabled, pok_bool_t, Whether preemption was enabled}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_PRINTF_01}: `printf()` shall write formatted text, with
+ * - @hlrid{HLRQ_PRINTF_PRINTF_01}: @p printf() shall write formatted text, with
  *   the conversions of the shared formatter, to the main console as one
  *   message, with preemption disabled while it is formatted and written, and
  *   return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_002}
- *   - \srqref{SRQ_JET_LIB_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_PRINTF_01}
- *   - \llrref{LLRQ_PRINTF_PRINTF_02}
+ *   @traced_from{SRQ_JET_CONS_002, SRQ_JET_LIB_002}
+ *   @traces_to{LLRQ_PRINTF_PRINTF_01, LLRQ_PRINTF_PRINTF_02}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_PRINTF_01}: `printf()` shall call
- *   `ja_preempt_disable()`, then `jet_format()` with `buf_putc`, the result of
- *   `init_buffered_output()`, `format` and the list of the arguments that
- *   follow it, then `close_buffered_output()` with that output, and return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_PRINTF_01}
- * - \llrid{LLRQ_PRINTF_PRINTF_02}: `printf()` shall call `ja_preempt_enable()`
- *   at the end if and only if `ja_preempt_enabled()` returned true at entry.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_PRINTF_01}
+ * - @llrid{LLRQ_PRINTF_PRINTF_01}: @p printf() shall call
+ *   @p ja_preempt_disable(), then @p jet_format() with @p{buf_putc}, the result
+ *   of @p init_buffered_output(), @p format and the list of the arguments that
+ *   follow it, then @p close_buffered_output() with that output, and return 0.
+ *   @traced_from{HLRQ_PRINTF_PRINTF_01}
+ * - @llrid{LLRQ_PRINTF_PRINTF_02}: @p printf() shall call
+ *   @p ja_preempt_enable() at the end if and only if @p ja_preempt_enabled()
+ *   returned true at entry.
+ *   @traced_from{HLRQ_PRINTF_PRINTF_01}
  *
  * @design
- * 1. Call `ja_preempt_enabled()`, and store the result in `preempt_enabled`.
- *    \llrref{LLRQ_PRINTF_PRINTF_02}
- * 2. Call `ja_preempt_disable()`. \llrref{LLRQ_PRINTF_PRINTF_01}
- * 3. Call `init_buffered_output()`, and store the result in `out_file`.
- *    \llrref{LLRQ_PRINTF_PRINTF_01}
- * 4. Use the macro `va_start()` with the arguments `args` and `format`.
- *    \llrref{LLRQ_PRINTF_PRINTF_01}
- * 5. Call `jet_format()` with the arguments `buf_putc`, `out_file`, `format`
- *    and the address of `args`. \llrref{LLRQ_PRINTF_PRINTF_01}
- * 6. Use the macro `va_end()` with the argument `args`.
- *    \llrref{LLRQ_PRINTF_PRINTF_01}
- * 7. Call `close_buffered_output()` with the argument `out_file`.
- *    \llrref{LLRQ_PRINTF_PRINTF_01}
- * 8. If `preempt_enabled` is true: \llrref{LLRQ_PRINTF_PRINTF_02}
- *    1. Call `ja_preempt_enable()`.
- * 9. Return `0`. \llrref{LLRQ_PRINTF_PRINTF_01}
+ * 1. Call @p ja_preempt_enabled(), and store the result in @p preempt_enabled.
+ *    @llrref{LLRQ_PRINTF_PRINTF_02}
+ * 2. Call @p ja_preempt_disable(). @llrref{LLRQ_PRINTF_PRINTF_01}
+ * 3. Call @p init_buffered_output(), and store the result in @p out_file.
+ *    @llrref{LLRQ_PRINTF_PRINTF_01}
+ * 4. Use the macro @p va_start() with the arguments @p args and @p format.
+ *    @llrref{LLRQ_PRINTF_PRINTF_01}
+ * 5. Call @p jet_format() with the arguments @p{buf_putc}, @p out_file,
+ *    @p format and the address of @p args. @llrref{LLRQ_PRINTF_PRINTF_01}
+ * 6. Use the macro @p va_end() with the argument @p args.
+ *    @llrref{LLRQ_PRINTF_PRINTF_01}
+ * 7. Call @p close_buffered_output() with the argument @p out_file.
+ *    @llrref{LLRQ_PRINTF_PRINTF_01}
+ * 8. If @p preempt_enabled is true: @llrref{LLRQ_PRINTF_PRINTF_02}
+ *    1. Call @p ja_preempt_enable().
+ * 9. Return @p 0. @llrref{LLRQ_PRINTF_PRINTF_01}
  *
  * @calls
- * - `ja_preempt_enabled()`
- * - `ja_preempt_disable()`
- * - `init_buffered_output()`
- * - `jet_format()`
- * - `close_buffered_output()`
- * - `ja_preempt_enable()`
+ * - ja_preempt_enabled()
+ * - ja_preempt_disable()
+ * - init_buffered_output()
+ * - jet_format()
+ * - close_buffered_output()
+ * - ja_preempt_enable()
  */
 int printf(const char *format, ...)
 {
@@ -505,19 +479,19 @@ int printf(const char *format, ...)
 }
 
 /**
- * @funcname `snprintf`
+ * @funcname snprintf
  *
  * @description
  * Formatted output into a buffer of a size, NUL-terminated (C standard, with
  * the conversions of jet_format()); the output is cut to the size.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dst` | `char *` | [out] The buffer. |
- * | `size` | `size_t` | [in] Its size. |
- * | `format` | `const char *` | [in] The format. |
- * | `...` | `...` | [in] The arguments of the conversions. |
+ * @table
+ * @row{dst, char *, [out] The buffer.}
+ * @row{size, size_t, [in] Its size.}
+ * @row{format, const char *, [in] The format.}
+ * @row{..., ..., [in] The arguments of the conversions.}
+ * @endtable
  *
  * @return The number of characters written (without the NUL).
  *
@@ -525,57 +499,50 @@ int printf(const char *format, ...)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `args` | `va_list` | The variable arguments |
- * | `out` | `s_sprintf_t` | The buffer and what was written |
+ * @table
+ * @row{args, va_list, The variable arguments}
+ * @row{out, s_sprintf_t, The buffer and what was written}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_SNPRINTF_01}: `snprintf()` shall format text into a
+ * - @hlrid{HLRQ_PRINTF_SNPRINTF_01}: @p snprintf() shall format text into a
  *   buffer of a given size, cut to the size and terminated by a NUL, and give
  *   the number of characters written.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_SNPRINTF_01}
- *   - \llrref{LLRQ_PRINTF_SNPRINTF_02}
- *   - \llrref{LLRQ_PRINTF_SNPRINTF_03}
+ *   @traced_from{SRQ_JET_LIB_002}
+ *   @traces_to{LLRQ_PRINTF_SNPRINTF_01, LLRQ_PRINTF_SNPRINTF_02,
+ *     LLRQ_PRINTF_SNPRINTF_03}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_SNPRINTF_01}: `snprintf()` shall call `jet_format()`
- *   once with `sprintf_putc`, an output of `dst`, `size` and no characters
- *   written, `format` and the list of the arguments that follow it, and return
+ * - @llrid{LLRQ_PRINTF_SNPRINTF_01}: @p snprintf() shall call @p jet_format()
+ *   once with @p{sprintf_putc}, an output of @p dst, @p size and no characters
+ *   written, @p format and the list of the arguments that follow it, and return
  *   the number of characters written.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_SNPRINTF_01}
- * - \llrid{LLRQ_PRINTF_SNPRINTF_02}: If `size` is greater than 0, `snprintf()`
- *   shall store `'\0'` at `dst` after the characters written.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_SNPRINTF_01}
- * - \llrid{LLRQ_PRINTF_SNPRINTF_03}: If `size` is 0, `snprintf()` shall write
- *   nothing at `dst`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_SNPRINTF_01}
+ *   @traced_from{HLRQ_PRINTF_SNPRINTF_01}
+ * - @llrid{LLRQ_PRINTF_SNPRINTF_02}: If @p size is greater than 0,
+ *   @p snprintf() shall store @p{'\0'} at @p dst after the characters written.
+ *   @traced_from{HLRQ_PRINTF_SNPRINTF_01}
+ * - @llrid{LLRQ_PRINTF_SNPRINTF_03}: If @p size is 0, @p snprintf() shall write
+ *   nothing at @p dst.
+ *   @traced_from{HLRQ_PRINTF_SNPRINTF_01}
  *
  * @design
- * 1. Set `out.ptr` to `dst`. \llrref{LLRQ_PRINTF_SNPRINTF_01}
- * 2. Set `out.size` to `size`. \llrref{LLRQ_PRINTF_SNPRINTF_01}
- * 3. Set `out.written` to `0U`. \llrref{LLRQ_PRINTF_SNPRINTF_01}
- * 4. Use the macro `va_start()` with the arguments `args` and `format`.
- *    \llrref{LLRQ_PRINTF_SNPRINTF_01}
- * 5. Call `jet_format()` with the arguments `sprintf_putc`, the address of
- *    `out`, `format` and the address of `args`.
- *    \llrref{LLRQ_PRINTF_SNPRINTF_01}
- * 6. Use the macro `va_end()` with the argument `args`.
- *    \llrref{LLRQ_PRINTF_SNPRINTF_01}
- * 7. If `size` is greater than `0U`: \llrref{LLRQ_PRINTF_SNPRINTF_02},
- *    \llrref{LLRQ_PRINTF_SNPRINTF_03}
- *    1. Set `dst[out.written]` to `'\0'`. \llrref{LLRQ_PRINTF_SNPRINTF_02}
- * 8. Return `(int) out.written`. \llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 1. Set @p out.ptr to @p dst. @llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 2. Set @p out.size to @p size. @llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 3. Set @p out.written to @p{0U}. @llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 4. Use the macro @p va_start() with the arguments @p args and @p format.
+ *    @llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 5. Call @p jet_format() with the arguments @p{sprintf_putc}, the address of
+ *    @p out, @p format and the address of @p args.
+ *    @llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 6. Use the macro @p va_end() with the argument @p args.
+ *    @llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 7. If @p size is greater than @p{0U}: @llrref{LLRQ_PRINTF_SNPRINTF_02},
+ *    @llrref{LLRQ_PRINTF_SNPRINTF_03}
+ *    1. Set @p{dst[out.written]} to @p{'\0'}. @llrref{LLRQ_PRINTF_SNPRINTF_02}
+ * 8. Return @p{(int) out.written}. @llrref{LLRQ_PRINTF_SNPRINTF_01}
  *
  * @calls
- * - `jet_format()`
+ * - jet_format()
  */
 int snprintf(char *dst, size_t size, const char *format, ...)
 {

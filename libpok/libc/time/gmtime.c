@@ -26,6 +26,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -42,7 +48,7 @@
 #include "time_internal.h"
 
 /**
- * @funcname `gmtime_r`
+ * @funcname gmtime_r
  *
  * @description
  * Converts a calendar time to a broken-down time in UTC (POSIX): days and
@@ -50,59 +56,60 @@
  * Thursday).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer` | `const time_t *` | [in] The calendar time. |
- * | `timeptr` | `struct tm *` | [out] Where the broken-down time is stored. |
+ * @table
+ * @row{timer, const time_t *, [in] The calendar time.}
+ * @row{timeptr, struct tm *, [out] Where the broken-down time is stored.}
+ * @endtable
  *
  * @return timeptr.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `days_in_month` | `const int[2][12]` | The number of days of each month, in normal and leap years |
- * | `t0_year` | `const int` | The year of time 0 (1970) |
- * | `tm0_year` | `const int` | The year of tm_year 0 (1900) |
+ * @table
+ * @row{days_in_month, const int[2][12], The number of days of each month, in
+ *   normal and leap years}
+ * @row{t0_year, const int, The year of time 0 (1970)}
+ * @row{tm0_year, const int, The year of tm_year 0 (1900)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dayclock` | `int` | The seconds since the day started |
- * | `dayno` | `int` | The days left |
- * | `t` | `time_t` | The calendar time |
- * | `year` | `int` | The year |
+ * @table
+ * @row{dayclock, int, The seconds since the day started}
+ * @row{dayno, int, The days left}
+ * @row{t, time_t, The calendar time}
+ * @row{year, int, The year}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `t` to the value at `timer`.
- * 2. Set `year` to `t0_year`.
- * 3. Set `dayclock` to `(int)(t % SECS_DAY)`.
- * 4. Set `dayno` to `(int)(t / SECS_DAY)`.
- * 5. Set `timeptr->tm_sec` to `dayclock % 60`.
- * 6. Set `timeptr->tm_min` to `(dayclock % 3600) / 60`.
- * 7. Set `timeptr->tm_hour` to `dayclock / 3600`.
- * 8. Set `timeptr->tm_wday` to `(dayno + 4) % 7`.
- * 9. While `dayno` is greater than or equal to `days_in_year(year)`:
- *    1. Subtract `days_in_year(year)` from `dayno`.
- *    2. Increment `year`.
- * 10. Set `timeptr->tm_year` to `year - tm0_year`.
- * 11. Set `timeptr->tm_yday` to `dayno`.
- * 12. Set `timeptr->tm_mon` to `0`.
- * 13. While `dayno` is greater than or equal to
- *     `days_in_month[leap_year(year)][timeptr->tm_mon]`:
- *     1. Subtract `days_in_month[leap_year(year)][timeptr->tm_mon]` from
- *        `dayno`.
- *     2. Increment `timeptr->tm_mon`.
- * 14. Set `timeptr->tm_mday` to `dayno + 1`.
- * 15. Set `timeptr->tm_isdst` to `0`.
- * 16. Return `timeptr`.
+ * 1. Set @p t to the value at @p timer.
+ * 2. Set @p year to @p t0_year.
+ * 3. Set @p dayclock to @p{(int)(t % SECS_DAY)}.
+ * 4. Set @p dayno to @p{(int)(t / SECS_DAY)}.
+ * 5. Set @p{timeptr->tm_sec} to @p{dayclock % 60}.
+ * 6. Set @p{timeptr->tm_min} to @p{(dayclock % 3600) / 60}.
+ * 7. Set @p{timeptr->tm_hour} to @p{dayclock / 3600}.
+ * 8. Set @p{timeptr->tm_wday} to @p{(dayno + 4) % 7}.
+ * 9. While @p dayno is greater than or equal to @p{days_in_year(year)}:
+ *    1. Subtract @p{days_in_year(year)} from @p dayno.
+ *    2. Increment @p year.
+ * 10. Set @p{timeptr->tm_year} to @p{year - tm0_year}.
+ * 11. Set @p{timeptr->tm_yday} to @p dayno.
+ * 12. Set @p{timeptr->tm_mon} to @p 0.
+ * 13. While @p dayno is greater than or equal to
+ *     @p{days_in_month[leap_year(year)][timeptr->tm_mon]}:
+ *     1. Subtract @p{days_in_month[leap_year(year)][timeptr->tm_mon]} from
+ *        @p dayno.
+ *     2. Increment @p{timeptr->tm_mon}.
+ * 14. Set @p{timeptr->tm_mday} to @p{dayno + 1}.
+ * 15. Set @p{timeptr->tm_isdst} to @p 0.
+ * 16. Return @p timeptr.
  *
  * @calls
- * - `days_in_year()`
- * - `leap_year()`
+ * - days_in_year()
+ * - leap_year()
  */
 struct tm *gmtime_r(const time_t *timer, struct tm* timeptr)
 {
@@ -143,22 +150,22 @@ struct tm *gmtime_r(const time_t *timer, struct tm* timeptr)
 }
 
 /**
- * @funcname `gmtime`
+ * @funcname gmtime
  *
  * @description
  * Converts a calendar time to a broken-down time in UTC (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer` | `const time_t *` | [in] The calendar time. |
+ * @table
+ * @row{timer, const time_t *, [in] The calendar time.}
+ * @endtable
  *
  * @return The broken-down time (a static one).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `global_tm` | `struct tm` | The broken-down time of gmtime() and localtime() |
+ * @table
+ * @row{global_tm, struct tm, The broken-down time of gmtime() and localtime()}
+ * @endtable
  *
  * @locals
  * None.
@@ -168,11 +175,11 @@ struct tm *gmtime_r(const time_t *timer, struct tm* timeptr)
  * @llr
  *
  * @design
- * 1. Call `gmtime_r()` with the arguments `timer` and the address of
- *    `global_tm`, and return its result.
+ * 1. Call @p gmtime_r() with the arguments @p timer and the address of
+ *    @p global_tm, and return its result.
  *
  * @calls
- * - `gmtime_r()`
+ * - gmtime_r()
  */
 struct tm *gmtime(const time_t *timer)
 {

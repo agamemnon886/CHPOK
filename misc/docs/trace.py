@@ -39,6 +39,13 @@
 # Usage (from any directory):
 #   python3 misc/docs/trace.py [--no-strict] [--out DIR]
 #   python3 misc/docs/trace.py --hlrdocs FILE
+#
+# Modified by Kirill Brazhnikov, 2026-12-05: the headers may write the
+# commands with @ as well as with \ (@hlrid, @llrref, ...) and a trace list
+# as @traced_from{ID, ...} or @traces_to{ID, ...} (README.md,
+# "Commands"); a row of a table, @row{name, type, description}, whose type
+# has unbalanced parentheses (a comma of the type not written \,) is an
+# error.
 
 import argparse
 import collections
@@ -64,17 +71,25 @@ OUT_DIR = "build/docs/trace"
 # links of a step to its LLRs, the first line of a requirement, and the
 # links of a requirement: to its parents after "Traced From:" (the SRQs of
 # an HLR, the HLRs of an LLR), to its children after "Traces To:" (the LLRs
-# of an HLR).
+# of an HLR), or in the trace lists @traced_from{...} and @traces_to{...},
+# which may go on over several lines. A command may be written with \ or @.
 STEP = re.compile(r" \* +([0-9]+)\. ")
 STEP_INDENT = re.compile(r" \* +")
-LLR_LINK = re.compile(r"\\llrref\{([A-Z0-9_]+)\}")
-ITEM = re.compile(r" \* - \\([hl]lr)id\{([HL]LRQ_[A-Z0-9_]+)\}:")
-LINK = re.compile(r"\\(srq|hlr|llr)ref\{([A-Z0-9_]+)\}")
+LLR_LINK = re.compile(r"[\\@]llrref\{([A-Z0-9_]+)\}")
+ITEM = re.compile(r" \* - [\\@]([hl]lr)id\{([HL]LRQ_[A-Z0-9_]+)\}:")
+LINK = re.compile(r"[\\@](srq|hlr|llr)ref\{([A-Z0-9_]+)\}")
+TRACE_LIST = re.compile(r"[\\@](traced_from|traces_to)\{")
+REQ_ID = re.compile(r"(SRQ|HLRQ|LLRQ)_[A-Z0-9_]+")
 FROM = "Traced From:"
 TO = "Traces To:"
 LABELS = re.compile("(" + FROM + "|" + TO + ")")
 SRQ_FIELD = "Traces To:"
 NONE = " * None."
+# A row of a table: @row{name, type, description} (parameters, variables)
+# or @row{name, @d{description}} (the parameters of a macro), in the C
+# files and headers of ROW_DIRS.
+ROW = re.compile(r"[\\@]row\{")
+ROW_DIRS = ("kernel", "common", "include", "hypervisor", "libpok", "syspart")
 
 
 class Headers:
@@ -123,6 +138,8 @@ class Headers:
         self.item = ""        # the current requirement
         self.parents = 0      # the number of its parents
         self.label = ""       # its last label read (FROM or TO)
+        self.list = ""        # the label of the open trace list, if any
+        self.list_text = ""   # the text of the open trace list so far
 
     def err(self, message):
         self.errors.append("%s:%d: %s" % (self.file, self.line_no, message))
@@ -233,7 +250,35 @@ class Headers:
             elif re.search(r"[^ *]", line):
                 self.err("text outside a requirement")
             return
-        for part in LABELS.split(line):
+        else:
+            line = re.sub(r"^ \*", "", line)
+        self.trace_text(line)
+
+    def trace_text(self, text):
+        """Reads the labels and the links of a line of a requirement: the
+        trace lists @traced_from{...} and @traces_to{...}, and the long
+        form (Traced From: or Traces To:, then \\srqref{...},
+        \\hlrref{...} or \\llrref{...} links)."""
+        while text != "":
+            if self.list != "":
+                end = text.find("}")
+                if end < 0:
+                    self.list_text += text + " "
+                    return
+                self.list_text += text[:end]
+                self.end_list()
+                text = text[end + 1:]
+                continue
+            m = TRACE_LIST.search(text)
+            self.read_labels(text if m is None else text[:m.start()])
+            if m is None:
+                return
+            self.list = FROM if m.group(1) == "traced_from" else TO
+            self.list_text = ""
+            text = text[m.end():]
+
+    def read_labels(self, text):
+        for part in LABELS.split(text):
             if part in (FROM, TO):
                 self.label = part
                 if part == TO and self.field == "L":
@@ -242,43 +287,66 @@ class Headers:
             elif self.label != "":
                 self.read_links(part)
 
+    def end_list(self):
+        """Reads the identifiers of the trace list that has just ended."""
+        self.label = self.list
+        self.list = ""
+        if self.label == TO and self.field == "L":
+            self.err(self.item + " has Traces To, which an LLR has not")
+        refs = [r.strip() for r in self.list_text.split(",")]
+        if refs == [""]:
+            self.err(self.item + " has an empty trace list")
+            return
+        for ref in refs:
+            if REQ_ID.fullmatch(ref) is None:
+                self.err('%s: "%s" in a trace list is not a requirement '
+                         "identifier" % (self.item, ref))
+            else:
+                self.link(ref[:3].lower(), ref)
+
     def read_links(self, text):
         for m in LINK.finditer(text):
-            kind, ref = m.group(1), m.group(2)
-            if kind != ref[:3].lower():
-                self.err(ref + " is written with the wrong command")
-            if self.label == TO:
-                if self.field == "L":
-                    pass
-                elif not ref.startswith("LLRQ_"):
-                    self.err("%s lists %s in Traces To, which is not an LLR"
-                             % (self.item, ref))
-                else:
-                    self.listed.setdefault(self.item, []).append(ref)
-                continue
-            self.parents += 1
-            if self.field == "H":
-                # An HLR is traced from an SRQ of its program: SRQ_JET_*
-                # from kernel/, SRQ_HV_* from hypervisor/, either from
-                # common/.
-                if self.file.startswith("kernel/"):
-                    program = "SRQ_JET_"
-                elif self.file.startswith("hypervisor/"):
-                    program = "SRQ_HV_"
-                else:
-                    program = "SRQ_"
-                if not ref.startswith(program):
-                    self.err("%s is traced from %s, not an SRQ of this "
-                             "program" % (self.item, ref))
-                self.traces.append((self.item, ref))
-            elif self.hlr_block.get(ref) != self.block:
-                self.err("%s is traced from %s, not an HLR of this function"
+            self.link(m.group(1), m.group(2))
+
+    def link(self, kind, ref):
+        """Reads a link of the current requirement, written with the
+        command of kind (srq, hlr or llr), after the label self.label."""
+        if kind != ref[:3].lower():
+            self.err(ref + " is written with the wrong command")
+        if self.label == TO:
+            if self.field == "L":
+                pass
+            elif not ref.startswith("LLRQ_"):
+                self.err("%s lists %s in Traces To, which is not an LLR"
                          % (self.item, ref))
             else:
-                self.llrs_of[ref] += 1
-                self.parents_of.setdefault(self.item, []).append(ref)
+                self.listed.setdefault(self.item, []).append(ref)
+            return
+        self.parents += 1
+        if self.field == "H":
+            # An HLR is traced from an SRQ of its program: SRQ_JET_* from
+            # kernel/, SRQ_HV_* from hypervisor/, either from common/.
+            if self.file.startswith("kernel/"):
+                program = "SRQ_JET_"
+            elif self.file.startswith("hypervisor/"):
+                program = "SRQ_HV_"
+            else:
+                program = "SRQ_"
+            if not ref.startswith(program):
+                self.err("%s is traced from %s, not an SRQ of this program"
+                         % (self.item, ref))
+            self.traces.append((self.item, ref))
+        elif self.hlr_block.get(ref) != self.block:
+            self.err("%s is traced from %s, not an HLR of this function"
+                     % (self.item, ref))
+        else:
+            self.llrs_of[ref] += 1
+            self.parents_of.setdefault(self.item, []).append(ref)
 
     def end_item(self):
+        if self.list != "":
+            self.err(self.item + ": a trace list is not closed")
+            self.list = ""
         if self.item != "" and self.parents == 0:
             self.err(self.item + " is traced from nothing")
         self.item = ""
@@ -317,6 +385,86 @@ class Headers:
             self.funcs.append((self.file, self.func, 1 if self.hl else 0))
         self.start_block()
         self.in_block = False
+
+
+def row_args(text):
+    """The arguments of a command's argument list text, split at its commas
+    that are not escaped (\\,) and not inside the braces of a command
+    (@d{...}, @p{...}); None if the list doesn't end in text."""
+    args, cur, depth, i = [], "", 0, 0
+    while i < len(text):
+        c = text[i]
+        if c == "\\" and i + 1 < len(text):
+            cur += text[i:i + 2]
+            i += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            if depth == 0:
+                return args + [cur]
+            depth -= 1
+        elif c == "," and depth == 0:
+            args.append(cur)
+            cur = ""
+            i += 1
+            continue
+        cur += c
+        i += 1
+    return None
+
+
+def check_rows():
+    """The errors of the table rows: in a table of @params_macro, a row is
+    @row{name, @d{description}}; in a table of @table, a row has a name, a
+    type with balanced parentheses (a comma of a type is written \\,) and
+    a description."""
+    errors = []
+    paths = []
+    for top in ROW_DIRS:
+        for d, _, names in os.walk(top):
+            paths += [os.path.join(d, n) for n in names
+                      if n.endswith((".c", ".h"))]
+    for path in sorted(paths):
+        with open(path, encoding="latin-1", newline="") as f:
+            lines = f.read().split("\n")
+        kind = ""
+        for n, line in enumerate(lines):
+            if re.search(r"[\\@]params_macro\b", line):
+                kind = "macro"
+            elif re.search(r"[\\@]table\b", line):
+                kind = "table"
+            elif re.search(r"[\\@]endtable\b", line):
+                kind = ""
+            m = ROW.search(line)
+            if m is None or not line.lstrip().startswith("*"):
+                continue
+            text = line[m.end():]
+            k = n
+            args = row_args(text)
+            while args is None and k + 1 < len(lines) and k < n + 20:
+                k += 1
+                text += " " + lines[k].lstrip(" \t*")
+                args = row_args(text)
+            where = "%s:%d: " % (path, n + 1)
+            macro_row = len(args or []) == 2 and \
+                args[1].strip().startswith("@d{")
+            if args is None:
+                errors.append(where + "a @row that is not closed")
+            elif kind == "":
+                errors.append(where + "a @row outside @table or "
+                              "@params_macro")
+            elif kind == "macro":
+                if not macro_row:
+                    errors.append(where + "a row of @params_macro is not "
+                                  "@row{name, @d{description}}")
+            elif macro_row or len(args) < 3:
+                errors.append(where + "a row of @table is not "
+                              "@row{name, type, description}")
+            elif args[1].count("(") != args[1].count(")"):
+                errors.append(where + "the type of a @row has unbalanced "
+                              "parentheses (write a comma of a type as \\,)")
+    return errors
 
 
 def read_headers():
@@ -455,6 +603,7 @@ def main():
         return 0
     srqs, fields, lists, na = read_srqs()
     errors, without = check(headers, srqs, fields, lists, na)
+    errors += check_rows()
     uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 0]
     outside = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 2]
     funcs = sum(1 for _, _, c in headers.funcs if c in (0, 1))

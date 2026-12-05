@@ -17,6 +17,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -90,24 +96,24 @@
 #include <types.h>
 
 /**
- * @macroname `BF_ENCRYPT`
+ * @macroname BF_ENCRYPT
  *
  * @description
- * Encrypt (the `encrypt` argument of the blowfish functions).
+ * Encrypt (the @p encrypt argument of the blowfish functions).
  */
 #define BF_ENCRYPT	1
 
 /**
- * @macroname `BF_DECRYPT`
+ * @macroname BF_DECRYPT
  *
  * @description
- * Decrypt (the `encrypt` argument of the blowfish functions).
+ * Decrypt (the @p encrypt argument of the blowfish functions).
  */
 #define BF_DECRYPT	0
 
 
 /**
- * @macroname `BF_LONG`
+ * @macroname BF_LONG
  *
  * @description
  * An unsigned integer of 32 bits: the words of blowfish. It has to be at least
@@ -116,7 +122,7 @@
 #define BF_LONG uint32_t
 
 /**
- * @macroname `BF_PTR2`
+ * @macroname BF_PTR2
  *
  * @description
  * Selects the blowfish round of BF_ENC() that walks BF_KEY directly.
@@ -124,7 +130,7 @@
 #define BF_PTR2
 
 /**
- * @macroname `BF_ROUNDS`
+ * @macroname BF_ROUNDS
  *
  * @description
  * The number of rounds of blowfish.
@@ -132,7 +138,7 @@
 #define BF_ROUNDS	16
 
 /**
- * @macroname `BF_BLOCK`
+ * @macroname BF_BLOCK
  *
  * @description
  * The size of a block, in bytes.
@@ -140,7 +146,7 @@
 #define BF_BLOCK	8
 
 /**
- * @typename `BF_KEY`
+ * @typename BF_KEY
  *
  * @description
  * The key schedule of blowfish (BF_set_key()).
@@ -151,11 +157,11 @@ typedef struct {
 	} BF_KEY;
 
 #ifdef OPENSSL_FIPS 
-/** \cond */
+/** @prototypes */
 void private_BF_set_key(BF_KEY *key, int len, const unsigned char *data);
-/** \endcond */
+/** @endprototypes */
 #endif
-/** \cond */
+/** @prototypes */
 void BF_set_key(BF_KEY *key, int len, const unsigned char *data);
 
 void BF_encrypt(BF_LONG *data,const BF_KEY *key);
@@ -170,7 +176,7 @@ void BF_cfb64_encrypt(const unsigned char *in, unsigned char *out, long length,
 void BF_ofb64_encrypt(const unsigned char *in, unsigned char *out, long length,
 	const BF_KEY *schedule, unsigned char *ivec, int *num);
 const char *BF_options(void);
-/** \endcond */
+/** @endprototypes */
 
 #ifdef  __cplusplus
 }

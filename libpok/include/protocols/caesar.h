@@ -20,6 +20,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -57,7 +60,7 @@
 /*
  * Function that uncrypts data
  */
-/** \cond */
+/** @prototypes */
 void pok_protocols_caesar_unmarshall (void* crypted_data, pok_size_t crypted_size, void* uncrypted_data, size_t* uncrypted_size);
 
 
@@ -65,7 +68,7 @@ void pok_protocols_caesar_unmarshall (void* crypted_data, pok_size_t crypted_siz
  * Function that encrypts data
  */
 void pok_protocols_caesar_marshall (void* uncrypted_data, pok_size_t uncrypted_size, void* crypted_data, size_t* crypted_size);
-/** \endcond */
+/** @endprototypes */
 
 #endif
 

@@ -23,6 +23,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the design of
  * pok_port_virtual_get_global() is None.: it is compiled only with
  * POK_NEEDS_PORTS_VIRTUAL, which no configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -44,16 +49,16 @@
 #include <middleware/port.h>
 
 /**
- * @funcname `pok_port_virtual_get_global`
+ * @funcname pok_port_virtual_get_global
  *
  * @description
  * Returns the global port of a local virtual port (a syscall).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `local` | `const pok_port_id_t` | [in] The local port. |
- * | `global` | `pok_port_id_t *` | [out] Where the global port is stored. |
+ * @table
+ * @row{local, const pok_port_id_t, [in] The local port.}
+ * @row{global, pok_port_id_t *, [out] Where the global port is stored.}
+ * @endtable
  *
  * @return The result of the syscall.
  *

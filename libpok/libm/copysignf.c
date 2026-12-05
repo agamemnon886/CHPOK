@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -53,16 +58,16 @@
 #include "math_private.h"
 
 /**
- * @funcname `copysignf`
+ * @funcname copysignf
  *
  * @description
  * Computes x with the sign of y, in float (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `y` | `float` | [in] The second argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{y, float, [in] The second argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -70,21 +75,21 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ix` | `uint32_t` | The bits of x |
- * | `iy` | `uint32_t` | The bits of y |
+ * @table
+ * @row{ix, uint32_t, The bits of x}
+ * @row{iy, uint32_t, The bits of y}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- * 2. Use the macro `GET_FLOAT_WORD()` with the arguments `iy` and `y`.
- * 3. Use the macro `SET_FLOAT_WORD()` with the arguments `x` and
- *    `(ix&0x7fffffff)|(iy&0x80000000)`.
- * 4. Return `x`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p iy and @p y.
+ * 3. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
+ *    @p{(ix&0x7fffffff)|(iy&0x80000000)}.
+ * 4. Return @p x.
  *
  * @calls
  * None.

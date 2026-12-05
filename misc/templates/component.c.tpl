@@ -31,6 +31,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-11: in @design, each string
  * literal of the "WRONG CONFIG" message is a code span of its own; the
  * parameters' directions come from the interface (args_dir).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname and
+ * @calls.
  */
 
 /**
@@ -54,7 +59,7 @@
  #}
 {% macro spans(items, tail) %}
 {% for it in items %}
- *    `{{it}}`
+ *    {{ '@p{' ~ it ~ '}' }}
 {%- if loop.revindex > 2 %},{% elif loop.revindex == 2 %} and
 {%- else %}{{tail}}{% endif %}
 
@@ -76,7 +81,7 @@
 {% macro call_step(callee, items) %}
 {% if items|length == 1 %}
  * {{callee}} with the argument
- *    `{{items[0]}}`, and return its result.
+ *    {{ '@p{' ~ items[0] ~ '}' }}, and return its result.
 {% else %}
  * {{callee}} with the arguments
 {{ spans(items, ', and return its result.') }}
@@ -92,21 +97,21 @@
       {% set ns.items = ns.items + ['arg' ~ i] %}
     {% endfor %}
 /**
- * @funcname `wrapper_{{impl}}`
+ * @funcname wrapper_{{impl}}
  *
  * @description
  * The {{i_func.name}} operation of the in port {{p.name}}: calls
  * {{impl}}() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [{{ arg_dir(i_func, 0) }}] The component. |
+ * @table
+ * @row{arg0, self_t *, [{{ arg_dir(i_func, 0) }}] The component.}
 {% for i in range(1, i_func.args_type|length) %}
- * | `arg{{i}}` | `{{i_func.args_type[i]}}` |
+ * @row{arg{{i}}, {{i_func.args_type[i]}},
     {{- ' [' ~ arg_dir(i_func, i) ~ '] Argument ' ~ i ~ ' of ' }}
-    {{- i_func.name ~ '. |' }}
+    {{- i_func.name ~ '.}' }}
 {% endfor %}
+ * @endtable
 {% if i_func.return_type != 'void' %}
  *
  * @return The result of {{impl}}().
@@ -123,10 +128,10 @@
  * @llr
  *
  * @design
- {{ call_step('1. Call `' ~ impl ~ '()`', ns.items) | trim }}
+ {{ call_step('1. Call @p ' ~ impl ~ '()', ns.items) | trim }}
  *
  * @calls
- * - `{{impl}}()`
+ * - {{impl}}()
  */
     static {{i_func.return_type}} wrapper_{{p.implementation[i_func.name]}}(
         self_t *arg0{{args(i_func)}})
@@ -150,8 +155,8 @@
       {% set ns.items = ns.items + ['arg' ~ i] %}
     {% endfor %}
 /**
- * @funcname `{{component.name}}_call_{{p.name}}_{{i_func.name}}
- {%- if p.is_array %}_by_index{% endif %}`
+ * @funcname {{component.name}}_call_{{p.name}}_{{i_func.name}}
+ {{- '_by_index' if p.is_array }}
  *
  * @description
  * Calls the {{i_func.name}} operation of the component linked to the out
@@ -159,17 +164,17 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
+ * @table
 {% if p.is_array %}
- * | `idx` | `int32_t` | [in] The index in the port array. |
+ * @row{idx, int32_t, [in] The index in the port array.}
 {% endif %}
- * | `self` | `{{component.name}} *` | [in] The component. |
+ * @row{self, {{component.name}} *, [in] The component.}
 {% for i in range(1, i_func.args_type|length) %}
- * | `arg{{i}}` | `{{i_func.args_type[i]}}` |
+ * @row{arg{{i}}, {{i_func.args_type[i]}},
     {{- ' [' ~ arg_dir(i_func, i) ~ '] Argument ' ~ i ~ ' of ' }}
-    {{- i_func.name ~ '. |' }}
+    {{- i_func.name ~ '.}' }}
 {% endfor %}
+ * @endtable
 {% if i_func.return_type != 'void' %}
  *
  * @return The result of the operation.
@@ -186,15 +191,15 @@
  * @llr
  *
  * @design
- * 1. If `{{port}}.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port {{p.name}} of component "`
- *       `"{{component.name}} was not initialized\n"`.
- {{ call_step('2. Call the function `' ~ port ~ '.ops->' ~ i_func.name
-              ~ '`', ns.items) | trim }}
+ * 1. If {{ '@p{' ~ port ~ '.ops}' }} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port {{p.name}} of component "}
+ *       @p{"{{component.name}} was not initialized\n"}.
+ {{ call_step('2. Call the function @p{' ~ port ~ '.ops->' ~ i_func.name
+              ~ '}', ns.items) | trim }}
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `{{port}}.ops->{{i_func.name}}()` (indirect)
  */
  {% if p.is_array %}
@@ -224,7 +229,7 @@
 
 {% set ns = namespace(step=0) %}
 /**
- * @funcname `__{{component.name}}_init__`
+ * @funcname __{{component.name}}_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
@@ -232,12 +237,12 @@
  * function {{component.init_func}}(){% endif %}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `{{component.name}} *` |
+ * @table
+ * @row{self, {{component.name}} *,
     {%- if component.init_func %} [in,out]
     {%- elif component.in_ports %} [out]
-    {%- else %} [in]{% endif %} The component. |
+    {%- else %} [in]{% endif %} The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -253,13 +258,13 @@
 {% for p in component.in_ports %}
     {% for i_func, comp_func in p.implementation.items() %}
         {% set ns.step = ns.step + 1 %}
- * {{ns.step}}. Set `self->in.{{p.name}}.ops.{{i_func}}` to
-    {{- ' `wrapper_' ~ comp_func ~ '`.' }}
+ * {{ns.step}}. Set {{ '@p{self->in.' ~ p.name ~ '.ops.' ~ i_func ~ '}' }} to
+    {{- ' @p{wrapper_' ~ comp_func ~ '}.' }}
     {% endfor %}
 {% endfor %}
 {% if component.init_func %}
     {% set ns.step = ns.step + 1 %}
- * {{ns.step}}. Call `{{component.init_func}}()` with the argument `self`.
+ * {{ns.step}}. Call @p {{component.init_func}}() with the argument @p self.
 {% endif %}
 {% if ns.step == 0 %}
  * 1. Do nothing.
@@ -267,7 +272,7 @@
  *
  * @calls
 {% if component.init_func %}
- * - `{{component.init_func}}()`
+ * - {{component.init_func}}()
 {% else %}
  * None.
 {% endif %}
@@ -286,7 +291,7 @@ void __{{component.name}}_init__({{component.name}} *self)
 }
 
 /**
- * @funcname `__{{component.name}}_activity__`
+ * @funcname __{{component.name}}_activity__
  *
  * @description
  * One step of the component's activity (called in the loop of the glue
@@ -294,11 +299,11 @@ void __{{component.name}}_init__({{component.name}} *self)
  * {{component.activity}}(){% else %}: the component has none{% endif %}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `{{component.name}} *` |
+ * @table
+ * @row{self, {{component.name}} *,
     {%- if component.activity %} [in,out]{% else %} [in]{% endif %}
-    {{- ' The component. |' }}
+    {{- ' The component.}' }}
+ * @endtable
  *
  * @globals
  * None.
@@ -312,14 +317,14 @@ void __{{component.name}}_init__({{component.name}} *self)
  *
  * @design
 {% if component.activity %}
- * 1. Call `{{component.activity}}()` with the argument `self`.
+ * 1. Call @p {{component.activity}}() with the argument @p self.
 {% else %}
- * 1. Mark `self` as not used.
+ * 1. Mark @p self as not used.
 {% endif %}
  *
  * @calls
 {% if component.activity %}
- * - `{{component.activity}}()`
+ * - {{component.activity}}()
 {% else %}
  * None.
 {% endif %}

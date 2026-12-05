@@ -27,6 +27,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /*
@@ -53,7 +60,7 @@
 #include <arinc653/process.h>
 
 /**
- * @macroname `MAX_NUMBER_OF_MUTEXES`
+ * @macroname MAX_NUMBER_OF_MUTEXES
  *
  * @description
  * The maximum number of mutexes of a partition
@@ -62,7 +69,7 @@
 #define MAX_NUMBER_OF_MUTEXES   SYSTEM_LIMIT_NUMBER_OF_MUTEXES
 
 /**
- * @typename `MUTEX_NAME_TYPE`
+ * @typename MUTEX_NAME_TYPE
  *
  * @description
  * The name of a mutex.
@@ -70,7 +77,7 @@
 typedef NAME_TYPE        MUTEX_NAME_TYPE;
 
 /**
- * @typename `MUTEX_ID_TYPE`
+ * @typename MUTEX_ID_TYPE
  *
  * @description
  * The identifier of a mutex (or NO_MUTEX_OWNED, PREEMPTION_LOCK_MUTEX).
@@ -78,7 +85,7 @@ typedef NAME_TYPE        MUTEX_NAME_TYPE;
 typedef APEX_INTEGER     MUTEX_ID_TYPE;
 
 /**
- * @macroname `NO_MUTEX_OWNED`
+ * @macroname NO_MUTEX_OWNED
  *
  * @description
  * GET_PROCESS_MUTEX_STATE: no mutex.
@@ -86,7 +93,7 @@ typedef APEX_INTEGER     MUTEX_ID_TYPE;
 #define NO_MUTEX_OWNED          -2
 
 /**
- * @macroname `PREEMPTION_LOCK_MUTEX`
+ * @macroname PREEMPTION_LOCK_MUTEX
  *
  * @description
  * The partition's preemption lock.
@@ -94,7 +101,7 @@ typedef APEX_INTEGER     MUTEX_ID_TYPE;
 #define PREEMPTION_LOCK_MUTEX   -3
 
 /**
- * @typename `LOCK_COUNT_TYPE`
+ * @typename LOCK_COUNT_TYPE
  *
  * @description
  * How many times a mutex is locked by its owner.
@@ -102,7 +109,7 @@ typedef APEX_INTEGER     MUTEX_ID_TYPE;
 typedef APEX_INTEGER     LOCK_COUNT_TYPE;
 
 /**
- * @typename `MUTEX_STATE_TYPE`
+ * @typename MUTEX_STATE_TYPE
  *
  * @description
  * Whether a mutex is owned.
@@ -113,7 +120,7 @@ typedef enum {
 } MUTEX_STATE_TYPE;
 
 /**
- * @typename `MUTEX_STATUS_TYPE`
+ * @typename MUTEX_STATUS_TYPE
  *
  * @description
  * The status of a mutex (GET_MUTEX_STATUS()).
@@ -135,7 +142,7 @@ typedef struct {
    WAITING_RANGE_TYPE    WAITING_PROCESSES;
 } MUTEX_STATUS_TYPE;
 
-/** \cond */
+/** @prototypes */
 extern void CREATE_MUTEX (
       /*in */ const MUTEX_NAME_TYPE          MUTEX_NAME,
       /*in */ PRIORITY_TYPE            MUTEX_PRIORITY,
@@ -171,7 +178,7 @@ extern void GET_PROCESS_MUTEX_STATE (
       /*in */ PROCESS_ID_TYPE          PROCESS_ID,
       /*out*/ MUTEX_ID_TYPE            *MUTEX_ID,
       /*out*/ RETURN_CODE_TYPE         *RETURN_CODE );
-/** \endcond */
+/** @endprototypes */
 
 #endif /* APEX_MUTEX */
 #endif /* POK_NEEDS_ARINC653_MUTEX */

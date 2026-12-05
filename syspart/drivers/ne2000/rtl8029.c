@@ -25,6 +25,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros are in rtl8029.h; the
  * struct types are used by their typedef names.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -54,18 +60,18 @@
 #include <mem.h>
 
 /**
- * @funcname `ne2000_write`
+ * @funcname ne2000_write
  *
  * @description
  * Writes bytes into the card's memory by remote DMA.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `const ne2000_dev_t *` | [in] The card. |
- * | `buf` | `const void *` | [in] The bytes. |
- * | `count` | `uint16_t` | [in] Their number. |
- * | `offset` | `uint16_t` | [in] The address in the card's memory. |
+ * @table
+ * @row{dev, const ne2000_dev_t *, [in] The card.}
+ * @row{buf, const void *, [in] The bytes.}
+ * @row{count, uint16_t, [in] Their number.}
+ * @row{offset, uint16_t, [in] The address in the card's memory.}
+ * @endtable
  *
  * @return count.
  *
@@ -73,36 +79,37 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `p` | `const char *` | The byte written |
- * | `ret` | `int32_t` | The number of bytes |
+ * @table
+ * @row{p, const char *, The byte written}
+ * @row{ret, int32_t, The number of bytes}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `p` to `NULL`.
- * 2. Set `ret` to `count`.
+ * 1. Set @p p to @p NULL.
+ * 2. Set @p ret to @p count.
  * 3. Execute the assembly code
- *    `outb_inverse((inb(dev->addr + NE2000_CR) & ~(NE2000_CR_RD0 |`
- *    `NE2000_CR_RD1)) | NE2000_CR_RD2, dev->addr)`.
+ *    @p{outb_inverse((inb(dev->addr + NE2000_CR) & ~(NE2000_CR_RD0 |}
+ *    @p{NE2000_CR_RD1)) | NE2000_CR_RD2, dev->addr)}.
  * 4. Execute the assembly code
- *    `outb_inverse(offset, dev->addr + NE2000_RSAR0)`.
+ *    @p{outb_inverse(offset, dev->addr + NE2000_RSAR0)}.
  * 5. Execute the assembly code
- *    `outb_inverse(offset >> 8, dev->addr + NE2000_RSAR1)`.
- * 6. Execute the assembly code `outb_inverse(count, dev->addr + NE2000_RBCR0)`.
+ *    @p{outb_inverse(offset >> 8, dev->addr + NE2000_RSAR1)}.
+ * 6. Execute the assembly code
+ *    @p{outb_inverse(count, dev->addr + NE2000_RBCR0)}.
  * 7. Execute the assembly code
- *    `outb_inverse(count >> 8, dev->addr + NE2000_RBCR1)`.
+ *    @p{outb_inverse(count >> 8, dev->addr + NE2000_RBCR1)}.
  * 8. Execute the assembly code
- *    `outb_inverse((inb(dev->addr + NE2000_CR) & ~(NE2000_CR_RD0 |`
- *    `NE2000_CR_RD2)) | NE2000_CR_RD1, dev->addr)`.
- * 9. Set `p` to `buf`; then while `count` is greater than `0`, repeat (after
- *    each pass: decrement `count`. Increment `p`):
+ *    @p{outb_inverse((inb(dev->addr + NE2000_CR) & ~(NE2000_CR_RD0 |}
+ *    @p{NE2000_CR_RD2)) | NE2000_CR_RD1, dev->addr)}.
+ * 9. Set @p p to @p buf; then while @p count is greater than @p 0, repeat
+ *    (after each pass: decrement @p count. Increment @p p):
  *    1. Execute the assembly code
- *       `outb_inverse(*p, dev->addr + NE2000_DMA_PORT)`.
- * 10. Return `(ret)`.
+ *       @p{outb_inverse(*p, dev->addr + NE2000_DMA_PORT)}.
+ * 10. Return @p{(ret)}.
  *
  * @calls
  * None.
@@ -140,17 +147,17 @@ static int32_t ne2000_write(
 }
 
 /**
- * @funcname `ne2000_read_header`
+ * @funcname ne2000_read_header
  *
  * @description
  * Reads the header of a received packet from the card's memory by remote DMA.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `const ne2000_dev_t *` | [in] The card. |
- * | `hdr` | `ne2000_header_t *` | [out] Where the header is stored. |
- * | `offset` | `uint16_t` | [in] The address in the card's memory. |
+ * @table
+ * @row{dev, const ne2000_dev_t *, [in] The card.}
+ * @row{hdr, ne2000_header_t *, [out] Where the header is stored.}
+ * @row{offset, uint16_t, [in] The address in the card's memory.}
+ * @endtable
  *
  * @return The size of the header.
  *
@@ -158,34 +165,35 @@ static int32_t ne2000_write(
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `count` | `int32_t` | The size of the header |
+ * @table
+ * @row{count, int32_t, The size of the header}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `count` to `sizeof(ne2000_header_t)`.
+ * 1. Set @p count to @p{sizeof(ne2000_header_t)}.
  * 2. Execute the assembly code
- *    `outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD0 |`
- *    `NE2000_CR_RD1)) | NE2000_CR_RD2, (dev)->addr)`.
+ *    @p{outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD0 |}
+ *    @p{NE2000_CR_RD1)) | NE2000_CR_RD2, (dev)->addr)}.
  * 3. Execute the assembly code
- *    `outb_inverse(offset, dev->addr + NE2000_RSAR0)`.
+ *    @p{outb_inverse(offset, dev->addr + NE2000_RSAR0)}.
  * 4. Execute the assembly code
- *    `outb_inverse(offset >> 8, dev->addr + NE2000_RSAR1)`.
- * 5. Execute the assembly code `outb_inverse(count, dev->addr + NE2000_RBCR0)`.
+ *    @p{outb_inverse(offset >> 8, dev->addr + NE2000_RSAR1)}.
+ * 5. Execute the assembly code
+ *    @p{outb_inverse(count, dev->addr + NE2000_RBCR0)}.
  * 6. Execute the assembly code
- *    `outb_inverse(count >> 8, dev->addr + NE2000_RBCR1)`.
+ *    @p{outb_inverse(count >> 8, dev->addr + NE2000_RBCR1)}.
  * 7. Execute the assembly code
- *    `outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD1 |`
- *    `NE2000_CR_RD2)) | NE2000_CR_RD0, (dev)->addr)`.
- * 8. Set `hdr->status` to `inb(dev->addr + NE2000_DMA_PORT)`.
- * 9. Set `hdr->next` to `inb(dev->addr + NE2000_DMA_PORT)`.
- * 10. Set `hdr->size` to `inb(dev->addr + NE2000_DMA_PORT)`.
- * 11. Set the bits `inb(dev->addr + NE2000_DMA_PORT) << 8` in `hdr->size`.
- * 12. Return `count`.
+ *    @p{outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD1 |}
+ *    @p{NE2000_CR_RD2)) | NE2000_CR_RD0, (dev)->addr)}.
+ * 8. Set @p{hdr->status} to @p{inb(dev->addr + NE2000_DMA_PORT)}.
+ * 9. Set @p{hdr->next} to @p{inb(dev->addr + NE2000_DMA_PORT)}.
+ * 10. Set @p{hdr->size} to @p{inb(dev->addr + NE2000_DMA_PORT)}.
+ * 11. Set the bits @p{inb(dev->addr + NE2000_DMA_PORT) << 8} in @p{hdr->size}.
+ * 12. Return @p count.
  *
  * @calls
  * None.
@@ -219,18 +227,18 @@ static int32_t ne2000_read_header(
     return count;
 }
 /**
- * @funcname `ne2000_read`
+ * @funcname ne2000_read
  *
  * @description
  * Reads bytes from the card's memory by remote DMA.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `const ne2000_dev_t *` | [in] The card. |
- * | `buf` | `void *` | [out] Where the bytes are stored. |
- * | `count` | `uint16_t` | [in] Their number. |
- * | `offset` | `uint16_t` | [in] The address in the card's memory. |
+ * @table
+ * @row{dev, const ne2000_dev_t *, [in] The card.}
+ * @row{buf, void *, [out] Where the bytes are stored.}
+ * @row{count, uint16_t, [in] Their number.}
+ * @row{offset, uint16_t, [in] The address in the card's memory.}
+ * @endtable
  *
  * @return count.
  *
@@ -238,35 +246,36 @@ static int32_t ne2000_read_header(
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `p` | `char *` | The byte read |
- * | `ret` | `int32_t` | The number of bytes |
+ * @table
+ * @row{p, char *, The byte read}
+ * @row{ret, int32_t, The number of bytes}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `p` to `NULL`.
- * 2. Set `ret` to `count`.
+ * 1. Set @p p to @p NULL.
+ * 2. Set @p ret to @p count.
  * 3. Execute the assembly code
- *    `outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD0 |`
- *    `NE2000_CR_RD1)) | NE2000_CR_RD2, (dev)->addr)`.
+ *    @p{outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD0 |}
+ *    @p{NE2000_CR_RD1)) | NE2000_CR_RD2, (dev)->addr)}.
  * 4. Execute the assembly code
- *    `outb_inverse(offset, dev->addr + NE2000_RSAR0)`.
+ *    @p{outb_inverse(offset, dev->addr + NE2000_RSAR0)}.
  * 5. Execute the assembly code
- *    `outb_inverse(offset >> 8, dev->addr + NE2000_RSAR1)`.
- * 6. Execute the assembly code `outb_inverse(count, dev->addr + NE2000_RBCR0)`.
+ *    @p{outb_inverse(offset >> 8, dev->addr + NE2000_RSAR1)}.
+ * 6. Execute the assembly code
+ *    @p{outb_inverse(count, dev->addr + NE2000_RBCR0)}.
  * 7. Execute the assembly code
- *    `outb_inverse(count >> 8, dev->addr + NE2000_RBCR1)`.
+ *    @p{outb_inverse(count >> 8, dev->addr + NE2000_RBCR1)}.
  * 8. Execute the assembly code
- *    `outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD1 |`
- *    `NE2000_CR_RD2)) | NE2000_CR_RD0, (dev)->addr)`.
- * 9. Set `p` to `buf`; then while `count` is greater than `0`, repeat (after
- *    each pass: decrement `count`. Increment `p`):
- *    1. Set `*p` to `inb(dev->addr + NE2000_DMA_PORT)`.
- * 10. Return `ret`.
+ *    @p{outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD1 |}
+ *    @p{NE2000_CR_RD2)) | NE2000_CR_RD0, (dev)->addr)}.
+ * 9. Set @p p to @p buf; then while @p count is greater than @p 0, repeat
+ *    (after each pass: decrement @p count. Increment @p p):
+ *    1. Set @p{*p} to @p{inb(dev->addr + NE2000_DMA_PORT)}.
+ * 10. Return @p ret.
  *
  * @calls
  * None.
@@ -305,96 +314,99 @@ static int32_t ne2000_read(
 
 
 /**
- * @funcname `rtl8029_polling`
+ * @funcname rtl8029_polling
  *
  * @description
  * Polls the card: watches for events, typically for receiving queued packets,
  * which go to the callback; then clears the interrupt flags.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `netdev` | `pok_netdevice_t *` | [in] The network device. |
+ * @table
+ * @row{netdev, pok_netdevice_t *, [in] The network device.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `drv_info` | `ne2000_dev_t *` | The card |
- * | `end` | `uint8_t` | The current page of the ring |
- * | `ip_hdr` | `const ip_hdr_t *` | Its IP header (for packets padded to the minimum size) |
- * | `ne2000_hdr` | `ne2000_header_t` | The header of the received packet |
- * | `offset` | `uint16_t` | The DMA offset |
- * | `packet_len` | `uint32_t` | The length of the packet |
- * | `recv_packet` | `pok_packet_t` | The received packet |
- * | `start` | `uint8_t` | The first page of the packet in the ring |
- * | `state` | `uint8_t` | The interrupt status |
- * | `tmp` | `uint32_t` | The boundary page |
+ * @table
+ * @row{drv_info, ne2000_dev_t *, The card}
+ * @row{end, uint8_t, The current page of the ring}
+ * @row{ip_hdr, const ip_hdr_t *, Its IP header (for packets padded to the
+ *   minimum size)}
+ * @row{ne2000_hdr, ne2000_header_t, The header of the received packet}
+ * @row{offset, uint16_t, The DMA offset}
+ * @row{packet_len, uint32_t, The length of the packet}
+ * @row{recv_packet, pok_packet_t, The received packet}
+ * @row{start, uint8_t, The first page of the packet in the ring}
+ * @row{state, uint8_t, The interrupt status}
+ * @row{tmp, uint32_t, The boundary page}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Execute the assembly code `NE2000_SELECT_PAGE(drv_info, 0)`.
- * 2. If `(state = inb(drv_info->addr + NE2000_ISR))` is equal to `0`:
- *    1. Go to the label `POLL_END`.
- * 3. If `!state & NE2000_ISR_PRX` is true:
- *    1. Go to the label `POLL_END`.
- * 4. If `(inb(drv_info->addr + NE2000_RSR) & NE2000_RSR_PRX)` is equal to `0`:
- *    1. Go to the label `POLL_END`.
- * 5. Set `tmp` to `inb(drv_info->addr + NE2000_BNRY)`.
- * 6. Set `start` to `tmp + 1`.
- * 7. Execute the assembly code `NE2000_SELECT_PAGE(drv_info, 1)`.
- * 8. Set `end` to `inb(drv_info->addr + NE2000_CURR)`.
- * 9. Execute the assembly code `NE2000_SELECT_PAGE(drv_info, 0)`.
- * 10. If `(end % NE2000_MEMSZ)` is equal to `(start % NE2000_MEMSZ)`:
- *     1. Go to the label `POLL_END`.
- * 11. Set `offset` to `start << 8`.
- * 12. Add `ne2000_read_header(drv_info, &ne2000_hdr, offset)` to `offset`.
- * 13. Call `ne2000_read()` with the arguments `drv_info`, the address of
- *     `recv_packet`, `ne2000_hdr.size - sizeof(ne2000_header_t)` and `offset`.
- * 14. Set `packet_len` to `ne2000_hdr.size - sizeof(ne2000_header_t)`.
- * 15. If `ne2000_hdr.size` is equal to `NE2000_ETH_DATA_MINLEN`:
- *     1. Set `ip_hdr` to
- *        `(const ip_hdr_t *) (sizeof(ether_hdr_t) + (const char`
- *        `*)&recv_packet)`.
- *     2. Set `packet_len` to
- *        `ntoh16(ip_hdr->length) + sizeof(ether_hdr_t)`.
+ * 1. Execute the assembly code @p{NE2000_SELECT_PAGE(drv_info, 0)}.
+ * 2. If @p{(state = inb(drv_info->addr + NE2000_ISR))} is equal to @p 0:
+ *    1. Go to the label @p POLL_END.
+ * 3. If @p{!state & NE2000_ISR_PRX} is true:
+ *    1. Go to the label @p POLL_END.
+ * 4. If @p{(inb(drv_info->addr + NE2000_RSR) & NE2000_RSR_PRX)} is equal to
+ *    @p 0:
+ *    1. Go to the label @p POLL_END.
+ * 5. Set @p tmp to @p{inb(drv_info->addr + NE2000_BNRY)}.
+ * 6. Set @p{start} to @p{tmp + 1}.
+ * 7. Execute the assembly code @p{NE2000_SELECT_PAGE(drv_info, 1)}.
+ * 8. Set @p end to @p{inb(drv_info->addr + NE2000_CURR)}.
+ * 9. Execute the assembly code @p{NE2000_SELECT_PAGE(drv_info, 0)}.
+ * 10. If @p{(end % NE2000_MEMSZ)} is equal to @p{(start % NE2000_MEMSZ)}:
+ *     1. Go to the label @p POLL_END.
+ * 11. Set @p offset to @p{start << 8}.
+ * 12. Add @p{ne2000_read_header(drv_info, &ne2000_hdr, offset)} to @p offset.
+ * 13. Call @p ne2000_read() with the arguments @p drv_info, the address of
+ *     @p recv_packet, @p{ne2000_hdr.size - sizeof(ne2000_header_t)} and
+ *     @p offset.
+ * 14. Set @p packet_len to @p{ne2000_hdr.size - sizeof(ne2000_header_t)}.
+ * 15. If @p ne2000_hdr.size is equal to @p{NE2000_ETH_DATA_MINLEN}:
+ *     1. Set @p ip_hdr to
+ *        @p{(const ip_hdr_t *) (sizeof(ether_hdr_t) + (const char}
+ *        @p{*)&recv_packet)}.
+ *     2. Set @p packet_len to
+ *        @p{ntoh16(ip_hdr->length) + sizeof(ether_hdr_t)}.
  * 16. Execute the assembly code
- *     `outb_inverse(ne2000_hdr.next > NE2000_MEMSZ ? NE2000_RXBUF - 1 :`
- *     `ne2000_hdr.next - 1, drv_info->addr + NE2000_BNRY)`.
- * 17. Call the function `drv_info->packet_received_callback` with the arguments
- *     `(const char *)&recv_packet` and `packet_len`.
+ *     @p{outb_inverse(ne2000_hdr.next > NE2000_MEMSZ ? NE2000_RXBUF - 1 :}
+ *     @p{ne2000_hdr.next - 1, drv_info->addr + NE2000_BNRY)}.
+ * 17. Call the function @p{drv_info->packet_received_callback} with the
+ *     arguments @p{(const char *)&recv_packet} and @p packet_len.
  * 18. Execute the assembly code
- *     `outb_inverse(NE2000_ISR_PRX, drv_info->addr + NE2000_ISR)`.
- * 19. Label `POLL_END`:
- * 20. If `state & NE2000_ISR_PTX` is true:
+ *     @p{outb_inverse(NE2000_ISR_PRX, drv_info->addr + NE2000_ISR)}.
+ * 19. Label @p{POLL_END}:
+ * 20. If @p{state & NE2000_ISR_PTX} is true:
  *     1. Execute the assembly code
- *        `outb_inverse(NE2000_ISR_PTX, drv_info->addr + NE2000_ISR)`.
- * 21. If `state & NE2000_ISR_RXE` is true:
+ *        @p{outb_inverse(NE2000_ISR_PTX, drv_info->addr + NE2000_ISR)}.
+ * 21. If @p{state & NE2000_ISR_RXE} is true:
  *     1. Execute the assembly code
- *        `outb_inverse(NE2000_ISR_RXE, drv_info->addr + NE2000_ISR)`.
- * 22. If `state & NE2000_ISR_TXE` is true:
+ *        @p{outb_inverse(NE2000_ISR_RXE, drv_info->addr + NE2000_ISR)}.
+ * 22. If @p{state & NE2000_ISR_TXE} is true:
  *     1. Execute the assembly code
- *        `outb_inverse(NE2000_ISR_TXE, drv_info->addr + NE2000_ISR)`.
- * 23. If `state & NE2000_ISR_OVW` is true:
+ *        @p{outb_inverse(NE2000_ISR_TXE, drv_info->addr + NE2000_ISR)}.
+ * 23. If @p{state & NE2000_ISR_OVW} is true:
  *     1. Execute the assembly code
- *        `outb_inverse(NE2000_ISR_OVW, drv_info->addr + NE2000_ISR)`.
- * 24. If `state & NE2000_ISR_CNT` is true:
+ *        @p{outb_inverse(NE2000_ISR_OVW, drv_info->addr + NE2000_ISR)}.
+ * 24. If @p{state & NE2000_ISR_CNT} is true:
  *     1. Execute the assembly code
- *        `outb_inverse(NE2000_ISR_CNT, drv_info->addr + NE2000_ISR)`.
- * 25. If `state & NE2000_ISR_RST` is true:
+ *        @p{outb_inverse(NE2000_ISR_CNT, drv_info->addr + NE2000_ISR)}.
+ * 25. If @p{state & NE2000_ISR_RST} is true:
  *     1. Execute the assembly code
- *        `outb_inverse(NE2000_ISR_RST, drv_info->addr + NE2000_ISR)`.
+ *        @p{outb_inverse(NE2000_ISR_RST, drv_info->addr + NE2000_ISR)}.
  *
  * @calls
- * - `ne2000_read_header()`
- * - `ne2000_read()`
- * - `ntoh16()`
- * - `drv_info->packet_received_callback()` (indirect)
+ * - ne2000_read_header()
+ * - ne2000_read()
+ * - ntoh16()
+ * - @p{drv_info->packet_received_callback()} (indirect)
  */
 void rtl8029_polling(pok_netdevice_t * netdev)
 {
@@ -471,17 +483,17 @@ POLL_END:
 
 
 /**
- * @funcname `rtl8029_init`
+ * @funcname rtl8029_init
  *
  * @description
  * Initializes the card: its registers (receive ring, no interrupts: POK uses
  * polling) and its MAC address, read from its PROM (each byte is there twice).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pci_dev` | `pci_dev_t *` | [in] The PCI device. |
- * | `drv_info` | `ne2000_dev_t *` | [in,out] The card. |
+ * @table
+ * @row{pci_dev, pci_dev_t *, [in] The PCI device.}
+ * @row{drv_info, ne2000_dev_t *, [in,out] The card.}
+ * @endtable
  *
  * @return TRUE.
  *
@@ -489,69 +501,69 @@ POLL_END:
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buf` | `uint8_t[12]` | The PROM bytes |
- * | `i` | `uint8_t` | The index of a byte of the MAC address |
+ * @table
+ * @row{buf, uint8_t[12], The PROM bytes}
+ * @row{i, uint8_t, The index of a byte of the MAC address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `drv_info->addr` to `pci_dev`.
- * 2. Set `i` to `0`.
- * 3. Execute the assembly code `NE2000_SELECT_PAGE(drv_info, 0)`.
+ * 1. Set @p{drv_info->addr} to @p pci_dev.
+ * 2. Set @p i to @p 0.
+ * 3. Execute the assembly code @p{NE2000_SELECT_PAGE(drv_info, 0)}.
  * 4. Execute the assembly code
- *    `outb_inverse(NE2000_CR_STP, drv_info->addr + NE2000_CR)`.
+ *    @p{outb_inverse(NE2000_CR_STP, drv_info->addr + NE2000_CR)}.
  * 5. Execute the assembly code
- *    `outb_inverse(0x00, drv_info->addr + NE2000_TCR)`.
- * 6. Execute the assembly code
- *    `outb_inverse(NE2000_RCR_AB|NE2000_RCR_AR, drv_info->addr + NE2000_RCR)`.
+ *    @p{outb_inverse(0x00, drv_info->addr + NE2000_TCR)}.
+ * 6. Execute the assembly code @p{outb_inverse(NE2000_RCR_AB|NE2000_RCR_AR,
+ *    drv_info->addr + NE2000_RCR)}.
  * 7. Execute the assembly code
- *    `outb_inverse(NE2000_DCR_LS | NE2000_DCR_FT1, drv_info->addr +`
- *    `NE2000_DCR)`.
+ *    @p{outb_inverse(NE2000_DCR_LS | NE2000_DCR_FT1, drv_info->addr +}
+ *    @p{NE2000_DCR)}.
  * 8. Execute the assembly code
- *    `outb_inverse(NE2000_RXBUF, drv_info->addr + NE2000_PSTART)`.
+ *    @p{outb_inverse(NE2000_RXBUF, drv_info->addr + NE2000_PSTART)}.
  * 9. Execute the assembly code
- *    `outb_inverse(NE2000_MEMSZ, drv_info->addr + NE2000_PSTOP)`.
+ *    @p{outb_inverse(NE2000_MEMSZ, drv_info->addr + NE2000_PSTOP)}.
  * 10. Execute the assembly code
- *     `outb_inverse(NE2000_RXBUF, drv_info->addr + NE2000_BNRY)`.
+ *     @p{outb_inverse(NE2000_RXBUF, drv_info->addr + NE2000_BNRY)}.
  * 11. Execute the assembly code
- *     `outb_inverse(0, drv_info->addr + NE2000_RBCR0)`.
+ *     @p{outb_inverse(0, drv_info->addr + NE2000_RBCR0)}.
  * 12. Execute the assembly code
- *     `outb_inverse(0, drv_info->addr + NE2000_RBCR1)`.
- * 13. Execute the assembly code `NE2000_SELECT_PAGE(drv_info, 1)`.
+ *     @p{outb_inverse(0, drv_info->addr + NE2000_RBCR1)}.
+ * 13. Execute the assembly code @p{NE2000_SELECT_PAGE(drv_info, 1)}.
  * 14. Execute the assembly code
- *     `outb_inverse(NE2000_RXBUF + 1, drv_info->addr + NE2000_CURR)`.
- * 15. Call `ne2000_read()` with the arguments `drv_info`, `buf`, `6 * 2` and
- *     `0`.
- * 16. Set `i` to `0`; then while `i` is less than `6`, repeat (after each pass:
- *     increment `i`):
- *     1. Set `drv_info->mac[i]` to `buf[i * 2]`.
+ *     @p{outb_inverse(NE2000_RXBUF + 1, drv_info->addr + NE2000_CURR)}.
+ * 15. Call @p ne2000_read() with the arguments @p drv_info, @p buf, @p{6 * 2}
+ *     and @p 0.
+ * 16. Set @p i to @p 0; then while @p i is less than @p 6, repeat (after each
+ *     pass: increment @p i):
+ *     1. Set @p{drv_info->mac[i]} to @p{buf[i * 2]}.
  * 17. Execute the assembly code
- *     `outb_inverse(drv_info->mac[0], drv_info->addr + NE2000_PAR0)`.
+ *     @p{outb_inverse(drv_info->mac[0], drv_info->addr + NE2000_PAR0)}.
  * 18. Execute the assembly code
- *     `outb_inverse(drv_info->mac[1], drv_info->addr + NE2000_PAR1)`.
+ *     @p{outb_inverse(drv_info->mac[1], drv_info->addr + NE2000_PAR1)}.
  * 19. Execute the assembly code
- *     `outb_inverse(drv_info->mac[2], drv_info->addr + NE2000_PAR2)`.
+ *     @p{outb_inverse(drv_info->mac[2], drv_info->addr + NE2000_PAR2)}.
  * 20. Execute the assembly code
- *     `outb_inverse(drv_info->mac[3], drv_info->addr + NE2000_PAR3)`.
+ *     @p{outb_inverse(drv_info->mac[3], drv_info->addr + NE2000_PAR3)}.
  * 21. Execute the assembly code
- *     `outb_inverse(drv_info->mac[4], drv_info->addr + NE2000_PAR4)`.
+ *     @p{outb_inverse(drv_info->mac[4], drv_info->addr + NE2000_PAR4)}.
  * 22. Execute the assembly code
- *     `outb_inverse(drv_info->mac[5], drv_info->addr + NE2000_PAR5)`.
- * 23. Execute the assembly code `NE2000_SELECT_PAGE(drv_info, 0)`.
+ *     @p{outb_inverse(drv_info->mac[5], drv_info->addr + NE2000_PAR5)}.
+ * 23. Execute the assembly code @p{NE2000_SELECT_PAGE(drv_info, 0)}.
  * 24. Execute the assembly code
- *     `outb_inverse(NE2000_CR_STA, drv_info->addr + NE2000_CR)`.
+ *     @p{outb_inverse(NE2000_CR_STA, drv_info->addr + NE2000_CR)}.
  * 25. Execute the assembly code
- *     `outb_inverse(0xFF, drv_info->addr + NE2000_ISR)`.
+ *     @p{outb_inverse(0xFF, drv_info->addr + NE2000_ISR)}.
  * 26. Execute the assembly code
- *     `outb_inverse(0x00, drv_info->addr + NE2000_IMR)`.
- * 27. Return `TRUE`.
+ *     @p{outb_inverse(0x00, drv_info->addr + NE2000_IMR)}.
+ * 27. Return @p{TRUE}.
  *
  * @calls
- * - `ne2000_read()`
+ * - ne2000_read()
  */
 static int32_t rtl8029_init (pci_dev_t *pci_dev, ne2000_dev_t *drv_info)
 {
@@ -633,7 +645,7 @@ static int32_t rtl8029_init (pci_dev_t *pci_dev, ne2000_dev_t *drv_info)
 }
 
 /**
- * @funcname `send_frame_gather`
+ * @funcname send_frame_gather
  *
  * @description
  * Sends a frame (one buffer only: real gathering isn't supported) by writing it
@@ -641,13 +653,14 @@ static int32_t rtl8029_init (pci_dev_t *pci_dev, ne2000_dev_t *drv_info)
  * at once.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `netdev` | `pok_netdevice_t *` | [in] The network device. |
- * | `sg_list` | `const pok_network_sg_list_t *` | [in] The buffers. |
- * | `sg_list_len` | `size_t` | [in] Their number (1). |
- * | `callback` | `pok_network_buffer_callback_t` | [in] Called when the buffer can be reused. |
- * | `callback_arg` | `void *` | [in] Its argument. |
+ * @table
+ * @row{netdev, pok_netdevice_t *, [in] The network device.}
+ * @row{sg_list, const pok_network_sg_list_t *, [in] The buffers.}
+ * @row{sg_list_len, size_t, [in] Their number (1).}
+ * @row{callback, pok_network_buffer_callback_t, [in] Called when the buffer can
+ *   be reused.}
+ * @row{callback_arg, void *, [in] Its argument.}
+ * @endtable
  *
  * @return TRUE, or FALSE for more than one buffer.
  *
@@ -655,43 +668,43 @@ static int32_t rtl8029_init (pci_dev_t *pci_dev, ne2000_dev_t *drv_info)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buf` | `char *` | The frame |
- * | `buf_len` | `size_t` | Its length |
- * | `drv_info` | `ne2000_dev_t *` | The card |
- * | `state` | `uint8_t` | The interrupt status |
+ * @table
+ * @row{buf, char *, The frame}
+ * @row{buf_len, size_t, Its length}
+ * @row{drv_info, ne2000_dev_t *, The card}
+ * @row{state, uint8_t, The interrupt status}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `sg_list_len` is not equal to `1`:
- *    1. Call `printf()` with the argument
- *       `"In ne2000 driver real gathering is not supported yet"`.
- *    2. Return `FALSE`.
- * 2. Call `ne2000_write()` with the arguments `drv_info`, `buf`, `buf_len` and
- *    `NE2000_TXBUF * 256`.
- * 3. Repeat the following while `(state & NE2000_ISR_RDC)` is not equal to
- *    `NE2000_ISR_RDC` (at least once):
- *    1. Set `state` to `inb(drv_info->addr + NE2000_ISR)`.
+ * 1. If @p sg_list_len is not equal to @p 1:
+ *    1. Call @p printf() with the argument
+ *       @p{"In ne2000 driver real gathering is not supported yet"}.
+ *    2. Return @p{FALSE}.
+ * 2. Call @p ne2000_write() with the arguments @p drv_info, @p buf, @p buf_len
+ *    and @p{NE2000_TXBUF * 256}.
+ * 3. Repeat the following while @p{(state & NE2000_ISR_RDC)} is not equal to
+ *    @p{NE2000_ISR_RDC} (at least once):
+ *    1. Set @p state to @p{inb(drv_info->addr + NE2000_ISR)}.
  * 4. Execute the assembly code
- *    `outb_inverse(NE2000_TXBUF, drv_info->addr + NE2000_TPSR)`.
+ *    @p{outb_inverse(NE2000_TXBUF, drv_info->addr + NE2000_TPSR)}.
  * 5. Execute the assembly code
- *    `outb_inverse(buf_len, drv_info->addr + NE2000_TBCR0)`.
+ *    @p{outb_inverse(buf_len, drv_info->addr + NE2000_TBCR0)}.
  * 6. Execute the assembly code
- *    `outb_inverse(buf_len >> 8, drv_info->addr + NE2000_TBCR1)`.
+ *    @p{outb_inverse(buf_len >> 8, drv_info->addr + NE2000_TBCR1)}.
  * 7. Execute the assembly code
- *    `outb_inverse(inb(drv_info->addr + NE2000_CR) | NE2000_CR_TXP,`
- *    `drv_info->addr + NE2000_CR)`.
+ *    @p{outb_inverse(inb(drv_info->addr + NE2000_CR) | NE2000_CR_TXP,}
+ *    @p{drv_info->addr + NE2000_CR)}.
  * 8. Execute the assembly code
- *    `outb_inverse(NE2000_ISR_RDC, drv_info->addr + NE2000_ISR)`.
- * 9. Return `TRUE`.
+ *    @p{outb_inverse(NE2000_ISR_RDC, drv_info->addr + NE2000_ISR)}.
+ * 9. Return @p{TRUE}.
  *
  * @calls
- * - `printf()`
- * - `ne2000_write()`
+ * - printf()
+ * - ne2000_write()
  */
 static pok_bool_t send_frame_gather(
         pok_netdevice_t *netdev,
@@ -741,31 +754,31 @@ static pok_bool_t send_frame_gather(
 
 
 /**
- * @funcname `set_packet_received_callback`
+ * @funcname set_packet_received_callback
  *
  * @description
  * Sets the function called for each received packet.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `netdev` | `pok_netdevice_t *` | [in] The network device. |
- * | `f` | `void (*)(const char *, size_t)` | [in] The function. |
+ * @table
+ * @row{netdev, pok_netdevice_t *, [in] The network device.}
+ * @row{f, void (*)(const char *\, size_t), [in] The function.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `drv_info` | `ne2000_dev_t *` | The card |
+ * @table
+ * @row{drv_info, ne2000_dev_t *, The card}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `drv_info->packet_received_callback` to `f`.
+ * 1. Set @p{drv_info->packet_received_callback} to @p f.
  *
  * @calls
  * None.
@@ -780,19 +793,20 @@ static void set_packet_received_callback(
 
 
 /**
- * @funcname `send_frame`
+ * @funcname send_frame
  *
  * @description
  * Sends a frame from one buffer.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `netdev` | `pok_netdevice_t *` | [in] The network device. |
- * | `buffer` | `char *` | [in] The frame. |
- * | `size` | `size_t` | [in] Its size. |
- * | `callback` | `pok_network_buffer_callback_t` | [in] Called when the buffer can be reused. |
- * | `callback_arg` | `void *` | [in] Its argument. |
+ * @table
+ * @row{netdev, pok_netdevice_t *, [in] The network device.}
+ * @row{buffer, char *, [in] The frame.}
+ * @row{size, size_t, [in] Its size.}
+ * @row{callback, pok_network_buffer_callback_t, [in] Called when the buffer can
+ *   be reused.}
+ * @row{callback_arg, void *, [in] Its argument.}
+ * @endtable
  *
  * @return The result of send_frame_gather().
  *
@@ -824,16 +838,16 @@ static pok_bool_t send_frame(
 }
 
 /**
- * @funcname `reclaim_send_buffers`
+ * @funcname reclaim_send_buffers
  *
  * @description
  * Reclaims the sent buffers: nothing to do (the callback was called when
  * sending).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `netdev` | `pok_netdevice_t *` | [in] The network device (not used). |
+ * @table
+ * @row{netdev, pok_netdevice_t *, [in] The network device (not used).}
+ * @endtable
  *
  * @globals
  * None.
@@ -857,15 +871,15 @@ static void reclaim_send_buffers(pok_netdevice_t *netdev)
 }
 
 /**
- * @funcname `reclaim_receive_buffers`
+ * @funcname reclaim_receive_buffers
  *
  * @description
  * Handles the received packets: polls the card.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `netdev` | `pok_netdevice_t *` | [in] The network device. |
+ * @table
+ * @row{netdev, pok_netdevice_t *, [in] The network device.}
+ * @endtable
  *
  * @globals
  * None.
@@ -889,15 +903,15 @@ static void reclaim_receive_buffers(pok_netdevice_t *netdev)
 }
 
 /**
- * @funcname `flush_send`
+ * @funcname flush_send
  *
  * @description
  * Flushes the sent frames: nothing to do.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `netdev` | `pok_netdevice_t *` | [in] The network device (not used). |
+ * @table
+ * @row{netdev, pok_netdevice_t *, [in] The network device (not used).}
+ * @endtable
  *
  * @globals
  * None.
@@ -929,16 +943,16 @@ static const pok_network_driver_ops_t driver_ops = {
 };
 
 /**
- * @funcname `probe_device`
+ * @funcname probe_device
  *
  * @description
  * Probes a card found on PCI: initializes it and registers it as a network
- * device named `ne2000-net<n>`.
+ * device named @p{ne2000-net<n>}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pci_dev` | `pci_dev_t *` | [in] The PCI device. |
+ * @table
+ * @row{pci_dev, pci_dev_t *, [in] The PCI device.}
+ * @endtable
  *
  * @return TRUE.
  *
@@ -946,31 +960,31 @@ static const pok_network_driver_ops_t driver_ops = {
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev_count` | `static int32_t` | The number of cards registered |
- * | `drv_info` | `ne2000_dev_t *` | The card |
- * | `name` | `char *` | The name of the network device |
+ * @table
+ * @row{dev_count, static int32_t, The number of cards registered}
+ * @row{drv_info, ne2000_dev_t *, The card}
+ * @row{name, char *, The name of the network device}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `smalloc()` with the argument `sizeof(*drv_info)`, and store the
- *    result in `drv_info`.
- * 2. Call `rtl8029_init()` with the arguments `pci_dev` and `drv_info`.
- * 3. Call `smalloc()` with the argument `DEV_NAME_MAXLEN`, and store the result
- *    in `name`.
- * 4. Call `snprintf()` with the arguments `name`, `30`, `DEV_NAME_PREFIX"%%d"`
- *    and `dev_count`.
- * 5. Add `1` to `dev_count`.
- * 6. Return `TRUE`.
+ * 1. Call @p smalloc() with the argument @p{sizeof(*drv_info)}, and store the
+ *    result in @p drv_info.
+ * 2. Call @p rtl8029_init() with the arguments @p pci_dev and @p drv_info.
+ * 3. Call @p smalloc() with the argument @p{DEV_NAME_MAXLEN}, and store the
+ *    result in @p name.
+ * 4. Call @p snprintf() with the arguments @p name, @p 30,
+ *    @p{DEV_NAME_PREFIX"%%d"} and @p dev_count.
+ * 5. Add @p 1 to @p dev_count.
+ * 6. Return @p{TRUE}.
  *
  * @calls
- * - `smalloc()`
- * - `rtl8029_init()`
- * - `snprintf()`
+ * - smalloc()
+ * - rtl8029_init()
+ * - snprintf()
  */
 static pok_bool_t probe_device(pci_dev_t *pci_dev)
 {
@@ -1004,7 +1018,7 @@ struct pci_driver ne2000_pci_driver = {
 };
 
 /**
- * @funcname `ne2000_net_init`
+ * @funcname ne2000_net_init
  *
  * @description
  * Registers the NE2000 PCI driver.

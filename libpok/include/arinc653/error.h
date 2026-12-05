@@ -22,6 +22,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -43,7 +49,7 @@
 #include <arinc653/types.h>
 
 /**
- * @macroname `MAX_ERROR_MESSAGE_SIZE`
+ * @macroname MAX_ERROR_MESSAGE_SIZE
  *
  * @description
  * The maximum size of an error message.
@@ -51,7 +57,7 @@
 #define  MAX_ERROR_MESSAGE_SIZE         128
  
 /**
- * @typename `ERROR_MESSAGE_SIZE_TYPE`
+ * @typename ERROR_MESSAGE_SIZE_TYPE
  *
  * @description
  * The size of an error message.
@@ -59,7 +65,7 @@
 typedef  APEX_INTEGER   ERROR_MESSAGE_SIZE_TYPE; 
  
 /**
- * @typename `ERROR_MESSAGE_TYPE`
+ * @typename ERROR_MESSAGE_TYPE
  *
  * @description
  * An error message.
@@ -67,7 +73,7 @@ typedef  APEX_INTEGER   ERROR_MESSAGE_SIZE_TYPE;
 typedef  APEX_BYTE      ERROR_MESSAGE_TYPE[MAX_ERROR_MESSAGE_SIZE]; 
  
 /**
- * @typename `ERROR_CODE_TYPE`
+ * @typename ERROR_CODE_TYPE
  *
  * @description
  * The kind of a process level error.
@@ -87,7 +93,7 @@ typedef enum {
 } ERROR_CODE_TYPE;
 
 /**
- * @typename `ERROR_STATUS_TYPE`
+ * @typename ERROR_STATUS_TYPE
  *
  * @description
  * The status of the error being handled (GET_ERROR_STATUS()).
@@ -107,7 +113,7 @@ typedef struct{
 } ERROR_STATUS_TYPE;
 
 /**
- * @typename `ERROR_HANDLER_CONCURRENCY_CONTROL_TYPE`
+ * @typename ERROR_HANDLER_CONCURRENCY_CONTROL_TYPE
  *
  * @description
  * Whether the processes of the partition run while the error handler runs
@@ -124,7 +130,7 @@ typedef enum {
    PROCESSES_SCHEDULED  = 1
 } ERROR_HANDLER_CONCURRENCY_CONTROL_TYPE;
 
-/** \cond */
+/** @prototypes */
 extern void REPORT_APPLICATION_MESSAGE (const APEX_BYTE *   MESSAGE,
                                         MESSAGE_SIZE_TYPE    LENGTH,
                                         RETURN_CODE_TYPE     *RETURN_CODE);
@@ -144,6 +150,6 @@ extern void RAISE_APPLICATION_ERROR (ERROR_CODE_TYPE            ERROR_CODE,
 extern void CONFIGURE_ERROR_HANDLER (ERROR_HANDLER_CONCURRENCY_CONTROL_TYPE CONCURRENCY_CONTROL,
                                      PROCESSOR_CORE_ID_TYPE                 PROCESSOR_CORE_ID,
                                      RETURN_CODE_TYPE                       *RETURN_CODE);
-/** \endcond */
+/** @endprototypes */
 #endif
 #endif 

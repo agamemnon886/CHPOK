@@ -25,6 +25,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros and types are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 
@@ -33,16 +39,15 @@
 #include <stdint.h>
 
 /**
- * @macroname `outb`
+ * @macroname outb
  *
  * @description
- * Writes the byte `data` to the I/O port `port` (the outb instruction).
+ * Writes the byte @p data to the I/O port @p port (the outb instruction).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
- * | `data` | The value written. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @row{data, @d{The value written.}}
+ * @endtable
  */
 #define outb(port, data)                                        \
   asm volatile ("outb %b0,%w1"                                  \
@@ -50,16 +55,15 @@
 		:"a" (data),"d" (port))
 
 /**
- * @macroname `inb`
+ * @macroname inb
  *
  * @description
- * Reads a byte from the I/O port `port` (the inb instruction): evaluates to it
+ * Reads a byte from the I/O port @p port (the inb instruction): evaluates to it
  * (uint8_t).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @endtable
  */
 #define inb(port)                                               \
 ({                                                              \
@@ -71,16 +75,16 @@
 })
 
 /**
- * @macroname `outw`
+ * @macroname outw
  *
  * @description
- * Writes the 16-bit word `data` to the I/O port `port` (the outw instruction).
+ * Writes the 16-bit word @p data to the I/O port @p port (the outw
+ * instruction).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
- * | `data` | The value written. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @row{data, @d{The value written.}}
+ * @endtable
  */
 #define outw(port, data)                                        \
   asm volatile ("outw %w0,%w1"					\
@@ -88,16 +92,15 @@
 		:"a" (data),"d" (port))
 
 /**
- * @macroname `inw`
+ * @macroname inw
  *
  * @description
- * Reads a 16-bit word from the I/O port `port` (the inw instruction): evaluates
- * to it (uint16_t).
+ * Reads a 16-bit word from the I/O port @p port (the inw instruction):
+ * evaluates to it (uint16_t).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @endtable
  */
 #define inw(port)                                               \
 ({                                                              \
@@ -109,16 +112,16 @@
 })
 
 /**
- * @macroname `outl`
+ * @macroname outl
  *
  * @description
- * Writes the 32-bit word `data` to the I/O port `port` (the outl instruction).
+ * Writes the 32-bit word @p data to the I/O port @p port (the outl
+ * instruction).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
- * | `data` | The value written. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @row{data, @d{The value written.}}
+ * @endtable
  */
 #define outl(port, data)                                        \
   asm volatile ("outl %k0,%w1"					\
@@ -126,16 +129,15 @@
 		:"a" (data),"d" (port))
 
 /**
- * @macroname `inl`
+ * @macroname inl
  *
  * @description
- * Reads a 32-bit word from the I/O port `port` (the inl instruction): evaluates
- * to it (uint32_t).
+ * Reads a 32-bit word from the I/O port @p port (the inl instruction):
+ * evaluates to it (uint32_t).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @endtable
  */
 #define inl(port)                                               \
 ({                                                              \

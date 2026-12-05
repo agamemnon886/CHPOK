@@ -56,6 +56,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -72,16 +78,16 @@
 static uint8_t msrpm[SVM_MSRPM_SIZE] HV_ALIGNED(4096);
 
 /**
- * @funcname `svm_pa`
+ * @funcname svm_pa
  *
  * @description
  * Returns the physical address of a VMCB, save area or permission map
  * (identity-mapped), as the CPU wants it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `p` | `const void *` | [in] The structure. |
+ * @table
+ * @row{p, const void *, [in] The structure.}
+ * @endtable
  *
  * @return Its physical address.
  *
@@ -92,22 +98,18 @@ static uint8_t msrpm[SVM_MSRPM_SIZE] HV_ALIGNED(4096);
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_SVM_PA_01}: `svm_pa()` shall give the physical address of a
- *   structure of SVM, which the hypervisor maps at the same address.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SVM_PA_01}
+ * - @hlrid{HLRQ_SVM_SVM_PA_01}: @p svm_pa() shall give the physical address of
+ *   a structure of SVM, which the hypervisor maps at the same address.
+ *   @traced_from{SRQ_HV_CPU_005}
+ *   @traces_to{LLRQ_SVM_SVM_PA_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_SVM_PA_01}: `svm_pa()` shall return the address of the
+ * - @llrid{LLRQ_SVM_SVM_PA_01}: @p svm_pa() shall return the address of the
  *   structure.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SVM_PA_01}
+ *   @traced_from{HLRQ_SVM_SVM_PA_01}
  *
  * @design
- * 1. Return `(uint64_t) (uintptr_t) p`. \llrref{LLRQ_SVM_SVM_PA_01}
+ * 1. Return @p{(uint64_t) (uintptr_t) p}. @llrref{LLRQ_SVM_SVM_PA_01}
  *
  * @calls
  * None.
@@ -123,7 +125,7 @@ static uint64_t svm_pa(const void *p)
 }
 
 /**
- * @funcname `svm_supported`
+ * @funcname svm_supported
  *
  * @description
  * Checks that the CPU has AMD SVM with nested paging, not disabled by the
@@ -135,112 +137,93 @@ static uint64_t svm_pa(const void *p)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `regs` | `uint32_t[4]` | The CPUID results |
- * | `svm` | `bool` | Whether SVM is there and enabled |
- * | `npt` | `bool` | Whether nested paging is there |
+ * @table
+ * @row{regs, uint32_t[4], The CPUID results}
+ * @row{svm, bool, Whether SVM is there and enabled}
+ * @row{npt, bool, Whether nested paging is there}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_SVM_SUPPORTED_01}: If the processor has AMD SVM with nested
- *   paging, not disabled by the firmware, `svm_supported()` shall return true
+ * - @hlrid{HLRQ_SVM_SVM_SUPPORTED_01}: If the processor has AMD SVM with nested
+ *   paging, not disabled by the firmware, @p svm_supported() shall return true
  *   without a message.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_003}
- *   - \srqref{SRQ_HV_BOOT_008}
- *   - \srqref{SRQ_HV_GEN_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SVM_SUPPORTED_04}
- * - \hlrid{HLRQ_SVM_SVM_SUPPORTED_02}: If the processor has no AMD SVM,
- *   `svm_supported()` shall print that the CPU has no AMD SVM and return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_003}
- *   - \srqref{SRQ_HV_BOOT_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SVM_SUPPORTED_01}
- * - \hlrid{HLRQ_SVM_SVM_SUPPORTED_03}: If the firmware disabled SVM,
- *   `svm_supported()` shall print that SVM is disabled by the firmware and that
- *   the CPU has no AMD SVM, and return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_003}
- *   - \srqref{SRQ_HV_BOOT_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SVM_SUPPORTED_02}
- * - \hlrid{HLRQ_SVM_SVM_SUPPORTED_04}: If the processor has SVM but no nested
- *   paging, `svm_supported()` shall print that the CPU has no nested paging
+ *   @traced_from{SRQ_HV_BOOT_003, SRQ_HV_BOOT_008, SRQ_HV_GEN_002}
+ *   @traces_to{LLRQ_SVM_SVM_SUPPORTED_04}
+ * - @hlrid{HLRQ_SVM_SVM_SUPPORTED_02}: If the processor has no AMD SVM,
+ *   @p svm_supported() shall print that the CPU has no AMD SVM and return
+ *   false.
+ *   @traced_from{SRQ_HV_BOOT_003, SRQ_HV_BOOT_008}
+ *   @traces_to{LLRQ_SVM_SVM_SUPPORTED_01}
+ * - @hlrid{HLRQ_SVM_SVM_SUPPORTED_03}: If the firmware disabled SVM,
+ *   @p svm_supported() shall print that SVM is disabled by the firmware and
+ *   that the CPU has no AMD SVM, and return false.
+ *   @traced_from{SRQ_HV_BOOT_003, SRQ_HV_BOOT_008}
+ *   @traces_to{LLRQ_SVM_SVM_SUPPORTED_02}
+ * - @hlrid{HLRQ_SVM_SVM_SUPPORTED_04}: If the processor has SVM but no nested
+ *   paging, @p svm_supported() shall print that the CPU has no nested paging
  *   (NPT) and return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_003}
- *   - \srqref{SRQ_HV_BOOT_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SVM_SUPPORTED_03}
+ *   @traced_from{SRQ_HV_BOOT_003, SRQ_HV_BOOT_008}
+ *   @traces_to{LLRQ_SVM_SVM_SUPPORTED_03}
  *
  * @llr
- * - \llrid{LLRQ_SVM_SVM_SUPPORTED_01}: If `CPUID_EXT_ECX_SVM` is not set in ECX
- *   of `x86_cpuid()` for `CPUID_EXT_FEATURES`, `svm_supported()` shall call
- *   `hv_printf()` once with `"[hv] the CPU has no AMD SVM\n"` and return false,
- *   without reading `MSR_VM_CR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SVM_SUPPORTED_02}
- * - \llrid{LLRQ_SVM_SVM_SUPPORTED_02}: If `CPUID_EXT_ECX_SVM` is set in ECX of
- *   `x86_cpuid()` for `CPUID_EXT_FEATURES` and `VM_CR_SVMDIS` is set in
- *   `MSR_VM_CR` (`x86_rdmsr()`), `svm_supported()` shall call `hv_printf()`
- *   with `"[hv] SVM is disabled by the firmware\n"` and then with `"[hv] the
- *   CPU has no AMD SVM\n"`, and return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SVM_SUPPORTED_03}
- * - \llrid{LLRQ_SVM_SVM_SUPPORTED_03}: If `CPUID_EXT_ECX_SVM` is set,
- *   `VM_CR_SVMDIS` is not set in `MSR_VM_CR` and `CPUID_SVM_EDX_NPT` is not set
- *   in EDX of `x86_cpuid()` for `CPUID_SVM_FEATURES`, `svm_supported()` shall
- *   call `hv_printf()` once with `"[hv] the CPU has no nested paging (NPT)\n"`
- *   and return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SVM_SUPPORTED_04}
- * - \llrid{LLRQ_SVM_SVM_SUPPORTED_04}: If `CPUID_EXT_ECX_SVM` is set,
- *   `VM_CR_SVMDIS` is not set in `MSR_VM_CR` and `CPUID_SVM_EDX_NPT` is set in
- *   EDX of `x86_cpuid()` for `CPUID_SVM_FEATURES`, `svm_supported()` shall
- *   return true without calling `hv_printf()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SVM_SUPPORTED_01}
+ * - @llrid{LLRQ_SVM_SVM_SUPPORTED_01}: If @p{CPUID_EXT_ECX_SVM} is not set in
+ *   ECX of @p x86_cpuid() for @p{CPUID_EXT_FEATURES}, @p svm_supported() shall
+ *   call @p hv_printf() once with @p{"[hv] the CPU has no AMD SVM\n"} and
+ *   return false, without reading @p{MSR_VM_CR}.
+ *   @traced_from{HLRQ_SVM_SVM_SUPPORTED_02}
+ * - @llrid{LLRQ_SVM_SVM_SUPPORTED_02}: If @p{CPUID_EXT_ECX_SVM} is set in ECX
+ *   of @p x86_cpuid() for @p{CPUID_EXT_FEATURES} and @p{VM_CR_SVMDIS} is set in
+ *   @p{MSR_VM_CR} (@p x86_rdmsr()), @p svm_supported() shall call
+ *   @p hv_printf() with @p{"[hv] SVM is disabled by the firmware\n"} and then
+ *   with @p{"[hv] the CPU has no AMD SVM\n"}, and return false.
+ *   @traced_from{HLRQ_SVM_SVM_SUPPORTED_03}
+ * - @llrid{LLRQ_SVM_SVM_SUPPORTED_03}: If @p{CPUID_EXT_ECX_SVM} is set,
+ *   @p{VM_CR_SVMDIS} is not set in @p{MSR_VM_CR} and @p{CPUID_SVM_EDX_NPT} is
+ *   not set in EDX of @p x86_cpuid() for @p{CPUID_SVM_FEATURES},
+ *   @p svm_supported() shall call @p hv_printf() once with
+ *   @p{"[hv] the CPU has no nested paging (NPT)\n"} and return false.
+ *   @traced_from{HLRQ_SVM_SVM_SUPPORTED_04}
+ * - @llrid{LLRQ_SVM_SVM_SUPPORTED_04}: If @p{CPUID_EXT_ECX_SVM} is set,
+ *   @p{VM_CR_SVMDIS} is not set in @p{MSR_VM_CR} and @p{CPUID_SVM_EDX_NPT} is
+ *   set in EDX of @p x86_cpuid() for @p{CPUID_SVM_FEATURES}, @p svm_supported()
+ *   shall return true without calling @p hv_printf().
+ *   @traced_from{HLRQ_SVM_SVM_SUPPORTED_01}
  *
  * @design
- * 1. Set `npt` to `false`. \llrref{LLRQ_SVM_SVM_SUPPORTED_01}
- * 2. Call `x86_cpuid()` with the arguments `CPUID_EXT_FEATURES`, `0U` and
- *    `regs`. \llrref{LLRQ_SVM_SVM_SUPPORTED_01},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_02}, \llrref{LLRQ_SVM_SVM_SUPPORTED_03},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_04}
- * 3. Set `svm` to `(regs[2] & CPUID_EXT_ECX_SVM) != 0U`.
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_01}, \llrref{LLRQ_SVM_SVM_SUPPORTED_02},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_03}, \llrref{LLRQ_SVM_SVM_SUPPORTED_04}
- * 4. If `svm` is true: \llrref{LLRQ_SVM_SVM_SUPPORTED_02},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_03}, \llrref{LLRQ_SVM_SVM_SUPPORTED_04}
- *    1. Call `x86_cpuid()` with the arguments `CPUID_SVM_FEATURES`, `0U` and
- *       `regs`.
- *    2. Set `npt` to `(regs[3] & CPUID_SVM_EDX_NPT) != 0U`.
- *    3. If `(x86_rdmsr(MSR_VM_CR) & VM_CR_SVMDIS)` is not equal to `0U`:
- *       \llrref{LLRQ_SVM_SVM_SUPPORTED_02}
- *       1. Call `hv_printf()` with the argument
- *          `"[hv] SVM is disabled by the firmware\n"`.
- *       2. Set `svm` to `false`.
- * 5. If `svm` is false: \llrref{LLRQ_SVM_SVM_SUPPORTED_01},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_02}
- *    1. Call `hv_printf()` with the argument `"[hv] the CPU has no AMD SVM\n"`.
- * 6. Otherwise, if `npt` is false: \llrref{LLRQ_SVM_SVM_SUPPORTED_03},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_04}
- *    1. Call `hv_printf()` with the argument
- *       `"[hv] the CPU has no nested paging (NPT)\n"`.
- * 7. Return `svm && npt`. \llrref{LLRQ_SVM_SVM_SUPPORTED_01},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_02}, \llrref{LLRQ_SVM_SVM_SUPPORTED_03},
- *    \llrref{LLRQ_SVM_SVM_SUPPORTED_04}
+ * 1. Set @p npt to @p false. @llrref{LLRQ_SVM_SVM_SUPPORTED_01}
+ * 2. Call @p x86_cpuid() with the arguments @p{CPUID_EXT_FEATURES}, @p{0U} and
+ *    @p regs. @llrref{LLRQ_SVM_SVM_SUPPORTED_01},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_02}, @llrref{LLRQ_SVM_SVM_SUPPORTED_03},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_04}
+ * 3. Set @p svm to @p{(regs[2] & CPUID_EXT_ECX_SVM) != 0U}.
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_01}, @llrref{LLRQ_SVM_SVM_SUPPORTED_02},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_03}, @llrref{LLRQ_SVM_SVM_SUPPORTED_04}
+ * 4. If @p svm is true: @llrref{LLRQ_SVM_SVM_SUPPORTED_02},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_03}, @llrref{LLRQ_SVM_SVM_SUPPORTED_04}
+ *    1. Call @p x86_cpuid() with the arguments @p{CPUID_SVM_FEATURES}, @p{0U}
+ *       and @p regs.
+ *    2. Set @p npt to @p{(regs[3] & CPUID_SVM_EDX_NPT) != 0U}.
+ *    3. If @p{(x86_rdmsr(MSR_VM_CR) & VM_CR_SVMDIS)} is not equal to @p{0U}:
+ *       @llrref{LLRQ_SVM_SVM_SUPPORTED_02}
+ *       1. Call @p hv_printf() with the argument
+ *          @p{"[hv] SVM is disabled by the firmware\n"}.
+ *       2. Set @p svm to @p false.
+ * 5. If @p svm is false: @llrref{LLRQ_SVM_SVM_SUPPORTED_01},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_02}
+ *    1. Call @p hv_printf() with the argument
+ *       @p{"[hv] the CPU has no AMD SVM\n"}.
+ * 6. Otherwise, if @p npt is false: @llrref{LLRQ_SVM_SVM_SUPPORTED_03},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_04}
+ *    1. Call @p hv_printf() with the argument
+ *       @p{"[hv] the CPU has no nested paging (NPT)\n"}.
+ * 7. Return @p{svm && npt}. @llrref{LLRQ_SVM_SVM_SUPPORTED_01},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_02}, @llrref{LLRQ_SVM_SVM_SUPPORTED_03},
+ *    @llrref{LLRQ_SVM_SVM_SUPPORTED_04}
  *
  * @calls
- * - `x86_cpuid()`
- * - `x86_rdmsr()`
- * - `hv_printf()`
+ * - x86_cpuid()
+ * - x86_rdmsr()
+ * - hv_printf()
  */
 bool svm_supported(void)
 {
@@ -270,42 +253,37 @@ bool svm_supported(void)
 }
 
 /**
- * @funcname `svm_init`
+ * @funcname svm_init
  *
  * @description
  * Sets up what all vCPUs share: the MSR permission map, with every MSR
  * access exiting (see handle_msr()).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msrpm` | `uint8_t[SVM_MSRPM_SIZE]` | The MSR permission map |
+ * @table
+ * @row{msrpm, uint8_t[SVM_MSRPM_SIZE], The MSR permission map}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_SVM_INIT_01}: `svm_init()` shall make every access of a
+ * - @hlrid{HLRQ_SVM_SVM_INIT_01}: @p svm_init() shall make every access of a
  *   guest to a model specific register exit to the hypervisor.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *   - \srqref{SRQ_HV_CPU_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SVM_INIT_01}
+ *   @traced_from{SRQ_HV_CPU_010, SRQ_HV_CPU_006}
+ *   @traces_to{LLRQ_SVM_SVM_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_SVM_INIT_01}: `svm_init()` shall set every byte of `msrpm`
- *   to `0xFF` with `memset()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SVM_INIT_01}
+ * - @llrid{LLRQ_SVM_SVM_INIT_01}: @p svm_init() shall set every byte of
+ *   @p msrpm to @p{0xFF} with @p memset().
+ *   @traced_from{HLRQ_SVM_SVM_INIT_01}
  *
  * @design
- * 1. Call `memset()` with the arguments `msrpm`, `0xFF` and
- *    `sizeof(msrpm)`. \llrref{LLRQ_SVM_SVM_INIT_01}
+ * 1. Call @p memset() with the arguments @p msrpm, @p{0xFF} and
+ *    @p{sizeof(msrpm)}. @llrref{LLRQ_SVM_SVM_INIT_01}
  *
  * @calls
- * - `memset()`
+ * - memset()
  */
 void svm_init(void)
 {
@@ -314,65 +292,63 @@ void svm_init(void)
 }
 
 /**
- * @funcname `hv_arch_cpu_enable`
+ * @funcname hv_arch_cpu_enable
  *
  * @description
  * Enables SVM on this CPU and gives its vCPU a VMCB and an ASID.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cpu` | `hv_cpu_t *` | [in,out] The CPU. |
+ * @table
+ * @row{cpu, hv_cpu_t *, [in,out] The CPU.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vmcbs` | `static vmcb_t[HV_MAX_CPUS]` | The VMCB of each vCPU |
- * | `host_save_areas` | `static uint8_t[HV_MAX_CPUS][HV_PAGE_SIZE]` | The host save area of each CPU |
- * | `vcpu` | `hv_vcpu_t *` | The CPU's vCPU |
+ * @table
+ * @row{vmcbs, static vmcb_t[HV_MAX_CPUS], The VMCB of each vCPU}
+ * @row{host_save_areas, static uint8_t[HV_MAX_CPUS][HV_PAGE_SIZE], The host
+ *   save area of each CPU}
+ * @row{vcpu, hv_vcpu_t *, The CPU's vCPU}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HV_ARCH_CPU_ENABLE_01}: `hv_arch_cpu_enable()` shall enable
- *   SVM on the calling CPU and give its vCPU a control block and an address
- *   space identifier.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * - @hlrid{HLRQ_SVM_HV_ARCH_CPU_ENABLE_01}: @p hv_arch_cpu_enable() shall
+ *   enable SVM on the calling CPU and give its vCPU a control block and an
+ *   address space identifier.
+ *   @traced_from{SRQ_HV_CPU_005}
+ *   @traces_to{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}: `hv_arch_cpu_enable()` shall set
- *   `EFER_SVME` in `MSR_EFER` (`x86_rdmsr()`, `x86_wrmsr()`), write the address
- *   of the host save area of the index of the CPU (`svm_pa()`) to
- *   `MSR_VM_HSAVE_PA`, and set, in the vCPU of the CPU, `vmcb` to the VMCB of
- *   the index of the CPU, `vmcb_pa` to the address of that VMCB (`svm_pa()`)
- *   and `asid` to the index of the CPU plus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * - @llrid{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}: @p hv_arch_cpu_enable() shall set
+ *   @p{EFER_SVME} in @p{MSR_EFER} (@p x86_rdmsr(), @p x86_wrmsr()), write the
+ *   address of the host save area of the index of the CPU (@p svm_pa()) to
+ *   @p{MSR_VM_HSAVE_PA}, and set, in the vCPU of the CPU, @p vmcb to the VMCB
+ *   of the index of the CPU, @p vmcb_pa to the address of that VMCB (@p
+ *   svm_pa()) and @p asid to the index of the CPU plus 1.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
  *
  * @design
- * 1. Set `vcpu` to the address of `cpu->vcpu`.
- *    \llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
- * 2. Call `x86_wrmsr()` with the arguments `MSR_EFER` and
- *    `x86_rdmsr(MSR_EFER) | EFER_SVME`. \llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
- * 3. Call `x86_wrmsr()` with the arguments `MSR_VM_HSAVE_PA` and
- *    `svm_pa(host_save_areas[cpu->index])`.
- *    \llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
- * 4. Set `vcpu->arch.vmcb` to the address of `vmcbs[cpu->index]`.
- *    \llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
- * 5. Call `svm_pa()` with the argument `vcpu->arch.vmcb`, and store the result
- *    in `vcpu->arch.vmcb_pa`. \llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
- * 6. Set `vcpu->arch.asid` to `cpu->index + 1U`.
- *    \llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * 1. Set @p vcpu to the address of @p{cpu->vcpu}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * 2. Call @p x86_wrmsr() with the arguments @p{MSR_EFER} and
+ *    @p{x86_rdmsr(MSR_EFER) | EFER_SVME}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * 3. Call @p x86_wrmsr() with the arguments @p{MSR_VM_HSAVE_PA} and
+ *    @p{svm_pa(host_save_areas[cpu->index])}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * 4. Set @p{vcpu->arch.vmcb} to the address of @p{vmcbs[cpu->index]}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * 5. Call @p svm_pa() with the argument @p{vcpu->arch.vmcb}, and store the
+ *    result in @p{vcpu->arch.vmcb_pa}. @llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
+ * 6. Set @p{vcpu->arch.asid} to @p{cpu->index + 1U}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_CPU_ENABLE_01}
  *
  * @calls
- * - `x86_wrmsr()`
- * - `x86_rdmsr()`
- * - `svm_pa()`
+ * - x86_wrmsr()
+ * - x86_rdmsr()
+ * - svm_pa()
  */
 void hv_arch_cpu_enable(hv_cpu_t *cpu)
 {
@@ -390,18 +366,18 @@ void hv_arch_cpu_enable(hv_cpu_t *cpu)
 }
 
 /**
- * @funcname `set_segment`
+ * @funcname set_segment
  *
  * @description
  * Sets a segment register of the VMCB save area, with base 0.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `seg` | `vmcb_segment_t *` | [out] The segment register. |
- * | `selector` | `uint16_t` | [in] The selector. |
- * | `attrib` | `uint16_t` | [in] The attributes, in the VMCB format. |
- * | `limit` | `uint32_t` | [in] The limit. |
+ * @table
+ * @row{seg, vmcb_segment_t *, [out] The segment register.}
+ * @row{selector, uint16_t, [in] The selector.}
+ * @row{attrib, uint16_t, [in] The attributes, in the VMCB format.}
+ * @row{limit, uint32_t, [in] The limit.}
+ * @endtable
  *
  * @globals
  * None.
@@ -410,26 +386,22 @@ void hv_arch_cpu_enable(hv_cpu_t *cpu)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_SET_SEGMENT_01}: `set_segment()` shall set a segment
+ * - @hlrid{HLRQ_SVM_SET_SEGMENT_01}: @p set_segment() shall set a segment
  *   register of the initial state of a guest, with base 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_VM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SET_SEGMENT_01}
+ *   @traced_from{SRQ_HV_VM_005}
+ *   @traces_to{LLRQ_SVM_SET_SEGMENT_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_SET_SEGMENT_01}: `set_segment()` shall set `selector`,
- *   `attrib` and `limit` of the segment to the arguments of the same names, and
- *   its `base` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SET_SEGMENT_01}
+ * - @llrid{LLRQ_SVM_SET_SEGMENT_01}: @p set_segment() shall set @p selector,
+ *   @p attrib and @p limit of the segment to the arguments of the same names,
+ *   and its @p base to 0.
+ *   @traced_from{HLRQ_SVM_SET_SEGMENT_01}
  *
  * @design
- * 1. Set `seg->selector` to `selector`. \llrref{LLRQ_SVM_SET_SEGMENT_01}
- * 2. Set `seg->attrib` to `attrib`. \llrref{LLRQ_SVM_SET_SEGMENT_01}
- * 3. Set `seg->limit` to `limit`. \llrref{LLRQ_SVM_SET_SEGMENT_01}
- * 4. Set `seg->base` to `0U`. \llrref{LLRQ_SVM_SET_SEGMENT_01}
+ * 1. Set @p{seg->selector} to @p selector. @llrref{LLRQ_SVM_SET_SEGMENT_01}
+ * 2. Set @p{seg->attrib} to @p attrib. @llrref{LLRQ_SVM_SET_SEGMENT_01}
+ * 3. Set @p{seg->limit} to @p limit. @llrref{LLRQ_SVM_SET_SEGMENT_01}
+ * 4. Set @p{seg->base} to @p{0U}. @llrref{LLRQ_SVM_SET_SEGMENT_01}
  *
  * @calls
  * None.
@@ -444,7 +416,7 @@ static void set_segment(vmcb_segment_t *seg, uint16_t selector,
 }
 
 /**
- * @funcname `hv_arch_vcpu_init`
+ * @funcname hv_arch_vcpu_init
  *
  * @description
  * Sets the initial state of a vCPU, at the VM's first start and each reset,
@@ -453,199 +425,186 @@ static void set_segment(vmcb_segment_t *seg, uint16_t selector,
  * address of the Multiboot information.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | [in,out] The vCPU. |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, [in,out] The vCPU.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msrpm` | `uint8_t[SVM_MSRPM_SIZE]` | The MSR permission map |
+ * @table
+ * @row{msrpm, uint8_t[SVM_MSRPM_SIZE], The MSR permission map}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vmcb` | `vmcb_t *` | The vCPU's VMCB |
- * | `c` | `vmcb_control_t *` | Its control area |
- * | `s` | `vmcb_save_t *` | Its save area |
- * | `vm` | `const hv_vm_t *` | The vCPU's VM |
+ * @table
+ * @row{vmcb, vmcb_t *, The vCPU's VMCB}
+ * @row{c, vmcb_control_t *, Its control area}
+ * @row{s, vmcb_save_t *, Its save area}
+ * @row{vm, const hv_vm_t *, The vCPU's VM}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}: `hv_arch_vcpu_init()` shall set the
+ * - @hlrid{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}: @p hv_arch_vcpu_init() shall set the
  *   state of a vCPU at the first start of its VM and at each reset as a
  *   Multiboot boot loader leaves it: 32-bit protected mode with flat segments,
  *   paging and interrupts off, the Multiboot magic in EAX and the address of
  *   the Multiboot information in EBX, at the entry point of the image.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_VM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_06}
- * - \hlrid{HLRQ_SVM_HV_ARCH_VCPU_INIT_02}: `hv_arch_vcpu_init()` shall make the
- *   guest exit to the hypervisor for physical interrupts, CPUID, HLT, port and
- *   MSR access, a triple fault, the virtualization instructions, INVLPGA,
+ *   @traced_from{SRQ_HV_VM_005}
+ *   @traces_to{LLRQ_SVM_HV_ARCH_VCPU_INIT_04, LLRQ_SVM_HV_ARCH_VCPU_INIT_05,
+ *     LLRQ_SVM_HV_ARCH_VCPU_INIT_06}
+ * - @hlrid{HLRQ_SVM_HV_ARCH_VCPU_INIT_02}: @p hv_arch_vcpu_init() shall make
+ *   the guest exit to the hypervisor for physical interrupts, CPUID, HLT, port
+ *   and MSR access, a triple fault, the virtualization instructions, INVLPGA,
  *   MONITOR and MWAIT, and run it with the nested page tables of its VM.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * - \hlrid{HLRQ_SVM_HV_ARCH_VCPU_INIT_03}: `hv_arch_vcpu_init()` shall make the
- *   time stamp counter of the guest start at 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}
+ *   @traced_from{SRQ_HV_CPU_010}
+ *   @traces_to{LLRQ_SVM_HV_ARCH_VCPU_INIT_01, LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * - @hlrid{HLRQ_SVM_HV_ARCH_VCPU_INIT_03}: @p hv_arch_vcpu_init() shall make
+ *   the time stamp counter of the guest start at 0.
+ *   @traced_from{SRQ_HV_TMR_001}
+ *   @traces_to{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}: `hv_arch_vcpu_init()` shall set
- *   every byte of the VMCB of the vCPU to 0 with `memset()`, and then set, in
- *   its control area, `intercept_misc1` to `SVM_INTERCEPT_INTR |
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}: @p hv_arch_vcpu_init() shall set
+ *   every byte of the VMCB of the vCPU to 0 with @p memset(), and then set, in
+ *   its control area, @p intercept_misc1 to @p{SVM_INTERCEPT_INTR |
  *   SVM_INTERCEPT_CPUID | SVM_INTERCEPT_HLT | SVM_INTERCEPT_INVLPGA |
- *   SVM_INTERCEPT_IOIO | SVM_INTERCEPT_MSR | SVM_INTERCEPT_SHUTDOWN` and
- *   `intercept_misc2` to `SVM_INTERCEPT_VMRUN | SVM_INTERCEPT_VMMCALL |
+ *   SVM_INTERCEPT_IOIO | SVM_INTERCEPT_MSR | SVM_INTERCEPT_SHUTDOWN} and
+ *   @p intercept_misc2 to @p{SVM_INTERCEPT_VMRUN | SVM_INTERCEPT_VMMCALL |
  *   SVM_INTERCEPT_VMLOAD | SVM_INTERCEPT_VMSAVE | SVM_INTERCEPT_STGI |
  *   SVM_INTERCEPT_CLGI | SVM_INTERCEPT_SKINIT | SVM_INTERCEPT_MONITOR |
- *   SVM_INTERCEPT_MWAIT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}: `hv_arch_vcpu_init()` shall set, in
- *   the control area of the VMCB, `iopm_base_pa` to `iopm_pa` of the VM,
- *   `msrpm_base_pa` to the address of `msrpm` (`svm_pa()`), `guest_asid` to
- *   `asid` of the vCPU, `int_ctl` to `SVM_INT_CTL_V_INTR_MASKING |
- *   SVM_INT_CTL_V_INTR_PRIO | SVM_INT_CTL_V_IGN_TPR`, `nested_ctl` to
- *   `SVM_NESTED_NP_ENABLE` and `nested_cr3` to `npt_root` of the VM, and set
- *   `flush_tlb` of the vCPU to true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}: `hv_arch_vcpu_init()` shall set
- *   `tsc_offset` of the control area of the VMCB to 0 minus the result of
- *   `x86_rdtsc()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_INIT_03}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}: `hv_arch_vcpu_init()` shall set with
- *   `set_segment()`, in the save area of the VMCB, `cs` to
- *   `GUEST_CODE_SELECTOR`, `SEG_ATTRIB_CODE32` and the limit `0xFFFFFFFF`, each
- *   of `ds`, `es`, `fs`, `gs` and `ss` to `GUEST_DATA_SELECTOR`,
- *   `SEG_ATTRIB_DATA32` and the limit `0xFFFFFFFF`, `gdtr` to 0, 0 and the
- *   limit 0, `idtr` to 0, 0 and the limit `0x3FF`, `ldtr` to 0,
- *   `SEG_ATTRIB_LDT` and the limit `0xFFFF`, and `tr` to 0,
- *   `SEG_ATTRIB_TSS_BUSY` and the limit `0xFFFF`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}: `hv_arch_vcpu_init()` shall set, in
- *   the save area of the VMCB, `cpl` to 0, `efer` to `EFER_SVME`, `cr0` to
- *   `X86_CR0_PE | X86_CR0_ET`, `cr3` and `cr4` to 0, `dr6` to `GUEST_DR6`,
- *   `dr7` to `GUEST_DR7`, `rflags` to `GUEST_RFLAGS`, `rip` to the entry of the
- *   configuration of the VM, `rsp` to 0, `rax` to `MULTIBOOT_BOOT_MAGIC` and
- *   `g_pat` to `GUEST_PAT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_06}: `hv_arch_vcpu_init()` shall set
- *   every byte of the saved registers `regs` of the vCPU to 0 with `memset()`,
- *   and then set their `rbx` to `HV_GUEST_MBI`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}
+ *   SVM_INTERCEPT_MWAIT}.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}: @p hv_arch_vcpu_init() shall set, in
+ *   the control area of the VMCB, @p iopm_base_pa to @p iopm_pa of the VM,
+ *   @p msrpm_base_pa to the address of @p msrpm (@p svm_pa()), @p guest_asid to
+ *   @p asid of the vCPU, @p int_ctl to @p{SVM_INT_CTL_V_INTR_MASKING |
+ *   SVM_INT_CTL_V_INTR_PRIO | SVM_INT_CTL_V_IGN_TPR}, @p nested_ctl to
+ *   @p{SVM_NESTED_NP_ENABLE} and @p nested_cr3 to @p npt_root of the VM, and
+ *   set @p flush_tlb of the vCPU to true.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}: @p hv_arch_vcpu_init() shall set
+ *   @p tsc_offset of the control area of the VMCB to 0 minus the result of
+ *   @p x86_rdtsc().
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_INIT_03}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}: @p hv_arch_vcpu_init() shall set
+ *   with @p set_segment(), in the save area of the VMCB, @p cs to
+ *   @p{GUEST_CODE_SELECTOR}, @p{SEG_ATTRIB_CODE32} and the limit
+ *   @p{0xFFFFFFFF}, each of @p ds, @p es, @p fs, @p gs and @p ss to
+ *   @p{GUEST_DATA_SELECTOR}, @p{SEG_ATTRIB_DATA32} and the limit
+ *   @p{0xFFFFFFFF}, @p gdtr to 0, 0 and the limit 0, @p idtr to 0, 0 and the
+ *   limit @p{0x3FF}, @p ldtr to 0, @p{SEG_ATTRIB_LDT} and the limit @p{0xFFFF},
+ *   and @p tr to 0, @p{SEG_ATTRIB_TSS_BUSY} and the limit @p{0xFFFF}.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}: @p hv_arch_vcpu_init() shall set, in
+ *   the save area of the VMCB, @p cpl to 0, @p efer to @p{EFER_SVME}, @p cr0 to
+ *   @p{X86_CR0_PE | X86_CR0_ET}, @p cr3 and @p cr4 to 0, @p dr6 to
+ *   @p{GUEST_DR6}, @p dr7 to @p{GUEST_DR7}, @p rflags to @p{GUEST_RFLAGS},
+ *   @p rip to the entry of the configuration of the VM, @p rsp to 0, @p rax to
+ *   @p{MULTIBOOT_BOOT_MAGIC} and @p g_pat to @p{GUEST_PAT}.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_INIT_06}: @p hv_arch_vcpu_init() shall set
+ *   every byte of the saved registers @p regs of the vCPU to 0 with
+ *   @p memset(), and then set their @p rbx to @p{HV_GUEST_MBI}.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_INIT_01}
  *
  * @design
- * 1. Set `vmcb` to `vcpu->arch.vmcb`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_03},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 2. Set `c` to the address of `vmcb->control`.
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}
- * 3. Set `s` to the address of `vmcb->save`.
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 4. Set `vm` to `vcpu->vm`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 5. Call `memset()` with the arguments `vmcb`, `0` and `sizeof(*vmcb)`.
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}
- * 6. Set `c->intercept_misc1` to
- *    `SVM_INTERCEPT_INTR | SVM_INTERCEPT_CPUID | SVM_INTERCEPT_HLT |`
- *    `SVM_INTERCEPT_INVLPGA | SVM_INTERCEPT_IOIO | SVM_INTERCEPT_MSR |`
- *    `SVM_INTERCEPT_SHUTDOWN`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}
- * 7. Set `c->intercept_misc2` to
- *    `SVM_INTERCEPT_VMRUN | SVM_INTERCEPT_VMMCALL | SVM_INTERCEPT_VMLOAD |`
- *    `SVM_INTERCEPT_VMSAVE | SVM_INTERCEPT_STGI | SVM_INTERCEPT_CLGI |`
- *    `SVM_INTERCEPT_SKINIT | SVM_INTERCEPT_MONITOR | SVM_INTERCEPT_MWAIT`.
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}
- * 8. Set `c->iopm_base_pa` to `vm->arch.iopm_pa`.
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * 9. Call `svm_pa()` with the argument `msrpm`, and store the result in
- *    `c->msrpm_base_pa`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * 10. Set `c->tsc_offset` to `0U - x86_rdtsc()`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}
- * 11. Set `c->guest_asid` to `vcpu->arch.asid`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * 12. Set `c->int_ctl` to
- *     `SVM_INT_CTL_V_INTR_MASKING | SVM_INT_CTL_V_INTR_PRIO |`
- *     `SVM_INT_CTL_V_IGN_TPR`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * 13. Set `c->nested_ctl` to `SVM_NESTED_NP_ENABLE`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * 14. Set `c->nested_cr3` to `vm->arch.npt_root`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
- * 15. Call `set_segment()` with the arguments the address of `s->cs`,
- *     `GUEST_CODE_SELECTOR`, `SEG_ATTRIB_CODE32` and `0xFFFFFFFFU`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 16. Call `set_segment()` with the arguments the address of `s->ds`,
- *     `GUEST_DATA_SELECTOR`, `SEG_ATTRIB_DATA32` and `0xFFFFFFFFU`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 17. Call `set_segment()` with the arguments the address of `s->es`,
- *     `GUEST_DATA_SELECTOR`, `SEG_ATTRIB_DATA32` and `0xFFFFFFFFU`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 18. Call `set_segment()` with the arguments the address of `s->fs`,
- *     `GUEST_DATA_SELECTOR`, `SEG_ATTRIB_DATA32` and `0xFFFFFFFFU`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 19. Call `set_segment()` with the arguments the address of `s->gs`,
- *     `GUEST_DATA_SELECTOR`, `SEG_ATTRIB_DATA32` and `0xFFFFFFFFU`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 20. Call `set_segment()` with the arguments the address of `s->ss`,
- *     `GUEST_DATA_SELECTOR`, `SEG_ATTRIB_DATA32` and `0xFFFFFFFFU`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 21. Call `set_segment()` with the arguments the address of `s->gdtr`, `0U`,
- *     `0U` and `0U`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 22. Call `set_segment()` with the arguments the address of `s->idtr`, `0U`,
- *     `0U` and `0x3FFU`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 23. Call `set_segment()` with the arguments the address of `s->ldtr`, `0U`,
- *     `SEG_ATTRIB_LDT` and `0xFFFFU`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 24. Call `set_segment()` with the arguments the address of `s->tr`, `0U`,
- *     `SEG_ATTRIB_TSS_BUSY` and `0xFFFFU`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
- * 25. Set `s->cpl` to `0U`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 26. Set `s->efer` to `EFER_SVME`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 27. Set `s->cr0` to `X86_CR0_PE | X86_CR0_ET`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 28. Set `s->cr3` to `0U`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 29. Set `s->cr4` to `0U`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 30. Set `s->dr6` to `GUEST_DR6`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 31. Set `s->dr7` to `GUEST_DR7`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 32. Set `s->rflags` to `GUEST_RFLAGS`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 33. Set `s->rip` to `vm->config->entry`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 34. Set `s->rsp` to `0U`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 35. Set `s->rax` to `MULTIBOOT_BOOT_MAGIC`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 36. Set `s->g_pat` to `GUEST_PAT`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
- * 37. Call `memset()` with the arguments the address of `vcpu->arch.regs`,
- *     `0` and `sizeof(vcpu->arch.regs)`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_06}
- * 38. Set `vcpu->arch.regs.rbx` to `HV_GUEST_MBI`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_06}
- * 39. Set `vcpu->arch.flush_tlb` to `true`.
- *     \llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * 1. Set @p vmcb to @p{vcpu->arch.vmcb}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_03},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 2. Set @p c to the address of @p{vmcb->control}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}
+ * 3. Set @p s to the address of @p{vmcb->save}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 4. Set @p vm to @p{vcpu->vm}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 5. Call @p memset() with the arguments @p vmcb, @p 0 and @p{sizeof(*vmcb)}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}
+ * 6. Set @p{c->intercept_misc1} to
+ *    @p{SVM_INTERCEPT_INTR | SVM_INTERCEPT_CPUID | SVM_INTERCEPT_HLT |}
+ *    @p{SVM_INTERCEPT_INVLPGA | SVM_INTERCEPT_IOIO | SVM_INTERCEPT_MSR |}
+ *    @p{SVM_INTERCEPT_SHUTDOWN}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}
+ * 7. Set @p{c->intercept_misc2} to
+ *    @p{SVM_INTERCEPT_VMRUN | SVM_INTERCEPT_VMMCALL | SVM_INTERCEPT_VMLOAD |}
+ *    @p{SVM_INTERCEPT_VMSAVE | SVM_INTERCEPT_STGI | SVM_INTERCEPT_CLGI |}
+ *    @p{SVM_INTERCEPT_SKINIT | SVM_INTERCEPT_MONITOR | SVM_INTERCEPT_MWAIT}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_01}
+ * 8. Set @p{c->iopm_base_pa} to @p{vm->arch.iopm_pa}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * 9. Call @p svm_pa() with the argument @p msrpm, and store the result in
+ *    @p{c->msrpm_base_pa}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * 10. Set @p{c->tsc_offset} to @p{0U - x86_rdtsc()}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_03}
+ * 11. Set @p{c->guest_asid} to @p{vcpu->arch.asid}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * 12. Set @p{c->int_ctl} to
+ *     @p{SVM_INT_CTL_V_INTR_MASKING | SVM_INT_CTL_V_INTR_PRIO |}
+ *     @p{SVM_INT_CTL_V_IGN_TPR}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * 13. Set @p{c->nested_ctl} to @p{SVM_NESTED_NP_ENABLE}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * 14. Set @p{c->nested_cr3} to @p{vm->arch.npt_root}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
+ * 15. Call @p set_segment() with the arguments the address of @p{s->cs},
+ *     @p{GUEST_CODE_SELECTOR}, @p{SEG_ATTRIB_CODE32} and @p{0xFFFFFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 16. Call @p set_segment() with the arguments the address of @p{s->ds},
+ *     @p{GUEST_DATA_SELECTOR}, @p{SEG_ATTRIB_DATA32} and @p{0xFFFFFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 17. Call @p set_segment() with the arguments the address of @p{s->es},
+ *     @p{GUEST_DATA_SELECTOR}, @p{SEG_ATTRIB_DATA32} and @p{0xFFFFFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 18. Call @p set_segment() with the arguments the address of @p{s->fs},
+ *     @p{GUEST_DATA_SELECTOR}, @p{SEG_ATTRIB_DATA32} and @p{0xFFFFFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 19. Call @p set_segment() with the arguments the address of @p{s->gs},
+ *     @p{GUEST_DATA_SELECTOR}, @p{SEG_ATTRIB_DATA32} and @p{0xFFFFFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 20. Call @p set_segment() with the arguments the address of @p{s->ss},
+ *     @p{GUEST_DATA_SELECTOR}, @p{SEG_ATTRIB_DATA32} and @p{0xFFFFFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 21. Call @p set_segment() with the arguments the address of @p{s->gdtr},
+ *     @p{0U}, @p{0U} and @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 22. Call @p set_segment() with the arguments the address of @p{s->idtr},
+ *     @p{0U}, @p{0U} and @p{0x3FFU}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 23. Call @p set_segment() with the arguments the address of @p{s->ldtr},
+ *     @p{0U}, @p{SEG_ATTRIB_LDT} and @p{0xFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 24. Call @p set_segment() with the arguments the address of @p{s->tr},
+ *     @p{0U}, @p{SEG_ATTRIB_TSS_BUSY} and @p{0xFFFFU}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_04}
+ * 25. Set @p{s->cpl} to @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 26. Set @p{s->efer} to @p{EFER_SVME}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 27. Set @p{s->cr0} to @p{X86_CR0_PE | X86_CR0_ET}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 28. Set @p{s->cr3} to @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 29. Set @p{s->cr4} to @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 30. Set @p{s->dr6} to @p{GUEST_DR6}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 31. Set @p{s->dr7} to @p{GUEST_DR7}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 32. Set @p{s->rflags} to @p{GUEST_RFLAGS}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 33. Set @p{s->rip} to @p{vm->config->entry}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 34. Set @p{s->rsp} to @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 35. Set @p{s->rax} to @p{MULTIBOOT_BOOT_MAGIC}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 36. Set @p{s->g_pat} to @p{GUEST_PAT}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_05}
+ * 37. Call @p memset() with the arguments the address of @p{vcpu->arch.regs},
+ *     @p 0 and @p{sizeof(vcpu->arch.regs)}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_06}
+ * 38. Set @p{vcpu->arch.regs.rbx} to @p{HV_GUEST_MBI}.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_06}
+ * 39. Set @p{vcpu->arch.flush_tlb} to @p true.
+ *     @llrref{LLRQ_SVM_HV_ARCH_VCPU_INIT_02}
  *
  * @calls
- * - `memset()`
- * - `svm_pa()`
- * - `x86_rdtsc()`
- * - `set_segment()`
+ * - memset()
+ * - svm_pa()
+ * - x86_rdtsc()
+ * - set_segment()
  */
 void hv_arch_vcpu_init(hv_vcpu_t *vcpu)
 {
@@ -720,17 +679,17 @@ void hv_arch_vcpu_init(hv_vcpu_t *vcpu)
 }
 
 /**
- * @funcname `skip_instruction`
+ * @funcname skip_instruction
  *
  * @description
  * Skips the intercepted instruction of the guest and ends its interrupt
  * shadow (QEMU gives no next RIP, so the length is fixed per exit).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vmcb` | `vmcb_t *` | [in,out] The vCPU's VMCB. |
- * | `length` | `uint64_t` | [in] The length of the instruction. |
+ * @table
+ * @row{vmcb, vmcb_t *, [in,out] The vCPU's VMCB.}
+ * @row{length, uint64_t, [in] The length of the instruction.}
+ * @endtable
  *
  * @globals
  * None.
@@ -739,25 +698,21 @@ void hv_arch_vcpu_init(hv_vcpu_t *vcpu)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_SKIP_INSTRUCTION_01}: `skip_instruction()` shall make the
+ * - @hlrid{HLRQ_SVM_SKIP_INSTRUCTION_01}: @p skip_instruction() shall make the
  *   guest go on after the instruction that the hypervisor handled.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_SKIP_INSTRUCTION_01}
+ *   @traced_from{SRQ_HV_CPU_010}
+ *   @traces_to{LLRQ_SVM_SKIP_INSTRUCTION_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_SKIP_INSTRUCTION_01}: `skip_instruction()` shall add
- *   `length` to `rip` of the save area of the VMCB and clear
- *   `SVM_INT_STATE_SHADOW` in `int_state` of its control area.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_SKIP_INSTRUCTION_01}
+ * - @llrid{LLRQ_SVM_SKIP_INSTRUCTION_01}: @p skip_instruction() shall add
+ *   @p length to @p rip of the save area of the VMCB and clear
+ *   @p{SVM_INT_STATE_SHADOW} in @p int_state of its control area.
+ *   @traced_from{HLRQ_SVM_SKIP_INSTRUCTION_01}
  *
  * @design
- * 1. Add `length` to `vmcb->save.rip`. \llrref{LLRQ_SVM_SKIP_INSTRUCTION_01}
- * 2. Keep only the bits `~SVM_INT_STATE_SHADOW` of `vmcb->control.int_state`.
- *    \llrref{LLRQ_SVM_SKIP_INSTRUCTION_01}
+ * 1. Add @p length to @p{vmcb->save.rip}. @llrref{LLRQ_SVM_SKIP_INSTRUCTION_01}
+ * 2. Keep only the bits @p{~SVM_INT_STATE_SHADOW} of
+ *    @p{vmcb->control.int_state}. @llrref{LLRQ_SVM_SKIP_INSTRUCTION_01}
  *
  * @calls
  * None.
@@ -769,17 +724,17 @@ static void skip_instruction(vmcb_t *vmcb, uint64_t length)
 }
 
 /**
- * @funcname `inject_exception`
+ * @funcname inject_exception
  *
  * @description
  * Makes the guest take an exception (without an error code) at the next
  * VMRUN.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vmcb` | `vmcb_t *` | [out] The vCPU's VMCB. |
- * | `vector` | `uint32_t` | [in] The exception vector. |
+ * @table
+ * @row{vmcb, vmcb_t *, [out] The vCPU's VMCB.}
+ * @row{vector, uint32_t, [in] The exception vector.}
+ * @endtable
  *
  * @globals
  * None.
@@ -788,25 +743,21 @@ static void skip_instruction(vmcb_t *vmcb, uint64_t length)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_INJECT_EXCEPTION_01}: `inject_exception()` shall make the
+ * - @hlrid{HLRQ_SVM_INJECT_EXCEPTION_01}: @p inject_exception() shall make the
  *   guest take an exception at its next run.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_INJECT_EXCEPTION_01}
+ *   @traced_from{SRQ_HV_CPU_010}
+ *   @traces_to{LLRQ_SVM_INJECT_EXCEPTION_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_INJECT_EXCEPTION_01}: `inject_exception()` shall set
- *   `event_inj` of the control area of the VMCB to `SVM_EVENT_VALID |
- *   SVM_EVENT_TYPE_EXCEPT` with `vector` in its low bits.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_INJECT_EXCEPTION_01}
+ * - @llrid{LLRQ_SVM_INJECT_EXCEPTION_01}: @p inject_exception() shall set
+ *   @p event_inj of the control area of the VMCB to
+ *   @p{SVM_EVENT_VALID | SVM_EVENT_TYPE_EXCEPT} with @p vector in its low bits.
+ *   @traced_from{HLRQ_SVM_INJECT_EXCEPTION_01}
  *
  * @design
- * 1. Set `vmcb->control.event_inj` to
- *    `SVM_EVENT_VALID | SVM_EVENT_TYPE_EXCEPT | (uint64_t) vector`.
- *    \llrref{LLRQ_SVM_INJECT_EXCEPTION_01}
+ * 1. Set @p{vmcb->control.event_inj} to
+ *    @p{SVM_EVENT_VALID | SVM_EVENT_TYPE_EXCEPT | (uint64_t) vector}.
+ *    @llrref{LLRQ_SVM_INJECT_EXCEPTION_01}
  *
  * @calls
  * None.
@@ -818,7 +769,7 @@ static void inject_exception(vmcb_t *vmcb, uint32_t vector)
 }
 
 /**
- * @funcname `deliver_ticks`
+ * @funcname deliver_ticks
  *
  * @description
  * Turns the local APIC timer ticks counted on this CPU into IRQ 0 of the
@@ -826,10 +777,10 @@ static void inject_exception(vmcb_t *vmcb, uint32_t vector)
  * JetOS keeps its time with the TSC.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cpu` | `hv_cpu_t *` | [in,out] The CPU. |
- * | `vm` | `hv_vm_t *` | [in,out] The CPU's VM. |
+ * @table
+ * @row{cpu, hv_cpu_t *, [in,out] The CPU.}
+ * @row{vm, hv_vm_t *, [in,out] The CPU's VM.}
+ * @endtable
  *
  * @globals
  * None.
@@ -838,50 +789,43 @@ static void inject_exception(vmcb_t *vmcb, uint32_t vector)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_DELIVER_TICKS_01}: `deliver_ticks()` shall turn the ticks
+ * - @hlrid{HLRQ_SVM_DELIVER_TICKS_01}: @p deliver_ticks() shall turn the ticks
  *   of the local APIC timer of the CPU into IRQ 0 of the VM's virtual PIC while
  *   channel 0 of its virtual timer runs periodically, dropping ticks that the
  *   guest missed.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_DELIVER_TICKS_01}
- *   - \llrref{LLRQ_SVM_DELIVER_TICKS_02}
- *   - \llrref{LLRQ_SVM_DELIVER_TICKS_03}
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_SVM_DELIVER_TICKS_01, LLRQ_SVM_DELIVER_TICKS_02,
+ *     LLRQ_SVM_DELIVER_TICKS_03}
  *
  * @llr
- * - \llrid{LLRQ_SVM_DELIVER_TICKS_01}: If `timer_ticks` of the CPU is not 0 and
- *   `vpit_timer_running()` returns true for the PIT of the VM,
- *   `deliver_ticks()` shall set `timer_ticks` to 0 and call `vpic_raise()` once
- *   with the PIC of the VM and 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_DELIVER_TICKS_01}
- * - \llrid{LLRQ_SVM_DELIVER_TICKS_02}: If `timer_ticks` of the CPU is not 0 and
- *   `vpit_timer_running()` returns false for the PIT of the VM,
- *   `deliver_ticks()` shall set `timer_ticks` to 0 without calling
- *   `vpic_raise()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_DELIVER_TICKS_01}
- * - \llrid{LLRQ_SVM_DELIVER_TICKS_03}: If `timer_ticks` of the CPU is 0,
- *   `deliver_ticks()` shall return without calling `vpit_timer_running()` or
- *   `vpic_raise()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_DELIVER_TICKS_01}
+ * - @llrid{LLRQ_SVM_DELIVER_TICKS_01}: If @p timer_ticks of the CPU is not 0
+ *   and @p vpit_timer_running() returns true for the PIT of the VM,
+ *   @p deliver_ticks() shall set @p timer_ticks to 0 and call @p vpic_raise()
+ *   once with the PIC of the VM and 0.
+ *   @traced_from{HLRQ_SVM_DELIVER_TICKS_01}
+ * - @llrid{LLRQ_SVM_DELIVER_TICKS_02}: If @p timer_ticks of the CPU is not 0
+ *   and @p vpit_timer_running() returns false for the PIT of the VM,
+ *   @p deliver_ticks() shall set @p timer_ticks to 0 without calling
+ *   @p vpic_raise().
+ *   @traced_from{HLRQ_SVM_DELIVER_TICKS_01}
+ * - @llrid{LLRQ_SVM_DELIVER_TICKS_03}: If @p timer_ticks of the CPU is 0,
+ *   @p deliver_ticks() shall return without calling @p vpit_timer_running() or
+ *   @p vpic_raise().
+ *   @traced_from{HLRQ_SVM_DELIVER_TICKS_01}
  *
  * @design
- * 1. If `cpu->arch.timer_ticks` is not equal to `0U`:
- *    \llrref{LLRQ_SVM_DELIVER_TICKS_01}, \llrref{LLRQ_SVM_DELIVER_TICKS_02},
- *    \llrref{LLRQ_SVM_DELIVER_TICKS_03}
- *    1. Set `cpu->arch.timer_ticks` to `0U`.
- *    2. If `vpit_timer_running(&vm->arch.pit)` is true:
- *       \llrref{LLRQ_SVM_DELIVER_TICKS_01}, \llrref{LLRQ_SVM_DELIVER_TICKS_02}
- *       1. Call `vpic_raise()` with the arguments the address of `vm->arch.pic`
- *          and `0U`.
+ * 1. If @p{cpu->arch.timer_ticks} is not equal to @p{0U}:
+ *    @llrref{LLRQ_SVM_DELIVER_TICKS_01}, @llrref{LLRQ_SVM_DELIVER_TICKS_02},
+ *    @llrref{LLRQ_SVM_DELIVER_TICKS_03}
+ *    1. Set @p{cpu->arch.timer_ticks} to @p{0U}.
+ *    2. If @p{vpit_timer_running(&vm->arch.pit)} is true:
+ *       @llrref{LLRQ_SVM_DELIVER_TICKS_01}, @llrref{LLRQ_SVM_DELIVER_TICKS_02}
+ *       1. Call @p vpic_raise() with the arguments the address of
+ *          @p{vm->arch.pic} and @p{0U}.
  *
  * @calls
- * - `vpit_timer_running()`
- * - `vpic_raise()`
+ * - vpit_timer_running()
+ * - vpic_raise()
  */
 static void deliver_ticks(hv_cpu_t *cpu, hv_vm_t *vm)
 {
@@ -896,72 +840,66 @@ static void deliver_ticks(hv_cpu_t *cpu, hv_vm_t *vm)
 }
 
 /**
- * @funcname `inject_interrupt`
+ * @funcname inject_interrupt
  *
  * @description
  * Requests the next virtual PIC interrupt with V_IRQ: the CPU delivers it
  * when the guest can take it (RFLAGS.IF set, no interrupt shadow).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | [in] The vCPU. |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, [in] The vCPU.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `vmcb_control_t *` | The VMCB's control area |
- * | `vector` | `uint8_t` | The vector of the interrupt |
+ * @table
+ * @row{c, vmcb_control_t *, The VMCB's control area}
+ * @row{vector, uint8_t, The vector of the interrupt}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_INJECT_INTERRUPT_01}: `inject_interrupt()` shall request
+ * - @hlrid{HLRQ_SVM_INJECT_INTERRUPT_01}: @p inject_interrupt() shall request
  *   the next interrupt of the virtual PIC for the guest, which the processor
  *   delivers when the guest can take it.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_INT_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_INJECT_INTERRUPT_01}
- *   - \llrref{LLRQ_SVM_INJECT_INTERRUPT_02}
- *   - \llrref{LLRQ_SVM_INJECT_INTERRUPT_03}
+ *   @traced_from{SRQ_HV_INT_002}
+ *   @traces_to{LLRQ_SVM_INJECT_INTERRUPT_01, LLRQ_SVM_INJECT_INTERRUPT_02,
+ *     LLRQ_SVM_INJECT_INTERRUPT_03}
  *
  * @llr
- * - \llrid{LLRQ_SVM_INJECT_INTERRUPT_01}: If `SVM_INT_CTL_V_IRQ` is not set in
- *   `int_ctl` of the control area of the VMCB of the vCPU and `vpic_next()`
- *   returns true for the PIC of the VM, `inject_interrupt()` shall set
- *   `int_vector` of the control area to the vector that `vpic_next()` gives and
- *   set `SVM_INT_CTL_V_IRQ` in `int_ctl`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_INJECT_INTERRUPT_01}
- * - \llrid{LLRQ_SVM_INJECT_INTERRUPT_02}: If `SVM_INT_CTL_V_IRQ` is set in
- *   `int_ctl` of the control area of the VMCB of the vCPU, `inject_interrupt()`
- *   shall leave the control area as it is, without calling `vpic_next()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_INJECT_INTERRUPT_01}
- * - \llrid{LLRQ_SVM_INJECT_INTERRUPT_03}: If `SVM_INT_CTL_V_IRQ` is not set in
- *   `int_ctl` of the control area and `vpic_next()` returns false for the PIC
- *   of the VM, `inject_interrupt()` shall leave the control area as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_INJECT_INTERRUPT_01}
+ * - @llrid{LLRQ_SVM_INJECT_INTERRUPT_01}: If @p{SVM_INT_CTL_V_IRQ} is not set
+ *   in @p int_ctl of the control area of the VMCB of the vCPU and
+ *   @p vpic_next() returns true for the PIC of the VM, @p inject_interrupt()
+ *   shall set @p int_vector of the control area to the vector that
+ *   @p vpic_next() gives and set @p{SVM_INT_CTL_V_IRQ} in @p int_ctl.
+ *   @traced_from{HLRQ_SVM_INJECT_INTERRUPT_01}
+ * - @llrid{LLRQ_SVM_INJECT_INTERRUPT_02}: If @p{SVM_INT_CTL_V_IRQ} is set in
+ *   @p int_ctl of the control area of the VMCB of the vCPU,
+ *   @p inject_interrupt() shall leave the control area as it is, without
+ *   calling @p vpic_next().
+ *   @traced_from{HLRQ_SVM_INJECT_INTERRUPT_01}
+ * - @llrid{LLRQ_SVM_INJECT_INTERRUPT_03}: If @p{SVM_INT_CTL_V_IRQ} is not set
+ *   in @p int_ctl of the control area and @p vpic_next() returns false for the
+ *   PIC of the VM, @p inject_interrupt() shall leave the control area as it is.
+ *   @traced_from{HLRQ_SVM_INJECT_INTERRUPT_01}
  *
  * @design
- * 1. Set `c` to the address of `vcpu->arch.vmcb->control`.
- *    \llrref{LLRQ_SVM_INJECT_INTERRUPT_01},
- *    \llrref{LLRQ_SVM_INJECT_INTERRUPT_02},
- *    \llrref{LLRQ_SVM_INJECT_INTERRUPT_03}
- * 2. If `(c->int_ctl & SVM_INT_CTL_V_IRQ)` is equal to `0U` and
- *    `vpic_next(&vcpu->vm->arch.pic, &vector)` is true:
- *    \llrref{LLRQ_SVM_INJECT_INTERRUPT_01},
- *    \llrref{LLRQ_SVM_INJECT_INTERRUPT_02},
- *    \llrref{LLRQ_SVM_INJECT_INTERRUPT_03}
- *    1. Set `c->int_vector` to `vector`.
- *    2. Set the bits `SVM_INT_CTL_V_IRQ` in `c->int_ctl`.
+ * 1. Set @p c to the address of @p{vcpu->arch.vmcb->control}.
+ *    @llrref{LLRQ_SVM_INJECT_INTERRUPT_01},
+ *    @llrref{LLRQ_SVM_INJECT_INTERRUPT_02},
+ *    @llrref{LLRQ_SVM_INJECT_INTERRUPT_03}
+ * 2. If @p{(c->int_ctl & SVM_INT_CTL_V_IRQ)} is equal to @p{0U} and
+ *    @p{vpic_next(&vcpu->vm->arch.pic, &vector)} is true:
+ *    @llrref{LLRQ_SVM_INJECT_INTERRUPT_01},
+ *    @llrref{LLRQ_SVM_INJECT_INTERRUPT_02},
+ *    @llrref{LLRQ_SVM_INJECT_INTERRUPT_03}
+ *    1. Set @p{c->int_vector} to @p vector.
+ *    2. Set the bits @p{SVM_INT_CTL_V_IRQ} in @p{c->int_ctl}.
  *
  * @calls
- * - `vpic_next()`
+ * - vpic_next()
  */
 static void inject_interrupt(hv_vcpu_t *vcpu)
 {
@@ -977,16 +915,16 @@ static void inject_interrupt(hv_vcpu_t *vcpu)
 }
 
 /**
- * @funcname `interrupt_ready`
+ * @funcname interrupt_ready
  *
  * @description
  * Tells whether the guest has an interrupt to take: requested with V_IRQ or
  * pending in the virtual PIC.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `const hv_vcpu_t *` | [in] The vCPU. |
+ * @table
+ * @row{vcpu, const hv_vcpu_t *, [in] The vCPU.}
+ * @endtable
  *
  * @return true if an interrupt is there.
  *
@@ -997,44 +935,36 @@ static void inject_interrupt(hv_vcpu_t *vcpu)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_INTERRUPT_READY_01}: If the guest has an interrupt to take,
+ * - @hlrid{HLRQ_SVM_INTERRUPT_READY_01}: If the guest has an interrupt to take,
  *   a virtual interrupt that is pending or one of the emulated pair,
- *   `interrupt_ready()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_INT_002}
- *   - \srqref{SRQ_HV_INT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_INTERRUPT_READY_01}
- * - \hlrid{HLRQ_SVM_INTERRUPT_READY_02}: If the guest has no interrupt to take,
- *   `interrupt_ready()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_INT_002}
- *   - \srqref{SRQ_HV_INT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_INTERRUPT_READY_02}
+ *   @p interrupt_ready() shall return true.
+ *   @traced_from{SRQ_HV_INT_002, SRQ_HV_INT_007}
+ *   @traces_to{LLRQ_SVM_INTERRUPT_READY_01}
+ * - @hlrid{HLRQ_SVM_INTERRUPT_READY_02}: If the guest has no interrupt to take,
+ *   @p interrupt_ready() shall return false.
+ *   @traced_from{SRQ_HV_INT_002, SRQ_HV_INT_007}
+ *   @traces_to{LLRQ_SVM_INTERRUPT_READY_02}
  *
  * @llr
- * - \llrid{LLRQ_SVM_INTERRUPT_READY_01}: If `SVM_INT_CTL_V_IRQ` is set in
- *   `int_ctl` of the control area of the VMCB of the vCPU, or `vpic_pending()`
- *   returns true for the PIC of the VM, `interrupt_ready()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_INTERRUPT_READY_01}
- * - \llrid{LLRQ_SVM_INTERRUPT_READY_02}: If `SVM_INT_CTL_V_IRQ` is not set in
- *   `int_ctl` of the control area of the VMCB of the vCPU and `vpic_pending()`
- *   returns false for the PIC of the VM, `interrupt_ready()` shall return
- *   false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_INTERRUPT_READY_02}
+ * - @llrid{LLRQ_SVM_INTERRUPT_READY_01}: If @p{SVM_INT_CTL_V_IRQ} is set in
+ *   @p int_ctl of the control area of the VMCB of the vCPU, or
+ *   @p vpic_pending() returns true for the PIC of the VM, @p interrupt_ready()
+ *   shall return true.
+ *   @traced_from{HLRQ_SVM_INTERRUPT_READY_01}
+ * - @llrid{LLRQ_SVM_INTERRUPT_READY_02}: If @p{SVM_INT_CTL_V_IRQ} is not set in
+ *   @p int_ctl of the control area of the VMCB of the vCPU and
+ *   @p vpic_pending() returns false for the PIC of the VM, @p interrupt_ready()
+ *   shall return false.
+ *   @traced_from{HLRQ_SVM_INTERRUPT_READY_02}
  *
  * @design
- * 1. Return `((vcpu->arch.vmcb->control.int_ctl & SVM_INT_CTL_V_IRQ) != 0U) ||`
- *    `vpic_pending(&vcpu->vm->arch.pic)`. \llrref{LLRQ_SVM_INTERRUPT_READY_01},
- *    \llrref{LLRQ_SVM_INTERRUPT_READY_02}
+ * 1. Return
+ *    @p{((vcpu->arch.vmcb->control.int_ctl & SVM_INT_CTL_V_IRQ) != 0U) ||}
+ *    @p{vpic_pending(&vcpu->vm->arch.pic)}.
+ *    @llrref{LLRQ_SVM_INTERRUPT_READY_01}, @llrref{LLRQ_SVM_INTERRUPT_READY_02}
  *
  * @calls
- * - `vpic_pending()`
+ * - vpic_pending()
  */
 static bool interrupt_ready(const hv_vcpu_t *vcpu)
 {
@@ -1043,16 +973,16 @@ static bool interrupt_ready(const hv_vcpu_t *vcpu)
 }
 
 /**
- * @funcname `handle_hlt`
+ * @funcname handle_hlt
  *
  * @description
  * Handles a HLT exit: waits until the guest has an interrupt to take. A
  * halt with interrupts disabled stops the VM.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cpu` | `hv_cpu_t *` | [in,out] The CPU. |
+ * @table
+ * @row{cpu, hv_cpu_t *, [in,out] The CPU.}
+ * @endtable
  *
  * @return HV_STOP if the guest halted with interrupts disabled,
  *         HV_CONTINUE otherwise.
@@ -1061,75 +991,69 @@ static bool interrupt_ready(const hv_vcpu_t *vcpu)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | The CPU's vCPU |
- * | `vmcb` | `vmcb_t *` | Its VMCB |
- * | `action` | `hv_action_e` | What the run loop does next |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, The CPU's vCPU}
+ * @row{vmcb, vmcb_t *, Its VMCB}
+ * @row{action, hv_action_e, What the run loop does next}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HANDLE_HLT_01}: If the guest halted with interrupts
- *   enabled, `handle_hlt()` shall let it wait until it has an interrupt to take
- *   and then return `HV_CONTINUE`, so that the guest goes on after its `hlt`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_INT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_HLT_01}
- *   - \llrref{LLRQ_SVM_HANDLE_HLT_03}
- * - \hlrid{HLRQ_SVM_HANDLE_HLT_02}: If the guest halted with interrupts
- *   disabled, `handle_hlt()` shall print a message for its VM and return
- *   `HV_STOP`, so that the VM is stopped.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_ERR_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_HLT_02}
+ * - @hlrid{HLRQ_SVM_HANDLE_HLT_01}: If the guest halted with interrupts
+ *   enabled, @p handle_hlt() shall let it wait until it has an interrupt to
+ *   take and then return @p{HV_CONTINUE}, so that the guest goes on after its
+ *   @p hlt.
+ *   @traced_from{SRQ_HV_INT_007}
+ *   @traces_to{LLRQ_SVM_HANDLE_HLT_01, LLRQ_SVM_HANDLE_HLT_03}
+ * - @hlrid{HLRQ_SVM_HANDLE_HLT_02}: If the guest halted with interrupts
+ *   disabled, @p handle_hlt() shall print a message for its VM and return
+ *   @p{HV_STOP}, so that the VM is stopped.
+ *   @traced_from{SRQ_HV_ERR_001}
+ *   @traces_to{LLRQ_SVM_HANDLE_HLT_02}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HANDLE_HLT_01}: `handle_hlt()` shall call
- *   `skip_instruction()` once with the VMCB of the vCPU of the CPU and
- *   `INSN_LEN_HLT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_HLT_01}
- * - \llrid{LLRQ_SVM_HANDLE_HLT_02}: If `X86_RFLAGS_IF` is not set in `rflags`
- *   of the save area of the VMCB, `handle_hlt()` shall call `vm_print()` once
- *   with the VM and `"halted with interrupts disabled"`, and return `HV_STOP`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_HLT_02}
- * - \llrid{LLRQ_SVM_HANDLE_HLT_03}: If `X86_RFLAGS_IF` is set in `rflags` of
- *   the save area of the VMCB, `handle_hlt()` shall call `x86_wait_interrupt()`
- *   and then `deliver_ticks()` with `cpu` and the VM, while `interrupt_ready()`
- *   returns false for the vCPU, and then return `HV_CONTINUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_HLT_01}
+ * - @llrid{LLRQ_SVM_HANDLE_HLT_01}: @p handle_hlt() shall call
+ *   @p skip_instruction() once with the VMCB of the vCPU of the CPU and
+ *   @p{INSN_LEN_HLT}.
+ *   @traced_from{HLRQ_SVM_HANDLE_HLT_01}
+ * - @llrid{LLRQ_SVM_HANDLE_HLT_02}: If @p{X86_RFLAGS_IF} is not set in
+ *   @p rflags of the save area of the VMCB, @p handle_hlt() shall call
+ *   @p vm_print() once with the VM and @p{"halted with interrupts disabled"},
+ *   and return @p{HV_STOP}.
+ *   @traced_from{HLRQ_SVM_HANDLE_HLT_02}
+ * - @llrid{LLRQ_SVM_HANDLE_HLT_03}: If @p{X86_RFLAGS_IF} is set in @p rflags of
+ *   the save area of the VMCB, @p handle_hlt() shall call
+ *   @p x86_wait_interrupt() and then @p deliver_ticks() with @p cpu and the VM,
+ *   while @p interrupt_ready() returns false for the vCPU, and then return
+ *   @p{HV_CONTINUE}.
+ *   @traced_from{HLRQ_SVM_HANDLE_HLT_01}
  *
  * @design
- * 1. Set `vcpu` to the address of `cpu->vcpu`. \llrref{LLRQ_SVM_HANDLE_HLT_01},
- *    \llrref{LLRQ_SVM_HANDLE_HLT_02}, \llrref{LLRQ_SVM_HANDLE_HLT_03}
- * 2. Set `vmcb` to `vcpu->arch.vmcb`. \llrref{LLRQ_SVM_HANDLE_HLT_01},
- *    \llrref{LLRQ_SVM_HANDLE_HLT_02}, \llrref{LLRQ_SVM_HANDLE_HLT_03}
- * 3. Set `action` to `HV_CONTINUE`. \llrref{LLRQ_SVM_HANDLE_HLT_03}
- * 4. Call `skip_instruction()` with the arguments `vmcb` and `INSN_LEN_HLT`.
- *    \llrref{LLRQ_SVM_HANDLE_HLT_01}
- * 5. If `(vmcb->save.rflags & X86_RFLAGS_IF)` is equal to `0U`:
- *    \llrref{LLRQ_SVM_HANDLE_HLT_02}
- *    1. Call `vm_print()` with the arguments `vcpu->vm` and
- *       `"halted with interrupts disabled"`.
- *    2. Set `action` to `HV_STOP`.
- * 6. Otherwise: \llrref{LLRQ_SVM_HANDLE_HLT_03}
- *    1. While `interrupt_ready(vcpu)` is false:
- *       1. Call `x86_wait_interrupt()`.
- *       2. Call `deliver_ticks()` with the arguments `cpu` and `vcpu->vm`.
- * 7. Return `action`. \llrref{LLRQ_SVM_HANDLE_HLT_02},
- *    \llrref{LLRQ_SVM_HANDLE_HLT_03}
+ * 1. Set @p vcpu to the address of @p{cpu->vcpu}.
+ *    @llrref{LLRQ_SVM_HANDLE_HLT_01}, @llrref{LLRQ_SVM_HANDLE_HLT_02},
+ *    @llrref{LLRQ_SVM_HANDLE_HLT_03}
+ * 2. Set @p vmcb to @p{vcpu->arch.vmcb}. @llrref{LLRQ_SVM_HANDLE_HLT_01},
+ *    @llrref{LLRQ_SVM_HANDLE_HLT_02}, @llrref{LLRQ_SVM_HANDLE_HLT_03}
+ * 3. Set @p action to @p{HV_CONTINUE}. @llrref{LLRQ_SVM_HANDLE_HLT_03}
+ * 4. Call @p skip_instruction() with the arguments @p vmcb and
+ *    @p{INSN_LEN_HLT}. @llrref{LLRQ_SVM_HANDLE_HLT_01}
+ * 5. If @p{(vmcb->save.rflags & X86_RFLAGS_IF)} is equal to @p{0U}:
+ *    @llrref{LLRQ_SVM_HANDLE_HLT_02}
+ *    1. Call @p vm_print() with the arguments @p{vcpu->vm} and
+ *       @p{"halted with interrupts disabled"}.
+ *    2. Set @p action to @p{HV_STOP}.
+ * 6. Otherwise: @llrref{LLRQ_SVM_HANDLE_HLT_03}
+ *    1. While @p{interrupt_ready(vcpu)} is false:
+ *       1. Call @p x86_wait_interrupt().
+ *       2. Call @p deliver_ticks() with the arguments @p cpu and @p{vcpu->vm}.
+ * 7. Return @p action. @llrref{LLRQ_SVM_HANDLE_HLT_02},
+ *    @llrref{LLRQ_SVM_HANDLE_HLT_03}
  *
  * @calls
- * - `skip_instruction()`
- * - `vm_print()`
- * - `interrupt_ready()`
- * - `x86_wait_interrupt()`
- * - `deliver_ticks()`
+ * - skip_instruction()
+ * - vm_print()
+ * - interrupt_ready()
+ * - x86_wait_interrupt()
+ * - deliver_ticks()
  */
 static hv_action_e handle_hlt(hv_cpu_t *cpu)
 {
@@ -1152,15 +1076,15 @@ static hv_action_e handle_hlt(hv_cpu_t *cpu)
 }
 
 /**
- * @funcname `io_mask`
+ * @funcname io_mask
  *
  * @description
  * Returns the mask of the bits of an I/O access.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size` | `uint32_t` | [in] The access size: 1, 2 or 4 bytes. |
+ * @table
+ * @row{size, uint32_t, [in] The access size: 1, 2 or 4 bytes.}
+ * @endtable
  *
  * @return 0xFF, 0xFFFF or 0xFFFFFFFF.
  *
@@ -1168,56 +1092,44 @@ static hv_action_e handle_hlt(hv_cpu_t *cpu)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mask` | `uint64_t` | The mask |
+ * @table
+ * @row{mask, uint64_t, The mask}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_IO_MASK_01}: If a port access is of 1 byte, `io_mask()`
- *   shall return `0xFF`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_IO_MASK_01}
- * - \hlrid{HLRQ_SVM_IO_MASK_02}: If a port access is of 2 bytes, `io_mask()`
- *   shall return `0xFFFF`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_IO_MASK_02}
- * - \hlrid{HLRQ_SVM_IO_MASK_03}: If a port access is neither of 1 nor of 2
- *   bytes, `io_mask()` shall return `0xFFFFFFFF`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_IO_MASK_03}
+ * - @hlrid{HLRQ_SVM_IO_MASK_01}: If a port access is of 1 byte, @p io_mask()
+ *   shall return @p{0xFF}.
+ *   @traced_from{SRQ_HV_DEV_001}
+ *   @traces_to{LLRQ_SVM_IO_MASK_01}
+ * - @hlrid{HLRQ_SVM_IO_MASK_02}: If a port access is of 2 bytes, @p io_mask()
+ *   shall return @p{0xFFFF}.
+ *   @traced_from{SRQ_HV_DEV_001}
+ *   @traces_to{LLRQ_SVM_IO_MASK_02}
+ * - @hlrid{HLRQ_SVM_IO_MASK_03}: If a port access is neither of 1 nor of 2
+ *   bytes, @p io_mask() shall return @p{0xFFFFFFFF}.
+ *   @traced_from{SRQ_HV_DEV_001}
+ *   @traces_to{LLRQ_SVM_IO_MASK_03}
  *
  * @llr
- * - \llrid{LLRQ_SVM_IO_MASK_01}: If `size` is 1, `io_mask()` shall return
- *   `0xFF`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_IO_MASK_01}
- * - \llrid{LLRQ_SVM_IO_MASK_02}: If `size` is 2, `io_mask()` shall return
- *   `0xFFFF`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_IO_MASK_02}
- * - \llrid{LLRQ_SVM_IO_MASK_03}: If `size` is neither 1 nor 2, `io_mask()`
- *   shall return `0xFFFFFFFF`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_IO_MASK_03}
+ * - @llrid{LLRQ_SVM_IO_MASK_01}: If @p size is 1, @p io_mask() shall return
+ *   @p{0xFF}.
+ *   @traced_from{HLRQ_SVM_IO_MASK_01}
+ * - @llrid{LLRQ_SVM_IO_MASK_02}: If @p size is 2, @p io_mask() shall return
+ *   @p{0xFFFF}.
+ *   @traced_from{HLRQ_SVM_IO_MASK_02}
+ * - @llrid{LLRQ_SVM_IO_MASK_03}: If @p size is neither 1 nor 2, @p io_mask()
+ *   shall return @p{0xFFFFFFFF}.
+ *   @traced_from{HLRQ_SVM_IO_MASK_03}
  *
  * @design
- * 1. If `size` is equal to `1U`: \llrref{LLRQ_SVM_IO_MASK_01}
- *    1. Set `mask` to `0xFFU`.
- * 2. Otherwise, if `size` is equal to `2U`: \llrref{LLRQ_SVM_IO_MASK_02}
- *    1. Set `mask` to `0xFFFFU`.
- * 3. Otherwise: \llrref{LLRQ_SVM_IO_MASK_03}
- *    1. Set `mask` to `0xFFFFFFFFU`.
- * 4. Return `mask`. \llrref{LLRQ_SVM_IO_MASK_01}, \llrref{LLRQ_SVM_IO_MASK_02},
- *    \llrref{LLRQ_SVM_IO_MASK_03}
+ * 1. If @p size is equal to @p{1U}: @llrref{LLRQ_SVM_IO_MASK_01}
+ *    1. Set @p mask to @p{0xFFU}.
+ * 2. Otherwise, if @p size is equal to @p{2U}: @llrref{LLRQ_SVM_IO_MASK_02}
+ *    1. Set @p mask to @p{0xFFFFU}.
+ * 3. Otherwise: @llrref{LLRQ_SVM_IO_MASK_03}
+ *    1. Set @p mask to @p{0xFFFFFFFFU}.
+ * 4. Return @p mask. @llrref{LLRQ_SVM_IO_MASK_01},
+ *    @llrref{LLRQ_SVM_IO_MASK_02}, @llrref{LLRQ_SVM_IO_MASK_03}
  *
  * @calls
  * None.
@@ -1237,16 +1149,16 @@ static uint64_t io_mask(uint32_t size)
 }
 
 /**
- * @funcname `handle_io`
+ * @funcname handle_io
  *
  * @description
  * Handles an IOIO exit: performs the port access (ioport.c), puts the value
  * read into RAX and goes on after the instruction. String I/O stops the VM.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | [in] The vCPU. |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, [in] The vCPU.}
+ * @endtable
  *
  * @return What the run loop does next (HV_RESET for a reset port).
  *
@@ -1254,163 +1166,147 @@ static uint64_t io_mask(uint32_t size)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vmcb` | `vmcb_t *` | The vCPU's VMCB |
- * | `info` | `uint64_t` | EXITINFO1: port, direction, size, string, REP |
- * | `port` | `uint16_t` | The port |
- * | `is_in` | `bool` | Whether it is a read |
- * | `size` | `uint32_t` | The access size in bytes |
- * | `value` | `uint32_t` | The value written or read |
- * | `action` | `hv_action_e` | What the run loop does next |
- * | `mask` | `uint64_t` | The bits of a read |
+ * @table
+ * @row{vmcb, vmcb_t *, The vCPU's VMCB}
+ * @row{info, uint64_t, EXITINFO1: port, direction, size, string, REP}
+ * @row{port, uint16_t, The port}
+ * @row{is_in, bool, Whether it is a read}
+ * @row{size, uint32_t, The access size in bytes}
+ * @row{value, uint32_t, The value written or read}
+ * @row{action, hv_action_e, What the run loop does next}
+ * @row{mask, uint64_t, The bits of a read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HANDLE_IO_01}: If the guest accesses a port without string
- *   I/O, `handle_io()` shall perform the access with the device of the port,
+ * - @hlrid{HLRQ_SVM_HANDLE_IO_01}: If the guest accesses a port without string
+ *   I/O, @p handle_io() shall perform the access with the device of the port,
  *   give a value read in EAX, make the guest go on after the instruction, and
- *   return what the access asks the run loop to do next (`HV_CONTINUE` or
- *   `HV_RESET`).
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_IO_02}
- *   - \llrref{LLRQ_SVM_HANDLE_IO_03}
- *   - \llrref{LLRQ_SVM_HANDLE_IO_04}
- *   - \llrref{LLRQ_SVM_HANDLE_IO_05}
- *   - \llrref{LLRQ_SVM_HANDLE_IO_06}
- *   - \llrref{LLRQ_SVM_HANDLE_IO_07}
- *   - \llrref{LLRQ_SVM_HANDLE_IO_08}
- * - \hlrid{HLRQ_SVM_HANDLE_IO_02}: If the guest accesses a port with string
- *   I/O, `handle_io()` shall print a message for the VM and return `HV_STOP`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_ERR_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_IO_01}
+ *   return what the access asks the run loop to do next (@p{HV_CONTINUE} or
+ *   @p{HV_RESET}).
+ *   @traced_from{SRQ_HV_DEV_001}
+ *   @traces_to{LLRQ_SVM_HANDLE_IO_02, LLRQ_SVM_HANDLE_IO_03,
+ *     LLRQ_SVM_HANDLE_IO_04, LLRQ_SVM_HANDLE_IO_05, LLRQ_SVM_HANDLE_IO_06,
+ *     LLRQ_SVM_HANDLE_IO_07, LLRQ_SVM_HANDLE_IO_08}
+ * - @hlrid{HLRQ_SVM_HANDLE_IO_02}: If the guest accesses a port with string
+ *   I/O, @p handle_io() shall print a message for the VM and return
+ *   @p{HV_STOP}.
+ *   @traced_from{SRQ_HV_ERR_001}
+ *   @traces_to{LLRQ_SVM_HANDLE_IO_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HANDLE_IO_01}: If `SVM_IOIO_STR` or `SVM_IOIO_REP` is set
- *   in `exit_info1` of the control area of the VMCB, `handle_io()` shall call
- *   `hv_printf()` once with `"[hv] %%s: string I/O on port 0x%%x is not
- *   supported\n"`, the name of the VM and the port (the 16 bits of `exit_info1`
- *   from `SVM_IOIO_PORT_SHIFT`), and return `HV_STOP`, without calling
- *   `io_access()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_02}
- * - \llrid{LLRQ_SVM_HANDLE_IO_02}: If neither `SVM_IOIO_STR` nor `SVM_IOIO_REP`
- *   is set in `exit_info1` and `SVM_IOIO_SZ8` is set, `handle_io()` shall call
- *   `io_access()` once with the VM, the port, the size 1, whether `SVM_IOIO_IN`
- *   is set, and the low 8 bits of `rax` of the save area, and return its
- *   result.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_01}
- * - \llrid{LLRQ_SVM_HANDLE_IO_03}: If neither `SVM_IOIO_STR` nor `SVM_IOIO_REP`
- *   is set in `exit_info1`, `SVM_IOIO_SZ8` is not set and `SVM_IOIO_SZ16` is
- *   set, `handle_io()` shall call `io_access()` once with the VM, the port, the
- *   size 2, whether `SVM_IOIO_IN` is set, and the low 16 bits of `rax` of the
+ * - @llrid{LLRQ_SVM_HANDLE_IO_01}: If @p{SVM_IOIO_STR} or @p{SVM_IOIO_REP} is
+ *   set in @p exit_info1 of the control area of the VMCB, @p handle_io() shall
+ *   call @p hv_printf() once with
+ *   @p{"[hv] %%s: string I/O on port 0x%%x is not supported\n"}, the name of
+ *   the VM and the port (the 16 bits of @p exit_info1 from
+ *   @p{SVM_IOIO_PORT_SHIFT}), and return @p{HV_STOP}, without calling
+ *   @p io_access().
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_02}
+ * - @llrid{LLRQ_SVM_HANDLE_IO_02}: If neither @p{SVM_IOIO_STR} nor
+ *   @p{SVM_IOIO_REP} is set in @p exit_info1 and @p{SVM_IOIO_SZ8} is set,
+ *   @p handle_io() shall call @p io_access() once with the VM, the port, the
+ *   size 1, whether @p{SVM_IOIO_IN} is set, and the low 8 bits of @p rax of the
  *   save area, and return its result.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_01}
- * - \llrid{LLRQ_SVM_HANDLE_IO_04}: If neither `SVM_IOIO_STR` nor `SVM_IOIO_REP`
- *   is set in `exit_info1`, and neither `SVM_IOIO_SZ8` nor `SVM_IOIO_SZ16` is
- *   set, `handle_io()` shall call `io_access()` once with the VM, the port, the
- *   size 4, whether `SVM_IOIO_IN` is set, and the low 32 bits of `rax` of the
- *   save area, and return its result.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_01}
- * - \llrid{LLRQ_SVM_HANDLE_IO_05}: If neither `SVM_IOIO_STR` nor `SVM_IOIO_REP`
- *   is set in `exit_info1`, `SVM_IOIO_IN` is set and the size is 4,
- *   `handle_io()` shall set `rax` of the save area to the 32-bit value that
- *   `io_access()` gives, with its bits 63 to 32 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_01}
- * - \llrid{LLRQ_SVM_HANDLE_IO_06}: If neither `SVM_IOIO_STR` nor `SVM_IOIO_REP`
- *   is set in `exit_info1`, `SVM_IOIO_IN` is set and the size is 1 or 2,
- *   `handle_io()` shall replace the low 8 or 16 bits of `rax` of the save area
- *   (`io_mask()`) with the value that `io_access()` gives, and keep the other
- *   bits of `rax`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_01}
- * - \llrid{LLRQ_SVM_HANDLE_IO_07}: If neither `SVM_IOIO_STR` nor `SVM_IOIO_REP`
- *   is set in `exit_info1` and `SVM_IOIO_IN` is not set, `handle_io()` shall
- *   leave `rax` of the save area as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_01}
- * - \llrid{LLRQ_SVM_HANDLE_IO_08}: If neither `SVM_IOIO_STR` nor `SVM_IOIO_REP`
- *   is set in `exit_info1`, `handle_io()` shall set `rip` of the save area to
- *   `exit_info2` and clear `SVM_INT_STATE_SHADOW` in `int_state` of the control
- *   area.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_IO_01}
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_01}
+ * - @llrid{LLRQ_SVM_HANDLE_IO_03}: If neither @p{SVM_IOIO_STR} nor
+ *   @p{SVM_IOIO_REP} is set in @p exit_info1, @p{SVM_IOIO_SZ8} is not set and
+ *   @p{SVM_IOIO_SZ16} is set, @p handle_io() shall call @p io_access() once
+ *   with the VM, the port, the size 2, whether @p{SVM_IOIO_IN} is set, and the
+ *   low 16 bits of @p rax of the save area, and return its result.
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_01}
+ * - @llrid{LLRQ_SVM_HANDLE_IO_04}: If neither @p{SVM_IOIO_STR} nor
+ *   @p{SVM_IOIO_REP} is set in @p exit_info1, and neither @p{SVM_IOIO_SZ8} nor
+ *   @p{SVM_IOIO_SZ16} is set, @p handle_io() shall call @p io_access() once
+ *   with the VM, the port, the size 4, whether @p{SVM_IOIO_IN} is set, and the
+ *   low 32 bits of @p rax of the save area, and return its result.
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_01}
+ * - @llrid{LLRQ_SVM_HANDLE_IO_05}: If neither @p{SVM_IOIO_STR} nor
+ *   @p{SVM_IOIO_REP} is set in @p exit_info1, @p{SVM_IOIO_IN} is set and the
+ *   size is 4, @p handle_io() shall set @p rax of the save area to the 32-bit
+ *   value that @p io_access() gives, with its bits 63 to 32 0.
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_01}
+ * - @llrid{LLRQ_SVM_HANDLE_IO_06}: If neither @p{SVM_IOIO_STR} nor
+ *   @p{SVM_IOIO_REP} is set in @p exit_info1, @p{SVM_IOIO_IN} is set and the
+ *   size is 1 or 2, @p handle_io() shall replace the low 8 or 16 bits of @p rax
+ *   of the save area (@p io_mask()) with the value that @p io_access() gives,
+ *   and keep the other bits of @p rax.
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_01}
+ * - @llrid{LLRQ_SVM_HANDLE_IO_07}: If neither @p{SVM_IOIO_STR} nor
+ *   @p{SVM_IOIO_REP} is set in @p exit_info1 and @p{SVM_IOIO_IN} is not set,
+ *   @p handle_io() shall leave @p rax of the save area as it is.
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_01}
+ * - @llrid{LLRQ_SVM_HANDLE_IO_08}: If neither @p{SVM_IOIO_STR} nor
+ *   @p{SVM_IOIO_REP} is set in @p exit_info1, @p handle_io() shall set @p rip
+ *   of the save area to @p exit_info2 and clear @p{SVM_INT_STATE_SHADOW} in
+ *   @p int_state of the control area.
+ *   @traced_from{HLRQ_SVM_HANDLE_IO_01}
  *
  * @design
- * 1. Set `vmcb` to `vcpu->arch.vmcb`. \llrref{LLRQ_SVM_HANDLE_IO_01},
- *    \llrref{LLRQ_SVM_HANDLE_IO_02}, \llrref{LLRQ_SVM_HANDLE_IO_03},
- *    \llrref{LLRQ_SVM_HANDLE_IO_04}, \llrref{LLRQ_SVM_HANDLE_IO_05},
- *    \llrref{LLRQ_SVM_HANDLE_IO_06}, \llrref{LLRQ_SVM_HANDLE_IO_07},
- *    \llrref{LLRQ_SVM_HANDLE_IO_08}
- * 2. Set `info` to `vmcb->control.exit_info1`. \llrref{LLRQ_SVM_HANDLE_IO_01},
- *    \llrref{LLRQ_SVM_HANDLE_IO_02}, \llrref{LLRQ_SVM_HANDLE_IO_03},
- *    \llrref{LLRQ_SVM_HANDLE_IO_04}, \llrref{LLRQ_SVM_HANDLE_IO_05},
- *    \llrref{LLRQ_SVM_HANDLE_IO_06}, \llrref{LLRQ_SVM_HANDLE_IO_07},
- *    \llrref{LLRQ_SVM_HANDLE_IO_08}
- * 3. Set `port` to `(uint16_t) (info >> SVM_IOIO_PORT_SHIFT)`.
- *    \llrref{LLRQ_SVM_HANDLE_IO_01}, \llrref{LLRQ_SVM_HANDLE_IO_02},
- *    \llrref{LLRQ_SVM_HANDLE_IO_03}, \llrref{LLRQ_SVM_HANDLE_IO_04}
- * 4. Set `is_in` to `(info & SVM_IOIO_IN) != 0U`.
- *    \llrref{LLRQ_SVM_HANDLE_IO_02}, \llrref{LLRQ_SVM_HANDLE_IO_03},
- *    \llrref{LLRQ_SVM_HANDLE_IO_04}, \llrref{LLRQ_SVM_HANDLE_IO_05},
- *    \llrref{LLRQ_SVM_HANDLE_IO_06}, \llrref{LLRQ_SVM_HANDLE_IO_07}
- * 5. Set `size` to `4U`. \llrref{LLRQ_SVM_HANDLE_IO_04}
- * 6. Set `value` to `(uint32_t) vmcb->save.rax`.
- *    \llrref{LLRQ_SVM_HANDLE_IO_02}, \llrref{LLRQ_SVM_HANDLE_IO_03},
- *    \llrref{LLRQ_SVM_HANDLE_IO_04}
- * 7. If `(info & SVM_IOIO_SZ8)` is not equal to `0U`:
- *    \llrref{LLRQ_SVM_HANDLE_IO_02}
- *    1. Set `size` to `1U`.
- * 8. Otherwise, if `(info & SVM_IOIO_SZ16)` is not equal to `0U`:
- *    \llrref{LLRQ_SVM_HANDLE_IO_03}, \llrref{LLRQ_SVM_HANDLE_IO_04}
- *    1. Set `size` to `2U`.
- * 9. If `(info & (SVM_IOIO_STR | SVM_IOIO_REP))` is not equal to `0U`:
- *    \llrref{LLRQ_SVM_HANDLE_IO_01}
- *    1. Call `hv_printf()` with the arguments
- *       `"[hv] %%s: string I/O on port 0x%%x is not supported\n"`,
- *       `vcpu->vm->config->name` and `(uint32_t) port`.
- *    2. Set `action` to `HV_STOP`.
- * 10. Otherwise: \llrref{LLRQ_SVM_HANDLE_IO_02},
- *     \llrref{LLRQ_SVM_HANDLE_IO_03}, \llrref{LLRQ_SVM_HANDLE_IO_04},
- *     \llrref{LLRQ_SVM_HANDLE_IO_05}, \llrref{LLRQ_SVM_HANDLE_IO_06},
- *     \llrref{LLRQ_SVM_HANDLE_IO_07}, \llrref{LLRQ_SVM_HANDLE_IO_08}
- *     1. Keep only the bits `(uint32_t) io_mask(size)` of `value`.
- *        \llrref{LLRQ_SVM_HANDLE_IO_02}, \llrref{LLRQ_SVM_HANDLE_IO_03},
- *        \llrref{LLRQ_SVM_HANDLE_IO_04}
- *     2. Call `io_access()` with the arguments `vcpu->vm`, `port`, `size`,
- *        `is_in` and the address of `value`, and store the result in `action`.
- *        \llrref{LLRQ_SVM_HANDLE_IO_02}, \llrref{LLRQ_SVM_HANDLE_IO_03},
- *        \llrref{LLRQ_SVM_HANDLE_IO_04}
- *     3. If `is_in` is true: \llrref{LLRQ_SVM_HANDLE_IO_05},
- *        \llrref{LLRQ_SVM_HANDLE_IO_06}, \llrref{LLRQ_SVM_HANDLE_IO_07}
- *        1. Call `io_mask()` with the argument `size`, and store the result in
- *           `mask`.
- *        2. If `size` is equal to `4U`: \llrref{LLRQ_SVM_HANDLE_IO_05}
- *           1. Set `vmcb->save.rax` to `(uint64_t) value`.
- *        3. Otherwise: \llrref{LLRQ_SVM_HANDLE_IO_06}
- *           1. Set `vmcb->save.rax` to
- *              `(vmcb->save.rax & ~mask) | ((uint64_t) value & mask)`.
- *     4. Set `vmcb->save.rip` to `vmcb->control.exit_info2`.
- *        \llrref{LLRQ_SVM_HANDLE_IO_08}
- *     5. Keep only the bits `~SVM_INT_STATE_SHADOW` of
- *        `vmcb->control.int_state`. \llrref{LLRQ_SVM_HANDLE_IO_08}
- * 11. Return `action`. \llrref{LLRQ_SVM_HANDLE_IO_01},
- *     \llrref{LLRQ_SVM_HANDLE_IO_02}, \llrref{LLRQ_SVM_HANDLE_IO_03},
- *     \llrref{LLRQ_SVM_HANDLE_IO_04}
+ * 1. Set @p vmcb to @p{vcpu->arch.vmcb}. @llrref{LLRQ_SVM_HANDLE_IO_01},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_02}, @llrref{LLRQ_SVM_HANDLE_IO_03},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_04}, @llrref{LLRQ_SVM_HANDLE_IO_05},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_06}, @llrref{LLRQ_SVM_HANDLE_IO_07},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_08}
+ * 2. Set @p info to @p{vmcb->control.exit_info1}.
+ *    @llrref{LLRQ_SVM_HANDLE_IO_01}, @llrref{LLRQ_SVM_HANDLE_IO_02},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_03}, @llrref{LLRQ_SVM_HANDLE_IO_04},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_05}, @llrref{LLRQ_SVM_HANDLE_IO_06},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_07}, @llrref{LLRQ_SVM_HANDLE_IO_08}
+ * 3. Set @p port to @p{(uint16_t) (info >> SVM_IOIO_PORT_SHIFT)}.
+ *    @llrref{LLRQ_SVM_HANDLE_IO_01}, @llrref{LLRQ_SVM_HANDLE_IO_02},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_03}, @llrref{LLRQ_SVM_HANDLE_IO_04}
+ * 4. Set @p is_in to @p{(info & SVM_IOIO_IN) != 0U}.
+ *    @llrref{LLRQ_SVM_HANDLE_IO_02}, @llrref{LLRQ_SVM_HANDLE_IO_03},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_04}, @llrref{LLRQ_SVM_HANDLE_IO_05},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_06}, @llrref{LLRQ_SVM_HANDLE_IO_07}
+ * 5. Set @p size to @p{4U}. @llrref{LLRQ_SVM_HANDLE_IO_04}
+ * 6. Set @p value to @p{(uint32_t) vmcb->save.rax}.
+ *    @llrref{LLRQ_SVM_HANDLE_IO_02}, @llrref{LLRQ_SVM_HANDLE_IO_03},
+ *    @llrref{LLRQ_SVM_HANDLE_IO_04}
+ * 7. If @p{(info & SVM_IOIO_SZ8)} is not equal to @p{0U}:
+ *    @llrref{LLRQ_SVM_HANDLE_IO_02}
+ *    1. Set @p size to @p{1U}.
+ * 8. Otherwise, if @p{(info & SVM_IOIO_SZ16)} is not equal to @p{0U}:
+ *    @llrref{LLRQ_SVM_HANDLE_IO_03}, @llrref{LLRQ_SVM_HANDLE_IO_04}
+ *    1. Set @p size to @p{2U}.
+ * 9. If @p{(info & (SVM_IOIO_STR | SVM_IOIO_REP))} is not equal to @p{0U}:
+ *    @llrref{LLRQ_SVM_HANDLE_IO_01}
+ *    1. Call @p hv_printf() with the arguments
+ *       @p{"[hv] %%s: string I/O on port 0x%%x is not supported\n"},
+ *       @p{vcpu->vm->config->name} and @p{(uint32_t) port}.
+ *    2. Set @p action to @p{HV_STOP}.
+ * 10. Otherwise: @llrref{LLRQ_SVM_HANDLE_IO_02},
+ *     @llrref{LLRQ_SVM_HANDLE_IO_03}, @llrref{LLRQ_SVM_HANDLE_IO_04},
+ *     @llrref{LLRQ_SVM_HANDLE_IO_05}, @llrref{LLRQ_SVM_HANDLE_IO_06},
+ *     @llrref{LLRQ_SVM_HANDLE_IO_07}, @llrref{LLRQ_SVM_HANDLE_IO_08}
+ *     1. Keep only the bits @p{(uint32_t) io_mask(size)} of @p value.
+ *        @llrref{LLRQ_SVM_HANDLE_IO_02}, @llrref{LLRQ_SVM_HANDLE_IO_03},
+ *        @llrref{LLRQ_SVM_HANDLE_IO_04}
+ *     2. Call @p io_access() with the arguments @p{vcpu->vm}, @p port, @p size,
+ *        @p is_in and the address of @p value, and store the result in
+ *        @p action. @llrref{LLRQ_SVM_HANDLE_IO_02},
+ *        @llrref{LLRQ_SVM_HANDLE_IO_03}, @llrref{LLRQ_SVM_HANDLE_IO_04}
+ *     3. If @p is_in is true: @llrref{LLRQ_SVM_HANDLE_IO_05},
+ *        @llrref{LLRQ_SVM_HANDLE_IO_06}, @llrref{LLRQ_SVM_HANDLE_IO_07}
+ *        1. Call @p io_mask() with the argument @p size, and store the result
+ *           in @p mask.
+ *        2. If @p size is equal to @p{4U}: @llrref{LLRQ_SVM_HANDLE_IO_05}
+ *           1. Set @p{vmcb->save.rax} to @p{(uint64_t) value}.
+ *        3. Otherwise: @llrref{LLRQ_SVM_HANDLE_IO_06}
+ *           1. Set @p{vmcb->save.rax} to
+ *              @p{(vmcb->save.rax & ~mask) | ((uint64_t) value & mask)}.
+ *     4. Set @p{vmcb->save.rip} to @p{vmcb->control.exit_info2}.
+ *        @llrref{LLRQ_SVM_HANDLE_IO_08}
+ *     5. Keep only the bits @p{~SVM_INT_STATE_SHADOW} of
+ *        @p{vmcb->control.int_state}. @llrref{LLRQ_SVM_HANDLE_IO_08}
+ * 11. Return @p action. @llrref{LLRQ_SVM_HANDLE_IO_01},
+ *     @llrref{LLRQ_SVM_HANDLE_IO_02}, @llrref{LLRQ_SVM_HANDLE_IO_03},
+ *     @llrref{LLRQ_SVM_HANDLE_IO_04}
  *
  * @calls
- * - `hv_printf()`
- * - `io_mask()`
- * - `io_access()`
+ * - hv_printf()
+ * - io_mask()
+ * - io_access()
  */
 static hv_action_e handle_io(hv_vcpu_t *vcpu)
 {
@@ -1457,145 +1353,135 @@ static hv_action_e handle_io(hv_vcpu_t *vcpu)
 }
 
 /**
- * @funcname `handle_cpuid`
+ * @funcname handle_cpuid
  *
  * @description
  * Handles a CPUID exit: the host's values, without SVM, the APIC, MONITOR,
  * x2APIC and the topology, with one CPU and the hypervisor's vendor leaf.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | [in,out] The vCPU. |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, [in,out] The vCPU.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vmcb` | `vmcb_t *` | The vCPU's VMCB |
- * | `leaf` | `uint32_t` | The leaf (EAX) |
- * | `subleaf` | `uint32_t` | The subleaf (ECX) |
- * | `r` | `uint32_t[4]` | The results: EAX, EBX, ECX, EDX |
+ * @table
+ * @row{vmcb, vmcb_t *, The vCPU's VMCB}
+ * @row{leaf, uint32_t, The leaf (EAX)}
+ * @row{subleaf, uint32_t, The subleaf (ECX)}
+ * @row{r, uint32_t[4], The results: EAX, EBX, ECX, EDX}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HANDLE_CPUID_01}: `handle_cpuid()` shall give the guest the
- *   CPUID values of the host without SVM, the local APIC, x2APIC, MONITOR, VMX,
- *   the TSC deadline and the topology, with one CPU, the bit that tells that a
- *   hypervisor is present, and a vendor leaf of the hypervisor.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_004}
- *   - \srqref{SRQ_HV_DEV_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_02}
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_03}
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_04}
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_05}
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_06}
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_07}
- *   - \llrref{LLRQ_SVM_HANDLE_CPUID_08}
+ * - @hlrid{HLRQ_SVM_HANDLE_CPUID_01}: @p handle_cpuid() shall give the guest
+ *   the CPUID values of the host without SVM, the local APIC, x2APIC, MONITOR,
+ *   VMX, the TSC deadline and the topology, with one CPU, the bit that tells
+ *   that a hypervisor is present, and a vendor leaf of the hypervisor.
+ *   @traced_from{SRQ_HV_CPU_004, SRQ_HV_DEV_002}
+ *   @traces_to{LLRQ_SVM_HANDLE_CPUID_01, LLRQ_SVM_HANDLE_CPUID_02,
+ *     LLRQ_SVM_HANDLE_CPUID_03, LLRQ_SVM_HANDLE_CPUID_04,
+ *     LLRQ_SVM_HANDLE_CPUID_05, LLRQ_SVM_HANDLE_CPUID_06,
+ *     LLRQ_SVM_HANDLE_CPUID_07, LLRQ_SVM_HANDLE_CPUID_08}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_01}: `handle_cpuid()` shall take the four
- *   values of `x86_cpuid()` for the leaf (the low 32 bits of `rax` of the save
- *   area of the VMCB) and the subleaf (the low 32 bits of `rcx` of the saved
- *   registers of the vCPU), change them as the leaf requires, store them in
- *   `rax` of the save area and in `rbx`, `rcx` and `rdx` of the saved
- *   registers, with their bits 63 to 32 0, and call `skip_instruction()` once
- *   with the VMCB and `INSN_LEN_CPUID`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_02}: If the leaf is 1, `handle_cpuid()` shall
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_01}: @p handle_cpuid() shall take the four
+ *   values of @p x86_cpuid() for the leaf (the low 32 bits of @p rax of the
+ *   save area of the VMCB) and the subleaf (the low 32 bits of @p rcx of the
+ *   saved registers of the vCPU), change them as the leaf requires, store them
+ *   in @p rax of the save area and in @p rbx, @p rcx and @p rdx of the saved
+ *   registers, with their bits 63 to 32 0, and call @p skip_instruction() once
+ *   with the VMCB and @p{INSN_LEN_CPUID}.
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_02}: If the leaf is 1, @p handle_cpuid() shall
  *   keep the low 16 bits of EBX, set its bits 23 to 16 to 1 and its bits 31 to
- *   24 to the index of the vCPU, clear `CPUID_1_ECX_MONITOR`,
- *   `CPUID_1_ECX_VMX`, `CPUID_1_ECX_X2APIC` and `CPUID_1_ECX_DEADLINE` and set
- *   `CPUID_1_ECX_HYPERVISOR` in ECX, and clear `CPUID_1_EDX_APIC` in EDX.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_03}: If the leaf is 4, `handle_cpuid()` shall
+ *   24 to the index of the vCPU, clear @p{CPUID_1_ECX_MONITOR},
+ *   @p{CPUID_1_ECX_VMX}, @p{CPUID_1_ECX_X2APIC} and @p{CPUID_1_ECX_DEADLINE}
+ *   and set @p{CPUID_1_ECX_HYPERVISOR} in ECX, and clear @p{CPUID_1_EDX_APIC}
+ *   in EDX.
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_03}: If the leaf is 4, @p handle_cpuid() shall
  *   keep only the low 14 bits of EAX.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_04}: If the leaf is `0xB`, `0x1F` or
- *   `CPUID_SVM_FEATURES`, `handle_cpuid()` shall set the four values to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_05}: If the leaf is `CPUID_EXT_FEATURES`,
- *   `handle_cpuid()` shall clear `CPUID_EXT_ECX_SVM` and `CPUID_EXT_ECX_SKINIT`
- *   in ECX.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_06}: If the leaf is `CPUID_HV_BASE`,
- *   `handle_cpuid()` shall set EAX to `CPUID_HV_BASE`, EBX to `0x4F74654A`, ECX
- *   to `0x56482053` and EDX to `0x20202020`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_07}: If the leaf is more than `CPUID_HV_BASE`
- *   and is not more than `CPUID_HV_LAST`, `handle_cpuid()` shall set the four
- *   values to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
- * - \llrid{LLRQ_SVM_HANDLE_CPUID_08}: If the leaf is none of 1, 4, `0xB`,
- *   `0x1F`, `CPUID_SVM_FEATURES` and `CPUID_EXT_FEATURES`, and is not from
- *   `CPUID_HV_BASE` to `CPUID_HV_LAST`, `handle_cpuid()` shall leave the four
- *   values of `x86_cpuid()` as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_CPUID_01}
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_04}: If the leaf is @p{0xB}, @p{0x1F} or
+ *   @p{CPUID_SVM_FEATURES}, @p handle_cpuid() shall set the four values to 0.
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_05}: If the leaf is @p{CPUID_EXT_FEATURES},
+ *   @p handle_cpuid() shall clear @p{CPUID_EXT_ECX_SVM} and
+ *   @p{CPUID_EXT_ECX_SKINIT} in ECX.
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_06}: If the leaf is @p{CPUID_HV_BASE},
+ *   @p handle_cpuid() shall set EAX to @p{CPUID_HV_BASE}, EBX to
+ *   @p{0x4F74654A}, ECX to @p{0x56482053} and EDX to @p{0x20202020}.
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_07}: If the leaf is more than
+ *   @p{CPUID_HV_BASE} and is not more than @p{CPUID_HV_LAST}, @p handle_cpuid()
+ *   shall set the four values to 0.
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
+ * - @llrid{LLRQ_SVM_HANDLE_CPUID_08}: If the leaf is none of 1, 4, @p{0xB},
+ *   @p{0x1F}, @p{CPUID_SVM_FEATURES} and @p{CPUID_EXT_FEATURES}, and is not
+ *   from @p{CPUID_HV_BASE} to @p{CPUID_HV_LAST}, @p handle_cpuid() shall leave
+ *   the four values of @p x86_cpuid() as they are.
+ *   @traced_from{HLRQ_SVM_HANDLE_CPUID_01}
  *
  * @design
- * 1. Set `vmcb` to `vcpu->arch.vmcb`. \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 2. Set `leaf` to `(uint32_t) vmcb->save.rax`.
- *    \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 3. Set `subleaf` to `(uint32_t) vcpu->arch.regs.rcx`.
- *    \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 4. Call `x86_cpuid()` with the arguments `leaf`, `subleaf` and `r`.
- *    \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 5. If `leaf` is equal to `1U`: \llrref{LLRQ_SVM_HANDLE_CPUID_02}
- *    1. Set `r[1]` to
- *       `(r[1] & 0x0000FFFFU) | ((uint32_t) 1U << 16) | (vcpu->index << 24)`.
+ * 1. Set @p vmcb to @p{vcpu->arch.vmcb}. @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 2. Set @p leaf to @p{(uint32_t) vmcb->save.rax}.
+ *    @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 3. Set @p subleaf to @p{(uint32_t) vcpu->arch.regs.rcx}.
+ *    @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 4. Call @p x86_cpuid() with the arguments @p leaf, @p subleaf and @p r.
+ *    @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 5. If @p leaf is equal to @p{1U}: @llrref{LLRQ_SVM_HANDLE_CPUID_02}
+ *    1. Set @p{r[1]} to
+ *       @p{(r[1] & 0x0000FFFFU) | ((uint32_t) 1U << 16) | (vcpu->index << 24)}.
  *    2. Keep only the bits
- *       `~(CPUID_1_ECX_MONITOR | CPUID_1_ECX_VMX | CPUID_1_ECX_X2APIC |`
- *       `CPUID_1_ECX_DEADLINE)` of `r[2]`.
- *    3. Set the bits `CPUID_1_ECX_HYPERVISOR` in `r[2]`.
- *    4. Keep only the bits `~CPUID_1_EDX_APIC` of `r[3]`.
- * 6. Otherwise, if `leaf` is equal to `4U`: \llrref{LLRQ_SVM_HANDLE_CPUID_03}
- *    1. Keep only the bits `0x00003FFFU` of `r[0]`.
- * 7. Otherwise, if `leaf` is equal to `0xBU` or `leaf` is equal to `0x1FU` or
- *    `leaf` is equal to `CPUID_SVM_FEATURES`: \llrref{LLRQ_SVM_HANDLE_CPUID_04}
- *    1. Set `r[0]` to `0U`.
- *    2. Set `r[1]` to `0U`.
- *    3. Set `r[2]` to `0U`.
- *    4. Set `r[3]` to `0U`.
- * 8. Otherwise, if `leaf` is equal to `CPUID_EXT_FEATURES`:
- *    \llrref{LLRQ_SVM_HANDLE_CPUID_05}
- *    1. Keep only the bits `~(CPUID_EXT_ECX_SVM | CPUID_EXT_ECX_SKINIT)` of
- *       `r[2]`.
- * 9. Otherwise, if `leaf` is equal to `CPUID_HV_BASE`:
- *    \llrref{LLRQ_SVM_HANDLE_CPUID_06}
- *    1. Set `r[0]` to `CPUID_HV_BASE`.
- *    2. Set `r[1]` to `0x4F74654AU`.
- *    3. Set `r[2]` to `0x56482053U`.
- *    4. Set `r[3]` to `0x20202020U`.
- * 10. Otherwise, if `leaf` is greater than `CPUID_HV_BASE` and `leaf` is less
- *     than or equal to `CPUID_HV_LAST`: \llrref{LLRQ_SVM_HANDLE_CPUID_07},
- *     \llrref{LLRQ_SVM_HANDLE_CPUID_08}
- *     1. Set `r[0]` to `0U`.
- *     2. Set `r[1]` to `0U`.
- *     3. Set `r[2]` to `0U`.
- *     4. Set `r[3]` to `0U`.
- * 11. Set `vmcb->save.rax` to `r[0]`. \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 12. Set `vcpu->arch.regs.rbx` to `r[1]`. \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 13. Set `vcpu->arch.regs.rcx` to `r[2]`. \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 14. Set `vcpu->arch.regs.rdx` to `r[3]`. \llrref{LLRQ_SVM_HANDLE_CPUID_01}
- * 15. Call `skip_instruction()` with the arguments `vmcb` and `INSN_LEN_CPUID`.
- *     \llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ *       @p{~(CPUID_1_ECX_MONITOR | CPUID_1_ECX_VMX | CPUID_1_ECX_X2APIC |}
+ *       @p{CPUID_1_ECX_DEADLINE)} of @p{r[2]}.
+ *    3. Set the bits @p{CPUID_1_ECX_HYPERVISOR} in @p{r[2]}.
+ *    4. Keep only the bits @p{~CPUID_1_EDX_APIC} of @p{r[3]}.
+ * 6. Otherwise, if @p leaf is equal to @p{4U}:
+ *    @llrref{LLRQ_SVM_HANDLE_CPUID_03}
+ *    1. Keep only the bits @p{0x00003FFFU} of @p{r[0]}.
+ * 7. Otherwise, if @p leaf is equal to @p{0xBU} or @p leaf is equal to
+ *    @p{0x1FU} or @p leaf is equal to @p{CPUID_SVM_FEATURES}:
+ *    @llrref{LLRQ_SVM_HANDLE_CPUID_04}
+ *    1. Set @p{r[0]} to @p{0U}.
+ *    2. Set @p{r[1]} to @p{0U}.
+ *    3. Set @p{r[2]} to @p{0U}.
+ *    4. Set @p{r[3]} to @p{0U}.
+ * 8. Otherwise, if @p leaf is equal to @p{CPUID_EXT_FEATURES}:
+ *    @llrref{LLRQ_SVM_HANDLE_CPUID_05}
+ *    1. Keep only the bits @p{~(CPUID_EXT_ECX_SVM | CPUID_EXT_ECX_SKINIT)} of
+ *       @p{r[2]}.
+ * 9. Otherwise, if @p leaf is equal to @p{CPUID_HV_BASE}:
+ *    @llrref{LLRQ_SVM_HANDLE_CPUID_06}
+ *    1. Set @p{r[0]} to @p{CPUID_HV_BASE}.
+ *    2. Set @p{r[1]} to @p{0x4F74654AU}.
+ *    3. Set @p{r[2]} to @p{0x56482053U}.
+ *    4. Set @p{r[3]} to @p{0x20202020U}.
+ * 10. Otherwise, if @p leaf is greater than @p{CPUID_HV_BASE} and @p leaf is
+ *     less than or equal to @p{CPUID_HV_LAST}:
+ *     @llrref{LLRQ_SVM_HANDLE_CPUID_07}, @llrref{LLRQ_SVM_HANDLE_CPUID_08}
+ *     1. Set @p{r[0]} to @p{0U}.
+ *     2. Set @p{r[1]} to @p{0U}.
+ *     3. Set @p{r[2]} to @p{0U}.
+ *     4. Set @p{r[3]} to @p{0U}.
+ * 11. Set @p{vmcb->save.rax} to @p{r[0]}. @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 12. Set @p{vcpu->arch.regs.rbx} to @p{r[1]}.
+ *     @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 13. Set @p{vcpu->arch.regs.rcx} to @p{r[2]}.
+ *     @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 14. Set @p{vcpu->arch.regs.rdx} to @p{r[3]}.
+ *     @llrref{LLRQ_SVM_HANDLE_CPUID_01}
+ * 15. Call @p skip_instruction() with the arguments @p vmcb and
+ *     @p{INSN_LEN_CPUID}. @llrref{LLRQ_SVM_HANDLE_CPUID_01}
  *
  * @calls
- * - `x86_cpuid()`
- * - `skip_instruction()`
+ * - x86_cpuid()
+ * - skip_instruction()
  */
 static void handle_cpuid(hv_vcpu_t *vcpu)
 {
@@ -1647,81 +1533,74 @@ static void handle_cpuid(hv_vcpu_t *vcpu)
 }
 
 /**
- * @funcname `log_msr`
+ * @funcname log_msr
  *
  * @description
  * Reports an MSR access that is ignored, once per MSR (up to 16 MSRs).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `const hv_vcpu_t *` | [in] The vCPU. |
- * | `msr` | `uint32_t` | [in] The MSR. |
- * | `write` | `bool` | [in] true for WRMSR. |
+ * @table
+ * @row{vcpu, const hv_vcpu_t *, [in] The vCPU.}
+ * @row{msr, uint32_t, [in] The MSR.}
+ * @row{write, bool, [in] true for WRMSR.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `logged` | `static uint32_t[NB_LOGGED_MSRS]` | The MSRs reported |
- * | `nb_logged` | `static uint32_t` | The number of MSRs reported |
- * | `found` | `bool` | Whether the MSR was reported |
- * | `i` | `uint32_t` | The index in logged |
+ * @table
+ * @row{logged, static uint32_t[NB_LOGGED_MSRS], The MSRs reported}
+ * @row{nb_logged, static uint32_t, The number of MSRs reported}
+ * @row{found, bool, Whether the MSR was reported}
+ * @row{i, uint32_t, The index in logged}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_LOG_MSR_01}: `log_msr()` shall report the first access to a
- *   model specific register that is ignored, for the first 16 such registers.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_006}
- *   - \srqref{SRQ_HV_CON_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_LOG_MSR_01}
- *   - \llrref{LLRQ_SVM_LOG_MSR_02}
- *   - \llrref{LLRQ_SVM_LOG_MSR_03}
+ * - @hlrid{HLRQ_SVM_LOG_MSR_01}: @p log_msr() shall report the first access to
+ *   a model specific register that is ignored, for the first 16 such registers.
+ *   @traced_from{SRQ_HV_CPU_006, SRQ_HV_CON_003}
+ *   @traces_to{LLRQ_SVM_LOG_MSR_01, LLRQ_SVM_LOG_MSR_02, LLRQ_SVM_LOG_MSR_03}
  *
  * @llr
- * - \llrid{LLRQ_SVM_LOG_MSR_01}: If `msr` is not one of the `nb_logged`
- *   registers of `logged`, `nb_logged` is less than `NB_LOGGED_MSRS` and
- *   `write` is true, `log_msr()` shall store `msr` in `logged[nb_logged]`,
- *   increment `nb_logged` and call `hv_printf()` once with `"[hv] %%s: %%s of
- *   MSR 0x%%x ignored\n"`, the name of the VM, `"write"` and `msr`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_LOG_MSR_01}
- * - \llrid{LLRQ_SVM_LOG_MSR_02}: If `msr` is not one of the `nb_logged`
- *   registers of `logged`, `nb_logged` is less than `NB_LOGGED_MSRS` and
- *   `write` is false, `log_msr()` shall store `msr` in `logged[nb_logged]`,
- *   increment `nb_logged` and call `hv_printf()` once with `"[hv] %%s: %%s of
- *   MSR 0x%%x ignored\n"`, the name of the VM, `"read"` and `msr`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_LOG_MSR_01}
- * - \llrid{LLRQ_SVM_LOG_MSR_03}: If `msr` is one of the `nb_logged` registers
- *   of `logged`, or `nb_logged` is `NB_LOGGED_MSRS`, `log_msr()` shall leave
- *   `logged` and `nb_logged` as they are and not call `hv_printf()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_LOG_MSR_01}
+ * - @llrid{LLRQ_SVM_LOG_MSR_01}: If @p msr is not one of the @p nb_logged
+ *   registers of @p logged, @p nb_logged is less than @p{NB_LOGGED_MSRS} and
+ *   @p write is true, @p log_msr() shall store @p msr in @p{logged[nb_logged]},
+ *   increment @p nb_logged and call @p hv_printf() once with
+ *   @p{"[hv] %%s: %%s of MSR 0x%%x ignored\n"}, the name of the VM, @p{"write"}
+ *   and @p msr.
+ *   @traced_from{HLRQ_SVM_LOG_MSR_01}
+ * - @llrid{LLRQ_SVM_LOG_MSR_02}: If @p msr is not one of the @p nb_logged
+ *   registers of @p logged, @p nb_logged is less than @p{NB_LOGGED_MSRS} and
+ *   @p write is false, @p log_msr() shall store @p msr in
+ *   @p{logged[nb_logged]}, increment @p nb_logged and call @p hv_printf() once
+ *   with @p{"[hv] %%s: %%s of MSR 0x%%x ignored\n"}, the name of the VM,
+ *   @p{"read"} and @p msr.
+ *   @traced_from{HLRQ_SVM_LOG_MSR_01}
+ * - @llrid{LLRQ_SVM_LOG_MSR_03}: If @p msr is one of the @p nb_logged registers
+ *   of @p logged, or @p nb_logged is @p{NB_LOGGED_MSRS}, @p log_msr() shall
+ *   leave @p logged and @p nb_logged as they are and not call @p hv_printf().
+ *   @traced_from{HLRQ_SVM_LOG_MSR_01}
  *
  * @design
- * 1. Set `found` to `false`. \llrref{LLRQ_SVM_LOG_MSR_01},
- *    \llrref{LLRQ_SVM_LOG_MSR_02}, \llrref{LLRQ_SVM_LOG_MSR_03}
- * 2. Set `i` to `0U`; then while `i` is less than `nb_logged` and `found` is
- *    false, repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_SVM_LOG_MSR_01}, \llrref{LLRQ_SVM_LOG_MSR_02},
- *    \llrref{LLRQ_SVM_LOG_MSR_03}
- *    1. Set `found` to `(logged[i] == msr)`.
- * 3. If `found` is false and `nb_logged` is less than `NB_LOGGED_MSRS`:
- *    \llrref{LLRQ_SVM_LOG_MSR_01}, \llrref{LLRQ_SVM_LOG_MSR_02},
- *    \llrref{LLRQ_SVM_LOG_MSR_03}
- *    1. Set `logged[nb_logged]` to `msr`.
- *    2. Increment `nb_logged`.
- *    3. Call `hv_printf()` with the arguments
- *       `"[hv] %%s: %%s of MSR 0x%%x ignored\n"`, `vcpu->vm->config->name`,
- *       `"write"` if `write` is true, otherwise `"read"` and `msr`.
+ * 1. Set @p found to @p false. @llrref{LLRQ_SVM_LOG_MSR_01},
+ *    @llrref{LLRQ_SVM_LOG_MSR_02}, @llrref{LLRQ_SVM_LOG_MSR_03}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p nb_logged and @p found
+ *    is false, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_SVM_LOG_MSR_01}, @llrref{LLRQ_SVM_LOG_MSR_02},
+ *    @llrref{LLRQ_SVM_LOG_MSR_03}
+ *    1. Set @p found to @p{(logged[i] == msr)}.
+ * 3. If @p found is false and @p nb_logged is less than @p{NB_LOGGED_MSRS}:
+ *    @llrref{LLRQ_SVM_LOG_MSR_01}, @llrref{LLRQ_SVM_LOG_MSR_02},
+ *    @llrref{LLRQ_SVM_LOG_MSR_03}
+ *    1. Set @p{logged[nb_logged]} to @p msr.
+ *    2. Increment @p nb_logged.
+ *    3. Call @p hv_printf() with the arguments
+ *       @p{"[hv] %%s: %%s of MSR 0x%%x ignored\n"}, @p{vcpu->vm->config->name},
+ *       @p{"write"} if @p write is true, otherwise @p{"read"} and @p msr.
  *
  * @calls
- * - `hv_printf()`
+ * - hv_printf()
  */
 static void log_msr(const hv_vcpu_t *vcpu, uint32_t msr, bool write)
 {
@@ -1742,17 +1621,17 @@ static void log_msr(const hv_vcpu_t *vcpu, uint32_t msr, bool write)
 }
 
 /**
- * @funcname `vmcb_msr`
+ * @funcname vmcb_msr
  *
  * @description
  * Returns the VMCB field that holds a guest MSR (PAT, the SYSCALL and
  * SYSENTER MSRs, FS/GS bases), or NULL for the others.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `vmcb_save_t *` | [in] The VMCB save area. |
- * | `msr` | `uint32_t` | [in] The MSR. |
+ * @table
+ * @row{s, vmcb_save_t *, [in] The VMCB save area.}
+ * @row{msr, uint32_t, [in] The MSR.}
+ * @endtable
  *
  * @return The field, or NULL.
  *
@@ -1760,86 +1639,79 @@ static void log_msr(const hv_vcpu_t *vcpu, uint32_t msr, bool write)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `field` | `uint64_t *` | The field |
+ * @table
+ * @row{field, uint64_t *, The field}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_VMCB_MSR_01}: If a model specific register is one that the
+ * - @hlrid{HLRQ_SVM_VMCB_MSR_01}: If a model specific register is one that the
  *   guest may use (the page attribute table, the system call registers or the
- *   segment base registers), `vmcb_msr()` shall return its place in the control
- *   block.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_VMCB_MSR_01}
- * - \hlrid{HLRQ_SVM_VMCB_MSR_02}: If a model specific register is none of
- *   these, `vmcb_msr()` shall return `NULL`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_VMCB_MSR_02}
+ *   segment base registers), @p vmcb_msr() shall return its place in the
+ *   control block.
+ *   @traced_from{SRQ_HV_CPU_006}
+ *   @traces_to{LLRQ_SVM_VMCB_MSR_01}
+ * - @hlrid{HLRQ_SVM_VMCB_MSR_02}: If a model specific register is none of
+ *   these, @p vmcb_msr() shall return @p NULL.
+ *   @traced_from{SRQ_HV_CPU_006}
+ *   @traces_to{LLRQ_SVM_VMCB_MSR_02}
  *
  * @llr
- * - \llrid{LLRQ_SVM_VMCB_MSR_01}: If `msr` is `MSR_PAT`, `MSR_STAR`,
- *   `MSR_LSTAR`, `MSR_CSTAR`, `MSR_SFMASK`, `MSR_KERNEL_GS_BASE`,
- *   `MSR_FS_BASE`, `MSR_GS_BASE`, `MSR_SYSENTER_CS`, `MSR_SYSENTER_ESP` or
- *   `MSR_SYSENTER_EIP`, `vmcb_msr()` shall return the address of `g_pat`,
- *   `star`, `lstar`, `cstar`, `sfmask`, `kernel_gs_base`, `fs.base`, `gs.base`,
- *   `sysenter_cs`, `sysenter_esp` or `sysenter_eip` of the save area, in this
- *   order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_VMCB_MSR_01}
- * - \llrid{LLRQ_SVM_VMCB_MSR_02}: If `msr` is none of `MSR_PAT`, `MSR_STAR`,
- *   `MSR_LSTAR`, `MSR_CSTAR`, `MSR_SFMASK`, `MSR_KERNEL_GS_BASE`,
- *   `MSR_FS_BASE`, `MSR_GS_BASE`, `MSR_SYSENTER_CS`, `MSR_SYSENTER_ESP` and
- *   `MSR_SYSENTER_EIP`, `vmcb_msr()` shall return NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_VMCB_MSR_02}
+ * - @llrid{LLRQ_SVM_VMCB_MSR_01}: If @p msr is @p{MSR_PAT}, @p{MSR_STAR},
+ *   @p{MSR_LSTAR}, @p{MSR_CSTAR}, @p{MSR_SFMASK}, @p{MSR_KERNEL_GS_BASE},
+ *   @p{MSR_FS_BASE}, @p{MSR_GS_BASE}, @p{MSR_SYSENTER_CS}, @p{MSR_SYSENTER_ESP}
+ *   or @p{MSR_SYSENTER_EIP}, @p vmcb_msr() shall return the address of
+ *   @p g_pat, @p star, @p lstar, @p cstar, @p sfmask, @p kernel_gs_base,
+ *   @p fs.base, @p gs.base, @p sysenter_cs, @p sysenter_esp or @p sysenter_eip
+ *   of the save area, in this order.
+ *   @traced_from{HLRQ_SVM_VMCB_MSR_01}
+ * - @llrid{LLRQ_SVM_VMCB_MSR_02}: If @p msr is none of @p{MSR_PAT},
+ *   @p{MSR_STAR}, @p{MSR_LSTAR}, @p{MSR_CSTAR}, @p{MSR_SFMASK},
+ *   @p{MSR_KERNEL_GS_BASE}, @p{MSR_FS_BASE}, @p{MSR_GS_BASE},
+ *   @p{MSR_SYSENTER_CS}, @p{MSR_SYSENTER_ESP} and @p{MSR_SYSENTER_EIP},
+ *   @p vmcb_msr() shall return NULL.
+ *   @traced_from{HLRQ_SVM_VMCB_MSR_02}
  *
  * @design
- * 1. Depending on `msr`: \llrref{LLRQ_SVM_VMCB_MSR_01},
- *    \llrref{LLRQ_SVM_VMCB_MSR_02}
- *    1. Case `MSR_PAT`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->g_pat`.
+ * 1. Depending on @p{msr}: @llrref{LLRQ_SVM_VMCB_MSR_01},
+ *    @llrref{LLRQ_SVM_VMCB_MSR_02}
+ *    1. Case @p{MSR_PAT}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->g_pat}.
  *       2. Leave the switch.
- *    2. Case `MSR_STAR`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->star`.
+ *    2. Case @p{MSR_STAR}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->star}.
  *       2. Leave the switch.
- *    3. Case `MSR_LSTAR`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->lstar`.
+ *    3. Case @p{MSR_LSTAR}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->lstar}.
  *       2. Leave the switch.
- *    4. Case `MSR_CSTAR`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->cstar`.
+ *    4. Case @p{MSR_CSTAR}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->cstar}.
  *       2. Leave the switch.
- *    5. Case `MSR_SFMASK`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->sfmask`.
+ *    5. Case @p{MSR_SFMASK}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->sfmask}.
  *       2. Leave the switch.
- *    6. Case `MSR_KERNEL_GS_BASE`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->kernel_gs_base`.
+ *    6. Case @p{MSR_KERNEL_GS_BASE}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->kernel_gs_base}.
  *       2. Leave the switch.
- *    7. Case `MSR_FS_BASE`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->fs.base`.
+ *    7. Case @p{MSR_FS_BASE}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->fs.base}.
  *       2. Leave the switch.
- *    8. Case `MSR_GS_BASE`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->gs.base`.
+ *    8. Case @p{MSR_GS_BASE}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->gs.base}.
  *       2. Leave the switch.
- *    9. Case `MSR_SYSENTER_CS`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *       1. Set `field` to the address of `s->sysenter_cs`.
+ *    9. Case @p{MSR_SYSENTER_CS}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *       1. Set @p field to the address of @p{s->sysenter_cs}.
  *       2. Leave the switch.
- *    10. Case `MSR_SYSENTER_ESP`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *        1. Set `field` to the address of `s->sysenter_esp`.
+ *    10. Case @p{MSR_SYSENTER_ESP}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *        1. Set @p field to the address of @p{s->sysenter_esp}.
  *        2. Leave the switch.
- *    11. Case `MSR_SYSENTER_EIP`: \llrref{LLRQ_SVM_VMCB_MSR_01}
- *        1. Set `field` to the address of `s->sysenter_eip`.
+ *    11. Case @p{MSR_SYSENTER_EIP}: @llrref{LLRQ_SVM_VMCB_MSR_01}
+ *        1. Set @p field to the address of @p{s->sysenter_eip}.
  *        2. Leave the switch.
- *    12. Otherwise (default): \llrref{LLRQ_SVM_VMCB_MSR_02}
- *        1. Set `field` to `NULL`.
+ *    12. Otherwise (default): @llrref{LLRQ_SVM_VMCB_MSR_02}
+ *        1. Set @p field to @p NULL.
  *        2. Leave the switch.
- * 2. Return `field`. \llrref{LLRQ_SVM_VMCB_MSR_01},
- *    \llrref{LLRQ_SVM_VMCB_MSR_02}
+ * 2. Return @p field. @llrref{LLRQ_SVM_VMCB_MSR_01},
+ *    @llrref{LLRQ_SVM_VMCB_MSR_02}
  *
  * @calls
  * None.
@@ -1890,7 +1762,7 @@ static uint64_t *vmcb_msr(vmcb_save_t *s, uint32_t msr)
 }
 
 /**
- * @funcname `handle_msr`
+ * @funcname handle_msr
  *
  * @description
  * Handles an RDMSR or WRMSR exit: EFER (with SVME hidden), the TSC (through
@@ -1898,157 +1770,134 @@ static uint64_t *vmcb_msr(vmcb_save_t *s, uint32_t msr)
  * writes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | [in,out] The vCPU. |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, [in,out] The vCPU.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vmcb` | `vmcb_t *` | The vCPU's VMCB |
- * | `msr` | `uint32_t` | The MSR (ECX) |
- * | `write` | `bool` | Whether it is WRMSR |
- * | `value` | `uint64_t` | The value written (EDX:EAX) or read |
- * | `field` | `uint64_t *` | The VMCB field of the MSR, or NULL |
+ * @table
+ * @row{vmcb, vmcb_t *, The vCPU's VMCB}
+ * @row{msr, uint32_t, The MSR (ECX)}
+ * @row{write, bool, Whether it is WRMSR}
+ * @row{value, uint64_t, The value written (EDX:EAX) or read}
+ * @row{field, uint64_t *, The VMCB field of the MSR, or NULL}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HANDLE_MSR_01}: `handle_msr()` shall emulate a read or
+ * - @hlrid{HLRQ_SVM_HANDLE_MSR_01}: @p handle_msr() shall emulate a read or
  *   write of a model specific register: EFER without SVM visible, the time
  *   stamp counter through the offset, and the registers kept in the control
  *   block.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_01}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_02}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_03}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_04}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_05}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_06}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_08}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_09}
- * - \hlrid{HLRQ_SVM_HANDLE_MSR_02}: `handle_msr()` shall give zero for a read
+ *   @traced_from{SRQ_HV_CPU_006}
+ *   @traces_to{LLRQ_SVM_HANDLE_MSR_01, LLRQ_SVM_HANDLE_MSR_02,
+ *     LLRQ_SVM_HANDLE_MSR_03, LLRQ_SVM_HANDLE_MSR_04, LLRQ_SVM_HANDLE_MSR_05,
+ *     LLRQ_SVM_HANDLE_MSR_06, LLRQ_SVM_HANDLE_MSR_08, LLRQ_SVM_HANDLE_MSR_09}
+ * - @hlrid{HLRQ_SVM_HANDLE_MSR_02}: @p handle_msr() shall give zero for a read
  *   of another model specific register and ignore a write of it.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_07}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_08}
- *   - \llrref{LLRQ_SVM_HANDLE_MSR_09}
+ *   @traced_from{SRQ_HV_CPU_006}
+ *   @traces_to{LLRQ_SVM_HANDLE_MSR_07, LLRQ_SVM_HANDLE_MSR_08,
+ *     LLRQ_SVM_HANDLE_MSR_09}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HANDLE_MSR_01}: If the register (the low 32 bits of `rcx`
- *   of the saved registers of the vCPU) is `MSR_EFER` and `exit_info1` of the
- *   control area of the VMCB is 1 (a write), `handle_msr()` shall set `efer` of
- *   the save area to the value written (the low 32 bits of `rdx` of the saved
- *   registers as its high half and the low 32 bits of `rax` of the save area as
- *   its low half), with `EFER_SVME` set.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_02}: If the register is `MSR_EFER` and
- *   `exit_info1` is not 1 (a read), `handle_msr()` shall take as the value read
- *   `efer` of the save area with `EFER_SVME` cleared.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_03}: If the register is `MSR_TSC` and
- *   `exit_info1` is 1, `handle_msr()` shall set `tsc_offset` of the control
- *   area to the value written minus the result of `x86_rdtsc()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_04}: If the register is `MSR_TSC` and
- *   `exit_info1` is not 1, `handle_msr()` shall take as the value read the
- *   result of `x86_rdtsc()` plus `tsc_offset` of the control area.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_05}: If the register is neither `MSR_EFER` nor
- *   `MSR_TSC`, `vmcb_msr()` returns a field for it and `exit_info1` is 1,
- *   `handle_msr()` shall store the value written in that field.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_06}: If the register is neither `MSR_EFER` nor
- *   `MSR_TSC`, `vmcb_msr()` returns a field for it and `exit_info1` is not 1,
- *   `handle_msr()` shall take that field as the value read.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_07}: If the register is neither `MSR_EFER` nor
- *   `MSR_TSC` and `vmcb_msr()` returns NULL for it, `handle_msr()` shall call
- *   `log_msr()` once with `vcpu`, the register and whether `exit_info1` is 1,
- *   and take 0 as the value read.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_02}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_08}: If and only if `exit_info1` is not 1,
- *   `handle_msr()` shall store the low 32 bits of the value read in `rax` of
- *   the save area and its high 32 bits in `rdx` of the saved registers, with
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_01}: If the register (the low 32 bits of @p rcx
+ *   of the saved registers of the vCPU) is @p{MSR_EFER} and @p exit_info1 of
+ *   the control area of the VMCB is 1 (a write), @p handle_msr() shall set
+ *   @p efer of the save area to the value written (the low 32 bits of @p rdx of
+ *   the saved registers as its high half and the low 32 bits of @p rax of the
+ *   save area as its low half), with @p{EFER_SVME} set.
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_02}: If the register is @p{MSR_EFER} and
+ *   @p exit_info1 is not 1 (a read), @p handle_msr() shall take as the value
+ *   read @p efer of the save area with @p{EFER_SVME} cleared.
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_03}: If the register is @p{MSR_TSC} and
+ *   @p exit_info1 is 1, @p handle_msr() shall set @p tsc_offset of the control
+ *   area to the value written minus the result of @p x86_rdtsc().
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_04}: If the register is @p{MSR_TSC} and
+ *   @p exit_info1 is not 1, @p handle_msr() shall take as the value read the
+ *   result of @p x86_rdtsc() plus @p tsc_offset of the control area.
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_05}: If the register is neither @p{MSR_EFER} nor
+ *   @p{MSR_TSC}, @p vmcb_msr() returns a field for it and @p exit_info1 is 1,
+ *   @p handle_msr() shall store the value written in that field.
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_06}: If the register is neither @p{MSR_EFER} nor
+ *   @p{MSR_TSC}, @p vmcb_msr() returns a field for it and @p exit_info1 is not
+ *   1, @p handle_msr() shall take that field as the value read.
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_07}: If the register is neither @p{MSR_EFER} nor
+ *   @p{MSR_TSC} and @p vmcb_msr() returns NULL for it, @p handle_msr() shall
+ *   call @p log_msr() once with @p vcpu, the register and whether @p exit_info1
+ *   is 1, and take 0 as the value read.
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_02}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_08}: If and only if @p exit_info1 is not 1,
+ *   @p handle_msr() shall store the low 32 bits of the value read in @p rax of
+ *   the save area and its high 32 bits in @p rdx of the saved registers, with
  *   the bits 63 to 32 of both 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_02}
- * - \llrid{LLRQ_SVM_HANDLE_MSR_09}: `handle_msr()` shall call
- *   `skip_instruction()` once with the VMCB and `INSN_LEN_MSR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_01}
- *   - \hlrref{HLRQ_SVM_HANDLE_MSR_02}
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01, HLRQ_SVM_HANDLE_MSR_02}
+ * - @llrid{LLRQ_SVM_HANDLE_MSR_09}: @p handle_msr() shall call
+ *   @p skip_instruction() once with the VMCB and @p{INSN_LEN_MSR}.
+ *   @traced_from{HLRQ_SVM_HANDLE_MSR_01, HLRQ_SVM_HANDLE_MSR_02}
  *
  * @design
- * 1. Set `vmcb` to `vcpu->arch.vmcb`. \llrref{LLRQ_SVM_HANDLE_MSR_01},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_02}, \llrref{LLRQ_SVM_HANDLE_MSR_03},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_04}, \llrref{LLRQ_SVM_HANDLE_MSR_05},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_06}, \llrref{LLRQ_SVM_HANDLE_MSR_07},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_08}, \llrref{LLRQ_SVM_HANDLE_MSR_09}
- * 2. Set `msr` to `(uint32_t) vcpu->arch.regs.rcx`.
- *    \llrref{LLRQ_SVM_HANDLE_MSR_01}, \llrref{LLRQ_SVM_HANDLE_MSR_02},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_03}, \llrref{LLRQ_SVM_HANDLE_MSR_04},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_05}, \llrref{LLRQ_SVM_HANDLE_MSR_06},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_07}
- * 3. Set `write` to `vmcb->control.exit_info1 == 1U`.
- *    \llrref{LLRQ_SVM_HANDLE_MSR_01}, \llrref{LLRQ_SVM_HANDLE_MSR_02},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_03}, \llrref{LLRQ_SVM_HANDLE_MSR_04},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_05}, \llrref{LLRQ_SVM_HANDLE_MSR_06},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_07}, \llrref{LLRQ_SVM_HANDLE_MSR_08}
- * 4. Set `value` to
- *    `(vcpu->arch.regs.rdx << 32) | (vmcb->save.rax & 0xFFFFFFFFU)`.
- *    \llrref{LLRQ_SVM_HANDLE_MSR_01}, \llrref{LLRQ_SVM_HANDLE_MSR_03},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_05}
- * 5. Call `vmcb_msr()` with the arguments the address of `vmcb->save` and
- *    `msr`, and store the result in `field`. \llrref{LLRQ_SVM_HANDLE_MSR_05},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_06}, \llrref{LLRQ_SVM_HANDLE_MSR_07}
- * 6. If `msr` is equal to `MSR_EFER`: \llrref{LLRQ_SVM_HANDLE_MSR_01},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_02}
- *    1. If `write` is true: \llrref{LLRQ_SVM_HANDLE_MSR_01}
- *       1. Set `vmcb->save.efer` to `value | EFER_SVME`.
- *    2. Otherwise: \llrref{LLRQ_SVM_HANDLE_MSR_02}
- *       1. Set `value` to `vmcb->save.efer & ~EFER_SVME`.
- * 7. Otherwise, if `msr` is equal to `MSR_TSC`:
- *    \llrref{LLRQ_SVM_HANDLE_MSR_03}, \llrref{LLRQ_SVM_HANDLE_MSR_04}
- *    1. If `write` is true: \llrref{LLRQ_SVM_HANDLE_MSR_03}
- *       1. Set `vmcb->control.tsc_offset` to `value - x86_rdtsc()`.
- *    2. Otherwise: \llrref{LLRQ_SVM_HANDLE_MSR_04}
- *       1. Set `value` to `x86_rdtsc() + vmcb->control.tsc_offset`.
- * 8. Otherwise, if `field` is not NULL: \llrref{LLRQ_SVM_HANDLE_MSR_05},
- *    \llrref{LLRQ_SVM_HANDLE_MSR_06}
- *    1. If `write` is true: \llrref{LLRQ_SVM_HANDLE_MSR_05}
- *       1. Set `*field` to `value`.
- *    2. Otherwise: \llrref{LLRQ_SVM_HANDLE_MSR_06}
- *       1. Set `value` to the value at `field`.
- * 9. Otherwise: \llrref{LLRQ_SVM_HANDLE_MSR_07}
- *    1. Call `log_msr()` with the arguments `vcpu`, `msr` and `write`.
- *    2. Set `value` to `0U`.
- * 10. If `write` is false: \llrref{LLRQ_SVM_HANDLE_MSR_08}
- *     1. Set `vmcb->save.rax` to `value & 0xFFFFFFFFU`.
- *     2. Set `vcpu->arch.regs.rdx` to `value >> 32`.
- * 11. Call `skip_instruction()` with the arguments `vmcb` and `INSN_LEN_MSR`.
- *     \llrref{LLRQ_SVM_HANDLE_MSR_09}
+ * 1. Set @p vmcb to @p{vcpu->arch.vmcb}. @llrref{LLRQ_SVM_HANDLE_MSR_01},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_02}, @llrref{LLRQ_SVM_HANDLE_MSR_03},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_04}, @llrref{LLRQ_SVM_HANDLE_MSR_05},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_06}, @llrref{LLRQ_SVM_HANDLE_MSR_07},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_08}, @llrref{LLRQ_SVM_HANDLE_MSR_09}
+ * 2. Set @p msr to @p{(uint32_t) vcpu->arch.regs.rcx}.
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_01}, @llrref{LLRQ_SVM_HANDLE_MSR_02},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_03}, @llrref{LLRQ_SVM_HANDLE_MSR_04},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_05}, @llrref{LLRQ_SVM_HANDLE_MSR_06},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_07}
+ * 3. Set @p write to @p{vmcb->control.exit_info1 == 1U}.
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_01}, @llrref{LLRQ_SVM_HANDLE_MSR_02},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_03}, @llrref{LLRQ_SVM_HANDLE_MSR_04},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_05}, @llrref{LLRQ_SVM_HANDLE_MSR_06},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_07}, @llrref{LLRQ_SVM_HANDLE_MSR_08}
+ * 4. Set @p value to
+ *    @p{(vcpu->arch.regs.rdx << 32) | (vmcb->save.rax & 0xFFFFFFFFU)}.
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_01}, @llrref{LLRQ_SVM_HANDLE_MSR_03},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_05}
+ * 5. Call @p vmcb_msr() with the arguments the address of @p{vmcb->save} and
+ *    @p msr, and store the result in @p field. @llrref{LLRQ_SVM_HANDLE_MSR_05},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_06}, @llrref{LLRQ_SVM_HANDLE_MSR_07}
+ * 6. If @p msr is equal to @p{MSR_EFER}: @llrref{LLRQ_SVM_HANDLE_MSR_01},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_02}
+ *    1. If @p write is true: @llrref{LLRQ_SVM_HANDLE_MSR_01}
+ *       1. Set @p{vmcb->save.efer} to @p{value | EFER_SVME}.
+ *    2. Otherwise: @llrref{LLRQ_SVM_HANDLE_MSR_02}
+ *       1. Set @p value to @p{vmcb->save.efer & ~EFER_SVME}.
+ * 7. Otherwise, if @p msr is equal to @p{MSR_TSC}:
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_03}, @llrref{LLRQ_SVM_HANDLE_MSR_04}
+ *    1. If @p write is true: @llrref{LLRQ_SVM_HANDLE_MSR_03}
+ *       1. Set @p{vmcb->control.tsc_offset} to @p{value - x86_rdtsc()}.
+ *    2. Otherwise: @llrref{LLRQ_SVM_HANDLE_MSR_04}
+ *       1. Set @p value to @p{x86_rdtsc() + vmcb->control.tsc_offset}.
+ * 8. Otherwise, if @p field is not NULL: @llrref{LLRQ_SVM_HANDLE_MSR_05},
+ *    @llrref{LLRQ_SVM_HANDLE_MSR_06}
+ *    1. If @p write is true: @llrref{LLRQ_SVM_HANDLE_MSR_05}
+ *       1. Set @p{*field} to @p value.
+ *    2. Otherwise: @llrref{LLRQ_SVM_HANDLE_MSR_06}
+ *       1. Set @p value to the value at @p field.
+ * 9. Otherwise: @llrref{LLRQ_SVM_HANDLE_MSR_07}
+ *    1. Call @p log_msr() with the arguments @p vcpu, @p msr and @p write.
+ *    2. Set @p value to @p{0U}.
+ * 10. If @p write is false: @llrref{LLRQ_SVM_HANDLE_MSR_08}
+ *     1. Set @p{vmcb->save.rax} to @p{value & 0xFFFFFFFFU}.
+ *     2. Set @p{vcpu->arch.regs.rdx} to @p{value >> 32}.
+ * 11. Call @p skip_instruction() with the arguments @p vmcb and
+ *     @p{INSN_LEN_MSR}. @llrref{LLRQ_SVM_HANDLE_MSR_09}
  *
  * @calls
- * - `vmcb_msr()`
- * - `x86_rdtsc()`
- * - `log_msr()`
- * - `skip_instruction()`
+ * - vmcb_msr()
+ * - x86_rdtsc()
+ * - log_msr()
+ * - skip_instruction()
  */
 static void handle_msr(hv_vcpu_t *vcpu)
 {
@@ -2094,56 +1943,51 @@ static void handle_msr(hv_vcpu_t *vcpu)
 }
 
 /**
- * @funcname `report_state`
+ * @funcname report_state
  *
  * @description
  * Prints the main registers of a vCPU when its VM stops.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `const hv_vcpu_t *` | [in] The vCPU. |
+ * @table
+ * @row{vcpu, const hv_vcpu_t *, [in] The vCPU.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const vmcb_save_t *` | The VMCB save area |
+ * @table
+ * @row{s, const vmcb_save_t *, The VMCB save area}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_REPORT_STATE_01}: `report_state()` shall report the main
+ * - @hlrid{HLRQ_SVM_REPORT_STATE_01}: @p report_state() shall report the main
  *   registers of a vCPU whose VM stops.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_003}
- *   - \srqref{SRQ_HV_ERR_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_REPORT_STATE_01}
+ *   @traced_from{SRQ_HV_CON_003, SRQ_HV_ERR_001}
+ *   @traces_to{LLRQ_SVM_REPORT_STATE_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_REPORT_STATE_01}: `report_state()` shall call `hv_printf()`
- *   once with `"[hv] %%s: RIP 0x%%lx RSP 0x%%lx RFLAGS 0x%%lx CS 0x%%x\n[hv]
- *   %%s: CR0 0x%%lx CR3 0x%%lx CR4 0x%%lx EFER 0x%%lx\n"`, the name of the VM,
- *   `rip`, `rsp`, `rflags` and the selector of `cs` of the save area of the
- *   VMCB of the vCPU, the name of the VM again, and `cr0`, `cr3`, `cr4` and
- *   `efer` of the save area.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_REPORT_STATE_01}
+ * - @llrid{LLRQ_SVM_REPORT_STATE_01}: @p report_state() shall call
+ *   @p hv_printf() once with @p{"[hv] %%s: RIP 0x%%lx RSP 0x%%lx RFLAGS 0x%%lx
+ *   CS 0x%%x\n[hv] %%s: CR0 0x%%lx CR3 0x%%lx CR4 0x%%lx EFER 0x%%lx\n"}, the
+ *   name of the VM, @p rip, @p rsp, @p rflags and the selector of @p cs of the
+ *   save area of the VMCB of the vCPU, the name of the VM again, and @p cr0,
+ *   @p cr3, @p cr4 and @p efer of the save area.
+ *   @traced_from{HLRQ_SVM_REPORT_STATE_01}
  *
  * @design
- * 1. Set `s` to the address of `vcpu->arch.vmcb->save`.
- *    \llrref{LLRQ_SVM_REPORT_STATE_01}
- * 2. Call `hv_printf()` with the arguments
- *    `"[hv] %%s: RIP 0x%%lx RSP 0x%%lx RFLAGS 0x%%lx CS 0x%%x\n"`
- *    `"[hv] %%s: CR0 0x%%lx CR3 0x%%lx CR4 0x%%lx EFER 0x%%lx\n"`,
- *    `vcpu->vm->config->name`, `s->rip`, `s->rsp`, `s->rflags`,
- *    `(uint32_t) s->cs.selector`, `vcpu->vm->config->name`, `s->cr0`, `s->cr3`,
- *    `s->cr4` and `s->efer`. \llrref{LLRQ_SVM_REPORT_STATE_01}
+ * 1. Set @p s to the address of @p{vcpu->arch.vmcb->save}.
+ *    @llrref{LLRQ_SVM_REPORT_STATE_01}
+ * 2. Call @p hv_printf() with the arguments
+ *    @p{"[hv] %%s: RIP 0x%%lx RSP 0x%%lx RFLAGS 0x%%lx CS 0x%%x\n"}
+ *    @p{"[hv] %%s: CR0 0x%%lx CR3 0x%%lx CR4 0x%%lx EFER 0x%%lx\n"},
+ *    @p{vcpu->vm->config->name}, @p{s->rip}, @p{s->rsp}, @p{s->rflags},
+ *    @p{(uint32_t) s->cs.selector}, @p{vcpu->vm->config->name}, @p{s->cr0},
+ *    @p{s->cr3}, @p{s->cr4} and @p{s->efer}. @llrref{LLRQ_SVM_REPORT_STATE_01}
  *
  * @calls
- * - `hv_printf()`
+ * - hv_printf()
  */
 static void report_state(const hv_vcpu_t *vcpu)
 {
@@ -2157,15 +2001,15 @@ static void report_state(const hv_vcpu_t *vcpu)
 }
 
 /**
- * @funcname `handle_exit`
+ * @funcname handle_exit
  *
  * @description
  * Handles a \#VMEXIT of a vCPU.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cpu` | `hv_cpu_t *` | [in,out] The CPU. |
+ * @table
+ * @row{cpu, hv_cpu_t *, [in,out] The CPU.}
+ * @endtable
  *
  * @return What the run loop does next: HV_CONTINUE, HV_RESET or HV_STOP.
  *
@@ -2173,237 +2017,207 @@ static void report_state(const hv_vcpu_t *vcpu)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | The CPU's vCPU |
- * | `vmcb` | `vmcb_t *` | Its VMCB |
- * | `c` | `vmcb_control_t *` | The VMCB's control area |
- * | `name` | `const char *` | The VM's name |
- * | `action` | `hv_action_e` | What the run loop does next |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, The CPU's vCPU}
+ * @row{vmcb, vmcb_t *, Its VMCB}
+ * @row{c, vmcb_control_t *, The VMCB's control area}
+ * @row{name, const char *, The VM's name}
+ * @row{action, hv_action_e, What the run loop does next}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HANDLE_EXIT_01}: If the exit of a guest is a physical
- *   interrupt, `cpuid`, an access to a model specific register, or a
- *   virtualization instruction, `INVLPGA`, `MONITOR` or `MWAIT` (which raise an
- *   invalid opcode exception in the guest), `handle_exit()` shall handle it and
- *   return `HV_CONTINUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_02}
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_05}
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_06}
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_07}
- * - \hlrid{HLRQ_SVM_HANDLE_EXIT_02}: If the exit of a guest is an access
+ * - @hlrid{HLRQ_SVM_HANDLE_EXIT_01}: If the exit of a guest is a physical
+ *   interrupt, @p cpuid, an access to a model specific register, or a
+ *   virtualization instruction, @p INVLPGA, @p MONITOR or @p MWAIT (which raise
+ *   an invalid opcode exception in the guest), @p handle_exit() shall handle it
+ *   and return @p{HV_CONTINUE}.
+ *   @traced_from{SRQ_HV_CPU_010}
+ *   @traces_to{LLRQ_SVM_HANDLE_EXIT_02, LLRQ_SVM_HANDLE_EXIT_05,
+ *     LLRQ_SVM_HANDLE_EXIT_06, LLRQ_SVM_HANDLE_EXIT_07}
+ * - @hlrid{HLRQ_SVM_HANDLE_EXIT_02}: If the exit of a guest is an access
  *   outside its RAM, a triple fault, an invalid state or an unexpected exit,
- *   `handle_exit()` shall print a message and the registers of the guest for
- *   the VM and return `HV_STOP`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_ERR_001}
- *   - \srqref{SRQ_HV_MEM_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_08}
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_09}
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_10}
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_11}
- * - \hlrid{HLRQ_SVM_HANDLE_EXIT_03}: If the exit of a guest is a halt,
- *   `handle_exit()` shall handle it and return what its handling gives
- *   (`HV_CONTINUE` or `HV_STOP`).
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *   - \srqref{SRQ_HV_INT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_03}
- * - \hlrid{HLRQ_SVM_HANDLE_EXIT_04}: If the exit of a guest is a port access,
- *   `handle_exit()` shall handle it and return what its handling gives
- *   (`HV_CONTINUE`, `HV_RESET` or `HV_STOP`).
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *   - \srqref{SRQ_HV_DEV_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_04}
- * - \hlrid{HLRQ_SVM_HANDLE_EXIT_05}: If an exit of a guest interrupted the
- *   delivery of an event, `handle_exit()` shall deliver the event again at the
+ *   @p handle_exit() shall print a message and the registers of the guest for
+ *   the VM and return @p{HV_STOP}.
+ *   @traced_from{SRQ_HV_ERR_001, SRQ_HV_MEM_002}
+ *   @traces_to{LLRQ_SVM_HANDLE_EXIT_08, LLRQ_SVM_HANDLE_EXIT_09,
+ *     LLRQ_SVM_HANDLE_EXIT_10, LLRQ_SVM_HANDLE_EXIT_11}
+ * - @hlrid{HLRQ_SVM_HANDLE_EXIT_03}: If the exit of a guest is a halt,
+ *   @p handle_exit() shall handle it and return what its handling gives
+ *   (@p{HV_CONTINUE} or @p{HV_STOP}).
+ *   @traced_from{SRQ_HV_CPU_010, SRQ_HV_INT_007}
+ *   @traces_to{LLRQ_SVM_HANDLE_EXIT_03}
+ * - @hlrid{HLRQ_SVM_HANDLE_EXIT_04}: If the exit of a guest is a port access,
+ *   @p handle_exit() shall handle it and return what its handling gives
+ *   (@p{HV_CONTINUE}, @p{HV_RESET} or @p{HV_STOP}).
+ *   @traced_from{SRQ_HV_CPU_010, SRQ_HV_DEV_001}
+ *   @traces_to{LLRQ_SVM_HANDLE_EXIT_04}
+ * - @hlrid{HLRQ_SVM_HANDLE_EXIT_05}: If an exit of a guest interrupted the
+ *   delivery of an event, @p handle_exit() shall deliver the event again at the
  *   next entry of the guest.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HANDLE_EXIT_01}
+ *   @traced_from{SRQ_HV_CPU_010}
+ *   @traces_to{LLRQ_SVM_HANDLE_EXIT_01}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_01}: If and only if `SVM_EVENT_VALID` is set in
- *   `exit_int_info` of the control area of the VMCB of the vCPU of the CPU,
- *   `handle_exit()` shall set `event_inj` of the control area to
- *   `exit_int_info`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_05}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_02}: If `exit_code` of the control area is
- *   `SVM_EXIT_INTR`, `handle_exit()` shall return `HV_CONTINUE` without calling
- *   a handler.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_01}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_03}: If `exit_code` is `SVM_EXIT_HLT`,
- *   `handle_exit()` shall return the result of `handle_hlt()` for `cpu`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_03}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_04}: If `exit_code` is `SVM_EXIT_IOIO`,
- *   `handle_exit()` shall return the result of `handle_io()` for the vCPU.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_04}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_05}: If `exit_code` is `SVM_EXIT_CPUID`,
- *   `handle_exit()` shall call `handle_cpuid()` once with the vCPU and return
- *   `HV_CONTINUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_01}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_06}: If `exit_code` is `SVM_EXIT_MSR`,
- *   `handle_exit()` shall call `handle_msr()` once with the vCPU and return
- *   `HV_CONTINUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_01}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_07}: If `exit_code` is `SVM_EXIT_VMRUN`,
- *   `SVM_EXIT_VMMCALL`, `SVM_EXIT_VMLOAD`, `SVM_EXIT_VMSAVE`, `SVM_EXIT_STGI`,
- *   `SVM_EXIT_CLGI`, `SVM_EXIT_SKINIT`, `SVM_EXIT_INVLPGA`, `SVM_EXIT_MONITOR`
- *   or `SVM_EXIT_MWAIT`, `handle_exit()` shall call `inject_exception()` once
- *   with the VMCB and `EXCEPTION_UD`, and return `HV_CONTINUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_01}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_08}: If `exit_code` is `SVM_EXIT_NPF`,
- *   `handle_exit()` shall call `hv_printf()` once with `"[hv] %%s: access to
- *   guest-physical address 0x%%lx outside its RAM (error code 0x%%lx)\n"`, the
- *   name of the VM, `exit_info2` and `exit_info1` of the control area, then
- *   `report_state()` once with the vCPU, and return `HV_STOP`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_02}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_09}: If `exit_code` is `SVM_EXIT_SHUTDOWN`,
- *   `handle_exit()` shall call `hv_printf()` once with `"[hv] %%s: shutdown
- *   (triple fault)\n"` and the name of the VM, then `report_state()` once with
- *   the vCPU, and return `HV_STOP`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_02}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_10}: If `exit_code` is `SVM_EXIT_INVALID`,
- *   `handle_exit()` shall call `hv_printf()` once with `"[hv] %%s: invalid
- *   guest state\n"` and the name of the VM, then `report_state()` once with the
- *   vCPU, and return `HV_STOP`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_02}
- * - \llrid{LLRQ_SVM_HANDLE_EXIT_11}: If `exit_code` is none of `SVM_EXIT_INTR`,
- *   `SVM_EXIT_HLT`, `SVM_EXIT_IOIO`, `SVM_EXIT_CPUID`, `SVM_EXIT_MSR`,
- *   `SVM_EXIT_VMRUN`, `SVM_EXIT_VMMCALL`, `SVM_EXIT_VMLOAD`, `SVM_EXIT_VMSAVE`,
- *   `SVM_EXIT_STGI`, `SVM_EXIT_CLGI`, `SVM_EXIT_SKINIT`, `SVM_EXIT_INVLPGA`,
- *   `SVM_EXIT_MONITOR`, `SVM_EXIT_MWAIT`, `SVM_EXIT_NPF`, `SVM_EXIT_SHUTDOWN`
- *   and `SVM_EXIT_INVALID`, `handle_exit()` shall call `hv_printf()` once with
- *   `"[hv] %%s: unexpected exit 0x%%lx (0x%%lx, 0x%%lx)\n"`, the name of the
- *   VM, `exit_code`, `exit_info1` and `exit_info2`, then `report_state()` once
- *   with the vCPU, and return `HV_STOP`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HANDLE_EXIT_02}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_01}: If and only if @p{SVM_EVENT_VALID} is set
+ *   in @p exit_int_info of the control area of the VMCB of the vCPU of the CPU,
+ *   @p handle_exit() shall set @p event_inj of the control area to
+ *   @p exit_int_info.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_05}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_02}: If @p exit_code of the control area is
+ *   @p{SVM_EXIT_INTR}, @p handle_exit() shall return @p{HV_CONTINUE} without
+ *   calling a handler.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_01}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_03}: If @p exit_code is @p{SVM_EXIT_HLT},
+ *   @p handle_exit() shall return the result of @p handle_hlt() for @p cpu.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_03}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_04}: If @p exit_code is @p{SVM_EXIT_IOIO},
+ *   @p handle_exit() shall return the result of @p handle_io() for the vCPU.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_04}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_05}: If @p exit_code is @p{SVM_EXIT_CPUID},
+ *   @p handle_exit() shall call @p handle_cpuid() once with the vCPU and return
+ *   @p{HV_CONTINUE}.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_01}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_06}: If @p exit_code is @p{SVM_EXIT_MSR},
+ *   @p handle_exit() shall call @p handle_msr() once with the vCPU and return
+ *   @p{HV_CONTINUE}.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_01}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_07}: If @p exit_code is @p{SVM_EXIT_VMRUN},
+ *   @p{SVM_EXIT_VMMCALL}, @p{SVM_EXIT_VMLOAD}, @p{SVM_EXIT_VMSAVE},
+ *   @p{SVM_EXIT_STGI}, @p{SVM_EXIT_CLGI}, @p{SVM_EXIT_SKINIT},
+ *   @p{SVM_EXIT_INVLPGA}, @p{SVM_EXIT_MONITOR} or @p{SVM_EXIT_MWAIT},
+ *   @p handle_exit() shall call @p inject_exception() once with the VMCB and
+ *   @p{EXCEPTION_UD}, and return @p{HV_CONTINUE}.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_01}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_08}: If @p exit_code is @p{SVM_EXIT_NPF},
+ *   @p handle_exit() shall call @p hv_printf() once with @p{"[hv] %%s: access
+ *   to guest-physical address 0x%%lx outside its RAM (error code 0x%%lx)\n"},
+ *   the name of the VM, @p exit_info2 and @p exit_info1 of the control area,
+ *   then @p report_state() once with the vCPU, and return @p{HV_STOP}.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_02}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_09}: If @p exit_code is @p{SVM_EXIT_SHUTDOWN},
+ *   @p handle_exit() shall call @p hv_printf() once with
+ *   @p{"[hv] %%s: shutdown (triple fault)\n"} and the name of the VM, then
+ *   @p report_state() once with the vCPU, and return @p{HV_STOP}.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_02}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_10}: If @p exit_code is @p{SVM_EXIT_INVALID},
+ *   @p handle_exit() shall call @p hv_printf() once with
+ *   @p{"[hv] %%s: invalid guest state\n"} and the name of the VM, then
+ *   @p report_state() once with the vCPU, and return @p{HV_STOP}.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_02}
+ * - @llrid{LLRQ_SVM_HANDLE_EXIT_11}: If @p exit_code is none of
+ *   @p{SVM_EXIT_INTR}, @p{SVM_EXIT_HLT}, @p{SVM_EXIT_IOIO}, @p{SVM_EXIT_CPUID},
+ *   @p{SVM_EXIT_MSR}, @p{SVM_EXIT_VMRUN}, @p{SVM_EXIT_VMMCALL},
+ *   @p{SVM_EXIT_VMLOAD}, @p{SVM_EXIT_VMSAVE}, @p{SVM_EXIT_STGI},
+ *   @p{SVM_EXIT_CLGI}, @p{SVM_EXIT_SKINIT}, @p{SVM_EXIT_INVLPGA},
+ *   @p{SVM_EXIT_MONITOR}, @p{SVM_EXIT_MWAIT}, @p{SVM_EXIT_NPF},
+ *   @p{SVM_EXIT_SHUTDOWN} and @p{SVM_EXIT_INVALID}, @p handle_exit() shall call
+ *   @p hv_printf() once with
+ *   @p{"[hv] %%s: unexpected exit 0x%%lx (0x%%lx, 0x%%lx)\n"}, the name of the
+ *   VM, @p exit_code, @p exit_info1 and @p exit_info2, then @p report_state()
+ *   once with the vCPU, and return @p{HV_STOP}.
+ *   @traced_from{HLRQ_SVM_HANDLE_EXIT_02}
  *
  * @design
- * 1. Set `vcpu` to the address of `cpu->vcpu`.
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_01}, \llrref{LLRQ_SVM_HANDLE_EXIT_02},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_03}, \llrref{LLRQ_SVM_HANDLE_EXIT_04},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_05}, \llrref{LLRQ_SVM_HANDLE_EXIT_06},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_07}, \llrref{LLRQ_SVM_HANDLE_EXIT_08},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_09}, \llrref{LLRQ_SVM_HANDLE_EXIT_10},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_11}
- * 2. Set `vmcb` to `vcpu->arch.vmcb`. \llrref{LLRQ_SVM_HANDLE_EXIT_01},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_02}, \llrref{LLRQ_SVM_HANDLE_EXIT_03},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_04}, \llrref{LLRQ_SVM_HANDLE_EXIT_05},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_06}, \llrref{LLRQ_SVM_HANDLE_EXIT_07},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_08}, \llrref{LLRQ_SVM_HANDLE_EXIT_09},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_10}, \llrref{LLRQ_SVM_HANDLE_EXIT_11}
- * 3. Set `c` to the address of `vmcb->control`.
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_01}, \llrref{LLRQ_SVM_HANDLE_EXIT_02},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_03}, \llrref{LLRQ_SVM_HANDLE_EXIT_04},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_05}, \llrref{LLRQ_SVM_HANDLE_EXIT_06},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_07}, \llrref{LLRQ_SVM_HANDLE_EXIT_08},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_09}, \llrref{LLRQ_SVM_HANDLE_EXIT_10},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_11}
- * 4. Set `name` to `vcpu->vm->config->name`. \llrref{LLRQ_SVM_HANDLE_EXIT_08},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_09}, \llrref{LLRQ_SVM_HANDLE_EXIT_10},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_11}
- * 5. Set `action` to `HV_CONTINUE`. \llrref{LLRQ_SVM_HANDLE_EXIT_02},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_05}, \llrref{LLRQ_SVM_HANDLE_EXIT_06},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_07}
- * 6. If `(c->exit_int_info & SVM_EVENT_VALID)` is not equal to `0U`:
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_01}
- *    1. Set `c->event_inj` to `c->exit_int_info`.
- * 7. Depending on `c->exit_code`: \llrref{LLRQ_SVM_HANDLE_EXIT_02},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_03}, \llrref{LLRQ_SVM_HANDLE_EXIT_04},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_05}, \llrref{LLRQ_SVM_HANDLE_EXIT_06},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_07}, \llrref{LLRQ_SVM_HANDLE_EXIT_08},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_09}, \llrref{LLRQ_SVM_HANDLE_EXIT_10},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_11}
- *    1. Case `SVM_EXIT_INTR`: \llrref{LLRQ_SVM_HANDLE_EXIT_02}
+ * 1. Set @p vcpu to the address of @p{cpu->vcpu}.
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_01}, @llrref{LLRQ_SVM_HANDLE_EXIT_02},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_03}, @llrref{LLRQ_SVM_HANDLE_EXIT_04},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_05}, @llrref{LLRQ_SVM_HANDLE_EXIT_06},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_07}, @llrref{LLRQ_SVM_HANDLE_EXIT_08},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_09}, @llrref{LLRQ_SVM_HANDLE_EXIT_10},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_11}
+ * 2. Set @p vmcb to @p{vcpu->arch.vmcb}. @llrref{LLRQ_SVM_HANDLE_EXIT_01},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_02}, @llrref{LLRQ_SVM_HANDLE_EXIT_03},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_04}, @llrref{LLRQ_SVM_HANDLE_EXIT_05},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_06}, @llrref{LLRQ_SVM_HANDLE_EXIT_07},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_08}, @llrref{LLRQ_SVM_HANDLE_EXIT_09},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_10}, @llrref{LLRQ_SVM_HANDLE_EXIT_11}
+ * 3. Set @p c to the address of @p{vmcb->control}.
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_01}, @llrref{LLRQ_SVM_HANDLE_EXIT_02},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_03}, @llrref{LLRQ_SVM_HANDLE_EXIT_04},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_05}, @llrref{LLRQ_SVM_HANDLE_EXIT_06},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_07}, @llrref{LLRQ_SVM_HANDLE_EXIT_08},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_09}, @llrref{LLRQ_SVM_HANDLE_EXIT_10},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_11}
+ * 4. Set @p name to @p{vcpu->vm->config->name}.
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_08}, @llrref{LLRQ_SVM_HANDLE_EXIT_09},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_10}, @llrref{LLRQ_SVM_HANDLE_EXIT_11}
+ * 5. Set @p action to @p{HV_CONTINUE}. @llrref{LLRQ_SVM_HANDLE_EXIT_02},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_05}, @llrref{LLRQ_SVM_HANDLE_EXIT_06},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_07}
+ * 6. If @p{(c->exit_int_info & SVM_EVENT_VALID)} is not equal to @p{0U}:
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_01}
+ *    1. Set @p{c->event_inj} to @p{c->exit_int_info}.
+ * 7. Depending on @p{c->exit_code}: @llrref{LLRQ_SVM_HANDLE_EXIT_02},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_03}, @llrref{LLRQ_SVM_HANDLE_EXIT_04},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_05}, @llrref{LLRQ_SVM_HANDLE_EXIT_06},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_07}, @llrref{LLRQ_SVM_HANDLE_EXIT_08},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_09}, @llrref{LLRQ_SVM_HANDLE_EXIT_10},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_11}
+ *    1. Case @p{SVM_EXIT_INTR}: @llrref{LLRQ_SVM_HANDLE_EXIT_02}
  *       1. Leave the switch.
- *    2. Case `SVM_EXIT_HLT`: \llrref{LLRQ_SVM_HANDLE_EXIT_03}
- *       1. Call `handle_hlt()` with the argument `cpu`, and store the result in
- *          `action`.
+ *    2. Case @p{SVM_EXIT_HLT}: @llrref{LLRQ_SVM_HANDLE_EXIT_03}
+ *       1. Call @p handle_hlt() with the argument @p cpu, and store the result
+ *          in @p action.
  *       2. Leave the switch.
- *    3. Case `SVM_EXIT_IOIO`: \llrref{LLRQ_SVM_HANDLE_EXIT_04}
- *       1. Call `handle_io()` with the argument `vcpu`, and store the result in
- *          `action`.
+ *    3. Case @p{SVM_EXIT_IOIO}: @llrref{LLRQ_SVM_HANDLE_EXIT_04}
+ *       1. Call @p handle_io() with the argument @p vcpu, and store the result
+ *          in @p action.
  *       2. Leave the switch.
- *    4. Case `SVM_EXIT_CPUID`: \llrref{LLRQ_SVM_HANDLE_EXIT_05}
- *       1. Call `handle_cpuid()` with the argument `vcpu`.
+ *    4. Case @p{SVM_EXIT_CPUID}: @llrref{LLRQ_SVM_HANDLE_EXIT_05}
+ *       1. Call @p handle_cpuid() with the argument @p vcpu.
  *       2. Leave the switch.
- *    5. Case `SVM_EXIT_MSR`: \llrref{LLRQ_SVM_HANDLE_EXIT_06}
- *       1. Call `handle_msr()` with the argument `vcpu`.
+ *    5. Case @p{SVM_EXIT_MSR}: @llrref{LLRQ_SVM_HANDLE_EXIT_06}
+ *       1. Call @p handle_msr() with the argument @p vcpu.
  *       2. Leave the switch.
- *    6. Case `SVM_EXIT_VMRUN` or `SVM_EXIT_VMMCALL` or `SVM_EXIT_VMLOAD` or
- *       `SVM_EXIT_VMSAVE` or `SVM_EXIT_STGI` or `SVM_EXIT_CLGI` or
- *       `SVM_EXIT_SKINIT` or `SVM_EXIT_INVLPGA` or `SVM_EXIT_MONITOR` or
- *       `SVM_EXIT_MWAIT`: \llrref{LLRQ_SVM_HANDLE_EXIT_07}
- *       1. Call `inject_exception()` with the arguments `vmcb` and
- *          `EXCEPTION_UD`.
+ *    6. Case @p{SVM_EXIT_VMRUN} or @p{SVM_EXIT_VMMCALL} or @p{SVM_EXIT_VMLOAD}
+ *       or @p{SVM_EXIT_VMSAVE} or @p{SVM_EXIT_STGI} or @p{SVM_EXIT_CLGI} or
+ *       @p{SVM_EXIT_SKINIT} or @p{SVM_EXIT_INVLPGA} or @p{SVM_EXIT_MONITOR} or
+ *       @p{SVM_EXIT_MWAIT}: @llrref{LLRQ_SVM_HANDLE_EXIT_07}
+ *       1. Call @p inject_exception() with the arguments @p vmcb and
+ *          @p{EXCEPTION_UD}.
  *       2. Leave the switch.
- *    7. Case `SVM_EXIT_NPF`: \llrref{LLRQ_SVM_HANDLE_EXIT_08}
- *       1. Call `hv_printf()` with the arguments
- *          `"[hv] %%s: access to guest-physical address 0x%%lx "`
- *          `"outside its RAM (error code 0x%%lx)\n"`, `name`, `c->exit_info2`
- *          and `c->exit_info1`.
- *       2. Call `report_state()` with the argument `vcpu`.
- *       3. Set `action` to `HV_STOP`.
+ *    7. Case @p{SVM_EXIT_NPF}: @llrref{LLRQ_SVM_HANDLE_EXIT_08}
+ *       1. Call @p hv_printf() with the arguments
+ *          @p{"[hv] %%s: access to guest-physical address 0x%%lx "}
+ *          @p{"outside its RAM (error code 0x%%lx)\n"}, @p name,
+ *          @p{c->exit_info2} and @p{c->exit_info1}.
+ *       2. Call @p report_state() with the argument @p vcpu.
+ *       3. Set @p action to @p{HV_STOP}.
  *       4. Leave the switch.
- *    8. Case `SVM_EXIT_SHUTDOWN`: \llrref{LLRQ_SVM_HANDLE_EXIT_09}
- *       1. Call `hv_printf()` with the arguments
- *          `"[hv] %%s: shutdown (triple fault)\n"` and `name`.
- *       2. Call `report_state()` with the argument `vcpu`.
- *       3. Set `action` to `HV_STOP`.
+ *    8. Case @p{SVM_EXIT_SHUTDOWN}: @llrref{LLRQ_SVM_HANDLE_EXIT_09}
+ *       1. Call @p hv_printf() with the arguments
+ *          @p{"[hv] %%s: shutdown (triple fault)\n"} and @p name.
+ *       2. Call @p report_state() with the argument @p vcpu.
+ *       3. Set @p action to @p{HV_STOP}.
  *       4. Leave the switch.
- *    9. Case `SVM_EXIT_INVALID`: \llrref{LLRQ_SVM_HANDLE_EXIT_10}
- *       1. Call `hv_printf()` with the arguments
- *          `"[hv] %%s: invalid guest state\n"` and `name`.
- *       2. Call `report_state()` with the argument `vcpu`.
- *       3. Set `action` to `HV_STOP`.
+ *    9. Case @p{SVM_EXIT_INVALID}: @llrref{LLRQ_SVM_HANDLE_EXIT_10}
+ *       1. Call @p hv_printf() with the arguments
+ *          @p{"[hv] %%s: invalid guest state\n"} and @p name.
+ *       2. Call @p report_state() with the argument @p vcpu.
+ *       3. Set @p action to @p{HV_STOP}.
  *       4. Leave the switch.
- *    10. Otherwise (default): \llrref{LLRQ_SVM_HANDLE_EXIT_11}
- *        1. Call `hv_printf()` with the arguments
- *           `"[hv] %%s: unexpected exit 0x%%lx (0x%%lx, 0x%%lx)\n"`, `name`,
- *           `c->exit_code`, `c->exit_info1` and `c->exit_info2`.
- *        2. Call `report_state()` with the argument `vcpu`.
- *        3. Set `action` to `HV_STOP`.
+ *    10. Otherwise (default): @llrref{LLRQ_SVM_HANDLE_EXIT_11}
+ *        1. Call @p hv_printf() with the arguments
+ *           @p{"[hv] %%s: unexpected exit 0x%%lx (0x%%lx, 0x%%lx)\n"}, @p name,
+ *           @p{c->exit_code}, @p{c->exit_info1} and @p{c->exit_info2}.
+ *        2. Call @p report_state() with the argument @p vcpu.
+ *        3. Set @p action to @p{HV_STOP}.
  *        4. Leave the switch.
- * 8. Return `action`. \llrref{LLRQ_SVM_HANDLE_EXIT_02},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_03}, \llrref{LLRQ_SVM_HANDLE_EXIT_04},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_05}, \llrref{LLRQ_SVM_HANDLE_EXIT_06},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_07}, \llrref{LLRQ_SVM_HANDLE_EXIT_08},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_09}, \llrref{LLRQ_SVM_HANDLE_EXIT_10},
- *    \llrref{LLRQ_SVM_HANDLE_EXIT_11}
+ * 8. Return @p action. @llrref{LLRQ_SVM_HANDLE_EXIT_02},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_03}, @llrref{LLRQ_SVM_HANDLE_EXIT_04},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_05}, @llrref{LLRQ_SVM_HANDLE_EXIT_06},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_07}, @llrref{LLRQ_SVM_HANDLE_EXIT_08},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_09}, @llrref{LLRQ_SVM_HANDLE_EXIT_10},
+ *    @llrref{LLRQ_SVM_HANDLE_EXIT_11}
  *
  * @calls
- * - `handle_hlt()`
- * - `handle_io()`
- * - `handle_cpuid()`
- * - `handle_msr()`
- * - `inject_exception()`
- * - `hv_printf()`
- * - `report_state()`
+ * - handle_hlt()
+ * - handle_io()
+ * - handle_cpuid()
+ * - handle_msr()
+ * - inject_exception()
+ * - hv_printf()
+ * - report_state()
  */
 static hv_action_e handle_exit(hv_cpu_t *cpu)
 {
@@ -2474,7 +2288,7 @@ static hv_action_e handle_exit(hv_cpu_t *cpu)
 }
 
 /**
- * @funcname `hv_arch_vcpu_run`
+ * @funcname hv_arch_vcpu_run
  *
  * @description
  * The run loop of a vCPU: delivers the virtual timer ticks and interrupts,
@@ -2482,141 +2296,123 @@ static hv_action_e handle_exit(hv_cpu_t *cpu)
  * CPU. Doesn't return.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cpu` | `hv_cpu_t *` | [in,out] The CPU. |
+ * @table
+ * @row{cpu, hv_cpu_t *, [in,out] The CPU.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | The CPU's vCPU |
- * | `vm` | `hv_vm_t *` | Its VM |
- * | `c` | `vmcb_control_t *` | The VMCB's control area |
- * | `action` | `hv_action_e` | What to do after the exit |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, The CPU's vCPU}
+ * @row{vm, hv_vm_t *, Its VM}
+ * @row{c, vmcb_control_t *, The VMCB's control area}
+ * @row{action, hv_action_e, What to do after the exit}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}: `hv_arch_vcpu_run()` shall run the
+ * - @hlrid{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}: @p hv_arch_vcpu_run() shall run the
  *   guest of a vCPU for ever, handling its exits, with the timer ticks and
  *   interrupts delivered before each run.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_005}
- *   - \srqref{SRQ_HV_CPU_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02}
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_06}
- * - \hlrid{HLRQ_SVM_HV_ARCH_VCPU_RUN_02}: `hv_arch_vcpu_run()` shall load the
+ *   @traced_from{SRQ_HV_CPU_005, SRQ_HV_CPU_010}
+ *   @traces_to{LLRQ_SVM_HV_ARCH_VCPU_RUN_01, LLRQ_SVM_HV_ARCH_VCPU_RUN_02,
+ *     LLRQ_SVM_HV_ARCH_VCPU_RUN_03, LLRQ_SVM_HV_ARCH_VCPU_RUN_06}
+ * - @hlrid{HLRQ_SVM_HV_ARCH_VCPU_RUN_02}: @p hv_arch_vcpu_run() shall load the
  *   VM again and restart it when its guest resets it.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_VM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
- * - \hlrid{HLRQ_SVM_HV_ARCH_VCPU_RUN_03}: `hv_arch_vcpu_run()` shall stop only
+ *   @traced_from{SRQ_HV_VM_007}
+ *   @traces_to{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
+ * - @hlrid{HLRQ_SVM_HV_ARCH_VCPU_RUN_03}: @p hv_arch_vcpu_run() shall stop only
  *   this VM, with a message, halting its CPU, when it must stop.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_ERR_001}
- *   - \srqref{SRQ_HV_ERR_002}
- *   - \srqref{SRQ_HV_CPU_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_05}
+ *   @traced_from{SRQ_HV_ERR_001, SRQ_HV_ERR_002, SRQ_HV_CPU_007}
+ *   @traces_to{LLRQ_SVM_HV_ARCH_VCPU_RUN_05}
  *
  * @llr
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}: `hv_arch_vcpu_run()` shall, again and
- *   again without returning, call in this order `deliver_ticks()` with `cpu`
- *   and the VM of the vCPU of the CPU, `inject_interrupt()` with the vCPU,
- *   `svm_vmrun()` with the saved registers and `vmcb_pa` of the vCPU, and
- *   `handle_exit()` with `cpu`, and set `event_inj` of the control area of the
- *   VMCB of the vCPU to 0 between `svm_vmrun()` and `handle_exit()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_02}: If `flush_tlb` of the vCPU is true
- *   before `svm_vmrun()`, `hv_arch_vcpu_run()` shall set `tlb_control` of the
- *   control area to `SVM_TLB_FLUSH_ALL` and `flush_tlb` to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}: If `flush_tlb` of the vCPU is false
- *   before `svm_vmrun()`, `hv_arch_vcpu_run()` shall set `tlb_control` of the
- *   control area to `SVM_TLB_DO_NOTHING` and leave `flush_tlb` false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}: If `handle_exit()` returns
- *   `HV_RESET`, `hv_arch_vcpu_run()` shall increment `resets` of the VM and
- *   call, in this order, `vm_print()` with the VM and `"reset"`, `vm_load()`
- *   with the VM and `hv_arch_vcpu_init()` with the vCPU, before it runs the
- *   guest again.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_RUN_02}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_05}: If `handle_exit()` returns `HV_STOP`,
- *   `hv_arch_vcpu_run()` shall call, in this order, `lapic_timer_stop()`,
- *   `vm_print()` with the VM and `"stopped"`, and `hv_halt_forever()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_RUN_03}
- * - \llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_06}: If `handle_exit()` returns neither
- *   `HV_RESET` nor `HV_STOP`, `hv_arch_vcpu_run()` shall run the guest again
- *   without calling `vm_print()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}: @p hv_arch_vcpu_run() shall, again
+ *   and again without returning, call in this order @p deliver_ticks() with
+ *   @p cpu and the VM of the vCPU of the CPU, @p inject_interrupt() with the
+ *   vCPU, @p svm_vmrun() with the saved registers and @p vmcb_pa of the vCPU,
+ *   and @p handle_exit() with @p cpu, and set @p event_inj of the control area
+ *   of the VMCB of the vCPU to 0 between @p svm_vmrun() and @p handle_exit().
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_02}: If @p flush_tlb of the vCPU is true
+ *   before @p svm_vmrun(), @p hv_arch_vcpu_run() shall set @p tlb_control of
+ *   the control area to @p{SVM_TLB_FLUSH_ALL} and @p flush_tlb to false.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}: If @p flush_tlb of the vCPU is false
+ *   before @p svm_vmrun(), @p hv_arch_vcpu_run() shall set @p tlb_control of
+ *   the control area to @p{SVM_TLB_DO_NOTHING} and leave @p flush_tlb false.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}: If @p handle_exit() returns
+ *   @p{HV_RESET}, @p hv_arch_vcpu_run() shall increment @p resets of the VM and
+ *   call, in this order, @p vm_print() with the VM and @p{"reset"},
+ *   @p vm_load() with the VM and @p hv_arch_vcpu_init() with the vCPU, before
+ *   it runs the guest again.
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_RUN_02}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_05}: If @p handle_exit() returns
+ *   @p{HV_STOP}, @p hv_arch_vcpu_run() shall call, in this order,
+ *   @p lapic_timer_stop(), @p vm_print() with the VM and @p{"stopped"}, and
+ *   @p hv_halt_forever().
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_RUN_03}
+ * - @llrid{LLRQ_SVM_HV_ARCH_VCPU_RUN_06}: If @p handle_exit() returns neither
+ *   @p{HV_RESET} nor @p{HV_STOP}, @p hv_arch_vcpu_run() shall run the guest
+ *   again without calling @p vm_print().
+ *   @traced_from{HLRQ_SVM_HV_ARCH_VCPU_RUN_01}
  *
  * @design
- * 1. Set `vcpu` to the address of `cpu->vcpu`.
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
- * 2. Set `vm` to `vcpu->vm`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04},
- *    \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_05}
- * 3. While `true` is true: \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    1. Set `c` to the address of `vcpu->arch.vmcb->control`.
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01},
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
- *    2. Call `deliver_ticks()` with the arguments `cpu` and `vm`.
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    3. Call `inject_interrupt()` with the argument `vcpu`.
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    4. Set `c->tlb_control` to `SVM_TLB_FLUSH_ALL` if `vcpu->arch.flush_tlb`
- *       is true, otherwise `SVM_TLB_DO_NOTHING`.
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
- *    5. Set `vcpu->arch.flush_tlb` to `false`.
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
- *    6. Call `svm_vmrun()` with the arguments the address of `vcpu->arch.regs`
- *       and `vcpu->arch.vmcb_pa`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    7. Set `c->event_inj` to `0U`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    8. Call `handle_exit()` with the argument `cpu`, and store the result in
- *       `action`. \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    9. If `action` is equal to `HV_RESET`:
- *       \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
- *       1. Increment `vm->resets`.
- *       2. Call `vm_print()` with the arguments `vm` and `"reset"`.
- *       3. Call `vm_load()` with the argument `vm`.
- *       4. Call `hv_arch_vcpu_init()` with the argument `vcpu`.
- *    10. Otherwise, if `action` is equal to `HV_STOP`:
- *        \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_05},
- *        \llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_06}
- *        1. Call `lapic_timer_stop()`.
- *        2. Call `vm_print()` with the arguments `vm` and `"stopped"`.
- *        3. Call `hv_halt_forever()`.
+ * 1. Set @p vcpu to the address of @p{cpu->vcpu}.
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
+ * 2. Set @p vm to @p{vcpu->vm}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04},
+ *    @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_05}
+ * 3. While @p true is true: @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ *    1. Set @p c to the address of @p{vcpu->arch.vmcb->control}.
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01},
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
+ *    2. Call @p deliver_ticks() with the arguments @p cpu and @p vm.
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ *    3. Call @p inject_interrupt() with the argument @p vcpu.
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ *    4. Set @p{c->tlb_control} to @p{SVM_TLB_FLUSH_ALL} if
+ *       @p{vcpu->arch.flush_tlb} is true, otherwise @p{SVM_TLB_DO_NOTHING}.
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
+ *    5. Set @p{vcpu->arch.flush_tlb} to @p false.
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
+ *    6. Call @p svm_vmrun() with the arguments the address of
+ *       @p{vcpu->arch.regs} and @p{vcpu->arch.vmcb_pa}.
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ *    7. Set @p{c->event_inj} to @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ *    8. Call @p handle_exit() with the argument @p cpu, and store the result in
+ *       @p action. @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ *    9. If @p action is equal to @p{HV_RESET}:
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
+ *       1. Increment @p{vm->resets}.
+ *       2. Call @p vm_print() with the arguments @p vm and @p{"reset"}.
+ *       3. Call @p vm_load() with the argument @p vm.
+ *       4. Call @p hv_arch_vcpu_init() with the argument @p vcpu.
+ *    10. Otherwise, if @p action is equal to @p{HV_STOP}:
+ *        @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_05},
+ *        @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_06}
+ *        1. Call @p lapic_timer_stop().
+ *        2. Call @p vm_print() with the arguments @p vm and @p{"stopped"}.
+ *        3. Call @p hv_halt_forever().
  *
  * @calls
- * - `deliver_ticks()`
- * - `inject_interrupt()`
- * - `svm_vmrun()`
- * - `handle_exit()`
- * - `vm_print()`
- * - `vm_load()`
- * - `hv_arch_vcpu_init()`
- * - `lapic_timer_stop()`
- * - `hv_halt_forever()`
+ * - deliver_ticks()
+ * - inject_interrupt()
+ * - svm_vmrun()
+ * - handle_exit()
+ * - vm_print()
+ * - vm_load()
+ * - hv_arch_vcpu_init()
+ * - lapic_timer_stop()
+ * - hv_halt_forever()
  */
 void hv_arch_vcpu_run(hv_cpu_t *cpu)
 {

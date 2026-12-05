@@ -19,6 +19,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -29,16 +35,16 @@
 #include <string.h>
 
 /**
- * @funcname `strcmp`
+ * @funcname strcmp
  *
  * @description
  * Compares two strings (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The first string. |
- * | `s2` | `const char *` | [in] The second string. |
+ * @table
+ * @row{s1, const char *, [in] The first string.}
+ * @row{s2, const char *, [in] The second string.}
+ * @endtable
  *
  * @return 0 if they are equal, otherwise the difference of the first characters
  *         that differ (as unsigned char).
@@ -47,23 +53,24 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
- * | `str1` | `const unsigned char *` | The first string, as unsigned char |
- * | `str2` | `const unsigned char *` | The second string, as unsigned char |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @row{str1, const unsigned char *, The first string, as unsigned char}
+ * @row{str2, const unsigned char *, The second string, as unsigned char}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `str1` to `(const unsigned char *)s1`.
- * 2. Set `str2` to `(const unsigned char *)s2`.
- * 3. Set `i` to `0U`.
- * 4. While `str1[i]` is not equal to `0U` and `str1[i]` is equal to `str2[i]`:
- *    1. Increment `i`.
- * 5. Return `(int) str1[i] - (int) str2[i]`.
+ * 1. Set @p str1 to @p{(const unsigned char *)s1}.
+ * 2. Set @p str2 to @p{(const unsigned char *)s2}.
+ * 3. Set @p i to @p{0U}.
+ * 4. While @p{str1[i]} is not equal to @p{0U} and @p{str1[i]} is equal to
+ *    @p{str2[i]}:
+ *    1. Increment @p i.
+ * 5. Return @p{(int) str1[i] - (int) str2[i]}.
  *
  * @calls
  * None.
@@ -82,17 +89,17 @@ int strcmp(const char *s1, const char *s2)
 }
 
 /**
- * @funcname `strncmp`
+ * @funcname strncmp
  *
  * @description
  * Compares two strings, up to n characters (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The first string. |
- * | `s2` | `const char *` | [in] The second string. |
- * | `n` | `size_t` | [in] The maximum number of characters. |
+ * @table
+ * @row{s1, const char *, [in] The first string.}
+ * @row{s2, const char *, [in] The second string.}
+ * @row{n, size_t, [in] The maximum number of characters.}
+ * @endtable
  *
  * @return 0 if they are equal, otherwise the difference of the first characters
  *         that differ (as unsigned char).
@@ -101,28 +108,28 @@ int strcmp(const char *s1, const char *s2)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
- * | `result` | `int` | The result |
- * | `str1` | `const unsigned char *` | The first string, as unsigned char |
- * | `str2` | `const unsigned char *` | The second string, as unsigned char |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @row{result, int, The result}
+ * @row{str1, const unsigned char *, The first string, as unsigned char}
+ * @row{str2, const unsigned char *, The second string, as unsigned char}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `str1` to `(const unsigned char *)s1`.
- * 2. Set `str2` to `(const unsigned char *)s2`.
- * 3. Set `i` to `0U`.
- * 4. Set `result` to `0`.
- * 5. While `i` is less than `n` and `str1[i]` is not equal to `0U` and
- *    `str1[i]` is equal to `str2[i]`:
- *    1. Increment `i`.
- * 6. If `i` is less than `n`:
- *    1. Set `result` to `(int) str1[i] - (int) str2[i]`.
- * 7. Return `result`.
+ * 1. Set @p str1 to @p{(const unsigned char *)s1}.
+ * 2. Set @p str2 to @p{(const unsigned char *)s2}.
+ * 3. Set @p i to @p{0U}.
+ * 4. Set @p result to @p 0.
+ * 5. While @p i is less than @p n and @p{str1[i]} is not equal to @p{0U} and
+ *    @p{str1[i]} is equal to @p{str2[i]}:
+ *    1. Increment @p i.
+ * 6. If @p i is less than @p{n}:
+ *    1. Set @p result to @p{(int) str1[i] - (int) str2[i]}.
+ * 7. Return @p result.
  *
  * @calls
  * None.

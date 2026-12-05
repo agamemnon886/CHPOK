@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -34,7 +39,8 @@
 
 /**
  * @file
- * `__ieee754_scalb()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_scalb()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 /*
  * __ieee754_scalb(x, fn) is provide for
@@ -53,16 +59,16 @@ double
 __ieee754_scalb(double x, int fn)
 #else
 /**
- * @funcname `__ieee754_scalb`
+ * @funcname __ieee754_scalb
  *
  * @description
  * Computes x times 2 raised to the power fn: the IEEE 754 core of scalb().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `fn` | `double` | [in] The power of 2. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{fn, double, [in] The power of 2.}
+ * @endtable
  *
  * @return The result.
  *
@@ -77,29 +83,29 @@ __ieee754_scalb(double x, int fn)
  * @llr
  *
  * @design
- * 1. If `isnan(x)||isnan(fn)` holds:
- *    1. Return `x*fn`.
- * 2. If `finite(fn)` is false:
- *    1. If `fn` is greater than `0.0`:
- *       1. Return `x*fn`.
+ * 1. If @p{isnan(x)||isnan(fn)} holds:
+ *    1. Return @p{x*fn}.
+ * 2. If @p{finite(fn)} is false:
+ *    1. If @p fn is greater than @p{0.0}:
+ *       1. Return @p{x*fn}.
  *    2. Otherwise:
- *       1. Return `x/(-fn)`.
- * 3. If `rint(fn)` is not equal to `fn`:
- *    1. Return `(fn-fn)/(fn-fn)`.
- * 4. If `fn` is greater than `65000.0`:
- *    1. Call `scalbn()` with the arguments `x` and `65000`, and return its
+ *       1. Return @p{x/(-fn)}.
+ * 3. If @p{rint(fn)} is not equal to @p{fn}:
+ *    1. Return @p{(fn-fn)/(fn-fn)}.
+ * 4. If @p fn is greater than @p{65000.0}:
+ *    1. Call @p scalbn() with the arguments @p x and @p 65000, and return its
  *       result.
- * 5. If `-fn` is greater than `65000.0`:
- *    1. Call `scalbn()` with the arguments `x` and `-65000`, and return its
+ * 5. If @p{-fn} is greater than @p{65000.0}:
+ *    1. Call @p scalbn() with the arguments @p x and @p -65000, and return its
  *       result.
- * 6. Call `scalbn()` with the arguments `x` and `(int)fn`, and return its
+ * 6. Call @p scalbn() with the arguments @p x and @p{(int)fn}, and return its
  *    result.
  *
  * @calls
- * - `isnan()`
- * - `finite()`
- * - `rint()`
- * - `scalbn()`
+ * - isnan()
+ * - finite()
+ * - rint()
+ * - scalbn()
  */
 double
 __ieee754_scalb(double x, double fn)

@@ -19,6 +19,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the types are typedefs without a
  * tag, used by their typedef names, and are documented with their macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 # ifndef __POK__PCI_CONFIG_H__
 # define __POK__PCI_CONFIG_H__
@@ -27,7 +33,7 @@
 #include <pci.h>
 
 /**
- * @typename `pci_resource_config_t`
+ * @typename pci_resource_config_t
  *
  * @description
  * The configuration of a resource of a PCI device: its virtual and PCI
@@ -40,7 +46,7 @@ typedef struct {
 } pci_resource_config_t;
 
 /**
- * @typename `pci_dev_config_t`
+ * @typename pci_dev_config_t
  *
  * @description
  * The configuration of a PCI device (the deployment of the partition): its

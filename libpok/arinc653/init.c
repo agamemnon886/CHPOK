@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -73,27 +79,35 @@ char* arinc_intra_heap = NULL;
 #endif /* defined(POK_NEEDS_ARINC653_BUFFER) || defined(POK_NEEDS_ARINC653_BLACKBOARD) */
 
 /**
- * @funcname `libjet_arinc_init`
+ * @funcname libjet_arinc_init
  *
  * @description
  * Allocates the arrays of buffers, blackboards, semaphores, events and mutexes
  * and the message memory, of the configured sizes (at partition start).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
- * | `arinc_buffers` | `arinc_buffer_t *` | The buffers of the partition |
- * | `arinc_config_messages_memory_size` | `size_t` | The size of the memory for messages (configuration) |
- * | `arinc_config_nblackboards` | `size_t` | The maximum number of blackboards (configuration) |
- * | `arinc_config_nbuffers` | `size_t` | The maximum number of buffers (configuration) |
- * | `arinc_config_nevents` | `size_t` | The maximum number of events (configuration) |
- * | `arinc_config_nmutexes` | `size_t` | The maximum number of mutexes (configuration) |
- * | `arinc_config_nsemaphores` | `size_t` | The maximum number of semaphores (configuration) |
- * | `arinc_events` | `arinc_event_t *` | The events of the partition |
- * | `arinc_intra_heap` | `char *` | The memory for the messages of buffers and blackboards |
- * | `arinc_mutexes` | `arinc_mutex_t *` | The mutexes of the partition |
- * | `arinc_semaphores` | `arinc_semaphore_t *` | The semaphores of the partition |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @row{arinc_buffers, arinc_buffer_t *, The buffers of the partition}
+ * @row{arinc_config_messages_memory_size, size_t, The size of the memory for
+ *   messages (configuration)}
+ * @row{arinc_config_nblackboards, size_t, The maximum number of blackboards
+ *   (configuration)}
+ * @row{arinc_config_nbuffers, size_t, The maximum number of buffers
+ *   (configuration)}
+ * @row{arinc_config_nevents, size_t, The maximum number of events
+ *   (configuration)}
+ * @row{arinc_config_nmutexes, size_t, The maximum number of mutexes
+ *   (configuration)}
+ * @row{arinc_config_nsemaphores, size_t, The maximum number of semaphores
+ *   (configuration)}
+ * @row{arinc_events, arinc_event_t *, The events of the partition}
+ * @row{arinc_intra_heap, char *, The memory for the messages of buffers and
+ *   blackboards}
+ * @row{arinc_mutexes, arinc_mutex_t *, The mutexes of the partition}
+ * @row{arinc_semaphores, arinc_semaphore_t *, The semaphores of the partition}
+ * @endtable
  *
  * @locals
  * None.
@@ -103,28 +117,28 @@ char* arinc_intra_heap = NULL;
  * @llr
  *
  * @design
- * 1. Call `smalloc()` with the argument
- *    `arinc_config_nbuffers * sizeof(*arinc_buffers)`, and store the result in
- *    `arinc_buffers`.
- * 2. Call `smalloc()` with the argument
- *    `arinc_config_nblackboards * sizeof(*arinc_blackboards)`, and store the
- *    result in `arinc_blackboards`.
- * 3. Call `smalloc()` with the argument
- *    `arinc_config_nsemaphores * sizeof(*arinc_semaphores)`, and store the
- *    result in `arinc_semaphores`.
- * 4. Call `smalloc()` with the argument
- *    `arinc_config_nevents * sizeof(*arinc_events)`, and store the result in
- *    `arinc_events`.
- * 5. Call `smalloc()` with the argument
- *    `arinc_config_nmutexes * sizeof(*arinc_mutexes)`, and store the result in
- *    `arinc_mutexes`.
- * 6. Call `arinc_mutex_init()`.
- * 7. Call `smalloc()` with the argument `arinc_config_messages_memory_size`,
- *    and store the result in `arinc_intra_heap`.
+ * 1. Call @p smalloc() with the argument
+ *    @p{arinc_config_nbuffers * sizeof(*arinc_buffers)}, and store the result
+ *    in @p arinc_buffers.
+ * 2. Call @p smalloc() with the argument
+ *    @p{arinc_config_nblackboards * sizeof(*arinc_blackboards)}, and store the
+ *    result in @p arinc_blackboards.
+ * 3. Call @p smalloc() with the argument
+ *    @p{arinc_config_nsemaphores * sizeof(*arinc_semaphores)}, and store the
+ *    result in @p arinc_semaphores.
+ * 4. Call @p smalloc() with the argument
+ *    @p{arinc_config_nevents * sizeof(*arinc_events)}, and store the result in
+ *    @p arinc_events.
+ * 5. Call @p smalloc() with the argument
+ *    @p{arinc_config_nmutexes * sizeof(*arinc_mutexes)}, and store the result
+ *    in @p arinc_mutexes.
+ * 6. Call @p arinc_mutex_init().
+ * 7. Call @p smalloc() with the argument @p arinc_config_messages_memory_size,
+ *    and store the result in @p arinc_intra_heap.
  *
  * @calls
- * - `smalloc()`
- * - `arinc_mutex_init()`
+ * - smalloc()
+ * - arinc_mutex_init()
  */
 void libjet_arinc_init(void)
 {

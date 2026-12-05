@@ -49,6 +49,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -59,17 +65,17 @@
 #include <libc.h>
 
 /**
- * @funcname `memcmp`
+ * @funcname memcmp
  *
  * @description
  * Compares two blocks of memory (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `v1` | `const void *` | [in] The first block. |
- * | `v2` | `const void *` | [in] The second block. |
- * | `n` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{v1, const void *, [in] The first block.}
+ * @row{v2, const void *, [in] The second block.}
+ * @row{n, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return 0 if they are equal, otherwise the difference of the first bytes that
  *         differ.
@@ -78,53 +84,45 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `diff` | `int` | The difference of the bytes |
- * | `i` | `size_t` | The index of the byte |
- * | `s1` | `const unsigned char *` | The first block, as bytes |
- * | `s2` | `const unsigned char *` | The second block, as bytes |
+ * @table
+ * @row{diff, int, The difference of the bytes}
+ * @row{i, size_t, The index of the byte}
+ * @row{s1, const unsigned char *, The first block, as bytes}
+ * @row{s2, const unsigned char *, The second block, as bytes}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_MEMCMP_MEMCMP_01}: If the first `n` bytes of two blocks are
- *   equal, `memcmp()` shall return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MEMCMP_MEMCMP_02}
- * - \hlrid{HLRQ_MEMCMP_MEMCMP_02}: If the first `n` bytes of two blocks differ,
- *   `memcmp()` shall return the difference of the first two bytes that differ,
- *   taken as unsigned bytes.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MEMCMP_MEMCMP_01}
+ * - @hlrid{HLRQ_MEMCMP_MEMCMP_01}: If the first @p n bytes of two blocks are
+ *   equal, @p memcmp() shall return 0.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_MEMCMP_MEMCMP_02}
+ * - @hlrid{HLRQ_MEMCMP_MEMCMP_02}: If the first @p n bytes of two blocks
+ *   differ, @p memcmp() shall return the difference of the first two bytes that
+ *   differ, taken as unsigned bytes.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_MEMCMP_MEMCMP_01}
  *
  * @llr
- * - \llrid{LLRQ_MEMCMP_MEMCMP_01}: If the first `n` bytes at `v1` and `v2`,
- *   taken as unsigned bytes, differ at an index, `memcmp()` shall return the
- *   byte at `v1` minus the byte at `v2` at the first such index.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMCMP_MEMCMP_02}
- * - \llrid{LLRQ_MEMCMP_MEMCMP_02}: If the first `n` bytes at `v1` and `v2` are
- *   equal, `memcmp()` shall return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMCMP_MEMCMP_01}
+ * - @llrid{LLRQ_MEMCMP_MEMCMP_01}: If the first @p n bytes at @p v1 and @p v2,
+ *   taken as unsigned bytes, differ at an index, @p memcmp() shall return the
+ *   byte at @p v1 minus the byte at @p v2 at the first such index.
+ *   @traced_from{HLRQ_MEMCMP_MEMCMP_02}
+ * - @llrid{LLRQ_MEMCMP_MEMCMP_02}: If the first @p n bytes at @p v1 and @p v2
+ *   are equal, @p memcmp() shall return 0.
+ *   @traced_from{HLRQ_MEMCMP_MEMCMP_01}
  *
  * @design
- * 1. Set `s1` to `v1`. \llrref{LLRQ_MEMCMP_MEMCMP_01},
- *    \llrref{LLRQ_MEMCMP_MEMCMP_02}
- * 2. Set `s2` to `v2`. \llrref{LLRQ_MEMCMP_MEMCMP_01},
- *    \llrref{LLRQ_MEMCMP_MEMCMP_02}
- * 3. Set `i` to `0`; then while `i` is less than `n`, repeat (after each pass:
- *    increment `i`): \llrref{LLRQ_MEMCMP_MEMCMP_01},
- *    \llrref{LLRQ_MEMCMP_MEMCMP_02}
- *    1. Set `diff` to `s1[i] - s2[i]`.
- *    2. If `diff` is not equal to `0`: \llrref{LLRQ_MEMCMP_MEMCMP_01}
- *       1. Return `diff`.
- * 4. Return `0`. \llrref{LLRQ_MEMCMP_MEMCMP_02}
+ * 1. Set @p s1 to @p v1. @llrref{LLRQ_MEMCMP_MEMCMP_01},
+ *    @llrref{LLRQ_MEMCMP_MEMCMP_02}
+ * 2. Set @p s2 to @p v2. @llrref{LLRQ_MEMCMP_MEMCMP_01},
+ *    @llrref{LLRQ_MEMCMP_MEMCMP_02}
+ * 3. Set @p i to @p 0; then while @p i is less than @p n, repeat (after each
+ *    pass: increment @p i): @llrref{LLRQ_MEMCMP_MEMCMP_01},
+ *    @llrref{LLRQ_MEMCMP_MEMCMP_02}
+ *    1. Set @p diff to @p{s1[i] - s2[i]}.
+ *    2. If @p diff is not equal to @p 0: @llrref{LLRQ_MEMCMP_MEMCMP_01}
+ *       1. Return @p diff.
+ * 4. Return @p 0. @llrref{LLRQ_MEMCMP_MEMCMP_02}
  *
  * @calls
  * None.

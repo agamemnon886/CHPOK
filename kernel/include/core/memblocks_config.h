@@ -25,6 +25,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * mb_config_rights_e (was mb_config_rights_t); the Doxygen comment of the file
  * is removed (header files are not documented).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,7 @@
 // XXX HACK: should be fixed when move to proptree
 
 /**
- * @macroname `MAX_PID`
+ * @macroname MAX_PID
  *
  * @description
  * The number of partitions whose access to a memory block the configuration can
@@ -46,7 +51,7 @@
 #define MAX_PID 32U
 
 /**
- * @typename `mb_config_rights_e`
+ * @typename mb_config_rights_e
  *
  * @description
  * The access of a partition to a memory block.
@@ -58,7 +63,7 @@ typedef enum {
 } mb_config_rights_e;
 
 /**
- * @typename `memory_block_t`
+ * @typename memory_block_t
  *
  * @description
  * A memory block of the configuration (jet_memory_blocks, in deployment.c).

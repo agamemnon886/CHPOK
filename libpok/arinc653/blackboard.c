@@ -34,6 +34,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -74,45 +80,46 @@
 static size_t nblackboards_used = 0;
 
 /**
- * @funcname `find_blackboard`
+ * @funcname find_blackboard
  *
  * @description
  * Finds a blackboard by name (case insensitive).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `name` | `const char *` | [in] The name. |
+ * @table
+ * @row{name, const char *, [in] The name.}
+ * @endtable
  *
  * @return The blackboard, or NULL if there is none.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
- * | `nblackboards_used` | `size_t` | The number of blackboards created |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @row{nblackboards_used, size_t, The number of blackboards created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `blackboard` | `arinc_blackboard_t *` | The blackboard |
- * | `i` | `size_t` | The index of a blackboard |
+ * @table
+ * @row{blackboard, arinc_blackboard_t *, The blackboard}
+ * @row{i, size_t, The index of a blackboard}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `nblackboards_used`, repeat
- *    (after each pass: increment `i`):
- *    1. Set `blackboard` to the address of `arinc_blackboards[i]`.
- *    2. If `strncasecmp(blackboard->blackboard_name, name, MAX_NAME_LENGTH)` is
- *       equal to `0`:
- *       1. Return `blackboard`.
- * 2. Return `NULL`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p nblackboards_used,
+ *    repeat (after each pass: increment @p i):
+ *    1. Set @p blackboard to the address of @p{arinc_blackboards[i]}.
+ *    2. If @p{strncasecmp(blackboard->blackboard_name, name, MAX_NAME_LENGTH)}
+ *       is equal to @p 0:
+ *       1. Return @p blackboard.
+ * 2. Return @p NULL.
  *
  * @calls
- * - `strncasecmp()`
+ * - strncasecmp()
  */
 static arinc_blackboard_t* find_blackboard(const char* name)
 {
@@ -129,74 +136,82 @@ static arinc_blackboard_t* find_blackboard(const char* name)
 
 
 /**
- * @funcname `CREATE_BLACKBOARD`
+ * @funcname CREATE_BLACKBOARD
  *
  * @description
  * Creates a blackboard (ARINC 653 service), not in NORMAL mode: its message
  * memory comes from the message allocator.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BLACKBOARD_NAME` | `const BLACKBOARD_NAME_TYPE` | [in] The name. |
- * | `MAX_MESSAGE_SIZE` | `MESSAGE_SIZE_TYPE` | [in] The maximum size of the message. |
- * | `BLACKBOARD_ID` | `BLACKBOARD_ID_TYPE *` | [out] Where its ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_MODE, NO_ACTION (the name exists), INVALID_CONFIG (too many or no memory) or INVALID_PARAM. |
+ * @table
+ * @row{BLACKBOARD_NAME, const BLACKBOARD_NAME_TYPE, [in] The name.}
+ * @row{MAX_MESSAGE_SIZE, MESSAGE_SIZE_TYPE, [in] The maximum size of the
+ *   message.}
+ * @row{BLACKBOARD_ID, BLACKBOARD_ID_TYPE *, [out] Where its ID is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_MODE, NO_ACTION (the name exists), INVALID_CONFIG (too
+ *   many or no memory) or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
- * | `arinc_config_nblackboards` | `size_t` | The maximum number of blackboards (configuration) |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nblackboards_used` | `size_t` | The number of blackboards created |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @row{arinc_config_nblackboards, size_t, The maximum number of blackboards
+ *   (configuration)}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nblackboards_used, size_t, The number of blackboards created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `blackboard` | `arinc_blackboard_t *` | The new blackboard |
+ * @table
+ * @row{blackboard, arinc_blackboard_t *, The new blackboard}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `kshd.partition_mode` is equal to `POK_PARTITION_MODE_NORMAL`:
- *    1. Set `*RETURN_CODE` to `INVALID_MODE`.
+ * 1. If @p kshd.partition_mode is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *    2. Return.
- * 2. If `find_blackboard(BLACKBOARD_NAME)` is not NULL:
- *    1. Set `*RETURN_CODE` to `NO_ACTION`.
+ * 2. If @p{find_blackboard(BLACKBOARD_NAME)} is not NULL:
+ *    1. Set @p{*RETURN_CODE} to @p{NO_ACTION}.
  *    2. Return.
- * 3. If `nblackboards_used` is equal to `arinc_config_nblackboards`:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 3. If @p nblackboards_used is equal to @p{arinc_config_nblackboards}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 4. If `MAX_MESSAGE_SIZE` is less than or equal to `0` or `MAX_MESSAGE_SIZE`
- *    is greater than `SYSTEM_LIMIT_MESSAGE_SIZE`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 4. If @p MAX_MESSAGE_SIZE is less than or equal to @p 0 or
+ *    @p MAX_MESSAGE_SIZE is greater than @p{SYSTEM_LIMIT_MESSAGE_SIZE}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 5. Set `blackboard` to the address of `arinc_blackboards[nblackboards_used]`.
- * 6. Set `blackboard->max_message_size` to `MAX_MESSAGE_SIZE`.
- * 7. Call `arinc_alloc()` with the arguments `blackboard->max_message_size` and
- *    `__alignof__(int32_t)`, and store the result in `blackboard->message`.
- * 8. If `blackboard->message` is NULL:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 5. Set @p blackboard to the address of
+ *    @p{arinc_blackboards[nblackboards_used]}.
+ * 6. Set @p{blackboard->max_message_size} to @p MAX_MESSAGE_SIZE.
+ * 7. Call @p arinc_alloc() with the arguments @p{blackboard->max_message_size}
+ *    and @p{__alignof__(int32_t)}, and store the result in
+ *    @p{blackboard->message}.
+ * 8. If @p{blackboard->message} is NULL:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 9. Call `strncpy()` with the arguments `blackboard->blackboard_name`,
- *    `BLACKBOARD_NAME` and `MAX_NAME_LENGTH`.
- * 10. Set `blackboard->message_size` to `0`.
- * 11. Call `msection_init()` with the address of `blackboard->section`.
- * 12. Call `msection_wq_init()` with the address of
- *     `blackboard->process_queue`.
- * 13. Set `*BLACKBOARD_ID` to `nblackboards_used + 1U`.
- * 14. Increment `nblackboards_used`.
- * 15. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 9. Call @p strncpy() with the arguments @p{blackboard->blackboard_name},
+ *    @p BLACKBOARD_NAME and @p{MAX_NAME_LENGTH}.
+ * 10. Set @p{blackboard->message_size} to @p 0.
+ * 11. Call @p msection_init() with the address of @p{blackboard->section}.
+ * 12. Call @p msection_wq_init() with the address of
+ *     @p{blackboard->process_queue}.
+ * 13. Set @p{*BLACKBOARD_ID} to @p{nblackboards_used + 1U}.
+ * 14. Increment @p nblackboards_used.
+ * 15. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `find_blackboard()`
- * - `arinc_alloc()`
- * - `strncpy()`
- * - `msection_init()`
- * - `msection_wq_init()`
+ * - find_blackboard()
+ * - arinc_alloc()
+ * - strncpy()
+ * - msection_init()
+ * - msection_wq_init()
  */
 void CREATE_BLACKBOARD (
        /*in */ const BLACKBOARD_NAME_TYPE     BLACKBOARD_NAME,
@@ -258,73 +273,78 @@ void CREATE_BLACKBOARD (
 }
 
 /**
- * @funcname `DISPLAY_BLACKBOARD`
+ * @funcname DISPLAY_BLACKBOARD
  *
  * @description
  * Displays a message on a blackboard (ARINC 653 service): the processes waiting
  * on it receive the message and are released.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BLACKBOARD_ID` | `BLACKBOARD_ID_TYPE` | [in] The blackboard. |
- * | `MESSAGE_ADDR` | `const APEX_BYTE *` | [in] The message. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE` | [in] Its length. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_PARAM. |
+ * @table
+ * @row{BLACKBOARD_ID, BLACKBOARD_ID_TYPE, [in] The blackboard.}
+ * @row{MESSAGE_ADDR, const APEX_BYTE *, [in] The message.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE, [in] Its length.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nblackboards_used` | `size_t` | The number of blackboards created |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nblackboards_used, size_t, The number of blackboards created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `blackboard` | `arinc_blackboard_t *` | The blackboard |
- * | `t` | `pok_thread_id_t` | A waiting process |
- * | `w_dest` | `char *` | Its buffer |
+ * @table
+ * @row{blackboard, arinc_blackboard_t *, The blackboard}
+ * @row{t, pok_thread_id_t, A waiting process}
+ * @row{w_dest, char *, Its buffer}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `BLACKBOARD_ID` is less than or equal to `0` or `(size_t)BLACKBOARD_ID`
- *    is greater than `nblackboards_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p BLACKBOARD_ID is less than or equal to @p 0 or
+ *    @p{(size_t)BLACKBOARD_ID} is greater than @p{nblackboards_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `blackboard` to the address of `arinc_blackboards[BLACKBOARD_ID - 1]`.
- * 3. If `LENGTH` is less than or equal to `0` or `LENGTH` is greater than
- *    `blackboard->max_message_size`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 2. Set @p blackboard to the address of
+ *    @p{arinc_blackboards[BLACKBOARD_ID - 1]}.
+ * 3. If @p LENGTH is less than or equal to @p 0 or @p LENGTH is greater than
+ *    @p{blackboard->max_message_size}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 4. Call `msection_enter()` with the address of `blackboard->section`.
- * 5. Call `memcpy()` with the arguments `blackboard->message`, `MESSAGE_ADDR`
- *    and `LENGTH`.
- * 6. Set `blackboard->message_size` to `LENGTH`.
- * 7. If `msection_wq_notify(&blackboard->section, &blackboard->process_queue,`
- *    `TRUE)` is equal to `POK_ERRNO_OK`:
- *    1. Set `t` to `blackboard->process_queue.first`.
- *    2. Repeat the following while `t` is not equal to `JET_THREAD_ID_NONE` (at
- *       least once):
- *       1. Set `w_dest` to `kshd.tshd[t].wq_buffer.dst`.
- *       2. Call `memcpy()` with the arguments `w_dest`, `blackboard->message`
- *          and `blackboard->message_size`.
- *       3. Set `kshd.tshd[t].wq_len` to `blackboard->message_size`.
- *       4. Call `msection_wq_del()` with the arguments the address of
- *          `blackboard->process_queue` and `t`.
- *       5. Set `t` to `blackboard->process_queue.first`.
- * 8. Call `msection_leave()` with the address of `blackboard->section`.
- * 9. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 4. Call @p msection_enter() with the address of @p{blackboard->section}.
+ * 5. Call @p memcpy() with the arguments @p{blackboard->message},
+ *    @p MESSAGE_ADDR and @p LENGTH.
+ * 6. Set @p{blackboard->message_size} to @p LENGTH.
+ * 7. If
+ *    @p{msection_wq_notify(&blackboard->section, &blackboard->process_queue,}
+ *    @p{TRUE)} is equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p t to @p{blackboard->process_queue.first}.
+ *    2. Repeat the following while @p t is not equal to @p{JET_THREAD_ID_NONE}
+ *       (at least once):
+ *       1. Set @p w_dest to @p{kshd.tshd[t].wq_buffer.dst}.
+ *       2. Call @p memcpy() with the arguments @p w_dest,
+ *          @p{blackboard->message} and @p{blackboard->message_size}.
+ *       3. Set @p{kshd.tshd[t].wq_len} to @p{blackboard->message_size}.
+ *       4. Call @p msection_wq_del() with the arguments the address of
+ *          @p{blackboard->process_queue} and @p t.
+ *       5. Set @p t to @p{blackboard->process_queue.first}.
+ * 8. Call @p msection_leave() with the address of @p{blackboard->section}.
+ * 9. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `msection_enter()`
- * - `memcpy()`
- * - `msection_wq_notify()`
- * - `msection_wq_del()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - memcpy()
+ * - msection_wq_notify()
+ * - msection_wq_del()
+ * - msection_leave()
  */
 void DISPLAY_BLACKBOARD (
        /*in */ BLACKBOARD_ID_TYPE       BLACKBOARD_ID,
@@ -373,88 +393,93 @@ void DISPLAY_BLACKBOARD (
 }
 
 /**
- * @funcname `READ_BLACKBOARD`
+ * @funcname READ_BLACKBOARD
  *
  * @description
  * Reads the message of a blackboard (ARINC 653 service); if it is empty, the
  * process waits up to a time-out (released in priority, then FIFO order).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BLACKBOARD_ID` | `BLACKBOARD_ID_TYPE` | [in] The blackboard. |
- * | `TIME_OUT` | `SYSTEM_TIME_TYPE` | [in] The time-out (0: no wait). |
- * | `MESSAGE_ADDR` | `MESSAGE_ADDR_TYPE` | [out] Where the message is stored. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE *` | [out] Where its length is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't allowed) or TIMED_OUT. |
+ * @table
+ * @row{BLACKBOARD_ID, BLACKBOARD_ID_TYPE, [in] The blackboard.}
+ * @row{TIME_OUT, SYSTEM_TIME_TYPE, [in] The time-out (0: no wait).}
+ * @row{MESSAGE_ADDR, MESSAGE_ADDR_TYPE, [out] Where the message is stored.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE *, [out] Where its length is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't
+ *   allowed) or TIMED_OUT.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nblackboards_used` | `size_t` | The number of blackboards created |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nblackboards_used, size_t, The number of blackboards created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `blackboard` | `arinc_blackboard_t *` | The blackboard |
- * | `t` | `pok_thread_id_t` | The current process |
+ * @table
+ * @row{blackboard, arinc_blackboard_t *, The blackboard}
+ * @row{t, pok_thread_id_t, The current process}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `BLACKBOARD_ID` is less than or equal to `0` or `(size_t)BLACKBOARD_ID`
- *    is greater than `nblackboards_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p BLACKBOARD_ID is less than or equal to @p 0 or
+ *    @p{(size_t)BLACKBOARD_ID} is greater than @p{nblackboards_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `blackboard` to the address of `arinc_blackboards[BLACKBOARD_ID - 1]`.
- * 3. Call `msection_enter()` with the address of `blackboard->section`.
- * 4. If `blackboard->message_size` is greater than `0`:
- *    1. Call `memcpy()` with the arguments `MESSAGE_ADDR`,
- *       `blackboard->message` and `blackboard->message_size`.
- *    2. Set `*LENGTH` to `blackboard->message_size`.
- *    3. Set `*RETURN_CODE` to `NO_ERROR`.
- * 5. Otherwise, if `TIME_OUT` is equal to `0`:
- *    1. Set `*LENGTH` to `0`.
- *    2. Set `*RETURN_CODE` to `NOT_AVAILABLE`.
+ * 2. Set @p blackboard to the address of
+ *    @p{arinc_blackboards[BLACKBOARD_ID - 1]}.
+ * 3. Call @p msection_enter() with the address of @p{blackboard->section}.
+ * 4. If @p{blackboard->message_size} is greater than @p 0:
+ *    1. Call @p memcpy() with the arguments @p MESSAGE_ADDR,
+ *       @p{blackboard->message} and @p{blackboard->message_size}.
+ *    2. Set @p{*LENGTH} to @p{blackboard->message_size}.
+ *    3. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ * 5. Otherwise, if @p TIME_OUT is equal to @p 0:
+ *    1. Set @p{*LENGTH} to @p 0.
+ *    2. Set @p{*RETURN_CODE} to @p{NOT_AVAILABLE}.
  * 6. Otherwise:
- *    1. Set `t` to `kshd.current_thread_id`.
- *    2. Set `kshd.tshd[t].wq_buffer.dst` to `MESSAGE_ADDR`.
- *    3. Call `arinc_process_queue_add_common()` with the arguments the address
- *       of `blackboard->process_queue` and `PRIORITY`.
- *    4. Depending on `msection_wait(&blackboard->section, TIME_OUT)`:
- *       1. Case `POK_ERRNO_OK`:
- *          1. Set `*LENGTH` to `kshd.tshd[t].wq_len`.
- *          2. Set `*RETURN_CODE` to `NO_ERROR`.
+ *    1. Set @p t to @p kshd.current_thread_id.
+ *    2. Set @p{kshd.tshd[t].wq_buffer.dst} to @p MESSAGE_ADDR.
+ *    3. Call @p arinc_process_queue_add_common() with the arguments the address
+ *       of @p{blackboard->process_queue} and @p{PRIORITY}.
+ *    4. Depending on @p{msection_wait(&blackboard->section, TIME_OUT)}:
+ *       1. Case @p{POK_ERRNO_OK}:
+ *          1. Set @p{*LENGTH} to @p{kshd.tshd[t].wq_len}.
+ *          2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          3. Leave the switch.
- *       2. Case `POK_ERRNO_MODE` or `POK_ERRNO_CANCELLED`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `blackboard->process_queue` and `t`.
- *          2. Set `*LENGTH` to `0`.
- *          3. Set `*RETURN_CODE` to `INVALID_MODE`.
+ *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{blackboard->process_queue} and @p t.
+ *          2. Set @p{*LENGTH} to @p 0.
+ *          3. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          4. Leave the switch.
- *       3. Case `POK_ERRNO_TIMEOUT`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `blackboard->process_queue` and `t`.
- *          2. Set `*LENGTH` to `0`.
- *          3. Set `*RETURN_CODE` to `TIMED_OUT`.
+ *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{blackboard->process_queue} and @p t.
+ *          2. Set @p{*LENGTH} to @p 0.
+ *          3. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
  *          4. Leave the switch.
  *       4. Otherwise (default):
- *          1. Check that `FALSE` holds (assert_os: stop otherwise).
+ *          1. Check that @p{FALSE} holds (assert_os: stop otherwise).
  *          2. Leave the switch.
- * 7. Call `msection_leave()` with the address of `blackboard->section`.
+ * 7. Call @p msection_leave() with the address of @p{blackboard->section}.
  *
  * @calls
- * - `msection_enter()`
- * - `memcpy()`
- * - `arinc_process_queue_add_common()`
- * - `msection_wait()`
- * - `msection_wq_del()`
- * - `assertion_os_fail()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - memcpy()
+ * - arinc_process_queue_add_common()
+ * - msection_wait()
+ * - msection_wq_del()
+ * - assertion_os_fail()
+ * - msection_leave()
  */
 void READ_BLACKBOARD (
        /*in */ BLACKBOARD_ID_TYPE       BLACKBOARD_ID,
@@ -531,46 +556,49 @@ void READ_BLACKBOARD (
 }
 
 /**
- * @funcname `CLEAR_BLACKBOARD`
+ * @funcname CLEAR_BLACKBOARD
  *
  * @description
  * Clears the message of a blackboard (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BLACKBOARD_ID` | `BLACKBOARD_ID_TYPE` | [in] The blackboard. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_PARAM. |
+ * @table
+ * @row{BLACKBOARD_ID, BLACKBOARD_ID_TYPE, [in] The blackboard.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
- * | `nblackboards_used` | `size_t` | The number of blackboards created |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @row{nblackboards_used, size_t, The number of blackboards created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `blackboard` | `arinc_blackboard_t *` | The blackboard |
+ * @table
+ * @row{blackboard, arinc_blackboard_t *, The blackboard}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `BLACKBOARD_ID` is less than or equal to `0` or `(size_t)BLACKBOARD_ID`
- *    is greater than `nblackboards_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p BLACKBOARD_ID is less than or equal to @p 0 or
+ *    @p{(size_t)BLACKBOARD_ID} is greater than @p{nblackboards_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `blackboard` to the address of `arinc_blackboards[BLACKBOARD_ID - 1]`.
- * 3. Call `msection_enter()` with the address of `blackboard->section`.
- * 4. Set `blackboard->message_size` to `0`.
- * 5. Call `msection_leave()` with the address of `blackboard->section`.
- * 6. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 2. Set @p blackboard to the address of
+ *    @p{arinc_blackboards[BLACKBOARD_ID - 1]}.
+ * 3. Call @p msection_enter() with the address of @p{blackboard->section}.
+ * 4. Set @p{blackboard->message_size} to @p 0.
+ * 5. Call @p msection_leave() with the address of @p{blackboard->section}.
+ * 6. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `msection_enter()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - msection_leave()
  */
 void CLEAR_BLACKBOARD (
        /*in */ BLACKBOARD_ID_TYPE       BLACKBOARD_ID,
@@ -592,43 +620,45 @@ void CLEAR_BLACKBOARD (
 }
 
 /**
- * @funcname `GET_BLACKBOARD_ID`
+ * @funcname GET_BLACKBOARD_ID
  *
  * @description
  * Returns the ID of a blackboard by name (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BLACKBOARD_NAME` | `const BLACKBOARD_NAME_TYPE` | [in] The name. |
- * | `BLACKBOARD_ID` | `BLACKBOARD_ID_TYPE *` | [out] Where the ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_CONFIG. |
+ * @table
+ * @row{BLACKBOARD_NAME, const BLACKBOARD_NAME_TYPE, [in] The name.}
+ * @row{BLACKBOARD_ID, BLACKBOARD_ID_TYPE *, [out] Where the ID is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `blackboard` | `arinc_blackboard_t *` | The blackboard |
+ * @table
+ * @row{blackboard, arinc_blackboard_t *, The blackboard}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `find_blackboard()` with the argument `BLACKBOARD_NAME`, and store
- *    the result in `blackboard`.
- * 2. If `blackboard` is NULL:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 1. Call @p find_blackboard() with the argument @p BLACKBOARD_NAME, and store
+ *    the result in @p blackboard.
+ * 2. If @p blackboard is NULL:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 3. Set `*BLACKBOARD_ID` to `(blackboard - arinc_blackboards) + 1`.
- * 4. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 3. Set @p{*BLACKBOARD_ID} to @p{(blackboard - arinc_blackboards) + 1}.
+ * 4. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `find_blackboard()`
+ * - find_blackboard()
  */
 void GET_BLACKBOARD_ID (
        /*in */ const BLACKBOARD_NAME_TYPE     BLACKBOARD_NAME,
@@ -647,55 +677,59 @@ void GET_BLACKBOARD_ID (
 }
 
 /**
- * @funcname `GET_BLACKBOARD_STATUS`
+ * @funcname GET_BLACKBOARD_STATUS
  *
  * @description
  * Returns the status of a blackboard (ARINC 653 service): its maximum message
  * size, whether it is empty and the number of waiting processes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BLACKBOARD_ID` | `BLACKBOARD_ID_TYPE` | [in] The blackboard. |
- * | `BLACKBOARD_STATUS` | `BLACKBOARD_STATUS_TYPE *` | [out] Where the status is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_PARAM. |
+ * @table
+ * @row{BLACKBOARD_ID, BLACKBOARD_ID_TYPE, [in] The blackboard.}
+ * @row{BLACKBOARD_STATUS, BLACKBOARD_STATUS_TYPE *, [out] Where the status is
+ *   stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_blackboards` | `arinc_blackboard_t *` | The blackboards of the partition |
- * | `nblackboards_used` | `size_t` | The number of blackboards created |
+ * @table
+ * @row{arinc_blackboards, arinc_blackboard_t *, The blackboards of the
+ *   partition}
+ * @row{nblackboards_used, size_t, The number of blackboards created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `blackboard` | `arinc_blackboard_t *` | The blackboard |
+ * @table
+ * @row{blackboard, arinc_blackboard_t *, The blackboard}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `BLACKBOARD_ID` is less than or equal to `0` or `(size_t)BLACKBOARD_ID`
- *    is greater than `nblackboards_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p BLACKBOARD_ID is less than or equal to @p 0 or
+ *    @p{(size_t)BLACKBOARD_ID} is greater than @p{nblackboards_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `blackboard` to the address of `arinc_blackboards[BLACKBOARD_ID - 1]`.
- * 3. Set `BLACKBOARD_STATUS->MAX_MESSAGE_SIZE` to
- *    `blackboard->max_message_size`.
- * 4. Call `msection_enter()` with the address of `blackboard->section`.
- * 5. Set `BLACKBOARD_STATUS->EMPTY_INDICATOR` to `EMPTY` if
- *    `blackboard->message_size` is equal to `0`, otherwise `OCCUPIED`.
- * 6. Call `msection_wq_size()` with the arguments the address of
- *    `blackboard->section` and the address of `blackboard->process_queue`, and
- *    store the result in `BLACKBOARD_STATUS->WAITING_PROCESSES`.
- * 7. Call `msection_leave()` with the address of `blackboard->section`.
- * 8. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 2. Set @p blackboard to the address of
+ *    @p{arinc_blackboards[BLACKBOARD_ID - 1]}.
+ * 3. Set @p{BLACKBOARD_STATUS->MAX_MESSAGE_SIZE} to
+ *    @p{blackboard->max_message_size}.
+ * 4. Call @p msection_enter() with the address of @p{blackboard->section}.
+ * 5. Set @p{BLACKBOARD_STATUS->EMPTY_INDICATOR} to @p{EMPTY} if
+ *    @p{blackboard->message_size} is equal to @p 0, otherwise @p{OCCUPIED}.
+ * 6. Call @p msection_wq_size() with the arguments the address of
+ *    @p{blackboard->section} and the address of @p{blackboard->process_queue},
+ *    and store the result in @p{BLACKBOARD_STATUS->WAITING_PROCESSES}.
+ * 7. Call @p msection_leave() with the address of @p{blackboard->section}.
+ * 8. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `msection_enter()`
- * - `msection_wq_size()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - msection_wq_size()
+ * - msection_leave()
  */
 void GET_BLACKBOARD_STATUS (
        /*in */ BLACKBOARD_ID_TYPE       BLACKBOARD_ID,

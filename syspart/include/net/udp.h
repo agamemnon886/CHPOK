@@ -20,6 +20,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: udp_hdr_t is a typedef without a
  * tag, with a member per port; UDP_IP_HEADER_SIZE and udp_ip_packet_t (from the
  * udp_ip component) are here; the macros and types are documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_NET_UDP_H
@@ -29,7 +35,7 @@
 #include <net/ip.h>
 
 /**
- * @typename `udp_hdr_t`
+ * @typename udp_hdr_t
  *
  * @description
  * A UDP header, followed by the payload.
@@ -48,7 +54,7 @@ typedef struct {
 } __attribute__((packed)) udp_hdr_t;
 
 /**
- * @macroname `UDP_IP_HEADER_SIZE`
+ * @macroname UDP_IP_HEADER_SIZE
  *
  * @description
  * The size of the IPv4 and UDP headers of a datagram without IP options, in
@@ -57,7 +63,7 @@ typedef struct {
 #define UDP_IP_HEADER_SIZE (20U + 8U)
 
 /**
- * @typename `udp_ip_packet_t`
+ * @typename udp_ip_packet_t
  *
  * @description
  * A UDP datagram in an IPv4 packet: the two headers and the payload.

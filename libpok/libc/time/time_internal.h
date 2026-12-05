@@ -32,6 +32,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef LIBJET_TIME_TIME_INTERNAL_H
@@ -57,7 +63,7 @@ extern const int tm0_year;
 extern const int t0_year;
 
 /**
- * @macroname `SECS_DAY`
+ * @macroname SECS_DAY
  *
  * @description
  * The number of seconds in a day.
@@ -96,7 +102,7 @@ static inline int days_in_year(int year)
 extern struct tm global_tm;
 
 /**
- * @typename `locale_time_t`
+ * @typename locale_time_t
  *
  * @description
  * The names and formats of dates and times of a locale (strftime()).
@@ -124,7 +130,7 @@ typedef struct {
 extern locale_time_t* current_locale_time;
 
 /**
- * @macroname `TIME_FORMAT_DEPTH`
+ * @macroname TIME_FORMAT_DEPTH
  *
  * @description
  * The depth of the stack of the formats being processed by strftime()
@@ -135,7 +141,7 @@ extern locale_time_t* current_locale_time;
 #define TIME_FORMAT_DEPTH 3U
 
 /**
- * @typename `time_format_state_t`
+ * @typename time_format_state_t
  *
  * @description
  * The output of strftime(): where the next character goes, the room left and

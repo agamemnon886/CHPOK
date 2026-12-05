@@ -22,6 +22,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
  * None.: they are compiled only with POK_NEEDS_PROTOCOLS_CAESAR, which no
  * configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -42,29 +47,29 @@
 #ifdef POK_NEEDS_PROTOCOLS_CAESAR
 
 /**
- * @funcname `pok_protocols_caesar_marshall`
+ * @funcname pok_protocols_caesar_marshall
  *
  * @description
  * Marshalls data: every byte is shifted by 4 (modulo 255); the crypted data has
  * the same size as the data.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `uncrypted_data` | `void *` | [in] The data. |
- * | `uncrypted_size` | `pok_size_t` | [in] Its size. |
- * | `crypted_data` | `void *` | [out] Where the crypted data is stored. |
- * | `crypted_size` | `size_t *` | [out] Where its size is stored. |
+ * @table
+ * @row{uncrypted_data, void *, [in] The data.}
+ * @row{uncrypted_size, pok_size_t, [in] Its size.}
+ * @row{crypted_data, void *, [out] Where the crypted data is stored.}
+ * @row{crypted_size, size_t *, [out] Where its size is stored.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `crypted` | `uint8_t *` | The crypted data, as bytes |
- * | `tmp` | `size_t` | The index of the byte |
- * | `uncrypted` | `uint8_t *` | The data, as bytes |
+ * @table
+ * @row{crypted, uint8_t *, The crypted data, as bytes}
+ * @row{tmp, size_t, The index of the byte}
+ * @row{uncrypted, uint8_t *, The data, as bytes}
+ * @endtable
  *
  * @hlr
  *
@@ -95,29 +100,29 @@ void pok_protocols_caesar_marshall (void* uncrypted_data, pok_size_t uncrypted_s
 
 
 /**
- * @funcname `pok_protocols_caesar_unmarshall`
+ * @funcname pok_protocols_caesar_unmarshall
  *
  * @description
  * Unmarshalls data: every byte is shifted back by 4 (modulo 255); the data has
  * the same size as the crypted data.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `crypted_data` | `void *` | [in] The crypted data. |
- * | `crypted_size` | `pok_size_t` | [in] Its size. |
- * | `uncrypted_data` | `void *` | [out] Where the data is stored. |
- * | `uncrypted_size` | `size_t *` | [out] Where its size is stored. |
+ * @table
+ * @row{crypted_data, void *, [in] The crypted data.}
+ * @row{crypted_size, pok_size_t, [in] Its size.}
+ * @row{uncrypted_data, void *, [out] Where the data is stored.}
+ * @row{uncrypted_size, size_t *, [out] Where its size is stored.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `crypted` | `uint8_t *` | The crypted data, as bytes |
- * | `tmp` | `size_t` | The index of the byte |
- * | `uncrypted` | `uint8_t *` | The data, as bytes |
+ * @table
+ * @row{crypted, uint8_t *, The crypted data, as bytes}
+ * @row{tmp, size_t, The index of the byte}
+ * @row{uncrypted, uint8_t *, The data, as bytes}
+ * @endtable
  *
  * @hlr
  *

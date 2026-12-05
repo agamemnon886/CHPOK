@@ -30,6 +30,11 @@
  * kernel/arch/x86_64/include/arch/ioports.h (the CPU support packages are in
  * kernel/csps); the macros call the I/O port functions shared with the
  * hypervisor (include/csps/x86_64/cpu/io.h).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -47,85 +52,79 @@
 #include <cpu/io.h>
 
 /**
- * @macroname `ja_outb`
+ * @macroname ja_outb
  *
  * @description
  * Writes a byte to an I/O port.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
- * | `data` | The value written. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @row{data, @d{The value written.}}
+ * @endtable
  */
 #define ja_outb(port, data) x86_outb((uint16_t)(port), (uint8_t)(data))
 
 /**
- * @macroname `ja_inb`
+ * @macroname ja_inb
  *
  * @description
  * Reads a byte from an I/O port: the byte read.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @endtable
  */
 #define ja_inb(port) x86_inb((uint16_t)(port))
 
 /**
- * @macroname `ja_outw`
+ * @macroname ja_outw
  *
  * @description
  * Writes a 16-bit word to an I/O port.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
- * | `data` | The value written. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @row{data, @d{The value written.}}
+ * @endtable
  */
 #define ja_outw(port, data) \
     x86_outw((uint16_t)(port), (uint16_t)(data))
 
 /**
- * @macroname `ja_inw`
+ * @macroname ja_inw
  *
  * @description
  * Reads a 16-bit word from an I/O port: the word read.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @endtable
  */
 #define ja_inw(port) x86_inw((uint16_t)(port))
 
 /**
- * @macroname `ja_outl`
+ * @macroname ja_outl
  *
  * @description
  * Writes a 32-bit word to an I/O port.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
- * | `data` | The value written. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @row{data, @d{The value written.}}
+ * @endtable
  */
 #define ja_outl(port, data) \
     x86_outl((uint16_t)(port), (uint32_t)(data))
 
 /**
- * @macroname `ja_inl`
+ * @macroname ja_inl
  *
  * @description
  * Reads a 32-bit word from an I/O port: the word read.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `port` | The I/O port. |
+ * @params_macro
+ * @row{port, @d{The I/O port.}}
+ * @endtable
  */
 #define ja_inl(port) x86_inl((uint16_t)(port))
 

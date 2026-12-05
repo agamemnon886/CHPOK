@@ -32,6 +32,12 @@
  * kernel/arch/arm64/space.h (the CPU support packages are in kernel/csps); the
  * comments name the new paths; the translation bits that the hypervisor uses
  * too are in include/csps/arm64/cpu/mmu.h.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -74,10 +80,10 @@
 #define POK_PARTITION_MEMORY_PHYS_START BOARD_PARTITION_PHYS_START
 
 /* Build translation tables for all spaces and enable the MMU. */
-/** \cond */
+/** @prototypes */
 void ja_space_init(void);
 
-/** \endcond */
+/** @endprototypes */
 
 /*
  * FP/SIMD registers of a user thread: the area that ja_fp_save() fills and
@@ -125,7 +131,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `DESC_AP_EL1_RW`
+ * @macroname DESC_AP_EL1_RW
  *
  * @description
  * Access: read-write at EL1, none at EL0.
@@ -133,7 +139,7 @@ struct jet_fp_store
 #define DESC_AP_EL1_RW (0ULL << 6)
 
 /**
- * @macroname `DESC_AP_ALL_RW`
+ * @macroname DESC_AP_ALL_RW
  *
  * @description
  * Access: read-write at EL1 and EL0.
@@ -141,7 +147,7 @@ struct jet_fp_store
 #define DESC_AP_ALL_RW (1ULL << 6)
 
 /**
- * @macroname `DESC_AP_ALL_RO`
+ * @macroname DESC_AP_ALL_RO
  *
  * @description
  * Access: read-only at EL1 and EL0.
@@ -149,7 +155,7 @@ struct jet_fp_store
 #define DESC_AP_ALL_RO (3ULL << 6)
 
 /**
- * @macroname `DESC_NG`
+ * @macroname DESC_NG
  *
  * @description
  * Not global: the mapping belongs to the ASID (space) of the table.
@@ -157,7 +163,7 @@ struct jet_fp_store
 #define DESC_NG (1ULL << 11)
 
 /**
- * @macroname `DESC_PXN`
+ * @macroname DESC_PXN
  *
  * @description
  * Not executable at EL1.
@@ -165,7 +171,7 @@ struct jet_fp_store
 #define DESC_PXN (1ULL << 53)
 
 /**
- * @macroname `DESC_UXN`
+ * @macroname DESC_UXN
  *
  * @description
  * Not executable at EL0.
@@ -181,7 +187,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `MAIR_IDX_DEVICE`
+ * @macroname MAIR_IDX_DEVICE
  *
  * @description
  * Device-nGnRnE memory: the devices.
@@ -189,7 +195,7 @@ struct jet_fp_store
 #define MAIR_IDX_DEVICE 0U
 
 /**
- * @macroname `MAIR_IDX_NORMAL`
+ * @macroname MAIR_IDX_NORMAL
  *
  * @description
  * Normal, write-back cacheable memory: the RAM.
@@ -197,7 +203,7 @@ struct jet_fp_store
 #define MAIR_IDX_NORMAL 1U
 
 /**
- * @macroname `MAIR_VALUE`
+ * @macroname MAIR_VALUE
  *
  * @description
  * The value of MAIR_EL1: attribute MAIR_IDX_DEVICE is Device-nGnRnE (0x00),
@@ -215,7 +221,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `DESC_KERNEL_DEVICE`
+ * @macroname DESC_KERNEL_DEVICE
  *
  * @description
  * A 1 GiB block of the board's devices: EL1 only, never executable.
@@ -224,7 +230,7 @@ struct jet_fp_store
     | DESC_AP_EL1_RW | DESC_AF | DESC_PXN | DESC_UXN)
 
 /**
- * @macroname `DESC_KERNEL_RAM`
+ * @macroname DESC_KERNEL_RAM
  *
  * @description
  * A 1 GiB block of RAM, mapped one-to-one for the kernel: EL1 only, not
@@ -234,7 +240,7 @@ struct jet_fp_store
     | DESC_AP_EL1_RW | DESC_SH_INNER | DESC_AF | DESC_UXN)
 
 /**
- * @macroname `DESC_USER_PAGE`
+ * @macroname DESC_USER_PAGE
  *
  * @description
  * A page of a partition (its access bits are added): non-global. EL0-writable
@@ -253,7 +259,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `TCR_EPD1`
+ * @macroname TCR_EPD1
  *
  * @description
  * No table walks through TTBR1 (the upper address range isn't used).
@@ -261,7 +267,7 @@ struct jet_fp_store
 #define TCR_EPD1 (1ULL << 23)
 
 /**
- * @macroname `TCR_IPS_SHIFT`
+ * @macroname TCR_IPS_SHIFT
  *
  * @description
  * The shift of the IPS field (the physical address size, copied from
@@ -278,7 +284,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `SCTLR_A`
+ * @macroname SCTLR_A
  *
  * @description
  * Alignment checks (cleared: unaligned accesses are allowed).
@@ -288,7 +294,7 @@ struct jet_fp_store
 /** @} */
 
 /**
- * @macroname `TTBR_ASID_SHIFT`
+ * @macroname TTBR_ASID_SHIFT
  *
  * @description
  * The shift of the ASID in TTBR0_EL1: the space's index + 1, so that spaces
@@ -296,11 +302,11 @@ struct jet_fp_store
  */
 #define TTBR_ASID_SHIFT 48
 
-/** \cond */
+/** @prototypes */
 /* Defined in cswitch.S. */
 void ja_arm64_user_jump(jet_stack_t stack_kernel,
     void (JET_USER * entry_user)(void),
     jet_ustack_t stack_user);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* !POK_ARM64_SPACE_H */

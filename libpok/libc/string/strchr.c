@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -32,16 +38,16 @@
 #include <stdbool.h>
 
 /**
- * @funcname `strchr`
+ * @funcname strchr
  *
  * @description
  * Finds the first occurrence of a character in a string (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The string. |
- * | `c` | `int` | [in] The character (converted to char). |
+ * @table
+ * @row{s, const char *, [in] The string.}
+ * @row{c, int, [in] The character (converted to char).}
+ * @endtable
  *
  * @return The address of the character, or NULL if it isn't there.
  *
@@ -49,21 +55,22 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const char` | The character |
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{ch, const char, The character}
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `ch` to `(char)c`.
- * 2. Set `i` to `0U`.
- * 3. While `s[i]` is not equal to `'\0'` and `s[i]` is not equal to `ch`:
- *    1. Increment `i`.
- * 4. Return `(char*)&s[i]` if `s[i]` is equal to `ch`, otherwise `NULL`.
+ * 1. Set @p ch to @p{(char)c}.
+ * 2. Set @p i to @p{0U}.
+ * 3. While @p{s[i]} is not equal to @p{'\0'} and @p{s[i]} is not equal to
+ *    @p{ch}:
+ *    1. Increment @p i.
+ * 4. Return @p{(char*)&s[i]} if @p{s[i]} is equal to @p ch, otherwise @p NULL.
  *
  * @calls
  * None.
@@ -86,17 +93,17 @@ char *strchr(const char *s, int c)
 }
 
 /**
- * @funcname `strrchr`
+ * @funcname strrchr
  *
  * @description
  * Finds the last occurrence of a character in a string; the terminating NUL is
  * a part of the string (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The string. |
- * | `c` | `int` | [in] The character (converted to char). |
+ * @table
+ * @row{s, const char *, [in] The string.}
+ * @row{c, int, [in] The character (converted to char).}
+ * @endtable
  *
  * @return The address of the character, or NULL if it isn't there.
  *
@@ -104,30 +111,30 @@ char *strchr(const char *s, int c)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const char` | The character |
- * | `done` | `bool` | Whether the end of the string was reached |
- * | `i` | `size_t` | The index of the character |
- * | `res` | `const char *` | The last occurrence so far |
+ * @table
+ * @row{ch, const char, The character}
+ * @row{done, bool, Whether the end of the string was reached}
+ * @row{i, size_t, The index of the character}
+ * @row{res, const char *, The last occurrence so far}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `ch` to `(char)c`.
- * 2. Set `res` to `NULL`.
- * 3. Set `i` to `0U`.
- * 4. Set `done` to `false`.
- * 5. While `done` is false:
- *    1. If `s[i]` is equal to `ch`:
- *       1. Set `res` to the address of `s[i]`.
- *    2. If `s[i]` is equal to `'\0'`:
- *       1. Set `done` to `true`.
+ * 1. Set @p ch to @p{(char)c}.
+ * 2. Set @p res to @p NULL.
+ * 3. Set @p i to @p{0U}.
+ * 4. Set @p done to @p false.
+ * 5. While @p done is false:
+ *    1. If @p{s[i]} is equal to @p{ch}:
+ *       1. Set @p res to the address of @p{s[i]}.
+ *    2. If @p{s[i]} is equal to @p{'\0'}:
+ *       1. Set @p done to @p true.
  *    3. Otherwise:
- *       1. Increment `i`.
- * 6. Return `(char*)res`.
+ *       1. Increment @p i.
+ * 6. Return @p{(char*)res}.
  *
  * @calls
  * None.

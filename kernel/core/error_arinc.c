@@ -78,6 +78,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -119,45 +125,41 @@
  */
 
 /**
- * @funcname `get_error_kind`
+ * @funcname get_error_kind
  *
  * @description
  * Returns the kind of an error, from the current partition's error map.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `error_id` | `pok_error_id_t` | [in] The error. |
+ * @table
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @endtable
  *
  * @return The error kind.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_GET_ERROR_KIND_01}: `get_error_kind()` shall give
+ * - @hlrid{HLRQ_ERROR_ARINC_GET_ERROR_KIND_01}: @p get_error_kind() shall give
  *   the kind of an error from the error map of the current partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_GET_ERROR_KIND_01}
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_GET_ERROR_KIND_01}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_GET_ERROR_KIND_01}: `get_error_kind()` shall return
- *   `error_kind` of the error's entry in the map.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_GET_ERROR_KIND_01}
+ * - @llrid{LLRQ_ERROR_ARINC_GET_ERROR_KIND_01}: @p get_error_kind() shall
+ *   return @p error_kind of the error's entry in the map.
+ *   @traced_from{HLRQ_ERROR_ARINC_GET_ERROR_KIND_01}
  *
  * @design
  * 1. Return
- *    `current_partition_arinc-> thread_error_info->map[error_id].error_kind`.
- *    \llrref{LLRQ_ERROR_ARINC_GET_ERROR_KIND_01}
+ *    @p{current_partition_arinc-> thread_error_info->map[error_id].error_kind}.
+ *    @llrref{LLRQ_ERROR_ARINC_GET_ERROR_KIND_01}
  *
  * @calls
  * None.
@@ -169,48 +171,43 @@ static inline pok_error_kind_t get_error_kind(pok_error_id_t error_id)
 }
 
 /**
- * @funcname `get_error_description`
+ * @funcname get_error_description
  *
  * @description
  * Returns the description of an error, from the current partition's error map.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `error_id` | `pok_error_id_t` | [in] The error. |
+ * @table
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @endtable
  *
  * @return The description.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}:
- *   `get_error_description()` shall give the description of an error from the
+ * - @hlrid{HLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}:
+ *   @p get_error_description() shall give the description of an error from the
  *   error map of the current partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *   - \srqref{SRQ_JET_HM_011}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}
+ *   @traced_from{SRQ_JET_HM_007, SRQ_JET_HM_011}
+ *   @traces_to{LLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}:
- *   `get_error_description()` shall return `error_description` of the error's
+ * - @llrid{LLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}:
+ *   @p get_error_description() shall return @p error_description of the error's
  *   entry in the map.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}
+ *   @traced_from{HLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}
  *
  * @design
- * 1. Return `current_partition_arinc->`
- *    `thread_error_info->map[error_id].error_description`.
- *    \llrref{LLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}
+ * 1. Return @p{current_partition_arinc->}
+ *    @p{thread_error_info->map[error_id].error_description}.
+ *    @llrref{LLRQ_ERROR_ARINC_GET_ERROR_DESCRIPTION_01}
  *
  * @calls
  * None.
@@ -224,17 +221,17 @@ static inline const char* get_error_description(pok_error_id_t error_id)
 
 
 /**
- * @funcname `pok_error_thread_create`
+ * @funcname pok_error_thread_create
  *
  * @description
  * Creates the error handler thread of the current partition
  * (CREATE_ERROR_HANDLER, outside NORMAL mode), at priority 254.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stack_size` | `uint32_t` | [in] The thread's stack size. |
- * | `entry` | `void * JET_USER` | [in] The thread's entry point. |
+ * @table
+ * @row{stack_size, uint32_t, [in] The thread's stack size.}
+ * @row{entry, void * JET_USER, [in] The thread's entry point.}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE in NORMAL mode;
  *         POK_ERRNO_EXISTS if there is one; POK_ERRNO_TOOMANY with no thread
@@ -242,175 +239,153 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  *         stack can't be allocated.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `error_thread_name` | `static const char[14]` | The thread's name: "Error_Handler" |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `t` | `pok_thread_t *` | The new thread |
+ * @table
+ * @row{error_thread_name, static const char[14], The thread's name:
+ *   "Error_Handler"}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{t, pok_thread_t *, The new thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}: If the current
- *   partition is not in `NORMAL` mode, has no error handler and has a process
- *   slot left, `entry` is in code that the partition can execute and a stack of
- *   `stack_size` bytes is left, `pok_error_thread_create()` shall create the
- *   error handler of the partition at `entry` with that stack and a priority
- *   above all the priorities of the application, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}: If the current
- *   partition is not in `NORMAL` mode, has no error handler and has a process
- *   slot left, and `entry` is not in code that the partition can execute,
- *   `pok_error_thread_create()` shall return `POK_ERRNO_PARAM` without creating
- *   a process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}: If the current
- *   partition is in `NORMAL` mode, `pok_error_thread_create()` shall return
- *   `POK_ERRNO_PARTITION_MODE` without creating a process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}: If the current
- *   partition is not in `NORMAL` mode and has an error handler,
- *   `pok_error_thread_create()` shall return `POK_ERRNO_EXISTS` without
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}: If the current
+ *   partition is not in @p{NORMAL} mode, has no error handler and has a process
+ *   slot left, @p entry is in code that the partition can execute and a stack
+ *   of @p stack_size bytes is left, @p pok_error_thread_create() shall create
+ *   the error handler of the partition at @p entry with that stack and a
+ *   priority above all the priorities of the application, and return
+ *   @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05,
+ *     LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}: If the current
+ *   partition is not in @p{NORMAL} mode, has no error handler and has a process
+ *   slot left, and @p entry is not in code that the partition can execute,
+ *   @p pok_error_thread_create() shall return @p{POK_ERRNO_PARAM} without
  *   creating a process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}: If the current
- *   partition is not in `NORMAL` mode, has no error handler and has no process
- *   slot left, `pok_error_thread_create()` shall return `POK_ERRNO_TOOMANY`
- *   without creating a process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}: If the current
- *   partition is not in `NORMAL` mode, has no error handler and has a process
- *   slot left, `entry` is in code that the partition can execute and no stack
- *   of `stack_size` bytes is left, `pok_error_thread_create()` shall return
- *   `POK_ERRNO_UNAVAILABLE` without creating a process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
+ *   @traced_from{SRQ_JET_MEM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}: If the current
+ *   partition is in @p{NORMAL} mode, @p pok_error_thread_create() shall return
+ *   @p{POK_ERRNO_PARTITION_MODE} without creating a process.
+ *   @traced_from{SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}: If the current
+ *   partition is not in @p{NORMAL} mode and has an error handler,
+ *   @p pok_error_thread_create() shall return @p{POK_ERRNO_EXISTS} without
+ *   creating a process.
+ *   @traced_from{SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}: If the current
+ *   partition is not in @p{NORMAL} mode, has no error handler and has no
+ *   process slot left, @p pok_error_thread_create() shall return
+ *   @p{POK_ERRNO_TOOMANY} without creating a process.
+ *   @traced_from{SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}: If the current
+ *   partition is not in @p{NORMAL} mode, has no error handler and has a process
+ *   slot left, @p entry is in code that the partition can execute and no stack
+ *   of @p stack_size bytes is left, @p pok_error_thread_create() shall return
+ *   @p{POK_ERRNO_UNAVAILABLE} without creating a process.
+ *   @traced_from{SRQ_JET_MEM_008}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}: If `mode` of the
- *   partition (`current_partition_arinc`) is `POK_PARTITION_MODE_NORMAL`,
- *   `pok_error_thread_create()` shall return `POK_ERRNO_PARTITION_MODE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}: If `mode` is not
- *   `POK_PARTITION_MODE_NORMAL` and `thread_error` of the partition is not
- *   NULL, `pok_error_thread_create()` shall return `POK_ERRNO_EXISTS`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}: If `mode` is not
- *   `POK_PARTITION_MODE_NORMAL`, `thread_error` is NULL and `nthreads_used` is
- *   `nthreads`, `pok_error_thread_create()` shall return `POK_ERRNO_TOOMANY`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}: If these checks pass
- *   and `jet_check_access_exec()` returns false for `entry`,
- *   `pok_error_thread_create()` shall return `POK_ERRNO_PARAM`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}: If
- *   `jet_check_access_exec()` returns true for `entry`,
- *   `pok_error_thread_create()` shall set, in `threads[nthreads_used]`, `name`
- *   to `"Error_Handler"` (`strncpy()` with `MAX_NAME_LENGTH`), `entry` to
- *   `entry`, `base_priority` to `ERROR_THREAD_PRIORITY`, `period` and
- *   `time_capacity` to `POK_TIME_INFINITY`, `deadline` to `DEADLINE_SOFT` and
- *   `user_stack_size` to `stack_size`, and call `thread_create()` once with
- *   that thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}: If `thread_create()`
- *   returns false, `pok_error_thread_create()` shall return
- *   `POK_ERRNO_UNAVAILABLE` and leave `nthreads_used` and `thread_error` as
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}: If @p mode of the
+ *   partition (@p{current_partition_arinc}) is @p{POK_PARTITION_MODE_NORMAL},
+ *   @p pok_error_thread_create() shall return @p{POK_ERRNO_PARTITION_MODE}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}: If @p mode is not
+ *   @p{POK_PARTITION_MODE_NORMAL} and @p thread_error of the partition is not
+ *   NULL, @p pok_error_thread_create() shall return @p{POK_ERRNO_EXISTS}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}: If @p mode is not
+ *   @p{POK_PARTITION_MODE_NORMAL}, @p thread_error is NULL and @p nthreads_used
+ *   is @p nthreads, @p pok_error_thread_create() shall return
+ *   @p{POK_ERRNO_TOOMANY}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}: If these checks pass
+ *   and @p jet_check_access_exec() returns false for @p entry,
+ *   @p pok_error_thread_create() shall return @p{POK_ERRNO_PARAM}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}: If
+ *   @p jet_check_access_exec() returns true for @p entry,
+ *   @p pok_error_thread_create() shall set, in @p{threads[nthreads_used]},
+ *   @p name to @p{"Error_Handler"} (@p strncpy() with @p{MAX_NAME_LENGTH}),
+ *   @p entry to @p entry, @p base_priority to @p{ERROR_THREAD_PRIORITY},
+ *   @p period and @p time_capacity to @p{POK_TIME_INFINITY}, @p deadline to
+ *   @p{DEADLINE_SOFT} and @p user_stack_size to @p stack_size, and call
+ *   @p thread_create() once with that thread.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}: If @p thread_create()
+ *   returns false, @p pok_error_thread_create() shall return
+ *   @p{POK_ERRNO_UNAVAILABLE} and leave @p nthreads_used and @p thread_error as
  *   they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}: If `thread_create()`
- *   returns true, `pok_error_thread_create()` shall set `error_thread_id` of
- *   the shared data (`kshd`) to `nthreads_used`, increment `nthreads_used`, set
- *   `thread_error` to the thread, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}: If @p thread_create()
+ *   returns true, @p pok_error_thread_create() shall set @p error_thread_id of
+ *   the shared data (@p kshd) to @p nthreads_used, increment @p nthreads_used,
+ *   set @p thread_error to the thread, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- * 2. If `part->mode` is equal to `POK_PARTITION_MODE_NORMAL`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
- *    1. Return `POK_ERRNO_PARTITION_MODE`.
- * 3. If `part->thread_error` is not NULL:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
- *    1. Return `POK_ERRNO_EXISTS`.
- * 4. If `part->nthreads_used` is equal to `part->nthreads`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
- *    1. Return `POK_ERRNO_TOOMANY`.
- * 5. If `jet_check_access_exec(entry)` is false:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- *    1. Return `POK_ERRNO_PARAM`.
- * 6. Set `t` to the address of `part->threads[part->nthreads_used]`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 7. Call `strncpy()` with the arguments `t->name`, `error_thread_name` and
- *    `MAX_NAME_LENGTH`. \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 8. Set `t->entry` to `entry`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 9. Set `t->base_priority` to `ERROR_THREAD_PRIORITY`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 10. Set `t->period` to `POK_TIME_INFINITY`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 11. Set `t->time_capacity` to `POK_TIME_INFINITY`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 12. Set `t->deadline` to `DEADLINE_SOFT`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 13. Set `t->user_stack_size` to `stack_size`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
- * 14. If `thread_create(t)` is false:
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- *     1. Return `POK_ERRNO_UNAVAILABLE`.
- * 15. Set `part->kshd->error_thread_id` to `part->nthreads_used`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- * 16. Increment `part->nthreads_used`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- * 17. Set `part->thread_error` to `t`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- * 18. Return `POK_ERRNO_OK`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 2. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
+ *    1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ * 3. If @p{part->thread_error} is not NULL:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
+ *    1. Return @p{POK_ERRNO_EXISTS}.
+ * 4. If @p{part->nthreads_used} is equal to @p{part->nthreads}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
+ *    1. Return @p{POK_ERRNO_TOOMANY}.
+ * 5. If @p{jet_check_access_exec(entry)} is false:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
+ *    1. Return @p{POK_ERRNO_PARAM}.
+ * 6. Set @p t to the address of @p{part->threads[part->nthreads_used]}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 7. Call @p strncpy() with the arguments @p{t->name}, @p error_thread_name and
+ *    @p{MAX_NAME_LENGTH}. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 8. Set @p{t->entry} to @p entry.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 9. Set @p{t->base_priority} to @p{ERROR_THREAD_PRIORITY}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 10. Set @p{t->period} to @p{POK_TIME_INFINITY}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 11. Set @p{t->time_capacity} to @p{POK_TIME_INFINITY}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 12. Set @p{t->deadline} to @p{DEADLINE_SOFT}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 13. Set @p{t->user_stack_size} to @p stack_size.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * 14. If @p{thread_create(t)} is false:
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ *     1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ * 15. Set @p{part->kshd->error_thread_id} to @p{part->nthreads_used}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 16. Increment @p{part->nthreads_used}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 17. Set @p{part->thread_error} to @p t.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 18. Return @p{POK_ERRNO_OK}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
  *
  * @calls
- * - `jet_check_access_exec()`
- * - `strncpy()`
- * - `thread_create()`
+ * - jet_check_access_exec()
+ * - strncpy()
+ * - thread_create()
  */
 pok_ret_e pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
 {
@@ -465,144 +440,128 @@ pok_ret_e pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
 }
 
 /**
- * @funcname `pok_error_thread_configure`
+ * @funcname pok_error_thread_configure
  *
  * @description
  * Configures the error handler (CONFIGURE_ERROR_HANDLER, outside NORMAL mode):
  * its concurrency control and processor core.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `concurrency_control` | `uint32_t` | [in] PROCESSES_PAUSE or PROCESSES_SCHEDULED. |
- * | `processor_core_id` | `int32_t` | [in] The core: no preference or 0 (one core). |
+ * @table
+ * @row{concurrency_control, uint32_t, [in] PROCESSES_PAUSE or
+ *   PROCESSES_SCHEDULED.}
+ * @row{processor_core_id, int32_t, [in] The core: no preference or 0 (one
+ *   core).}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_UNAVAILABLE without an error handler;
  *         POK_ERRNO_EINVAL for a bad concurrency control; POK_ERRNO_PARAM for a
  *         bad core; POK_ERRNO_PARTITION_MODE in NORMAL mode.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}: If the current
- *   partition has an error handler and is not in `NORMAL` mode,
- *   `concurrency_control` is `POK_ERROR_HANDLER_PROCESSES_PAUSE` or
- *   `POK_ERROR_HANDLER_PROCESSES_SCHEDULED` and `processor_core_id` is
- *   `POK_CORE_AFFINITY_NO_PREFERENCE` or 0, `pok_error_thread_configure()`
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}: If the current
+ *   partition has an error handler and is not in @p{NORMAL} mode,
+ *   @p concurrency_control is @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} or
+ *   @p{POK_ERROR_HANDLER_PROCESSES_SCHEDULED} and @p processor_core_id is
+ *   @p{POK_CORE_AFFINITY_NO_PREFERENCE} or 0, @p pok_error_thread_configure()
  *   shall make them the concurrency control and the processor core of the error
- *   handler and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}: If the current
- *   partition has no error handler, `pok_error_thread_configure()` shall return
- *   `POK_ERRNO_UNAVAILABLE` without changing the configuration.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}: If the current
- *   partition has an error handler and `concurrency_control` is neither
- *   `POK_ERROR_HANDLER_PROCESSES_PAUSE` nor
- *   `POK_ERROR_HANDLER_PROCESSES_SCHEDULED`, `pok_error_thread_configure()`
- *   shall return `POK_ERRNO_EINVAL` without changing the configuration.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}: If the current
- *   partition has an error handler, `concurrency_control` is
- *   `POK_ERROR_HANDLER_PROCESSES_PAUSE` or
- *   `POK_ERROR_HANDLER_PROCESSES_SCHEDULED` and `processor_core_id` is neither
- *   `POK_CORE_AFFINITY_NO_PREFERENCE` nor 0, `pok_error_thread_configure()`
- *   shall return `POK_ERRNO_PARAM` without changing the configuration.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}: If the current
- *   partition has an error handler and is in `NORMAL` mode, and
- *   `concurrency_control` and `processor_core_id` are valid,
- *   `pok_error_thread_configure()` shall return `POK_ERRNO_PARTITION_MODE`
+ *   handler and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}: If the current
+ *   partition has no error handler, @p pok_error_thread_configure() shall
+ *   return @p{POK_ERRNO_UNAVAILABLE} without changing the configuration.
+ *   @traced_from{SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}: If the current
+ *   partition has an error handler and @p concurrency_control is neither
+ *   @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} nor
+ *   @p{POK_ERROR_HANDLER_PROCESSES_SCHEDULED}, @p pok_error_thread_configure()
+ *   shall return @p{POK_ERRNO_EINVAL} without changing the configuration.
+ *   @traced_from{SRQ_JET_SYS_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}: If the current
+ *   partition has an error handler, @p concurrency_control is
+ *   @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} or
+ *   @p{POK_ERROR_HANDLER_PROCESSES_SCHEDULED} and @p processor_core_id is
+ *   neither @p{POK_CORE_AFFINITY_NO_PREFERENCE} nor 0,
+ *   @p pok_error_thread_configure() shall return @p{POK_ERRNO_PARAM} without
+ *   changing the configuration.
+ *   @traced_from{SRQ_JET_SYS_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}: If the current
+ *   partition has an error handler and is in @p{NORMAL} mode, and
+ *   @p concurrency_control and @p processor_core_id are valid,
+ *   @p pok_error_thread_configure() shall return @p{POK_ERRNO_PARTITION_MODE}
  *   without changing the configuration.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
+ *   @traced_from{SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}: If `thread_error`
- *   of the partition is NULL, `pok_error_thread_configure()` shall return
- *   `POK_ERRNO_UNAVAILABLE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}: If `thread_error`
- *   is not NULL and `concurrency_control` is neither
- *   `POK_ERROR_HANDLER_PROCESSES_PAUSE` nor
- *   `POK_ERROR_HANDLER_PROCESSES_SCHEDULED`, `pok_error_thread_configure()`
- *   shall return `POK_ERRNO_EINVAL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}: If these checks
- *   pass and `processor_core_id` is neither `POK_CORE_AFFINITY_NO_PREFERENCE`
- *   nor 0, `pok_error_thread_configure()` shall return `POK_ERRNO_PARAM`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}: If these checks
- *   pass and `mode` of the partition is `POK_PARTITION_MODE_NORMAL`,
- *   `pok_error_thread_configure()` shall return `POK_ERRNO_PARTITION_MODE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}: If these checks
- *   pass and `mode` is not `POK_PARTITION_MODE_NORMAL`,
- *   `pok_error_thread_configure()` shall set `error_handler_concurrency` of the
- *   partition to `concurrency_control` and `error_handler_core` to
- *   `processor_core_id`, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}: If @p thread_error
+ *   of the partition is NULL, @p pok_error_thread_configure() shall return
+ *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}: If @p thread_error
+ *   is not NULL and @p concurrency_control is neither
+ *   @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} nor
+ *   @p{POK_ERROR_HANDLER_PROCESSES_SCHEDULED}, @p pok_error_thread_configure()
+ *   shall return @p{POK_ERRNO_EINVAL}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}: If these checks
+ *   pass and @p processor_core_id is neither
+ *   @p{POK_CORE_AFFINITY_NO_PREFERENCE} nor 0, @p pok_error_thread_configure()
+ *   shall return @p{POK_ERRNO_PARAM}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}: If these checks
+ *   pass and @p mode of the partition is @p{POK_PARTITION_MODE_NORMAL},
+ *   @p pok_error_thread_configure() shall return @p{POK_ERRNO_PARTITION_MODE}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}: If these checks
+ *   pass and @p mode is not @p{POK_PARTITION_MODE_NORMAL},
+ *   @p pok_error_thread_configure() shall set @p error_handler_concurrency of
+ *   the partition to @p concurrency_control and @p error_handler_core to
+ *   @p processor_core_id, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
- * 2. If `part->thread_error` is NULL:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}
- *    1. Return `POK_ERRNO_UNAVAILABLE`.
- * 3. If `concurrency_control` is not equal to
- *    `POK_ERROR_HANDLER_PROCESSES_PAUSE` and `concurrency_control` is not equal
- *    to `POK_ERROR_HANDLER_PROCESSES_SCHEDULED`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}
- *    1. Return `POK_ERRNO_EINVAL`.
- * 4. If `processor_core_id` is not equal to `POK_CORE_AFFINITY_NO_PREFERENCE`
- *    and `processor_core_id` is not equal to `0`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
- *    1. Return `POK_ERRNO_PARAM`.
- * 5. If `part->mode` is equal to `POK_PARTITION_MODE_NORMAL`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
- *    1. Return `POK_ERRNO_PARTITION_MODE`.
- * 6. Set `part->error_handler_concurrency` to `concurrency_control`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
- * 7. Set `part->error_handler_core` to `processor_core_id`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
- * 8. Return `POK_ERRNO_OK`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
+ * 2. If @p{part->thread_error} is NULL:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}
+ *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ * 3. If @p concurrency_control is not equal to
+ *    @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} and @p concurrency_control is not
+ *    equal to @p{POK_ERROR_HANDLER_PROCESSES_SCHEDULED}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}
+ *    1. Return @p{POK_ERRNO_EINVAL}.
+ * 4. If @p processor_core_id is not equal to
+ *    @p{POK_CORE_AFFINITY_NO_PREFERENCE} and @p processor_core_id is not equal
+ *    to @p 0: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
+ *    1. Return @p{POK_ERRNO_PARAM}.
+ * 5. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
+ *    1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ * 6. Set @p{part->error_handler_concurrency} to @p concurrency_control.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
+ * 7. Set @p{part->error_handler_core} to @p processor_core_id.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
+ * 8. Return @p{POK_ERRNO_OK}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
  *
  * @calls
  * None.
@@ -644,7 +603,7 @@ pok_ret_e pok_error_thread_configure (uint32_t concurrency_control,
 }
 
 /**
- * @funcname `take_fixed_action`
+ * @funcname take_fixed_action
  *
  * @description
  * Takes a partition-level HM action: a restart is reported first (with the
@@ -652,193 +611,165 @@ pok_ret_e pok_error_thread_configure (uint32_t concurrency_control,
  * IDLE stops the partition, COLD_START and WARM_START restart it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `action` | `pok_error_action_t` | [in] The action. |
- * | `error_id` | `pok_error_id_t` | [in] The error. |
+ * @table
+ * @row{action, pok_error_action_t, [in] The action.}
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msg` | `const char *` | The error's description |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{msg, const char *, The error's description}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}: If the action is
- *   `POK_ERROR_ACTION_IGNORE`, `take_fixed_action()` shall ignore the error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}: If the action is
- *   `POK_ERROR_ACTION_WARM_START` and the partition is in `COLD_START` mode,
- *   `take_fixed_action()` shall restart the partition in `COLD_START` mode
- *   (`POK_PARTITION_MODE_INIT_COLD`).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}: If the action is
- *   `POK_ERROR_ACTION_IDLE`, `take_fixed_action()` shall stop the partition
- *   (`IDLE` mode).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}: If the action is
- *   `POK_ERROR_ACTION_COLD_START`, `take_fixed_action()` shall restart the
- *   partition in `COLD_START` mode (`POK_PARTITION_MODE_INIT_COLD`).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}: If the action is
- *   `POK_ERROR_ACTION_WARM_START` and the partition is not in `COLD_START`
- *   mode, `take_fixed_action()` shall restart the partition in `WARM_START`
- *   mode (`POK_PARTITION_MODE_INIT_WARM`).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}: If the action is
- *   `POK_ERROR_ACTION_COLD_START` or `POK_ERROR_ACTION_WARM_START`,
- *   `take_fixed_action()` shall first write on the console that the partition
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}: If the action is
+ *   @p{POK_ERROR_ACTION_IGNORE}, @p take_fixed_action() shall ignore the error.
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}: If the action is
+ *   @p{POK_ERROR_ACTION_WARM_START} and the partition is in @p{COLD_START}
+ *   mode, @p take_fixed_action() shall restart the partition in @p{COLD_START}
+ *   mode (@p{POK_PARTITION_MODE_INIT_COLD}).
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}: If the action is
+ *   @p{POK_ERROR_ACTION_IDLE}, @p take_fixed_action() shall stop the partition
+ *   (@p{IDLE} mode).
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}: If the action is
+ *   @p{POK_ERROR_ACTION_COLD_START}, @p take_fixed_action() shall restart the
+ *   partition in @p{COLD_START} mode (@p{POK_PARTITION_MODE_INIT_COLD}).
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}: If the action is
+ *   @p{POK_ERROR_ACTION_WARM_START} and the partition is not in @p{COLD_START}
+ *   mode, @p take_fixed_action() shall restart the partition in @p{WARM_START}
+ *   mode (@p{POK_PARTITION_MODE_INIT_WARM}).
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}: If the action is
+ *   @p{POK_ERROR_ACTION_COLD_START} or @p{POK_ERROR_ACTION_WARM_START},
+ *   @p take_fixed_action() shall first write on the console that the partition
  *   restarts because of the error, with the description of the error, and
  *   record a restart by health monitoring as the reason of the start.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_011}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}: If the action is none of
- *   `POK_ERROR_ACTION_IGNORE`, `POK_ERROR_ACTION_IDLE`,
- *   `POK_ERROR_ACTION_COLD_START` and `POK_ERROR_ACTION_WARM_START`,
- *   `take_fixed_action()` shall stop the module with an assertion failure.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
+ *   @traced_from{SRQ_JET_HM_011}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}: If the action is none of
+ *   @p{POK_ERROR_ACTION_IGNORE}, @p{POK_ERROR_ACTION_IDLE},
+ *   @p{POK_ERROR_ACTION_COLD_START} and @p{POK_ERROR_ACTION_WARM_START},
+ *   @p take_fixed_action() shall stop the module with an assertion failure.
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}: If `action` is
- *   `POK_ERROR_ACTION_COLD_START` or `POK_ERROR_ACTION_WARM_START`,
- *   `take_fixed_action()` shall first call `pok_cons_write()` with `"[KERNEL]
- *   Restarting partition "` and 30, with `name` of the base partition and its
- *   length (`strlen()`), with `" due to: "` and 9, with the result of
- *   `get_error_description()` for `error_id` and its length, and with `"\n"`
- *   and 1, and then set `start_condition` of the base partition to
- *   `POK_START_CONDITION_HM_PARTITION_RESTART`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}: If `action` is
- *   `POK_ERROR_ACTION_IGNORE`, `take_fixed_action()` shall return without
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}: If @p action is
+ *   @p{POK_ERROR_ACTION_COLD_START} or @p{POK_ERROR_ACTION_WARM_START},
+ *   @p take_fixed_action() shall first call @p pok_cons_write() with
+ *   @p{"[KERNEL] Restarting partition "} and 30, with @p name of the base
+ *   partition and its length (@p strlen()), with @p{" due to: "} and 9, with
+ *   the result of @p get_error_description() for @p error_id and its length,
+ *   and with @p{"\n"} and 1, and then set @p start_condition of the base
+ *   partition to @p{POK_START_CONDITION_HM_PARTITION_RESTART}.
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}: If @p action is
+ *   @p{POK_ERROR_ACTION_IGNORE}, @p take_fixed_action() shall return without
  *   writing.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}: If `action` is
- *   `POK_ERROR_ACTION_IDLE`, `take_fixed_action()` shall call
- *   `pok_partition_arinc_idle()` and then, if it returns,
- *   `pok_assertion_fail()` (`unreachable()`), without writing.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}: If `action` is
- *   `POK_ERROR_ACTION_COLD_START`, `take_fixed_action()` shall call
- *   `pok_partition_arinc_reset()` with `POK_PARTITION_MODE_INIT_COLD` and then,
- *   if it returns, `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}: If `action` is
- *   `POK_ERROR_ACTION_WARM_START` and `mode` of the current partition is
- *   `POK_PARTITION_MODE_INIT_COLD`, `take_fixed_action()` shall call
- *   `pok_partition_arinc_reset()` with `POK_PARTITION_MODE_INIT_COLD` and then,
- *   if it returns, `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}: If `action` is
- *   `POK_ERROR_ACTION_WARM_START` and `mode` of the current partition is not
- *   `POK_PARTITION_MODE_INIT_COLD`, `take_fixed_action()` shall call
- *   `pok_partition_arinc_reset()` with `POK_PARTITION_MODE_INIT_WARM` and then,
- *   if it returns, `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}: If `action` is none of
- *   `POK_ERROR_ACTION_IGNORE`, `POK_ERROR_ACTION_IDLE`,
- *   `POK_ERROR_ACTION_COLD_START` and `POK_ERROR_ACTION_WARM_START`,
- *   `take_fixed_action()` shall call `pok_assertion_fail()` (`unreachable()`)
- *   without writing.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}: If @p action is
+ *   @p{POK_ERROR_ACTION_IDLE}, @p take_fixed_action() shall call
+ *   @p pok_partition_arinc_idle() and then, if it returns,
+ *   @p pok_assertion_fail() (@p unreachable()), without writing.
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}: If @p action is
+ *   @p{POK_ERROR_ACTION_COLD_START}, @p take_fixed_action() shall call
+ *   @p pok_partition_arinc_reset() with @p{POK_PARTITION_MODE_INIT_COLD} and
+ *   then, if it returns, @p pok_assertion_fail() (@p unreachable()).
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}: If @p action is
+ *   @p{POK_ERROR_ACTION_WARM_START} and @p mode of the current partition is
+ *   @p{POK_PARTITION_MODE_INIT_COLD}, @p take_fixed_action() shall call
+ *   @p pok_partition_arinc_reset() with @p{POK_PARTITION_MODE_INIT_COLD} and
+ *   then, if it returns, @p pok_assertion_fail() (@p unreachable()).
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}: If @p action is
+ *   @p{POK_ERROR_ACTION_WARM_START} and @p mode of the current partition is not
+ *   @p{POK_PARTITION_MODE_INIT_COLD}, @p take_fixed_action() shall call
+ *   @p pok_partition_arinc_reset() with @p{POK_PARTITION_MODE_INIT_WARM} and
+ *   then, if it returns, @p pok_assertion_fail() (@p unreachable()).
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}: If @p action is none of
+ *   @p{POK_ERROR_ACTION_IGNORE}, @p{POK_ERROR_ACTION_IDLE},
+ *   @p{POK_ERROR_ACTION_COLD_START} and @p{POK_ERROR_ACTION_WARM_START},
+ *   @p take_fixed_action() shall call @p pok_assertion_fail() (@p
+ *   unreachable()) without writing.
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
  *
  * @design
- * 1. If `action` is equal to `POK_ERROR_ACTION_COLD_START` or `action` is equal
- *    to `POK_ERROR_ACTION_WARM_START`:
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}
- *    1. Set `part` to `current_partition_arinc`.
- *    2. Call `pok_cons_write()` with the arguments
- *       `"[KERNEL] Restarting partition "` and `30`.
- *    3. Call `pok_cons_write()` with the arguments `part->base_part.name` and
- *       `strlen(part->base_part.name)`.
- *    4. Call `pok_cons_write()` with the arguments `" due to: "` and `9`.
- *    5. Call `get_error_description()` with the argument `error_id`, and store
- *       the result in `msg`.
- *    6. Call `pok_cons_write()` with the arguments `msg` and `strlen(msg)`.
- *    7. Call `pok_cons_write()` with the arguments `"\n"` and `1`.
- *    8. Set `part->base_part.start_condition` to
- *       `POK_START_CONDITION_HM_PARTITION_RESTART`.
- * 2. Depending on `action`: \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02},
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03},
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04},
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05},
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06},
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
- *    1. Case `POK_ERROR_ACTION_IGNORE`:
- *       \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}
+ * 1. If @p action is equal to @p{POK_ERROR_ACTION_COLD_START} or @p action is
+ *    equal to @p{POK_ERROR_ACTION_WARM_START}:
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}
+ *    1. Set @p part to @p{current_partition_arinc}.
+ *    2. Call @p pok_cons_write() with the arguments
+ *       @p{"[KERNEL] Restarting partition "} and @p 30.
+ *    3. Call @p pok_cons_write() with the arguments @p{part->base_part.name}
+ *       and @p{strlen(part->base_part.name)}.
+ *    4. Call @p pok_cons_write() with the arguments @p{" due to: "} and @p 9.
+ *    5. Call @p get_error_description() with the argument @p error_id, and
+ *       store the result in @p msg.
+ *    6. Call @p pok_cons_write() with the arguments @p msg and @p{strlen(msg)}.
+ *    7. Call @p pok_cons_write() with the arguments @p{"\n"} and @p 1.
+ *    8. Set @p{part->base_part.start_condition} to
+ *       @p{POK_START_CONDITION_HM_PARTITION_RESTART}.
+ * 2. Depending on @p{action}: @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02},
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03},
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04},
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05},
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06},
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
+ *    1. Case @p{POK_ERROR_ACTION_IGNORE}:
+ *       @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}
  *       1. Return.
- *    2. Case `POK_ERROR_ACTION_IDLE`:
- *       \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}
- *       1. Call `pok_partition_arinc_idle()`.
- *       2. Use the macro `unreachable()`.
+ *    2. Case @p{POK_ERROR_ACTION_IDLE}:
+ *       @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03}
+ *       1. Call @p pok_partition_arinc_idle().
+ *       2. Use the macro @p unreachable().
  *       3. Leave the switch.
- *    3. Case `POK_ERROR_ACTION_COLD_START`:
- *       \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}
- *       1. Call `pok_partition_arinc_reset()` with the argument
- *          `POK_PARTITION_MODE_INIT_COLD`.
- *       2. Use the macro `unreachable()`.
+ *    3. Case @p{POK_ERROR_ACTION_COLD_START}:
+ *       @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_04}
+ *       1. Call @p pok_partition_arinc_reset() with the argument
+ *          @p{POK_PARTITION_MODE_INIT_COLD}.
+ *       2. Use the macro @p unreachable().
  *       3. Leave the switch.
- *    4. Case `POK_ERROR_ACTION_WARM_START`:
- *       \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05},
- *       \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
- *       1. If `current_partition_arinc->mode` is equal to
- *          `POK_PARTITION_MODE_INIT_COLD`:
- *          \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}
- *          1. Call `pok_partition_arinc_reset()` with the argument
- *             `POK_PARTITION_MODE_INIT_COLD`.
- *       2. Otherwise: \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
- *          1. Call `pok_partition_arinc_reset()` with the argument
- *             `POK_PARTITION_MODE_INIT_WARM`.
- *       3. Use the macro `unreachable()`.
+ *    4. Case @p{POK_ERROR_ACTION_WARM_START}:
+ *       @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05},
+ *       @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
+ *       1. If @p{current_partition_arinc->mode} is equal to
+ *          @p{POK_PARTITION_MODE_INIT_COLD}:
+ *          @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_05}
+ *          1. Call @p pok_partition_arinc_reset() with the argument
+ *             @p{POK_PARTITION_MODE_INIT_COLD}.
+ *       2. Otherwise: @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
+ *          1. Call @p pok_partition_arinc_reset() with the argument
+ *             @p{POK_PARTITION_MODE_INIT_WARM}.
+ *       3. Use the macro @p unreachable().
  *       4. Leave the switch.
- *    5. Otherwise (default): \llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
- *       1. Use the macro `unreachable()`.
+ *    5. Otherwise (default): @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
+ *       1. Use the macro @p unreachable().
  *
  * @calls
- * - `pok_cons_write()`
- * - `strlen()`
- * - `get_error_description()`
- * - `pok_partition_arinc_idle()`
- * - `pok_assertion_fail()`
- * - `pok_partition_arinc_reset()`
+ * - pok_cons_write()
+ * - strlen()
+ * - get_error_description()
+ * - pok_partition_arinc_idle()
+ * - pok_assertion_fail()
+ * - pok_partition_arinc_reset()
  */
 static void take_fixed_action(pok_error_action_t action, pok_error_id_t error_id)
 {
@@ -887,56 +818,50 @@ static void take_fixed_action(pok_error_action_t action, pok_error_id_t error_id
 }
 
 /**
- * @funcname `take_partition_action`
+ * @funcname take_partition_action
  *
  * @description
  * Takes the action of the current partition's HM table for an error in a system
  * state.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `system_state` | `pok_system_state_t` | [in] The system state. |
- * | `error_id` | `pok_error_id_t` | [in] The error. |
+ * @table
+ * @row{system_state, pok_system_state_t, [in] The system state.}
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `action` | `pok_error_action_t` | The action |
+ * @table
+ * @row{action, pok_error_action_t, The action}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}:
- *   `take_partition_action()` shall take the action of the health monitoring
+ * - @hlrid{HLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}:
+ *   @p take_partition_action() shall take the action of the health monitoring
  *   table of the current partition for an error in a system state.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *   - \srqref{SRQ_JET_CFG_006}
- *   - \srqref{SRQ_JET_CFG_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
+ *   @traced_from{SRQ_JET_HM_004, SRQ_JET_CFG_006, SRQ_JET_CFG_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}:
- *   `take_partition_action()` shall call `take_fixed_action()` with the table's
- *   action for the state and the error.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
+ * - @llrid{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}:
+ *   @p take_partition_action() shall call @p take_fixed_action() with the
+ *   table's action for the state and the error.
+ *   @traced_from{HLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
  *
  * @design
- * 1. Set `action` to `current_partition_arinc->partition_hm_table`
- *    `->actions[system_state][error_id]`.
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
- * 2. Call `take_fixed_action()` with the arguments `action` and `error_id`.
- *    \llrref{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
+ * 1. Set @p action to @p{current_partition_arinc->partition_hm_table}
+ *    @p{->actions[system_state][error_id]}.
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
+ * 2. Call @p take_fixed_action() with the arguments @p action and @p error_id.
+ *    @llrref{LLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01}
  *
  * @calls
- * - `take_fixed_action()`
+ * - take_fixed_action()
  */
 static void take_partition_action(pok_system_state_t system_state,
     pok_error_id_t error_id)
@@ -948,7 +873,7 @@ static void take_partition_action(pok_system_state_t system_state,
 }
 
 /**
- * @funcname `process_error_partition`
+ * @funcname process_error_partition
  *
  * @description
  * Handles an error at the partition level: a process-level error in user code
@@ -957,159 +882,138 @@ static void take_partition_action(pok_system_state_t system_state,
  * threads remain).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `system_state` | `pok_system_state_t` | [in] USER, ERROR_HANDLER or OS_PART. |
- * | `error_id` | `pok_error_id_t` | [in] The error. |
+ * @table
+ * @row{system_state, pok_system_state_t, [in] USER, ERROR_HANDLER or OS_PART.}
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @endtable
  *
  * @return FALSE if the error handler must handle it, TRUE if it was handled.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If an error arises in
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If an error arises in
  *   a user process, the partition selector selects the process level for it,
- *   and the partition is in `NORMAL` mode and has an error handler,
- *   `process_error_partition()` shall leave the error to the error handler and
- *   return `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
- * - \hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}: If an error arises in
+ *   and the partition is in @p{NORMAL} mode and has an error handler,
+ *   @p process_error_partition() shall leave the error to the error handler and
+ *   return @p{FALSE}.
+ *   @traced_from{SRQ_JET_HM_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}: If an error arises in
  *   the error handler or in the operating system of the partition, or in a user
  *   process while the partition selector selects the partition level for it,
- *   the partition is not in `NORMAL` mode or it has no error handler,
- *   `process_error_partition()` shall take the action of the table of the
+ *   the partition is not in @p{NORMAL} mode or it has no error handler,
+ *   @p process_error_partition() shall take the action of the table of the
  *   partition for the error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *   - \srqref{SRQ_JET_HM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
- * - \hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If, after that action,
+ *   @traced_from{SRQ_JET_HM_004, SRQ_JET_HM_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If, after that action,
  *   no process of the partition has an unrecoverable error,
- *   `process_error_partition()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
- * - \hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}: If, after that action,
+ *   @p process_error_partition() shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}: If, after that action,
  *   processes of the partition have unrecoverable errors,
- *   `process_error_partition()` shall take the action of the table of the
- *   partition for `POK_ERROR_ID_UNHANDLED_INT` again and again, without
+ *   @p process_error_partition() shall take the action of the table of the
+ *   partition for @p{POK_ERROR_ID_UNHANDLED_INT} again and again, without
  *   returning.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
- * - \hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}: If the system state of
+ *   @traced_from{SRQ_JET_HM_009}
+ *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}: If the system state of
  *   the error is none of the states of a user process, of the error handler and
- *   of the operating system of the partition, `process_error_partition()` shall
- *   stop the module with a fatal error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
+ *   of the operating system of the partition, @p process_error_partition()
+ *   shall stop the module with a fatal error.
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If `system_state` is
- *   `POK_SYSTEM_STATE_USER` and, with `POK_NEEDS_ERROR_HANDLING`,
- *   `pok_error_level_select()` returns true for `partition_hm_selector` of the
- *   partition, `system_state` and `error_id`, `mode` is
- *   `POK_PARTITION_MODE_NORMAL` and `thread_error` is not NULL,
- *   `process_error_partition()` shall return `FALSE` without calling
- *   `take_partition_action()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
- * - \llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}: If `system_state` is
- *   none of `POK_SYSTEM_STATE_USER`, `POK_SYSTEM_STATE_ERROR_HANDLER` (with
- *   `POK_NEEDS_ERROR_HANDLING`) and `POK_SYSTEM_STATE_OS_PART`,
- *   `process_error_partition()` shall call `pok_fatal()` with `"Unexpected
- *   partition state while error"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
- * - \llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If `system_state` is
- *   `POK_SYSTEM_STATE_USER` and `pok_error_level_select()` returns false, or
- *   `mode` is not `POK_PARTITION_MODE_NORMAL`, or `thread_error` is NULL, or if
- *   `system_state` is `POK_SYSTEM_STATE_ERROR_HANDLER` or
- *   `POK_SYSTEM_STATE_OS_PART`, `process_error_partition()` shall call
- *   `take_partition_action()` once with `system_state` and `error_id`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
- * - \llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}: If
- *   `nthreads_unrecoverable` of the partition is then not 0,
- *   `process_error_partition()` shall set it to 0 and call
- *   `take_partition_action()` with `POK_SYSTEM_STATE_OS_PART` and
- *   `POK_ERROR_ID_UNHANDLED_INT` again and again, without returning.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
- * - \llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}: If
- *   `nthreads_unrecoverable` of the partition is then 0,
- *   `process_error_partition()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If @p system_state is
+ *   @p{POK_SYSTEM_STATE_USER} and, with @p{POK_NEEDS_ERROR_HANDLING},
+ *   @p pok_error_level_select() returns true for @p partition_hm_selector of
+ *   the partition, @p system_state and @p error_id, @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL} and @p thread_error is not NULL,
+ *   @p process_error_partition() shall return @p{FALSE} without calling
+ *   @p take_partition_action().
+ *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}: If @p system_state is
+ *   none of @p{POK_SYSTEM_STATE_USER}, @p{POK_SYSTEM_STATE_ERROR_HANDLER} (with
+ *   @p{POK_NEEDS_ERROR_HANDLING}) and @p{POK_SYSTEM_STATE_OS_PART},
+ *   @p process_error_partition() shall call @p pok_fatal() with
+ *   @p{"Unexpected partition state while error"}.
+ *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If @p system_state is
+ *   @p{POK_SYSTEM_STATE_USER} and @p pok_error_level_select() returns false, or
+ *   @p mode is not @p{POK_PARTITION_MODE_NORMAL}, or @p thread_error is NULL,
+ *   or if @p system_state is @p{POK_SYSTEM_STATE_ERROR_HANDLER} or
+ *   @p{POK_SYSTEM_STATE_OS_PART}, @p process_error_partition() shall call
+ *   @p take_partition_action() once with @p system_state and @p error_id.
+ *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}: If
+ *   @p nthreads_unrecoverable of the partition is then not 0,
+ *   @p process_error_partition() shall set it to 0 and call
+ *   @p take_partition_action() with @p{POK_SYSTEM_STATE_OS_PART} and
+ *   @p{POK_ERROR_ID_UNHANDLED_INT} again and again, without returning.
+ *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}: If
+ *   @p nthreads_unrecoverable of the partition is then 0,
+ *   @p process_error_partition() shall return @p{TRUE}.
+ *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03},
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04},
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
- * 2. Depending on `system_state`:
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02},
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
- *    1. Case `POK_SYSTEM_STATE_USER`:
- *       \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
- *       \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
- *       1. If
- *          `pok_error_level_select(part->partition_hm_selector, system_state,`
- *          `error_id) && (part->mode == POK_PARTITION_MODE_NORMAL) &&`
- *          `(part->thread_error != NULL)` holds:
- *          \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
- *          1. Return `FALSE`.
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
+ * 2. Depending on @p{system_state}:
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ *    1. Case @p{POK_SYSTEM_STATE_USER}:
+ *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
+ *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ *       1. If @p{pok_error_level_select(part->partition_hm_selector,
+ *          system_state,}
+ *          @p{error_id) && (part->mode == POK_PARTITION_MODE_NORMAL) &&}
+ *          @p{(part->thread_error != NULL)} holds:
+ *          @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
+ *          1. Return @p{FALSE}.
  *       2. Leave the switch.
- *    2. Case `POK_SYSTEM_STATE_ERROR_HANDLER`:
- *       \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ *    2. Case @p{POK_SYSTEM_STATE_ERROR_HANDLER}:
+ *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
  *       1. Leave the switch.
- *    3. Case `POK_SYSTEM_STATE_OS_PART`:
- *       \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ *    3. Case @p{POK_SYSTEM_STATE_OS_PART}:
+ *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
  *       1. Leave the switch.
  *    4. Otherwise (default):
- *       \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
- *       1. Call `pok_fatal()` with the argument
- *          `"Unexpected partition state while error"`.
- * 3. Call `take_partition_action()` with the arguments `system_state` and
- *    `error_id`. \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
- * 4. If `part->nthreads_unrecoverable` is not equal to `0U`:
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04},
- *    \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
- *    1. Set `part->nthreads_unrecoverable` to `0`.
- *       \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
- *    2. While `true` is true:
- *       \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
- *       1. Call `take_partition_action()` with the arguments
- *          `POK_SYSTEM_STATE_OS_PART` and `POK_ERROR_ID_UNHANDLED_INT`.
- * 5. Return `TRUE`. \llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
+ *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
+ *       1. Call @p pok_fatal() with the argument
+ *          @p{"Unexpected partition state while error"}.
+ * 3. Call @p take_partition_action() with the arguments @p system_state and
+ *    @p error_id. @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ * 4. If @p{part->nthreads_unrecoverable} is not equal to @p{0U}:
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
+ *    1. Set @p{part->nthreads_unrecoverable} to @p 0.
+ *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
+ *    2. While @p true is true:
+ *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
+ *       1. Call @p take_partition_action() with the arguments
+ *          @p{POK_SYSTEM_STATE_OS_PART} and @p{POK_ERROR_ID_UNHANDLED_INT}.
+ * 5. Return @p{TRUE}. @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
  *
  * @calls
- * - `pok_error_level_select()`
- * - `pok_fatal()`
- * - `take_partition_action()`
+ * - pok_error_level_select()
+ * - pok_fatal()
+ * - take_partition_action()
  */
 static pok_bool_t process_error_partition(pok_system_state_t system_state,
     pok_error_id_t error_id)
@@ -1153,46 +1057,43 @@ static pok_bool_t process_error_partition(pok_system_state_t system_state,
 }
 
 /**
- * @funcname `thread_set_unrecoverable`
+ * @funcname thread_set_unrecoverable
  *
  * @description
  * Marks a thread as having an unrecoverable error, and counts it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}:
- *   `thread_set_unrecoverable()` shall mark a process as having an error that
+ * - @hlrid{HLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}:
+ *   @p thread_set_unrecoverable() shall mark a process as having an error that
  *   the error handler cannot recover, once.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}
+ *   @traced_from{SRQ_JET_HM_009}
+ *   @traces_to{LLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}: If and only if
- *   `is_unrecoverable` of `thread` is false, `thread_set_unrecoverable()` shall
- *   set it to `TRUE` and increment `nthreads_unrecoverable` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}
+ * - @llrid{LLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}: If and only if
+ *   @p is_unrecoverable of @p thread is false, @p thread_set_unrecoverable()
+ *   shall set it to @p{TRUE} and increment @p nthreads_unrecoverable of the
+ *   partition.
+ *   @traced_from{HLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}
  *
  * @design
- * 1. If `thread->is_unrecoverable` is false:
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}
- *    1. Set `thread->is_unrecoverable` to `TRUE`.
- *    2. Increment `current_partition_arinc->nthreads_unrecoverable`.
+ * 1. If @p{thread->is_unrecoverable} is false:
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_SET_UNRECOVERABLE_01}
+ *    1. Set @p{thread->is_unrecoverable} to @p{TRUE}.
+ *    2. Increment @p{current_partition_arinc->nthreads_unrecoverable}.
  *
  * @calls
  * None.
@@ -1209,69 +1110,61 @@ static void thread_set_unrecoverable(pok_thread_t* thread)
 #ifdef POK_NEEDS_ERROR_HANDLING
 
 /**
- * @funcname `thread_add_error_bit`
+ * @funcname thread_add_error_bit
  *
  * @description
  * Adds an error of a thread for the error handler: sets its bit and puts the
  * thread in the partition's error list (the error handler then runs).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
- * | `bit` | `pok_thread_error_bits_t` | [in] The error bit (not set yet). |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @row{bit, pok_thread_error_bits_t, [in] The error bit (not set yet).}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}: `thread_add_error_bit()`
+ * - @hlrid{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}: @p thread_add_error_bit()
  *   shall record an error of a process in the error bits of the process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}
- * - \hlrid{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}: `thread_add_error_bit()`
+ *   @traced_from{SRQ_JET_HM_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}: @p thread_add_error_bit()
  *   shall add a process without recorded errors to the processes that the error
  *   handler handles, and make the partition schedule again.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}
+ *   @traced_from{SRQ_JET_HM_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}: `thread_add_error_bit()`
- *   shall set `bit` in `error_bits` of `thread`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}
- * - \llrid{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}: If and only if
- *   `list_empty()` returns true for `error_elem` of `thread`,
- *   `thread_add_error_bit()` shall add it at the end of `error_list` of the
- *   partition with `list_add_tail()` and call `pok_sched_local_invalidate()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}
+ * - @llrid{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}: @p thread_add_error_bit()
+ *   shall set @p bit in @p error_bits of @p thread.
+ *   @traced_from{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}
+ * - @llrid{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}: If and only if
+ *   @p list_empty() returns true for @p error_elem of @p thread,
+ *   @p thread_add_error_bit() shall add it at the end of @p error_list of the
+ *   partition with @p list_add_tail() and call @p pok_sched_local_invalidate().
+ *   @traced_from{HLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}
  *
  * @design
- * 1. Set the bits `bit` in `thread->error_bits`.
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}
- * 2. If `list_empty(&thread->error_elem)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}
- *    1. Call `list_add_tail()` with the arguments the address of
- *       `thread->error_elem` and the address of
- *       `current_partition_arinc->error_list`.
- *    2. Call `pok_sched_local_invalidate()`.
+ * 1. Set the bits @p bit in @p{thread->error_bits}.
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_01}
+ * 2. If @p{list_empty(&thread->error_elem)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_ADD_ERROR_BIT_02}
+ *    1. Call @p list_add_tail() with the arguments the address of
+ *       @p{thread->error_elem} and the address of
+ *       @p{current_partition_arinc->error_list}.
+ *    2. Call @p pok_sched_local_invalidate().
  *
  * @calls
- * - `list_empty()`
- * - `list_add_tail()`
- * - `pok_sched_local_invalidate()`
+ * - list_empty()
+ * - list_add_tail()
+ * - pok_sched_local_invalidate()
  */
 static void thread_add_error_bit(pok_thread_t* thread,
     pok_thread_error_bits_t bit)
@@ -1288,17 +1181,17 @@ static void thread_add_error_bit(pok_thread_t* thread,
 }
 
 /**
- * @funcname `thread_clear_error_bit`
+ * @funcname thread_clear_error_bit
  *
  * @description
  * Clears an error bit of a thread; without errors left it leaves the error
  * list.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
- * | `bit` | `pok_thread_error_bits_t` | [in] The error bit (set). |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @row{bit, pok_thread_error_bits_t, [in] The error bit (set).}
+ * @endtable
  *
  * @globals
  * None.
@@ -1307,38 +1200,33 @@ static void thread_add_error_bit(pok_thread_t* thread,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}:
- *   `thread_clear_error_bit()` shall remove an error of a process that the
+ * - @hlrid{HLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}:
+ *   @p thread_clear_error_bit() shall remove an error of a process that the
  *   error handler took, and take the process out of the list when it has no
  *   error left.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}
- *   - \llrref{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_02}
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01,
+ *     LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}:
- *   `thread_clear_error_bit()` shall subtract `bit` from `error_bits` of
- *   `thread`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}
- * - \llrid{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_02}: If and only if
- *   `error_bits` is then 0, `thread_clear_error_bit()` shall call
- *   `list_del_init()` for `error_elem` of `thread`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}
+ * - @llrid{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}:
+ *   @p thread_clear_error_bit() shall subtract @p bit from @p error_bits of
+ *   @p thread.
+ *   @traced_from{HLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}
+ * - @llrid{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_02}: If and only if
+ *   @p error_bits is then 0, @p thread_clear_error_bit() shall call
+ *   @p list_del_init() for @p error_elem of @p thread.
+ *   @traced_from{HLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}
  *
  * @design
- * 1. Subtract `bit` from `thread->error_bits`.
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}
- * 2. If `thread->error_bits` is equal to `0U`:
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_02}
- *    1. Call `list_del_init()` with the address of `thread->error_elem`.
+ * 1. Subtract @p bit from @p{thread->error_bits}.
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_01}
+ * 2. If @p{thread->error_bits} is equal to @p{0U}:
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_CLEAR_ERROR_BIT_02}
+ *    1. Call @p list_del_init() with the address of @p{thread->error_elem}.
  *
  * @calls
- * - `list_del_init()`
+ * - list_del_init()
  */
 static void thread_clear_error_bit(pok_thread_t* thread,
     pok_thread_error_bits_t bit)
@@ -1356,57 +1244,52 @@ static void thread_clear_error_bit(pok_thread_t* thread,
 
 
 /**
- * @funcname `thread_emit_sync_error`
+ * @funcname thread_emit_sync_error
  *
  * @description
  * Reports a synchronous error of a thread to the error handler, with the failed
  * address.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
- * | `error_id` | `pok_error_id_t` | [in] The error. |
- * | `failed_addr` | `void * JET_USER` | [in] The faulting address, or NULL. |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @row{failed_addr, void * JET_USER, [in] The faulting address, or NULL.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}:
- *   `thread_emit_sync_error()` shall record a synchronous error of a process
+ * - @hlrid{HLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}:
+ *   @p thread_emit_sync_error() shall record a synchronous error of a process
  *   with the failed address for the error handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_005}
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
+ *   @traced_from{SRQ_JET_HM_005, SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}:
- *   `thread_emit_sync_error()` shall store the error ID and the address in the
- *   partition and set `POK_THREAD_ERROR_BIT_SYNC` with
- *   `thread_add_error_bit()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}:
+ *   @p thread_emit_sync_error() shall store the error ID and the address in the
+ *   partition and set @p{POK_THREAD_ERROR_BIT_SYNC} with
+ *   @p thread_add_error_bit().
+ *   @traced_from{HLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
  *
  * @design
- * 1. Set `current_partition_arinc->sync_error` to `error_id`.
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
- * 2. Set `current_partition_arinc->sync_error_failed_addr` to `failed_addr`.
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
- * 3. Call `thread_add_error_bit()` with the arguments `thread` and
- *    `POK_THREAD_ERROR_BIT_SYNC`.
- *    \llrref{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
+ * 1. Set @p{current_partition_arinc->sync_error} to @p error_id.
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
+ * 2. Set @p{current_partition_arinc->sync_error_failed_addr} to @p failed_addr.
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
+ * 3. Call @p thread_add_error_bit() with the arguments @p thread and
+ *    @p{POK_THREAD_ERROR_BIT_SYNC}.
+ *    @llrref{LLRQ_ERROR_ARINC_THREAD_EMIT_SYNC_ERROR_01}
  *
  * @calls
- * - `thread_add_error_bit()`
+ * - thread_add_error_bit()
  */
 static void thread_emit_sync_error(pok_thread_t* thread,
     pok_error_id_t error_id, void* JET_USER failed_addr)
@@ -1420,7 +1303,7 @@ static void thread_emit_sync_error(pok_thread_t* thread,
 #endif /* POK_NEEDS_ERROR_HANDLING */
 
 /**
- * @funcname `pok_partition_arinc_process_error`
+ * @funcname pok_partition_arinc_process_error
  *
  * @description
  * The error processing operation of ARINC 653 partitions: handles the error at
@@ -1428,73 +1311,69 @@ static void thread_emit_sync_error(pok_thread_t* thread,
  * error of the current thread.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `partition_state` | `pok_system_state_t` | [in] The system state. |
- * | `error_id` | `pok_error_id_t` | [in] The error. |
- * | `preempt_local_disabled_old` | `pok_bool_t` | [in] Whether local preemption was disabled (not used). |
- * | `failed_address` | `void *` | [in] The faulting address, if any. |
+ * @table
+ * @row{partition_state, pok_system_state_t, [in] The system state.}
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @row{preempt_local_disabled_old, pok_bool_t, [in] Whether local preemption
+ *   was disabled (not used).}
+ * @row{failed_address, void *, [in] The faulting address, if any.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}:
- *   `pok_partition_arinc_process_error()` shall handle an error of an ARINC 653
- *   partition: at the partition level, or as a synchronous error of the current
- *   process for the error handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *   - \srqref{SRQ_JET_HM_005}
- *   - \srqref{SRQ_JET_HM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}:
+ *   @p pok_partition_arinc_process_error() shall handle an error of an ARINC
+ *   653 partition: at the partition level, or as a synchronous error of the
+ *   current process for the error handler.
+ *   @traced_from{SRQ_JET_HM_004, SRQ_JET_HM_005, SRQ_JET_HM_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01,
+ *     LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}: If
- *   `process_error_partition()` returns true for `partition_state` and
- *   `error_id`, `pok_partition_arinc_process_error()` shall return without
- *   calling `thread_emit_sync_error()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}: If
- *   `process_error_partition()` returns false,
- *   `pok_partition_arinc_process_error()` shall call, with
- *   `POK_NEEDS_ERROR_HANDLING`, `pok_preemption_local_disable()`, then
- *   `thread_emit_sync_error()` with `thread_current` of the partition,
- *   `error_id` and `failed_address`, and then `pok_preemption_local_enable()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}: If
+ *   @p process_error_partition() returns true for @p partition_state and
+ *   @p error_id, @p pok_partition_arinc_process_error() shall return without
+ *   calling @p thread_emit_sync_error().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}: If
+ *   @p process_error_partition() returns false,
+ *   @p pok_partition_arinc_process_error() shall call, with
+ *   @p{POK_NEEDS_ERROR_HANDLING}, @p pok_preemption_local_disable(), then
+ *   @p thread_emit_sync_error() with @p thread_current of the partition,
+ *   @p error_id and @p failed_address, and then
+ *   @p pok_preemption_local_enable().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
- * 2. If `process_error_partition(partition_state, error_id)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
+ * 2. If @p{process_error_partition(partition_state, error_id)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
  *    1. Return.
- * 3. Call `pok_preemption_local_disable()`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
- * 4. Call `thread_emit_sync_error()` with the arguments `part->thread_current`,
- *    `error_id` and `(JET_USER void*)failed_address`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
- * 5. Call `pok_preemption_local_enable()`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
+ * 3. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
+ * 4. Call @p thread_emit_sync_error() with the arguments
+ *    @p{part->thread_current}, @p error_id and
+ *    @p{(JET_USER void*)failed_address}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
+ * 5. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_ERROR_ARINC_POK_PARTITION_ARINC_PROCESS_ERROR_02}
  *
  * @calls
- * - `process_error_partition()`
- * - `pok_preemption_local_disable()`
- * - `thread_emit_sync_error()`
- * - `pok_preemption_local_enable()`
+ * - process_error_partition()
+ * - pok_preemption_local_disable()
+ * - thread_emit_sync_error()
+ * - pok_preemption_local_enable()
  */
 void pok_partition_arinc_process_error(
     pok_system_state_t partition_state,
@@ -1528,16 +1407,16 @@ void pok_partition_arinc_process_error(
 }
 
 /**
- * @funcname `pok_thread_emit_deadline_missed`
+ * @funcname pok_thread_emit_deadline_missed
  *
  * @description
  * Reports a missed deadline of a thread: handled at the partition level, or by
  * the error handler.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1546,46 +1425,39 @@ void pok_partition_arinc_process_error(
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}:
- *   `pok_thread_emit_deadline_missed()` shall report that a process missed its
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}:
+ *   @p pok_thread_emit_deadline_missed() shall report that a process missed its
  *   deadline, at the partition level or to the error handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_012}
- *   - \srqref{SRQ_JET_HM_005}
- *   - \srqref{SRQ_JET_HM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}
+ *   @traced_from{SRQ_JET_THR_012, SRQ_JET_HM_005, SRQ_JET_HM_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01,
+ *     LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}: If
- *   `process_error_partition()` returns true for `POK_SYSTEM_STATE_USER` and
- *   `POK_ERROR_ID_DEADLINE_MISSED`, `pok_thread_emit_deadline_missed()` shall
- *   return without calling `thread_add_error_bit()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}: If
- *   `process_error_partition()` returns false,
- *   `pok_thread_emit_deadline_missed()` shall call `thread_add_error_bit()`
- *   with `thread` and `POK_THREAD_ERROR_BIT_DEADLINE` (with
- *   `POK_NEEDS_ERROR_HANDLING`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}: If
+ *   @p process_error_partition() returns true for @p{POK_SYSTEM_STATE_USER} and
+ *   @p{POK_ERROR_ID_DEADLINE_MISSED}, @p pok_thread_emit_deadline_missed()
+ *   shall return without calling @p thread_add_error_bit().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}: If
+ *   @p process_error_partition() returns false,
+ *   @p pok_thread_emit_deadline_missed() shall call @p thread_add_error_bit()
+ *   with @p thread and @p{POK_THREAD_ERROR_BIT_DEADLINE} (with
+ *   @p{POK_NEEDS_ERROR_HANDLING}).
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}
  *
  * @design
- * 1. If `process_error_partition(POK_SYSTEM_STATE_USER,`
- *    `POK_ERROR_ID_DEADLINE_MISSED)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}
+ * 1. If @p{process_error_partition(POK_SYSTEM_STATE_USER,}
+ *    @p{POK_ERROR_ID_DEADLINE_MISSED)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}
  *    1. Return.
- * 2. Call `thread_add_error_bit()` with the arguments `thread` and
- *    `POK_THREAD_ERROR_BIT_DEADLINE`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}
+ * 2. Call @p thread_add_error_bit() with the arguments @p thread and
+ *    @p{POK_THREAD_ERROR_BIT_DEADLINE}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}
  *
  * @calls
- * - `process_error_partition()`
- * - `thread_add_error_bit()`
+ * - process_error_partition()
+ * - thread_add_error_bit()
  */
 void pok_thread_emit_deadline_missed(pok_thread_t* thread)
 {
@@ -1602,16 +1474,16 @@ void pok_thread_emit_deadline_missed(pok_thread_t* thread)
 }
 
 /**
- * @funcname `pok_thread_emit_deadline_oor`
+ * @funcname pok_thread_emit_deadline_oor
  *
  * @description
  * Reports a deadline out of range of a thread (an unrecoverable illegal
  * request): handled at the partition level, or by the error handler.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1620,55 +1492,48 @@ void pok_thread_emit_deadline_missed(pok_thread_t* thread)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}:
- *   `pok_thread_emit_deadline_oor()` shall report a deadline of a process out
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}:
+ *   @p pok_thread_emit_deadline_oor() shall report a deadline of a process out
  *   of range as an unrecoverable illegal request, at the partition level or to
  *   the error handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_005}
- *   - \srqref{SRQ_JET_HM_012}
- *   - \srqref{SRQ_JET_HM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_02}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}
+ *   @traced_from{SRQ_JET_HM_005, SRQ_JET_HM_012, SRQ_JET_HM_009}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01,
+ *     LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_02,
+ *     LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}:
- *   `pok_thread_emit_deadline_oor()` shall first call
- *   `thread_set_unrecoverable()` with `thread`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_02}: If
- *   `process_error_partition()` returns true for `POK_SYSTEM_STATE_USER` and
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`, `pok_thread_emit_deadline_oor()` shall
- *   return without calling `thread_add_error_bit()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}: If
- *   `process_error_partition()` returns false, `pok_thread_emit_deadline_oor()`
- *   shall call `thread_add_error_bit()` with `thread` and
- *   `POK_THREAD_ERROR_BIT_DEADLINE_OOR` (with `POK_NEEDS_ERROR_HANDLING`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}:
+ *   @p pok_thread_emit_deadline_oor() shall first call
+ *   @p thread_set_unrecoverable() with @p thread.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_02}: If
+ *   @p process_error_partition() returns true for @p{POK_SYSTEM_STATE_USER} and
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST}, @p pok_thread_emit_deadline_oor() shall
+ *   return without calling @p thread_add_error_bit().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}: If
+ *   @p process_error_partition() returns false,
+ *   @p pok_thread_emit_deadline_oor() shall call @p thread_add_error_bit() with
+ *   @p thread and @p{POK_THREAD_ERROR_BIT_DEADLINE_OOR} (with
+ *   @p{POK_NEEDS_ERROR_HANDLING}).
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
  *
  * @design
- * 1. Call `thread_set_unrecoverable()` with the argument `thread`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
- * 2. If `process_error_partition(POK_SYSTEM_STATE_USER,`
- *    `POK_ERROR_ID_ILLEGAL_REQUEST)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}
+ * 1. Call @p thread_set_unrecoverable() with the argument @p thread.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}
+ * 2. If @p{process_error_partition(POK_SYSTEM_STATE_USER,}
+ *    @p{POK_ERROR_ID_ILLEGAL_REQUEST)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}
  *    1. Return.
- * 3. Call `thread_add_error_bit()` with the arguments `thread` and
- *    `POK_THREAD_ERROR_BIT_DEADLINE_OOR`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}
+ * 3. Call @p thread_add_error_bit() with the arguments @p thread and
+ *    @p{POK_THREAD_ERROR_BIT_DEADLINE_OOR}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_03}
  *
  * @calls
- * - `thread_set_unrecoverable()`
- * - `process_error_partition()`
- * - `thread_add_error_bit()`
+ * - thread_set_unrecoverable()
+ * - process_error_partition()
+ * - thread_add_error_bit()
  */
 void pok_thread_emit_deadline_oor(pok_thread_t* thread)
 {
@@ -1687,7 +1552,7 @@ void pok_thread_emit_deadline_oor(pok_thread_t* thread)
 }
 
 /**
- * @funcname `pok_thread_emit_os_error`
+ * @funcname pok_thread_emit_os_error
  *
  * @description
  * Reports data that the partition gave the kernel and that a check of the
@@ -1696,130 +1561,110 @@ void pok_thread_emit_deadline_oor(pok_thread_t* thread)
  * by the error handler. Called with or without local preemption disabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `local_enabled` | `pok_bool_t` | Whether local preemption was enabled |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `state` | `pok_system_state_t` | The system state of the error |
+ * @table
+ * @row{local_enabled, pok_bool_t, Whether local preemption was enabled}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{state, pok_system_state_t, The system state of the error}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}: If the process is the
- *   error handler of its partition, `pok_thread_emit_os_error()` shall report
- *   the error `POK_ERROR_ID_ILLEGAL_REQUEST` to the error processing of the
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}: If the process is the
+ *   error handler of its partition, @p pok_thread_emit_os_error() shall report
+ *   the error @p{POK_ERROR_ID_ILLEGAL_REQUEST} to the error processing of the
  *   partition in the state of the error handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_001}
- *   - \srqref{SRQ_JET_HM_005}
- *   - \srqref{SRQ_JET_HM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}: If the process is not
- *   the error handler of its partition, `pok_thread_emit_os_error()` shall
- *   report the error `POK_ERROR_ID_ILLEGAL_REQUEST` to the error processing of
- *   the partition in the state of a user process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_001}
- *   - \srqref{SRQ_JET_HM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}: If the error
+ *   @traced_from{SRQ_JET_HM_001, SRQ_JET_HM_005, SRQ_JET_HM_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01,
+ *     LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}: If the process is not
+ *   the error handler of its partition, @p pok_thread_emit_os_error() shall
+ *   report the error @p{POK_ERROR_ID_ILLEGAL_REQUEST} to the error processing
+ *   of the partition in the state of a user process.
+ *   @traced_from{SRQ_JET_HM_001, SRQ_JET_HM_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01,
+ *     LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}: If the error
  *   processing of the partition leaves the error to the error handler,
- *   `pok_thread_emit_os_error()` shall give it to the error handler as an error
- *   of the process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}: If the error
- *   processing of the partition handles the error, `pok_thread_emit_os_error()`
- *   shall not give it to the error handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_05}
+ *   @p pok_thread_emit_os_error() shall give it to the error handler as an
+ *   error of the process.
+ *   @traced_from{SRQ_JET_HM_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}: If the error
+ *   processing of the partition handles the error,
+ *   @p pok_thread_emit_os_error() shall not give it to the error handler.
+ *   @traced_from{SRQ_JET_HM_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_05}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}: If and only if
- *   `preempt_local_disabled` of the current partition is false,
- *   `pok_thread_emit_os_error()` shall call `pok_preemption_local_disable()`
- *   once before it processes the error and `pok_preemption_local_enable()`
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}: If and only if
+ *   @p preempt_local_disabled of the current partition is false,
+ *   @p pok_thread_emit_os_error() shall call @p pok_preemption_local_disable()
+ *   once before it processes the error and @p pok_preemption_local_enable()
  *   once after.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}: If `thread` is
- *   `thread_error` of the partition, `pok_thread_emit_os_error()` shall call
- *   `process_error_partition()` once with `POK_SYSTEM_STATE_ERROR_HANDLER` and
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}: If `thread` is not
- *   `thread_error` of the partition, `pok_thread_emit_os_error()` shall call
- *   `process_error_partition()` once with `POK_SYSTEM_STATE_USER` and
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}: If
- *   `process_error_partition()` returns false, `pok_thread_emit_os_error()`
- *   shall call `thread_emit_sync_error()` once with `thread`,
- *   `POK_ERROR_ID_ILLEGAL_REQUEST` and NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
- * - \llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_05}: If
- *   `process_error_partition()` returns true, `pok_thread_emit_os_error()`
- *   shall not call `thread_emit_sync_error()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01,
+ *     HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}: If @p thread is
+ *   @p thread_error of the partition, @p pok_thread_emit_os_error() shall call
+ *   @p process_error_partition() once with @p{POK_SYSTEM_STATE_ERROR_HANDLER}
+ *   and @p{POK_ERROR_ID_ILLEGAL_REQUEST}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}: If @p thread is not
+ *   @p thread_error of the partition, @p pok_thread_emit_os_error() shall call
+ *   @p process_error_partition() once with @p{POK_SYSTEM_STATE_USER} and
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}: If
+ *   @p process_error_partition() returns false, @p pok_thread_emit_os_error()
+ *   shall call @p thread_emit_sync_error() once with @p thread,
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} and NULL.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_05}: If
+ *   @p process_error_partition() returns true, @p pok_thread_emit_os_error()
+ *   shall not call @p thread_emit_sync_error().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
- * 2. Set `local_enabled` to `!part->base_part.preempt_local_disabled`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
- * 3. Set `state` to `POK_SYSTEM_STATE_USER`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
- * 4. If `local_enabled` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
- *    1. Call `pok_preemption_local_disable()`.
- * 5. If `thread` is equal to `part->thread_error`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
- *    1. Set `state` to `POK_SYSTEM_STATE_ERROR_HANDLER`.
- * 6. If `process_error_partition(state, POK_ERROR_ID_ILLEGAL_REQUEST)` is
- *    false: \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04},
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_05}
- *    1. Call `thread_emit_sync_error()` with the arguments `thread`,
- *       `POK_ERROR_ID_ILLEGAL_REQUEST` and `NULL`.
- *       \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}
- * 7. If `local_enabled` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
- *    1. Call `pok_preemption_local_enable()`.
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
+ * 2. Set @p local_enabled to @p{!part->base_part.preempt_local_disabled}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
+ * 3. Set @p state to @p{POK_SYSTEM_STATE_USER}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
+ * 4. If @p local_enabled is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
+ *    1. Call @p pok_preemption_local_disable().
+ * 5. If @p thread is equal to @p{part->thread_error}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03}
+ *    1. Set @p state to @p{POK_SYSTEM_STATE_ERROR_HANDLER}.
+ * 6. If @p{process_error_partition(state, POK_ERROR_ID_ILLEGAL_REQUEST)} is
+ *    false: @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_05}
+ *    1. Call @p thread_emit_sync_error() with the arguments @p thread,
+ *       @p{POK_ERROR_ID_ILLEGAL_REQUEST} and @p NULL.
+ *       @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_04}
+ * 7. If @p local_enabled is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_OS_ERROR_01}
+ *    1. Call @p pok_preemption_local_enable().
  *
  * @calls
- * - `pok_preemption_local_disable()`
- * - `process_error_partition()`
- * - `thread_emit_sync_error()`
- * - `pok_preemption_local_enable()`
+ * - pok_preemption_local_disable()
+ * - process_error_partition()
+ * - thread_emit_sync_error()
+ * - pok_preemption_local_enable()
  */
 void pok_thread_emit_os_error(pok_thread_t* thread)
 {
@@ -1851,181 +1696,160 @@ void pok_thread_emit_os_error(pok_thread_t* thread)
 
 #ifdef POK_NEEDS_ERROR_HANDLING
 /**
- * @funcname `pok_error_raise_application_error`
+ * @funcname pok_error_raise_application_error
  *
  * @description
  * Raises an application error with a message (RAISE_APPLICATION_ERROR): handled
  * at the partition level, or by the error handler, which gets the message.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msg` | `const char * JET_USER` | [in] Partition address of the message. |
- * | `msg_size` | `size_t` | [in] The message's size. |
+ * @table
+ * @row{msg, const char * JET_USER, [in] Partition address of the message.}
+ * @row{msg_size, size_t, [in] The message's size.}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_EINVAL for a message too long;
  *         POK_ERRNO_EFAULT for a bad address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k_msg` | `const char *` | Kernel address of the message, or "" |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `partition_state` | `pok_system_state_t` | ERROR_HANDLER in the error handler, USER otherwise |
- * | `thread` | `pok_thread_t *` | The current thread |
+ * @table
+ * @row{k_msg, const char *, Kernel address of the message, or ""}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{partition_state, pok_system_state_t, ERROR_HANDLER in the error handler,
+ *   USER otherwise}
+ * @row{thread, pok_thread_t *, The current thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}: If
- *   `msg_size` is at most `POK_ERROR_MAX_MSG_SIZE` and the partition may read
- *   `msg_size` bytes at `msg`, `pok_error_raise_application_error()` shall
- *   report the error `POK_ERROR_ID_APPLICATION_ERROR` of the current process to
- *   the error processing of the partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_008}
- *   - \srqref{SRQ_JET_HM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}: If the error
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}: If
+ *   @p msg_size is at most @p{POK_ERROR_MAX_MSG_SIZE} and the partition may
+ *   read @p msg_size bytes at @p msg, @p pok_error_raise_application_error()
+ *   shall report the error @p{POK_ERROR_ID_APPLICATION_ERROR} of the current
+ *   process to the error processing of the partition.
+ *   @traced_from{SRQ_JET_HM_008, SRQ_JET_HM_012}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03,
+ *     LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}: If the error
  *   processing of the partition leaves the application error to the error
- *   handler, `pok_error_raise_application_error()` shall give it to the error
- *   handler with the message and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_008}
- *   - \srqref{SRQ_JET_HM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}: If
- *   `msg_size` is greater than `POK_ERROR_MAX_MSG_SIZE`,
- *   `pok_error_raise_application_error()` shall return `POK_ERRNO_EINVAL`
+ *   handler, @p pok_error_raise_application_error() shall give it to the error
+ *   handler with the message and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_HM_008, SRQ_JET_HM_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}: If
+ *   @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE},
+ *   @p pok_error_raise_application_error() shall return @p{POK_ERRNO_EINVAL}
  *   without raising an error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}: If the error
+ *   @traced_from{SRQ_JET_SYS_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}: If the error
  *   processing of the partition handles the application error,
- *   `pok_error_raise_application_error()` shall return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}: If
- *   `msg_size` is from 1 to `POK_ERROR_MAX_MSG_SIZE` and the partition may not
- *   read `msg_size` bytes at `msg`, `pok_error_raise_application_error()` shall
- *   return `POK_ERRNO_EFAULT` without raising an error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_MEM_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}
+ *   @p pok_error_raise_application_error() shall return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_HM_008}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}: If
+ *   @p msg_size is from 1 to @p{POK_ERROR_MAX_MSG_SIZE} and the partition may
+ *   not read @p msg_size bytes at @p msg,
+ *   @p pok_error_raise_application_error() shall return @p{POK_ERRNO_EFAULT}
+ *   without raising an error.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}: If
- *   `msg_size` is greater than `POK_ERROR_MAX_MSG_SIZE`,
- *   `pok_error_raise_application_error()` shall return `POK_ERRNO_EINVAL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}: If
- *   `msg_size` is greater than 0 and not greater than `POK_ERROR_MAX_MSG_SIZE`
- *   and `jet_user_to_kernel_ro()` returns NULL for `msg` and `msg_size`,
- *   `pok_error_raise_application_error()` shall return `POK_ERRNO_EFAULT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}: If the
- *   message passes these checks and `thread_current` of the partition is
- *   `thread_error`, `pok_error_raise_application_error()` shall call
- *   `process_error_partition()` once with `POK_SYSTEM_STATE_ERROR_HANDLER` and
- *   `POK_ERROR_ID_APPLICATION_ERROR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}: If the
- *   message passes these checks and `thread_current` is not `thread_error`,
- *   `pok_error_raise_application_error()` shall call
- *   `process_error_partition()` once with `POK_SYSTEM_STATE_USER` and
- *   `POK_ERROR_ID_APPLICATION_ERROR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}: If
- *   `process_error_partition()` returns true,
- *   `pok_error_raise_application_error()` shall return `POK_ERRNO_OK` without
- *   calling `thread_emit_sync_error()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}: If
- *   `process_error_partition()` returns false,
- *   `pok_error_raise_application_error()` shall set `wait_buffer.src` of
- *   `thread_current` to the kernel address of the message (`""` if `msg_size`
- *   is 0) and its `wait_len` to `msg_size`, call
- *   `pok_preemption_local_disable()`, `thread_emit_sync_error()` with the
- *   thread, `POK_ERROR_ID_APPLICATION_ERROR` and NULL, and
- *   `pok_preemption_local_enable()`, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}: If
+ *   @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE},
+ *   @p pok_error_raise_application_error() shall return @p{POK_ERRNO_EINVAL}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}: If
+ *   @p msg_size is greater than 0 and not greater than
+ *   @p{POK_ERROR_MAX_MSG_SIZE} and @p jet_user_to_kernel_ro() returns NULL for
+ *   @p msg and @p msg_size, @p pok_error_raise_application_error() shall return
+ *   @p{POK_ERRNO_EFAULT}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}: If the
+ *   message passes these checks and @p thread_current of the partition is
+ *   @p thread_error, @p pok_error_raise_application_error() shall call
+ *   @p process_error_partition() once with @p{POK_SYSTEM_STATE_ERROR_HANDLER}
+ *   and @p{POK_ERROR_ID_APPLICATION_ERROR}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}: If the
+ *   message passes these checks and @p thread_current is not @p thread_error,
+ *   @p pok_error_raise_application_error() shall call
+ *   @p process_error_partition() once with @p{POK_SYSTEM_STATE_USER} and
+ *   @p{POK_ERROR_ID_APPLICATION_ERROR}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}: If
+ *   @p process_error_partition() returns true,
+ *   @p pok_error_raise_application_error() shall return @p{POK_ERRNO_OK}
+ *   without calling @p thread_emit_sync_error().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}: If
+ *   @p process_error_partition() returns false,
+ *   @p pok_error_raise_application_error() shall set @p wait_buffer.src of
+ *   @p thread_current to the kernel address of the message (@p{""} if
+ *   @p msg_size is 0) and its @p wait_len to @p msg_size, call
+ *   @p pok_preemption_local_disable(), @p thread_emit_sync_error() with the
+ *   thread, @p{POK_ERROR_ID_APPLICATION_ERROR} and NULL, and
+ *   @p pok_preemption_local_enable(), and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * 2. Set `thread` to `part->thread_current`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * 3. If `msg_size` is greater than `POK_ERROR_MAX_MSG_SIZE`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
- *    1. Return `POK_ERRNO_EINVAL`.
- * 4. If `msg_size` is greater than `0U`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- *    1. Call `jet_user_to_kernel_ro()` with the arguments `msg` and `msg_size`,
- *       and store the result in `k_msg`.
- *    2. If `k_msg` is NULL:
- *       \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}
- *       1. Return `POK_ERRNO_EFAULT`.
- * 5. Otherwise: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- *    1. Set `k_msg` to `""`.
- * 6. If `thread` is equal to `part->thread_error`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}
- *    1. Set `partition_state` to `POK_SYSTEM_STATE_ERROR_HANDLER`.
- * 7. Otherwise: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}
- *    1. Set `partition_state` to `POK_SYSTEM_STATE_USER`.
- * 8. If `process_error_partition(partition_state,`
- *    `POK_ERROR_ID_APPLICATION_ERROR)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- *    1. Return `POK_ERRNO_OK`.
- *       \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}
- * 9. Set `thread->wait_buffer.src` to `k_msg`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * 10. Set `thread->wait_len` to `msg_size`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * 11. Call `pok_preemption_local_disable()`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * 12. Call `thread_emit_sync_error()` with the arguments `thread`,
- *     `POK_ERROR_ID_APPLICATION_ERROR` and `NULL`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * 13. Call `pok_preemption_local_enable()`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
- * 14. Return `POK_ERRNO_OK`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 2. Set @p thread to @p{part->thread_current}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 3. If @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_01}
+ *    1. Return @p{POK_ERRNO_EINVAL}.
+ * 4. If @p msg_size is greater than @p{0U}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ *    1. Call @p jet_user_to_kernel_ro() with the arguments @p msg and
+ *       @p msg_size, and store the result in @p k_msg.
+ *    2. If @p k_msg is NULL:
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_02}
+ *       1. Return @p{POK_ERRNO_EFAULT}.
+ * 5. Otherwise: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ *    1. Set @p k_msg to @p{""}.
+ * 6. If @p thread is equal to @p{part->thread_error}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_03}
+ *    1. Set @p partition_state to @p{POK_SYSTEM_STATE_ERROR_HANDLER}.
+ * 7. Otherwise: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_04}
+ *    1. Set @p partition_state to @p{POK_SYSTEM_STATE_USER}.
+ * 8. If @p{process_error_partition(partition_state,}
+ *    @p{POK_ERROR_ID_APPLICATION_ERROR)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ *    1. Return @p{POK_ERRNO_OK}.
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_05}
+ * 9. Set @p{thread->wait_buffer.src} to @p k_msg.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 10. Set @p{thread->wait_len} to @p msg_size.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 11. Call @p pok_preemption_local_disable().
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 12. Call @p thread_emit_sync_error() with the arguments @p thread,
+ *     @p{POK_ERROR_ID_APPLICATION_ERROR} and @p NULL.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 13. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
+ * 14. Return @p{POK_ERRNO_OK}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_APPLICATION_ERROR_06}
  *
  * @calls
- * - `jet_user_to_kernel_ro()`
- * - `process_error_partition()`
- * - `pok_preemption_local_disable()`
- * - `thread_emit_sync_error()`
- * - `pok_preemption_local_enable()`
+ * - jet_user_to_kernel_ro()
+ * - process_error_partition()
+ * - pok_preemption_local_disable()
+ * - thread_emit_sync_error()
+ * - pok_preemption_local_enable()
  */
 pok_ret_e pok_error_raise_application_error (const char* JET_USER msg,
                                              size_t msg_size)
@@ -2080,151 +1904,136 @@ pok_ret_e pok_error_raise_application_error (const char* JET_USER msg,
 }
 
 /**
- * @funcname `pok_error_report_application_message`
+ * @funcname pok_error_report_application_message
  *
  * @description
  * Writes an application message to the console, with the partition's name
  * (REPORT_APPLICATION_MESSAGE).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msg` | `const char * JET_USER` | [in] Partition address of the message. |
- * | `msg_size` | `size_t` | [in] The message's size. |
+ * @table
+ * @row{msg, const char * JET_USER, [in] Partition address of the message.}
+ * @row{msg_size, size_t, [in] The message's size.}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_EINVAL for a message too long;
  *         POK_ERRNO_EFAULT for a bad address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k_msg` | `const char *` | Kernel address of the message |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `prefix` | `static const char[41]` | The text before the partition's name |
+ * @table
+ * @row{k_msg, const char *, Kernel address of the message}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{prefix, static const char[41], The text before the partition's name}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}: If
- *   `msg_size` is at most `POK_ERROR_MAX_MSG_SIZE` and the partition may read
- *   `msg_size` bytes at `msg`, `pok_error_report_application_message()` shall
- *   write the message on the console after the name of the partition, as one
- *   line, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_008}
- *   - \srqref{SRQ_JET_CONS_001}
- *   - \srqref{SRQ_JET_CONS_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}: If
- *   `msg_size` is greater than `POK_ERROR_MAX_MSG_SIZE`,
- *   `pok_error_report_application_message()` shall return `POK_ERRNO_EINVAL`
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}: If
+ *   @p msg_size is at most @p{POK_ERROR_MAX_MSG_SIZE} and the partition may
+ *   read @p msg_size bytes at @p msg, @p pok_error_report_application_message()
+ *   shall write the message on the console after the name of the partition, as
+ *   one line, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_HM_008, SRQ_JET_CONS_001, SRQ_JET_CONS_008}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03,
+ *     LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}: If
+ *   @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE},
+ *   @p pok_error_report_application_message() shall return @p{POK_ERRNO_EINVAL}
  *   without writing.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}: If
- *   `msg_size` is from 1 to `POK_ERROR_MAX_MSG_SIZE` and the partition may not
- *   read `msg_size` bytes at `msg`, `pok_error_report_application_message()`
- *   shall return `POK_ERRNO_EFAULT` without writing.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_MEM_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}
+ *   @traced_from{SRQ_JET_SYS_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}: If
+ *   @p msg_size is from 1 to @p{POK_ERROR_MAX_MSG_SIZE} and the partition may
+ *   not read @p msg_size bytes at @p msg,
+ *   @p pok_error_report_application_message() shall return @p{POK_ERRNO_EFAULT}
+ *   without writing.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}: If
- *   `msg_size` is greater than `POK_ERROR_MAX_MSG_SIZE`,
- *   `pok_error_report_application_message()` shall return `POK_ERRNO_EINVAL`
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}: If
+ *   @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE},
+ *   @p pok_error_report_application_message() shall return @p{POK_ERRNO_EINVAL}
  *   without writing.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}: If
- *   `msg_size` is greater than 0 and not greater than `POK_ERROR_MAX_MSG_SIZE`
- *   and `jet_user_to_kernel_ro()` returns NULL for `msg` and `msg_size`,
- *   `pok_error_report_application_message()` shall return `POK_ERRNO_EFAULT`
- *   without writing.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}: If
- *   `msg_size` is 0, `pok_error_report_application_message()` shall call
- *   `pok_preemption_local_disable()`, then `pok_cons_write()` with `"[HM]
- *   Application message from partition "` and its length, with `name` of the
- *   base partition and its length, with `": "` and 2, and with `"\n"` and 1,
- *   and then `pok_preemption_local_enable()`, and return `POK_ERRNO_OK`,
- *   without calling `jet_user_to_kernel_ro()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}: If
- *   `msg_size` is greater than 0 and not greater than `POK_ERROR_MAX_MSG_SIZE`
- *   and `jet_user_to_kernel_ro()` returns an address,
- *   `pok_error_report_application_message()` shall write in the same way, with
- *   a call of `pok_cons_write()` with that address and `msg_size` between those
- *   with `": "` and with `"\n"`, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}: If
+ *   @p msg_size is greater than 0 and not greater than
+ *   @p{POK_ERROR_MAX_MSG_SIZE} and @p jet_user_to_kernel_ro() returns NULL for
+ *   @p msg and @p msg_size, @p pok_error_report_application_message() shall
+ *   return @p{POK_ERRNO_EFAULT} without writing.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}: If
+ *   @p msg_size is 0, @p pok_error_report_application_message() shall call
+ *   @p pok_preemption_local_disable(), then @p pok_cons_write() with
+ *   @p{"[HM] Application message from partition "} and its length, with @p name
+ *   of the base partition and its length, with @p{": "} and 2, and with
+ *   @p{"\n"} and 1, and then @p pok_preemption_local_enable(), and return
+ *   @p{POK_ERRNO_OK}, without calling @p jet_user_to_kernel_ro().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}: If
+ *   @p msg_size is greater than 0 and not greater than
+ *   @p{POK_ERROR_MAX_MSG_SIZE} and @p jet_user_to_kernel_ro() returns an
+ *   address, @p pok_error_report_application_message() shall write in the same
+ *   way, with a call of @p pok_cons_write() with that address and @p msg_size
+ *   between those with @p{": "} and with @p{"\n"}, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 2. Set `k_msg` to `NULL`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}
- * 3. If `msg_size` is greater than `POK_ERROR_MAX_MSG_SIZE`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
- *    1. Return `POK_ERRNO_EINVAL`.
- * 4. If `msg_size` is greater than `0U`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- *    1. Call `jet_user_to_kernel_ro()` with the arguments `msg` and `msg_size`,
- *       and store the result in `k_msg`.
- *    2. If `k_msg` is NULL:
- *       \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}
- *       1. Return `POK_ERRNO_EFAULT`.
- * 5. Call `pok_preemption_local_disable()`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 6. Call `pok_cons_write()` with the arguments `prefix` and
- *    `sizeof(prefix) - 1U`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 7. Call `pok_cons_write()` with the arguments `part->base_part.name` and
- *    `strlen(part->base_part.name)`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 8. Call `pok_cons_write()` with the arguments `": "` and `2`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 9. If `msg_size` is greater than `0U`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- *    1. Call `pok_cons_write()` with the arguments `k_msg` and `msg_size`.
- *       \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 10. Call `pok_cons_write()` with the arguments `"\n"` and `1`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 11. Call `pok_preemption_local_enable()`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 12. Return `POK_ERRNO_OK`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 2. Set @p k_msg to @p NULL.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}
+ * 3. If @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
+ *    1. Return @p{POK_ERRNO_EINVAL}.
+ * 4. If @p msg_size is greater than @p{0U}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ *    1. Call @p jet_user_to_kernel_ro() with the arguments @p msg and
+ *       @p msg_size, and store the result in @p k_msg.
+ *    2. If @p k_msg is NULL:
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}
+ *       1. Return @p{POK_ERRNO_EFAULT}.
+ * 5. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 6. Call @p pok_cons_write() with the arguments @p prefix and
+ *    @p{sizeof(prefix) - 1U}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 7. Call @p pok_cons_write() with the arguments @p{part->base_part.name} and
+ *    @p{strlen(part->base_part.name)}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 8. Call @p pok_cons_write() with the arguments @p{": "} and @p 2.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 9. If @p msg_size is greater than @p{0U}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ *    1. Call @p pok_cons_write() with the arguments @p k_msg and @p msg_size.
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 10. Call @p pok_cons_write() with the arguments @p{"\n"} and @p 1.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 11. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 12. Return @p{POK_ERRNO_OK}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
  *
  * @calls
- * - `jet_user_to_kernel_ro()`
- * - `pok_preemption_local_disable()`
- * - `pok_cons_write()`
- * - `strlen()`
- * - `pok_preemption_local_enable()`
+ * - jet_user_to_kernel_ro()
+ * - pok_preemption_local_disable()
+ * - pok_cons_write()
+ * - strlen()
+ * - pok_preemption_local_enable()
  */
 pok_ret_e pok_error_report_application_message (const char* JET_USER msg,
                                                 size_t msg_size)
@@ -2262,7 +2071,7 @@ pok_ret_e pok_error_report_application_message (const char* JET_USER msg,
 }
 
 /**
- * @funcname `pok_error_raise_os_error`
+ * @funcname pok_error_raise_os_error
  *
  * @description
  * Raises an error found by the partition's OS code: writes its message to the
@@ -2270,10 +2079,10 @@ pok_ret_e pok_error_report_application_message (const char* JET_USER msg,
  * error if that doesn't end it).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msg` | `const char * JET_USER` | [in] Partition address of the message. |
- * | `msg_size` | `size_t` | [in] The message's size. |
+ * @table
+ * @row{msg, const char * JET_USER, [in] Partition address of the message.}
+ * @row{msg_size, size_t, [in] The message's size.}
+ * @endtable
  *
  * @return POK_ERRNO_OK if the error was handled.
  *
@@ -2281,106 +2090,90 @@ pok_ret_e pok_error_report_application_message (const char* JET_USER msg,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k_msg` | `const char *` | Kernel address of the message |
+ * @table
+ * @row{k_msg, const char *, Kernel address of the message}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}: If `msg_size` is not
- *   0 and the partition may read `msg_size` bytes at `msg`,
- *   `pok_error_raise_os_error()` shall write the message on the console.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}: If the error
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}: If @p msg_size is not
+ *   0 and the partition may read @p msg_size bytes at @p msg,
+ *   @p pok_error_raise_os_error() shall write the message on the console.
+ *   @traced_from{SRQ_JET_HM_008}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}: If the error
  *   processing of the partition handles the error as an application error of
- *   the operating system of the partition, `pok_error_raise_os_error()` shall
- *   return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_008}
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}: If the error
+ *   the operating system of the partition, @p pok_error_raise_os_error() shall
+ *   return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_HM_008, SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}: If the error
  *   processing of the partition does not handle the application error,
- *   `pok_error_raise_os_error()` shall report the error
- *   `POK_ERROR_ID_UNHANDLED_INT` at the partition level again and again,
+ *   @p pok_error_raise_os_error() shall report the error
+ *   @p{POK_ERROR_ID_UNHANDLED_INT} at the partition level again and again,
  *   without returning.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}: If `msg_size` is 0 or
- *   the partition may not read `msg_size` bytes at `msg`,
- *   `pok_error_raise_os_error()` shall write nothing on the console.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
+ *   @traced_from{SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}: If @p msg_size is 0
+ *   or the partition may not read @p msg_size bytes at @p msg,
+ *   @p pok_error_raise_os_error() shall write nothing on the console.
+ *   @traced_from{SRQ_JET_HM_008}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}: If `msg_size` is not
- *   0 and `jet_user_to_kernel_ro()` returns an address for `msg` and
- *   `msg_size`, `pok_error_raise_os_error()` shall call `jet_console_write()`
- *   once with that address and `msg_size`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}: If `msg_size` is 0,
- *   or `jet_user_to_kernel_ro()` returns NULL, `pok_error_raise_os_error()`
- *   shall not call `jet_console_write()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}: If
- *   `process_error_partition()` then returns true for
- *   `POK_SYSTEM_STATE_OS_PART` and `POK_ERROR_ID_APPLICATION_ERROR`,
- *   `pok_error_raise_os_error()` shall return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}: If
- *   `process_error_partition()` returns false, `pok_error_raise_os_error()`
- *   shall call `process_error_partition()` with `POK_SYSTEM_STATE_OS_PART` and
- *   `POK_ERROR_ID_UNHANDLED_INT` again and again, without returning.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}: If @p msg_size is not
+ *   0 and @p jet_user_to_kernel_ro() returns an address for @p msg and
+ *   @p msg_size, @p pok_error_raise_os_error() shall call
+ *   @p jet_console_write() once with that address and @p msg_size.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}: If @p msg_size is 0,
+ *   or @p jet_user_to_kernel_ro() returns NULL, @p pok_error_raise_os_error()
+ *   shall not call @p jet_console_write().
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}: If
+ *   @p process_error_partition() then returns true for
+ *   @p{POK_SYSTEM_STATE_OS_PART} and @p{POK_ERROR_ID_APPLICATION_ERROR},
+ *   @p pok_error_raise_os_error() shall return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}: If
+ *   @p process_error_partition() returns false, @p pok_error_raise_os_error()
+ *   shall call @p process_error_partition() with @p{POK_SYSTEM_STATE_OS_PART}
+ *   and @p{POK_ERROR_ID_UNHANDLED_INT} again and again, without returning.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}
  *
  * @design
- * 1. If `msg_size` is equal to `0U`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
- *    1. Go to the label `out`.
- *       \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
- * 2. Call `jet_user_to_kernel_ro()` with the arguments `msg` and `msg_size`,
- *    and store the result in `k_msg`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
- * 3. If `k_msg` is NULL: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
- *    1. Go to the label `out`.
- *       \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
- * 4. Call `jet_console_write()` with the arguments `k_msg` and `msg_size`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
- * 5. Label `out`: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
- * 6. If `process_error_partition(POK_SYSTEM_STATE_OS_PART,`
- *    `POK_ERROR_ID_APPLICATION_ERROR)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
- *    1. Return `POK_ERRNO_OK`.
- *       \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}
- * 7. While `true` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
- *    1. Call `process_error_partition()` with the arguments
- *       `POK_SYSTEM_STATE_OS_PART` and `POK_ERROR_ID_UNHANDLED_INT`.
+ * 1. If @p msg_size is equal to @p{0U}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
+ *    1. Go to the label @p out.
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
+ * 2. Call @p jet_user_to_kernel_ro() with the arguments @p msg and @p msg_size,
+ *    and store the result in @p k_msg.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
+ * 3. If @p k_msg is NULL:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
+ *    1. Go to the label @p out.
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
+ * 4. Call @p jet_console_write() with the arguments @p k_msg and @p msg_size.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
+ * 5. Label @p{out}: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
+ * 6. If @p{process_error_partition(POK_SYSTEM_STATE_OS_PART,}
+ *    @p{POK_ERROR_ID_APPLICATION_ERROR)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
+ *    1. Return @p{POK_ERRNO_OK}.
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}
+ * 7. While @p true is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
+ *    1. Call @p process_error_partition() with the arguments
+ *       @p{POK_SYSTEM_STATE_OS_PART} and @p{POK_ERROR_ID_UNHANDLED_INT}.
  *
  * @calls
- * - `jet_user_to_kernel_ro()`
- * - `jet_console_write()`
- * - `process_error_partition()`
+ * - jet_user_to_kernel_ro()
+ * - jet_console_write()
+ * - process_error_partition()
  */
 pok_ret_e pok_error_raise_os_error (const char* JET_USER msg, size_t msg_size)
 {
@@ -2413,61 +2206,54 @@ out:
 
 
 /**
- * @funcname `error_check_after_handler`
+ * @funcname error_check_after_handler
  *
  * @description
  * Called when the error handler stops: if unrecoverable errors remain, the
  * partition handles them (UNHANDLED_INT).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}: If processes of the
+ * - @hlrid{HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}: If processes of the
  *   partition have unrecoverable errors when the error handler stops,
- *   `error_check_after_handler()` shall report the error
- *   `POK_ERROR_ID_UNHANDLED_INT` to the error processing of the partition in
+ *   @p error_check_after_handler() shall report the error
+ *   @p{POK_ERROR_ID_UNHANDLED_INT} to the error processing of the partition in
  *   the state of the error handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
- * - \hlrid{HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_02}: If no process of the
+ *   @traced_from{SRQ_JET_HM_009}
+ *   @traces_to{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_02}: If no process of the
  *   partition has an unrecoverable error when the error handler stops,
- *   `error_check_after_handler()` shall report no error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
+ *   @p error_check_after_handler() shall report no error.
+ *   @traced_from{SRQ_JET_HM_009}
+ *   @traces_to{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}: If and only if
- *   `nthreads_unrecoverable` of the partition is not 0,
- *   `error_check_after_handler()` shall call `process_error_partition()` once
- *   with `POK_SYSTEM_STATE_ERROR_HANDLER` and `POK_ERROR_ID_UNHANDLED_INT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
- *   - \hlrref{HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_02}
+ * - @llrid{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}: If and only if
+ *   @p nthreads_unrecoverable of the partition is not 0,
+ *   @p error_check_after_handler() shall call @p process_error_partition() once
+ *   with @p{POK_SYSTEM_STATE_ERROR_HANDLER} and @p{POK_ERROR_ID_UNHANDLED_INT}.
+ *   @traced_from{HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01,
+ *     HLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_02}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
- * 2. If `part->nthreads_unrecoverable` is not equal to `0U`:
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
- *    1. Call `process_error_partition()` with the arguments
- *       `POK_SYSTEM_STATE_ERROR_HANDLER` and `POK_ERROR_ID_UNHANDLED_INT`.
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
+ * 2. If @p{part->nthreads_unrecoverable} is not equal to @p{0U}:
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_CHECK_AFTER_HANDLER_01}
+ *    1. Call @p process_error_partition() with the arguments
+ *       @p{POK_SYSTEM_STATE_ERROR_HANDLER} and @p{POK_ERROR_ID_UNHANDLED_INT}.
  *
  * @calls
- * - `process_error_partition()`
+ * - process_error_partition()
  */
 void error_check_after_handler(void)
 {
@@ -2487,86 +2273,82 @@ void error_check_after_handler(void)
 
 
 /**
- * @funcname `copy_error_to_user`
+ * @funcname copy_error_to_user
  *
  * @description
  * Copies an error's description and kind into the error status of the error
  * handler.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `error_id` | `pok_error_id_t` | [in] The error. |
- * | `k_status` | `pok_error_status_t * JET_KUSER` | [out] Kernel address of the error status. |
- * | `k_msg` | `void * JET_KUSER` | [out] Kernel address of the message buffer. |
+ * @table
+ * @row{error_id, pok_error_id_t, [in] The error.}
+ * @row{k_status, pok_error_status_t * JET_KUSER, [out] Kernel address of the
+ *   error status.}
+ * @row{k_msg, void * JET_KUSER, [out] Kernel address of the message buffer.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msg` | `const char *` | The description |
- * | `msg_size` | `size_t` | Its size, with the NUL if it fits |
+ * @table
+ * @row{msg, const char *, The description}
+ * @row{msg_size, size_t, Its size, with the NUL if it fits}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}: `copy_error_to_user()`
+ * - @hlrid{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}: @p copy_error_to_user()
  *   shall give the error handler the description and the kind of an error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
- *   - \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
- *   - \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_03}
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01,
+ *     LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02,
+ *     LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_03}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}: If the result of
- *   `strnlen()` for the description of the error (`get_error_description()`)
- *   and `POK_ERROR_MAX_MSG_SIZE` is less than `POK_ERROR_MAX_MSG_SIZE`,
- *   `copy_error_to_user()` shall copy that many bytes plus 1 (with the `'\0'`)
- *   to `k_msg` with `memcpy()` and set `msg_size` of `k_status` to that number
- *   plus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
- * - \llrid{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}: If that result is
- *   `POK_ERROR_MAX_MSG_SIZE`, `copy_error_to_user()` shall copy
- *   `POK_ERROR_MAX_MSG_SIZE` bytes to `k_msg` with `memcpy()` and set
- *   `msg_size` of `k_status` to `POK_ERROR_MAX_MSG_SIZE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
- * - \llrid{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_03}: `copy_error_to_user()`
- *   shall set `error_kind` of `k_status` to the result of `get_error_kind()`
- *   for `error_id`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
+ * - @llrid{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}: If the result of
+ *   @p strnlen() for the description of the error (@p get_error_description())
+ *   and @p{POK_ERROR_MAX_MSG_SIZE} is less than @p{POK_ERROR_MAX_MSG_SIZE},
+ *   @p copy_error_to_user() shall copy that many bytes plus 1 (with the
+ *   @p{'\0'}) to @p k_msg with @p memcpy() and set @p msg_size of @p k_status
+ *   to that number plus 1.
+ *   @traced_from{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
+ * - @llrid{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}: If that result is
+ *   @p{POK_ERROR_MAX_MSG_SIZE}, @p copy_error_to_user() shall copy
+ *   @p{POK_ERROR_MAX_MSG_SIZE} bytes to @p k_msg with @p memcpy() and set
+ *   @p msg_size of @p k_status to @p{POK_ERROR_MAX_MSG_SIZE}.
+ *   @traced_from{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
+ * - @llrid{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_03}: @p copy_error_to_user()
+ *   shall set @p error_kind of @p k_status to the result of @p get_error_kind()
+ *   for @p error_id.
+ *   @traced_from{HLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
  *
  * @design
- * 1. Call `get_error_description()` with the argument `error_id`, and store the
- *    result in `msg`. \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
- * 2. Call `strnlen()` with the arguments `msg` and `POK_ERROR_MAX_MSG_SIZE`,
- *    and store the result in `msg_size`.
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
- * 3. If `msg_size` is not equal to `POK_ERROR_MAX_MSG_SIZE`:
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
- *    1. Increment `msg_size`. \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
- * 4. Call `memcpy()` with the arguments `k_msg`, `msg` and `msg_size`.
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
- * 5. Set `k_status->msg_size` to `msg_size`.
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
- *    \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
- * 6. Call `get_error_kind()` with the argument `error_id`, and store the result
- *    in `k_status->error_kind`. \llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_03}
+ * 1. Call @p get_error_description() with the argument @p error_id, and store
+ *    the result in @p msg. @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
+ * 2. Call @p strnlen() with the arguments @p msg and
+ *    @p{POK_ERROR_MAX_MSG_SIZE}, and store the result in @p msg_size.
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
+ * 3. If @p msg_size is not equal to @p{POK_ERROR_MAX_MSG_SIZE}:
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
+ *    1. Increment @p msg_size. @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01}
+ * 4. Call @p memcpy() with the arguments @p k_msg, @p msg and @p msg_size.
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
+ * 5. Set @p{k_status->msg_size} to @p msg_size.
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_01},
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_02}
+ * 6. Call @p get_error_kind() with the argument @p error_id, and store the
+ *    result in @p{k_status->error_kind}.
+ *    @llrref{LLRQ_ERROR_ARINC_COPY_ERROR_TO_USER_03}
  *
  * @calls
- * - `get_error_description()`
- * - `strnlen()`
- * - `memcpy()`
- * - `get_error_kind()`
+ * - get_error_description()
+ * - strnlen()
+ * - memcpy()
+ * - get_error_kind()
  */
 static void copy_error_to_user(pok_error_id_t error_id,
     pok_error_status_t* JET_KUSER k_status, void* JET_KUSER k_msg)
@@ -2585,7 +2367,7 @@ static void copy_error_to_user(pok_error_id_t error_id,
 }
 
 /**
- * @funcname `pok_error_get`
+ * @funcname pok_error_get
  *
  * @description
  * Gives the error handler the next error (GET_ERROR_STATUS): of the first
@@ -2594,269 +2376,236 @@ static void copy_error_to_user(pok_error_id_t error_id,
  * address.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `status` | `pok_error_status_t * JET_USER` | [out] Partition address of the error status. |
- * | `msg` | `void * JET_USER` | [out] Partition address of the message buffer. |
+ * @table
+ * @row{status, pok_error_status_t * JET_USER, [out] Partition address of the
+ *   error status.}
+ * @row{msg, void * JET_USER, [out] Partition address of the message buffer.}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_THREAD outside the error handler;
  *         POK_ERRNO_UNAVAILABLE with no error; POK_ERRNO_EFAULT for a bad
  *         address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `error_bits` | `pok_thread_error_bits_t` | Its error bits |
- * | `failed_addr` | `void *` | The failed address |
- * | `k_msg` | `void *` | Kernel address of the message buffer |
- * | `k_status` | `pok_error_status_t *` | Kernel address of the error status |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `thread` | `pok_thread_t *` | The thread with the error |
+ * @table
+ * @row{error_bits, pok_thread_error_bits_t, Its error bits}
+ * @row{failed_addr, void *, The failed address}
+ * @row{k_msg, void *, Kernel address of the message buffer}
+ * @row{k_status, pok_error_status_t *, Kernel address of the error status}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{thread, pok_thread_t *, The thread with the error}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_01}: If the caller is the error
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_01}: If the caller is the error
  *   handler, an error is waiting and the partition may write the status and
- *   `POK_ERROR_MAX_MSG_SIZE` bytes of the message, `pok_error_get()` shall give
- *   the next error of the first process of the error list, with the process and
- *   the failed address, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_02}: If the caller is not the error
- *   handler, `pok_error_get()` shall return `POK_ERRNO_THREAD`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_01}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_03}: If the caller is the error
- *   handler and no error is waiting, `pok_error_get()` shall return
- *   `POK_ERRNO_UNAVAILABLE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_02}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_04}: If the caller is the error
+ *   @p{POK_ERROR_MAX_MSG_SIZE} bytes of the message, @p pok_error_get() shall
+ *   give the next error of the first process of the error list, with the
+ *   process and the failed address, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_02}: If the caller is not the error
+ *   handler, @p pok_error_get() shall return @p{POK_ERRNO_THREAD}.
+ *   @traced_from{SRQ_JET_SYS_005}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_01}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_03}: If the caller is the error
+ *   handler and no error is waiting, @p pok_error_get() shall return
+ *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_02}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_04}: If the caller is the error
  *   handler, an error is waiting and the partition may not write the status or
- *   `POK_ERROR_MAX_MSG_SIZE` bytes of the message, `pok_error_get()` shall
- *   return `POK_ERRNO_EFAULT`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_MEM_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_03}
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_04}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_05}: If the first process of the
- *   error list has a synchronous application error, `pok_error_get()` shall
- *   give the error `POK_ERROR_ID_APPLICATION_ERROR` with the message of the
+ *   @p{POK_ERROR_MAX_MSG_SIZE} bytes of the message, @p pok_error_get() shall
+ *   return @p{POK_ERRNO_EFAULT}.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_03,
+ *     LLRQ_ERROR_ARINC_POK_ERROR_GET_04}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_05}: If the first process of the
+ *   error list has a synchronous application error, @p pok_error_get() shall
+ *   give the error @p{POK_ERROR_ID_APPLICATION_ERROR} with the message of the
  *   process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_06}: If the first process of the
- *   error list has another synchronous error, `pok_error_get()` shall give that
- *   error with its message.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_07}: If the first process of the
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_06}: If the first process of the
+ *   error list has another synchronous error, @p pok_error_get() shall give
+ *   that error with its message.
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_07}: If the first process of the
  *   error list has no synchronous error and missed a deadline,
- *   `pok_error_get()` shall give the error `POK_ERROR_ID_DEADLINE_MISSED`,
+ *   @p pok_error_get() shall give the error @p{POK_ERROR_ID_DEADLINE_MISSED},
  *   without a failed address.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_08}: If the first process of the
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_07}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_08}: If the first process of the
  *   error list has neither a synchronous error nor a missed deadline, and its
- *   deadline is out of range, `pok_error_get()` shall give the error
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`, without a failed address.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08}
- * - \hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_09}: If the first process of the
- *   error list has none of these errors, `pok_error_get()` shall stop the
+ *   deadline is out of range, @p pok_error_get() shall give the error
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST}, without a failed address.
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_08}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_GET_09}: If the first process of the
+ *   error list has none of these errors, @p pok_error_get() shall stop the
  *   module with an assertion failure.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
+ *   @traced_from{SRQ_JET_HM_007}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_01}: If `thread_current` of the
- *   partition is not `thread_error`, `pok_error_get()` shall return
- *   `POK_ERRNO_THREAD`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_02}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_02}: If `thread_current` is
- *   `thread_error` and `list_empty()` returns true for `error_list`,
- *   `pok_error_get()` shall return `POK_ERRNO_UNAVAILABLE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_03}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_03}: If these checks pass and
- *   `jet_user_to_kernel_typed()` returns NULL for `status`, `pok_error_get()`
- *   shall return `POK_ERRNO_EFAULT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_04}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_04}: If these checks pass and
- *   `jet_user_to_kernel()` returns NULL for `msg` and `POK_ERROR_MAX_MSG_SIZE`,
- *   `pok_error_get()` shall return `POK_ERRNO_EFAULT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_04}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}: If `POK_THREAD_ERROR_BIT_SYNC`
- *   is set in `error_bits` of the first thread of `error_list` and `sync_error`
- *   of the partition is `POK_ERROR_ID_APPLICATION_ERROR`, `pok_error_get()`
- *   shall call `thread_clear_error_bit()` with the thread and
- *   `POK_THREAD_ERROR_BIT_SYNC`, set `msg_size` of the status to `wait_len` of
- *   the thread and `error_kind` to the result of `get_error_kind()` for
- *   `POK_ERROR_ID_APPLICATION_ERROR`, copy `wait_len` bytes of
- *   `wait_buffer.src` to the message with `memcpy()`, and take
- *   `sync_error_failed_addr` as the failed address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_05}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}: If `POK_THREAD_ERROR_BIT_SYNC`
- *   is set and `sync_error` is not `POK_ERROR_ID_APPLICATION_ERROR`,
- *   `pok_error_get()` shall call `thread_clear_error_bit()` with the thread and
- *   `POK_THREAD_ERROR_BIT_SYNC` and `copy_error_to_user()` with `sync_error`,
- *   the status and the message, and take `sync_error_failed_addr` as the failed
- *   address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_06}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_07}: If `POK_THREAD_ERROR_BIT_SYNC`
- *   is not set and `POK_THREAD_ERROR_BIT_DEADLINE` is set, `pok_error_get()`
- *   shall call `thread_clear_error_bit()` with the thread and
- *   `POK_THREAD_ERROR_BIT_DEADLINE` and `copy_error_to_user()` with
- *   `POK_ERROR_ID_DEADLINE_MISSED`, the status and the message, and take NULL
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_01}: If @p thread_current of the
+ *   partition is not @p thread_error, @p pok_error_get() shall return
+ *   @p{POK_ERRNO_THREAD}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_02}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_02}: If @p thread_current is
+ *   @p thread_error and @p list_empty() returns true for @p error_list,
+ *   @p pok_error_get() shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_03}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_03}: If these checks pass and
+ *   @p jet_user_to_kernel_typed() returns NULL for @p status,
+ *   @p pok_error_get() shall return @p{POK_ERRNO_EFAULT}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_04}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_04}: If these checks pass and
+ *   @p jet_user_to_kernel() returns NULL for @p msg and
+ *   @p{POK_ERROR_MAX_MSG_SIZE}, @p pok_error_get() shall return
+ *   @p{POK_ERRNO_EFAULT}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_04}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}: If @p{POK_THREAD_ERROR_BIT_SYNC}
+ *   is set in @p error_bits of the first thread of @p error_list and
+ *   @p sync_error of the partition is @p{POK_ERROR_ID_APPLICATION_ERROR},
+ *   @p pok_error_get() shall call @p thread_clear_error_bit() with the thread
+ *   and @p{POK_THREAD_ERROR_BIT_SYNC}, set @p msg_size of the status to
+ *   @p wait_len of the thread and @p error_kind to the result of
+ *   @p get_error_kind() for @p{POK_ERROR_ID_APPLICATION_ERROR}, copy
+ *   @p wait_len bytes of @p wait_buffer.src to the message with @p memcpy(),
+ *   and take @p sync_error_failed_addr as the failed address.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_05}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}: If @p{POK_THREAD_ERROR_BIT_SYNC}
+ *   is set and @p sync_error is not @p{POK_ERROR_ID_APPLICATION_ERROR},
+ *   @p pok_error_get() shall call @p thread_clear_error_bit() with the thread
+ *   and @p{POK_THREAD_ERROR_BIT_SYNC} and @p copy_error_to_user() with
+ *   @p sync_error, the status and the message, and take
+ *   @p sync_error_failed_addr as the failed address.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_06}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_07}: If @p{POK_THREAD_ERROR_BIT_SYNC}
+ *   is not set and @p{POK_THREAD_ERROR_BIT_DEADLINE} is set, @p pok_error_get()
+ *   shall call @p thread_clear_error_bit() with the thread and
+ *   @p{POK_THREAD_ERROR_BIT_DEADLINE} and @p copy_error_to_user() with
+ *   @p{POK_ERROR_ID_DEADLINE_MISSED}, the status and the message, and take NULL
  *   as the failed address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_07}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_08}: If neither
- *   `POK_THREAD_ERROR_BIT_SYNC` nor `POK_THREAD_ERROR_BIT_DEADLINE` is set and
- *   `POK_THREAD_ERROR_BIT_DEADLINE_OOR` is set, `pok_error_get()` shall call
- *   `thread_clear_error_bit()` with the thread and
- *   `POK_THREAD_ERROR_BIT_DEADLINE_OOR` and `copy_error_to_user()` with
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`, the status and the message, and take NULL
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_07}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_08}: If neither
+ *   @p{POK_THREAD_ERROR_BIT_SYNC} nor @p{POK_THREAD_ERROR_BIT_DEADLINE} is set
+ *   and @p{POK_THREAD_ERROR_BIT_DEADLINE_OOR} is set, @p pok_error_get() shall
+ *   call @p thread_clear_error_bit() with the thread and
+ *   @p{POK_THREAD_ERROR_BIT_DEADLINE_OOR} and @p copy_error_to_user() with
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST}, the status and the message, and take NULL
  *   as the failed address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_08}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}: If none of the three bits is
- *   set, `pok_error_get()` shall call `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_09}
- * - \llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}: `pok_error_get()` shall then set
- *   `failed_thread` of the status to the index of the thread and `failed_addr`
- *   to the failed address, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_POK_ERROR_GET_01}
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_08}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}: If none of the three bits is
+ *   set, @p pok_error_get() shall call @p pok_assertion_fail() (@p
+ *   unreachable()).
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_09}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}: @p pok_error_get() shall then
+ *   set @p failed_thread of the status to the index of the thread and
+ *   @p failed_addr to the failed address, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_GET_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_01},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_02},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_03},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_04},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
- * 2. Set `failed_addr` to `NULL`. \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
- * 3. If `part->thread_current` is not equal to `part->thread_error`:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_01}
- *    1. Return `POK_ERRNO_THREAD`.
- * 4. If `list_empty(&part->error_list)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_02}
- *    1. Return `POK_ERRNO_UNAVAILABLE`.
- * 5. Set `k_status` to `jet_user_to_kernel_typed(status)`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_03}
- * 6. If `k_status` is NULL: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_03}
- *    1. Return `POK_ERRNO_EFAULT`.
- * 7. Call `jet_user_to_kernel()` with the arguments `msg` and
- *    `POK_ERROR_MAX_MSG_SIZE`, and store the result in `k_msg`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_04}
- * 8. If `k_msg` is NULL: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_04}
- *    1. Return `POK_ERRNO_EFAULT`.
- * 9. Set `thread` to
- *    `list_first_entry(&part->error_list, pok_thread_t, error_elem)`.
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08},
- *    \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
- * 10. Set `error_bits` to `thread->error_bits`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
- * 11. If `(error_bits & POK_THREAD_ERROR_BIT_SYNC)` is not equal to `0U`:
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
- *     1. Call `thread_clear_error_bit()` with the arguments `thread` and
- *        `POK_THREAD_ERROR_BIT_SYNC`.
- *     2. If `part->sync_error` is equal to `POK_ERROR_ID_APPLICATION_ERROR`:
- *        \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
- *        \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
- *        1. Set `k_status->msg_size` to `thread->wait_len`.
- *           \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
- *        2. Call `get_error_kind()` with the argument
- *           `POK_ERROR_ID_APPLICATION_ERROR`, and store the result in
- *           `k_status->error_kind`. \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
- *        3. Call `memcpy()` with the arguments `k_msg`,
- *           `thread->wait_buffer.src` and `thread->wait_len`.
- *           \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
- *     3. Otherwise: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
- *        1. Call `copy_error_to_user()` with the arguments `part->sync_error`,
- *           `k_status` and `k_msg`.
- *     4. Set `failed_addr` to `part->sync_error_failed_addr`.
- *        \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
- *        \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
- * 12. Otherwise, if `(error_bits & POK_THREAD_ERROR_BIT_DEADLINE)` is not equal
- *     to `0U`: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07}
- *     1. Call `thread_clear_error_bit()` with the arguments `thread` and
- *        `POK_THREAD_ERROR_BIT_DEADLINE`.
- *     2. Call `copy_error_to_user()` with the arguments
- *        `POK_ERROR_ID_DEADLINE_MISSED`, `k_status` and `k_msg`.
- * 13. Otherwise, if `(error_bits & POK_THREAD_ERROR_BIT_DEADLINE_OOR)` is not
- *     equal to `0U`: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08}
- *     1. Call `thread_clear_error_bit()` with the arguments `thread` and
- *        `POK_THREAD_ERROR_BIT_DEADLINE_OOR`.
- *     2. Call `copy_error_to_user()` with the arguments
- *        `POK_ERROR_ID_ILLEGAL_REQUEST`, `k_status` and `k_msg`.
- * 14. Otherwise: \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
- *     1. Use the macro `unreachable()`.
- * 15. Set `k_status->failed_thread` to `thread - part->threads`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
- * 16. Set `k_status->failed_addr` to `(uintptr_t)failed_addr`.
- *     \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
- * 17. Return `POK_ERRNO_OK`. \llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_01},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_02},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_04},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
+ * 2. Set @p failed_addr to @p NULL. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
+ * 3. If @p{part->thread_current} is not equal to @p{part->thread_error}:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_01}
+ *    1. Return @p{POK_ERRNO_THREAD}.
+ * 4. If @p{list_empty(&part->error_list)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_02}
+ *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ * 5. Set @p k_status to @p{jet_user_to_kernel_typed(status)}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_03}
+ * 6. If @p k_status is NULL: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_03}
+ *    1. Return @p{POK_ERRNO_EFAULT}.
+ * 7. Call @p jet_user_to_kernel() with the arguments @p msg and
+ *    @p{POK_ERROR_MAX_MSG_SIZE}, and store the result in @p k_msg.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_04}
+ * 8. If @p k_msg is NULL: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_04}
+ *    1. Return @p{POK_ERRNO_EFAULT}.
+ * 9. Set @p thread to
+ *    @p{list_first_entry(&part->error_list, pok_thread_t, error_elem)}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
+ * 10. Set @p error_bits to @p{thread->error_bits}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
+ * 11. If @p{(error_bits & POK_THREAD_ERROR_BIT_SYNC)} is not equal to @p{0U}:
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
+ *     1. Call @p thread_clear_error_bit() with the arguments @p thread and
+ *        @p{POK_THREAD_ERROR_BIT_SYNC}.
+ *     2. If @p{part->sync_error} is equal to
+ *        @p{POK_ERROR_ID_APPLICATION_ERROR}:
+ *        @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
+ *        @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
+ *        1. Set @p{k_status->msg_size} to @p{thread->wait_len}.
+ *           @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
+ *        2. Call @p get_error_kind() with the argument
+ *           @p{POK_ERROR_ID_APPLICATION_ERROR}, and store the result in
+ *           @p{k_status->error_kind}.
+ *           @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
+ *        3. Call @p memcpy() with the arguments @p k_msg,
+ *           @p{thread->wait_buffer.src} and @p{thread->wait_len}.
+ *           @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05}
+ *     3. Otherwise: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
+ *        1. Call @p copy_error_to_user() with the arguments
+ *           @p{part->sync_error}, @p k_status and @p k_msg.
+ *     4. Set @p failed_addr to @p{part->sync_error_failed_addr}.
+ *        @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_05},
+ *        @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_06}
+ * 12. Otherwise, if @p{(error_bits & POK_THREAD_ERROR_BIT_DEADLINE)} is not
+ *     equal to @p{0U}: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_07}
+ *     1. Call @p thread_clear_error_bit() with the arguments @p thread and
+ *        @p{POK_THREAD_ERROR_BIT_DEADLINE}.
+ *     2. Call @p copy_error_to_user() with the arguments
+ *        @p{POK_ERROR_ID_DEADLINE_MISSED}, @p k_status and @p k_msg.
+ * 13. Otherwise, if @p{(error_bits & POK_THREAD_ERROR_BIT_DEADLINE_OOR)} is not
+ *     equal to @p{0U}: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_08}
+ *     1. Call @p thread_clear_error_bit() with the arguments @p thread and
+ *        @p{POK_THREAD_ERROR_BIT_DEADLINE_OOR}.
+ *     2. Call @p copy_error_to_user() with the arguments
+ *        @p{POK_ERROR_ID_ILLEGAL_REQUEST}, @p k_status and @p k_msg.
+ * 14. Otherwise: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_09}
+ *     1. Use the macro @p unreachable().
+ * 15. Set @p{k_status->failed_thread} to @p{thread - part->threads}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
+ * 16. Set @p{k_status->failed_addr} to @p{(uintptr_t)failed_addr}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
+ * 17. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_GET_10}
  *
  * @calls
- * - `list_empty()`
- * - `jet_user_to_kernel()`
- * - `thread_clear_error_bit()`
- * - `get_error_kind()`
- * - `memcpy()`
- * - `copy_error_to_user()`
- * - `pok_assertion_fail()`
+ * - list_empty()
+ * - jet_user_to_kernel()
+ * - thread_clear_error_bit()
+ * - get_error_kind()
+ * - memcpy()
+ * - copy_error_to_user()
+ * - pok_assertion_fail()
  */
 pok_ret_e pok_error_get (pok_error_status_t* JET_USER status,
     void* JET_USER msg)
@@ -2933,76 +2682,69 @@ pok_ret_e pok_error_get (pok_error_status_t* JET_USER status,
 }
 
 /**
- * @funcname `error_ignore_sync`
+ * @funcname error_ignore_sync
  *
  * @description
  * Called when the error handler stops: the synchronous error of the first
  * thread in the error list is dropped.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `thread` | `pok_thread_t *` | The first thread in the error list |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{thread, pok_thread_t *, The first thread in the error list}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}: `error_ignore_sync()` shall
+ * - @hlrid{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}: @p error_ignore_sync() shall
  *   drop, when the error handler stops, the synchronous error of the first
  *   process in the error list.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_007}
- *   - \srqref{SRQ_JET_HM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
- *   - \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02}
- *   - \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
+ *   @traced_from{SRQ_JET_HM_007, SRQ_JET_HM_009}
+ *   @traces_to{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01,
+ *     LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02,
+ *     LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
  *
  * @llr
- * - \llrid{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}: If `list_empty()` returns
- *   true for `error_list` of the partition, `error_ignore_sync()` shall return
- *   without clearing a bit.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
- * - \llrid{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02}: If `error_list` is not empty
- *   and `POK_THREAD_ERROR_BIT_SYNC` is set in `error_bits` of its first thread,
- *   `error_ignore_sync()` shall call `thread_clear_error_bit()` once with that
- *   thread and `POK_THREAD_ERROR_BIT_SYNC`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
- * - \llrid{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}: If `error_list` is not empty
- *   and `POK_THREAD_ERROR_BIT_SYNC` is not set in `error_bits` of its first
- *   thread, `error_ignore_sync()` shall clear no bit.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
+ * - @llrid{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}: If @p list_empty() returns
+ *   true for @p error_list of the partition, @p error_ignore_sync() shall
+ *   return without clearing a bit.
+ *   @traced_from{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
+ * - @llrid{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02}: If @p error_list is not
+ *   empty and @p{POK_THREAD_ERROR_BIT_SYNC} is set in @p error_bits of its
+ *   first thread, @p error_ignore_sync() shall call @p thread_clear_error_bit()
+ *   once with that thread and @p{POK_THREAD_ERROR_BIT_SYNC}.
+ *   @traced_from{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
+ * - @llrid{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}: If @p error_list is not
+ *   empty and @p{POK_THREAD_ERROR_BIT_SYNC} is not set in @p error_bits of its
+ *   first thread, @p error_ignore_sync() shall clear no bit.
+ *   @traced_from{HLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01},
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02},
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
- * 2. If `list_empty(&part->error_list)` is true:
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01},
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02},
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
+ * 2. If @p{list_empty(&part->error_list)} is true:
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_01}
  *    1. Return.
- * 3. Set `thread` to
- *    `list_first_entry(&part->error_list, pok_thread_t, error_elem)`.
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02},
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
- * 4. If `(thread->error_bits & POK_THREAD_ERROR_BIT_SYNC)` is not equal to
- *    `0U`: \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02},
- *    \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
- *    1. Call `thread_clear_error_bit()` with the arguments `thread` and
- *       `POK_THREAD_ERROR_BIT_SYNC`.
- *       \llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02}
+ * 3. Set @p thread to
+ *    @p{list_first_entry(&part->error_list, pok_thread_t, error_elem)}.
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02},
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
+ * 4. If @p{(thread->error_bits & POK_THREAD_ERROR_BIT_SYNC)} is not equal to
+ *    @p{0U}: @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02},
+ *    @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_03}
+ *    1. Call @p thread_clear_error_bit() with the arguments @p thread and
+ *       @p{POK_THREAD_ERROR_BIT_SYNC}.
+ *       @llrref{LLRQ_ERROR_ARINC_ERROR_IGNORE_SYNC_02}
  *
  * @calls
- * - `list_empty()`
- * - `thread_clear_error_bit()`
+ * - list_empty()
+ * - thread_clear_error_bit()
  */
 void error_ignore_sync(void)
 {

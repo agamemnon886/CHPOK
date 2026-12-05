@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -52,49 +57,50 @@ static const float
 two25 =  3.3554432000e+07; /* 0x4c000000 */
 
 /**
- * @funcname `frexpf`
+ * @funcname frexpf
  *
  * @description
  * Splits x into a mantissa in [0.5, 1) and a power of 2.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `eptr` | `int *` | [out] Where the power of 2 is stored. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{eptr, int *, [out] Where the power of 2 is stored.}
+ * @endtable
  *
  * @return The mantissa.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `two25` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{two25, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The bits of x |
- * | `ix` | `int32_t` | The bits of x without the sign bit |
+ * @table
+ * @row{hx, int32_t, The bits of x}
+ * @row{ix, int32_t, The bits of x without the sign bit}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `0x7fffffff&hx`.
- * 3. Set `*eptr` to `0`.
- * 4. If `ix` is greater than or equal to `0x7f800000` or `ix` is equal to `0`:
- *    1. Return `x`.
- * 5. If `ix` is less than `0x00800000`:
- *    1. Multiply `x` by `two25`.
- *    2. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- *    3. Set `ix` to `hx&0x7fffffff`.
- *    4. Set `*eptr` to `-25`.
- * 6. Add `(ix>>23)-126` to `*eptr`.
- * 7. Set `hx` to `(hx&0x807fffff)|0x3f000000`.
- * 8. Use the macro `SET_FLOAT_WORD()` with the arguments `x` and `hx`.
- * 9. Return `x`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{0x7fffffff&hx}.
+ * 3. Set @p{*eptr} to @p 0.
+ * 4. If @p ix is greater than or equal to @p{0x7f800000} or @p ix is equal to
+ *    @p 0:
+ *    1. Return @p x.
+ * 5. If @p ix is less than @p{0x00800000}:
+ *    1. Multiply @p x by @p two25.
+ *    2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ *    3. Set @p ix to @p{hx&0x7fffffff}.
+ *    4. Set @p{*eptr} to @p -25.
+ * 6. Add @p{(ix>>23)-126} to @p{*eptr}.
+ * 7. Set @p hx to @p{(hx&0x807fffff)|0x3f000000}.
+ * 8. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p hx.
+ * 9. Return @p x.
  *
  * @calls
  * None.

@@ -23,6 +23,12 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -39,7 +45,7 @@
 #define JET_DEV_I8254_H
 
 /**
- * @macroname `PORT_B`
+ * @macroname PORT_B
  *
  * @description
  * The I/O port of the system control port B.
@@ -47,7 +53,7 @@
 #define PORT_B              0x61U
 
 /**
- * @macroname `PORT_B_GATE2`
+ * @macroname PORT_B_GATE2
  *
  * @description
  * The bit of port B that gates channel 2 of the PIT.
@@ -55,7 +61,7 @@
 #define PORT_B_GATE2        0x01U
 
 /**
- * @macroname `PORT_B_SPEAKER`
+ * @macroname PORT_B_SPEAKER
  *
  * @description
  * The bit of port B that connects channel 2 to the speaker.
@@ -63,7 +69,7 @@
 #define PORT_B_SPEAKER      0x02U
 
 /**
- * @macroname `PORT_B_OUT2`
+ * @macroname PORT_B_OUT2
  *
  * @description
  * The bit of port B that reads the output of channel 2.

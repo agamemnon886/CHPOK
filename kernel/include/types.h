@@ -36,6 +36,10 @@
  * them; the Doxygen comment of the file is removed (header files are not
  * documented); the Doxygen headers of the static inline functions are plain
  * comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 
@@ -87,9 +91,9 @@ static inline pok_time_t pok_time_add(pok_time_t time, pok_time_t duration)
  * without null-bytes, or have null-byte in the first MAX_NAME_LENGTH
  * bytes.
  */
-/** \cond */
+/** @prototypes */
 int   strncasecmp(const char *s1, const char *s2, size_t size);
-/** \endcond */
+/** @endprototypes */
 /*
  * Compares two ARINC 653 names (case insensitive, at most MAX_NAME_LENGTH
  * characters, NUL-terminated if shorter).

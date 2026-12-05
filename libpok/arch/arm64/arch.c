@@ -25,6 +25,11 @@
  * the test of POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE, so pok_arch_idle() is
  * no longer built (its design is None.); <asp/alloc.h> is included outside
  * that test.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -45,7 +50,7 @@
 #include <arch.h>
 
 /**
- * @funcname `pok_arch_idle`
+ * @funcname pok_arch_idle
  *
  * @description
  * Loops forever (old POK interface).
@@ -82,15 +87,15 @@ void pok_arch_idle (void)
 #endif
 
 /**
- * @funcname `libja_mem_get_alignment`
+ * @funcname libja_mem_get_alignment
  *
  * @description
  * Returns the alignment for an object of a size: 1, 2, 4, 8 or 16 bytes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `obj_size` | `size_t` | [in] The size. |
+ * @table
+ * @row{obj_size, size_t, [in] The size.}
+ * @endtable
  *
  * @return The alignment.
  *
@@ -105,16 +110,16 @@ void pok_arch_idle (void)
  * @llr
  *
  * @design
- * 1. If `obj_size` is less than or equal to `1U`:
- *    1. Return `1`.
- * 2. Otherwise, if `obj_size` is less than `4U`:
- *    1. Return `2`.
- * 3. Otherwise, if `obj_size` is less than `8U`:
- *    1. Return `4`.
- * 4. Otherwise, if `obj_size` is less than `16U`:
- *    1. Return `8`.
+ * 1. If @p obj_size is less than or equal to @p{1U}:
+ *    1. Return @p 1.
+ * 2. Otherwise, if @p obj_size is less than @p{4U}:
+ *    1. Return @p 2.
+ * 3. Otherwise, if @p obj_size is less than @p{8U}:
+ *    1. Return @p 4.
+ * 4. Otherwise, if @p obj_size is less than @p{16U}:
+ *    1. Return @p 8.
  * 5. Otherwise:
- *    1. Return `16`.
+ *    1. Return @p 16.
  *
  * @calls
  * None.

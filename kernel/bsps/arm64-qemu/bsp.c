@@ -69,6 +69,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -105,7 +111,7 @@ static uint64_t counter_stopped_at;
 #endif /* POK_NEEDS_GDB */
 
 /**
- * @funcname `read_cntvct`
+ * @funcname read_cntvct
  *
  * @description
  * Reads the virtual counter (CNTVCT_EL0), after an instruction barrier so
@@ -117,30 +123,25 @@ static uint64_t counter_stopped_at;
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `val` | `uint64_t` | The value read |
+ * @table
+ * @row{val, uint64_t, The value read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_READ_CNTVCT_01}: `read_cntvct()` shall give the virtual
+ * - @hlrid{HLRQ_BSP_READ_CNTVCT_01}: @p read_cntvct() shall give the virtual
  *   counter of the processor, read after the instructions before it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_001}
- *   - \srqref{SRQ_JET_BSP_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_READ_CNTVCT_01}
+ *   @traced_from{SRQ_JET_TIME_001, SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_READ_CNTVCT_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_READ_CNTVCT_01}: `read_cntvct()` shall execute the
- *   instruction `isb` and then return the value of CNTVCT_EL0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_READ_CNTVCT_01}
+ * - @llrid{LLRQ_BSP_READ_CNTVCT_01}: @p read_cntvct() shall execute the
+ *   instruction @p isb and then return the value of CNTVCT_EL0.
+ *   @traced_from{HLRQ_BSP_READ_CNTVCT_01}
  *
  * @design
- * 1. Execute the assembly code `isb; mrs %0, cntvct_el0`.
- *    \llrref{LLRQ_BSP_READ_CNTVCT_01}
- * 2. Return `val`. \llrref{LLRQ_BSP_READ_CNTVCT_01}
+ * 1. Execute the assembly code @p{isb; mrs %0, cntvct_el0}.
+ *    @llrref{LLRQ_BSP_READ_CNTVCT_01}
+ * 2. Return @p val. @llrref{LLRQ_BSP_READ_CNTVCT_01}
  *
  * @calls
  * None.
@@ -158,7 +159,7 @@ static uint64_t read_cntvct(void)
 }
 
 /**
- * @funcname `read_cntfrq`
+ * @funcname read_cntfrq
  *
  * @description
  * Reads the frequency of the system counter (CNTFRQ_EL0).
@@ -169,30 +170,25 @@ static uint64_t read_cntvct(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `val` | `uint64_t` | The value read |
+ * @table
+ * @row{val, uint64_t, The value read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_READ_CNTFRQ_01}: `read_cntfrq()` shall give the frequency
+ * - @hlrid{HLRQ_BSP_READ_CNTFRQ_01}: @p read_cntfrq() shall give the frequency
  *   of the system counter.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_001}
- *   - \srqref{SRQ_JET_BSP_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_READ_CNTFRQ_01}
+ *   @traced_from{SRQ_JET_TIME_001, SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_READ_CNTFRQ_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_READ_CNTFRQ_01}: `read_cntfrq()` shall return the value of
+ * - @llrid{LLRQ_BSP_READ_CNTFRQ_01}: @p read_cntfrq() shall return the value of
  *   CNTFRQ_EL0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_READ_CNTFRQ_01}
+ *   @traced_from{HLRQ_BSP_READ_CNTFRQ_01}
  *
  * @design
- * 1. Execute the assembly code `mrs %0, cntfrq_el0`.
- *    \llrref{LLRQ_BSP_READ_CNTFRQ_01}
- * 2. Return `val`. \llrref{LLRQ_BSP_READ_CNTFRQ_01}
+ * 1. Execute the assembly code @p{mrs %0, cntfrq_el0}.
+ *    @llrref{LLRQ_BSP_READ_CNTFRQ_01}
+ * 2. Return @p val. @llrref{LLRQ_BSP_READ_CNTFRQ_01}
  *
  * @calls
  * None.
@@ -205,16 +201,16 @@ static uint64_t read_cntfrq(void)
 }
 
 /**
- * @funcname `write_cntv_cval`
+ * @funcname write_cntv_cval
  *
  * @description
  * Sets the compare value of the virtual timer (CNTV_CVAL_EL0): the timer
  * condition holds when the virtual counter reaches it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `val` | `uint64_t` | [in] The counter value of the next timer interrupt. |
+ * @table
+ * @row{val, uint64_t, [in] The counter value of the next timer interrupt.}
+ * @endtable
  *
  * @globals
  * None.
@@ -223,23 +219,19 @@ static uint64_t read_cntfrq(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_WRITE_CNTV_CVAL_01}: `write_cntv_cval()` shall set the
+ * - @hlrid{HLRQ_BSP_WRITE_CNTV_CVAL_01}: @p write_cntv_cval() shall set the
  *   counter value at which the virtual timer fires.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_WRITE_CNTV_CVAL_01}
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_BSP_WRITE_CNTV_CVAL_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_WRITE_CNTV_CVAL_01}: `write_cntv_cval()` shall write `val`
- *   to CNTV_CVAL_EL0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_WRITE_CNTV_CVAL_01}
+ * - @llrid{LLRQ_BSP_WRITE_CNTV_CVAL_01}: @p write_cntv_cval() shall write
+ *   @p val to CNTV_CVAL_EL0.
+ *   @traced_from{HLRQ_BSP_WRITE_CNTV_CVAL_01}
  *
  * @design
- * 1. Execute the assembly code `msr cntv_cval_el0, %0`.
- *    \llrref{LLRQ_BSP_WRITE_CNTV_CVAL_01}
+ * 1. Execute the assembly code @p{msr cntv_cval_el0, %0}.
+ *    @llrref{LLRQ_BSP_WRITE_CNTV_CVAL_01}
  *
  * @calls
  * None.
@@ -250,15 +242,15 @@ static void write_cntv_cval(uint64_t val)
 }
 
 /**
- * @funcname `write_cntv_ctl`
+ * @funcname write_cntv_ctl
  *
  * @description
  * Writes the control register of the virtual timer (CNTV_CTL_EL0).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `val` | `uint64_t` | [in] The new value (ENABLE, IMASK bits). |
+ * @table
+ * @row{val, uint64_t, [in] The new value (ENABLE, IMASK bits).}
+ * @endtable
  *
  * @globals
  * None.
@@ -267,23 +259,19 @@ static void write_cntv_cval(uint64_t val)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_WRITE_CNTV_CTL_01}: `write_cntv_ctl()` shall set the
+ * - @hlrid{HLRQ_BSP_WRITE_CNTV_CTL_01}: @p write_cntv_ctl() shall set the
  *   control register of the virtual timer.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_WRITE_CNTV_CTL_01}
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_BSP_WRITE_CNTV_CTL_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_WRITE_CNTV_CTL_01}: `write_cntv_ctl()` shall write `val` to
- *   CNTV_CTL_EL0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_WRITE_CNTV_CTL_01}
+ * - @llrid{LLRQ_BSP_WRITE_CNTV_CTL_01}: @p write_cntv_ctl() shall write @p val
+ *   to CNTV_CTL_EL0.
+ *   @traced_from{HLRQ_BSP_WRITE_CNTV_CTL_01}
  *
  * @design
- * 1. Execute the assembly code `msr cntv_ctl_el0, %0`.
- *    \llrref{LLRQ_BSP_WRITE_CNTV_CTL_01}
+ * 1. Execute the assembly code @p{msr cntv_ctl_el0, %0}.
+ *    @llrref{LLRQ_BSP_WRITE_CNTV_CTL_01}
  *
  * @calls
  * None.
@@ -294,7 +282,7 @@ static void write_cntv_ctl(uint64_t val)
 }
 
 /**
- * @funcname `read_cntv_ctl`
+ * @funcname read_cntv_ctl
  *
  * @description
  * Reads the control register of the virtual timer (CNTV_CTL_EL0), whose
@@ -306,29 +294,25 @@ static void write_cntv_ctl(uint64_t val)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `val` | `uint64_t` | The value read |
+ * @table
+ * @row{val, uint64_t, The value read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_READ_CNTV_CTL_01}: `read_cntv_ctl()` shall give the control
- *   register of the virtual timer, which tells whether it fired.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_READ_CNTV_CTL_01}
+ * - @hlrid{HLRQ_BSP_READ_CNTV_CTL_01}: @p read_cntv_ctl() shall give the
+ *   control register of the virtual timer, which tells whether it fired.
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_BSP_READ_CNTV_CTL_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_READ_CNTV_CTL_01}: `read_cntv_ctl()` shall return the value
- *   of CNTV_CTL_EL0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_READ_CNTV_CTL_01}
+ * - @llrid{LLRQ_BSP_READ_CNTV_CTL_01}: @p read_cntv_ctl() shall return the
+ *   value of CNTV_CTL_EL0.
+ *   @traced_from{HLRQ_BSP_READ_CNTV_CTL_01}
  *
  * @design
- * 1. Execute the assembly code `mrs %0, cntv_ctl_el0`.
- *    \llrref{LLRQ_BSP_READ_CNTV_CTL_01}
- * 2. Return `val`. \llrref{LLRQ_BSP_READ_CNTV_CTL_01}
+ * 1. Execute the assembly code @p{mrs %0, cntv_ctl_el0}.
+ *    @llrref{LLRQ_BSP_READ_CNTV_CTL_01}
+ * 2. Return @p val. @llrref{LLRQ_BSP_READ_CNTV_CTL_01}
  *
  * @calls
  * None.
@@ -341,7 +325,7 @@ static uint64_t read_cntv_ctl(void)
 }
 
 /**
- * @funcname `wait_for_interrupt`
+ * @funcname wait_for_interrupt
  *
  * @description
  * Waits for an interrupt (wfi), with the CPU idle.
@@ -353,22 +337,18 @@ static uint64_t read_cntv_ctl(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_WAIT_FOR_INTERRUPT_01}: `wait_for_interrupt()` shall let
+ * - @hlrid{HLRQ_BSP_WAIT_FOR_INTERRUPT_01}: @p wait_for_interrupt() shall let
  *   the processor wait, idle, for an interrupt.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_WAIT_FOR_INTERRUPT_01}
+ *   @traced_from{SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_WAIT_FOR_INTERRUPT_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_WAIT_FOR_INTERRUPT_01}: `wait_for_interrupt()` shall
- *   execute the instruction `wfi` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_WAIT_FOR_INTERRUPT_01}
+ * - @llrid{LLRQ_BSP_WAIT_FOR_INTERRUPT_01}: @p wait_for_interrupt() shall
+ *   execute the instruction @p wfi once.
+ *   @traced_from{HLRQ_BSP_WAIT_FOR_INTERRUPT_01}
  *
  * @design
- * 1. Execute the assembly code `wfi`. \llrref{LLRQ_BSP_WAIT_FOR_INTERRUPT_01}
+ * 1. Execute the assembly code @p wfi. @llrref{LLRQ_BSP_WAIT_FOR_INTERRUPT_01}
  *
  * @calls
  * None.
@@ -379,44 +359,40 @@ static void wait_for_interrupt(void)
 }
 
 /**
- * @funcname `psci_call_smc`
+ * @funcname psci_call_smc
  *
  * @description
  * Calls a PSCI function through the secure monitor (smc). Used when the
  * kernel was entered at EL2.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fn` | `uint64_t` | [in] The PSCI function ID. |
+ * @table
+ * @row{fn, uint64_t, [in] The PSCI function ID.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x0` | `uint64_t` | Register x0: the function ID, then its result |
+ * @table
+ * @row{x0, uint64_t, Register x0: the function ID, then its result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_PSCI_CALL_SMC_01}: `psci_call_smc()` shall call a PSCI
+ * - @hlrid{HLRQ_BSP_PSCI_CALL_SMC_01}: @p psci_call_smc() shall call a PSCI
  *   function through the secure monitor, for a kernel entered at exception
  *   level 2.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_PSCI_CALL_SMC_01}
+ *   @traced_from{SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_PSCI_CALL_SMC_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_PSCI_CALL_SMC_01}: `psci_call_smc()` shall execute the
- *   instruction `smc #0` once with `fn` in the register x0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_PSCI_CALL_SMC_01}
+ * - @llrid{LLRQ_BSP_PSCI_CALL_SMC_01}: @p psci_call_smc() shall execute the
+ *   instruction @p{smc #0} once with @p fn in the register x0.
+ *   @traced_from{HLRQ_BSP_PSCI_CALL_SMC_01}
  *
  * @design
- * 1. Set `x0` to `fn`. \llrref{LLRQ_BSP_PSCI_CALL_SMC_01}
- * 2. Execute the assembly code `smc #0`. \llrref{LLRQ_BSP_PSCI_CALL_SMC_01}
+ * 1. Set @p x0 to @p fn. @llrref{LLRQ_BSP_PSCI_CALL_SMC_01}
+ * 2. Execute the assembly code @p{smc #0}. @llrref{LLRQ_BSP_PSCI_CALL_SMC_01}
  *
  * @calls
  * None.
@@ -428,43 +404,39 @@ static void psci_call_smc(uint64_t fn)
 }
 
 /**
- * @funcname `psci_call_hvc`
+ * @funcname psci_call_hvc
  *
  * @description
  * Calls a PSCI function through the hypervisor (hvc). Used when the kernel
  * was entered at EL1, under QEMU's firmware or a hypervisor.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fn` | `uint64_t` | [in] The PSCI function ID. |
+ * @table
+ * @row{fn, uint64_t, [in] The PSCI function ID.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x0` | `uint64_t` | Register x0: the function ID, then its result |
+ * @table
+ * @row{x0, uint64_t, Register x0: the function ID, then its result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_PSCI_CALL_HVC_01}: `psci_call_hvc()` shall call a PSCI
+ * - @hlrid{HLRQ_BSP_PSCI_CALL_HVC_01}: @p psci_call_hvc() shall call a PSCI
  *   function through the hypervisor, for a kernel entered at exception level 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_PSCI_CALL_HVC_01}
+ *   @traced_from{SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_PSCI_CALL_HVC_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_PSCI_CALL_HVC_01}: `psci_call_hvc()` shall execute the
- *   instruction `hvc #0` once with `fn` in the register x0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_PSCI_CALL_HVC_01}
+ * - @llrid{LLRQ_BSP_PSCI_CALL_HVC_01}: @p psci_call_hvc() shall execute the
+ *   instruction @p{hvc #0} once with @p fn in the register x0.
+ *   @traced_from{HLRQ_BSP_PSCI_CALL_HVC_01}
  *
  * @design
- * 1. Set `x0` to `fn`. \llrref{LLRQ_BSP_PSCI_CALL_HVC_01}
- * 2. Execute the assembly code `hvc #0`. \llrref{LLRQ_BSP_PSCI_CALL_HVC_01}
+ * 1. Set @p x0 to @p fn. @llrref{LLRQ_BSP_PSCI_CALL_HVC_01}
+ * 2. Execute the assembly code @p{hvc #0}. @llrref{LLRQ_BSP_PSCI_CALL_HVC_01}
  *
  * @calls
  * None.
@@ -476,7 +448,7 @@ static void psci_call_hvc(uint64_t fn)
 }
 
 /**
- * @funcname `gic_init`
+ * @funcname gic_init
  *
  * @description
  * Initializes the GICv2: enables the virtual timer interrupt (PPI 27) in
@@ -489,48 +461,43 @@ static void psci_call_hvc(uint64_t fn)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_GIC_INIT_01}: `gic_init()` shall set up the GICv2 so that
+ * - @hlrid{HLRQ_BSP_GIC_INIT_01}: @p gic_init() shall set up the GICv2 so that
  *   it delivers the interrupt of the virtual timer and lets every priority
  *   through.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_003}
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_INT_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_GIC_INIT_01}
+ *   @traced_from{SRQ_JET_BSP_003, SRQ_JET_INT_001, SRQ_JET_INT_006}
+ *   @traces_to{LLRQ_BSP_GIC_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_GIC_INIT_01}: `gic_init()` shall write, in this order, 0 to
- *   `BOARD_GICD_BASE + GICD_CTLR` with `ja_mmio_write32()`, `0xa0` to
- *   `BOARD_GICD_BASE + GICD_IPRIORITYR(BOARD_IRQ_VTIMER)` with
- *   `ja_mmio_write8()`, and then with `ja_mmio_write32()` the bit
- *   `BOARD_IRQ_VTIMER % 32` to `BOARD_GICD_BASE +
- *   GICD_ISENABLER(BOARD_IRQ_VTIMER / 32)`, 1 to `BOARD_GICD_BASE + GICD_CTLR`,
- *   `0xff` to `BOARD_GICC_BASE + GICC_PMR` and 1 to `BOARD_GICC_BASE +
- *   GICC_CTLR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_GIC_INIT_01}
+ * - @llrid{LLRQ_BSP_GIC_INIT_01}: @p gic_init() shall write, in this order, 0
+ *   to @p{BOARD_GICD_BASE + GICD_CTLR} with @p ja_mmio_write32(), @p{0xa0} to
+ *   @p{BOARD_GICD_BASE + GICD_IPRIORITYR(BOARD_IRQ_VTIMER)} with
+ *   @p ja_mmio_write8(), and then with @p ja_mmio_write32() the bit
+ *   @p{BOARD_IRQ_VTIMER % 32} to
+ *   @p{BOARD_GICD_BASE + GICD_ISENABLER(BOARD_IRQ_VTIMER / 32)}, 1 to
+ *   @p{BOARD_GICD_BASE + GICD_CTLR}, @p{0xff} to @p{BOARD_GICC_BASE + GICC_PMR}
+ *   and 1 to @p{BOARD_GICC_BASE + GICC_CTLR}.
+ *   @traced_from{HLRQ_BSP_GIC_INIT_01}
  *
  * @design
- * 1. Call `ja_mmio_write32()` with the arguments `BOARD_GICD_BASE + GICD_CTLR`
- *    and `0`. \llrref{LLRQ_BSP_GIC_INIT_01}
- * 2. Call `ja_mmio_write8()` with the arguments
- *    `BOARD_GICD_BASE + GICD_IPRIORITYR(BOARD_IRQ_VTIMER)` and `0xa0U`.
- *    \llrref{LLRQ_BSP_GIC_INIT_01}
- * 3. Call `ja_mmio_write32()` with the arguments
- *    `BOARD_GICD_BASE + GICD_ISENABLER(BOARD_IRQ_VTIMER / 32U)` and
- *    `(uint32_t) 1U << (BOARD_IRQ_VTIMER % 32U)`. \llrref{LLRQ_BSP_GIC_INIT_01}
- * 4. Call `ja_mmio_write32()` with the arguments `BOARD_GICD_BASE + GICD_CTLR`
- *    and `1`. \llrref{LLRQ_BSP_GIC_INIT_01}
- * 5. Call `ja_mmio_write32()` with the arguments `BOARD_GICC_BASE + GICC_PMR`
- *    and `0xff`. \llrref{LLRQ_BSP_GIC_INIT_01}
- * 6. Call `ja_mmio_write32()` with the arguments `BOARD_GICC_BASE + GICC_CTLR`
- *    and `1`. \llrref{LLRQ_BSP_GIC_INIT_01}
+ * 1. Call @p ja_mmio_write32() with the arguments
+ *    @p{BOARD_GICD_BASE + GICD_CTLR} and @p 0. @llrref{LLRQ_BSP_GIC_INIT_01}
+ * 2. Call @p ja_mmio_write8() with the arguments
+ *    @p{BOARD_GICD_BASE + GICD_IPRIORITYR(BOARD_IRQ_VTIMER)} and @p{0xa0U}.
+ *    @llrref{LLRQ_BSP_GIC_INIT_01}
+ * 3. Call @p ja_mmio_write32() with the arguments
+ *    @p{BOARD_GICD_BASE + GICD_ISENABLER(BOARD_IRQ_VTIMER / 32U)} and
+ *    @p{(uint32_t) 1U << (BOARD_IRQ_VTIMER % 32U)}.
+ *    @llrref{LLRQ_BSP_GIC_INIT_01}
+ * 4. Call @p ja_mmio_write32() with the arguments
+ *    @p{BOARD_GICD_BASE + GICD_CTLR} and @p 1. @llrref{LLRQ_BSP_GIC_INIT_01}
+ * 5. Call @p ja_mmio_write32() with the arguments
+ *    @p{BOARD_GICC_BASE + GICC_PMR} and @p{0xff}. @llrref{LLRQ_BSP_GIC_INIT_01}
+ * 6. Call @p ja_mmio_write32() with the arguments
+ *    @p{BOARD_GICC_BASE + GICC_CTLR} and @p 1. @llrref{LLRQ_BSP_GIC_INIT_01}
  *
  * @calls
- * - `ja_mmio_write32()`
- * - `ja_mmio_write8()`
+ * - ja_mmio_write32()
+ * - ja_mmio_write8()
  */
 static void gic_init(void)
 {
@@ -545,62 +512,57 @@ static void gic_init(void)
 }
 
 /**
- * @funcname `timer_init`
+ * @funcname timer_init
  *
  * @description
  * Starts the virtual timer at POK_TIMER_FREQUENCY and takes the boot time
  * from the virtual counter.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer_freq` | `uint64_t` | The counter frequency, in ticks per second |
- * | `timer_period` | `uint64_t` | The counter ticks between two timer ticks |
- * | `timer_start` | `uint64_t` | The counter value at boot |
- * | `timer_next` | `uint64_t` | The counter value of the next timer tick |
+ * @table
+ * @row{timer_freq, uint64_t, The counter frequency, in ticks per second}
+ * @row{timer_period, uint64_t, The counter ticks between two timer ticks}
+ * @row{timer_start, uint64_t, The counter value at boot}
+ * @row{timer_next, uint64_t, The counter value of the next timer tick}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_TIMER_INIT_01}: `timer_init()` shall start the system time
+ * - @hlrid{HLRQ_BSP_TIMER_INIT_01}: @p timer_init() shall start the system time
  *   at boot and the virtual timer at the frequency of the build.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *   - \srqref{SRQ_JET_BSP_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_TIMER_INIT_01}
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_TIMER_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_TIMER_INIT_01}: `timer_init()` shall set `timer_freq` to
- *   the result of `read_cntfrq()`, `timer_period` to `timer_freq` divided by
- *   `POK_TIMER_FREQUENCY`, `timer_start` to the result of `read_cntvct()` and
- *   `timer_next` to `timer_start` plus `timer_period`, and then call
- *   `write_cntv_cval()` with `timer_next` and `write_cntv_ctl()` with
- *   `CNTV_CTL_ENABLE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_TIMER_INIT_01}
+ * - @llrid{LLRQ_BSP_TIMER_INIT_01}: @p timer_init() shall set @p timer_freq to
+ *   the result of @p read_cntfrq(), @p timer_period to @p timer_freq divided by
+ *   @p{POK_TIMER_FREQUENCY}, @p timer_start to the result of @p read_cntvct()
+ *   and @p timer_next to @p timer_start plus @p timer_period, and then call
+ *   @p write_cntv_cval() with @p timer_next and @p write_cntv_ctl() with
+ *   @p{CNTV_CTL_ENABLE}.
+ *   @traced_from{HLRQ_BSP_TIMER_INIT_01}
  *
  * @design
- * 1. Call `read_cntfrq()`, and store the result in `timer_freq`.
- *    \llrref{LLRQ_BSP_TIMER_INIT_01}
- * 2. Set `timer_period` to `timer_freq / POK_TIMER_FREQUENCY`.
- *    \llrref{LLRQ_BSP_TIMER_INIT_01}
- * 3. Call `read_cntvct()`, and store the result in `timer_start`.
- *    \llrref{LLRQ_BSP_TIMER_INIT_01}
- * 4. Set `timer_next` to `timer_start + timer_period`.
- *    \llrref{LLRQ_BSP_TIMER_INIT_01}
- * 5. Call `write_cntv_cval()` with the argument `timer_next`.
- *    \llrref{LLRQ_BSP_TIMER_INIT_01}
- * 6. Call `write_cntv_ctl()` with the argument `CNTV_CTL_ENABLE`.
- *    \llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 1. Call @p read_cntfrq(), and store the result in @p timer_freq.
+ *    @llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 2. Set @p timer_period to @p{timer_freq / POK_TIMER_FREQUENCY}.
+ *    @llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 3. Call @p read_cntvct(), and store the result in @p timer_start.
+ *    @llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 4. Set @p timer_next to @p{timer_start + timer_period}.
+ *    @llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 5. Call @p write_cntv_cval() with the argument @p timer_next.
+ *    @llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 6. Call @p write_cntv_ctl() with the argument @p{CNTV_CTL_ENABLE}.
+ *    @llrref{LLRQ_BSP_TIMER_INIT_01}
  *
  * @calls
- * - `read_cntfrq()`
- * - `read_cntvct()`
- * - `write_cntv_cval()`
- * - `write_cntv_ctl()`
+ * - read_cntfrq()
+ * - read_cntvct()
+ * - write_cntv_cval()
+ * - write_cntv_ctl()
  */
 static void timer_init(void)
 {
@@ -615,65 +577,55 @@ static void timer_init(void)
 }
 
 /**
- * @funcname `ja_bsp_init`
+ * @funcname ja_bsp_init
  *
  * @description
  * Initializes the board when the kernel starts: the consoles, the calendar
  * time from the RTC, the interrupt controller and the timer.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `base_calendar_time` | `time_t` | The calendar time at boot (PL031) |
+ * @table
+ * @row{base_calendar_time, time_t, The calendar time at boot (PL031)}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_ARM64_JA_BSP_INIT_01}: `ja_bsp_init()` shall initialize the
- *   board when the kernel starts: the consoles, the calendar time from the
+ * - @hlrid{HLRQ_BSP_ARM64_JA_BSP_INIT_01}: @p ja_bsp_init() shall initialize
+ *   the board when the kernel starts: the consoles, the calendar time from the
  *   real-time clock, the interrupt controller and the timer.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_002}
- *   - \srqref{SRQ_JET_BOOT_003}
- *   - \srqref{SRQ_JET_BSP_003}
- *   - \srqref{SRQ_JET_BSP_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
- * - \hlrid{HLRQ_BSP_ARM64_JA_BSP_INIT_02}: `ja_bsp_init()` shall take the
+ *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_BOOT_003, SRQ_JET_BSP_003,
+ *     SRQ_JET_BSP_005}
+ *   @traces_to{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
+ * - @hlrid{HLRQ_BSP_ARM64_JA_BSP_INIT_02}: @p ja_bsp_init() shall take the
  *   calendar time at the start from the PL031 real-time clock.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_02}
+ *   @traced_from{SRQ_JET_TIME_006}
+ *   @traces_to{LLRQ_BSP_ARM64_JA_BSP_INIT_02}
  *
  * @llr
- * - \llrid{LLRQ_BSP_ARM64_JA_BSP_INIT_01}: `ja_bsp_init()` shall call, in this
- *   order, `jet_console_init_all()`, `gic_init()` and `timer_init()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_ARM64_JA_BSP_INIT_01}
- * - \llrid{LLRQ_BSP_ARM64_JA_BSP_INIT_02}: `ja_bsp_init()` shall set
- *   `base_calendar_time` to the value read with `ja_mmio_read32()` from
- *   `BOARD_RTC_BASE + RTC_DR`, after `jet_console_init_all()` and before
- *   `gic_init()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_ARM64_JA_BSP_INIT_02}
+ * - @llrid{LLRQ_BSP_ARM64_JA_BSP_INIT_01}: @p ja_bsp_init() shall call, in this
+ *   order, @p jet_console_init_all(), @p gic_init() and @p timer_init().
+ *   @traced_from{HLRQ_BSP_ARM64_JA_BSP_INIT_01}
+ * - @llrid{LLRQ_BSP_ARM64_JA_BSP_INIT_02}: @p ja_bsp_init() shall set
+ *   @p base_calendar_time to the value read with @p ja_mmio_read32() from
+ *   @p{BOARD_RTC_BASE + RTC_DR}, after @p jet_console_init_all() and before
+ *   @p gic_init().
+ *   @traced_from{HLRQ_BSP_ARM64_JA_BSP_INIT_02}
  *
  * @design
- * 1. Call `jet_console_init_all()`. \llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
- * 2. Set `base_calendar_time` to
- *    `(time_t)ja_mmio_read32(BOARD_RTC_BASE + RTC_DR)`.
- *    \llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_02}
- * 3. Call `gic_init()`. \llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
- * 4. Call `timer_init()`. \llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
+ * 1. Call @p jet_console_init_all(). @llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
+ * 2. Set @p base_calendar_time to
+ *    @p{(time_t)ja_mmio_read32(BOARD_RTC_BASE + RTC_DR)}.
+ *    @llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_02}
+ * 3. Call @p gic_init(). @llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
+ * 4. Call @p timer_init(). @llrref{LLRQ_BSP_ARM64_JA_BSP_INIT_01}
  *
  * @calls
- * - `jet_console_init_all()`
- * - `ja_mmio_read32()`
- * - `gic_init()`
- * - `timer_init()`
+ * - jet_console_init_all()
+ * - ja_mmio_read32()
+ * - gic_init()
+ * - timer_init()
  */
 void ja_bsp_init (void)
 {
@@ -686,7 +638,7 @@ void ja_bsp_init (void)
 }
 
 /**
- * @funcname `set_next_tick`
+ * @funcname set_next_tick
  *
  * @description
  * Sets the compare value of the next tick. This lowers the timer's
@@ -695,59 +647,53 @@ void ja_bsp_init (void)
  * would come again at once if the line were still high.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer_next` | `uint64_t` | The counter value of the next timer tick |
- * | `timer_period` | `uint64_t` | The counter ticks between two timer ticks |
+ * @table
+ * @row{timer_next, uint64_t, The counter value of the next timer tick}
+ * @row{timer_period, uint64_t, The counter ticks between two timer ticks}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `now` | `uint64_t` | The current counter value |
+ * @table
+ * @row{now, uint64_t, The current counter value}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_SET_NEXT_TICK_01}: `set_next_tick()` shall program the next
- *   tick of the timer one period after the last one, or one period after the
- *   present time if it is due already, which lowers the timer's interrupt line.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_SET_NEXT_TICK_01}
- *   - \llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- *   - \llrref{LLRQ_BSP_SET_NEXT_TICK_03}
+ * - @hlrid{HLRQ_BSP_SET_NEXT_TICK_01}: @p set_next_tick() shall program the
+ *   next tick of the timer one period after the last one, or one period after
+ *   the present time if it is due already, which lowers the timer's interrupt
+ *   line.
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_BSP_SET_NEXT_TICK_01, LLRQ_BSP_SET_NEXT_TICK_02,
+ *     LLRQ_BSP_SET_NEXT_TICK_03}
  *
  * @llr
- * - \llrid{LLRQ_BSP_SET_NEXT_TICK_01}: If `timer_next` plus `timer_period` is
- *   greater than the result of `read_cntvct()`, `set_next_tick()` shall set
- *   `timer_next` to `timer_next` plus `timer_period`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_SET_NEXT_TICK_01}
- * - \llrid{LLRQ_BSP_SET_NEXT_TICK_02}: If `timer_next` plus `timer_period` is
- *   not greater than the result of `read_cntvct()`, `set_next_tick()` shall set
- *   `timer_next` to that result plus `timer_period`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_SET_NEXT_TICK_01}
- * - \llrid{LLRQ_BSP_SET_NEXT_TICK_03}: `set_next_tick()` shall then call
- *   `write_cntv_cval()` once with the new `timer_next`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_SET_NEXT_TICK_01}
+ * - @llrid{LLRQ_BSP_SET_NEXT_TICK_01}: If @p timer_next plus @p timer_period is
+ *   greater than the result of @p read_cntvct(), @p set_next_tick() shall set
+ *   @p timer_next to @p timer_next plus @p timer_period.
+ *   @traced_from{HLRQ_BSP_SET_NEXT_TICK_01}
+ * - @llrid{LLRQ_BSP_SET_NEXT_TICK_02}: If @p timer_next plus @p timer_period is
+ *   not greater than the result of @p read_cntvct(), @p set_next_tick() shall
+ *   set @p timer_next to that result plus @p timer_period.
+ *   @traced_from{HLRQ_BSP_SET_NEXT_TICK_01}
+ * - @llrid{LLRQ_BSP_SET_NEXT_TICK_03}: @p set_next_tick() shall then call
+ *   @p write_cntv_cval() once with the new @p timer_next.
+ *   @traced_from{HLRQ_BSP_SET_NEXT_TICK_01}
  *
  * @design
- * 1. Call `read_cntvct()`, and store the result in `now`.
- *    \llrref{LLRQ_BSP_SET_NEXT_TICK_01}, \llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- * 2. Add `timer_period` to `timer_next`. \llrref{LLRQ_BSP_SET_NEXT_TICK_01},
- *    \llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- * 3. If `timer_next` is less than or equal to `now`:
- *    \llrref{LLRQ_BSP_SET_NEXT_TICK_01}, \llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- *    1. Set `timer_next` to `now + timer_period`.
- *       \llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- * 4. Call `write_cntv_cval()` with the argument `timer_next`.
- *    \llrref{LLRQ_BSP_SET_NEXT_TICK_03}
+ * 1. Call @p read_cntvct(), and store the result in @p now.
+ *    @llrref{LLRQ_BSP_SET_NEXT_TICK_01}, @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
+ * 2. Add @p timer_period to @p timer_next. @llrref{LLRQ_BSP_SET_NEXT_TICK_01},
+ *    @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
+ * 3. If @p timer_next is less than or equal to @p{now}:
+ *    @llrref{LLRQ_BSP_SET_NEXT_TICK_01}, @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
+ *    1. Set @p timer_next to @p{now + timer_period}.
+ *       @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
+ * 4. Call @p write_cntv_cval() with the argument @p timer_next.
+ *    @llrref{LLRQ_BSP_SET_NEXT_TICK_03}
  *
  * @calls
- * - `read_cntvct()`
- * - `write_cntv_cval()`
+ * - read_cntvct()
+ * - write_cntv_cval()
  */
 static void set_next_tick(void)
 {
@@ -763,116 +709,105 @@ static void set_next_tick(void)
 }
 
 /**
- * @funcname `ja_bsp_process_irq`
+ * @funcname ja_bsp_process_irq
  *
  * @description
  * The handler of the IRQ exception: acknowledges the interrupt at the GIC,
  * counts a tick for the virtual timer and reports any other interrupt.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in] The interrupted context (not used). |
+ * @table
+ * @row{frame, interrupt_frame *, [in] The interrupted context (not used).}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `iar` | `uint32_t` | The interrupt acknowledge register value |
- * | `irq` | `uint32_t` | The interrupt ID |
- * | `tick` | `pok_bool_t` | Whether the timer condition holds |
+ * @table
+ * @row{iar, uint32_t, The interrupt acknowledge register value}
+ * @row{irq, uint32_t, The interrupt ID}
+ * @row{tick, pok_bool_t, Whether the timer condition holds}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}: `ja_bsp_process_irq()` shall
+ * - @hlrid{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}: @p ja_bsp_process_irq() shall
  *   acknowledge an interrupt at the GIC, count a tick for the virtual timer,
  *   ignore a spurious interrupt and report any other one.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_INT_006}
- *   - \srqref{SRQ_JET_INT_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
- *   - \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
- *   - \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
- * - \hlrid{HLRQ_BSP_JA_BSP_PROCESS_IRQ_02}: `ja_bsp_process_irq()` shall let
+ *   @traced_from{SRQ_JET_INT_001, SRQ_JET_INT_006, SRQ_JET_INT_005}
+ *   @traces_to{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01, LLRQ_BSP_JA_BSP_PROCESS_IRQ_03,
+ *     LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
+ * - @hlrid{HLRQ_BSP_JA_BSP_PROCESS_IRQ_02}: @p ja_bsp_process_irq() shall let
  *   the kernel count each tick of the timer once, after the next tick is
  *   programmed.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
  *
  * @llr
- * - \llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01}: If the interrupt ID (the low 10
- *   bits of the value read with `ja_mmio_read32()` from `BOARD_GICC_BASE +
- *   GICC_IAR`) is `GIC_SPURIOUS` or more, `ja_bsp_process_irq()` shall return
- *   without writing `BOARD_GICC_BASE + GICC_EOIR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
- * - \llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}: If the interrupt ID is
- *   `BOARD_IRQ_VTIMER` and `CNTV_CTL_ISTATUS` is set in the result of
- *   `read_cntv_ctl()`, `ja_bsp_process_irq()` shall call `set_next_tick()`,
- *   then write the value read from `GICC_IAR` to `BOARD_GICC_BASE + GICC_EOIR`
- *   with `ja_mmio_write32()`, and then call `jet_on_tick()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
- * - \llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}: If the interrupt ID is
- *   `BOARD_IRQ_VTIMER` and `CNTV_CTL_ISTATUS` is not set in the result of
- *   `read_cntv_ctl()`, `ja_bsp_process_irq()` shall write the value read from
- *   `GICC_IAR` to `BOARD_GICC_BASE + GICC_EOIR` with `ja_mmio_write32()`,
- *   without calling `set_next_tick()` or `jet_on_tick()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
- * - \llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}: If the interrupt ID is less than
- *   `GIC_SPURIOUS` and is not `BOARD_IRQ_VTIMER`, `ja_bsp_process_irq()` shall
- *   write the value read from `GICC_IAR` to `BOARD_GICC_BASE + GICC_EOIR` with
- *   `ja_mmio_write32()`, and then call `printf()` once with `"Unexpected IRQ
- *   %%u\n"` and the interrupt ID.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
+ * - @llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01}: If the interrupt ID (the low 10
+ *   bits of the value read with @p ja_mmio_read32() from
+ *   @p{BOARD_GICC_BASE + GICC_IAR}) is @p{GIC_SPURIOUS} or more,
+ *   @p ja_bsp_process_irq() shall return without writing
+ *   @p{BOARD_GICC_BASE + GICC_EOIR}.
+ *   @traced_from{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
+ * - @llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}: If the interrupt ID is
+ *   @p{BOARD_IRQ_VTIMER} and @p{CNTV_CTL_ISTATUS} is set in the result of
+ *   @p read_cntv_ctl(), @p ja_bsp_process_irq() shall call @p set_next_tick(),
+ *   then write the value read from @p{GICC_IAR} to
+ *   @p{BOARD_GICC_BASE + GICC_EOIR} with @p ja_mmio_write32(), and then call
+ *   @p jet_on_tick().
+ *   @traced_from{HLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
+ * - @llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}: If the interrupt ID is
+ *   @p{BOARD_IRQ_VTIMER} and @p{CNTV_CTL_ISTATUS} is not set in the result of
+ *   @p read_cntv_ctl(), @p ja_bsp_process_irq() shall write the value read from
+ *   @p{GICC_IAR} to @p{BOARD_GICC_BASE + GICC_EOIR} with @p ja_mmio_write32(),
+ *   without calling @p set_next_tick() or @p jet_on_tick().
+ *   @traced_from{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
+ * - @llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}: If the interrupt ID is less than
+ *   @p{GIC_SPURIOUS} and is not @p{BOARD_IRQ_VTIMER}, @p ja_bsp_process_irq()
+ *   shall write the value read from @p{GICC_IAR} to
+ *   @p{BOARD_GICC_BASE + GICC_EOIR} with @p ja_mmio_write32(), and then call
+ *   @p printf() once with @p{"Unexpected IRQ %%u\n"} and the interrupt ID.
+ *   @traced_from{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
  *
  * @design
- * 1. Call `ja_mmio_read32()` with the argument `BOARD_GICC_BASE + GICC_IAR`,
- *    and store the result in `iar`. \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01},
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03},
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
- * 2. Set `irq` to `iar & 0x3ffU`. \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01},
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03},
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
- * 3. If `irq` is greater than or equal to `GIC_SPURIOUS`:
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
+ * 1. Call @p ja_mmio_read32() with the argument @p{BOARD_GICC_BASE + GICC_IAR},
+ *    and store the result in @p iar. @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01},
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03},
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
+ * 2. Set @p irq to @p{iar & 0x3ffU}. @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01},
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03},
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
+ * 3. If @p irq is greater than or equal to @p{GIC_SPURIOUS}:
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
  *    1. Return.
- * 4. If `irq` is equal to `BOARD_IRQ_VTIMER`:
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
- *    \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
- *    1. Set `tick` to `(read_cntv_ctl() & CNTV_CTL_ISTATUS) != 0U`.
- *    2. If `tick` is true: \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
- *       \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
- *       1. Call `set_next_tick()`. \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
- *    3. Call `ja_mmio_write32()` with the arguments
- *       `BOARD_GICC_BASE + GICC_EOIR` and `iar`.
- *    4. If `tick` is true: \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
- *       \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
- *       1. Call `jet_on_tick()`. \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
- * 5. Otherwise: \llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
- *    1. Call `ja_mmio_write32()` with the arguments
- *       `BOARD_GICC_BASE + GICC_EOIR` and `iar`.
- *    2. Call `printf()` with the arguments `"Unexpected IRQ %%u\n"` and
- *       `(unsigned)irq`.
+ * 4. If @p irq is equal to @p{BOARD_IRQ_VTIMER}:
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
+ *    @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
+ *    1. Set @p tick to @p{(read_cntv_ctl() & CNTV_CTL_ISTATUS) != 0U}.
+ *    2. If @p tick is true: @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
+ *       @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
+ *       1. Call @p set_next_tick(). @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
+ *    3. Call @p ja_mmio_write32() with the arguments
+ *       @p{BOARD_GICC_BASE + GICC_EOIR} and @p iar.
+ *    4. If @p tick is true: @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
+ *       @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
+ *       1. Call @p jet_on_tick(). @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
+ * 5. Otherwise: @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
+ *    1. Call @p ja_mmio_write32() with the arguments
+ *       @p{BOARD_GICC_BASE + GICC_EOIR} and @p iar.
+ *    2. Call @p printf() with the arguments @p{"Unexpected IRQ %%u\n"} and
+ *       @p{(unsigned)irq}.
  *
  * @calls
- * - `ja_mmio_read32()`
- * - `read_cntv_ctl()`
- * - `set_next_tick()`
- * - `ja_mmio_write32()`
- * - `jet_on_tick()`
- * - `printf()`
+ * - ja_mmio_read32()
+ * - read_cntv_ctl()
+ * - set_next_tick()
+ * - ja_mmio_write32()
+ * - jet_on_tick()
+ * - printf()
  */
 void ja_bsp_process_irq(interrupt_frame* frame)
 {
@@ -907,7 +842,7 @@ void ja_bsp_process_irq(interrupt_frame* frame)
 }
 
 /**
- * @funcname `ja_system_time`
+ * @funcname ja_system_time
  *
  * @description
  * Returns the system time: the time since boot, from the virtual counter.
@@ -916,67 +851,60 @@ void ja_bsp_process_irq(interrupt_frame* frame)
  * @return The time since boot, in nanoseconds.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `counter_stopped_at` | `uint64_t` | The counter when the system stopped |
- * | `time_stopped` | `pok_bool_t` | TRUE while the GDB server holds the system |
- * | `timer_freq` | `uint64_t` | The counter frequency, in ticks per second |
- * | `timer_start` | `uint64_t` | The counter at boot (moved by stopped time) |
+ * @table
+ * @row{counter_stopped_at, uint64_t, The counter when the system stopped}
+ * @row{time_stopped, pok_bool_t, TRUE while the GDB server holds the system}
+ * @row{timer_freq, uint64_t, The counter frequency, in ticks per second}
+ * @row{timer_start, uint64_t, The counter at boot (moved by stopped time)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `now` | `uint64_t` | The current counter value |
- * | `ticks` | `uint64_t` | The counter ticks since boot |
- * | `ns` | `uint64_t` | The time since boot, in nanoseconds |
+ * @table
+ * @row{now, uint64_t, The current counter value}
+ * @row{ticks, uint64_t, The counter ticks since boot}
+ * @row{ns, uint64_t, The time since boot, in nanoseconds}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_JA_SYSTEM_TIME_01}: `ja_system_time()` shall give the
+ * - @hlrid{HLRQ_BSP_JA_SYSTEM_TIME_01}: @p ja_system_time() shall give the
  *   system time in nanoseconds since the start, from the virtual counter.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_SYSTEM_TIME_01}
- * - \hlrid{HLRQ_BSP_JA_SYSTEM_TIME_02}: `ja_system_time()` shall keep the
+ *   @traced_from{SRQ_JET_TIME_001}
+ *   @traces_to{LLRQ_BSP_JA_SYSTEM_TIME_01}
+ * - @hlrid{HLRQ_BSP_JA_SYSTEM_TIME_02}: @p ja_system_time() shall keep the
  *   system time where it stopped while the debugger holds the module.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
+ *   @traced_from{SRQ_JET_DBG_013}
+ *   @traces_to{LLRQ_BSP_JA_SYSTEM_TIME_02}
  *
  * @llr
- * - \llrid{LLRQ_BSP_JA_SYSTEM_TIME_01}: If `time_stopped` is false,
- *   `ja_system_time()` shall return the nanoseconds of the result of
- *   `read_cntvct()` minus `timer_start`: these ticks divided by `timer_freq`,
- *   times 1000000000, plus the remainder of that division times 1000000000
- *   divided by `timer_freq`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_SYSTEM_TIME_01}
- * - \llrid{LLRQ_BSP_JA_SYSTEM_TIME_02}: If `time_stopped` is true,
- *   `ja_system_time()` shall return the nanoseconds, computed in the same way,
- *   of `counter_stopped_at` minus `timer_start`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_SYSTEM_TIME_02}
+ * - @llrid{LLRQ_BSP_JA_SYSTEM_TIME_01}: If @p time_stopped is false,
+ *   @p ja_system_time() shall return the nanoseconds of the result of
+ *   @p read_cntvct() minus @p{timer_start}: these ticks divided by
+ *   @p timer_freq, times 1000000000, plus the remainder of that division times
+ *   1000000000 divided by @p timer_freq.
+ *   @traced_from{HLRQ_BSP_JA_SYSTEM_TIME_01}
+ * - @llrid{LLRQ_BSP_JA_SYSTEM_TIME_02}: If @p time_stopped is true,
+ *   @p ja_system_time() shall return the nanoseconds, computed in the same way,
+ *   of @p counter_stopped_at minus @p timer_start.
+ *   @traced_from{HLRQ_BSP_JA_SYSTEM_TIME_02}
  *
  * @design
- * 1. Call `read_cntvct()`, and store the result in `now`.
- *    \llrref{LLRQ_BSP_JA_SYSTEM_TIME_01}, \llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
- * 2. If `time_stopped` is true: \llrref{LLRQ_BSP_JA_SYSTEM_TIME_01},
- *    \llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
- *    1. Set `now` to `counter_stopped_at`. \llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
- * 3. Set `ticks` to `now - timer_start`. \llrref{LLRQ_BSP_JA_SYSTEM_TIME_01},
- *    \llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
- * 4. Set `ns` to
- *    `((ticks / timer_freq) * 1000000000ULL) + (((ticks % timer_freq) *`
- *    `1000000000ULL) / timer_freq)`. \llrref{LLRQ_BSP_JA_SYSTEM_TIME_01},
- *    \llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
- * 5. Return `(pok_time_t) ns`. \llrref{LLRQ_BSP_JA_SYSTEM_TIME_01},
- *    \llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
+ * 1. Call @p read_cntvct(), and store the result in @p now.
+ *    @llrref{LLRQ_BSP_JA_SYSTEM_TIME_01}, @llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
+ * 2. If @p time_stopped is true: @llrref{LLRQ_BSP_JA_SYSTEM_TIME_01},
+ *    @llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
+ *    1. Set @p now to @p counter_stopped_at.
+ *       @llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
+ * 3. Set @p ticks to @p{now - timer_start}.
+ *    @llrref{LLRQ_BSP_JA_SYSTEM_TIME_01}, @llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
+ * 4. Set @p ns to
+ *    @p{((ticks / timer_freq) * 1000000000ULL) + (((ticks % timer_freq) *}
+ *    @p{1000000000ULL) / timer_freq)}. @llrref{LLRQ_BSP_JA_SYSTEM_TIME_01},
+ *    @llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
+ * 5. Return @p{(pok_time_t) ns}. @llrref{LLRQ_BSP_JA_SYSTEM_TIME_01},
+ *    @llrref{LLRQ_BSP_JA_SYSTEM_TIME_02}
  *
  * @calls
- * - `read_cntvct()`
+ * - read_cntvct()
  */
 pok_time_t ja_system_time(void)
 {
@@ -996,7 +924,7 @@ pok_time_t ja_system_time(void)
 }
 
 /**
- * @funcname `ja_calendar_time`
+ * @funcname ja_calendar_time
  *
  * @description
  * Returns the calendar time: the RTC's time at boot plus the system time.
@@ -1004,36 +932,32 @@ pok_time_t ja_system_time(void)
  * @return The calendar time, in seconds since 1970.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `base_calendar_time` | `time_t` | The calendar time at boot (PL031) |
+ * @table
+ * @row{base_calendar_time, time_t, The calendar time at boot (PL031)}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_JA_CALENDAR_TIME_01}: `ja_calendar_time()` shall give the
+ * - @hlrid{HLRQ_BSP_JA_CALENDAR_TIME_01}: @p ja_calendar_time() shall give the
  *   calendar time: the time of the real-time clock at the start plus the system
  *   time, in seconds.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_CALENDAR_TIME_01}
+ *   @traced_from{SRQ_JET_TIME_003}
+ *   @traces_to{LLRQ_BSP_JA_CALENDAR_TIME_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_JA_CALENDAR_TIME_01}: `ja_calendar_time()` shall return
- *   `base_calendar_time` plus the result of `ja_system_time()` divided
+ * - @llrid{LLRQ_BSP_JA_CALENDAR_TIME_01}: @p ja_calendar_time() shall return
+ *   @p base_calendar_time plus the result of @p ja_system_time() divided
  *   by 1000000000.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_CALENDAR_TIME_01}
+ *   @traced_from{HLRQ_BSP_JA_CALENDAR_TIME_01}
  *
  * @design
- * 1. Return `base_calendar_time + (time_t)(ja_system_time() / 1000000000)`.
- *    \llrref{LLRQ_BSP_JA_CALENDAR_TIME_01}
+ * 1. Return @p{base_calendar_time + (time_t)(ja_system_time() / 1000000000)}.
+ *    @llrref{LLRQ_BSP_JA_CALENDAR_TIME_01}
  *
  * @calls
- * - `ja_system_time()`
+ * - ja_system_time()
  */
 time_t ja_calendar_time(void)
 {
@@ -1042,46 +966,42 @@ time_t ja_calendar_time(void)
 
 #ifdef POK_NEEDS_GDB
 /**
- * @funcname `ja_system_time_stop`
+ * @funcname ja_system_time_stop
  *
  * @description
  * Stops the system time while the GDB server holds the system.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `counter_stopped_at` | `uint64_t` | The counter when the system stopped |
- * | `time_stopped` | `pok_bool_t` | TRUE while the GDB server holds the system |
- * | `timer_freq` | `uint64_t` | The counter frequency (0 before the timer starts) |
+ * @table
+ * @row{counter_stopped_at, uint64_t, The counter when the system stopped}
+ * @row{time_stopped, pok_bool_t, TRUE while the GDB server holds the system}
+ * @row{timer_freq, uint64_t, The counter frequency (0 before the timer starts)}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_JA_SYSTEM_TIME_STOP_01}: `ja_system_time_stop()` shall stop
- *   the system time while the debugger holds the module.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_SYSTEM_TIME_STOP_01}
+ * - @hlrid{HLRQ_BSP_JA_SYSTEM_TIME_STOP_01}: @p ja_system_time_stop() shall
+ *   stop the system time while the debugger holds the module.
+ *   @traced_from{SRQ_JET_DBG_013}
+ *   @traces_to{LLRQ_BSP_JA_SYSTEM_TIME_STOP_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_JA_SYSTEM_TIME_STOP_01}: If and only if `timer_freq` is not
- *   0 and `time_stopped` is false, `ja_system_time_stop()` shall set
- *   `counter_stopped_at` to the result of `read_cntvct()` and `time_stopped` to
- *   `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_SYSTEM_TIME_STOP_01}
+ * - @llrid{LLRQ_BSP_JA_SYSTEM_TIME_STOP_01}: If and only if @p timer_freq is
+ *   not 0 and @p time_stopped is false, @p ja_system_time_stop() shall set
+ *   @p counter_stopped_at to the result of @p read_cntvct() and @p time_stopped
+ *   to @p{TRUE}.
+ *   @traced_from{HLRQ_BSP_JA_SYSTEM_TIME_STOP_01}
  *
  * @design
- * 1. If `timer_freq` is not equal to `0U` and `time_stopped` is false:
- *    \llrref{LLRQ_BSP_JA_SYSTEM_TIME_STOP_01}
- *    1. Call `read_cntvct()`, and store the result in `counter_stopped_at`.
- *    2. Set `time_stopped` to `TRUE`.
+ * 1. If @p timer_freq is not equal to @p{0U} and @p time_stopped is false:
+ *    @llrref{LLRQ_BSP_JA_SYSTEM_TIME_STOP_01}
+ *    1. Call @p read_cntvct(), and store the result in @p counter_stopped_at.
+ *    2. Set @p time_stopped to @p{TRUE}.
  *
  * @calls
- * - `read_cntvct()`
+ * - read_cntvct()
  */
 void ja_system_time_stop(void)
 {
@@ -1093,7 +1013,7 @@ void ja_system_time_stop(void)
 }
 
 /**
- * @funcname `ja_system_time_resume`
+ * @funcname ja_system_time_resume
  *
  * @description
  * Resumes the system time when the GDB server lets the system go on: the
@@ -1101,49 +1021,45 @@ void ja_system_time_stop(void)
  * longer due.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `counter_stopped_at` | `uint64_t` | The counter when the system stopped |
- * | `time_stopped` | `pok_bool_t` | TRUE while the GDB server holds the system |
- * | `timer_next` | `uint64_t` | The counter value of the next timer tick |
- * | `timer_start` | `uint64_t` | The counter at boot (moved by stopped time) |
+ * @table
+ * @row{counter_stopped_at, uint64_t, The counter when the system stopped}
+ * @row{time_stopped, pok_bool_t, TRUE while the GDB server holds the system}
+ * @row{timer_next, uint64_t, The counter value of the next timer tick}
+ * @row{timer_start, uint64_t, The counter at boot (moved by stopped time)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stopped` | `uint64_t` | The counter ticks spent stopped |
+ * @table
+ * @row{stopped, uint64_t, The counter ticks spent stopped}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}: `ja_system_time_resume()` shall
+ * - @hlrid{HLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}: @p ja_system_time_resume() shall
  *   resume the system time when the debugger lets the module go on, without
  *   counting the time stopped, the tick that came meanwhile being no longer
  *   due.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
+ *   @traced_from{SRQ_JET_DBG_013}
+ *   @traces_to{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}: If and only if `time_stopped` is
- *   true, `ja_system_time_resume()` shall add the result of `read_cntvct()`
- *   minus `counter_stopped_at` to `timer_start` and to `timer_next`, call
- *   `write_cntv_cval()` once with the new `timer_next`, and set `time_stopped`
- *   to `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
+ * - @llrid{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}: If and only if @p time_stopped
+ *   is true, @p ja_system_time_resume() shall add the result of
+ *   @p read_cntvct() minus @p counter_stopped_at to @p timer_start and to
+ *   @p timer_next, call @p write_cntv_cval() once with the new @p timer_next,
+ *   and set @p time_stopped to @p{FALSE}.
+ *   @traced_from{HLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
  *
  * @design
- * 1. If `time_stopped` is true: \llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
- *    1. Set `stopped` to `read_cntvct() - counter_stopped_at`.
- *    2. Add `stopped` to `timer_start`.
- *    3. Add `stopped` to `timer_next`.
- *    4. Call `write_cntv_cval()` with the argument `timer_next`.
- *    5. Set `time_stopped` to `FALSE`.
+ * 1. If @p time_stopped is true: @llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
+ *    1. Set @p stopped to @p{read_cntvct() - counter_stopped_at}.
+ *    2. Add @p stopped to @p timer_start.
+ *    3. Add @p stopped to @p timer_next.
+ *    4. Call @p write_cntv_cval() with the argument @p timer_next.
+ *    5. Set @p time_stopped to @p{FALSE}.
  *
  * @calls
- * - `read_cntvct()`
- * - `write_cntv_cval()`
+ * - read_cntvct()
+ * - write_cntv_cval()
  */
 void ja_system_time_resume(void)
 {
@@ -1161,7 +1077,7 @@ void ja_system_time_resume(void)
 #endif /* POK_NEEDS_GDB */
 
 /**
- * @funcname `ja_bsp_reset`
+ * @funcname ja_bsp_reset
  *
  * @description
  * Resets the board through PSCI SYSTEM_RESET: with smc if the kernel was
@@ -1169,53 +1085,46 @@ void ja_system_time_resume(void)
  * interrupts forever.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_boot_from_el2` | `char` | Non-zero if the kernel was entered at EL2 |
+ * @table
+ * @row{ja_boot_from_el2, char, Non-zero if the kernel was entered at EL2}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_JA_BSP_RESET_01}: `ja_bsp_reset()` shall reset the module
+ * - @hlrid{HLRQ_BSP_JA_BSP_RESET_01}: @p ja_bsp_reset() shall reset the module
  *   through PSCI, and wait for interrupts for ever if that does not reset it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_JA_BSP_RESET_01}
- *   - \llrref{LLRQ_BSP_JA_BSP_RESET_02}
- *   - \llrref{LLRQ_BSP_JA_BSP_RESET_03}
+ *   @traced_from{SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_JA_BSP_RESET_01, LLRQ_BSP_JA_BSP_RESET_02,
+ *     LLRQ_BSP_JA_BSP_RESET_03}
  *
  * @llr
- * - \llrid{LLRQ_BSP_JA_BSP_RESET_01}: If `ja_boot_from_el2` is not `'\0'`,
- *   `ja_bsp_reset()` shall call `psci_call_smc()` once with
- *   `PSCI_SYSTEM_RESET`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_BSP_RESET_01}
- * - \llrid{LLRQ_BSP_JA_BSP_RESET_02}: If `ja_boot_from_el2` is `'\0'`,
- *   `ja_bsp_reset()` shall call `psci_call_hvc()` once with
- *   `PSCI_SYSTEM_RESET`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_BSP_RESET_01}
- * - \llrid{LLRQ_BSP_JA_BSP_RESET_03}: `ja_bsp_reset()` shall then call
- *   `wait_for_interrupt()` again and again, without returning.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_JA_BSP_RESET_01}
+ * - @llrid{LLRQ_BSP_JA_BSP_RESET_01}: If @p ja_boot_from_el2 is not @p{'\0'},
+ *   @p ja_bsp_reset() shall call @p psci_call_smc() once with
+ *   @p{PSCI_SYSTEM_RESET}.
+ *   @traced_from{HLRQ_BSP_JA_BSP_RESET_01}
+ * - @llrid{LLRQ_BSP_JA_BSP_RESET_02}: If @p ja_boot_from_el2 is @p{'\0'},
+ *   @p ja_bsp_reset() shall call @p psci_call_hvc() once with
+ *   @p{PSCI_SYSTEM_RESET}.
+ *   @traced_from{HLRQ_BSP_JA_BSP_RESET_01}
+ * - @llrid{LLRQ_BSP_JA_BSP_RESET_03}: @p ja_bsp_reset() shall then call
+ *   @p wait_for_interrupt() again and again, without returning.
+ *   @traced_from{HLRQ_BSP_JA_BSP_RESET_01}
  *
  * @design
- * 1. If `ja_boot_from_el2` is not equal to `'\0'`:
- *    \llrref{LLRQ_BSP_JA_BSP_RESET_01}
- *    1. Call `psci_call_smc()` with the argument `PSCI_SYSTEM_RESET`.
- * 2. Otherwise: \llrref{LLRQ_BSP_JA_BSP_RESET_02}
- *    1. Call `psci_call_hvc()` with the argument `PSCI_SYSTEM_RESET`.
- * 3. While `true` is true: \llrref{LLRQ_BSP_JA_BSP_RESET_03}
- *    1. Call `wait_for_interrupt()`.
+ * 1. If @p ja_boot_from_el2 is not equal to @p{'\0'}:
+ *    @llrref{LLRQ_BSP_JA_BSP_RESET_01}
+ *    1. Call @p psci_call_smc() with the argument @p{PSCI_SYSTEM_RESET}.
+ * 2. Otherwise: @llrref{LLRQ_BSP_JA_BSP_RESET_02}
+ *    1. Call @p psci_call_hvc() with the argument @p{PSCI_SYSTEM_RESET}.
+ * 3. While @p true is true: @llrref{LLRQ_BSP_JA_BSP_RESET_03}
+ *    1. Call @p wait_for_interrupt().
  *
  * @calls
- * - `psci_call_smc()`
- * - `psci_call_hvc()`
- * - `wait_for_interrupt()`
+ * - psci_call_smc()
+ * - psci_call_hvc()
+ * - wait_for_interrupt()
  */
 void ja_bsp_reset(void)
 {

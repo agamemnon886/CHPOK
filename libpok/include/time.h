@@ -23,6 +23,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /*
@@ -39,7 +46,7 @@
 #include <uapi/time.h>
 
 /**
- * @macroname `CLOCKS_PER_SEC`
+ * @macroname CLOCKS_PER_SEC
  *
  * @description
  * The number of clock() ticks in a second: clock() counts nanoseconds.
@@ -47,7 +54,7 @@
 #define CLOCKS_PER_SEC 1000000000
 
 /**
- * @typename `clock_t`
+ * @typename clock_t
  *
  * @description
  * A processor time, in ticks of clock() (CLOCKS_PER_SEC a second).
@@ -55,7 +62,7 @@
 typedef int64_t clock_t;
 
 /**
- * @typename `struct tm`
+ * @typename struct tm
  *
  * @description
  * A broken-down time (the POSIX structure, which keeps its tag).
@@ -77,7 +84,7 @@ struct tm
     int tm_isdst;
 };
 
-/** \cond */
+/** @prototypes */
 clock_t clock(void);
 double difftime(time_t time1, time_t time0);
 time_t mktime(struct tm *timeptr);
@@ -88,7 +95,7 @@ struct tm *gmtime(const time_t *timer);
 struct tm *localtime(const time_t *timer);
 size_t strftime(char * s, size_t maxsize, const char * format,
                 const struct tm * timeptr);
-/** \endcond */
+/** @endprototypes */
 
 /* POSIX */
 
@@ -96,11 +103,11 @@ extern long timezone;
 
 //Variable 'daylight' is currently not supported and is always assumed to be 0.
 
-/** \cond */
+/** @prototypes */
 struct tm *gmtime_r(const time_t *timer, struct tm* timeptr);
 struct tm *localtime_r(const time_t *timer, struct tm* timeptr);
 
 int clock_gettime(clockid_t clock_id, struct timespec* tp);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_TIME_H */

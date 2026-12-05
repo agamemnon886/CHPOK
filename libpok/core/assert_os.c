@@ -27,6 +27,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -45,40 +51,41 @@
 #include <stdio.h>
 
 /**
- * @funcname `assertion_os_fail`
+ * @funcname assertion_os_fail
  *
  * @description
  * Reports a false assertion (assert_os()): raises an OS error with a message
  * that names the expression, file and line.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `expression` | `const char *` | [in] The text of the expression. |
- * | `file` | `const char *` | [in] The source file. |
- * | `line` | `int32_t` | [in] The line. |
+ * @table
+ * @row{expression, const char *, [in] The text of the expression.}
+ * @row{file, const char *, [in] The source file.}
+ * @row{line, int32_t, [in] The line.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msg` | `static char[128]` | The message |
+ * @table
+ * @row{msg, static char[128], The message}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `snprintf()` with the arguments `msg`, `sizeof(msg)`,
- *    `"Assertion failed (%%s) in %%s:%%d\n"`, `expression`, `file` and `line`.
- * 2. Call `pok_error_raise_os_error()` with the arguments `msg` and
- *    `sizeof(msg)`.
+ * 1. Call @p snprintf() with the arguments @p msg, @p{sizeof(msg)},
+ *    @p{"Assertion failed (%%s) in %%s:%%d\n"}, @p expression, @p file and
+ *    @p line.
+ * 2. Call @p pok_error_raise_os_error() with the arguments @p msg and
+ *    @p{sizeof(msg)}.
  *
  * @calls
- * - `snprintf()`
- * - `pok_error_raise_os_error()`
+ * - snprintf()
+ * - pok_error_raise_os_error()
  */
 void assertion_os_fail(const char *expression, const char *file, int32_t line)
 {

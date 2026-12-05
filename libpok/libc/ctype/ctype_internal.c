@@ -26,6 +26,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: the macro GET_CTYPE_CLASS is moved
  * to ctype_internal.h.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -45,24 +51,25 @@
  */
 
 /**
- * @funcname `class_is`
+ * @funcname class_is
  *
  * @description
  * Tells whether the bits of a mask of a character's class are equal to a value.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
- * | `mask` | `uint8_t` | [in] The mask. |
- * | `value` | `uint8_t` | [in] The value. |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @row{mask, uint8_t, [in] The mask.}
+ * @row{value, uint8_t, [in] The value.}
+ * @endtable
  *
  * @return 1 if they are, 0 otherwise.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctype_table_classification` | `unsigned char *` | The character classes of each character |
+ * @table
+ * @row{ctype_table_classification, unsigned char *, The character classes of
+ *   each character}
+ * @endtable
  *
  * @locals
  * None.
@@ -72,8 +79,8 @@
  * @llr
  *
  * @design
- * 1. Return `1` if `(GET_CTYPE_CLASS(c) & mask)` is equal to `value`, otherwise
- *    `0`.
+ * 1. Return @p 1 if @p{(GET_CTYPE_CLASS(c) & mask)} is equal to @p value,
+ *    otherwise @p 0.
  *
  * @calls
  * None.
@@ -84,15 +91,15 @@ static int class_is(int c, uint8_t mask, uint8_t value)
 }
 
 /**
- * @funcname `isalnum`
+ * @funcname isalnum
  *
  * @description
  * Tells whether a character is a letter or a digit (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -107,26 +114,26 @@ static int class_is(int c, uint8_t mask, uint8_t value)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM` and `CTB_ALNUM`, and
- *    return its result.
+ * 1. Call @p class_is() with the arguments @p c, @p{CTB_ALNUM} and
+ *    @p{CTB_ALNUM}, and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isalnum(int c)
 {
     return class_is(c, CTB_ALNUM, CTB_ALNUM);
 }
 /**
- * @funcname `isalpha`
+ * @funcname isalpha
  *
  * @description
  * Tells whether a character is a letter (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -141,11 +148,12 @@ int isalnum(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_ALPHA_OR_BLANK`
- *    and `CTB_ALNUM | CTB_ALPHA_OR_BLANK`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_ALPHA_OR_BLANK} and @p{CTB_ALNUM | CTB_ALPHA_OR_BLANK},
+ *    and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isalpha(int c)
 {
@@ -153,15 +161,15 @@ int isalpha(int c)
                     CTB_ALNUM | CTB_ALPHA_OR_BLANK);
 }
 /**
- * @funcname `isblank`
+ * @funcname isblank
  *
  * @description
  * Tells whether a character is blank: space or tab (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -176,26 +184,27 @@ int isalpha(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_ALPHA_OR_BLANK`
- *    and `CTB_ALPHA_OR_BLANK`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_ALPHA_OR_BLANK} and @p{CTB_ALPHA_OR_BLANK}, and return
+ *    its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isblank(int c)
 {
     return class_is(c, CTB_ALNUM | CTB_ALPHA_OR_BLANK, CTB_ALPHA_OR_BLANK);
 }
 /**
- * @funcname `iscntrl`
+ * @funcname iscntrl
  *
  * @description
  * Tells whether a character is a control character (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -210,26 +219,27 @@ int isblank(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_DIGIT_OR_CNTRL`
- *    and `CTB_DIGIT_OR_CNTRL`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_DIGIT_OR_CNTRL} and @p{CTB_DIGIT_OR_CNTRL}, and return
+ *    its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int iscntrl(int c)
 {
     return class_is(c, CTB_ALNUM | CTB_DIGIT_OR_CNTRL, CTB_DIGIT_OR_CNTRL);
 }
 /**
- * @funcname `isdigit`
+ * @funcname isdigit
  *
  * @description
  * Tells whether a character is a decimal digit (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -244,11 +254,12 @@ int iscntrl(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_DIGIT_OR_CNTRL`
- *    and `CTB_ALNUM | CTB_DIGIT_OR_CNTRL`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_DIGIT_OR_CNTRL} and @p{CTB_ALNUM | CTB_DIGIT_OR_CNTRL},
+ *    and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isdigit(int c)
 {
@@ -256,15 +267,15 @@ int isdigit(int c)
                     CTB_ALNUM | CTB_DIGIT_OR_CNTRL);
 }
 /**
- * @funcname `isgraph`
+ * @funcname isgraph
  *
  * @description
  * Tells whether a character is printable, other than space (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -279,26 +290,26 @@ int isdigit(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_GRAPH` and `CTB_GRAPH`, and
- *    return its result.
+ * 1. Call @p class_is() with the arguments @p c, @p{CTB_GRAPH} and
+ *    @p{CTB_GRAPH}, and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isgraph(int c)
 {
     return class_is(c, CTB_GRAPH, CTB_GRAPH);
 }
 /**
- * @funcname `islower`
+ * @funcname islower
  *
  * @description
  * Tells whether a character is a lower case letter (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -313,11 +324,12 @@ int isgraph(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_LOWER_OR_PUNCT`
- *    and `CTB_ALNUM | CTB_LOWER_OR_PUNCT`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_LOWER_OR_PUNCT} and @p{CTB_ALNUM | CTB_LOWER_OR_PUNCT},
+ *    and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int islower(int c)
 {
@@ -325,15 +337,15 @@ int islower(int c)
                     CTB_ALNUM | CTB_LOWER_OR_PUNCT);
 }
 /**
- * @funcname `isprint`
+ * @funcname isprint
  *
  * @description
  * Tells whether a character is printable, space included (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -348,26 +360,26 @@ int islower(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_PRINT` and `CTB_PRINT`, and
- *    return its result.
+ * 1. Call @p class_is() with the arguments @p c, @p{CTB_PRINT} and
+ *    @p{CTB_PRINT}, and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isprint(int c)
 {
     return class_is(c, CTB_PRINT, CTB_PRINT);
 }
 /**
- * @funcname `ispunct`
+ * @funcname ispunct
  *
  * @description
  * Tells whether a character is a punctuation character (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -382,26 +394,27 @@ int isprint(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_LOWER_OR_PUNCT`
- *    and `CTB_LOWER_OR_PUNCT`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_LOWER_OR_PUNCT} and @p{CTB_LOWER_OR_PUNCT}, and return
+ *    its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int ispunct(int c)
 {
     return class_is(c, CTB_ALNUM | CTB_LOWER_OR_PUNCT, CTB_LOWER_OR_PUNCT);
 }
 /**
- * @funcname `isspace`
+ * @funcname isspace
  *
  * @description
  * Tells whether a character is white space (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -416,26 +429,27 @@ int ispunct(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_UPPER_OR_SPACE`
- *    and `CTB_UPPER_OR_SPACE`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_UPPER_OR_SPACE} and @p{CTB_UPPER_OR_SPACE}, and return
+ *    its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isspace(int c)
 {
     return class_is(c, CTB_ALNUM | CTB_UPPER_OR_SPACE, CTB_UPPER_OR_SPACE);
 }
 /**
- * @funcname `isupper`
+ * @funcname isupper
  *
  * @description
  * Tells whether a character is an upper case letter (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -450,11 +464,12 @@ int isspace(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_ALNUM | CTB_UPPER_OR_SPACE`
- *    and `CTB_ALNUM | CTB_UPPER_OR_SPACE`, and return its result.
+ * 1. Call @p class_is() with the arguments @p c,
+ *    @p{CTB_ALNUM | CTB_UPPER_OR_SPACE} and @p{CTB_ALNUM | CTB_UPPER_OR_SPACE},
+ *    and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isupper(int c)
 {
@@ -462,15 +477,15 @@ int isupper(int c)
                     CTB_ALNUM | CTB_UPPER_OR_SPACE);
 }
 /**
- * @funcname `isxdigit`
+ * @funcname isxdigit
  *
  * @description
  * Tells whether a character is a hexadecimal digit (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -485,33 +500,33 @@ int isupper(int c)
  * @llr
  *
  * @design
- * 1. Call `class_is()` with the arguments `c`, `CTB_XDIGIT` and `CTB_XDIGIT`,
- *    and return its result.
+ * 1. Call @p class_is() with the arguments @p c, @p{CTB_XDIGIT} and
+ *    @p{CTB_XDIGIT}, and return its result.
  *
  * @calls
- * - `class_is()`
+ * - class_is()
  */
 int isxdigit(int c)
 {
     return class_is(c, CTB_XDIGIT, CTB_XDIGIT);
 }
 /**
- * @funcname `tolower`
+ * @funcname tolower
  *
  * @description
  * Converts a character to lower case (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return The lower case character, or c.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctype_table_lower` | `int *` | The lower case of each character |
+ * @table
+ * @row{ctype_table_lower, int *, The lower case of each character}
+ * @endtable
  *
  * @locals
  * None.
@@ -521,7 +536,7 @@ int isxdigit(int c)
  * @llr
  *
  * @design
- * 1. Return `(ctype_table_lower + 1)[c]`.
+ * 1. Return @p{(ctype_table_lower + 1)[c]}.
  *
  * @calls
  * None.
@@ -531,22 +546,22 @@ int tolower(int c)
     return (ctype_table_lower + 1)[c];
 }
 /**
- * @funcname `toupper`
+ * @funcname toupper
  *
  * @description
  * Converts a character to upper case (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `int` | [in] The character (unsigned char value or EOF). |
+ * @table
+ * @row{c, int, [in] The character (unsigned char value or EOF).}
+ * @endtable
  *
  * @return The upper case character, or c.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctype_table_upper` | `int *` | The upper case of each character |
+ * @table
+ * @row{ctype_table_upper, int *, The upper case of each character}
+ * @endtable
  *
  * @locals
  * None.
@@ -556,7 +571,7 @@ int tolower(int c)
  * @llr
  *
  * @design
- * 1. Return `(ctype_table_upper + 1)[c]`.
+ * 1. Return @p{(ctype_table_upper + 1)[c]}.
  *
  * @calls
  * None.

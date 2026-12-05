@@ -33,6 +33,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the header of the object-like
  * printf_debug has no parameter table.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #include <config.h>
@@ -46,7 +53,7 @@
 #include <types.h>
 #include <libc.h>
 
-/** \cond */
+/** @prototypes */
 __attribute__((__noreturn__))
 _Noreturn void pok_fatal(const char* message);
 
@@ -54,24 +61,24 @@ int32_t  debug_strlen (const char* str);
 
 void hexdump (const void *addr, int32_t len);
 
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `printf_debug`
+ * @macroname printf_debug
  *
  * @description
- * Print formatted message if debugging enabled: expands to `(void) printf`, so
- * that printf_debug(format, ...) calls printf() and discards its result.
+ * Print formatted message if debugging enabled: expands to @p{(void) printf},
+ * so that printf_debug(format, ...) calls printf() and discards its result.
  * Otherwise do nothing (the other definition).
  */
 #define printf_debug (void) printf
 
-/** \cond */
+/** @prototypes */
 void pok_debug_print_current_state(void);
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `POK_DEBUG_PRINT_CURRENT_STATE`
+ * @macroname POK_DEBUG_PRINT_CURRENT_STATE
  *
  * @description
  * Prints the state of the kernel (pok_debug_print_current_state()); without
@@ -82,21 +89,20 @@ void pok_debug_print_current_state(void);
 #else /* POK_NEEDS_DEBUG */
 
 /**
- * @macroname `printf_debug`
+ * @macroname printf_debug
  *
  * @description
  * Print formatted message if debugging enabled (printf()). Otherwise do nothing
  * (the other definition).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `...` | The format and its arguments (ignored). |
+ * @params_macro
+ * @row{..., @d{The format and its arguments (ignored).}}
+ * @endtable
  */
 #define printf_debug(...) ((void) 0)
 
 /**
- * @macroname `POK_DEBUG_PRINT_CURRENT_STATE`
+ * @macroname POK_DEBUG_PRINT_CURRENT_STATE
  *
  * @description
  * Prints the state of the kernel (pok_debug_print_current_state()); without

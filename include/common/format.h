@@ -23,6 +23,13 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /*
@@ -51,7 +58,7 @@
 #include <stdarg.h>
 
 /**
- * @macroname `FORMAT_NUMBER_DIGITS`
+ * @macroname FORMAT_NUMBER_DIGITS
  *
  * @description
  * The size of the buffer for the digits of a number (2^64 has 20 decimal
@@ -60,7 +67,7 @@
 #define FORMAT_NUMBER_DIGITS    24U
 
 /**
- * @typename `format_emit_fn_t`
+ * @typename format_emit_fn_t
  *
  * @description
  * The function that takes the characters of a formatted output, one at a
@@ -71,7 +78,7 @@
 typedef void (*format_emit_fn_t)(char c, void *data);
 
 /**
- * @typename `format_out_t`
+ * @typename format_out_t
  *
  * @description
  * Where the characters of a formatted output go: a function and its data.
@@ -82,7 +89,7 @@ typedef struct {
 } format_out_t;
 
 /**
- * @typename `format_conv_t`
+ * @typename format_conv_t
  *
  * @description
  * A conversion specification of jet_format(), without its conversion
@@ -96,9 +103,9 @@ typedef struct {
     uint32_t longs; /**< Number of l modifiers (z counts as one). */
 } format_conv_t;
 
-/** \cond */
+/** @prototypes */
 void jet_format(format_emit_fn_t emit, void *data, const char *format,
                 va_list *args);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* JET_COMMON_FORMAT_H */

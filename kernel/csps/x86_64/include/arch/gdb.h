@@ -34,6 +34,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/x86_64/include/arch/gdb.h (the CPU support packages are in
  * kernel/csps); the comments name the new paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_X86_64_GDB_H
@@ -55,7 +61,7 @@
  */
 
 /**
- * @macroname `JA_GDB_NUM_REGS`
+ * @macroname JA_GDB_NUM_REGS
  *
  * @description
  * The number of registers in the g packet, numbered as in GDB's description of
@@ -66,7 +72,7 @@
 #define JA_GDB_NUM_REGS 57U
 
 /**
- * @macroname `JA_GDB_REGISTER_SIZE_MAX`
+ * @macroname JA_GDB_REGISTER_SIZE_MAX
  *
  * @description
  * Size of the largest register (xmm on x86_64, v0-v31 on arm64: 16 bytes on
@@ -75,7 +81,7 @@
 #define JA_GDB_REGISTER_SIZE_MAX 16U
 
 /**
- * @macroname `JA_GDB_REG_FP`
+ * @macroname JA_GDB_REG_FP
  *
  * @description
  * Registers sent with every stop reply: the frame pointer (rbp, register 6, on
@@ -84,7 +90,7 @@
 #define JA_GDB_REG_FP 6U
 
 /**
- * @macroname `JA_GDB_REG_SP`
+ * @macroname JA_GDB_REG_SP
  *
  * @description
  * Registers sent with every stop reply: the stack pointer (rsp, register 7, on
@@ -93,7 +99,7 @@
 #define JA_GDB_REG_SP 7U
 
 /**
- * @macroname `JA_GDB_REG_PC`
+ * @macroname JA_GDB_REG_PC
  *
  * @description
  * Registers sent with every stop reply: the PC (rip, register 16, on x86_64;
@@ -102,7 +108,7 @@
 #define JA_GDB_REG_PC 16U
 
 /**
- * @macroname `JA_GDB_BREAKPOINT_SIZE`
+ * @macroname JA_GDB_BREAKPOINT_SIZE
  *
  * @description
  * Size of the breakpoint instruction: 1 byte on x86_64 (int3), 4 bytes on arm64
@@ -111,7 +117,7 @@
 #define JA_GDB_BREAKPOINT_SIZE 1U
 
 /**
- * @macroname `JA_GDB_HW_SLOTS`
+ * @macroname JA_GDB_HW_SLOTS
  *
  * @description
  * Hardware breakpoints and watchpoints: debug address registers DR0-DR3.
@@ -126,7 +132,7 @@
  */
 
 /**
- * @macroname `RFLAGS_TF`
+ * @macroname RFLAGS_TF
  *
  * @description
  * The trap flag: a debug exception after each instruction (single step).
@@ -134,7 +140,7 @@
 #define RFLAGS_TF           0x100U
 
 /**
- * @macroname `RFLAGS_IF`
+ * @macroname RFLAGS_IF
  *
  * @description
  * Interrupts are enabled.
@@ -142,7 +148,7 @@
 #define RFLAGS_IF           0x200U
 
 /**
- * @macroname `RFLAGS_RF`
+ * @macroname RFLAGS_RF
  *
  * @description
  * The resume flag: no instruction breakpoint exception for the next instruction
@@ -151,7 +157,7 @@
 #define RFLAGS_RF           0x10000U
 
 /**
- * @macroname `RFLAGS_GDB_WRITABLE`
+ * @macroname RFLAGS_GDB_WRITABLE
  *
  * @description
  * RFLAGS bits GDB may change: CF, PF, AF, ZF, SF, DF and OF.
@@ -168,7 +174,7 @@
  */
 
 /**
- * @macroname `DR6_HITS`
+ * @macroname DR6_HITS
  *
  * @description
  * The breakpoint conditions of DR0 to DR3 that were met (one bit each).
@@ -176,7 +182,7 @@
 #define DR6_HITS  0xFU
 
 /**
- * @macroname `DR6_BS`
+ * @macroname DR6_BS
  *
  * @description
  * The debug exception was a single step.
@@ -184,7 +190,7 @@
 #define DR6_BS    0x4000U
 
 /**
- * @macroname `DR6_CLEAR`
+ * @macroname DR6_CLEAR
  *
  * @description
  * The value of DR6 with no event recorded.
@@ -192,7 +198,7 @@
 #define DR6_CLEAR 0xFFFF0FF0U
 
 /**
- * @macroname `DR7_LE`
+ * @macroname DR7_LE
  *
  * @description
  * DR7: local exact breakpoints (needed for data breakpoints on old CPUs).
@@ -209,7 +215,7 @@
  */
 
 /**
- * @macroname `REG_RIP`
+ * @macroname REG_RIP
  *
  * @description
  * GDB's number of rip.
@@ -217,7 +223,7 @@
 #define REG_RIP    16U
 
 /**
- * @macroname `REG_EFLAGS`
+ * @macroname REG_EFLAGS
  *
  * @description
  * GDB's number of eflags.
@@ -225,7 +231,7 @@
 #define REG_EFLAGS 17U
 
 /**
- * @macroname `REG_SS`
+ * @macroname REG_SS
  *
  * @description
  * GDB's number of ss (the segment registers follow cs).
@@ -233,7 +239,7 @@
 #define REG_SS     19U
 
 /**
- * @macroname `REG_ST0`
+ * @macroname REG_ST0
  *
  * @description
  * GDB's number of st0 (st0 to st7 follow).
@@ -241,7 +247,7 @@
 #define REG_ST0    24U
 
 /**
- * @macroname `REG_FCTRL`
+ * @macroname REG_FCTRL
  *
  * @description
  * GDB's number of fctrl: the x87 control word.
@@ -249,7 +255,7 @@
 #define REG_FCTRL  32U
 
 /**
- * @macroname `REG_FSTAT`
+ * @macroname REG_FSTAT
  *
  * @description
  * GDB's number of fstat: the x87 status word.
@@ -257,7 +263,7 @@
 #define REG_FSTAT  33U
 
 /**
- * @macroname `REG_FTAG`
+ * @macroname REG_FTAG
  *
  * @description
  * GDB's number of ftag: the x87 tag word.
@@ -265,7 +271,7 @@
 #define REG_FTAG   34U
 
 /**
- * @macroname `REG_FISEG`
+ * @macroname REG_FISEG
  *
  * @description
  * GDB's number of fiseg: the segment of the last x87 instruction.
@@ -273,7 +279,7 @@
 #define REG_FISEG  35U
 
 /**
- * @macroname `REG_FIOFF`
+ * @macroname REG_FIOFF
  *
  * @description
  * GDB's number of fioff: the offset of the last x87 instruction.
@@ -281,7 +287,7 @@
 #define REG_FIOFF  36U
 
 /**
- * @macroname `REG_FOSEG`
+ * @macroname REG_FOSEG
  *
  * @description
  * GDB's number of foseg: the segment of the last x87 operand.
@@ -289,7 +295,7 @@
 #define REG_FOSEG  37U
 
 /**
- * @macroname `REG_FOOFF`
+ * @macroname REG_FOOFF
  *
  * @description
  * GDB's number of fooff: the offset of the last x87 operand.
@@ -297,7 +303,7 @@
 #define REG_FOOFF  38U
 
 /**
- * @macroname `REG_FOP`
+ * @macroname REG_FOP
  *
  * @description
  * GDB's number of fop: the opcode of the last x87 instruction.
@@ -305,7 +311,7 @@
 #define REG_FOP    39U
 
 /**
- * @macroname `REG_XMM0`
+ * @macroname REG_XMM0
  *
  * @description
  * GDB's number of xmm0 (xmm0 to xmm15 follow).
@@ -313,7 +319,7 @@
 #define REG_XMM0   40U
 
 /**
- * @macroname `REG_MXCSR`
+ * @macroname REG_MXCSR
  *
  * @description
  * GDB's number of mxcsr.
@@ -330,7 +336,7 @@
  */
 
 /**
- * @macroname `FX_FCW`
+ * @macroname FX_FCW
  *
  * @description
  * The x87 control word.
@@ -338,7 +344,7 @@
 #define FX_FCW        0U
 
 /**
- * @macroname `FX_FSW`
+ * @macroname FX_FSW
  *
  * @description
  * The x87 status word.
@@ -346,7 +352,7 @@
 #define FX_FSW        2U
 
 /**
- * @macroname `FX_FTW`
+ * @macroname FX_FTW
  *
  * @description
  * The abridged x87 tag word (one bit per register: not empty).
@@ -354,7 +360,7 @@
 #define FX_FTW        4U
 
 /**
- * @macroname `FX_FOP`
+ * @macroname FX_FOP
  *
  * @description
  * The opcode of the last x87 instruction.
@@ -362,7 +368,7 @@
 #define FX_FOP        6U
 
 /**
- * @macroname `FX_FIP`
+ * @macroname FX_FIP
  *
  * @description
  * The address of the last x87 instruction.
@@ -370,7 +376,7 @@
 #define FX_FIP        8U
 
 /**
- * @macroname `FX_FDP`
+ * @macroname FX_FDP
  *
  * @description
  * The address of the last x87 operand.
@@ -378,7 +384,7 @@
 #define FX_FDP        16U
 
 /**
- * @macroname `FX_MXCSR`
+ * @macroname FX_MXCSR
  *
  * @description
  * MXCSR.
@@ -386,7 +392,7 @@
 #define FX_MXCSR      24U
 
 /**
- * @macroname `FX_MXCSR_MASK`
+ * @macroname FX_MXCSR_MASK
  *
  * @description
  * The bits of MXCSR that the processor supports (0: MXCSR_MASK_DEFAULT).
@@ -394,7 +400,7 @@
 #define FX_MXCSR_MASK 28U
 
 /**
- * @macroname `FX_ST0`
+ * @macroname FX_ST0
  *
  * @description
  * st0 (st0 to st7 follow, FX_STRIDE bytes apart).
@@ -402,7 +408,7 @@
 #define FX_ST0        32U
 
 /**
- * @macroname `FX_XMM0`
+ * @macroname FX_XMM0
  *
  * @description
  * xmm0 (xmm0 to xmm15 follow, FX_STRIDE bytes apart).
@@ -410,7 +416,7 @@
 #define FX_XMM0       160U
 
 /**
- * @macroname `FX_STRIDE`
+ * @macroname FX_STRIDE
  *
  * @description
  * st0-st7 and xmm0-xmm15 take 16 bytes each in the area.
@@ -418,7 +424,7 @@
 #define FX_STRIDE     16U
 
 /**
- * @macroname `ST_SIZE`
+ * @macroname ST_SIZE
  *
  * @description
  * The size of an x87 register (80 bits) in its slot.
@@ -428,7 +434,7 @@
 /** @} */
 
 /**
- * @macroname `MXCSR_MASK_DEFAULT`
+ * @macroname MXCSR_MASK_DEFAULT
  *
  * @description
  * MXCSR bits which may be set if the processor reports no mask.
@@ -443,7 +449,7 @@
  */
 
 /**
- * @macroname `FP_TAG_VALID`
+ * @macroname FP_TAG_VALID
  *
  * @description
  * A valid number.
@@ -451,7 +457,7 @@
 #define FP_TAG_VALID   0U
 
 /**
- * @macroname `FP_TAG_ZERO`
+ * @macroname FP_TAG_ZERO
  *
  * @description
  * Zero.
@@ -459,7 +465,7 @@
 #define FP_TAG_ZERO    1U
 
 /**
- * @macroname `FP_TAG_SPECIAL`
+ * @macroname FP_TAG_SPECIAL
  *
  * @description
  * A special value (NaN, infinity, denormal).
@@ -467,7 +473,7 @@
 #define FP_TAG_SPECIAL 2U
 
 /**
- * @macroname `FP_TAG_EMPTY`
+ * @macroname FP_TAG_EMPTY
  *
  * @description
  * An empty register.

@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-13: the macros NUM_WEAK_KEY and
  * HPERM_OP are moved here from libpok/protocols/des/set_key.c.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -91,7 +96,7 @@
 
 
 /**
- * @macroname `DES_LONG`
+ * @macroname DES_LONG
  *
  * @description
  * The type of the 32-bit words of DES.
@@ -100,7 +105,7 @@
 #if defined(OPENSSL_SYS_VMS_NODECC)
 
 /**
- * @macroname `OPENSSL_EXPORT`
+ * @macroname OPENSSL_EXPORT
  *
  * @description
  * The storage class of an exported global of OpenSSL (extern here).
@@ -108,7 +113,7 @@
 # define OPENSSL_EXPORT globalref
 
 /**
- * @macroname `OPENSSL_IMPORT`
+ * @macroname OPENSSL_IMPORT
  *
  * @description
  * The storage class of an imported global of OpenSSL (extern here).
@@ -116,7 +121,7 @@
 # define OPENSSL_IMPORT globalref
 
 /**
- * @macroname `OPENSSL_GLOBAL`
+ * @macroname OPENSSL_GLOBAL
  *
  * @description
  * The storage class of the definition of a global of OpenSSL (nothing here).
@@ -125,7 +130,7 @@
 #elif defined(OPENSSL_SYS_WINDOWS) && defined(OPENSSL_OPT_WINDLL)
 
 /**
- * @macroname `OPENSSL_EXPORT`
+ * @macroname OPENSSL_EXPORT
  *
  * @description
  * The storage class of an exported global of OpenSSL (extern here).
@@ -133,7 +138,7 @@
 # define OPENSSL_EXPORT extern __declspec(dllexport)
 
 /**
- * @macroname `OPENSSL_IMPORT`
+ * @macroname OPENSSL_IMPORT
  *
  * @description
  * The storage class of an imported global of OpenSSL (extern here).
@@ -141,7 +146,7 @@
 # define OPENSSL_IMPORT extern __declspec(dllimport)
 
 /**
- * @macroname `OPENSSL_GLOBAL`
+ * @macroname OPENSSL_GLOBAL
  *
  * @description
  * The storage class of the definition of a global of OpenSSL (nothing here).
@@ -150,7 +155,7 @@
 #else
 
 /**
- * @macroname `OPENSSL_EXPORT`
+ * @macroname OPENSSL_EXPORT
  *
  * @description
  * The storage class of an exported global of OpenSSL (extern here).
@@ -158,7 +163,7 @@
 # define OPENSSL_EXPORT extern
 
 /**
- * @macroname `OPENSSL_IMPORT`
+ * @macroname OPENSSL_IMPORT
  *
  * @description
  * The storage class of an imported global of OpenSSL (extern here).
@@ -166,7 +171,7 @@
 # define OPENSSL_IMPORT extern
 
 /**
- * @macroname `OPENSSL_GLOBAL`
+ * @macroname OPENSSL_GLOBAL
  *
  * @description
  * The storage class of the definition of a global of OpenSSL (nothing here).
@@ -175,7 +180,7 @@
 #endif
 
 /**
- * @macroname `OPENSSL_EXTERN`
+ * @macroname OPENSSL_EXTERN
  *
  * @description
  * The storage class of a global of OpenSSL used by the library (OPENSSL_IMPORT,
@@ -187,17 +192,16 @@
 #ifdef OPENSSL_EXPORT_VAR_AS_FUNCTION
 
 /**
- * @macroname `OPENSSL_IMPLEMENT_GLOBAL`
+ * @macroname OPENSSL_IMPLEMENT_GLOBAL
  *
  * @description
- * Defines the global `name` of type `type` of OpenSSL (as _shadow_name, or
+ * Defines the global @p name of type @p type of OpenSSL (as _shadow_name, or
  * behind a function that returns its address).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `type` | Its type. |
- * | `name` | Its name. |
+ * @params_macro
+ * @row{type, @d{Its type.}}
+ * @row{name, @d{Its name.}}
+ * @endtable
  */
 # define OPENSSL_IMPLEMENT_GLOBAL(type,name)                         \
         extern type _hide_##name;                                    \
@@ -205,72 +209,67 @@
         static type _hide_##name
 
 /**
- * @macroname `OPENSSL_DECLARE_GLOBAL`
+ * @macroname OPENSSL_DECLARE_GLOBAL
  *
  * @description
- * Declares the global `name` of type `type` of OpenSSL.
+ * Declares the global @p name of type @p type of OpenSSL.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `type` | Its type. |
- * | `name` | Its name. |
+ * @params_macro
+ * @row{type, @d{Its type.}}
+ * @row{name, @d{Its name.}}
+ * @endtable
  */
 # define OPENSSL_DECLARE_GLOBAL(type,name) type *_shadow_##name(void)
 
 /**
- * @macroname `OPENSSL_GLOBAL_REF`
+ * @macroname OPENSSL_GLOBAL_REF
  *
  * @description
- * The global `name` of OpenSSL (an lvalue).
+ * The global @p name of OpenSSL (an lvalue).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `name` | Its name. |
+ * @params_macro
+ * @row{name, @d{Its name.}}
+ * @endtable
  */
 # define OPENSSL_GLOBAL_REF(name) (*(_shadow_##name()))
 #else
 
 /**
- * @macroname `OPENSSL_IMPLEMENT_GLOBAL`
+ * @macroname OPENSSL_IMPLEMENT_GLOBAL
  *
  * @description
- * Defines the global `name` of type `type` of OpenSSL (as _shadow_name, or
+ * Defines the global @p name of type @p type of OpenSSL (as _shadow_name, or
  * behind a function that returns its address).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `type` | Its type. |
- * | `name` | Its name. |
+ * @params_macro
+ * @row{type, @d{Its type.}}
+ * @row{name, @d{Its name.}}
+ * @endtable
  */
 # define OPENSSL_IMPLEMENT_GLOBAL(type,name) OPENSSL_GLOBAL type _shadow_##name
 
 /**
- * @macroname `OPENSSL_DECLARE_GLOBAL`
+ * @macroname OPENSSL_DECLARE_GLOBAL
  *
  * @description
- * Declares the global `name` of type `type` of OpenSSL.
+ * Declares the global @p name of type @p type of OpenSSL.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `type` | Its type. |
- * | `name` | Its name. |
+ * @params_macro
+ * @row{type, @d{Its type.}}
+ * @row{name, @d{Its name.}}
+ * @endtable
  */
 # define OPENSSL_DECLARE_GLOBAL(type,name) OPENSSL_EXPORT type _shadow_##name
 
 /**
- * @macroname `OPENSSL_GLOBAL_REF`
+ * @macroname OPENSSL_GLOBAL_REF
  *
  * @description
- * The global `name` of OpenSSL (an lvalue).
+ * The global @p name of OpenSSL (an lvalue).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `name` | Its name. |
+ * @params_macro
+ * @row{name, @d{Its name.}}
+ * @endtable
  */
 # define OPENSSL_GLOBAL_REF(name) _shadow_##name
 #endif
@@ -280,7 +279,7 @@
 #ifndef OPENSSL_SYS_MSDOS
 
 /**
- * @macroname `OPENSSL_SYS_MSDOS`
+ * @macroname OPENSSL_SYS_MSDOS
  *
  * @description
  * The system is MS-DOS or Windows (not here).
@@ -321,7 +320,7 @@
 # undef OPENSSL_EXTERN
 
 /**
- * @macroname `OPENSSL_EXTERN`
+ * @macroname OPENSSL_EXTERN
  *
  * @description
  * The storage class of a global of OpenSSL used by the library (OPENSSL_IMPORT,
@@ -331,7 +330,7 @@
 #endif
 
 /**
- * @macroname `ITERATIONS`
+ * @macroname ITERATIONS
  *
  * @description
  * The number of rounds of DES.
@@ -339,7 +338,7 @@
 #define ITERATIONS 16
 
 /**
- * @macroname `HALF_ITERATIONS`
+ * @macroname HALF_ITERATIONS
  *
  * @description
  * Half the number of rounds of DES.
@@ -347,7 +346,7 @@
 #define HALF_ITERATIONS 8
 
 /**
- * @macroname `MAXWRITE`
+ * @macroname MAXWRITE
  *
  * @description
  * The largest message of DES_enc_read() and DES_enc_write().
@@ -355,7 +354,7 @@
 #define MAXWRITE	(1024*16)
 
 /**
- * @macroname `BSIZE`
+ * @macroname BSIZE
  *
  * @description
  * The size of the buffer of DES_enc_read()/DES_enc_write().
@@ -363,16 +362,15 @@
 #define BSIZE		(MAXWRITE+4)
 
 /**
- * @macroname `c2l`
+ * @macroname c2l
  *
  * @description
- * Reads 4 bytes at `c`, least significant first, into `l`, and advances `c`.
+ * Reads 4 bytes at @p c, least significant first, into @p l, and advances @p c.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `c` | The pointer to the bytes (an lvalue: unsigned char *). |
- * | `l` | Receives the value. |
+ * @params_macro
+ * @row{c, @d{The pointer to the bytes (an lvalue: unsigned char *).}}
+ * @row{l, @d{Receives the value.}}
+ * @endtable
  */
 #define c2l(c,l)	(l =((DES_LONG)(*((c)++)))    , \
 			 l|=((DES_LONG)(*((c)++)))<< 8L, \
@@ -380,19 +378,19 @@
 			 l|=((DES_LONG)(*((c)++)))<<24L)
 
 /**
- * @macroname `c2ln`
+ * @macroname c2ln
  *
  * @description
- * Reads `n` (1 to 8) bytes at `c`, least significant first, into `l1` and `l2`;
- * `c` is not advanced (unlike c2l()).
+ * Reads @p n (1 to 8) bytes at @p c, least significant first, into @p l1 and
+ * @p l2;
+ * @p c is not advanced (unlike c2l()).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `c` | The pointer to the bytes (an lvalue: unsigned char *). |
- * | `l1` | Receives the first word. |
- * | `l2` | Receives the second word. |
- * | `n` | The number of bytes. |
+ * @params_macro
+ * @row{c, @d{The pointer to the bytes (an lvalue: unsigned char *).}}
+ * @row{l1, @d{Receives the first word.}}
+ * @row{l2, @d{Receives the second word.}}
+ * @row{n, @d{The number of bytes.}}
+ * @endtable
  */
 #define c2ln(c,l1,l2,n)	{ \
 			c+=n; \
@@ -410,16 +408,15 @@
 			}
 
 /**
- * @macroname `l2c`
+ * @macroname l2c
  *
  * @description
- * Writes `l` to 4 bytes at `c`, least significant first, and advances `c`.
+ * Writes @p l to 4 bytes at @p c, least significant first, and advances @p c.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `l` | The value. |
- * | `c` | The pointer to the bytes (an lvalue: unsigned char *). |
+ * @params_macro
+ * @row{l, @d{The value.}}
+ * @row{c, @d{The pointer to the bytes (an lvalue: unsigned char *).}}
+ * @endtable
  */
 #define l2c(l,c)	(*((c)++)=(unsigned char)(((l)     )&0xff), \
 			 *((c)++)=(unsigned char)(((l)>> 8L)&0xff), \
@@ -427,7 +424,7 @@
 			 *((c)++)=(unsigned char)(((l)>>24L)&0xff))
 
 /**
- * @macroname `HDRSIZE`
+ * @macroname HDRSIZE
  *
  * @description
  * The size of the length header of DES_enc_read()/DES_enc_write().
@@ -435,18 +432,17 @@
 #define HDRSIZE 4
 
 /**
- * @macroname `n2l`
+ * @macroname n2l
  *
  * @description
- * Reads 4 bytes at `c`, most significant first (network order), into `l`, and
- * advances `c`: a replacement for ntohl(), which doesn't fit machines with
+ * Reads 4 bytes at @p c, most significant first (network order), into @p l, and
+ * advances @p{c}: a replacement for ntohl(), which doesn't fit machines with
  * 8-byte longs.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `c` | The pointer to the bytes (an lvalue: unsigned char *). |
- * | `l` | Receives the value. |
+ * @params_macro
+ * @row{c, @d{The pointer to the bytes (an lvalue: unsigned char *).}}
+ * @row{l, @d{Receives the value.}}
+ * @endtable
  */
 #define n2l(c,l)	(l =((DES_LONG)(*((c)++)))<<24L, \
 			 l|=((DES_LONG)(*((c)++)))<<16L, \
@@ -454,17 +450,16 @@
 			 l|=((DES_LONG)(*((c)++))))
 
 /**
- * @macroname `l2n`
+ * @macroname l2n
  *
  * @description
- * Writes `l` to 4 bytes at `c`, most significant first (network order), and
- * advances `c`: a replacement for htonl().
+ * Writes @p l to 4 bytes at @p c, most significant first (network order), and
+ * advances @p{c}: a replacement for htonl().
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `l` | The value. |
- * | `c` | The pointer to the bytes (an lvalue: unsigned char *). |
+ * @params_macro
+ * @row{l, @d{The value.}}
+ * @row{c, @d{The pointer to the bytes (an lvalue: unsigned char *).}}
+ * @endtable
  */
 #define l2n(l,c)	(*((c)++)=(unsigned char)(((l)>>24L)&0xff), \
 			 *((c)++)=(unsigned char)(((l)>>16L)&0xff), \
@@ -472,19 +467,19 @@
 			 *((c)++)=(unsigned char)(((l)     )&0xff))
 
 /**
- * @macroname `l2cn`
+ * @macroname l2cn
  *
  * @description
- * Writes `n` (1 to 8) bytes of `l1` and `l2` at `c`, least significant first;
- * `c` is not advanced (unlike l2c()).
+ * Writes @p n (1 to 8) bytes of @p l1 and @p l2 at @p c, least significant
+ * first;
+ * @p c is not advanced (unlike l2c()).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `l1` | The first word. |
- * | `l2` | The second word. |
- * | `c` | The pointer to the bytes (an lvalue: unsigned char *). |
- * | `n` | The number of bytes. |
+ * @params_macro
+ * @row{l1, @d{The first word.}}
+ * @row{l2, @d{The second word.}}
+ * @row{c, @d{The pointer to the bytes (an lvalue: unsigned char *).}}
+ * @row{n, @d{The number of bytes.}}
+ * @endtable
  */
 #define l2cn(l1,l2,c,n)	{ \
 			c+=n; \
@@ -503,34 +498,32 @@
 #if (defined(OPENSSL_SYS_WIN32) && defined(_MSC_VER)) || defined(__ICC)
 
 /**
- * @macroname `ROTATE`
+ * @macroname ROTATE
  *
  * @description
- * Rotates the 32-bit word `a` right by `n` bits (an instruction where the
+ * Rotates the 32-bit word @p a right by @p n bits (an instruction where the
  * compiler allows it).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `a` | The word. |
- * | `n` | The number of bits. |
+ * @params_macro
+ * @row{a, @d{The word.}}
+ * @row{n, @d{The number of bits.}}
+ * @endtable
  */
 #define	ROTATE(a,n)	(_lrotr(a,n))
 #elif defined(__GNUC__) && __GNUC__>=2 && !defined(__STRICT_ANSI__) && !defined(OPENSSL_NO_ASM) && !defined(OPENSSL_NO_INLINE_ASM) && !defined(PEDANTIC)
 # if defined(__i386) || defined(__i386__) || defined(__x86_64) || defined(__x86_64__)
 
 /**
- * @macroname `ROTATE`
+ * @macroname ROTATE
  *
  * @description
- * Rotates the 32-bit word `a` right by `n` bits (an instruction where the
+ * Rotates the 32-bit word @p a right by @p n bits (an instruction where the
  * compiler allows it).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `a` | The word. |
- * | `n` | The number of bits. |
+ * @params_macro
+ * @row{a, @d{The word.}}
+ * @row{n, @d{The number of bits.}}
+ * @endtable
  */
 #  define ROTATE(a,n)	({ register unsigned int ret;	\
 				asm ("rorl %1,%0"	\
@@ -544,17 +537,16 @@
 #ifndef ROTATE
 
 /**
- * @macroname `ROTATE`
+ * @macroname ROTATE
  *
  * @description
- * Rotates the 32-bit word `a` right by `n` bits (an instruction where the
+ * Rotates the 32-bit word @p a right by @p n bits (an instruction where the
  * compiler allows it).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `a` | The word. |
- * | `n` | The number of bits. |
+ * @params_macro
+ * @row{a, @d{The word.}}
+ * @row{n, @d{The number of bits.}}
+ * @endtable
  */
 #define	ROTATE(a,n)	(((a)>>(n))+((a)<<(32-(n))))
 #endif
@@ -565,42 +557,40 @@
 #ifdef DES_FCRYPT
 
 /**
- * @macroname `LOAD_DATA_tmp`
+ * @macroname LOAD_DATA_tmp
  *
  * @description
- * Loads the two subkey words of the round `S` mixed with `R` into `u` and `t`
- * (LOAD_DATA() with a temporary of its own).
+ * Loads the two subkey words of the round @p S mixed with @p R into @p u and
+ * @p t (LOAD_DATA() with a temporary of its own).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
- * | `u` | Receives the first word. |
- * | `t` | Receives the second word. |
- * | `E0` | The salt mask (fcrypt()). |
- * | `E1` | The salt mask (fcrypt()). |
+ * @params_macro
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @row{u, @d{Receives the first word.}}
+ * @row{t, @d{Receives the second word.}}
+ * @row{E0, @d{The salt mask (fcrypt()).}}
+ * @row{E1, @d{The salt mask (fcrypt()).}}
+ * @endtable
  */
 #define LOAD_DATA_tmp(R,S,u,t,E0,E1) \
 	{ DES_LONG tmp; LOAD_DATA(R,S,u,t,E0,E1,tmp); }
 
 /**
- * @macroname `LOAD_DATA`
+ * @macroname LOAD_DATA
  *
  * @description
- * Loads the two subkey words of the round `S` mixed with `R` into `u` and `t`
- * (fcrypt() adds its salt with `E0`, `E1` and `tmp`).
+ * Loads the two subkey words of the round @p S mixed with @p R into @p u and
+ * @p t (fcrypt() adds its salt with @p E0, @p E1 and @p tmp).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
- * | `u` | Receives the first word. |
- * | `t` | Receives the second word. |
- * | `E0` | The salt mask (fcrypt()). |
- * | `E1` | The salt mask (fcrypt()). |
- * | `tmp` | A temporary. |
+ * @params_macro
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @row{u, @d{Receives the first word.}}
+ * @row{t, @d{Receives the second word.}}
+ * @row{E0, @d{The salt mask (fcrypt()).}}
+ * @row{E1, @d{The salt mask (fcrypt()).}}
+ * @row{tmp, @d{A temporary.}}
+ * @endtable
  */
 #define LOAD_DATA(R,S,u,t,E0,E1,tmp) \
 	t=R^(R>>16L); \
@@ -610,41 +600,39 @@
 #else
 
 /**
- * @macroname `LOAD_DATA_tmp`
+ * @macroname LOAD_DATA_tmp
  *
  * @description
- * Loads the two subkey words of the round `S` mixed with `R` into `u` and `t`
- * (LOAD_DATA() with a temporary of its own).
+ * Loads the two subkey words of the round @p S mixed with @p R into @p u and
+ * @p t (LOAD_DATA() with a temporary of its own).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `a` | The right half. |
- * | `b` | The index of the round's subkeys. |
- * | `c` | Receives the first word. |
- * | `d` | Receives the second word. |
- * | `e` | The salt mask (not used without fcrypt()). |
- * | `f` | The salt mask (not used without fcrypt()). |
+ * @params_macro
+ * @row{a, @d{The right half.}}
+ * @row{b, @d{The index of the round's subkeys.}}
+ * @row{c, @d{Receives the first word.}}
+ * @row{d, @d{Receives the second word.}}
+ * @row{e, @d{The salt mask (not used without fcrypt()).}}
+ * @row{f, @d{The salt mask (not used without fcrypt()).}}
+ * @endtable
  */
 #define LOAD_DATA_tmp(a,b,c,d,e,f) LOAD_DATA(a,b,c,d,e,f,g)
 
 /**
- * @macroname `LOAD_DATA`
+ * @macroname LOAD_DATA
  *
  * @description
- * Loads the two subkey words of the round `S` mixed with `R` into `u` and `t`
- * (fcrypt() adds its salt with `E0`, `E1` and `tmp`).
+ * Loads the two subkey words of the round @p S mixed with @p R into @p u and
+ * @p t (fcrypt() adds its salt with @p E0, @p E1 and @p tmp).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
- * | `u` | Receives the first word. |
- * | `t` | Receives the second word. |
- * | `E0` | The salt mask (fcrypt()). |
- * | `E1` | The salt mask (fcrypt()). |
- * | `tmp` | A temporary. |
+ * @params_macro
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @row{u, @d{Receives the first word.}}
+ * @row{t, @d{Receives the second word.}}
+ * @row{E0, @d{The salt mask (fcrypt()).}}
+ * @row{E1, @d{The salt mask (fcrypt()).}}
+ * @row{tmp, @d{A temporary.}}
+ * @endtable
  */
 #define LOAD_DATA(R,S,u,t,E0,E1,tmp) \
 	u=R^s[S  ]; \
@@ -667,18 +655,17 @@
 #ifdef DES_RISC1
 
 /**
- * @macroname `D_ENCRYPT`
+ * @macroname D_ENCRYPT
  *
  * @description
- * One round of DES: xors into `LL` the S-box output of the right half `R` with
- * the subkeys of the round `S`.
+ * One round of DES: xors into @p LL the S-box output of the right half @p R
+ * with the subkeys of the round @p S.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The left half, changed. |
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
+ * @params_macro
+ * @row{LL, @d{The left half, changed.}}
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @endtable
  */
 #define D_ENCRYPT(LL,R,S) { \
 	unsigned int u1,u2,u3; \
@@ -710,18 +697,17 @@
 #ifdef DES_RISC2
 
 /**
- * @macroname `D_ENCRYPT`
+ * @macroname D_ENCRYPT
  *
  * @description
- * One round of DES: xors into `LL` the S-box output of the right half `R` with
- * the subkeys of the round `S`.
+ * One round of DES: xors into @p LL the S-box output of the right half @p R
+ * with the subkeys of the round @p S.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The left half, changed. |
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
+ * @params_macro
+ * @row{LL, @d{The left half, changed.}}
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @endtable
  */
 #define D_ENCRYPT(LL,R,S) { \
 	unsigned int u1,u2,s1,s2; \
@@ -753,18 +739,17 @@
 #else
 
 /**
- * @macroname `D_ENCRYPT`
+ * @macroname D_ENCRYPT
  *
  * @description
- * One round of DES: xors into `LL` the S-box output of the right half `R` with
- * the subkeys of the round `S`.
+ * One round of DES: xors into @p LL the S-box output of the right half @p R
+ * with the subkeys of the round @p S.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The left half, changed. |
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
+ * @params_macro
+ * @row{LL, @d{The left half, changed.}}
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @endtable
  */
 #define D_ENCRYPT(LL,R,S) { \
 	LOAD_DATA_tmp(R,S,u,t,E0,E1); \
@@ -786,18 +771,17 @@
 #ifdef DES_RISC1
 
 /**
- * @macroname `D_ENCRYPT`
+ * @macroname D_ENCRYPT
  *
  * @description
- * One round of DES: xors into `LL` the S-box output of the right half `R` with
- * the subkeys of the round `S`.
+ * One round of DES: xors into @p LL the S-box output of the right half @p R
+ * with the subkeys of the round @p S.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The left half, changed. |
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
+ * @params_macro
+ * @row{LL, @d{The left half, changed.}}
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @endtable
  */
 #define D_ENCRYPT(LL,R,S) {\
 	unsigned int u1,u2,u3; \
@@ -830,18 +814,17 @@
 #ifdef DES_RISC2
 
 /**
- * @macroname `D_ENCRYPT`
+ * @macroname D_ENCRYPT
  *
  * @description
- * One round of DES: xors into `LL` the S-box output of the right half `R` with
- * the subkeys of the round `S`.
+ * One round of DES: xors into @p LL the S-box output of the right half @p R
+ * with the subkeys of the round @p S.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The left half, changed. |
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
+ * @params_macro
+ * @row{LL, @d{The left half, changed.}}
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @endtable
  */
 #define D_ENCRYPT(LL,R,S) {\
 	unsigned int u1,u2,s1,s2; \
@@ -875,18 +858,17 @@
 #else
 
 /**
- * @macroname `D_ENCRYPT`
+ * @macroname D_ENCRYPT
  *
  * @description
- * One round of DES: xors into `LL` the S-box output of the right half `R` with
- * the subkeys of the round `S`.
+ * One round of DES: xors into @p LL the S-box output of the right half @p R
+ * with the subkeys of the round @p S.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The left half, changed. |
- * | `R` | The right half. |
- * | `S` | The index of the round's subkeys. |
+ * @params_macro
+ * @row{LL, @d{The left half, changed.}}
+ * @row{R, @d{The right half.}}
+ * @row{S, @d{The index of the round's subkeys.}}
+ * @endtable
  */
 #define D_ENCRYPT(LL,R,S) {\
 	LOAD_DATA_tmp(R,S,u,t,E0,E1); \
@@ -942,37 +924,35 @@
 	*/
 
 /**
- * @macroname `PERM_OP`
+ * @macroname PERM_OP
  *
  * @description
- * Swaps the bits of `b` selected by the mask `m` with those of `a` `n` places
- * away, using `t` (a step of the initial and final permutations, see the
- * comment above).
+ * Swaps the bits of @p b selected by the mask @p m with those of @p a @p n
+ * places away, using @p t (a step of the initial and final permutations, see
+ * the comment above).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `a` | The first word. |
- * | `b` | The second word. |
- * | `t` | A temporary. |
- * | `n` | The distance. |
- * | `m` | The mask. |
+ * @params_macro
+ * @row{a, @d{The first word.}}
+ * @row{b, @d{The second word.}}
+ * @row{t, @d{A temporary.}}
+ * @row{n, @d{The distance.}}
+ * @row{m, @d{The mask.}}
+ * @endtable
  */
 #define PERM_OP(a,b,t,n,m) ((t)=((((a)>>(n))^(b))&(m)),\
 	(b)^=(t),\
 	(a)^=((t)<<(n)))
 
 /**
- * @macroname `IP`
+ * @macroname IP
  *
  * @description
- * The initial permutation of DES on the halves `l` and `r`.
+ * The initial permutation of DES on the halves @p l and @p r.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `l` | The left half. |
- * | `r` | The right half. |
+ * @params_macro
+ * @row{l, @d{The left half.}}
+ * @row{r, @d{The right half.}}
+ * @endtable
  */
 #define IP(l,r) \
 	{ \
@@ -985,16 +965,15 @@
 	}
 
 /**
- * @macroname `FP`
+ * @macroname FP
  *
  * @description
- * The final permutation of DES on the halves `l` and `r`.
+ * The final permutation of DES on the halves @p l and @p r.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `l` | The left half. |
- * | `r` | The right half. |
+ * @params_macro
+ * @row{l, @d{The left half.}}
+ * @row{r, @d{The right half.}}
+ * @endtable
  */
 #define FP(l,r) \
 	{ \
@@ -1009,7 +988,7 @@
 extern const DES_LONG DES_SPtrans[8][64];
 
 /**
- * @macroname `NUM_WEAK_KEY`
+ * @macroname NUM_WEAK_KEY
  *
  * @description
  * The number of weak and semi-weak keys of DES (the array weak_keys of
@@ -1018,20 +997,19 @@ extern const DES_LONG DES_SPtrans[8][64];
 #define NUM_WEAK_KEY	16
 
 /**
- * @macroname `HPERM_OP`
+ * @macroname HPERM_OP
  *
  * @description
  * A half permutation of the key schedule of DES (DES_set_key_unchecked()):
- * swaps the bits of `a` selected by the mask `m` with those `16 - n` places
- * away, using `t`.
+ * swaps the bits of @p a selected by the mask @p m with those @p{16 - n} places
+ * away, using @p t.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `a` | The value permuted. |
- * | `t` | A temporary. |
- * | `n` | The shift. |
- * | `m` | The mask. |
+ * @params_macro
+ * @row{a, @d{The value permuted.}}
+ * @row{t, @d{A temporary.}}
+ * @row{n, @d{The shift.}}
+ * @row{m, @d{The mask.}}
+ * @endtable
  */
 #define HPERM_OP(a,t,n,m) ((t)=((((a)<<(16-(n)))^(a))&(m)),\
 	(a)=(a)^(t)^(t>>(16-(n))))

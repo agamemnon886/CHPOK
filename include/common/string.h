@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 /*
@@ -45,9 +49,9 @@
  * MISRA C:2025 Rules 20.15 and 5.10 deviation: memcpy() and memset() are
  * the standard names, which the programs have to define themselves.
  */
-/** \cond */
+/** @prototypes */
 void *memcpy(void *to, const void *from, size_t n);
 void *memset(void *dest, int val, size_t count);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* JET_COMMON_STRING_H */

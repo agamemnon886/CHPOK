@@ -28,6 +28,12 @@
  * removed (header files are not documented).
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * boards/x86_64-qemu/pic.h (the board support packages are in kernel/bsps).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -44,7 +50,7 @@
  */
 
 /**
- * @macroname `PIC_MASTER_BASE`
+ * @macroname PIC_MASTER_BASE
  *
  * @description
  * The command port of the master PIC (IRQs 0 to 7).
@@ -52,7 +58,7 @@
 #define PIC_MASTER_BASE 0x20
 
 /**
- * @macroname `PIC_SLAVE_BASE`
+ * @macroname PIC_SLAVE_BASE
  *
  * @description
  * The command port of the slave PIC (IRQs 8 to 15).
@@ -69,7 +75,7 @@
  */
 
 /**
- * @macroname `PIC_MASTER_ICW1`
+ * @macroname PIC_MASTER_ICW1
  *
  * @description
  * Master ICW1: initialization, edge triggered, cascaded, ICW4 follows.
@@ -77,7 +83,7 @@
 #define PIC_MASTER_ICW1 0x11
 
 /**
- * @macroname `PIC_MASTER_ICW2`
+ * @macroname PIC_MASTER_ICW2
  *
  * @description
  * Master ICW2: the vector of IRQ 0 (32; IRQs 0 to 7 are vectors 32 to
@@ -86,7 +92,7 @@
 #define PIC_MASTER_ICW2 0x20
 
 /**
- * @macroname `PIC_MASTER_ICW3`
+ * @macroname PIC_MASTER_ICW3
  *
  * @description
  * Master ICW3: the slave is connected to IRQ 2 (bit 2).
@@ -94,7 +100,7 @@
 #define PIC_MASTER_ICW3 0x04
 
 /**
- * @macroname `PIC_MASTER_ICW4`
+ * @macroname PIC_MASTER_ICW4
  *
  * @description
  * Master ICW4: 8086 mode.
@@ -102,7 +108,7 @@
 #define PIC_MASTER_ICW4 0x01
 
 /**
- * @macroname `PIC_SLAVE_ICW1`
+ * @macroname PIC_SLAVE_ICW1
  *
  * @description
  * Slave ICW1: initialization, edge triggered, cascaded, ICW4 follows.
@@ -110,7 +116,7 @@
 #define PIC_SLAVE_ICW1 0x11
 
 /**
- * @macroname `PIC_SLAVE_ICW2`
+ * @macroname PIC_SLAVE_ICW2
  *
  * @description
  * Slave ICW2: the vector of IRQ 8 (40; IRQs 8 to 15 are vectors 40 to
@@ -119,7 +125,7 @@
 #define PIC_SLAVE_ICW2 0x28
 
 /**
- * @macroname `PIC_SLAVE_ICW3`
+ * @macroname PIC_SLAVE_ICW3
  *
  * @description
  * Slave ICW3: its cascade identity (it is on IRQ 2 of the master).
@@ -127,7 +133,7 @@
 #define PIC_SLAVE_ICW3 0x02
 
 /**
- * @macroname `PIC_SLAVE_ICW4`
+ * @macroname PIC_SLAVE_ICW4
  *
  * @description
  * Slave ICW4: 8086 mode.
@@ -136,11 +142,11 @@
 
 /** @} */
 
-/** \cond */
+/** @prototypes */
 void		pok_pic_init(void);
 int32_t		pok_pic_mask(uint8_t irq);
 int32_t		pok_pic_unmask(uint8_t irq);
 void		pok_pic_eoi(uint8_t irq);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* __POK_X86_PIC_H_ */

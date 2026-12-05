@@ -25,6 +25,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -36,7 +42,7 @@
 #include <core/syscall.h>
 
 /**
- * @funcname `abort`
+ * @funcname abort
  *
  * @description
  * Aborts the process (C standard): raises an application error.
@@ -45,20 +51,20 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `abort_message` | `static const char[8]` | The message of the error |
+ * @table
+ * @row{abort_message, static const char[8], The message of the error}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_error_raise_application_error()` with the arguments
- *    `abort_message` and `sizeof(abort_message)`.
+ * 1. Call @p pok_error_raise_application_error() with the arguments
+ *    @p abort_message and @p{sizeof(abort_message)}.
  *
  * @calls
- * - `pok_error_raise_application_error()`
+ * - pok_error_raise_application_error()
  */
 void abort(void)
 {

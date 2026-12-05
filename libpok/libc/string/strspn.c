@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -37,17 +43,17 @@
  */
 
 /**
- * @funcname `strcspn`
+ * @funcname strcspn
  *
  * @description
  * Returns the length of the initial part of a string with no character of
  * another (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The string. |
- * | `s2` | `const char *` | [in] The characters. |
+ * @table
+ * @row{s1, const char *, [in] The string.}
+ * @row{s2, const char *, [in] The characters.}
+ * @endtable
  *
  * @return The length.
  *
@@ -55,24 +61,24 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1_iter` | `const char *` | The position in s1 |
+ * @table
+ * @row{s1_iter, const char *, The position in s1}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `s1_iter` to `s1`.
- * 2. While the value at `s1_iter` is not equal to `'\0'`, repeat (after each
- *    pass: increment `s1_iter`):
- *    1. If `strchr(s2, *s1_iter)` is not NULL:
+ * 1. Set @p s1_iter to @p s1.
+ * 2. While the value at @p s1_iter is not equal to @p{'\0'}, repeat (after each
+ *    pass: increment @p s1_iter):
+ *    1. If @p{strchr(s2, *s1_iter)} is not NULL:
  *       1. Leave the loop.
- * 3. Return `s1_iter - s1`.
+ * 3. Return @p{s1_iter - s1}.
  *
  * @calls
- * - `strchr()`
+ * - strchr()
  */
 size_t strcspn(const char *s1, const char *s2)
 {
@@ -89,17 +95,17 @@ size_t strcspn(const char *s1, const char *s2)
 }
 
 /**
- * @funcname `strspn`
+ * @funcname strspn
  *
  * @description
  * Returns the length of the initial part of a string made only of characters of
  * another (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The string. |
- * | `s2` | `const char *` | [in] The characters. |
+ * @table
+ * @row{s1, const char *, [in] The string.}
+ * @row{s2, const char *, [in] The characters.}
+ * @endtable
  *
  * @return The length.
  *
@@ -107,24 +113,24 @@ size_t strcspn(const char *s1, const char *s2)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1_iter` | `const char *` | The position in s1 |
+ * @table
+ * @row{s1_iter, const char *, The position in s1}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `s1_iter` to `s1`.
- * 2. While the value at `s1_iter` is not equal to `'\0'`, repeat (after each
- *    pass: increment `s1_iter`):
- *    1. If `strchr(s2, *s1_iter)` is NULL:
+ * 1. Set @p s1_iter to @p s1.
+ * 2. While the value at @p s1_iter is not equal to @p{'\0'}, repeat (after each
+ *    pass: increment @p s1_iter):
+ *    1. If @p{strchr(s2, *s1_iter)} is NULL:
  *       1. Leave the loop.
- * 3. Return `s1_iter - s1`.
+ * 3. Return @p{s1_iter - s1}.
  *
  * @calls
- * - `strchr()`
+ * - strchr()
  */
 size_t strspn(const char *s1, const char *s2)
 {

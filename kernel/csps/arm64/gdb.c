@@ -62,6 +62,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -120,7 +126,7 @@ const uint8_t ja_gdb_breakpoint_insn[JA_GDB_BREAKPOINT_SIZE] = {
 };
 
 /**
- * @funcname `cpu_debug_mask`
+ * @funcname cpu_debug_mask
  *
  * @description
  * Masks debug exceptions at EL1 (DAIF.D).
@@ -132,24 +138,19 @@ const uint8_t ja_gdb_breakpoint_insn[JA_GDB_BREAKPOINT_SIZE] = {
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_DEBUG_MASK_01}: `cpu_debug_mask()` shall mask the debug
- *   exceptions at exception level 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_DEBUG_MASK_01}
+ * - @hlrid{HLRQ_GDB_CPU_DEBUG_MASK_01}: @p cpu_debug_mask() shall mask the
+ *   debug exceptions at exception level 1.
+ *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_CPU_DEBUG_MASK_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_DEBUG_MASK_01}: `cpu_debug_mask()` shall execute the
- *   instruction `msr daifset, #8` once, which sets the D bit of DAIF.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_DEBUG_MASK_01}
+ * - @llrid{LLRQ_GDB_CPU_DEBUG_MASK_01}: @p cpu_debug_mask() shall execute the
+ *   instruction @p{msr daifset, #8} once, which sets the D bit of DAIF.
+ *   @traced_from{HLRQ_GDB_CPU_DEBUG_MASK_01}
  *
  * @design
- * 1. Execute the assembly code `msr daifset, #8`.
- *    \llrref{LLRQ_GDB_CPU_DEBUG_MASK_01}
+ * 1. Execute the assembly code @p{msr daifset, #8}.
+ *    @llrref{LLRQ_GDB_CPU_DEBUG_MASK_01}
  *
  * @calls
  * None.
@@ -160,7 +161,7 @@ static void cpu_debug_mask(void)
 }
 
 /**
- * @funcname `cpu_debug_unmask`
+ * @funcname cpu_debug_unmask
  *
  * @description
  * Unmasks debug exceptions at EL1 (DAIF.D).
@@ -172,24 +173,19 @@ static void cpu_debug_mask(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_DEBUG_UNMASK_01}: `cpu_debug_unmask()` shall unmask the
- *   debug exceptions at exception level 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_DEBUG_UNMASK_01}
+ * - @hlrid{HLRQ_GDB_CPU_DEBUG_UNMASK_01}: @p cpu_debug_unmask() shall unmask
+ *   the debug exceptions at exception level 1.
+ *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_CPU_DEBUG_UNMASK_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_DEBUG_UNMASK_01}: `cpu_debug_unmask()` shall execute
- *   the instruction `msr daifclr, #8` once, which clears the D bit of DAIF.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_DEBUG_UNMASK_01}
+ * - @llrid{LLRQ_GDB_CPU_DEBUG_UNMASK_01}: @p cpu_debug_unmask() shall execute
+ *   the instruction @p{msr daifclr, #8} once, which clears the D bit of DAIF.
+ *   @traced_from{HLRQ_GDB_CPU_DEBUG_UNMASK_01}
  *
  * @design
- * 1. Execute the assembly code `msr daifclr, #8`.
- *    \llrref{LLRQ_GDB_CPU_DEBUG_UNMASK_01}
+ * 1. Execute the assembly code @p{msr daifclr, #8}.
+ *    @llrref{LLRQ_GDB_CPU_DEBUG_UNMASK_01}
  *
  * @calls
  * None.
@@ -200,7 +196,7 @@ static void cpu_debug_unmask(void)
 }
 
 /**
- * @funcname `cpu_debug_masked`
+ * @funcname cpu_debug_masked
  *
  * @description
  * Tells whether debug exceptions are masked at EL1.
@@ -214,37 +210,27 @@ static void cpu_debug_unmask(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_DEBUG_MASKED_01}: If the debug exceptions are masked,
- *   `cpu_debug_masked()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_DEBUG_MASKED_01}
- * - \hlrid{HLRQ_GDB_CPU_DEBUG_MASKED_02}: If the debug exceptions are not
- *   masked, `cpu_debug_masked()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_DEBUG_MASKED_02}
+ * - @hlrid{HLRQ_GDB_CPU_DEBUG_MASKED_01}: If the debug exceptions are masked,
+ *   @p cpu_debug_masked() shall return true.
+ *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_CPU_DEBUG_MASKED_01}
+ * - @hlrid{HLRQ_GDB_CPU_DEBUG_MASKED_02}: If the debug exceptions are not
+ *   masked, @p cpu_debug_masked() shall return false.
+ *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_CPU_DEBUG_MASKED_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_DEBUG_MASKED_01}: If `DAIF_D` is set in DAIF
- *   (`read_sysreg()`), `cpu_debug_masked()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_DEBUG_MASKED_01}
- * - \llrid{LLRQ_GDB_CPU_DEBUG_MASKED_02}: If `DAIF_D` is not set in DAIF
- *   (`read_sysreg()`), `cpu_debug_masked()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_DEBUG_MASKED_02}
+ * - @llrid{LLRQ_GDB_CPU_DEBUG_MASKED_01}: If @p{DAIF_D} is set in DAIF
+ *   (@p read_sysreg()), @p cpu_debug_masked() shall return true.
+ *   @traced_from{HLRQ_GDB_CPU_DEBUG_MASKED_01}
+ * - @llrid{LLRQ_GDB_CPU_DEBUG_MASKED_02}: If @p{DAIF_D} is not set in DAIF
+ *   (@p read_sysreg()), @p cpu_debug_masked() shall return false.
+ *   @traced_from{HLRQ_GDB_CPU_DEBUG_MASKED_02}
  *
  * @design
- * 1. Return `(read_sysreg(daif) & DAIF_D) != 0U`.
- *    \llrref{LLRQ_GDB_CPU_DEBUG_MASKED_01},
- *    \llrref{LLRQ_GDB_CPU_DEBUG_MASKED_02}
+ * 1. Return @p{(read_sysreg(daif) & DAIF_D) != 0U}.
+ *    @llrref{LLRQ_GDB_CPU_DEBUG_MASKED_01},
+ *    @llrref{LLRQ_GDB_CPU_DEBUG_MASKED_02}
  *
  * @calls
  * None.
@@ -255,45 +241,40 @@ static pok_bool_t cpu_debug_masked(void)
 }
 
 /**
- * @funcname `cpu_mdscr_set`
+ * @funcname cpu_mdscr_set
  *
  * @description
  * Sets bits of MDSCR_EL1.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bits` | `uint64_t` | [in] The bits. |
+ * @table
+ * @row{bits, uint64_t, [in] The bits.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mdscr` | `uint64_t` | MDSCR_EL1 |
+ * @table
+ * @row{mdscr, uint64_t, MDSCR_EL1}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_MDSCR_SET_01}: `cpu_mdscr_set()` shall set bits of the
+ * - @hlrid{HLRQ_GDB_CPU_MDSCR_SET_01}: @p cpu_mdscr_set() shall set bits of the
  *   debug system control register.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_MDSCR_SET_01}
+ *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_CPU_MDSCR_SET_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_MDSCR_SET_01}: `cpu_mdscr_set()` shall write the value
- *   of MDSCR_EL1 back with `bits` set (`read_sysreg()`, `write_sysreg()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_MDSCR_SET_01}
+ * - @llrid{LLRQ_GDB_CPU_MDSCR_SET_01}: @p cpu_mdscr_set() shall write the value
+ *   of MDSCR_EL1 back with @p bits set (@p read_sysreg(), @p write_sysreg()).
+ *   @traced_from{HLRQ_GDB_CPU_MDSCR_SET_01}
  *
  * @design
- * 1. Set `mdscr` to `read_sysreg(mdscr_el1)`.
- *    \llrref{LLRQ_GDB_CPU_MDSCR_SET_01}
- * 2. Use the macro `write_sysreg()` with the arguments `mdscr_el1` and
- *    `mdscr | bits`. \llrref{LLRQ_GDB_CPU_MDSCR_SET_01}
+ * 1. Set @p mdscr to @p{read_sysreg(mdscr_el1)}.
+ *    @llrref{LLRQ_GDB_CPU_MDSCR_SET_01}
+ * 2. Use the macro @p write_sysreg() with the arguments @p mdscr_el1 and
+ *    @p{mdscr | bits}. @llrref{LLRQ_GDB_CPU_MDSCR_SET_01}
  *
  * @calls
  * None.
@@ -306,46 +287,41 @@ static void cpu_mdscr_set(uint64_t bits)
 }
 
 /**
- * @funcname `cpu_mdscr_clear`
+ * @funcname cpu_mdscr_clear
  *
  * @description
  * Clears bits of MDSCR_EL1.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bits` | `uint64_t` | [in] The bits. |
+ * @table
+ * @row{bits, uint64_t, [in] The bits.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mdscr` | `uint64_t` | MDSCR_EL1 |
+ * @table
+ * @row{mdscr, uint64_t, MDSCR_EL1}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_MDSCR_CLEAR_01}: `cpu_mdscr_clear()` shall clear bits
+ * - @hlrid{HLRQ_GDB_CPU_MDSCR_CLEAR_01}: @p cpu_mdscr_clear() shall clear bits
  *   of the debug system control register.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_MDSCR_CLEAR_01}
+ *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_CPU_MDSCR_CLEAR_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_MDSCR_CLEAR_01}: `cpu_mdscr_clear()` shall write the
- *   value of MDSCR_EL1 back with `bits` cleared (`read_sysreg()`,
- *   `write_sysreg()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_MDSCR_CLEAR_01}
+ * - @llrid{LLRQ_GDB_CPU_MDSCR_CLEAR_01}: @p cpu_mdscr_clear() shall write the
+ *   value of MDSCR_EL1 back with @p bits cleared (@p read_sysreg(),
+ *   @p write_sysreg()).
+ *   @traced_from{HLRQ_GDB_CPU_MDSCR_CLEAR_01}
  *
  * @design
- * 1. Set `mdscr` to `read_sysreg(mdscr_el1)`.
- *    \llrref{LLRQ_GDB_CPU_MDSCR_CLEAR_01}
- * 2. Use the macro `write_sysreg()` with the arguments `mdscr_el1` and
- *    `mdscr & ~bits`. \llrref{LLRQ_GDB_CPU_MDSCR_CLEAR_01}
+ * 1. Set @p mdscr to @p{read_sysreg(mdscr_el1)}.
+ *    @llrref{LLRQ_GDB_CPU_MDSCR_CLEAR_01}
+ * 2. Use the macro @p write_sysreg() with the arguments @p mdscr_el1 and
+ *    @p{mdscr & ~bits}. @llrref{LLRQ_GDB_CPU_MDSCR_CLEAR_01}
  *
  * @calls
  * None.
@@ -358,7 +334,7 @@ static void cpu_mdscr_clear(uint64_t bits)
 }
 
 /**
- * @funcname `cpu_os_lock_clear`
+ * @funcname cpu_os_lock_clear
  *
  * @description
  * Clears the OS lock, which is set at reset and blocks the debug exceptions.
@@ -370,23 +346,19 @@ static void cpu_mdscr_clear(uint64_t bits)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_OS_LOCK_CLEAR_01}: `cpu_os_lock_clear()` shall clear
+ * - @hlrid{HLRQ_GDB_CPU_OS_LOCK_CLEAR_01}: @p cpu_os_lock_clear() shall clear
  *   the OS lock, which blocks the debug exceptions after reset.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_OS_LOCK_CLEAR_01}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_CPU_OS_LOCK_CLEAR_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_OS_LOCK_CLEAR_01}: `cpu_os_lock_clear()` shall execute
- *   the instruction `msr oslar_el1, xzr` once, which writes 0 to OSLAR_EL1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_OS_LOCK_CLEAR_01}
+ * - @llrid{LLRQ_GDB_CPU_OS_LOCK_CLEAR_01}: @p cpu_os_lock_clear() shall execute
+ *   the instruction @p{msr oslar_el1, xzr} once, which writes 0 to OSLAR_EL1.
+ *   @traced_from{HLRQ_GDB_CPU_OS_LOCK_CLEAR_01}
  *
  * @design
- * 1. Execute the assembly code `msr oslar_el1, xzr`.
- *    \llrref{LLRQ_GDB_CPU_OS_LOCK_CLEAR_01}
+ * 1. Execute the assembly code @p{msr oslar_el1, xzr}.
+ *    @llrref{LLRQ_GDB_CPU_OS_LOCK_CLEAR_01}
  *
  * @calls
  * None.
@@ -397,15 +369,15 @@ static void cpu_os_lock_clear(void)
 }
 
 /**
- * @funcname `cpu_dcache_clean`
+ * @funcname cpu_dcache_clean
  *
  * @description
  * Cleans the data cache line of an address to the point of unification.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uintptr_t` | [in] The address. |
+ * @table
+ * @row{addr, uintptr_t, [in] The address.}
+ * @endtable
  *
  * @globals
  * None.
@@ -414,23 +386,19 @@ static void cpu_os_lock_clear(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_DCACHE_CLEAN_01}: `cpu_dcache_clean()` shall clean the
+ * - @hlrid{HLRQ_GDB_CPU_DCACHE_CLEAN_01}: @p cpu_dcache_clean() shall clean the
  *   data cache line of an address to the point of unification.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_DCACHE_CLEAN_01}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_CPU_DCACHE_CLEAN_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_DCACHE_CLEAN_01}: `cpu_dcache_clean()` shall execute
- *   the instruction `dc cvau` once with `addr`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_DCACHE_CLEAN_01}
+ * - @llrid{LLRQ_GDB_CPU_DCACHE_CLEAN_01}: @p cpu_dcache_clean() shall execute
+ *   the instruction @p{dc cvau} once with @p addr.
+ *   @traced_from{HLRQ_GDB_CPU_DCACHE_CLEAN_01}
  *
  * @design
- * 1. Execute the assembly code `dc cvau, %0`.
- *    \llrref{LLRQ_GDB_CPU_DCACHE_CLEAN_01}
+ * 1. Execute the assembly code @p{dc cvau, %0}.
+ *    @llrref{LLRQ_GDB_CPU_DCACHE_CLEAN_01}
  *
  * @calls
  * None.
@@ -441,7 +409,7 @@ static void cpu_dcache_clean(uintptr_t addr)
 }
 
 /**
- * @funcname `cpu_icache_invalidate`
+ * @funcname cpu_icache_invalidate
  *
  * @description
  * Invalidates the instruction cache, after the data caches are clean.
@@ -453,24 +421,20 @@ static void cpu_dcache_clean(uintptr_t addr)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_CPU_ICACHE_INVALIDATE_01}: `cpu_icache_invalidate()` shall
+ * - @hlrid{HLRQ_GDB_CPU_ICACHE_INVALIDATE_01}: @p cpu_icache_invalidate() shall
  *   invalidate the instruction cache once the data caches are clean.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_CPU_ICACHE_INVALIDATE_01}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_CPU_ICACHE_INVALIDATE_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_CPU_ICACHE_INVALIDATE_01}: `cpu_icache_invalidate()` shall
- *   execute, in this order, the instructions `dsb ish`, `ic iallu`, `dsb ish`
- *   and `isb`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_CPU_ICACHE_INVALIDATE_01}
+ * - @llrid{LLRQ_GDB_CPU_ICACHE_INVALIDATE_01}: @p cpu_icache_invalidate() shall
+ *   execute, in this order, the instructions @p{dsb ish}, @p{ic iallu},
+ *   @p{dsb ish} and @p isb.
+ *   @traced_from{HLRQ_GDB_CPU_ICACHE_INVALIDATE_01}
  *
  * @design
- * 1. Execute the assembly code `dsb ish; ic iallu; dsb ish; isb`.
- *    \llrref{LLRQ_GDB_CPU_ICACHE_INVALIDATE_01}
+ * 1. Execute the assembly code @p{dsb ish; ic iallu; dsb ish; isb}.
+ *    @llrref{LLRQ_GDB_CPU_ICACHE_INVALIDATE_01}
  *
  * @calls
  * None.
@@ -481,18 +445,18 @@ static void cpu_icache_invalidate(void)
 }
 
 /**
- * @funcname `hw_breakpoint_write`
+ * @funcname hw_breakpoint_write
  *
  * @description
  * Writes a breakpoint register pair DBGBVR<n>_EL1 and DBGBCR<n>_EL1 (the
  * control is disabled while the value changes).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `uint32_t` | [in] The register's number (0-5). |
- * | `value` | `uint64_t` | [in] The address. |
- * | `control` | `uint64_t` | [in] The control (0 to disable). |
+ * @table
+ * @row{n, uint32_t, [in] The register's number (0-5).}
+ * @row{value, uint64_t, [in] The address.}
+ * @row{control, uint64_t, [in] The control (0 to disable).}
+ * @endtable
  *
  * @globals
  * None.
@@ -501,81 +465,76 @@ static void cpu_icache_invalidate(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_HW_BREAKPOINT_WRITE_01}: `hw_breakpoint_write()` shall
+ * - @hlrid{HLRQ_GDB_HW_BREAKPOINT_WRITE_01}: @p hw_breakpoint_write() shall
  *   write one of the six pairs of breakpoint registers, with the control
  *   disabled while the address changes.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- *   - \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_02}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_BREAKPOINT_WRITE_01,
+ *     LLRQ_GDB_HW_BREAKPOINT_WRITE_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}: If `n` is from 0 to 5,
- *   `hw_breakpoint_write()` shall write with `write_sysreg()`, in this order, 0
- *   to the breakpoint control register `n` (DBGBCR0_EL1 to DBGBCR5_EL1),
- *   `value` to the breakpoint value register `n` (DBGBVR0_EL1 to DBGBVR5_EL1)
- *   and `control` to the breakpoint control register `n`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- * - \llrid{LLRQ_GDB_HW_BREAKPOINT_WRITE_02}: If `n` is greater than 5,
- *   `hw_breakpoint_write()` shall write no register.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ * - @llrid{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}: If @p n is from 0 to 5,
+ *   @p hw_breakpoint_write() shall write with @p write_sysreg(), in this order,
+ *   0 to the breakpoint control register @p n (DBGBCR0_EL1 to DBGBCR5_EL1),
+ *   @p value to the breakpoint value register @p n (DBGBVR0_EL1 to DBGBVR5_EL1)
+ *   and @p control to the breakpoint control register @p n.
+ *   @traced_from{HLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ * - @llrid{LLRQ_GDB_HW_BREAKPOINT_WRITE_02}: If @p n is greater than 5,
+ *   @p hw_breakpoint_write() shall write no register.
+ *   @traced_from{HLRQ_GDB_HW_BREAKPOINT_WRITE_01}
  *
  * @design
- * 1. Depending on `n`: \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01},
- *    \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_02}
- *    1. Case `0U`: \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgbcr0_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgbvr0_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgbcr0_el1` and
- *          `control`.
+ * 1. Depending on @p{n}: @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01},
+ *    @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_02}
+ *    1. Case @p{0U}: @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgbcr0_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgbvr0_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgbcr0_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    2. Case `1U`: \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgbcr1_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgbvr1_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgbcr1_el1` and
- *          `control`.
+ *    2. Case @p{1U}: @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgbcr1_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgbvr1_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgbcr1_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    3. Case `2U`: \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgbcr2_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgbvr2_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgbcr2_el1` and
- *          `control`.
+ *    3. Case @p{2U}: @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgbcr2_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgbvr2_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgbcr2_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    4. Case `3U`: \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgbcr3_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgbvr3_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgbcr3_el1` and
- *          `control`.
+ *    4. Case @p{3U}: @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgbcr3_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgbvr3_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgbcr3_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    5. Case `4U`: \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgbcr4_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgbvr4_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgbcr4_el1` and
- *          `control`.
+ *    5. Case @p{4U}: @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgbcr4_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgbvr4_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgbcr4_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    6. Case `5U`: \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgbcr5_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgbvr5_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgbcr5_el1` and
- *          `control`.
+ *    6. Case @p{5U}: @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgbcr5_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgbvr5_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgbcr5_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    7. Otherwise (default): \llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_02}
+ *    7. Otherwise (default): @llrref{LLRQ_GDB_HW_BREAKPOINT_WRITE_02}
  *       1. Leave the switch.
  *
  * @calls
@@ -622,18 +581,18 @@ static void hw_breakpoint_write(uint32_t n, uint64_t value, uint64_t control)
 }
 
 /**
- * @funcname `hw_watchpoint_write`
+ * @funcname hw_watchpoint_write
  *
  * @description
  * Writes a watchpoint register pair DBGWVR<n>_EL1 and DBGWCR<n>_EL1 (the
  * control is disabled while the value changes).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `uint32_t` | [in] The register's number (0-3). |
- * | `value` | `uint64_t` | [in] The address. |
- * | `control` | `uint64_t` | [in] The control (0 to disable). |
+ * @table
+ * @row{n, uint32_t, [in] The register's number (0-3).}
+ * @row{value, uint64_t, [in] The address.}
+ * @row{control, uint64_t, [in] The control (0 to disable).}
+ * @endtable
  *
  * @globals
  * None.
@@ -642,65 +601,60 @@ static void hw_breakpoint_write(uint32_t n, uint64_t value, uint64_t control)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_HW_WATCHPOINT_WRITE_01}: `hw_watchpoint_write()` shall
+ * - @hlrid{HLRQ_GDB_HW_WATCHPOINT_WRITE_01}: @p hw_watchpoint_write() shall
  *   write one of the four pairs of watchpoint registers, with the control
  *   disabled while the address changes.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
- *   - \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_02}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_WATCHPOINT_WRITE_01,
+ *     LLRQ_GDB_HW_WATCHPOINT_WRITE_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}: If `n` is from 0 to 3,
- *   `hw_watchpoint_write()` shall write with `write_sysreg()`, in this order, 0
- *   to the watchpoint control register `n` (DBGWCR0_EL1 to DBGWCR3_EL1),
- *   `value` to the watchpoint value register `n` (DBGWVR0_EL1 to DBGWVR3_EL1)
- *   and `control` to the watchpoint control register `n`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_WATCHPOINT_WRITE_01}
- * - \llrid{LLRQ_GDB_HW_WATCHPOINT_WRITE_02}: If `n` is greater than 3,
- *   `hw_watchpoint_write()` shall write no register.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_WATCHPOINT_WRITE_01}
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}: If @p n is from 0 to 3,
+ *   @p hw_watchpoint_write() shall write with @p write_sysreg(), in this order,
+ *   0 to the watchpoint control register @p n (DBGWCR0_EL1 to DBGWCR3_EL1),
+ *   @p value to the watchpoint value register @p n (DBGWVR0_EL1 to DBGWVR3_EL1)
+ *   and @p control to the watchpoint control register @p n.
+ *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_WRITE_01}
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_WRITE_02}: If @p n is greater than 3,
+ *   @p hw_watchpoint_write() shall write no register.
+ *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_WRITE_01}
  *
  * @design
- * 1. Depending on `n`: \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01},
- *    \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_02}
- *    1. Case `0U`: \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgwcr0_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgwvr0_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgwcr0_el1` and
- *          `control`.
+ * 1. Depending on @p{n}: @llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01},
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_02}
+ *    1. Case @p{0U}: @llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgwcr0_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgwvr0_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgwcr0_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    2. Case `1U`: \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgwcr1_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgwvr1_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgwcr1_el1` and
- *          `control`.
+ *    2. Case @p{1U}: @llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgwcr1_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgwvr1_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgwcr1_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    3. Case `2U`: \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgwcr2_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgwvr2_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgwcr2_el1` and
- *          `control`.
+ *    3. Case @p{2U}: @llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgwcr2_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgwvr2_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgwcr2_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    4. Case `3U`: \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
- *       1. Use the macro `write_sysreg()` with the arguments `dbgwcr3_el1` and
- *          `0U`.
- *       2. Use the macro `write_sysreg()` with the arguments `dbgwvr3_el1` and
- *          `value`.
- *       3. Use the macro `write_sysreg()` with the arguments `dbgwcr3_el1` and
- *          `control`.
+ *    4. Case @p{3U}: @llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_01}
+ *       1. Use the macro @p write_sysreg() with the arguments @p dbgwcr3_el1
+ *          and @p{0U}.
+ *       2. Use the macro @p write_sysreg() with the arguments @p dbgwvr3_el1
+ *          and @p value.
+ *       3. Use the macro @p write_sysreg() with the arguments @p dbgwcr3_el1
+ *          and @p control.
  *       4. Leave the switch.
- *    5. Otherwise (default): \llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_02}
+ *    5. Otherwise (default): @llrref{LLRQ_GDB_HW_WATCHPOINT_WRITE_02}
  *       1. Leave the switch.
  *
  * @calls
@@ -737,45 +691,42 @@ static void hw_watchpoint_write(uint32_t n, uint64_t value, uint64_t control)
 }
 
 /**
- * @funcname `put_le`
+ * @funcname put_le
  *
  * @description
  * Stores the low bytes of a value, little-endian.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `uint64_t` | [in] The value. |
- * | `size` | `size_t` | [in] The number of bytes. |
- * | `out` | `uint8_t *` | [out] Where they are stored. |
+ * @table
+ * @row{value, uint64_t, [in] The value.}
+ * @row{size, size_t, [in] The number of bytes.}
+ * @row{out, uint8_t *, [out] Where they are stored.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the byte |
+ * @table
+ * @row{i, size_t, The index of the byte}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_PUT_LE_01}: `put_le()` shall store the low bytes of a
- *   value in little-endian order, the order of the registers in the protocol.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_PUT_LE_01}
+ * - @hlrid{HLRQ_GDB_ARM64_PUT_LE_01}: @p put_le() shall store the low bytes of
+ *   a value in little-endian order, the order of the registers in the protocol.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_PUT_LE_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_PUT_LE_01}: `put_le()` shall store the bits `8 * i +
- *   7` to `8 * i` of `value` at `out[i]`, for each `i` less than `size`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_PUT_LE_01}
+ * - @llrid{LLRQ_GDB_ARM64_PUT_LE_01}: @p put_le() shall store the bits
+ *   @p{8 * i + 7} to @p{8 * i} of @p value at @p{out[i]}, for each @p i less
+ *   than @p size.
+ *   @traced_from{HLRQ_GDB_ARM64_PUT_LE_01}
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `size`, repeat (after each
- *    pass: increment `i`): \llrref{LLRQ_GDB_ARM64_PUT_LE_01}
- *    1. Set `out[i]` to `(uint8_t)(value >> (8U * i))`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p size, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_GDB_ARM64_PUT_LE_01}
+ *    1. Set @p{out[i]} to @p{(uint8_t)(value >> (8U * i))}.
  *
  * @calls
  * None.
@@ -789,17 +740,17 @@ static void put_le(uint64_t value, size_t size, uint8_t* out)
 }
 
 /**
- * @funcname `get_le`
+ * @funcname get_le
  *
  * @description
  * Loads bytes at an offset as a little-endian value.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `in` | `const uint8_t *` | [in] The bytes. |
- * | `offset` | `size_t` | [in] The offset. |
- * | `size` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{in, const uint8_t *, [in] The bytes.}
+ * @row{offset, size_t, [in] The offset.}
+ * @row{size, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return The value.
  *
@@ -807,33 +758,29 @@ static void put_le(uint64_t value, size_t size, uint8_t* out)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the byte |
- * | `value` | `uint64_t` | The value |
+ * @table
+ * @row{i, size_t, The index of the byte}
+ * @row{value, uint64_t, The value}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_GET_LE_01}: `get_le()` shall give the value of bytes
+ * - @hlrid{HLRQ_GDB_ARM64_GET_LE_01}: @p get_le() shall give the value of bytes
  *   in little-endian order.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_GET_LE_01}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_GET_LE_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_GET_LE_01}: `get_le()` shall return the value whose
- *   bits `8 * i + 7` to `8 * i` are `in[offset + i]`, for each `i` less than
- *   `size`, and whose other bits are 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_GET_LE_01}
+ * - @llrid{LLRQ_GDB_ARM64_GET_LE_01}: @p get_le() shall return the value whose
+ *   bits @p{8 * i + 7} to @p{8 * i} are @p{in[offset + i]}, for each @p i less
+ *   than @p size, and whose other bits are 0.
+ *   @traced_from{HLRQ_GDB_ARM64_GET_LE_01}
  *
  * @design
- * 1. Set `value` to `0U`. \llrref{LLRQ_GDB_ARM64_GET_LE_01}
- * 2. Set `i` to `0U`; then while `i` is less than `size`, repeat (after each
- *    pass: increment `i`): \llrref{LLRQ_GDB_ARM64_GET_LE_01}
- *    1. Set the bits `(uint64_t)in[offset + i] << (8U * i)` in `value`.
- * 3. Return `value`. \llrref{LLRQ_GDB_ARM64_GET_LE_01}
+ * 1. Set @p value to @p{0U}. @llrref{LLRQ_GDB_ARM64_GET_LE_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p size, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_GDB_ARM64_GET_LE_01}
+ *    1. Set the bits @p{(uint64_t)in[offset + i] << (8U * i)} in @p value.
+ * 3. Return @p value. @llrref{LLRQ_GDB_ARM64_GET_LE_01}
  *
  * @calls
  * None.
@@ -851,16 +798,16 @@ static uint64_t get_le(const uint8_t* in, size_t offset, size_t size)
 }
 
 /**
- * @funcname `ja_gdb_register_size`
+ * @funcname ja_gdb_register_size
  *
  * @description
  * Returns the size of a GDB register: 8 for x0-x30, sp and pc, 4 for cpsr, fpsr
  * and fpcr, 16 for v0-v31.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `regno` | `uint32_t` | [in] GDB's number of the register. |
+ * @table
+ * @row{regno, uint32_t, [in] GDB's number of the register.}
+ * @endtable
  *
  * @return The size, or 0 for no such register.
  *
@@ -868,69 +815,61 @@ static uint64_t get_le(const uint8_t* in, size_t offset, size_t size)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size` | `size_t` | The size |
+ * @table
+ * @row{size, size_t, The size}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}: `ja_gdb_register_size()`
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}: @p ja_gdb_register_size()
  *   shall give the size of each register that the debugger knows: 8 bytes for
  *   x0 to x30, SP and PC, 4 for CPSR, FPSR and FPCR, 16 for v0 to v31, and 0
  *   for no such register.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}: If `regno` is not greater
- *   than `REG_PC`, `ja_gdb_register_size()` shall return 8.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02}: If `regno` is `REG_CPSR`,
- *   `ja_gdb_register_size()` shall return 4.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03}: If `regno` is greater than
- *   `REG_PC`, is not `REG_CPSR` and is not greater than `REG_V31`,
- *   `ja_gdb_register_size()` shall return 16.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04}: If `regno` is greater than
- *   `REG_V31` and is not greater than `REG_FPCR`, `ja_gdb_register_size()`
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}: If @p regno is not greater
+ *   than @p{REG_PC}, @p ja_gdb_register_size() shall return 8.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02}: If @p regno is
+ *   @p{REG_CPSR}, @p ja_gdb_register_size() shall return 4.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03}: If @p regno is greater than
+ *   @p{REG_PC}, is not @p{REG_CPSR} and is not greater than @p{REG_V31},
+ *   @p ja_gdb_register_size() shall return 16.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04}: If @p regno is greater than
+ *   @p{REG_V31} and is not greater than @p{REG_FPCR}, @p ja_gdb_register_size()
  *   shall return 4.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}: If `regno` is greater than
- *   `REG_FPCR`, `ja_gdb_register_size()` shall return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}: If @p regno is greater than
+ *   @p{REG_FPCR}, @p ja_gdb_register_size() shall return 0.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
  *
  * @design
- * 1. If `regno` is less than or equal to `REG_PC`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
- *    1. Set `size` to `8U`.
- * 2. Otherwise, if `regno` is equal to `REG_CPSR`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02}
- *    1. Set `size` to `4U`.
- * 3. Otherwise, if `regno` is less than or equal to `REG_V31`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03}
- *    1. Set `size` to `16U`.
- * 4. Otherwise, if `regno` is less than or equal to `REG_FPCR`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04}
- *    1. Set `size` to `4U`.
- * 5. Otherwise: \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}
- *    1. Set `size` to `0U`.
- * 6. Return `size`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}
+ * 1. If @p regno is less than or equal to @p{REG_PC}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01}
+ *    1. Set @p size to @p{8U}.
+ * 2. Otherwise, if @p regno is equal to @p{REG_CPSR}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02}
+ *    1. Set @p size to @p{4U}.
+ * 3. Otherwise, if @p regno is less than or equal to @p{REG_V31}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03}
+ *    1. Set @p size to @p{16U}.
+ * 4. Otherwise, if @p regno is less than or equal to @p{REG_FPCR}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04}
+ *    1. Set @p size to @p{4U}.
+ * 5. Otherwise: @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}
+ *    1. Set @p size to @p{0U}.
+ * 6. Return @p size. @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_04},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SIZE_05}
  *
  * @calls
  * None.
@@ -955,15 +894,15 @@ size_t ja_gdb_register_size(uint32_t regno)
 }
 
 /**
- * @funcname `ja_gdb_context_is_user`
+ * @funcname ja_gdb_context_is_user
  *
  * @description
  * Tells whether a context runs at EL0 (SPSR_EL1.M is 0).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `const interrupt_frame *` | [in] The context. |
+ * @table
+ * @row{ctx, const interrupt_frame *, [in] The context.}
+ * @endtable
  *
  * @return TRUE for user space.
  *
@@ -974,36 +913,29 @@ size_t ja_gdb_register_size(uint32_t regno)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}: If a context runs at
- *   exception level 0, `ja_gdb_context_is_user()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}: If a context runs at an
- *   exception level above 0, `ja_gdb_context_is_user()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}: If a context runs at
+ *   exception level 0, @p ja_gdb_context_is_user() shall return true.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}: If a context runs at an
+ *   exception level above 0, @p ja_gdb_context_is_user() shall return false.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}: If the bits `SPSR_M_MASK`
- *   of `spsr` of `ctx` are 0, `ja_gdb_context_is_user()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}: If the bits `SPSR_M_MASK`
- *   of `spsr` of `ctx` are not 0, `ja_gdb_context_is_user()` shall return
- *   false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}: If the bits
+ *   @p{SPSR_M_MASK} of @p spsr of @p ctx are 0, @p ja_gdb_context_is_user()
+ *   shall return true.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}: If the bits
+ *   @p{SPSR_M_MASK} of @p spsr of @p ctx are not 0, @p ja_gdb_context_is_user()
+ *   shall return false.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}
  *
  * @design
- * 1. Return `(ctx->spsr & SPSR_M_MASK) == 0U`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}
+ * 1. Return @p{(ctx->spsr & SPSR_M_MASK) == 0U}.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_CONTEXT_IS_USER_02}
  *
  * @calls
  * None.
@@ -1014,7 +946,7 @@ pok_bool_t ja_gdb_context_is_user(const interrupt_frame* ctx)
 }
 
 /**
- * @funcname `frame_register_get`
+ * @funcname frame_register_get
  *
  * @description
  * Returns an integer register (up to cpsr) of an exception frame: sp is SP_EL0
@@ -1022,10 +954,10 @@ pok_bool_t ja_gdb_context_is_user(const interrupt_frame* ctx)
  * cpsr is left out (the processor's, not the program's).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `const interrupt_frame *` | [in] The frame. |
- * | `regno` | `uint32_t` | [in] GDB's number of the register. |
+ * @table
+ * @row{frame, const interrupt_frame *, [in] The frame.}
+ * @row{regno, uint32_t, [in] GDB's number of the register.}
+ * @endtable
  *
  * @return The value.
  *
@@ -1033,100 +965,80 @@ pok_bool_t ja_gdb_context_is_user(const interrupt_frame* ctx)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `uint64_t` | The value |
+ * @table
+ * @row{value, uint64_t, The value}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}: If `regno` is a general
- *   register (x0 to x30), `frame_register_get()` shall return its value in the
+ * - @hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}: If @p regno is a general
+ *   register (x0 to x30), @p frame_register_get() shall return its value in the
  *   exception frame.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}
- * - \hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}: If `regno` is SP and the
- *   frame is of user code, `frame_register_get()` shall return SP_EL0 of the
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}
+ * - @hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}: If @p regno is SP and the
+ *   frame is of user code, @p frame_register_get() shall return SP_EL0 of the
  *   frame.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}
- * - \hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}: If `regno` is SP and the
- *   frame is of kernel code, `frame_register_get()` shall return the address
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}
+ * - @hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}: If @p regno is SP and the
+ *   frame is of kernel code, @p frame_register_get() shall return the address
  *   that follows the frame.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
- * - \hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}: If `regno` is PC,
- *   `frame_register_get()` shall return the exception link register of the
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
+ * - @hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}: If @p regno is PC,
+ *   @p frame_register_get() shall return the exception link register of the
  *   frame.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}
- * - \hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}: If `regno` is CPSR,
- *   `frame_register_get()` shall return the saved program status of the frame
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}
+ * - @hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}: If @p regno is CPSR,
+ *   @p frame_register_get() shall return the saved program status of the frame
  *   without its step bit.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}: If `regno` is less than 31,
- *   `frame_register_get()` shall return `x[regno]` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}: If `regno` is `REG_SP` and
- *   `ja_gdb_context_is_user()` returns true for `frame`, `frame_register_get()`
- *   shall return `sp_el0` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}: If `regno` is `REG_SP` and
- *   `ja_gdb_context_is_user()` returns false for `frame`,
- *   `frame_register_get()` shall return the address that follows the frame
- *   (`frame` plus the size of the frame).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}: If `regno` is `REG_PC`,
- *   `frame_register_get()` shall return `elr` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}: If `regno` is not less than
- *   31 and is neither `REG_SP` nor `REG_PC`, `frame_register_get()` shall
- *   return `spsr` of `frame` with `SPSR_SS` cleared.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}: If @p regno is less than 31,
+ *   @p frame_register_get() shall return @p{x[regno]} of @p frame.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}: If @p regno is @p{REG_SP} and
+ *   @p ja_gdb_context_is_user() returns true for @p frame,
+ *   @p frame_register_get() shall return @p sp_el0 of @p frame.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}: If @p regno is @p{REG_SP} and
+ *   @p ja_gdb_context_is_user() returns false for @p frame,
+ *   @p frame_register_get() shall return the address that follows the frame
+ *   (@p frame plus the size of the frame).
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}: If @p regno is @p{REG_PC},
+ *   @p frame_register_get() shall return @p elr of @p frame.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}: If @p regno is not less than
+ *   31 and is neither @p{REG_SP} nor @p{REG_PC}, @p frame_register_get() shall
+ *   return @p spsr of @p frame with @p{SPSR_SS} cleared.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
  *
  * @design
- * 1. If `regno` is less than `31U`:
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}
- *    1. Set `value` to `frame->x[regno]`.
- * 2. Otherwise, if `regno` is equal to `REG_SP`:
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
- *    1. Set `value` to `ja_gdb_context_is_user(frame) ? frame->sp_el0 :`
- *       `((uint64_t)(uintptr_t)frame + sizeof(*frame))`.
- * 3. Otherwise, if `regno` is equal to `REG_PC`:
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}
- *    1. Set `value` to `frame->elr`.
- * 4. Otherwise: \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
- *    1. Set `value` to `frame->spsr & ~SPSR_SS`.
- * 5. Return `value`. \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
+ * 1. If @p regno is less than @p{31U}:
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01}
+ *    1. Set @p value to @p{frame->x[regno]}.
+ * 2. Otherwise, if @p regno is equal to @p{REG_SP}:
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
+ *    1. Set @p value to @p{ja_gdb_context_is_user(frame) ? frame->sp_el0 :}
+ *       @p{((uint64_t)(uintptr_t)frame + sizeof(*frame))}.
+ * 3. Otherwise, if @p regno is equal to @p{REG_PC}:
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}
+ *    1. Set @p value to @p{frame->elr}.
+ * 4. Otherwise: @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
+ *    1. Set @p value to @p{frame->spsr & ~SPSR_SS}.
+ * 5. Return @p value. @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_01},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_05}
  *
  * @calls
- * - `ja_gdb_context_is_user()`
+ * - ja_gdb_context_is_user()
  */
 /*
  * Value of integer register 'regno' (up to cpsr) of the frame.
@@ -1155,7 +1067,7 @@ static uint64_t frame_register_get(const interrupt_frame* frame,
 }
 
 /**
- * @funcname `frame_register_set`
+ * @funcname frame_register_set
  *
  * @description
  * Sets an integer register (up to cpsr) of an exception frame. Only the
@@ -1163,11 +1075,11 @@ static uint64_t frame_register_get(const interrupt_frame* frame,
  * or unmask interrupts; the sp of kernel code and an unaligned pc can't be set.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The frame. |
- * | `regno` | `uint32_t` | [in] GDB's number of the register. |
- * | `value` | `uint64_t` | [in] The value. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The frame.}
+ * @row{regno, uint32_t, [in] GDB's number of the register.}
+ * @row{value, uint64_t, [in] The value.}
+ * @endtable
  *
  * @return FALSE if it can't be set.
  *
@@ -1175,102 +1087,92 @@ static uint64_t frame_register_get(const interrupt_frame* frame,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `written` | `pok_bool_t` | Whether it was set |
+ * @table
+ * @row{written, pok_bool_t, Whether it was set}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}: If `regno` is a general
+ * - @hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}: If @p regno is a general
  *   register, SP of a frame of user code, PC with a value aligned on an
- *   instruction, or CPSR, `frame_register_set()` shall set the register in the
- *   exception frame (for CPSR only its condition flags) and return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04}
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
- * - \hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}: If `regno` is SP of a frame
+ *   instruction, or CPSR, @p frame_register_set() shall set the register in the
+ *   exception frame (for CPSR only its condition flags) and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01,
+ *     LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02,
+ *     LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04,
+ *     LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
+ * - @hlrid{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}: If @p regno is SP of a frame
  *   of kernel code, or PC with a value not aligned on an instruction,
- *   `frame_register_set()` shall return `FALSE` without changing the frame.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03}
- *   - \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}
+ *   @p frame_register_set() shall return @p{FALSE} without changing the frame.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03,
+ *     LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}: If `regno` is less than 31,
- *   `frame_register_set()` shall set `x[regno]` of `frame` to `value` and
- *   return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}: If `regno` is `REG_SP` and
- *   `ja_gdb_context_is_user()` returns true for `frame`, `frame_register_set()`
- *   shall set `sp_el0` of `frame` to `value` and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03}: If `regno` is `REG_SP` and
- *   `ja_gdb_context_is_user()` returns false for `frame`,
- *   `frame_register_set()` shall return `FALSE` and leave `frame` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04}: If `regno` is `REG_PC` and
- *   `value` is a multiple of `JA_GDB_BREAKPOINT_SIZE`, `frame_register_set()`
- *   shall set `elr` of `frame` to `value` and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}: If `regno` is `REG_PC` and
- *   `value` is not a multiple of `JA_GDB_BREAKPOINT_SIZE`,
- *   `frame_register_set()` shall return `FALSE` and leave `frame` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}
- * - \llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}: If `regno` is not less than
- *   31 and is neither `REG_SP` nor `REG_PC`, `frame_register_set()` shall set
- *   the bits `SPSR_NZCV` of `spsr` of `frame` to those of `value`, leave its
- *   other bits as they are, and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}: If @p regno is less than 31,
+ *   @p frame_register_set() shall set @p{x[regno]} of @p frame to @p value and
+ *   return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}: If @p regno is @p{REG_SP} and
+ *   @p ja_gdb_context_is_user() returns true for @p frame,
+ *   @p frame_register_set() shall set @p sp_el0 of @p frame to @p value and
+ *   return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03}: If @p regno is @p{REG_SP} and
+ *   @p ja_gdb_context_is_user() returns false for @p frame,
+ *   @p frame_register_set() shall return @p{FALSE} and leave @p frame as it is.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04}: If @p regno is @p{REG_PC} and
+ *   @p value is a multiple of @p{JA_GDB_BREAKPOINT_SIZE},
+ *   @p frame_register_set() shall set @p elr of @p frame to @p value and return
+ *   @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}: If @p regno is @p{REG_PC} and
+ *   @p value is not a multiple of @p{JA_GDB_BREAKPOINT_SIZE},
+ *   @p frame_register_set() shall return @p{FALSE} and leave @p frame as it is.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}
+ * - @llrid{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}: If @p regno is not less than
+ *   31 and is neither @p{REG_SP} nor @p{REG_PC}, @p frame_register_set() shall
+ *   set the bits @p{SPSR_NZCV} of @p spsr of @p frame to those of @p value,
+ *   leave its other bits as they are, and return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
  *
  * @design
- * 1. Set `written` to `TRUE`. \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
- * 2. If `regno` is less than `31U`:
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
- *    1. Set `frame->x[regno]` to `value`.
- * 3. Otherwise, if `regno` is equal to `REG_SP`:
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03}
- *    1. If `ja_gdb_context_is_user(frame)` is true:
- *       \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}
- *       1. Set `frame->sp_el0` to `value`.
- *    2. Otherwise: \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03}
- *       1. Set `written` to `FALSE`.
- * 4. Otherwise, if `regno` is equal to `REG_PC`:
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}
- *    1. If `(value % JA_GDB_BREAKPOINT_SIZE)` is equal to `0U`:
- *       \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04}
- *       1. Set `frame->elr` to `value`.
- *    2. Otherwise: \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}
- *       1. Set `written` to `FALSE`.
- * 5. Otherwise: \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
- *    1. Set `frame->spsr` to
- *       `(frame->spsr & ~SPSR_NZCV) | (value & SPSR_NZCV)`.
- * 6. Return `written`. \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05},
- *    \llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
+ * 1. Set @p written to @p{TRUE}. @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
+ * 2. If @p regno is less than @p{31U}:
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01}
+ *    1. Set @p{frame->x[regno]} to @p value.
+ * 3. Otherwise, if @p regno is equal to @p{REG_SP}:
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03}
+ *    1. If @p{ja_gdb_context_is_user(frame)} is true:
+ *       @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02}
+ *       1. Set @p{frame->sp_el0} to @p value.
+ *    2. Otherwise: @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03}
+ *       1. Set @p written to @p{FALSE}.
+ * 4. Otherwise, if @p regno is equal to @p{REG_PC}:
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}
+ *    1. If @p{(value % JA_GDB_BREAKPOINT_SIZE)} is equal to @p{0U}:
+ *       @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04}
+ *       1. Set @p{frame->elr} to @p value.
+ *    2. Otherwise: @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05}
+ *       1. Set @p written to @p{FALSE}.
+ * 5. Otherwise: @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
+ *    1. Set @p{frame->spsr} to
+ *       @p{(frame->spsr & ~SPSR_NZCV) | (value & SPSR_NZCV)}.
+ * 6. Return @p written. @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_01},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_02},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_03},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_04},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_05},
+ *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_SET_06}
  *
  * @calls
- * - `ja_gdb_context_is_user()`
+ * - ja_gdb_context_is_user()
  */
 static pok_bool_t frame_register_set(interrupt_frame* frame, uint32_t regno,
     uint64_t value)
@@ -1308,17 +1210,17 @@ static pok_bool_t frame_register_set(interrupt_frame* frame, uint32_t regno,
 }
 
 /**
- * @funcname `fp_register_get`
+ * @funcname fp_register_get
  *
  * @description
  * Reads an FP/SIMD register (v0 and above) from an FP store.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp` | `const jet_fp_store_t *` | [in] The FP store. |
- * | `regno` | `uint32_t` | [in] GDB's number of the register. |
- * | `value` | `uint8_t *` | [out] Where the value is stored. |
+ * @table
+ * @row{fp, const jet_fp_store_t *, [in] The FP store.}
+ * @row{regno, uint32_t, [in] GDB's number of the register.}
+ * @row{value, uint8_t *, [out] Where the value is stored.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1327,50 +1229,43 @@ static pok_bool_t frame_register_set(interrupt_frame* frame, uint32_t regno,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}: `fp_register_get()` shall give a
- *   floating point register, from v0 on, from a store of the floating point
+ * - @hlrid{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}: @p fp_register_get() shall give
+ *   a floating point register, from v0 on, from a store of the floating point
  *   state.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_01}
- *   - \llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_02}
- *   - \llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_03}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FP_REGISTER_GET_01,
+ *     LLRQ_GDB_ARM64_FP_REGISTER_GET_02, LLRQ_GDB_ARM64_FP_REGISTER_GET_03}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_FP_REGISTER_GET_01}: If `regno` is not greater than
- *   `REG_V31`, `fp_register_get()` shall store with `put_le()` `q[regno -
- *   REG_V0][0]` of `fp` as 8 bytes at `value` and `q[regno - REG_V0][1]` of
- *   `fp` as 8 bytes at `value + 8`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}
- * - \llrid{LLRQ_GDB_ARM64_FP_REGISTER_GET_02}: If `regno` is `REG_FPSR`,
- *   `fp_register_get()` shall store with `put_le()` `fpsr` of `fp` as 4 bytes
- *   at `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}
- * - \llrid{LLRQ_GDB_ARM64_FP_REGISTER_GET_03}: If `regno` is greater than
- *   `REG_V31` and is not `REG_FPSR`, `fp_register_get()` shall store with
- *   `put_le()` `fpcr` of `fp` as 4 bytes at `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FP_REGISTER_GET_01}: If @p regno is not greater than
+ *   @p{REG_V31}, @p fp_register_get() shall store with @p put_le()
+ *   @p{q[regno - REG_V0][0]} of @p fp as 8 bytes at @p value and
+ *   @p{q[regno - REG_V0][1]} of @p fp as 8 bytes at @p{value + 8}.
+ *   @traced_from{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FP_REGISTER_GET_02}: If @p regno is @p{REG_FPSR},
+ *   @p fp_register_get() shall store with @p put_le() @p fpsr of @p fp as 4
+ *   bytes at @p value.
+ *   @traced_from{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FP_REGISTER_GET_03}: If @p regno is greater than
+ *   @p{REG_V31} and is not @p{REG_FPSR}, @p fp_register_get() shall store with
+ *   @p put_le() @p fpcr of @p fp as 4 bytes at @p value.
+ *   @traced_from{HLRQ_GDB_ARM64_FP_REGISTER_GET_01}
  *
  * @design
- * 1. If `regno` is less than or equal to `REG_V31`:
- *    \llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_01}
- *    1. Call `put_le()` with the arguments `fp->q[regno - REG_V0][0]`, `8U` and
- *       `value`.
- *    2. Call `put_le()` with the arguments `fp->q[regno - REG_V0][1]`, `8U` and
- *       the address of `value[8]`.
- * 2. Otherwise, if `regno` is equal to `REG_FPSR`:
- *    \llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_02}
- *    1. Call `put_le()` with the arguments `fp->fpsr`, `4U` and `value`.
- * 3. Otherwise: \llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_03}
- *    1. Call `put_le()` with the arguments `fp->fpcr`, `4U` and `value`.
+ * 1. If @p regno is less than or equal to @p{REG_V31}:
+ *    @llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_01}
+ *    1. Call @p put_le() with the arguments @p{fp->q[regno - REG_V0][0]},
+ *       @p{8U} and @p value.
+ *    2. Call @p put_le() with the arguments @p{fp->q[regno - REG_V0][1]},
+ *       @p{8U} and the address of @p{value[8]}.
+ * 2. Otherwise, if @p regno is equal to @p{REG_FPSR}:
+ *    @llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_02}
+ *    1. Call @p put_le() with the arguments @p{fp->fpsr}, @p{4U} and @p value.
+ * 3. Otherwise: @llrref{LLRQ_GDB_ARM64_FP_REGISTER_GET_03}
+ *    1. Call @p put_le() with the arguments @p{fp->fpcr}, @p{4U} and @p value.
  *
  * @calls
- * - `put_le()`
+ * - put_le()
  */
 static void fp_register_get(const jet_fp_store_t* fp, uint32_t regno,
     uint8_t* value)
@@ -1391,18 +1286,18 @@ static void fp_register_get(const jet_fp_store_t* fp, uint32_t regno,
 }
 
 /**
- * @funcname `fp_register_set`
+ * @funcname fp_register_set
  *
  * @description
  * Writes an FP/SIMD register (v0 and above) into an FP store; undefined bits of
  * fpsr and fpcr aren't written.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp` | `jet_fp_store_t *` | [out] The FP store. |
- * | `regno` | `uint32_t` | [in] GDB's number of the register. |
- * | `value` | `const uint8_t *` | [in] The value. |
+ * @table
+ * @row{fp, jet_fp_store_t *, [out] The FP store.}
+ * @row{regno, uint32_t, [in] GDB's number of the register.}
+ * @row{value, const uint8_t *, [in] The value.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1411,51 +1306,44 @@ static void fp_register_get(const jet_fp_store_t* fp, uint32_t regno,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}: `fp_register_set()` shall write
+ * - @hlrid{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}: @p fp_register_set() shall write
  *   a floating point register, from v0 on, into a store of the floating point
  *   state, without the undefined bits of FPSR and FPCR.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_01}
- *   - \llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_02}
- *   - \llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_03}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_FP_REGISTER_SET_01,
+ *     LLRQ_GDB_ARM64_FP_REGISTER_SET_02, LLRQ_GDB_ARM64_FP_REGISTER_SET_03}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_FP_REGISTER_SET_01}: If `regno` is not greater than
- *   `REG_V31`, `fp_register_set()` shall set `q[regno - REG_V0][0]` of `fp` to
- *   the value of the 8 bytes at `value` and `q[regno - REG_V0][1]` of `fp` to
- *   the value of the 8 bytes at `value + 8` (`get_le()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}
- * - \llrid{LLRQ_GDB_ARM64_FP_REGISTER_SET_02}: If `regno` is `REG_FPSR`,
- *   `fp_register_set()` shall set `fpsr` of `fp` to the value of the 4 bytes at
- *   `value` (`get_le()`), ANDed with `FPSR_MASK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}
- * - \llrid{LLRQ_GDB_ARM64_FP_REGISTER_SET_03}: If `regno` is greater than
- *   `REG_V31` and is not `REG_FPSR`, `fp_register_set()` shall set `fpcr` of
- *   `fp` to the value of the 4 bytes at `value` (`get_le()`), ANDed with
- *   `FPCR_MASK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FP_REGISTER_SET_01}: If @p regno is not greater than
+ *   @p{REG_V31}, @p fp_register_set() shall set @p{q[regno - REG_V0][0]} of
+ *   @p fp to the value of the 8 bytes at @p value and @p{q[regno - REG_V0][1]}
+ *   of @p fp to the value of the 8 bytes at @p{value + 8} (@p get_le()).
+ *   @traced_from{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FP_REGISTER_SET_02}: If @p regno is @p{REG_FPSR},
+ *   @p fp_register_set() shall set @p fpsr of @p fp to the value of the 4 bytes
+ *   at @p value (@p get_le()), ANDed with @p{FPSR_MASK}.
+ *   @traced_from{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_FP_REGISTER_SET_03}: If @p regno is greater than
+ *   @p{REG_V31} and is not @p{REG_FPSR}, @p fp_register_set() shall set @p fpcr
+ *   of @p fp to the value of the 4 bytes at @p value (@p get_le()), ANDed with
+ *   @p{FPCR_MASK}.
+ *   @traced_from{HLRQ_GDB_ARM64_FP_REGISTER_SET_01}
  *
  * @design
- * 1. If `regno` is less than or equal to `REG_V31`:
- *    \llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_01}
- *    1. Call `get_le()` with the arguments `value`, `0U` and `8U`, and store
- *       the result in `fp->q[regno - REG_V0][0]`.
- *    2. Call `get_le()` with the arguments `value`, `8U` and `8U`, and store
- *       the result in `fp->q[regno - REG_V0][1]`.
- * 2. Otherwise, if `regno` is equal to `REG_FPSR`:
- *    \llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_02}
- *    1. Set `fp->fpsr` to `get_le(value, 0U, 4U) & FPSR_MASK`.
- * 3. Otherwise: \llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_03}
- *    1. Set `fp->fpcr` to `get_le(value, 0U, 4U) & FPCR_MASK`.
+ * 1. If @p regno is less than or equal to @p{REG_V31}:
+ *    @llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_01}
+ *    1. Call @p get_le() with the arguments @p value, @p{0U} and @p{8U}, and
+ *       store the result in @p{fp->q[regno - REG_V0][0]}.
+ *    2. Call @p get_le() with the arguments @p value, @p{8U} and @p{8U}, and
+ *       store the result in @p{fp->q[regno - REG_V0][1]}.
+ * 2. Otherwise, if @p regno is equal to @p{REG_FPSR}:
+ *    @llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_02}
+ *    1. Set @p{fp->fpsr} to @p{get_le(value, 0U, 4U) & FPSR_MASK}.
+ * 3. Otherwise: @llrref{LLRQ_GDB_ARM64_FP_REGISTER_SET_03}
+ *    1. Set @p{fp->fpcr} to @p{get_le(value, 0U, 4U) & FPCR_MASK}.
  *
  * @calls
- * - `get_le()`
+ * - get_le()
  */
 static void fp_register_set(jet_fp_store_t* fp, uint32_t regno,
     const uint8_t* value)
@@ -1476,19 +1364,19 @@ static void fp_register_set(jet_fp_store_t* fp, uint32_t regno,
 }
 
 /**
- * @funcname `ja_gdb_register_get`
+ * @funcname ja_gdb_register_get
  *
  * @description
  * Reads a GDB register of a thread: from its exception frame (up to cpsr) or
  * its FP store.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `const interrupt_frame *` | [in] The thread's registers, or NULL. |
- * | `fp` | `const jet_fp_store_t *` | [in] The thread's FP store, or NULL. |
- * | `regno` | `uint32_t` | [in] GDB's number of the register. |
- * | `value` | `uint8_t *` | [out] Where the value is stored. |
+ * @table
+ * @row{ctx, const interrupt_frame *, [in] The thread's registers, or NULL.}
+ * @row{fp, const jet_fp_store_t *, [in] The thread's FP store, or NULL.}
+ * @row{regno, uint32_t, [in] GDB's number of the register.}
+ * @row{value, uint8_t *, [out] Where the value is stored.}
+ * @endtable
  *
  * @return TRUE if the register is available.
  *
@@ -1496,93 +1384,85 @@ static void fp_register_set(jet_fp_store_t* fp, uint32_t regno,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `available` | `pok_bool_t` | Whether it is available |
- * | `size` | `size_t` | Its size |
+ * @table
+ * @row{available, pok_bool_t, Whether it is available}
+ * @row{size, size_t, Its size}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}: If `regno` is a register up
- *   to CPSR and the thread has an exception frame, or `regno` is a register of
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}: If @p regno is a register up
+ *   to CPSR and the thread has an exception frame, or @p regno is a register of
  *   the floating point unit and the thread has a floating point store,
- *   `ja_gdb_register_get()` shall store the value of the register at `value`
- *   and return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}: If `regno` is a register up
- *   to CPSR and the thread has no exception frame, or `regno` is above CPSR and
- *   the thread has no floating point store or there is no such register,
- *   `ja_gdb_register_get()` shall return `FALSE` without storing a value.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
+ *   @p ja_gdb_register_get() shall store the value of the register at @p value
+ *   and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}: If @p regno is a register up
+ *   to CPSR and the thread has no exception frame, or @p regno is above CPSR
+ *   and the thread has no floating point store or there is no such register,
+ *   @p ja_gdb_register_get() shall return @p{FALSE} without storing a value.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}: If `regno` is not greater
- *   than `REG_CPSR` and `ctx` is not NULL, `ja_gdb_register_get()` shall store
- *   at `value` with `put_le()` the result of `frame_register_get()` for `ctx`
- *   and `regno`, in the number of bytes that `ja_gdb_register_size()` gives for
- *   `regno`, and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}: If `regno` is not greater
- *   than `REG_CPSR` and `ctx` is NULL, `ja_gdb_register_get()` shall return
- *   `FALSE` without writing at `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}: If `regno` is greater than
- *   `REG_CPSR`, `fp` is not NULL and the size that `ja_gdb_register_size()`
- *   gives for `regno` is not 0, `ja_gdb_register_get()` shall call
- *   `fp_register_get()` once with `fp`, `regno` and `value`, and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}: If `regno` is greater than
- *   `REG_CPSR`, and `fp` is NULL or the size that `ja_gdb_register_size()`
- *   gives for `regno` is 0, `ja_gdb_register_get()` shall return `FALSE`
- *   without calling `fp_register_get()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}: If @p regno is not greater
+ *   than @p{REG_CPSR} and @p ctx is not NULL, @p ja_gdb_register_get() shall
+ *   store at @p value with @p put_le() the result of @p frame_register_get()
+ *   for @p ctx and @p regno, in the number of bytes that
+ *   @p ja_gdb_register_size() gives for @p regno, and return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}: If @p regno is not greater
+ *   than @p{REG_CPSR} and @p ctx is NULL, @p ja_gdb_register_get() shall return
+ *   @p{FALSE} without writing at @p value.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}: If @p regno is greater than
+ *   @p{REG_CPSR}, @p fp is not NULL and the size that @p ja_gdb_register_size()
+ *   gives for @p regno is not 0, @p ja_gdb_register_get() shall call
+ *   @p fp_register_get() once with @p fp, @p regno and @p value, and return
+ *   @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}: If @p regno is greater than
+ *   @p{REG_CPSR}, and @p fp is NULL or the size that @p ja_gdb_register_size()
+ *   gives for @p regno is 0, @p ja_gdb_register_get() shall return @p{FALSE}
+ *   without calling @p fp_register_get().
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}
  *
  * @design
- * 1. Set `available` to `FALSE`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
- * 2. Call `ja_gdb_register_size()` with the argument `regno`, and store the
- *    result in `size`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
- * 3. If `regno` is less than or equal to `REG_CPSR`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}
- *    1. If `ctx` is not NULL:
- *       1. Call `put_le()` with the arguments `frame_register_get(ctx, regno)`,
- *          `size` and `value`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
- *       2. Set `available` to `TRUE`.
- *          \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
- * 4. Otherwise, if `fp` is not NULL and `size` is not equal to `0U`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
- *    1. Call `fp_register_get()` with the arguments `fp`, `regno` and `value`.
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}
- *    2. Set `available` to `TRUE`.
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}
- * 5. Return `available`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
+ * 1. Set @p available to @p{FALSE}.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
+ * 2. Call @p ja_gdb_register_size() with the argument @p regno, and store the
+ *    result in @p size. @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
+ * 3. If @p regno is less than or equal to @p{REG_CPSR}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02}
+ *    1. If @p ctx is not NULL:
+ *       1. Call @p put_le() with the arguments
+ *          @p{frame_register_get(ctx, regno)}, @p size and @p value.
+ *          @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
+ *       2. Set @p available to @p{TRUE}.
+ *          @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01}
+ * 4. Otherwise, if @p fp is not NULL and @p size is not equal to @p{0U}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
+ *    1. Call @p fp_register_get() with the arguments @p fp, @p regno and
+ *       @p value. @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}
+ *    2. Set @p available to @p{TRUE}.
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03}
+ * 5. Return @p available. @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_GET_04}
  *
  * @calls
- * - `ja_gdb_register_size()`
- * - `put_le()`
- * - `frame_register_get()`
- * - `fp_register_get()`
+ * - ja_gdb_register_size()
+ * - put_le()
+ * - frame_register_get()
+ * - fp_register_get()
  */
 pok_bool_t ja_gdb_register_get(const interrupt_frame* ctx,
     const jet_fp_store_t* fp, uint32_t regno, uint8_t* value)
@@ -1612,19 +1492,19 @@ pok_bool_t ja_gdb_register_get(const interrupt_frame* ctx,
 }
 
 /**
- * @funcname `ja_gdb_register_set`
+ * @funcname ja_gdb_register_set
  *
  * @description
  * Writes a GDB register of a thread: into its exception frame (up to cpsr) or
  * its FP store.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `interrupt_frame *` | [in,out] The thread's registers, or NULL. |
- * | `fp` | `jet_fp_store_t *` | [out] The thread's FP store, or NULL. |
- * | `regno` | `uint32_t` | [in] GDB's number of the register. |
- * | `value` | `const uint8_t *` | [in] The value. |
+ * @table
+ * @row{ctx, interrupt_frame *, [in,out] The thread's registers, or NULL.}
+ * @row{fp, jet_fp_store_t *, [out] The thread's FP store, or NULL.}
+ * @row{regno, uint32_t, [in] GDB's number of the register.}
+ * @row{value, const uint8_t *, [in] The value.}
+ * @endtable
  *
  * @return TRUE if the register was written.
  *
@@ -1632,92 +1512,86 @@ pok_bool_t ja_gdb_register_get(const interrupt_frame* ctx,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size` | `size_t` | Its size |
- * | `written` | `pok_bool_t` | Whether it was written |
+ * @table
+ * @row{size, size_t, Its size}
+ * @row{written, pok_bool_t, Whether it was written}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}: If `regno` is a register up
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}: If @p regno is a register up
  *   to CPSR that can be set in the exception frame of the thread, or a register
  *   of the floating point unit and the thread has a floating point store,
- *   `ja_gdb_register_set()` shall write the value at `value` into the register
- *   and return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}: If `regno` is a register up
+ *   @p ja_gdb_register_set() shall write the value at @p value into the
+ *   register and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}: If @p regno is a register up
  *   to CPSR and the thread has no exception frame or the register cannot be set
- *   there, or `regno` is above CPSR and the thread has no floating point store
- *   or there is no such register, `ja_gdb_register_set()` shall return `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
+ *   there, or @p regno is above CPSR and the thread has no floating point store
+ *   or there is no such register, @p ja_gdb_register_set() shall return
+ *   @p{FALSE}.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}: If `regno` is not greater
- *   than `REG_CPSR` and `ctx` is not NULL, `ja_gdb_register_set()` shall return
- *   the result of `frame_register_set()` for `ctx`, `regno` and the value of
- *   the bytes at `value` (`get_le()`, in the number of bytes that
- *   `ja_gdb_register_size()` gives for `regno`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}: If `regno` is not greater
- *   than `REG_CPSR` and `ctx` is NULL, `ja_gdb_register_set()` shall return
- *   `FALSE` without calling `frame_register_set()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}: If `regno` is greater than
- *   `REG_CPSR`, `fp` is not NULL and the size that `ja_gdb_register_size()`
- *   gives for `regno` is not 0, `ja_gdb_register_set()` shall call
- *   `fp_register_set()` once with `fp`, `regno` and `value`, and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}: If `regno` is greater than
- *   `REG_CPSR`, and `fp` is NULL or the size that `ja_gdb_register_size()`
- *   gives for `regno` is 0, `ja_gdb_register_set()` shall return `FALSE`
- *   without calling `fp_register_set()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}: If @p regno is not greater
+ *   than @p{REG_CPSR} and @p ctx is not NULL, @p ja_gdb_register_set() shall
+ *   return the result of @p frame_register_set() for @p ctx, @p regno and the
+ *   value of the bytes at @p value (@p get_le(), in the number of bytes that
+ *   @p ja_gdb_register_size() gives for @p regno).
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01,
+ *     HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}: If @p regno is not greater
+ *   than @p{REG_CPSR} and @p ctx is NULL, @p ja_gdb_register_set() shall return
+ *   @p{FALSE} without calling @p frame_register_set().
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}: If @p regno is greater than
+ *   @p{REG_CPSR}, @p fp is not NULL and the size that @p ja_gdb_register_size()
+ *   gives for @p regno is not 0, @p ja_gdb_register_set() shall call
+ *   @p fp_register_set() once with @p fp, @p regno and @p value, and return
+ *   @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}: If @p regno is greater than
+ *   @p{REG_CPSR}, and @p fp is NULL or the size that @p ja_gdb_register_size()
+ *   gives for @p regno is 0, @p ja_gdb_register_set() shall return @p{FALSE}
+ *   without calling @p fp_register_set().
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
  *
  * @design
- * 1. Set `written` to `FALSE`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
- * 2. Call `ja_gdb_register_size()` with the argument `regno`, and store the
- *    result in `size`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
- * 3. If `regno` is less than or equal to `REG_CPSR`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
- *    1. If `ctx` is not NULL:
- *       1. Call `frame_register_set()` with the arguments `ctx`, `regno` and
- *          `get_le(value, 0U, size)`, and store the result in `written`.
- *          \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}
- * 4. Otherwise, if `fp` is not NULL and `size` is not equal to `0U`:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
- *    1. Call `fp_register_set()` with the arguments `fp`, `regno` and `value`.
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}
- *    2. Set `written` to `TRUE`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}
- * 5. Return `written`. \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
+ * 1. Set @p written to @p{FALSE}.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
+ * 2. Call @p ja_gdb_register_size() with the argument @p regno, and store the
+ *    result in @p size. @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
+ * 3. If @p regno is less than or equal to @p{REG_CPSR}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02}
+ *    1. If @p ctx is not NULL:
+ *       1. Call @p frame_register_set() with the arguments @p ctx, @p regno and
+ *          @p{get_le(value, 0U, size)}, and store the result in @p written.
+ *          @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01}
+ * 4. Otherwise, if @p fp is not NULL and @p size is not equal to @p{0U}:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
+ *    1. Call @p fp_register_set() with the arguments @p fp, @p regno and
+ *       @p value. @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}
+ *    2. Set @p written to @p{TRUE}.
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03}
+ * 5. Return @p written. @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_REGISTER_SET_04}
  *
  * @calls
- * - `ja_gdb_register_size()`
- * - `frame_register_set()`
- * - `get_le()`
- * - `fp_register_set()`
+ * - ja_gdb_register_size()
+ * - frame_register_set()
+ * - get_le()
+ * - fp_register_set()
  */
 pok_bool_t ja_gdb_register_set(interrupt_frame* ctx,
     jet_fp_store_t* fp, uint32_t regno, const uint8_t* value)
@@ -1745,15 +1619,15 @@ pok_bool_t ja_gdb_register_set(interrupt_frame* ctx,
 }
 
 /**
- * @funcname `ja_gdb_pc_get`
+ * @funcname ja_gdb_pc_get
  *
  * @description
  * Returns the PC (ELR_EL1) of a context.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `const interrupt_frame *` | [in] The context. |
+ * @table
+ * @row{ctx, const interrupt_frame *, [in] The context.}
+ * @endtable
  *
  * @return The PC.
  *
@@ -1764,22 +1638,18 @@ pok_bool_t ja_gdb_register_set(interrupt_frame* ctx,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_PC_GET_01}: `ja_gdb_pc_get()` shall give the
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_PC_GET_01}: @p ja_gdb_pc_get() shall give the
  *   program counter of a context.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_PC_GET_01}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_PC_GET_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_PC_GET_01}: `ja_gdb_pc_get()` shall return
- *   `elr` of `ctx`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_PC_GET_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_PC_GET_01}: @p ja_gdb_pc_get() shall return
+ *   @p elr of @p ctx.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_PC_GET_01}
  *
  * @design
- * 1. Return `ctx->elr`. \llrref{LLRQ_GDB_ARM64_JA_GDB_PC_GET_01}
+ * 1. Return @p{ctx->elr}. @llrref{LLRQ_GDB_ARM64_JA_GDB_PC_GET_01}
  *
  * @calls
  * None.
@@ -1790,16 +1660,16 @@ uintptr_t ja_gdb_pc_get(const interrupt_frame* ctx)
 }
 
 /**
- * @funcname `ja_gdb_pc_set`
+ * @funcname ja_gdb_pc_set
  *
  * @description
  * Sets the PC (ELR_EL1) of a context.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `interrupt_frame *` | [out] The context. |
- * | `pc` | `uintptr_t` | [in] The PC. |
+ * @table
+ * @row{ctx, interrupt_frame *, [out] The context.}
+ * @row{pc, uintptr_t, [in] The PC.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1808,22 +1678,18 @@ uintptr_t ja_gdb_pc_get(const interrupt_frame* ctx)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_PC_SET_01}: `ja_gdb_pc_set()` shall set the
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_PC_SET_01}: @p ja_gdb_pc_set() shall set the
  *   program counter of a context.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_PC_SET_01}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_PC_SET_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_PC_SET_01}: `ja_gdb_pc_set()` shall set `elr`
- *   of `ctx` to `pc`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_PC_SET_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_PC_SET_01}: @p ja_gdb_pc_set() shall set
+ *   @p elr of @p ctx to @p pc.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_PC_SET_01}
  *
  * @design
- * 1. Set `ctx->elr` to `pc`. \llrref{LLRQ_GDB_ARM64_JA_GDB_PC_SET_01}
+ * 1. Set @p{ctx->elr} to @p pc. @llrref{LLRQ_GDB_ARM64_JA_GDB_PC_SET_01}
  *
  * @calls
  * None.
@@ -1834,64 +1700,60 @@ void ja_gdb_pc_set(interrupt_frame* ctx, uintptr_t pc)
 }
 
 /**
- * @funcname `ja_gdb_sync_icache`
+ * @funcname ja_gdb_sync_icache
  *
  * @description
  * Makes code written by GDB visible to instruction fetch: cleans the data cache
  * lines of the code, then invalidates the instruction cache.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `void *` | [in] The code. |
- * | `size` | `size_t` | [in] Its size. |
+ * @table
+ * @row{addr, void *, [in] The code.}
+ * @row{size, size_t, [in] Its size.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctr` | `uint64_t` | CTR_EL0 |
- * | `end` | `uintptr_t` | The end of the code |
- * | `line` | `uintptr_t` | The data cache line size |
- * | `p` | `uintptr_t` | The address of a line |
+ * @table
+ * @row{ctr, uint64_t, CTR_EL0}
+ * @row{end, uintptr_t, The end of the code}
+ * @row{line, uintptr_t, The data cache line size}
+ * @row{p, uintptr_t, The address of a line}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}: `ja_gdb_sync_icache()` shall
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}: @p ja_gdb_sync_icache() shall
  *   make code that the debugger wrote visible to the instruction fetch.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}: `ja_gdb_sync_icache()` shall
- *   call `cpu_dcache_clean()` with the address of each cache line from the line
- *   of `addr` up to, but not including, `addr` plus `size`, where the size of a
- *   line is 4 shifted left by the bits 19 to 16 of CTR_EL0, and then call
- *   `cpu_icache_invalidate()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}: @p ja_gdb_sync_icache() shall
+ *   call @p cpu_dcache_clean() with the address of each cache line from the
+ *   line of @p addr up to, but not including, @p addr plus @p size, where the
+ *   size of a line is 4 shifted left by the bits 19 to 16 of CTR_EL0, and then
+ *   call @p cpu_icache_invalidate() once.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
  *
  * @design
- * 1. Set `ctr` to `read_sysreg(ctr_el0)`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
- * 2. Set `line` to `(uintptr_t)4U << ((ctr >> 16) & 0xFU)`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
- * 3. Set `end` to `(uintptr_t)addr + size`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
- * 4. Set `p` to `(uintptr_t)addr & ~(line - 1U)`; then while `p` is less than
- *    `end`, repeat (after each pass: add `line` to `p`):
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
- *    1. Call `cpu_dcache_clean()` with the argument `p`.
- * 5. Call `cpu_icache_invalidate()`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
+ * 1. Set @p ctr to @p{read_sysreg(ctr_el0)}.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
+ * 2. Set @p line to @p{(uintptr_t)4U << ((ctr >> 16) & 0xFU)}.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
+ * 3. Set @p end to @p{(uintptr_t)addr + size}.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
+ * 4. Set @p p to @p{(uintptr_t)addr & ~(line - 1U)}; then while @p p is less
+ *    than @p end, repeat (after each pass: add @p line to @p p):
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
+ *    1. Call @p cpu_dcache_clean() with the argument @p p.
+ * 5. Call @p cpu_icache_invalidate().
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_SYNC_ICACHE_01}
  *
  * @calls
- * - `cpu_dcache_clean()`
- * - `cpu_icache_invalidate()`
+ * - cpu_dcache_clean()
+ * - cpu_icache_invalidate()
  */
 /*
  * MISRA C:2025 Rule 11.4 and Rule 11.6 deviation: the cache lines of the
@@ -1918,7 +1780,7 @@ static uint64_t step_changed = 0U;
 static uint64_t step_saved = 0U;
 
 /**
- * @funcname `ja_gdb_single_step`
+ * @funcname ja_gdb_single_step
  *
  * @description
  * Asks for or cancels a single step of a context (see the description at the
@@ -1926,60 +1788,54 @@ static uint64_t step_saved = 0U;
  * it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `interrupt_frame *` | [in,out] The context. |
- * | `enable` | `pok_bool_t` | [in] TRUE to step, FALSE to cancel. |
+ * @table
+ * @row{ctx, interrupt_frame *, [in,out] The context.}
+ * @row{enable, pok_bool_t, [in] TRUE to step, FALSE to cancel.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `step_frame` | `const interrupt_frame *` | The context that steps |
- * | `step_state` | `gdb_step_state_e` | The state of the single step |
+ * @table
+ * @row{step_frame, const interrupt_frame *, The context that steps}
+ * @row{step_state, gdb_step_state_e, The state of the single step}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}: `ja_gdb_single_step()` shall
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}: @p ja_gdb_single_step() shall
  *   ask for, or cancel, a single step of a context, which starts when the
  *   exception handler returns to it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01,
+ *     LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}: If `enable` is true,
- *   `ja_gdb_single_step()` shall set `SPSR_SS` in `spsr` of `ctx`, and set
- *   `step_state` to `STEP_REQUESTED` and `step_frame` to `ctx`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02}: If `enable` is false,
- *   `ja_gdb_single_step()` shall clear `SPSR_SS` in `spsr` of `ctx`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}: If `enable` is false,
- *   `ja_gdb_single_step()` shall set `step_state` to `STEP_NONE` if and only if
- *   `step_frame` is `ctx`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}: If @p enable is true,
+ *   @p ja_gdb_single_step() shall set @p{SPSR_SS} in @p spsr of @p ctx, and set
+ *   @p step_state to @p{STEP_REQUESTED} and @p step_frame to @p ctx.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02}: If @p enable is false,
+ *   @p ja_gdb_single_step() shall clear @p{SPSR_SS} in @p spsr of @p ctx.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}: If @p enable is false,
+ *   @p ja_gdb_single_step() shall set @p step_state to @p{STEP_NONE} if and
+ *   only if @p step_frame is @p ctx.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
  *
  * @design
- * 1. If `enable` is true: \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
- *    1. Set the bits `SPSR_SS` in `ctx->spsr`.
- *    2. Set `step_state` to `STEP_REQUESTED`.
- *    3. Set `step_frame` to `ctx`.
- * 2. Otherwise: \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}
- *    1. Keep only the bits `~SPSR_SS` of `ctx->spsr`.
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02}
- *    2. If `step_frame` is equal to `ctx`:
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}
- *       1. Set `step_state` to `STEP_NONE`.
+ * 1. If @p enable is true: @llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_01}
+ *    1. Set the bits @p{SPSR_SS} in @p{ctx->spsr}.
+ *    2. Set @p step_state to @p{STEP_REQUESTED}.
+ *    3. Set @p step_frame to @p ctx.
+ * 2. Otherwise: @llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}
+ *    1. Keep only the bits @p{~SPSR_SS} of @p{ctx->spsr}.
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_02}
+ *    2. If @p step_frame is equal to @p{ctx}:
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_SINGLE_STEP_03}
+ *       1. Set @p step_state to @p{STEP_NONE}.
  *
  * @calls
  * None.
@@ -2003,7 +1859,7 @@ void ja_gdb_single_step(interrupt_frame* ctx,
 }
 
 /**
- * @funcname `insn_changes_mask`
+ * @funcname insn_changes_mask
  *
  * @description
  * Tells whether the instruction at the PC of a kernel context changes the
@@ -2011,9 +1867,9 @@ void ja_gdb_single_step(interrupt_frame* ctx,
  * can't be read, assume it does.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ctx` | `const interrupt_frame *` | [in] The context. |
+ * @table
+ * @row{ctx, const interrupt_frame *, [in] The context.}
+ * @endtable
  *
  * @return TRUE if it does.
  *
@@ -2021,73 +1877,65 @@ void ja_gdb_single_step(interrupt_frame* ctx,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `changes` | `pok_bool_t` | Whether it does |
- * | `code` | `const uint8_t *` | The code, at its kernel address |
- * | `insn` | `uint32_t` | The instruction |
+ * @table
+ * @row{changes, pok_bool_t, Whether it does}
+ * @row{code, const uint8_t *, The code, at its kernel address}
+ * @row{insn, uint32_t, The instruction}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_INSN_CHANGES_MASK_01}: If the instruction at the program
+ * - @hlrid{HLRQ_GDB_INSN_CHANGES_MASK_01}: If the instruction at the program
  *   counter of a kernel context cannot be read, or changes the interrupt mask,
  *   returns from an exception or waits for an interrupt or an event,
- *   `insn_changes_mask()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_INSN_CHANGES_MASK_01}
- *   - \llrref{LLRQ_GDB_INSN_CHANGES_MASK_02}
- * - \hlrid{HLRQ_GDB_INSN_CHANGES_MASK_02}: If the instruction at the program
+ *   @p insn_changes_mask() shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_INSN_CHANGES_MASK_01, LLRQ_GDB_INSN_CHANGES_MASK_02}
+ * - @hlrid{HLRQ_GDB_INSN_CHANGES_MASK_02}: If the instruction at the program
  *   counter of a kernel context can be read and does none of these,
- *   `insn_changes_mask()` shall return `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_INSN_CHANGES_MASK_03}
+ *   @p insn_changes_mask() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_INSN_CHANGES_MASK_03}
  *
  * @llr
- * - \llrid{LLRQ_GDB_INSN_CHANGES_MASK_01}: If `ja_addr_to_gdb_ro()` returns
- *   NULL for `elr` of `ctx`, 4 and the space 0, `insn_changes_mask()` shall
- *   return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_INSN_CHANGES_MASK_01}
- * - \llrid{LLRQ_GDB_INSN_CHANGES_MASK_02}: If `ja_addr_to_gdb_ro()` returns an
- *   address and the instruction there (the value of its 4 bytes, `get_le()`) is
- *   `INSN_WFI`, `INSN_WFE` or `INSN_ERET`, or its bits `INSN_MSR_DAIFIMM_MASK`
- *   are `INSN_MSR_DAIFIMM`, or its bits `INSN_MSR_DAIF_MASK` are
- *   `INSN_MSR_DAIF`, `insn_changes_mask()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_INSN_CHANGES_MASK_01}
- * - \llrid{LLRQ_GDB_INSN_CHANGES_MASK_03}: If `ja_addr_to_gdb_ro()` returns an
- *   address and the instruction there is none of `INSN_WFI`, `INSN_WFE` and
- *   `INSN_ERET`, its bits `INSN_MSR_DAIFIMM_MASK` are not `INSN_MSR_DAIFIMM`
- *   and its bits `INSN_MSR_DAIF_MASK` are not `INSN_MSR_DAIF`,
- *   `insn_changes_mask()` shall return `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_INSN_CHANGES_MASK_02}
+ * - @llrid{LLRQ_GDB_INSN_CHANGES_MASK_01}: If @p ja_addr_to_gdb_ro() returns
+ *   NULL for @p elr of @p ctx, 4 and the space 0, @p insn_changes_mask() shall
+ *   return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_INSN_CHANGES_MASK_01}
+ * - @llrid{LLRQ_GDB_INSN_CHANGES_MASK_02}: If @p ja_addr_to_gdb_ro() returns an
+ *   address and the instruction there (the value of its 4 bytes, @p get_le())
+ *   is @p{INSN_WFI}, @p{INSN_WFE} or @p{INSN_ERET}, or its bits
+ *   @p{INSN_MSR_DAIFIMM_MASK} are @p{INSN_MSR_DAIFIMM}, or its bits
+ *   @p{INSN_MSR_DAIF_MASK} are @p{INSN_MSR_DAIF}, @p insn_changes_mask() shall
+ *   return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_INSN_CHANGES_MASK_01}
+ * - @llrid{LLRQ_GDB_INSN_CHANGES_MASK_03}: If @p ja_addr_to_gdb_ro() returns an
+ *   address and the instruction there is none of @p{INSN_WFI}, @p{INSN_WFE} and
+ *   @p{INSN_ERET}, its bits @p{INSN_MSR_DAIFIMM_MASK} are not
+ *   @p{INSN_MSR_DAIFIMM} and its bits @p{INSN_MSR_DAIF_MASK} are not
+ *   @p{INSN_MSR_DAIF}, @p insn_changes_mask() shall return @p{FALSE}.
+ *   @traced_from{HLRQ_GDB_INSN_CHANGES_MASK_02}
  *
  * @design
- * 1. Call `ja_addr_to_gdb_ro()` with the arguments `ctx->elr`, `4U` and `0U`,
- *    and store the result in `code`. \llrref{LLRQ_GDB_INSN_CHANGES_MASK_01},
- *    \llrref{LLRQ_GDB_INSN_CHANGES_MASK_02},
- *    \llrref{LLRQ_GDB_INSN_CHANGES_MASK_03}
- * 2. Set `changes` to `TRUE`. \llrref{LLRQ_GDB_INSN_CHANGES_MASK_01}
- * 3. If `code` is not NULL: \llrref{LLRQ_GDB_INSN_CHANGES_MASK_02},
- *    \llrref{LLRQ_GDB_INSN_CHANGES_MASK_03}
- *    1. Set `insn` to `(uint32_t)get_le(code, 0U, 4U)`.
- *    2. Set `changes` to
- *       `(insn == INSN_WFI) || (insn == INSN_WFE) || (insn == INSN_ERET) ||`
- *       `((insn & INSN_MSR_DAIFIMM_MASK) == INSN_MSR_DAIFIMM) || ((insn &`
- *       `INSN_MSR_DAIF_MASK) == INSN_MSR_DAIF)`.
- * 4. Return `changes`. \llrref{LLRQ_GDB_INSN_CHANGES_MASK_01},
- *    \llrref{LLRQ_GDB_INSN_CHANGES_MASK_02},
- *    \llrref{LLRQ_GDB_INSN_CHANGES_MASK_03}
+ * 1. Call @p ja_addr_to_gdb_ro() with the arguments @p{ctx->elr}, @p{4U} and
+ *    @p{0U}, and store the result in @p code.
+ *    @llrref{LLRQ_GDB_INSN_CHANGES_MASK_01},
+ *    @llrref{LLRQ_GDB_INSN_CHANGES_MASK_02},
+ *    @llrref{LLRQ_GDB_INSN_CHANGES_MASK_03}
+ * 2. Set @p changes to @p{TRUE}. @llrref{LLRQ_GDB_INSN_CHANGES_MASK_01}
+ * 3. If @p code is not NULL: @llrref{LLRQ_GDB_INSN_CHANGES_MASK_02},
+ *    @llrref{LLRQ_GDB_INSN_CHANGES_MASK_03}
+ *    1. Set @p insn to @p{(uint32_t)get_le(code, 0U, 4U)}.
+ *    2. Set @p changes to
+ *       @p{(insn == INSN_WFI) || (insn == INSN_WFE) || (insn == INSN_ERET) ||}
+ *       @p{((insn & INSN_MSR_DAIFIMM_MASK) == INSN_MSR_DAIFIMM) || ((insn &}
+ *       @p{INSN_MSR_DAIF_MASK) == INSN_MSR_DAIF)}.
+ * 4. Return @p changes. @llrref{LLRQ_GDB_INSN_CHANGES_MASK_01},
+ *    @llrref{LLRQ_GDB_INSN_CHANGES_MASK_02},
+ *    @llrref{LLRQ_GDB_INSN_CHANGES_MASK_03}
  *
  * @calls
- * - `ja_addr_to_gdb_ro()`
- * - `get_le()`
+ * - ja_addr_to_gdb_ro()
+ * - get_le()
  */
 /*
  * Whether the instruction at the PC of kernel context 'ctx' changes the
@@ -2116,7 +1964,7 @@ static pok_bool_t insn_changes_mask(const interrupt_frame* ctx)
 }
 
 /**
- * @funcname `step_window_open`
+ * @funcname step_window_open
  *
  * @description
  * Starts the step window for the return to a context: IRQs are masked for the
@@ -2124,113 +1972,103 @@ static pok_bool_t insn_changes_mask(const interrupt_frame* ctx)
  * debug exceptions are enabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The context. |
- * | `first` | `pok_bool_t` | [in] Whether the instruction is to be executed (it isn't if it has been executed, and the step is pending). |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The context.}
+ * @row{first, pok_bool_t, [in] Whether the instruction is to be executed (it
+ *   isn't if it has been executed, and the step is pending).}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `step_changed` | `uint64_t` | The SPSR_EL1 bits changed for the stepped instruction |
- * | `step_saved` | `uint64_t` | Their values before |
- * | `step_state` | `gdb_step_state_e` | The state of the single step |
+ * @table
+ * @row{step_changed, uint64_t, The SPSR_EL1 bits changed for the stepped
+ *   instruction}
+ * @row{step_saved, uint64_t, Their values before}
+ * @row{step_state, gdb_step_state_e, The state of the single step}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `clear` | `uint64_t` | The SPSR_EL1 bits to clear |
- * | `set` | `uint64_t` | The SPSR_EL1 bits to set |
+ * @table
+ * @row{clear, uint64_t, The SPSR_EL1 bits to clear}
+ * @row{set, uint64_t, The SPSR_EL1 bits to set}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_STEP_WINDOW_OPEN_01}: `step_window_open()` shall prepare
+ * - @hlrid{HLRQ_GDB_STEP_WINDOW_OPEN_01}: @p step_window_open() shall prepare
  *   the return to a context that steps: interrupts masked for the stepped
  *   instruction unless it changes the mask itself, and debug exceptions
  *   unmasked in the kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01}
- *   - \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02}
- *   - \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
- *   - \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_04}
- *   - \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_05}
- *   - \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_06}
- *   - \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_07}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_STEP_WINDOW_OPEN_01, LLRQ_GDB_STEP_WINDOW_OPEN_02,
+ *     LLRQ_GDB_STEP_WINDOW_OPEN_03, LLRQ_GDB_STEP_WINDOW_OPEN_04,
+ *     LLRQ_GDB_STEP_WINDOW_OPEN_05, LLRQ_GDB_STEP_WINDOW_OPEN_06,
+ *     LLRQ_GDB_STEP_WINDOW_OPEN_07}
  *
  * @llr
- * - \llrid{LLRQ_GDB_STEP_WINDOW_OPEN_01}: If `ja_gdb_context_is_user()` returns
- *   true for `frame`, `step_window_open()` shall set `SPSR_I` in `spsr` of
- *   `frame` and leave `SPSR_D` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_WINDOW_OPEN_01}
- * - \llrid{LLRQ_GDB_STEP_WINDOW_OPEN_02}: If `ja_gdb_context_is_user()` returns
- *   false and `insn_changes_mask()` returns false for `frame`,
- *   `step_window_open()` shall set `SPSR_I` and clear `SPSR_D` in `spsr` of
- *   `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_WINDOW_OPEN_01}
- * - \llrid{LLRQ_GDB_STEP_WINDOW_OPEN_03}: If `ja_gdb_context_is_user()` returns
- *   false and `insn_changes_mask()` returns true for `frame`,
- *   `step_window_open()` shall clear `SPSR_D` in `spsr` of `frame` and leave
- *   `SPSR_I` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_WINDOW_OPEN_01}
- * - \llrid{LLRQ_GDB_STEP_WINDOW_OPEN_04}: `step_window_open()` shall set
- *   `step_changed` to the bits of `spsr` of `frame` whose value this changes,
- *   and `step_saved` to the values that these bits had before.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_WINDOW_OPEN_01}
- * - \llrid{LLRQ_GDB_STEP_WINDOW_OPEN_05}: If `first` is true,
- *   `step_window_open()` shall set `SPSR_SS` in `spsr` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_WINDOW_OPEN_01}
- * - \llrid{LLRQ_GDB_STEP_WINDOW_OPEN_06}: If `first` is false,
- *   `step_window_open()` shall clear `SPSR_SS` in `spsr` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_WINDOW_OPEN_01}
- * - \llrid{LLRQ_GDB_STEP_WINDOW_OPEN_07}: `step_window_open()` shall then call
- *   `cpu_mdscr_set()` once with `MDSCR_SS` and set `step_state` to
- *   `STEP_RUNNING`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_WINDOW_OPEN_01}
+ * - @llrid{LLRQ_GDB_STEP_WINDOW_OPEN_01}: If @p ja_gdb_context_is_user()
+ *   returns true for @p frame, @p step_window_open() shall set @p{SPSR_I} in
+ *   @p spsr of @p frame and leave @p{SPSR_D} as it is.
+ *   @traced_from{HLRQ_GDB_STEP_WINDOW_OPEN_01}
+ * - @llrid{LLRQ_GDB_STEP_WINDOW_OPEN_02}: If @p ja_gdb_context_is_user()
+ *   returns false and @p insn_changes_mask() returns false for @p frame,
+ *   @p step_window_open() shall set @p{SPSR_I} and clear @p{SPSR_D} in @p spsr
+ *   of @p frame.
+ *   @traced_from{HLRQ_GDB_STEP_WINDOW_OPEN_01}
+ * - @llrid{LLRQ_GDB_STEP_WINDOW_OPEN_03}: If @p ja_gdb_context_is_user()
+ *   returns false and @p insn_changes_mask() returns true for @p frame,
+ *   @p step_window_open() shall clear @p{SPSR_D} in @p spsr of @p frame and
+ *   leave @p{SPSR_I} as it is.
+ *   @traced_from{HLRQ_GDB_STEP_WINDOW_OPEN_01}
+ * - @llrid{LLRQ_GDB_STEP_WINDOW_OPEN_04}: @p step_window_open() shall set
+ *   @p step_changed to the bits of @p spsr of @p frame whose value this
+ *   changes, and @p step_saved to the values that these bits had before.
+ *   @traced_from{HLRQ_GDB_STEP_WINDOW_OPEN_01}
+ * - @llrid{LLRQ_GDB_STEP_WINDOW_OPEN_05}: If @p first is true,
+ *   @p step_window_open() shall set @p{SPSR_SS} in @p spsr of @p frame.
+ *   @traced_from{HLRQ_GDB_STEP_WINDOW_OPEN_01}
+ * - @llrid{LLRQ_GDB_STEP_WINDOW_OPEN_06}: If @p first is false,
+ *   @p step_window_open() shall clear @p{SPSR_SS} in @p spsr of @p frame.
+ *   @traced_from{HLRQ_GDB_STEP_WINDOW_OPEN_01}
+ * - @llrid{LLRQ_GDB_STEP_WINDOW_OPEN_07}: @p step_window_open() shall then call
+ *   @p cpu_mdscr_set() once with @p{MDSCR_SS} and set @p step_state to
+ *   @p{STEP_RUNNING}.
+ *   @traced_from{HLRQ_GDB_STEP_WINDOW_OPEN_01}
  *
  * @design
- * 1. Set `set` to `0U`. \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01},
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
- * 2. Set `clear` to `0U`. \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01},
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
- * 3. If `ja_gdb_context_is_user(frame)` is true:
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01}
- *    1. Set `set` to `SPSR_I`.
- * 4. Otherwise: \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
- *    1. Set `clear` to `SPSR_D`.
- *    2. If `insn_changes_mask(frame)` is false:
- *       1. Set `set` to `SPSR_I`. \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02}
- * 5. Set `step_changed` to `(set & ~frame->spsr) | (clear & frame->spsr)`.
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_04}
- * 6. Set `step_saved` to `frame->spsr & step_changed`.
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_04}
- * 7. Set `frame->spsr` to `(frame->spsr | set) & ~clear`.
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01},
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
- *    \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
- * 8. If `first` is true: \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_05}
- *    1. Set the bits `SPSR_SS` in `frame->spsr`.
- * 9. Otherwise: \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_06}
- *    1. Keep only the bits `~SPSR_SS` of `frame->spsr`.
- * 10. Call `cpu_mdscr_set()` with the argument `MDSCR_SS`.
- *     \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_07}
- * 11. Set `step_state` to `STEP_RUNNING`. \llrref{LLRQ_GDB_STEP_WINDOW_OPEN_07}
+ * 1. Set @p set to @p{0U}. @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01},
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
+ * 2. Set @p clear to @p{0U}. @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01},
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
+ * 3. If @p{ja_gdb_context_is_user(frame)} is true:
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01}
+ *    1. Set @p set to @p{SPSR_I}.
+ * 4. Otherwise: @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
+ *    1. Set @p clear to @p{SPSR_D}.
+ *    2. If @p{insn_changes_mask(frame)} is false:
+ *       1. Set @p set to @p{SPSR_I}. @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02}
+ * 5. Set @p step_changed to @p{(set & ~frame->spsr) | (clear & frame->spsr)}.
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_04}
+ * 6. Set @p step_saved to @p{frame->spsr & step_changed}.
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_04}
+ * 7. Set @p{frame->spsr} to @p{(frame->spsr | set) & ~clear}.
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_01},
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_02},
+ *    @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_03}
+ * 8. If @p first is true: @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_05}
+ *    1. Set the bits @p{SPSR_SS} in @p{frame->spsr}.
+ * 9. Otherwise: @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_06}
+ *    1. Keep only the bits @p{~SPSR_SS} of @p{frame->spsr}.
+ * 10. Call @p cpu_mdscr_set() with the argument @p{MDSCR_SS}.
+ *     @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_07}
+ * 11. Set @p step_state to @p{STEP_RUNNING}.
+ *     @llrref{LLRQ_GDB_STEP_WINDOW_OPEN_07}
  *
  * @calls
- * - `ja_gdb_context_is_user()`
- * - `insn_changes_mask()`
- * - `cpu_mdscr_set()`
+ * - ja_gdb_context_is_user()
+ * - insn_changes_mask()
+ * - cpu_mdscr_set()
  */
 static void step_window_open(interrupt_frame* frame, pok_bool_t first)
 {
@@ -2264,7 +2102,7 @@ static void step_window_open(interrupt_frame* frame, pok_bool_t first)
 }
 
 /**
- * @funcname `ja_gdb_exception_enter`
+ * @funcname ja_gdb_exception_enter
  *
  * @description
  * Called at the start of every exception handler: the first exception after the
@@ -2272,50 +2110,47 @@ static void step_window_open(interrupt_frame* frame, pok_bool_t first)
  * the step are put back).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `step_changed` | `uint64_t` | The SPSR_EL1 bits changed for the stepped instruction |
- * | `step_frame` | `const interrupt_frame *` | The context that steps |
- * | `step_saved` | `uint64_t` | Their values before |
- * | `step_state` | `gdb_step_state_e` | The state of the single step |
+ * @table
+ * @row{step_changed, uint64_t, The SPSR_EL1 bits changed for the stepped
+ *   instruction}
+ * @row{step_frame, const interrupt_frame *, The context that steps}
+ * @row{step_saved, uint64_t, Their values before}
+ * @row{step_state, gdb_step_state_e, The state of the single step}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}: `ja_gdb_exception_enter()`
+ * - @hlrid{HLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}: @p ja_gdb_exception_enter()
  *   shall end the window of a step at the first exception after the return to
  *   the stepped context, restoring the bits changed for the step.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}: If and only if `step_state` is
- *   `STEP_RUNNING`, `ja_gdb_exception_enter()` shall call `cpu_mdscr_clear()`
- *   once with `MDSCR_SS`, set the bits `step_changed` of `spsr` of `frame` back
- *   to `step_saved`, and set `step_state` to `STEP_RETURNING` and `step_frame`
- *   to `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}: If and only if @p step_state is
+ *   @p{STEP_RUNNING}, @p ja_gdb_exception_enter() shall call
+ *   @p cpu_mdscr_clear() once with @p{MDSCR_SS}, set the bits @p step_changed
+ *   of @p spsr of @p frame back to @p step_saved, and set @p step_state to
+ *   @p{STEP_RETURNING} and @p step_frame to @p frame.
+ *   @traced_from{HLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}
  *
  * @design
- * 1. If `step_state` is equal to `STEP_RUNNING`:
- *    \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}
- *    1. Call `cpu_mdscr_clear()` with the argument `MDSCR_SS`.
- *    2. Set `frame->spsr` to `(frame->spsr & ~step_changed) | step_saved`.
- *    3. Set `step_state` to `STEP_RETURNING`.
- *    4. Set `step_frame` to `frame`.
+ * 1. If @p step_state is equal to @p{STEP_RUNNING}:
+ *    @llrref{LLRQ_GDB_JA_GDB_EXCEPTION_ENTER_01}
+ *    1. Call @p cpu_mdscr_clear() with the argument @p{MDSCR_SS}.
+ *    2. Set @p{frame->spsr} to @p{(frame->spsr & ~step_changed) | step_saved}.
+ *    3. Set @p step_state to @p{STEP_RETURNING}.
+ *    4. Set @p step_frame to @p frame.
  *
  * @calls
- * - `cpu_mdscr_clear()`
+ * - cpu_mdscr_clear()
  */
 void ja_gdb_exception_enter(interrupt_frame* frame)
 {
@@ -2330,48 +2165,45 @@ void ja_gdb_exception_enter(interrupt_frame* frame)
 }
 
 /**
- * @funcname `ja_gdb_user_jump`
+ * @funcname ja_gdb_user_jump
  *
  * @description
  * Called when a thread (re)starts in user space: a step that it had begun won't
  * end.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stack_kernel` | `jet_stack_t` | [in] The thread's kernel stack. |
+ * @table
+ * @row{stack_kernel, jet_stack_t, [in] The thread's kernel stack.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `step_frame` | `const interrupt_frame *` | The context that steps |
- * | `step_state` | `gdb_step_state_e` | The state of the single step |
+ * @table
+ * @row{step_frame, const interrupt_frame *, The context that steps}
+ * @row{step_state, gdb_step_state_e, The state of the single step}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_JA_GDB_USER_JUMP_01}: `ja_gdb_user_jump()` shall cancel a
+ * - @hlrid{HLRQ_GDB_JA_GDB_USER_JUMP_01}: @p ja_gdb_user_jump() shall cancel a
  *   step that a thread had begun when the thread starts again in user mode.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_JA_GDB_USER_JUMP_01}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_JA_GDB_USER_JUMP_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_JA_GDB_USER_JUMP_01}: If and only if `step_state` is
- *   `STEP_RETURNING` and `step_frame` is the frame at the top of the stack
- *   (`stack_kernel` minus the size of `interrupt_frame`), `ja_gdb_user_jump()`
- *   shall set `step_state` to `STEP_NONE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_USER_JUMP_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_USER_JUMP_01}: If and only if @p step_state is
+ *   @p{STEP_RETURNING} and @p step_frame is the frame at the top of the stack
+ *   (@p stack_kernel minus the size of @p interrupt_frame),
+ *   @p ja_gdb_user_jump() shall set @p step_state to @p{STEP_NONE}.
+ *   @traced_from{HLRQ_GDB_JA_GDB_USER_JUMP_01}
  *
  * @design
- * 1. If `step_state` is equal to `STEP_RETURNING` and `(uintptr_t)step_frame`
- *    is equal to `(stack_kernel - sizeof(interrupt_frame))`:
- *    \llrref{LLRQ_GDB_JA_GDB_USER_JUMP_01}
- *    1. Set `step_state` to `STEP_NONE`.
+ * 1. If @p step_state is equal to @p{STEP_RETURNING} and
+ *    @p{(uintptr_t)step_frame} is equal to
+ *    @p{(stack_kernel - sizeof(interrupt_frame))}:
+ *    @llrref{LLRQ_GDB_JA_GDB_USER_JUMP_01}
+ *    1. Set @p step_state to @p{STEP_NONE}.
  *
  * @calls
  * None.
@@ -2392,7 +2224,7 @@ void ja_gdb_user_jump(jet_stack_t stack_kernel)
 }
 
 /**
- * @funcname `ja_gdb_exception_unmask`
+ * @funcname ja_gdb_exception_unmask
  *
  * @description
  * Unmasks debug exceptions in an exception handler that isn't GDB's.
@@ -2404,26 +2236,22 @@ void ja_gdb_user_jump(jet_stack_t stack_kernel)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}: `ja_gdb_exception_unmask()`
+ * - @hlrid{HLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}: @p ja_gdb_exception_unmask()
  *   shall unmask the debug exceptions in an exception handler that is not the
  *   debugger's.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}: `ja_gdb_exception_unmask()`
- *   shall call `cpu_debug_unmask()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}: @p ja_gdb_exception_unmask()
+ *   shall call @p cpu_debug_unmask() once.
+ *   @traced_from{HLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}
  *
  * @design
- * 1. Call `cpu_debug_unmask()`. \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}
+ * 1. Call @p cpu_debug_unmask(). @llrref{LLRQ_GDB_JA_GDB_EXCEPTION_UNMASK_01}
  *
  * @calls
- * - `cpu_debug_unmask()`
+ * - cpu_debug_unmask()
  */
 void ja_gdb_exception_unmask(void)
 {
@@ -2431,7 +2259,7 @@ void ja_gdb_exception_unmask(void)
 }
 
 /**
- * @funcname `ja_gdb_exception_leave`
+ * @funcname ja_gdb_exception_leave
  *
  * @description
  * Called when an exception handler returns: masks debug exceptions, and opens
@@ -2439,62 +2267,55 @@ void ja_gdb_exception_unmask(void)
  * a stale step bit).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `step_frame` | `const interrupt_frame *` | The context that steps |
- * | `step_state` | `gdb_step_state_e` | The state of the single step |
+ * @table
+ * @row{step_frame, const interrupt_frame *, The context that steps}
+ * @row{step_state, gdb_step_state_e, The state of the single step}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}: `ja_gdb_exception_leave()`
+ * - @hlrid{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}: @p ja_gdb_exception_leave()
  *   shall mask the debug exceptions when an exception handler returns, and open
  *   the window of a step if the return is to the stepped context.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
- *   - \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_02}
- *   - \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_03}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01,
+ *     LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_02, LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_03}
  *
  * @llr
- * - \llrid{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}: `ja_gdb_exception_leave()`
- *   shall call `cpu_debug_mask()` once, before anything else.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
- * - \llrid{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_02}: If `step_state` is
- *   `STEP_REQUESTED` or `STEP_RETURNING`, and `frame` is `step_frame`,
- *   `ja_gdb_exception_leave()` shall call `step_window_open()` once with
- *   `frame` and whether `step_state` is `STEP_REQUESTED`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
- * - \llrid{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_03}: If `step_state` is neither
- *   `STEP_REQUESTED` nor `STEP_RETURNING`, or `frame` is not `step_frame`,
- *   `ja_gdb_exception_leave()` shall clear `SPSR_SS` in `spsr` of `frame`,
- *   without calling `step_window_open()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}: @p ja_gdb_exception_leave()
+ *   shall call @p cpu_debug_mask() once, before anything else.
+ *   @traced_from{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_02}: If @p step_state is
+ *   @p{STEP_REQUESTED} or @p{STEP_RETURNING}, and @p frame is @p step_frame,
+ *   @p ja_gdb_exception_leave() shall call @p step_window_open() once with
+ *   @p frame and whether @p step_state is @p{STEP_REQUESTED}.
+ *   @traced_from{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_03}: If @p step_state is neither
+ *   @p{STEP_REQUESTED} nor @p{STEP_RETURNING}, or @p frame is not
+ *   @p step_frame, @p ja_gdb_exception_leave() shall clear @p{SPSR_SS} in
+ *   @p spsr of @p frame, without calling @p step_window_open().
+ *   @traced_from{HLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
  *
  * @design
- * 1. Call `cpu_debug_mask()`. \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
- * 2. If (`step_state` is equal to `STEP_REQUESTED` or `step_state` is equal to
- *    `STEP_RETURNING`) and `frame` is equal to `step_frame`:
- *    \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_02}
- *    1. Call `step_window_open()` with the arguments `frame` and
- *       `step_state == STEP_REQUESTED`.
- * 3. Otherwise: \llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_03}
- *    1. Keep only the bits `~SPSR_SS` of `frame->spsr`.
+ * 1. Call @p cpu_debug_mask(). @llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_01}
+ * 2. If (@p step_state is equal to @p{STEP_REQUESTED} or @p step_state is equal
+ *    to @p{STEP_RETURNING}) and @p frame is equal to @p{step_frame}:
+ *    @llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_02}
+ *    1. Call @p step_window_open() with the arguments @p frame and
+ *       @p{step_state == STEP_REQUESTED}.
+ * 3. Otherwise: @llrref{LLRQ_GDB_JA_GDB_EXCEPTION_LEAVE_03}
+ *    1. Keep only the bits @p{~SPSR_SS} of @p{frame->spsr}.
  *
  * @calls
- * - `cpu_debug_mask()`
- * - `step_window_open()`
+ * - cpu_debug_mask()
+ * - step_window_open()
  */
 void ja_gdb_exception_leave(interrupt_frame* frame)
 {
@@ -2519,7 +2340,7 @@ static uint32_t hw_breakpoints_n = 0U;
 static uint32_t hw_watchpoints_n = 0U;
 
 /**
- * @funcname `ja_gdb_init`
+ * @funcname ja_gdb_init
  *
  * @description
  * Initializes debugging at boot: the number of breakpoint and watchpoint
@@ -2528,89 +2349,81 @@ static uint32_t hw_watchpoints_n = 0U;
  * exceptions unmasked.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_breakpoints_n` | `uint32_t` | The number of breakpoint registers used |
- * | `hw_watchpoints_n` | `uint32_t` | The number of watchpoint registers used |
+ * @table
+ * @row{hw_breakpoints_n, uint32_t, The number of breakpoint registers used}
+ * @row{hw_watchpoints_n, uint32_t, The number of watchpoint registers used}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `breakpoints` | `uint32_t` | The number of breakpoint registers |
- * | `dfr0` | `uint64_t` | ID_AA64DFR0_EL1 |
- * | `i` | `uint32_t` | The number of a register |
- * | `watchpoints` | `uint32_t` | The number of watchpoint registers |
+ * @table
+ * @row{breakpoints, uint32_t, The number of breakpoint registers}
+ * @row{dfr0, uint64_t, ID_AA64DFR0_EL1}
+ * @row{i, uint32_t, The number of a register}
+ * @row{watchpoints, uint32_t, The number of watchpoint registers}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_JA_GDB_INIT_01}: `ja_gdb_init()` shall initialize the debug
- *   support at boot: the number of breakpoint and watchpoint registers, none of
- *   them set, debug exceptions enabled in the kernel and unmasked.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *   - \srqref{SRQ_JET_BOOT_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_JA_GDB_INIT_01}
- *   - \llrref{LLRQ_GDB_JA_GDB_INIT_02}
- *   - \llrref{LLRQ_GDB_JA_GDB_INIT_03}
- *   - \llrref{LLRQ_GDB_JA_GDB_INIT_04}
+ * - @hlrid{HLRQ_GDB_JA_GDB_INIT_01}: @p ja_gdb_init() shall initialize the
+ *   debug support at boot: the number of breakpoint and watchpoint registers,
+ *   none of them set, debug exceptions enabled in the kernel and unmasked.
+ *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_BOOT_002}
+ *   @traces_to{LLRQ_GDB_JA_GDB_INIT_01, LLRQ_GDB_JA_GDB_INIT_02,
+ *     LLRQ_GDB_JA_GDB_INIT_03, LLRQ_GDB_JA_GDB_INIT_04}
  *
  * @llr
- * - \llrid{LLRQ_GDB_JA_GDB_INIT_01}: `ja_gdb_init()` shall set
- *   `hw_breakpoints_n` to the bits 15 to 12 of ID_AA64DFR0_EL1 plus 1 if that
- *   number is less than `JA_GDB_HW_BREAKPOINTS`, and to `JA_GDB_HW_BREAKPOINTS`
- *   if it is not.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_INIT_01}
- * - \llrid{LLRQ_GDB_JA_GDB_INIT_02}: `ja_gdb_init()` shall set
- *   `hw_watchpoints_n` to the bits 23 to 20 of ID_AA64DFR0_EL1 plus 1 if that
- *   number is less than `JA_GDB_HW_WATCHPOINTS`, and to `JA_GDB_HW_WATCHPOINTS`
- *   if it is not.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_INIT_01}
- * - \llrid{LLRQ_GDB_JA_GDB_INIT_03}: `ja_gdb_init()` shall then write
- *   `MDSCR_KDE` to MDSCR_EL1 (`write_sysreg()`), call `hw_breakpoint_write()`
- *   with `i`, 0 and 0 for each `i` less than `hw_breakpoints_n`, and call
- *   `hw_watchpoint_write()` with `i`, 0 and 0 for each `i` less than
- *   `hw_watchpoints_n`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_INIT_01}
- * - \llrid{LLRQ_GDB_JA_GDB_INIT_04}: `ja_gdb_init()` shall then call, in this
- *   order, `cpu_os_lock_clear()`, `isb()` and `cpu_debug_unmask()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_INIT_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_01}: @p ja_gdb_init() shall set
+ *   @p hw_breakpoints_n to the bits 15 to 12 of ID_AA64DFR0_EL1 plus 1 if that
+ *   number is less than @p{JA_GDB_HW_BREAKPOINTS}, and to
+ *   @p{JA_GDB_HW_BREAKPOINTS} if it is not.
+ *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_02}: @p ja_gdb_init() shall set
+ *   @p hw_watchpoints_n to the bits 23 to 20 of ID_AA64DFR0_EL1 plus 1 if that
+ *   number is less than @p{JA_GDB_HW_WATCHPOINTS}, and to
+ *   @p{JA_GDB_HW_WATCHPOINTS} if it is not.
+ *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_03}: @p ja_gdb_init() shall then write
+ *   @p{MDSCR_KDE} to MDSCR_EL1 (@p write_sysreg()), call
+ *   @p hw_breakpoint_write() with @p i, 0 and 0 for each @p i less than
+ *   @p hw_breakpoints_n, and call @p hw_watchpoint_write() with @p i, 0 and 0
+ *   for each @p i less than @p hw_watchpoints_n.
+ *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_04}: @p ja_gdb_init() shall then call, in this
+ *   order, @p cpu_os_lock_clear(), @p isb() and @p cpu_debug_unmask().
+ *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
  *
  * @design
- * 1. Set `dfr0` to `read_sysreg(id_aa64dfr0_el1)`.
- *    \llrref{LLRQ_GDB_JA_GDB_INIT_01}, \llrref{LLRQ_GDB_JA_GDB_INIT_02}
- * 2. Set `breakpoints` to `(uint32_t)((dfr0 >> 12) & 0xFU) + 1U`.
- *    \llrref{LLRQ_GDB_JA_GDB_INIT_01}
- * 3. Set `watchpoints` to `(uint32_t)((dfr0 >> 20) & 0xFU) + 1U`.
- *    \llrref{LLRQ_GDB_JA_GDB_INIT_02}
- * 4. Set `hw_breakpoints_n` to `breakpoints` if `breakpoints` is less than
- *    `JA_GDB_HW_BREAKPOINTS`, otherwise `JA_GDB_HW_BREAKPOINTS`.
- *    \llrref{LLRQ_GDB_JA_GDB_INIT_01}
- * 5. Set `hw_watchpoints_n` to `watchpoints` if `watchpoints` is less than
- *    `JA_GDB_HW_WATCHPOINTS`, otherwise `JA_GDB_HW_WATCHPOINTS`.
- *    \llrref{LLRQ_GDB_JA_GDB_INIT_02}
- * 6. Use the macro `write_sysreg()` with the arguments `mdscr_el1` and
- *    `MDSCR_KDE`. \llrref{LLRQ_GDB_JA_GDB_INIT_03}
- * 7. Set `i` to `0U`; then while `i` is less than `hw_breakpoints_n`, repeat
- *    (after each pass: increment `i`): \llrref{LLRQ_GDB_JA_GDB_INIT_03}
- *    1. Call `hw_breakpoint_write()` with the arguments `i`, `0U` and `0U`.
- * 8. Set `i` to `0U`; then while `i` is less than `hw_watchpoints_n`, repeat
- *    (after each pass: increment `i`): \llrref{LLRQ_GDB_JA_GDB_INIT_03}
- *    1. Call `hw_watchpoint_write()` with the arguments `i`, `0U` and `0U`.
- * 9. Call `cpu_os_lock_clear()`. \llrref{LLRQ_GDB_JA_GDB_INIT_04}
- * 10. Call `isb()`. \llrref{LLRQ_GDB_JA_GDB_INIT_04}
- * 11. Call `cpu_debug_unmask()`. \llrref{LLRQ_GDB_JA_GDB_INIT_04}
+ * 1. Set @p dfr0 to @p{read_sysreg(id_aa64dfr0_el1)}.
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}, @llrref{LLRQ_GDB_JA_GDB_INIT_02}
+ * 2. Set @p breakpoints to @p{(uint32_t)((dfr0 >> 12) & 0xFU) + 1U}.
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}
+ * 3. Set @p watchpoints to @p{(uint32_t)((dfr0 >> 20) & 0xFU) + 1U}.
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_02}
+ * 4. Set @p hw_breakpoints_n to @p breakpoints if @p breakpoints is less than
+ *    @p{JA_GDB_HW_BREAKPOINTS}, otherwise @p{JA_GDB_HW_BREAKPOINTS}.
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}
+ * 5. Set @p hw_watchpoints_n to @p watchpoints if @p watchpoints is less than
+ *    @p{JA_GDB_HW_WATCHPOINTS}, otherwise @p{JA_GDB_HW_WATCHPOINTS}.
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_02}
+ * 6. Use the macro @p write_sysreg() with the arguments @p mdscr_el1 and
+ *    @p{MDSCR_KDE}. @llrref{LLRQ_GDB_JA_GDB_INIT_03}
+ * 7. Set @p i to @p{0U}; then while @p i is less than @p hw_breakpoints_n,
+ *    repeat (after each pass: increment @p i): @llrref{LLRQ_GDB_JA_GDB_INIT_03}
+ *    1. Call @p hw_breakpoint_write() with the arguments @p i, @p{0U} and
+ *       @p{0U}.
+ * 8. Set @p i to @p{0U}; then while @p i is less than @p hw_watchpoints_n,
+ *    repeat (after each pass: increment @p i): @llrref{LLRQ_GDB_JA_GDB_INIT_03}
+ *    1. Call @p hw_watchpoint_write() with the arguments @p i, @p{0U} and
+ *       @p{0U}.
+ * 9. Call @p cpu_os_lock_clear(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
+ * 10. Call @p isb(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
+ * 11. Call @p cpu_debug_unmask(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
  *
  * @calls
- * - `hw_breakpoint_write()`
- * - `hw_watchpoint_write()`
- * - `cpu_os_lock_clear()`
- * - `isb()`
- * - `cpu_debug_unmask()`
+ * - hw_breakpoint_write()
+ * - hw_watchpoint_write()
+ * - cpu_os_lock_clear()
+ * - isb()
+ * - cpu_debug_unmask()
  */
 void ja_gdb_init(void)
 {
@@ -2642,71 +2455,64 @@ void ja_gdb_init(void)
 }
 
 /**
- * @funcname `hw_slots_of`
+ * @funcname hw_slots_of
  *
  * @description
  * Returns the slots of a type: the breakpoints or the watchpoints.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `type` | `ja_gdb_hw_type_e` | [in] The type. |
- * | `count` | `uint32_t *` | [out] Where their number is stored. |
+ * @table
+ * @row{type, ja_gdb_hw_type_e, [in] The type.}
+ * @row{count, uint32_t *, [out] Where their number is stored.}
+ * @endtable
  *
  * @return The slots.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_breakpoints` | `hw_slot_t[6]` | The hardware breakpoints |
- * | `hw_breakpoints_n` | `uint32_t` | The number of breakpoint registers used |
- * | `hw_watchpoints` | `hw_slot_t[4]` | The hardware watchpoints |
- * | `hw_watchpoints_n` | `uint32_t` | The number of watchpoint registers used |
+ * @table
+ * @row{hw_breakpoints, hw_slot_t[6], The hardware breakpoints}
+ * @row{hw_breakpoints_n, uint32_t, The number of breakpoint registers used}
+ * @row{hw_watchpoints, hw_slot_t[4], The hardware watchpoints}
+ * @row{hw_watchpoints_n, uint32_t, The number of watchpoint registers used}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `slots` | `hw_slot_t *` | The slots |
+ * @table
+ * @row{slots, hw_slot_t *, The slots}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_HW_SLOTS_OF_01}: If `type` is an instruction breakpoint,
- *   `hw_slots_of()` shall return the slots of the hardware breakpoints and
- *   store their number at `count`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_SLOTS_OF_01}
- * - \hlrid{HLRQ_GDB_HW_SLOTS_OF_02}: If `type` is a watchpoint, `hw_slots_of()`
- *   shall return the slots of the watchpoints and store their number at
- *   `count`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_SLOTS_OF_02}
+ * - @hlrid{HLRQ_GDB_HW_SLOTS_OF_01}: If @p type is an instruction breakpoint,
+ *   @p hw_slots_of() shall return the slots of the hardware breakpoints and
+ *   store their number at @p count.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_SLOTS_OF_01}
+ * - @hlrid{HLRQ_GDB_HW_SLOTS_OF_02}: If @p type is a watchpoint,
+ *   @p hw_slots_of() shall return the slots of the watchpoints and store their
+ *   number at @p count.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_SLOTS_OF_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_HW_SLOTS_OF_01}: If `type` is `JA_GDB_HW_EXEC`,
- *   `hw_slots_of()` shall return `hw_breakpoints` and store `hw_breakpoints_n`
- *   at `count`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_SLOTS_OF_01}
- * - \llrid{LLRQ_GDB_HW_SLOTS_OF_02}: If `type` is not `JA_GDB_HW_EXEC`,
- *   `hw_slots_of()` shall return `hw_watchpoints` and store `hw_watchpoints_n`
- *   at `count`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_SLOTS_OF_02}
+ * - @llrid{LLRQ_GDB_HW_SLOTS_OF_01}: If @p type is @p{JA_GDB_HW_EXEC},
+ *   @p hw_slots_of() shall return @p hw_breakpoints and store
+ *   @p hw_breakpoints_n at @p count.
+ *   @traced_from{HLRQ_GDB_HW_SLOTS_OF_01}
+ * - @llrid{LLRQ_GDB_HW_SLOTS_OF_02}: If @p type is not @p{JA_GDB_HW_EXEC},
+ *   @p hw_slots_of() shall return @p hw_watchpoints and store
+ *   @p hw_watchpoints_n at @p count.
+ *   @traced_from{HLRQ_GDB_HW_SLOTS_OF_02}
  *
  * @design
- * 1. If `type` is equal to `JA_GDB_HW_EXEC`: \llrref{LLRQ_GDB_HW_SLOTS_OF_01}
- *    1. Set `slots` to `hw_breakpoints`.
- *    2. Set `*count` to `hw_breakpoints_n`.
- * 2. Otherwise: \llrref{LLRQ_GDB_HW_SLOTS_OF_02}
- *    1. Set `slots` to `hw_watchpoints`.
- *    2. Set `*count` to `hw_watchpoints_n`.
- * 3. Return `slots`. \llrref{LLRQ_GDB_HW_SLOTS_OF_01},
- *    \llrref{LLRQ_GDB_HW_SLOTS_OF_02}
+ * 1. If @p type is equal to @p{JA_GDB_HW_EXEC}:
+ *    @llrref{LLRQ_GDB_HW_SLOTS_OF_01}
+ *    1. Set @p slots to @p hw_breakpoints.
+ *    2. Set @p{*count} to @p hw_breakpoints_n.
+ * 2. Otherwise: @llrref{LLRQ_GDB_HW_SLOTS_OF_02}
+ *    1. Set @p slots to @p hw_watchpoints.
+ *    2. Set @p{*count} to @p hw_watchpoints_n.
+ * 3. Return @p slots. @llrref{LLRQ_GDB_HW_SLOTS_OF_01},
+ *    @llrref{LLRQ_GDB_HW_SLOTS_OF_02}
  *
  * @calls
  * None.
@@ -2730,18 +2536,18 @@ static hw_slot_t* hw_slots_of(ja_gdb_hw_type_e type, uint32_t* count)
 }
 
 /**
- * @funcname `hw_area_supported`
+ * @funcname hw_area_supported
  *
  * @description
  * Tells whether the debug registers can watch an area: an aligned 4 bytes for
  * an instruction breakpoint, an aligned 1, 2, 4 or 8 bytes for a watchpoint.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `type` | `ja_gdb_hw_type_e` | [in] The type. |
- * | `addr` | `uintptr_t` | [in] The address. |
- * | `len` | `size_t` | [in] The length. |
+ * @table
+ * @row{type, ja_gdb_hw_type_e, [in] The type.}
+ * @row{addr, uintptr_t, [in] The address.}
+ * @row{len, size_t, [in] The length.}
+ * @endtable
  *
  * @return TRUE if supported.
  *
@@ -2749,69 +2555,60 @@ static hw_slot_t* hw_slots_of(ja_gdb_hw_type_e type, uint32_t* count)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `supported` | `pok_bool_t` | Whether it is supported |
+ * @table
+ * @row{supported, pok_bool_t, Whether it is supported}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}: If the area is 4 bytes aligned
+ * - @hlrid{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}: If the area is 4 bytes aligned
  *   on 4 for an instruction breakpoint, or 1, 2, 4 or 8 bytes aligned on their
- *   size for a watchpoint, `hw_area_supported()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}
- *   - \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03}
- * - \hlrid{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}: If the area is not 4 bytes
+ *   size for a watchpoint, @p hw_area_supported() shall return true.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01,
+ *     LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03}
+ * - @hlrid{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}: If the area is not 4 bytes
  *   aligned on 4 for an instruction breakpoint, or is not 1, 2, 4 or 8 bytes
- *   aligned on its size for a watchpoint, `hw_area_supported()` shall return
+ *   aligned on its size for a watchpoint, @p hw_area_supported() shall return
  *   false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}
- *   - \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02,
+ *     LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}: If `type` is `JA_GDB_HW_EXEC`,
- *   `len` is `JA_GDB_BREAKPOINT_SIZE` and `addr` is a multiple of
- *   `JA_GDB_BREAKPOINT_SIZE`, `hw_area_supported()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}
- * - \llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}: If `type` is `JA_GDB_HW_EXEC`,
- *   and `len` is not `JA_GDB_BREAKPOINT_SIZE` or `addr` is not a multiple of
- *   `JA_GDB_BREAKPOINT_SIZE`, `hw_area_supported()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}
- * - \llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03}: If `type` is not
- *   `JA_GDB_HW_EXEC`, `len` is 1, 2, 4 or 8, and `addr` is a multiple of `len`,
- *   `hw_area_supported()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}
- * - \llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}: If `type` is not
- *   `JA_GDB_HW_EXEC`, and `len` is none of 1, 2, 4 and 8 or `addr` is not a
- *   multiple of `len`, `hw_area_supported()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}
+ * - @llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}: If @p type is
+ *   @p{JA_GDB_HW_EXEC}, @p len is @p{JA_GDB_BREAKPOINT_SIZE} and @p addr is a
+ *   multiple of @p{JA_GDB_BREAKPOINT_SIZE}, @p hw_area_supported() shall return
+ *   true.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}
+ * - @llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}: If @p type is
+ *   @p{JA_GDB_HW_EXEC}, and @p len is not @p{JA_GDB_BREAKPOINT_SIZE} or @p addr
+ *   is not a multiple of @p{JA_GDB_BREAKPOINT_SIZE}, @p hw_area_supported()
+ *   shall return false.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}
+ * - @llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03}: If @p type is not
+ *   @p{JA_GDB_HW_EXEC}, @p len is 1, 2, 4 or 8, and @p addr is a multiple of
+ *   @p len, @p hw_area_supported() shall return true.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01}
+ * - @llrid{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}: If @p type is not
+ *   @p{JA_GDB_HW_EXEC}, and @p len is none of 1, 2, 4 and 8 or @p addr is not a
+ *   multiple of @p len, @p hw_area_supported() shall return false.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}
  *
  * @design
- * 1. If `type` is equal to `JA_GDB_HW_EXEC`:
- *    \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01},
- *    \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}
- *    1. Set `supported` to
- *       `(len == JA_GDB_BREAKPOINT_SIZE) && ((addr % JA_GDB_BREAKPOINT_SIZE)`
- *       `== 0U)`.
- * 2. Otherwise: \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03},
- *    \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}
- *    1. Set `supported` to
- *       `((len == 1U) || (len == 2U) || (len == 4U) || (len == 8U)) && ((addr`
- *       `% len) == 0U)`.
- * 3. Return `supported`. \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01},
- *    \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02},
- *    \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03},
- *    \llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}
+ * 1. If @p type is equal to @p{JA_GDB_HW_EXEC}:
+ *    @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01},
+ *    @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02}
+ *    1. Set @p{supported} to
+ *       @p{(len == JA_GDB_BREAKPOINT_SIZE) && ((addr % JA_GDB_BREAKPOINT_SIZE)}
+ *       @p{== 0U)}.
+ * 2. Otherwise: @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03},
+ *    @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}
+ *    1. Set @p{supported} to @p{((len == 1U) || (len == 2U) || (len == 4U) ||
+ *       (len == 8U)) && ((addr} @p{% len) == 0U)}.
+ * 3. Return @p{supported}. @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_01},
+ *    @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_02},
+ *    @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_03},
+ *    @llrref{LLRQ_GDB_ARM64_HW_AREA_SUPPORTED_04}
  *
  * @calls
  * None.
@@ -2834,19 +2631,19 @@ static pok_bool_t hw_area_supported(ja_gdb_hw_type_e type,
 }
 
 /**
- * @funcname `hw_slot_is`
+ * @funcname hw_slot_is
  *
  * @description
  * Tells whether a slot holds a hardware breakpoint or watchpoint.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `slot` | `const hw_slot_t *` | [in] The slot. |
- * | `type` | `ja_gdb_hw_type_e` | [in] The type. |
- * | `addr` | `uintptr_t` | [in] The address. |
- * | `len` | `size_t` | [in] The length. |
- * | `space_id` | `jet_space_id` | [in] The space. |
+ * @table
+ * @row{slot, const hw_slot_t *, [in] The slot.}
+ * @row{type, ja_gdb_hw_type_e, [in] The type.}
+ * @row{addr, uintptr_t, [in] The address.}
+ * @row{len, size_t, [in] The length.}
+ * @row{space_id, jet_space_id, [in] The space.}
+ * @endtable
  *
  * @return TRUE if it does.
  *
@@ -2857,39 +2654,31 @@ static pok_bool_t hw_area_supported(ja_gdb_hw_type_e type,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_HW_SLOT_IS_01}: If a slot is used for the hardware
+ * - @hlrid{HLRQ_GDB_ARM64_HW_SLOT_IS_01}: If a slot is used for the hardware
  *   breakpoint or watchpoint of the type, address, length and space given,
- *   `hw_slot_is()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_SLOT_IS_01}
- * - \hlrid{HLRQ_GDB_ARM64_HW_SLOT_IS_02}: If a slot is free or used for another
- *   hardware breakpoint or watchpoint, `hw_slot_is()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_SLOT_IS_02}
+ *   @p hw_slot_is() shall return true.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_SLOT_IS_01}
+ * - @hlrid{HLRQ_GDB_ARM64_HW_SLOT_IS_02}: If a slot is free or used for another
+ *   hardware breakpoint or watchpoint, @p hw_slot_is() shall return false.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_SLOT_IS_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_HW_SLOT_IS_01}: If `used` of `slot` is true and its
- *   `type`, `addr`, `len` and `space_id` are equal to the arguments of the same
- *   names, `hw_slot_is()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_SLOT_IS_01}
- * - \llrid{LLRQ_GDB_ARM64_HW_SLOT_IS_02}: If `used` of `slot` is false, or its
- *   `type`, its `addr`, its `len` or its `space_id` differs from the argument
- *   of the same name, `hw_slot_is()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_SLOT_IS_02}
+ * - @llrid{LLRQ_GDB_ARM64_HW_SLOT_IS_01}: If @p used of @p slot is true and its
+ *   @p type, @p addr, @p len and @p space_id are equal to the arguments of the
+ *   same names, @p hw_slot_is() shall return true.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_SLOT_IS_01}
+ * - @llrid{LLRQ_GDB_ARM64_HW_SLOT_IS_02}: If @p used of @p slot is false, or
+ *   its @p type, its @p addr, its @p len or its @p space_id differs from the
+ *   argument of the same name, @p hw_slot_is() shall return false.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_SLOT_IS_02}
  *
  * @design
- * 1. Return `slot->used && (slot->type == type) && (slot->addr == addr) &&
- *    (slot->len` `== len) && (slot->space_id == space_id)`.
- *    \llrref{LLRQ_GDB_ARM64_HW_SLOT_IS_01},
- *    \llrref{LLRQ_GDB_ARM64_HW_SLOT_IS_02}
+ * 1. Return @p{slot->used && (slot->type == type) && (slot->addr == addr) &&
+ *    (slot->len} @p{== len) && (slot->space_id == space_id)}.
+ *    @llrref{LLRQ_GDB_ARM64_HW_SLOT_IS_01},
+ *    @llrref{LLRQ_GDB_ARM64_HW_SLOT_IS_02}
  *
  * @calls
  * None.
@@ -2903,19 +2692,19 @@ static pok_bool_t hw_slot_is(const hw_slot_t* slot,
 }
 
 /**
- * @funcname `ja_gdb_hw_insert`
+ * @funcname ja_gdb_hw_insert
  *
  * @description
  * Inserts a hardware breakpoint or watchpoint into a free slot (written to the
  * debug registers when the system resumes); an existing one is kept.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `type` | `ja_gdb_hw_type_e` | [in] The type. |
- * | `addr` | `uintptr_t` | [in] The address. |
- * | `len` | `size_t` | [in] The length. |
- * | `space_id` | `jet_space_id` | [in] The space. |
+ * @table
+ * @row{type, ja_gdb_hw_type_e, [in] The type.}
+ * @row{addr, uintptr_t, [in] The address.}
+ * @row{len, size_t, [in] The length.}
+ * @row{space_id, jet_space_id, [in] The space.}
+ * @endtable
  *
  * @return TRUE if it is in place.
  *
@@ -2923,111 +2712,103 @@ static pok_bool_t hw_slot_is(const hw_slot_t* slot,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `count` | `uint32_t` | The number of slots |
- * | `i` | `uint32_t` | The index of a slot |
- * | `inserted` | `pok_bool_t` | Whether it is in place |
- * | `slots` | `hw_slot_t *` | The slots of the type |
+ * @table
+ * @row{count, uint32_t, The number of slots}
+ * @row{i, uint32_t, The index of a slot}
+ * @row{inserted, pok_bool_t, Whether it is in place}
+ * @row{slots, hw_slot_t *, The slots of the type}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}: If the debug registers support
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}: If the debug registers support
  *   the area of a hardware breakpoint or watchpoint, and it is in place or a
- *   slot of its kind is free, `ja_gdb_hw_insert()` shall keep it or put it into
- *   the first free slot, and return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}: If the debug registers do not
+ *   slot of its kind is free, @p ja_gdb_hw_insert() shall keep it or put it
+ *   into the first free slot, and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}: If the debug registers do not
  *   support the area, or the breakpoint or watchpoint is not in place and no
- *   slot of its kind is free, `ja_gdb_hw_insert()` shall return `FALSE` without
- *   changing the slots.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
+ *   slot of its kind is free, @p ja_gdb_hw_insert() shall return @p{FALSE}
+ *   without changing the slots.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01,
+ *     LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}: If `hw_area_supported()`
- *   returns false for `type`, `addr` and `len`, `ja_gdb_hw_insert()` shall
- *   return `FALSE` and leave the slots as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}: If `hw_area_supported()`
- *   returns true and `hw_slot_is()` returns true for one of the slots that
- *   `hw_slots_of()` gives for `type` and `type`, `addr`, `len` and `space_id`,
- *   `ja_gdb_hw_insert()` shall return `TRUE` and leave the slots as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}: If `hw_area_supported()`
- *   returns true, `hw_slot_is()` returns false for every slot that
- *   `hw_slots_of()` gives for `type`, and `used` of one of these slots is
- *   false, `ja_gdb_hw_insert()` shall set, in the first such slot, `used` to
- *   `TRUE` and `type`, `addr`, `len` and `space_id` to the arguments of the
- *   same names, and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}: If `hw_area_supported()`
- *   returns true, `hw_slot_is()` returns false for every slot that
- *   `hw_slots_of()` gives for `type`, and `used` of every one of these slots is
- *   true, `ja_gdb_hw_insert()` shall return `FALSE` and leave the slots as they
- *   are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}: If @p hw_area_supported()
+ *   returns false for @p type, @p addr and @p len, @p ja_gdb_hw_insert() shall
+ *   return @p{FALSE} and leave the slots as they are.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}: If @p hw_area_supported()
+ *   returns true and @p hw_slot_is() returns true for one of the slots that
+ *   @p hw_slots_of() gives for @p type and @p type, @p addr, @p len and
+ *   @p space_id, @p ja_gdb_hw_insert() shall return @p{TRUE} and leave the
+ *   slots as they are.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}: If @p hw_area_supported()
+ *   returns true, @p hw_slot_is() returns false for every slot that
+ *   @p hw_slots_of() gives for @p type, and @p used of one of these slots is
+ *   false, @p ja_gdb_hw_insert() shall set, in the first such slot, @p used to
+ *   @p{TRUE} and @p type, @p addr, @p len and @p space_id to the arguments of
+ *   the same names, and return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}: If @p hw_area_supported()
+ *   returns true, @p hw_slot_is() returns false for every slot that
+ *   @p hw_slots_of() gives for @p type, and @p used of every one of these slots
+ *   is true, @p ja_gdb_hw_insert() shall return @p{FALSE} and leave the slots
+ *   as they are.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}
  *
  * @design
- * 1. Set `inserted` to `FALSE`. \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
- * 2. Call `hw_slots_of()` with the arguments `type` and the address of `count`,
- *    and store the result in `slots`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
- * 3. If `hw_area_supported(type, addr, len)` is true:
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
- *    1. Set `i` to `0U`; then while `i` is less than `count`, repeat (after
- *       each pass: increment `i`): \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
- *       1. If `hw_slot_is(&slots[i], type, addr, len, space_id)` is true:
- *          \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}
- *          1. Set `inserted` to `TRUE`.
- *    2. Set `i` to `0U`; then while `i` is less than `count` and `inserted` is
- *       false, repeat (after each pass: increment `i`):
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
- *       1. If `slots[i].used` is false:
- *          1. Set `slots[i].used` to `TRUE`.
- *             \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
- *          2. Set `slots[i].type` to `type`.
- *             \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
- *          3. Set `slots[i].addr` to `addr`.
- *             \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
- *          4. Set `slots[i].len` to `len`.
- *             \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
- *          5. Set `slots[i].space_id` to `space_id`.
- *             \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
- *          6. Set `inserted` to `TRUE`.
- *             \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
- * 4. Return `inserted`. \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
+ * 1. Set @p inserted to @p{FALSE}. @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
+ * 2. Call @p hw_slots_of() with the arguments @p type and the address of
+ *    @p count, and store the result in @p slots.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
+ * 3. If @p{hw_area_supported(type, addr, len)} is true:
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
+ *    1. Set @p i to @p{0U}; then while @p i is less than @p count, repeat
+ *       (after each pass: increment @p i):
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
+ *       1. If @p{hw_slot_is(&slots[i], type, addr, len, space_id)} is true:
+ *          @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02}
+ *          1. Set @p inserted to @p{TRUE}.
+ *    2. Set @p i to @p{0U}; then while @p i is less than @p count and
+ *       @p inserted is false, repeat (after each pass: increment @p i):
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
+ *       1. If @p{slots[i].used} is false:
+ *          1. Set @p{slots[i].used} to @p{TRUE}.
+ *             @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
+ *          2. Set @p{slots[i].type} to @p type.
+ *             @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
+ *          3. Set @p{slots[i].addr} to @p addr.
+ *             @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
+ *          4. Set @p{slots[i].len} to @p len.
+ *             @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
+ *          5. Set @p{slots[i].space_id} to @p space_id.
+ *             @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
+ *          6. Set @p inserted to @p{TRUE}.
+ *             @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03}
+ * 4. Return @p inserted. @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_INSERT_04}
  *
  * @calls
- * - `hw_slots_of()`
- * - `hw_area_supported()`
- * - `hw_slot_is()`
+ * - hw_slots_of()
+ * - hw_area_supported()
+ * - hw_slot_is()
  */
 pok_bool_t ja_gdb_hw_insert(ja_gdb_hw_type_e type, uintptr_t addr,
     size_t len, jet_space_id space_id)
@@ -3063,18 +2844,18 @@ pok_bool_t ja_gdb_hw_insert(ja_gdb_hw_type_e type, uintptr_t addr,
 }
 
 /**
- * @funcname `ja_gdb_hw_remove`
+ * @funcname ja_gdb_hw_remove
  *
  * @description
  * Removes a hardware breakpoint or watchpoint.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `type` | `ja_gdb_hw_type_e` | [in] The type. |
- * | `addr` | `uintptr_t` | [in] The address. |
- * | `len` | `size_t` | [in] The length. |
- * | `space_id` | `jet_space_id` | [in] The space. |
+ * @table
+ * @row{type, ja_gdb_hw_type_e, [in] The type.}
+ * @row{addr, uintptr_t, [in] The address.}
+ * @row{len, size_t, [in] The length.}
+ * @row{space_id, jet_space_id, [in] The space.}
+ * @endtable
  *
  * @return TRUE if there was one.
  *
@@ -3082,73 +2863,65 @@ pok_bool_t ja_gdb_hw_insert(ja_gdb_hw_type_e type, uintptr_t addr,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `count` | `uint32_t` | The number of slots |
- * | `i` | `uint32_t` | The index of a slot |
- * | `removed` | `pok_bool_t` | Whether it was removed |
- * | `slots` | `hw_slot_t *` | The slots of the type |
+ * @table
+ * @row{count, uint32_t, The number of slots}
+ * @row{i, uint32_t, The index of a slot}
+ * @row{removed, pok_bool_t, Whether it was removed}
+ * @row{slots, hw_slot_t *, The slots of the type}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}: If the hardware breakpoint or
- *   watchpoint is in place, `ja_gdb_hw_remove()` shall remove it and return
- *   `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}: If the hardware breakpoint or
- *   watchpoint is not in place, `ja_gdb_hw_remove()` shall return `FALSE`
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}: If the hardware breakpoint or
+ *   watchpoint is in place, @p ja_gdb_hw_remove() shall remove it and return
+ *   @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01,
+ *     LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}: If the hardware breakpoint or
+ *   watchpoint is not in place, @p ja_gdb_hw_remove() shall return @p{FALSE}
  *   without changing the slots.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}: For each of the slots that
- *   `hw_slots_of()` gives for `type` for which `hw_slot_is()` returns true with
- *   `type`, `addr`, `len` and `space_id`, `ja_gdb_hw_remove()` shall set `used`
- *   to `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}: If `hw_slot_is()` returns true
- *   for at least one of the slots that `hw_slots_of()` gives for `type`,
- *   `ja_gdb_hw_remove()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}: If `hw_slot_is()` returns false
- *   for every slot that `hw_slots_of()` gives for `type`, `ja_gdb_hw_remove()`
- *   shall return `FALSE` and leave the slots as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}: For each of the slots that
+ *   @p hw_slots_of() gives for @p type for which @p hw_slot_is() returns true
+ *   with @p type, @p addr, @p len and @p space_id, @p ja_gdb_hw_remove() shall
+ *   set @p used to @p{FALSE}.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}: If @p hw_slot_is() returns true
+ *   for at least one of the slots that @p hw_slots_of() gives for @p type,
+ *   @p ja_gdb_hw_remove() shall return @p{TRUE}.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}: If @p hw_slot_is() returns
+ *   false for every slot that @p hw_slots_of() gives for @p type,
+ *   @p ja_gdb_hw_remove() shall return @p{FALSE} and leave the slots as they
+ *   are.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}
  *
  * @design
- * 1. Set `removed` to `FALSE`. \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
- * 2. Call `hw_slots_of()` with the arguments `type` and the address of `count`,
- *    and store the result in `slots`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
- * 3. Set `i` to `0U`; then while `i` is less than `count`, repeat (after each
- *    pass: increment `i`): \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
- *    1. If `hw_slot_is(&slots[i], type, addr, len, space_id)` is true:
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01},
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}
- *       1. Set `slots[i].used` to `FALSE`.
- *       2. Set `removed` to `TRUE`.
- * 4. Return `removed`. \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
+ * 1. Set @p removed to @p{FALSE}. @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
+ * 2. Call @p hw_slots_of() with the arguments @p type and the address of
+ *    @p count, and store the result in @p slots.
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p count, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
+ *    1. If @p{hw_slot_is(&slots[i], type, addr, len, space_id)} is true:
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_01},
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02}
+ *       1. Set @p{slots[i].used} to @p{FALSE}.
+ *       2. Set @p removed to @p{TRUE}.
+ * 4. Return @p removed. @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_03}
  *
  * @calls
- * - `hw_slots_of()`
- * - `hw_slot_is()`
+ * - hw_slots_of()
+ * - hw_slot_is()
  */
 pok_bool_t ja_gdb_hw_remove(ja_gdb_hw_type_e type, uintptr_t addr,
     size_t len, jet_space_id space_id)
@@ -3170,48 +2943,44 @@ pok_bool_t ja_gdb_hw_remove(ja_gdb_hw_type_e type, uintptr_t addr,
 }
 
 /**
- * @funcname `ja_gdb_hw_remove_all`
+ * @funcname ja_gdb_hw_remove_all
  *
  * @description
  * Removes every hardware breakpoint and watchpoint.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_breakpoints` | `hw_slot_t[6]` | The hardware breakpoints |
- * | `hw_watchpoints` | `hw_slot_t[4]` | The hardware watchpoints |
+ * @table
+ * @row{hw_breakpoints, hw_slot_t[6], The hardware breakpoints}
+ * @row{hw_watchpoints, hw_slot_t[4], The hardware watchpoints}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The index of a slot |
+ * @table
+ * @row{i, uint32_t, The index of a slot}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}: `ja_gdb_hw_remove_all()`
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}: @p ja_gdb_hw_remove_all()
  *   shall remove every hardware breakpoint and watchpoint.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_015}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
+ *   @traced_from{SRQ_JET_DBG_015}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}: `ja_gdb_hw_remove_all()`
- *   shall set `used` of each of the `JA_GDB_HW_BREAKPOINTS` elements of
- *   `hw_breakpoints` and of each of the `JA_GDB_HW_WATCHPOINTS` elements of
- *   `hw_watchpoints` to `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}: @p ja_gdb_hw_remove_all()
+ *   shall set @p used of each of the @p{JA_GDB_HW_BREAKPOINTS} elements of
+ *   @p hw_breakpoints and of each of the @p{JA_GDB_HW_WATCHPOINTS} elements of
+ *   @p hw_watchpoints to @p{FALSE}.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `JA_GDB_HW_BREAKPOINTS`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
- *    1. Set `hw_breakpoints[i].used` to `FALSE`.
- * 2. Set `i` to `0U`; then while `i` is less than `JA_GDB_HW_WATCHPOINTS`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
- *    1. Set `hw_watchpoints[i].used` to `FALSE`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{JA_GDB_HW_BREAKPOINTS}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
+ *    1. Set @p{hw_breakpoints[i].used} to @p{FALSE}.
+ * 2. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{JA_GDB_HW_WATCHPOINTS}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_REMOVE_ALL_01}
+ *    1. Set @p{hw_watchpoints[i].used} to @p{FALSE}.
  *
  * @calls
  * None.
@@ -3230,16 +2999,16 @@ void ja_gdb_hw_remove_all(void)
 }
 
 /**
- * @funcname `hw_slot_enabled`
+ * @funcname hw_slot_enabled
  *
  * @description
  * Tells whether a slot is enabled for the kernel and a space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `slot` | `const hw_slot_t *` | [in] The slot. |
- * | `space_id` | `jet_space_id` | [in] The space. |
+ * @table
+ * @row{slot, const hw_slot_t *, [in] The slot.}
+ * @row{space_id, jet_space_id, [in] The space.}
+ * @endtable
  *
  * @return TRUE if it is.
  *
@@ -3250,37 +3019,29 @@ void ja_gdb_hw_remove_all(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_HW_SLOT_ENABLED_01}: If a slot is used for the kernel or
- *   for the space given, `hw_slot_enabled()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_SLOT_ENABLED_01}
- * - \hlrid{HLRQ_GDB_HW_SLOT_ENABLED_02}: If a slot is free or used for another
- *   space, `hw_slot_enabled()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_SLOT_ENABLED_02}
+ * - @hlrid{HLRQ_GDB_HW_SLOT_ENABLED_01}: If a slot is used for the kernel or
+ *   for the space given, @p hw_slot_enabled() shall return true.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_SLOT_ENABLED_01}
+ * - @hlrid{HLRQ_GDB_HW_SLOT_ENABLED_02}: If a slot is free or used for another
+ *   space, @p hw_slot_enabled() shall return false.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_SLOT_ENABLED_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_HW_SLOT_ENABLED_01}: If `used` of `slot` is true and its
- *   `space_id` is 0 or is equal to `space_id`, `hw_slot_enabled()` shall return
- *   true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_SLOT_ENABLED_01}
- * - \llrid{LLRQ_GDB_HW_SLOT_ENABLED_02}: If `used` of `slot` is false, or its
- *   `space_id` is neither 0 nor equal to `space_id`, `hw_slot_enabled()` shall
- *   return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_SLOT_ENABLED_02}
+ * - @llrid{LLRQ_GDB_HW_SLOT_ENABLED_01}: If @p used of @p slot is true and its
+ *   @p space_id is 0 or is equal to @p space_id, @p hw_slot_enabled() shall
+ *   return true.
+ *   @traced_from{HLRQ_GDB_HW_SLOT_ENABLED_01}
+ * - @llrid{LLRQ_GDB_HW_SLOT_ENABLED_02}: If @p used of @p slot is false, or its
+ *   @p space_id is neither 0 nor equal to @p space_id, @p hw_slot_enabled()
+ *   shall return false.
+ *   @traced_from{HLRQ_GDB_HW_SLOT_ENABLED_02}
  *
  * @design
- * 1. Return
- *    `slot->used && ((slot->space_id == 0U) || (slot->space_id == space_id))`.
- *    \llrref{LLRQ_GDB_HW_SLOT_ENABLED_01}, \llrref{LLRQ_GDB_HW_SLOT_ENABLED_02}
+ * 1. Return @p{slot->used && ((slot->space_id == 0U) || (slot->space_id ==
+ *    space_id))}. @llrref{LLRQ_GDB_HW_SLOT_ENABLED_01},
+ *    @llrref{LLRQ_GDB_HW_SLOT_ENABLED_02}
  *
  * @calls
  * None.
@@ -3293,16 +3054,16 @@ static pok_bool_t hw_slot_enabled(const hw_slot_t* slot,
 }
 
 /**
- * @funcname `hw_breakpoint_control`
+ * @funcname hw_breakpoint_control
  *
  * @description
  * Returns the DBGBCR value of a breakpoint: enabled, at EL1 or EL0, all 4
  * bytes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `slot` | `const hw_slot_t *` | [in] The slot. |
+ * @table
+ * @row{slot, const hw_slot_t *, [in] The slot.}
+ * @endtable
  *
  * @return The value.
  *
@@ -3310,48 +3071,41 @@ static pok_bool_t hw_slot_enabled(const hw_slot_t* slot,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pmc` | `uint64_t` | The exception level |
+ * @table
+ * @row{pmc, uint64_t, The exception level}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_HW_BREAKPOINT_CONTROL_01}: If the breakpoint of a slot is
- *   of the kernel, `hw_breakpoint_control()` shall return the control value of
- *   an enabled breakpoint at exception level 1 on its 4 bytes (`BCR_E |
- *   BCR_PMC_EL1 | BCR_BAS_ALL`).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01}
- * - \hlrid{HLRQ_GDB_HW_BREAKPOINT_CONTROL_02}: If the breakpoint of a slot is
- *   of a space, `hw_breakpoint_control()` shall return the control value of an
- *   enabled breakpoint at exception level 0 on its 4 bytes (`BCR_E |
- *   BCR_PMC_EL0 | BCR_BAS_ALL`).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
+ * - @hlrid{HLRQ_GDB_HW_BREAKPOINT_CONTROL_01}: If the breakpoint of a slot is
+ *   of the kernel, @p hw_breakpoint_control() shall return the control value of
+ *   an enabled breakpoint at exception level 1 on its 4 bytes
+ *   (@p{BCR_E | BCR_PMC_EL1 | BCR_BAS_ALL}).
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01}
+ * - @hlrid{HLRQ_GDB_HW_BREAKPOINT_CONTROL_02}: If the breakpoint of a slot is
+ *   of a space, @p hw_breakpoint_control() shall return the control value of an
+ *   enabled breakpoint at exception level 0 on its 4 bytes
+ *   (@p{BCR_E | BCR_PMC_EL0 | BCR_BAS_ALL}).
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01}: If `space_id` of `slot` is 0,
- *   `hw_breakpoint_control()` shall return `BCR_E | BCR_PMC_EL1 | BCR_BAS_ALL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_BREAKPOINT_CONTROL_01}
- * - \llrid{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}: If `space_id` of `slot` is not
- *   0, `hw_breakpoint_control()` shall return `BCR_E | BCR_PMC_EL0 |
- *   BCR_BAS_ALL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
+ * - @llrid{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01}: If @p space_id of @p slot is 0,
+ *   @p hw_breakpoint_control() shall return
+ *   @p{BCR_E | BCR_PMC_EL1 | BCR_BAS_ALL}.
+ *   @traced_from{HLRQ_GDB_HW_BREAKPOINT_CONTROL_01}
+ * - @llrid{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}: If @p space_id of @p slot is not
+ *   0, @p hw_breakpoint_control() shall return
+ *   @p{BCR_E | BCR_PMC_EL0 | BCR_BAS_ALL}.
+ *   @traced_from{HLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
  *
  * @design
- * 1. Set `pmc` to `BCR_PMC_EL1` if `slot->space_id` is equal to `0U`, otherwise
- *    `BCR_PMC_EL0`. \llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01},
- *    \llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
- * 2. Return `BCR_E | pmc | BCR_BAS_ALL`.
- *    \llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01},
- *    \llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
+ * 1. Set @p pmc to @p{BCR_PMC_EL1} if @p{slot->space_id} is equal to @p{0U},
+ *    otherwise @p{BCR_PMC_EL0}. @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01},
+ *    @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
+ * 2. Return @p{BCR_E | pmc | BCR_BAS_ALL}.
+ *    @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01},
+ *    @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
  *
  * @calls
  * None.
@@ -3364,16 +3118,16 @@ static uint64_t hw_breakpoint_control(const hw_slot_t* slot)
 }
 
 /**
- * @funcname `hw_watchpoint_control`
+ * @funcname hw_watchpoint_control
  *
  * @description
  * Returns the DBGWCR value of a watchpoint: enabled, at EL1 or EL0, loads
  * and/or stores, the bytes of the double word.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `slot` | `const hw_slot_t *` | [in] The slot. |
+ * @table
+ * @row{slot, const hw_slot_t *, [in] The slot.}
+ * @endtable
  *
  * @return The value.
  *
@@ -3381,70 +3135,63 @@ static uint64_t hw_breakpoint_control(const hw_slot_t* slot)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bytes` | `uint64_t` | The bytes watched |
- * | `lsc` | `uint64_t` | Loads and/or stores |
- * | `pac` | `uint64_t` | The exception level |
+ * @table
+ * @row{bytes, uint64_t, The bytes watched}
+ * @row{lsc, uint64_t, Loads and/or stores}
+ * @row{pac, uint64_t, The exception level}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}: `hw_watchpoint_control()` shall
+ * - @hlrid{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}: @p hw_watchpoint_control() shall
  *   give the control value of a watchpoint: enabled, at exception level 1 or 0,
  *   for stores, loads or both, on its bytes of the double word.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
- *   - \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}
- *   - \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}
- *   - \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01,
+ *     LLRQ_GDB_HW_WATCHPOINT_CONTROL_02, LLRQ_GDB_HW_WATCHPOINT_CONTROL_03,
+ *     LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
  *
  * @llr
- * - \llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01}: `hw_watchpoint_control()` shall
- *   return `WCR_E` with the privilege field, the access field and, at
- *   `WCR_BAS_SHIFT`, the byte mask: as many 1 bits as `len` of `slot`, shifted
- *   left by the low 3 bits of its `addr`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
- * - \llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}: `hw_watchpoint_control()` shall
- *   take as the privilege field `WCR_PAC_EL1` if `space_id` of `slot` is 0, and
- *   `WCR_PAC_EL0` if it is not.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
- * - \llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}: If `type` of `slot` is
- *   `JA_GDB_HW_WRITE` or `JA_GDB_HW_READ`, `hw_watchpoint_control()` shall take
- *   `WCR_LSC_STORE` or `WCR_LSC_LOAD`, in this order, as the access field.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
- * - \llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}: If `type` of `slot` is neither
- *   `JA_GDB_HW_WRITE` nor `JA_GDB_HW_READ`, `hw_watchpoint_control()` shall
- *   take `WCR_LSC_STORE | WCR_LSC_LOAD` as the access field.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01}: @p hw_watchpoint_control() shall
+ *   return @p{WCR_E} with the privilege field, the access field and, at
+ *   @p{WCR_BAS_SHIFT}, the byte mask: as many 1 bits as @p len of @p slot,
+ *   shifted left by the low 3 bits of its @p addr.
+ *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}: @p hw_watchpoint_control() shall
+ *   take as the privilege field @p{WCR_PAC_EL1} if @p space_id of @p slot is 0,
+ *   and @p{WCR_PAC_EL0} if it is not.
+ *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}: If @p type of @p slot is
+ *   @p{JA_GDB_HW_WRITE} or @p{JA_GDB_HW_READ}, @p hw_watchpoint_control() shall
+ *   take @p{WCR_LSC_STORE} or @p{WCR_LSC_LOAD}, in this order, as the access
+ *   field.
+ *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}: If @p type of @p slot is neither
+ *   @p{JA_GDB_HW_WRITE} nor @p{JA_GDB_HW_READ}, @p hw_watchpoint_control()
+ *   shall take @p{WCR_LSC_STORE | WCR_LSC_LOAD} as the access field.
+ *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
  *
  * @design
- * 1. Set `pac` to `WCR_PAC_EL1` if `slot->space_id` is equal to `0U`, otherwise
- *    `WCR_PAC_EL0`. \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}
- * 2. Set `bytes` to `((uint64_t)1U << slot->len) - 1U`.
- *    \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
- * 3. Depending on `slot->type`: \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03},
- *    \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
- *    1. Case `JA_GDB_HW_WRITE`: \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}
- *       1. Set `lsc` to `WCR_LSC_STORE`.
+ * 1. Set @p pac to @p{WCR_PAC_EL1} if @p{slot->space_id} is equal to @p{0U},
+ *    otherwise @p{WCR_PAC_EL0}. @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}
+ * 2. Set @p bytes to @p{((uint64_t)1U << slot->len) - 1U}.
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
+ * 3. Depending on @p{slot->type}: @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03},
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
+ *    1. Case @p{JA_GDB_HW_WRITE}: @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}
+ *       1. Set @p lsc to @p{WCR_LSC_STORE}.
  *       2. Leave the switch.
- *    2. Case `JA_GDB_HW_READ`: \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}
- *       1. Set `lsc` to `WCR_LSC_LOAD`.
+ *    2. Case @p{JA_GDB_HW_READ}: @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}
+ *       1. Set @p lsc to @p{WCR_LSC_LOAD}.
  *       2. Leave the switch.
- *    3. Otherwise (default): \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
- *       1. Set `lsc` to `WCR_LSC_STORE | WCR_LSC_LOAD`.
+ *    3. Otherwise (default): @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
+ *       1. Set @p lsc to @p{WCR_LSC_STORE | WCR_LSC_LOAD}.
  *       2. Leave the switch.
  * 4. Return
- *    `WCR_E | pac | lsc | ((bytes << (slot->addr & 7U)) << WCR_BAS_SHIFT)`.
- *    \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01},
- *    \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02},
- *    \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03},
- *    \llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
+ *    @p{WCR_E | pac | lsc | ((bytes << (slot->addr & 7U)) << WCR_BAS_SHIFT)}.
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01},
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02},
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03},
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
  *
  * @calls
  * None.
@@ -3468,7 +3215,7 @@ static uint64_t hw_watchpoint_control(const hw_slot_t* slot)
 }
 
 /**
- * @funcname `hw_any_used`
+ * @funcname hw_any_used
  *
  * @description
  * Tells whether any hardware breakpoint or watchpoint is set.
@@ -3476,62 +3223,54 @@ static uint64_t hw_watchpoint_control(const hw_slot_t* slot)
  * @return TRUE if one is.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_breakpoints` | `hw_slot_t[6]` | The hardware breakpoints |
- * | `hw_breakpoints_n` | `uint32_t` | The number of breakpoint registers used |
- * | `hw_watchpoints` | `hw_slot_t[4]` | The hardware watchpoints |
- * | `hw_watchpoints_n` | `uint32_t` | The number of watchpoint registers used |
+ * @table
+ * @row{hw_breakpoints, hw_slot_t[6], The hardware breakpoints}
+ * @row{hw_breakpoints_n, uint32_t, The number of breakpoint registers used}
+ * @row{hw_watchpoints, hw_slot_t[4], The hardware watchpoints}
+ * @row{hw_watchpoints_n, uint32_t, The number of watchpoint registers used}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `any` | `pok_bool_t` | Whether one is |
- * | `i` | `uint32_t` | The index of a slot |
+ * @table
+ * @row{any, pok_bool_t, Whether one is}
+ * @row{i, uint32_t, The index of a slot}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_HW_ANY_USED_01}: If a hardware breakpoint or watchpoint is
- *   set, `hw_any_used()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_ANY_USED_01}
- * - \hlrid{HLRQ_GDB_HW_ANY_USED_02}: If no hardware breakpoint or watchpoint is
- *   set, `hw_any_used()` shall return `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_HW_ANY_USED_02}
+ * - @hlrid{HLRQ_GDB_HW_ANY_USED_01}: If a hardware breakpoint or watchpoint is
+ *   set, @p hw_any_used() shall return true.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_ANY_USED_01}
+ * - @hlrid{HLRQ_GDB_HW_ANY_USED_02}: If no hardware breakpoint or watchpoint is
+ *   set, @p hw_any_used() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_HW_ANY_USED_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_HW_ANY_USED_01}: If `used` is true for one of the first
- *   `hw_breakpoints_n` elements of `hw_breakpoints` or for one of the first
- *   `hw_watchpoints_n` elements of `hw_watchpoints`, `hw_any_used()` shall
+ * - @llrid{LLRQ_GDB_HW_ANY_USED_01}: If @p used is true for one of the first
+ *   @p hw_breakpoints_n elements of @p hw_breakpoints or for one of the first
+ *   @p hw_watchpoints_n elements of @p hw_watchpoints, @p hw_any_used() shall
  *   return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_ANY_USED_01}
- * - \llrid{LLRQ_GDB_HW_ANY_USED_02}: If `used` is false for all of the first
- *   `hw_breakpoints_n` elements of `hw_breakpoints` and all of the first
- *   `hw_watchpoints_n` elements of `hw_watchpoints`, `hw_any_used()` shall
- *   return `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_HW_ANY_USED_02}
+ *   @traced_from{HLRQ_GDB_HW_ANY_USED_01}
+ * - @llrid{LLRQ_GDB_HW_ANY_USED_02}: If @p used is false for all of the first
+ *   @p hw_breakpoints_n elements of @p hw_breakpoints and all of the first
+ *   @p hw_watchpoints_n elements of @p hw_watchpoints, @p hw_any_used() shall
+ *   return @p{FALSE}.
+ *   @traced_from{HLRQ_GDB_HW_ANY_USED_02}
  *
  * @design
- * 1. Set `any` to `FALSE`. \llrref{LLRQ_GDB_HW_ANY_USED_01},
- *    \llrref{LLRQ_GDB_HW_ANY_USED_02}
- * 2. Set `i` to `0U`; then while `i` is less than `hw_breakpoints_n`, repeat
- *    (after each pass: increment `i`): \llrref{LLRQ_GDB_HW_ANY_USED_01},
- *    \llrref{LLRQ_GDB_HW_ANY_USED_02}
- *    1. Set `any` to `any || hw_breakpoints[i].used`.
- * 3. Set `i` to `0U`; then while `i` is less than `hw_watchpoints_n`, repeat
- *    (after each pass: increment `i`): \llrref{LLRQ_GDB_HW_ANY_USED_01},
- *    \llrref{LLRQ_GDB_HW_ANY_USED_02}
- *    1. Set `any` to `any || hw_watchpoints[i].used`.
- * 4. Return `any`. \llrref{LLRQ_GDB_HW_ANY_USED_01},
- *    \llrref{LLRQ_GDB_HW_ANY_USED_02}
+ * 1. Set @p any to @p{FALSE}. @llrref{LLRQ_GDB_HW_ANY_USED_01},
+ *    @llrref{LLRQ_GDB_HW_ANY_USED_02}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p hw_breakpoints_n,
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_GDB_HW_ANY_USED_01}, @llrref{LLRQ_GDB_HW_ANY_USED_02}
+ *    1. Set @p any to @p{any || hw_breakpoints[i].used}.
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p hw_watchpoints_n,
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_GDB_HW_ANY_USED_01}, @llrref{LLRQ_GDB_HW_ANY_USED_02}
+ *    1. Set @p any to @p{any || hw_watchpoints[i].used}.
+ * 4. Return @p any. @llrref{LLRQ_GDB_HW_ANY_USED_01},
+ *    @llrref{LLRQ_GDB_HW_ANY_USED_02}
  *
  * @calls
  * None.
@@ -3554,7 +3293,7 @@ static pok_bool_t hw_any_used(void)
 }
 
 /**
- * @funcname `ja_gdb_hw_program`
+ * @funcname ja_gdb_hw_program
  *
  * @description
  * Writes the debug registers for a space: the breakpoints and watchpoints of
@@ -3562,144 +3301,134 @@ static pok_bool_t hw_any_used(void)
  * enabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space_id` | `jet_space_id` | [in] The space. |
+ * @table
+ * @row{space_id, jet_space_id, [in] The space.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_breakpoints` | `hw_slot_t[6]` | The hardware breakpoints |
- * | `hw_breakpoints_n` | `uint32_t` | The number of breakpoint registers used |
- * | `hw_watchpoints` | `hw_slot_t[4]` | The hardware watchpoints |
- * | `hw_watchpoints_n` | `uint32_t` | The number of watchpoint registers used |
+ * @table
+ * @row{hw_breakpoints, hw_slot_t[6], The hardware breakpoints}
+ * @row{hw_breakpoints_n, uint32_t, The number of breakpoint registers used}
+ * @row{hw_watchpoints, hw_slot_t[4], The hardware watchpoints}
+ * @row{hw_watchpoints_n, uint32_t, The number of watchpoint registers used}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `enabled` | `pok_bool_t` | Whether some register is enabled now |
- * | `hw_enabled` | `static pok_bool_t` | Whether some debug register is enabled |
- * | `i` | `uint32_t` | The index of a slot |
- * | `on` | `pok_bool_t` | Whether it is enabled |
- * | `slot` | `const hw_slot_t *` | The slot |
- * | `was_masked` | `pok_bool_t` | Whether debug exceptions were masked |
+ * @table
+ * @row{enabled, pok_bool_t, Whether some register is enabled now}
+ * @row{hw_enabled, static pok_bool_t, Whether some debug register is enabled}
+ * @row{i, uint32_t, The index of a slot}
+ * @row{on, pok_bool_t, Whether it is enabled}
+ * @row{slot, const hw_slot_t *, The slot}
+ * @row{was_masked, pok_bool_t, Whether debug exceptions were masked}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}: `ja_gdb_hw_program()` shall put into
- *   the debug registers the breakpoints and watchpoints of the kernel and of a
- *   space only, and enable the debug exceptions only if one is in effect.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_01}
- *   - \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02}
- *   - \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03}
- *   - \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04}
- *   - \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
- *   - \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
+ * - @hlrid{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}: @p ja_gdb_hw_program() shall put
+ *   into the debug registers the breakpoints and watchpoints of the kernel and
+ *   of a space only, and enable the debug exceptions only if one is in effect.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_JA_GDB_HW_PROGRAM_01, LLRQ_GDB_JA_GDB_HW_PROGRAM_02,
+ *     LLRQ_GDB_JA_GDB_HW_PROGRAM_03, LLRQ_GDB_JA_GDB_HW_PROGRAM_04,
+ *     LLRQ_GDB_JA_GDB_HW_PROGRAM_05, LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
  *
  * @llr
- * - \llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_01}: If `hw_enabled` is false and
- *   `hw_any_used()` returns false, `ja_gdb_hw_program()` shall return without
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_01}: If @p hw_enabled is false and
+ *   @p hw_any_used() returns false, @p ja_gdb_hw_program() shall return without
  *   writing a register.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
- * - \llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_02}: If `hw_enabled` is true or
- *   `hw_any_used()` returns true, `ja_gdb_hw_program()` shall call
- *   `cpu_debug_mask()` and then `hw_breakpoint_write()` with `i`, `addr` of
- *   `hw_breakpoints[i]` and its control for each `i` less than
- *   `hw_breakpoints_n`, and `hw_watchpoint_write()` with `i`, `addr` of
- *   `hw_watchpoints[i]` with its low 3 bits cleared and its control for each
- *   `i` less than `hw_watchpoints_n`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
- * - \llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_03}: `ja_gdb_hw_program()` shall take as
- *   the control of a slot the result of `hw_breakpoint_control()` or
- *   `hw_watchpoint_control()` for the slot if `hw_slot_enabled()` returns true
- *   for the slot and `space_id`, and 0 if it returns false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
- * - \llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_04}: If `hw_slot_enabled()` returned true
- *   for at least one slot, `ja_gdb_hw_program()` shall then call
- *   `cpu_mdscr_set()` once with `MDSCR_MDE`, call `isb()` and set `hw_enabled`
- *   to true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
- * - \llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}: If `hw_slot_enabled()` returned
- *   false for every slot, `ja_gdb_hw_program()` shall then call
- *   `cpu_mdscr_clear()` once with `MDSCR_MDE`, call `isb()` and set
- *   `hw_enabled` to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
- * - \llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}: If and only if `cpu_debug_masked()`
- *   returned false before the call of `cpu_debug_mask()`, `ja_gdb_hw_program()`
- *   shall call `cpu_debug_unmask()` at the end.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
+ *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_02}: If @p hw_enabled is true or
+ *   @p hw_any_used() returns true, @p ja_gdb_hw_program() shall call
+ *   @p cpu_debug_mask() and then @p hw_breakpoint_write() with @p i, @p addr of
+ *   @p{hw_breakpoints[i]} and its control for each @p i less than
+ *   @p hw_breakpoints_n, and @p hw_watchpoint_write() with @p i, @p addr of
+ *   @p{hw_watchpoints[i]} with its low 3 bits cleared and its control for each
+ *   @p i less than @p hw_watchpoints_n.
+ *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_03}: @p ja_gdb_hw_program() shall take as
+ *   the control of a slot the result of @p hw_breakpoint_control() or
+ *   @p hw_watchpoint_control() for the slot if @p hw_slot_enabled() returns
+ *   true for the slot and @p space_id, and 0 if it returns false.
+ *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_04}: If @p hw_slot_enabled() returned
+ *   true for at least one slot, @p ja_gdb_hw_program() shall then call
+ *   @p cpu_mdscr_set() once with @p{MDSCR_MDE}, call @p isb() and set
+ *   @p hw_enabled to true.
+ *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}: If @p hw_slot_enabled() returned
+ *   false for every slot, @p ja_gdb_hw_program() shall then call
+ *   @p cpu_mdscr_clear() once with @p{MDSCR_MDE}, call @p isb() and set
+ *   @p hw_enabled to false.
+ *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}: If and only if @p cpu_debug_masked()
+ *   returned false before the call of @p cpu_debug_mask(),
+ *   @p ja_gdb_hw_program() shall call @p cpu_debug_unmask() at the end.
+ *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
  *
  * @design
- * 1. If `hw_enabled` is true or `hw_any_used()` is true:
- *    \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_01},
- *    \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
- *    \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
- *    \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *    \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05},
- *    \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
- *    1. Call `cpu_debug_masked()`, and store the result in `was_masked`.
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
- *    2. Set `enabled` to `FALSE`. \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
- *    3. Call `cpu_debug_mask()`. \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02}
- *    4. Set `i` to `0U`; then while `i` is less than `hw_breakpoints_n`, repeat
- *       (after each pass: increment `i`):
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
- *       1. Set `slot` to the address of `hw_breakpoints[i]`.
- *       2. Call `hw_slot_enabled()` with the arguments `slot` and `space_id`,
- *          and store the result in `on`.
- *       3. Call `hw_breakpoint_write()` with the arguments `i`, `slot->addr`
- *          and `hw_breakpoint_control(slot)` if `on` is true, otherwise `0U`.
- *       4. Set `enabled` to `enabled || on`.
- *    5. Set `i` to `0U`; then while `i` is less than `hw_watchpoints_n`, repeat
- *       (after each pass: increment `i`):
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
- *       1. Set `slot` to the address of `hw_watchpoints[i]`.
- *       2. Call `hw_slot_enabled()` with the arguments `slot` and `space_id`,
- *          and store the result in `on`.
- *       3. Call `hw_watchpoint_write()` with the arguments `i`,
- *          `slot->addr & ~(uint64_t)7U` and `hw_watchpoint_control(slot)` if
- *          `on` is true, otherwise `0U`.
- *       4. Set `enabled` to `enabled || on`.
- *    6. If `enabled` is true: \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04}
- *       1. Call `cpu_mdscr_set()` with the argument `MDSCR_MDE`.
- *    7. Otherwise: \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
- *       1. Call `cpu_mdscr_clear()` with the argument `MDSCR_MDE`.
- *    8. Call `isb()`. \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
- *    9. Set `hw_enabled` to `enabled`. \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *       \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
- *    10. If `was_masked` is false: \llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
- *        1. Call `cpu_debug_unmask()`.
+ * 1. If @p hw_enabled is true or @p hw_any_used() is true:
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_01},
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05},
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
+ *    1. Call @p cpu_debug_masked(), and store the result in @p was_masked.
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
+ *    2. Set @p enabled to @p{FALSE}. @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *    3. Call @p cpu_debug_mask(). @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02}
+ *    4. Set @p i to @p{0U}; then while @p i is less than @p hw_breakpoints_n,
+ *       repeat (after each pass: increment @p i):
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *       1. Set @p slot to the address of @p{hw_breakpoints[i]}.
+ *       2. Call @p hw_slot_enabled() with the arguments @p slot and
+ *          @p space_id, and store the result in @p on.
+ *       3. Call @p hw_breakpoint_write() with the arguments @p i,
+ *          @p{slot->addr} and @p{hw_breakpoint_control(slot)} if @p on is true,
+ *          otherwise @p{0U}.
+ *       4. Set @p enabled to @p{enabled || on}.
+ *    5. Set @p i to @p{0U}; then while @p i is less than @p hw_watchpoints_n,
+ *       repeat (after each pass: increment @p i):
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *       1. Set @p slot to the address of @p{hw_watchpoints[i]}.
+ *       2. Call @p hw_slot_enabled() with the arguments @p slot and
+ *          @p space_id, and store the result in @p on.
+ *       3. Call @p hw_watchpoint_write() with the arguments @p i,
+ *          @p{slot->addr & ~(uint64_t)7U} and @p{hw_watchpoint_control(slot)}
+ *          if @p on is true, otherwise @p{0U}.
+ *       4. Set @p enabled to @p{enabled || on}.
+ *    6. If @p enabled is true: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04}
+ *       1. Call @p cpu_mdscr_set() with the argument @p{MDSCR_MDE}.
+ *    7. Otherwise: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *       1. Call @p cpu_mdscr_clear() with the argument @p{MDSCR_MDE}.
+ *    8. Call @p isb(). @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *    9. Set @p hw_enabled to @p enabled.
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *    10. If @p was_masked is false: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
+ *        1. Call @p cpu_debug_unmask().
  *
  * @calls
- * - `hw_any_used()`
- * - `cpu_debug_masked()`
- * - `cpu_debug_mask()`
- * - `hw_slot_enabled()`
- * - `hw_breakpoint_write()`
- * - `hw_breakpoint_control()`
- * - `hw_watchpoint_write()`
- * - `hw_watchpoint_control()`
- * - `cpu_mdscr_set()`
- * - `cpu_mdscr_clear()`
- * - `isb()`
- * - `cpu_debug_unmask()`
+ * - hw_any_used()
+ * - cpu_debug_masked()
+ * - cpu_debug_mask()
+ * - hw_slot_enabled()
+ * - hw_breakpoint_write()
+ * - hw_breakpoint_control()
+ * - hw_watchpoint_write()
+ * - hw_watchpoint_control()
+ * - cpu_mdscr_set()
+ * - cpu_mdscr_clear()
+ * - isb()
+ * - cpu_debug_unmask()
  */
 void ja_gdb_hw_program(jet_space_id space_id)
 {
@@ -3748,7 +3477,7 @@ void ja_gdb_hw_program(jet_space_id space_id)
 }
 
 /**
- * @funcname `ja_gdb_hw_enter`
+ * @funcname ja_gdb_hw_enter
  *
  * @description
  * Called when the GDB server starts: nothing to do, it runs with debug
@@ -3761,23 +3490,19 @@ void ja_gdb_hw_program(jet_space_id space_id)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}: `ja_gdb_hw_enter()` shall leave
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}: @p ja_gdb_hw_enter() shall leave
  *   the debug registers as they are when the GDB server runs, which it does
  *   with debug exceptions masked.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}: `ja_gdb_hw_enter()` shall return
- *   without reading or writing a register.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}: @p ja_gdb_hw_enter() shall
+ *   return without reading or writing a register.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}
  *
  * @design
- * 1. Do nothing. \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}
+ * 1. Do nothing. @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_ENTER_01}
  *
  * @calls
  * None.
@@ -3788,7 +3513,7 @@ void ja_gdb_hw_enter(void)
 }
 
 /**
- * @funcname `ja_gdb_hw_leave`
+ * @funcname ja_gdb_hw_leave
  *
  * @description
  * Writes the debug registers for the current space when the system resumes.
@@ -3800,28 +3525,24 @@ void ja_gdb_hw_enter(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}: `ja_gdb_hw_leave()` shall put
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}: @p ja_gdb_hw_leave() shall put
  *   the breakpoints and watchpoints of the current space into the debug
  *   registers when the module resumes.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}: `ja_gdb_hw_leave()` shall call
- *   `ja_gdb_hw_program()` once with the result of `ja_space_get_current()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}: @p ja_gdb_hw_leave() shall call
+ *   @p ja_gdb_hw_program() once with the result of @p ja_space_get_current().
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}
  *
  * @design
- * 1. Call `ja_gdb_hw_program()` with the argument `ja_space_get_current()`.
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}
+ * 1. Call @p ja_gdb_hw_program() with the argument @p ja_space_get_current().
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_HW_LEAVE_01}
  *
  * @calls
- * - `ja_gdb_hw_program()`
- * - `ja_space_get_current()`
+ * - ja_gdb_hw_program()
+ * - ja_space_get_current()
  */
 void ja_gdb_hw_leave(void)
 {
@@ -3829,15 +3550,15 @@ void ja_gdb_hw_leave(void)
 }
 
 /**
- * @funcname `hw_stop_reason`
+ * @funcname hw_stop_reason
  *
  * @description
  * Returns the stop reason of a hardware breakpoint or watchpoint type.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `type` | `ja_gdb_hw_type_e` | [in] The type. |
+ * @table
+ * @row{type, ja_gdb_hw_type_e, [in] The type.}
+ * @endtable
  *
  * @return The stop reason.
  *
@@ -3845,72 +3566,58 @@ void ja_gdb_hw_leave(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `reason` | `jet_gdb_stop_reason_e` | The stop reason |
+ * @table
+ * @row{reason, jet_gdb_stop_reason_e, The stop reason}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_01}: If `type` is an instruction
- *   breakpoint, `hw_stop_reason()` shall return `JET_GDB_STOP_HW_BREAKPOINT`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
- * - \hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_02}: If `type` is a write watchpoint,
- *   `hw_stop_reason()` shall return `JET_GDB_STOP_WATCH`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
- * - \hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_03}: If `type` is a read watchpoint,
- *   `hw_stop_reason()` shall return `JET_GDB_STOP_RWATCH`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
- * - \hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_04}: If `type` is an access
- *   watchpoint, `hw_stop_reason()` shall return `JET_GDB_STOP_AWATCH`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
+ * - @hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_01}: If @p type is an instruction
+ *   breakpoint, @p hw_stop_reason() shall return
+ *   @p{JET_GDB_STOP_HW_BREAKPOINT}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
+ * - @hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_02}: If @p type is a write watchpoint,
+ *   @p hw_stop_reason() shall return @p{JET_GDB_STOP_WATCH}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
+ * - @hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_03}: If @p type is a read watchpoint,
+ *   @p hw_stop_reason() shall return @p{JET_GDB_STOP_RWATCH}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
+ * - @hlrid{HLRQ_GDB_ARM64_HW_STOP_REASON_04}: If @p type is an access
+ *   watchpoint, @p hw_stop_reason() shall return @p{JET_GDB_STOP_AWATCH}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_HW_STOP_REASON_01}: If `type` is `JA_GDB_HW_EXEC`,
- *   `JA_GDB_HW_WRITE` or `JA_GDB_HW_READ`, `hw_stop_reason()` shall return
- *   `JET_GDB_STOP_HW_BREAKPOINT`, `JET_GDB_STOP_WATCH` or
- *   `JET_GDB_STOP_RWATCH`, in this order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_STOP_REASON_01}
- *   - \hlrref{HLRQ_GDB_ARM64_HW_STOP_REASON_02}
- *   - \hlrref{HLRQ_GDB_ARM64_HW_STOP_REASON_03}
- * - \llrid{LLRQ_GDB_ARM64_HW_STOP_REASON_02}: If `type` is none of
- *   `JA_GDB_HW_EXEC`, `JA_GDB_HW_WRITE` and `JA_GDB_HW_READ`,
- *   `hw_stop_reason()` shall return `JET_GDB_STOP_AWATCH`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_HW_STOP_REASON_04}
+ * - @llrid{LLRQ_GDB_ARM64_HW_STOP_REASON_01}: If @p type is @p{JA_GDB_HW_EXEC},
+ *   @p{JA_GDB_HW_WRITE} or @p{JA_GDB_HW_READ}, @p hw_stop_reason() shall return
+ *   @p{JET_GDB_STOP_HW_BREAKPOINT}, @p{JET_GDB_STOP_WATCH} or
+ *   @p{JET_GDB_STOP_RWATCH}, in this order.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_STOP_REASON_01,
+ *     HLRQ_GDB_ARM64_HW_STOP_REASON_02, HLRQ_GDB_ARM64_HW_STOP_REASON_03}
+ * - @llrid{LLRQ_GDB_ARM64_HW_STOP_REASON_02}: If @p type is none of
+ *   @p{JA_GDB_HW_EXEC}, @p{JA_GDB_HW_WRITE} and @p{JA_GDB_HW_READ},
+ *   @p hw_stop_reason() shall return @p{JET_GDB_STOP_AWATCH}.
+ *   @traced_from{HLRQ_GDB_ARM64_HW_STOP_REASON_04}
  *
  * @design
- * 1. Depending on `type`: \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01},
- *    \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
- *    1. Case `JA_GDB_HW_EXEC`: \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
- *       1. Set `reason` to `JET_GDB_STOP_HW_BREAKPOINT`.
+ * 1. Depending on @p{type}: @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01},
+ *    @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
+ *    1. Case @p{JA_GDB_HW_EXEC}: @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
+ *       1. Set @p reason to @p{JET_GDB_STOP_HW_BREAKPOINT}.
  *       2. Leave the switch.
- *    2. Case `JA_GDB_HW_WRITE`: \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
- *       1. Set `reason` to `JET_GDB_STOP_WATCH`.
+ *    2. Case @p{JA_GDB_HW_WRITE}: @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
+ *       1. Set @p reason to @p{JET_GDB_STOP_WATCH}.
  *       2. Leave the switch.
- *    3. Case `JA_GDB_HW_READ`: \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
- *       1. Set `reason` to `JET_GDB_STOP_RWATCH`.
+ *    3. Case @p{JA_GDB_HW_READ}: @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01}
+ *       1. Set @p reason to @p{JET_GDB_STOP_RWATCH}.
  *       2. Leave the switch.
- *    4. Otherwise (default): \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
- *       1. Set `reason` to `JET_GDB_STOP_AWATCH`.
+ *    4. Otherwise (default): @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
+ *       1. Set @p reason to @p{JET_GDB_STOP_AWATCH}.
  *       2. Leave the switch.
- * 2. Return `reason`. \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01},
- *    \llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
+ * 2. Return @p reason. @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_01},
+ *    @llrref{LLRQ_GDB_ARM64_HW_STOP_REASON_02}
  *
  * @calls
  * None.
@@ -3931,7 +3638,7 @@ static jet_gdb_stop_reason_e hw_stop_reason(ja_gdb_hw_type_e type)
 }
 
 /**
- * @funcname `pok_trap_addr`
+ * @funcname pok_trap_addr
  *
  * @description
  * Returns the address of pok_trap() (the brk of a GDB request).
@@ -3945,22 +3652,18 @@ static jet_gdb_stop_reason_e hw_stop_reason(ja_gdb_hw_type_e type)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_POK_TRAP_ADDR_01}: `pok_trap_addr()` shall give the
+ * - @hlrid{HLRQ_GDB_ARM64_POK_TRAP_ADDR_01}: @p pok_trap_addr() shall give the
  *   address of the trap by which the GDB partition asks to stop the module.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_POK_TRAP_ADDR_01}
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_ARM64_POK_TRAP_ADDR_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_POK_TRAP_ADDR_01}: `pok_trap_addr()` shall return the
- *   address of `pok_trap()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_POK_TRAP_ADDR_01}
+ * - @llrid{LLRQ_GDB_ARM64_POK_TRAP_ADDR_01}: @p pok_trap_addr() shall return
+ *   the address of @p pok_trap().
+ *   @traced_from{HLRQ_GDB_ARM64_POK_TRAP_ADDR_01}
  *
  * @design
- * 1. Return `(uintptr_t)&pok_trap`. \llrref{LLRQ_GDB_ARM64_POK_TRAP_ADDR_01}
+ * 1. Return @p{(uintptr_t)&pok_trap}. @llrref{LLRQ_GDB_ARM64_POK_TRAP_ADDR_01}
  *
  * @calls
  * None.
@@ -3975,15 +3678,15 @@ static uintptr_t pok_trap_addr(void)
 }
 
 /**
- * @funcname `trap_space`
+ * @funcname trap_space
  *
  * @description
  * Returns the space of the code that trapped.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `from_user` | `pok_bool_t` | [in] Whether it was user code. |
+ * @table
+ * @row{from_user, pok_bool_t, [in] Whether it was user code.}
+ * @endtable
  *
  * @return The current space, or 0 for the kernel.
  *
@@ -3994,33 +3697,27 @@ static uintptr_t pok_trap_addr(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_TRAP_SPACE_01}: `trap_space()` shall give the memory
+ * - @hlrid{HLRQ_GDB_ARM64_TRAP_SPACE_01}: @p trap_space() shall give the memory
  *   space of the code that trapped: the current space for user code and 0 for
  *   the kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_TRAP_SPACE_01}
- *   - \llrref{LLRQ_GDB_ARM64_TRAP_SPACE_02}
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_TRAP_SPACE_01, LLRQ_GDB_ARM64_TRAP_SPACE_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_TRAP_SPACE_01}: If `from_user` is true,
- *   `trap_space()` shall return the result of `ja_space_get_current()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_TRAP_SPACE_01}
- * - \llrid{LLRQ_GDB_ARM64_TRAP_SPACE_02}: If `from_user` is false,
- *   `trap_space()` shall return 0 without calling `ja_space_get_current()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_TRAP_SPACE_01}
+ * - @llrid{LLRQ_GDB_ARM64_TRAP_SPACE_01}: If @p from_user is true,
+ *   @p trap_space() shall return the result of @p ja_space_get_current().
+ *   @traced_from{HLRQ_GDB_ARM64_TRAP_SPACE_01}
+ * - @llrid{LLRQ_GDB_ARM64_TRAP_SPACE_02}: If @p from_user is false,
+ *   @p trap_space() shall return 0 without calling @p ja_space_get_current().
+ *   @traced_from{HLRQ_GDB_ARM64_TRAP_SPACE_01}
  *
  * @design
- * 1. Return `ja_space_get_current()` if `from_user` is true, otherwise `0U`.
- *    \llrref{LLRQ_GDB_ARM64_TRAP_SPACE_01},
- *    \llrref{LLRQ_GDB_ARM64_TRAP_SPACE_02}
+ * 1. Return @p ja_space_get_current() if @p from_user is true, otherwise
+ *    @p{0U}. @llrref{LLRQ_GDB_ARM64_TRAP_SPACE_01},
+ *    @llrref{LLRQ_GDB_ARM64_TRAP_SPACE_02}
  *
  * @calls
- * - `ja_space_get_current()`
+ * - ja_space_get_current()
  */
 static jet_space_id trap_space(pok_bool_t from_user)
 {
@@ -4028,7 +3725,7 @@ static jet_space_id trap_space(pok_bool_t from_user)
 }
 
 /**
- * @funcname `brk_trap`
+ * @funcname brk_trap
  *
  * @description
  * Handles the breakpoint instruction (ELR is at it): a request of the GDB
@@ -4036,10 +3733,10 @@ static jet_space_id trap_space(pok_bool_t from_user)
  * (GDB goes on after it, as on x86).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
- * | `from_user` | `pok_bool_t` | [in] Whether it came from user space. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @row{from_user, pok_bool_t, [in] Whether it came from user space.}
+ * @endtable
  *
  * @return TRUE if GDB handled it.
  *
@@ -4047,84 +3744,76 @@ static jet_space_id trap_space(pok_bool_t from_user)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `handled` | `pok_bool_t` | Whether GDB handled it |
- * | `pc` | `uintptr_t` | The address of the brk |
+ * @table
+ * @row{handled, pok_bool_t, Whether GDB handled it}
+ * @row{pc, uintptr_t, The address of the brk}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_BRK_TRAP_01}: `brk_trap()` shall handle the breakpoint
+ * - @hlrid{HLRQ_GDB_BRK_TRAP_01}: @p brk_trap() shall handle the breakpoint
  *   instruction: a request of the GDB partition, a software breakpoint of the
  *   debugger, or a breakpoint of the program itself (the debugger going on
  *   after it); and tell whether the debugger handled it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_BRK_TRAP_01}
- *   - \llrref{LLRQ_GDB_BRK_TRAP_02}
- *   - \llrref{LLRQ_GDB_BRK_TRAP_03}
- *   - \llrref{LLRQ_GDB_BRK_TRAP_04}
+ *   @traced_from{SRQ_JET_DBG_014, SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_BRK_TRAP_01, LLRQ_GDB_BRK_TRAP_02,
+ *     LLRQ_GDB_BRK_TRAP_03, LLRQ_GDB_BRK_TRAP_04}
  *
  * @llr
- * - \llrid{LLRQ_GDB_BRK_TRAP_01}: If `from_user` is false and the address of
- *   the trap (`elr` of `frame`) is the result of `pok_trap_addr()`,
- *   `brk_trap()` shall add `JA_GDB_BREAKPOINT_SIZE` to `elr` of `frame` and
- *   return the result of `jet_gdb_trap()` for `frame`, `JET_GDB_STOP_REQUEST`
- *   and the address of the trap.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_BRK_TRAP_01}
- * - \llrid{LLRQ_GDB_BRK_TRAP_02}: If `from_user` is true or the address of the
- *   trap is not the result of `pok_trap_addr()`, and `jet_gdb_is_breakpoint()`
- *   returns true for the result of `trap_space()` for `from_user` and the
- *   address of the trap, `brk_trap()` shall return the result of
- *   `jet_gdb_trap()` for `frame`, `JET_GDB_STOP_SW_BREAKPOINT` and the address
- *   of the trap, leaving `elr` of `frame` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_BRK_TRAP_01}
- * - \llrid{LLRQ_GDB_BRK_TRAP_03}: If `from_user` is true or the address of the
- *   trap is not the result of `pok_trap_addr()`, and `jet_gdb_is_breakpoint()`
- *   returns false for the result of `trap_space()` for `from_user` and the
- *   address of the trap, `brk_trap()` shall add `JA_GDB_BREAKPOINT_SIZE` to
- *   `elr` of `frame` and return the result of `jet_gdb_trap()` for `frame`,
- *   `JET_GDB_STOP_TRAP` and the address of the trap.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_BRK_TRAP_01}
- * - \llrid{LLRQ_GDB_BRK_TRAP_04}: If and only if that `jet_gdb_trap()` for
- *   `JET_GDB_STOP_TRAP` returns false, `brk_trap()` shall set `elr` of `frame`
- *   back to the address of the trap.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_BRK_TRAP_01}
+ * - @llrid{LLRQ_GDB_BRK_TRAP_01}: If @p from_user is false and the address of
+ *   the trap (@p elr of @p frame) is the result of @p pok_trap_addr(),
+ *   @p brk_trap() shall add @p{JA_GDB_BREAKPOINT_SIZE} to @p elr of @p frame
+ *   and return the result of @p jet_gdb_trap() for @p frame,
+ *   @p{JET_GDB_STOP_REQUEST} and the address of the trap.
+ *   @traced_from{HLRQ_GDB_BRK_TRAP_01}
+ * - @llrid{LLRQ_GDB_BRK_TRAP_02}: If @p from_user is true or the address of the
+ *   trap is not the result of @p pok_trap_addr(), and
+ *   @p jet_gdb_is_breakpoint() returns true for the result of @p trap_space()
+ *   for @p from_user and the address of the trap, @p brk_trap() shall return
+ *   the result of @p jet_gdb_trap() for @p frame,
+ *   @p{JET_GDB_STOP_SW_BREAKPOINT} and the address of the trap, leaving @p elr
+ *   of @p frame as it is.
+ *   @traced_from{HLRQ_GDB_BRK_TRAP_01}
+ * - @llrid{LLRQ_GDB_BRK_TRAP_03}: If @p from_user is true or the address of the
+ *   trap is not the result of @p pok_trap_addr(), and
+ *   @p jet_gdb_is_breakpoint() returns false for the result of @p trap_space()
+ *   for @p from_user and the address of the trap, @p brk_trap() shall add
+ *   @p{JA_GDB_BREAKPOINT_SIZE} to @p elr of @p frame and return the result of
+ *   @p jet_gdb_trap() for @p frame, @p{JET_GDB_STOP_TRAP} and the address of
+ *   the trap.
+ *   @traced_from{HLRQ_GDB_BRK_TRAP_01}
+ * - @llrid{LLRQ_GDB_BRK_TRAP_04}: If and only if that @p jet_gdb_trap() for
+ *   @p{JET_GDB_STOP_TRAP} returns false, @p brk_trap() shall set @p elr of
+ *   @p frame back to the address of the trap.
+ *   @traced_from{HLRQ_GDB_BRK_TRAP_01}
  *
  * @design
- * 1. Set `pc` to `frame->elr`. \llrref{LLRQ_GDB_BRK_TRAP_01},
- *    \llrref{LLRQ_GDB_BRK_TRAP_02}, \llrref{LLRQ_GDB_BRK_TRAP_03},
- *    \llrref{LLRQ_GDB_BRK_TRAP_04}
- * 2. If `from_user` is false and `pc` is equal to `pok_trap_addr()`:
- *    \llrref{LLRQ_GDB_BRK_TRAP_01}
- *    1. Set `frame->elr` to `pc + JA_GDB_BREAKPOINT_SIZE`.
- *    2. Call `jet_gdb_trap()` with the arguments `frame`,
- *       `JET_GDB_STOP_REQUEST` and `pc`, and store the result in `handled`.
- * 3. Otherwise, if `jet_gdb_is_breakpoint(trap_space(from_user), pc)` is true:
- *    \llrref{LLRQ_GDB_BRK_TRAP_02}
- *    1. Call `jet_gdb_trap()` with the arguments `frame`,
- *       `JET_GDB_STOP_SW_BREAKPOINT` and `pc`, and store the result in
- *       `handled`.
- * 4. Otherwise: \llrref{LLRQ_GDB_BRK_TRAP_03}, \llrref{LLRQ_GDB_BRK_TRAP_04}
- *    1. Set `frame->elr` to `pc + JA_GDB_BREAKPOINT_SIZE`.
- *    2. Call `jet_gdb_trap()` with the arguments `frame`, `JET_GDB_STOP_TRAP`
- *       and `pc`, and store the result in `handled`.
- *    3. If `handled` is false: \llrref{LLRQ_GDB_BRK_TRAP_04}
- *       1. Set `frame->elr` to `pc`.
- * 5. Return `handled`. \llrref{LLRQ_GDB_BRK_TRAP_01},
- *    \llrref{LLRQ_GDB_BRK_TRAP_02}, \llrref{LLRQ_GDB_BRK_TRAP_03}
+ * 1. Set @p pc to @p{frame->elr}. @llrref{LLRQ_GDB_BRK_TRAP_01},
+ *    @llrref{LLRQ_GDB_BRK_TRAP_02}, @llrref{LLRQ_GDB_BRK_TRAP_03},
+ *    @llrref{LLRQ_GDB_BRK_TRAP_04}
+ * 2. If @p from_user is false and @p pc is equal to @p pok_trap_addr():
+ *    @llrref{LLRQ_GDB_BRK_TRAP_01}
+ *    1. Set @p{frame->elr} to @p{pc + JA_GDB_BREAKPOINT_SIZE}.
+ *    2. Call @p jet_gdb_trap() with the arguments @p frame,
+ *       @p{JET_GDB_STOP_REQUEST} and @p pc, and store the result in @p handled.
+ * 3. Otherwise, if @p{jet_gdb_is_breakpoint(trap_space(from_user), pc)} is
+ *    true: @llrref{LLRQ_GDB_BRK_TRAP_02}
+ *    1. Call @p jet_gdb_trap() with the arguments @p frame,
+ *       @p{JET_GDB_STOP_SW_BREAKPOINT} and @p pc, and store the result in
+ *       @p handled.
+ * 4. Otherwise: @llrref{LLRQ_GDB_BRK_TRAP_03}, @llrref{LLRQ_GDB_BRK_TRAP_04}
+ *    1. Set @p{frame->elr} to @p{pc + JA_GDB_BREAKPOINT_SIZE}.
+ *    2. Call @p jet_gdb_trap() with the arguments @p frame,
+ *       @p{JET_GDB_STOP_TRAP} and @p pc, and store the result in @p handled.
+ *    3. If @p handled is false: @llrref{LLRQ_GDB_BRK_TRAP_04}
+ *       1. Set @p{frame->elr} to @p pc.
+ * 5. Return @p handled. @llrref{LLRQ_GDB_BRK_TRAP_01},
+ *    @llrref{LLRQ_GDB_BRK_TRAP_02}, @llrref{LLRQ_GDB_BRK_TRAP_03}
  *
  * @calls
- * - `pok_trap_addr()`
- * - `jet_gdb_trap()`
- * - `jet_gdb_is_breakpoint()`
- * - `trap_space()`
+ * - pok_trap_addr()
+ * - jet_gdb_trap()
+ * - jet_gdb_is_breakpoint()
+ * - trap_space()
  */
 static pok_bool_t brk_trap(interrupt_frame* frame, pok_bool_t from_user)
 {
@@ -4156,51 +3845,48 @@ static pok_bool_t brk_trap(interrupt_frame* frame, pok_bool_t from_user)
 }
 
 /**
- * @funcname `step_trap`
+ * @funcname step_trap
  *
  * @description
  * Handles the software step exception: the step is done.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @endtable
  *
  * @return TRUE if GDB handled it.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `step_state` | `gdb_step_state_e` | The state of the single step |
+ * @table
+ * @row{step_state, gdb_step_state_e, The state of the single step}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_STEP_TRAP_01}: `step_trap()` shall end a single step at its
- *   exception and stop the module.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_STEP_TRAP_01}
+ * - @hlrid{HLRQ_GDB_STEP_TRAP_01}: @p step_trap() shall end a single step at
+ *   its exception and stop the module.
+ *   @traced_from{SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_STEP_TRAP_01}
  *
  * @llr
- * - \llrid{LLRQ_GDB_STEP_TRAP_01}: `step_trap()` shall set `step_state` to
- *   `STEP_NONE`, clear `SPSR_SS` in `spsr` of `frame`, and return the result of
- *   `jet_gdb_trap()` for `frame`, `JET_GDB_STOP_STEP` and `elr` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_STEP_TRAP_01}
+ * - @llrid{LLRQ_GDB_STEP_TRAP_01}: @p step_trap() shall set @p step_state to
+ *   @p{STEP_NONE}, clear @p{SPSR_SS} in @p spsr of @p frame, and return the
+ *   result of @p jet_gdb_trap() for @p frame, @p{JET_GDB_STOP_STEP} and @p elr
+ *   of @p frame.
+ *   @traced_from{HLRQ_GDB_STEP_TRAP_01}
  *
  * @design
- * 1. Set `step_state` to `STEP_NONE`. \llrref{LLRQ_GDB_STEP_TRAP_01}
- * 2. Keep only the bits `~SPSR_SS` of `frame->spsr`.
- *    \llrref{LLRQ_GDB_STEP_TRAP_01}
- * 3. Call `jet_gdb_trap()` with the arguments `frame`, `JET_GDB_STOP_STEP` and
- *    `frame->elr`, and return its result. \llrref{LLRQ_GDB_STEP_TRAP_01}
+ * 1. Set @p step_state to @p{STEP_NONE}. @llrref{LLRQ_GDB_STEP_TRAP_01}
+ * 2. Keep only the bits @p{~SPSR_SS} of @p{frame->spsr}.
+ *    @llrref{LLRQ_GDB_STEP_TRAP_01}
+ * 3. Call @p jet_gdb_trap() with the arguments @p frame, @p{JET_GDB_STOP_STEP}
+ *    and @p{frame->elr}, and return its result. @llrref{LLRQ_GDB_STEP_TRAP_01}
  *
  * @calls
- * - `jet_gdb_trap()`
+ * - jet_gdb_trap()
  */
 static pok_bool_t step_trap(interrupt_frame* frame)
 {
@@ -4211,106 +3897,95 @@ static pok_bool_t step_trap(interrupt_frame* frame)
 }
 
 /**
- * @funcname `breakpoint_trap`
+ * @funcname breakpoint_trap
  *
  * @description
  * Handles a hardware breakpoint (the exception comes before the instruction):
  * one of the kernel or of the partition that trapped.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
- * | `from_user` | `pok_bool_t` | [in] Whether it came from user space. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @row{from_user, pok_bool_t, [in] Whether it came from user space.}
+ * @endtable
  *
  * @return TRUE if GDB handled it.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_breakpoints` | `hw_slot_t[6]` | The hardware breakpoints |
- * | `hw_breakpoints_n` | `uint32_t` | The number of breakpoint registers used |
+ * @table
+ * @row{hw_breakpoints, hw_slot_t[6], The hardware breakpoints}
+ * @row{hw_breakpoints_n, uint32_t, The number of breakpoint registers used}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `handled` | `pok_bool_t` | Whether GDB handled it |
- * | `i` | `uint32_t` | The index of a slot |
- * | `slot` | `const hw_slot_t *` | The slot |
- * | `space_id` | `jet_space_id` | The space of the code |
+ * @table
+ * @row{handled, pok_bool_t, Whether GDB handled it}
+ * @row{i, uint32_t, The index of a slot}
+ * @row{slot, const hw_slot_t *, The slot}
+ * @row{space_id, jet_space_id, The space of the code}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}: `breakpoint_trap()` shall stop
+ * - @hlrid{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}: @p breakpoint_trap() shall stop
  *   the module at a hardware breakpoint of the kernel or of the partition that
  *   trapped.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
- *   - \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
- * - \hlrid{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}: If a hardware breakpoint of the
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01,
+ *     LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
+ * - @hlrid{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}: If a hardware breakpoint of the
  *   kernel or of the partition that trapped is at the address of the trap and
- *   the debugger handles a stop there, `breakpoint_trap()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
- * - \hlrid{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_03}: If no hardware breakpoint of the
+ *   the debugger handles a stop there, @p breakpoint_trap() shall return
+ *   @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
+ * - @hlrid{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_03}: If no hardware breakpoint of the
  *   kernel or of the partition that trapped is at the address of the trap, or
- *   the debugger handles none of the stops, `breakpoint_trap()` shall return
- *   `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
- *   - \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
+ *   the debugger handles none of the stops, @p breakpoint_trap() shall return
+ *   @p{FALSE}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01,
+ *     LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}: `breakpoint_trap()` shall call
- *   `jet_gdb_trap()` with `frame`, `JET_GDB_STOP_HW_BREAKPOINT` and `addr` for
- *   the elements of `hw_breakpoints` (the first `hw_breakpoints_n`, in their
- *   order) whose `used` is true, whose `space_id` is the result of
- *   `trap_space()` for `from_user` and whose `addr` is `elr` of `frame`, until
- *   a call returns true, and return the result of the last call.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
- *   - \hlrref{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
- *   - \hlrref{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_03}
- * - \llrid{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}: If every one of the first
- *   `hw_breakpoints_n` elements of `hw_breakpoints` has `used` false, or a
- *   `space_id` other than the result of `trap_space()`, or an `addr` other than
- *   `elr` of `frame`, `breakpoint_trap()` shall return `FALSE` without calling
- *   `jet_gdb_trap()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
- *   - \hlrref{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_03}
+ * - @llrid{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}: @p breakpoint_trap() shall call
+ *   @p jet_gdb_trap() with @p frame, @p{JET_GDB_STOP_HW_BREAKPOINT} and @p addr
+ *   for the elements of @p hw_breakpoints (the first @p hw_breakpoints_n, in
+ *   their order) whose @p used is true, whose @p space_id is the result of
+ *   @p trap_space() for @p from_user and whose @p addr is @p elr of @p frame,
+ *   until a call returns true, and return the result of the last call.
+ *   @traced_from{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_01,
+ *     HLRQ_GDB_ARM64_BREAKPOINT_TRAP_02, HLRQ_GDB_ARM64_BREAKPOINT_TRAP_03}
+ * - @llrid{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}: If every one of the first
+ *   @p hw_breakpoints_n elements of @p hw_breakpoints has @p used false, or a
+ *   @p space_id other than the result of @p trap_space(), or an @p addr other
+ *   than @p elr of @p frame, @p breakpoint_trap() shall return @p{FALSE}
+ *   without calling @p jet_gdb_trap().
+ *   @traced_from{HLRQ_GDB_ARM64_BREAKPOINT_TRAP_01,
+ *     HLRQ_GDB_ARM64_BREAKPOINT_TRAP_03}
  *
  * @design
- * 1. Call `trap_space()` with the argument `from_user`, and store the result in
- *    `space_id`. \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
- * 2. Set `handled` to `FALSE`. \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
- * 3. Set `i` to `0U`; then while `i` is less than `hw_breakpoints_n` and
- *    `handled` is false, repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
- *    1. Set `slot` to the address of `hw_breakpoints[i]`.
- *    2. If `slot->used` is true and `slot->space_id` is equal to `space_id` and
- *       `slot->addr` is equal to `frame->elr`:
- *       \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
- *       1. Call `jet_gdb_trap()` with the arguments `frame`,
- *          `JET_GDB_STOP_HW_BREAKPOINT` and `slot->addr`, and store the result
- *          in `handled`.
- * 4. Return `handled`. \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
+ * 1. Call @p trap_space() with the argument @p from_user, and store the result
+ *    in @p space_id. @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
+ * 2. Set @p handled to @p{FALSE}. @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p hw_breakpoints_n and
+ *    @p handled is false, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
+ *    1. Set @p slot to the address of @p{hw_breakpoints[i]}.
+ *    2. If @p{slot->used} is true and @p{slot->space_id} is equal to
+ *       @p space_id and @p{slot->addr} is equal to @p{frame->elr}:
+ *       @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01}
+ *       1. Call @p jet_gdb_trap() with the arguments @p frame,
+ *          @p{JET_GDB_STOP_HW_BREAKPOINT} and @p{slot->addr}, and store the
+ *          result in @p handled.
+ * 4. Return @p handled. @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_ARM64_BREAKPOINT_TRAP_02}
  *
  * @calls
- * - `trap_space()`
- * - `jet_gdb_trap()`
+ * - trap_space()
+ * - jet_gdb_trap()
  */
 static pok_bool_t breakpoint_trap(interrupt_frame* frame,
     pok_bool_t from_user)
@@ -4335,17 +4010,17 @@ static pok_bool_t breakpoint_trap(interrupt_frame* frame,
 }
 
 /**
- * @funcname `distance`
+ * @funcname distance
  *
  * @description
  * Returns the distance of an address from an area (0 if inside).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uint64_t` | [in] The address. |
- * | `start` | `uint64_t` | [in] The start of the area. |
- * | `len` | `uint64_t` | [in] Its length. |
+ * @table
+ * @row{addr, uint64_t, [in] The address.}
+ * @row{start, uint64_t, [in] The start of the area.}
+ * @row{len, uint64_t, [in] Its length.}
+ * @endtable
  *
  * @return The distance.
  *
@@ -4353,51 +4028,42 @@ static pok_bool_t breakpoint_trap(interrupt_frame* frame,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `result` | `uint64_t` | The distance |
+ * @table
+ * @row{result, uint64_t, The distance}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_DISTANCE_01}: If an address is inside an area, `distance()`
- *   shall return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_DISTANCE_03}
- * - \hlrid{HLRQ_GDB_DISTANCE_02}: If an address is outside an area,
- *   `distance()` shall return its distance from the nearest byte of the area.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_DISTANCE_01}
- *   - \llrref{LLRQ_GDB_DISTANCE_02}
+ * - @hlrid{HLRQ_GDB_DISTANCE_01}: If an address is inside an area,
+ *   @p distance() shall return 0.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_DISTANCE_03}
+ * - @hlrid{HLRQ_GDB_DISTANCE_02}: If an address is outside an area,
+ *   @p distance() shall return its distance from the nearest byte of the area.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_DISTANCE_01, LLRQ_GDB_DISTANCE_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_DISTANCE_01}: If `addr` is less than `start`, `distance()`
- *   shall return `start` minus `addr`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_DISTANCE_02}
- * - \llrid{LLRQ_GDB_DISTANCE_02}: If `addr` is not less than `start` plus
- *   `len`, `distance()` shall return `addr` minus `start` minus `len` plus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_DISTANCE_02}
- * - \llrid{LLRQ_GDB_DISTANCE_03}: If `addr` is not less than `start` and is
- *   less than `start` plus `len`, `distance()` shall return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_DISTANCE_01}
+ * - @llrid{LLRQ_GDB_DISTANCE_01}: If @p addr is less than @p{start},
+ *   @p distance() shall return @p{start} minus @p addr.
+ *   @traced_from{HLRQ_GDB_DISTANCE_02}
+ * - @llrid{LLRQ_GDB_DISTANCE_02}: If @p addr is not less than @p{start} plus
+ *   @p len, @p distance() shall return @p addr minus @p{start} minus @p len
+ *   plus 1.
+ *   @traced_from{HLRQ_GDB_DISTANCE_02}
+ * - @llrid{LLRQ_GDB_DISTANCE_03}: If @p addr is not less than @p{start} and is
+ *   less than @p{start} plus @p len, @p distance() shall return 0.
+ *   @traced_from{HLRQ_GDB_DISTANCE_01}
  *
  * @design
- * 1. Set `result` to `0U`. \llrref{LLRQ_GDB_DISTANCE_03}
- * 2. If `addr` is less than `start`: \llrref{LLRQ_GDB_DISTANCE_01}
- *    1. Set `result` to `start - addr`.
- * 3. Otherwise, if `addr` is greater than or equal to `(start + len)`:
- *    \llrref{LLRQ_GDB_DISTANCE_02}, \llrref{LLRQ_GDB_DISTANCE_03}
- *    1. Set `result` to `addr - (start + len) + 1U`.
- *       \llrref{LLRQ_GDB_DISTANCE_02}
- * 4. Return `result`. \llrref{LLRQ_GDB_DISTANCE_01},
- *    \llrref{LLRQ_GDB_DISTANCE_02}, \llrref{LLRQ_GDB_DISTANCE_03}
+ * 1. Set @p result to @p{0U}. @llrref{LLRQ_GDB_DISTANCE_03}
+ * 2. If @p addr is less than @p{start}: @llrref{LLRQ_GDB_DISTANCE_01}
+ *    1. Set @p result to @p{start - addr}.
+ * 3. Otherwise, if @p addr is greater than or equal to @p{(start + len)}:
+ *    @llrref{LLRQ_GDB_DISTANCE_02}, @llrref{LLRQ_GDB_DISTANCE_03}
+ *    1. Set @p result to @p{addr - (start + len) + 1U}.
+ *       @llrref{LLRQ_GDB_DISTANCE_02}
+ * 4. Return @p result. @llrref{LLRQ_GDB_DISTANCE_01},
+ *    @llrref{LLRQ_GDB_DISTANCE_02}, @llrref{LLRQ_GDB_DISTANCE_03}
  *
  * @calls
  * None.
@@ -4418,7 +4084,7 @@ static uint64_t distance(uint64_t addr, uint64_t start, uint64_t len)
 }
 
 /**
- * @funcname `watchpoint_trap`
+ * @funcname watchpoint_trap
  *
  * @description
  * Handles a hardware watchpoint: the exception comes before the access, and the
@@ -4426,117 +4092,103 @@ static uint64_t distance(uint64_t addr, uint64_t start, uint64_t len)
  * the closest to the address of the access.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
- * | `from_user` | `pok_bool_t` | [in] Whether it came from user space. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @row{from_user, pok_bool_t, [in] Whether it came from user space.}
+ * @endtable
  *
  * @return TRUE if GDB handled it.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hw_watchpoints` | `hw_slot_t[4]` | The hardware watchpoints |
- * | `hw_watchpoints_n` | `uint32_t` | The number of watchpoint registers used |
+ * @table
+ * @row{hw_watchpoints, hw_slot_t[4], The hardware watchpoints}
+ * @row{hw_watchpoints_n, uint32_t, The number of watchpoint registers used}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `uint64_t` | The slot's distance |
- * | `fault_addr` | `uint64_t` | The address of the access |
- * | `found` | `const hw_slot_t *` | The closest watchpoint |
- * | `found_distance` | `uint64_t` | Its distance |
- * | `handled` | `pok_bool_t` | Whether GDB handled it |
- * | `i` | `uint32_t` | The index of a slot |
- * | `slot` | `const hw_slot_t *` | The slot |
- * | `space_id` | `jet_space_id` | The space of the code |
+ * @table
+ * @row{d, uint64_t, The slot's distance}
+ * @row{fault_addr, uint64_t, The address of the access}
+ * @row{found, const hw_slot_t *, The closest watchpoint}
+ * @row{found_distance, uint64_t, Its distance}
+ * @row{handled, pok_bool_t, Whether GDB handled it}
+ * @row{i, uint32_t, The index of a slot}
+ * @row{slot, const hw_slot_t *, The slot}
+ * @row{space_id, jet_space_id, The space of the code}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_WATCHPOINT_TRAP_01}: `watchpoint_trap()` shall stop the
+ * - @hlrid{HLRQ_GDB_WATCHPOINT_TRAP_01}: @p watchpoint_trap() shall stop the
  *   module at a hardware watchpoint of the kernel or of the partition that
  *   trapped: the one closest to the address of the fault, as the processor does
  *   not tell which one matched.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}
- *   - \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- * - \hlrid{HLRQ_GDB_WATCHPOINT_TRAP_02}: If a hardware watchpoint of the kernel
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_WATCHPOINT_TRAP_01, LLRQ_GDB_WATCHPOINT_TRAP_02}
+ * - @hlrid{HLRQ_GDB_WATCHPOINT_TRAP_02}: If a hardware watchpoint of the kernel
  *   or of the partition that trapped is set and the debugger handles the stop
- *   at the one closest to the address of the fault, `watchpoint_trap()` shall
- *   return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}
- * - \hlrid{HLRQ_GDB_WATCHPOINT_TRAP_03}: If no hardware watchpoint of the
+ *   at the one closest to the address of the fault, @p watchpoint_trap() shall
+ *   return @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_WATCHPOINT_TRAP_01}
+ * - @hlrid{HLRQ_GDB_WATCHPOINT_TRAP_03}: If no hardware watchpoint of the
  *   kernel or of the partition that trapped is set, or the debugger does not
- *   handle the stop, `watchpoint_trap()` shall return `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}
- *   - \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ *   handle the stop, @p watchpoint_trap() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_GDB_WATCHPOINT_TRAP_01, LLRQ_GDB_WATCHPOINT_TRAP_02}
  *
  * @llr
- * - \llrid{LLRQ_GDB_WATCHPOINT_TRAP_01}: Among the first `hw_watchpoints_n`
- *   elements of `hw_watchpoints` whose `used` is true and whose `space_id` is
- *   the result of `trap_space()` for `from_user`, `watchpoint_trap()` shall
- *   take the one for which the result of `distance()` for FAR_EL1, its `addr`
- *   and its `len` is the smallest (the first one of them if several have that
- *   distance), and return the result of `jet_gdb_trap()` for `frame`, the
- *   result of `hw_stop_reason()` for its `type` and its `addr`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_WATCHPOINT_TRAP_01}
- *   - \hlrref{HLRQ_GDB_WATCHPOINT_TRAP_02}
- *   - \hlrref{HLRQ_GDB_WATCHPOINT_TRAP_03}
- * - \llrid{LLRQ_GDB_WATCHPOINT_TRAP_02}: If every one of the first
- *   `hw_watchpoints_n` elements of `hw_watchpoints` has `used` false or a
- *   `space_id` other than the result of `trap_space()`, `watchpoint_trap()`
- *   shall return `FALSE` without calling `jet_gdb_trap()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_WATCHPOINT_TRAP_01}
- *   - \hlrref{HLRQ_GDB_WATCHPOINT_TRAP_03}
+ * - @llrid{LLRQ_GDB_WATCHPOINT_TRAP_01}: Among the first @p hw_watchpoints_n
+ *   elements of @p hw_watchpoints whose @p used is true and whose @p space_id
+ *   is the result of @p trap_space() for @p from_user, @p watchpoint_trap()
+ *   shall take the one for which the result of @p distance() for FAR_EL1, its
+ *   @p addr and its @p len is the smallest (the first one of them if several
+ *   have that distance), and return the result of @p jet_gdb_trap() for
+ *   @p frame, the result of @p hw_stop_reason() for its @p type and its
+ *   @p addr.
+ *   @traced_from{HLRQ_GDB_WATCHPOINT_TRAP_01, HLRQ_GDB_WATCHPOINT_TRAP_02,
+ *     HLRQ_GDB_WATCHPOINT_TRAP_03}
+ * - @llrid{LLRQ_GDB_WATCHPOINT_TRAP_02}: If every one of the first
+ *   @p hw_watchpoints_n elements of @p hw_watchpoints has @p used false or a
+ *   @p space_id other than the result of @p trap_space(), @p watchpoint_trap()
+ *   shall return @p{FALSE} without calling @p jet_gdb_trap().
+ *   @traced_from{HLRQ_GDB_WATCHPOINT_TRAP_01, HLRQ_GDB_WATCHPOINT_TRAP_03}
  *
  * @design
- * 1. Call `trap_space()` with the argument `from_user`, and store the result in
- *    `space_id`. \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- * 2. Set `fault_addr` to `read_sysreg(far_el1)`.
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}, \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- * 3. Set `found` to `NULL`. \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- * 4. Set `found_distance` to `0U`. \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- * 5. Set `handled` to `FALSE`. \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- * 6. Set `i` to `0U`; then while `i` is less than `hw_watchpoints_n`, repeat
- *    (after each pass: increment `i`): \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- *    1. Set `slot` to the address of `hw_watchpoints[i]`.
- *    2. If `slot->used` is true and `slot->space_id` is equal to `space_id`:
- *       \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}
- *       1. Call `distance()` with the arguments `fault_addr`, `slot->addr` and
- *          `slot->len`, and store the result in `d`.
- *       2. If `found` is NULL or `d` is less than `found_distance`:
- *          1. Set `found` to `slot`.
- *          2. Set `found_distance` to `d`.
- * 7. If `found` is not NULL: \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
- *    1. Call `jet_gdb_trap()` with the arguments `frame`,
- *       `hw_stop_reason(found->type)` and `found->addr`, and store the result
- *       in `handled`. \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}
- * 8. Return `handled`. \llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
- *    \llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ * 1. Call @p trap_space() with the argument @p from_user, and store the result
+ *    in @p space_id. @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ * 2. Set @p fault_addr to @p{read_sysreg(far_el1)}.
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}, @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ * 3. Set @p found to @p NULL. @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ * 4. Set @p found_distance to @p{0U}. @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ * 5. Set @p handled to @p{FALSE}. @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ * 6. Set @p i to @p{0U}; then while @p i is less than @p hw_watchpoints_n,
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}, @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ *    1. Set @p slot to the address of @p{hw_watchpoints[i]}.
+ *    2. If @p{slot->used} is true and @p{slot->space_id} is equal to
+ *       @p{space_id}: @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}
+ *       1. Call @p distance() with the arguments @p fault_addr, @p{slot->addr}
+ *          and @p{slot->len}, and store the result in @p d.
+ *       2. If @p found is NULL or @p d is less than @p{found_distance}:
+ *          1. Set @p found to @p slot.
+ *          2. Set @p found_distance to @p d.
+ * 7. If @p found is not NULL: @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
+ *    1. Call @p jet_gdb_trap() with the arguments @p frame,
+ *       @p{hw_stop_reason(found->type)} and @p{found->addr}, and store the
+ *       result in @p handled. @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01}
+ * 8. Return @p handled. @llrref{LLRQ_GDB_WATCHPOINT_TRAP_01},
+ *    @llrref{LLRQ_GDB_WATCHPOINT_TRAP_02}
  *
  * @calls
- * - `trap_space()`
- * - `distance()`
- * - `jet_gdb_trap()`
- * - `hw_stop_reason()`
+ * - trap_space()
+ * - distance()
+ * - jet_gdb_trap()
+ * - hw_stop_reason()
  */
 static pok_bool_t watchpoint_trap(interrupt_frame* frame,
     pok_bool_t from_user)
@@ -4574,18 +4226,18 @@ static pok_bool_t watchpoint_trap(interrupt_frame* frame,
 }
 
 /**
- * @funcname `ja_gdb_trap`
+ * @funcname ja_gdb_trap
  *
  * @description
  * Handles a debug exception (from the exception handlers): brk, a software
  * step, a hardware breakpoint or a watchpoint.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
- * | `ec` | `uint32_t` | [in] The exception class. |
- * | `from_user` | `pok_bool_t` | [in] Whether it came from user space. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @row{ec, uint32_t, [in] The exception class.}
+ * @row{from_user, pok_bool_t, [in] Whether it came from user space.}
+ * @endtable
  *
  * @return TRUE if GDB handled it.
  *
@@ -4593,123 +4245,96 @@ static pok_bool_t watchpoint_trap(interrupt_frame* frame,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `handled` | `pok_bool_t` | Whether GDB handled it |
+ * @table
+ * @row{handled, pok_bool_t, Whether GDB handled it}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_TRAP_01}: If a debug exception is a breakpoint
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_TRAP_01}: If a debug exception is a breakpoint
  *   instruction, a software step, a hardware breakpoint or a watchpoint,
- *   `ja_gdb_trap()` shall handle it as such for the debugger.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_TRAP_02}: If the debugger handles the debug
- *   exception, `ja_gdb_trap()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}
- * - \hlrid{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}: If the debug exception is of another
- *   kind, or the debugger does not handle it, `ja_gdb_trap()` shall return
- *   `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *   - \srqref{SRQ_JET_DBG_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}
- *   - \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
+ *   @p ja_gdb_trap() shall handle it as such for the debugger.
+ *   @traced_from{SRQ_JET_DBG_014, SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_TRAP_01, LLRQ_GDB_ARM64_JA_GDB_TRAP_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_TRAP_03, LLRQ_GDB_ARM64_JA_GDB_TRAP_04}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_TRAP_02}: If the debugger handles the debug
+ *   exception, @p ja_gdb_trap() shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_DBG_014, SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_TRAP_01, LLRQ_GDB_ARM64_JA_GDB_TRAP_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_TRAP_03, LLRQ_GDB_ARM64_JA_GDB_TRAP_04}
+ * - @hlrid{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}: If the debug exception is of another
+ *   kind, or the debugger does not handle it, @p ja_gdb_trap() shall return
+ *   @p{FALSE}.
+ *   @traced_from{SRQ_JET_DBG_014, SRQ_JET_DBG_006}
+ *   @traces_to{LLRQ_GDB_ARM64_JA_GDB_TRAP_01, LLRQ_GDB_ARM64_JA_GDB_TRAP_02,
+ *     LLRQ_GDB_ARM64_JA_GDB_TRAP_03, LLRQ_GDB_ARM64_JA_GDB_TRAP_04,
+ *     LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
  *
  * @llr
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}: If `ec` is `EC_BRK64`,
- *   `ja_gdb_trap()` shall return the result of `brk_trap()` for `frame` and
- *   `from_user`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}: If `ec` is `EC_STEP_LOWER` or
- *   `EC_STEP_CUR`, `ja_gdb_trap()` shall return the result of `step_trap()` for
- *   `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}: If `ec` is `EC_BREAKPOINT_LOWER` or
- *   `EC_BREAKPOINT_CUR`, `ja_gdb_trap()` shall return the result of
- *   `breakpoint_trap()` for `frame` and `from_user`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}: If `ec` is `EC_WATCHPOINT_LOWER` or
- *   `EC_WATCHPOINT_CUR`, `ja_gdb_trap()` shall return the result of
- *   `watchpoint_trap()` for `frame` and `from_user`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - \llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}: If `ec` is none of `EC_BRK64`,
- *   `EC_STEP_LOWER`, `EC_STEP_CUR`, `EC_BREAKPOINT_LOWER`, `EC_BREAKPOINT_CUR`,
- *   `EC_WATCHPOINT_LOWER` and `EC_WATCHPOINT_CUR`, `ja_gdb_trap()` shall return
- *   `FALSE` without calling a trap function.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}: If @p ec is @p{EC_BRK64},
+ *   @p ja_gdb_trap() shall return the result of @p brk_trap() for @p frame and
+ *   @p from_user.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
+ *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}: If @p ec is @p{EC_STEP_LOWER} or
+ *   @p{EC_STEP_CUR}, @p ja_gdb_trap() shall return the result of @p step_trap()
+ *   for @p frame.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
+ *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}: If @p ec is @p{EC_BREAKPOINT_LOWER}
+ *   or @p{EC_BREAKPOINT_CUR}, @p ja_gdb_trap() shall return the result of
+ *   @p breakpoint_trap() for @p frame and @p from_user.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
+ *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}: If @p ec is @p{EC_WATCHPOINT_LOWER}
+ *   or @p{EC_WATCHPOINT_CUR}, @p ja_gdb_trap() shall return the result of
+ *   @p watchpoint_trap() for @p frame and @p from_user.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
+ *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}: If @p ec is none of @p{EC_BRK64},
+ *   @p{EC_STEP_LOWER}, @p{EC_STEP_CUR}, @p{EC_BREAKPOINT_LOWER},
+ *   @p{EC_BREAKPOINT_CUR}, @p{EC_WATCHPOINT_LOWER} and @p{EC_WATCHPOINT_CUR},
+ *   @p ja_gdb_trap() shall return @p{FALSE} without calling a trap function.
+ *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
  *
  * @design
- * 1. Depending on `ec`: \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
- *    1. Case `EC_BRK64`: \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}
- *       1. Call `brk_trap()` with the arguments `frame` and `from_user`, and
- *          store the result in `handled`.
+ * 1. Depending on @p{ec}: @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
+ *    1. Case @p{EC_BRK64}: @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}
+ *       1. Call @p brk_trap() with the arguments @p frame and @p from_user, and
+ *          store the result in @p handled.
  *       2. Leave the switch.
- *    2. Case `EC_STEP_LOWER` or `EC_STEP_CUR`:
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}
- *       1. Call `step_trap()` with the argument `frame`, and store the result
- *          in `handled`.
+ *    2. Case @p{EC_STEP_LOWER} or @p{EC_STEP_CUR}:
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}
+ *       1. Call @p step_trap() with the argument @p frame, and store the result
+ *          in @p handled.
  *       2. Leave the switch.
- *    3. Case `EC_BREAKPOINT_LOWER` or `EC_BREAKPOINT_CUR`:
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- *       1. Call `breakpoint_trap()` with the arguments `frame` and `from_user`,
- *          and store the result in `handled`.
+ *    3. Case @p{EC_BREAKPOINT_LOWER} or @p{EC_BREAKPOINT_CUR}:
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}
+ *       1. Call @p breakpoint_trap() with the arguments @p frame and
+ *          @p from_user, and store the result in @p handled.
  *       2. Leave the switch.
- *    4. Case `EC_WATCHPOINT_LOWER` or `EC_WATCHPOINT_CUR`:
- *       \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}
- *       1. Call `watchpoint_trap()` with the arguments `frame` and `from_user`,
- *          and store the result in `handled`.
+ *    4. Case @p{EC_WATCHPOINT_LOWER} or @p{EC_WATCHPOINT_CUR}:
+ *       @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}
+ *       1. Call @p watchpoint_trap() with the arguments @p frame and
+ *          @p from_user, and store the result in @p handled.
  *       2. Leave the switch.
- *    5. Otherwise (default): \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
- *       1. Set `handled` to `FALSE`.
+ *    5. Otherwise (default): @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
+ *       1. Set @p handled to @p{FALSE}.
  *       2. Leave the switch.
- * 2. Return `handled`. \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04},
- *    \llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
+ * 2. Return @p handled. @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04},
+ *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
  *
  * @calls
- * - `brk_trap()`
- * - `step_trap()`
- * - `breakpoint_trap()`
- * - `watchpoint_trap()`
+ * - brk_trap()
+ * - step_trap()
+ * - breakpoint_trap()
+ * - watchpoint_trap()
  */
 pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t ec,
     pok_bool_t from_user)

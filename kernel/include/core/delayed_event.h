@@ -34,6 +34,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_DELAYED_EVENT_H
@@ -47,7 +54,7 @@
 #include <types.h>
 
 /**
- * @typename `process_event_t`
+ * @typename process_event_t
  *
  * @description
  * The function that processes a delayed event when its time has come
@@ -57,7 +64,7 @@
 typedef void (*process_event_t)(uint16_t handler_id);
 
 /**
- * @typename `delayed_event_t`
+ * @typename delayed_event_t
  *
  * @description
  * Event which should occure at a specific time point. It is in a queue of
@@ -84,7 +91,7 @@ static inline pok_bool_t delayed_event_is_active(delayed_event_t* event)
 }
 
 /**
- * @typename `delayed_event_queue_t`
+ * @typename delayed_event_queue_t
  *
  * @description
  * Queue of delayed events.
@@ -96,7 +103,7 @@ typedef struct {
 } delayed_event_queue_t;
 
 /* Initialize delayed events queue. */
-/** \cond */
+/** @prototypes */
 void delayed_event_queue_init(delayed_event_queue_t* q);
 
 /*
@@ -138,6 +145,6 @@ void delayed_event_add(delayed_event_queue_t* q,
  */
 void delayed_event_remove(delayed_event_queue_t* q,
 	delayed_event_t* event);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* ! POK_DELAYED_EVENT_H*/

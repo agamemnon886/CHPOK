@@ -31,6 +31,12 @@
  * kernel/arch/x86_64/space.h (the CPU support packages are in kernel/csps);
  * the comments name the new paths. LARGE_PAGE_SIZE is in
  * include/csps/x86_64/cpu/regs.h, shared with the hypervisor.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -48,7 +54,7 @@
 #include <cpu/regs.h>
 
 /**
- * @macroname `POK_PARTITION_MEMORY_BASE`
+ * @macroname POK_PARTITION_MEMORY_BASE
  *
  * @description
  * Virtual address where partition's memory starts (in every user space).
@@ -67,7 +73,7 @@
 #define POK_PARTITION_MEMORY_BASE 0x40000000ULL
 
 /**
- * @macroname `POK_PARTITION_MEMORY_MAX_SIZE`
+ * @macroname POK_PARTITION_MEMORY_MAX_SIZE
  *
  * @description
  * Maximum size of the memory of one partition (one PDPT entry on x86_64, one
@@ -76,7 +82,7 @@
 #define POK_PARTITION_MEMORY_MAX_SIZE 0x40000000ULL
 
 /**
- * @macroname `POK_PARTITION_MEMORY_PHYS_START`
+ * @macroname POK_PARTITION_MEMORY_PHYS_START
  *
  * @description
  * Beginning of the phys memory used for partitions (the board's, on x86_64 and
@@ -85,10 +91,10 @@
 #define POK_PARTITION_MEMORY_PHYS_START BOARD_PARTITION_PHYS_START
 
 /* Build page tables for all spaces and switch to the kernel's ones. */
-/** \cond */
+/** @prototypes */
 void ja_space_init(void);
 
-/** \endcond */
+/** @endprototypes */
 
 /*
  * Area for fxsave64/fxrstor64: the x87, MMX and SSE registers of a user
@@ -98,7 +104,7 @@ void ja_space_init(void);
  * extension; fxsave64 needs a 16-byte aligned area.
  */
 /**
- * @typename `jet_fp_store_t`
+ * @typename jet_fp_store_t
  *
  * @description
  * The floating point registers of a user thread, which ja_fp_save() fills and
@@ -119,7 +125,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `PAGE_SIZE`
+ * @macroname PAGE_SIZE
  *
  * @description
  * The size of a page and of a page table, in bytes. The same on arm64
@@ -128,7 +134,7 @@ struct jet_fp_store
 #define PAGE_SIZE 0x1000U
 
 /**
- * @macroname `TABLE_ENTRIES`
+ * @macroname TABLE_ENTRIES
  *
  * @description
  * The number of entries of a page table (the same for a translation table on
@@ -137,7 +143,7 @@ struct jet_fp_store
 #define TABLE_ENTRIES 512U
 
 /**
- * @macroname `PML4_SHIFT`
+ * @macroname PML4_SHIFT
  *
  * @description
  * The shift of the PML4 index in a virtual address.
@@ -145,7 +151,7 @@ struct jet_fp_store
 #define PML4_SHIFT 39
 
 /**
- * @macroname `PDPT_SHIFT`
+ * @macroname PDPT_SHIFT
  *
  * @description
  * The shift of the page directory pointer table index in a virtual address.
@@ -153,7 +159,7 @@ struct jet_fp_store
 #define PDPT_SHIFT 30
 
 /**
- * @macroname `PD_SHIFT`
+ * @macroname PD_SHIFT
  *
  * @description
  * The shift of the page directory index in a virtual address.
@@ -161,7 +167,7 @@ struct jet_fp_store
 #define PD_SHIFT 21
 
 /**
- * @macroname `PT_SHIFT`
+ * @macroname PT_SHIFT
  *
  * @description
  * The shift of the page table index in a virtual address.
@@ -169,18 +175,17 @@ struct jet_fp_store
 #define PT_SHIFT 12
 
 /**
- * @macroname `TABLE_INDEX`
+ * @macroname TABLE_INDEX
  *
  * @description
  * The index of the entry of a virtual address in the table of a level (the
  * same on arm64, kernel/csps/arm64/space.h, with its L1_SHIFT,
  * L2_SHIFT and L3_SHIFT).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `va` | The virtual address. |
- * | `shift` | PML4_SHIFT, PDPT_SHIFT, PD_SHIFT or PT_SHIFT. |
+ * @params_macro
+ * @row{va, @d{The virtual address.}}
+ * @row{shift, @d{PML4_SHIFT, PDPT_SHIFT, PD_SHIFT or PT_SHIFT.}}
+ * @endtable
  */
 #define TABLE_INDEX(va, shift) (((va) >> (shift)) & (TABLE_ENTRIES - 1U))
 
@@ -193,7 +198,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `PTE_P`
+ * @macroname PTE_P
  *
  * @description
  * Present.
@@ -201,7 +206,7 @@ struct jet_fp_store
 #define PTE_P   (1ULL << 0)
 
 /**
- * @macroname `PTE_RW`
+ * @macroname PTE_RW
  *
  * @description
  * Writable.
@@ -209,7 +214,7 @@ struct jet_fp_store
 #define PTE_RW  (1ULL << 1)
 
 /**
- * @macroname `PTE_US`
+ * @macroname PTE_US
  *
  * @description
  * Accessible from user mode (partitions).
@@ -217,7 +222,7 @@ struct jet_fp_store
 #define PTE_US  (1ULL << 2)
 
 /**
- * @macroname `PTE_PS`
+ * @macroname PTE_PS
  *
  * @description
  * A large page (in a page directory entry).
@@ -225,7 +230,7 @@ struct jet_fp_store
 #define PTE_PS  (1ULL << 7)
 
 /**
- * @macroname `PTE_G`
+ * @macroname PTE_G
  *
  * @description
  * Global: kept in the TLB when CR3 changes (the kernel's mappings).
@@ -233,7 +238,7 @@ struct jet_fp_store
 #define PTE_G   (1ULL << 8)
 
 /**
- * @macroname `PTE_NX`
+ * @macroname PTE_NX
  *
  * @description
  * Not executable.
@@ -241,7 +246,7 @@ struct jet_fp_store
 #define PTE_NX  (1ULL << 63)
 
 /**
- * @macroname `PTE_ADDR_MASK`
+ * @macroname PTE_ADDR_MASK
  *
  * @description
  * The bits of an entry that hold the physical address of the page or of the
@@ -259,7 +264,7 @@ struct jet_fp_store
  */
 
 /**
- * @macroname `PTE_TABLE_USER`
+ * @macroname PTE_TABLE_USER
  *
  * @description
  * A non-leaf entry of a partition's tables.
@@ -267,7 +272,7 @@ struct jet_fp_store
 #define PTE_TABLE_USER (PTE_P | PTE_RW | PTE_US)
 
 /**
- * @macroname `PTE_TABLE_KERNEL`
+ * @macroname PTE_TABLE_KERNEL
  *
  * @description
  * A non-leaf entry of the kernel's mapping.
@@ -276,11 +281,11 @@ struct jet_fp_store
 
 /** @} */
 
-/** \cond */
+/** @prototypes */
 /* Defined in cswitch.S. */
 void ja_x86_64_user_jump(jet_stack_t stack_kernel,
     void (JET_USER * entry_user)(void),
     jet_ustack_t stack_user);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* !POK_X86_64_SPACE_H */

@@ -34,6 +34,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -76,45 +82,45 @@
 static size_t nbuffers_used = 0;
 
 /**
- * @funcname `find_buffer`
+ * @funcname find_buffer
  *
  * @description
  * Finds a buffer by name (case insensitive).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `name` | `const char *` | [in] The name. |
+ * @table
+ * @row{name, const char *, [in] The name.}
+ * @endtable
  *
  * @return The buffer, or NULL if there is none.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_buffers` | `arinc_buffer_t *` | The buffers of the partition |
- * | `nbuffers_used` | `size_t` | The number of buffers created |
+ * @table
+ * @row{arinc_buffers, arinc_buffer_t *, The buffers of the partition}
+ * @row{nbuffers_used, size_t, The number of buffers created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buffer` | `arinc_buffer_t *` | The buffer |
- * | `i` | `size_t` | The index of a buffer |
+ * @table
+ * @row{buffer, arinc_buffer_t *, The buffer}
+ * @row{i, size_t, The index of a buffer}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `nbuffers_used`, repeat
- *    (after each pass: increment `i`):
- *    1. Set `buffer` to the address of `arinc_buffers[i]`.
- *    2. If `strncasecmp(buffer->buffer_name, name, MAX_NAME_LENGTH)` is equal
- *       to `0`:
- *       1. Return `buffer`.
- * 2. Return `NULL`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p nbuffers_used, repeat
+ *    (after each pass: increment @p i):
+ *    1. Set @p buffer to the address of @p{arinc_buffers[i]}.
+ *    2. If @p{strncasecmp(buffer->buffer_name, name, MAX_NAME_LENGTH)} is equal
+ *       to @p 0:
+ *       1. Return @p buffer.
+ * 2. Return @p NULL.
  *
  * @calls
- * - `strncasecmp()`
+ * - strncasecmp()
  */
 static arinc_buffer_t* find_buffer(const char* name)
 {
@@ -130,16 +136,16 @@ static arinc_buffer_t* find_buffer(const char* name)
 }
 
 /**
- * @funcname `message_index`
+ * @funcname message_index
  *
  * @description
  * Returns the index in the ring of the message at an offset from the first one.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buffer` | `arinc_buffer_t *` | [in] The buffer. |
- * | `offset` | `MESSAGE_RANGE_TYPE` | [in] The offset. |
+ * @table
+ * @row{buffer, arinc_buffer_t *, [in] The buffer.}
+ * @row{offset, MESSAGE_RANGE_TYPE, [in] The offset.}
+ * @endtable
  *
  * @return The index.
  *
@@ -147,19 +153,19 @@ static arinc_buffer_t* find_buffer(const char* name)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `res` | `MESSAGE_RANGE_TYPE` | The index |
+ * @table
+ * @row{res, MESSAGE_RANGE_TYPE, The index}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `res` to `buffer->base_offset + offset`.
- * 2. If `res` is greater than or equal to `buffer->max_nb_message`:
- *    1. Subtract `buffer->max_nb_message` from `res`.
- * 3. Return `res`.
+ * 1. Set @p res to @p{buffer->base_offset + offset}.
+ * 2. If @p res is greater than or equal to @p{buffer->max_nb_message}:
+ *    1. Subtract @p{buffer->max_nb_message} from @p res.
+ * 3. Return @p res.
  *
  * @calls
  * None.
@@ -177,16 +183,16 @@ message_index(arinc_buffer_t* buffer, MESSAGE_RANGE_TYPE offset)
 }
 
 /**
- * @funcname `message_at`
+ * @funcname message_at
  *
  * @description
  * Returns the message at an index of the ring.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buffer` | `arinc_buffer_t *` | [in] The buffer. |
- * | `index` | `MESSAGE_RANGE_TYPE` | [in] The index. |
+ * @table
+ * @row{buffer, arinc_buffer_t *, [in] The buffer.}
+ * @row{index, MESSAGE_RANGE_TYPE, [in] The index.}
+ * @endtable
  *
  * @return The message.
  *
@@ -201,7 +207,7 @@ message_index(arinc_buffer_t* buffer, MESSAGE_RANGE_TYPE offset)
  * @llr
  *
  * @design
- * 1. Return `buffer->messages + (buffer->message_stride * index)`.
+ * 1. Return @p{buffer->messages + (buffer->message_stride * index)}.
  *
  * @calls
  * None.
@@ -213,98 +219,106 @@ message_at(arinc_buffer_t* buffer, MESSAGE_RANGE_TYPE index)
 }
 
 /**
- * @funcname `CREATE_BUFFER`
+ * @funcname CREATE_BUFFER
  *
  * @description
  * Creates a buffer (ARINC 653 service), not in NORMAL mode: its messages and
  * their sizes come from the message allocator.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BUFFER_NAME` | `const BUFFER_NAME_TYPE` | [in] The name. |
- * | `MAX_MESSAGE_SIZE` | `MESSAGE_SIZE_TYPE` | [in] The maximum size of a message. |
- * | `MAX_NB_MESSAGE` | `MESSAGE_RANGE_TYPE` | [in] The maximum number of messages. |
- * | `QUEUING_DISCIPLINE` | `QUEUING_DISCIPLINE_TYPE` | [in] The discipline of the waiting processes (FIFO or PRIORITY). |
- * | `BUFFER_ID` | `BUFFER_ID_TYPE *` | [out] Where its ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_MODE, NO_ACTION (the name exists), INVALID_CONFIG (too many or no memory) or INVALID_PARAM. |
+ * @table
+ * @row{BUFFER_NAME, const BUFFER_NAME_TYPE, [in] The name.}
+ * @row{MAX_MESSAGE_SIZE, MESSAGE_SIZE_TYPE, [in] The maximum size of a
+ *   message.}
+ * @row{MAX_NB_MESSAGE, MESSAGE_RANGE_TYPE, [in] The maximum number of
+ *   messages.}
+ * @row{QUEUING_DISCIPLINE, QUEUING_DISCIPLINE_TYPE, [in] The discipline of the
+ *   waiting processes (FIFO or PRIORITY).}
+ * @row{BUFFER_ID, BUFFER_ID_TYPE *, [out] Where its ID is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_MODE, NO_ACTION (the name exists), INVALID_CONFIG (too
+ *   many or no memory) or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_buffers` | `arinc_buffer_t *` | The buffers of the partition |
- * | `arinc_config_nbuffers` | `size_t` | The maximum number of buffers (configuration) |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nbuffers_used` | `size_t` | The number of buffers created |
+ * @table
+ * @row{arinc_buffers, arinc_buffer_t *, The buffers of the partition}
+ * @row{arinc_config_nbuffers, size_t, The maximum number of buffers
+ *   (configuration)}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nbuffers_used, size_t, The number of buffers created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `astate` | `arinc_allocator_state` | The allocator's state before |
- * | `buffer` | `arinc_buffer_t *` | The new buffer |
+ * @table
+ * @row{astate, arinc_allocator_state, The allocator's state before}
+ * @row{buffer, arinc_buffer_t *, The new buffer}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `kshd.partition_mode` is equal to `POK_PARTITION_MODE_NORMAL`:
- *    1. Set `*RETURN_CODE` to `INVALID_MODE`.
+ * 1. If @p kshd.partition_mode is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *    2. Return.
- * 2. If `find_buffer(BUFFER_NAME)` is not NULL:
- *    1. Set `*RETURN_CODE` to `NO_ACTION`.
+ * 2. If @p{find_buffer(BUFFER_NAME)} is not NULL:
+ *    1. Set @p{*RETURN_CODE} to @p{NO_ACTION}.
  *    2. Return.
- * 3. If `nbuffers_used` is equal to `arinc_config_nbuffers`:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 3. If @p nbuffers_used is equal to @p{arinc_config_nbuffers}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 4. If `MAX_MESSAGE_SIZE` is less than or equal to `0` or `MAX_MESSAGE_SIZE`
- *    is greater than `SYSTEM_LIMIT_MESSAGE_SIZE`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 4. If @p MAX_MESSAGE_SIZE is less than or equal to @p 0 or
+ *    @p MAX_MESSAGE_SIZE is greater than @p{SYSTEM_LIMIT_MESSAGE_SIZE}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 5. If `MAX_NB_MESSAGE` is less than or equal to `0` or `MAX_NB_MESSAGE` is
- *    greater than `SYSTEM_LIMIT_NUMBER_OF_MESSAGES`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 5. If @p MAX_NB_MESSAGE is less than or equal to @p 0 or @p MAX_NB_MESSAGE is
+ *    greater than @p{SYSTEM_LIMIT_NUMBER_OF_MESSAGES}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 6. If `QUEUING_DISCIPLINE` is not equal to `FIFO` and `QUEUING_DISCIPLINE` is
- *    not equal to `PRIORITY`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 6. If @p QUEUING_DISCIPLINE is not equal to @p{FIFO} and
+ *    @p QUEUING_DISCIPLINE is not equal to @p{PRIORITY}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 7. Set `buffer` to the address of `arinc_buffers[nbuffers_used]`.
- * 8. Set `buffer->max_message_size` to `MAX_MESSAGE_SIZE`.
- * 9. Call `ALIGN()` with the arguments `buffer->max_message_size` and
- *    `__alignof__(int32_t)`, and store the result in `buffer->message_stride`.
- * 10. Set `buffer->max_nb_message` to `MAX_NB_MESSAGE`.
- * 11. Call `arinc_allocator_get_state()`, and store the result in `astate`.
- * 12. Call `arinc_alloc()` with the arguments
- *     `buffer->message_stride * buffer->max_nb_message` and
- *     `__alignof__(int32_t)`, and store the result in `buffer->messages`.
- * 13. Call `arinc_alloc()` with the arguments
- *     `(size_t)buffer->max_nb_message * sizeof(*buffer->messages_size)` and
- *     `__alignof__(*buffer->messages_size)`, and store the result in
- *     `buffer->messages_size`.
- * 14. If `buffer->messages` is NULL or `buffer->messages_size` is NULL:
- *     1. Call `arinc_allocator_reset_state()` with the argument `astate`.
- *     2. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 7. Set @p buffer to the address of @p{arinc_buffers[nbuffers_used]}.
+ * 8. Set @p{buffer->max_message_size} to @p MAX_MESSAGE_SIZE.
+ * 9. Call @p ALIGN() with the arguments @p{buffer->max_message_size} and
+ *    @p{__alignof__(int32_t)}, and store the result in
+ *    @p{buffer->message_stride}.
+ * 10. Set @p{buffer->max_nb_message} to @p MAX_NB_MESSAGE.
+ * 11. Call @p arinc_allocator_get_state(), and store the result in @p astate.
+ * 12. Call @p arinc_alloc() with the arguments
+ *     @p{buffer->message_stride * buffer->max_nb_message} and
+ *     @p{__alignof__(int32_t)}, and store the result in @p{buffer->messages}.
+ * 13. Call @p arinc_alloc() with the arguments
+ *     @p{(size_t)buffer->max_nb_message * sizeof(*buffer->messages_size)} and
+ *     @p{__alignof__(*buffer->messages_size)}, and store the result in
+ *     @p{buffer->messages_size}.
+ * 14. If @p{buffer->messages} is NULL or @p{buffer->messages_size} is NULL:
+ *     1. Call @p arinc_allocator_reset_state() with the argument @p astate.
+ *     2. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *     3. Return.
- * 15. Call `strncpy()` with the arguments `buffer->buffer_name`, `BUFFER_NAME`
- *     and `MAX_NAME_LENGTH`.
- * 16. Call `msection_init()` with the address of `buffer->section`.
- * 17. Call `msection_wq_init()` with the address of `buffer->process_queue`.
- * 18. Set `buffer->base_offset` to `0`.
- * 19. Set `buffer->discipline` to `QUEUING_DISCIPLINE`.
- * 20. Set `*BUFFER_ID` to `nbuffers_used + 1U`.
- * 21. Increment `nbuffers_used`.
- * 22. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 15. Call @p strncpy() with the arguments @p{buffer->buffer_name},
+ *     @p BUFFER_NAME and @p{MAX_NAME_LENGTH}.
+ * 16. Call @p msection_init() with the address of @p{buffer->section}.
+ * 17. Call @p msection_wq_init() with the address of @p{buffer->process_queue}.
+ * 18. Set @p{buffer->base_offset} to @p 0.
+ * 19. Set @p{buffer->discipline} to @p QUEUING_DISCIPLINE.
+ * 20. Set @p{*BUFFER_ID} to @p{nbuffers_used + 1U}.
+ * 21. Increment @p nbuffers_used.
+ * 22. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `find_buffer()`
- * - `ALIGN()`
- * - `arinc_allocator_get_state()`
- * - `arinc_alloc()`
- * - `arinc_allocator_reset_state()`
- * - `strncpy()`
- * - `msection_init()`
- * - `msection_wq_init()`
+ * - find_buffer()
+ * - ALIGN()
+ * - arinc_allocator_get_state()
+ * - arinc_alloc()
+ * - arinc_allocator_reset_state()
+ * - strncpy()
+ * - msection_init()
+ * - msection_wq_init()
  */
 void CREATE_BUFFER (
        /*in */ const BUFFER_NAME_TYPE         BUFFER_NAME,
@@ -391,7 +405,7 @@ void CREATE_BUFFER (
 }
 
 /**
- * @funcname `SEND_BUFFER`
+ * @funcname SEND_BUFFER
  *
  * @description
  * Sends a message to a buffer (ARINC 653 service): to the first waiting
@@ -399,105 +413,108 @@ void CREATE_BUFFER (
  * time-out.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BUFFER_ID` | `BUFFER_ID_TYPE` | [in] The buffer. |
- * | `MESSAGE_ADDR` | `const APEX_BYTE *` | [in] The message. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE` | [in] Its length. |
- * | `TIME_OUT` | `SYSTEM_TIME_TYPE` | [in] The time-out (0: no wait). |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't allowed) or TIMED_OUT. |
+ * @table
+ * @row{BUFFER_ID, BUFFER_ID_TYPE, [in] The buffer.}
+ * @row{MESSAGE_ADDR, const APEX_BYTE *, [in] The message.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE, [in] Its length.}
+ * @row{TIME_OUT, SYSTEM_TIME_TYPE, [in] The time-out (0: no wait).}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't
+ *   allowed) or TIMED_OUT.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_buffers` | `arinc_buffer_t *` | The buffers of the partition |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nbuffers_used` | `size_t` | The number of buffers created |
+ * @table
+ * @row{arinc_buffers, arinc_buffer_t *, The buffers of the partition}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nbuffers_used, size_t, The number of buffers created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buffer` | `arinc_buffer_t *` | The buffer |
- * | `dst` | `char *` | Its buffer |
- * | `index` | `MESSAGE_RANGE_TYPE` | The index of the new message |
- * | `message_dest` | `char *` | The new message |
- * | `t` | `pok_thread_id_t` | The current process |
- * | `t_awoken` | `pok_thread_id_t` | The receiver released |
+ * @table
+ * @row{buffer, arinc_buffer_t *, The buffer}
+ * @row{dst, char *, Its buffer}
+ * @row{index, MESSAGE_RANGE_TYPE, The index of the new message}
+ * @row{message_dest, char *, The new message}
+ * @row{t, pok_thread_id_t, The current process}
+ * @row{t_awoken, pok_thread_id_t, The receiver released}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `BUFFER_ID` is less than or equal to `0` or `(size_t)BUFFER_ID` is
- *    greater than `nbuffers_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p BUFFER_ID is less than or equal to @p 0 or @p{(size_t)BUFFER_ID} is
+ *    greater than @p{nbuffers_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `buffer` to the address of `arinc_buffers[BUFFER_ID - 1]`.
- * 3. If `LENGTH` is less than or equal to `0` or `LENGTH` is greater than
- *    `buffer->max_message_size`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 2. Set @p buffer to the address of @p{arinc_buffers[BUFFER_ID - 1]}.
+ * 3. If @p LENGTH is less than or equal to @p 0 or @p LENGTH is greater than
+ *    @p{buffer->max_message_size}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 4. Call `msection_enter()` with the address of `buffer->section`.
- * 5. If `buffer->nb_message` is less than `buffer->max_nb_message`:
+ * 4. Call @p msection_enter() with the address of @p{buffer->section}.
+ * 5. If @p{buffer->nb_message} is less than @p{buffer->max_nb_message}:
  *    1. If
- *       `msection_wq_notify(&buffer->section, &buffer->process_queue, FALSE)`
- *       is equal to `POK_ERRNO_OK`:
- *       1. Set `t_awoken` to `buffer->process_queue.first`.
- *       2. Set `dst` to `kshd.tshd[t_awoken].wq_buffer.dst`.
- *       3. Call `memcpy()` with the arguments `dst`, `MESSAGE_ADDR` and
- *          `LENGTH`.
- *       4. Set `kshd.tshd[t_awoken].wq_len` to `LENGTH`.
- *       5. Call `msection_wq_del()` with the arguments the address of
- *          `buffer->process_queue` and `t_awoken`.
+ *       @p{msection_wq_notify(&buffer->section, &buffer->process_queue, FALSE)}
+ *       is equal to @p{POK_ERRNO_OK}:
+ *       1. Set @p t_awoken to @p{buffer->process_queue.first}.
+ *       2. Set @p dst to @p{kshd.tshd[t_awoken].wq_buffer.dst}.
+ *       3. Call @p memcpy() with the arguments @p dst, @p MESSAGE_ADDR and
+ *          @p LENGTH.
+ *       4. Set @p{kshd.tshd[t_awoken].wq_len} to @p LENGTH.
+ *       5. Call @p msection_wq_del() with the arguments the address of
+ *          @p{buffer->process_queue} and @p t_awoken.
  *    2. Otherwise:
- *       1. Call `message_index()` with the arguments `buffer` and
- *          `buffer->nb_message`, and store the result in `index`.
- *       2. Call `message_at()` with the arguments `buffer` and `index`, and
- *          store the result in `message_dest`.
- *       3. Call `memcpy()` with the arguments `message_dest`, `MESSAGE_ADDR`
- *          and `LENGTH`.
- *       4. Set `buffer->messages_size[index]` to `LENGTH`.
- *       5. Increment `buffer->nb_message`.
- *    3. Set `*RETURN_CODE` to `NO_ERROR`.
- * 6. Otherwise, if `TIME_OUT` is equal to `0`:
- *    1. Set `*RETURN_CODE` to `NOT_AVAILABLE`.
+ *       1. Call @p message_index() with the arguments @p buffer and
+ *          @p{buffer->nb_message}, and store the result in @p index.
+ *       2. Call @p message_at() with the arguments @p buffer and @p index, and
+ *          store the result in @p message_dest.
+ *       3. Call @p memcpy() with the arguments @p message_dest, @p MESSAGE_ADDR
+ *          and @p LENGTH.
+ *       4. Set @p{buffer->messages_size[index]} to @p LENGTH.
+ *       5. Increment @p{buffer->nb_message}.
+ *    3. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ * 6. Otherwise, if @p TIME_OUT is equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{NOT_AVAILABLE}.
  * 7. Otherwise:
- *    1. Set `t` to `kshd.current_thread_id`.
- *    2. Set `kshd.tshd[t].wq_buffer.src` to `MESSAGE_ADDR`.
- *    3. Set `kshd.tshd[t].wq_len` to `LENGTH`.
- *    4. Call `arinc_process_queue_add_common()` with the arguments the address
- *       of `buffer->process_queue` and `buffer->discipline`.
- *    5. Depending on `msection_wait(&buffer->section, TIME_OUT)`:
- *       1. Case `POK_ERRNO_OK`:
- *          1. Set `*RETURN_CODE` to `NO_ERROR`.
+ *    1. Set @p t to @p kshd.current_thread_id.
+ *    2. Set @p{kshd.tshd[t].wq_buffer.src} to @p MESSAGE_ADDR.
+ *    3. Set @p{kshd.tshd[t].wq_len} to @p LENGTH.
+ *    4. Call @p arinc_process_queue_add_common() with the arguments the address
+ *       of @p{buffer->process_queue} and @p{buffer->discipline}.
+ *    5. Depending on @p{msection_wait(&buffer->section, TIME_OUT)}:
+ *       1. Case @p{POK_ERRNO_OK}:
+ *          1. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          2. Leave the switch.
- *       2. Case `POK_ERRNO_MODE` or `POK_ERRNO_CANCELLED`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `buffer->process_queue` and `t`.
- *          2. Set `*RETURN_CODE` to `INVALID_MODE`.
+ *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{buffer->process_queue} and @p t.
+ *          2. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          3. Leave the switch.
- *       3. Case `POK_ERRNO_TIMEOUT`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `buffer->process_queue` and `t`.
- *          2. Set `*RETURN_CODE` to `TIMED_OUT`.
+ *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{buffer->process_queue} and @p t.
+ *          2. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
  *          3. Leave the switch.
  *       4. Otherwise (default):
- *          1. Check that `FALSE` holds (assert_os: stop otherwise).
+ *          1. Check that @p{FALSE} holds (assert_os: stop otherwise).
  *          2. Leave the switch.
- * 8. Call `msection_leave()` with the address of `buffer->section`.
+ * 8. Call @p msection_leave() with the address of @p{buffer->section}.
  *
  * @calls
- * - `msection_enter()`
- * - `msection_wq_notify()`
- * - `memcpy()`
- * - `msection_wq_del()`
- * - `message_index()`
- * - `message_at()`
- * - `arinc_process_queue_add_common()`
- * - `msection_wait()`
- * - `assertion_os_fail()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - msection_wq_notify()
+ * - memcpy()
+ * - msection_wq_del()
+ * - message_index()
+ * - message_at()
+ * - arinc_process_queue_add_common()
+ * - msection_wait()
+ * - assertion_os_fail()
+ * - msection_leave()
  */
 void SEND_BUFFER (
        /*in */ BUFFER_ID_TYPE           BUFFER_ID,
@@ -592,7 +609,7 @@ void SEND_BUFFER (
 }
 
 /**
- * @funcname `RECEIVE_BUFFER`
+ * @funcname RECEIVE_BUFFER
  *
  * @description
  * Receives the first message of a buffer (ARINC 653 service); the first waiting
@@ -600,114 +617,118 @@ void SEND_BUFFER (
  * waits up to a time-out.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BUFFER_ID` | `BUFFER_ID_TYPE` | [in] The buffer. |
- * | `TIME_OUT` | `SYSTEM_TIME_TYPE` | [in] The time-out (0: no wait). |
- * | `MESSAGE_ADDR` | `MESSAGE_ADDR_TYPE` | [out] Where the message is stored. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE *` | [out] Where its length is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't allowed) or TIMED_OUT. |
+ * @table
+ * @row{BUFFER_ID, BUFFER_ID_TYPE, [in] The buffer.}
+ * @row{TIME_OUT, SYSTEM_TIME_TYPE, [in] The time-out (0: no wait).}
+ * @row{MESSAGE_ADDR, MESSAGE_ADDR_TYPE, [out] Where the message is stored.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE *, [out] Where its length is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't
+ *   allowed) or TIMED_OUT.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_buffers` | `arinc_buffer_t *` | The buffers of the partition |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nbuffers_used` | `size_t` | The number of buffers created |
+ * @table
+ * @row{arinc_buffers, arinc_buffer_t *, The buffers of the partition}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nbuffers_used, size_t, The number of buffers created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buffer` | `arinc_buffer_t *` | The buffer |
- * | `index` | `MESSAGE_RANGE_TYPE` | The index of the first message |
- * | `len` | `MESSAGE_SIZE_TYPE` | Its length |
- * | `src` | `const char *` | The first message |
- * | `t` | `pok_thread_id_t` | The current process |
- * | `t_awoken` | `pok_thread_id_t` | The sender released |
- * | `w_dest` | `char *` | Its place in the ring |
- * | `w_index` | `MESSAGE_RANGE_TYPE` | The index of its message |
- * | `w_len` | `MESSAGE_SIZE_TYPE` | Its length |
- * | `w_src` | `const char *` | Its message |
+ * @table
+ * @row{buffer, arinc_buffer_t *, The buffer}
+ * @row{index, MESSAGE_RANGE_TYPE, The index of the first message}
+ * @row{len, MESSAGE_SIZE_TYPE, Its length}
+ * @row{src, const char *, The first message}
+ * @row{t, pok_thread_id_t, The current process}
+ * @row{t_awoken, pok_thread_id_t, The sender released}
+ * @row{w_dest, char *, Its place in the ring}
+ * @row{w_index, MESSAGE_RANGE_TYPE, The index of its message}
+ * @row{w_len, MESSAGE_SIZE_TYPE, Its length}
+ * @row{w_src, const char *, Its message}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `BUFFER_ID` is less than or equal to `0` or `(size_t)BUFFER_ID` is
- *    greater than `nbuffers_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p BUFFER_ID is less than or equal to @p 0 or @p{(size_t)BUFFER_ID} is
+ *    greater than @p{nbuffers_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `buffer` to the address of `arinc_buffers[BUFFER_ID - 1]`.
- * 3. Call `msection_enter()` with the address of `buffer->section`.
- * 4. If `buffer->nb_message` is greater than `0`:
- *    1. Call `message_index()` with the arguments `buffer` and `0`, and store
- *       the result in `index`.
- *    2. Call `message_at()` with the arguments `buffer` and `index`, and store
- *       the result in `src`.
- *    3. Set `len` to `buffer->messages_size[index]`.
- *    4. Call `memcpy()` with the arguments `MESSAGE_ADDR`, `src` and `len`.
- *    5. Call `message_index()` with the arguments `buffer` and `1`, and store
- *       the result in `buffer->base_offset`.
- *    6. Decrement `buffer->nb_message`.
- *    7. Set `*RETURN_CODE` to `NO_ERROR`.
- *    8. Set `*LENGTH` to `len`.
+ * 2. Set @p buffer to the address of @p{arinc_buffers[BUFFER_ID - 1]}.
+ * 3. Call @p msection_enter() with the address of @p{buffer->section}.
+ * 4. If @p{buffer->nb_message} is greater than @p 0:
+ *    1. Call @p message_index() with the arguments @p buffer and @p 0, and
+ *       store the result in @p index.
+ *    2. Call @p message_at() with the arguments @p buffer and @p index, and
+ *       store the result in @p src.
+ *    3. Set @p len to @p{buffer->messages_size[index]}.
+ *    4. Call @p memcpy() with the arguments @p MESSAGE_ADDR, @p src and @p len.
+ *    5. Call @p message_index() with the arguments @p buffer and @p 1, and
+ *       store the result in @p{buffer->base_offset}.
+ *    6. Decrement @p{buffer->nb_message}.
+ *    7. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ *    8. Set @p{*LENGTH} to @p len.
  *    9. If
- *       `msection_wq_notify(&buffer->section, &buffer->process_queue, FALSE)`
- *       is equal to `POK_ERRNO_OK`:
- *       1. Set `t_awoken` to `buffer->process_queue.first`.
- *       2. Call `message_index()` with the arguments `buffer` and
- *          `buffer->nb_message`, and store the result in `w_index`.
- *       3. Call `message_at()` with the arguments `buffer` and `w_index`, and
- *          store the result in `w_dest`.
- *       4. Set `w_src` to `kshd.tshd[t_awoken].wq_buffer.src`.
- *       5. Set `w_len` to `kshd.tshd[t_awoken].wq_len`.
- *       6. Call `memcpy()` with the arguments `w_dest`, `w_src` and `w_len`.
- *       7. Set `buffer->messages_size[w_index]` to `w_len`.
- *       8. Increment `buffer->nb_message`.
- *       9. Call `msection_wq_del()` with the arguments the address of
- *          `buffer->process_queue` and `t_awoken`.
- * 5. Otherwise, if `TIME_OUT` is equal to `0`:
- *    1. Set `*LENGTH` to `0`.
- *    2. Set `*RETURN_CODE` to `NOT_AVAILABLE`.
+ *       @p{msection_wq_notify(&buffer->section, &buffer->process_queue, FALSE)}
+ *       is equal to @p{POK_ERRNO_OK}:
+ *       1. Set @p t_awoken to @p{buffer->process_queue.first}.
+ *       2. Call @p message_index() with the arguments @p buffer and
+ *          @p{buffer->nb_message}, and store the result in @p w_index.
+ *       3. Call @p message_at() with the arguments @p buffer and @p w_index,
+ *          and store the result in @p w_dest.
+ *       4. Set @p w_src to @p{kshd.tshd[t_awoken].wq_buffer.src}.
+ *       5. Set @p w_len to @p{kshd.tshd[t_awoken].wq_len}.
+ *       6. Call @p memcpy() with the arguments @p w_dest, @p w_src and
+ *          @p w_len.
+ *       7. Set @p{buffer->messages_size[w_index]} to @p w_len.
+ *       8. Increment @p{buffer->nb_message}.
+ *       9. Call @p msection_wq_del() with the arguments the address of
+ *          @p{buffer->process_queue} and @p t_awoken.
+ * 5. Otherwise, if @p TIME_OUT is equal to @p 0:
+ *    1. Set @p{*LENGTH} to @p 0.
+ *    2. Set @p{*RETURN_CODE} to @p{NOT_AVAILABLE}.
  * 6. Otherwise:
- *    1. Set `t` to `kshd.current_thread_id`.
- *    2. Set `kshd.tshd[t].wq_buffer.dst` to `MESSAGE_ADDR`.
- *    3. Call `arinc_process_queue_add_common()` with the arguments the address
- *       of `buffer->process_queue` and `buffer->discipline`.
- *    4. Depending on `msection_wait(&buffer->section, TIME_OUT)`:
- *       1. Case `POK_ERRNO_OK`:
- *          1. Set `*LENGTH` to `kshd.tshd[t].wq_len`.
- *          2. Set `*RETURN_CODE` to `NO_ERROR`.
+ *    1. Set @p t to @p kshd.current_thread_id.
+ *    2. Set @p{kshd.tshd[t].wq_buffer.dst} to @p MESSAGE_ADDR.
+ *    3. Call @p arinc_process_queue_add_common() with the arguments the address
+ *       of @p{buffer->process_queue} and @p{buffer->discipline}.
+ *    4. Depending on @p{msection_wait(&buffer->section, TIME_OUT)}:
+ *       1. Case @p{POK_ERRNO_OK}:
+ *          1. Set @p{*LENGTH} to @p{kshd.tshd[t].wq_len}.
+ *          2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          3. Leave the switch.
- *       2. Case `POK_ERRNO_MODE` or `POK_ERRNO_CANCELLED`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `buffer->process_queue` and `t`.
- *          2. Set `*LENGTH` to `0`.
- *          3. Set `*RETURN_CODE` to `INVALID_MODE`.
+ *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{buffer->process_queue} and @p t.
+ *          2. Set @p{*LENGTH} to @p 0.
+ *          3. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          4. Leave the switch.
- *       3. Case `POK_ERRNO_TIMEOUT`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `buffer->process_queue` and `t`.
- *          2. Set `*LENGTH` to `0`.
- *          3. Set `*RETURN_CODE` to `TIMED_OUT`.
+ *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{buffer->process_queue} and @p t.
+ *          2. Set @p{*LENGTH} to @p 0.
+ *          3. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
  *          4. Leave the switch.
  *       4. Otherwise (default):
- *          1. Check that `FALSE` holds (assert_os: stop otherwise).
+ *          1. Check that @p{FALSE} holds (assert_os: stop otherwise).
  *          2. Leave the switch.
- * 7. Call `msection_leave()` with the address of `buffer->section`.
+ * 7. Call @p msection_leave() with the address of @p{buffer->section}.
  *
  * @calls
- * - `msection_enter()`
- * - `message_index()`
- * - `message_at()`
- * - `memcpy()`
- * - `msection_wq_notify()`
- * - `msection_wq_del()`
- * - `arinc_process_queue_add_common()`
- * - `msection_wait()`
- * - `assertion_os_fail()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - message_index()
+ * - message_at()
+ * - memcpy()
+ * - msection_wq_notify()
+ * - msection_wq_del()
+ * - arinc_process_queue_add_common()
+ * - msection_wait()
+ * - assertion_os_fail()
+ * - msection_leave()
  */
 void RECEIVE_BUFFER (
        /*in */ BUFFER_ID_TYPE           BUFFER_ID,
@@ -803,43 +824,44 @@ void RECEIVE_BUFFER (
 }
 
 /**
- * @funcname `GET_BUFFER_ID`
+ * @funcname GET_BUFFER_ID
  *
  * @description
  * Returns the ID of a buffer by name (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BUFFER_NAME` | `const BUFFER_NAME_TYPE` | [in] The name. |
- * | `BUFFER_ID` | `BUFFER_ID_TYPE *` | [out] Where the ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_CONFIG. |
+ * @table
+ * @row{BUFFER_NAME, const BUFFER_NAME_TYPE, [in] The name.}
+ * @row{BUFFER_ID, BUFFER_ID_TYPE *, [out] Where the ID is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_buffers` | `arinc_buffer_t *` | The buffers of the partition |
+ * @table
+ * @row{arinc_buffers, arinc_buffer_t *, The buffers of the partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buffer` | `arinc_buffer_t *` | The buffer |
+ * @table
+ * @row{buffer, arinc_buffer_t *, The buffer}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `find_buffer()` with the argument `BUFFER_NAME`, and store the result
- *    in `buffer`.
- * 2. If `buffer` is NULL:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 1. Call @p find_buffer() with the argument @p BUFFER_NAME, and store the
+ *    result in @p buffer.
+ * 2. If @p buffer is NULL:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 3. Set `*BUFFER_ID` to `(buffer - arinc_buffers) + 1`.
- * 4. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 3. Set @p{*BUFFER_ID} to @p{(buffer - arinc_buffers) + 1}.
+ * 4. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `find_buffer()`
+ * - find_buffer()
  */
 void GET_BUFFER_ID (
        /*in */ const BUFFER_NAME_TYPE         BUFFER_NAME,
@@ -858,54 +880,55 @@ void GET_BUFFER_ID (
 }
 
 /**
- * @funcname `GET_BUFFER_STATUS`
+ * @funcname GET_BUFFER_STATUS
  *
  * @description
  * Returns the status of a buffer (ARINC 653 service): the number of messages,
  * the maximum number and size, and the number of waiting processes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `BUFFER_ID` | `BUFFER_ID_TYPE` | [in] The buffer. |
- * | `BUFFER_STATUS` | `BUFFER_STATUS_TYPE *` | [out] Where the status is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_PARAM. |
+ * @table
+ * @row{BUFFER_ID, BUFFER_ID_TYPE, [in] The buffer.}
+ * @row{BUFFER_STATUS, BUFFER_STATUS_TYPE *, [out] Where the status is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_buffers` | `arinc_buffer_t *` | The buffers of the partition |
- * | `nbuffers_used` | `size_t` | The number of buffers created |
+ * @table
+ * @row{arinc_buffers, arinc_buffer_t *, The buffers of the partition}
+ * @row{nbuffers_used, size_t, The number of buffers created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buffer` | `arinc_buffer_t *` | The buffer |
+ * @table
+ * @row{buffer, arinc_buffer_t *, The buffer}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `BUFFER_ID` is less than or equal to `0` or `(size_t)BUFFER_ID` is
- *    greater than `nbuffers_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p BUFFER_ID is less than or equal to @p 0 or @p{(size_t)BUFFER_ID} is
+ *    greater than @p{nbuffers_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `buffer` to the address of `arinc_buffers[BUFFER_ID - 1]`.
- * 3. Call `msection_enter()` with the address of `buffer->section`.
- * 4. Set `BUFFER_STATUS->NB_MESSAGE` to `buffer->nb_message`.
- * 5. Set `BUFFER_STATUS->MAX_NB_MESSAGE` to `buffer->max_nb_message`.
- * 6. Set `BUFFER_STATUS->MAX_MESSAGE_SIZE` to `buffer->max_message_size`.
- * 7. Call `msection_wq_size()` with the arguments the address of
- *    `buffer->section` and the address of `buffer->process_queue`, and store
- *    the result in `BUFFER_STATUS->WAITING_PROCESSES`.
- * 8. Call `msection_leave()` with the address of `buffer->section`.
- * 9. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 2. Set @p buffer to the address of @p{arinc_buffers[BUFFER_ID - 1]}.
+ * 3. Call @p msection_enter() with the address of @p{buffer->section}.
+ * 4. Set @p{BUFFER_STATUS->NB_MESSAGE} to @p{buffer->nb_message}.
+ * 5. Set @p{BUFFER_STATUS->MAX_NB_MESSAGE} to @p{buffer->max_nb_message}.
+ * 6. Set @p{BUFFER_STATUS->MAX_MESSAGE_SIZE} to @p{buffer->max_message_size}.
+ * 7. Call @p msection_wq_size() with the arguments the address of
+ *    @p{buffer->section} and the address of @p{buffer->process_queue}, and
+ *    store the result in @p{BUFFER_STATUS->WAITING_PROCESSES}.
+ * 8. Call @p msection_leave() with the address of @p{buffer->section}.
+ * 9. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `msection_enter()`
- * - `msection_wq_size()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - msection_wq_size()
+ * - msection_leave()
  */
 void GET_BUFFER_STATUS (
        /*in */ BUFFER_ID_TYPE           BUFFER_ID,

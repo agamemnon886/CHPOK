@@ -77,6 +77,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -110,7 +116,7 @@
 
 
 /**
- * @funcname `idle_func`
+ * @funcname idle_func
  *
  * @description
  * The context of a partition in IDLE mode: loops forever. Local preemption
@@ -124,25 +130,21 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_IDLE_FUNC_01}: `idle_func()` shall run none of
- *   the processes of a partition in `IDLE` mode, for ever.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_IDLE_FUNC_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_IDLE_FUNC_01}: @p idle_func() shall run none of
+ *   the processes of a partition in @p{IDLE} mode, for ever.
+ *   @traced_from{SRQ_JET_PART_007}
+ *   @traces_to{LLRQ_PARTITION_ARINC_IDLE_FUNC_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_IDLE_FUNC_01}: `idle_func()` shall call
- *   `ja_inf_loop()`, which does not return, without enabling local preemption.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_IDLE_FUNC_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_IDLE_FUNC_01}: @p idle_func() shall call
+ *   @p ja_inf_loop(), which does not return, without enabling local preemption.
+ *   @traced_from{HLRQ_PARTITION_ARINC_IDLE_FUNC_01}
  *
  * @design
- * 1. Call `ja_inf_loop()`. \llrref{LLRQ_PARTITION_ARINC_IDLE_FUNC_01}
+ * 1. Call @p ja_inf_loop(). @llrref{LLRQ_PARTITION_ARINC_IDLE_FUNC_01}
  *
  * @calls
- * - `ja_inf_loop()`
+ * - ja_inf_loop()
  */
 static void idle_func(void)
 {
@@ -150,53 +152,47 @@ static void idle_func(void)
 }
 
 /**
- * @funcname `pok_partition_arinc_idle`
+ * @funcname pok_partition_arinc_idle
  *
  * @description
  * Puts the current partition into IDLE mode: its context restarts in a loop,
  * with local preemption disabled. Doesn't return.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}:
- *   `pok_partition_arinc_idle()` shall put the current partition into `IDLE`
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}:
+ *   @p pok_partition_arinc_idle() shall put the current partition into @p{IDLE}
  *   mode, in which none of its processes runs again, and not return.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_014}
- *   - \srqref{SRQ_JET_PART_007}
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
+ *   @traced_from{SRQ_JET_PART_014, SRQ_JET_PART_007, SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}:
- *   `pok_partition_arinc_idle()` shall disable local preemption of the
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}:
+ *   @p pok_partition_arinc_idle() shall disable local preemption of the
  *   partition and restart its context on its initial kernel stack in
- *   `idle_func()` with `ja_context_restart()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
+ *   @p idle_func() with @p ja_context_restart().
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
- * 2. Set `part->base_part.preempt_local_disabled` to `TRUE`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
- * 3. Call `ja_context_restart()` with the arguments
- *    `part->base_part.initial_sp` and the address of `idle_func`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
+ * 2. Set @p{part->base_part.preempt_local_disabled} to @p{TRUE}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
+ * 3. Call @p ja_context_restart() with the arguments
+ *    @p{part->base_part.initial_sp} and the address of @p{idle_func}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
  *
  * @calls
- * - `ja_context_restart()`
+ * - ja_context_restart()
  */
 void pok_partition_arinc_idle(void)
 {
@@ -211,15 +207,15 @@ void pok_partition_arinc_idle(void)
 /* Helpers */
 
 /**
- * @funcname `thread_reset`
+ * @funcname thread_reset
  *
  * @description
  * Resets a thread at the partition's start: no name (not created).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -228,23 +224,20 @@ void pok_partition_arinc_idle(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_THREAD_RESET_01}: `thread_reset()` shall make a
- *   process slot of a partition one that holds no created process when the
+ * - @hlrid{HLRQ_PARTITION_ARINC_THREAD_RESET_01}: @p thread_reset() shall make
+ *   a process slot of a partition one that holds no created process when the
  *   partition starts.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_THREAD_RESET_01}
+ *   @traced_from{SRQ_JET_PART_004}
+ *   @traces_to{LLRQ_PARTITION_ARINC_THREAD_RESET_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_THREAD_RESET_01}: `thread_reset()` shall set
- *   the first character of the thread's name to `'\0'`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_THREAD_RESET_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_THREAD_RESET_01}: @p thread_reset() shall set
+ *   the first character of the thread's name to @p{'\0'}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_THREAD_RESET_01}
  *
  * @design
- * 1. Set `t->name[0]` to `'\0'`. \llrref{LLRQ_PARTITION_ARINC_THREAD_RESET_01}
+ * 1. Set @p{t->name[0]} to @p{'\0'}.
+ *    @llrref{LLRQ_PARTITION_ARINC_THREAD_RESET_01}
  *
  * @calls
  * None.
@@ -257,15 +250,15 @@ static void thread_reset(pok_thread_t* t)
 
 
 /**
- * @funcname `thread_init`
+ * @funcname thread_init
  *
  * @description
  * Initializes a thread at boot: allocates its kernel stack and its FP store.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -274,33 +267,28 @@ static void thread_reset(pok_thread_t* t)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_THREAD_INIT_01}: `thread_init()` shall give a
+ * - @hlrid{HLRQ_PARTITION_ARINC_THREAD_INIT_01}: @p thread_init() shall give a
  *   process slot, at boot, its kernel stack and the store of its floating point
  *   state.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_013}
- *   - \srqref{SRQ_JET_MEM_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_THREAD_INIT_01}
+ *   @traced_from{SRQ_JET_THR_013, SRQ_JET_MEM_010}
+ *   @traces_to{LLRQ_PARTITION_ARINC_THREAD_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_THREAD_INIT_01}: `thread_init()` shall allocate
- *   a kernel stack of `KERNEL_STACK_SIZE_DEFAULT` bytes with
- *   `pok_stack_alloc()` and an FP store with `ja_alloc_fp_store()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_THREAD_INIT_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_THREAD_INIT_01}: @p thread_init() shall
+ *   allocate a kernel stack of @p{KERNEL_STACK_SIZE_DEFAULT} bytes with
+ *   @p pok_stack_alloc() and an FP store with @p ja_alloc_fp_store().
+ *   @traced_from{HLRQ_PARTITION_ARINC_THREAD_INIT_01}
  *
  * @design
- * 1. Call `pok_stack_alloc()` with the argument `KERNEL_STACK_SIZE_DEFAULT`,
- *    and store the result in `t->initial_sp`.
- *    \llrref{LLRQ_PARTITION_ARINC_THREAD_INIT_01}
- * 2. Call `ja_alloc_fp_store()`, and store the result in `t->fp_store`.
- *    \llrref{LLRQ_PARTITION_ARINC_THREAD_INIT_01}
+ * 1. Call @p pok_stack_alloc() with the argument @p{KERNEL_STACK_SIZE_DEFAULT},
+ *    and store the result in @p{t->initial_sp}.
+ *    @llrref{LLRQ_PARTITION_ARINC_THREAD_INIT_01}
+ * 2. Call @p ja_alloc_fp_store(), and store the result in @p{t->fp_store}.
+ *    @llrref{LLRQ_PARTITION_ARINC_THREAD_INIT_01}
  *
  * @calls
- * - `pok_stack_alloc()`
- * - `ja_alloc_fp_store()`
+ * - pok_stack_alloc()
+ * - ja_alloc_fp_store()
  */
 static void thread_init(pok_thread_t* t)
 {
@@ -311,7 +299,7 @@ static void thread_init(pok_thread_t* t)
 // This name is not accessible for user space
 
 /**
- * @funcname `partition_arinc_start`
+ * @funcname partition_arinc_start
  *
  * @description
  * The start operation of an ARINC 653 partition: loads its image, sets up its
@@ -319,274 +307,247 @@ static void thread_init(pok_thread_t* t)
  * the main thread at the image's entry, and starts it.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `heap_end` | `char *` | The end of the heap |
- * | `heap_start` | `char *` | The user address of the heap |
- * | `i` | `size_t` | The index of a port or a thread |
- * | `main_thread_name` | `static const char[30]` | The name of the main thread: "main" |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `thread_main` | `pok_thread_t *` | The main thread |
+ * @table
+ * @row{heap_end, char *, The end of the heap}
+ * @row{heap_start, char *, The user address of the heap}
+ * @row{i, size_t, The index of a port or a thread}
+ * @row{main_thread_name, static const char[30], The name of the main thread:
+ *   "main"}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{thread_main, pok_thread_t *, The main thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}:
- *   `partition_arinc_start()` shall load the image of the current partition
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}:
+ *   @p partition_arinc_start() shall load the image of the current partition
  *   into its memory space each time the partition starts.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}:
- *   `partition_arinc_start()` shall start the partition with empty state: its
+ *   @traced_from{SRQ_JET_PART_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}:
+ *   @p partition_arinc_start() shall start the partition with empty state: its
  *   ports not created, its stacks free, no process created, no error handler,
  *   no pending events or errors.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_004}
- *   - \srqref{SRQ_JET_IPC_004}
- *   - \srqref{SRQ_JET_MEM_018}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}:
- *   `partition_arinc_start()` shall set up the area that the kernel shares with
- *   the partition: the bounds of its heap, the number of its processes, its
- *   mode, and no current process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}:
- *   `partition_arinc_start()` shall create the main process of the partition at
- *   the entry point of its image, with the stack size of the configuration, and
- *   run it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}: If the partition was
+ *   @traced_from{SRQ_JET_PART_004, SRQ_JET_IPC_004, SRQ_JET_MEM_018}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}:
+ *   @p partition_arinc_start() shall set up the area that the kernel shares
+ *   with the partition: the bounds of its heap, the number of its processes,
+ *   its mode, and no current process.
+ *   @traced_from{SRQ_JET_MEM_009}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04,
+ *     LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05,
+ *     LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06,
+ *     LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}:
+ *   @p partition_arinc_start() shall create the main process of the partition
+ *   at the entry point of its image, with the stack size of the configuration,
+ *   and run it.
+ *   @traced_from{SRQ_JET_PART_013}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08,
+ *     LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09,
+ *     LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}: If the partition was
  *   restarted from outside (by the module or the monitor),
- *   `partition_arinc_start()` shall start it in `COLD_START` mode
- *   (`POK_PARTITION_MODE_INIT_COLD`).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_001}
- *   - \srqref{SRQ_JET_PART_011}
- *   - \srqref{SRQ_JET_PART_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}:
- *   `partition_arinc_start()` shall let the GDB server put its breakpoints back
- *   into the image that was loaded.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
+ *   @p partition_arinc_start() shall start it in @p{COLD_START} mode
+ *   (@p{POK_PARTITION_MODE_INIT_COLD}).
+ *   @traced_from{SRQ_JET_PART_001, SRQ_JET_PART_011, SRQ_JET_PART_008}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}:
+ *   @p partition_arinc_start() shall let the GDB server put its breakpoints
+ *   back into the image that was loaded.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}: If and only if
- *   `restarted_externally` of the base partition of `current_partition_arinc`
- *   is true, `partition_arinc_start()` shall set it to `FALSE` and `mode` of
- *   the partition to `POK_PARTITION_MODE_INIT_COLD`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}:
- *   `partition_arinc_start()` shall call `jet_loader_elf_load()` once with
- *   `space_id` of the base partition minus 1, `space_id` and the address of
- *   `main_entry` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}: With
- *   `POK_NEEDS_GDB`, `partition_arinc_start()` shall then call
- *   `jet_gdb_space_loaded()` once with `space_id`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}:
- *   `partition_arinc_start()` shall set `kshd` of the partition to the result
- *   of `ja_space_shared_data()` for `space_id`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}: If `heap_size` of
- *   the partition is greater than 0, `partition_arinc_start()` shall set
- *   `heap_start` of the shared data to the result of `ja_space_get_heap()` for
- *   `space_id` and `heap_end` to that address plus `heap_size`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}: If `heap_size` of
- *   the partition is 0, `partition_arinc_start()` shall set `heap_start` and
- *   `heap_end` of the shared data to NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}:
- *   `partition_arinc_start()` shall call `pok_port_queuing_init()` for each of
- *   the `nports_queuing` elements of `ports_queuing` and
- *   `pok_port_sampling_init()` for each of the `nports_sampling` elements of
- *   `ports_sampling`, `ja_ustack_init()` with `space_id`, `INIT_LIST_HEAD()`
- *   for `eligible_threads`, `delayed_event_queue_init()` for
- *   `partition_delayed_events` and `thread_reset()` for each of the `nthreads`
- *   elements of `threads`, set `nthreads_used` to 0 and `thread_current` to
- *   NULL, and, with `POK_NEEDS_ERROR_HANDLING`, set `thread_error` to NULL,
- *   `error_handler_concurrency` to `POK_ERROR_HANDLER_PROCESSES_PAUSE` and
- *   `error_handler_core` to `POK_CORE_AFFINITY_NO_PREFERENCE` and call
- *   `INIT_LIST_HEAD()` for `error_list`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}:
- *   `partition_arinc_start()` shall set, in
- *   `threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]`, `entry` to `main_entry`,
- *   `base_priority` to 0, `period` and `time_capacity` to `POK_TIME_INFINITY`,
- *   `deadline` to `DEADLINE_SOFT`, `name` to `"main"` (`strncpy()` with
- *   `MAX_NAME_LENGTH`) and `user_stack_size` to `main_user_stack_size` of the
- *   partition, call `thread_create()` once with that thread, and set
- *   `nthreads_used` to `POK_PARTITION_ARINC_MAIN_THREAD_ID` plus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}: If `thread_create()`
- *   returns false for the main thread, `partition_arinc_start()` shall call
- *   `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}:
- *   `partition_arinc_start()` shall then set, in the shared data,
- *   `current_thread_id` to `JET_THREAD_ID_NONE`, `max_n_threads` to `nthreads`
- *   and `partition_mode` to `mode` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}:
- *   `partition_arinc_start()` shall end with a call of `sched_arinc_start()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}: If and only if
+ *   @p restarted_externally of the base partition of
+ *   @p{current_partition_arinc} is true, @p partition_arinc_start() shall set
+ *   it to @p{FALSE} and @p mode of the partition to
+ *   @p{POK_PARTITION_MODE_INIT_COLD}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}:
+ *   @p partition_arinc_start() shall call @p jet_loader_elf_load() once with
+ *   @p space_id of the base partition minus 1, @p space_id and the address of
+ *   @p main_entry of the partition.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}: With
+ *   @p{POK_NEEDS_GDB}, @p partition_arinc_start() shall then call
+ *   @p jet_gdb_space_loaded() once with @p space_id.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}:
+ *   @p partition_arinc_start() shall set @p kshd of the partition to the result
+ *   of @p ja_space_shared_data() for @p space_id.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}: If @p heap_size of
+ *   the partition is greater than 0, @p partition_arinc_start() shall set
+ *   @p heap_start of the shared data to the result of @p ja_space_get_heap()
+ *   for @p space_id and @p heap_end to that address plus @p heap_size.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}: If @p heap_size of
+ *   the partition is 0, @p partition_arinc_start() shall set @p heap_start and
+ *   @p heap_end of the shared data to NULL.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}:
+ *   @p partition_arinc_start() shall call @p pok_port_queuing_init() for each
+ *   of the @p nports_queuing elements of @p ports_queuing and
+ *   @p pok_port_sampling_init() for each of the @p nports_sampling elements of
+ *   @p ports_sampling, @p ja_ustack_init() with @p space_id,
+ *   @p INIT_LIST_HEAD() for @p eligible_threads, @p delayed_event_queue_init()
+ *   for @p partition_delayed_events and @p thread_reset() for each of the
+ *   @p nthreads elements of @p threads, set @p nthreads_used to 0 and
+ *   @p thread_current to NULL, and, with @p{POK_NEEDS_ERROR_HANDLING}, set
+ *   @p thread_error to NULL, @p error_handler_concurrency to
+ *   @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} and @p error_handler_core to
+ *   @p{POK_CORE_AFFINITY_NO_PREFERENCE} and call @p INIT_LIST_HEAD() for
+ *   @p error_list.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}:
+ *   @p partition_arinc_start() shall set, in
+ *   @p{threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}, @p entry to @p main_entry,
+ *   @p base_priority to 0, @p period and @p time_capacity to
+ *   @p{POK_TIME_INFINITY}, @p deadline to @p{DEADLINE_SOFT}, @p name to
+ *   @p{"main"} (@p strncpy() with @p{MAX_NAME_LENGTH}) and @p user_stack_size
+ *   to @p main_user_stack_size of the partition, call @p thread_create() once
+ *   with that thread, and set @p nthreads_used to
+ *   @p{POK_PARTITION_ARINC_MAIN_THREAD_ID} plus 1.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}: If
+ *   @p thread_create() returns false for the main thread,
+ *   @p partition_arinc_start() shall call @p pok_assertion_fail() (@p
+ *   unreachable()).
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}:
+ *   @p partition_arinc_start() shall then set, in the shared data,
+ *   @p current_thread_id to @p{JET_THREAD_ID_NONE}, @p max_n_threads to
+ *   @p nthreads and @p partition_mode to @p mode of the partition.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}:
+ *   @p partition_arinc_start() shall end with a call of @p sched_arinc_start().
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 2. If `part->base_part.restarted_externally` is true:
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}
- *    1. Set `part->base_part.restarted_externally` to `FALSE`.
- *    2. Set `part->mode` to `POK_PARTITION_MODE_INIT_COLD`.
- * 3. Call `jet_loader_elf_load()` with the arguments
- *    `part->base_part.space_id - 1U`, `part->base_part.space_id` and the
- *    address of `part->main_entry`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
- * 4. Call `jet_gdb_space_loaded()` with the argument
- *    `part->base_part.space_id`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
- * 5. Call `ja_space_shared_data()` with the argument
- *    `part->base_part.space_id`, and store the result in `part->kshd`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
- * 6. If `part->heap_size` is greater than `0U`:
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
- *    1. Call `ja_space_get_heap()` with the argument
- *       `part->base_part.space_id`, and store the result in `heap_start`.
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
- *    2. Set `heap_end` to `heap_start + part->heap_size`.
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
- *    3. Set `part->kshd->heap_start` to `heap_start`.
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
- *    4. Set `part->kshd->heap_end` to `heap_end`.
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
- * 7. Otherwise: \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
- *    1. Set `part->kshd->heap_start` to `NULL`.
- *    2. Set `part->kshd->heap_end` to `NULL`.
- * 8. Set `i` to `0U`; then while `i` is less than `part->nports_queuing`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- *    1. Call `pok_port_queuing_init()` with the address of
- *       `part->ports_queuing[i]`.
- * 9. Set `i` to `0U`; then while `i` is less than `part->nports_sampling`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- *    1. Call `pok_port_sampling_init()` with the address of
- *       `part->ports_sampling[i]`.
- * 10. Call `ja_ustack_init()` with the argument `part->base_part.space_id`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 11. Call `INIT_LIST_HEAD()` with the address of `part->eligible_threads`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 12. Call `delayed_event_queue_init()` with the address of
- *     `part->partition_delayed_events`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 13. Set `i` to `0U`; then while `i` is less than `part->nthreads`, repeat
- *     (after each pass: increment `i`):
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- *     1. Call `thread_reset()` with the address of `part->threads[i]`.
- * 14. Set `part->nthreads_used` to `0`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 15. Set `part->thread_current` to `NULL`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 16. Set `part->thread_error` to `NULL`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 17. Set `part->error_handler_concurrency` to
- *     `POK_ERROR_HANDLER_PROCESSES_PAUSE`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 18. Set `part->error_handler_core` to `POK_CORE_AFFINITY_NO_PREFERENCE`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 19. Call `INIT_LIST_HEAD()` with the address of `part->error_list`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 20. Set `thread_main` to the address of
- *     `part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 21. Set `thread_main->entry` to `(void* JET_USER)part->main_entry`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 22. Set `thread_main->base_priority` to `0`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 23. Set `thread_main->period` to `POK_TIME_INFINITY`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 24. Set `thread_main->time_capacity` to `POK_TIME_INFINITY`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 25. Set `thread_main->deadline` to `DEADLINE_SOFT`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 26. Call `strncpy()` with the arguments `thread_main->name`,
- *     `main_thread_name` and `MAX_NAME_LENGTH`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 27. Set `thread_main->user_stack_size` to `part->main_user_stack_size`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 28. If `thread_create(thread_main)` is false:
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08},
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
- *     1. Use the macro `unreachable()`.
- *        \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
- * 29. Set `part->nthreads_used` to `POK_PARTITION_ARINC_MAIN_THREAD_ID + 1U`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 30. Set `part->kshd->current_thread_id` to `JET_THREAD_ID_NONE`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 31. Set `part->kshd->max_n_threads` to `part->nthreads`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 32. Set `part->kshd->partition_mode` to `part->mode`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 33. Call `sched_arinc_start()`.
- *     \llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 2. If @p{part->base_part.restarted_externally} is true:
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}
+ *    1. Set @p{part->base_part.restarted_externally} to @p{FALSE}.
+ *    2. Set @p{part->mode} to @p{POK_PARTITION_MODE_INIT_COLD}.
+ * 3. Call @p jet_loader_elf_load() with the arguments
+ *    @p{part->base_part.space_id - 1U}, @p{part->base_part.space_id} and the
+ *    address of @p{part->main_entry}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
+ * 4. Call @p jet_gdb_space_loaded() with the argument
+ *    @p{part->base_part.space_id}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
+ * 5. Call @p ja_space_shared_data() with the argument
+ *    @p{part->base_part.space_id}, and store the result in @p{part->kshd}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
+ * 6. If @p{part->heap_size} is greater than @p{0U}:
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
+ *    1. Call @p ja_space_get_heap() with the argument
+ *       @p{part->base_part.space_id}, and store the result in @p heap_start.
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
+ *    2. Set @p heap_end to @p{heap_start + part->heap_size}.
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
+ *    3. Set @p{part->kshd->heap_start} to @p heap_start.
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
+ *    4. Set @p{part->kshd->heap_end} to @p heap_end.
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
+ * 7. Otherwise: @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
+ *    1. Set @p{part->kshd->heap_start} to @p NULL.
+ *    2. Set @p{part->kshd->heap_end} to @p NULL.
+ * 8. Set @p i to @p{0U}; then while @p i is less than @p{part->nports_queuing},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ *    1. Call @p pok_port_queuing_init() with the address of
+ *       @p{part->ports_queuing[i]}.
+ * 9. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{part->nports_sampling}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ *    1. Call @p pok_port_sampling_init() with the address of
+ *       @p{part->ports_sampling[i]}.
+ * 10. Call @p ja_ustack_init() with the argument @p{part->base_part.space_id}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 11. Call @p INIT_LIST_HEAD() with the address of @p{part->eligible_threads}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 12. Call @p delayed_event_queue_init() with the address of
+ *     @p{part->partition_delayed_events}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 13. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads},
+ *     repeat (after each pass: increment @p i):
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ *     1. Call @p thread_reset() with the address of @p{part->threads[i]}.
+ * 14. Set @p{part->nthreads_used} to @p 0.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 15. Set @p{part->thread_current} to @p NULL.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 16. Set @p{part->thread_error} to @p NULL.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 17. Set @p{part->error_handler_concurrency} to
+ *     @p{POK_ERROR_HANDLER_PROCESSES_PAUSE}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 18. Set @p{part->error_handler_core} to @p{POK_CORE_AFFINITY_NO_PREFERENCE}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 19. Call @p INIT_LIST_HEAD() with the address of @p{part->error_list}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 20. Set @p thread_main to the address of
+ *     @p{part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 21. Set @p{thread_main->entry} to @p{(void* JET_USER)part->main_entry}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 22. Set @p{thread_main->base_priority} to @p 0.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 23. Set @p{thread_main->period} to @p{POK_TIME_INFINITY}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 24. Set @p{thread_main->time_capacity} to @p{POK_TIME_INFINITY}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 25. Set @p{thread_main->deadline} to @p{DEADLINE_SOFT}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 26. Call @p strncpy() with the arguments @p{thread_main->name},
+ *     @p main_thread_name and @p{MAX_NAME_LENGTH}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 27. Set @p{thread_main->user_stack_size} to @p{part->main_user_stack_size}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 28. If @p{thread_create(thread_main)} is false:
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08},
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
+ *     1. Use the macro @p unreachable().
+ *        @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
+ * 29. Set @p{part->nthreads_used} to
+ *     @p{POK_PARTITION_ARINC_MAIN_THREAD_ID + 1U}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 30. Set @p{part->kshd->current_thread_id} to @p{JET_THREAD_ID_NONE}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
+ * 31. Set @p{part->kshd->max_n_threads} to @p{part->nthreads}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
+ * 32. Set @p{part->kshd->partition_mode} to @p{part->mode}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
+ * 33. Call @p sched_arinc_start().
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
- * - `jet_loader_elf_load()`
- * - `jet_gdb_space_loaded()`
- * - `ja_space_shared_data()`
- * - `ja_space_get_heap()`
- * - `pok_port_queuing_init()`
- * - `pok_port_sampling_init()`
- * - `ja_ustack_init()`
- * - `INIT_LIST_HEAD()`
- * - `delayed_event_queue_init()`
- * - `thread_reset()`
- * - `strncpy()`
- * - `thread_create()`
- * - `pok_assertion_fail()`
- * - `sched_arinc_start()`
+ * - jet_loader_elf_load()
+ * - jet_gdb_space_loaded()
+ * - ja_space_shared_data()
+ * - ja_space_get_heap()
+ * - pok_port_queuing_init()
+ * - pok_port_sampling_init()
+ * - ja_ustack_init()
+ * - INIT_LIST_HEAD()
+ * - delayed_event_queue_init()
+ * - thread_reset()
+ * - strncpy()
+ * - thread_create()
+ * - pok_assertion_fail()
+ * - sched_arinc_start()
  */
 static void partition_arinc_start(void)
 {
@@ -684,58 +645,53 @@ static void partition_arinc_start(void)
 }
 
 /**
- * @funcname `pok_partition_arinc_reset`
+ * @funcname pok_partition_arinc_reset
  *
  * @description
  * Restarts the current partition in INIT_COLD or INIT_WARM mode (its callers
  * never ask for a warm start during a cold one). Doesn't return.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mode` | `pok_partition_mode_e` | [in] INIT_COLD or INIT_WARM. |
+ * @table
+ * @row{mode, pok_partition_mode_e, [in] INIT_COLD or INIT_WARM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}:
- *   `pok_partition_arinc_reset()` shall restart the current partition in
- *   `COLD_START` or `WARM_START` mode, and not return.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_005}
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}:
+ *   @p pok_partition_arinc_reset() shall restart the current partition in
+ *   @p{COLD_START} or @p{WARM_START} mode, and not return.
+ *   @traced_from{SRQ_JET_PART_005, SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}:
- *   `pok_partition_arinc_reset()` shall set `preempt_local_disabled` of the
- *   base partition to `TRUE` and `mode` of the partition to `mode`, and then
- *   call `pok_partition_restart()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}:
+ *   @p pok_partition_arinc_reset() shall set @p preempt_local_disabled of the
+ *   base partition to @p{TRUE} and @p mode of the partition to @p mode, and
+ *   then call @p pok_partition_restart().
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
- * 2. Set `part->base_part.preempt_local_disabled` to `TRUE`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
- * 3. Set `part->mode` to `mode`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
- * 4. Call `pok_partition_restart()`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
+ * 2. Set @p{part->base_part.preempt_local_disabled} to @p{TRUE}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
+ * 3. Set @p{part->mode} to @p mode.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
+ * 4. Call @p pok_partition_restart().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_RESET_01}
  *
  * @calls
- * - `pok_partition_restart()`
+ * - pok_partition_restart()
  */
 void pok_partition_arinc_reset(pok_partition_mode_e mode)
 {
@@ -756,16 +712,16 @@ void pok_partition_arinc_reset(pok_partition_mode_e mode)
 
 #ifdef POK_NEEDS_GDB
 /**
- * @funcname `pok_sched_arinc_get_number_of_threads`
+ * @funcname pok_sched_arinc_get_number_of_threads
  *
  * @description
  * The GDB operation of ARINC 653 partitions: the number of threads, the idle
  * context counting as one.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition. |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition.}
+ * @endtable
  *
  * @return The number of threads plus 1.
  *
@@ -773,32 +729,28 @@ void pok_partition_arinc_reset(pok_partition_mode_e mode)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part_arinc` | `const pok_partition_arinc_t *` | The ARINC 653 partition |
+ * @table
+ * @row{part_arinc, const pok_partition_arinc_t *, The ARINC 653 partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}:
- *   `pok_sched_arinc_get_number_of_threads()` shall return to the GDB server
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}:
+ *   @p pok_sched_arinc_get_number_of_threads() shall return to the GDB server
  *   the number of threads of a partition: the number of its process slots plus
  *   one for the idle thread.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}:
- *   `pok_sched_arinc_get_number_of_threads()` shall return `nthreads + 1`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}:
+ *   @p pok_sched_arinc_get_number_of_threads() shall return @p{nthreads + 1}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
  *
  * @design
- * 1. Set `part_arinc` to `part->part_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
- * 2. Return `(int32_t)part_arinc->nthreads + 1`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
+ * 1. Set @p part_arinc to @p{part->part_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
+ * 2. Return @p{(int32_t)part_arinc->nthreads + 1}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_NUMBER_OF_THREADS_01}
  *
  * @calls
  * None.
@@ -811,16 +763,16 @@ static int32_t pok_sched_arinc_get_number_of_threads(pok_partition_t* part)
 }
 
 /**
- * @funcname `pok_sched_arinc_get_current_thread_index`
+ * @funcname pok_sched_arinc_get_current_thread_index
  *
  * @description
  * The GDB operation of ARINC 653 partitions: the index of the current thread
  * (the last index for the idle context).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition. |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition.}
+ * @endtable
  *
  * @return The index.
  *
@@ -828,63 +780,59 @@ static int32_t pok_sched_arinc_get_number_of_threads(pok_partition_t* part)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The index of a thread |
- * | `index` | `uint32_t` | The index found |
- * | `part_arinc` | `const pok_partition_arinc_t *` | The ARINC 653 partition |
+ * @table
+ * @row{i, uint32_t, The index of a thread}
+ * @row{index, uint32_t, The index found}
+ * @row{part_arinc, const pok_partition_arinc_t *, The ARINC 653 partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}:
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}:
  *   If the current thread of a partition is one of its processes,
- *   `pok_sched_arinc_get_current_thread_index()` shall return the index of its
+ *   @p pok_sched_arinc_get_current_thread_index() shall return the index of its
  *   process slot.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}:
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}:
  *   If the current thread of a partition is none of its processes,
- *   `pok_sched_arinc_get_current_thread_index()` shall return the number of its
- *   process slots, the index that stands for the idle thread.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
+ *   @p pok_sched_arinc_get_current_thread_index() shall return the number of
+ *   its process slots, the index that stands for the idle thread.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}:
- *   If `thread_current` of the partition (`part_arinc` of `part`) is the
- *   address of one of its `nthreads` elements of `threads`,
- *   `pok_sched_arinc_get_current_thread_index()` shall return the index of that
- *   element.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}:
- *   If `thread_current` is the address of none of them,
- *   `pok_sched_arinc_get_current_thread_index()` shall return `nthreads`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}:
+ *   If @p thread_current of the partition (@p part_arinc of @p part) is the
+ *   address of one of its @p nthreads elements of @p threads,
+ *   @p pok_sched_arinc_get_current_thread_index() shall return the index of
+ *   that element.
+ *   @traced_from{
+ *     HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}:
+ *   If @p thread_current is the address of none of them,
+ *   @p pok_sched_arinc_get_current_thread_index() shall return @p nthreads.
+ *   @traced_from{
+ *     HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
  *
  * @design
- * 1. Set `part_arinc` to `part->part_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
- * 2. Set `index` to `part_arinc->nthreads`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
- * 3. Set `i` to `0U`; then while `i` is less than `part_arinc->nthreads`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
- *    1. If the address of `part_arinc->threads[i]` is equal to
- *       `part_arinc->thread_current`:
- *       1. Set `index` to `i`.
- * 4. Return `(int32_t)index`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
+ * 1. Set @p part_arinc to @p{part->part_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
+ * 2. Set @p index to @p{part_arinc->nthreads}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p{part_arinc->nthreads},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
+ *    1. If the address of @p{part_arinc->threads[i]} is equal to
+ *       @p{part_arinc->thread_current}:
+ *       1. Set @p index to @p i.
+ * 4. Return @p{(int32_t)index}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_CURRENT_THREAD_INDEX_02}
  *
  * @calls
  * None.
@@ -905,16 +853,16 @@ static int32_t pok_sched_arinc_get_current_thread_index(pok_partition_t* part)
 }
 
 /**
- * @funcname `arinc_thread_is_created`
+ * @funcname arinc_thread_is_created
  *
  * @description
  * Tells whether the thread at an index is created.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `const pok_partition_arinc_t *` | [in] The ARINC 653 partition. |
- * | `index` | `int32_t` | [in] The index. |
+ * @table
+ * @row{part, const pok_partition_arinc_t *, [in] The ARINC 653 partition.}
+ * @row{index, int32_t, [in] The index.}
+ * @endtable
  *
  * @return TRUE if the index is below the number of threads used.
  *
@@ -925,39 +873,31 @@ static int32_t pok_sched_arinc_get_current_thread_index(pok_partition_t* part)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}: If `index` is from
- *   0 to the number of created processes of a partition minus 1,
- *   `arinc_thread_is_created()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}: If `index` is
+ * - @hlrid{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}: If @p index is
+ *   from 0 to the number of created processes of a partition minus 1,
+ *   @p arinc_thread_is_created() shall return true.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}: If @p index is
  *   negative or not less than the number of created processes of a partition,
- *   `arinc_thread_is_created()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}
+ *   @p arinc_thread_is_created() shall return false.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}: If `index` is not
- *   less than 0 and is less than `nthreads_used` of `part`,
- *   `arinc_thread_is_created()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}
- * - \llrid{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}: If `index` is less
- *   than 0 or is not less than `nthreads_used` of `part`,
- *   `arinc_thread_is_created()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}: If @p index is not
+ *   less than 0 and is less than @p nthreads_used of @p part,
+ *   @p arinc_thread_is_created() shall return true.
+ *   @traced_from{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}: If @p index is
+ *   less than 0 or is not less than @p nthreads_used of @p part,
+ *   @p arinc_thread_is_created() shall return false.
+ *   @traced_from{HLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}
  *
  * @design
- * 1. Return `(index >= 0) && ((uint32_t) index < part->nthreads_used)`.
- *    \llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01},
- *    \llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}
+ * 1. Return @p{(index >= 0) && ((uint32_t) index < part->nthreads_used)}.
+ *    @llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_IS_CREATED_02}
  *
  * @calls
  * None.
@@ -969,18 +909,18 @@ static pok_bool_t arinc_thread_is_created(const pok_partition_arinc_t* part,
 }
 
 /**
- * @funcname `pok_sched_arinc_get_thread_at_index`
+ * @funcname pok_sched_arinc_get_thread_at_index
  *
  * @description
  * The GDB operation of ARINC 653 partitions: the thread at an index (NULL for
  * the idle context).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition. |
- * | `index` | `int32_t` | [in] The index. |
- * | `private` | `void **` | [out] Where the thread is stored. |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition.}
+ * @row{index, int32_t, [in] The index.}
+ * @row{private, void **, [out] Where the thread is stored.}
+ * @endtable
  *
  * @return 0 if there is one, 1 otherwise.
  *
@@ -988,77 +928,68 @@ static pok_bool_t arinc_thread_is_created(const pok_partition_arinc_t* part,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part_arinc` | `pok_partition_arinc_t *` | The ARINC 653 partition |
- * | `ret` | `int32_t` | The result |
+ * @table
+ * @row{part_arinc, pok_partition_arinc_t *, The ARINC 653 partition}
+ * @row{ret, int32_t, The result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}: If a
- *   partition has a process at `index`, or `index` is the number of its
- *   processes (its idle thread), `pok_sched_arinc_get_thread_at_index()` shall
- *   give the GDB server that thread at `private` and return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}: If a
- *   partition has no process at `index` and `index` is not the number of its
- *   processes, `pok_sched_arinc_get_thread_at_index()` shall return 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}: If a
+ *   partition has a process at @p index, or @p index is the number of its
+ *   processes (its idle thread), @p pok_sched_arinc_get_thread_at_index() shall
+ *   give the GDB server that thread at @p private and return 0.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01,
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}: If a
+ *   partition has no process at @p index and @p index is not the number of its
+ *   processes, @p pok_sched_arinc_get_thread_at_index() shall return 1.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}: If
- *   `index` is not less than 0 and is `nthreads` of the partition (`part_arinc`
- *   of `part`), `pok_sched_arinc_get_thread_at_index()` shall store NULL at
- *   `private` and return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}: If
- *   `index` is not `nthreads` and `arinc_thread_is_created()` returns true for
- *   the partition and `index`, `pok_sched_arinc_get_thread_at_index()` shall
- *   store the address of `threads[index]` at `private` and return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}: If
- *   `index` is not `nthreads` and `arinc_thread_is_created()` returns false,
- *   `pok_sched_arinc_get_thread_at_index()` shall return 1 and leave the
- *   pointer at `private` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}: If
+ *   @p index is not less than 0 and is @p nthreads of the partition (@p
+ *   part_arinc of @p part), @p pok_sched_arinc_get_thread_at_index() shall
+ *   store NULL at @p private and return 0.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}: If
+ *   @p index is not @p nthreads and @p arinc_thread_is_created() returns true
+ *   for the partition and @p index, @p pok_sched_arinc_get_thread_at_index()
+ *   shall store the address of @p{threads[index]} at @p private and return 0.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}: If
+ *   @p index is not @p nthreads and @p arinc_thread_is_created() returns false,
+ *   @p pok_sched_arinc_get_thread_at_index() shall return 1 and leave the
+ *   pointer at @p private as it is.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}
  *
  * @design
- * 1. Set `part_arinc` to `part->part_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
- * 2. Set `ret` to `0`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
- * 3. If `index` is greater than or equal to `0` and `(uint32_t) index` is equal
- *    to `part_arinc->nthreads`:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}
- *    1. Set `*private` to `NULL`.
- * 4. Otherwise, if `arinc_thread_is_created(part_arinc, index)` is true:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}
- *    1. Set `*private` to the address of `part_arinc->threads[index]`.
+ * 1. Set @p part_arinc to @p{part->part_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
+ * 2. Set @p ret to @p 0.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
+ * 3. If @p index is greater than or equal to @p 0 and @p{(uint32_t) index} is
+ *    equal to @p{part_arinc->nthreads}:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01}
+ *    1. Set @p{*private} to @p NULL.
+ * 4. Otherwise, if @p{arinc_thread_is_created(part_arinc, index)} is true:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02}
+ *    1. Set @p{*private} to the address of @p{part_arinc->threads[index]}.
  * 5. Otherwise:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
- *    1. Set `ret` to `1`.
- * 6. Return `ret`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
+ *    1. Set @p ret to @p 1.
+ * 6. Return @p ret.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_02},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_AT_INDEX_03}
  *
  * @calls
- * - `arinc_thread_is_created()`
+ * - arinc_thread_is_created()
  */
 static int32_t pok_sched_arinc_get_thread_at_index(pok_partition_t* part,
 	int32_t index, void** private)
@@ -1078,17 +1009,17 @@ static int32_t pok_sched_arinc_get_thread_at_index(pok_partition_t* part,
 }
 
 /**
- * @funcname `arinc_thread_write_str`
+ * @funcname arinc_thread_write_str
  *
  * @description
  * Prints a string with the GDB server's print callback.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `print_cb` | `print_cb_t` | [in] The callback. |
- * | `cb_data` | `void *` | [in] The data passed to the callback. |
- * | `s` | `const char *` | [in] The string. |
+ * @table
+ * @row{print_cb, print_cb_t, [in] The callback.}
+ * @row{cb_data, void *, [in] The data passed to the callback.}
+ * @row{s, const char *, [in] The string.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1097,29 +1028,25 @@ static int32_t pok_sched_arinc_get_thread_at_index(pok_partition_t* part,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}:
- *   `arinc_thread_write_str()` shall give a string to the print callback of the
- *   GDB server.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}:
+ *   @p arinc_thread_write_str() shall give a string to the print callback of
+ *   the GDB server.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}:
- *   `arinc_thread_write_str()` shall call `print_cb` once with `s`, the result
- *   of `strlen()` for `s` and `cb_data`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}:
+ *   @p arinc_thread_write_str() shall call @p print_cb once with @p s, the
+ *   result of @p strlen() for @p s and @p cb_data.
+ *   @traced_from{HLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}
  *
  * @design
- * 1. Call the function `print_cb` with the arguments `s`, `strlen(s)` and
- *    `cb_data`. \llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}
+ * 1. Call the function @p print_cb with the arguments @p s, @p{strlen(s)} and
+ *    @p cb_data. @llrref{LLRQ_PARTITION_ARINC_ARINC_THREAD_WRITE_STR_01}
  *
  * @calls
- * - `print_cb()` (indirect)
- * - `strlen()`
+ * - @p print_cb() (indirect)
+ * - strlen()
  */
 static void arinc_thread_write_str(print_cb_t print_cb, void* cb_data,
 	const char* s)
@@ -1128,7 +1055,7 @@ static void arinc_thread_write_str(print_cb_t print_cb, void* cb_data,
 }
 
 /**
- * @funcname `pok_sched_arinc_get_thread_info`
+ * @funcname pok_sched_arinc_get_thread_info
  *
  * @description
  * The GDB operation of ARINC 653 partitions: the description of a thread, its
@@ -1136,201 +1063,184 @@ static void arinc_thread_write_str(print_cb_t print_cb, void* cb_data,
  * the idle context, "[Not created]" for an unused index.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition. |
- * | `index` | `int32_t` | [in] The index. |
- * | `private` | `void *` | [in] The thread, or NULL for the idle context. |
- * | `print_cb` | `print_cb_t` | [in] The print callback. |
- * | `cb_data` | `void *` | [in] The data passed to the callback. |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition.}
+ * @row{index, int32_t, [in] The index.}
+ * @row{private, void *, [in] The thread, or NULL for the idle context.}
+ * @row{print_cb, print_cb_t, [in] The print callback.}
+ * @row{cb_data, void *, [in] The data passed to the callback.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part_arinc` | `const pok_partition_arinc_t *` | The ARINC 653 partition |
- * | `state` | `const char *` | The name of the thread's state |
- * | `t` | `const pok_thread_t *` | The thread |
+ * @table
+ * @row{part_arinc, const pok_partition_arinc_t *, The ARINC 653 partition}
+ * @row{state, const char *, The name of the thread's state}
+ * @row{t, const pok_thread_t *, The thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}: If the
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}: If the
  *   thread is the idle thread of a partition,
- *   `pok_sched_arinc_get_thread_info()` shall give the GDB server the
- *   description `"IDLE"`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}: If the
+ *   @p pok_sched_arinc_get_thread_info() shall give the GDB server the
+ *   description @p{"IDLE"}.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}: If the
  *   thread is the main process of a partition,
- *   `pok_sched_arinc_get_thread_info()` shall give the GDB server its name as
+ *   @p pok_sched_arinc_get_thread_info() shall give the GDB server its name as
  *   the description.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}: If the
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}: If the
  *   thread is another created process of a partition,
- *   `pok_sched_arinc_get_thread_info()` shall give the GDB server its name and
+ *   @p pok_sched_arinc_get_thread_info() shall give the GDB server its name and
  *   its state (Stopped, Waiting, Suspended, Running or Ready) as the
  *   description.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05}
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06}
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07}
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}: If the
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03,
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04,
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05,
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06,
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07,
+ *     LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}: If the
  *   thread is a process of a partition that is not created,
- *   `pok_sched_arinc_get_thread_info()` shall give the GDB server the
- *   description `"[Not created]"`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}
+ *   @p pok_sched_arinc_get_thread_info() shall give the GDB server the
+ *   description @p{"[Not created]"}.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}: If
- *   `private` is NULL, `pok_sched_arinc_get_thread_info()` shall call
- *   `arinc_thread_write_str()` once with `print_cb`, `cb_data` and `"IDLE"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}: If
- *   `private` is not NULL and `index` is `POK_PARTITION_ARINC_MAIN_THREAD_ID`,
- *   `pok_sched_arinc_get_thread_info()` shall call `arinc_thread_write_str()`
- *   once with `print_cb`, `cb_data` and `name` of the thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}: If
- *   `private` is not NULL, `index` is not that of the main thread and
- *   `arinc_thread_is_created()` returns true for the partition and `index`,
- *   `pok_sched_arinc_get_thread_info()` shall call `arinc_thread_write_str()`
- *   with `print_cb`, `cb_data` and, in this order, `name` of the thread, `" "`
- *   and the state below.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}: If `state`
- *   of the thread is `POK_STATE_STOPPED` or `POK_STATE_WAITING`,
- *   `pok_sched_arinc_get_thread_info()` shall take `"Stopped"` or `"Waiting"`,
- *   in this order, as the state.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05}: If `state`
- *   of the thread is `POK_STATE_RUNNABLE` and its `suspended` is true,
- *   `pok_sched_arinc_get_thread_info()` shall take `"Suspended"` as the state.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06}: If `state`
- *   of the thread is `POK_STATE_RUNNABLE`, its `suspended` is false and it is
- *   `thread_current` of the partition, `pok_sched_arinc_get_thread_info()`
- *   shall take `"Running"` as the state.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07}: If `state`
- *   of the thread is `POK_STATE_RUNNABLE`, its `suspended` is false and it is
- *   not `thread_current` of the partition, `pok_sched_arinc_get_thread_info()`
- *   shall take `"Ready"` as the state.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}: If `state`
- *   of the thread is none of `POK_STATE_STOPPED`, `POK_STATE_WAITING` and
- *   `POK_STATE_RUNNABLE`, `pok_sched_arinc_get_thread_info()` shall call
- *   `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}: If
- *   `private` is not NULL, `index` is not that of the main thread and
- *   `arinc_thread_is_created()` returns false,
- *   `pok_sched_arinc_get_thread_info()` shall call `arinc_thread_write_str()`
- *   once with `print_cb`, `cb_data` and `"[Not created]"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}: If
+ *   @p private is NULL, @p pok_sched_arinc_get_thread_info() shall call
+ *   @p arinc_thread_write_str() once with @p print_cb, @p cb_data and
+ *   @p{"IDLE"}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}: If
+ *   @p private is not NULL and @p index is
+ *   @p{POK_PARTITION_ARINC_MAIN_THREAD_ID},
+ *   @p pok_sched_arinc_get_thread_info() shall call @p arinc_thread_write_str()
+ *   once with @p print_cb, @p cb_data and @p name of the thread.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}: If
+ *   @p private is not NULL, @p index is not that of the main thread and
+ *   @p arinc_thread_is_created() returns true for the partition and @p index,
+ *   @p pok_sched_arinc_get_thread_info() shall call @p arinc_thread_write_str()
+ *   with @p print_cb, @p cb_data and, in this order, @p name of the thread,
+ *   @p{" "} and the state below.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}: If
+ *   @p state of the thread is @p{POK_STATE_STOPPED} or @p{POK_STATE_WAITING},
+ *   @p pok_sched_arinc_get_thread_info() shall take @p{"Stopped"} or
+ *   @p{"Waiting"}, in this order, as the state.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05}: If
+ *   @p state of the thread is @p{POK_STATE_RUNNABLE} and its @p suspended is
+ *   true, @p pok_sched_arinc_get_thread_info() shall take @p{"Suspended"} as
+ *   the state.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06}: If
+ *   @p state of the thread is @p{POK_STATE_RUNNABLE}, its @p suspended is false
+ *   and it is @p thread_current of the partition,
+ *   @p pok_sched_arinc_get_thread_info() shall take @p{"Running"} as the state.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07}: If
+ *   @p state of the thread is @p{POK_STATE_RUNNABLE}, its @p suspended is false
+ *   and it is not @p thread_current of the partition,
+ *   @p pok_sched_arinc_get_thread_info() shall take @p{"Ready"} as the state.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}: If
+ *   @p state of the thread is none of @p{POK_STATE_STOPPED},
+ *   @p{POK_STATE_WAITING} and @p{POK_STATE_RUNNABLE},
+ *   @p pok_sched_arinc_get_thread_info() shall call @p pok_assertion_fail() (@p
+ *   unreachable()).
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}: If
+ *   @p private is not NULL, @p index is not that of the main thread and
+ *   @p arinc_thread_is_created() returns false,
+ *   @p pok_sched_arinc_get_thread_info() shall call @p arinc_thread_write_str()
+ *   once with @p print_cb, @p cb_data and @p{"[Not created]"}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}
  *
  * @design
- * 1. Set `t` to `private`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}
- * 2. Set `part_arinc` to `part->part_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- * 3. If `t` is NULL:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}
- *    1. Call `arinc_thread_write_str()` with the arguments `print_cb`,
- *       `cb_data` and `"IDLE"`.
- * 4. Otherwise, if `index` is equal to
- *    `(int32_t)POK_PARTITION_ARINC_MAIN_THREAD_ID`:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}
- *    1. Call `arinc_thread_write_str()` with the arguments `print_cb`,
- *       `cb_data` and `t->name`.
- * 5. Otherwise, if `arinc_thread_is_created(part_arinc, index)` is true:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
- *    1. Set `state` to `""`.
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- *    2. Depending on `t->state`:
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04},
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05},
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06},
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07},
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
- *       1. Case `POK_STATE_STOPPED`:
- *          \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}
- *          1. Set `state` to `"Stopped"`.
+ * 1. Set @p t to @p private.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}
+ * 2. Set @p part_arinc to @p{part->part_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ * 3. If @p t is NULL:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_01}
+ *    1. Call @p arinc_thread_write_str() with the arguments @p print_cb,
+ *       @p cb_data and @p{"IDLE"}.
+ * 4. Otherwise, if @p index is equal to
+ *    @p{(int32_t)POK_PARTITION_ARINC_MAIN_THREAD_ID}:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_02}
+ *    1. Call @p arinc_thread_write_str() with the arguments @p print_cb,
+ *       @p cb_data and @p{t->name}.
+ * 5. Otherwise, if @p{arinc_thread_is_created(part_arinc, index)} is true:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
+ *    1. Set @p state to @p{""}.
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ *    2. Depending on @p{t->state}:
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04},
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05},
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06},
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07},
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
+ *       1. Case @p{POK_STATE_STOPPED}:
+ *          @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}
+ *          1. Set @p state to @p{"Stopped"}.
  *          2. Leave the switch.
- *       2. Case `POK_STATE_WAITING`:
- *          \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}
- *          1. Set `state` to `"Waiting"`.
+ *       2. Case @p{POK_STATE_WAITING}:
+ *          @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_04}
+ *          1. Set @p state to @p{"Waiting"}.
  *          2. Leave the switch.
- *       3. Case `POK_STATE_RUNNABLE`:
- *          \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05},
- *          \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06},
- *          \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07}
- *          1. If `t->suspended` is true:
- *             \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05}
- *             1. Set `state` to `"Suspended"`.
- *          2. Otherwise, if `part_arinc->thread_current` is equal to `t`:
- *             \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06}
- *             1. Set `state` to `"Running"`.
+ *       3. Case @p{POK_STATE_RUNNABLE}:
+ *          @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05},
+ *          @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06},
+ *          @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07}
+ *          1. If @p{t->suspended} is true:
+ *             @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_05}
+ *             1. Set @p state to @p{"Suspended"}.
+ *          2. Otherwise, if @p{part_arinc->thread_current} is equal to @p{t}:
+ *             @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_06}
+ *             1. Set @p state to @p{"Running"}.
  *          3. Otherwise:
- *             \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07}
- *             1. Set `state` to `"Ready"`.
+ *             @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_07}
+ *             1. Set @p state to @p{"Ready"}.
  *          4. Leave the switch.
  *       4. Otherwise (default):
- *          \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
- *          1. Use the macro `unreachable()`.
+ *          @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_08}
+ *          1. Use the macro @p unreachable().
  *          2. Leave the switch.
- *    3. Call `arinc_thread_write_str()` with the arguments `print_cb`,
- *       `cb_data` and `t->name`.
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- *    4. Call `arinc_thread_write_str()` with the arguments `print_cb`,
- *       `cb_data` and `" "`.
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
- *    5. Call `arinc_thread_write_str()` with the arguments `print_cb`,
- *       `cb_data` and `state`.
- *       \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ *    3. Call @p arinc_thread_write_str() with the arguments @p print_cb,
+ *       @p cb_data and @p{t->name}.
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ *    4. Call @p arinc_thread_write_str() with the arguments @p print_cb,
+ *       @p cb_data and @p{" "}.
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
+ *    5. Call @p arinc_thread_write_str() with the arguments @p print_cb,
+ *       @p cb_data and @p state.
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_03}
  * 6. Otherwise:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}
- *    1. Call `arinc_thread_write_str()` with the arguments `print_cb`,
- *       `cb_data` and `"[Not created]"`.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_INFO_09}
+ *    1. Call @p arinc_thread_write_str() with the arguments @p print_cb,
+ *       @p cb_data and @p{"[Not created]"}.
  *
  * @calls
- * - `arinc_thread_write_str()`
- * - `arinc_thread_is_created()`
- * - `pok_assertion_fail()`
+ * - arinc_thread_write_str()
+ * - arinc_thread_is_created()
+ * - pok_assertion_fail()
  */
 /* MISRA C:2025 Rule 11.5 deviation (the functions below): the GDB server
  * passes the thread to the callbacks as a pointer to void ('private'). */
@@ -1388,18 +1298,18 @@ static void pok_sched_arinc_get_thread_info(pok_partition_t* part,
 }
 
 /**
- * @funcname `pok_sched_arinc_get_thread_registers`
+ * @funcname pok_sched_arinc_get_thread_registers
  *
  * @description
  * The GDB operation of ARINC 653 partitions: the user registers saved when a
  * thread entered the kernel.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition. |
- * | `index` | `int32_t` | [in] The index. |
- * | `private` | `void *` | [in] The thread. |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition.}
+ * @row{index, int32_t, [in] The index.}
+ * @row{private, void *, [in] The thread.}
+ * @endtable
  *
  * @return The registers, or NULL.
  *
@@ -1407,63 +1317,55 @@ static void pok_sched_arinc_get_thread_info(pok_partition_t* part,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `regs` | `interrupt_frame *` | The registers |
- * | `t` | `const pok_thread_t *` | The thread |
+ * @table
+ * @row{regs, interrupt_frame *, The registers}
+ * @row{t, const pok_thread_t *, The thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}: If
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}: If
  *   the thread of the GDB server is a created process,
- *   `pok_sched_arinc_get_thread_registers()` shall return the user registers of
- *   the process saved when it entered the kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}: If
+ *   @p pok_sched_arinc_get_thread_registers() shall return the user registers
+ *   of the process saved when it entered the kernel.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}: If
  *   the thread of the GDB server is not a created process,
- *   `pok_sched_arinc_get_thread_registers()` shall return `NULL`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
+ *   @p pok_sched_arinc_get_thread_registers() shall return @p NULL.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}: If
- *   `private` is not NULL and `arinc_thread_is_created()` returns true for
- *   `part_arinc` of `part` and `index`,
- *   `pok_sched_arinc_get_thread_registers()` shall return `entry_sp_user` of
- *   the thread at `private`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}: If
- *   `private` is NULL, or `arinc_thread_is_created()` returns false for
- *   `part_arinc` of `part` and `index`,
- *   `pok_sched_arinc_get_thread_registers()` shall return NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}: If
+ *   @p private is not NULL and @p arinc_thread_is_created() returns true for
+ *   @p part_arinc of @p part and @p index,
+ *   @p pok_sched_arinc_get_thread_registers() shall return @p entry_sp_user of
+ *   the thread at @p private.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}: If
+ *   @p private is NULL, or @p arinc_thread_is_created() returns false for
+ *   @p part_arinc of @p part and @p index,
+ *   @p pok_sched_arinc_get_thread_registers() shall return NULL.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
  *
  * @design
- * 1. Set `t` to `private`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
- * 2. Set `regs` to `NULL`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
- * 3. If `t` is not NULL and `arinc_thread_is_created(part->part_arinc, index)`
- *    is true:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
- *    1. Set `regs` to `t->entry_sp_user`.
- * 4. Return `regs`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
+ * 1. Set @p t to @p private.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
+ * 2. Set @p regs to @p NULL.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
+ * 3. If @p t is not NULL and
+ *    @p{arinc_thread_is_created(part->part_arinc, index)} is true:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
+ *    1. Set @p regs to @p{t->entry_sp_user}.
+ * 4. Return @p regs.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_REGISTERS_02}
  *
  * @calls
- * - `arinc_thread_is_created()`
+ * - arinc_thread_is_created()
  */
 static interrupt_frame* pok_sched_arinc_get_thread_registers(
 	pok_partition_t* part, int32_t index, void* private)
@@ -1482,17 +1384,17 @@ static interrupt_frame* pok_sched_arinc_get_thread_registers(
 }
 
 /**
- * @funcname `pok_sched_arinc_get_thread_fp_store`
+ * @funcname pok_sched_arinc_get_thread_fp_store
  *
  * @description
  * The GDB operation of ARINC 653 partitions: the FP store of a thread.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition. |
- * | `index` | `int32_t` | [in] The index. |
- * | `private` | `void *` | [in] The thread. |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition.}
+ * @row{index, int32_t, [in] The index.}
+ * @row{private, void *, [in] The thread.}
+ * @endtable
  *
  * @return The FP store, or NULL.
  *
@@ -1500,62 +1402,55 @@ static interrupt_frame* pok_sched_arinc_get_thread_registers(
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp_store` | `jet_fp_store_t *` | The FP store |
- * | `t` | `const pok_thread_t *` | The thread |
+ * @table
+ * @row{fp_store, jet_fp_store_t *, The FP store}
+ * @row{t, const pok_thread_t *, The thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}: If the
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}: If the
  *   thread of the GDB server is a created process,
- *   `pok_sched_arinc_get_thread_fp_store()` shall return the floating point
+ *   @p pok_sched_arinc_get_thread_fp_store() shall return the floating point
  *   state of the process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}: If the
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}: If the
  *   thread of the GDB server is not a created process,
- *   `pok_sched_arinc_get_thread_fp_store()` shall return `NULL`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
+ *   @p pok_sched_arinc_get_thread_fp_store() shall return @p NULL.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}: If
- *   `private` is not NULL and `arinc_thread_is_created()` returns true for
- *   `part_arinc` of `part` and `index`, `pok_sched_arinc_get_thread_fp_store()`
- *   shall return `fp_store` of the thread at `private`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}: If
- *   `private` is NULL, or `arinc_thread_is_created()` returns false for
- *   `part_arinc` of `part` and `index`, `pok_sched_arinc_get_thread_fp_store()`
- *   shall return NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}: If
+ *   @p private is not NULL and @p arinc_thread_is_created() returns true for
+ *   @p part_arinc of @p part and @p index,
+ *   @p pok_sched_arinc_get_thread_fp_store() shall return @p fp_store of the
+ *   thread at @p private.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}: If
+ *   @p private is NULL, or @p arinc_thread_is_created() returns false for
+ *   @p part_arinc of @p part and @p index,
+ *   @p pok_sched_arinc_get_thread_fp_store() shall return NULL.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
  *
  * @design
- * 1. Set `t` to `private`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
- * 2. Set `fp_store` to `NULL`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
- * 3. If `t` is not NULL and `arinc_thread_is_created(part->part_arinc, index)`
- *    is true:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
- *    1. Set `fp_store` to `t->fp_store`.
- * 4. Return `fp_store`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
+ * 1. Set @p t to @p private.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
+ * 2. Set @p fp_store to @p NULL.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
+ * 3. If @p t is not NULL and
+ *    @p{arinc_thread_is_created(part->part_arinc, index)} is true:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
+ *    1. Set @p fp_store to @p{t->fp_store}.
+ * 4. Return @p fp_store.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_SCHED_ARINC_GET_THREAD_FP_STORE_02}
  *
  * @calls
- * - `arinc_thread_is_created()`
+ * - arinc_thread_is_created()
  */
 static jet_fp_store_t* pok_sched_arinc_get_thread_fp_store(
 	pok_partition_t* part, int32_t index, void* private)
@@ -1574,69 +1469,68 @@ static jet_fp_store_t* pok_sched_arinc_get_thread_fp_store(
 
 
 /**
- * @funcname `pok_partition_arinc_init`
+ * @funcname pok_partition_arinc_init
  *
  * @description
  * Initializes an ARINC 653 partition at boot: its common part, its kernel
  * stack, its threads, and its operations.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | [in,out] The partition. |
+ * @table
+ * @row{part, pok_partition_arinc_t *, [in,out] The partition.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_ops` | `static const pok_part_ops_t` | The partition operations of ARINC 653 partitions |
- * | `arinc_sched_ops` | `static const pok_part_sched_ops_t` | The scheduler operations of ARINC 653 partitions |
- * | `i` | `uint32_t` | The index of a thread |
+ * @table
+ * @row{arinc_ops, static const pok_part_ops_t, The partition operations of
+ *   ARINC 653 partitions}
+ * @row{arinc_sched_ops, static const pok_part_sched_ops_t, The scheduler
+ *   operations of ARINC 653 partitions}
+ * @row{i, uint32_t, The index of a thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}:
- *   `pok_partition_arinc_init()` shall initialize an ARINC 653 partition at
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}:
+ *   @p pok_partition_arinc_init() shall initialize an ARINC 653 partition at
  *   boot: its event ring, its kernel stack, the stacks and FP stores of its
  *   process slots, and its operations.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_002}
- *   - \srqref{SRQ_JET_MEM_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_MEM_010}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}:
- *   `pok_partition_arinc_init()` shall call `pok_partition_init()`, link the
- *   base part to the partition, allocate a kernel stack of `DEFAULT_STACK_SIZE`
- *   bytes with `pok_stack_alloc()`, call `thread_init()` for each thread slot,
- *   and set the operations to `arinc_ops` and `arinc_sched_ops`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}:
+ *   @p pok_partition_arinc_init() shall call @p pok_partition_init(), link the
+ *   base part to the partition, allocate a kernel stack of
+ *   @p{DEFAULT_STACK_SIZE} bytes with @p pok_stack_alloc(), call
+ *   @p thread_init() for each thread slot, and set the operations to
+ *   @p arinc_ops and @p arinc_sched_ops.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
  *
  * @design
- * 1. Call `pok_partition_init()` with the address of `part->base_part`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
- * 2. Set `part->base_part.part_arinc` to `part`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
- * 3. Call `pok_stack_alloc()` with the argument `DEFAULT_STACK_SIZE`, and store
- *    the result in `part->base_part.initial_sp`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
- * 4. Set `i` to `0U`; then while `i` is less than `part->nthreads`, repeat
- *    (after each pass: increment `i`):
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
- *    1. Call `thread_init()` with the address of `part->threads[i]`.
- * 5. Set `part->base_part.part_ops` to the address of `arinc_ops`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
- * 6. Set `part->base_part.part_sched_ops` to the address of `arinc_sched_ops`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ * 1. Call @p pok_partition_init() with the address of @p{part->base_part}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ * 2. Set @p{part->base_part.part_arinc} to @p part.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ * 3. Call @p pok_stack_alloc() with the argument @p{DEFAULT_STACK_SIZE}, and
+ *    store the result in @p{part->base_part.initial_sp}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ * 4. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ *    1. Call @p thread_init() with the address of @p{part->threads[i]}.
+ * 5. Set @p{part->base_part.part_ops} to the address of @p arinc_ops.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
+ * 6. Set @p{part->base_part.part_sched_ops} to the address of
+ *    @p arinc_sched_ops.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
  *
  * @calls
- * - `pok_partition_init()`
- * - `pok_stack_alloc()`
- * - `thread_init()`
+ * - pok_partition_init()
+ * - pok_stack_alloc()
+ * - thread_init()
  */
 void pok_partition_arinc_init(pok_partition_arinc_t* part)
 {
@@ -1673,7 +1567,7 @@ void pok_partition_arinc_init(pok_partition_arinc_t* part)
 }
 
 /**
- * @funcname `partition_set_mode_normal`
+ * @funcname partition_set_mode_normal
  *
  * @description
  * Puts the current partition into NORMAL mode: releases its lock and starts its
@@ -1681,166 +1575,155 @@ void pok_partition_arinc_init(pok_partition_arinc_t* part)
  * at the next periodic processing start plus their delay, with their deadlines.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_time` | `pok_time_t` | The current time |
- * | `i` | `uint32_t` | The index of a thread |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `periodic_release_point` | `pok_time_t` | The next periodic processing start, found once |
- * | `t` | `pok_thread_t *` | The thread |
- * | `thread_start_time` | `pok_time_t` | When the thread starts |
+ * @table
+ * @row{current_time, pok_time_t, The current time}
+ * @row{i, uint32_t, The index of a thread}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{periodic_release_point, pok_time_t, The next periodic processing start,
+ *   found once}
+ * @row{t, pok_thread_t *, The thread}
+ * @row{thread_start_time, pok_time_t, When the thread starts}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}:
- *   `partition_set_mode_normal()` shall put the current partition into `NORMAL`
- *   mode (`POK_PARTITION_MODE_NORMAL`), release its lock of preemption, and
- *   start each process that was started during the initialization: an aperiodic
- *   one after its delay, a periodic one at the next start of periodic
- *   processing plus its delay, each with its deadline set.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}:
- *   `partition_set_mode_normal()` shall release the periodic processes at a
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}:
+ *   @p partition_set_mode_normal() shall put the current partition into
+ *   @p{NORMAL} mode (@p{POK_PARTITION_MODE_NORMAL}), release its lock of
+ *   preemption, and start each process that was started during the
+ *   initialization: an aperiodic one after its delay, a periodic one at the
+ *   next start of periodic processing plus its delay, each with its deadline
+ *   set.
+ *   @traced_from{SRQ_JET_PART_006}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01,
+ *     LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02,
+ *     LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03,
+ *     LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06,
+ *     LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07,
+ *     LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}:
+ *   @p partition_set_mode_normal() shall release the periodic processes at a
  *   start of periodic processing of the partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04}
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
+ *   @traced_from{SRQ_JET_SCHED_006}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04,
+ *     LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}:
- *   `partition_set_mode_normal()` shall set `mode` of the partition to
- *   `POK_PARTITION_MODE_NORMAL` and `lock_level` to 0, and call
- *   `pok_sched_local_invalidate()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}: For each thread
- *   from `POK_PARTITION_ARINC_MAIN_THREAD_ID` plus 1 below `nthreads_used`
- *   whose `state` is `POK_STATE_STOPPED`, `partition_set_mode_normal()` shall
- *   change nothing.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03}: For each such
- *   thread that is not stopped and for which `pok_time_is_infinity()` returns
- *   true for its `period`, `partition_set_mode_normal()` shall take as its
- *   start time the result of `pok_time_add()` for the result of
- *   `jet_system_time()` (taken once at entry) and its `delayed_time`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04}: For the first
- *   such thread that is not stopped and has a finite `period`,
- *   `partition_set_mode_normal()` shall take the result of
- *   `get_next_periodic_processing_start()` as the release point, and call it
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}:
+ *   @p partition_set_mode_normal() shall set @p mode of the partition to
+ *   @p{POK_PARTITION_MODE_NORMAL} and @p lock_level to 0, and call
+ *   @p pok_sched_local_invalidate().
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}: For each thread
+ *   from @p{POK_PARTITION_ARINC_MAIN_THREAD_ID} plus 1 below @p nthreads_used
+ *   whose @p state is @p{POK_STATE_STOPPED}, @p partition_set_mode_normal()
+ *   shall change nothing.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03}: For each such
+ *   thread that is not stopped and for which @p pok_time_is_infinity() returns
+ *   true for its @p period, @p partition_set_mode_normal() shall take as its
+ *   start time the result of @p pok_time_add() for the result of
+ *   @p jet_system_time() (taken once at entry) and its @p delayed_time.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04}: For the first
+ *   such thread that is not stopped and has a finite @p period,
+ *   @p partition_set_mode_normal() shall take the result of
+ *   @p get_next_periodic_processing_start() as the release point, and call it
  *   for no other thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}: For each such
- *   thread that is not stopped and has a finite `period`,
- *   `partition_set_mode_normal()` shall take as its start time the result of
- *   `pok_time_add()` for the release point and its `delayed_time`, and set its
- *   `next_activation` to it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06}: If the start
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}: For each such
+ *   thread that is not stopped and has a finite @p period,
+ *   @p partition_set_mode_normal() shall take as its start time the result of
+ *   @p pok_time_add() for the release point and its @p delayed_time, and set
+ *   its @p next_activation to it.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06}: If the start
  *   time of such a thread is not greater than the time at entry,
- *   `partition_set_mode_normal()` shall call `thread_wake_up()` with the
+ *   @p partition_set_mode_normal() shall call @p thread_wake_up() with the
  *   thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07}: If the start
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07}: If the start
  *   time of such a thread is greater than the time at entry,
- *   `partition_set_mode_normal()` shall call `thread_delay_event()` with the
- *   thread, the start time and `thread_wake_up`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}: If and only if
- *   `pok_time_is_infinity()` returns false for `time_capacity` of such a
- *   thread, `partition_set_mode_normal()` shall call `thread_set_deadline()`
- *   with the thread and the result of `pok_time_add()` for the start time and
- *   `time_capacity`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ *   @p partition_set_mode_normal() shall call @p thread_delay_event() with the
+ *   thread, the start time and @p{thread_wake_up}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}: If and only if
+ *   @p pok_time_is_infinity() returns false for @p time_capacity of such a
+ *   thread, @p partition_set_mode_normal() shall call @p thread_set_deadline()
+ *   with the thread and the result of @p pok_time_add() for the start time and
+ *   @p time_capacity.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * 2. Set `current_time` to `jet_system_time()`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07}
- * 3. Set `periodic_release_point` to `POK_TIME_INFINITY`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04}
- * 4. Set `part->mode` to `POK_PARTITION_MODE_NORMAL`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * 5. Set `part->lock_level` to `0`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * 6. Call `pok_sched_local_invalidate()`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
- * 7. Set `i` to `POK_PARTITION_ARINC_MAIN_THREAD_ID + 1U`; then while `i` is
- *    less than `part->nthreads_used`, repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}
- *    1. Set `t` to the address of `part->threads[i]`.
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03},
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
- *    2. If `t->state` is equal to `POK_STATE_STOPPED`:
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * 2. Set @p current_time to @p jet_system_time().
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07}
+ * 3. Set @p periodic_release_point to @p{POK_TIME_INFINITY}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04}
+ * 4. Set @p{part->mode} to @p{POK_PARTITION_MODE_NORMAL}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * 5. Set @p{part->lock_level} to @p 0.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * 6. Call @p pok_sched_local_invalidate().
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_01}
+ * 7. Set @p i to @p{POK_PARTITION_ARINC_MAIN_THREAD_ID + 1U}; then while @p i
+ *    is less than @p{part->nthreads_used}, repeat (after each pass: increment
+ *    @p i): @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}
+ *    1. Set @p t to the address of @p{part->threads[i]}.
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03},
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
+ *    2. If @p{t->state} is equal to @p{POK_STATE_STOPPED}:
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_02}
  *       1. Go on with the next pass of the loop.
- *    3. If `pok_time_is_infinity(t->period)` is true:
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03}
- *       1. Call `pok_time_add()` with the arguments `current_time` and
- *          `t->delayed_time`, and store the result in `thread_start_time`.
- *    4. Otherwise: \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04},
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
- *       1. If `pok_time_is_infinity(periodic_release_point)` is true:
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04}
- *          1. Call `get_next_periodic_processing_start()`, and store the result
- *             in `periodic_release_point`.
- *       2. Call `pok_time_add()` with the arguments `periodic_release_point`
- *          and `t->delayed_time`, and store the result in `thread_start_time`.
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
- *       3. Set `t->next_activation` to `thread_start_time`.
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
- *    5. If `thread_start_time` is less than or equal to `current_time`:
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06}
- *       1. Call `thread_wake_up()` with the argument `t`.
- *    6. Otherwise: \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07}
- *       1. Call `thread_delay_event()` with the arguments `t`,
- *          `thread_start_time` and the address of `thread_wake_up`.
- *    7. If `pok_time_is_infinity(t->time_capacity)` is false:
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}
- *       1. Call `thread_set_deadline()` with the arguments `t` and
- *          `pok_time_add(thread_start_time, t->time_capacity)`.
+ *    3. If @p{pok_time_is_infinity(t->period)} is true:
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_03}
+ *       1. Call @p pok_time_add() with the arguments @p current_time and
+ *          @p{t->delayed_time}, and store the result in @p thread_start_time.
+ *    4. Otherwise: @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04},
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
+ *       1. If @p{pok_time_is_infinity(periodic_release_point)} is true:
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_04}
+ *          1. Call @p get_next_periodic_processing_start(), and store the
+ *             result in @p periodic_release_point.
+ *       2. Call @p pok_time_add() with the arguments @p periodic_release_point
+ *          and @p{t->delayed_time}, and store the result in
+ *          @p thread_start_time.
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
+ *       3. Set @p{t->next_activation} to @p thread_start_time.
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_05}
+ *    5. If @p thread_start_time is less than or equal to @p{current_time}:
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_06}
+ *       1. Call @p thread_wake_up() with the argument @p t.
+ *    6. Otherwise: @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_07}
+ *       1. Call @p thread_delay_event() with the arguments @p t,
+ *          @p thread_start_time and the address of @p{thread_wake_up}.
+ *    7. If @p{pok_time_is_infinity(t->time_capacity)} is false:
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_NORMAL_08}
+ *       1. Call @p thread_set_deadline() with the arguments @p t and
+ *          @p{pok_time_add(thread_start_time, t->time_capacity)}.
  *
  * @calls
- * - `ja_system_time()`
- * - `pok_sched_local_invalidate()`
- * - `pok_time_is_infinity()`
- * - `pok_time_add()`
- * - `get_next_periodic_processing_start()`
- * - `thread_wake_up()`
- * - `thread_delay_event()`
- * - `thread_set_deadline()`
+ * - ja_system_time()
+ * - pok_sched_local_invalidate()
+ * - pok_time_is_infinity()
+ * - pok_time_add()
+ * - get_next_periodic_processing_start()
+ * - thread_wake_up()
+ * - thread_delay_event()
+ * - thread_set_deadline()
  */
 static void partition_set_mode_normal(void)
 {
@@ -1910,191 +1793,164 @@ static void partition_set_mode_normal(void)
 
 
 /**
- * @funcname `partition_set_mode_internal`
+ * @funcname partition_set_mode_internal
  *
  * @description
  * Sets the operating mode of the current partition: INIT_COLD and INIT_WARM
  * restart it, IDLE stops it, NORMAL starts its threads.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mode` | `const pok_partition_mode_e` | [in] The new mode. |
+ * @table
+ * @row{mode, const pok_partition_mode_e, [in] The new mode.}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE for INIT_WARM after INIT_COLD;
  *         POK_ERRNO_UNAVAILABLE for NORMAL in NORMAL mode; POK_ERRNO_EINVAL for
  *         a bad mode.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}: If `mode` is
- *   `POK_PARTITION_MODE_INIT_COLD`, or is `POK_PARTITION_MODE_INIT_WARM` while
- *   the current partition is not in `COLD_START` mode,
- *   `partition_set_mode_internal()` shall restart the partition in that mode,
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}: If @p mode is
+ *   @p{POK_PARTITION_MODE_INIT_COLD}, or is @p{POK_PARTITION_MODE_INIT_WARM}
+ *   while the current partition is not in @p{COLD_START} mode,
+ *   @p partition_set_mode_internal() shall restart the partition in that mode,
  *   recorded as a restart by the partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}: When the
- *   change of mode returns, `partition_set_mode_internal()` shall store the new
- *   mode in the area that the kernel shares with the partition and return
- *   `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}: If `mode` is
- *   `POK_PARTITION_MODE_IDLE`, `partition_set_mode_internal()` shall stop the
- *   processing of the current partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}: If `mode` is
- *   `POK_PARTITION_MODE_NORMAL` and the current partition is not in `NORMAL`
- *   mode, `partition_set_mode_internal()` shall put it into `NORMAL` mode and
- *   start its processes.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_015}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}: If `mode` is
- *   `POK_PARTITION_MODE_INIT_WARM` and the current partition is in `COLD_START`
- *   mode, `partition_set_mode_internal()` shall return
- *   `POK_ERRNO_PARTITION_MODE` without changing the mode.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}: If `mode` is
- *   `POK_PARTITION_MODE_NORMAL` and the current partition is in `NORMAL` mode,
- *   `partition_set_mode_internal()` shall return `POK_ERRNO_UNAVAILABLE`
- *   without changing the mode.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
- * - \hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}: If `mode` is
- *   none of `POK_PARTITION_MODE_INIT_COLD`, `POK_PARTITION_MODE_INIT_WARM`,
- *   `POK_PARTITION_MODE_IDLE` and `POK_PARTITION_MODE_NORMAL`,
- *   `partition_set_mode_internal()` shall return `POK_ERRNO_EINVAL` without
+ *   @traced_from{SRQ_JET_PART_005}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}: When the
+ *   change of mode returns, @p partition_set_mode_internal() shall store the
+ *   new mode in the area that the kernel shares with the partition and return
+ *   @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_MEM_009}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}: If @p mode is
+ *   @p{POK_PARTITION_MODE_IDLE}, @p partition_set_mode_internal() shall stop
+ *   the processing of the current partition.
+ *   @traced_from{SRQ_JET_PART_014}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}: If @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL} and the current partition is not in
+ *   @p{NORMAL} mode, @p partition_set_mode_internal() shall put it into
+ *   @p{NORMAL} mode and start its processes.
+ *   @traced_from{SRQ_JET_PART_015}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}: If @p mode is
+ *   @p{POK_PARTITION_MODE_INIT_WARM} and the current partition is in
+ *   @p{COLD_START} mode, @p partition_set_mode_internal() shall return
+ *   @p{POK_ERRNO_PARTITION_MODE} without changing the mode.
+ *   @traced_from{SRQ_JET_PART_016}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}: If @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL} and the current partition is in @p{NORMAL}
+ *   mode, @p partition_set_mode_internal() shall return
+ *   @p{POK_ERRNO_UNAVAILABLE} without changing the mode.
+ *   @traced_from{SRQ_JET_PART_016}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}: If @p mode is
+ *   none of @p{POK_PARTITION_MODE_INIT_COLD}, @p{POK_PARTITION_MODE_INIT_WARM},
+ *   @p{POK_PARTITION_MODE_IDLE} and @p{POK_PARTITION_MODE_NORMAL},
+ *   @p partition_set_mode_internal() shall return @p{POK_ERRNO_EINVAL} without
  *   changing the mode.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
+ *   @traced_from{SRQ_JET_PART_016}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}: If `mode` is
- *   `POK_PARTITION_MODE_INIT_WARM` and `mode` of the partition is
- *   `POK_PARTITION_MODE_INIT_COLD`, `partition_set_mode_internal()` shall
- *   return `POK_ERRNO_PARTITION_MODE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}: If `mode` is
- *   `POK_PARTITION_MODE_INIT_COLD`, or is `POK_PARTITION_MODE_INIT_WARM` while
- *   `mode` of the partition is not `POK_PARTITION_MODE_INIT_COLD`,
- *   `partition_set_mode_internal()` shall set `start_condition` of the base
- *   partition to `POK_START_CONDITION_PARTITION_RESTART` and call
- *   `pok_partition_arinc_reset()` with `mode`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}: If `mode` is
- *   `POK_PARTITION_MODE_IDLE`, `partition_set_mode_internal()` shall call
- *   `pok_partition_arinc_idle()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}: If `mode` is
- *   `POK_PARTITION_MODE_NORMAL` and `mode` of the partition is
- *   `POK_PARTITION_MODE_NORMAL`, `partition_set_mode_internal()` shall return
- *   `POK_ERRNO_UNAVAILABLE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}: If `mode` is
- *   `POK_PARTITION_MODE_NORMAL` and `mode` of the partition is not
- *   `POK_PARTITION_MODE_NORMAL`, `partition_set_mode_internal()` shall call
- *   `partition_set_mode_normal()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}: If `mode` is
- *   none of `POK_PARTITION_MODE_INIT_WARM`, `POK_PARTITION_MODE_INIT_COLD`,
- *   `POK_PARTITION_MODE_IDLE` and `POK_PARTITION_MODE_NORMAL`,
- *   `partition_set_mode_internal()` shall return `POK_ERRNO_EINVAL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
- * - \llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}: When
- *   `pok_partition_arinc_reset()`, `pok_partition_arinc_idle()` or
- *   `partition_set_mode_normal()` returns, `partition_set_mode_internal()`
- *   shall set `partition_mode` of the shared data to `mode` of the partition
- *   and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}: If @p mode is
+ *   @p{POK_PARTITION_MODE_INIT_WARM} and @p mode of the partition is
+ *   @p{POK_PARTITION_MODE_INIT_COLD}, @p partition_set_mode_internal() shall
+ *   return @p{POK_ERRNO_PARTITION_MODE}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}: If @p mode is
+ *   @p{POK_PARTITION_MODE_INIT_COLD}, or is @p{POK_PARTITION_MODE_INIT_WARM}
+ *   while @p mode of the partition is not @p{POK_PARTITION_MODE_INIT_COLD},
+ *   @p partition_set_mode_internal() shall set @p start_condition of the base
+ *   partition to @p{POK_START_CONDITION_PARTITION_RESTART} and call
+ *   @p pok_partition_arinc_reset() with @p mode.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}: If @p mode is
+ *   @p{POK_PARTITION_MODE_IDLE}, @p partition_set_mode_internal() shall call
+ *   @p pok_partition_arinc_idle().
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}: If @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL} and @p mode of the partition is
+ *   @p{POK_PARTITION_MODE_NORMAL}, @p partition_set_mode_internal() shall
+ *   return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}: If @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL} and @p mode of the partition is not
+ *   @p{POK_PARTITION_MODE_NORMAL}, @p partition_set_mode_internal() shall call
+ *   @p partition_set_mode_normal().
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}: If @p mode is
+ *   none of @p{POK_PARTITION_MODE_INIT_WARM}, @p{POK_PARTITION_MODE_INIT_COLD},
+ *   @p{POK_PARTITION_MODE_IDLE} and @p{POK_PARTITION_MODE_NORMAL},
+ *   @p partition_set_mode_internal() shall return @p{POK_ERRNO_EINVAL}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}: When
+ *   @p pok_partition_arinc_reset(), @p pok_partition_arinc_idle() or
+ *   @p partition_set_mode_normal() returns, @p partition_set_mode_internal()
+ *   shall set @p partition_mode of the shared data to @p mode of the partition
+ *   and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
- * 2. Depending on `mode`:
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05},
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
- *    1. Case `POK_PARTITION_MODE_INIT_WARM` or `POK_PARTITION_MODE_INIT_COLD`:
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01},
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
- *       1. If `mode` is equal to `POK_PARTITION_MODE_INIT_WARM` and
- *          `part->mode` is equal to `POK_PARTITION_MODE_INIT_COLD`:
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
- *          1. Return `POK_ERRNO_PARTITION_MODE`.
- *       2. Set `part->base_part.start_condition` to
- *          `POK_START_CONDITION_PARTITION_RESTART`.
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
- *       3. Call `pok_partition_arinc_reset()` with the argument `mode`.
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
+ * 2. Depending on @p{mode}:
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05},
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
+ *    1. Case @p{POK_PARTITION_MODE_INIT_WARM} or
+ *       @p{POK_PARTITION_MODE_INIT_COLD}:
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01},
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
+ *       1. If @p mode is equal to @p{POK_PARTITION_MODE_INIT_WARM} and
+ *          @p{part->mode} is equal to @p{POK_PARTITION_MODE_INIT_COLD}:
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
+ *          1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ *       2. Set @p{part->base_part.start_condition} to
+ *          @p{POK_START_CONDITION_PARTITION_RESTART}.
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
+ *       3. Call @p pok_partition_arinc_reset() with the argument @p mode.
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
  *       4. Leave the switch.
- *    2. Case `POK_PARTITION_MODE_IDLE`:
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}
- *       1. Call `pok_partition_arinc_idle()`.
+ *    2. Case @p{POK_PARTITION_MODE_IDLE}:
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}
+ *       1. Call @p pok_partition_arinc_idle().
  *       2. Leave the switch.
- *    3. Case `POK_PARTITION_MODE_NORMAL`:
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04},
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
- *       1. If `part->mode` is equal to `POK_PARTITION_MODE_NORMAL`:
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
- *          1. Return `POK_ERRNO_UNAVAILABLE`.
- *       2. Call `partition_set_mode_normal()`.
- *          \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
+ *    3. Case @p{POK_PARTITION_MODE_NORMAL}:
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04},
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
+ *       1. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
+ *          1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *       2. Call @p partition_set_mode_normal().
+ *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
  *       3. Leave the switch.
  *    4. Otherwise (default):
- *       \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
- *       1. Return `POK_ERRNO_EINVAL`.
- * 3. Set `part->kshd->partition_mode` to `part->mode`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
- * 4. Return `POK_ERRNO_OK`.
- *    \llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
+ *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
+ *       1. Return @p{POK_ERRNO_EINVAL}.
+ * 3. Set @p{part->kshd->partition_mode} to @p{part->mode}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
+ * 4. Return @p{POK_ERRNO_OK}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
  *
  * @calls
- * - `pok_partition_arinc_reset()`
- * - `pok_partition_arinc_idle()`
- * - `partition_set_mode_normal()`
+ * - pok_partition_arinc_reset()
+ * - pok_partition_arinc_idle()
+ * - partition_set_mode_normal()
  */
 static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
 {
@@ -2132,15 +1988,15 @@ static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
 }
 
 /**
- * @funcname `pok_partition_set_mode_current`
+ * @funcname pok_partition_set_mode_current
  *
  * @description
  * Sets the operating mode of the current partition (SET_PARTITION_MODE).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mode` | `const pok_partition_mode_e` | [in] The new mode. |
+ * @table
+ * @row{mode, const pok_partition_mode_e, [in] The new mode.}
+ * @endtable
  *
  * @return As partition_set_mode_internal().
  *
@@ -2148,48 +2004,42 @@ static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `res` | `pok_ret_e` | The result |
+ * @table
+ * @row{res, pok_ret_e, The result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}:
- *   `pok_partition_set_mode_current()` shall change the mode of the current
- *   partition to `mode` at its request and return the result of the change,
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}:
+ *   @p pok_partition_set_mode_current() shall change the mode of the current
+ *   partition to @p mode at its request and return the result of the change,
  *   without being preempted by another process of the partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_005}
- *   - \srqref{SRQ_JET_PART_014}
- *   - \srqref{SRQ_JET_PART_015}
- *   - \srqref{SRQ_JET_PART_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
+ *   @traced_from{SRQ_JET_PART_005, SRQ_JET_PART_014, SRQ_JET_PART_015,
+ *     SRQ_JET_PART_016}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}:
- *   `pok_partition_set_mode_current()` shall call
- *   `pok_preemption_local_disable()`, then `partition_set_mode_internal()` with
- *   `mode`, then `pok_preemption_local_enable()`, and return the result of
- *   `partition_set_mode_internal()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}:
+ *   @p pok_partition_set_mode_current() shall call
+ *   @p pok_preemption_local_disable(), then @p partition_set_mode_internal()
+ *   with @p mode, then @p pok_preemption_local_enable(), and return the result
+ *   of @p partition_set_mode_internal().
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
  *
  * @design
- * 1. Call `pok_preemption_local_disable()`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
- * 2. Call `partition_set_mode_internal()` with the argument `mode`, and store
- *    the result in `res`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
- * 3. Call `pok_preemption_local_enable()`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
- * 4. Return `res`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
+ * 1. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
+ * 2. Call @p partition_set_mode_internal() with the argument @p mode, and store
+ *    the result in @p res.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
+ * 3. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
+ * 4. Return @p res.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_SET_MODE_CURRENT_01}
  *
  * @calls
- * - `pok_preemption_local_disable()`
- * - `partition_set_mode_internal()`
- * - `pok_preemption_local_enable()`
+ * - pok_preemption_local_disable()
+ * - partition_set_mode_internal()
+ * - pok_preemption_local_enable()
  */
 pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode)
 {
@@ -2203,87 +2053,79 @@ pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode)
 }
 
 /**
- * @funcname `pok_current_partition_get_status`
+ * @funcname pok_current_partition_get_status
  *
  * @description
  * Gives the status of the current partition (GET_PARTITION_STATUS): its ID,
  * period, duration, mode, lock level and start condition.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `status` | `pok_partition_status_t * JET_USER` | [out] Partition address of the status. |
+ * @table
+ * @row{status, pok_partition_status_t * JET_USER, [out] Partition address of
+ *   the status.}
+ * @endtable
  *
  * @return POK_ERRNO_OK, or POK_ERRNO_EFAULT for a bad address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k_status` | `pok_partition_status_t *` | Kernel address of the status |
+ * @table
+ * @row{k_status, pok_partition_status_t *, Kernel address of the status}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}: If the
- *   partition may write the status at `status`,
- *   `pok_current_partition_get_status()` shall store there the identifier,
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}: If the
+ *   partition may write the status at @p status,
+ *   @p pok_current_partition_get_status() shall store there the identifier,
  *   period, duration, mode and lock level of the current partition and the
- *   reason of its last start, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_008}
- *   - \srqref{SRQ_JET_CFG_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}: If the
- *   partition may not write the status at `status`,
- *   `pok_current_partition_get_status()` shall return `POK_ERRNO_EFAULT`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_MEM_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
+ *   reason of its last start, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_PART_008, SRQ_JET_CFG_005}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}: If the
+ *   partition may not write the status at @p status,
+ *   @p pok_current_partition_get_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}:
- *   `pok_current_partition_get_status()` shall convert `status` to a kernel
- *   address and return `POK_ERRNO_EFAULT` if it is NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}:
- *   `pok_current_partition_get_status()` shall store the ID, period, duration,
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}:
+ *   @p pok_current_partition_get_status() shall convert @p status to a kernel
+ *   address and return @p{POK_ERRNO_EFAULT} if it is NULL.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}:
+ *   @p pok_current_partition_get_status() shall store the ID, period, duration,
  *   mode, lock level and start condition of the current partition in the status
- *   and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
+ *   and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
  *
  * @design
- * 1. Set `k_status` to `jet_user_to_kernel_typed(status)`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
- * 2. If `k_status` is NULL:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
- *    1. Return `POK_ERRNO_EFAULT`.
- * 3. Set `k_status->id` to `current_partition->partition_id`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * 4. Set `k_status->period` to `current_partition->period`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * 5. Set `k_status->duration` to `current_partition->duration`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * 6. Set `k_status->mode` to `current_partition_arinc->mode`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * 7. Set `k_status->lock_level` to `current_partition_arinc->lock_level`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * 8. Set `k_status->start_condition` to `current_partition->start_condition`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * 9. Return `POK_ERRNO_OK`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * 1. Set @p k_status to @p{jet_user_to_kernel_typed(status)}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
+ * 2. If @p k_status is NULL:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
+ *    1. Return @p{POK_ERRNO_EFAULT}.
+ * 3. Set @p{k_status->id} to @p{current_partition->partition_id}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * 4. Set @p{k_status->period} to @p{current_partition->period}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * 5. Set @p{k_status->duration} to @p{current_partition->duration}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * 6. Set @p{k_status->mode} to @p{current_partition_arinc->mode}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * 7. Set @p{k_status->lock_level} to @p{current_partition_arinc->lock_level}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * 8. Set @p{k_status->start_condition} to
+ *    @p{current_partition->start_condition}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
+ * 9. Return @p{POK_ERRNO_OK}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
  *
  * @calls
- * - `jet_user_to_kernel()`
+ * - jet_user_to_kernel()
  */
 pok_ret_e pok_current_partition_get_status(
     pok_partition_status_t * JET_USER status)
@@ -2305,7 +2147,7 @@ pok_ret_e pok_current_partition_get_status(
 }
 
 /**
- * @funcname `is_lock_level_blocked`
+ * @funcname is_lock_level_blocked
  *
  * @description
  * Tells whether the lock level can't change: outside NORMAL mode, or in the
@@ -2314,54 +2156,46 @@ pok_ret_e pok_current_partition_get_status(
  * @return TRUE if it can't change.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}: If the current
- *   partition is not in `NORMAL` mode or its current process is the error
- *   handler, `is_lock_level_blocked()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}: If the current
- *   partition is in `NORMAL` mode and its current process is not the error
- *   handler, `is_lock_level_blocked()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
+ * - @hlrid{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}: If the current
+ *   partition is not in @p{NORMAL} mode or its current process is the error
+ *   handler, @p is_lock_level_blocked() shall return true.
+ *   @traced_from{SRQ_JET_PART_019}
+ *   @traces_to{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}: If the current
+ *   partition is in @p{NORMAL} mode and its current process is not the error
+ *   handler, @p is_lock_level_blocked() shall return false.
+ *   @traced_from{SRQ_JET_PART_019}
+ *   @traces_to{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}: If `mode` of the
- *   partition is not `POK_PARTITION_MODE_NORMAL` or `thread_current` is
- *   `thread_error`, `is_lock_level_blocked()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}
- * - \llrid{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}: If `mode` of the
- *   partition is `POK_PARTITION_MODE_NORMAL` and `thread_current` is not
- *   `thread_error`, `is_lock_level_blocked()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}: If @p mode of the
+ *   partition is not @p{POK_PARTITION_MODE_NORMAL} or @p thread_current is
+ *   @p thread_error, @p is_lock_level_blocked() shall return true.
+ *   @traced_from{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}: If @p mode of the
+ *   partition is @p{POK_PARTITION_MODE_NORMAL} and @p thread_current is not
+ *   @p thread_error, @p is_lock_level_blocked() shall return false.
+ *   @traced_from{HLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01},
- *    \llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
  * 2. Return
- *    `(part->mode != POK_PARTITION_MODE_NORMAL) || (part->thread_current ==`
- *    `part->thread_error)`.
- *    \llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01},
- *    \llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
+ *    @p{(part->mode != POK_PARTITION_MODE_NORMAL) || (part->thread_current ==}
+ *    @p{part->thread_error)}.
+ *    @llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_IS_LOCK_LEVEL_BLOCKED_02}
  *
  * @calls
  * None.
@@ -2374,137 +2208,120 @@ static pok_bool_t is_lock_level_blocked(void)
 }
 
 /**
- * @funcname `pok_current_partition_inc_lock_level`
+ * @funcname pok_current_partition_inc_lock_level
  *
  * @description
  * Locks preemption in the current partition (LOCK_PREEMPTION): the lock level
  * goes up and the current thread holds the lock.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `lock_level` | `int32_t * JET_USER` | [out] Partition address of the new lock level. |
+ * @table
+ * @row{lock_level, int32_t * JET_USER, [out] Partition address of the new lock
+ *   level.}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE if the lock level can't
  *         change; POK_ERRNO_EINVAL at the maximum; POK_ERRNO_EFAULT for a bad
  *         address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k_lock_level` | `uint32_t *` | Kernel address of the lock level |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{k_lock_level, uint32_t *, Kernel address of the lock level}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}: If
- *   the current partition is in `NORMAL` mode, its current process is not the
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}: If
+ *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler, the lock level is below 16 and the partition may write the
- *   result at `lock_level`, `pok_current_partition_inc_lock_level()` shall
+ *   result at @p lock_level, @p pok_current_partition_inc_lock_level() shall
  *   raise the lock level by one, the current process holding the lock, store
- *   the new level there and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_009}
- *   - \srqref{SRQ_JET_PART_017}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}: If
- *   the current partition is not in `NORMAL` mode or its current process is the
- *   error handler, `pok_current_partition_inc_lock_level()` shall return
- *   `POK_ERRNO_PARTITION_MODE` without changing the lock level.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}: If
- *   the current partition is in `NORMAL` mode, its current process is not the
+ *   the new level there and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_PART_009, SRQ_JET_PART_017}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}: If
+ *   the current partition is not in @p{NORMAL} mode or its current process is
+ *   the error handler, @p pok_current_partition_inc_lock_level() shall return
+ *   @p{POK_ERRNO_PARTITION_MODE} without changing the lock level.
+ *   @traced_from{SRQ_JET_PART_019}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}: If
+ *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler, the lock level is below 16 and the partition may not write
- *   the result at `lock_level`, `pok_current_partition_inc_lock_level()` shall
- *   return `POK_ERRNO_EFAULT` without changing the lock level.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_MEM_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}: If
- *   the current partition is in `NORMAL` mode, its current process is not the
+ *   the result at @p lock_level, @p pok_current_partition_inc_lock_level()
+ *   shall return @p{POK_ERRNO_EFAULT} without changing the lock level.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}: If
+ *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler and the lock level is 16,
- *   `pok_current_partition_inc_lock_level()` shall return `POK_ERRNO_EINVAL`
+ *   @p pok_current_partition_inc_lock_level() shall return @p{POK_ERRNO_EINVAL}
  *   without changing the lock level.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
+ *   @traced_from{SRQ_JET_PART_009}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}: If
- *   `is_lock_level_blocked()` returns true,
- *   `pok_current_partition_inc_lock_level()` shall return
- *   `POK_ERRNO_PARTITION_MODE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}: If
- *   `is_lock_level_blocked()` returns false and `lock_level` of the partition
- *   is `MAX_LOCK_LEVEL`, `pok_current_partition_inc_lock_level()` shall return
- *   `POK_ERRNO_EINVAL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}: If
- *   these checks pass and `jet_user_to_kernel_typed()` returns NULL for
- *   `lock_level`, `pok_current_partition_inc_lock_level()` shall return
- *   `POK_ERRNO_EFAULT` without changing the level.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}: If
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}: If
+ *   @p is_lock_level_blocked() returns true,
+ *   @p pok_current_partition_inc_lock_level() shall return
+ *   @p{POK_ERRNO_PARTITION_MODE}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}: If
+ *   @p is_lock_level_blocked() returns false and @p lock_level of the partition
+ *   is @p{MAX_LOCK_LEVEL}, @p pok_current_partition_inc_lock_level() shall
+ *   return @p{POK_ERRNO_EINVAL}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}: If
+ *   these checks pass and @p jet_user_to_kernel_typed() returns NULL for
+ *   @p lock_level, @p pok_current_partition_inc_lock_level() shall return
+ *   @p{POK_ERRNO_EFAULT} without changing the level.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}: If
  *   these checks pass and the conversion gives an address,
- *   `pok_current_partition_inc_lock_level()` shall call
- *   `pok_preemption_local_disable()`, increment `lock_level` of the partition,
- *   set `thread_locked` to `thread_current`, call
- *   `pok_preemption_local_enable()`, store the new level at that address and
- *   return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
+ *   @p pok_current_partition_inc_lock_level() shall call
+ *   @p pok_preemption_local_disable(), increment @p lock_level of the
+ *   partition, set @p thread_locked to @p thread_current, call
+ *   @p pok_preemption_local_enable(), store the new level at that address and
+ *   return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * 2. If `is_lock_level_blocked()` is true:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
- *    1. Return `POK_ERRNO_PARTITION_MODE`.
- * 3. If `part->lock_level` is equal to `MAX_LOCK_LEVEL`:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
- *    1. Return `POK_ERRNO_EINVAL`.
- * 4. Set `k_lock_level` to `jet_user_to_kernel_typed(lock_level)`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
- * 5. If `k_lock_level` is NULL:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
- *    1. Return `POK_ERRNO_EFAULT`.
- * 6. Call `pok_preemption_local_disable()`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * 7. Increment `part->lock_level`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * 8. Set `part->thread_locked` to `part->thread_current`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * 9. Call `pok_preemption_local_enable()`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * 10. Set `*k_lock_level` to `current_partition_arinc->lock_level`.
- *     \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * 11. Return `POK_ERRNO_OK`.
- *     \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * 2. If @p is_lock_level_blocked() is true:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
+ *    1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ * 3. If @p{part->lock_level} is equal to @p{MAX_LOCK_LEVEL}:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
+ *    1. Return @p{POK_ERRNO_EINVAL}.
+ * 4. Set @p k_lock_level to @p{jet_user_to_kernel_typed(lock_level)}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
+ * 5. If @p k_lock_level is NULL:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
+ *    1. Return @p{POK_ERRNO_EFAULT}.
+ * 6. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * 7. Increment @p{part->lock_level}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * 8. Set @p{part->thread_locked} to @p{part->thread_current}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * 9. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * 10. Set @p{*k_lock_level} to @p{current_partition_arinc->lock_level}.
+ *     @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
+ * 11. Return @p{POK_ERRNO_OK}.
+ *     @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
  *
  * @calls
- * - `is_lock_level_blocked()`
- * - `jet_user_to_kernel()`
- * - `pok_preemption_local_disable()`
- * - `pok_preemption_local_enable()`
+ * - is_lock_level_blocked()
+ * - jet_user_to_kernel()
+ * - pok_preemption_local_disable()
+ * - pok_preemption_local_enable()
  */
 pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
 {
@@ -2534,7 +2351,7 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
 }
 
 /**
- * @funcname `pok_current_partition_dec_lock_level`
+ * @funcname pok_current_partition_dec_lock_level
  *
  * @description
  * Unlocks preemption in the current partition (UNLOCK_PREEMPTION): the lock
@@ -2542,153 +2359,132 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  * the first eligible one.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `lock_level` | `int32_t * JET_USER` | [out] Partition address of the new lock level. |
+ * @table
+ * @row{lock_level, int32_t * JET_USER, [out] Partition address of the new lock
+ *   level.}
+ * @endtable
  *
  * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE if the lock level can't
  *         change; POK_ERRNO_EINVAL at 0; POK_ERRNO_EFAULT for a bad address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k_lock_level` | `uint32_t *` | Kernel address of the lock level |
+ * @table
+ * @row{k_lock_level, uint32_t *, Kernel address of the lock level}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}: If
- *   the current partition is in `NORMAL` mode, its current process is not the
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}: If
+ *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler, the lock level is above 0 and the partition may write the
- *   result at `lock_level`, `pok_current_partition_dec_lock_level()` shall
+ *   result at @p lock_level, @p pok_current_partition_dec_lock_level() shall
  *   lower the lock level by one, store the new level there and return
- *   `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}:
- *   `pok_current_partition_dec_lock_level()` shall make the partition choose
+ *   @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_PART_009}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}:
+ *   @p pok_current_partition_dec_lock_level() shall make the partition choose
  *   the process to run again when the lock level becomes 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_018}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}: If
- *   the current partition is not in `NORMAL` mode or its current process is the
- *   error handler, `pok_current_partition_dec_lock_level()` shall return
- *   `POK_ERRNO_PARTITION_MODE` without changing the lock level.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}: If
- *   the current partition is in `NORMAL` mode, its current process is not the
+ *   @traced_from{SRQ_JET_PART_018}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05,
+ *     LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}: If
+ *   the current partition is not in @p{NORMAL} mode or its current process is
+ *   the error handler, @p pok_current_partition_dec_lock_level() shall return
+ *   @p{POK_ERRNO_PARTITION_MODE} without changing the lock level.
+ *   @traced_from{SRQ_JET_PART_019}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}: If
+ *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler, the lock level is above 0 and the partition may not write
- *   the result at `lock_level`, `pok_current_partition_dec_lock_level()` shall
- *   return `POK_ERRNO_EFAULT` without changing the lock level.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_MEM_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}: If
- *   the current partition is in `NORMAL` mode, its current process is not the
+ *   the result at @p lock_level, @p pok_current_partition_dec_lock_level()
+ *   shall return @p{POK_ERRNO_EFAULT} without changing the lock level.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}: If
+ *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler and the lock level is 0,
- *   `pok_current_partition_dec_lock_level()` shall return `POK_ERRNO_EINVAL`
+ *   @p pok_current_partition_dec_lock_level() shall return @p{POK_ERRNO_EINVAL}
  *   without changing the lock level.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
+ *   @traced_from{SRQ_JET_PART_009}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}: If
- *   `is_lock_level_blocked()` returns true,
- *   `pok_current_partition_dec_lock_level()` shall return
- *   `POK_ERRNO_PARTITION_MODE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}: If
- *   `is_lock_level_blocked()` returns false and `lock_level` of the partition
- *   is 0, `pok_current_partition_dec_lock_level()` shall return
- *   `POK_ERRNO_EINVAL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}: If
- *   these checks pass and `jet_user_to_kernel_typed()` returns NULL for
- *   `lock_level`, `pok_current_partition_dec_lock_level()` shall return
- *   `POK_ERRNO_EFAULT` without changing the level.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}: If
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}: If
+ *   @p is_lock_level_blocked() returns true,
+ *   @p pok_current_partition_dec_lock_level() shall return
+ *   @p{POK_ERRNO_PARTITION_MODE}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}: If
+ *   @p is_lock_level_blocked() returns false and @p lock_level of the partition
+ *   is 0, @p pok_current_partition_dec_lock_level() shall return
+ *   @p{POK_ERRNO_EINVAL}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}: If
+ *   these checks pass and @p jet_user_to_kernel_typed() returns NULL for
+ *   @p lock_level, @p pok_current_partition_dec_lock_level() shall return
+ *   @p{POK_ERRNO_EFAULT} without changing the level.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}: If
  *   these checks pass and the conversion gives an address,
- *   `pok_current_partition_dec_lock_level()` shall call
- *   `pok_preemption_local_disable()`, decrement `lock_level` of the partition,
- *   call `pok_preemption_local_enable()`, store the new level at that address
- *   and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}: If
- *   the decremented level is 0 and `prev` of `eligible_elem` of the current
- *   thread is not the head of `eligible_threads` (the thread is not the first
- *   eligible one), `pok_current_partition_dec_lock_level()` shall call
- *   `pok_sched_local_invalidate()` before it enables local preemption.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
- * - \llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}: If
+ *   @p pok_current_partition_dec_lock_level() shall call
+ *   @p pok_preemption_local_disable(), decrement @p lock_level of the
+ *   partition, call @p pok_preemption_local_enable(), store the new level at
+ *   that address and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}: If
+ *   the decremented level is 0 and @p{prev} of @p eligible_elem of the current
+ *   thread is not the head of @p eligible_threads (the thread is not the first
+ *   eligible one), @p pok_current_partition_dec_lock_level() shall call
+ *   @p pok_sched_local_invalidate() before it enables local preemption.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}: If
  *   the decremented level is not 0, or the current thread is the first eligible
- *   one, `pok_current_partition_dec_lock_level()` shall not call
- *   `pok_sched_local_invalidate()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
+ *   one, @p pok_current_partition_dec_lock_level() shall not call
+ *   @p pok_sched_local_invalidate().
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
  *
  * @design
- * 1. If `is_lock_level_blocked()` is true:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
- *    1. Return `POK_ERRNO_PARTITION_MODE`.
- * 2. If `current_partition_arinc->lock_level` is equal to `0U`:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
- *    1. Return `POK_ERRNO_EINVAL`.
- * 3. Set `k_lock_level` to `jet_user_to_kernel_typed(lock_level)`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
- * 4. If `k_lock_level` is NULL:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
- *    1. Return `POK_ERRNO_EFAULT`.
- * 5. Call `pok_preemption_local_disable()`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
- * 6. If `--current_partition_arinc->lock_level` is equal to `0U`:
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05},
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}
- *    1. If `current_thread->eligible_elem.prev` is not equal to the address of
- *       `current_partition_arinc->eligible_threads`:
- *       \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05},
- *       \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}
- *       1. Call `pok_sched_local_invalidate()`.
- *       \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}
- * 7. Call `pok_preemption_local_enable()`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
- * 8. Set `*k_lock_level` to `current_partition_arinc->lock_level`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
- * 9. Return `POK_ERRNO_OK`.
- *    \llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
+ * 1. If @p is_lock_level_blocked() is true:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
+ *    1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ * 2. If @p{current_partition_arinc->lock_level} is equal to @p{0U}:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
+ *    1. Return @p{POK_ERRNO_EINVAL}.
+ * 3. Set @p k_lock_level to @p{jet_user_to_kernel_typed(lock_level)}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
+ * 4. If @p k_lock_level is NULL:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
+ *    1. Return @p{POK_ERRNO_EFAULT}.
+ * 5. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
+ * 6. If @p{--current_partition_arinc->lock_level} is equal to @p{0U}:
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05},
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}
+ *    1. If @p{current_thread->eligible_elem.prev} is not equal to the address
+ *       of @p{current_partition_arinc->eligible_threads}:
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05},
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_06}
+ *       1. Call @p pok_sched_local_invalidate().
+ *       @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}
+ * 7. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
+ * 8. Set @p{*k_lock_level} to @p{current_partition_arinc->lock_level}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
+ * 9. Return @p{POK_ERRNO_OK}.
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
  *
  * @calls
- * - `is_lock_level_blocked()`
- * - `jet_user_to_kernel()`
- * - `pok_preemption_local_disable()`
- * - `pok_sched_local_invalidate()`
- * - `pok_preemption_local_enable()`
+ * - is_lock_level_blocked()
+ * - jet_user_to_kernel()
+ * - pok_preemption_local_disable()
+ * - pok_sched_local_invalidate()
+ * - pok_preemption_local_enable()
  */
 pok_ret_e pok_current_partition_dec_lock_level(int32_t * JET_USER lock_level)
 {
@@ -2722,50 +2518,46 @@ pok_ret_e pok_current_partition_dec_lock_level(int32_t * JET_USER lock_level)
 
 
 /**
- * @funcname `pok_partition_arinc_init_all`
+ * @funcname pok_partition_arinc_init_all
  *
  * @description
  * Initializes every ARINC 653 partition at boot.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pok_partitions_arinc` | `pok_partition_arinc_t[]` | The ARINC 653 partitions (generated) |
- * | `pok_partitions_arinc_n` | `const uint8_t` | The number of ARINC 653 partitions |
+ * @table
+ * @row{pok_partitions_arinc, pok_partition_arinc_t[], The ARINC 653 partitions
+ *   (generated)}
+ * @row{pok_partitions_arinc_n, const uint8_t, The number of ARINC 653
+ *   partitions}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The index of a partition |
+ * @table
+ * @row{i, uint32_t, The index of a partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}:
- *   `pok_partition_arinc_init_all()` shall initialize every ARINC 653 partition
- *   of the configuration at boot.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_002}
- *   - \srqref{SRQ_JET_CFG_001}
- *   - \srqref{SRQ_JET_CFG_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}:
+ *   @p pok_partition_arinc_init_all() shall initialize every ARINC 653
+ *   partition of the configuration at boot.
+ *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_CFG_001, SRQ_JET_CFG_007}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}:
- *   `pok_partition_arinc_init_all()` shall call `pok_partition_arinc_init()`
- *   for each of the `pok_partitions_arinc_n` partitions in order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}:
+ *   @p pok_partition_arinc_init_all() shall call @p pok_partition_arinc_init()
+ *   for each of the @p pok_partitions_arinc_n partitions in order.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `pok_partitions_arinc_n`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}
- *    1. Call `pok_partition_arinc_init()` with the address of
- *       `pok_partitions_arinc[i]`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than
+ *    @p pok_partitions_arinc_n, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_ALL_01}
+ *    1. Call @p pok_partition_arinc_init() with the address of
+ *       @p{pok_partitions_arinc[i]}.
  *
  * @calls
- * - `pok_partition_arinc_init()`
+ * - pok_partition_arinc_init()
  */
 void pok_partition_arinc_init_all(void)
 {

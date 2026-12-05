@@ -29,6 +29,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-18: the functions have no requirements
  * and no design: they are compiled only with POK_NEEDS_INSTRUMENTATION, which
  * no configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -52,7 +57,7 @@ uint8_t pok_instrumentation_task_is_init = 0;
 uint8_t pok_instrumentation_partition_is_init = 0;
 
 /**
- * @funcname `pok_instrumentation_task_archi`
+ * @funcname pok_instrumentation_task_archi
  *
  * @description
  * Prints the Cheddar description of a thread (a periodic task), after the end
@@ -60,14 +65,15 @@ uint8_t pok_instrumentation_partition_is_init = 0;
  * partition (its init thread) isn't printed.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `id` | `const uint32_t` | [in] The thread. |
+ * @table
+ * @row{id, const uint32_t, [in] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pok_instrumentation_task_is_init` | `uint8_t` | Whether the task list was started |
+ * @table
+ * @row{pok_instrumentation_task_is_init, uint8_t, Whether the task list was
+ *   started}
+ * @endtable
  *
  * @locals
  * None.
@@ -82,7 +88,7 @@ uint8_t pok_instrumentation_partition_is_init = 0;
  * None.
  *
  * @calls
- * - `printf()`
+ * - printf()
  */
 void pok_instrumentation_task_archi (const uint32_t id)
 {
@@ -123,21 +129,22 @@ void pok_instrumentation_task_archi (const uint32_t id)
 }
 
 /**
- * @funcname `pok_instrumentation_partition_archi`
+ * @funcname pok_instrumentation_partition_archi
  *
  * @description
  * Prints the Cheddar description of a partition (an address space), after
  * starting the address space list before the first one.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `id` | `const uint8_t` | [in] The partition. |
+ * @table
+ * @row{id, const uint8_t, [in] The partition.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pok_instrumentation_partition_is_init` | `uint8_t` | Whether the address space list was started |
+ * @table
+ * @row{pok_instrumentation_partition_is_init, uint8_t, Whether the address
+ *   space list was started}
+ * @endtable
  *
  * @locals
  * None.
@@ -152,7 +159,7 @@ void pok_instrumentation_task_archi (const uint32_t id)
  * None.
  *
  * @calls
- * - `printf()`
+ * - printf()
  */
 void pok_instrumentation_partition_archi (const uint8_t id)
 {
@@ -176,15 +183,15 @@ void pok_instrumentation_partition_archi (const uint8_t id)
 }
 
 /**
- * @funcname `pok_instrumentation_running_task`
+ * @funcname pok_instrumentation_running_task
  *
  * @description
  * Prints a Cheddar event: a thread runs from now on.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `id` | `const uint32_t` | [in] The thread. |
+ * @table
+ * @row{id, const uint32_t, [in] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -202,8 +209,8 @@ void pok_instrumentation_partition_archi (const uint8_t id)
  * None.
  *
  * @calls
- * - `printf()`
- * - `ja_system_time()`
+ * - printf()
+ * - ja_system_time()
  */
 void pok_instrumentation_running_task (const uint32_t id)
 {

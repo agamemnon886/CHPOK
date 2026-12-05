@@ -30,6 +30,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -45,16 +51,16 @@
  */
 
 /**
- * @funcname `strchr`
+ * @funcname strchr
  *
  * @description
  * Finds the first occurrence of a character in a string (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The string. |
- * | `c` | `int` | [in] The character (converted to char). |
+ * @table
+ * @row{s, const char *, [in] The string.}
+ * @row{c, int, [in] The character (converted to char).}
+ * @endtable
  *
  * @return The address of the character, or NULL if it isn't there.
  *
@@ -62,47 +68,39 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_STRCHR_STRCHR_01}: If a character occurs in a string, the NUL
- *   included, `strchr()` shall return the address of its first occurrence.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCHR_STRCHR_01}
- * - \hlrid{HLRQ_STRCHR_STRCHR_02}: If a character does not occur in a string,
- *   the NUL included, `strchr()` shall return `NULL`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCHR_STRCHR_02}
+ * - @hlrid{HLRQ_STRCHR_STRCHR_01}: If a character occurs in a string, the NUL
+ *   included, @p strchr() shall return the address of its first occurrence.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCHR_STRCHR_01}
+ * - @hlrid{HLRQ_STRCHR_STRCHR_02}: If a character does not occur in a string,
+ *   the NUL included, @p strchr() shall return @p NULL.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCHR_STRCHR_02}
  *
  * @llr
- * - \llrid{LLRQ_STRCHR_STRCHR_01}: If `c` converted to `char` is one of the
- *   characters of `s` up to and including its `'\0'`, `strchr()` shall return
- *   the address of the first such character.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRCHR_STRCHR_01}
- * - \llrid{LLRQ_STRCHR_STRCHR_02}: If `c` converted to `char` is neither `'\0'`
- *   nor one of the characters of `s` before its `'\0'`, `strchr()` shall return
- *   NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRCHR_STRCHR_02}
+ * - @llrid{LLRQ_STRCHR_STRCHR_01}: If @p c converted to @p char is one of the
+ *   characters of @p s up to and including its @p{'\0'}, @p strchr() shall
+ *   return the address of the first such character.
+ *   @traced_from{HLRQ_STRCHR_STRCHR_01}
+ * - @llrid{LLRQ_STRCHR_STRCHR_02}: If @p c converted to @p char is neither
+ *   @p{'\0'} nor one of the characters of @p s before its @p{'\0'}, @p strchr()
+ *   shall return NULL.
+ *   @traced_from{HLRQ_STRCHR_STRCHR_02}
  *
  * @design
- * 1. Set `i` to `0U`. \llrref{LLRQ_STRCHR_STRCHR_01},
- *    \llrref{LLRQ_STRCHR_STRCHR_02}
- * 2. While `s[i]` is not equal to `(char)c`: \llrref{LLRQ_STRCHR_STRCHR_01},
- *    \llrref{LLRQ_STRCHR_STRCHR_02}
- *    1. If `s[i]` is equal to `'\0'`: \llrref{LLRQ_STRCHR_STRCHR_02}
- *       1. Return `NULL`.
- *    2. Increment `i`. \llrref{LLRQ_STRCHR_STRCHR_01}
- * 3. Return `(char *)&s[i]`. \llrref{LLRQ_STRCHR_STRCHR_01}
+ * 1. Set @p i to @p{0U}. @llrref{LLRQ_STRCHR_STRCHR_01},
+ *    @llrref{LLRQ_STRCHR_STRCHR_02}
+ * 2. While @p{s[i]} is not equal to @p{(char)c}:
+ *    @llrref{LLRQ_STRCHR_STRCHR_01}, @llrref{LLRQ_STRCHR_STRCHR_02}
+ *    1. If @p{s[i]} is equal to @p{'\0'}: @llrref{LLRQ_STRCHR_STRCHR_02}
+ *       1. Return @p NULL.
+ *    2. Increment @p i. @llrref{LLRQ_STRCHR_STRCHR_01}
+ * 3. Return @p{(char *)&s[i]}. @llrref{LLRQ_STRCHR_STRCHR_01}
  *
  * @calls
  * None.

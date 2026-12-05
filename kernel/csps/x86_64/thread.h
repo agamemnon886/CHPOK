@@ -28,6 +28,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/x86_64/thread.h (the CPU support packages are in kernel/csps);
  * the comments name the new paths.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -39,7 +45,7 @@
 #include <asp/cswitch.h>
 
 /**
- * @typename `jet_context_t`
+ * @typename jet_context_t
  *
  * @description
  * The context of a kernel thread that isn't running, stored on its kernel
@@ -68,8 +74,8 @@ struct jet_context
 };
 
 /* This function starts kernel thread and is defined in cswitch.S.*/
-/** \cond */
+/** @prototypes */
 void ja_kernel_thread(void);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* !POK_X86_64_THREAD_H */

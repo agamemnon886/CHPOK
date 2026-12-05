@@ -23,6 +23,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_SYSNET_MEM_H
@@ -31,16 +37,15 @@
 #include <core/syscall.h>
 
 /**
- * @macroname `ALIGN_UP`
+ * @macroname ALIGN_UP
  *
  * @description
- * `addr` rounded up to a multiple of `size`.
+ * @p addr rounded up to a multiple of @p size.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `addr` | The value. |
- * | `size` | The alignment, a power of 2. |
+ * @params_macro
+ * @row{addr, @d{The value.}}
+ * @row{size, @d{The alignment, a power of 2.}}
+ * @endtable
  */
 #define ALIGN_UP(addr,size) (((addr)+((size)-1U))&(~((size)-1U)))
 

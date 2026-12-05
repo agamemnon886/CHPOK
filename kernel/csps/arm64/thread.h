@@ -40,6 +40,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/thread.h (the CPU support packages are in kernel/csps);
  * the comments name the new paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef POK_ARM64_THREAD_H
@@ -68,8 +72,8 @@ struct jet_context
 };
 
 /* This function starts kernel thread and is defined in cswitch.S.*/
-/** \cond */
+/** @prototypes */
 void ja_kernel_thread(void);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* !POK_ARM64_THREAD_H */

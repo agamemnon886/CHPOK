@@ -67,6 +67,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -99,50 +105,45 @@
  */
 
 /**
- * @funcname `thread_start_func`
+ * @funcname thread_start_func
  *
  * @description
  * The first code of a thread in the kernel: jumps to the thread's entry point
  * in user mode, with its stack.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread_current` | `pok_thread_t *` | The current thread |
+ * @table
+ * @row{thread_current, pok_thread_t *, The current thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_THREAD_START_FUNC_01}: `thread_start_func()` shall
+ * - @hlrid{HLRQ_SCHED_ARINC_THREAD_START_FUNC_01}: @p thread_start_func() shall
  *   start the current process in user mode at its entry point, with its user
  *   stack.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_013}
- *   - \srqref{SRQ_JET_MEM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
+ *   @traced_from{SRQ_JET_THR_013, SRQ_JET_MEM_008}
+ *   @traces_to{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}: `thread_start_func()` shall
- *   call `pok_partition_jump_user()` with the entry, the user stack address and
- *   the kernel stack of the current thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}: @p thread_start_func() shall
+ *   call @p pok_partition_jump_user() with the entry, the user stack address
+ *   and the kernel stack of the current thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
  *
  * @design
- * 1. Set `thread_current` to `current_thread`.
- *    \llrref{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
- * 2. Call `pok_partition_jump_user()` with the arguments
- *    `thread_current->entry`, `thread_current->init_stack_addr` and
- *    `thread_current->initial_sp`.
- *    \llrref{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
+ * 1. Set @p thread_current to @p{current_thread}.
+ *    @llrref{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
+ * 2. Call @p pok_partition_jump_user() with the arguments
+ *    @p{thread_current->entry}, @p{thread_current->init_stack_addr} and
+ *    @p{thread_current->initial_sp}.
+ *    @llrref{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
  *
  * @calls
- * - `pok_partition_jump_user()`
+ * - pok_partition_jump_user()
  */
 static void thread_start_func(void)
 {
@@ -155,90 +156,81 @@ static void thread_start_func(void)
 }
 
 /**
- * @funcname `sched_arinc_start`
+ * @funcname sched_arinc_start
  *
  * @description
  * The start operation of an ARINC 653 partition: runs its main thread, with the
  * partition locked (initialization).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `thread_main` | `pok_thread_t *` | The main thread |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{thread_main, pok_thread_t *, The main thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_START_01}: `sched_arinc_start()` shall
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_START_01}: @p sched_arinc_start() shall
  *   run the main process of a partition that starts, with the preemption of the
  *   partition locked (lock level 1, held by the main process).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_03}
- * - \hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_START_02}: `sched_arinc_start()` shall
+ *   @traced_from{SRQ_JET_PART_013}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_START_03}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_START_02}: @p sched_arinc_start() shall
  *   show the main process as the current process in the area that the kernel
  *   shares with the partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
+ *   @traced_from{SRQ_JET_MEM_009}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}: `sched_arinc_start()` shall
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}: @p sched_arinc_start() shall
  *   clear the idle context and the main thread's saved user context, set the
  *   lock level to 1 with the main thread as the locking thread, make the main
  *   thread runnable and current, and make its FP store the current one.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}: `sched_arinc_start()` shall
- *   store `POK_PARTITION_ARINC_MAIN_THREAD_ID` as the current thread in the
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}: @p sched_arinc_start() shall
+ *   store @p{POK_PARTITION_ARINC_MAIN_THREAD_ID} as the current thread in the
  *   shared data.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_03}: `sched_arinc_start()` shall
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_03}: @p sched_arinc_start() shall
  *   restart the main thread's context on its kernel stack in
- *   `thread_start_func()` with `ja_context_restart_and_save()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ *   @p thread_start_func() with @p ja_context_restart_and_save().
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 2. Set `part->idle_sp` to `NULL`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 3. Set `thread_main` to the address of
- *    `part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 4. Set `thread_main->entry_sp_user` to `NULL`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 5. Set `part->lock_level` to `1`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 6. Set `part->thread_locked` to `thread_main`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 7. Set `thread_main->state` to `POK_STATE_RUNNABLE`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 8. Set `part->thread_current` to `thread_main`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 9. Set `part->kshd->current_thread_id` to
- *    `POK_PARTITION_ARINC_MAIN_THREAD_ID`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
- * 10. Set `part->base_part.fp_store_current` to `thread_main->fp_store`.
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 11. Call `ja_context_restart_and_save()` with the arguments
- *     `thread_main->initial_sp`, the address of `thread_start_func` and the
- *     address of `thread_main->sp`.
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_03}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 2. Set @p{part->idle_sp} to @p NULL.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 3. Set @p thread_main to the address of
+ *    @p{part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 4. Set @p{thread_main->entry_sp_user} to @p NULL.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 5. Set @p{part->lock_level} to @p 1.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 6. Set @p{part->thread_locked} to @p thread_main.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 7. Set @p{thread_main->state} to @p{POK_STATE_RUNNABLE}.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 8. Set @p{part->thread_current} to @p thread_main.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 9. Set @p{part->kshd->current_thread_id} to
+ *    @p{POK_PARTITION_ARINC_MAIN_THREAD_ID}.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
+ * 10. Set @p{part->base_part.fp_store_current} to @p{thread_main->fp_store}.
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 11. Call @p ja_context_restart_and_save() with the arguments
+ *     @p{thread_main->initial_sp}, the address of @p{thread_start_func} and the
+ *     address of @p{thread_main->sp}.
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_03}
  *
  * @calls
- * - `ja_context_restart_and_save()`
+ * - ja_context_restart_and_save()
  */
 void sched_arinc_start(void)
 {
@@ -268,109 +260,103 @@ void sched_arinc_start(void)
 
 
 /**
- * @funcname `port_queuing_fired`
+ * @funcname port_queuing_fired
  *
  * @description
  * Handles an event of a queuing port: wakes up the threads waiting on it while
  * there are messages to receive (IN port) or room to send (OUT port).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port_queuing` | `pok_port_queuing_t *` | [in] The port. |
+ * @table
+ * @row{port_queuing, pok_port_queuing_t *, [in] The port.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `message_size` | `pok_message_size_t` | The size of a message (not used) |
- * | `t` | `pok_thread_t *` | The thread woken up |
+ * @table
+ * @row{message_size, pok_message_size_t, The size of a message (not used)}
+ * @row{t, pok_thread_t *, The thread woken up}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}: `port_queuing_fired()`
+ * - @hlrid{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}: @p port_queuing_fired()
  *   shall wake the processes that wait on a queuing port of the current
  *   partition when the other end of the channel made it possible: for a
  *   destination port while messages can be received, for a source port while
  *   messages can be sent.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_IPC_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
- *   - \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}
- *   - \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03}
- *   - \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
+ *   @traced_from{SRQ_JET_IPC_013}
+ *   @traces_to{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01,
+ *     LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02,
+ *     LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03,
+ *     LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}: If `direction` of
- *   `port_queuing` is `POK_PORT_DIRECTION_IN`, `port_queuing_fired()` shall,
- *   while `pok_thread_wq_is_empty()` returns false for `waiters` of the port
- *   and `pok_channel_queuing_r_get_message()` returns a message for `channel`
- *   of the port (and `TRUE`), call `pok_thread_wq_wake_up()` with the waiters
- *   and then `port_queuing_receive()` with the port and the thread that it
- *   returns.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
- * - \llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}: If `direction` is
- *   `POK_PORT_DIRECTION_IN` and `pok_thread_wq_is_empty()` returns true or
- *   `pok_channel_queuing_r_get_message()` returns NULL, `port_queuing_fired()`
- *   shall stop without waking a thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
- * - \llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03}: If `direction` is not
- *   `POK_PORT_DIRECTION_IN`, `port_queuing_fired()` shall, while
- *   `pok_thread_wq_is_empty()` returns false for the waiters and
- *   `pok_channel_queuing_s_get_message()` returns a message for the channel
- *   (and `TRUE`), call `pok_thread_wq_wake_up()` with the waiters and then
- *   `port_queuing_send()` with the port and the thread that it returns.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
- * - \llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}: If `direction` is not
- *   `POK_PORT_DIRECTION_IN` and `pok_thread_wq_is_empty()` returns true or
- *   `pok_channel_queuing_s_get_message()` returns NULL, `port_queuing_fired()`
- *   shall stop without waking a thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
+ * - @llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}: If @p direction of
+ *   @p port_queuing is @p{POK_PORT_DIRECTION_IN}, @p port_queuing_fired()
+ *   shall, while @p pok_thread_wq_is_empty() returns false for @p waiters of
+ *   the port and @p pok_channel_queuing_r_get_message() returns a message for
+ *   @p channel of the port (and @p{TRUE}), call @p pok_thread_wq_wake_up() with
+ *   the waiters and then @p port_queuing_receive() with the port and the thread
+ *   that it returns.
+ *   @traced_from{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
+ * - @llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}: If @p direction is
+ *   @p{POK_PORT_DIRECTION_IN} and @p pok_thread_wq_is_empty() returns true or
+ *   @p pok_channel_queuing_r_get_message() returns NULL,
+ *   @p port_queuing_fired() shall stop without waking a thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
+ * - @llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03}: If @p direction is not
+ *   @p{POK_PORT_DIRECTION_IN}, @p port_queuing_fired() shall, while
+ *   @p pok_thread_wq_is_empty() returns false for the waiters and
+ *   @p pok_channel_queuing_s_get_message() returns a message for the channel
+ *   (and @p{TRUE}), call @p pok_thread_wq_wake_up() with the waiters and then
+ *   @p port_queuing_send() with the port and the thread that it returns.
+ *   @traced_from{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
+ * - @llrid{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}: If @p direction is not
+ *   @p{POK_PORT_DIRECTION_IN} and @p pok_thread_wq_is_empty() returns true or
+ *   @p pok_channel_queuing_s_get_message() returns NULL,
+ *   @p port_queuing_fired() shall stop without waking a thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
  *
  * @design
- * 1. If `port_queuing->direction` is equal to `POK_PORT_DIRECTION_IN`:
- *    \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01},
- *    \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}
- *    1. While `pok_thread_wq_is_empty(&port_queuing->waiters)` is false:
- *       \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01},
- *       \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}
- *       1. If `(pok_channel_queuing_r_get_message(port_queuing->channel,`
- *          `&message_size, TRUE))` is NULL:
- *          \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}
+ * 1. If @p{port_queuing->direction} is equal to @p{POK_PORT_DIRECTION_IN}:
+ *    @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01},
+ *    @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}
+ *    1. While @p{pok_thread_wq_is_empty(&port_queuing->waiters)} is false:
+ *       @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01},
+ *       @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}
+ *       1. If @p{(pok_channel_queuing_r_get_message(port_queuing->channel,}
+ *          @p{&message_size, TRUE))} is NULL:
+ *          @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_02}
  *          1. Leave the loop.
- *       2. Call `pok_thread_wq_wake_up()` with the address of
- *          `port_queuing->waiters`, and store the result in `t`.
- *          \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
- *       3. Call `port_queuing_receive()` with the arguments `port_queuing` and
- *          `t`. \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
- * 2. Otherwise: \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03},
- *    \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
- *    1. While `pok_thread_wq_is_empty(&port_queuing->waiters)` is false:
- *       \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03},
- *       \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
- *       1. If `pok_channel_queuing_s_get_message(port_queuing->channel, TRUE)`
- *          is NULL: \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
+ *       2. Call @p pok_thread_wq_wake_up() with the address of
+ *          @p{port_queuing->waiters}, and store the result in @p t.
+ *          @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
+ *       3. Call @p port_queuing_receive() with the arguments @p port_queuing
+ *          and @p t. @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01}
+ * 2. Otherwise: @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03},
+ *    @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
+ *    1. While @p{pok_thread_wq_is_empty(&port_queuing->waiters)} is false:
+ *       @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03},
+ *       @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
+ *       1. If
+ *          @p{pok_channel_queuing_s_get_message(port_queuing->channel, TRUE)}
+ *          is NULL: @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_04}
  *          1. Leave the loop.
- *       2. Call `pok_thread_wq_wake_up()` with the address of
- *          `port_queuing->waiters`, and store the result in `t`.
- *          \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03}
- *       3. Call `port_queuing_send()` with the arguments `port_queuing` and
- *          `t`. \llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03}
+ *       2. Call @p pok_thread_wq_wake_up() with the address of
+ *          @p{port_queuing->waiters}, and store the result in @p t.
+ *          @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03}
+ *       3. Call @p port_queuing_send() with the arguments @p port_queuing and
+ *          @p t. @llrref{LLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_03}
  *
  * @calls
- * - `pok_thread_wq_is_empty()`
- * - `pok_channel_queuing_r_get_message()`
- * - `pok_thread_wq_wake_up()`
- * - `port_queuing_receive()`
- * - `pok_channel_queuing_s_get_message()`
- * - `port_queuing_send()`
+ * - pok_thread_wq_is_empty()
+ * - pok_channel_queuing_r_get_message()
+ * - pok_thread_wq_wake_up()
+ * - port_queuing_receive()
+ * - pok_channel_queuing_s_get_message()
+ * - port_queuing_send()
  */
 static void port_queuing_fired(pok_port_queuing_t* port_queuing)
 {
@@ -410,7 +396,7 @@ static void port_queuing_fired(pok_port_queuing_t* port_queuing)
 }
 
 /**
- * @funcname `do_nothing_func`
+ * @funcname do_nothing_func
  *
  * @description
  * The context of a partition when none of its threads can run: enables local
@@ -423,30 +409,26 @@ static void port_queuing_fired(pok_port_queuing_t* port_queuing)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}: `do_nothing_func()` shall let
+ * - @hlrid{HLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}: @p do_nothing_func() shall let
  *   the partition idle, with local preemption enabled so that events wake it,
  *   when none of its processes can run.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
+ *   @traced_from{SRQ_JET_SCHED_007}
+ *   @traces_to{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}: `do_nothing_func()` shall call
- *   `pok_preemption_local_enable()` and then `ja_inf_loop()`, which does not
- *   return.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}: @p do_nothing_func() shall
+ *   call @p pok_preemption_local_enable() and then @p ja_inf_loop(), which does
+ *   not return.
+ *   @traced_from{HLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
  *
  * @design
- * 1. Call `pok_preemption_local_enable()`.
- *    \llrref{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
- * 2. Call `ja_inf_loop()`. \llrref{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
+ * 1. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
+ * 2. Call @p ja_inf_loop(). @llrref{LLRQ_SCHED_ARINC_DO_NOTHING_FUNC_01}
  *
  * @calls
- * - `pok_preemption_local_enable()`
- * - `ja_inf_loop()`
+ * - pok_preemption_local_enable()
+ * - ja_inf_loop()
  */
 static void do_nothing_func(void)
 {
@@ -456,7 +438,7 @@ static void do_nothing_func(void)
 }
 
 /**
- * @funcname `select_thread`
+ * @funcname select_thread
  *
  * @description
  * Selects a thread to run, and finds the thread that really runs: the one a
@@ -464,239 +446,210 @@ static void do_nothing_func(void)
  * entering.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `selected_thread` | `pok_thread_t *` | [in,out] The thread chosen, or NULL. |
+ * @table
+ * @row{selected_thread, pok_thread_t *, [in,out] The thread chosen, or NULL.}
+ * @endtable
  *
  * @return The thread to run, or NULL for none.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `is_bad` | `pok_bool_t` | Whether the owner is not a thread that can run |
- * | `is_free` | `pok_bool_t` | Whether the msection is free for the thread |
- * | `n_attempts` | `int32_t` | The number of owners followed at most |
- * | `new_thread` | `pok_thread_t *` | The thread to run |
- * | `owner` | `pok_thread_id_t` | The owner of the msection |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `waiting_section` | `msection_t *` | The msection being entered |
+ * @table
+ * @row{is_bad, pok_bool_t, Whether the owner is not a thread that can run}
+ * @row{is_free, pok_bool_t, Whether the msection is free for the thread}
+ * @row{n_attempts, int32_t, The number of owners followed at most}
+ * @row{new_thread, pok_thread_t *, The thread to run}
+ * @row{owner, pok_thread_id_t, The owner of the msection}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{waiting_section, msection_t *, The msection being entered}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_01}: If the scheduler selected a
- *   process, `select_thread()` shall return the process to run for it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_01}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_02}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_10}
- * - \hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_02}: `select_thread()` shall run, in
+ * - @hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_01}: If the scheduler selected a
+ *   process, @p select_thread() shall return the process to run for it.
+ *   @traced_from{SRQ_JET_THR_004}
+ *   @traces_to{LLRQ_SCHED_ARINC_SELECT_THREAD_01,
+ *     LLRQ_SCHED_ARINC_SELECT_THREAD_02, LLRQ_SCHED_ARINC_SELECT_THREAD_10}
+ * - @hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_02}: @p select_thread() shall run, in
  *   place of a process that waits for the stop of another one, the process that
  *   it waits for.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYNC_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_05}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_10}
- * - \hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_03}: `select_thread()` shall run, in
+ *   @traced_from{SRQ_JET_SYNC_005}
+ *   @traces_to{LLRQ_SCHED_ARINC_SELECT_THREAD_04,
+ *     LLRQ_SCHED_ARINC_SELECT_THREAD_05, LLRQ_SCHED_ARINC_SELECT_THREAD_10}
+ * - @hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_03}: @p select_thread() shall run, in
  *   place of a process that enters a critical section owned by another process,
  *   the owner, and give the section to the entering process when it is free.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYNC_001}
- *   - \srqref{SRQ_JET_SYNC_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_08}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_09}
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_10}
- * - \hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_04}: `select_thread()` shall give a
+ *   @traced_from{SRQ_JET_SYNC_001, SRQ_JET_SYNC_006}
+ *   @traces_to{LLRQ_SCHED_ARINC_SELECT_THREAD_06,
+ *     LLRQ_SCHED_ARINC_SELECT_THREAD_07, LLRQ_SCHED_ARINC_SELECT_THREAD_08,
+ *     LLRQ_SCHED_ARINC_SELECT_THREAD_09, LLRQ_SCHED_ARINC_SELECT_THREAD_10}
+ * - @hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_04}: @p select_thread() shall give a
  *   critical section whose owner is not a created process other than the main
  *   one that can run, or whose chain of owners is longer than 5, to the process
  *   that enters it, and report it as an illegal request of that process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYNC_001}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- * - \hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_05}: If the scheduler selected no
- *   process, `select_thread()` shall return `NULL`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_03}
+ *   @traced_from{SRQ_JET_SYNC_001, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ * - @hlrid{HLRQ_SCHED_ARINC_SELECT_THREAD_05}: If the scheduler selected no
+ *   process, @p select_thread() shall return @p NULL.
+ *   @traced_from{SRQ_JET_THR_004}
+ *   @traces_to{LLRQ_SCHED_ARINC_SELECT_THREAD_03}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_01}: `select_thread()` shall set
- *   `thread_selected` of the partition (`current_partition_arinc`) to
- *   `selected_thread`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_01}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_02}: If and only if `waiting_section`
- *   of the partition is not NULL at entry, `select_thread()` shall set its
- *   `msection_kernel_flags` to 0 and `waiting_section` to NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_01}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_03}: If `selected_thread` is NULL,
- *   `select_thread()` shall return NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_05}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_04}: If `donate_target` of
- *   `relations_stop` of `selected_thread` is not NULL, `select_thread()` shall
- *   take that target as the thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_02}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_05}: If `donate_target` of
- *   `relations_stop` of `selected_thread` is NULL, `select_thread()` shall take
- *   `selected_thread` as the thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_02}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_06}: If `msection_entering` of the
- *   thread is not NULL and the `owner` of that section is `JET_THREAD_ID_NONE`
- *   or the index of the thread in `threads` of the partition, `select_thread()`
- *   shall set the `owner` to the index of the thread and `msection_entering` of
- *   the thread to NULL, and follow no further owner.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_07}: If `msection_entering` of the
- *   thread is not NULL, the `owner` of that section is the index of another
- *   thread, less than `nthreads_used` of the partition and greater than
- *   `POK_PARTITION_ARINC_MAIN_THREAD_ID`, whose `state` is
- *   `POK_STATE_RUNNABLE`, and fewer than 5 owners were followed,
- *   `select_thread()` shall take that thread (`threads` plus `owner`) in place
- *   of the thread, set `waiting_section` of the partition to the section, and
- *   go on in the same way with `msection_entering` of the new thread while it
- *   is not NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_08}: If `msection_entering` of the
- *   thread first taken is NULL, `select_thread()` shall change the owner of no
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_01}: @p select_thread() shall set
+ *   @p thread_selected of the partition (@p{current_partition_arinc}) to
+ *   @p selected_thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_02}: If and only if
+ *   @p waiting_section of the partition is not NULL at entry,
+ *   @p select_thread() shall set its @p msection_kernel_flags to 0 and
+ *   @p waiting_section to NULL.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_03}: If @p selected_thread is NULL,
+ *   @p select_thread() shall return NULL.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_04}: If @p donate_target of
+ *   @p relations_stop of @p selected_thread is not NULL, @p select_thread()
+ *   shall take that target as the thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_05}: If @p donate_target of
+ *   @p relations_stop of @p selected_thread is NULL, @p select_thread() shall
+ *   take @p selected_thread as the thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_06}: If @p msection_entering of the
+ *   thread is not NULL and the @p owner of that section is
+ *   @p{JET_THREAD_ID_NONE} or the index of the thread in @p threads of the
+ *   partition, @p select_thread() shall set the @p owner to the index of the
+ *   thread and @p msection_entering of the thread to NULL, and follow no
+ *   further owner.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_07}: If @p msection_entering of the
+ *   thread is not NULL, the @p owner of that section is the index of another
+ *   thread, less than @p nthreads_used of the partition and greater than
+ *   @p{POK_PARTITION_ARINC_MAIN_THREAD_ID}, whose @p state is
+ *   @p{POK_STATE_RUNNABLE}, and fewer than 5 owners were followed,
+ *   @p select_thread() shall take that thread (@p threads plus @p owner) in
+ *   place of the thread, set @p waiting_section of the partition to the
+ *   section, and go on in the same way with @p msection_entering of the new
+ *   thread while it is not NULL.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_08}: If @p msection_entering of the
+ *   thread first taken is NULL, @p select_thread() shall change the owner of no
  *   section.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_09}: If and only if `waiting_section`
- *   of the partition is then not NULL, `select_thread()` shall set its
- *   `msection_kernel_flags` to `MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_10}: `select_thread()` shall return
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_09}: If and only if
+ *   @p waiting_section of the partition is then not NULL, @p select_thread()
+ *   shall set its @p msection_kernel_flags to
+ *   @p{MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE}.
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_10}: @p select_thread() shall return
  *   the thread taken last.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_01}
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_02}
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_03}
- * - \llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_11}: If `msection_entering` of the
- *   thread is not NULL, the `owner` of that section is neither
- *   `JET_THREAD_ID_NONE` nor the index of the thread, and the owner is not less
- *   than `nthreads_used` of the partition, or not greater than
- *   `POK_PARTITION_ARINC_MAIN_THREAD_ID`, or its `state` is not
- *   `POK_STATE_RUNNABLE`, or 5 owners were followed, `select_thread()` shall
- *   call `pok_thread_emit_os_error()` once with the thread, set `is_event` of
- *   the partition (`flag_set()`), set the `owner` to the index of the thread
- *   and `msection_entering` of the thread to NULL, and follow no further
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_01,
+ *     HLRQ_SCHED_ARINC_SELECT_THREAD_02, HLRQ_SCHED_ARINC_SELECT_THREAD_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SELECT_THREAD_11}: If @p msection_entering of the
+ *   thread is not NULL, the @p owner of that section is neither
+ *   @p{JET_THREAD_ID_NONE} nor the index of the thread, and the owner is not
+ *   less than @p nthreads_used of the partition, or not greater than
+ *   @p{POK_PARTITION_ARINC_MAIN_THREAD_ID}, or its @p state is not
+ *   @p{POK_STATE_RUNNABLE}, or 5 owners were followed, @p select_thread() shall
+ *   call @p pok_thread_emit_os_error() once with the thread, set @p is_event of
+ *   the partition (@p flag_set()), set the @p owner to the index of the thread
+ *   and @p msection_entering of the thread to NULL, and follow no further
  *   owner.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SELECT_THREAD_04}
+ *   @traced_from{HLRQ_SCHED_ARINC_SELECT_THREAD_04}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_01},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_02},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_03},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_05},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_08},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_09},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_10},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- * 2. Set `part->thread_selected` to `selected_thread`.
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_01}
- * 3. If `part->waiting_section` is not NULL:
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_02}
- *    1. Set `part->waiting_section->msection_kernel_flags` to `0`.
- *    2. Set `part->waiting_section` to `NULL`.
- * 4. If `selected_thread` is NULL: \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_03}
- *    1. Return `NULL`.
- * 5. Set `new_thread` to `selected_thread`.
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_05}
- * 6. If `new_thread->relations_stop.donate_target` is not NULL:
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_05}
- *    1. Set `new_thread` to `new_thread->relations_stop.donate_target`.
- *       \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04}
- * 7. Set `waiting_section` to `new_thread->msection_entering`.
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_08}
- * 8. If `waiting_section` is not NULL:
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_08},
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *    1. Set `n_attempts` to `5`. \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
- *       \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *    2. Repeat the following while `waiting_section` is not NULL (at least
- *       once): \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *       \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
- *       \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *       1. Set `owner` to `waiting_section->owner`.
- *       2. Set `is_free` to `(owner == JET_THREAD_ID_NONE) ||`
- *          `(owner == (new_thread - part->threads))`.
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *       3. Set `is_bad` to `!is_free && ((owner >= part->nthreads_used) ||`
- *          `(owner <= POK_PARTITION_ARINC_MAIN_THREAD_ID) ||`
- *          `(part->threads[owner].state != POK_STATE_RUNNABLE) ||`
- *          `(n_attempts == 0))`. \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *       4. If `is_free` is true or `is_bad` is true:
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *          1. If `is_bad` is true: \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *             \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *             1. Call `pok_thread_emit_os_error()` with the argument
- *                `new_thread`. \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *             2. Use the macro `flag_set()` with the argument
- *                `part->base_part.is_event`.
- *                \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *          2. Set `waiting_section->owner` to `(new_thread - part->threads)`.
- *             \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *             \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *          3. Set `new_thread->msection_entering` to `NULL`.
- *             \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *             \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *          4. Leave the loop. \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
- *             \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
- *       5. Set `new_thread` to `part->threads + owner`.
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
- *       6. Set `part->waiting_section` to `waiting_section`.
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
- *       7. Set `waiting_section` to `new_thread->msection_entering`.
- *          \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
- *       8. Decrement `n_attempts`. \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
- * 9. If `part->waiting_section` is not NULL:
- *    \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_09}
- *    1. Set `part->waiting_section->msection_kernel_flags` to
- *       `MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE`.
- * 10. Return `new_thread`. \llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_10}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_01},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_02},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_03},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_05},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_08},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_09},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_10},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ * 2. Set @p{part->thread_selected} to @p selected_thread.
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_01}
+ * 3. If @p{part->waiting_section} is not NULL:
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_02}
+ *    1. Set @p{part->waiting_section->msection_kernel_flags} to @p 0.
+ *    2. Set @p{part->waiting_section} to @p NULL.
+ * 4. If @p selected_thread is NULL: @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_03}
+ *    1. Return @p NULL.
+ * 5. Set @p new_thread to @p selected_thread.
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_05}
+ * 6. If @p{new_thread->relations_stop.donate_target} is not NULL:
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_05}
+ *    1. Set @p new_thread to @p{new_thread->relations_stop.donate_target}.
+ *       @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_04}
+ * 7. Set @p waiting_section to @p{new_thread->msection_entering}.
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_08}
+ * 8. If @p waiting_section is not NULL:
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_08},
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *    1. Set @p n_attempts to @p 5. @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
+ *       @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *    2. Repeat the following while @p waiting_section is not NULL (at least
+ *       once): @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *       @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
+ *       @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *       1. Set @p owner to @p{waiting_section->owner}.
+ *       2. Set @p is_free to @p{(owner == JET_THREAD_ID_NONE) ||}
+ *          @p{(owner == (new_thread - part->threads))}.
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *       3. Set @p is_bad to @p{!is_free && ((owner >= part->nthreads_used) ||}
+ *          @p{(owner <= POK_PARTITION_ARINC_MAIN_THREAD_ID) ||}
+ *          @p{(part->threads[owner].state != POK_STATE_RUNNABLE) ||}
+ *          @p{(n_attempts == 0))}. @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *       4. If @p is_free is true or @p is_bad is true:
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07},
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *          1. If @p is_bad is true: @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *             @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *             1. Call @p pok_thread_emit_os_error() with the argument
+ *                @p new_thread. @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *             2. Use the macro @p flag_set() with the argument
+ *                @p{part->base_part.is_event}.
+ *                @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *          2. Set @p{waiting_section->owner} to
+ *             @p{(new_thread - part->threads)}.
+ *             @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *             @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *          3. Set @p{new_thread->msection_entering} to @p NULL.
+ *             @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *             @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *          4. Leave the loop. @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_06},
+ *             @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_11}
+ *       5. Set @p new_thread to @p{part->threads + owner}.
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
+ *       6. Set @p{part->waiting_section} to @p waiting_section.
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
+ *       7. Set @p waiting_section to @p{new_thread->msection_entering}.
+ *          @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
+ *       8. Decrement @p n_attempts. @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_07}
+ * 9. If @p{part->waiting_section} is not NULL:
+ *    @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_09}
+ *    1. Set @p{part->waiting_section->msection_kernel_flags} to
+ *       @p{MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE}.
+ * 10. Return @p new_thread. @llrref{LLRQ_SCHED_ARINC_SELECT_THREAD_10}
  *
  * @calls
- * - `pok_thread_emit_os_error()`
+ * - pok_thread_emit_os_error()
  */
 static pok_thread_t* select_thread(pok_thread_t* selected_thread)
 {
@@ -780,7 +733,7 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
 }
 
 /**
- * @funcname `sched_arinc`
+ * @funcname sched_arinc
  *
  * @description
  * The scheduler of the current partition: handles its events and timers, then,
@@ -788,432 +741,379 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  * Called with local preemption disabled.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `event` | `jet_partition_event_t` | An event of the partition |
- * | `new_sp` | `jet_context_t *` | The context to run |
- * | `new_thread` | `pok_thread_t *` | The thread to run |
- * | `old_sp` | `jet_context_t **` | Where the old context is saved |
- * | `old_thread` | `pok_thread_t *` | The thread that ran |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `recheck` | `pok_bool_t` | Whether the events must be handled again |
- * | `time_now` | `pok_time_t` | The current time |
- * | `timer_new` | `pok_time_t` | The time of the next delayed event |
+ * @table
+ * @row{event, jet_partition_event_t, An event of the partition}
+ * @row{new_sp, jet_context_t *, The context to run}
+ * @row{new_thread, pok_thread_t *, The thread to run}
+ * @row{old_sp, jet_context_t **, Where the old context is saved}
+ * @row{old_thread, pok_thread_t *, The thread that ran}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{recheck, pok_bool_t, Whether the events must be handled again}
+ * @row{time_now, pok_time_t, The current time}
+ * @row{timer_new, pok_time_t, The time of the next delayed event}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_01}: `sched_arinc()` shall handle the
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_01}: @p sched_arinc() shall handle the
  *   events of the current partition: its delayed events whose time has come and
  *   the events of its queuing ports, and set the timer of the partition to the
  *   time of its next delayed event.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *   - \srqref{SRQ_JET_TIME_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_02}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_03}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_05}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
- * - \hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_02}: `sched_arinc()` shall, when asked
+ *   @traced_from{SRQ_JET_SCHED_005, SRQ_JET_TIME_008}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_01,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_02, LLRQ_SCHED_ARINC_SCHED_ARINC_03,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_04, LLRQ_SCHED_ARINC_SCHED_ARINC_05,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_06, LLRQ_SCHED_ARINC_SCHED_ARINC_07,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_08}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_02}: @p sched_arinc() shall, when asked
  *   to choose again, run the first eligible process (the highest priority, the
- *   longest ready) of the partition in `NORMAL` mode, the process that holds
+ *   longest ready) of the partition in @p{NORMAL} mode, the process that holds
  *   the lock while preemption is locked, and the main process in an
  *   initialization mode.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *   - \srqref{SRQ_JET_THR_005}
- *   - \srqref{SRQ_JET_PART_017}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_09}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_11}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_12}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_15}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_16}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_17}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_18}
- * - \hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_03}: `sched_arinc()` shall run the
+ *   @traced_from{SRQ_JET_THR_004, SRQ_JET_THR_005, SRQ_JET_PART_017}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_09,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_11, LLRQ_SCHED_ARINC_SCHED_ARINC_12,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_15, LLRQ_SCHED_ARINC_SCHED_ARINC_16,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_17, LLRQ_SCHED_ARINC_SCHED_ARINC_18}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_03}: @p sched_arinc() shall run the
  *   error handler before any other process while it runs or errors wait for it,
  *   starting it afresh when errors wait.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_10}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_13}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_14}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
- * - \hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_04}: `sched_arinc()` shall run the idle
- *   context of the partition when no process can run.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_25}
- * - \hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_05}: `sched_arinc()` shall switch from
+ *   @traced_from{SRQ_JET_HM_005}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_10,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_13, LLRQ_SCHED_ARINC_SCHED_ARINC_14,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_19, LLRQ_SCHED_ARINC_SCHED_ARINC_20}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_04}: @p sched_arinc() shall run the
+ *   idle context of the partition when no process can run.
+ *   @traced_from{SRQ_JET_SCHED_007}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_24,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_25}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_05}: @p sched_arinc() shall switch from
  *   the context of the old process to that of the new one, keeping each one's
  *   context, user registers and floating point store.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_013}
- *   - \srqref{SRQ_JET_THR_023}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_23}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
- *   - \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ *   @traced_from{SRQ_JET_THR_013, SRQ_JET_THR_023}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_19,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_20, LLRQ_SCHED_ARINC_SCHED_ARINC_21,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_22, LLRQ_SCHED_ARINC_SCHED_ARINC_23,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_26, LLRQ_SCHED_ARINC_SCHED_ARINC_27,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_28, LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_01}: If `flag_test_and_reset()` returns
- *   true for `is_event` of the partition (`current_partition_arinc`),
- *   `sched_arinc()` shall take the events of the partition with
- *   `pok_partition_get_event()` until it returns false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_02}: For an event of the type
- *   `JET_PARTITION_EVENT_TYPE_TIMER`, `sched_arinc()` shall call
- *   `delayed_event_queue_check()` with the delayed events of the partition
- *   (`partition_delayed_events`) and the result of `jet_system_time()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_03}: For an event of the type
- *   `JET_PARTITION_EVENT_TYPE_PORT_SEND_AVAILABLE` or
- *   `JET_PARTITION_EVENT_TYPE_PORT_RECEIVE_AVAILABLE`, `sched_arinc()` shall
- *   call `port_queuing_fired()` with the element `handler_id` of the event of
- *   `ports_queuing` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_04}: For an event of another type,
- *   `sched_arinc()` shall call `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_05}: If `flag_test_and_reset()` returns
- *   false for `is_event`, `sched_arinc()` shall not call
- *   `pok_partition_get_event()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_06}: `sched_arinc()` shall then call
- *   `pok_partition_set_timer()` with the base partition and the result of
- *   `delayed_event_queue_get_check_time()` for the delayed events.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_07}: If that time is not 0 and the
- *   result of `jet_system_time()` is not less than it, `sched_arinc()` shall
- *   call `delayed_event_queue_check()` with the delayed events and that result,
- *   and then handle the events and the timer again.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_08}: If that time is 0, or the result
- *   of `jet_system_time()` is less than it, `sched_arinc()` shall go on without
- *   handling the events and the timer again.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_09}: If `flag_test_and_reset()` then
- *   returns false for `sched_local_recheck_needed` of the partition,
- *   `sched_arinc()` shall return without choosing a thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_10}: `sched_arinc()` shall set
- *   `is_error_handler` of the base partition to `FALSE` before it chooses a
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_01}: If @p flag_test_and_reset()
+ *   returns true for @p is_event of the partition
+ *   (@p{current_partition_arinc}), @p sched_arinc() shall take the events of
+ *   the partition with @p pok_partition_get_event() until it returns false.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_02}: For an event of the type
+ *   @p{JET_PARTITION_EVENT_TYPE_TIMER}, @p sched_arinc() shall call
+ *   @p delayed_event_queue_check() with the delayed events of the partition
+ *   (@p partition_delayed_events) and the result of @p jet_system_time().
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_03}: For an event of the type
+ *   @p{JET_PARTITION_EVENT_TYPE_PORT_SEND_AVAILABLE} or
+ *   @p{JET_PARTITION_EVENT_TYPE_PORT_RECEIVE_AVAILABLE}, @p sched_arinc() shall
+ *   call @p port_queuing_fired() with the element @p handler_id of the event of
+ *   @p ports_queuing of the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_04}: For an event of another type,
+ *   @p sched_arinc() shall call @p pok_assertion_fail() (@p unreachable()).
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_05}: If @p flag_test_and_reset()
+ *   returns false for @p is_event, @p sched_arinc() shall not call
+ *   @p pok_partition_get_event().
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_06}: @p sched_arinc() shall then call
+ *   @p pok_partition_set_timer() with the base partition and the result of
+ *   @p delayed_event_queue_get_check_time() for the delayed events.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_07}: If that time is not 0 and the
+ *   result of @p jet_system_time() is not less than it, @p sched_arinc() shall
+ *   call @p delayed_event_queue_check() with the delayed events and that
+ *   result, and then handle the events and the timer again.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_08}: If that time is 0, or the result
+ *   of @p jet_system_time() is less than it, @p sched_arinc() shall go on
+ *   without handling the events and the timer again.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_09}: If @p flag_test_and_reset() then
+ *   returns false for @p sched_local_recheck_needed of the partition,
+ *   @p sched_arinc() shall return without choosing a thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_10}: @p sched_arinc() shall set
+ *   @p is_error_handler of the base partition to @p{FALSE} before it chooses a
  *   thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_11}: If `mode` of the partition is not
- *   `POK_PARTITION_MODE_NORMAL` and `state` of the main thread
- *   (`threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]`) is not `POK_STATE_STOPPED`,
- *   `sched_arinc()` shall choose the main thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_12}: If `mode` of the partition is not
- *   `POK_PARTITION_MODE_NORMAL` and `state` of the main thread is
- *   `POK_STATE_STOPPED`, `sched_arinc()` shall choose no thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_13}: With `POK_NEEDS_ERROR_HANDLING`,
- *   if `mode` is `POK_PARTITION_MODE_NORMAL`, `thread_error` of the partition
- *   is not NULL and its `state` is not `POK_STATE_STOPPED`, `sched_arinc()`
- *   shall choose `thread_error` and set `is_error_handler` to `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_14}: With `POK_NEEDS_ERROR_HANDLING`,
- *   if `mode` is `POK_PARTITION_MODE_NORMAL`, `thread_error` is NULL or
- *   stopped, and `list_empty()` returns false for `error_list` of the
- *   partition, `sched_arinc()` shall set `priority` of `thread_error` to its
- *   `base_priority`, its `sp` to NULL and its `state` to `POK_STATE_RUNNABLE`,
- *   set `is_error_handler` to `TRUE`, and choose `thread_error`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_15}: If `mode` is
- *   `POK_PARTITION_MODE_NORMAL`, the error thread is not chosen as above and
- *   `lock_level` of the partition is not 0, `sched_arinc()` shall choose
- *   `thread_locked` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_16}: If `mode` is
- *   `POK_PARTITION_MODE_NORMAL`, the error thread is not chosen, `lock_level`
- *   is 0 and `list_empty()` returns false for `eligible_threads` of the
- *   partition, `sched_arinc()` shall choose the first thread of
- *   `eligible_threads`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_17}: If `mode` is
- *   `POK_PARTITION_MODE_NORMAL`, the error thread is not chosen, `lock_level`
- *   is 0 and `list_empty()` returns true for `eligible_threads`,
- *   `sched_arinc()` shall choose no thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_18}: `sched_arinc()` shall call
- *   `select_thread()` once with the thread chosen (or NULL) and take its result
- *   as the new thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_19}: If the new thread is
- *   `thread_current` of the partition, and it is NULL or its `sp` is not NULL,
- *   `sched_arinc()` shall return without a context switch.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_20}: If the new thread is
- *   `thread_current`, is not NULL and its `sp` is NULL, `sched_arinc()` shall
- *   set its `entry_sp_user` to NULL (with `POK_NEEDS_GDB`) and call
- *   `ja_context_restart_and_save()` with its `initial_sp`, `thread_start_func`
- *   and the address of its `sp`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_21}: `sched_arinc()` shall set
- *   `thread_current` of the partition to the new thread, and
- *   `current_thread_id` of the shared data of the partition (`kshd`) to the
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_11}: If @p mode of the partition is not
+ *   @p{POK_PARTITION_MODE_NORMAL} and @p state of the main thread
+ *   (@p{threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}) is not
+ *   @p{POK_STATE_STOPPED}, @p sched_arinc() shall choose the main thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_12}: If @p mode of the partition is not
+ *   @p{POK_PARTITION_MODE_NORMAL} and @p state of the main thread is
+ *   @p{POK_STATE_STOPPED}, @p sched_arinc() shall choose no thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_13}: With @p{POK_NEEDS_ERROR_HANDLING},
+ *   if @p mode is @p{POK_PARTITION_MODE_NORMAL}, @p thread_error of the
+ *   partition is not NULL and its @p state is not @p{POK_STATE_STOPPED},
+ *   @p sched_arinc() shall choose @p thread_error and set @p is_error_handler
+ *   to @p{TRUE}.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_14}: With @p{POK_NEEDS_ERROR_HANDLING},
+ *   if @p mode is @p{POK_PARTITION_MODE_NORMAL}, @p thread_error is NULL or
+ *   stopped, and @p list_empty() returns false for @p error_list of the
+ *   partition, @p sched_arinc() shall set @p priority of @p thread_error to its
+ *   @p base_priority, its @p sp to NULL and its @p state to
+ *   @p{POK_STATE_RUNNABLE}, set @p is_error_handler to @p{TRUE}, and choose
+ *   @p thread_error.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_03}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_15}: If @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL}, the error thread is not chosen as above and
+ *   @p lock_level of the partition is not 0, @p sched_arinc() shall choose
+ *   @p thread_locked of the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_16}: If @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL}, the error thread is not chosen,
+ *   @p lock_level is 0 and @p list_empty() returns false for
+ *   @p eligible_threads of the partition, @p sched_arinc() shall choose the
+ *   first thread of @p eligible_threads.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_17}: If @p mode is
+ *   @p{POK_PARTITION_MODE_NORMAL}, the error thread is not chosen,
+ *   @p lock_level is 0 and @p list_empty() returns true for
+ *   @p eligible_threads, @p sched_arinc() shall choose no thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_18}: @p sched_arinc() shall call
+ *   @p select_thread() once with the thread chosen (or NULL) and take its
+ *   result as the new thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_19}: If the new thread is
+ *   @p thread_current of the partition, and it is NULL or its @p sp is not
+ *   NULL, @p sched_arinc() shall return without a context switch.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_03,
+ *     HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_20}: If the new thread is
+ *   @p thread_current, is not NULL and its @p sp is NULL, @p sched_arinc()
+ *   shall set its @p entry_sp_user to NULL (with @p{POK_NEEDS_GDB}) and call
+ *   @p ja_context_restart_and_save() with its @p initial_sp,
+ *   @p{thread_start_func} and the address of its @p sp.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_03,
+ *     HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_21}: @p sched_arinc() shall set
+ *   @p thread_current of the partition to the new thread, and
+ *   @p current_thread_id of the shared data of the partition (@p kshd) to the
  *   index of the new thread if and only if it is not NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_22}: If the new thread is not NULL and
- *   its `sp` is NULL, `sched_arinc()` shall set its `sp` to the result of
- *   `ja_context_init()` for its `initial_sp` and `thread_start_func`, and take
- *   that as the new context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_23}: If the new thread is not NULL and
- *   its `sp` is not NULL, `sched_arinc()` shall take its `sp` as the new
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_22}: If the new thread is not NULL and
+ *   its @p sp is NULL, @p sched_arinc() shall set its @p sp to the result of
+ *   @p ja_context_init() for its @p initial_sp and @p{thread_start_func}, and
+ *   take that as the new context.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_23}: If the new thread is not NULL and
+ *   its @p sp is not NULL, @p sched_arinc() shall take its @p sp as the new
  *   context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_24}: If the new thread is NULL and
- *   `idle_sp` of the partition is NULL, `sched_arinc()` shall set `idle_sp` to
- *   the result of `ja_context_init()` for `initial_sp` of the base partition
- *   and `do_nothing_func`, and take that as the new context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_04}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_25}: If the new thread is NULL and
- *   `idle_sp` of the partition is not NULL, `sched_arinc()` shall take
- *   `idle_sp` as the new context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_04}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_26}: With `POK_NEEDS_GDB`, if and only
- *   if the old thread (`thread_current` before the choice) is not NULL and
- *   `entry_sp_user` of the base partition is not NULL, `sched_arinc()` shall
- *   set `entry_sp_user` of the old thread to it and `entry_sp_user` of the base
- *   partition to NULL, before the switch.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_27}: If and only if the new thread is
- *   not NULL, `sched_arinc()` shall set `fp_store_current` of the base
- *   partition to `fp_store` of the new thread, before the switch.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_28}: If the context saved for the old
- *   thread (its `sp`, or `idle_sp` of the partition if there was no old thread)
- *   is not NULL, `sched_arinc()` shall call `ja_context_switch()` with the
- *   address of that saved context and the new context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - \llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_29}: If the context saved for the old
- *   thread is NULL, `sched_arinc()` shall call `ja_context_jump()` with the new
- *   context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_24}: If the new thread is NULL and
+ *   @p idle_sp of the partition is NULL, @p sched_arinc() shall set @p idle_sp
+ *   to the result of @p ja_context_init() for @p initial_sp of the base
+ *   partition and @p{do_nothing_func}, and take that as the new context.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_04}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_25}: If the new thread is NULL and
+ *   @p idle_sp of the partition is not NULL, @p sched_arinc() shall take
+ *   @p idle_sp as the new context.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_04}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_26}: With @p{POK_NEEDS_GDB}, if and
+ *   only if the old thread (@p thread_current before the choice) is not NULL
+ *   and @p entry_sp_user of the base partition is not NULL, @p sched_arinc()
+ *   shall set @p entry_sp_user of the old thread to it and @p entry_sp_user of
+ *   the base partition to NULL, before the switch.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_27}: If and only if the new thread is
+ *   not NULL, @p sched_arinc() shall set @p fp_store_current of the base
+ *   partition to @p fp_store of the new thread, before the switch.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_28}: If the context saved for the old
+ *   thread (its @p sp, or @p idle_sp of the partition if there was no old
+ *   thread) is not NULL, @p sched_arinc() shall call @p ja_context_switch()
+ *   with the address of that saved context and the new context.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_29}: If the context saved for the old
+ *   thread is NULL, @p sched_arinc() shall call @p ja_context_jump() with the
+ *   new context.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_05}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_09},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_10},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
- * 2. Repeat the following while `recheck` is true (at least once):
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_02},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_03},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_05},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
- *    1. Set `recheck` to `FALSE`. \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
- *    2. If `flag_test_and_reset(&part->base_part.is_event)` is true:
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01},
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_05}
- *       1. While `pok_partition_get_event(&event)` is true:
- *          \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01}
- *          1. Depending on `event.event_type`:
- *             \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_02},
- *             \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_03},
- *             \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
- *             1. Case `JET_PARTITION_EVENT_TYPE_TIMER`:
- *                \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_02}
- *                1. Call `delayed_event_queue_check()` with the arguments the
- *                   address of `part->partition_delayed_events` and
- *                   `jet_system_time()`.
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_09},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_10},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
+ * 2. Repeat the following while @p recheck is true (at least once):
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_02},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_03},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_05},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
+ *    1. Set @p recheck to @p{FALSE}. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
+ *    2. If @p{flag_test_and_reset(&part->base_part.is_event)} is true:
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01},
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ *       1. While @p{pok_partition_get_event(&event)} is true:
+ *          @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ *          1. Depending on @p{event.event_type}:
+ *             @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_02},
+ *             @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_03},
+ *             @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
+ *             1. Case @p{JET_PARTITION_EVENT_TYPE_TIMER}:
+ *                @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_02}
+ *                1. Call @p delayed_event_queue_check() with the arguments the
+ *                   address of @p{part->partition_delayed_events} and
+ *                   @p jet_system_time().
  *                2. Leave the switch.
- *             2. Case `JET_PARTITION_EVENT_TYPE_PORT_SEND_AVAILABLE` or
- *                `JET_PARTITION_EVENT_TYPE_PORT_RECEIVE_AVAILABLE`:
- *                \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_03}
- *                1. Call `port_queuing_fired()` with the address of
- *                   `part->ports_queuing[event.handler_id]`.
+ *             2. Case @p{JET_PARTITION_EVENT_TYPE_PORT_SEND_AVAILABLE} or
+ *                @p{JET_PARTITION_EVENT_TYPE_PORT_RECEIVE_AVAILABLE}:
+ *                @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_03}
+ *                1. Call @p port_queuing_fired() with the address of
+ *                   @p{part->ports_queuing[event.handler_id]}.
  *                2. Leave the switch.
- *             3. Otherwise (default): \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
- *                1. Use the macro `unreachable()`.
- *    3. Call `delayed_event_queue_get_check_time()` with the address of
- *       `part->partition_delayed_events`, and store the result in `timer_new`.
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
- *    4. Call `pok_partition_set_timer()` with the arguments the address of
- *       `part->base_part` and `timer_new`.
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
- *    5. If `timer_new` is not equal to `0`:
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
- *       1. Set `time_now` to `jet_system_time()`.
- *       2. If `time_now` is greater than or equal to `timer_new`:
- *          1. Call `delayed_event_queue_check()` with the arguments the address
- *             of `part->partition_delayed_events` and `time_now`.
- *             \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07}
- *          2. Set `recheck` to `TRUE`. \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07}
- * 3. If `flag_test_and_reset(&part->sched_local_recheck_needed)` is false:
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_09}
+ *             3. Otherwise (default): @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
+ *                1. Use the macro @p unreachable().
+ *    3. Call @p delayed_event_queue_get_check_time() with the address of
+ *       @p{part->partition_delayed_events}, and store the result in
+ *       @p timer_new. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
+ *    4. Call @p pok_partition_set_timer() with the arguments the address of
+ *       @p{part->base_part} and @p timer_new.
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
+ *    5. If @p timer_new is not equal to @p 0:
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
+ *       1. Set @p time_now to @p jet_system_time().
+ *       2. If @p time_now is greater than or equal to @p{timer_new}:
+ *          1. Call @p delayed_event_queue_check() with the arguments the
+ *             address of @p{part->partition_delayed_events} and @p time_now.
+ *             @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07}
+ *          2. Set @p recheck to @p{TRUE}.
+ *             @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07}
+ * 3. If @p{flag_test_and_reset(&part->sched_local_recheck_needed)} is false:
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_09}
  *    1. Return.
- * 4. Set `part->base_part.is_error_handler` to `FALSE`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_10}
- * 5. Set `old_thread` to `part->thread_current`.
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * 6. If `part->mode` is not equal to `POK_PARTITION_MODE_NORMAL`:
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_11},
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_12}
- *    1. Set `new_thread` to the address of
- *       `part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]`.
- *    2. If `new_thread->state` is equal to `POK_STATE_STOPPED`:
- *       \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_12}
- *       1. Set `new_thread` to `NULL`.
- * 7. Otherwise, if `part->thread_error` is not NULL and
- *    `part->thread_error->state` is not equal to `POK_STATE_STOPPED`:
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_13}
- *    1. Set `new_thread` to `part->thread_error`.
- *    2. Set `part->base_part.is_error_handler` to `TRUE`.
- * 8. Otherwise, if `list_empty(&part->error_list)` is false:
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_14}
- *    1. Set `new_thread` to `part->thread_error`.
- *    2. Set `new_thread->priority` to `new_thread->base_priority`.
- *    3. Set `new_thread->sp` to `NULL`.
- *    4. Set `new_thread->state` to `POK_STATE_RUNNABLE`.
- *    5. Set `part->base_part.is_error_handler` to `TRUE`.
- * 9. Otherwise, if `part->lock_level` is not equal to `0U`:
- *    \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_15}
- *    1. Set `new_thread` to `part->thread_locked`.
- * 10. Otherwise, if `list_empty(&part->eligible_threads)` is false:
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_16}
- *     1. Set `new_thread` to
- *        `list_first_entry(&part->eligible_threads, pok_thread_t,`
- *        `eligible_elem)`.
- * 11. Otherwise: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_17}
- *     1. Set `new_thread` to `NULL`.
- * 12. Call `select_thread()` with the argument `new_thread`, and store the
- *     result in `new_thread`. \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_18}
- * 13. If `new_thread` is equal to `old_thread`:
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19},
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
- *     1. If `new_thread` is NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19}
+ * 4. Set @p{part->base_part.is_error_handler} to @p{FALSE}.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_10}
+ * 5. Set @p old_thread to @p{part->thread_current}.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ * 6. If @p{part->mode} is not equal to @p{POK_PARTITION_MODE_NORMAL}:
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_11},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_12}
+ *    1. Set @p new_thread to the address of
+ *       @p{part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}.
+ *    2. If @p{new_thread->state} is equal to @p{POK_STATE_STOPPED}:
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_12}
+ *       1. Set @p new_thread to @p NULL.
+ * 7. Otherwise, if @p{part->thread_error} is not NULL and
+ *    @p{part->thread_error->state} is not equal to @p{POK_STATE_STOPPED}:
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_13}
+ *    1. Set @p new_thread to @p{part->thread_error}.
+ *    2. Set @p{part->base_part.is_error_handler} to @p{TRUE}.
+ * 8. Otherwise, if @p{list_empty(&part->error_list)} is false:
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_14}
+ *    1. Set @p new_thread to @p{part->thread_error}.
+ *    2. Set @p{new_thread->priority} to @p{new_thread->base_priority}.
+ *    3. Set @p{new_thread->sp} to @p NULL.
+ *    4. Set @p{new_thread->state} to @p{POK_STATE_RUNNABLE}.
+ *    5. Set @p{part->base_part.is_error_handler} to @p{TRUE}.
+ * 9. Otherwise, if @p{part->lock_level} is not equal to @p{0U}:
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_15}
+ *    1. Set @p new_thread to @p{part->thread_locked}.
+ * 10. Otherwise, if @p{list_empty(&part->eligible_threads)} is false:
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_16}
+ *     1. Set @p new_thread to
+ *        @p{list_first_entry(&part->eligible_threads, pok_thread_t,}
+ *        @p{eligible_elem)}.
+ * 11. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_17}
+ *     1. Set @p new_thread to @p NULL.
+ * 12. Call @p select_thread() with the argument @p new_thread, and store the
+ *     result in @p new_thread. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_18}
+ * 13. If @p new_thread is equal to @p{old_thread}:
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19},
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
+ *     1. If @p new_thread is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19}
  *        1. Return.
- *     2. If `new_thread->sp` is not NULL:
- *        \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19}
+ *     2. If @p{new_thread->sp} is not NULL:
+ *        @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19}
  *        1. Return.
- *     3. Set `new_thread->entry_sp_user` to `NULL`.
- *        \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
- *     4. Call `ja_context_restart_and_save()` with the arguments
- *        `new_thread->initial_sp`, the address of `thread_start_func` and the
- *        address of `new_thread->sp`. \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
- * 14. Set `part->thread_current` to `new_thread`.
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
- * 15. If `new_thread` is not NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
- *     1. Set `part->kshd->current_thread_id` to `new_thread - part->threads`.
- * 16. Set `old_sp` to the address of `old_thread->sp` if `old_thread` is not
- *     NULL, otherwise the address of `part->idle_sp`.
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * 17. If `new_thread` is not NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_23}
- *     1. Set `new_sp` to `new_thread->sp`.
- *     2. If `new_sp` is NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22}
- *        1. Call `ja_context_init()` with the arguments
- *           `new_thread->initial_sp` and the address of `thread_start_func`,
- *           and store the result in `new_sp`.
- *        2. Set `new_thread->sp` to `new_sp`.
- * 18. Otherwise: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_25}
- *     1. Set `new_sp` to `part->idle_sp`.
- *     2. If `new_sp` is NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24}
- *        1. Call `ja_context_init()` with the arguments
- *           `part->base_part.initial_sp` and the address of `do_nothing_func`,
- *           and store the result in `new_sp`.
- *        2. Set `part->idle_sp` to `new_sp`.
- * 19. If the value at `old_sp` is NULL:
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
- *     \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- *     1. Set `old_sp` to `NULL`. \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * 20. If `old_thread` is not NULL and `part->base_part.entry_sp_user` is not
- *     NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26}
- *     1. Set `old_thread->entry_sp_user` to `part->base_part.entry_sp_user`.
- *     2. Set `part->base_part.entry_sp_user` to `NULL`.
- * 21. If `new_thread` is not NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
- *     1. Set `part->base_part.fp_store_current` to `new_thread->fp_store`.
- * 22. If `old_sp` is not NULL: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
- *     1. Call `ja_context_switch()` with the arguments `old_sp` and `new_sp`.
- * 23. Otherwise: \llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- *     1. Call `ja_context_jump()` with the argument `new_sp`.
+ *     3. Set @p{new_thread->entry_sp_user} to @p NULL.
+ *        @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
+ *     4. Call @p ja_context_restart_and_save() with the arguments
+ *        @p{new_thread->initial_sp}, the address of @p{thread_start_func} and
+ *        the address of @p{new_thread->sp}.
+ *        @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
+ * 14. Set @p{part->thread_current} to @p new_thread.
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
+ * 15. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
+ *     1. Set @p{part->kshd->current_thread_id} to
+ *        @p{new_thread - part->threads}.
+ * 16. Set @p old_sp to the address of @p{old_thread->sp} if @p old_thread is
+ *     not NULL, otherwise the address of @p{part->idle_sp}.
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ * 17. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_23}
+ *     1. Set @p new_sp to @p{new_thread->sp}.
+ *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22}
+ *        1. Call @p ja_context_init() with the arguments
+ *           @p{new_thread->initial_sp} and the address of
+ *           @p{thread_start_func}, and store the result in @p new_sp.
+ *        2. Set @p{new_thread->sp} to @p new_sp.
+ * 18. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_25}
+ *     1. Set @p new_sp to @p{part->idle_sp}.
+ *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24}
+ *        1. Call @p ja_context_init() with the arguments
+ *           @p{part->base_part.initial_sp} and the address of
+ *           @p{do_nothing_func}, and store the result in @p new_sp.
+ *        2. Set @p{part->idle_sp} to @p new_sp.
+ * 19. If the value at @p old_sp is NULL:
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ *     1. Set @p old_sp to @p NULL. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ * 20. If @p old_thread is not NULL and @p{part->base_part.entry_sp_user} is not
+ *     NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26}
+ *     1. Set @p{old_thread->entry_sp_user} to
+ *        @p{part->base_part.entry_sp_user}.
+ *     2. Set @p{part->base_part.entry_sp_user} to @p NULL.
+ * 21. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
+ *     1. Set @p{part->base_part.fp_store_current} to @p{new_thread->fp_store}.
+ * 22. If @p old_sp is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
+ *     1. Call @p ja_context_switch() with the arguments @p old_sp and
+ *        @p new_sp.
+ * 23. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ *     1. Call @p ja_context_jump() with the argument @p new_sp.
  *
  * @calls
- * - `flag_test_and_reset()`
- * - `pok_partition_get_event()`
- * - `delayed_event_queue_check()`
- * - `ja_system_time()`
- * - `port_queuing_fired()`
- * - `pok_assertion_fail()`
- * - `delayed_event_queue_get_check_time()`
- * - `pok_partition_set_timer()`
- * - `list_empty()`
- * - `select_thread()`
- * - `ja_context_restart_and_save()`
- * - `ja_context_init()`
- * - `ja_context_switch()`
- * - `ja_context_jump()`
+ * - flag_test_and_reset()
+ * - pok_partition_get_event()
+ * - delayed_event_queue_check()
+ * - ja_system_time()
+ * - port_queuing_fired()
+ * - pok_assertion_fail()
+ * - delayed_event_queue_get_check_time()
+ * - pok_partition_set_timer()
+ * - list_empty()
+ * - select_thread()
+ * - ja_context_restart_and_save()
+ * - ja_context_init()
+ * - ja_context_switch()
+ * - ja_context_jump()
  */
 static void sched_arinc(void)
 {
@@ -1427,42 +1327,37 @@ static void sched_arinc(void)
 }
 
 /**
- * @funcname `pok_preemption_local_disable`
+ * @funcname pok_preemption_local_disable
  *
  * @description
  * Disables local preemption in the current partition.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}:
- *   `pok_preemption_local_disable()` shall disable the local preemption of the
+ * - @hlrid{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}:
+ *   @p pok_preemption_local_disable() shall disable the local preemption of the
  *   current partition (its scheduler and the handling of its events), which
  *   must be enabled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_017}
- *   - \srqref{SRQ_JET_SCHED_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}
+ *   @traced_from{SRQ_JET_PART_017, SRQ_JET_SCHED_005}
+ *   @traces_to{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}:
- *   `pok_preemption_local_disable()` shall set `preempt_local_disabled` of the
- *   base partition of `current_partition_arinc` (`flag_set()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}
+ * - @llrid{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}:
+ *   @p pok_preemption_local_disable() shall set @p preempt_local_disabled of
+ *   the base partition of @p{current_partition_arinc} (@p flag_set()).
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}
  *
  * @design
- * 1. Use the macro `flag_set()` with the argument
- *    `current_partition_arinc->base_part.preempt_local_disabled`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}
+ * 1. Use the macro @p flag_set() with the argument
+ *    @p{current_partition_arinc->base_part.preempt_local_disabled}.
+ *    @llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_DISABLE_01}
  *
  * @calls
  * None.
@@ -1475,72 +1370,66 @@ void pok_preemption_local_disable(void)
 }
 
 /**
- * @funcname `pok_preemption_local_enable`
+ * @funcname pok_preemption_local_enable
  *
  * @description
  * Enables local preemption in the current partition, running its scheduler
  * first and again for each event that comes meanwhile.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}:
- *   `pok_preemption_local_enable()` shall enable the local preemption of the
+ * - @hlrid{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}:
+ *   @p pok_preemption_local_enable() shall enable the local preemption of the
  *   current partition after it has run its scheduler, and run the scheduler
  *   again for each event that arrives meanwhile.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_017}
- *   - \srqref{SRQ_JET_SCHED_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
- *   - \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}
+ *   @traced_from{SRQ_JET_PART_017, SRQ_JET_SCHED_005}
+ *   @traces_to{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01,
+ *     LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}:
- *   `pok_preemption_local_enable()` shall call `sched_arinc()` and `barrier()`,
- *   and then clear `preempt_local_disabled` of the base partition of
- *   `current_partition_arinc` (`flag_reset()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
- * - \llrid{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}: While `is_event`
- *   of the base partition, read once (`ACCESS_ONCE()`), is true,
- *   `pok_preemption_local_enable()` shall set `preempt_local_disabled`
- *   (`flag_set()`), call `sched_arinc()` and `barrier()`, and clear
- *   `preempt_local_disabled` again.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
+ * - @llrid{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}:
+ *   @p pok_preemption_local_enable() shall call @p sched_arinc() and
+ *   @p barrier(), and then clear @p preempt_local_disabled of the base
+ *   partition of @p{current_partition_arinc} (@p flag_reset()).
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
+ * - @llrid{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}: While @p is_event
+ *   of the base partition, read once (@p ACCESS_ONCE()), is true,
+ *   @p pok_preemption_local_enable() shall set @p preempt_local_disabled
+ *   (@p flag_set()), call @p sched_arinc() and @p barrier(), and clear
+ *   @p preempt_local_disabled again.
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01},
- *    \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}
- * 2. Call `sched_arinc()`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
- * 3. Execute the assembly code `barrier()`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
- * 4. Use the macro `flag_reset()` with the argument
- *    `part->base_part.preempt_local_disabled`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
- * 5. While `ACCESS_ONCE(part->base_part.is_event)` holds:
- *    \llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}
- *    1. Use the macro `flag_set()` with the argument
- *       `part->base_part.preempt_local_disabled`.
- *    2. Call `sched_arinc()`.
- *    3. Execute the assembly code `barrier()`.
- *    4. Use the macro `flag_reset()` with the argument
- *       `current_partition_arinc->base_part.preempt_local_disabled`.
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01},
+ *    @llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}
+ * 2. Call @p sched_arinc().
+ *    @llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
+ * 3. Execute the assembly code @p barrier().
+ *    @llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
+ * 4. Use the macro @p flag_reset() with the argument
+ *    @p{part->base_part.preempt_local_disabled}.
+ *    @llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_01}
+ * 5. While @p{ACCESS_ONCE(part->base_part.is_event)} holds:
+ *    @llrref{LLRQ_SCHED_ARINC_POK_PREEMPTION_LOCAL_ENABLE_02}
+ *    1. Use the macro @p flag_set() with the argument
+ *       @p{part->base_part.preempt_local_disabled}.
+ *    2. Call @p sched_arinc().
+ *    3. Execute the assembly code @p barrier().
+ *    4. Use the macro @p flag_reset() with the argument
+ *       @p{current_partition_arinc->base_part.preempt_local_disabled}.
  *
  * @calls
- * - `sched_arinc()`
+ * - sched_arinc()
  */
 void pok_preemption_local_enable(void)
 {
@@ -1569,105 +1458,94 @@ void pok_preemption_local_enable(void)
 }
 
 /**
- * @funcname `pok_sched_arinc_on_event`
+ * @funcname pok_sched_arinc_on_event
  *
  * @description
  * The on_event operation of an ARINC 653 partition: takes the msection the
  * current thread is entering from the shared data, and runs the scheduler.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `msection_entering` | `msection_t *` | The kernel address of the msection it enters |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `thread_current` | `pok_thread_t *` | The current thread |
- * | `tshd_current` | `jet_thread_shared_data_t *` | Its shared data |
+ * @table
+ * @row{msection_entering, msection_t *, The kernel address of the msection it
+ *   enters}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{thread_current, pok_thread_t *, The current thread}
+ * @row{tshd_current, jet_thread_shared_data_t *, Its shared data}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}:
- *   `pok_sched_arinc_on_event()` shall handle the events of an ARINC 653
+ * - @hlrid{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}:
+ *   @p pok_sched_arinc_on_event() shall handle the events of an ARINC 653
  *   partition, taking into account the critical section that its current
  *   process is entering.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *   - \srqref{SRQ_JET_SYNC_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
- *   - \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
- *   - \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_03}
- * - \hlrid{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}:
- *   `pok_sched_arinc_on_event()` shall report a critical section that the
+ *   @traced_from{SRQ_JET_SCHED_005, SRQ_JET_SYNC_001}
+ *   @traces_to{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01,
+ *     LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02,
+ *     LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_03}
+ * - @hlrid{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}:
+ *   @p pok_sched_arinc_on_event() shall report a critical section that the
  *   current process enters at an address that the partition may not access as
  *   an illegal request of the process, which then enters no section.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}: If `thread_current`
- *   of the partition is not NULL and `msection_entering` of its shared data
- *   (`kshd->tshd` plus its index) is not NULL, `pok_sched_arinc_on_event()`
- *   shall set `msection_entering` of the thread to the result of
- *   `jet_user_to_kernel_typed()` for it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
- * - \llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}: If `thread_current`
- *   of the partition is NULL, or `msection_entering` of its shared data is
- *   NULL, `pok_sched_arinc_on_event()` shall leave `msection_entering` of the
+ * - @llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}: If @p thread_current
+ *   of the partition is not NULL and @p msection_entering of its shared data
+ *   (@p{kshd->tshd} plus its index) is not NULL, @p pok_sched_arinc_on_event()
+ *   shall set @p msection_entering of the thread to the result of
+ *   @p jet_user_to_kernel_typed() for it.
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
+ * - @llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}: If @p thread_current
+ *   of the partition is NULL, or @p msection_entering of its shared data is
+ *   NULL, @p pok_sched_arinc_on_event() shall leave @p msection_entering of the
  *   thread as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
- * - \llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_03}:
- *   `pok_sched_arinc_on_event()` shall then call `sched_arinc()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
- * - \llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}: If `thread_current`
- *   of the partition is not NULL, `msection_entering` of its shared data is not
- *   NULL and `jet_user_to_kernel_typed()` returns NULL for it,
- *   `pok_sched_arinc_on_event()` shall call `pok_thread_emit_os_error()` once
- *   with the thread, before it sets `msection_entering` of the thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
+ * - @llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_03}:
+ *   @p pok_sched_arinc_on_event() shall then call @p sched_arinc() once.
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
+ * - @llrid{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}: If @p thread_current
+ *   of the partition is not NULL, @p msection_entering of its shared data is
+ *   not NULL and @p jet_user_to_kernel_typed() returns NULL for it,
+ *   @p pok_sched_arinc_on_event() shall call @p pok_thread_emit_os_error() once
+ *   with the thread, before it sets @p msection_entering of the thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
- * 2. Set `thread_current` to `part->thread_current`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
- * 3. If `thread_current` is not NULL:
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
- *    1. Set `tshd_current` to
- *       `part->kshd->tshd + (thread_current - part->threads)`.
- *    2. If `tshd_current->msection_entering` is not NULL:
- *       1. Set `msection_entering` to
- *          `jet_user_to_kernel_typed(tshd_current->msection_entering)`.
- *          \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
- *          \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}
- *       2. If `msection_entering` is NULL:
- *          \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}
- *          1. Call `pok_thread_emit_os_error()` with the argument
- *             `thread_current`.
- *       3. Set `thread_current->msection_entering` to `msection_entering`.
- *          \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
- * 4. Call `sched_arinc()`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_03}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
+ * 2. Set @p thread_current to @p{part->thread_current}.
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
+ * 3. If @p thread_current is not NULL:
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_02}
+ *    1. Set @p tshd_current to
+ *       @p{part->kshd->tshd + (thread_current - part->threads)}.
+ *    2. If @p{tshd_current->msection_entering} is not NULL:
+ *       1. Set @p msection_entering to
+ *          @p{jet_user_to_kernel_typed(tshd_current->msection_entering)}.
+ *          @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01},
+ *          @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}
+ *       2. If @p msection_entering is NULL:
+ *          @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_04}
+ *          1. Call @p pok_thread_emit_os_error() with the argument
+ *             @p thread_current.
+ *       3. Set @p{thread_current->msection_entering} to @p msection_entering.
+ *          @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_01}
+ * 4. Call @p sched_arinc().
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_ARINC_ON_EVENT_03}
  *
  * @calls
- * - `jet_user_to_kernel()`
- * - `pok_thread_emit_os_error()`
- * - `sched_arinc()`
+ * - jet_user_to_kernel()
+ * - pok_thread_emit_os_error()
+ * - sched_arinc()
  */
 void pok_sched_arinc_on_event(void)
 {
@@ -1697,40 +1575,36 @@ void pok_sched_arinc_on_event(void)
 }
 
 /**
- * @funcname `pok_sched_local_invalidate`
+ * @funcname pok_sched_local_invalidate
  *
  * @description
  * Asks the current partition's scheduler to choose the thread again.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}:
- *   `pok_sched_local_invalidate()` shall make the scheduler of the current
+ * - @hlrid{HLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}:
+ *   @p pok_sched_local_invalidate() shall make the scheduler of the current
  *   partition choose the process to run again.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}
+ *   @traced_from{SRQ_JET_THR_004}
+ *   @traces_to{LLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}:
- *   `pok_sched_local_invalidate()` shall set the flag
- *   `sched_local_recheck_needed` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}
+ * - @llrid{LLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}:
+ *   @p pok_sched_local_invalidate() shall set the flag
+ *   @p sched_local_recheck_needed of the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}
  *
  * @design
- * 1. Use the macro `flag_set()` with the argument
- *    `current_partition_arinc->sched_local_recheck_needed`.
- *    \llrref{LLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}
+ * 1. Use the macro @p flag_set() with the argument
+ *    @p{current_partition_arinc->sched_local_recheck_needed}.
+ *    @llrref{LLRQ_SCHED_ARINC_POK_SCHED_LOCAL_INVALIDATE_01}
  *
  * @calls
  * None.
@@ -1741,7 +1615,7 @@ void pok_sched_local_invalidate(void)
 }
 
 /**
- * @funcname `jet_resched`
+ * @funcname jet_resched
  *
  * @description
  * The reschedule syscall: lets the partition choose the thread again after a
@@ -1751,131 +1625,118 @@ void pok_sched_local_invalidate(void)
  * @return POK_ERRNO_OK.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `donator` | `pok_thread_t *` | A thread that waits for the current one to stop |
- * | `next_donator` | `pok_thread_t *` | The next such thread |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `thread_current` | `pok_thread_t *` | The current thread |
- * | `tshd_current` | `jet_thread_shared_data_t *` | Its shared data |
+ * @table
+ * @row{donator, pok_thread_t *, A thread that waits for the current one to
+ *   stop}
+ * @row{next_donator, pok_thread_t *, The next such thread}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{thread_current, pok_thread_t *, The current thread}
+ * @row{tshd_current, jet_thread_shared_data_t *, Its shared data}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_ARINC_JET_RESCHED_01}: `jet_resched()` shall let the
+ * - @hlrid{HLRQ_SCHED_ARINC_JET_RESCHED_01}: @p jet_resched() shall let the
  *   current partition ask the kernel to choose the process to run again after
  *   it left a critical section that another process waited for, and return
- *   `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYNC_004}
- *   - \srqref{SRQ_JET_SYNC_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
- *   - \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_02}
- * - \hlrid{HLRQ_SCHED_ARINC_JET_RESCHED_02}: `jet_resched()` shall complete the
- *   stop of the current process when it has left its last critical section, and
- *   the stops of the processes that waited for it, and let them run again.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYNC_005}
- *   - \srqref{SRQ_JET_THR_020}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03}
- *   - \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_04}
- *   - \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_05}
- *   - \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
+ *   @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_SYNC_004, SRQ_JET_SYNC_006}
+ *   @traces_to{LLRQ_SCHED_ARINC_JET_RESCHED_01,
+ *     LLRQ_SCHED_ARINC_JET_RESCHED_02}
+ * - @hlrid{HLRQ_SCHED_ARINC_JET_RESCHED_02}: @p jet_resched() shall complete
+ *   the stop of the current process when it has left its last critical section,
+ *   and the stops of the processes that waited for it, and let them run again.
+ *   @traced_from{SRQ_JET_SYNC_005, SRQ_JET_THR_020}
+ *   @traces_to{LLRQ_SCHED_ARINC_JET_RESCHED_03,
+ *     LLRQ_SCHED_ARINC_JET_RESCHED_04, LLRQ_SCHED_ARINC_JET_RESCHED_05,
+ *     LLRQ_SCHED_ARINC_JET_RESCHED_06}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_ARINC_JET_RESCHED_01}: `jet_resched()` shall call
- *   `pok_preemption_local_disable()` first and `pok_preemption_local_enable()`
- *   at the end, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_JET_RESCHED_01}
- * - \llrid{LLRQ_SCHED_ARINC_JET_RESCHED_02}: If and only if `waiting_section`
- *   of the partition is not NULL and its `owner` is `JET_THREAD_ID_NONE`,
- *   `jet_resched()` shall call `pok_sched_local_invalidate()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_JET_RESCHED_01}
- * - \llrid{LLRQ_SCHED_ARINC_JET_RESCHED_03}: If `first_donator` of
- *   `relations_stop` of `thread_current` is not NULL and `msection_count` of
- *   its shared data is 0, `jet_resched()` shall set `first_donator` to NULL,
- *   call `thread_stop()` with `thread_current`, and then, for each donator of
- *   its list (from the first one on, following `next_donator`), set
- *   `donate_target` and `next_donator` of the donator to NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_JET_RESCHED_02}
- * - \llrid{LLRQ_SCHED_ARINC_JET_RESCHED_04}: For such a donator that is
- *   `thread_selected` of the partition, `jet_resched()` shall call
- *   `pok_sched_local_invalidate()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_JET_RESCHED_02}
- * - \llrid{LLRQ_SCHED_ARINC_JET_RESCHED_05}: For such a donator whose
- *   `first_donator` is not NULL, `jet_resched()` shall set its `first_donator`
- *   to NULL and call `thread_stop()` with it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_JET_RESCHED_02}
- * - \llrid{LLRQ_SCHED_ARINC_JET_RESCHED_06}: If `first_donator` of
- *   `thread_current` is NULL or `msection_count` of its shared data is not 0,
- *   `jet_resched()` shall call `thread_stop()` for no thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_ARINC_JET_RESCHED_02}
+ * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_01}: @p jet_resched() shall call
+ *   @p pok_preemption_local_disable() first and
+ *   @p pok_preemption_local_enable() at the end, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_RESCHED_01}
+ * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_02}: If and only if @p waiting_section
+ *   of the partition is not NULL and its @p owner is @p{JET_THREAD_ID_NONE},
+ *   @p jet_resched() shall call @p pok_sched_local_invalidate().
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_RESCHED_01}
+ * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_03}: If @p first_donator of
+ *   @p relations_stop of @p thread_current is not NULL and @p msection_count of
+ *   its shared data is 0, @p jet_resched() shall set @p first_donator to NULL,
+ *   call @p thread_stop() with @p thread_current, and then, for each donator of
+ *   its list (from the first one on, following @p next_donator), set
+ *   @p donate_target and @p next_donator of the donator to NULL.
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_RESCHED_02}
+ * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_04}: For such a donator that is
+ *   @p thread_selected of the partition, @p jet_resched() shall call
+ *   @p pok_sched_local_invalidate().
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_RESCHED_02}
+ * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_05}: For such a donator whose
+ *   @p first_donator is not NULL, @p jet_resched() shall set its
+ *   @p first_donator to NULL and call @p thread_stop() with it.
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_RESCHED_02}
+ * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_06}: If @p first_donator of
+ *   @p thread_current is NULL or @p msection_count of its shared data is not 0,
+ *   @p jet_resched() shall call @p thread_stop() for no thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_RESCHED_02}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01},
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_02},
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
- * 2. Set `thread_current` to `part->thread_current`.
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
- * 3. Set `tshd_current` to
- *    `part->kshd->tshd + (thread_current - part->threads)`.
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
- * 4. Call `pok_preemption_local_disable()`.
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
- * 5. If `part->waiting_section` is not NULL and `part->waiting_section->owner`
- *    is equal to `JET_THREAD_ID_NONE`: \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_02}
- *    1. Call `pok_sched_local_invalidate()`.
- * 6. If `thread_current->relations_stop.first_donator` is not NULL and
- *    `tshd_current->msection_count` is equal to `0U`:
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
- *    1. Set `donator` to `thread_current->relations_stop.first_donator`.
- *       \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03}
- *    2. Set `thread_current->relations_stop.first_donator` to `NULL`.
- *       \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03}
- *    3. Call `thread_stop()` with the argument `thread_current`.
- *       \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03}
- *    4. Repeat the following while `donator` is not NULL (at least once):
- *       \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
- *       \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_04},
- *       \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_05}
- *       1. Set `donator->relations_stop.donate_target` to `NULL`.
- *       2. If `donator` is equal to `part->thread_selected`:
- *          \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_04}
- *          1. Call `pok_sched_local_invalidate()`.
- *       3. Set `next_donator` to `donator->relations_stop.next_donator`.
- *       4. If `donator->relations_stop.first_donator` is not NULL:
- *          \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_05}
- *          1. Set `donator->relations_stop.first_donator` to `NULL`.
- *          2. Call `thread_stop()` with the argument `donator`.
- *       5. Set `donator->relations_stop.next_donator` to `NULL`.
- *       6. Set `donator` to `next_donator`.
- * 7. Call `pok_preemption_local_enable()`.
- *    \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
- * 8. Return `POK_ERRNO_OK`. \llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01},
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_02},
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
+ * 2. Set @p thread_current to @p{part->thread_current}.
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
+ * 3. Set @p tshd_current to
+ *    @p{part->kshd->tshd + (thread_current - part->threads)}.
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
+ * 4. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
+ * 5. If @p{part->waiting_section} is not NULL and
+ *    @p{part->waiting_section->owner} is equal to @p{JET_THREAD_ID_NONE}:
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_02}
+ *    1. Call @p pok_sched_local_invalidate().
+ * 6. If @p{thread_current->relations_stop.first_donator} is not NULL and
+ *    @p{tshd_current->msection_count} is equal to @p{0U}:
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_06}
+ *    1. Set @p donator to @p{thread_current->relations_stop.first_donator}.
+ *       @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03}
+ *    2. Set @p{thread_current->relations_stop.first_donator} to @p NULL.
+ *       @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03}
+ *    3. Call @p thread_stop() with the argument @p thread_current.
+ *       @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03}
+ *    4. Repeat the following while @p donator is not NULL (at least once):
+ *       @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_03},
+ *       @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_04},
+ *       @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_05}
+ *       1. Set @p{donator->relations_stop.donate_target} to @p NULL.
+ *       2. If @p donator is equal to @p{part->thread_selected}:
+ *          @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_04}
+ *          1. Call @p pok_sched_local_invalidate().
+ *       3. Set @p next_donator to @p{donator->relations_stop.next_donator}.
+ *       4. If @p{donator->relations_stop.first_donator} is not NULL:
+ *          @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_05}
+ *          1. Set @p{donator->relations_stop.first_donator} to @p NULL.
+ *          2. Call @p thread_stop() with the argument @p donator.
+ *       5. Set @p{donator->relations_stop.next_donator} to @p NULL.
+ *       6. Set @p donator to @p next_donator.
+ * 7. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
+ * 8. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
  *
  * @calls
- * - `pok_preemption_local_disable()`
- * - `pok_sched_local_invalidate()`
- * - `thread_stop()`
- * - `pok_preemption_local_enable()`
+ * - pok_preemption_local_disable()
+ * - pok_sched_local_invalidate()
+ * - thread_stop()
+ * - pok_preemption_local_enable()
  */
 pok_ret_e jet_resched(void)
 {

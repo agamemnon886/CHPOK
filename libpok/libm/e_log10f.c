@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,7 @@
 
 /**
  * @file
- * `__ieee754_log10f()` of libpok's math library (fdlibm, from Sun
+ * @p{__ieee754_log10f()} of libpok's math library (fdlibm, from Sun
  * Microsystems).
  */
 #include <config.h>
@@ -57,63 +62,63 @@ log10_2lo  =  7.9034151668e-07; /* 0x355427db */
 static const float zero   =  0.0;
 
 /**
- * @funcname `__ieee754_log10f`
+ * @funcname __ieee754_log10f
  *
  * @description
  * Computes the base 10 logarithm of x, in float: the IEEE 754 core of log10f().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ivln10` | `const float` | A constant of the algorithm |
- * | `log10_2hi` | `const float` | A constant of the algorithm |
- * | `log10_2lo` | `const float` | A constant of the algorithm |
- * | `two25` | `const float` | A constant of the algorithm |
- * | `zero` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{ivln10, const float, A constant of the algorithm}
+ * @row{log10_2hi, const float, A constant of the algorithm}
+ * @row{log10_2lo, const float, A constant of the algorithm}
+ * @row{two25, const float, A constant of the algorithm}
+ * @row{zero, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The bits of x |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `y` | `float` | A temporary of the computation |
- * | `z` | `float` | A temporary of the computation |
+ * @table
+ * @row{hx, int32_t, The bits of x}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{y, float, A temporary of the computation}
+ * @row{z, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 2. Set `k` to `0`.
- * 3. If `hx` is less than `0x00800000`:
- *    1. If `(hx&0x7fffffff)` is equal to `0`:
- *       1. Return `-two25/zero`.
- *    2. If `hx` is less than `0`:
- *       1. Return `(x-x)/zero`.
- *    3. Subtract `25` from `k`.
- *    4. Multiply `x` by `two25`.
- *    5. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 4. If `hx` is greater than or equal to `0x7f800000`:
- *    1. Return `x+x`.
- * 5. Add `(hx>>23)-127` to `k`.
- * 6. Set `i` to `((uint32_t)k&0x80000000)>>31`.
- * 7. Set `hx` to `(hx&0x007fffff)|((0x7f-i)<<23)`.
- * 8. Set `y` to `(float)(k+i)`.
- * 9. Use the macro `SET_FLOAT_WORD()` with the arguments `x` and `hx`.
- * 10. Set `z` to `y*log10_2lo + ivln10*__ieee754_logf(x)`.
- * 11. Return `z+y*log10_2hi`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p k to @p 0.
+ * 3. If @p hx is less than @p{0x00800000}:
+ *    1. If @p{(hx&0x7fffffff)} is equal to @p 0:
+ *       1. Return @p{-two25/zero}.
+ *    2. If @p hx is less than @p 0:
+ *       1. Return @p{(x-x)/zero}.
+ *    3. Subtract @p 25 from @p k.
+ *    4. Multiply @p x by @p two25.
+ *    5. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 4. If @p hx is greater than or equal to @p{0x7f800000}:
+ *    1. Return @p{x+x}.
+ * 5. Add @p{(hx>>23)-127} to @p k.
+ * 6. Set @p i to @p{((uint32_t)k&0x80000000)>>31}.
+ * 7. Set @p hx to @p{(hx&0x007fffff)|((0x7f-i)<<23)}.
+ * 8. Set @p y to @p{(float)(k+i)}.
+ * 9. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p hx.
+ * 10. Set @p z to @p{y*log10_2lo + ivln10*__ieee754_logf(x)}.
+ * 11. Return @p{z+y*log10_2hi}.
  *
  * @calls
- * - `__ieee754_logf()`
+ * - @p{__ieee754_logf()}
  */
 float
 __ieee754_log10f(float x)

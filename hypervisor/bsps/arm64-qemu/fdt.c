@@ -52,6 +52,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -67,17 +73,17 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `be32`
+ * @funcname be32
  *
  * @description
  * Reads a big-endian 32-bit word of the device tree, byte by byte; the caller
  * checks that it is inside the blob.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `p` | `const uint8_t *` | [in] The blob. |
- * | `offset` | `uint32_t` | [in] The offset of the word. |
+ * @table
+ * @row{p, const uint8_t *, [in] The blob.}
+ * @row{offset, uint32_t, [in] The offset of the word.}
+ * @endtable
  *
  * @return The word.
  *
@@ -88,26 +94,22 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_BE32_01}: `be32()` shall read a big-endian 32-bit word of
+ * - @hlrid{HLRQ_FDT_BE32_01}: @p be32() shall read a big-endian 32-bit word of
  *   the device tree of the host at any alignment.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_BE32_01}
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_BE32_01}
  *
  * @llr
- * - \llrid{LLRQ_FDT_BE32_01}: `be32()` shall return the 32-bit value whose
- *   bytes, from the most significant, are `p[offset]`, `p[offset + 1]`,
- *   `p[offset + 2]` and `p[offset + 3]`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_BE32_01}
+ * - @llrid{LLRQ_FDT_BE32_01}: @p be32() shall return the 32-bit value whose
+ *   bytes, from the most significant, are @p{p[offset]}, @p{p[offset + 1]},
+ *   @p{p[offset + 2]} and @p{p[offset + 3]}.
+ *   @traced_from{HLRQ_FDT_BE32_01}
  *
  * @design
  * 1. Return
- *    `((uint32_t) p[offset] << 24) | ((uint32_t) p[offset + 1U] << 16) |`
- *    `((uint32_t) p[offset + 2U] << 8) | (uint32_t) p[offset + 3U]`.
- *    \llrref{LLRQ_FDT_BE32_01}
+ *    @p{((uint32_t) p[offset] << 24) | ((uint32_t) p[offset + 1U] << 16) |}
+ *    @p{((uint32_t) p[offset + 2U] << 8) | (uint32_t) p[offset + 3U]}.
+ *    @llrref{LLRQ_FDT_BE32_01}
  *
  * @calls
  * None.
@@ -119,15 +121,15 @@ static uint32_t be32(const uint8_t *p, uint32_t offset)
 }
 
 /**
- * @funcname `align4`
+ * @funcname align4
  *
  * @description
  * Rounds a size up to the 4-byte alignment of the tokens.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `uint32_t` | [in] The size. |
+ * @table
+ * @row{n, uint32_t, [in] The size.}
+ * @endtable
  *
  * @return n rounded up to a multiple of 4.
  *
@@ -138,21 +140,17 @@ static uint32_t be32(const uint8_t *p, uint32_t offset)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_ALIGN4_01}: `align4()` shall round a size of the device
+ * - @hlrid{HLRQ_FDT_ALIGN4_01}: @p align4() shall round a size of the device
  *   tree up to a multiple of 4.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_ALIGN4_01}
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_ALIGN4_01}
  *
  * @llr
- * - \llrid{LLRQ_FDT_ALIGN4_01}: `align4()` shall return `(n + 3U) & ~3U`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_ALIGN4_01}
+ * - @llrid{LLRQ_FDT_ALIGN4_01}: @p align4() shall return @p{(n + 3U) & ~3U}.
+ *   @traced_from{HLRQ_FDT_ALIGN4_01}
  *
  * @design
- * 1. Return `(n + 3U) & ~3U`. \llrref{LLRQ_FDT_ALIGN4_01}
+ * 1. Return @p{(n + 3U) & ~3U}. @llrref{LLRQ_FDT_ALIGN4_01}
  *
  * @calls
  * None.
@@ -163,20 +161,21 @@ static uint32_t align4(uint32_t n)
 }
 
 /**
- * @funcname `name_is`
+ * @funcname name_is
  *
  * @description
  * Tells whether the NUL-terminated name at an offset of the blob starts with a
  * prefix, or is equal to it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fdt` | `const fdt_t *` | [in] The device tree. |
- * | `offset` | `uint32_t` | [in] The offset of the name. |
- * | `limit` | `uint32_t` | [in] The offset where the name must end (not read beyond). |
- * | `prefix` | `const char *` | [in] The prefix. |
- * | `whole` | `bool` | [in] true if the name must be equal to the prefix. |
+ * @table
+ * @row{fdt, const fdt_t *, [in] The device tree.}
+ * @row{offset, uint32_t, [in] The offset of the name.}
+ * @row{limit, uint32_t, [in] The offset where the name must end (not read
+ *   beyond).}
+ * @row{prefix, const char *, [in] The prefix.}
+ * @row{whole, bool, [in] true if the name must be equal to the prefix.}
+ * @endtable
  *
  * @return true if the name matches.
  *
@@ -184,78 +183,67 @@ static uint32_t align4(uint32_t n)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The index in the prefix |
- * | `match` | `bool` | Whether the name matches so far |
+ * @table
+ * @row{i, uint32_t, The index in the prefix}
+ * @row{match, bool, Whether the name matches so far}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_NAME_IS_01}: If a name in the device tree starts with
- *   `prefix` (or, with `whole`, is equal to it) within the limit, `name_is()`
- *   shall return true, reading nothing beyond the limit.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NAME_IS_01}
- *   - \llrref{LLRQ_FDT_NAME_IS_02}
- * - \hlrid{HLRQ_FDT_NAME_IS_02}: If a name in the device tree does not start
- *   with `prefix` within the limit (or, with `whole`, is not equal to it),
- *   `name_is()` shall return false, reading nothing beyond the limit.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NAME_IS_03}
- *   - \llrref{LLRQ_FDT_NAME_IS_04}
+ * - @hlrid{HLRQ_FDT_NAME_IS_01}: If a name in the device tree starts with
+ *   @p prefix (or, with @p whole, is equal to it) within the limit,
+ *   @p name_is() shall return true, reading nothing beyond the limit.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NAME_IS_01, LLRQ_FDT_NAME_IS_02}
+ * - @hlrid{HLRQ_FDT_NAME_IS_02}: If a name in the device tree does not start
+ *   with @p prefix within the limit (or, with @p whole, is not equal to it),
+ *   @p name_is() shall return false, reading nothing beyond the limit.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NAME_IS_03, LLRQ_FDT_NAME_IS_04}
  *
  * @llr
- * - \llrid{LLRQ_FDT_NAME_IS_01}: If each character of `prefix` is equal to the
- *   byte of `fdt->blob` at `offset` plus its position, each of these bytes
- *   below `limit`, and `whole` is false, `name_is()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NAME_IS_01}
- * - \llrid{LLRQ_FDT_NAME_IS_02}: If each character of `prefix` is equal to the
- *   byte of `fdt->blob` at `offset` plus its position, each of these bytes
- *   below `limit`, `whole` is true, and the byte after them is below `limit`
- *   and is 0, `name_is()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NAME_IS_01}
- * - \llrid{LLRQ_FDT_NAME_IS_03}: If a character of `prefix` has its position at
- *   `limit` or beyond, or is not equal to the byte of `fdt->blob` at its
- *   position, `name_is()` shall return false, without reading the bytes after
+ * - @llrid{LLRQ_FDT_NAME_IS_01}: If each character of @p prefix is equal to the
+ *   byte of @p{fdt->blob} at @p offset plus its position, each of these bytes
+ *   below @p limit, and @p whole is false, @p name_is() shall return true.
+ *   @traced_from{HLRQ_FDT_NAME_IS_01}
+ * - @llrid{LLRQ_FDT_NAME_IS_02}: If each character of @p prefix is equal to the
+ *   byte of @p{fdt->blob} at @p offset plus its position, each of these bytes
+ *   below @p limit, @p whole is true, and the byte after them is below @p limit
+ *   and is 0, @p name_is() shall return true.
+ *   @traced_from{HLRQ_FDT_NAME_IS_01}
+ * - @llrid{LLRQ_FDT_NAME_IS_03}: If a character of @p prefix has its position
+ *   at @p limit or beyond, or is not equal to the byte of @p{fdt->blob} at its
+ *   position, @p name_is() shall return false, without reading the bytes after
  *   that position.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NAME_IS_02}
- * - \llrid{LLRQ_FDT_NAME_IS_04}: If each character of `prefix` is equal to the
- *   byte of `fdt->blob` at `offset` plus its position, `whole` is true, and the
- *   byte after them is at `limit` or is not 0, `name_is()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NAME_IS_02}
+ *   @traced_from{HLRQ_FDT_NAME_IS_02}
+ * - @llrid{LLRQ_FDT_NAME_IS_04}: If each character of @p prefix is equal to the
+ *   byte of @p{fdt->blob} at @p offset plus its position, @p whole is true, and
+ *   the byte after them is at @p limit or is not 0, @p name_is() shall return
+ *   false.
+ *   @traced_from{HLRQ_FDT_NAME_IS_02}
  *
  * @design
- * 1. Set `i` to `0U`. \llrref{LLRQ_FDT_NAME_IS_01},
- *    \llrref{LLRQ_FDT_NAME_IS_02}, \llrref{LLRQ_FDT_NAME_IS_03},
- *    \llrref{LLRQ_FDT_NAME_IS_04}
- * 2. Set `match` to `true`. \llrref{LLRQ_FDT_NAME_IS_01},
- *    \llrref{LLRQ_FDT_NAME_IS_02}, \llrref{LLRQ_FDT_NAME_IS_03},
- *    \llrref{LLRQ_FDT_NAME_IS_04}
- * 3. While `match` is true and `prefix[i]` is not equal to `'\0'`:
- *    \llrref{LLRQ_FDT_NAME_IS_01}, \llrref{LLRQ_FDT_NAME_IS_02},
- *    \llrref{LLRQ_FDT_NAME_IS_03}, \llrref{LLRQ_FDT_NAME_IS_04}
- *    1. If `(offset + i)` is greater than or equal to `limit` or
- *       `(char) fdt->blob[offset + i]` is not equal to `prefix[i]`:
- *       \llrref{LLRQ_FDT_NAME_IS_03}
- *       1. Set `match` to `false`.
- *    2. Increment `i`.
- * 4. If `match` is true and `whole` is true: \llrref{LLRQ_FDT_NAME_IS_01},
- *    \llrref{LLRQ_FDT_NAME_IS_02}, \llrref{LLRQ_FDT_NAME_IS_04}
- *    1. Set `match` to
- *       `((offset + i) < limit) && (fdt->blob[offset + i] == 0U)`.
- *       \llrref{LLRQ_FDT_NAME_IS_02}, \llrref{LLRQ_FDT_NAME_IS_04}
- * 5. Return `match`. \llrref{LLRQ_FDT_NAME_IS_01},
- *    \llrref{LLRQ_FDT_NAME_IS_02}, \llrref{LLRQ_FDT_NAME_IS_03},
- *    \llrref{LLRQ_FDT_NAME_IS_04}
+ * 1. Set @p i to @p{0U}. @llrref{LLRQ_FDT_NAME_IS_01},
+ *    @llrref{LLRQ_FDT_NAME_IS_02}, @llrref{LLRQ_FDT_NAME_IS_03},
+ *    @llrref{LLRQ_FDT_NAME_IS_04}
+ * 2. Set @p match to @p true. @llrref{LLRQ_FDT_NAME_IS_01},
+ *    @llrref{LLRQ_FDT_NAME_IS_02}, @llrref{LLRQ_FDT_NAME_IS_03},
+ *    @llrref{LLRQ_FDT_NAME_IS_04}
+ * 3. While @p match is true and @p{prefix[i]} is not equal to @p{'\0'}:
+ *    @llrref{LLRQ_FDT_NAME_IS_01}, @llrref{LLRQ_FDT_NAME_IS_02},
+ *    @llrref{LLRQ_FDT_NAME_IS_03}, @llrref{LLRQ_FDT_NAME_IS_04}
+ *    1. If @p{(offset + i)} is greater than or equal to @p limit or
+ *       @p{(char) fdt->blob[offset + i]} is not equal to @p{prefix[i]}:
+ *       @llrref{LLRQ_FDT_NAME_IS_03}
+ *       1. Set @p match to @p false.
+ *    2. Increment @p i.
+ * 4. If @p match is true and @p whole is true: @llrref{LLRQ_FDT_NAME_IS_01},
+ *    @llrref{LLRQ_FDT_NAME_IS_02}, @llrref{LLRQ_FDT_NAME_IS_04}
+ *    1. Set @p match to
+ *       @p{((offset + i) < limit) && (fdt->blob[offset + i] == 0U)}.
+ *       @llrref{LLRQ_FDT_NAME_IS_02}, @llrref{LLRQ_FDT_NAME_IS_04}
+ * 5. Return @p match. @llrref{LLRQ_FDT_NAME_IS_01},
+ *    @llrref{LLRQ_FDT_NAME_IS_02}, @llrref{LLRQ_FDT_NAME_IS_03},
+ *    @llrref{LLRQ_FDT_NAME_IS_04}
  *
  * @calls
  * None.
@@ -280,18 +268,18 @@ static bool name_is(const fdt_t *fdt, uint32_t offset, uint32_t limit,
 }
 
 /**
- * @funcname `prop_is`
+ * @funcname prop_is
  *
  * @description
  * Tells whether a property's name, at an offset of the strings block, is a
  * given name.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fdt` | `const fdt_t *` | [in] The device tree. |
- * | `nameoff` | `uint32_t` | [in] The offset of the name in the strings block. |
- * | `name` | `const char *` | [in] The name. |
+ * @table
+ * @row{fdt, const fdt_t *, [in] The device tree.}
+ * @row{nameoff, uint32_t, [in] The offset of the name in the strings block.}
+ * @row{name, const char *, [in] The name.}
+ * @endtable
  *
  * @return true if the names are equal.
  *
@@ -302,44 +290,36 @@ static bool name_is(const fdt_t *fdt, uint32_t offset, uint32_t limit,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_PROP_IS_01}: If the name of a property, in the strings
- *   block, is the name given, `prop_is()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_PROP_IS_01}
- * - \hlrid{HLRQ_FDT_PROP_IS_02}: If the offset of the name of a property is
- *   outside the strings block, or the name is not the name given, `prop_is()`
+ * - @hlrid{HLRQ_FDT_PROP_IS_01}: If the name of a property, in the strings
+ *   block, is the name given, @p prop_is() shall return true.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_PROP_IS_01}
+ * - @hlrid{HLRQ_FDT_PROP_IS_02}: If the offset of the name of a property is
+ *   outside the strings block, or the name is not the name given, @p prop_is()
  *   shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_PROP_IS_02}
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_PROP_IS_02}
  *
  * @llr
- * - \llrid{LLRQ_FDT_PROP_IS_01}: If `nameoff` is less than `strings_size` of
- *   `fdt` and `name_is()` returns true for `strings` plus `nameoff`, the limit
- *   `strings` plus `strings_size`, `name` and true, `prop_is()` shall return
- *   true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_PROP_IS_01}
- * - \llrid{LLRQ_FDT_PROP_IS_02}: If `nameoff` is not less than `strings_size`
- *   of `fdt`, or `name_is()` returns false for `strings` plus `nameoff`, the
- *   limit `strings` plus `strings_size`, `name` and true, `prop_is()` shall
- *   return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_PROP_IS_02}
+ * - @llrid{LLRQ_FDT_PROP_IS_01}: If @p nameoff is less than @p strings_size of
+ *   @p fdt and @p name_is() returns true for @p strings plus @p nameoff, the
+ *   limit @p strings plus @p strings_size, @p name and true, @p prop_is() shall
+ *   return true.
+ *   @traced_from{HLRQ_FDT_PROP_IS_01}
+ * - @llrid{LLRQ_FDT_PROP_IS_02}: If @p nameoff is not less than @p strings_size
+ *   of @p fdt, or @p name_is() returns false for @p strings plus @p nameoff,
+ *   the limit @p strings plus @p strings_size, @p name and true, @p prop_is()
+ *   shall return false.
+ *   @traced_from{HLRQ_FDT_PROP_IS_02}
  *
  * @design
  * 1. Return
- *    `(nameoff < fdt->strings_size) && name_is(fdt, fdt->strings + nameoff,`
- *    `fdt->strings + fdt->strings_size, name, true)`.
- *    \llrref{LLRQ_FDT_PROP_IS_01}, \llrref{LLRQ_FDT_PROP_IS_02}
+ *    @p{(nameoff < fdt->strings_size) && name_is(fdt, fdt->strings + nameoff,}
+ *    @p{fdt->strings + fdt->strings_size, name, true)}.
+ *    @llrref{LLRQ_FDT_PROP_IS_01}, @llrref{LLRQ_FDT_PROP_IS_02}
  *
  * @calls
- * - `name_is()`
+ * - name_is()
  */
 static bool prop_is(const fdt_t *fdt, uint32_t nameoff, const char *name)
 {
@@ -349,19 +329,19 @@ static bool prop_is(const fdt_t *fdt, uint32_t nameoff, const char *name)
 }
 
 /**
- * @funcname `value_has_string`
+ * @funcname value_has_string
  *
  * @description
  * Tells whether a string list property value (such as compatible) contains a
  * string.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fdt` | `const fdt_t *` | [in] The device tree. |
- * | `offset` | `uint32_t` | [in] The offset of the value. |
- * | `length` | `uint32_t` | [in] The length of the value. |
- * | `s` | `const char *` | [in] The string. |
+ * @table
+ * @row{fdt, const fdt_t *, [in] The device tree.}
+ * @row{offset, uint32_t, [in] The offset of the value.}
+ * @row{length, uint32_t, [in] The length of the value.}
+ * @row{s, const char *, [in] The string.}
+ * @endtable
  *
  * @return true if one of the strings is s.
  *
@@ -369,61 +349,54 @@ static bool prop_is(const fdt_t *fdt, uint32_t nameoff, const char *name)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pos` | `uint32_t` | The offset of the string in the value |
- * | `found` | `bool` | Whether s was found |
+ * @table
+ * @row{pos, uint32_t, The offset of the string in the value}
+ * @row{found, bool, Whether s was found}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_VALUE_HAS_STRING_01}: If a string list value of the device
- *   tree, such as compatible, contains the string `s`, `value_has_string()`
+ * - @hlrid{HLRQ_FDT_VALUE_HAS_STRING_01}: If a string list value of the device
+ *   tree, such as compatible, contains the string @p s, @p value_has_string()
  *   shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_VALUE_HAS_STRING_01}
- * - \hlrid{HLRQ_FDT_VALUE_HAS_STRING_02}: If a string list value of the device
- *   tree is empty or does not contain the string `s`, `value_has_string()`
+ *   @traced_from{SRQ_HV_BOOT_003}
+ *   @traces_to{LLRQ_FDT_VALUE_HAS_STRING_01}
+ * - @hlrid{HLRQ_FDT_VALUE_HAS_STRING_02}: If a string list value of the device
+ *   tree is empty or does not contain the string @p s, @p value_has_string()
  *   shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
+ *   @traced_from{SRQ_HV_BOOT_003}
+ *   @traces_to{LLRQ_FDT_VALUE_HAS_STRING_02}
  *
  * @llr
- * - \llrid{LLRQ_FDT_VALUE_HAS_STRING_01}: If `name_is()` returns true for the
- *   start of one of the strings of the `length` bytes at `offset` (each ends
- *   with a 0 byte or at `length`), the limit `offset` plus `length`, `s` and
- *   true, `value_has_string()` shall return true, without comparing the strings
- *   after it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_VALUE_HAS_STRING_01}
- * - \llrid{LLRQ_FDT_VALUE_HAS_STRING_02}: If `length` is 0, or `name_is()`
- *   returns false for the start of each string of the `length` bytes at
- *   `offset`, `value_has_string()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_VALUE_HAS_STRING_02}
+ * - @llrid{LLRQ_FDT_VALUE_HAS_STRING_01}: If @p name_is() returns true for the
+ *   start of one of the strings of the @p length bytes at @p offset (each ends
+ *   with a 0 byte or at @p length), the limit @p offset plus @p length, @p s
+ *   and true, @p value_has_string() shall return true, without comparing the
+ *   strings after it.
+ *   @traced_from{HLRQ_FDT_VALUE_HAS_STRING_01}
+ * - @llrid{LLRQ_FDT_VALUE_HAS_STRING_02}: If @p length is 0, or @p name_is()
+ *   returns false for the start of each string of the @p length bytes at
+ *   @p offset, @p value_has_string() shall return false.
+ *   @traced_from{HLRQ_FDT_VALUE_HAS_STRING_02}
  *
  * @design
- * 1. Set `pos` to `0U`. \llrref{LLRQ_FDT_VALUE_HAS_STRING_01},
- *    \llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
- * 2. Set `found` to `false`. \llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
- * 3. While `found` is false and `pos` is less than `length`:
- *    \llrref{LLRQ_FDT_VALUE_HAS_STRING_01},
- *    \llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
- *    1. Call `name_is()` with the arguments `fdt`, `offset + pos`,
- *       `offset + length`, `s` and `true`, and store the result in `found`.
- *    2. While `pos` is less than `length` and `fdt->blob[offset + pos]` is not
- *       equal to `0U`:
- *       1. Increment `pos`.
- *    3. Increment `pos`.
- * 4. Return `found`. \llrref{LLRQ_FDT_VALUE_HAS_STRING_01},
- *    \llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
+ * 1. Set @p pos to @p{0U}. @llrref{LLRQ_FDT_VALUE_HAS_STRING_01},
+ *    @llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
+ * 2. Set @p found to @p false. @llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
+ * 3. While @p found is false and @p pos is less than @p{length}:
+ *    @llrref{LLRQ_FDT_VALUE_HAS_STRING_01},
+ *    @llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
+ *    1. Call @p name_is() with the arguments @p fdt, @p{offset + pos},
+ *       @p{offset + length}, @p s and @p true, and store the result in
+ *       @p found.
+ *    2. While @p pos is less than @p length and @p{fdt->blob[offset + pos]} is
+ *       not equal to @p{0U}:
+ *       1. Increment @p pos.
+ *    3. Increment @p pos.
+ * 4. Return @p found. @llrref{LLRQ_FDT_VALUE_HAS_STRING_01},
+ *    @llrref{LLRQ_FDT_VALUE_HAS_STRING_02}
  *
  * @calls
- * - `name_is()`
+ * - name_is()
  */
 static bool value_has_string(const fdt_t *fdt, uint32_t offset,
                              uint32_t length, const char *s)
@@ -443,18 +416,19 @@ static bool value_has_string(const fdt_t *fdt, uint32_t offset,
 }
 
 /**
- * @funcname `cells_value`
+ * @funcname cells_value
  *
  * @description
  * Reads a value of one or two 32-bit cells (an address or size) of the device
  * tree.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fdt` | `const fdt_t *` | [in] The device tree. |
- * | `offset` | `uint32_t` | [in] The offset of the value. |
- * | `cells` | `uint32_t` | [in] The number of cells, 1 or 2 (checked by the caller). |
+ * @table
+ * @row{fdt, const fdt_t *, [in] The device tree.}
+ * @row{offset, uint32_t, [in] The offset of the value.}
+ * @row{cells, uint32_t, [in] The number of cells, 1 or 2 (checked by the
+ *   caller).}
+ * @endtable
  *
  * @return The value.
  *
@@ -462,43 +436,37 @@ static bool value_has_string(const fdt_t *fdt, uint32_t offset,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `uint64_t` | The value |
+ * @table
+ * @row{value, uint64_t, The value}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_CELLS_VALUE_01}: `cells_value()` shall read an address or a
- *   size of one or two 32-bit cells of the device tree.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_CELLS_VALUE_01}
- *   - \llrref{LLRQ_FDT_CELLS_VALUE_02}
+ * - @hlrid{HLRQ_FDT_CELLS_VALUE_01}: @p cells_value() shall read an address or
+ *   a size of one or two 32-bit cells of the device tree.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_CELLS_VALUE_01, LLRQ_FDT_CELLS_VALUE_02}
  *
  * @llr
- * - \llrid{LLRQ_FDT_CELLS_VALUE_01}: If `cells` is 2, `cells_value()` shall
- *   return the 64-bit value whose high 32 bits are the result of `be32()` for
- *   `fdt->blob` and `offset`, and whose low 32 bits are the result of `be32()`
- *   for `fdt->blob` and `offset` plus 4.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_CELLS_VALUE_01}
- * - \llrid{LLRQ_FDT_CELLS_VALUE_02}: If `cells` is not 2, `cells_value()` shall
- *   return the result of `be32()` for `fdt->blob` and `offset`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_CELLS_VALUE_01}
+ * - @llrid{LLRQ_FDT_CELLS_VALUE_01}: If @p cells is 2, @p cells_value() shall
+ *   return the 64-bit value whose high 32 bits are the result of @p be32() for
+ *   @p{fdt->blob} and @p offset, and whose low 32 bits are the result of
+ *   @p be32() for @p{fdt->blob} and @p offset plus 4.
+ *   @traced_from{HLRQ_FDT_CELLS_VALUE_01}
+ * - @llrid{LLRQ_FDT_CELLS_VALUE_02}: If @p cells is not 2, @p cells_value()
+ *   shall return the result of @p be32() for @p{fdt->blob} and @p offset.
+ *   @traced_from{HLRQ_FDT_CELLS_VALUE_01}
  *
  * @design
- * 1. Call `be32()` with the arguments `fdt->blob` and `offset`, and store the
- *    result in `value`. \llrref{LLRQ_FDT_CELLS_VALUE_01},
- *    \llrref{LLRQ_FDT_CELLS_VALUE_02}
- * 2. If `cells` is equal to `2U`: \llrref{LLRQ_FDT_CELLS_VALUE_01}
- *    1. Set `value` to `(value << 32) | be32(fdt->blob, offset + 4U)`.
- * 3. Return `value`. \llrref{LLRQ_FDT_CELLS_VALUE_01},
- *    \llrref{LLRQ_FDT_CELLS_VALUE_02}
+ * 1. Call @p be32() with the arguments @p{fdt->blob} and @p offset, and store
+ *    the result in @p value. @llrref{LLRQ_FDT_CELLS_VALUE_01},
+ *    @llrref{LLRQ_FDT_CELLS_VALUE_02}
+ * 2. If @p cells is equal to @p{2U}: @llrref{LLRQ_FDT_CELLS_VALUE_01}
+ *    1. Set @p value to @p{(value << 32) | be32(fdt->blob, offset + 4U)}.
+ * 3. Return @p value. @llrref{LLRQ_FDT_CELLS_VALUE_01},
+ *    @llrref{LLRQ_FDT_CELLS_VALUE_02}
  *
  * @calls
- * - `be32()`
+ * - be32()
  */
 static uint64_t cells_value(const fdt_t *fdt, uint32_t offset,
                             uint32_t cells)
@@ -512,7 +480,7 @@ static uint64_t cells_value(const fdt_t *fdt, uint32_t offset,
 }
 
 /**
- * @funcname `node_kind`
+ * @funcname node_kind
  *
  * @description
  * Returns the kind of a node from its name and depth: the root, /memory@...,
@@ -520,14 +488,14 @@ static uint64_t cells_value(const fdt_t *fdt, uint32_t offset,
  * second PL011 (/pl011@9040000) exists.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fdt` | `const fdt_t *` | [in] The device tree. |
- * | `offset` | `uint32_t` | [in] The offset of the node's name. |
- * | `limit` | `uint32_t` | [in] The end of the structure block. |
- * | `depth` | `uint32_t` | [in] The node's depth (1 for the root). |
- * | `parent` | `node_e` | [in] The kind of the parent node. |
- * | `info` | `hv_fdt_info_t *` | [out] The information collected (uart1). |
+ * @table
+ * @row{fdt, const fdt_t *, [in] The device tree.}
+ * @row{offset, uint32_t, [in] The offset of the node's name.}
+ * @row{limit, uint32_t, [in] The end of the structure block.}
+ * @row{depth, uint32_t, [in] The node's depth (1 for the root).}
+ * @row{parent, node_e, [in] The kind of the parent node.}
+ * @row{info, hv_fdt_info_t *, [out] The information collected (uart1).}
+ * @endtable
  *
  * @return The node's kind (NODE_OTHER for the nodes not looked at).
  *
@@ -535,157 +503,123 @@ static uint64_t cells_value(const fdt_t *fdt, uint32_t offset,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `kind` | `node_e` | The node's kind |
+ * @table
+ * @row{kind, node_e, The node's kind}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_NODE_KIND_01}: If a node of the device tree is the root
- *   (depth 1), `node_kind()` shall return `NODE_ROOT`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *   - \srqref{SRQ_HV_CON_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_01}
- * - \hlrid{HLRQ_FDT_NODE_KIND_02}: If a node under the root has a name that
- *   starts with `memory@`, `node_kind()` shall return `NODE_MEMORY`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_02}
- * - \hlrid{HLRQ_FDT_NODE_KIND_03}: If a node under the root is `cpus`,
- *   `node_kind()` shall return `NODE_CPUS`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_03}
- * - \hlrid{HLRQ_FDT_NODE_KIND_04}: If a node under the root has a name that
- *   starts with `intc@`, `node_kind()` shall return `NODE_GIC`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_04}
- * - \hlrid{HLRQ_FDT_NODE_KIND_05}: If a node under the root has a name that
- *   starts with `pcie@`, `node_kind()` shall return `NODE_PCIE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_05}
- * - \hlrid{HLRQ_FDT_NODE_KIND_06}: If a node under `cpus` has a name that
- *   starts with `cpu@`, `node_kind()` shall return `NODE_CPU`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_07}
- * - \hlrid{HLRQ_FDT_NODE_KIND_07}: If a node is none of these, `node_kind()`
- *   shall return `NODE_OTHER`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_06}
- *   - \llrref{LLRQ_FDT_NODE_KIND_08}
- * - \hlrid{HLRQ_FDT_NODE_KIND_08}: If a node under the root is `pl011@9040000`,
- *   `node_kind()` shall note that the second PL011 exists.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_NODE_KIND_06}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_01}: If a node of the device tree is the root
+ *   (depth 1), @p node_kind() shall return @p{NODE_ROOT}.
+ *   @traced_from{SRQ_HV_BOOT_004, SRQ_HV_CON_006}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_01}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_02}: If a node under the root has a name that
+ *   starts with @p{memory@}, @p node_kind() shall return @p{NODE_MEMORY}.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_02}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_03}: If a node under the root is @p cpus,
+ *   @p node_kind() shall return @p{NODE_CPUS}.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_03}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_04}: If a node under the root has a name that
+ *   starts with @p{intc@}, @p node_kind() shall return @p{NODE_GIC}.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_04}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_05}: If a node under the root has a name that
+ *   starts with @p{pcie@}, @p node_kind() shall return @p{NODE_PCIE}.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_05}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_06}: If a node under @p cpus has a name that
+ *   starts with @p{cpu@}, @p node_kind() shall return @p{NODE_CPU}.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_07}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_07}: If a node is none of these, @p node_kind()
+ *   shall return @p{NODE_OTHER}.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_06, LLRQ_FDT_NODE_KIND_08}
+ * - @hlrid{HLRQ_FDT_NODE_KIND_08}: If a node under the root is
+ *   @p{pl011@9040000}, @p node_kind() shall note that the second PL011 exists.
+ *   @traced_from{SRQ_HV_CON_006}
+ *   @traces_to{LLRQ_FDT_NODE_KIND_06}
  *
  * @llr
- * - \llrid{LLRQ_FDT_NODE_KIND_01}: If `depth` is 1, `node_kind()` shall return
- *   `NODE_ROOT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_01}
- * - \llrid{LLRQ_FDT_NODE_KIND_02}: If `depth` is 2, `parent` is `NODE_ROOT` and
- *   `name_is()` returns true for the name and the prefix `"memory@"`,
- *   `node_kind()` shall return `NODE_MEMORY`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_02}
- * - \llrid{LLRQ_FDT_NODE_KIND_03}: If `depth` is 2, `parent` is `NODE_ROOT`,
- *   and `name_is()` returns false for the prefix `"memory@"` and true for the
- *   whole name `"cpus"`, `node_kind()` shall return `NODE_CPUS`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_03}
- * - \llrid{LLRQ_FDT_NODE_KIND_04}: If `depth` is 2, `parent` is `NODE_ROOT`,
- *   and `name_is()` returns false for the prefix `"memory@"` and the whole name
- *   `"cpus"`, and true for the prefix `"intc@"`, `node_kind()` shall return
- *   `NODE_GIC`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_04}
- * - \llrid{LLRQ_FDT_NODE_KIND_05}: If `depth` is 2, `parent` is `NODE_ROOT`,
- *   and `name_is()` returns false for the prefix `"memory@"`, the whole name
- *   `"cpus"` and the prefix `"intc@"`, and true for the prefix `"pcie@"`,
- *   `node_kind()` shall return `NODE_PCIE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_05}
- * - \llrid{LLRQ_FDT_NODE_KIND_06}: If `depth` is 2, `parent` is `NODE_ROOT`,
- *   and `name_is()` returns false for the prefixes `"memory@"`, `"intc@"` and
- *   `"pcie@"` and the whole name `"cpus"`, and true for the whole name
- *   `"pl011@9040000"`, `node_kind()` shall set `uart1` of `info` to true and
- *   return `NODE_OTHER`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_07}
- *   - \hlrref{HLRQ_FDT_NODE_KIND_08}
- * - \llrid{LLRQ_FDT_NODE_KIND_07}: If `depth` is 3, `parent` is `NODE_CPUS` and
- *   `name_is()` returns true for the name and the prefix `"cpu@"`,
- *   `node_kind()` shall return `NODE_CPU`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_06}
- * - \llrid{LLRQ_FDT_NODE_KIND_08}: If `depth` is 2 and `parent` is not
- *   `NODE_ROOT`, or `depth` is 2, `parent` is `NODE_ROOT` and `name_is()`
- *   returns false for `"memory@"`, `"cpus"`, `"intc@"`, `"pcie@"` and
- *   `"pl011@9040000"`, or `depth` is 3 and `parent` is not `NODE_CPUS`, or
- *   `depth` is 3, `parent` is `NODE_CPUS` and `name_is()` returns false for
- *   `"cpu@"`, or `depth` is none of 1, 2 and 3, `node_kind()` shall return
- *   `NODE_OTHER` and leave `info` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_NODE_KIND_07}
+ * - @llrid{LLRQ_FDT_NODE_KIND_01}: If @p depth is 1, @p node_kind() shall
+ *   return @p{NODE_ROOT}.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_01}
+ * - @llrid{LLRQ_FDT_NODE_KIND_02}: If @p depth is 2, @p parent is @p{NODE_ROOT}
+ *   and @p name_is() returns true for the name and the prefix @p{"memory@"},
+ *   @p node_kind() shall return @p{NODE_MEMORY}.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_02}
+ * - @llrid{LLRQ_FDT_NODE_KIND_03}: If @p depth is 2, @p parent is
+ *   @p{NODE_ROOT}, and @p name_is() returns false for the prefix @p{"memory@"}
+ *   and true for the whole name @p{"cpus"}, @p node_kind() shall return
+ *   @p{NODE_CPUS}.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_03}
+ * - @llrid{LLRQ_FDT_NODE_KIND_04}: If @p depth is 2, @p parent is
+ *   @p{NODE_ROOT}, and @p name_is() returns false for the prefix @p{"memory@"}
+ *   and the whole name @p{"cpus"}, and true for the prefix @p{"intc@"},
+ *   @p node_kind() shall return @p{NODE_GIC}.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_04}
+ * - @llrid{LLRQ_FDT_NODE_KIND_05}: If @p depth is 2, @p parent is
+ *   @p{NODE_ROOT}, and @p name_is() returns false for the prefix @p{"memory@"},
+ *   the whole name @p{"cpus"} and the prefix @p{"intc@"}, and true for the
+ *   prefix @p{"pcie@"}, @p node_kind() shall return @p{NODE_PCIE}.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_05}
+ * - @llrid{LLRQ_FDT_NODE_KIND_06}: If @p depth is 2, @p parent is
+ *   @p{NODE_ROOT}, and @p name_is() returns false for the prefixes
+ *   @p{"memory@"}, @p{"intc@"} and @p{"pcie@"} and the whole name @p{"cpus"},
+ *   and true for the whole name @p{"pl011@9040000"}, @p node_kind() shall set
+ *   @p uart1 of @p info to true and return @p{NODE_OTHER}.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_07, HLRQ_FDT_NODE_KIND_08}
+ * - @llrid{LLRQ_FDT_NODE_KIND_07}: If @p depth is 3, @p parent is @p{NODE_CPUS}
+ *   and @p name_is() returns true for the name and the prefix @p{"cpu@"},
+ *   @p node_kind() shall return @p{NODE_CPU}.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_06}
+ * - @llrid{LLRQ_FDT_NODE_KIND_08}: If @p depth is 2 and @p parent is not
+ *   @p{NODE_ROOT}, or @p depth is 2, @p parent is @p{NODE_ROOT} and
+ *   @p name_is() returns false for @p{"memory@"}, @p{"cpus"}, @p{"intc@"},
+ *   @p{"pcie@"} and @p{"pl011@9040000"}, or @p depth is 3 and @p parent is not
+ *   @p{NODE_CPUS}, or @p depth is 3, @p parent is @p{NODE_CPUS} and
+ *   @p name_is() returns false for @p{"cpu@"}, or @p depth is none of 1, 2 and
+ *   3, @p node_kind() shall return @p{NODE_OTHER} and leave @p info as it is.
+ *   @traced_from{HLRQ_FDT_NODE_KIND_07}
  *
  * @design
- * 1. Set `kind` to `NODE_OTHER`. \llrref{LLRQ_FDT_NODE_KIND_06},
- *    \llrref{LLRQ_FDT_NODE_KIND_08}
- * 2. If `depth` is equal to `1U`: \llrref{LLRQ_FDT_NODE_KIND_01}
- *    1. Set `kind` to `NODE_ROOT`.
- * 3. Otherwise, if `depth` is equal to `2U` and `parent` is equal to
- *    `NODE_ROOT`: \llrref{LLRQ_FDT_NODE_KIND_02},
- *    \llrref{LLRQ_FDT_NODE_KIND_03}, \llrref{LLRQ_FDT_NODE_KIND_04},
- *    \llrref{LLRQ_FDT_NODE_KIND_05}, \llrref{LLRQ_FDT_NODE_KIND_06},
- *    \llrref{LLRQ_FDT_NODE_KIND_08}
- *    1. If `name_is(fdt, offset, limit, "memory@", false)` is true:
- *       \llrref{LLRQ_FDT_NODE_KIND_02}
- *       1. Set `kind` to `NODE_MEMORY`.
- *    2. Otherwise, if `name_is(fdt, offset, limit, "cpus", true)` is true:
- *       \llrref{LLRQ_FDT_NODE_KIND_03}
- *       1. Set `kind` to `NODE_CPUS`.
- *    3. Otherwise, if `name_is(fdt, offset, limit, "intc@", false)` is true:
- *       \llrref{LLRQ_FDT_NODE_KIND_04}
- *       1. Set `kind` to `NODE_GIC`.
- *    4. Otherwise, if `name_is(fdt, offset, limit, "pcie@", false)` is true:
- *       \llrref{LLRQ_FDT_NODE_KIND_05}
- *       1. Set `kind` to `NODE_PCIE`.
- *    5. Otherwise, if `name_is(fdt, offset, limit, "pl011@9040000", true)` is
- *       true: \llrref{LLRQ_FDT_NODE_KIND_06}, \llrref{LLRQ_FDT_NODE_KIND_08}
- *       1. Set `info->uart1` to `true`.
- * 4. Otherwise, if `depth` is equal to `3U` and `parent` is equal to
- *    `NODE_CPUS` and `name_is(fdt, offset, limit, "cpu@", false)` is true:
- *    \llrref{LLRQ_FDT_NODE_KIND_07}, \llrref{LLRQ_FDT_NODE_KIND_08}
- *    1. Set `kind` to `NODE_CPU`.
- * 5. Return `kind`. \llrref{LLRQ_FDT_NODE_KIND_01},
- *    \llrref{LLRQ_FDT_NODE_KIND_02}, \llrref{LLRQ_FDT_NODE_KIND_03},
- *    \llrref{LLRQ_FDT_NODE_KIND_04}, \llrref{LLRQ_FDT_NODE_KIND_05},
- *    \llrref{LLRQ_FDT_NODE_KIND_06}, \llrref{LLRQ_FDT_NODE_KIND_07},
- *    \llrref{LLRQ_FDT_NODE_KIND_08}
+ * 1. Set @p kind to @p{NODE_OTHER}. @llrref{LLRQ_FDT_NODE_KIND_06},
+ *    @llrref{LLRQ_FDT_NODE_KIND_08}
+ * 2. If @p depth is equal to @p{1U}: @llrref{LLRQ_FDT_NODE_KIND_01}
+ *    1. Set @p kind to @p{NODE_ROOT}.
+ * 3. Otherwise, if @p depth is equal to @p{2U} and @p parent is equal to
+ *    @p{NODE_ROOT}: @llrref{LLRQ_FDT_NODE_KIND_02},
+ *    @llrref{LLRQ_FDT_NODE_KIND_03}, @llrref{LLRQ_FDT_NODE_KIND_04},
+ *    @llrref{LLRQ_FDT_NODE_KIND_05}, @llrref{LLRQ_FDT_NODE_KIND_06},
+ *    @llrref{LLRQ_FDT_NODE_KIND_08}
+ *    1. If @p{name_is(fdt, offset, limit, "memory@", false)} is true:
+ *       @llrref{LLRQ_FDT_NODE_KIND_02}
+ *       1. Set @p kind to @p{NODE_MEMORY}.
+ *    2. Otherwise, if @p{name_is(fdt, offset, limit, "cpus", true)} is true:
+ *       @llrref{LLRQ_FDT_NODE_KIND_03}
+ *       1. Set @p kind to @p{NODE_CPUS}.
+ *    3. Otherwise, if @p{name_is(fdt, offset, limit, "intc@", false)} is true:
+ *       @llrref{LLRQ_FDT_NODE_KIND_04}
+ *       1. Set @p kind to @p{NODE_GIC}.
+ *    4. Otherwise, if @p{name_is(fdt, offset, limit, "pcie@", false)} is true:
+ *       @llrref{LLRQ_FDT_NODE_KIND_05}
+ *       1. Set @p kind to @p{NODE_PCIE}.
+ *    5. Otherwise, if @p{name_is(fdt, offset, limit, "pl011@9040000", true)} is
+ *       true: @llrref{LLRQ_FDT_NODE_KIND_06}, @llrref{LLRQ_FDT_NODE_KIND_08}
+ *       1. Set @p{info->uart1} to @p true.
+ * 4. Otherwise, if @p depth is equal to @p{3U} and @p parent is equal to
+ *    @p{NODE_CPUS} and @p{name_is(fdt, offset, limit, "cpu@", false)} is true:
+ *    @llrref{LLRQ_FDT_NODE_KIND_07}, @llrref{LLRQ_FDT_NODE_KIND_08}
+ *    1. Set @p kind to @p{NODE_CPU}.
+ * 5. Return @p kind. @llrref{LLRQ_FDT_NODE_KIND_01},
+ *    @llrref{LLRQ_FDT_NODE_KIND_02}, @llrref{LLRQ_FDT_NODE_KIND_03},
+ *    @llrref{LLRQ_FDT_NODE_KIND_04}, @llrref{LLRQ_FDT_NODE_KIND_05},
+ *    @llrref{LLRQ_FDT_NODE_KIND_06}, @llrref{LLRQ_FDT_NODE_KIND_07},
+ *    @llrref{LLRQ_FDT_NODE_KIND_08}
  *
  * @calls
- * - `name_is()`
+ * - name_is()
  */
 static node_e node_kind(const fdt_t *fdt, uint32_t offset, uint32_t limit,
                         uint32_t depth, node_e parent, hv_fdt_info_t *info)
@@ -718,262 +652,242 @@ static node_e node_kind(const fdt_t *fdt, uint32_t offset, uint32_t limit,
 }
 
 /**
- * @funcname `use_property`
+ * @funcname use_property
  *
  * @description
  * Uses a property of a node: the root's cell sizes, the CPUs' MPIDRs, the RAM,
  * the PCI configuration space and the GIC's version and register ranges.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fdt` | `const fdt_t *` | [in] The device tree. |
- * | `node` | `node_e` | [in] The kind of the node. |
- * | `nameoff` | `uint32_t` | [in] The offset of the property's name in the strings block. |
- * | `value` | `uint32_t` | [in] The offset of the property's value. |
- * | `length` | `uint32_t` | [in] The length of the value. |
- * | `cells` | `cells_t *` | [in,out] The cell sizes, updated. |
- * | `info` | `hv_fdt_info_t *` | [in,out] The information collected. |
+ * @table
+ * @row{fdt, const fdt_t *, [in] The device tree.}
+ * @row{node, node_e, [in] The kind of the node.}
+ * @row{nameoff, uint32_t, [in] The offset of the property's name in the strings
+ *   block.}
+ * @row{value, uint32_t, [in] The offset of the property's value.}
+ * @row{length, uint32_t, [in] The length of the value.}
+ * @row{cells, cells_t *, [in,out] The cell sizes, updated.}
+ * @row{info, hv_fdt_info_t *, [in,out] The information collected.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cells_ok` | `bool` | Whether the root's cell sizes are 1 or 2 |
- * | `entry` | `uint32_t` | The bytes of one (address, size) entry of a reg property, or 0 |
- * | `bases` | `uint64_t *[4]` | Where the GIC's register ranges go |
- * | `i` | `uint32_t` | The index of a GIC register range |
+ * @table
+ * @row{cells_ok, bool, Whether the root's cell sizes are 1 or 2}
+ * @row{entry, uint32_t, The bytes of one (address, size) entry of a reg
+ *   property, or 0}
+ * @row{bases, uint64_t *[4], Where the GIC's register ranges go}
+ * @row{i, uint32_t, The index of a GIC register range}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_USE_PROPERTY_01}: `use_property()` shall take from the
+ * - @hlrid{HLRQ_FDT_USE_PROPERTY_01}: @p use_property() shall take from the
  *   properties of the device tree the cell sizes, the affinities of the CPUs,
  *   the RAM, the PCI configuration space, and the version and register ranges
  *   of the GIC.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *   - \srqref{SRQ_HV_CPU_002}
- *   - \srqref{SRQ_HV_BOOT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_01}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_02}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_03}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_04}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_05}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_06}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_07}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_08}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_09}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_10}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_11}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_12}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_13}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_14}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_15}
- *   - \llrref{LLRQ_FDT_USE_PROPERTY_16}
+ *   @traced_from{SRQ_HV_BOOT_004, SRQ_HV_CPU_002, SRQ_HV_BOOT_003}
+ *   @traces_to{LLRQ_FDT_USE_PROPERTY_01, LLRQ_FDT_USE_PROPERTY_02,
+ *     LLRQ_FDT_USE_PROPERTY_03, LLRQ_FDT_USE_PROPERTY_04,
+ *     LLRQ_FDT_USE_PROPERTY_05, LLRQ_FDT_USE_PROPERTY_06,
+ *     LLRQ_FDT_USE_PROPERTY_07, LLRQ_FDT_USE_PROPERTY_08,
+ *     LLRQ_FDT_USE_PROPERTY_09, LLRQ_FDT_USE_PROPERTY_10,
+ *     LLRQ_FDT_USE_PROPERTY_11, LLRQ_FDT_USE_PROPERTY_12,
+ *     LLRQ_FDT_USE_PROPERTY_13, LLRQ_FDT_USE_PROPERTY_14,
+ *     LLRQ_FDT_USE_PROPERTY_15, LLRQ_FDT_USE_PROPERTY_16}
  *
  * @llr
- * - \llrid{LLRQ_FDT_USE_PROPERTY_01}: If `node` is `NODE_ROOT`, `length` is 4
- *   and `prop_is()` returns true for `nameoff` and `"#address-cells"`,
- *   `use_property()` shall set `address_cells` of `cells` to the result of
- *   `be32()` for the value.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_02}: If `node` is `NODE_ROOT`, `length` is 4,
- *   and `prop_is()` returns false for `"#address-cells"` and true for
- *   `"#size-cells"`, `use_property()` shall set `size_cells` of `cells` to the
- *   result of `be32()` for the value.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_03}: If `node` is `NODE_CPUS`, `length` is 4
- *   and `prop_is()` returns true for `nameoff` and `"#address-cells"`,
- *   `use_property()` shall set `cpu_cells` of `cells` to the result of `be32()`
- *   for the value.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_04}: If `node` is `NODE_CPU`, `prop_is()`
- *   returns true for `"reg"`, `cpu_cells` is 1 or 2, `length` is 4 times
- *   `cpu_cells` and `nb_cpus` of `info` is less than `HV_MAX_CPUS`,
- *   `use_property()` shall set `mpidr[nb_cpus]` of `info` to the low 24 bits of
- *   the result of `be32()` for the last 4 bytes of the value, and increment
- *   `nb_cpus`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_05}: If `node` is `NODE_CPU`, `prop_is()`
- *   returns true for `"reg"`, `cpu_cells` is 1 or 2, `length` is 4 times
- *   `cpu_cells` and `nb_cpus` of `info` is `HV_MAX_CPUS` or more,
- *   `use_property()` shall increment `nb_cpus` and leave `mpidr` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_06}: If `node` is `NODE_MEMORY`, `prop_is()`
- *   returns true for `"reg"`, `address_cells` and `size_cells` are each 1 or 2,
- *   `length` is not less than 4 times their sum and `ram_size` of `info` is 0,
- *   `use_property()` shall set `ram_base` to the result of `cells_value()` for
- *   the value and `address_cells`, and `ram_size` to the result of
- *   `cells_value()` for the value plus 4 times `address_cells` and
- *   `size_cells`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_07}: If `node` is `NODE_PCIE`, `prop_is()`
- *   returns true for `"reg"`, `address_cells` and `size_cells` are each 1 or 2
- *   and `length` is not less than 4 times their sum, `use_property()` shall set
- *   `ecam_base` to the result of `cells_value()` for the value and
- *   `address_cells`, and `ecam_size` to the result of `cells_value()` for the
- *   value plus 4 times `address_cells` and `size_cells`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_08}: If `node` is `NODE_GIC` and `prop_is()`
- *   returns true for `"compatible"`, `use_property()` shall set `gic_v2` of
- *   `info` to the result of `value_has_string()` for the value, `length` and
- *   `"arm,cortex-a15-gic"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_09}: If `node` is `NODE_GIC`, `prop_is()`
- *   returns false for `"compatible"` and true for `"reg"`, and `address_cells`
- *   and `size_cells` are each 1 or 2, `use_property()` shall set `gic_regs` of
- *   `info` to `length` divided by 4 times their sum, and `gicd`, `gicc`, `gich`
- *   and `gicv`, in this order, as many as `gic_regs` and at most 4, to the
- *   results of `cells_value()` for the addresses of the entries of the value.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_10}: If `node` is `NODE_GIC`, `prop_is()`
- *   returns false for `"compatible"` and true for `"reg"`, `address_cells` and
- *   `size_cells` are each 1 or 2 and `length` divided by 4 times their sum is 4
- *   or more, `use_property()` shall set `gicv_size` of `info` to the result of
- *   `cells_value()` for the size of the fourth entry of the value.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_11}: If `node` is `NODE_GIC`, `prop_is()`
- *   returns false for `"compatible"` and true for `"reg"`, `address_cells` and
- *   `size_cells` are each 1 or 2 and `length` divided by 4 times their sum is
- *   less than 4, `use_property()` shall leave `gicv_size` of `info` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_12}: If `node` is `NODE_ROOT` and `length` is
- *   not 4 or `prop_is()` returns false for `"#address-cells"` and
- *   `"#size-cells"`, or `node` is `NODE_CPUS` and `length` is not 4 or
- *   `prop_is()` returns false for `"#address-cells"`, `use_property()` shall
- *   leave `cells` and `info` as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_13}: If `node` is `NODE_CPU`, and `prop_is()`
- *   returns false for `"reg"`, or `cpu_cells` is neither 1 nor 2, or `length`
- *   is not 4 times `cpu_cells`, `use_property()` shall leave `cells` and `info`
- *   as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_14}: If `node` is `NODE_MEMORY` or
- *   `NODE_PCIE`, and `prop_is()` returns false for `"reg"`, or `address_cells`
- *   or `size_cells` is neither 1 nor 2, or `length` is less than 4 times their
- *   sum, or `node` is `NODE_MEMORY` and `ram_size` of `info` is not 0,
- *   `use_property()` shall leave `cells` and `info` as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_15}: If `node` is `NODE_GIC`, and `prop_is()`
- *   returns false for `"compatible"` and `"reg"`, or returns true for `"reg"`
- *   while `address_cells` or `size_cells` is neither 1 nor 2, `use_property()`
- *   shall leave `cells` and `info` as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
- * - \llrid{LLRQ_FDT_USE_PROPERTY_16}: If `node` is none of `NODE_ROOT`,
- *   `NODE_CPUS`, `NODE_CPU`, `NODE_MEMORY`, `NODE_PCIE` and `NODE_GIC`,
- *   `use_property()` shall leave `cells` and `info` as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_01}: If @p node is @p{NODE_ROOT}, @p length is
+ *   4 and @p prop_is() returns true for @p nameoff and @p{"#address-cells"},
+ *   @p use_property() shall set @p address_cells of @p cells to the result of
+ *   @p be32() for the value.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_02}: If @p node is @p{NODE_ROOT}, @p length is
+ *   4, and @p prop_is() returns false for @p{"#address-cells"} and true for
+ *   @p{"#size-cells"}, @p use_property() shall set @p size_cells of @p cells to
+ *   the result of @p be32() for the value.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_03}: If @p node is @p{NODE_CPUS}, @p length is
+ *   4 and @p prop_is() returns true for @p nameoff and @p{"#address-cells"},
+ *   @p use_property() shall set @p cpu_cells of @p cells to the result of
+ *   @p be32() for the value.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_04}: If @p node is @p{NODE_CPU}, @p prop_is()
+ *   returns true for @p{"reg"}, @p cpu_cells is 1 or 2, @p length is 4 times
+ *   @p cpu_cells and @p nb_cpus of @p info is less than @p{HV_MAX_CPUS},
+ *   @p use_property() shall set @p{mpidr[nb_cpus]} of @p info to the low 24
+ *   bits of the result of @p be32() for the last 4 bytes of the value, and
+ *   increment @p nb_cpus.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_05}: If @p node is @p{NODE_CPU}, @p prop_is()
+ *   returns true for @p{"reg"}, @p cpu_cells is 1 or 2, @p length is 4 times
+ *   @p cpu_cells and @p nb_cpus of @p info is @p{HV_MAX_CPUS} or more,
+ *   @p use_property() shall increment @p nb_cpus and leave @p mpidr as it is.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_06}: If @p node is @p{NODE_MEMORY},
+ *   @p prop_is() returns true for @p{"reg"}, @p address_cells and @p size_cells
+ *   are each 1 or 2, @p length is not less than 4 times their sum and
+ *   @p ram_size of @p info is 0, @p use_property() shall set @p ram_base to the
+ *   result of @p cells_value() for the value and @p address_cells, and
+ *   @p ram_size to the result of @p cells_value() for the value plus 4 times
+ *   @p address_cells and @p size_cells.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_07}: If @p node is @p{NODE_PCIE}, @p prop_is()
+ *   returns true for @p{"reg"}, @p address_cells and @p size_cells are each 1
+ *   or 2 and @p length is not less than 4 times their sum, @p use_property()
+ *   shall set @p ecam_base to the result of @p cells_value() for the value and
+ *   @p address_cells, and @p ecam_size to the result of @p cells_value() for
+ *   the value plus 4 times @p address_cells and @p size_cells.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_08}: If @p node is @p{NODE_GIC} and
+ *   @p prop_is() returns true for @p{"compatible"}, @p use_property() shall set
+ *   @p gic_v2 of @p info to the result of @p value_has_string() for the value,
+ *   @p length and @p{"arm,cortex-a15-gic"}.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_09}: If @p node is @p{NODE_GIC}, @p prop_is()
+ *   returns false for @p{"compatible"} and true for @p{"reg"}, and
+ *   @p address_cells and @p size_cells are each 1 or 2, @p use_property() shall
+ *   set @p gic_regs of @p info to @p length divided by 4 times their sum, and
+ *   @p gicd, @p gicc, @p gich and @p gicv, in this order, as many as
+ *   @p gic_regs and at most 4, to the results of @p cells_value() for the
+ *   addresses of the entries of the value.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_10}: If @p node is @p{NODE_GIC}, @p prop_is()
+ *   returns false for @p{"compatible"} and true for @p{"reg"}, @p address_cells
+ *   and @p size_cells are each 1 or 2 and @p length divided by 4 times their
+ *   sum is 4 or more, @p use_property() shall set @p gicv_size of @p info to
+ *   the result of @p cells_value() for the size of the fourth entry of the
+ *   value.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_11}: If @p node is @p{NODE_GIC}, @p prop_is()
+ *   returns false for @p{"compatible"} and true for @p{"reg"}, @p address_cells
+ *   and @p size_cells are each 1 or 2 and @p length divided by 4 times their
+ *   sum is less than 4, @p use_property() shall leave @p gicv_size of @p info
+ *   as it is.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_12}: If @p node is @p{NODE_ROOT} and @p length
+ *   is not 4 or @p prop_is() returns false for @p{"#address-cells"} and
+ *   @p{"#size-cells"}, or @p node is @p{NODE_CPUS} and @p length is not 4 or
+ *   @p prop_is() returns false for @p{"#address-cells"}, @p use_property()
+ *   shall leave @p cells and @p info as they are.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_13}: If @p node is @p{NODE_CPU}, and
+ *   @p prop_is() returns false for @p{"reg"}, or @p cpu_cells is neither 1 nor
+ *   2, or @p length is not 4 times @p cpu_cells, @p use_property() shall leave
+ *   @p cells and @p info as they are.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_14}: If @p node is @p{NODE_MEMORY} or
+ *   @p{NODE_PCIE}, and @p prop_is() returns false for @p{"reg"}, or
+ *   @p address_cells or @p size_cells is neither 1 nor 2, or @p length is less
+ *   than 4 times their sum, or @p node is @p{NODE_MEMORY} and @p ram_size of
+ *   @p info is not 0, @p use_property() shall leave @p cells and @p info as
+ *   they are.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_15}: If @p node is @p{NODE_GIC}, and
+ *   @p prop_is() returns false for @p{"compatible"} and @p{"reg"}, or returns
+ *   true for @p{"reg"} while @p address_cells or @p size_cells is neither 1 nor
+ *   2, @p use_property() shall leave @p cells and @p info as they are.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
+ * - @llrid{LLRQ_FDT_USE_PROPERTY_16}: If @p node is none of @p{NODE_ROOT},
+ *   @p{NODE_CPUS}, @p{NODE_CPU}, @p{NODE_MEMORY}, @p{NODE_PCIE} and
+ *   @p{NODE_GIC}, @p use_property() shall leave @p cells and @p info as they
+ *   are.
+ *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  *
  * @design
- * 1. Set `cells_ok` to
- *    `(cells->address_cells >= 1U) && (cells->address_cells <= 2U) &&`
- *    `(cells->size_cells >= 1U) && (cells->size_cells <= 2U)`.
- *    \llrref{LLRQ_FDT_USE_PROPERTY_06}, \llrref{LLRQ_FDT_USE_PROPERTY_07},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_09}, \llrref{LLRQ_FDT_USE_PROPERTY_10},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_11}, \llrref{LLRQ_FDT_USE_PROPERTY_14},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_15}
- * 2. Set `entry` to `((cells->address_cells + cells->size_cells) * 4U)` if
- *    `cells_ok` is true, otherwise `0U`. \llrref{LLRQ_FDT_USE_PROPERTY_06},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_07}, \llrref{LLRQ_FDT_USE_PROPERTY_09},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_10}, \llrref{LLRQ_FDT_USE_PROPERTY_11},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_14}, \llrref{LLRQ_FDT_USE_PROPERTY_15}
- * 3. If `node` is equal to `NODE_ROOT` and `length` is equal to `4U`:
- *    \llrref{LLRQ_FDT_USE_PROPERTY_01}, \llrref{LLRQ_FDT_USE_PROPERTY_02},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_12}
- *    1. If `prop_is(fdt, nameoff, "#address-cells")` is true:
- *       \llrref{LLRQ_FDT_USE_PROPERTY_01}
- *       1. Call `be32()` with the arguments `fdt->blob` and `value`, and store
- *          the result in `cells->address_cells`.
- *    2. Otherwise, if `prop_is(fdt, nameoff, "#size-cells")` is true:
- *       \llrref{LLRQ_FDT_USE_PROPERTY_02}, \llrref{LLRQ_FDT_USE_PROPERTY_12}
- *       1. Call `be32()` with the arguments `fdt->blob` and `value`, and store
- *          the result in `cells->size_cells`.
- * 4. Otherwise, if `node` is equal to `NODE_CPUS` and `length` is equal to `4U`
- *    and `prop_is(fdt, nameoff, "#address-cells")` is true:
- *    \llrref{LLRQ_FDT_USE_PROPERTY_03}, \llrref{LLRQ_FDT_USE_PROPERTY_12}
- *    1. Call `be32()` with the arguments `fdt->blob` and `value`, and store the
- *       result in `cells->cpu_cells`.
- * 5. Otherwise, if `node` is equal to `NODE_CPU` and
- *    `prop_is(fdt, nameoff, "reg")` is true and `cells->cpu_cells` is greater
- *    than or equal to `1U` and `cells->cpu_cells` is less than or equal to `2U`
- *    and `length` is equal to `(cells->cpu_cells * 4U)`:
- *    \llrref{LLRQ_FDT_USE_PROPERTY_04}, \llrref{LLRQ_FDT_USE_PROPERTY_05},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_13}
- *    1. If `info->nb_cpus` is less than `HV_MAX_CPUS`:
- *       \llrref{LLRQ_FDT_USE_PROPERTY_04}, \llrref{LLRQ_FDT_USE_PROPERTY_05}
- *       1. Set `info->mpidr[info->nb_cpus]` to
- *          `be32(fdt->blob, (value + length) - 4U) & 0xFFFFFFU`.
- *    2. Increment `info->nb_cpus`. \llrref{LLRQ_FDT_USE_PROPERTY_04},
- *       \llrref{LLRQ_FDT_USE_PROPERTY_05}
- * 6. Otherwise, if `node` is equal to `NODE_MEMORY` and
- *    `prop_is(fdt, nameoff, "reg")` is true and `entry` is not equal to `0U`
- *    and `length` is greater than or equal to `entry` and `info->ram_size` is
- *    equal to `0U`: \llrref{LLRQ_FDT_USE_PROPERTY_06},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_14}
- *    1. Call `cells_value()` with the arguments `fdt`, `value` and
- *       `cells->address_cells`, and store the result in `info->ram_base`.
- *    2. Call `cells_value()` with the arguments `fdt`,
- *       `value + (cells->address_cells * 4U)` and `cells->size_cells`, and
- *       store the result in `info->ram_size`.
- * 7. Otherwise, if `node` is equal to `NODE_PCIE` and
- *    `prop_is(fdt, nameoff, "reg")` is true and `entry` is not equal to `0U`
- *    and `length` is greater than or equal to `entry`:
- *    \llrref{LLRQ_FDT_USE_PROPERTY_07}, \llrref{LLRQ_FDT_USE_PROPERTY_14}
- *    1. Call `cells_value()` with the arguments `fdt`, `value` and
- *       `cells->address_cells`, and store the result in `info->ecam_base`.
- *    2. Call `cells_value()` with the arguments `fdt`,
- *       `value + (cells->address_cells * 4U)` and `cells->size_cells`, and
- *       store the result in `info->ecam_size`.
- * 8. Otherwise, if `node` is equal to `NODE_GIC` and
- *    `prop_is(fdt, nameoff, "compatible")` is true:
- *    \llrref{LLRQ_FDT_USE_PROPERTY_08}, \llrref{LLRQ_FDT_USE_PROPERTY_15}
- *    1. Call `value_has_string()` with the arguments `fdt`, `value`, `length`
- *       and `"arm,cortex-a15-gic"`, and store the result in `info->gic_v2`.
- * 9. Otherwise, if `node` is equal to `NODE_GIC` and
- *    `prop_is(fdt, nameoff, "reg")` is true and `entry` is not equal to `0U`:
- *    \llrref{LLRQ_FDT_USE_PROPERTY_09}, \llrref{LLRQ_FDT_USE_PROPERTY_10},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_11}, \llrref{LLRQ_FDT_USE_PROPERTY_15},
- *    \llrref{LLRQ_FDT_USE_PROPERTY_16}
- *    1. Set `bases` to
- *       `{ &info->gicd, &info->gicc, &info->gich, &info->gicv }`.
- *       \llrref{LLRQ_FDT_USE_PROPERTY_09}
- *    2. Set `info->gic_regs` to `length / entry`.
- *       \llrref{LLRQ_FDT_USE_PROPERTY_09}
- *    3. Set `i` to `0U`; then while `i` is less than `info->gic_regs` and `i`
- *       is less than `4U`, repeat (after each pass: increment `i`):
- *       \llrref{LLRQ_FDT_USE_PROPERTY_09}
- *       1. Call `cells_value()` with the arguments `fdt`, `value + (i * entry)`
- *          and `cells->address_cells`, and store the result in `*bases[i]`.
- *    4. If `info->gic_regs` is greater than or equal to `4U`:
- *       \llrref{LLRQ_FDT_USE_PROPERTY_10}, \llrref{LLRQ_FDT_USE_PROPERTY_11}
- *       1. Call `cells_value()` with the arguments `fdt`,
- *          `value + (3U * entry) + (cells->address_cells * 4U)` and
- *          `cells->size_cells`, and store the result in `info->gicv_size`.
+ * 1. Set @p cells_ok to
+ *    @p{(cells->address_cells >= 1U) && (cells->address_cells <= 2U) &&}
+ *    @p{(cells->size_cells >= 1U) && (cells->size_cells <= 2U)}.
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_06}, @llrref{LLRQ_FDT_USE_PROPERTY_07},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_09}, @llrref{LLRQ_FDT_USE_PROPERTY_10},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_11}, @llrref{LLRQ_FDT_USE_PROPERTY_14},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_15}
+ * 2. Set @p entry to @p{((cells->address_cells + cells->size_cells) * 4U)} if
+ *    @p cells_ok is true, otherwise @p{0U}. @llrref{LLRQ_FDT_USE_PROPERTY_06},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_07}, @llrref{LLRQ_FDT_USE_PROPERTY_09},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_10}, @llrref{LLRQ_FDT_USE_PROPERTY_11},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_14}, @llrref{LLRQ_FDT_USE_PROPERTY_15}
+ * 3. If @p node is equal to @p{NODE_ROOT} and @p length is equal to @p{4U}:
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_01}, @llrref{LLRQ_FDT_USE_PROPERTY_02},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_12}
+ *    1. If @p{prop_is(fdt, nameoff, "#address-cells")} is true:
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_01}
+ *       1. Call @p be32() with the arguments @p{fdt->blob} and @p value, and
+ *          store the result in @p{cells->address_cells}.
+ *    2. Otherwise, if @p{prop_is(fdt, nameoff, "#size-cells")} is true:
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_02}, @llrref{LLRQ_FDT_USE_PROPERTY_12}
+ *       1. Call @p be32() with the arguments @p{fdt->blob} and @p value, and
+ *          store the result in @p{cells->size_cells}.
+ * 4. Otherwise, if @p node is equal to @p{NODE_CPUS} and @p length is equal to
+ *    @p{4U} and @p{prop_is(fdt, nameoff, "#address-cells")} is true:
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_03}, @llrref{LLRQ_FDT_USE_PROPERTY_12}
+ *    1. Call @p be32() with the arguments @p{fdt->blob} and @p value, and store
+ *       the result in @p{cells->cpu_cells}.
+ * 5. Otherwise, if @p node is equal to @p{NODE_CPU} and
+ *    @p{prop_is(fdt, nameoff, "reg")} is true and @p{cells->cpu_cells} is
+ *    greater than or equal to @p{1U} and @p{cells->cpu_cells} is less than or
+ *    equal to @p{2U} and @p length is equal to @p{(cells->cpu_cells * 4U)}:
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_04}, @llrref{LLRQ_FDT_USE_PROPERTY_05},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_13}
+ *    1. If @p{info->nb_cpus} is less than @p{HV_MAX_CPUS}:
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_04}, @llrref{LLRQ_FDT_USE_PROPERTY_05}
+ *       1. Set @p{info->mpidr[info->nb_cpus]} to
+ *          @p{be32(fdt->blob, (value + length) - 4U) & 0xFFFFFFU}.
+ *    2. Increment @p{info->nb_cpus}. @llrref{LLRQ_FDT_USE_PROPERTY_04},
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_05}
+ * 6. Otherwise, if @p node is equal to @p{NODE_MEMORY} and
+ *    @p{prop_is(fdt, nameoff, "reg")} is true and @p entry is not equal to
+ *    @p{0U} and @p length is greater than or equal to @p entry and
+ *    @p{info->ram_size} is equal to @p{0U}: @llrref{LLRQ_FDT_USE_PROPERTY_06},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_14}
+ *    1. Call @p cells_value() with the arguments @p fdt, @p value and
+ *       @p{cells->address_cells}, and store the result in @p{info->ram_base}.
+ *    2. Call @p cells_value() with the arguments @p fdt,
+ *       @p{value + (cells->address_cells * 4U)} and @p{cells->size_cells}, and
+ *       store the result in @p{info->ram_size}.
+ * 7. Otherwise, if @p node is equal to @p{NODE_PCIE} and
+ *    @p{prop_is(fdt, nameoff, "reg")} is true and @p entry is not equal to
+ *    @p{0U} and @p length is greater than or equal to @p{entry}:
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_07}, @llrref{LLRQ_FDT_USE_PROPERTY_14}
+ *    1. Call @p cells_value() with the arguments @p fdt, @p value and
+ *       @p{cells->address_cells}, and store the result in @p{info->ecam_base}.
+ *    2. Call @p cells_value() with the arguments @p fdt,
+ *       @p{value + (cells->address_cells * 4U)} and @p{cells->size_cells}, and
+ *       store the result in @p{info->ecam_size}.
+ * 8. Otherwise, if @p node is equal to @p{NODE_GIC} and
+ *    @p{prop_is(fdt, nameoff, "compatible")} is true:
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_08}, @llrref{LLRQ_FDT_USE_PROPERTY_15}
+ *    1. Call @p value_has_string() with the arguments @p fdt, @p value,
+ *       @p length and @p{"arm,cortex-a15-gic"}, and store the result in
+ *       @p{info->gic_v2}.
+ * 9. Otherwise, if @p node is equal to @p{NODE_GIC} and
+ *    @p{prop_is(fdt, nameoff, "reg")} is true and @p entry is not equal to
+ *    @p{0U}: @llrref{LLRQ_FDT_USE_PROPERTY_09},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_10}, @llrref{LLRQ_FDT_USE_PROPERTY_11},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_15}, @llrref{LLRQ_FDT_USE_PROPERTY_16}
+ *    1. Set @p bases to
+ *       @p{{ &info->gicd, &info->gicc, &info->gich, &info->gicv }}.
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_09}
+ *    2. Set @p{info->gic_regs} to @p{length / entry}.
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_09}
+ *    3. Set @p i to @p{0U}; then while @p i is less than @p{info->gic_regs} and
+ *       @p i is less than @p{4U}, repeat (after each pass: increment @p i):
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_09}
+ *       1. Call @p cells_value() with the arguments @p fdt,
+ *          @p{value + (i * entry)} and @p{cells->address_cells}, and store the
+ *          result in @p{*bases[i]}.
+ *    4. If @p{info->gic_regs} is greater than or equal to @p{4U}:
+ *       @llrref{LLRQ_FDT_USE_PROPERTY_10}, @llrref{LLRQ_FDT_USE_PROPERTY_11}
+ *       1. Call @p cells_value() with the arguments @p fdt,
+ *          @p{value + (3U * entry) + (cells->address_cells * 4U)} and
+ *          @p{cells->size_cells}, and store the result in @p{info->gicv_size}.
  *
  * @calls
- * - `prop_is()`
- * - `be32()`
- * - `cells_value()`
- * - `value_has_string()`
+ * - prop_is()
+ * - be32()
+ * - cells_value()
+ * - value_has_string()
  */
 static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
                          uint32_t value, uint32_t length, cells_t *cells,
@@ -1046,17 +960,17 @@ static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
 }
 
 /**
- * @funcname `fdt_read`
+ * @funcname fdt_read
  *
  * @description
  * Reads the host's device tree in one pass over its structure block, collecting
  * the RAM, CPUs, GIC, PCI configuration space and second UART.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `address` | `uint64_t` | [in] The physical address of the device tree. |
- * | `info` | `hv_fdt_info_t *` | [out] Where the information is stored. |
+ * @table
+ * @row{address, uint64_t, [in] The physical address of the device tree.}
+ * @row{info, hv_fdt_info_t *, [out] Where the information is stored.}
+ * @endtable
  *
  * @return false if there is no valid device tree there.
  *
@@ -1064,232 +978,206 @@ static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fdt` | `fdt_t` | The blob and its strings block |
- * | `cells` | `cells_t` | The cell sizes (defaults 2, 1, 1) |
- * | `stack` | `node_e[DEPTH_MAX]` | The kinds of the nodes being read |
- * | `depth` | `uint32_t` | The depth of the node |
- * | `pos` | `uint32_t` | The offset of the next token |
- * | `end` | `uint32_t` | The end of the structure block |
- * | `ok` | `bool` | Whether the tree is valid so far |
- * | `done` | `bool` | Whether FDT_END was read |
- * | `token` | `uint32_t` | The token |
- * | `name` | `uint32_t` | The offset of a node's name |
- * | `parent` | `node_e` | The kind of the parent node |
- * | `length` | `uint32_t` | The length of a property's value |
- * | `nameoff` | `uint32_t` | The offset of a property's name |
+ * @table
+ * @row{fdt, fdt_t, The blob and its strings block}
+ * @row{cells, cells_t, The cell sizes (defaults 2, 1, 1)}
+ * @row{stack, node_e[DEPTH_MAX], The kinds of the nodes being read}
+ * @row{depth, uint32_t, The depth of the node}
+ * @row{pos, uint32_t, The offset of the next token}
+ * @row{end, uint32_t, The end of the structure block}
+ * @row{ok, bool, Whether the tree is valid so far}
+ * @row{done, bool, Whether FDT_END was read}
+ * @row{token, uint32_t, The token}
+ * @row{name, uint32_t, The offset of a node's name}
+ * @row{parent, node_e, The kind of the parent node}
+ * @row{length, uint32_t, The length of a property's value}
+ * @row{nameoff, uint32_t, The offset of a property's name}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_FDT_FDT_READ_01}: If the device tree of the host is valid,
- *   `fdt_read()` shall collect in one pass the RAM, the CPUs, the GIC, the PCI
+ * - @hlrid{HLRQ_FDT_FDT_READ_01}: If the device tree of the host is valid,
+ *   @p fdt_read() shall collect in one pass the RAM, the CPUs, the GIC, the PCI
  *   configuration space and the second UART, reading nothing outside the tree,
  *   and return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_FDT_READ_01}
- *   - \llrref{LLRQ_FDT_FDT_READ_04}
- *   - \llrref{LLRQ_FDT_FDT_READ_06}
- *   - \llrref{LLRQ_FDT_FDT_READ_08}
- *   - \llrref{LLRQ_FDT_FDT_READ_10}
- *   - \llrref{LLRQ_FDT_FDT_READ_12}
- *   - \llrref{LLRQ_FDT_FDT_READ_13}
- * - \hlrid{HLRQ_FDT_FDT_READ_02}: If there is no valid device tree at the
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_FDT_READ_01, LLRQ_FDT_FDT_READ_04,
+ *     LLRQ_FDT_FDT_READ_06, LLRQ_FDT_FDT_READ_08, LLRQ_FDT_FDT_READ_10,
+ *     LLRQ_FDT_FDT_READ_12, LLRQ_FDT_FDT_READ_13}
+ * - @hlrid{HLRQ_FDT_FDT_READ_02}: If there is no valid device tree at the
  *   address (a wrong magic number, or a header, a block or a token out of its
- *   bounds), `fdt_read()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_FDT_FDT_READ_02}
- *   - \llrref{LLRQ_FDT_FDT_READ_03}
- *   - \llrref{LLRQ_FDT_FDT_READ_05}
- *   - \llrref{LLRQ_FDT_FDT_READ_07}
- *   - \llrref{LLRQ_FDT_FDT_READ_09}
- *   - \llrref{LLRQ_FDT_FDT_READ_11}
- *   - \llrref{LLRQ_FDT_FDT_READ_14}
+ *   bounds), @p fdt_read() shall return false.
+ *   @traced_from{SRQ_HV_BOOT_004}
+ *   @traces_to{LLRQ_FDT_FDT_READ_02, LLRQ_FDT_FDT_READ_03,
+ *     LLRQ_FDT_FDT_READ_05, LLRQ_FDT_FDT_READ_07, LLRQ_FDT_FDT_READ_09,
+ *     LLRQ_FDT_FDT_READ_11, LLRQ_FDT_FDT_READ_14}
  *
  * @llr
- * - \llrid{LLRQ_FDT_FDT_READ_01}: `fdt_read()` shall set every byte of `info`
- *   to 0 with `memset()` before it reads the tree.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_01}
- * - \llrid{LLRQ_FDT_FDT_READ_02}: If the 32-bit big-endian word at `address`
- *   (`be32()`) is not `FDT_MAGIC`, `fdt_read()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_02}
- * - \llrid{LLRQ_FDT_FDT_READ_03}: If the total size (the word at
- *   `FDT_OFF_TOTALSIZE`) is more than `FDT_SIZE_MAX` or less than
- *   `FDT_HEADER_SIZE`, or the version (at `FDT_OFF_VERSION`) is less than
- *   `FDT_VERSION_MIN`, or the offset of the structure block (at
- *   `FDT_OFF_STRUCT`) or its end (the offset plus the word at
- *   `FDT_OFF_SIZE_STRUCT`) is more than the total size, or the end is less than
- *   the offset, or the offset of the strings block (at `FDT_OFF_STRINGS`) is
- *   more than the total size, or its size (at `FDT_OFF_SIZE_STRINGS`) is more
- *   than the total size minus its offset, `fdt_read()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_02}
- * - \llrid{LLRQ_FDT_FDT_READ_04}: `fdt_read()` shall read the tokens of the
+ * - @llrid{LLRQ_FDT_FDT_READ_01}: @p fdt_read() shall set every byte of @p info
+ *   to 0 with @p memset() before it reads the tree.
+ *   @traced_from{HLRQ_FDT_FDT_READ_01}
+ * - @llrid{LLRQ_FDT_FDT_READ_02}: If the 32-bit big-endian word at @p address
+ *   (@p be32()) is not @p{FDT_MAGIC}, @p fdt_read() shall return false.
+ *   @traced_from{HLRQ_FDT_FDT_READ_02}
+ * - @llrid{LLRQ_FDT_FDT_READ_03}: If the total size (the word at
+ *   @p{FDT_OFF_TOTALSIZE}) is more than @p{FDT_SIZE_MAX} or less than
+ *   @p{FDT_HEADER_SIZE}, or the version (at @p{FDT_OFF_VERSION}) is less than
+ *   @p{FDT_VERSION_MIN}, or the offset of the structure block (at
+ *   @p{FDT_OFF_STRUCT}) or its end (the offset plus the word at
+ *   @p{FDT_OFF_SIZE_STRUCT}) is more than the total size, or the end is less
+ *   than the offset, or the offset of the strings block (at
+ *   @p{FDT_OFF_STRINGS}) is more than the total size, or its size (at
+ *   @p{FDT_OFF_SIZE_STRINGS}) is more than the total size minus its offset,
+ *   @p fdt_read() shall return false.
+ *   @traced_from{HLRQ_FDT_FDT_READ_02}
+ * - @llrid{LLRQ_FDT_FDT_READ_04}: @p fdt_read() shall read the tokens of the
  *   structure block in order, each a 32-bit big-endian word, until the token
- *   `FDT_END` or a failure, starting at depth 0 with 2 address cells, 1 size
- *   cell and 1 CPU cell in `cells`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_01}
- * - \llrid{LLRQ_FDT_FDT_READ_05}: If fewer than 4 bytes are left in the
- *   structure block for a token, `fdt_read()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_02}
- * - \llrid{LLRQ_FDT_FDT_READ_06}: If the token is `FDT_BEGIN_NODE`, the name
+ *   @p{FDT_END} or a failure, starting at depth 0 with 2 address cells, 1 size
+ *   cell and 1 CPU cell in @p cells.
+ *   @traced_from{HLRQ_FDT_FDT_READ_01}
+ * - @llrid{LLRQ_FDT_FDT_READ_05}: If fewer than 4 bytes are left in the
+ *   structure block for a token, @p fdt_read() shall return false.
+ *   @traced_from{HLRQ_FDT_FDT_READ_02}
+ * - @llrid{LLRQ_FDT_FDT_READ_06}: If the token is @p{FDT_BEGIN_NODE}, the name
  *   after it has a 0 byte before the end of the block and the depth is less
- *   than `DEPTH_MAX`, `fdt_read()` shall increment the depth, store as the kind
- *   of the node the result of `node_kind()` for the name, the end of the block,
- *   the depth, the kind of the node around it (`NODE_OTHER` at depth 0) and
- *   `info`, and go on after the name and its 0 byte, rounded up to a multiple
- *   of 4 with `align4()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_01}
- * - \llrid{LLRQ_FDT_FDT_READ_07}: If the token is `FDT_BEGIN_NODE` and the name
- *   after it has no 0 byte before the end of the block, or the depth is
- *   `DEPTH_MAX`, `fdt_read()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_02}
- * - \llrid{LLRQ_FDT_FDT_READ_08}: If the token is `FDT_END_NODE` and the depth
- *   is not 0, `fdt_read()` shall decrement the depth.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_01}
- * - \llrid{LLRQ_FDT_FDT_READ_09}: If the token is `FDT_END_NODE` and the depth
- *   is 0, `fdt_read()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_02}
- * - \llrid{LLRQ_FDT_FDT_READ_10}: If the token is `FDT_PROP`, at least 8 bytes
- *   follow it in the block, the length (the first word after it) is not more
- *   than the bytes left after the two words, and the depth is not 0,
- *   `fdt_read()` shall call `use_property()` once with the kind of the node
+ *   than @p{DEPTH_MAX}, @p fdt_read() shall increment the depth, store as the
+ *   kind of the node the result of @p node_kind() for the name, the end of the
+ *   block, the depth, the kind of the node around it (@p{NODE_OTHER} at
+ *   depth 0) and @p info, and go on after the name and its 0 byte, rounded up
+ *   to a multiple of 4 with @p align4().
+ *   @traced_from{HLRQ_FDT_FDT_READ_01}
+ * - @llrid{LLRQ_FDT_FDT_READ_07}: If the token is @p{FDT_BEGIN_NODE} and the
+ *   name after it has no 0 byte before the end of the block, or the depth is
+ *   @p{DEPTH_MAX}, @p fdt_read() shall return false.
+ *   @traced_from{HLRQ_FDT_FDT_READ_02}
+ * - @llrid{LLRQ_FDT_FDT_READ_08}: If the token is @p{FDT_END_NODE} and the
+ *   depth is not 0, @p fdt_read() shall decrement the depth.
+ *   @traced_from{HLRQ_FDT_FDT_READ_01}
+ * - @llrid{LLRQ_FDT_FDT_READ_09}: If the token is @p{FDT_END_NODE} and the
+ *   depth is 0, @p fdt_read() shall return false.
+ *   @traced_from{HLRQ_FDT_FDT_READ_02}
+ * - @llrid{LLRQ_FDT_FDT_READ_10}: If the token is @p{FDT_PROP}, at least 8
+ *   bytes follow it in the block, the length (the first word after it) is not
+ *   more than the bytes left after the two words, and the depth is not 0,
+ *   @p fdt_read() shall call @p use_property() once with the kind of the node
  *   around it, the offset of the name (the second word), the offset of the
- *   value, the length, `cells` and `info`, and go on after the value, rounded
- *   up to a multiple of 4 with `align4()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_01}
- * - \llrid{LLRQ_FDT_FDT_READ_11}: If the token is `FDT_PROP` and fewer than 8
+ *   value, the length, @p cells and @p info, and go on after the value, rounded
+ *   up to a multiple of 4 with @p align4().
+ *   @traced_from{HLRQ_FDT_FDT_READ_01}
+ * - @llrid{LLRQ_FDT_FDT_READ_11}: If the token is @p{FDT_PROP} and fewer than 8
  *   bytes follow it in the block, or the length is more than the bytes left
- *   after the two words, or the depth is 0, `fdt_read()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_02}
- * - \llrid{LLRQ_FDT_FDT_READ_12}: If the token is `FDT_NOP`, `fdt_read()` shall
- *   go on with the next token.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_01}
- * - \llrid{LLRQ_FDT_FDT_READ_13}: If the token is `FDT_END`, `fdt_read()` shall
- *   return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_01}
- * - \llrid{LLRQ_FDT_FDT_READ_14}: If the token is none of `FDT_BEGIN_NODE`,
- *   `FDT_END_NODE`, `FDT_PROP`, `FDT_NOP` and `FDT_END`, `fdt_read()` shall
- *   return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_FDT_FDT_READ_02}
+ *   after the two words, or the depth is 0, @p fdt_read() shall return false.
+ *   @traced_from{HLRQ_FDT_FDT_READ_02}
+ * - @llrid{LLRQ_FDT_FDT_READ_12}: If the token is @p{FDT_NOP}, @p fdt_read()
+ *   shall go on with the next token.
+ *   @traced_from{HLRQ_FDT_FDT_READ_01}
+ * - @llrid{LLRQ_FDT_FDT_READ_13}: If the token is @p{FDT_END}, @p fdt_read()
+ *   shall return true.
+ *   @traced_from{HLRQ_FDT_FDT_READ_01}
+ * - @llrid{LLRQ_FDT_FDT_READ_14}: If the token is none of @p{FDT_BEGIN_NODE},
+ *   @p{FDT_END_NODE}, @p{FDT_PROP}, @p{FDT_NOP} and @p{FDT_END}, @p fdt_read()
+ *   shall return false.
+ *   @traced_from{HLRQ_FDT_FDT_READ_02}
  *
  * @design
- * 1. Set `cells` to `{ 2U, 1U, 1U }`. \llrref{LLRQ_FDT_FDT_READ_04}
- * 2. Set `depth` to `0U`. \llrref{LLRQ_FDT_FDT_READ_04}
- * 3. Set `ok` to `true`. \llrref{LLRQ_FDT_FDT_READ_04}
- * 4. Set `done` to `false`. \llrref{LLRQ_FDT_FDT_READ_04}
- * 5. Call `memset()` with the arguments `info`, `0` and `sizeof(*info)`.
- *    \llrref{LLRQ_FDT_FDT_READ_01}
- * 6. Set `fdt.blob` to `(const uint8_t *) (uintptr_t) address`.
- *    \llrref{LLRQ_FDT_FDT_READ_02}, \llrref{LLRQ_FDT_FDT_READ_03},
- *    \llrref{LLRQ_FDT_FDT_READ_04}
- * 7. If `be32(fdt.blob, 0U)` is not equal to `FDT_MAGIC`:
- *    \llrref{LLRQ_FDT_FDT_READ_02}
- *    1. Return `false`.
- * 8. Call `be32()` with the arguments `fdt.blob` and `FDT_OFF_TOTALSIZE`, and
- *    store the result in `fdt.size`. \llrref{LLRQ_FDT_FDT_READ_03}
- * 9. Call `be32()` with the arguments `fdt.blob` and `FDT_OFF_STRUCT`, and
- *    store the result in `pos`. \llrref{LLRQ_FDT_FDT_READ_03}
- * 10. Set `end` to `pos + be32(fdt.blob, FDT_OFF_SIZE_STRUCT)`.
- *     \llrref{LLRQ_FDT_FDT_READ_03}
- * 11. Call `be32()` with the arguments `fdt.blob` and `FDT_OFF_STRINGS`, and
- *     store the result in `fdt.strings`. \llrref{LLRQ_FDT_FDT_READ_03}
- * 12. Call `be32()` with the arguments `fdt.blob` and `FDT_OFF_SIZE_STRINGS`,
- *     and store the result in `fdt.strings_size`. \llrref{LLRQ_FDT_FDT_READ_03}
- * 13. If `fdt.size` is greater than `FDT_SIZE_MAX` or `fdt.size` is less than
- *     `FDT_HEADER_SIZE` or `be32(fdt.blob, FDT_OFF_VERSION)` is less than
- *     `FDT_VERSION_MIN` or `pos` is greater than `fdt.size` or `end` is greater
- *     than `fdt.size` or `end` is less than `pos` or `fdt.strings` is greater
- *     than `fdt.size` or `fdt.strings_size` is greater than
- *     `(fdt.size - fdt.strings)`: \llrref{LLRQ_FDT_FDT_READ_03}
- *     1. Return `false`.
- * 14. While `ok` is true and `done` is false: \llrref{LLRQ_FDT_FDT_READ_04}
- *     1. Set `token` to `FDT_END + 1U`. \llrref{LLRQ_FDT_FDT_READ_05}
- *     2. If `(pos + 4U)` is less than or equal to `end`:
- *        \llrref{LLRQ_FDT_FDT_READ_04}, \llrref{LLRQ_FDT_FDT_READ_05}
- *        1. Call `be32()` with the arguments `fdt.blob` and `pos`, and store
- *           the result in `token`.
- *        2. Add `4U` to `pos`.
- *     3. If `token` is equal to `FDT_BEGIN_NODE`:
- *        \llrref{LLRQ_FDT_FDT_READ_06}, \llrref{LLRQ_FDT_FDT_READ_07}
- *        1. Set `name` to `pos`.
- *        2. Set `parent` to `stack[depth - 1U]` if `depth` is greater than
- *           `0U`, otherwise `NODE_OTHER`.
- *        3. While `pos` is less than `end` and `fdt.blob[pos]` is not equal to
- *           `0U`:
- *           1. Increment `pos`.
- *        4. If `pos` is greater than or equal to `end` or `depth` is greater
- *           than or equal to `DEPTH_MAX`: \llrref{LLRQ_FDT_FDT_READ_07}
- *           1. Set `ok` to `false`.
- *        5. Otherwise: \llrref{LLRQ_FDT_FDT_READ_06}
- *           1. Increment `depth`.
- *           2. Call `node_kind()` with the arguments the address of `fdt`,
- *              `name`, `end`, `depth`, `parent` and `info`, and store the
- *              result in `stack[depth - 1U]`.
- *           3. Set `pos` to `name + align4((pos - name) + 1U)`.
- *     4. Otherwise, if `token` is equal to `FDT_END_NODE`:
- *        \llrref{LLRQ_FDT_FDT_READ_08}, \llrref{LLRQ_FDT_FDT_READ_09}
- *        1. If `depth` is equal to `0U`: \llrref{LLRQ_FDT_FDT_READ_09}
- *           1. Set `ok` to `false`.
- *        2. Otherwise: \llrref{LLRQ_FDT_FDT_READ_08}
- *           1. Decrement `depth`.
- *     5. Otherwise, if `token` is equal to `FDT_PROP`:
- *        \llrref{LLRQ_FDT_FDT_READ_10}, \llrref{LLRQ_FDT_FDT_READ_11}
- *        1. If `(pos + 8U)` is greater than `end`:
- *           \llrref{LLRQ_FDT_FDT_READ_11}
- *           1. Set `ok` to `false`.
- *        2. Otherwise: \llrref{LLRQ_FDT_FDT_READ_10},
- *           \llrref{LLRQ_FDT_FDT_READ_11}
- *           1. Call `be32()` with the arguments `fdt.blob` and `pos`, and store
- *              the result in `length`.
- *           2. Call `be32()` with the arguments `fdt.blob` and `pos + 4U`, and
- *              store the result in `nameoff`.
- *           3. Add `8U` to `pos`.
- *           4. If `length` is greater than `(end - pos)` or `depth` is equal to
- *              `0U`: \llrref{LLRQ_FDT_FDT_READ_11}
- *              1. Set `ok` to `false`.
- *           5. Otherwise: \llrref{LLRQ_FDT_FDT_READ_10}
- *              1. Call `use_property()` with the arguments the address of
- *                 `fdt`, `stack[depth - 1U]`, `nameoff`, `pos`, `length`, the
- *                 address of `cells` and `info`.
- *              2. Add `align4(length)` to `pos`.
- *     6. Otherwise, if `token` is equal to `FDT_NOP`:
- *        \llrref{LLRQ_FDT_FDT_READ_12}
- *     7. Otherwise, if `token` is equal to `FDT_END`:
- *        \llrref{LLRQ_FDT_FDT_READ_13}
- *        1. Set `done` to `true`.
- *     8. Otherwise: \llrref{LLRQ_FDT_FDT_READ_05},
- *        \llrref{LLRQ_FDT_FDT_READ_14}
- *        1. Set `ok` to `false`.
- * 15. Return `ok && done`. \llrref{LLRQ_FDT_FDT_READ_05},
- *     \llrref{LLRQ_FDT_FDT_READ_07}, \llrref{LLRQ_FDT_FDT_READ_09},
- *     \llrref{LLRQ_FDT_FDT_READ_11}, \llrref{LLRQ_FDT_FDT_READ_13},
- *     \llrref{LLRQ_FDT_FDT_READ_14}
+ * 1. Set @p cells to @p{{ 2U, 1U, 1U }}. @llrref{LLRQ_FDT_FDT_READ_04}
+ * 2. Set @p depth to @p{0U}. @llrref{LLRQ_FDT_FDT_READ_04}
+ * 3. Set @p ok to @p true. @llrref{LLRQ_FDT_FDT_READ_04}
+ * 4. Set @p done to @p false. @llrref{LLRQ_FDT_FDT_READ_04}
+ * 5. Call @p memset() with the arguments @p info, @p 0 and @p{sizeof(*info)}.
+ *    @llrref{LLRQ_FDT_FDT_READ_01}
+ * 6. Set @p fdt.blob to @p{(const uint8_t *) (uintptr_t) address}.
+ *    @llrref{LLRQ_FDT_FDT_READ_02}, @llrref{LLRQ_FDT_FDT_READ_03},
+ *    @llrref{LLRQ_FDT_FDT_READ_04}
+ * 7. If @p{be32(fdt.blob, 0U)} is not equal to @p{FDT_MAGIC}:
+ *    @llrref{LLRQ_FDT_FDT_READ_02}
+ *    1. Return @p false.
+ * 8. Call @p be32() with the arguments @p fdt.blob and @p{FDT_OFF_TOTALSIZE},
+ *    and store the result in @p fdt.size. @llrref{LLRQ_FDT_FDT_READ_03}
+ * 9. Call @p be32() with the arguments @p fdt.blob and @p{FDT_OFF_STRUCT}, and
+ *    store the result in @p pos. @llrref{LLRQ_FDT_FDT_READ_03}
+ * 10. Set @p end to @p{pos + be32(fdt.blob, FDT_OFF_SIZE_STRUCT)}.
+ *     @llrref{LLRQ_FDT_FDT_READ_03}
+ * 11. Call @p be32() with the arguments @p fdt.blob and @p{FDT_OFF_STRINGS},
+ *     and store the result in @p fdt.strings. @llrref{LLRQ_FDT_FDT_READ_03}
+ * 12. Call @p be32() with the arguments @p fdt.blob and
+ *     @p{FDT_OFF_SIZE_STRINGS}, and store the result in @p fdt.strings_size.
+ *     @llrref{LLRQ_FDT_FDT_READ_03}
+ * 13. If @p fdt.size is greater than @p{FDT_SIZE_MAX} or @p fdt.size is less
+ *     than @p{FDT_HEADER_SIZE} or @p{be32(fdt.blob, FDT_OFF_VERSION)} is less
+ *     than @p{FDT_VERSION_MIN} or @p pos is greater than @p fdt.size or @p end
+ *     is greater than @p fdt.size or @p end is less than @p pos or
+ *     @p fdt.strings is greater than @p fdt.size or @p fdt.strings_size is
+ *     greater than @p{(fdt.size - fdt.strings)}: @llrref{LLRQ_FDT_FDT_READ_03}
+ *     1. Return @p false.
+ * 14. While @p ok is true and @p done is false: @llrref{LLRQ_FDT_FDT_READ_04}
+ *     1. Set @p token to @p{FDT_END + 1U}. @llrref{LLRQ_FDT_FDT_READ_05}
+ *     2. If @p{(pos + 4U)} is less than or equal to @p{end}:
+ *        @llrref{LLRQ_FDT_FDT_READ_04}, @llrref{LLRQ_FDT_FDT_READ_05}
+ *        1. Call @p be32() with the arguments @p fdt.blob and @p pos, and store
+ *           the result in @p token.
+ *        2. Add @p{4U} to @p pos.
+ *     3. If @p token is equal to @p{FDT_BEGIN_NODE}:
+ *        @llrref{LLRQ_FDT_FDT_READ_06}, @llrref{LLRQ_FDT_FDT_READ_07}
+ *        1. Set @p name to @p pos.
+ *        2. Set @p parent to @p{stack[depth - 1U]} if @p depth is greater than
+ *           @p{0U}, otherwise @p{NODE_OTHER}.
+ *        3. While @p pos is less than @p end and @p{fdt.blob[pos]} is not equal
+ *           to @p{0U}:
+ *           1. Increment @p pos.
+ *        4. If @p pos is greater than or equal to @p end or @p depth is greater
+ *           than or equal to @p{DEPTH_MAX}: @llrref{LLRQ_FDT_FDT_READ_07}
+ *           1. Set @p ok to @p false.
+ *        5. Otherwise: @llrref{LLRQ_FDT_FDT_READ_06}
+ *           1. Increment @p depth.
+ *           2. Call @p node_kind() with the arguments the address of @p fdt,
+ *              @p name, @p end, @p depth, @p parent and @p info, and store the
+ *              result in @p{stack[depth - 1U]}.
+ *           3. Set @p pos to @p{name + align4((pos - name) + 1U)}.
+ *     4. Otherwise, if @p token is equal to @p{FDT_END_NODE}:
+ *        @llrref{LLRQ_FDT_FDT_READ_08}, @llrref{LLRQ_FDT_FDT_READ_09}
+ *        1. If @p depth is equal to @p{0U}: @llrref{LLRQ_FDT_FDT_READ_09}
+ *           1. Set @p ok to @p false.
+ *        2. Otherwise: @llrref{LLRQ_FDT_FDT_READ_08}
+ *           1. Decrement @p depth.
+ *     5. Otherwise, if @p token is equal to @p{FDT_PROP}:
+ *        @llrref{LLRQ_FDT_FDT_READ_10}, @llrref{LLRQ_FDT_FDT_READ_11}
+ *        1. If @p{(pos + 8U)} is greater than @p{end}:
+ *           @llrref{LLRQ_FDT_FDT_READ_11}
+ *           1. Set @p ok to @p false.
+ *        2. Otherwise: @llrref{LLRQ_FDT_FDT_READ_10},
+ *           @llrref{LLRQ_FDT_FDT_READ_11}
+ *           1. Call @p be32() with the arguments @p fdt.blob and @p pos, and
+ *              store the result in @p length.
+ *           2. Call @p be32() with the arguments @p fdt.blob and @p{pos + 4U},
+ *              and store the result in @p nameoff.
+ *           3. Add @p{8U} to @p pos.
+ *           4. If @p length is greater than @p{(end - pos)} or @p depth is
+ *              equal to @p{0U}: @llrref{LLRQ_FDT_FDT_READ_11}
+ *              1. Set @p ok to @p false.
+ *           5. Otherwise: @llrref{LLRQ_FDT_FDT_READ_10}
+ *              1. Call @p use_property() with the arguments the address of
+ *                 @p fdt, @p{stack[depth - 1U]}, @p nameoff, @p pos, @p length,
+ *                 the address of @p cells and @p info.
+ *              2. Add @p{align4(length)} to @p pos.
+ *     6. Otherwise, if @p token is equal to @p{FDT_NOP}:
+ *        @llrref{LLRQ_FDT_FDT_READ_12}
+ *     7. Otherwise, if @p token is equal to @p{FDT_END}:
+ *        @llrref{LLRQ_FDT_FDT_READ_13}
+ *        1. Set @p done to @p true.
+ *     8. Otherwise: @llrref{LLRQ_FDT_FDT_READ_05},
+ *        @llrref{LLRQ_FDT_FDT_READ_14}
+ *        1. Set @p ok to @p false.
+ * 15. Return @p{ok && done}. @llrref{LLRQ_FDT_FDT_READ_05},
+ *     @llrref{LLRQ_FDT_FDT_READ_07}, @llrref{LLRQ_FDT_FDT_READ_09},
+ *     @llrref{LLRQ_FDT_FDT_READ_11}, @llrref{LLRQ_FDT_FDT_READ_13},
+ *     @llrref{LLRQ_FDT_FDT_READ_14}
  *
  * @calls
- * - `memset()`
- * - `be32()`
- * - `node_kind()`
- * - `align4()`
- * - `use_property()`
+ * - memset()
+ * - be32()
+ * - node_kind()
+ * - align4()
+ * - use_property()
  */
 /*
  * MISRA C:2025 Rule 11.4 deviation (fdt_read()): QEMU puts the device

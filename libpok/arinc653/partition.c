@@ -29,6 +29,11 @@
  * MAP_START_CONDITION(), in libpok/include/arinc653/arincutils.h.
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_partition_mode_e (was pok_partition_mode_t), pok_ret_e (was pok_ret_t).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -54,7 +59,7 @@
 #include <arinc653/arincutils.h>
 
 /**
- * @funcname `GET_PARTITION_STATUS`
+ * @funcname GET_PARTITION_STATUS
  *
  * @description
  * Returns the status of the partition (ARINC 653 service): its ID, period,
@@ -62,83 +67,85 @@
  * (1).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `PARTITION_STATUS` | `PARTITION_STATUS_TYPE *` | [out] Where the status is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR. |
+ * @table
+ * @row{PARTITION_STATUS, PARTITION_STATUS_TYPE *, [out] Where the status is
+ *   stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `core_status` | `pok_partition_status_t` | The kernel's status |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_status, pok_partition_status_t, The kernel's status}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_current_partition_get_status()` with the address of
- *    `core_status`, and store the result in `core_ret`.
- * 2. Check that `core_ret == POK_ERRNO_OK` holds (assert_os: stop otherwise).
- * 3. Set `PARTITION_STATUS->IDENTIFIER` to `core_status.id`.
- * 4. Set `PARTITION_STATUS->PERIOD` to `core_status.period`.
- * 5. Set `PARTITION_STATUS->DURATION` to `core_status.duration`.
- * 6. Set `PARTITION_STATUS->LOCK_LEVEL` to `core_status.lock_level`.
- * 7. Depending on `core_status.mode`:
- *    1. Case `MAP_OPERATING_MODE(POK_PARTITION_MODE_IDLE, IDLE)`:
- *       1. Use the macro `MAP_OPERATING_MODE()` with the arguments
- *          `POK_PARTITION_MODE_IDLE` and `IDLE`.
+ * 1. Call @p pok_current_partition_get_status() with the address of
+ *    @p core_status, and store the result in @p core_ret.
+ * 2. Check that @p{core_ret == POK_ERRNO_OK} holds (assert_os: stop otherwise).
+ * 3. Set @p{PARTITION_STATUS->IDENTIFIER} to @p core_status.id.
+ * 4. Set @p{PARTITION_STATUS->PERIOD} to @p core_status.period.
+ * 5. Set @p{PARTITION_STATUS->DURATION} to @p core_status.duration.
+ * 6. Set @p{PARTITION_STATUS->LOCK_LEVEL} to @p core_status.lock_level.
+ * 7. Depending on @p{core_status.mode}:
+ *    1. Case @p{MAP_OPERATING_MODE(POK_PARTITION_MODE_IDLE, IDLE)}:
+ *       1. Use the macro @p MAP_OPERATING_MODE() with the arguments
+ *          @p{POK_PARTITION_MODE_IDLE} and @p{IDLE}.
  *       2. Leave the switch.
- *    2. Case `MAP_OPERATING_MODE(POK_PARTITION_MODE_NORMAL, NORMAL)`:
- *       1. Use the macro `MAP_OPERATING_MODE()` with the arguments
- *          `POK_PARTITION_MODE_NORMAL` and `NORMAL`.
+ *    2. Case @p{MAP_OPERATING_MODE(POK_PARTITION_MODE_NORMAL, NORMAL)}:
+ *       1. Use the macro @p MAP_OPERATING_MODE() with the arguments
+ *          @p{POK_PARTITION_MODE_NORMAL} and @p{NORMAL}.
  *       2. Leave the switch.
- *    3. Case `MAP_OPERATING_MODE(POK_PARTITION_MODE_INIT_COLD, COLD_START)`:
- *       1. Use the macro `MAP_OPERATING_MODE()` with the arguments
- *          `POK_PARTITION_MODE_INIT_COLD` and `COLD_START`.
+ *    3. Case @p{MAP_OPERATING_MODE(POK_PARTITION_MODE_INIT_COLD, COLD_START)}:
+ *       1. Use the macro @p MAP_OPERATING_MODE() with the arguments
+ *          @p{POK_PARTITION_MODE_INIT_COLD} and @p{COLD_START}.
  *       2. Leave the switch.
- *    4. Case `MAP_OPERATING_MODE(POK_PARTITION_MODE_INIT_WARM, WARM_START)`:
- *       1. Use the macro `MAP_OPERATING_MODE()` with the arguments
- *          `POK_PARTITION_MODE_INIT_WARM` and `WARM_START`.
- *       2. Leave the switch.
- *    5. Otherwise (default):
- *       1. Check that `FALSE` holds (assert_os: stop otherwise).
- *       2. Leave the switch.
- * 8. Depending on `core_status.start_condition`:
- *    1. Case `MAP_START_CONDITION(POK_START_CONDITION_PARTITION_RESTART,
- *       PARTITION_RESTART)`:
- *       1. Use the macro `MAP_START_CONDITION()` with the arguments
- *          `POK_START_CONDITION_PARTITION_RESTART` and `PARTITION_RESTART`.
- *       2. Leave the switch.
- *    2. Case `MAP_START_CONDITION(POK_START_CONDITION_HM_MODULE_RESTART,
- *       HM_MODULE_RESTART)`:
- *       1. Use the macro `MAP_START_CONDITION()` with the arguments
- *          `POK_START_CONDITION_HM_MODULE_RESTART` and `HM_MODULE_RESTART`.
- *       2. Leave the switch.
- *    3. Case `MAP_START_CONDITION(POK_START_CONDITION_HM_PARTITION_RESTART,
- *       HM_PARTITION_RESTART)`:
- *       1. Use the macro `MAP_START_CONDITION()` with the arguments
- *          `POK_START_CONDITION_HM_PARTITION_RESTART` and
- *          `HM_PARTITION_RESTART`.
- *       2. Leave the switch.
- *    4. Case
- *       `MAP_START_CONDITION(POK_START_CONDITION_NORMAL_START, NORMAL_START)`:
- *       1. Use the macro `MAP_START_CONDITION()` with the arguments
- *          `POK_START_CONDITION_NORMAL_START` and `NORMAL_START`.
+ *    4. Case @p{MAP_OPERATING_MODE(POK_PARTITION_MODE_INIT_WARM, WARM_START)}:
+ *       1. Use the macro @p MAP_OPERATING_MODE() with the arguments
+ *          @p{POK_PARTITION_MODE_INIT_WARM} and @p{WARM_START}.
  *       2. Leave the switch.
  *    5. Otherwise (default):
- *       1. Set `PARTITION_STATUS->START_CONDITION` to `NORMAL_START`.
+ *       1. Check that @p{FALSE} holds (assert_os: stop otherwise).
  *       2. Leave the switch.
- * 9. Set `PARTITION_STATUS->NUM_ASSIGNED_CORES` to `1`.
- * 10. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 8. Depending on @p{core_status.start_condition}:
+ *    1. Case @p{MAP_START_CONDITION(POK_START_CONDITION_PARTITION_RESTART,
+ *       PARTITION_RESTART)}:
+ *       1. Use the macro @p MAP_START_CONDITION() with the arguments
+ *          @p{POK_START_CONDITION_PARTITION_RESTART} and @p{PARTITION_RESTART}.
+ *       2. Leave the switch.
+ *    2. Case @p{MAP_START_CONDITION(POK_START_CONDITION_HM_MODULE_RESTART,
+ *       HM_MODULE_RESTART)}:
+ *       1. Use the macro @p MAP_START_CONDITION() with the arguments
+ *          @p{POK_START_CONDITION_HM_MODULE_RESTART} and @p{HM_MODULE_RESTART}.
+ *       2. Leave the switch.
+ *    3. Case @p{MAP_START_CONDITION(POK_START_CONDITION_HM_PARTITION_RESTART,
+ *       HM_PARTITION_RESTART)}:
+ *       1. Use the macro @p MAP_START_CONDITION() with the arguments
+ *          @p{POK_START_CONDITION_HM_PARTITION_RESTART} and
+ *          @p{HM_PARTITION_RESTART}.
+ *       2. Leave the switch.
+ *    4. Case @p{MAP_START_CONDITION(POK_START_CONDITION_NORMAL_START,
+ *       NORMAL_START)}:
+ *       1. Use the macro @p MAP_START_CONDITION() with the arguments
+ *          @p{POK_START_CONDITION_NORMAL_START} and @p{NORMAL_START}.
+ *       2. Leave the switch.
+ *    5. Otherwise (default):
+ *       1. Set @p{PARTITION_STATUS->START_CONDITION} to @p{NORMAL_START}.
+ *       2. Leave the switch.
+ * 9. Set @p{PARTITION_STATUS->NUM_ASSIGNED_CORES} to @p 1.
+ * 10. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `pok_current_partition_get_status()`
- * - `assertion_os_fail()`
+ * - pok_current_partition_get_status()
+ * - assertion_os_fail()
  */
 void GET_PARTITION_STATUS (PARTITION_STATUS_TYPE *PARTITION_STATUS,
                            RETURN_CODE_TYPE      *RETURN_CODE)
@@ -180,69 +187,71 @@ void GET_PARTITION_STATUS (PARTITION_STATUS_TYPE *PARTITION_STATUS,
 }
 
 /**
- * @funcname `SET_PARTITION_MODE`
+ * @funcname SET_PARTITION_MODE
  *
  * @description
  * Sets the operating mode of the partition (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `OPERATING_MODE` | `OPERATING_MODE_TYPE` | [in] The mode: IDLE, NORMAL, COLD_START or WARM_START. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, NO_ACTION, INVALID_MODE or INVALID_PARAM. |
+ * @table
+ * @row{OPERATING_MODE, OPERATING_MODE_TYPE, [in] The mode: IDLE, NORMAL,
+ *   COLD_START or WARM_START.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, NO_ACTION, INVALID_MODE or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_mode` | `pok_partition_mode_e` | The kernel's mode |
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_mode, pok_partition_mode_e, The kernel's mode}
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Depending on `OPERATING_MODE`:
- *    1. Case `IDLE`:
- *       1. Set `core_mode` to `POK_PARTITION_MODE_IDLE`.
+ * 1. Depending on @p{OPERATING_MODE}:
+ *    1. Case @p{IDLE}:
+ *       1. Set @p core_mode to @p{POK_PARTITION_MODE_IDLE}.
  *       2. Leave the switch.
- *    2. Case `NORMAL`:
- *       1. Set `core_mode` to `POK_PARTITION_MODE_NORMAL`.
+ *    2. Case @p{NORMAL}:
+ *       1. Set @p core_mode to @p{POK_PARTITION_MODE_NORMAL}.
  *       2. Leave the switch.
- *    3. Case `COLD_START`:
- *       1. Set `core_mode` to `POK_PARTITION_MODE_INIT_COLD`.
+ *    3. Case @p{COLD_START}:
+ *       1. Set @p core_mode to @p{POK_PARTITION_MODE_INIT_COLD}.
  *       2. Leave the switch.
- *    4. Case `WARM_START`:
- *       1. Set `core_mode` to `POK_PARTITION_MODE_INIT_WARM`.
+ *    4. Case @p{WARM_START}:
+ *       1. Set @p core_mode to @p{POK_PARTITION_MODE_INIT_WARM}.
  *       2. Leave the switch.
  *    5. Otherwise (default):
- *       1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ *       1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *       2. Return.
- * 2. Call `pok_partition_set_mode_current()` with the argument `core_mode`, and
- *    store the result in `core_ret`.
- * 3. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 2. Call @p pok_partition_set_mode_current() with the argument @p core_mode,
+ *    and store the result in @p core_ret.
+ * 3. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments
- *          `POK_ERRNO_UNAVAILABLE` and `NO_ACTION`.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments
- *          `POK_ERRNO_PARTITION_MODE` and `INVALID_MODE`.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_PARTITION_MODE} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_PARAM`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_partition_set_mode_current()`
+ * - pok_partition_set_mode_current()
  */
 void SET_PARTITION_MODE (OPERATING_MODE_TYPE OPERATING_MODE,
                          RETURN_CODE_TYPE *RETURN_CODE)

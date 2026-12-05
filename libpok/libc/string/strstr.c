@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -31,16 +37,16 @@
 #include <string.h>
 
 /**
- * @funcname `strstr`
+ * @funcname strstr
  *
  * @description
  * Finds the first occurrence of a string in another (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The string. |
- * | `s2` | `const char *` | [in] The string looked for. |
+ * @table
+ * @row{s1, const char *, [in] The string.}
+ * @row{s2, const char *, [in] The string looked for.}
+ * @endtable
  *
  * @return The address of the occurrence, s1 if s2 is empty, or NULL if there is
  *         none.
@@ -49,33 +55,34 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `found` | `const char *` | The occurrence |
- * | `p` | `const char *` | The position in s1 |
- * | `s2_len` | `size_t` | The length of s2 |
+ * @table
+ * @row{found, const char *, The occurrence}
+ * @row{p, const char *, The position in s1}
+ * @row{s2_len, size_t, The length of s2}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `strlen()` with the argument `s2`, and store the result in `s2_len`.
- * 2. Set `found` to `NULL`.
- * 3. If `s2_len` is equal to `0U`:
- *    1. Set `found` to `s1`.
+ * 1. Call @p strlen() with the argument @p s2, and store the result in
+ *    @p s2_len.
+ * 2. Set @p found to @p NULL.
+ * 3. If @p s2_len is equal to @p{0U}:
+ *    1. Set @p found to @p s1.
  * 4. Otherwise:
- *    1. Set `p` to `s1`.
- *    2. While `found` is NULL and the value at `p` is not equal to `'\0'`:
- *       1. If `strncmp(p, s2, s2_len)` is equal to `0`:
- *          1. Set `found` to `p`.
+ *    1. Set @p p to @p s1.
+ *    2. While @p found is NULL and the value at @p p is not equal to @p{'\0'}:
+ *       1. If @p{strncmp(p, s2, s2_len)} is equal to @p 0:
+ *          1. Set @p found to @p p.
  *       2. Otherwise:
- *          1. Increment `p`.
- * 5. Return `(char*)found`.
+ *          1. Increment @p p.
+ * 5. Return @p{(char*)found}.
  *
  * @calls
- * - `strlen()`
- * - `strncmp()`
+ * - strlen()
+ * - strncmp()
  */
 char *strstr(const char *s1, const char *s2)
 {

@@ -25,6 +25,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -40,17 +46,17 @@
 #ifdef POK_CONFIG_NEEDS_FUNC_STRNCASECMP
 
 /**
- * @funcname `strncasecmp`
+ * @funcname strncasecmp
  *
  * @description
  * Compares two strings without regard to case, up to n characters (POSIX).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The first string. |
- * | `s2` | `const char *` | [in] The second string. |
- * | `n` | `size_t` | [in] The maximum number of characters. |
+ * @table
+ * @row{s1, const char *, [in] The first string.}
+ * @row{s2, const char *, [in] The second string.}
+ * @row{n, size_t, [in] The maximum number of characters.}
+ * @endtable
  *
  * @return 0 if they are equal, otherwise the difference of the first characters
  *         that differ, in lower case (as POSIX.1-2008 requires).
@@ -59,27 +65,27 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `diff` | `int` | The difference of the characters |
- * | `i` | `unsigned int` | The index of the character |
+ * @table
+ * @row{diff, int, The difference of the characters}
+ * @row{i, unsigned int, The index of the character}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0`; then while `i` is less than `n`, repeat (after each pass:
- *    increment `i`):
- *    1. If `s1[i]` is equal to `'\0'` and `s2[i]` is equal to `'\0'`:
- *       1. Return `0`.
- *    2. Set `diff` to `tolower(s1[i]) - tolower(s2[i])`.
- *    3. If `diff` is not equal to `0`:
- *       1. Return `diff`.
- * 2. Return `0`.
+ * 1. Set @p i to @p 0; then while @p i is less than @p n, repeat (after each
+ *    pass: increment @p i):
+ *    1. If @p{s1[i]} is equal to @p{'\0'} and @p{s2[i]} is equal to @p{'\0'}:
+ *       1. Return @p 0.
+ *    2. Set @p diff to @p{tolower(s1[i]) - tolower(s2[i])}.
+ *    3. If @p diff is not equal to @p 0:
+ *       1. Return @p diff.
+ * 2. Return @p 0.
  *
  * @calls
- * - `tolower()`
+ * - tolower()
  */
 __attribute__ ((weak))
 int strncasecmp(const char *s1, const char *s2, size_t n)

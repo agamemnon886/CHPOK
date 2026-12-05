@@ -32,6 +32,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -47,50 +53,52 @@
 
 
 /**
- * @funcname `GET_MEMORY_BLOCK_STATUS`
+ * @funcname GET_MEMORY_BLOCK_STATUS
  *
  * @description
  * Returns the status of a memory block by name (ARINC 653 service): its
  * address, access mode and size.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `MEMORY_BLOCK_NAME` | `const MEMORY_BLOCK_NAME_TYPE` | [in] The name. |
- * | `MEMORY_BLOCK_STATUS` | `MEMORY_BLOCK_STATUS_TYPE *` | [out] Where the status is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_CONFIG. |
+ * @table
+ * @row{MEMORY_BLOCK_NAME, const MEMORY_BLOCK_NAME_TYPE, [in] The name.}
+ * @row{MEMORY_BLOCK_STATUS, MEMORY_BLOCK_STATUS_TYPE *, [out] Where the status
+ *   is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `mb_status` | `jet_memory_block_status_t` | The kernel's status of the block |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{mb_status, jet_memory_block_status_t, The kernel's status of the block}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_memory_block_get_status()` with the arguments
- *    `MEMORY_BLOCK_NAME` and the address of `mb_status`, and store the result
- *    in `core_ret`.
- * 2. If `core_ret` is not equal to `POK_ERRNO_OK`:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 1. Call @p pok_memory_block_get_status() with the arguments
+ *    @p MEMORY_BLOCK_NAME and the address of @p mb_status, and store the result
+ *    in @p core_ret.
+ * 2. If @p core_ret is not equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  * 3. Otherwise:
- *    1. Set `*RETURN_CODE` to `NO_ERROR`.
- *    2. Set `MEMORY_BLOCK_STATUS->MEMORY_BLOCK_ADDR` to
- *       `(void *)mb_status.addr`.
- *    3. If `mb_status.mode` is equal to `JET_MEMORY_BLOCK_READ_WRITE`:
- *       1. Set `MEMORY_BLOCK_STATUS->MEMORY_BLOCK_MODE` to `MB_READ_WRITE`.
+ *    1. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ *    2. Set @p{MEMORY_BLOCK_STATUS->MEMORY_BLOCK_ADDR} to
+ *       @p{(void *)mb_status.addr}.
+ *    3. If @p mb_status.mode is equal to @p{JET_MEMORY_BLOCK_READ_WRITE}:
+ *       1. Set @p{MEMORY_BLOCK_STATUS->MEMORY_BLOCK_MODE} to @p{MB_READ_WRITE}.
  *    4. Otherwise:
- *       1. Set `MEMORY_BLOCK_STATUS->MEMORY_BLOCK_MODE` to `MB_READ`.
- *    5. Set `MEMORY_BLOCK_STATUS->MEMORY_BLOCK_SIZE` to `mb_status.size`.
+ *       1. Set @p{MEMORY_BLOCK_STATUS->MEMORY_BLOCK_MODE} to @p{MB_READ}.
+ *    5. Set @p{MEMORY_BLOCK_STATUS->MEMORY_BLOCK_SIZE} to @p mb_status.size.
  *
  * @calls
- * - `pok_memory_block_get_status()`
+ * - pok_memory_block_get_status()
  */
 void GET_MEMORY_BLOCK_STATUS (
         /*in */ const MEMORY_BLOCK_NAME_TYPE   MEMORY_BLOCK_NAME,

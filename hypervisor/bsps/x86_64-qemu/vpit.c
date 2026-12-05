@@ -51,6 +51,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -67,16 +73,16 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `channel_reset`
+ * @funcname channel_reset
  *
  * @description
  * Resets one channel of the virtual PIT: mode 0, LSB then MSB access, no
  * count loaded, not counting.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `vpit_channel_t *` | [out] The channel. |
+ * @table
+ * @row{ch, vpit_channel_t *, [out] The channel.}
+ * @endtable
  *
  * @globals
  * None.
@@ -85,35 +91,34 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_CHANNEL_RESET_01}: `channel_reset()` shall reset one
+ * - @hlrid{HLRQ_VPIT_CHANNEL_RESET_01}: @p channel_reset() shall reset one
  *   channel of the emulated 8254 timer: mode 0, low then high byte, no count
  *   loaded, not counting.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_CHANNEL_RESET_01}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_CHANNEL_RESET_01}: `channel_reset()` shall set, in the
- *   channel, `mode` to 0, `access` to `PIT_ACCESS_WORD`, `write_msb`,
- *   `read_msb` and `latched` to false, `written_lsb` and `latch` to 0, `reload`
- *   to `PIT_MAX_COUNT`, `loaded` and `counting` to false, and `start_tsc` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_CHANNEL_RESET_01}
+ * - @llrid{LLRQ_VPIT_CHANNEL_RESET_01}: @p channel_reset() shall set, in the
+ *   channel, @p mode to 0, @p access to @p{PIT_ACCESS_WORD}, @p write_msb,
+ *   @p read_msb and @p latched to false, @p written_lsb and @p{latch} to 0,
+ *   @p reload to @p{PIT_MAX_COUNT}, @p loaded and @p counting to false, and
+ *   @p start_tsc to 0.
+ *   @traced_from{HLRQ_VPIT_CHANNEL_RESET_01}
  *
  * @design
- * 1. Set `ch->mode` to `0U`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 2. Set `ch->access` to `PIT_ACCESS_WORD`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 3. Set `ch->write_msb` to `false`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 4. Set `ch->read_msb` to `false`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 5. Set `ch->latched` to `false`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 6. Set `ch->written_lsb` to `0U`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 7. Set `ch->latch` to `0U`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 8. Set `ch->reload` to `PIT_MAX_COUNT`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 9. Set `ch->loaded` to `false`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 10. Set `ch->counting` to `false`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
- * 11. Set `ch->start_tsc` to `0U`. \llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 1. Set @p{ch->mode} to @p{0U}. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 2. Set @p{ch->access} to @p{PIT_ACCESS_WORD}.
+ *    @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 3. Set @p{ch->write_msb} to @p false. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 4. Set @p{ch->read_msb} to @p false. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 5. Set @p{ch->latched} to @p false. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 6. Set @p{ch->written_lsb} to @p{0U}. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 7. Set @p{ch->latch} to @p{0U}. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 8. Set @p{ch->reload} to @p{PIT_MAX_COUNT}.
+ *    @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 9. Set @p{ch->loaded} to @p false. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 10. Set @p{ch->counting} to @p false. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
+ * 11. Set @p{ch->start_tsc} to @p{0U}. @llrref{LLRQ_VPIT_CHANNEL_RESET_01}
  *
  * @calls
  * None.
@@ -134,59 +139,52 @@ static void channel_reset(vpit_channel_t *ch)
 }
 
 /**
- * @funcname `vpit_reset`
+ * @funcname vpit_reset
  *
  * @description
  * Resets the virtual PIT and port B of a VM (on load and reset), and stops
  * the local APIC timer behind channel 0.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `vpit_t *` | [out] The virtual PIT. |
+ * @table
+ * @row{pit, vpit_t *, [out] The virtual PIT.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The index of the channel |
+ * @table
+ * @row{i, uint32_t, The index of the channel}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_VPIT_RESET_01}: `vpit_reset()` shall reset the emulated
+ * - @hlrid{HLRQ_VPIT_VPIT_RESET_01}: @p vpit_reset() shall reset the emulated
  *   8254 timer and port B of a VM when it is loaded, and stop the timer behind
  *   channel 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *   - \srqref{SRQ_HV_TMR_006}
- *   - \srqref{SRQ_HV_VM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_RESET_01}
- *   - \llrref{LLRQ_VPIT_VPIT_RESET_02}
+ *   @traced_from{SRQ_HV_TMR_002, SRQ_HV_TMR_006, SRQ_HV_VM_004}
+ *   @traces_to{LLRQ_VPIT_VPIT_RESET_01, LLRQ_VPIT_VPIT_RESET_02}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_VPIT_RESET_01}: `vpit_reset()` shall call
- *   `channel_reset()` once for each of the `PIT_CHANNELS` channels of `pit`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_RESET_01}
- * - \llrid{LLRQ_VPIT_VPIT_RESET_02}: `vpit_reset()` shall set `gate2` and
- *   `speaker` of `pit` to false and call `lapic_timer_stop()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_RESET_01}
+ * - @llrid{LLRQ_VPIT_VPIT_RESET_01}: @p vpit_reset() shall call
+ *   @p channel_reset() once for each of the @p{PIT_CHANNELS} channels of
+ *   @p pit.
+ *   @traced_from{HLRQ_VPIT_VPIT_RESET_01}
+ * - @llrid{LLRQ_VPIT_VPIT_RESET_02}: @p vpit_reset() shall set @p gate2 and
+ *   @p speaker of @p pit to false and call @p lapic_timer_stop() once.
+ *   @traced_from{HLRQ_VPIT_VPIT_RESET_01}
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `PIT_CHANNELS`, repeat (after
- *    each pass: increment `i`): \llrref{LLRQ_VPIT_VPIT_RESET_01}
- *    1. Call `channel_reset()` with the address of `pit->channel[i]`.
- * 2. Set `pit->gate2` to `false`. \llrref{LLRQ_VPIT_VPIT_RESET_02}
- * 3. Set `pit->speaker` to `false`. \llrref{LLRQ_VPIT_VPIT_RESET_02}
- * 4. Call `lapic_timer_stop()`. \llrref{LLRQ_VPIT_VPIT_RESET_02}
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p{PIT_CHANNELS}, repeat
+ *    (after each pass: increment @p i): @llrref{LLRQ_VPIT_VPIT_RESET_01}
+ *    1. Call @p channel_reset() with the address of @p{pit->channel[i]}.
+ * 2. Set @p{pit->gate2} to @p false. @llrref{LLRQ_VPIT_VPIT_RESET_02}
+ * 3. Set @p{pit->speaker} to @p false. @llrref{LLRQ_VPIT_VPIT_RESET_02}
+ * 4. Call @p lapic_timer_stop(). @llrref{LLRQ_VPIT_VPIT_RESET_02}
  *
  * @calls
- * - `channel_reset()`
- * - `lapic_timer_stop()`
+ * - channel_reset()
+ * - lapic_timer_stop()
  */
 void vpit_reset(vpit_t *pit)
 {
@@ -199,15 +197,15 @@ void vpit_reset(vpit_t *pit)
 }
 
 /**
- * @funcname `periodic`
+ * @funcname periodic
  *
  * @description
  * Tells whether a channel is in a periodic mode (2 or 3).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const vpit_channel_t *` | [in] The channel. |
+ * @table
+ * @row{ch, const vpit_channel_t *, [in] The channel.}
+ * @endtable
  *
  * @return true for modes 2 and 3.
  *
@@ -218,36 +216,26 @@ void vpit_reset(vpit_t *pit)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_PERIODIC_01}: If a channel is in a periodic mode, 2 or 3,
- *   `periodic()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *   - \srqref{SRQ_HV_TMR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_PERIODIC_01}
- * - \hlrid{HLRQ_VPIT_PERIODIC_02}: If a channel is in a mode other than 2 and
- *   3, `periodic()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *   - \srqref{SRQ_HV_TMR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_PERIODIC_02}
+ * - @hlrid{HLRQ_VPIT_PERIODIC_01}: If a channel is in a periodic mode, 2 or 3,
+ *   @p periodic() shall return true.
+ *   @traced_from{SRQ_HV_TMR_002, SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_PERIODIC_01}
+ * - @hlrid{HLRQ_VPIT_PERIODIC_02}: If a channel is in a mode other than 2 and
+ *   3, @p periodic() shall return false.
+ *   @traced_from{SRQ_HV_TMR_002, SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_PERIODIC_02}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_PERIODIC_01}: If `mode` of the channel is 2 or 3,
- *   `periodic()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PERIODIC_01}
- * - \llrid{LLRQ_VPIT_PERIODIC_02}: If `mode` of the channel is neither 2 nor 3,
- *   `periodic()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PERIODIC_02}
+ * - @llrid{LLRQ_VPIT_PERIODIC_01}: If @p mode of the channel is 2 or 3,
+ *   @p periodic() shall return true.
+ *   @traced_from{HLRQ_VPIT_PERIODIC_01}
+ * - @llrid{LLRQ_VPIT_PERIODIC_02}: If @p mode of the channel is neither 2 nor
+ *   3, @p periodic() shall return false.
+ *   @traced_from{HLRQ_VPIT_PERIODIC_02}
  *
  * @design
- * 1. Return `(ch->mode == 2U) || (ch->mode == 3U)`.
- *    \llrref{LLRQ_VPIT_PERIODIC_01}, \llrref{LLRQ_VPIT_PERIODIC_02}
+ * 1. Return @p{(ch->mode == 2U) || (ch->mode == 3U)}.
+ *    @llrref{LLRQ_VPIT_PERIODIC_01}, @llrref{LLRQ_VPIT_PERIODIC_02}
  *
  * @calls
  * None.
@@ -258,16 +246,16 @@ static bool periodic(const vpit_channel_t *ch)
 }
 
 /**
- * @funcname `vpit_timer_running`
+ * @funcname vpit_timer_running
  *
  * @description
  * Tells whether channel 0 raises IRQ 0 periodically (svm.c then turns the
  * local APIC timer ticks into IRQ 0).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `const vpit_t *` | [in] The virtual PIT. |
+ * @table
+ * @row{pit, const vpit_t *, [in] The virtual PIT.}
+ * @endtable
  *
  * @return true if channel 0 counts in a periodic mode.
  *
@@ -278,40 +266,33 @@ static bool periodic(const vpit_channel_t *ch)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_VPIT_TIMER_RUNNING_01}: If channel 0 counts in a periodic
- *   mode, raising IRQ 0 periodically, `vpit_timer_running()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_01}
- * - \hlrid{HLRQ_VPIT_VPIT_TIMER_RUNNING_02}: If channel 0 does not count or is
- *   not in a periodic mode, `vpit_timer_running()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}
+ * - @hlrid{HLRQ_VPIT_VPIT_TIMER_RUNNING_01}: If channel 0 counts in a periodic
+ *   mode, raising IRQ 0 periodically, @p vpit_timer_running() shall return
+ *   true.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_VPIT_TIMER_RUNNING_01}
+ * - @hlrid{HLRQ_VPIT_VPIT_TIMER_RUNNING_02}: If channel 0 does not count or is
+ *   not in a periodic mode, @p vpit_timer_running() shall return false.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_VPIT_TIMER_RUNNING_01}: If `counting` of channel 0 is true
- *   and `periodic()` returns true for channel 0, `vpit_timer_running()` shall
- *   return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_TIMER_RUNNING_01}
- * - \llrid{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}: If `counting` of channel 0 is
- *   false, or `periodic()` returns false for channel 0, `vpit_timer_running()`
- *   shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_TIMER_RUNNING_02}
+ * - @llrid{LLRQ_VPIT_VPIT_TIMER_RUNNING_01}: If @p counting of channel 0 is
+ *   true and @p periodic() returns true for channel 0, @p vpit_timer_running()
+ *   shall return true.
+ *   @traced_from{HLRQ_VPIT_VPIT_TIMER_RUNNING_01}
+ * - @llrid{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}: If @p counting of channel 0 is
+ *   false, or @p periodic() returns false for channel 0,
+ *   @p vpit_timer_running() shall return false.
+ *   @traced_from{HLRQ_VPIT_VPIT_TIMER_RUNNING_02}
  *
  * @design
- * 1. Return `pit->channel[0].counting && periodic(&pit->channel[0])`.
- *    \llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_01},
- *    \llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}
+ * 1. Return @p{pit->channel[0].counting && periodic(&pit->channel[0])}.
+ *    @llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_01},
+ *    @llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}
  *
  * @calls
- * - `periodic()`
+ * - periodic()
  */
 bool vpit_timer_running(const vpit_t *pit)
 {
@@ -319,15 +300,15 @@ bool vpit_timer_running(const vpit_t *pit)
 }
 
 /**
- * @funcname `elapsed`
+ * @funcname elapsed
  *
  * @description
  * Returns the PIT ticks since a channel started counting, from the TSC.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const vpit_channel_t *` | [in] The channel. |
+ * @table
+ * @row{ch, const vpit_channel_t *, [in] The channel.}
+ * @endtable
  *
  * @return The PIT ticks.
  *
@@ -338,29 +319,25 @@ bool vpit_timer_running(const vpit_t *pit)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_ELAPSED_01}: `elapsed()` shall give the ticks of the 8254
+ * - @hlrid{HLRQ_VPIT_ELAPSED_01}: @p elapsed() shall give the ticks of the 8254
  *   timer since a channel started counting.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_ELAPSED_01}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_ELAPSED_01}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_ELAPSED_01}: `elapsed()` shall return the result of
- *   `hv_tsc_to_pit_ticks()` for the result of `x86_rdtsc()` minus `start_tsc`
- *   of the channel.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_ELAPSED_01}
+ * - @llrid{LLRQ_VPIT_ELAPSED_01}: @p elapsed() shall return the result of
+ *   @p hv_tsc_to_pit_ticks() for the result of @p x86_rdtsc() minus
+ *   @p start_tsc of the channel.
+ *   @traced_from{HLRQ_VPIT_ELAPSED_01}
  *
  * @design
- * 1. Call `hv_tsc_to_pit_ticks()` with the argument
- *    `x86_rdtsc() - ch->start_tsc`, and return its result.
- *    \llrref{LLRQ_VPIT_ELAPSED_01}
+ * 1. Call @p hv_tsc_to_pit_ticks() with the argument
+ *    @p{x86_rdtsc() - ch->start_tsc}, and return its result.
+ *    @llrref{LLRQ_VPIT_ELAPSED_01}
  *
  * @calls
- * - `hv_tsc_to_pit_ticks()`
- * - `x86_rdtsc()`
+ * - hv_tsc_to_pit_ticks()
+ * - x86_rdtsc()
  */
 static uint64_t elapsed(const vpit_channel_t *ch)
 {
@@ -368,15 +345,15 @@ static uint64_t elapsed(const vpit_channel_t *ch)
 }
 
 /**
- * @funcname `current_count`
+ * @funcname current_count
  *
  * @description
  * Returns the count of a channel now.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const vpit_channel_t *` | [in] The channel. |
+ * @table
+ * @row{ch, const vpit_channel_t *, [in] The channel.}
+ * @endtable
  *
  * @return The 16-bit count.
  *
@@ -384,54 +361,48 @@ static uint64_t elapsed(const vpit_channel_t *ch)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `count` | `uint32_t` | The count |
+ * @table
+ * @row{count, uint32_t, The count}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_CURRENT_COUNT_01}: `current_count()` shall give the
+ * - @hlrid{HLRQ_VPIT_CURRENT_COUNT_01}: @p current_count() shall give the
  *   present count of a channel.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_CURRENT_COUNT_01}
- *   - \llrref{LLRQ_VPIT_CURRENT_COUNT_02}
- *   - \llrref{LLRQ_VPIT_CURRENT_COUNT_03}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_CURRENT_COUNT_01, LLRQ_VPIT_CURRENT_COUNT_02,
+ *     LLRQ_VPIT_CURRENT_COUNT_03}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_CURRENT_COUNT_01}: If `counting` of the channel is false,
- *   `current_count()` shall return the low 16 bits of `reload`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_CURRENT_COUNT_01}
- * - \llrid{LLRQ_VPIT_CURRENT_COUNT_02}: If `counting` is true and `periodic()`
- *   returns true for the channel, `current_count()` shall return the low 16
- *   bits of `reload` minus the remainder of the result of `elapsed()` divided
- *   by `reload`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_CURRENT_COUNT_01}
- * - \llrid{LLRQ_VPIT_CURRENT_COUNT_03}: If `counting` is true and `periodic()`
- *   returns false for the channel, `current_count()` shall return the low 16
- *   bits of `reload` minus the remainder of the result of `elapsed()` divided
- *   by `PIT_MAX_COUNT`, modulo `PIT_MAX_COUNT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_CURRENT_COUNT_01}
+ * - @llrid{LLRQ_VPIT_CURRENT_COUNT_01}: If @p counting of the channel is false,
+ *   @p current_count() shall return the low 16 bits of @p reload.
+ *   @traced_from{HLRQ_VPIT_CURRENT_COUNT_01}
+ * - @llrid{LLRQ_VPIT_CURRENT_COUNT_02}: If @p counting is true and
+ *   @p periodic() returns true for the channel, @p current_count() shall return
+ *   the low 16 bits of @p reload minus the remainder of the result of
+ *   @p elapsed() divided by @p reload.
+ *   @traced_from{HLRQ_VPIT_CURRENT_COUNT_01}
+ * - @llrid{LLRQ_VPIT_CURRENT_COUNT_03}: If @p counting is true and
+ *   @p periodic() returns false for the channel, @p current_count() shall
+ *   return the low 16 bits of @p reload minus the remainder of the result of
+ *   @p elapsed() divided by @p{PIT_MAX_COUNT}, modulo @p{PIT_MAX_COUNT}.
+ *   @traced_from{HLRQ_VPIT_CURRENT_COUNT_01}
  *
  * @design
- * 1. If `ch->counting` is false: \llrref{LLRQ_VPIT_CURRENT_COUNT_01}
- *    1. Set `count` to `ch->reload`.
- * 2. Otherwise, if `periodic(ch)` is true: \llrref{LLRQ_VPIT_CURRENT_COUNT_02}
- *    1. Set `count` to `ch->reload - (uint32_t) (elapsed(ch) % ch->reload)`.
- * 3. Otherwise: \llrref{LLRQ_VPIT_CURRENT_COUNT_03}
- *    1. Set `count` to
- *       `(uint32_t) ((ch->reload - (elapsed(ch) % PIT_MAX_COUNT)) %`
- *       `PIT_MAX_COUNT)`.
- * 4. Return `(uint16_t) count`. \llrref{LLRQ_VPIT_CURRENT_COUNT_01},
- *    \llrref{LLRQ_VPIT_CURRENT_COUNT_02}, \llrref{LLRQ_VPIT_CURRENT_COUNT_03}
+ * 1. If @p{ch->counting} is false: @llrref{LLRQ_VPIT_CURRENT_COUNT_01}
+ *    1. Set @p count to @p{ch->reload}.
+ * 2. Otherwise, if @p{periodic(ch)} is true:
+ *    @llrref{LLRQ_VPIT_CURRENT_COUNT_02}
+ *    1. Set @p count to @p{ch->reload - (uint32_t) (elapsed(ch) % ch->reload)}.
+ * 3. Otherwise: @llrref{LLRQ_VPIT_CURRENT_COUNT_03}
+ *    1. Set @p count to
+ *       @p{(uint32_t) ((ch->reload - (elapsed(ch) % PIT_MAX_COUNT)) %}
+ *       @p{PIT_MAX_COUNT)}.
+ * 4. Return @p{(uint16_t) count}. @llrref{LLRQ_VPIT_CURRENT_COUNT_01},
+ *    @llrref{LLRQ_VPIT_CURRENT_COUNT_02}, @llrref{LLRQ_VPIT_CURRENT_COUNT_03}
  *
  * @calls
- * - `periodic()`
- * - `elapsed()`
+ * - periodic()
+ * - elapsed()
  */
 static uint16_t current_count(const vpit_channel_t *ch)
 {
@@ -451,15 +422,15 @@ static uint16_t current_count(const vpit_channel_t *ch)
 }
 
 /**
- * @funcname `output`
+ * @funcname output
  *
  * @description
  * Returns the output (OUT) of a channel now.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const vpit_channel_t *` | [in] The channel. |
+ * @table
+ * @row{ch, const vpit_channel_t *, [in] The channel.}
+ * @endtable
  *
  * @return true if the output is high.
  *
@@ -467,86 +438,71 @@ static uint16_t current_count(const vpit_channel_t *ch)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `out` | `bool` | The output |
+ * @table
+ * @row{out, bool, The output}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_OUTPUT_01}: If the output of a channel is high (a channel
+ * - @hlrid{HLRQ_VPIT_OUTPUT_01}: If the output of a channel is high (a channel
  *   that does not count in a mode other than 0, a mode 0 count that has reached
  *   the reload value, the first half of a mode 3 period, or a counting channel
- *   in a mode other than 0 and 3), `output()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_OUTPUT_01}
- *   - \llrref{LLRQ_VPIT_OUTPUT_03}
- *   - \llrref{LLRQ_VPIT_OUTPUT_05}
- *   - \llrref{LLRQ_VPIT_OUTPUT_07}
- * - \hlrid{HLRQ_VPIT_OUTPUT_02}: If the output of a channel is low (a mode 0
+ *   in a mode other than 0 and 3), @p output() shall return true.
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_OUTPUT_01, LLRQ_VPIT_OUTPUT_03, LLRQ_VPIT_OUTPUT_05,
+ *     LLRQ_VPIT_OUTPUT_07}
+ * - @hlrid{HLRQ_VPIT_OUTPUT_02}: If the output of a channel is low (a mode 0
  *   channel that does not count or whose count has not reached the reload
- *   value, or the second half of a mode 3 period), `output()` shall return
+ *   value, or the second half of a mode 3 period), @p output() shall return
  *   false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_OUTPUT_02}
- *   - \llrref{LLRQ_VPIT_OUTPUT_04}
- *   - \llrref{LLRQ_VPIT_OUTPUT_06}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_OUTPUT_02, LLRQ_VPIT_OUTPUT_04, LLRQ_VPIT_OUTPUT_06}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_OUTPUT_01}: If `counting` of the channel is false and
- *   `mode` is not 0, `output()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_OUTPUT_01}
- * - \llrid{LLRQ_VPIT_OUTPUT_02}: If `counting` is false and `mode` is 0,
- *   `output()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_OUTPUT_02}
- * - \llrid{LLRQ_VPIT_OUTPUT_03}: If `counting` is true, `mode` is 0 and the
- *   result of `elapsed()` is `reload` or more, `output()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_OUTPUT_01}
- * - \llrid{LLRQ_VPIT_OUTPUT_04}: If `counting` is true, `mode` is 0 and the
- *   result of `elapsed()` is less than `reload`, `output()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_OUTPUT_02}
- * - \llrid{LLRQ_VPIT_OUTPUT_05}: If `counting` is true, `mode` is 3 and the
- *   remainder of the result of `elapsed()` divided by `reload` is less than
- *   `(reload + 1) / 2`, `output()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_OUTPUT_01}
- * - \llrid{LLRQ_VPIT_OUTPUT_06}: If `counting` is true, `mode` is 3 and the
- *   remainder of the result of `elapsed()` divided by `reload` is not less than
- *   `(reload + 1) / 2`, `output()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_OUTPUT_02}
- * - \llrid{LLRQ_VPIT_OUTPUT_07}: If `counting` is true and `mode` is neither 0
- *   nor 3, `output()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_OUTPUT_01}
+ * - @llrid{LLRQ_VPIT_OUTPUT_01}: If @p counting of the channel is false and
+ *   @p mode is not 0, @p output() shall return true.
+ *   @traced_from{HLRQ_VPIT_OUTPUT_01}
+ * - @llrid{LLRQ_VPIT_OUTPUT_02}: If @p counting is false and @p mode is 0,
+ *   @p output() shall return false.
+ *   @traced_from{HLRQ_VPIT_OUTPUT_02}
+ * - @llrid{LLRQ_VPIT_OUTPUT_03}: If @p counting is true, @p mode is 0 and the
+ *   result of @p elapsed() is @p reload or more, @p output() shall return true.
+ *   @traced_from{HLRQ_VPIT_OUTPUT_01}
+ * - @llrid{LLRQ_VPIT_OUTPUT_04}: If @p counting is true, @p mode is 0 and the
+ *   result of @p elapsed() is less than @p reload, @p output() shall return
+ *   false.
+ *   @traced_from{HLRQ_VPIT_OUTPUT_02}
+ * - @llrid{LLRQ_VPIT_OUTPUT_05}: If @p counting is true, @p mode is 3 and the
+ *   remainder of the result of @p elapsed() divided by @p reload is less than
+ *   @p{(reload + 1) / 2}, @p output() shall return true.
+ *   @traced_from{HLRQ_VPIT_OUTPUT_01}
+ * - @llrid{LLRQ_VPIT_OUTPUT_06}: If @p counting is true, @p mode is 3 and the
+ *   remainder of the result of @p elapsed() divided by @p reload is not less
+ *   than @p{(reload + 1) / 2}, @p output() shall return false.
+ *   @traced_from{HLRQ_VPIT_OUTPUT_02}
+ * - @llrid{LLRQ_VPIT_OUTPUT_07}: If @p counting is true and @p mode is neither
+ *   0 nor 3, @p output() shall return true.
+ *   @traced_from{HLRQ_VPIT_OUTPUT_01}
  *
  * @design
- * 1. If `ch->counting` is false: \llrref{LLRQ_VPIT_OUTPUT_01},
- *    \llrref{LLRQ_VPIT_OUTPUT_02}
- *    1. Set `out` to `ch->mode != 0U`.
- * 2. Otherwise, if `ch->mode` is equal to `0U`: \llrref{LLRQ_VPIT_OUTPUT_03},
- *    \llrref{LLRQ_VPIT_OUTPUT_04}
- *    1. Set `out` to `elapsed(ch) >= ch->reload`.
- * 3. Otherwise, if `ch->mode` is equal to `3U`: \llrref{LLRQ_VPIT_OUTPUT_05},
- *    \llrref{LLRQ_VPIT_OUTPUT_06}
- *    1. Set `out` to `(elapsed(ch) % ch->reload) < ((ch->reload + 1U) / 2U)`.
- * 4. Otherwise: \llrref{LLRQ_VPIT_OUTPUT_07}
- *    1. Set `out` to `true`.
- * 5. Return `out`. \llrref{LLRQ_VPIT_OUTPUT_01}, \llrref{LLRQ_VPIT_OUTPUT_02},
- *    \llrref{LLRQ_VPIT_OUTPUT_03}, \llrref{LLRQ_VPIT_OUTPUT_04},
- *    \llrref{LLRQ_VPIT_OUTPUT_05}, \llrref{LLRQ_VPIT_OUTPUT_06},
- *    \llrref{LLRQ_VPIT_OUTPUT_07}
+ * 1. If @p{ch->counting} is false: @llrref{LLRQ_VPIT_OUTPUT_01},
+ *    @llrref{LLRQ_VPIT_OUTPUT_02}
+ *    1. Set @p out to @p{ch->mode != 0U}.
+ * 2. Otherwise, if @p{ch->mode} is equal to @p{0U}:
+ *    @llrref{LLRQ_VPIT_OUTPUT_03}, @llrref{LLRQ_VPIT_OUTPUT_04}
+ *    1. Set @p out to @p{elapsed(ch) >= ch->reload}.
+ * 3. Otherwise, if @p{ch->mode} is equal to @p{3U}:
+ *    @llrref{LLRQ_VPIT_OUTPUT_05}, @llrref{LLRQ_VPIT_OUTPUT_06}
+ *    1. Set @p out to
+ *       @p{(elapsed(ch) % ch->reload) < ((ch->reload + 1U) / 2U)}.
+ * 4. Otherwise: @llrref{LLRQ_VPIT_OUTPUT_07}
+ *    1. Set @p out to @p true.
+ * 5. Return @p out. @llrref{LLRQ_VPIT_OUTPUT_01}, @llrref{LLRQ_VPIT_OUTPUT_02},
+ *    @llrref{LLRQ_VPIT_OUTPUT_03}, @llrref{LLRQ_VPIT_OUTPUT_04},
+ *    @llrref{LLRQ_VPIT_OUTPUT_05}, @llrref{LLRQ_VPIT_OUTPUT_06},
+ *    @llrref{LLRQ_VPIT_OUTPUT_07}
  *
  * @calls
- * - `elapsed()`
+ * - elapsed()
  */
 static bool output(const vpit_channel_t *ch)
 {
@@ -565,82 +521,74 @@ static bool output(const vpit_channel_t *ch)
 }
 
 /**
- * @funcname `update_timer`
+ * @funcname update_timer
  *
  * @description
  * Programs the local APIC timer of this CPU for channel 0's period, or
  * stops it if channel 0 isn't counting periodically.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `const vpit_channel_t *` | [in] Channel 0. |
+ * @table
+ * @row{ch, const vpit_channel_t *, [in] Channel 0.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `count` | `uint64_t` | The period in local APIC timer ticks |
+ * @table
+ * @row{count, uint64_t, The period in local APIC timer ticks}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_UPDATE_TIMER_01}: `update_timer()` shall give the guest
+ * - @hlrid{HLRQ_VPIT_UPDATE_TIMER_01}: @p update_timer() shall give the guest
  *   IRQ 0 at the rate programmed for channel 0, by the local APIC timer of its
  *   CPU.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_UPDATE_TIMER_01}
- *   - \llrref{LLRQ_VPIT_UPDATE_TIMER_02}
- *   - \llrref{LLRQ_VPIT_UPDATE_TIMER_03}
- *   - \llrref{LLRQ_VPIT_UPDATE_TIMER_04}
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_UPDATE_TIMER_01, LLRQ_VPIT_UPDATE_TIMER_02,
+ *     LLRQ_VPIT_UPDATE_TIMER_03, LLRQ_VPIT_UPDATE_TIMER_04}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_UPDATE_TIMER_01}: If `counting` of the channel is true,
- *   `periodic()` returns true for it and `reload` times the result of
- *   `hv_lapic_hz()` divided by `HV_PIT_HZ` is 0, `update_timer()` shall call
- *   `lapic_timer_periodic()` once with 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_UPDATE_TIMER_01}
- * - \llrid{LLRQ_VPIT_UPDATE_TIMER_02}: If `counting` is true, `periodic()`
- *   returns true and `reload` times the result of `hv_lapic_hz()` divided by
- *   `HV_PIT_HZ` is more than `LAPIC_MAX_COUNT`, `update_timer()` shall call
- *   `lapic_timer_periodic()` once with `LAPIC_MAX_COUNT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_UPDATE_TIMER_01}
- * - \llrid{LLRQ_VPIT_UPDATE_TIMER_03}: If `counting` is true, `periodic()`
- *   returns true and `reload` times the result of `hv_lapic_hz()` divided by
- *   `HV_PIT_HZ` is from 1 to `LAPIC_MAX_COUNT`, `update_timer()` shall call
- *   `lapic_timer_periodic()` once with that value.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_UPDATE_TIMER_01}
- * - \llrid{LLRQ_VPIT_UPDATE_TIMER_04}: If `counting` of the channel is false,
- *   or `periodic()` returns false for it, `update_timer()` shall call
- *   `lapic_timer_stop()` once, without calling `lapic_timer_periodic()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_UPDATE_TIMER_01}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_01}: If @p counting of the channel is true,
+ *   @p periodic() returns true for it and @p reload times the result of
+ *   @p hv_lapic_hz() divided by @p{HV_PIT_HZ} is 0, @p update_timer() shall
+ *   call @p lapic_timer_periodic() once with 1.
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_02}: If @p counting is true, @p periodic()
+ *   returns true and @p reload times the result of @p hv_lapic_hz() divided by
+ *   @p{HV_PIT_HZ} is more than @p{LAPIC_MAX_COUNT}, @p update_timer() shall
+ *   call @p lapic_timer_periodic() once with @p{LAPIC_MAX_COUNT}.
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_03}: If @p counting is true, @p periodic()
+ *   returns true and @p reload times the result of @p hv_lapic_hz() divided by
+ *   @p{HV_PIT_HZ} is from 1 to @p{LAPIC_MAX_COUNT}, @p update_timer() shall
+ *   call @p lapic_timer_periodic() once with that value.
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_04}: If @p counting of the channel is false,
+ *   or @p periodic() returns false for it, @p update_timer() shall call
+ *   @p lapic_timer_stop() once, without calling @p lapic_timer_periodic().
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
  *
  * @design
- * 1. If `ch->counting` is true and `periodic(ch)` is true:
- *    \llrref{LLRQ_VPIT_UPDATE_TIMER_01}, \llrref{LLRQ_VPIT_UPDATE_TIMER_02},
- *    \llrref{LLRQ_VPIT_UPDATE_TIMER_03}
- *    1. Set `count` to `((uint64_t) ch->reload * hv_lapic_hz()) / HV_PIT_HZ`.
- *    2. If `count` is equal to `0U`: \llrref{LLRQ_VPIT_UPDATE_TIMER_01}
- *       1. Set `count` to `1U`.
- *    3. Otherwise, if `count` is greater than `LAPIC_MAX_COUNT`:
- *       \llrref{LLRQ_VPIT_UPDATE_TIMER_02}, \llrref{LLRQ_VPIT_UPDATE_TIMER_03}
- *       1. Set `count` to `LAPIC_MAX_COUNT`.
- *    4. Call `lapic_timer_periodic()` with the argument `(uint32_t) count`.
- * 2. Otherwise: \llrref{LLRQ_VPIT_UPDATE_TIMER_04}
- *    1. Call `lapic_timer_stop()`.
+ * 1. If @p{ch->counting} is true and @p{periodic(ch)} is true:
+ *    @llrref{LLRQ_VPIT_UPDATE_TIMER_01}, @llrref{LLRQ_VPIT_UPDATE_TIMER_02},
+ *    @llrref{LLRQ_VPIT_UPDATE_TIMER_03}
+ *    1. Set @p count to
+ *       @p{((uint64_t) ch->reload * hv_lapic_hz()) / HV_PIT_HZ}.
+ *    2. If @p count is equal to @p{0U}: @llrref{LLRQ_VPIT_UPDATE_TIMER_01}
+ *       1. Set @p count to @p{1U}.
+ *    3. Otherwise, if @p count is greater than @p{LAPIC_MAX_COUNT}:
+ *       @llrref{LLRQ_VPIT_UPDATE_TIMER_02}, @llrref{LLRQ_VPIT_UPDATE_TIMER_03}
+ *       1. Set @p count to @p{LAPIC_MAX_COUNT}.
+ *    4. Call @p lapic_timer_periodic() with the argument @p{(uint32_t) count}.
+ * 2. Otherwise: @llrref{LLRQ_VPIT_UPDATE_TIMER_04}
+ *    1. Call @p lapic_timer_stop().
  *
  * @calls
- * - `periodic()`
- * - `hv_lapic_hz()`
- * - `lapic_timer_periodic()`
- * - `lapic_timer_stop()`
+ * - periodic()
+ * - hv_lapic_hz()
+ * - lapic_timer_periodic()
+ * - lapic_timer_stop()
  */
 static void update_timer(const vpit_channel_t *ch)
 {
@@ -663,16 +611,16 @@ static void update_timer(const vpit_channel_t *ch)
 }
 
 /**
- * @funcname `start`
+ * @funcname start
  *
  * @description
  * Starts a channel counting if its count is loaded and its gate is on.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `vpit_channel_t *` | [in,out] The channel. |
- * | `gate` | `bool` | [in] The channel's gate. |
+ * @table
+ * @row{ch, vpit_channel_t *, [in,out] The channel.}
+ * @row{gate, bool, [in] The channel's gate.}
+ * @endtable
  *
  * @globals
  * None.
@@ -681,35 +629,29 @@ static void update_timer(const vpit_channel_t *ch)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_START_01}: `start()` shall start a channel counting if its
- *   count is loaded and its gate is on.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_START_01}
- *   - \llrref{LLRQ_VPIT_START_02}
+ * - @hlrid{HLRQ_VPIT_START_01}: @p start() shall start a channel counting if
+ *   its count is loaded and its gate is on.
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_START_01, LLRQ_VPIT_START_02}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_START_01}: If `loaded` of the channel is true and `gate`
- *   is true, `start()` shall set `counting` to true and `start_tsc` to the
- *   result of `x86_rdtsc()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_START_01}
- * - \llrid{LLRQ_VPIT_START_02}: If `loaded` of the channel is false, or `gate`
- *   is false, `start()` shall set `counting` to false and leave `start_tsc` as
- *   it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_START_01}
+ * - @llrid{LLRQ_VPIT_START_01}: If @p loaded of the channel is true and @p gate
+ *   is true, @p start() shall set @p counting to true and @p start_tsc to the
+ *   result of @p x86_rdtsc().
+ *   @traced_from{HLRQ_VPIT_START_01}
+ * - @llrid{LLRQ_VPIT_START_02}: If @p loaded of the channel is false, or
+ *   @p gate is false, @p start() shall set @p counting to false and leave
+ *   @p start_tsc as it is.
+ *   @traced_from{HLRQ_VPIT_START_01}
  *
  * @design
- * 1. Set `ch->counting` to `ch->loaded && gate`. \llrref{LLRQ_VPIT_START_01},
- *    \llrref{LLRQ_VPIT_START_02}
- * 2. If `ch->counting` is true: \llrref{LLRQ_VPIT_START_01}
- *    1. Call `x86_rdtsc()`, and store the result in `ch->start_tsc`.
+ * 1. Set @p{ch->counting} to @p{ch->loaded && gate}.
+ *    @llrref{LLRQ_VPIT_START_01}, @llrref{LLRQ_VPIT_START_02}
+ * 2. If @p{ch->counting} is true: @llrref{LLRQ_VPIT_START_01}
+ *    1. Call @p x86_rdtsc(), and store the result in @p{ch->start_tsc}.
  *
  * @calls
- * - `x86_rdtsc()`
+ * - x86_rdtsc()
  */
 static void start(vpit_channel_t *ch, bool gate)
 {
@@ -720,89 +662,75 @@ static void start(vpit_channel_t *ch, bool gate)
 }
 
 /**
- * @funcname `load`
+ * @funcname load
  *
  * @description
  * Loads a count into a channel and starts it; for channel 0, programs the
  * timer.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `vpit_t *` | [in] The virtual PIT. |
- * | `index` | `uint32_t` | [in] The channel, 0-2. |
- * | `count` | `uint32_t` | [in] The count; 0 is 65536. |
+ * @table
+ * @row{pit, vpit_t *, [in] The virtual PIT.}
+ * @row{index, uint32_t, [in] The channel, 0-2.}
+ * @row{count, uint32_t, [in] The count; 0 is 65536.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `vpit_channel_t *` | The channel |
+ * @table
+ * @row{ch, vpit_channel_t *, The channel}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_LOAD_01}: `load()` shall load a count into a channel, 0
+ * - @hlrid{HLRQ_VPIT_LOAD_01}: @p load() shall load a count into a channel, 0
  *   meaning 65536, and start the channel.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_LOAD_01}
- *   - \llrref{LLRQ_VPIT_LOAD_02}
- *   - \llrref{LLRQ_VPIT_LOAD_03}
- *   - \llrref{LLRQ_VPIT_LOAD_04}
- *   - \llrref{LLRQ_VPIT_LOAD_05}
- * - \hlrid{HLRQ_VPIT_LOAD_02}: `load()` shall program the timer of the host for
- *   a count loaded into channel 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_LOAD_06}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_LOAD_01, LLRQ_VPIT_LOAD_02, LLRQ_VPIT_LOAD_03,
+ *     LLRQ_VPIT_LOAD_04, LLRQ_VPIT_LOAD_05}
+ * - @hlrid{HLRQ_VPIT_LOAD_02}: @p load() shall program the timer of the host
+ *   for a count loaded into channel 0.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_LOAD_06}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_LOAD_01}: If `count` is 0, `load()` shall set `reload` of
- *   the channel `index` of `pit` to `PIT_MAX_COUNT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_LOAD_01}
- * - \llrid{LLRQ_VPIT_LOAD_02}: If `count` is not 0, `load()` shall set `reload`
- *   of the channel `index` of `pit` to `count`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_LOAD_01}
- * - \llrid{LLRQ_VPIT_LOAD_03}: `load()` shall set `loaded` of the channel to
+ * - @llrid{LLRQ_VPIT_LOAD_01}: If @p count is 0, @p load() shall set @p reload
+ *   of the channel @p index of @p pit to @p{PIT_MAX_COUNT}.
+ *   @traced_from{HLRQ_VPIT_LOAD_01}
+ * - @llrid{LLRQ_VPIT_LOAD_02}: If @p count is not 0, @p load() shall set
+ *   @p reload of the channel @p index of @p pit to @p count.
+ *   @traced_from{HLRQ_VPIT_LOAD_01}
+ * - @llrid{LLRQ_VPIT_LOAD_03}: @p load() shall set @p loaded of the channel to
  *   true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_LOAD_01}
- * - \llrid{LLRQ_VPIT_LOAD_04}: If `index` is not 2, `load()` shall call
- *   `start()` once with the channel and true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_LOAD_01}
- * - \llrid{LLRQ_VPIT_LOAD_05}: If `index` is 2, `load()` shall call `start()`
- *   once with the channel and `gate2` of `pit`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_LOAD_01}
- * - \llrid{LLRQ_VPIT_LOAD_06}: If and only if `index` is 0, `load()` shall call
- *   `update_timer()` once with the channel, after `start()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_LOAD_02}
+ *   @traced_from{HLRQ_VPIT_LOAD_01}
+ * - @llrid{LLRQ_VPIT_LOAD_04}: If @p index is not 2, @p load() shall call
+ *   @p start() once with the channel and true.
+ *   @traced_from{HLRQ_VPIT_LOAD_01}
+ * - @llrid{LLRQ_VPIT_LOAD_05}: If @p index is 2, @p load() shall call
+ *   @p start() once with the channel and @p gate2 of @p pit.
+ *   @traced_from{HLRQ_VPIT_LOAD_01}
+ * - @llrid{LLRQ_VPIT_LOAD_06}: If and only if @p index is 0, @p load() shall
+ *   call @p update_timer() once with the channel, after @p start().
+ *   @traced_from{HLRQ_VPIT_LOAD_02}
  *
  * @design
- * 1. Set `ch` to the address of `pit->channel[index]`.
- *    \llrref{LLRQ_VPIT_LOAD_01}, \llrref{LLRQ_VPIT_LOAD_02},
- *    \llrref{LLRQ_VPIT_LOAD_03}, \llrref{LLRQ_VPIT_LOAD_04},
- *    \llrref{LLRQ_VPIT_LOAD_05}, \llrref{LLRQ_VPIT_LOAD_06}
- * 2. Set `ch->reload` to `PIT_MAX_COUNT` if `count` is equal to `0U`, otherwise
- *    `count`. \llrref{LLRQ_VPIT_LOAD_01}, \llrref{LLRQ_VPIT_LOAD_02}
- * 3. Set `ch->loaded` to `true`. \llrref{LLRQ_VPIT_LOAD_03}
- * 4. Call `start()` with the arguments `ch` and `(index != 2U) || pit->gate2`.
- *    \llrref{LLRQ_VPIT_LOAD_04}, \llrref{LLRQ_VPIT_LOAD_05}
- * 5. If `index` is equal to `0U`: \llrref{LLRQ_VPIT_LOAD_06}
- *    1. Call `update_timer()` with the argument `ch`.
+ * 1. Set @p ch to the address of @p{pit->channel[index]}.
+ *    @llrref{LLRQ_VPIT_LOAD_01}, @llrref{LLRQ_VPIT_LOAD_02},
+ *    @llrref{LLRQ_VPIT_LOAD_03}, @llrref{LLRQ_VPIT_LOAD_04},
+ *    @llrref{LLRQ_VPIT_LOAD_05}, @llrref{LLRQ_VPIT_LOAD_06}
+ * 2. Set @p{ch->reload} to @p{PIT_MAX_COUNT} if @p count is equal to @p{0U},
+ *    otherwise @p count. @llrref{LLRQ_VPIT_LOAD_01}, @llrref{LLRQ_VPIT_LOAD_02}
+ * 3. Set @p{ch->loaded} to @p true. @llrref{LLRQ_VPIT_LOAD_03}
+ * 4. Call @p start() with the arguments @p ch and
+ *    @p{(index != 2U) || pit->gate2}. @llrref{LLRQ_VPIT_LOAD_04},
+ *    @llrref{LLRQ_VPIT_LOAD_05}
+ * 5. If @p index is equal to @p{0U}: @llrref{LLRQ_VPIT_LOAD_06}
+ *    1. Call @p update_timer() with the argument @p ch.
  *
  * @calls
- * - `start()`
- * - `update_timer()`
+ * - start()
+ * - update_timer()
  */
 static void load(vpit_t *pit, uint32_t index, uint32_t count)
 {
@@ -817,16 +745,16 @@ static void load(vpit_t *pit, uint32_t index, uint32_t count)
 }
 
 /**
- * @funcname `latch`
+ * @funcname latch
  *
  * @description
  * Latches the count of a channel (counter latch or read-back command), if
  * it isn't latched already.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `vpit_channel_t *` | [in,out] The channel. |
+ * @table
+ * @row{ch, vpit_channel_t *, [in,out] The channel.}
+ * @endtable
  *
  * @globals
  * None.
@@ -835,30 +763,26 @@ static void load(vpit_t *pit, uint32_t index, uint32_t count)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_LATCH_01}: `latch()` shall latch the count of a channel,
+ * - @hlrid{HLRQ_VPIT_LATCH_01}: @p latch() shall latch the count of a channel,
  *   unless it is latched.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_LATCH_01}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_LATCH_01}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_LATCH_01}: If and only if `latched` of the channel is
- *   false, `latch()` shall set `latch` to the result of `current_count()`,
- *   `latched` to true and `read_msb` to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_LATCH_01}
+ * - @llrid{LLRQ_VPIT_LATCH_01}: If and only if @p latched of the channel is
+ *   false, @p latch() shall set @p{latch} to the result of @p current_count(),
+ *   @p latched to true and @p read_msb to false.
+ *   @traced_from{HLRQ_VPIT_LATCH_01}
  *
  * @design
- * 1. If `ch->latched` is false: \llrref{LLRQ_VPIT_LATCH_01}
- *    1. Call `current_count()` with the argument `ch`, and store the result in
- *       `ch->latch`.
- *    2. Set `ch->latched` to `true`.
- *    3. Set `ch->read_msb` to `false`.
+ * 1. If @p{ch->latched} is false: @llrref{LLRQ_VPIT_LATCH_01}
+ *    1. Call @p current_count() with the argument @p ch, and store the result
+ *       in @p{ch->latch}.
+ *    2. Set @p{ch->latched} to @p true.
+ *    3. Set @p{ch->read_msb} to @p false.
  *
  * @calls
- * - `current_count()`
+ * - current_count()
  */
 static void latch(vpit_channel_t *ch)
 {
@@ -870,133 +794,121 @@ static void latch(vpit_channel_t *ch)
 }
 
 /**
- * @funcname `pit_command`
+ * @funcname pit_command
  *
  * @description
  * Handles a write to the PIT command port: read-back, counter latch, or the
  * access and mode of a channel (which stops it until a count is written).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `vpit_t *` | [in,out] The virtual PIT. |
- * | `value` | `uint8_t` | [in] The command. |
+ * @table
+ * @row{pit, vpit_t *, [in,out] The virtual PIT.}
+ * @row{value, uint8_t, [in] The command.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `index` | `uint32_t` | The channel (bits 7-6; 3 is read-back) |
- * | `access` | `uint32_t` | The access mode (bits 5-4) |
- * | `i` | `uint32_t` | The channel of a read-back |
- * | `ch` | `vpit_channel_t *` | The channel being programmed |
- * | `mode` | `uint8_t` | The operating mode (bits 3-1) |
+ * @table
+ * @row{index, uint32_t, The channel (bits 7-6; 3 is read-back)}
+ * @row{access, uint32_t, The access mode (bits 5-4)}
+ * @row{i, uint32_t, The channel of a read-back}
+ * @row{ch, vpit_channel_t *, The channel being programmed}
+ * @row{mode, uint8_t, The operating mode (bits 3-1)}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_PIT_COMMAND_01}: `pit_command()` shall handle a write to
+ * - @hlrid{HLRQ_VPIT_PIT_COMMAND_01}: @p pit_command() shall handle a write to
  *   the command port: read-back, counter latch, or the access and mode of a
  *   channel, which stops it until a count is written.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_PIT_COMMAND_01}
- *   - \llrref{LLRQ_VPIT_PIT_COMMAND_02}
- *   - \llrref{LLRQ_VPIT_PIT_COMMAND_03}
- *   - \llrref{LLRQ_VPIT_PIT_COMMAND_04}
- *   - \llrref{LLRQ_VPIT_PIT_COMMAND_05}
- *   - \llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *   - \llrref{LLRQ_VPIT_PIT_COMMAND_07}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_PIT_COMMAND_01, LLRQ_VPIT_PIT_COMMAND_02,
+ *     LLRQ_VPIT_PIT_COMMAND_03, LLRQ_VPIT_PIT_COMMAND_04,
+ *     LLRQ_VPIT_PIT_COMMAND_05, LLRQ_VPIT_PIT_COMMAND_06,
+ *     LLRQ_VPIT_PIT_COMMAND_07}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_PIT_COMMAND_01}: If the bits 7 to 6 of `value` are
- *   `PIT_READ_BACK` and `READ_BACK_NO_COUNT` is not set in `value`,
- *   `pit_command()` shall call `latch()` once for each of the `PIT_CHANNELS`
- *   channels `i` whose bit `i` plus 1 is set in `value`, and for no other
- *   channel.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PIT_COMMAND_01}
- * - \llrid{LLRQ_VPIT_PIT_COMMAND_02}: If the bits 7 to 6 of `value` are
- *   `PIT_READ_BACK` and `READ_BACK_NO_COUNT` is set in `value`, `pit_command()`
- *   shall leave the channels as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PIT_COMMAND_01}
- * - \llrid{LLRQ_VPIT_PIT_COMMAND_03}: If the bits 7 to 6 of `value` are not
- *   `PIT_READ_BACK` and its bits 5 to 4 are `PIT_ACCESS_LATCH`, `pit_command()`
- *   shall call `latch()` once for the channel whose number is in the bits 7
- *   to 6.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PIT_COMMAND_01}
- * - \llrid{LLRQ_VPIT_PIT_COMMAND_04}: If the bits 7 to 6 of `value` are not
- *   `PIT_READ_BACK`, its bits 5 to 4 are not `PIT_ACCESS_LATCH` and its bits 3
- *   to 1 are more than 5, `pit_command()` shall set `mode` of the channel whose
- *   number is in the bits 7 to 6 to the bits 3 to 1 minus 4.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PIT_COMMAND_01}
- * - \llrid{LLRQ_VPIT_PIT_COMMAND_05}: If the bits 7 to 6 of `value` are not
- *   `PIT_READ_BACK`, its bits 5 to 4 are not `PIT_ACCESS_LATCH` and its bits 3
- *   to 1 are 5 or less, `pit_command()` shall set `mode` of the channel whose
- *   number is in the bits 7 to 6 to the bits 3 to 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PIT_COMMAND_01}
- * - \llrid{LLRQ_VPIT_PIT_COMMAND_06}: If the bits 7 to 6 of `value` are not
- *   `PIT_READ_BACK` and its bits 5 to 4 are not `PIT_ACCESS_LATCH`,
- *   `pit_command()` shall set `access` of the channel whose number is in the
- *   bits 7 to 6 to the bits 5 to 4, and its `write_msb`, `read_msb`, `latched`,
- *   `loaded` and `counting` to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PIT_COMMAND_01}
- * - \llrid{LLRQ_VPIT_PIT_COMMAND_07}: If and only if the bits 7 to 6 of `value`
- *   are 0 and its bits 5 to 4 are not `PIT_ACCESS_LATCH`, `pit_command()` shall
- *   call `update_timer()` once with channel 0, after it has changed the
- *   channel.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_PIT_COMMAND_01}
+ * - @llrid{LLRQ_VPIT_PIT_COMMAND_01}: If the bits 7 to 6 of @p value are
+ *   @p{PIT_READ_BACK} and @p{READ_BACK_NO_COUNT} is not set in @p value,
+ *   @p pit_command() shall call @p latch() once for each of the
+ *   @p{PIT_CHANNELS} channels @p i whose bit @p i plus 1 is set in @p value,
+ *   and for no other channel.
+ *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
+ * - @llrid{LLRQ_VPIT_PIT_COMMAND_02}: If the bits 7 to 6 of @p value are
+ *   @p{PIT_READ_BACK} and @p{READ_BACK_NO_COUNT} is set in @p value,
+ *   @p pit_command() shall leave the channels as they are.
+ *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
+ * - @llrid{LLRQ_VPIT_PIT_COMMAND_03}: If the bits 7 to 6 of @p value are not
+ *   @p{PIT_READ_BACK} and its bits 5 to 4 are @p{PIT_ACCESS_LATCH},
+ *   @p pit_command() shall call @p latch() once for the channel whose number is
+ *   in the bits 7 to 6.
+ *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
+ * - @llrid{LLRQ_VPIT_PIT_COMMAND_04}: If the bits 7 to 6 of @p value are not
+ *   @p{PIT_READ_BACK}, its bits 5 to 4 are not @p{PIT_ACCESS_LATCH} and its
+ *   bits 3 to 1 are more than 5, @p pit_command() shall set @p mode of the
+ *   channel whose number is in the bits 7 to 6 to the bits 3 to 1 minus 4.
+ *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
+ * - @llrid{LLRQ_VPIT_PIT_COMMAND_05}: If the bits 7 to 6 of @p value are not
+ *   @p{PIT_READ_BACK}, its bits 5 to 4 are not @p{PIT_ACCESS_LATCH} and its
+ *   bits 3 to 1 are 5 or less, @p pit_command() shall set @p mode of the
+ *   channel whose number is in the bits 7 to 6 to the bits 3 to 1.
+ *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
+ * - @llrid{LLRQ_VPIT_PIT_COMMAND_06}: If the bits 7 to 6 of @p value are not
+ *   @p{PIT_READ_BACK} and its bits 5 to 4 are not @p{PIT_ACCESS_LATCH},
+ *   @p pit_command() shall set @p access of the channel whose number is in the
+ *   bits 7 to 6 to the bits 5 to 4, and its @p write_msb, @p read_msb,
+ *   @p latched, @p loaded and @p counting to false.
+ *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
+ * - @llrid{LLRQ_VPIT_PIT_COMMAND_07}: If and only if the bits 7 to 6 of
+ *   @p value are 0 and its bits 5 to 4 are not @p{PIT_ACCESS_LATCH},
+ *   @p pit_command() shall call @p update_timer() once with channel 0, after it
+ *   has changed the channel.
+ *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
  *
  * @design
- * 1. Set `index` to `(uint32_t) value >> 6`. \llrref{LLRQ_VPIT_PIT_COMMAND_01},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_02}, \llrref{LLRQ_VPIT_PIT_COMMAND_03},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_04}, \llrref{LLRQ_VPIT_PIT_COMMAND_05},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_06}, \llrref{LLRQ_VPIT_PIT_COMMAND_07}
- * 2. Set `access` to `((uint32_t) value >> 4) & 3U`.
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_03}, \llrref{LLRQ_VPIT_PIT_COMMAND_04},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_05}, \llrref{LLRQ_VPIT_PIT_COMMAND_06},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_07}
- * 3. If `index` is equal to `PIT_READ_BACK`: \llrref{LLRQ_VPIT_PIT_COMMAND_01},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_02}
- *    1. If `(value & READ_BACK_NO_COUNT)` is equal to `0U`:
- *       \llrref{LLRQ_VPIT_PIT_COMMAND_01}
- *       1. Set `i` to `0U`; then while `i` is less than `PIT_CHANNELS`, repeat
- *          (after each pass: increment `i`):
- *          1. If `(value & (2U << i))` is not equal to `0U`:
- *             1. Call `latch()` with the address of `pit->channel[i]`.
- * 4. Otherwise, if `access` is equal to `PIT_ACCESS_LATCH`:
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_03}
- *    1. Call `latch()` with the address of `pit->channel[index]`.
- * 5. Otherwise: \llrref{LLRQ_VPIT_PIT_COMMAND_04},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_05}, \llrref{LLRQ_VPIT_PIT_COMMAND_06},
- *    \llrref{LLRQ_VPIT_PIT_COMMAND_07}
- *    1. Set `ch` to the address of `pit->channel[index]`.
- *    2. Set `mode` to `(uint8_t) (((uint32_t) value >> 1) & 7U)`.
- *       \llrref{LLRQ_VPIT_PIT_COMMAND_04}, \llrref{LLRQ_VPIT_PIT_COMMAND_05}
- *    3. Set `ch->mode` to `(uint8_t) (mode - 4U)` if `mode` is greater than
- *       `5U`, otherwise `mode`. \llrref{LLRQ_VPIT_PIT_COMMAND_04},
- *       \llrref{LLRQ_VPIT_PIT_COMMAND_05}
- *    4. Set `ch->access` to `(uint8_t) access`.
- *       \llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    5. Set `ch->write_msb` to `false`. \llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    6. Set `ch->read_msb` to `false`. \llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    7. Set `ch->latched` to `false`. \llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    8. Set `ch->loaded` to `false`. \llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    9. Set `ch->counting` to `false`. \llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    10. If `index` is equal to `0U`: \llrref{LLRQ_VPIT_PIT_COMMAND_07}
- *        1. Call `update_timer()` with the argument `ch`.
+ * 1. Set @p index to @p{(uint32_t) value >> 6}.
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_01}, @llrref{LLRQ_VPIT_PIT_COMMAND_02},
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_03}, @llrref{LLRQ_VPIT_PIT_COMMAND_04},
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_05}, @llrref{LLRQ_VPIT_PIT_COMMAND_06},
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_07}
+ * 2. Set @p access to @p{((uint32_t) value >> 4) & 3U}.
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_03}, @llrref{LLRQ_VPIT_PIT_COMMAND_04},
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_05}, @llrref{LLRQ_VPIT_PIT_COMMAND_06},
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_07}
+ * 3. If @p index is equal to @p{PIT_READ_BACK}:
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_01}, @llrref{LLRQ_VPIT_PIT_COMMAND_02}
+ *    1. If @p{(value & READ_BACK_NO_COUNT)} is equal to @p{0U}:
+ *       @llrref{LLRQ_VPIT_PIT_COMMAND_01}
+ *       1. Set @p i to @p{0U}; then while @p i is less than @p{PIT_CHANNELS},
+ *          repeat (after each pass: increment @p i):
+ *          1. If @p{(value & (2U << i))} is not equal to @p{0U}:
+ *             1. Call @p latch() with the address of @p{pit->channel[i]}.
+ * 4. Otherwise, if @p access is equal to @p{PIT_ACCESS_LATCH}:
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_03}
+ *    1. Call @p latch() with the address of @p{pit->channel[index]}.
+ * 5. Otherwise: @llrref{LLRQ_VPIT_PIT_COMMAND_04},
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_05}, @llrref{LLRQ_VPIT_PIT_COMMAND_06},
+ *    @llrref{LLRQ_VPIT_PIT_COMMAND_07}
+ *    1. Set @p ch to the address of @p{pit->channel[index]}.
+ *    2. Set @p mode to @p{(uint8_t) (((uint32_t) value >> 1) & 7U)}.
+ *       @llrref{LLRQ_VPIT_PIT_COMMAND_04}, @llrref{LLRQ_VPIT_PIT_COMMAND_05}
+ *    3. Set @p{ch->mode} to @p{(uint8_t) (mode - 4U)} if @p mode is greater
+ *       than @p{5U}, otherwise @p mode. @llrref{LLRQ_VPIT_PIT_COMMAND_04},
+ *       @llrref{LLRQ_VPIT_PIT_COMMAND_05}
+ *    4. Set @p{ch->access} to @p{(uint8_t) access}.
+ *       @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    5. Set @p{ch->write_msb} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    6. Set @p{ch->read_msb} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    7. Set @p{ch->latched} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    8. Set @p{ch->loaded} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    9. Set @p{ch->counting} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    10. If @p index is equal to @p{0U}: @llrref{LLRQ_VPIT_PIT_COMMAND_07}
+ *        1. Call @p update_timer() with the argument @p ch.
  *
  * @calls
- * - `latch()`
- * - `update_timer()`
+ * - latch()
+ * - update_timer()
  */
 static void pit_command(vpit_t *pit, uint8_t value)
 {
@@ -1034,85 +946,77 @@ static void pit_command(vpit_t *pit, uint8_t value)
 }
 
 /**
- * @funcname `write_count`
+ * @funcname write_count
  *
  * @description
  * Writes a byte of a channel's count, as its access mode says: LSB only,
  * MSB only, or LSB then MSB.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `vpit_t *` | [in] The virtual PIT. |
- * | `index` | `uint32_t` | [in] The channel, 0-2. |
- * | `value` | `uint8_t` | [in] The byte. |
+ * @table
+ * @row{pit, vpit_t *, [in] The virtual PIT.}
+ * @row{index, uint32_t, [in] The channel, 0-2.}
+ * @row{value, uint8_t, [in] The byte.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `vpit_channel_t *` | The channel |
+ * @table
+ * @row{ch, vpit_channel_t *, The channel}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_WRITE_COUNT_01}: `write_count()` shall write a byte of the
- *   count of a channel as its access mode says: low only, high only, or low
+ * - @hlrid{HLRQ_VPIT_WRITE_COUNT_01}: @p write_count() shall write a byte of
+ *   the count of a channel as its access mode says: low only, high only, or low
  *   then high.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_WRITE_COUNT_01}
- *   - \llrref{LLRQ_VPIT_WRITE_COUNT_02}
- *   - \llrref{LLRQ_VPIT_WRITE_COUNT_03}
- *   - \llrref{LLRQ_VPIT_WRITE_COUNT_04}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_WRITE_COUNT_01, LLRQ_VPIT_WRITE_COUNT_02,
+ *     LLRQ_VPIT_WRITE_COUNT_03, LLRQ_VPIT_WRITE_COUNT_04}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_WRITE_COUNT_01}: If `access` of the channel `index` is
- *   `PIT_ACCESS_LSB`, `write_count()` shall call `load()` once with `pit`,
- *   `index` and `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_WRITE_COUNT_01}
- * - \llrid{LLRQ_VPIT_WRITE_COUNT_02}: If `access` of the channel is
- *   `PIT_ACCESS_MSB`, `write_count()` shall call `load()` once with `pit`,
- *   `index` and `value` times 256.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_WRITE_COUNT_01}
- * - \llrid{LLRQ_VPIT_WRITE_COUNT_03}: If `access` of the channel is neither
- *   `PIT_ACCESS_LSB` nor `PIT_ACCESS_MSB` and `write_msb` is false,
- *   `write_count()` shall set `written_lsb` to `value` and `write_msb` to true,
- *   without calling `load()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_WRITE_COUNT_01}
- * - \llrid{LLRQ_VPIT_WRITE_COUNT_04}: If `access` of the channel is neither
- *   `PIT_ACCESS_LSB` nor `PIT_ACCESS_MSB` and `write_msb` is true,
- *   `write_count()` shall set `write_msb` to false and call `load()` once with
- *   `pit`, `index` and `written_lsb` plus `value` times 256.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_WRITE_COUNT_01}
+ * - @llrid{LLRQ_VPIT_WRITE_COUNT_01}: If @p access of the channel @p index is
+ *   @p{PIT_ACCESS_LSB}, @p write_count() shall call @p load() once with @p pit,
+ *   @p index and @p value.
+ *   @traced_from{HLRQ_VPIT_WRITE_COUNT_01}
+ * - @llrid{LLRQ_VPIT_WRITE_COUNT_02}: If @p access of the channel is
+ *   @p{PIT_ACCESS_MSB}, @p write_count() shall call @p load() once with @p pit,
+ *   @p index and @p value times 256.
+ *   @traced_from{HLRQ_VPIT_WRITE_COUNT_01}
+ * - @llrid{LLRQ_VPIT_WRITE_COUNT_03}: If @p access of the channel is neither
+ *   @p{PIT_ACCESS_LSB} nor @p{PIT_ACCESS_MSB} and @p write_msb is false,
+ *   @p write_count() shall set @p written_lsb to @p value and @p write_msb to
+ *   true, without calling @p load().
+ *   @traced_from{HLRQ_VPIT_WRITE_COUNT_01}
+ * - @llrid{LLRQ_VPIT_WRITE_COUNT_04}: If @p access of the channel is neither
+ *   @p{PIT_ACCESS_LSB} nor @p{PIT_ACCESS_MSB} and @p write_msb is true,
+ *   @p write_count() shall set @p write_msb to false and call @p load() once
+ *   with @p pit, @p index and @p written_lsb plus @p value times 256.
+ *   @traced_from{HLRQ_VPIT_WRITE_COUNT_01}
  *
  * @design
- * 1. Set `ch` to the address of `pit->channel[index]`.
- *    \llrref{LLRQ_VPIT_WRITE_COUNT_01}, \llrref{LLRQ_VPIT_WRITE_COUNT_02},
- *    \llrref{LLRQ_VPIT_WRITE_COUNT_03}, \llrref{LLRQ_VPIT_WRITE_COUNT_04}
- * 2. If `ch->access` is equal to `PIT_ACCESS_LSB`:
- *    \llrref{LLRQ_VPIT_WRITE_COUNT_01}
- *    1. Call `load()` with the arguments `pit`, `index` and `value`.
- * 3. Otherwise, if `ch->access` is equal to `PIT_ACCESS_MSB`:
- *    \llrref{LLRQ_VPIT_WRITE_COUNT_02}
- *    1. Call `load()` with the arguments `pit`, `index` and
- *       `(uint32_t) value << 8`.
- * 4. Otherwise, if `ch->write_msb` is false: \llrref{LLRQ_VPIT_WRITE_COUNT_03}
- *    1. Set `ch->written_lsb` to `value`.
- *    2. Set `ch->write_msb` to `true`.
- * 5. Otherwise: \llrref{LLRQ_VPIT_WRITE_COUNT_04}
- *    1. Set `ch->write_msb` to `false`.
- *    2. Call `load()` with the arguments `pit`, `index` and
- *       `(uint32_t) ch->written_lsb | ((uint32_t) value << 8)`.
+ * 1. Set @p ch to the address of @p{pit->channel[index]}.
+ *    @llrref{LLRQ_VPIT_WRITE_COUNT_01}, @llrref{LLRQ_VPIT_WRITE_COUNT_02},
+ *    @llrref{LLRQ_VPIT_WRITE_COUNT_03}, @llrref{LLRQ_VPIT_WRITE_COUNT_04}
+ * 2. If @p{ch->access} is equal to @p{PIT_ACCESS_LSB}:
+ *    @llrref{LLRQ_VPIT_WRITE_COUNT_01}
+ *    1. Call @p load() with the arguments @p pit, @p index and @p value.
+ * 3. Otherwise, if @p{ch->access} is equal to @p{PIT_ACCESS_MSB}:
+ *    @llrref{LLRQ_VPIT_WRITE_COUNT_02}
+ *    1. Call @p load() with the arguments @p pit, @p index and
+ *       @p{(uint32_t) value << 8}.
+ * 4. Otherwise, if @p{ch->write_msb} is false:
+ *    @llrref{LLRQ_VPIT_WRITE_COUNT_03}
+ *    1. Set @p{ch->written_lsb} to @p value.
+ *    2. Set @p{ch->write_msb} to @p true.
+ * 5. Otherwise: @llrref{LLRQ_VPIT_WRITE_COUNT_04}
+ *    1. Set @p{ch->write_msb} to @p false.
+ *    2. Call @p load() with the arguments @p pit, @p index and
+ *       @p{(uint32_t) ch->written_lsb | ((uint32_t) value << 8)}.
  *
  * @calls
- * - `load()`
+ * - load()
  */
 static void write_count(vpit_t *pit, uint32_t index, uint8_t value)
 {
@@ -1133,16 +1037,16 @@ static void write_count(vpit_t *pit, uint32_t index, uint8_t value)
 }
 
 /**
- * @funcname `read_count`
+ * @funcname read_count
  *
  * @description
  * Reads a byte of a channel's latched or current count, as its access mode
  * says.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `vpit_channel_t *` | [in,out] The channel. |
+ * @table
+ * @row{ch, vpit_channel_t *, [in,out] The channel.}
+ * @endtable
  *
  * @return The byte.
  *
@@ -1150,82 +1054,70 @@ static void write_count(vpit_t *pit, uint32_t index, uint8_t value)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `count` | `uint16_t` | The latched or current count |
- * | `value` | `uint8_t` | The byte read |
+ * @table
+ * @row{count, uint16_t, The latched or current count}
+ * @row{value, uint8_t, The byte read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_READ_COUNT_01}: `read_count()` shall give a byte of the
+ * - @hlrid{HLRQ_VPIT_READ_COUNT_01}: @p read_count() shall give a byte of the
  *   latched or present count of a channel as its access mode says.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_READ_COUNT_01}
- *   - \llrref{LLRQ_VPIT_READ_COUNT_02}
- *   - \llrref{LLRQ_VPIT_READ_COUNT_03}
- *   - \llrref{LLRQ_VPIT_READ_COUNT_04}
- *   - \llrref{LLRQ_VPIT_READ_COUNT_05}
- *   - \llrref{LLRQ_VPIT_READ_COUNT_06}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_READ_COUNT_01, LLRQ_VPIT_READ_COUNT_02,
+ *     LLRQ_VPIT_READ_COUNT_03, LLRQ_VPIT_READ_COUNT_04,
+ *     LLRQ_VPIT_READ_COUNT_05, LLRQ_VPIT_READ_COUNT_06}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_READ_COUNT_01}: If `latched` of the channel is true,
- *   `read_count()` shall take `latch` as the count.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_READ_COUNT_01}
- * - \llrid{LLRQ_VPIT_READ_COUNT_02}: If `latched` of the channel is false,
- *   `read_count()` shall take the result of `current_count()` as the count.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_READ_COUNT_01}
- * - \llrid{LLRQ_VPIT_READ_COUNT_03}: If `access` of the channel is
- *   `PIT_ACCESS_LSB`, `read_count()` shall return the low byte of the count and
- *   set `latched` to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_READ_COUNT_01}
- * - \llrid{LLRQ_VPIT_READ_COUNT_04}: If `access` of the channel is
- *   `PIT_ACCESS_MSB`, `read_count()` shall return the high byte of the count
- *   and set `latched` to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_READ_COUNT_01}
- * - \llrid{LLRQ_VPIT_READ_COUNT_05}: If `access` of the channel is neither
- *   `PIT_ACCESS_LSB` nor `PIT_ACCESS_MSB` and `read_msb` is false,
- *   `read_count()` shall return the low byte of the count and set `read_msb` to
- *   true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_READ_COUNT_01}
- * - \llrid{LLRQ_VPIT_READ_COUNT_06}: If `access` of the channel is neither
- *   `PIT_ACCESS_LSB` nor `PIT_ACCESS_MSB` and `read_msb` is true,
- *   `read_count()` shall return the high byte of the count and set `read_msb`
- *   and `latched` to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_READ_COUNT_01}
+ * - @llrid{LLRQ_VPIT_READ_COUNT_01}: If @p latched of the channel is true,
+ *   @p read_count() shall take @p{latch} as the count.
+ *   @traced_from{HLRQ_VPIT_READ_COUNT_01}
+ * - @llrid{LLRQ_VPIT_READ_COUNT_02}: If @p latched of the channel is false,
+ *   @p read_count() shall take the result of @p current_count() as the count.
+ *   @traced_from{HLRQ_VPIT_READ_COUNT_01}
+ * - @llrid{LLRQ_VPIT_READ_COUNT_03}: If @p access of the channel is
+ *   @p{PIT_ACCESS_LSB}, @p read_count() shall return the low byte of the count
+ *   and set @p latched to false.
+ *   @traced_from{HLRQ_VPIT_READ_COUNT_01}
+ * - @llrid{LLRQ_VPIT_READ_COUNT_04}: If @p access of the channel is
+ *   @p{PIT_ACCESS_MSB}, @p read_count() shall return the high byte of the count
+ *   and set @p latched to false.
+ *   @traced_from{HLRQ_VPIT_READ_COUNT_01}
+ * - @llrid{LLRQ_VPIT_READ_COUNT_05}: If @p access of the channel is neither
+ *   @p{PIT_ACCESS_LSB} nor @p{PIT_ACCESS_MSB} and @p read_msb is false,
+ *   @p read_count() shall return the low byte of the count and set @p read_msb
+ *   to true.
+ *   @traced_from{HLRQ_VPIT_READ_COUNT_01}
+ * - @llrid{LLRQ_VPIT_READ_COUNT_06}: If @p access of the channel is neither
+ *   @p{PIT_ACCESS_LSB} nor @p{PIT_ACCESS_MSB} and @p read_msb is true,
+ *   @p read_count() shall return the high byte of the count and set @p read_msb
+ *   and @p latched to false.
+ *   @traced_from{HLRQ_VPIT_READ_COUNT_01}
  *
  * @design
- * 1. Set `count` to `ch->latch` if `ch->latched` is true, otherwise
- *    `current_count(ch)`. \llrref{LLRQ_VPIT_READ_COUNT_01},
- *    \llrref{LLRQ_VPIT_READ_COUNT_02}
- * 2. If `ch->access` is equal to `PIT_ACCESS_LSB`:
- *    \llrref{LLRQ_VPIT_READ_COUNT_03}
- *    1. Set `value` to `(uint8_t) count`.
- *    2. Set `ch->latched` to `false`.
- * 3. Otherwise, if `ch->access` is equal to `PIT_ACCESS_MSB`:
- *    \llrref{LLRQ_VPIT_READ_COUNT_04}
- *    1. Set `value` to `(uint8_t) (count >> 8)`.
- *    2. Set `ch->latched` to `false`.
- * 4. Otherwise, if `ch->read_msb` is false: \llrref{LLRQ_VPIT_READ_COUNT_05}
- *    1. Set `value` to `(uint8_t) count`.
- *    2. Set `ch->read_msb` to `true`.
- * 5. Otherwise: \llrref{LLRQ_VPIT_READ_COUNT_06}
- *    1. Set `value` to `(uint8_t) (count >> 8)`.
- *    2. Set `ch->read_msb` to `false`.
- *    3. Set `ch->latched` to `false`.
- * 6. Return `value`. \llrref{LLRQ_VPIT_READ_COUNT_03},
- *    \llrref{LLRQ_VPIT_READ_COUNT_04}, \llrref{LLRQ_VPIT_READ_COUNT_05},
- *    \llrref{LLRQ_VPIT_READ_COUNT_06}
+ * 1. Set @p count to @p{ch->latch} if @p{ch->latched} is true, otherwise
+ *    @p{current_count(ch)}. @llrref{LLRQ_VPIT_READ_COUNT_01},
+ *    @llrref{LLRQ_VPIT_READ_COUNT_02}
+ * 2. If @p{ch->access} is equal to @p{PIT_ACCESS_LSB}:
+ *    @llrref{LLRQ_VPIT_READ_COUNT_03}
+ *    1. Set @p value to @p{(uint8_t) count}.
+ *    2. Set @p{ch->latched} to @p false.
+ * 3. Otherwise, if @p{ch->access} is equal to @p{PIT_ACCESS_MSB}:
+ *    @llrref{LLRQ_VPIT_READ_COUNT_04}
+ *    1. Set @p value to @p{(uint8_t) (count >> 8)}.
+ *    2. Set @p{ch->latched} to @p false.
+ * 4. Otherwise, if @p{ch->read_msb} is false: @llrref{LLRQ_VPIT_READ_COUNT_05}
+ *    1. Set @p value to @p{(uint8_t) count}.
+ *    2. Set @p{ch->read_msb} to @p true.
+ * 5. Otherwise: @llrref{LLRQ_VPIT_READ_COUNT_06}
+ *    1. Set @p value to @p{(uint8_t) (count >> 8)}.
+ *    2. Set @p{ch->read_msb} to @p false.
+ *    3. Set @p{ch->latched} to @p false.
+ * 6. Return @p value. @llrref{LLRQ_VPIT_READ_COUNT_03},
+ *    @llrref{LLRQ_VPIT_READ_COUNT_04}, @llrref{LLRQ_VPIT_READ_COUNT_05},
+ *    @llrref{LLRQ_VPIT_READ_COUNT_06}
  *
  * @calls
- * - `current_count()`
+ * - current_count()
  */
 static uint8_t read_count(vpit_channel_t *ch)
 {
@@ -1250,17 +1142,17 @@ static uint8_t read_count(vpit_channel_t *ch)
 }
 
 /**
- * @funcname `vpit_write`
+ * @funcname vpit_write
  *
  * @description
  * Handles a write of the guest to a PIT port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `vpit_t *` | [in,out] The virtual PIT. |
- * | `port` | `uint16_t` | [in] The port, 0x40-0x43. |
- * | `value` | `uint8_t` | [in] The value written. |
+ * @table
+ * @row{pit, vpit_t *, [in,out] The virtual PIT.}
+ * @row{port, uint16_t, [in] The port, 0x40-0x43.}
+ * @row{value, uint8_t, [in] The value written.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1269,36 +1161,30 @@ static uint8_t read_count(vpit_channel_t *ch)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_VPIT_WRITE_01}: `vpit_write()` shall handle a write of a
+ * - @hlrid{HLRQ_VPIT_VPIT_WRITE_01}: @p vpit_write() shall handle a write of a
  *   guest to a port of the timer.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_WRITE_01}
- *   - \llrref{LLRQ_VPIT_VPIT_WRITE_02}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_VPIT_WRITE_01, LLRQ_VPIT_VPIT_WRITE_02}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_VPIT_WRITE_01}: If `port` is `PIT_COMMAND`, `vpit_write()`
- *   shall call `pit_command()` once with `pit` and `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_WRITE_01}
- * - \llrid{LLRQ_VPIT_VPIT_WRITE_02}: If `port` is not `PIT_COMMAND`,
- *   `vpit_write()` shall call `write_count()` once with `pit`, `port` minus
- *   `PIT_CHANNEL0` and `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_WRITE_01}
+ * - @llrid{LLRQ_VPIT_VPIT_WRITE_01}: If @p port is @p{PIT_COMMAND},
+ *   @p vpit_write() shall call @p pit_command() once with @p pit and @p value.
+ *   @traced_from{HLRQ_VPIT_VPIT_WRITE_01}
+ * - @llrid{LLRQ_VPIT_VPIT_WRITE_02}: If @p port is not @p{PIT_COMMAND},
+ *   @p vpit_write() shall call @p write_count() once with @p pit, @p port minus
+ *   @p{PIT_CHANNEL0} and @p value.
+ *   @traced_from{HLRQ_VPIT_VPIT_WRITE_01}
  *
  * @design
- * 1. If `port` is equal to `PIT_COMMAND`: \llrref{LLRQ_VPIT_VPIT_WRITE_01}
- *    1. Call `pit_command()` with the arguments `pit` and `value`.
- * 2. Otherwise: \llrref{LLRQ_VPIT_VPIT_WRITE_02}
- *    1. Call `write_count()` with the arguments `pit`,
- *       `(uint32_t) port - PIT_CHANNEL0` and `value`.
+ * 1. If @p port is equal to @p{PIT_COMMAND}: @llrref{LLRQ_VPIT_VPIT_WRITE_01}
+ *    1. Call @p pit_command() with the arguments @p pit and @p value.
+ * 2. Otherwise: @llrref{LLRQ_VPIT_VPIT_WRITE_02}
+ *    1. Call @p write_count() with the arguments @p pit,
+ *       @p{(uint32_t) port - PIT_CHANNEL0} and @p value.
  *
  * @calls
- * - `pit_command()`
- * - `write_count()`
+ * - pit_command()
+ * - write_count()
  */
 void vpit_write(vpit_t *pit, uint16_t port, uint8_t value)
 {
@@ -1310,16 +1196,16 @@ void vpit_write(vpit_t *pit, uint16_t port, uint8_t value)
 }
 
 /**
- * @funcname `vpit_read`
+ * @funcname vpit_read
  *
  * @description
  * Handles a read of the guest from a PIT port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `vpit_t *` | [in,out] The virtual PIT. |
- * | `port` | `uint16_t` | [in] The port, 0x40-0x43. |
+ * @table
+ * @row{pit, vpit_t *, [in,out] The virtual PIT.}
+ * @row{port, uint16_t, [in] The port, 0x40-0x43.}
+ * @endtable
  *
  * @return A byte of the channel's count, or 0xFF for the command port.
  *
@@ -1327,49 +1213,42 @@ void vpit_write(vpit_t *pit, uint16_t port, uint8_t value)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `uint8_t` | The value read |
+ * @table
+ * @row{value, uint8_t, The value read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_VPIT_READ_01}: If a guest reads the port of a channel of
- *   the timer, `vpit_read()` shall return the next byte of the count of the
+ * - @hlrid{HLRQ_VPIT_VPIT_READ_01}: If a guest reads the port of a channel of
+ *   the timer, @p vpit_read() shall return the next byte of the count of the
  *   channel.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_READ_02}
- * - \hlrid{HLRQ_VPIT_VPIT_READ_02}: If a guest reads the command port of the
- *   timer, `vpit_read()` shall return `0xFF`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_READ_01}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_VPIT_READ_02}
+ * - @hlrid{HLRQ_VPIT_VPIT_READ_02}: If a guest reads the command port of the
+ *   timer, @p vpit_read() shall return @p{0xFF}.
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_VPIT_READ_01}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_VPIT_READ_01}: If `port` is `PIT_COMMAND`, `vpit_read()`
- *   shall return `0xFF`, without calling `read_count()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_READ_02}
- * - \llrid{LLRQ_VPIT_VPIT_READ_02}: If `port` is not `PIT_COMMAND`,
- *   `vpit_read()` shall return the result of `read_count()` for the channel
- *   `port` minus `PIT_CHANNEL0` of `pit`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_READ_01}
+ * - @llrid{LLRQ_VPIT_VPIT_READ_01}: If @p port is @p{PIT_COMMAND},
+ *   @p vpit_read() shall return @p{0xFF}, without calling @p read_count().
+ *   @traced_from{HLRQ_VPIT_VPIT_READ_02}
+ * - @llrid{LLRQ_VPIT_VPIT_READ_02}: If @p port is not @p{PIT_COMMAND},
+ *   @p vpit_read() shall return the result of @p read_count() for the channel
+ *   @p port minus @p{PIT_CHANNEL0} of @p pit.
+ *   @traced_from{HLRQ_VPIT_VPIT_READ_01}
  *
  * @design
- * 1. Set `value` to `0xFFU`. \llrref{LLRQ_VPIT_VPIT_READ_01}
- * 2. If `port` is not equal to `PIT_COMMAND`: \llrref{LLRQ_VPIT_VPIT_READ_02}
- *    1. Call `read_count()` with the address of
- *       `pit->channel[(uint32_t) port - PIT_CHANNEL0]`, and store the result in
- *       `value`.
- * 3. Return `value`. \llrref{LLRQ_VPIT_VPIT_READ_01},
- *    \llrref{LLRQ_VPIT_VPIT_READ_02}
+ * 1. Set @p value to @p{0xFFU}. @llrref{LLRQ_VPIT_VPIT_READ_01}
+ * 2. If @p port is not equal to @p{PIT_COMMAND}:
+ *    @llrref{LLRQ_VPIT_VPIT_READ_02}
+ *    1. Call @p read_count() with the address of
+ *       @p{pit->channel[(uint32_t) port - PIT_CHANNEL0]}, and store the result
+ *       in @p value.
+ * 3. Return @p value. @llrref{LLRQ_VPIT_VPIT_READ_01},
+ *    @llrref{LLRQ_VPIT_VPIT_READ_02}
  *
  * @calls
- * - `read_count()`
+ * - read_count()
  */
 uint8_t vpit_read(vpit_t *pit, uint16_t port)
 {
@@ -1382,82 +1261,74 @@ uint8_t vpit_read(vpit_t *pit, uint16_t port)
 }
 
 /**
- * @funcname `vpit_write_port_b`
+ * @funcname vpit_write_port_b
  *
  * @description
  * Handles a write of the guest to port B: the gate of channel 2 and the
  * speaker bit.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `vpit_t *` | [in,out] The virtual PIT. |
- * | `value` | `uint8_t` | [in] The value written. |
+ * @table
+ * @row{pit, vpit_t *, [in,out] The virtual PIT.}
+ * @row{value, uint8_t, [in] The value written.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `gate` | `bool` | The new gate of channel 2 (bit 0) |
- * | `ch` | `vpit_channel_t *` | Channel 2 |
+ * @table
+ * @row{gate, bool, The new gate of channel 2 (bit 0)}
+ * @row{ch, vpit_channel_t *, Channel 2}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}: `vpit_write_port_b()` shall handle
+ * - @hlrid{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}: @p vpit_write_port_b() shall handle
  *   a write of a guest to port B: the gate of channel 2 and the speaker bit.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_01}
- *   - \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_02}
- *   - \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_03}
- *   - \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_04}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_VPIT_WRITE_PORT_B_01, LLRQ_VPIT_VPIT_WRITE_PORT_B_02,
+ *     LLRQ_VPIT_VPIT_WRITE_PORT_B_03, LLRQ_VPIT_VPIT_WRITE_PORT_B_04}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_01}: `vpit_write_port_b()` shall set
- *   `speaker` of `pit` to true if `PORT_B_SPEAKER` is set in `value` and to
- *   false if it is not, and, after it has handled channel 2, `gate2` to true if
- *   `PORT_B_GATE2` is set in `value` and to false if it is not.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
- * - \llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_02}: If `PORT_B_GATE2` is set in `value`
- *   and `gate2` of `pit` is false, `vpit_write_port_b()` shall call `start()`
- *   once with channel 2 and true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
- * - \llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_03}: If `PORT_B_GATE2` is not set in
- *   `value`, `vpit_write_port_b()` shall set `counting` of channel 2 to false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
- * - \llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_04}: If `PORT_B_GATE2` is set in `value`
- *   and `gate2` of `pit` is true, `vpit_write_port_b()` shall leave channel 2
- *   as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_01}: @p vpit_write_port_b() shall set
+ *   @p speaker of @p pit to true if @p{PORT_B_SPEAKER} is set in @p value and
+ *   to false if it is not, and, after it has handled channel 2, @p gate2 to
+ *   true if @p{PORT_B_GATE2} is set in @p value and to false if it is not.
+ *   @traced_from{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_02}: If @p{PORT_B_GATE2} is set in
+ *   @p value and @p gate2 of @p pit is false, @p vpit_write_port_b() shall call
+ *   @p start() once with channel 2 and true.
+ *   @traced_from{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_03}: If @p{PORT_B_GATE2} is not set in
+ *   @p value, @p vpit_write_port_b() shall set @p counting of channel 2 to
+ *   false.
+ *   @traced_from{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_WRITE_PORT_B_04}: If @p{PORT_B_GATE2} is set in
+ *   @p value and @p gate2 of @p pit is true, @p vpit_write_port_b() shall leave
+ *   channel 2 as it is.
+ *   @traced_from{HLRQ_VPIT_VPIT_WRITE_PORT_B_01}
  *
  * @design
- * 1. Set `gate` to `(value & PORT_B_GATE2) != 0U`.
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_01},
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_02},
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_03},
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_04}
- * 2. Set `ch` to the address of `pit->channel[2]`.
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_02},
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_03}
- * 3. Set `pit->speaker` to `(value & PORT_B_SPEAKER) != 0U`.
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_01}
- * 4. If `gate` is true and `pit->gate2` is false:
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_02}
- *    1. Call `start()` with the arguments `ch` and `true`.
- * 5. Otherwise, if `gate` is false: \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_03},
- *    \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_04}
- *    1. Set `ch->counting` to `false`.
- * 6. Set `pit->gate2` to `gate`. \llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_01}
+ * 1. Set @p gate to @p{(value & PORT_B_GATE2) != 0U}.
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_01},
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_02},
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_03},
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_04}
+ * 2. Set @p ch to the address of @p{pit->channel[2]}.
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_02},
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_03}
+ * 3. Set @p{pit->speaker} to @p{(value & PORT_B_SPEAKER) != 0U}.
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_01}
+ * 4. If @p gate is true and @p{pit->gate2} is false:
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_02}
+ *    1. Call @p start() with the arguments @p ch and @p true.
+ * 5. Otherwise, if @p gate is false: @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_03},
+ *    @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_04}
+ *    1. Set @p{ch->counting} to @p false.
+ * 6. Set @p{pit->gate2} to @p gate. @llrref{LLRQ_VPIT_VPIT_WRITE_PORT_B_01}
  *
  * @calls
- * - `start()`
+ * - start()
  */
 void vpit_write_port_b(vpit_t *pit, uint8_t value)
 {
@@ -1476,16 +1347,16 @@ void vpit_write_port_b(vpit_t *pit, uint8_t value)
 }
 
 /**
- * @funcname `vpit_read_port_b`
+ * @funcname vpit_read_port_b
  *
  * @description
  * Handles a read of the guest from port B: the gate and speaker bits, the
  * refresh toggle (about every 15 us) and the output of channel 2.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit` | `const vpit_t *` | [in] The virtual PIT. |
+ * @table
+ * @row{pit, const vpit_t *, [in] The virtual PIT.}
+ * @endtable
  *
  * @return The value of port B.
  *
@@ -1493,77 +1364,67 @@ void vpit_write_port_b(vpit_t *pit, uint8_t value)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `uint8_t` | The value of port B |
- * | `now` | `uint64_t` | The time in PIT ticks |
+ * @table
+ * @row{value, uint8_t, The value of port B}
+ * @row{now, uint64_t, The time in PIT ticks}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VPIT_VPIT_READ_PORT_B_01}: `vpit_read_port_b()` shall give a
+ * - @hlrid{HLRQ_VPIT_VPIT_READ_PORT_B_01}: @p vpit_read_port_b() shall give a
  *   guest port B: the gate and speaker bits, the refresh toggle and the output
  *   of channel 2.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_01}
- *   - \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_02}
- *   - \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_03}
- *   - \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_04}
- *   - \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_05}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_VPIT_VPIT_READ_PORT_B_01, LLRQ_VPIT_VPIT_READ_PORT_B_02,
+ *     LLRQ_VPIT_VPIT_READ_PORT_B_03, LLRQ_VPIT_VPIT_READ_PORT_B_04,
+ *     LLRQ_VPIT_VPIT_READ_PORT_B_05}
  *
  * @llr
- * - \llrid{LLRQ_VPIT_VPIT_READ_PORT_B_01}: If and only if `gate2` of `pit` is
- *   true, `vpit_read_port_b()` shall set `PORT_B_GATE2` in the value that it
+ * - @llrid{LLRQ_VPIT_VPIT_READ_PORT_B_01}: If and only if @p gate2 of @p pit is
+ *   true, @p vpit_read_port_b() shall set @p{PORT_B_GATE2} in the value that it
  *   returns.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_READ_PORT_B_01}
- * - \llrid{LLRQ_VPIT_VPIT_READ_PORT_B_02}: If and only if `speaker` of `pit` is
- *   true, `vpit_read_port_b()` shall set `PORT_B_SPEAKER` in the value that it
- *   returns.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_READ_PORT_B_01}
- * - \llrid{LLRQ_VPIT_VPIT_READ_PORT_B_03}: If and only if the result of
- *   `hv_tsc_to_pit_ticks()` for the result of `x86_rdtsc()`, divided by
- *   `REFRESH_PIT_TICKS`, is odd, `vpit_read_port_b()` shall set
- *   `PORT_B_REFRESH` in the value that it returns.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_READ_PORT_B_01}
- * - \llrid{LLRQ_VPIT_VPIT_READ_PORT_B_04}: If and only if `output()` returns
- *   true for channel 2, `vpit_read_port_b()` shall set `PORT_B_OUT2` in the
+ *   @traced_from{HLRQ_VPIT_VPIT_READ_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_READ_PORT_B_02}: If and only if @p speaker of @p pit
+ *   is true, @p vpit_read_port_b() shall set @p{PORT_B_SPEAKER} in the value
+ *   that it returns.
+ *   @traced_from{HLRQ_VPIT_VPIT_READ_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_READ_PORT_B_03}: If and only if the result of
+ *   @p hv_tsc_to_pit_ticks() for the result of @p x86_rdtsc(), divided by
+ *   @p{REFRESH_PIT_TICKS}, is odd, @p vpit_read_port_b() shall set
+ *   @p{PORT_B_REFRESH} in the value that it returns.
+ *   @traced_from{HLRQ_VPIT_VPIT_READ_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_READ_PORT_B_04}: If and only if @p output() returns
+ *   true for channel 2, @p vpit_read_port_b() shall set @p{PORT_B_OUT2} in the
  *   value that it returns.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_READ_PORT_B_01}
- * - \llrid{LLRQ_VPIT_VPIT_READ_PORT_B_05}: `vpit_read_port_b()` shall return 0
- *   in the bits other than `PORT_B_GATE2`, `PORT_B_SPEAKER`, `PORT_B_REFRESH`
- *   and `PORT_B_OUT2`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VPIT_VPIT_READ_PORT_B_01}
+ *   @traced_from{HLRQ_VPIT_VPIT_READ_PORT_B_01}
+ * - @llrid{LLRQ_VPIT_VPIT_READ_PORT_B_05}: @p vpit_read_port_b() shall return 0
+ *   in the bits other than @p{PORT_B_GATE2}, @p{PORT_B_SPEAKER},
+ *   @p{PORT_B_REFRESH} and @p{PORT_B_OUT2}.
+ *   @traced_from{HLRQ_VPIT_VPIT_READ_PORT_B_01}
  *
  * @design
- * 1. Set `value` to `0U`. \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_05}
- * 2. Call `hv_tsc_to_pit_ticks()` with the argument `x86_rdtsc()`, and store
- *    the result in `now`. \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_03}
- * 3. If `pit->gate2` is true: \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_01}
- *    1. Set the bits `PORT_B_GATE2` in `value`.
- * 4. If `pit->speaker` is true: \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_02}
- *    1. Set the bits `PORT_B_SPEAKER` in `value`.
- * 5. If `((now / REFRESH_PIT_TICKS) % 2U)` is not equal to `0U`:
- *    \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_03}
- *    1. Set the bits `PORT_B_REFRESH` in `value`.
- * 6. If `output(&pit->channel[2])` is true:
- *    \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_04}
- *    1. Set the bits `PORT_B_OUT2` in `value`.
- * 7. Return `value`. \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_01},
- *    \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_02},
- *    \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_03},
- *    \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_04},
- *    \llrref{LLRQ_VPIT_VPIT_READ_PORT_B_05}
+ * 1. Set @p value to @p{0U}. @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_05}
+ * 2. Call @p hv_tsc_to_pit_ticks() with the argument @p x86_rdtsc(), and store
+ *    the result in @p now. @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_03}
+ * 3. If @p{pit->gate2} is true: @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_01}
+ *    1. Set the bits @p{PORT_B_GATE2} in @p value.
+ * 4. If @p{pit->speaker} is true: @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_02}
+ *    1. Set the bits @p{PORT_B_SPEAKER} in @p value.
+ * 5. If @p{((now / REFRESH_PIT_TICKS) % 2U)} is not equal to @p{0U}:
+ *    @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_03}
+ *    1. Set the bits @p{PORT_B_REFRESH} in @p value.
+ * 6. If @p{output(&pit->channel[2])} is true:
+ *    @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_04}
+ *    1. Set the bits @p{PORT_B_OUT2} in @p value.
+ * 7. Return @p value. @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_01},
+ *    @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_02},
+ *    @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_03},
+ *    @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_04},
+ *    @llrref{LLRQ_VPIT_VPIT_READ_PORT_B_05}
  *
  * @calls
- * - `hv_tsc_to_pit_ticks()`
- * - `x86_rdtsc()`
- * - `output()`
+ * - hv_tsc_to_pit_ticks()
+ * - x86_rdtsc()
+ * - output()
  */
 uint8_t vpit_read_port_b(const vpit_t *pit)
 {

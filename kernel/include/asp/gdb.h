@@ -41,6 +41,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-15: the comments name kernel/csps (it
  * was kernel/arch).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef JET_ASP_GDB_H
@@ -78,15 +85,15 @@
 extern interrupt_frame* global_thread_stack;
 
 /* Execute the breakpoint instruction: enter the GDB server. */
-/** \cond */
+/** @prototypes */
 void pok_trap(void);
 
-/** \endcond */
+/** @endprototypes */
 
 #ifdef POK_NEEDS_GDB
 
 /* Size, in bytes, of register 'regno' (less than JA_GDB_NUM_REGS). */
-/** \cond */
+/** @prototypes */
 size_t ja_gdb_register_size(uint32_t regno);
 
 /*
@@ -126,7 +133,7 @@ void ja_gdb_single_step(interrupt_frame* ctx,
 /* Whether the context was saved on entry from user space. */
 pok_bool_t ja_gdb_context_is_user(const interrupt_frame* ctx);
 
-/** \endcond */
+/** @endprototypes */
 
 /* Breakpoint instruction, written over the code by the GDB server. */
 extern const uint8_t ja_gdb_breakpoint_insn[JA_GDB_BREAKPOINT_SIZE];
@@ -135,13 +142,13 @@ extern const uint8_t ja_gdb_breakpoint_insn[JA_GDB_BREAKPOINT_SIZE];
  * Make instructions written at 'addr' (a kernel address) visible to
  * instruction fetch.
  */
-/** \cond */
+/** @prototypes */
 void ja_gdb_sync_icache(void* addr, size_t size);
 
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @typename `ja_gdb_hw_type_e`
+ * @typename ja_gdb_hw_type_e
  *
  * @description
  * Kinds of hardware breakpoints and watchpoints.
@@ -154,7 +161,7 @@ typedef enum {
 } ja_gdb_hw_type_e;
 
 /**
- * @typename `hw_slot_t`
+ * @typename hw_slot_t
  *
  * @description
  * Hardware breakpoint or watchpoint in a debug register, as the GDB server
@@ -182,7 +189,7 @@ typedef struct
  *
  * Return FALSE if there is no free slot or the area is not supported.
  */
-/** \cond */
+/** @prototypes */
 pok_bool_t ja_gdb_hw_insert(ja_gdb_hw_type_e type, uintptr_t addr,
     size_t len, jet_space_id space_id);
 
@@ -203,7 +210,7 @@ void ja_gdb_hw_remove_all(void);
 void ja_gdb_hw_enter(void);
 void ja_gdb_hw_leave(void);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_NEEDS_GDB */
 

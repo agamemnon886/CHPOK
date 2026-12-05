@@ -45,6 +45,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -63,56 +69,50 @@ static volatile uint32_t console_owner = 0U;    // CPU ID + 1, or 0
 static uint32_t console_depth = 0U;
 
 /**
- * @funcname `hv_console_init`
+ * @funcname hv_console_init
  *
  * @description
  * Uses a serial port as the hypervisor console, and initializes it. Called
  * once at boot.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `uint16_t` | [in] The serial port, or HV_PORT_NONE for no console. |
+ * @table
+ * @row{port, uint16_t, [in] The serial port, or HV_PORT_NONE for no console.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `console_port` | `uint16_t` | The console's serial port |
+ * @table
+ * @row{console_port, uint16_t, The console's serial port}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONSOLE_HV_CONSOLE_INIT_01}: `hv_console_init()` shall make a
+ * - @hlrid{HLRQ_CONSOLE_HV_CONSOLE_INIT_01}: @p hv_console_init() shall make a
  *   serial port the console of the hypervisor and set it up, or have no
  *   console.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_001}
- *   - \srqref{SRQ_HV_CON_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_INIT_01}
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_INIT_02}
+ *   @traced_from{SRQ_HV_CON_001, SRQ_HV_CON_007}
+ *   @traces_to{LLRQ_CONSOLE_HV_CONSOLE_INIT_01,
+ *     LLRQ_CONSOLE_HV_CONSOLE_INIT_02}
  *
  * @llr
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_INIT_01}: `hv_console_init()` shall set
- *   `console_port` to `port`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_INIT_01}
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_INIT_02}: If and only if `port` is not
- *   `HV_PORT_NONE`, `hv_console_init()` shall call `uart_init()` once with
- *   `port`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_INIT_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_INIT_01}: @p hv_console_init() shall set
+ *   @p console_port to @p port.
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_INIT_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_INIT_02}: If and only if @p port is not
+ *   @p{HV_PORT_NONE}, @p hv_console_init() shall call @p uart_init() once with
+ *   @p port.
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_INIT_01}
  *
  * @design
- * 1. Set `console_port` to `port`. \llrref{LLRQ_CONSOLE_HV_CONSOLE_INIT_01}
- * 2. If `port` is not equal to `HV_PORT_NONE`:
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_INIT_02}
- *    1. Call `uart_init()` with the argument `port`.
+ * 1. Set @p console_port to @p port. @llrref{LLRQ_CONSOLE_HV_CONSOLE_INIT_01}
+ * 2. If @p port is not equal to @p{HV_PORT_NONE}:
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_INIT_02}
+ *    1. Call @p uart_init() with the argument @p port.
  *
  * @calls
- * - `uart_init()`
+ * - uart_init()
  */
 void hv_console_init(uint16_t port)
 {
@@ -123,7 +123,7 @@ void hv_console_init(uint16_t port)
 }
 
 /**
- * @funcname `hv_console_lock`
+ * @funcname hv_console_lock
  *
  * @description
  * Takes the console lock. The CPU that holds it may take it again (so that
@@ -131,61 +131,55 @@ void hv_console_init(uint16_t port)
  * hv_console_unlock().
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `console_locked` | `volatile uint32_t` | The lock word: 1 if taken |
- * | `console_owner` | `volatile uint32_t` | The holder's CPU ID + 1, or 0 |
- * | `console_depth` | `uint32_t` | How many times the holder took the lock |
+ * @table
+ * @row{console_locked, volatile uint32_t, The lock word: 1 if taken}
+ * @row{console_owner, volatile uint32_t, The holder's CPU ID + 1, or 0}
+ * @row{console_depth, uint32_t, How many times the holder took the lock}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `me` | `uint32_t` | This CPU's ID + 1 |
+ * @table
+ * @row{me, uint32_t, This CPU's ID + 1}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONSOLE_HV_CONSOLE_LOCK_01}: `hv_console_lock()` shall give one
- *   CPU at a time the console, the CPU that holds it being able to take it
+ * - @hlrid{HLRQ_CONSOLE_HV_CONSOLE_LOCK_01}: @p hv_console_lock() shall give
+ *   one CPU at a time the console, the CPU that holds it being able to take it
  *   again to report a fatal error of its own.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_002}
- *   - \srqref{SRQ_HV_CON_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01}
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}
+ *   @traced_from{SRQ_HV_CON_002, SRQ_HV_CON_008}
+ *   @traces_to{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01,
+ *     LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}
  *
  * @llr
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01}: If `console_owner` is the result
- *   of `hv_arch_cpu_id()` plus 1, `hv_console_lock()` shall increment
- *   `console_depth`, without calling `hv_arch_xchg32()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_LOCK_01}
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}: If `console_owner` is not the
- *   result of `hv_arch_cpu_id()` plus 1, `hv_console_lock()` shall call
- *   `hv_arch_xchg32()` with the address of `console_locked` and 1 until it
- *   returns 0, calling `hv_arch_relax()` once after each other result, and then
- *   set `console_owner` to the result of `hv_arch_cpu_id()` plus 1 and
- *   `console_depth` to 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_LOCK_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01}: If @p console_owner is the result
+ *   of @p hv_arch_cpu_id() plus 1, @p hv_console_lock() shall increment
+ *   @p console_depth, without calling @p hv_arch_xchg32().
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_LOCK_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}: If @p console_owner is not the
+ *   result of @p hv_arch_cpu_id() plus 1, @p hv_console_lock() shall call
+ *   @p hv_arch_xchg32() with the address of @p console_locked and 1 until it
+ *   returns 0, calling @p hv_arch_relax() once after each other result, and
+ *   then set @p console_owner to the result of @p hv_arch_cpu_id() plus 1 and
+ *   @p console_depth to 1.
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_LOCK_01}
  *
  * @design
- * 1. Set `me` to `hv_arch_cpu_id() + 1U`.
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01},
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}
- * 2. If `console_owner` is equal to `me`:
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01}
- *    1. Increment `console_depth`.
- * 3. Otherwise: \llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}
- *    1. While `hv_arch_xchg32(&console_locked, 1U)` is not equal to `0U`:
- *       1. Call `hv_arch_relax()`.
- *    2. Set `console_owner` to `me`.
- *    3. Set `console_depth` to `1U`.
+ * 1. Set @p me to @p{hv_arch_cpu_id() + 1U}.
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01},
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}
+ * 2. If @p console_owner is equal to @p{me}:
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_01}
+ *    1. Increment @p console_depth.
+ * 3. Otherwise: @llrref{LLRQ_CONSOLE_HV_CONSOLE_LOCK_02}
+ *    1. While @p{hv_arch_xchg32(&console_locked, 1U)} is not equal to @p{0U}:
+ *       1. Call @p hv_arch_relax().
+ *    2. Set @p console_owner to @p me.
+ *    3. Set @p console_depth to @p{1U}.
  *
  * @calls
- * - `hv_arch_cpu_id()`
- * - `hv_arch_xchg32()`
- * - `hv_arch_relax()`
+ * - hv_arch_cpu_id()
+ * - hv_arch_xchg32()
+ * - hv_arch_relax()
  */
 void hv_console_lock(void)
 {
@@ -205,54 +199,49 @@ void hv_console_lock(void)
 }
 
 /**
- * @funcname `hv_console_unlock`
+ * @funcname hv_console_unlock
  *
  * @description
  * Releases the console lock taken by hv_console_lock(): the lock is free
  * when the holder has released it as many times as it took it.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `console_locked` | `volatile uint32_t` | The lock word: 1 if taken |
- * | `console_owner` | `volatile uint32_t` | The holder's CPU ID + 1, or 0 |
- * | `console_depth` | `uint32_t` | How many times the holder took the lock |
+ * @table
+ * @row{console_locked, volatile uint32_t, The lock word: 1 if taken}
+ * @row{console_owner, volatile uint32_t, The holder's CPU ID + 1, or 0}
+ * @row{console_depth, uint32_t, How many times the holder took the lock}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}: `hv_console_unlock()` shall
+ * - @hlrid{HLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}: @p hv_console_unlock() shall
  *   release the console when its holder has released it as many times as it
  *   took it.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_02}
+ *   @traced_from{SRQ_HV_CON_002}
+ *   @traces_to{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01,
+ *     LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_02}
  *
  * @llr
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}: `hv_console_unlock()` shall
- *   decrement `console_depth`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_02}: If and only if `console_depth`
- *   is then 0, `hv_console_unlock()` shall set `console_owner` to 0, call
- *   `hv_arch_barrier()` once and then set `console_locked` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}: @p hv_console_unlock() shall
+ *   decrement @p console_depth.
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_02}: If and only if @p console_depth
+ *   is then 0, @p hv_console_unlock() shall set @p console_owner to 0, call
+ *   @p hv_arch_barrier() once and then set @p console_locked to 0.
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}
  *
  * @design
- * 1. Decrement `console_depth`. \llrref{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}
- * 2. If `console_depth` is equal to `0U`:
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_02}
- *    1. Set `console_owner` to `0U`.
- *    2. Call `hv_arch_barrier()`.
- *    3. Set `console_locked` to `0U`.
+ * 1. Decrement @p console_depth. @llrref{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_01}
+ * 2. If @p console_depth is equal to @p{0U}:
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_UNLOCK_02}
+ *    1. Set @p console_owner to @p{0U}.
+ *    2. Call @p hv_arch_barrier().
+ *    3. Set @p console_locked to @p{0U}.
  *
  * @calls
- * - `hv_arch_barrier()`
+ * - hv_arch_barrier()
  */
 void hv_console_unlock(void)
 {
@@ -266,76 +255,70 @@ void hv_console_unlock(void)
 }
 
 /**
- * @funcname `hv_console_write`
+ * @funcname hv_console_write
  *
  * @description
  * Writes characters to the console, with a carriage return before each line
  * feed. The caller holds the console lock.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The characters. |
- * | `length` | `size_t` | [in] The number of characters. |
+ * @table
+ * @row{s, const char *, [in] The characters.}
+ * @row{length, size_t, [in] The number of characters.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `console_port` | `uint16_t` | The console's serial port |
+ * @table
+ * @row{console_port, uint16_t, The console's serial port}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}: `hv_console_write()` shall write
+ * - @hlrid{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}: @p hv_console_write() shall write
  *   characters to the console of the hypervisor, with a carriage return before
  *   each line feed, and drop them without a console.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_001}
- *   - \srqref{SRQ_HV_CON_007}
- *   - \srqref{SRQ_HV_CON_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02}
- *   - \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_03}
+ *   @traced_from{SRQ_HV_CON_001, SRQ_HV_CON_007, SRQ_HV_CON_002}
+ *   @traces_to{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01,
+ *     LLRQ_CONSOLE_HV_CONSOLE_WRITE_02, LLRQ_CONSOLE_HV_CONSOLE_WRITE_03}
  *
  * @llr
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01}: If `console_port` is not
- *   `HV_PORT_NONE`, `hv_console_write()` shall call `uart_putc()` with
- *   `console_port` and each of the `length` characters of `s`, in their order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02}: If `console_port` is not
- *   `HV_PORT_NONE`, `hv_console_write()` shall call `uart_putc()` once with
- *   `console_port` and `'\r'` before the call for a character of `s` if and
- *   only if that character is `'\n'`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
- * - \llrid{LLRQ_CONSOLE_HV_CONSOLE_WRITE_03}: If `console_port` is
- *   `HV_PORT_NONE`, `hv_console_write()` shall return without calling
- *   `uart_putc()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01}: If @p console_port is not
+ *   @p{HV_PORT_NONE}, @p hv_console_write() shall call @p uart_putc() with
+ *   @p console_port and each of the @p length characters of @p s, in their
+ *   order.
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02}: If @p console_port is not
+ *   @p{HV_PORT_NONE}, @p hv_console_write() shall call @p uart_putc() once with
+ *   @p console_port and @p{'\r'} before the call for a character of @p s if and
+ *   only if that character is @p{'\n'}.
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
+ * - @llrid{LLRQ_CONSOLE_HV_CONSOLE_WRITE_03}: If @p console_port is
+ *   @p{HV_PORT_NONE}, @p hv_console_write() shall return without calling
+ *   @p uart_putc().
+ *   @traced_from{HLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
  *
  * @design
- * 1. If `console_port` is not equal to `HV_PORT_NONE`:
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01},
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02},
- *    \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_03}
- *    1. Set `i` to `0U`; then while `i` is less than `length`, repeat (after
- *       each pass: increment `i`): \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01},
- *       \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02}
- *       1. If `s[i]` is equal to `'\n'`:
- *          \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02}
- *          1. Call `uart_putc()` with the arguments `console_port` and `'\r'`.
- *       2. Call `uart_putc()` with the arguments `console_port` and `s[i]`.
- *          \llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
+ * 1. If @p console_port is not equal to @p{HV_PORT_NONE}:
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01},
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02},
+ *    @llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_03}
+ *    1. Set @p i to @p{0U}; then while @p i is less than @p length, repeat
+ *       (after each pass: increment @p i):
+ *       @llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01},
+ *       @llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02}
+ *       1. If @p{s[i]} is equal to @p{'\n'}:
+ *          @llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_02}
+ *          1. Call @p uart_putc() with the arguments @p console_port and
+ *             @p{'\r'}.
+ *       2. Call @p uart_putc() with the arguments @p console_port and @p{s[i]}.
+ *          @llrref{LLRQ_CONSOLE_HV_CONSOLE_WRITE_01}
  *
  * @calls
- * - `uart_putc()`
+ * - uart_putc()
  */
 void hv_console_write(const char *s, size_t length)
 {
@@ -350,15 +333,15 @@ void hv_console_write(const char *s, size_t length)
 }
 
 /**
- * @funcname `hv_fatal`
+ * @funcname hv_fatal
  *
  * @description
  * Reports a fatal error of the hypervisor on this CPU and halts the CPU.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `message` | `const char *` | [in] What went wrong. |
+ * @table
+ * @row{message, const char *, [in] What went wrong.}
+ * @endtable
  *
  * @globals
  * None.
@@ -367,34 +350,30 @@ void hv_console_write(const char *s, size_t length)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONSOLE_HV_FATAL_01}: `hv_fatal()` shall report a fatal error
+ * - @hlrid{HLRQ_CONSOLE_HV_FATAL_01}: @p hv_fatal() shall report a fatal error
  *   of the hypervisor with the number of the CPU and halt that CPU.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_ERR_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONSOLE_HV_FATAL_01}
+ *   @traced_from{SRQ_HV_ERR_003}
+ *   @traces_to{LLRQ_CONSOLE_HV_FATAL_01}
  *
  * @llr
- * - \llrid{LLRQ_CONSOLE_HV_FATAL_01}: `hv_fatal()` shall call, in this order,
- *   `hv_arch_irq_disable()`, `hv_printf()` with `"[hv] fatal error on CPU %%u:
- *   %%s\n"`, the result of `hv_arch_cpu_id()` and `message`, and
- *   `hv_halt_forever()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONSOLE_HV_FATAL_01}
+ * - @llrid{LLRQ_CONSOLE_HV_FATAL_01}: @p hv_fatal() shall call, in this order,
+ *   @p hv_arch_irq_disable(), @p hv_printf() with
+ *   @p{"[hv] fatal error on CPU %%u: %%s\n"}, the result of @p hv_arch_cpu_id()
+ *   and @p message, and @p hv_halt_forever().
+ *   @traced_from{HLRQ_CONSOLE_HV_FATAL_01}
  *
  * @design
- * 1. Call `hv_arch_irq_disable()`. \llrref{LLRQ_CONSOLE_HV_FATAL_01}
- * 2. Call `hv_printf()` with the arguments
- *    `"[hv] fatal error on CPU %%u: %%s\n"`, `hv_arch_cpu_id()` and `message`.
- *    \llrref{LLRQ_CONSOLE_HV_FATAL_01}
- * 3. Call `hv_halt_forever()`. \llrref{LLRQ_CONSOLE_HV_FATAL_01}
+ * 1. Call @p hv_arch_irq_disable(). @llrref{LLRQ_CONSOLE_HV_FATAL_01}
+ * 2. Call @p hv_printf() with the arguments
+ *    @p{"[hv] fatal error on CPU %%u: %%s\n"}, @p hv_arch_cpu_id() and
+ *    @p message. @llrref{LLRQ_CONSOLE_HV_FATAL_01}
+ * 3. Call @p hv_halt_forever(). @llrref{LLRQ_CONSOLE_HV_FATAL_01}
  *
  * @calls
- * - `hv_arch_irq_disable()`
- * - `hv_printf()`
- * - `hv_arch_cpu_id()`
- * - `hv_halt_forever()`
+ * - hv_arch_irq_disable()
+ * - hv_printf()
+ * - hv_arch_cpu_id()
+ * - hv_halt_forever()
  */
 void hv_fatal(const char *message)
 {

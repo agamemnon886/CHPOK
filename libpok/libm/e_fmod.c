@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,8 @@
 
 /**
  * @file
- * `__ieee754_fmod()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_fmod()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 /*
  * __ieee754_fmod(x,y)
@@ -53,149 +59,150 @@
 static const double one = 1.0, Zero[] = {0.0, -0.0,};
 
 /**
- * @funcname `__ieee754_fmod`
+ * @funcname __ieee754_fmod
  *
  * @description
  * Computes the remainder of x/y with the sign of x: the IEEE 754 core of
  * fmod().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `y` | `double` | [in] The second argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{y, double, [in] The second argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `Zero` | `const double[2]` | A constant of the algorithm |
- * | `one` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{Zero, const double[2], A constant of the algorithm}
+ * @row{one, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
- * | `hy` | `int32_t` | The high word of y |
- * | `hz` | `int32_t` | A temporary of the computation |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ix` | `int32_t` | A temporary of the computation |
- * | `iy` | `int32_t` | A temporary of the computation |
- * | `lx` | `uint32_t` | The low word of x |
- * | `ly` | `uint32_t` | The low word of y |
- * | `lz` | `uint32_t` | A temporary of the computation |
- * | `n` | `int32_t` | A temporary of the computation |
- * | `sx` | `int32_t` | A temporary of the computation |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @row{hy, int32_t, The high word of y}
+ * @row{hz, int32_t, A temporary of the computation}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ix, int32_t, A temporary of the computation}
+ * @row{iy, int32_t, A temporary of the computation}
+ * @row{lx, uint32_t, The low word of x}
+ * @row{ly, uint32_t, The low word of y}
+ * @row{lz, uint32_t, A temporary of the computation}
+ * @row{n, int32_t, A temporary of the computation}
+ * @row{sx, int32_t, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 2. Use the macro `EXTRACT_WORDS()` with the arguments `hy`, `ly` and `y`.
- * 3. Set `sx` to `hx&0x80000000`.
- * 4. Toggle the bits `sx` in `hx`.
- * 5. Keep only the bits `0x7fffffff` of `hy`.
- * 6. If `(hy|ly)` is equal to `0` or `hx` is greater than or equal to
- *    `0x7ff00000` or `(hy|((ly|-ly)>>31))` is greater than `0x7ff00000`:
- *    1. Return `(x*y)/(x*y)`.
- * 7. If `hx` is less than or equal to `hy`:
- *    1. If `hx` is less than `hy` or `lx` is less than `ly`:
- *       1. Return `x`.
- *    2. If `lx` is equal to `ly`:
- *       1. Return `Zero[(uint32_t)sx>>31]`.
- * 8. If `hx` is less than `0x00100000`:
- *    1. If `hx` is equal to `0`:
- *       1. Set `ix` to `-1043`. Set `i` to `lx`; then while `i` is greater
- *          than `0`, repeat (after each pass: shift `i` left by `1` bits):
- *          1. Subtract `1` from `ix`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 2. Use the macro @p EXTRACT_WORDS() with the arguments @p hy, @p ly and @p y.
+ * 3. Set @p sx to @p{hx&0x80000000}.
+ * 4. Toggle the bits @p sx in @p hx.
+ * 5. Keep only the bits @p{0x7fffffff} of @p hy.
+ * 6. If @p{(hy|ly)} is equal to @p 0 or @p hx is greater than or equal to
+ *    @p{0x7ff00000} or @p{(hy|((ly|-ly)>>31))} is greater than @p{0x7ff00000}:
+ *    1. Return @p{(x*y)/(x*y)}.
+ * 7. If @p hx is less than or equal to @p{hy}:
+ *    1. If @p hx is less than @p hy or @p lx is less than @p{ly}:
+ *       1. Return @p x.
+ *    2. If @p lx is equal to @p{ly}:
+ *       1. Return @p{Zero[(uint32_t)sx>>31]}.
+ * 8. If @p hx is less than @p{0x00100000}:
+ *    1. If @p hx is equal to @p 0:
+ *       1. Set @p ix to @p -1043. Set @p i to @p lx; then while @p i is greater
+ *          than @p 0, repeat (after each pass: shift @p i left by @p 1 bits):
+ *          1. Subtract @p 1 from @p ix.
  *    2. Otherwise:
- *       1. Set `ix` to `-1022`. Set `i` to `(hx<<11)`; then while `i` is
- *          greater than `0`, repeat (after each pass: shift `i` left by `1`
+ *       1. Set @p ix to @p -1022. Set @p i to @p{(hx<<11)}; then while @p i is
+ *          greater than @p 0, repeat (after each pass: shift @p i left by @p 1
  *          bits):
- *          1. Subtract `1` from `ix`.
+ *          1. Subtract @p 1 from @p ix.
  * 9. Otherwise:
- *    1. Set `ix` to `(hx>>20)-1023`.
- * 10. If `hy` is less than `0x00100000`:
- *     1. If `hy` is equal to `0`:
- *        1. Set `iy` to `-1043`. Set `i` to `ly`; then while `i` is greater
- *           than `0`, repeat (after each pass: shift `i` left by `1` bits):
- *           1. Subtract `1` from `iy`.
- *     2. Otherwise:
- *        1. Set `iy` to `-1022`. Set `i` to `(hy<<11)`; then while `i` is
- *           greater than `0`, repeat (after each pass: shift `i` left by `1`
+ *    1. Set @p ix to @p{(hx>>20)-1023}.
+ * 10. If @p hy is less than @p{0x00100000}:
+ *     1. If @p hy is equal to @p 0:
+ *        1. Set @p iy to @p -1043. Set @p i to @p ly; then while @p i is
+ *           greater than @p 0, repeat (after each pass: shift @p i left by @p 1
  *           bits):
- *           1. Subtract `1` from `iy`.
+ *           1. Subtract @p 1 from @p iy.
+ *     2. Otherwise:
+ *        1. Set @p iy to @p -1022. Set @p i to @p{(hy<<11)}; then while @p i is
+ *           greater than @p 0, repeat (after each pass: shift @p i left by @p 1
+ *           bits):
+ *           1. Subtract @p 1 from @p iy.
  * 11. Otherwise:
- *     1. Set `iy` to `(hy>>20)-1023`.
- * 12. If `ix` is greater than or equal to `-1022`:
- *     1. Set `hx` to `0x00100000|(0x000fffff&hx)`.
+ *     1. Set @p iy to @p{(hy>>20)-1023}.
+ * 12. If @p ix is greater than or equal to @p -1022:
+ *     1. Set @p hx to @p{0x00100000|(0x000fffff&hx)}.
  * 13. Otherwise:
- *     1. Set `n` to `-1022-ix`.
- *     2. If `n` is less than or equal to `31`:
- *        1. Set `hx` to `(hx<<n)|(lx>>(32-n))`.
- *        2. Shift `lx` left by `n` bits.
+ *     1. Set @p n to @p{-1022-ix}.
+ *     2. If @p n is less than or equal to @p 31:
+ *        1. Set @p hx to @p{(hx<<n)|(lx>>(32-n))}.
+ *        2. Shift @p lx left by @p n bits.
  *     3. Otherwise:
- *        1. Set `hx` to `lx<<(n-32)`.
- *        2. Set `lx` to `0`.
- * 14. If `iy` is greater than or equal to `-1022`:
- *     1. Set `hy` to `0x00100000|(0x000fffff&hy)`.
+ *        1. Set @p hx to @p{lx<<(n-32)}.
+ *        2. Set @p lx to @p 0.
+ * 14. If @p iy is greater than or equal to @p -1022:
+ *     1. Set @p hy to @p{0x00100000|(0x000fffff&hy)}.
  * 15. Otherwise:
- *     1. Set `n` to `-1022-iy`.
- *     2. If `n` is less than or equal to `31`:
- *        1. Set `hy` to `(hy<<n)|(ly>>(32-n))`.
- *        2. Shift `ly` left by `n` bits.
+ *     1. Set @p n to @p{-1022-iy}.
+ *     2. If @p n is less than or equal to @p 31:
+ *        1. Set @p hy to @p{(hy<<n)|(ly>>(32-n))}.
+ *        2. Shift @p ly left by @p n bits.
  *     3. Otherwise:
- *        1. Set `hy` to `ly<<(n-32)`.
- *        2. Set `ly` to `0`.
- * 16. Set `n` to `ix - iy`.
- * 17. While `n--` is true:
- *     1. Set `hz` to `hx-hy`.
- *     2. Set `lz` to `lx-ly`.
- *     3. If `lx` is less than `ly`:
- *        1. Subtract `1` from `hz`.
- *     4. If `hz` is less than `0`:
- *        1. Set `hx` to `hx+hx+(lx>>31)`.
- *        2. Set `lx` to `lx+lx`.
+ *        1. Set @p hy to @p{ly<<(n-32)}.
+ *        2. Set @p ly to @p 0.
+ * 16. Set @p n to @p{ix - iy}.
+ * 17. While @p{n--} is true:
+ *     1. Set @p hz to @p{hx-hy}.
+ *     2. Set @p lz to @p{lx-ly}.
+ *     3. If @p lx is less than @p{ly}:
+ *        1. Subtract @p 1 from @p hz.
+ *     4. If @p hz is less than @p 0:
+ *        1. Set @p hx to @p{hx+hx+(lx>>31)}.
+ *        2. Set @p lx to @p{lx+lx}.
  *     5. Otherwise:
- *        1. If `(hz|lz)` is equal to `0`:
- *           1. Return `Zero[(uint32_t)sx>>31]`.
- *        2. Set `hx` to `hz+hz+(lz>>31)`.
- *        3. Set `lx` to `lz+lz`.
- * 18. Set `hz` to `hx-hy`.
- * 19. Set `lz` to `lx-ly`.
- * 20. If `lx` is less than `ly`:
- *     1. Subtract `1` from `hz`.
- * 21. If `hz` is greater than or equal to `0`:
- *     1. Set `hx` to `hz`.
- *     2. Set `lx` to `lz`.
- * 22. If `(hx|lx)` is equal to `0`:
- *     1. Return `Zero[(uint32_t)sx>>31]`.
- * 23. While `hx` is less than `0x00100000`:
- *     1. Set `hx` to `hx+hx+(lx>>31)`.
- *     2. Set `lx` to `lx+lx`.
- *     3. Subtract `1` from `iy`.
- * 24. If `iy` is greater than or equal to `-1022`:
- *     1. Set `hx` to `((hx-0x00100000)|((iy+1023)<<20))`.
- *     2. Use the macro `INSERT_WORDS()` with the arguments `x`, `hx|sx` and
- *        `lx`.
+ *        1. If @p{(hz|lz)} is equal to @p 0:
+ *           1. Return @p{Zero[(uint32_t)sx>>31]}.
+ *        2. Set @p hx to @p{hz+hz+(lz>>31)}.
+ *        3. Set @p lx to @p{lz+lz}.
+ * 18. Set @p hz to @p{hx-hy}.
+ * 19. Set @p lz to @p{lx-ly}.
+ * 20. If @p lx is less than @p{ly}:
+ *     1. Subtract @p 1 from @p hz.
+ * 21. If @p hz is greater than or equal to @p 0:
+ *     1. Set @p hx to @p hz.
+ *     2. Set @p lx to @p lz.
+ * 22. If @p{(hx|lx)} is equal to @p 0:
+ *     1. Return @p{Zero[(uint32_t)sx>>31]}.
+ * 23. While @p hx is less than @p{0x00100000}:
+ *     1. Set @p hx to @p{hx+hx+(lx>>31)}.
+ *     2. Set @p lx to @p{lx+lx}.
+ *     3. Subtract @p 1 from @p iy.
+ * 24. If @p iy is greater than or equal to @p -1022:
+ *     1. Set @p hx to @p{((hx-0x00100000)|((iy+1023)<<20))}.
+ *     2. Use the macro @p INSERT_WORDS() with the arguments @p x, @p{hx|sx} and
+ *        @p lx.
  * 25. Otherwise:
- *     1. Set `n` to `-1022 - iy`.
- *     2. If `n` is less than or equal to `20`:
- *        1. Set `lx` to `(lx>>n)|((uint32_t)hx<<(32-n))`.
- *        2. Shift `hx` right by `n` bits.
- *     3. Otherwise, if `n` is less than or equal to `31`:
- *        1. Set `lx` to `(hx<<(32-n))|(lx>>n)`.
- *        2. Set `hx` to `sx`.
+ *     1. Set @p n to @p{-1022 - iy}.
+ *     2. If @p n is less than or equal to @p 20:
+ *        1. Set @p lx to @p{(lx>>n)|((uint32_t)hx<<(32-n))}.
+ *        2. Shift @p hx right by @p n bits.
+ *     3. Otherwise, if @p n is less than or equal to @p 31:
+ *        1. Set @p lx to @p{(hx<<(32-n))|(lx>>n)}.
+ *        2. Set @p hx to @p sx.
  *     4. Otherwise:
- *        1. Set `lx` to `hx>>(n-32)`.
- *        2. Set `hx` to `sx`.
- *     5. Use the macro `INSERT_WORDS()` with the arguments `x`, `hx|sx` and
- *        `lx`.
- *     6. Multiply `x` by `one`.
- * 26. Return `x`.
+ *        1. Set @p lx to @p{hx>>(n-32)}.
+ *        2. Set @p hx to @p sx.
+ *     5. Use the macro @p INSERT_WORDS() with the arguments @p x, @p{hx|sx} and
+ *        @p lx.
+ *     6. Multiply @p x by @p{one}.
+ * 26. Return @p x.
  *
  * @calls
  * None.

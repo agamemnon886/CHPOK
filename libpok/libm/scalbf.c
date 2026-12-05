@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -58,17 +63,17 @@ float
 scalbf(float x, int fn)		/* wrapper scalbf */
 #else
 /**
- * @funcname `scalbf`
+ * @funcname scalbf
  *
  * @description
  * Computes x times 2 raised to the power fn, in float (C standard): the wrapper
- * of `__ieee754_scalbf()`.
+ * of @p{__ieee754_scalbf()}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `fn` | `float` | [in] The power of 2. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{fn, float, [in] The power of 2.}
+ * @endtable
  *
  * @return The result.
  *
@@ -83,11 +88,11 @@ scalbf(float x, int fn)		/* wrapper scalbf */
  * @llr
  *
  * @design
- * 1. Call `__ieee754_scalbf()` with the arguments `x` and `fn`, and return its
- *    result.
+ * 1. Call @p{__ieee754_scalbf()} with the arguments @p x and @p fn, and return
+ *    its result.
  *
  * @calls
- * - `__ieee754_scalbf()`
+ * - @p{__ieee754_scalbf()}
  */
 float
 scalbf(float x, float fn)		/* wrapper scalbf */

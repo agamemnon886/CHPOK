@@ -36,6 +36,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_KERNEL_ASSERT_H
@@ -61,17 +67,16 @@ _Noreturn static inline void pok_assertion_fail(const char *expression,
 #ifndef NDEBUG
 
 /**
- * @macroname `assert`
+ * @macroname assert
  *
  * @description
  * Checks a condition: if it is false, reports the failed expression, the file
  * and the line and stops the kernel (pok_assertion_fail()). With NDEBUG, it
  * does nothing (the other definition).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `expr` | The condition, which must be true. |
+ * @params_macro
+ * @row{expr, @d{The condition, which must be true.}}
+ * @endtable
  */
 /*
  * MISRA C:2025 Rule 20.10 deviation: the failed expression is printed with
@@ -85,21 +90,20 @@ _Noreturn static inline void pok_assertion_fail(const char *expression,
 #else
 
 /**
- * @macroname `assert`
+ * @macroname assert
  *
  * @description
  * With NDEBUG, assert() does nothing: the condition isn't evaluated.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `expr` | The condition (not evaluated). |
+ * @params_macro
+ * @row{expr, @d{The condition (not evaluated).}}
+ * @endtable
  */
     #define assert(expr) do {} while (0)
 #endif
 
 /**
- * @macroname `unreachable`
+ * @macroname unreachable
  *
  * @description
  * Reports an unexpected code path; doesn't return, also with NDEBUG.

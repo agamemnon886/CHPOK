@@ -31,6 +31,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -41,17 +47,17 @@
 #include <libc.h>
 
 /**
- * @funcname `memchr`
+ * @funcname memchr
  *
  * @description
  * Finds the first byte of a value in a block of memory (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const void *` | [in] The memory. |
- * | `c` | `int` | [in] The value (converted to unsigned char). |
- * | `n` | `size_t` | [in] The size of the memory. |
+ * @table
+ * @row{s, const void *, [in] The memory.}
+ * @row{c, int, [in] The value (converted to unsigned char).}
+ * @row{n, size_t, [in] The size of the memory.}
+ * @endtable
  *
  * @return The address of the byte, or NULL if there is none.
  *
@@ -59,50 +65,43 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the byte |
- * | `p` | `const unsigned char *` | The memory, as bytes |
+ * @table
+ * @row{i, size_t, The index of the byte}
+ * @row{p, const unsigned char *, The memory, as bytes}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_MEMCHR_MEMCHR_01}: If one of the first `n` bytes of a block has
- *   the value `c` (converted to `unsigned char`), `memchr()` shall return the
- *   address of the first such byte.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MEMCHR_MEMCHR_01}
- * - \hlrid{HLRQ_MEMCHR_MEMCHR_02}: If none of the first `n` bytes of a block
- *   has the value `c` (converted to `unsigned char`), `memchr()` shall return
- *   `NULL`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MEMCHR_MEMCHR_02}
+ * - @hlrid{HLRQ_MEMCHR_MEMCHR_01}: If one of the first @p n bytes of a block
+ *   has the value @p c (converted to @p{unsigned char}), @p memchr() shall
+ *   return the address of the first such byte.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_MEMCHR_MEMCHR_01}
+ * - @hlrid{HLRQ_MEMCHR_MEMCHR_02}: If none of the first @p n bytes of a block
+ *   has the value @p c (converted to @p{unsigned char}), @p memchr() shall
+ *   return @p NULL.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_MEMCHR_MEMCHR_02}
  *
  * @llr
- * - \llrid{LLRQ_MEMCHR_MEMCHR_01}: If one of the first `n` bytes at `s` is
- *   equal to `c` converted to `unsigned char`, `memchr()` shall return the
+ * - @llrid{LLRQ_MEMCHR_MEMCHR_01}: If one of the first @p n bytes at @p s is
+ *   equal to @p c converted to @p{unsigned char}, @p memchr() shall return the
  *   address of the first such byte.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMCHR_MEMCHR_01}
- * - \llrid{LLRQ_MEMCHR_MEMCHR_02}: If none of the first `n` bytes at `s` is
- *   equal to `c` converted to `unsigned char`, `memchr()` shall return NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMCHR_MEMCHR_02}
+ *   @traced_from{HLRQ_MEMCHR_MEMCHR_01}
+ * - @llrid{LLRQ_MEMCHR_MEMCHR_02}: If none of the first @p n bytes at @p s is
+ *   equal to @p c converted to @p{unsigned char}, @p memchr() shall return
+ *   NULL.
+ *   @traced_from{HLRQ_MEMCHR_MEMCHR_02}
  *
  * @design
- * 1. Set `p` to `s`. \llrref{LLRQ_MEMCHR_MEMCHR_01},
- *    \llrref{LLRQ_MEMCHR_MEMCHR_02}
- * 2. Set `i` to `0U`; then while `i` is less than `n`, repeat (after each pass:
- *    increment `i`): \llrref{LLRQ_MEMCHR_MEMCHR_01},
- *    \llrref{LLRQ_MEMCHR_MEMCHR_02}
- *    1. If `(unsigned char)c` is equal to `p[i]`:
- *       \llrref{LLRQ_MEMCHR_MEMCHR_01}
- *       1. Return `(void *)&p[i]`.
- * 3. Return `NULL`. \llrref{LLRQ_MEMCHR_MEMCHR_02}
+ * 1. Set @p p to @p s. @llrref{LLRQ_MEMCHR_MEMCHR_01},
+ *    @llrref{LLRQ_MEMCHR_MEMCHR_02}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after each
+ *    pass: increment @p i): @llrref{LLRQ_MEMCHR_MEMCHR_01},
+ *    @llrref{LLRQ_MEMCHR_MEMCHR_02}
+ *    1. If @p{(unsigned char)c} is equal to @p{p[i]}:
+ *       @llrref{LLRQ_MEMCHR_MEMCHR_01}
+ *       1. Return @p{(void *)&p[i]}.
+ * 3. Return @p NULL. @llrref{LLRQ_MEMCHR_MEMCHR_02}
  *
  * @calls
  * None.

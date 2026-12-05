@@ -9,6 +9,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -18,15 +24,15 @@
 #include <utils.h>
 
 /**
- * @funcname `chr_toupper`
+ * @funcname chr_toupper
  *
  * @description
  * Converts an ASCII letter to upper case.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | [in] The character. |
+ * @table
+ * @row{c, char, [in] The character.}
+ * @endtable
  *
  * @return The upper case letter, or c if it isn't a lower case letter.
  *
@@ -34,20 +40,20 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `upper` | `char` | The result |
+ * @table
+ * @row{upper, char, The result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `upper` to `c`.
- * 2. If `c` is greater than or equal to `'a'` and `c` is less than or equal to
- *    `'z'`:
- *    1. Set `upper` to `(c - 'a') + 'A'`.
- * 3. Return `upper`.
+ * 1. Set @p upper to @p c.
+ * 2. If @p c is greater than or equal to @p{'a'} and @p c is less than or equal
+ *    to @p{'z'}:
+ *    1. Set @p upper to @p{(c - 'a') + 'A'}.
+ * 3. Return @p upper.
  *
  * @calls
  * None.
@@ -64,37 +70,37 @@ static char chr_toupper(char c)
 }
 
 /**
- * @funcname `strtoupper`
+ * @funcname strtoupper
  *
  * @description
  * Converts a string to upper case in place.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [in,out] The string. |
+ * @table
+ * @row{s, char *, [in,out] The string.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The index of the character |
+ * @table
+ * @row{i, int32_t, The index of the character}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0`.
- * 2. While `s[i]` is not equal to `'\0'`:
- *    1. Call `chr_toupper()` with the argument `s[i]`, and store the result in
- *       `s[i]`.
- *    2. Increment `i`.
+ * 1. Set @p i to @p 0.
+ * 2. While @p{s[i]} is not equal to @p{'\0'}:
+ *    1. Call @p chr_toupper() with the argument @p{s[i]}, and store the result
+ *       in @p{s[i]}.
+ *    2. Increment @p i.
  *
  * @calls
- * - `chr_toupper()`
+ * - chr_toupper()
  */
 void strtoupper(char* s)
 {

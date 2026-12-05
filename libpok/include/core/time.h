@@ -30,6 +30,12 @@
  * pok_ret_e (was pok_ret_t); the Doxygen comment of the file is removed (header
  * files are not documented); the Doxygen headers of the static inline functions
  * are plain comments (they are not documented).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  *
@@ -57,10 +63,10 @@
  * Compute a deadline from now according to the first parameter.
  * This function is a facility to compute tasks' deadline.
  */
-/** \cond */
+/** @prototypes */
 pok_ret_e pok_time_compute_deadline (const pok_time_t relative,
     pok_time_t* absolute);
-/** \endcond */
+/** @endprototypes */
 
 /*
  * Returns the number of nanoseconds since the system started (the clock_gettime
@@ -83,7 +89,7 @@ static inline pok_time_t pok_time_get(void)
 }
 
 /**
- * @macroname `pok_thread_replenish`
+ * @macroname pok_thread_replenish
  *
  * @description
  * The name of the system call pok_sched_replenish() in libpok.

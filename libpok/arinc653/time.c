@@ -48,6 +48,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -69,51 +75,52 @@
 #include <arinc653/arincutils.h>
 
 /**
- * @funcname `TIMED_WAIT`
+ * @funcname TIMED_WAIT
  *
  * @description
  * Suspends the current process for a delay (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `delay_time` | `SYSTEM_TIME_TYPE` | [in] The delay (0: yield). |
- * | `return_code` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_MODE or INVALID_PARAM. |
+ * @table
+ * @row{delay_time, SYSTEM_TIME_TYPE, [in] The delay (0: yield).}
+ * @row{return_code, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_MODE or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `delay_time` is less than `0`:
- *    1. Set `*return_code` to `INVALID_PARAM`.
+ * 1. If @p delay_time is less than @p 0:
+ *    1. Set @p{*return_code} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Call `pok_thread_sleep()` with the address of `delay_time`, and store the
- *    result in `core_ret`.
- * 3. Depending on `core_ret`:
- *    1. Case `MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_TIME_ERROR()` with the arguments `POK_ERRNO_OK`
- *          and `NO_ERROR`.
+ * 2. Call @p pok_thread_sleep() with the address of @p delay_time, and store
+ *    the result in @p core_ret.
+ * 3. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
+ *          @p{POK_ERRNO_OK} and @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_TIME_ERROR()` with the arguments `POK_ERRNO_MODE`
- *          and `INVALID_MODE`.
+ *    2. Case @p{MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
+ *          @p{POK_ERRNO_MODE} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
- *       1. Use the macro `MAP_TIME_ERROR_DEFAULT()` with the argument
- *          `INVALID_PARAM`.
+ *       1. Use the macro @p MAP_TIME_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_thread_sleep()`
+ * - pok_thread_sleep()
  */
 void TIMED_WAIT (SYSTEM_TIME_TYPE delay_time, RETURN_CODE_TYPE *return_code)
 {
@@ -134,47 +141,48 @@ void TIMED_WAIT (SYSTEM_TIME_TYPE delay_time, RETURN_CODE_TYPE *return_code)
 }
 
 /**
- * @funcname `PERIODIC_WAIT`
+ * @funcname PERIODIC_WAIT
  *
  * @description
  * Suspends the current periodic process until its next release point (ARINC 653
  * service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `return_code` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_MODE or INVALID_PARAM. |
+ * @table
+ * @row{return_code, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_MODE or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_sched_end_period()`, and store the result in `core_ret`.
- * 2. Depending on `core_ret`:
- *    1. Case `MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_TIME_ERROR()` with the arguments `POK_ERRNO_OK`
- *          and `NO_ERROR`.
+ * 1. Call @p pok_sched_end_period(), and store the result in @p core_ret.
+ * 2. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
+ *          @p{POK_ERRNO_OK} and @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_TIME_ERROR()` with the arguments `POK_ERRNO_MODE`
- *          and `INVALID_MODE`.
+ *    2. Case @p{MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
+ *          @p{POK_ERRNO_MODE} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
- *       1. Use the macro `MAP_TIME_ERROR_DEFAULT()` with the argument
- *          `INVALID_PARAM`.
+ *       1. Use the macro @p MAP_TIME_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_sched_end_period()`
+ * - pok_sched_end_period()
  */
 void PERIODIC_WAIT (RETURN_CODE_TYPE *return_code)
 {
@@ -188,16 +196,17 @@ void PERIODIC_WAIT (RETURN_CODE_TYPE *return_code)
 }
 
 /**
- * @funcname `GET_TIME`
+ * @funcname GET_TIME
  *
  * @description
  * Returns the system time (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `system_time` | `SYSTEM_TIME_TYPE *` | [out] Where the time is stored. |
- * | `return_code` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR. |
+ * @table
+ * @row{system_time, SYSTEM_TIME_TYPE *, [out] Where the time is stored.}
+ * @row{return_code, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR.}
+ * @endtable
  *
  * @globals
  * None.
@@ -210,11 +219,11 @@ void PERIODIC_WAIT (RETURN_CODE_TYPE *return_code)
  * @llr
  *
  * @design
- * 1. Call `pok_time_get()`, and store the result in `*system_time`.
- * 2. Set `*return_code` to `NO_ERROR`.
+ * 1. Call @p pok_time_get(), and store the result in @p{*system_time}.
+ * 2. Set @p{*return_code} to @p{NO_ERROR}.
  *
  * @calls
- * - `pok_time_get()`
+ * - pok_time_get()
  */
 void GET_TIME (SYSTEM_TIME_TYPE *system_time, RETURN_CODE_TYPE *return_code)
 {
@@ -223,53 +232,54 @@ void GET_TIME (SYSTEM_TIME_TYPE *system_time, RETURN_CODE_TYPE *return_code)
 }
 
 /**
- * @funcname `REPLENISH`
+ * @funcname REPLENISH
  *
  * @description
  * Postpones the deadline of the current process by a budget time (ARINC 653
  * service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `budget_time` | `SYSTEM_TIME_TYPE` | [in] The budget time. |
- * | `return_code` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, NO_ACTION, INVALID_MODE or INVALID_PARAM. |
+ * @table
+ * @row{budget_time, SYSTEM_TIME_TYPE, [in] The budget time.}
+ * @row{return_code, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, NO_ACTION, INVALID_MODE or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_sched_replenish()` with the address of `budget_time`, and store
- *    the result in `core_ret`.
- * 2. Depending on `core_ret`:
- *    1. Case `MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_TIME_ERROR()` with the arguments `POK_ERRNO_OK`
- *          and `NO_ERROR`.
+ * 1. Call @p pok_sched_replenish() with the address of @p budget_time, and
+ *    store the result in @p core_ret.
+ * 2. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
+ *          @p{POK_ERRNO_OK} and @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_TIME_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)`:
- *       1. Use the macro `MAP_TIME_ERROR()` with the arguments
- *          `POK_ERRNO_UNAVAILABLE` and `NO_ACTION`.
+ *    2. Case @p{MAP_TIME_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
+ *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case `MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_TIME_ERROR()` with the arguments `POK_ERRNO_MODE`
- *          and `INVALID_MODE`.
+ *    3. Case @p{MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
+ *          @p{POK_ERRNO_MODE} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
- *       1. Use the macro `MAP_TIME_ERROR_DEFAULT()` with the argument
- *          `INVALID_PARAM`.
+ *       1. Use the macro @p MAP_TIME_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_sched_replenish()`
+ * - pok_sched_replenish()
  */
 void REPLENISH (SYSTEM_TIME_TYPE budget_time, RETURN_CODE_TYPE *return_code)
 {

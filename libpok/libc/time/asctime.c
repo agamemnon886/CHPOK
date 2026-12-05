@@ -24,6 +24,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -40,7 +46,7 @@
 #include <assert.h>
 
 /**
- * @funcname `asctime`
+ * @funcname asctime
  *
  * @description
  * Converts a broken-down time to a string like "Sun Sep 16 01:03:52 1973\n" (C
@@ -49,9 +55,9 @@
  * uses no precision for integers).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timeptr` | `const struct tm *` | [in] The broken-down time. |
+ * @table
+ * @row{timeptr, const struct tm *, [in] The broken-down time.}
+ * @endtable
  *
  * @return The string (in a static buffer).
  *
@@ -59,25 +65,25 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mon_name` | `static const char[12][4]` | The abbreviated month names |
- * | `result` | `static char[26]` | The string |
- * | `wday_name` | `static const char[7][4]` | The abbreviated weekday names |
+ * @table
+ * @row{mon_name, static const char[12][4], The abbreviated month names}
+ * @row{result, static char[26], The string}
+ * @row{wday_name, static const char[7][4], The abbreviated weekday names}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `snprintf()` with the arguments `result`, `sizeof(result)`,
- *    `"%.3s %.3s%3d %02d:%02d:%02d %%d\n"`, `wday_name[timeptr->tm_wday]`,
- *    `mon_name[timeptr->tm_mon]`, `timeptr->tm_mday`, `timeptr->tm_hour`,
- *    `timeptr->tm_min`, `timeptr->tm_sec` and `1900 + timeptr->tm_year`.
- * 2. Return `result`.
+ * 1. Call @p snprintf() with the arguments @p result, @p{sizeof(result)},
+ *    @p{"%.3s %.3s%3d %02d:%02d:%02d %%d\n"}, @p{wday_name[timeptr->tm_wday]},
+ *    @p{mon_name[timeptr->tm_mon]}, @p{timeptr->tm_mday}, @p{timeptr->tm_hour},
+ *    @p{timeptr->tm_min}, @p{timeptr->tm_sec} and @p{1900 + timeptr->tm_year}.
+ * 2. Return @p result.
  *
  * @calls
- * - `snprintf()`
+ * - snprintf()
  */
 char *asctime(const struct tm *timeptr)
 {

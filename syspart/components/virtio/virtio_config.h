@@ -1,6 +1,12 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros and types are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_VIRTIO_CONFIG_H
@@ -42,7 +48,7 @@
 /* Status byte for guest to report progress, and synchronize features. */
 
 /**
- * @macroname `VIRTIO_CONFIG_S_ACKNOWLEDGE`
+ * @macroname VIRTIO_CONFIG_S_ACKNOWLEDGE
  *
  * @description
  * We have seen device and processed generic fields (VIRTIO_CONFIG_F_VIRTIO).
@@ -50,7 +56,7 @@
 #define VIRTIO_CONFIG_S_ACKNOWLEDGE	1
 
 /**
- * @macroname `VIRTIO_CONFIG_S_DRIVER`
+ * @macroname VIRTIO_CONFIG_S_DRIVER
  *
  * @description
  * We have found a driver for the device.
@@ -58,7 +64,7 @@
 #define VIRTIO_CONFIG_S_DRIVER		2
 
 /**
- * @macroname `VIRTIO_CONFIG_S_DRIVER_OK`
+ * @macroname VIRTIO_CONFIG_S_DRIVER_OK
  *
  * @description
  * Driver has used its parts of the config, and is happy.
@@ -66,7 +72,7 @@
 #define VIRTIO_CONFIG_S_DRIVER_OK	4
 
 /**
- * @macroname `VIRTIO_CONFIG_S_FAILED`
+ * @macroname VIRTIO_CONFIG_S_FAILED
  *
  * @description
  * We've given up on this device.
@@ -74,7 +80,7 @@
 #define VIRTIO_CONFIG_S_FAILED		0x80
 
 /**
- * @macroname `VIRTIO_TRANSPORT_F_START`
+ * @macroname VIRTIO_TRANSPORT_F_START
  *
  * @description
  * Some virtio feature bits (currently bits 28 through 31) are reserved for the
@@ -83,7 +89,7 @@
 #define VIRTIO_TRANSPORT_F_START	28
 
 /**
- * @macroname `VIRTIO_TRANSPORT_F_END`
+ * @macroname VIRTIO_TRANSPORT_F_END
  *
  * @description
  * The end (exclusive) of the feature bits reserved for the transport.
@@ -91,7 +97,7 @@
 #define VIRTIO_TRANSPORT_F_END		32
 
 /**
- * @macroname `VIRTIO_F_NOTIFY_ON_EMPTY`
+ * @macroname VIRTIO_F_NOTIFY_ON_EMPTY
  *
  * @description
  * Do we get callbacks when the ring is completely used, even if we've
@@ -100,7 +106,7 @@
 #define VIRTIO_F_NOTIFY_ON_EMPTY	24
 
 /**
- * @macroname `VIRTIO_F_ANY_LAYOUT`
+ * @macroname VIRTIO_F_ANY_LAYOUT
  *
  * @description
  * Can the device handle any descriptor layout?

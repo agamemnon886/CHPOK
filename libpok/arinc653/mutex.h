@@ -25,6 +25,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef LIBJET_ARINC_MUTEX_H
@@ -39,7 +46,7 @@
 #include <types.h>
 
 /**
- * @typename `arinc_mutex_t`
+ * @typename arinc_mutex_t
  *
  * @description
  * A mutex of the partition (CREATE_MUTEX()), in the preallocated array
@@ -65,7 +72,7 @@ typedef struct {
 } arinc_mutex_t;
 
 /**
- * @macroname `MAIN_THREAD_ID`
+ * @macroname MAIN_THREAD_ID
  *
  * @description
  * The ID of the kernel thread of the main process.
@@ -76,7 +83,7 @@ typedef struct {
 extern arinc_mutex_t* arinc_mutexes;
 
 /* Initializes the mutex subsystem; called once at partition start. */
-/** \cond */
+/** @prototypes */
 void arinc_mutex_init(void);
 
 /*
@@ -88,7 +95,7 @@ void arinc_mutex_init(void);
  */
 pok_ret_e arinc_mutex_set_priority(pok_thread_id_t thread,
     PRIORITY_TYPE priority);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_NEEDS_ARINC653_MUTEX */
 

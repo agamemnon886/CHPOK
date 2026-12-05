@@ -20,6 +20,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the port operations have the type
  * port_ops_t of lib/common.h; the duplicate declarations of the init and
  * activity functions are removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname.
  */
 
 /**
@@ -61,7 +65,7 @@
 
 {% set ns = namespace(step=0) %}
 /**
- * @funcname `__components_init__`
+ * @funcname __components_init__
  *
  * @description
  * Initializes the components of the partition: each one, then the links
@@ -70,10 +74,13 @@
  * @globals
 {% for i in components %}
 {% if loop.first %}
- * | Name | Type | Description |
- * |------|------|-------------|
+ * @table
 {% endif %}
- * | `{{i.name}}` | `{{i.type}}` | The component instance {{i.name}} |
+ * {{ '@row{' ~ i.name ~ ', ' ~ i.type ~ ', The component instance '
+    ~ i.name ~ '}' }}
+{% if loop.last %}
+ * @endtable
+{% endif %}
 {% else %}
  * None.
 {% endfor %}
@@ -88,7 +95,8 @@
  * @design
 {% for i in components %}
 {% set ns.step = ns.step + 1 %}
- * {{ns.step}}. Call `__{{i.type}}_init__()` with the argument `&{{i.name}}`.
+ * {{ns.step}}. Call {{ '@p{__' ~ i.type ~ '_init__()}' }} with the argument
+    {{- ' @p{&' ~ i.name ~ '}.' }}
 {% endfor %}
 {% for l in links %}
 {% if l.from.array_index is defined %}
@@ -98,9 +106,11 @@
 {% set out = l.from.instance ~ '.out.' ~ l.from.port %}
 {% endif %}
 {% set ns.step = ns.step + 1 %}
- * {{ns.step}}. Set `{{out}}.ops` to `&{{l.to.instance}}.in.{{l.to.port}}.ops`.
+ * {{ns.step}}. Set {{ '@p{' ~ out ~ '.ops}' }} to
+    {{- ' @p{&' ~ l.to.instance ~ '.in.' ~ l.to.port ~ '.ops}.' }}
 {% set ns.step = ns.step + 1 %}
- * {{ns.step}}. Set `{{out}}.owner` to `&{{l.to.instance}}`.
+ * {{ns.step}}. Set {{ '@p{' ~ out ~ '.owner}' }} to
+    {{- ' @p{&' ~ l.to.instance ~ '}.' }}
 {% endfor %}
 {% if ns.step == 0 %}
  * 1. Do nothing.
@@ -133,7 +143,7 @@ void __components_init__()
 }
 
 /**
- * @funcname `__components_activity__`
+ * @funcname __components_activity__
  *
  * @description
  * The loop of the partition's components: forever, one step of the
@@ -142,10 +152,13 @@ void __components_init__()
  * @globals
 {% for i in components %}
 {% if loop.first %}
- * | Name | Type | Description |
- * |------|------|-------------|
+ * @table
 {% endif %}
- * | `{{i.name}}` | `{{i.type}}` | The component instance {{i.name}} |
+ * {{ '@row{' ~ i.name ~ ', ' ~ i.type ~ ', The component instance '
+    ~ i.name ~ '}' }}
+{% if loop.last %}
+ * @endtable
+{% endif %}
 {% else %}
  * None.
 {% endfor %}
@@ -158,10 +171,10 @@ void __components_init__()
  * @llr
  *
  * @design
- * 1. While `1` is true:
+ * 1. While @p 1 is true:
 {% for i in components %}
- *    {{loop.index}}. Call `__{{i.type}}_activity__()` with the argument
- *       `&{{i.name}}`.
+ *    {{loop.index}}. Call {{ '@p{__' ~ i.type ~ '_activity__()}' }} with the
+ *       argument {{ '@p{&' ~ i.name ~ '}' }}.
 {% else %}
  *    1. Do nothing.
 {% endfor %}

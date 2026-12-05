@@ -23,6 +23,12 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -42,7 +48,7 @@
 #define JET_DEV_PSCI_H
 
 /**
- * @macroname `PSCI_VERSION`
+ * @macroname PSCI_VERSION
  *
  * @description
  * The function ID of PSCI_VERSION.
@@ -50,7 +56,7 @@
 #define PSCI_VERSION            0x84000000U
 
 /**
- * @macroname `PSCI_CPU_OFF`
+ * @macroname PSCI_CPU_OFF
  *
  * @description
  * The function ID of CPU_OFF.
@@ -58,7 +64,7 @@
 #define PSCI_CPU_OFF            0x84000002U
 
 /**
- * @macroname `PSCI_CPU_ON_32`
+ * @macroname PSCI_CPU_ON_32
  *
  * @description
  * The function ID of CPU_ON (32-bit arguments).
@@ -66,7 +72,7 @@
 #define PSCI_CPU_ON_32          0x84000003U
 
 /**
- * @macroname `PSCI_CPU_ON_64`
+ * @macroname PSCI_CPU_ON_64
  *
  * @description
  * The function ID of CPU_ON (64-bit arguments).
@@ -74,7 +80,7 @@
 #define PSCI_CPU_ON_64          0xC4000003U
 
 /**
- * @macroname `PSCI_AFFINITY_INFO_32`
+ * @macroname PSCI_AFFINITY_INFO_32
  *
  * @description
  * The function ID of AFFINITY_INFO (32-bit arguments).
@@ -82,7 +88,7 @@
 #define PSCI_AFFINITY_INFO_32   0x84000004U
 
 /**
- * @macroname `PSCI_AFFINITY_INFO_64`
+ * @macroname PSCI_AFFINITY_INFO_64
  *
  * @description
  * The function ID of AFFINITY_INFO (64-bit arguments).
@@ -90,7 +96,7 @@
 #define PSCI_AFFINITY_INFO_64   0xC4000004U
 
 /**
- * @macroname `PSCI_SYSTEM_OFF`
+ * @macroname PSCI_SYSTEM_OFF
  *
  * @description
  * The function ID of SYSTEM_OFF.
@@ -98,7 +104,7 @@
 #define PSCI_SYSTEM_OFF         0x84000008U
 
 /**
- * @macroname `PSCI_SYSTEM_RESET`
+ * @macroname PSCI_SYSTEM_RESET
  *
  * @description
  * The function ID of SYSTEM_RESET.
@@ -106,7 +112,7 @@
 #define PSCI_SYSTEM_RESET       0x84000009U
 
 /**
- * @macroname `PSCI_FEATURES`
+ * @macroname PSCI_FEATURES
  *
  * @description
  * The function ID of PSCI_FEATURES.
@@ -114,7 +120,7 @@
 #define PSCI_FEATURES           0x8400000AU
 
 /**
- * @macroname `PSCI_VERSION_1_0`
+ * @macroname PSCI_VERSION_1_0
  *
  * @description
  * The version 1.0 of PSCI, as PSCI_VERSION returns it.
@@ -122,7 +128,7 @@
 #define PSCI_VERSION_1_0        0x00010000
 
 /**
- * @macroname `PSCI_SUCCESS`
+ * @macroname PSCI_SUCCESS
  *
  * @description
  * The call succeeded.
@@ -130,7 +136,7 @@
 #define PSCI_SUCCESS            0
 
 /**
- * @macroname `PSCI_NOT_SUPPORTED`
+ * @macroname PSCI_NOT_SUPPORTED
  *
  * @description
  * The function is not supported.
@@ -138,7 +144,7 @@
 #define PSCI_NOT_SUPPORTED      (-1)
 
 /**
- * @macroname `PSCI_INVALID_PARAMETERS`
+ * @macroname PSCI_INVALID_PARAMETERS
  *
  * @description
  * A parameter is invalid.
@@ -146,7 +152,7 @@
 #define PSCI_INVALID_PARAMETERS (-2)
 
 /**
- * @macroname `PSCI_ALREADY_ON`
+ * @macroname PSCI_ALREADY_ON
  *
  * @description
  * The CPU is already on.
@@ -154,7 +160,7 @@
 #define PSCI_ALREADY_ON         (-4)
 
 /**
- * @macroname `PSCI_AFFINITY_ON`
+ * @macroname PSCI_AFFINITY_ON
  *
  * @description
  * The CPU is on (the result of AFFINITY_INFO).

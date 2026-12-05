@@ -39,6 +39,13 @@
  * kernel/core/syscall.c is moved here; the enum types are named with _e:
  * pok_ret_e (was pok_ret_t), pok_syscall_id_e (was pok_syscall_id_t); the
  * Doxygen comment of the file is removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_SYSCALL_H
@@ -66,7 +73,7 @@
  * Must match libpok's arch/syscall.h definition.
  */
 /**
- * @typename `pok_syscall_args_t`
+ * @typename pok_syscall_args_t
  *
  * @description
  * The arguments of a syscall. Arguments are pointer-sized: user code passes
@@ -83,7 +90,7 @@ typedef struct
 } pok_syscall_args_t;
 
 /**
- * @typename `pok_syscall_info_t`
+ * @typename pok_syscall_info_t
  *
  * @description
  * Where a syscall comes from: the partition, the thread and the base address of
@@ -124,7 +131,7 @@ typedef struct
  *  Returns an error code, which is defined in include/errno.h
  */
 
-/** \cond */
+/** @prototypes */
 pok_ret_e	pok_core_syscall (const pok_syscall_id_e     syscall_id,
                               const pok_syscall_args_t*  args,
                               const pok_syscall_info_t*  infos);
@@ -136,20 +143,19 @@ pok_ret_e	pok_core_syscall (const pok_syscall_id_e     syscall_id,
  */
 pok_ret_e pok_syscall_init(void);
 
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `SYSCALL_ENTRY`
+ * @macroname SYSCALL_ENTRY
  *
  * @description
  * A case of the dispatcher of pok_core_syscall_internal(): for the syscall id,
  * it calls its generated wrapper pok_syscall_wrapper_<id>() with the arguments
  * args (through unprotected_syscall()) and returns its result.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `id` | The syscall ID (an enumerator of pok_syscall_id_e). |
+ * @params_macro
+ * @row{id, @d{The syscall ID (an enumerator of pok_syscall_id_e).}}
+ * @endtable
  */
 /*
  * MISRA C:2025 Rule 20.10 deviation: ## makes the name of the wrapper of the

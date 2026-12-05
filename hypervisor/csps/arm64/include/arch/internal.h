@@ -38,6 +38,13 @@
  * architecture is in hypervisor/csps); the comments name the new paths; the
  * device registers, the device tree format and the translation bits that the
  * kernel uses too are in the shared headers (include/).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /*
@@ -65,7 +72,7 @@
 #include <cpu/mmu.h>
 
 /**
- * @macroname `HV_HOST_UART0`
+ * @macroname HV_HOST_UART0
  *
  * @description
  * The address of the first PL011 of the host (COM1), a device of QEMU 'virt'.
@@ -73,7 +80,7 @@
 #define HV_HOST_UART0       0x09000000UL
 
 /**
- * @macroname `HV_HOST_RTC`
+ * @macroname HV_HOST_RTC
  *
  * @description
  * The address of the PL031 of the host.
@@ -81,7 +88,7 @@
 #define HV_HOST_RTC         0x09010000UL
 
 /**
- * @macroname `HV_HOST_UART1`
+ * @macroname HV_HOST_UART1
  *
  * @description
  * The address of the second PL011 of the host (COM2).
@@ -89,7 +96,7 @@
 #define HV_HOST_UART1       0x09040000UL
 
 /**
- * @macroname `HV_HOST_PCI_IO`
+ * @macroname HV_HOST_PCI_IO
  *
  * @description
  * The address of the window of the PCI I/O space of the host.
@@ -97,7 +104,7 @@
 #define HV_HOST_PCI_IO      0x3EFF0000UL
 
 /**
- * @macroname `HV_HOST_RAM_BASE`
+ * @macroname HV_HOST_RAM_BASE
  *
  * @description
  * The address of the start of the RAM of the host, where the device tree is
@@ -106,7 +113,7 @@
 #define HV_HOST_RAM_BASE    0x40000000UL
 
 /**
- * @macroname `HV_GUEST_GICD`
+ * @macroname HV_GUEST_GICD
  *
  * @description
  * The guest-physical address of the GIC distributor of the guest (the memory
@@ -115,7 +122,7 @@
 #define HV_GUEST_GICD       0x08000000UL
 
 /**
- * @macroname `HV_GUEST_GICC`
+ * @macroname HV_GUEST_GICC
  *
  * @description
  * The guest-physical address of the GIC CPU interface of the guest (8 KiB, the
@@ -124,7 +131,7 @@
 #define HV_GUEST_GICC       0x08010000UL
 
 /**
- * @macroname `HV_GUEST_GICC_SIZE`
+ * @macroname HV_GUEST_GICC_SIZE
  *
  * @description
  * The size of the guest's GIC CPU interface, in bytes.
@@ -132,7 +139,7 @@
 #define HV_GUEST_GICC_SIZE  0x2000UL
 
 /**
- * @macroname `HV_GUEST_UART0`
+ * @macroname HV_GUEST_UART0
  *
  * @description
  * The guest-physical address of the first PL011 of the guest.
@@ -140,7 +147,7 @@
 #define HV_GUEST_UART0      0x09000000UL
 
 /**
- * @macroname `HV_GUEST_RTC`
+ * @macroname HV_GUEST_RTC
  *
  * @description
  * The guest-physical address of the PL031 of the guest.
@@ -148,7 +155,7 @@
 #define HV_GUEST_RTC        0x09010000UL
 
 /**
- * @macroname `HV_GUEST_UART1`
+ * @macroname HV_GUEST_UART1
  *
  * @description
  * The guest-physical address of the second PL011 of the guest.
@@ -156,7 +163,7 @@
 #define HV_GUEST_UART1      0x09040000UL
 
 /**
- * @macroname `HV_GUEST_RAM`
+ * @macroname HV_GUEST_RAM
  *
  * @description
  * The guest-physical address of the start of the guest RAM.
@@ -164,7 +171,7 @@
 #define HV_GUEST_RAM        0x40000000UL
 
 /**
- * @macroname `HV_GUEST_DTB_SPACE`
+ * @macroname HV_GUEST_DTB_SPACE
  *
  * @description
  * The room of the device tree of the guest, in bytes.
@@ -172,7 +179,7 @@
 #define HV_GUEST_DTB_SPACE  0x10000UL
 
 /**
- * @macroname `HV_IRQ_VTIMER`
+ * @macroname HV_IRQ_VTIMER
  *
  * @description
  * The guest's virtual timer interrupt (PPI 11).
@@ -180,7 +187,7 @@
 #define HV_IRQ_VTIMER       27U
 
 /**
- * @macroname `HV_EXIT_SYNC`
+ * @macroname HV_EXIT_SYNC
  *
  * @description
  * The guest was interrupted by a synchronous exception (the reason
@@ -189,7 +196,7 @@
 #define HV_EXIT_SYNC        0U
 
 /**
- * @macroname `HV_EXIT_IRQ`
+ * @macroname HV_EXIT_IRQ
  *
  * @description
  * The guest was interrupted by a physical IRQ.
@@ -197,7 +204,7 @@
 #define HV_EXIT_IRQ         1U
 
 /**
- * @macroname `HV_EXIT_FIQ`
+ * @macroname HV_EXIT_FIQ
  *
  * @description
  * The guest was interrupted by a physical FIQ.
@@ -205,7 +212,7 @@
 #define HV_EXIT_FIQ         2U
 
 /**
- * @macroname `HV_EXIT_SERROR`
+ * @macroname HV_EXIT_SERROR
  *
  * @description
  * The guest was interrupted by an SError.
@@ -213,7 +220,7 @@
 #define HV_EXIT_SERROR      3U
 
 /**
- * @macroname `HV_EXIT_AARCH32`
+ * @macroname HV_EXIT_AARCH32
  *
  * @description
  * The guest took an exception from AArch32.
@@ -221,7 +228,7 @@
 #define HV_EXIT_AARCH32     4U
 
 /**
- * @typename `hv_fdt_info_t`
+ * @typename hv_fdt_info_t
  *
  * @description
  * What the host's device tree says (fdt.c).
@@ -249,7 +256,7 @@ typedef struct {
 } hv_fdt_info_t;
 
 /**
- * @typename `hv_mmu_regs_t`
+ * @typename hv_mmu_regs_t
  *
  * @description
  * Values of the EL2 translation registers (mmu.c; entry.S loads them).
@@ -264,7 +271,7 @@ typedef struct {
 extern hv_mmu_regs_t hv_el2_mmu;
 
 /**
- * @macroname `DEPTH_MAX`
+ * @macroname DEPTH_MAX
  *
  * @description
  * The deepest nesting of nodes that is tracked.
@@ -272,7 +279,7 @@ extern hv_mmu_regs_t hv_el2_mmu;
 #define DEPTH_MAX           16U
 
 /**
- * @typename `node_e`
+ * @typename node_e
  *
  * @description
  * The nodes looked at; the others are skipped.
@@ -288,7 +295,7 @@ typedef enum {
 } node_e;
 
 /**
- * @typename `fdt_t`
+ * @typename fdt_t
  *
  * @description
  * A device tree blob that was checked, with the places of its blocks.
@@ -301,7 +308,7 @@ typedef struct {
 } fdt_t;
 
 /**
- * @typename `cells_t`
+ * @typename cells_t
  *
  * @description
  * Cells of the root's addresses and sizes, and of the CPUs' reg
@@ -317,7 +324,7 @@ typedef struct {
 } cells_t;
 
 /**
- * @macroname `GICD_TYPER`
+ * @macroname GICD_TYPER
  *
  * @description
  * The offset of the interrupt controller type register of the distributor.
@@ -325,7 +332,7 @@ typedef struct {
 #define GICD_TYPER          0x004U
 
 /**
- * @macroname `GICD_IIDR`
+ * @macroname GICD_IIDR
  *
  * @description
  * The offset of the implementer identification register of the distributor.
@@ -333,7 +340,7 @@ typedef struct {
 #define GICD_IIDR           0x008U
 
 /**
- * @macroname `GICD_ISENABLER0`
+ * @macroname GICD_ISENABLER0
  *
  * @description
  * The offset of the set-enable register of the interrupts 0-31.
@@ -341,20 +348,19 @@ typedef struct {
 #define GICD_ISENABLER0     0x100U
 
 /**
- * @macroname `GICD_ICENABLER`
+ * @macroname GICD_ICENABLER
  *
  * @description
  * The offset of the clear-enable register of the interrupts 32n to 32n + 31.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `n` | The number of the register. |
+ * @params_macro
+ * @row{n, @d{The number of the register.}}
+ * @endtable
  */
 #define GICD_ICENABLER(n)   (0x180U + (4U * (n)))
 
 /**
- * @macroname `GICD_ICPENDR0`
+ * @macroname GICD_ICPENDR0
  *
  * @description
  * The offset of the clear-pending register of the interrupts 0-31.
@@ -362,7 +368,7 @@ typedef struct {
 #define GICD_ICPENDR0       0x280U
 
 /**
- * @macroname `GICD_ICACTIVER0`
+ * @macroname GICD_ICACTIVER0
  *
  * @description
  * The offset of the clear-active register of the interrupts 0-31.
@@ -370,7 +376,7 @@ typedef struct {
 #define GICD_ICACTIVER0     0x380U
 
 /**
- * @macroname `GICD_CTLR_ENABLE`
+ * @macroname GICD_CTLR_ENABLE
  *
  * @description
  * The bit of GICD_CTLR that enables the distributor.
@@ -378,7 +384,7 @@ typedef struct {
 #define GICD_CTLR_ENABLE    1U
 
 /**
- * @macroname `GICD_TYPER_LINES`
+ * @macroname GICD_TYPER_LINES
  *
  * @description
  * The mask of the field of GICD_TYPER that gives the number of interrupt lines.
@@ -386,7 +392,7 @@ typedef struct {
 #define GICD_TYPER_LINES    0x1FU
 
 /**
- * @macroname `GICC_BPR`
+ * @macroname GICC_BPR
  *
  * @description
  * The offset of the binary point register of the CPU interface.
@@ -394,7 +400,7 @@ typedef struct {
 #define GICC_BPR            0x008U
 
 /**
- * @macroname `GICC_DIR`
+ * @macroname GICC_DIR
  *
  * @description
  * The offset of the deactivate interrupt register.
@@ -402,7 +408,7 @@ typedef struct {
 #define GICC_DIR            0x1000U
 
 /**
- * @macroname `GICC_CTLR_ENABLE`
+ * @macroname GICC_CTLR_ENABLE
  *
  * @description
  * The bit of GICC_CTLR that enables the CPU interface.
@@ -410,7 +416,7 @@ typedef struct {
 #define GICC_CTLR_ENABLE    1U
 
 /**
- * @macroname `GICC_CTLR_EOIMODE`
+ * @macroname GICC_CTLR_EOIMODE
  *
  * @description
  * The bit of GICC_CTLR that separates the priority drop from the deactivation.
@@ -418,7 +424,7 @@ typedef struct {
 #define GICC_CTLR_EOIMODE   ((uint32_t) 1U << 9)
 
 /**
- * @macroname `GICC_IAR_ID`
+ * @macroname GICC_IAR_ID
  *
  * @description
  * The mask of the interrupt ID in GICC_IAR.
@@ -426,7 +432,7 @@ typedef struct {
 #define GICC_IAR_ID         0x3FFU
 
 /**
- * @macroname `GICH_HCR`
+ * @macroname GICH_HCR
  *
  * @description
  * The offset of the hypervisor control register of the virtual interface.
@@ -434,7 +440,7 @@ typedef struct {
 #define GICH_HCR            0x000U
 
 /**
- * @macroname `GICH_VTR`
+ * @macroname GICH_VTR
  *
  * @description
  * The offset of the VGIC type register.
@@ -442,7 +448,7 @@ typedef struct {
 #define GICH_VTR            0x004U
 
 /**
- * @macroname `GICH_VMCR`
+ * @macroname GICH_VMCR
  *
  * @description
  * The offset of the virtual machine control register.
@@ -450,7 +456,7 @@ typedef struct {
 #define GICH_VMCR           0x008U
 
 /**
- * @macroname `GICH_EISR0`
+ * @macroname GICH_EISR0
  *
  * @description
  * The offset of the end of interrupt status register.
@@ -458,7 +464,7 @@ typedef struct {
 #define GICH_EISR0          0x020U
 
 /**
- * @macroname `GICH_APR`
+ * @macroname GICH_APR
  *
  * @description
  * The offset of the active priorities register.
@@ -466,20 +472,19 @@ typedef struct {
 #define GICH_APR            0x0F0U
 
 /**
- * @macroname `GICH_LR`
+ * @macroname GICH_LR
  *
  * @description
  * The offset of the list register n.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `n` | The number of the list register. |
+ * @params_macro
+ * @row{n, @d{The number of the list register.}}
+ * @endtable
  */
 #define GICH_LR(n)          (0x100U + (4U * (n)))
 
 /**
- * @macroname `GICH_HCR_EN`
+ * @macroname GICH_HCR_EN
  *
  * @description
  * The bit of GICH_HCR that enables the virtual CPU interface.
@@ -487,7 +492,7 @@ typedef struct {
 #define GICH_HCR_EN         1U
 
 /**
- * @macroname `GICH_VTR_LISTREGS`
+ * @macroname GICH_VTR_LISTREGS
  *
  * @description
  * The mask of the field of GICH_VTR that gives the number of list registers
@@ -496,7 +501,7 @@ typedef struct {
 #define GICH_VTR_LISTREGS   0x3FU
 
 /**
- * @macroname `GICH_LR_PENDING`
+ * @macroname GICH_LR_PENDING
  *
  * @description
  * The bit of a list register that makes the interrupt pending.
@@ -504,7 +509,7 @@ typedef struct {
 #define GICH_LR_PENDING     ((uint32_t) 1U << 28)
 
 /**
- * @macroname `GICH_LR_STATE`
+ * @macroname GICH_LR_STATE
  *
  * @description
  * The mask of the state bits of a list register.
@@ -512,7 +517,7 @@ typedef struct {
 #define GICH_LR_STATE       ((uint32_t) 3U << 28)
 
 /**
- * @macroname `GICH_LR_PRIORITY`
+ * @macroname GICH_LR_PRIORITY
  *
  * @description
  * The position of the priority bits 7:3 in a list register.
@@ -520,7 +525,7 @@ typedef struct {
 #define GICH_LR_PRIORITY    23U
 
 /**
- * @macroname `GICH_LR_EOI`
+ * @macroname GICH_LR_EOI
  *
  * @description
  * The bit of a list register that raises a maintenance interrupt when the guest
@@ -529,7 +534,7 @@ typedef struct {
 #define GICH_LR_EOI         ((uint32_t) 1U << 19)
 
 /**
- * @macroname `IRQ_MAINTENANCE`
+ * @macroname IRQ_MAINTENANCE
  *
  * @description
  * The interrupt of the maintenance events of the virtual interface (PPI 9).
@@ -537,7 +542,7 @@ typedef struct {
 #define IRQ_MAINTENANCE     25U
 
 /**
- * @macroname `HOST_PRIORITY`
+ * @macroname HOST_PRIORITY
  *
  * @description
  * The priority of the interrupts of the host.
@@ -545,7 +550,7 @@ typedef struct {
 #define HOST_PRIORITY       0xA0U
 
 /**
- * @macroname `PPIS`
+ * @macroname PPIS
  *
  * @description
  * The number of the SGIs and PPIs (the interrupts 0-31).
@@ -553,7 +558,7 @@ typedef struct {
 #define PPIS                32U
 
 /**
- * @macroname `HOST_IRQS`
+ * @macroname HOST_IRQS
  *
  * @description
  * The interrupts of the host that are enabled in the distributor.
@@ -562,7 +567,7 @@ typedef struct {
                              | ((uint32_t) 1U << IRQ_MAINTENANCE))
 
 /**
- * @macroname `CTR_DMINLINE_SHIFT`
+ * @macroname CTR_DMINLINE_SHIFT
  *
  * @description
  * The position of the smallest data cache line size in CTR_EL0.
@@ -570,7 +575,7 @@ typedef struct {
 #define CTR_DMINLINE_SHIFT  16U
 
 /**
- * @macroname `CTR_DMINLINE_MASK`
+ * @macroname CTR_DMINLINE_MASK
  *
  * @description
  * The mask of the smallest data cache line size in CTR_EL0.
@@ -578,7 +583,7 @@ typedef struct {
 #define CTR_DMINLINE_MASK   0xFUL
 
 /**
- * @macroname `MPIDR_AFFINITY`
+ * @macroname MPIDR_AFFINITY
  *
  * @description
  * The mask of the affinity levels 0-2 of MPIDR_EL1.
@@ -586,7 +591,7 @@ typedef struct {
 #define MPIDR_AFFINITY      0xFFFFFFUL
 
 /**
- * @macroname `GIB_SHIFT`
+ * @macroname GIB_SHIFT
  *
  * @description
  * The shift of the address to the number of its gibibyte.
@@ -594,7 +599,7 @@ typedef struct {
 #define GIB_SHIFT           30U
 
 /**
- * @macroname `GIB_DEVICES`
+ * @macroname GIB_DEVICES
  *
  * @description
  * The number of the gibibyte of the host-physical space that holds the devices
@@ -603,7 +608,7 @@ typedef struct {
 #define GIB_DEVICES         0U
 
 /**
- * @macroname `GIB_HIGH_ECAM`
+ * @macroname GIB_HIGH_ECAM
  *
  * @description
  * The number of the gibibyte of the high PCI configuration space.
@@ -611,7 +616,7 @@ typedef struct {
 #define GIB_HIGH_ECAM       256U
 
 /**
- * @macroname `ESR_ISV`
+ * @macroname ESR_ISV
  *
  * @description
  * The bit of ESR_EL2 of a data abort that tells the syndrome is valid.
@@ -619,7 +624,7 @@ typedef struct {
 #define ESR_ISV             (1UL << 24)
 
 /**
- * @macroname `ESR_SAS_SHIFT`
+ * @macroname ESR_SAS_SHIFT
  *
  * @description
  * The position of the access size in ESR_EL2.
@@ -627,7 +632,7 @@ typedef struct {
 #define ESR_SAS_SHIFT       22U
 
 /**
- * @macroname `ESR_SAS_MASK`
+ * @macroname ESR_SAS_MASK
  *
  * @description
  * The mask of the access size in ESR_EL2.
@@ -635,7 +640,7 @@ typedef struct {
 #define ESR_SAS_MASK        3UL
 
 /**
- * @macroname `ESR_SSE`
+ * @macroname ESR_SSE
  *
  * @description
  * The bit of ESR_EL2 that tells a loaded byte or halfword is sign-extended.
@@ -643,7 +648,7 @@ typedef struct {
 #define ESR_SSE             (1UL << 21)
 
 /**
- * @macroname `ESR_SRT_SHIFT`
+ * @macroname ESR_SRT_SHIFT
  *
  * @description
  * The position of the transfer register in ESR_EL2.
@@ -651,7 +656,7 @@ typedef struct {
 #define ESR_SRT_SHIFT       16U
 
 /**
- * @macroname `ESR_SRT_MASK`
+ * @macroname ESR_SRT_MASK
  *
  * @description
  * The mask of the transfer register in ESR_EL2.
@@ -659,7 +664,7 @@ typedef struct {
 #define ESR_SRT_MASK        0x1FUL
 
 /**
- * @macroname `ESR_SF`
+ * @macroname ESR_SF
  *
  * @description
  * The bit of ESR_EL2 that tells the register is 64 bits wide.
@@ -667,7 +672,7 @@ typedef struct {
 #define ESR_SF              (1UL << 15)
 
 /**
- * @macroname `ESR_S1PTW`
+ * @macroname ESR_S1PTW
  *
  * @description
  * The bit of ESR_EL2 that tells the abort is on a stage 1 table walk.
@@ -675,7 +680,7 @@ typedef struct {
 #define ESR_S1PTW           (1UL << 7)
 
 /**
- * @macroname `ESR_WNR`
+ * @macroname ESR_WNR
  *
  * @description
  * The bit of ESR_EL2 that tells the access is a write.
@@ -683,7 +688,7 @@ typedef struct {
 #define ESR_WNR             (1UL << 6)
 
 /**
- * @macroname `HPFAR_FIPA_SHIFT`
+ * @macroname HPFAR_FIPA_SHIFT
  *
  * @description
  * The shift of the faulting IPA in HPFAR_EL2 (bits 4 and up hold IPA bits 12
@@ -692,7 +697,7 @@ typedef struct {
 #define HPFAR_FIPA_SHIFT    4U
 
 /**
- * @macroname `PAGE_OFFSET_MASK`
+ * @macroname PAGE_OFFSET_MASK
  *
  * @description
  * The mask of the offset in a 4 KiB page.
@@ -700,7 +705,7 @@ typedef struct {
 #define PAGE_OFFSET_MASK    0xFFFUL
 
 /**
- * @macroname `REG_XZR`
+ * @macroname REG_XZR
  *
  * @description
  * The number of the register that reads as zero (XZR).
@@ -708,7 +713,7 @@ typedef struct {
 #define REG_XZR             31U
 
 /**
- * @macroname `L1_ENTRIES`
+ * @macroname L1_ENTRIES
  *
  * @description
  * The number of the entries of the level 1 table of the host.
@@ -716,7 +721,7 @@ typedef struct {
 #define L1_ENTRIES          512U
 
 /**
- * @macroname `DESC_AP_RW`
+ * @macroname DESC_AP_RW
  *
  * @description
  * The access permission bits of a descriptor: read and write (AP[1] is reserved
@@ -725,7 +730,7 @@ typedef struct {
 #define DESC_AP_RW          (1UL << 6)
 
 /**
- * @macroname `DESC_XN`
+ * @macroname DESC_XN
  *
  * @description
  * The execute-never bit of a descriptor.
@@ -733,7 +738,7 @@ typedef struct {
 #define DESC_XN             (1UL << 54)
 
 /**
- * @macroname `MAIR_DEVICE`
+ * @macroname MAIR_DEVICE
  *
  * @description
  * The MAIR index of device-nGnRE memory.
@@ -741,7 +746,7 @@ typedef struct {
 #define MAIR_DEVICE         0U
 
 /**
- * @macroname `MAIR_NORMAL`
+ * @macroname MAIR_NORMAL
  *
  * @description
  * The MAIR index of normal write-back memory.
@@ -749,7 +754,7 @@ typedef struct {
 #define MAIR_NORMAL         1U
 
 /**
- * @macroname `MAIR_VALUE`
+ * @macroname MAIR_VALUE
  *
  * @description
  * The value of MAIR_EL2.
@@ -758,7 +763,7 @@ typedef struct {
                              | (0xFFUL << (8U * MAIR_NORMAL)))
 
 /**
- * @macroname `DESC_DEVICE`
+ * @macroname DESC_DEVICE
  *
  * @description
  * The descriptor bits of a block of device memory.
@@ -767,7 +772,7 @@ typedef struct {
                              | DESC_AP_RW | DESC_AF | DESC_XN)
 
 /**
- * @macroname `DESC_NORMAL`
+ * @macroname DESC_NORMAL
  *
  * @description
  * The descriptor bits of a block of normal memory.
@@ -776,7 +781,7 @@ typedef struct {
                              | DESC_AP_RW | DESC_SH_INNER | DESC_AF)
 
 /**
- * @macroname `TCR_PS_40BIT`
+ * @macroname TCR_PS_40BIT
  *
  * @description
  * The bits of TCR_EL2: 40-bit physical addresses.
@@ -784,7 +789,7 @@ typedef struct {
 #define TCR_PS_40BIT        (2UL << 16)
 
 /**
- * @macroname `TCR_RES1`
+ * @macroname TCR_RES1
  *
  * @description
  * The bits of TCR_EL2 that are reserved as 1.
@@ -792,7 +797,7 @@ typedef struct {
 #define TCR_RES1            ((1UL << 31) | (1UL << 23))
 
 /**
- * @macroname `TCR_VALUE`
+ * @macroname TCR_VALUE
  *
  * @description
  * The value of TCR_EL2.
@@ -801,7 +806,7 @@ typedef struct {
                              | TCR_SH0_INNER | TCR_PS_40BIT | TCR_RES1)
 
 /**
- * @macroname `SCTLR_RES1`
+ * @macroname SCTLR_RES1
  *
  * @description
  * The bits of SCTLR_EL2 that are reserved as 1.
@@ -809,7 +814,7 @@ typedef struct {
 #define SCTLR_RES1          0x30C50830UL
 
 /**
- * @macroname `SCTLR_SA`
+ * @macroname SCTLR_SA
  *
  * @description
  * The bit of SCTLR_EL2 that enables the stack alignment check.
@@ -817,7 +822,7 @@ typedef struct {
 #define SCTLR_SA            (1UL << 3)
 
 /**
- * @macroname `SCTLR_VALUE`
+ * @macroname SCTLR_VALUE
  *
  * @description
  * The value of SCTLR_EL2.
@@ -826,7 +831,7 @@ typedef struct {
                              | SCTLR_I)
 
 /**
- * @macroname `GIB_RAM_FIRST`
+ * @macroname GIB_RAM_FIRST
  *
  * @description
  * The number of the first gibibyte of the guest-physical space that holds RAM.
@@ -834,7 +839,7 @@ typedef struct {
 #define GIB_RAM_FIRST       1U
 
 /**
- * @macroname `GIB_RAM_LAST`
+ * @macroname GIB_RAM_LAST
  *
  * @description
  * The number of the last gibibyte of the guest-physical space that holds RAM.
@@ -842,7 +847,7 @@ typedef struct {
 #define GIB_RAM_LAST        3U
 
 /**
- * @macroname `PCI_VENDOR_REDHAT`
+ * @macroname PCI_VENDOR_REDHAT
  *
  * @description
  * The PCI vendor ID of Red Hat.
@@ -850,7 +855,7 @@ typedef struct {
 #define PCI_VENDOR_REDHAT       0x1B36U
 
 /**
- * @macroname `PCI_DEVICE_SERIAL`
+ * @macroname PCI_DEVICE_SERIAL
  *
  * @description
  * The PCI device ID of the QEMU PCI serial card.
@@ -858,7 +863,7 @@ typedef struct {
 #define PCI_DEVICE_SERIAL       0x0002U
 
 /**
- * @macroname `PCI_ID`
+ * @macroname PCI_ID
  *
  * @description
  * The offset of the vendor and device IDs in the configuration space.
@@ -866,7 +871,7 @@ typedef struct {
 #define PCI_ID                  0x00U
 
 /**
- * @macroname `PCI_COMMAND`
+ * @macroname PCI_COMMAND
  *
  * @description
  * The offset of the command register in the configuration space.
@@ -874,7 +879,7 @@ typedef struct {
 #define PCI_COMMAND             0x04U
 
 /**
- * @macroname `PCI_COMMAND_IO`
+ * @macroname PCI_COMMAND_IO
  *
  * @description
  * The bit of the command register that enables the I/O space.
@@ -882,7 +887,7 @@ typedef struct {
 #define PCI_COMMAND_IO          0x0001U
 
 /**
- * @macroname `PCI_BAR0`
+ * @macroname PCI_BAR0
  *
  * @description
  * The offset of the first base address register.
@@ -890,7 +895,7 @@ typedef struct {
 #define PCI_BAR0                0x10U
 
 /**
- * @macroname `SLOT_SHIFT`
+ * @macroname SLOT_SHIFT
  *
  * @description
  * The shift of the slot number in an ECAM address (bus 0, function 0).
@@ -898,7 +903,7 @@ typedef struct {
 #define SLOT_SHIFT              15U
 
 /**
- * @macroname `FIRST_SLOT`
+ * @macroname FIRST_SLOT
  *
  * @description
  * The PCI slot of the first PCI serial card (COM3).
@@ -906,7 +911,7 @@ typedef struct {
 #define FIRST_SLOT              0x10U
 
 /**
- * @macroname `FIRST_PORT`
+ * @macroname FIRST_PORT
  *
  * @description
  * The number of the COM port of the first PCI serial card.
@@ -914,7 +919,7 @@ typedef struct {
 #define FIRST_PORT              3U
 
 /**
- * @macroname `IO_BASE`
+ * @macroname IO_BASE
  *
  * @description
  * The I/O address given to the first PCI serial card.
@@ -922,7 +927,7 @@ typedef struct {
 #define IO_BASE                 0x1000U
 
 /**
- * @macroname `IO_STEP`
+ * @macroname IO_STEP
  *
  * @description
  * The size of the I/O space of a card, in bytes.
@@ -930,7 +935,7 @@ typedef struct {
 #define IO_STEP                 0x10U
 
 /**
- * @macroname `SLOTS`
+ * @macroname SLOTS
  *
  * @description
  * The number of the PCI slots that are searched.
@@ -938,7 +943,7 @@ typedef struct {
 #define SLOTS                   32U
 
 /**
- * @macroname `START_TIMEOUT_US`
+ * @macroname START_TIMEOUT_US
  *
  * @description
  * The time to wait for another CPU to start, in microseconds.
@@ -946,7 +951,7 @@ typedef struct {
 #define START_TIMEOUT_US    1000000U
 
 /**
- * @macroname `ENTRIES`
+ * @macroname ENTRIES
  *
  * @description
  * The number of the entries of a stage 2 table.
@@ -954,7 +959,7 @@ typedef struct {
 #define ENTRIES             512U
 
 /**
- * @macroname `S2_MEMATTR_NORMAL`
+ * @macroname S2_MEMATTR_NORMAL
  *
  * @description
  * The stage 2 memory attributes: normal memory, write-back, inner and outer.
@@ -962,7 +967,7 @@ typedef struct {
 #define S2_MEMATTR_NORMAL   (0xFUL << 2)
 
 /**
- * @macroname `S2_MEMATTR_DEVICE`
+ * @macroname S2_MEMATTR_DEVICE
  *
  * @description
  * The stage 2 memory attributes: device-nGnRE.
@@ -970,7 +975,7 @@ typedef struct {
 #define S2_MEMATTR_DEVICE   (0x1UL << 2)
 
 /**
- * @macroname `S2_AP_RW`
+ * @macroname S2_AP_RW
  *
  * @description
  * The stage 2 access permissions: read and write.
@@ -978,7 +983,7 @@ typedef struct {
 #define S2_AP_RW            (3UL << 6)
 
 /**
- * @macroname `S2_SH_INNER`
+ * @macroname S2_SH_INNER
  *
  * @description
  * The stage 2 shareability: inner shareable.
@@ -986,7 +991,7 @@ typedef struct {
 #define S2_SH_INNER         (3UL << 8)
 
 /**
- * @macroname `S2_AF`
+ * @macroname S2_AF
  *
  * @description
  * The access flag of a stage 2 descriptor.
@@ -994,7 +999,7 @@ typedef struct {
 #define S2_AF               (1UL << 10)
 
 /**
- * @macroname `S2_XN`
+ * @macroname S2_XN
  *
  * @description
  * The execute-never bits of a stage 2 descriptor.
@@ -1002,7 +1007,7 @@ typedef struct {
 #define S2_XN               (1UL << 54)
 
 /**
- * @macroname `S2_RAM`
+ * @macroname S2_RAM
  *
  * @description
  * The bits of a stage 2 descriptor of a block of RAM.
@@ -1011,7 +1016,7 @@ typedef struct {
                              | S2_SH_INNER | S2_AF)
 
 /**
- * @macroname `S2_DEVICE`
+ * @macroname S2_DEVICE
  *
  * @description
  * The bits of a stage 2 descriptor of a page of device memory.
@@ -1020,7 +1025,7 @@ typedef struct {
                              | S2_AF | S2_XN)
 
 /**
- * @macroname `VTTBR_VMID_SHIFT`
+ * @macroname VTTBR_VMID_SHIFT
  *
  * @description
  * The position of the VMID in VTTBR_EL2.
@@ -1028,7 +1033,7 @@ typedef struct {
 #define VTTBR_VMID_SHIFT    48U
 
 /**
- * @typename `stage2_tables_t`
+ * @typename stage2_tables_t
  *
  * @description
  * The stage 2 tables of a VM.
@@ -1051,7 +1056,7 @@ typedef struct {
 } stage2_tables_t;
 
 /**
- * @macroname `UART_RBR`
+ * @macroname UART_RBR
  *
  * @description
  * The offset of the receive buffer register of a 16550 (DLAB = 0).
@@ -1075,7 +1080,7 @@ typedef struct {
 #define UART_LSR            5U
 
 /**
- * @macroname `UART_LSR_DR`
+ * @macroname UART_LSR_DR
  *
  * @description
  * The bit of the line status register: data is ready.
@@ -1085,7 +1090,7 @@ typedef struct {
 #define UART_LSR_THRE       0x20U   // Transmit holding register empty
 
 /**
- * @macroname `UART_LSR_TEMT`
+ * @macroname UART_LSR_TEMT
  *
  * @description
  * The bit of the line status register: the transmitter is empty.
@@ -1093,7 +1098,7 @@ typedef struct {
 #define UART_LSR_TEMT       0x40U
 
 /**
- * @typename `host_port_t`
+ * @typename host_port_t
  *
  * @description
  * A host serial port: where its registers are and which kind of UART it is.
@@ -1104,7 +1109,7 @@ typedef struct {
 } host_port_t;
 
 /**
- * @macroname `HCR_VM`
+ * @macroname HCR_VM
  *
  * @description
  * The bit of HCR_EL2 that enables the stage 2 translation.
@@ -1112,7 +1117,7 @@ typedef struct {
 #define HCR_VM              (1UL << 0)
 
 /**
- * @macroname `HCR_SWIO`
+ * @macroname HCR_SWIO
  *
  * @description
  * The bit of HCR_EL2 that makes the invalidation of the data cache by set/way
@@ -1121,7 +1126,7 @@ typedef struct {
 #define HCR_SWIO            (1UL << 1)
 
 /**
- * @macroname `HCR_FMO`
+ * @macroname HCR_FMO
  *
  * @description
  * The bit of HCR_EL2 that routes the physical FIQs to EL2.
@@ -1129,7 +1134,7 @@ typedef struct {
 #define HCR_FMO             (1UL << 3)
 
 /**
- * @macroname `HCR_IMO`
+ * @macroname HCR_IMO
  *
  * @description
  * The bit of HCR_EL2 that routes the physical IRQs to EL2.
@@ -1137,7 +1142,7 @@ typedef struct {
 #define HCR_IMO             (1UL << 4)
 
 /**
- * @macroname `HCR_AMO`
+ * @macroname HCR_AMO
  *
  * @description
  * The bit of HCR_EL2 that routes the SErrors to EL2.
@@ -1145,7 +1150,7 @@ typedef struct {
 #define HCR_AMO             (1UL << 5)
 
 /**
- * @macroname `HCR_TSC`
+ * @macroname HCR_TSC
  *
  * @description
  * The bit of HCR_EL2 that traps SMC to EL2.
@@ -1153,7 +1158,7 @@ typedef struct {
 #define HCR_TSC             (1UL << 19)
 
 /**
- * @macroname `HCR_RW`
+ * @macroname HCR_RW
  *
  * @description
  * The bit of HCR_EL2 that makes EL1 run AArch64.
@@ -1161,7 +1166,7 @@ typedef struct {
 #define HCR_RW              (1UL << 31)
 
 /**
- * @macroname `HCR_VALUE`
+ * @macroname HCR_VALUE
  *
  * @description
  * The value of HCR_EL2 while a guest runs.
@@ -1170,7 +1175,7 @@ typedef struct {
                              | HCR_AMO | HCR_TSC | HCR_RW)
 
 /**
- * @macroname `VTCR_T0SZ`
+ * @macroname VTCR_T0SZ
  *
  * @description
  * The bits of VTCR_EL2 for 32-bit guest-physical addresses (T0SZ).
@@ -1178,7 +1183,7 @@ typedef struct {
 #define VTCR_T0SZ           32UL
 
 /**
- * @macroname `VTCR_SL0_LEVEL1`
+ * @macroname VTCR_SL0_LEVEL1
  *
  * @description
  * The bits of VTCR_EL2: the walk starts at level 1.
@@ -1186,7 +1191,7 @@ typedef struct {
 #define VTCR_SL0_LEVEL1     (1UL << 6)
 
 /**
- * @macroname `VTCR_IRGN0_WBWA`
+ * @macroname VTCR_IRGN0_WBWA
  *
  * @description
  * The bits of VTCR_EL2: inner write-back write-allocate walks.
@@ -1194,7 +1199,7 @@ typedef struct {
 #define VTCR_IRGN0_WBWA     (1UL << 8)
 
 /**
- * @macroname `VTCR_ORGN0_WBWA`
+ * @macroname VTCR_ORGN0_WBWA
  *
  * @description
  * The bits of VTCR_EL2: outer write-back write-allocate walks.
@@ -1202,7 +1207,7 @@ typedef struct {
 #define VTCR_ORGN0_WBWA     (1UL << 10)
 
 /**
- * @macroname `VTCR_SH0_INNER`
+ * @macroname VTCR_SH0_INNER
  *
  * @description
  * The bits of VTCR_EL2: inner shareable walks.
@@ -1210,7 +1215,7 @@ typedef struct {
 #define VTCR_SH0_INNER      (3UL << 12)
 
 /**
- * @macroname `VTCR_PS_40BIT`
+ * @macroname VTCR_PS_40BIT
  *
  * @description
  * The bits of VTCR_EL2: 40-bit physical addresses.
@@ -1218,7 +1223,7 @@ typedef struct {
 #define VTCR_PS_40BIT       (2UL << 16)
 
 /**
- * @macroname `VTCR_RES1`
+ * @macroname VTCR_RES1
  *
  * @description
  * The bit of VTCR_EL2 that is reserved as 1.
@@ -1226,7 +1231,7 @@ typedef struct {
 #define VTCR_RES1           (1UL << 31)
 
 /**
- * @macroname `VTCR_VALUE`
+ * @macroname VTCR_VALUE
  *
  * @description
  * The value of VTCR_EL2.
@@ -1236,7 +1241,7 @@ typedef struct {
                              | VTCR_PS_40BIT | VTCR_RES1)
 
 /**
- * @macroname `CPTR_EL2_RES1`
+ * @macroname CPTR_EL2_RES1
  *
  * @description
  * The value of CPTR_EL2: the bits reserved as 1, with FP/SIMD not trapped.
@@ -1244,7 +1249,7 @@ typedef struct {
 #define CPTR_EL2_RES1       0x33FFUL
 
 /**
- * @macroname `CNTHCTL_EL1_ACCESS`
+ * @macroname CNTHCTL_EL1_ACCESS
  *
  * @description
  * The value of CNTHCTL_EL2 that gives EL1 the physical counter and timer.
@@ -1252,7 +1257,7 @@ typedef struct {
 #define CNTHCTL_EL1_ACCESS  3UL
 
 /**
- * @macroname `PMCR_N_SHIFT`
+ * @macroname PMCR_N_SHIFT
  *
  * @description
  * The position of the number of counters in PMCR_EL0.
@@ -1260,7 +1265,7 @@ typedef struct {
 #define PMCR_N_SHIFT        11U
 
 /**
- * @macroname `PMCR_N_MASK`
+ * @macroname PMCR_N_MASK
  *
  * @description
  * The mask of the number of counters in PMCR_EL0.
@@ -1268,7 +1273,7 @@ typedef struct {
 #define PMCR_N_MASK         0x1FUL
 
 /**
- * @macroname `VMPIDR_RES1`
+ * @macroname VMPIDR_RES1
  *
  * @description
  * The bit of VMPIDR_EL2 that is reserved as 1.
@@ -1276,7 +1281,7 @@ typedef struct {
 #define VMPIDR_RES1         (1UL << 31)
 
 /**
- * @macroname `SCTLR_EL1_RESET`
+ * @macroname SCTLR_EL1_RESET
  *
  * @description
  * The reset value of SCTLR_EL1 of the guest: the bits reserved as 1, with the
@@ -1285,7 +1290,7 @@ typedef struct {
 #define SCTLR_EL1_RESET     0x30D00800UL
 
 /**
- * @macroname `SPSR_EL1H_MASKED`
+ * @macroname SPSR_EL1H_MASKED
  *
  * @description
  * The PSTATE of the guest at its start: EL1h with D, A, I and F masked.
@@ -1293,7 +1298,7 @@ typedef struct {
 #define SPSR_EL1H_MASKED    0x3C5UL
 
 /**
- * @macroname `ESR_EC_SHIFT`
+ * @macroname ESR_EC_SHIFT
  *
  * @description
  * The position of the exception class in ESR_EL2.
@@ -1301,7 +1306,7 @@ typedef struct {
 #define ESR_EC_SHIFT        26U
 
 /**
- * @macroname `ESR_EC_MASK`
+ * @macroname ESR_EC_MASK
  *
  * @description
  * The mask of the exception class in ESR_EL2.
@@ -1309,7 +1314,7 @@ typedef struct {
 #define ESR_EC_MASK         0x3FUL
 
 /**
- * @macroname `ESR_ISS_IMM16`
+ * @macroname ESR_ISS_IMM16
  *
  * @description
  * The mask of the 16-bit immediate in the ISS of ESR_EL2.
@@ -1317,7 +1322,7 @@ typedef struct {
 #define ESR_ISS_IMM16       0xFFFFUL
 
 /**
- * @macroname `EC_WFX`
+ * @macroname EC_WFX
  *
  * @description
  * The exception class of a trapped WFI or WFE.
@@ -1325,7 +1330,7 @@ typedef struct {
 #define EC_WFX              0x01U
 
 /**
- * @macroname `EC_HVC64`
+ * @macroname EC_HVC64
  *
  * @description
  * The exception class of an HVC from AArch64.
@@ -1333,7 +1338,7 @@ typedef struct {
 #define EC_HVC64            0x16U
 
 /**
- * @macroname `EC_SMC64`
+ * @macroname EC_SMC64
  *
  * @description
  * The exception class of an SMC from AArch64.
@@ -1341,7 +1346,7 @@ typedef struct {
 #define EC_SMC64            0x17U
 
 /**
- * @macroname `EC_IABT_LOW`
+ * @macroname EC_IABT_LOW
  *
  * @description
  * The exception class of an instruction abort from a lower level.
@@ -1349,7 +1354,7 @@ typedef struct {
 #define EC_IABT_LOW         0x20U
 
 /**
- * @macroname `EC_DABT_LOW`
+ * @macroname EC_DABT_LOW
  *
  * @description
  * The exception class of a data abort from a lower level.
@@ -1365,7 +1370,7 @@ _Static_assert(offsetof(hv_guest_regs_t, host_sp) == 264U,
 _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 
 /**
- * @macroname `GICD_IGROUPR0`
+ * @macroname GICD_IGROUPR0
  *
  * @description
  * The offset of the group register of the interrupts 0-31.
@@ -1373,7 +1378,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_IGROUPR0       0x080U
 
 /**
- * @macroname `GICD_ICENABLER0`
+ * @macroname GICD_ICENABLER0
  *
  * @description
  * The offset of the clear-enable register of the interrupts 0-31.
@@ -1381,7 +1386,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ICENABLER0     0x180U
 
 /**
- * @macroname `GICD_ISPENDR0`
+ * @macroname GICD_ISPENDR0
  *
  * @description
  * The offset of the set-pending register of the interrupts 0-31.
@@ -1389,7 +1394,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ISPENDR0       0x200U
 
 /**
- * @macroname `GICD_ISACTIVER0`
+ * @macroname GICD_ISACTIVER0
  *
  * @description
  * The offset of the set-active register of the interrupts 0-31.
@@ -1397,7 +1402,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ISACTIVER0     0x300U
 
 /**
- * @macroname `GICD_IPRIORITYR0`
+ * @macroname GICD_IPRIORITYR0
  *
  * @description
  * The offset of the priority registers of the interrupts 0-31.
@@ -1405,7 +1410,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_IPRIORITYR0    0x400U
 
 /**
- * @macroname `GICD_IPRIORITYR_END`
+ * @macroname GICD_IPRIORITYR_END
  *
  * @description
  * The offset after the priority registers of the interrupts 0-31.
@@ -1413,7 +1418,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_IPRIORITYR_END 0x420U
 
 /**
- * @macroname `GICD_ITARGETSR0`
+ * @macroname GICD_ITARGETSR0
  *
  * @description
  * The offset of the target registers of the interrupts 0-31.
@@ -1421,7 +1426,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ITARGETSR0     0x800U
 
 /**
- * @macroname `GICD_ITARGETSR_END`
+ * @macroname GICD_ITARGETSR_END
  *
  * @description
  * The offset after the target registers of the interrupts 0-31.
@@ -1429,7 +1434,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ITARGETSR_END  0x820U
 
 /**
- * @macroname `GICD_ICFGR0`
+ * @macroname GICD_ICFGR0
  *
  * @description
  * The offset of the configuration register of the SGIs.
@@ -1437,7 +1442,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ICFGR0         0xC00U
 
 /**
- * @macroname `GICD_ICFGR1`
+ * @macroname GICD_ICFGR1
  *
  * @description
  * The offset of the configuration register of the PPIs.
@@ -1445,7 +1450,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ICFGR1         0xC04U
 
 /**
- * @macroname `GICD_SGIR`
+ * @macroname GICD_SGIR
  *
  * @description
  * The offset of the software generated interrupt register.
@@ -1453,7 +1458,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_SGIR           0xF00U
 
 /**
- * @macroname `GICD_SGI_PEND_FIRST`
+ * @macroname GICD_SGI_PEND_FIRST
  *
  * @description
  * The offset of the first SGI pending register (CPENDSGIRn and SPENDSGIRn).
@@ -1461,7 +1466,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_SGI_PEND_FIRST 0xF10U
 
 /**
- * @macroname `GICD_SGI_PEND_END`
+ * @macroname GICD_SGI_PEND_END
  *
  * @description
  * The offset after the SGI pending registers.
@@ -1469,7 +1474,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_SGI_PEND_END   0xF30U
 
 /**
- * @macroname `GICD_ID_FIRST`
+ * @macroname GICD_ID_FIRST
  *
  * @description
  * The offset of the first identification register.
@@ -1477,7 +1482,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ID_FIRST       0xFD0U
 
 /**
- * @macroname `GICD_ID_END`
+ * @macroname GICD_ID_END
  *
  * @description
  * The offset after the identification registers.
@@ -1485,7 +1490,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define GICD_ID_END         0x1000U
 
 /**
- * @macroname `SGIS`
+ * @macroname SGIS
  *
  * @description
  * The mask of the SGIs (the interrupts 0-15, which are always enabled).
@@ -1493,7 +1498,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define SGIS                0x0000FFFFU
 
 /**
- * @macroname `PRIORITY_BITS`
+ * @macroname PRIORITY_BITS
  *
  * @description
  * The bits of a priority that the virtual distributor implements.
@@ -1501,7 +1506,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define PRIORITY_BITS       0xF8U
 
 /**
- * @macroname `ICFGR0_SGIS`
+ * @macroname ICFGR0_SGIS
  *
  * @description
  * The value of the configuration register of the SGIs (edge-triggered).
@@ -1509,7 +1514,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define ICFGR0_SGIS         0xAAAAAAAAU
 
 /**
- * @macroname `TARGETS_CPU0`
+ * @macroname TARGETS_CPU0
  *
  * @description
  * The value read from the target registers: every interrupt targets CPU 0.
@@ -1517,7 +1522,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define TARGETS_CPU0        0x01010101U
 
 /**
- * @macroname `UART_RSR`
+ * @macroname UART_RSR
  *
  * @description
  * The offset of the receive status register of a PL011.
@@ -1525,7 +1530,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_RSR            0x004U
 
 /**
- * @macroname `UART_ILPR`
+ * @macroname UART_ILPR
  *
  * @description
  * The offset of the IrDA low-power counter register of a PL011.
@@ -1533,7 +1538,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_ILPR           0x020U
 
 /**
- * @macroname `UART_IBRD`
+ * @macroname UART_IBRD
  *
  * @description
  * The offset of the integer baud rate register of a PL011.
@@ -1541,7 +1546,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_IBRD           0x024U
 
 /**
- * @macroname `UART_FBRD`
+ * @macroname UART_FBRD
  *
  * @description
  * The offset of the fractional baud rate register of a PL011.
@@ -1549,7 +1554,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_FBRD           0x028U
 
 /**
- * @macroname `UART_LCR_H`
+ * @macroname UART_LCR_H
  *
  * @description
  * The offset of the line control register of a PL011.
@@ -1557,7 +1562,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_LCR_H          0x02CU
 
 /**
- * @macroname `UART_CR`
+ * @macroname UART_CR
  *
  * @description
  * The offset of the control register of a PL011.
@@ -1565,7 +1570,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_CR             0x030U
 
 /**
- * @macroname `UART_IFLS`
+ * @macroname UART_IFLS
  *
  * @description
  * The offset of the interrupt FIFO level select register of a PL011.
@@ -1573,7 +1578,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_IFLS           0x034U
 
 /**
- * @macroname `UART_IMSC`
+ * @macroname UART_IMSC
  *
  * @description
  * The offset of the interrupt mask set/clear register of a PL011.
@@ -1581,7 +1586,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_IMSC           0x038U
 
 /**
- * @macroname `UART_RIS`
+ * @macroname UART_RIS
  *
  * @description
  * The offset of the raw interrupt status register of a PL011.
@@ -1589,7 +1594,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_RIS            0x03CU
 
 /**
- * @macroname `UART_MIS`
+ * @macroname UART_MIS
  *
  * @description
  * The offset of the masked interrupt status register of a PL011.
@@ -1597,7 +1602,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_MIS            0x040U
 
 /**
- * @macroname `UART_ICR`
+ * @macroname UART_ICR
  *
  * @description
  * The offset of the interrupt clear register of a PL011.
@@ -1605,7 +1610,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_ICR            0x044U
 
 /**
- * @macroname `UART_DMACR`
+ * @macroname UART_DMACR
  *
  * @description
  * The offset of the DMA control register of a PL011.
@@ -1613,7 +1618,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_DMACR          0x048U
 
 /**
- * @macroname `UART_CR_RESET`
+ * @macroname UART_CR_RESET
  *
  * @description
  * The reset value of the control register of a PL011 (TXE and RXE).
@@ -1621,7 +1626,7 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define UART_CR_RESET       0x300U
 
 /**
- * @macroname `ID_FIRST`
+ * @macroname ID_FIRST
  *
  * @description
  * The offset of the first PrimeCell identification register (0xFE0-0xFFC).
@@ -1629,14 +1634,14 @@ _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
 #define ID_FIRST            0xFE0U
 
 /**
- * @macroname `ID_COUNT`
+ * @macroname ID_COUNT
  *
  * @description
  * The number of the identification registers.
  */
 #define ID_COUNT            8U
 
-/** \cond */
+/** @prototypes */
 // entry.S, vectors.S: the entry points call these.
 void hv_main(void);
 void hv_ap_main(uint64_t index);
@@ -1706,6 +1711,6 @@ uint64_t stage2_build(const hv_vm_t *vm, uint64_t gicv);
 
 // vcpu.c
 void hv_report_state(const hv_vcpu_t *vcpu);
-/** \endcond */
+/** @endprototypes */
 
 #endif // HV_ARCH_INTERNAL_H

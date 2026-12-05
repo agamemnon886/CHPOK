@@ -19,6 +19,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -34,7 +40,7 @@
 #define APEX_PARTITION
 
 /**
- * @macroname `MAX_NUMBER_OF_PARTITIONS`
+ * @macroname MAX_NUMBER_OF_PARTITIONS
  *
  * @description
  * The maximum number of partitions of the module
@@ -43,7 +49,7 @@
 #define   MAX_NUMBER_OF_PARTITIONS   SYSTEM_LIMIT_NUMBER_OF_PARTITIONS
 
 /**
- * @typename `OPERATING_MODE_TYPE`
+ * @typename OPERATING_MODE_TYPE
  *
  * @description
  * The operating mode of a partition.
@@ -57,7 +63,7 @@ typedef enum
 } OPERATING_MODE_TYPE;
 
 /**
- * @typename `PARTITION_ID_TYPE`
+ * @typename PARTITION_ID_TYPE
  *
  * @description
  * The identifier of a partition.
@@ -65,7 +71,7 @@ typedef enum
 typedef   APEX_INTEGER     PARTITION_ID_TYPE;
 
 /**
- * @typename `START_CONDITION_TYPE`
+ * @typename START_CONDITION_TYPE
  *
  * @description
  * Why a partition was (re)started.
@@ -82,7 +88,7 @@ typedef enum
 } START_CONDITION_TYPE;
 
 /**
- * @typename `NUM_CORES_TYPE`
+ * @typename NUM_CORES_TYPE
  *
  * @description
  * A number of processor cores.
@@ -90,7 +96,7 @@ typedef enum
 typedef   APEX_UNSIGNED    NUM_CORES_TYPE;
 
 /**
- * @typename `PARTITION_STATUS_TYPE`
+ * @typename PARTITION_STATUS_TYPE
  *
  * @description
  * The status of the partition (GET_PARTITION_STATUS()).
@@ -111,14 +117,14 @@ typedef struct {
    NUM_CORES_TYPE        NUM_ASSIGNED_CORES;
 } PARTITION_STATUS_TYPE;
 
-/** \cond */
+/** @prototypes */
 extern void GET_PARTITION_STATUS (
       /*out*/ PARTITION_STATUS_TYPE     *PARTITION_STATUS,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE );
 extern void SET_PARTITION_MODE (
       /*in */ OPERATING_MODE_TYPE       OPERATING_MODE,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE );
-/** \endcond */
+/** @endprototypes */
 #endif
 
 #endif

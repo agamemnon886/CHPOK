@@ -29,6 +29,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef {{component.name}}_GEN_H
@@ -47,7 +51,7 @@
 {% endfor %}
 
 /**
- * @typename `{{component.name}}_state`
+ * @typename {{component.name}}_state
  *
  * @description
  * The state of an instance of the {{component.name}} component
@@ -68,7 +72,7 @@ typedef struct {
   {%- else %}none{% endfor %}
 {%- endmacro %}
 /**
- * @typename `{{component.name}}`
+ * @typename {{component.name}}
  *
  * @description
  * An instance of the {{component.name}} component: its state and its
@@ -107,7 +111,7 @@ typedef struct {
 } {{component.name}};
 
 
-/** \cond */
+/** @prototypes */
 {% macro args(func)%}
     {% for arg in func.args_type[1:]%}, {{arg}} arg{{loop.index}}{%endfor%}
 {% endmacro %}
@@ -150,7 +154,7 @@ typedef struct {
  */
 void __{{component.name}}_init__({{component.name}} *self);
 void __{{component.name}}_activity__({{component.name}} *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

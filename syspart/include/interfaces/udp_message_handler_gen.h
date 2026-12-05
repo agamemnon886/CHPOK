@@ -6,6 +6,9 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks.
  */
 
 #ifndef INTERFACES_UDP_MESSAGE_HANDLER_H
@@ -40,7 +43,7 @@
     #include <ret_type.h>
 
 /**
- * @typename `udp_message_handler_udp_message_handle_fn_t`
+ * @typename udp_message_handler_udp_message_handle_fn_t
  *
  * @description
  * The function udp_message_handle of the udp_message_handler interface.
@@ -56,7 +59,7 @@ typedef ret_e (*udp_message_handler_udp_message_handle_fn_t)(
     uint16_t arg4);
 
 /**
- * @typename `udp_message_handler`
+ * @typename udp_message_handler
  *
  * @description
  * The operations of a port of the udp_message_handler interface: those of

@@ -33,6 +33,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -68,45 +74,45 @@
 static size_t nsemaphores_used = 0;
 
 /**
- * @funcname `find_semaphore`
+ * @funcname find_semaphore
  *
  * @description
  * Finds a semaphore by name (case insensitive).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `name` | `const char *` | [in] The name. |
+ * @table
+ * @row{name, const char *, [in] The name.}
+ * @endtable
  *
  * @return The semaphore, or NULL if there is none.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_semaphores` | `arinc_semaphore_t *` | The semaphores of the partition |
- * | `nsemaphores_used` | `size_t` | The number of semaphores created |
+ * @table
+ * @row{arinc_semaphores, arinc_semaphore_t *, The semaphores of the partition}
+ * @row{nsemaphores_used, size_t, The number of semaphores created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of a semaphore |
- * | `semaphore` | `arinc_semaphore_t *` | The semaphore |
+ * @table
+ * @row{i, size_t, The index of a semaphore}
+ * @row{semaphore, arinc_semaphore_t *, The semaphore}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `nsemaphores_used`, repeat
- *    (after each pass: increment `i`):
- *    1. Set `semaphore` to the address of `arinc_semaphores[i]`.
- *    2. If `strncasecmp(semaphore->semaphore_name, name, MAX_NAME_LENGTH)` is
- *       equal to `0`:
- *       1. Return `semaphore`.
- * 2. Return `NULL`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p nsemaphores_used,
+ *    repeat (after each pass: increment @p i):
+ *    1. Set @p semaphore to the address of @p{arinc_semaphores[i]}.
+ *    2. If @p{strncasecmp(semaphore->semaphore_name, name, MAX_NAME_LENGTH)} is
+ *       equal to @p 0:
+ *       1. Return @p semaphore.
+ * 2. Return @p NULL.
  *
  * @calls
- * - `strncasecmp()`
+ * - strncasecmp()
  */
 static arinc_semaphore_t* find_semaphore(const char* name)
 {
@@ -122,77 +128,83 @@ static arinc_semaphore_t* find_semaphore(const char* name)
 }
 
 /**
- * @funcname `CREATE_SEMAPHORE`
+ * @funcname CREATE_SEMAPHORE
  *
  * @description
  * Creates a semaphore (ARINC 653 service), not in NORMAL mode.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SEMAPHORE_NAME` | `const SEMAPHORE_NAME_TYPE` | [in] The name. |
- * | `CURRENT_VALUE` | `SEMAPHORE_VALUE_TYPE` | [in] The initial value. |
- * | `MAXIMUM_VALUE` | `SEMAPHORE_VALUE_TYPE` | [in] The maximum value. |
- * | `QUEUING_DISCIPLINE` | `QUEUING_DISCIPLINE_TYPE` | [in] The discipline of the waiting processes (FIFO or PRIORITY). |
- * | `SEMAPHORE_ID` | `SEMAPHORE_ID_TYPE *` | [out] Where its ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_MODE, NO_ACTION (the name exists), INVALID_CONFIG (too many) or INVALID_PARAM. |
+ * @table
+ * @row{SEMAPHORE_NAME, const SEMAPHORE_NAME_TYPE, [in] The name.}
+ * @row{CURRENT_VALUE, SEMAPHORE_VALUE_TYPE, [in] The initial value.}
+ * @row{MAXIMUM_VALUE, SEMAPHORE_VALUE_TYPE, [in] The maximum value.}
+ * @row{QUEUING_DISCIPLINE, QUEUING_DISCIPLINE_TYPE, [in] The discipline of the
+ *   waiting processes (FIFO or PRIORITY).}
+ * @row{SEMAPHORE_ID, SEMAPHORE_ID_TYPE *, [out] Where its ID is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_MODE, NO_ACTION (the name exists), INVALID_CONFIG (too
+ *   many) or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_config_nsemaphores` | `size_t` | The maximum number of semaphores (configuration) |
- * | `arinc_semaphores` | `arinc_semaphore_t *` | The semaphores of the partition |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nsemaphores_used` | `size_t` | The number of semaphores created |
+ * @table
+ * @row{arinc_config_nsemaphores, size_t, The maximum number of semaphores
+ *   (configuration)}
+ * @row{arinc_semaphores, arinc_semaphore_t *, The semaphores of the partition}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nsemaphores_used, size_t, The number of semaphores created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `semaphore` | `arinc_semaphore_t *` | The new semaphore |
+ * @table
+ * @row{semaphore, arinc_semaphore_t *, The new semaphore}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `kshd.partition_mode` is equal to `POK_PARTITION_MODE_NORMAL`:
- *    1. Set `*RETURN_CODE` to `INVALID_MODE`.
+ * 1. If @p kshd.partition_mode is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *    2. Return.
- * 2. If `find_semaphore(SEMAPHORE_NAME)` is not NULL:
- *    1. Set `*RETURN_CODE` to `NO_ACTION`.
+ * 2. If @p{find_semaphore(SEMAPHORE_NAME)} is not NULL:
+ *    1. Set @p{*RETURN_CODE} to @p{NO_ACTION}.
  *    2. Return.
- * 3. If `nsemaphores_used` is equal to `arinc_config_nsemaphores`:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 3. If @p nsemaphores_used is equal to @p{arinc_config_nsemaphores}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 4. If `MAXIMUM_VALUE` is less than `0` or `MAXIMUM_VALUE` is greater than
- *    `MAX_SEMAPHORE_VALUE`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 4. If @p MAXIMUM_VALUE is less than @p 0 or @p MAXIMUM_VALUE is greater than
+ *    @p{MAX_SEMAPHORE_VALUE}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 5. If `CURRENT_VALUE` is less than `0` or `CURRENT_VALUE` is greater than
- *    `MAXIMUM_VALUE`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 5. If @p CURRENT_VALUE is less than @p 0 or @p CURRENT_VALUE is greater than
+ *    @p{MAXIMUM_VALUE}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 6. If `QUEUING_DISCIPLINE` is not equal to `FIFO` and `QUEUING_DISCIPLINE` is
- *    not equal to `PRIORITY`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 6. If @p QUEUING_DISCIPLINE is not equal to @p{FIFO} and
+ *    @p QUEUING_DISCIPLINE is not equal to @p{PRIORITY}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 7. Set `semaphore` to the address of `arinc_semaphores[nsemaphores_used]`.
- * 8. Call `strncpy()` with the arguments `semaphore->semaphore_name`,
- *    `SEMAPHORE_NAME` and `MAX_NAME_LENGTH`.
- * 9. Set `semaphore->maximum_value` to `MAXIMUM_VALUE`.
- * 10. Set `semaphore->current_value` to `CURRENT_VALUE`.
- * 11. Set `semaphore->discipline` to `QUEUING_DISCIPLINE`.
- * 12. Call `msection_init()` with the address of `semaphore->section`.
- * 13. Call `msection_wq_init()` with the address of `semaphore->process_queue`.
- * 14. Set `*SEMAPHORE_ID` to `nsemaphores_used + 1U`.
- * 15. Increment `nsemaphores_used`.
- * 16. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 7. Set @p semaphore to the address of @p{arinc_semaphores[nsemaphores_used]}.
+ * 8. Call @p strncpy() with the arguments @p{semaphore->semaphore_name},
+ *    @p SEMAPHORE_NAME and @p{MAX_NAME_LENGTH}.
+ * 9. Set @p{semaphore->maximum_value} to @p MAXIMUM_VALUE.
+ * 10. Set @p{semaphore->current_value} to @p CURRENT_VALUE.
+ * 11. Set @p{semaphore->discipline} to @p QUEUING_DISCIPLINE.
+ * 12. Call @p msection_init() with the address of @p{semaphore->section}.
+ * 13. Call @p msection_wq_init() with the address of
+ *     @p{semaphore->process_queue}.
+ * 14. Set @p{*SEMAPHORE_ID} to @p{nsemaphores_used + 1U}.
+ * 15. Increment @p nsemaphores_used.
+ * 16. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `find_semaphore()`
- * - `strncpy()`
- * - `msection_init()`
- * - `msection_wq_init()`
+ * - find_semaphore()
+ * - strncpy()
+ * - msection_init()
+ * - msection_wq_init()
  */
 void CREATE_SEMAPHORE (const SEMAPHORE_NAME_TYPE SEMAPHORE_NAME,
                        SEMAPHORE_VALUE_TYPE CURRENT_VALUE,
@@ -257,78 +269,81 @@ void CREATE_SEMAPHORE (const SEMAPHORE_NAME_TYPE SEMAPHORE_NAME,
 }
 
 /**
- * @funcname `WAIT_SEMAPHORE`
+ * @funcname WAIT_SEMAPHORE
  *
  * @description
  * Takes a semaphore (ARINC 653 service); if its value is 0, the process waits
  * up to a time-out.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SEMAPHORE_ID` | `SEMAPHORE_ID_TYPE` | [in] The semaphore. |
- * | `TIME_OUT` | `SYSTEM_TIME_TYPE` | [in] The time-out (0: no wait). |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't allowed) or TIMED_OUT. |
+ * @table
+ * @row{SEMAPHORE_ID, SEMAPHORE_ID_TYPE, [in] The semaphore.}
+ * @row{TIME_OUT, SYSTEM_TIME_TYPE, [in] The time-out (0: no wait).}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, NOT_AVAILABLE, INVALID_MODE (waiting isn't
+ *   allowed) or TIMED_OUT.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_semaphores` | `arinc_semaphore_t *` | The semaphores of the partition |
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
- * | `nsemaphores_used` | `size_t` | The number of semaphores created |
+ * @table
+ * @row{arinc_semaphores, arinc_semaphore_t *, The semaphores of the partition}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @row{nsemaphores_used, size_t, The number of semaphores created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `semaphore` | `arinc_semaphore_t *` | The semaphore |
- * | `t` | `pok_thread_id_t` | The current process |
+ * @table
+ * @row{semaphore, arinc_semaphore_t *, The semaphore}
+ * @row{t, pok_thread_id_t, The current process}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `SEMAPHORE_ID` is less than or equal to `0` or `(size_t)SEMAPHORE_ID`
- *    is greater than `nsemaphores_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p SEMAPHORE_ID is less than or equal to @p 0 or
+ *    @p{(size_t)SEMAPHORE_ID} is greater than @p{nsemaphores_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `semaphore` to the address of `arinc_semaphores[SEMAPHORE_ID - 1]`.
- * 3. Call `msection_enter()` with the address of `semaphore->section`.
- * 4. If `semaphore->current_value` is greater than `0`:
- *    1. Decrement `semaphore->current_value`.
- *    2. Set `*RETURN_CODE` to `NO_ERROR`.
- * 5. Otherwise, if `TIME_OUT` is equal to `0`:
- *    1. Set `*RETURN_CODE` to `NOT_AVAILABLE`.
+ * 2. Set @p semaphore to the address of @p{arinc_semaphores[SEMAPHORE_ID - 1]}.
+ * 3. Call @p msection_enter() with the address of @p{semaphore->section}.
+ * 4. If @p{semaphore->current_value} is greater than @p 0:
+ *    1. Decrement @p{semaphore->current_value}.
+ *    2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ * 5. Otherwise, if @p TIME_OUT is equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{NOT_AVAILABLE}.
  * 6. Otherwise:
- *    1. Set `t` to `kshd.current_thread_id`.
- *    2. Call `arinc_process_queue_add_common()` with the arguments the address
- *       of `semaphore->process_queue` and `semaphore->discipline`.
- *    3. Depending on `msection_wait(&semaphore->section, TIME_OUT)`:
- *       1. Case `POK_ERRNO_OK`:
- *          1. Set `*RETURN_CODE` to `NO_ERROR`.
+ *    1. Set @p t to @p kshd.current_thread_id.
+ *    2. Call @p arinc_process_queue_add_common() with the arguments the address
+ *       of @p{semaphore->process_queue} and @p{semaphore->discipline}.
+ *    3. Depending on @p{msection_wait(&semaphore->section, TIME_OUT)}:
+ *       1. Case @p{POK_ERRNO_OK}:
+ *          1. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          2. Leave the switch.
- *       2. Case `POK_ERRNO_MODE` or `POK_ERRNO_CANCELLED`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `semaphore->process_queue` and `t`.
- *          2. Set `*RETURN_CODE` to `INVALID_MODE`.
+ *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{semaphore->process_queue} and @p t.
+ *          2. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          3. Leave the switch.
- *       3. Case `POK_ERRNO_TIMEOUT`:
- *          1. Call `msection_wq_del()` with the arguments the address of
- *             `semaphore->process_queue` and `t`.
- *          2. Set `*RETURN_CODE` to `TIMED_OUT`.
+ *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *          1. Call @p msection_wq_del() with the arguments the address of
+ *             @p{semaphore->process_queue} and @p t.
+ *          2. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
  *          3. Leave the switch.
  *       4. Otherwise (default):
- *          1. Check that `FALSE` holds (assert_os: stop otherwise).
+ *          1. Check that @p{FALSE} holds (assert_os: stop otherwise).
  *          2. Leave the switch.
- * 7. Call `msection_leave()` with the address of `semaphore->section`.
+ * 7. Call @p msection_leave() with the address of @p{semaphore->section}.
  *
  * @calls
- * - `msection_enter()`
- * - `arinc_process_queue_add_common()`
- * - `msection_wait()`
- * - `msection_wq_del()`
- * - `assertion_os_fail()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - arinc_process_queue_add_common()
+ * - msection_wait()
+ * - msection_wq_del()
+ * - assertion_os_fail()
+ * - msection_leave()
  */
 void WAIT_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
                      SYSTEM_TIME_TYPE TIME_OUT,
@@ -388,7 +403,7 @@ void WAIT_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
 }
 
 /**
- * @funcname `SIGNAL_SEMAPHORE`
+ * @funcname SIGNAL_SEMAPHORE
  *
  * @description
  * Signals a semaphore (ARINC 653 service): the first waiting process is
@@ -396,53 +411,54 @@ void WAIT_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
  * maximum value may be signaled if a process waits on it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SEMAPHORE_ID` | `SEMAPHORE_ID_TYPE` | [in] The semaphore. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM or NO_ACTION (at the maximum value). |
+ * @table
+ * @row{SEMAPHORE_ID, SEMAPHORE_ID_TYPE, [in] The semaphore.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM or NO_ACTION (at the maximum value).}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_semaphores` | `arinc_semaphore_t *` | The semaphores of the partition |
- * | `nsemaphores_used` | `size_t` | The number of semaphores created |
+ * @table
+ * @row{arinc_semaphores, arinc_semaphore_t *, The semaphores of the partition}
+ * @row{nsemaphores_used, size_t, The number of semaphores created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `semaphore` | `arinc_semaphore_t *` | The semaphore |
- * | `t_awoken` | `pok_thread_id_t` | The process released |
+ * @table
+ * @row{semaphore, arinc_semaphore_t *, The semaphore}
+ * @row{t_awoken, pok_thread_id_t, The process released}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `SEMAPHORE_ID` is less than or equal to `0` or `(size_t)SEMAPHORE_ID`
- *    is greater than `nsemaphores_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p SEMAPHORE_ID is less than or equal to @p 0 or
+ *    @p{(size_t)SEMAPHORE_ID} is greater than @p{nsemaphores_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `semaphore` to the address of `arinc_semaphores[SEMAPHORE_ID - 1]`.
- * 3. Call `msection_enter()` with the address of `semaphore->section`.
- * 4. If `msection_wq_notify(&semaphore->section, &semaphore->process_queue,`
- *    `FALSE)` is equal to `POK_ERRNO_OK`:
- *    1. Set `t_awoken` to `semaphore->process_queue.first`.
- *    2. Call `msection_wq_del()` with the arguments the address of
- *       `semaphore->process_queue` and `t_awoken`.
- *    3. Set `*RETURN_CODE` to `NO_ERROR`.
- * 5. Otherwise, if `semaphore->current_value` is equal to
- *    `semaphore->maximum_value`:
- *    1. Set `*RETURN_CODE` to `NO_ACTION`.
+ * 2. Set @p semaphore to the address of @p{arinc_semaphores[SEMAPHORE_ID - 1]}.
+ * 3. Call @p msection_enter() with the address of @p{semaphore->section}.
+ * 4. If @p{msection_wq_notify(&semaphore->section, &semaphore->process_queue,}
+ *    @p{FALSE)} is equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p t_awoken to @p{semaphore->process_queue.first}.
+ *    2. Call @p msection_wq_del() with the arguments the address of
+ *       @p{semaphore->process_queue} and @p t_awoken.
+ *    3. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ * 5. Otherwise, if @p{semaphore->current_value} is equal to
+ *    @p{semaphore->maximum_value}:
+ *    1. Set @p{*RETURN_CODE} to @p{NO_ACTION}.
  * 6. Otherwise:
- *    1. Increment `semaphore->current_value`.
- *    2. Set `*RETURN_CODE` to `NO_ERROR`.
- * 7. Call `msection_leave()` with the address of `semaphore->section`.
+ *    1. Increment @p{semaphore->current_value}.
+ *    2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ * 7. Call @p msection_leave() with the address of @p{semaphore->section}.
  *
  * @calls
- * - `msection_enter()`
- * - `msection_wq_notify()`
- * - `msection_wq_del()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - msection_wq_notify()
+ * - msection_wq_del()
+ * - msection_leave()
  */
 void SIGNAL_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
                        RETURN_CODE_TYPE *RETURN_CODE )
@@ -485,43 +501,44 @@ void SIGNAL_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
 }
 
 /**
- * @funcname `GET_SEMAPHORE_ID`
+ * @funcname GET_SEMAPHORE_ID
  *
  * @description
  * Returns the ID of a semaphore by name (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SEMAPHORE_NAME` | `const SEMAPHORE_NAME_TYPE` | [in] The name. |
- * | `SEMAPHORE_ID` | `SEMAPHORE_ID_TYPE *` | [out] Where the ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_CONFIG. |
+ * @table
+ * @row{SEMAPHORE_NAME, const SEMAPHORE_NAME_TYPE, [in] The name.}
+ * @row{SEMAPHORE_ID, SEMAPHORE_ID_TYPE *, [out] Where the ID is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_semaphores` | `arinc_semaphore_t *` | The semaphores of the partition |
+ * @table
+ * @row{arinc_semaphores, arinc_semaphore_t *, The semaphores of the partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `semaphore` | `arinc_semaphore_t *` | The semaphore |
+ * @table
+ * @row{semaphore, arinc_semaphore_t *, The semaphore}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `find_semaphore()` with the argument `SEMAPHORE_NAME`, and store the
- *    result in `semaphore`.
- * 2. If `semaphore` is NULL:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 1. Call @p find_semaphore() with the argument @p SEMAPHORE_NAME, and store
+ *    the result in @p semaphore.
+ * 2. If @p semaphore is NULL:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 3. Set `*SEMAPHORE_ID` to `(semaphore - arinc_semaphores) + 1`.
- * 4. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 3. Set @p{*SEMAPHORE_ID} to @p{(semaphore - arinc_semaphores) + 1}.
+ * 4. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `find_semaphore()`
+ * - find_semaphore()
  */
 void GET_SEMAPHORE_ID (const SEMAPHORE_NAME_TYPE SEMAPHORE_NAME,
                        SEMAPHORE_ID_TYPE *SEMAPHORE_ID,
@@ -539,53 +556,55 @@ void GET_SEMAPHORE_ID (const SEMAPHORE_NAME_TYPE SEMAPHORE_NAME,
 }
 
 /**
- * @funcname `GET_SEMAPHORE_STATUS`
+ * @funcname GET_SEMAPHORE_STATUS
  *
  * @description
  * Returns the status of a semaphore (ARINC 653 service): its current and
  * maximum values and the number of waiting processes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SEMAPHORE_ID` | `SEMAPHORE_ID_TYPE` | [in] The semaphore. |
- * | `SEMAPHORE_STATUS` | `SEMAPHORE_STATUS_TYPE *` | [out] Where the status is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_PARAM. |
+ * @table
+ * @row{SEMAPHORE_ID, SEMAPHORE_ID_TYPE, [in] The semaphore.}
+ * @row{SEMAPHORE_STATUS, SEMAPHORE_STATUS_TYPE *, [out] Where the status is
+ *   stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_semaphores` | `arinc_semaphore_t *` | The semaphores of the partition |
- * | `nsemaphores_used` | `size_t` | The number of semaphores created |
+ * @table
+ * @row{arinc_semaphores, arinc_semaphore_t *, The semaphores of the partition}
+ * @row{nsemaphores_used, size_t, The number of semaphores created}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `semaphore` | `arinc_semaphore_t *` | The semaphore |
+ * @table
+ * @row{semaphore, arinc_semaphore_t *, The semaphore}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `SEMAPHORE_ID` is less than or equal to `0` or `(size_t)SEMAPHORE_ID`
- *    is greater than `nsemaphores_used`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p SEMAPHORE_ID is less than or equal to @p 0 or
+ *    @p{(size_t)SEMAPHORE_ID} is greater than @p{nsemaphores_used}:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `semaphore` to the address of `arinc_semaphores[SEMAPHORE_ID - 1]`.
- * 3. Set `SEMAPHORE_STATUS->MAXIMUM_VALUE` to `semaphore->maximum_value`.
- * 4. Call `msection_enter()` with the address of `semaphore->section`.
- * 5. Set `SEMAPHORE_STATUS->CURRENT_VALUE` to `semaphore->current_value`.
- * 6. Call `msection_wq_size()` with the arguments the address of
- *    `semaphore->section` and the address of `semaphore->process_queue`, and
- *    store the result in `SEMAPHORE_STATUS->WAITING_PROCESSES`.
- * 7. Call `msection_leave()` with the address of `semaphore->section`.
- * 8. Set `*RETURN_CODE` to `NO_ERROR`.
+ * 2. Set @p semaphore to the address of @p{arinc_semaphores[SEMAPHORE_ID - 1]}.
+ * 3. Set @p{SEMAPHORE_STATUS->MAXIMUM_VALUE} to @p{semaphore->maximum_value}.
+ * 4. Call @p msection_enter() with the address of @p{semaphore->section}.
+ * 5. Set @p{SEMAPHORE_STATUS->CURRENT_VALUE} to @p{semaphore->current_value}.
+ * 6. Call @p msection_wq_size() with the arguments the address of
+ *    @p{semaphore->section} and the address of @p{semaphore->process_queue},
+ *    and store the result in @p{SEMAPHORE_STATUS->WAITING_PROCESSES}.
+ * 7. Call @p msection_leave() with the address of @p{semaphore->section}.
+ * 8. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
- * - `msection_enter()`
- * - `msection_wq_size()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - msection_wq_size()
+ * - msection_leave()
  */
 void GET_SEMAPHORE_STATUS (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
                            SEMAPHORE_STATUS_TYPE *SEMAPHORE_STATUS,

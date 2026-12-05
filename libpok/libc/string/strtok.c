@@ -27,6 +27,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -42,7 +48,7 @@
  */
 
 /**
- * @funcname `strtok_r`
+ * @funcname strtok_r
  *
  * @description
  * Returns the next token of a string, separated by characters of another (POSIX
@@ -50,11 +56,12 @@
  * after it is saved for the next call.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `str` | `char *` | [in,out] The string, or NULL to go on with the saved position. |
- * | `s2` | `const char *` | [in] The separators. |
- * | `save_ptr` | `char **` | [in,out] The saved position. |
+ * @table
+ * @row{str, char *, [in,out] The string, or NULL to go on with the saved
+ *   position.}
+ * @row{s2, const char *, [in] The separators.}
+ * @row{save_ptr, char **, [in,out] The saved position.}
+ * @endtable
  *
  * @return The token, or NULL if there is none.
  *
@@ -62,42 +69,42 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `char *` | The start of the token |
- * | `s1_end` | `char *` | Its end |
+ * @table
+ * @row{s1, char *, The start of the token}
+ * @row{s1_end, char *, Its end}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `s1` to `str`.
- * 2. If `s1` is NULL:
- *    1. If `((*save_ptr))` is NULL:
- *       1. Return `NULL`.
- *    2. Set `s1` to the value at `save_ptr`.
- * 3. While the value at `s1` is not equal to `'\0'`, repeat (after each pass:
- *    increment `s1`):
- *    1. If `strchr(s2, *s1)` is NULL:
+ * 1. Set @p s1 to @p str.
+ * 2. If @p s1 is NULL:
+ *    1. If @p{((*save_ptr))} is NULL:
+ *       1. Return @p NULL.
+ *    2. Set @p s1 to the value at @p save_ptr.
+ * 3. While the value at @p s1 is not equal to @p{'\0'}, repeat (after each
+ *    pass: increment @p s1):
+ *    1. If @p{strchr(s2, *s1)} is NULL:
  *       1. Leave the loop.
- * 4. If the value at `s1` is equal to `'\0'`:
- *    1. Set `*save_ptr` to `NULL`.
- *    2. Return `NULL`.
- * 5. Set `s1_end` to `s1 + 1`.
- * 6. While the value at `s1_end` is not equal to `'\0'`, repeat (after each
- *    pass: increment `s1_end`):
- *    1. If `strchr(s2, *s1_end)` is not NULL:
+ * 4. If the value at @p s1 is equal to @p{'\0'}:
+ *    1. Set @p{*save_ptr} to @p NULL.
+ *    2. Return @p NULL.
+ * 5. Set @p s1_end to @p{s1 + 1}.
+ * 6. While the value at @p s1_end is not equal to @p{'\0'}, repeat (after each
+ *    pass: increment @p s1_end):
+ *    1. If @p{strchr(s2, *s1_end)} is not NULL:
  *       1. Leave the loop.
- * 7. If the value at `s1_end` is not equal to `'\0'`:
- *    1. Set `*s1_end` to `'\0'`.
- *    2. Set `*save_ptr` to `s1_end + 1`.
+ * 7. If the value at @p s1_end is not equal to @p{'\0'}:
+ *    1. Set @p{*s1_end} to @p{'\0'}.
+ *    2. Set @p{*save_ptr} to @p{s1_end + 1}.
  * 8. Otherwise:
- *    1. Set `*save_ptr` to `NULL`.
- * 9. Return `s1`.
+ *    1. Set @p{*save_ptr} to @p NULL.
+ * 9. Return @p s1.
  *
  * @calls
- * - `strchr()`
+ * - strchr()
  */
 static char *strtok_r(char * str, const char * s2,
     char** save_ptr)
@@ -149,17 +156,17 @@ static char *strtok_r(char * str, const char * s2,
 }
 
 /**
- * @funcname `strtok`
+ * @funcname strtok
  *
  * @description
  * Returns the next token of a string, separated by characters of another (C
  * standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `char *` | [in,out] The string, or NULL to go on with the last one. |
- * | `s2` | `const char *` | [in] The separators. |
+ * @table
+ * @row{s1, char *, [in,out] The string, or NULL to go on with the last one.}
+ * @row{s2, const char *, [in] The separators.}
+ * @endtable
  *
  * @return The token, or NULL if there is none.
  *
@@ -167,20 +174,20 @@ static char *strtok_r(char * str, const char * s2,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `next_s1` | `static char *` | The saved position |
+ * @table
+ * @row{next_s1, static char *, The saved position}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `strtok_r()` with the arguments `s1`, `s2` and the address of
- *    `next_s1`, and return its result.
+ * 1. Call @p strtok_r() with the arguments @p s1, @p s2 and the address of
+ *    @p next_s1, and return its result.
  *
  * @calls
- * - `strtok_r()`
+ * - strtok_r()
  */
 char *strtok(char * s1, const char * s2)
 {

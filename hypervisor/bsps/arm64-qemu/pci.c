@@ -42,6 +42,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -56,18 +62,18 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `config_read`
+ * @funcname config_read
  *
  * @description
  * Reads a 32-bit register of the PCI configuration space of a device of bus 0
  * (ECAM).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ecam` | `uint64_t` | [in] The physical address of the configuration space. |
- * | `slot` | `uint32_t` | [in] The device number. |
- * | `reg` | `uint32_t` | [in] The register offset. |
+ * @table
+ * @row{ecam, uint64_t, [in] The physical address of the configuration space.}
+ * @row{slot, uint32_t, [in] The device number.}
+ * @row{reg, uint32_t, [in] The register offset.}
+ * @endtable
  *
  * @return The register value.
  *
@@ -75,31 +81,27 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `address` | `uint64_t` | The register's physical address |
+ * @table
+ * @row{address, uint64_t, The register's physical address}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PCI_CONFIG_READ_01}: `config_read()` shall read a 32-bit
+ * - @hlrid{HLRQ_PCI_CONFIG_READ_01}: @p config_read() shall read a 32-bit
  *   register of the PCI configuration space of a device of bus 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PCI_CONFIG_READ_01}
+ *   @traced_from{SRQ_HV_CON_006}
+ *   @traces_to{LLRQ_PCI_CONFIG_READ_01}
  *
  * @llr
- * - \llrid{LLRQ_PCI_CONFIG_READ_01}: `config_read()` shall return the 32-bit
- *   value at the address `ecam` plus `slot` shifted left by `SLOT_SHIFT` plus
- *   `reg`, read once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PCI_CONFIG_READ_01}
+ * - @llrid{LLRQ_PCI_CONFIG_READ_01}: @p config_read() shall return the 32-bit
+ *   value at the address @p ecam plus @p slot shifted left by @p{SLOT_SHIFT}
+ *   plus @p reg, read once.
+ *   @traced_from{HLRQ_PCI_CONFIG_READ_01}
  *
  * @design
- * 1. Set `address` to `ecam + ((uint64_t) slot << SLOT_SHIFT) + reg`.
- *    \llrref{LLRQ_PCI_CONFIG_READ_01}
- * 2. Return the value at `(const volatile uint32_t *) (uintptr_t) address`.
- *    \llrref{LLRQ_PCI_CONFIG_READ_01}
+ * 1. Set @p address to @p{ecam + ((uint64_t) slot << SLOT_SHIFT) + reg}.
+ *    @llrref{LLRQ_PCI_CONFIG_READ_01}
+ * 2. Return the value at @p{(const volatile uint32_t *) (uintptr_t) address}.
+ *    @llrref{LLRQ_PCI_CONFIG_READ_01}
  *
  * @calls
  * None.
@@ -117,49 +119,45 @@ static uint32_t config_read(uint64_t ecam, uint32_t slot, uint32_t reg)
 }
 
 /**
- * @funcname `config_write`
+ * @funcname config_write
  *
  * @description
  * Writes a 32-bit register of the PCI configuration space of a device of bus 0
  * (ECAM).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ecam` | `uint64_t` | [in] The physical address of the configuration space. |
- * | `slot` | `uint32_t` | [in] The device number. |
- * | `reg` | `uint32_t` | [in] The register offset. |
- * | `value` | `uint32_t` | [in] The value. |
+ * @table
+ * @row{ecam, uint64_t, [in] The physical address of the configuration space.}
+ * @row{slot, uint32_t, [in] The device number.}
+ * @row{reg, uint32_t, [in] The register offset.}
+ * @row{value, uint32_t, [in] The value.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `address` | `uint64_t` | The register's physical address |
+ * @table
+ * @row{address, uint64_t, The register's physical address}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PCI_CONFIG_WRITE_01}: `config_write()` shall write a 32-bit
+ * - @hlrid{HLRQ_PCI_CONFIG_WRITE_01}: @p config_write() shall write a 32-bit
  *   register of the PCI configuration space of a device of bus 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PCI_CONFIG_WRITE_01}
+ *   @traced_from{SRQ_HV_CON_006}
+ *   @traces_to{LLRQ_PCI_CONFIG_WRITE_01}
  *
  * @llr
- * - \llrid{LLRQ_PCI_CONFIG_WRITE_01}: `config_write()` shall write the 32-bit
- *   value `value` once at the address `ecam` plus `slot` shifted left by
- *   `SLOT_SHIFT` plus `reg`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PCI_CONFIG_WRITE_01}
+ * - @llrid{LLRQ_PCI_CONFIG_WRITE_01}: @p config_write() shall write the 32-bit
+ *   value @p value once at the address @p ecam plus @p slot shifted left by
+ *   @p{SLOT_SHIFT} plus @p reg.
+ *   @traced_from{HLRQ_PCI_CONFIG_WRITE_01}
  *
  * @design
- * 1. Set `address` to `ecam + ((uint64_t) slot << SLOT_SHIFT) + reg`.
- *    \llrref{LLRQ_PCI_CONFIG_WRITE_01}
- * 2. Set `*(volatile uint32_t *) (uintptr_t) address` to `value`.
- *    \llrref{LLRQ_PCI_CONFIG_WRITE_01}
+ * 1. Set @p address to @p{ecam + ((uint64_t) slot << SLOT_SHIFT) + reg}.
+ *    @llrref{LLRQ_PCI_CONFIG_WRITE_01}
+ * 2. Set @p{*(volatile uint32_t *) (uintptr_t) address} to @p value.
+ *    @llrref{LLRQ_PCI_CONFIG_WRITE_01}
  *
  * @calls
  * None.
@@ -173,95 +171,90 @@ static void config_write(uint64_t ecam, uint32_t slot, uint32_t reg,
 }
 
 /**
- * @funcname `pci_find_serial_ports`
+ * @funcname pci_find_serial_ports
  *
  * @description
  * Finds the PCI serial ports in the slots qemu.sh gives them (bus 0), gives
  * each one I/O space and records it as a host port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ecam_base` | `uint64_t` | [in] The physical address of the configuration space (0: no PCI). |
- * | `ecam_size` | `uint64_t` | [in] Its size. |
+ * @table
+ * @row{ecam_base, uint64_t, [in] The physical address of the configuration
+ *   space (0: no PCI).}
+ * @row{ecam_size, uint64_t, [in] Its size.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `uint32_t` | The port number n of COMn |
- * | `slot` | `uint32_t` | The slot of COMn |
- * | `id` | `uint32_t` | The device and vendor ID in the slot |
- * | `io` | `uint32_t` | The I/O address given to the port |
- * | `command` | `uint32_t` | The command register |
+ * @table
+ * @row{port, uint32_t, The port number n of COMn}
+ * @row{slot, uint32_t, The slot of COMn}
+ * @row{id, uint32_t, The device and vendor ID in the slot}
+ * @row{io, uint32_t, The I/O address given to the port}
+ * @row{command, uint32_t, The command register}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}: `pci_find_serial_ports()` shall
+ * - @hlrid{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}: @p pci_find_serial_ports() shall
  *   find the serial ports COM3 to COM16 as PCI 16550 devices of bus 0 in slot
- *   `0x10` plus the port number minus 3, give each one I/O space and record it
- *   as a port of the host.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
- *   - \llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_02}
- *   - \llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_03}
+ *   @p{0x10} plus the port number minus 3, give each one I/O space and record
+ *   it as a port of the host.
+ *   @traced_from{SRQ_HV_CON_006}
+ *   @traces_to{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_01,
+ *     LLRQ_PCI_PCI_FIND_SERIAL_PORTS_02, LLRQ_PCI_PCI_FIND_SERIAL_PORTS_03}
  *
  * @llr
- * - \llrid{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}: If `ecam_base` is 0, or
- *   `ecam_size` is less than `SLOTS` shifted left by `SLOT_SHIFT`,
- *   `pci_find_serial_ports()` shall return without reading or writing a
+ * - @llrid{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}: If @p ecam_base is 0, or
+ *   @p ecam_size is less than @p{SLOTS} shifted left by @p{SLOT_SHIFT},
+ *   @p pci_find_serial_ports() shall return without reading or writing a
  *   register.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
- * - \llrid{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_02}: If `ecam_base` is not 0 and
- *   `ecam_size` is not less than `SLOTS` shifted left by `SLOT_SHIFT`,
- *   `pci_find_serial_ports()` shall read with `config_read()`, for each port
- *   from `FIRST_PORT` to `HV_NB_PORTS`, the register `PCI_ID` of the slot
- *   `FIRST_SLOT` plus the port minus `FIRST_PORT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
- * - \llrid{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_03}: If and only if the ID read for a
- *   port is `PCI_DEVICE_SERIAL` shifted left by 16 plus `PCI_VENDOR_REDHAT`,
- *   `pci_find_serial_ports()` shall write to the slot with `config_write()` the
- *   I/O address `IO_BASE` plus `IO_STEP` times the port minus `FIRST_PORT` in
- *   `PCI_BAR0`, then the low 16 bits read from `PCI_COMMAND` with
- *   `PCI_COMMAND_IO` set in `PCI_COMMAND`, and call `hv_uart_add()` once with
- *   the port, `HV_HOST_PCI_IO` plus the I/O address and false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
+ *   @traced_from{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
+ * - @llrid{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_02}: If @p ecam_base is not 0 and
+ *   @p ecam_size is not less than @p{SLOTS} shifted left by @p{SLOT_SHIFT},
+ *   @p pci_find_serial_ports() shall read with @p config_read(), for each port
+ *   from @p{FIRST_PORT} to @p{HV_NB_PORTS}, the register @p{PCI_ID} of the slot
+ *   @p{FIRST_SLOT} plus the port minus @p{FIRST_PORT}.
+ *   @traced_from{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
+ * - @llrid{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_03}: If and only if the ID read for a
+ *   port is @p{PCI_DEVICE_SERIAL} shifted left by 16 plus
+ *   @p{PCI_VENDOR_REDHAT}, @p pci_find_serial_ports() shall write to the slot
+ *   with @p config_write() the I/O address @p{IO_BASE} plus @p{IO_STEP} times
+ *   the port minus @p{FIRST_PORT} in @p{PCI_BAR0}, then the low 16 bits read
+ *   from @p{PCI_COMMAND} with @p{PCI_COMMAND_IO} set in @p{PCI_COMMAND}, and
+ *   call @p hv_uart_add() once with the port, @p{HV_HOST_PCI_IO} plus the I/O
+ *   address and false.
+ *   @traced_from{HLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
  *
  * @design
- * 1. If `ecam_base` is equal to `0U` or `ecam_size` is less than
- *    `((uint64_t) SLOTS << SLOT_SHIFT)`:
- *    \llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
+ * 1. If @p ecam_base is equal to @p{0U} or @p ecam_size is less than
+ *    @p{((uint64_t) SLOTS << SLOT_SHIFT)}:
+ *    @llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_01}
  *    1. Return.
- * 2. Set `port` to `FIRST_PORT`; then while `port` is less than or equal to
- *    `HV_NB_PORTS`, repeat (after each pass: increment `port`):
- *    \llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_02}
- *    1. Set `slot` to `FIRST_SLOT + (port - FIRST_PORT)`.
- *    2. Call `config_read()` with the arguments `ecam_base`, `slot` and
- *       `PCI_ID`, and store the result in `id`.
- *    3. If `id` is equal to
- *       `(((uint32_t) PCI_DEVICE_SERIAL << 16) | PCI_VENDOR_REDHAT)`:
- *       \llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_03}
- *       1. Set `io` to `IO_BASE + (IO_STEP * (port - FIRST_PORT))`.
- *       2. Call `config_read()` with the arguments `ecam_base`, `slot` and
- *          `PCI_COMMAND`, and store the result in `command`.
- *       3. Call `config_write()` with the arguments `ecam_base`, `slot`,
- *          `PCI_BAR0` and `io`.
- *       4. Call `config_write()` with the arguments `ecam_base`, `slot`,
- *          `PCI_COMMAND` and `(command & 0xFFFFU) | PCI_COMMAND_IO`.
- *       5. Call `hv_uart_add()` with the arguments `(uint16_t) port`,
- *          `HV_HOST_PCI_IO + io` and `false`.
+ * 2. Set @p port to @p{FIRST_PORT}; then while @p port is less than or equal to
+ *    @p{HV_NB_PORTS}, repeat (after each pass: increment @p port):
+ *    @llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_02}
+ *    1. Set @p slot to @p{FIRST_SLOT + (port - FIRST_PORT)}.
+ *    2. Call @p config_read() with the arguments @p ecam_base, @p slot and
+ *       @p{PCI_ID}, and store the result in @p id.
+ *    3. If @p id is equal to
+ *       @p{(((uint32_t) PCI_DEVICE_SERIAL << 16) | PCI_VENDOR_REDHAT)}:
+ *       @llrref{LLRQ_PCI_PCI_FIND_SERIAL_PORTS_03}
+ *       1. Set @p io to @p{IO_BASE + (IO_STEP * (port - FIRST_PORT))}.
+ *       2. Call @p config_read() with the arguments @p ecam_base, @p slot and
+ *          @p{PCI_COMMAND}, and store the result in @p command.
+ *       3. Call @p config_write() with the arguments @p ecam_base, @p slot,
+ *          @p{PCI_BAR0} and @p io.
+ *       4. Call @p config_write() with the arguments @p ecam_base, @p slot,
+ *          @p{PCI_COMMAND} and @p{(command & 0xFFFFU) | PCI_COMMAND_IO}.
+ *       5. Call @p hv_uart_add() with the arguments @p{(uint16_t) port},
+ *          @p{HV_HOST_PCI_IO + io} and @p false.
  *
  * @calls
- * - `config_read()`
- * - `config_write()`
- * - `hv_uart_add()`
+ * - config_read()
+ * - config_write()
+ * - hv_uart_add()
  */
 void pci_find_serial_ports(uint64_t ecam_base, uint64_t ecam_size)
 {

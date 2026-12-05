@@ -29,6 +29,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef POK_THREAD_INTERNAL_H
@@ -62,7 +66,7 @@
  * 
  * Should be executed with local preemption disabled.
  */
-/** \cond */
+/** @prototypes */
 pok_bool_t thread_create(pok_thread_t* t);
 
 
@@ -103,7 +107,7 @@ void thread_wait(pok_thread_t* t);
  * Should be called with local preemption disabled.
  */
 void thread_wait_timed(pok_thread_t *thread, pok_time_t time);
-/** \endcond */
+/** @endprototypes */
 
 
 /*
@@ -144,7 +148,7 @@ static inline void thread_wait_common(pok_thread_t* t, pok_time_t duration)
  * 
  * May be used as callback.
  */
-/** \cond */
+/** @prototypes */
 void thread_wake_up(pok_thread_t* t);
 
 /* 
@@ -207,5 +211,5 @@ void thread_start(pok_thread_t* t);
  * Called with local preemption disabled.
  */
 void thread_yield(pok_thread_t *t);
-/** \endcond */
+/** @endprototypes */
 #endif /* POK_THREAD_INTERNAL_H */

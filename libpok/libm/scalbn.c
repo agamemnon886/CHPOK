@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -59,70 +64,70 @@ huge   = 1.0e+300,
 tiny   = 1.0e-300;
 
 /**
- * @funcname `scalbn`
+ * @funcname scalbn
  *
  * @description
  * Computes x times 2 raised to the power n (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `n` | `int` | [in] The power of 2. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{n, int, [in] The power of 2.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `huge` | `const double` | A constant of the algorithm |
- * | `tiny` | `const double` | A constant of the algorithm |
- * | `two54` | `const double` | A constant of the algorithm |
- * | `twom54` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{huge, const double, A constant of the algorithm}
+ * @row{tiny, const double, A constant of the algorithm}
+ * @row{two54, const double, A constant of the algorithm}
+ * @row{twom54, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `lx` | `int32_t` | The low word of x |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{lx, int32_t, The low word of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 2. Set `k` to `((uint32_t)hx&0x7ff00000)>>20`.
- * 3. If `k` is equal to `0`:
- *    1. If `(lx|(hx&0x7fffffff))` is equal to `0`:
- *       1. Return `x`.
- *    2. Multiply `x` by `two54`.
- *    3. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- *    4. Set `k` to `(((uint32_t)hx&0x7ff00000)>>20) - 54`.
- *    5. If `n` is less than `-50000`:
- *       1. Return `tiny*x`.
- * 4. If `k` is equal to `0x7ff`:
- *    1. Return `x+x`.
- * 5. Set `k` to `k+n`.
- * 6. If `k` is greater than `0x7fe`:
- *    1. Return `huge*copysign(huge,x)`.
- * 7. If `k` is greater than `0`:
- *    1. Use the macro `SET_HIGH_WORD()` with the arguments `x` and
- *       `(hx&0x800fffff)|(k<<20)`.
- *    2. Return `x`.
- * 8. If `k` is less than or equal to `-54`:
- *    1. If `n` is greater than `50000`:
- *       1. Return `huge*copysign(huge,x)`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 2. Set @p k to @p{((uint32_t)hx&0x7ff00000)>>20}.
+ * 3. If @p k is equal to @p 0:
+ *    1. If @p{(lx|(hx&0x7fffffff))} is equal to @p 0:
+ *       1. Return @p x.
+ *    2. Multiply @p x by @p two54.
+ *    3. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ *    4. Set @p k to @p{(((uint32_t)hx&0x7ff00000)>>20) - 54}.
+ *    5. If @p n is less than @p -50000:
+ *       1. Return @p{tiny*x}.
+ * 4. If @p k is equal to @p{0x7ff}:
+ *    1. Return @p{x+x}.
+ * 5. Set @p k to @p{k+n}.
+ * 6. If @p k is greater than @p{0x7fe}:
+ *    1. Return @p{huge*copysign(huge,x)}.
+ * 7. If @p k is greater than @p 0:
+ *    1. Use the macro @p SET_HIGH_WORD() with the arguments @p x and
+ *       @p{(hx&0x800fffff)|(k<<20)}.
+ *    2. Return @p x.
+ * 8. If @p k is less than or equal to @p -54:
+ *    1. If @p n is greater than @p 50000:
+ *       1. Return @p{huge*copysign(huge,x)}.
  *    2. Otherwise:
- *       1. Return `tiny*copysign(tiny,x)`.
- * 9. Add `54` to `k`.
- * 10. Use the macro `SET_HIGH_WORD()` with the arguments `x` and
- *     `(hx&0x800fffff)|(k<<20)`.
- * 11. Return `x*twom54`.
+ *       1. Return @p{tiny*copysign(tiny,x)}.
+ * 9. Add @p 54 to @p k.
+ * 10. Use the macro @p SET_HIGH_WORD() with the arguments @p x and
+ *     @p{(hx&0x800fffff)|(k<<20)}.
+ * 11. Return @p{x*twom54}.
  *
  * @calls
- * - `copysign()`
+ * - copysign()
  */
 double
 scalbn(double x, int n)

@@ -48,6 +48,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -59,17 +65,17 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `uart_out`
+ * @funcname uart_out
  *
  * @description
  * Writes a register of a 16550 UART.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `uint16_t` | [in] The UART's I/O base address. |
- * | `reg` | `uint16_t` | [in] The register offset. |
- * | `value` | `uint8_t` | [in] The value. |
+ * @table
+ * @row{port, uint16_t, [in] The UART's I/O base address.}
+ * @row{reg, uint16_t, [in] The register offset.}
+ * @row{value, uint8_t, [in] The value.}
+ * @endtable
  *
  * @globals
  * None.
@@ -78,26 +84,22 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_UART_UART_OUT_01}: `uart_out()` shall write a register of a
+ * - @hlrid{HLRQ_UART_UART_OUT_01}: @p uart_out() shall write a register of a
  *   16550 UART.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_UART_UART_OUT_01}
+ *   @traced_from{SRQ_HV_CON_001}
+ *   @traces_to{LLRQ_UART_UART_OUT_01}
  *
  * @llr
- * - \llrid{LLRQ_UART_UART_OUT_01}: `uart_out()` shall call `x86_outb()` once
- *   with `port` plus `reg`, truncated to 16 bits, and `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_UART_UART_OUT_01}
+ * - @llrid{LLRQ_UART_UART_OUT_01}: @p uart_out() shall call @p x86_outb() once
+ *   with @p port plus @p reg, truncated to 16 bits, and @p value.
+ *   @traced_from{HLRQ_UART_UART_OUT_01}
  *
  * @design
- * 1. Call `x86_outb()` with the arguments `(uint16_t) (port + reg)` and
- *    `value`. \llrref{LLRQ_UART_UART_OUT_01}
+ * 1. Call @p x86_outb() with the arguments @p{(uint16_t) (port + reg)} and
+ *    @p value. @llrref{LLRQ_UART_UART_OUT_01}
  *
  * @calls
- * - `x86_outb()`
+ * - x86_outb()
  */
 static void uart_out(uint16_t port, uint16_t reg, uint8_t value)
 {
@@ -105,16 +107,16 @@ static void uart_out(uint16_t port, uint16_t reg, uint8_t value)
 }
 
 /**
- * @funcname `uart_init`
+ * @funcname uart_init
  *
  * @description
  * Sets up a 16550 UART for the hypervisor console: 38400 baud, 8 data bits,
  * no parity, one stop bit, FIFOs on, no interrupts.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `uint16_t` | [in] The UART's I/O base address. |
+ * @table
+ * @row{port, uint16_t, [in] The UART's I/O base address.}
+ * @endtable
  *
  * @globals
  * None.
@@ -123,41 +125,38 @@ static void uart_out(uint16_t port, uint16_t reg, uint8_t value)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_UART_X86_64_UART_INIT_01}: `uart_init()` shall set up a 16550
+ * - @hlrid{HLRQ_UART_X86_64_UART_INIT_01}: @p uart_init() shall set up a 16550
  *   UART for the console of the hypervisor: 38400 baud, 8 data bits, no parity,
  *   one stop bit, FIFOs on, no interrupts.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ *   @traced_from{SRQ_HV_CON_001}
+ *   @traces_to{LLRQ_UART_X86_64_UART_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_UART_X86_64_UART_INIT_01}: `uart_init()` shall write to the
- *   UART at `port` with `uart_out()`, in this order: `0x00` to `UART_IER`,
- *   `0x80` to `UART_LCR`, `0x03` to `UART_DLL`, `0x00` to `UART_DLM`, `0x03` to
- *   `UART_LCR`, `0xC7` to `UART_FCR` and `0x03` to `UART_MCR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_UART_X86_64_UART_INIT_01}
+ * - @llrid{LLRQ_UART_X86_64_UART_INIT_01}: @p uart_init() shall write to the
+ *   UART at @p port with @p uart_out(), in this order: @p{0x00} to
+ *   @p{UART_IER}, @p{0x80} to @p{UART_LCR}, @p{0x03} to @p{UART_DLL}, @p{0x00}
+ *   to @p{UART_DLM}, @p{0x03} to @p{UART_LCR}, @p{0xC7} to @p{UART_FCR} and
+ *   @p{0x03} to @p{UART_MCR}.
+ *   @traced_from{HLRQ_UART_X86_64_UART_INIT_01}
  *
  * @design
- * 1. Call `uart_out()` with the arguments `port`, `UART_IER` and `0x00U`.
- *    \llrref{LLRQ_UART_X86_64_UART_INIT_01}
- * 2. Call `uart_out()` with the arguments `port`, `UART_LCR` and `0x80U`.
- *    \llrref{LLRQ_UART_X86_64_UART_INIT_01}
- * 3. Call `uart_out()` with the arguments `port`, `UART_DLL` and `0x03U`.
- *    \llrref{LLRQ_UART_X86_64_UART_INIT_01}
- * 4. Call `uart_out()` with the arguments `port`, `UART_DLM` and `0x00U`.
- *    \llrref{LLRQ_UART_X86_64_UART_INIT_01}
- * 5. Call `uart_out()` with the arguments `port`, `UART_LCR` and `0x03U`.
- *    \llrref{LLRQ_UART_X86_64_UART_INIT_01}
- * 6. Call `uart_out()` with the arguments `port`, `UART_FCR` and `0xC7U`.
- *    \llrref{LLRQ_UART_X86_64_UART_INIT_01}
- * 7. Call `uart_out()` with the arguments `port`, `UART_MCR` and `0x03U`.
- *    \llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ * 1. Call @p uart_out() with the arguments @p port, @p{UART_IER} and @p{0x00U}.
+ *    @llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ * 2. Call @p uart_out() with the arguments @p port, @p{UART_LCR} and @p{0x80U}.
+ *    @llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ * 3. Call @p uart_out() with the arguments @p port, @p{UART_DLL} and @p{0x03U}.
+ *    @llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ * 4. Call @p uart_out() with the arguments @p port, @p{UART_DLM} and @p{0x00U}.
+ *    @llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ * 5. Call @p uart_out() with the arguments @p port, @p{UART_LCR} and @p{0x03U}.
+ *    @llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ * 6. Call @p uart_out() with the arguments @p port, @p{UART_FCR} and @p{0xC7U}.
+ *    @llrref{LLRQ_UART_X86_64_UART_INIT_01}
+ * 7. Call @p uart_out() with the arguments @p port, @p{UART_MCR} and @p{0x03U}.
+ *    @llrref{LLRQ_UART_X86_64_UART_INIT_01}
  *
  * @calls
- * - `uart_out()`
+ * - uart_out()
  */
 void uart_init(uint16_t port)
 {
@@ -171,16 +170,16 @@ void uart_init(uint16_t port)
 }
 
 /**
- * @funcname `uart_putc`
+ * @funcname uart_putc
  *
  * @description
  * Writes a character to a 16550 UART, waiting for room in it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `uint16_t` | [in] The UART's I/O base address. |
- * | `c` | `char` | [in] The character. |
+ * @table
+ * @row{port, uint16_t, [in] The UART's I/O base address.}
+ * @row{c, char, [in] The character.}
+ * @endtable
  *
  * @globals
  * None.
@@ -189,38 +188,32 @@ void uart_init(uint16_t port)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_UART_X86_64_UART_PUTC_01}: `uart_putc()` shall write a
+ * - @hlrid{HLRQ_UART_X86_64_UART_PUTC_01}: @p uart_putc() shall write a
  *   character to a 16550 UART, waiting for room.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_UART_X86_64_UART_PUTC_01}
- *   - \llrref{LLRQ_UART_X86_64_UART_PUTC_02}
+ *   @traced_from{SRQ_HV_CON_001}
+ *   @traces_to{LLRQ_UART_X86_64_UART_PUTC_01, LLRQ_UART_X86_64_UART_PUTC_02}
  *
  * @llr
- * - \llrid{LLRQ_UART_X86_64_UART_PUTC_01}: `uart_putc()` shall call
- *   `x86_pause()` while `UART_LSR_THRE` is 0 in the byte that `x86_inb()` reads
- *   from `port` plus `UART_LSR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_UART_X86_64_UART_PUTC_01}
- * - \llrid{LLRQ_UART_X86_64_UART_PUTC_02}: When `UART_LSR_THRE` is set,
- *   `uart_putc()` shall call `uart_out()` once with `port`, `UART_THR` and the
- *   character `c`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_UART_X86_64_UART_PUTC_01}
+ * - @llrid{LLRQ_UART_X86_64_UART_PUTC_01}: @p uart_putc() shall call
+ *   @p x86_pause() while @p{UART_LSR_THRE} is 0 in the byte that @p x86_inb()
+ *   reads from @p port plus @p{UART_LSR}.
+ *   @traced_from{HLRQ_UART_X86_64_UART_PUTC_01}
+ * - @llrid{LLRQ_UART_X86_64_UART_PUTC_02}: When @p{UART_LSR_THRE} is set,
+ *   @p uart_putc() shall call @p uart_out() once with @p port, @p{UART_THR} and
+ *   the character @p c.
+ *   @traced_from{HLRQ_UART_X86_64_UART_PUTC_01}
  *
  * @design
- * 1. While `(x86_inb((uint16_t) (port + UART_LSR)) & UART_LSR_THRE)` is equal
- *    to `0U`: \llrref{LLRQ_UART_X86_64_UART_PUTC_01}
- *    1. Call `x86_pause()`.
- * 2. Call `uart_out()` with the arguments `port`, `UART_THR` and `(uint8_t) c`.
- *    \llrref{LLRQ_UART_X86_64_UART_PUTC_02}
+ * 1. While @p{(x86_inb((uint16_t) (port + UART_LSR)) & UART_LSR_THRE)} is equal
+ *    to @p{0U}: @llrref{LLRQ_UART_X86_64_UART_PUTC_01}
+ *    1. Call @p x86_pause().
+ * 2. Call @p uart_out() with the arguments @p port, @p{UART_THR} and
+ *    @p{(uint8_t) c}. @llrref{LLRQ_UART_X86_64_UART_PUTC_02}
  *
  * @calls
- * - `x86_inb()`
- * - `x86_pause()`
- * - `uart_out()`
+ * - x86_inb()
+ * - x86_pause()
+ * - uart_out()
  */
 void uart_putc(uint16_t port, char c)
 {
@@ -231,15 +224,15 @@ void uart_putc(uint16_t port, char c)
 }
 
 /**
- * @funcname `hv_port_name`
+ * @funcname hv_port_name
  *
  * @description
  * Returns the name of a host serial port, for the messages.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `uint16_t` | [in] The port's I/O base address, or HV_PORT_NONE. |
+ * @table
+ * @row{port, uint16_t, [in] The port's I/O base address, or HV_PORT_NONE.}
+ * @endtable
  *
  * @return "COM1" to "COM4", or "none".
  *
@@ -247,61 +240,52 @@ void uart_putc(uint16_t port, char c)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `name` | `const char *` | The name |
+ * @table
+ * @row{name, const char *, The name}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_UART_X86_64_HV_PORT_NAME_01}: If `port` is the host serial port
- *   COM1, COM2, COM3 or COM4, `hv_port_name()` shall return its name for the
- *   messages: `"COM1"`, `"COM2"`, `"COM3"` or `"COM4"`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_006}
- *   - \srqref{SRQ_HV_CFG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
- * - \hlrid{HLRQ_UART_X86_64_HV_PORT_NAME_02}: If `port` is no host serial port,
- *   `hv_port_name()` shall return `"none"`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_BOOT_006}
- *   - \srqref{SRQ_HV_CFG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_02}
+ * - @hlrid{HLRQ_UART_X86_64_HV_PORT_NAME_01}: If @p port is the host serial
+ *   port COM1, COM2, COM3 or COM4, @p hv_port_name() shall return its name for
+ *   the messages: @p{"COM1"}, @p{"COM2"}, @p{"COM3"} or @p{"COM4"}.
+ *   @traced_from{SRQ_HV_BOOT_006, SRQ_HV_CFG_004}
+ *   @traces_to{LLRQ_UART_X86_64_HV_PORT_NAME_01}
+ * - @hlrid{HLRQ_UART_X86_64_HV_PORT_NAME_02}: If @p port is no host serial
+ *   port, @p hv_port_name() shall return @p{"none"}.
+ *   @traced_from{SRQ_HV_BOOT_006, SRQ_HV_CFG_004}
+ *   @traces_to{LLRQ_UART_X86_64_HV_PORT_NAME_02}
  *
  * @llr
- * - \llrid{LLRQ_UART_X86_64_HV_PORT_NAME_01}: If `port` is `HV_PORT_COM1`,
- *   `HV_PORT_COM2`, `HV_PORT_COM3` or `HV_PORT_COM4`, `hv_port_name()` shall
- *   return `"COM1"`, `"COM2"`, `"COM3"` or `"COM4"`, in this order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_UART_X86_64_HV_PORT_NAME_01}
- * - \llrid{LLRQ_UART_X86_64_HV_PORT_NAME_02}: If `port` is none of
- *   `HV_PORT_COM1`, `HV_PORT_COM2`, `HV_PORT_COM3` and `HV_PORT_COM4`,
- *   `hv_port_name()` shall return `"none"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_UART_X86_64_HV_PORT_NAME_02}
+ * - @llrid{LLRQ_UART_X86_64_HV_PORT_NAME_01}: If @p port is @p{HV_PORT_COM1},
+ *   @p{HV_PORT_COM2}, @p{HV_PORT_COM3} or @p{HV_PORT_COM4}, @p hv_port_name()
+ *   shall return @p{"COM1"}, @p{"COM2"}, @p{"COM3"} or @p{"COM4"}, in this
+ *   order.
+ *   @traced_from{HLRQ_UART_X86_64_HV_PORT_NAME_01}
+ * - @llrid{LLRQ_UART_X86_64_HV_PORT_NAME_02}: If @p port is none of
+ *   @p{HV_PORT_COM1}, @p{HV_PORT_COM2}, @p{HV_PORT_COM3} and @p{HV_PORT_COM4},
+ *   @p hv_port_name() shall return @p{"none"}.
+ *   @traced_from{HLRQ_UART_X86_64_HV_PORT_NAME_02}
  *
  * @design
- * 1. Depending on `port`: \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01},
- *    \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_02}
- *    1. Case `HV_PORT_COM1`: \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
- *       1. Set `name` to `"COM1"`.
+ * 1. Depending on @p{port}: @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01},
+ *    @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_02}
+ *    1. Case @p{HV_PORT_COM1}: @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
+ *       1. Set @p name to @p{"COM1"}.
  *       2. Leave the switch.
- *    2. Case `HV_PORT_COM2`: \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
- *       1. Set `name` to `"COM2"`.
+ *    2. Case @p{HV_PORT_COM2}: @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
+ *       1. Set @p name to @p{"COM2"}.
  *       2. Leave the switch.
- *    3. Case `HV_PORT_COM3`: \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
- *       1. Set `name` to `"COM3"`.
+ *    3. Case @p{HV_PORT_COM3}: @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
+ *       1. Set @p name to @p{"COM3"}.
  *       2. Leave the switch.
- *    4. Case `HV_PORT_COM4`: \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
- *       1. Set `name` to `"COM4"`.
+ *    4. Case @p{HV_PORT_COM4}: @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01}
+ *       1. Set @p name to @p{"COM4"}.
  *       2. Leave the switch.
- *    5. Otherwise (default): \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_02}
- *       1. Set `name` to `"none"`.
+ *    5. Otherwise (default): @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_02}
+ *       1. Set @p name to @p{"none"}.
  *       2. Leave the switch.
- * 2. Return `name`. \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01},
- *    \llrref{LLRQ_UART_X86_64_HV_PORT_NAME_02}
+ * 2. Return @p name. @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_01},
+ *    @llrref{LLRQ_UART_X86_64_HV_PORT_NAME_02}
  *
  * @calls
  * None.

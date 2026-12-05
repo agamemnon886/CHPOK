@@ -26,6 +26,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros of virtio_network.c are
  * here; the callback has the type virtio_packet_received_fn_t; the types are
  * typedefs without a tag, documented with the macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef VIRTIO_NETWORK_DEVICE_H
@@ -39,7 +45,7 @@
 
 
 /**
- * @macroname `POK_MAX_RECEIVE_BUFFERS`
+ * @macroname POK_MAX_RECEIVE_BUFFERS
  *
  * @description
  * The number of receive buffers of a virtio network device.
@@ -47,7 +53,7 @@
 #define POK_MAX_RECEIVE_BUFFERS 100
 
 /**
- * @macroname `MAX_PACKET_SIZE`
+ * @macroname MAX_PACKET_SIZE
  *
  * @description
  * The maximum size of a frame, in bytes.
@@ -55,7 +61,7 @@
 #define MAX_PACKET_SIZE 1500U
 
 /**
- * @typename `receive_buffer_t`
+ * @typename receive_buffer_t
  *
  * @description
  * A buffer for a received frame, with the virtio header the device writes
@@ -67,7 +73,7 @@ typedef struct {
 } __attribute__((packed)) receive_buffer_t;
 
 /**
- * @typename `send_buffer_t`
+ * @typename send_buffer_t
  *
  * @description
  * A buffer for a frame being sent.
@@ -77,7 +83,7 @@ typedef struct {
 } __attribute__((packed)) send_buffer_t;
 
 /**
- * @typename `virtio_packet_received_fn_t`
+ * @typename virtio_packet_received_fn_t
  *
  * @description
  * Gets a frame received by the device: the frame and its size.
@@ -86,7 +92,7 @@ typedef void (*virtio_packet_received_fn_t)(const char *frame,
     size_t size);
 
 /**
- * @typename `virtio_network_device_t`
+ * @typename virtio_network_device_t
  *
  * @description
  * A virtio network device: its PCI device, its queues and its buffers.
@@ -116,7 +122,7 @@ typedef struct {
 } virtio_network_device_t;
 
 /**
- * @macroname `VIRTIO_PCI_VENDORID`
+ * @macroname VIRTIO_PCI_VENDORID
  *
  * @description
  * The PCI vendor ID of the virtio devices.
@@ -124,7 +130,7 @@ typedef struct {
 #define VIRTIO_PCI_VENDORID 0x1AF4
 
 /**
- * @macroname `VIRTIO_NETWORK_RX_VIRTQUEUE`
+ * @macroname VIRTIO_NETWORK_RX_VIRTQUEUE
  *
  * @description
  * The index of the receive queue of a virtio network device.
@@ -132,7 +138,7 @@ typedef struct {
 #define VIRTIO_NETWORK_RX_VIRTQUEUE 0
 
 /**
- * @macroname `VIRTIO_NETWORK_TX_VIRTQUEUE`
+ * @macroname VIRTIO_NETWORK_TX_VIRTQUEUE
  *
  * @description
  * The index of the transmit queue of a virtio network device.
@@ -140,17 +146,16 @@ typedef struct {
 #define VIRTIO_NETWORK_TX_VIRTQUEUE 1
 
 /**
- * @macroname `PRINTF`
+ * @macroname PRINTF
  *
  * @description
  * Prints a message of the virtio network component: printf() with the prefix
  * "VIRTIO_NET_DEV: ", its result discarded.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `fmt` | The format (a string literal). |
- * | `...` | Its arguments. |
+ * @params_macro
+ * @row{fmt, @d{The format (a string literal).}}
+ * @row{..., @d{Its arguments.}}
+ * @endtable
  */
 #define PRINTF(fmt, ...) (void) printf("VIRTIO_NET_DEV: " fmt, ##__VA_ARGS__)
 

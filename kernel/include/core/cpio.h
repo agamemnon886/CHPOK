@@ -27,6 +27,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * cpio_format_e (was cpio_format_t); the Doxygen comment of the file is removed
  * (header files are not documented).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +43,7 @@
 #include <stdint.h>
 
 /**
- * @typename `cpio_format_e`
+ * @typename cpio_format_e
  *
  * @description
  * The format of a cpio archive.
@@ -54,7 +60,7 @@ typedef enum {
 } cpio_format_e;
 
 /**
- * @typename `cpio_bin_header_t`
+ * @typename cpio_bin_header_t
  *
  * @description
  * The header of a member of a cpio archive in the binary format (old binary
@@ -75,7 +81,7 @@ typedef struct {
 } cpio_bin_header_t;
 
 /**
- * @typename `cpio_file_t`
+ * @typename cpio_file_t
  *
  * @description
  * A cpio archive being read: its format, its address and the current member.
@@ -109,13 +115,13 @@ typedef struct cpio_file {
   int32_t         (*next_header)(struct cpio_file *cpio);
 } cpio_file_t;
 
-/** \cond */
+/** @prototypes */
 int32_t cpio_open (cpio_file_t *cpio, void *file);
 char  *cpio_get_filename(cpio_file_t *cpio);
 int32_t cpio_next_file(cpio_file_t *cpio);
 void  *cpio_get_fileaddr(cpio_file_t *cpio);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_KERNEL_CPIO_H */
 

@@ -36,6 +36,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-11: in @design, each string
  * literal of the "WRONG CONFIG" message is a code span of its own; the
  * parameters' directions come from the interface (args_dir).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname and
+ * @calls.
  */
 
 /**
@@ -56,7 +61,7 @@
 
 
 /**
- * @funcname `ARINC_SENDER_call_portA_send`
+ * @funcname ARINC_SENDER_call_portA_send
  *
  * @description
  * Calls the send operation of the component linked to the out
@@ -64,12 +69,12 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_SENDER *` | [in] The component. |
- * | `arg1` | `char *` | [in,out] Argument 1 of send. |
- * | `arg2` | `size_t` | [in] Argument 2 of send. |
- * | `arg3` | `size_t` | [in] Argument 3 of send. |
+ * @table
+ * @row{self, ARINC_SENDER *, [in] The component.}
+ * @row{arg1, char *, [in,out] Argument 1 of send.}
+ * @row{arg2, size_t, [in] Argument 2 of send.}
+ * @row{arg3, size_t, [in] Argument 3 of send.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -84,18 +89,18 @@
  * @llr
  *
  * @design
- * 1. If `self->out.portA.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port portA of component "`
- *       `"ARINC_SENDER was not initialized\n"`.
- * 2. Call the function `self->out.portA.ops->send` with the arguments
- *    `self->out.portA.owner`,
- *    `arg1`,
- *    `arg2` and
- *    `arg3`, and return its result.
+ * 1. If @p{self->out.portA.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port portA of component "}
+ *       @p{"ARINC_SENDER was not initialized\n"}.
+ * 2. Call the function @p{self->out.portA.ops->send} with the arguments
+ *    @p{self->out.portA.owner},
+ *    @p{arg1},
+ *    @p{arg2} and
+ *    @p{arg3}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.portA.ops->send()` (indirect)
  */
       ret_e ARINC_SENDER_call_portA_send(ARINC_SENDER *self, char * arg1, size_t arg2, size_t arg3)
@@ -108,7 +113,7 @@
          return self->out.portA.ops->send(self->out.portA.owner, arg1, arg2, arg3);
       }
 /**
- * @funcname `ARINC_SENDER_call_portA_flush`
+ * @funcname ARINC_SENDER_call_portA_flush
  *
  * @description
  * Calls the flush operation of the component linked to the out
@@ -116,9 +121,9 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_SENDER *` | [in] The component. |
+ * @table
+ * @row{self, ARINC_SENDER *, [in] The component.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -133,15 +138,15 @@
  * @llr
  *
  * @design
- * 1. If `self->out.portA.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port portA of component "`
- *       `"ARINC_SENDER was not initialized\n"`.
- * 2. Call the function `self->out.portA.ops->flush` with the argument
- *    `self->out.portA.owner`, and return its result.
+ * 1. If @p{self->out.portA.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port portA of component "}
+ *       @p{"ARINC_SENDER was not initialized\n"}.
+ * 2. Call the function @p{self->out.portA.ops->flush} with the argument
+ *    @p{self->out.portA.owner}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.portA.ops->flush()` (indirect)
  */
       ret_e ARINC_SENDER_call_portA_flush(ARINC_SENDER *self)
@@ -156,7 +161,7 @@
 
 
 /**
- * @funcname `__ARINC_SENDER_init__`
+ * @funcname __ARINC_SENDER_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
@@ -164,9 +169,9 @@
  * function arinc_sender_init().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_SENDER *` | [in,out] The component. |
+ * @table
+ * @row{self, ARINC_SENDER *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -179,10 +184,10 @@
  * @llr
  *
  * @design
- * 1. Call `arinc_sender_init()` with the argument `self`.
+ * 1. Call @p arinc_sender_init() with the argument @p self.
  *
  * @calls
- * - `arinc_sender_init()`
+ * - arinc_sender_init()
  */
 void __ARINC_SENDER_init__(ARINC_SENDER *self)
 {
@@ -191,7 +196,7 @@ void __ARINC_SENDER_init__(ARINC_SENDER *self)
 }
 
 /**
- * @funcname `__ARINC_SENDER_activity__`
+ * @funcname __ARINC_SENDER_activity__
  *
  * @description
  * One step of the component's activity (called in the loop of the glue
@@ -199,9 +204,9 @@ void __ARINC_SENDER_init__(ARINC_SENDER *self)
  * arinc_sender_activity().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_SENDER *` | [in,out] The component. |
+ * @table
+ * @row{self, ARINC_SENDER *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -214,10 +219,10 @@ void __ARINC_SENDER_init__(ARINC_SENDER *self)
  * @llr
  *
  * @design
- * 1. Call `arinc_sender_activity()` with the argument `self`.
+ * 1. Call @p arinc_sender_activity() with the argument @p self.
  *
  * @calls
- * - `arinc_sender_activity()`
+ * - arinc_sender_activity()
  */
 void __ARINC_SENDER_activity__(ARINC_SENDER *self)
 {

@@ -35,6 +35,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/include/arch/deployment.h (the CPU support packages are in
  * kernel/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /* Definitions which are used in deployment.c */
@@ -49,7 +55,7 @@
  * Description of one user space.
  */
 /**
- * @typename `ja_arm64_space_t`
+ * @typename ja_arm64_space_t
  *
  * @description
  * Description of one user space (one for each partition with memory, in

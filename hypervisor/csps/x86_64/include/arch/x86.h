@@ -38,6 +38,12 @@
  * hypervisor/arch/x86_64/include/arch/x86.h (the code of the processor
  * architecture is in hypervisor/csps). MSR_EFER and the I/O port functions are
  * in include/csps/x86_64/cpu (regs.h, io.h), shared with the kernel.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -56,7 +62,7 @@
 #include <cpu/io.h>
 
 /**
- * @macroname `X86_RFLAGS_IF`
+ * @macroname X86_RFLAGS_IF
  *
  * @description
  * The interrupt flag of RFLAGS.
@@ -64,7 +70,7 @@
 #define X86_RFLAGS_IF   (1UL << 9)
 
 /**
- * @macroname `X86_CR0_PE`
+ * @macroname X86_CR0_PE
  *
  * @description
  * The protected mode enable bit of CR0.
@@ -72,7 +78,7 @@
 #define X86_CR0_PE      (1UL << 0)
 
 /**
- * @macroname `X86_CR0_ET`
+ * @macroname X86_CR0_ET
  *
  * @description
  * The extension type bit of CR0.
@@ -80,7 +86,7 @@
 #define X86_CR0_ET      (1UL << 4)
 
 /**
- * @macroname `MSR_TSC`
+ * @macroname MSR_TSC
  *
  * @description
  * The number of the time stamp counter MSR.
@@ -88,7 +94,7 @@
 #define MSR_TSC                 0x00000010U
 
 /**
- * @macroname `MSR_APIC_BASE`
+ * @macroname MSR_APIC_BASE
  *
  * @description
  * The number of the local APIC base address MSR.
@@ -96,7 +102,7 @@
 #define MSR_APIC_BASE           0x0000001BU
 
 /**
- * @macroname `MSR_SYSENTER_CS`
+ * @macroname MSR_SYSENTER_CS
  *
  * @description
  * The number of the SYSENTER code segment MSR.
@@ -104,7 +110,7 @@
 #define MSR_SYSENTER_CS         0x00000174U
 
 /**
- * @macroname `MSR_SYSENTER_ESP`
+ * @macroname MSR_SYSENTER_ESP
  *
  * @description
  * The number of the SYSENTER stack pointer MSR.
@@ -112,7 +118,7 @@
 #define MSR_SYSENTER_ESP        0x00000175U
 
 /**
- * @macroname `MSR_SYSENTER_EIP`
+ * @macroname MSR_SYSENTER_EIP
  *
  * @description
  * The number of the SYSENTER instruction pointer MSR.
@@ -120,7 +126,7 @@
 #define MSR_SYSENTER_EIP        0x00000176U
 
 /**
- * @macroname `MSR_PAT`
+ * @macroname MSR_PAT
  *
  * @description
  * The number of the page attribute table MSR.
@@ -128,7 +134,7 @@
 #define MSR_PAT                 0x00000277U
 
 /**
- * @macroname `MSR_STAR`
+ * @macroname MSR_STAR
  *
  * @description
  * The number of the STAR (SYSCALL segments) MSR.
@@ -136,7 +142,7 @@
 #define MSR_STAR                0xC0000081U
 
 /**
- * @macroname `MSR_LSTAR`
+ * @macroname MSR_LSTAR
  *
  * @description
  * The number of the LSTAR (SYSCALL target) MSR.
@@ -144,7 +150,7 @@
 #define MSR_LSTAR               0xC0000082U
 
 /**
- * @macroname `MSR_CSTAR`
+ * @macroname MSR_CSTAR
  *
  * @description
  * The number of the CSTAR (compatibility SYSCALL target) MSR.
@@ -152,7 +158,7 @@
 #define MSR_CSTAR               0xC0000083U
 
 /**
- * @macroname `MSR_SFMASK`
+ * @macroname MSR_SFMASK
  *
  * @description
  * The number of the SYSCALL flag mask MSR.
@@ -160,7 +166,7 @@
 #define MSR_SFMASK              0xC0000084U
 
 /**
- * @macroname `MSR_FS_BASE`
+ * @macroname MSR_FS_BASE
  *
  * @description
  * The number of the FS segment base MSR.
@@ -168,7 +174,7 @@
 #define MSR_FS_BASE             0xC0000100U
 
 /**
- * @macroname `MSR_GS_BASE`
+ * @macroname MSR_GS_BASE
  *
  * @description
  * The number of the GS segment base MSR.
@@ -176,7 +182,7 @@
 #define MSR_GS_BASE             0xC0000101U
 
 /**
- * @macroname `MSR_KERNEL_GS_BASE`
+ * @macroname MSR_KERNEL_GS_BASE
  *
  * @description
  * The number of the MSR that holds the GS base for SWAPGS.
@@ -184,7 +190,7 @@
 #define MSR_KERNEL_GS_BASE      0xC0000102U
 
 /**
- * @macroname `MSR_VM_CR`
+ * @macroname MSR_VM_CR
  *
  * @description
  * The number of the SVM control MSR.
@@ -192,7 +198,7 @@
 #define MSR_VM_CR               0xC0010114U
 
 /**
- * @macroname `MSR_VM_HSAVE_PA`
+ * @macroname MSR_VM_HSAVE_PA
  *
  * @description
  * The number of the MSR of the physical address of the host save area.
@@ -200,7 +206,7 @@
 #define MSR_VM_HSAVE_PA         0xC0010117U
 
 /**
- * @macroname `EFER_SVME`
+ * @macroname EFER_SVME
  *
  * @description
  * The SVM enable bit of EFER.
@@ -208,7 +214,7 @@
 #define EFER_SVME               (1UL << 12)
 
 /**
- * @macroname `VM_CR_SVMDIS`
+ * @macroname VM_CR_SVMDIS
  *
  * @description
  * The bit of VM_CR that disables SVM.

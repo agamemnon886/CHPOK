@@ -17,6 +17,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
  * Modified by Kirill Brazhnikov, 2026-11-14: Doxygen comments for its macros.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -35,7 +40,7 @@
 
 /**
  * @file
- * `__kernel_tan()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__kernel_tan()} of libpok's math library (fdlibm, from Sun Microsystems).
  */
 #include <config.h>
 #ifdef POK_NEEDS_LIBMATH
@@ -103,7 +108,7 @@ static const double xxx[] = {
  */
 
 /**
- * @macroname `one`
+ * @macroname one
  *
  * @description
  * 1.0 (xxx[13]).
@@ -111,7 +116,7 @@ static const double xxx[] = {
 #define	one	xxx[13]
 
 /**
- * @macroname `pio4`
+ * @macroname pio4
  *
  * @description
  * pi/4 (xxx[14]).
@@ -119,7 +124,7 @@ static const double xxx[] = {
 #define	pio4	xxx[14]
 
 /**
- * @macroname `pio4lo`
+ * @macroname pio4lo
  *
  * @description
  * The low part of pi/4 (xxx[15]).
@@ -127,7 +132,7 @@ static const double xxx[] = {
 #define	pio4lo	xxx[15]
 
 /**
- * @macroname `T`
+ * @macroname T
  *
  * @description
  * The coefficients of the polynomial (xxx, T[0] to T[12]).
@@ -137,102 +142,101 @@ static const double xxx[] = {
 /** @} */
 
 /**
- * @funcname `__kernel_tan`
+ * @funcname __kernel_tan
  *
  * @description
  * The kernel tangent of x + y on [-pi/4, pi/4] (y is the tail of x), or -1/tan
  * if iy is -1.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `y` | `double` | [in] The tail of x. |
- * | `iy` | `int` | [in] 1 for the tangent, -1 for -1/tangent (or 0 if y is 0). |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{y, double, [in] The tail of x.}
+ * @row{iy, int, [in] 1 for the tangent, -1 for -1/tangent (or 0 if y is 0).}
+ * @endtable
  *
  * @return The tangent, or -1/tangent.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `xxx` | `const double[16]` | A constant of the algorithm |
+ * @table
+ * @row{xxx, const double[16], A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `a` | `double` | A temporary of the computation |
- * | `hx` | `int32_t` | The high word of x |
- * | `ix` | `int32_t` | The high word of x without the sign bit |
- * | `low` | `uint32_t` | The low word of x |
- * | `r` | `double` | A temporary of the computation |
- * | `s` | `double` | A temporary of the computation |
- * | `t` | `double` | A temporary of the computation |
- * | `v` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
- * | `z` | `double` | A temporary of the computation |
+ * @table
+ * @row{a, double, A temporary of the computation}
+ * @row{hx, int32_t, The high word of x}
+ * @row{ix, int32_t, The high word of x without the sign bit}
+ * @row{low, uint32_t, The low word of x}
+ * @row{r, double, A temporary of the computation}
+ * @row{s, double, A temporary of the computation}
+ * @row{t, double, A temporary of the computation}
+ * @row{v, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @row{z, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `hx & 0x7fffffff`.
- * 3. If `ix` is less than `0x3e300000`:
- *    1. If `(int) x` is equal to `0`:
- *       1. Use the macro `GET_LOW_WORD()` with the arguments `low` and `x`.
- *       2. If `((ix | low) | (iy + 1))` is equal to `0`:
- *          1. Return `one / fabs(x)`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{hx & 0x7fffffff}.
+ * 3. If @p ix is less than @p{0x3e300000}:
+ *    1. If @p{(int) x} is equal to @p 0:
+ *       1. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p x.
+ *       2. If @p{((ix | low) | (iy + 1))} is equal to @p 0:
+ *          1. Return @p{one / fabs(x)}.
  *       3. Otherwise:
- *          1. If `iy` is equal to `1`:
- *             1. Return `x`.
+ *          1. If @p iy is equal to @p 1:
+ *             1. Return @p x.
  *          2. Otherwise:
- *             1. Set `z` to `w = x + y`.
- *             2. Use the macro `SET_LOW_WORD()` with the arguments `z` and
- *                `0`.
- *             3. Set `v` to `y - (z - x)`.
- *             4. Set `t` to `a = -one / w`.
- *             5. Use the macro `SET_LOW_WORD()` with the arguments `t` and
- *                `0`.
- *             6. Set `s` to `one + t * z`.
- *             7. Return `t + a * (s + t * v)`.
- * 4. If `ix` is greater than or equal to `0x3FE59428`:
- *    1. If `hx` is less than `0`:
- *       1. Set `x` to `-x`.
- *       2. Set `y` to `-y`.
- *    2. Set `z` to `pio4 - x`.
- *    3. Set `w` to `pio4lo - y`.
- *    4. Set `x` to `z + w`.
- *    5. Set `y` to `0.0`.
- * 5. Set `z` to `x * x`.
- * 6. Set `w` to `z * z`.
- * 7. Set `r` to
- *    `T[1] + w * (T[3] + w * (T[5] + w * (T[7] + w * (T[9] + w * T[11]))))`.
- * 8. Set `v` to
- *    `z * (T[2] + w * (T[4] + w * (T[6] + w * (T[8] + w * (T[10] + w *`
- *    `T[12])))))`.
- * 9. Set `s` to `z * x`.
- * 10. Set `r` to `y + z * (s * (r + v) + y)`.
- * 11. Add `T[0] * s` to `r`.
- * 12. Set `w` to `x + r`.
- * 13. If `ix` is greater than or equal to `0x3FE59428`:
- *     1. Set `v` to `(double) iy`.
- *     2. Return
- *        `(double) (1 - ((hx >> 30) & 2)) * (v - 2.0 * (x - (w * w / (w + v) -`
- *        `r)))`.
- * 14. If `iy` is equal to `1`:
- *     1. Return `w`.
+ *             1. Set @p z to @p{w = x + y}.
+ *             2. Use the macro @p SET_LOW_WORD() with the arguments @p z and
+ *                @p 0.
+ *             3. Set @p v to @p{y - (z - x)}.
+ *             4. Set @p t to @p{a = -one / w}.
+ *             5. Use the macro @p SET_LOW_WORD() with the arguments @p t and
+ *                @p 0.
+ *             6. Set @p s to @p{one + t * z}.
+ *             7. Return @p{t + a * (s + t * v)}.
+ * 4. If @p ix is greater than or equal to @p{0x3FE59428}:
+ *    1. If @p hx is less than @p 0:
+ *       1. Set @p x to @p{-x}.
+ *       2. Set @p y to @p{-y}.
+ *    2. Set @p z to @p{pio4 - x}.
+ *    3. Set @p w to @p{pio4lo - y}.
+ *    4. Set @p x to @p{z + w}.
+ *    5. Set @p y to @p{0.0}.
+ * 5. Set @p z to @p{x * x}.
+ * 6. Set @p w to @p{z * z}.
+ * 7. Set @p r to
+ *    @p{T[1] + w * (T[3] + w * (T[5] + w * (T[7] + w * (T[9] + w * T[11]))))}.
+ * 8. Set @p v to
+ *    @p{z * (T[2] + w * (T[4] + w * (T[6] + w * (T[8] + w * (T[10] + w *}
+ *    @p{T[12])))))}.
+ * 9. Set @p s to @p{z * x}.
+ * 10. Set @p r to @p{y + z * (s * (r + v) + y)}.
+ * 11. Add @p{T[0] * s} to @p r.
+ * 12. Set @p w to @p{x + r}.
+ * 13. If @p ix is greater than or equal to @p{0x3FE59428}:
+ *     1. Set @p v to @p{(double) iy}.
+ *     2. Return @p{(double) (1 - ((hx >> 30) & 2)) * (v - 2.0 * (x - (w * w /
+ *        (w + v) -} @p{r)))}.
+ * 14. If @p iy is equal to @p 1:
+ *     1. Return @p w.
  * 15. Otherwise:
- *     1. Set `z` to `w`.
- *     2. Use the macro `SET_LOW_WORD()` with the arguments `z` and `0`.
- *     3. Set `v` to `r - (z - x)`.
- *     4. Set `t` to `a = -1.0 / w`.
- *     5. Use the macro `SET_LOW_WORD()` with the arguments `t` and `0`.
- *     6. Set `s` to `1.0 + t * z`.
- *     7. Return `t + a * (s + t * v)`.
+ *     1. Set @p z to @p w.
+ *     2. Use the macro @p SET_LOW_WORD() with the arguments @p z and @p 0.
+ *     3. Set @p v to @p{r - (z - x)}.
+ *     4. Set @p t to @p{a = -1.0 / w}.
+ *     5. Use the macro @p SET_LOW_WORD() with the arguments @p t and @p 0.
+ *     6. Set @p s to @p{1.0 + t * z}.
+ *     7. Return @p{t + a * (s + t * v)}.
  *
  * @calls
- * - `fabs()`
+ * - fabs()
  */
 double
 __kernel_tan(double x, double y, int iy)

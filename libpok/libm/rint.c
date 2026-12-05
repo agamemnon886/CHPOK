@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -62,82 +67,82 @@ TWO52[2]={
 };
 
 /**
- * @funcname `rint`
+ * @funcname rint
  *
  * @description
  * Computes x rounded to an integer in the current rounding direction (C
  * standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `TWO52` | `const double[2]` | A constant of the algorithm |
+ * @table
+ * @row{TWO52, const double[2], A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | A temporary of the computation |
- * | `i0` | `int32_t` | The high word of x |
- * | `i1` | `uint32_t` | The low word of x |
- * | `jj0` | `int32_t` | A temporary of the computation |
- * | `sx` | `int32_t` | A temporary of the computation |
- * | `t` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
+ * @table
+ * @row{i, uint32_t, A temporary of the computation}
+ * @row{i0, int32_t, The high word of x}
+ * @row{i1, uint32_t, The low word of x}
+ * @row{jj0, int32_t, A temporary of the computation}
+ * @row{sx, int32_t, A temporary of the computation}
+ * @row{t, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `i0`, `i1` and `x`.
- * 2. Set `sx` to `(i0>>31)&1`.
- * 3. Set `jj0` to `((i0>>20)&0x7ff)-0x3ff`.
- * 4. If `jj0` is less than `20`:
- *    1. If `jj0` is less than `0`:
- *       1. If `((i0&0x7fffffff)|i1)` is equal to `0`:
- *          1. Return `x`.
- *       2. Set the bits `(i0&0x0fffff)` in `i1`.
- *       3. Keep only the bits `0xfffe0000` of `i0`.
- *       4. Set the bits `((i1|-i1)>>12)&0x80000` in `i0`.
- *       5. Use the macro `SET_HIGH_WORD()` with the arguments `x` and `i0`.
- *       6. Set `w` to `TWO52[sx]+x`.
- *       7. Set `t` to `w-TWO52[sx]`.
- *       8. Use the macro `GET_HIGH_WORD()` with the arguments `i0` and `t`.
- *       9. Use the macro `SET_HIGH_WORD()` with the arguments `t` and
- *          `(i0&0x7fffffff)|(sx<<31)`.
- *       10. Return `t`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p i0, @p i1 and @p x.
+ * 2. Set @p sx to @p{(i0>>31)&1}.
+ * 3. Set @p jj0 to @p{((i0>>20)&0x7ff)-0x3ff}.
+ * 4. If @p jj0 is less than @p 20:
+ *    1. If @p jj0 is less than @p 0:
+ *       1. If @p{((i0&0x7fffffff)|i1)} is equal to @p 0:
+ *          1. Return @p x.
+ *       2. Set the bits @p{(i0&0x0fffff)} in @p i1.
+ *       3. Keep only the bits @p{0xfffe0000} of @p i0.
+ *       4. Set the bits @p{((i1|-i1)>>12)&0x80000} in @p i0.
+ *       5. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p i0.
+ *       6. Set @p w to @p{TWO52[sx]+x}.
+ *       7. Set @p t to @p{w-TWO52[sx]}.
+ *       8. Use the macro @p GET_HIGH_WORD() with the arguments @p i0 and @p t.
+ *       9. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
+ *          @p{(i0&0x7fffffff)|(sx<<31)}.
+ *       10. Return @p t.
  *    2. Otherwise:
- *       1. Set `i` to `(0x000fffff)>>jj0`.
- *       2. If `((i0&i)|i1)` is equal to `0`:
- *          1. Return `x`.
- *       3. Shift `i` right by `1` bits.
- *       4. If `((i0&i)|i1)` is not equal to `0`:
- *          1. If `jj0` is equal to `19`:
- *             1. Set `i1` to `0x40000000`.
+ *       1. Set @p i to @p{(0x000fffff)>>jj0}.
+ *       2. If @p{((i0&i)|i1)} is equal to @p 0:
+ *          1. Return @p x.
+ *       3. Shift @p i right by @p 1 bits.
+ *       4. If @p{((i0&i)|i1)} is not equal to @p 0:
+ *          1. If @p jj0 is equal to @p 19:
+ *             1. Set @p i1 to @p{0x40000000}.
  *          2. Otherwise:
- *             1. Set `i0` to `(i0&(~i))|((0x20000)>>jj0)`.
- * 5. Otherwise, if `jj0` is greater than `51`:
- *    1. If `jj0` is equal to `0x400`:
- *       1. Return `x+x`.
+ *             1. Set @p i0 to @p{(i0&(~i))|((0x20000)>>jj0)}.
+ * 5. Otherwise, if @p jj0 is greater than @p 51:
+ *    1. If @p jj0 is equal to @p{0x400}:
+ *       1. Return @p{x+x}.
  *    2. Otherwise:
- *       1. Return `x`.
+ *       1. Return @p x.
  * 6. Otherwise:
- *    1. Set `i` to `((uint32_t)(0xffffffff))>>(jj0-20)`.
- *    2. If `(i1&i)` is equal to `0`:
- *       1. Return `x`.
- *    3. Shift `i` right by `1` bits.
- *    4. If `(i1&i)` is not equal to `0`:
- *       1. Set `i1` to `(i1&(~i))|((0x40000000)>>(jj0-20))`.
- * 7. Use the macro `INSERT_WORDS()` with the arguments `x`, `i0` and `i1`.
- * 8. Set `w` to `TWO52[sx]+x`.
- * 9. Return `w-TWO52[sx]`.
+ *    1. Set @p i to @p{((uint32_t)(0xffffffff))>>(jj0-20)}.
+ *    2. If @p{(i1&i)} is equal to @p 0:
+ *       1. Return @p x.
+ *    3. Shift @p i right by @p 1 bits.
+ *    4. If @p{(i1&i)} is not equal to @p 0:
+ *       1. Set @p i1 to @p{(i1&(~i))|((0x40000000)>>(jj0-20))}.
+ * 7. Use the macro @p INSERT_WORDS() with the arguments @p x, @p i0 and @p i1.
+ * 8. Set @p w to @p{TWO52[sx]+x}.
+ * 9. Return @p{w-TWO52[sx]}.
  *
  * @calls
  * None.

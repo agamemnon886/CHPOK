@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -64,137 +69,137 @@ Q4  =   4.0082177293e-06, /* 0x36867e54 */
 Q5  =  -2.0109921195e-07; /* 0xb457edbb */
 
 /**
- * @funcname `expm1f`
+ * @funcname expm1f
  *
  * @description
  * Computes exp(x) - 1, accurate near 0, in float (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `Q1` | `const float` | A constant of the algorithm |
- * | `Q2` | `const float` | A constant of the algorithm |
- * | `Q3` | `const float` | A constant of the algorithm |
- * | `Q4` | `const float` | A constant of the algorithm |
- * | `Q5` | `const float` | A constant of the algorithm |
- * | `huge` | `const float` | A constant of the algorithm |
- * | `invln2` | `const float` | A constant of the algorithm |
- * | `ln2_hi` | `const float` | A constant of the algorithm |
- * | `ln2_lo` | `const float` | A constant of the algorithm |
- * | `o_threshold` | `const float` | A constant of the algorithm |
- * | `one` | `const float` | A constant of the algorithm |
- * | `tiny` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{Q1, const float, A constant of the algorithm}
+ * @row{Q2, const float, A constant of the algorithm}
+ * @row{Q3, const float, A constant of the algorithm}
+ * @row{Q4, const float, A constant of the algorithm}
+ * @row{Q5, const float, A constant of the algorithm}
+ * @row{huge, const float, A constant of the algorithm}
+ * @row{invln2, const float, A constant of the algorithm}
+ * @row{ln2_hi, const float, A constant of the algorithm}
+ * @row{ln2_lo, const float, A constant of the algorithm}
+ * @row{o_threshold, const float, A constant of the algorithm}
+ * @row{one, const float, A constant of the algorithm}
+ * @row{tiny, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `float` | A temporary of the computation |
- * | `e` | `float` | A temporary of the computation |
- * | `hfx` | `float` | A temporary of the computation |
- * | `hi` | `float` | A temporary of the computation |
- * | `hx` | `uint32_t` | The bits of x |
- * | `hxs` | `float` | A temporary of the computation |
- * | `i` | `int32_t` | The bits of y |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `lo` | `float` | A temporary of the computation |
- * | `r1` | `float` | A temporary of the computation |
- * | `t` | `float` | A temporary of the computation |
- * | `xsb` | `int32_t` | A temporary of the computation |
- * | `y` | `float` | A temporary of the computation |
+ * @table
+ * @row{c, float, A temporary of the computation}
+ * @row{e, float, A temporary of the computation}
+ * @row{hfx, float, A temporary of the computation}
+ * @row{hi, float, A temporary of the computation}
+ * @row{hx, uint32_t, The bits of x}
+ * @row{hxs, float, A temporary of the computation}
+ * @row{i, int32_t, The bits of y}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{lo, float, A temporary of the computation}
+ * @row{r1, float, A temporary of the computation}
+ * @row{t, float, A temporary of the computation}
+ * @row{xsb, int32_t, A temporary of the computation}
+ * @row{y, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `c` to `0`.
- * 2. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 3. Set `xsb` to `hx&0x80000000`.
- * 4. If `xsb` is equal to `0`:
- *    1. Set `y` to `x`.
+ * 1. Set @p c to @p 0.
+ * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 3. Set @p xsb to @p{hx&0x80000000}.
+ * 4. If @p xsb is equal to @p 0:
+ *    1. Set @p y to @p x.
  * 5. Otherwise:
- *    1. Set `y` to `-x`.
- * 6. Keep only the bits `0x7fffffff` of `hx`.
- * 7. If `hx` is greater than or equal to `0x4195b844`:
- *    1. If `hx` is greater than or equal to `0x42b17218`:
- *       1. If `hx` is greater than `0x7f800000`:
- *          1. Return `x+x`.
- *       2. If `hx` is equal to `0x7f800000`:
- *          1. Return `x` if `xsb` is equal to `0`, otherwise `-1.0`.
- *       3. If `x` is greater than `o_threshold`:
- *          1. Return `huge*huge`.
- *    2. If `xsb` is not equal to `0`:
- *       1. If `x+tiny` is less than `(float)0.0`:
- *          1. Return `tiny-one`.
- * 8. If `hx` is greater than `0x3eb17218`:
- *    1. If `hx` is less than `0x3F851592`:
- *       1. If `xsb` is equal to `0`:
- *          1. Set `hi` to `x - ln2_hi`.
- *          2. Set `lo` to `ln2_lo`.
- *          3. Set `k` to `1`.
+ *    1. Set @p y to @p{-x}.
+ * 6. Keep only the bits @p{0x7fffffff} of @p hx.
+ * 7. If @p hx is greater than or equal to @p{0x4195b844}:
+ *    1. If @p hx is greater than or equal to @p{0x42b17218}:
+ *       1. If @p hx is greater than @p{0x7f800000}:
+ *          1. Return @p{x+x}.
+ *       2. If @p hx is equal to @p{0x7f800000}:
+ *          1. Return @p x if @p xsb is equal to @p 0, otherwise @p{-1.0}.
+ *       3. If @p x is greater than @p{o_threshold}:
+ *          1. Return @p{huge*huge}.
+ *    2. If @p xsb is not equal to @p 0:
+ *       1. If @p{x+tiny} is less than @p{(float)0.0}:
+ *          1. Return @p{tiny-one}.
+ * 8. If @p hx is greater than @p{0x3eb17218}:
+ *    1. If @p hx is less than @p{0x3F851592}:
+ *       1. If @p xsb is equal to @p 0:
+ *          1. Set @p hi to @p{x - ln2_hi}.
+ *          2. Set @p lo to @p ln2_lo.
+ *          3. Set @p k to @p 1.
  *       2. Otherwise:
- *          1. Set `hi` to `x + ln2_hi`.
- *          2. Set `lo` to `-ln2_lo`.
- *          3. Set `k` to `-1`.
+ *          1. Set @p hi to @p{x + ln2_hi}.
+ *          2. Set @p lo to @p{-ln2_lo}.
+ *          3. Set @p k to @p -1.
  *    2. Otherwise:
- *       1. Set `k` to `invln2*x+((xsb==0)?(float)0.5:(float)-0.5)`.
- *       2. Set `t` to `k`.
- *       3. Set `hi` to `x - t*ln2_hi`.
- *       4. Set `lo` to `t*ln2_lo`.
- *    3. Set `x` to `hi - lo`.
- *    4. Set `c` to `(hi-x)-lo`.
- * 9. Otherwise, if `hx` is less than `0x33000000`:
- *    1. Set `t` to `huge+x`.
- *    2. Return `x - (t-(huge+x))`.
+ *       1. Set @p k to @p{invln2*x+((xsb==0)?(float)0.5:(float)-0.5)}.
+ *       2. Set @p t to @p k.
+ *       3. Set @p hi to @p{x - t*ln2_hi}.
+ *       4. Set @p lo to @p{t*ln2_lo}.
+ *    3. Set @p x to @p{hi - lo}.
+ *    4. Set @p c to @p{(hi-x)-lo}.
+ * 9. Otherwise, if @p hx is less than @p{0x33000000}:
+ *    1. Set @p t to @p{huge+x}.
+ *    2. Return @p{x - (t-(huge+x))}.
  * 10. Otherwise:
- *     1. Set `k` to `0`.
- * 11. Set `hfx` to `(float)0.5*x`.
- * 12. Set `hxs` to `x*hfx`.
- * 13. Set `r1` to `one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))))`.
- * 14. Set `t` to `(float)3.0-r1*hfx`.
- * 15. Set `e` to `hxs*((r1-t)/((float)6.0 - x*t))`.
- * 16. If `k` is equal to `0`:
- *     1. Return `x - (x*e-hxs)`.
+ *     1. Set @p k to @p 0.
+ * 11. Set @p hfx to @p{(float)0.5*x}.
+ * 12. Set @p hxs to @p{x*hfx}.
+ * 13. Set @p r1 to @p{one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))))}.
+ * 14. Set @p t to @p{(float)3.0-r1*hfx}.
+ * 15. Set @p e to @p{hxs*((r1-t)/((float)6.0 - x*t))}.
+ * 16. If @p k is equal to @p 0:
+ *     1. Return @p{x - (x*e-hxs)}.
  * 17. Otherwise:
- *     1. Set `e` to `(x*(e-c)-c)`.
- *     2. Subtract `hxs` from `e`.
- *     3. If `k` is equal to `-1`:
- *        1. Return `(float)0.5*(x-e)-(float)0.5`.
- *     4. If `k` is equal to `1`:
- *        1. If `x` is less than `(float)-0.25`:
- *           1. Return `-(float)2.0*(e-(x+(float)0.5))`.
+ *     1. Set @p e to @p{(x*(e-c)-c)}.
+ *     2. Subtract @p hxs from @p e.
+ *     3. If @p k is equal to @p -1:
+ *        1. Return @p{(float)0.5*(x-e)-(float)0.5}.
+ *     4. If @p k is equal to @p 1:
+ *        1. If @p x is less than @p{(float)-0.25}:
+ *           1. Return @p{-(float)2.0*(e-(x+(float)0.5))}.
  *        2. Otherwise:
- *           1. Return `one+(float)2.0*(x-e)`.
- *     5. If `k` is less than or equal to `-2` or `k` is greater than `56`:
- *        1. Set `y` to `one-(e-x)`.
- *        2. Use the macro `GET_FLOAT_WORD()` with the arguments `i` and `y`.
- *        3. Use the macro `SET_FLOAT_WORD()` with the arguments `y` and
- *           `i+(k<<23)`.
- *        4. Return `y-one`.
- *     6. Set `t` to `one`.
- *     7. If `k` is less than `23`:
- *        1. Use the macro `SET_FLOAT_WORD()` with the arguments `t` and
- *           `0x3f800000 - (0x1000000>>k)`.
- *        2. Set `y` to `t-(e-x)`.
- *        3. Use the macro `GET_FLOAT_WORD()` with the arguments `i` and `y`.
- *        4. Use the macro `SET_FLOAT_WORD()` with the arguments `y` and
- *           `i+(k<<23)`.
+ *           1. Return @p{one+(float)2.0*(x-e)}.
+ *     5. If @p k is less than or equal to @p -2 or @p k is greater than @p 56:
+ *        1. Set @p y to @p{one-(e-x)}.
+ *        2. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
+ *        3. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
+ *           @p{i+(k<<23)}.
+ *        4. Return @p{y-one}.
+ *     6. Set @p t to @p{one}.
+ *     7. If @p k is less than @p 23:
+ *        1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
+ *           @p{0x3f800000 - (0x1000000>>k)}.
+ *        2. Set @p y to @p{t-(e-x)}.
+ *        3. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
+ *        4. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
+ *           @p{i+(k<<23)}.
  *     8. Otherwise:
- *        1. Use the macro `SET_FLOAT_WORD()` with the arguments `t` and
- *           `((0x7f-k)<<23)`.
- *        2. Set `y` to `x-(e+t)`.
- *        3. Add `one` to `y`.
- *        4. Use the macro `GET_FLOAT_WORD()` with the arguments `i` and `y`.
- *        5. Use the macro `SET_FLOAT_WORD()` with the arguments `y` and
- *           `i+(k<<23)`.
- * 18. Return `y`.
+ *        1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
+ *           @p{((0x7f-k)<<23)}.
+ *        2. Set @p y to @p{x-(e+t)}.
+ *        3. Add @p{one} to @p y.
+ *        4. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
+ *        5. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
+ *           @p{i+(k<<23)}.
+ * 18. Return @p y.
  *
  * @calls
  * None.

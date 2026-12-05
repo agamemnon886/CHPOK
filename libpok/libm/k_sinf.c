@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,7 @@
 
 /**
  * @file
- * `__kernel_sinf()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__kernel_sinf()} of libpok's math library (fdlibm, from Sun Microsystems).
  */
 #include <config.h>
 #ifdef POK_NEEDS_LIBMATH
@@ -58,56 +63,56 @@ S5  = -2.5050759689e-08, /* 0xb2d72f34 */
 S6  =  1.5896910177e-10; /* 0x2f2ec9d3 */
 
 /**
- * @funcname `__kernel_sinf`
+ * @funcname __kernel_sinf
  *
  * @description
  * The kernel sine of x + y on [-pi/4, pi/4] (y is the tail of x).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `y` | `float` | [in] The tail of x. |
- * | `iy` | `int` | [in] 0 if y is 0. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{y, float, [in] The tail of x.}
+ * @row{iy, int, [in] 0 if y is 0.}
+ * @endtable
  *
  * @return The sine.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `S1` | `const float` | A constant of the algorithm |
- * | `S2` | `const float` | A constant of the algorithm |
- * | `S3` | `const float` | A constant of the algorithm |
- * | `S4` | `const float` | A constant of the algorithm |
- * | `S5` | `const float` | A constant of the algorithm |
- * | `S6` | `const float` | A constant of the algorithm |
- * | `half` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{S1, const float, A constant of the algorithm}
+ * @row{S2, const float, A constant of the algorithm}
+ * @row{S3, const float, A constant of the algorithm}
+ * @row{S4, const float, A constant of the algorithm}
+ * @row{S5, const float, A constant of the algorithm}
+ * @row{S6, const float, A constant of the algorithm}
+ * @row{half, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ix` | `int32_t` | The bits of x |
- * | `r` | `float` | A temporary of the computation |
- * | `v` | `float` | A temporary of the computation |
- * | `z` | `float` | A temporary of the computation |
+ * @table
+ * @row{ix, int32_t, The bits of x}
+ * @row{r, float, A temporary of the computation}
+ * @row{v, float, A temporary of the computation}
+ * @row{z, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- * 2. Keep only the bits `0x7fffffff` of `ix`.
- * 3. If `ix` is less than `0x32000000`:
- *    1. If `(int)x` is equal to `0`:
- *       1. Return `x`.
- * 4. Set `z` to `x*x`.
- * 5. Set `v` to `z*x`.
- * 6. Set `r` to `S2+z*(S3+z*(S4+z*(S5+z*S6)))`.
- * 7. If `iy` is equal to `0`:
- *    1. Return `x+v*(S1+z*r)`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ * 2. Keep only the bits @p{0x7fffffff} of @p ix.
+ * 3. If @p ix is less than @p{0x32000000}:
+ *    1. If @p{(int)x} is equal to @p 0:
+ *       1. Return @p x.
+ * 4. Set @p z to @p{x*x}.
+ * 5. Set @p v to @p{z*x}.
+ * 6. Set @p r to @p{S2+z*(S3+z*(S4+z*(S5+z*S6)))}.
+ * 7. If @p iy is equal to @p 0:
+ *    1. Return @p{x+v*(S1+z*r)}.
  * 8. Otherwise:
- *    1. Return `x-((z*(half*y-v*r)-y)-v*S1)`.
+ *    1. Return @p{x-((z*(half*y-v*r)-y)-v*S1)}.
  *
  * @calls
  * None.

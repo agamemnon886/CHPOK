@@ -29,6 +29,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -43,7 +49,7 @@
 #define APEX_PROCESS
 
 /**
- * @macroname `MAX_NUMBER_OF_PROCESSES`
+ * @macroname MAX_NUMBER_OF_PROCESSES
  *
  * @description
  * The maximum number of processes of a partition
@@ -52,7 +58,7 @@
 #define MAX_NUMBER_OF_PROCESSES  SYSTEM_LIMIT_NUMBER_OF_PROCESSES
 
 /**
- * @macroname `MIN_PRIORITY_VALUE`
+ * @macroname MIN_PRIORITY_VALUE
  *
  * @description
  * The lowest priority of a process.
@@ -60,7 +66,7 @@
 #define MIN_PRIORITY_VALUE       1
 
 /**
- * @macroname `MAX_PRIORITY_VALUE`
+ * @macroname MAX_PRIORITY_VALUE
  *
  * @description
  * The highest priority of a process.
@@ -68,7 +74,7 @@
 #define MAX_PRIORITY_VALUE       239
 
 /**
- * @macroname `MAX_LOCK_LEVEL`
+ * @macroname MAX_LOCK_LEVEL
  *
  * @description
  * The maximum preemption lock level (LOCK_PREEMPTION()).
@@ -76,7 +82,7 @@
 #define MAX_LOCK_LEVEL           16
 
 /**
- * @typename `PROCESS_NAME_TYPE`
+ * @typename PROCESS_NAME_TYPE
  *
  * @description
  * The name of a process.
@@ -84,7 +90,7 @@
 typedef NAME_TYPE            PROCESS_NAME_TYPE;
 
 /**
- * @typename `PROCESS_ID_TYPE`
+ * @typename PROCESS_ID_TYPE
  *
  * @description
  * The identifier of a process (or NULL_PROCESS_ID, MAIN_PROCESS_ID).
@@ -92,7 +98,7 @@ typedef NAME_TYPE            PROCESS_NAME_TYPE;
 typedef APEX_INTEGER         PROCESS_ID_TYPE;
 
 /**
- * @macroname `NULL_PROCESS_ID`
+ * @macroname NULL_PROCESS_ID
  *
  * @description
  * No process; never a valid process ID.
@@ -100,7 +106,7 @@ typedef APEX_INTEGER         PROCESS_ID_TYPE;
 #define NULL_PROCESS_ID      0
 
 /**
- * @macroname `MAIN_PROCESS_ID`
+ * @macroname MAIN_PROCESS_ID
  *
  * @description
  * The partition's main process.
@@ -108,7 +114,7 @@ typedef APEX_INTEGER         PROCESS_ID_TYPE;
 #define MAIN_PROCESS_ID     -1
 
 /**
- * @typename `PROCESS_INDEX_TYPE`
+ * @typename PROCESS_INDEX_TYPE
  *
  * @description
  * The index of a process in the partition.
@@ -116,7 +122,7 @@ typedef APEX_INTEGER         PROCESS_ID_TYPE;
 typedef APEX_INTEGER         PROCESS_INDEX_TYPE;
 
 /**
- * @typename `LOCK_LEVEL_TYPE`
+ * @typename LOCK_LEVEL_TYPE
  *
  * @description
  * A preemption lock level.
@@ -124,7 +130,7 @@ typedef APEX_INTEGER         PROCESS_INDEX_TYPE;
 typedef APEX_INTEGER         LOCK_LEVEL_TYPE;
 
 /**
- * @typename `STACK_SIZE_TYPE`
+ * @typename STACK_SIZE_TYPE
  *
  * @description
  * The size of the stack of a process.
@@ -132,7 +138,7 @@ typedef APEX_INTEGER         LOCK_LEVEL_TYPE;
 typedef APEX_UNSIGNED        STACK_SIZE_TYPE;
 
 /**
- * @typename `WAITING_RANGE_TYPE`
+ * @typename WAITING_RANGE_TYPE
  *
  * @description
  * A number of waiting processes.
@@ -140,7 +146,7 @@ typedef APEX_UNSIGNED        STACK_SIZE_TYPE;
 typedef APEX_INTEGER         WAITING_RANGE_TYPE;
 
 /**
- * @typename `PRIORITY_TYPE`
+ * @typename PRIORITY_TYPE
  *
  * @description
  * The priority of a process.
@@ -148,7 +154,7 @@ typedef APEX_INTEGER         WAITING_RANGE_TYPE;
 typedef APEX_INTEGER         PRIORITY_TYPE;
 
 /**
- * @typename `PROCESS_STATE_TYPE`
+ * @typename PROCESS_STATE_TYPE
  *
  * @description
  * The state of a process.
@@ -163,7 +169,7 @@ typedef enum
 } PROCESS_STATE_TYPE;
 
 /**
- * @typename `DEADLINE_TYPE`
+ * @typename DEADLINE_TYPE
  *
  * @description
  * How a missed deadline of a process is treated.
@@ -175,7 +181,7 @@ typedef enum
 } DEADLINE_TYPE;
 
 /**
- * @typename `PROCESS_ATTRIBUTE_TYPE`
+ * @typename PROCESS_ATTRIBUTE_TYPE
  *
  * @description
  * The attributes of a process (CREATE_PROCESS()).
@@ -200,7 +206,7 @@ typedef struct {
 } PROCESS_ATTRIBUTE_TYPE;
 
 /**
- * @typename `PROCESS_STATUS_TYPE`
+ * @typename PROCESS_STATUS_TYPE
  *
  * @description
  * The status of a process (GET_PROCESS_STATUS()).
@@ -215,7 +221,7 @@ typedef struct {
    PROCESS_STATE_TYPE        PROCESS_STATE; /**< Its state. */
 } PROCESS_STATUS_TYPE;
 
-/** \cond */
+/** @prototypes */
 extern void CREATE_PROCESS (
       /*in */ PROCESS_ATTRIBUTE_TYPE     *ATTRIBUTES,
       /*out*/ PROCESS_ID_TYPE            *PROCESS_ID,
@@ -287,7 +293,7 @@ extern void GET_MY_PROCESSOR_CORE_ID (
 extern void GET_MY_INDEX (
       /*out*/ PROCESS_INDEX_TYPE     *PROCESS_INDEX,
       /*out*/ RETURN_CODE_TYPE       *RETURN_CODE );
-/** \endcond */
+/** @endprototypes */
 
 #endif
 #endif

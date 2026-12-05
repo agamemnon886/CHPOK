@@ -31,6 +31,11 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -51,17 +56,17 @@
  */
 
 /**
- * @funcname `memset`
+ * @funcname memset
  *
  * @description
  * Sets a block of memory to a byte value (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `void *` | [out] The memory. |
- * | `val` | `int` | [in] The value (converted to unsigned char). |
- * | `count` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{dest, void *, [out] The memory.}
+ * @row{val, int, [in] The value (converted to unsigned char).}
+ * @row{count, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return dest.
  *
@@ -69,34 +74,29 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `unsigned char *` | The memory, as bytes |
- * | `i` | `size_t` | The index of the byte |
+ * @table
+ * @row{d, unsigned char *, The memory, as bytes}
+ * @row{i, size_t, The index of the byte}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_MEMSET_MEMSET_01}: `memset()` shall set `count` bytes of a
+ * - @hlrid{HLRQ_MEMSET_MEMSET_01}: @p memset() shall set @p count bytes of a
  *   block of memory to a byte value, and give the block.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *   - \srqref{SRQ_HV_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MEMSET_MEMSET_01}
+ *   @traced_from{SRQ_JET_LIB_001, SRQ_HV_LIB_001}
+ *   @traces_to{LLRQ_MEMSET_MEMSET_01}
  *
  * @llr
- * - \llrid{LLRQ_MEMSET_MEMSET_01}: `memset()` shall store `val` converted to
- *   `unsigned char` in each of the `count` bytes at `dest`, from the first byte
- *   on, and return `dest`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMSET_MEMSET_01}
+ * - @llrid{LLRQ_MEMSET_MEMSET_01}: @p memset() shall store @p val converted to
+ *   @p{unsigned char} in each of the @p count bytes at @p dest, from the first
+ *   byte on, and return @p dest.
+ *   @traced_from{HLRQ_MEMSET_MEMSET_01}
  *
  * @design
- * 1. Set `d` to `(unsigned char *) dest`. \llrref{LLRQ_MEMSET_MEMSET_01}
- * 2. Set `i` to `0U`; then while `i` is less than `count`, repeat (after each
- *    pass: increment `i`): \llrref{LLRQ_MEMSET_MEMSET_01}
- *    1. Set `d[i]` to `(unsigned char) val`.
- * 3. Return `dest`. \llrref{LLRQ_MEMSET_MEMSET_01}
+ * 1. Set @p d to @p{(unsigned char *) dest}. @llrref{LLRQ_MEMSET_MEMSET_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p count, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_MEMSET_MEMSET_01}
+ *    1. Set @p{d[i]} to @p{(unsigned char) val}.
+ * 3. Return @p dest. @llrref{LLRQ_MEMSET_MEMSET_01}
  *
  * @calls
  * None.

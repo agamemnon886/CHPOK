@@ -32,6 +32,11 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -51,17 +56,17 @@
  */
 
 /**
- * @funcname `memcpy`
+ * @funcname memcpy
  *
  * @description
  * Copies a block of memory; the blocks must not overlap (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `to` | `void *` | [out] The destination. |
- * | `from` | `const void *` | [in] The source. |
- * | `n` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{to, void *, [out] The destination.}
+ * @row{from, const void *, [in] The source.}
+ * @row{n, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return to.
  *
@@ -69,37 +74,32 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cfrom` | `const char *` | The source, as bytes |
- * | `cto` | `char *` | The destination, as bytes |
- * | `i` | `size_t` | The index of the byte |
+ * @table
+ * @row{cfrom, const char *, The source, as bytes}
+ * @row{cto, char *, The destination, as bytes}
+ * @row{i, size_t, The index of the byte}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_MEMCPY_MEMCPY_01}: `memcpy()` shall copy `n` bytes from one
+ * - @hlrid{HLRQ_MEMCPY_MEMCPY_01}: @p memcpy() shall copy @p n bytes from one
  *   block of memory to another that does not overlap it, and give the
  *   destination.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *   - \srqref{SRQ_HV_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MEMCPY_MEMCPY_01}
+ *   @traced_from{SRQ_JET_LIB_001, SRQ_HV_LIB_001}
+ *   @traces_to{LLRQ_MEMCPY_MEMCPY_01}
  *
  * @llr
- * - \llrid{LLRQ_MEMCPY_MEMCPY_01}: `memcpy()` shall copy each of the `n` bytes
- *   at `from` to the byte of the same index at `to`, from the first byte on,
- *   and return `to`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MEMCPY_MEMCPY_01}
+ * - @llrid{LLRQ_MEMCPY_MEMCPY_01}: @p memcpy() shall copy each of the @p n
+ *   bytes at @p from to the byte of the same index at @p to, from the first
+ *   byte on, and return @p to.
+ *   @traced_from{HLRQ_MEMCPY_MEMCPY_01}
  *
  * @design
- * 1. Set `cto` to `(char *)to`. \llrref{LLRQ_MEMCPY_MEMCPY_01}
- * 2. Set `cfrom` to `(const char *)from`. \llrref{LLRQ_MEMCPY_MEMCPY_01}
- * 3. Set `i` to `0U`; then while `i` is less than `n`, repeat (after each pass:
- *    increment `i`): \llrref{LLRQ_MEMCPY_MEMCPY_01}
- *    1. Set `cto[i]` to `cfrom[i]`.
- * 4. Return `(to)`. \llrref{LLRQ_MEMCPY_MEMCPY_01}
+ * 1. Set @p cto to @p{(char *)to}. @llrref{LLRQ_MEMCPY_MEMCPY_01}
+ * 2. Set @p cfrom to @p{(const char *)from}. @llrref{LLRQ_MEMCPY_MEMCPY_01}
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after each
+ *    pass: increment @p i): @llrref{LLRQ_MEMCPY_MEMCPY_01}
+ *    1. Set @p{cto[i]} to @p{cfrom[i]}.
+ * 4. Return @p{(to)}. @llrref{LLRQ_MEMCPY_MEMCPY_01}
  *
  * @calls
  * None.

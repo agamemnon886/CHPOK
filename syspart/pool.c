@@ -28,6 +28,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the struct types are used by their
  * typedef names.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -42,17 +48,17 @@
 
 
 /**
- * @funcname `get_pool_elem`
+ * @funcname get_pool_elem
  *
  * @description
  * Returns the element of a pool at an index (elements are stride bytes apart in
  * the pool's byte array).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pool` | `pool_t *` | [in] The pool. |
- * | `idx` | `int32_t` | [in] The index. |
+ * @table
+ * @row{pool, pool_t *, [in] The pool.}
+ * @row{idx, int32_t, [in] The index.}
+ * @endtable
  *
  * @return The element.
  *
@@ -67,7 +73,7 @@
  * @llr
  *
  * @design
- * 1. Return `(pool_elem_t *) (&pool->data[(size_t) idx * pool->stride])`.
+ * 1. Return @p{(pool_elem_t *) (&pool->data[(size_t) idx * pool->stride])}.
  *
  * @calls
  * None.
@@ -80,16 +86,16 @@ static pool_elem_t *get_pool_elem(pool_t *pool, int32_t idx)
 }
 
 /**
- * @funcname `jet_pool_create`
+ * @funcname jet_pool_create
  *
  * @description
  * Creates a pool of elements of a size, all free.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `elem_size` | `size_t` | [in] The size of an element. |
- * | `num` | `int32_t` | [in] The number of elements. |
+ * @table
+ * @row{elem_size, size_t, [in] The size of an element.}
+ * @row{num, int32_t, [in] The number of elements.}
+ * @endtable
  *
  * @return The pool.
  *
@@ -97,40 +103,40 @@ static pool_elem_t *get_pool_elem(pool_t *pool, int32_t idx)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `elem` | `pool_elem_t *` | An element |
- * | `i` | `int32_t` | The index of an element |
- * | `pool` | `pool_t *` | The pool |
+ * @table
+ * @row{elem, pool_elem_t *, An element}
+ * @row{i, int32_t, The index of an element}
+ * @row{pool, pool_t *, The pool}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `smalloc()` with the argument `sizeof(*pool)`, and store the result
- *    in `pool`.
- * 2. Set `pool->elem_size` to `elem_size`.
- * 3. Set `pool->num` to `num`.
- * 4. Set `pool->stride` to
- *    `ALIGN_UP(pool->elem_size + sizeof(pool_elem_t), sizeof(uintptr_t))`.
- * 5. Call `smalloc()` with the argument `pool->stride * (size_t) num`, and
- *    store the result in `pool->data`.
- * 6. Set `pool->free_elem_idx` to `0`.
- * 7. Set `i` to `0`; then while `i` is less than `(num - 1)`, repeat (after
- *    each pass: increment `i`):
- *    1. Call `get_pool_elem()` with the arguments `pool` and `i`, and store the
- *       result in `elem`.
- *    2. Set `elem->next_free_idx` to `i + 1`.
- *    3. Set `elem->idx` to `i`.
- * 8. Call `get_pool_elem()` with the arguments `pool` and `num - 1`, and store
- *    the result in `elem`.
- * 9. Set `elem->next_free_idx` to `-1`.
- * 10. Return `pool`.
+ * 1. Call @p smalloc() with the argument @p{sizeof(*pool)}, and store the
+ *    result in @p pool.
+ * 2. Set @p{pool->elem_size} to @p elem_size.
+ * 3. Set @p{pool->num} to @p num.
+ * 4. Set @p{pool->stride} to
+ *    @p{ALIGN_UP(pool->elem_size + sizeof(pool_elem_t), sizeof(uintptr_t))}.
+ * 5. Call @p smalloc() with the argument @p{pool->stride * (size_t) num}, and
+ *    store the result in @p{pool->data}.
+ * 6. Set @p{pool->free_elem_idx} to @p 0.
+ * 7. Set @p i to @p 0; then while @p i is less than @p{(num - 1)}, repeat
+ *    (after each pass: increment @p i):
+ *    1. Call @p get_pool_elem() with the arguments @p pool and @p i, and store
+ *       the result in @p elem.
+ *    2. Set @p{elem->next_free_idx} to @p{i + 1}.
+ *    3. Set @p{elem->idx} to @p i.
+ * 8. Call @p get_pool_elem() with the arguments @p pool and @p{num - 1}, and
+ *    store the result in @p elem.
+ * 9. Set @p{elem->next_free_idx} to @p -1.
+ * 10. Return @p pool.
  *
  * @calls
- * - `smalloc()`
- * - `get_pool_elem()`
+ * - smalloc()
+ * - get_pool_elem()
  */
 pool_t *jet_pool_create(size_t elem_size, int32_t num)
 {
@@ -158,15 +164,15 @@ pool_t *jet_pool_create(size_t elem_size, int32_t num)
 }
 
 /**
- * @funcname `jet_pool_get_free_elem`
+ * @funcname jet_pool_get_free_elem
  *
  * @description
  * Takes a free element of a pool.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pool` | `pool_t *` | [in,out] The pool. |
+ * @table
+ * @row{pool, pool_t *, [in,out] The pool.}
+ * @endtable
  *
  * @return The element, or NULL if there is none.
  *
@@ -174,25 +180,25 @@ pool_t *jet_pool_create(size_t elem_size, int32_t num)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `elem` | `pool_elem_t *` | The element |
+ * @table
+ * @row{elem, pool_elem_t *, The element}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `pool->free_elem_idx` is equal to `-1`:
- *    1. Return `NULL`.
- * 2. Call `get_pool_elem()` with the arguments `pool` and
- *    `pool->free_elem_idx`, and store the result in `elem`.
- * 3. Set `elem->is_free` to `0`.
- * 4. Set `pool->free_elem_idx` to `elem->next_free_idx`.
- * 5. Return `elem`.
+ * 1. If @p{pool->free_elem_idx} is equal to @p -1:
+ *    1. Return @p NULL.
+ * 2. Call @p get_pool_elem() with the arguments @p pool and
+ *    @p{pool->free_elem_idx}, and store the result in @p elem.
+ * 3. Set @p{elem->is_free} to @p 0.
+ * 4. Set @p{pool->free_elem_idx} to @p{elem->next_free_idx}.
+ * 5. Return @p elem.
  *
  * @calls
- * - `get_pool_elem()`
+ * - get_pool_elem()
  */
 pool_elem_t * jet_pool_get_free_elem(pool_t *pool)
 {
@@ -207,16 +213,16 @@ pool_elem_t * jet_pool_get_free_elem(pool_t *pool)
 }
 
 /**
- * @funcname `jet_pool_free_elem`
+ * @funcname jet_pool_free_elem
  *
  * @description
  * Returns an element to its pool.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pool` | `pool_t *` | [in,out] The pool. |
- * | `elem` | `pool_elem_t *` | [in,out] The element. |
+ * @table
+ * @row{pool, pool_t *, [in,out] The pool.}
+ * @row{elem, pool_elem_t *, [in,out] The element.}
+ * @endtable
  *
  * @globals
  * None.
@@ -229,9 +235,9 @@ pool_elem_t * jet_pool_get_free_elem(pool_t *pool)
  * @llr
  *
  * @design
- * 1. Set `elem->is_free` to `1`.
- * 2. Set `elem->next_free_idx` to `pool->free_elem_idx`.
- * 3. Set `pool->free_elem_idx` to `elem->idx`.
+ * 1. Set @p{elem->is_free} to @p 1.
+ * 2. Set @p{elem->next_free_idx} to @p{pool->free_elem_idx}.
+ * 3. Set @p{pool->free_elem_idx} to @p{elem->idx}.
  *
  * @calls
  * None.

@@ -33,6 +33,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -65,7 +71,7 @@
 static void reclaim_send_buffers(virtio_network_device_t *info);
 
 /**
- * @funcname `lock_preemption`
+ * @funcname lock_preemption
  *
  * @description
  * Locks preemption of the partition (LOCK_PREEMPTION); an error is printed.
@@ -74,24 +80,24 @@ static void reclaim_send_buffers(virtio_network_device_t *info);
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `LOCK_LEVEL` | `LOCK_LEVEL_TYPE` | The lock level (not used) |
- * | `ret_code` | `RETURN_CODE_TYPE` | The result of the ARINC 653 service |
+ * @table
+ * @row{LOCK_LEVEL, LOCK_LEVEL_TYPE, The lock level (not used)}
+ * @row{ret_code, RETURN_CODE_TYPE, The result of the ARINC 653 service}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `LOCK_PREEMPTION()` with the arguments the address of `LOCK_LEVEL`
- *    and the address of `ret_code`.
- * 2. If `ret_code` is not equal to `NO_ERROR`:
- *    1. Evaluate `PRINTF("error in LOCK_PREEMPTION %%d\n", ret_code)`.
+ * 1. Call @p LOCK_PREEMPTION() with the arguments the address of @p LOCK_LEVEL
+ *    and the address of @p ret_code.
+ * 2. If @p ret_code is not equal to @p{NO_ERROR}:
+ *    1. Evaluate @p{PRINTF("error in LOCK_PREEMPTION %%d\n", ret_code)}.
  *
  * @calls
- * - `LOCK_PREEMPTION()`
- * - `printf()`
+ * - LOCK_PREEMPTION()
+ * - printf()
  */
 static void lock_preemption(void)
 {
@@ -105,7 +111,7 @@ static void lock_preemption(void)
 
 
 /**
- * @funcname `unlock_preemption`
+ * @funcname unlock_preemption
  *
  * @description
  * Unlocks preemption of the partition (UNLOCK_PREEMPTION); an error is printed.
@@ -114,24 +120,24 @@ static void lock_preemption(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `LOCK_LEVEL` | `LOCK_LEVEL_TYPE` | The lock level (not used) |
- * | `ret_code` | `RETURN_CODE_TYPE` | The result of the ARINC 653 service |
+ * @table
+ * @row{LOCK_LEVEL, LOCK_LEVEL_TYPE, The lock level (not used)}
+ * @row{ret_code, RETURN_CODE_TYPE, The result of the ARINC 653 service}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `UNLOCK_PREEMPTION()` with the arguments the address of `LOCK_LEVEL`
- *    and the address of `ret_code`.
- * 2. If `ret_code` is not equal to `NO_ERROR`:
- *    1. Evaluate `PRINTF("error in UNLOCK_PREEMPTION %%d\n", ret_code)`.
+ * 1. Call @p UNLOCK_PREEMPTION() with the arguments the address of
+ *    @p LOCK_LEVEL and the address of @p ret_code.
+ * 2. If @p ret_code is not equal to @p{NO_ERROR}:
+ *    1. Evaluate @p{PRINTF("error in UNLOCK_PREEMPTION %%d\n", ret_code)}.
  *
  * @calls
- * - `UNLOCK_PREEMPTION()`
- * - `printf()`
+ * - UNLOCK_PREEMPTION()
+ * - printf()
  */
 static void unlock_preemption(void)
 {
@@ -145,18 +151,18 @@ static void unlock_preemption(void)
 }
 
 /**
- * @funcname `setup_virtqueue`
+ * @funcname setup_virtqueue
  *
  * @description
  * Sets up a virtqueue of the device: selects it, reads its size, allocates its
  * rings and gives the device their physical page number.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `virtio_network_device_t *` | [in] The device. |
- * | `index` | `int16_t` | [in] The virtqueue's number. |
- * | `vq` | `virtio_virtqueue_t *` | [out] The virtqueue. |
+ * @table
+ * @row{dev, virtio_network_device_t *, [in] The device.}
+ * @row{index, int16_t, [in] The virtqueue's number.}
+ * @row{vq, virtio_virtqueue_t *, [out] The virtqueue.}
+ * @endtable
  *
  * @return TRUE on success, FALSE for a wrong size or address.
  *
@@ -164,11 +170,11 @@ static void unlock_preemption(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mem` | `void *` | Its ring memory |
- * | `phys_addr` | `uintptr_t` | The physical address of the memory |
- * | `queue_size` | `uint16_t` | The size of the virtqueue |
+ * @table
+ * @row{mem, void *, Its ring memory}
+ * @row{phys_addr, uintptr_t, The physical address of the memory}
+ * @row{queue_size, uint16_t, The size of the virtqueue}
+ * @endtable
  *
  * @hlr
  *
@@ -176,31 +182,32 @@ static void unlock_preemption(void)
  *
  * @design
  * 1. Execute the assembly code
- *    `outw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *    `VIRTIO_PCI_QUEUE_SEL, index)`.
- * 2. Set `queue_size` to
- *    `inw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *    `VIRTIO_PCI_QUEUE_NUM)`.
- * 3. If `queue_size` is less than `1U`:
- *    1. Evaluate `PRINTF("wrong queue size\n")`.
- *    2. Return `FALSE`.
- * 4. Call `virtio_virtqueue_setup()` with the arguments `vq`, `queue_size` and
- *    `VIRTIO_PCI_VRING_ALIGN`, and store the result in `mem`.
- * 5. Call `pok_virt_to_phys()` with the argument `mem`, and store the result in
- *    `phys_addr`.
- * 6. If `phys_addr` is equal to `0U`:
- *    1. Call `printf()` with the arguments
- *       `"%%s: kernel says that virtual address is wrong\n"` and `__func__`.
- *    2. Return `FALSE`.
+ *    @p{outw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *    @p{VIRTIO_PCI_QUEUE_SEL, index)}.
+ * 2. Set @p queue_size to
+ *    @p{inw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *    @p{VIRTIO_PCI_QUEUE_NUM)}.
+ * 3. If @p queue_size is less than @p{1U}:
+ *    1. Evaluate @p{PRINTF("wrong queue size\n")}.
+ *    2. Return @p{FALSE}.
+ * 4. Call @p virtio_virtqueue_setup() with the arguments @p vq, @p queue_size
+ *    and @p{VIRTIO_PCI_VRING_ALIGN}, and store the result in @p mem.
+ * 5. Call @p pok_virt_to_phys() with the argument @p mem, and store the result
+ *    in @p phys_addr.
+ * 6. If @p phys_addr is equal to @p{0U}:
+ *    1. Call @p printf() with the arguments
+ *       @p{"%%s: kernel says that virtual address is wrong\n"} and
+ *       @p{__func__}.
+ *    2. Return @p{FALSE}.
  * 7. Execute the assembly code
- *    `outl(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *    `VIRTIO_PCI_QUEUE_PFN, phys_addr / VIRTIO_PCI_VRING_ALIGN)`.
- * 8. Return `TRUE`.
+ *    @p{outl(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *    @p{VIRTIO_PCI_QUEUE_PFN, phys_addr / VIRTIO_PCI_VRING_ALIGN)}.
+ * 8. Return @p{TRUE}.
  *
  * @calls
- * - `printf()`
- * - `virtio_virtqueue_setup()`
- * - `pok_virt_to_phys()`
+ * - printf()
+ * - virtio_virtqueue_setup()
+ * - pok_virt_to_phys()
  */
 static pok_bool_t setup_virtqueue(
         virtio_network_device_t *dev, 
@@ -236,16 +243,16 @@ static pok_bool_t setup_virtqueue(
 }
 
 /**
- * @funcname `set_status_bit`
+ * @funcname set_status_bit
  *
  * @description
  * Sets a bit of the device status register.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pcidev` | `pci_dev_t *` | [in] The PCI device. |
- * | `bit` | `uint8_t` | [in] The bit. |
+ * @table
+ * @row{pcidev, pci_dev_t *, [in] The PCI device.}
+ * @row{bit, uint8_t, [in] The bit.}
+ * @endtable
  *
  * @globals
  * None.
@@ -259,11 +266,11 @@ static pok_bool_t setup_virtqueue(
  *
  * @design
  * 1. Set the bits
- *    `inb(pcidev->resources[PCI_RESOURCE_BAR0].addr + VIRTIO_PCI_STATUS)` in
- *    `bit`.
+ *    @p{inb(pcidev->resources[PCI_RESOURCE_BAR0].addr + VIRTIO_PCI_STATUS)} in
+ *    @p bit.
  * 2. Execute the assembly code
- *    `outb(pcidev->resources[PCI_RESOURCE_BAR0].addr + VIRTIO_PCI_STATUS,`
- *    `bit)`.
+ *    @p{outb(pcidev->resources[PCI_RESOURCE_BAR0].addr + VIRTIO_PCI_STATUS,}
+ *    @p{bit)}.
  *
  * @calls
  * None.
@@ -275,36 +282,36 @@ static void set_status_bit(pci_dev_t *pcidev, uint8_t bit)
 }
 
 /**
- * @funcname `read_mac_address`
+ * @funcname read_mac_address
  *
  * @description
  * Reads the MAC address of the device from its configuration space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `virtio_network_device_t *` | [in] The device. |
+ * @table
+ * @row{dev, virtio_network_device_t *, [in] The device.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The index of a byte |
- * | `mac` | `uint8_t *` | The MAC address |
+ * @table
+ * @row{i, int32_t, The index of a byte}
+ * @row{mac, uint8_t *, The MAC address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `mac` to `dev->mac`.
- * 2. Set `i` to `0`; then while `i` is less than `ETH_ALEN`, repeat (after each
- *    pass: increment `i`):
- *    1. Set `mac[i]` to
- *       `inb(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *       `VIRTIO_PCI_CONFIG_OFF(FALSE) + i)`.
+ * 1. Set @p mac to @p{dev->mac}.
+ * 2. Set @p i to @p 0; then while @p i is less than @p{ETH_ALEN}, repeat (after
+ *    each pass: increment @p i):
+ *    1. Set @p{mac[i]} to
+ *       @p{inb(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *       @p{VIRTIO_PCI_CONFIG_OFF(FALSE) + i)}.
  *
  * @calls
  * None.
@@ -320,59 +327,60 @@ static void read_mac_address(virtio_network_device_t *dev)
 }
 
 /**
- * @funcname `use_receive_buffer`
+ * @funcname use_receive_buffer
  *
  * @description
  * Puts a receive buffer into the available ring of the receive virtqueue (the
  * device writes it).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `virtio_network_device_t *` | [in,out] The device. |
- * | `buf` | `receive_buffer_t *` | [in] The buffer. |
+ * @table
+ * @row{dev, virtio_network_device_t *, [in,out] The device.}
+ * @row{buf, receive_buffer_t *, [in] The buffer.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `avail` | `int32_t` | The position in the available ring |
- * | `desc` | `vring_desc_t *` | The descriptor used |
- * | `head` | `uint16_t` | Its index |
- * | `vq` | `virtio_virtqueue_t *` | The receive virtqueue |
+ * @table
+ * @row{avail, int32_t, The position in the available ring}
+ * @row{desc, vring_desc_t *, The descriptor used}
+ * @row{head, uint16_t, Its index}
+ * @row{vq, virtio_virtqueue_t *, The receive virtqueue}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `vq` to the address of `dev->rx_vq`.
- * 2. If `vq->num_free` is less than `1U`:
- *    1. Evaluate `PRINTF("no free RX descriptors\n")`.
+ * 1. Set @p vq to the address of @p{dev->rx_vq}.
+ * 2. If @p{vq->num_free} is less than @p{1U}:
+ *    1. Evaluate @p{PRINTF("no free RX descriptors\n")}.
  *    2. Return.
- * 3. Decrement `vq->num_free`.
- * 4. Set `head` to `vq->free_index`.
- * 5. Set `desc` to the address of `vq->vring.desc[head]`.
- * 6. Set `vq->free_index` to `desc->next`.
- * 7. Call `pok_virt_to_phys()` with the argument `buf`, and store the result in
- *    `desc->addr`.
- * 8. If `desc->addr` is equal to `0U`:
- *    1. Call `printf()` with the arguments
- *       `"%%s: kernel says that virtual address is wrong\n"` and `__func__`.
+ * 3. Decrement @p{vq->num_free}.
+ * 4. Set @p head to @p{vq->free_index}.
+ * 5. Set @p desc to the address of @p{vq->vring.desc[head]}.
+ * 6. Set @p{vq->free_index} to @p{desc->next}.
+ * 7. Call @p pok_virt_to_phys() with the argument @p buf, and store the result
+ *    in @p{desc->addr}.
+ * 8. If @p{desc->addr} is equal to @p{0U}:
+ *    1. Call @p printf() with the arguments
+ *       @p{"%%s: kernel says that virtual address is wrong\n"} and
+ *       @p{__func__}.
  *    2. Return.
- * 9. Set `desc->len` to `sizeof(*buf)`.
- * 10. Set `desc->flags` to `VRING_DESC_F_WRITE`.
- * 11. Set `avail` to `vq->vring.avail->idx & (vq->vring.num-1U)`.
- * 12. Set `vq->vring.avail->ring[avail]` to `head`.
- * 13. Call `__sync_synchronize()`.
- * 14. Increment `vq->vring.avail->idx`.
+ * 9. Set @p{desc->len} to @p{sizeof(*buf)}.
+ * 10. Set @p{desc->flags} to @p{VRING_DESC_F_WRITE}.
+ * 11. Set @p avail to @p{vq->vring.avail->idx & (vq->vring.num-1U)}.
+ * 12. Set @p{vq->vring.avail->ring[avail]} to @p head.
+ * 13. Call @p{__sync_synchronize()}.
+ * 14. Increment @p{vq->vring.avail->idx}.
  *
  * @calls
- * - `printf()`
- * - `pok_virt_to_phys()`
- * - `__sync_synchronize()`
+ * - printf()
+ * - pok_virt_to_phys()
+ * - @p{__sync_synchronize()}
  */
 static void use_receive_buffer(virtio_network_device_t *dev,
     receive_buffer_t *buf)
@@ -410,16 +418,16 @@ static void use_receive_buffer(virtio_network_device_t *dev,
 }
 
 /**
- * @funcname `notify_receive_buffers`
+ * @funcname notify_receive_buffers
  *
  * @description
  * Notifies the device of new receive buffers; called after one or more receive
  * buffers have been added to the available ring.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `virtio_network_device_t *` | [in] The device. |
+ * @table
+ * @row{dev, virtio_network_device_t *, [in] The device.}
+ * @endtable
  *
  * @globals
  * None.
@@ -433,8 +441,8 @@ static void use_receive_buffer(virtio_network_device_t *dev,
  *
  * @design
  * 1. Execute the assembly code
- *    `outw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *    `VIRTIO_PCI_QUEUE_NOTIFY, (uint16_t) VIRTIO_NETWORK_RX_VIRTQUEUE)`.
+ *    @p{outw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *    @p{VIRTIO_PCI_QUEUE_NOTIFY, (uint16_t) VIRTIO_NETWORK_RX_VIRTQUEUE)}.
  *
  * @calls
  * None.
@@ -445,38 +453,38 @@ static void notify_receive_buffers(virtio_network_device_t *dev)
 }
 
 /**
- * @funcname `setup_receive_buffers`
+ * @funcname setup_receive_buffers
  *
  * @description
  * Puts all receive buffers into the available ring and notifies the device.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `virtio_network_device_t *` | [in,out] The device. |
+ * @table
+ * @row{dev, virtio_network_device_t *, [in,out] The device.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The index of a buffer |
+ * @table
+ * @row{i, int32_t, The index of a buffer}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0`; then while `i` is less than `POK_MAX_RECEIVE_BUFFERS`,
- *    repeat (after each pass: increment `i`):
- *    1. Call `use_receive_buffer()` with the arguments `dev` and the address of
- *       `dev->receive_buffers[i]`.
- * 2. Call `notify_receive_buffers()` with the argument `dev`.
+ * 1. Set @p i to @p 0; then while @p i is less than
+ *    @p{POK_MAX_RECEIVE_BUFFERS}, repeat (after each pass: increment @p i):
+ *    1. Call @p use_receive_buffer() with the arguments @p dev and the address
+ *       of @p{dev->receive_buffers[i]}.
+ * 2. Call @p notify_receive_buffers() with the argument @p dev.
  *
  * @calls
- * - `use_receive_buffer()`
- * - `notify_receive_buffers()`
+ * - use_receive_buffer()
+ * - notify_receive_buffers()
  */
 static void setup_receive_buffers(virtio_network_device_t *dev)
 {
@@ -489,7 +497,7 @@ static void setup_receive_buffers(virtio_network_device_t *dev)
 }
 
 /**
- * @funcname `send_frame`
+ * @funcname send_frame
  *
  * @description
  * The send operation of the component: copies a frame into a send buffer and
@@ -497,12 +505,12 @@ static void setup_receive_buffers(virtio_network_device_t *dev)
  * descriptors); sent buffers are reclaimed first.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in,out] The component. |
- * | `buffer` | `char *` | [in] The frame. |
- * | `size` | `size_t` | [in] Its size. |
- * | `max_back_step` | `size_t` | [in] The room before the frame (must be 0). |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in,out] The component.}
+ * @row{buffer, char *, [in] The frame.}
+ * @row{size, size_t, [in] Its size.}
+ * @row{max_back_step, size_t, [in] The room before the frame (must be 0).}
+ * @endtable
  *
  * @return EOK, EAGAIN if there are no free descriptors, or EINVAL.
  *
@@ -510,69 +518,70 @@ static void setup_receive_buffers(virtio_network_device_t *dev)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `avail` | `int32_t` | The position in the available ring |
- * | `data_addr` | `uintptr_t` | The physical address of the send buffer |
- * | `desc` | `vring_desc_t *` | A descriptor |
- * | `dev` | `virtio_network_device_t *` | The device |
- * | `head` | `uint16_t` | The first descriptor |
- * | `net_hdr` | `static virtio_net_hdr_t` | The virtio network header |
- * | `vq` | `virtio_virtqueue_t *` | The transmit virtqueue |
+ * @table
+ * @row{avail, int32_t, The position in the available ring}
+ * @row{data_addr, uintptr_t, The physical address of the send buffer}
+ * @row{desc, vring_desc_t *, A descriptor}
+ * @row{dev, virtio_network_device_t *, The device}
+ * @row{head, uint16_t, The first descriptor}
+ * @row{net_hdr, static virtio_net_hdr_t, The virtio network header}
+ * @row{vq, virtio_virtqueue_t *, The transmit virtqueue}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `self->state.info.inited` is equal to `0`:
- *    1. Return `EINVAL`.
- * 2. If `max_back_step` is not equal to `0U`:
- *    1. Return `EINVAL`.
- * 3. Set `dev` to the address of `self->state.info`.
- * 4. If `size` is greater than `MAX_PACKET_SIZE`:
- *    1. Evaluate `PRINTF("frame of %%zu bytes is too long\n", size)`.
- *    2. Return `EINVAL`.
- * 5. Call `reclaim_send_buffers()` with the argument `dev`.
- * 6. Set `vq` to the address of `dev->tx_vq`.
- * 7. If `vq->num_free` is less than `2U`:
- *    1. Evaluate `PRINTF("no free TX descriptors\n")`.
- *    2. Return `EAGAIN`.
- * 8. Set `head` to `vq->free_index`.
- * 9. Call `pok_virt_to_phys()` with the argument
- *    `dev->send_buffers[head].data`, and store the result in `data_addr`.
- * 10. If `data_addr` is equal to `0U`:
- *     1. Call `printf()` with the arguments
- *        `"%%s: kernel says that virtual address is wrong\n"` and `__func__`.
- *     2. Return `EINVAL`.
- * 11. Call `memset()` with the arguments the address of `net_hdr`, `0` and
- *     `sizeof(net_hdr)`.
- * 12. Subtract `2U` from `vq->num_free`.
- * 13. Set `desc` to the address of `vq->vring.desc[head]`.
- * 14. Call `pok_virt_to_phys()` with the address of `net_hdr`, and store the
- *     result in `desc->addr`.
- * 15. Set `desc->len` to `sizeof(net_hdr)`.
- * 16. Set `desc->flags` to `VRING_DESC_F_NEXT`.
- * 17. Call `memcpy()` with the arguments `dev->send_buffers[head].data`,
- *     `buffer` and `size`.
- * 18. Set `desc` to the address of `vq->vring.desc[desc->next]`.
- * 19. Set `desc->addr` to `data_addr`.
- * 20. Set `desc->len` to `size`.
- * 21. Set `desc->flags` to `0U`.
- * 22. Set `vq->free_index` to `desc->next`.
- * 23. Set `avail` to `vq->vring.avail->idx & (vq->vring.num-1U)`.
- * 24. Set `vq->vring.avail->ring[avail]` to `head`.
- * 25. Call `__sync_synchronize()`.
- * 26. Increment `vq->vring.avail->idx`.
- * 27. Return `EOK`.
+ * 1. If @p{self->state.info.inited} is equal to @p 0:
+ *    1. Return @p{EINVAL}.
+ * 2. If @p max_back_step is not equal to @p{0U}:
+ *    1. Return @p{EINVAL}.
+ * 3. Set @p dev to the address of @p{self->state.info}.
+ * 4. If @p size is greater than @p{MAX_PACKET_SIZE}:
+ *    1. Evaluate @p{PRINTF("frame of %%zu bytes is too long\n", size)}.
+ *    2. Return @p{EINVAL}.
+ * 5. Call @p reclaim_send_buffers() with the argument @p dev.
+ * 6. Set @p vq to the address of @p{dev->tx_vq}.
+ * 7. If @p{vq->num_free} is less than @p{2U}:
+ *    1. Evaluate @p{PRINTF("no free TX descriptors\n")}.
+ *    2. Return @p{EAGAIN}.
+ * 8. Set @p head to @p{vq->free_index}.
+ * 9. Call @p pok_virt_to_phys() with the argument
+ *    @p{dev->send_buffers[head].data}, and store the result in @p data_addr.
+ * 10. If @p data_addr is equal to @p{0U}:
+ *     1. Call @p printf() with the arguments
+ *        @p{"%%s: kernel says that virtual address is wrong\n"} and
+ *        @p{__func__}.
+ *     2. Return @p{EINVAL}.
+ * 11. Call @p memset() with the arguments the address of @p net_hdr, @p 0 and
+ *     @p{sizeof(net_hdr)}.
+ * 12. Subtract @p{2U} from @p{vq->num_free}.
+ * 13. Set @p desc to the address of @p{vq->vring.desc[head]}.
+ * 14. Call @p pok_virt_to_phys() with the address of @p net_hdr, and store the
+ *     result in @p{desc->addr}.
+ * 15. Set @p{desc->len} to @p{sizeof(net_hdr)}.
+ * 16. Set @p{desc->flags} to @p{VRING_DESC_F_NEXT}.
+ * 17. Call @p memcpy() with the arguments @p{dev->send_buffers[head].data},
+ *     @p buffer and @p size.
+ * 18. Set @p desc to the address of @p{vq->vring.desc[desc->next]}.
+ * 19. Set @p{desc->addr} to @p data_addr.
+ * 20. Set @p{desc->len} to @p size.
+ * 21. Set @p{desc->flags} to @p{0U}.
+ * 22. Set @p{vq->free_index} to @p{desc->next}.
+ * 23. Set @p avail to @p{vq->vring.avail->idx & (vq->vring.num-1U)}.
+ * 24. Set @p{vq->vring.avail->ring[avail]} to @p head.
+ * 25. Call @p{__sync_synchronize()}.
+ * 26. Increment @p{vq->vring.avail->idx}.
+ * 27. Return @p{EOK}.
  *
  * @calls
- * - `printf()`
- * - `reclaim_send_buffers()`
- * - `pok_virt_to_phys()`
- * - `memset()`
- * - `memcpy()`
- * - `__sync_synchronize()`
+ * - printf()
+ * - reclaim_send_buffers()
+ * - pok_virt_to_phys()
+ * - memset()
+ * - memcpy()
+ * - @p{__sync_synchronize()}
  */
 ret_e send_frame(VIRTIO_NET_DEV * self,
         char *buffer,
@@ -647,55 +656,55 @@ ret_e send_frame(VIRTIO_NET_DEV * self,
 }
 
 /**
- * @funcname `reclaim_send_buffers`
+ * @funcname reclaim_send_buffers
  *
  * @description
  * Returns the descriptors of the frames that the device has sent to the free
  * list, with preemption locked (it may be called by any thread).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `info` | `virtio_network_device_t *` | [in,out] The device. |
+ * @table
+ * @row{info, virtio_network_device_t *, [in,out] The device.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `e` | `vring_used_elem_t *` | The used element |
- * | `head` | `vring_desc_t *` | Its first descriptor |
- * | `index` | `uint16_t` | The position in the used ring |
- * | `tail` | `vring_desc_t *` | Its last descriptor |
- * | `total_descriptors` | `uint16_t` | The number of its descriptors |
- * | `vq` | `virtio_virtqueue_t *` | The transmit virtqueue |
+ * @table
+ * @row{e, vring_used_elem_t *, The used element}
+ * @row{head, vring_desc_t *, Its first descriptor}
+ * @row{index, uint16_t, The position in the used ring}
+ * @row{tail, vring_desc_t *, Its last descriptor}
+ * @row{total_descriptors, uint16_t, The number of its descriptors}
+ * @row{vq, virtio_virtqueue_t *, The transmit virtqueue}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `vq` to the address of `(info->tx_vq)`.
- * 2. Call `lock_preemption()`.
- * 3. While `vq->last_seen_used` is not equal to `vq->vring.used->idx`:
- *    1. Set `index` to `vq->last_seen_used & (vq->vring.num-1U)`.
- *    2. Set `e` to the address of `vq->vring.used->ring[index]`.
- *    3. Set `head` to the address of `vq->vring.desc[e->id]`.
- *    4. Set `tail` to `head`.
- *    5. Set `total_descriptors` to `1`.
- *    6. While `(tail->flags & VRING_DESC_F_NEXT)` is not equal to `0U`:
- *       1. Increment `total_descriptors`.
- *       2. Set `tail` to the address of `vq->vring.desc[tail->next]`.
- *    7. Add `total_descriptors` to `vq->num_free`.
- *    8. Set `tail->next` to `vq->free_index`.
- *    9. Set `vq->free_index` to `e->id`.
- *    10. Increment `vq->last_seen_used`.
- * 4. Call `unlock_preemption()`.
+ * 1. Set @p vq to the address of @p{(info->tx_vq)}.
+ * 2. Call @p lock_preemption().
+ * 3. While @p{vq->last_seen_used} is not equal to @p{vq->vring.used->idx}:
+ *    1. Set @p index to @p{vq->last_seen_used & (vq->vring.num-1U)}.
+ *    2. Set @p e to the address of @p{vq->vring.used->ring[index]}.
+ *    3. Set @p head to the address of @p{vq->vring.desc[e->id]}.
+ *    4. Set @p tail to @p head.
+ *    5. Set @p total_descriptors to @p 1.
+ *    6. While @p{(tail->flags & VRING_DESC_F_NEXT)} is not equal to @p{0U}:
+ *       1. Increment @p total_descriptors.
+ *       2. Set @p tail to the address of @p{vq->vring.desc[tail->next]}.
+ *    7. Add @p total_descriptors to @p{vq->num_free}.
+ *    8. Set @p{tail->next} to @p{vq->free_index}.
+ *    9. Set @p{vq->free_index} to @p{e->id}.
+ *    10. Increment @p{vq->last_seen_used}.
+ * 4. Call @p unlock_preemption().
  *
  * @calls
- * - `lock_preemption()`
- * - `unlock_preemption()`
+ * - lock_preemption()
+ * - unlock_preemption()
  */
 static void reclaim_send_buffers(virtio_network_device_t *info)
 {
@@ -732,7 +741,7 @@ static void reclaim_send_buffers(virtio_network_device_t *info)
 }
 
 /**
- * @funcname `reclaim_receive_buffers`
+ * @funcname reclaim_receive_buffers
  *
  * @description
  * Passes the frames that the device has received to the out port, puts their
@@ -740,67 +749,67 @@ static void reclaim_send_buffers(virtio_network_device_t *info)
  * locked, unlocked between the frames.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in,out] The component. |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buf` | `receive_buffer_t *` | The receive buffer |
- * | `desc` | `vring_desc_t *` | Its descriptor |
- * | `dev` | `virtio_network_device_t *` | The device |
- * | `e` | `vring_used_elem_t *` | The used element |
- * | `index` | `uint16_t` | The position in the used ring |
- * | `old_last_seen_used` | `uint16_t` | The used index before |
- * | `vq` | `virtio_virtqueue_t *` | The receive virtqueue |
+ * @table
+ * @row{buf, receive_buffer_t *, The receive buffer}
+ * @row{desc, vring_desc_t *, Its descriptor}
+ * @row{dev, virtio_network_device_t *, The device}
+ * @row{e, vring_used_elem_t *, The used element}
+ * @row{index, uint16_t, The position in the used ring}
+ * @row{old_last_seen_used, uint16_t, The used index before}
+ * @row{vq, virtio_virtqueue_t *, The receive virtqueue}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `dev` to the address of `self->state.info`.
- * 2. Set `vq` to the address of `dev->rx_vq`.
- * 3. Call `lock_preemption()`.
- * 4. Set `old_last_seen_used` to `vq->last_seen_used`.
- * 5. While `vq->last_seen_used` is not equal to `vq->vring.used->idx`:
- *    1. Set `index` to `vq->last_seen_used & (vq->vring.num-1U)`.
- *    2. Set `e` to the address of `vq->vring.used->ring[index]`.
- *    3. Set `desc` to the address of `vq->vring.desc[e->id]`.
- *    4. Call `pok_phys_to_virt()` with the argument `desc->addr`, and store the
- *       result in `buf`.
- *    5. If `buf` is NULL:
- *       1. Call `printf()` with the arguments
- *          `"%%s: kernel says that physical address is wrong\n"` and
- *          `__func__`.
- *       2. Call `unlock_preemption()`.
+ * 1. Set @p dev to the address of @p{self->state.info}.
+ * 2. Set @p vq to the address of @p{dev->rx_vq}.
+ * 3. Call @p lock_preemption().
+ * 4. Set @p old_last_seen_used to @p{vq->last_seen_used}.
+ * 5. While @p{vq->last_seen_used} is not equal to @p{vq->vring.used->idx}:
+ *    1. Set @p index to @p{vq->last_seen_used & (vq->vring.num-1U)}.
+ *    2. Set @p e to the address of @p{vq->vring.used->ring[index]}.
+ *    3. Set @p desc to the address of @p{vq->vring.desc[e->id]}.
+ *    4. Call @p pok_phys_to_virt() with the argument @p{desc->addr}, and store
+ *       the result in @p buf.
+ *    5. If @p buf is NULL:
+ *       1. Call @p printf() with the arguments
+ *          @p{"%%s: kernel says that physical address is wrong\n"} and
+ *          @p{__func__}.
+ *       2. Call @p unlock_preemption().
  *       3. Return.
- *    6. Call `VIRTIO_NET_DEV_call_portB_handle()` with the arguments `self`,
- *       `(const char *)&buf->packet` and
- *       `e->len - sizeof(virtio_net_hdr_t)`.
- *    7. Increment `vq->num_free`.
- *    8. Set `desc->next` to `vq->free_index`.
- *    9. Set `vq->free_index` to `e->id`.
- *    10. Increment `vq->last_seen_used`.
- *    11. Call `use_receive_buffer()` with the arguments `dev` and `buf`.
- *    12. Call `unlock_preemption()`.
- *    13. Call `lock_preemption()`.
- * 6. If `old_last_seen_used` is not equal to `vq->last_seen_used`:
- *    1. Call `notify_receive_buffers()` with the argument `dev`.
- * 7. Call `unlock_preemption()`.
+ *    6. Call @p VIRTIO_NET_DEV_call_portB_handle() with the arguments @p self,
+ *       @p{(const char *)&buf->packet} and
+ *       @p{e->len - sizeof(virtio_net_hdr_t)}.
+ *    7. Increment @p{vq->num_free}.
+ *    8. Set @p{desc->next} to @p{vq->free_index}.
+ *    9. Set @p{vq->free_index} to @p{e->id}.
+ *    10. Increment @p{vq->last_seen_used}.
+ *    11. Call @p use_receive_buffer() with the arguments @p dev and @p buf.
+ *    12. Call @p unlock_preemption().
+ *    13. Call @p lock_preemption().
+ * 6. If @p old_last_seen_used is not equal to @p{vq->last_seen_used}:
+ *    1. Call @p notify_receive_buffers() with the argument @p dev.
+ * 7. Call @p unlock_preemption().
  *
  * @calls
- * - `lock_preemption()`
- * - `pok_phys_to_virt()`
- * - `printf()`
- * - `unlock_preemption()`
- * - `VIRTIO_NET_DEV_call_portB_handle()`
- * - `use_receive_buffer()`
- * - `notify_receive_buffers()`
+ * - lock_preemption()
+ * - pok_phys_to_virt()
+ * - printf()
+ * - unlock_preemption()
+ * - VIRTIO_NET_DEV_call_portB_handle()
+ * - use_receive_buffer()
+ * - notify_receive_buffers()
  */
 static void reclaim_receive_buffers(VIRTIO_NET_DEV *self)
 {
@@ -855,16 +864,16 @@ static void reclaim_receive_buffers(VIRTIO_NET_DEV *self)
 }
 
 /**
- * @funcname `flush_send`
+ * @funcname flush_send
  *
  * @description
  * The flush operation of the component: notifies the device of the frames in
  * the transmit virtqueue.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in] The component. |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in] The component.}
+ * @endtable
  *
  * @return EOK, or EINVAL if the device isn't initialized.
  *
@@ -872,22 +881,22 @@ static void reclaim_receive_buffers(VIRTIO_NET_DEV *self)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `virtio_network_device_t *` | The device |
+ * @table
+ * @row{dev, virtio_network_device_t *, The device}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `self->state.info.inited` is equal to `0`:
- *    1. Return `EINVAL`.
- * 2. Set `dev` to the address of `self->state.info`.
+ * 1. If @p{self->state.info.inited} is equal to @p 0:
+ *    1. Return @p{EINVAL}.
+ * 2. Set @p dev to the address of @p{self->state.info}.
  * 3. Execute the assembly code
- *    `outw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *    `VIRTIO_PCI_QUEUE_NOTIFY, (uint16_t) VIRTIO_NETWORK_TX_VIRTQUEUE)`.
- * 4. Return `EOK`.
+ *    @p{outw(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *    @p{VIRTIO_PCI_QUEUE_NOTIFY, (uint16_t) VIRTIO_NETWORK_TX_VIRTQUEUE)}.
+ * 4. Return @p{EOK}.
  *
  * @calls
  * None.
@@ -910,7 +919,7 @@ ret_e flush_send(VIRTIO_NET_DEV *self)
  */
 
 /**
- * @funcname `init_device`
+ * @funcname init_device
  *
  * @description
  * Initializes the device (PCI part): finds it, resets it, sets up its
@@ -918,9 +927,9 @@ ret_e flush_send(VIRTIO_NET_DEV *self)
  * allocates the send buffers.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `state` | `VIRTIO_NET_DEV_state *` | [in,out] The component's state. |
+ * @table
+ * @row{state, VIRTIO_NET_DEV_state *, [in,out] The component's state.}
+ * @endtable
  *
  * @return TRUE on success, FALSE otherwise.
  *
@@ -928,67 +937,69 @@ ret_e flush_send(VIRTIO_NET_DEV *self)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `virtio_network_device_t *` | The device |
- * | `features` | `uint32_t` | The device's features |
- * | `recognized_features` | `uint32_t` | The features used |
+ * @table
+ * @row{dev, virtio_network_device_t *, The device}
+ * @row{features, uint32_t, The device's features}
+ * @row{recognized_features, uint32_t, The features used}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `dev` to the address of `state->info`.
- * 2. Call `pci_get_dev_by_bdf()` with the arguments `state->pci_bus`,
- *    `state->pci_dev`, `state->pci_fn` and the address of `dev->pci_device`.
- * 3. If `dev->pci_device.vendor_id` is equal to `0xFFFFU`:
- *    1. Evaluate `PRINTF("have not found virtio device\n")`.
- *    2. Return `FALSE`.
- * 4. Keep only the bits `~0xFU` of
- *    `dev->pci_device.resources[PCI_RESOURCE_BAR0].addr`.
+ * 1. Set @p dev to the address of @p{state->info}.
+ * 2. Call @p pci_get_dev_by_bdf() with the arguments @p{state->pci_bus},
+ *    @p{state->pci_dev}, @p{state->pci_fn} and the address of
+ *    @p{dev->pci_device}.
+ * 3. If @p{dev->pci_device.vendor_id} is equal to @p{0xFFFFU}:
+ *    1. Evaluate @p{PRINTF("have not found virtio device\n")}.
+ *    2. Return @p{FALSE}.
+ * 4. Keep only the bits @p{~0xFU} of
+ *    @p{dev->pci_device.resources[PCI_RESOURCE_BAR0].addr}.
  * 5. Execute the assembly code
- *    `outb(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *    `VIRTIO_PCI_STATUS, 0x0)`.
- * 6. Call `set_status_bit()` with the arguments the address of
- *    `dev->pci_device` and `VIRTIO_CONFIG_S_ACKNOWLEDGE`.
- * 7. Call `set_status_bit()` with the arguments the address of
- *    `dev->pci_device` and `VIRTIO_CONFIG_S_DRIVER`.
- * 8. If `setup_virtqueue(dev, VIRTIO_NETWORK_RX_VIRTQUEUE, &dev->rx_vq)` is
- *    false or `setup_virtqueue(dev, VIRTIO_NETWORK_TX_VIRTQUEUE, &dev->tx_vq)`
- *    is false:
- *    1. Return `FALSE`.
- * 9. Call `setup_receive_buffers()` with the argument `dev`.
- * 10. Set `features` to
- *     `inl(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *     `VIRTIO_PCI_HOST_FEATURES)`.
- * 11. Set `recognized_features` to `0`.
- * 12. If `(features & (1U << VIRTIO_NET_F_MAC))` is not equal to `0U`:
- *     1. Call `read_mac_address()` with the argument `dev`.
- *     2. Set the bits `(1U << VIRTIO_NET_F_MAC)` in `recognized_features`.
+ *    @p{outb(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *    @p{VIRTIO_PCI_STATUS, 0x0)}.
+ * 6. Call @p set_status_bit() with the arguments the address of
+ *    @p{dev->pci_device} and @p{VIRTIO_CONFIG_S_ACKNOWLEDGE}.
+ * 7. Call @p set_status_bit() with the arguments the address of
+ *    @p{dev->pci_device} and @p{VIRTIO_CONFIG_S_DRIVER}.
+ * 8. If @p{setup_virtqueue(dev, VIRTIO_NETWORK_RX_VIRTQUEUE, &dev->rx_vq)} is
+ *    false or
+ *    @p{setup_virtqueue(dev, VIRTIO_NETWORK_TX_VIRTQUEUE, &dev->tx_vq)} is
+ *    false:
+ *    1. Return @p{FALSE}.
+ * 9. Call @p setup_receive_buffers() with the argument @p dev.
+ * 10. Set @p features to
+ *     @p{inl(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *     @p{VIRTIO_PCI_HOST_FEATURES)}.
+ * 11. Set @p recognized_features to @p 0.
+ * 12. If @p{(features & (1U << VIRTIO_NET_F_MAC))} is not equal to @p{0U}:
+ *     1. Call @p read_mac_address() with the argument @p dev.
+ *     2. Set the bits @p{(1U << VIRTIO_NET_F_MAC)} in @p recognized_features.
  * 13. Otherwise:
- *     1. Evaluate `PRINTF("MAC address is not configured\n")`.
- *     2. Call `set_status_bit()` with the arguments the address of
- *        `dev->pci_device` and `VIRTIO_CONFIG_S_FAILED`.
- *     3. Return `FALSE`.
+ *     1. Evaluate @p{PRINTF("MAC address is not configured\n")}.
+ *     2. Call @p set_status_bit() with the arguments the address of
+ *        @p{dev->pci_device} and @p{VIRTIO_CONFIG_S_FAILED}.
+ *     3. Return @p{FALSE}.
  * 14. Execute the assembly code
- *     `outl(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +`
- *     `VIRTIO_PCI_GUEST_FEATURES, recognized_features)`.
- * 15. Call `set_status_bit()` with the arguments the address of
- *     `dev->pci_device` and `VIRTIO_CONFIG_S_DRIVER_OK`.
- * 16. Call `smalloc()` with the argument
- *     `sizeof(*dev->send_buffers) * dev->tx_vq.vring.num`, and store the result
- *     in `dev->send_buffers`.
- * 17. Return `TRUE`.
+ *     @p{outl(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
+ *     @p{VIRTIO_PCI_GUEST_FEATURES, recognized_features)}.
+ * 15. Call @p set_status_bit() with the arguments the address of
+ *     @p{dev->pci_device} and @p{VIRTIO_CONFIG_S_DRIVER_OK}.
+ * 16. Call @p smalloc() with the argument
+ *     @p{sizeof(*dev->send_buffers) * dev->tx_vq.vring.num}, and store the
+ *     result in @p{dev->send_buffers}.
+ * 17. Return @p{TRUE}.
  *
  * @calls
- * - `pci_get_dev_by_bdf()`
- * - `printf()`
- * - `set_status_bit()`
- * - `setup_virtqueue()`
- * - `setup_receive_buffers()`
- * - `read_mac_address()`
- * - `smalloc()`
+ * - pci_get_dev_by_bdf()
+ * - printf()
+ * - set_status_bit()
+ * - setup_virtqueue()
+ * - setup_receive_buffers()
+ * - read_mac_address()
+ * - smalloc()
  */
 static pok_bool_t init_device(VIRTIO_NET_DEV_state *state)
 {
@@ -1055,16 +1066,16 @@ static pok_bool_t init_device(VIRTIO_NET_DEV_state *state)
 }
 
 /**
- * @funcname `virtio_receive_activity`
+ * @funcname virtio_receive_activity
  *
  * @description
  * The activity of the component: handles the received frames, if the device is
  * initialized.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in,out] The component. |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1077,11 +1088,11 @@ static pok_bool_t init_device(VIRTIO_NET_DEV_state *state)
  * @llr
  *
  * @design
- * 1. If `self->state.info.inited` is not equal to `0`:
- *    1. Call `reclaim_receive_buffers()` with the argument `self`.
+ * 1. If @p{self->state.info.inited} is not equal to @p 0:
+ *    1. Call @p reclaim_receive_buffers() with the argument @p self.
  *
  * @calls
- * - `reclaim_receive_buffers()`
+ * - reclaim_receive_buffers()
  */
 void virtio_receive_activity(VIRTIO_NET_DEV *self)
 {
@@ -1094,15 +1105,15 @@ void virtio_receive_activity(VIRTIO_NET_DEV *self)
  * init
  */
 /**
- * @funcname `virtio_init`
+ * @funcname virtio_init
  *
  * @description
  * The init function of the component: initializes the device.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in,out] The component. |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1115,11 +1126,11 @@ void virtio_receive_activity(VIRTIO_NET_DEV *self)
  * @llr
  *
  * @design
- * 1. If `init_device(&self->state)` is true:
- *    1. Set `self->state.info.inited` to `1`.
+ * 1. If @p{init_device(&self->state)} is true:
+ *    1. Set @p{self->state.info.inited} to @p 1.
  *
  * @calls
- * - `init_device()`
+ * - init_device()
  */
 void virtio_init(VIRTIO_NET_DEV *self)
 {

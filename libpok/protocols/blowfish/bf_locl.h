@@ -17,6 +17,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the macro
  * FIPS_NON_FIPS_VCIPHER_Init is moved here from
  * libpok/protocols/blowfish/bf_skey.c.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -141,19 +146,19 @@
 			}
 
 /**
- * @macroname `n2ln`
+ * @macroname n2ln
  *
  * @description
- * Reads `n` (1 to 8) bytes at `c`, most significant first, into `l1` and `l2`;
- * `c` is not advanced (unlike n2l()).
+ * Reads @p n (1 to 8) bytes at @p c, most significant first, into @p l1 and
+ * @p l2;
+ * @p c is not advanced (unlike n2l()).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `c` | The pointer to the bytes (an lvalue: char *). |
- * | `l1` | Receives the first word. |
- * | `l2` | Receives the second word. |
- * | `n` | The number of bytes. |
+ * @params_macro
+ * @row{c, @d{The pointer to the bytes (an lvalue: char *).}}
+ * @row{l1, @d{Receives the first word.}}
+ * @row{l2, @d{Receives the second word.}}
+ * @row{n, @d{The number of bytes.}}
+ * @endtable
  */
 #define n2ln(c,l1,l2,n)	{ \
 			c+=n; \
@@ -171,19 +176,19 @@
 			}
 
 /**
- * @macroname `l2nn`
+ * @macroname l2nn
  *
  * @description
- * Writes `n` (1 to 8) bytes of `l1` and `l2` at `c`, most significant first;
- * `c` is not advanced (unlike l2n()).
+ * Writes @p n (1 to 8) bytes of @p l1 and @p l2 at @p c, most significant
+ * first;
+ * @p c is not advanced (unlike l2n()).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `l1` | The first word. |
- * | `l2` | The second word. |
- * | `c` | The pointer to the bytes (an lvalue: char *). |
- * | `n` | The number of bytes. |
+ * @params_macro
+ * @row{l1, @d{The first word.}}
+ * @row{l2, @d{The second word.}}
+ * @row{c, @d{The pointer to the bytes (an lvalue: char *).}}
+ * @row{n, @d{The number of bytes.}}
+ * @endtable
  */
 #define l2nn(l1,l2,c,n)	{ \
 			c+=n; \
@@ -230,19 +235,19 @@
  */
 
 /**
- * @macroname `BF_ENC`
+ * @macroname BF_ENC
  *
  * @description
- * One round of blowfish: xors into `LL` the P-array entry and the F function of
- * `R` (the variant is explained in the comment above).
+ * One round of blowfish: xors into @p LL the P-array entry and the F function
+ * of
+ * @p R (the variant is explained in the comment above).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The half block changed. |
- * | `R` | The other half block. |
- * | `KEY` | The key schedule, as an array of BF_LONG. |
- * | `Pi` | The index of the P-array entry. |
+ * @params_macro
+ * @row{LL, @d{The half block changed.}}
+ * @row{R, @d{The other half block.}}
+ * @row{KEY, @d{The key schedule, as an array of BF_LONG.}}
+ * @row{Pi, @d{The index of the P-array entry.}}
+ * @endtable
  */
 #define BF_ENC(LL,R,KEY,Pi) (\
 	LL^=KEY[Pi], \
@@ -258,7 +263,7 @@
 #ifndef BF_LONG_LOG2
 
 /**
- * @macroname `BF_LONG_LOG2`
+ * @macroname BF_LONG_LOG2
  *
  * @description
  * The base-2 logarithm of the size of BF_LONG in bytes (BF_PTR variant): 2,
@@ -268,7 +273,7 @@
 #endif
 
 /**
- * @macroname `BF_M`
+ * @macroname BF_M
  *
  * @description
  * The mask of an S-box offset in bytes (BF_PTR variant).
@@ -276,7 +281,7 @@
 #define BF_M  (0xFF<<BF_LONG_LOG2)
 
 /**
- * @macroname `BF_0`
+ * @macroname BF_0
  *
  * @description
  * The shift of the S-box offset of the first byte (BF_PTR variant).
@@ -284,7 +289,7 @@
 #define BF_0  (24-BF_LONG_LOG2)
 
 /**
- * @macroname `BF_1`
+ * @macroname BF_1
  *
  * @description
  * The shift of the S-box offset of the second byte (BF_PTR variant).
@@ -292,7 +297,7 @@
 #define BF_1  (16-BF_LONG_LOG2)
 
 /**
- * @macroname `BF_2`
+ * @macroname BF_2
  *
  * @description
  * The shift of the S-box offset of the third byte (BF_PTR variant).
@@ -300,7 +305,7 @@
 #define BF_2  ( 8-BF_LONG_LOG2)
 
 /**
- * @macroname `BF_3`
+ * @macroname BF_3
  *
  * @description
  * The shift of the S-box offset of the fourth byte, to the left (BF_PTR
@@ -318,19 +323,19 @@
  */
 
 /**
- * @macroname `BF_ENC`
+ * @macroname BF_ENC
  *
  * @description
- * One round of blowfish: xors into `LL` the P-array entry and the F function of
- * `R` (the variant is explained in the comment above).
+ * One round of blowfish: xors into @p LL the P-array entry and the F function
+ * of
+ * @p R (the variant is explained in the comment above).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The half block changed. |
- * | `R` | The other half block. |
- * | `S` | The S-boxes. |
- * | `P` | The P-array entry. |
+ * @params_macro
+ * @row{LL, @d{The half block changed.}}
+ * @row{R, @d{The other half block.}}
+ * @row{S, @d{The S-boxes.}}
+ * @row{P, @d{The P-array entry.}}
+ * @endtable
  */
 #define BF_ENC(LL,R,S,P) ( \
 	LL^=P, \
@@ -350,19 +355,19 @@
  */
 
 /**
- * @macroname `BF_ENC`
+ * @macroname BF_ENC
  *
  * @description
- * One round of blowfish: xors into `LL` the P-array entry and the F function of
- * `R` (the variant is explained in the comment above).
+ * One round of blowfish: xors into @p LL the P-array entry and the F function
+ * of
+ * @p R (the variant is explained in the comment above).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `LL` | The half block changed. |
- * | `R` | The other half block. |
- * | `S` | The S-boxes. |
- * | `P` | The P-array entry. |
+ * @params_macro
+ * @row{LL, @d{The half block changed.}}
+ * @row{R, @d{The other half block.}}
+ * @row{S, @d{The S-boxes.}}
+ * @row{P, @d{The P-array entry.}}
+ * @endtable
  */
 #define BF_ENC(LL,R,S,P) ( \
 	LL^=P, \
@@ -374,16 +379,15 @@
 #endif
 
 /**
- * @macroname `FIPS_NON_FIPS_VCIPHER_Init`
+ * @macroname FIPS_NON_FIPS_VCIPHER_Init
  *
  * @description
  * The declarator of the function that sets the key of a cipher (BF_set_key()
  * for blowfish), which bf_skey.c defines with it.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `alg` | The name of the cipher (BF). |
+ * @params_macro
+ * @row{alg, @d{The name of the cipher (BF).}}
+ * @endtable
  */
 #define FIPS_NON_FIPS_VCIPHER_Init(alg) \
 	void alg##_set_key(alg##_KEY *key, int len, const unsigned char *data)

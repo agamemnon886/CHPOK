@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,8 @@
 
 /**
  * @file
- * `__ieee754_sinhf()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_sinhf()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 #include <config.h>
 #ifdef POK_NEEDS_LIBMATH
@@ -51,67 +57,67 @@
 static const float one = 1.0, shuge = 1.0e37;
 
 /**
- * @funcname `__ieee754_sinhf`
+ * @funcname __ieee754_sinhf
  *
  * @description
  * Computes the hyperbolic sine of x, in float: the IEEE 754 core of sinhf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const float` | A constant of the algorithm |
- * | `shuge` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{one, const float, A constant of the algorithm}
+ * @row{shuge, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `h` | `float` | A temporary of the computation |
- * | `ix` | `int32_t` | The bits of x without the sign bit |
- * | `jx` | `int32_t` | The bits of x |
- * | `t` | `float` | A temporary of the computation |
- * | `w` | `float` | A temporary of the computation |
+ * @table
+ * @row{h, float, A temporary of the computation}
+ * @row{ix, int32_t, The bits of x without the sign bit}
+ * @row{jx, int32_t, The bits of x}
+ * @row{t, float, A temporary of the computation}
+ * @row{w, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `jx` and `x`.
- * 2. Set `ix` to `jx&0x7fffffff`.
- * 3. If `ix` is greater than or equal to `0x7f800000`:
- *    1. Return `x+x`.
- * 4. Set `h` to `0.5`.
- * 5. If `jx` is less than `0`:
- *    1. Set `h` to `-h`.
- * 6. If `ix` is less than `0x41b00000`:
- *    1. If `ix` is less than `0x31800000`:
- *       1. If `shuge+x` is greater than `one`:
- *          1. Return `x`.
- *    2. Call `expm1f()` with the argument `fabsf(x)`, and store the result in
- *       `t`.
- *    3. If `ix` is less than `0x3f800000`:
- *       1. Return `h*((float)2.0*t-t*t/(t+one))`.
- *    4. Return `h*(t+t/(t+one))`.
- * 7. If `ix` is less than `0x42b17180`:
- *    1. Return `h*__ieee754_expf(fabsf(x))`.
- * 8. If `ix` is less than or equal to `0x42b2d4fc`:
- *    1. Call `__ieee754_expf()` with the argument `(float)0.5*fabsf(x)`, and
- *       store the result in `w`.
- *    2. Set `t` to `h*w`.
- *    3. Return `t*w`.
- * 9. Return `x*shuge`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p jx and @p x.
+ * 2. Set @p ix to @p{jx&0x7fffffff}.
+ * 3. If @p ix is greater than or equal to @p{0x7f800000}:
+ *    1. Return @p{x+x}.
+ * 4. Set @p h to @p{0.5}.
+ * 5. If @p jx is less than @p 0:
+ *    1. Set @p h to @p{-h}.
+ * 6. If @p ix is less than @p{0x41b00000}:
+ *    1. If @p ix is less than @p{0x31800000}:
+ *       1. If @p{shuge+x} is greater than @p{one}:
+ *          1. Return @p x.
+ *    2. Call @p expm1f() with the argument @p{fabsf(x)}, and store the result
+ *       in @p t.
+ *    3. If @p ix is less than @p{0x3f800000}:
+ *       1. Return @p{h*((float)2.0*t-t*t/(t+one))}.
+ *    4. Return @p{h*(t+t/(t+one))}.
+ * 7. If @p ix is less than @p{0x42b17180}:
+ *    1. Return @p{h*__ieee754_expf(fabsf(x))}.
+ * 8. If @p ix is less than or equal to @p{0x42b2d4fc}:
+ *    1. Call @p{__ieee754_expf()} with the argument @p{(float)0.5*fabsf(x)},
+ *       and store the result in @p w.
+ *    2. Set @p t to @p{h*w}.
+ *    3. Return @p{t*w}.
+ * 9. Return @p{x*shuge}.
  *
  * @calls
- * - `expm1f()`
- * - `fabsf()`
- * - `__ieee754_expf()`
+ * - expm1f()
+ * - fabsf()
+ * - @p{__ieee754_expf()}
  */
 float
 __ieee754_sinhf(float x)

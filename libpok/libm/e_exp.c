@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,7 @@
 
 /**
  * @file
- * `__ieee754_exp()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_exp()} of libpok's math library (fdlibm, from Sun Microsystems).
  */
 /* __ieee754_exp(x)
  * Returns the exponential of x.
@@ -127,103 +132,103 @@ P5   =  4.13813679705723846039e-08; /* 0x3E663769, 0x72BEA4D0 */
 
 
 /**
- * @funcname `__ieee754_exp`
+ * @funcname __ieee754_exp
  *
  * @description
  * Computes e raised to the power x: the IEEE 754 core of exp().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `P1` | `const double` | A constant of the algorithm |
- * | `P2` | `const double` | A constant of the algorithm |
- * | `P3` | `const double` | A constant of the algorithm |
- * | `P4` | `const double` | A constant of the algorithm |
- * | `P5` | `const double` | A constant of the algorithm |
- * | `halF` | `const double[2]` | A constant of the algorithm |
- * | `huge` | `const double` | A constant of the algorithm |
- * | `invln2` | `const double` | A constant of the algorithm |
- * | `ln2HI` | `const double[2]` | A constant of the algorithm |
- * | `ln2LO` | `const double[2]` | A constant of the algorithm |
- * | `o_threshold` | `const double` | A constant of the algorithm |
- * | `one` | `const double` | A constant of the algorithm |
- * | `twom1000` | `const double` | A constant of the algorithm |
- * | `u_threshold` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{P1, const double, A constant of the algorithm}
+ * @row{P2, const double, A constant of the algorithm}
+ * @row{P3, const double, A constant of the algorithm}
+ * @row{P4, const double, A constant of the algorithm}
+ * @row{P5, const double, A constant of the algorithm}
+ * @row{halF, const double[2], A constant of the algorithm}
+ * @row{huge, const double, A constant of the algorithm}
+ * @row{invln2, const double, A constant of the algorithm}
+ * @row{ln2HI, const double[2], A constant of the algorithm}
+ * @row{ln2LO, const double[2], A constant of the algorithm}
+ * @row{o_threshold, const double, A constant of the algorithm}
+ * @row{one, const double, A constant of the algorithm}
+ * @row{twom1000, const double, A constant of the algorithm}
+ * @row{u_threshold, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `double` | A temporary of the computation |
- * | `hi` | `double` | A temporary of the computation |
- * | `hx` | `uint32_t` | The high word of x |
- * | `hy` | `uint32_t` | The high word of y |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `lo` | `double` | A temporary of the computation |
- * | `lx` | `uint32_t` | The low word of x |
- * | `t` | `double` | A temporary of the computation |
- * | `xsb` | `int32_t` | A temporary of the computation |
- * | `y` | `double` | A temporary of the computation |
+ * @table
+ * @row{c, double, A temporary of the computation}
+ * @row{hi, double, A temporary of the computation}
+ * @row{hx, uint32_t, The high word of x}
+ * @row{hy, uint32_t, The high word of y}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{lo, double, A temporary of the computation}
+ * @row{lx, uint32_t, The low word of x}
+ * @row{t, double, A temporary of the computation}
+ * @row{xsb, int32_t, A temporary of the computation}
+ * @row{y, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `hi` to `lo = 0`.
- * 2. Set `k` to `0`.
- * 3. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 4. Set `xsb` to `(hx>>31)&1`.
- * 5. Keep only the bits `0x7fffffff` of `hx`.
- * 6. If `hx` is greater than or equal to `0x40862E42`:
- *    1. If `hx` is greater than or equal to `0x7ff00000`:
- *       1. Use the macro `GET_LOW_WORD()` with the arguments `lx` and `x`.
- *       2. If `((hx&0xfffff)|lx)` is not equal to `0`:
- *          1. Return `x+x`.
+ * 1. Set @p hi to @p{lo = 0}.
+ * 2. Set @p k to @p 0.
+ * 3. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 4. Set @p xsb to @p{(hx>>31)&1}.
+ * 5. Keep only the bits @p{0x7fffffff} of @p hx.
+ * 6. If @p hx is greater than or equal to @p{0x40862E42}:
+ *    1. If @p hx is greater than or equal to @p{0x7ff00000}:
+ *       1. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
+ *       2. If @p{((hx&0xfffff)|lx)} is not equal to @p 0:
+ *          1. Return @p{x+x}.
  *       3. Otherwise:
- *          1. Return `x` if `xsb` is equal to `0`, otherwise `0.0`.
- *    2. If `x` is greater than `o_threshold`:
- *       1. Return `huge*huge`.
- *    3. If `x` is less than `u_threshold`:
- *       1. Return `twom1000*twom1000`.
- * 7. If `hx` is greater than `0x3fd62e42`:
- *    1. If `hx` is less than `0x3FF0A2B2`:
- *       1. Set `hi` to `x-ln2HI[xsb]`.
- *       2. Set `lo` to `ln2LO[xsb]`.
- *       3. Set `k` to `1-xsb-xsb`.
+ *          1. Return @p x if @p xsb is equal to @p 0, otherwise @p{0.0}.
+ *    2. If @p x is greater than @p{o_threshold}:
+ *       1. Return @p{huge*huge}.
+ *    3. If @p x is less than @p{u_threshold}:
+ *       1. Return @p{twom1000*twom1000}.
+ * 7. If @p hx is greater than @p{0x3fd62e42}:
+ *    1. If @p hx is less than @p{0x3FF0A2B2}:
+ *       1. Set @p hi to @p{x-ln2HI[xsb]}.
+ *       2. Set @p lo to @p{ln2LO[xsb]}.
+ *       3. Set @p k to @p{1-xsb-xsb}.
  *    2. Otherwise:
- *       1. Set `k` to `invln2*x+halF[xsb]`.
- *       2. Set `t` to `k`.
- *       3. Set `hi` to `x - t*ln2HI[0]`.
- *       4. Set `lo` to `t*ln2LO[0]`.
- *    3. Set `x` to `hi - lo`.
- * 8. Otherwise, if `hx` is less than `0x3e300000`:
- *    1. If `huge+x` is greater than `one`:
- *       1. Return `one+x`.
+ *       1. Set @p k to @p{invln2*x+halF[xsb]}.
+ *       2. Set @p t to @p k.
+ *       3. Set @p hi to @p{x - t*ln2HI[0]}.
+ *       4. Set @p lo to @p{t*ln2LO[0]}.
+ *    3. Set @p x to @p{hi - lo}.
+ * 8. Otherwise, if @p hx is less than @p{0x3e300000}:
+ *    1. If @p{huge+x} is greater than @p{one}:
+ *       1. Return @p{one+x}.
  * 9. Otherwise:
- *    1. Set `k` to `0`.
- * 10. Set `t` to `x*x`.
- * 11. Set `c` to `x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))`.
- * 12. If `k` is equal to `0`:
- *     1. Return `one-((x*c)/(c-2.0)-x)`.
+ *    1. Set @p k to @p 0.
+ * 10. Set @p t to @p{x*x}.
+ * 11. Set @p c to @p{x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))}.
+ * 12. If @p k is equal to @p 0:
+ *     1. Return @p{one-((x*c)/(c-2.0)-x)}.
  * 13. Otherwise:
- *     1. Set `y` to `one-((lo-(x*c)/(2.0-c))-hi)`.
- * 14. If `k` is greater than or equal to `-1021`:
- *     1. Use the macro `GET_HIGH_WORD()` with the arguments `hy` and `y`.
- *     2. Use the macro `SET_HIGH_WORD()` with the arguments `y` and
- *        `hy+(k<<20)`.
- *     3. Return `y`.
+ *     1. Set @p y to @p{one-((lo-(x*c)/(2.0-c))-hi)}.
+ * 14. If @p k is greater than or equal to @p -1021:
+ *     1. Use the macro @p GET_HIGH_WORD() with the arguments @p hy and @p y.
+ *     2. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
+ *        @p{hy+(k<<20)}.
+ *     3. Return @p y.
  * 15. Otherwise:
- *     1. Use the macro `GET_HIGH_WORD()` with the arguments `hy` and `y`.
- *     2. Use the macro `SET_HIGH_WORD()` with the arguments `y` and
- *        `hy+((k+1000)<<20)`.
- *     3. Return `y*twom1000`.
+ *     1. Use the macro @p GET_HIGH_WORD() with the arguments @p hy and @p y.
+ *     2. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
+ *        @p{hy+((k+1000)<<20)}.
+ *     3. Return @p{y*twom1000}.
  *
  * @calls
  * None.

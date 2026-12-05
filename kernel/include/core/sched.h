@@ -31,6 +31,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the macro QEMU_TRACING of
  * kernel/core/sched.c is moved here; the Doxygen comment of the file is removed
  * (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 
@@ -79,7 +86,7 @@ extern pok_partition_t partition_gdb;
 #endif /* POK_NEEDS_GDB */
 
 /**
- * @typename `pok_sched_slot_t`
+ * @typename pok_sched_slot_t
  *
  * @description
  * A slot of the module's schedule (a window of the major time frame), set in
@@ -121,7 +128,7 @@ extern const uint8_t pok_module_sched_n;
  */
 extern const pok_time_t pok_config_scheduling_major_frame;
 
-/** \cond */
+/** @prototypes */
 void pok_sched_init(void); /* Initialize scheduling stuff */
 
 
@@ -283,10 +290,10 @@ void pok_partition_return_user_fp(void);
  */
 void pok_partition_restart(void);
 
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `QEMU_TRACING`
+ * @macroname QEMU_TRACING
  *
  * @description
  * Set to 1 to trace the scheduling with QEMU (its variables and code in

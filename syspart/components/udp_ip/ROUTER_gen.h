@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef ROUTER_GEN_H
@@ -47,7 +51,7 @@
     #include <interfaces/message_handler_gen.h>
 
 /**
- * @typename `ROUTER_state`
+ * @typename ROUTER_state
  *
  * @description
  * The state of an instance of the ROUTER component
@@ -62,7 +66,7 @@ typedef struct {
 }ROUTER_state;
 
 /**
- * @typename `ROUTER`
+ * @typename ROUTER
  *
  * @description
  * An instance of the ROUTER component: its state and its
@@ -91,7 +95,7 @@ typedef struct {
 } ROUTER;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e receive_packet(
           ROUTER *self, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4);
@@ -111,7 +115,7 @@ typedef struct {
  */
 void __ROUTER_init__(ROUTER *self);
 void __ROUTER_activity__(ROUTER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

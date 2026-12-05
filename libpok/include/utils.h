@@ -23,6 +23,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_UTILS_H
@@ -57,24 +64,23 @@ static inline void* ALIGN_PTR(void* ptr, uintptr_t align)
 }
 
 /**
- * @macroname `ARRAY_SIZE`
+ * @macroname ARRAY_SIZE
  *
  * @description
  * Return number of elements in the array: a size_t constant expression.
  *
- * The array should be declared as `<type> arr[<num>];` (not a pointer,
+ * The array should be declared as @p{<type> arr[<num>];} (not a pointer,
  * whose size would be divided instead).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `arr` | The array. |
+ * @params_macro
+ * @row{arr, @d{The array.}}
+ * @endtable
  */
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
 // TODO: this should be removed as it transforms possible read-only string.
-/** \cond */
+/** @prototypes */
 void strtoupper(char* s);
-/** \endcond */
+/** @endprototypes */
 
 #endif

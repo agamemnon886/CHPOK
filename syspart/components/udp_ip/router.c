@@ -29,6 +29,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -45,17 +51,17 @@
 #include "ROUTER_gen.h"
 
 /**
- * @funcname `get_ip_port_index`
+ * @funcname get_ip_port_index
  *
  * @description
  * Returns the index of an (IP address, port) pair in the component's map.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `state` | `ROUTER_state *` | [in] The component's state. |
- * | `ip` | `uint32_t` | [in] The IP address. |
- * | `port` | `uint16_t` | [in] The port. |
+ * @table
+ * @row{state, ROUTER_state *, [in] The component's state.}
+ * @row{ip, uint32_t, [in] The IP address.}
+ * @row{port, uint16_t, [in] The port.}
+ * @endtable
  *
  * @return The index, or -1 if it isn't there.
  *
@@ -63,23 +69,24 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cur_pair` | `udp_ip_pair_t *` | The pair |
- * | `i` | `size_t` | The index of a pair |
+ * @table
+ * @row{cur_pair, udp_ip_pair_t *, The pair}
+ * @row{i, size_t, The index of a pair}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than
- *    `state->map_ip_port_to_idx_len`, repeat (after each pass: increment `i`):
- *    1. Set `cur_pair` to the address of `state->map_ip_port_to_idx[i]`.
- *    2. If `cur_pair->ip` is equal to `ip` and `cur_pair->port` is equal to
- *       `port`:
- *       1. Return `(int32_t) i`.
- * 2. Return `-1`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{state->map_ip_port_to_idx_len}, repeat (after each pass: increment
+ *    @p i):
+ *    1. Set @p cur_pair to the address of @p{state->map_ip_port_to_idx[i]}.
+ *    2. If @p{cur_pair->ip} is equal to @p ip and @p{cur_pair->port} is equal
+ *       to @p{port}:
+ *       1. Return @p{(int32_t) i}.
+ * 2. Return @p -1.
  *
  * @calls
  * None.
@@ -96,20 +103,20 @@ static int32_t get_ip_port_index(ROUTER_state *state, uint32_t ip, uint16_t port
 }
 
 /**
- * @funcname `receive_packet`
+ * @funcname receive_packet
  *
  * @description
  * The udp_message_handle operation of the component: passes a packet to the out
  * port of its destination.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ROUTER *` | [in] The component. |
- * | `payload` | `const char *` | [in] The UDP payload. |
- * | `payload_size` | `size_t` | [in] Its size. |
- * | `ip` | `uint32_t` | [in] The destination IP address. |
- * | `port` | `uint16_t` | [in] The destination port. |
+ * @table
+ * @row{self, ROUTER *, [in] The component.}
+ * @row{payload, const char *, [in] The UDP payload.}
+ * @row{payload_size, size_t, [in] Its size.}
+ * @row{ip, uint32_t, [in] The destination IP address.}
+ * @row{port, uint16_t, [in] The destination port.}
+ * @endtable
  *
  * @return EOK, or EINVAL if the destination isn't in the map.
  *
@@ -117,31 +124,31 @@ static int32_t get_ip_port_index(ROUTER_state *state, uint32_t ip, uint16_t port
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `idx` | `int32_t` | The index of the destination |
+ * @table
+ * @row{idx, int32_t, The index of the destination}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `get_ip_port_index()` with the arguments the address of
- *    `self->state`, `ip` and `port`, and store the result in `idx`.
- * 2. If `idx` is less than `0`:
- *    1. Call `printf()` with the arguments
- *       `"ROUTER: packet not for us (from %%u.%%u.%%u.%%u:%%d)\n"`,
- *       `IP_PRINT(ip)`, `IP_PRINT(ip)`, `IP_PRINT(ip)`, `IP_PRINT(ip)` and
- *       `port`.
- *    2. Return `EINVAL`.
- * 3. Call `ROUTER_call_portArray_handle_by_index()` with the arguments `idx`,
- *    `self`, `payload` and `payload_size`.
- * 4. Return `EOK`.
+ * 1. Call @p get_ip_port_index() with the arguments the address of
+ *    @p{self->state}, @p ip and @p port, and store the result in @p idx.
+ * 2. If @p idx is less than @p 0:
+ *    1. Call @p printf() with the arguments
+ *       @p{"ROUTER: packet not for us (from %%u.%%u.%%u.%%u:%%d)\n"},
+ *       @p{IP_PRINT(ip)}, @p{IP_PRINT(ip)}, @p{IP_PRINT(ip)}, @p{IP_PRINT(ip)}
+ *       and @p port.
+ *    2. Return @p{EINVAL}.
+ * 3. Call @p ROUTER_call_portArray_handle_by_index() with the arguments @p idx,
+ *    @p self, @p payload and @p payload_size.
+ * 4. Return @p{EOK}.
  *
  * @calls
- * - `get_ip_port_index()`
- * - `printf()`
- * - `ROUTER_call_portArray_handle_by_index()`
+ * - get_ip_port_index()
+ * - printf()
+ * - ROUTER_call_portArray_handle_by_index()
  */
 ret_e receive_packet(ROUTER *self, const char *payload, size_t payload_size,
     uint32_t ip, uint16_t port)

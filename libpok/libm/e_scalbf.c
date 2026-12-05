@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,7 @@
 
 /**
  * @file
- * `__ieee754_scalbf()` of libpok's math library (fdlibm, from Sun
+ * @p{__ieee754_scalbf()} of libpok's math library (fdlibm, from Sun
  * Microsystems).
  */
 #include <config.h>
@@ -51,17 +56,17 @@ float
 __ieee754_scalbf(float x, int fn)
 #else
 /**
- * @funcname `__ieee754_scalbf`
+ * @funcname __ieee754_scalbf
  *
  * @description
  * Computes x times 2 raised to the power fn, in float: the IEEE 754 core of
  * scalbf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `fn` | `float` | [in] The power of 2. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{fn, float, [in] The power of 2.}
+ * @endtable
  *
  * @return The result.
  *
@@ -76,29 +81,29 @@ __ieee754_scalbf(float x, int fn)
  * @llr
  *
  * @design
- * 1. If `isnanf(x)||isnanf(fn)` holds:
- *    1. Return `x*fn`.
- * 2. If `finitef(fn)` is false:
- *    1. If `fn` is greater than `(float)0.0`:
- *       1. Return `x*fn`.
+ * 1. If @p{isnanf(x)||isnanf(fn)} holds:
+ *    1. Return @p{x*fn}.
+ * 2. If @p{finitef(fn)} is false:
+ *    1. If @p fn is greater than @p{(float)0.0}:
+ *       1. Return @p{x*fn}.
  *    2. Otherwise:
- *       1. Return `x/(-fn)`.
- * 3. If `rintf(fn)` is not equal to `fn`:
- *    1. Return `(fn-fn)/(fn-fn)`.
- * 4. If `fn` is greater than `(float)65000.0`:
- *    1. Call `scalbnf()` with the arguments `x` and `65000`, and return its
+ *       1. Return @p{x/(-fn)}.
+ * 3. If @p{rintf(fn)} is not equal to @p{fn}:
+ *    1. Return @p{(fn-fn)/(fn-fn)}.
+ * 4. If @p fn is greater than @p{(float)65000.0}:
+ *    1. Call @p scalbnf() with the arguments @p x and @p 65000, and return its
  *       result.
- * 5. If `-fn` is greater than `(float)65000.0`:
- *    1. Call `scalbnf()` with the arguments `x` and `-65000`, and return its
+ * 5. If @p{-fn} is greater than @p{(float)65000.0}:
+ *    1. Call @p scalbnf() with the arguments @p x and @p -65000, and return its
  *       result.
- * 6. Call `scalbnf()` with the arguments `x` and `(int)fn`, and return its
+ * 6. Call @p scalbnf() with the arguments @p x and @p{(int)fn}, and return its
  *    result.
  *
  * @calls
- * - `isnanf()`
- * - `finitef()`
- * - `rintf()`
- * - `scalbnf()`
+ * - isnanf()
+ * - finitef()
+ * - rintf()
+ * - scalbnf()
  */
 float
 __ieee754_scalbf(float x, float fn)

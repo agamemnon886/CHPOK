@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,8 @@
 
 /**
  * @file
- * `__ieee754_cosh()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_cosh()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 /* __ieee754_cosh(x)
  * Method :
@@ -68,68 +74,68 @@
 static const double one = 1.0, half=0.5, huge = 1.0e300;
 
 /**
- * @funcname `__ieee754_cosh`
+ * @funcname __ieee754_cosh
  *
  * @description
  * Computes the hyperbolic cosine of x: the IEEE 754 core of cosh().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `half` | `const double` | A constant of the algorithm |
- * | `huge` | `const double` | A constant of the algorithm |
- * | `one` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{half, const double, A constant of the algorithm}
+ * @row{huge, const double, A constant of the algorithm}
+ * @row{one, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ix` | `int32_t` | The high word of x |
- * | `lx` | `uint32_t` | The low word of x |
- * | `t` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
+ * @table
+ * @row{ix, int32_t, The high word of x}
+ * @row{lx, uint32_t, The low word of x}
+ * @row{t, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `ix` and `x`.
- * 2. Keep only the bits `0x7fffffff` of `ix`.
- * 3. If `ix` is greater than or equal to `0x7ff00000`:
- *    1. Return `x*x`.
- * 4. If `ix` is less than `0x3fd62e43`:
- *    1. Call `expm1()` with the argument `fabs(x)`, and store the result in
- *       `t`.
- *    2. Set `w` to `one+t`.
- *    3. If `ix` is less than `0x3c800000`:
- *       1. Return `w`.
- *    4. Return `one+(t*t)/(w+w)`.
- * 5. If `ix` is less than `0x40360000`:
- *    1. Call `__ieee754_exp()` with the argument `fabs(x)`, and store the
- *       result in `t`.
- *    2. Return `half*t+half/t`.
- * 6. If `ix` is less than `0x40862E42`:
- *    1. Return `half*__ieee754_exp(fabs(x))`.
- * 7. Use the macro `GET_LOW_WORD()` with the arguments `lx` and `x`.
- * 8. If `ix` is less than `0x408633CE` or (`ix` is equal to `0x408633ce` and
- *    `lx` is less than or equal to `(uint32_t)0x8fb9f87d`):
- *    1. Call `__ieee754_exp()` with the argument `half*fabs(x)`, and store the
- *       result in `w`.
- *    2. Set `t` to `half*w`.
- *    3. Return `t*w`.
- * 9. Return `huge*huge`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p ix and @p x.
+ * 2. Keep only the bits @p{0x7fffffff} of @p ix.
+ * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
+ *    1. Return @p{x*x}.
+ * 4. If @p ix is less than @p{0x3fd62e43}:
+ *    1. Call @p expm1() with the argument @p{fabs(x)}, and store the result in
+ *       @p t.
+ *    2. Set @p w to @p{one+t}.
+ *    3. If @p ix is less than @p{0x3c800000}:
+ *       1. Return @p w.
+ *    4. Return @p{one+(t*t)/(w+w)}.
+ * 5. If @p ix is less than @p{0x40360000}:
+ *    1. Call @p{__ieee754_exp()} with the argument @p{fabs(x)}, and store the
+ *       result in @p t.
+ *    2. Return @p{half*t+half/t}.
+ * 6. If @p ix is less than @p{0x40862E42}:
+ *    1. Return @p{half*__ieee754_exp(fabs(x))}.
+ * 7. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
+ * 8. If @p ix is less than @p{0x408633CE} or (@p ix is equal to @p{0x408633ce}
+ *    and @p lx is less than or equal to @p{(uint32_t)0x8fb9f87d}):
+ *    1. Call @p{__ieee754_exp()} with the argument @p{half*fabs(x)}, and store
+ *       the result in @p w.
+ *    2. Set @p t to @p{half*w}.
+ *    3. Return @p{t*w}.
+ * 9. Return @p{huge*huge}.
  *
  * @calls
- * - `expm1()`
- * - `fabs()`
- * - `__ieee754_exp()`
+ * - expm1()
+ * - fabs()
+ * - @p{__ieee754_exp()}
  */
 double
 __ieee754_cosh(double x)

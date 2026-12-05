@@ -19,6 +19,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented; msection_wq_t is used by its typedef name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBJET_ARINC_PROCESS_QUEUE_H
@@ -33,13 +37,13 @@
  */
 
 /* Add current process to the end of the waitqueue. */
-/** \cond */
+/** @prototypes */
 void arinc_process_queue_add(msection_wq_t* wq);
 
 /* Add current process to the waitqueue according to discipline. */
 void arinc_process_queue_add_common(msection_wq_t* wq,
     QUEUING_DISCIPLINE_TYPE discipline);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif /* LIBJET_ARINC_PROCESS_QUEUE_H */

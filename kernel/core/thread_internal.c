@@ -63,6 +63,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -84,7 +90,7 @@
  */
 
 /**
- * @funcname `thread_create`
+ * @funcname thread_create
  *
  * @description
  * Initializes a thread whose name, entry, priority, period, time capacity,
@@ -92,117 +98,109 @@
  * in the STOPPED state, in no queue.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @return TRUE on success, FALSE if the stack can't be allocated.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `tshd_t` | `jet_thread_shared_data_t *` | The thread's shared data |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{tshd_t, jet_thread_shared_data_t *, The thread's shared data}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: If a user stack of the size
- *   of the process is left, `thread_create()` shall make the process a created,
- *   stopped (`POK_STATE_STOPPED`) process with that stack, in no queue, and
- *   return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_001}
- *   - \srqref{SRQ_JET_MEM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_02}: If no user stack of the size
- *   of the process is left, `thread_create()` shall return `FALSE` without
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: If a user stack of the size
+ *   of the process is left, @p thread_create() shall make the process a
+ *   created, stopped (@p{POK_STATE_STOPPED}) process with that stack, in no
+ *   queue, and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_THR_001, SRQ_JET_MEM_008}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01,
+ *     LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_02}: If no user stack of the size
+ *   of the process is left, @p thread_create() shall return @p{FALSE} without
  *   creating the process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
+ *   @traced_from{SRQ_JET_MEM_008}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: `thread_create()` shall set
- *   `init_stack_addr` of `t` to the result of `ja_ustack_alloc()` for
- *   `space_id` of the base partition of `current_partition_arinc` and
- *   `user_stack_size` of `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}: If that result is 0,
- *   `thread_create()` shall return `FALSE` and change nothing else.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}: If that result is not 0,
- *   `thread_create()` shall set `msection_count` to 0 and `msection_entering`
- *   to NULL in the shared data of the thread (`kshd->tshd` plus its index), set
- *   `sp`, `entry_sp_user` (with `POK_NEEDS_GDB`), `donate_target`,
- *   `first_donator` and `next_donator` of `relations_stop`, and
- *   `msection_entering` of `t` to NULL, its `priority` to its `base_priority`,
- *   its `state` to `POK_STATE_STOPPED` and `suspended` to `FALSE`, call
- *   `delayed_event_init()` for `thread_deadline_event` and
- *   `thread_delayed_event` and `INIT_LIST_HEAD()` for `wait_elem`,
- *   `eligible_elem` and `error_elem`, and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: @p thread_create() shall set
+ *   @p init_stack_addr of @p t to the result of @p ja_ustack_alloc() for
+ *   @p space_id of the base partition of @p{current_partition_arinc} and
+ *   @p user_stack_size of @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}: If that result is 0,
+ *   @p thread_create() shall return @p{FALSE} and change nothing else.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}: If that result is not 0,
+ *   @p thread_create() shall set @p msection_count to 0 and
+ *   @p msection_entering to NULL in the shared data of the thread
+ *   (@p{kshd->tshd} plus its index), set @p sp, @p entry_sp_user (with
+ *   @p{POK_NEEDS_GDB}), @p donate_target, @p first_donator and @p next_donator
+ *   of @p relations_stop, and @p msection_entering of @p t to NULL, its
+ *   @p priority to its @p base_priority, its @p state to @p{POK_STATE_STOPPED}
+ *   and @p suspended to @p{FALSE}, call @p delayed_event_init() for
+ *   @p{thread_deadline_event} and @p{thread_delayed_event} and
+ *   @p INIT_LIST_HEAD() for @p{wait_elem}, @p eligible_elem and @p error_elem,
+ *   and return @p{TRUE}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
- * 2. Call `ja_ustack_alloc()` with the arguments `part->base_part.space_id` and
- *    `t->user_stack_size`, and store the result in `t->init_stack_addr`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
- * 3. If `t->init_stack_addr` is equal to `0U`:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
- *    1. Return `FALSE`.
- * 4. Set `tshd_t` to `part->kshd->tshd + (t - part->threads)`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 5. Set `tshd_t->msection_count` to `0`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 6. Set `tshd_t->msection_entering` to `NULL`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 7. Set `t->sp` to `NULL`. \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 8. Set `t->entry_sp_user` to `NULL`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 9. Set `t->priority` to `t->base_priority`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 10. Set `t->state` to `POK_STATE_STOPPED`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 11. Set `t->suspended` to `FALSE`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 12. Set `t->relations_stop.donate_target` to `NULL`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 13. Set `t->relations_stop.first_donator` to `NULL`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 14. Set `t->relations_stop.next_donator` to `NULL`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 15. Set `t->msection_entering` to `NULL`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 16. Call `delayed_event_init()` with the address of
- *     `t->thread_deadline_event`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 17. Call `delayed_event_init()` with the address of
- *     `t->thread_delayed_event`. \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 18. Call `INIT_LIST_HEAD()` with the address of `t->wait_elem`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 19. Call `INIT_LIST_HEAD()` with the address of `t->eligible_elem`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 20. Call `INIT_LIST_HEAD()` with the address of `t->error_elem`.
- *     \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 21. Return `TRUE`. \llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
+ * 2. Call @p ja_ustack_alloc() with the arguments @p{part->base_part.space_id}
+ *    and @p{t->user_stack_size}, and store the result in
+ *    @p{t->init_stack_addr}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
+ * 3. If @p{t->init_stack_addr} is equal to @p{0U}:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
+ *    1. Return @p{FALSE}.
+ * 4. Set @p tshd_t to @p{part->kshd->tshd + (t - part->threads)}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 5. Set @p{tshd_t->msection_count} to @p 0.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 6. Set @p{tshd_t->msection_entering} to @p NULL.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 7. Set @p{t->sp} to @p NULL. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 8. Set @p{t->entry_sp_user} to @p NULL.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 9. Set @p{t->priority} to @p{t->base_priority}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 10. Set @p{t->state} to @p{POK_STATE_STOPPED}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 11. Set @p{t->suspended} to @p{FALSE}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 12. Set @p{t->relations_stop.donate_target} to @p NULL.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 13. Set @p{t->relations_stop.first_donator} to @p NULL.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 14. Set @p{t->relations_stop.next_donator} to @p NULL.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 15. Set @p{t->msection_entering} to @p NULL.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 16. Call @p delayed_event_init() with the address of
+ *     @p{t->thread_deadline_event}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 17. Call @p delayed_event_init() with the address of
+ *     @p{t->thread_delayed_event}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 18. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 19. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 20. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 21. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  *
  * @calls
- * - `ja_ustack_alloc()`
- * - `delayed_event_init()`
- * - `INIT_LIST_HEAD()`
+ * - ja_ustack_alloc()
+ * - delayed_event_init()
+ * - INIT_LIST_HEAD()
  */
 pok_bool_t thread_create(pok_thread_t* t)
 {
@@ -251,16 +249,16 @@ pok_bool_t thread_create(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_is_eligible`
+ * @funcname thread_is_eligible
  *
  * @description
  * Tells whether a thread is in the eligible queue (the main and error threads
  * never are).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in] The thread.}
+ * @endtable
  *
  * @return TRUE if it is eligible.
  *
@@ -271,42 +269,34 @@ pok_bool_t thread_create(pok_thread_t* t)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}: If a process is among
- *   the ready processes of its partition, `thread_is_eligible()` shall return
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}: If a process is among
+ *   the ready processes of its partition, @p thread_is_eligible() shall return
  *   true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}: If a process is not
- *   among the ready processes of its partition, `thread_is_eligible()` shall
+ *   @traced_from{SRQ_JET_THR_004}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}: If a process is not
+ *   among the ready processes of its partition, @p thread_is_eligible() shall
  *   return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}
+ *   @traced_from{SRQ_JET_THR_004}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}: If `list_empty()`
- *   returns false for `eligible_elem` of `t`, `thread_is_eligible()` shall
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}: If @p list_empty()
+ *   returns false for @p eligible_elem of @p t, @p thread_is_eligible() shall
  *   return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}: If `list_empty()`
- *   returns true for `eligible_elem` of `t`, `thread_is_eligible()` shall
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}: If @p list_empty()
+ *   returns true for @p eligible_elem of @p t, @p thread_is_eligible() shall
  *   return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}
  *
  * @design
- * 1. Return `!list_empty(&t->eligible_elem)`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}
+ * 1. Return @p{!list_empty(&t->eligible_elem)}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02}
  *
  * @calls
- * - `list_empty()`
+ * - list_empty()
  */
 static pok_bool_t thread_is_eligible(pok_thread_t* t)
 {
@@ -314,7 +304,7 @@ static pok_bool_t thread_is_eligible(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_set_eligible`
+ * @funcname thread_set_eligible
  *
  * @description
  * Puts a thread into the eligible queue, after the threads of the same or a
@@ -322,72 +312,67 @@ static pok_bool_t thread_is_eligible(pok_thread_t* t)
  * mustn't be eligible already (NORMAL mode only).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `next` | `list_head_t *` | The queue element the thread goes before |
- * | `other_thread` | `const pok_thread_t *` | A thread of the queue |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{next, list_head_t *, The queue element the thread goes before}
+ * @row{other_thread, const pok_thread_t *, A thread of the queue}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
- *   `thread_set_eligible()` shall make a process of a partition in `NORMAL`
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
+ *   @p thread_set_eligible() shall make a process of a partition in @p{NORMAL}
  *   mode ready, after the ready processes of the same or a higher priority, and
  *   make the partition choose again if it becomes the first.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *   - \srqref{SRQ_JET_THR_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
+ *   @traced_from{SRQ_JET_THR_004, SRQ_JET_THR_005}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01,
+ *     LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
- *   `thread_set_eligible()` shall insert `eligible_elem` of `t` into
- *   `eligible_threads` of the partition with `list_add_tail()`, before the
- *   first thread whose `priority` is less than `priority` of `t`, or at the end
- *   if there is none.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}: If and only if `t` is
- *   then the first thread of `eligible_threads` (`prev` of its `eligible_elem`
- *   is the head), `thread_set_eligible()` shall call
- *   `pok_sched_local_invalidate()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
+ *   @p thread_set_eligible() shall insert @p eligible_elem of @p t into
+ *   @p eligible_threads of the partition with @p list_add_tail(), before the
+ *   first thread whose @p priority is less than @p priority of @p t, or at the
+ *   end if there is none.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}: If and only if @p t is
+ *   then the first thread of @p eligible_threads (@p{prev} of its
+ *   @p eligible_elem is the head), @p thread_set_eligible() shall call
+ *   @p pok_sched_local_invalidate().
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
- * 2. Set `next` to `part->eligible_threads.next`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
- * 3. While `next` is not equal to the address of `part->eligible_threads`:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
- *    1. Set `other_thread` to `list_entry(next, pok_thread_t, eligible_elem)`.
- *    2. If `other_thread->priority` is less than `t->priority`:
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * 2. Set @p{next} to @p{part->eligible_threads.next}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * 3. While @p{next} is not equal to the address of @p{part->eligible_threads}:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ *    1. Set @p other_thread to
+ *       @p{list_entry(next, pok_thread_t, eligible_elem)}.
+ *    2. If @p{other_thread->priority} is less than @p{t->priority}:
  *       1. Leave the loop.
- *    3. Set `next` to `next->next`.
- * 4. Call `list_add_tail()` with the arguments the address of
- *    `t->eligible_elem` and `next`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
- * 5. If `t->eligible_elem.prev` is equal to the address of
- *    `part->eligible_threads`:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
- *    1. Call `pok_sched_local_invalidate()`.
+ *    3. Set @p{next} to @p{next->next}.
+ * 4. Call @p list_add_tail() with the arguments the address of
+ *    @p{t->eligible_elem} and @p{next}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * 5. If @p{t->eligible_elem.prev} is equal to the address of
+ *    @p{part->eligible_threads}:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
+ *    1. Call @p pok_sched_local_invalidate().
  *
  * @calls
- * - `list_add_tail()`
- * - `pok_sched_local_invalidate()`
+ * - list_add_tail()
+ * - pok_sched_local_invalidate()
  */
 static void thread_set_eligible(pok_thread_t* t)
 {
@@ -419,80 +404,73 @@ static void thread_set_eligible(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_yield`
+ * @funcname thread_yield
  *
  * @description
  * Moves an eligible thread after the other threads of its priority (after a
  * priority change, or a yield).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}: `thread_yield()` shall move a
- *   ready process after the ready processes of its priority.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *   - \srqref{SRQ_JET_THR_016}
- *   - \srqref{SRQ_JET_THR_021}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}: @p thread_yield() shall move
+ *   a ready process after the ready processes of its priority.
+ *   @traced_from{SRQ_JET_THR_006, SRQ_JET_THR_016, SRQ_JET_THR_021}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01,
+ *     LLRQ_THREAD_INTERNAL_THREAD_YIELD_02,
+ *     LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01}: If `thread_is_eligible()`
- *   returns true for `t`, `thread_yield()` shall call `list_del_init()` for its
- *   `eligible_elem` and then `thread_set_eligible()` with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02}: If `thread_is_eligible()`
- *   returns true for `t`, `thread_yield()` shall first call
- *   `pok_sched_local_invalidate()` if and only if `t` is the first thread of
- *   `eligible_threads`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}: If `thread_is_eligible()`
- *   returns false for `t`, `thread_yield()` shall leave the eligible threads as
- *   they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01}: If @p thread_is_eligible()
+ *   returns true for @p t, @p thread_yield() shall call @p list_del_init() for
+ *   its @p eligible_elem and then @p thread_set_eligible() with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02}: If @p thread_is_eligible()
+ *   returns true for @p t, @p thread_yield() shall first call
+ *   @p pok_sched_local_invalidate() if and only if @p t is the first thread of
+ *   @p eligible_threads.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}: If @p thread_is_eligible()
+ *   returns false for @p t, @p thread_yield() shall leave the eligible threads
+ *   as they are.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}
- * 2. If `thread_is_eligible(t)` is true:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}
- *    1. If `t->eligible_elem.prev` is equal to the address of
- *       `part->eligible_threads`: \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02}
- *       1. Call `pok_sched_local_invalidate()`.
- *    2. Call `list_del_init()` with the address of `t->eligible_elem`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
- *    3. Call `thread_set_eligible()` with the argument `t`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}
+ * 2. If @p{thread_is_eligible(t)} is true:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_03}
+ *    1. If @p{t->eligible_elem.prev} is equal to the address of
+ *       @p{part->eligible_threads}:
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_02}
+ *       1. Call @p pok_sched_local_invalidate().
+ *    2. Call @p list_del_init() with the address of @p{t->eligible_elem}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
+ *    3. Call @p thread_set_eligible() with the argument @p t.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_YIELD_01}
  *
  * @calls
- * - `thread_is_eligible()`
- * - `pok_sched_local_invalidate()`
- * - `list_del_init()`
- * - `thread_set_eligible()`
+ * - thread_is_eligible()
+ * - pok_sched_local_invalidate()
+ * - list_del_init()
+ * - thread_set_eligible()
  */
 void thread_yield(pok_thread_t *t)
 {
@@ -511,69 +489,65 @@ void thread_yield(pok_thread_t *t)
 }
 
 /**
- * @funcname `thread_set_uneligible`
+ * @funcname thread_set_uneligible
  *
  * @description
  * Removes a thread from the eligible queue, if it is there; asks for a
  * reschedule if it was first.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}:
- *   `thread_set_uneligible()` shall remove a process from the ready processes
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}:
+ *   @p thread_set_uneligible() shall remove a process from the ready processes
  *   of its partition, making the partition choose again if it was the first.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}
+ *   @traced_from{SRQ_JET_THR_004}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01,
+ *     LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}: If `list_empty()`
- *   returns false for `eligible_elem` of `t`, `thread_set_uneligible()` shall
- *   call `list_del_init()` for it, after calling `pok_sched_local_invalidate()`
- *   if and only if `t` is the first thread of `eligible_threads`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}: If `list_empty()`
- *   returns true for `eligible_elem` of `t`, `thread_set_uneligible()` shall
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}: If @p list_empty()
+ *   returns false for @p eligible_elem of @p t, @p thread_set_uneligible()
+ *   shall call @p list_del_init() for it, after calling
+ *   @p pok_sched_local_invalidate() if and only if @p t is the first thread of
+ *   @p eligible_threads.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}: If @p list_empty()
+ *   returns true for @p eligible_elem of @p t, @p thread_set_uneligible() shall
  *   leave the eligible threads as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}
- * 2. If `list_empty(&t->eligible_elem)` is false:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}
- *    1. If `t->eligible_elem.prev` is equal to the address of
- *       `part->eligible_threads`:
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
- *       1. Call `pok_sched_local_invalidate()`.
- *    2. Call `list_del_init()` with the address of `t->eligible_elem`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}
+ * 2. If @p{list_empty(&t->eligible_elem)} is false:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_02}
+ *    1. If @p{t->eligible_elem.prev} is equal to the address of
+ *       @p{part->eligible_threads}:
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
+ *       1. Call @p pok_sched_local_invalidate().
+ *    2. Call @p list_del_init() with the address of @p{t->eligible_elem}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01}
  *
  * @calls
- * - `list_empty()`
- * - `pok_sched_local_invalidate()`
- * - `list_del_init()`
+ * - list_empty()
+ * - pok_sched_local_invalidate()
+ * - list_del_init()
  */
 static void thread_set_uneligible(pok_thread_t* t)
 {
@@ -590,52 +564,49 @@ static void thread_set_uneligible(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_process_delayed_event`
+ * @funcname thread_process_delayed_event
  *
  * @description
  * The callback of a thread's delayed event: calls the function the event was
  * set for.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `handler_id` | `uint16_t` | [in] The thread's ID. |
+ * @table
+ * @row{handler_id, uint16_t, [in] The thread's ID.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | The thread |
+ * @table
+ * @row{t, pok_thread_t *, The thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}:
- *   `thread_process_delayed_event()` shall run the action that a delayed event
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}:
+ *   @p thread_process_delayed_event() shall run the action that a delayed event
  *   of a process was set for, at its time.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
+ *   @traced_from{SRQ_JET_TIME_008}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}:
- *   `thread_process_delayed_event()` shall call the thread's
- *   `thread_delayed_func` for the thread of the handler ID.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}:
+ *   @p thread_process_delayed_event() shall call the thread's
+ *   @p thread_delayed_func for the thread of the handler ID.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
  *
  * @design
- * 1. Set `t` to the address of `current_partition_arinc->threads[handler_id]`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
- * 2. Call the function `t->thread_delayed_func` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
+ * 1. Set @p t to the address of
+ *    @p{current_partition_arinc->threads[handler_id]}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
+ * 2. Call the function @p{t->thread_delayed_func} with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_PROCESS_DELAYED_EVENT_01}
  *
  * @calls
- * - `t->thread_delayed_func()` (indirect)
+ * - @p{t->thread_delayed_func()} (indirect)
  */
 static void thread_process_delayed_event(uint16_t handler_id)
 {
@@ -644,60 +615,56 @@ static void thread_process_delayed_event(uint16_t handler_id)
 }
 
 /**
- * @funcname `thread_delay_event`
+ * @funcname thread_delay_event
  *
  * @description
  * Sets a thread's delayed event: a function called for the thread at a time.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
- * | `delay_time` | `pok_time_t` | [in] The time. |
- * | `thread_delayed_func` | `void (*)(pok_thread_t* t)` | [in] The function. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @row{delay_time, pok_time_t, [in] The time.}
+ * @row{thread_delayed_func, void (*)(pok_thread_t* t), [in] The function.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}: `thread_delay_event()`
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}: @p thread_delay_event()
  *   shall arrange for an action to be done for a process at a time, replacing
  *   the action set before.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
+ *   @traced_from{SRQ_JET_TIME_005}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}: `thread_delay_event()`
- *   shall set `thread_delayed_func` of `t` to `thread_delayed_func` and call
- *   `delayed_event_add()` once with `partition_delayed_events` of the
- *   partition, `thread_delayed_event` of `t`, `delay_time`, the index of `t` in
- *   `threads` and `thread_process_delayed_event`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}: @p thread_delay_event()
+ *   shall set @p thread_delayed_func of @p t to @p thread_delayed_func and call
+ *   @p delayed_event_add() once with @p partition_delayed_events of the
+ *   partition, @p{thread_delayed_event} of @p t, @p delay_time, the index of
+ *   @p t in @p threads and @p{thread_process_delayed_event}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
- * 2. Set `t->thread_delayed_func` to `thread_delayed_func`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
- * 3. Call `delayed_event_add()` with the arguments the address of
- *    `part->partition_delayed_events`, the address of
- *    `t->thread_delayed_event`, `delay_time`, `t - part->threads` and the
- *    address of `thread_process_delayed_event`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
+ * 2. Set @p{t->thread_delayed_func} to @p thread_delayed_func.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
+ * 3. Call @p delayed_event_add() with the arguments the address of
+ *    @p{part->partition_delayed_events}, the address of
+ *    @p{t->thread_delayed_event}, @p delay_time, @p{t - part->threads} and the
+ *    address of @p{thread_process_delayed_event}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
  *
  * @calls
- * - `delayed_event_add()`
+ * - delayed_event_add()
  */
 void thread_delay_event(pok_thread_t* t, pok_time_t delay_time,
 	void (*thread_delayed_func)(pok_thread_t* t))
@@ -713,64 +680,60 @@ void thread_delay_event(pok_thread_t* t, pok_time_t delay_time,
 }
 
 /**
- * @funcname `thread_deadline_occured`
+ * @funcname thread_deadline_occured
  *
  * @description
  * The callback of a thread's deadline event: reports the missed deadline (debug
  * output) and raises the deadline missed error.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `handler_id` | `uint16_t` | [in] The thread's ID. |
+ * @table
+ * @row{handler_id, uint16_t, [in] The thread's ID.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | The thread |
+ * @table
+ * @row{thread, pok_thread_t *, The thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}:
- *   `thread_deadline_occured()` shall report that a process missed its
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}:
+ *   @p thread_deadline_occured() shall report that a process missed its
  *   deadline, as a deadline missed error.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
+ *   @traced_from{SRQ_JET_THR_012}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}:
- *   `thread_deadline_occured()` shall call `printf_debug()` (`printf()` with
- *   `POK_NEEDS_DEBUG`) with `"[%%lld] Deadline miss occured for thread %%s (Id:
- *   %%d, Part: %%d)\n"`, the result of `jet_system_time()`, `name` of the
- *   thread `threads[handler_id]`, `handler_id` and `partition_id` of
- *   `current_partition`, and then `pok_thread_emit_deadline_missed()` with that
- *   thread.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}:
+ *   @p thread_deadline_occured() shall call @p printf_debug() (@p printf() with
+ *   @p{POK_NEEDS_DEBUG}) with
+ *   @p{"[%%lld] Deadline miss occured for thread %%s (Id: %%d, Part: %%d)\n"},
+ *   the result of @p jet_system_time(), @p name of the thread
+ *   @p{threads[handler_id]}, @p handler_id and @p partition_id of
+ *   @p current_partition, and then @p pok_thread_emit_deadline_missed() with
+ *   that thread.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
  *
  * @design
- * 1. Set `thread` to the address of
- *    `current_partition_arinc->threads[handler_id]`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
- * 2. Evaluate
- *    `printf_debug("[%%lld] Deadline miss occured for thread %%s (Id: %%d,
- *    Part: %%d)\n", (long long)jet_system_time(), thread->name,
- *    (int)handler_id, current_partition->partition_id)`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
- * 3. Call `pok_thread_emit_deadline_missed()` with the argument `thread`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
+ * 1. Set @p thread to the address of
+ *    @p{current_partition_arinc->threads[handler_id]}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
+ * 2. Evaluate @p{printf_debug("[%%lld] Deadline miss occured for thread %%s
+ *    (Id: %%d, Part: %%d)\n", (long long)jet_system_time(), thread->name,
+ *    (int)handler_id, current_partition->partition_id)}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
+ * 3. Call @p pok_thread_emit_deadline_missed() with the argument @p thread.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
  *
  * @calls
- * - `printf()`
- * - `ja_system_time()`
- * - `pok_thread_emit_deadline_missed()`
+ * - printf()
+ * - ja_system_time()
+ * - pok_thread_emit_deadline_missed()
  */
 static void thread_deadline_occured(uint16_t handler_id)
 {
@@ -785,59 +748,53 @@ static void thread_deadline_occured(uint16_t handler_id)
 }
 
 /**
- * @funcname `thread_set_deadline`
+ * @funcname thread_set_deadline
  *
  * @description
  * Sets (or moves) a thread's deadline event.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
- * | `deadline_time` | `pok_time_t` | [in] The deadline. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @row{deadline_time, pok_time_t, [in] The deadline.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}:
- *   `thread_set_deadline()` shall set or move the deadline of a process to a
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}:
+ *   @p thread_set_deadline() shall set or move the deadline of a process to a
  *   time.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_012}
- *   - \srqref{SRQ_JET_THR_011}
- *   - \srqref{SRQ_JET_THR_022}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
+ *   @traced_from{SRQ_JET_THR_012, SRQ_JET_THR_011, SRQ_JET_THR_022}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}:
- *   `thread_set_deadline()` shall call `delayed_event_add()` once with
- *   `partition_delayed_events` of the partition, `thread_deadline_event` of
- *   `t`, `deadline_time`, the index of `t` in `threads` and
- *   `thread_deadline_occured`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}:
+ *   @p thread_set_deadline() shall call @p delayed_event_add() once with
+ *   @p partition_delayed_events of the partition, @p{thread_deadline_event} of
+ *   @p t, @p deadline_time, the index of @p t in @p threads and
+ *   @p{thread_deadline_occured}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
- * 2. Call `delayed_event_add()` with the arguments the address of
- *    `part->partition_delayed_events`, the address of
- *    `t->thread_deadline_event`, `deadline_time`, `t - part->threads` and the
- *    address of `thread_deadline_occured`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
+ * 2. Call @p delayed_event_add() with the arguments the address of
+ *    @p{part->partition_delayed_events}, the address of
+ *    @p{t->thread_deadline_event}, @p deadline_time, @p{t - part->threads} and
+ *    the address of @p{thread_deadline_occured}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_DEADLINE_01}
  *
  * @calls
- * - `delayed_event_add()`
+ * - delayed_event_add()
  */
 void thread_set_deadline(pok_thread_t* t, pok_time_t deadline_time)
 {
@@ -850,54 +807,50 @@ void thread_set_deadline(pok_thread_t* t, pok_time_t deadline_time)
 }
 
 /**
- * @funcname `thread_delay_event_cancel`
+ * @funcname thread_delay_event_cancel
  *
  * @description
  * Cancels a thread's delayed event, if it is set.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}:
- *   `thread_delay_event_cancel()` shall cancel the delayed action of a process,
- *   if it is set.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}:
+ *   @p thread_delay_event_cancel() shall cancel the delayed action of a
+ *   process, if it is set.
+ *   @traced_from{SRQ_JET_TIME_005}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}:
- *   `thread_delay_event_cancel()` shall call `delayed_event_remove()` once with
- *   `partition_delayed_events` of the partition and `thread_delayed_event` of
- *   `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}:
+ *   @p thread_delay_event_cancel() shall call @p delayed_event_remove() once
+ *   with @p partition_delayed_events of the partition and
+ *   @p{thread_delayed_event} of @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
- * 2. Call `delayed_event_remove()` with the arguments the address of
- *    `part->partition_delayed_events` and the address of
- *    `t->thread_delayed_event`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
+ * 2. Call @p delayed_event_remove() with the arguments the address of
+ *    @p{part->partition_delayed_events} and the address of
+ *    @p{t->thread_delayed_event}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_CANCEL_01}
  *
  * @calls
- * - `delayed_event_remove()`
+ * - delayed_event_remove()
  */
 void thread_delay_event_cancel(pok_thread_t* t)
 {
@@ -909,7 +862,7 @@ void thread_delay_event_cancel(pok_thread_t* t)
 
 
 /**
- * @funcname `thread_stop`
+ * @funcname thread_stop
  *
  * @description
  * Stops a thread in NORMAL mode: it leaves every queue (except the error
@@ -917,105 +870,89 @@ void thread_delay_event_cancel(pok_thread_t* t)
  * it held it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_arinc_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}: `thread_stop()` shall set the
- *   state of a process to `POK_STATE_STOPPED` and take it out of the ready
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}: @p thread_stop() shall set the
+ *   state of a process to @p{POK_STATE_STOPPED} and take it out of the ready
  *   processes and of every wait queue.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_009}
- *   - \srqref{SRQ_JET_THR_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_03}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_STOP_02}: `thread_stop()` shall cancel
+ *   @traced_from{SRQ_JET_THR_009, SRQ_JET_THR_019}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_STOP_01,
+ *     LLRQ_THREAD_INTERNAL_THREAD_STOP_03, LLRQ_THREAD_INTERNAL_THREAD_STOP_04}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_STOP_02}: @p thread_stop() shall cancel
  *   the delayed action and the deadline of the process.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_009}
- *   - \srqref{SRQ_JET_THR_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_STOP_03}: `thread_stop()` shall release
+ *   @traced_from{SRQ_JET_THR_009, SRQ_JET_THR_019}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_STOP_03}: @p thread_stop() shall release
  *   the lock of preemption that the process holds.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_02}
+ *   @traced_from{SRQ_JET_THR_009}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_STOP_02}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}: `thread_stop()` shall set
- *   `state` of `t` to `POK_STATE_STOPPED`, and call `thread_set_uneligible()`
- *   and `thread_delay_event_cancel()` with `t`, `delayed_event_remove()` with
- *   the delayed events of the partition and `thread_deadline_event` of `t`, and
- *   `pok_thread_wq_remove()` with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_STOP_02}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_02}: If and only if `lock_level` of
- *   the partition is not 0 and `thread_locked` is `t`, `thread_stop()` shall
- *   set `lock_level` to 0 and call `pok_sched_local_invalidate()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_STOP_03}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_03}: If and only if
- *   `is_unrecoverable` of `t` is true, `thread_stop()` shall set it to `FALSE`
- *   and decrement `nthreads_unrecoverable` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}: `thread_stop()` shall set
- *   `msection_entering` of `t` to NULL.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}: @p thread_stop() shall set
+ *   @p state of @p t to @p{POK_STATE_STOPPED}, and call
+ *   @p thread_set_uneligible() and @p thread_delay_event_cancel() with @p t,
+ *   @p delayed_event_remove() with the delayed events of the partition and
+ *   @p{thread_deadline_event} of @p t, and @p pok_thread_wq_remove() with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_STOP_01,
+ *     HLRQ_THREAD_INTERNAL_THREAD_STOP_02}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_02}: If and only if @p lock_level
+ *   of the partition is not 0 and @p thread_locked is @p t, @p thread_stop()
+ *   shall set @p lock_level to 0 and call @p pok_sched_local_invalidate().
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_STOP_03}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_03}: If and only if
+ *   @p is_unrecoverable of @p t is true, @p thread_stop() shall set it to
+ *   @p{FALSE} and decrement @p nthreads_unrecoverable of the partition.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}: @p thread_stop() shall set
+ *   @p msection_entering of @p t to NULL.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_03}
- * 2. Set `t->state` to `POK_STATE_STOPPED`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- * 3. Call `thread_set_uneligible()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- * 4. Call `thread_delay_event_cancel()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- * 5. Call `delayed_event_remove()` with the arguments the address of
- *    `part->partition_delayed_events` and the address of
- *    `t->thread_deadline_event`. \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- * 6. Call `pok_thread_wq_remove()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
- * 7. If `part->lock_level` is not equal to `0U` and `part->thread_locked` is
- *    equal to `t`: \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_02}
- *    1. Set `current_partition_arinc->lock_level` to `0`.
- *    2. Call `pok_sched_local_invalidate()`.
- * 8. If `t->is_unrecoverable` is true:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_03}
- *    1. Set `t->is_unrecoverable` to `FALSE`.
- *    2. Decrement `part->nthreads_unrecoverable`.
- * 9. Set `t->msection_entering` to `NULL`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_03}
+ * 2. Set @p{t->state} to @p{POK_STATE_STOPPED}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * 3. Call @p thread_set_uneligible() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * 4. Call @p thread_delay_event_cancel() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * 5. Call @p delayed_event_remove() with the arguments the address of
+ *    @p{part->partition_delayed_events} and the address of
+ *    @p{t->thread_deadline_event}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * 6. Call @p pok_thread_wq_remove() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_01}
+ * 7. If @p{part->lock_level} is not equal to @p{0U} and @p{part->thread_locked}
+ *    is equal to @p{t}: @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_02}
+ *    1. Set @p{current_partition_arinc->lock_level} to @p 0.
+ *    2. Call @p pok_sched_local_invalidate().
+ * 8. If @p{t->is_unrecoverable} is true:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_03}
+ *    1. Set @p{t->is_unrecoverable} to @p{FALSE}.
+ *    2. Decrement @p{part->nthreads_unrecoverable}.
+ * 9. Set @p{t->msection_entering} to @p NULL.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}
  *
  * @calls
- * - `thread_set_uneligible()`
- * - `thread_delay_event_cancel()`
- * - `delayed_event_remove()`
- * - `pok_thread_wq_remove()`
- * - `pok_sched_local_invalidate()`
+ * - thread_set_uneligible()
+ * - thread_delay_event_cancel()
+ * - delayed_event_remove()
+ * - pok_thread_wq_remove()
+ * - pok_sched_local_invalidate()
  */
 void thread_stop(pok_thread_t* t)
 {
@@ -1050,7 +987,7 @@ void thread_stop(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_is_waiting_allowed`
+ * @funcname thread_is_waiting_allowed
  *
  * @description
  * Tells whether the current thread may wait: not while the partition is locked
@@ -1061,101 +998,91 @@ void thread_stop(pok_thread_t* t)
  * @return TRUE if the current thread may wait.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `kshd_current` | `jet_thread_shared_data_t *` | The current thread's shared data |
- * | `part` | `pok_partition_arinc_t *` | The current partition |
- * | `thread_current` | `pok_thread_t *` | The current thread |
+ * @table
+ * @row{kshd_current, jet_thread_shared_data_t *, The current thread's shared
+ *   data}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{thread_current, pok_thread_t *, The current thread}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}: If the partition
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}: If the partition
  *   is not locked, the current process is not the error handler, it is in no
  *   critical section and no other process is stopping it,
- *   `thread_is_waiting_allowed()` shall return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}: If the partition
+ *   @p thread_is_waiting_allowed() shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_THR_007}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}: If the partition
  *   is not locked, the current process is not the error handler, and it is in a
  *   critical section or another process is stopping it,
- *   `thread_is_waiting_allowed()` shall report the error
- *   `POK_ERROR_ID_ILLEGAL_REQUEST` of the current process and return `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYNC_005}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}: If the partition
+ *   @p thread_is_waiting_allowed() shall report the error
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
+ *   @p{FALSE}.
+ *   @traced_from{SRQ_JET_SYNC_005, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}: If the partition
  *   is locked or the current process is the error handler,
- *   `thread_is_waiting_allowed()` shall return `FALSE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}
+ *   @p thread_is_waiting_allowed() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_THR_007}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}: If `lock_level`
- *   of the partition is not 0, or (with `POK_NEEDS_ERROR_HANDLING`)
- *   `thread_error` of the partition is `thread_current`,
- *   `thread_is_waiting_allowed()` shall return `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}: If `lock_level`
- *   of the partition is 0, `thread_error` is not `thread_current`,
- *   `msection_count` of the shared data of the thread is 0 and its
- *   `first_donator` is NULL, `thread_is_waiting_allowed()` shall return
- *   `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}: If `lock_level`
- *   of the partition is 0, `thread_error` is not `thread_current`, and
- *   `msection_count` of the shared data of the thread is not 0 or its
- *   `first_donator` is not NULL, `thread_is_waiting_allowed()` shall call
- *   `pok_thread_emit_os_error()` once with the thread and return `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}: If @p lock_level
+ *   of the partition is not 0, or (with @p{POK_NEEDS_ERROR_HANDLING})
+ *   @p thread_error of the partition is @p thread_current,
+ *   @p thread_is_waiting_allowed() shall return @p{FALSE}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}: If @p lock_level
+ *   of the partition is 0, @p thread_error is not @p thread_current,
+ *   @p msection_count of the shared data of the thread is 0 and its
+ *   @p first_donator is NULL, @p thread_is_waiting_allowed() shall return
+ *   @p{TRUE}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}: If @p lock_level
+ *   of the partition is 0, @p thread_error is not @p thread_current, and
+ *   @p msection_count of the shared data of the thread is not 0 or its
+ *   @p first_donator is not NULL, @p thread_is_waiting_allowed() shall call
+ *   @p pok_thread_emit_os_error() once with the thread and return @p{FALSE}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}
  *
  * @design
- * 1. Set `part` to `current_partition_arinc`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- * 2. Set `thread_current` to `part->thread_current`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- * 3. If `(part->lock_level != 0U) #ifdef POK_NEEDS_ERROR_HANDLING ||`
- *    `(part->thread_error == thread_current)` is true:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- *    1. Return `FALSE`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}
- * 4. Set `kshd_current` to
- *    `part->kshd->tshd + (thread_current - part->threads)`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- * 5. If `kshd_current->msection_count` is not equal to `0U` or
- *    `thread_current->relations_stop.first_donator` is not NULL:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- *    1. Call `pok_thread_emit_os_error()` with the argument `thread_current`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- *    2. Return `FALSE`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
- * 6. Return `TRUE`. \llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ * 2. Set @p thread_current to @p{part->thread_current}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ * 3. If @p{(part->lock_level != 0U) #ifdef POK_NEEDS_ERROR_HANDLING ||}
+ *    @p{(part->thread_error == thread_current)} is true:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ *    1. Return @p{FALSE}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_01}
+ * 4. Set @p kshd_current to
+ *    @p{part->kshd->tshd + (thread_current - part->threads)}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ * 5. If @p{kshd_current->msection_count} is not equal to @p{0U} or
+ *    @p{thread_current->relations_stop.first_donator} is not NULL:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ *    2. Return @p{FALSE}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_03}
+ * 6. Return @p{TRUE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02}
  *
  * @calls
- * - `pok_thread_emit_os_error()`
+ * - pok_thread_emit_os_error()
  */
 pok_bool_t thread_is_waiting_allowed(void)
 {
@@ -1193,16 +1120,16 @@ pok_bool_t thread_is_waiting_allowed(void)
 
 
 /**
- * @funcname `thread_start`
+ * @funcname thread_start
  *
  * @description
  * Makes a thread runnable in NORMAL mode, and eligible unless it is suspended.
  * The thread mustn't wait for anything.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1211,41 +1138,33 @@ pok_bool_t thread_is_waiting_allowed(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_START_01}: `thread_start()` shall set
- *   the state of a process to `POK_STATE_RUNNABLE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_009}
- *   - \srqref{SRQ_JET_THR_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_START_01}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_START_02}: If the process is not
- *   suspended, `thread_start()` shall make it ready.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_009}
- *   - \srqref{SRQ_JET_THR_019}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_START_02}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_START_01}: @p thread_start() shall set
+ *   the state of a process to @p{POK_STATE_RUNNABLE}.
+ *   @traced_from{SRQ_JET_THR_009, SRQ_JET_THR_019}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_START_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_START_02}: If the process is not
+ *   suspended, @p thread_start() shall make it ready.
+ *   @traced_from{SRQ_JET_THR_009, SRQ_JET_THR_019}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_START_02}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_START_01}: `thread_start()` shall set
- *   `state` of `t` to `POK_STATE_RUNNABLE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_START_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_START_02}: If and only if `suspended` of
- *   `t` is false, `thread_start()` shall call `thread_set_eligible()` with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_START_02}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_START_01}: @p thread_start() shall set
+ *   @p state of @p t to @p{POK_STATE_RUNNABLE}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_START_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_START_02}: If and only if @p suspended
+ *   of @p t is false, @p thread_start() shall call @p thread_set_eligible()
+ *   with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_START_02}
  *
  * @design
- * 1. Set `t->state` to `POK_STATE_RUNNABLE`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_START_01}
- * 2. If `t->suspended` is false: \llrref{LLRQ_THREAD_INTERNAL_THREAD_START_02}
- *    1. Call `thread_set_eligible()` with the argument `t`.
+ * 1. Set @p{t->state} to @p{POK_STATE_RUNNABLE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_START_01}
+ * 2. If @p{t->suspended} is false:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_START_02}
+ *    1. Call @p thread_set_eligible() with the argument @p t.
  *
  * @calls
- * - `thread_set_eligible()`
+ * - thread_set_eligible()
  */
 void thread_start(pok_thread_t* t)
 {
@@ -1258,50 +1177,46 @@ void thread_start(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_wait`
+ * @funcname thread_wait
  *
  * @description
  * Makes a thread wait (for anything but suspension): it leaves the eligible
  * queue.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAIT_01}: `thread_wait()` shall set the
- *   state of a process of a partition in `NORMAL` mode to `POK_STATE_WAITING`,
- *   so that it is no longer ready.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAIT_01}: @p thread_wait() shall set the
+ *   state of a process of a partition in @p{NORMAL} mode to
+ *   @p{POK_STATE_WAITING}, so that it is no longer ready.
+ *   @traced_from{SRQ_JET_THR_006}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}: `thread_wait()` shall set
- *   `state` of `t` to `POK_STATE_WAITING` and call `thread_set_uneligible()`
- *   with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}: @p thread_wait() shall set
+ *   @p state of @p t to @p{POK_STATE_WAITING} and call
+ *   @p thread_set_uneligible() with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
  *
  * @design
- * 1. Set `t->state` to `POK_STATE_WAITING`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
- * 2. Call `thread_set_uneligible()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
+ * 1. Set @p{t->state} to @p{POK_STATE_WAITING}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
+ * 2. Call @p thread_set_uneligible() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_01}
  *
  * @calls
- * - `thread_set_uneligible()`
+ * - thread_set_uneligible()
  */
 void thread_wait(pok_thread_t* t)
 {
@@ -1312,7 +1227,7 @@ void thread_wait(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_wake_up`
+ * @funcname thread_wake_up
  *
  * @description
  * Wakes a waiting thread up: when its sleep is over, when the object it waits
@@ -1321,9 +1236,9 @@ void thread_wait(pok_thread_t* t)
  * Usable as a callback.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1332,97 +1247,73 @@ void thread_wait(pok_thread_t* t)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}: `thread_wake_up()` shall
- *   set the state of a waiting process to `POK_STATE_RUNNABLE` and cancel the
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}: @p thread_wake_up() shall
+ *   set the state of a waiting process to @p{POK_STATE_RUNNABLE} and cancel the
  *   time-out of its wait.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *   - \srqref{SRQ_JET_IPC_020}
- *   - \srqref{SRQ_JET_IPC_021}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}: If the process is still in
- *   a wait queue or entering a critical section, `thread_wake_up()` shall set
- *   the result of its wait to `POK_ERRNO_TIMEOUT`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *   - \srqref{SRQ_JET_IPC_020}
- *   - \srqref{SRQ_JET_IPC_021}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}: If the process is in no
- *   wait queue and is not entering a critical section, `thread_wake_up()` shall
- *   leave the result of its wait as it is.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *   - \srqref{SRQ_JET_IPC_020}
- *   - \srqref{SRQ_JET_IPC_021}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}: If the process is not
- *   suspended, `thread_wake_up()` shall make it eligible to run.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *   - \srqref{SRQ_JET_IPC_020}
- *   - \srqref{SRQ_JET_IPC_021}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}
+ *   @traced_from{SRQ_JET_THR_006, SRQ_JET_IPC_020, SRQ_JET_IPC_021}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}: If the process is still in
+ *   a wait queue or entering a critical section, @p thread_wake_up() shall set
+ *   the result of its wait to @p{POK_ERRNO_TIMEOUT}.
+ *   @traced_from{SRQ_JET_THR_006, SRQ_JET_IPC_020, SRQ_JET_IPC_021}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02,
+ *     LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}: If the process is in no
+ *   wait queue and is not entering a critical section, @p thread_wake_up()
+ *   shall leave the result of its wait as it is.
+ *   @traced_from{SRQ_JET_THR_006, SRQ_JET_IPC_020, SRQ_JET_IPC_021}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}: If the process is not
+ *   suspended, @p thread_wake_up() shall make it eligible to run.
+ *   @traced_from{SRQ_JET_THR_006, SRQ_JET_IPC_020, SRQ_JET_IPC_021}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}: `thread_wake_up()` shall
- *   set `state` of `t` to `POK_STATE_RUNNABLE` and call
- *   `thread_delay_event_cancel()` with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}: If `list_empty()` returns
- *   false for `wait_elem` of `t`, `thread_wake_up()` shall call
- *   `list_del_init()` for it and set `wait_result` of `t` to
- *   `POK_ERRNO_TIMEOUT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}: If `list_empty()` returns
- *   true for `wait_elem` of `t` and its `msection_entering` is not NULL,
- *   `thread_wake_up()` shall set `wait_result` of `t` to `POK_ERRNO_TIMEOUT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}: If `list_empty()` returns
- *   true for `wait_elem` of `t` and its `msection_entering` is NULL,
- *   `thread_wake_up()` shall leave `wait_result` of `t` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}: If and only if `suspended`
- *   of `t` is false, `thread_wake_up()` shall call `thread_set_eligible()` with
- *   `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}: @p thread_wake_up() shall
+ *   set @p state of @p t to @p{POK_STATE_RUNNABLE} and call
+ *   @p thread_delay_event_cancel() with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}: If @p list_empty() returns
+ *   false for @p{wait_elem} of @p t, @p thread_wake_up() shall call
+ *   @p list_del_init() for it and set @p wait_result of @p t to
+ *   @p{POK_ERRNO_TIMEOUT}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}: If @p list_empty() returns
+ *   true for @p{wait_elem} of @p t and its @p msection_entering is not NULL,
+ *   @p thread_wake_up() shall set @p wait_result of @p t to
+ *   @p{POK_ERRNO_TIMEOUT}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}: If @p list_empty() returns
+ *   true for @p{wait_elem} of @p t and its @p msection_entering is NULL,
+ *   @p thread_wake_up() shall leave @p wait_result of @p t as it is.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}: If and only if @p suspended
+ *   of @p t is false, @p thread_wake_up() shall call @p thread_set_eligible()
+ *   with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
  *
  * @design
- * 1. Set `t->state` to `POK_STATE_RUNNABLE`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
- * 2. Call `thread_delay_event_cancel()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
- * 3. If `list_empty(&t->wait_elem)` is false:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
- *    1. Call `list_del_init()` with the address of `t->wait_elem`.
- *    2. Set `t->wait_result` to `POK_ERRNO_TIMEOUT`.
- * 4. Otherwise, if `t->msection_entering` is not NULL:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
- *    1. Set `t->wait_result` to `POK_ERRNO_TIMEOUT`.
- * 5. If `t->suspended` is false:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}
- *    1. Call `thread_set_eligible()` with the argument `t`.
+ * 1. Set @p{t->state} to @p{POK_STATE_RUNNABLE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
+ * 2. Call @p thread_delay_event_cancel() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
+ * 3. If @p{list_empty(&t->wait_elem)} is false:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
+ *    1. Call @p list_del_init() with the address of @p{t->wait_elem}.
+ *    2. Set @p{t->wait_result} to @p{POK_ERRNO_TIMEOUT}.
+ * 4. Otherwise, if @p{t->msection_entering} is not NULL:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
+ *    1. Set @p{t->wait_result} to @p{POK_ERRNO_TIMEOUT}.
+ * 5. If @p{t->suspended} is false:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}
+ *    1. Call @p thread_set_eligible() with the argument @p t.
  *
  * @calls
- * - `thread_delay_event_cancel()`
- * - `list_empty()`
- * - `list_del_init()`
- * - `thread_set_eligible()`
+ * - thread_delay_event_cancel()
+ * - list_empty()
+ * - list_del_init()
+ * - thread_set_eligible()
  */
 void thread_wake_up(pok_thread_t* t)
 {
@@ -1459,16 +1350,16 @@ void thread_wake_up(pok_thread_t* t)
 
 
 /**
- * @funcname `thread_wait_timed`
+ * @funcname thread_wait_timed
  *
  * @description
  * Makes a thread wait until a time, when it is woken up.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `thread` | `pok_thread_t *` | [in,out] The thread. |
- * | `time` | `pok_time_t` | [in] The time (not infinite). |
+ * @table
+ * @row{thread, pok_thread_t *, [in,out] The thread.}
+ * @row{time, pok_time_t, [in] The time (not infinite).}
+ * @endtable
  *
  * @globals
  * None.
@@ -1477,32 +1368,27 @@ void thread_wake_up(pok_thread_t* t)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}: `thread_wait_timed()`
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}: @p thread_wait_timed()
  *   shall make a process wait until a finite time, when it is woken.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *   - \srqref{SRQ_JET_TIME_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
+ *   @traced_from{SRQ_JET_THR_006, SRQ_JET_TIME_005}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}: `thread_wait_timed()`
- *   shall call `thread_wait()` with `thread` and then `thread_delay_event()`
- *   with `thread`, `time` and `thread_wake_up`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}: @p thread_wait_timed()
+ *   shall call @p thread_wait() with @p thread and then @p thread_delay_event()
+ *   with @p thread, @p{time} and @p{thread_wake_up}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
  *
  * @design
- * 1. Call `thread_wait()` with the argument `thread`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
- * 2. Call `thread_delay_event()` with the arguments `thread`, `time` and the
- *    address of `thread_wake_up`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
+ * 1. Call @p thread_wait() with the argument @p thread.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
+ * 2. Call @p thread_delay_event() with the arguments @p thread, @p{time} and
+ *    the address of @p{thread_wake_up}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAIT_TIMED_01}
  *
  * @calls
- * - `thread_wait()`
- * - `thread_delay_event()`
+ * - thread_wait()
+ * - thread_delay_event()
  */
 void thread_wait_timed(pok_thread_t *thread, pok_time_t time)
 {
@@ -1515,15 +1401,15 @@ void thread_wait_timed(pok_thread_t *thread, pok_time_t time)
 
 
 /**
- * @funcname `thread_suspend`
+ * @funcname thread_suspend
  *
  * @description
  * Suspends a thread (not suspended already): it leaves the eligible queue.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1532,31 +1418,25 @@ void thread_wait_timed(pok_thread_t *thread, pok_time_t time)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}: `thread_suspend()` shall
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}: @p thread_suspend() shall
  *   suspend a process, so that it is no longer ready.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_008}
- *   - \srqref{SRQ_JET_THR_018}
- *   - \srqref{SRQ_JET_THR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
+ *   @traced_from{SRQ_JET_THR_008, SRQ_JET_THR_018, SRQ_JET_THR_006}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}: `thread_suspend()` shall
- *   set `suspended` of `t` to `TRUE` and call `thread_set_uneligible()` once
- *   with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}: @p thread_suspend() shall
+ *   set @p suspended of @p t to @p{TRUE} and call @p thread_set_uneligible()
+ *   once with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
  *
  * @design
- * 1. Set `t->suspended` to `TRUE`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
- * 2. Call `thread_set_uneligible()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
+ * 1. Set @p{t->suspended} to @p{TRUE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
+ * 2. Call @p thread_set_uneligible() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_01}
  *
  * @calls
- * - `thread_set_uneligible()`
+ * - thread_set_uneligible()
  */
 void thread_suspend(pok_thread_t* t)
 {
@@ -1565,16 +1445,16 @@ void thread_suspend(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_resume_waited`
+ * @funcname thread_resume_waited
  *
  * @description
  * The callback of a timed suspension that ran out: the thread is runnable
  * again, with the wait result TIMEOUT.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1583,36 +1463,32 @@ void thread_suspend(pok_thread_t* t)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}:
- *   `thread_resume_waited()` shall end the timed suspension of a process whose
- *   time ran out, making it ready again in the state `POK_STATE_RUNNABLE` with
- *   the result of its wait `POK_ERRNO_TIMEOUT`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}:
+ *   @p thread_resume_waited() shall end the timed suspension of a process whose
+ *   time ran out, making it ready again in the state @p{POK_STATE_RUNNABLE}
+ *   with the result of its wait @p{POK_ERRNO_TIMEOUT}.
+ *   @traced_from{SRQ_JET_THR_006}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}:
- *   `thread_resume_waited()` shall set `suspended` of `t` to `FALSE`, its
- *   `state` to `POK_STATE_RUNNABLE` and its `wait_result` to
- *   `POK_ERRNO_TIMEOUT`, and call `thread_set_eligible()` with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}:
+ *   @p thread_resume_waited() shall set @p suspended of @p t to @p{FALSE}, its
+ *   @p state to @p{POK_STATE_RUNNABLE} and its @p wait_result to
+ *   @p{POK_ERRNO_TIMEOUT}, and call @p thread_set_eligible() with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
  *
  * @design
- * 1. Set `t->suspended` to `FALSE`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
- * 2. Set `t->state` to `POK_STATE_RUNNABLE`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
- * 3. Set `t->wait_result` to `POK_ERRNO_TIMEOUT`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
- * 4. Call `thread_set_eligible()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
+ * 1. Set @p{t->suspended} to @p{FALSE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
+ * 2. Set @p{t->state} to @p{POK_STATE_RUNNABLE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
+ * 3. Set @p{t->wait_result} to @p{POK_ERRNO_TIMEOUT}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
+ * 4. Call @p thread_set_eligible() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
  *
  * @calls
- * - `thread_set_eligible()`
+ * - thread_set_eligible()
  */
 static void thread_resume_waited(pok_thread_t* t)
 {
@@ -1628,17 +1504,17 @@ static void thread_resume_waited(pok_thread_t* t)
 }
 
 /**
- * @funcname `thread_suspend_timed`
+ * @funcname thread_suspend_timed
  *
  * @description
  * Suspends the current thread for a duration (ARINC 653 allows a timed
  * suspension of the current thread only, which waits for nothing else).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
- * | `time` | `pok_time_t` | [in] The duration. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @row{time, pok_time_t, [in] The duration.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1647,42 +1523,39 @@ static void thread_resume_waited(pok_thread_t* t)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}:
- *   `thread_suspend_timed()` shall suspend the current process until the end of
- *   a duration.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}:
+ *   @p thread_suspend_timed() shall suspend the current process until the end
+ *   of a duration.
+ *   @traced_from{SRQ_JET_THR_006}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}:
- *   `thread_suspend_timed()` shall set `suspended` of `t` to `TRUE`, and then
- *   call `thread_set_uneligible()` with `t`, `thread_wait()` with `t`, and
- *   `thread_delay_event()` with `t`, the result of `pok_time_add()` for the
- *   result of `jet_system_time()` and `time`, and `thread_resume_waited`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}:
+ *   @p thread_suspend_timed() shall set @p suspended of @p t to @p{TRUE}, and
+ *   then call @p thread_set_uneligible() with @p t, @p thread_wait() with @p t,
+ *   and @p thread_delay_event() with @p t, the result of @p pok_time_add() for
+ *   the result of @p jet_system_time() and @p{time}, and
+ *   @p{thread_resume_waited}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
  *
  * @design
- * 1. Set `t->suspended` to `TRUE`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
- * 2. Call `thread_set_uneligible()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
- * 3. Call `thread_wait()` with the argument `t`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
- * 4. Call `thread_delay_event()` with the arguments `t`,
- *    `pok_time_add(jet_system_time(), time)` and the address of
- *    `thread_resume_waited`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
+ * 1. Set @p{t->suspended} to @p{TRUE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
+ * 2. Call @p thread_set_uneligible() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
+ * 3. Call @p thread_wait() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
+ * 4. Call @p thread_delay_event() with the arguments @p t,
+ *    @p{pok_time_add(jet_system_time(), time)} and the address of
+ *    @p{thread_resume_waited}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SUSPEND_TIMED_01}
  *
  * @calls
- * - `thread_set_uneligible()`
- * - `thread_wait()`
- * - `thread_delay_event()`
- * - `pok_time_add()`
- * - `ja_system_time()`
+ * - thread_set_uneligible()
+ * - thread_wait()
+ * - thread_delay_event()
+ * - pok_time_add()
+ * - ja_system_time()
  */
 void thread_suspend_timed(pok_thread_t* t, pok_time_t time)
 {
@@ -1695,16 +1568,16 @@ void thread_suspend_timed(pok_thread_t* t, pok_time_t time)
 
 
 /**
- * @funcname `thread_resume`
+ * @funcname thread_resume
  *
  * @description
  * Resumes a suspended thread: a timed suspension is cancelled (wait result OK),
  * and a runnable thread becomes eligible.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `pok_thread_t *` | [in,out] The thread. |
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1713,81 +1586,67 @@ void thread_suspend_timed(pok_thread_t* t, pok_time_t time)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_01}: `thread_resume()` shall end
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_01}: @p thread_resume() shall end
  *   the suspension of a process and, if the process is then runnable, make it
  *   ready again.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_008}
- *   - \srqref{SRQ_JET_THR_018}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_01}
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_04}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_02}: If the process is in a timed
- *   suspension, `thread_resume()` shall end it, setting the state of the
- *   process to `POK_STATE_RUNNABLE` and the result of its wait to
- *   `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
- * - \hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_03}: If the process is not in a
- *   timed suspension, `thread_resume()` shall leave its state and the result of
- *   its wait as they are.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_03}
+ *   @traced_from{SRQ_JET_THR_008, SRQ_JET_THR_018}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_RESUME_01,
+ *     LLRQ_THREAD_INTERNAL_THREAD_RESUME_04}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_02}: If the process is in a timed
+ *   suspension, @p thread_resume() shall end it, setting the state of the
+ *   process to @p{POK_STATE_RUNNABLE} and the result of its wait to
+ *   @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_THR_008}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_03}: If the process is not in a
+ *   timed suspension, @p thread_resume() shall leave its state and the result
+ *   of its wait as they are.
+ *   @traced_from{SRQ_JET_THR_008}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_RESUME_03}
  *
  * @llr
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_01}: `thread_resume()` shall set
- *   `suspended` of `t` to `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_RESUME_01}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}: If
- *   `delayed_event_is_active()` returns true for `thread_delayed_event` of `t`
- *   and its `thread_delayed_func` is `thread_resume_waited`, `thread_resume()`
- *   shall set `state` of `t` to `POK_STATE_RUNNABLE`, call
- *   `thread_delay_event_cancel()` with `t` and set its `wait_result` to
- *   `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_03}: If
- *   `delayed_event_is_active()` returns false for `thread_delayed_event` of
- *   `t`, or its `thread_delayed_func` is another function, `thread_resume()`
- *   shall leave its `state`, its delayed event and its `wait_result` as they
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_01}: @p thread_resume() shall set
+ *   @p suspended of @p t to @p{FALSE}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_RESUME_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}: If
+ *   @p delayed_event_is_active() returns true for @p{thread_delayed_event} of
+ *   @p t and its @p thread_delayed_func is @p{thread_resume_waited},
+ *   @p thread_resume() shall set @p state of @p t to @p{POK_STATE_RUNNABLE},
+ *   call @p thread_delay_event_cancel() with @p t and set its @p wait_result to
+ *   @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_03}: If
+ *   @p delayed_event_is_active() returns false for @p{thread_delayed_event} of
+ *   @p t, or its @p thread_delayed_func is another function, @p thread_resume()
+ *   shall leave its @p state, its delayed event and its @p wait_result as they
  *   are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_RESUME_03}
- * - \llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_04}: If and only if `state` of
- *   `t` is then `POK_STATE_RUNNABLE`, `thread_resume()` shall call
- *   `thread_set_eligible()` with `t`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_THREAD_INTERNAL_THREAD_RESUME_01}
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_RESUME_03}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_04}: If and only if @p state of
+ *   @p t is then @p{POK_STATE_RUNNABLE}, @p thread_resume() shall call
+ *   @p thread_set_eligible() with @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_RESUME_01}
  *
  * @design
- * 1. Set `t->suspended` to `FALSE`.
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_01}
- * 2. If `delayed_event_is_active(&t->thread_delayed_event) &&`
- *    `(t->thread_delayed_func == &thread_resume_waited)` holds:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02},
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_03}
- *    1. Set `t->state` to `POK_STATE_RUNNABLE`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
- *    2. Call `thread_delay_event_cancel()` with the argument `t`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
- *    3. Set `t->wait_result` to `POK_ERRNO_OK`.
- *       \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
- * 3. If `t->state` is equal to `POK_STATE_RUNNABLE`:
- *    \llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_04}
- *    1. Call `thread_set_eligible()` with the argument `t`.
+ * 1. Set @p{t->suspended} to @p{FALSE}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_01}
+ * 2. If @p{delayed_event_is_active(&t->thread_delayed_event) &&}
+ *    @p{(t->thread_delayed_func == &thread_resume_waited)} holds:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_03}
+ *    1. Set @p{t->state} to @p{POK_STATE_RUNNABLE}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
+ *    2. Call @p thread_delay_event_cancel() with the argument @p t.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
+ *    3. Set @p{t->wait_result} to @p{POK_ERRNO_OK}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
+ * 3. If @p{t->state} is equal to @p{POK_STATE_RUNNABLE}:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_04}
+ *    1. Call @p thread_set_eligible() with the argument @p t.
  *
  * @calls
- * - `delayed_event_is_active()`
- * - `thread_delay_event_cancel()`
- * - `thread_set_eligible()`
+ * - delayed_event_is_active()
+ * - thread_delay_event_cancel()
+ * - thread_set_eligible()
  */
 void thread_resume(pok_thread_t* t)
 {

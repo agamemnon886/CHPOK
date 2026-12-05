@@ -23,6 +23,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the descriptions that start with a
  * function name write it in lower case, as in the code.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_SPACE_H
@@ -37,7 +43,7 @@
  */
 
 /**
- * @macroname `pok_space_switch`
+ * @macroname pok_space_switch
  *
  * @description
  * ja_space_switch(): switches to a space.
@@ -45,7 +51,7 @@
 #define pok_space_switch ja_space_switch
 
 /**
- * @macroname `jet_user_space_jump`
+ * @macroname jet_user_space_jump
  *
  * @description
  * ja_user_space_jump(): enters user space.

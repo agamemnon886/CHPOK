@@ -30,6 +30,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -51,15 +57,15 @@
  */
 
 /**
- * @funcname `stream_flush`
+ * @funcname stream_flush
  *
  * @description
  * Writes out a stream's buffer, which isn't empty.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stream` | `FILE *` | [in,out] The stream. |
+ * @table
+ * @row{stream, FILE *, [in,out] The stream.}
+ * @endtable
  *
  * @globals
  * None.
@@ -72,15 +78,15 @@
  * @llr
  *
  * @design
- * 1. Check that `stream->buffer_pos > 0U` holds (assert: stop otherwise).
- * 2. Call the function `stream->s_ops->write_bytes` with the arguments
- *    `stream`, `stream->buffer` and `stream->buffer_pos`.
- * 3. Set `stream->buffer_pos` to `0`.
+ * 1. Check that @p{stream->buffer_pos > 0U} holds (assert: stop otherwise).
+ * 2. Call the function @p{stream->s_ops->write_bytes} with the arguments
+ *    @p stream, @p{stream->buffer} and @p{stream->buffer_pos}.
+ * 3. Set @p{stream->buffer_pos} to @p 0.
  *
  * @calls
- * - `printf()`
- * - `abort()`
- * - `stream->s_ops->write_bytes()` (indirect)
+ * - printf()
+ * - abort()
+ * - @p{stream->s_ops->write_bytes()} (indirect)
  */
 static void stream_flush(FILE* stream)
 {
@@ -94,52 +100,52 @@ static void stream_flush(FILE* stream)
 }
 
 /**
- * @funcname `stdio_stream_emit_character`
+ * @funcname stdio_stream_emit_character
  *
  * @description
  * Writes a character into a stream: into its buffer (flushed when full, or at a
  * newline in line mode), or directly if it has no buffer.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | [in] The character. |
- * | `_stream` | `void *` | [in,out] The stream. |
+ * @table
+ * @row{c, char, [in] The character.}
+ * @row{_stream, void *, [in,out] The stream.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c_real` | `char` | The character |
- * | `stream` | `FILE *` | The stream |
+ * @table
+ * @row{c_real, char, The character}
+ * @row{stream, FILE *, The stream}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `stream` to `_stream`.
- * 2. Set `c_real` to `c`.
- * 3. If `stream->buffer_pos` is equal to `stream->buffer_size`:
- *    1. If `stream->buffer_pos` is not equal to `0U`:
- *       1. Call `stream_flush()` with the argument `stream`.
+ * 1. Set @p stream to @p{_stream}.
+ * 2. Set @p c_real to @p c.
+ * 3. If @p{stream->buffer_pos} is equal to @p{stream->buffer_size}:
+ *    1. If @p{stream->buffer_pos} is not equal to @p{0U}:
+ *       1. Call @p stream_flush() with the argument @p stream.
  *    2. Otherwise:
- *       1. Call the function `stream->s_ops->write_bytes` with the arguments
- *          `stream`, the address of `c_real` and `1`.
- *       2. Increment `stream->bytes_written`.
+ *       1. Call the function @p{stream->s_ops->write_bytes} with the arguments
+ *          @p stream, the address of @p c_real and @p 1.
+ *       2. Increment @p{stream->bytes_written}.
  *       3. Return.
- * 4. Set `stream->buffer[stream->buffer_pos]` to `c_real`.
- * 5. Increment `stream->buffer_pos`.
- * 6. Increment `stream->bytes_written`.
- * 7. If `c_real` is equal to `'\n'` and `stream->buffer_mode` is equal to
- *    `_IOLBF`:
- *    1. Call `stream_flush()` with the argument `stream`.
+ * 4. Set @p{stream->buffer[stream->buffer_pos]} to @p c_real.
+ * 5. Increment @p{stream->buffer_pos}.
+ * 6. Increment @p{stream->bytes_written}.
+ * 7. If @p c_real is equal to @p{'\n'} and @p{stream->buffer_mode} is equal to
+ *    @p{_IOLBF}:
+ *    1. Call @p stream_flush() with the argument @p stream.
  *
  * @calls
- * - `stream_flush()`
- * - `stream->s_ops->write_bytes()` (indirect)
+ * - stream_flush()
+ * - @p{stream->s_ops->write_bytes()} (indirect)
  */
 void stdio_stream_emit_character(char c, void* _stream)
 {
@@ -172,16 +178,16 @@ void stdio_stream_emit_character(char c, void* _stream)
 }
 
 /**
- * @funcname `stdio_stream_complete_operation`
+ * @funcname stdio_stream_complete_operation
  *
  * @description
  * Completes an operation on a stream: the buffer may be used even in _IONBF
  * mode, and is flushed then.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stream` | `FILE *` | [in,out] The stream. |
+ * @table
+ * @row{stream, FILE *, [in,out] The stream.}
+ * @endtable
  *
  * @globals
  * None.
@@ -194,12 +200,12 @@ void stdio_stream_emit_character(char c, void* _stream)
  * @llr
  *
  * @design
- * 1. If `stream->buffer_pos` is greater than `0U` and `stream->buffer_mode` is
- *    equal to `_IONBF`:
- *    1. Call `stream_flush()` with the argument `stream`.
+ * 1. If @p{stream->buffer_pos} is greater than @p{0U} and
+ *    @p{stream->buffer_mode} is equal to @p{_IONBF}:
+ *    1. Call @p stream_flush() with the argument @p stream.
  *
  * @calls
- * - `stream_flush()`
+ * - stream_flush()
  */
 void stdio_stream_complete_operation(FILE* stream)
 {
@@ -210,16 +216,16 @@ void stdio_stream_complete_operation(FILE* stream)
 }
 
 /**
- * @funcname `stdio_operation_begin`
+ * @funcname stdio_operation_begin
  *
  * @description
  * Starts an output operation into a stream.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `op` | `stdio_operation_t *` | [out] The operation. |
- * | `stream` | `FILE *` | [in] The stream. |
+ * @table
+ * @row{op, stdio_operation_t *, [out] The operation.}
+ * @row{stream, FILE *, [in] The stream.}
+ * @endtable
  *
  * @globals
  * None.
@@ -232,9 +238,9 @@ void stdio_stream_complete_operation(FILE* stream)
  * @llr
  *
  * @design
- * 1. Set `op->stream` to `stream`.
- * 2. Set `op->pos` to `0`.
- * 3. Set `op->bytes_written` to `0`.
+ * 1. Set @p{op->stream} to @p stream.
+ * 2. Set @p{op->pos} to @p 0.
+ * 3. Set @p{op->bytes_written} to @p 0.
  *
  * @calls
  * None.
@@ -247,7 +253,7 @@ void stdio_operation_begin(stdio_operation_t* op, FILE* stream)
 }
 
 /**
- * @funcname `stdio_operation_write`
+ * @funcname stdio_operation_write
  *
  * @description
  * Writes the characters collected by an operation into its stream. The stream's
@@ -255,39 +261,39 @@ void stdio_operation_begin(stdio_operation_t* op, FILE* stream)
  * other processes never see these characters in it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `op` | `stdio_operation_t *` | [in,out] The operation. |
+ * @table
+ * @row{op, stdio_operation_t *, [in,out] The operation.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
- * | `stream` | `FILE *` | The stream |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @row{stream, FILE *, The stream}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `stream` to `op->stream`.
- * 2. Call `msection_enter()` with the address of `stream->lock`.
- * 3. Set `i` to `0`; then while `i` is less than `op->pos`, repeat (after each
- *    pass: increment `i`):
- *    1. Call `stdio_stream_emit_character()` with the arguments `op->buffer[i]`
- *       and `stream`.
- * 4. Call `stdio_stream_complete_operation()` with the argument `stream`.
- * 5. Call `msection_leave()` with the address of `stream->lock`.
- * 6. Set `op->pos` to `0`.
+ * 1. Set @p stream to @p{op->stream}.
+ * 2. Call @p msection_enter() with the address of @p{stream->lock}.
+ * 3. Set @p i to @p 0; then while @p i is less than @p{op->pos}, repeat (after
+ *    each pass: increment @p i):
+ *    1. Call @p stdio_stream_emit_character() with the arguments
+ *       @p{op->buffer[i]} and @p stream.
+ * 4. Call @p stdio_stream_complete_operation() with the argument @p stream.
+ * 5. Call @p msection_leave() with the address of @p{stream->lock}.
+ * 6. Set @p{op->pos} to @p 0.
  *
  * @calls
- * - `msection_enter()`
- * - `stdio_stream_emit_character()`
- * - `stdio_stream_complete_operation()`
- * - `msection_leave()`
+ * - msection_enter()
+ * - stdio_stream_emit_character()
+ * - stdio_stream_complete_operation()
+ * - msection_leave()
  */
 static void stdio_operation_write(stdio_operation_t* op)
 {
@@ -306,40 +312,40 @@ static void stdio_operation_write(stdio_operation_t* op)
 }
 
 /**
- * @funcname `stdio_operation_emit_character`
+ * @funcname stdio_operation_emit_character
  *
  * @description
  * The output function of an operation: collects a character (a long output is
  * written by chunks).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | [in] The character. |
- * | `_op` | `void *` | [in,out] The operation. |
+ * @table
+ * @row{c, char, [in] The character.}
+ * @row{_op, void *, [in,out] The operation.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `op` | `stdio_operation_t *` | The operation |
+ * @table
+ * @row{op, stdio_operation_t *, The operation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `op` to `_op`.
- * 2. If `op->pos` is equal to `sizeof(op->buffer)`:
- *    1. Call `stdio_operation_write()` with the argument `op`.
- * 3. Set `op->buffer[op->pos]` to `c`.
- * 4. Increment `op->pos`.
- * 5. Increment `op->bytes_written`.
+ * 1. Set @p op to @p{_op}.
+ * 2. If @p{op->pos} is equal to @p{sizeof(op->buffer)}:
+ *    1. Call @p stdio_operation_write() with the argument @p op.
+ * 3. Set @p{op->buffer[op->pos]} to @p c.
+ * 4. Increment @p{op->pos}.
+ * 5. Increment @p{op->bytes_written}.
  *
  * @calls
- * - `stdio_operation_write()`
+ * - stdio_operation_write()
  */
 void stdio_operation_emit_character(char c, void* _op)
 {
@@ -356,15 +362,15 @@ void stdio_operation_emit_character(char c, void* _op)
 }
 
 /**
- * @funcname `stdio_operation_end`
+ * @funcname stdio_operation_end
  *
  * @description
  * Completes an operation: writes the remaining characters into the stream.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `op` | `stdio_operation_t *` | [in,out] The operation. |
+ * @table
+ * @row{op, stdio_operation_t *, [in,out] The operation.}
+ * @endtable
  *
  * @return The number of characters emitted by the operation.
  *
@@ -379,12 +385,12 @@ void stdio_operation_emit_character(char c, void* _op)
  * @llr
  *
  * @design
- * 1. If `op->pos` is greater than `0U`:
- *    1. Call `stdio_operation_write()` with the argument `op`.
- * 2. Return `op->bytes_written`.
+ * 1. If @p{op->pos} is greater than @p{0U}:
+ *    1. Call @p stdio_operation_write() with the argument @p op.
+ * 2. Return @p{op->bytes_written}.
  *
  * @calls
- * - `stdio_operation_write()`
+ * - stdio_operation_write()
  */
 size_t stdio_operation_end(stdio_operation_t* op)
 {
@@ -396,17 +402,17 @@ size_t stdio_operation_end(stdio_operation_t* op)
 }
 
 /**
- * @funcname `console_write_bytes`
+ * @funcname console_write_bytes
  *
  * @description
  * Writes bytes to the console (the write_bytes callback of the console stream).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stream` | `FILE *` | [in] The stream (not used). |
- * | `bytes` | `const char *` | [in] The bytes. |
- * | `size` | `size_t` | [in] Their number. |
+ * @table
+ * @row{stream, FILE *, [in] The stream (not used).}
+ * @row{bytes, const char *, [in] The bytes.}
+ * @row{size, size_t, [in] Their number.}
+ * @endtable
  *
  * @return size.
  *
@@ -421,14 +427,13 @@ size_t stdio_operation_end(stdio_operation_t* op)
  * @llr
  *
  * @design
- * 1. Mark `stream` as not used.
- * 2. Mark
- *    `pok_syscall2 (POK_SYSCALL_CONSWRITE, (uintptr_t)bytes, (uintptr_t)size)`
- *    as not used.
- * 3. Return `size`.
+ * 1. Mark @p stream as not used.
+ * 2. Mark @p{pok_syscall2 (POK_SYSCALL_CONSWRITE, (uintptr_t)bytes,
+ *    (uintptr_t)size)} as not used.
+ * 3. Return @p size.
  *
  * @calls
- * - `lja_do_syscall()`
+ * - lja_do_syscall()
  */
 static size_t console_write_bytes(FILE* stream,
     const char* bytes, size_t size)

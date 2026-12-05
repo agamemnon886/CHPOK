@@ -25,6 +25,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -43,7 +49,7 @@
  */
 
 /**
- * @funcname `memmove`
+ * @funcname memmove
  *
  * @description
  * Copies a block of memory that may overlap the destination (C standard): from
@@ -51,11 +57,11 @@
  * overlap, from the end otherwise.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `void *` | [out] The destination. |
- * | `src` | `const void *` | [in] The source. |
- * | `n` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{dest, void *, [out] The destination.}
+ * @row{src, const void *, [in] The source.}
+ * @row{n, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return dest.
  *
@@ -63,34 +69,34 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `unsigned char *` | The destination, as bytes |
- * | `d_addr` | `uintptr_t` | The address of the destination |
- * | `i` | `size_t` | The index of the byte |
- * | `s` | `const unsigned char *` | The source, as bytes |
- * | `s_addr` | `uintptr_t` | The address of the source |
+ * @table
+ * @row{d, unsigned char *, The destination, as bytes}
+ * @row{d_addr, uintptr_t, The address of the destination}
+ * @row{i, size_t, The index of the byte}
+ * @row{s, const unsigned char *, The source, as bytes}
+ * @row{s_addr, uintptr_t, The address of the source}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `d` to `(unsigned char *) dest`.
- * 2. Set `s` to `(const unsigned char *) src`.
- * 3. Set `d_addr` to `(uintptr_t) dest`.
- * 4. Set `s_addr` to `(uintptr_t) src`.
- * 5. If `d_addr` is less than or equal to `s_addr` or `d_addr` is greater than
- *    or equal to `(s_addr + n)`:
- *    1. Set `i` to `0U`; then while `i` is less than `n`, repeat (after each
- *       pass: increment `i`):
- *       1. Set `d[i]` to `s[i]`.
+ * 1. Set @p d to @p{(unsigned char *) dest}.
+ * 2. Set @p s to @p{(const unsigned char *) src}.
+ * 3. Set @p d_addr to @p{(uintptr_t) dest}.
+ * 4. Set @p s_addr to @p{(uintptr_t) src}.
+ * 5. If @p d_addr is less than or equal to @p s_addr or @p d_addr is greater
+ *    than or equal to @p{(s_addr + n)}:
+ *    1. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after
+ *       each pass: increment @p i):
+ *       1. Set @p{d[i]} to @p{s[i]}.
  * 6. Otherwise:
- *    1. Set `i` to `n`.
- *    2. While `i` is greater than `0U`:
- *       1. Decrement `i`.
- *       2. Set `d[i]` to `s[i]`.
- * 7. Return `dest`.
+ *    1. Set @p i to @p n.
+ *    2. While @p i is greater than @p{0U}:
+ *       1. Decrement @p i.
+ *       2. Set @p{d[i]} to @p{s[i]}.
+ * 7. Return @p dest.
  *
  * @calls
  * None.

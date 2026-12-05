@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_ASP_CONS_H
@@ -29,7 +35,7 @@
 #include <types.h>
 
 /**
- * @typename `jet_iostream_t`
+ * @typename jet_iostream_t
  *
  * @description
  * I/O stream.

@@ -19,6 +19,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented; the unused macro libjet_mem_get_alignment is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBJET_ALLOC_H
@@ -32,7 +36,7 @@
  * 
  * May be used only in init mode.
  */
-/** \cond */
+/** @prototypes */
 void* smalloc_aligned(size_t size, size_t alignment);
 
 /* 
@@ -51,7 +55,7 @@ void* smalloc(size_t size);
  * May be used only in init mode.
  */
 void* scalloc(size_t nmemb, size_t size);
-/** \endcond */
+/** @endprototypes */
 
 
 // free() is not supported.

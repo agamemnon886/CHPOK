@@ -47,6 +47,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -60,15 +66,15 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `npt_pa`
+ * @funcname npt_pa
  *
  * @description
  * Returns the physical address of a page table (identity-mapped).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `table` | `const uint64_t *` | [in] The page table. |
+ * @table
+ * @row{table, const uint64_t *, [in] The page table.}
+ * @endtable
  *
  * @return Its physical address.
  *
@@ -79,22 +85,18 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_NPT_NPT_PA_01}: `npt_pa()` shall give the physical address of a
- *   page table, which the hypervisor maps at the same address.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_NPT_NPT_PA_01}
+ * - @hlrid{HLRQ_NPT_NPT_PA_01}: @p npt_pa() shall give the physical address of
+ *   a page table, which the hypervisor maps at the same address.
+ *   @traced_from{SRQ_HV_MEM_001}
+ *   @traces_to{LLRQ_NPT_NPT_PA_01}
  *
  * @llr
- * - \llrid{LLRQ_NPT_NPT_PA_01}: `npt_pa()` shall return the address of the
+ * - @llrid{LLRQ_NPT_NPT_PA_01}: @p npt_pa() shall return the address of the
  *   table.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_NPT_NPT_PA_01}
+ *   @traced_from{HLRQ_NPT_NPT_PA_01}
  *
  * @design
- * 1. Return `(uint64_t) (uintptr_t) table`. \llrref{LLRQ_NPT_NPT_PA_01}
+ * 1. Return @p{(uint64_t) (uintptr_t) table}. @llrref{LLRQ_NPT_NPT_PA_01}
  *
  * @calls
  * None.
@@ -109,18 +111,18 @@ static uint64_t npt_pa(const uint64_t *table)
 }
 
 /**
- * @funcname `npt_build`
+ * @funcname npt_build
  *
  * @description
  * Builds the nested page tables of a VM: guest-physical [0, size) maps to
  * the VM's host RAM with 2 MiB pages, the rest is absent.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vm_index` | `uint32_t` | [in] The index of the VM. |
- * | `ram_base` | `uint64_t` | [in] The host-physical start of the VM's RAM. |
- * | `size` | `uint64_t` | [in] The VM's RAM size. |
+ * @table
+ * @row{vm_index, uint32_t, [in] The index of the VM.}
+ * @row{ram_base, uint64_t, [in] The host-physical start of the VM's RAM.}
+ * @row{size, uint64_t, [in] The VM's RAM size.}
+ * @endtable
  *
  * @return The physical address of the PML4.
  *
@@ -128,68 +130,62 @@ static uint64_t npt_pa(const uint64_t *table)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `npt` | `static npt_tables_t[HV_MAX_VMS]` | The tables of the VMs |
- * | `t` | `npt_tables_t *` | The tables of this VM |
- * | `pages` | `uint64_t` | The number of 2 MiB pages |
- * | `i` | `uint64_t` | The index of the page |
+ * @table
+ * @row{npt, static npt_tables_t[HV_MAX_VMS], The tables of the VMs}
+ * @row{t, npt_tables_t *, The tables of this VM}
+ * @row{pages, uint64_t, The number of 2 MiB pages}
+ * @row{i, uint64_t, The index of the page}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_NPT_NPT_BUILD_01}: `npt_build()` shall build the nested page
+ * - @hlrid{HLRQ_NPT_NPT_BUILD_01}: @p npt_build() shall build the nested page
  *   tables of a VM: guest physical addresses from 0 up to the size of its RAM
  *   map to its host RAM with 2 MiB pages, and nothing else is mapped.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_001}
- *   - \srqref{SRQ_HV_MEM_006}
- *   - \srqref{SRQ_HV_MEM_002}
- *   - \srqref{SRQ_HV_VM_002}
- *   - \srqref{SRQ_HV_DEV_002}
- *   - \srqref{SRQ_HV_VM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_NPT_NPT_BUILD_01}
- *   - \llrref{LLRQ_NPT_NPT_BUILD_02}
- *   - \llrref{LLRQ_NPT_NPT_BUILD_03}
+ *   @traced_from{SRQ_HV_MEM_001, SRQ_HV_MEM_006, SRQ_HV_MEM_002, SRQ_HV_VM_002,
+ *     SRQ_HV_DEV_002, SRQ_HV_VM_009}
+ *   @traces_to{LLRQ_NPT_NPT_BUILD_01, LLRQ_NPT_NPT_BUILD_02,
+ *     LLRQ_NPT_NPT_BUILD_03}
  *
  * @llr
- * - \llrid{LLRQ_NPT_NPT_BUILD_01}: `npt_build()` shall set every byte of the
- *   tables of the VM `vm_index` to 0 with `memset()`, then set entry 0 of their
- *   PML4 to the address of their PDPT (`npt_pa()`) with `NPT_TABLE`, and entry
- *   0 of their PDPT to the address of their page directory with `NPT_TABLE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_NPT_NPT_BUILD_01}
- * - \llrid{LLRQ_NPT_NPT_BUILD_02}: For each `i` that is less than `size`
- *   divided by `HV_LARGE_PAGE_SIZE` and less than `NPT_ENTRIES`, `npt_build()`
- *   shall set entry `i` of the page directory to `ram_base` plus `i` times
- *   `HV_LARGE_PAGE_SIZE`, with `NPT_PAGE`, and leave the other entries 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_NPT_NPT_BUILD_01}
- * - \llrid{LLRQ_NPT_NPT_BUILD_03}: `npt_build()` shall return the address of
- *   the PML4 of the VM (`npt_pa()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_NPT_NPT_BUILD_01}
+ * - @llrid{LLRQ_NPT_NPT_BUILD_01}: @p npt_build() shall set every byte of the
+ *   tables of the VM @p vm_index to 0 with @p memset(), then set entry 0 of
+ *   their PML4 to the address of their PDPT (@p npt_pa()) with @p{NPT_TABLE},
+ *   and entry 0 of their PDPT to the address of their page directory with
+ *   @p{NPT_TABLE}.
+ *   @traced_from{HLRQ_NPT_NPT_BUILD_01}
+ * - @llrid{LLRQ_NPT_NPT_BUILD_02}: For each @p i that is less than @p size
+ *   divided by @p{HV_LARGE_PAGE_SIZE} and less than @p{NPT_ENTRIES},
+ *   @p npt_build() shall set entry @p i of the page directory to @p ram_base
+ *   plus @p i times @p{HV_LARGE_PAGE_SIZE}, with @p{NPT_PAGE}, and leave the
+ *   other entries 0.
+ *   @traced_from{HLRQ_NPT_NPT_BUILD_01}
+ * - @llrid{LLRQ_NPT_NPT_BUILD_03}: @p npt_build() shall return the address of
+ *   the PML4 of the VM (@p npt_pa()).
+ *   @traced_from{HLRQ_NPT_NPT_BUILD_01}
  *
  * @design
- * 1. Set `t` to the address of `npt[vm_index]`. \llrref{LLRQ_NPT_NPT_BUILD_01},
- *    \llrref{LLRQ_NPT_NPT_BUILD_02}, \llrref{LLRQ_NPT_NPT_BUILD_03}
- * 2. Set `pages` to `size / HV_LARGE_PAGE_SIZE`. \llrref{LLRQ_NPT_NPT_BUILD_02}
- * 3. Call `memset()` with the arguments `t`, `0` and `sizeof(*t)`.
- *    \llrref{LLRQ_NPT_NPT_BUILD_01}
- * 4. Set `t->pml4[0]` to `npt_pa(t->pdpt) | NPT_TABLE`.
- *    \llrref{LLRQ_NPT_NPT_BUILD_01}
- * 5. Set `t->pdpt[0]` to `npt_pa(t->pd) | NPT_TABLE`.
- *    \llrref{LLRQ_NPT_NPT_BUILD_01}
- * 6. Set `i` to `0U`; then while `i` is less than `pages` and `i` is less than
- *    `NPT_ENTRIES`, repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_NPT_NPT_BUILD_02}
- *    1. Set `t->pd[i]` to `(ram_base + (i * HV_LARGE_PAGE_SIZE)) | NPT_PAGE`.
- * 7. Call `npt_pa()` with the argument `t->pml4`, and return its result.
- *    \llrref{LLRQ_NPT_NPT_BUILD_03}
+ * 1. Set @p t to the address of @p{npt[vm_index]}.
+ *    @llrref{LLRQ_NPT_NPT_BUILD_01}, @llrref{LLRQ_NPT_NPT_BUILD_02},
+ *    @llrref{LLRQ_NPT_NPT_BUILD_03}
+ * 2. Set @p pages to @p{size / HV_LARGE_PAGE_SIZE}.
+ *    @llrref{LLRQ_NPT_NPT_BUILD_02}
+ * 3. Call @p memset() with the arguments @p t, @p 0 and @p{sizeof(*t)}.
+ *    @llrref{LLRQ_NPT_NPT_BUILD_01}
+ * 4. Set @p{t->pml4[0]} to @p{npt_pa(t->pdpt) | NPT_TABLE}.
+ *    @llrref{LLRQ_NPT_NPT_BUILD_01}
+ * 5. Set @p{t->pdpt[0]} to @p{npt_pa(t->pd) | NPT_TABLE}.
+ *    @llrref{LLRQ_NPT_NPT_BUILD_01}
+ * 6. Set @p i to @p{0U}; then while @p i is less than @p pages and @p i is less
+ *    than @p{NPT_ENTRIES}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_NPT_NPT_BUILD_02}
+ *    1. Set @p{t->pd[i]} to
+ *       @p{(ram_base + (i * HV_LARGE_PAGE_SIZE)) | NPT_PAGE}.
+ * 7. Call @p npt_pa() with the argument @p{t->pml4}, and return its result.
+ *    @llrref{LLRQ_NPT_NPT_BUILD_03}
  *
  * @calls
- * - `memset()`
- * - `npt_pa()`
+ * - memset()
+ * - npt_pa()
  */
 uint64_t npt_build(uint32_t vm_index, uint64_t ram_base, uint64_t size)
 {

@@ -21,6 +21,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -48,7 +54,7 @@
 #include <arinc653/process.h>
  
 /**
- * @macroname `MAX_NUMBER_OF_BUFFERS`
+ * @macroname MAX_NUMBER_OF_BUFFERS
  *
  * @description
  * The maximum number of buffers of a partition
@@ -57,7 +63,7 @@
 #define  MAX_NUMBER_OF_BUFFERS    SYSTEM_LIMIT_NUMBER_OF_BUFFERS 
  
 /**
- * @typename `BUFFER_NAME_TYPE`
+ * @typename BUFFER_NAME_TYPE
  *
  * @description
  * The name of a buffer.
@@ -65,7 +71,7 @@
 typedef  NAME_TYPE       BUFFER_NAME_TYPE; 
  
 /**
- * @typename `BUFFER_ID_TYPE`
+ * @typename BUFFER_ID_TYPE
  *
  * @description
  * The identifier of a buffer.
@@ -73,7 +79,7 @@ typedef  NAME_TYPE       BUFFER_NAME_TYPE;
 typedef  APEX_INTEGER    BUFFER_ID_TYPE; 
  
 /**
- * @typename `BUFFER_STATUS_TYPE`
+ * @typename BUFFER_STATUS_TYPE
  *
  * @description
  * The status of a buffer (GET_BUFFER_STATUS()).
@@ -96,7 +102,7 @@ typedef struct {
  
  
  
-/** \cond */
+/** @prototypes */
 extern void CREATE_BUFFER ( 
        /*in */ const BUFFER_NAME_TYPE         BUFFER_NAME, 
        /*in */ MESSAGE_SIZE_TYPE        MAX_MESSAGE_SIZE, 
@@ -128,7 +134,7 @@ extern void GET_BUFFER_STATUS (
        /*in */ BUFFER_ID_TYPE           BUFFER_ID, 
        /*out*/ BUFFER_STATUS_TYPE       *BUFFER_STATUS, 
        /*out*/ RETURN_CODE_TYPE         *RETURN_CODE ); 
-/** \endcond */
+/** @endprototypes */
  
 #endif 
 #endif

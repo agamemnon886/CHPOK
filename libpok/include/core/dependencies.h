@@ -18,6 +18,11 @@
  * guard isn't a reserved identifier.
  * Modified by Kirill Brazhnikov, 2026-11-13: the unused macros
  * POK_NEEDS_SEMAPHORES and POK_NEEDS_ALLOCATOR are removed.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -38,7 +43,7 @@
 #ifdef POK_NEEDS_ARINC653_QUEUEING
 
 /**
- * @macroname `POK_NEEDS_PORTS_QUEUEING`
+ * @macroname POK_NEEDS_PORTS_QUEUEING
  *
  * @description
  * Builds the queuing port system calls: needed by the APEX queuing port
@@ -50,7 +55,7 @@
 #ifdef POK_NEEDS_ARINC653_SAMPLING
 
 /**
- * @macroname `POK_NEEDS_PORTS_SAMPLING`
+ * @macroname POK_NEEDS_PORTS_SAMPLING
  *
  * @description
  * Builds the sampling port system calls: needed by the APEX sampling port
@@ -92,7 +97,7 @@
    #ifndef POK_NEEDS_ERROR_HANDLING
 
 /**
- * @macroname `POK_NEEDS_ERROR_HANDLING`
+ * @macroname POK_NEEDS_ERROR_HANDLING
  *
  * @description
  * Builds the error handling system calls: needed by the APEX health monitoring
@@ -106,7 +111,7 @@
    #ifndef POK_NEEDS_FUNCTION_TIME_GETTICK
 
 /**
- * @macroname `POK_NEEDS_FUNCTION_TIME_GETTICK`
+ * @macroname POK_NEEDS_FUNCTION_TIME_GETTICK
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
@@ -120,7 +125,7 @@
    #ifndef POK_NEEDS_FUNCTION_TIME_GETTICK
 
 /**
- * @macroname `POK_NEEDS_FUNCTION_TIME_GETTICK`
+ * @macroname POK_NEEDS_FUNCTION_TIME_GETTICK
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
@@ -134,7 +139,7 @@
    #ifndef POK_NEEDS_FUNCTION_TIME_GETTICK
 
 /**
- * @macroname `POK_NEEDS_FUNCTION_TIME_GETTICK`
+ * @macroname POK_NEEDS_FUNCTION_TIME_GETTICK
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
@@ -148,7 +153,7 @@
    #ifndef POK_NEEDS_FUNCTION_TIME_GETTICK
 
 /**
- * @macroname `POK_NEEDS_FUNCTION_TIME_GETTICK`
+ * @macroname POK_NEEDS_FUNCTION_TIME_GETTICK
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
@@ -162,7 +167,7 @@
    #ifndef POK_NEEDS_FUNCTION_TIME_GETTICK
 
 /**
- * @macroname `POK_NEEDS_FUNCTION_TIME_GETTICK`
+ * @macroname POK_NEEDS_FUNCTION_TIME_GETTICK
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
@@ -176,7 +181,7 @@
    #ifndef POK_NEEDS_FUNCTION_TIME_GETTICK
 
 /**
- * @macroname `POK_NEEDS_FUNCTION_TIME_GETTICK`
+ * @macroname POK_NEEDS_FUNCTION_TIME_GETTICK
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
@@ -195,7 +200,7 @@
 #ifndef POK_NEEDS_FUNCTIONS_TIME_GETTICK
 
 /**
- * @macroname `POK_NEEDS_FUNCTION_TIME_GETTICK`
+ * @macroname POK_NEEDS_FUNCTION_TIME_GETTICK
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
@@ -211,7 +216,7 @@
 #endif
 
 /**
- * @macroname `POK_NEEDS_PORTS_QUEUEING`
+ * @macroname POK_NEEDS_PORTS_QUEUEING
  *
  * @description
  * Builds the queuing port system calls: needed by the APEX queuing port

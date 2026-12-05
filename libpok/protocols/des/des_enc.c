@@ -22,6 +22,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
  * None.: they are compiled only with POK_NEEDS_PROTOCOLS_DES, which no
  * configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -99,33 +104,34 @@
 #include "spr.h"
 
 /**
- * @funcname `DES_encrypt1`
+ * @funcname DES_encrypt1
  *
  * @description
  * Encrypts or decrypts one 64-bit block with DES: the initial permutation, 16
  * rounds and the final permutation.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `data` | `DES_LONG *` | [in,out] The block (two halves), changed in place. |
- * | `ks` | `DES_key_schedule *` | [in] The key schedule. |
- * | `enc` | `int` | [in] Non-zero to encrypt, 0 to decrypt. |
+ * @table
+ * @row{data, DES_LONG *, [in,out] The block (two halves), changed in place.}
+ * @row{ks, DES_key_schedule *, [in] The key schedule.}
+ * @row{enc, int, [in] Non-zero to encrypt, 0 to decrypt.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `DES_SPtrans` | `const unsigned long[8][64]` | The combined S-box and P-permutation tables |
+ * @table
+ * @row{DES_SPtrans, const unsigned long[8][64], The combined S-box and
+ *   P-permutation tables}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int` | The round |
- * | `l` | `unsigned long` | The left half |
- * | `r` | `unsigned long` | The right half |
- * | `s` | `unsigned long *` | The key schedule, as words |
- * | `t` | `unsigned long` | A temporary of a round |
- * | `u` | `unsigned long` | A temporary of a round |
+ * @table
+ * @row{i, int, The round}
+ * @row{l, unsigned long, The left half}
+ * @row{r, unsigned long, The right half}
+ * @row{s, unsigned long *, The key schedule, as words}
+ * @row{t, unsigned long, A temporary of a round}
+ * @row{u, unsigned long, A temporary of a round}
+ * @endtable
  *
  * @hlr
  *
@@ -236,33 +242,34 @@ void DES_encrypt1(DES_LONG *data, DES_key_schedule *ks, int enc)
 	}
 
 /**
- * @funcname `DES_encrypt2`
+ * @funcname DES_encrypt2
  *
  * @description
  * Encrypts or decrypts one 64-bit block with DES: the 16 rounds only, without
  * the initial and final permutations (for triple DES).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `data` | `DES_LONG *` | [in,out] The block (two halves), changed in place. |
- * | `ks` | `DES_key_schedule *` | [in] The key schedule. |
- * | `enc` | `int` | [in] Non-zero to encrypt, 0 to decrypt. |
+ * @table
+ * @row{data, DES_LONG *, [in,out] The block (two halves), changed in place.}
+ * @row{ks, DES_key_schedule *, [in] The key schedule.}
+ * @row{enc, int, [in] Non-zero to encrypt, 0 to decrypt.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `DES_SPtrans` | `const unsigned long[8][64]` | The combined S-box and P-permutation tables |
+ * @table
+ * @row{DES_SPtrans, const unsigned long[8][64], The combined S-box and
+ *   P-permutation tables}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int` | The round |
- * | `l` | `unsigned long` | The left half |
- * | `r` | `unsigned long` | The right half |
- * | `s` | `unsigned long *` | The key schedule, as words |
- * | `t` | `unsigned long` | A temporary of a round |
- * | `u` | `unsigned long` | A temporary of a round |
+ * @table
+ * @row{i, int, The round}
+ * @row{l, unsigned long, The left half}
+ * @row{r, unsigned long, The right half}
+ * @row{s, unsigned long *, The key schedule, as words}
+ * @row{t, unsigned long, A temporary of a round}
+ * @row{u, unsigned long, A temporary of a round}
+ * @endtable
  *
  * @hlr
  *
@@ -366,28 +373,28 @@ void DES_encrypt2(DES_LONG *data, DES_key_schedule *ks, int enc)
 	}
 
 /**
- * @funcname `DES_encrypt3`
+ * @funcname DES_encrypt3
  *
  * @description
  * Encrypts one 64-bit block with triple DES (encrypt, decrypt, encrypt with
  * three keys).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `data` | `DES_LONG *` | [in,out] The block, changed in place. |
- * | `ks1` | `DES_key_schedule *` | [in] The first key schedule. |
- * | `ks2` | `DES_key_schedule *` | [in] The second key schedule. |
- * | `ks3` | `DES_key_schedule *` | [in] The third key schedule. |
+ * @table
+ * @row{data, DES_LONG *, [in,out] The block, changed in place.}
+ * @row{ks1, DES_key_schedule *, [in] The first key schedule.}
+ * @row{ks2, DES_key_schedule *, [in] The second key schedule.}
+ * @row{ks3, DES_key_schedule *, [in] The third key schedule.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `l` | `unsigned long` | The left half |
- * | `r` | `unsigned long` | The right half |
+ * @table
+ * @row{l, unsigned long, The left half}
+ * @row{r, unsigned long, The right half}
+ * @endtable
  *
  * @hlr
  *
@@ -397,7 +404,7 @@ void DES_encrypt2(DES_LONG *data, DES_key_schedule *ks, int enc)
  * None.
  *
  * @calls
- * - `DES_encrypt2()`
+ * - DES_encrypt2()
  */
 void DES_encrypt3(DES_LONG *data, DES_key_schedule *ks1,
 		  DES_key_schedule *ks2, DES_key_schedule *ks3)
@@ -420,28 +427,28 @@ void DES_encrypt3(DES_LONG *data, DES_key_schedule *ks1,
 	}
 
 /**
- * @funcname `DES_decrypt3`
+ * @funcname DES_decrypt3
  *
  * @description
  * Decrypts one 64-bit block with triple DES (decrypt, encrypt, decrypt with
  * three keys).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `data` | `DES_LONG *` | [in,out] The block, changed in place. |
- * | `ks1` | `DES_key_schedule *` | [in] The first key schedule. |
- * | `ks2` | `DES_key_schedule *` | [in] The second key schedule. |
- * | `ks3` | `DES_key_schedule *` | [in] The third key schedule. |
+ * @table
+ * @row{data, DES_LONG *, [in,out] The block, changed in place.}
+ * @row{ks1, DES_key_schedule *, [in] The first key schedule.}
+ * @row{ks2, DES_key_schedule *, [in] The second key schedule.}
+ * @row{ks3, DES_key_schedule *, [in] The third key schedule.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `l` | `unsigned long` | The left half |
- * | `r` | `unsigned long` | The right half |
+ * @table
+ * @row{l, unsigned long, The left half}
+ * @row{r, unsigned long, The right half}
+ * @endtable
  *
  * @hlr
  *
@@ -451,7 +458,7 @@ void DES_encrypt3(DES_LONG *data, DES_key_schedule *ks1,
  * None.
  *
  * @calls
- * - `DES_encrypt2()`
+ * - DES_encrypt2()
  */
 void DES_decrypt3(DES_LONG *data, DES_key_schedule *ks1,
 		  DES_key_schedule *ks2, DES_key_schedule *ks3)
@@ -481,43 +488,43 @@ void DES_decrypt3(DES_LONG *data, DES_key_schedule *ks1,
 #include "ncbc_enc.c" /* DES_ncbc_encrypt */
 
 /**
- * @funcname `DES_ede3_cbc_encrypt`
+ * @funcname DES_ede3_cbc_encrypt
  *
  * @description
  * Encrypts or decrypts data with triple DES in CBC mode; a last partial block
  * is padded.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `input` | `const unsigned char *` | [in] The input. |
- * | `output` | `unsigned char *` | [out] The output. |
- * | `length` | `long` | [in] The length of the input. |
- * | `ks1` | `DES_key_schedule *` | [in] The first key schedule. |
- * | `ks2` | `DES_key_schedule *` | [in] The second key schedule. |
- * | `ks3` | `DES_key_schedule *` | [in] The third key schedule. |
- * | `ivec` | `DES_cblock *` | [in,out] The initialization vector (updated). |
- * | `enc` | `int` | [in] Non-zero to encrypt, 0 to decrypt. |
+ * @table
+ * @row{input, const unsigned char *, [in] The input.}
+ * @row{output, unsigned char *, [out] The output.}
+ * @row{length, long, [in] The length of the input.}
+ * @row{ks1, DES_key_schedule *, [in] The first key schedule.}
+ * @row{ks2, DES_key_schedule *, [in] The second key schedule.}
+ * @row{ks3, DES_key_schedule *, [in] The third key schedule.}
+ * @row{ivec, DES_cblock *, [in,out] The initialization vector (updated).}
+ * @row{enc, int, [in] Non-zero to encrypt, 0 to decrypt.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `in` | `const unsigned char *` | The input |
- * | `iv` | `unsigned char *` | The vector |
- * | `l` | `long` | The length left |
- * | `out` | `unsigned char *` | The output |
- * | `t0` | `unsigned long` | The first half of the next vector |
- * | `t1` | `unsigned long` | Its second half |
- * | `tin` | `unsigned long[2]` | The block |
- * | `tin0` | `unsigned long` | The first half of the input block |
- * | `tin1` | `unsigned long` | Its second half |
- * | `tout0` | `unsigned long` | The first half of the output block |
- * | `tout1` | `unsigned long` | Its second half |
- * | `xor0` | `unsigned long` | The first half of the vector |
- * | `xor1` | `unsigned long` | Its second half |
+ * @table
+ * @row{in, const unsigned char *, The input}
+ * @row{iv, unsigned char *, The vector}
+ * @row{l, long, The length left}
+ * @row{out, unsigned char *, The output}
+ * @row{t0, unsigned long, The first half of the next vector}
+ * @row{t1, unsigned long, Its second half}
+ * @row{tin, unsigned long[2], The block}
+ * @row{tin0, unsigned long, The first half of the input block}
+ * @row{tin1, unsigned long, Its second half}
+ * @row{tout0, unsigned long, The first half of the output block}
+ * @row{tout1, unsigned long, Its second half}
+ * @row{xor0, unsigned long, The first half of the vector}
+ * @row{xor1, unsigned long, Its second half}
+ * @endtable
  *
  * @hlr
  *
@@ -527,8 +534,8 @@ void DES_decrypt3(DES_LONG *data, DES_key_schedule *ks1,
  * None.
  *
  * @calls
- * - `DES_encrypt3()`
- * - `DES_decrypt3()`
+ * - DES_encrypt3()
+ * - DES_decrypt3()
  */
 void DES_ede3_cbc_encrypt(const unsigned char *input, unsigned char *output,
 			  long length, DES_key_schedule *ks1,

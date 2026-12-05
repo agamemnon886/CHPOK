@@ -24,6 +24,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -35,16 +41,16 @@
 #include <alloc.h>
 
 /**
- * @funcname `jet_mem_alloc`
+ * @funcname jet_mem_alloc
  *
  * @description
  * Allocates kernel memory (at initialization), aligned as the architecture
  * wants for an object of that size.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size` | `size_t` | [in] The size in bytes. |
+ * @table
+ * @row{size, size_t, [in] The size in bytes.}
+ * @endtable
  *
  * @return The allocated memory.
  *
@@ -55,30 +61,26 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_ALLOC_JET_MEM_ALLOC_01}: `jet_mem_alloc()` shall give the
+ * - @hlrid{HLRQ_ALLOC_JET_MEM_ALLOC_01}: @p jet_mem_alloc() shall give the
  *   kernel memory of a requested size from the kernel heap, aligned as the
  *   architecture requires for an object of that size.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_ALLOC_JET_MEM_ALLOC_01}
+ *   @traced_from{SRQ_JET_MEM_010}
+ *   @traces_to{LLRQ_ALLOC_JET_MEM_ALLOC_01}
  *
  * @llr
- * - \llrid{LLRQ_ALLOC_JET_MEM_ALLOC_01}: `jet_mem_alloc()` shall return the
- *   result of `ja_mem_alloc_aligned()` called with `size` and the alignment
- *   that `ja_mem_get_alignment()` gives for `size`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_ALLOC_JET_MEM_ALLOC_01}
+ * - @llrid{LLRQ_ALLOC_JET_MEM_ALLOC_01}: @p jet_mem_alloc() shall return the
+ *   result of @p ja_mem_alloc_aligned() called with @p size and the alignment
+ *   that @p ja_mem_get_alignment() gives for @p size.
+ *   @traced_from{HLRQ_ALLOC_JET_MEM_ALLOC_01}
  *
  * @design
- * 1. Call `ja_mem_alloc_aligned()` with the arguments `size` and
- *    `ja_mem_get_alignment(size)`, and return its result.
- *    \llrref{LLRQ_ALLOC_JET_MEM_ALLOC_01}
+ * 1. Call @p ja_mem_alloc_aligned() with the arguments @p size and
+ *    @p{ja_mem_get_alignment(size)}, and return its result.
+ *    @llrref{LLRQ_ALLOC_JET_MEM_ALLOC_01}
  *
  * @calls
- * - `ja_mem_alloc_aligned()`
- * - `ja_mem_get_alignment()`
+ * - ja_mem_alloc_aligned()
+ * - ja_mem_get_alignment()
  */
 void* jet_mem_alloc (size_t size)
 {

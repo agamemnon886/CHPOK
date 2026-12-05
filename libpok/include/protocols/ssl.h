@@ -24,6 +24,12 @@
  * documented.
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -36,14 +42,14 @@
 #include <types.h>
 
 #ifdef POK_NEEDS_PROTOCOLS
-/** \cond */
+/** @prototypes */
 void pok_protocols_ssl_unmarshall (void* crypted_data, pok_size_t crypted_size, void* uncrypted_data, size_t* uncrypted_size);
 
 void pok_protocols_ssl_marshall (void* uncrypted_data, pok_size_t uncrypted_size, void* crypted_data, size_t* crypted_size);
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `pok_protocols_ssl_data_t`
+ * @macroname pok_protocols_ssl_data_t
  *
  * @description
  * The type of the data of the SSL protocol.

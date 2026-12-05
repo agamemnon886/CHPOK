@@ -48,6 +48,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -66,17 +72,17 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `psci_host_cpu_on`
+ * @funcname psci_host_cpu_on
  *
  * @description
  * Starts a physical CPU with PSCI CPU_ON (64-bit), through smc.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mpidr` | `uint64_t` | [in] The CPU's MPIDR. |
- * | `entry` | `uint64_t` | [in] The physical address where it starts. |
- * | `context` | `uint64_t` | [in] The context ID it gets in x0 (its index). |
+ * @table
+ * @row{mpidr, uint64_t, [in] The CPU's MPIDR.}
+ * @row{entry, uint64_t, [in] The physical address where it starts.}
+ * @row{context, uint64_t, [in] The context ID it gets in x0 (its index).}
+ * @endtable
  *
  * @return The PSCI result: 0 on success.
  *
@@ -84,37 +90,34 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x0` | `uint64_t` | Register x0: the function ID, then the result |
- * | `x1` | `uint64_t` | Register x1: the MPIDR |
- * | `x2` | `uint64_t` | Register x2: the entry point |
- * | `x3` | `uint64_t` | Register x3: the context ID |
+ * @table
+ * @row{x0, uint64_t, Register x0: the function ID, then the result}
+ * @row{x1, uint64_t, Register x1: the MPIDR}
+ * @row{x2, uint64_t, Register x2: the entry point}
+ * @row{x3, uint64_t, Register x3: the context ID}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PSCI_PSCI_HOST_CPU_ON_01}: `psci_host_cpu_on()` shall start a
+ * - @hlrid{HLRQ_PSCI_PSCI_HOST_CPU_ON_01}: @p psci_host_cpu_on() shall start a
  *   physical CPU at an entry point with a context, by the PSCI call CPU_ON of
  *   the firmware, and give the result.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ *   @traced_from{SRQ_HV_CPU_002}
+ *   @traces_to{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
  *
  * @llr
- * - \llrid{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}: `psci_host_cpu_on()` shall execute
- *   `smc #0` once with `PSCI_CPU_ON_64` in x0, `mpidr` in x1, `entry` in x2 and
- *   `context` in x3, and return the value that the call leaves in x0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ * - @llrid{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}: @p psci_host_cpu_on() shall execute
+ *   @p{smc #0} once with @p{PSCI_CPU_ON_64} in x0, @p mpidr in x1, @p entry in
+ *   x2 and @p context in x3, and return the value that the call leaves in x0.
+ *   @traced_from{HLRQ_PSCI_PSCI_HOST_CPU_ON_01}
  *
  * @design
- * 1. Set `x0` to `PSCI_CPU_ON_64`. \llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
- * 2. Set `x1` to `mpidr`. \llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
- * 3. Set `x2` to `entry`. \llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
- * 4. Set `x3` to `context`. \llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
- * 5. Execute the assembly code `smc #0`. \llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
- * 6. Return `(int64_t) x0`. \llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ * 1. Set @p x0 to @p{PSCI_CPU_ON_64}. @llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ * 2. Set @p x1 to @p mpidr. @llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ * 3. Set @p x2 to @p entry. @llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ * 4. Set @p x3 to @p context. @llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ * 5. Execute the assembly code @p{smc #0}.
+ *    @llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
+ * 6. Return @p{(int64_t) x0}. @llrref{LLRQ_PSCI_PSCI_HOST_CPU_ON_01}
  *
  * @calls
  * None.
@@ -139,15 +142,15 @@ int64_t psci_host_cpu_on(uint64_t mpidr, uint64_t entry, uint64_t context)
 }
 
 /**
- * @funcname `supported`
+ * @funcname supported
  *
  * @description
  * Tells whether a guest PSCI function is answered (for PSCI_FEATURES).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `function` | `uint32_t` | [in] The function ID. |
+ * @table
+ * @row{function, uint32_t, [in] The function ID.}
+ * @endtable
  *
  * @return true for the functions of this file.
  *
@@ -155,54 +158,49 @@ int64_t psci_host_cpu_on(uint64_t mpidr, uint64_t entry, uint64_t context)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `yes` | `bool` | Whether it is answered |
+ * @table
+ * @row{yes, bool, Whether it is answered}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PSCI_SUPPORTED_01}: If a PSCI function of a guest is one that
- *   the hypervisor answers, `supported()` shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_SUPPORTED_01}
- * - \hlrid{HLRQ_PSCI_SUPPORTED_02}: If a PSCI function of a guest is not one
- *   that the hypervisor answers, `supported()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_SUPPORTED_02}
+ * - @hlrid{HLRQ_PSCI_SUPPORTED_01}: If a PSCI function of a guest is one that
+ *   the hypervisor answers, @p supported() shall return true.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_SUPPORTED_01}
+ * - @hlrid{HLRQ_PSCI_SUPPORTED_02}: If a PSCI function of a guest is not one
+ *   that the hypervisor answers, @p supported() shall return false.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_SUPPORTED_02}
  *
  * @llr
- * - \llrid{LLRQ_PSCI_SUPPORTED_01}: If `function` is `PSCI_VERSION`,
- *   `PSCI_CPU_OFF`, `PSCI_CPU_ON_32`, `PSCI_CPU_ON_64`,
- *   `PSCI_AFFINITY_INFO_32`, `PSCI_AFFINITY_INFO_64`, `PSCI_SYSTEM_OFF`,
- *   `PSCI_SYSTEM_RESET` or `PSCI_FEATURES`, `supported()` shall return true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_SUPPORTED_01}
- * - \llrid{LLRQ_PSCI_SUPPORTED_02}: If `function` is none of `PSCI_VERSION`,
- *   `PSCI_CPU_OFF`, `PSCI_CPU_ON_32`, `PSCI_CPU_ON_64`,
- *   `PSCI_AFFINITY_INFO_32`, `PSCI_AFFINITY_INFO_64`, `PSCI_SYSTEM_OFF`,
- *   `PSCI_SYSTEM_RESET` and `PSCI_FEATURES`, `supported()` shall return false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_SUPPORTED_02}
+ * - @llrid{LLRQ_PSCI_SUPPORTED_01}: If @p function is @p{PSCI_VERSION},
+ *   @p{PSCI_CPU_OFF}, @p{PSCI_CPU_ON_32}, @p{PSCI_CPU_ON_64},
+ *   @p{PSCI_AFFINITY_INFO_32}, @p{PSCI_AFFINITY_INFO_64}, @p{PSCI_SYSTEM_OFF},
+ *   @p{PSCI_SYSTEM_RESET} or @p{PSCI_FEATURES}, @p supported() shall return
+ *   true.
+ *   @traced_from{HLRQ_PSCI_SUPPORTED_01}
+ * - @llrid{LLRQ_PSCI_SUPPORTED_02}: If @p function is none of @p{PSCI_VERSION},
+ *   @p{PSCI_CPU_OFF}, @p{PSCI_CPU_ON_32}, @p{PSCI_CPU_ON_64},
+ *   @p{PSCI_AFFINITY_INFO_32}, @p{PSCI_AFFINITY_INFO_64}, @p{PSCI_SYSTEM_OFF},
+ *   @p{PSCI_SYSTEM_RESET} and @p{PSCI_FEATURES}, @p supported() shall return
+ *   false.
+ *   @traced_from{HLRQ_PSCI_SUPPORTED_02}
  *
  * @design
- * 1. Depending on `function`: \llrref{LLRQ_PSCI_SUPPORTED_01},
- *    \llrref{LLRQ_PSCI_SUPPORTED_02}
- *    1. Case `PSCI_VERSION` or `PSCI_CPU_OFF` or `PSCI_CPU_ON_32` or
- *       `PSCI_CPU_ON_64` or `PSCI_AFFINITY_INFO_32` or `PSCI_AFFINITY_INFO_64`
- *       or `PSCI_SYSTEM_OFF` or `PSCI_SYSTEM_RESET` or `PSCI_FEATURES`:
- *       \llrref{LLRQ_PSCI_SUPPORTED_01}
- *       1. Set `yes` to `true`.
+ * 1. Depending on @p{function}: @llrref{LLRQ_PSCI_SUPPORTED_01},
+ *    @llrref{LLRQ_PSCI_SUPPORTED_02}
+ *    1. Case @p{PSCI_VERSION} or @p{PSCI_CPU_OFF} or @p{PSCI_CPU_ON_32} or
+ *       @p{PSCI_CPU_ON_64} or @p{PSCI_AFFINITY_INFO_32} or
+ *       @p{PSCI_AFFINITY_INFO_64} or @p{PSCI_SYSTEM_OFF} or
+ *       @p{PSCI_SYSTEM_RESET} or @p{PSCI_FEATURES}:
+ *       @llrref{LLRQ_PSCI_SUPPORTED_01}
+ *       1. Set @p yes to @p true.
  *       2. Leave the switch.
- *    2. Otherwise (default): \llrref{LLRQ_PSCI_SUPPORTED_02}
- *       1. Set `yes` to `false`.
+ *    2. Otherwise (default): @llrref{LLRQ_PSCI_SUPPORTED_02}
+ *       1. Set @p yes to @p false.
  *       2. Leave the switch.
- * 2. Return `yes`. \llrref{LLRQ_PSCI_SUPPORTED_01},
- *    \llrref{LLRQ_PSCI_SUPPORTED_02}
+ * 2. Return @p yes. @llrref{LLRQ_PSCI_SUPPORTED_01},
+ *    @llrref{LLRQ_PSCI_SUPPORTED_02}
  *
  * @calls
  * None.
@@ -231,17 +229,17 @@ static bool supported(uint32_t function)
 }
 
 /**
- * @funcname `psci_guest_call`
+ * @funcname psci_guest_call
  *
  * @description
  * Answers a guest's PSCI call (hvc or smc, the function in x0); the result goes
  * to x0.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vcpu` | `hv_vcpu_t *` | [in,out] The vCPU. |
- * | `immediate` | `uint32_t` | [in] The immediate of the hvc or smc (0 for PSCI). |
+ * @table
+ * @row{vcpu, hv_vcpu_t *, [in,out] The vCPU.}
+ * @row{immediate, uint32_t, [in] The immediate of the hvc or smc (0 for PSCI).}
+ * @endtable
  *
  * @return What the run loop does next: HV_CONTINUE, HV_STOP or HV_RESET.
  *
@@ -249,251 +247,214 @@ static bool supported(uint32_t function)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `regs` | `hv_guest_regs_t *` | The guest's registers |
- * | `function` | `uint32_t` | The function ID |
- * | `target` | `uint64_t` | The target MPIDR (x1) |
- * | `result` | `int64_t` | The result |
- * | `action` | `hv_action_e` | What the run loop does next |
+ * @table
+ * @row{regs, hv_guest_regs_t *, The guest's registers}
+ * @row{function, uint32_t, The function ID}
+ * @row{target, uint64_t, The target MPIDR (x1)}
+ * @row{result, int64_t, The result}
+ * @row{action, hv_action_e, What the run loop does next}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_01}: If the guest calls `PSCI_VERSION`,
- *   `psci_guest_call()` shall answer `PSCI_VERSION_1_0` in its x0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_02}: If the guest switches its CPU or the
- *   system off, `psci_guest_call()` shall print a message for the VM and return
- *   `HV_STOP`, so that the VM is stopped.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_VM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08}
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_03}: If the guest asks for a system reset,
- *   `psci_guest_call()` shall return `HV_RESET`, so that the VM is reset.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_VM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_04}: If the guest asks for the features of
- *   a function that the hypervisor answers, `psci_guest_call()` shall answer
- *   `PSCI_SUCCESS` in its x0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_05}: If the guest asks for the features of
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_01}: If the guest calls @p{PSCI_VERSION},
+ *   @p psci_guest_call() shall answer @p{PSCI_VERSION_1_0} in its x0.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_01}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_02}: If the guest switches its CPU or the
+ *   system off, @p psci_guest_call() shall print a message for the VM and
+ *   return @p{HV_STOP}, so that the VM is stopped.
+ *   @traced_from{SRQ_HV_VM_008}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_08, LLRQ_PSCI_PSCI_GUEST_CALL_09}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_03}: If the guest asks for a system reset,
+ *   @p psci_guest_call() shall return @p{HV_RESET}, so that the VM is reset.
+ *   @traced_from{SRQ_HV_VM_007}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_10}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_04}: If the guest asks for the features of
+ *   a function that the hypervisor answers, @p psci_guest_call() shall answer
+ *   @p{PSCI_SUCCESS} in its x0.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_02}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_05}: If the guest asks for the features of
  *   a function that the hypervisor does not answer, or makes another call that
- *   it does not answer, `psci_guest_call()` shall answer `PSCI_NOT_SUPPORTED`
- *   in its x0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03}
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_06}: If the guest asks for the affinity
- *   information of its own CPU, `psci_guest_call()` shall answer
- *   `PSCI_AFFINITY_ON` in its x0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_07}: If the guest asks to start its own
- *   CPU, `psci_guest_call()` shall answer `PSCI_ALREADY_ON` in its x0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_08}: If the guest asks for the affinity
- *   information or the start of another CPU, `psci_guest_call()` shall answer
- *   `PSCI_INVALID_PARAMETERS` in its x0.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
- * - \hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_09}: If the call is neither a switch off
- *   nor a system reset, `psci_guest_call()` shall return `HV_CONTINUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_DEV_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ *   it does not answer, @p psci_guest_call() shall answer
+ *   @p{PSCI_NOT_SUPPORTED} in its x0.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_03, LLRQ_PSCI_PSCI_GUEST_CALL_07}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_06}: If the guest asks for the affinity
+ *   information of its own CPU, @p psci_guest_call() shall answer
+ *   @p{PSCI_AFFINITY_ON} in its x0.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_04}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_07}: If the guest asks to start its own
+ *   CPU, @p psci_guest_call() shall answer @p{PSCI_ALREADY_ON} in its x0.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_05}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_08}: If the guest asks for the affinity
+ *   information or the start of another CPU, @p psci_guest_call() shall answer
+ *   @p{PSCI_INVALID_PARAMETERS} in its x0.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_06}
+ * - @hlrid{HLRQ_PSCI_PSCI_GUEST_CALL_09}: If the call is neither a switch off
+ *   nor a system reset, @p psci_guest_call() shall return @p{HV_CONTINUE}.
+ *   @traced_from{SRQ_HV_DEV_005}
+ *   @traces_to{LLRQ_PSCI_PSCI_GUEST_CALL_11}
  *
  * @llr
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_01}: If `immediate` is 0 and the function
- *   (the low 32 bits of x0 of the guest) is `PSCI_VERSION`, `psci_guest_call()`
- *   shall store `PSCI_VERSION_1_0` in x0 of the guest.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_01}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_02}: If `immediate` is 0, the function is
- *   `PSCI_FEATURES` and `supported()` returns true for the low 32 bits of x1 of
- *   the guest, `psci_guest_call()` shall store `PSCI_SUCCESS` in x0 of the
- *   guest.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_04}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_03}: If `immediate` is 0, the function is
- *   `PSCI_FEATURES` and `supported()` returns false for the low 32 bits of x1
- *   of the guest, `psci_guest_call()` shall store `PSCI_NOT_SUPPORTED` in x0 of
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_01}: If @p immediate is 0 and the function
+ *   (the low 32 bits of x0 of the guest) is @p{PSCI_VERSION},
+ *   @p psci_guest_call() shall store @p{PSCI_VERSION_1_0} in x0 of the guest.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_01}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_02}: If @p immediate is 0, the function is
+ *   @p{PSCI_FEATURES} and @p supported() returns true for the low 32 bits of x1
+ *   of the guest, @p psci_guest_call() shall store @p{PSCI_SUCCESS} in x0 of
  *   the guest.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_05}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_04}: If `immediate` is 0, the function is
- *   `PSCI_AFFINITY_INFO_32` or `PSCI_AFFINITY_INFO_64` and the bits
- *   `MPIDR_AFFINITY` of x1 of the guest are equal to `vcpu->index`,
- *   `psci_guest_call()` shall store `PSCI_AFFINITY_ON` in x0 of the guest.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_06}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_05}: If `immediate` is 0, the function is
- *   `PSCI_CPU_ON_32` or `PSCI_CPU_ON_64` and the bits `MPIDR_AFFINITY` of x1 of
- *   the guest are equal to `vcpu->index`, `psci_guest_call()` shall store
- *   `PSCI_ALREADY_ON` in x0 of the guest.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_07}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_06}: If `immediate` is 0, the function is
- *   `PSCI_AFFINITY_INFO_32`, `PSCI_AFFINITY_INFO_64`, `PSCI_CPU_ON_32` or
- *   `PSCI_CPU_ON_64` and the bits `MPIDR_AFFINITY` of x1 of the guest are not
- *   equal to `vcpu->index`, `psci_guest_call()` shall store
- *   `PSCI_INVALID_PARAMETERS` in x0 of the guest.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_08}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_07}: If `immediate` is not 0, or the
- *   function is none of `PSCI_VERSION`, `PSCI_FEATURES`,
- *   `PSCI_AFFINITY_INFO_32`, `PSCI_AFFINITY_INFO_64`, `PSCI_CPU_ON_32` and
- *   `PSCI_CPU_ON_64`, `psci_guest_call()` shall store `PSCI_NOT_SUPPORTED` in
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_04}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_03}: If @p immediate is 0, the function is
+ *   @p{PSCI_FEATURES} and @p supported() returns false for the low 32 bits of
+ *   x1 of the guest, @p psci_guest_call() shall store @p{PSCI_NOT_SUPPORTED} in
  *   x0 of the guest.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_05}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_08}: If `immediate` is 0 and the function
- *   is `PSCI_CPU_OFF`, `psci_guest_call()` shall call `vm_print()` once with
- *   the VM and `"turned its CPU off (PSCI CPU_OFF)"`, and return `HV_STOP`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_02}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_09}: If `immediate` is 0 and the function
- *   is `PSCI_SYSTEM_OFF`, `psci_guest_call()` shall call `vm_print()` once with
- *   the VM and `"powered off (PSCI SYSTEM_OFF)"`, and return `HV_STOP`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_02}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_10}: If `immediate` is 0 and the function
- *   is `PSCI_SYSTEM_RESET`, `psci_guest_call()` shall return `HV_RESET`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_03}
- * - \llrid{LLRQ_PSCI_PSCI_GUEST_CALL_11}: If `immediate` is not 0, or the
- *   function is none of `PSCI_CPU_OFF`, `PSCI_SYSTEM_OFF` and
- *   `PSCI_SYSTEM_RESET`, `psci_guest_call()` shall return `HV_CONTINUE`,
- *   without calling `vm_print()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PSCI_PSCI_GUEST_CALL_09}
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_05}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_04}: If @p immediate is 0, the function is
+ *   @p{PSCI_AFFINITY_INFO_32} or @p{PSCI_AFFINITY_INFO_64} and the bits
+ *   @p{MPIDR_AFFINITY} of x1 of the guest are equal to @p{vcpu->index},
+ *   @p psci_guest_call() shall store @p{PSCI_AFFINITY_ON} in x0 of the guest.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_06}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_05}: If @p immediate is 0, the function is
+ *   @p{PSCI_CPU_ON_32} or @p{PSCI_CPU_ON_64} and the bits @p{MPIDR_AFFINITY} of
+ *   x1 of the guest are equal to @p{vcpu->index}, @p psci_guest_call() shall
+ *   store @p{PSCI_ALREADY_ON} in x0 of the guest.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_07}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_06}: If @p immediate is 0, the function is
+ *   @p{PSCI_AFFINITY_INFO_32}, @p{PSCI_AFFINITY_INFO_64}, @p{PSCI_CPU_ON_32} or
+ *   @p{PSCI_CPU_ON_64} and the bits @p{MPIDR_AFFINITY} of x1 of the guest are
+ *   not equal to @p{vcpu->index}, @p psci_guest_call() shall store
+ *   @p{PSCI_INVALID_PARAMETERS} in x0 of the guest.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_08}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_07}: If @p immediate is not 0, or the
+ *   function is none of @p{PSCI_VERSION}, @p{PSCI_FEATURES},
+ *   @p{PSCI_AFFINITY_INFO_32}, @p{PSCI_AFFINITY_INFO_64}, @p{PSCI_CPU_ON_32}
+ *   and @p{PSCI_CPU_ON_64}, @p psci_guest_call() shall store
+ *   @p{PSCI_NOT_SUPPORTED} in x0 of the guest.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_05}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_08}: If @p immediate is 0 and the function
+ *   is @p{PSCI_CPU_OFF}, @p psci_guest_call() shall call @p vm_print() once
+ *   with the VM and @p{"turned its CPU off (PSCI CPU_OFF)"}, and return
+ *   @p{HV_STOP}.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_02}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_09}: If @p immediate is 0 and the function
+ *   is @p{PSCI_SYSTEM_OFF}, @p psci_guest_call() shall call @p vm_print() once
+ *   with the VM and @p{"powered off (PSCI SYSTEM_OFF)"}, and return
+ *   @p{HV_STOP}.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_02}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_10}: If @p immediate is 0 and the function
+ *   is @p{PSCI_SYSTEM_RESET}, @p psci_guest_call() shall return @p{HV_RESET}.
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_03}
+ * - @llrid{LLRQ_PSCI_PSCI_GUEST_CALL_11}: If @p immediate is not 0, or the
+ *   function is none of @p{PSCI_CPU_OFF}, @p{PSCI_SYSTEM_OFF} and
+ *   @p{PSCI_SYSTEM_RESET}, @p psci_guest_call() shall return @p{HV_CONTINUE},
+ *   without calling @p vm_print().
+ *   @traced_from{HLRQ_PSCI_PSCI_GUEST_CALL_09}
  *
  * @design
- * 1. Set `regs` to the address of `vcpu->arch.regs`.
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
- * 2. Set `function` to `(uint32_t) regs->x[0]`.
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
- * 3. Set `target` to `regs->x[1] & MPIDR_AFFINITY`.
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
- * 4. Set `result` to `PSCI_NOT_SUPPORTED`.
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07}
- * 5. Set `action` to `HV_CONTINUE`. \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
- * 6. If `immediate` is not equal to `0U`:
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
- *    1. Set `function` to `0U`.
- * 7. Depending on `function`: \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
- *    1. Case `PSCI_VERSION`: \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01}
- *       1. Set `result` to `PSCI_VERSION_1_0`.
+ * 1. Set @p regs to the address of @p{vcpu->arch.regs}.
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ * 2. Set @p function to @p{(uint32_t) regs->x[0]}.
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ * 3. Set @p target to @p{regs->x[1] & MPIDR_AFFINITY}.
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
+ * 4. Set @p result to @p{PSCI_NOT_SUPPORTED}.
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07}
+ * 5. Set @p action to @p{HV_CONTINUE}. @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ * 6. If @p immediate is not equal to @p{0U}:
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ *    1. Set @p function to @p{0U}.
+ * 7. Depending on @p{function}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ *    1. Case @p{PSCI_VERSION}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01}
+ *       1. Set @p result to @p{PSCI_VERSION_1_0}.
  *       2. Leave the switch.
- *    2. Case `PSCI_FEATURES`: \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
- *       \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03}
- *       1. Set `result` to `PSCI_SUCCESS` if `supported((uint32_t) regs->x[1])`
- *          is true, otherwise `PSCI_NOT_SUPPORTED`.
+ *    2. Case @p{PSCI_FEATURES}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
+ *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03}
+ *       1. Set @p result to @p{PSCI_SUCCESS} if
+ *          @p{supported((uint32_t) regs->x[1])} is true, otherwise
+ *          @p{PSCI_NOT_SUPPORTED}.
  *       2. Leave the switch.
- *    3. Case `PSCI_AFFINITY_INFO_32` or `PSCI_AFFINITY_INFO_64`:
- *       \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
- *       \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
- *       1. Set `result` to `PSCI_AFFINITY_ON` if `target` is equal to
- *          `vcpu->index`, otherwise `PSCI_INVALID_PARAMETERS`.
+ *    3. Case @p{PSCI_AFFINITY_INFO_32} or @p{PSCI_AFFINITY_INFO_64}:
+ *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
+ *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
+ *       1. Set @p result to @p{PSCI_AFFINITY_ON} if @p target is equal to
+ *          @p{vcpu->index}, otherwise @p{PSCI_INVALID_PARAMETERS}.
  *       2. Leave the switch.
- *    4. Case `PSCI_CPU_ON_32` or `PSCI_CPU_ON_64`:
- *       \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
- *       \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
- *       1. Set `result` to `PSCI_ALREADY_ON` if `target` is equal to
- *          `vcpu->index`, otherwise `PSCI_INVALID_PARAMETERS`.
+ *    4. Case @p{PSCI_CPU_ON_32} or @p{PSCI_CPU_ON_64}:
+ *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
+ *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
+ *       1. Set @p result to @p{PSCI_ALREADY_ON} if @p target is equal to
+ *          @p{vcpu->index}, otherwise @p{PSCI_INVALID_PARAMETERS}.
  *       2. Leave the switch.
- *    5. Case `PSCI_CPU_OFF`: \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08}
- *       1. Call `vm_print()` with the arguments `vcpu->vm` and
- *          `"turned its CPU off (PSCI CPU_OFF)"`.
- *       2. Set `action` to `HV_STOP`.
+ *    5. Case @p{PSCI_CPU_OFF}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08}
+ *       1. Call @p vm_print() with the arguments @p{vcpu->vm} and
+ *          @p{"turned its CPU off (PSCI CPU_OFF)"}.
+ *       2. Set @p action to @p{HV_STOP}.
  *       3. Leave the switch.
- *    6. Case `PSCI_SYSTEM_OFF`: \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09}
- *       1. Call `vm_print()` with the arguments `vcpu->vm` and
- *          `"powered off (PSCI SYSTEM_OFF)"`.
- *       2. Set `action` to `HV_STOP`.
+ *    6. Case @p{PSCI_SYSTEM_OFF}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09}
+ *       1. Call @p vm_print() with the arguments @p{vcpu->vm} and
+ *          @p{"powered off (PSCI SYSTEM_OFF)"}.
+ *       2. Set @p action to @p{HV_STOP}.
  *       3. Leave the switch.
- *    7. Case `PSCI_SYSTEM_RESET`: \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10}
- *       1. Set `action` to `HV_RESET`.
+ *    7. Case @p{PSCI_SYSTEM_RESET}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10}
+ *       1. Set @p action to @p{HV_RESET}.
  *       2. Leave the switch.
- *    8. Otherwise (default): \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
- *       \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ *    8. Otherwise (default): @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07},
+ *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
  *       1. Leave the switch.
- * 8. Set `regs->x[0]` to `(uint64_t) result`.
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07}
- * 9. Return `action`. \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
- *    \llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
+ * 8. Set @p{regs->x[0]} to @p{(uint64_t) result}.
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_01},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_07}
+ * 9. Return @p action. @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_09},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_10},
+ *    @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_11}
  *
  * @calls
- * - `supported()`
- * - `vm_print()`
+ * - supported()
+ * - vm_print()
  */
 hv_action_e psci_guest_call(hv_vcpu_t *vcpu, uint32_t immediate)
 {

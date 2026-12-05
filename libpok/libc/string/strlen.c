@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -31,15 +37,15 @@
 #include <string.h>
 
 /**
- * @funcname `strlen`
+ * @funcname strlen
  *
  * @description
  * Returns the length of a string (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The string. |
+ * @table
+ * @row{s, const char *, [in] The string.}
+ * @endtable
  *
  * @return The number of characters before the NUL.
  *
@@ -47,19 +53,19 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `len` | `size_t` | The length |
+ * @table
+ * @row{len, size_t, The length}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `len` to `0U`.
- * 2. While `s[len]` is not equal to `'\0'`:
- *    1. Increment `len`.
- * 3. Return `len`.
+ * 1. Set @p len to @p{0U}.
+ * 2. While @p{s[len]} is not equal to @p{'\0'}:
+ *    1. Increment @p len.
+ * 3. Return @p len.
  *
  * @calls
  * None.

@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -53,17 +58,17 @@
 #include "math_private.h"
 
 /**
- * @funcname `nextafter`
+ * @funcname nextafter
  *
  * @description
  * Computes the next representable value after x in the direction of y (C
  * standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `y` | `double` | [in] The second argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{y, double, [in] The second argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -71,69 +76,70 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
- * | `hy` | `int32_t` | The high word of y |
- * | `ix` | `int32_t` | The high word of x without the sign bit |
- * | `iy` | `int32_t` | The high word of y without the sign bit |
- * | `lx` | `uint32_t` | The low word of x |
- * | `ly` | `uint32_t` | The low word of y |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @row{hy, int32_t, The high word of y}
+ * @row{ix, int32_t, The high word of x without the sign bit}
+ * @row{iy, int32_t, The high word of y without the sign bit}
+ * @row{lx, uint32_t, The low word of x}
+ * @row{ly, uint32_t, The low word of y}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 2. Use the macro `EXTRACT_WORDS()` with the arguments `hy`, `ly` and `y`.
- * 3. Set `ix` to `hx&0x7fffffff`.
- * 4. Set `iy` to `hy&0x7fffffff`.
- * 5. If (`ix` is greater than or equal to `0x7ff00000` and
- *    `((ix-0x7ff00000)|lx)` is not equal to `0`) or (`iy` is greater than or
- *    equal to `0x7ff00000` and `((iy-0x7ff00000)|ly)` is not equal to `0`):
- *    1. Return `x+y`.
- * 6. If `x` is equal to `y`:
- *    1. Return `x`.
- * 7. If `(ix|lx)` is equal to `0`:
- *    1. Use the macro `INSERT_WORDS()` with the arguments `x`, `hy&0x80000000`
- *       and `1`.
- *    2. Set `y` to `x*x`.
- *    3. If `y` is equal to `x`:
- *       1. Return `y`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 2. Use the macro @p EXTRACT_WORDS() with the arguments @p hy, @p ly and @p y.
+ * 3. Set @p ix to @p{hx&0x7fffffff}.
+ * 4. Set @p iy to @p{hy&0x7fffffff}.
+ * 5. If (@p ix is greater than or equal to @p{0x7ff00000} and
+ *    @p{((ix-0x7ff00000)|lx)} is not equal to @p 0) or (@p iy is greater than
+ *    or equal to @p{0x7ff00000} and @p{((iy-0x7ff00000)|ly)} is not equal to
+ *    @p 0):
+ *    1. Return @p{x+y}.
+ * 6. If @p x is equal to @p{y}:
+ *    1. Return @p x.
+ * 7. If @p{(ix|lx)} is equal to @p 0:
+ *    1. Use the macro @p INSERT_WORDS() with the arguments @p x,
+ *       @p{hy&0x80000000} and @p 1.
+ *    2. Set @p y to @p{x*x}.
+ *    3. If @p y is equal to @p{x}:
+ *       1. Return @p y.
  *    4. Otherwise:
- *       1. Return `x`.
- * 8. If `hx` is greater than or equal to `0`:
- *    1. If `hx` is greater than `hy` or (`hx` is equal to `hy` and `lx` is
- *       greater than `ly`):
- *       1. If `lx` is equal to `0`:
- *          1. Subtract `1` from `hx`.
- *       2. Subtract `1` from `lx`.
+ *       1. Return @p x.
+ * 8. If @p hx is greater than or equal to @p 0:
+ *    1. If @p hx is greater than @p hy or (@p hx is equal to @p hy and @p lx is
+ *       greater than @p ly):
+ *       1. If @p lx is equal to @p 0:
+ *          1. Subtract @p 1 from @p hx.
+ *       2. Subtract @p 1 from @p lx.
  *    2. Otherwise:
- *       1. Add `1` to `lx`.
- *       2. If `lx` is equal to `0`:
- *          1. Add `1` to `hx`.
+ *       1. Add @p 1 to @p lx.
+ *       2. If @p lx is equal to @p 0:
+ *          1. Add @p 1 to @p hx.
  * 9. Otherwise:
- *    1. If `hy` is greater than or equal to `0` or `hx` is greater than `hy`
- *       or (`hx` is equal to `hy` and `lx` is greater than `ly`):
- *       1. If `lx` is equal to `0`:
- *          1. Subtract `1` from `hx`.
- *       2. Subtract `1` from `lx`.
+ *    1. If @p hy is greater than or equal to @p 0 or @p hx is greater than
+ *       @p hy or (@p hx is equal to @p hy and @p lx is greater than @p ly):
+ *       1. If @p lx is equal to @p 0:
+ *          1. Subtract @p 1 from @p hx.
+ *       2. Subtract @p 1 from @p lx.
  *    2. Otherwise:
- *       1. Add `1` to `lx`.
- *       2. If `lx` is equal to `0`:
- *          1. Add `1` to `hx`.
- * 10. Set `hy` to `hx&0x7ff00000`.
- * 11. If `hy` is greater than or equal to `0x7ff00000`:
- *     1. Return `x+x`.
- * 12. If `hy` is less than `0x00100000`:
- *     1. Set `y` to `x*x`.
- *     2. If `y` is not equal to `x`:
- *        1. Use the macro `INSERT_WORDS()` with the arguments `y`, `hx` and
- *           `lx`.
- *        2. Return `y`.
- * 13. Use the macro `INSERT_WORDS()` with the arguments `x`, `hx` and `lx`.
- * 14. Return `x`.
+ *       1. Add @p 1 to @p lx.
+ *       2. If @p lx is equal to @p 0:
+ *          1. Add @p 1 to @p hx.
+ * 10. Set @p hy to @p{hx&0x7ff00000}.
+ * 11. If @p hy is greater than or equal to @p{0x7ff00000}:
+ *     1. Return @p{x+x}.
+ * 12. If @p hy is less than @p{0x00100000}:
+ *     1. Set @p y to @p{x*x}.
+ *     2. If @p y is not equal to @p{x}:
+ *        1. Use the macro @p INSERT_WORDS() with the arguments @p y, @p hx and
+ *           @p lx.
+ *        2. Return @p y.
+ * 13. Use the macro @p INSERT_WORDS() with the arguments @p x, @p hx and @p lx.
+ * 14. Return @p x.
  *
  * @calls
  * None.

@@ -22,6 +22,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -39,17 +45,17 @@
  */
 
 /**
- * @funcname `memcmp`
+ * @funcname memcmp
  *
  * @description
  * Compares two blocks of memory (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const void *` | [in] The first block. |
- * | `s2` | `const void *` | [in] The second block. |
- * | `n` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s1, const void *, [in] The first block.}
+ * @row{s2, const void *, [in] The second block.}
+ * @row{n, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return 0 if they are equal, otherwise the difference of the first bytes that
  *         differ.
@@ -58,27 +64,27 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the byte |
- * | `mem1` | `const unsigned char *` | The first block, as bytes |
- * | `mem2` | `const unsigned char *` | The second block, as bytes |
- * | `result` | `int` | The result |
+ * @table
+ * @row{i, size_t, The index of the byte}
+ * @row{mem1, const unsigned char *, The first block, as bytes}
+ * @row{mem2, const unsigned char *, The second block, as bytes}
+ * @row{result, int, The result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `mem1` to `s1`.
- * 2. Set `mem2` to `s2`.
- * 3. Set `i` to `0U`.
- * 4. Set `result` to `0`.
- * 5. While `i` is less than `n` and `mem1[i]` is equal to `mem2[i]`:
- *    1. Increment `i`.
- * 6. If `i` is less than `n`:
- *    1. Set `result` to `(int) mem1[i] - (int) mem2[i]`.
- * 7. Return `result`.
+ * 1. Set @p mem1 to @p s1.
+ * 2. Set @p mem2 to @p s2.
+ * 3. Set @p i to @p{0U}.
+ * 4. Set @p result to @p 0.
+ * 5. While @p i is less than @p n and @p{mem1[i]} is equal to @p{mem2[i]}:
+ *    1. Increment @p i.
+ * 6. If @p i is less than @p{n}:
+ *    1. Set @p result to @p{(int) mem1[i] - (int) mem2[i]}.
+ * 7. Return @p result.
  *
  * @calls
  * None.

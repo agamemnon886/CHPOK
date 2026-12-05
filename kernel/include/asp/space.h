@@ -37,6 +37,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-15: the comments name kernel/csps (it
  * was kernel/arch).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef JET_ASP_SPACE_H
@@ -58,7 +65,7 @@
 #include <arch/space.h>
 
 /**
- * @typename `jet_space_id`
+ * @typename jet_space_id
  *
  * @description
  * Identificator for the (memory) space.
@@ -69,7 +76,7 @@
 typedef uint8_t jet_space_id;
 
 /**
- * @typename `jet_space_layout_t`
+ * @typename jet_space_layout_t
  *
  * @description
  * Layout of the user space for load partition's code and data.
@@ -91,7 +98,7 @@ typedef struct {
 } jet_space_layout_t;
 
 /* Fill layout for given user space. */
-/** \cond */
+/** @prototypes */
 void ja_space_layout_get(jet_space_id space_id,
     jet_space_layout_t* space_layout);
 
@@ -139,7 +146,7 @@ void ja_ustack_init (jet_space_id space_id);
  */
 jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size);
 
-/** \endcond */
+/** @endprototypes */
 
 /*
  * Place for store floating point registers.
@@ -159,7 +166,7 @@ typedef struct jet_fp_store jet_fp_store_t;
  * 
  * May be called only during OS init.
  */
-/** \cond */
+/** @prototypes */
 jet_fp_store_t* ja_alloc_fp_store(void);
 
 /* Save floating point registers into given place. */
@@ -171,7 +178,7 @@ void ja_fp_restore(jet_fp_store_t* fp_store);
 /* Initialize floating point registers with zero. */
 void ja_fp_init(void);
 
-/** \endcond */
+/** @endprototypes */
 
 
 #endif /* JET_ASP_SPACE_H */

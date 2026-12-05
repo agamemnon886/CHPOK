@@ -17,6 +17,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -33,7 +39,7 @@
 #include <types.h>
 
 /**
- * @typename `struct exception`
+ * @typename struct exception
  *
  * @description
  * An exception of a mathematical function, given to matherr() (the SVID
@@ -54,7 +60,7 @@ struct exception {
 };
 
 /**
- * @macroname `FP_NAN`
+ * @macroname FP_NAN
  *
  * @description
  * fpclassify(): not a number.
@@ -62,7 +68,7 @@ struct exception {
 #define FP_NAN          1
 
 /**
- * @macroname `FP_INFINITE`
+ * @macroname FP_INFINITE
  *
  * @description
  * fpclassify(): an infinity.
@@ -70,7 +76,7 @@ struct exception {
 #define FP_INFINITE     2
 
 /**
- * @macroname `FP_NORMAL`
+ * @macroname FP_NORMAL
  *
  * @description
  * fpclassify(): a normal number.
@@ -78,7 +84,7 @@ struct exception {
 #define FP_NORMAL       3
 
 /**
- * @macroname `FP_SUBNORMAL`
+ * @macroname FP_SUBNORMAL
  *
  * @description
  * fpclassify(): a subnormal number.
@@ -86,7 +92,7 @@ struct exception {
 #define FP_SUBNORMAL    4
 
 /**
- * @macroname `FP_ZERO`
+ * @macroname FP_ZERO
  *
  * @description
  * fpclassify(): zero.
@@ -94,7 +100,7 @@ struct exception {
 #define FP_ZERO         5
 
 /**
- * @macroname `DOMAIN`
+ * @macroname DOMAIN
  *
  * @description
  * The type of a struct exception: an argument out of the domain of the
@@ -103,7 +109,7 @@ struct exception {
 #define DOMAIN          1
 
 /**
- * @macroname `SING`
+ * @macroname SING
  *
  * @description
  * The type of a struct exception: a singularity.
@@ -111,7 +117,7 @@ struct exception {
 #define SING            2
 
 /**
- * @macroname `OVERFLOW`
+ * @macroname OVERFLOW
  *
  * @description
  * The type of a struct exception: an overflow.
@@ -119,7 +125,7 @@ struct exception {
 #define OVERFLOW        3
 
 /**
- * @macroname `UNDERFLOW`
+ * @macroname UNDERFLOW
  *
  * @description
  * The type of a struct exception: an underflow.
@@ -127,7 +133,7 @@ struct exception {
 #define UNDERFLOW       4
 
 /**
- * @macroname `TLOSS`
+ * @macroname TLOSS
  *
  * @description
  * The type of a struct exception: a total loss of significance.
@@ -135,7 +141,7 @@ struct exception {
 #define TLOSS           5
 
 /**
- * @macroname `PLOSS`
+ * @macroname PLOSS
  *
  * @description
  * The type of a struct exception: a partial loss of significance.
@@ -144,21 +150,20 @@ struct exception {
 
 
 /**
- * @macroname `fpclassify`
+ * @macroname fpclassify
  *
  * @description
  * The class of a floating point number (FP_NAN, FP_INFINITE, FP_NORMAL,
  * FP_SUBNORMAL or FP_ZERO): __fpclassifyf() for a float, __fpclassifyd()
  * otherwise.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `x` | The number (float or double). |
+ * @params_macro
+ * @row{x, @d{The number (float or double).}}
+ * @endtable
  */
 #define fpclassify(x) (sizeof (x) == sizeof(float )  ?  __fpclassifyf((float)(x)) : __fpclassifyd((double)(x)))
 
-/** \cond */
+/** @prototypes */
 extern int __fpclassifyf(float      );
 extern int __fpclassifyd(double     );
 extern int __fpclassify (long double);
@@ -249,26 +254,26 @@ double   pow(double x, double y);
 float    powf(float x, float y);
 double   remainder(double x, double y);
 float    remainderf(float x, float y);
-/** \endcond */
+/** @endprototypes */
 #ifdef _SCALB_INT
-/** \cond */
+/** @prototypes */
 double   scalb(double x, int fn);
-/** \endcond */
+/** @endprototypes */
 #else
-/** \cond */
+/** @prototypes */
 double   scalb(double x, double fn);
-/** \endcond */
+/** @endprototypes */
 #endif
 #ifdef _SCALB_INT
-/** \cond */
+/** @prototypes */
 float    scalbf(float x, int fn);
-/** \endcond */
+/** @endprototypes */
 #else
-/** \cond */
+/** @prototypes */
 float    scalbf(float x, float fn);
-/** \endcond */
+/** @endprototypes */
 #endif
-/** \cond */
+/** @prototypes */
 double   rint(double x);
 float    rintf(float x);
 double   round(double x);
@@ -289,7 +294,7 @@ double   tanh(double x);
 float    tanhf(float x);
 double   trunc(double x);
 float    truncf(float x);
-/** \endcond */
+/** @endprototypes */
 
 #endif
 

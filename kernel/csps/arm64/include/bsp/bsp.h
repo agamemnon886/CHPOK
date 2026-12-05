@@ -26,6 +26,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/include/bsp/bsp.h (the CPU support packages are in
  * kernel/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 /* Interface between arm64 arch code and the board. */
@@ -46,7 +50,7 @@
 #include <board/bsp.h>
 
 /* Initialize all board-specific stuff. Called with the MMU enabled. */
-/** \cond */
+/** @prototypes */
 void ja_bsp_init(void);
 
 /* Called when an IRQ occures (interrupts are disabled). */
@@ -54,6 +58,6 @@ void ja_bsp_process_irq(interrupt_frame* frame);
 
 /* Reset or power off the board. Never returns. */
 void ja_bsp_reset(void);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* JA_ARM64_BSP_BSP_H */

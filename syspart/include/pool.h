@@ -28,6 +28,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the types are typedefs without a
  * tag, used by their typedef names, and are documented with their macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 
@@ -36,7 +43,7 @@
 #include <stdint.h>
 
 /**
- * @typename `pool_elem_t`
+ * @typename pool_elem_t
  *
  * @description
  * An element of a pool: its state, followed by its data.
@@ -55,7 +62,7 @@ typedef struct {
 } pool_elem_t;
 
 /**
- * @typename `pool_t`
+ * @typename pool_t
  *
  * @description
  * A pool of elements of the same size, in one array.
@@ -68,13 +75,13 @@ typedef struct {
     char* data; /**< The elements. */
 } pool_t;
 
-/** \cond */
+/** @prototypes */
 pool_t *jet_pool_create(size_t elem_size, int32_t num);
 
 
 pool_elem_t * jet_pool_get_free_elem(pool_t *pool);
 
 void jet_pool_free_elem(pool_t *pool, pool_elem_t *elem);
-/** \endcond */
+/** @endprototypes */
 
 #endif

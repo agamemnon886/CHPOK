@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,8 @@
 
 /**
  * @file
- * `__ieee754_acos()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_acos()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 
 /* __ieee754_acos(x)
@@ -86,98 +92,98 @@ qS3 = -6.88283971605453293030e-01, /* 0xBFE6066C, 0x1B8D0159 */
 qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
 
 /**
- * @funcname `__ieee754_acos`
+ * @funcname __ieee754_acos
  *
  * @description
  * Computes the arc cosine of x: the IEEE 754 core of acos().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const double` | A constant of the algorithm |
- * | `pS0` | `const double` | A constant of the algorithm |
- * | `pS1` | `const double` | A constant of the algorithm |
- * | `pS2` | `const double` | A constant of the algorithm |
- * | `pS3` | `const double` | A constant of the algorithm |
- * | `pS4` | `const double` | A constant of the algorithm |
- * | `pS5` | `const double` | A constant of the algorithm |
- * | `pi` | `const double` | A constant of the algorithm |
- * | `pio2_hi` | `const double` | A constant of the algorithm |
- * | `pio2_lo` | `const double` | A constant of the algorithm |
- * | `qS1` | `const double` | A constant of the algorithm |
- * | `qS2` | `const double` | A constant of the algorithm |
- * | `qS3` | `const double` | A constant of the algorithm |
- * | `qS4` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{one, const double, A constant of the algorithm}
+ * @row{pS0, const double, A constant of the algorithm}
+ * @row{pS1, const double, A constant of the algorithm}
+ * @row{pS2, const double, A constant of the algorithm}
+ * @row{pS3, const double, A constant of the algorithm}
+ * @row{pS4, const double, A constant of the algorithm}
+ * @row{pS5, const double, A constant of the algorithm}
+ * @row{pi, const double, A constant of the algorithm}
+ * @row{pio2_hi, const double, A constant of the algorithm}
+ * @row{pio2_lo, const double, A constant of the algorithm}
+ * @row{qS1, const double, A constant of the algorithm}
+ * @row{qS2, const double, A constant of the algorithm}
+ * @row{qS3, const double, A constant of the algorithm}
+ * @row{qS4, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `double` | A temporary of the computation |
- * | `df` | `double` | A temporary of the computation |
- * | `hx` | `int32_t` | The high word of x |
- * | `ix` | `int32_t` | The high word of x without the sign bit |
- * | `lx` | `uint32_t` | The low word of x |
- * | `p` | `double` | A temporary of the computation |
- * | `q` | `double` | A temporary of the computation |
- * | `r` | `double` | A temporary of the computation |
- * | `s` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
- * | `z` | `double` | A temporary of the computation |
+ * @table
+ * @row{c, double, A temporary of the computation}
+ * @row{df, double, A temporary of the computation}
+ * @row{hx, int32_t, The high word of x}
+ * @row{ix, int32_t, The high word of x without the sign bit}
+ * @row{lx, uint32_t, The low word of x}
+ * @row{p, double, A temporary of the computation}
+ * @row{q, double, A temporary of the computation}
+ * @row{r, double, A temporary of the computation}
+ * @row{s, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @row{z, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `hx&0x7fffffff`.
- * 3. If `ix` is greater than or equal to `0x3ff00000`:
- *    1. Use the macro `GET_LOW_WORD()` with the arguments `lx` and `x`.
- *    2. If `((ix-0x3ff00000)|lx)` is equal to `0`:
- *       1. If `hx` is greater than `0`:
- *          1. Return `0.0`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 3. If @p ix is greater than or equal to @p{0x3ff00000}:
+ *    1. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
+ *    2. If @p{((ix-0x3ff00000)|lx)} is equal to @p 0:
+ *       1. If @p hx is greater than @p 0:
+ *          1. Return @p{0.0}.
  *       2. Otherwise:
- *          1. Return `pi+2.0*pio2_lo`.
- *    3. Return `(x-x)/(x-x)`.
- * 4. If `ix` is less than `0x3fe00000`:
- *    1. If `ix` is less than or equal to `0x3c600000`:
- *       1. Return `pio2_hi+pio2_lo`.
- *    2. Set `z` to `x*x`.
- *    3. Set `p` to `z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))`.
- *    4. Set `q` to `one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))`.
- *    5. Set `r` to `p/q`.
- *    6. Return `pio2_hi - (x - (pio2_lo-x*r))`.
- * 5. Otherwise, if `hx` is less than `0`:
- *    1. Set `z` to `(one+x)*0.5`.
- *    2. Set `p` to `z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))`.
- *    3. Set `q` to `one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))`.
- *    4. Call `__ieee754_sqrt()` with the argument `z`, and store the result in
- *       `s`.
- *    5. Set `r` to `p/q`.
- *    6. Set `w` to `r*s-pio2_lo`.
- *    7. Return `pi - 2.0*(s+w)`.
+ *          1. Return @p{pi+2.0*pio2_lo}.
+ *    3. Return @p{(x-x)/(x-x)}.
+ * 4. If @p ix is less than @p{0x3fe00000}:
+ *    1. If @p ix is less than or equal to @p{0x3c600000}:
+ *       1. Return @p{pio2_hi+pio2_lo}.
+ *    2. Set @p z to @p{x*x}.
+ *    3. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
+ *    4. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
+ *    5. Set @p r to @p{p/q}.
+ *    6. Return @p{pio2_hi - (x - (pio2_lo-x*r))}.
+ * 5. Otherwise, if @p hx is less than @p 0:
+ *    1. Set @p z to @p{(one+x)*0.5}.
+ *    2. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
+ *    3. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
+ *    4. Call @p{__ieee754_sqrt()} with the argument @p z, and store the result
+ *       in @p s.
+ *    5. Set @p r to @p{p/q}.
+ *    6. Set @p w to @p{r*s-pio2_lo}.
+ *    7. Return @p{pi - 2.0*(s+w)}.
  * 6. Otherwise:
- *    1. Set `z` to `(one-x)*0.5`.
- *    2. Call `__ieee754_sqrt()` with the argument `z`, and store the result in
- *       `s`.
- *    3. Set `df` to `s`.
- *    4. Use the macro `SET_LOW_WORD()` with the arguments `df` and `0`.
- *    5. Set `c` to `(z-df*df)/(s+df)`.
- *    6. Set `p` to `z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))`.
- *    7. Set `q` to `one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))`.
- *    8. Set `r` to `p/q`.
- *    9. Set `w` to `r*s+c`.
- *    10. Return `2.0*(df+w)`.
+ *    1. Set @p z to @p{(one-x)*0.5}.
+ *    2. Call @p{__ieee754_sqrt()} with the argument @p z, and store the result
+ *       in @p s.
+ *    3. Set @p df to @p s.
+ *    4. Use the macro @p SET_LOW_WORD() with the arguments @p df and @p 0.
+ *    5. Set @p c to @p{(z-df*df)/(s+df)}.
+ *    6. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
+ *    7. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
+ *    8. Set @p r to @p{p/q}.
+ *    9. Set @p w to @p{r*s+c}.
+ *    10. Return @p{2.0*(df+w)}.
  *
  * @calls
- * - `__ieee754_sqrt()`
+ * - @p{__ieee754_sqrt()}
  */
 double
 __ieee754_acos(double x)

@@ -43,6 +43,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -67,7 +73,7 @@
 #include <arinc653/arincutils.h>
 
 /**
- * @funcname `CREATE_SAMPLING_PORT`
+ * @funcname CREATE_SAMPLING_PORT
  *
  * @description
  * Creates a sampling port of the configuration (ARINC 653 service).
@@ -77,78 +83,82 @@
  * of range; the kernel also rejects 0.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SAMPLING_PORT_NAME` | `const SAMPLING_PORT_NAME_TYPE` | [in] The name. |
- * | `MAX_MESSAGE_SIZE` | `MESSAGE_SIZE_TYPE` | [in] The maximum size of a message. |
- * | `PORT_DIRECTION` | `PORT_DIRECTION_TYPE` | [in] SOURCE or DESTINATION. |
- * | `REFRESH_PERIOD` | `SYSTEM_TIME_TYPE` | [in] The refresh period. |
- * | `SAMPLING_PORT_ID` | `SAMPLING_PORT_ID_TYPE *` | [out] Where its ID is stored (the kernel's ID plus 1). |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_CONFIG, NO_ACTION (it exists) or INVALID_MODE. |
+ * @table
+ * @row{SAMPLING_PORT_NAME, const SAMPLING_PORT_NAME_TYPE, [in] The name.}
+ * @row{MAX_MESSAGE_SIZE, MESSAGE_SIZE_TYPE, [in] The maximum size of a
+ *   message.}
+ * @row{PORT_DIRECTION, PORT_DIRECTION_TYPE, [in] SOURCE or DESTINATION.}
+ * @row{REFRESH_PERIOD, SYSTEM_TIME_TYPE, [in] The refresh period.}
+ * @row{SAMPLING_PORT_ID, SAMPLING_PORT_ID_TYPE *, [out] Where its ID is stored
+ *   (the kernel's ID plus 1).}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_CONFIG, NO_ACTION (it exists) or INVALID_MODE.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_direction` | `pok_port_direction_t` | The kernel's direction |
- * | `core_id` | `pok_port_id_t` | The kernel's port ID |
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_direction, pok_port_direction_t, The kernel's direction}
+ * @row{core_id, pok_port_id_t, The kernel's port ID}
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `MAX_MESSAGE_SIZE` is less than or equal to `0` or `MAX_MESSAGE_SIZE`
- *    is greater than `SYSTEM_LIMIT_MESSAGE_SIZE` or `REFRESH_PERIOD` is less
- *    than `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ * 1. If @p MAX_MESSAGE_SIZE is less than or equal to @p 0 or
+ *    @p MAX_MESSAGE_SIZE is greater than @p{SYSTEM_LIMIT_MESSAGE_SIZE} or
+ *    @p REFRESH_PERIOD is less than @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *    2. Return.
- * 2. Depending on `PORT_DIRECTION`:
- *    1. Case `SOURCE`:
- *       1. Set `core_direction` to `POK_PORT_DIRECTION_OUT`.
+ * 2. Depending on @p{PORT_DIRECTION}:
+ *    1. Case @p{SOURCE}:
+ *       1. Set @p core_direction to @p{POK_PORT_DIRECTION_OUT}.
  *       2. Leave the switch.
- *    2. Case `DESTINATION`:
- *       1. Set `core_direction` to `POK_PORT_DIRECTION_IN`.
+ *    2. Case @p{DESTINATION}:
+ *       1. Set @p core_direction to @p{POK_PORT_DIRECTION_IN}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
- *       1. Set `*RETURN_CODE` to `INVALID_CONFIG`.
+ *       1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  *       2. Return.
- * 3. Call `pok_port_sampling_create()` with the arguments `SAMPLING_PORT_NAME`,
- *    `MAX_MESSAGE_SIZE`, `core_direction`, the address of `REFRESH_PERIOD` and
- *    the address of `core_id`, and store the result in `core_ret`.
- * 4. If `core_ret` is equal to `POK_ERRNO_OK`:
- *    1. Set `*SAMPLING_PORT_ID` to `(SAMPLING_PORT_ID_TYPE) core_id + 1`.
- * 5. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 3. Call @p pok_port_sampling_create() with the arguments
+ *    @p SAMPLING_PORT_NAME, @p MAX_MESSAGE_SIZE, @p core_direction, the address
+ *    of @p REFRESH_PERIOD and the address of @p core_id, and store the result
+ *    in @p core_ret.
+ * 4. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p{*SAMPLING_PORT_ID} to @p{(SAMPLING_PORT_ID_TYPE) core_id + 1}.
+ * 5. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_EINVAL`
- *          and `INVALID_CONFIG`.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EINVAL}
+ *          and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_CONFIG)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments
- *          `POK_ERRNO_UNAVAILABLE` and `INVALID_CONFIG`.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_UNAVAILABLE} and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
- *    4. Case `MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_EXISTS`
- *          and `NO_ACTION`.
+ *    4. Case @p{MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EXISTS}
+ *          and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    5. Case `MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_MODE` and
- *          `INVALID_MODE`.
+ *    5. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
+ *          and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    6. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_sampling_create()`
+ * - pok_port_sampling_create()
  */
 void CREATE_SAMPLING_PORT (
 	 /*in */ const SAMPLING_PORT_NAME_TYPE    SAMPLING_PORT_NAME,
@@ -211,65 +221,66 @@ void CREATE_SAMPLING_PORT (
 }
 
 /**
- * @funcname `WRITE_SAMPLING_MESSAGE`
+ * @funcname WRITE_SAMPLING_MESSAGE
  *
  * @description
  * Writes a message to a source sampling port (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SAMPLING_PORT_ID` | `SAMPLING_PORT_ID_TYPE` | [in] The port. |
- * | `MESSAGE_ADDR` | `const APEX_BYTE *` | [in] The message. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE` | [in] Its length. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, INVALID_PARAM, INVALID_CONFIG (bad length) or INVALID_MODE. |
+ * @table
+ * @row{SAMPLING_PORT_ID, SAMPLING_PORT_ID_TYPE, [in] The port.}
+ * @row{MESSAGE_ADDR, const APEX_BYTE *, [in] The message.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE, [in] Its length.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, INVALID_PARAM, INVALID_CONFIG (bad length) or INVALID_MODE.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `LENGTH` is less than or equal to `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p LENGTH is less than or equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. If `SAMPLING_PORT_ID` is less than or equal to `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 2. If @p SAMPLING_PORT_ID is less than or equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 3. Call `pok_port_sampling_write()` with the arguments
- *    `SAMPLING_PORT_ID - 1`, `MESSAGE_ADDR` and `LENGTH`, and store the result
- *    in `core_ret`.
- * 4. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 3. Call @p pok_port_sampling_write() with the arguments
+ *    @p{SAMPLING_PORT_ID - 1}, @p MESSAGE_ADDR and @p LENGTH, and store the
+ *    result in @p core_ret.
+ * 4. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_PORT, INVALID_PARAM)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_PORT` and
- *          `INVALID_PARAM`.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_PORT, INVALID_PARAM)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_PORT}
+ *          and @p{INVALID_PARAM}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_EINVAL`
- *          and `INVALID_CONFIG`.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EINVAL}
+ *          and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
- *    4. Case `MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_DIRECTION`
- *          and `INVALID_MODE`.
+ *    4. Case @p{MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_DIRECTION} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    5. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_sampling_write()`
+ * - pok_port_sampling_write()
  */
 void WRITE_SAMPLING_MESSAGE (
 			 /*in */ SAMPLING_PORT_ID_TYPE      SAMPLING_PORT_ID,
@@ -298,71 +309,73 @@ void WRITE_SAMPLING_MESSAGE (
 }
 
 /**
- * @funcname `READ_SAMPLING_MESSAGE`
+ * @funcname READ_SAMPLING_MESSAGE
  *
  * @description
  * Reads the message of a destination sampling port (ARINC 653 service), with
  * its validity (whether it is within the refresh period).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SAMPLING_PORT_ID` | `SAMPLING_PORT_ID_TYPE` | [in] The port. |
- * | `MESSAGE_ADDR` | `MESSAGE_ADDR_TYPE` | [out] Where the message is stored. |
- * | `LENGTH` | `MESSAGE_SIZE_TYPE *` | [in,out] Where its length is stored. |
- * | `VALIDITY` | `VALIDITY_TYPE *` | [out] Where its validity is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR, NO_ACTION (no message), INVALID_PARAM, INVALID_MODE or INVALID_CONFIG. |
+ * @table
+ * @row{SAMPLING_PORT_ID, SAMPLING_PORT_ID_TYPE, [in] The port.}
+ * @row{MESSAGE_ADDR, MESSAGE_ADDR_TYPE, [out] Where the message is stored.}
+ * @row{LENGTH, MESSAGE_SIZE_TYPE *, [in,out] Where its length is stored.}
+ * @row{VALIDITY, VALIDITY_TYPE *, [out] Where its validity is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR, NO_ACTION (no message), INVALID_PARAM, INVALID_MODE or
+ *   INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `core_validity` | `pok_bool_t` | The kernel's validity |
- * | `length` | `pok_port_size_t` | The length, as the kernel's type |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_validity, pok_bool_t, The kernel's validity}
+ * @row{length, pok_port_size_t, The length, as the kernel's type}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `SAMPLING_PORT_ID` is less than or equal to `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p SAMPLING_PORT_ID is less than or equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Set `length` to `(pok_port_size_t)*LENGTH`.
- * 3. Call `pok_port_sampling_read()` with the arguments `SAMPLING_PORT_ID - 1`,
- *    `MESSAGE_ADDR`, the address of `length` and the address of
- *    `core_validity`, and store the result in `core_ret`.
- * 4. Set `*LENGTH` to `length`.
- * 5. If `core_ret` is equal to `POK_ERRNO_OK`:
- *    1. Set `*VALIDITY` to `VALID` if `core_validity` is true, otherwise
- *       `INVALID`.
- * 6. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 2. Set @p length to @p{(pok_port_size_t)*LENGTH}.
+ * 3. Call @p pok_port_sampling_read() with the arguments
+ *    @p{SAMPLING_PORT_ID - 1}, @p MESSAGE_ADDR, the address of @p length and
+ *    the address of @p core_validity, and store the result in @p core_ret.
+ * 4. Set @p{*LENGTH} to @p length.
+ * 5. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p{*VALIDITY} to @p{VALID} if @p core_validity is true, otherwise
+ *       @p{INVALID}.
+ * 6. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case `MAP_ERROR(POK_ERRNO_EMPTY, NO_ACTION)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_EMPTY` and
- *          `NO_ACTION`.
+ *    2. Case @p{MAP_ERROR(POK_ERRNO_EMPTY, NO_ACTION)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EMPTY}
+ *          and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case `MAP_ERROR(POK_ERRNO_EINVAL, INVALID_PARAM)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_EINVAL`
- *          and `INVALID_PARAM`.
+ *    3. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, INVALID_PARAM)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EINVAL}
+ *          and @p{INVALID_PARAM}.
  *       2. Leave the switch.
- *    4. Case `MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_DIRECTION`
- *          and `INVALID_MODE`.
+ *    4. Case @p{MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments
+ *          @p{POK_ERRNO_DIRECTION} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    5. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_sampling_read()`
+ * - pok_port_sampling_read()
  */
 void READ_SAMPLING_MESSAGE (
 			 /*in */ SAMPLING_PORT_ID_TYPE      SAMPLING_PORT_ID,
@@ -398,47 +411,49 @@ void READ_SAMPLING_MESSAGE (
 }
 
 /**
- * @funcname `GET_SAMPLING_PORT_ID`
+ * @funcname GET_SAMPLING_PORT_ID
  *
  * @description
  * Returns the ID of a sampling port by name (ARINC 653 service).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SAMPLING_PORT_NAME` | `const SAMPLING_PORT_NAME_TYPE` | [in] The name. |
- * | `SAMPLING_PORT_ID` | `SAMPLING_PORT_ID_TYPE *` | [out] Where the ID is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_CONFIG. |
+ * @table
+ * @row{SAMPLING_PORT_NAME, const SAMPLING_PORT_NAME_TYPE, [in] The name.}
+ * @row{SAMPLING_PORT_ID, SAMPLING_PORT_ID_TYPE *, [out] Where the ID is
+ *   stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_CONFIG.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `id` | `pok_port_id_t` | The kernel's port ID |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{id, pok_port_id_t, The kernel's port ID}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pok_port_sampling_id()` with the arguments `SAMPLING_PORT_NAME` and
- *    the address of `id`, and store the result in `core_ret`.
- * 2. Set `*SAMPLING_PORT_ID` to `(SAMPLING_PORT_ID_TYPE) id + 1`.
- * 3. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 1. Call @p pok_port_sampling_id() with the arguments @p SAMPLING_PORT_NAME
+ *    and the address of @p id, and store the result in @p core_ret.
+ * 2. Set @p{*SAMPLING_PORT_ID} to @p{(SAMPLING_PORT_ID_TYPE) id + 1}.
+ * 3. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
  *    2. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_CONFIG`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_sampling_id()`
+ * - pok_port_sampling_id()
  */
 void GET_SAMPLING_PORT_ID (
 	 /*in */ const SAMPLING_PORT_NAME_TYPE    SAMPLING_PORT_NAME,
@@ -457,59 +472,61 @@ void GET_SAMPLING_PORT_ID (
 }
 
 /**
- * @funcname `GET_SAMPLING_PORT_STATUS`
+ * @funcname GET_SAMPLING_PORT_STATUS
  *
  * @description
  * Returns the status of a sampling port (ARINC 653 service): the refresh
  * period, maximum message size, direction and validity of the last message.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SAMPLING_PORT_ID` | `SAMPLING_PORT_ID_TYPE` | [in] The port. |
- * | `SAMPLING_PORT_STATUS` | `SAMPLING_PORT_STATUS_TYPE *` | [out] Where the status is stored. |
- * | `RETURN_CODE` | `RETURN_CODE_TYPE *` | [out] Where the result is stored: NO_ERROR or INVALID_PARAM. |
+ * @table
+ * @row{SAMPLING_PORT_ID, SAMPLING_PORT_ID_TYPE, [in] The port.}
+ * @row{SAMPLING_PORT_STATUS, SAMPLING_PORT_STATUS_TYPE *, [out] Where the
+ *   status is stored.}
+ * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
+ *   NO_ERROR or INVALID_PARAM.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `core_ret` | `pok_ret_e` | The kernel's result |
- * | `status` | `pok_port_sampling_status_t` | The kernel's status |
+ * @table
+ * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{status, pok_port_sampling_status_t, The kernel's status}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `SAMPLING_PORT_ID` is less than or equal to `0`:
- *    1. Set `*RETURN_CODE` to `INVALID_PARAM`.
+ * 1. If @p SAMPLING_PORT_ID is less than or equal to @p 0:
+ *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 2. Call `pok_port_sampling_status()` with the arguments
- *    `SAMPLING_PORT_ID - 1` and the address of `status`, and store the result
- *    in `core_ret`.
- * 3. If `core_ret` is equal to `POK_ERRNO_OK`:
- *    1. Set `SAMPLING_PORT_STATUS->REFRESH_PERIOD` to `status.refresh`.
- *    2. Set `SAMPLING_PORT_STATUS->MAX_MESSAGE_SIZE` to `status.size`.
- *    3. Set `SAMPLING_PORT_STATUS->PORT_DIRECTION` to `SOURCE` if
- *       `status.direction` is equal to `POK_PORT_DIRECTION_OUT`, otherwise
- *       `DESTINATION`.
- *    4. Set `SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY` to `VALID` if
- *       `status.validity` is true, otherwise `INVALID`.
- * 4. Depending on `core_ret`:
- *    1. Case `MAP_ERROR(POK_ERRNO_OK, NO_ERROR)`:
- *       1. Use the macro `MAP_ERROR()` with the arguments `POK_ERRNO_OK` and
- *          `NO_ERROR`.
+ * 2. Call @p pok_port_sampling_status() with the arguments
+ *    @p{SAMPLING_PORT_ID - 1} and the address of @p status, and store the
+ *    result in @p core_ret.
+ * 3. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ *    1. Set @p{SAMPLING_PORT_STATUS->REFRESH_PERIOD} to @p status.refresh.
+ *    2. Set @p{SAMPLING_PORT_STATUS->MAX_MESSAGE_SIZE} to @p status.size.
+ *    3. Set @p{SAMPLING_PORT_STATUS->PORT_DIRECTION} to @p{SOURCE} if
+ *       @p status.direction is equal to @p{POK_PORT_DIRECTION_OUT}, otherwise
+ *       @p{DESTINATION}.
+ *    4. Set @p{SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY} to @p{VALID} if
+ *       @p status.validity is true, otherwise @p{INVALID}.
+ * 4. Depending on @p{core_ret}:
+ *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *          @p{NO_ERROR}.
  *       2. Leave the switch.
  *    2. Otherwise (default):
- *       1. Use the macro `MAP_ERROR_DEFAULT()` with the argument
- *          `INVALID_PARAM`.
+ *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
+ *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
  *
  * @calls
- * - `pok_port_sampling_status()`
+ * - pok_port_sampling_status()
  */
 void GET_SAMPLING_PORT_STATUS (
 			 /*in */ SAMPLING_PORT_ID_TYPE      SAMPLING_PORT_ID,
@@ -540,16 +557,16 @@ void GET_SAMPLING_PORT_STATUS (
 }
 
 /**
- * @funcname `SYS_SAMPLING_PORT_CHECK_IS_NEW_DATA`
+ * @funcname SYS_SAMPLING_PORT_CHECK_IS_NEW_DATA
  *
  * @description
  * Tells whether a destination sampling port has a message that hasn't been read
  * yet (JetOS extension).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `SAMPLING_PORT_ID` | `SAMPLING_PORT_ID_TYPE` | [in] The port. |
+ * @table
+ * @row{SAMPLING_PORT_ID, SAMPLING_PORT_ID_TYPE, [in] The port.}
+ * @endtable
  *
  * @return The kernel's result converted to pok_bool_t: FALSE (POK_ERRNO_OK) if
  *         there is new data, TRUE if there is none or on an error.
@@ -565,11 +582,11 @@ void GET_SAMPLING_PORT_STATUS (
  * @llr
  *
  * @design
- * 1. Call `pok_port_sampling_check()` with the argument `SAMPLING_PORT_ID - 1`,
- *    and return its result.
+ * 1. Call @p pok_port_sampling_check() with the argument
+ *    @p{SAMPLING_PORT_ID - 1}, and return its result.
  *
  * @calls
- * - `pok_port_sampling_check()`
+ * - pok_port_sampling_check()
  */
 pok_bool_t SYS_SAMPLING_PORT_CHECK_IS_NEW_DATA(
         /*in */ SAMPLING_PORT_ID_TYPE      SAMPLING_PORT_ID)

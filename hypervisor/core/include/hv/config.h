@@ -35,6 +35,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * hypervisor/include/hv/config.h (the common code and its headers are in
  * hypervisor/core).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -51,7 +57,7 @@
 #include <arch/config.h>
 
 /**
- * @macroname `HV_MAX_VMS`
+ * @macroname HV_MAX_VMS
  *
  * @description
  * The size of the VM table (hvconfig.py checks it too, and HV_MAX_CPUS).
@@ -59,16 +65,16 @@
 #define HV_MAX_VMS      8U
 
 /**
- * @macroname `HV_PORT_NONE`
+ * @macroname HV_PORT_NONE
  *
  * @description
- * The serial ports, HV_PORT_COM1 and up, are defined by `<arch/config.h>`;
+ * The serial ports, HV_PORT_COM1 and up, are defined by @p{<arch/config.h>};
  * HV_PORT_NONE is no port.
  */
 #define HV_PORT_NONE    0U
 
 /**
- * @typename `hv_vm_config_t`
+ * @typename hv_vm_config_t
  *
  * @description
  * The configuration of a virtual machine, from the XML file of the hypervisor.

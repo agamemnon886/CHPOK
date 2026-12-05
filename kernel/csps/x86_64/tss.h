@@ -24,6 +24,11 @@
  * removed (header files are not documented).
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/x86_64/tss.h (the CPU support packages are in kernel/csps).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -34,7 +39,7 @@
 #include <types.h>
 
 /**
- * @typename `tss_t`
+ * @typename tss_t
  *
  * @description
  * 64-bit task state segment: only stack pointers are used.

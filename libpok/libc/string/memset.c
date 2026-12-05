@@ -23,6 +23,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -40,17 +46,17 @@
  */
 
 /**
- * @funcname `memset`
+ * @funcname memset
  *
  * @description
  * Sets a block of memory to a byte value (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `void *` | [out] The memory. |
- * | `c` | `int` | [in] The value (converted to unsigned char). |
- * | `n` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, void *, [out] The memory.}
+ * @row{c, int, [in] The value (converted to unsigned char).}
+ * @row{n, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return s.
  *
@@ -58,21 +64,21 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `unsigned char *` | The memory, as bytes |
- * | `i` | `size_t` | The index of the byte |
+ * @table
+ * @row{d, unsigned char *, The memory, as bytes}
+ * @row{i, size_t, The index of the byte}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `d` to `(unsigned char *)s`.
- * 2. Set `i` to `0U`; then while `i` is less than `n`, repeat (after each pass:
- *    increment `i`):
- *    1. Set `d[i]` to `(unsigned char)c`.
- * 3. Return `s`.
+ * 1. Set @p d to @p{(unsigned char *)s}.
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after each
+ *    pass: increment @p i):
+ *    1. Set @p{d[i]} to @p{(unsigned char)c}.
+ * 3. Return @p s.
  *
  * @calls
  * None.

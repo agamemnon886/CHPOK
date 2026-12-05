@@ -23,6 +23,12 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -38,7 +44,7 @@
 #define JET_COMMON_MULTIBOOT_H
 
 /**
- * @macroname `MULTIBOOT_MAGIC`
+ * @macroname MULTIBOOT_MAGIC
  *
  * @description
  * The magic number of a Multiboot header.
@@ -46,7 +52,7 @@
 #define MULTIBOOT_MAGIC         0x1BADB002
 
 /**
- * @macroname `MULTIBOOT_LOAD_ADDRS`
+ * @macroname MULTIBOOT_LOAD_ADDRS
  *
  * @description
  * The flag of a Multiboot header: the load addresses of the image are

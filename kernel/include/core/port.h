@@ -29,6 +29,13 @@
  * pok_queuing_discipline_e (was pok_queuing_discipline_t), pok_ret_e (was
  * pok_ret_t); the Doxygen comment of the file is removed (header files are not
  * documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_KERNEL_PORT_H
@@ -44,7 +51,7 @@
 struct pok_partition_arinc;
 
 /**
- * @typename `pok_port_queuing_t`
+ * @typename pok_port_queuing_t
  *
  * @description
  * Queuing port.
@@ -91,7 +98,7 @@ typedef struct
 
 // Initialize queuing port.
 
-/** \cond */
+/** @prototypes */
 void pok_port_queuing_init(pok_port_queuing_t* port_queuing);
 
 
@@ -166,11 +173,11 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t);
  */
 void port_queuing_send(pok_port_queuing_t* port, pok_thread_t* t);
 
-/** \endcond */
+/** @endprototypes */
 
 
 /**
- * @typename `pok_port_sampling_t`
+ * @typename pok_port_sampling_t
  *
  * @description
  * Sampling port.
@@ -218,7 +225,7 @@ typedef struct
 
 // Initialize sampling port
 
-/** \cond */
+/** @prototypes */
 void pok_port_sampling_init(pok_port_sampling_t* port_sampling);
 
 pok_ret_e pok_port_sampling_create(
@@ -254,6 +261,6 @@ pok_ret_e pok_port_sampling_status (
 
 pok_ret_e pok_port_sampling_check(pok_port_id_t id);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_KERNEL_PORT_H */

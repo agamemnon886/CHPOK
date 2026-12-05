@@ -24,6 +24,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the types are typedefs without a
  * tag, used by their typedef names, and are documented with their macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 #ifndef POK_KERNEL_VIRTIO_VIRTQUEUE_H
 #define POK_KERNEL_VIRTIO_VIRTQUEUE_H
@@ -31,7 +38,7 @@
 #include "virtio_ring.h"
 
 /**
- * @typename `virtio_virtqueue_t`
+ * @typename virtio_virtqueue_t
  *
  * @description
  * A virtqueue of a device: its ring and the state of its descriptors.
@@ -55,9 +62,9 @@ typedef struct {
     uint16_t last_seen_used;
 } virtio_virtqueue_t;
 
-/** \cond */
+/** @prototypes */
 void* virtio_virtqueue_setup(virtio_virtqueue_t *vq, uint16_t size,
     size_t alignment);
-/** \endcond */
+/** @endprototypes */
 
 #endif // POK_KERNEL_VIRTIO_VIRTQUEUE_H

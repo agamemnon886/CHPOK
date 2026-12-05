@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -43,16 +48,16 @@
 #include "math_private.h"
 
 /**
- * @funcname `matherr`
+ * @funcname matherr
  *
  * @description
  * The error handler of the SVID error handling (fdlibm): called by
- * `__kernel_standard()` with the exception; this one does not handle it.
+ * @p{__kernel_standard()} with the exception; this one does not handle it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `struct exception *` | [in] The exception. |
+ * @table
+ * @row{x, struct exception *, [in] The exception.}
+ * @endtable
  *
  * @return 0: the default handling is done.
  *
@@ -60,19 +65,19 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `int` | A temporary of the computation |
+ * @table
+ * @row{n, int, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `n` to `0`.
- * 2. If `x->arg1` is not equal to `x->arg1`:
- *    1. Return `0`.
- * 3. Return `n`.
+ * 1. Set @p n to @p 0.
+ * 2. If @p{x->arg1} is not equal to @p{x->arg1}:
+ *    1. Return @p 0.
+ * 3. Return @p n.
  *
  * @calls
  * None.

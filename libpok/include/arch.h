@@ -22,6 +22,9 @@
  * documented.
  * Modified by Kirill Brazhnikov, 2026-11-14: the declaration of __udivdi3() of
  * libpok/libc/misc/__udivdi3.c is moved here.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -33,11 +36,11 @@
 #include <types.h>
 #include <core/dependencies.h>
 
-/** \cond */
+/** @prototypes */
 void pok_arch_idle (void);
 
 void pok_arch_yield (void);
-/** \endcond */
+/** @endprototypes */
 
 #ifdef POK_CONFIG_NEEDS_FUNC_UDIVDI3
 
@@ -46,10 +49,10 @@ void pok_arch_yield (void);
  * helper of the compiler's run-time library (libgcc), which the compiler
  * calls on 32-bit targets; it must have this reserved name and these types.
  */
-/** \cond */
+/** @prototypes */
 unsigned long long __udivdi3(unsigned long long num,
                              unsigned long long den);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_CONFIG_NEEDS_FUNC_UDIVDI3 */
 

@@ -30,6 +30,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -47,18 +53,18 @@
 #include "stream.h"
 
 /**
- * @funcname `stream_vprintf`
+ * @funcname stream_vprintf
  *
  * @description
  * Formatted output to a stream, as one operation (like C99's vfprintf(), which
  * isn't exposed to the user).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stream` | `FILE *` | [in,out] The stream. |
- * | `format` | `const char *` | [in] The format. |
- * | `arg` | `va_list` | [in] The variable arguments. |
+ * @table
+ * @row{stream, FILE *, [in,out] The stream.}
+ * @row{format, const char *, [in] The format.}
+ * @row{arg, va_list, [in] The variable arguments.}
+ * @endtable
  *
  * @return The number of characters written.
  *
@@ -66,26 +72,27 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `op` | `stdio_operation_t` | The output operation |
+ * @table
+ * @row{op, stdio_operation_t, The output operation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `stdio_operation_begin()` with the arguments the address of `op` and
- *    `stream`.
- * 2. Call `printf_emitter()` with the arguments
- *    `stdio_operation_emit_character`, the address of `op`, `format` and `arg`.
- * 3. Call `stdio_operation_end()` with the address of `op`, and return its
+ * 1. Call @p stdio_operation_begin() with the arguments the address of @p op
+ *    and @p stream.
+ * 2. Call @p printf_emitter() with the arguments
+ *    @p{stdio_operation_emit_character}, the address of @p op, @p format and
+ *    @p arg.
+ * 3. Call @p stdio_operation_end() with the address of @p op, and return its
  *    result.
  *
  * @calls
- * - `stdio_operation_begin()`
- * - `printf_emitter()`
- * - `stdio_operation_end()`
+ * - stdio_operation_begin()
+ * - printf_emitter()
+ * - stdio_operation_end()
  */
 static int stream_vprintf(FILE * stream, const char * format, va_list arg)
 {
@@ -98,23 +105,23 @@ static int stream_vprintf(FILE * stream, const char * format, va_list arg)
 }
 
 /**
- * @funcname `vprintf`
+ * @funcname vprintf
  *
  * @description
  * Formatted output to stdout (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `format` | `const char *` | [in] The format. |
- * | `arg` | `va_list` | [in] The variable arguments. |
+ * @table
+ * @row{format, const char *, [in] The format.}
+ * @row{arg, va_list, [in] The variable arguments.}
+ * @endtable
  *
  * @return The number of characters written.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stdout` | `FILE *` | The standard output stream |
+ * @table
+ * @row{stdout, FILE *, The standard output stream}
+ * @endtable
  *
  * @locals
  * None.
@@ -124,11 +131,11 @@ static int stream_vprintf(FILE * stream, const char * format, va_list arg)
  * @llr
  *
  * @design
- * 1. Call `stream_vprintf()` with the arguments `stdout`, `format` and `arg`,
- *    and return its result.
+ * 1. Call @p stream_vprintf() with the arguments @p stdout, @p format and
+ *    @p arg, and return its result.
  *
  * @calls
- * - `stream_vprintf()`
+ * - stream_vprintf()
  */
 int vprintf(const char * format, va_list arg)
 {
@@ -137,16 +144,16 @@ int vprintf(const char * format, va_list arg)
 
 
 /**
- * @funcname `printf`
+ * @funcname printf
  *
  * @description
  * Formatted output to stdout (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `format` | `const char *` | [in] The format. |
- * | `...` | `...` | [in] The arguments of the conversions. |
+ * @table
+ * @row{format, const char *, [in] The format.}
+ * @row{..., ..., [in] The arguments of the conversions.}
+ * @endtable
  *
  * @return The number of characters written.
  *
@@ -154,24 +161,24 @@ int vprintf(const char * format, va_list arg)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg` | `va_list` | The variable arguments |
- * | `res` | `int` | The number of characters written |
+ * @table
+ * @row{arg, va_list, The variable arguments}
+ * @row{res, int, The number of characters written}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `va_start()` with the arguments `arg` and `format`.
- * 2. Call `vprintf()` with the arguments `format` and `arg`, and store the
- *    result in `res`.
- * 3. Use the macro `va_end()` with the argument `arg`.
- * 4. Return `res`.
+ * 1. Use the macro @p va_start() with the arguments @p arg and @p format.
+ * 2. Call @p vprintf() with the arguments @p format and @p arg, and store the
+ *    result in @p res.
+ * 3. Use the macro @p va_end() with the argument @p arg.
+ * 4. Return @p res.
  *
  * @calls
- * - `vprintf()`
+ * - vprintf()
  */
 int printf(const char * format, ...)
 {

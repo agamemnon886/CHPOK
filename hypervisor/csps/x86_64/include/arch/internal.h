@@ -37,6 +37,13 @@
  * hypervisor/arch/x86_64/include/arch/internal.h (the code of the processor
  * architecture is in hypervisor/csps); the comments name the new paths; port B
  * is in include/bsps/x86_64-qemu/dev/i8254.h, shared with the kernel.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /*
@@ -53,7 +60,7 @@
 #include <dev/i8254.h>
 
 /**
- * @macroname `HV_VECTOR_TIMER`
+ * @macroname HV_VECTOR_TIMER
  *
  * @description
  * The vector of the timer interrupt of the host (the local APIC timer).
@@ -61,7 +68,7 @@
 #define HV_VECTOR_TIMER     0xF0U
 
 /**
- * @macroname `HV_VECTOR_SPURIOUS`
+ * @macroname HV_VECTOR_SPURIOUS
  *
  * @description
  * The vector of the spurious interrupts of the local APIC.
@@ -69,7 +76,7 @@
 #define HV_VECTOR_SPURIOUS  0xFFU
 
 /**
- * @macroname `HV_PIT_HZ`
+ * @macroname HV_PIT_HZ
  *
  * @description
  * The frequency of the input clock of the 8254 PIT, in Hz.
@@ -77,7 +84,7 @@
 #define HV_PIT_HZ           1193182U
 
 /**
- * @macroname `HV_GUEST_MBI`
+ * @macroname HV_GUEST_MBI
  *
  * @description
  * Guest-physical address of the Multiboot information block.
@@ -85,7 +92,7 @@
 #define HV_GUEST_MBI        0x9000U
 
 /**
- * @macroname `EBDA_SEGMENT_PTR`
+ * @macroname EBDA_SEGMENT_PTR
  *
  * @description
  * The address, in the BIOS data area, of the segment of the extended BIOS data
@@ -94,7 +101,7 @@
 #define EBDA_SEGMENT_PTR    0x40EUL
 
 /**
- * @macroname `BIOS_AREA_START`
+ * @macroname BIOS_AREA_START
  *
  * @description
  * The start of the BIOS area where the ACPI RSDP is searched.
@@ -102,7 +109,7 @@
 #define BIOS_AREA_START     0xE0000UL
 
 /**
- * @macroname `BIOS_AREA_END`
+ * @macroname BIOS_AREA_END
  *
  * @description
  * The end (exclusive) of the BIOS area where the ACPI RSDP is searched.
@@ -116,7 +123,7 @@
  */
 
 /**
- * @macroname `SDT_HEADER_SIZE`
+ * @macroname SDT_HEADER_SIZE
  *
  * @description
  * The size of the header of an ACPI system description table, in bytes.
@@ -124,7 +131,7 @@
 #define SDT_HEADER_SIZE     36U
 
 /**
- * @macroname `MADT_ENTRIES`
+ * @macroname MADT_ENTRIES
  *
  * @description
  * The offset of the first entry of the MADT, in bytes.
@@ -132,7 +139,7 @@
 #define MADT_ENTRIES        44U
 
 /**
- * @macroname `MADT_LOCAL_APIC`
+ * @macroname MADT_LOCAL_APIC
  *
  * @description
  * The type of a MADT entry of a processor local APIC.
@@ -140,7 +147,7 @@
 #define MADT_LOCAL_APIC     0U
 
 /**
- * @macroname `MADT_LOCAL_X2APIC`
+ * @macroname MADT_LOCAL_X2APIC
  *
  * @description
  * The type of a MADT entry of a processor local x2APIC.
@@ -148,7 +155,7 @@
 #define MADT_LOCAL_X2APIC   9U
 
 /**
- * @macroname `MADT_CPU_ENABLED`
+ * @macroname MADT_CPU_ENABLED
  *
  * @description
  * The flag of a MADT entry: the CPU is enabled.
@@ -156,7 +163,7 @@
 #define MADT_CPU_ENABLED    1U
 
 /**
- * @macroname `MADT_CPU_ONLINE_CAPABLE`
+ * @macroname MADT_CPU_ONLINE_CAPABLE
  *
  * @description
  * The flag of a MADT entry: the CPU can be enabled.
@@ -172,7 +179,7 @@
  */
 
 /**
- * @macroname `IDT_ENTRIES`
+ * @macroname IDT_ENTRIES
  *
  * @description
  * The number of the vectors (gates of the IDT).
@@ -180,7 +187,7 @@
 #define IDT_ENTRIES         256U
 
 /**
- * @macroname `ISR_STUB_SIZE`
+ * @macroname ISR_STUB_SIZE
  *
  * @description
  * The size of the entry stub of a vector in isr.S, in bytes.
@@ -188,7 +195,7 @@
 #define ISR_STUB_SIZE       16U
 
 /**
- * @macroname `GDT_CODE64`
+ * @macroname GDT_CODE64
  *
  * @description
  * The selector of the 64-bit code segment of the host.
@@ -196,7 +203,7 @@
 #define GDT_CODE64          0x08U
 
 /**
- * @macroname `IDT_INTERRUPT_GATE`
+ * @macroname IDT_INTERRUPT_GATE
  *
  * @description
  * The type of a gate: present, DPL 0, 64-bit interrupt gate.
@@ -204,7 +211,7 @@
 #define IDT_INTERRUPT_GATE  0x8EU
 
 /**
- * @macroname `EXCEPTION_VECTORS`
+ * @macroname EXCEPTION_VECTORS
  *
  * @description
  * The number of the vectors of CPU exceptions (they start at 0).
@@ -212,7 +219,7 @@
 #define EXCEPTION_VECTORS   32U
 
 /**
- * @macroname `LEGACY_PIC_FIRST`
+ * @macroname LEGACY_PIC_FIRST
  *
  * @description
  * The first vector of the legacy PICs of the guest.
@@ -220,7 +227,7 @@
 #define LEGACY_PIC_FIRST    0x20U
 
 /**
- * @macroname `LEGACY_PIC_LAST`
+ * @macroname LEGACY_PIC_LAST
  *
  * @description
  * The last vector of the legacy PICs of the guest.
@@ -232,7 +239,7 @@
 // Registers saved by isr.S, then the CPU's interrupt frame.
 
 /**
- * @typename `hv_int_frame_t`
+ * @typename hv_int_frame_t
  *
  * @description
  * The registers saved by isr.S and the interrupt frame the CPU pushed, as
@@ -261,7 +268,7 @@ typedef struct {
 } hv_int_frame_t;
 
 /**
- * @typename `idt_gate_t`
+ * @typename idt_gate_t
  *
  * @description
  * A gate of the interrupt descriptor table (64-bit interrupt gate).
@@ -291,7 +298,7 @@ extern const uint8_t hv_isr_stubs[];
  */
 
 /**
- * @macroname `PORT_PIC_MASTER`
+ * @macroname PORT_PIC_MASTER
  *
  * @description
  * The first I/O port of the master PIC (2 ports).
@@ -299,7 +306,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_PIC_MASTER     0x20U
 
 /**
- * @macroname `PORT_PIC_SLAVE`
+ * @macroname PORT_PIC_SLAVE
  *
  * @description
  * The first I/O port of the slave PIC (2 ports).
@@ -307,7 +314,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_PIC_SLAVE      0xA0U
 
 /**
- * @macroname `PORT_PIT_FIRST`
+ * @macroname PORT_PIT_FIRST
  *
  * @description
  * The first I/O port of the PIT.
@@ -315,7 +322,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_PIT_FIRST      0x40U
 
 /**
- * @macroname `PORT_PIT_LAST`
+ * @macroname PORT_PIT_LAST
  *
  * @description
  * The last I/O port of the PIT.
@@ -323,7 +330,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_PIT_LAST       0x43U
 
 /**
- * @macroname `PORT_KBD_DATA`
+ * @macroname PORT_KBD_DATA
  *
  * @description
  * The I/O port of the data of the keyboard controller.
@@ -331,7 +338,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_KBD_DATA       0x60U
 
 /**
- * @macroname `PORT_PORT_B`
+ * @macroname PORT_PORT_B
  *
  * @description
  * The I/O port of the system control port B.
@@ -339,7 +346,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_PORT_B         0x61U
 
 /**
- * @macroname `PORT_KBD_STATUS`
+ * @macroname PORT_KBD_STATUS
  *
  * @description
  * The I/O port of the status and commands of the keyboard controller.
@@ -347,7 +354,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_KBD_STATUS     0x64U
 
 /**
- * @macroname `PORT_POST`
+ * @macroname PORT_POST
  *
  * @description
  * The I/O port of the POST codes.
@@ -355,7 +362,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_POST           0x80U
 
 /**
- * @macroname `PORT_DELAY`
+ * @macroname PORT_DELAY
  *
  * @description
  * The I/O port that guests write to for a short delay.
@@ -363,7 +370,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_DELAY          0xEDU
 
 /**
- * @macroname `PORT_PCI_FIRST`
+ * @macroname PORT_PCI_FIRST
  *
  * @description
  * The first I/O port of the PCI configuration mechanism.
@@ -371,7 +378,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_PCI_FIRST      0xCF8U
 
 /**
- * @macroname `PORT_PCI_LAST`
+ * @macroname PORT_PCI_LAST
  *
  * @description
  * The last I/O port of the PCI configuration mechanism.
@@ -379,7 +386,7 @@ extern const uint8_t hv_isr_stubs[];
 #define PORT_PCI_LAST       0xCFFU
 
 /**
- * @macroname `PORT_RESET_CONTROL`
+ * @macroname PORT_RESET_CONTROL
  *
  * @description
  * The I/O port of the reset control register.
@@ -389,7 +396,7 @@ extern const uint8_t hv_isr_stubs[];
 /** @} */
 
 /**
- * @macroname `UART_PORTS`
+ * @macroname UART_PORTS
  *
  * @description
  * The number of the I/O ports of a 16550 UART.
@@ -397,7 +404,7 @@ extern const uint8_t hv_isr_stubs[];
 #define UART_PORTS          8U
 
 /**
- * @macroname `KBD_CMD_RESET`
+ * @macroname KBD_CMD_RESET
  *
  * @description
  * The command of the keyboard controller that resets the CPU.
@@ -405,7 +412,7 @@ extern const uint8_t hv_isr_stubs[];
 #define KBD_CMD_RESET       0xFEU
 
 /**
- * @macroname `RESET_CONTROL_CPU`
+ * @macroname RESET_CONTROL_CPU
  *
  * @description
  * The bit of the reset control register that resets the CPU.
@@ -419,7 +426,7 @@ extern const uint8_t hv_isr_stubs[];
  */
 
 /**
- * @macroname `LAPIC_ID`
+ * @macroname LAPIC_ID
  *
  * @description
  * The offset of the ID register of the local APIC.
@@ -427,7 +434,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_ID            0x020U
 
 /**
- * @macroname `LAPIC_EOI`
+ * @macroname LAPIC_EOI
  *
  * @description
  * The offset of the end of interrupt register.
@@ -435,7 +442,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_EOI           0x0B0U
 
 /**
- * @macroname `LAPIC_SVR`
+ * @macroname LAPIC_SVR
  *
  * @description
  * The offset of the spurious interrupt vector register.
@@ -443,7 +450,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_SVR           0x0F0U
 
 /**
- * @macroname `LAPIC_ICR_LOW`
+ * @macroname LAPIC_ICR_LOW
  *
  * @description
  * The offset of the low half of the interrupt command register.
@@ -451,7 +458,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_ICR_LOW       0x300U
 
 /**
- * @macroname `LAPIC_ICR_HIGH`
+ * @macroname LAPIC_ICR_HIGH
  *
  * @description
  * The offset of the high half of the interrupt command register.
@@ -459,7 +466,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_ICR_HIGH      0x310U
 
 /**
- * @macroname `LAPIC_LVT_TIMER`
+ * @macroname LAPIC_LVT_TIMER
  *
  * @description
  * The offset of the local vector table entry of the timer.
@@ -467,7 +474,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_LVT_TIMER     0x320U
 
 /**
- * @macroname `LAPIC_LVT_LINT0`
+ * @macroname LAPIC_LVT_LINT0
  *
  * @description
  * The offset of the local vector table entry of LINT0.
@@ -475,7 +482,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_LVT_LINT0     0x350U
 
 /**
- * @macroname `LAPIC_LVT_LINT1`
+ * @macroname LAPIC_LVT_LINT1
  *
  * @description
  * The offset of the local vector table entry of LINT1.
@@ -483,7 +490,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_LVT_LINT1     0x360U
 
 /**
- * @macroname `LAPIC_LVT_ERROR`
+ * @macroname LAPIC_LVT_ERROR
  *
  * @description
  * The offset of the local vector table entry of the error.
@@ -491,7 +498,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_LVT_ERROR     0x370U
 
 /**
- * @macroname `LAPIC_TIMER_INIT`
+ * @macroname LAPIC_TIMER_INIT
  *
  * @description
  * The offset of the initial count register of the timer.
@@ -499,7 +506,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_TIMER_INIT    0x380U
 
 /**
- * @macroname `LAPIC_TIMER_CURRENT`
+ * @macroname LAPIC_TIMER_CURRENT
  *
  * @description
  * The offset of the current count register of the timer.
@@ -507,7 +514,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_TIMER_CURRENT 0x390U
 
 /**
- * @macroname `LAPIC_TIMER_DIVIDE`
+ * @macroname LAPIC_TIMER_DIVIDE
  *
  * @description
  * The offset of the divide configuration register of the timer.
@@ -523,7 +530,7 @@ extern const uint8_t hv_isr_stubs[];
  */
 
 /**
- * @macroname `LAPIC_SVR_ENABLE`
+ * @macroname LAPIC_SVR_ENABLE
  *
  * @description
  * The bit of the spurious interrupt vector register that enables the local
@@ -532,7 +539,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_SVR_ENABLE        ((uint32_t) 1U << 8)
 
 /**
- * @macroname `LAPIC_LVT_MASKED`
+ * @macroname LAPIC_LVT_MASKED
  *
  * @description
  * The bit of a local vector table entry that masks it.
@@ -540,7 +547,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_LVT_MASKED        ((uint32_t) 1U << 16)
 
 /**
- * @macroname `LAPIC_LVT_NMI`
+ * @macroname LAPIC_LVT_NMI
  *
  * @description
  * The delivery mode of a local vector table entry: NMI.
@@ -548,7 +555,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_LVT_NMI           ((uint32_t) 4U << 8)
 
 /**
- * @macroname `LAPIC_TIMER_PERIODIC`
+ * @macroname LAPIC_TIMER_PERIODIC
  *
  * @description
  * The bit of the local vector table entry of the timer that makes it periodic.
@@ -556,7 +563,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_TIMER_PERIODIC    ((uint32_t) 1U << 17)
 
 /**
- * @macroname `LAPIC_TIMER_DIVIDE_16`
+ * @macroname LAPIC_TIMER_DIVIDE_16
  *
  * @description
  * The value of the divide configuration register that divides by 16.
@@ -564,7 +571,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_TIMER_DIVIDE_16   0x3U
 
 /**
- * @macroname `LAPIC_ICR_PENDING`
+ * @macroname LAPIC_ICR_PENDING
  *
  * @description
  * The bit of the interrupt command register that is set while the interrupt is
@@ -573,7 +580,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_ICR_PENDING       ((uint32_t) 1U << 12)
 
 /**
- * @macroname `LAPIC_ICR_INIT`
+ * @macroname LAPIC_ICR_INIT
  *
  * @description
  * The value of the interrupt command register that sends an INIT (level,
@@ -582,7 +589,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LAPIC_ICR_INIT          0x00004500U
 
 /**
- * @macroname `LAPIC_ICR_STARTUP`
+ * @macroname LAPIC_ICR_STARTUP
  *
  * @description
  * The value of the interrupt command register that sends a startup IPI (level,
@@ -593,7 +600,7 @@ extern const uint8_t hv_isr_stubs[];
 /** @} */
 
 /**
- * @macroname `APIC_BASE_ADDR_MASK`
+ * @macroname APIC_BASE_ADDR_MASK
  *
  * @description
  * The mask of the base address in MSR_APIC_BASE.
@@ -601,7 +608,7 @@ extern const uint8_t hv_isr_stubs[];
 #define APIC_BASE_ADDR_MASK     0xFFFFF000UL
 
 /**
- * @macroname `MBI_FLAGS`
+ * @macroname MBI_FLAGS
  *
  * @description
  * The offset of the flags in the Multiboot information block.
@@ -609,7 +616,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_FLAGS           0U
 
 /**
- * @macroname `MBI_MEM_UPPER`
+ * @macroname MBI_MEM_UPPER
  *
  * @description
  * The offset of the size of the upper memory in the Multiboot information
@@ -618,7 +625,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_MEM_UPPER       8U
 
 /**
- * @macroname `MBI_FLAG_MEM`
+ * @macroname MBI_FLAG_MEM
  *
  * @description
  * The flag of the Multiboot information block: the memory sizes are valid.
@@ -626,7 +633,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_FLAG_MEM        ((uint32_t) 1U << 0)
 
 /**
- * @macroname `MBI_UPPER_MEM_START`
+ * @macroname MBI_UPPER_MEM_START
  *
  * @description
  * The start of the upper memory, in bytes (1 MiB).
@@ -634,7 +641,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_UPPER_MEM_START 0x100000UL
 
 /**
- * @macroname `APIC_IDS`
+ * @macroname APIC_IDS
  *
  * @description
  * The number of the local APIC IDs (the size of the table that maps them to
@@ -650,7 +657,7 @@ extern const uint8_t hv_isr_stubs[];
  */
 
 /**
- * @macroname `MBI_MEM_LOWER`
+ * @macroname MBI_MEM_LOWER
  *
  * @description
  * The offset of the size of the lower memory in the Multiboot information
@@ -659,7 +666,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_MEM_LOWER       4U
 
 /**
- * @macroname `MBI_MMAP_LENGTH`
+ * @macroname MBI_MMAP_LENGTH
  *
  * @description
  * The offset of the length of the memory map in the Multiboot information
@@ -668,7 +675,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_MMAP_LENGTH     44U
 
 /**
- * @macroname `MBI_MMAP_ADDR`
+ * @macroname MBI_MMAP_ADDR
  *
  * @description
  * The offset of the address of the memory map in the Multiboot information
@@ -677,7 +684,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_MMAP_ADDR       48U
 
 /**
- * @macroname `MBI_LOADER_NAME`
+ * @macroname MBI_LOADER_NAME
  *
  * @description
  * The offset of the address of the boot loader name in the Multiboot
@@ -686,7 +693,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_LOADER_NAME     64U
 
 /**
- * @macroname `MBI_FLAG_MMAP`
+ * @macroname MBI_FLAG_MMAP
  *
  * @description
  * The flag of the Multiboot information block: the memory map is valid.
@@ -694,7 +701,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_FLAG_MMAP       ((uint32_t) 1U << 6)
 
 /**
- * @macroname `MBI_FLAG_LOADER`
+ * @macroname MBI_FLAG_LOADER
  *
  * @description
  * The flag of the Multiboot information block: the boot loader name is valid.
@@ -702,7 +709,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_FLAG_LOADER     ((uint32_t) 1U << 9)
 
 /**
- * @macroname `MBI_MMAP_OFFSET`
+ * @macroname MBI_MMAP_OFFSET
  *
  * @description
  * The offset of the memory map from the start of the guest's Multiboot
@@ -711,7 +718,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_MMAP_OFFSET     0x100U
 
 /**
- * @macroname `MBI_NAME_OFFSET`
+ * @macroname MBI_NAME_OFFSET
  *
  * @description
  * The offset of the boot loader name from the start of the guest's Multiboot
@@ -720,7 +727,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MBI_NAME_OFFSET     0x200U
 
 /**
- * @macroname `MMAP_ENTRY_SIZE`
+ * @macroname MMAP_ENTRY_SIZE
  *
  * @description
  * The size of an entry of the memory map, in bytes.
@@ -728,7 +735,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MMAP_ENTRY_SIZE     24U
 
 /**
- * @macroname `MMAP_RAM`
+ * @macroname MMAP_RAM
  *
  * @description
  * The type of a memory map entry of available RAM.
@@ -736,7 +743,7 @@ extern const uint8_t hv_isr_stubs[];
 #define MMAP_RAM            1U
 
 /**
- * @macroname `LOW_MEMORY_END`
+ * @macroname LOW_MEMORY_END
  *
  * @description
  * The end of the lower memory of the guest, in bytes.
@@ -744,7 +751,7 @@ extern const uint8_t hv_isr_stubs[];
 #define LOW_MEMORY_END      0x9FC00U
 
 /**
- * @macroname `HIGH_MEMORY_START`
+ * @macroname HIGH_MEMORY_START
  *
  * @description
  * The start of the upper memory of the guest, in bytes.
@@ -760,7 +767,7 @@ extern const uint8_t hv_isr_stubs[];
  */
 
 /**
- * @macroname `NPT_ENTRIES`
+ * @macroname NPT_ENTRIES
  *
  * @description
  * The number of the entries of a nested page table.
@@ -768,7 +775,7 @@ extern const uint8_t hv_isr_stubs[];
 #define NPT_ENTRIES     512U
 
 /**
- * @macroname `NPT_PRESENT`
+ * @macroname NPT_PRESENT
  *
  * @description
  * The present bit of an entry.
@@ -776,7 +783,7 @@ extern const uint8_t hv_isr_stubs[];
 #define NPT_PRESENT     0x001UL
 
 /**
- * @macroname `NPT_WRITABLE`
+ * @macroname NPT_WRITABLE
  *
  * @description
  * The writable bit of an entry.
@@ -784,7 +791,7 @@ extern const uint8_t hv_isr_stubs[];
 #define NPT_WRITABLE    0x002UL
 
 /**
- * @macroname `NPT_USER`
+ * @macroname NPT_USER
  *
  * @description
  * The bit of an entry that makes the nested walks user accesses.
@@ -792,7 +799,7 @@ extern const uint8_t hv_isr_stubs[];
 #define NPT_USER        0x004UL
 
 /**
- * @macroname `NPT_LARGE`
+ * @macroname NPT_LARGE
  *
  * @description
  * The bit of an entry that makes it map a 2 MiB page.
@@ -800,7 +807,7 @@ extern const uint8_t hv_isr_stubs[];
 #define NPT_LARGE       0x080UL
 
 /**
- * @macroname `NPT_TABLE`
+ * @macroname NPT_TABLE
  *
  * @description
  * The bits of an entry that points to a lower table.
@@ -808,7 +815,7 @@ extern const uint8_t hv_isr_stubs[];
 #define NPT_TABLE       (NPT_PRESENT | NPT_WRITABLE | NPT_USER)
 
 /**
- * @macroname `NPT_PAGE`
+ * @macroname NPT_PAGE
  *
  * @description
  * The bits of an entry that maps a 2 MiB page.
@@ -818,7 +825,7 @@ extern const uint8_t hv_isr_stubs[];
 /** @} */
 
 /**
- * @typename `npt_tables_t`
+ * @typename npt_tables_t
  *
  * @description
  * The nested page tables of a VM: one table of each of the levels 4, 3 and 2
@@ -834,7 +841,7 @@ typedef struct {
 } npt_tables_t;
 
 /**
- * @macroname `PIC_MASTER`
+ * @macroname PIC_MASTER
  *
  * @description
  * The first I/O port of the master PIC.
@@ -842,7 +849,7 @@ typedef struct {
 #define PIC_MASTER          0x20U
 
 /**
- * @macroname `PIC_SLAVE`
+ * @macroname PIC_SLAVE
  *
  * @description
  * The first I/O port of the slave PIC.
@@ -856,7 +863,7 @@ typedef struct {
  */
 
 /**
- * @macroname `PIT_CHANNEL2`
+ * @macroname PIT_CHANNEL2
  *
  * @description
  * The I/O port of channel 2 of the PIT.
@@ -864,7 +871,7 @@ typedef struct {
 #define PIT_CHANNEL2        0x42U
 
 /**
- * @macroname `PIT_COMMAND`
+ * @macroname PIT_COMMAND
  *
  * @description
  * The I/O port of the command register of the PIT.
@@ -874,7 +881,7 @@ typedef struct {
 /** @} */
 
 /**
- * @macroname `CALIBRATION_TICKS`
+ * @macroname CALIBRATION_TICKS
  *
  * @description
  * The calibration time, in PIT ticks (at most 0xFFFF): 50 ms.
@@ -882,7 +889,7 @@ typedef struct {
 #define CALIBRATION_TICKS   (HV_PIT_HZ / 20U)
 
 /**
- * @macroname `LAPIC_TIMER_START`
+ * @macroname LAPIC_TIMER_START
  *
  * @description
  * The initial count of the one-shot local APIC timer that measures the
@@ -897,7 +904,7 @@ typedef struct {
  */
 
 /**
- * @macroname `AP_TRAMPOLINE`
+ * @macroname AP_TRAMPOLINE
  *
  * @description
  * The physical address the trampoline of the other CPUs is copied to.
@@ -905,7 +912,7 @@ typedef struct {
 #define AP_TRAMPOLINE       0x8000UL
 
 /**
- * @macroname `AP_SIPI_VECTOR`
+ * @macroname AP_SIPI_VECTOR
  *
  * @description
  * The vector of the startup IPI: the page number of the trampoline.
@@ -913,7 +920,7 @@ typedef struct {
 #define AP_SIPI_VECTOR      ((uint8_t) (AP_TRAMPOLINE >> 12))
 
 /**
- * @macroname `AP_STACK_SIZE`
+ * @macroname AP_STACK_SIZE
  *
  * @description
  * The size of the stack of each other CPU, in bytes.
@@ -921,7 +928,7 @@ typedef struct {
 #define AP_STACK_SIZE       0x4000U
 
 /**
- * @macroname `AP_START_TIMEOUT_US`
+ * @macroname AP_START_TIMEOUT_US
  *
  * @description
  * The time to wait for another CPU to start, in microseconds.
@@ -942,7 +949,7 @@ extern volatile uint32_t hv_ap_cpu_index;
  */
 
 /**
- * @macroname `UART_THR`
+ * @macroname UART_THR
  *
  * @description
  * The offset of the transmit holding register of a UART (DLAB = 0).
@@ -950,7 +957,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_THR    0U
 
 /**
- * @macroname `UART_IER`
+ * @macroname UART_IER
  *
  * @description
  * The offset of the interrupt enable register of a UART (DLAB = 0).
@@ -958,7 +965,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_IER    1U
 
 /**
- * @macroname `UART_DLL`
+ * @macroname UART_DLL
  *
  * @description
  * The offset of the low byte of the divisor latch of a UART (DLAB = 1).
@@ -966,7 +973,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_DLL    0U
 
 /**
- * @macroname `UART_DLM`
+ * @macroname UART_DLM
  *
  * @description
  * The offset of the high byte of the divisor latch of a UART (DLAB = 1).
@@ -974,7 +981,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_DLM    1U
 
 /**
- * @macroname `UART_FCR`
+ * @macroname UART_FCR
  *
  * @description
  * The offset of the FIFO control register of a UART.
@@ -982,7 +989,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_FCR    2U
 
 /**
- * @macroname `UART_LCR`
+ * @macroname UART_LCR
  *
  * @description
  * The offset of the line control register of a UART.
@@ -990,7 +997,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_LCR    3U
 
 /**
- * @macroname `UART_MCR`
+ * @macroname UART_MCR
  *
  * @description
  * The offset of the modem control register of a UART.
@@ -998,7 +1005,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_MCR    4U
 
 /**
- * @macroname `UART_LSR`
+ * @macroname UART_LSR
  *
  * @description
  * The offset of the line status register of a UART.
@@ -1008,7 +1015,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 /** @} */
 
 /**
- * @macroname `UART_LSR_THRE`
+ * @macroname UART_LSR_THRE
  *
  * @description
  * The bit of the line status register: the transmit holding register is empty.
@@ -1016,7 +1023,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define UART_LSR_THRE   0x20U
 
 /**
- * @macroname `PIC_CASCADE_IRQ`
+ * @macroname PIC_CASCADE_IRQ
  *
  * @description
  * The IRQ of the master PIC that the slave PIC is connected to.
@@ -1024,7 +1031,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIC_CASCADE_IRQ     2U
 
 /**
- * @macroname `PIC_IRQS`
+ * @macroname PIC_IRQS
  *
  * @description
  * The number of the IRQs of a PIC.
@@ -1038,7 +1045,7 @@ extern volatile uint32_t hv_ap_cpu_index;
  */
 
 /**
- * @macroname `ICW1_INIT`
+ * @macroname ICW1_INIT
  *
  * @description
  * The bit of ICW1 that starts the initialization.
@@ -1046,7 +1053,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define ICW1_INIT           0x10U
 
 /**
- * @macroname `ICW1_ICW4`
+ * @macroname ICW1_ICW4
  *
  * @description
  * The bit of ICW1: ICW4 is needed.
@@ -1054,7 +1061,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define ICW1_ICW4           0x01U
 
 /**
- * @macroname `ICW1_SINGLE`
+ * @macroname ICW1_SINGLE
  *
  * @description
  * The bit of ICW1: a single PIC, so no ICW3.
@@ -1062,7 +1069,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define ICW1_SINGLE         0x02U
 
 /**
- * @macroname `ICW4_AUTO_EOI`
+ * @macroname ICW4_AUTO_EOI
  *
  * @description
  * The bit of ICW4: the end of interrupt is automatic.
@@ -1070,7 +1077,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define ICW4_AUTO_EOI       0x02U
 
 /**
- * @macroname `OCW3_SELECT`
+ * @macroname OCW3_SELECT
  *
  * @description
  * The bits of OCW3 that identify it (bit 3 set, bit 4 clear).
@@ -1078,7 +1085,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define OCW3_SELECT         0x08U
 
 /**
- * @macroname `OCW3_MASK`
+ * @macroname OCW3_MASK
  *
  * @description
  * The mask of the bits that identify OCW3.
@@ -1086,7 +1093,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define OCW3_MASK           0x18U
 
 /**
- * @macroname `OCW3_READ_REGISTER`
+ * @macroname OCW3_READ_REGISTER
  *
  * @description
  * The bit of OCW3 that makes the next read return a register.
@@ -1094,7 +1101,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define OCW3_READ_REGISTER  0x02U
 
 /**
- * @macroname `OCW3_READ_ISR`
+ * @macroname OCW3_READ_ISR
  *
  * @description
  * The bit of OCW3 that selects the ISR to read (otherwise the IRR).
@@ -1102,7 +1109,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define OCW3_READ_ISR       0x01U
 
 /**
- * @macroname `OCW2_EOI`
+ * @macroname OCW2_EOI
  *
  * @description
  * The bit of OCW2 for an end of interrupt.
@@ -1110,7 +1117,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define OCW2_EOI            0x20U
 
 /**
- * @macroname `OCW2_SPECIFIC`
+ * @macroname OCW2_SPECIFIC
  *
  * @description
  * The bit of OCW2 for a specific end of interrupt.
@@ -1118,7 +1125,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define OCW2_SPECIFIC       0x40U
 
 /**
- * @macroname `OCW2_EOI_MASK`
+ * @macroname OCW2_EOI_MASK
  *
  * @description
  * The mask of the command bits of OCW2.
@@ -1126,7 +1133,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define OCW2_EOI_MASK       0xE0U
 
 /**
- * @macroname `OCW2_LEVEL`
+ * @macroname OCW2_LEVEL
  *
  * @description
  * The mask of the IRQ level of OCW2.
@@ -1142,7 +1149,7 @@ extern volatile uint32_t hv_ap_cpu_index;
  */
 
 /**
- * @macroname `STEP_NONE`
+ * @macroname STEP_NONE
  *
  * @description
  * No initialization word is expected.
@@ -1150,7 +1157,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define STEP_NONE           0U
 
 /**
- * @macroname `STEP_ICW2`
+ * @macroname STEP_ICW2
  *
  * @description
  * The next initialization word to be written is ICW2.
@@ -1158,7 +1165,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define STEP_ICW2           1U
 
 /**
- * @macroname `STEP_ICW3`
+ * @macroname STEP_ICW3
  *
  * @description
  * The next initialization word to be written is ICW3.
@@ -1166,7 +1173,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define STEP_ICW3           2U
 
 /**
- * @macroname `STEP_ICW4`
+ * @macroname STEP_ICW4
  *
  * @description
  * The next initialization word to be written is ICW4.
@@ -1176,7 +1183,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 /** @} */
 
 /**
- * @macroname `PIT_CHANNEL0`
+ * @macroname PIT_CHANNEL0
  *
  * @description
  * The I/O port of channel 0 of the PIT.
@@ -1190,7 +1197,7 @@ extern volatile uint32_t hv_ap_cpu_index;
  */
 
 /**
- * @macroname `PIT_CHANNELS`
+ * @macroname PIT_CHANNELS
  *
  * @description
  * The number of the channels of the PIT.
@@ -1198,7 +1205,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_CHANNELS        3U
 
 /**
- * @macroname `PIT_READ_BACK`
+ * @macroname PIT_READ_BACK
  *
  * @description
  * The value of the channel field of a command that is a read-back command.
@@ -1206,7 +1213,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_READ_BACK       3U
 
 /**
- * @macroname `PIT_ACCESS_LATCH`
+ * @macroname PIT_ACCESS_LATCH
  *
  * @description
  * The access mode of a counter latch command.
@@ -1214,7 +1221,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_ACCESS_LATCH    0U
 
 /**
- * @macroname `PIT_ACCESS_LSB`
+ * @macroname PIT_ACCESS_LSB
  *
  * @description
  * The access mode: the low byte.
@@ -1222,7 +1229,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_ACCESS_LSB      1U
 
 /**
- * @macroname `PIT_ACCESS_MSB`
+ * @macroname PIT_ACCESS_MSB
  *
  * @description
  * The access mode: the high byte.
@@ -1230,7 +1237,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_ACCESS_MSB      2U
 
 /**
- * @macroname `PIT_ACCESS_WORD`
+ * @macroname PIT_ACCESS_WORD
  *
  * @description
  * The access mode: the low byte, then the high byte.
@@ -1238,7 +1245,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_ACCESS_WORD     3U
 
 /**
- * @macroname `PIT_MAX_COUNT`
+ * @macroname PIT_MAX_COUNT
  *
  * @description
  * The count that a reload value of 0 means.
@@ -1246,7 +1253,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_MAX_COUNT       0x10000U
 
 /**
- * @macroname `READ_BACK_NO_COUNT`
+ * @macroname READ_BACK_NO_COUNT
  *
  * @description
  * The bit of a read-back command: do not latch the count.
@@ -1256,7 +1263,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 /** @} */
 
 /**
- * @macroname `PORT_B_REFRESH`
+ * @macroname PORT_B_REFRESH
  *
  * @description
  * The bit of port B that toggles with the refresh request.
@@ -1264,7 +1271,7 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PORT_B_REFRESH      0x10U
 
 /**
- * @macroname `REFRESH_PIT_TICKS`
+ * @macroname REFRESH_PIT_TICKS
  *
  * @description
  * The period of the toggling of the refresh request, in PIT ticks (about 15
@@ -1273,14 +1280,14 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define REFRESH_PIT_TICKS   18U
 
 /**
- * @macroname `LAPIC_MAX_COUNT`
+ * @macroname LAPIC_MAX_COUNT
  *
  * @description
  * The largest count of the local APIC timer.
  */
 #define LAPIC_MAX_COUNT     0xFFFFFFFFUL
 
-/** \cond */
+/** @prototypes */
 /* Called from the assembly code of the entry points. */
 void hv_main(uint32_t mbi);
 void hv_ap_main(uint32_t index);
@@ -1347,6 +1354,6 @@ bool vpit_timer_running(const vpit_t *pit);
 // vuart.c
 void vuart_access(uint16_t host_base, uint16_t offset, uint32_t size,
                   bool is_in, uint32_t *value);
-/** \endcond */
+/** @endprototypes */
 
 #endif // HV_ARCH_INTERNAL_H

@@ -31,6 +31,11 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -46,15 +51,15 @@
 #ifdef POK_NEEDS_DEBUG
 
 /**
- * @funcname `strlen`
+ * @funcname strlen
  *
  * @description
  * Returns the length of a string (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `str` | `const char *` | [in] The string. |
+ * @table
+ * @row{str, const char *, [in] The string.}
+ * @endtable
  *
  * @return The number of characters before the NUL.
  *
@@ -62,30 +67,26 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_STRLEN_STRLEN_01}: `strlen()` shall give the number of
+ * - @hlrid{HLRQ_STRLEN_STRLEN_01}: @p strlen() shall give the number of
  *   characters of a string before its NUL.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRLEN_STRLEN_01}
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRLEN_STRLEN_01}
  *
  * @llr
- * - \llrid{LLRQ_STRLEN_STRLEN_01}: `strlen()` shall count the characters from
- *   the first one until the first `'\0'` and return the count.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRLEN_STRLEN_01}
+ * - @llrid{LLRQ_STRLEN_STRLEN_01}: @p strlen() shall count the characters from
+ *   the first one until the first @p{'\0'} and return the count.
+ *   @traced_from{HLRQ_STRLEN_STRLEN_01}
  *
  * @design
- * 1. Set `i` to `0U`. \llrref{LLRQ_STRLEN_STRLEN_01}
- * 2. While `str[i]` is not equal to `'\0'`: \llrref{LLRQ_STRLEN_STRLEN_01}
- *    1. Increment `i`.
- * 3. Return `i`. \llrref{LLRQ_STRLEN_STRLEN_01}
+ * 1. Set @p i to @p{0U}. @llrref{LLRQ_STRLEN_STRLEN_01}
+ * 2. While @p{str[i]} is not equal to @p{'\0'}: @llrref{LLRQ_STRLEN_STRLEN_01}
+ *    1. Increment @p i.
+ * 3. Return @p i. @llrref{LLRQ_STRLEN_STRLEN_01}
  *
  * @calls
  * None.
@@ -105,16 +106,16 @@ size_t strlen (const char* str)
 // TODO: move into own file?
 
 /**
- * @funcname `strnlen`
+ * @funcname strnlen
  *
  * @description
  * Returns the length of a string, at most a maximum (POSIX).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `str` | `const char *` | [in] The string. |
- * | `n` | `size_t` | [in] The maximum. |
+ * @table
+ * @row{str, const char *, [in] The string.}
+ * @row{n, size_t, [in] The maximum.}
+ * @endtable
  *
  * @return The number of characters before the NUL, or n.
  *
@@ -122,32 +123,28 @@ size_t strlen (const char* str)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_STRLEN_STRNLEN_01}: `strnlen()` shall give the number of
- *   characters of a string before its NUL, at most a maximum `n`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRLEN_STRNLEN_01}
+ * - @hlrid{HLRQ_STRLEN_STRNLEN_01}: @p strnlen() shall give the number of
+ *   characters of a string before its NUL, at most a maximum @p n.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRLEN_STRNLEN_01}
  *
  * @llr
- * - \llrid{LLRQ_STRLEN_STRNLEN_01}: `strnlen()` shall count the characters
- *   until the first `'\0'` or until the count reaches `n`, and return the
+ * - @llrid{LLRQ_STRLEN_STRNLEN_01}: @p strnlen() shall count the characters
+ *   until the first @p{'\0'} or until the count reaches @p n, and return the
  *   count.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRLEN_STRNLEN_01}
+ *   @traced_from{HLRQ_STRLEN_STRNLEN_01}
  *
  * @design
- * 1. Set `i` to `0U`. \llrref{LLRQ_STRLEN_STRNLEN_01}
- * 2. While `i` is less than `n` and `str[i]` is not equal to `'\0'`:
- *    \llrref{LLRQ_STRLEN_STRNLEN_01}
- *    1. Increment `i`.
- * 3. Return `i`. \llrref{LLRQ_STRLEN_STRNLEN_01}
+ * 1. Set @p i to @p{0U}. @llrref{LLRQ_STRLEN_STRNLEN_01}
+ * 2. While @p i is less than @p n and @p{str[i]} is not equal to @p{'\0'}:
+ *    @llrref{LLRQ_STRLEN_STRNLEN_01}
+ *    1. Increment @p i.
+ * 3. Return @p i. @llrref{LLRQ_STRLEN_STRNLEN_01}
  *
  * @calls
  * None.
@@ -167,18 +164,18 @@ size_t strnlen (const char* str, size_t n)
 // TODO: move into own file?
 
 /**
- * @funcname `strncpy`
+ * @funcname strncpy
  *
  * @description
  * Copies a string into a buffer of n bytes, filling the rest with NUL
  * characters (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `char *` | [out] The buffer. |
- * | `src` | `const char *` | [in] The string. |
- * | `n` | `size_t` | [in] The size of the buffer. |
+ * @table
+ * @row{dest, char *, [out] The buffer.}
+ * @row{src, const char *, [in] The string.}
+ * @row{n, size_t, [in] The size of the buffer.}
+ * @endtable
  *
  * @return dest.
  *
@@ -186,37 +183,33 @@ size_t strnlen (const char* str, size_t n)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_STRLEN_STRNCPY_01}: `strncpy()` shall copy a string into a
- *   buffer of `n` bytes, without its NUL if it does not fit, fill the rest of
+ * - @hlrid{HLRQ_STRLEN_STRNCPY_01}: @p strncpy() shall copy a string into a
+ *   buffer of @p n bytes, without its NUL if it does not fit, fill the rest of
  *   the buffer with NUL characters, and give the buffer.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRLEN_STRNCPY_01}
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRLEN_STRNCPY_01}
  *
  * @llr
- * - \llrid{LLRQ_STRLEN_STRNCPY_01}: `strncpy()` shall copy the characters of
- *   `src` until its `'\0'` or `n` characters, then write `'\0'` to the
- *   remaining bytes of the `n`, and return `dest`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRLEN_STRNCPY_01}
+ * - @llrid{LLRQ_STRLEN_STRNCPY_01}: @p strncpy() shall copy the characters of
+ *   @p src until its @p{'\0'} or @p n characters, then write @p{'\0'} to the
+ *   remaining bytes of the @p n, and return @p dest.
+ *   @traced_from{HLRQ_STRLEN_STRNCPY_01}
  *
  * @design
- * 1. Set `i` to `0U`. \llrref{LLRQ_STRLEN_STRNCPY_01}
- * 2. While `i` is less than `n` and `src[i]` is not equal to `'\0'`:
- *    \llrref{LLRQ_STRLEN_STRNCPY_01}
- *    1. Set `dest[i]` to `src[i]`.
- *    2. Increment `i`.
- * 3. While `i` is less than `n`: \llrref{LLRQ_STRLEN_STRNCPY_01}
- *    1. Set `dest[i]` to `'\0'`.
- *    2. Increment `i`.
- * 4. Return `dest`. \llrref{LLRQ_STRLEN_STRNCPY_01}
+ * 1. Set @p i to @p{0U}. @llrref{LLRQ_STRLEN_STRNCPY_01}
+ * 2. While @p i is less than @p n and @p{src[i]} is not equal to @p{'\0'}:
+ *    @llrref{LLRQ_STRLEN_STRNCPY_01}
+ *    1. Set @p{dest[i]} to @p{src[i]}.
+ *    2. Increment @p i.
+ * 3. While @p i is less than @p{n}: @llrref{LLRQ_STRLEN_STRNCPY_01}
+ *    1. Set @p{dest[i]} to @p{'\0'}.
+ *    2. Increment @p i.
+ * 4. Return @p dest. @llrref{LLRQ_STRLEN_STRNCPY_01}
  *
  * @calls
  * None.

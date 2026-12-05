@@ -44,6 +44,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-18: pok_thread_emit_os_error() is
  * declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_CORE_ERROR_ARINC_H
@@ -62,7 +69,7 @@
 #include <uapi/error_arinc_types.h>
 
 /**
- * @macroname `POK_ERROR_MAX_MSG_SIZE`
+ * @macroname POK_ERROR_MAX_MSG_SIZE
  *
  * @description
  * The maximum size of the message of an error (RAISE_APPLICATION_ERROR,
@@ -72,7 +79,7 @@
 
 
 /**
- * @typename `pok_thread_error_info_t`
+ * @typename pok_thread_error_info_t
  *
  * @description
  * Information about thread-level error.
@@ -86,7 +93,7 @@ typedef struct {
 }pok_thread_error_info_t;
 
 /**
- * @typename `pok_thread_error_map_t`
+ * @typename pok_thread_error_map_t
  *
  * @description
  * Mapping of errors in POK_SYSTEM_STATE_USER state into thread-level errors.
@@ -104,7 +111,7 @@ typedef struct
  *
  * It's created in stopped state.
  */
-/** \cond */
+/** @prototypes */
 pok_ret_e   pok_error_thread_create (uint32_t stack_size, void* JET_USER entry);
 
 /*
@@ -176,12 +183,12 @@ void error_check_after_handler(void);
  */
 void error_ignore_sync(void);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif
 
 /**
- * @typename `pok_error_action_t`
+ * @typename pok_error_action_t
  *
  * @description
  * The action taken for a partition-level error (POK_ERROR_ACTION_*).
@@ -195,7 +202,7 @@ typedef uint8_t pok_error_action_t;
  */
 
 /**
- * @macroname `POK_ERROR_ACTION_IGNORE`
+ * @macroname POK_ERROR_ACTION_IGNORE
  *
  * @description
  * Ignore the error.
@@ -203,7 +210,7 @@ typedef uint8_t pok_error_action_t;
 #define POK_ERROR_ACTION_IGNORE 1U
 
 /**
- * @macroname `POK_ERROR_ACTION_IDLE`
+ * @macroname POK_ERROR_ACTION_IDLE
  *
  * @description
  * Stop the partition (IDLE mode).
@@ -211,7 +218,7 @@ typedef uint8_t pok_error_action_t;
 #define POK_ERROR_ACTION_IDLE 2U
 
 /**
- * @macroname `POK_ERROR_ACTION_COLD_START`
+ * @macroname POK_ERROR_ACTION_COLD_START
  *
  * @description
  * Restart the partition (cold start).
@@ -219,7 +226,7 @@ typedef uint8_t pok_error_action_t;
 #define POK_ERROR_ACTION_COLD_START 3U
 
 /**
- * @macroname `POK_ERROR_ACTION_WARM_START`
+ * @macroname POK_ERROR_ACTION_WARM_START
  *
  * @description
  * Restart the partition (warm start).
@@ -230,7 +237,7 @@ typedef uint8_t pok_error_action_t;
 
 
 /**
- * @typename `pok_error_hm_part_t`
+ * @typename pok_error_hm_part_t
  *
  * @description
  * Table of actions for partition-level errors.
@@ -251,7 +258,7 @@ typedef struct {
  * 
  * Callback for `pok_partition_operations.process_partition_error`.
  */
-/** \cond */
+/** @prototypes */
 void pok_partition_arinc_process_error(
     pok_system_state_t partition_state,
     pok_error_id_t error_id,
@@ -286,10 +293,10 @@ void pok_thread_emit_deadline_oor(pok_thread_t* thread);
  */
 void pok_thread_emit_os_error(pok_thread_t* thread);
 
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `ERROR_THREAD_PRIORITY`
+ * @macroname ERROR_THREAD_PRIORITY
  *
  * @description
  * The priority of the error handler process of a partition: above that of any

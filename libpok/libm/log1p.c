@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -125,120 +130,120 @@ Lp7 = 1.479819860511658591e-01;  /* 3FC2F112 DF3E5244 */
 static const double zero = 0.0;
 
 /**
- * @funcname `log1p`
+ * @funcname log1p
  *
  * @description
  * Computes log(1 + x), accurate near 0 (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `Lp1` | `const double` | A constant of the algorithm |
- * | `Lp2` | `const double` | A constant of the algorithm |
- * | `Lp3` | `const double` | A constant of the algorithm |
- * | `Lp4` | `const double` | A constant of the algorithm |
- * | `Lp5` | `const double` | A constant of the algorithm |
- * | `Lp6` | `const double` | A constant of the algorithm |
- * | `Lp7` | `const double` | A constant of the algorithm |
- * | `ln2_hi` | `const double` | A constant of the algorithm |
- * | `ln2_lo` | `const double` | A constant of the algorithm |
- * | `two54` | `const double` | A constant of the algorithm |
- * | `zero` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{Lp1, const double, A constant of the algorithm}
+ * @row{Lp2, const double, A constant of the algorithm}
+ * @row{Lp3, const double, A constant of the algorithm}
+ * @row{Lp4, const double, A constant of the algorithm}
+ * @row{Lp5, const double, A constant of the algorithm}
+ * @row{Lp6, const double, A constant of the algorithm}
+ * @row{Lp7, const double, A constant of the algorithm}
+ * @row{ln2_hi, const double, A constant of the algorithm}
+ * @row{ln2_lo, const double, A constant of the algorithm}
+ * @row{two54, const double, A constant of the algorithm}
+ * @row{zero, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `R` | `double` | A temporary of the computation |
- * | `ax` | `int32_t` | The high word of x without the sign bit |
- * | `c` | `double` | A temporary of the computation |
- * | `f` | `double` | A temporary of the computation |
- * | `hfsq` | `double` | A temporary of the computation |
- * | `hu` | `int32_t` | The high word of u |
- * | `hx` | `int32_t` | The high word of x |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `s` | `double` | A temporary of the computation |
- * | `u` | `double` | A temporary of the computation |
- * | `z` | `double` | A temporary of the computation |
+ * @table
+ * @row{R, double, A temporary of the computation}
+ * @row{ax, int32_t, The high word of x without the sign bit}
+ * @row{c, double, A temporary of the computation}
+ * @row{f, double, A temporary of the computation}
+ * @row{hfsq, double, A temporary of the computation}
+ * @row{hu, int32_t, The high word of u}
+ * @row{hx, int32_t, The high word of x}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{s, double, A temporary of the computation}
+ * @row{u, double, A temporary of the computation}
+ * @row{z, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `f` to `c = 0`.
- * 2. Set `hu` to `0`.
- * 3. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 4. Set `ax` to `hx&0x7fffffff`.
- * 5. Set `k` to `1`.
- * 6. If `hx` is less than `0x3FDA827A`:
- *    1. If `ax` is greater than or equal to `0x3ff00000`:
- *       1. If `x` is equal to `-1.0`:
- *          1. Return `-two54/zero`.
+ * 1. Set @p f to @p{c = 0}.
+ * 2. Set @p hu to @p 0.
+ * 3. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 4. Set @p ax to @p{hx&0x7fffffff}.
+ * 5. Set @p k to @p 1.
+ * 6. If @p hx is less than @p{0x3FDA827A}:
+ *    1. If @p ax is greater than or equal to @p{0x3ff00000}:
+ *       1. If @p x is equal to @p{-1.0}:
+ *          1. Return @p{-two54/zero}.
  *       2. Otherwise:
- *          1. Return `(x-x)/(x-x)`.
- *    2. If `ax` is less than `0x3e200000`:
- *       1. If `two54+x` is greater than `zero` and `ax` is less than
- *          `0x3c900000`:
- *          1. Return `x`.
+ *          1. Return @p{(x-x)/(x-x)}.
+ *    2. If @p ax is less than @p{0x3e200000}:
+ *       1. If @p{two54+x} is greater than @p zero and @p ax is less than
+ *          @p{0x3c900000}:
+ *          1. Return @p x.
  *       2. Otherwise:
- *          1. Return `x - x*x*0.5`.
- *    3. If `hx` is greater than `0` or `hx` is less than or equal to
- *       `((int32_t)0xbfd2bec3)`:
- *       1. Set `k` to `0`.
- *       2. Set `f` to `x`.
- *       3. Set `hu` to `1`.
- * 7. If `hx` is greater than or equal to `0x7ff00000`:
- *    1. Return `x+x`.
- * 8. If `k` is not equal to `0`:
- *    1. If `hx` is less than `0x43400000`:
- *       1. Set `u` to `1.0+x`.
- *       2. Use the macro `GET_HIGH_WORD()` with the arguments `hu` and `u`.
- *       3. Set `k` to `(hu>>20)-1023`.
- *       4. Set `c` to `1.0-(u-x)` if `k` is greater than `0`, otherwise
- *          `x-(u-1.0)`.
- *       5. Divide `c` by `u`.
+ *          1. Return @p{x - x*x*0.5}.
+ *    3. If @p hx is greater than @p 0 or @p hx is less than or equal to
+ *       @p{((int32_t)0xbfd2bec3)}:
+ *       1. Set @p k to @p 0.
+ *       2. Set @p f to @p x.
+ *       3. Set @p hu to @p 1.
+ * 7. If @p hx is greater than or equal to @p{0x7ff00000}:
+ *    1. Return @p{x+x}.
+ * 8. If @p k is not equal to @p 0:
+ *    1. If @p hx is less than @p{0x43400000}:
+ *       1. Set @p u to @p{1.0+x}.
+ *       2. Use the macro @p GET_HIGH_WORD() with the arguments @p hu and @p u.
+ *       3. Set @p k to @p{(hu>>20)-1023}.
+ *       4. Set @p c to @p{1.0-(u-x)} if @p k is greater than @p 0, otherwise
+ *          @p{x-(u-1.0)}.
+ *       5. Divide @p c by @p u.
  *    2. Otherwise:
- *       1. Set `u` to `x`.
- *       2. Use the macro `GET_HIGH_WORD()` with the arguments `hu` and `u`.
- *       3. Set `k` to `(hu>>20)-1023`.
- *       4. Set `c` to `0`.
- *    3. Keep only the bits `0x000fffff` of `hu`.
- *    4. If `hu` is less than `0x6a09e`:
- *       1. Use the macro `SET_HIGH_WORD()` with the arguments `u` and
- *          `hu|0x3ff00000`.
+ *       1. Set @p u to @p x.
+ *       2. Use the macro @p GET_HIGH_WORD() with the arguments @p hu and @p u.
+ *       3. Set @p k to @p{(hu>>20)-1023}.
+ *       4. Set @p c to @p 0.
+ *    3. Keep only the bits @p{0x000fffff} of @p hu.
+ *    4. If @p hu is less than @p{0x6a09e}:
+ *       1. Use the macro @p SET_HIGH_WORD() with the arguments @p u and
+ *          @p{hu|0x3ff00000}.
  *    5. Otherwise:
- *       1. Add `1` to `k`.
- *       2. Use the macro `SET_HIGH_WORD()` with the arguments `u` and
- *          `hu|0x3fe00000`.
- *       3. Set `hu` to `(0x00100000-hu)>>2`.
- *    6. Set `f` to `u-1.0`.
- * 9. Set `hfsq` to `0.5*f*f`.
- * 10. If `hu` is equal to `0`:
- *     1. If `f` is equal to `zero`:
- *        1. If `k` is equal to `0`:
- *           1. Return `zero`.
+ *       1. Add @p 1 to @p k.
+ *       2. Use the macro @p SET_HIGH_WORD() with the arguments @p u and
+ *          @p{hu|0x3fe00000}.
+ *       3. Set @p hu to @p{(0x00100000-hu)>>2}.
+ *    6. Set @p f to @p{u-1.0}.
+ * 9. Set @p hfsq to @p{0.5*f*f}.
+ * 10. If @p hu is equal to @p 0:
+ *     1. If @p f is equal to @p{zero}:
+ *        1. If @p k is equal to @p 0:
+ *           1. Return @p zero.
  *        2. Otherwise:
- *           1. Add `k*ln2_lo` to `c`.
- *           2. Return `k*ln2_hi+c`.
- *     2. Set `R` to `hfsq*(1.0-0.66666666666666666*f)`.
- *     3. If `k` is equal to `0`:
- *        1. Return `f-R`.
+ *           1. Add @p{k*ln2_lo} to @p c.
+ *           2. Return @p{k*ln2_hi+c}.
+ *     2. Set @p R to @p{hfsq*(1.0-0.66666666666666666*f)}.
+ *     3. If @p k is equal to @p 0:
+ *        1. Return @p{f-R}.
  *     4. Otherwise:
- *        1. Return `k*ln2_hi-((R-(k*ln2_lo+c))-f)`.
- * 11. Set `s` to `f/(2.0+f)`.
- * 12. Set `z` to `s*s`.
- * 13. Set `R` to `z*(Lp1+z*(Lp2+z*(Lp3+z*(Lp4+z*(Lp5+z*(Lp6+z*Lp7))))))`.
- * 14. If `k` is equal to `0`:
- *     1. Return `f-(hfsq-s*(hfsq+R))`.
+ *        1. Return @p{k*ln2_hi-((R-(k*ln2_lo+c))-f)}.
+ * 11. Set @p s to @p{f/(2.0+f)}.
+ * 12. Set @p z to @p{s*s}.
+ * 13. Set @p R to @p{z*(Lp1+z*(Lp2+z*(Lp3+z*(Lp4+z*(Lp5+z*(Lp6+z*Lp7))))))}.
+ * 14. If @p k is equal to @p 0:
+ *     1. Return @p{f-(hfsq-s*(hfsq+R))}.
  * 15. Otherwise:
- *     1. Return `k*ln2_hi-((hfsq-(s*(hfsq+R)+(k*ln2_lo+c)))-f)`.
+ *     1. Return @p{k*ln2_hi-((hfsq-(s*(hfsq+R)+(k*ln2_lo+c)))-f)}.
  *
  * @calls
  * None.

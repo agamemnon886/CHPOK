@@ -18,13 +18,19 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the types are typedefs without a
  * tag, used by their typedef names, and are documented with their macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef STATE_STRUCTS_H
 #define STATE_STRUCTS_H
 
 /**
- * @typename `udp_ip_pair_t`
+ * @typename udp_ip_pair_t
  *
  * @description
  * A destination of the ROUTER component: an IPv4 address and a UDP port.

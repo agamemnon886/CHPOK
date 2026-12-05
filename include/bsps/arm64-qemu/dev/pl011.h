@@ -23,6 +23,12 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -49,7 +55,7 @@
  */
 
 /**
- * @macroname `PL011_DR`
+ * @macroname PL011_DR
  *
  * @description
  * The offset of the data register of a PL011.
@@ -57,7 +63,7 @@
 #define PL011_DR            0x000U
 
 /**
- * @macroname `PL011_FR`
+ * @macroname PL011_FR
  *
  * @description
  * The offset of the flag register of a PL011.
@@ -65,7 +71,7 @@
 #define PL011_FR            0x018U
 
 /**
- * @macroname `PL011_FR_RXFE`
+ * @macroname PL011_FR_RXFE
  *
  * @description
  * The bit of the flag register: the receive FIFO is empty.
@@ -73,7 +79,7 @@
 #define PL011_FR_RXFE       (1U << 4)
 
 /**
- * @macroname `PL011_FR_TXFF`
+ * @macroname PL011_FR_TXFF
  *
  * @description
  * The bit of the flag register: the transmit FIFO is full.
@@ -81,7 +87,7 @@
 #define PL011_FR_TXFF       (1U << 5)
 
 /**
- * @macroname `PL011_FR_TXFE`
+ * @macroname PL011_FR_TXFE
  *
  * @description
  * The bit of the flag register: the transmit FIFO is empty.

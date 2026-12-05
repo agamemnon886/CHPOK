@@ -53,6 +53,11 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -97,16 +102,16 @@ static uint64_t tsc_stopped_at;
 #endif /* POK_NEEDS_GDB */
 
 /**
- * @funcname `ja_bsp_process_timer`
+ * @funcname ja_bsp_process_timer
  *
  * @description
  * The handler of the PIT interrupt (IRQ 0): acknowledges it and lets the
  * kernel count the tick.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in] The interrupted context (not used). |
+ * @table
+ * @row{frame, interrupt_frame *, [in] The interrupted context (not used).}
+ * @endtable
  *
  * @globals
  * None.
@@ -115,29 +120,24 @@ static uint64_t tsc_stopped_at;
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_JA_BSP_PROCESS_TIMER_01}: `ja_bsp_process_timer()` shall
+ * - @hlrid{HLRQ_PIT_JA_BSP_PROCESS_TIMER_01}: @p ja_bsp_process_timer() shall
  *   acknowledge the interrupt of the timer and let the kernel count the tick.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *   - \srqref{SRQ_JET_INT_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_INT_005}
+ *   @traces_to{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}: `ja_bsp_process_timer()` shall
- *   call `pok_pic_eoi()` once with `PIT_IRQ` and then `jet_on_tick()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
+ * - @llrid{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}: @p ja_bsp_process_timer() shall
+ *   call @p pok_pic_eoi() once with @p{PIT_IRQ} and then @p jet_on_tick() once.
+ *   @traced_from{HLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
  *
  * @design
- * 1. Call `pok_pic_eoi()` with the argument `PIT_IRQ`.
- *    \llrref{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
- * 2. Call `jet_on_tick()`. \llrref{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
+ * 1. Call @p pok_pic_eoi() with the argument @p{PIT_IRQ}.
+ *    @llrref{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
+ * 2. Call @p jet_on_tick(). @llrref{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
  *
  * @calls
- * - `pok_pic_eoi()`
- * - `jet_on_tick()`
+ * - pok_pic_eoi()
+ * - jet_on_tick()
  */
 void ja_bsp_process_timer(interrupt_frame* frame)
 {
@@ -148,7 +148,7 @@ void ja_bsp_process_timer(interrupt_frame* frame)
 }
 
 /**
- * @funcname `read_tsc`
+ * @funcname read_tsc
  *
  * @description
  * Reads the time stamp counter of the CPU.
@@ -159,30 +159,26 @@ void ja_bsp_process_timer(interrupt_frame* frame)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `low` | `uint32_t` | The low 32 bits of the TSC (EAX) |
- * | `high` | `uint32_t` | The high 32 bits of the TSC (EDX) |
+ * @table
+ * @row{low, uint32_t, The low 32 bits of the TSC (EAX)}
+ * @row{high, uint32_t, The high 32 bits of the TSC (EDX)}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_READ_TSC_01}: `read_tsc()` shall give the time stamp
+ * - @hlrid{HLRQ_PIT_READ_TSC_01}: @p read_tsc() shall give the time stamp
  *   counter of the processor.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_READ_TSC_01}
+ *   @traced_from{SRQ_JET_TIME_001}
+ *   @traces_to{LLRQ_PIT_READ_TSC_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_READ_TSC_01}: `read_tsc()` shall execute the instruction
- *   `rdtsc` once and return the value it gives in EDX as the high 32 bits and
+ * - @llrid{LLRQ_PIT_READ_TSC_01}: @p read_tsc() shall execute the instruction
+ *   @p rdtsc once and return the value it gives in EDX as the high 32 bits and
  *   the value it gives in EAX as the low 32 bits.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_READ_TSC_01}
+ *   @traced_from{HLRQ_PIT_READ_TSC_01}
  *
  * @design
- * 1. Execute the assembly code `rdtsc`. \llrref{LLRQ_PIT_READ_TSC_01}
- * 2. Return `((uint64_t)high << 32) | low`. \llrref{LLRQ_PIT_READ_TSC_01}
+ * 1. Execute the assembly code @p rdtsc. @llrref{LLRQ_PIT_READ_TSC_01}
+ * 2. Return @p{((uint64_t)high << 32) | low}. @llrref{LLRQ_PIT_READ_TSC_01}
  *
  * @calls
  * None.
@@ -201,7 +197,7 @@ static uint64_t read_tsc(void)
 }
 
 /**
- * @funcname `calibrate_tsc`
+ * @funcname calibrate_tsc
  *
  * @description
  * Measures the TSC frequency against PIT channel 2: counts the TSC ticks
@@ -214,67 +210,61 @@ static uint64_t read_tsc(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port_b` | `uint8_t` | The value of port 0x61 before the measure |
- * | `tsc_begin` | `uint64_t` | The TSC when channel 2 starts |
- * | `tsc_end` | `uint64_t` | The TSC when channel 2 sets its output |
+ * @table
+ * @row{port_b, uint8_t, The value of port 0x61 before the measure}
+ * @row{tsc_begin, uint64_t, The TSC when channel 2 starts}
+ * @row{tsc_end, uint64_t, The TSC when channel 2 sets its output}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_CALIBRATE_TSC_01}: `calibrate_tsc()` shall measure the
+ * - @hlrid{HLRQ_PIT_CALIBRATE_TSC_01}: @p calibrate_tsc() shall measure the
  *   frequency of the time stamp counter against channel 2 of the 8254 timer,
  *   over 50 ms.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_002}
- *   - \srqref{SRQ_JET_TIME_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
- *   - \llrref{LLRQ_PIT_CALIBRATE_TSC_02}
+ *   @traced_from{SRQ_JET_BSP_002, SRQ_JET_TIME_001}
+ *   @traces_to{LLRQ_PIT_CALIBRATE_TSC_01, LLRQ_PIT_CALIBRATE_TSC_02}
  *
  * @llr
- * - \llrid{LLRQ_PIT_CALIBRATE_TSC_01}: `calibrate_tsc()` shall read `PORT_B`
- *   with `inb()`, write the byte read to `PORT_B` with `PORT_B_SPEAKER` cleared
- *   and `PORT_B_GATE2` set, write `0xb0` to `PIT_BASE + 3` and the low and then
- *   the high byte of `CALIBRATION_PIT_TICKS` to `PIT_BASE + 2` (`outb()`), call
- *   `read_tsc()`, read `PORT_B` until `PORT_B_OUT2` is set in the byte read,
- *   call `read_tsc()` again, and write the first byte read back to `PORT_B`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_CALIBRATE_TSC_01}
- * - \llrid{LLRQ_PIT_CALIBRATE_TSC_02}: `calibrate_tsc()` shall return the
- *   second result of `read_tsc()` minus the first, times `OSCILLATOR_RATE`,
- *   divided by `CALIBRATION_PIT_TICKS`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_CALIBRATE_TSC_01}
+ * - @llrid{LLRQ_PIT_CALIBRATE_TSC_01}: @p calibrate_tsc() shall read @p{PORT_B}
+ *   with @p inb(), write the byte read to @p{PORT_B} with @p{PORT_B_SPEAKER}
+ *   cleared and @p{PORT_B_GATE2} set, write @p{0xb0} to @p{PIT_BASE + 3} and
+ *   the low and then the high byte of @p{CALIBRATION_PIT_TICKS} to
+ *   @p{PIT_BASE + 2} (@p outb()), call @p read_tsc(), read @p{PORT_B} until
+ *   @p{PORT_B_OUT2} is set in the byte read, call @p read_tsc() again, and
+ *   write the first byte read back to @p{PORT_B}.
+ *   @traced_from{HLRQ_PIT_CALIBRATE_TSC_01}
+ * - @llrid{LLRQ_PIT_CALIBRATE_TSC_02}: @p calibrate_tsc() shall return the
+ *   second result of @p read_tsc() minus the first, times @p{OSCILLATOR_RATE},
+ *   divided by @p{CALIBRATION_PIT_TICKS}.
+ *   @traced_from{HLRQ_PIT_CALIBRATE_TSC_01}
  *
  * @design
- * 1. Set `port_b` to `inb(PORT_B)`. \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
+ * 1. Set @p port_b to @p{inb(PORT_B)}. @llrref{LLRQ_PIT_CALIBRATE_TSC_01}
  * 2. Use the macro
- *    `outb(PORT_B, (port_b & ~PORT_B_SPEAKER) | PORT_B_GATE2)`.
- *    \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
- * 3. Use the macro `outb (PIT_BASE + 3, 0xb0)`.
- *    \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
+ *    @p{outb(PORT_B, (port_b & ~PORT_B_SPEAKER) | PORT_B_GATE2)}.
+ *    @llrref{LLRQ_PIT_CALIBRATE_TSC_01}
+ * 3. Use the macro @p{outb (PIT_BASE + 3, 0xb0)}.
+ *    @llrref{LLRQ_PIT_CALIBRATE_TSC_01}
  * 4. Use the macro
- *    `outb (PIT_BASE + 2, CALIBRATION_PIT_TICKS & 0xffU)`.
- *    \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
+ *    @p{outb (PIT_BASE + 2, CALIBRATION_PIT_TICKS & 0xffU)}.
+ *    @llrref{LLRQ_PIT_CALIBRATE_TSC_01}
  * 5. Use the macro
- *    `outb (PIT_BASE + 2, (CALIBRATION_PIT_TICKS >> 8) & 0xffU)`.
- *    \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
- * 6. Call `read_tsc()`, and store the result in `tsc_begin`.
- *    \llrref{LLRQ_PIT_CALIBRATE_TSC_01}, \llrref{LLRQ_PIT_CALIBRATE_TSC_02}
- * 7. While `(inb(PORT_B) & PORT_B_OUT2)` is equal to `0U`:
- *    \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
- * 8. Call `read_tsc()`, and store the result in `tsc_end`.
- *    \llrref{LLRQ_PIT_CALIBRATE_TSC_01}, \llrref{LLRQ_PIT_CALIBRATE_TSC_02}
- * 9. Use the macro `outb(PORT_B, port_b)`. \llrref{LLRQ_PIT_CALIBRATE_TSC_01}
+ *    @p{outb (PIT_BASE + 2, (CALIBRATION_PIT_TICKS >> 8) & 0xffU)}.
+ *    @llrref{LLRQ_PIT_CALIBRATE_TSC_01}
+ * 6. Call @p read_tsc(), and store the result in @p tsc_begin.
+ *    @llrref{LLRQ_PIT_CALIBRATE_TSC_01}, @llrref{LLRQ_PIT_CALIBRATE_TSC_02}
+ * 7. While @p{(inb(PORT_B) & PORT_B_OUT2)} is equal to @p{0U}:
+ *    @llrref{LLRQ_PIT_CALIBRATE_TSC_01}
+ * 8. Call @p read_tsc(), and store the result in @p tsc_end.
+ *    @llrref{LLRQ_PIT_CALIBRATE_TSC_01}, @llrref{LLRQ_PIT_CALIBRATE_TSC_02}
+ * 9. Use the macro @p{outb(PORT_B, port_b)}. @llrref{LLRQ_PIT_CALIBRATE_TSC_01}
  * 10. Return
- *     `((tsc_end - tsc_begin) * OSCILLATOR_RATE) / CALIBRATION_PIT_TICKS`.
- *     \llrref{LLRQ_PIT_CALIBRATE_TSC_02}
+ *     @p{((tsc_end - tsc_begin) * OSCILLATOR_RATE) / CALIBRATION_PIT_TICKS}.
+ *     @llrref{LLRQ_PIT_CALIBRATE_TSC_02}
  *
  * @calls
- * - `x86_inb()`
- * - `x86_outb()`
- * - `read_tsc()`
+ * - x86_inb()
+ * - x86_outb()
+ * - read_tsc()
  */
 static uint64_t calibrate_tsc(void)
 {
@@ -299,7 +289,7 @@ static uint64_t calibrate_tsc(void)
 }
 
 /**
- * @funcname `pok_x86_qemu_timer_init`
+ * @funcname pok_x86_qemu_timer_init
  *
  * @description
  * Initializes the system time and the timer interrupt: calibrates the TSC,
@@ -307,60 +297,55 @@ static uint64_t calibrate_tsc(void)
  * POK_TIMER_FREQUENCY. Called by ja_bsp_init().
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tsc_freq` | `uint64_t` | The TSC frequency, in ticks per second |
- * | `tsc_start` | `uint64_t` | The TSC value at boot |
+ * @table
+ * @row{tsc_freq, uint64_t, The TSC frequency, in ticks per second}
+ * @row{tsc_start, uint64_t, The TSC value at boot}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pit_freq` | `uint16_t` | The timer interrupt frequency |
+ * @table
+ * @row{pit_freq, uint16_t, The timer interrupt frequency}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}: `pok_x86_qemu_timer_init()`
+ * - @hlrid{HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}: @p pok_x86_qemu_timer_init()
  *   shall start the system time at boot and the periodic timer at the frequency
  *   of the build.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *   - \srqref{SRQ_JET_BSP_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_002}
+ *   @traces_to{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}: `pok_x86_qemu_timer_init()`
- *   shall set `tsc_freq` to the result of `calibrate_tsc()` and then
- *   `tsc_start` to the result of `read_tsc()`, write with `outb()` `0x34` to
- *   `PIT_BASE + 3` and the low and then the high byte of `OSCILLATOR_RATE /
- *   POK_TIMER_FREQUENCY` to `PIT_BASE`, and call `pok_pic_unmask()` once with
- *   `PIT_IRQ`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ * - @llrid{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}: @p pok_x86_qemu_timer_init()
+ *   shall set @p tsc_freq to the result of @p calibrate_tsc() and then
+ *   @p tsc_start to the result of @p read_tsc(), write with @p outb() @p{0x34}
+ *   to @p{PIT_BASE + 3} and the low and then the high byte of
+ *   @p{OSCILLATOR_RATE / POK_TIMER_FREQUENCY} to @p{PIT_BASE}, and call
+ *   @p pok_pic_unmask() once with @p{PIT_IRQ}.
+ *   @traced_from{HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  *
  * @design
- * 1. Call `calibrate_tsc()`, and store the result in `tsc_freq`.
- *    \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 2. Call `read_tsc()`, and store the result in `tsc_start`.
- *    \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 3. Set `pit_freq` to `POK_TIMER_FREQUENCY`.
- *    \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 4. Use the macro `outb (PIT_BASE + 3, 0x34)`.
- *    \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ * 1. Call @p calibrate_tsc(), and store the result in @p tsc_freq.
+ *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ * 2. Call @p read_tsc(), and store the result in @p tsc_start.
+ *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ * 3. Set @p pit_freq to @p{POK_TIMER_FREQUENCY}.
+ *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ * 4. Use the macro @p{outb (PIT_BASE + 3, 0x34)}.
+ *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  * 5. Use the macro
- *    `outb (PIT_BASE, (OSCILLATOR_RATE / pit_freq) & 0xffU)`.
- *    \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ *    @p{outb (PIT_BASE, (OSCILLATOR_RATE / pit_freq) & 0xffU)}.
+ *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  * 6. Use the macro
- *    `outb (PIT_BASE, ((OSCILLATOR_RATE / pit_freq) >> 8) & 0xffU)`.
- *    \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 7. Call `pok_pic_unmask()` with the argument `PIT_IRQ`.
- *    \llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ *    @p{outb (PIT_BASE, ((OSCILLATOR_RATE / pit_freq) >> 8) & 0xffU)}.
+ *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
+ * 7. Call @p pok_pic_unmask() with the argument @p{PIT_IRQ}.
+ *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  *
  * @calls
- * - `calibrate_tsc()`
- * - `read_tsc()`
- * - `x86_outb()`
- * - `pok_pic_unmask()`
+ * - calibrate_tsc()
+ * - read_tsc()
+ * - x86_outb()
+ * - pok_pic_unmask()
  */
 void pok_x86_qemu_timer_init(void)
 {
@@ -379,7 +364,7 @@ void pok_x86_qemu_timer_init(void)
 }
 
 /**
- * @funcname `ja_system_time`
+ * @funcname ja_system_time
  *
  * @description
  * Returns the system time: the time since boot, from the TSC. While the GDB
@@ -389,75 +374,65 @@ void pok_x86_qemu_timer_init(void)
  *         initialized.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `time_stopped` | `pok_bool_t` | TRUE while the GDB server holds the system |
- * | `tsc_freq` | `uint64_t` | The TSC frequency, in ticks per second |
- * | `tsc_start` | `uint64_t` | The TSC value at boot (moved by stopped time) |
- * | `tsc_stopped_at` | `uint64_t` | The TSC value when the system stopped |
+ * @table
+ * @row{time_stopped, pok_bool_t, TRUE while the GDB server holds the system}
+ * @row{tsc_freq, uint64_t, The TSC frequency, in ticks per second}
+ * @row{tsc_start, uint64_t, The TSC value at boot (moved by stopped time)}
+ * @row{tsc_stopped_at, uint64_t, The TSC value when the system stopped}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `now` | `uint64_t` | The current TSC value |
- * | `ticks` | `uint64_t` | The TSC ticks since boot |
- * | `ns` | `uint64_t` | The time since boot, in nanoseconds |
+ * @table
+ * @row{now, uint64_t, The current TSC value}
+ * @row{ticks, uint64_t, The TSC ticks since boot}
+ * @row{ns, uint64_t, The time since boot, in nanoseconds}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_JA_SYSTEM_TIME_01}: `ja_system_time()` shall give the
+ * - @hlrid{HLRQ_PIT_JA_SYSTEM_TIME_01}: @p ja_system_time() shall give the
  *   system time in nanoseconds since the start, from the time stamp counter, 0
  *   before the timer is started.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_JA_SYSTEM_TIME_01}
- *   - \llrref{LLRQ_PIT_JA_SYSTEM_TIME_02}
- * - \hlrid{HLRQ_PIT_JA_SYSTEM_TIME_02}: `ja_system_time()` shall keep the
+ *   @traced_from{SRQ_JET_TIME_001}
+ *   @traces_to{LLRQ_PIT_JA_SYSTEM_TIME_01, LLRQ_PIT_JA_SYSTEM_TIME_02}
+ * - @hlrid{HLRQ_PIT_JA_SYSTEM_TIME_02}: @p ja_system_time() shall keep the
  *   system time where it stopped while the debugger holds the module.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
+ *   @traced_from{SRQ_JET_DBG_013}
+ *   @traces_to{LLRQ_PIT_JA_SYSTEM_TIME_03}
  *
  * @llr
- * - \llrid{LLRQ_PIT_JA_SYSTEM_TIME_01}: If `tsc_freq` is 0, `ja_system_time()`
- *   shall return 0 without calling `read_tsc()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_JA_SYSTEM_TIME_01}
- * - \llrid{LLRQ_PIT_JA_SYSTEM_TIME_02}: If `tsc_freq` is not 0 and
- *   `time_stopped` is false, `ja_system_time()` shall return the nanoseconds of
- *   the result of `read_tsc()` minus `tsc_start`: these ticks divided by
- *   `tsc_freq`, times 1000000000, plus the remainder of that division times
- *   1000000000 divided by `tsc_freq`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_JA_SYSTEM_TIME_01}
- * - \llrid{LLRQ_PIT_JA_SYSTEM_TIME_03}: If `tsc_freq` is not 0 and
- *   `time_stopped` is true, `ja_system_time()` shall return the nanoseconds,
- *   computed in the same way, of `tsc_stopped_at` minus `tsc_start`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_JA_SYSTEM_TIME_02}
+ * - @llrid{LLRQ_PIT_JA_SYSTEM_TIME_01}: If @p tsc_freq is 0,
+ *   @p ja_system_time() shall return 0 without calling @p read_tsc().
+ *   @traced_from{HLRQ_PIT_JA_SYSTEM_TIME_01}
+ * - @llrid{LLRQ_PIT_JA_SYSTEM_TIME_02}: If @p tsc_freq is not 0 and
+ *   @p time_stopped is false, @p ja_system_time() shall return the nanoseconds
+ *   of the result of @p read_tsc() minus @p{tsc_start}: these ticks divided by
+ *   @p tsc_freq, times 1000000000, plus the remainder of that division times
+ *   1000000000 divided by @p tsc_freq.
+ *   @traced_from{HLRQ_PIT_JA_SYSTEM_TIME_01}
+ * - @llrid{LLRQ_PIT_JA_SYSTEM_TIME_03}: If @p tsc_freq is not 0 and
+ *   @p time_stopped is true, @p ja_system_time() shall return the nanoseconds,
+ *   computed in the same way, of @p tsc_stopped_at minus @p tsc_start.
+ *   @traced_from{HLRQ_PIT_JA_SYSTEM_TIME_02}
  *
  * @design
- * 1. If `tsc_freq` is equal to `0U`: \llrref{LLRQ_PIT_JA_SYSTEM_TIME_01}
- *    1. Return `0`.
- * 2. Call `read_tsc()`, and store the result in `now`.
- *    \llrref{LLRQ_PIT_JA_SYSTEM_TIME_02}, \llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
- * 3. If `time_stopped` is true: \llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
- *    \llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
- *    1. Set `now` to `tsc_stopped_at`. \llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
- * 4. Set `ticks` to `now - tsc_start`. \llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
- *    \llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
- * 5. Set `ns` to
- *    `((ticks / tsc_freq) * 1000000000ULL) + (((ticks % tsc_freq) *`
- *    `1000000000ULL) / tsc_freq)`. \llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
- *    \llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
- * 6. Return `(pok_time_t) ns`. \llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
- *    \llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
+ * 1. If @p tsc_freq is equal to @p{0U}: @llrref{LLRQ_PIT_JA_SYSTEM_TIME_01}
+ *    1. Return @p 0.
+ * 2. Call @p read_tsc(), and store the result in @p now.
+ *    @llrref{LLRQ_PIT_JA_SYSTEM_TIME_02}, @llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
+ * 3. If @p time_stopped is true: @llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
+ *    @llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
+ *    1. Set @p now to @p tsc_stopped_at. @llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
+ * 4. Set @p ticks to @p{now - tsc_start}. @llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
+ *    @llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
+ * 5. Set @p ns to
+ *    @p{((ticks / tsc_freq) * 1000000000ULL) + (((ticks % tsc_freq) *}
+ *    @p{1000000000ULL) / tsc_freq)}. @llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
+ *    @llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
+ * 6. Return @p{(pok_time_t) ns}. @llrref{LLRQ_PIT_JA_SYSTEM_TIME_02},
+ *    @llrref{LLRQ_PIT_JA_SYSTEM_TIME_03}
  *
  * @calls
- * - `read_tsc()`
+ * - read_tsc()
  */
 pok_time_t ja_system_time(void)
 {
@@ -481,7 +456,7 @@ pok_time_t ja_system_time(void)
 }
 
 /**
- * @funcname `ja_calendar_time`
+ * @funcname ja_calendar_time
  *
  * @description
  * Returns the calendar time: a fixed calendar time for the boot (28 November
@@ -493,34 +468,29 @@ pok_time_t ja_system_time(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `base_calendar_time` | `static time_t` | The calendar time at boot |
+ * @table
+ * @row{base_calendar_time, static time_t, The calendar time at boot}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_JA_CALENDAR_TIME_01}: `ja_calendar_time()` shall give the
+ * - @hlrid{HLRQ_PIT_JA_CALENDAR_TIME_01}: @p ja_calendar_time() shall give the
  *   calendar time: a fixed date (28 November 2016) plus the system time, in
  *   seconds.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_003}
- *   - \srqref{SRQ_JET_TIME_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_JA_CALENDAR_TIME_01}
+ *   @traced_from{SRQ_JET_TIME_003, SRQ_JET_TIME_006}
+ *   @traces_to{LLRQ_PIT_JA_CALENDAR_TIME_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_JA_CALENDAR_TIME_01}: `ja_calendar_time()` shall return
- *   `base_calendar_time` (1480330081) plus the result of `ja_system_time()`
+ * - @llrid{LLRQ_PIT_JA_CALENDAR_TIME_01}: @p ja_calendar_time() shall return
+ *   @p base_calendar_time (1480330081) plus the result of @p ja_system_time()
  *   divided by 1000000000.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_JA_CALENDAR_TIME_01}
+ *   @traced_from{HLRQ_PIT_JA_CALENDAR_TIME_01}
  *
  * @design
- * 1. Return `base_calendar_time + (time_t)(ja_system_time() / 1000000000)`.
- *    \llrref{LLRQ_PIT_JA_CALENDAR_TIME_01}
+ * 1. Return @p{base_calendar_time + (time_t)(ja_system_time() / 1000000000)}.
+ *    @llrref{LLRQ_PIT_JA_CALENDAR_TIME_01}
  *
  * @calls
- * - `ja_system_time()`
+ * - ja_system_time()
  */
 time_t ja_calendar_time(void)
 {
@@ -531,46 +501,42 @@ time_t ja_calendar_time(void)
 
 #ifdef POK_NEEDS_GDB
 /**
- * @funcname `ja_system_time_stop`
+ * @funcname ja_system_time_stop
  *
  * @description
  * Stops the system time while the GDB server holds the system.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `time_stopped` | `pok_bool_t` | TRUE while the GDB server holds the system |
- * | `tsc_freq` | `uint64_t` | The TSC frequency (0 before calibration) |
- * | `tsc_stopped_at` | `uint64_t` | The TSC value when the system stopped |
+ * @table
+ * @row{time_stopped, pok_bool_t, TRUE while the GDB server holds the system}
+ * @row{tsc_freq, uint64_t, The TSC frequency (0 before calibration)}
+ * @row{tsc_stopped_at, uint64_t, The TSC value when the system stopped}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_JA_SYSTEM_TIME_STOP_01}: `ja_system_time_stop()` shall stop
- *   the system time while the debugger holds the module.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_JA_SYSTEM_TIME_STOP_01}
+ * - @hlrid{HLRQ_PIT_JA_SYSTEM_TIME_STOP_01}: @p ja_system_time_stop() shall
+ *   stop the system time while the debugger holds the module.
+ *   @traced_from{SRQ_JET_DBG_013}
+ *   @traces_to{LLRQ_PIT_JA_SYSTEM_TIME_STOP_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_JA_SYSTEM_TIME_STOP_01}: If and only if `tsc_freq` is not 0
- *   and `time_stopped` is false, `ja_system_time_stop()` shall set
- *   `tsc_stopped_at` to the result of `read_tsc()` and `time_stopped` to
- *   `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_JA_SYSTEM_TIME_STOP_01}
+ * - @llrid{LLRQ_PIT_JA_SYSTEM_TIME_STOP_01}: If and only if @p tsc_freq is not
+ *   0 and @p time_stopped is false, @p ja_system_time_stop() shall set
+ *   @p tsc_stopped_at to the result of @p read_tsc() and @p time_stopped to
+ *   @p{TRUE}.
+ *   @traced_from{HLRQ_PIT_JA_SYSTEM_TIME_STOP_01}
  *
  * @design
- * 1. If `tsc_freq` is not equal to `0U` and `time_stopped` is false:
- *    \llrref{LLRQ_PIT_JA_SYSTEM_TIME_STOP_01}
- *    1. Call `read_tsc()`, and store the result in `tsc_stopped_at`.
- *    2. Set `time_stopped` to `TRUE`.
+ * 1. If @p tsc_freq is not equal to @p{0U} and @p time_stopped is false:
+ *    @llrref{LLRQ_PIT_JA_SYSTEM_TIME_STOP_01}
+ *    1. Call @p read_tsc(), and store the result in @p tsc_stopped_at.
+ *    2. Set @p time_stopped to @p{TRUE}.
  *
  * @calls
- * - `read_tsc()`
+ * - read_tsc()
  */
 void ja_system_time_stop(void)
 {
@@ -582,46 +548,43 @@ void ja_system_time_stop(void)
 }
 
 /**
- * @funcname `ja_system_time_resume`
+ * @funcname ja_system_time_resume
  *
  * @description
  * Resumes the system time when the GDB server lets the system go on: the
  * time spent stopped doesn't count.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `time_stopped` | `pok_bool_t` | TRUE while the GDB server holds the system |
- * | `tsc_start` | `uint64_t` | The TSC value at boot (moved by stopped time) |
- * | `tsc_stopped_at` | `uint64_t` | The TSC value when the system stopped |
+ * @table
+ * @row{time_stopped, pok_bool_t, TRUE while the GDB server holds the system}
+ * @row{tsc_start, uint64_t, The TSC value at boot (moved by stopped time)}
+ * @row{tsc_stopped_at, uint64_t, The TSC value when the system stopped}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}: `ja_system_time_resume()` shall
+ * - @hlrid{HLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}: @p ja_system_time_resume() shall
  *   resume the system time when the debugger lets the module go on, without
  *   counting the time stopped.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}
+ *   @traced_from{SRQ_JET_DBG_013}
+ *   @traces_to{LLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}: If and only if `time_stopped` is
- *   true, `ja_system_time_resume()` shall add the result of `read_tsc()` minus
- *   `tsc_stopped_at` to `tsc_start` and set `time_stopped` to `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}
+ * - @llrid{LLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}: If and only if @p time_stopped
+ *   is true, @p ja_system_time_resume() shall add the result of @p read_tsc()
+ *   minus @p tsc_stopped_at to @p tsc_start and set @p time_stopped to
+ *   @p{FALSE}.
+ *   @traced_from{HLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}
  *
  * @design
- * 1. If `time_stopped` is true: \llrref{LLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}
- *    1. Add `read_tsc() - tsc_stopped_at` to `tsc_start`.
- *    2. Set `time_stopped` to `FALSE`.
+ * 1. If @p time_stopped is true: @llrref{LLRQ_PIT_JA_SYSTEM_TIME_RESUME_01}
+ *    1. Add @p{read_tsc() - tsc_stopped_at} to @p tsc_start.
+ *    2. Set @p time_stopped to @p{FALSE}.
  *
  * @calls
- * - `read_tsc()`
+ * - read_tsc()
  */
 void ja_system_time_resume(void)
 {

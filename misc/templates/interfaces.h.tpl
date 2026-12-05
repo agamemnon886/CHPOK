@@ -1,6 +1,9 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks.
  */
 
 #ifndef INTERFACES_{{interface.name|upper}}_H
@@ -38,7 +41,7 @@
 
 {% for func in interface.functions %}
 /**
- * @typename `{{interface.name}}_{{func.name}}_fn_t`
+ * @typename {{interface.name}}_{{func.name}}_fn_t
  *
  * @description
  * The function {{func.name}} of the {{interface.name}} interface.
@@ -51,7 +54,7 @@ typedef {{func.return_type}} (*{{interface.name}}_{{func.name}}_fn_t)(
 
 {% endfor %}
 /**
- * @typename `{{interface.name}}`
+ * @typename {{interface.name}}
  *
  * @description
  * The operations of a port of the {{interface.name}} interface: those of

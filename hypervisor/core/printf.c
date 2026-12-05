@@ -43,6 +43,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -66,15 +72,15 @@
 #include <common/format.h>
 
 /**
- * @funcname `flush`
+ * @funcname flush
  *
  * @description
  * Writes the buffered characters to the console and empties the buffer.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `out` | `output_t *` | [in,out] The output buffer. |
+ * @table
+ * @row{out, output_t *, [in,out] The output buffer.}
+ * @endtable
  *
  * @globals
  * None.
@@ -83,28 +89,24 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_FLUSH_01}: `flush()` shall write the buffered characters
- *   of a message to the console and empty the buffer.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_FLUSH_01}
+ * - @hlrid{HLRQ_PRINTF_FLUSH_01}: @p flush() shall write the buffered
+ *   characters of a message to the console and empty the buffer.
+ *   @traced_from{SRQ_HV_CON_002}
+ *   @traces_to{LLRQ_PRINTF_FLUSH_01}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_FLUSH_01}: `flush()` shall call `hv_console_write()`
- *   once with `buffer` and `length` of `out`, and then set `length` of `out`
- *   to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_FLUSH_01}
+ * - @llrid{LLRQ_PRINTF_FLUSH_01}: @p flush() shall call @p hv_console_write()
+ *   once with @p buffer and @p length of @p out, and then set @p length of
+ *   @p out to 0.
+ *   @traced_from{HLRQ_PRINTF_FLUSH_01}
  *
  * @design
- * 1. Call `hv_console_write()` with the arguments `out->buffer` and
- *    `out->length`. \llrref{LLRQ_PRINTF_FLUSH_01}
- * 2. Set `out->length` to `0U`. \llrref{LLRQ_PRINTF_FLUSH_01}
+ * 1. Call @p hv_console_write() with the arguments @p{out->buffer} and
+ *    @p{out->length}. @llrref{LLRQ_PRINTF_FLUSH_01}
+ * 2. Set @p{out->length} to @p{0U}. @llrref{LLRQ_PRINTF_FLUSH_01}
  *
  * @calls
- * - `hv_console_write()`
+ * - hv_console_write()
  */
 static void flush(output_t *out)
 {
@@ -113,7 +115,7 @@ static void flush(output_t *out)
 }
 
 /**
- * @funcname `buffer_put`
+ * @funcname buffer_put
  *
  * @description
  * Adds a character to the output buffer, writing the buffer out first when
@@ -121,54 +123,48 @@ static void flush(output_t *out)
  * hv_printf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | [in] The character. |
- * | `data` | `void *` | [in,out] The output buffer (an output_t). |
+ * @table
+ * @row{c, char, [in] The character.}
+ * @row{data, void *, [in,out] The output buffer (an output_t).}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `out` | `output_t *` | The output buffer |
+ * @table
+ * @row{out, output_t *, The output buffer}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_BUFFER_PUT_01}: `buffer_put()` shall add a character of
+ * - @hlrid{HLRQ_PRINTF_BUFFER_PUT_01}: @p buffer_put() shall add a character of
  *   the formatted output to the buffer, writing the buffer out first when it is
  *   full.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_002}
- *   - \srqref{SRQ_HV_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_BUFFER_PUT_01}
- *   - \llrref{LLRQ_PRINTF_BUFFER_PUT_02}
+ *   @traced_from{SRQ_HV_CON_002, SRQ_HV_LIB_001}
+ *   @traces_to{LLRQ_PRINTF_BUFFER_PUT_01, LLRQ_PRINTF_BUFFER_PUT_02}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_BUFFER_PUT_01}: If and only if `length` of the output
- *   that `data` points to is `OUT_BUFFER_SIZE`, `buffer_put()` shall call
- *   `flush()` once with the output, before it stores `c`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_BUFFER_PUT_01}
- * - \llrid{LLRQ_PRINTF_BUFFER_PUT_02}: `buffer_put()` shall store `c` in
- *   `buffer` of the output at the index `length` (the value after `flush()`, if
- *   it is called), and then increment `length`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_BUFFER_PUT_01}
+ * - @llrid{LLRQ_PRINTF_BUFFER_PUT_01}: If and only if @p length of the output
+ *   that @p data points to is @p{OUT_BUFFER_SIZE}, @p buffer_put() shall call
+ *   @p flush() once with the output, before it stores @p c.
+ *   @traced_from{HLRQ_PRINTF_BUFFER_PUT_01}
+ * - @llrid{LLRQ_PRINTF_BUFFER_PUT_02}: @p buffer_put() shall store @p c in
+ *   @p buffer of the output at the index @p length (the value after @p flush(),
+ *   if it is called), and then increment @p length.
+ *   @traced_from{HLRQ_PRINTF_BUFFER_PUT_01}
  *
  * @design
- * 1. Set `out` to `data`. \llrref{LLRQ_PRINTF_BUFFER_PUT_01},
- *    \llrref{LLRQ_PRINTF_BUFFER_PUT_02}
- * 2. If `out->length` is equal to `OUT_BUFFER_SIZE`:
- *    \llrref{LLRQ_PRINTF_BUFFER_PUT_01}
- *    1. Call `flush()` with the argument `out`.
- * 3. Set `out->buffer[out->length]` to `c`. \llrref{LLRQ_PRINTF_BUFFER_PUT_02}
- * 4. Increment `out->length`. \llrref{LLRQ_PRINTF_BUFFER_PUT_02}
+ * 1. Set @p out to @p data. @llrref{LLRQ_PRINTF_BUFFER_PUT_01},
+ *    @llrref{LLRQ_PRINTF_BUFFER_PUT_02}
+ * 2. If @p{out->length} is equal to @p{OUT_BUFFER_SIZE}:
+ *    @llrref{LLRQ_PRINTF_BUFFER_PUT_01}
+ *    1. Call @p flush() with the argument @p out.
+ * 3. Set @p{out->buffer[out->length]} to @p c.
+ *    @llrref{LLRQ_PRINTF_BUFFER_PUT_02}
+ * 4. Increment @p{out->length}. @llrref{LLRQ_PRINTF_BUFFER_PUT_02}
  *
  * @calls
- * - `flush()`
+ * - flush()
  */
 static void buffer_put(char c, void *data)
 {
@@ -182,66 +178,61 @@ static void buffer_put(char c, void *data)
 }
 
 /**
- * @funcname `hv_printf`
+ * @funcname hv_printf
  *
  * @description
  * Formatted output to the hypervisor console (the conversions of
  * jet_format()), written as one message under the console lock.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `format` | `const char *` | [in] The format. |
- * | `...` | `...` | [in] The arguments of the conversions. |
+ * @table
+ * @row{format, const char *, [in] The format.}
+ * @row{..., ..., [in] The arguments of the conversions.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `out` | `output_t` | The output buffer |
- * | `args` | `va_list` | The variable arguments |
+ * @table
+ * @row{out, output_t, The output buffer}
+ * @row{args, va_list, The variable arguments}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PRINTF_HV_PRINTF_01}: `hv_printf()` shall write formatted text
+ * - @hlrid{HLRQ_PRINTF_HV_PRINTF_01}: @p hv_printf() shall write formatted text
  *   to the console of the hypervisor as one message, with the conversions of
  *   the shared formatter.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_002}
- *   - \srqref{SRQ_HV_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ *   @traced_from{SRQ_HV_CON_002, SRQ_HV_LIB_001}
+ *   @traces_to{LLRQ_PRINTF_HV_PRINTF_01}
  *
  * @llr
- * - \llrid{LLRQ_PRINTF_HV_PRINTF_01}: `hv_printf()` shall set `length` of a
- *   local output to 0 and then call, in this order, `hv_console_lock()`,
- *   `jet_format()` with `buffer_put`, the address of the output, `format` and
- *   the address of the list of the arguments that follow `format`, `flush()`
- *   with the address of the output, and `hv_console_unlock()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PRINTF_HV_PRINTF_01}
+ * - @llrid{LLRQ_PRINTF_HV_PRINTF_01}: @p hv_printf() shall set @p length of a
+ *   local output to 0 and then call, in this order, @p hv_console_lock(),
+ *   @p jet_format() with @p{buffer_put}, the address of the output, @p format
+ *   and the address of the list of the arguments that follow @p format,
+ *   @p flush() with the address of the output, and @p hv_console_unlock().
+ *   @traced_from{HLRQ_PRINTF_HV_PRINTF_01}
  *
  * @design
- * 1. Set `out.length` to `0U`. \llrref{LLRQ_PRINTF_HV_PRINTF_01}
- * 2. Call `hv_console_lock()`. \llrref{LLRQ_PRINTF_HV_PRINTF_01}
- * 3. Use the macro `va_start()` with the arguments `args` and `format`.
- *    \llrref{LLRQ_PRINTF_HV_PRINTF_01}
- * 4. Call `jet_format()` with the arguments `buffer_put`, the address of
- *    `out`, `format` and the address of `args`.
- *    \llrref{LLRQ_PRINTF_HV_PRINTF_01}
- * 5. Use the macro `va_end()` with the argument `args`.
- *    \llrref{LLRQ_PRINTF_HV_PRINTF_01}
- * 6. Call `flush()` with the address of `out`.
- *    \llrref{LLRQ_PRINTF_HV_PRINTF_01}
- * 7. Call `hv_console_unlock()`. \llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ * 1. Set @p out.length to @p{0U}. @llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ * 2. Call @p hv_console_lock(). @llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ * 3. Use the macro @p va_start() with the arguments @p args and @p format.
+ *    @llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ * 4. Call @p jet_format() with the arguments @p{buffer_put}, the address of
+ *    @p out, @p format and the address of @p args.
+ *    @llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ * 5. Use the macro @p va_end() with the argument @p args.
+ *    @llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ * 6. Call @p flush() with the address of @p out.
+ *    @llrref{LLRQ_PRINTF_HV_PRINTF_01}
+ * 7. Call @p hv_console_unlock(). @llrref{LLRQ_PRINTF_HV_PRINTF_01}
  *
  * @calls
- * - `hv_console_lock()`
- * - `jet_format()`
- * - `flush()`
- * - `hv_console_unlock()`
+ * - hv_console_lock()
+ * - jet_format()
+ * - flush()
+ * - hv_console_unlock()
  */
 void hv_printf(const char *format, ...)
 {

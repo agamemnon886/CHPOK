@@ -20,13 +20,19 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros of vga.c are here; the
  * macros are documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef VBE_H
 #define VBE_H
 
 /**
- * @macroname `VBE_DISPI_IOPORT_INDEX`
+ * @macroname VBE_DISPI_IOPORT_INDEX
  *
  * @description
  * The I/O port of the index of the Bochs VBE registers.
@@ -34,7 +40,7 @@
 #define VBE_DISPI_IOPORT_INDEX 0x01CE
 
 /**
- * @macroname `VBE_DISPI_IOPORT_DATA`
+ * @macroname VBE_DISPI_IOPORT_DATA
  *
  * @description
  * The I/O port of the data of the Bochs VBE registers.
@@ -64,7 +70,7 @@ enum {
 };
 
 /**
- * @macroname `VGA_PAS`
+ * @macroname VGA_PAS
  *
  * @description
  * The palette address source bit of the VGA attribute controller: 1 enables the
@@ -73,7 +79,7 @@ enum {
 #define VGA_PAS 0x20
 
 /**
- * @macroname `SCREEN_WIDTH`
+ * @macroname SCREEN_WIDTH
  *
  * @description
  * The width of the screen, in pixels.
@@ -81,7 +87,7 @@ enum {
 #define SCREEN_WIDTH 800
 
 /**
- * @macroname `SCREEN_HEIGHT`
+ * @macroname SCREEN_HEIGHT
  *
  * @description
  * The height of the screen, in pixels.
@@ -89,7 +95,7 @@ enum {
 #define SCREEN_HEIGHT 600
 
 /**
- * @macroname `SCREEN_BPP`
+ * @macroname SCREEN_BPP
  *
  * @description
  * The bits per pixel of the screen (32).
@@ -97,7 +103,7 @@ enum {
 #define SCREEN_BPP VBE_DISPI_BPP_32
 
 /**
- * @macroname `DEFAULT_FB_DESCRIPTOR`
+ * @macroname DEFAULT_FB_DESCRIPTOR
  *
  * @description
  * The descriptor of the framebuffer that vga.c gives to its user.

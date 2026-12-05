@@ -22,6 +22,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -40,18 +46,18 @@
 #include "UDP_IP_SENDER_gen.h"
 
 /**
- * @funcname `fill_in_udp_ip_header`
+ * @funcname fill_in_udp_ip_header
  *
  * @description
  * Fills in the IPv4 header (with its checksum) and the UDP header (no checksum)
  * of a packet, from the component's addresses and ports.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `state` | `UDP_IP_SENDER_state *` | [in] The component's state. |
- * | `packet` | `udp_ip_packet_t *` | [in,out] The packet. |
- * | `payload_size` | `size_t` | [in] The size of the payload. |
+ * @table
+ * @row{state, UDP_IP_SENDER_state *, [in] The component's state.}
+ * @row{packet, udp_ip_packet_t *, [in,out] The packet.}
+ * @row{payload_size, size_t, [in] The size of the payload.}
+ * @endtable
  *
  * @globals
  * None.
@@ -64,35 +70,35 @@
  * @llr
  *
  * @design
- * 1. Set `packet->ip_hdr.version_len` to `0x45U`.
- * 2. Set `packet->ip_hdr.dscp` to `0`.
- * 3. Call `hton16()` with the argument
- *    `sizeof(ip_hdr_t) + sizeof(udp_hdr_t) + payload_size`, and store
- *    the result in `packet->ip_hdr.length`.
- * 4. Set `packet->ip_hdr.checksum` to `0`.
- * 5. Set `packet->ip_hdr.id` to `0`.
- * 6. Set `packet->ip_hdr.offset` to `0`.
- * 7. Set `packet->ip_hdr.ttl` to `32`.
- * 8. Set `packet->ip_hdr.proto` to `IPPROTO_UDP`.
- * 9. Call `hton32()` with the argument `state->src_ip`, and store the result in
- *    `packet->ip_hdr.src`.
- * 10. Call `hton32()` with the argument `state->dst_ip`, and store the result
- *     in `packet->ip_hdr.dst`.
- * 11. Call `ip_hdr_checksum()` with the address of `packet->ip_hdr`, and store
- *     the result in `packet->ip_hdr.checksum`.
- * 12. Call `hton16()` with the argument `state->src_port`, and store the result
- *     in `packet->udp_hdr.src_port`.
- * 13. Call `hton16()` with the argument `state->dst_port`, and store the result
- *     in `packet->udp_hdr.dst_port`.
- * 14. Call `hton16()` with the argument
- *     `payload_size + sizeof(udp_hdr_t)`, and store the result in
- *     `packet->udp_hdr.length`.
- * 15. Set `packet->udp_hdr.checksum` to `0`.
+ * 1. Set @p{packet->ip_hdr.version_len} to @p{0x45U}.
+ * 2. Set @p{packet->ip_hdr.dscp} to @p 0.
+ * 3. Call @p hton16() with the argument
+ *    @p{sizeof(ip_hdr_t) + sizeof(udp_hdr_t) + payload_size}, and store
+ *    the result in @p{packet->ip_hdr.length}.
+ * 4. Set @p{packet->ip_hdr.checksum} to @p 0.
+ * 5. Set @p{packet->ip_hdr.id} to @p 0.
+ * 6. Set @p{packet->ip_hdr.offset} to @p 0.
+ * 7. Set @p{packet->ip_hdr.ttl} to @p 32.
+ * 8. Set @p{packet->ip_hdr.proto} to @p{IPPROTO_UDP}.
+ * 9. Call @p hton32() with the argument @p{state->src_ip}, and store the result
+ *    in @p{packet->ip_hdr.src}.
+ * 10. Call @p hton32() with the argument @p{state->dst_ip}, and store the
+ *     result in @p{packet->ip_hdr.dst}.
+ * 11. Call @p ip_hdr_checksum() with the address of @p{packet->ip_hdr}, and
+ *     store the result in @p{packet->ip_hdr.checksum}.
+ * 12. Call @p hton16() with the argument @p{state->src_port}, and store the
+ *     result in @p{packet->udp_hdr.src_port}.
+ * 13. Call @p hton16() with the argument @p{state->dst_port}, and store the
+ *     result in @p{packet->udp_hdr.dst_port}.
+ * 14. Call @p hton16() with the argument
+ *     @p{payload_size + sizeof(udp_hdr_t)}, and store the result in
+ *     @p{packet->udp_hdr.length}.
+ * 15. Set @p{packet->udp_hdr.checksum} to @p 0.
  *
  * @calls
- * - `hton16()`
- * - `hton32()`
- * - `ip_hdr_checksum()`
+ * - hton16()
+ * - hton32()
+ * - ip_hdr_checksum()
  */
 static void fill_in_udp_ip_header(
         UDP_IP_SENDER_state *state,
@@ -126,19 +132,19 @@ static void fill_in_udp_ip_header(
 }
 
 /**
- * @funcname `udp_ip_send`
+ * @funcname udp_ip_send
  *
  * @description
  * The send operation of the component: adds the UDP and IPv4 headers before the
  * payload and sends the packet to the component's destination MAC address.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `UDP_IP_SENDER *` | [in] The component. |
- * | `payload` | `char *` | [in,out] The payload. |
- * | `payload_size` | `size_t` | [in] Its size. |
- * | `max_backstep` | `size_t` | [in] The room before the payload for the headers. |
+ * @table
+ * @row{self, UDP_IP_SENDER *, [in] The component.}
+ * @row{payload, char *, [in,out] The payload.}
+ * @row{payload_size, size_t, [in] Its size.}
+ * @row{max_backstep, size_t, [in] The room before the payload for the headers.}
+ * @endtable
  *
  * @return The result of the out port, or EINVAL if there is no room for the
  *         headers.
@@ -147,28 +153,28 @@ static void fill_in_udp_ip_header(
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `udp_packet` | `void *` | The packet |
+ * @table
+ * @row{udp_packet, void *, The packet}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `max_backstep` is less than `UDP_IP_HEADER_SIZE`:
- *    1. Return `EINVAL`.
- * 2. Set `udp_packet` to `payload - UDP_IP_HEADER_SIZE`.
- * 3. Call `fill_in_udp_ip_header()` with the arguments the address of
- *    `self->state`, `udp_packet` and `payload_size`.
- * 4. Call `UDP_IP_SENDER_call_portB_mac_send()` with the arguments `self`,
- *    `udp_packet`, `payload_size + UDP_IP_HEADER_SIZE`,
- *    `max_backstep - UDP_IP_HEADER_SIZE`, `self->state.dst_mac` and `ETH_P_IP`,
- *    and return its result.
+ * 1. If @p max_backstep is less than @p{UDP_IP_HEADER_SIZE}:
+ *    1. Return @p{EINVAL}.
+ * 2. Set @p udp_packet to @p{payload - UDP_IP_HEADER_SIZE}.
+ * 3. Call @p fill_in_udp_ip_header() with the arguments the address of
+ *    @p{self->state}, @p udp_packet and @p payload_size.
+ * 4. Call @p UDP_IP_SENDER_call_portB_mac_send() with the arguments @p self,
+ *    @p udp_packet, @p{payload_size + UDP_IP_HEADER_SIZE},
+ *    @p{max_backstep - UDP_IP_HEADER_SIZE}, @p{self->state.dst_mac} and
+ *    @p{ETH_P_IP}, and return its result.
  *
  * @calls
- * - `fill_in_udp_ip_header()`
- * - `UDP_IP_SENDER_call_portB_mac_send()`
+ * - fill_in_udp_ip_header()
+ * - UDP_IP_SENDER_call_portB_mac_send()
  */
 ret_e udp_ip_send(
         UDP_IP_SENDER *self,
@@ -197,15 +203,15 @@ ret_e udp_ip_send(
 }
 
 /**
- * @funcname `udp_ip_flush`
+ * @funcname udp_ip_flush
  *
  * @description
  * The flush operation of the component: flushes the out port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `UDP_IP_SENDER *` | [in] The component. |
+ * @table
+ * @row{self, UDP_IP_SENDER *, [in] The component.}
+ * @endtable
  *
  * @return The result of the out port.
  *
@@ -220,11 +226,11 @@ ret_e udp_ip_send(
  * @llr
  *
  * @design
- * 1. Call `UDP_IP_SENDER_call_portB_flush()` with the argument `self`, and
+ * 1. Call @p UDP_IP_SENDER_call_portB_flush() with the argument @p self, and
  *    return its result.
  *
  * @calls
- * - `UDP_IP_SENDER_call_portB_flush()`
+ * - UDP_IP_SENDER_call_portB_flush()
  */
 ret_e udp_ip_flush(UDP_IP_SENDER *self) {
     return UDP_IP_SENDER_call_portB_flush(self);

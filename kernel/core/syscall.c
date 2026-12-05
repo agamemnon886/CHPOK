@@ -73,6 +73,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #include <config.h>
@@ -95,17 +101,18 @@
 #include <core/port.h>
 
 /**
- * @funcname `unprotected_syscall`
+ * @funcname unprotected_syscall
  *
  * @description
  * Runs a syscall implementation with preemption enabled, then returns to user
  * mode as the implementation leaves it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `f` | `pok_ret_e (*)(const pok_syscall_args_t* args)` | [in] The syscall's wrapper. |
- * | `args` | `const pok_syscall_args_t *` | [in] The syscall's arguments. |
+ * @table
+ * @row{f, pok_ret_e (*)(const pok_syscall_args_t* args), [in] The syscall's
+ *   wrapper.}
+ * @row{args, const pok_syscall_args_t *, [in] The syscall's arguments.}
+ * @endtable
  *
  * @return The syscall's result.
  *
@@ -113,49 +120,43 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `pok_ret_e` | The result |
+ * @table
+ * @row{ret, pok_ret_e, The result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}: `unprotected_syscall()` shall
+ * - @hlrid{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}: @p unprotected_syscall() shall
  *   run a system call with preemption enabled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}
- * - \hlrid{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}: `unprotected_syscall()` shall
+ *   @traced_from{SRQ_JET_SYS_006}
+ *   @traces_to{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}
+ * - @hlrid{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}: @p unprotected_syscall() shall
  *   prepare the return to the partition when the call is done, so that its
  *   events are handled first.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
+ *   @traced_from{SRQ_JET_SYS_007}
+ *   @traces_to{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
  *
  * @llr
- * - \llrid{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}: `unprotected_syscall()` shall
- *   call `ja_preempt_enable()` once and then the function `f` once with `args`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}
- * - \llrid{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}: `unprotected_syscall()` shall
- *   then call `pok_partition_return_user()` once and return the result of `f`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
+ * - @llrid{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}: @p unprotected_syscall() shall
+ *   call @p ja_preempt_enable() once and then the function @p f once with
+ *   @p args.
+ *   @traced_from{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}
+ * - @llrid{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}: @p unprotected_syscall() shall
+ *   then call @p pok_partition_return_user() once and return the result of
+ *   @p f.
+ *   @traced_from{HLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
  *
  * @design
- * 1. Call `ja_preempt_enable()`. \llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}
- * 2. Call the function `f` with the argument `args`, and store the result in
- *    `ret`. \llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
- * 3. Call `pok_partition_return_user()`.
- *    \llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
- * 4. Return `ret`. \llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
+ * 1. Call @p ja_preempt_enable(). @llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_01}
+ * 2. Call the function @p f with the argument @p args, and store the result in
+ *    @p ret. @llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
+ * 3. Call @p pok_partition_return_user().
+ *    @llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
+ * 4. Return @p ret. @llrref{LLRQ_SYSCALL_UNPROTECTED_SYSCALL_02}
  *
  * @calls
- * - `ja_preempt_enable()`
- * - `f()` (indirect)
- * - `pok_partition_return_user()`
+ * - ja_preempt_enable()
+ * - @p f() (indirect)
+ * - pok_partition_return_user()
  */
 static pok_ret_e unprotected_syscall(
    pok_ret_e (*f)(const pok_syscall_args_t* args),
@@ -175,7 +176,7 @@ static pok_ret_e unprotected_syscall(
  */
 
 /**
- * @funcname `pok_core_syscall_internal`
+ * @funcname pok_core_syscall_internal
  *
  * @description
  * Dispatches a syscall by its ID: the console, clock and time syscalls
@@ -183,11 +184,12 @@ static pok_ret_e unprotected_syscall(
  * the address translation syscalls. An unknown ID is an illegal request.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `syscall_id` | `const pok_syscall_id_e` | [in] The syscall's ID. |
- * | `args` | `const pok_syscall_args_t *` | [in] The syscall's arguments. |
- * | `infos` | `const pok_syscall_info_t *` | [in] The calling partition (not used). |
+ * @table
+ * @row{syscall_id, const pok_syscall_id_e, [in] The syscall's ID.}
+ * @row{args, const pok_syscall_args_t *, [in] The syscall's arguments.}
+ * @row{infos, const pok_syscall_info_t *, [in] The calling partition (not
+ *   used).}
+ * @endtable
  *
  * @return The syscall's result; POK_ERRNO_EINVAL for an unknown ID.
  *
@@ -198,387 +200,368 @@ static pok_ret_e unprotected_syscall(
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}:
- *   `pok_core_syscall_internal()` shall run the service that the identifier of
+ * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}:
+ *   @p pok_core_syscall_internal() shall run the service that the identifier of
  *   a system call names, with its arguments, and give its result, for each
  *   system call that the kernel is built with.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_001}
- *   - \srqref{SRQ_JET_SYS_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- * - \hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}: If `syscall_id` names no
- *   system call that the kernel is built with, `pok_core_syscall_internal()`
- *   shall raise the error `POK_ERROR_ID_ILLEGAL_REQUEST` of the calling
- *   partition and return `POK_ERRNO_EINVAL`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
- * - \hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}:
- *   `pok_core_syscall_internal()` shall handle the console write, clock and
+ *   @traced_from{SRQ_JET_SYS_001, SRQ_JET_SYS_003}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}: If @p syscall_id names
+ *   no system call that the kernel is built with,
+ *   @p pok_core_syscall_internal() shall raise the error
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the calling partition and return
+ *   @p{POK_ERRNO_EINVAL}.
+ *   @traced_from{SRQ_JET_SYS_004}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
+ * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}:
+ *   @p pok_core_syscall_internal() shall handle the console write, clock and
  *   time calls itself.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_001}
- *   - \srqref{SRQ_JET_TIME_002}
- *   - \srqref{SRQ_JET_TIME_007}
- *   - \srqref{SRQ_JET_TIME_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
- * - \hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}:
- *   `pok_core_syscall_internal()` shall convert addresses of the calling
+ *   @traced_from{SRQ_JET_CONS_001, SRQ_JET_TIME_002, SRQ_JET_TIME_007,
+ *     SRQ_JET_TIME_003}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01,
+ *     LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02,
+ *     LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
+ * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}:
+ *   @p pok_core_syscall_internal() shall convert addresses of the calling
  *   partition between virtual and physical on request.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_011}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
+ *   @traced_from{SRQ_JET_MEM_011}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
  *
  * @llr
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}: If `syscall_id` is
- *   `POK_SYSCALL_CONSWRITE` (built in with `POK_NEEDS_CONSOLE` or
- *   `POK_NEEDS_DEBUG`), `pok_core_syscall_internal()` shall return the result
- *   of `jet_console_write_user()` for `arg1` of `args` as a user address and
- *   `arg2` of `args`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}: If `syscall_id` is
- *   `POK_SYSCALL_CLOCK_GETTIME` (built in with `POK_NEEDS_GETTICK`),
- *   `pok_core_syscall_internal()` shall return the result of
- *   `pok_clock_gettime()` for `arg1` of `args` as a clock and `arg2` of `args`
- *   as a user address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}: If `syscall_id` is
- *   `POK_SYSCALL_TIME`, `pok_core_syscall_internal()` shall return the result
- *   of `jet_time()` for `arg1` of `args` as an address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}: If `syscall_id` is
- *   `POK_SYSCALL_THREAD_CREATE`, `POK_SYSCALL_THREAD_SLEEP`,
- *   `POK_SYSCALL_THREAD_PERIOD`,
- *   `POK_SYSCALL_THREAD_SUSPEND`, `POK_SYSCALL_THREAD_STATUS`,
- *   `POK_SYSCALL_THREAD_DELAYED_START`, `POK_SYSCALL_THREAD_SET_PRIORITY`,
- *   `POK_SYSCALL_THREAD_RESUME`, `POK_SYSCALL_THREAD_SUSPEND_TARGET`,
- *   `POK_SYSCALL_THREAD_YIELD`, `POK_SYSCALL_THREAD_REPLENISH`,
- *   `POK_SYSCALL_THREAD_STOP`, `POK_SYSCALL_THREAD_STOPSELF`,
- *   `POK_SYSCALL_THREAD_FIND`, `POK_SYSCALL_RESCHED`,
- *   `POK_SYSCALL_MSECTION_ENTER_HELPER`, `POK_SYSCALL_MSECTION_WAIT`,
- *   `POK_SYSCALL_MSECTION_NOTIFY`, `POK_SYSCALL_MSECTION_WQ_NOTIFY`,
- *   `POK_SYSCALL_MSECTION_WQ_SIZE`, `POK_SYSCALL_PARTITION_SET_MODE`,
- *   `POK_SYSCALL_PARTITION_GET_STATUS`, `POK_SYSCALL_PARTITION_INC_LOCK_LEVEL`,
- *   `POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL`, `POK_SYSCALL_ERROR_HANDLER_CREATE`,
- *   `POK_SYSCALL_ERROR_HANDLER_CONFIGURE`,
- *   `POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR`, `POK_SYSCALL_ERROR_GET`,
- *   `POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE`,
- *   `POK_SYSCALL_ERROR_RAISE_OS_ERROR`,
- *   `POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE`,
- *   `POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE`,
- *   `POK_SYSCALL_MIDDLEWARE_SAMPLING_READ`,
- *   `POK_SYSCALL_MIDDLEWARE_SAMPLING_ID`,
- *   `POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS`,
- *   `POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK`,
- *   `POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE`,
- *   `POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND`,
- *   `POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE`,
- *   `POK_SYSCALL_MIDDLEWARE_QUEUEING_ID`,
- *   `POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS`,
- *   `POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR` or
- *   `POK_SYSCALL_MEMORY_BLOCK_GET_STATUS` (each built in as the configuration
- *   enables it), `pok_core_syscall_internal()` shall return the result of
- *   `unprotected_syscall()` for the wrapper of that identifier
- *   (`pok_syscall_wrapper_<id>`) and `args`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}: If `syscall_id` is
- *   `POK_SYSCALL_MEM_VIRT_TO_PHYS` or `POK_SYSCALL_MEM_PHYS_TO_VIRT`,
- *   `pok_core_syscall_internal()` shall return the result of
- *   `pok_virt_to_phys()` or `pok_phys_to_virt()`, in this order, for `arg1` of
- *   `args`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}: If `syscall_id` is none
- *   of these identifiers, `pok_core_syscall_internal()` shall call `printf()`
- *   with `"Tried to use syscall %%d\n"` and `syscall_id` (with
- *   `POK_NEEDS_DEBUG`), then `pok_raise_error()` with
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`, `TRUE` and NULL, and return
- *   `POK_ERRNO_EINVAL`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}: If @p syscall_id is
+ *   @p{POK_SYSCALL_CONSWRITE} (built in with @p{POK_NEEDS_CONSOLE} or
+ *   @p{POK_NEEDS_DEBUG}), @p pok_core_syscall_internal() shall return the
+ *   result of @p jet_console_write_user() for @p arg1 of @p args as a user
+ *   address and @p arg2 of @p args.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}: If @p syscall_id is
+ *   @p{POK_SYSCALL_CLOCK_GETTIME} (built in with @p{POK_NEEDS_GETTICK}),
+ *   @p pok_core_syscall_internal() shall return the result of
+ *   @p pok_clock_gettime() for @p arg1 of @p args as a clock and @p arg2 of
+ *   @p args as a user address.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}: If @p syscall_id is
+ *   @p{POK_SYSCALL_TIME}, @p pok_core_syscall_internal() shall return the
+ *   result of @p jet_time() for @p arg1 of @p args as an address.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}: If @p syscall_id is
+ *   @p{POK_SYSCALL_THREAD_CREATE}, @p{POK_SYSCALL_THREAD_SLEEP},
+ *   @p{POK_SYSCALL_THREAD_PERIOD}, @p{POK_SYSCALL_THREAD_SUSPEND},
+ *   @p{POK_SYSCALL_THREAD_STATUS}, @p{POK_SYSCALL_THREAD_DELAYED_START},
+ *   @p{POK_SYSCALL_THREAD_SET_PRIORITY}, @p{POK_SYSCALL_THREAD_RESUME},
+ *   @p{POK_SYSCALL_THREAD_SUSPEND_TARGET}, @p{POK_SYSCALL_THREAD_YIELD},
+ *   @p{POK_SYSCALL_THREAD_REPLENISH}, @p{POK_SYSCALL_THREAD_STOP},
+ *   @p{POK_SYSCALL_THREAD_STOPSELF}, @p{POK_SYSCALL_THREAD_FIND},
+ *   @p{POK_SYSCALL_RESCHED}, @p{POK_SYSCALL_MSECTION_ENTER_HELPER},
+ *   @p{POK_SYSCALL_MSECTION_WAIT}, @p{POK_SYSCALL_MSECTION_NOTIFY},
+ *   @p{POK_SYSCALL_MSECTION_WQ_NOTIFY}, @p{POK_SYSCALL_MSECTION_WQ_SIZE},
+ *   @p{POK_SYSCALL_PARTITION_SET_MODE}, @p{POK_SYSCALL_PARTITION_GET_STATUS},
+ *   @p{POK_SYSCALL_PARTITION_INC_LOCK_LEVEL},
+ *   @p{POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL},
+ *   @p{POK_SYSCALL_ERROR_HANDLER_CREATE},
+ *   @p{POK_SYSCALL_ERROR_HANDLER_CONFIGURE},
+ *   @p{POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR}, @p{POK_SYSCALL_ERROR_GET},
+ *   @p{POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE},
+ *   @p{POK_SYSCALL_ERROR_RAISE_OS_ERROR},
+ *   @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE},
+ *   @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE},
+ *   @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_READ},
+ *   @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_ID},
+ *   @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS},
+ *   @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK},
+ *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE},
+ *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND},
+ *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE},
+ *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_ID},
+ *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS},
+ *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR} or
+ *   @p{POK_SYSCALL_MEMORY_BLOCK_GET_STATUS} (each built in as the configuration
+ *   enables it), @p pok_core_syscall_internal() shall return the result of
+ *   @p unprotected_syscall() for the wrapper of that identifier
+ *   (@p{pok_syscall_wrapper_<id>}) and @p args.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}: If @p syscall_id is
+ *   @p{POK_SYSCALL_MEM_VIRT_TO_PHYS} or @p{POK_SYSCALL_MEM_PHYS_TO_VIRT},
+ *   @p pok_core_syscall_internal() shall return the result of
+ *   @p pok_virt_to_phys() or @p pok_phys_to_virt(), in this order, for @p arg1
+ *   of @p args.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}: If @p syscall_id is none
+ *   of these identifiers, @p pok_core_syscall_internal() shall call @p printf()
+ *   with @p{"Tried to use syscall %%d\n"} and @p syscall_id (with
+ *   @p{POK_NEEDS_DEBUG}), then @p pok_raise_error() with
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST}, @p{TRUE} and NULL, and return
+ *   @p{POK_ERRNO_EINVAL}.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}
  *
  * @design
- * 1. Depending on `syscall_id`:
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01},
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02},
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03},
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04},
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05},
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
- *    1. Case `POK_SYSCALL_CONSWRITE`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
- *       1. Call `jet_console_write_user()` with the arguments
- *          `(const char* JET_USER)args->arg1` and `args->arg2`, and return its
- *          result.
+ * 1. Depending on @p{syscall_id}:
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01},
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02},
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03},
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04},
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05},
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
+ *    1. Case @p{POK_SYSCALL_CONSWRITE}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
+ *       1. Call @p jet_console_write_user() with the arguments
+ *          @p{(const char* JET_USER)args->arg1} and @p{args->arg2}, and return
+ *          its result.
  *       2. Leave the switch.
- *    2. Case `POK_SYSCALL_CLOCK_GETTIME`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}
- *       1. Call `pok_clock_gettime()` with the arguments
- *          `(clockid_t)args->arg1` and `(pok_time_t* JET_USER)args->arg2`, and
+ *    2. Case @p{POK_SYSCALL_CLOCK_GETTIME}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}
+ *       1. Call @p pok_clock_gettime() with the arguments
+ *          @p{(clockid_t)args->arg1} and @p{(pok_time_t* JET_USER)args->arg2},
+ *          and return its result.
+ *       2. Leave the switch.
+ *    3. Case @p{POK_SYSCALL_TIME}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
+ *       1. Call @p jet_time() with the argument @p{(time_t*)args->arg1}, and
  *          return its result.
+ *    4. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_CREATE)}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *       1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *          @p{POK_SYSCALL_THREAD_CREATE}.
  *       2. Leave the switch.
- *    3. Case `POK_SYSCALL_TIME`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
- *       1. Call `jet_time()` with the argument `(time_t*)args->arg1`, and
- *          return its result.
- *    4. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_CREATE)`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *       1. Use the macro `SYSCALL_ENTRY()` with the argument
- *          `POK_SYSCALL_THREAD_CREATE`.
+ *    5. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_SLEEP)}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *       1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *          @p{POK_SYSCALL_THREAD_SLEEP}.
  *       2. Leave the switch.
- *    5. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_SLEEP)`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *       1. Use the macro `SYSCALL_ENTRY()` with the argument
- *          `POK_SYSCALL_THREAD_SLEEP`.
+ *    6. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_PERIOD)}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *       1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *          @p{POK_SYSCALL_THREAD_PERIOD}.
  *       2. Leave the switch.
- *    6. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_PERIOD)`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *       1. Use the macro `SYSCALL_ENTRY()` with the argument
- *          `POK_SYSCALL_THREAD_PERIOD`.
+ *    7. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_SUSPEND)}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *       1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *          @p{POK_SYSCALL_THREAD_SUSPEND}.
  *       2. Leave the switch.
- *    7. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_SUSPEND)`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *       1. Use the macro `SYSCALL_ENTRY()` with the argument
- *          `POK_SYSCALL_THREAD_SUSPEND`.
+ *    8. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_STATUS)}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *       1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *          @p{POK_SYSCALL_THREAD_STATUS}.
  *       2. Leave the switch.
- *    8. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_STATUS)`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *       1. Use the macro `SYSCALL_ENTRY()` with the argument
- *          `POK_SYSCALL_THREAD_STATUS`.
+ *    9. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_DELAYED_START)}:
+ *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *       1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *          @p{POK_SYSCALL_THREAD_DELAYED_START}.
  *       2. Leave the switch.
- *    9. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_DELAYED_START)`:
- *       \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *       1. Use the macro `SYSCALL_ENTRY()` with the argument
- *          `POK_SYSCALL_THREAD_DELAYED_START`.
- *       2. Leave the switch.
- *    10. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_SET_PRIORITY)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_SET_PRIORITY`.
+ *    10. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_SET_PRIORITY)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_SET_PRIORITY}.
  *        2. Leave the switch.
- *    11. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_RESUME)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_RESUME`.
+ *    11. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_RESUME)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_RESUME}.
  *        2. Leave the switch.
- *    12. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_SUSPEND_TARGET)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_SUSPEND_TARGET`.
+ *    12. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_SUSPEND_TARGET)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_SUSPEND_TARGET}.
  *        2. Leave the switch.
- *    13. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_YIELD)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_YIELD`.
+ *    13. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_YIELD)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_YIELD}.
  *        2. Leave the switch.
- *    14. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_REPLENISH)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_REPLENISH`.
+ *    14. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_REPLENISH)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_REPLENISH}.
  *        2. Leave the switch.
- *    15. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOP)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_STOP`.
+ *    15. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOP)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_STOP}.
  *        2. Leave the switch.
- *    16. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOPSELF)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_STOPSELF`.
+ *    16. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOPSELF)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_STOPSELF}.
  *        2. Leave the switch.
- *    17. Case `SYSCALL_ENTRY(POK_SYSCALL_THREAD_FIND)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_THREAD_FIND`.
+ *    17. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_FIND)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_FIND}.
  *        2. Leave the switch.
- *    18. Case `SYSCALL_ENTRY(POK_SYSCALL_RESCHED)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_RESCHED`.
+ *    18. Case @p{SYSCALL_ENTRY(POK_SYSCALL_RESCHED)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_RESCHED}.
  *        2. Leave the switch.
- *    19. Case `SYSCALL_ENTRY(POK_SYSCALL_MSECTION_ENTER_HELPER)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MSECTION_ENTER_HELPER`.
+ *    19. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_ENTER_HELPER)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MSECTION_ENTER_HELPER}.
  *        2. Leave the switch.
- *    20. Case `SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WAIT)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MSECTION_WAIT`.
+ *    20. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WAIT)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MSECTION_WAIT}.
  *        2. Leave the switch.
- *    21. Case `SYSCALL_ENTRY(POK_SYSCALL_MSECTION_NOTIFY)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MSECTION_NOTIFY`.
+ *    21. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_NOTIFY)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MSECTION_NOTIFY}.
  *        2. Leave the switch.
- *    22. Case `SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_NOTIFY)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MSECTION_WQ_NOTIFY`.
+ *    22. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_NOTIFY)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MSECTION_WQ_NOTIFY}.
  *        2. Leave the switch.
- *    23. Case `SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_SIZE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MSECTION_WQ_SIZE`.
+ *    23. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_SIZE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MSECTION_WQ_SIZE}.
  *        2. Leave the switch.
- *    24. Case `SYSCALL_ENTRY(POK_SYSCALL_PARTITION_SET_MODE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_PARTITION_SET_MODE`.
+ *    24. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_SET_MODE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_PARTITION_SET_MODE}.
  *        2. Leave the switch.
- *    25. Case `SYSCALL_ENTRY(POK_SYSCALL_PARTITION_GET_STATUS)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_PARTITION_GET_STATUS`.
+ *    25. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_GET_STATUS)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_PARTITION_GET_STATUS}.
  *        2. Leave the switch.
- *    26. Case `SYSCALL_ENTRY(POK_SYSCALL_PARTITION_INC_LOCK_LEVEL)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_PARTITION_INC_LOCK_LEVEL`.
+ *    26. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_INC_LOCK_LEVEL)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_PARTITION_INC_LOCK_LEVEL}.
  *        2. Leave the switch.
- *    27. Case `SYSCALL_ENTRY(POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL`.
+ *    27. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL}.
  *        2. Leave the switch.
- *    28. Case `SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CREATE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_ERROR_HANDLER_CREATE`.
+ *    28. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CREATE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_ERROR_HANDLER_CREATE}.
  *        2. Leave the switch.
- *    29. Case `SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CONFIGURE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_ERROR_HANDLER_CONFIGURE`.
+ *    29. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CONFIGURE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_ERROR_HANDLER_CONFIGURE}.
  *        2. Leave the switch.
- *    30. Case `SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR`.
+ *    30. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR}.
  *        2. Leave the switch.
- *    31. Case `SYSCALL_ENTRY(POK_SYSCALL_ERROR_GET)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_ERROR_GET`.
+ *    31. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_GET)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_ERROR_GET}.
  *        2. Leave the switch.
- *    32. Case `SYSCALL_ENTRY(POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE`.
+ *    32. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE}.
  *        2. Leave the switch.
- *    33. Case `SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_OS_ERROR)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_ERROR_RAISE_OS_ERROR`.
+ *    33. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_OS_ERROR)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_ERROR_RAISE_OS_ERROR}.
  *        2. Leave the switch.
- *    34. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE`.
+ *    34. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE}.
  *        2. Leave the switch.
- *    35. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE`.
+ *    35. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE}.
  *        2. Leave the switch.
- *    36. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_READ)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_SAMPLING_READ`.
+ *    36. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_READ)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_READ}.
  *        2. Leave the switch.
- *    37. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_ID)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_SAMPLING_ID`.
+ *    37. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_ID)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_ID}.
  *        2. Leave the switch.
- *    38. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS`.
+ *    38. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS}.
  *        2. Leave the switch.
- *    39. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK`.
+ *    39. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK}.
  *        2. Leave the switch.
- *    40. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE`.
+ *    40. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE}.
  *        2. Leave the switch.
- *    41. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND`.
+ *    41. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND}.
  *        2. Leave the switch.
- *    42. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE`.
+ *    42. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE}.
  *        2. Leave the switch.
- *    43. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_ID)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_QUEUEING_ID`.
+ *    43. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_ID)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_ID}.
  *        2. Leave the switch.
- *    44. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS`.
+ *    44. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS}.
  *        2. Leave the switch.
- *    45. Case `SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR`.
+ *    45. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR}.
  *        2. Leave the switch.
- *    46. Case `POK_SYSCALL_MEM_VIRT_TO_PHYS`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
- *        1. Call `pok_virt_to_phys()` with the argument `args->arg1`, and
+ *    46. Case @p{POK_SYSCALL_MEM_VIRT_TO_PHYS}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
+ *        1. Call @p pok_virt_to_phys() with the argument @p{args->arg1}, and
  *           return its result.
  *        2. Leave the switch.
- *    47. Case `POK_SYSCALL_MEM_PHYS_TO_VIRT`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
- *        1. Call `pok_phys_to_virt()` with the argument `args->arg1`, and
+ *    47. Case @p{POK_SYSCALL_MEM_PHYS_TO_VIRT}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
+ *        1. Call @p pok_phys_to_virt() with the argument @p{args->arg1}, and
  *           return its result.
  *        2. Leave the switch.
- *    48. Case `SYSCALL_ENTRY(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS)`:
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro `SYSCALL_ENTRY()` with the argument
- *           `POK_SYSCALL_MEMORY_BLOCK_GET_STATUS`.
+ *    48. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_MEMORY_BLOCK_GET_STATUS}.
  *        2. Leave the switch.
  *    49. Otherwise (default):
- *        \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
- *        1. Call `printf()` with the arguments `"Tried to use syscall %%d\n"`
- *           and `syscall_id`.
- *        2. Call `pok_raise_error()` with the arguments
- *           `POK_ERROR_ID_ILLEGAL_REQUEST`, `TRUE` and `NULL`.
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
+ *        1. Call @p printf() with the arguments
+ *           @p{"Tried to use syscall %%d\n"} and @p syscall_id.
+ *        2. Call @p pok_raise_error() with the arguments
+ *           @p{POK_ERROR_ID_ILLEGAL_REQUEST}, @p{TRUE} and @p NULL.
  *        3. Leave the switch.
- * 2. Return `POK_ERRNO_EINVAL`.
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
+ * 2. Return @p{POK_ERRNO_EINVAL}.
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *
  * @calls
- * - `jet_console_write_user()`
- * - `pok_clock_gettime()`
- * - `jet_time()`
- * - `unprotected_syscall()`
- * - `pok_virt_to_phys()`
- * - `pok_phys_to_virt()`
- * - `printf()`
- * - `pok_raise_error()`
+ * - jet_console_write_user()
+ * - pok_clock_gettime()
+ * - jet_time()
+ * - unprotected_syscall()
+ * - pok_virt_to_phys()
+ * - pok_phys_to_virt()
+ * - printf()
+ * - pok_raise_error()
  */
 /*
  * MISRA C:2025 Rule 11.4 and Rule 11.6 deviation: syscall arguments arrive in
@@ -735,7 +718,7 @@ static inline pok_ret_e pok_core_syscall_internal (
 }
 
 /**
- * @funcname `pok_core_syscall`
+ * @funcname pok_core_syscall
  *
  * @description
  * The kernel's syscall entry (called by the architecture's trap handler): with
@@ -743,72 +726,65 @@ static inline pok_ret_e pok_core_syscall_internal (
  * around the dispatch.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `syscall_id` | `const pok_syscall_id_e` | [in] The syscall's ID. |
- * | `args` | `const pok_syscall_args_t *` | [in] The syscall's arguments. |
- * | `infos` | `const pok_syscall_info_t *` | [in] The calling partition. |
+ * @table
+ * @row{syscall_id, const pok_syscall_id_e, [in] The syscall's ID.}
+ * @row{args, const pok_syscall_args_t *, [in] The syscall's arguments.}
+ * @row{infos, const pok_syscall_info_t *, [in] The calling partition.}
+ * @endtable
  *
  * @return The syscall's result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `global_thread_stack` | `interrupt_frame *` | The user stack pointer at the trap (GDB) |
- * | `pok_in_user_space` | `volatile pok_bool_t` | Whether the CPU runs user code (GDB) |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{global_thread_stack, interrupt_frame *, The user stack pointer at the
+ *   trap (GDB)}
+ * @row{pok_in_user_space, volatile pok_bool_t, Whether the CPU runs user code
+ *   (GDB)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ret` | `pok_ret_e` | The result |
+ * @table
+ * @row{ret, pok_ret_e, The result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_01}: `pok_core_syscall()` shall be the
- *   entry of the kernel for a system call from the trap handler of the
+ * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_01}: @p pok_core_syscall() shall be
+ *   the entry of the kernel for a system call from the trap handler of the
  *   architecture, and give the result of the call.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_002}
- *   - \srqref{SRQ_JET_SYS_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}
- * - \hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_02}: `pok_core_syscall()` shall let
+ *   @traced_from{SRQ_JET_SYS_002, SRQ_JET_SYS_009}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}
+ * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_02}: @p pok_core_syscall() shall let
  *   the GDB server see, while a call runs, the stack of the partition and that
  *   the processor is in the kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
  *
  * @llr
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}: `pok_core_syscall()` shall return
- *   the result of `pok_core_syscall_internal()` for `syscall_id`, `args` and
- *   `infos`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_01}
- * - \llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}: With `POK_NEEDS_GDB`,
- *   `pok_core_syscall()` shall set `entry_sp_user` of `current_partition` to
- *   `global_thread_stack` and `pok_in_user_space` to `FALSE` before that call,
- *   and `pok_in_user_space` to `TRUE` after it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SYSCALL_POK_CORE_SYSCALL_02}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}: @p pok_core_syscall() shall
+ *   return the result of @p pok_core_syscall_internal() for @p syscall_id,
+ *   @p args and @p infos.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_01}
+ * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}: With @p{POK_NEEDS_GDB},
+ *   @p pok_core_syscall() shall set @p entry_sp_user of @p current_partition to
+ *   @p global_thread_stack and @p pok_in_user_space to @p{FALSE} before that
+ *   call, and @p pok_in_user_space to @p{TRUE} after it.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_02}
  *
  * @design
- * 1. Set `current_partition->entry_sp_user` to `global_thread_stack`.
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
- * 2. Set `pok_in_user_space` to `FALSE`.
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
- * 3. Call `pok_core_syscall_internal()` with the arguments `syscall_id`, `args`
- *    and `infos`, and store the result in `ret`.
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}
- * 4. Set `pok_in_user_space` to `TRUE`.
- *    \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
- * 5. Return `ret`. \llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}
+ * 1. Set @p{current_partition->entry_sp_user} to @p global_thread_stack.
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
+ * 2. Set @p pok_in_user_space to @p{FALSE}.
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
+ * 3. Call @p pok_core_syscall_internal() with the arguments @p syscall_id,
+ *    @p args and @p infos, and store the result in @p ret.
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}
+ * 4. Set @p pok_in_user_space to @p{TRUE}.
+ *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_02}
+ * 5. Return @p ret. @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_01}
  *
  * @calls
- * - `pok_core_syscall_internal()`
+ * - pok_core_syscall_internal()
  */
 pok_ret_e pok_core_syscall (const pok_syscall_id_e       syscall_id,
                             const pok_syscall_args_t*    args,

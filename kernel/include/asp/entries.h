@@ -23,6 +23,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 /*
@@ -42,7 +46,7 @@
  * This function should be called after everything is ready for
  * start OS.
  */
-/** \cond */
+/** @prototypes */
 void jet_boot(void);
 
 /* 
@@ -56,7 +60,7 @@ void jet_console_init_all(void);
 
 /* Should be called on timer tick with interrupts disabled. */
 void jet_on_tick(void);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif /* JET_ASP_ENTRIES_H */

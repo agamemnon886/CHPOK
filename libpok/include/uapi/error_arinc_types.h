@@ -34,13 +34,22 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: Doxygen comments for the file, its
  * types and its macros; pok_error_handler_concurrency_t is renamed
  * pok_error_concurrency_t (names too long for the tables of the documentation).
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
+ * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_UAPI_ERROR_ARINC_TYPES_H
 #define JET_UAPI_ERROR_ARINC_TYPES_H
 
 /**
- * @typename `pok_error_kind_t`
+ * @typename pok_error_kind_t
  *
  * @description
  * The kind of an error (POK_ERROR_KIND_*): the error codes of ARINC 653 and
@@ -56,7 +65,7 @@ typedef uint8_t pok_error_kind_t;
  */
 
 /**
- * @macroname `POK_ERROR_KIND_INVALID`
+ * @macroname POK_ERROR_KIND_INVALID
  *
  * @description
  * This is "NULL" error - that is, no error.
@@ -64,7 +73,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_INVALID                   0
 
 /**
- * @macroname `POK_ERROR_KIND_DEADLINE_MISSED`
+ * @macroname POK_ERROR_KIND_DEADLINE_MISSED
  *
  * @description
  * A process missed its deadline.
@@ -72,7 +81,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_DEADLINE_MISSED          10
 
 /**
- * @macroname `POK_ERROR_KIND_APPLICATION_ERROR`
+ * @macroname POK_ERROR_KIND_APPLICATION_ERROR
  *
  * @description
  * An error raised by the application (RAISE_APPLICATION_ERROR).
@@ -80,7 +89,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_APPLICATION_ERROR        11
 
 /**
- * @macroname `POK_ERROR_KIND_NUMERIC_ERROR`
+ * @macroname POK_ERROR_KIND_NUMERIC_ERROR
  *
  * @description
  * A numeric error (e.g. a division by zero).
@@ -88,7 +97,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_NUMERIC_ERROR            12
 
 /**
- * @macroname `POK_ERROR_KIND_ILLEGAL_REQUEST`
+ * @macroname POK_ERROR_KIND_ILLEGAL_REQUEST
  *
  * @description
  * An illegal request (e.g. an invalid instruction or service call).
@@ -96,7 +105,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_ILLEGAL_REQUEST          13
 
 /**
- * @macroname `POK_ERROR_KIND_STACK_OVERFLOW`
+ * @macroname POK_ERROR_KIND_STACK_OVERFLOW
  *
  * @description
  * A process overflowed its stack.
@@ -104,7 +113,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_STACK_OVERFLOW           14
 
 /**
- * @macroname `POK_ERROR_KIND_MEMORY_VIOLATION`
+ * @macroname POK_ERROR_KIND_MEMORY_VIOLATION
  *
  * @description
  * An access to memory the process may not access.
@@ -112,7 +121,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_MEMORY_VIOLATION         15
 
 /**
- * @macroname `POK_ERROR_KIND_HARDWARE_FAULT`
+ * @macroname POK_ERROR_KIND_HARDWARE_FAULT
  *
  * @description
  * A hardware fault.
@@ -120,7 +129,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_HARDWARE_FAULT           16
 
 /**
- * @macroname `POK_ERROR_KIND_POWER_FAIL`
+ * @macroname POK_ERROR_KIND_POWER_FAIL
  *
  * @description
  * A power failure.
@@ -128,7 +137,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_POWER_FAIL               17
 
 /**
- * @macroname `POK_ERROR_KIND_PARTITION_CONFIGURATION`
+ * @macroname POK_ERROR_KIND_PARTITION_CONFIGURATION
  *
  * @description
  * A partition-level error: in the configuration of the partition.
@@ -136,7 +145,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_PARTITION_CONFIGURATION  30 
 
 /**
- * @macroname `POK_ERROR_KIND_PARTITION_INIT`
+ * @macroname POK_ERROR_KIND_PARTITION_INIT
  *
  * @description
  * A partition-level error: during the initialization of the partition.
@@ -144,7 +153,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_PARTITION_INIT           31
 
 /**
- * @macroname `POK_ERROR_KIND_PARTITION_SCHEDULING`
+ * @macroname POK_ERROR_KIND_PARTITION_SCHEDULING
  *
  * @description
  * A partition-level error: in the scheduling of the partition.
@@ -152,7 +161,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_PARTITION_SCHEDULING     32
 
 /**
- * @macroname `POK_ERROR_KIND_PARTITION_HANDLER`
+ * @macroname POK_ERROR_KIND_PARTITION_HANDLER
  *
  * @description
  * A partition-level error: in the error handler of the partition.
@@ -160,7 +169,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_PARTITION_HANDLER        33
 
 /**
- * @macroname `POK_ERROR_KIND_PARTITION_PROCESS`
+ * @macroname POK_ERROR_KIND_PARTITION_PROCESS
  *
  * @description
  * A partition-level error: of a process of the partition.
@@ -168,7 +177,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_PARTITION_PROCESS        34
 
 /**
- * @macroname `POK_ERROR_KIND_KERNEL_INIT`
+ * @macroname POK_ERROR_KIND_KERNEL_INIT
  *
  * @description
  * A module-level error: during the initialization of the kernel.
@@ -176,7 +185,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_KERNEL_INIT              50
 
 /**
- * @macroname `POK_ERROR_KIND_KERNEL_SCHEDULING`
+ * @macroname POK_ERROR_KIND_KERNEL_SCHEDULING
  *
  * @description
  * A module-level error: in the scheduling of the kernel.
@@ -184,7 +193,7 @@ typedef uint8_t pok_error_kind_t;
 #define POK_ERROR_KIND_KERNEL_SCHEDULING        51
 
 /**
- * @macroname `POK_ERROR_KIND_KERNEL_CONFIG`
+ * @macroname POK_ERROR_KIND_KERNEL_CONFIG
  *
  * @description
  * A module-level error: in the configuration of the kernel.
@@ -194,7 +203,7 @@ typedef uint8_t pok_error_kind_t;
 /** @} */
 
 /**
- * @typename `pok_error_status_t`
+ * @typename pok_error_status_t
  *
  * @description
  * The status of the error that the error handler process handles
@@ -213,7 +222,7 @@ typedef struct
 } pok_error_status_t;
 
 /**
- * @typename `pok_error_concurrency_t`
+ * @typename pok_error_concurrency_t
  *
  * @description
  * Error handler concurrency control, set by CONFIGURE_ERROR_HANDLER. The values
@@ -228,7 +237,7 @@ typedef uint8_t pok_error_concurrency_t;
  */
 
 /**
- * @macroname `POK_ERROR_HANDLER_PROCESSES_PAUSE`
+ * @macroname POK_ERROR_HANDLER_PROCESSES_PAUSE
  *
  * @description
  * Other processes don't run.
@@ -236,7 +245,7 @@ typedef uint8_t pok_error_concurrency_t;
 #define POK_ERROR_HANDLER_PROCESSES_PAUSE       0U
 
 /**
- * @macroname `POK_ERROR_HANDLER_PROCESSES_SCHEDULED`
+ * @macroname POK_ERROR_HANDLER_PROCESSES_SCHEDULED
  *
  * @description
  * Other cores keep scheduling.
@@ -246,7 +255,7 @@ typedef uint8_t pok_error_concurrency_t;
 /** @} */
 
 /**
- * @macroname `POK_CORE_AFFINITY_NO_PREFERENCE`
+ * @macroname POK_CORE_AFFINITY_NO_PREFERENCE
  *
  * @description
  * Processor core ID meaning "any core of the partition" (ARINC

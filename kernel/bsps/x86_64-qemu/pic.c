@@ -46,6 +46,11 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -65,7 +70,7 @@
 #include "pic.h"
 
 /**
- * @funcname `pok_pic_init`
+ * @funcname pok_pic_init
  *
  * @description
  * Initializes the master and slave 8259 interrupt controllers: IRQs 0-7 are
@@ -80,54 +85,48 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIC_POK_PIC_INIT_01}: `pok_pic_init()` shall initialize the two
- *   8259 interrupt controllers so that IRQs 0 to 7 come as vectors 32 to 39 and
- *   8 to 15 as 40 to 47, the slave cascaded on IRQ 2, with every IRQ masked but
- *   the cascade.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_002}
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_INT_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * - @hlrid{HLRQ_PIC_POK_PIC_INIT_01}: @p pok_pic_init() shall initialize the
+ *   two 8259 interrupt controllers so that IRQs 0 to 7 come as vectors 32 to 39
+ *   and 8 to 15 as 40 to 47, the slave cascaded on IRQ 2, with every IRQ masked
+ *   but the cascade.
+ *   @traced_from{SRQ_JET_BSP_002, SRQ_JET_INT_001, SRQ_JET_INT_006}
+ *   @traces_to{LLRQ_PIC_POK_PIC_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_PIC_POK_PIC_INIT_01}: `pok_pic_init()` shall write with
- *   `outb()`, in this order, `PIC_MASTER_ICW1` to `PIC_MASTER_BASE`,
- *   `PIC_SLAVE_ICW1` to `PIC_SLAVE_BASE`, then `PIC_MASTER_ICW2` to
- *   `PIC_MASTER_BASE + 1`, `PIC_SLAVE_ICW2` to `PIC_SLAVE_BASE + 1`,
- *   `PIC_MASTER_ICW3` to `PIC_MASTER_BASE + 1`, `PIC_SLAVE_ICW3` to
- *   `PIC_SLAVE_BASE + 1`, `PIC_MASTER_ICW4` to `PIC_MASTER_BASE + 1`,
- *   `PIC_SLAVE_ICW4` to `PIC_SLAVE_BASE + 1`, and then the masks `0xfb` to
- *   `PIC_MASTER_BASE + 1` and `0xff` to `PIC_SLAVE_BASE + 1`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_INIT_01}
+ * - @llrid{LLRQ_PIC_POK_PIC_INIT_01}: @p pok_pic_init() shall write with
+ *   @p outb(), in this order, @p{PIC_MASTER_ICW1} to @p{PIC_MASTER_BASE},
+ *   @p{PIC_SLAVE_ICW1} to @p{PIC_SLAVE_BASE}, then @p{PIC_MASTER_ICW2} to
+ *   @p{PIC_MASTER_BASE + 1}, @p{PIC_SLAVE_ICW2} to @p{PIC_SLAVE_BASE + 1},
+ *   @p{PIC_MASTER_ICW3} to @p{PIC_MASTER_BASE + 1}, @p{PIC_SLAVE_ICW3} to
+ *   @p{PIC_SLAVE_BASE + 1}, @p{PIC_MASTER_ICW4} to @p{PIC_MASTER_BASE + 1},
+ *   @p{PIC_SLAVE_ICW4} to @p{PIC_SLAVE_BASE + 1}, and then the masks @p{0xfb}
+ *   to @p{PIC_MASTER_BASE + 1} and @p{0xff} to @p{PIC_SLAVE_BASE + 1}.
+ *   @traced_from{HLRQ_PIC_POK_PIC_INIT_01}
  *
  * @design
- * 1. Use the macro `outb (PIC_MASTER_BASE, PIC_MASTER_ICW1)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 2. Use the macro `outb (PIC_SLAVE_BASE, PIC_SLAVE_ICW1)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 3. Use the macro `outb (PIC_MASTER_BASE + 1, PIC_MASTER_ICW2)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 4. Use the macro `outb (PIC_SLAVE_BASE + 1, PIC_SLAVE_ICW2)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 5. Use the macro `outb (PIC_MASTER_BASE + 1, PIC_MASTER_ICW3)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 6. Use the macro `outb (PIC_SLAVE_BASE + 1, PIC_SLAVE_ICW3)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 7. Use the macro `outb (PIC_MASTER_BASE + 1, PIC_MASTER_ICW4)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 8. Use the macro `outb (PIC_SLAVE_BASE + 1, PIC_SLAVE_ICW4)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 9. Use the macro `outb (PIC_MASTER_BASE + 1, 0xfb)`.
- *    \llrref{LLRQ_PIC_POK_PIC_INIT_01}
- * 10. Use the macro `outb (PIC_SLAVE_BASE + 1, 0xff)`.
- *     \llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 1. Use the macro @p{outb (PIC_MASTER_BASE, PIC_MASTER_ICW1)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 2. Use the macro @p{outb (PIC_SLAVE_BASE, PIC_SLAVE_ICW1)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 3. Use the macro @p{outb (PIC_MASTER_BASE + 1, PIC_MASTER_ICW2)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 4. Use the macro @p{outb (PIC_SLAVE_BASE + 1, PIC_SLAVE_ICW2)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 5. Use the macro @p{outb (PIC_MASTER_BASE + 1, PIC_MASTER_ICW3)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 6. Use the macro @p{outb (PIC_SLAVE_BASE + 1, PIC_SLAVE_ICW3)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 7. Use the macro @p{outb (PIC_MASTER_BASE + 1, PIC_MASTER_ICW4)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 8. Use the macro @p{outb (PIC_SLAVE_BASE + 1, PIC_SLAVE_ICW4)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 9. Use the macro @p{outb (PIC_MASTER_BASE + 1, 0xfb)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_INIT_01}
+ * 10. Use the macro @p{outb (PIC_SLAVE_BASE + 1, 0xff)}.
+ *     @llrref{LLRQ_PIC_POK_PIC_INIT_01}
  *
  * @calls
- * - `x86_outb()`
+ * - x86_outb()
  */
 void pok_pic_init (void)
 {
@@ -149,15 +148,15 @@ void pok_pic_init (void)
 }
 
 /**
- * @funcname `pok_pic_mask`
+ * @funcname pok_pic_mask
  *
  * @description
  * Masks (disables) one IRQ line of the interrupt controllers.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `irq` | `uint8_t` | [in] The IRQ line, 0-15. |
+ * @table
+ * @row{irq, uint8_t, [in] The IRQ line, 0-15.}
+ * @endtable
  *
  * @return POK_ERRNO_OK, or POK_ERRNO_EINVAL if irq is above 15.
  *
@@ -165,63 +164,54 @@ void pok_pic_init (void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mask` | `uint8_t` | The interrupt mask read from the controller |
+ * @table
+ * @row{mask, uint8_t, The interrupt mask read from the controller}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIC_POK_PIC_MASK_01}: If `irq` is from 0 to 15,
- *   `pok_pic_mask()` shall mask that IRQ line of the interrupt controllers and
- *   return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIC_POK_PIC_MASK_02}
- *   - \llrref{LLRQ_PIC_POK_PIC_MASK_03}
- * - \hlrid{HLRQ_PIC_POK_PIC_MASK_02}: If `irq` is greater than 15,
- *   `pok_pic_mask()` shall return `POK_ERRNO_EINVAL` without masking a line.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIC_POK_PIC_MASK_01}
+ * - @hlrid{HLRQ_PIC_POK_PIC_MASK_01}: If @p irq is from 0 to 15,
+ *   @p pok_pic_mask() shall mask that IRQ line of the interrupt controllers and
+ *   return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_INT_006}
+ *   @traces_to{LLRQ_PIC_POK_PIC_MASK_02, LLRQ_PIC_POK_PIC_MASK_03}
+ * - @hlrid{HLRQ_PIC_POK_PIC_MASK_02}: If @p irq is greater than 15,
+ *   @p pok_pic_mask() shall return @p{POK_ERRNO_EINVAL} without masking a line.
+ *   @traced_from{SRQ_JET_INT_006}
+ *   @traces_to{LLRQ_PIC_POK_PIC_MASK_01}
  *
  * @llr
- * - \llrid{LLRQ_PIC_POK_PIC_MASK_01}: If `irq` is greater than 15,
- *   `pok_pic_mask()` shall return `POK_ERRNO_EINVAL` without reading or writing
- *   a port.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_MASK_02}
- * - \llrid{LLRQ_PIC_POK_PIC_MASK_02}: If `irq` is less than 8, `pok_pic_mask()`
- *   shall read the byte at `PIC_MASTER_BASE + 1` with `inb()`, write it back
- *   with `outb()` with its bit `irq` set, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_MASK_01}
- * - \llrid{LLRQ_PIC_POK_PIC_MASK_03}: If `irq` is from 8 to 15,
- *   `pok_pic_mask()` shall read the byte at `PIC_SLAVE_BASE + 1` with `inb()`,
- *   write it back with `outb()` with its bit `irq` minus 8 set, and return
- *   `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_MASK_01}
+ * - @llrid{LLRQ_PIC_POK_PIC_MASK_01}: If @p irq is greater than 15,
+ *   @p pok_pic_mask() shall return @p{POK_ERRNO_EINVAL} without reading or
+ *   writing a port.
+ *   @traced_from{HLRQ_PIC_POK_PIC_MASK_02}
+ * - @llrid{LLRQ_PIC_POK_PIC_MASK_02}: If @p irq is less than 8,
+ *   @p pok_pic_mask() shall read the byte at @p{PIC_MASTER_BASE + 1} with
+ *   @p inb(), write it back with @p outb() with its bit @p irq set, and return
+ *   @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PIC_POK_PIC_MASK_01}
+ * - @llrid{LLRQ_PIC_POK_PIC_MASK_03}: If @p irq is from 8 to 15,
+ *   @p pok_pic_mask() shall read the byte at @p{PIC_SLAVE_BASE + 1} with
+ *   @p inb(), write it back with @p outb() with its bit @p irq minus 8 set, and
+ *   return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PIC_POK_PIC_MASK_01}
  *
  * @design
- * 1. If `irq` is greater than `15U`: \llrref{LLRQ_PIC_POK_PIC_MASK_01}
- *    1. Return `(POK_ERRNO_EINVAL)`.
- * 2. If `irq` is less than `8U`: \llrref{LLRQ_PIC_POK_PIC_MASK_02}
- *    1. Set `mask` to `inb (PIC_MASTER_BASE + 1)`.
+ * 1. If @p irq is greater than @p{15U}: @llrref{LLRQ_PIC_POK_PIC_MASK_01}
+ *    1. Return @p{(POK_ERRNO_EINVAL)}.
+ * 2. If @p irq is less than @p{8U}: @llrref{LLRQ_PIC_POK_PIC_MASK_02}
+ *    1. Set @p mask to @p{inb (PIC_MASTER_BASE + 1)}.
  *    2. Use the macro
- *       `outb (PIC_MASTER_BASE + 1, (uint8_t) (mask | (1U << irq)))`.
- * 3. Otherwise: \llrref{LLRQ_PIC_POK_PIC_MASK_03}
- *    1. Set `mask` to `inb (PIC_SLAVE_BASE + 1)`.
+ *       @p{outb (PIC_MASTER_BASE + 1, (uint8_t) (mask | (1U << irq)))}.
+ * 3. Otherwise: @llrref{LLRQ_PIC_POK_PIC_MASK_03}
+ *    1. Set @p mask to @p{inb (PIC_SLAVE_BASE + 1)}.
  *    2. Use the macro
- *       `outb (PIC_SLAVE_BASE + 1, (uint8_t) (mask | (1U << (irq - 8U))))`.
- * 4. Return `(POK_ERRNO_OK)`. \llrref{LLRQ_PIC_POK_PIC_MASK_02},
- *    \llrref{LLRQ_PIC_POK_PIC_MASK_03}
+ *       @p{outb (PIC_SLAVE_BASE + 1, (uint8_t) (mask | (1U << (irq - 8U))))}.
+ * 4. Return @p{(POK_ERRNO_OK)}. @llrref{LLRQ_PIC_POK_PIC_MASK_02},
+ *    @llrref{LLRQ_PIC_POK_PIC_MASK_03}
  *
  * @calls
- * - `x86_inb()`
- * - `x86_outb()`
+ * - x86_inb()
+ * - x86_outb()
  */
 int32_t pok_pic_mask (uint8_t irq)
 {
@@ -247,15 +237,15 @@ int32_t pok_pic_mask (uint8_t irq)
 }
 
 /**
- * @funcname `pok_pic_unmask`
+ * @funcname pok_pic_unmask
  *
  * @description
  * Unmasks (enables) one IRQ line of the interrupt controllers.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `irq` | `uint8_t` | [in] The IRQ line, 0-15. |
+ * @table
+ * @row{irq, uint8_t, [in] The IRQ line, 0-15.}
+ * @endtable
  *
  * @return POK_ERRNO_OK, or POK_ERRNO_EINVAL if irq is above 15.
  *
@@ -263,65 +253,55 @@ int32_t pok_pic_mask (uint8_t irq)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `mask` | `uint8_t` | The interrupt mask read from the controller |
+ * @table
+ * @row{mask, uint8_t, The interrupt mask read from the controller}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIC_POK_PIC_UNMASK_01}: If `irq` is from 0 to 15,
- *   `pok_pic_unmask()` shall unmask that IRQ line of the interrupt controllers
- *   and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIC_POK_PIC_UNMASK_02}
- *   - \llrref{LLRQ_PIC_POK_PIC_UNMASK_03}
- * - \hlrid{HLRQ_PIC_POK_PIC_UNMASK_02}: If `irq` is greater than 15,
- *   `pok_pic_unmask()` shall return `POK_ERRNO_EINVAL` without unmasking a
+ * - @hlrid{HLRQ_PIC_POK_PIC_UNMASK_01}: If @p irq is from 0 to 15,
+ *   @p pok_pic_unmask() shall unmask that IRQ line of the interrupt controllers
+ *   and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_INT_006}
+ *   @traces_to{LLRQ_PIC_POK_PIC_UNMASK_02, LLRQ_PIC_POK_PIC_UNMASK_03}
+ * - @hlrid{HLRQ_PIC_POK_PIC_UNMASK_02}: If @p irq is greater than 15,
+ *   @p pok_pic_unmask() shall return @p{POK_ERRNO_EINVAL} without unmasking a
  *   line.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIC_POK_PIC_UNMASK_01}
+ *   @traced_from{SRQ_JET_INT_006}
+ *   @traces_to{LLRQ_PIC_POK_PIC_UNMASK_01}
  *
  * @llr
- * - \llrid{LLRQ_PIC_POK_PIC_UNMASK_01}: If `irq` is greater than 15,
- *   `pok_pic_unmask()` shall return `POK_ERRNO_EINVAL` without reading or
+ * - @llrid{LLRQ_PIC_POK_PIC_UNMASK_01}: If @p irq is greater than 15,
+ *   @p pok_pic_unmask() shall return @p{POK_ERRNO_EINVAL} without reading or
  *   writing a port.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_UNMASK_02}
- * - \llrid{LLRQ_PIC_POK_PIC_UNMASK_02}: If `irq` is less than 8,
- *   `pok_pic_unmask()` shall read the byte at `PIC_MASTER_BASE + 1` with
- *   `inb()`, write it back with `outb()` with its bit `irq` cleared, and return
- *   `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_UNMASK_01}
- * - \llrid{LLRQ_PIC_POK_PIC_UNMASK_03}: If `irq` is from 8 to 15,
- *   `pok_pic_unmask()` shall read the byte at `PIC_SLAVE_BASE + 1` with
- *   `inb()`, write it back with `outb()` with its bit `irq` minus 8 cleared,
- *   and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_UNMASK_01}
+ *   @traced_from{HLRQ_PIC_POK_PIC_UNMASK_02}
+ * - @llrid{LLRQ_PIC_POK_PIC_UNMASK_02}: If @p irq is less than 8,
+ *   @p pok_pic_unmask() shall read the byte at @p{PIC_MASTER_BASE + 1} with
+ *   @p inb(), write it back with @p outb() with its bit @p irq cleared, and
+ *   return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PIC_POK_PIC_UNMASK_01}
+ * - @llrid{LLRQ_PIC_POK_PIC_UNMASK_03}: If @p irq is from 8 to 15,
+ *   @p pok_pic_unmask() shall read the byte at @p{PIC_SLAVE_BASE + 1} with
+ *   @p inb(), write it back with @p outb() with its bit @p irq minus 8 cleared,
+ *   and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_PIC_POK_PIC_UNMASK_01}
  *
  * @design
- * 1. If `irq` is greater than `15U`: \llrref{LLRQ_PIC_POK_PIC_UNMASK_01}
- *    1. Return `(POK_ERRNO_EINVAL)`.
- * 2. If `irq` is less than `8U`: \llrref{LLRQ_PIC_POK_PIC_UNMASK_02}
- *    1. Set `mask` to `inb(PIC_MASTER_BASE + 1)`.
+ * 1. If @p irq is greater than @p{15U}: @llrref{LLRQ_PIC_POK_PIC_UNMASK_01}
+ *    1. Return @p{(POK_ERRNO_EINVAL)}.
+ * 2. If @p irq is less than @p{8U}: @llrref{LLRQ_PIC_POK_PIC_UNMASK_02}
+ *    1. Set @p mask to @p{inb(PIC_MASTER_BASE + 1)}.
  *    2. Use the macro
- *       `outb(PIC_MASTER_BASE + 1, (uint8_t) (mask & ~(1U << irq)))`.
- * 3. Otherwise: \llrref{LLRQ_PIC_POK_PIC_UNMASK_03}
- *    1. Set `mask` to `inb(PIC_SLAVE_BASE + 1)`.
+ *       @p{outb(PIC_MASTER_BASE + 1, (uint8_t) (mask & ~(1U << irq)))}.
+ * 3. Otherwise: @llrref{LLRQ_PIC_POK_PIC_UNMASK_03}
+ *    1. Set @p mask to @p{inb(PIC_SLAVE_BASE + 1)}.
  *    2. Use the macro
- *       `outb(PIC_SLAVE_BASE + 1, (uint8_t) (mask & ~(1U << (irq - 8U))))`.
- * 4. Return `(POK_ERRNO_OK)`. \llrref{LLRQ_PIC_POK_PIC_UNMASK_02},
- *    \llrref{LLRQ_PIC_POK_PIC_UNMASK_03}
+ *       @p{outb(PIC_SLAVE_BASE + 1, (uint8_t) (mask & ~(1U << (irq - 8U))))}.
+ * 4. Return @p{(POK_ERRNO_OK)}. @llrref{LLRQ_PIC_POK_PIC_UNMASK_02},
+ *    @llrref{LLRQ_PIC_POK_PIC_UNMASK_03}
  *
  * @calls
- * - `x86_inb()`
- * - `x86_outb()`
+ * - x86_inb()
+ * - x86_outb()
  */
 int32_t pok_pic_unmask(uint8_t irq)
 {
@@ -346,16 +326,16 @@ int32_t pok_pic_unmask(uint8_t irq)
 }
 
 /**
- * @funcname `pok_pic_eoi`
+ * @funcname pok_pic_eoi
  *
  * @description
  * Signals the end of an interrupt to the interrupt controllers, so that they
  * deliver the next one. Called by the interrupt handlers of the board.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `irq` | `uint8_t` | [in] The IRQ line that was handled, 0-15. |
+ * @table
+ * @row{irq, uint8_t, [in] The IRQ line that was handled, 0-15.}
+ * @endtable
  *
  * @globals
  * None.
@@ -364,34 +344,29 @@ int32_t pok_pic_unmask(uint8_t irq)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIC_POK_PIC_EOI_01}: `pok_pic_eoi()` shall acknowledge an
+ * - @hlrid{HLRQ_PIC_POK_PIC_EOI_01}: @p pok_pic_eoi() shall acknowledge an
  *   interrupt at the interrupt controllers, so that they deliver the next one.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIC_POK_PIC_EOI_01}
- *   - \llrref{LLRQ_PIC_POK_PIC_EOI_02}
+ *   @traced_from{SRQ_JET_INT_005}
+ *   @traces_to{LLRQ_PIC_POK_PIC_EOI_01, LLRQ_PIC_POK_PIC_EOI_02}
  *
  * @llr
- * - \llrid{LLRQ_PIC_POK_PIC_EOI_01}: If and only if `irq` is 8 or more,
- *   `pok_pic_eoi()` shall first write `0x20` to `PIC_SLAVE_BASE` with `outb()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_EOI_01}
- * - \llrid{LLRQ_PIC_POK_PIC_EOI_02}: `pok_pic_eoi()` shall write `0x20` to
- *   `PIC_MASTER_BASE` with `outb()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIC_POK_PIC_EOI_01}
+ * - @llrid{LLRQ_PIC_POK_PIC_EOI_01}: If and only if @p irq is 8 or more,
+ *   @p pok_pic_eoi() shall first write @p{0x20} to @p{PIC_SLAVE_BASE} with
+ *   @p outb().
+ *   @traced_from{HLRQ_PIC_POK_PIC_EOI_01}
+ * - @llrid{LLRQ_PIC_POK_PIC_EOI_02}: @p pok_pic_eoi() shall write @p{0x20} to
+ *   @p{PIC_MASTER_BASE} with @p outb().
+ *   @traced_from{HLRQ_PIC_POK_PIC_EOI_01}
  *
  * @design
- * 1. If `irq` is greater than or equal to `8U`:
- *    \llrref{LLRQ_PIC_POK_PIC_EOI_01}
- *    1. Use the macro `outb (PIC_SLAVE_BASE, 0x20)`.
- * 2. Use the macro `outb (PIC_MASTER_BASE, 0x20)`.
- *    \llrref{LLRQ_PIC_POK_PIC_EOI_02}
+ * 1. If @p irq is greater than or equal to @p{8U}:
+ *    @llrref{LLRQ_PIC_POK_PIC_EOI_01}
+ *    1. Use the macro @p{outb (PIC_SLAVE_BASE, 0x20)}.
+ * 2. Use the macro @p{outb (PIC_MASTER_BASE, 0x20)}.
+ *    @llrref{LLRQ_PIC_POK_PIC_EOI_02}
  *
  * @calls
- * - `x86_outb()`
+ * - x86_outb()
  */
 void pok_pic_eoi (uint8_t irq)
 {

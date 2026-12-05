@@ -27,6 +27,11 @@
  * unsigned constants.
  * Modified by Kirill Brazhnikov, 2026-11-03: long lines are wrapped at 80
  * columns.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,7 @@
 #include <types.h>
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_PARTITIONS`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_PARTITIONS
  *
  * @description
  * The maximum number of partitions of the module (module scope).
@@ -45,7 +50,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_PARTITIONS     32
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_MESSAGES`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_MESSAGES
  *
  * @description
  * The maximum number of messages of a port or buffer (module scope).
@@ -53,7 +58,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_MESSAGES       512
 
 /**
- * @macroname `SYSTEM_LIMIT_MESSAGE_SIZE`
+ * @macroname SYSTEM_LIMIT_MESSAGE_SIZE
  *
  * @description
  * The maximum size of a message, in bytes (module scope).
@@ -61,7 +66,7 @@
 #define SYSTEM_LIMIT_MESSAGE_SIZE             8192
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_PROCESSES`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_PROCESSES
  *
  * @description
  * The maximum number of processes of a partition (partition scope).
@@ -69,7 +74,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_PROCESSES      128
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_SAMPLING_PORTS`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_SAMPLING_PORTS
  *
  * @description
  * The maximum number of sampling ports of a partition (partition scope).
@@ -77,7 +82,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_SAMPLING_PORTS 512
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_QUEUING_PORTS`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_QUEUING_PORTS
  *
  * @description
  * The maximum number of queuing ports of a partition (partition scope).
@@ -85,7 +90,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_QUEUING_PORTS  512
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_BUFFERS`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_BUFFERS
  *
  * @description
  * The maximum number of buffers of a partition (partition scope).
@@ -93,7 +98,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_BUFFERS        256
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_BLACKBOARDS`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_BLACKBOARDS
  *
  * @description
  * The maximum number of blackboards of a partition (partition scope).
@@ -101,7 +106,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_BLACKBOARDS    256
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_SEMAPHORES`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_SEMAPHORES
  *
  * @description
  * The maximum number of semaphores of a partition (partition scope).
@@ -109,7 +114,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_SEMAPHORES     256
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_EVENTS`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_EVENTS
  *
  * @description
  * The maximum number of events of a partition (partition scope).
@@ -117,7 +122,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_EVENTS         256
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_MUTEXES`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_MUTEXES
  *
  * @description
  * The maximum number of mutexes of a partition (partition scope).
@@ -135,7 +140,7 @@
  */
 
 /**
- * @typename `APEX_BYTE`
+ * @typename APEX_BYTE
  *
  * @description
  * 8-bit unsigned.
@@ -143,7 +148,7 @@
 typedef   uint8_t          APEX_BYTE;
 
 /**
- * @typename `APEX_INTEGER`
+ * @typename APEX_INTEGER
  *
  * @description
  * 32-bit signed.
@@ -151,7 +156,7 @@ typedef   uint8_t          APEX_BYTE;
 typedef   int32_t          APEX_INTEGER;
 
 /**
- * @typename `APEX_UNSIGNED`
+ * @typename APEX_UNSIGNED
  *
  * @description
  * 32-bit unsigned.
@@ -159,7 +164,7 @@ typedef   int32_t          APEX_INTEGER;
 typedef   uint32_t         APEX_UNSIGNED;
 
 /**
- * @typename `APEX_LONG_INTEGER`
+ * @typename APEX_LONG_INTEGER
  *
  * @description
  * 64-bit signed.
@@ -173,7 +178,7 @@ _Static_assert(sizeof(APEX_LONG_INTEGER) == 8U,
 /* General APEX types. */
 
 /**
- * @typename `RETURN_CODE_TYPE`
+ * @typename RETURN_CODE_TYPE
  *
  * @description
  * The return code of an APEX service.
@@ -193,7 +198,7 @@ enum {
 #define   MAX_NAME_LENGTH              30
 
 /**
- * @typename `NAME_TYPE`
+ * @typename NAME_TYPE
  *
  * @description
  * The name of an APEX object (not necessarily terminated by a null character).
@@ -201,7 +206,7 @@ enum {
 typedef   char             NAME_TYPE[MAX_NAME_LENGTH];
 
 /**
- * @typename `SYSTEM_ADDRESS_TYPE`
+ * @typename SYSTEM_ADDRESS_TYPE
  *
  * @description
  * An address: the entry point of a process.
@@ -209,7 +214,7 @@ typedef   char             NAME_TYPE[MAX_NAME_LENGTH];
 typedef   void             (* SYSTEM_ADDRESS_TYPE);
 
 /**
- * @typename `MESSAGE_ADDR_TYPE`
+ * @typename MESSAGE_ADDR_TYPE
  *
  * @description
  * The address of a message.
@@ -217,7 +222,7 @@ typedef   void             (* SYSTEM_ADDRESS_TYPE);
 typedef   APEX_BYTE*       MESSAGE_ADDR_TYPE;
 
 /**
- * @typename `MESSAGE_SIZE_TYPE`
+ * @typename MESSAGE_SIZE_TYPE
  *
  * @description
  * The size of a message.
@@ -225,7 +230,7 @@ typedef   APEX_BYTE*       MESSAGE_ADDR_TYPE;
 typedef   APEX_INTEGER     MESSAGE_SIZE_TYPE;
 
 /**
- * @typename `MESSAGE_RANGE_TYPE`
+ * @typename MESSAGE_RANGE_TYPE
  *
  * @description
  * A number of messages.
@@ -233,7 +238,7 @@ typedef   APEX_INTEGER     MESSAGE_SIZE_TYPE;
 typedef   APEX_INTEGER     MESSAGE_RANGE_TYPE;
 
 /**
- * @typename `PORT_DIRECTION_TYPE`
+ * @typename PORT_DIRECTION_TYPE
  *
  * @description
  * Whether a port sends or receives.
@@ -244,7 +249,7 @@ typedef   enum {
 } PORT_DIRECTION_TYPE;
 
 /**
- * @typename `QUEUING_DISCIPLINE_TYPE`
+ * @typename QUEUING_DISCIPLINE_TYPE
  *
  * @description
  * The order in which waiting processes get a resource.
@@ -258,7 +263,7 @@ typedef   enum {
 } QUEUING_DISCIPLINE_TYPE;
 
 /**
- * @typename `SYSTEM_TIME_TYPE`
+ * @typename SYSTEM_TIME_TYPE
  *
  * @description
  * 64-bit signed integer with a 1 nanosecond LSB.
@@ -266,7 +271,7 @@ typedef   enum {
 typedef   APEX_LONG_INTEGER     SYSTEM_TIME_TYPE;
 
 /**
- * @macroname `INFINITE_TIME_VALUE`
+ * @macroname INFINITE_TIME_VALUE
  *
  * @description
  * An infinite time: no time-out, no period or no deadline.
@@ -274,7 +279,7 @@ typedef   APEX_LONG_INTEGER     SYSTEM_TIME_TYPE;
 #define   INFINITE_TIME_VALUE       -1
 
 /**
- * @typename `PROCESSOR_CORE_ID_TYPE`
+ * @typename PROCESSOR_CORE_ID_TYPE
  *
  * @description
  * The identifier of a processor core.
@@ -282,7 +287,7 @@ typedef   APEX_LONG_INTEGER     SYSTEM_TIME_TYPE;
 typedef   APEX_INTEGER     PROCESSOR_CORE_ID_TYPE;
 
 /**
- * @macroname `CORE_AFFINITY_NO_PREFERENCE`
+ * @macroname CORE_AFFINITY_NO_PREFERENCE
  *
  * @description
  * Any processor core of the partition (CONFIGURE_ERROR_HANDLER()).

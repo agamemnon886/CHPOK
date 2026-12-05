@@ -37,6 +37,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -65,16 +71,16 @@
  */
 
 /**
- * @funcname `time_print_char`
+ * @funcname time_print_char
  *
  * @description
  * Appends a single character to the output.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tfs` | `time_format_state_t *` | [in,out] The output. |
- * | `c` | `char` | [in] The character. |
+ * @table
+ * @row{tfs, time_format_state_t *, [in,out] The output.}
+ * @row{c, char, [in] The character.}
+ * @endtable
  *
  * @return true on success, false if there is no room for it.
  *
@@ -82,23 +88,23 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ok` | `bool` | Whether it was appended |
+ * @table
+ * @row{ok, bool, Whether it was appended}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `ok` to `false`.
- * 2. If `tfs->n` is greater than `1U`:
- *    1. Set `*tfs->out` to `c`.
- *    2. Increment `tfs->out`.
- *    3. Decrement `tfs->n`.
- *    4. Increment `tfs->bytes_used_total`.
- *    5. Set `ok` to `true`.
- * 3. Return `ok`.
+ * 1. Set @p ok to @p false.
+ * 2. If @p{tfs->n} is greater than @p{1U}:
+ *    1. Set @p{*tfs->out} to @p c.
+ *    2. Increment @p{tfs->out}.
+ *    3. Decrement @p{tfs->n}.
+ *    4. Increment @p{tfs->bytes_used_total}.
+ *    5. Set @p ok to @p true.
+ * 3. Return @p ok.
  *
  * @calls
  * None.
@@ -118,16 +124,16 @@ static bool time_print_char(time_format_state_t* tfs, char c)
 }
 
 /**
- * @funcname `time_print_string`
+ * @funcname time_print_string
  *
  * @description
  * Appends a string to the output.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tfs` | `time_format_state_t *` | [in,out] The output. |
- * | `s` | `const char *` | [in] The string. |
+ * @table
+ * @row{tfs, time_format_state_t *, [in,out] The output.}
+ * @row{s, const char *, [in] The string.}
+ * @endtable
  *
  * @return true on success, false if there is no room for it.
  *
@@ -135,30 +141,31 @@ static bool time_print_char(time_format_state_t* tfs, char c)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bytes_needed` | `size_t` | The length of the string |
- * | `ok` | `bool` | Whether it was appended |
+ * @table
+ * @row{bytes_needed, size_t, The length of the string}
+ * @row{ok, bool, Whether it was appended}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `strlen()` with the argument `s`, and store the result in
- *    `bytes_needed`.
- * 2. Set `ok` to `false`.
- * 3. If `bytes_needed` is less than `tfs->n`:
- *    1. Call `memcpy()` with the arguments `tfs->out`, `s` and `bytes_needed`.
- *    2. Add `bytes_needed` to `tfs->bytes_used_total`.
- *    3. Add `bytes_needed` to `tfs->out`.
- *    4. Subtract `bytes_needed` from `tfs->n`.
- *    5. Set `ok` to `true`.
- * 4. Return `ok`.
+ * 1. Call @p strlen() with the argument @p s, and store the result in
+ *    @p bytes_needed.
+ * 2. Set @p ok to @p false.
+ * 3. If @p bytes_needed is less than @p{tfs->n}:
+ *    1. Call @p memcpy() with the arguments @p{tfs->out}, @p s and
+ *       @p bytes_needed.
+ *    2. Add @p bytes_needed to @p{tfs->bytes_used_total}.
+ *    3. Add @p bytes_needed to @p{tfs->out}.
+ *    4. Subtract @p bytes_needed from @p{tfs->n}.
+ *    5. Set @p ok to @p true.
+ * 4. Return @p ok.
  *
  * @calls
- * - `strlen()`
- * - `memcpy()`
+ * - strlen()
+ * - memcpy()
  */
 static bool time_print_string(time_format_state_t* tfs, const char* s)
 {
@@ -177,19 +184,19 @@ static bool time_print_string(time_format_state_t* tfs, const char* s)
 }
 
 /**
- * @funcname `time_print_number`
+ * @funcname time_print_number
  *
  * @description
  * Appends a decimal number of at least a width, padded on the left; a negative
  * number is prefixed with '-'.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tfs` | `time_format_state_t *` | [in,out] The output. |
- * | `value` | `int64_t` | [in] The number. |
- * | `width` | `uint32_t` | [in] The width. |
- * | `pad` | `char` | [in] The padding character ('0' or ' '). |
+ * @table
+ * @row{tfs, time_format_state_t *, [in,out] The output.}
+ * @row{value, int64_t, [in] The number.}
+ * @row{width, uint32_t, [in] The width.}
+ * @row{pad, char, [in] The padding character ('0' or ' ').}
+ * @endtable
  *
  * @return true on success, false if there is no room for it.
  *
@@ -197,43 +204,43 @@ static bool time_print_string(time_format_state_t* tfs, const char* s)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `buf` | `char[24]` | The characters, last first |
- * | `digits` | `static const char[11]` | The digit characters |
- * | `len` | `uint32_t` | Their number |
- * | `magnitude` | `uint64_t` | The part not converted yet |
- * | `ok` | `bool` | Whether it was appended so far |
+ * @table
+ * @row{buf, char[24], The characters, last first}
+ * @row{digits, static const char[11], The digit characters}
+ * @row{len, uint32_t, Their number}
+ * @row{magnitude, uint64_t, The part not converted yet}
+ * @row{ok, bool, Whether it was appended so far}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `len` to `0U`.
- * 2. Set `magnitude` to `(0U - (uint64_t) value)` if `value` is less than `0`,
- *    otherwise `(uint64_t) value`.
- * 3. Set `ok` to `true`.
- * 4. Repeat the following while `magnitude` is not equal to `0U` (at least
+ * 1. Set @p len to @p{0U}.
+ * 2. Set @p magnitude to @p{(0U - (uint64_t) value)} if @p value is less than
+ *    @p 0, otherwise @p{(uint64_t) value}.
+ * 3. Set @p ok to @p true.
+ * 4. Repeat the following while @p magnitude is not equal to @p{0U} (at least
  *    once):
- *    1. Set `buf[len]` to `digits[magnitude % 10U]`.
- *    2. Increment `len`.
- *    3. Divide `magnitude` by `10U`.
- * 5. If `value` is less than `0`:
- *    1. Set `buf[len]` to `'-'`.
- *    2. Increment `len`.
- * 6. While `len` is less than `width` and `len` is less than
- *    `(uint32_t) sizeof(buf)`:
- *    1. Set `buf[len]` to `pad`.
- *    2. Increment `len`.
- * 7. While `ok` is true and `len` is greater than `0U`:
- *    1. Decrement `len`.
- *    2. Call `time_print_char()` with the arguments `tfs` and `buf[len]`, and
- *       store the result in `ok`.
- * 8. Return `ok`.
+ *    1. Set @p{buf[len]} to @p{digits[magnitude % 10U]}.
+ *    2. Increment @p len.
+ *    3. Divide @p magnitude by @p{10U}.
+ * 5. If @p value is less than @p 0:
+ *    1. Set @p{buf[len]} to @p{'-'}.
+ *    2. Increment @p len.
+ * 6. While @p len is less than @p width and @p len is less than
+ *    @p{(uint32_t) sizeof(buf)}:
+ *    1. Set @p{buf[len]} to @p pad.
+ *    2. Increment @p len.
+ * 7. While @p ok is true and @p len is greater than @p{0U}:
+ *    1. Decrement @p len.
+ *    2. Call @p time_print_char() with the arguments @p tfs and @p{buf[len]},
+ *       and store the result in @p ok.
+ * 8. Return @p ok.
  *
  * @calls
- * - `time_print_char()`
+ * - time_print_char()
  */
 static bool time_print_number(time_format_state_t* tfs, int64_t value,
     uint32_t width, char pad)
@@ -267,18 +274,18 @@ static bool time_print_number(time_format_state_t* tfs, int64_t value,
 }
 
 /**
- * @funcname `time_print_name`
+ * @funcname time_print_name
  *
  * @description
  * Appends a name from a locale table, or "?" if the index is out of range.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tfs` | `time_format_state_t *` | [in,out] The output. |
- * | `names` | `const char * const[]` | [in] The table. |
- * | `count` | `int32_t` | [in] Its size. |
- * | `index` | `int32_t` | [in] The index. |
+ * @table
+ * @row{tfs, time_format_state_t *, [in,out] The output.}
+ * @row{names, const char * const[], [in] The table.}
+ * @row{count, int32_t, [in] Its size.}
+ * @row{index, int32_t, [in] The index.}
+ * @endtable
  *
  * @return true on success, false if there is no room for it.
  *
@@ -293,12 +300,12 @@ static bool time_print_number(time_format_state_t* tfs, int64_t value,
  * @llr
  *
  * @design
- * 1. Call `time_print_string()` with the arguments `tfs` and `names[index]` if
- *    (`index` is greater than or equal to `0` and `index` is less than
- *    `count`), otherwise `"?"`, and return its result.
+ * 1. Call @p time_print_string() with the arguments @p tfs and @p{names[index]}
+ *    if (@p index is greater than or equal to @p 0 and @p index is less than
+ *    @p count), otherwise @p{"?"}, and return its result.
  *
  * @calls
- * - `time_print_string()`
+ * - time_print_string()
  */
 static bool time_print_name(time_format_state_t* tfs,
     const char* const names[], int32_t count, int32_t index)
@@ -308,7 +315,7 @@ static bool time_print_name(time_format_state_t* tfs,
 }
 
 /**
- * @funcname `iso_weeks_in_year`
+ * @funcname iso_weeks_in_year
  *
  * @description
  * Returns the number of ISO 8601 weeks of a year: 53 if it starts on a
@@ -316,9 +323,9 @@ static bool time_print_name(time_format_state_t* tfs,
  * is a Thursday then), else 52.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `year` | `int32_t` | [in] The year. |
+ * @table
+ * @row{year, int32_t, [in] The year.}
+ * @endtable
  *
  * @return 52 or 53.
  *
@@ -326,24 +333,24 @@ static bool time_print_name(time_format_state_t* tfs,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dec31_wday` | `int32_t` | The weekday of December 31st of the year |
- * | `prev` | `int32_t` | The preceding year |
- * | `prev_dec31_wday` | `int32_t` | The weekday of its December 31st |
+ * @table
+ * @row{dec31_wday, int32_t, The weekday of December 31st of the year}
+ * @row{prev, int32_t, The preceding year}
+ * @row{prev_dec31_wday, int32_t, The weekday of its December 31st}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `dec31_wday` to
- *    `(year + (year / 4) - (year / 100) + (year / 400)) % 7`.
- * 2. Set `prev` to `year - 1`.
- * 3. Set `prev_dec31_wday` to
- *    `(prev + (prev / 4) - (prev / 100) + (prev / 400)) % 7`.
- * 4. Return `53` if (`dec31_wday` is equal to `4` or `prev_dec31_wday` is equal
- *    to `3`), otherwise `52`.
+ * 1. Set @p dec31_wday to
+ *    @p{(year + (year / 4) - (year / 100) + (year / 400)) % 7}.
+ * 2. Set @p{prev} to @p{year - 1}.
+ * 3. Set @p prev_dec31_wday to
+ *    @p{(prev + (prev / 4) - (prev / 100) + (prev / 400)) % 7}.
+ * 4. Return @p 53 if (@p dec31_wday is equal to @p 4 or @p prev_dec31_wday is
+ *    equal to @p 3), otherwise @p 52.
  *
  * @calls
  * None.
@@ -361,7 +368,7 @@ static int32_t iso_weeks_in_year(int32_t year)
 }
 
 /**
- * @funcname `iso_week`
+ * @funcname iso_week
  *
  * @description
  * Returns the ISO 8601 (week-based) year and week of a date: weeks begin on a
@@ -370,46 +377,46 @@ static int32_t iso_weeks_in_year(int32_t year)
  * 29th-31st may belong to week 1 of the following year.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timeptr` | `const struct tm *` | [in] The date. |
- * | `year` | `int32_t *` | [out] Where the week-based year is stored. |
- * | `week` | `int32_t *` | [out] Where the week is stored. |
+ * @table
+ * @row{timeptr, const struct tm *, [in] The date.}
+ * @row{year, int32_t *, [out] Where the week-based year is stored.}
+ * @row{week, int32_t *, [out] Where the week is stored.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tm0_year` | `const int` | The year of tm_year 0 (1900) |
+ * @table
+ * @row{tm0_year, const int, The year of tm_year 0 (1900)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `w` | `int32_t` | The week |
- * | `wday_monday` | `int32_t` | The weekday, 1 (Monday) to 7 (Sunday) |
- * | `y` | `int32_t` | The year |
+ * @table
+ * @row{w, int32_t, The week}
+ * @row{wday_monday, int32_t, The weekday, 1 (Monday) to 7 (Sunday)}
+ * @row{y, int32_t, The year}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `y` to `timeptr->tm_year + tm0_year`.
- * 2. Set `wday_monday` to `((timeptr->tm_wday + 6) % 7) + 1`.
- * 3. Set `w` to `(((timeptr->tm_yday + 1) - wday_monday) + 10) / 7`.
- * 4. If `w` is less than `1`:
- *    1. Decrement `y`.
- *    2. Call `iso_weeks_in_year()` with the argument `y`, and store the result
- *       in `w`.
- * 5. Otherwise, if `w` is greater than `iso_weeks_in_year(y)`:
- *    1. Increment `y`.
- *    2. Set `w` to `1`.
+ * 1. Set @p y to @p{timeptr->tm_year + tm0_year}.
+ * 2. Set @p wday_monday to @p{((timeptr->tm_wday + 6) % 7) + 1}.
+ * 3. Set @p w to @p{(((timeptr->tm_yday + 1) - wday_monday) + 10) / 7}.
+ * 4. If @p w is less than @p 1:
+ *    1. Decrement @p y.
+ *    2. Call @p iso_weeks_in_year() with the argument @p y, and store the
+ *       result in @p w.
+ * 5. Otherwise, if @p w is greater than @p{iso_weeks_in_year(y)}:
+ *    1. Increment @p y.
+ *    2. Set @p w to @p 1.
  * 6. Otherwise:
  *    1. Do nothing.
- * 7. Set `*year` to `y`.
- * 8. Set `*week` to `w`.
+ * 7. Set @p{*year} to @p y.
+ * 8. Set @p{*week} to @p w.
  *
  * @calls
- * - `iso_weeks_in_year()`
+ * - iso_weeks_in_year()
  */
 static void iso_week(const struct tm* timeptr, int32_t* year, int32_t* week)
 {
@@ -434,66 +441,67 @@ static void iso_week(const struct tm* timeptr, int32_t* year, int32_t* week)
 }
 
 /**
- * @funcname `time_composite_format`
+ * @funcname time_composite_format
  *
  * @description
  * Returns the format which defines a conversion (such as %%c, %%D or %%T).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `spec` | `char` | [in] The conversion. |
+ * @table
+ * @row{spec, char, [in] The conversion.}
+ * @endtable
  *
  * @return The format, or NULL if the conversion isn't defined by another
  *         format.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_locale_time` | `locale_time_t *` | The time formats of the current locale |
+ * @table
+ * @row{current_locale_time, locale_time_t *, The time formats of the current
+ *   locale}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `format` | `const char *` | The format |
+ * @table
+ * @row{format, const char *, The format}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Depending on `spec`:
- *    1. Case `'c'`:
- *       1. Set `format` to `current_locale_time->date_time_format`.
+ * 1. Depending on @p{spec}:
+ *    1. Case @p{'c'}:
+ *       1. Set @p format to @p{current_locale_time->date_time_format}.
  *       2. Leave the switch.
- *    2. Case `'D'`:
- *       1. Set `format` to `"%%m/%%d/%%y"`.
+ *    2. Case @p{'D'}:
+ *       1. Set @p format to @p{"%%m/%%d/%%y"}.
  *       2. Leave the switch.
- *    3. Case `'F'`:
- *       1. Set `format` to `"%%Y-%%m-%%d"`.
+ *    3. Case @p{'F'}:
+ *       1. Set @p format to @p{"%%Y-%%m-%%d"}.
  *       2. Leave the switch.
- *    4. Case `'h'`:
- *       1. Set `format` to `"%%b"`.
+ *    4. Case @p{'h'}:
+ *       1. Set @p format to @p{"%%b"}.
  *       2. Leave the switch.
- *    5. Case `'r'`:
- *       1. Set `format` to `current_locale_time->time_12_format`.
+ *    5. Case @p{'r'}:
+ *       1. Set @p format to @p{current_locale_time->time_12_format}.
  *       2. Leave the switch.
- *    6. Case `'R'`:
- *       1. Set `format` to `"%%H:%%M"`.
+ *    6. Case @p{'R'}:
+ *       1. Set @p format to @p{"%%H:%%M"}.
  *       2. Leave the switch.
- *    7. Case `'T'`:
- *       1. Set `format` to `"%%H:%%M:%%S"`.
+ *    7. Case @p{'T'}:
+ *       1. Set @p format to @p{"%%H:%%M:%%S"}.
  *       2. Leave the switch.
- *    8. Case `'x'`:
- *       1. Set `format` to `current_locale_time->date_format`.
+ *    8. Case @p{'x'}:
+ *       1. Set @p format to @p{current_locale_time->date_format}.
  *       2. Leave the switch.
- *    9. Case `'X'`:
- *       1. Set `format` to `current_locale_time->time_format`.
+ *    9. Case @p{'X'}:
+ *       1. Set @p format to @p{current_locale_time->time_format}.
  *       2. Leave the switch.
  *    10. Otherwise (default):
- *        1. Set `format` to `NULL`.
+ *        1. Set @p format to @p NULL.
  *        2. Leave the switch.
- * 2. Return `format`.
+ * 2. Return @p format.
  *
  * @calls
  * None.
@@ -538,196 +546,206 @@ static const char* time_composite_format(char spec)
 }
 
 /**
- * @funcname `time_convert`
+ * @funcname time_convert
  *
  * @description
  * Appends the result of a conversion which isn't defined by another format (an
  * undefined one gives "??").
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tfs` | `time_format_state_t *` | [in,out] The output. |
- * | `spec` | `char` | [in] The conversion. |
- * | `timeptr` | `const struct tm *` | [in] The broken-down time. |
+ * @table
+ * @row{tfs, time_format_state_t *, [in,out] The output.}
+ * @row{spec, char, [in] The conversion.}
+ * @row{timeptr, const struct tm *, [in] The broken-down time.}
+ * @endtable
  *
  * @return true on success, false if there is no room for it.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_locale_time` | `locale_time_t *` | The time formats of the current locale |
- * | `timezone` | `long` | The difference between UTC and local time, in seconds |
- * | `tm0_year` | `const int` | The year of tm_year 0 (1900) |
+ * @table
+ * @row{current_locale_time, locale_time_t *, The time formats of the current
+ *   locale}
+ * @row{timezone, long, The difference between UTC and local time, in seconds}
+ * @row{tm0_year, const int, The year of tm_year 0 (1900)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `east` | `int64_t` | The offset of the time zone east of UTC, in seconds |
- * | `iso_week_number` | `int32_t` | The week-based week |
- * | `iso_year` | `int32_t` | The week-based year |
- * | `locale` | `const locale_time_t *` | The time formats of the locale |
- * | `minutes` | `int64_t` | Its magnitude, in minutes |
- * | `ok` | `bool` | Whether it was appended |
- * | `year` | `int32_t` | The year |
+ * @table
+ * @row{east, int64_t, The offset of the time zone east of UTC, in seconds}
+ * @row{iso_week_number, int32_t, The week-based week}
+ * @row{iso_year, int32_t, The week-based year}
+ * @row{locale, const locale_time_t *, The time formats of the locale}
+ * @row{minutes, int64_t, Its magnitude, in minutes}
+ * @row{ok, bool, Whether it was appended}
+ * @row{year, int32_t, The year}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `locale` to `current_locale_time`.
- * 2. Set `year` to `timeptr->tm_year + tm0_year`.
- * 3. Depending on `spec`:
- *    1. Case `'a'`:
- *       1. Call `time_print_name()` with the arguments `tfs`,
- *          `locale->weekday_abbrev`, `7` and `timeptr->tm_wday`, and store the
- *          result in `ok`.
+ * 1. Set @p locale to @p current_locale_time.
+ * 2. Set @p year to @p{timeptr->tm_year + tm0_year}.
+ * 3. Depending on @p{spec}:
+ *    1. Case @p{'a'}:
+ *       1. Call @p time_print_name() with the arguments @p tfs,
+ *          @p{locale->weekday_abbrev}, @p 7 and @p{timeptr->tm_wday}, and store
+ *          the result in @p ok.
  *       2. Leave the switch.
- *    2. Case `'A'`:
- *       1. Call `time_print_name()` with the arguments `tfs`,
- *          `locale->weekday`, `7` and `timeptr->tm_wday`, and store the result
- *          in `ok`.
+ *    2. Case @p{'A'}:
+ *       1. Call @p time_print_name() with the arguments @p tfs,
+ *          @p{locale->weekday}, @p 7 and @p{timeptr->tm_wday}, and store the
+ *          result in @p ok.
  *       2. Leave the switch.
- *    3. Case `'b'`:
- *       1. Call `time_print_name()` with the arguments `tfs`,
- *          `locale->month_abbrev`, `12` and `timeptr->tm_mon`, and store the
- *          result in `ok`.
+ *    3. Case @p{'b'}:
+ *       1. Call @p time_print_name() with the arguments @p tfs,
+ *          @p{locale->month_abbrev}, @p 12 and @p{timeptr->tm_mon}, and store
+ *          the result in @p ok.
  *       2. Leave the switch.
- *    4. Case `'B'`:
- *       1. Call `time_print_name()` with the arguments `tfs`, `locale->month`,
- *          `12` and `timeptr->tm_mon`, and store the result in `ok`.
+ *    4. Case @p{'B'}:
+ *       1. Call @p time_print_name() with the arguments @p tfs,
+ *          @p{locale->month}, @p 12 and @p{timeptr->tm_mon}, and store the
+ *          result in @p ok.
  *       2. Leave the switch.
- *    5. Case `'C'`:
- *       1. Call `time_print_number()` with the arguments `tfs`, `year / 100`,
- *          `2U` and `'0'`, and store the result in `ok`.
+ *    5. Case @p{'C'}:
+ *       1. Call @p time_print_number() with the arguments @p tfs,
+ *          @p{year / 100}, @p{2U} and @p{'0'}, and store the result in @p ok.
  *       2. Leave the switch.
- *    6. Case `'d'`:
- *       1. Call `time_print_number()` with the arguments `tfs`,
- *          `timeptr->tm_mday`, `2U` and `'0'`, and store the result in `ok`.
+ *    6. Case @p{'d'}:
+ *       1. Call @p time_print_number() with the arguments @p tfs,
+ *          @p{timeptr->tm_mday}, @p{2U} and @p{'0'}, and store the result in
+ *          @p ok.
  *       2. Leave the switch.
- *    7. Case `'e'`:
- *       1. Call `time_print_number()` with the arguments `tfs`,
- *          `timeptr->tm_mday`, `2U` and `' '`, and store the result in `ok`.
+ *    7. Case @p{'e'}:
+ *       1. Call @p time_print_number() with the arguments @p tfs,
+ *          @p{timeptr->tm_mday}, @p{2U} and @p{' '}, and store the result in
+ *          @p ok.
  *       2. Leave the switch.
- *    8. Case `'g'`:
- *       1. Call `iso_week()` with the arguments `timeptr`, the address of
- *          `iso_year` and the address of `iso_week_number`.
- *       2. Call `time_print_number()` with the arguments `tfs`,
- *          `((iso_year % 100) + 100) % 100`, `2U` and `'0'`, and store the
- *          result in `ok`.
+ *    8. Case @p{'g'}:
+ *       1. Call @p iso_week() with the arguments @p timeptr, the address of
+ *          @p iso_year and the address of @p iso_week_number.
+ *       2. Call @p time_print_number() with the arguments @p tfs,
+ *          @p{((iso_year % 100) + 100) % 100}, @p{2U} and @p{'0'}, and store
+ *          the result in @p ok.
  *       3. Leave the switch.
- *    9. Case `'G'`:
- *       1. Call `iso_week()` with the arguments `timeptr`, the address of
- *          `iso_year` and the address of `iso_week_number`.
- *       2. Call `time_print_number()` with the arguments `tfs`, `iso_year`,
- *          `1U` and `'0'`, and store the result in `ok`.
+ *    9. Case @p{'G'}:
+ *       1. Call @p iso_week() with the arguments @p timeptr, the address of
+ *          @p iso_year and the address of @p iso_week_number.
+ *       2. Call @p time_print_number() with the arguments @p tfs, @p iso_year,
+ *          @p{1U} and @p{'0'}, and store the result in @p ok.
  *       3. Leave the switch.
- *    10. Case `'H'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `timeptr->tm_hour`, `2U` and `'0'`, and store the result in `ok`.
+ *    10. Case @p{'H'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{timeptr->tm_hour}, @p{2U} and @p{'0'}, and store the result in
+ *           @p ok.
  *        2. Leave the switch.
- *    11. Case `'I'`:
- *        1. Call `time_print_number()` with the arguments `tfs`, `12` if
- *           `(timeptr->tm_hour % 12)` is equal to `0`, otherwise
- *           `(timeptr->tm_hour % 12)`, `2U` and `'0'`, and store the result in
- *           `ok`.
+ *    11. Case @p{'I'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs, @p 12 if
+ *           @p{(timeptr->tm_hour % 12)} is equal to @p 0, otherwise
+ *           @p{(timeptr->tm_hour % 12)}, @p{2U} and @p{'0'}, and store the
+ *           result in @p ok.
  *        2. Leave the switch.
- *    12. Case `'j'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `timeptr->tm_yday + 1`, `3U` and `'0'`, and store the result in
- *           `ok`.
+ *    12. Case @p{'j'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{timeptr->tm_yday + 1}, @p{3U} and @p{'0'}, and store the result
+ *           in @p ok.
  *        2. Leave the switch.
- *    13. Case `'m'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `timeptr->tm_mon + 1`, `2U` and `'0'`, and store the result in
- *           `ok`.
+ *    13. Case @p{'m'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{timeptr->tm_mon + 1}, @p{2U} and @p{'0'}, and store the result
+ *           in @p ok.
  *        2. Leave the switch.
- *    14. Case `'M'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `timeptr->tm_min`, `2U` and `'0'`, and store the result in `ok`.
+ *    14. Case @p{'M'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{timeptr->tm_min}, @p{2U} and @p{'0'}, and store the result in
+ *           @p ok.
  *        2. Leave the switch.
- *    15. Case `'n'`:
- *        1. Call `time_print_char()` with the arguments `tfs` and `'\n'`, and
- *           store the result in `ok`.
+ *    15. Case @p{'n'}:
+ *        1. Call @p time_print_char() with the arguments @p tfs and @p{'\n'},
+ *           and store the result in @p ok.
  *        2. Leave the switch.
- *    16. Case `'p'`:
- *        1. Call `time_print_name()` with the arguments `tfs`, `locale->am_pm`,
- *           `2` and `timeptr->tm_hour / 12`, and store the result in `ok`.
+ *    16. Case @p{'p'}:
+ *        1. Call @p time_print_name() with the arguments @p tfs,
+ *           @p{locale->am_pm}, @p 2 and @p{timeptr->tm_hour / 12}, and store
+ *           the result in @p ok.
  *        2. Leave the switch.
- *    17. Case `'S'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `timeptr->tm_sec`, `2U` and `'0'`, and store the result in `ok`.
+ *    17. Case @p{'S'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{timeptr->tm_sec}, @p{2U} and @p{'0'}, and store the result in
+ *           @p ok.
  *        2. Leave the switch.
- *    18. Case `'t'`:
- *        1. Call `time_print_char()` with the arguments `tfs` and `'\t'`, and
- *           store the result in `ok`.
+ *    18. Case @p{'t'}:
+ *        1. Call @p time_print_char() with the arguments @p tfs and @p{'\t'},
+ *           and store the result in @p ok.
  *        2. Leave the switch.
- *    19. Case `'u'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `((timeptr->tm_wday + 6) % 7) + 1`, `1U` and `'0'`, and store the
- *           result in `ok`.
+ *    19. Case @p{'u'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{((timeptr->tm_wday + 6) % 7) + 1}, @p{1U} and @p{'0'}, and store
+ *           the result in @p ok.
  *        2. Leave the switch.
- *    20. Case `'U'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `((timeptr->tm_yday + 7) - timeptr->tm_wday) / 7`, `2U` and `'0'`,
- *           and store the result in `ok`.
+ *    20. Case @p{'U'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{((timeptr->tm_yday + 7) - timeptr->tm_wday) / 7}, @p{2U} and
+ *           @p{'0'}, and store the result in @p ok.
  *        2. Leave the switch.
- *    21. Case `'V'`:
- *        1. Call `iso_week()` with the arguments `timeptr`, the address of
- *           `iso_year` and the address of `iso_week_number`.
- *        2. Call `time_print_number()` with the arguments `tfs`,
- *           `iso_week_number`, `2U` and `'0'`, and store the result in `ok`.
+ *    21. Case @p{'V'}:
+ *        1. Call @p iso_week() with the arguments @p timeptr, the address of
+ *           @p iso_year and the address of @p iso_week_number.
+ *        2. Call @p time_print_number() with the arguments @p tfs,
+ *           @p iso_week_number, @p{2U} and @p{'0'}, and store the result in
+ *           @p ok.
  *        3. Leave the switch.
- *    22. Case `'w'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `timeptr->tm_wday`, `1U` and `'0'`, and store the result in `ok`.
+ *    22. Case @p{'w'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{timeptr->tm_wday}, @p{1U} and @p{'0'}, and store the result in
+ *           @p ok.
  *        2. Leave the switch.
- *    23. Case `'W'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `((timeptr->tm_yday + 7) - ((timeptr->tm_wday + 6) % 7)) / 7`, `2U`
- *           and `'0'`, and store the result in `ok`.
+ *    23. Case @p{'W'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{((timeptr->tm_yday + 7) - ((timeptr->tm_wday + 6) % 7)) / 7},
+ *           @p{2U} and @p{'0'}, and store the result in @p ok.
  *        2. Leave the switch.
- *    24. Case `'y'`:
- *        1. Call `time_print_number()` with the arguments `tfs`,
- *           `((year % 100) + 100) % 100`, `2U` and `'0'`, and store the result
- *           in `ok`.
+ *    24. Case @p{'y'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs,
+ *           @p{((year % 100) + 100) % 100}, @p{2U} and @p{'0'}, and store the
+ *           result in @p ok.
  *        2. Leave the switch.
- *    25. Case `'Y'`:
- *        1. Call `time_print_number()` with the arguments `tfs`, `year`, `1U`
- *           and `'0'`, and store the result in `ok`.
+ *    25. Case @p{'Y'}:
+ *        1. Call @p time_print_number() with the arguments @p tfs, @p year,
+ *           @p{1U} and @p{'0'}, and store the result in @p ok.
  *        2. Leave the switch.
- *    26. Case `'z'`:
- *        1. Set `east` to `-(int64_t) timezone`.
- *        2. Set `minutes` to `((east < 0) ? -east : east) / 60`.
- *        3. Call `time_print_char()` with the arguments `tfs` and `'-'` if
- *           `east` is less than `0`, otherwise `'+'`, and store the result in
- *           `ok`.
- *        4. If `ok` is true:
- *           1. Call `time_print_number()` with the arguments `tfs`,
- *              `((minutes / 60) * 100) + (minutes % 60)`, `4U` and `'0'`, and
- *              store the result in `ok`.
+ *    26. Case @p{'z'}:
+ *        1. Set @p east to @p{-(int64_t) timezone}.
+ *        2. Set @p minutes to @p{((east < 0) ? -east : east) / 60}.
+ *        3. Call @p time_print_char() with the arguments @p tfs and @p{'-'} if
+ *           @p east is less than @p 0, otherwise @p{'+'}, and store the result
+ *           in @p ok.
+ *        4. If @p ok is true:
+ *           1. Call @p time_print_number() with the arguments @p tfs,
+ *              @p{((minutes / 60) * 100) + (minutes % 60)}, @p{4U} and @p{'0'},
+ *              and store the result in @p ok.
  *        5. Leave the switch.
- *    27. Case `'Z'`:
- *        1. Call `time_print_string()` with the arguments `tfs` and
- *           `locale->tz_name`, and store the result in `ok`.
+ *    27. Case @p{'Z'}:
+ *        1. Call @p time_print_string() with the arguments @p tfs and
+ *           @p{locale->tz_name}, and store the result in @p ok.
  *        2. Leave the switch.
- *    28. Case `'%%'`:
- *        1. Call `time_print_char()` with the arguments `tfs` and `'%%'`, and
- *           store the result in `ok`.
+ *    28. Case @p{'%%'}:
+ *        1. Call @p time_print_char() with the arguments @p tfs and @p{'%%'},
+ *           and store the result in @p ok.
  *        2. Leave the switch.
  *    29. Otherwise (default):
- *        1. Call `time_print_string()` with the arguments `tfs` and `"??"`, and
- *           store the result in `ok`.
+ *        1. Call @p time_print_string() with the arguments @p tfs and @p{"??"},
+ *           and store the result in @p ok.
  *        2. Leave the switch.
- * 4. Return `ok`.
+ * 4. Return @p ok.
  *
  * @calls
- * - `time_print_name()`
- * - `time_print_number()`
- * - `iso_week()`
- * - `time_print_char()`
- * - `time_print_string()`
+ * - time_print_name()
+ * - time_print_number()
+ * - iso_week()
+ * - time_print_char()
+ * - time_print_string()
  */
 static bool time_convert(time_format_state_t* tfs, char spec,
     const struct tm* timeptr)
@@ -854,7 +872,7 @@ static bool time_convert(time_format_state_t* tfs, char spec,
 }
 
 /**
- * @funcname `time_format`
+ * @funcname time_format
  *
  * @description
  * Produces the string of a format and a broken-down time according to the rules
@@ -862,11 +880,11 @@ static bool time_convert(time_format_state_t* tfs, char spec,
  * ignored.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tfs` | `time_format_state_t *` | [in,out] The output. |
- * | `format` | `const char *` | [in] The format. |
- * | `timeptr` | `const struct tm *` | [in] The broken-down time. |
+ * @table
+ * @row{tfs, time_format_state_t *, [in,out] The output.}
+ * @row{format, const char *, [in] The format.}
+ * @row{timeptr, const struct tm *, [in] The broken-down time.}
+ * @endtable
  *
  * @return true on success, false if there isn't enough room.
  *
@@ -874,59 +892,59 @@ static bool time_convert(time_format_state_t* tfs, char spec,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `depth` | `uint32_t` | The index of the innermost one |
- * | `done` | `bool` | Whether the format has ended |
- * | `formats` | `const char *[3]` | The formats being processed |
- * | `ok` | `bool` | Whether the output is complete so far |
- * | `spec` | `char` | The conversion |
- * | `sub_format` | `const char *` | The format of a composite conversion |
+ * @table
+ * @row{depth, uint32_t, The index of the innermost one}
+ * @row{done, bool, Whether the format has ended}
+ * @row{formats, const char *[3], The formats being processed}
+ * @row{ok, bool, Whether the output is complete so far}
+ * @row{spec, char, The conversion}
+ * @row{sub_format, const char *, The format of a composite conversion}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `depth` to `0U`.
- * 2. Set `ok` to `true`.
- * 3. Set `done` to `false`.
- * 4. Set `formats[0]` to `format`.
- * 5. While `ok` is true and `done` is false:
- *    1. If the value at `formats[depth]` is equal to `'\0'`:
- *       1. If `depth` is equal to `0U`:
- *          1. Set `done` to `true`.
+ * 1. Set @p depth to @p{0U}.
+ * 2. Set @p ok to @p true.
+ * 3. Set @p done to @p false.
+ * 4. Set @p{formats[0]} to @p format.
+ * 5. While @p ok is true and @p done is false:
+ *    1. If the value at @p{formats[depth]} is equal to @p{'\0'}:
+ *       1. If @p depth is equal to @p{0U}:
+ *          1. Set @p done to @p true.
  *       2. Otherwise:
- *          1. Decrement `depth`.
- *    2. Otherwise, if the value at `formats[depth]` is not equal to `'%%'`:
- *       1. Call `time_print_char()` with the arguments `tfs` and the value at
- *          `formats[depth]`, and store the result in `ok`.
- *       2. Increment `formats[depth]`.
+ *          1. Decrement @p depth.
+ *    2. Otherwise, if the value at @p{formats[depth]} is not equal to @p{'%%'}:
+ *       1. Call @p time_print_char() with the arguments @p tfs and the value at
+ *          @p{formats[depth]}, and store the result in @p ok.
+ *       2. Increment @p{formats[depth]}.
  *    3. Otherwise:
- *       1. Increment `formats[depth]`.
- *       2. While the value at `formats[depth]` is equal to `'E'` or the value
- *          at `formats[depth]` is equal to `'O'`:
- *          1. Increment `formats[depth]`.
- *       3. Set `spec` to the value at `formats[depth]`.
- *       4. If `spec` is equal to `'\0'`:
- *          1. Set `done` to `true`.
+ *       1. Increment @p{formats[depth]}.
+ *       2. While the value at @p{formats[depth]} is equal to @p{'E'} or the
+ *          value at @p{formats[depth]} is equal to @p{'O'}:
+ *          1. Increment @p{formats[depth]}.
+ *       3. Set @p spec to the value at @p{formats[depth]}.
+ *       4. If @p spec is equal to @p{'\0'}:
+ *          1. Set @p done to @p true.
  *       5. Otherwise:
- *          1. Increment `formats[depth]`.
- *          2. Call `time_composite_format()` with the argument `spec`, and
- *             store the result in `sub_format`.
- *          3. If `sub_format` is not NULL and `depth` is less than
- *             `(TIME_FORMAT_DEPTH - 1U)`:
- *             1. Increment `depth`.
- *             2. Set `formats[depth]` to `sub_format`.
+ *          1. Increment @p{formats[depth]}.
+ *          2. Call @p time_composite_format() with the argument @p spec, and
+ *             store the result in @p sub_format.
+ *          3. If @p sub_format is not NULL and @p depth is less than
+ *             @p{(TIME_FORMAT_DEPTH - 1U)}:
+ *             1. Increment @p depth.
+ *             2. Set @p{formats[depth]} to @p sub_format.
  *          4. Otherwise:
- *             1. Call `time_convert()` with the arguments `tfs`, `spec` and
- *                `timeptr`, and store the result in `ok`.
- * 6. Return `ok`.
+ *             1. Call @p time_convert() with the arguments @p tfs, @p spec and
+ *                @p timeptr, and store the result in @p ok.
+ * 6. Return @p ok.
  *
  * @calls
- * - `time_print_char()`
- * - `time_composite_format()`
- * - `time_convert()`
+ * - time_print_char()
+ * - time_composite_format()
+ * - time_convert()
  */
 static bool time_format(time_format_state_t* tfs, const char* format,
     const struct tm * timeptr)
@@ -985,18 +1003,18 @@ static bool time_format(time_format_state_t* tfs, const char* format,
 }
 
 /**
- * @funcname `strftime`
+ * @funcname strftime
  *
  * @description
  * Formats a broken-down time into a buffer of a size (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] The buffer. |
- * | `maxsize` | `size_t` | [in] Its size. |
- * | `format` | `const char *` | [in] The format. |
- * | `timeptr` | `const struct tm *` | [in] The broken-down time. |
+ * @table
+ * @row{s, char *, [out] The buffer.}
+ * @row{maxsize, size_t, [in] Its size.}
+ * @row{format, const char *, [in] The format.}
+ * @row{timeptr, const struct tm *, [in] The broken-down time.}
+ * @endtable
  *
  * @return The number of characters (without the NUL), or 0 if they don't fit.
  *
@@ -1004,28 +1022,28 @@ static bool time_format(time_format_state_t* tfs, const char* format,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `result` | `size_t` | The number of characters |
- * | `tfs` | `time_format_state_t` | The output |
+ * @table
+ * @row{result, size_t, The number of characters}
+ * @row{tfs, time_format_state_t, The output}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `result` to `0U`.
- * 2. Set `tfs.out` to `s`.
- * 3. Set `tfs.n` to `maxsize`.
- * 4. Set `tfs.bytes_used_total` to `0U`.
- * 5. If `maxsize` is not equal to `0U`:
- *    1. If `time_format(&tfs, format, timeptr)` is true:
- *       1. Set `*tfs.out` to `'\0'`.
- *       2. Set `result` to `tfs.bytes_used_total`.
- * 6. Return `result`.
+ * 1. Set @p result to @p{0U}.
+ * 2. Set @p tfs.out to @p s.
+ * 3. Set @p tfs.n to @p maxsize.
+ * 4. Set @p tfs.bytes_used_total to @p{0U}.
+ * 5. If @p maxsize is not equal to @p{0U}:
+ *    1. If @p{time_format(&tfs, format, timeptr)} is true:
+ *       1. Set @p{*tfs.out} to @p{'\0'}.
+ *       2. Set @p result to @p tfs.bytes_used_total.
+ * 6. Return @p result.
  *
  * @calls
- * - `time_format()`
+ * - time_format()
  */
 size_t strftime(char * s, size_t maxsize, const char * format,
                 const struct tm * timeptr)

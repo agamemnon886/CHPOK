@@ -23,6 +23,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * ret_e (was ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -45,7 +51,7 @@
  */
 
 /**
- * @funcname `udp_receive`
+ * @funcname udp_receive
  *
  * @description
  * The handle operation of the component: checks the IPv4 header (size, length,
@@ -53,11 +59,11 @@
  * destination address and port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `UDP_RECEIVER *` | [in] The component. |
- * | `data` | `const char *` | [in] The IPv4 packet. |
- * | `len` | `size_t` | [in] Its length. |
+ * @table
+ * @row{self, UDP_RECEIVER *, [in] The component.}
+ * @row{data, const char *, [in] The IPv4 packet.}
+ * @row{len, size_t, [in] Its length.}
+ * @endtable
  *
  * @return The result of the out port, or EINVAL for a bad packet.
  *
@@ -65,64 +71,64 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ip_hdr` | `const ip_hdr_t *` | The IPv4 header |
- * | `udp_hdr` | `const udp_hdr_t *` | The UDP header |
+ * @table
+ * @row{ip_hdr, const ip_hdr_t *, The IPv4 header}
+ * @row{udp_hdr, const udp_hdr_t *, The UDP header}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `ip_hdr` to `(const ip_hdr_t *) data`.
- * 2. If `len` is less than `sizeof(ip_hdr_t)` or `len` is less than
- *    `((size_t) (ip_hdr->version_len & 0xfU) * 4U)`:
- *    1. Call `printf()` with the argument
- *       `"UDP_RECEIVER: Received packet is too small "`
- *       `"(IP header doesn't fit).\n"`.
- *    2. Return `EINVAL`.
- * 3. If `len` is not equal to `ntoh16(ip_hdr->length)`:
- *    1. If `len` is greater than `ntoh16(ip_hdr->length)`:
- *       1. Call `ntoh16()` with the argument `ip_hdr->length`, and store the
- *          result in `len`.
+ * 1. Set @p ip_hdr to @p{(const ip_hdr_t *) data}.
+ * 2. If @p len is less than @p{sizeof(ip_hdr_t)} or @p len is less than
+ *    @p{((size_t) (ip_hdr->version_len & 0xfU) * 4U)}:
+ *    1. Call @p printf() with the argument
+ *       @p{"UDP_RECEIVER: Received packet is too small "}
+ *       @p{"(IP header doesn't fit).\n"}.
+ *    2. Return @p{EINVAL}.
+ * 3. If @p len is not equal to @p{ntoh16(ip_hdr->length)}:
+ *    1. If @p len is greater than @p{ntoh16(ip_hdr->length)}:
+ *       1. Call @p ntoh16() with the argument @p{ip_hdr->length}, and store the
+ *          result in @p len.
  *    2. Otherwise:
- *       1. Call `printf()` with the argument
- *          `"UDP_RECEIVER: Packet length mismatch "`
- *          `"(received buffer size vs. "` `"specified in IP header).\n"`.
- *       2. Return `EINVAL`.
- * 4. Add `(ip_hdr->version_len & 0xfU) * 4U` to `data`.
- * 5. Subtract `(ip_hdr->version_len & 0xfU) * 4U` from `len`.
- * 6. If `ip_hdr_checksum(ip_hdr)` is not equal to `0U`:
- *    1. Call `printf()` with the argument
- *       `"UDP_RECEIVER: Discarded IP packet with incorrect "`
- *       `"header checksum.\n"`.
- *    2. Return `EINVAL`.
- * 7. If `ip_hdr->proto` is not equal to `IPPROTO_UDP`:
- *    1. Call `printf()` with the argument `"UDP_RECEIVER: it is not UDP\n"`.
- *    2. Return `EINVAL`.
- * 8. If `len` is less than `sizeof(udp_hdr_t)`:
- *    1. Call `printf()` with the argument
- *       `"UDP_RECEIVER: Received IP packet is too small "`
- *       `"(UDP header doesn't fit).\n"`.
- *    2. Return `EINVAL`.
- * 9. Set `udp_hdr` to `(const udp_hdr_t *) data`.
- * 10. If `ntoh16(udp_hdr->length)` is not equal to `len`:
- *     1. Call `printf()` with the argument
- *        `"UDP_RECEIVER: Packet length mismatch "`
- *        `"(received buffer size vs. specified "` `"in UDP header).\n"`.
- *     2. Return `EINVAL`.
- * 11. Call `UDP_RECEIVER_call_portB_udp_message_handle()` with the arguments
- *     `self`, `udp_hdr->payload`, `len-sizeof(udp_hdr_t)`,
- *     `ntoh32(ip_hdr->dst)` and `ntoh16(udp_hdr->dst_port)`, and return its
+ *       1. Call @p printf() with the argument
+ *          @p{"UDP_RECEIVER: Packet length mismatch "}
+ *          @p{"(received buffer size vs. "} @p{"specified in IP header).\n"}.
+ *       2. Return @p{EINVAL}.
+ * 4. Add @p{(ip_hdr->version_len & 0xfU) * 4U} to @p data.
+ * 5. Subtract @p{(ip_hdr->version_len & 0xfU) * 4U} from @p len.
+ * 6. If @p{ip_hdr_checksum(ip_hdr)} is not equal to @p{0U}:
+ *    1. Call @p printf() with the argument
+ *       @p{"UDP_RECEIVER: Discarded IP packet with incorrect "}
+ *       @p{"header checksum.\n"}.
+ *    2. Return @p{EINVAL}.
+ * 7. If @p{ip_hdr->proto} is not equal to @p{IPPROTO_UDP}:
+ *    1. Call @p printf() with the argument @p{"UDP_RECEIVER: it is not UDP\n"}.
+ *    2. Return @p{EINVAL}.
+ * 8. If @p len is less than @p{sizeof(udp_hdr_t)}:
+ *    1. Call @p printf() with the argument
+ *       @p{"UDP_RECEIVER: Received IP packet is too small "}
+ *       @p{"(UDP header doesn't fit).\n"}.
+ *    2. Return @p{EINVAL}.
+ * 9. Set @p udp_hdr to @p{(const udp_hdr_t *) data}.
+ * 10. If @p{ntoh16(udp_hdr->length)} is not equal to @p{len}:
+ *     1. Call @p printf() with the argument
+ *        @p{"UDP_RECEIVER: Packet length mismatch "}
+ *        @p{"(received buffer size vs. specified "} @p{"in UDP header).\n"}.
+ *     2. Return @p{EINVAL}.
+ * 11. Call @p UDP_RECEIVER_call_portB_udp_message_handle() with the arguments
+ *     @p self, @p{udp_hdr->payload}, @p{len-sizeof(udp_hdr_t)},
+ *     @p{ntoh32(ip_hdr->dst)} and @p{ntoh16(udp_hdr->dst_port)}, and return its
  *     result.
  *
  * @calls
- * - `printf()`
- * - `ntoh16()`
- * - `ip_hdr_checksum()`
- * - `UDP_RECEIVER_call_portB_udp_message_handle()`
- * - `ntoh32()`
+ * - printf()
+ * - ntoh16()
+ * - ip_hdr_checksum()
+ * - UDP_RECEIVER_call_portB_udp_message_handle()
+ * - ntoh32()
  */
 ret_e udp_receive(UDP_RECEIVER *self, const char *data, size_t len)
 {

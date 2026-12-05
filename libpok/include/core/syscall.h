@@ -18,6 +18,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-02: MISRA C:2025: the header
  * guard isn't a reserved identifier.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef LIBPOK_SYSCALL_H
@@ -36,7 +42,7 @@
 #include <asp/syscall.h>
 
 /**
- * @macroname `pok_syscall0`
+ * @macroname pok_syscall0
  *
  * @description
  * Makes a system call with 0 arguments: lja_syscall0() of the architecture.
@@ -44,7 +50,7 @@
 #define pok_syscall0 lja_syscall0
 
 /**
- * @macroname `pok_syscall1`
+ * @macroname pok_syscall1
  *
  * @description
  * Makes a system call with 1 argument: lja_syscall1() of the architecture.
@@ -52,7 +58,7 @@
 #define pok_syscall1 lja_syscall1
 
 /**
- * @macroname `pok_syscall2`
+ * @macroname pok_syscall2
  *
  * @description
  * Makes a system call with 2 arguments: lja_syscall2() of the architecture.
@@ -60,7 +66,7 @@
 #define pok_syscall2 lja_syscall2
 
 /**
- * @macroname `pok_syscall3`
+ * @macroname pok_syscall3
  *
  * @description
  * Makes a system call with 3 arguments: lja_syscall3() of the architecture.
@@ -68,7 +74,7 @@
 #define pok_syscall3 lja_syscall3
 
 /**
- * @macroname `pok_syscall4`
+ * @macroname pok_syscall4
  *
  * @description
  * Makes a system call with 4 arguments: lja_syscall4() of the architecture.
@@ -76,7 +82,7 @@
 #define pok_syscall4 lja_syscall4
 
 /**
- * @macroname `pok_syscall5`
+ * @macroname pok_syscall5
  *
  * @description
  * Makes a system call with 5 arguments: lja_syscall5() of the architecture.

@@ -42,6 +42,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -55,116 +61,107 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `vuart_access`
+ * @funcname vuart_access
  *
  * @description
  * Repeats an access of a guest to its serial port on the host port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `host_base` | `uint16_t` | [in] The host port's I/O base address. |
- * | `offset` | `uint16_t` | [in] The register offset, 0-7. |
- * | `size` | `uint32_t` | [in] The access size: 1, 2 or 4 bytes. |
- * | `is_in` | `bool` | [in] true for a read. |
- * | `value` | `uint32_t *` | [in,out] The value written, or where the value read is stored. |
+ * @table
+ * @row{host_base, uint16_t, [in] The host port's I/O base address.}
+ * @row{offset, uint16_t, [in] The register offset, 0-7.}
+ * @row{size, uint32_t, [in] The access size: 1, 2 or 4 bytes.}
+ * @row{is_in, bool, [in] true for a read.}
+ * @row{value, uint32_t *, [in,out] The value written, or where the value read
+ *   is stored.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `uint16_t` | The host port's register |
+ * @table
+ * @row{port, uint16_t, The host port's register}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_VUART_X86_64_VUART_ACCESS_01}: `vuart_access()` shall repeat an
- *   access of a guest to its serial port on the host port.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CON_004}
- *   - \srqref{SRQ_HV_CON_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_01}
- *   - \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_02}
- *   - \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_03}
- *   - \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_04}
- *   - \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_05}
- *   - \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_06}
- *   - \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_07}
+ * - @hlrid{HLRQ_VUART_X86_64_VUART_ACCESS_01}: @p vuart_access() shall repeat
+ *   an access of a guest to its serial port on the host port.
+ *   @traced_from{SRQ_HV_CON_004, SRQ_HV_CON_005}
+ *   @traces_to{LLRQ_VUART_X86_64_VUART_ACCESS_01,
+ *     LLRQ_VUART_X86_64_VUART_ACCESS_02, LLRQ_VUART_X86_64_VUART_ACCESS_03,
+ *     LLRQ_VUART_X86_64_VUART_ACCESS_04, LLRQ_VUART_X86_64_VUART_ACCESS_05,
+ *     LLRQ_VUART_X86_64_VUART_ACCESS_06, LLRQ_VUART_X86_64_VUART_ACCESS_07}
  *
  * @llr
- * - \llrid{LLRQ_VUART_X86_64_VUART_ACCESS_01}: `vuart_access()` shall access
- *   the host port whose number is the sum of `host_base` and `offset`,
+ * - @llrid{LLRQ_VUART_X86_64_VUART_ACCESS_01}: @p vuart_access() shall access
+ *   the host port whose number is the sum of @p host_base and @p offset,
  *   truncated to 16 bits.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VUART_X86_64_VUART_ACCESS_01}
- * - \llrid{LLRQ_VUART_X86_64_VUART_ACCESS_02}: If `is_in` is true and `size` is
- *   1, `vuart_access()` shall read the port once with `x86_inb()` and store the
- *   byte read at `value`, with the upper 24 bits 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VUART_X86_64_VUART_ACCESS_01}
- * - \llrid{LLRQ_VUART_X86_64_VUART_ACCESS_03}: If `is_in` is true and `size` is
- *   2, `vuart_access()` shall read the port once with `x86_inw()` and store the
- *   16 bits read at `value`, with the upper 16 bits 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VUART_X86_64_VUART_ACCESS_01}
- * - \llrid{LLRQ_VUART_X86_64_VUART_ACCESS_04}: If `is_in` is true and `size` is
- *   neither 1 nor 2, `vuart_access()` shall read the port once with `x86_inl()`
- *   and store the 32 bits read at `value`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VUART_X86_64_VUART_ACCESS_01}
- * - \llrid{LLRQ_VUART_X86_64_VUART_ACCESS_05}: If `is_in` is false and `size`
- *   is 1, `vuart_access()` shall write the low 8 bits of the value at `value`
- *   to the port once with `x86_outb()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VUART_X86_64_VUART_ACCESS_01}
- * - \llrid{LLRQ_VUART_X86_64_VUART_ACCESS_06}: If `is_in` is false and `size`
- *   is 2, `vuart_access()` shall write the low 16 bits of the value at `value`
- *   to the port once with `x86_outw()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VUART_X86_64_VUART_ACCESS_01}
- * - \llrid{LLRQ_VUART_X86_64_VUART_ACCESS_07}: If `is_in` is false and `size`
- *   is neither 1 nor 2, `vuart_access()` shall write the 32 bits of the value
- *   at `value` to the port once with `x86_outl()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_VUART_X86_64_VUART_ACCESS_01}
+ *   @traced_from{HLRQ_VUART_X86_64_VUART_ACCESS_01}
+ * - @llrid{LLRQ_VUART_X86_64_VUART_ACCESS_02}: If @p is_in is true and @p size
+ *   is 1, @p vuart_access() shall read the port once with @p x86_inb() and
+ *   store the byte read at @p value, with the upper 24 bits 0.
+ *   @traced_from{HLRQ_VUART_X86_64_VUART_ACCESS_01}
+ * - @llrid{LLRQ_VUART_X86_64_VUART_ACCESS_03}: If @p is_in is true and @p size
+ *   is 2, @p vuart_access() shall read the port once with @p x86_inw() and
+ *   store the 16 bits read at @p value, with the upper 16 bits 0.
+ *   @traced_from{HLRQ_VUART_X86_64_VUART_ACCESS_01}
+ * - @llrid{LLRQ_VUART_X86_64_VUART_ACCESS_04}: If @p is_in is true and @p size
+ *   is neither 1 nor 2, @p vuart_access() shall read the port once with
+ *   @p x86_inl() and store the 32 bits read at @p value.
+ *   @traced_from{HLRQ_VUART_X86_64_VUART_ACCESS_01}
+ * - @llrid{LLRQ_VUART_X86_64_VUART_ACCESS_05}: If @p is_in is false and @p size
+ *   is 1, @p vuart_access() shall write the low 8 bits of the value at @p value
+ *   to the port once with @p x86_outb().
+ *   @traced_from{HLRQ_VUART_X86_64_VUART_ACCESS_01}
+ * - @llrid{LLRQ_VUART_X86_64_VUART_ACCESS_06}: If @p is_in is false and @p size
+ *   is 2, @p vuart_access() shall write the low 16 bits of the value at
+ *   @p value to the port once with @p x86_outw().
+ *   @traced_from{HLRQ_VUART_X86_64_VUART_ACCESS_01}
+ * - @llrid{LLRQ_VUART_X86_64_VUART_ACCESS_07}: If @p is_in is false and @p size
+ *   is neither 1 nor 2, @p vuart_access() shall write the 32 bits of the value
+ *   at @p value to the port once with @p x86_outl().
+ *   @traced_from{HLRQ_VUART_X86_64_VUART_ACCESS_01}
  *
  * @design
- * 1. Set `port` to `(uint16_t) (host_base + offset)`.
- *    \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_01}
- * 2. If `is_in` is true: \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_02},
- *    \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_03},
- *    \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_04}
- *    1. If `size` is equal to `1U`: \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_02}
- *       1. Call `x86_inb()` with the argument `port`, and store the result in
- *          `*value`.
- *    2. Otherwise, if `size` is equal to `2U`:
- *       \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_03}
- *       1. Call `x86_inw()` with the argument `port`, and store the result in
- *          `*value`.
- *    3. Otherwise: \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_04}
- *       1. Call `x86_inl()` with the argument `port`, and store the result in
- *          `*value`.
- * 3. Otherwise: \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_05},
- *    \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_06},
- *    \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_07}
- *    1. If `size` is equal to `1U`: \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_05}
- *       1. Call `x86_outb()` with the arguments `port` and `(uint8_t) *value`.
- *    2. Otherwise, if `size` is equal to `2U`:
- *       \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_06}
- *       1. Call `x86_outw()` with the arguments `port` and `(uint16_t) *value`.
- *    3. Otherwise: \llrref{LLRQ_VUART_X86_64_VUART_ACCESS_07}
- *       1. Call `x86_outl()` with the arguments `port` and the value at
- *          `value`.
+ * 1. Set @p port to @p{(uint16_t) (host_base + offset)}.
+ *    @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_01}
+ * 2. If @p is_in is true: @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_02},
+ *    @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_03},
+ *    @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_04}
+ *    1. If @p size is equal to @p{1U}:
+ *       @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_02}
+ *       1. Call @p x86_inb() with the argument @p port, and store the result in
+ *          @p{*value}.
+ *    2. Otherwise, if @p size is equal to @p{2U}:
+ *       @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_03}
+ *       1. Call @p x86_inw() with the argument @p port, and store the result in
+ *          @p{*value}.
+ *    3. Otherwise: @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_04}
+ *       1. Call @p x86_inl() with the argument @p port, and store the result in
+ *          @p{*value}.
+ * 3. Otherwise: @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_05},
+ *    @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_06},
+ *    @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_07}
+ *    1. If @p size is equal to @p{1U}:
+ *       @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_05}
+ *       1. Call @p x86_outb() with the arguments @p port and
+ *          @p{(uint8_t) *value}.
+ *    2. Otherwise, if @p size is equal to @p{2U}:
+ *       @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_06}
+ *       1. Call @p x86_outw() with the arguments @p port and
+ *          @p{(uint16_t) *value}.
+ *    3. Otherwise: @llrref{LLRQ_VUART_X86_64_VUART_ACCESS_07}
+ *       1. Call @p x86_outl() with the arguments @p port and the value at
+ *          @p value.
  *
  * @calls
- * - `x86_inb()`
- * - `x86_inw()`
- * - `x86_inl()`
- * - `x86_outb()`
- * - `x86_outw()`
- * - `x86_outl()`
+ * - x86_inb()
+ * - x86_inw()
+ * - x86_inl()
+ * - x86_outb()
+ * - x86_outw()
+ * - x86_outl()
  */
 void vuart_access(uint16_t host_base, uint16_t offset, uint32_t size,
                   bool is_in, uint32_t *value)

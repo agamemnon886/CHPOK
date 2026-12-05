@@ -20,6 +20,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +46,7 @@
 #include <arinc653/process.h>
 
 /**
- * @macroname `POK_SEM_MAX_NAME_LENGTH`
+ * @macroname POK_SEM_MAX_NAME_LENGTH
  *
  * @description
  * The size of the name of a semaphore in pok_arinc653_semaphore_layer_t; it
@@ -49,7 +55,7 @@
 #define POK_SEM_MAX_NAME_LENGTH 30
 
 /**
- * @typename `pok_arinc653_semaphore_layer_t`
+ * @typename pok_arinc653_semaphore_layer_t
  *
  * @description
  * A semaphore of the partition as the kernel knows it: its kernel identifier
@@ -68,7 +74,7 @@ typedef struct
 extern pok_arinc653_semaphore_layer_t pok_arinc653_semaphores_layers[];
 
 /**
- * @macroname `MAX_NUMBER_OF_SEMAPHORES`
+ * @macroname MAX_NUMBER_OF_SEMAPHORES
  *
  * @description
  * The maximum number of semaphores of a partition (implementation dependent).
@@ -76,7 +82,7 @@ extern pok_arinc653_semaphore_layer_t pok_arinc653_semaphores_layers[];
 #define MAX_NUMBER_OF_SEMAPHORES 63
 
 /**
- * @macroname `MAX_SEMAPHORE_VALUE`
+ * @macroname MAX_SEMAPHORE_VALUE
  *
  * @description
  * The maximum value of a semaphore.
@@ -84,7 +90,7 @@ extern pok_arinc653_semaphore_layer_t pok_arinc653_semaphores_layers[];
 #define MAX_SEMAPHORE_VALUE 32767
 
 /**
- * @typename `SEMAPHORE_ID_TYPE`
+ * @typename SEMAPHORE_ID_TYPE
  *
  * @description
  * The identifier of a semaphore.
@@ -92,7 +98,7 @@ extern pok_arinc653_semaphore_layer_t pok_arinc653_semaphores_layers[];
 typedef APEX_INTEGER SEMAPHORE_ID_TYPE;
 
 /**
- * @typename `SEMAPHORE_VALUE_TYPE`
+ * @typename SEMAPHORE_VALUE_TYPE
  *
  * @description
  * The value of a semaphore.
@@ -100,7 +106,7 @@ typedef APEX_INTEGER SEMAPHORE_ID_TYPE;
 typedef APEX_INTEGER SEMAPHORE_VALUE_TYPE;
 
 /**
- * @typename `SEMAPHORE_NAME_TYPE`
+ * @typename SEMAPHORE_NAME_TYPE
  *
  * @description
  * The name of a semaphore.
@@ -108,7 +114,7 @@ typedef APEX_INTEGER SEMAPHORE_VALUE_TYPE;
 typedef NAME_TYPE SEMAPHORE_NAME_TYPE;
 
 /**
- * @typename `SEMAPHORE_STATUS_TYPE`
+ * @typename SEMAPHORE_STATUS_TYPE
  *
  * @description
  * The status of a semaphore (GET_SEMAPHORE_STATUS()).
@@ -122,7 +128,7 @@ struct {
     */
    WAITING_RANGE_TYPE WAITING_PROCESSES;
 } SEMAPHORE_STATUS_TYPE;
-/** \cond */
+/** @prototypes */
 extern void CREATE_SEMAPHORE (
       /*IN */ const SEMAPHORE_NAME_TYPE SEMAPHORE_NAME,
       /*IN */ SEMAPHORE_VALUE_TYPE CURRENT_VALUE,
@@ -145,6 +151,6 @@ extern void GET_SEMAPHORE_STATUS (
       /*IN */ SEMAPHORE_ID_TYPE SEMAPHORE_ID,
       /*OUT*/ SEMAPHORE_STATUS_TYPE *SEMAPHORE_STATUS,
       /*OUT*/ RETURN_CODE_TYPE *RETURN_CODE );
-/** \endcond */
+/** @endprototypes */
 #endif
 #endif

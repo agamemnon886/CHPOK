@@ -62,6 +62,11 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -92,15 +97,15 @@ static idt_entry_t pok_idt[IDT_SIZE] __attribute__((aligned(16)));
 
 
 /**
- * @funcname `cpu_load_idt`
+ * @funcname cpu_load_idt
  *
  * @description
  * Loads the IDT register (lidt).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `desc` | `const sysdesc_t *` | [in] The IDT's limit and base. |
+ * @table
+ * @row{desc, const sysdesc_t *, [in] The IDT's limit and base.}
+ * @endtable
  *
  * @globals
  * None.
@@ -109,23 +114,19 @@ static idt_entry_t pok_idt[IDT_SIZE] __attribute__((aligned(16)));
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_INTERRUPT_CPU_LOAD_IDT_01}: `cpu_load_idt()` shall load the
+ * - @hlrid{HLRQ_INTERRUPT_CPU_LOAD_IDT_01}: @p cpu_load_idt() shall load the
  *   interrupt descriptor table register.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_CPU_LOAD_IDT_01}
+ *   @traced_from{SRQ_JET_INT_001}
+ *   @traces_to{LLRQ_INTERRUPT_CPU_LOAD_IDT_01}
  *
  * @llr
- * - \llrid{LLRQ_INTERRUPT_CPU_LOAD_IDT_01}: `cpu_load_idt()` shall execute the
- *   instruction `lidt` once with the descriptor at `desc`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_CPU_LOAD_IDT_01}
+ * - @llrid{LLRQ_INTERRUPT_CPU_LOAD_IDT_01}: @p cpu_load_idt() shall execute the
+ *   instruction @p lidt once with the descriptor at @p desc.
+ *   @traced_from{HLRQ_INTERRUPT_CPU_LOAD_IDT_01}
  *
  * @design
- * 1. Execute the assembly code `lidt %0`.
- *    \llrref{LLRQ_INTERRUPT_CPU_LOAD_IDT_01}
+ * 1. Execute the assembly code @p{lidt %0}.
+ *    @llrref{LLRQ_INTERRUPT_CPU_LOAD_IDT_01}
  *
  * @calls
  * None.
@@ -147,7 +148,7 @@ static void cpu_load_idt(const sysdesc_t* desc)
 }
 
 /**
- * @funcname `cpu_read_cr2`
+ * @funcname cpu_read_cr2
  *
  * @description
  * Reads CR2: the address of the last page fault.
@@ -158,29 +159,25 @@ static void cpu_load_idt(const sysdesc_t* desc)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cr2` | `uint64_t` | CR2 |
+ * @table
+ * @row{cr2, uint64_t, CR2}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_INTERRUPT_CPU_READ_CR2_01}: `cpu_read_cr2()` shall give the
+ * - @hlrid{HLRQ_INTERRUPT_CPU_READ_CR2_01}: @p cpu_read_cr2() shall give the
  *   address of the last page fault.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_CPU_READ_CR2_01}
+ *   @traced_from{SRQ_JET_INT_003}
+ *   @traces_to{LLRQ_INTERRUPT_CPU_READ_CR2_01}
  *
  * @llr
- * - \llrid{LLRQ_INTERRUPT_CPU_READ_CR2_01}: `cpu_read_cr2()` shall return the
+ * - @llrid{LLRQ_INTERRUPT_CPU_READ_CR2_01}: @p cpu_read_cr2() shall return the
  *   value of CR2.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_CPU_READ_CR2_01}
+ *   @traced_from{HLRQ_INTERRUPT_CPU_READ_CR2_01}
  *
  * @design
- * 1. Execute the assembly code `mov %%%cr2, %0`.
- *    \llrref{LLRQ_INTERRUPT_CPU_READ_CR2_01}
- * 2. Return `cr2`. \llrref{LLRQ_INTERRUPT_CPU_READ_CR2_01}
+ * 1. Execute the assembly code @p{mov %%%cr2, %0}.
+ *    @llrref{LLRQ_INTERRUPT_CPU_READ_CR2_01}
+ * 2. Return @p cr2. @llrref{LLRQ_INTERRUPT_CPU_READ_CR2_01}
  *
  * @calls
  * None.
@@ -194,64 +191,62 @@ static uint64_t cpu_read_cr2(void)
 }
 
 /**
- * @funcname `idt_set_gate`
+ * @funcname idt_set_gate
  *
  * @description
  * Writes an interrupt gate of the IDT (interrupts disabled on entry).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `index` | `uint32_t` | [in] The vector. |
- * | `entry` | `void (*)(void)` | [in] The entry stub. |
- * | `dpl` | `uint32_t` | [in] The privilege level that may use it with int (3: user space). |
+ * @table
+ * @row{index, uint32_t, [in] The vector.}
+ * @row{entry, void (*)(void), [in] The entry stub.}
+ * @row{dpl, uint32_t, [in] The privilege level that may use it with int (3:
+ *   user space).}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pok_idt` | `idt_entry_t[256]` | The IDT |
+ * @table
+ * @row{pok_idt, idt_entry_t[256], The IDT}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `offset` | `uint64_t` | The stub's address |
+ * @table
+ * @row{offset, uint64_t, The stub's address}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_INTERRUPT_IDT_SET_GATE_01}: `idt_set_gate()` shall make a
+ * - @hlrid{HLRQ_INTERRUPT_IDT_SET_GATE_01}: @p idt_set_gate() shall make a
  *   vector of the interrupt table enter the kernel at a handler, with
  *   interrupts disabled, from the privilege levels that the gate allows.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_SYS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ *   @traced_from{SRQ_JET_INT_001, SRQ_JET_SYS_002}
+ *   @traces_to{LLRQ_INTERRUPT_IDT_SET_GATE_01}
  *
  * @llr
- * - \llrid{LLRQ_INTERRUPT_IDT_SET_GATE_01}: `idt_set_gate()` shall set, in
- *   `pok_idt[index]`, `offset_low` to the bits 15 to 0 of the address `entry`,
- *   `offset_mid` to its bits 31 to 16 and `offset_high` to its bits 63 to 32,
- *   `selector` to `GDT_KERNEL_CODE`, `ist` to 0, `type_attr` to
- *   `IDT_INTERRUPT_GATE(dpl)` and `reserved` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * - @llrid{LLRQ_INTERRUPT_IDT_SET_GATE_01}: @p idt_set_gate() shall set, in
+ *   @p{pok_idt[index]}, @p offset_low to the bits 15 to 0 of the address
+ *   @p entry, @p offset_mid to its bits 31 to 16 and @p offset_high to its bits
+ *   63 to 32, @p selector to @p{GDT_KERNEL_CODE}, @p ist to 0, @p type_attr to
+ *   @p{IDT_INTERRUPT_GATE(dpl)} and @p reserved to 0.
+ *   @traced_from{HLRQ_INTERRUPT_IDT_SET_GATE_01}
  *
  * @design
- * 1. Set `offset` to `(uint64_t)entry`. \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
- * 2. Set `pok_idt[index].offset_low` to `(uint16_t) (offset & 0xFFFFU)`.
- *    \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
- * 3. Set `pok_idt[index].selector` to `GDT_KERNEL_CODE`.
- *    \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
- * 4. Set `pok_idt[index].ist` to `0`. \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
- * 5. Set `pok_idt[index].type_attr` to `IDT_INTERRUPT_GATE(dpl)`.
- *    \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
- * 6. Set `pok_idt[index].offset_mid` to
- *    `(uint16_t) ((offset >> 16) & 0xFFFFU)`.
- *    \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
- * 7. Set `pok_idt[index].offset_high` to `(uint32_t) (offset >> 32)`.
- *    \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
- * 8. Set `pok_idt[index].reserved` to `0`.
- *    \llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 1. Set @p offset to @p{(uint64_t)entry}.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 2. Set @p{pok_idt[index].offset_low} to @p{(uint16_t) (offset & 0xFFFFU)}.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 3. Set @p{pok_idt[index].selector} to @p{GDT_KERNEL_CODE}.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 4. Set @p{pok_idt[index].ist} to @p 0.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 5. Set @p{pok_idt[index].type_attr} to @p{IDT_INTERRUPT_GATE(dpl)}.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 6. Set @p{pok_idt[index].offset_mid} to
+ *    @p{(uint16_t) ((offset >> 16) & 0xFFFFU)}.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 7. Set @p{pok_idt[index].offset_high} to @p{(uint32_t) (offset >> 32)}.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
+ * 8. Set @p{pok_idt[index].reserved} to @p 0.
+ *    @llrref{LLRQ_INTERRUPT_IDT_SET_GATE_01}
  *
  * @calls
  * None.
@@ -270,72 +265,69 @@ static void idt_set_gate(uint32_t index, void (*entry)(void), uint32_t dpl)
 }
 
 /**
- * @funcname `ja_idt_init`
+ * @funcname ja_idt_init
  *
  * @description
  * Fills the IDT with the stubs of interrupt_entries.S, the syscall gate open to
  * user space (and int3 with GDB), and loads it.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_interrupt_stubs` | `void (*const[48])(void)` | The entry stubs of the vectors (interrupt_entries.S) |
- * | `pok_idt` | `idt_entry_t[256]` | The IDT |
+ * @table
+ * @row{ja_interrupt_stubs, void (*const[48])(void), The entry stubs of the
+ *   vectors (interrupt_entries.S)}
+ * @row{pok_idt, idt_entry_t[256], The IDT}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The vector |
- * | `sysdesc` | `sysdesc_t` | The IDT's limit and base |
+ * @table
+ * @row{i, uint32_t, The vector}
+ * @row{sysdesc, sysdesc_t, The IDT's limit and base}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_INTERRUPT_JA_IDT_INIT_01}: `ja_idt_init()` shall set up the
+ * - @hlrid{HLRQ_INTERRUPT_JA_IDT_INIT_01}: @p ja_idt_init() shall set up the
  *   interrupt table: every exception and interrupt vector enters the common
  *   handler of the kernel, and the system call vector and the breakpoint vector
  *   may be raised from user mode.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_SYS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ *   @traced_from{SRQ_JET_INT_001, SRQ_JET_SYS_002}
+ *   @traces_to{LLRQ_INTERRUPT_JA_IDT_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_INTERRUPT_JA_IDT_INIT_01}: `ja_idt_init()` shall set every byte
- *   of `pok_idt` to 0 with `memset()`, call `idt_set_gate()` with `i`,
- *   `ja_interrupt_stubs[i]` and 0 for each `i` from 0 to `IRQ_VECTOR_LAST`,
- *   then with `EXCEPTION_SYSCALL`, `ja_interrupt_stub_syscall` and 3, and with
- *   `EXCEPTION_BREAKPOINT`, `ja_interrupt_stubs[EXCEPTION_BREAKPOINT]` and 3,
- *   and then call `cpu_load_idt()` with a descriptor whose limit is the size of
- *   `pok_idt` minus 1 and whose base is the address of `pok_idt`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_IDT_INIT_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_IDT_INIT_01}: @p ja_idt_init() shall set every
+ *   byte of @p pok_idt to 0 with @p memset(), call @p idt_set_gate() with @p i,
+ *   @p{ja_interrupt_stubs[i]} and 0 for each @p i from 0 to
+ *   @p{IRQ_VECTOR_LAST}, then with @p{EXCEPTION_SYSCALL},
+ *   @p ja_interrupt_stub_syscall and 3, and with @p{EXCEPTION_BREAKPOINT},
+ *   @p{ja_interrupt_stubs[EXCEPTION_BREAKPOINT]} and 3, and then call
+ *   @p cpu_load_idt() with a descriptor whose limit is the size of @p pok_idt
+ *   minus 1 and whose base is the address of @p pok_idt.
+ *   @traced_from{HLRQ_INTERRUPT_JA_IDT_INIT_01}
  *
  * @design
- * 1. Call `memset()` with the arguments `pok_idt`, `0` and `sizeof(pok_idt)`.
- *    \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
- * 2. Set `i` to `0`; then while `i` is less than or equal to `IRQ_VECTOR_LAST`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
- *    1. Call `idt_set_gate()` with the arguments `i`, `ja_interrupt_stubs[i]`
- *       and `0`.
- * 3. Call `idt_set_gate()` with the arguments `EXCEPTION_SYSCALL`,
- *    `ja_interrupt_stub_syscall` and `3`.
- *    \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
- * 4. Call `idt_set_gate()` with the arguments `EXCEPTION_BREAKPOINT`,
- *    `ja_interrupt_stubs[EXCEPTION_BREAKPOINT]` and `3`.
- *    \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
- * 5. Set `sysdesc.limit` to `sizeof(pok_idt) - 1U`.
- *    \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
- * 6. Set `sysdesc.base` to `(uint64_t)pok_idt`.
- *    \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
- * 7. Call `cpu_load_idt()` with the address of `sysdesc`.
- *    \llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ * 1. Call @p memset() with the arguments @p pok_idt, @p 0 and
+ *    @p{sizeof(pok_idt)}. @llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ * 2. Set @p i to @p 0; then while @p i is less than or equal to
+ *    @p{IRQ_VECTOR_LAST}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ *    1. Call @p idt_set_gate() with the arguments @p i,
+ *       @p{ja_interrupt_stubs[i]} and @p 0.
+ * 3. Call @p idt_set_gate() with the arguments @p{EXCEPTION_SYSCALL},
+ *    @p ja_interrupt_stub_syscall and @p 3.
+ *    @llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ * 4. Call @p idt_set_gate() with the arguments @p{EXCEPTION_BREAKPOINT},
+ *    @p{ja_interrupt_stubs[EXCEPTION_BREAKPOINT]} and @p 3.
+ *    @llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ * 5. Set @p sysdesc.limit to @p{sizeof(pok_idt) - 1U}.
+ *    @llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ * 6. Set @p sysdesc.base to @p{(uint64_t)pok_idt}.
+ *    @llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
+ * 7. Call @p cpu_load_idt() with the address of @p sysdesc.
+ *    @llrref{LLRQ_INTERRUPT_JA_IDT_INIT_01}
  *
  * @calls
- * - `memset()`
- * - `idt_set_gate()`
- * - `cpu_load_idt()`
+ * - memset()
+ * - idt_set_gate()
+ * - cpu_load_idt()
  */
 void ja_idt_init(void)
 {
@@ -362,15 +354,15 @@ void ja_idt_init(void)
 
 
 /**
- * @funcname `dump_registers`
+ * @funcname dump_registers
  *
  * @description
  * Prints the registers of an interrupt frame (debug output).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `const interrupt_frame *` | [in] The frame. |
+ * @table
+ * @row{frame, const interrupt_frame *, [in] The frame.}
+ * @endtable
  *
  * @globals
  * None.
@@ -379,45 +371,43 @@ void ja_idt_init(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_INTERRUPT_DUMP_REGISTERS_01}: `dump_registers()` shall print
+ * - @hlrid{HLRQ_INTERRUPT_DUMP_REGISTERS_01}: @p dump_registers() shall print
  *   the registers of an interrupt frame when the kernel is built with debug
  *   output.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
+ *   @traced_from{SRQ_JET_INT_004}
+ *   @traces_to{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
  *
  * @llr
- * - \llrid{LLRQ_INTERRUPT_DUMP_REGISTERS_01}: `dump_registers()` shall call
- *   `printf_debug()` four times: with `"CS: %%lx, SS: %%lx, RFLAGS: %%lx\n"`
- *   and `cs`, `ss` and `rflags` of `frame`; with `"RIP: %%lx, RSP: %%lx, RBP:
- *   %%lx, ErrorCode: %%lx\n"` and `rip`, `rsp`, `rbp` and `error` of `frame`;
- *   with `"RAX: %%lx, RBX: %%lx, RCX: %%lx, RDX: %%lx\n"` and `rax`, `rbx`,
- *   `rcx` and `rdx` of `frame`; and with `"RSI: %%lx, RDI: %%lx\n"` and `rsi`
- *   and `rdi` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_DUMP_REGISTERS_01}
+ * - @llrid{LLRQ_INTERRUPT_DUMP_REGISTERS_01}: @p dump_registers() shall call
+ *   @p printf_debug() four times: with @p{"CS: %%lx, SS: %%lx, RFLAGS: %%lx\n"}
+ *   and @p cs, @p ss and @p rflags of @p frame; with
+ *   @p{"RIP: %%lx, RSP: %%lx, RBP: %%lx, ErrorCode: %%lx\n"} and @p rip,
+ *   @p rsp, @p rbp and @p error of @p frame; with
+ *   @p{"RAX: %%lx, RBX: %%lx, RCX: %%lx, RDX: %%lx\n"} and @p rax, @p rbx,
+ *   @p rcx and @p rdx of @p frame; and with @p{"RSI: %%lx, RDI: %%lx\n"} and
+ *   @p rsi and @p rdi of @p frame.
+ *   @traced_from{HLRQ_INTERRUPT_DUMP_REGISTERS_01}
  *
  * @design
- * 1. Evaluate `printf_debug("CS: %%lx, SS: %%lx, RFLAGS: %%lx\n", (unsigned`
- *    `long)frame->cs, (unsigned long)frame->ss, (unsigned long)frame->rflags)`.
- *    \llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
+ * 1. Evaluate @p{printf_debug("CS: %%lx, SS: %%lx, RFLAGS: %%lx\n", (unsigned}
+ *    @p{long)frame->cs, (unsigned long)frame->ss, (unsigned
+ *    long)frame->rflags)}. @llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
  * 2. Evaluate
- *    `printf_debug("RIP: %%lx, RSP: %%lx, RBP: %%lx, ErrorCode: %%lx\n",`
- *    `(unsigned`
- *    `long)frame->rip, (unsigned long)frame->rsp, (unsigned long)frame->rbp,`
- *    `(unsigned long)frame->error)`. \llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
+ *    @p{printf_debug("RIP: %%lx, RSP: %%lx, RBP: %%lx, ErrorCode: %%lx\n",}
+ *    @p{(unsigned}
+ *    @p{long)frame->rip, (unsigned long)frame->rsp, (unsigned long)frame->rbp,}
+ *    @p{(unsigned long)frame->error)}.
+ *    @llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
  * 3. Evaluate
- *    `printf_debug("RAX: %%lx, RBX: %%lx, RCX: %%lx, RDX: %%lx\n", (unsigned`
- *    `long)frame->rax, (unsigned long)frame->rbx, (unsigned long)frame->rcx,`
- *    `(unsigned long)frame->rdx)`. \llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
+ *    @p{printf_debug("RAX: %%lx, RBX: %%lx, RCX: %%lx, RDX: %%lx\n", (unsigned}
+ *    @p{long)frame->rax, (unsigned long)frame->rbx, (unsigned long)frame->rcx,}
+ *    @p{(unsigned long)frame->rdx)}. @llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
  * 4. Evaluate
- *    `printf_debug("RSI: %%lx, RDI: %%lx\n", (unsigned long)frame->rsi,`
- *    `(unsigned long)frame->rdi)`. \llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
+ *    @p{printf_debug("RSI: %%lx, RDI: %%lx\n", (unsigned long)frame->rsi,}
+ *    @p{(unsigned long)frame->rdi)}. @llrref{LLRQ_INTERRUPT_DUMP_REGISTERS_01}
  *
  * @calls
- * - `printf()`
+ * - printf()
  */
 static void dump_registers(const interrupt_frame* frame)
 {
@@ -434,215 +424,174 @@ static void dump_registers(const interrupt_frame* frame)
 }
 
 /**
- * @funcname `process_exception`
+ * @funcname process_exception
  *
  * @description
  * Handles an exception: prints it, raises its health monitoring error; an
  * exception in the kernel is fatal.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in] The frame. |
- * | `from_user` | `pok_bool_t` | [in] Whether it came from user space. |
+ * @table
+ * @row{frame, interrupt_frame *, [in] The frame.}
+ * @row{from_user, pok_bool_t, [in] Whether it came from user space.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cr2` | `uint64_t` | The page fault address |
- * | `error_id` | `pok_error_id_t` | Its error |
- * | `exceptions` | `static const exception_info_t[32]` | The name and error of each exception |
- * | `name` | `const char *` | The exception's name |
- * | `vector` | `uint32_t` | The vector |
+ * @table
+ * @row{cr2, uint64_t, The page fault address}
+ * @row{error_id, pok_error_id_t, Its error}
+ * @row{exceptions, static const exception_info_t[32], The name and error of
+ *   each exception}
+ * @row{name, const char *, The exception's name}
+ * @row{vector, uint32_t, The vector}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01}: If the exception is a division
- *   by zero (vector 0), `process_exception()` shall raise the error
- *   `POK_ERROR_ID_NUMERIC_ERROR` of the partition, at the address of the
+ * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01}: If the exception is a division
+ *   by zero (vector 0), @p process_exception() shall raise the error
+ *   @p{POK_ERROR_ID_NUMERIC_ERROR} of the partition, at the address of the
  *   instruction.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *   - \srqref{SRQ_JET_MEM_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * - \hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_02}: `process_exception()` shall
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001, SRQ_JET_MEM_013}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_02, LLRQ_INTERRUPT_PROCESS_EXCEPTION_03,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_02}: @p process_exception() shall
  *   stop the kernel after an exception in the kernel itself.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
- * - \hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_03}: If the exception is a debug
+ *   @traced_from{SRQ_JET_INT_004}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
+ * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_03}: If the exception is a debug
  *   exception, an NMI, a breakpoint, an invalid opcode, an unavailable
  *   coprocessor or a general protection fault (vectors 1, 2, 3, 6, 7 and 13),
- *   `process_exception()` shall raise the error `POK_ERROR_ID_ILLEGAL_REQUEST`
- *   of the partition, at the address of the instruction.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * - \hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_04}: If the exception is an
- *   overflow (vector 4), `process_exception()` shall raise the error
- *   `POK_ERROR_ID_STACK_OVERFLOW` of the partition, at the address of the
+ *   @p process_exception() shall raise the error
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the partition, at the address of the
  *   instruction.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * - \hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_05}: If the exception is a bound
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_03, LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_04}: If the exception is an
+ *   overflow (vector 4), @p process_exception() shall raise the error
+ *   @p{POK_ERROR_ID_STACK_OVERFLOW} of the partition, at the address of the
+ *   instruction.
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_05}: If the exception is a bound
  *   range fault, a coprocessor segment overrun, an invalid TSS, a segment that
  *   is not present, a stack segment fault or a page fault (vectors 5, 9, 10,
- *   11, 12 and 14), `process_exception()` shall raise the error
- *   `POK_ERROR_ID_MEMORY_VIOLATION` of the partition, at the address of the
+ *   11, 12 and 14), @p process_exception() shall raise the error
+ *   @p{POK_ERROR_ID_MEMORY_VIOLATION} of the partition, at the address of the
  *   instruction.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *   - \srqref{SRQ_JET_MEM_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * - \hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_06}: If the exception is a double
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001, SRQ_JET_MEM_013}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_03, LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_06}: If the exception is a double
  *   fault (vector 8) or has no entry in the table of the exceptions,
- *   `process_exception()` shall raise the error `POK_ERROR_ID_UNHANDLED_INT` of
- *   the partition, at the address of the instruction.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * - \hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_07}: If the exception is an FPU
+ *   @p process_exception() shall raise the error @p{POK_ERROR_ID_UNHANDLED_INT}
+ *   of the partition, at the address of the instruction.
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_02, LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_07}: If the exception is an FPU
  *   fault, an alignment check fault, a machine check or a SIMD fault (vectors
- *   16, 17, 18 and 19), `process_exception()` shall raise the error
- *   `POK_ERROR_ID_HARDWARE_FAULT` of the partition, at the address of the
+ *   16, 17, 18 and 19), @p process_exception() shall raise the error
+ *   @p{POK_ERROR_ID_HARDWARE_FAULT} of the partition, at the address of the
  *   instruction.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
  *
  * @llr
- * - \llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}: If the vector of `frame` has
- *   an entry in `exceptions`, `process_exception()` shall take the name and the
- *   error of the entry, and call `pok_raise_error()` once with the error,
- *   `from_user` and `rip` of `frame` as the address. The entries are: 0
- *   `"divide by zero error"`, `POK_ERROR_ID_NUMERIC_ERROR`; 1 `"debug"`, 2
- *   `"NMI fault"`, 3 `"breakpoint"`, 6 `"invalid opcode fault"`, 7 `"no math
- *   coprocessor fault"` and 13 `"general protection fault"`,
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`; 4 `"overflow"`,
- *   `POK_ERROR_ID_STACK_OVERFLOW`; 5 `"bound range fault"`, 9 `"copseg overrun
- *   fault"`, 10 `"invalid TSS fault"`, 11 `"segment not present fault"`, 12
- *   `"stack segment fault"` and 14 `"pagefault"`,
- *   `POK_ERROR_ID_MEMORY_VIOLATION`; 8 `"double fault"`,
- *   `POK_ERROR_ID_UNHANDLED_INT`; 16 `"FPU fault"`, 17 `"alignement check
- *   fault"`, 18 `"machine check fault"` and 19 `"SIMD fault"`,
- *   `POK_ERROR_ID_HARDWARE_FAULT`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_06}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_07}
- * - \llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}: If the vector of `frame` has
- *   no entry in `exceptions` (the name of its element is NULL),
- *   `process_exception()` shall take the name `"reserved"` and call
- *   `pok_raise_error()` once with `POK_ERROR_ID_UNHANDLED_INT`, `from_user` and
- *   `rip` of `frame` as the address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_06}
- * - \llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}: If the vector of `frame` is
- *   14, `process_exception()` shall call, before `pok_raise_error()`,
- *   `dump_registers()` with `frame` and then `printf_debug()` with `"[KERNEL]
- *   Raise exception %%s at 0x%%lx. RIP=0x%%lx\n"`, the name, the result of
- *   `cpu_read_cr2()` and `rip` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
- * - \llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}: If the vector of `frame` is
- *   not 14, `process_exception()` shall call, before `pok_raise_error()`,
- *   `dump_registers()` with `frame` and then `printf_debug()` with `"[KERNEL]
- *   Raise exception %%s. RIP=0x%%lx\n"`, the name and `rip` of `frame`, without
- *   calling `cpu_read_cr2()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_06}
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_07}
- * - \llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}: If and only if `from_user` is
- *   false, `process_exception()` shall call `pok_fatal()` with `"Unrecoverable
- *   exception in kernel"` after `pok_raise_error()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
+ * - @llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}: If the vector of @p frame has
+ *   an entry in @p exceptions, @p process_exception() shall take the name and
+ *   the error of the entry, and call @p pok_raise_error() once with the error,
+ *   @p from_user and @p rip of @p frame as the address. The entries are: 0
+ *   @p{"divide by zero error"}, @p{POK_ERROR_ID_NUMERIC_ERROR}; 1 @p{"debug"},
+ *   2 @p{"NMI fault"}, 3 @p{"breakpoint"}, 6 @p{"invalid opcode fault"}, 7
+ *   @p{"no math coprocessor fault"} and 13 @p{"general protection fault"},
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST}; 4 @p{"overflow"},
+ *   @p{POK_ERROR_ID_STACK_OVERFLOW}; 5 @p{"bound range fault"}, 9
+ *   @p{"copseg overrun fault"}, 10 @p{"invalid TSS fault"}, 11
+ *   @p{"segment not present fault"}, 12 @p{"stack segment fault"} and 14
+ *   @p{"pagefault"}, @p{POK_ERROR_ID_MEMORY_VIOLATION}; 8 @p{"double fault"},
+ *   @p{POK_ERROR_ID_UNHANDLED_INT}; 16 @p{"FPU fault"}, 17
+ *   @p{"alignement check fault"}, 18 @p{"machine check fault"} and 19
+ *   @p{"SIMD fault"}, @p{POK_ERROR_ID_HARDWARE_FAULT}.
+ *   @traced_from{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_03, HLRQ_INTERRUPT_PROCESS_EXCEPTION_04,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_05, HLRQ_INTERRUPT_PROCESS_EXCEPTION_06,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_07}
+ * - @llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}: If the vector of @p frame has
+ *   no entry in @p exceptions (the name of its element is NULL),
+ *   @p process_exception() shall take the name @p{"reserved"} and call
+ *   @p pok_raise_error() once with @p{POK_ERROR_ID_UNHANDLED_INT}, @p from_user
+ *   and @p rip of @p frame as the address.
+ *   @traced_from{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_06}
+ * - @llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}: If the vector of @p frame is
+ *   14, @p process_exception() shall call, before @p pok_raise_error(),
+ *   @p dump_registers() with @p frame and then @p printf_debug() with
+ *   @p{"[KERNEL] Raise exception %%s at 0x%%lx. RIP=0x%%lx\n"}, the name, the
+ *   result of @p cpu_read_cr2() and @p rip of @p frame.
+ *   @traced_from{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_03, HLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
+ * - @llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}: If the vector of @p frame is
+ *   not 14, @p process_exception() shall call, before @p pok_raise_error(),
+ *   @p dump_registers() with @p frame and then @p printf_debug() with
+ *   @p{"[KERNEL] Raise exception %%s. RIP=0x%%lx\n"}, the name and @p rip of
+ *   @p frame, without calling @p cpu_read_cr2().
+ *   @traced_from{HLRQ_INTERRUPT_PROCESS_EXCEPTION_01,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_03, HLRQ_INTERRUPT_PROCESS_EXCEPTION_04,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_05, HLRQ_INTERRUPT_PROCESS_EXCEPTION_06,
+ *     HLRQ_INTERRUPT_PROCESS_EXCEPTION_07}
+ * - @llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}: If and only if @p from_user is
+ *   false, @p process_exception() shall call @p pok_fatal() with
+ *   @p{"Unrecoverable exception in kernel"} after @p pok_raise_error().
+ *   @traced_from{HLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
  *
  * @design
- * 1. Set `vector` to `frame->vector`.
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02},
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03},
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * 2. Set `name` to `exceptions[vector].name` if `exceptions[vector].name` is
- *    not NULL, otherwise `"reserved"`.
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
- * 3. Set `error_id` to `exceptions[vector].error_id` if
- *    `exceptions[vector].name` is not NULL, otherwise
- *    `POK_ERROR_ID_UNHANDLED_INT`.
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
- * 4. Call `dump_registers()` with the argument `frame`.
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03},
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * 5. If `vector` is equal to `14U`:
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
- *    1. Call `cpu_read_cr2()`, and store the result in `cr2`.
- *    2. Evaluate
- *       `printf_debug("[KERNEL] Raise exception %%s at 0x%%lx. RIP=0x%%lx\n",`
- *       `name, (unsigned long)cr2, (unsigned long)frame->rip)`.
- * 6. Otherwise: \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * 1. Set @p vector to @p{frame->vector}.
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02},
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03},
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * 2. Set @p name to @p{exceptions[vector].name} if @p{exceptions[vector].name}
+ *    is not NULL, otherwise @p{"reserved"}.
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
+ * 3. Set @p error_id to @p{exceptions[vector].error_id} if
+ *    @p{exceptions[vector].name} is not NULL, otherwise
+ *    @p{POK_ERROR_ID_UNHANDLED_INT}.
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
+ * 4. Call @p dump_registers() with the argument @p frame.
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03},
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * 5. If @p vector is equal to @p{14U}:
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
+ *    1. Call @p cpu_read_cr2(), and store the result in @p cr2.
+ *    2. Evaluate @p{printf_debug("[KERNEL] Raise exception %%s at 0x%%lx.
+ *       RIP=0x%%lx\n",}
+ *       @p{name, (unsigned long)cr2, (unsigned long)frame->rip)}.
+ * 6. Otherwise: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
  *    1. Evaluate
- *       `printf_debug("[KERNEL] Raise exception %%s. RIP=0x%%lx\n", name,`
- *       `(unsigned long)frame->rip)`.
- * 7. Call `pok_raise_error()` with the arguments `error_id`, `from_user` and
- *    `(void*)frame->rip`. \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
- *    \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
- * 8. If `from_user` is false: \llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
- *    1. Call `pok_fatal()` with the argument
- *       `"Unrecoverable exception in kernel"`.
+ *       @p{printf_debug("[KERNEL] Raise exception %%s. RIP=0x%%lx\n", name,}
+ *       @p{(unsigned long)frame->rip)}.
+ * 7. Call @p pok_raise_error() with the arguments @p error_id, @p from_user and
+ *    @p{(void*)frame->rip}. @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
+ * 8. If @p from_user is false: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
+ *    1. Call @p pok_fatal() with the argument
+ *       @p{"Unrecoverable exception in kernel"}.
  *
  * @calls
- * - `dump_registers()`
- * - `cpu_read_cr2()`
- * - `printf()`
- * - `pok_raise_error()`
- * - `pok_fatal()`
+ * - dump_registers()
+ * - cpu_read_cr2()
+ * - printf()
+ * - pok_raise_error()
+ * - pok_fatal()
  */
 static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
 {
@@ -701,7 +650,7 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
 }
 
 /**
- * @funcname `ja_interrupt_handler`
+ * @funcname ja_interrupt_handler
  *
  * @description
  * The common interrupt handler (from interrupt_entries.S): a syscall, the
@@ -710,168 +659,152 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
  * registers.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The interrupt frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The interrupt frame.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `global_thread_stack` | `interrupt_frame *` | The frame of the interrupted thread, for the GDB server |
+ * @table
+ * @row{global_thread_stack, interrupt_frame *, The frame of the interrupted
+ *   thread, for the GDB server}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `from_user` | `pok_bool_t` | Whether it came from user space |
- * | `handled` | `pok_bool_t` | Whether GDB handled the trap |
- * | `previous_frame` | `interrupt_frame *` | The frame before |
- * | `vector` | `uint64_t` | The vector |
+ * @table
+ * @row{from_user, pok_bool_t, Whether it came from user space}
+ * @row{handled, pok_bool_t, Whether GDB handled the trap}
+ * @row{previous_frame, interrupt_frame *, The frame before}
+ * @row{vector, uint64_t, The vector}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}: `ja_interrupt_handler()`
+ * - @hlrid{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}: @p ja_interrupt_handler()
  *   shall dispatch an interrupt or exception: a system call, the timer tick, a
  *   spurious interrupt of the board (ignored), a trap of the debugger, or an
  *   exception.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_INT_006}
- *   - \srqref{SRQ_JET_SYS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03}
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04}
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05}
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06}
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07}
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
- * - \hlrid{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}: `ja_interrupt_handler()`
+ *   @traced_from{SRQ_JET_INT_001, SRQ_JET_INT_006, SRQ_JET_SYS_002}
+ *   @traces_to{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ * - @hlrid{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}: @p ja_interrupt_handler()
  *   shall, on the way back to user mode, set the kernel stack of the next
  *   interrupt and put the floating point state of the current process into the
  *   processor.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_007}
- *   - \srqref{SRQ_JET_THR_023}
- *   - \srqref{SRQ_JET_THR_024}
- *
- *   Traces To:
- *   - \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
+ *   @traced_from{SRQ_JET_SYS_007, SRQ_JET_THR_023, SRQ_JET_THR_024}
+ *   @traces_to{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
  *
  * @llr
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}: `ja_interrupt_handler()`
- *   shall set `global_thread_stack` to `frame` before it handles the vector of
- *   `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}: If and only if the low 2
- *   bits of `cs` of `frame` are not 3 (the frame is not from user mode),
- *   `ja_interrupt_handler()` shall set `global_thread_stack` back to its value
- *   at entry after it has handled the vector.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03}: If the vector of `frame` is
- *   `EXCEPTION_SYSCALL`, `ja_interrupt_handler()` shall call
- *   `process_syscall()` once with `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04}: If the vector of `frame` is
- *   `EXCEPTION_TIMER`, `ja_interrupt_handler()` shall call
- *   `ja_bsp_process_timer()` once with `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05}: If the vector of `frame` is
- *   neither `EXCEPTION_SYSCALL` nor `EXCEPTION_TIMER` and is from
- *   `IRQ_VECTOR_FIRST` to `IRQ_VECTOR_LAST`, `ja_interrupt_handler()` shall
- *   call none of `process_syscall()`, `ja_bsp_process_timer()`, `ja_gdb_trap()`
- *   and `process_exception()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06}: If the vector of `frame` is
- *   `EXCEPTION_DEBUG` or `EXCEPTION_BREAKPOINT` and `ja_gdb_trap()` returns
- *   true for `frame`, the vector and whether the frame is from user mode,
- *   `ja_interrupt_handler()` shall not call `process_exception()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07}: If the vector of `frame` is
- *   `EXCEPTION_DEBUG` or `EXCEPTION_BREAKPOINT` and `ja_gdb_trap()` returns
- *   false for `frame`, the vector and whether the frame is from user mode,
- *   `ja_interrupt_handler()` shall call `process_exception()` once with `frame`
- *   and whether the frame is from user mode.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}: If the vector of `frame` is
- *   none of `EXCEPTION_SYSCALL`, `EXCEPTION_TIMER`, `EXCEPTION_DEBUG` and
- *   `EXCEPTION_BREAKPOINT`, and is not from `IRQ_VECTOR_FIRST` to
- *   `IRQ_VECTOR_LAST`, `ja_interrupt_handler()` shall call
- *   `process_exception()` once with `frame` and whether the frame is from user
- *   mode, without calling `ja_gdb_trap()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * - \llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}: If and only if the low 2
- *   bits of `cs` of `frame` are 3 (the frame is from user mode),
- *   `ja_interrupt_handler()` shall, after it has handled the vector, call
- *   `ja_tss_set_rsp0()` with the address that follows the frame (`frame + 1`)
- *   and then `pok_partition_return_user_fp()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}: @p ja_interrupt_handler()
+ *   shall set @p global_thread_stack to @p frame before it handles the vector
+ *   of @p frame.
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}: If and only if the low 2
+ *   bits of @p cs of @p frame are not 3 (the frame is not from user mode),
+ *   @p ja_interrupt_handler() shall set @p global_thread_stack back to its
+ *   value at entry after it has handled the vector.
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03}: If the vector of @p frame
+ *   is @p{EXCEPTION_SYSCALL}, @p ja_interrupt_handler() shall call
+ *   @p process_syscall() once with @p frame.
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04}: If the vector of @p frame
+ *   is @p{EXCEPTION_TIMER}, @p ja_interrupt_handler() shall call
+ *   @p ja_bsp_process_timer() once with @p frame.
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05}: If the vector of @p frame
+ *   is neither @p{EXCEPTION_SYSCALL} nor @p{EXCEPTION_TIMER} and is from
+ *   @p{IRQ_VECTOR_FIRST} to @p{IRQ_VECTOR_LAST}, @p ja_interrupt_handler()
+ *   shall call none of @p process_syscall(), @p ja_bsp_process_timer(),
+ *   @p ja_gdb_trap() and @p process_exception().
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06}: If the vector of @p frame
+ *   is @p{EXCEPTION_DEBUG} or @p{EXCEPTION_BREAKPOINT} and @p ja_gdb_trap()
+ *   returns true for @p frame, the vector and whether the frame is from user
+ *   mode, @p ja_interrupt_handler() shall not call @p process_exception().
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07}: If the vector of @p frame
+ *   is @p{EXCEPTION_DEBUG} or @p{EXCEPTION_BREAKPOINT} and @p ja_gdb_trap()
+ *   returns false for @p frame, the vector and whether the frame is from user
+ *   mode, @p ja_interrupt_handler() shall call @p process_exception() once with
+ *   @p frame and whether the frame is from user mode.
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}: If the vector of @p frame
+ *   is none of @p{EXCEPTION_SYSCALL}, @p{EXCEPTION_TIMER}, @p{EXCEPTION_DEBUG}
+ *   and @p{EXCEPTION_BREAKPOINT}, and is not from @p{IRQ_VECTOR_FIRST} to
+ *   @p{IRQ_VECTOR_LAST}, @p ja_interrupt_handler() shall call
+ *   @p process_exception() once with @p frame and whether the frame is from
+ *   user mode, without calling @p ja_gdb_trap().
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}: If and only if the low 2
+ *   bits of @p cs of @p frame are 3 (the frame is from user mode),
+ *   @p ja_interrupt_handler() shall, after it has handled the vector, call
+ *   @p ja_tss_set_rsp0() with the address that follows the frame
+ *   (@p{frame + 1}) and then @p pok_partition_return_user_fp().
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
  *
  * @design
- * 1. Set `from_user` to `(frame->cs & 3U) == 3U`.
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
- * 2. Set `vector` to `frame->vector`.
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
- * 3. Set `previous_frame` to `global_thread_stack`.
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
- * 4. Set `global_thread_stack` to `frame`.
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
- * 5. If `vector` is equal to `EXCEPTION_SYSCALL`:
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03}
- *    1. Call `process_syscall()` with the argument `frame`.
- * 6. Otherwise, if `vector` is equal to `EXCEPTION_TIMER`:
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04}
- *    1. Call `ja_bsp_process_timer()` with the argument `frame`.
- * 7. Otherwise, if `vector` is greater than or equal to `IRQ_VECTOR_FIRST` and
- *    `vector` is less than or equal to `IRQ_VECTOR_LAST`:
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05}
- * 8. Otherwise: \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
- *    \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
- *    1. Set `handled` to `FALSE`.
- *    2. If `vector` is equal to `EXCEPTION_DEBUG` or `vector` is equal to
- *       `EXCEPTION_BREAKPOINT`:
- *       \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
- *       \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07}
- *       1. Call `ja_gdb_trap()` with the arguments `frame`, `(uint32_t)vector`
- *          and `from_user`, and store the result in `handled`.
- *    3. If `handled` is false: \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
- *       \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
- *       \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
- *       1. Call `process_exception()` with the arguments `frame` and
- *          `from_user`. \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
- *          \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
- * 9. If `from_user` is false: \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
- *    1. Set `global_thread_stack` to `previous_frame`.
- * 10. If `from_user` is true: \llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
- *     1. Call `ja_tss_set_rsp0()` with the argument `(uint64_t)(frame + 1)`.
- *     2. Call `pok_partition_return_user_fp()`.
+ * 1. Set @p from_user to @p{(frame->cs & 3U) == 3U}.
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
+ * 2. Set @p vector to @p{frame->vector}.
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ * 3. Set @p previous_frame to @p global_thread_stack.
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
+ * 4. Set @p global_thread_stack to @p frame.
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
+ * 5. If @p vector is equal to @p{EXCEPTION_SYSCALL}:
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03}
+ *    1. Call @p process_syscall() with the argument @p frame.
+ * 6. Otherwise, if @p vector is equal to @p{EXCEPTION_TIMER}:
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04}
+ *    1. Call @p ja_bsp_process_timer() with the argument @p frame.
+ * 7. Otherwise, if @p vector is greater than or equal to @p{IRQ_VECTOR_FIRST}
+ *    and @p vector is less than or equal to @p{IRQ_VECTOR_LAST}:
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05}
+ * 8. Otherwise: @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ *    1. Set @p handled to @p{FALSE}.
+ *    2. If @p vector is equal to @p{EXCEPTION_DEBUG} or @p vector is equal to
+ *       @p{EXCEPTION_BREAKPOINT}:
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07}
+ *       1. Call @p ja_gdb_trap() with the arguments @p frame,
+ *          @p{(uint32_t)vector} and @p from_user, and store the result in
+ *          @p handled.
+ *    3. If @p handled is false:
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ *       1. Call @p process_exception() with the arguments @p frame and
+ *          @p from_user. @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
+ *          @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ * 9. If @p from_user is false: @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
+ *    1. Set @p global_thread_stack to @p previous_frame.
+ * 10. If @p from_user is true: @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
+ *     1. Call @p ja_tss_set_rsp0() with the argument @p{(uint64_t)(frame + 1)}.
+ *     2. Call @p pok_partition_return_user_fp().
  *
  * @calls
- * - `process_syscall()`
- * - `ja_bsp_process_timer()`
- * - `ja_gdb_trap()`
- * - `process_exception()`
- * - `ja_tss_set_rsp0()`
- * - `pok_partition_return_user_fp()`
+ * - process_syscall()
+ * - ja_bsp_process_timer()
+ * - ja_gdb_trap()
+ * - process_exception()
+ * - ja_tss_set_rsp0()
+ * - pok_partition_return_user_fp()
  */
 void ja_interrupt_handler(interrupt_frame* frame)
 {

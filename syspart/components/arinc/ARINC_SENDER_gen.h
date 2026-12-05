@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef ARINC_SENDER_GEN_H
@@ -47,7 +51,7 @@
     #include <interfaces/preallocated_sender_gen.h>
 
 /**
- * @typename `ARINC_SENDER_state`
+ * @typename ARINC_SENDER_state
  *
  * @description
  * The state of an instance of the ARINC_SENDER component
@@ -75,7 +79,7 @@ typedef struct {
 }ARINC_SENDER_state;
 
 /**
- * @typename `ARINC_SENDER`
+ * @typename ARINC_SENDER
  *
  * @description
  * An instance of the ARINC_SENDER component: its state and its
@@ -102,7 +106,7 @@ typedef struct {
 } ARINC_SENDER;
 
 
-/** \cond */
+/** @prototypes */
 
 
       ret_e
@@ -125,7 +129,7 @@ typedef struct {
  */
 void __ARINC_SENDER_init__(ARINC_SENDER *self);
 void __ARINC_SENDER_activity__(ARINC_SENDER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

@@ -46,6 +46,11 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -66,15 +71,15 @@
 static tss_t pok_tss __attribute__((aligned(16)));
 
 /**
- * @funcname `cpu_load_gdt`
+ * @funcname cpu_load_gdt
  *
  * @description
  * Loads the GDT register (lgdt).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `desc` | `const sysdesc_t *` | [in] The GDT's limit and base. |
+ * @table
+ * @row{desc, const sysdesc_t *, [in] The GDT's limit and base.}
+ * @endtable
  *
  * @globals
  * None.
@@ -83,23 +88,18 @@ static tss_t pok_tss __attribute__((aligned(16)));
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDT_CPU_LOAD_GDT_01}: `cpu_load_gdt()` shall load the global
+ * - @hlrid{HLRQ_GDT_CPU_LOAD_GDT_01}: @p cpu_load_gdt() shall load the global
  *   descriptor table register.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_002}
- *   - \srqref{SRQ_JET_MEM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDT_CPU_LOAD_GDT_01}
+ *   @traced_from{SRQ_JET_MEM_002, SRQ_JET_MEM_012}
+ *   @traces_to{LLRQ_GDT_CPU_LOAD_GDT_01}
  *
  * @llr
- * - \llrid{LLRQ_GDT_CPU_LOAD_GDT_01}: `cpu_load_gdt()` shall execute the
- *   instruction `lgdt` once with the descriptor at `desc`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDT_CPU_LOAD_GDT_01}
+ * - @llrid{LLRQ_GDT_CPU_LOAD_GDT_01}: @p cpu_load_gdt() shall execute the
+ *   instruction @p lgdt once with the descriptor at @p desc.
+ *   @traced_from{HLRQ_GDT_CPU_LOAD_GDT_01}
  *
  * @design
- * 1. Execute the assembly code `lgdt %0`. \llrref{LLRQ_GDT_CPU_LOAD_GDT_01}
+ * 1. Execute the assembly code @p{lgdt %0}. @llrref{LLRQ_GDT_CPU_LOAD_GDT_01}
  *
  * @calls
  * None.
@@ -119,15 +119,15 @@ static void cpu_load_gdt(const sysdesc_t* desc)
 }
 
 /**
- * @funcname `cpu_load_task_register`
+ * @funcname cpu_load_task_register
  *
  * @description
  * Loads the task register (ltr).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `selector` | `uint16_t` | [in] The TSS selector. |
+ * @table
+ * @row{selector, uint16_t, [in] The TSS selector.}
+ * @endtable
  *
  * @globals
  * None.
@@ -136,23 +136,19 @@ static void cpu_load_gdt(const sysdesc_t* desc)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}: `cpu_load_task_register()`
+ * - @hlrid{HLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}: @p cpu_load_task_register()
  *   shall load the task register.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}
+ *   @traced_from{SRQ_JET_MEM_012}
+ *   @traces_to{LLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}
  *
  * @llr
- * - \llrid{LLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}: `cpu_load_task_register()`
- *   shall execute the instruction `ltr` once with `selector`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}
+ * - @llrid{LLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}: @p cpu_load_task_register()
+ *   shall execute the instruction @p ltr once with @p selector.
+ *   @traced_from{HLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}
  *
  * @design
- * 1. Execute the assembly code `ltr %%w0`.
- *    \llrref{LLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}
+ * 1. Execute the assembly code @p{ltr %%w0}.
+ *    @llrref{LLRQ_GDT_CPU_LOAD_TASK_REGISTER_01}
  *
  * @calls
  * None.
@@ -163,73 +159,69 @@ static void cpu_load_task_register(uint16_t selector)
 }
 
 /**
- * @funcname `ja_gdt_init`
+ * @funcname ja_gdt_init
  *
  * @description
  * Initializes the TSS (no I/O permission bitmap), writes its descriptor into
  * the GDT, reloads the GDT with its 64-bit base and loads the task register.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_gdt` | `uint64_t[]` | The GDT (entry.S) |
- * | `pok_tss` | `tss_t` | The TSS |
+ * @table
+ * @row{ja_gdt, uint64_t[], The GDT (entry.S)}
+ * @row{pok_tss, tss_t, The TSS}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `base` | `uint64_t` | The TSS's address |
- * | `limit` | `uint64_t` | The TSS's limit |
- * | `sysdesc` | `sysdesc_t` | The GDT's limit and base |
+ * @table
+ * @row{base, uint64_t, The TSS's address}
+ * @row{limit, uint64_t, The TSS's limit}
+ * @row{sysdesc, sysdesc_t, The GDT's limit and base}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_GDT_JA_GDT_INIT_01}: `ja_gdt_init()` shall set up the task
+ * - @hlrid{HLRQ_GDT_JA_GDT_INIT_01}: @p ja_gdt_init() shall set up the task
  *   state, without an I/O permission bitmap, so that interrupts from user mode
  *   switch to a kernel stack, and load the descriptor table and the task
  *   register.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_012}
- *   - \srqref{SRQ_JET_INT_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ *   @traced_from{SRQ_JET_MEM_012, SRQ_JET_INT_001}
+ *   @traces_to{LLRQ_GDT_JA_GDT_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_GDT_JA_GDT_INIT_01}: `ja_gdt_init()` shall set every byte of
- *   `pok_tss` to 0 with `memset()` and its `iomap_base` to the size of
- *   `pok_tss`, set `ja_gdt[GDT_TSS / 8]` to the low half of the 64-bit system
- *   descriptor of `pok_tss` (the limit: its size minus 1; the base: its
- *   address; the type `0x89`) and `ja_gdt[(GDT_TSS / 8) + 1]` to the bits 63 to
- *   32 of its address, call `cpu_load_gdt()` with a descriptor whose limit is
- *   `(7 * 8) - 1` and whose base is the address of `ja_gdt`, and then
- *   `cpu_load_task_register()` with `GDT_TSS`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDT_JA_GDT_INIT_01}
+ * - @llrid{LLRQ_GDT_JA_GDT_INIT_01}: @p ja_gdt_init() shall set every byte of
+ *   @p pok_tss to 0 with @p memset() and its @p iomap_base to the size of
+ *   @p pok_tss, set @p{ja_gdt[GDT_TSS / 8]} to the low half of the 64-bit
+ *   system descriptor of @p pok_tss (the limit: its size minus 1; the base: its
+ *   address; the type @p{0x89}) and @p{ja_gdt[(GDT_TSS / 8) + 1]} to the bits
+ *   63 to 32 of its address, call @p cpu_load_gdt() with a descriptor whose
+ *   limit is @p{(7 * 8) - 1} and whose base is the address of @p ja_gdt, and
+ *   then @p cpu_load_task_register() with @p{GDT_TSS}.
+ *   @traced_from{HLRQ_GDT_JA_GDT_INIT_01}
  *
  * @design
- * 1. Set `base` to `(uint64_t)&pok_tss`. \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 2. Set `limit` to `sizeof(pok_tss) - 1U`. \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 3. Call `memset()` with the arguments the address of `pok_tss`, `0` and
- *    `sizeof(pok_tss)`. \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 4. Set `pok_tss.iomap_base` to `sizeof(pok_tss)`.
- *    \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 5. Set `ja_gdt[GDT_TSS / 8]` to
- *    `(limit & 0xffffU) | ((base & 0xffffffU) << 16) | (0x89ULL << 40) |`
- *    `(((limit >> 16) & 0xfU) << 48) | (((base >> 24) & 0xffU) << 56)`.
- *    \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 6. Set `ja_gdt[(GDT_TSS / 8) + 1]` to `base >> 32`.
- *    \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 7. Set `sysdesc.limit` to `(7 * 8) - 1`. \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 8. Set `sysdesc.base` to `(uint64_t)ja_gdt`. \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 9. Call `cpu_load_gdt()` with the address of `sysdesc`.
- *    \llrref{LLRQ_GDT_JA_GDT_INIT_01}
- * 10. Call `cpu_load_task_register()` with the argument `GDT_TSS`.
- *     \llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 1. Set @p base to @p{(uint64_t)&pok_tss}. @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 2. Set @p limit to @p{sizeof(pok_tss) - 1U}. @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 3. Call @p memset() with the arguments the address of @p pok_tss, @p 0 and
+ *    @p{sizeof(pok_tss)}. @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 4. Set @p pok_tss.iomap_base to @p{sizeof(pok_tss)}.
+ *    @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 5. Set @p{ja_gdt[GDT_TSS / 8]} to
+ *    @p{(limit & 0xffffU) | ((base & 0xffffffU) << 16) | (0x89ULL << 40) |}
+ *    @p{(((limit >> 16) & 0xfU) << 48) | (((base >> 24) & 0xffU) << 56)}.
+ *    @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 6. Set @p{ja_gdt[(GDT_TSS / 8) + 1]} to @p{base >> 32}.
+ *    @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 7. Set @p sysdesc.limit to @p{(7 * 8) - 1}. @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 8. Set @p sysdesc.base to @p{(uint64_t)ja_gdt}.
+ *    @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 9. Call @p cpu_load_gdt() with the address of @p sysdesc.
+ *    @llrref{LLRQ_GDT_JA_GDT_INIT_01}
+ * 10. Call @p cpu_load_task_register() with the argument @p{GDT_TSS}.
+ *     @llrref{LLRQ_GDT_JA_GDT_INIT_01}
  *
  * @calls
- * - `memset()`
- * - `cpu_load_gdt()`
- * - `cpu_load_task_register()`
+ * - memset()
+ * - cpu_load_gdt()
+ * - cpu_load_task_register()
  */
 void ja_gdt_init(void)
 {
@@ -258,43 +250,38 @@ void ja_gdt_init(void)
 }
 
 /**
- * @funcname `ja_tss_set_rsp0`
+ * @funcname ja_tss_set_rsp0
  *
  * @description
  * Sets the kernel stack of the next interrupt from user space (RSP0 of the
  * TSS).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `rsp0` | `uint64_t` | [in] The stack pointer. |
+ * @table
+ * @row{rsp0, uint64_t, [in] The stack pointer.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pok_tss` | `tss_t` | The TSS |
+ * @table
+ * @row{pok_tss, tss_t, The TSS}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_GDT_JA_TSS_SET_RSP0_01}: `ja_tss_set_rsp0()` shall set the
+ * - @hlrid{HLRQ_GDT_JA_TSS_SET_RSP0_01}: @p ja_tss_set_rsp0() shall set the
  *   kernel stack that the next interrupt from user mode uses.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_THR_023}
- *
- *   Traces To:
- *   - \llrref{LLRQ_GDT_JA_TSS_SET_RSP0_01}
+ *   @traced_from{SRQ_JET_INT_001, SRQ_JET_THR_023}
+ *   @traces_to{LLRQ_GDT_JA_TSS_SET_RSP0_01}
  *
  * @llr
- * - \llrid{LLRQ_GDT_JA_TSS_SET_RSP0_01}: `ja_tss_set_rsp0()` shall set
- *   `pok_tss.rsp0` to `rsp0`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_GDT_JA_TSS_SET_RSP0_01}
+ * - @llrid{LLRQ_GDT_JA_TSS_SET_RSP0_01}: @p ja_tss_set_rsp0() shall set
+ *   @p pok_tss.rsp0 to @p rsp0.
+ *   @traced_from{HLRQ_GDT_JA_TSS_SET_RSP0_01}
  *
  * @design
- * 1. Set `pok_tss.rsp0` to `rsp0`. \llrref{LLRQ_GDT_JA_TSS_SET_RSP0_01}
+ * 1. Set @p pok_tss.rsp0 to @p rsp0. @llrref{LLRQ_GDT_JA_TSS_SET_RSP0_01}
  *
  * @calls
  * None.

@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,7 @@
 
 /**
  * @file
- * `__ieee754_log()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_log()} of libpok's math library (fdlibm, from Sun Microsystems).
  */
 /* __ieee754_log(x)
  * Return the logrithm of x
@@ -110,109 +115,109 @@ Lg7 = 1.479819860511658591e-01;  /* 3FC2F112 DF3E5244 */
 static const double zero   =  0.0;
 
 /**
- * @funcname `__ieee754_log`
+ * @funcname __ieee754_log
  *
  * @description
  * Computes the natural logarithm of x: the IEEE 754 core of log().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `Lg1` | `const double` | A constant of the algorithm |
- * | `Lg2` | `const double` | A constant of the algorithm |
- * | `Lg3` | `const double` | A constant of the algorithm |
- * | `Lg4` | `const double` | A constant of the algorithm |
- * | `Lg5` | `const double` | A constant of the algorithm |
- * | `Lg6` | `const double` | A constant of the algorithm |
- * | `Lg7` | `const double` | A constant of the algorithm |
- * | `ln2_hi` | `const double` | A constant of the algorithm |
- * | `ln2_lo` | `const double` | A constant of the algorithm |
- * | `two54` | `const double` | A constant of the algorithm |
- * | `zero` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{Lg1, const double, A constant of the algorithm}
+ * @row{Lg2, const double, A constant of the algorithm}
+ * @row{Lg3, const double, A constant of the algorithm}
+ * @row{Lg4, const double, A constant of the algorithm}
+ * @row{Lg5, const double, A constant of the algorithm}
+ * @row{Lg6, const double, A constant of the algorithm}
+ * @row{Lg7, const double, A constant of the algorithm}
+ * @row{ln2_hi, const double, A constant of the algorithm}
+ * @row{ln2_lo, const double, A constant of the algorithm}
+ * @row{two54, const double, A constant of the algorithm}
+ * @row{zero, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `R` | `double` | A temporary of the computation |
- * | `dk` | `double` | A temporary of the computation |
- * | `f` | `double` | A temporary of the computation |
- * | `hfsq` | `double` | A temporary of the computation |
- * | `hx` | `int32_t` | The high word of x |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `j` | `int32_t` | A temporary of the computation |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `lx` | `uint32_t` | The low word of x |
- * | `s` | `double` | A temporary of the computation |
- * | `t1` | `double` | A temporary of the computation |
- * | `t2` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
- * | `z` | `double` | A temporary of the computation |
+ * @table
+ * @row{R, double, A temporary of the computation}
+ * @row{dk, double, A temporary of the computation}
+ * @row{f, double, A temporary of the computation}
+ * @row{hfsq, double, A temporary of the computation}
+ * @row{hx, int32_t, The high word of x}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{j, int32_t, A temporary of the computation}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{lx, uint32_t, The low word of x}
+ * @row{s, double, A temporary of the computation}
+ * @row{t1, double, A temporary of the computation}
+ * @row{t2, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @row{z, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 2. Set `k` to `0`.
- * 3. If `hx` is less than `0x00100000`:
- *    1. If `((hx&0x7fffffff)|lx)` is equal to `0`:
- *       1. Return `-two54/zero`.
- *    2. If `hx` is less than `0`:
- *       1. Return `(x-x)/zero`.
- *    3. Subtract `54` from `k`.
- *    4. Multiply `x` by `two54`.
- *    5. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 4. If `hx` is greater than or equal to `0x7ff00000`:
- *    1. Return `x+x`.
- * 5. Add `(hx>>20)-1023` to `k`.
- * 6. Keep only the bits `0x000fffff` of `hx`.
- * 7. Set `i` to `(hx+0x95f64)&0x100000`.
- * 8. Use the macro `SET_HIGH_WORD()` with the arguments `x` and
- *    `hx|(i^0x3ff00000)`.
- * 9. Add `(i>>20)` to `k`.
- * 10. Set `f` to `x-1.0`.
- * 11. If `(0x000fffff&(2+hx))` is less than `3`:
- *     1. If `f` is equal to `zero`:
- *        1. If `k` is equal to `0`:
- *           1. Return `zero`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 2. Set @p k to @p 0.
+ * 3. If @p hx is less than @p{0x00100000}:
+ *    1. If @p{((hx&0x7fffffff)|lx)} is equal to @p 0:
+ *       1. Return @p{-two54/zero}.
+ *    2. If @p hx is less than @p 0:
+ *       1. Return @p{(x-x)/zero}.
+ *    3. Subtract @p 54 from @p k.
+ *    4. Multiply @p x by @p two54.
+ *    5. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 4. If @p hx is greater than or equal to @p{0x7ff00000}:
+ *    1. Return @p{x+x}.
+ * 5. Add @p{(hx>>20)-1023} to @p k.
+ * 6. Keep only the bits @p{0x000fffff} of @p hx.
+ * 7. Set @p i to @p{(hx+0x95f64)&0x100000}.
+ * 8. Use the macro @p SET_HIGH_WORD() with the arguments @p x and
+ *    @p{hx|(i^0x3ff00000)}.
+ * 9. Add @p{(i>>20)} to @p k.
+ * 10. Set @p f to @p{x-1.0}.
+ * 11. If @p{(0x000fffff&(2+hx))} is less than @p 3:
+ *     1. If @p f is equal to @p{zero}:
+ *        1. If @p k is equal to @p 0:
+ *           1. Return @p zero.
  *        2. Otherwise:
- *           1. Set `dk` to `(double)k`.
- *           2. Return `dk*ln2_hi+dk*ln2_lo`.
- *     2. Set `R` to `f*f*(0.5-0.33333333333333333*f)`.
- *     3. If `k` is equal to `0`:
- *        1. Return `f-R`.
+ *           1. Set @p dk to @p{(double)k}.
+ *           2. Return @p{dk*ln2_hi+dk*ln2_lo}.
+ *     2. Set @p R to @p{f*f*(0.5-0.33333333333333333*f)}.
+ *     3. If @p k is equal to @p 0:
+ *        1. Return @p{f-R}.
  *     4. Otherwise:
- *        1. Set `dk` to `(double)k`.
- *        2. Return `dk*ln2_hi-((R-dk*ln2_lo)-f)`.
- * 12. Set `s` to `f/(2.0+f)`.
- * 13. Set `dk` to `(double)k`.
- * 14. Set `z` to `s*s`.
- * 15. Set `i` to `hx-0x6147a`.
- * 16. Set `w` to `z*z`.
- * 17. Set `j` to `0x6b851-hx`.
- * 18. Set `t1` to `w*(Lg2+w*(Lg4+w*Lg6))`.
- * 19. Set `t2` to `z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)))`.
- * 20. Set the bits `j` in `i`.
- * 21. Set `R` to `t2+t1`.
- * 22. If `i` is greater than `0`:
- *     1. Set `hfsq` to `0.5*f*f`.
- *     2. If `k` is equal to `0`:
- *        1. Return `f-(hfsq-s*(hfsq+R))`.
+ *        1. Set @p dk to @p{(double)k}.
+ *        2. Return @p{dk*ln2_hi-((R-dk*ln2_lo)-f)}.
+ * 12. Set @p s to @p{f/(2.0+f)}.
+ * 13. Set @p dk to @p{(double)k}.
+ * 14. Set @p z to @p{s*s}.
+ * 15. Set @p i to @p{hx-0x6147a}.
+ * 16. Set @p w to @p{z*z}.
+ * 17. Set @p j to @p{0x6b851-hx}.
+ * 18. Set @p t1 to @p{w*(Lg2+w*(Lg4+w*Lg6))}.
+ * 19. Set @p t2 to @p{z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)))}.
+ * 20. Set the bits @p j in @p i.
+ * 21. Set @p R to @p{t2+t1}.
+ * 22. If @p i is greater than @p 0:
+ *     1. Set @p hfsq to @p{0.5*f*f}.
+ *     2. If @p k is equal to @p 0:
+ *        1. Return @p{f-(hfsq-s*(hfsq+R))}.
  *     3. Otherwise:
- *        1. Return `dk*ln2_hi-((hfsq-(s*(hfsq+R)+dk*ln2_lo))-f)`.
+ *        1. Return @p{dk*ln2_hi-((hfsq-(s*(hfsq+R)+dk*ln2_lo))-f)}.
  * 23. Otherwise:
- *     1. If `k` is equal to `0`:
- *        1. Return `f-s*(f-R)`.
+ *     1. If @p k is equal to @p 0:
+ *        1. Return @p{f-s*(f-R)}.
  *     2. Otherwise:
- *        1. Return `dk*ln2_hi-((s*(f-R)-dk*ln2_lo)-f)`.
+ *        1. Return @p{dk*ln2_hi-((s*(f-R)-dk*ln2_lo)-f)}.
  *
  * @calls
  * None.

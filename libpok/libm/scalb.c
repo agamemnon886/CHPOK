@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -55,17 +60,17 @@ double
 scalb(double x, int fn)		/* wrapper scalb */
 #else
 /**
- * @funcname `scalb`
+ * @funcname scalb
  *
  * @description
  * Computes x times 2 raised to the power fn (C standard): the wrapper of
- * `__ieee754_scalb()`.
+ * @p{__ieee754_scalb()}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `fn` | `double` | [in] The power of 2. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{fn, double, [in] The power of 2.}
+ * @endtable
  *
  * @return The result.
  *
@@ -80,11 +85,11 @@ scalb(double x, int fn)		/* wrapper scalb */
  * @llr
  *
  * @design
- * 1. Call `__ieee754_scalb()` with the arguments `x` and `fn`, and return its
- *    result.
+ * 1. Call @p{__ieee754_scalb()} with the arguments @p x and @p fn, and return
+ *    its result.
  *
  * @calls
- * - `__ieee754_scalb()`
+ * - @p{__ieee754_scalb()}
  */
 double
 scalb(double x, double fn)	/* wrapper scalb */

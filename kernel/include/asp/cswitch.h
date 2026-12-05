@@ -31,6 +31,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-15: the comments name kernel/csps (it
  * was kernel/arch).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef JET_ASP_CSWITCH_H
@@ -60,7 +64,7 @@ typedef struct jet_interrupt_context interrupt_frame;
  * 
  * Never returns NULL.
  */
-/** \cond */
+/** @prototypes */
 jet_context_t* ja_context_init(jet_stack_t sp, void (*entry)(void));
 
 /*
@@ -98,7 +102,7 @@ void ja_context_restart(jet_stack_t sp, void (*entry)(void));
 void ja_context_restart_and_save(jet_stack_t sp, void (*entry)(void),
         jet_context_t** new_context_p);
 
-/** \endcond */
+/** @endprototypes */
 
 
 #endif /* JET_ASP_CSWITCH_H */

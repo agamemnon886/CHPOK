@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -50,15 +55,15 @@
 #include "math_private.h"
 
 /**
- * @funcname `isnan`
+ * @funcname isnan
  *
  * @description
  * Tells whether x is a NaN.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -66,21 +71,21 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
- * | `lx` | `int32_t` | The low word of x |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @row{lx, int32_t, The low word of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 2. Keep only the bits `0x7fffffff` of `hx`.
- * 3. Set the bits `(uint32_t)(lx|(-lx))>>31` in `hx`.
- * 4. Set `hx` to `0x7ff00000 - hx`.
- * 5. Return `(int)((uint32_t)(hx))>>31`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 2. Keep only the bits @p{0x7fffffff} of @p hx.
+ * 3. Set the bits @p{(uint32_t)(lx|(-lx))>>31} in @p hx.
+ * 4. Set @p hx to @p{0x7ff00000 - hx}.
+ * 5. Return @p{(int)((uint32_t)(hx))>>31}.
  *
  * @calls
  * None.

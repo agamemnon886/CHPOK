@@ -57,6 +57,13 @@
  * pok_state_t); the Doxygen comment of the file is removed (header files are
  * not documented); the Doxygen headers of the static inline functions are plain
  * comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_THREAD_H
@@ -80,7 +87,7 @@
 #include <core/space.h>
 
 /**
- * @macroname `DEFAULT_STACK_SIZE`
+ * @macroname DEFAULT_STACK_SIZE
  *
  * @description
  * Default stack size for main process: the size, in bytes, of the kernel
@@ -92,7 +99,7 @@
 #ifdef POK_NEEDS_ERROR_HANDLING
 
 /**
- * @typename `pok_thread_error_bits_t`
+ * @typename pok_thread_error_bits_t
  *
  * @description
  * Bits signalled about different *sources* of error.
@@ -111,7 +118,7 @@ typedef uint8_t pok_thread_error_bits_t;
  */
 
 /**
- * @macroname `POK_THREAD_ERROR_BIT_SYNC`
+ * @macroname POK_THREAD_ERROR_BIT_SYNC
  *
  * @description
  * Synchronous error has been generated for thread.
@@ -123,7 +130,7 @@ typedef uint8_t pok_thread_error_bits_t;
  * Moreover, as error handler preempts all other threads, at most
  * one syncrhonouse error can be active for *whole partition*.
  * 
- * Because of that, sync error id is stored in `partition.sync_error`.
+ * Because of that, sync error id is stored in @p partition.sync_error.
  * 
  * Fault address is stored in partition.sync_error_fault_address.
  *
@@ -136,7 +143,7 @@ typedef uint8_t pok_thread_error_bits_t;
  */
 #define POK_THREAD_ERROR_BIT_SYNC 1U
 /**
- * @macroname `POK_THREAD_ERROR_BIT_DEADLINE`
+ * @macroname POK_THREAD_ERROR_BIT_DEADLINE
  *
  * @description
  * Deadline triggered.
@@ -148,7 +155,7 @@ typedef uint8_t pok_thread_error_bits_t;
 #define POK_THREAD_ERROR_BIT_DEADLINE 2U
 
 /**
- * @macroname `POK_THREAD_ERROR_BIT_DEADLINE_OOR`
+ * @macroname POK_THREAD_ERROR_BIT_DEADLINE_OOR
  *
  * @description
  * While calculating next deadline, resulted time is out-of-range.
@@ -167,7 +174,7 @@ typedef uint8_t pok_thread_error_bits_t;
 #endif /* POK_NEEDS_ERROR_HANDLING */
 
 /**
- * @typename `pok_thread_t`
+ * @typename pok_thread_t
  *
  * @description
  * A thread of the kernel: an ARINC 653 process of a partition, or a
@@ -236,12 +243,12 @@ typedef struct pok_thread {
     /** When process is started in INIT_* mode, it sets this field
      * to the delay.
      * 
-     * TODO: This field can be combined(union) with `thread_delayed_event`.
+     * TODO: This field can be combined(union) with @p{thread_delayed_event}.
      */
     pok_time_t delayed_time;
 
     /** 
-     * Function, processing delayed event in `thread_deadline_event`.
+     * Function, processing delayed event in @p{thread_deadline_event}.
      * 
      * Used only in conjunction with that field.
      */
@@ -258,7 +265,7 @@ typedef struct pok_thread {
      * If wait queue uses priority/FIFO order, this field stores
      * priority at the moment when thread has been added to the queue.
      * 
-     * Used only in conjunction with `wait_elem`.
+     * Used only in conjunction with @p{wait_elem}.
      */
     uint8_t wait_priority;
 
@@ -274,7 +281,7 @@ typedef struct pok_thread {
      * If wait on queuing port, this is pointer to the message which
      * should be sent/received from it.
      * 
-     * Used only in conjunction with `wait_elem`. The message to send is
+     * Used only in conjunction with @p{wait_elem}. The message to send is
      * src, the buffer of the message to receive is dest.
      */
 
@@ -282,7 +289,7 @@ typedef struct pok_thread {
      * If wait on port, this is length of the message.
      * This is OUT parameter for receive port and IN - for send port.
      * 
-     * Used only in conjunction with `wait_elem`.
+     * Used only in conjunction with @p{wait_elem}.
      */
     size_t wait_len;
 
@@ -450,7 +457,7 @@ typedef struct pok_thread {
     uint32_t            user_stack_size;
 
     /**
-     *  Linkage in the `eligible_threads` in partition.
+     *  Linkage in the @p eligible_threads in partition.
      * 
      * If the process is not eligible, then empty list.
      */
@@ -458,7 +465,7 @@ typedef struct pok_thread {
 
 #ifdef POK_NEEDS_ERROR_HANDLING
     list_head_t       error_elem;       /**< Linkage for partition's
-                                              * `.error_list`. */
+                                              * @p{.error_list}. */
     /** The sources of the errors signalled for the thread. */
     pok_thread_error_bits_t error_bits;
 #endif
@@ -483,7 +490,7 @@ typedef struct pok_thread {
 } pok_thread_t;
 
 /**
- * @typename `pok_thread_wq_t`
+ * @typename pok_thread_wq_t
  *
  * @description
  * Queue of threads, waited for specific event.
@@ -497,7 +504,7 @@ typedef struct {
 } pok_thread_wq_t;
 
 /* Initialize wait queue with empty list of threads. */
-/** \cond */
+/** @prototypes */
 void pok_thread_wq_init(pok_thread_wq_t* wq);
 
 /*
@@ -509,7 +516,7 @@ void pok_thread_wq_add(pok_thread_wq_t* wq, pok_thread_t* t);
  * Add thread into the queue with priority/FIFO order.
  */
 void pok_thread_wq_add_prio(pok_thread_wq_t* wq, pok_thread_t* t);
-/** \endcond */
+/** @endprototypes */
 
 /*
  * Adds a thread to a wait queue in the queue's discipline: FIFO order or
@@ -528,7 +535,7 @@ static inline void pok_thread_wq_add_common(pok_thread_wq_t* wq,
 /*
  * Remove thread from wait queue, if it was.
  */
-/** \cond */
+/** @prototypes */
 void pok_thread_wq_remove(pok_thread_t* t);
 
 /*
@@ -557,7 +564,7 @@ int32_t pok_thread_wq_get_nwaits(pok_thread_wq_t* wq);
  * NOTE: complexity is constant.
  */
 pok_bool_t pok_thread_wq_is_empty(pok_thread_wq_t* wq);
-/** \endcond */
+/** @endprototypes */
 
 /*
  * Tells whether a thread is periodic (its period is finite).
@@ -584,7 +591,7 @@ pok_bool_t pok_thread_is_runnable(const pok_thread_t *thread)
  * Return POK_ERRNO_TOOMANY if the partition cannot contain
  * more threads.
  */
-/** \cond */
+/** @prototypes */
 pok_ret_e pok_thread_create (const char* JET_USER name,
     void* JET_USER entry,
     const pok_thread_attr_t* JET_USER attr,
@@ -609,22 +616,22 @@ pok_ret_e pok_thread_get_status(pok_thread_id_t id,
 
 pok_ret_e pok_thread_set_priority(pok_thread_id_t id, uint32_t priority);
 pok_ret_e pok_thread_resume(pok_thread_id_t id);
-/** \endcond */
+/** @endprototypes */
 
 #ifdef POK_NEEDS_THREAD_SLEEP
-/** \cond */
+/** @prototypes */
 pok_ret_e pok_thread_sleep(const pok_time_t* JET_USER duration);
-/** \endcond */
+/** @endprototypes */
 #endif
 
 #ifdef POK_NEEDS_THREAD_SLEEP_UNTIL
-/** \cond */
+/** @prototypes */
 pok_ret_e pok_thread_sleep_until(const pok_time_t* JET_USER time);
-/** \endcond */
+/** @endprototypes */
 #endif
 
 /* Find thread by its name. GET_PROCESS_ID in ARINC. */
-/** \cond */
+/** @prototypes */
 pok_ret_e pok_thread_find(const char* JET_USER name, pok_thread_id_t* id);
 
 pok_ret_e pok_sched_end_period(void);
@@ -644,6 +651,6 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
 pok_ret_e jet_msection_wq_size(msection_t* JET_USER section,
     msection_wq_t* JET_USER wq,
     size_t* JET_USER size);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* POK_THREAD_H */

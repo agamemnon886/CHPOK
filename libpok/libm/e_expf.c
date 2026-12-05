@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,8 @@
 
 /**
  * @file
- * `__ieee754_expf()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_expf()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 #include <config.h>
 #ifdef POK_NEEDS_LIBMATH
@@ -67,100 +73,100 @@ P4   = -1.6533901999e-06, /* 0xb5ddea0e */
 P5   =  4.1381369442e-08; /* 0x3331bb4c */
 
 /**
- * @funcname `__ieee754_expf`
+ * @funcname __ieee754_expf
  *
  * @description
  * Computes e raised to the power x, in float: the IEEE 754 core of expf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `P1` | `const float` | A constant of the algorithm |
- * | `P2` | `const float` | A constant of the algorithm |
- * | `P3` | `const float` | A constant of the algorithm |
- * | `P4` | `const float` | A constant of the algorithm |
- * | `P5` | `const float` | A constant of the algorithm |
- * | `halF` | `const float[2]` | A constant of the algorithm |
- * | `huge` | `const float` | A constant of the algorithm |
- * | `invln2` | `const float` | A constant of the algorithm |
- * | `ln2HI` | `const float[2]` | A constant of the algorithm |
- * | `ln2LO` | `const float[2]` | A constant of the algorithm |
- * | `o_threshold` | `const float` | A constant of the algorithm |
- * | `one` | `const float` | A constant of the algorithm |
- * | `twom100` | `const float` | A constant of the algorithm |
- * | `u_threshold` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{P1, const float, A constant of the algorithm}
+ * @row{P2, const float, A constant of the algorithm}
+ * @row{P3, const float, A constant of the algorithm}
+ * @row{P4, const float, A constant of the algorithm}
+ * @row{P5, const float, A constant of the algorithm}
+ * @row{halF, const float[2], A constant of the algorithm}
+ * @row{huge, const float, A constant of the algorithm}
+ * @row{invln2, const float, A constant of the algorithm}
+ * @row{ln2HI, const float[2], A constant of the algorithm}
+ * @row{ln2LO, const float[2], A constant of the algorithm}
+ * @row{o_threshold, const float, A constant of the algorithm}
+ * @row{one, const float, A constant of the algorithm}
+ * @row{twom100, const float, A constant of the algorithm}
+ * @row{u_threshold, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `float` | A temporary of the computation |
- * | `hi` | `float` | A temporary of the computation |
- * | `hx` | `uint32_t` | The bits of x |
- * | `hy` | `uint32_t` | The bits of y |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `lo` | `float` | A temporary of the computation |
- * | `t` | `float` | A temporary of the computation |
- * | `xsb` | `int32_t` | A temporary of the computation |
- * | `y` | `float` | A temporary of the computation |
+ * @table
+ * @row{c, float, A temporary of the computation}
+ * @row{hi, float, A temporary of the computation}
+ * @row{hx, uint32_t, The bits of x}
+ * @row{hy, uint32_t, The bits of y}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{lo, float, A temporary of the computation}
+ * @row{t, float, A temporary of the computation}
+ * @row{xsb, int32_t, A temporary of the computation}
+ * @row{y, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `hi` to `lo = 0`.
- * 2. Set `k` to `0`.
- * 3. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 4. Set `xsb` to `(hx>>31)&1`.
- * 5. Keep only the bits `0x7fffffff` of `hx`.
- * 6. If `hx` is greater than or equal to `0x42b17218`:
- *    1. If `hx` is greater than `0x7f800000`:
- *       1. Return `x+x`.
- *    2. If `hx` is equal to `0x7f800000`:
- *       1. Return `x` if `xsb` is equal to `0`, otherwise `0.0`.
- *    3. If `x` is greater than `o_threshold`:
- *       1. Return `huge*huge`.
- *    4. If `x` is less than `u_threshold`:
- *       1. Return `twom100*twom100`.
- * 7. If `hx` is greater than `0x3eb17218`:
- *    1. If `hx` is less than `0x3F851592`:
- *       1. Set `hi` to `x-ln2HI[xsb]`.
- *       2. Set `lo` to `ln2LO[xsb]`.
- *       3. Set `k` to `1-xsb-xsb`.
+ * 1. Set @p hi to @p{lo = 0}.
+ * 2. Set @p k to @p 0.
+ * 3. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 4. Set @p xsb to @p{(hx>>31)&1}.
+ * 5. Keep only the bits @p{0x7fffffff} of @p hx.
+ * 6. If @p hx is greater than or equal to @p{0x42b17218}:
+ *    1. If @p hx is greater than @p{0x7f800000}:
+ *       1. Return @p{x+x}.
+ *    2. If @p hx is equal to @p{0x7f800000}:
+ *       1. Return @p x if @p xsb is equal to @p 0, otherwise @p{0.0}.
+ *    3. If @p x is greater than @p{o_threshold}:
+ *       1. Return @p{huge*huge}.
+ *    4. If @p x is less than @p{u_threshold}:
+ *       1. Return @p{twom100*twom100}.
+ * 7. If @p hx is greater than @p{0x3eb17218}:
+ *    1. If @p hx is less than @p{0x3F851592}:
+ *       1. Set @p hi to @p{x-ln2HI[xsb]}.
+ *       2. Set @p lo to @p{ln2LO[xsb]}.
+ *       3. Set @p k to @p{1-xsb-xsb}.
  *    2. Otherwise:
- *       1. Set `k` to `invln2*x+halF[xsb]`.
- *       2. Set `t` to `k`.
- *       3. Set `hi` to `x - t*ln2HI[0]`.
- *       4. Set `lo` to `t*ln2LO[0]`.
- *    3. Set `x` to `hi - lo`.
- * 8. Otherwise, if `hx` is less than `0x31800000`:
- *    1. If `huge+x` is greater than `one`:
- *       1. Return `one+x`.
+ *       1. Set @p k to @p{invln2*x+halF[xsb]}.
+ *       2. Set @p t to @p k.
+ *       3. Set @p hi to @p{x - t*ln2HI[0]}.
+ *       4. Set @p lo to @p{t*ln2LO[0]}.
+ *    3. Set @p x to @p{hi - lo}.
+ * 8. Otherwise, if @p hx is less than @p{0x31800000}:
+ *    1. If @p{huge+x} is greater than @p{one}:
+ *       1. Return @p{one+x}.
  * 9. Otherwise:
- *    1. Set `k` to `0`.
- * 10. Set `t` to `x*x`.
- * 11. Set `c` to `x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))`.
- * 12. If `k` is equal to `0`:
- *     1. Return `one-((x*c)/(c-(float)2.0)-x)`.
+ *    1. Set @p k to @p 0.
+ * 10. Set @p t to @p{x*x}.
+ * 11. Set @p c to @p{x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))}.
+ * 12. If @p k is equal to @p 0:
+ *     1. Return @p{one-((x*c)/(c-(float)2.0)-x)}.
  * 13. Otherwise:
- *     1. Set `y` to `one-((lo-(x*c)/((float)2.0-c))-hi)`.
- * 14. If `k` is greater than or equal to `-125`:
- *     1. Use the macro `GET_FLOAT_WORD()` with the arguments `hy` and `y`.
- *     2. Use the macro `SET_FLOAT_WORD()` with the arguments `y` and
- *        `hy+(k<<23)`.
- *     3. Return `y`.
+ *     1. Set @p y to @p{one-((lo-(x*c)/((float)2.0-c))-hi)}.
+ * 14. If @p k is greater than or equal to @p -125:
+ *     1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hy and @p y.
+ *     2. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
+ *        @p{hy+(k<<23)}.
+ *     3. Return @p y.
  * 15. Otherwise:
- *     1. Use the macro `GET_FLOAT_WORD()` with the arguments `hy` and `y`.
- *     2. Use the macro `SET_FLOAT_WORD()` with the arguments `y` and
- *        `hy+((k+100)<<23)`.
- *     3. Return `y*twom100`.
+ *     1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hy and @p y.
+ *     2. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
+ *        @p{hy+((k+100)<<23)}.
+ *     3. Return @p{y*twom100}.
  *
  * @calls
  * None.

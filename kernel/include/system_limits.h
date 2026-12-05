@@ -24,6 +24,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -38,7 +44,7 @@
 // Number of partition should be contstrainted by integrator.
 
 /**
- * @macroname `SYSTEM_LIMIT_NUMBER_OF_MESSAGES`
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_MESSAGES
  *
  * @description
  * The maximum number of messages of a queuing port or buffer (module scope).
@@ -46,7 +52,7 @@
 #define SYSTEM_LIMIT_NUMBER_OF_MESSAGES       512
 
 /**
- * @macroname `SYSTEM_LIMIT_MESSAGE_SIZE`
+ * @macroname SYSTEM_LIMIT_MESSAGE_SIZE
  *
  * @description
  * The maximum size of a message, in bytes (module scope).
@@ -56,7 +62,7 @@
 // SYSTEM_LIMIT_NUMBER_OF_.. should be constrainted by integrator.
 
 /**
- * @macroname `MAX_LOCK_LEVEL`
+ * @macroname MAX_LOCK_LEVEL
  *
  * @description
  * The maximum lock level of a partition (LOCK_PREEMPTION).
@@ -64,7 +70,7 @@
 #define MAX_LOCK_LEVEL 16U
 
 /**
- * @macroname `MIN_PRIORITY_VALUE`
+ * @macroname MIN_PRIORITY_VALUE
  *
  * @description
  * The lowest priority of a process.
@@ -72,7 +78,7 @@
 #define MIN_PRIORITY_VALUE 1U
 
 /**
- * @macroname `MAX_PRIORITY_VALUE`
+ * @macroname MAX_PRIORITY_VALUE
  *
  * @description
  * The highest priority of a process.

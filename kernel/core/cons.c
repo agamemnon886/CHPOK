@@ -61,6 +61,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -88,15 +94,15 @@
  */
 
 /**
- * @funcname `iostream_init`
+ * @funcname iostream_init
  *
  * @description
  * Initializes a stream, if it has an init operation.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stream` | `jet_iostream_t *` | [in] The stream. |
+ * @table
+ * @row{stream, jet_iostream_t *, [in] The stream.}
+ * @endtable
  *
  * @globals
  * None.
@@ -105,27 +111,23 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_INIT_01}: `iostream_init()` shall initialize a
+ * - @hlrid{HLRQ_CONS_IOSTREAM_INIT_01}: @p iostream_init() shall initialize a
  *   stream of a console if the stream has an initialization operation, and do
  *   nothing otherwise.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_INIT_01}
+ *   @traced_from{SRQ_JET_CONS_006}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_INIT_01}: If and only if `init` of `stream` is
- *   not NULL, `iostream_init()` shall call it once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_INIT_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_INIT_01}: If and only if @p init of @p stream is
+ *   not NULL, @p iostream_init() shall call it once.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_INIT_01}
  *
  * @design
- * 1. If `stream->init` is not NULL: \llrref{LLRQ_CONS_IOSTREAM_INIT_01}
- *    1. Call the function `stream->init`.
+ * 1. If @p{stream->init} is not NULL: @llrref{LLRQ_CONS_IOSTREAM_INIT_01}
+ *    1. Call the function @p{stream->init}.
  *
  * @calls
- * - `stream->init()` (indirect)
+ * - @p{stream->init()} (indirect)
  */
 static void iostream_init(jet_iostream_t* stream)
 {
@@ -135,16 +137,16 @@ static void iostream_init(jet_iostream_t* stream)
 }
 
 /**
- * @funcname `iostream_write_null`
+ * @funcname iostream_write_null
  *
  * @description
  * The write operation of the null stream: drops the bytes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The bytes (not used). |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char *, [in] The bytes (not used).}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return length: every byte counts as written.
  *
@@ -155,23 +157,19 @@ static void iostream_init(jet_iostream_t* stream)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_WRITE_NULL_01}: `iostream_write_null()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_NULL_01}: @p iostream_write_null() shall
  *   drop the bytes written to a console that the board does not provide and
  *   return their number, counting them all as written.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_WRITE_NULL_01}
+ *   @traced_from{SRQ_JET_CONS_006}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_NULL_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_WRITE_NULL_01}: `iostream_write_null()` shall
- *   return `length` without accessing the bytes.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_WRITE_NULL_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_NULL_01}: @p iostream_write_null() shall
+ *   return @p length without accessing the bytes.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_NULL_01}
  *
  * @design
- * 1. Return `length`. \llrref{LLRQ_CONS_IOSTREAM_WRITE_NULL_01}
+ * 1. Return @p length. @llrref{LLRQ_CONS_IOSTREAM_WRITE_NULL_01}
  *
  * @calls
  * None.
@@ -183,16 +181,16 @@ static size_t iostream_write_null(const char* s, size_t length)
 }
 
 /**
- * @funcname `iostream_read_null`
+ * @funcname iostream_read_null
  *
  * @description
  * The read operation of the null stream: nothing comes.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] Where the bytes would go (not used). |
- * | `length` | `size_t` | [in] The maximum number of bytes (not used). |
+ * @table
+ * @row{s, char *, [out] Where the bytes would go (not used).}
+ * @row{length, size_t, [in] The maximum number of bytes (not used).}
+ * @endtable
  *
  * @return 0.
  *
@@ -203,22 +201,18 @@ static size_t iostream_write_null(const char* s, size_t length)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_READ_NULL_01}: `iostream_read_null()` shall give
- *   no input from a console that the board does not provide and return `0`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_READ_NULL_01}
+ * - @hlrid{HLRQ_CONS_IOSTREAM_READ_NULL_01}: @p iostream_read_null() shall give
+ *   no input from a console that the board does not provide and return @p 0.
+ *   @traced_from{SRQ_JET_CONS_006}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_READ_NULL_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_READ_NULL_01}: `iostream_read_null()` shall
- *   return `0` without accessing the buffer.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_READ_NULL_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_READ_NULL_01}: @p iostream_read_null() shall
+ *   return @p 0 without accessing the buffer.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_READ_NULL_01}
  *
  * @design
- * 1. Return `0`. \llrref{LLRQ_CONS_IOSTREAM_READ_NULL_01}
+ * 1. Return @p 0. @llrref{LLRQ_CONS_IOSTREAM_READ_NULL_01}
  *
  * @calls
  * None.
@@ -240,60 +234,50 @@ jet_console_t jet_console_main;
 jet_console_t jet_console_debug;
 
 /**
- * @funcname `iostream_get_default`
+ * @funcname iostream_get_default
  *
  * @description
  * Returns the stream that the board provides, or the null stream if it provides
  * none.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arch_default` | `jet_iostream_t *` | [in] The board's stream, or NULL. |
+ * @table
+ * @row{arch_default, jet_iostream_t *, [in] The board's stream, or NULL.}
+ * @endtable
  *
  * @return The stream to use.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `jet_stream_null` | `jet_iostream_t` | The null stream |
+ * @table
+ * @row{jet_stream_null, jet_iostream_t, The null stream}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_GET_DEFAULT_01}: If the board provides a stream
- *   for a console, `iostream_get_default()` shall return that stream.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_006}
- *   - \srqref{SRQ_JET_BSP_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_GET_DEFAULT_01}
- * - \hlrid{HLRQ_CONS_IOSTREAM_GET_DEFAULT_02}: If the board provides no stream
- *   for a console, `iostream_get_default()` shall return the null stream.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_006}
- *   - \srqref{SRQ_JET_BSP_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_GET_DEFAULT_02}
+ * - @hlrid{HLRQ_CONS_IOSTREAM_GET_DEFAULT_01}: If the board provides a stream
+ *   for a console, @p iostream_get_default() shall return that stream.
+ *   @traced_from{SRQ_JET_CONS_006, SRQ_JET_BSP_001}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_GET_DEFAULT_01}
+ * - @hlrid{HLRQ_CONS_IOSTREAM_GET_DEFAULT_02}: If the board provides no stream
+ *   for a console, @p iostream_get_default() shall return the null stream.
+ *   @traced_from{SRQ_JET_CONS_006, SRQ_JET_BSP_001}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_GET_DEFAULT_02}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_GET_DEFAULT_01}: If `arch_default` is not NULL,
- *   `iostream_get_default()` shall return `arch_default`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_GET_DEFAULT_01}
- * - \llrid{LLRQ_CONS_IOSTREAM_GET_DEFAULT_02}: If `arch_default` is NULL,
- *   `iostream_get_default()` shall return the address of `jet_stream_null`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_GET_DEFAULT_02}
+ * - @llrid{LLRQ_CONS_IOSTREAM_GET_DEFAULT_01}: If @p arch_default is not NULL,
+ *   @p iostream_get_default() shall return @p arch_default.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_GET_DEFAULT_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_GET_DEFAULT_02}: If @p arch_default is NULL,
+ *   @p iostream_get_default() shall return the address of @p jet_stream_null.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_GET_DEFAULT_02}
  *
  * @design
- * 1. If `arch_default` is not NULL: \llrref{LLRQ_CONS_IOSTREAM_GET_DEFAULT_01}
- *    1. Return `arch_default`.
- * 2. Otherwise: \llrref{LLRQ_CONS_IOSTREAM_GET_DEFAULT_02}
- *    1. Return the address of `jet_stream_null`.
+ * 1. If @p arch_default is not NULL: @llrref{LLRQ_CONS_IOSTREAM_GET_DEFAULT_01}
+ *    1. Return @p arch_default.
+ * 2. Otherwise: @llrref{LLRQ_CONS_IOSTREAM_GET_DEFAULT_02}
+ *    1. Return the address of @p jet_stream_null.
  *
  * @calls
  * None.
@@ -308,71 +292,74 @@ static jet_iostream_t* iostream_get_default(jet_iostream_t* arch_default)
 }
 
 /**
- * @funcname `jet_console_init_all`
+ * @funcname jet_console_init_all
  *
  * @description
  * Sets up the main and debug consoles with the board's streams and initializes
  * the streams. Called by the board at boot.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_stream_default_read` | `jet_iostream_t *` | The board's main read stream |
- * | `ja_stream_default_read_debug` | `jet_iostream_t *` | The board's debug read stream |
- * | `ja_stream_default_write` | `jet_iostream_t *` | The board's main write stream |
- * | `ja_stream_default_write_debug` | `jet_iostream_t *` | The board's debug write stream |
- * | `jet_console_debug` | `jet_console_t` | The debug console |
- * | `jet_console_main` | `jet_console_t` | The main console |
+ * @table
+ * @row{ja_stream_default_read, jet_iostream_t *, The board's main read stream}
+ * @row{ja_stream_default_read_debug, jet_iostream_t *, The board's debug read
+ *   stream}
+ * @row{ja_stream_default_write, jet_iostream_t *, The board's main write
+ *   stream}
+ * @row{ja_stream_default_write_debug, jet_iostream_t *, The board's debug write
+ *   stream}
+ * @row{jet_console_debug, jet_console_t, The debug console}
+ * @row{jet_console_main, jet_console_t, The main console}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_INIT_ALL_01}: `jet_console_init_all()` shall
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_INIT_ALL_01}: @p jet_console_init_all() shall
  *   connect the main and the debug console to the read and write streams of the
  *   board (or the null stream) and initialize the four streams.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_003}
- *   - \srqref{SRQ_JET_BSP_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ *   @traced_from{SRQ_JET_BOOT_003, SRQ_JET_BSP_001}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}: `jet_console_init_all()` shall
- *   set the read and write streams of `jet_console_main` and
- *   `jet_console_debug` to what `iostream_get_default()` gives for the board's
- *   default streams, then call `iostream_init()` for each of the four.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}: @p jet_console_init_all() shall
+ *   set the read and write streams of @p jet_console_main and
+ *   @p jet_console_debug to what @p iostream_get_default() gives for the
+ *   board's default streams, then call @p iostream_init() for each of the four.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
  *
  * @design
- * 1. Call `iostream_get_default()` with the argument `ja_stream_default_read`,
- *    and store the result in `jet_console_main.read_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
- * 2. Call `iostream_get_default()` with the argument `ja_stream_default_write`,
- *    and store the result in `jet_console_main.write_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
- * 3. Call `iostream_get_default()` with the argument
- *    `ja_stream_default_read_debug`, and store the result in
- *    `jet_console_debug.read_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
- * 4. Call `iostream_get_default()` with the argument
- *    `ja_stream_default_write_debug`, and store the result in
- *    `jet_console_debug.write_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
- * 5. Call `iostream_init()` with the argument `jet_console_main.read_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
- * 6. Call `iostream_init()` with the argument `jet_console_main.write_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
- * 7. Call `iostream_init()` with the argument `jet_console_debug.read_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
- * 8. Call `iostream_init()` with the argument `jet_console_debug.write_stream`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 1. Call @p iostream_get_default() with the argument
+ *    @p ja_stream_default_read, and store the result in
+ *    @p jet_console_main.read_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 2. Call @p iostream_get_default() with the argument
+ *    @p ja_stream_default_write, and store the result in
+ *    @p jet_console_main.write_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 3. Call @p iostream_get_default() with the argument
+ *    @p ja_stream_default_read_debug, and store the result in
+ *    @p jet_console_debug.read_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 4. Call @p iostream_get_default() with the argument
+ *    @p ja_stream_default_write_debug, and store the result in
+ *    @p jet_console_debug.write_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 5. Call @p iostream_init() with the argument @p jet_console_main.read_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 6. Call @p iostream_init() with the argument
+ *    @p jet_console_main.write_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 7. Call @p iostream_init() with the argument
+ *    @p jet_console_debug.read_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
+ * 8. Call @p iostream_init() with the argument
+ *    @p jet_console_debug.write_stream.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_INIT_ALL_01}
  *
  * @calls
- * - `iostream_get_default()`
- * - `iostream_init()`
+ * - iostream_get_default()
+ * - iostream_init()
  */
 void jet_console_init_all(void)
 {
@@ -388,18 +375,18 @@ void jet_console_init_all(void)
 }
 
 /**
- * @funcname `jet_console_read_common`
+ * @funcname jet_console_read_common
  *
  * @description
  * Reads from a console what has arrived, up to a length, without waiting for
  * more.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `console` | `jet_console_t *` | [in] The console. |
- * | `s` | `char *` | [out] Where the bytes are stored. |
- * | `length` | `size_t` | [in] The maximum number of bytes. |
+ * @table
+ * @row{console, jet_console_t *, [in] The console.}
+ * @row{s, char *, [out] Where the bytes are stored.}
+ * @row{length, size_t, [in] The maximum number of bytes.}
+ * @endtable
  *
  * @return The number of bytes read.
  *
@@ -407,62 +394,59 @@ void jet_console_init_all(void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bytes` | `size_t` | The number of bytes of one read |
- * | `length_rest` | `size_t` | The number of bytes still wanted |
- * | `res` | `size_t` | The number of bytes read so far |
- * | `s_rest` | `char *` | Where the next bytes go |
+ * @table
+ * @row{bytes, size_t, The number of bytes of one read}
+ * @row{length_rest, size_t, The number of bytes still wanted}
+ * @row{res, size_t, The number of bytes read so far}
+ * @row{s_rest, char *, Where the next bytes go}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_READ_COMMON_01}: `jet_console_read_common()`
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_READ_COMMON_01}: @p jet_console_read_common()
  *   shall read from a console the bytes that have arrived, up to a given
  *   length, without waiting for more, and give their number.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01,
+ *     LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}: `jet_console_read_common()`
- *   shall call the function `read` of `read_stream` of `console` with the rest
- *   of the buffer `s` and the rest of `length`, while the rest of `length` is
- *   greater than 0, and return the total of the bytes that it gives.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
- * - \llrid{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}: If the function `read` gives
- *   0 bytes, `jet_console_read_common()` shall return the total without calling
- *   it again.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}: @p jet_console_read_common()
+ *   shall call the function @p read of @p read_stream of @p console with the
+ *   rest of the buffer @p s and the rest of @p length, while the rest of
+ *   @p length is greater than 0, and return the total of the bytes that it
+ *   gives.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}: If the function @p read gives
+ *   0 bytes, @p jet_console_read_common() shall return the total without
+ *   calling it again.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
  *
  * @design
- * 1. Set `res` to `0`. \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
- * 2. Set `length_rest` to `length`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
- * 3. Set `s_rest` to `s`. \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
- * 4. While `length_rest` is greater than `0U`:
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
- *    1. Call the function `console->read_stream->read` with the arguments
- *       `s_rest` and `length_rest`, and store the result in `bytes`.
- *    2. If `bytes` is equal to `0U`:
- *       \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
+ * 1. Set @p res to @p 0. @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
+ * 2. Set @p length_rest to @p length.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
+ * 3. Set @p s_rest to @p s. @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
+ * 4. While @p length_rest is greater than @p{0U}:
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
+ *    1. Call the function @p{console->read_stream->read} with the arguments
+ *       @p s_rest and @p length_rest, and store the result in @p bytes.
+ *    2. If @p bytes is equal to @p{0U}:
+ *       @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
  *       1. Leave the loop.
- *    3. Add `bytes` to `res`. \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
- *    4. Subtract `bytes` from `length_rest`.
- *       \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
- *    5. Add `bytes` to `s_rest`. \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
- * 5. Return `res`. \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
+ *    3. Add @p bytes to @p res. @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
+ *    4. Subtract @p bytes from @p length_rest.
+ *       @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
+ *    5. Add @p bytes to @p s_rest.
+ *       @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01}
+ * 5. Return @p res. @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_01},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_COMMON_02}
  *
  * @calls
- * - `console->read_stream->read()` (indirect)
+ * - @p{console->read_stream->read()} (indirect)
  */
 static size_t jet_console_read_common(jet_console_t* console, char* s,
     size_t length)
@@ -486,99 +470,91 @@ static size_t jet_console_read_common(jet_console_t* console, char* s,
    return res;
 }
 /**
- * @funcname `jet_console_read`
+ * @funcname jet_console_read
  *
  * @description
  * Reads from the main console what has arrived.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] Where the bytes are stored. |
- * | `length` | `size_t` | [in] The maximum number of bytes. |
+ * @table
+ * @row{s, char *, [out] Where the bytes are stored.}
+ * @row{length, size_t, [in] The maximum number of bytes.}
+ * @endtable
  *
  * @return The number of bytes read.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `jet_console_main` | `jet_console_t` | The main console |
+ * @table
+ * @row{jet_console_main, jet_console_t, The main console}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_READ_01}: `jet_console_read()` shall read the
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_READ_01}: @p jet_console_read() shall read the
  *   bytes that have arrived on the main console.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_READ_01}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_READ_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_READ_01}: `jet_console_read()` shall return
- *   the result of `jet_console_read_common()` for `jet_console_main`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_READ_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_READ_01}: @p jet_console_read() shall return
+ *   the result of @p jet_console_read_common() for @p jet_console_main.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_READ_01}
  *
  * @design
- * 1. Call `jet_console_read_common()` with the arguments the address of
- *    `jet_console_main`, `s` and `length`, and return its result.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_01}
+ * 1. Call @p jet_console_read_common() with the arguments the address of
+ *    @p jet_console_main, @p s and @p length, and return its result.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_01}
  *
  * @calls
- * - `jet_console_read_common()`
+ * - jet_console_read_common()
  */
 size_t jet_console_read(char* s, size_t length)
 {
    return jet_console_read_common(&jet_console_main, s, length);
 }
 /**
- * @funcname `jet_console_read_debug`
+ * @funcname jet_console_read_debug
  *
  * @description
  * Reads from the debug console (the GDB server's) what has arrived.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] Where the bytes are stored. |
- * | `length` | `size_t` | [in] The maximum number of bytes. |
+ * @table
+ * @row{s, char *, [out] Where the bytes are stored.}
+ * @row{length, size_t, [in] The maximum number of bytes.}
+ * @endtable
  *
  * @return The number of bytes read.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `jet_console_debug` | `jet_console_t` | The debug console |
+ * @table
+ * @row{jet_console_debug, jet_console_t, The debug console}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}: `jet_console_read_debug()`
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}: @p jet_console_read_debug()
  *   shall read the bytes that have arrived on the debug console.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}: `jet_console_read_debug()`
- *   shall return the result of `jet_console_read_common()` for
- *   `jet_console_debug`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}: @p jet_console_read_debug()
+ *   shall return the result of @p jet_console_read_common() for
+ *   @p jet_console_debug.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}
  *
  * @design
- * 1. Call `jet_console_read_common()` with the arguments the address of
- *    `jet_console_debug`, `s` and `length`, and return its result.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}
+ * 1. Call @p jet_console_read_common() with the arguments the address of
+ *    @p jet_console_debug, @p s and @p length, and return its result.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_READ_DEBUG_01}
  *
  * @calls
- * - `jet_console_read_common()`
+ * - jet_console_read_common()
  */
 size_t jet_console_read_debug(char* s, size_t length)
 {
@@ -586,17 +562,17 @@ size_t jet_console_read_debug(char* s, size_t length)
 }
 
 /**
- * @funcname `jet_console_write_common`
+ * @funcname jet_console_write_common
  *
  * @description
  * Writes bytes to a console, until all are written.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `console` | `jet_console_t *` | [in] The console. |
- * | `s` | `const char *` | [in] The bytes. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{console, jet_console_t *, [in] The console.}
+ * @row{s, const char *, [in] The bytes.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return The number of bytes written (length).
  *
@@ -604,45 +580,43 @@ size_t jet_console_read_debug(char* s, size_t length)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bytes` | `size_t` | The number of bytes of one write |
- * | `length_rest` | `size_t` | The number of bytes left |
- * | `res` | `size_t` | The number of bytes written so far |
- * | `s_rest` | `const char *` | The next bytes to write |
+ * @table
+ * @row{bytes, size_t, The number of bytes of one write}
+ * @row{length_rest, size_t, The number of bytes left}
+ * @row{res, size_t, The number of bytes written so far}
+ * @row{s_rest, const char *, The next bytes to write}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}: `jet_console_write_common()`
- *   shall write all the given bytes to a console and give their number.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}:
+ *   @p jet_console_write_common() shall write all the given bytes to a console
+ *   and give their number.
+ *   @traced_from{SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}: `jet_console_write_common()`
- *   shall call the write operation of the console's write stream for the rest
- *   of the bytes until all of them are written, and return the total.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}:
+ *   @p jet_console_write_common() shall call the write operation of the
+ *   console's write stream for the rest of the bytes until all of them are
+ *   written, and return the total.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
  *
  * @design
- * 1. Set `res` to `0`. \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
- * 2. Set `length_rest` to `length`.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
- * 3. Set `s_rest` to `s`. \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
- * 4. While `length_rest` is greater than `0U`:
- *    \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
- *    1. Call the function `console->write_stream->write` with the arguments
- *       `s_rest` and `length_rest`, and store the result in `bytes`.
- *    2. Add `bytes` to `res`.
- *    3. Subtract `bytes` from `length_rest`.
- *    4. Add `bytes` to `s_rest`.
- * 5. Return `res`. \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
+ * 1. Set @p res to @p 0. @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
+ * 2. Set @p length_rest to @p length.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
+ * 3. Set @p s_rest to @p s. @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
+ * 4. While @p length_rest is greater than @p{0U}:
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
+ *    1. Call the function @p{console->write_stream->write} with the arguments
+ *       @p s_rest and @p length_rest, and store the result in @p bytes.
+ *    2. Add @p bytes to @p res.
+ *    3. Subtract @p bytes from @p length_rest.
+ *    4. Add @p bytes to @p s_rest.
+ * 5. Return @p res. @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01}
  *
  * @calls
- * - `console->write_stream->write()` (indirect)
+ * - @p{console->write_stream->write()} (indirect)
  */
 static size_t jet_console_write_common(jet_console_t* console,
    const char* s, size_t length)
@@ -664,49 +638,45 @@ static size_t jet_console_write_common(jet_console_t* console,
 }
 
 /**
- * @funcname `jet_console_write`
+ * @funcname jet_console_write
  *
  * @description
  * Writes bytes to the main console.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The bytes. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char *, [in] The bytes.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return The number of bytes written.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `jet_console_main` | `jet_console_t` | The main console |
+ * @table
+ * @row{jet_console_main, jet_console_t, The main console}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_01}: `jet_console_write()` shall write
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_01}: @p jet_console_write() shall write
  *   bytes to the main console.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_01}
+ *   @traced_from{SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_WRITE_01}: `jet_console_write()` shall return
- *   the result of `jet_console_write_common()` for `jet_console_main`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_WRITE_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_01}: @p jet_console_write() shall return
+ *   the result of @p jet_console_write_common() for @p jet_console_main.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_01}
  *
  * @design
- * 1. Call `jet_console_write_common()` with the arguments the address of
- *    `jet_console_main`, `s` and `length`, and return its result.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_01}
+ * 1. Call @p jet_console_write_common() with the arguments the address of
+ *    @p jet_console_main, @p s and @p length, and return its result.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_01}
  *
  * @calls
- * - `jet_console_write_common()`
+ * - jet_console_write_common()
  */
 size_t jet_console_write(const char* s, size_t length)
 {
@@ -714,51 +684,46 @@ size_t jet_console_write(const char* s, size_t length)
 }
 
 /**
- * @funcname `jet_console_write_debug`
+ * @funcname jet_console_write_debug
  *
  * @description
  * Writes bytes to the debug console (the GDB server's).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The bytes. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char *, [in] The bytes.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return The number of bytes written.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `jet_console_debug` | `jet_console_t` | The debug console |
+ * @table
+ * @row{jet_console_debug, jet_console_t, The debug console}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}: `jet_console_write_debug()`
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}: @p jet_console_write_debug()
  *   shall write bytes to the debug console unchanged.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *   - \srqref{SRQ_JET_CONS_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}
+ *   @traced_from{SRQ_JET_CONS_005, SRQ_JET_CONS_007}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}: `jet_console_write_debug()`
- *   shall return the result of `jet_console_write_common()` for
- *   `jet_console_debug`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}: @p jet_console_write_debug()
+ *   shall return the result of @p jet_console_write_common() for
+ *   @p jet_console_debug.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}
  *
  * @design
- * 1. Call `jet_console_write_common()` with the arguments the address of
- *    `jet_console_debug`, `s` and `length`, and return its result.
- *    \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}
+ * 1. Call @p jet_console_write_common() with the arguments the address of
+ *    @p jet_console_debug, @p s and @p length, and return its result.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01}
  *
  * @calls
- * - `jet_console_write_common()`
+ * - jet_console_write_common()
  */
 size_t jet_console_write_debug(const char* s, size_t length)
 {
@@ -767,16 +732,16 @@ size_t jet_console_write_debug(const char* s, size_t length)
 
 
 /**
- * @funcname `jet_console_write_user`
+ * @funcname jet_console_write_user
  *
  * @description
  * Writes a partition's bytes to the main console (the console write syscall).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char * JET_USER` | [in] Partition address of the bytes. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char * JET_USER, [in] Partition address of the bytes.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return POK_ERRNO_OK, or POK_ERRNO_EFAULT if the bytes aren't readable by the
  *         partition.
@@ -785,66 +750,55 @@ size_t jet_console_write_debug(const char* s, size_t length)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `k_s` | `const char *` | Kernel address of the bytes |
+ * @table
+ * @row{k_s, const char *, Kernel address of the bytes}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}: `jet_console_write_user()`
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}: @p jet_console_write_user()
  *   shall write the bytes that the current partition gives to the main console,
- *   as they are, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_001}
- *   - \srqref{SRQ_JET_CONS_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01}
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
- * - \hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_USER_02}: `jet_console_write_user()`
+ *   as they are, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{SRQ_JET_CONS_001, SRQ_JET_CONS_008}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01,
+ *     LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_USER_02}: @p jet_console_write_user()
  *   shall refuse bytes that the current partition may not read with
- *   `POK_ERRNO_EFAULT`, without writing anything.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_006}
- *   - \srqref{SRQ_JET_MEM_016}
- *   - \srqref{SRQ_JET_MEM_017}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
+ *   @p{POK_ERRNO_EFAULT}, without writing anything.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_MEM_017}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
  *
  * @llr
- * - \llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01}: If `length` is 0,
- *   `jet_console_write_user()` shall return `POK_ERRNO_OK` without calling
- *   `jet_user_to_kernel_ro()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}
- * - \llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}: If `length` is not 0 and
- *   `jet_user_to_kernel_ro()` returns NULL for `s` and `length`,
- *   `jet_console_write_user()` shall return `POK_ERRNO_EFAULT` without writing.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
- * - \llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}: If `length` is not 0 and
- *   `jet_user_to_kernel_ro()` returns an address for `s` and `length`,
- *   `jet_console_write_user()` shall call `jet_console_write()` once with that
- *   address and `length`, and return `POK_ERRNO_OK`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01}: If @p length is 0,
+ *   @p jet_console_write_user() shall return @p{POK_ERRNO_OK} without calling
+ *   @p jet_user_to_kernel_ro().
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}: If @p length is not 0 and
+ *   @p jet_user_to_kernel_ro() returns NULL for @p s and @p length,
+ *   @p jet_console_write_user() shall return @p{POK_ERRNO_EFAULT} without
+ *   writing.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}: If @p length is not 0 and
+ *   @p jet_user_to_kernel_ro() returns an address for @p s and @p length,
+ *   @p jet_console_write_user() shall call @p jet_console_write() once with
+ *   that address and @p length, and return @p{POK_ERRNO_OK}.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}
  *
  * @design
- * 1. If `length` is not equal to `0U`:
- *    \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02},
- *    \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
- *    1. Call `jet_user_to_kernel_ro()` with the arguments `s` and `length`, and
- *       store the result in `k_s`.
- *    2. If `k_s` is NULL: \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
- *       1. Return `POK_ERRNO_EFAULT`.
- *    3. Call `jet_console_write()` with the arguments `k_s` and `length`.
- *       \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
- * 2. Return `POK_ERRNO_OK`. \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01},
- *    \llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
+ * 1. If @p length is not equal to @p{0U}:
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
+ *    1. Call @p jet_user_to_kernel_ro() with the arguments @p s and @p length,
+ *       and store the result in @p k_s.
+ *    2. If @p k_s is NULL: @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
+ *       1. Return @p{POK_ERRNO_EFAULT}.
+ *    3. Call @p jet_console_write() with the arguments @p k_s and @p length.
+ *       @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
+ * 2. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
  *
  * @calls
- * - `jet_user_to_kernel_ro()`
- * - `jet_console_write()`
+ * - jet_user_to_kernel_ro()
+ * - jet_console_write()
  */
 pok_ret_e jet_console_write_user(const char* JET_USER s, size_t length)
 {
@@ -861,16 +815,16 @@ pok_ret_e jet_console_write_user(const char* JET_USER s, size_t length)
 
 
 /**
- * @funcname `pok_cons_write`
+ * @funcname pok_cons_write
  *
  * @description
  * Writes bytes to the main console (kept for the old callers).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The bytes. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char *, [in] The bytes.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return TRUE.
  *
@@ -881,27 +835,23 @@ pok_ret_e jet_console_write_user(const char* JET_USER s, size_t length)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_POK_CONS_WRITE_01}: `pok_cons_write()` shall write bytes
- *   to the main console for its old callers and return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_POK_CONS_WRITE_01}
+ * - @hlrid{HLRQ_CONS_POK_CONS_WRITE_01}: @p pok_cons_write() shall write bytes
+ *   to the main console for its old callers and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_CONS_POK_CONS_WRITE_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_POK_CONS_WRITE_01}: `pok_cons_write()` shall call
- *   `jet_console_write()` with the bytes and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_CONS_WRITE_01}
+ * - @llrid{LLRQ_CONS_POK_CONS_WRITE_01}: @p pok_cons_write() shall call
+ *   @p jet_console_write() with the bytes and return @p{TRUE}.
+ *   @traced_from{HLRQ_CONS_POK_CONS_WRITE_01}
  *
  * @design
- * 1. Call `jet_console_write()` with the arguments `s` and `length`.
- *    \llrref{LLRQ_CONS_POK_CONS_WRITE_01}
- * 2. Return `TRUE`. \llrref{LLRQ_CONS_POK_CONS_WRITE_01}
+ * 1. Call @p jet_console_write() with the arguments @p s and @p length.
+ *    @llrref{LLRQ_CONS_POK_CONS_WRITE_01}
+ * 2. Return @p{TRUE}. @llrref{LLRQ_CONS_POK_CONS_WRITE_01}
  *
  * @calls
- * - `jet_console_write()`
+ * - jet_console_write()
  */
 pok_bool_t pok_cons_write (const char* s,
                        size_t length)
@@ -911,16 +861,16 @@ pok_bool_t pok_cons_write (const char* s,
    return TRUE;
 }
 /**
- * @funcname `pok_cons_write_1`
+ * @funcname pok_cons_write_1
  *
  * @description
  * Writes bytes to the debug console (kept for the old callers).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The bytes. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char *, [in] The bytes.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return TRUE.
  *
@@ -931,28 +881,23 @@ pok_bool_t pok_cons_write (const char* s,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_POK_CONS_WRITE_1_01}: `pok_cons_write_1()` shall write
- *   bytes to the debug console for its old callers and return `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *   - \srqref{SRQ_JET_CONS_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_POK_CONS_WRITE_1_01}
+ * - @hlrid{HLRQ_CONS_POK_CONS_WRITE_1_01}: @p pok_cons_write_1() shall write
+ *   bytes to the debug console for its old callers and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_CONS_005, SRQ_JET_CONS_007}
+ *   @traces_to{LLRQ_CONS_POK_CONS_WRITE_1_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_POK_CONS_WRITE_1_01}: `pok_cons_write_1()` shall call
- *   `jet_console_write_debug()` with the bytes and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_CONS_WRITE_1_01}
+ * - @llrid{LLRQ_CONS_POK_CONS_WRITE_1_01}: @p pok_cons_write_1() shall call
+ *   @p jet_console_write_debug() with the bytes and return @p{TRUE}.
+ *   @traced_from{HLRQ_CONS_POK_CONS_WRITE_1_01}
  *
  * @design
- * 1. Call `jet_console_write_debug()` with the arguments `s` and `length`.
- *    \llrref{LLRQ_CONS_POK_CONS_WRITE_1_01}
- * 2. Return `TRUE`. \llrref{LLRQ_CONS_POK_CONS_WRITE_1_01}
+ * 1. Call @p jet_console_write_debug() with the arguments @p s and @p length.
+ *    @llrref{LLRQ_CONS_POK_CONS_WRITE_1_01}
+ * 2. Return @p{TRUE}. @llrref{LLRQ_CONS_POK_CONS_WRITE_1_01}
  *
  * @calls
- * - `jet_console_write_debug()`
+ * - jet_console_write_debug()
  */
 pok_bool_t pok_cons_write_1 (const char* s,
                        size_t length)
@@ -972,7 +917,7 @@ static int32_t char_to_read_main = -1;
 static int32_t char_to_read_debug = -1;
 
 /**
- * @funcname `data_to_read_0`
+ * @funcname data_to_read_0
  *
  * @description
  * Tells whether the main console has a character to read, reading it ahead if
@@ -981,63 +926,54 @@ static int32_t char_to_read_debug = -1;
  * @return 1 if a character is there, 0 otherwise.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `char_to_read_main` | `int32_t` | The character read ahead from the main console, or -1 |
+ * @table
+ * @row{char_to_read_main, int32_t, The character read ahead from the main
+ *   console, or -1}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `char` | The character read |
+ * @table
+ * @row{ch, char, The character read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_DATA_TO_READ_0_01}: If the main console has a character to
- *   read, `data_to_read_0()` shall return 1, keeping the character that it read
- *   ahead for the next read.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_0_01}
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_0_02}
- * - \hlrid{HLRQ_CONS_DATA_TO_READ_0_02}: If the main console has no character
- *   to read, `data_to_read_0()` shall return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_0_03}
+ * - @hlrid{HLRQ_CONS_DATA_TO_READ_0_01}: If the main console has a character to
+ *   read, @p data_to_read_0() shall return 1, keeping the character that it
+ *   read ahead for the next read.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_DATA_TO_READ_0_01, LLRQ_CONS_DATA_TO_READ_0_02}
+ * - @hlrid{HLRQ_CONS_DATA_TO_READ_0_02}: If the main console has no character
+ *   to read, @p data_to_read_0() shall return 0.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_DATA_TO_READ_0_03}
  *
  * @llr
- * - \llrid{LLRQ_CONS_DATA_TO_READ_0_01}: If `char_to_read_main` is not -1,
- *   `data_to_read_0()` shall return 1 without calling `jet_console_read()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_0_01}
- * - \llrid{LLRQ_CONS_DATA_TO_READ_0_02}: If `char_to_read_main` is -1 and
- *   `jet_console_read()` returns a value other than 0 for a byte and 1,
- *   `data_to_read_0()` shall set `char_to_read_main` to that byte as an
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_0_01}: If @p char_to_read_main is not -1,
+ *   @p data_to_read_0() shall return 1 without calling @p jet_console_read().
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_0_01}
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_0_02}: If @p char_to_read_main is -1 and
+ *   @p jet_console_read() returns a value other than 0 for a byte and 1,
+ *   @p data_to_read_0() shall set @p char_to_read_main to that byte as an
  *   unsigned value and return 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_0_01}
- * - \llrid{LLRQ_CONS_DATA_TO_READ_0_03}: If `char_to_read_main` is -1 and
- *   `jet_console_read()` returns 0, `data_to_read_0()` shall return 0 and leave
- *   `char_to_read_main` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_0_02}
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_0_01}
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_0_03}: If @p char_to_read_main is -1 and
+ *   @p jet_console_read() returns 0, @p data_to_read_0() shall return 0 and
+ *   leave @p char_to_read_main as it is.
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_0_02}
  *
  * @design
- * 1. If `char_to_read_main` is not equal to `-1`:
- *    \llrref{LLRQ_CONS_DATA_TO_READ_0_01}
- *    1. Return `1`.
- * 2. If `jet_console_read(&ch, 1)` is not equal to `0U`:
- *    \llrref{LLRQ_CONS_DATA_TO_READ_0_02}, \llrref{LLRQ_CONS_DATA_TO_READ_0_03}
- *    1. Set `char_to_read_main` to `(int32_t)(uint8_t)ch`.
- *       \llrref{LLRQ_CONS_DATA_TO_READ_0_02}
- *    2. Return `1`. \llrref{LLRQ_CONS_DATA_TO_READ_0_02}
- * 3. Return `0`. \llrref{LLRQ_CONS_DATA_TO_READ_0_03}
+ * 1. If @p char_to_read_main is not equal to @p -1:
+ *    @llrref{LLRQ_CONS_DATA_TO_READ_0_01}
+ *    1. Return @p 1.
+ * 2. If @p{jet_console_read(&ch, 1)} is not equal to @p{0U}:
+ *    @llrref{LLRQ_CONS_DATA_TO_READ_0_02}, @llrref{LLRQ_CONS_DATA_TO_READ_0_03}
+ *    1. Set @p char_to_read_main to @p{(int32_t)(uint8_t)ch}.
+ *       @llrref{LLRQ_CONS_DATA_TO_READ_0_02}
+ *    2. Return @p 1. @llrref{LLRQ_CONS_DATA_TO_READ_0_02}
+ * 3. Return @p 0. @llrref{LLRQ_CONS_DATA_TO_READ_0_03}
  *
  * @calls
- * - `jet_console_read()`
+ * - jet_console_read()
  */
 int32_t data_to_read_0(void)
 {
@@ -1056,7 +992,7 @@ int32_t data_to_read_0(void)
 }
 
 /**
- * @funcname `read_serial_0`
+ * @funcname read_serial_0
  *
  * @description
  * Reads a character of the main console (the old serial interface).
@@ -1064,59 +1000,50 @@ int32_t data_to_read_0(void)
  * @return The character, or -1 if there is none.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `char_to_read_main` | `int32_t` | The character read ahead from the main console, or -1 |
+ * @table
+ * @row{char_to_read_main, int32_t, The character read ahead from the main
+ *   console, or -1}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `res` | `int32_t` | The result |
+ * @table
+ * @row{res, int32_t, The result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_READ_SERIAL_0_01}: If a character of the main console has
- *   arrived, `read_serial_0()` shall return it, once.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_READ_SERIAL_0_01}
- *   - \llrref{LLRQ_CONS_READ_SERIAL_0_02}
- * - \hlrid{HLRQ_CONS_READ_SERIAL_0_02}: If no character of the main console has
- *   arrived, `read_serial_0()` shall return `-1`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_READ_SERIAL_0_03}
+ * - @hlrid{HLRQ_CONS_READ_SERIAL_0_01}: If a character of the main console has
+ *   arrived, @p read_serial_0() shall return it, once.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_READ_SERIAL_0_01, LLRQ_CONS_READ_SERIAL_0_02}
+ * - @hlrid{HLRQ_CONS_READ_SERIAL_0_02}: If no character of the main console has
+ *   arrived, @p read_serial_0() shall return @p -1.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_READ_SERIAL_0_03}
  *
  * @llr
- * - \llrid{LLRQ_CONS_READ_SERIAL_0_01}: `read_serial_0()` shall call
- *   `data_to_read_0()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_0_01}
- * - \llrid{LLRQ_CONS_READ_SERIAL_0_02}: If `data_to_read_0()` returns a value
- *   other than 0, `read_serial_0()` shall return `char_to_read_main` and set
- *   `char_to_read_main` to -1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_0_01}
- * - \llrid{LLRQ_CONS_READ_SERIAL_0_03}: If `data_to_read_0()` returns 0,
- *   `read_serial_0()` shall return -1 and leave `char_to_read_main` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_0_02}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_0_01}: @p read_serial_0() shall call
+ *   @p data_to_read_0() once.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_0_01}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_0_02}: If @p data_to_read_0() returns a value
+ *   other than 0, @p read_serial_0() shall return @p char_to_read_main and set
+ *   @p char_to_read_main to -1.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_0_01}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_0_03}: If @p data_to_read_0() returns 0,
+ *   @p read_serial_0() shall return -1 and leave @p char_to_read_main as it is.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_0_02}
  *
  * @design
- * 1. Set `res` to `-1`. \llrref{LLRQ_CONS_READ_SERIAL_0_03}
- * 2. If `data_to_read_0()` is not equal to `0`:
- *    \llrref{LLRQ_CONS_READ_SERIAL_0_01}, \llrref{LLRQ_CONS_READ_SERIAL_0_02},
- *    \llrref{LLRQ_CONS_READ_SERIAL_0_03}
- *    1. Set `res` to `char_to_read_main`. \llrref{LLRQ_CONS_READ_SERIAL_0_02}
- *    2. Set `char_to_read_main` to `-1`. \llrref{LLRQ_CONS_READ_SERIAL_0_02}
- * 3. Return `res`. \llrref{LLRQ_CONS_READ_SERIAL_0_02},
- *    \llrref{LLRQ_CONS_READ_SERIAL_0_03}
+ * 1. Set @p res to @p -1. @llrref{LLRQ_CONS_READ_SERIAL_0_03}
+ * 2. If @p data_to_read_0() is not equal to @p 0:
+ *    @llrref{LLRQ_CONS_READ_SERIAL_0_01}, @llrref{LLRQ_CONS_READ_SERIAL_0_02},
+ *    @llrref{LLRQ_CONS_READ_SERIAL_0_03}
+ *    1. Set @p res to @p char_to_read_main. @llrref{LLRQ_CONS_READ_SERIAL_0_02}
+ *    2. Set @p char_to_read_main to @p -1. @llrref{LLRQ_CONS_READ_SERIAL_0_02}
+ * 3. Return @p res. @llrref{LLRQ_CONS_READ_SERIAL_0_02},
+ *    @llrref{LLRQ_CONS_READ_SERIAL_0_03}
  *
  * @calls
- * - `data_to_read_0()`
+ * - data_to_read_0()
  */
 int32_t read_serial_0(void)
 {
@@ -1132,7 +1059,7 @@ int32_t read_serial_0(void)
 }
 
 /**
- * @funcname `data_to_read_1`
+ * @funcname data_to_read_1
  *
  * @description
  * Tells whether the debug console has a character to read, reading it ahead if
@@ -1141,64 +1068,55 @@ int32_t read_serial_0(void)
  * @return 1 if a character is there, 0 otherwise.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `char_to_read_debug` | `int32_t` | The character read ahead from the debug console, or -1 |
+ * @table
+ * @row{char_to_read_debug, int32_t, The character read ahead from the debug
+ *   console, or -1}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ch` | `char` | The character read |
+ * @table
+ * @row{ch, char, The character read}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_DATA_TO_READ_1_01}: If the debug console has a character
- *   to read, `data_to_read_1()` shall return 1, keeping the character that it
+ * - @hlrid{HLRQ_CONS_DATA_TO_READ_1_01}: If the debug console has a character
+ *   to read, @p data_to_read_1() shall return 1, keeping the character that it
  *   read ahead for the next read.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_1_01}
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_1_02}
- * - \hlrid{HLRQ_CONS_DATA_TO_READ_1_02}: If the debug console has no character
- *   to read, `data_to_read_1()` shall return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_1_03}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_DATA_TO_READ_1_01, LLRQ_CONS_DATA_TO_READ_1_02}
+ * - @hlrid{HLRQ_CONS_DATA_TO_READ_1_02}: If the debug console has no character
+ *   to read, @p data_to_read_1() shall return 0.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_DATA_TO_READ_1_03}
  *
  * @llr
- * - \llrid{LLRQ_CONS_DATA_TO_READ_1_01}: If `char_to_read_debug` is not -1,
- *   `data_to_read_1()` shall return 1 without calling
- *   `jet_console_read_debug()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_1_01}
- * - \llrid{LLRQ_CONS_DATA_TO_READ_1_02}: If `char_to_read_debug` is -1 and
- *   `jet_console_read_debug()` returns a value other than 0 for a byte and 1,
- *   `data_to_read_1()` shall set `char_to_read_debug` to that byte as an
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_1_01}: If @p char_to_read_debug is not -1,
+ *   @p data_to_read_1() shall return 1 without calling
+ *   @p jet_console_read_debug().
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_1_01}
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_1_02}: If @p char_to_read_debug is -1 and
+ *   @p jet_console_read_debug() returns a value other than 0 for a byte and 1,
+ *   @p data_to_read_1() shall set @p char_to_read_debug to that byte as an
  *   unsigned value and return 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_1_01}
- * - \llrid{LLRQ_CONS_DATA_TO_READ_1_03}: If `char_to_read_debug` is -1 and
- *   `jet_console_read_debug()` returns 0, `data_to_read_1()` shall return 0 and
- *   leave `char_to_read_debug` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_1_02}
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_1_01}
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_1_03}: If @p char_to_read_debug is -1 and
+ *   @p jet_console_read_debug() returns 0, @p data_to_read_1() shall return 0
+ *   and leave @p char_to_read_debug as it is.
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_1_02}
  *
  * @design
- * 1. If `char_to_read_debug` is not equal to `-1`:
- *    \llrref{LLRQ_CONS_DATA_TO_READ_1_01}
- *    1. Return `1`.
- * 2. If `jet_console_read_debug(&ch, 1)` is not equal to `0U`:
- *    \llrref{LLRQ_CONS_DATA_TO_READ_1_02}, \llrref{LLRQ_CONS_DATA_TO_READ_1_03}
- *    1. Set `char_to_read_debug` to `(int32_t)(uint8_t)ch`.
- *       \llrref{LLRQ_CONS_DATA_TO_READ_1_02}
- *    2. Return `1`. \llrref{LLRQ_CONS_DATA_TO_READ_1_02}
- * 3. Return `0`. \llrref{LLRQ_CONS_DATA_TO_READ_1_03}
+ * 1. If @p char_to_read_debug is not equal to @p -1:
+ *    @llrref{LLRQ_CONS_DATA_TO_READ_1_01}
+ *    1. Return @p 1.
+ * 2. If @p{jet_console_read_debug(&ch, 1)} is not equal to @p{0U}:
+ *    @llrref{LLRQ_CONS_DATA_TO_READ_1_02}, @llrref{LLRQ_CONS_DATA_TO_READ_1_03}
+ *    1. Set @p char_to_read_debug to @p{(int32_t)(uint8_t)ch}.
+ *       @llrref{LLRQ_CONS_DATA_TO_READ_1_02}
+ *    2. Return @p 1. @llrref{LLRQ_CONS_DATA_TO_READ_1_02}
+ * 3. Return @p 0. @llrref{LLRQ_CONS_DATA_TO_READ_1_03}
  *
  * @calls
- * - `jet_console_read_debug()`
+ * - jet_console_read_debug()
  */
 int32_t data_to_read_1(void)
 {
@@ -1216,7 +1134,7 @@ int32_t data_to_read_1(void)
    return 0;
 }
 /**
- * @funcname `read_serial_1`
+ * @funcname read_serial_1
  *
  * @description
  * Reads a character of the debug console (the old serial interface).
@@ -1224,59 +1142,52 @@ int32_t data_to_read_1(void)
  * @return The character, or -1 if there is none.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `char_to_read_debug` | `int32_t` | The character read ahead from the debug console, or -1 |
+ * @table
+ * @row{char_to_read_debug, int32_t, The character read ahead from the debug
+ *   console, or -1}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `res` | `int32_t` | The result |
+ * @table
+ * @row{res, int32_t, The result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_READ_SERIAL_1_01}: If a character of the debug console has
- *   arrived, `read_serial_1()` shall return it, once.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_READ_SERIAL_1_01}
- *   - \llrref{LLRQ_CONS_READ_SERIAL_1_02}
- * - \hlrid{HLRQ_CONS_READ_SERIAL_1_02}: If no character of the debug console
- *   has arrived, `read_serial_1()` shall return `-1`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_READ_SERIAL_1_03}
+ * - @hlrid{HLRQ_CONS_READ_SERIAL_1_01}: If a character of the debug console has
+ *   arrived, @p read_serial_1() shall return it, once.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_READ_SERIAL_1_01, LLRQ_CONS_READ_SERIAL_1_02}
+ * - @hlrid{HLRQ_CONS_READ_SERIAL_1_02}: If no character of the debug console
+ *   has arrived, @p read_serial_1() shall return @p -1.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_READ_SERIAL_1_03}
  *
  * @llr
- * - \llrid{LLRQ_CONS_READ_SERIAL_1_01}: `read_serial_1()` shall call
- *   `data_to_read_1()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_1_01}
- * - \llrid{LLRQ_CONS_READ_SERIAL_1_02}: If `data_to_read_1()` returns a value
- *   other than 0, `read_serial_1()` shall return `char_to_read_debug` and set
- *   `char_to_read_debug` to -1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_1_01}
- * - \llrid{LLRQ_CONS_READ_SERIAL_1_03}: If `data_to_read_1()` returns 0,
- *   `read_serial_1()` shall return -1 and leave `char_to_read_debug` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_1_02}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_1_01}: @p read_serial_1() shall call
+ *   @p data_to_read_1() once.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_1_01}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_1_02}: If @p data_to_read_1() returns a value
+ *   other than 0, @p read_serial_1() shall return @p char_to_read_debug and set
+ *   @p char_to_read_debug to -1.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_1_01}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_1_03}: If @p data_to_read_1() returns 0,
+ *   @p read_serial_1() shall return -1 and leave @p char_to_read_debug as it
+ *   is.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_1_02}
  *
  * @design
- * 1. Set `res` to `-1`. \llrref{LLRQ_CONS_READ_SERIAL_1_03}
- * 2. If `data_to_read_1()` is not equal to `0`:
- *    \llrref{LLRQ_CONS_READ_SERIAL_1_01}, \llrref{LLRQ_CONS_READ_SERIAL_1_02},
- *    \llrref{LLRQ_CONS_READ_SERIAL_1_03}
- *    1. Set `res` to `char_to_read_debug`. \llrref{LLRQ_CONS_READ_SERIAL_1_02}
- *    2. Set `char_to_read_debug` to `-1`. \llrref{LLRQ_CONS_READ_SERIAL_1_02}
- * 3. Return `res`. \llrref{LLRQ_CONS_READ_SERIAL_1_02},
- *    \llrref{LLRQ_CONS_READ_SERIAL_1_03}
+ * 1. Set @p res to @p -1. @llrref{LLRQ_CONS_READ_SERIAL_1_03}
+ * 2. If @p data_to_read_1() is not equal to @p 0:
+ *    @llrref{LLRQ_CONS_READ_SERIAL_1_01}, @llrref{LLRQ_CONS_READ_SERIAL_1_02},
+ *    @llrref{LLRQ_CONS_READ_SERIAL_1_03}
+ *    1. Set @p res to @p char_to_read_debug.
+ *       @llrref{LLRQ_CONS_READ_SERIAL_1_02}
+ *    2. Set @p char_to_read_debug to @p -1. @llrref{LLRQ_CONS_READ_SERIAL_1_02}
+ * 3. Return @p res. @llrref{LLRQ_CONS_READ_SERIAL_1_02},
+ *    @llrref{LLRQ_CONS_READ_SERIAL_1_03}
  *
  * @calls
- * - `data_to_read_1()`
+ * - data_to_read_1()
  */
 int32_t read_serial_1(void)
 {

@@ -22,6 +22,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the design of DES_ncbc_encrypt()
  * is None.: it is compiled only with POK_NEEDS_PROTOCOLS_DES, which no
  * configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -106,37 +111,37 @@ void DES_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
 		     DES_key_schedule *_schedule, DES_cblock *ivec, int enc)
 #else
 /**
- * @funcname `DES_ncbc_encrypt`
+ * @funcname DES_ncbc_encrypt
  *
  * @description
  * Encrypts or decrypts data with DES in CBC mode; a last partial block is
  * padded, and the vector is updated.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `in` | `const unsigned char *` | [in] The input. |
- * | `out` | `unsigned char *` | [out] The output. |
- * | `length` | `long` | [in] The length of the input. |
- * | `_schedule` | `DES_key_schedule *` | [in] The key schedule. |
- * | `ivec` | `DES_cblock *` | [in,out] The initialization vector (updated). |
- * | `enc` | `int` | [in] Non-zero to encrypt, 0 to decrypt. |
+ * @table
+ * @row{in, const unsigned char *, [in] The input.}
+ * @row{out, unsigned char *, [out] The output.}
+ * @row{length, long, [in] The length of the input.}
+ * @row{_schedule, DES_key_schedule *, [in] The key schedule.}
+ * @row{ivec, DES_cblock *, [in,out] The initialization vector (updated).}
+ * @row{enc, int, [in] Non-zero to encrypt, 0 to decrypt.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `iv` | `unsigned char *` | The vector |
- * | `l` | `long` | The length left |
- * | `tin` | `unsigned long[2]` | The block |
- * | `tin0` | `unsigned long` | The first half of the input block |
- * | `tin1` | `unsigned long` | Its second half |
- * | `tout0` | `unsigned long` | The first half of the output block |
- * | `tout1` | `unsigned long` | Its second half |
- * | `xor0` | `unsigned long` | The first half of the vector |
- * | `xor1` | `unsigned long` | Its second half |
+ * @table
+ * @row{iv, unsigned char *, The vector}
+ * @row{l, long, The length left}
+ * @row{tin, unsigned long[2], The block}
+ * @row{tin0, unsigned long, The first half of the input block}
+ * @row{tin1, unsigned long, Its second half}
+ * @row{tout0, unsigned long, The first half of the output block}
+ * @row{tout1, unsigned long, Its second half}
+ * @row{xor0, unsigned long, The first half of the vector}
+ * @row{xor1, unsigned long, Its second half}
+ * @endtable
  *
  * @hlr
  *
@@ -146,7 +151,7 @@ void DES_cbc_encrypt(const unsigned char *in, unsigned char *out, long length,
  * None.
  *
  * @calls
- * - `DES_encrypt1()`
+ * - DES_encrypt1()
  */
 void DES_ncbc_encrypt(const unsigned char *in, unsigned char *out, long length,
 		     DES_key_schedule *_schedule, DES_cblock *ivec, int enc)

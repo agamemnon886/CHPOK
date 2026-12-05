@@ -26,6 +26,12 @@
  * removed (header files are not documented).
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/x86_64/gdt.h (the CPU support packages are in kernel/csps).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +46,7 @@
  */
 
 /**
- * @macroname `GDT_KERNEL_CODE`
+ * @macroname GDT_KERNEL_CODE
  *
  * @description
  * The kernel code segment.
@@ -48,7 +54,7 @@
 #define GDT_KERNEL_CODE 0x08U
 
 /**
- * @macroname `GDT_KERNEL_DATA`
+ * @macroname GDT_KERNEL_DATA
  *
  * @description
  * The kernel data segment.
@@ -56,7 +62,7 @@
 #define GDT_KERNEL_DATA 0x10
 
 /**
- * @macroname `GDT_USER_DATA`
+ * @macroname GDT_USER_DATA
  *
  * @description
  * The user data segment (RPL 3).
@@ -64,7 +70,7 @@
 #define GDT_USER_DATA   (0x18 | 3)
 
 /**
- * @macroname `GDT_USER_CODE`
+ * @macroname GDT_USER_CODE
  *
  * @description
  * The user code segment (RPL 3).
@@ -72,7 +78,7 @@
 #define GDT_USER_CODE   (0x20 | 3)
 
 /**
- * @macroname `GDT_TSS`
+ * @macroname GDT_TSS
  *
  * @description
  * The TSS.
@@ -88,13 +94,13 @@
 #include <stdint.h>
 
 /* Load the GDT with its 64-bit address and the TSS. */
-/** \cond */
+/** @prototypes */
 void ja_gdt_init(void);
 
 /* Set the kernel stack used for interrupts from user space. */
 void ja_tss_set_rsp0(uint64_t rsp0);
 
-/** \endcond */
+/** @endprototypes */
 
 /* The GDT. Defined in entry.S. */
 extern uint64_t ja_gdt[];

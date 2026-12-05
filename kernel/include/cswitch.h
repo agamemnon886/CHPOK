@@ -22,6 +22,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the descriptions that start with a
  * function name write it in lower case, as in the code.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_CSWITCH_H
@@ -36,7 +42,7 @@
  */
 
 /**
- * @macroname `jet_context_init`
+ * @macroname jet_context_init
  *
  * @description
  * ja_context_init(): see asp/cswitch.h.
@@ -44,7 +50,7 @@
 #define jet_context_init ja_context_init
 
 /**
- * @macroname `jet_context_switch`
+ * @macroname jet_context_switch
  *
  * @description
  * ja_context_switch(): see asp/cswitch.h.
@@ -52,7 +58,7 @@
 #define jet_context_switch ja_context_switch
 
 /**
- * @macroname `jet_context_jump`
+ * @macroname jet_context_jump
  *
  * @description
  * ja_context_jump(): see asp/cswitch.h.
@@ -60,7 +66,7 @@
 #define jet_context_jump ja_context_jump
 
 /**
- * @macroname `jet_context_restart`
+ * @macroname jet_context_restart
  *
  * @description
  * ja_context_restart(): see asp/cswitch.h.
@@ -68,7 +74,7 @@
 #define jet_context_restart ja_context_restart
 
 /**
- * @macroname `jet_context_restart_and_save`
+ * @macroname jet_context_restart_and_save
  *
  * @description
  * ja_context_restart_and_save(): see asp/cswitch.h.

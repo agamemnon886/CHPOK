@@ -23,6 +23,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef JET_ASP_TIME_H
@@ -33,12 +37,12 @@
 #include <uapi/time.h>
 
 /* Return current system time. */
-/** \cond */
+/** @prototypes */
 pok_time_t ja_system_time(void);
 
 /* Return current calendar time (seconds since Epoch). */
 time_t ja_calendar_time(void);
-/** \endcond */
+/** @endprototypes */
 
 #ifdef POK_NEEDS_GDB
 /*
@@ -46,10 +50,10 @@ time_t ja_calendar_time(void);
  * go on from the same value when the system resumes, so that time slots,
  * deadlines and timers don't expire because of debugging.
  */
-/** \cond */
+/** @prototypes */
 void ja_system_time_stop(void);
 void ja_system_time_resume(void);
-/** \endcond */
+/** @endprototypes */
 #endif /* POK_NEEDS_GDB */
 
 

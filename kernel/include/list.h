@@ -23,6 +23,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_LIST_H
@@ -37,21 +43,21 @@
 #include <stdbool.h>
 
 /**
- * @typename `list_head_t`
+ * @typename list_head_t
  *
  * @description
  * One element in the list or head of the list.
  *
  * If plays role of list's element, then
- *    `next` field points to the next element of the list or,
+ *    @p{next} field points to the next element of the list or,
  *        if given element is the last element, to the head of the list,
- *    `prev` field points to the previous element of the list or,
+ *    @p{prev} field points to the previous element of the list or,
  *        if given element is the first element, to the head of the list.
  *
  * If plays role of list's head,
- *   `next` field points to the first element in the list or,
+ *   @p{next} field points to the first element in the list or,
  *        if list is empty, to the head itself.
- *   `prev` field points to the last element in the list or,
+ *   @p{prev} field points to the last element in the list or,
  *        if list is empty, to the head itself.
  */
 typedef struct list_head {
@@ -138,18 +144,17 @@ static inline bool list_empty(const list_head_t *head)
 }
 
 /**
- * @macroname `list_entry`
+ * @macroname list_entry
  *
  * @description
  * Get the struct for this entry: the element of type type whose list_head_t
  * member is at ptr (container_of()).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `ptr` | The list_head_t pointer. |
- * | `type` | The type of the struct this is embedded in. |
- * | `member` | The name of the list_head within the struct. |
+ * @params_macro
+ * @row{ptr, @d{The list_head_t pointer.}}
+ * @row{type, @d{The type of the struct this is embedded in.}}
+ * @row{member, @d{The name of the list_head within the struct.}}
+ * @endtable
  */
 /*
  * MISRA C:2025 Rule 11.3 deviation: see container_of(); list elements are
@@ -159,34 +164,32 @@ static inline bool list_empty(const list_head_t *head)
          container_of(ptr, type, member)
 
 /**
- * @macroname `list_first_entry`
+ * @macroname list_first_entry
  *
  * @description
  * Get the first element from a list. Note, that list is expected to be not
  * empty.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `ptr` | The list head to take the element from. |
- * | `type` | The type of the struct this is embedded in. |
- * | `member` | The name of the list_head within the struct. |
+ * @params_macro
+ * @row{ptr, @d{The list head to take the element from.}}
+ * @row{type, @d{The type of the struct this is embedded in.}}
+ * @row{member, @d{The name of the list_head within the struct.}}
+ * @endtable
  */
 #define list_first_entry(ptr, type, member) \
         list_entry((ptr)->next, type, member)
 
 /**
- * @macroname `list_for_each`
+ * @macroname list_for_each
  *
  * @description
  * Iterate over a list: a for statement whose body runs for each element (pos is
  * its list_head_t).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `pos` | The list_head_t pointer to use as a loop cursor. |
- * | `head` | The head for your list. |
+ * @params_macro
+ * @row{pos, @d{The list_head_t pointer to use as a loop cursor.}}
+ * @row{head, @d{The head for your list.}}
+ * @endtable
  */
 #define list_for_each(pos, head) \
         for ((pos) = (head)->next; (pos) != (head); (pos) = (pos)->next)

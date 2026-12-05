@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -47,16 +52,16 @@
 #include <errno.h>
 
 /**
- * @funcname `ldexpf`
+ * @funcname ldexpf
  *
  * @description
  * Returns value times 2 raised to the power exp0.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `float` | [in] The value. |
- * | `exp0` | `int` | [in] The power of 2. |
+ * @table
+ * @row{value, float, [in] The value.}
+ * @row{exp0, int, [in] The power of 2.}
+ * @endtable
  *
  * @return The result.
  *
@@ -71,15 +76,15 @@
  * @llr
  *
  * @design
- * 1. If `finitef(value)` is false or `value` is equal to `(float)0.0`:
- *    1. Return `value`.
- * 2. Call `scalbnf()` with the arguments `value` and `exp0`, and store the
- *    result in `value`.
- * 3. Return `value`.
+ * 1. If @p{finitef(value)} is false or @p value is equal to @p{(float)0.0}:
+ *    1. Return @p value.
+ * 2. Call @p scalbnf() with the arguments @p value and @p exp0, and store the
+ *    result in @p value.
+ * 3. Return @p value.
  *
  * @calls
- * - `finitef()`
- * - `scalbnf()`
+ * - finitef()
+ * - scalbnf()
  */
 float
 ldexpf(float value, int exp0)

@@ -45,6 +45,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -60,7 +66,7 @@ static uint64_t tsc_hz;
 static uint64_t lapic_hz;
 
 /**
- * @funcname `hv_legacy_pic_disable`
+ * @funcname hv_legacy_pic_disable
  *
  * @description
  * Programs the legacy 8259A PIC pair away from the exception vectors (to
@@ -74,54 +80,50 @@ static uint64_t lapic_hz;
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}: `hv_legacy_pic_disable()` shall
+ * - @hlrid{HLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}: @p hv_legacy_pic_disable() shall
  *   move the legacy 8259A pair of the host away from the exception vectors and
  *   mask all its interrupts.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_INT_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- *   - \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}
+ *   @traced_from{SRQ_HV_INT_005}
+ *   @traces_to{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01,
+ *     LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}
  *
  * @llr
- * - \llrid{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}: `hv_legacy_pic_disable()` shall
- *   write the initialization words with `x86_outb()`, in this order: `0x11` to
- *   `PIC_MASTER` and to `PIC_SLAVE`, `0x20` to `PIC_MASTER` plus 1, `0x28` to
- *   `PIC_SLAVE` plus 1, `0x04` to `PIC_MASTER` plus 1, `0x02` to `PIC_SLAVE`
- *   plus 1, and `0x01` to `PIC_MASTER` plus 1 and to `PIC_SLAVE` plus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * - \llrid{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}: After the initialization words,
- *   `hv_legacy_pic_disable()` shall write `0xFF` with `x86_outb()` to
- *   `PIC_MASTER` plus 1 and to `PIC_SLAVE` plus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * - @llrid{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}: @p hv_legacy_pic_disable() shall
+ *   write the initialization words with @p x86_outb(), in this order: @p{0x11}
+ *   to @p{PIC_MASTER} and to @p{PIC_SLAVE}, @p{0x20} to @p{PIC_MASTER} plus 1,
+ *   @p{0x28} to @p{PIC_SLAVE} plus 1, @p{0x04} to @p{PIC_MASTER} plus 1,
+ *   @p{0x02} to @p{PIC_SLAVE} plus 1, and @p{0x01} to @p{PIC_MASTER} plus 1 and
+ *   to @p{PIC_SLAVE} plus 1.
+ *   @traced_from{HLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * - @llrid{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}: After the initialization words,
+ *   @p hv_legacy_pic_disable() shall write @p{0xFF} with @p x86_outb() to
+ *   @p{PIC_MASTER} plus 1 and to @p{PIC_SLAVE} plus 1.
+ *   @traced_from{HLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
  *
  * @design
- * 1. Call `x86_outb()` with the arguments `PIC_MASTER` and `0x11U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 2. Call `x86_outb()` with the arguments `PIC_SLAVE` and `0x11U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 3. Call `x86_outb()` with the arguments `PIC_MASTER + 1U` and `0x20U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 4. Call `x86_outb()` with the arguments `PIC_SLAVE + 1U` and `0x28U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 5. Call `x86_outb()` with the arguments `PIC_MASTER + 1U` and `0x04U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 6. Call `x86_outb()` with the arguments `PIC_SLAVE + 1U` and `0x02U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 7. Call `x86_outb()` with the arguments `PIC_MASTER + 1U` and `0x01U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 8. Call `x86_outb()` with the arguments `PIC_SLAVE + 1U` and `0x01U`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
- * 9. Call `x86_outb()` with the arguments `PIC_MASTER + 1U` and `0xFFU`.
- *    \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}
- * 10. Call `x86_outb()` with the arguments `PIC_SLAVE + 1U` and `0xFFU`.
- *     \llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}
+ * 1. Call @p x86_outb() with the arguments @p{PIC_MASTER} and @p{0x11U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 2. Call @p x86_outb() with the arguments @p{PIC_SLAVE} and @p{0x11U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 3. Call @p x86_outb() with the arguments @p{PIC_MASTER + 1U} and @p{0x20U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 4. Call @p x86_outb() with the arguments @p{PIC_SLAVE + 1U} and @p{0x28U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 5. Call @p x86_outb() with the arguments @p{PIC_MASTER + 1U} and @p{0x04U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 6. Call @p x86_outb() with the arguments @p{PIC_SLAVE + 1U} and @p{0x02U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 7. Call @p x86_outb() with the arguments @p{PIC_MASTER + 1U} and @p{0x01U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 8. Call @p x86_outb() with the arguments @p{PIC_SLAVE + 1U} and @p{0x01U}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_01}
+ * 9. Call @p x86_outb() with the arguments @p{PIC_MASTER + 1U} and @p{0xFFU}.
+ *    @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}
+ * 10. Call @p x86_outb() with the arguments @p{PIC_SLAVE + 1U} and @p{0xFFU}.
+ *     @llrref{LLRQ_PIT_HV_LEGACY_PIC_DISABLE_02}
  *
  * @calls
- * - `x86_outb()`
+ * - x86_outb()
  */
 void hv_legacy_pic_disable(void)
 {
@@ -140,7 +142,7 @@ void hv_legacy_pic_disable(void)
 }
 
 /**
- * @funcname `hv_timing_init`
+ * @funcname hv_timing_init
  *
  * @description
  * Measures the TSC and local APIC timer frequencies against 50 ms of PIT
@@ -148,117 +150,108 @@ void hv_legacy_pic_disable(void)
  * measured.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tsc_hz` | `uint64_t` | The TSC frequency, Hz |
- * | `lapic_hz` | `uint64_t` | The local APIC timer frequency, Hz |
+ * @table
+ * @row{tsc_hz, uint64_t, The TSC frequency, Hz}
+ * @row{lapic_hz, uint64_t, The local APIC timer frequency, Hz}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port_b` | `uint8_t` | Port B before the measure |
- * | `tsc_start` | `uint64_t` | The TSC when channel 2 starts |
- * | `tsc_end` | `uint64_t` | The TSC when channel 2 ends |
- * | `lapic_end` | `uint32_t` | The local APIC timer count when channel 2 ends |
+ * @table
+ * @row{port_b, uint8_t, Port B before the measure}
+ * @row{tsc_start, uint64_t, The TSC when channel 2 starts}
+ * @row{tsc_end, uint64_t, The TSC when channel 2 ends}
+ * @row{lapic_end, uint32_t, The local APIC timer count when channel 2 ends}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_HV_TIMING_INIT_01}: `hv_timing_init()` shall measure the
+ * - @hlrid{HLRQ_PIT_HV_TIMING_INIT_01}: @p hv_timing_init() shall measure the
  *   frequencies of the time stamp counter and of the local APIC timer against
  *   50 ms of channel 2 of the 8254 timer, and stop with a message if it cannot.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_HV_TIMING_INIT_01}
- *   - \llrref{LLRQ_PIT_HV_TIMING_INIT_02}
- *   - \llrref{LLRQ_PIT_HV_TIMING_INIT_03}
- *   - \llrref{LLRQ_PIT_HV_TIMING_INIT_04}
- *   - \llrref{LLRQ_PIT_HV_TIMING_INIT_05}
- *   - \llrref{LLRQ_PIT_HV_TIMING_INIT_06}
+ *   @traced_from{SRQ_HV_TMR_005}
+ *   @traces_to{LLRQ_PIT_HV_TIMING_INIT_01, LLRQ_PIT_HV_TIMING_INIT_02,
+ *     LLRQ_PIT_HV_TIMING_INIT_03, LLRQ_PIT_HV_TIMING_INIT_04,
+ *     LLRQ_PIT_HV_TIMING_INIT_05, LLRQ_PIT_HV_TIMING_INIT_06}
  *
  * @llr
- * - \llrid{LLRQ_PIT_HV_TIMING_INIT_01}: `hv_timing_init()` shall read `PORT_B`
- *   with `x86_inb()` and write the value back with `x86_outb()`, with
- *   `PORT_B_SPEAKER` cleared and `PORT_B_GATE2` set, then write `0xB0` to
- *   `PIT_COMMAND` and the low byte of `CALIBRATION_TICKS` to `PIT_CHANNEL2`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TIMING_INIT_01}
- * - \llrid{LLRQ_PIT_HV_TIMING_INIT_02}: `hv_timing_init()` shall then call
- *   `lapic_timer_oneshot()` with `LAPIC_TIMER_START`, read the TSC with
- *   `x86_rdtsc()` and write the high byte of `CALIBRATION_TICKS` to
- *   `PIT_CHANNEL2`, in this order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TIMING_INIT_01}
- * - \llrid{LLRQ_PIT_HV_TIMING_INIT_03}: `hv_timing_init()` shall call
- *   `x86_pause()` while `PORT_B_OUT2` is 0 in the value that `x86_inb()` reads
- *   from `PORT_B`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TIMING_INIT_01}
- * - \llrid{LLRQ_PIT_HV_TIMING_INIT_04}: When `PORT_B_OUT2` is set,
- *   `hv_timing_init()` shall read the TSC with `x86_rdtsc()` and the count of
- *   the APIC timer with `lapic_timer_current()`, write the first value read
- *   from `PORT_B` back to it and call `lapic_timer_stop()`, in this order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TIMING_INIT_01}
- * - \llrid{LLRQ_PIT_HV_TIMING_INIT_05}: `hv_timing_init()` shall set `tsc_hz`
- *   to the difference of the two TSC values times `HV_PIT_HZ` divided by
- *   `CALIBRATION_TICKS`, and `lapic_hz` to `LAPIC_TIMER_START` minus the count
- *   of the APIC timer, times `HV_PIT_HZ` divided by `CALIBRATION_TICKS`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TIMING_INIT_01}
- * - \llrid{LLRQ_PIT_HV_TIMING_INIT_06}: If and only if `tsc_hz` is 0 or
- *   `lapic_hz` is 0, `hv_timing_init()` shall call `hv_fatal()` with `"TSC or
- *   local APIC timer calibration failed"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TIMING_INIT_01}
+ * - @llrid{LLRQ_PIT_HV_TIMING_INIT_01}: @p hv_timing_init() shall read
+ *   @p{PORT_B} with @p x86_inb() and write the value back with @p x86_outb(),
+ *   with @p{PORT_B_SPEAKER} cleared and @p{PORT_B_GATE2} set, then write
+ *   @p{0xB0} to @p{PIT_COMMAND} and the low byte of @p{CALIBRATION_TICKS} to
+ *   @p{PIT_CHANNEL2}.
+ *   @traced_from{HLRQ_PIT_HV_TIMING_INIT_01}
+ * - @llrid{LLRQ_PIT_HV_TIMING_INIT_02}: @p hv_timing_init() shall then call
+ *   @p lapic_timer_oneshot() with @p{LAPIC_TIMER_START}, read the TSC with
+ *   @p x86_rdtsc() and write the high byte of @p{CALIBRATION_TICKS} to
+ *   @p{PIT_CHANNEL2}, in this order.
+ *   @traced_from{HLRQ_PIT_HV_TIMING_INIT_01}
+ * - @llrid{LLRQ_PIT_HV_TIMING_INIT_03}: @p hv_timing_init() shall call
+ *   @p x86_pause() while @p{PORT_B_OUT2} is 0 in the value that @p x86_inb()
+ *   reads from @p{PORT_B}.
+ *   @traced_from{HLRQ_PIT_HV_TIMING_INIT_01}
+ * - @llrid{LLRQ_PIT_HV_TIMING_INIT_04}: When @p{PORT_B_OUT2} is set,
+ *   @p hv_timing_init() shall read the TSC with @p x86_rdtsc() and the count of
+ *   the APIC timer with @p lapic_timer_current(), write the first value read
+ *   from @p{PORT_B} back to it and call @p lapic_timer_stop(), in this order.
+ *   @traced_from{HLRQ_PIT_HV_TIMING_INIT_01}
+ * - @llrid{LLRQ_PIT_HV_TIMING_INIT_05}: @p hv_timing_init() shall set @p tsc_hz
+ *   to the difference of the two TSC values times @p{HV_PIT_HZ} divided by
+ *   @p{CALIBRATION_TICKS}, and @p lapic_hz to @p{LAPIC_TIMER_START} minus the
+ *   count of the APIC timer, times @p{HV_PIT_HZ} divided by
+ *   @p{CALIBRATION_TICKS}.
+ *   @traced_from{HLRQ_PIT_HV_TIMING_INIT_01}
+ * - @llrid{LLRQ_PIT_HV_TIMING_INIT_06}: If and only if @p tsc_hz is 0 or
+ *   @p lapic_hz is 0, @p hv_timing_init() shall call @p hv_fatal() with
+ *   @p{"TSC or local APIC timer calibration failed"}.
+ *   @traced_from{HLRQ_PIT_HV_TIMING_INIT_01}
  *
  * @design
- * 1. Call `x86_inb()` with the argument `PORT_B`, and store the result in
- *    `port_b`. \llrref{LLRQ_PIT_HV_TIMING_INIT_01}
- * 2. Call `x86_outb()` with the arguments `PORT_B` and
- *    `(uint8_t) ((port_b & ~PORT_B_SPEAKER) | PORT_B_GATE2)`.
- *    \llrref{LLRQ_PIT_HV_TIMING_INIT_01}
- * 3. Call `x86_outb()` with the arguments `PIT_COMMAND` and `0xB0U`.
- *    \llrref{LLRQ_PIT_HV_TIMING_INIT_01}
- * 4. Call `x86_outb()` with the arguments `PIT_CHANNEL2` and
- *    `(uint8_t) (CALIBRATION_TICKS & 0xFFU)`.
- *    \llrref{LLRQ_PIT_HV_TIMING_INIT_01}
- * 5. Call `lapic_timer_oneshot()` with the argument `LAPIC_TIMER_START`.
- *    \llrref{LLRQ_PIT_HV_TIMING_INIT_02}
- * 6. Call `x86_rdtsc()`, and store the result in `tsc_start`.
- *    \llrref{LLRQ_PIT_HV_TIMING_INIT_02}
- * 7. Call `x86_outb()` with the arguments `PIT_CHANNEL2` and
- *    `(uint8_t) (CALIBRATION_TICKS >> 8)`. \llrref{LLRQ_PIT_HV_TIMING_INIT_02}
- * 8. While `(x86_inb(PORT_B) & PORT_B_OUT2)` is equal to `0U`:
- *    \llrref{LLRQ_PIT_HV_TIMING_INIT_03}
- *    1. Call `x86_pause()`.
- * 9. Call `x86_rdtsc()`, and store the result in `tsc_end`.
- *    \llrref{LLRQ_PIT_HV_TIMING_INIT_04}
- * 10. Call `lapic_timer_current()`, and store the result in `lapic_end`.
- *     \llrref{LLRQ_PIT_HV_TIMING_INIT_04}
- * 11. Call `x86_outb()` with the arguments `PORT_B` and `port_b`.
- *     \llrref{LLRQ_PIT_HV_TIMING_INIT_04}
- * 12. Call `lapic_timer_stop()`. \llrref{LLRQ_PIT_HV_TIMING_INIT_04}
- * 13. Set `tsc_hz` to
- *     `((tsc_end - tsc_start) * HV_PIT_HZ) / CALIBRATION_TICKS`.
- *     \llrref{LLRQ_PIT_HV_TIMING_INIT_05}
- * 14. Set `lapic_hz` to
- *     `(((uint64_t) LAPIC_TIMER_START - (uint64_t) lapic_end) * HV_PIT_HZ) /`
- *     `CALIBRATION_TICKS`. \llrref{LLRQ_PIT_HV_TIMING_INIT_05}
- * 15. If `tsc_hz` is equal to `0U` or `lapic_hz` is equal to `0U`:
- *     \llrref{LLRQ_PIT_HV_TIMING_INIT_06}
- *     1. Call `hv_fatal()` with the argument
- *        `"TSC or local APIC timer calibration failed"`.
+ * 1. Call @p x86_inb() with the argument @p{PORT_B}, and store the result in
+ *    @p port_b. @llrref{LLRQ_PIT_HV_TIMING_INIT_01}
+ * 2. Call @p x86_outb() with the arguments @p{PORT_B} and
+ *    @p{(uint8_t) ((port_b & ~PORT_B_SPEAKER) | PORT_B_GATE2)}.
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_01}
+ * 3. Call @p x86_outb() with the arguments @p{PIT_COMMAND} and @p{0xB0U}.
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_01}
+ * 4. Call @p x86_outb() with the arguments @p{PIT_CHANNEL2} and
+ *    @p{(uint8_t) (CALIBRATION_TICKS & 0xFFU)}.
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_01}
+ * 5. Call @p lapic_timer_oneshot() with the argument @p{LAPIC_TIMER_START}.
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_02}
+ * 6. Call @p x86_rdtsc(), and store the result in @p tsc_start.
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_02}
+ * 7. Call @p x86_outb() with the arguments @p{PIT_CHANNEL2} and
+ *    @p{(uint8_t) (CALIBRATION_TICKS >> 8)}.
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_02}
+ * 8. While @p{(x86_inb(PORT_B) & PORT_B_OUT2)} is equal to @p{0U}:
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_03}
+ *    1. Call @p x86_pause().
+ * 9. Call @p x86_rdtsc(), and store the result in @p tsc_end.
+ *    @llrref{LLRQ_PIT_HV_TIMING_INIT_04}
+ * 10. Call @p lapic_timer_current(), and store the result in @p lapic_end.
+ *     @llrref{LLRQ_PIT_HV_TIMING_INIT_04}
+ * 11. Call @p x86_outb() with the arguments @p{PORT_B} and @p port_b.
+ *     @llrref{LLRQ_PIT_HV_TIMING_INIT_04}
+ * 12. Call @p lapic_timer_stop(). @llrref{LLRQ_PIT_HV_TIMING_INIT_04}
+ * 13. Set @p tsc_hz to
+ *     @p{((tsc_end - tsc_start) * HV_PIT_HZ) / CALIBRATION_TICKS}.
+ *     @llrref{LLRQ_PIT_HV_TIMING_INIT_05}
+ * 14. Set @p lapic_hz to
+ *     @p{(((uint64_t) LAPIC_TIMER_START - (uint64_t) lapic_end) * HV_PIT_HZ) /}
+ *     @p{CALIBRATION_TICKS}. @llrref{LLRQ_PIT_HV_TIMING_INIT_05}
+ * 15. If @p tsc_hz is equal to @p{0U} or @p lapic_hz is equal to @p{0U}:
+ *     @llrref{LLRQ_PIT_HV_TIMING_INIT_06}
+ *     1. Call @p hv_fatal() with the argument
+ *        @p{"TSC or local APIC timer calibration failed"}.
  *
  * @calls
- * - `x86_inb()`
- * - `x86_outb()`
- * - `lapic_timer_oneshot()`
- * - `x86_rdtsc()`
- * - `x86_pause()`
- * - `lapic_timer_current()`
- * - `lapic_timer_stop()`
- * - `hv_fatal()`
+ * - x86_inb()
+ * - x86_outb()
+ * - lapic_timer_oneshot()
+ * - x86_rdtsc()
+ * - x86_pause()
+ * - lapic_timer_current()
+ * - lapic_timer_stop()
+ * - hv_fatal()
  */
 void hv_timing_init(void)
 {
@@ -294,7 +287,7 @@ void hv_timing_init(void)
 }
 
 /**
- * @funcname `hv_tsc_hz`
+ * @funcname hv_tsc_hz
  *
  * @description
  * Returns the TSC frequency measured at boot.
@@ -302,29 +295,25 @@ void hv_timing_init(void)
  * @return The TSC frequency, Hz.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tsc_hz` | `uint64_t` | The TSC frequency, Hz |
+ * @table
+ * @row{tsc_hz, uint64_t, The TSC frequency, Hz}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_HV_TSC_HZ_01}: `hv_tsc_hz()` shall give the frequency of
+ * - @hlrid{HLRQ_PIT_HV_TSC_HZ_01}: @p hv_tsc_hz() shall give the frequency of
  *   the time stamp counter.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_HV_TSC_HZ_01}
+ *   @traced_from{SRQ_HV_TMR_005}
+ *   @traces_to{LLRQ_PIT_HV_TSC_HZ_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_HV_TSC_HZ_01}: `hv_tsc_hz()` shall return `tsc_hz`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TSC_HZ_01}
+ * - @llrid{LLRQ_PIT_HV_TSC_HZ_01}: @p hv_tsc_hz() shall return @p tsc_hz.
+ *   @traced_from{HLRQ_PIT_HV_TSC_HZ_01}
  *
  * @design
- * 1. Return `tsc_hz`. \llrref{LLRQ_PIT_HV_TSC_HZ_01}
+ * 1. Return @p tsc_hz. @llrref{LLRQ_PIT_HV_TSC_HZ_01}
  *
  * @calls
  * None.
@@ -335,7 +324,7 @@ uint64_t hv_tsc_hz(void)
 }
 
 /**
- * @funcname `hv_lapic_hz`
+ * @funcname hv_lapic_hz
  *
  * @description
  * Returns the local APIC timer frequency (after the divider) measured at
@@ -344,29 +333,25 @@ uint64_t hv_tsc_hz(void)
  * @return The local APIC timer frequency, Hz.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `lapic_hz` | `uint64_t` | The local APIC timer frequency, Hz |
+ * @table
+ * @row{lapic_hz, uint64_t, The local APIC timer frequency, Hz}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_HV_LAPIC_HZ_01}: `hv_lapic_hz()` shall give the frequency
+ * - @hlrid{HLRQ_PIT_HV_LAPIC_HZ_01}: @p hv_lapic_hz() shall give the frequency
  *   of the local APIC timer.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_HV_LAPIC_HZ_01}
+ *   @traced_from{SRQ_HV_TMR_005}
+ *   @traces_to{LLRQ_PIT_HV_LAPIC_HZ_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_HV_LAPIC_HZ_01}: `hv_lapic_hz()` shall return `lapic_hz`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_LAPIC_HZ_01}
+ * - @llrid{LLRQ_PIT_HV_LAPIC_HZ_01}: @p hv_lapic_hz() shall return @p lapic_hz.
+ *   @traced_from{HLRQ_PIT_HV_LAPIC_HZ_01}
  *
  * @design
- * 1. Return `lapic_hz`. \llrref{LLRQ_PIT_HV_LAPIC_HZ_01}
+ * 1. Return @p lapic_hz. @llrref{LLRQ_PIT_HV_LAPIC_HZ_01}
  *
  * @calls
  * None.
@@ -377,51 +362,47 @@ uint64_t hv_lapic_hz(void)
 }
 
 /**
- * @funcname `hv_udelay`
+ * @funcname hv_udelay
  *
  * @description
  * Busy-waits for a number of microseconds, by the TSC.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `microseconds` | `uint64_t` | [in] The time to wait. |
+ * @table
+ * @row{microseconds, uint64_t, [in] The time to wait.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tsc_hz` | `uint64_t` | The TSC frequency, Hz |
+ * @table
+ * @row{tsc_hz, uint64_t, The TSC frequency, Hz}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `end` | `uint64_t` | The TSC value at which the wait ends |
+ * @table
+ * @row{end, uint64_t, The TSC value at which the wait ends}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_HV_UDELAY_01}: `hv_udelay()` shall wait for a number of
+ * - @hlrid{HLRQ_PIT_HV_UDELAY_01}: @p hv_udelay() shall wait for a number of
  *   microseconds, for the start of the other CPUs.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_CPU_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_HV_UDELAY_01}
+ *   @traced_from{SRQ_HV_CPU_002}
+ *   @traces_to{LLRQ_PIT_HV_UDELAY_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_HV_UDELAY_01}: `hv_udelay()` shall call `x86_pause()` while
- *   the result of `x86_rdtsc()` is less than its first result plus
- *   `microseconds` times `tsc_hz` divided by 1000000.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_UDELAY_01}
+ * - @llrid{LLRQ_PIT_HV_UDELAY_01}: @p hv_udelay() shall call @p x86_pause()
+ *   while the result of @p x86_rdtsc() is less than its first result plus
+ *   @p microseconds times @p tsc_hz divided by 1000000.
+ *   @traced_from{HLRQ_PIT_HV_UDELAY_01}
  *
  * @design
- * 1. Set `end` to `x86_rdtsc() + ((microseconds * tsc_hz) / 1000000U)`.
- *    \llrref{LLRQ_PIT_HV_UDELAY_01}
- * 2. While `x86_rdtsc()` is less than `end`: \llrref{LLRQ_PIT_HV_UDELAY_01}
- *    1. Call `x86_pause()`.
+ * 1. Set @p end to @p{x86_rdtsc() + ((microseconds * tsc_hz) / 1000000U)}.
+ *    @llrref{LLRQ_PIT_HV_UDELAY_01}
+ * 2. While @p x86_rdtsc() is less than @p{end}: @llrref{LLRQ_PIT_HV_UDELAY_01}
+ *    1. Call @p x86_pause().
  *
  * @calls
- * - `x86_rdtsc()`
- * - `x86_pause()`
+ * - x86_rdtsc()
+ * - x86_pause()
  */
 void hv_udelay(uint64_t microseconds)
 {
@@ -435,48 +416,44 @@ void hv_udelay(uint64_t microseconds)
 }
 
 /**
- * @funcname `hv_tsc_to_pit_ticks`
+ * @funcname hv_tsc_to_pit_ticks
  *
  * @description
  * Converts a number of TSC ticks to PIT ticks (1.193182 MHz), without
  * overflow.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tsc_ticks` | `uint64_t` | [in] The TSC ticks. |
+ * @table
+ * @row{tsc_ticks, uint64_t, [in] The TSC ticks.}
+ * @endtable
  *
  * @return The PIT ticks.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tsc_hz` | `uint64_t` | The TSC frequency, Hz |
+ * @table
+ * @row{tsc_hz, uint64_t, The TSC frequency, Hz}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}: `hv_tsc_to_pit_ticks()` shall
+ * - @hlrid{HLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}: @p hv_tsc_to_pit_ticks() shall
  *   convert ticks of the time stamp counter into ticks of the 8254 timer,
  *   without overflow.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_TMR_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}
+ *   @traced_from{SRQ_HV_TMR_002}
+ *   @traces_to{LLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}
  *
  * @llr
- * - \llrid{LLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}: `hv_tsc_to_pit_ticks()` shall
- *   return the whole quotient of `tsc_ticks` by `tsc_hz` times `HV_PIT_HZ`,
- *   plus the remainder of that division times `HV_PIT_HZ` divided by `tsc_hz`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}
+ * - @llrid{LLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}: @p hv_tsc_to_pit_ticks() shall
+ *   return the whole quotient of @p tsc_ticks by @p tsc_hz times @p{HV_PIT_HZ},
+ *   plus the remainder of that division times @p{HV_PIT_HZ} divided by
+ *   @p tsc_hz.
+ *   @traced_from{HLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}
  *
  * @design
- * 1. Return
- *    `((tsc_ticks / tsc_hz) * HV_PIT_HZ) + (((tsc_ticks % tsc_hz) * HV_PIT_HZ)`
- *    `/ tsc_hz)`. \llrref{LLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}
+ * 1. Return @p{((tsc_ticks / tsc_hz) * HV_PIT_HZ) + (((tsc_ticks % tsc_hz) *
+ *    HV_PIT_HZ)} @p{/ tsc_hz)}. @llrref{LLRQ_PIT_HV_TSC_TO_PIT_TICKS_01}
  *
  * @calls
  * None.

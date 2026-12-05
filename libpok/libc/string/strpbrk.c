@@ -20,6 +20,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -30,16 +36,16 @@
 #include <string.h>
 
 /**
- * @funcname `strpbrk`
+ * @funcname strpbrk
  *
  * @description
  * Finds the first character of a string that is in another (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The string. |
- * | `s2` | `const char *` | [in] The characters looked for. |
+ * @table
+ * @row{s1, const char *, [in] The string.}
+ * @row{s2, const char *, [in] The characters looked for.}
+ * @endtable
  *
  * @return The address of the character, or NULL if there is none.
  *
@@ -47,27 +53,27 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `found` | `const char *` | The character found |
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{found, const char *, The character found}
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `found` to `NULL`.
- * 2. Set `i` to `0U`.
- * 3. While `found` is NULL and `s1[i]` is not equal to `'\0'`:
- *    1. If `strchr(s2, (int)s1[i])` is not NULL:
- *       1. Set `found` to the address of `s1[i]`.
+ * 1. Set @p found to @p NULL.
+ * 2. Set @p i to @p{0U}.
+ * 3. While @p found is NULL and @p{s1[i]} is not equal to @p{'\0'}:
+ *    1. If @p{strchr(s2, (int)s1[i])} is not NULL:
+ *       1. Set @p found to the address of @p{s1[i]}.
  *    2. Otherwise:
- *       1. Increment `i`.
- * 4. Return `(char*)found`.
+ *       1. Increment @p i.
+ * 4. Return @p{(char*)found}.
  *
  * @calls
- * - `strchr()`
+ * - strchr()
  */
 char *strpbrk(const char *s1, const char *s2)
 {

@@ -713,14 +713,14 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     values; what it does for another key is another LLR.
 - Every HLR has at least one LLR.
 - Every step of `@design` is linked to the LLRs that it implements,
-  with `\llrref{LLRQ_...}` at the end of the step (several separated by
+  with `@llrref{LLRQ_...}` at the end of the step (several separated by
   commas). A step inside an `if`, a loop or a `switch` is linked to the
   LLRs of the steps that enclose it too, so a link on the step of a loop
   covers every step inside it; such a step adds its own links only where
   they are more precise. Every LLR is linked to at least one step, so
   that the trace from the code to the LLRs goes both ways.
 - The `Traces To:` field of each SRQ lists, by hand, the HLRs that are
-  traced from it, and the `Traces To:` of each HLR its LLRs, so that
+  traced from it, and the `@traces_to{...}` of each HLR its LLRs, so that
   the trace goes both ways: SRQ to HLR in the requirements document,
   HLR to SRQ, HLR to LLR and LLR to HLR in the function
   documentation.
@@ -758,10 +758,13 @@ of an HLR and the `Traced From:` of its LLRs disagree, a step of
 or to an LLR of another function, an LLR is linked to no step, the
 `Traces To:` fields of the SRQs and the HLRs disagree, an SRQ that is
 `Not applicable` has HLRs, `None.` is not alone in each of `@hlr`, `@llr`
-and `@design` of a function, or a function has no requirements or an
-SRQ no HLRs. It writes the counts, the errors, the functions without
-requirements, the functions outside the requirements (`None.`, not
-compiled) and the SRQs without HLRs to `build/docs/trace/trace.txt`.
+and `@design` of a function, a trace list (`@traced_from{...}`,
+`@traces_to{...}`) is not closed or holds a word that is not a requirement
+identifier, the type of a `@row` has unbalanced parentheses (a comma not
+written `\,`), or a function has no requirements or an SRQ no HLRs. It
+writes the counts, the errors, the functions without requirements, the
+functions outside the requirements (`None.`, not compiled) and the SRQs
+without HLRs to `build/docs/trace/trace.txt`.
 `make docs-trace TRACE_STRICT=0` (`misc/docs/trace.py --no-strict`) only
 reports the last two (for work in progress).
 
@@ -796,8 +799,8 @@ document of the directory that holds the generated file.
 
 With `NATIVE=1`, the host's `doxygen` and `pdflatex` are used: Doxygen
 1.18 or later is needed (older versions put a table before its heading).
-Doxygen reads the headers as they are, in its own syntax (Markdown tables
-and lists). Each document has its configuration,
+Doxygen reads the headers as they are, in its own syntax (Markdown lists)
+and with the commands of "Commands". Each document has its configuration,
 `misc/docs/Doxyfile.<name>` (its name, its input and its output
 directory), which includes the settings they share,
 `misc/docs/Doxyfile.common` (the aliases and the LaTeX style). `make
@@ -868,7 +871,7 @@ is the title of the section.
 A header has these fields, in this order:
 
     /**
-     * @funcname `pok_clock_gettime`
+     * @funcname pok_clock_gettime
      *
      * @description
      * Stores the current time of a clock at a partition address (the
@@ -876,10 +879,11 @@ A header has these fields, in this order:
      * system time.
      *
      * @params
-     * | Name | Type | Description |
-     * |------|------|-------------|
-     * | `clk_id` | `clockid_t` | [in] The clock. |
-     * | `val` | `pok_time_t * JET_USER` | [out] Partition address of the result. |
+     * @table
+     * @row{clk_id, clockid_t, [in] The clock.}
+     * @row{val, pok_time_t * JET_USER, [out] Partition address of the
+     *   result.}
+     * @endtable
      *
      * @return POK_ERRNO_OK, POK_ERRNO_EFAULT (val is not a partition
      *         address) or POK_ERRNO_EINVAL (another clock).
@@ -888,60 +892,58 @@ A header has these fields, in this order:
      * None.
      *
      * @locals
-     * | Name | Type | Description |
-     * |------|------|-------------|
-     * | `k_val` | `pok_time_t *` | Kernel address of val, or NULL |
+     * @table
+     * @row{k_val, pok_time_t *, Kernel address of val, or NULL}
+     * @endtable
      *
      * @hlr
-     * - \hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: `pok_clock_gettime()`
-     *   shall store the system time at the partition address `val` for
-     *   the clock `CLOCK_REALTIME` and return `POK_ERRNO_OK`.
-     *   <br>Traced From:
-     *   - \srqref{SRQ_JET_TIME_002}
-     *
-     *   Traces To:
-     *   - \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
+     * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: @p pok_clock_gettime()
+     *   shall store the system time at the partition address @p val for
+     *   the clock @p{CLOCK_REALTIME} and return @p{POK_ERRNO_OK}.
+     *   @traced_from{SRQ_JET_TIME_002}
+     *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      * - ...
      *
      * @llr
-     * - \llrid{LLRQ_TIME_POK_CLOCK_GETTIME_02}: If
-     *   `jet_user_to_kernel_typed()` returns an address for `val` and
-     *   `clk_id` is `CLOCK_REALTIME`, `pok_clock_gettime()` shall write
-     *   the result of `jet_system_time()` at that address and return
-     *   `POK_ERRNO_OK`.
-     *   <br>Traced From:
-     *   - \hlrref{HLRQ_TIME_POK_CLOCK_GETTIME_01}
+     * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_02}: If
+     *   @p jet_user_to_kernel_typed() returns an address for @p val and
+     *   @p clk_id is @p{CLOCK_REALTIME}, @p pok_clock_gettime() shall
+     *   write the result of @p jet_system_time() at that address and
+     *   return @p{POK_ERRNO_OK}.
+     *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_01}
      * - ...
      *
      * @design
-     * 1. Set `k_val` to `jet_user_to_kernel_typed(val)`.
-     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01},
-     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
-     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
-     * 2. If `k_val` is NULL: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
-     *    1. Return `POK_ERRNO_EFAULT`.
-     * 3. Depending on `clk_id`: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
-     *    \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
-     *    1. Case `CLOCK_REALTIME`: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
-     *       1. Set `*k_val` to `jet_system_time()`.
+     * 1. Set @p k_val to @p{jet_user_to_kernel_typed(val)}.
+     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01},
+     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
+     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
+     * 2. If @p k_val is NULL: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
+     *    1. Return @p{POK_ERRNO_EFAULT}.
+     * 3. Depending on @p{clk_id}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
+     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
+     *    1. Case @p{CLOCK_REALTIME}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
+     *       1. Set @p{*k_val} to @p jet_system_time().
      *       2. Leave the switch.
-     *    2. Otherwise (default): \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
-     *       1. Set `*k_val` to `-1`.
-     *       2. Return `POK_ERRNO_EINVAL`.
-     * 4. Return `POK_ERRNO_OK`. \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
+     *    2. Otherwise (default): @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
+     *       1. Set @p{*k_val} to @p -1.
+     *       2. Return @p{POK_ERRNO_EINVAL}.
+     * 4. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      *
      * @calls
-     * - `jet_user_to_kernel()`
-     * - `ja_system_time()`
+     * - jet_user_to_kernel()
+     * - ja_system_time()
      */
 
 The fields:
-- `@funcname`: the name, in code font.
+- `@funcname`: the name (without backticks: the field isn't shown).
 - `@description`: what the function does and when it is used.
 - `@params`: a table with a row for each parameter, in order (a variadic
-  function has a last row `` `...` | `...` ``), left out if there is
-  none. The type is written as in the definition, with spaces around the
-  stars (`const char *`). The description starts with the direction:
+  function has a last row `@row{..., ..., <description>}`), left out if
+  there is none: `@table`, one `@row{<name>, <type>, <description>}` per
+  parameter and `@endtable` (see "Commands"). The type is written as in
+  the definition, with spaces around the stars (`const char *`). The
+  description starts with the direction:
   `[in]` (a value, or a pointer that the function only reads through),
   `[out]` (a pointer that it writes through before reading, if it reads
   at all), `[in,out]` (a pointer that it reads and writes through). A
@@ -951,24 +953,23 @@ The fields:
 - `@globals`: the file-scope and `extern` objects the function reads or
   writes (also through macros). `@locals`: the objects declared in its
   body (`static` ones too, with `static` in the type, but not temporaries
-  declared inside a macro). Each is a table of the names, types and
+  declared inside a macro). Each is such a table of the names, types and
   descriptions, or `None.`.
 - `@hlr` and `@llr`: the high and low level requirements of the function
   (see "Requirements traceability"), a list with one item per
   requirement. Its identifier opens the item,
-  `` - \hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: ``. After its text, on
-  a line of its own, `<br>Traced From:` is followed by a nested list
-  with one item per parent, `` - \srqref{SRQ_JET_TIME_002} `` (an
-  LLR's parent: `` - \hlrref{HLRQ_TIME_POK_CLOCK_GETTIME_01} ``). An
-  HLR then has an empty line, `Traces To:` and a nested list with one
-  item per LLR, `` - \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02} `` (the
-  empty line ends the first list; without it, Doxygen would join the
-  two lists). The commands
+  `` - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: `` (`@llrid` for an LLR).
+  After its text, on lines of their own, `@traced_from{...}` lists its
+  parents (the SRQs of an HLR, the HLRs of an LLR) and, for an HLR,
+  `@traces_to{...}` its LLRs, the identifiers separated by commas; the
+  commands write "Traced From:" (after a line break) and "Traces To:",
+  each with a bulleted list. The commands
   (`misc/docs/Doxyfile.common`) write an identifier in bold code font,
   in its color: an SRQ dark red, an HLR dark green, an LLR magenta.
-  `\hlrid` and `\llrid` also make the identifier a named destination
-  of the PDF; `\hlrref` and `\llrref` link to the HLR or LLR in the
-  same document, and `\srqref` to the SRQ in its book (`JetOS_SRQs.pdf` or
+  `@hlrid` and `@llrid` also make the identifier a named destination
+  of the PDF; the lists link each identifier by its prefix, an HLR or
+  LLR to its place in the same document and an SRQ to the SRQ in its
+  book (`JetOS_SRQs.pdf` or
   `Hypervisor_SRQs.pdf`). The `Traces To:` of an SRQ in `docs/SRQs`
   lists the identifiers of its HLRs, one per line, which the SRQ books
   show one per line, in dark green, each a link to the HLR in the
@@ -992,19 +993,23 @@ The fields:
   are the nested items of its item; the PDF numbers them 4.1., 4.2.1.,
   ...
   A step ends with the LLRs that it implements,
-  `\llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}` (magenta links to them, see
+  `@llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}` (magenta links to them, see
   "Requirements traceability"), unless a step that encloses it has
   them:
 
-      * 2. If `k_val` is NULL: \llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
-      *    1. Return `POK_ERRNO_EFAULT`.
+      * 2. If @p k_val is NULL: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
+      *    1. Return @p{POK_ERRNO_EFAULT}.
 - `@calls`: the functions the body calls, including through macros, one
-  `` - `name()` `` per line, in the order of their first call. A call
-  through a function pointer is written `` - `expression()` (indirect) ``.
-  Not `__builtin_*` functions; `None.` if there is none.
+  `- name()` per line, without backticks (the PDF sets the list in code
+  font), in the order of their first call. A call through a function
+  pointer is written `` - `expression()` (indirect) ``, and a name that
+  starts with `_` keeps its backticks (`` - `__udivdi3()` ``: Markdown
+  would read `__x__` as bold). Not `__builtin_*` functions; `None.` if
+  there is none.
 
 The design describes each statement with these phrases (code in code font,
-`x`, `v` and `f` standing for the code):
+written `@p x` or `@p{x}` in a header, see "Commands"; `x`, `v` and `f`
+standing for the code):
 - assignments: "Set `x` to `v`.", "Add `v` to `x`.", "Subtract `v` from
   `x`.", "Multiply `x` by `v`.", "Divide `x` by `v`.", "Set `x` to the
   remainder of its division by `v`.", "Set the bits `v` in `x`.", "Keep
@@ -1049,12 +1054,12 @@ Doxygen reads the text of a header, so some characters are escaped:
 - Code that contains `\"` is written as `<tt>`, where Doxygen reads
   commands: `\`, `@`, `#` and `%` are escaped with `\`, `"` is `&quot;`,
   and `<`, `>`, `&` are `&lt;`, `&gt;`, `&amp;`.
-- In a table cell, `|` is written `\|`; code with a `|` in a cell is
-  written as `<tt>` (with `\|`).
+- In the description of `@row{...}`, `|` needs no escape
+  (a cell of a Markdown table would need `\|`).
 
 Other rules:
-- A table row is one line (Markdown), so it may be longer than 80
-  columns; every other line of a header is at most 80 columns.
+- Every line of a header is at most 80 columns (`@row{...}` goes on over
+  several lines, see "Commands").
 - A header has no `/*` or `//` in it (MISRA Rule 3.1).
 - A C file has a `/** @file ... */` comment: Doxygen documents a C
   function only if its file is documented. A header has none (its types
@@ -1063,20 +1068,114 @@ Other rules:
   and the types and macros.
 - Doxygen reads every C file and header of a document's directory
   (`INPUT` in its `misc/docs/Doxyfile.<name>`).
-- In a header, the function declarations (prototypes) are hidden from
-  Doxygen between `/** \cond */` and `/** \endcond */`, one pair around
-  each run of declarations: a function is documented at its definition
-  only. Doxygen would document each declared function a second time, in
-  the header's section, and would merge the documentation of every
-  definition of a function defined more than once (one per architecture)
-  into each of them. A function that appears in a header's section
-  without being defined there, or with two `Description:` fields, is the
-  sign of a declaration that isn't hidden.
+- In a header, the function declarations (prototypes) are hidden from Doxygen
+  between `/** @prototypes */` and `/** @endprototypes */` (the aliases of
+  `\cond` and `\endcond`), one pair around each run of declarations: a function
+  is documented at its definition only. An `extern` declaration is no exception:
+  Doxygen reads declarations whether or not they have a comment. Doxygen would
+  document each declared function a second time, in the header's section, and
+  would merge the documentation of every definition of a function defined more
+  than once (one per architecture) into each of them. A function that appears in
+  a header's section without being defined there, or with two `Description:`
+  fields, is the sign of a declaration that isn't hidden. Doxygen acts on
+  `\cond` and `\endcond`, and on these commands, in any comment, a plain
+  `/* */` one too: no comment names them in its text.
 - Generated files get their headers from their templates: the syspart
   components take the directions of their arguments from `args_dir` in
   the interfaces' YAML files (`syspart/include/interfaces`). The syscall
   functions of `syscall_map_arinc.h` are `static inline` functions of a
   header: they have a plain comment.
+
+### Commands
+
+The headers are written with commands that `misc/docs/Doxyfile.common`
+defines as Doxygen aliases, each command with `@` (Doxygen accepts `@` as
+well as `\`). They replace longer forms, which Doxygen and `make
+docs-trace` still accept but which the headers no longer use:
+
+| Command | Replaces |
+|---------|----------|
+| `@p{code}` | `` `code` ``, anywhere: `@p{CONSBUFSIZE}`, `@p{cons.buf[cons.wpos]}` |
+| `@p word` | `` `word` `` for a call `f()`, a local variable, a member `a.b` or a decimal number (Doxygen's own `\p`, see below) |
+| `@table`, `@row{name, type, description}`, ..., `@endtable` | the Markdown table of `@params`, `@globals` or `@locals` (Name, Type, Description) |
+| `@params_macro`, `@row{name, @d{description}}`, ..., `@endtable` | `@params` and the Markdown table of a macro's parameters (Name, Description) |
+| `@traced_from{ID, ...}` | `<br>Traced From:` and the list of `\srqref{ID}` or `\hlrref{ID}` |
+| `@traces_to{ID, ...}` | the empty line, `Traces To:` and the list of `\llrref{ID}` |
+| `@hlrid{ID}`, `@llrid{ID}`, `@llrref{ID}` | `\hlrid{ID}`, `\llrid{ID}`, `\llrref{ID}` |
+| `@funcname name`, `@typename name`, `@macroname name` | the name in backticks (the name isn't shown) |
+| `- name()` in `@calls` | `` - `name()` `` |
+
+For example, parts of the header of `cons_intr()`:
+
+     * @globals
+     * @table
+     * @row{cons, cons_buffer_t, The ring buffer of input characters}
+     * @endtable
+     ...
+     * @hlr
+     * - @hlrid{HLRQ_CONSOLE_CONS_INTR_01}: @p cons_intr() shall move the
+     *   characters that have arrived on the main console, except NUL
+     *   characters, into the input ring buffer.
+     *   @traced_from{SRQ_JET_CONS_004}
+     *   @traces_to{LLRQ_CONSOLE_CONS_INTR_01, LLRQ_CONSOLE_CONS_INTR_02,
+     *     LLRQ_CONSOLE_CONS_INTR_03, LLRQ_CONSOLE_CONS_INTR_04}
+     ...
+     * @calls
+     * - serial_proc_data()
+
+The rules:
+- `@p{...}` is a code span, with its escapes (see above), and works
+  everywhere. `@p word` is Doxygen's own `\p`, for a call `f()` (which it
+  links), a local variable or parameter, a member (`cons.wpos`) or a
+  decimal number. It takes one word, which ends at a space and at `.`,
+  `,`, `|`, `(`, `)`, `[`, `]`, `;` and `?`; anything else right after the
+  word becomes part of it (a colon after a name: `@p c:` shows `c:` in
+  code font). Unlike a code span, it doesn't link a name to its
+  documentation. So `@p{...}` is written for a macro, a type, a constant,
+  an enumerator or a global variable (`@p{CONSBUFSIZE}`), a name directly
+  before a colon or `'s` (`@p{CONSBUFSIZE}:`), code with spaces, brackets
+  or operators (`@p{cons.buf[cons.wpos]}`), a hex number and a name that
+  starts with `_`. `@p word` follows a space or `(`, and is followed by a
+  space, the end of the line, `.`, `,`, `;`, `)` or `?` (`:` only after a
+  call or a number). A line never ends between `@p` and its word.
+  `@p{...}` gives back exactly the code span, so it takes any code,
+  string literals with `\n` and code with `@` included, except code
+  that contains `\,`, `\{` or `\}` (Doxygen unescapes them in the
+  argument of a command), `\"` (written as `<tt>`, see above) or one of
+  these commands after `\` or `@`: such code stays in backticks.
+- `@row`: the name and the type are in code font. The description is
+  everything after the second comma, commas and `|` included (no `\|`),
+  and may go on over several lines up to the closing brace, so no line of
+  a table is longer than 80 columns. It needs no braces of its own
+  (Doxygen would print them). A comma in the type is written `\,`
+  (`void (*)(int32_t\, int32_t)`), and a brace in the description that
+  isn't closed in it `\{` or `\}`. A description has at most 9 commas; a
+  row with more stops Doxygen ("Found unexpanded alias"), and `make
+  docs-trace` reports a type with unbalanced parentheses (a comma not
+  written `\,`) and a row without a description (two arguments, the
+  second not `@d{...}`). A table has no empty
+  line inside it, and no line of a description starts like a Markdown
+  block (`-`, `+`, `*`, `1.`, `#`, `>`, `|`).
+- `@params_macro` writes the field "Parameters:" of a macro header and
+  the header row of its table (Name, Description); each parameter is a
+  `@row{name, @d{description}}` and `@endtable` closes it. The
+  description is always written in `@d{...}`, with or without commas:
+  Doxygen keeps the commas inside the braces of a command in one
+  argument, so the row has two arguments, and `@d{...}` gives back its
+  text (a bare `{...}` would not group the commas and would be printed).
+  `make docs-trace` reports a row of two arguments whose second is not
+  `@d{...}` (a macro row without `@d`, or a function row without its
+  description).
+- `@traced_from` and `@traces_to` take the identifiers separated by
+  commas, over as many lines as needed (the next lines indented by two
+  more spaces; an identifier too long for the first line starts the
+  next one); each is shown and linked as `\srqref`, `\hlrref` and
+  `\llrref` show it, by its prefix (`SRQ_`, `HLRQ_`, `LLRQ_`). An HLR has
+  both, in this order; an LLR only `@traced_from`.
+- In `@calls`, the style sets each item in typewriter, unless it starts
+  with a code span: an indirect call stays `` - `p->f()` (indirect) ``,
+  with "(indirect)" in text font, and a name that starts with `_` keeps
+  its backticks.
 
 ### Code layout
 
@@ -1090,8 +1189,8 @@ one place:
   other files can't hold: the declarations of the file's `static`
   functions, and macros whose names would clash in the other files
   (`libpok/libm/k_tan.c`'s `one` and `T`).
-- A header holds extern function prototypes (between `/** \cond */` and
-  `/** \endcond */`), `extern` variable declarations, `static inline`
+- A header holds extern function prototypes (between `/** @prototypes */`
+  and `/** @endprototypes */`), `extern` variable declarations, `static inline`
   functions (with a plain comment, not a Doxygen header), typedefs and
   macros.
 - The macros and types that only one C file uses are in an existing
@@ -1126,7 +1225,7 @@ enumerators) has a comment, from which Doxygen makes the table of the
 fields (Name, Type, Description) or of the enumerators:
 
     /**
-     * @typename `delayed_event_t`
+     * @typename delayed_event_t
      *
      * @description
      * Event which should occure at a specific time point. It is in a queue
@@ -1188,22 +1287,22 @@ Every macro defined in a header has a header too, except the include
 guards:
 
     /**
-     * @macroname `ARRAY_SIZE`
+     * @macroname ARRAY_SIZE
      *
      * @description
      * Return number of elements in the array: a size_t constant expression.
      *
-     * @params
-     * | Name | Description |
-     * |------|-------------|
-     * | `arr` | The array. |
+     * @params_macro
+     * @row{arr, @d{The array.}}
+     * @endtable
      */
     #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
 - `@description` says what the macro stands for; for a function-like
   macro, what it evaluates to (or does).
-- A function-like macro has `@params`, a table of its parameters in order
-  (Name, Description).
+- A function-like macro has `@params_macro`, the table of its parameters
+  in order (Name, Description): one `@row{<name>, @d{<description>}}`
+  per parameter, then `@endtable` (see "Commands").
 - A list of related constants (error codes, bits, register fields) is a
   group: a comment with `@name`, the group's title and its description
   opens it, and `/** @} */` closes it; each constant in it has its own
@@ -1218,7 +1317,7 @@ guards:
        */
 
       /**
-       * @macroname `POK_THREAD_ERROR_BIT_SYNC`
+       * @macroname POK_THREAD_ERROR_BIT_SYNC
        *
        * @description
        * Synchronous error has been generated for thread.

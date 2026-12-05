@@ -22,6 +22,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -37,7 +43,7 @@
 #include "time_internal.h"
 
 /**
- * @funcname `mktime`
+ * @funcname mktime
  *
  * @description
  * Converts a broken-down local time to a calendar time (C standard),
@@ -45,68 +51,69 @@
  * are the only intervals of variable duration), then the seconds.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timeptr` | `struct tm *` | [in,out] The broken-down time (its fields are corrected). |
+ * @table
+ * @row{timeptr, struct tm *, [in,out] The broken-down time (its fields are
+ *   corrected).}
+ * @endtable
  *
  * @return The calendar time, or -1 before 1970 or on an overflow.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `days_in_month` | `const int[2][12]` | The number of days of each month, in normal and leap years |
- * | `t0_year` | `const int` | The year of time 0 (1970) |
- * | `timezone` | `long` | The difference between UTC and local time, in seconds |
- * | `tm0_year` | `const int` | The year of tm_year 0 (1900) |
+ * @table
+ * @row{days_in_month, const int[2][12], The number of days of each month, in
+ *   normal and leap years}
+ * @row{t0_year, const int, The year of time 0 (1970)}
+ * @row{timezone, long, The difference between UTC and local time, in seconds}
+ * @row{tm0_year, const int, The year of tm_year 0 (1900)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `actual_month` | `int` | The month, 0-11 |
- * | `actual_year` | `int` | The year |
- * | `local_timer` | `time_t` | The time, as if it were UTC |
- * | `month` | `int` | A month counted |
- * | `yday` | `int` | The days since the Epoch |
- * | `year` | `int` | A year counted |
- * | `year_is_leap` | `int` | Whether the year is a leap year |
+ * @table
+ * @row{actual_month, int, The month, 0-11}
+ * @row{actual_year, int, The year}
+ * @row{local_timer, time_t, The time, as if it were UTC}
+ * @row{month, int, A month counted}
+ * @row{yday, int, The days since the Epoch}
+ * @row{year, int, A year counted}
+ * @row{year_is_leap, int, Whether the year is a leap year}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `local_timer` to `0`.
- * 2. Set `actual_year` to `timeptr->tm_year + tm0_year`.
- * 3. Set `actual_month` to `timeptr->tm_mon`.
- * 4. Add `actual_month / 12` to `actual_year`.
- * 5. Set `actual_month` to `actual_month % 12`.
- * 6. If `actual_year` is less than `t0_year`:
- *    1. Return `-1`.
- * 7. Set `yday` to `0`.
- * 8. Set `year` to `t0_year`; then while `year` is less than `actual_year`,
- *    repeat (after each pass: increment `year`):
- *    1. Add `days_in_year(year)` to `yday`.
- *    2. If `yday` is less than `0`:
- *       1. Return `-1`.
- * 9. Call `leap_year()` with the argument `actual_year`, and store the result
- *    in `year_is_leap`.
- * 10. Set `month` to `0`; then while `month` is less than `actual_month`,
- *     repeat (after each pass: increment `month`):
- *     1. Add `days_in_month[year_is_leap][month]` to `yday`.
- * 11. Add `timeptr->tm_mday - 1` to `yday`.
- * 12. If `yday` is less than `0`:
- *     1. Return `-1`.
- * 13. Set `local_timer` to
- *     `((time_t)yday * SECS_DAY) + timeptr->tm_sec + (timeptr->tm_min * 60) +`
- *     `(timeptr->tm_hour * (60 * 60))`.
- * 14. Call `gmtime_r()` with the arguments the address of `local_timer` and
- *     `timeptr`.
- * 15. Return `local_timer + timezone`.
+ * 1. Set @p local_timer to @p 0.
+ * 2. Set @p actual_year to @p{timeptr->tm_year + tm0_year}.
+ * 3. Set @p actual_month to @p{timeptr->tm_mon}.
+ * 4. Add @p{actual_month / 12} to @p actual_year.
+ * 5. Set @p actual_month to @p{actual_month % 12}.
+ * 6. If @p actual_year is less than @p{t0_year}:
+ *    1. Return @p -1.
+ * 7. Set @p yday to @p 0.
+ * 8. Set @p year to @p t0_year; then while @p year is less than @p actual_year,
+ *    repeat (after each pass: increment @p year):
+ *    1. Add @p{days_in_year(year)} to @p yday.
+ *    2. If @p yday is less than @p 0:
+ *       1. Return @p -1.
+ * 9. Call @p leap_year() with the argument @p actual_year, and store the result
+ *    in @p year_is_leap.
+ * 10. Set @p month to @p 0; then while @p month is less than @p actual_month,
+ *     repeat (after each pass: increment @p month):
+ *     1. Add @p{days_in_month[year_is_leap][month]} to @p yday.
+ * 11. Add @p{timeptr->tm_mday - 1} to @p yday.
+ * 12. If @p yday is less than @p 0:
+ *     1. Return @p -1.
+ * 13. Set @p local_timer to @p{((time_t)yday * SECS_DAY) + timeptr->tm_sec +
+ *     (timeptr->tm_min * 60) +} @p{(timeptr->tm_hour * (60 * 60))}.
+ * 14. Call @p gmtime_r() with the arguments the address of @p local_timer and
+ *     @p timeptr.
+ * 15. Return @p{local_timer + timezone}.
  *
  * @calls
- * - `days_in_year()`
- * - `leap_year()`
- * - `gmtime_r()`
+ * - days_in_year()
+ * - leap_year()
+ * - gmtime_r()
  */
 time_t mktime(struct tm *timeptr)
 {

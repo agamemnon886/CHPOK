@@ -21,6 +21,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -48,7 +54,7 @@
 #include <arinc653/process.h>
  
 /**
- * @macroname `MAX_NUMBER_OF_BLACKBOARDS`
+ * @macroname MAX_NUMBER_OF_BLACKBOARDS
  *
  * @description
  * The maximum number of blackboards of a partition
@@ -57,7 +63,7 @@
 #define  MAX_NUMBER_OF_BLACKBOARDS      SYSTEM_LIMIT_NUMBER_OF_BLACKBOARDS 
  
 /**
- * @typename `BLACKBOARD_NAME_TYPE`
+ * @typename BLACKBOARD_NAME_TYPE
  *
  * @description
  * The name of a blackboard.
@@ -65,7 +71,7 @@
 typedef  NAME_TYPE       BLACKBOARD_NAME_TYPE; 
  
 /**
- * @typename `BLACKBOARD_ID_TYPE`
+ * @typename BLACKBOARD_ID_TYPE
  *
  * @description
  * The identifier of a blackboard.
@@ -73,7 +79,7 @@ typedef  NAME_TYPE       BLACKBOARD_NAME_TYPE;
 typedef  APEX_INTEGER    BLACKBOARD_ID_TYPE; 
  
 /**
- * @typename `EMPTY_INDICATOR_TYPE`
+ * @typename EMPTY_INDICATOR_TYPE
  *
  * @description
  * Whether a blackboard displays a message.
@@ -84,7 +90,7 @@ typedef  enum {
 } EMPTY_INDICATOR_TYPE; 
  
 /**
- * @typename `BLACKBOARD_STATUS_TYPE`
+ * @typename BLACKBOARD_STATUS_TYPE
  *
  * @description
  * The status of a blackboard (GET_BLACKBOARD_STATUS()).
@@ -104,7 +110,7 @@ typedef struct {
    WAITING_RANGE_TYPE    WAITING_PROCESSES; 
 } BLACKBOARD_STATUS_TYPE; 
  
-/** \cond */
+/** @prototypes */
 extern void CREATE_BLACKBOARD ( 
        /*in */ const BLACKBOARD_NAME_TYPE     BLACKBOARD_NAME, 
        /*in */ MESSAGE_SIZE_TYPE        MAX_MESSAGE_SIZE, 
@@ -137,7 +143,7 @@ extern void GET_BLACKBOARD_STATUS (
        /*in */ BLACKBOARD_ID_TYPE       BLACKBOARD_ID, 
        /*out*/ BLACKBOARD_STATUS_TYPE   *BLACKBOARD_STATUS, 
        /*out*/ RETURN_CODE_TYPE         *RETURN_CODE ); 
-/** \endcond */
+/** @endprototypes */
  
 #endif 
 

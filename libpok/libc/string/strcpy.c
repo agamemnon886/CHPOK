@@ -23,6 +23,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -33,16 +39,16 @@
 #include <string.h>
 
 /**
- * @funcname `strcpy`
+ * @funcname strcpy
  *
  * @description
  * Copies a string (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `char *` | [out] The destination. |
- * | `src` | `const char *` | [in] The string. |
+ * @table
+ * @row{dest, char *, [out] The destination.}
+ * @row{src, const char *, [in] The string.}
+ * @endtable
  *
  * @return dest.
  *
@@ -50,21 +56,21 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0U`.
- * 2. While `src[i]` is not equal to `'\0'`:
- *    1. Set `dest[i]` to `src[i]`.
- *    2. Increment `i`.
- * 3. Set `dest[i]` to `'\0'`.
- * 4. Return `dest`.
+ * 1. Set @p i to @p{0U}.
+ * 2. While @p{src[i]} is not equal to @p{'\0'}:
+ *    1. Set @p{dest[i]} to @p{src[i]}.
+ *    2. Increment @p i.
+ * 3. Set @p{dest[i]} to @p{'\0'}.
+ * 4. Return @p dest.
  *
  * @calls
  * None.
@@ -84,18 +90,18 @@ char *strcpy(char * dest, const char * src)
 }
 
 /**
- * @funcname `strncpy`
+ * @funcname strncpy
  *
  * @description
  * Copies a string into a buffer of n bytes, filling the rest with NUL
  * characters (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dest` | `char *` | [out] The buffer. |
- * | `src` | `const char *` | [in] The string. |
- * | `n` | `size_t` | [in] The size of the buffer. |
+ * @table
+ * @row{dest, char *, [out] The buffer.}
+ * @row{src, const char *, [in] The string.}
+ * @row{n, size_t, [in] The size of the buffer.}
+ * @endtable
  *
  * @return dest.
  *
@@ -103,23 +109,23 @@ char *strcpy(char * dest, const char * src)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0U`.
- * 2. While `i` is less than `n` and `src[i]` is not equal to `'\0'`:
- *    1. Set `dest[i]` to `src[i]`.
- *    2. Increment `i`.
- * 3. While `i` is less than `n`:
- *    1. Set `dest[i]` to `'\0'`.
- *    2. Increment `i`.
- * 4. Return `dest`.
+ * 1. Set @p i to @p{0U}.
+ * 2. While @p i is less than @p n and @p{src[i]} is not equal to @p{'\0'}:
+ *    1. Set @p{dest[i]} to @p{src[i]}.
+ *    2. Increment @p i.
+ * 3. While @p i is less than @p{n}:
+ *    1. Set @p{dest[i]} to @p{'\0'}.
+ *    2. Increment @p i.
+ * 4. Return @p dest.
  *
  * @calls
  * None.

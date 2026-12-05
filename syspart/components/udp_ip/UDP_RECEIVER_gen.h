@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef UDP_RECEIVER_GEN_H
@@ -47,7 +51,7 @@
     #include <interfaces/udp_message_handler_gen.h>
 
 /**
- * @typename `UDP_RECEIVER_state`
+ * @typename UDP_RECEIVER_state
  *
  * @description
  * The state of an instance of the UDP_RECEIVER component
@@ -57,7 +61,7 @@ typedef struct {
 }UDP_RECEIVER_state;
 
 /**
- * @typename `UDP_RECEIVER`
+ * @typename UDP_RECEIVER
  *
  * @description
  * An instance of the UDP_RECEIVER component: its state and its
@@ -86,7 +90,7 @@ typedef struct {
 } UDP_RECEIVER;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e udp_receive(
           UDP_RECEIVER *self, const char * arg1, size_t arg2);
@@ -106,7 +110,7 @@ typedef struct {
  */
 void __UDP_RECEIVER_init__(UDP_RECEIVER *self);
 void __UDP_RECEIVER_activity__(UDP_RECEIVER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

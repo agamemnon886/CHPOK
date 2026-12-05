@@ -6,6 +6,9 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks.
  */
 
 #ifndef INTERFACES_ETHERNET_PACKET_SENDER_H
@@ -41,7 +44,7 @@
     #include <net/ether.h>
 
 /**
- * @typename `ethernet_packet_sender_mac_send_fn_t`
+ * @typename ethernet_packet_sender_mac_send_fn_t
  *
  * @description
  * The function mac_send of the ethernet_packet_sender interface.
@@ -59,7 +62,7 @@ typedef ret_e (*ethernet_packet_sender_mac_send_fn_t)(
     ethertype_e arg5);
 
 /**
- * @typename `ethernet_packet_sender_flush_fn_t`
+ * @typename ethernet_packet_sender_flush_fn_t
  *
  * @description
  * The function flush of the ethernet_packet_sender interface.
@@ -69,7 +72,7 @@ typedef ret_e (*ethernet_packet_sender_flush_fn_t)(
     self_t * arg0);
 
 /**
- * @typename `ethernet_packet_sender`
+ * @typename ethernet_packet_sender
  *
  * @description
  * The operations of a port of the ethernet_packet_sender interface: those of

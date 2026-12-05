@@ -24,6 +24,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the designs of the functions are
  * None.: they are compiled only with POK_NEEDS_PROTOCOLS_DES, which no
  * configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -135,25 +140,26 @@ static const unsigned char odd_parity[256]={
 241,241,242,242,244,244,247,247,248,248,251,251,253,253,254,254};
 
 /**
- * @funcname `DES_set_odd_parity`
+ * @funcname DES_set_odd_parity
  *
  * @description
  * Sets the parity bit of each byte of a key to odd parity.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `key` | `DES_cblock *` | [in,out] The key. |
+ * @table
+ * @row{key, DES_cblock *, [in,out] The key.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `odd_parity` | `const unsigned char[256]` | The byte of each value with odd parity |
+ * @table
+ * @row{odd_parity, const unsigned char[256], The byte of each value with odd
+ *   parity}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `unsigned int` | The index of a byte |
+ * @table
+ * @row{i, unsigned int, The index of a byte}
+ * @endtable
  *
  * @hlr
  *
@@ -174,27 +180,28 @@ void DES_set_odd_parity(DES_cblock *key)
 	}
 
 /**
- * @funcname `DES_check_key_parity`
+ * @funcname DES_check_key_parity
  *
  * @description
  * Tells whether each byte of a key has odd parity.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `key` | `const_DES_cblock *` | [in] The key. |
+ * @table
+ * @row{key, const_DES_cblock *, [in] The key.}
+ * @endtable
  *
  * @return 1 if it has, 0 otherwise.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `odd_parity` | `const unsigned char[256]` | The byte of each value with odd parity |
+ * @table
+ * @row{odd_parity, const unsigned char[256], The byte of each value with odd
+ *   parity}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `unsigned int` | The index of a byte |
+ * @table
+ * @row{i, unsigned int, The index of a byte}
+ * @endtable
  *
  * @hlr
  *
@@ -248,27 +255,27 @@ static const DES_cblock weak_keys[NUM_WEAK_KEY]={
 	{0xFE,0xE0,0xFE,0xE0,0xFE,0xF1,0xFE,0xF1}};
 
 /**
- * @funcname `DES_is_weak_key`
+ * @funcname DES_is_weak_key
  *
  * @description
  * Tells whether a key is one of the weak or semi-weak keys.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `key` | `const_DES_cblock *` | [in] The key. |
+ * @table
+ * @row{key, const_DES_cblock *, [in] The key.}
+ * @endtable
  *
  * @return 1 if it is, 0 otherwise.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `weak_keys` | `const DES_cblock[16]` | The weak and semi-weak DES keys |
+ * @table
+ * @row{weak_keys, const DES_cblock[16], The weak and semi-weak DES keys}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int` | The index of a weak key |
+ * @table
+ * @row{i, int, The index of a weak key}
+ * @endtable
  *
  * @hlr
  *
@@ -278,7 +285,7 @@ static const DES_cblock weak_keys[NUM_WEAK_KEY]={
  * None.
  *
  * @calls
- * - `memcmp()`
+ * - memcmp()
  */
 int DES_is_weak_key(const_DES_cblock *key)
 	{
@@ -450,23 +457,23 @@ static const DES_LONG des_skb[8][64]={
 	}};
 
 /**
- * @funcname `DES_set_key`
+ * @funcname DES_set_key
  *
  * @description
  * Makes the key schedule of a key, checked if DES_check_key is set.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `key` | `const_DES_cblock *` | [in] The key. |
- * | `schedule` | `DES_key_schedule *` | [out] Where the schedule is stored. |
+ * @table
+ * @row{key, const_DES_cblock *, [in] The key.}
+ * @row{schedule, DES_key_schedule *, [out] Where the schedule is stored.}
+ * @endtable
  *
  * @return 0, or the error of DES_set_key_checked().
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `_shadow_DES_check_key` | `int` | Whether keys are checked (DES_check_key) |
+ * @table
+ * @row{_shadow_DES_check_key, int, Whether keys are checked (DES_check_key)}
+ * @endtable
  *
  * @locals
  * None.
@@ -479,8 +486,8 @@ static const DES_LONG des_skb[8][64]={
  * None.
  *
  * @calls
- * - `DES_set_key_checked()`
- * - `DES_set_key_unchecked()`
+ * - DES_set_key_checked()
+ * - DES_set_key_unchecked()
  */
 int DES_set_key(const_DES_cblock *key, DES_key_schedule *schedule)
 	{
@@ -496,16 +503,16 @@ int DES_set_key(const_DES_cblock *key, DES_key_schedule *schedule)
 	}
 
 /**
- * @funcname `DES_set_key_checked`
+ * @funcname DES_set_key_checked
  *
  * @description
  * Makes the key schedule of a key after checking it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `key` | `const_DES_cblock *` | [in] The key. |
- * | `schedule` | `DES_key_schedule *` | [out] Where the schedule is stored. |
+ * @table
+ * @row{key, const_DES_cblock *, [in] The key.}
+ * @row{schedule, DES_key_schedule *, [out] Where the schedule is stored.}
+ * @endtable
  *
  * @return 0 if the key parity is odd (correct), -1 for a key parity error, -2
  *         for an illegal weak key.
@@ -524,9 +531,9 @@ int DES_set_key(const_DES_cblock *key, DES_key_schedule *schedule)
  * None.
  *
  * @calls
- * - `DES_check_key_parity()`
- * - `DES_is_weak_key()`
- * - `DES_set_key_unchecked()`
+ * - DES_check_key_parity()
+ * - DES_is_weak_key()
+ * - DES_set_key_unchecked()
  */
 int DES_set_key_checked(const_DES_cblock *key, DES_key_schedule *schedule)
 	{
@@ -539,34 +546,35 @@ int DES_set_key_checked(const_DES_cblock *key, DES_key_schedule *schedule)
 	}
 
 /**
- * @funcname `DES_set_key_unchecked`
+ * @funcname DES_set_key_unchecked
  *
  * @description
  * Makes the key schedule of a key (16 round keys), without checks.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `key` | `const_DES_cblock *` | [in] The key. |
- * | `schedule` | `DES_key_schedule *` | [out] Where the schedule is stored. |
+ * @table
+ * @row{key, const_DES_cblock *, [in] The key.}
+ * @row{schedule, DES_key_schedule *, [out] Where the schedule is stored.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `des_skb` | `const unsigned long[8][64]` | The tables of the key schedule |
+ * @table
+ * @row{des_skb, const unsigned long[8][64], The tables of the key schedule}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `unsigned long` | The first half of the key |
- * | `d` | `unsigned long` | Its second half |
- * | `i` | `int` | The round |
- * | `in` | `const unsigned char *` | The key, as bytes |
- * | `k` | `unsigned long *` | The schedule, as words |
- * | `s` | `unsigned long` | A temporary |
- * | `shifts2` | `static int[16]` | Whether a round shifts the key halves by 2 (else by 1) |
- * | `t` | `unsigned long` | A temporary |
- * | `t2` | `unsigned long` | A temporary |
+ * @table
+ * @row{c, unsigned long, The first half of the key}
+ * @row{d, unsigned long, Its second half}
+ * @row{i, int, The round}
+ * @row{in, const unsigned char *, The key, as bytes}
+ * @row{k, unsigned long *, The schedule, as words}
+ * @row{s, unsigned long, A temporary}
+ * @row{shifts2, static int[16], Whether a round shifts the key halves by 2
+ *   (else by 1)}
+ * @row{t, unsigned long, A temporary}
+ * @row{t2, unsigned long, A temporary}
+ * @endtable
  *
  * @hlr
  *
@@ -643,16 +651,16 @@ void DES_set_key_unchecked(const_DES_cblock *key, DES_key_schedule *schedule)
 	}
 
 /**
- * @funcname `DES_key_sched`
+ * @funcname DES_key_sched
  *
  * @description
  * Makes the key schedule of a key (the old name of DES_set_key()).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `key` | `const_DES_cblock *` | [in] The key. |
- * | `schedule` | `DES_key_schedule *` | [out] Where the schedule is stored. |
+ * @table
+ * @row{key, const_DES_cblock *, [in] The key.}
+ * @row{schedule, DES_key_schedule *, [out] Where the schedule is stored.}
+ * @endtable
  *
  * @return The result of DES_set_key().
  *
@@ -670,7 +678,7 @@ void DES_set_key_unchecked(const_DES_cblock *key, DES_key_schedule *schedule)
  * None.
  *
  * @calls
- * - `DES_set_key()`
+ * - DES_set_key()
  */
 int DES_key_sched(const_DES_cblock *key, DES_key_schedule *schedule)
 	{

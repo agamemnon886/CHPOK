@@ -36,6 +36,11 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -52,17 +57,17 @@
 #include <libc.h>
 
 /**
- * @funcname `compare`
+ * @funcname compare
  *
  * @description
  * Compares two strings, up to a number of characters.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The first string. |
- * | `s2` | `const char *` | [in] The second string. |
- * | `size` | `size_t` | [in] The maximum number of characters. |
+ * @table
+ * @row{s1, const char *, [in] The first string.}
+ * @row{s2, const char *, [in] The second string.}
+ * @row{size, size_t, [in] The maximum number of characters.}
+ * @endtable
  *
  * @return 0 if they are equal, -1 if s1 comes first, 1 otherwise.
  *
@@ -70,81 +75,69 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `done` | `bool` | Whether the comparison is over |
- * | `i` | `size_t` | The index of the character |
- * | `result` | `int` | The result |
+ * @table
+ * @row{done, bool, Whether the comparison is over}
+ * @row{i, size_t, The index of the character}
+ * @row{result, int, The result}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_STRCMP_COMPARE_01}: If the strings `s1` and `s2` have the same
- *   characters up to their end or up to `size` characters, `compare()` shall
- *   return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_COMPARE_03}
- * - \hlrid{HLRQ_STRCMP_COMPARE_02}: If, at the first of the first `size`
- *   characters at which `s1` and `s2` differ, the character of `s1` is less,
- *   `compare()` shall return -1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_COMPARE_01}
- * - \hlrid{HLRQ_STRCMP_COMPARE_03}: If, at the first of the first `size`
- *   characters at which `s1` and `s2` differ, the character of `s1` is greater,
- *   `compare()` shall return 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_COMPARE_02}
+ * - @hlrid{HLRQ_STRCMP_COMPARE_01}: If the strings @p s1 and @p s2 have the
+ *   same characters up to their end or up to @p size characters, @p compare()
+ *   shall return 0.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_COMPARE_03}
+ * - @hlrid{HLRQ_STRCMP_COMPARE_02}: If, at the first of the first @p size
+ *   characters at which @p s1 and @p s2 differ, the character of @p s1 is less,
+ *   @p compare() shall return -1.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_COMPARE_01}
+ * - @hlrid{HLRQ_STRCMP_COMPARE_03}: If, at the first of the first @p size
+ *   characters at which @p s1 and @p s2 differ, the character of @p s1 is
+ *   greater, @p compare() shall return 1.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_COMPARE_02}
  *
  * @llr
- * - \llrid{LLRQ_STRCMP_COMPARE_01}: If, at the first index less than `size` at
- *   which the characters of `s1` and `s2` differ or are both `'\0'`, they
- *   differ and the one of `s1` is less, `compare()` shall return -1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRCMP_COMPARE_02}
- * - \llrid{LLRQ_STRCMP_COMPARE_02}: If, at the first index less than `size` at
- *   which the characters of `s1` and `s2` differ or are both `'\0'`, they
- *   differ and the one of `s1` is greater, `compare()` shall return 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRCMP_COMPARE_03}
- * - \llrid{LLRQ_STRCMP_COMPARE_03}: If, at the first index less than `size` at
- *   which the characters of `s1` and `s2` differ or are both `'\0'`, they are
- *   both `'\0'`, or there is no such index less than `size`, `compare()` shall
- *   return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRCMP_COMPARE_01}
+ * - @llrid{LLRQ_STRCMP_COMPARE_01}: If, at the first index less than @p size at
+ *   which the characters of @p s1 and @p s2 differ or are both @p{'\0'}, they
+ *   differ and the one of @p s1 is less, @p compare() shall return -1.
+ *   @traced_from{HLRQ_STRCMP_COMPARE_02}
+ * - @llrid{LLRQ_STRCMP_COMPARE_02}: If, at the first index less than @p size at
+ *   which the characters of @p s1 and @p s2 differ or are both @p{'\0'}, they
+ *   differ and the one of @p s1 is greater, @p compare() shall return 1.
+ *   @traced_from{HLRQ_STRCMP_COMPARE_03}
+ * - @llrid{LLRQ_STRCMP_COMPARE_03}: If, at the first index less than @p size at
+ *   which the characters of @p s1 and @p s2 differ or are both @p{'\0'}, they
+ *   are both @p{'\0'}, or there is no such index less than @p size,
+ *   @p compare() shall return 0.
+ *   @traced_from{HLRQ_STRCMP_COMPARE_01}
  *
  * @design
- * 1. Set `i` to `0U`. \llrref{LLRQ_STRCMP_COMPARE_01},
- *    \llrref{LLRQ_STRCMP_COMPARE_02}, \llrref{LLRQ_STRCMP_COMPARE_03}
- * 2. Set `result` to `0`. \llrref{LLRQ_STRCMP_COMPARE_01},
- *    \llrref{LLRQ_STRCMP_COMPARE_02}, \llrref{LLRQ_STRCMP_COMPARE_03}
- * 3. Set `done` to `false`. \llrref{LLRQ_STRCMP_COMPARE_01},
- *    \llrref{LLRQ_STRCMP_COMPARE_02}, \llrref{LLRQ_STRCMP_COMPARE_03}
- * 4. While `done` is false and `i` is less than `size`:
- *    \llrref{LLRQ_STRCMP_COMPARE_01}, \llrref{LLRQ_STRCMP_COMPARE_02},
- *    \llrref{LLRQ_STRCMP_COMPARE_03}
- *    1. If `s1[i]` is equal to `'\0'` and `s2[i]` is equal to `'\0'`:
- *       \llrref{LLRQ_STRCMP_COMPARE_03}
- *       1. Set `done` to `true`.
- *    2. Otherwise, if `s1[i]` is less than `s2[i]`:
- *       \llrref{LLRQ_STRCMP_COMPARE_01}
- *       1. Set `result` to `-1`.
- *       2. Set `done` to `true`.
- *    3. Otherwise, if `s1[i]` is greater than `s2[i]`:
- *       \llrref{LLRQ_STRCMP_COMPARE_02}
- *       1. Set `result` to `1`.
- *       2. Set `done` to `true`.
+ * 1. Set @p i to @p{0U}. @llrref{LLRQ_STRCMP_COMPARE_01},
+ *    @llrref{LLRQ_STRCMP_COMPARE_02}, @llrref{LLRQ_STRCMP_COMPARE_03}
+ * 2. Set @p result to @p 0. @llrref{LLRQ_STRCMP_COMPARE_01},
+ *    @llrref{LLRQ_STRCMP_COMPARE_02}, @llrref{LLRQ_STRCMP_COMPARE_03}
+ * 3. Set @p done to @p false. @llrref{LLRQ_STRCMP_COMPARE_01},
+ *    @llrref{LLRQ_STRCMP_COMPARE_02}, @llrref{LLRQ_STRCMP_COMPARE_03}
+ * 4. While @p done is false and @p i is less than @p{size}:
+ *    @llrref{LLRQ_STRCMP_COMPARE_01}, @llrref{LLRQ_STRCMP_COMPARE_02},
+ *    @llrref{LLRQ_STRCMP_COMPARE_03}
+ *    1. If @p{s1[i]} is equal to @p{'\0'} and @p{s2[i]} is equal to @p{'\0'}:
+ *       @llrref{LLRQ_STRCMP_COMPARE_03}
+ *       1. Set @p done to @p true.
+ *    2. Otherwise, if @p{s1[i]} is less than @p{s2[i]}:
+ *       @llrref{LLRQ_STRCMP_COMPARE_01}
+ *       1. Set @p result to @p -1.
+ *       2. Set @p done to @p true.
+ *    3. Otherwise, if @p{s1[i]} is greater than @p{s2[i]}:
+ *       @llrref{LLRQ_STRCMP_COMPARE_02}
+ *       1. Set @p result to @p 1.
+ *       2. Set @p done to @p true.
  *    4. Otherwise:
- *       1. Increment `i`.
- * 5. Return `result`. \llrref{LLRQ_STRCMP_COMPARE_01},
- *    \llrref{LLRQ_STRCMP_COMPARE_02}, \llrref{LLRQ_STRCMP_COMPARE_03}
+ *       1. Increment @p i.
+ * 5. Return @p result. @llrref{LLRQ_STRCMP_COMPARE_01},
+ *    @llrref{LLRQ_STRCMP_COMPARE_02}, @llrref{LLRQ_STRCMP_COMPARE_03}
  *
  * @calls
  * None.
@@ -180,16 +173,16 @@ static int compare(const char *s1, const char *s2, size_t size)
 }
 
 /**
- * @funcname `strcmp`
+ * @funcname strcmp
  *
  * @description
  * Compares two strings (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The first string. |
- * | `s2` | `const char *` | [in] The second string. |
+ * @table
+ * @row{s1, const char *, [in] The first string.}
+ * @row{s2, const char *, [in] The second string.}
+ * @endtable
  *
  * @return 0 if they are equal, -1 if s1 comes first, 1 otherwise.
  *
@@ -200,42 +193,33 @@ static int compare(const char *s1, const char *s2, size_t size)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_STRCMP_STRCMP_01}: If the strings `s1` and `s2` have the same
- *   characters up to their end, `strcmp()` shall return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_STRCMP_01}
- * - \hlrid{HLRQ_STRCMP_STRCMP_02}: If, at the first character at which `s1` and
- *   `s2` differ, the character of `s1` is less, `strcmp()` shall return -1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_STRCMP_01}
- * - \hlrid{HLRQ_STRCMP_STRCMP_03}: If, at the first character at which `s1` and
- *   `s2` differ, the character of `s1` is greater, `strcmp()` shall return 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_STRCMP_01}
+ * - @hlrid{HLRQ_STRCMP_STRCMP_01}: If the strings @p s1 and @p s2 have the same
+ *   characters up to their end, @p strcmp() shall return 0.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_STRCMP_01}
+ * - @hlrid{HLRQ_STRCMP_STRCMP_02}: If, at the first character at which @p s1
+ *   and @p s2 differ, the character of @p s1 is less, @p strcmp() shall return
+ *   -1.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_STRCMP_01}
+ * - @hlrid{HLRQ_STRCMP_STRCMP_03}: If, at the first character at which @p s1
+ *   and @p s2 differ, the character of @p s1 is greater, @p strcmp() shall
+ *   return 1.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_STRCMP_01}
  *
  * @llr
- * - \llrid{LLRQ_STRCMP_STRCMP_01}: `strcmp()` shall return the result of
- *   `compare()` with the size `SIZE_MAX`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRCMP_STRCMP_01}
- *   - \hlrref{HLRQ_STRCMP_STRCMP_02}
- *   - \hlrref{HLRQ_STRCMP_STRCMP_03}
+ * - @llrid{LLRQ_STRCMP_STRCMP_01}: @p strcmp() shall return the result of
+ *   @p compare() with the size @p SIZE_MAX.
+ *   @traced_from{HLRQ_STRCMP_STRCMP_01, HLRQ_STRCMP_STRCMP_02,
+ *     HLRQ_STRCMP_STRCMP_03}
  *
  * @design
- * 1. Call `compare()` with the arguments `s1`, `s2` and `SIZE_MAX`, and return
- *    its result. \llrref{LLRQ_STRCMP_STRCMP_01}
+ * 1. Call @p compare() with the arguments @p s1, @p s2 and @p SIZE_MAX, and
+ *    return its result. @llrref{LLRQ_STRCMP_STRCMP_01}
  *
  * @calls
- * - `compare()`
+ * - compare()
  */
 /*
  * MISRA C:2025 Dir 1.2 deviation: __attribute__((weak)) is a GNU extension;
@@ -249,17 +233,17 @@ int strcmp (const char *s1,
 }
 
 /**
- * @funcname `strncmp`
+ * @funcname strncmp
  *
  * @description
  * Compares two strings, up to a number of characters (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s1` | `const char *` | [in] The first string. |
- * | `s2` | `const char *` | [in] The second string. |
- * | `size` | `size_t` | [in] The maximum number of characters. |
+ * @table
+ * @row{s1, const char *, [in] The first string.}
+ * @row{s2, const char *, [in] The second string.}
+ * @row{size, size_t, [in] The maximum number of characters.}
+ * @endtable
  *
  * @return 0 if they are equal, -1 if s1 comes first, 1 otherwise.
  *
@@ -270,45 +254,34 @@ int strcmp (const char *s1,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_STRCMP_STRNCMP_01}: If the strings `s1` and `s2` have the same
- *   characters up to their end or up to `size` characters, `strncmp()` shall
- *   return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_STRNCMP_01}
- * - \hlrid{HLRQ_STRCMP_STRNCMP_02}: If, at the first of the first `size`
- *   characters at which `s1` and `s2` differ, the character of `s1` is less,
- *   `strncmp()` shall return -1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_STRNCMP_01}
- * - \hlrid{HLRQ_STRCMP_STRNCMP_03}: If, at the first of the first `size`
- *   characters at which `s1` and `s2` differ, the character of `s1` is greater,
- *   `strncmp()` shall return 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_LIB_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STRCMP_STRNCMP_01}
+ * - @hlrid{HLRQ_STRCMP_STRNCMP_01}: If the strings @p s1 and @p s2 have the
+ *   same characters up to their end or up to @p size characters, @p strncmp()
+ *   shall return 0.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_STRNCMP_01}
+ * - @hlrid{HLRQ_STRCMP_STRNCMP_02}: If, at the first of the first @p size
+ *   characters at which @p s1 and @p s2 differ, the character of @p s1 is less,
+ *   @p strncmp() shall return -1.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_STRNCMP_01}
+ * - @hlrid{HLRQ_STRCMP_STRNCMP_03}: If, at the first of the first @p size
+ *   characters at which @p s1 and @p s2 differ, the character of @p s1 is
+ *   greater, @p strncmp() shall return 1.
+ *   @traced_from{SRQ_JET_LIB_001}
+ *   @traces_to{LLRQ_STRCMP_STRNCMP_01}
  *
  * @llr
- * - \llrid{LLRQ_STRCMP_STRNCMP_01}: `strncmp()` shall return the result of
- *   `compare()` with `size`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STRCMP_STRNCMP_01}
- *   - \hlrref{HLRQ_STRCMP_STRNCMP_02}
- *   - \hlrref{HLRQ_STRCMP_STRNCMP_03}
+ * - @llrid{LLRQ_STRCMP_STRNCMP_01}: @p strncmp() shall return the result of
+ *   @p compare() with @p size.
+ *   @traced_from{HLRQ_STRCMP_STRNCMP_01, HLRQ_STRCMP_STRNCMP_02,
+ *     HLRQ_STRCMP_STRNCMP_03}
  *
  * @design
- * 1. Call `compare()` with the arguments `s1`, `s2` and `size`, and return its
- *    result. \llrref{LLRQ_STRCMP_STRNCMP_01}
+ * 1. Call @p compare() with the arguments @p s1, @p s2 and @p size, and return
+ *    its result. @llrref{LLRQ_STRCMP_STRNCMP_01}
  *
  * @calls
- * - `compare()`
+ * - compare()
  */
 __attribute__ ((weak))
 int strncmp (const char *s1,

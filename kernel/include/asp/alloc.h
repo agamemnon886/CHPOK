@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the declaration of __pok_end of
  * kernel/arch/x86_64/alloc.c and kernel/arch/arm64/alloc.c (the same on both)
  * is moved here.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef JET_ASP_ALLOC_H
@@ -44,7 +48,7 @@
  * Note: Failure to allocate memory is treated as error
  * (that is function never returns NULL).
  */
-/** \cond */
+/** @prototypes */
 void* ja_mem_alloc_aligned(size_t size, uint32_t alignment);
 
 /* 
@@ -52,7 +56,7 @@ void* ja_mem_alloc_aligned(size_t size, uint32_t alignment);
  * requested size.
  */
 uint32_t ja_mem_get_alignment(size_t size);
-/** \endcond */
+/** @endprototypes */
 
 /* The end of the kernel image (a symbol of the linker script). */
 extern char __pok_end[];

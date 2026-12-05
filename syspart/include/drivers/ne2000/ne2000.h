@@ -19,6 +19,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef POK_DRIVERS_NE2000_NE2000_NETWORK_H
@@ -26,8 +30,8 @@
 
 #include <net/network.h>
 
-/** \cond */
+/** @prototypes */
 void ne2000_net_init();
-/** \endcond */
+/** @endprototypes */
 
 #endif

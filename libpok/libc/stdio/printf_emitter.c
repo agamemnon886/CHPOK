@@ -40,6 +40,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -65,16 +71,16 @@
  */
 
 /**
- * @funcname `emit`
+ * @funcname emit
  *
  * @description
  * Emits one character with an emitter's output function.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `e` | `const emitter_t *` | [in] The emitter. |
- * | `c` | `char` | [in] The character. |
+ * @table
+ * @row{e, const emitter_t *, [in] The emitter.}
+ * @row{c, char, [in] The character.}
+ * @endtable
  *
  * @globals
  * None.
@@ -87,11 +93,11 @@
  * @llr
  *
  * @design
- * 1. Call the function `e->emit_character` with the arguments `c` and
- *    `e->private_data`.
+ * 1. Call the function @p{e->emit_character} with the arguments @p c and
+ *    @p{e->private_data}.
  *
  * @calls
- * - `e->emit_character()` (indirect)
+ * - @p{e->emit_character()} (indirect)
  */
 static void emit(const emitter_t *e, char c)
 {
@@ -99,66 +105,66 @@ static void emit(const emitter_t *e, char c)
 }
 
 /**
- * @funcname `print_num`
+ * @funcname print_num
  *
  * @description
  * Emits a number in a base, with its sign and the padding of the field width
  * (zeros after the sign, or spaces before it).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `e` | `const emitter_t *` | [in] The emitter. |
- * | `value` | `uint64_t` | [in] The magnitude. |
- * | `base` | `uint32_t` | [in] The base (10 or 16). |
- * | `pad` | `int32_t` | [in] The field width. |
- * | `neg` | `bool` | [in] Whether a minus sign comes first. |
- * | `pad_with_zero` | `bool` | [in] Whether to pad with zeros. |
+ * @table
+ * @row{e, const emitter_t *, [in] The emitter.}
+ * @row{value, uint64_t, [in] The magnitude.}
+ * @row{base, uint32_t, [in] The base (10 or 16).}
+ * @row{pad, int32_t, [in] The field width.}
+ * @row{neg, bool, [in] Whether a minus sign comes first.}
+ * @row{pad_with_zero, bool, [in] Whether to pad with zeros.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `digit_str` | `char[32]` | The digits, least significant first |
- * | `digits` | `static const char[17]` | The digit characters |
- * | `rest` | `uint64_t` | The part not converted yet |
- * | `size` | `int32_t` | The number of digits |
- * | `width` | `int32_t` | The width left for the digits |
+ * @table
+ * @row{digit_str, char[32], The digits, least significant first}
+ * @row{digits, static const char[17], The digit characters}
+ * @row{rest, uint64_t, The part not converted yet}
+ * @row{size, int32_t, The number of digits}
+ * @row{width, int32_t, The width left for the digits}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `size` to `0`.
- * 2. Set `width` to `pad`.
- * 3. Set `rest` to `value`.
- * 4. Repeat the following while `rest` is not equal to `0U` (at least once):
- *    1. Set `digit_str[size]` to `digits[rest % base]`.
- *    2. Divide `rest` by `base`.
- *    3. Increment `size`.
- * 5. If `neg` is true:
- *    1. Decrement `width`.
- * 6. If `pad_with_zero` is true:
- *    1. If `neg` is true:
- *       1. Call `emit()` with the arguments `e` and `'-'`.
- *    2. While `size` is less than `width`:
- *       1. Call `emit()` with the arguments `e` and `'0'`.
- *       2. Decrement `width`.
+ * 1. Set @p size to @p 0.
+ * 2. Set @p width to @p pad.
+ * 3. Set @p rest to @p value.
+ * 4. Repeat the following while @p rest is not equal to @p{0U} (at least once):
+ *    1. Set @p{digit_str[size]} to @p{digits[rest % base]}.
+ *    2. Divide @p rest by @p base.
+ *    3. Increment @p size.
+ * 5. If @p neg is true:
+ *    1. Decrement @p width.
+ * 6. If @p pad_with_zero is true:
+ *    1. If @p neg is true:
+ *       1. Call @p emit() with the arguments @p e and @p{'-'}.
+ *    2. While @p size is less than @p{width}:
+ *       1. Call @p emit() with the arguments @p e and @p{'0'}.
+ *       2. Decrement @p width.
  * 7. Otherwise:
- *    1. While `size` is less than `width`:
- *       1. Call `emit()` with the arguments `e` and `' '`.
- *       2. Decrement `width`.
- *    2. If `neg` is true:
- *       1. Call `emit()` with the arguments `e` and `'-'`.
- * 8. While `size` is greater than `0`:
- *    1. Decrement `size`.
- *    2. Call `emit()` with the arguments `e` and `digit_str[size]`.
+ *    1. While @p size is less than @p{width}:
+ *       1. Call @p emit() with the arguments @p e and @p{' '}.
+ *       2. Decrement @p width.
+ *    2. If @p neg is true:
+ *       1. Call @p emit() with the arguments @p e and @p{'-'}.
+ * 8. While @p size is greater than @p 0:
+ *    1. Decrement @p size.
+ *    2. Call @p emit() with the arguments @p e and @p{digit_str[size]}.
  *
  * @calls
- * - `emit()`
+ * - emit()
  */
 static void print_num(const emitter_t *e,
                       uint64_t value,
@@ -209,52 +215,52 @@ static void print_num(const emitter_t *e,
 }
 
 /**
- * @funcname `print_string`
+ * @funcname print_string
  *
  * @description
  * Emits a string ("(null)" for NULL), right-aligned in the field width, cut to
  * the precision if one is given.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `e` | `const emitter_t *` | [in] The emitter. |
- * | `str` | `const char *` | [in] The string, or NULL. |
- * | `spec` | `const format_spec_t *` | [in] The conversion: width and precision. |
+ * @table
+ * @row{e, const emitter_t *, [in] The emitter.}
+ * @row{str, const char *, [in] The string, or NULL.}
+ * @row{spec, const format_spec_t *, [in] The conversion: width and precision.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the character |
- * | `len` | `size_t` | The number of characters emitted |
- * | `s` | `const char *` | The string, or "(null)" |
- * | `width` | `size_t` | The field width |
+ * @table
+ * @row{i, size_t, The index of the character}
+ * @row{len, size_t, The number of characters emitted}
+ * @row{s, const char *, The string, or "(null)"}
+ * @row{width, size_t, The field width}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `s` to `str` if `str` is not NULL, otherwise `"(null)"`.
- * 2. Call `strlen()` with the argument `s`, and store the result in `len`.
- * 3. Set `width` to `(size_t) spec->pad` if `spec->pad` is greater than `0`,
- *    otherwise `0U`.
- * 4. If `spec->precision` is greater than `0` and `(size_t) spec->precision` is
- *    less than `len`:
- *    1. Set `len` to `(size_t) spec->precision`.
- * 5. While `width` is greater than `len`:
- *    1. Call `emit()` with the arguments `e` and `' '`.
- *    2. Decrement `width`.
- * 6. Set `i` to `0U`; then while `i` is less than `len`, repeat (after each
- *    pass: increment `i`):
- *    1. Call `emit()` with the arguments `e` and `s[i]`.
+ * 1. Set @p s to @p str if @p str is not NULL, otherwise @p{"(null)"}.
+ * 2. Call @p strlen() with the argument @p s, and store the result in @p len.
+ * 3. Set @p width to @p{(size_t) spec->pad} if @p{spec->pad} is greater than
+ *    @p 0, otherwise @p{0U}.
+ * 4. If @p{spec->precision} is greater than @p 0 and
+ *    @p{(size_t) spec->precision} is less than @p{len}:
+ *    1. Set @p len to @p{(size_t) spec->precision}.
+ * 5. While @p width is greater than @p{len}:
+ *    1. Call @p emit() with the arguments @p e and @p{' '}.
+ *    2. Decrement @p width.
+ * 6. Set @p i to @p{0U}; then while @p i is less than @p len, repeat (after
+ *    each pass: increment @p i):
+ *    1. Call @p emit() with the arguments @p e and @p{s[i]}.
  *
  * @calls
- * - `strlen()`
- * - `emit()`
+ * - strlen()
+ * - emit()
  */
 static void print_string(const emitter_t *e, const char *str,
                          const format_spec_t *spec)
@@ -277,17 +283,17 @@ static void print_string(const emitter_t *e, const char *str,
 }
 
 /**
- * @funcname `get_unsigned`
+ * @funcname get_unsigned
  *
  * @description
  * Reads the next variable argument as an unsigned number of the length given by
  * the specification.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `spec` | `const format_spec_t *` | [in] The conversion: its length. |
- * | `parg` | `va_list *` | [in,out] The variable arguments. |
+ * @table
+ * @row{spec, const format_spec_t *, [in] The conversion: its length.}
+ * @row{parg, va_list *, [in,out] The variable arguments.}
+ * @endtable
  *
  * @return The argument.
  *
@@ -295,22 +301,22 @@ static void print_string(const emitter_t *e, const char *str,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `uint64_t` | The argument |
+ * @table
+ * @row{value, uint64_t, The argument}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `spec->length` is equal to `2U`:
- *    1. Set `value` to `va_arg(*parg, unsigned long long)`.
- * 2. Otherwise, if `spec->length` is equal to `1U`:
- *    1. Set `value` to `va_arg(*parg, unsigned long)`.
+ * 1. If @p{spec->length} is equal to @p{2U}:
+ *    1. Set @p value to @p{va_arg(*parg, unsigned long long)}.
+ * 2. Otherwise, if @p{spec->length} is equal to @p{1U}:
+ *    1. Set @p value to @p{va_arg(*parg, unsigned long)}.
  * 3. Otherwise:
- *    1. Set `value` to `va_arg(*parg, unsigned int)`.
- * 4. Return `value`.
+ *    1. Set @p value to @p{va_arg(*parg, unsigned int)}.
+ * 4. Return @p value.
  *
  * @calls
  * None.
@@ -330,17 +336,17 @@ static uint64_t get_unsigned(const format_spec_t *spec, va_list *parg)
 }
 
 /**
- * @funcname `get_signed`
+ * @funcname get_signed
  *
  * @description
  * Reads the next variable argument as a signed number of the length given by
  * the specification.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `spec` | `const format_spec_t *` | [in] The conversion: its length. |
- * | `parg` | `va_list *` | [in,out] The variable arguments. |
+ * @table
+ * @row{spec, const format_spec_t *, [in] The conversion: its length.}
+ * @row{parg, va_list *, [in,out] The variable arguments.}
+ * @endtable
  *
  * @return The argument.
  *
@@ -348,22 +354,22 @@ static uint64_t get_unsigned(const format_spec_t *spec, va_list *parg)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `value` | `int64_t` | The argument |
+ * @table
+ * @row{value, int64_t, The argument}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `spec->length` is equal to `2U`:
- *    1. Set `value` to `va_arg(*parg, long long)`.
- * 2. Otherwise, if `spec->length` is equal to `1U`:
- *    1. Set `value` to `va_arg(*parg, long)`.
+ * 1. If @p{spec->length} is equal to @p{2U}:
+ *    1. Set @p value to @p{va_arg(*parg, long long)}.
+ * 2. Otherwise, if @p{spec->length} is equal to @p{1U}:
+ *    1. Set @p value to @p{va_arg(*parg, long)}.
  * 3. Otherwise:
- *    1. Set `value` to `va_arg(*parg, int)`.
- * 4. Return `value`.
+ *    1. Set @p value to @p{va_arg(*parg, int)}.
+ * 4. Return @p value.
  *
  * @calls
  * None.
@@ -383,51 +389,52 @@ static int64_t get_signed(const format_spec_t *spec, va_list *parg)
 }
 
 /**
- * @funcname `print_float`
+ * @funcname print_float
  *
  * @description
  * Emits a floating number that isn't negative: its integer part, a point and
  * the digits of the precision (truncated).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `e` | `const emitter_t *` | [in] The emitter. |
- * | `value` | `long double` | [in] The magnitude. |
- * | `pad` | `int32_t` | [in] The field width. |
- * | `precision` | `int32_t` | [in] The number of digits after the point. |
- * | `neg` | `bool` | [in] Whether a minus sign comes first. |
- * | `pad_with_zero` | `bool` | [in] Whether to pad with zeros. |
+ * @table
+ * @row{e, const emitter_t *, [in] The emitter.}
+ * @row{value, long double, [in] The magnitude.}
+ * @row{pad, int32_t, [in] The field width.}
+ * @row{precision, int32_t, [in] The number of digits after the point.}
+ * @row{neg, bool, [in] Whether a minus sign comes first.}
+ * @row{pad_with_zero, bool, [in] Whether to pad with zeros.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fractional` | `long double` | The fractional part, then scaled by the precision |
- * | `i` | `int32_t` | The number of digits scaled |
- * | `int_part` | `uint64_t` | The integer part |
+ * @table
+ * @row{fractional, long double, The fractional part, then scaled by the
+ *   precision}
+ * @row{i, int32_t, The number of digits scaled}
+ * @row{int_part, uint64_t, The integer part}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `int_part` to `(uint64_t) value`.
- * 2. Set `fractional` to `value - (long double) int_part`.
- * 3. Call `print_num()` with the arguments `e`, `int_part`, `10U`,
- *    `pad - (precision + 1)`, `neg` and `pad_with_zero`.
- * 4. Call `emit()` with the arguments `e` and `'.'`.
- * 5. Set `i` to `0`; then while `i` is less than `precision`, repeat (after
- *    each pass: increment `i`):
- *    1. Multiply `fractional` by `10.0L`.
- * 6. Call `print_num()` with the arguments `e`, `(uint64_t) fractional`, `10U`,
- *    `precision`, `false` and `true`.
+ * 1. Set @p int_part to @p{(uint64_t) value}.
+ * 2. Set @p fractional to @p{value - (long double) int_part}.
+ * 3. Call @p print_num() with the arguments @p e, @p int_part, @p{10U},
+ *    @p{pad - (precision + 1)}, @p neg and @p pad_with_zero.
+ * 4. Call @p emit() with the arguments @p e and @p{'.'}.
+ * 5. Set @p i to @p 0; then while @p i is less than @p precision, repeat (after
+ *    each pass: increment @p i):
+ *    1. Multiply @p fractional by @p{10.0L}.
+ * 6. Call @p print_num() with the arguments @p e, @p{(uint64_t) fractional},
+ *    @p{10U}, @p precision, @p false and @p true.
  *
  * @calls
- * - `print_num()`
- * - `emit()`
+ * - print_num()
+ * - emit()
  */
 static void print_float(const emitter_t *e,
                         long double value,
@@ -450,96 +457,97 @@ static void print_float(const emitter_t *e,
 }
 
 /**
- * @funcname `print_conversion`
+ * @funcname print_conversion
  *
  * @description
  * Emits one conversion with its specification and the next argument; an unknown
  * conversion is emitted as it is.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `e` | `const emitter_t *` | [in] The emitter. |
- * | `conversion` | `char` | [in] The conversion character. |
- * | `spec` | `const format_spec_t *` | [in] The width, precision, length and flags. |
- * | `parg` | `va_list *` | [in,out] The variable arguments. |
+ * @table
+ * @row{e, const emitter_t *, [in] The emitter.}
+ * @row{conversion, char, [in] The conversion character.}
+ * @row{spec, const format_spec_t *, [in] The width, precision, length and
+ *   flags.}
+ * @row{parg, va_list *, [in,out] The variable arguments.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `address` | `uintptr_t` | The argument of %%p |
- * | `magnitude` | `uint64_t` | Its magnitude |
- * | `precision` | `int32_t` | The precision of %%f (6 by default) |
- * | `value` | `int64_t` | The argument of %%d and %%i, or of %%f |
+ * @table
+ * @row{address, uintptr_t, The argument of %%p}
+ * @row{magnitude, uint64_t, Its magnitude}
+ * @row{precision, int32_t, The precision of %%f (6 by default)}
+ * @row{value, int64_t, The argument of %%d and %%i, or of %%f}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Depending on `conversion`:
- *    1. Case `'s'`:
- *       1. Call `print_string()` with the arguments `e`,
- *          `va_arg(*parg, const char *)` and `spec`.
+ * 1. Depending on @p{conversion}:
+ *    1. Case @p{'s'}:
+ *       1. Call @p print_string() with the arguments @p e,
+ *          @p{va_arg(*parg, const char *)} and @p spec.
  *       2. Leave the switch.
- *    2. Case `'p'`:
- *       1. Set `address` to `(uintptr_t) va_arg(*parg, void *)`.
- *       2. Call `emit()` with the arguments `e` and `'0'`.
- *       3. Call `emit()` with the arguments `e` and `'x'`.
- *       4. Call `print_num()` with the arguments `e`, `address`, `16U`,
- *          `spec->pad`, `false` and `spec->pad_with_zero`.
+ *    2. Case @p{'p'}:
+ *       1. Set @p address to @p{(uintptr_t) va_arg(*parg, void *)}.
+ *       2. Call @p emit() with the arguments @p e and @p{'0'}.
+ *       3. Call @p emit() with the arguments @p e and @p{'x'}.
+ *       4. Call @p print_num() with the arguments @p e, @p address, @p{16U},
+ *          @p{spec->pad}, @p false and @p{spec->pad_with_zero}.
  *       5. Leave the switch.
- *    3. Case `'x'`:
- *       1. Call `print_num()` with the arguments `e`,
- *          `get_unsigned(spec, parg)`, `16U`, `spec->pad`, `false` and
- *          `spec->pad_with_zero`.
+ *    3. Case @p{'x'}:
+ *       1. Call @p print_num() with the arguments @p e,
+ *          @p{get_unsigned(spec, parg)}, @p{16U}, @p{spec->pad}, @p false and
+ *          @p{spec->pad_with_zero}.
  *       2. Leave the switch.
- *    4. Case `'d'` or `'i'`:
- *       1. Call `get_signed()` with the arguments `spec` and `parg`, and store
- *          the result in `value`.
- *       2. Set `magnitude` to `(0U - (uint64_t) value)` if `value` is less than
- *          `0`, otherwise `(uint64_t) value`.
- *       3. Call `print_num()` with the arguments `e`, `magnitude`, `10U`,
- *          `spec->pad`, `value < 0` and `spec->pad_with_zero`.
+ *    4. Case @p{'d'} or @p{'i'}:
+ *       1. Call @p get_signed() with the arguments @p spec and @p parg, and
+ *          store the result in @p value.
+ *       2. Set @p magnitude to @p{(0U - (uint64_t) value)} if @p value is less
+ *          than @p 0, otherwise @p{(uint64_t) value}.
+ *       3. Call @p print_num() with the arguments @p e, @p magnitude, @p{10U},
+ *          @p{spec->pad}, @p{value < 0} and @p{spec->pad_with_zero}.
  *       4. Leave the switch.
- *    5. Case `'u'`:
- *       1. Call `print_num()` with the arguments `e`,
- *          `get_unsigned(spec, parg)`, `10U`, `spec->pad`, `false` and
- *          `spec->pad_with_zero`.
+ *    5. Case @p{'u'}:
+ *       1. Call @p print_num() with the arguments @p e,
+ *          @p{get_unsigned(spec, parg)}, @p{10U}, @p{spec->pad}, @p false and
+ *          @p{spec->pad_with_zero}.
  *       2. Leave the switch.
- *    6. Case `'f'`:
- *       1. Set `precision` to `6` if `spec->precision` is equal to `0`,
- *          otherwise `spec->precision`.
- *       2. If `spec->length` is equal to `2U`:
- *          1. Set `value` to `va_arg(*parg, long double)`.
+ *    6. Case @p{'f'}:
+ *       1. Set @p precision to @p 6 if @p{spec->precision} is equal to @p 0,
+ *          otherwise @p{spec->precision}.
+ *       2. If @p{spec->length} is equal to @p{2U}:
+ *          1. Set @p value to @p{va_arg(*parg, long double)}.
  *       3. Otherwise:
- *          1. Set `value` to `va_arg(*parg, double)`.
- *       4. Call `print_float()` with the arguments `e`, `-value` if `value` is
- *          less than `0.0L`, otherwise `value`, `spec->pad`, `precision`,
- *          `value < 0.0L` and `spec->pad_with_zero`.
+ *          1. Set @p value to @p{va_arg(*parg, double)}.
+ *       4. Call @p print_float() with the arguments @p e, @p{-value} if
+ *          @p value is less than @p{0.0L}, otherwise @p value, @p{spec->pad},
+ *          @p precision, @p{value < 0.0L} and @p{spec->pad_with_zero}.
  *       5. Leave the switch.
- *    7. Case `'c'`:
- *       1. Call `emit()` with the arguments `e` and
- *          `(char) va_arg(*parg, int)`.
+ *    7. Case @p{'c'}:
+ *       1. Call @p emit() with the arguments @p e and
+ *          @p{(char) va_arg(*parg, int)}.
  *       2. Leave the switch.
- *    8. Case `'%%'`:
- *       1. Call `emit()` with the arguments `e` and `'%%'`.
+ *    8. Case @p{'%%'}:
+ *       1. Call @p emit() with the arguments @p e and @p{'%%'}.
  *       2. Leave the switch.
  *    9. Otherwise (default):
- *       1. Call `emit()` with the arguments `e` and `'%%'`.
- *       2. Call `emit()` with the arguments `e` and `conversion`.
+ *       1. Call @p emit() with the arguments @p e and @p{'%%'}.
+ *       2. Call @p emit() with the arguments @p e and @p conversion.
  *       3. Leave the switch.
  *
  * @calls
- * - `print_string()`
- * - `emit()`
- * - `print_num()`
- * - `get_unsigned()`
- * - `get_signed()`
- * - `print_float()`
+ * - print_string()
+ * - emit()
+ * - print_num()
+ * - get_unsigned()
+ * - get_signed()
+ * - print_float()
  */
 static void print_conversion(const emitter_t *e, char conversion,
                              const format_spec_t *spec, va_list *parg)
@@ -611,18 +619,18 @@ static void print_conversion(const emitter_t *e, char conversion,
 }
 
 /**
- * @funcname `handle_fmt`
+ * @funcname handle_fmt
  *
  * @description
  * Parses a conversion specification (without the leading '%%') from the format
  * and emits the characters it produces.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `e` | `const emitter_t *` | [in] The emitter. |
- * | `format` | `const char *` | [in] The format, after the %. |
- * | `parg` | `va_list *` | [in,out] The variable arguments. |
+ * @table
+ * @row{e, const emitter_t *, [in] The emitter.}
+ * @row{format, const char *, [in] The format, after the %.}
+ * @row{parg, va_list *, [in,out] The variable arguments.}
+ * @endtable
  *
  * @return The format after the conversion.
  *
@@ -630,56 +638,56 @@ static void print_conversion(const emitter_t *e, char conversion,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | The character of the format |
- * | `digit` | `int32_t` | The value of a digit |
- * | `f` | `const char *` | The format being read |
- * | `parsing` | `bool` | Whether the specification goes on |
- * | `spec` | `format_spec_t` | The conversion specification |
- * | `was_dot` | `bool` | Whether a precision follows |
+ * @table
+ * @row{c, char, The character of the format}
+ * @row{digit, int32_t, The value of a digit}
+ * @row{f, const char *, The format being read}
+ * @row{parsing, bool, Whether the specification goes on}
+ * @row{spec, format_spec_t, The conversion specification}
+ * @row{was_dot, bool, Whether a precision follows}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `spec` to `{ 0U, 0, 0, false }`.
- * 2. Set `was_dot` to `false`.
- * 3. Set `parsing` to `true`.
- * 4. Set `f` to `format`.
- * 5. While `parsing` is true:
- *    1. Set `c` to the value at `f`.
- *    2. If `c` is greater than or equal to `'0'` and `c` is less than or equal
- *       to `'9'`:
- *       1. Set `digit` to `c - '0'`.
- *       2. If `was_dot` is true:
- *          1. Set `spec.precision` to `(spec.precision * 10) + digit`.
- *       3. Otherwise, if `digit` is equal to `0` and `spec.pad` is equal to
- *          `0`:
- *          1. Set `spec.pad_with_zero` to `true`.
+ * 1. Set @p spec to @p{{ 0U, 0, 0, false }}.
+ * 2. Set @p was_dot to @p false.
+ * 3. Set @p parsing to @p true.
+ * 4. Set @p f to @p format.
+ * 5. While @p parsing is true:
+ *    1. Set @p c to the value at @p f.
+ *    2. If @p c is greater than or equal to @p{'0'} and @p c is less than or
+ *       equal to @p{'9'}:
+ *       1. Set @p digit to @p{c - '0'}.
+ *       2. If @p was_dot is true:
+ *          1. Set @p spec.precision to @p{(spec.precision * 10) + digit}.
+ *       3. Otherwise, if @p digit is equal to @p 0 and @p spec.pad is equal to
+ *          @p 0:
+ *          1. Set @p spec.pad_with_zero to @p true.
  *       4. Otherwise:
- *          1. Set `spec.pad` to `(spec.pad * 10) + digit`.
- *       5. Increment `f`.
- *    3. Otherwise, if `c` is equal to `'l'`:
- *       1. Increment `spec.length`.
- *       2. Increment `f`.
- *    4. Otherwise, if `c` is equal to `'z'`:
- *       1. Set `spec.length` to `1U`.
- *       2. Increment `f`.
- *    5. Otherwise, if `c` is equal to `'.'`:
- *       1. Set `was_dot` to `true`.
- *       2. Increment `f`.
+ *          1. Set @p spec.pad to @p{(spec.pad * 10) + digit}.
+ *       5. Increment @p f.
+ *    3. Otherwise, if @p c is equal to @p{'l'}:
+ *       1. Increment @p spec.length.
+ *       2. Increment @p f.
+ *    4. Otherwise, if @p c is equal to @p{'z'}:
+ *       1. Set @p spec.length to @p{1U}.
+ *       2. Increment @p f.
+ *    5. Otherwise, if @p c is equal to @p{'.'}:
+ *       1. Set @p was_dot to @p true.
+ *       2. Increment @p f.
  *    6. Otherwise:
- *       1. Set `parsing` to `false`.
- * 6. If the value at `f` is not equal to `'\0'`:
- *    1. Call `print_conversion()` with the arguments `e`, the value at `f`, the
- *       address of `spec` and `parg`.
- *    2. Increment `f`.
- * 7. Return `f`.
+ *       1. Set @p parsing to @p false.
+ * 6. If the value at @p f is not equal to @p{'\0'}:
+ *    1. Call @p print_conversion() with the arguments @p e, the value at @p f,
+ *       the address of @p spec and @p parg.
+ *    2. Increment @p f.
+ * 7. Return @p f.
  *
  * @calls
- * - `print_conversion()`
+ * - print_conversion()
  */
 //XXX for now precision is used only for floating points and strings
 static const char * handle_fmt(const emitter_t *e,
@@ -727,7 +735,7 @@ static const char * handle_fmt(const emitter_t *e,
 }
 
 /**
- * @funcname `printf_emitter`
+ * @funcname printf_emitter
  *
  * @description
  * For each character that a format and its arguments determine, calls an output
@@ -736,45 +744,45 @@ static const char * handle_fmt(const emitter_t *e,
  * used.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `emit_character` | `emit_character_t` | [in] The output function. |
- * | `private_data` | `void *` | [in] The data of the output function. |
- * | `format` | `const char *` | [in] The format. |
- * | `arg` | `va_list` | [in] The variable arguments. |
+ * @table
+ * @row{emit_character, emit_character_t, [in] The output function.}
+ * @row{private_data, void *, [in] The data of the output function.}
+ * @row{format, const char *, [in] The format.}
+ * @row{arg, va_list, [in] The variable arguments.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg1` | `va_list` | The copy of the variable arguments |
- * | `e` | `emitter_t` | The emitter |
- * | `f` | `const char *` | The format being read |
+ * @table
+ * @row{arg1, va_list, The copy of the variable arguments}
+ * @row{e, emitter_t, The emitter}
+ * @row{f, const char *, The format being read}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `f` to `format`.
- * 2. Set `e.emit_character` to `emit_character`.
- * 3. Set `e.private_data` to `private_data`.
- * 4. Use the macro `va_copy()` with the arguments `arg1` and `arg`.
- * 5. While the value at `f` is not equal to `'\0'`:
- *    1. If the value at `f` is equal to `'%%'`:
- *       1. Call `handle_fmt()` with the arguments the address of `e`, `f + 1`
- *          and the address of `arg1`, and store the result in `f`.
+ * 1. Set @p f to @p format.
+ * 2. Set @p e.emit_character to @p emit_character.
+ * 3. Set @p e.private_data to @p private_data.
+ * 4. Use the macro @p va_copy() with the arguments @p arg1 and @p arg.
+ * 5. While the value at @p f is not equal to @p{'\0'}:
+ *    1. If the value at @p f is equal to @p{'%%'}:
+ *       1. Call @p handle_fmt() with the arguments the address of @p e,
+ *          @p{f + 1} and the address of @p arg1, and store the result in @p f.
  *    2. Otherwise:
- *       1. Call `emit()` with the arguments the address of `e` and the value at
- *          `f`.
- *       2. Increment `f`.
- * 6. Use the macro `va_end()` with the argument `arg1`.
+ *       1. Call @p emit() with the arguments the address of @p e and the value
+ *          at @p f.
+ *       2. Increment @p f.
+ * 6. Use the macro @p va_end() with the argument @p arg1.
  *
  * @calls
- * - `handle_fmt()`
- * - `emit()`
+ * - handle_fmt()
+ * - emit()
  */
 void printf_emitter(emit_character_t emit_character, void *private_data,
     const char* format, va_list arg)

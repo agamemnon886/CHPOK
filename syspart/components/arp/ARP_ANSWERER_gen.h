@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef ARP_ANSWERER_GEN_H
@@ -45,7 +49,7 @@
     #include <interfaces/ethernet_packet_sender_gen.h>
 
 /**
- * @typename `ARP_ANSWERER_state`
+ * @typename ARP_ANSWERER_state
  *
  * @description
  * The state of an instance of the ARP_ANSWERER component
@@ -61,7 +65,7 @@ typedef struct {
 }ARP_ANSWERER_state;
 
 /**
- * @typename `ARP_ANSWERER`
+ * @typename ARP_ANSWERER
  *
  * @description
  * An instance of the ARP_ANSWERER component: its state and its
@@ -90,7 +94,7 @@ typedef struct {
 } ARP_ANSWERER;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e arp_receive(
           ARP_ANSWERER *self, const char * arg1, size_t arg2);
@@ -113,7 +117,7 @@ typedef struct {
  */
 void __ARP_ANSWERER_init__(ARP_ANSWERER *self);
 void __ARP_ANSWERER_activity__(ARP_ANSWERER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

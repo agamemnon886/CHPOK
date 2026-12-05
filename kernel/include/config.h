@@ -20,6 +20,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -30,7 +36,7 @@
  */
 
 /**
- * @macroname `POK_NEEDS_THREADS`
+ * @macroname POK_NEEDS_THREADS
  *
  * @description
  * Threads (ARINC 653 processes).
@@ -38,7 +44,7 @@
 #define POK_NEEDS_THREADS      1
 
 /**
- * @macroname `POK_NEEDS_PARTITIONS`
+ * @macroname POK_NEEDS_PARTITIONS
  *
  * @description
  * Partitions.
@@ -46,7 +52,7 @@
 #define POK_NEEDS_PARTITIONS   1
 
 /**
- * @macroname `POK_NEEDS_SCHED`
+ * @macroname POK_NEEDS_SCHED
  *
  * @description
  * The scheduler.
@@ -54,7 +60,7 @@
 #define POK_NEEDS_SCHED        1
 
 /**
- * @macroname `POK_NEEDS_TIME`
+ * @macroname POK_NEEDS_TIME
  *
  * @description
  * The system time.
@@ -62,7 +68,7 @@
 #define POK_NEEDS_TIME         1
 
 /**
- * @macroname `POK_NEEDS_GETTICK`
+ * @macroname POK_NEEDS_GETTICK
  *
  * @description
  * The clock_gettime syscall.
@@ -70,7 +76,7 @@
 #define POK_NEEDS_GETTICK      1
 
 /**
- * @macroname `POK_NEEDS_DEBUG`
+ * @macroname POK_NEEDS_DEBUG
  *
  * @description
  * Debug output (printf() of the kernel).
@@ -78,7 +84,7 @@
 #define POK_NEEDS_DEBUG        1
 
 /**
- * @macroname `POK_NEEDS_CONSOLE`
+ * @macroname POK_NEEDS_CONSOLE
  *
  * @description
  * The consoles.
@@ -86,7 +92,7 @@
 #define POK_NEEDS_CONSOLE      1
 
 /**
- * @macroname `POK_NEEDS_ERROR_HANDLING`
+ * @macroname POK_NEEDS_ERROR_HANDLING
  *
  * @description
  * Health monitoring (error handlers).
@@ -94,7 +100,7 @@
 #define POK_NEEDS_ERROR_HANDLING 1
 
 /**
- * @macroname `POK_NEEDS_THREAD_SUSPEND`
+ * @macroname POK_NEEDS_THREAD_SUSPEND
  *
  * @description
  * Suspension of threads.
@@ -102,7 +108,7 @@
 #define POK_NEEDS_THREAD_SUSPEND 1
 
 /**
- * @macroname `POK_NEEDS_THREAD_SLEEP`
+ * @macroname POK_NEEDS_THREAD_SLEEP
  *
  * @description
  * The sleep of a thread for a duration.
@@ -110,7 +116,7 @@
 #define POK_NEEDS_THREAD_SLEEP 1
 
 /**
- * @macroname `POK_NEEDS_MONITOR`
+ * @macroname POK_NEEDS_MONITOR
  *
  * @description
  * The kernel monitor.
@@ -120,7 +126,7 @@
 #ifndef POK_DISABLE_GDB
 
 /**
- * @macroname `POK_NEEDS_GDB`
+ * @macroname POK_NEEDS_GDB
  *
  * @description
  * The GDB server, unless POK_DISABLE_GDB is defined. One may set option
@@ -131,7 +137,7 @@
 #endif
 
 /**
- * @macroname `POK_NEEDS_PORTS_SAMPLING`
+ * @macroname POK_NEEDS_PORTS_SAMPLING
  *
  * @description
  * Sampling ports.
@@ -139,7 +145,7 @@
 #define POK_NEEDS_PORTS_SAMPLING 1
 
 /**
- * @macroname `POK_NEEDS_PORTS_QUEUEING`
+ * @macroname POK_NEEDS_PORTS_QUEUEING
  *
  * @description
  * Queuing ports.
@@ -147,7 +153,7 @@
 #define POK_NEEDS_PORTS_QUEUEING 1
 
 /**
- * @macroname `POK_NEEDS_BUFFERS`
+ * @macroname POK_NEEDS_BUFFERS
  *
  * @description
  * Buffers.
@@ -155,7 +161,7 @@
 #define POK_NEEDS_BUFFERS 1
 
 /**
- * @macroname `POK_NEEDS_BLACKBOARDS`
+ * @macroname POK_NEEDS_BLACKBOARDS
  *
  * @description
  * Blackboards.
@@ -163,7 +169,7 @@
 #define POK_NEEDS_BLACKBOARDS 1
 
 /**
- * @macroname `POK_NEEDS_EVENTS`
+ * @macroname POK_NEEDS_EVENTS
  *
  * @description
  * Events.

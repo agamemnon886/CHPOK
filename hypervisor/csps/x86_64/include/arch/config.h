@@ -31,6 +31,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * hypervisor/arch/x86_64/include/arch/config.h (the code of the processor
  * architecture is in hypervisor/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /*
@@ -45,7 +51,7 @@
 // Limit of the CPU table; hvconfig.py checks it too.
 
 /**
- * @macroname `HV_MAX_CPUS`
+ * @macroname HV_MAX_CPUS
  *
  * @description
  * The size of the CPU table (x86_64: 16; arm64: 8, the CPUs of a GICv2).
@@ -55,7 +61,7 @@
 // Base I/O ports of the ISA serial ports.
 
 /**
- * @macroname `HV_PORT_COM1`
+ * @macroname HV_PORT_COM1
  *
  * @description
  * The first serial port (x86_64: its base I/O port, 0x3F8; arm64: its number,
@@ -64,7 +70,7 @@
 #define HV_PORT_COM1    0x3F8U
 
 /**
- * @macroname `HV_PORT_COM2`
+ * @macroname HV_PORT_COM2
  *
  * @description
  * The second serial port (x86_64: 0x2F8; arm64: 2).
@@ -72,7 +78,7 @@
 #define HV_PORT_COM2    0x2F8U
 
 /**
- * @macroname `HV_PORT_COM3`
+ * @macroname HV_PORT_COM3
  *
  * @description
  * The third serial port (x86_64: 0x3E8; arm64: 3).
@@ -80,7 +86,7 @@
 #define HV_PORT_COM3    0x3E8U
 
 /**
- * @macroname `HV_PORT_COM4`
+ * @macroname HV_PORT_COM4
  *
  * @description
  * The fourth serial port (x86_64: 0x2E8; arm64: 4).

@@ -36,6 +36,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-11: in @design, each string
  * literal of the "WRONG CONFIG" message is a code span of its own; the
  * parameters' directions come from the interface (args_dir).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname and
+ * @calls.
  */
 
 /**
@@ -54,19 +59,19 @@
 
 
 /**
- * @funcname `wrapper_send_frame`
+ * @funcname wrapper_send_frame
  *
  * @description
  * The send operation of the in port portA: calls
  * send_frame() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [in,out] The component. |
- * | `arg1` | `char *` | [in,out] Argument 1 of send. |
- * | `arg2` | `size_t` | [in] Argument 2 of send. |
- * | `arg3` | `size_t` | [in] Argument 3 of send. |
+ * @table
+ * @row{arg0, self_t *, [in,out] The component.}
+ * @row{arg1, char *, [in,out] Argument 1 of send.}
+ * @row{arg2, size_t, [in] Argument 2 of send.}
+ * @row{arg3, size_t, [in] Argument 3 of send.}
+ * @endtable
  *
  * @return The result of send_frame().
  *
@@ -81,14 +86,14 @@
  * @llr
  *
  * @design
- * 1. Call `send_frame()` with the arguments
- *    `(VIRTIO_NET_DEV*) arg0`,
- *    `arg1`,
- *    `arg2` and
- *    `arg3`, and return its result.
+ * 1. Call @p send_frame() with the arguments
+ *    @p{(VIRTIO_NET_DEV*) arg0},
+ *    @p{arg1},
+ *    @p{arg2} and
+ *    @p{arg3}, and return its result.
  *
  * @calls
- * - `send_frame()`
+ * - send_frame()
  */
     static ret_e wrapper_send_frame(
         self_t *arg0, char * arg1, size_t arg2, size_t arg3)
@@ -97,16 +102,16 @@
     }
 
 /**
- * @funcname `wrapper_flush_send`
+ * @funcname wrapper_flush_send
  *
  * @description
  * The flush operation of the in port portA: calls
  * flush_send() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [in] The component. |
+ * @table
+ * @row{arg0, self_t *, [in] The component.}
+ * @endtable
  *
  * @return The result of flush_send().
  *
@@ -121,11 +126,11 @@
  * @llr
  *
  * @design
- * 1. Call `flush_send()` with the argument
- *    `(VIRTIO_NET_DEV*) arg0`, and return its result.
+ * 1. Call @p flush_send() with the argument
+ *    @p{(VIRTIO_NET_DEV*) arg0}, and return its result.
  *
  * @calls
- * - `flush_send()`
+ * - flush_send()
  */
     static ret_e wrapper_flush_send(
         self_t *arg0)
@@ -136,7 +141,7 @@
 
 
 /**
- * @funcname `VIRTIO_NET_DEV_call_portB_handle`
+ * @funcname VIRTIO_NET_DEV_call_portB_handle
  *
  * @description
  * Calls the handle operation of the component linked to the out
@@ -144,11 +149,11 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in] The component. |
- * | `arg1` | `const char *` | [in] Argument 1 of handle. |
- * | `arg2` | `size_t` | [in] Argument 2 of handle. |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in] The component.}
+ * @row{arg1, const char *, [in] Argument 1 of handle.}
+ * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -163,17 +168,17 @@
  * @llr
  *
  * @design
- * 1. If `self->out.portB.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port portB of component "`
- *       `"VIRTIO_NET_DEV was not initialized\n"`.
- * 2. Call the function `self->out.portB.ops->handle` with the arguments
- *    `self->out.portB.owner`,
- *    `arg1` and
- *    `arg2`, and return its result.
+ * 1. If @p{self->out.portB.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port portB of component "}
+ *       @p{"VIRTIO_NET_DEV was not initialized\n"}.
+ * 2. Call the function @p{self->out.portB.ops->handle} with the arguments
+ *    @p{self->out.portB.owner},
+ *    @p{arg1} and
+ *    @p{arg2}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.portB.ops->handle()` (indirect)
  */
       ret_e VIRTIO_NET_DEV_call_portB_handle(VIRTIO_NET_DEV *self, const char * arg1, size_t arg2)
@@ -188,7 +193,7 @@
 
 
 /**
- * @funcname `__VIRTIO_NET_DEV_init__`
+ * @funcname __VIRTIO_NET_DEV_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
@@ -196,9 +201,9 @@
  * function virtio_init().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in,out] The component. |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -211,12 +216,12 @@
  * @llr
  *
  * @design
- * 1. Set `self->in.portA.ops.send` to `wrapper_send_frame`.
- * 2. Set `self->in.portA.ops.flush` to `wrapper_flush_send`.
- * 3. Call `virtio_init()` with the argument `self`.
+ * 1. Set @p{self->in.portA.ops.send} to @p{wrapper_send_frame}.
+ * 2. Set @p{self->in.portA.ops.flush} to @p{wrapper_flush_send}.
+ * 3. Call @p virtio_init() with the argument @p self.
  *
  * @calls
- * - `virtio_init()`
+ * - virtio_init()
  */
 void __VIRTIO_NET_DEV_init__(VIRTIO_NET_DEV *self)
 {
@@ -227,7 +232,7 @@ void __VIRTIO_NET_DEV_init__(VIRTIO_NET_DEV *self)
 }
 
 /**
- * @funcname `__VIRTIO_NET_DEV_activity__`
+ * @funcname __VIRTIO_NET_DEV_activity__
  *
  * @description
  * One step of the component's activity (called in the loop of the glue
@@ -235,9 +240,9 @@ void __VIRTIO_NET_DEV_init__(VIRTIO_NET_DEV *self)
  * virtio_receive_activity().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `VIRTIO_NET_DEV *` | [in,out] The component. |
+ * @table
+ * @row{self, VIRTIO_NET_DEV *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -250,10 +255,10 @@ void __VIRTIO_NET_DEV_init__(VIRTIO_NET_DEV *self)
  * @llr
  *
  * @design
- * 1. Call `virtio_receive_activity()` with the argument `self`.
+ * 1. Call @p virtio_receive_activity() with the argument @p self.
  *
  * @calls
- * - `virtio_receive_activity()`
+ * - virtio_receive_activity()
  */
 void __VIRTIO_NET_DEV_activity__(VIRTIO_NET_DEV *self)
 {

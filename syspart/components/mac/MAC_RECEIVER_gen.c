@@ -36,6 +36,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-11: in @design, each string
  * literal of the "WRONG CONFIG" message is a code span of its own; the
  * parameters' directions come from the interface (args_dir).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname and
+ * @calls.
  */
 
 /**
@@ -54,18 +59,18 @@
 
 
 /**
- * @funcname `wrapper_mac_receive`
+ * @funcname wrapper_mac_receive
  *
  * @description
  * The handle operation of the in port portA: calls
  * mac_receive() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [in] The component. |
- * | `arg1` | `const char *` | [in] Argument 1 of handle. |
- * | `arg2` | `size_t` | [in] Argument 2 of handle. |
+ * @table
+ * @row{arg0, self_t *, [in] The component.}
+ * @row{arg1, const char *, [in] Argument 1 of handle.}
+ * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @endtable
  *
  * @return The result of mac_receive().
  *
@@ -80,13 +85,13 @@
  * @llr
  *
  * @design
- * 1. Call `mac_receive()` with the arguments
- *    `(MAC_RECEIVER*) arg0`,
- *    `arg1` and
- *    `arg2`, and return its result.
+ * 1. Call @p mac_receive() with the arguments
+ *    @p{(MAC_RECEIVER*) arg0},
+ *    @p{arg1} and
+ *    @p{arg2}, and return its result.
  *
  * @calls
- * - `mac_receive()`
+ * - mac_receive()
  */
     static ret_e wrapper_mac_receive(
         self_t *arg0, const char * arg1, size_t arg2)
@@ -97,7 +102,7 @@
 
 
 /**
- * @funcname `MAC_RECEIVER_call_port_UDP_handle`
+ * @funcname MAC_RECEIVER_call_port_UDP_handle
  *
  * @description
  * Calls the handle operation of the component linked to the out
@@ -105,11 +110,11 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_RECEIVER *` | [in] The component. |
- * | `arg1` | `const char *` | [in] Argument 1 of handle. |
- * | `arg2` | `size_t` | [in] Argument 2 of handle. |
+ * @table
+ * @row{self, MAC_RECEIVER *, [in] The component.}
+ * @row{arg1, const char *, [in] Argument 1 of handle.}
+ * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -124,17 +129,17 @@
  * @llr
  *
  * @design
- * 1. If `self->out.port_UDP.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port port_UDP of component "`
- *       `"MAC_RECEIVER was not initialized\n"`.
- * 2. Call the function `self->out.port_UDP.ops->handle` with the arguments
- *    `self->out.port_UDP.owner`,
- *    `arg1` and
- *    `arg2`, and return its result.
+ * 1. If @p{self->out.port_UDP.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port port_UDP of component "}
+ *       @p{"MAC_RECEIVER was not initialized\n"}.
+ * 2. Call the function @p{self->out.port_UDP.ops->handle} with the arguments
+ *    @p{self->out.port_UDP.owner},
+ *    @p{arg1} and
+ *    @p{arg2}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.port_UDP.ops->handle()` (indirect)
  */
       ret_e MAC_RECEIVER_call_port_UDP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
@@ -147,7 +152,7 @@
          return self->out.port_UDP.ops->handle(self->out.port_UDP.owner, arg1, arg2);
       }
 /**
- * @funcname `MAC_RECEIVER_call_port_ARP_handle`
+ * @funcname MAC_RECEIVER_call_port_ARP_handle
  *
  * @description
  * Calls the handle operation of the component linked to the out
@@ -155,11 +160,11 @@
  * isn't linked is reported (a configuration error).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_RECEIVER *` | [in] The component. |
- * | `arg1` | `const char *` | [in] Argument 1 of handle. |
- * | `arg2` | `size_t` | [in] Argument 2 of handle. |
+ * @table
+ * @row{self, MAC_RECEIVER *, [in] The component.}
+ * @row{arg1, const char *, [in] Argument 1 of handle.}
+ * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @endtable
  *
  * @return The result of the operation.
  *
@@ -174,17 +179,17 @@
  * @llr
  *
  * @design
- * 1. If `self->out.port_ARP.ops` is NULL:
- *    1. Call `printf()` with the argument
- *       `"WRONG CONFIG: out port port_ARP of component "`
- *       `"MAC_RECEIVER was not initialized\n"`.
- * 2. Call the function `self->out.port_ARP.ops->handle` with the arguments
- *    `self->out.port_ARP.owner`,
- *    `arg1` and
- *    `arg2`, and return its result.
+ * 1. If @p{self->out.port_ARP.ops} is NULL:
+ *    1. Call @p printf() with the argument
+ *       @p{"WRONG CONFIG: out port port_ARP of component "}
+ *       @p{"MAC_RECEIVER was not initialized\n"}.
+ * 2. Call the function @p{self->out.port_ARP.ops->handle} with the arguments
+ *    @p{self->out.port_ARP.owner},
+ *    @p{arg1} and
+ *    @p{arg2}, and return its result.
  *
  * @calls
- * - `printf()`
+ * - printf()
  * - `self->out.port_ARP.ops->handle()` (indirect)
  */
       ret_e MAC_RECEIVER_call_port_ARP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
@@ -199,16 +204,16 @@
 
 
 /**
- * @funcname `__MAC_RECEIVER_init__`
+ * @funcname __MAC_RECEIVER_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
  * operations of its in ports.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_RECEIVER *` | [out] The component. |
+ * @table
+ * @row{self, MAC_RECEIVER *, [out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -221,7 +226,7 @@
  * @llr
  *
  * @design
- * 1. Set `self->in.portA.ops.handle` to `wrapper_mac_receive`.
+ * 1. Set @p{self->in.portA.ops.handle} to @p{wrapper_mac_receive}.
  *
  * @calls
  * None.
@@ -233,16 +238,16 @@ void __MAC_RECEIVER_init__(MAC_RECEIVER *self)
 }
 
 /**
- * @funcname `__MAC_RECEIVER_activity__`
+ * @funcname __MAC_RECEIVER_activity__
  *
  * @description
  * One step of the component's activity (called in the loop of the glue
  * code): the component has none.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `MAC_RECEIVER *` | [in] The component. |
+ * @table
+ * @row{self, MAC_RECEIVER *, [in] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -255,7 +260,7 @@ void __MAC_RECEIVER_init__(MAC_RECEIVER *self)
  * @llr
  *
  * @design
- * 1. Mark `self` as not used.
+ * 1. Mark @p self as not used.
  *
  * @calls
  * None.

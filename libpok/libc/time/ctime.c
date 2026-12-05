@@ -18,6 +18,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -32,16 +38,16 @@
 #include <time.h>
 
 /**
- * @funcname `ctime`
+ * @funcname ctime
  *
  * @description
  * Converts a calendar time to a local time string (C standard):
  * asctime(localtime(timer)), the equivalent that C99 gives.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `timer` | `const time_t *` | [in] The calendar time. |
+ * @table
+ * @row{timer, const time_t *, [in] The calendar time.}
+ * @endtable
  *
  * @return The string (in a static buffer).
  *
@@ -56,12 +62,12 @@
  * @llr
  *
  * @design
- * 1. Call `asctime()` with the argument `localtime(timer)`, and return its
+ * 1. Call @p asctime() with the argument @p{localtime(timer)}, and return its
  *    result.
  *
  * @calls
- * - `asctime()`
- * - `localtime()`
+ * - asctime()
+ * - localtime()
  */
 char *ctime(const time_t *timer)
 {

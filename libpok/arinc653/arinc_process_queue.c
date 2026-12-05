@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: msection_wq_t is used by its
  * typedef name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -34,15 +40,15 @@
 #include <kernel_shared_data.h>
 
 /**
- * @funcname `arinc_process_queue_add`
+ * @funcname arinc_process_queue_add
  *
  * @description
  * Adds the current process to the end of a wait queue.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `wq` | `msection_wq_t *` | [in] The wait queue. |
+ * @table
+ * @row{wq, msection_wq_t *, [in] The wait queue.}
+ * @endtable
  *
  * @globals
  * None.
@@ -55,10 +61,11 @@
  * @llr
  *
  * @design
- * 1. Call `msection_wq_add()` with the arguments `wq` and `JET_THREAD_ID_NONE`.
+ * 1. Call @p msection_wq_add() with the arguments @p wq and
+ *    @p{JET_THREAD_ID_NONE}.
  *
  * @calls
- * - `msection_wq_add()`
+ * - msection_wq_add()
  */
 void arinc_process_queue_add(msection_wq_t* wq)
 {
@@ -66,51 +73,52 @@ void arinc_process_queue_add(msection_wq_t* wq)
 }
 
 /**
- * @funcname `arinc_process_queue_add_common`
+ * @funcname arinc_process_queue_add_common
  *
  * @description
  * Adds the current process to a wait queue according to a discipline: FIFO, or
  * by priority (after the processes of the same or higher priority).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `wq` | `msection_wq_t *` | [in] The wait queue. |
- * | `discipline` | `QUEUING_DISCIPLINE_TYPE` | [in] FIFO or PRIORITY. |
+ * @table
+ * @row{wq, msection_wq_t *, [in] The wait queue.}
+ * @row{discipline, QUEUING_DISCIPLINE_TYPE, [in] FIFO or PRIORITY.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `kshd` | `jet_kernel_shared_t` | The data that the kernel shares with the partition (current thread, threads, partition mode) |
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `prev` | `pok_thread_id_t` | The process after which it is added |
- * | `priority` | `PRIORITY_TYPE` | The current process's priority |
+ * @table
+ * @row{prev, pok_thread_id_t, The process after which it is added}
+ * @row{priority, PRIORITY_TYPE, The current process's priority}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. If `discipline` is equal to `PRIORITY`:
- *    1. Set `priority` to `kshd.tshd[kshd.current_thread_id].priority`.
- *    2. Set `prev` to `wq->last`.
- *    3. While `prev` is not equal to `JET_THREAD_ID_NONE`:
- *       1. If `(PRIORITY_TYPE)kshd.tshd[prev].wq_priority` is greater than or
- *          equal to `priority`:
+ * 1. If @p discipline is equal to @p{PRIORITY}:
+ *    1. Set @p priority to @p{kshd.tshd[kshd.current_thread_id].priority}.
+ *    2. Set @p{prev} to @p{wq->last}.
+ *    3. While @p{prev} is not equal to @p{JET_THREAD_ID_NONE}:
+ *       1. If @p{(PRIORITY_TYPE)kshd.tshd[prev].wq_priority} is greater than or
+ *          equal to @p{priority}:
  *          1. Leave the loop.
- *       2. Set `prev` to `kshd.tshd[prev].wq_prev`.
- *    4. Call `msection_wq_add_after()` with the arguments `wq` and `prev`.
- *    5. Set `kshd.tshd[kshd.current_thread_id].wq_priority` to `priority`.
+ *       2. Set @p{prev} to @p{kshd.tshd[prev].wq_prev}.
+ *    4. Call @p msection_wq_add_after() with the arguments @p wq and @p{prev}.
+ *    5. Set @p{kshd.tshd[kshd.current_thread_id].wq_priority} to @p priority.
  * 2. Otherwise:
- *    1. Call `msection_wq_add()` with the arguments `wq` and
- *       `JET_THREAD_ID_NONE`.
+ *    1. Call @p msection_wq_add() with the arguments @p wq and
+ *       @p{JET_THREAD_ID_NONE}.
  *
  * @calls
- * - `msection_wq_add_after()`
- * - `msection_wq_add()`
+ * - msection_wq_add_after()
+ * - msection_wq_add()
  */
 void arinc_process_queue_add_common(msection_wq_t* wq,
     QUEUING_DISCIPLINE_TYPE discipline)

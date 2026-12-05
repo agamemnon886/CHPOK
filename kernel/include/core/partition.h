@@ -65,6 +65,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-18: the description of
  * pok_part_error_fn_t gives the state of preemption in which the function is
  * called.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 
@@ -86,30 +93,30 @@
 #include <asp/space.h>
 
 /**
- * @typename `pok_part_event_fn_t`
+ * @typename pok_part_event_fn_t
  *
  * @description
  * The handler of the asynchronous events of a partition (on_event of
  * pok_part_sched_ops_t), without parameters or result. Called when some
  * async event about partition occures. Event is encoded into partition's
- * `.state` bits(bytes).
+ * @p{.state} bits(bytes).
  *
  * During call to this handler, local preemption is disabled.
  *
- * The handler should either clear `.state` bytes, or enable local
+ * The handler should either clear @p{.state} bytes, or enable local
  * preemption. Otherwise the handler will be called again.
  *
  * If local preemption is already disabled, handler is not called. But
- * corresponded `.state` bytes are set nevetheless.
+ * corresponded @p{.state} bytes are set nevetheless.
  */
 typedef void (*pok_part_event_fn_t)(void);
 
 #ifdef POK_NEEDS_GDB
 /**
- * @typename `pok_part_nthreads_fn_t`
+ * @typename pok_part_nthreads_fn_t
  *
  * @description
- * Returns the number of threads of the partition `part` (its parameter)
+ * Returns the number of threads of the partition @p part (its parameter)
  * (get_number_of_threads of pok_part_sched_ops_t).
  *
  * NOTE: Called (possibly) outside of partition's timeslot, so
@@ -118,10 +125,10 @@ typedef void (*pok_part_event_fn_t)(void);
 typedef int32_t (*pok_part_nthreads_fn_t)(pok_partition_t* part);
 
 /**
- * @typename `pok_part_cur_thr_fn_t`
+ * @typename pok_part_cur_thr_fn_t
  *
  * @description
- * Returns the index of the current thread within the partition `part` (its
+ * Returns the index of the current thread within the partition @p part (its
  * parameter) (get_current_thread_index of pok_part_sched_ops_t).
  *
  * Returning negative value means that no current thread(is it possible?).
@@ -134,12 +141,12 @@ typedef int32_t (*pok_part_nthreads_fn_t)(pok_partition_t* part);
 typedef int32_t (*pok_part_cur_thr_fn_t)(pok_partition_t* part);
 
 /**
- * @typename `pok_part_thr_at_fn_t`
+ * @typename pok_part_thr_at_fn_t
  *
  * @description
- * Looks for the thread of index `index` in the partition `part`
+ * Looks for the thread of index @p index in the partition @p part
  * (get_thread_at_index of pok_part_sched_ops_t): returns 0 if thread with
- * given index exists, and fills `*private` with value, which will be passed
+ * given index exists, and fills @p{*private} with value, which will be passed
  * for callbacks below (pok_part_thr_info_fn_t, pok_part_thr_regs_fn_t,
  * pok_part_thr_fp_fn_t).
  */
@@ -147,14 +154,14 @@ typedef int32_t (*pok_part_thr_at_fn_t)(pok_partition_t* part,
     int32_t index, void** private);
 
 /**
- * @typename `pok_part_thr_info_fn_t`
+ * @typename pok_part_thr_info_fn_t
  *
  * @description
- * Gets information about the thread of index `index` of the partition `part`
- * (get_thread_info of pok_part_sched_ops_t), with `private` from
+ * Gets information about the thread of index @p index of the partition @p part
+ * (get_thread_info of pok_part_sched_ops_t), with @p private from
  * pok_part_thr_at_fn_t; returns nothing.
  *
- * Information is written using `print_cb` callback, with `cb_data`.
+ * Information is written using @p print_cb callback, with @p cb_data.
  *
  * NOTE: Called (possibly) outside of partition's timeslot, so
  * 'current_partition' doesn't correspond to given partition.
@@ -163,12 +170,12 @@ typedef void (*pok_part_thr_info_fn_t)(pok_partition_t* part, int32_t index,
     void* private, print_cb_t print_cb, void* cb_data);
 
 /**
- * @typename `pok_part_thr_regs_fn_t`
+ * @typename pok_part_thr_regs_fn_t
  *
  * @description
- * Returns the interrupt context of the non-current thread of index `index` of
- * the partition `part` (get_thread_registers of pok_part_sched_ops_t), with
- * `private` from pok_part_thr_at_fn_t. It is used for extract registers.
+ * Returns the interrupt context of the non-current thread of index @p index of
+ * the partition @p part (get_thread_registers of pok_part_sched_ops_t), with
+ * @p private from pok_part_thr_at_fn_t. It is used for extract registers.
  *
  * Returning NULL means that thread has no registers assosiated with it.
  *
@@ -178,12 +185,12 @@ typedef interrupt_frame* (*pok_part_thr_regs_fn_t)(
     pok_partition_t* part, int32_t index, void* private);
 
 /**
- * @typename `pok_part_thr_fp_fn_t`
+ * @typename pok_part_thr_fp_fn_t
  *
  * @description
  * Returns the store of the floating point registers of the thread of index
- * `index` of the partition `part` (get_thread_fp_store of
- * pok_part_sched_ops_t), with `private` from pok_part_thr_at_fn_t.
+ * @p index of the partition @p part (get_thread_fp_store of
+ * pok_part_sched_ops_t), with @p private from pok_part_thr_at_fn_t.
  *
  * Returning NULL (or having no such callback) means that the thread has no
  * floating point registers.
@@ -193,7 +200,7 @@ typedef jet_fp_store_t* (*pok_part_thr_fp_fn_t)(
 #endif /* POK_NEEDS_GDB */
 
 /**
- * @typename `pok_part_sched_ops_t`
+ * @typename pok_part_sched_ops_t
  *
  * @description
  * Scheduling operations specific for given partition.
@@ -219,7 +226,7 @@ typedef struct {
 } pok_part_sched_ops_t;
 
 /**
- * @typename `pok_part_start_fn_t`
+ * @typename pok_part_start_fn_t
  *
  * @description
  * The entry-point for the partition's thread (start of pok_part_ops_t),
@@ -230,15 +237,15 @@ typedef struct {
 typedef void (*pok_part_start_fn_t)(void);
 
 /**
- * @typename `pok_part_error_fn_t`
+ * @typename pok_part_error_fn_t
  *
  * @description
  * Processes a sync error related to given partition (process_partition_error
  * of pok_part_ops_t); returns nothing. Its parameters: the state of the
- * system when the error occurred (`partition_state`), the error
- * (`error_id`), the previous local preemption state
- * (`state_byte_preempt_local`) and the address of the error
- * (`failed_address`).
+ * system when the error occurred (@p partition_state), the error
+ * (@p error_id), the previous local preemption state
+ * (@p state_byte_preempt_local) and the address of the error
+ * (@p failed_address).
  *
  * Local preemption is enabled; preemption is enabled unless local preemption
  * was disabled when the error happened. When the function returns,
@@ -250,7 +257,7 @@ typedef void (*pok_part_error_fn_t)(pok_system_state_t partition_state,
     void* failed_address);
 
 /**
- * @typename `pok_part_ops_t`
+ * @typename pok_part_ops_t
  *
  * @description
  * The operations of a kind of partition: its start and its handling of errors.
@@ -263,7 +270,7 @@ typedef struct {
 } pok_part_ops_t;
 
 /**
- * @typename `pok_part_generation_t`
+ * @typename pok_part_generation_t
  *
  * @description
  * Non-zero number, which is incremented every time partition is started.
@@ -271,7 +278,7 @@ typedef struct {
 typedef uint32_t pok_part_generation_t;
 
 /**
- * @typename `jet_partition_event_type_e`
+ * @typename jet_partition_event_type_e
  *
  * @description
  * Type of outer event for partition.
@@ -292,7 +299,7 @@ typedef enum {
 } jet_partition_event_type_e;
 
 /**
- * @typename `jet_partition_event_t`
+ * @typename jet_partition_event_t
  *
  * @description
  * Outer event for partition.
@@ -306,7 +313,7 @@ typedef struct {
 } jet_partition_event_t;
 
 /**
- * @typename `pok_partition_t`
+ * @typename pok_partition_t
  *
  * @description
  * A partition: what the kernel needs to schedule and manage any partition (the
@@ -474,7 +481,7 @@ struct pok_partition
   /**
    * Set if partition is restarted by outside.
    *
-   * Partition may clear this flag in its `start()` callback.
+   * Partition may clear this flag in its @p start() callback.
    */
   pok_bool_t restarted_externally;
 
@@ -509,7 +516,7 @@ extern pok_partition_t* current_partition;
  * Note: May affect on scheduling, so preemption shouldn't be enabled using
  * __pok_preemption_enable().
  */
-/** \cond */
+/** @prototypes */
 void pok_partition_add_event(pok_partition_t* part,
     jet_partition_event_type_e event_type,
     uint16_t handler_id);
@@ -540,7 +547,7 @@ void pok_partition_init(pok_partition_t* part);
  */
 void for_each_partition(void (*f)(pok_partition_t* part));
 
-/** \endcond */
+/** @endprototypes */
 
 /*
  * Ready-made scheduler operations for partition with single kernel thread.

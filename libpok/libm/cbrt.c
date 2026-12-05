@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -61,79 +66,81 @@ F =  1.60714285714285720630e+00, /* 45/28     = 0x3FF9B6DB, 0x6DB6DB6E */
 G =  3.57142857142857150787e-01; /* 5/14      = 0x3FD6DB6D, 0xB6DB6DB7 */
 
 /**
- * @funcname `cbrt`
+ * @funcname cbrt
  *
  * @description
  * Computes the cube root of x (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `B1` | `const uint32_t` | A constant of the algorithm |
- * | `B2` | `const uint32_t` | A constant of the algorithm |
- * | `C` | `const double` | A constant of the algorithm |
- * | `D` | `const double` | A constant of the algorithm |
- * | `E` | `const double` | A constant of the algorithm |
- * | `F` | `const double` | A constant of the algorithm |
- * | `G` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{B1, const uint32_t, A constant of the algorithm}
+ * @row{B2, const uint32_t, A constant of the algorithm}
+ * @row{C, const double, A constant of the algorithm}
+ * @row{D, const double, A constant of the algorithm}
+ * @row{E, const double, A constant of the algorithm}
+ * @row{F, const double, A constant of the algorithm}
+ * @row{G, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `high` | `uint32_t` | The high word of t |
- * | `hx` | `int32_t` | The high word of x |
- * | `low` | `uint32_t` | The low word of x |
- * | `r` | `double` | A temporary of the computation |
- * | `s` | `double` | A temporary of the computation |
- * | `sign` | `uint32_t` | A temporary of the computation |
- * | `t` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
+ * @table
+ * @row{high, uint32_t, The high word of t}
+ * @row{hx, int32_t, The high word of x}
+ * @row{low, uint32_t, The low word of x}
+ * @row{r, double, A temporary of the computation}
+ * @row{s, double, A temporary of the computation}
+ * @row{sign, uint32_t, A temporary of the computation}
+ * @row{t, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `t` to `0.0`.
- * 2. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 3. Set `sign` to `hx&0x80000000`.
- * 4. Toggle the bits `sign` in `hx`.
- * 5. If `hx` is greater than or equal to `0x7ff00000`:
- *    1. Return `(x+x)`.
- * 6. Use the macro `GET_LOW_WORD()` with the arguments `low` and `x`.
- * 7. If `(hx|low)` is equal to `0`:
- *    1. Return `(x)`.
- * 8. Use the macro `SET_HIGH_WORD()` with the arguments `x` and `hx`.
- * 9. If `hx` is less than `0x00100000`:
- *    1. Use the macro `SET_HIGH_WORD()` with the arguments `t` and
- *       `0x43500000`.
- *    2. Multiply `t` by `x`.
- *    3. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `t`.
- *    4. Use the macro `SET_HIGH_WORD()` with the arguments `t` and
- *       `high/3+B2`.
+ * 1. Set @p t to @p{0.0}.
+ * 2. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 3. Set @p sign to @p{hx&0x80000000}.
+ * 4. Toggle the bits @p sign in @p hx.
+ * 5. If @p hx is greater than or equal to @p{0x7ff00000}:
+ *    1. Return @p{(x+x)}.
+ * 6. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p x.
+ * 7. If @p{(hx|low)} is equal to @p 0:
+ *    1. Return @p{(x)}.
+ * 8. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p hx.
+ * 9. If @p hx is less than @p{0x00100000}:
+ *    1. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
+ *       @p{0x43500000}.
+ *    2. Multiply @p t by @p x.
+ *    3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t.
+ *    4. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
+ *       @p{high/3+B2}.
  * 10. Otherwise:
- *     1. Use the macro `SET_HIGH_WORD()` with the arguments `t` and `hx/3+B1`.
- * 11. Set `r` to `t*t/x`.
- * 12. Set `s` to `C+r*t`.
- * 13. Multiply `t` by `G+F/(s+E+D/s)`.
- * 14. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `t`.
- * 15. Use the macro `INSERT_WORDS()` with the arguments `t`, `high+0x00000001`
- *     and `0`.
- * 16. Set `s` to `t*t`.
- * 17. Set `r` to `x/s`.
- * 18. Set `w` to `t+t`.
- * 19. Set `r` to `(r-t)/(w+r)`.
- * 20. Set `t` to `t+t*r`.
- * 21. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `t`.
- * 22. Use the macro `SET_HIGH_WORD()` with the arguments `t` and `high|sign`.
- * 23. Return `(t)`.
+ *     1. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
+ *        @p{hx/3+B1}.
+ * 11. Set @p r to @p{t*t/x}.
+ * 12. Set @p s to @p{C+r*t}.
+ * 13. Multiply @p t by @p{G+F/(s+E+D/s)}.
+ * 14. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t.
+ * 15. Use the macro @p INSERT_WORDS() with the arguments @p t,
+ *     @p{high+0x00000001} and @p 0.
+ * 16. Set @p s to @p{t*t}.
+ * 17. Set @p r to @p{x/s}.
+ * 18. Set @p w to @p{t+t}.
+ * 19. Set @p r to @p{(r-t)/(w+r)}.
+ * 20. Set @p t to @p{t+t*r}.
+ * 21. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t.
+ * 22. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
+ *     @p{high|sign}.
+ * 23. Return @p{(t)}.
  *
  * @calls
  * None.

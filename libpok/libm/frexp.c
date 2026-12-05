@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -59,51 +64,51 @@ static const double
 two54 =  1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
 
 /**
- * @funcname `frexp`
+ * @funcname frexp
  *
  * @description
  * Splits x into a mantissa in [0.5, 1) and a power of 2.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `eptr` | `int *` | [out] Where the power of 2 is stored. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{eptr, int *, [out] Where the power of 2 is stored.}
+ * @endtable
  *
  * @return The mantissa.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `two54` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{two54, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
- * | `ix` | `int32_t` | The high word of x without the sign bit |
- * | `lx` | `int32_t` | The low word of x |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @row{ix, int32_t, The high word of x without the sign bit}
+ * @row{lx, int32_t, The low word of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `hx`, `lx` and `x`.
- * 2. Set `ix` to `0x7fffffff&hx`.
- * 3. Set `*eptr` to `0`.
- * 4. If `ix` is greater than or equal to `0x7ff00000` or `(ix|lx)` is equal to
- *    `0`:
- *    1. Return `x`.
- * 5. If `ix` is less than `0x00100000`:
- *    1. Multiply `x` by `two54`.
- *    2. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- *    3. Set `ix` to `hx&0x7fffffff`.
- *    4. Set `*eptr` to `-54`.
- * 6. Add `((uint32_t)ix>>20)-1022` to `*eptr`.
- * 7. Set `hx` to `(hx&0x800fffff)|0x3fe00000`.
- * 8. Use the macro `SET_HIGH_WORD()` with the arguments `x` and `hx`.
- * 9. Return `x`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ * 2. Set @p ix to @p{0x7fffffff&hx}.
+ * 3. Set @p{*eptr} to @p 0.
+ * 4. If @p ix is greater than or equal to @p{0x7ff00000} or @p{(ix|lx)} is
+ *    equal to @p 0:
+ *    1. Return @p x.
+ * 5. If @p ix is less than @p{0x00100000}:
+ *    1. Multiply @p x by @p two54.
+ *    2. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ *    3. Set @p ix to @p{hx&0x7fffffff}.
+ *    4. Set @p{*eptr} to @p -54.
+ * 6. Add @p{((uint32_t)ix>>20)-1022} to @p{*eptr}.
+ * 7. Set @p hx to @p{(hx&0x800fffff)|0x3fe00000}.
+ * 8. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p hx.
+ * 9. Return @p x.
  *
  * @calls
  * None.

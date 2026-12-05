@@ -18,6 +18,11 @@
  * guard isn't a reserved identifier.
  * Modified by Kirill Brazhnikov, 2026-11-13: the unused macro
  * pok_current_partition_preemption_disabled is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,7 @@
 #include <core/syscall.h>
 
 /**
- * @macroname `pok_partition_set_mode`
+ * @macroname pok_partition_set_mode
  *
  * @description
  * The name of the system call pok_partition_set_mode_current() in libpok.
@@ -48,7 +53,7 @@
 #define pok_partition_set_mode pok_partition_set_mode_current
 
 /**
- * @macroname `pok_partition_inc_lock_level`
+ * @macroname pok_partition_inc_lock_level
  *
  * @description
  * The name of the system call pok_current_partition_inc_lock_level() in libpok.
@@ -56,7 +61,7 @@
 #define pok_partition_inc_lock_level pok_current_partition_inc_lock_level
 
 /**
- * @macroname `pok_partition_dec_lock_level`
+ * @macroname pok_partition_dec_lock_level
  *
  * @description
  * The name of the system call pok_current_partition_dec_lock_level() in libpok.

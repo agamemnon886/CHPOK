@@ -23,14 +23,18 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBJET_DEBUG_H
 #define LIBJET_DEBUG_H
 #include <stdint.h>
 
-/** \cond */
+/** @prototypes */
 void hexdump (const void *addr, int32_t len);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_DEBUG_H */

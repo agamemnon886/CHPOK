@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -58,76 +63,77 @@
 static const double one = 1.0;
 
 /**
- * @funcname `modf`
+ * @funcname modf
  *
  * @description
  * Splits x into its integer and fractional parts, both with the sign of x.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `iptr` | `double *` | [out] Where the integer part is stored. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{iptr, double *, [out] Where the integer part is stored.}
+ * @endtable
  *
  * @return The fractional part.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{one, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `high` | `uint32_t` | The high word of x |
- * | `i` | `uint32_t` | A temporary of the computation |
- * | `i0` | `int32_t` | The high word of x |
- * | `i1` | `int32_t` | The low word of x |
- * | `jj0` | `int32_t` | A temporary of the computation |
+ * @table
+ * @row{high, uint32_t, The high word of x}
+ * @row{i, uint32_t, A temporary of the computation}
+ * @row{i0, int32_t, The high word of x}
+ * @row{i1, int32_t, The low word of x}
+ * @row{jj0, int32_t, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `EXTRACT_WORDS()` with the arguments `i0`, `i1` and `x`.
- * 2. Set `jj0` to `(((uint32_t)i0>>20)&0x7ff)-0x3ff`.
- * 3. If `jj0` is less than `20`:
- *    1. If `jj0` is less than `0`:
- *       1. Use the macro `INSERT_WORDS()` with the arguments `*iptr`,
- *          `i0&0x80000000` and `0`.
- *       2. Return `x`.
+ * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p i0, @p i1 and @p x.
+ * 2. Set @p jj0 to @p{(((uint32_t)i0>>20)&0x7ff)-0x3ff}.
+ * 3. If @p jj0 is less than @p 20:
+ *    1. If @p jj0 is less than @p 0:
+ *       1. Use the macro @p INSERT_WORDS() with the arguments @p{*iptr},
+ *          @p{i0&0x80000000} and @p 0.
+ *       2. Return @p x.
  *    2. Otherwise:
- *       1. Set `i` to `(0x000fffff)>>jj0`.
- *       2. If `((i0&i)|i1)` is equal to `0`:
- *          1. Set `*iptr` to `x`.
- *          2. Use the macro `GET_HIGH_WORD()` with the arguments `high` and
- *             `x`.
- *          3. Use the macro `INSERT_WORDS()` with the arguments `x`,
- *             `high&0x80000000` and `0`.
- *          4. Return `x`.
+ *       1. Set @p i to @p{(0x000fffff)>>jj0}.
+ *       2. If @p{((i0&i)|i1)} is equal to @p 0:
+ *          1. Set @p{*iptr} to @p x.
+ *          2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
+ *             @p x.
+ *          3. Use the macro @p INSERT_WORDS() with the arguments @p x,
+ *             @p{high&0x80000000} and @p 0.
+ *          4. Return @p x.
  *       3. Otherwise:
- *          1. Use the macro `INSERT_WORDS()` with the arguments `*iptr`,
- *             `i0&(~i)` and `0`.
- *          2. Return `x - *iptr`.
- * 4. Otherwise, if `jj0` is greater than `51`:
- *    1. Set `*iptr` to `x*one`.
- *    2. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `x`.
- *    3. Use the macro `INSERT_WORDS()` with the arguments `x`,
- *       `high&0x80000000` and `0`.
- *    4. Return `x`.
+ *          1. Use the macro @p INSERT_WORDS() with the arguments @p{*iptr},
+ *             @p{i0&(~i)} and @p 0.
+ *          2. Return @p{x - *iptr}.
+ * 4. Otherwise, if @p jj0 is greater than @p 51:
+ *    1. Set @p{*iptr} to @p{x*one}.
+ *    2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p x.
+ *    3. Use the macro @p INSERT_WORDS() with the arguments @p x,
+ *       @p{high&0x80000000} and @p 0.
+ *    4. Return @p x.
  * 5. Otherwise:
- *    1. Set `i` to `((uint32_t)(0xffffffff))>>(jj0-20)`.
- *    2. If `(i1&i)` is equal to `0`:
- *       1. Set `*iptr` to `x`.
- *       2. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `x`.
- *       3. Use the macro `INSERT_WORDS()` with the arguments `x`,
- *          `high&0x80000000` and `0`.
- *       4. Return `x`.
+ *    1. Set @p i to @p{((uint32_t)(0xffffffff))>>(jj0-20)}.
+ *    2. If @p{(i1&i)} is equal to @p 0:
+ *       1. Set @p{*iptr} to @p x.
+ *       2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
+ *          @p x.
+ *       3. Use the macro @p INSERT_WORDS() with the arguments @p x,
+ *          @p{high&0x80000000} and @p 0.
+ *       4. Return @p x.
  *    3. Otherwise:
- *       1. Use the macro `INSERT_WORDS()` with the arguments `*iptr`, `i0` and
- *          `i1&(~i)`.
- *       2. Return `x - *iptr`.
+ *       1. Use the macro @p INSERT_WORDS() with the arguments @p{*iptr}, @p i0
+ *          and @p{i1&(~i)}.
+ *       2. Return @p{x - *iptr}.
  *
  * @calls
  * None.

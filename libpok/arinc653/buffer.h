@@ -18,6 +18,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: the structures and enums are used
  * by their typedef names: msection_t, msection_wq_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef LIBJET_ARINC_BUFFER_H
@@ -32,7 +38,7 @@
 #include <types.h>
 
 /**
- * @typename `arinc_buffer_t`
+ * @typename arinc_buffer_t
  *
  * @description
  * A buffer of the partition (CREATE_BUFFER()): a ring of messages, in the

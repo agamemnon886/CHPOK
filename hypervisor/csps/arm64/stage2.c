@@ -47,6 +47,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -63,15 +69,15 @@
 #include <arch/internal.h>
 
 /**
- * @funcname `table_pa`
+ * @funcname table_pa
  *
  * @description
  * Returns the physical address of a stage-2 table (identity-mapped).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `table` | `const uint64_t *` | [in] The table. |
+ * @table
+ * @row{table, const uint64_t *, [in] The table.}
+ * @endtable
  *
  * @return Its physical address.
  *
@@ -82,22 +88,18 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_STAGE2_TABLE_PA_01}: `table_pa()` shall give the physical
+ * - @hlrid{HLRQ_STAGE2_TABLE_PA_01}: @p table_pa() shall give the physical
  *   address of a stage 2 table, which the hypervisor maps at the same address.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STAGE2_TABLE_PA_01}
+ *   @traced_from{SRQ_HV_MEM_001}
+ *   @traces_to{LLRQ_STAGE2_TABLE_PA_01}
  *
  * @llr
- * - \llrid{LLRQ_STAGE2_TABLE_PA_01}: `table_pa()` shall return the address of
+ * - @llrid{LLRQ_STAGE2_TABLE_PA_01}: @p table_pa() shall return the address of
  *   the table.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_TABLE_PA_01}
+ *   @traced_from{HLRQ_STAGE2_TABLE_PA_01}
  *
  * @design
- * 1. Return `(uint64_t) (uintptr_t) table`. \llrref{LLRQ_STAGE2_TABLE_PA_01}
+ * 1. Return @p{(uint64_t) (uintptr_t) table}. @llrref{LLRQ_STAGE2_TABLE_PA_01}
  *
  * @calls
  * None.
@@ -113,16 +115,16 @@ static uint64_t table_pa(const uint64_t *table)
 }
 
 /**
- * @funcname `index_of`
+ * @funcname index_of
  *
  * @description
  * Returns the index of an address in a table of a level.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `address` | `uint64_t` | [in] The address. |
- * | `shift` | `uint32_t` | [in] The shift of the level. |
+ * @table
+ * @row{address, uint64_t, [in] The address.}
+ * @row{shift, uint32_t, [in] The shift of the level.}
+ * @endtable
  *
  * @return The index, 0-511.
  *
@@ -133,23 +135,19 @@ static uint64_t table_pa(const uint64_t *table)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_STAGE2_INDEX_OF_01}: `index_of()` shall give the index of an
+ * - @hlrid{HLRQ_STAGE2_INDEX_OF_01}: @p index_of() shall give the index of an
  *   address in a table of a level.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STAGE2_INDEX_OF_01}
+ *   @traced_from{SRQ_HV_MEM_001}
+ *   @traces_to{LLRQ_STAGE2_INDEX_OF_01}
  *
  * @llr
- * - \llrid{LLRQ_STAGE2_INDEX_OF_01}: `index_of()` shall return `address`
- *   shifted right by `shift` bits and masked with `ENTRIES` minus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_INDEX_OF_01}
+ * - @llrid{LLRQ_STAGE2_INDEX_OF_01}: @p index_of() shall return @p address
+ *   shifted right by @p shift bits and masked with @p{ENTRIES} minus 1.
+ *   @traced_from{HLRQ_STAGE2_INDEX_OF_01}
  *
  * @design
- * 1. Return `(uint32_t) ((address >> shift) & (ENTRIES - 1U))`.
- *    \llrref{LLRQ_STAGE2_INDEX_OF_01}
+ * 1. Return @p{(uint32_t) ((address >> shift) & (ENTRIES - 1U))}.
+ *    @llrref{LLRQ_STAGE2_INDEX_OF_01}
  *
  * @calls
  * None.
@@ -160,62 +158,56 @@ static uint32_t index_of(uint64_t address, uint32_t shift)
 }
 
 /**
- * @funcname `map_device`
+ * @funcname map_device
  *
  * @description
  * Maps a 4 KiB guest-physical page to a host-physical device page (device
  * memory, not executable).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `t` | `stage2_tables_t *` | [in] The VM's tables. |
- * | `ipa` | `uint64_t` | [in] The guest-physical page. |
- * | `pa` | `uint64_t` | [in] The host-physical page. |
+ * @table
+ * @row{t, stage2_tables_t *, [in] The VM's tables.}
+ * @row{ipa, uint64_t, [in] The guest-physical page.}
+ * @row{pa, uint64_t, [in] The host-physical page.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `l3` | `uint64_t *` | The level 3 table of the page: the GIC's or the UARTs' |
+ * @table
+ * @row{l3, uint64_t *, The level 3 table of the page: the GIC's or the UARTs'}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_STAGE2_MAP_DEVICE_01}: `map_device()` shall map a 4 KiB guest
+ * - @hlrid{HLRQ_STAGE2_MAP_DEVICE_01}: @p map_device() shall map a 4 KiB guest
  *   physical page to a device page of the host, as device memory, not
  *   executable.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STAGE2_MAP_DEVICE_01}
- *   - \llrref{LLRQ_STAGE2_MAP_DEVICE_02}
+ *   @traced_from{SRQ_HV_MEM_003}
+ *   @traces_to{LLRQ_STAGE2_MAP_DEVICE_01, LLRQ_STAGE2_MAP_DEVICE_02}
  *
  * @llr
- * - \llrid{LLRQ_STAGE2_MAP_DEVICE_01}: If `index_of()` gives the same level 2
- *   index for `ipa` as for `HV_GUEST_GICD`, `map_device()` shall set the entry
- *   of the table `l3_gic` at the level 3 index of `ipa` (`index_of()`) to `pa`
- *   with `S2_DEVICE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_MAP_DEVICE_01}
- * - \llrid{LLRQ_STAGE2_MAP_DEVICE_02}: If `index_of()` gives another level 2
- *   index for `ipa` than for `HV_GUEST_GICD`, `map_device()` shall set the
- *   entry of the table `l3_uart` at the level 3 index of `ipa` (`index_of()`)
- *   to `pa` with `S2_DEVICE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_MAP_DEVICE_01}
+ * - @llrid{LLRQ_STAGE2_MAP_DEVICE_01}: If @p index_of() gives the same level 2
+ *   index for @p ipa as for @p{HV_GUEST_GICD}, @p map_device() shall set the
+ *   entry of the table @p l3_gic at the level 3 index of @p ipa (@p index_of())
+ *   to @p pa with @p{S2_DEVICE}.
+ *   @traced_from{HLRQ_STAGE2_MAP_DEVICE_01}
+ * - @llrid{LLRQ_STAGE2_MAP_DEVICE_02}: If @p index_of() gives another level 2
+ *   index for @p ipa than for @p{HV_GUEST_GICD}, @p map_device() shall set the
+ *   entry of the table @p l3_uart at the level 3 index of @p ipa (@p
+ *   index_of()) to @p pa with @p{S2_DEVICE}.
+ *   @traced_from{HLRQ_STAGE2_MAP_DEVICE_01}
  *
  * @design
- * 1. Set `l3` to `t->l3_gic` if
- *    `index_of(ipa, L2_SHIFT) == index_of(HV_GUEST_GICD, L2_SHIFT)` holds,
- *    otherwise `t->l3_uart`. \llrref{LLRQ_STAGE2_MAP_DEVICE_01},
- *    \llrref{LLRQ_STAGE2_MAP_DEVICE_02}
- * 2. Set `l3[index_of(ipa, L3_SHIFT)]` to `pa | S2_DEVICE`.
- *    \llrref{LLRQ_STAGE2_MAP_DEVICE_01}, \llrref{LLRQ_STAGE2_MAP_DEVICE_02}
+ * 1. Set @p l3 to @p{t->l3_gic} if
+ *    @p{index_of(ipa, L2_SHIFT) == index_of(HV_GUEST_GICD, L2_SHIFT)} holds,
+ *    otherwise @p{t->l3_uart}. @llrref{LLRQ_STAGE2_MAP_DEVICE_01},
+ *    @llrref{LLRQ_STAGE2_MAP_DEVICE_02}
+ * 2. Set @p{l3[index_of(ipa, L3_SHIFT)]} to @p{pa | S2_DEVICE}.
+ *    @llrref{LLRQ_STAGE2_MAP_DEVICE_01}, @llrref{LLRQ_STAGE2_MAP_DEVICE_02}
  *
  * @calls
- * - `index_of()`
+ * - index_of()
  */
 static void map_device(stage2_tables_t *t, uint64_t ipa, uint64_t pa)
 {
@@ -227,17 +219,18 @@ static void map_device(stage2_tables_t *t, uint64_t ipa, uint64_t pa)
 }
 
 /**
- * @funcname `stage2_build`
+ * @funcname stage2_build
  *
  * @description
  * Builds the stage-2 tables of a VM, once its RAM is placed and its UARTs are
  * set up.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `vm` | `const hv_vm_t *` | [in] The VM. |
- * | `gicv` | `uint64_t` | [in] The physical address of the host's virtual CPU interface. |
+ * @table
+ * @row{vm, const hv_vm_t *, [in] The VM.}
+ * @row{gicv, uint64_t, [in] The physical address of the host's virtual CPU
+ *   interface.}
+ * @endtable
  *
  * @return The VM's VTTBR_EL2: the tables and the VMID (VM index + 1).
  *
@@ -245,125 +238,112 @@ static void map_device(stage2_tables_t *t, uint64_t ipa, uint64_t pa)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tables` | `static stage2_tables_t[HV_MAX_VMS]` | The tables of the VMs |
- * | `t` | `stage2_tables_t *` | The tables of this VM |
- * | `blocks` | `uint64_t` | The number of 2 MiB blocks of RAM |
- * | `uarts` | `const uint64_t[2]` | The guest-physical pages of the two PL011s |
- * | `offset` | `uint64_t` | The offset of a GICC page |
- * | `uart` | `const hv_vuart_t *` | A guest UART |
- * | `i` | `uint64_t` | The index of a UART (uint32_t) or of a RAM block (uint64_t) |
+ * @table
+ * @row{tables, static stage2_tables_t[HV_MAX_VMS], The tables of the VMs}
+ * @row{t, stage2_tables_t *, The tables of this VM}
+ * @row{blocks, uint64_t, The number of 2 MiB blocks of RAM}
+ * @row{uarts, const uint64_t[2], The guest-physical pages of the two PL011s}
+ * @row{offset, uint64_t, The offset of a GICC page}
+ * @row{uart, const hv_vuart_t *, A guest UART}
+ * @row{i, uint64_t, The index of a UART (uint32_t) or of a RAM block
+ *   (uint64_t)}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_STAGE2_STAGE2_BUILD_01}: `stage2_build()` shall build the stage
- *   2 tables of a VM: its RAM at guest physical address `0x40000000` with 2 MiB
- *   blocks of its host RAM, and the device pages that it uses directly, and
- *   nothing else.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_001}
- *   - \srqref{SRQ_HV_MEM_006}
- *   - \srqref{SRQ_HV_VM_002}
- *   - \srqref{SRQ_HV_VM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
- *   - \llrref{LLRQ_STAGE2_STAGE2_BUILD_04}
- *   - \llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
- * - \hlrid{HLRQ_STAGE2_STAGE2_BUILD_02}: `stage2_build()` shall map the virtual
- *   CPU interface of the GIC as the guest's CPU interface, and the PL011s that
- *   are passed through.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_003}
- *   - \srqref{SRQ_HV_INT_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_STAGE2_STAGE2_BUILD_02}
- *   - \llrref{LLRQ_STAGE2_STAGE2_BUILD_03}
+ * - @hlrid{HLRQ_STAGE2_STAGE2_BUILD_01}: @p stage2_build() shall build the
+ *   stage 2 tables of a VM: its RAM at guest physical address @p{0x40000000}
+ *   with 2 MiB blocks of its host RAM, and the device pages that it uses
+ *   directly, and nothing else.
+ *   @traced_from{SRQ_HV_MEM_001, SRQ_HV_MEM_006, SRQ_HV_VM_002, SRQ_HV_VM_009}
+ *   @traces_to{LLRQ_STAGE2_STAGE2_BUILD_01, LLRQ_STAGE2_STAGE2_BUILD_04,
+ *     LLRQ_STAGE2_STAGE2_BUILD_05}
+ * - @hlrid{HLRQ_STAGE2_STAGE2_BUILD_02}: @p stage2_build() shall map the
+ *   virtual CPU interface of the GIC as the guest's CPU interface, and the
+ *   PL011s that are passed through.
+ *   @traced_from{SRQ_HV_MEM_003, SRQ_HV_INT_008}
+ *   @traces_to{LLRQ_STAGE2_STAGE2_BUILD_02, LLRQ_STAGE2_STAGE2_BUILD_03}
  *
  * @llr
- * - \llrid{LLRQ_STAGE2_STAGE2_BUILD_01}: `stage2_build()` shall set every byte
- *   of the tables of the VM, by its index, to 0 with `memset()`, and then set,
- *   with `DESC_TABLE`, the level 1 entry of `HV_GUEST_GICD` to the address of
- *   `l2_devices`, the level 1 entry of `HV_GUEST_RAM` to the address of
- *   `l2_ram`, the entry of `l2_devices` for `HV_GUEST_GICD` to the address of
- *   `l3_gic`, and the entry of `l2_devices` for `HV_GUEST_UART0` to the address
- *   of `l3_uart` (`index_of()`, `table_pa()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_STAGE2_BUILD_01}
- * - \llrid{LLRQ_STAGE2_STAGE2_BUILD_02}: For each offset below
- *   `HV_GUEST_GICC_SIZE`, in steps of `HV_PAGE_SIZE`, `stage2_build()` shall
- *   call `map_device()` once with the tables, `HV_GUEST_GICC` plus the offset
- *   and `gicv` plus the offset.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_STAGE2_BUILD_02}
- * - \llrid{LLRQ_STAGE2_STAGE2_BUILD_03}: If and only if `passthrough` of UART 0
- *   or 1 of the VM is true, `stage2_build()` shall call `map_device()` once for
- *   that UART with the tables, `HV_GUEST_UART0` for UART 0 or `HV_GUEST_UART1`
- *   for UART 1, and the result of `hv_uart_base()` for the host port of the
- *   UART.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_STAGE2_BUILD_02}
- * - \llrid{LLRQ_STAGE2_STAGE2_BUILD_04}: For each `i` that is less than the
- *   memory size of the configuration shifted right by `L2_SHIFT` and less than
- *   `ENTRIES`, `stage2_build()` shall set entry `i` of `l2_ram` to the RAM base
- *   of the VM plus `i` shifted left by `L2_SHIFT`, with `S2_RAM`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_STAGE2_BUILD_01}
- * - \llrid{LLRQ_STAGE2_STAGE2_BUILD_05}: `stage2_build()` shall then call
- *   `arm64_dsb_ish()` and return the index of the VM plus 1, shifted left by
- *   `VTTBR_VMID_SHIFT`, with the address of the level 1 table (`table_pa()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_STAGE2_STAGE2_BUILD_01}
+ * - @llrid{LLRQ_STAGE2_STAGE2_BUILD_01}: @p stage2_build() shall set every byte
+ *   of the tables of the VM, by its index, to 0 with @p memset(), and then set,
+ *   with @p{DESC_TABLE}, the level 1 entry of @p{HV_GUEST_GICD} to the address
+ *   of @p l2_devices, the level 1 entry of @p{HV_GUEST_RAM} to the address of
+ *   @p l2_ram, the entry of @p l2_devices for @p{HV_GUEST_GICD} to the address
+ *   of @p l3_gic, and the entry of @p l2_devices for @p{HV_GUEST_UART0} to the
+ *   address of @p l3_uart (@p index_of(), @p table_pa()).
+ *   @traced_from{HLRQ_STAGE2_STAGE2_BUILD_01}
+ * - @llrid{LLRQ_STAGE2_STAGE2_BUILD_02}: For each offset below
+ *   @p{HV_GUEST_GICC_SIZE}, in steps of @p{HV_PAGE_SIZE}, @p stage2_build()
+ *   shall call @p map_device() once with the tables, @p{HV_GUEST_GICC} plus the
+ *   offset and @p gicv plus the offset.
+ *   @traced_from{HLRQ_STAGE2_STAGE2_BUILD_02}
+ * - @llrid{LLRQ_STAGE2_STAGE2_BUILD_03}: If and only if @p passthrough of UART
+ *   0 or 1 of the VM is true, @p stage2_build() shall call @p map_device() once
+ *   for that UART with the tables, @p{HV_GUEST_UART0} for UART 0 or
+ *   @p{HV_GUEST_UART1} for UART 1, and the result of @p hv_uart_base() for the
+ *   host port of the UART.
+ *   @traced_from{HLRQ_STAGE2_STAGE2_BUILD_02}
+ * - @llrid{LLRQ_STAGE2_STAGE2_BUILD_04}: For each @p i that is less than the
+ *   memory size of the configuration shifted right by @p{L2_SHIFT} and less
+ *   than @p{ENTRIES}, @p stage2_build() shall set entry @p i of @p l2_ram to
+ *   the RAM base of the VM plus @p i shifted left by @p{L2_SHIFT}, with
+ *   @p{S2_RAM}.
+ *   @traced_from{HLRQ_STAGE2_STAGE2_BUILD_01}
+ * - @llrid{LLRQ_STAGE2_STAGE2_BUILD_05}: @p stage2_build() shall then call
+ *   @p arm64_dsb_ish() and return the index of the VM plus 1, shifted left by
+ *   @p{VTTBR_VMID_SHIFT}, with the address of the level 1 table (@p
+ *   table_pa()).
+ *   @traced_from{HLRQ_STAGE2_STAGE2_BUILD_01}
  *
  * @design
- * 1. Set `t` to the address of `tables[vm->index]`.
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_01},
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_02},
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_03},
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_04}, \llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
- * 2. Set `blocks` to `vm->config->memory_size >> L2_SHIFT`.
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_04}
- * 3. Set `uarts` to `{ HV_GUEST_UART0, HV_GUEST_UART1 }`.
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_03}
- * 4. Call `memset()` with the arguments `t`, `0` and `sizeof(*t)`.
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
- * 5. Set `t->l1[index_of(HV_GUEST_GICD, L1_SHIFT)]` to
- *    `table_pa(t->l2_devices) | DESC_TABLE`.
- *    \llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
- * 6. Set `t->l1[index_of(HV_GUEST_RAM, L1_SHIFT)]` to
- *    `table_pa(t->l2_ram) | DESC_TABLE`. \llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
- * 7. Set `t->l2_devices[index_of(HV_GUEST_GICD, L2_SHIFT)]` to
- *    `table_pa(t->l3_gic) | DESC_TABLE`. \llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
- * 8. Set `t->l2_devices[index_of(HV_GUEST_UART0, L2_SHIFT)]` to
- *    `table_pa(t->l3_uart) | DESC_TABLE`. \llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
- * 9. Set `offset` to `0U`; then while `offset` is less than
- *    `HV_GUEST_GICC_SIZE`, repeat (after each pass: add `HV_PAGE_SIZE` to
- *    `offset`): \llrref{LLRQ_STAGE2_STAGE2_BUILD_02}
- *    1. Call `map_device()` with the arguments `t`, `HV_GUEST_GICC + offset`
- *       and `gicv + offset`.
- * 10. Set `i` to `0U`; then while `i` is less than `2U`, repeat (after each
- *     pass: increment `i`): \llrref{LLRQ_STAGE2_STAGE2_BUILD_03}
- *     1. Set `uart` to the address of `vm->arch.uart[i]`.
- *     2. If `uart->passthrough` is true:
- *        1. Call `map_device()` with the arguments `t`, `uarts[i]` and
- *           `hv_uart_base(uart->host_port)`.
- * 11. Set `i` to `0U`; then while `i` is less than `blocks` and `i` is less
- *     than `ENTRIES`, repeat (after each pass: increment `i`):
- *     \llrref{LLRQ_STAGE2_STAGE2_BUILD_04}
- *     1. Set `t->l2_ram[i]` to `(vm->ram_base + (i << L2_SHIFT)) | S2_RAM`.
- * 12. Call `arm64_dsb_ish()`. \llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
+ * 1. Set @p t to the address of @p{tables[vm->index]}.
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_01},
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_02},
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_03},
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_04}, @llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
+ * 2. Set @p blocks to @p{vm->config->memory_size >> L2_SHIFT}.
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_04}
+ * 3. Set @p uarts to @p{{ HV_GUEST_UART0, HV_GUEST_UART1 }}.
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_03}
+ * 4. Call @p memset() with the arguments @p t, @p 0 and @p{sizeof(*t)}.
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
+ * 5. Set @p{t->l1[index_of(HV_GUEST_GICD, L1_SHIFT)]} to
+ *    @p{table_pa(t->l2_devices) | DESC_TABLE}.
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
+ * 6. Set @p{t->l1[index_of(HV_GUEST_RAM, L1_SHIFT)]} to
+ *    @p{table_pa(t->l2_ram) | DESC_TABLE}. @llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
+ * 7. Set @p{t->l2_devices[index_of(HV_GUEST_GICD, L2_SHIFT)]} to
+ *    @p{table_pa(t->l3_gic) | DESC_TABLE}. @llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
+ * 8. Set @p{t->l2_devices[index_of(HV_GUEST_UART0, L2_SHIFT)]} to
+ *    @p{table_pa(t->l3_uart) | DESC_TABLE}.
+ *    @llrref{LLRQ_STAGE2_STAGE2_BUILD_01}
+ * 9. Set @p offset to @p{0U}; then while @p offset is less than
+ *    @p{HV_GUEST_GICC_SIZE}, repeat (after each pass: add @p{HV_PAGE_SIZE} to
+ *    @p offset): @llrref{LLRQ_STAGE2_STAGE2_BUILD_02}
+ *    1. Call @p map_device() with the arguments @p t,
+ *       @p{HV_GUEST_GICC + offset} and @p{gicv + offset}.
+ * 10. Set @p i to @p{0U}; then while @p i is less than @p{2U}, repeat (after
+ *     each pass: increment @p i): @llrref{LLRQ_STAGE2_STAGE2_BUILD_03}
+ *     1. Set @p uart to the address of @p{vm->arch.uart[i]}.
+ *     2. If @p{uart->passthrough} is true:
+ *        1. Call @p map_device() with the arguments @p t, @p{uarts[i]} and
+ *           @p{hv_uart_base(uart->host_port)}.
+ * 11. Set @p i to @p{0U}; then while @p i is less than @p blocks and @p i is
+ *     less than @p{ENTRIES}, repeat (after each pass: increment @p i):
+ *     @llrref{LLRQ_STAGE2_STAGE2_BUILD_04}
+ *     1. Set @p{t->l2_ram[i]} to @p{(vm->ram_base + (i << L2_SHIFT)) | S2_RAM}.
+ * 12. Call @p arm64_dsb_ish(). @llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
  * 13. Return
- *     `((uint64_t) (vm->index + 1U) << VTTBR_VMID_SHIFT) | table_pa(t->l1)`.
- *     \llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
+ *     @p{((uint64_t) (vm->index + 1U) << VTTBR_VMID_SHIFT) | table_pa(t->l1)}.
+ *     @llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
  *
  * @calls
- * - `memset()`
- * - `index_of()`
- * - `table_pa()`
- * - `map_device()`
- * - `hv_uart_base()`
- * - `arm64_dsb_ish()`
+ * - memset()
+ * - index_of()
+ * - table_pa()
+ * - map_device()
+ * - hv_uart_base()
+ * - arm64_dsb_ish()
  */
 uint64_t stage2_build(const hv_vm_t *vm, uint64_t gicv)
 {

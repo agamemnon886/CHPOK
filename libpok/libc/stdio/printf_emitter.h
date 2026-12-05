@@ -22,6 +22,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the types of printf_emitter.c and
  * sprintf.c are moved here.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /* Emits characters, produced by printf-like format, in a generic way.*/
@@ -39,7 +46,7 @@
 #include <stddef.h>
 
 /**
- * @typename `emit_character_t`
+ * @typename emit_character_t
  *
  * @description
  * Emits one character of a printf() variant: its parameters are the character
@@ -48,13 +55,13 @@
 typedef void (*emit_character_t)(char c, void *private_data);
 
 /* For each character, determined by format and args, call emit_character().*/
-/** \cond */
+/** @prototypes */
 void printf_emitter(emit_character_t emit_character, void *private_data,
     const char* format, va_list arg);
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @typename `emitter_t`
+ * @typename emitter_t
  *
  * @description
  * Where the characters go: the output function of a printf() variant and its
@@ -66,7 +73,7 @@ typedef struct {
 } emitter_t;
 
 /**
- * @typename `format_spec_t`
+ * @typename format_spec_t
  *
  * @description
  * Conversion specification: flags, field width, precision and length.
@@ -80,7 +87,7 @@ typedef struct {
 } format_spec_t;
 
 /**
- * @typename `string_stream_t`
+ * @typename string_stream_t
  *
  * @description
  * The output of vsnprintf(): the buffer, the number of characters emitted and

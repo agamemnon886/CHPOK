@@ -36,6 +36,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-11: in @design, each string
  * literal of the "WRONG CONFIG" message is a code span of its own; the
  * parameters' directions come from the interface (args_dir).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
+ * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
+ * @endtable) and name the functions without backticks in @funcname and
+ * @calls.
  */
 
 /**
@@ -54,18 +59,18 @@
 
 
 /**
- * @funcname `wrapper_arinc_receive_message`
+ * @funcname wrapper_arinc_receive_message
  *
  * @description
  * The handle operation of the in port portA: calls
  * arinc_receive_message() of the component.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg0` | `self_t *` | [in] The component. |
- * | `arg1` | `const char *` | [in] Argument 1 of handle. |
- * | `arg2` | `size_t` | [in] Argument 2 of handle. |
+ * @table
+ * @row{arg0, self_t *, [in] The component.}
+ * @row{arg1, const char *, [in] Argument 1 of handle.}
+ * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @endtable
  *
  * @return The result of arinc_receive_message().
  *
@@ -80,13 +85,13 @@
  * @llr
  *
  * @design
- * 1. Call `arinc_receive_message()` with the arguments
- *    `(ARINC_RECEIVER*) arg0`,
- *    `arg1` and
- *    `arg2`, and return its result.
+ * 1. Call @p arinc_receive_message() with the arguments
+ *    @p{(ARINC_RECEIVER*) arg0},
+ *    @p{arg1} and
+ *    @p{arg2}, and return its result.
  *
  * @calls
- * - `arinc_receive_message()`
+ * - arinc_receive_message()
  */
     static ret_e wrapper_arinc_receive_message(
         self_t *arg0, const char * arg1, size_t arg2)
@@ -99,7 +104,7 @@
 
 
 /**
- * @funcname `__ARINC_RECEIVER_init__`
+ * @funcname __ARINC_RECEIVER_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
@@ -107,9 +112,9 @@
  * function arinc_receiver_init().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_RECEIVER *` | [in,out] The component. |
+ * @table
+ * @row{self, ARINC_RECEIVER *, [in,out] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -122,11 +127,11 @@
  * @llr
  *
  * @design
- * 1. Set `self->in.portA.ops.handle` to `wrapper_arinc_receive_message`.
- * 2. Call `arinc_receiver_init()` with the argument `self`.
+ * 1. Set @p{self->in.portA.ops.handle} to @p{wrapper_arinc_receive_message}.
+ * 2. Call @p arinc_receiver_init() with the argument @p self.
  *
  * @calls
- * - `arinc_receiver_init()`
+ * - arinc_receiver_init()
  */
 void __ARINC_RECEIVER_init__(ARINC_RECEIVER *self)
 {
@@ -136,16 +141,16 @@ void __ARINC_RECEIVER_init__(ARINC_RECEIVER *self)
 }
 
 /**
- * @funcname `__ARINC_RECEIVER_activity__`
+ * @funcname __ARINC_RECEIVER_activity__
  *
  * @description
  * One step of the component's activity (called in the loop of the glue
  * code): the component has none.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `self` | `ARINC_RECEIVER *` | [in] The component. |
+ * @table
+ * @row{self, ARINC_RECEIVER *, [in] The component.}
+ * @endtable
  *
  * @globals
  * None.
@@ -158,7 +163,7 @@ void __ARINC_RECEIVER_init__(ARINC_RECEIVER *self)
  * @llr
  *
  * @design
- * 1. Mark `self` as not used.
+ * 1. Mark @p self as not used.
  *
  * @calls
  * None.

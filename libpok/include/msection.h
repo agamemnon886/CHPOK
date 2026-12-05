@@ -33,6 +33,10 @@
  * pok_ret_e (was pok_ret_t); the Doxygen comment of the file is removed (header
  * files are not documented); the Doxygen headers of the static inline functions
  * are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBJET_MSECTION_H
@@ -41,7 +45,7 @@
 #include <uapi/msection.h>
 
 /* Initialize mscection object. */
-/** \cond */
+/** @prototypes */
 void msection_init(msection_t* section);
 
 /* 
@@ -93,7 +97,7 @@ pok_ret_e msection_wait(msection_t* section, pok_time_t timeout);
  *     POK_ERRNO_UNAVAILABLE: thread_id is invalid.
  */
 pok_ret_e msection_notify(msection_t* section, pok_thread_id_t thread_id);
-/** \endcond */
+/** @endprototypes */
 
 
 /*
@@ -111,7 +115,7 @@ static inline void msection_wq_init(msection_wq_t* wq)
  * If 'next' is not JET_THREAD_ID_NONE, add before given thread.
  * Otherwise add to the end of the queue.
  */
-/** \cond */
+/** @prototypes */
 void msection_wq_add(msection_wq_t* wq, pok_thread_id_t next);
 
 /* 
@@ -159,6 +163,6 @@ pok_ret_e msection_wq_notify(msection_t* section,
  */
 size_t msection_wq_size(msection_t* section,
    msection_wq_t* wq);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_MSECTION_H */

@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -49,16 +54,16 @@
 #include "math_private.h"
 
 /**
- * @funcname `logbf`
+ * @funcname logbf
  *
  * @description
  * Computes the binary exponent of x, as a floating value, in float (C
  * standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -66,28 +71,28 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ix` | `int32_t` | The bits of x |
+ * @table
+ * @row{ix, int32_t, The bits of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- * 2. Keep only the bits `0x7fffffff` of `ix`.
- * 3. If `ix` is equal to `0`:
- *    1. Return `(float)-1.0/fabsf(x)`.
- * 4. If `ix` is greater than or equal to `0x7f800000`:
- *    1. Return `x*x`.
- * 5. If `(ix>>=23)` is equal to `0`:
- *    1. Return `-126.0`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ * 2. Keep only the bits @p{0x7fffffff} of @p ix.
+ * 3. If @p ix is equal to @p 0:
+ *    1. Return @p{(float)-1.0/fabsf(x)}.
+ * 4. If @p ix is greater than or equal to @p{0x7f800000}:
+ *    1. Return @p{x*x}.
+ * 5. If @p{(ix>>=23)} is equal to @p 0:
+ *    1. Return @p{-126.0}.
  * 6. Otherwise:
- *    1. Return `(float) (ix-127)`.
+ *    1. Return @p{(float) (ix-127)}.
  *
  * @calls
- * - `fabsf()`
+ * - fabsf()
  */
 float
 logbf(float x)

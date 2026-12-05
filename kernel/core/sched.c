@@ -76,6 +76,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -139,7 +145,7 @@ static jet_context_t* idle_sp;
 static uint32_t idle_stack;
 
 /**
- * @funcname `idle_function`
+ * @funcname idle_function
  *
  * @description
  * The context that runs while a paused partition (monitor) has its slot:
@@ -152,29 +158,25 @@ static uint32_t idle_stack;
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_IDLE_FUNCTION_01}: `idle_function()` shall run nothing in
- *   the slots of a partition that the monitor keeps paused, with preemption
+ * - @hlrid{HLRQ_SCHED_IDLE_FUNCTION_01}: @p idle_function() shall run nothing
+ *   in the slots of a partition that the monitor keeps paused, with preemption
  *   enabled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_008}
- *   - \srqref{SRQ_JET_DBG_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_IDLE_FUNCTION_01}
+ *   @traced_from{SRQ_JET_DBG_008, SRQ_JET_DBG_016}
+ *   @traces_to{LLRQ_SCHED_IDLE_FUNCTION_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_IDLE_FUNCTION_01}: `idle_function()` shall call
- *   `pok_preemption_enable()` and then `ja_inf_loop()`, which does not return.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_IDLE_FUNCTION_01}
+ * - @llrid{LLRQ_SCHED_IDLE_FUNCTION_01}: @p idle_function() shall call
+ *   @p pok_preemption_enable() and then @p ja_inf_loop(), which does not
+ *   return.
+ *   @traced_from{HLRQ_SCHED_IDLE_FUNCTION_01}
  *
  * @design
- * 1. Call `pok_preemption_enable()`. \llrref{LLRQ_SCHED_IDLE_FUNCTION_01}
- * 2. Call `ja_inf_loop()`. \llrref{LLRQ_SCHED_IDLE_FUNCTION_01}
+ * 1. Call @p pok_preemption_enable(). @llrref{LLRQ_SCHED_IDLE_FUNCTION_01}
+ * 2. Call @p ja_inf_loop(). @llrref{LLRQ_SCHED_IDLE_FUNCTION_01}
  *
  * @calls
- * - `pok_preemption_enable()`
- * - `ja_inf_loop()`
+ * - pok_preemption_enable()
+ * - ja_inf_loop()
  */
 static void idle_function(void)
 {
@@ -192,16 +194,16 @@ static void idle_function(void)
 static jet_fp_store_t* fp_store_last = NULL;
 
 /**
- * @funcname `pok_partition_reset`
+ * @funcname pok_partition_reset
  *
  * @description
  * Resets a partition's scheduling state so that it restarts: no context (it
  * starts again at its entry), a new generation, an empty event ring.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in,out] The partition. |
+ * @table
+ * @row{part, pok_partition_t *, [in,out] The partition.}
+ * @endtable
  *
  * @globals
  * None.
@@ -210,43 +212,37 @@ static jet_fp_store_t* fp_store_last = NULL;
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PARTITION_RESET_01}: `pok_partition_reset()` shall
+ * - @hlrid{HLRQ_SCHED_POK_PARTITION_RESET_01}: @p pok_partition_reset() shall
  *   make a partition start afresh, at its entry, the next time that it runs,
  *   with no pending events.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_008}
- *   - \srqref{SRQ_JET_HM_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RESET_02}
+ *   @traced_from{SRQ_JET_SCHED_008, SRQ_JET_HM_003}
+ *   @traces_to{LLRQ_SCHED_POK_PARTITION_RESET_01,
+ *     LLRQ_SCHED_POK_PARTITION_RESET_02}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RESET_01}: `pok_partition_reset()` shall
- *   set `sp` of `part` to NULL and `restarted_externally` to `TRUE`, increment
- *   `partition_generation`, and set `partition_event_end` and
- *   `partition_event_begin` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RESET_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RESET_02}: If and only if
- *   `partition_generation` is 0 after the increment, `pok_partition_reset()`
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RESET_01}: @p pok_partition_reset() shall
+ *   set @p sp of @p part to NULL and @p restarted_externally to @p{TRUE},
+ *   increment @p partition_generation, and set @p partition_event_end and
+ *   @p partition_event_begin to 0.
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RESET_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RESET_02}: If and only if
+ *   @p partition_generation is 0 after the increment, @p pok_partition_reset()
  *   shall set it to 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RESET_01}
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RESET_01}
  *
  * @design
- * 1. Set `part->sp` to `NULL`. \llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
- * 2. Set `part->restarted_externally` to `TRUE`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
- * 3. Increment `part->partition_generation`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
- * 4. If `part->partition_generation` is equal to `0U`:
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESET_02}
- *    1. Set `part->partition_generation` to `1`.
- * 5. Set `part->partition_event_end` to `0`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
- * 6. Set `part->partition_event_begin` to `0`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
+ * 1. Set @p{part->sp} to @p NULL. @llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
+ * 2. Set @p{part->restarted_externally} to @p{TRUE}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
+ * 3. Increment @p{part->partition_generation}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
+ * 4. If @p{part->partition_generation} is equal to @p{0U}:
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESET_02}
+ *    1. Set @p{part->partition_generation} to @p 1.
+ * 5. Set @p{part->partition_event_end} to @p 0.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
+ * 6. Set @p{part->partition_event_begin} to @p 0.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESET_01}
  *
  * @calls
  * None.
@@ -269,83 +265,72 @@ static void pok_partition_reset(pok_partition_t* part)
 static pok_bool_t sched_need_recheck;
 
 /**
- * @funcname `start_partition`
+ * @funcname start_partition
  *
  * @description
  * The first code of a partition's context: initializes its state and calls its
  * start operation; loops if that returns.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_START_PARTITION_01}: `start_partition()` shall clear the
+ * - @hlrid{HLRQ_SCHED_START_PARTITION_01}: @p start_partition() shall clear the
  *   pending events of a partition that starts or restarts and disable its local
  *   preemption, as the first code that the partition runs.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_004}
- *   - \srqref{SRQ_JET_PART_013}
- *   - \srqref{SRQ_JET_SCHED_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_START_PARTITION_01}
- * - \hlrid{HLRQ_SCHED_START_PARTITION_02}: `start_partition()` shall then start
- *   the partition by its start operation.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_013}
- *   - \srqref{SRQ_JET_SCHED_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_START_PARTITION_02}
- *   - \llrref{LLRQ_SCHED_START_PARTITION_03}
+ *   @traced_from{SRQ_JET_PART_004, SRQ_JET_PART_013, SRQ_JET_SCHED_004}
+ *   @traces_to{LLRQ_SCHED_START_PARTITION_01}
+ * - @hlrid{HLRQ_SCHED_START_PARTITION_02}: @p start_partition() shall then
+ *   start the partition by its start operation.
+ *   @traced_from{SRQ_JET_PART_013, SRQ_JET_SCHED_004}
+ *   @traces_to{LLRQ_SCHED_START_PARTITION_02, LLRQ_SCHED_START_PARTITION_03}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_START_PARTITION_01}: `start_partition()` shall set, in
- *   `current_partition`, `is_event` to `FALSE`, `partition_event_end` and
- *   `partition_event_begin` to 0 and `preempt_local_disabled` to `TRUE`, and
- *   then call `pok_preemption_enable()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_START_PARTITION_01}
- * - \llrid{LLRQ_SCHED_START_PARTITION_02}: If `part_ops` of the partition is
- *   not NULL and its `start` is not NULL, `start_partition()` shall call
- *   `start` and then `ja_inf_loop()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_START_PARTITION_02}
- * - \llrid{LLRQ_SCHED_START_PARTITION_03}: If `part_ops` of the partition is
- *   NULL or its `start` is NULL, `start_partition()` shall call `ja_inf_loop()`
- *   without calling a start operation.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_START_PARTITION_02}
+ * - @llrid{LLRQ_SCHED_START_PARTITION_01}: @p start_partition() shall set, in
+ *   @p current_partition, @p is_event to @p{FALSE}, @p partition_event_end and
+ *   @p partition_event_begin to 0 and @p preempt_local_disabled to @p{TRUE},
+ *   and then call @p pok_preemption_enable().
+ *   @traced_from{HLRQ_SCHED_START_PARTITION_01}
+ * - @llrid{LLRQ_SCHED_START_PARTITION_02}: If @p part_ops of the partition is
+ *   not NULL and its @p{start} is not NULL, @p start_partition() shall call
+ *   @p{start} and then @p ja_inf_loop().
+ *   @traced_from{HLRQ_SCHED_START_PARTITION_02}
+ * - @llrid{LLRQ_SCHED_START_PARTITION_03}: If @p part_ops of the partition is
+ *   NULL or its @p{start} is NULL, @p start_partition() shall call
+ *   @p ja_inf_loop() without calling a start operation.
+ *   @traced_from{HLRQ_SCHED_START_PARTITION_02}
  *
  * @design
- * 1. Set `part` to `current_partition`. \llrref{LLRQ_SCHED_START_PARTITION_01}
- * 2. Set `part->is_event` to `FALSE`. \llrref{LLRQ_SCHED_START_PARTITION_01}
- * 3. Set `part->partition_event_end` to `0`.
- *    \llrref{LLRQ_SCHED_START_PARTITION_01}
- * 4. Set `part->partition_event_begin` to `0`.
- *    \llrref{LLRQ_SCHED_START_PARTITION_01}
- * 5. Set `part->preempt_local_disabled` to `TRUE`.
- *    \llrref{LLRQ_SCHED_START_PARTITION_01}
- * 6. Call `pok_preemption_enable()`. \llrref{LLRQ_SCHED_START_PARTITION_01}
- * 7. If `part->part_ops` is not NULL and `part->part_ops->start` is not NULL:
- *    \llrref{LLRQ_SCHED_START_PARTITION_02},
- *    \llrref{LLRQ_SCHED_START_PARTITION_03}
- *    1. Call the function `part->part_ops->start`.
- *       \llrref{LLRQ_SCHED_START_PARTITION_02}
- * 8. Call `ja_inf_loop()`. \llrref{LLRQ_SCHED_START_PARTITION_02},
- *    \llrref{LLRQ_SCHED_START_PARTITION_03}
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 2. Set @p{part->is_event} to @p{FALSE}.
+ *    @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 3. Set @p{part->partition_event_end} to @p 0.
+ *    @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 4. Set @p{part->partition_event_begin} to @p 0.
+ *    @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 5. Set @p{part->preempt_local_disabled} to @p{TRUE}.
+ *    @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 6. Call @p pok_preemption_enable(). @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 7. If @p{part->part_ops} is not NULL and @p{part->part_ops->start} is not
+ *    NULL: @llrref{LLRQ_SCHED_START_PARTITION_02},
+ *    @llrref{LLRQ_SCHED_START_PARTITION_03}
+ *    1. Call the function @p{part->part_ops->start}.
+ *       @llrref{LLRQ_SCHED_START_PARTITION_02}
+ * 8. Call @p ja_inf_loop(). @llrref{LLRQ_SCHED_START_PARTITION_02},
+ *    @llrref{LLRQ_SCHED_START_PARTITION_03}
  *
  * @calls
- * - `pok_preemption_enable()`
- * - `part->part_ops->start()` (indirect)
- * - `ja_inf_loop()`
+ * - pok_preemption_enable()
+ * - @p{part->part_ops->start()} (indirect)
+ * - ja_inf_loop()
  */
 static void start_partition(void)
 {
@@ -368,7 +353,7 @@ static void start_partition(void)
 }
 
 /**
- * @funcname `intra_partition_switch`
+ * @funcname intra_partition_switch
  *
  * @description
  * Switches contexts inside the current partition when needed: between the
@@ -376,141 +361,127 @@ static void start_partition(void)
  * restarts the partition's context when a restart was asked for.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `current_partition_is_paused` | `pok_bool_t` | Whether the context that runs is the idle one of a paused partition |
- * | `idle_sp` | `jet_context_t *` | The idle context |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{current_partition_is_paused, pok_bool_t, Whether the context that runs
+ *   is the idle one of a paused partition}
+ * @row{idle_sp, jet_context_t *, The idle context}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `new_sp` | `jet_context_t **` | The context to run |
- * | `old_sp` | `jet_context_t **` | Where the context that runs is saved |
+ * @table
+ * @row{new_sp, jet_context_t **, The context to run}
+ * @row{old_sp, jet_context_t **, Where the context that runs is saved}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}: `intra_partition_switch()`
+ * - @hlrid{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}: @p intra_partition_switch()
  *   shall switch, within the slot of the current partition, between the
  *   partition and the idle context when the monitor pauses or resumes it,
  *   keeping the partition's context.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_008}
- *   - \srqref{SRQ_JET_DBG_016}
- *   - \srqref{SRQ_JET_SCHED_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
- *   - \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02}
- *   - \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
- * - \hlrid{HLRQ_SCHED_INTRA_PARTITION_SWITCH_02}: `intra_partition_switch()`
+ *   @traced_from{SRQ_JET_DBG_008, SRQ_JET_DBG_016, SRQ_JET_SCHED_004}
+ *   @traces_to{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01,
+ *     LLRQ_SCHED_INTRA_PARTITION_SWITCH_02,
+ *     LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
+ * - @hlrid{HLRQ_SCHED_INTRA_PARTITION_SWITCH_02}: @p intra_partition_switch()
  *   shall start the context of the current partition again at its entry when
  *   the partition was restarted.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_005}
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04}
- *   - \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
+ *   @traced_from{SRQ_JET_PART_005, SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04,
+ *     LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01}: With `POK_NEEDS_MONITOR`, if
- *   `current_partition_is_paused` differs from `is_paused` of
- *   `current_partition` and the old context (the one at `idle_sp` if
- *   `current_partition_is_paused` is true, `sp` of the partition if it is
- *   false) is NULL, `intra_partition_switch()` shall set
- *   `current_partition_is_paused` to `is_paused` and call `ja_context_jump()`
- *   with the new context (the one at `idle_sp` if `is_paused` is true, `sp` of
- *   the partition if it is false).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
- * - \llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02}: With `POK_NEEDS_MONITOR`, if
- *   they differ, the old context is not NULL and the new context is NULL,
- *   `intra_partition_switch()` shall set `current_partition_is_paused` to
- *   `is_paused`, set the new context to the result of `ja_context_init()` for
- *   `initial_sp` of the partition and `start_partition`, and call
- *   `ja_context_switch()` with the address of the old context and the new
+ * - @llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01}: With @p{POK_NEEDS_MONITOR},
+ *   if @p current_partition_is_paused differs from @p is_paused of
+ *   @p current_partition and the old context (the one at @p idle_sp if
+ *   @p current_partition_is_paused is true, @p sp of the partition if it is
+ *   false) is NULL, @p intra_partition_switch() shall set
+ *   @p current_partition_is_paused to @p is_paused and call
+ *   @p ja_context_jump() with the new context (the one at @p idle_sp if
+ *   @p is_paused is true, @p sp of the partition if it is false).
+ *   @traced_from{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
+ * - @llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02}: With @p{POK_NEEDS_MONITOR},
+ *   if they differ, the old context is not NULL and the new context is NULL,
+ *   @p intra_partition_switch() shall set @p current_partition_is_paused to
+ *   @p is_paused, set the new context to the result of @p ja_context_init() for
+ *   @p initial_sp of the partition and @p{start_partition}, and call
+ *   @p ja_context_switch() with the address of the old context and the new
  *   context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
- * - \llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}: With `POK_NEEDS_MONITOR`, if
- *   they differ and neither context is NULL, `intra_partition_switch()` shall
- *   set `current_partition_is_paused` to `is_paused` and call
- *   `ja_context_switch()` with the address of the old context and the new
+ *   @traced_from{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
+ * - @llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}: With @p{POK_NEEDS_MONITOR},
+ *   if they differ and neither context is NULL, @p intra_partition_switch()
+ *   shall set @p current_partition_is_paused to @p is_paused and call
+ *   @p ja_context_switch() with the address of the old context and the new
  *   context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
- * - \llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04}: If they are equal and `sp` of
- *   `current_partition` is NULL,
- *   `intra_partition_switch()` shall call `ja_context_restart_and_save()` with
- *   `initial_sp` of the partition, `start_partition` and the address of its
- *   `sp`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTRA_PARTITION_SWITCH_02}
- * - \llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}: If they are equal and `sp` of
- *   `current_partition` is not NULL,
- *   `intra_partition_switch()` shall return without a context switch.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTRA_PARTITION_SWITCH_02}
+ *   @traced_from{HLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
+ * - @llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04}: If they are equal and @p sp
+ *   of @p current_partition is NULL, @p intra_partition_switch() shall call
+ *   @p ja_context_restart_and_save() with @p initial_sp of the partition,
+ *   @p{start_partition} and the address of its @p sp.
+ *   @traced_from{HLRQ_SCHED_INTRA_PARTITION_SWITCH_02}
+ * - @llrid{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}: If they are equal and @p sp
+ *   of @p current_partition is not NULL, @p intra_partition_switch() shall
+ *   return without a context switch.
+ *   @traced_from{HLRQ_SCHED_INTRA_PARTITION_SWITCH_02}
  *
  * @design
- * 1. Set `old_sp` to the address of `current_partition->sp`.
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
- * 2. Set `new_sp` to `old_sp`. \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
- * 3. If `current_partition_is_paused` is true:
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
- *    1. Set `old_sp` to the address of `idle_sp`.
- * 4. If `current_partition->is_paused` is true:
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
- *    1. Set `new_sp` to the address of `idle_sp`.
- * 5. If `old_sp` is not equal to `new_sp`:
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
- *    1. Set `current_partition_is_paused` to `current_partition->is_paused`.
- *       \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
- *       \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *       \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
- *    2. If the value at `old_sp` is NULL:
- *       \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
- *       1. Call `ja_context_jump()` with the value at `new_sp`.
+ * 1. Set @p old_sp to the address of @p{current_partition->sp}.
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
+ * 2. Set @p new_sp to @p old_sp. @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
+ * 3. If @p current_partition_is_paused is true:
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
+ *    1. Set @p old_sp to the address of @p idle_sp.
+ * 4. If @p{current_partition->is_paused} is true:
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
+ *    1. Set @p new_sp to the address of @p idle_sp.
+ * 5. If @p old_sp is not equal to @p{new_sp}:
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
+ *    1. Set @p current_partition_is_paused to @p{current_partition->is_paused}.
+ *       @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01},
+ *       @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *       @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
+ *    2. If the value at @p old_sp is NULL:
+ *       @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_01}
+ *       1. Call @p ja_context_jump() with the value at @p new_sp.
  *       2. Return.
- *    3. Otherwise, if the value at `new_sp` is NULL:
- *       \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02}
- *       1. Call `ja_context_init()` with the arguments
- *          `current_partition->initial_sp` and the address of
- *          `start_partition`, and store the result in `*new_sp`.
- *    4. Call `ja_context_switch()` with the arguments `old_sp` and the value at
- *       `new_sp`. \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *       \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
- *    5. Return. \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
- *       \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
- * 6. If the value at `old_sp` is NULL:
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
- *    \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
- *    1. Call `ja_context_restart_and_save()` with the arguments
- *       `current_partition->initial_sp`, the address of `start_partition` and
- *       `old_sp`. \llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04}
+ *    3. Otherwise, if the value at @p new_sp is NULL:
+ *       @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02}
+ *       1. Call @p ja_context_init() with the arguments
+ *          @p{current_partition->initial_sp} and the address of
+ *          @p{start_partition}, and store the result in @p{*new_sp}.
+ *    4. Call @p ja_context_switch() with the arguments @p old_sp and the value
+ *       at @p new_sp. @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *       @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
+ *    5. Return. @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_02},
+ *       @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_03}
+ * 6. If the value at @p old_sp is NULL:
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04},
+ *    @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_05}
+ *    1. Call @p ja_context_restart_and_save() with the arguments
+ *       @p{current_partition->initial_sp}, the address of @p{start_partition}
+ *       and @p old_sp. @llrref{LLRQ_SCHED_INTRA_PARTITION_SWITCH_04}
  *
  * @calls
- * - `ja_context_jump()`
- * - `ja_context_init()`
- * - `ja_context_switch()`
- * - `ja_context_restart_and_save()`
+ * - ja_context_jump()
+ * - ja_context_init()
+ * - ja_context_switch()
+ * - ja_context_restart_and_save()
  */
 static void intra_partition_switch(void)
 {
@@ -573,160 +544,142 @@ static void intra_partition_switch(void)
 
 
 /**
- * @funcname `inter_partition_switch`
+ * @funcname inter_partition_switch
  *
  * @description
  * Switches to another partition: its memory space and its context (created if
  * it restarts; the idle context if it is paused).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in,out] The partition to run. |
+ * @table
+ * @row{part, pok_partition_t *, [in,out] The partition to run.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `current_partition_is_paused` | `pok_bool_t` | Whether the context that runs is the idle one of a paused partition |
- * | `global_thread_stack` | `interrupt_frame *` | The interrupted context at the last trap (GDB) |
- * | `idle_sp` | `jet_context_t *` | The idle context |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{current_partition_is_paused, pok_bool_t, Whether the context that runs
+ *   is the idle one of a paused partition}
+ * @row{global_thread_stack, interrupt_frame *, The interrupted context at the
+ *   last trap (GDB)}
+ * @row{idle_sp, jet_context_t *, The idle context}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `new_sp` | `jet_context_t **` | The context of the new partition |
- * | `old_sp` | `jet_context_t **` | Where the context of the old partition is saved |
+ * @table
+ * @row{new_sp, jet_context_t **, The context of the new partition}
+ * @row{old_sp, jet_context_t **, Where the context of the old partition is
+ *   saved}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_01}: `inter_partition_switch()`
+ * - @hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_01}: @p inter_partition_switch()
  *   shall switch the processor to the memory space of another partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_02}
- * - \hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_02}: `inter_partition_switch()`
+ *   @traced_from{SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_SCHED_INTER_PARTITION_SWITCH_01,
+ *     LLRQ_SCHED_INTER_PARTITION_SWITCH_02}
+ * - @hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_02}: @p inter_partition_switch()
  *   shall switch the processor to the context of the other partition, resuming
  *   the partition where it was interrupted.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_003}
- *   - \srqref{SRQ_JET_SCHED_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07}
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
- * - \hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_03}: `inter_partition_switch()`
+ *   @traced_from{SRQ_JET_SCHED_003, SRQ_JET_SCHED_004}
+ *   @traces_to{LLRQ_SCHED_INTER_PARTITION_SWITCH_01,
+ *     LLRQ_SCHED_INTER_PARTITION_SWITCH_07,
+ *     LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
+ * - @hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_03}: @p inter_partition_switch()
  *   shall start the other partition at its entry after a restart.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_06}
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07}
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
- * - \hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}: `inter_partition_switch()`
+ *   @traced_from{SRQ_JET_SCHED_004}
+ *   @traces_to{LLRQ_SCHED_INTER_PARTITION_SWITCH_06,
+ *     LLRQ_SCHED_INTER_PARTITION_SWITCH_07,
+ *     LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
+ * - @hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}: @p inter_partition_switch()
  *   shall run the idle context instead of a partition that the monitor keeps
  *   paused.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_008}
- *   - \srqref{SRQ_JET_DBG_016}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_04}
- *   - \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_05}
+ *   @traced_from{SRQ_JET_DBG_008, SRQ_JET_DBG_016}
+ *   @traces_to{LLRQ_SCHED_INTER_PARTITION_SWITCH_03,
+ *     LLRQ_SCHED_INTER_PARTITION_SWITCH_04,
+ *     LLRQ_SCHED_INTER_PARTITION_SWITCH_05}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}: `inter_partition_switch()`
- *   shall set `entry_sp` of `current_partition` to `global_thread_stack` (with
- *   `POK_NEEDS_GDB`) and then `current_partition` to `part`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_02}
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_02}: `inter_partition_switch()`
- *   shall then call `ja_space_switch()` once with `space_id` of `part`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}: With `POK_NEEDS_MONITOR`,
- *   `inter_partition_switch()` shall take as the old context the one at
- *   `idle_sp` if `current_partition_is_paused` is true and `sp` of the old
- *   partition if it is false, and as the new context the one at `idle_sp` if
- *   `is_paused` of `part` is true and `sp` of `part` if it is false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_04}: With `POK_NEEDS_MONITOR`, if
- *   the old and the new context are the same object, `inter_partition_switch()`
- *   shall return without a context switch.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_05}: With `POK_NEEDS_MONITOR`, if
- *   they are different objects, `inter_partition_switch()` shall set
- *   `current_partition_is_paused` to `is_paused` of `part`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_06}: If and only if the new
- *   context is NULL, `inter_partition_switch()` shall set it to the result of
- *   `ja_context_init()` for `initial_sp` of `part` and `start_partition`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_03}
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_07}: If the old context is NULL,
- *   `inter_partition_switch()` shall call `ja_context_jump()` with the new
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}: @p inter_partition_switch()
+ *   shall set @p entry_sp of @p current_partition to @p global_thread_stack
+ *   (with @p{POK_NEEDS_GDB}) and then @p current_partition to @p part.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_01,
+ *     HLRQ_SCHED_INTER_PARTITION_SWITCH_02}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_02}: @p inter_partition_switch()
+ *   shall then call @p ja_space_switch() once with @p space_id of @p part.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_01}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}: With @p{POK_NEEDS_MONITOR},
+ *   @p inter_partition_switch() shall take as the old context the one at
+ *   @p idle_sp if @p current_partition_is_paused is true and @p sp of the old
+ *   partition if it is false, and as the new context the one at @p idle_sp if
+ *   @p is_paused of @p part is true and @p sp of @p part if it is false.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_04}: With @p{POK_NEEDS_MONITOR},
+ *   if the old and the new context are the same object,
+ *   @p inter_partition_switch() shall return without a context switch.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_05}: With @p{POK_NEEDS_MONITOR},
+ *   if they are different objects, @p inter_partition_switch() shall set
+ *   @p current_partition_is_paused to @p is_paused of @p part.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_04}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_06}: If and only if the new
+ *   context is NULL, @p inter_partition_switch() shall set it to the result of
+ *   @p ja_context_init() for @p initial_sp of @p part and @p{start_partition}.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_03}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_07}: If the old context is NULL,
+ *   @p inter_partition_switch() shall call @p ja_context_jump() with the new
  *   context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_02}
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_03}
- * - \llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}: If the old context is not
- *   NULL, `inter_partition_switch()` shall call `ja_context_switch()` with the
- *   address of the old context and the new context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_02}
- *   - \hlrref{HLRQ_SCHED_INTER_PARTITION_SWITCH_03}
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_02,
+ *     HLRQ_SCHED_INTER_PARTITION_SWITCH_03}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}: If the old context is not
+ *   NULL, @p inter_partition_switch() shall call @p ja_context_switch() with
+ *   the address of the old context and the new context.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_02,
+ *     HLRQ_SCHED_INTER_PARTITION_SWITCH_03}
  *
  * @design
- * 1. Set `old_sp` to the address of `current_partition->sp`.
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03},
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07},
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
- * 2. Set `new_sp` to the address of `part->sp`.
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03},
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07},
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
- * 3. Set `current_partition->entry_sp` to `global_thread_stack`.
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- * 4. Set `current_partition` to `part`.
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- * 5. Call `ja_space_switch()` with the argument `part->space_id`.
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_02}
- * 6. If `current_partition_is_paused` is true:
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}
- *    1. Set `old_sp` to the address of `idle_sp`.
- * 7. If `part->is_paused` is true:
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}
- *    1. Set `new_sp` to the address of `idle_sp`.
- * 8. If `old_sp` is equal to `new_sp`:
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_04}
+ * 1. Set @p old_sp to the address of @p{current_partition->sp}.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03},
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07},
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
+ * 2. Set @p new_sp to the address of @p{part->sp}.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03},
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07},
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
+ * 3. Set @p{current_partition->entry_sp} to @p global_thread_stack.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
+ * 4. Set @p current_partition to @p part.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
+ * 5. Call @p ja_space_switch() with the argument @p{part->space_id}.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_02}
+ * 6. If @p current_partition_is_paused is true:
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}
+ *    1. Set @p old_sp to the address of @p idle_sp.
+ * 7. If @p{part->is_paused} is true:
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}
+ *    1. Set @p new_sp to the address of @p idle_sp.
+ * 8. If @p old_sp is equal to @p{new_sp}:
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_04}
  *    1. Return.
- * 9. Set `current_partition_is_paused` to `part->is_paused`.
- *    \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_05}
- * 10. If the value at `new_sp` is NULL:
- *     \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_06}
- *     1. Call `ja_context_init()` with the arguments `part->initial_sp` and the
- *        address of `start_partition`, and store the result in `*new_sp`.
- * 11. If the value at `old_sp` is NULL:
- *     \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07}
- *     1. Call `ja_context_jump()` with the value at `new_sp`.
- * 12. Otherwise: \llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
- *     1. Call `ja_context_switch()` with the arguments `old_sp` and the value
- *        at `new_sp`.
+ * 9. Set @p current_partition_is_paused to @p{part->is_paused}.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_05}
+ * 10. If the value at @p new_sp is NULL:
+ *     @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_06}
+ *     1. Call @p ja_context_init() with the arguments @p{part->initial_sp} and
+ *        the address of @p{start_partition}, and store the result in
+ *        @p{*new_sp}.
+ * 11. If the value at @p old_sp is NULL:
+ *     @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07}
+ *     1. Call @p ja_context_jump() with the value at @p new_sp.
+ * 12. Otherwise: @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
+ *     1. Call @p ja_context_switch() with the arguments @p old_sp and the value
+ *        at @p new_sp.
  *
  * @calls
- * - `ja_space_switch()`
- * - `ja_context_init()`
- * - `ja_context_jump()`
- * - `ja_context_switch()`
+ * - ja_space_switch()
+ * - ja_context_init()
+ * - ja_context_jump()
+ * - ja_context_switch()
  */
 static void inter_partition_switch(pok_partition_t* part)
 {
@@ -782,7 +735,7 @@ static void inter_partition_switch(pok_partition_t* part)
 
 
 /**
- * @funcname `pok_sched_restart`
+ * @funcname pok_sched_restart
  *
  * @description
  * (Re)starts the module schedule: every partition is reset, the first slot of a
@@ -790,134 +743,126 @@ static void inter_partition_switch(pok_partition_t* part)
  * return.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `current_partition_is_paused` | `pok_bool_t` | Whether the context that runs is the idle one of a paused partition |
- * | `idle_sp` | `jet_context_t *` | The idle context |
- * | `idle_stack` | `uint32_t` | The stack of the idle context |
- * | `kernel_state` | `pok_system_state_t` | The kernel's system state |
- * | `pok_config_scheduling_major_frame` | `const pok_time_t` | The major time frame (generated) |
- * | `pok_module_sched` | `const pok_sched_slot_t[]` | The module schedule: the slots (generated) |
- * | `pok_sched_current_slot` | `uint8_t` | The slot that runs |
- * | `pok_sched_next_deadline` | `pok_time_t` | The end of the current slot |
- * | `pok_sched_next_major_frame` | `pok_time_t` | The start of the next major frame |
- * | `sched_need_recheck` | `pok_bool_t` | Whether the scheduler must look at the time |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{current_partition_is_paused, pok_bool_t, Whether the context that runs
+ *   is the idle one of a paused partition}
+ * @row{idle_sp, jet_context_t *, The idle context}
+ * @row{idle_stack, uint32_t, The stack of the idle context}
+ * @row{kernel_state, pok_system_state_t, The kernel's system state}
+ * @row{pok_config_scheduling_major_frame, const pok_time_t, The major time
+ *   frame (generated)}
+ * @row{pok_module_sched, const pok_sched_slot_t[], The module schedule: the
+ *   slots (generated)}
+ * @row{pok_sched_current_slot, uint8_t, The slot that runs}
+ * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
+ * @row{pok_sched_next_major_frame, pok_time_t, The start of the next major
+ *   frame}
+ * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
+ *   time}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `first_frame_starts` | `static pok_time_t` | The start of the first major frame |
- * | `new_sp` | `jet_context_t **` | The context to enter |
+ * @table
+ * @row{first_frame_starts, static pok_time_t, The start of the first major
+ *   frame}
+ * @row{new_sp, jet_context_t **, The context to enter}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_SCHED_RESTART_01}: `pok_sched_restart()` shall start
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_RESTART_01}: @p pok_sched_restart() shall start
  *   the schedule from the first slot of a new major frame, at the present time,
  *   with every partition started afresh, and not return.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_001}
- *   - \srqref{SRQ_JET_SCHED_008}
- *   - \srqref{SRQ_JET_BOOT_004}
- *   - \srqref{SRQ_JET_BOOT_007}
- *   - \srqref{SRQ_JET_CFG_002}
- *   - \srqref{SRQ_JET_CFG_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_RESTART_02}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_RESTART_04}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_RESTART_05}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
+ *   @traced_from{SRQ_JET_SCHED_001, SRQ_JET_SCHED_008, SRQ_JET_BOOT_004,
+ *     SRQ_JET_BOOT_007, SRQ_JET_CFG_002, SRQ_JET_CFG_009}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_RESTART_01,
+ *     LLRQ_SCHED_POK_SCHED_RESTART_02, LLRQ_SCHED_POK_SCHED_RESTART_03,
+ *     LLRQ_SCHED_POK_SCHED_RESTART_04, LLRQ_SCHED_POK_SCHED_RESTART_05,
+ *     LLRQ_SCHED_POK_SCHED_RESTART_06}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_SCHED_RESTART_01}: `pok_sched_restart()` shall set
- *   `first_frame_starts` to the result of `jet_system_time()`, set `idle_sp` to
- *   the result of `ja_context_init()` for `idle_stack` and `idle_function`
- *   (with `POK_NEEDS_MONITOR`), call `for_each_partition()` with
- *   `pok_partition_reset`, set `sched_need_recheck` to `FALSE`, call
- *   `barrier()`, set `pok_sched_current_slot` to 0,
- *   `pok_sched_next_major_frame` to `first_frame_starts` plus
- *   `pok_config_scheduling_major_frame`, `pok_sched_next_deadline` to
- *   `duration` of `pok_module_sched[0]` plus `first_frame_starts`, and
- *   `current_partition` to `partition` of `pok_module_sched[0]`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_RESTART_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_RESTART_02}: With `POK_NEEDS_MONITOR`, if
- *   `is_paused` of that partition is true, `pok_sched_restart()` shall take the
- *   context at `idle_sp` as the new context, and set
- *   `current_partition_is_paused` to `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_RESTART_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_RESTART_03}: If `is_paused` of that partition
- *   is false, `pok_sched_restart()` shall take `sp` of the partition as the new
- *   context, and set `current_partition_is_paused` to `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_RESTART_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_RESTART_04}: If and only if the new context is
- *   NULL, `pok_sched_restart()` shall set it to the result of
- *   `ja_context_init()` for `initial_sp` of the partition and
- *   `start_partition`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_RESTART_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_RESTART_05}: `pok_sched_restart()` shall then
- *   call `ja_space_switch()` once with `space_id` of the partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_RESTART_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_RESTART_06}: `pok_sched_restart()` shall then
- *   set `kernel_state` to `POK_SYSTEM_STATE_OS_PART` and call
- *   `ja_context_jump()` with the new context.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_01}: @p pok_sched_restart() shall set
+ *   @p first_frame_starts to the result of @p jet_system_time(), set @p idle_sp
+ *   to the result of @p ja_context_init() for @p idle_stack and
+ *   @p{idle_function} (with @p{POK_NEEDS_MONITOR}), call
+ *   @p for_each_partition() with @p{pok_partition_reset}, set
+ *   @p sched_need_recheck to @p{FALSE}, call @p barrier(), set
+ *   @p pok_sched_current_slot to 0, @p pok_sched_next_major_frame to
+ *   @p first_frame_starts plus @p pok_config_scheduling_major_frame,
+ *   @p pok_sched_next_deadline to @p duration of @p{pok_module_sched[0]} plus
+ *   @p first_frame_starts, and @p current_partition to @p partition of
+ *   @p{pok_module_sched[0]}.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_02}: With @p{POK_NEEDS_MONITOR}, if
+ *   @p is_paused of that partition is true, @p pok_sched_restart() shall take
+ *   the context at @p idle_sp as the new context, and set
+ *   @p current_partition_is_paused to @p{TRUE}.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_03}: If @p is_paused of that partition
+ *   is false, @p pok_sched_restart() shall take @p sp of the partition as the
+ *   new context, and set @p current_partition_is_paused to @p{FALSE}.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_04}: If and only if the new context is
+ *   NULL, @p pok_sched_restart() shall set it to the result of
+ *   @p ja_context_init() for @p initial_sp of the partition and
+ *   @p{start_partition}.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_05}: @p pok_sched_restart() shall then
+ *   call @p ja_space_switch() once with @p space_id of the partition.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_06}: @p pok_sched_restart() shall then
+ *   set @p kernel_state to @p{POK_SYSTEM_STATE_OS_PART} and call
+ *   @p ja_context_jump() with the new context.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
  *
  * @design
- * 1. Set `first_frame_starts` to `jet_system_time()`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 2. Call `ja_context_init()` with the arguments `idle_stack` and the address
- *    of `idle_function`, and store the result in `idle_sp`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 3. Call `for_each_partition()` with the address of `pok_partition_reset`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 4. Set `sched_need_recheck` to `FALSE`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 5. Execute the assembly code `barrier()`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 6. Set `pok_sched_current_slot` to `0`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 7. Set `pok_sched_next_major_frame` to
- *    `first_frame_starts + pok_config_scheduling_major_frame`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 8. Set `pok_sched_next_deadline` to
- *    `pok_module_sched[0].duration + first_frame_starts`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 9. Set `current_partition` to `pok_module_sched[0].partition`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 10. Set `new_sp` to the address of `current_partition->sp`.
- *     \llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
- * 11. If `current_partition->is_paused` is true:
- *     \llrref{LLRQ_SCHED_POK_SCHED_RESTART_02}
- *     1. Set `new_sp` to the address of `idle_sp`.
- * 12. Set `current_partition_is_paused` to `current_partition->is_paused`.
- *     \llrref{LLRQ_SCHED_POK_SCHED_RESTART_02},
- *     \llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
- * 13. If the value at `new_sp` is NULL:
- *     \llrref{LLRQ_SCHED_POK_SCHED_RESTART_04}
- *     1. Call `ja_context_init()` with the arguments
- *        `current_partition->initial_sp` and the address of `start_partition`,
- *        and store the result in `*new_sp`.
- * 14. Call `ja_space_switch()` with the argument
- *     `current_partition->space_id`. \llrref{LLRQ_SCHED_POK_SCHED_RESTART_05}
- * 15. Set `kernel_state` to `POK_SYSTEM_STATE_OS_PART`.
- *     \llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
- * 16. Call `ja_context_jump()` with the value at `new_sp`.
- *     \llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
+ * 1. Set @p first_frame_starts to @p jet_system_time().
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 2. Call @p ja_context_init() with the arguments @p idle_stack and the address
+ *    of @p{idle_function}, and store the result in @p idle_sp.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 3. Call @p for_each_partition() with the address of @p{pok_partition_reset}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 4. Set @p sched_need_recheck to @p{FALSE}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 5. Execute the assembly code @p barrier().
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 6. Set @p pok_sched_current_slot to @p 0.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 7. Set @p pok_sched_next_major_frame to
+ *    @p{first_frame_starts + pok_config_scheduling_major_frame}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 8. Set @p pok_sched_next_deadline to
+ *    @p{pok_module_sched[0].duration + first_frame_starts}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 9. Set @p current_partition to @p{pok_module_sched[0].partition}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
+ * 10. Set @p new_sp to the address of @p{current_partition->sp}.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
+ * 11. If @p{current_partition->is_paused} is true:
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_02}
+ *     1. Set @p new_sp to the address of @p idle_sp.
+ * 12. Set @p current_partition_is_paused to @p{current_partition->is_paused}.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_02},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
+ * 13. If the value at @p new_sp is NULL:
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_04}
+ *     1. Call @p ja_context_init() with the arguments
+ *        @p{current_partition->initial_sp} and the address of
+ *        @p{start_partition}, and store the result in @p{*new_sp}.
+ * 14. Call @p ja_space_switch() with the argument
+ *     @p{current_partition->space_id}. @llrref{LLRQ_SCHED_POK_SCHED_RESTART_05}
+ * 15. Set @p kernel_state to @p{POK_SYSTEM_STATE_OS_PART}.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
+ * 16. Call @p ja_context_jump() with the value at @p new_sp.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
  *
  * @calls
- * - `ja_system_time()`
- * - `ja_context_init()`
- * - `for_each_partition()`
- * - `ja_space_switch()`
- * - `ja_context_jump()`
+ * - ja_system_time()
+ * - ja_context_init()
+ * - for_each_partition()
+ * - ja_space_switch()
+ * - ja_context_jump()
  */
 void pok_sched_restart (void)
 {
@@ -965,52 +910,45 @@ void pok_sched_restart (void)
 }
 
 /**
- * @funcname `pok_sched_start`
+ * @funcname pok_sched_start
  *
  * @description
  * Starts the module scheduler at boot: allocates the idle stack (monitor) and
  * starts the schedule. Doesn't return.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `idle_stack` | `uint32_t` | The stack of the idle context |
+ * @table
+ * @row{idle_stack, uint32_t, The stack of the idle context}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_SCHED_START_01}: `pok_sched_start()` shall start the
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_START_01}: @p pok_sched_start() shall start the
  *   schedule at boot and not return.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_004}
- *   - \srqref{SRQ_JET_BOOT_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_START_01}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_START_02}
+ *   @traced_from{SRQ_JET_BOOT_004, SRQ_JET_BOOT_007}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_START_01, LLRQ_SCHED_POK_SCHED_START_02}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_SCHED_START_01}: With `POK_NEEDS_MONITOR`,
- *   `pok_sched_start()` shall set `idle_stack` to the result of
- *   `pok_stack_alloc()` for `KERNEL_STACK_SIZE_DEFAULT`, before it calls
- *   `pok_sched_restart()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_START_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_START_02}: `pok_sched_start()` shall call
- *   `pok_sched_restart()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_START_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_START_01}: With @p{POK_NEEDS_MONITOR},
+ *   @p pok_sched_start() shall set @p idle_stack to the result of
+ *   @p pok_stack_alloc() for @p{KERNEL_STACK_SIZE_DEFAULT}, before it calls
+ *   @p pok_sched_restart().
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_START_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_START_02}: @p pok_sched_start() shall call
+ *   @p pok_sched_restart() once.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_START_01}
  *
  * @design
- * 1. Call `pok_stack_alloc()` with the argument `KERNEL_STACK_SIZE_DEFAULT`,
- *    and store the result in `idle_stack`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_START_01}
- * 2. Call `pok_sched_restart()`. \llrref{LLRQ_SCHED_POK_SCHED_START_02}
+ * 1. Call @p pok_stack_alloc() with the argument @p{KERNEL_STACK_SIZE_DEFAULT},
+ *    and store the result in @p idle_stack.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_START_01}
+ * 2. Call @p pok_sched_restart(). @llrref{LLRQ_SCHED_POK_SCHED_START_02}
  *
  * @calls
- * - `pok_stack_alloc()`
- * - `pok_sched_restart()`
+ * - pok_stack_alloc()
+ * - pok_sched_restart()
  */
 void pok_sched_start (void)
 {
@@ -1029,7 +967,7 @@ static int32_t nb_major_time_frame = 0;
 /********************************************/
 
 /**
- * @funcname `pok_sched`
+ * @funcname pok_sched
  *
  * @description
  * The module scheduler: when the current slot is over, moves to the next slot
@@ -1038,165 +976,141 @@ static int32_t nb_major_time_frame = 0;
  * partition if needed. Called with preemption disabled.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `pok_config_scheduling_major_frame` | `const pok_time_t` | The major time frame (generated) |
- * | `pok_module_sched` | `const pok_sched_slot_t[]` | The module schedule: the slots (generated) |
- * | `pok_module_sched_n` | `const uint8_t` | The number of slots of the schedule |
- * | `pok_sched_current_slot` | `uint8_t` | The slot that runs |
- * | `pok_sched_next_deadline` | `pok_time_t` | The end of the current slot |
- * | `pok_sched_next_major_frame` | `pok_time_t` | The start of the next major frame |
- * | `sched_need_recheck` | `pok_bool_t` | Whether the scheduler must look at the time |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{pok_config_scheduling_major_frame, const pok_time_t, The major time
+ *   frame (generated)}
+ * @row{pok_module_sched, const pok_sched_slot_t[], The module schedule: the
+ *   slots (generated)}
+ * @row{pok_module_sched_n, const uint8_t, The number of slots of the schedule}
+ * @row{pok_sched_current_slot, uint8_t, The slot that runs}
+ * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
+ * @row{pok_sched_next_major_frame, pok_time_t, The start of the next major
+ *   frame}
+ * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
+ *   time}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `new_partition` | `pok_partition_t *` | The partition of the new slot |
- * | `now` | `pok_time_t` | The current time |
- * | `part` | `pok_partition_t *` | The partition that ran |
+ * @table
+ * @row{new_partition, pok_partition_t *, The partition of the new slot}
+ * @row{now, pok_time_t, The current time}
+ * @row{part, pok_partition_t *, The partition that ran}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_SCHED_01}: `pok_sched()` shall end the current slot
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_01}: @p pok_sched() shall end the current slot
  *   when its duration has elapsed, start the next slot of the schedule (the
  *   first slot of the next major frame after the last one) and switch to its
  *   partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_001}
- *   - \srqref{SRQ_JET_SCHED_002}
- *   - \srqref{SRQ_JET_SCHED_003}
- *   - \srqref{SRQ_JET_CFG_002}
- *   - \srqref{SRQ_JET_CFG_009}
- *   - \srqref{SRQ_JET_CFG_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_01}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_03}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_04}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_06}
- * - \hlrid{HLRQ_SCHED_POK_SCHED_02}: `pok_sched()` shall give the partition
+ *   @traced_from{SRQ_JET_SCHED_001, SRQ_JET_SCHED_002, SRQ_JET_SCHED_003,
+ *     SRQ_JET_CFG_002, SRQ_JET_CFG_009, SRQ_JET_CFG_010}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_01, LLRQ_SCHED_POK_SCHED_03,
+ *     LLRQ_SCHED_POK_SCHED_04, LLRQ_SCHED_POK_SCHED_06}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_02}: @p pok_sched() shall give the partition
  *   that leaves the processor the event of its timer if the time of the timer
  *   has come.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_01}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_07}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_08}
- * - \hlrid{HLRQ_SCHED_POK_SCHED_03}: While the current partition keeps the
- *   processor, `pok_sched()` shall make the switches that it needs within its
+ *   @traced_from{SRQ_JET_SCHED_005}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_01, LLRQ_SCHED_POK_SCHED_07,
+ *     LLRQ_SCHED_POK_SCHED_08}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_03}: While the current partition keeps the
+ *   processor, @p pok_sched() shall make the switches that it needs within its
  *   slot (pause, resume, restart).
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_008}
- *   - \srqref{SRQ_JET_DBG_016}
- *   - \srqref{SRQ_JET_PART_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_01}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_02}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_05}
+ *   @traced_from{SRQ_JET_DBG_008, SRQ_JET_DBG_016, SRQ_JET_PART_005}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_01, LLRQ_SCHED_POK_SCHED_02,
+ *     LLRQ_SCHED_POK_SCHED_05}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_SCHED_01}: If `flag_test_and_reset()` returns false
- *   for `sched_need_recheck`, `pok_sched()` shall return without calling
- *   `jet_system_time()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_01}
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_02}
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_03}
- * - \llrid{LLRQ_SCHED_POK_SCHED_02}: If it returns true and
- *   `pok_sched_next_deadline` is greater than the result of
- *   `jet_system_time()`, `pok_sched()` shall call `intra_partition_switch()`
+ * - @llrid{LLRQ_SCHED_POK_SCHED_01}: If @p flag_test_and_reset() returns false
+ *   for @p sched_need_recheck, @p pok_sched() shall return without calling
+ *   @p jet_system_time().
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_01, HLRQ_SCHED_POK_SCHED_02,
+ *     HLRQ_SCHED_POK_SCHED_03}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_02}: If it returns true and
+ *   @p pok_sched_next_deadline is greater than the result of
+ *   @p jet_system_time(), @p pok_sched() shall call @p intra_partition_switch()
  *   without changing the slot.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_03}
- * - \llrid{LLRQ_SCHED_POK_SCHED_03}: If `pok_sched_next_deadline` is not
- *   greater than the result of `jet_system_time()`, `pok_sched()` shall
- *   increment `pok_sched_current_slot` and then add `duration` of the slot
- *   `pok_sched_current_slot` of `pok_module_sched` to
- *   `pok_sched_next_deadline`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_04}: If and only if the incremented
- *   `pok_sched_current_slot` is `pok_module_sched_n`, `pok_sched()` shall add
- *   `pok_config_scheduling_major_frame` to `pok_sched_next_major_frame` and set
- *   `pok_sched_current_slot` to 0, before it adds the duration.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_05}: If the slot ended and `partition` of the
- *   new slot is `current_partition` (at entry), `pok_sched()` shall call
- *   `intra_partition_switch()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_03}
- * - \llrid{LLRQ_SCHED_POK_SCHED_06}: If the slot ended and `partition` of the
- *   new slot is another partition, `pok_sched()` shall call
- *   `inter_partition_switch()` with it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_07}: When `inter_partition_switch()` returns,
- *   if `timer` of the partition current at entry is not 0 and not greater than
- *   the result of `jet_system_time()`, `pok_sched()` shall call
- *   `pok_partition_add_event()` with that partition,
- *   `JET_PARTITION_EVENT_TYPE_TIMER` and 0, and set its `timer` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_02}
- * - \llrid{LLRQ_SCHED_POK_SCHED_08}: When `inter_partition_switch()` returns,
- *   if that `timer` is 0 or greater than the result of `jet_system_time()`,
- *   `pok_sched()` shall leave the timer as it is and add no event.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_02}
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_03}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_03}: If @p pok_sched_next_deadline is not
+ *   greater than the result of @p jet_system_time(), @p pok_sched() shall
+ *   increment @p pok_sched_current_slot and then add @p duration of the slot
+ *   @p pok_sched_current_slot of @p pok_module_sched to
+ *   @p pok_sched_next_deadline.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_04}: If and only if the incremented
+ *   @p pok_sched_current_slot is @p pok_module_sched_n, @p pok_sched() shall
+ *   add @p pok_config_scheduling_major_frame to @p pok_sched_next_major_frame
+ *   and set @p pok_sched_current_slot to 0, before it adds the duration.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_05}: If the slot ended and @p partition of the
+ *   new slot is @p current_partition (at entry), @p pok_sched() shall call
+ *   @p intra_partition_switch().
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_03}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_06}: If the slot ended and @p partition of the
+ *   new slot is another partition, @p pok_sched() shall call
+ *   @p inter_partition_switch() with it.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_07}: When @p inter_partition_switch() returns,
+ *   if @p timer of the partition current at entry is not 0 and not greater than
+ *   the result of @p jet_system_time(), @p pok_sched() shall call
+ *   @p pok_partition_add_event() with that partition,
+ *   @p{JET_PARTITION_EVENT_TYPE_TIMER} and 0, and set its @p timer to 0.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_08}: When @p inter_partition_switch() returns,
+ *   if that @p timer is 0 or greater than the result of @p jet_system_time(),
+ *   @p pok_sched() shall leave the timer as it is and add no event.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_02}
  *
  * @design
- * 1. Set `part` to `current_partition`. \llrref{LLRQ_SCHED_POK_SCHED_05},
- *    \llrref{LLRQ_SCHED_POK_SCHED_06}, \llrref{LLRQ_SCHED_POK_SCHED_07}
- * 2. If `flag_test_and_reset(&sched_need_recheck)` is false:
- *    \llrref{LLRQ_SCHED_POK_SCHED_01}
+ * 1. Set @p part to @p current_partition. @llrref{LLRQ_SCHED_POK_SCHED_05},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_06}, @llrref{LLRQ_SCHED_POK_SCHED_07}
+ * 2. If @p{flag_test_and_reset(&sched_need_recheck)} is false:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_01}
  *    1. Return.
- * 3. Set `now` to `jet_system_time()`. \llrref{LLRQ_SCHED_POK_SCHED_02},
- *    \llrref{LLRQ_SCHED_POK_SCHED_03}
- * 4. If `pok_sched_next_deadline` is greater than `now`:
- *    \llrref{LLRQ_SCHED_POK_SCHED_02}, \llrref{LLRQ_SCHED_POK_SCHED_03}
- *    1. Go to the label `same_partition`. \llrref{LLRQ_SCHED_POK_SCHED_02}
- * 5. Set `pok_sched_current_slot` to `(pok_sched_current_slot + 1U)`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_03}
- * 6. If `pok_sched_current_slot` is equal to `pok_module_sched_n`:
- *    \llrref{LLRQ_SCHED_POK_SCHED_04}
- *    1. Add `pok_config_scheduling_major_frame` to
- *       `pok_sched_next_major_frame`.
- *    2. Set `pok_sched_current_slot` to `0`.
- * 7. Add `pok_module_sched[pok_sched_current_slot].duration` to
- *    `pok_sched_next_deadline`. \llrref{LLRQ_SCHED_POK_SCHED_03}
- * 8. Set `new_partition` to
- *    `pok_module_sched[pok_sched_current_slot].partition`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_05}, \llrref{LLRQ_SCHED_POK_SCHED_06}
- * 9. If `new_partition` is equal to `part`: \llrref{LLRQ_SCHED_POK_SCHED_05},
- *    \llrref{LLRQ_SCHED_POK_SCHED_06}
- *    1. Go to the label `same_partition`. \llrref{LLRQ_SCHED_POK_SCHED_05}
- * 10. Call `inter_partition_switch()` with the argument `new_partition`.
- *     \llrref{LLRQ_SCHED_POK_SCHED_06}
- * 11. Set `now` to `jet_system_time()`. \llrref{LLRQ_SCHED_POK_SCHED_07},
- *     \llrref{LLRQ_SCHED_POK_SCHED_08}
- * 12. If `part->timer` is not equal to `0` and `part->timer` is less than or
- *     equal to `now`: \llrref{LLRQ_SCHED_POK_SCHED_07},
- *     \llrref{LLRQ_SCHED_POK_SCHED_08}
- *     1. Call `pok_partition_add_event()` with the arguments `part`,
- *        `JET_PARTITION_EVENT_TYPE_TIMER` and `0`.
- *        \llrref{LLRQ_SCHED_POK_SCHED_07}
- *     2. Set `part->timer` to `0`. \llrref{LLRQ_SCHED_POK_SCHED_07}
- * 13. Return. \llrref{LLRQ_SCHED_POK_SCHED_07},
- *     \llrref{LLRQ_SCHED_POK_SCHED_08}
- * 14. Label `same_partition`: \llrref{LLRQ_SCHED_POK_SCHED_02},
- *     \llrref{LLRQ_SCHED_POK_SCHED_05}
- * 15. Call `intra_partition_switch()`. \llrref{LLRQ_SCHED_POK_SCHED_02},
- *     \llrref{LLRQ_SCHED_POK_SCHED_05}
+ * 3. Set @p now to @p jet_system_time(). @llrref{LLRQ_SCHED_POK_SCHED_02},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_03}
+ * 4. If @p pok_sched_next_deadline is greater than @p{now}:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_02}, @llrref{LLRQ_SCHED_POK_SCHED_03}
+ *    1. Go to the label @p same_partition. @llrref{LLRQ_SCHED_POK_SCHED_02}
+ * 5. Set @p pok_sched_current_slot to @p{(pok_sched_current_slot + 1U)}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_03}
+ * 6. If @p pok_sched_current_slot is equal to @p{pok_module_sched_n}:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_04}
+ *    1. Add @p pok_config_scheduling_major_frame to
+ *       @p pok_sched_next_major_frame.
+ *    2. Set @p pok_sched_current_slot to @p 0.
+ * 7. Add @p{pok_module_sched[pok_sched_current_slot].duration} to
+ *    @p pok_sched_next_deadline. @llrref{LLRQ_SCHED_POK_SCHED_03}
+ * 8. Set @p new_partition to
+ *    @p{pok_module_sched[pok_sched_current_slot].partition}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_05}, @llrref{LLRQ_SCHED_POK_SCHED_06}
+ * 9. If @p new_partition is equal to @p{part}:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_05}, @llrref{LLRQ_SCHED_POK_SCHED_06}
+ *    1. Go to the label @p same_partition. @llrref{LLRQ_SCHED_POK_SCHED_05}
+ * 10. Call @p inter_partition_switch() with the argument @p new_partition.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_06}
+ * 11. Set @p now to @p jet_system_time(). @llrref{LLRQ_SCHED_POK_SCHED_07},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_08}
+ * 12. If @p{part->timer} is not equal to @p 0 and @p{part->timer} is less than
+ *     or equal to @p{now}: @llrref{LLRQ_SCHED_POK_SCHED_07},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_08}
+ *     1. Call @p pok_partition_add_event() with the arguments @p part,
+ *        @p{JET_PARTITION_EVENT_TYPE_TIMER} and @p 0.
+ *        @llrref{LLRQ_SCHED_POK_SCHED_07}
+ *     2. Set @p{part->timer} to @p 0. @llrref{LLRQ_SCHED_POK_SCHED_07}
+ * 13. Return. @llrref{LLRQ_SCHED_POK_SCHED_07},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_08}
+ * 14. Label @p{same_partition}: @llrref{LLRQ_SCHED_POK_SCHED_02},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_05}
+ * 15. Call @p intra_partition_switch(). @llrref{LLRQ_SCHED_POK_SCHED_02},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_05}
  *
  * @calls
- * - `flag_test_and_reset()`
- * - `ja_system_time()`
- * - `inter_partition_switch()`
- * - `pok_partition_add_event()`
- * - `intra_partition_switch()`
+ * - flag_test_and_reset()
+ * - ja_system_time()
+ * - inter_partition_switch()
+ * - pok_partition_add_event()
+ * - intra_partition_switch()
  */
 static void pok_sched(void)
 {
@@ -1264,7 +1178,7 @@ same_partition:
 }
 
 /**
- * @funcname `pok_preemption_disable`
+ * @funcname pok_preemption_disable
  *
  * @description
  * Disables preemption (interrupts) on the CPU.
@@ -1276,26 +1190,23 @@ same_partition:
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PREEMPTION_DISABLE_01}: `pok_preemption_disable()`
+ * - @hlrid{HLRQ_SCHED_POK_PREEMPTION_DISABLE_01}: @p pok_preemption_disable()
  *   shall disable preemption (the interrupts of the processor), which must be
  *   enabled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PREEMPTION_DISABLE_01}
+ *   @traced_from{SRQ_JET_INT_002}
+ *   @traces_to{LLRQ_SCHED_POK_PREEMPTION_DISABLE_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PREEMPTION_DISABLE_01}: `pok_preemption_disable()`
- *   shall call `ja_preempt_disable()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PREEMPTION_DISABLE_01}
+ * - @llrid{LLRQ_SCHED_POK_PREEMPTION_DISABLE_01}: @p pok_preemption_disable()
+ *   shall call @p ja_preempt_disable() once.
+ *   @traced_from{HLRQ_SCHED_POK_PREEMPTION_DISABLE_01}
  *
  * @design
- * 1. Call `ja_preempt_disable()`. \llrref{LLRQ_SCHED_POK_PREEMPTION_DISABLE_01}
+ * 1. Call @p ja_preempt_disable().
+ *    @llrref{LLRQ_SCHED_POK_PREEMPTION_DISABLE_01}
  *
  * @calls
- * - `ja_preempt_disable()`
+ * - ja_preempt_disable()
  */
 void pok_preemption_disable(void)
 {
@@ -1306,7 +1217,7 @@ void pok_preemption_disable(void)
 
 
 /**
- * @funcname `pok_preemption_enable`
+ * @funcname pok_preemption_enable
  *
  * @description
  * Enables preemption: runs the module scheduler first, then lets the current
@@ -1314,80 +1225,70 @@ void pok_preemption_disable(void)
  * preemption.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PREEMPTION_ENABLE_01}: `pok_preemption_enable()`
+ * - @hlrid{HLRQ_SCHED_POK_PREEMPTION_ENABLE_01}: @p pok_preemption_enable()
  *   shall enable preemption, which must be disabled, after it has run the
  *   scheduler of the module.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_002}
- *   - \srqref{SRQ_JET_SCHED_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_01}
- *   - \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
- * - \hlrid{HLRQ_SCHED_POK_PREEMPTION_ENABLE_02}: `pok_preemption_enable()`
+ *   @traced_from{SRQ_JET_INT_002, SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_SCHED_POK_PREEMPTION_ENABLE_01,
+ *     LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
+ * - @hlrid{HLRQ_SCHED_POK_PREEMPTION_ENABLE_02}: @p pok_preemption_enable()
  *   shall let the current partition handle its events, with preemption enabled,
  *   while it has events and does not disable its local preemption.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
+ *   @traced_from{SRQ_JET_SCHED_005}
+ *   @traces_to{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PREEMPTION_ENABLE_01}: `pok_preemption_enable()`
- *   shall first call `pok_sched()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PREEMPTION_ENABLE_01}
- * - \llrid{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}: If `preempt_local_disabled` of
- *   `current_partition` is true or its `is_event` is false,
- *   `pok_preemption_enable()` shall call `ja_preempt_enable()` and return
- *   without calling `on_event`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PREEMPTION_ENABLE_01}
- * - \llrid{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}: If `preempt_local_disabled` of
- *   `current_partition` is false and its `is_event` is true,
- *   `pok_preemption_enable()` shall set `preempt_local_disabled` to `TRUE`,
- *   call `ja_preempt_enable()`, the function `on_event` of `part_sched_ops` of
- *   the partition and `ja_preempt_disable()` again and again while
- *   `preempt_local_disabled` and `is_event` stay true, then set
- *   `preempt_local_disabled` to `FALSE` and call `ja_preempt_enable()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
+ * - @llrid{LLRQ_SCHED_POK_PREEMPTION_ENABLE_01}: @p pok_preemption_enable()
+ *   shall first call @p pok_sched() once.
+ *   @traced_from{HLRQ_SCHED_POK_PREEMPTION_ENABLE_01}
+ * - @llrid{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}: If @p preempt_local_disabled
+ *   of @p current_partition is true or its @p is_event is false,
+ *   @p pok_preemption_enable() shall call @p ja_preempt_enable() and return
+ *   without calling @p on_event.
+ *   @traced_from{HLRQ_SCHED_POK_PREEMPTION_ENABLE_01}
+ * - @llrid{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}: If @p preempt_local_disabled
+ *   of @p current_partition is false and its @p is_event is true,
+ *   @p pok_preemption_enable() shall set @p preempt_local_disabled to @p{TRUE},
+ *   call @p ja_preempt_enable(), the function @p on_event of @p part_sched_ops
+ *   of the partition and @p ja_preempt_disable() again and again while
+ *   @p preempt_local_disabled and @p is_event stay true, then set
+ *   @p preempt_local_disabled to @p{FALSE} and call @p ja_preempt_enable().
+ *   @traced_from{HLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
  *
  * @design
- * 1. Call `pok_sched()`. \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_01}
- * 2. If `current_partition->preempt_local_disabled` is true or
- *    `current_partition->is_event` is false:
- *    \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02},
- *    \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
- *    1. Call `ja_preempt_enable()`.
- *       \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
- *    2. Return. \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
- * 3. Set `current_partition->preempt_local_disabled` to `TRUE`.
- *    \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
- * 4. Repeat the following while `current_partition->preempt_local_disabled` is
- *    true and `current_partition->is_event` is true (at least once):
- *    \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
- *    1. Call `ja_preempt_enable()`.
- *    2. Call the function `current_partition->part_sched_ops->on_event`.
- *    3. Call `ja_preempt_disable()`.
- * 5. Set `current_partition->preempt_local_disabled` to `FALSE`.
- *    \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
- * 6. Call `ja_preempt_enable()`. \llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
+ * 1. Call @p pok_sched(). @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_01}
+ * 2. If @p{current_partition->preempt_local_disabled} is true or
+ *    @p{current_partition->is_event} is false:
+ *    @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02},
+ *    @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
+ *    1. Call @p ja_preempt_enable().
+ *       @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
+ *    2. Return. @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_02}
+ * 3. Set @p{current_partition->preempt_local_disabled} to @p{TRUE}.
+ *    @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
+ * 4. Repeat the following while @p{current_partition->preempt_local_disabled}
+ *    is true and @p{current_partition->is_event} is true (at least once):
+ *    @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
+ *    1. Call @p ja_preempt_enable().
+ *    2. Call the function @p{current_partition->part_sched_ops->on_event}.
+ *    3. Call @p ja_preempt_disable().
+ * 5. Set @p{current_partition->preempt_local_disabled} to @p{FALSE}.
+ *    @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
+ * 6. Call @p ja_preempt_enable(). @llrref{LLRQ_SCHED_POK_PREEMPTION_ENABLE_03}
  *
  * @calls
- * - `pok_sched()`
- * - `ja_preempt_enable()`
- * - `current_partition->part_sched_ops->on_event()` (indirect)
- * - `ja_preempt_disable()`
+ * - pok_sched()
+ * - ja_preempt_enable()
+ * - @p{current_partition->part_sched_ops->on_event()} (indirect)
+ * - ja_preempt_disable()
  */
 void pok_preemption_enable(void)
 {
@@ -1420,7 +1321,7 @@ void pok_preemption_enable(void)
 }
 
 /**
- * @funcname `__pok_preemption_enable`
+ * @funcname __pok_preemption_enable
  *
  * @description
  * Enables preemption without running the scheduler.
@@ -1432,26 +1333,23 @@ void pok_preemption_enable(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED___POK_PREEMPTION_ENABLE_01}: `__pok_preemption_enable()`
- *   shall enable preemption, which must be disabled, without running the
- *   scheduler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED___POK_PREEMPTION_ENABLE_01}
+ * - @hlrid{HLRQ_SCHED___POK_PREEMPTION_ENABLE_01}:
+ *   @p{__pok_preemption_enable()} shall enable preemption, which must be
+ *   disabled, without running the scheduler.
+ *   @traced_from{SRQ_JET_INT_002}
+ *   @traces_to{LLRQ_SCHED___POK_PREEMPTION_ENABLE_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED___POK_PREEMPTION_ENABLE_01}: `__pok_preemption_enable()`
- *   shall call `ja_preempt_enable()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED___POK_PREEMPTION_ENABLE_01}
+ * - @llrid{LLRQ_SCHED___POK_PREEMPTION_ENABLE_01}:
+ *   @p{__pok_preemption_enable()} shall call @p ja_preempt_enable() once.
+ *   @traced_from{HLRQ_SCHED___POK_PREEMPTION_ENABLE_01}
  *
  * @design
- * 1. Call `ja_preempt_enable()`. \llrref{LLRQ_SCHED___POK_PREEMPTION_ENABLE_01}
+ * 1. Call @p ja_preempt_enable().
+ *    @llrref{LLRQ_SCHED___POK_PREEMPTION_ENABLE_01}
  *
  * @calls
- * - `ja_preempt_enable()`
+ * - ja_preempt_enable()
  */
 void __pok_preemption_enable(void)
 {
@@ -1461,7 +1359,7 @@ void __pok_preemption_enable(void)
 
 
 /**
- * @funcname `get_next_periodic_processing_start`
+ * @funcname get_next_periodic_processing_start
  *
  * @description
  * Returns the start of the next slot of the current partition that starts its
@@ -1470,87 +1368,80 @@ void __pok_preemption_enable(void)
  * @return The start time of that slot.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `pok_module_sched` | `const pok_sched_slot_t[]` | The module schedule: the slots (generated) |
- * | `pok_module_sched_n` | `const uint8_t` | The number of slots of the schedule |
- * | `pok_sched_current_slot` | `uint8_t` | The slot that runs |
- * | `pok_sched_next_deadline` | `pok_time_t` | The end of the current slot |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{pok_module_sched, const pok_sched_slot_t[], The module schedule: the
+ *   slots (generated)}
+ * @row{pok_module_sched_n, const uint8_t, The number of slots of the schedule}
+ * @row{pok_sched_current_slot, uint8_t, The slot that runs}
+ * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The number of slots looked at |
- * | `offset` | `pok_time_t` | The start of the slot looked at |
- * | `slot` | `const pok_sched_slot_t *` | The slot looked at |
- * | `time_slot_index` | `uint32_t` | The index of the slot looked at |
+ * @table
+ * @row{i, uint32_t, The number of slots looked at}
+ * @row{offset, pok_time_t, The start of the slot looked at}
+ * @row{slot, const pok_sched_slot_t *, The slot looked at}
+ * @row{time_slot_index, uint32_t, The index of the slot looked at}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}:
- *   `get_next_periodic_processing_start()` shall give the time at which the
+ * - @hlrid{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}:
+ *   @p get_next_periodic_processing_start() shall give the time at which the
  *   next slot of the current partition that is marked as starting periodic
  *   processing begins, after the current slot.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_006}
- *   - \srqref{SRQ_JET_CFG_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
- *   - \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02}
- *   - \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}
- *   - \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_04}
+ *   @traced_from{SRQ_JET_SCHED_006, SRQ_JET_CFG_003}
+ *   @traces_to{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01,
+ *     LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02,
+ *     LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03,
+ *     LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_04}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}:
- *   `get_next_periodic_processing_start()` shall look at the slots of
- *   `pok_module_sched` after the slot `pok_sched_current_slot`, at most
- *   `pok_module_sched_n` of them, adding to `pok_sched_next_deadline` the
- *   `duration` of each slot that it passes.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
- * - \llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02}: For the first
- *   such slot whose `periodic_processing_start` is true and whose `partition`
- *   is `current_partition`, `get_next_periodic_processing_start()` shall return
- *   the sum reached before that slot.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
- * - \llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}: If no such slot
- *   is found, `get_next_periodic_processing_start()` shall call
- *   `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
- * - \llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_04}: If and only if
- *   the index of the next slot is `pok_module_sched_n`,
- *   `get_next_periodic_processing_start()` shall go on with slot 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
+ * - @llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}:
+ *   @p get_next_periodic_processing_start() shall look at the slots of
+ *   @p pok_module_sched after the slot @p pok_sched_current_slot, at most
+ *   @p pok_module_sched_n of them, adding to @p pok_sched_next_deadline the
+ *   @p duration of each slot that it passes.
+ *   @traced_from{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
+ * - @llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02}: For the first
+ *   such slot whose @p periodic_processing_start is true and whose @p partition
+ *   is @p current_partition, @p get_next_periodic_processing_start() shall
+ *   return the sum reached before that slot.
+ *   @traced_from{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
+ * - @llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}: If no such slot
+ *   is found, @p get_next_periodic_processing_start() shall call
+ *   @p pok_assertion_fail() (@p unreachable()).
+ *   @traced_from{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
+ * - @llrid{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_04}: If and only if
+ *   the index of the next slot is @p pok_module_sched_n,
+ *   @p get_next_periodic_processing_start() shall go on with slot 0.
+ *   @traced_from{HLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
  *
  * @design
- * 1. Set `offset` to `pok_sched_next_deadline`.
- *    \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
- * 2. Set `time_slot_index` to `pok_sched_current_slot`.
- *    \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
- * 3. Set `i` to `0U`; then while `i` is less than `pok_module_sched_n`, repeat
- *    (after each pass: increment `i`):
- *    \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01},
- *    \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02},
- *    \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}
- *    1. Increment `time_slot_index`.
- *    2. If `time_slot_index` is equal to `pok_module_sched_n`:
- *       \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_04}
- *       1. Set `time_slot_index` to `0U`.
- *    3. Set `slot` to the address of `pok_module_sched[time_slot_index]`.
- *    4. If `slot->periodic_processing_start` is true and `slot->partition` is
- *       equal to `current_partition`:
- *       \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02}
- *       1. Return `offset`.
- *    5. Add `slot->duration` to `offset`.
- * 4. Use the macro `unreachable()`.
- *    \llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}
+ * 1. Set @p offset to @p pok_sched_next_deadline.
+ *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
+ * 2. Set @p time_slot_index to @p pok_sched_current_slot.
+ *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01}
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p pok_module_sched_n,
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_01},
+ *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02},
+ *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}
+ *    1. Increment @p time_slot_index.
+ *    2. If @p time_slot_index is equal to @p{pok_module_sched_n}:
+ *       @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_04}
+ *       1. Set @p time_slot_index to @p{0U}.
+ *    3. Set @p slot to the address of @p{pok_module_sched[time_slot_index]}.
+ *    4. If @p{slot->periodic_processing_start} is true and @p{slot->partition}
+ *       is equal to @p{current_partition}:
+ *       @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_02}
+ *       1. Return @p offset.
+ *    5. Add @p{slot->duration} to @p offset.
+ * 4. Use the macro @p unreachable().
+ *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}
  *
  * @calls
- * - `pok_assertion_fail()`
+ * - pok_assertion_fail()
  */
 pok_time_t get_next_periodic_processing_start(void)
 {
@@ -1588,7 +1479,7 @@ pok_time_t get_next_periodic_processing_start(void)
 }
 
 /**
- * @funcname `pok_sched_on_time_changed`
+ * @funcname pok_sched_on_time_changed
  *
  * @description
  * Called at each timer tick (preemption disabled): runs the module scheduler,
@@ -1597,167 +1488,155 @@ pok_time_t get_next_periodic_processing_start(void)
  * user context of the interrupted partition.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `current_partition_is_paused` | `pok_bool_t` | Whether the context that runs is the idle one of a paused partition |
- * | `global_thread_stack` | `interrupt_frame *` | The interrupted context at the last trap (GDB) |
- * | `pok_in_user_space` | `volatile pok_bool_t` | Whether the CPU runs user code (GDB) |
- * | `sched_need_recheck` | `pok_bool_t` | Whether the scheduler must look at the time |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{current_partition_is_paused, pok_bool_t, Whether the context that runs
+ *   is the idle one of a paused partition}
+ * @row{global_thread_stack, interrupt_frame *, The interrupted context at the
+ *   last trap (GDB)}
+ * @row{pok_in_user_space, volatile pok_bool_t, Whether the CPU runs user code
+ *   (GDB)}
+ * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
+ *   time}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_time` | `pok_time_t` | The current time |
- * | `in_user_space` | `pok_bool_t` | Whether the tick interrupted user code (GDB) |
- * | `part` | `pok_partition_t *` | The partition that runs |
- * | `preempt_local_disabled_old` | `pok_bool_t` | Whether the partition's local preemption was disabled |
+ * @table
+ * @row{current_time, pok_time_t, The current time}
+ * @row{in_user_space, pok_bool_t, Whether the tick interrupted user code (GDB)}
+ * @row{part, pok_partition_t *, The partition that runs}
+ * @row{preempt_local_disabled_old, pok_bool_t, Whether the partition's local
+ *   preemption was disabled}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}:
- *   `pok_sched_on_time_changed()` shall make the scheduler of the module
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}:
+ *   @p pok_sched_on_time_changed() shall make the scheduler of the module
  *   evaluate the schedule again at each tick of the timer.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_TIME_004}
- *   - \srqref{SRQ_JET_SCHED_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
- * - \hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}:
- *   `pok_sched_on_time_changed()` shall give the current partition the event of
- *   its timer when its time has come, and let it handle its events if its local
- *   preemption is enabled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- * - \hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}:
- *   `pok_sched_on_time_changed()` shall let the GDB server see the user context
- *   of the interrupted partition while the tick is handled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
- *   - \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}:
+ *   @p pok_sched_on_time_changed() shall give the current partition the event
+ *   of its timer when its time has come, and let it handle its events if its
+ *   local preemption is enabled.
+ *   @traced_from{SRQ_JET_SCHED_005}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04,
+ *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05,
+ *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06,
+ *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07,
+ *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}:
+ *   @p pok_sched_on_time_changed() shall let the GDB server see the user
+ *   context of the interrupted partition while the tick is handled.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02,
+ *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}:
- *   `pok_sched_on_time_changed()` shall set `sched_need_recheck` to `TRUE` and
- *   call `pok_sched()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}: With `POK_NEEDS_GDB`, if
- *   and only if `pok_in_user_space` is true at entry,
- *   `pok_sched_on_time_changed()` shall set `entry_sp_user` of
- *   `current_partition` to `global_thread_stack` and `pok_in_user_space` to
- *   `FALSE` before it calls `pok_sched()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}: With `POK_NEEDS_GDB`,
- *   `pok_sched_on_time_changed()` shall set `pok_in_user_space` back to its
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}:
+ *   @p pok_sched_on_time_changed() shall set @p sched_need_recheck to @p{TRUE}
+ *   and call @p pok_sched() once.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}: With @p{POK_NEEDS_GDB}, if
+ *   and only if @p pok_in_user_space is true at entry,
+ *   @p pok_sched_on_time_changed() shall set @p entry_sp_user of
+ *   @p current_partition to @p global_thread_stack and @p pok_in_user_space to
+ *   @p{FALSE} before it calls @p pok_sched().
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}: With @p{POK_NEEDS_GDB},
+ *   @p pok_sched_on_time_changed() shall set @p pok_in_user_space back to its
  *   value at entry before it returns.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}: If
- *   `current_partition_is_paused` is true after `pok_sched()`,
- *   `pok_sched_on_time_changed()` shall return without handling the timer or
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}: If
+ *   @p current_partition_is_paused is true after @p pok_sched(),
+ *   @p pok_sched_on_time_changed() shall return without handling the timer or
  *   the events.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}: If it is false, and
- *   `timer` of the partition current at entry is not 0 and not greater than the
- *   result of `jet_system_time()`, `pok_sched_on_time_changed()` shall call
- *   `pok_partition_add_event()` with that partition,
- *   `JET_PARTITION_EVENT_TYPE_TIMER` and 0, and set its `timer` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}: If it is false, and that
- *   `timer` is 0 or greater than the result of `jet_system_time()`,
- *   `pok_sched_on_time_changed()` shall leave the timer as it is and add no
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}: If it is false, and
+ *   @p timer of the partition current at entry is not 0 and not greater than
+ *   the result of @p jet_system_time(), @p pok_sched_on_time_changed() shall
+ *   call @p pok_partition_add_event() with that partition,
+ *   @p{JET_PARTITION_EVENT_TYPE_TIMER} and 0, and set its @p timer to 0.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}: If it is false, and that
+ *   @p timer is 0 or greater than the result of @p jet_system_time(),
+ *   @p pok_sched_on_time_changed() shall leave the timer as it is and add no
  *   event.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07}: If it is false, and
- *   `preempt_local_disabled` of `current_partition` (after `pok_sched()`) is
- *   true or `is_event` of the partition is false, `pok_sched_on_time_changed()`
- *   shall return without calling `on_event`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
- * - \llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}: If it is false,
- *   `preempt_local_disabled` is false and `is_event` is true,
- *   `pok_sched_on_time_changed()` shall set `preempt_local_disabled` to `TRUE`,
- *   call `ja_preempt_enable()`, the function `on_event` of `part_sched_ops` of
- *   the partition and `ja_preempt_disable()` again and again while
- *   `preempt_local_disabled` and `is_event` stay true, and then set
- *   `preempt_local_disabled` to `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07}: If it is false, and
+ *   @p preempt_local_disabled of @p current_partition (after @p pok_sched()) is
+ *   true or @p is_event of the partition is false,
+ *   @p pok_sched_on_time_changed() shall return without calling @p on_event.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}: If it is false,
+ *   @p preempt_local_disabled is false and @p is_event is true,
+ *   @p pok_sched_on_time_changed() shall set @p preempt_local_disabled to
+ *   @p{TRUE}, call @p ja_preempt_enable(), the function @p on_event of
+ *   @p part_sched_ops of the partition and @p ja_preempt_disable() again and
+ *   again while @p preempt_local_disabled and @p is_event stay true, and then
+ *   set @p preempt_local_disabled to @p{FALSE}.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
  *
  * @design
- * 1. Set `part` to `current_partition`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06},
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- * 2. Set `sched_need_recheck` to `TRUE`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
- * 3. Set `in_user_space` to `pok_in_user_space`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02},
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
- * 4. If `in_user_space` is true:
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
- *    1. Set `part->entry_sp_user` to `global_thread_stack`.
- *    2. Set `pok_in_user_space` to `FALSE`.
- * 5. Call `pok_sched()`. \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
- * 6. If `current_partition_is_paused` is true:
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}
- *    1. Go to the label `out`.
- * 7. Set `preempt_local_disabled_old` to
- *    `current_partition->preempt_local_disabled`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- * 8. Set `current_time` to `jet_system_time()`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}
- * 9. If `part->timer` is not equal to `0` and `part->timer` is less than or
- *    equal to `current_time`: \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
- *    \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}
- *    1. Call `pok_partition_add_event()` with the arguments `part`,
- *       `JET_PARTITION_EVENT_TYPE_TIMER` and `0`.
- *       \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}
- *    2. Set `part->timer` to `0`.
- *       \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}
- * 10. If `preempt_local_disabled_old` is true or `part->is_event` is false:
- *     \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
- *     \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- *     1. Go to the label `out`.
- *        \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07}
- * 11. Repeat the following while `part->preempt_local_disabled` is true and
- *     `part->is_event` is true (at least once):
- *     \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- *     1. Set `part->preempt_local_disabled` to `TRUE`.
- *     2. Call `ja_preempt_enable()`.
- *     3. Call the function `part->part_sched_ops->on_event`.
- *     4. Call `ja_preempt_disable()`.
- * 12. Set `part->preempt_local_disabled` to `FALSE`.
- *     \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- * 13. Label `out`: \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
- * 14. Set `pok_in_user_space` to `in_user_space`.
- *     \llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ * 2. Set @p sched_need_recheck to @p{TRUE}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
+ * 3. Set @p in_user_space to @p pok_in_user_space.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
+ * 4. If @p in_user_space is true:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
+ *    1. Set @p{part->entry_sp_user} to @p global_thread_stack.
+ *    2. Set @p pok_in_user_space to @p{FALSE}.
+ * 5. Call @p pok_sched(). @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
+ * 6. If @p current_partition_is_paused is true:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}
+ *    1. Go to the label @p out.
+ * 7. Set @p preempt_local_disabled_old to
+ *    @p{current_partition->preempt_local_disabled}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ * 8. Set @p current_time to @p jet_system_time().
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}
+ * 9. If @p{part->timer} is not equal to @p 0 and @p{part->timer} is less than
+ *    or equal to @p{current_time}:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}
+ *    1. Call @p pok_partition_add_event() with the arguments @p part,
+ *       @p{JET_PARTITION_EVENT_TYPE_TIMER} and @p 0.
+ *       @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}
+ *    2. Set @p{part->timer} to @p 0.
+ *       @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}
+ * 10. If @p preempt_local_disabled_old is true or @p{part->is_event} is false:
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ *     1. Go to the label @p out.
+ *        @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07}
+ * 11. Repeat the following while @p{part->preempt_local_disabled} is true and
+ *     @p{part->is_event} is true (at least once):
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ *     1. Set @p{part->preempt_local_disabled} to @p{TRUE}.
+ *     2. Call @p ja_preempt_enable().
+ *     3. Call the function @p{part->part_sched_ops->on_event}.
+ *     4. Call @p ja_preempt_disable().
+ * 12. Set @p{part->preempt_local_disabled} to @p{FALSE}.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ * 13. Label @p{out}: @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
+ * 14. Set @p pok_in_user_space to @p in_user_space.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
  *
  * @calls
- * - `pok_sched()`
- * - `ja_system_time()`
- * - `pok_partition_add_event()`
- * - `ja_preempt_enable()`
- * - `part->part_sched_ops->on_event()` (indirect)
- * - `ja_preempt_disable()`
+ * - pok_sched()
+ * - ja_system_time()
+ * - pok_partition_add_event()
+ * - ja_preempt_enable()
+ * - @p{part->part_sched_ops->on_event()} (indirect)
+ * - ja_preempt_disable()
  */
 void pok_sched_on_time_changed(void)
 {
@@ -1817,79 +1696,74 @@ out:
 }
 
 /**
- * @funcname `pok_partition_return_user_common`
+ * @funcname pok_partition_return_user_common
  *
  * @description
  * Prepares the return to the current partition's user code: disables preemption
  * and lets the partition handle its pending events.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `pok_in_user_space` | `volatile pok_bool_t` | Whether the CPU runs user code (GDB) |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{pok_in_user_space, volatile pok_bool_t, Whether the CPU runs user code
+ *   (GDB)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}:
- *   `pok_partition_return_user_common()` shall prepare the return of the
+ * - @hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}:
+ *   @p pok_partition_return_user_common() shall prepare the return of the
  *   processor to the user code of the current partition: preemption disabled
  *   and the partition's pending events handled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_02}
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}
+ *   @traced_from{SRQ_JET_SYS_007}
+ *   @traces_to{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01,
+ *     LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_02,
+ *     LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}:
- *   `pok_partition_return_user_common()` shall call `pok_preemption_disable()`
- *   once, before it reads `preempt_local_disabled` and `is_event` of
- *   `current_partition`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_02}: While
- *   `preempt_local_disabled` and `is_event` of `current_partition` are true,
- *   `pok_partition_return_user_common()` shall set `preempt_local_disabled` to
- *   `TRUE` and call `ja_preempt_enable()`, the function `on_event` of
- *   `part_sched_ops` of the partition and `ja_preempt_disable()`, in this
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}:
+ *   @p pok_partition_return_user_common() shall call
+ *   @p pok_preemption_disable() once, before it reads @p preempt_local_disabled
+ *   and @p is_event of @p current_partition.
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_02}: While
+ *   @p preempt_local_disabled and @p is_event of @p current_partition are true,
+ *   @p pok_partition_return_user_common() shall set @p preempt_local_disabled
+ *   to @p{TRUE} and call @p ja_preempt_enable(), the function @p on_event of
+ *   @p part_sched_ops of the partition and @p ja_preempt_disable(), in this
  *   order.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}: When
- *   `preempt_local_disabled` or `is_event` of `current_partition` is false,
- *   `pok_partition_return_user_common()` shall set `preempt_local_disabled` to
- *   `FALSE` and, with `POK_NEEDS_GDB`, `pok_in_user_space` to `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}: When
+ *   @p preempt_local_disabled or @p is_event of @p current_partition is false,
+ *   @p pok_partition_return_user_common() shall set @p preempt_local_disabled
+ *   to @p{FALSE} and, with @p{POK_NEEDS_GDB}, @p pok_in_user_space to @p{TRUE}.
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
  *
  * @design
- * 1. Set `part` to `current_partition`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
- * 2. Call `pok_preemption_disable()`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
- * 3. While `part->preempt_local_disabled` is true and `part->is_event` is true:
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_02}
- *    1. Set `part->preempt_local_disabled` to `TRUE`.
- *    2. Call `ja_preempt_enable()`.
- *    3. Call the function `part->part_sched_ops->on_event`.
- *    4. Call `ja_preempt_disable()`.
- * 4. Set `part->preempt_local_disabled` to `FALSE`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}
- * 5. Set `pok_in_user_space` to `TRUE`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
+ * 2. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_01}
+ * 3. While @p{part->preempt_local_disabled} is true and @p{part->is_event} is
+ *    true: @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_02}
+ *    1. Set @p{part->preempt_local_disabled} to @p{TRUE}.
+ *    2. Call @p ja_preempt_enable().
+ *    3. Call the function @p{part->part_sched_ops->on_event}.
+ *    4. Call @p ja_preempt_disable().
+ * 4. Set @p{part->preempt_local_disabled} to @p{FALSE}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}
+ * 5. Set @p pok_in_user_space to @p{TRUE}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_COMMON_03}
  *
  * @calls
- * - `pok_preemption_disable()`
- * - `ja_preempt_enable()`
- * - `part->part_sched_ops->on_event()` (indirect)
- * - `ja_preempt_disable()`
+ * - pok_preemption_disable()
+ * - ja_preempt_enable()
+ * - @p{part->part_sched_ops->on_event()} (indirect)
+ * - ja_preempt_disable()
  */
 static void pok_partition_return_user_common(void)
 {
@@ -1914,7 +1788,7 @@ static void pok_partition_return_user_common(void)
 }
 
 /**
- * @funcname `pok_partition_return_user`
+ * @funcname pok_partition_return_user
  *
  * @description
  * Prepares the return to user code (syscall return): handles the partition's
@@ -1927,35 +1801,29 @@ static void pok_partition_return_user_common(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_01}:
- *   `pok_partition_return_user()` shall prepare the return from a system call
+ * - @hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_01}:
+ *   @p pok_partition_return_user() shall prepare the return from a system call
  *   to the partition: its events handled and the floating point state of the
  *   returning process in the processor.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_007}
- *   - \srqref{SRQ_JET_THR_023}
- *   - \srqref{SRQ_JET_THR_024}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
+ *   @traced_from{SRQ_JET_SYS_007, SRQ_JET_THR_023, SRQ_JET_THR_024}
+ *   @traces_to{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}:
- *   `pok_partition_return_user()` shall call
- *   `pok_partition_return_user_common()` and then
- *   `pok_partition_return_user_fp()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}:
+ *   @p pok_partition_return_user() shall call
+ *   @p pok_partition_return_user_common() and then
+ *   @p pok_partition_return_user_fp().
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
  *
  * @design
- * 1. Call `pok_partition_return_user_common()`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
- * 2. Call `pok_partition_return_user_fp()`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
+ * 1. Call @p pok_partition_return_user_common().
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
+ * 2. Call @p pok_partition_return_user_fp().
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_01}
  *
  * @calls
- * - `pok_partition_return_user_common()`
- * - `pok_partition_return_user_fp()`
+ * - pok_partition_return_user_common()
+ * - pok_partition_return_user_fp()
  */
 void pok_partition_return_user(void)
 {
@@ -1964,87 +1832,79 @@ void pok_partition_return_user(void)
 }
 
 /**
- * @funcname `pok_partition_return_user_fp`
+ * @funcname pok_partition_return_user_fp
  *
  * @description
  * Makes the current partition's FP store the CPU's FP state: saves the FP state
  * of the thread that used it last and loads the new one, if they differ.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `fp_store_last` | `jet_fp_store_t *` | The FP store whose state the CPU holds, or NULL |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{fp_store_last, jet_fp_store_t *, The FP store whose state the CPU holds,
+ *   or NULL}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}:
- *   `pok_partition_return_user_fp()` shall put the floating point state of the
+ * - @hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}:
+ *   @p pok_partition_return_user_fp() shall put the floating point state of the
  *   current process of the partition into the processor, saving the state of
  *   the process that used it last.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_023}
- *   - \srqref{SRQ_JET_THR_024}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
- * - \hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}:
- *   `pok_partition_return_user_fp()` shall change the floating point state of
+ *   @traced_from{SRQ_JET_THR_023, SRQ_JET_THR_024}
+ *   @traces_to{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01,
+ *     LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
+ * - @hlrid{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}:
+ *   @p pok_partition_return_user_fp() shall change the floating point state of
  *   the processor only for the processes of the partitions, since the kernel
  *   itself does not use the floating point unit.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_GEN_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}
+ *   @traced_from{SRQ_JET_GEN_002}
+ *   @traces_to{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}: If `fp_store_last` is
- *   not `fp_store_current` of `current_partition` and is not NULL,
- *   `pok_partition_return_user_fp()` shall call `ja_fp_save()` with
- *   `fp_store_last`, then set `fp_store_last` to `fp_store_current` and call
- *   `ja_fp_restore()` with it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}: If `fp_store_last` is
- *   not `fp_store_current` and is NULL, `pok_partition_return_user_fp()` shall
- *   set `fp_store_last` to `fp_store_current` and call `ja_fp_restore()` with
- *   it, without calling `ja_fp_save()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}: If `fp_store_last` is
- *   `fp_store_current` of `current_partition`, `pok_partition_return_user_fp()`
- *   shall call neither `ja_fp_save()` nor `ja_fp_restore()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}: If @p fp_store_last is
+ *   not @p fp_store_current of @p current_partition and is not NULL,
+ *   @p pok_partition_return_user_fp() shall call @p ja_fp_save() with
+ *   @p fp_store_last, then set @p fp_store_last to @p fp_store_current and call
+ *   @p ja_fp_restore() with it.
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}: If @p fp_store_last is
+ *   not @p fp_store_current and is NULL, @p pok_partition_return_user_fp()
+ *   shall set @p fp_store_last to @p fp_store_current and call
+ *   @p ja_fp_restore() with it, without calling @p ja_fp_save().
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}: If @p fp_store_last is
+ *   @p fp_store_current of @p current_partition,
+ *   @p pok_partition_return_user_fp() shall call neither @p ja_fp_save() nor
+ *   @p ja_fp_restore().
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
  *
  * @design
- * 1. Set `part` to `current_partition`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02},
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}
- * 2. If `fp_store_last` is not equal to `part->fp_store_current`:
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02},
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}
- *    1. If `fp_store_last` is not NULL:
- *       \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}
- *       1. Call `ja_fp_save()` with the argument `fp_store_last`.
- *    2. Set `fp_store_last` to `part->fp_store_current`.
- *       \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
- *       \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
- *    3. Call `ja_fp_restore()` with the argument `fp_store_last`.
- *       \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
- *       \llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02},
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}
+ * 2. If @p fp_store_last is not equal to @p{part->fp_store_current}:
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02},
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_03}
+ *    1. If @p fp_store_last is not NULL:
+ *       @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01}
+ *       1. Call @p ja_fp_save() with the argument @p fp_store_last.
+ *    2. Set @p fp_store_last to @p{part->fp_store_current}.
+ *       @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
+ *       @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
+ *    3. Call @p ja_fp_restore() with the argument @p fp_store_last.
+ *       @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_01},
+ *       @llrref{LLRQ_SCHED_POK_PARTITION_RETURN_USER_FP_02}
  *
  * @calls
- * - `ja_fp_save()`
- * - `ja_fp_restore()`
+ * - ja_fp_save()
+ * - ja_fp_restore()
  */
 void pok_partition_return_user_fp(void)
 {
@@ -2066,42 +1926,39 @@ void pok_partition_return_user_fp(void)
 
 #ifdef POK_NEEDS_GDB
 /**
- * @funcname `jet_fp_sync`
+ * @funcname jet_fp_sync
  *
  * @description
  * Saves the CPU's FP state into the FP store it belongs to (so that GDB reads
  * it).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp_store_last` | `jet_fp_store_t *` | The FP store whose state the CPU holds, or NULL |
+ * @table
+ * @row{fp_store_last, jet_fp_store_t *, The FP store whose state the CPU holds,
+ *   or NULL}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_JET_FP_SYNC_01}: `jet_fp_sync()` shall save the floating
+ * - @hlrid{HLRQ_SCHED_JET_FP_SYNC_01}: @p jet_fp_sync() shall save the floating
  *   point state of the processor into the store of the process that it belongs
  *   to, so that the GDB server reads it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_JET_FP_SYNC_01}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_SCHED_JET_FP_SYNC_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_JET_FP_SYNC_01}: If and only if `fp_store_last` is not
- *   NULL, `jet_fp_sync()` shall call `ja_fp_save()` once with it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_JET_FP_SYNC_01}
+ * - @llrid{LLRQ_SCHED_JET_FP_SYNC_01}: If and only if @p fp_store_last is not
+ *   NULL, @p jet_fp_sync() shall call @p ja_fp_save() once with it.
+ *   @traced_from{HLRQ_SCHED_JET_FP_SYNC_01}
  *
  * @design
- * 1. If `fp_store_last` is not NULL: \llrref{LLRQ_SCHED_JET_FP_SYNC_01}
- *    1. Call `ja_fp_save()` with the argument `fp_store_last`.
+ * 1. If @p fp_store_last is not NULL: @llrref{LLRQ_SCHED_JET_FP_SYNC_01}
+ *    1. Call @p ja_fp_save() with the argument @p fp_store_last.
  *
  * @calls
- * - `ja_fp_save()`
+ * - ja_fp_save()
  */
 void jet_fp_sync(void)
 {
@@ -2112,42 +1969,39 @@ void jet_fp_sync(void)
 }
 
 /**
- * @funcname `jet_fp_reload`
+ * @funcname jet_fp_reload
  *
  * @description
  * Loads the FP state of the current FP store into the CPU again (after GDB
  * changed it).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp_store_last` | `jet_fp_store_t *` | The FP store whose state the CPU holds, or NULL |
+ * @table
+ * @row{fp_store_last, jet_fp_store_t *, The FP store whose state the CPU holds,
+ *   or NULL}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_JET_FP_RELOAD_01}: `jet_fp_reload()` shall load the
+ * - @hlrid{HLRQ_SCHED_JET_FP_RELOAD_01}: @p jet_fp_reload() shall load the
  *   floating point state of the processor again from its store, after the GDB
  *   server changed it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_JET_FP_RELOAD_01}
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_SCHED_JET_FP_RELOAD_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_JET_FP_RELOAD_01}: If and only if `fp_store_last` is not
- *   NULL, `jet_fp_reload()` shall call `ja_fp_restore()` once with it.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_JET_FP_RELOAD_01}
+ * - @llrid{LLRQ_SCHED_JET_FP_RELOAD_01}: If and only if @p fp_store_last is not
+ *   NULL, @p jet_fp_reload() shall call @p ja_fp_restore() once with it.
+ *   @traced_from{HLRQ_SCHED_JET_FP_RELOAD_01}
  *
  * @design
- * 1. If `fp_store_last` is not NULL: \llrref{LLRQ_SCHED_JET_FP_RELOAD_01}
- *    1. Call `ja_fp_restore()` with the argument `fp_store_last`.
+ * 1. If @p fp_store_last is not NULL: @llrref{LLRQ_SCHED_JET_FP_RELOAD_01}
+ *    1. Call @p ja_fp_restore() with the argument @p fp_store_last.
  *
  * @calls
- * - `ja_fp_restore()`
+ * - ja_fp_restore()
  */
 void jet_fp_reload(void)
 {
@@ -2159,7 +2013,7 @@ void jet_fp_reload(void)
 #endif /* POK_NEEDS_GDB */
 
 /**
- * @funcname `pok_partition_jump_user`
+ * @funcname pok_partition_jump_user
  *
  * @description
  * Starts a thread in user mode: handles the partition's events, saves the FP
@@ -2167,78 +2021,72 @@ void jet_fp_reload(void)
  * its entry.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `entry` | `void (* JET_USER)(void)` | [in] The thread's entry point (user address). |
- * | `stack_user` | `jet_ustack_t` | [in] The thread's user stack. |
- * | `stack_kernel` | `jet_stack_t` | [in] The thread's kernel stack. |
+ * @table
+ * @row{entry, void (* JET_USER)(void), [in] The thread's entry point (user
+ *   address).}
+ * @row{stack_user, jet_ustack_t, [in] The thread's user stack.}
+ * @row{stack_kernel, jet_stack_t, [in] The thread's kernel stack.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `fp_store_last` | `jet_fp_store_t *` | The FP store whose state the CPU holds, or NULL |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{fp_store_last, jet_fp_store_t *, The FP store whose state the CPU holds,
+ *   or NULL}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}: `pok_partition_jump_user()`
+ * - @hlrid{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}: @p pok_partition_jump_user()
  *   shall start a process in user mode at its entry, with its stack, with a
  *   clean floating point state, after the partition's pending events are
  *   handled.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_013}
- *   - \srqref{SRQ_JET_THR_024}
- *   - \srqref{SRQ_JET_PART_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_02}
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
+ *   @traced_from{SRQ_JET_THR_013, SRQ_JET_THR_024, SRQ_JET_PART_013}
+ *   @traces_to{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01,
+ *     LLRQ_SCHED_POK_PARTITION_JUMP_USER_02,
+ *     LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01}: `pok_partition_jump_user()`
- *   shall first call `pok_partition_return_user_common()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_JUMP_USER_02}: If and only if
- *   `fp_store_last` is not NULL and is not `fp_store_current` of
- *   `current_partition`, `pok_partition_jump_user()` shall then call
- *   `ja_fp_save()` with `fp_store_last`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}: `pok_partition_jump_user()`
- *   shall then set `fp_store_last` to `fp_store_current`, call `ja_fp_init()`,
- *   and call `ja_user_space_jump()` with `stack_kernel`, `space_id` of the
- *   partition, `entry` and `stack_user`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01}: @p pok_partition_jump_user()
+ *   shall first call @p pok_partition_return_user_common().
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_JUMP_USER_02}: If and only if
+ *   @p fp_store_last is not NULL and is not @p fp_store_current of
+ *   @p current_partition, @p pok_partition_jump_user() shall then call
+ *   @p ja_fp_save() with @p fp_store_last.
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}: @p pok_partition_jump_user()
+ *   shall then set @p fp_store_last to @p fp_store_current, call
+ *   @p ja_fp_init(), and call @p ja_user_space_jump() with @p stack_kernel,
+ *   @p space_id of the partition, @p entry and @p stack_user.
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
  *
  * @design
- * 1. Set `part` to `current_partition`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01},
- *    \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_02},
- *    \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
- * 2. Call `pok_partition_return_user_common()`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
- * 3. If `fp_store_last` is not NULL and `fp_store_last` is not equal to
- *    `part->fp_store_current`: \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_02}
- *    1. Call `ja_fp_save()` with the argument `fp_store_last`.
- * 4. Set `fp_store_last` to `part->fp_store_current`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
- * 5. Call `ja_fp_init()`. \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
- * 6. Call `ja_user_space_jump()` with the arguments `stack_kernel`,
- *    `part->space_id`, `entry` and `(uintptr_t)stack_user`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01},
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_02},
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
+ * 2. Call @p pok_partition_return_user_common().
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_01}
+ * 3. If @p fp_store_last is not NULL and @p fp_store_last is not equal to
+ *    @p{part->fp_store_current}: @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_02}
+ *    1. Call @p ja_fp_save() with the argument @p fp_store_last.
+ * 4. Set @p fp_store_last to @p{part->fp_store_current}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
+ * 5. Call @p ja_fp_init(). @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
+ * 6. Call @p ja_user_space_jump() with the arguments @p stack_kernel,
+ *    @p{part->space_id}, @p entry and @p{(uintptr_t)stack_user}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_JUMP_USER_03}
  *
  * @calls
- * - `pok_partition_return_user_common()`
- * - `ja_fp_save()`
- * - `ja_fp_init()`
- * - `ja_user_space_jump()`
+ * - pok_partition_return_user_common()
+ * - ja_fp_save()
+ * - ja_fp_init()
+ * - ja_user_space_jump()
  */
 void pok_partition_jump_user(void (* JET_USER entry)(void),
     jet_ustack_t stack_user,
@@ -2266,71 +2114,66 @@ void pok_partition_jump_user(void (* JET_USER entry)(void),
 }
 
 /**
- * @funcname `pok_partition_restart`
+ * @funcname pok_partition_restart
  *
  * @description
  * Restarts the current partition: it gets a new generation and no context, so
  * the scheduler starts it again at its entry. Doesn't return.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
- * | `sched_need_recheck` | `pok_bool_t` | Whether the scheduler must look at the time |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
+ *   time}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | The current partition |
+ * @table
+ * @row{part, pok_partition_t *, The current partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_PARTITION_RESTART_01}: `pok_partition_restart()`
+ * - @hlrid{HLRQ_SCHED_POK_PARTITION_RESTART_01}: @p pok_partition_restart()
  *   shall restart the current partition at its entry, with a new generation,
  *   and not return.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_005}
- *   - \srqref{SRQ_JET_HM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
- *   - \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_02}
+ *   @traced_from{SRQ_JET_PART_005, SRQ_JET_HM_004}
+ *   @traces_to{LLRQ_SCHED_POK_PARTITION_RESTART_01,
+ *     LLRQ_SCHED_POK_PARTITION_RESTART_02}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RESTART_01}: `pok_partition_restart()`
- *   shall call `pok_preemption_disable()`, increment `partition_generation` of
- *   `current_partition`, set its `sp` to NULL and `sched_need_recheck` to
- *   `TRUE`, call `pok_preemption_enable()`, and then, if it returns,
- *   `pok_assertion_fail()` (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RESTART_01}
- * - \llrid{LLRQ_SCHED_POK_PARTITION_RESTART_02}: If and only if
- *   `partition_generation` is 0 after the increment, `pok_partition_restart()`
- *   shall set it to 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RESTART_01}: @p pok_partition_restart()
+ *   shall call @p pok_preemption_disable(), increment @p partition_generation
+ *   of @p current_partition, set its @p sp to NULL and @p sched_need_recheck to
+ *   @p{TRUE}, call @p pok_preemption_enable(), and then, if it returns,
+ *   @p pok_assertion_fail() (@p unreachable()).
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_PARTITION_RESTART_02}: If and only if
+ *   @p partition_generation is 0 after the increment,
+ *   @p pok_partition_restart() shall set it to 1.
+ *   @traced_from{HLRQ_SCHED_POK_PARTITION_RESTART_01}
  *
  * @design
- * 1. Set `part` to `current_partition`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
- * 2. Call `pok_preemption_disable()`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
- * 3. Increment `part->partition_generation`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
- * 4. If `part->partition_generation` is equal to `0U`:
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_02}
- *    1. Set `part->partition_generation` to `1`.
- * 5. Set `part->sp` to `NULL`. \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
- * 6. Set `sched_need_recheck` to `TRUE`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
- * 7. Call `pok_preemption_enable()`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
- * 8. Use the macro `unreachable()`.
- *    \llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * 2. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * 3. Increment @p{part->partition_generation}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * 4. If @p{part->partition_generation} is equal to @p{0U}:
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_02}
+ *    1. Set @p{part->partition_generation} to @p 1.
+ * 5. Set @p{part->sp} to @p NULL. @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * 6. Set @p sched_need_recheck to @p{TRUE}.
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * 7. Call @p pok_preemption_enable().
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
+ * 8. Use the macro @p unreachable().
+ *    @llrref{LLRQ_SCHED_POK_PARTITION_RESTART_01}
  *
  * @calls
- * - `pok_assertion_fail()`
- * - `pok_preemption_disable()`
- * - `pok_preemption_enable()`
+ * - pok_assertion_fail()
+ * - pok_preemption_disable()
+ * - pok_preemption_enable()
  */
 void pok_partition_restart(void)
 {
@@ -2356,46 +2199,40 @@ void pok_partition_restart(void)
 
 
 /**
- * @funcname `pok_sched_init`
+ * @funcname pok_sched_init
  *
  * @description
  * Initializes the scheduler at boot: the idle partition and its stack.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `partition_idle` | `pok_partition_t` | The idle partition |
+ * @table
+ * @row{partition_idle, pok_partition_t, The idle partition}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SCHED_POK_SCHED_INIT_01}: `pok_sched_init()` shall initialize,
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_INIT_01}: @p pok_sched_init() shall initialize,
  *   at boot, the idle partition that runs in the slots without a partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_002}
- *   - \srqref{SRQ_JET_BOOT_002}
- *   - \srqref{SRQ_JET_CFG_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
+ *   @traced_from{SRQ_JET_SCHED_002, SRQ_JET_BOOT_002, SRQ_JET_CFG_010}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_SCHED_POK_SCHED_INIT_01}: `pok_sched_init()` shall call
- *   `pok_partition_init()` with the address of `partition_idle` and set its
- *   `initial_sp` to the result of `pok_stack_alloc()` for 4096.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SCHED_POK_SCHED_INIT_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_INIT_01}: @p pok_sched_init() shall call
+ *   @p pok_partition_init() with the address of @p partition_idle and set its
+ *   @p initial_sp to the result of @p pok_stack_alloc() for 4096.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_INIT_01}
  *
  * @design
- * 1. Call `pok_partition_init()` with the address of `partition_idle`.
- *    \llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
- * 2. Call `pok_stack_alloc()` with the argument `4096`, and store the result in
- *    `partition_idle.initial_sp`. \llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
+ * 1. Call @p pok_partition_init() with the address of @p partition_idle.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
+ * 2. Call @p pok_stack_alloc() with the argument @p 4096, and store the result
+ *    in @p partition_idle.initial_sp. @llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
  *
  * @calls
- * - `pok_partition_init()`
- * - `pok_stack_alloc()`
+ * - pok_partition_init()
+ * - pok_stack_alloc()
  */
 void pok_sched_init(void)
 {

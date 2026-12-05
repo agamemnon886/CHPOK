@@ -21,6 +21,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 /*
@@ -34,7 +38,7 @@
 
 #include <stddef.h>
 
-/** \cond */
+/** @prototypes */
 void *memcpy(void * dest, const void * src, size_t n);
 
 void *memmove(void* dest, const void* src, size_t n);
@@ -70,6 +74,6 @@ size_t strlen(const char *s);
 
 /* POSIX */
 int	strncasecmp(const char *s1, const char *s2, size_t n);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_STRING_H */

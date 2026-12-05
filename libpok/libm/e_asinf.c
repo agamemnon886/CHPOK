@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,8 @@
 
 /**
  * @file
- * `__ieee754_asinf()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_asinf()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 #include <config.h>
 #ifdef POK_NEEDS_LIBMATH
@@ -66,99 +72,99 @@ qS3 = -6.8828397989e-01, /* 0xbf303361 */
 qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
 
 /**
- * @funcname `__ieee754_asinf`
+ * @funcname __ieee754_asinf
  *
  * @description
  * Computes the arc sine of x, in float: the IEEE 754 core of asinf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `huge` | `const float` | A constant of the algorithm |
- * | `one` | `const float` | A constant of the algorithm |
- * | `pS0` | `const float` | A constant of the algorithm |
- * | `pS1` | `const float` | A constant of the algorithm |
- * | `pS2` | `const float` | A constant of the algorithm |
- * | `pS3` | `const float` | A constant of the algorithm |
- * | `pS4` | `const float` | A constant of the algorithm |
- * | `pS5` | `const float` | A constant of the algorithm |
- * | `pio2_hi` | `const float` | A constant of the algorithm |
- * | `pio2_lo` | `const float` | A constant of the algorithm |
- * | `pio4_hi` | `const float` | A constant of the algorithm |
- * | `qS1` | `const float` | A constant of the algorithm |
- * | `qS2` | `const float` | A constant of the algorithm |
- * | `qS3` | `const float` | A constant of the algorithm |
- * | `qS4` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{huge, const float, A constant of the algorithm}
+ * @row{one, const float, A constant of the algorithm}
+ * @row{pS0, const float, A constant of the algorithm}
+ * @row{pS1, const float, A constant of the algorithm}
+ * @row{pS2, const float, A constant of the algorithm}
+ * @row{pS3, const float, A constant of the algorithm}
+ * @row{pS4, const float, A constant of the algorithm}
+ * @row{pS5, const float, A constant of the algorithm}
+ * @row{pio2_hi, const float, A constant of the algorithm}
+ * @row{pio2_lo, const float, A constant of the algorithm}
+ * @row{pio4_hi, const float, A constant of the algorithm}
+ * @row{qS1, const float, A constant of the algorithm}
+ * @row{qS2, const float, A constant of the algorithm}
+ * @row{qS3, const float, A constant of the algorithm}
+ * @row{qS4, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `float` | A temporary of the computation |
- * | `hx` | `int32_t` | The bits of x |
- * | `iw` | `int32_t` | The bits of w |
- * | `ix` | `int32_t` | The bits of x without the sign bit |
- * | `p` | `float` | A temporary of the computation |
- * | `q` | `float` | A temporary of the computation |
- * | `r` | `float` | A temporary of the computation |
- * | `s` | `float` | A temporary of the computation |
- * | `t` | `float` | A temporary of the computation |
- * | `w` | `float` | A temporary of the computation |
+ * @table
+ * @row{c, float, A temporary of the computation}
+ * @row{hx, int32_t, The bits of x}
+ * @row{iw, int32_t, The bits of w}
+ * @row{ix, int32_t, The bits of x without the sign bit}
+ * @row{p, float, A temporary of the computation}
+ * @row{q, float, A temporary of the computation}
+ * @row{r, float, A temporary of the computation}
+ * @row{s, float, A temporary of the computation}
+ * @row{t, float, A temporary of the computation}
+ * @row{w, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `t` to `0`.
- * 2. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 3. Set `ix` to `hx&0x7fffffff`.
- * 4. If `ix` is equal to `0x3f800000`:
- *    1. Return `x*pio2_hi+x*pio2_lo`.
- * 5. Otherwise, if `ix` is greater than `0x3f800000`:
- *    1. Return `(x-x)/(x-x)`.
- * 6. Otherwise, if `ix` is less than `0x3f000000`:
- *    1. If `ix` is less than `0x32000000`:
- *       1. If `huge+x` is greater than `one`:
- *          1. Return `x`.
- *    2. Set `t` to `x*x`.
- *    3. Set `p` to `t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))))`.
- *    4. Set `q` to `one+t*(qS1+t*(qS2+t*(qS3+t*qS4)))`.
- *    5. Set `w` to `p/q`.
- *    6. Return `x+x*w`.
- * 7. Set `w` to `one-fabsf(x)`.
- * 8. Set `t` to `w*(float)0.5`.
- * 9. Set `p` to `t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))))`.
- * 10. Set `q` to `one+t*(qS1+t*(qS2+t*(qS3+t*qS4)))`.
- * 11. Call `__ieee754_sqrtf()` with the argument `t`, and store the result in
- *     `s`.
- * 12. If `ix` is greater than or equal to `0x3F79999A`:
- *     1. Set `w` to `p/q`.
- *     2. Set `t` to `pio2_hi-((float)2.0*(s+s*w)-pio2_lo)`.
+ * 1. Set @p t to @p 0.
+ * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 3. Set @p ix to @p{hx&0x7fffffff}.
+ * 4. If @p ix is equal to @p{0x3f800000}:
+ *    1. Return @p{x*pio2_hi+x*pio2_lo}.
+ * 5. Otherwise, if @p ix is greater than @p{0x3f800000}:
+ *    1. Return @p{(x-x)/(x-x)}.
+ * 6. Otherwise, if @p ix is less than @p{0x3f000000}:
+ *    1. If @p ix is less than @p{0x32000000}:
+ *       1. If @p{huge+x} is greater than @p{one}:
+ *          1. Return @p x.
+ *    2. Set @p t to @p{x*x}.
+ *    3. Set @p p to @p{t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))))}.
+ *    4. Set @p q to @p{one+t*(qS1+t*(qS2+t*(qS3+t*qS4)))}.
+ *    5. Set @p w to @p{p/q}.
+ *    6. Return @p{x+x*w}.
+ * 7. Set @p w to @p{one-fabsf(x)}.
+ * 8. Set @p t to @p{w*(float)0.5}.
+ * 9. Set @p p to @p{t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))))}.
+ * 10. Set @p q to @p{one+t*(qS1+t*(qS2+t*(qS3+t*qS4)))}.
+ * 11. Call @p{__ieee754_sqrtf()} with the argument @p t, and store the result
+ *     in @p s.
+ * 12. If @p ix is greater than or equal to @p{0x3F79999A}:
+ *     1. Set @p w to @p{p/q}.
+ *     2. Set @p t to @p{pio2_hi-((float)2.0*(s+s*w)-pio2_lo)}.
  * 13. Otherwise:
- *     1. Set `w` to `s`.
- *     2. Use the macro `GET_FLOAT_WORD()` with the arguments `iw` and `w`.
- *     3. Use the macro `SET_FLOAT_WORD()` with the arguments `w` and
- *        `iw&0xfffff000`.
- *     4. Set `c` to `(t-w*w)/(s+w)`.
- *     5. Set `r` to `p/q`.
- *     6. Set `p` to `(float)2.0*s*r-(pio2_lo-(float)2.0*c)`.
- *     7. Set `q` to `pio4_hi-(float)2.0*w`.
- *     8. Set `t` to `pio4_hi-(p-q)`.
- * 14. If `hx` is greater than `0`:
- *     1. Return `t`.
+ *     1. Set @p w to @p s.
+ *     2. Use the macro @p GET_FLOAT_WORD() with the arguments @p iw and @p w.
+ *     3. Use the macro @p SET_FLOAT_WORD() with the arguments @p w and
+ *        @p{iw&0xfffff000}.
+ *     4. Set @p c to @p{(t-w*w)/(s+w)}.
+ *     5. Set @p r to @p{p/q}.
+ *     6. Set @p p to @p{(float)2.0*s*r-(pio2_lo-(float)2.0*c)}.
+ *     7. Set @p q to @p{pio4_hi-(float)2.0*w}.
+ *     8. Set @p t to @p{pio4_hi-(p-q)}.
+ * 14. If @p hx is greater than @p 0:
+ *     1. Return @p t.
  * 15. Otherwise:
- *     1. Return `-t`.
+ *     1. Return @p{-t}.
  *
  * @calls
- * - `fabsf()`
- * - `__ieee754_sqrtf()`
+ * - fabsf()
+ * - @p{__ieee754_sqrtf()}
  */
 float
 __ieee754_asinf(float x)

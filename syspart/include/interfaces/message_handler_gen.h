@@ -6,6 +6,9 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks.
  */
 
 #ifndef INTERFACES_MESSAGE_HANDLER_H
@@ -40,7 +43,7 @@
     #include <ret_type.h>
 
 /**
- * @typename `message_handler_handle_fn_t`
+ * @typename message_handler_handle_fn_t
  *
  * @description
  * The function handle of the message_handler interface.
@@ -53,7 +56,7 @@ typedef ret_e (*message_handler_handle_fn_t)(
     size_t arg2);
 
 /**
- * @typename `message_handler`
+ * @typename message_handler
  *
  * @description
  * The operations of a port of the message_handler interface: those of

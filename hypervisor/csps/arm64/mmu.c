@@ -42,6 +42,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -61,7 +67,7 @@
 hv_mmu_regs_t hv_el2_mmu;
 
 /**
- * @funcname `hv_mmu_init`
+ * @funcname hv_mmu_init
  *
  * @description
  * Builds the EL2 identity map and turns the MMU on, on the boot CPU. It is
@@ -69,68 +75,66 @@ hv_mmu_regs_t hv_el2_mmu;
  * memory, where the other CPUs read them with their MMU still off.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hv_el2_mmu` | `hv_mmu_regs_t` | The EL2 translation registers (MAIR, TCR, TTBR0, SCTLR), also for the other CPUs |
+ * @table
+ * @row{hv_el2_mmu, hv_mmu_regs_t, The EL2 translation registers (MAIR, TCR,
+ *   TTBR0, SCTLR), also for the other CPUs}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `el2_l1` | `static uint64_t[L1_ENTRIES]` | The level 1 table |
- * | `i` | `uint32_t` | The index of an entry |
+ * @table
+ * @row{el2_l1, static uint64_t[L1_ENTRIES], The level 1 table}
+ * @row{i, uint32_t, The index of an entry}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_MMU_HV_MMU_INIT_01}: `hv_mmu_init()` shall build the identity
+ * - @hlrid{HLRQ_MMU_HV_MMU_INIT_01}: @p hv_mmu_init() shall build the identity
  *   map of the hypervisor at exception level 2, of the devices, the RAM and the
  *   high PCI configuration space, and turn the MMU on.
- *   <br>Traced From:
- *   - \srqref{SRQ_HV_MEM_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_MMU_HV_MMU_INIT_01}
- *   - \llrref{LLRQ_MMU_HV_MMU_INIT_02}
+ *   @traced_from{SRQ_HV_MEM_005}
+ *   @traces_to{LLRQ_MMU_HV_MMU_INIT_01, LLRQ_MMU_HV_MMU_INIT_02}
  *
  * @llr
- * - \llrid{LLRQ_MMU_HV_MMU_INIT_01}: `hv_mmu_init()` shall set the `L1_ENTRIES`
- *   entries of the level 1 table to 0, then entry `GIB_DEVICES` to the address
- *   of its GiB with `DESC_DEVICE`, each entry from `GIB_RAM_FIRST` to
- *   `GIB_RAM_LAST` to the address of its GiB with `DESC_NORMAL`, and entry
- *   `GIB_HIGH_ECAM` to the address of its GiB with `DESC_DEVICE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MMU_HV_MMU_INIT_01}
- * - \llrid{LLRQ_MMU_HV_MMU_INIT_02}: `hv_mmu_init()` shall set `mair`, `tcr`,
- *   `ttbr0` and `sctlr` of `hv_el2_mmu` to `MAIR_VALUE`, `TCR_VALUE`, the
- *   address of the level 1 table and `SCTLR_VALUE`, and then call, in this
- *   order, `arm64_dsb_ish()` and `hv_mmu_enable()` with `hv_el2_mmu`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_MMU_HV_MMU_INIT_01}
+ * - @llrid{LLRQ_MMU_HV_MMU_INIT_01}: @p hv_mmu_init() shall set the
+ *   @p{L1_ENTRIES} entries of the level 1 table to 0, then entry
+ *   @p{GIB_DEVICES} to the address of its GiB with @p{DESC_DEVICE}, each entry
+ *   from @p{GIB_RAM_FIRST} to @p{GIB_RAM_LAST} to the address of its GiB with
+ *   @p{DESC_NORMAL}, and entry @p{GIB_HIGH_ECAM} to the address of its GiB with
+ *   @p{DESC_DEVICE}.
+ *   @traced_from{HLRQ_MMU_HV_MMU_INIT_01}
+ * - @llrid{LLRQ_MMU_HV_MMU_INIT_02}: @p hv_mmu_init() shall set @p mair,
+ *   @p tcr, @p ttbr0 and @p sctlr of @p hv_el2_mmu to @p{MAIR_VALUE},
+ *   @p{TCR_VALUE}, the address of the level 1 table and @p{SCTLR_VALUE}, and
+ *   then call, in this order, @p arm64_dsb_ish() and @p hv_mmu_enable() with
+ *   @p hv_el2_mmu.
+ *   @traced_from{HLRQ_MMU_HV_MMU_INIT_01}
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `L1_ENTRIES`, repeat (after
- *    each pass: increment `i`): \llrref{LLRQ_MMU_HV_MMU_INIT_01}
- *    1. Set `el2_l1[i]` to `0U`.
- * 2. Set `el2_l1[GIB_DEVICES]` to
- *    `((uint64_t) GIB_DEVICES << L1_SHIFT) | DESC_DEVICE`.
- *    \llrref{LLRQ_MMU_HV_MMU_INIT_01}
- * 3. Set `i` to `GIB_RAM_FIRST`; then while `i` is less than or equal to
- *    `GIB_RAM_LAST`, repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_MMU_HV_MMU_INIT_01}
- *    1. Set `el2_l1[i]` to `((uint64_t) i << L1_SHIFT) | DESC_NORMAL`.
- * 4. Set `el2_l1[GIB_HIGH_ECAM]` to
- *    `((uint64_t) GIB_HIGH_ECAM << L1_SHIFT) | DESC_DEVICE`.
- *    \llrref{LLRQ_MMU_HV_MMU_INIT_01}
- * 5. Set `hv_el2_mmu.mair` to `MAIR_VALUE`. \llrref{LLRQ_MMU_HV_MMU_INIT_02}
- * 6. Set `hv_el2_mmu.tcr` to `TCR_VALUE`. \llrref{LLRQ_MMU_HV_MMU_INIT_02}
- * 7. Set `hv_el2_mmu.ttbr0` to `(uint64_t) (uintptr_t) el2_l1`.
- *    \llrref{LLRQ_MMU_HV_MMU_INIT_02}
- * 8. Set `hv_el2_mmu.sctlr` to `SCTLR_VALUE`. \llrref{LLRQ_MMU_HV_MMU_INIT_02}
- * 9. Call `arm64_dsb_ish()`. \llrref{LLRQ_MMU_HV_MMU_INIT_02}
- * 10. Call `hv_mmu_enable()` with the address of `hv_el2_mmu`.
- *     \llrref{LLRQ_MMU_HV_MMU_INIT_02}
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p{L1_ENTRIES}, repeat
+ *    (after each pass: increment @p i): @llrref{LLRQ_MMU_HV_MMU_INIT_01}
+ *    1. Set @p{el2_l1[i]} to @p{0U}.
+ * 2. Set @p{el2_l1[GIB_DEVICES]} to
+ *    @p{((uint64_t) GIB_DEVICES << L1_SHIFT) | DESC_DEVICE}.
+ *    @llrref{LLRQ_MMU_HV_MMU_INIT_01}
+ * 3. Set @p i to @p{GIB_RAM_FIRST}; then while @p i is less than or equal to
+ *    @p{GIB_RAM_LAST}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_MMU_HV_MMU_INIT_01}
+ *    1. Set @p{el2_l1[i]} to @p{((uint64_t) i << L1_SHIFT) | DESC_NORMAL}.
+ * 4. Set @p{el2_l1[GIB_HIGH_ECAM]} to
+ *    @p{((uint64_t) GIB_HIGH_ECAM << L1_SHIFT) | DESC_DEVICE}.
+ *    @llrref{LLRQ_MMU_HV_MMU_INIT_01}
+ * 5. Set @p hv_el2_mmu.mair to @p{MAIR_VALUE}. @llrref{LLRQ_MMU_HV_MMU_INIT_02}
+ * 6. Set @p hv_el2_mmu.tcr to @p{TCR_VALUE}. @llrref{LLRQ_MMU_HV_MMU_INIT_02}
+ * 7. Set @p hv_el2_mmu.ttbr0 to @p{(uint64_t) (uintptr_t) el2_l1}.
+ *    @llrref{LLRQ_MMU_HV_MMU_INIT_02}
+ * 8. Set @p hv_el2_mmu.sctlr to @p{SCTLR_VALUE}.
+ *    @llrref{LLRQ_MMU_HV_MMU_INIT_02}
+ * 9. Call @p arm64_dsb_ish(). @llrref{LLRQ_MMU_HV_MMU_INIT_02}
+ * 10. Call @p hv_mmu_enable() with the address of @p hv_el2_mmu.
+ *     @llrref{LLRQ_MMU_HV_MMU_INIT_02}
  *
  * @calls
- * - `arm64_dsb_ish()`
- * - `hv_mmu_enable()`
+ * - arm64_dsb_ish()
+ * - hv_mmu_enable()
  */
 /*
  * MISRA C:2025 Rule 11.4 deviation (hv_mmu_init()): the CPU is given the

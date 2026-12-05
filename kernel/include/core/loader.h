@@ -25,6 +25,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the declarations of the partition
  * images of kernel/core/loader.c (pok_elf_sizes, __archive2_begin) are moved
  * here.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -46,11 +49,11 @@
  * If 'heap_size' is not 0, allocates heap of given size and setup heap
  * in kernel_shared_data.
  */
-/** \cond */
+/** @prototypes */
 void jet_loader_elf_load   (uint8_t elf_id,
                                  jet_space_id space_id,
                                  void (** entry)(void));
-/** \endcond */
+/** @endprototypes */
 
 /*
  * The size of each partition's ELF image, in the order of the images

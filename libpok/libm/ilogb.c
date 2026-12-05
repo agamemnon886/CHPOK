@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -52,15 +57,15 @@
 #include "math_private.h"
 
 /**
- * @funcname `ilogb`
+ * @funcname ilogb
  *
  * @description
  * Returns the binary exponent of x, as an int.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The exponent (FP_ILOGB0 for 0, INT_MAX for an infinity or NaN).
  *
@@ -68,37 +73,37 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
- * | `ix` | `int32_t` | A temporary of the computation |
- * | `lx` | `int32_t` | The low word of x |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @row{ix, int32_t, A temporary of the computation}
+ * @row{lx, int32_t, The low word of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 2. Keep only the bits `0x7fffffff` of `hx`.
- * 3. If `hx` is less than `0x00100000`:
- *    1. Use the macro `GET_LOW_WORD()` with the arguments `lx` and `x`.
- *    2. If `(hx|lx)` is equal to `0`:
- *       1. Return `0x80000001`.
- *    3. Otherwise, if `hx` is equal to `0`:
- *       1. Set `ix` to `-1043`; then while `lx` is greater than `0`, repeat
- *          (after each pass: shift `lx` left by `1` bits):
- *          1. Subtract `1` from `ix`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 2. Keep only the bits @p{0x7fffffff} of @p hx.
+ * 3. If @p hx is less than @p{0x00100000}:
+ *    1. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
+ *    2. If @p{(hx|lx)} is equal to @p 0:
+ *       1. Return @p{0x80000001}.
+ *    3. Otherwise, if @p hx is equal to @p 0:
+ *       1. Set @p ix to @p -1043; then while @p lx is greater than @p 0, repeat
+ *          (after each pass: shift @p lx left by @p 1 bits):
+ *          1. Subtract @p 1 from @p ix.
  *    4. Otherwise:
- *       1. Set `ix` to `-1022`. Shift `hx` left by `11` bits; then while `hx`
- *          is greater than `0`, repeat (after each pass: shift `hx` left by `1`
- *          bits):
- *          1. Subtract `1` from `ix`.
- *    5. Return `ix`.
- * 4. Otherwise, if `hx` is less than `0x7ff00000`:
- *    1. Return `(hx>>20)-1023`.
+ *       1. Set @p ix to @p -1022. Shift @p hx left by @p 11 bits; then while
+ *          @p hx is greater than @p 0, repeat (after each pass: shift @p hx
+ *          left by @p 1 bits):
+ *          1. Subtract @p 1 from @p ix.
+ *    5. Return @p ix.
+ * 4. Otherwise, if @p hx is less than @p{0x7ff00000}:
+ *    1. Return @p{(hx>>20)-1023}.
  * 5. Otherwise:
- *    1. Return `0x7fffffff`.
+ *    1. Return @p{0x7fffffff}.
  *
  * @calls
  * None.

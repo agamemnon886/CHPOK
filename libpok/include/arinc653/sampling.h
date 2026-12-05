@@ -21,6 +21,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -41,7 +47,7 @@
 #define APEX_SAMPLING 
  
 /**
- * @macroname `MAX_NUMBER_OF_SAMPLING_PORTS`
+ * @macroname MAX_NUMBER_OF_SAMPLING_PORTS
  *
  * @description
  * The maximum number of sampling ports of a partition
@@ -50,7 +56,7 @@
 #define  MAX_NUMBER_OF_SAMPLING_PORTS   SYSTEM_LIMIT_NUMBER_OF_SAMPLING_PORTS 
  
 /**
- * @typename `SAMPLING_PORT_NAME_TYPE`
+ * @typename SAMPLING_PORT_NAME_TYPE
  *
  * @description
  * The name of a sampling port.
@@ -58,7 +64,7 @@
 typedef  NAME_TYPE       SAMPLING_PORT_NAME_TYPE; 
  
 /**
- * @typename `SAMPLING_PORT_ID_TYPE`
+ * @typename SAMPLING_PORT_ID_TYPE
  *
  * @description
  * The identifier of a sampling port.
@@ -66,7 +72,7 @@ typedef  NAME_TYPE       SAMPLING_PORT_NAME_TYPE;
 typedef  APEX_INTEGER    SAMPLING_PORT_ID_TYPE; 
  
 /**
- * @typename `VALIDITY_TYPE`
+ * @typename VALIDITY_TYPE
  *
  * @description
  * Whether the last message read from a sampling port is fresh (its age is
@@ -78,7 +84,7 @@ typedef  enum {
 } VALIDITY_TYPE; 
  
 /**
- * @typename `SAMPLING_PORT_STATUS_TYPE`
+ * @typename SAMPLING_PORT_STATUS_TYPE
  *
  * @description
  * The status of a sampling port (GET_SAMPLING_PORT_STATUS()).
@@ -103,7 +109,7 @@ typedef struct
    VALIDITY_TYPE            LAST_MSG_VALIDITY;
 } SAMPLING_PORT_STATUS_TYPE; 
  
-/** \cond */
+/** @prototypes */
 extern void CREATE_SAMPLING_PORT ( 
        /*in */ const SAMPLING_PORT_NAME_TYPE    SAMPLING_PORT_NAME, 
        /*in */ MESSAGE_SIZE_TYPE          MAX_MESSAGE_SIZE, 
@@ -138,7 +144,7 @@ extern void GET_SAMPLING_PORT_STATUS (
 
 extern pok_bool_t SYS_SAMPLING_PORT_CHECK_IS_NEW_DATA(
         /*in */ SAMPLING_PORT_ID_TYPE      SAMPLING_PORT_ID);
-/** \endcond */
+/** @endprototypes */
 #endif 
 
 #endif

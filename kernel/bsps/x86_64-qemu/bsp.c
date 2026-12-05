@@ -36,6 +36,12 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -53,7 +59,7 @@
 #include <bsp/bsp.h>
 
 /**
- * @funcname `ja_bsp_init`
+ * @funcname ja_bsp_init
  *
  * @description
  * Initializes the board when the kernel starts: the consoles, the 8259
@@ -66,34 +72,28 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_BSP_X86_64_JA_BSP_INIT_01}: `ja_bsp_init()` shall initialize
+ * - @hlrid{HLRQ_BSP_X86_64_JA_BSP_INIT_01}: @p ja_bsp_init() shall initialize
  *   the board when the kernel starts: first the consoles, then the interrupt
  *   controllers, then the timer.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_002}
- *   - \srqref{SRQ_JET_BOOT_003}
- *   - \srqref{SRQ_JET_BSP_002}
- *   - \srqref{SRQ_JET_BSP_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
+ *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_BOOT_003, SRQ_JET_BSP_002,
+ *     SRQ_JET_BSP_005}
+ *   @traces_to{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_BSP_X86_64_JA_BSP_INIT_01}: `ja_bsp_init()` shall call, in this
- *   order, `jet_console_init_all()`, `pok_pic_init()` and
- *   `pok_x86_qemu_timer_init()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_BSP_X86_64_JA_BSP_INIT_01}
+ * - @llrid{LLRQ_BSP_X86_64_JA_BSP_INIT_01}: @p ja_bsp_init() shall call, in
+ *   this order, @p jet_console_init_all(), @p pok_pic_init() and
+ *   @p pok_x86_qemu_timer_init().
+ *   @traced_from{HLRQ_BSP_X86_64_JA_BSP_INIT_01}
  *
  * @design
- * 1. Call `jet_console_init_all()`. \llrref{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
- * 2. Call `pok_pic_init()`. \llrref{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
- * 3. Call `pok_x86_qemu_timer_init()`. \llrref{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
+ * 1. Call @p jet_console_init_all(). @llrref{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
+ * 2. Call @p pok_pic_init(). @llrref{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
+ * 3. Call @p pok_x86_qemu_timer_init(). @llrref{LLRQ_BSP_X86_64_JA_BSP_INIT_01}
  *
  * @calls
- * - `jet_console_init_all()`
- * - `pok_pic_init()`
- * - `pok_x86_qemu_timer_init()`
+ * - jet_console_init_all()
+ * - pok_pic_init()
+ * - pok_x86_qemu_timer_init()
  */
 void ja_bsp_init (void)
 {

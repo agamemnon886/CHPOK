@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -33,7 +39,7 @@
 // Implementation is taken from the example in C99.
 static unsigned long int next = 1;
 /**
- * @funcname `rand`
+ * @funcname rand
  *
  * @description
  * Returns the next pseudo-random number (C standard; RAND_MAX is 32767).
@@ -41,9 +47,9 @@ static unsigned long int next = 1;
  * @return The number, 0 to 32767.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `next` | `unsigned long` | The state of the pseudo-random generator |
+ * @table
+ * @row{next, unsigned long, The state of the pseudo-random generator}
+ * @endtable
  *
  * @locals
  * None.
@@ -53,8 +59,8 @@ static unsigned long int next = 1;
  * @llr
  *
  * @design
- * 1. Set `next` to `(next * 1103515245U) + 12345U`.
- * 2. Return `(unsigned int)(next/65536U) % 32768U`.
+ * 1. Set @p{next} to @p{(next * 1103515245U) + 12345U}.
+ * 2. Return @p{(unsigned int)(next/65536U) % 32768U}.
  *
  * @calls
  * None.
@@ -66,20 +72,20 @@ int rand(void) // RAND_MAX assumed to be 32767
 }
 
 /**
- * @funcname `srand`
+ * @funcname srand
  *
  * @description
  * Sets the seed of the pseudo-random numbers (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `seed` | `unsigned int` | [in] The seed. |
+ * @table
+ * @row{seed, unsigned int, [in] The seed.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `next` | `unsigned long` | The state of the pseudo-random generator |
+ * @table
+ * @row{next, unsigned long, The state of the pseudo-random generator}
+ * @endtable
  *
  * @locals
  * None.
@@ -89,7 +95,7 @@ int rand(void) // RAND_MAX assumed to be 32767
  * @llr
  *
  * @design
- * 1. Set `next` to `seed`.
+ * 1. Set @p{next} to @p seed.
  *
  * @calls
  * None.

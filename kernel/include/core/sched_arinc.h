@@ -29,6 +29,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef POK_SCHED_ARINC_H
@@ -45,7 +49,7 @@
  * 
  * This flag can be checked with pok_sched_local_check_invalidated().
  */
-/** \cond */
+/** @prototypes */
 void pok_sched_local_invalidate(void);
 
 /*
@@ -90,6 +94,6 @@ void pok_sched_arinc_on_event(void);
 
 /* Syscall: reschedule after leaving an msection (see <uapi/msection.h>). */
 pok_ret_e jet_resched(void);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* ! POK_SCHED_ARINC_H */

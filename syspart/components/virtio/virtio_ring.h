@@ -2,6 +2,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_VIRTIO_RING_H
@@ -56,7 +62,7 @@
 #include <types.h>
 
 /**
- * @macroname `VRING_DESC_F_NEXT`
+ * @macroname VRING_DESC_F_NEXT
  *
  * @description
  * This marks a buffer as continuing via the next field.
@@ -64,7 +70,7 @@
 #define VRING_DESC_F_NEXT	1U
 
 /**
- * @macroname `VRING_DESC_F_WRITE`
+ * @macroname VRING_DESC_F_WRITE
  *
  * @description
  * This marks a buffer as write-only (otherwise read-only).
@@ -72,7 +78,7 @@
 #define VRING_DESC_F_WRITE	2
 
 /**
- * @macroname `VRING_DESC_F_INDIRECT`
+ * @macroname VRING_DESC_F_INDIRECT
  *
  * @description
  * This means the buffer contains a list of buffer descriptors.
@@ -80,7 +86,7 @@
 #define VRING_DESC_F_INDIRECT	4
 
 /**
- * @macroname `VRING_USED_F_NO_NOTIFY`
+ * @macroname VRING_USED_F_NO_NOTIFY
  *
  * @description
  * The Host uses this in used->flags to advise the Guest: don't kick me when you
@@ -90,7 +96,7 @@
 #define VRING_USED_F_NO_NOTIFY	1
 
 /**
- * @macroname `VRING_AVAIL_F_NO_INTERRUPT`
+ * @macroname VRING_AVAIL_F_NO_INTERRUPT
  *
  * @description
  * The Guest uses this in avail->flags to advise the Host: don't interrupt me
@@ -99,7 +105,7 @@
 #define VRING_AVAIL_F_NO_INTERRUPT	1
 
 /**
- * @macroname `VIRTIO_RING_F_INDIRECT_DESC`
+ * @macroname VIRTIO_RING_F_INDIRECT_DESC
  *
  * @description
  * We support indirect buffer descriptors.
@@ -108,7 +114,7 @@
 
 
 /**
- * @macroname `VIRTIO_RING_F_EVENT_IDX`
+ * @macroname VIRTIO_RING_F_EVENT_IDX
  *
  * @description
  * The event index feature: the guest publishes the used index for which it
@@ -119,7 +125,7 @@
 #define VIRTIO_RING_F_EVENT_IDX		29
 
 /**
- * @typename `vring_desc_t`
+ * @typename vring_desc_t
  *
  * @description
  * Virtio ring descriptors: 16 bytes. These can chain together via "next".
@@ -144,7 +150,7 @@ typedef struct {
 } vring_desc_t;
 
 /**
- * @typename `vring_avail_t`
+ * @typename vring_avail_t
  *
  * @description
  * The available ring: the buffers the driver offers to the device.
@@ -158,7 +164,7 @@ typedef struct {
 } vring_avail_t;
 
 /**
- * @typename `vring_used_elem_t`
+ * @typename vring_used_elem_t
  *
  * @description
  * An entry of the used ring: a used descriptor chain (32-bit fields for padding
@@ -176,7 +182,7 @@ typedef struct {
 } vring_used_elem_t;
 
 /**
- * @typename `vring_used_t`
+ * @typename vring_used_t
  *
  * @description
  * The used ring: the buffers the device has used.
@@ -190,7 +196,7 @@ typedef struct {
 } vring_used_t;
 
 /**
- * @typename `vring_t`
+ * @typename vring_t
  *
  * @description
  * A virtio ring: its descriptor table, its available ring and its used ring.
@@ -231,30 +237,28 @@ typedef struct {
  */
 
 /**
- * @macroname `vring_used_event`
+ * @macroname vring_used_event
  *
  * @description
  * We publish the used event index at the end of the available ring, and vice
  * versa. They are at the end for backwards compatibility.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `vr` | The ring (vring_t *). |
+ * @params_macro
+ * @row{vr, @d{The ring (vring_t *).}}
+ * @endtable
  */
 #define vring_used_event(vr) ((vr)->avail->ring[(vr)->num])
 
 /**
- * @macroname `vring_avail_event`
+ * @macroname vring_avail_event
  *
  * @description
  * The avail event index, published by the host at the end of the used ring (an
  * lvalue).
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `vr` | The ring (vring_t *). |
+ * @params_macro
+ * @row{vr, @d{The ring (vring_t *).}}
+ * @endtable
  */
 #define vring_avail_event(vr) (*(uint16_t *)&(vr)->used->ring[(vr)->num])
 

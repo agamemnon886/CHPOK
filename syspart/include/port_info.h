@@ -19,6 +19,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros and types are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_SYSPART_PORTS_H
@@ -28,7 +34,7 @@
 #include <arinc653/types.h>
 
 /**
- * @typename `sys_port_header_t`
+ * @typename sys_port_header_t
  *
  * @description
  * What the system partition knows of an ARINC 653 port: its name, direction and
@@ -45,7 +51,7 @@ typedef struct
 } sys_port_header_t;
 
 /**
- * @typename `sys_port_data_t`
+ * @typename sys_port_data_t
  *
  * @description
  * A message of a port, with its size.
@@ -58,7 +64,7 @@ typedef struct
 } sys_port_data_t;
 
 /**
- * @typename `sys_queuing_port_t`
+ * @typename sys_queuing_port_t
  *
  * @description
  * A queuing port of the system partition.
@@ -82,7 +88,7 @@ typedef struct
 } sys_queuing_port_t;
 
 /**
- * @typename `sys_sampling_port_t`
+ * @typename sys_sampling_port_t
  *
  * @description
  * A sampling port of the system partition.

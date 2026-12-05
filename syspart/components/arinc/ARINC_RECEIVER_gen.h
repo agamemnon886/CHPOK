@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
+ * written without backticks; the function declarations are hidden from
+ * Doxygen by the prototypes commands.
  */
 
 #ifndef ARINC_RECEIVER_GEN_H
@@ -47,7 +51,7 @@
 
 
 /**
- * @typename `ARINC_RECEIVER_state`
+ * @typename ARINC_RECEIVER_state
  *
  * @description
  * The state of an instance of the ARINC_RECEIVER component
@@ -69,7 +73,7 @@ typedef struct {
 }ARINC_RECEIVER_state;
 
 /**
- * @typename `ARINC_RECEIVER`
+ * @typename ARINC_RECEIVER
  *
  * @description
  * An instance of the ARINC_RECEIVER component: its state and its
@@ -94,7 +98,7 @@ typedef struct {
 } ARINC_RECEIVER;
 
 
-/** \cond */
+/** @prototypes */
 
       ret_e arinc_receive_message(
           ARINC_RECEIVER *self, const char * arg1, size_t arg2);
@@ -112,7 +116,7 @@ typedef struct {
  */
 void __ARINC_RECEIVER_init__(ARINC_RECEIVER *self);
 void __ARINC_RECEIVER_activity__(ARINC_RECEIVER *self);
-/** \endcond */
+/** @endprototypes */
 
 
 #endif

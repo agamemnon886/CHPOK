@@ -29,6 +29,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/x86_64/interrupt.h (the CPU support packages are in
  * kernel/csps); the comments name the new paths.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +43,7 @@
 #define POK_INTERRUPT_H
 
 /**
- * @macroname `EXCEPTION_SYSCALL`
+ * @macroname EXCEPTION_SYSCALL
  *
  * @description
  * Vector of the syscall gate (int $0x80), see libpok/arch/x86_64/syscall.c.
@@ -45,7 +51,7 @@
 #define EXCEPTION_SYSCALL 0x80U
 
 /**
- * @macroname `EXCEPTION_DEBUG`
+ * @macroname EXCEPTION_DEBUG
  *
  * @description
  * The debug exception (single step, debug registers).
@@ -53,7 +59,7 @@
 #define EXCEPTION_DEBUG 1U
 
 /**
- * @macroname `EXCEPTION_BREAKPOINT`
+ * @macroname EXCEPTION_BREAKPOINT
  *
  * @description
  * The breakpoint exception (int3).
@@ -61,7 +67,7 @@
 #define EXCEPTION_BREAKPOINT 3U
 
 /**
- * @macroname `EXCEPTION_COUNT`
+ * @macroname EXCEPTION_COUNT
  *
  * @description
  * The number of exception vectors (the IRQs follow them, remapped by the PIC,
@@ -70,7 +76,7 @@
 #define EXCEPTION_COUNT 32
 
 /**
- * @macroname `IRQ_VECTOR_FIRST`
+ * @macroname IRQ_VECTOR_FIRST
  *
  * @description
  * The vector of IRQ 0.
@@ -78,7 +84,7 @@
 #define IRQ_VECTOR_FIRST 32U
 
 /**
- * @macroname `IRQ_VECTOR_LAST`
+ * @macroname IRQ_VECTOR_LAST
  *
  * @description
  * The vector of IRQ 15.
@@ -94,7 +100,7 @@
 #include <core/error.h>
 
 /* Fill the IDT and load it. */
-/** \cond */
+/** @prototypes */
 void ja_idt_init(void);
 
 /* Called from interrupt_entries.S for every interrupt. */
@@ -102,7 +108,7 @@ void ja_interrupt_handler(interrupt_frame* frame);
 
 void process_syscall(interrupt_frame* frame);
 
-/** \endcond */
+/** @endprototypes */
 
 #ifdef POK_NEEDS_GDB
 /*
@@ -111,15 +117,15 @@ void process_syscall(interrupt_frame* frame);
  * Return FALSE if it isn't for the GDB server, so it is handled as an
  * ordinary exception.
  */
-/** \cond */
+/** @prototypes */
 pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t vector,
     pok_bool_t from_user);
 
-/** \endcond */
+/** @endprototypes */
 #endif /* POK_NEEDS_GDB */
 
 /**
- * @typename `idt_entry_t`
+ * @typename idt_entry_t
  *
  * @description
  * An entry (gate descriptor) of the IDT: the address of the handler of an
@@ -137,7 +143,7 @@ typedef struct
 } __attribute__((packed)) idt_entry_t;
 
 /**
- * @macroname `IDT_SIZE`
+ * @macroname IDT_SIZE
  *
  * @description
  * The number of entries of the IDT (every interrupt vector).
@@ -145,21 +151,21 @@ typedef struct
 #define IDT_SIZE 256
 
 /**
- * @macroname `IDT_INTERRUPT_GATE`
+ * @macroname IDT_INTERRUPT_GATE
  *
  * @description
  * Present, 64-bit interrupt gate (interrupts are disabled on entry): the
  * type_attr of an IDT entry.
  *
- * @params
- * | Name | Description |
- * |------|-------------|
- * | `dpl` | The privilege level that may use the gate with an INT instruction (0: the kernel only, 3: partitions too). |
+ * @params_macro
+ * @row{dpl, @d{The privilege level that may use the gate with an INT
+ *   instruction (0: the kernel only, 3: partitions too).}}
+ * @endtable
  */
 #define IDT_INTERRUPT_GATE(dpl) ((uint8_t) (0x8EU | ((dpl) << 5)))
 
 /**
- * @typename `exception_info_t`
+ * @typename exception_info_t
  *
  * @description
  * What the kernel does for a CPU exception (an element of the table of
@@ -172,11 +178,11 @@ typedef struct
    pok_error_id_t error_id;  /**< The error raised for it. */
 } exception_info_t;
 
-/** \cond */
+/** @prototypes */
 /* Defined in interrupt_entries.S. */
 extern void (* const ja_interrupt_stubs[IRQ_VECTOR_LAST + 1U])(void);
 void ja_interrupt_stub_syscall(void);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* __ASSEMBLER__ */
 

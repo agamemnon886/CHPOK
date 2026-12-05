@@ -75,6 +75,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -100,72 +106,67 @@
  */
 
 /**
- * @funcname `dump_registers`
+ * @funcname dump_registers
  *
  * @description
  * Prints the registers of an exception frame.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `const interrupt_frame *` | [in] The frame. |
+ * @table
+ * @row{frame, const interrupt_frame *, [in] The frame.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The number of a register |
+ * @table
+ * @row{i, int32_t, The number of a register}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}: `dump_registers()` shall print
+ * - @hlrid{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}: @p dump_registers() shall print
  *   the registers of an exception frame.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
- *   - \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_02}
- *   - \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_03}
+ *   @traced_from{SRQ_JET_INT_004}
+ *   @traces_to{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01,
+ *     LLRQ_EXCEPTIONS_DUMP_REGISTERS_02, LLRQ_EXCEPTIONS_DUMP_REGISTERS_03}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01}: For each even `i` from 0 to 28,
- *   `dump_registers()` shall call `printf()` once with a format made of `"x%-2d
- *   = 0x%016lx"` twice, with two spaces between them and `"\n"` after them, and
- *   `i`, `x[i]` of `frame`, `i` plus 1 and `x[i + 1]` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
- * - \llrid{LLRQ_EXCEPTIONS_DUMP_REGISTERS_02}: For `i` equal to 30,
- *   `dump_registers()` shall call `printf()` once with `"x30 = 0x%016lx\n"` and
- *   `x[30]` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
- * - \llrid{LLRQ_EXCEPTIONS_DUMP_REGISTERS_03}: `dump_registers()` shall then
- *   call `printf()` once with `"sp_el0 = 0x%016lx elr = 0x%016lx spsr =
- *   0x%%lx\n"` and `sp_el0`, `elr` and `spsr` of `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
+ * - @llrid{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01}: For each even @p i from 0 to 28,
+ *   @p dump_registers() shall call @p printf() once with a format made of
+ *   @p{"x%-2d = 0x%016lx"} twice, with two spaces between them and @p{"\n"}
+ *   after them, and @p i, @p{x[i]} of @p frame, @p i plus 1 and @p{x[i + 1]} of
+ *   @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
+ * - @llrid{LLRQ_EXCEPTIONS_DUMP_REGISTERS_02}: For @p i equal to 30,
+ *   @p dump_registers() shall call @p printf() once with @p{"x30 = 0x%016lx\n"}
+ *   and @p{x[30]} of @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
+ * - @llrid{LLRQ_EXCEPTIONS_DUMP_REGISTERS_03}: @p dump_registers() shall then
+ *   call @p printf() once with
+ *   @p{"sp_el0 = 0x%016lx elr = 0x%016lx spsr = 0x%%lx\n"} and @p sp_el0,
+ *   @p elr and @p spsr of @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
  *
  * @design
- * 1. Set `i` to `0`; then while `i` is less than `31`, repeat (after each pass:
- *    add `2` to `i`): \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01},
- *    \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_02}
- *    1. If `i` is equal to `30`: \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_02}
- *       1. Call `printf()` with the arguments `"x30 = 0x%016lx\n"` and
- *          `(unsigned long)frame->x[30]`.
- *    2. Otherwise: \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
- *       1. Call `printf()` with a format made of `"x%-2d = 0x%016lx"`, two
- *          spaces and `"x%-2d = 0x%016lx\n"`, and `i`,
- *          `(unsigned long)frame->x[i]`, `i + 1` and
- *          `(unsigned long)frame->x[i + 1]`.
- * 2. Call `printf()` with the arguments
- *    `"sp_el0 = 0x%016lx elr = 0x%016lx spsr = 0x%%lx\n"`,
- *    `(unsigned long)frame->sp_el0`, `(unsigned long)frame->elr` and
- *    `(unsigned long)frame->spsr`. \llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_03}
+ * 1. Set @p i to @p 0; then while @p i is less than @p 31, repeat (after each
+ *    pass: add @p 2 to @p i): @llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01},
+ *    @llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_02}
+ *    1. If @p i is equal to @p 30: @llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_02}
+ *       1. Call @p printf() with the arguments @p{"x30 = 0x%016lx\n"} and
+ *          @p{(unsigned long)frame->x[30]}.
+ *    2. Otherwise: @llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
+ *       1. Call @p printf() with a format made of @p{"x%-2d = 0x%016lx"}, two
+ *          spaces and @p{"x%-2d = 0x%016lx\n"}, and @p i,
+ *          @p{(unsigned long)frame->x[i]}, @p{i + 1} and
+ *          @p{(unsigned long)frame->x[i + 1]}.
+ * 2. Call @p printf() with the arguments
+ *    @p{"sp_el0 = 0x%016lx elr = 0x%016lx spsr = 0x%%lx\n"},
+ *    @p{(unsigned long)frame->sp_el0}, @p{(unsigned long)frame->elr} and
+ *    @p{(unsigned long)frame->spsr}. @llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_03}
  *
  * @calls
- * - `printf()`
+ * - printf()
  */
 static void dump_registers(const interrupt_frame* frame)
 {
@@ -184,15 +185,15 @@ static void dump_registers(const interrupt_frame* frame)
 }
 
 /**
- * @funcname `error_id_for`
+ * @funcname error_id_for
  *
  * @description
  * Maps the exception class of a synchronous exception to an ARINC 653 error.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ec` | `uint32_t` | [in] The exception class (ESR_EL1.EC). |
+ * @table
+ * @row{ec, uint32_t, [in] The exception class (ESR_EL1.EC).}
+ * @endtable
  *
  * @return The error.
  *
@@ -203,66 +204,50 @@ static void dump_registers(const interrupt_frame* frame)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_ERROR_ID_FOR_01}: If a synchronous exception is an
+ * - @hlrid{HLRQ_EXCEPTIONS_ERROR_ID_FOR_01}: If a synchronous exception is an
  *   instruction or data abort or a misalignment of the program counter or of
- *   the stack pointer, `error_id_for()` shall return
- *   `POK_ERROR_ID_MEMORY_VIOLATION`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *   - \srqref{SRQ_JET_MEM_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01}
- * - \hlrid{HLRQ_EXCEPTIONS_ERROR_ID_FOR_02}: If a synchronous exception is a
- *   floating point exception, `error_id_for()` shall return
- *   `POK_ERROR_ID_NUMERIC_ERROR`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02}
- * - \hlrid{HLRQ_EXCEPTIONS_ERROR_ID_FOR_03}: If a synchronous exception is
+ *   the stack pointer, @p error_id_for() shall return
+ *   @p{POK_ERROR_ID_MEMORY_VIOLATION}.
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001, SRQ_JET_MEM_013}
+ *   @traces_to{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01}
+ * - @hlrid{HLRQ_EXCEPTIONS_ERROR_ID_FOR_02}: If a synchronous exception is a
+ *   floating point exception, @p error_id_for() shall return
+ *   @p{POK_ERROR_ID_NUMERIC_ERROR}.
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02}
+ * - @hlrid{HLRQ_EXCEPTIONS_ERROR_ID_FOR_03}: If a synchronous exception is
  *   neither an abort, nor a misalignment, nor a floating point exception,
- *   `error_id_for()` shall return `POK_ERROR_ID_ILLEGAL_REQUEST`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *   - \srqref{SRQ_JET_HM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
+ *   @p error_id_for() shall return @p{POK_ERROR_ID_ILLEGAL_REQUEST}.
+ *   @traced_from{SRQ_JET_INT_003, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01}: If `ec` is `EC_IABORT_LOWER`,
- *   `EC_IABORT_CUR`, `EC_DABORT_LOWER`, `EC_DABORT_CUR`, `EC_PC_ALIGN` or
- *   `EC_SP_ALIGN`, `error_id_for()` shall return
- *   `POK_ERROR_ID_MEMORY_VIOLATION`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_ERROR_ID_FOR_01}
- * - \llrid{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02}: If `ec` is `EC_FP64`,
- *   `error_id_for()` shall return `POK_ERROR_ID_NUMERIC_ERROR`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_ERROR_ID_FOR_02}
- * - \llrid{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}: If `ec` is none of
- *   `EC_IABORT_LOWER`, `EC_IABORT_CUR`, `EC_DABORT_LOWER`, `EC_DABORT_CUR`,
- *   `EC_PC_ALIGN`, `EC_SP_ALIGN` and `EC_FP64`, `error_id_for()` shall return
- *   `POK_ERROR_ID_ILLEGAL_REQUEST`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
+ * - @llrid{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01}: If @p ec is @p{EC_IABORT_LOWER},
+ *   @p{EC_IABORT_CUR}, @p{EC_DABORT_LOWER}, @p{EC_DABORT_CUR}, @p{EC_PC_ALIGN}
+ *   or @p{EC_SP_ALIGN}, @p error_id_for() shall return
+ *   @p{POK_ERROR_ID_MEMORY_VIOLATION}.
+ *   @traced_from{HLRQ_EXCEPTIONS_ERROR_ID_FOR_01}
+ * - @llrid{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02}: If @p ec is @p{EC_FP64},
+ *   @p error_id_for() shall return @p{POK_ERROR_ID_NUMERIC_ERROR}.
+ *   @traced_from{HLRQ_EXCEPTIONS_ERROR_ID_FOR_02}
+ * - @llrid{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}: If @p ec is none of
+ *   @p{EC_IABORT_LOWER}, @p{EC_IABORT_CUR}, @p{EC_DABORT_LOWER},
+ *   @p{EC_DABORT_CUR}, @p{EC_PC_ALIGN}, @p{EC_SP_ALIGN} and @p{EC_FP64},
+ *   @p error_id_for() shall return @p{POK_ERROR_ID_ILLEGAL_REQUEST}.
+ *   @traced_from{HLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
  *
  * @design
- * 1. Depending on `ec`: \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01},
- *    \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02},
- *    \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
- *    1. Case `EC_IABORT_LOWER` or `EC_IABORT_CUR` or `EC_DABORT_LOWER` or
- *       `EC_DABORT_CUR` or `EC_PC_ALIGN` or `EC_SP_ALIGN`:
- *       \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01}
- *       1. Return `POK_ERROR_ID_MEMORY_VIOLATION`.
- *    2. Case `EC_FP64`: \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02}
- *       1. Return `POK_ERROR_ID_NUMERIC_ERROR`.
- *    3. Otherwise (default): \llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
- *       1. Return `POK_ERROR_ID_ILLEGAL_REQUEST`.
+ * 1. Depending on @p{ec}: @llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01},
+ *    @llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02},
+ *    @llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
+ *    1. Case @p{EC_IABORT_LOWER} or @p{EC_IABORT_CUR} or @p{EC_DABORT_LOWER} or
+ *       @p{EC_DABORT_CUR} or @p{EC_PC_ALIGN} or @p{EC_SP_ALIGN}:
+ *       @llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_01}
+ *       1. Return @p{POK_ERROR_ID_MEMORY_VIOLATION}.
+ *    2. Case @p{EC_FP64}: @llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_02}
+ *       1. Return @p{POK_ERROR_ID_NUMERIC_ERROR}.
+ *    3. Otherwise (default): @llrref{LLRQ_EXCEPTIONS_ERROR_ID_FOR_03}
+ *       1. Return @p{POK_ERROR_ID_ILLEGAL_REQUEST}.
  *
  * @calls
  * None.
@@ -286,7 +271,7 @@ static pok_error_id_t error_id_for(uint32_t ec)
 }
 
 /**
- * @funcname `return_user`
+ * @funcname return_user
  *
  * @description
  * Called before returning to user space from any exception: the core switches
@@ -301,29 +286,23 @@ static pok_error_id_t error_id_for(uint32_t ec)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_RETURN_USER_01}: `return_user()` shall put the
+ * - @hlrid{HLRQ_EXCEPTIONS_RETURN_USER_01}: @p return_user() shall put the
  *   floating point state of the process that returns to user mode into the
  *   processor.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_007}
- *   - \srqref{SRQ_JET_THR_023}
- *   - \srqref{SRQ_JET_THR_024}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_RETURN_USER_01}
+ *   @traced_from{SRQ_JET_SYS_007, SRQ_JET_THR_023, SRQ_JET_THR_024}
+ *   @traces_to{LLRQ_EXCEPTIONS_RETURN_USER_01}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_RETURN_USER_01}: `return_user()` shall call
- *   `pok_partition_return_user_fp()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_RETURN_USER_01}
+ * - @llrid{LLRQ_EXCEPTIONS_RETURN_USER_01}: @p return_user() shall call
+ *   @p pok_partition_return_user_fp() once.
+ *   @traced_from{HLRQ_EXCEPTIONS_RETURN_USER_01}
  *
  * @design
- * 1. Call `pok_partition_return_user_fp()`.
- *    \llrref{LLRQ_EXCEPTIONS_RETURN_USER_01}
+ * 1. Call @p pok_partition_return_user_fp().
+ *    @llrref{LLRQ_EXCEPTIONS_RETURN_USER_01}
  *
  * @calls
- * - `pok_partition_return_user_fp()`
+ * - pok_partition_return_user_fp()
  */
 static void return_user(void)
 {
@@ -331,144 +310,133 @@ static void return_user(void)
 }
 
 /**
- * @funcname `ja_exception_sync_user`
+ * @funcname ja_exception_sync_user
  *
  * @description
  * Handles a synchronous exception from user space: a GDB trap, a syscall (svc)
  * or a fault, raised as a partition error.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `global_thread_stack` | `interrupt_frame *` | The frame of the interrupted thread, for the GDB server |
+ * @table
+ * @row{global_thread_stack, interrupt_frame *, The frame of the interrupted
+ *   thread, for the GDB server}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ec` | `uint32_t` | The exception class |
- * | `esr` | `uint64_t` | ESR_EL1 |
- * | `handled` | `pok_bool_t` | Whether GDB handled it |
+ * @table
+ * @row{ec, uint32_t, The exception class}
+ * @row{esr, uint64_t, ESR_EL1}
+ * @row{handled, pok_bool_t, Whether GDB handled it}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}:
- *   `ja_exception_sync_user()` shall take a system call from the supervisor
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}:
+ *   @p ja_exception_sync_user() shall take a system call from the supervisor
  *   call instruction of user code.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SYS_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}:
- *   `ja_exception_sync_user()` shall handle another synchronous exception from
+ *   @traced_from{SRQ_JET_SYS_002}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04,
+ *     LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}:
+ *   @p ja_exception_sync_user() shall handle another synchronous exception from
  *   user code that is not a trap of the debugger as an error of the partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}:
- *   `ja_exception_sync_user()` shall give the debugger the traps that are its
+ *   @traced_from{SRQ_JET_INT_003}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}:
+ *   @p ja_exception_sync_user() shall give the debugger the traps that are its
  *   own.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01,
+ *     LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02,
+ *     LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}:
- *   `ja_exception_sync_user()` shall set `global_thread_stack` to `frame`, call
- *   `ja_gdb_exception_enter()` with `frame`, and then `ja_gdb_trap()` with
- *   `frame`, the exception class (the bits 31 to 26 of ESR_EL1) and `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}: If `ja_gdb_trap()`
- *   returns true, `ja_exception_sync_user()` shall call none of
- *   `ja_gdb_exception_unmask()`, `process_syscall()` and `pok_raise_error()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}: If `ja_gdb_trap()`
- *   returns false, `ja_exception_sync_user()` shall call
- *   `ja_gdb_exception_unmask()` once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}: If `ja_gdb_trap()`
- *   returns false and the exception class is `EC_SVC64`,
- *   `ja_exception_sync_user()` shall call `process_syscall()` once with
- *   `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}: If `ja_gdb_trap()`
- *   returns false and the exception class is not `EC_SVC64`,
- *   `ja_exception_sync_user()` shall call `printf_debug()` with `"[KERNEL]
- *   Exception in user space: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"`, ESR_EL1,
- *   FAR_EL1 and `elr` of `frame`, and then `pok_raise_error()` once with the
- *   result of `error_id_for()` for the class, `TRUE` and `elr` of `frame` as
- *   the address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}:
- *   `ja_exception_sync_user()` shall end with the calls, in this order, of
- *   `return_user()` and of `ja_gdb_exception_leave()` with `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}:
+ *   @p ja_exception_sync_user() shall set @p global_thread_stack to @p frame,
+ *   call @p ja_gdb_exception_enter() with @p frame, and then @p ja_gdb_trap()
+ *   with @p frame, the exception class (the bits 31 to 26 of ESR_EL1) and
+ *   @p{TRUE}.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}: If @p ja_gdb_trap()
+ *   returns true, @p ja_exception_sync_user() shall call none of
+ *   @p ja_gdb_exception_unmask(), @p process_syscall() and
+ *   @p pok_raise_error().
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}: If @p ja_gdb_trap()
+ *   returns false, @p ja_exception_sync_user() shall call
+ *   @p ja_gdb_exception_unmask() once.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}: If @p ja_gdb_trap()
+ *   returns false and the exception class is @p{EC_SVC64},
+ *   @p ja_exception_sync_user() shall call @p process_syscall() once with
+ *   @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}: If @p ja_gdb_trap()
+ *   returns false and the exception class is not @p{EC_SVC64},
+ *   @p ja_exception_sync_user() shall call @p printf_debug() with
+ *   @p{"[KERNEL] Exception in user space: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"},
+ *   ESR_EL1, FAR_EL1 and @p elr of @p frame, and then @p pok_raise_error() once
+ *   with the result of @p error_id_for() for the class, @p{TRUE} and @p elr of
+ *   @p frame as the address.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}:
+ *   @p ja_exception_sync_user() shall end with the calls, in this order, of
+ *   @p return_user() and of @p ja_gdb_exception_leave() with @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
  *
  * @design
- * 1. Set `esr` to `read_sysreg(esr_el1)`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
- * 2. Set `ec` to `(uint32_t) ((esr >> 26) & 0x3fU)`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
- * 3. Set `handled` to `FALSE`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
- * 4. Set `global_thread_stack` to `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
- * 5. Call `ja_gdb_exception_enter()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
- * 6. Call `ja_gdb_trap()` with the arguments `frame`, `ec` and `TRUE`, and
- *    store the result in `handled`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
- * 7. If `handled` is false: \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
- *    1. Call `ja_gdb_exception_unmask()`.
- *       \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
- * 8. If `handled` is true: \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}
- * 9. Otherwise, if `ec` is equal to `EC_SVC64`:
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}
- *    1. Call `process_syscall()` with the argument `frame`.
- * 10. Otherwise: \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
- *     1. Evaluate `printf_debug("[KERNEL] Exception in user space: ESR=0x%%lx
- *        FAR=0x%%lx ELR=0x%%lx\n", (unsigned long)esr,
- *        (unsigned long)read_sysreg(far_el1), (unsigned long)frame->elr)`.
- *     2. Call `pok_raise_error()` with the arguments `error_id_for(ec)`, `TRUE`
- *        and `(void*)frame->elr`.
- * 11. Call `return_user()`. \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
- * 12. Call `ja_gdb_exception_leave()` with the argument `frame`.
- *     \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
+ * 1. Set @p esr to @p{read_sysreg(esr_el1)}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ * 2. Set @p ec to @p{(uint32_t) ((esr >> 26) & 0x3fU)}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ * 3. Set @p handled to @p{FALSE}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ * 4. Set @p global_thread_stack to @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
+ * 5. Call @p ja_gdb_exception_enter() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
+ * 6. Call @p ja_gdb_trap() with the arguments @p frame, @p ec and @p{TRUE}, and
+ *    store the result in @p handled.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
+ * 7. If @p handled is false:
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
+ *    1. Call @p ja_gdb_exception_unmask().
+ *       @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
+ * 8. If @p handled is true: @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}
+ * 9. Otherwise, if @p ec is equal to @p{EC_SVC64}:
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}
+ *    1. Call @p process_syscall() with the argument @p frame.
+ * 10. Otherwise: @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ *     1. Evaluate @p{printf_debug("[KERNEL] Exception in user space: ESR=0x%%lx
+ *        FAR=0x%%lx ELR=0x%%lx\n", (unsigned long)esr, (unsigned
+ *        long)read_sysreg(far_el1), (unsigned long)frame->elr)}.
+ *     2. Call @p pok_raise_error() with the arguments @p{error_id_for(ec)},
+ *        @p{TRUE} and @p{(void*)frame->elr}.
+ * 11. Call @p return_user(). @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
+ * 12. Call @p ja_gdb_exception_leave() with the argument @p frame.
+ *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
  *
  * @calls
- * - `ja_gdb_exception_enter()`
- * - `ja_gdb_trap()`
- * - `ja_gdb_exception_unmask()`
- * - `process_syscall()`
- * - `printf()`
- * - `pok_raise_error()`
- * - `error_id_for()`
- * - `return_user()`
- * - `ja_gdb_exception_leave()`
+ * - ja_gdb_exception_enter()
+ * - ja_gdb_trap()
+ * - ja_gdb_exception_unmask()
+ * - process_syscall()
+ * - printf()
+ * - pok_raise_error()
+ * - error_id_for()
+ * - return_user()
+ * - ja_gdb_exception_leave()
  */
 void ja_exception_sync_user(interrupt_frame* frame)
 {
@@ -512,119 +480,114 @@ void ja_exception_sync_user(interrupt_frame* frame)
 }
 
 /**
- * @funcname `ja_exception_sync_kernel`
+ * @funcname ja_exception_sync_kernel
  *
  * @description
  * Handles a synchronous exception in the kernel: a GDB trap returns, anything
  * else is reported and fatal.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `global_thread_stack` | `interrupt_frame *` | The frame of the interrupted code, for the GDB server |
+ * @table
+ * @row{global_thread_stack, interrupt_frame *, The frame of the interrupted
+ *   code, for the GDB server}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ec` | `uint32_t` | The exception class |
- * | `esr` | `uint64_t` | ESR_EL1 |
- * | `previous_frame` | `interrupt_frame *` | The frame before |
+ * @table
+ * @row{ec, uint32_t, The exception class}
+ * @row{esr, uint64_t, ESR_EL1}
+ * @row{previous_frame, interrupt_frame *, The frame before}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}:
- *   `ja_exception_sync_kernel()` shall report a synchronous exception in the
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}:
+ *   @p ja_exception_sync_kernel() shall report a synchronous exception in the
  *   kernel that is not a trap of the debugger, with the registers, and stop the
  *   kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}:
- *   `ja_exception_sync_kernel()` shall give the debugger the traps in the
+ *   @traced_from{SRQ_JET_INT_004}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}:
+ *   @p ja_exception_sync_kernel() shall give the debugger the traps in the
  *   kernel that are its own, and go on after them.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ *   @traced_from{SRQ_JET_DBG_014}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01,
+ *     LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}:
- *   `ja_exception_sync_kernel()` shall set `global_thread_stack` to `frame`,
- *   call `ja_gdb_exception_enter()` with `frame`, and then `ja_gdb_trap()` with
- *   `frame`, the exception class (the bits 31 to 26 of ESR_EL1) and `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}: If `ja_gdb_trap()`
- *   returns true, `ja_exception_sync_kernel()` shall set `global_thread_stack`
- *   back to its value at entry, call `ja_gdb_exception_leave()` with `frame`
- *   and return, without calling `pok_fatal()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}: If `ja_gdb_trap()`
- *   returns false, `ja_exception_sync_kernel()` shall call, in this order,
- *   `ja_gdb_exception_unmask()`, `printf()` with `"[KERNEL] Exception in
- *   kernel: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"`, ESR_EL1, FAR_EL1 and `elr` of
- *   `frame`, `dump_registers()` with `frame`, `pok_raise_error()` with the
- *   result of `error_id_for()` for the class, `FALSE` and `elr` of `frame` as
- *   the address, and `pok_fatal()` with `"Unrecoverable exception in kernel"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}:
+ *   @p ja_exception_sync_kernel() shall set @p global_thread_stack to @p frame,
+ *   call @p ja_gdb_exception_enter() with @p frame, and then @p ja_gdb_trap()
+ *   with @p frame, the exception class (the bits 31 to 26 of ESR_EL1) and
+ *   @p{FALSE}.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}: If @p ja_gdb_trap()
+ *   returns true, @p ja_exception_sync_kernel() shall set
+ *   @p global_thread_stack back to its value at entry, call
+ *   @p ja_gdb_exception_leave() with @p frame and return, without calling
+ *   @p pok_fatal().
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}: If @p ja_gdb_trap()
+ *   returns false, @p ja_exception_sync_kernel() shall call, in this order,
+ *   @p ja_gdb_exception_unmask(), @p printf() with
+ *   @p{"[KERNEL] Exception in kernel: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"},
+ *   ESR_EL1, FAR_EL1 and @p elr of @p frame, @p dump_registers() with @p frame,
+ *   @p pok_raise_error() with the result of @p error_id_for() for the class,
+ *   @p{FALSE} and @p elr of @p frame as the address, and @p pok_fatal() with
+ *   @p{"Unrecoverable exception in kernel"}.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}
  *
  * @design
- * 1. Set `esr` to `read_sysreg(esr_el1)`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 2. Set `ec` to `(uint32_t) ((esr >> 26) & 0x3fU)`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 3. Set `previous_frame` to `global_thread_stack`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
- * 4. Set `global_thread_stack` to `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}
- * 5. Call `ja_gdb_exception_enter()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}
- * 6. If `ja_gdb_trap(frame, ec, FALSE)` is true:
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01},
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
- *    1. Set `global_thread_stack` to `previous_frame`.
- *       \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
- *    2. Call `ja_gdb_exception_leave()` with the argument `frame`.
- *       \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
- *    3. Return. \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
- * 7. Call `ja_gdb_exception_unmask()`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 8. Call `printf()` with the arguments
- *    `"[KERNEL] Exception in kernel: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"`,
- *    `(unsigned long)esr`, `(unsigned long)read_sysreg(far_el1)` and
- *    `(unsigned long)frame->elr`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 9. Call `dump_registers()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 10. Call `pok_raise_error()` with the arguments `error_id_for(ec)`, `FALSE`
- *     and `(void*)frame->elr`.
- *     \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 11. Call `pok_fatal()` with the argument
- *     `"Unrecoverable exception in kernel"`.
- *     \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 1. Set @p esr to @p{read_sysreg(esr_el1)}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 2. Set @p ec to @p{(uint32_t) ((esr >> 26) & 0x3fU)}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 3. Set @p previous_frame to @p global_thread_stack.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ * 4. Set @p global_thread_stack to @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}
+ * 5. Call @p ja_gdb_exception_enter() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01}
+ * 6. If @p{ja_gdb_trap(frame, ec, FALSE)} is true:
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ *    1. Set @p global_thread_stack to @p previous_frame.
+ *       @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ *    2. Call @p ja_gdb_exception_leave() with the argument @p frame.
+ *       @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ *    3. Return. @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
+ * 7. Call @p ja_gdb_exception_unmask().
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 8. Call @p printf() with the arguments
+ *    @p{"[KERNEL] Exception in kernel: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"},
+ *    @p{(unsigned long)esr}, @p{(unsigned long)read_sysreg(far_el1)} and
+ *    @p{(unsigned long)frame->elr}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 9. Call @p dump_registers() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 10. Call @p pok_raise_error() with the arguments @p{error_id_for(ec)},
+ *     @p{FALSE} and @p{(void*)frame->elr}.
+ *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 11. Call @p pok_fatal() with the argument
+ *     @p{"Unrecoverable exception in kernel"}.
+ *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
  *
  * @calls
- * - `ja_gdb_exception_enter()`
- * - `ja_gdb_trap()`
- * - `ja_gdb_exception_leave()`
- * - `ja_gdb_exception_unmask()`
- * - `printf()`
- * - `dump_registers()`
- * - `pok_raise_error()`
- * - `error_id_for()`
- * - `pok_fatal()`
+ * - ja_gdb_exception_enter()
+ * - ja_gdb_trap()
+ * - ja_gdb_exception_leave()
+ * - ja_gdb_exception_unmask()
+ * - printf()
+ * - dump_registers()
+ * - pok_raise_error()
+ * - error_id_for()
+ * - pok_fatal()
  */
 void ja_exception_sync_kernel(interrupt_frame* frame)
 {
@@ -663,67 +626,64 @@ void ja_exception_sync_kernel(interrupt_frame* frame)
 }
 
 /**
- * @funcname `ja_exception_irq_kernel`
+ * @funcname ja_exception_irq_kernel
  *
  * @description
  * Handles an IRQ that interrupted the kernel (the board's IRQ handler).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `global_thread_stack` | `interrupt_frame *` | The frame of the interrupted code, for the GDB server |
+ * @table
+ * @row{global_thread_stack, interrupt_frame *, The frame of the interrupted
+ *   code, for the GDB server}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `previous_frame` | `interrupt_frame *` | The frame before |
+ * @table
+ * @row{previous_frame, interrupt_frame *, The frame before}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}:
- *   `ja_exception_irq_kernel()` shall handle an interrupt that interrupted the
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}:
+ *   @p ja_exception_irq_kernel() shall handle an interrupt that interrupted the
  *   kernel by the board's handler.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ *   @traced_from{SRQ_JET_INT_001}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}:
- *   `ja_exception_irq_kernel()` shall set `global_thread_stack` to `frame`,
- *   call, in this order, `ja_gdb_exception_enter()` with `frame`,
- *   `ja_gdb_exception_unmask()` and `ja_bsp_process_irq()` with `frame`, then
- *   set `global_thread_stack` back to its value at entry and call
- *   `ja_gdb_exception_leave()` with `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}:
+ *   @p ja_exception_irq_kernel() shall set @p global_thread_stack to @p frame,
+ *   call, in this order, @p ja_gdb_exception_enter() with @p frame,
+ *   @p ja_gdb_exception_unmask() and @p ja_bsp_process_irq() with @p frame,
+ *   then set @p global_thread_stack back to its value at entry and call
+ *   @p ja_gdb_exception_leave() with @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
  *
  * @design
- * 1. Set `previous_frame` to `global_thread_stack`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
- * 2. Set `global_thread_stack` to `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
- * 3. Call `ja_gdb_exception_enter()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
- * 4. Call `ja_gdb_exception_unmask()`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
- * 5. Call `ja_bsp_process_irq()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
- * 6. Set `global_thread_stack` to `previous_frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
- * 7. Call `ja_gdb_exception_leave()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * 1. Set @p previous_frame to @p global_thread_stack.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * 2. Set @p global_thread_stack to @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * 3. Call @p ja_gdb_exception_enter() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * 4. Call @p ja_gdb_exception_unmask().
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * 5. Call @p ja_bsp_process_irq() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * 6. Set @p global_thread_stack to @p previous_frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
+ * 7. Call @p ja_gdb_exception_leave() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_KERNEL_01}
  *
  * @calls
- * - `ja_gdb_exception_enter()`
- * - `ja_gdb_exception_unmask()`
- * - `ja_bsp_process_irq()`
- * - `ja_gdb_exception_leave()`
+ * - ja_gdb_exception_enter()
+ * - ja_gdb_exception_unmask()
+ * - ja_bsp_process_irq()
+ * - ja_gdb_exception_leave()
  */
 void ja_exception_irq_kernel(interrupt_frame* frame)
 {
@@ -745,64 +705,60 @@ void ja_exception_irq_kernel(interrupt_frame* frame)
 }
 
 /**
- * @funcname `ja_exception_irq_user`
+ * @funcname ja_exception_irq_user
  *
  * @description
  * Handles an IRQ that interrupted user space (the board's IRQ handler), then
  * prepares the return to user space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in,out] The exception frame. |
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The exception frame.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `global_thread_stack` | `interrupt_frame *` | The frame of the interrupted thread, for the GDB server |
+ * @table
+ * @row{global_thread_stack, interrupt_frame *, The frame of the interrupted
+ *   thread, for the GDB server}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}: `ja_exception_irq_user()`
- *   shall handle an interrupt that interrupted user code by the board's
- *   handler, and prepare the return to user mode.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_001}
- *   - \srqref{SRQ_JET_SYS_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}:
+ *   @p ja_exception_irq_user() shall handle an interrupt that interrupted user
+ *   code by the board's handler, and prepare the return to user mode.
+ *   @traced_from{SRQ_JET_INT_001, SRQ_JET_SYS_007}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}: `ja_exception_irq_user()`
- *   shall set `global_thread_stack` to `frame` and call, in this order,
- *   `ja_gdb_exception_enter()` with `frame`, `ja_gdb_exception_unmask()`,
- *   `ja_bsp_process_irq()` with `frame`, `return_user()` and
- *   `ja_gdb_exception_leave()` with `frame`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}:
+ *   @p ja_exception_irq_user() shall set @p global_thread_stack to @p frame and
+ *   call, in this order, @p ja_gdb_exception_enter() with @p frame,
+ *   @p ja_gdb_exception_unmask(), @p ja_bsp_process_irq() with @p frame,
+ *   @p return_user() and @p ja_gdb_exception_leave() with @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
  *
  * @design
- * 1. Set `global_thread_stack` to `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
- * 2. Call `ja_gdb_exception_enter()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
- * 3. Call `ja_gdb_exception_unmask()`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
- * 4. Call `ja_bsp_process_irq()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
- * 5. Call `return_user()`. \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
- * 6. Call `ja_gdb_exception_leave()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * 1. Set @p global_thread_stack to @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * 2. Call @p ja_gdb_exception_enter() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * 3. Call @p ja_gdb_exception_unmask().
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * 4. Call @p ja_bsp_process_irq() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * 5. Call @p return_user(). @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * 6. Call @p ja_gdb_exception_leave() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
  *
  * @calls
- * - `ja_gdb_exception_enter()`
- * - `ja_gdb_exception_unmask()`
- * - `ja_bsp_process_irq()`
- * - `return_user()`
- * - `ja_gdb_exception_leave()`
+ * - ja_gdb_exception_enter()
+ * - ja_gdb_exception_unmask()
+ * - ja_bsp_process_irq()
+ * - return_user()
+ * - ja_gdb_exception_leave()
  */
 void ja_exception_irq_user(interrupt_frame* frame)
 {
@@ -822,64 +778,61 @@ void ja_exception_irq_user(interrupt_frame* frame)
 }
 
 /**
- * @funcname `ja_exception_unexpected`
+ * @funcname ja_exception_unexpected
  *
  * @description
  * Reports an unexpected exception (an exception with SP_EL0 in the kernel, FIQ,
  * SError, AArch32) and stops the kernel.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `frame` | `interrupt_frame *` | [in] The exception frame. |
- * | `kind` | `int32_t` | [in] The kind of exception (from vectors.S). |
+ * @table
+ * @row{frame, interrupt_frame *, [in] The exception frame.}
+ * @row{kind, int32_t, [in] The kind of exception (from vectors.S).}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `names` | `static const char *const[6]` | The names of the kinds |
+ * @table
+ * @row{names, static const char *const[6], The names of the kinds}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}:
- *   `ja_exception_unexpected()` shall report an unexpected exception (one with
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}:
+ *   @p ja_exception_unexpected() shall report an unexpected exception (one with
  *   SP_EL0 in the kernel, an FIQ, a system error, or one from 32-bit code),
  *   with the registers, and stop the kernel.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_INT_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
+ *   @traced_from{SRQ_JET_INT_004}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
  *
  * @llr
- * - \llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}:
- *   `ja_exception_unexpected()` shall call, in this order, `printf()` with
- *   `"[KERNEL] Unexpected %%s: ESR=0x%%lx FAR=0x%%lx\n"`, the name
- *   `names[kind]`, ESR_EL1 and FAR_EL1, `dump_registers()` with `frame`, and
- *   `pok_fatal()` with `"Unexpected exception"`; the names are `"exception with
- *   SP_EL0 in kernel"` for 0, `"FIQ in kernel"` for 1, `"SError in kernel"` for
- *   2, `"FIQ in user space"` for 3, `"SError in user space"` for 4 and
- *   `"exception from AArch32 user space"` for 5.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}:
+ *   @p ja_exception_unexpected() shall call, in this order, @p printf() with
+ *   @p{"[KERNEL] Unexpected %%s: ESR=0x%%lx FAR=0x%%lx\n"}, the name
+ *   @p{names[kind]}, ESR_EL1 and FAR_EL1, @p dump_registers() with @p frame,
+ *   and @p pok_fatal() with @p{"Unexpected exception"}; the names are
+ *   @p{"exception with SP_EL0 in kernel"} for 0, @p{"FIQ in kernel"} for 1,
+ *   @p{"SError in kernel"} for 2, @p{"FIQ in user space"} for 3,
+ *   @p{"SError in user space"} for 4 and
+ *   @p{"exception from AArch32 user space"} for 5.
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
  *
  * @design
- * 1. Call `printf()` with the arguments
- *    `"[KERNEL] Unexpected %%s: ESR=0x%%lx FAR=0x%%lx\n"`, `names[kind]`,
- *    `(unsigned long)read_sysreg(esr_el1)` and
- *    `(unsigned long)read_sysreg(far_el1)`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
- * 2. Call `dump_registers()` with the argument `frame`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
- * 3. Call `pok_fatal()` with the argument `"Unexpected exception"`.
- *    \llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
+ * 1. Call @p printf() with the arguments
+ *    @p{"[KERNEL] Unexpected %%s: ESR=0x%%lx FAR=0x%%lx\n"}, @p{names[kind]},
+ *    @p{(unsigned long)read_sysreg(esr_el1)} and
+ *    @p{(unsigned long)read_sysreg(far_el1)}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
+ * 2. Call @p dump_registers() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
+ * 3. Call @p pok_fatal() with the argument @p{"Unexpected exception"}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
  *
  * @calls
- * - `printf()`
- * - `dump_registers()`
- * - `pok_fatal()`
+ * - printf()
+ * - dump_registers()
+ * - pok_fatal()
  */
 void ja_exception_unexpected(interrupt_frame* frame, int32_t kind)
 {

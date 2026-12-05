@@ -77,6 +77,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -128,15 +134,15 @@ static uint64_t* kernel_pd;
 static uint64_t kernel_cr3;
 
 /**
- * @funcname `cpu_write_cr3`
+ * @funcname cpu_write_cr3
  *
  * @description
  * Writes CR3: switches to a top-level page table.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cr3` | `uint64_t` | [in] The physical address of the table. |
+ * @table
+ * @row{cr3, uint64_t, [in] The physical address of the table.}
+ * @endtable
  *
  * @globals
  * None.
@@ -145,23 +151,19 @@ static uint64_t kernel_cr3;
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_CPU_WRITE_CR3_01}: `cpu_write_cr3()` shall switch the
+ * - @hlrid{HLRQ_SPACE_CPU_WRITE_CR3_01}: @p cpu_write_cr3() shall switch the
  *   processor to a top-level page table.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_CPU_WRITE_CR3_01}
+ *   @traced_from{SRQ_JET_MEM_002}
+ *   @traces_to{LLRQ_SPACE_CPU_WRITE_CR3_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_CPU_WRITE_CR3_01}: `cpu_write_cr3()` shall write `cr3` to
- *   CR3.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_CPU_WRITE_CR3_01}
+ * - @llrid{LLRQ_SPACE_CPU_WRITE_CR3_01}: @p cpu_write_cr3() shall write @p cr3
+ *   to CR3.
+ *   @traced_from{HLRQ_SPACE_CPU_WRITE_CR3_01}
  *
  * @design
- * 1. Execute the assembly code `mov %0, %%%cr3`.
- *    \llrref{LLRQ_SPACE_CPU_WRITE_CR3_01}
+ * 1. Execute the assembly code @p{mov %0, %%%cr3}.
+ *    @llrref{LLRQ_SPACE_CPU_WRITE_CR3_01}
  *
  * @calls
  * None.
@@ -184,7 +186,7 @@ static void cpu_write_cr3(uint64_t cr3)
 }
 
 /**
- * @funcname `table_alloc`
+ * @funcname table_alloc
  *
  * @description
  * Allocates a zeroed page table from the kernel heap.
@@ -195,39 +197,34 @@ static void cpu_write_cr3(uint64_t cr3)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `table` | `uint64_t *` | The table |
+ * @table
+ * @row{table, uint64_t *, The table}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_TABLE_ALLOC_01}: `table_alloc()` shall give a page
- *   table of zeros from the kernel heap.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_002}
- *   - \srqref{SRQ_JET_MEM_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
+ * - @hlrid{HLRQ_SPACE_X86_64_TABLE_ALLOC_01}: @p table_alloc() shall give a
+ *   page table of zeros from the kernel heap.
+ *   @traced_from{SRQ_JET_MEM_002, SRQ_JET_MEM_010}
+ *   @traces_to{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}: `table_alloc()` shall call
- *   `ja_mem_alloc_aligned()` once with `PAGE_SIZE` and `PAGE_SIZE`, set the
- *   `PAGE_SIZE` bytes that it gives to 0 with `memset()`, and return their
- *   address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_TABLE_ALLOC_01}
+ * - @llrid{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}: @p table_alloc() shall call
+ *   @p ja_mem_alloc_aligned() once with @p{PAGE_SIZE} and @p{PAGE_SIZE}, set
+ *   the @p{PAGE_SIZE} bytes that it gives to 0 with @p memset(), and return
+ *   their address.
+ *   @traced_from{HLRQ_SPACE_X86_64_TABLE_ALLOC_01}
  *
  * @design
- * 1. Call `ja_mem_alloc_aligned()` with the arguments `PAGE_SIZE` and
- *    `PAGE_SIZE`, and store the result in `table`.
- *    \llrref{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
- * 2. Call `memset()` with the arguments `table`, `0` and `PAGE_SIZE`.
- *    \llrref{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
- * 3. Return `table`. \llrref{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
+ * 1. Call @p ja_mem_alloc_aligned() with the arguments @p{PAGE_SIZE} and
+ *    @p{PAGE_SIZE}, and store the result in @p table.
+ *    @llrref{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
+ * 2. Call @p memset() with the arguments @p table, @p 0 and @p{PAGE_SIZE}.
+ *    @llrref{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
+ * 3. Return @p table. @llrref{LLRQ_SPACE_X86_64_TABLE_ALLOC_01}
  *
  * @calls
- * - `ja_mem_alloc_aligned()`
- * - `memset()`
+ * - ja_mem_alloc_aligned()
+ * - memset()
  */
 static uint64_t* table_alloc(void)
 {
@@ -237,7 +234,7 @@ static uint64_t* table_alloc(void)
 }
 
 /**
- * @funcname `pml4_create`
+ * @funcname pml4_create
  *
  * @description
  * Allocates a top-level page table with the kernel's identity mapping of RAM.
@@ -245,47 +242,45 @@ static uint64_t* table_alloc(void)
  * @return The table.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `kernel_pd` | `uint64_t *` | The page directory of the kernel's identity mapping of RAM |
+ * @table
+ * @row{kernel_pd, uint64_t *, The page directory of the kernel's identity
+ *   mapping of RAM}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pdpt` | `uint64_t *` | Its page directory pointer table |
- * | `pml4` | `uint64_t *` | The top-level table |
+ * @table
+ * @row{pdpt, uint64_t *, Its page directory pointer table}
+ * @row{pml4, uint64_t *, The top-level table}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_PML4_CREATE_01}: `pml4_create()` shall create a top-level
- *   page table that maps the RAM for the kernel only, at the same addresses.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_002}
- *   - \srqref{SRQ_JET_MEM_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_PML4_CREATE_01}
+ * - @hlrid{HLRQ_SPACE_PML4_CREATE_01}: @p pml4_create() shall create a
+ *   top-level page table that maps the RAM for the kernel only, at the same
+ *   addresses.
+ *   @traced_from{SRQ_JET_MEM_002, SRQ_JET_MEM_003}
+ *   @traces_to{LLRQ_SPACE_PML4_CREATE_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_PML4_CREATE_01}: `pml4_create()` shall call
- *   `table_alloc()` twice, set entry 0 of the first table to the address of the
- *   second one with `PTE_TABLE_USER`, set entry 0 of the second table to the
- *   address of `kernel_pd` with `PTE_TABLE_KERNEL`, and return the first table.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_PML4_CREATE_01}
+ * - @llrid{LLRQ_SPACE_PML4_CREATE_01}: @p pml4_create() shall call
+ *   @p table_alloc() twice, set entry 0 of the first table to the address of
+ *   the second one with @p{PTE_TABLE_USER}, set entry 0 of the second table to
+ *   the address of @p kernel_pd with @p{PTE_TABLE_KERNEL}, and return the first
+ *   table.
+ *   @traced_from{HLRQ_SPACE_PML4_CREATE_01}
  *
  * @design
- * 1. Call `table_alloc()`, and store the result in `pml4`.
- *    \llrref{LLRQ_SPACE_PML4_CREATE_01}
- * 2. Call `table_alloc()`, and store the result in `pdpt`.
- *    \llrref{LLRQ_SPACE_PML4_CREATE_01}
- * 3. Set `pml4[0]` to `(uint64_t)pdpt | PTE_TABLE_USER`.
- *    \llrref{LLRQ_SPACE_PML4_CREATE_01}
- * 4. Set `pdpt[0]` to `(uint64_t)kernel_pd | PTE_TABLE_KERNEL`.
- *    \llrref{LLRQ_SPACE_PML4_CREATE_01}
- * 5. Return `pml4`. \llrref{LLRQ_SPACE_PML4_CREATE_01}
+ * 1. Call @p table_alloc(), and store the result in @p pml4.
+ *    @llrref{LLRQ_SPACE_PML4_CREATE_01}
+ * 2. Call @p table_alloc(), and store the result in @p pdpt.
+ *    @llrref{LLRQ_SPACE_PML4_CREATE_01}
+ * 3. Set @p{pml4[0]} to @p{(uint64_t)pdpt | PTE_TABLE_USER}.
+ *    @llrref{LLRQ_SPACE_PML4_CREATE_01}
+ * 4. Set @p{pdpt[0]} to @p{(uint64_t)kernel_pd | PTE_TABLE_KERNEL}.
+ *    @llrref{LLRQ_SPACE_PML4_CREATE_01}
+ * 5. Return @p pml4. @llrref{LLRQ_SPACE_PML4_CREATE_01}
  *
  * @calls
- * - `table_alloc()`
+ * - table_alloc()
  */
 static uint64_t* pml4_create(void)
 {
@@ -299,16 +294,16 @@ static uint64_t* pml4_create(void)
 }
 
 /**
- * @funcname `table_next`
+ * @funcname table_next
  *
  * @description
  * Returns the next-level page table that an entry points to, creating it if
  * needed; an entry of the kernel's mapping is fatal.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `entry` | `uint64_t *` | [in,out] The entry. |
+ * @table
+ * @row{entry, uint64_t *, [in,out] The entry.}
+ * @endtable
  *
  * @return The next-level table.
  *
@@ -319,60 +314,49 @@ static uint64_t* pml4_create(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_TABLE_NEXT_01}: If an entry of a user mapping is
- *   empty or points to a next-level table of the user mapping, `table_next()`
+ * - @hlrid{HLRQ_SPACE_X86_64_TABLE_NEXT_01}: If an entry of a user mapping is
+ *   empty or points to a next-level table of the user mapping, @p table_next()
  *   shall give that table, creating it for an empty entry.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *   - \srqref{SRQ_JET_MEM_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_01}
- *   - \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_03}
- * - \hlrid{HLRQ_SPACE_X86_64_TABLE_NEXT_02}: If an entry of a user mapping
- *   belongs to the kernel's mapping, `table_next()` shall stop the kernel with
- *   the message `User mapping overlaps with the kernel's one`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *   - \srqref{SRQ_JET_MEM_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_02}
+ *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_MEM_003}
+ *   @traces_to{LLRQ_SPACE_X86_64_TABLE_NEXT_01,
+ *     LLRQ_SPACE_X86_64_TABLE_NEXT_03}
+ * - @hlrid{HLRQ_SPACE_X86_64_TABLE_NEXT_02}: If an entry of a user mapping
+ *   belongs to the kernel's mapping, @p table_next() shall stop the kernel with
+ *   the message @p{User mapping overlaps with the kernel's one}.
+ *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_MEM_003}
+ *   @traces_to{LLRQ_SPACE_X86_64_TABLE_NEXT_02}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_TABLE_NEXT_01}: If the entry at `entry` is 0,
- *   `table_next()` shall set it to the result of `table_alloc()` with
- *   `PTE_TABLE_USER`, and return the address of that table.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_TABLE_NEXT_01}
- * - \llrid{LLRQ_SPACE_X86_64_TABLE_NEXT_02}: If the entry at `entry` is not 0
- *   and `PTE_US` is not set in it, `table_next()` shall call `pok_fatal()` with
- *   `"User mapping overlaps with the kernel's one"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_TABLE_NEXT_02}
- * - \llrid{LLRQ_SPACE_X86_64_TABLE_NEXT_03}: If the entry at `entry` is not 0
- *   and `PTE_US` is set in it, `table_next()` shall return the address in the
- *   entry (its bits `PTE_ADDR_MASK`), without calling `table_alloc()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_TABLE_NEXT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_TABLE_NEXT_01}: If the entry at @p entry is 0,
+ *   @p table_next() shall set it to the result of @p table_alloc() with
+ *   @p{PTE_TABLE_USER}, and return the address of that table.
+ *   @traced_from{HLRQ_SPACE_X86_64_TABLE_NEXT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_TABLE_NEXT_02}: If the entry at @p entry is not 0
+ *   and @p{PTE_US} is not set in it, @p table_next() shall call @p pok_fatal()
+ *   with @p{"User mapping overlaps with the kernel's one"}.
+ *   @traced_from{HLRQ_SPACE_X86_64_TABLE_NEXT_02}
+ * - @llrid{LLRQ_SPACE_X86_64_TABLE_NEXT_03}: If the entry at @p entry is not 0
+ *   and @p{PTE_US} is set in it, @p table_next() shall return the address in
+ *   the entry (its bits @p{PTE_ADDR_MASK}), without calling @p table_alloc().
+ *   @traced_from{HLRQ_SPACE_X86_64_TABLE_NEXT_01}
  *
  * @design
- * 1. If the value at `entry` is equal to `0U`:
- *    \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_01}
- *    1. Set `*entry` to `(uint64_t)table_alloc() | PTE_TABLE_USER`.
- * 2. Otherwise, if `(*entry & PTE_US)` is equal to `0U`:
- *    \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_02},
- *    \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_03}
- *    1. Call `pok_fatal()` with the argument
- *       `"User mapping overlaps with the kernel's one"`.
- *       \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_02}
- * 3. Return `(uint64_t*)(*entry & PTE_ADDR_MASK)`.
- *    \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_01},
- *    \llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_03}
+ * 1. If the value at @p entry is equal to @p{0U}:
+ *    @llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_01}
+ *    1. Set @p{*entry} to @p{(uint64_t)table_alloc() | PTE_TABLE_USER}.
+ * 2. Otherwise, if @p{(*entry & PTE_US)} is equal to @p{0U}:
+ *    @llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_02},
+ *    @llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_03}
+ *    1. Call @p pok_fatal() with the argument
+ *       @p{"User mapping overlaps with the kernel's one"}.
+ *       @llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_02}
+ * 3. Return @p{(uint64_t*)(*entry & PTE_ADDR_MASK)}.
+ *    @llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_01},
+ *    @llrref{LLRQ_SPACE_X86_64_TABLE_NEXT_03}
  *
  * @calls
- * - `table_alloc()`
- * - `pok_fatal()`
+ * - table_alloc()
+ * - pok_fatal()
  */
 static uint64_t* table_next(uint64_t* entry)
 {
@@ -388,80 +372,74 @@ static uint64_t* table_next(uint64_t* entry)
 }
 
 /**
- * @funcname `map_user_page`
+ * @funcname map_user_page
  *
  * @description
  * Maps a user page at a virtual address to a physical address.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pml4` | `uint64_t *` | [in,out] The top-level table of the space. |
- * | `va` | `uint64_t` | [in] The virtual address. |
- * | `pa` | `uint64_t` | [in] The physical address. |
- * | `writable` | `pok_bool_t` | [in] Whether it may be written. |
- * | `exec` | `pok_bool_t` | [in] Whether it may be executed. |
+ * @table
+ * @row{pml4, uint64_t *, [in,out] The top-level table of the space.}
+ * @row{va, uint64_t, [in] The virtual address.}
+ * @row{pa, uint64_t, [in] The physical address.}
+ * @row{writable, pok_bool_t, [in] Whether it may be written.}
+ * @row{exec, pok_bool_t, [in] Whether it may be executed.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pd` | `uint64_t *` | The page directory |
- * | `pdpt` | `uint64_t *` | The page directory pointer table |
- * | `pt` | `uint64_t *` | The page table |
+ * @table
+ * @row{pd, uint64_t *, The page directory}
+ * @row{pdpt, uint64_t *, The page directory pointer table}
+ * @row{pt, uint64_t *, The page table}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}: `map_user_page()` shall map a
+ * - @hlrid{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}: @p map_user_page() shall map a
  *   user page at a virtual address to a physical page, writable or not,
  *   executable or not.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *   - \srqref{SRQ_JET_MEM_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- *   - \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02}
- *   - \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}
+ *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_MEM_004}
+ *   @traces_to{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01,
+ *     LLRQ_SPACE_X86_64_MAP_USER_PAGE_02, LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}: `map_user_page()` shall call
- *   `table_next()` with the address of the entry `TABLE_INDEX(va, PML4_SHIFT)`
- *   of `pml4`, then with the entry `TABLE_INDEX(va, PDPT_SHIFT)` of the table
- *   that it returns, then with the entry `TABLE_INDEX(va, PD_SHIFT)` of the
- *   next table, and set the entry `TABLE_INDEX(va, PT_SHIFT)` of the last table
- *   to `pa` with `PTE_P` and `PTE_US`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * - \llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02}: `map_user_page()` shall set
- *   `PTE_RW` in that entry if `writable` is true, and leave it clear if
- *   `writable` is false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * - \llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}: `map_user_page()` shall set
- *   `PTE_NX` in that entry if `exec` is false, and leave it clear if `exec` is
- *   true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
+ * - @llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}: @p map_user_page() shall call
+ *   @p table_next() with the address of the entry
+ *   @p{TABLE_INDEX(va, PML4_SHIFT)} of @p pml4, then with the entry
+ *   @p{TABLE_INDEX(va, PDPT_SHIFT)} of the table that it returns, then with the
+ *   entry @p{TABLE_INDEX(va, PD_SHIFT)} of the next table, and set the entry
+ *   @p{TABLE_INDEX(va, PT_SHIFT)} of the last table to @p pa with @p{PTE_P} and
+ *   @p{PTE_US}.
+ *   @traced_from{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
+ * - @llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02}: @p map_user_page() shall set
+ *   @p{PTE_RW} in that entry if @p writable is true, and leave it clear if
+ *   @p writable is false.
+ *   @traced_from{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
+ * - @llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}: @p map_user_page() shall set
+ *   @p{PTE_NX} in that entry if @p exec is false, and leave it clear if @p exec
+ *   is true.
+ *   @traced_from{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
  *
  * @design
- * 1. Call `table_next()` with the address of
- *    `pml4[TABLE_INDEX(va, PML4_SHIFT)]`, and store the result in `pdpt`.
- *    \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * 2. Call `table_next()` with the address of
- *    `pdpt[TABLE_INDEX(va, PDPT_SHIFT)]`, and store the result in `pd`.
- *    \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * 3. Call `table_next()` with the address of `pd[TABLE_INDEX(va, PD_SHIFT)]`,
- *    and store the result in `pt`. \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * 4. Set `pt[TABLE_INDEX(va, PT_SHIFT)]` to
- *    `pa | PTE_P | PTE_US | (writable ? PTE_RW : 0U) | (exec ? 0U : PTE_NX)`.
- *    \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01},
- *    \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02},
- *    \llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}
+ * 1. Call @p table_next() with the address of
+ *    @p{pml4[TABLE_INDEX(va, PML4_SHIFT)]}, and store the result in @p pdpt.
+ *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
+ * 2. Call @p table_next() with the address of
+ *    @p{pdpt[TABLE_INDEX(va, PDPT_SHIFT)]}, and store the result in @p pd.
+ *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
+ * 3. Call @p table_next() with the address of
+ *    @p{pd[TABLE_INDEX(va, PD_SHIFT)]}, and store the result in @p pt.
+ *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
+ * 4. Set @p{pt[TABLE_INDEX(va, PT_SHIFT)]} to
+ *    @p{pa | PTE_P | PTE_US | (writable ? PTE_RW : 0U) | (exec ? 0U : PTE_NX)}.
+ *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01},
+ *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02},
+ *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}
  *
  * @calls
- * - `table_next()`
+ * - table_next()
  */
 static void map_user_page(uint64_t* pml4, uint64_t va, uint64_t pa,
     pok_bool_t writable, pok_bool_t exec)
@@ -476,7 +454,7 @@ static void map_user_page(uint64_t* pml4, uint64_t va, uint64_t pa,
 }
 
 /**
- * @funcname `memory_blocks_init`
+ * @funcname memory_blocks_init
  *
  * @description
  * Allocates RAM for the memory blocks after the partitions and maps each block
@@ -484,174 +462,163 @@ static void map_user_page(uint64_t* pml4, uint64_t va, uint64_t pa,
  * a bad virtual address is fatal, as on arm64.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `phys_first` | `uintptr_t` | [in] The first free physical address. |
+ * @table
+ * @row{phys_first, uintptr_t, [in] The first free physical address.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
- * | `ja_spaces_n` | `uint32_t` | Their number |
- * | `jet_memory_blocks` | `memory_block_t[]` | The memory blocks of the configuration |
- * | `jet_memory_blocks_n` | `size_t` | Their number |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @row{ja_spaces_n, uint32_t, Their number}
+ * @row{jet_memory_blocks, memory_block_t[], The memory blocks of the
+ *   configuration}
+ * @row{jet_memory_blocks_n, size_t, Their number}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of a block |
- * | `mblock` | `memory_block_t *` | The block |
- * | `offset` | `size_t` | The offset of a page in the block |
- * | `phys` | `uintptr_t` | Its physical address |
- * | `phys_start` | `uintptr_t` | The next free physical address |
- * | `pml4` | `uint64_t *` | The space's top-level table |
- * | `rights` | `mb_config_rights_e` | The space's access to the block |
- * | `size` | `size_t` | Its size, rounded up to pages |
- * | `space_id` | `uint32_t` | A space |
- * | `virt` | `uint64_t` | Its virtual address |
+ * @table
+ * @row{i, size_t, The index of a block}
+ * @row{mblock, memory_block_t *, The block}
+ * @row{offset, size_t, The offset of a page in the block}
+ * @row{phys, uintptr_t, Its physical address}
+ * @row{phys_start, uintptr_t, The next free physical address}
+ * @row{pml4, uint64_t *, The space's top-level table}
+ * @row{rights, mb_config_rights_e, The space's access to the block}
+ * @row{size, size_t, Its size, rounded up to pages}
+ * @row{space_id, uint32_t, A space}
+ * @row{virt, uint64_t, Its virtual address}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}: `memory_blocks_init()`
+ * - @hlrid{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}: @p memory_blocks_init()
  *   shall place each memory block in RAM after the partitions, cleared, and map
  *   it at its virtual address into each space that may access it, read-only or
  *   read-write, and not executable.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_004}
- *   - \srqref{SRQ_JET_MEM_014}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03}
- *   - \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *   - \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
- * - \hlrid{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}: `memory_blocks_init()`
+ *   @traced_from{SRQ_JET_MEM_004, SRQ_JET_MEM_014}
+ *   @traces_to{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03,
+ *     LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04,
+ *     LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
+ * - @hlrid{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}: @p memory_blocks_init()
  *   shall stop the kernel, with a message, for a memory block whose virtual
  *   address is not page aligned or lies in the memory of the partitions, and if
  *   the RAM cannot hold the memory blocks.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_005}
- *   - \srqref{SRQ_JET_BOOT_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
- *   - \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
+ *   @traced_from{SRQ_JET_BOOT_005, SRQ_JET_BOOT_008}
+ *   @traces_to{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01,
+ *     LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}: If `virt_addr` of a memory
- *   block (`jet_memory_blocks[i]`, for `i` less than `jet_memory_blocks_n`) is
- *   not a multiple of `PAGE_SIZE`, or is less than `POK_PARTITION_MEMORY_BASE +
- *   POK_PARTITION_MEMORY_MAX_SIZE`, `memory_blocks_init()` shall call
- *   `printf()` with `"Memory block '%%s' at 0x%%lx: virtual address should be
- *   page-aligned and not below 0x%%llx\n"`, the name of the block, its
- *   `virt_addr` and that limit, and then `pok_fatal()` with `"Wrong memory
- *   block configuration"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
- * - \llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}: If the physical address of
- *   a block (the end of the block before it, or `phys_first` for the first
- *   block, rounded up to `PAGE_SIZE`) plus its size rounded up to `PAGE_SIZE`
- *   is greater than `BOARD_RAM_SIZE`, `memory_blocks_init()` shall call
- *   `pok_fatal()` with `"Not enough memory for memory blocks"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
- * - \llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03}: For each block, in their
- *   order, `memory_blocks_init()` shall set the bytes of its rounded size at
- *   its physical address to 0 with `memset()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
- * - \llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}: For each space `space_id`
- *   from 1 to `ja_spaces_n` and below `MAX_PID` whose right of the block
- *   (`pid_to_rights[space_id]`) is not `MB_CONFIG_NO_ACCESS`,
- *   `memory_blocks_init()` shall call `map_user_page()`, for each page of the
- *   block, with the top table of the space (`cr3` of `ja_spaces[space_id -
- *   1]`), `virt_addr` plus the offset of the page, the physical address of the
- *   block plus the offset, whether the right is `MB_CONFIG_READ_WRITE`, and
- *   `FALSE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
- * - \llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}: For a space whose right of
- *   the block is `MB_CONFIG_NO_ACCESS`, `memory_blocks_init()` shall not call
- *   `map_user_page()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}: If @p virt_addr of a
+ *   memory block (@p{jet_memory_blocks[i]}, for @p i less than
+ *   @p jet_memory_blocks_n) is not a multiple of @p{PAGE_SIZE}, or is less than
+ *   @p{POK_PARTITION_MEMORY_BASE + POK_PARTITION_MEMORY_MAX_SIZE},
+ *   @p memory_blocks_init() shall call @p printf() with @p{"Memory block '%%s'
+ *   at 0x%%lx: virtual address should be page-aligned and not below
+ *   0x%%llx\n"}, the name of the block, its @p virt_addr and that limit, and
+ *   then @p pok_fatal() with @p{"Wrong memory block configuration"}.
+ *   @traced_from{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
+ * - @llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}: If the physical address of
+ *   a block (the end of the block before it, or @p phys_first for the first
+ *   block, rounded up to @p{PAGE_SIZE}) plus its size rounded up to
+ *   @p{PAGE_SIZE} is greater than @p{BOARD_RAM_SIZE}, @p memory_blocks_init()
+ *   shall call @p pok_fatal() with @p{"Not enough memory for memory blocks"}.
+ *   @traced_from{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
+ * - @llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03}: For each block, in their
+ *   order, @p memory_blocks_init() shall set the bytes of its rounded size at
+ *   its physical address to 0 with @p memset().
+ *   @traced_from{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}: For each space @p space_id
+ *   from 1 to @p ja_spaces_n and below @p{MAX_PID} whose right of the block
+ *   (@p{pid_to_rights[space_id]}) is not @p{MB_CONFIG_NO_ACCESS},
+ *   @p memory_blocks_init() shall call @p map_user_page(), for each page of the
+ *   block, with the top table of the space (@p cr3 of
+ *   @p{ja_spaces[space_id - 1]}), @p virt_addr plus the offset of the page, the
+ *   physical address of the block plus the offset, whether the right is
+ *   @p{MB_CONFIG_READ_WRITE}, and @p{FALSE}.
+ *   @traced_from{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}: For a space whose right of
+ *   the block is @p{MB_CONFIG_NO_ACCESS}, @p memory_blocks_init() shall not
+ *   call @p map_user_page().
+ *   @traced_from{HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
  *
  * @design
- * 1. Set `phys_start` to `phys_first`.
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- * 2. Set `i` to `0`; then while `i` is less than `jet_memory_blocks_n`, repeat
- *    (after each pass: increment `i`):
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04},
- *    \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
- *    1. Set `mblock` to the address of `jet_memory_blocks[i]`.
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *    2. Set `virt` to `mblock->virt_addr`.
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *    3. Call `ALIGN_VAL()` with the arguments `mblock->size` and `PAGE_SIZE`,
- *       and store the result in `size`.
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *    4. Call `ALIGN_VAL()` with the arguments `phys_start` and `PAGE_SIZE`, and
- *       store the result in `phys`.
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *    5. If `(virt & (PAGE_SIZE - 1U))` is not equal to `0U` or `virt` is less
- *       than `(POK_PARTITION_MEMORY_BASE + POK_PARTITION_MEMORY_MAX_SIZE)`:
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
- *       1. Call `printf()` with the arguments
- *          `"Memory block '%%s' at 0x%%lx: virtual address should be "`
- *          `"page-aligned and not below 0x%%llx\n"`, `mblock->name`,
- *          `(unsigned long)virt` and
- *          `POK_PARTITION_MEMORY_BASE + POK_PARTITION_MEMORY_MAX_SIZE`.
- *       2. Call `pok_fatal()` with the argument
- *          `"Wrong memory block configuration"`.
- *    6. If `(phys + size)` is greater than `BOARD_RAM_SIZE`:
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
- *       1. Call `pok_fatal()` with the argument
- *          `"Not enough memory for memory blocks"`.
- *    7. Call `memset()` with the arguments `(void*)phys`, `0` and `size`.
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03}
- *    8. Set `phys_start` to `phys + size`.
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *    9. Set `space_id` to `1U`; then while `space_id` is less than or equal to
- *       `ja_spaces_n` and `space_id` is less than `MAX_PID`, repeat (after each
- *       pass: increment `space_id`):
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04},
- *       \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
- *       1. Set `rights` to `mblock->pid_to_rights[space_id]`.
- *       2. If `rights` is equal to `MB_CONFIG_NO_ACCESS`:
- *          \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
+ * 1. Set @p phys_start to @p phys_first.
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ * 2. Set @p i to @p 0; then while @p i is less than @p jet_memory_blocks_n,
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04},
+ *    @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
+ *    1. Set @p mblock to the address of @p{jet_memory_blocks[i]}.
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ *    2. Set @p virt to @p{mblock->virt_addr}.
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ *    3. Call @p ALIGN_VAL() with the arguments @p{mblock->size} and
+ *       @p{PAGE_SIZE}, and store the result in @p size.
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ *    4. Call @p ALIGN_VAL() with the arguments @p phys_start and @p{PAGE_SIZE},
+ *       and store the result in @p phys.
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ *    5. If @p{(virt & (PAGE_SIZE - 1U))} is not equal to @p{0U} or @p virt is
+ *       less than
+ *       @p{(POK_PARTITION_MEMORY_BASE + POK_PARTITION_MEMORY_MAX_SIZE)}:
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01}
+ *       1. Call @p printf() with the arguments
+ *          @p{"Memory block '%%s' at 0x%%lx: virtual address should be "}
+ *          @p{"page-aligned and not below 0x%%llx\n"}, @p{mblock->name},
+ *          @p{(unsigned long)virt} and
+ *          @p{POK_PARTITION_MEMORY_BASE + POK_PARTITION_MEMORY_MAX_SIZE}.
+ *       2. Call @p pok_fatal() with the argument
+ *          @p{"Wrong memory block configuration"}.
+ *    6. If @p{(phys + size)} is greater than @p{BOARD_RAM_SIZE}:
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02}
+ *       1. Call @p pok_fatal() with the argument
+ *          @p{"Not enough memory for memory blocks"}.
+ *    7. Call @p memset() with the arguments @p{(void*)phys}, @p 0 and @p size.
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03}
+ *    8. Set @p phys_start to @p{phys + size}.
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ *    9. Set @p space_id to @p{1U}; then while @p space_id is less than or equal
+ *       to @p ja_spaces_n and @p space_id is less than @p{MAX_PID}, repeat
+ *       (after each pass: increment @p space_id):
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04},
+ *       @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
+ *       1. Set @p rights to @p{mblock->pid_to_rights[space_id]}.
+ *       2. If @p rights is equal to @p{MB_CONFIG_NO_ACCESS}:
+ *          @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_05}
  *          1. Go on with the next pass of the loop.
- *       3. Set `pml4` to `(uint64_t*)ja_spaces[space_id - 1U].cr3`.
- *          \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *       4. Set `offset` to `0U`; then while `offset` is less than `size`,
- *          repeat (after each pass: add `PAGE_SIZE` to `offset`):
- *          \llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
- *          1. Call `map_user_page()` with the arguments `pml4`,
- *             `virt + offset`, `phys + offset`,
- *             `rights == MB_CONFIG_READ_WRITE` and `FALSE`.
+ *       3. Set @p pml4 to @p{(uint64_t*)ja_spaces[space_id - 1U].cr3}.
+ *          @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ *       4. Set @p offset to @p{0U}; then while @p offset is less than @p size,
+ *          repeat (after each pass: add @p{PAGE_SIZE} to @p offset):
+ *          @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
+ *          1. Call @p map_user_page() with the arguments @p pml4,
+ *             @p{virt + offset}, @p{phys + offset},
+ *             @p{rights == MB_CONFIG_READ_WRITE} and @p{FALSE}.
  *
  * @calls
- * - `ALIGN_VAL()`
- * - `printf()`
- * - `pok_fatal()`
- * - `memset()`
- * - `map_user_page()`
+ * - ALIGN_VAL()
+ * - printf()
+ * - pok_fatal()
+ * - memset()
+ * - map_user_page()
  */
 static void memory_blocks_init(uintptr_t phys_first)
 {
@@ -703,54 +670,48 @@ static void memory_blocks_init(uintptr_t phys_first)
 }
 
 /**
- * @funcname `ja_space_layout_get`
+ * @funcname ja_space_layout_get
  *
  * @description
  * Returns the layout of a space: its kernel and user addresses and size.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space_id` | `jet_space_id` | [in] The space (not 0). |
- * | `space_layout` | `jet_space_layout_t *` | [out] Where the layout is stored. |
+ * @table
+ * @row{space_id, jet_space_id, [in] The space (not 0).}
+ * @row{space_layout, jet_space_layout_t *, [out] Where the layout is stored.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}: `ja_space_layout_get()`
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}: @p ja_space_layout_get()
  *   shall give the kernel address, the user address and the size of the code
  *   and data of a space.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *   - \srqref{SRQ_JET_PART_002}
- *   - \srqref{SRQ_JET_PART_012}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
+ *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_PART_002, SRQ_JET_PART_012}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}: `ja_space_layout_get()`
- *   shall set, at `space_layout`, `kernel_addr` to `phys_base` of
- *   `ja_spaces[space_id - 1]`, `user_addr` to `POK_PARTITION_MEMORY_BASE` and
- *   `size` to `size_normal` of `ja_spaces[space_id - 1]`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}: @p ja_space_layout_get()
+ *   shall set, at @p space_layout, @p kernel_addr to @p phys_base of
+ *   @p{ja_spaces[space_id - 1]}, @p user_addr to @p{POK_PARTITION_MEMORY_BASE}
+ *   and @p size to @p size_normal of @p{ja_spaces[space_id - 1]}.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
  *
  * @design
- * 1. Set `space_layout->kernel_addr` to
- *    `(char*)ja_spaces[space_id - 1U].phys_base`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
- * 2. Set `space_layout->user_addr` to
- *    `(char* JET_USER)POK_PARTITION_MEMORY_BASE`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
- * 3. Set `space_layout->size` to `ja_spaces[space_id - 1U].size_normal`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
+ * 1. Set @p{space_layout->kernel_addr} to
+ *    @p{(char*)ja_spaces[space_id - 1U].phys_base}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
+ * 2. Set @p{space_layout->user_addr} to
+ *    @p{(char* JET_USER)POK_PARTITION_MEMORY_BASE}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
+ * 3. Set @p{space_layout->size} to @p{ja_spaces[space_id - 1U].size_normal}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01}
  *
  * @calls
  * None.
@@ -766,50 +727,47 @@ void ja_space_layout_get(jet_space_id space_id,
 }
 
 /**
- * @funcname `ja_space_shared_data`
+ * @funcname ja_space_shared_data
  *
  * @description
  * Returns the kernel address of the data that the kernel shares with a space
  * (at the start of its memory).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space_id` | `jet_space_id` | [in] The space (not 0). |
+ * @table
+ * @row{space_id, jet_space_id, [in] The space (not 0).}
+ * @endtable
  *
  * @return The shared data.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space` | `ja_x86_64_space_t *` | The space |
+ * @table
+ * @row{space, ja_x86_64_space_t *, The space}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}: `ja_space_shared_data()`
- *   shall give the kernel address of the area that the kernel shares with a
- *   space, at the start of its memory.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_009}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}:
+ *   @p ja_space_shared_data() shall give the kernel address of the area that
+ *   the kernel shares with a space, at the start of its memory.
+ *   @traced_from{SRQ_JET_MEM_009}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}: `ja_space_shared_data()`
- *   shall return `phys_base` of `ja_spaces[space_id - 1]` as a pointer.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}:
+ *   @p ja_space_shared_data() shall return @p phys_base of
+ *   @p{ja_spaces[space_id - 1]} as a pointer.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
  *
  * @design
- * 1. Set `space` to the address of `ja_spaces[space_id - 1U]`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
- * 2. Return `(jet_kernel_shared_t* JET_KUSER)space->phys_base`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
+ * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
+ * 2. Return @p{(jet_kernel_shared_t* JET_KUSER)space->phys_base}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SHARED_DATA_01}
  *
  * @calls
  * None.
@@ -822,49 +780,45 @@ jet_kernel_shared_t* JET_KUSER ja_space_shared_data(
 }
 
 /**
- * @funcname `ja_space_get_heap`
+ * @funcname ja_space_get_heap
  *
  * @description
  * Returns the user address of a space's heap.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space_id` | `jet_space_id` | [in] The space (not 0). |
+ * @table
+ * @row{space_id, jet_space_id, [in] The space (not 0).}
+ * @endtable
  *
  * @return The heap.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space` | `ja_x86_64_space_t *` | The space |
+ * @table
+ * @row{space, ja_x86_64_space_t *, The space}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}: `ja_space_get_heap()` shall
- *   give the user address of the heap of a space.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}: @p ja_space_get_heap()
+ *   shall give the user address of the heap of a space.
+ *   @traced_from{SRQ_JET_MEM_001}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}: `ja_space_get_heap()` shall
- *   return `POK_PARTITION_MEMORY_BASE` plus `heap_end` minus `size_heap` of
- *   `ja_spaces[space_id - 1]`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}: @p ja_space_get_heap()
+ *   shall return @p{POK_PARTITION_MEMORY_BASE} plus @p heap_end minus
+ *   @p size_heap of @p{ja_spaces[space_id - 1]}.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
  *
  * @design
- * 1. Set `space` to the address of `ja_spaces[space_id - 1U]`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
- * 2. Return `(void JET_USER*)(POK_PARTITION_MEMORY_BASE + space->heap_end -`
- *    `space->size_heap)`. \llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
+ * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
+ * 2. Return @p{(void JET_USER*)(POK_PARTITION_MEMORY_BASE + space->heap_end -}
+ *    @p{space->size_heap)}. @llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_HEAP_01}
  *
  * @calls
  * None.
@@ -881,19 +835,19 @@ void JET_USER* ja_space_get_heap(jet_space_id space_id)
 static jet_space_id current_space_id = 0;
 
 /**
- * @funcname `ja_user_space_jump`
+ * @funcname ja_user_space_jump
  *
  * @description
  * Enters user space in a space: sets the kernel stack of interrupts and jumps
  * to the entry (ja_x86_64_user_jump() in cswitch.S).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `stack_kernel` | `jet_stack_t` | [in] The kernel stack of the thread. |
- * | `space_id` | `jet_space_id` | [in] The space (already switched to). |
- * | `entry_user` | `void (JET_USER *)(void)` | [in] The user entry. |
- * | `stack_user` | `jet_ustack_t` | [in] The user stack. |
+ * @table
+ * @row{stack_kernel, jet_stack_t, [in] The kernel stack of the thread.}
+ * @row{space_id, jet_space_id, [in] The space (already switched to).}
+ * @row{entry_user, void (JET_USER *)(void), [in] The user entry.}
+ * @row{stack_user, jet_ustack_t, [in] The user stack.}
+ * @endtable
  *
  * @globals
  * None.
@@ -902,33 +856,29 @@ static jet_space_id current_space_id = 0;
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}: `ja_user_space_jump()`
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}: @p ja_user_space_jump()
  *   shall enter user mode in a space at an entry point with a user stack, with
  *   the kernel stack set for the next interrupt.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_012}
- *   - \srqref{SRQ_JET_THR_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
+ *   @traced_from{SRQ_JET_MEM_012, SRQ_JET_THR_013}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}: `ja_user_space_jump()`
- *   shall call `ja_tss_set_rsp0()` once with `stack_kernel`, and then
- *   `ja_x86_64_user_jump()` with `stack_kernel`, `entry_user` and `stack_user`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}: @p ja_user_space_jump()
+ *   shall call @p ja_tss_set_rsp0() once with @p stack_kernel, and then
+ *   @p ja_x86_64_user_jump() with @p stack_kernel, @p entry_user and
+ *   @p stack_user.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
  *
  * @design
- * 1. Call `ja_tss_set_rsp0()` with the argument `stack_kernel`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
- * 2. Call `ja_x86_64_user_jump()` with the arguments `stack_kernel`,
- *    `entry_user` and `stack_user`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
+ * 1. Call @p ja_tss_set_rsp0() with the argument @p stack_kernel.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
+ * 2. Call @p ja_x86_64_user_jump() with the arguments @p stack_kernel,
+ *    @p entry_user and @p stack_user.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USER_SPACE_JUMP_01}
  *
  * @calls
- * - `ja_tss_set_rsp0()`
- * - `ja_x86_64_user_jump()`
+ * - ja_tss_set_rsp0()
+ * - ja_x86_64_user_jump()
  */
 void ja_user_space_jump(
     jet_stack_t stack_kernel,
@@ -944,7 +894,7 @@ void ja_user_space_jump(
 }
 
 /**
- * @funcname `ja_space_init`
+ * @funcname ja_space_init
  *
  * @description
  * Sets up the memory at boot: the kernel's identity mapping of RAM with large
@@ -953,202 +903,185 @@ void ja_user_space_jump(
  * kernel's table.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
- * | `ja_spaces_n` | `uint32_t` | Their number |
- * | `kernel_cr3` | `uint64_t` | The top-level table of the kernel (space 0) |
- * | `kernel_pd` | `uint64_t *` | The page directory of the kernel's identity mapping of RAM |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @row{ja_spaces_n, uint32_t, Their number}
+ * @row{kernel_cr3, uint64_t, The top-level table of the kernel (space 0)}
+ * @row{kernel_pd, uint64_t *, The page directory of the kernel's identity
+ *   mapping of RAM}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The index of a space |
- * | `offset` | `size_t` | The offset of a page in the space |
- * | `pa` | `uint64_t` | A physical address of the identity mapping |
- * | `phys_base_end` | `uintptr_t` | The end of a space at a configured address |
- * | `phys_start` | `uintptr_t` | The next free physical address |
- * | `pml4` | `uint64_t *` | The space's top-level table |
- * | `size_total` | `size_t` | The size of the space so far |
- * | `space` | `ja_x86_64_space_t *` | The space |
+ * @table
+ * @row{i, uint32_t, The index of a space}
+ * @row{offset, size_t, The offset of a page in the space}
+ * @row{pa, uint64_t, A physical address of the identity mapping}
+ * @row{phys_base_end, uintptr_t, The end of a space at a configured address}
+ * @row{phys_start, uintptr_t, The next free physical address}
+ * @row{pml4, uint64_t *, The space's top-level table}
+ * @row{size_total, size_t, The size of the space so far}
+ * @row{space, ja_x86_64_space_t *, The space}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_INIT_01}: `ja_space_init()` shall set up
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_INIT_01}: @p ja_space_init() shall set up
  *   the memory at boot: the kernel's mapping of the RAM, and for each partition
  *   a space of its own (code and data, heap, stacks) in physical memory that no
  *   other space has, then the memory blocks, and switch to the kernel's page
  *   table.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *   - \srqref{SRQ_JET_MEM_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_INIT_02}: `ja_space_init()` shall map the
- *   memory of a space with user access, and only its code and data as
+ *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_MEM_002}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_INIT_02}: @p ja_space_init() shall map
+ *   the memory of a space with user access, and only its code and data as
  *   executable.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_003}
- *   - \srqref{SRQ_JET_MEM_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}: `ja_space_init()` shall place
+ *   @traced_from{SRQ_JET_MEM_003, SRQ_JET_MEM_007}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}: @p ja_space_init() shall place
  *   the spaces from the start of the partitions' memory, and stop the kernel if
  *   a space is too large or does not fit into the RAM.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_005}
- *   - \srqref{SRQ_JET_BOOT_008}
- *   - \srqref{SRQ_JET_BSP_004}
- *   - \srqref{SRQ_JET_BSP_006}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_07}
+ *   @traced_from{SRQ_JET_BOOT_005, SRQ_JET_BOOT_008, SRQ_JET_BSP_004,
+ *     SRQ_JET_BSP_006}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_INIT_03, LLRQ_SPACE_X86_64_JA_SPACE_INIT_04,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_INIT_05, LLRQ_SPACE_X86_64_JA_SPACE_INIT_06,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_INIT_07}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}: `ja_space_init()` shall set
- *   `kernel_pd` to the result of `table_alloc()`, set its entry
- *   `TABLE_INDEX(pa, PD_SHIFT)` to `pa | PTE_P | PTE_RW | PTE_PS | PTE_G` for
- *   each `pa` from 0 below `BOARD_RAM_SIZE` in steps of `LARGE_PAGE_SIZE`, and
- *   set `kernel_cr3` to the result of `pml4_create()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02}: If `size_heap` of a space (each
- *   of the first `ja_spaces_n` elements of `ja_spaces`, in their order) is
- *   greater than 0, `ja_space_init()` shall set its `heap_end` to `size_normal`
- *   rounded up to 16 (`ALIGN_VAL()`) plus `size_heap`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}: If `size_heap` of a space is 0,
- *   `ja_space_init()` shall set its `heap_end` to `size_normal`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04}: `ja_space_init()` shall set
- *   `size_total` of a space to its `heap_end` rounded up to 16 plus
- *   `size_stack`, rounded up to `PAGE_SIZE` (`ALIGN_VAL()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05}: If `phys_base` of a space is 0,
- *   `ja_space_init()` shall set it to the next free physical address
- *   (`POK_PARTITION_MEMORY_PHYS_START` at first) rounded up to `PAGE_SIZE`, and
- *   take `phys_base` plus `size_total` as the next free physical address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06}: If `phys_base` of a space is
- *   not 0, `ja_space_init()` shall leave it as it is, and take `phys_base` plus
- *   `size_total` as the next free physical address if and only if it is greater
- *   than the next free physical address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_07}: If `size_total` of a space is
- *   greater than `POK_PARTITION_MEMORY_MAX_SIZE`, or its `phys_base` plus
- *   `size_total` is greater than `BOARD_RAM_SIZE`, `ja_space_init()` shall call
- *   `printf()` with `"Not enough memory for space %%u (0x%%zx bytes at
- *   0x%%lx)\n"`, the index of the space plus 1, its `size_total` and its
- *   `phys_base`, and then `pok_fatal()` with `"Not enough memory for
- *   partitions"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}: `ja_space_init()` shall set
- *   `cr3` of a space to the result of `pml4_create()` and call
- *   `map_user_page()` with that table, `POK_PARTITION_MEMORY_BASE` plus the
- *   offset, `phys_base` plus the offset, `TRUE` and whether the offset is less
- *   than `size_normal`, for each offset from 0 below `size_total` in steps of
- *   `PAGE_SIZE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_02}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}: After the spaces,
- *   `ja_space_init()` shall call `memory_blocks_init()` with the next free
- *   physical address, and then `cpu_write_cr3()` with `kernel_cr3`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}: @p ja_space_init() shall set
+ *   @p kernel_pd to the result of @p table_alloc(), set its entry
+ *   @p{TABLE_INDEX(pa, PD_SHIFT)} to @p{pa | PTE_P | PTE_RW | PTE_PS | PTE_G}
+ *   for each @p pa from 0 below @p{BOARD_RAM_SIZE} in steps of
+ *   @p{LARGE_PAGE_SIZE}, and set @p kernel_cr3 to the result of
+ *   @p pml4_create().
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02}: If @p size_heap of a space
+ *   (each of the first @p ja_spaces_n elements of @p ja_spaces, in their order)
+ *   is greater than 0, @p ja_space_init() shall set its @p heap_end to
+ *   @p size_normal rounded up to 16 (@p ALIGN_VAL()) plus @p size_heap.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}: If @p size_heap of a space is
+ *   0, @p ja_space_init() shall set its @p heap_end to @p size_normal.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04}: @p ja_space_init() shall set
+ *   @p size_total of a space to its @p heap_end rounded up to 16 plus
+ *   @p size_stack, rounded up to @p{PAGE_SIZE} (@p ALIGN_VAL()).
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05}: If @p phys_base of a space is
+ *   0, @p ja_space_init() shall set it to the next free physical address
+ *   (@p{POK_PARTITION_MEMORY_PHYS_START} at first) rounded up to @p{PAGE_SIZE},
+ *   and take @p phys_base plus @p size_total as the next free physical address.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06}: If @p phys_base of a space is
+ *   not 0, @p ja_space_init() shall leave it as it is, and take @p phys_base
+ *   plus @p size_total as the next free physical address if and only if it is
+ *   greater than the next free physical address.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_07}: If @p size_total of a space is
+ *   greater than @p{POK_PARTITION_MEMORY_MAX_SIZE}, or its @p phys_base plus
+ *   @p size_total is greater than @p{BOARD_RAM_SIZE}, @p ja_space_init() shall
+ *   call @p printf() with
+ *   @p{"Not enough memory for space %%u (0x%%zx bytes at 0x%%lx)\n"}, the index
+ *   of the space plus 1, its @p size_total and its @p phys_base, and then
+ *   @p pok_fatal() with @p{"Not enough memory for partitions"}.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}: @p ja_space_init() shall set
+ *   @p cr3 of a space to the result of @p pml4_create() and call
+ *   @p map_user_page() with that table, @p{POK_PARTITION_MEMORY_BASE} plus the
+ *   offset, @p phys_base plus the offset, @p{TRUE} and whether the offset is
+ *   less than @p size_normal, for each offset from 0 below @p size_total in
+ *   steps of @p{PAGE_SIZE}.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_02}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}: After the spaces,
+ *   @p ja_space_init() shall call @p memory_blocks_init() with the next free
+ *   physical address, and then @p cpu_write_cr3() with @p kernel_cr3.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
  *
  * @design
- * 1. Set `phys_start` to `POK_PARTITION_MEMORY_PHYS_START`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
- * 2. Call `table_alloc()`, and store the result in `kernel_pd`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
- * 3. Set `pa` to `0`; then while `pa` is less than `BOARD_RAM_SIZE`, repeat
- *    (after each pass: add `LARGE_PAGE_SIZE` to `pa`):
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
- *    1. Set `kernel_pd[TABLE_INDEX(pa, PD_SHIFT)]` to
- *       `pa | PTE_P | PTE_RW | PTE_PS | PTE_G`.
- * 4. Set `kernel_cr3` to `(uint64_t)pml4_create()`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
- * 5. Set `i` to `0U`; then while `i` is less than `ja_spaces_n`, repeat (after
- *    each pass: increment `i`): \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_07},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
- *    1. Set `space` to the address of `ja_spaces[i]`.
- *    2. Set `size_total` to `space->size_normal`.
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- *    3. If `space->size_heap` is greater than `0U`:
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- *       1. Set `size_total` to `ALIGN_VAL(size_total, 16) + space->size_heap`.
- *          \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02}
- *    4. Set `space->heap_end` to `size_total`.
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
- *    5. Set `size_total` to `ALIGN_VAL(size_total, 16) + space->size_stack`.
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04}
- *    6. Call `ALIGN_VAL()` with the arguments `size_total` and `PAGE_SIZE`, and
- *       store the result in `space->size_total`.
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04}
- *    7. If `space->phys_base` is equal to `0U`:
- *       \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05}
- *       1. Call `ALIGN_VAL()` with the arguments `phys_start` and `PAGE_SIZE`,
- *          and store the result in `space->phys_base`.
- *       2. Set `phys_start` to `space->phys_base + space->size_total`.
- *    8. Otherwise: \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06}
- *       1. Set `phys_base_end` to `space->phys_base + space->size_total`.
- *       2. If `phys_start` is less than `phys_base_end`:
- *          1. Set `phys_start` to `phys_base_end`.
- *    9. If `space->size_total` is greater than `POK_PARTITION_MEMORY_MAX_SIZE`
- *       or `(space->phys_base + space->size_total)` is greater than
- *       `BOARD_RAM_SIZE`: \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_07}
- *       1. Call `printf()` with the arguments
- *          `"Not enough memory for space %%u (0x%%zx bytes at 0x%%lx)\n"`,
- *          `i + 1U`, `space->size_total` and `(unsigned long)space->phys_base`.
- *       2. Call `pok_fatal()` with the argument
- *          `"Not enough memory for partitions"`.
- *    10. Call `pml4_create()`, and store the result in `pml4`.
- *        \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
- *    11. Set `offset` to `0U`; then while `offset` is less than
- *        `space->size_total`, repeat (after each pass: add `PAGE_SIZE` to
- *        `offset`): \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
- *        1. Call `map_user_page()` with the arguments `pml4`,
- *           `POK_PARTITION_MEMORY_BASE + offset`, `space->phys_base + offset`,
- *           `TRUE` and `offset < space->size_normal`.
- *    12. Set `space->cr3` to `(uint64_t)pml4`.
- *        \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
- * 6. Call `memory_blocks_init()` with the argument `phys_start`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
- * 7. Call `cpu_write_cr3()` with the argument `kernel_cr3`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
+ * 1. Set @p phys_start to @p{POK_PARTITION_MEMORY_PHYS_START}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
+ * 2. Call @p table_alloc(), and store the result in @p kernel_pd.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
+ * 3. Set @p pa to @p 0; then while @p pa is less than @p{BOARD_RAM_SIZE},
+ *    repeat (after each pass: add @p{LARGE_PAGE_SIZE} to @p pa):
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
+ *    1. Set @p{kernel_pd[TABLE_INDEX(pa, PD_SHIFT)]} to
+ *       @p{pa | PTE_P | PTE_RW | PTE_PS | PTE_G}.
+ * 4. Set @p kernel_cr3 to @p{(uint64_t)pml4_create()}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_01}
+ * 5. Set @p i to @p{0U}; then while @p i is less than @p ja_spaces_n, repeat
+ *    (after each pass: increment @p i):
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_07},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
+ *    1. Set @p space to the address of @p{ja_spaces[i]}.
+ *    2. Set @p size_total to @p{space->size_normal}.
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ *    3. If @p{space->size_heap} is greater than @p{0U}:
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ *       1. Set @p size_total to
+ *          @p{ALIGN_VAL(size_total, 16) + space->size_heap}.
+ *          @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02}
+ *    4. Set @p{space->heap_end} to @p size_total.
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_02},
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
+ *    5. Set @p size_total to @p{ALIGN_VAL(size_total, 16) + space->size_stack}.
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04}
+ *    6. Call @p ALIGN_VAL() with the arguments @p size_total and @p{PAGE_SIZE},
+ *       and store the result in @p{space->size_total}.
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_04}
+ *    7. If @p{space->phys_base} is equal to @p{0U}:
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_05}
+ *       1. Call @p ALIGN_VAL() with the arguments @p phys_start and
+ *          @p{PAGE_SIZE}, and store the result in @p{space->phys_base}.
+ *       2. Set @p phys_start to @p{space->phys_base + space->size_total}.
+ *    8. Otherwise: @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_06}
+ *       1. Set @p phys_base_end to @p{space->phys_base + space->size_total}.
+ *       2. If @p phys_start is less than @p{phys_base_end}:
+ *          1. Set @p phys_start to @p phys_base_end.
+ *    9. If @p{space->size_total} is greater than
+ *       @p{POK_PARTITION_MEMORY_MAX_SIZE} or
+ *       @p{(space->phys_base + space->size_total)} is greater than
+ *       @p{BOARD_RAM_SIZE}: @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_07}
+ *       1. Call @p printf() with the arguments
+ *          @p{"Not enough memory for space %%u (0x%%zx bytes at 0x%%lx)\n"},
+ *          @p{i + 1U}, @p{space->size_total} and
+ *          @p{(unsigned long)space->phys_base}.
+ *       2. Call @p pok_fatal() with the argument
+ *          @p{"Not enough memory for partitions"}.
+ *    10. Call @p pml4_create(), and store the result in @p pml4.
+ *        @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
+ *    11. Set @p offset to @p{0U}; then while @p offset is less than
+ *        @p{space->size_total}, repeat (after each pass: add @p{PAGE_SIZE} to
+ *        @p offset): @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
+ *        1. Call @p map_user_page() with the arguments @p pml4,
+ *           @p{POK_PARTITION_MEMORY_BASE + offset},
+ *           @p{space->phys_base + offset}, @p{TRUE} and
+ *           @p{offset < space->size_normal}.
+ *    12. Set @p{space->cr3} to @p{(uint64_t)pml4}.
+ *        @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
+ * 6. Call @p memory_blocks_init() with the argument @p phys_start.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
+ * 7. Call @p cpu_write_cr3() with the argument @p kernel_cr3.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
  *
  * @calls
- * - `table_alloc()`
- * - `pml4_create()`
- * - `ALIGN_VAL()`
- * - `printf()`
- * - `pok_fatal()`
- * - `map_user_page()`
- * - `memory_blocks_init()`
- * - `cpu_write_cr3()`
+ * - table_alloc()
+ * - pml4_create()
+ * - ALIGN_VAL()
+ * - printf()
+ * - pok_fatal()
+ * - map_user_page()
+ * - memory_blocks_init()
+ * - cpu_write_cr3()
  */
 void ja_space_init(void)
 {
@@ -1226,46 +1159,42 @@ void ja_space_init(void)
 }
 
 /**
- * @funcname `ja_ustack_init`
+ * @funcname ja_ustack_init
  *
  * @description
  * Frees every user stack of a space (partition restart).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space_id` | `jet_space_id` | [in] The space (not 0). |
+ * @table
+ * @row{space_id, jet_space_id, [in] The space (not 0).}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space` | `ja_x86_64_space_t *` | The space |
+ * @table
+ * @row{space, ja_x86_64_space_t *, The space}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_USTACK_INIT_01}: `ja_ustack_init()` shall free
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_USTACK_INIT_01}: @p ja_ustack_init() shall free
  *   all the user stacks of a space.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_018}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
+ *   @traced_from{SRQ_JET_MEM_018}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}: `ja_ustack_init()` shall set
- *   `size_stack_used` of `ja_spaces[space_id - 1]` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}: @p ja_ustack_init() shall set
+ *   @p size_stack_used of @p{ja_spaces[space_id - 1]} to 0.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
  *
  * @design
- * 1. Set `space` to the address of `ja_spaces[space_id - 1U]`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
- * 2. Set `space->size_stack_used` to `0`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
+ * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
+ * 2. Set @p{space->size_stack_used} to @p 0.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_INIT_01}
  *
  * @calls
  * None.
@@ -1280,90 +1209,81 @@ void ja_ustack_init (jet_space_id space_id)
 }
 
 /**
- * @funcname `ja_ustack_alloc`
+ * @funcname ja_ustack_alloc
  *
  * @description
  * Allocates a user stack in a space's stack area (from the top down, 16-byte
  * aligned).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space_id` | `jet_space_id` | [in] The space (not 0). |
- * | `stack_size` | `size_t` | [in] The size (from the user). |
+ * @table
+ * @row{space_id, jet_space_id, [in] The space (not 0).}
+ * @row{stack_size, size_t, [in] The size (from the user).}
+ * @endtable
  *
  * @return The head of the stack, or 0 if there is no room.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `result` | `jet_ustack_t` | The head of the stack |
- * | `size_stack_free` | `size_t` | The free stack area |
- * | `size_stack_new` | `size_t` | The stack area used after the allocation |
- * | `space` | `ja_x86_64_space_t *` | The space |
+ * @table
+ * @row{result, jet_ustack_t, The head of the stack}
+ * @row{size_stack_free, size_t, The free stack area}
+ * @row{size_stack_new, size_t, The stack area used after the allocation}
+ * @row{space, ja_x86_64_space_t *, The space}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}: If the stack area of a space
- *   has room for `stack_size` bytes rounded up to a multiple of 16,
- *   `ja_ustack_alloc()` shall take the stack from the area, from its top down,
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}: If the stack area of a space
+ *   has room for @p stack_size bytes rounded up to a multiple of 16,
+ *   @p ja_ustack_alloc() shall take the stack from the area, from its top down,
  *   and return the user address of its head.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
- * - \hlrid{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}: If the stack area of a space
- *   has no room for `stack_size` bytes, `ja_ustack_alloc()` shall return 0
+ *   @traced_from{SRQ_JET_MEM_008}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}: If the stack area of a space
+ *   has no room for @p stack_size bytes, @p ja_ustack_alloc() shall return 0
  *   without taking a stack.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}
+ *   @traced_from{SRQ_JET_MEM_008}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}: If `stack_size` is greater
- *   than the free stack size of `ja_spaces[space_id - 1]` (`size_stack` minus
- *   `size_stack_used`) rounded down to a multiple of 16, `ja_ustack_alloc()`
- *   shall return 0 and leave `size_stack_used` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
- * - \llrid{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}: If `stack_size` is not
- *   greater than the free stack size of `ja_spaces[space_id - 1]` rounded down
- *   to a multiple of 16, `ja_ustack_alloc()` shall return
- *   `POK_PARTITION_MEMORY_BASE` plus `size_total` minus `size_stack_used` of
- *   the space, and add `stack_size` rounded up to 16 (`ALIGN_VAL()`) to
- *   `size_stack_used`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}: If @p stack_size is greater
+ *   than the free stack size of @p{ja_spaces[space_id - 1]} (@p size_stack
+ *   minus @p size_stack_used) rounded down to a multiple of 16,
+ *   @p ja_ustack_alloc() shall return 0 and leave @p size_stack_used as it is.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}: If @p stack_size is not
+ *   greater than the free stack size of @p{ja_spaces[space_id - 1]} rounded
+ *   down to a multiple of 16, @p ja_ustack_alloc() shall return
+ *   @p{POK_PARTITION_MEMORY_BASE} plus @p size_total minus @p size_stack_used
+ *   of the space, and add @p stack_size rounded up to 16 (@p ALIGN_VAL()) to
+ *   @p size_stack_used.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}
  *
  * @design
- * 1. Set `space` to the address of `ja_spaces[space_id - 1U]`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01},
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
- * 2. Set `size_stack_free` to `space->size_stack - space->size_stack_used`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01},
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
- * 3. If `stack_size` is greater than `(size_stack_free & ~(size_t)15U)`:
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}
- *    1. Return `0`.
- * 4. Set `size_stack_new` to
- *    `space->size_stack_used + ALIGN_VAL(stack_size, 16)`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
- * 5. Set `result` to
- *    `POK_PARTITION_MEMORY_BASE + space->size_total - space->size_stack_used`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
- * 6. Set `space->size_stack_used` to `size_stack_new`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
- * 7. Return `result`. \llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * 2. Set @p size_stack_free to @p{space->size_stack - space->size_stack_used}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * 3. If @p stack_size is greater than @p{(size_stack_free & ~(size_t)15U)}:
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_01}
+ *    1. Return @p 0.
+ * 4. Set @p size_stack_new to
+ *    @p{space->size_stack_used + ALIGN_VAL(stack_size, 16)}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * 5. Set @p result to @p{POK_PARTITION_MEMORY_BASE + space->size_total -
+ *    space->size_stack_used}. @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * 6. Set @p{space->size_stack_used} to @p size_stack_new.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
+ * 7. Return @p result. @llrref{LLRQ_SPACE_X86_64_JA_USTACK_ALLOC_02}
  *
  * @calls
- * - `ALIGN_VAL()`
+ * - ALIGN_VAL()
  */
 jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size)
 {
@@ -1391,77 +1311,71 @@ jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size)
 }
 
 /**
- * @funcname `ja_space_switch`
+ * @funcname ja_space_switch
  *
  * @description
  * Switches to a space's page tables (0: the kernel's), if it isn't the current
  * one.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space_id` | `jet_space_id` | [in] The space. |
+ * @table
+ * @row{space_id, jet_space_id, [in] The space.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_space_id` | `jet_space_id` | The current space |
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
- * | `kernel_cr3` | `uint64_t` | The top-level table of the kernel (space 0) |
+ * @table
+ * @row{current_space_id, jet_space_id, The current space}
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @row{kernel_cr3, uint64_t, The top-level table of the kernel (space 0)}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `cr3` | `uint64_t` | The space's top-level table |
+ * @table
+ * @row{cr3, uint64_t, The space's top-level table}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}: `ja_space_switch()` shall
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}: @p ja_space_switch() shall
  *   switch the processor to the page tables of a space, or of the kernel for
  *   space 0, if it is not the current one.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *   - \srqref{SRQ_JET_SCHED_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
+ *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_SCHED_004}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}: If `space_id` is
- *   `current_space_id`, `ja_space_switch()` shall return without calling
- *   `cpu_write_cr3()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}: If `space_id` is not
- *   `current_space_id` and is not 0, `ja_space_switch()` shall call
- *   `cpu_write_cr3()` once with `cr3` of `ja_spaces[space_id - 1]` and set
- *   `current_space_id` to `space_id`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}: If `space_id` is not
- *   `current_space_id` and is 0, `ja_space_switch()` shall call
- *   `cpu_write_cr3()` once with `kernel_cr3` and set `current_space_id` to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}: If @p space_id is
+ *   @p current_space_id, @p ja_space_switch() shall return without calling
+ *   @p cpu_write_cr3().
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}: If @p space_id is not
+ *   @p current_space_id and is not 0, @p ja_space_switch() shall call
+ *   @p cpu_write_cr3() once with @p cr3 of @p{ja_spaces[space_id - 1]} and set
+ *   @p current_space_id to @p space_id.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}: If @p space_id is not
+ *   @p current_space_id and is 0, @p ja_space_switch() shall call
+ *   @p cpu_write_cr3() once with @p kernel_cr3 and set @p current_space_id
+ *   to 0.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
  *
  * @design
- * 1. If `space_id` is equal to `current_space_id`:
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
+ * 1. If @p space_id is equal to @p{current_space_id}:
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
  *    1. Return.
- * 2. Set `cr3` to `ja_spaces[space_id - 1U].cr3` if `space_id` is not equal to
- *    `0U`, otherwise `kernel_cr3`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
- * 3. Call `cpu_write_cr3()` with the argument `cr3`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
- * 4. Set `current_space_id` to `space_id`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
+ * 2. Set @p cr3 to @p{ja_spaces[space_id - 1U].cr3} if @p space_id is not equal
+ *    to @p{0U}, otherwise @p kernel_cr3.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
+ * 3. Call @p cpu_write_cr3() with the argument @p cr3.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
+ * 4. Set @p current_space_id to @p space_id.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
  *
  * @calls
- * - `cpu_write_cr3()`
+ * - cpu_write_cr3()
  */
 void ja_space_switch (jet_space_id space_id)
 {
@@ -1477,7 +1391,7 @@ void ja_space_switch (jet_space_id space_id)
 }
 
 /**
- * @funcname `ja_space_get_current`
+ * @funcname ja_space_get_current
  *
  * @description
  * Returns the current space.
@@ -1485,31 +1399,27 @@ void ja_space_switch (jet_space_id space_id)
  * @return The space (0: the kernel).
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_space_id` | `jet_space_id` | The current space |
+ * @table
+ * @row{current_space_id, jet_space_id, The current space}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}: `ja_space_get_current()`
- *   shall give the current space.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_001}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}:
+ *   @p ja_space_get_current() shall give the current space.
+ *   @traced_from{SRQ_JET_MEM_001}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}: `ja_space_get_current()`
- *   shall return `current_space_id`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}:
+ *   @p ja_space_get_current() shall return @p current_space_id.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}
  *
  * @design
- * 1. Return `current_space_id`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}
+ * 1. Return @p current_space_id.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_GET_CURRENT_01}
  *
  * @calls
  * None.
@@ -1520,7 +1430,7 @@ jet_space_id ja_space_get_current (void)
 }
 
 /**
- * @funcname `ja_alloc_fp_store`
+ * @funcname ja_alloc_fp_store
  *
  * @description
  * Allocates a zeroed FP store (16-byte aligned, for fxsave64). May be
@@ -1532,40 +1442,35 @@ jet_space_id ja_space_get_current (void)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `res` | `jet_fp_store_t *` | The FP store |
+ * @table
+ * @row{res, jet_fp_store_t *, The FP store}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}: `ja_alloc_fp_store()` shall
- *   give a floating point store of zeros from the kernel heap, aligned for the
- *   save instruction.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_013}
- *   - \srqref{SRQ_JET_MEM_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}: @p ja_alloc_fp_store()
+ *   shall give a floating point store of zeros from the kernel heap, aligned
+ *   for the save instruction.
+ *   @traced_from{SRQ_JET_THR_013, SRQ_JET_MEM_010}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}: `ja_alloc_fp_store()` shall
- *   call `ja_mem_alloc_aligned()` once with the size of `jet_fp_store_t` and
- *   16, set the bytes that it gives to 0 with `memset()`, and return their
- *   address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}: @p ja_alloc_fp_store()
+ *   shall call @p ja_mem_alloc_aligned() once with the size of
+ *   @p jet_fp_store_t and 16, set the bytes that it gives to 0 with
+ *   @p memset(), and return their address.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
  *
  * @design
- * 1. Call `ja_mem_alloc_aligned()` with the arguments `sizeof(*res)` and `16`,
- *    and store the result in `res`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
- * 2. Call `memset()` with the arguments `res`, `0` and `sizeof(*res)`.
- *    \llrref{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
- * 3. Return `res`. \llrref{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
+ * 1. Call @p ja_mem_alloc_aligned() with the arguments @p{sizeof(*res)} and
+ *    @p 16, and store the result in @p res.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
+ * 2. Call @p memset() with the arguments @p res, @p 0 and @p{sizeof(*res)}.
+ *    @llrref{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
+ * 3. Return @p res. @llrref{LLRQ_SPACE_X86_64_JA_ALLOC_FP_STORE_01}
  *
  * @calls
- * - `ja_mem_alloc_aligned()`
- * - `memset()`
+ * - ja_mem_alloc_aligned()
+ * - memset()
  */
 jet_fp_store_t* ja_alloc_fp_store(void)
 {
@@ -1577,15 +1482,15 @@ jet_fp_store_t* ja_alloc_fp_store(void)
 }
 
 /**
- * @funcname `ja_fp_save`
+ * @funcname ja_fp_save
  *
  * @description
  * Saves the FP and SSE registers (fxsave64).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp_store` | `jet_fp_store_t *` | [in] Where they are saved. |
+ * @table
+ * @row{fp_store, jet_fp_store_t *, [in] Where they are saved.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1594,23 +1499,19 @@ jet_fp_store_t* ja_alloc_fp_store(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_JA_FP_SAVE_01}: `ja_fp_save()` shall save the floating
+ * - @hlrid{HLRQ_SPACE_JA_FP_SAVE_01}: @p ja_fp_save() shall save the floating
  *   point and SSE registers into a store.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_013}
- *   - \srqref{SRQ_JET_THR_024}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_JA_FP_SAVE_01}
+ *   @traced_from{SRQ_JET_THR_013, SRQ_JET_THR_024}
+ *   @traces_to{LLRQ_SPACE_JA_FP_SAVE_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_JA_FP_SAVE_01}: `ja_fp_save()` shall execute the
- *   instruction `fxsave64` once with the store at `fp_store`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_JA_FP_SAVE_01}
+ * - @llrid{LLRQ_SPACE_JA_FP_SAVE_01}: @p ja_fp_save() shall execute the
+ *   instruction @p fxsave64 once with the store at @p fp_store.
+ *   @traced_from{HLRQ_SPACE_JA_FP_SAVE_01}
  *
  * @design
- * 1. Execute the assembly code `fxsave64 %0`. \llrref{LLRQ_SPACE_JA_FP_SAVE_01}
+ * 1. Execute the assembly code @p{fxsave64 %0}.
+ *    @llrref{LLRQ_SPACE_JA_FP_SAVE_01}
  *
  * @calls
  * None.
@@ -1621,15 +1522,15 @@ void ja_fp_save(jet_fp_store_t* fp_store)
 }
 
 /**
- * @funcname `ja_fp_restore`
+ * @funcname ja_fp_restore
  *
  * @description
  * Restores the FP and SSE registers (fxrstor64).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp_store` | `jet_fp_store_t *` | [in] Where they are restored from. |
+ * @table
+ * @row{fp_store, jet_fp_store_t *, [in] Where they are restored from.}
+ * @endtable
  *
  * @globals
  * None.
@@ -1638,23 +1539,19 @@ void ja_fp_save(jet_fp_store_t* fp_store)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_JA_FP_RESTORE_01}: `ja_fp_restore()` shall load the
+ * - @hlrid{HLRQ_SPACE_JA_FP_RESTORE_01}: @p ja_fp_restore() shall load the
  *   floating point and SSE registers from a store.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_023}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_JA_FP_RESTORE_01}
+ *   @traced_from{SRQ_JET_THR_023}
+ *   @traces_to{LLRQ_SPACE_JA_FP_RESTORE_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_JA_FP_RESTORE_01}: `ja_fp_restore()` shall execute the
- *   instruction `fxrstor64` once with the store at `fp_store`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_JA_FP_RESTORE_01}
+ * - @llrid{LLRQ_SPACE_JA_FP_RESTORE_01}: @p ja_fp_restore() shall execute the
+ *   instruction @p fxrstor64 once with the store at @p fp_store.
+ *   @traced_from{HLRQ_SPACE_JA_FP_RESTORE_01}
  *
  * @design
- * 1. Execute the assembly code `fxrstor64 %0`.
- *    \llrref{LLRQ_SPACE_JA_FP_RESTORE_01}
+ * 1. Execute the assembly code @p{fxrstor64 %0}.
+ *    @llrref{LLRQ_SPACE_JA_FP_RESTORE_01}
  *
  * @calls
  * None.
@@ -1665,7 +1562,7 @@ void ja_fp_restore(jet_fp_store_t* fp_store)
 }
 
 /**
- * @funcname `ja_fp_init`
+ * @funcname ja_fp_init
  *
  * @description
  * Initializes the FP and SSE registers: the control words at their reset
@@ -1675,38 +1572,38 @@ void ja_fp_restore(jet_fp_store_t* fp_store)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `fp_init_store` | `static jet_fp_store_t` | The initial FP state |
+ * @table
+ * @row{fp_init_store, static jet_fp_store_t, The initial FP state}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_JA_FP_INIT_01}: `ja_fp_init()` shall give the processor a
- *   clean floating point state: the control words at their reset values and all
- *   registers zero.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_THR_024}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_JA_FP_INIT_01}
+ * - @hlrid{HLRQ_SPACE_JA_FP_INIT_01}: @p ja_fp_init() shall give the processor
+ *   a clean floating point state: the control words at their reset values and
+ *   all registers zero.
+ *   @traced_from{SRQ_JET_THR_024}
+ *   @traces_to{LLRQ_SPACE_JA_FP_INIT_01}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_JA_FP_INIT_01}: `ja_fp_init()` shall set, in the static
- *   store `fp_init_store`, `data[0]` to `0x7f`, `data[1]` to `0x03`, `data[24]`
- *   to `0x80` and `data[25]` to `0x1f`, and then call `ja_fp_restore()` once
- *   with its address.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_JA_FP_INIT_01}
+ * - @llrid{LLRQ_SPACE_JA_FP_INIT_01}: @p ja_fp_init() shall set, in the static
+ *   store @p fp_init_store, @p{data[0]} to @p{0x7f}, @p{data[1]} to @p{0x03},
+ *   @p{data[24]} to @p{0x80} and @p{data[25]} to @p{0x1f}, and then call
+ *   @p ja_fp_restore() once with its address.
+ *   @traced_from{HLRQ_SPACE_JA_FP_INIT_01}
  *
  * @design
- * 1. Set `fp_init_store.data[0]` to `0x7fU`. \llrref{LLRQ_SPACE_JA_FP_INIT_01}
- * 2. Set `fp_init_store.data[1]` to `0x03U`. \llrref{LLRQ_SPACE_JA_FP_INIT_01}
- * 3. Set `fp_init_store.data[24]` to `0x80U`. \llrref{LLRQ_SPACE_JA_FP_INIT_01}
- * 4. Set `fp_init_store.data[25]` to `0x1fU`. \llrref{LLRQ_SPACE_JA_FP_INIT_01}
- * 5. Call `ja_fp_restore()` with the address of `fp_init_store`.
- *    \llrref{LLRQ_SPACE_JA_FP_INIT_01}
+ * 1. Set @p{fp_init_store.data[0]} to @p{0x7fU}.
+ *    @llrref{LLRQ_SPACE_JA_FP_INIT_01}
+ * 2. Set @p{fp_init_store.data[1]} to @p{0x03U}.
+ *    @llrref{LLRQ_SPACE_JA_FP_INIT_01}
+ * 3. Set @p{fp_init_store.data[24]} to @p{0x80U}.
+ *    @llrref{LLRQ_SPACE_JA_FP_INIT_01}
+ * 4. Set @p{fp_init_store.data[25]} to @p{0x1fU}.
+ *    @llrref{LLRQ_SPACE_JA_FP_INIT_01}
+ * 5. Call @p ja_fp_restore() with the address of @p fp_init_store.
+ *    @llrref{LLRQ_SPACE_JA_FP_INIT_01}
  *
  * @calls
- * - `ja_fp_restore()`
+ * - ja_fp_restore()
  */
 void ja_fp_init(void)
 {
@@ -1724,77 +1621,73 @@ void ja_fp_init(void)
 
 
 /**
- * @funcname `pok_virt_to_phys`
+ * @funcname pok_virt_to_phys
  *
  * @description
  * Returns the physical address of a user address of the current space (old POK
  * interface); a bad address is fatal.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `virt` | `uintptr_t` | [in] The user address. |
+ * @table
+ * @row{virt, uintptr_t, [in] The user address.}
+ * @endtable
  *
  * @return The physical address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space` | `ja_x86_64_space_t *` | The current space |
+ * @table
+ * @row{space, ja_x86_64_space_t *, The current space}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}: `pok_virt_to_phys()` shall
+ * - @hlrid{HLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}: @p pok_virt_to_phys() shall
  *   give the physical address of a user address of the current space, and stop
  *   the kernel for an address outside the space.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_011}
- *   - \srqref{SRQ_JET_MEM_020}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}
- *   - \llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}
+ *   @traced_from{SRQ_JET_MEM_011, SRQ_JET_MEM_020}
+ *   @traces_to{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01,
+ *     LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}: If `virt` is less than
- *   `POK_PARTITION_MEMORY_BASE`, or is greater than `POK_PARTITION_MEMORY_BASE`
- *   plus `size_total` of the current space (`ja_spaces[ja_space_get_current() -
- *   1]`), `pok_virt_to_phys()` shall call `printf()` with `"pok_virt_to_phys:
- *   wrong virtual address 0x%%lx\n"` and `virt`, and then `pok_fatal()` with
- *   `"wrong pointer in pok_virt_to_phys\n"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}
- * - \llrid{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}: If `virt` is not less than
- *   `POK_PARTITION_MEMORY_BASE` and is not greater than
- *   `POK_PARTITION_MEMORY_BASE` plus `size_total` of the current space,
- *   `pok_virt_to_phys()` shall return `virt` minus `POK_PARTITION_MEMORY_BASE`
- *   plus `phys_base` of the current space, without calling `pok_fatal()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}
+ * - @llrid{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}: If @p virt is less than
+ *   @p{POK_PARTITION_MEMORY_BASE}, or is greater than
+ *   @p{POK_PARTITION_MEMORY_BASE} plus @p size_total of the current space
+ *   (@p{ja_spaces[ja_space_get_current() - 1]}), @p pok_virt_to_phys() shall
+ *   call @p printf() with
+ *   @p{"pok_virt_to_phys: wrong virtual address 0x%%lx\n"} and @p virt, and
+ *   then @p pok_fatal() with @p{"wrong pointer in pok_virt_to_phys\n"}.
+ *   @traced_from{HLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}
+ * - @llrid{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}: If @p virt is not less than
+ *   @p{POK_PARTITION_MEMORY_BASE} and is not greater than
+ *   @p{POK_PARTITION_MEMORY_BASE} plus @p size_total of the current space,
+ *   @p pok_virt_to_phys() shall return @p virt minus
+ *   @p{POK_PARTITION_MEMORY_BASE} plus @p phys_base of the current space,
+ *   without calling @p pok_fatal().
+ *   @traced_from{HLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}
  *
  * @design
- * 1. Set `space` to the address of `ja_spaces[ja_space_get_current() - 1U]`.
- *    \llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01},
- *    \llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}
- * 2. If `virt` is less than `POK_PARTITION_MEMORY_BASE` or `virt` is greater
- *    than `(POK_PARTITION_MEMORY_BASE + space->size_total)`:
- *    \llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}
- *    1. Call `printf()` with the arguments
- *       `"pok_virt_to_phys: wrong virtual address 0x%%lx\n"` and
- *       `(unsigned long)virt`.
- *    2. Call `pok_fatal()` with the argument
- *       `"wrong pointer in pok_virt_to_phys\n"`.
- * 3. Return `virt - POK_PARTITION_MEMORY_BASE + space->phys_base`.
- *    \llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}
+ * 1. Set @p space to the address of @p{ja_spaces[ja_space_get_current() - 1U]}.
+ *    @llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01},
+ *    @llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}
+ * 2. If @p virt is less than @p{POK_PARTITION_MEMORY_BASE} or @p virt is
+ *    greater than @p{(POK_PARTITION_MEMORY_BASE + space->size_total)}:
+ *    @llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_01}
+ *    1. Call @p printf() with the arguments
+ *       @p{"pok_virt_to_phys: wrong virtual address 0x%%lx\n"} and
+ *       @p{(unsigned long)virt}.
+ *    2. Call @p pok_fatal() with the argument
+ *       @p{"wrong pointer in pok_virt_to_phys\n"}.
+ * 3. Return @p{virt - POK_PARTITION_MEMORY_BASE + space->phys_base}.
+ *    @llrref{LLRQ_SPACE_X86_64_POK_VIRT_TO_PHYS_02}
  *
  * @calls
- * - `ja_space_get_current()`
- * - `printf()`
- * - `pok_fatal()`
+ * - ja_space_get_current()
+ * - printf()
+ * - pok_fatal()
  */
 uintptr_t pok_virt_to_phys(uintptr_t virt)
 {
@@ -1813,76 +1706,72 @@ uintptr_t pok_virt_to_phys(uintptr_t virt)
 }
 
 /**
- * @funcname `pok_phys_to_virt`
+ * @funcname pok_phys_to_virt
  *
  * @description
  * Returns the user address of a physical address of the current space (old POK
  * interface); a bad address is fatal.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `phys` | `uintptr_t` | [in] The physical address. |
+ * @table
+ * @row{phys, uintptr_t, [in] The physical address.}
+ * @endtable
  *
  * @return The user address.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ja_spaces` | `ja_x86_64_space_t[]` | The memory spaces of the partitions |
+ * @table
+ * @row{ja_spaces, ja_x86_64_space_t[], The memory spaces of the partitions}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `space` | `ja_x86_64_space_t *` | The current space |
+ * @table
+ * @row{space, ja_x86_64_space_t *, The current space}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}: `pok_phys_to_virt()` shall
+ * - @hlrid{HLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}: @p pok_phys_to_virt() shall
  *   give the user address of a physical address of the current space, and stop
  *   the kernel for an address outside the space.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_MEM_011}
- *   - \srqref{SRQ_JET_MEM_020}
- *
- *   Traces To:
- *   - \llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}
- *   - \llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}
+ *   @traced_from{SRQ_JET_MEM_011, SRQ_JET_MEM_020}
+ *   @traces_to{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01,
+ *     LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}
  *
  * @llr
- * - \llrid{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}: If `phys` is less than
- *   `phys_base` of the current space (`ja_spaces[ja_space_get_current() - 1]`),
- *   or is not less than its `phys_base` plus `size_total`, `pok_phys_to_virt()`
- *   shall call `printf()` with `"pok_phys_to_virt: wrong physical address
- *   0x%%lx\n"` and `phys`, and then `pok_fatal()` with `"wrong pointer in
- *   pok_phys_to_virt\n"`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}
- * - \llrid{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}: If `phys` is not less than
- *   `phys_base` of the current space and is less than its `phys_base` plus
- *   `size_total`, `pok_phys_to_virt()` shall return `phys` minus `phys_base`
- *   plus `POK_PARTITION_MEMORY_BASE`, without calling `pok_fatal()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}: If @p phys is less than
+ *   @p phys_base of the current space
+ *   (@p{ja_spaces[ja_space_get_current() - 1]}), or is not less than its
+ *   @p phys_base plus @p size_total, @p pok_phys_to_virt() shall call
+ *   @p printf() with @p{"pok_phys_to_virt: wrong physical address 0x%%lx\n"}
+ *   and @p phys, and then @p pok_fatal() with
+ *   @p{"wrong pointer in pok_phys_to_virt\n"}.
+ *   @traced_from{HLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}
+ * - @llrid{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}: If @p phys is not less than
+ *   @p phys_base of the current space and is less than its @p phys_base plus
+ *   @p size_total, @p pok_phys_to_virt() shall return @p phys minus
+ *   @p phys_base plus @p{POK_PARTITION_MEMORY_BASE}, without calling
+ *   @p pok_fatal().
+ *   @traced_from{HLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}
  *
  * @design
- * 1. Set `space` to the address of `ja_spaces[ja_space_get_current() - 1U]`.
- *    \llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01},
- *    \llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}
- * 2. If `phys` is less than `space->phys_base` or `phys` is greater than or
- *    equal to `(space->phys_base + space->size_total)`:
- *    \llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}
- *    1. Call `printf()` with the arguments
- *       `"pok_phys_to_virt: wrong physical address 0x%%lx\n"` and
- *       `(unsigned long)phys`.
- *    2. Call `pok_fatal()` with the argument
- *       `"wrong pointer in pok_phys_to_virt\n"`.
- * 3. Return `phys - space->phys_base + POK_PARTITION_MEMORY_BASE`.
- *    \llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}
+ * 1. Set @p space to the address of @p{ja_spaces[ja_space_get_current() - 1U]}.
+ *    @llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01},
+ *    @llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}
+ * 2. If @p phys is less than @p{space->phys_base} or @p phys is greater than or
+ *    equal to @p{(space->phys_base + space->size_total)}:
+ *    @llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_01}
+ *    1. Call @p printf() with the arguments
+ *       @p{"pok_phys_to_virt: wrong physical address 0x%%lx\n"} and
+ *       @p{(unsigned long)phys}.
+ *    2. Call @p pok_fatal() with the argument
+ *       @p{"wrong pointer in pok_phys_to_virt\n"}.
+ * 3. Return @p{phys - space->phys_base + POK_PARTITION_MEMORY_BASE}.
+ *    @llrref{LLRQ_SPACE_X86_64_POK_PHYS_TO_VIRT_02}
  *
  * @calls
- * - `ja_space_get_current()`
- * - `printf()`
- * - `pok_fatal()`
+ * - ja_space_get_current()
+ * - printf()
+ * - pok_fatal()
  */
 uintptr_t pok_phys_to_virt(uintptr_t phys)
 {

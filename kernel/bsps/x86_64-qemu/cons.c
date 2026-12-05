@@ -64,6 +64,11 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -105,15 +110,15 @@ static s_cons_t g_cons;
 
 
 /**
- * @funcname `is_transmit_empty`
+ * @funcname is_transmit_empty
  *
  * @description
  * Tells whether a 16550 serial port can take the next byte.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `int32_t` | [in] The I/O base address of the serial port. |
+ * @table
+ * @row{port, int32_t, [in] The I/O base address of the serial port.}
+ * @endtable
  *
  * @return TRUE if the transmit holding register is empty, FALSE otherwise.
  *
@@ -124,57 +129,49 @@ static s_cons_t g_cons;
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IS_TRANSMIT_EMPTY_01}: If a 16550 serial port can take the
- *   next byte (its transmit holding register is empty), `is_transmit_empty()`
+ * - @hlrid{HLRQ_CONS_IS_TRANSMIT_EMPTY_01}: If a 16550 serial port can take the
+ *   next byte (its transmit holding register is empty), @p is_transmit_empty()
  *   shall return true.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IS_TRANSMIT_EMPTY_01}
- * - \hlrid{HLRQ_CONS_IS_TRANSMIT_EMPTY_02}: If a 16550 serial port cannot take
- *   the next byte, `is_transmit_empty()` shall return false.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IS_TRANSMIT_EMPTY_02}
+ *   @traced_from{SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_CONS_IS_TRANSMIT_EMPTY_01}
+ * - @hlrid{HLRQ_CONS_IS_TRANSMIT_EMPTY_02}: If a 16550 serial port cannot take
+ *   the next byte, @p is_transmit_empty() shall return false.
+ *   @traced_from{SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_CONS_IS_TRANSMIT_EMPTY_02}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IS_TRANSMIT_EMPTY_01}: If the bit `0x20` is set in the
- *   byte read with `inb()` from `port + 5`, `is_transmit_empty()` shall return
- *   true.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IS_TRANSMIT_EMPTY_01}
- * - \llrid{LLRQ_CONS_IS_TRANSMIT_EMPTY_02}: If the bit `0x20` is not set in the
- *   byte read with `inb()` from `port + 5`, `is_transmit_empty()` shall return
- *   false.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IS_TRANSMIT_EMPTY_02}
+ * - @llrid{LLRQ_CONS_IS_TRANSMIT_EMPTY_01}: If the bit @p{0x20} is set in the
+ *   byte read with @p inb() from @p{port + 5}, @p is_transmit_empty() shall
+ *   return true.
+ *   @traced_from{HLRQ_CONS_IS_TRANSMIT_EMPTY_01}
+ * - @llrid{LLRQ_CONS_IS_TRANSMIT_EMPTY_02}: If the bit @p{0x20} is not set in
+ *   the byte read with @p inb() from @p{port + 5}, @p is_transmit_empty() shall
+ *   return false.
+ *   @traced_from{HLRQ_CONS_IS_TRANSMIT_EMPTY_02}
  *
  * @design
- * 1. Return `(inb((uint16_t)port + 5U) & 0x20U) != 0U`.
- *    \llrref{LLRQ_CONS_IS_TRANSMIT_EMPTY_01},
- *    \llrref{LLRQ_CONS_IS_TRANSMIT_EMPTY_02}
+ * 1. Return @p{(inb((uint16_t)port + 5U) & 0x20U) != 0U}.
+ *    @llrref{LLRQ_CONS_IS_TRANSMIT_EMPTY_01},
+ *    @llrref{LLRQ_CONS_IS_TRANSMIT_EMPTY_02}
  *
  * @calls
- * - `x86_inb()`
+ * - x86_inb()
  */
 static pok_bool_t is_transmit_empty(int32_t port) {
    return (inb((uint16_t)port + 5U) & 0x20U) != 0U;
 }
 
 /**
- * @funcname `write_serial`
+ * @funcname write_serial
  *
  * @description
  * Writes one byte to a serial port, waiting until the port can take it.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `int32_t` | [in] The I/O base address of the serial port. |
- * | `a` | `char` | [in] The byte to write. |
+ * @table
+ * @row{port, int32_t, [in] The I/O base address of the serial port.}
+ * @row{a, char, [in] The byte to write.}
+ * @endtable
  *
  * @globals
  * None.
@@ -183,29 +180,25 @@ static pok_bool_t is_transmit_empty(int32_t port) {
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_WRITE_SERIAL_01}: `write_serial()` shall write a byte to a
- *   serial port, waiting until the port can take it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_WRITE_SERIAL_01}
+ * - @hlrid{HLRQ_CONS_WRITE_SERIAL_01}: @p write_serial() shall write a byte to
+ *   a serial port, waiting until the port can take it.
+ *   @traced_from{SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_CONS_WRITE_SERIAL_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_WRITE_SERIAL_01}: `write_serial()` shall call
- *   `is_transmit_empty()` with `port` until it returns true, and then write `a`
- *   to `port` once with `outb()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_WRITE_SERIAL_01}
+ * - @llrid{LLRQ_CONS_WRITE_SERIAL_01}: @p write_serial() shall call
+ *   @p is_transmit_empty() with @p port until it returns true, and then write
+ *   @p a to @p port once with @p outb().
+ *   @traced_from{HLRQ_CONS_WRITE_SERIAL_01}
  *
  * @design
- * 1. While `is_transmit_empty(port)` is false:
- *    \llrref{LLRQ_CONS_WRITE_SERIAL_01}
- * 2. Use the macro `outb(port, a)`. \llrref{LLRQ_CONS_WRITE_SERIAL_01}
+ * 1. While @p{is_transmit_empty(port)} is false:
+ *    @llrref{LLRQ_CONS_WRITE_SERIAL_01}
+ * 2. Use the macro @p{outb(port, a)}. @llrref{LLRQ_CONS_WRITE_SERIAL_01}
  *
  * @calls
- * - `is_transmit_empty()`
- * - `x86_outb()`
+ * - is_transmit_empty()
+ * - x86_outb()
  */
 static void write_serial(int32_t port, char a) {
    while (!is_transmit_empty(port)) {
@@ -216,15 +209,15 @@ static void write_serial(int32_t port, char a) {
 }
 
 /**
- * @funcname `data_to_read`
+ * @funcname data_to_read
  *
  * @description
  * Tells whether a serial port has a received byte that can be read.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `int32_t` | [in] The I/O base address of the serial port. |
+ * @table
+ * @row{port, int32_t, [in] The I/O base address of the serial port.}
+ * @endtable
  *
  * @return 1 if a byte was received without a FIFO error, 0 otherwise.
  *
@@ -232,48 +225,41 @@ static void write_serial(int32_t port, char a) {
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `flags` | `int32_t` | The line status register |
+ * @table
+ * @row{flags, int32_t, The line status register}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_DATA_TO_READ_01}: If a serial port has a byte that was
- *   received without an error, `data_to_read()` shall return 1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_02}
- * - \hlrid{HLRQ_CONS_DATA_TO_READ_02}: If a serial port has no byte, or a byte
- *   received with an error, `data_to_read()` shall return 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_DATA_TO_READ_01}
+ * - @hlrid{HLRQ_CONS_DATA_TO_READ_01}: If a serial port has a byte that was
+ *   received without an error, @p data_to_read() shall return 1.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_DATA_TO_READ_02}
+ * - @hlrid{HLRQ_CONS_DATA_TO_READ_02}: If a serial port has no byte, or a byte
+ *   received with an error, @p data_to_read() shall return 0.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_DATA_TO_READ_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_DATA_TO_READ_01}: If `COM_LSR_DATA` is not set in the byte
- *   read with `inb()` from `port + COM_LSR`, or `COM_LSR_RFE` is set in it,
- *   `data_to_read()` shall return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_02}
- * - \llrid{LLRQ_CONS_DATA_TO_READ_02}: If `COM_LSR_DATA` is set in the byte
- *   read with `inb()` from `port + COM_LSR` and `COM_LSR_RFE` is not set in it,
- *   `data_to_read()` shall return 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_DATA_TO_READ_01}
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_01}: If @p{COM_LSR_DATA} is not set in the
+ *   byte read with @p inb() from @p{port + COM_LSR}, or @p{COM_LSR_RFE} is set
+ *   in it, @p data_to_read() shall return 0.
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_02}
+ * - @llrid{LLRQ_CONS_DATA_TO_READ_02}: If @p{COM_LSR_DATA} is set in the byte
+ *   read with @p inb() from @p{port + COM_LSR} and @p{COM_LSR_RFE} is not set
+ *   in it, @p data_to_read() shall return 1.
+ *   @traced_from{HLRQ_CONS_DATA_TO_READ_01}
  *
  * @design
- * 1. Set `flags` to `inb((uint16_t)port + COM_LSR)`.
- *    \llrref{LLRQ_CONS_DATA_TO_READ_01}, \llrref{LLRQ_CONS_DATA_TO_READ_02}
- * 2. If `(flags & COM_LSR_DATA)` is equal to `0` or `((flags & COM_LSR_RFE))`
- *    is not equal to `0`: \llrref{LLRQ_CONS_DATA_TO_READ_01}
- *    1. Return `0`.
- * 3. Return `1`. \llrref{LLRQ_CONS_DATA_TO_READ_02}
+ * 1. Set @p flags to @p{inb((uint16_t)port + COM_LSR)}.
+ *    @llrref{LLRQ_CONS_DATA_TO_READ_01}, @llrref{LLRQ_CONS_DATA_TO_READ_02}
+ * 2. If @p{(flags & COM_LSR_DATA)} is equal to @p 0 or
+ *    @p{((flags & COM_LSR_RFE))} is not equal to @p 0:
+ *    @llrref{LLRQ_CONS_DATA_TO_READ_01}
+ *    1. Return @p 0.
+ * 3. Return @p 1. @llrref{LLRQ_CONS_DATA_TO_READ_02}
  *
  * @calls
- * - `x86_inb()`
+ * - x86_inb()
  */
 static int32_t data_to_read(int32_t port) //return 0 if no data to read
 {
@@ -285,15 +271,15 @@ static int32_t data_to_read(int32_t port) //return 0 if no data to read
 }
 
 /**
- * @funcname `read_serial`
+ * @funcname read_serial
  *
  * @description
  * Reads one received byte from a serial port, without waiting.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `int32_t` | [in] The I/O base address of the serial port. |
+ * @table
+ * @row{port, int32_t, [in] The I/O base address of the serial port.}
+ * @endtable
  *
  * @return The byte (0-255), or -1 if there is none or it was received with
  *         an error.
@@ -302,59 +288,50 @@ static int32_t data_to_read(int32_t port) //return 0 if no data to read
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `data` | `int32_t` | The byte read from the receive buffer |
+ * @table
+ * @row{data, int32_t, The byte read from the receive buffer}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_READ_SERIAL_01}: If a serial port has received a byte
- *   without an error, `read_serial()` shall read it, without waiting, and
+ * - @hlrid{HLRQ_CONS_READ_SERIAL_01}: If a serial port has received a byte
+ *   without an error, @p read_serial() shall read it, without waiting, and
  *   return it.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_READ_SERIAL_02}
- * - \hlrid{HLRQ_CONS_READ_SERIAL_02}: If a serial port has received no byte, or
- *   a byte with an error, `read_serial()` shall return -1.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_READ_SERIAL_01}
- *   - \llrref{LLRQ_CONS_READ_SERIAL_03}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_READ_SERIAL_02}
+ * - @hlrid{HLRQ_CONS_READ_SERIAL_02}: If a serial port has received no byte, or
+ *   a byte with an error, @p read_serial() shall return -1.
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_READ_SERIAL_01, LLRQ_CONS_READ_SERIAL_03}
  *
  * @llr
- * - \llrid{LLRQ_CONS_READ_SERIAL_01}: If `data_to_read()` returns 0 for `port`,
- *   `read_serial()` shall return -1 without reading `port`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_02}
- * - \llrid{LLRQ_CONS_READ_SERIAL_02}: If `data_to_read()` returns a value other
- *   than 0 for `port`, and `COM_LSR_RFE` is not set in the byte read with
- *   `inb()` from `port + COM_LSR` after the byte read from `port`,
- *   `read_serial()` shall return the byte read from `port`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_01}
- * - \llrid{LLRQ_CONS_READ_SERIAL_03}: If `data_to_read()` returns a value other
- *   than 0 for `port`, and `COM_LSR_RFE` is set in the byte read with `inb()`
- *   from `port + COM_LSR` after the byte read from `port`, `read_serial()`
- *   shall return -1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_READ_SERIAL_02}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_01}: If @p data_to_read() returns 0 for
+ *   @p port, @p read_serial() shall return -1 without reading @p port.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_02}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_02}: If @p data_to_read() returns a value
+ *   other than 0 for @p port, and @p{COM_LSR_RFE} is not set in the byte read
+ *   with @p inb() from @p{port + COM_LSR} after the byte read from @p port,
+ *   @p read_serial() shall return the byte read from @p port.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_01}
+ * - @llrid{LLRQ_CONS_READ_SERIAL_03}: If @p data_to_read() returns a value
+ *   other than 0 for @p port, and @p{COM_LSR_RFE} is set in the byte read with
+ *   @p inb() from @p{port + COM_LSR} after the byte read from @p port,
+ *   @p read_serial() shall return -1.
+ *   @traced_from{HLRQ_CONS_READ_SERIAL_02}
  *
  * @design
- * 1. If `data_to_read(port)` is equal to `0`: \llrref{LLRQ_CONS_READ_SERIAL_01}
- *    1. Return `-1`.
- * 2. Set `data` to `inb((uint16_t)port)`. \llrref{LLRQ_CONS_READ_SERIAL_02},
- *    \llrref{LLRQ_CONS_READ_SERIAL_03}
- * 3. If `(inb((uint16_t)port + COM_LSR) & (uint8_t)COM_LSR_RFE)` is equal to
- *    `0U`: \llrref{LLRQ_CONS_READ_SERIAL_02}
- *    1. Return `data`.
- * 4. Return `-1`. \llrref{LLRQ_CONS_READ_SERIAL_03}
+ * 1. If @p{data_to_read(port)} is equal to @p 0:
+ *    @llrref{LLRQ_CONS_READ_SERIAL_01}
+ *    1. Return @p -1.
+ * 2. Set @p data to @p{inb((uint16_t)port)}. @llrref{LLRQ_CONS_READ_SERIAL_02},
+ *    @llrref{LLRQ_CONS_READ_SERIAL_03}
+ * 3. If @p{(inb((uint16_t)port + COM_LSR) & (uint8_t)COM_LSR_RFE)} is equal to
+ *    @p{0U}: @llrref{LLRQ_CONS_READ_SERIAL_02}
+ *    1. Return @p data.
+ * 4. Return @p -1. @llrref{LLRQ_CONS_READ_SERIAL_03}
  *
  * @calls
- * - `data_to_read()`
- * - `x86_inb()`
+ * - data_to_read()
+ * - x86_inb()
  */
 static int32_t read_serial(int32_t port)
 {
@@ -371,18 +348,18 @@ static int32_t read_serial(int32_t port)
 }
 
 /**
- * @funcname `iostream_read_common`
+ * @funcname iostream_read_common
  *
  * @description
  * Reads the bytes that a serial port has received, up to length, without
  * waiting for more.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `int32_t` | [in] The I/O base address of the serial port. |
- * | `s` | `char *` | [out] Where the bytes are stored. |
- * | `length` | `size_t` | [in] The maximum number of bytes to read. |
+ * @table
+ * @row{port, int32_t, [in] The I/O base address of the serial port.}
+ * @row{s, char *, [out] Where the bytes are stored.}
+ * @row{length, size_t, [in] The maximum number of bytes to read.}
+ * @endtable
  *
  * @return The number of bytes read.
  *
@@ -390,48 +367,44 @@ static int32_t read_serial(int32_t port)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The number of bytes read so far |
- * | `data` | `int32_t` | The byte read, or -1 if there is none |
+ * @table
+ * @row{i, size_t, The number of bytes read so far}
+ * @row{data, int32_t, The byte read, or -1 if there is none}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_READ_COMMON_01}: `iostream_read_common()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_READ_COMMON_01}: @p iostream_read_common() shall
  *   read the bytes that a serial port has received, up to a length, without
  *   waiting for more.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_01}
- *   - \llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_02}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_READ_COMMON_01,
+ *     LLRQ_CONS_IOSTREAM_READ_COMMON_02}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_READ_COMMON_01}: `iostream_read_common()` shall
- *   call `read_serial()` with `port` and store each result other than -1,
- *   converted to `char`, at the next index of `s` from 0 on, until `length`
+ * - @llrid{LLRQ_CONS_IOSTREAM_READ_COMMON_01}: @p iostream_read_common() shall
+ *   call @p read_serial() with @p port and store each result other than -1,
+ *   converted to @p char, at the next index of @p s from 0 on, until @p length
  *   results are stored, and return the number of results stored.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_READ_COMMON_01}
- * - \llrid{LLRQ_CONS_IOSTREAM_READ_COMMON_02}: If `read_serial()` returns -1,
- *   `iostream_read_common()` shall return the number of results stored before,
- *   without calling `read_serial()` again.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_READ_COMMON_01}
+ *   @traced_from{HLRQ_CONS_IOSTREAM_READ_COMMON_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_READ_COMMON_02}: If @p read_serial() returns -1,
+ *   @p iostream_read_common() shall return the number of results stored before,
+ *   without calling @p read_serial() again.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_READ_COMMON_01}
  *
  * @design
- * 1. Set `i` to `0`; then while `i` is not equal to `length`, repeat (after
- *    each pass: increment `i`): \llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_01}
- *    1. Call `read_serial()` with the argument `port`, and store the result in
- *       `data`.
- *    2. If `data` is equal to `-1`: \llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_02}
+ * 1. Set @p i to @p 0; then while @p i is not equal to @p length, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_01}
+ *    1. Call @p read_serial() with the argument @p port, and store the result
+ *       in @p data.
+ *    2. If @p data is equal to @p -1:
+ *       @llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_02}
  *       1. Leave the loop.
- *    3. Set `s[i]` to `(char)data`.
- * 2. Return `i`. \llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_01},
- *    \llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_02}
+ *    3. Set @p{s[i]} to @p{(char)data}.
+ * 2. Return @p i. @llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_01},
+ *    @llrref{LLRQ_CONS_IOSTREAM_READ_COMMON_02}
  *
  * @calls
- * - `read_serial()`
+ * - read_serial()
  */
 static size_t iostream_read_common(int32_t port, char* s, size_t length)
 {
@@ -451,60 +424,56 @@ static size_t iostream_read_common(int32_t port, char* s, size_t length)
 }
 
 /**
- * @funcname `pok_cons_clear`
+ * @funcname pok_cons_clear
  *
  * @description
  * Clears the VGA text screen with the current attribute and moves the cursor
  * to the top left corner.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `g_cons` | `s_cons_t` | The cursor position and character attribute |
- * | `screen_h` | `const int32_t` | The number of rows of the screen |
- * | `screen_w` | `const int32_t` | The number of columns of the screen |
- * | `vga_base` | `char *const` | The address of the VGA text buffer |
+ * @table
+ * @row{g_cons, s_cons_t, The cursor position and character attribute}
+ * @row{screen_h, const int32_t, The number of rows of the screen}
+ * @row{screen_w, const int32_t, The number of columns of the screen}
+ * @row{vga_base, char *const, The address of the VGA text buffer}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The row being cleared |
- * | `j` | `int32_t` | The column being cleared |
- * | `ptr` | `char *` | The next byte of the text buffer |
- * | `local_curs` | `static s_cons_t` | Copy of the cursor being updated |
+ * @table
+ * @row{i, int32_t, The row being cleared}
+ * @row{j, int32_t, The column being cleared}
+ * @row{ptr, char *, The next byte of the text buffer}
+ * @row{local_curs, static s_cons_t, Copy of the cursor being updated}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_POK_CONS_CLEAR_01}: `pok_cons_clear()` shall clear the VGA
- *   text screen with the current attribute and put the cursor at the top left
- *   corner.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
+ * - @hlrid{HLRQ_CONS_POK_CONS_CLEAR_01}: @p pok_cons_clear() shall clear the
+ *   VGA text screen with the current attribute and put the cursor at the top
+ *   left corner.
+ *   @traced_from{SRQ_JET_BSP_002}
+ *   @traces_to{LLRQ_CONS_POK_CONS_CLEAR_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_POK_CONS_CLEAR_01}: `pok_cons_clear()` shall store 0 and
- *   then `g_cons.cur_attr` in the two bytes of each of the `screen_h` times
- *   `screen_w` cells from `vga_base` on, and set `row` and `col` of `g_cons` to
- *   0, leaving its `cur_attr` as it is.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_CONS_CLEAR_01}
+ * - @llrid{LLRQ_CONS_POK_CONS_CLEAR_01}: @p pok_cons_clear() shall store 0 and
+ *   then @p g_cons.cur_attr in the two bytes of each of the @p screen_h times
+ *   @p screen_w cells from @p vga_base on, and set @p row and @p col of
+ *   @p g_cons to 0, leaving its @p cur_attr as it is.
+ *   @traced_from{HLRQ_CONS_POK_CONS_CLEAR_01}
  *
  * @design
- * 1. Set `ptr` to `vga_base`. \llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
- * 2. Set `local_curs` to `g_cons`. \llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
- * 3. Set `i` to `0`; then while `i` is less than `screen_h`, repeat (after each
- *    pass: increment `i`): \llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
- *    1. Set `j` to `0`; then while `j` is less than `screen_w`, repeat (after
- *       each pass: increment `j`):
- *       1. Set `*ptr` to `0`.
- *       2. Increment `ptr`.
- *       3. Set `*ptr` to `g_cons.cur_attr`.
- *       4. Increment `ptr`.
- * 4. Set `local_curs.row` to `0`. \llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
- * 5. Set `local_curs.col` to `0`. \llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
- * 6. Set `g_cons` to `local_curs`. \llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
+ * 1. Set @p ptr to @p vga_base. @llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
+ * 2. Set @p local_curs to @p g_cons. @llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
+ * 3. Set @p i to @p 0; then while @p i is less than @p screen_h, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
+ *    1. Set @p j to @p 0; then while @p j is less than @p screen_w, repeat
+ *       (after each pass: increment @p j):
+ *       1. Set @p{*ptr} to @p 0.
+ *       2. Increment @p ptr.
+ *       3. Set @p{*ptr} to @p g_cons.cur_attr.
+ *       4. Increment @p ptr.
+ * 4. Set @p local_curs.row to @p 0. @llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
+ * 5. Set @p local_curs.col to @p 0. @llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
+ * 6. Set @p g_cons to @p local_curs. @llrref{LLRQ_CONS_POK_CONS_CLEAR_01}
  *
  * @calls
  * None.
@@ -538,7 +507,7 @@ static void pok_cons_clear (void)
 }
 
 /**
- * @funcname `pok_write_vga`
+ * @funcname pok_write_vga
  *
  * @description
  * Writes one character at the cursor of the VGA text screen and moves the
@@ -546,132 +515,113 @@ static void pok_cons_clear (void)
  * goes below the last row, the screen scrolls up by one row.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `const char` | [in] The character to write. |
+ * @table
+ * @row{c, const char, [in] The character to write.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `g_cons` | `s_cons_t` | The cursor position and character attribute |
- * | `screen_h` | `const int32_t` | The number of rows of the screen |
- * | `screen_w` | `const int32_t` | The number of columns of the screen |
- * | `vga_base` | `char *const` | The address of the VGA text buffer |
+ * @table
+ * @row{g_cons, s_cons_t, The cursor position and character attribute}
+ * @row{screen_h, const int32_t, The number of rows of the screen}
+ * @row{screen_w, const int32_t, The number of columns of the screen}
+ * @row{vga_base, char *const, The address of the VGA text buffer}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `tab_size` | `static const int32_t` | The distance between tab stops |
- * | `ptr` | `char *` | The cell of the text buffer at the cursor |
- * | `local_curs` | `static s_cons_t` | Copy of the cursor being updated |
- * | `i` | `int32_t` | The column of the last row being cleared |
- * | `row_bytes` | `const size_t` | The size of one row of the text buffer |
+ * @table
+ * @row{tab_size, static const int32_t, The distance between tab stops}
+ * @row{ptr, char *, The cell of the text buffer at the cursor}
+ * @row{local_curs, static s_cons_t, Copy of the cursor being updated}
+ * @row{i, int32_t, The column of the last row being cleared}
+ * @row{row_bytes, const size_t, The size of one row of the text buffer}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_POK_WRITE_VGA_01}: `pok_write_vga()` shall write a
+ * - @hlrid{HLRQ_CONS_POK_WRITE_VGA_01}: @p pok_write_vga() shall write a
  *   character at the cursor of the VGA text screen and move the cursor,
  *   scrolling the screen up by a line below the last row.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_002}
- *   - \srqref{SRQ_JET_CONS_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_04}
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_05}
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_06}
- * - \hlrid{HLRQ_CONS_POK_WRITE_VGA_02}: `pok_write_vga()` shall move the cursor
- *   for a carriage return, a line feed and a tab, without writing them to the
- *   screen.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_002}
- *   - \srqref{SRQ_JET_CONS_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_01}
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_02}
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_03}
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_05}
- *   - \llrref{LLRQ_CONS_POK_WRITE_VGA_06}
+ *   @traced_from{SRQ_JET_BSP_002, SRQ_JET_CONS_003}
+ *   @traces_to{LLRQ_CONS_POK_WRITE_VGA_04, LLRQ_CONS_POK_WRITE_VGA_05,
+ *     LLRQ_CONS_POK_WRITE_VGA_06}
+ * - @hlrid{HLRQ_CONS_POK_WRITE_VGA_02}: @p pok_write_vga() shall move the
+ *   cursor for a carriage return, a line feed and a tab, without writing them
+ *   to the screen.
+ *   @traced_from{SRQ_JET_BSP_002, SRQ_JET_CONS_003}
+ *   @traces_to{LLRQ_CONS_POK_WRITE_VGA_01, LLRQ_CONS_POK_WRITE_VGA_02,
+ *     LLRQ_CONS_POK_WRITE_VGA_03, LLRQ_CONS_POK_WRITE_VGA_05,
+ *     LLRQ_CONS_POK_WRITE_VGA_06}
  *
  * @llr
- * - \llrid{LLRQ_CONS_POK_WRITE_VGA_01}: If `c` is `'\r'`, `pok_write_vga()`
- *   shall set the column of the cursor (`col` of `g_cons`) to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_02}
- * - \llrid{LLRQ_CONS_POK_WRITE_VGA_02}: If `c` is `'\n'`, `pok_write_vga()`
- *   shall set the column of the cursor to 0 and increment its row (`row` of
- *   `g_cons`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_02}
- * - \llrid{LLRQ_CONS_POK_WRITE_VGA_03}: If `c` is `'\t'`, `pok_write_vga()`
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_01}: If @p c is @p{'\r'}, @p pok_write_vga()
+ *   shall set the column of the cursor (@p col of @p g_cons) to 0.
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_02}
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_02}: If @p c is @p{'\n'}, @p pok_write_vga()
+ *   shall set the column of the cursor to 0 and increment its row (@p row of
+ *   @p g_cons).
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_02}
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_03}: If @p c is @p{'\t'}, @p pok_write_vga()
  *   shall add to the column of the cursor 8 minus the column modulo 8.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_02}
- * - \llrid{LLRQ_CONS_POK_WRITE_VGA_04}: If `c` is none of `'\r'`, `'\n'` and
- *   `'\t'`, `pok_write_vga()` shall store `c` and then `cur_attr` of `g_cons`
- *   in the two bytes of the cell of the cursor (at `vga_base` plus 2 times
- *   `screen_w` times the row, plus 2 times the column), and increment the
- *   column.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_01}
- * - \llrid{LLRQ_CONS_POK_WRITE_VGA_05}: If and only if the column is then
- *   `screen_w` or more, `pok_write_vga()` shall set the column to 0 and
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_02}
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_04}: If @p c is none of @p{'\r'}, @p{'\n'}
+ *   and @p{'\t'}, @p pok_write_vga() shall store @p c and then @p cur_attr of
+ *   @p g_cons in the two bytes of the cell of the cursor (at @p vga_base plus 2
+ *   times @p screen_w times the row, plus 2 times the column), and increment
+ *   the column.
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_01}
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_05}: If and only if the column is then
+ *   @p screen_w or more, @p pok_write_vga() shall set the column to 0 and
  *   increment the row.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_01}
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_02}
- * - \llrid{LLRQ_CONS_POK_WRITE_VGA_06}: If and only if the row is then
- *   `screen_h` or more, `pok_write_vga()` shall call `memmove()` once to move
- *   the rows 1 to `screen_h` minus 1 of the screen to its start, store 0 and
- *   `cur_attr` in the two bytes of each of the `screen_w` cells of the last
- *   row, and set the row to `screen_h` minus 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_01}
- *   - \hlrref{HLRQ_CONS_POK_WRITE_VGA_02}
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_01, HLRQ_CONS_POK_WRITE_VGA_02}
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_06}: If and only if the row is then
+ *   @p screen_h or more, @p pok_write_vga() shall call @p memmove() once to
+ *   move the rows 1 to @p screen_h minus 1 of the screen to its start, store 0
+ *   and @p cur_attr in the two bytes of each of the @p screen_w cells of the
+ *   last row, and set the row to @p screen_h minus 1.
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_01, HLRQ_CONS_POK_WRITE_VGA_02}
  *
  * @design
- * 1. Set `local_curs` to `g_cons`. \llrref{LLRQ_CONS_POK_WRITE_VGA_01},
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_02}, \llrref{LLRQ_CONS_POK_WRITE_VGA_03},
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_04}, \llrref{LLRQ_CONS_POK_WRITE_VGA_05},
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_06}
- * 2. If `c` is equal to `'\r'`: \llrref{LLRQ_CONS_POK_WRITE_VGA_01}
- *    1. Set `local_curs.col` to `0`.
- * 3. If `c` is equal to `'\n'`: \llrref{LLRQ_CONS_POK_WRITE_VGA_02}
- *    1. Set `local_curs.col` to `0`.
- *    2. Increment `local_curs.row`.
- * 4. If `c` is equal to `'\t'`: \llrref{LLRQ_CONS_POK_WRITE_VGA_03}
- *    1. Add `tab_size - (local_curs.col % tab_size)` to `local_curs.col`.
- * 5. If `c` is not equal to `'\r'` and `c` is not equal to `'\n'` and `c` is
- *    not equal to `'\t'`: \llrref{LLRQ_CONS_POK_WRITE_VGA_04}
- *    1. Set `ptr` to
- *       `vga_base + (2 * screen_w * local_curs.row) + (2 * local_curs.col)`.
- *    2. Increment `local_curs.col`.
- *    3. Set `*ptr` to `c`.
- *    4. Increment `ptr`.
- *    5. Set `*ptr` to `local_curs.cur_attr`.
- * 6. If `local_curs.col` is greater than or equal to `screen_w`:
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_05}
- *    1. Set `local_curs.col` to `0`.
- *    2. Increment `local_curs.row`.
- * 7. If `local_curs.row` is greater than or equal to `screen_h`:
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_06}
- *    1. Set `row_bytes` to `(size_t) screen_w * 2U`.
- *    2. Call `memmove()` with the arguments `vga_base`, `vga_base + row_bytes`
- *       and `row_bytes * ((size_t) screen_h - 1U)`.
- *    3. Set `i` to `0`; then while `i` is less than `screen_w`, repeat (after
- *       each pass: increment `i`):
- *       1. Set `*(vga_base + (2 * screen_w * (screen_h - 1)) + (2 * i))` to
- *          `0`.
- *       2. Set `*(vga_base + (2 * screen_w * (screen_h - 1)) + (2 * i) + 1)`
- *          to `local_curs.cur_attr`.
- *    4. Set `local_curs.row` to `screen_h - 1`.
- * 8. Set `g_cons` to `local_curs`. \llrref{LLRQ_CONS_POK_WRITE_VGA_01},
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_02}, \llrref{LLRQ_CONS_POK_WRITE_VGA_03},
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_04}, \llrref{LLRQ_CONS_POK_WRITE_VGA_05},
- *    \llrref{LLRQ_CONS_POK_WRITE_VGA_06}
+ * 1. Set @p local_curs to @p g_cons. @llrref{LLRQ_CONS_POK_WRITE_VGA_01},
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_02}, @llrref{LLRQ_CONS_POK_WRITE_VGA_03},
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_04}, @llrref{LLRQ_CONS_POK_WRITE_VGA_05},
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_06}
+ * 2. If @p c is equal to @p{'\r'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_01}
+ *    1. Set @p local_curs.col to @p 0.
+ * 3. If @p c is equal to @p{'\n'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_02}
+ *    1. Set @p local_curs.col to @p 0.
+ *    2. Increment @p local_curs.row.
+ * 4. If @p c is equal to @p{'\t'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_03}
+ *    1. Add @p{tab_size - (local_curs.col % tab_size)} to @p local_curs.col.
+ * 5. If @p c is not equal to @p{'\r'} and @p c is not equal to @p{'\n'} and
+ *    @p c is not equal to @p{'\t'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_04}
+ *    1. Set @p ptr to
+ *       @p{vga_base + (2 * screen_w * local_curs.row) + (2 * local_curs.col)}.
+ *    2. Increment @p local_curs.col.
+ *    3. Set @p{*ptr} to @p c.
+ *    4. Increment @p ptr.
+ *    5. Set @p{*ptr} to @p local_curs.cur_attr.
+ * 6. If @p local_curs.col is greater than or equal to @p{screen_w}:
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_05}
+ *    1. Set @p local_curs.col to @p 0.
+ *    2. Increment @p local_curs.row.
+ * 7. If @p local_curs.row is greater than or equal to @p{screen_h}:
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_06}
+ *    1. Set @p row_bytes to @p{(size_t) screen_w * 2U}.
+ *    2. Call @p memmove() with the arguments @p vga_base,
+ *       @p{vga_base + row_bytes} and @p{row_bytes * ((size_t) screen_h - 1U)}.
+ *    3. Set @p i to @p 0; then while @p i is less than @p screen_w, repeat
+ *       (after each pass: increment @p i):
+ *       1. Set @p{*(vga_base + (2 * screen_w * (screen_h - 1)) + (2 * i))} to
+ *          @p 0.
+ *       2. Set @p{*(vga_base + (2 * screen_w * (screen_h - 1)) + (2 * i) + 1)}
+ *          to @p local_curs.cur_attr.
+ *    4. Set @p local_curs.row to @p{screen_h - 1}.
+ * 8. Set @p g_cons to @p local_curs. @llrref{LLRQ_CONS_POK_WRITE_VGA_01},
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_02}, @llrref{LLRQ_CONS_POK_WRITE_VGA_03},
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_04}, @llrref{LLRQ_CONS_POK_WRITE_VGA_05},
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_06}
  *
  * @calls
- * - `memmove()`
+ * - memmove()
  */
 static void pok_write_vga (const char c)
 {
@@ -736,18 +686,18 @@ static void pok_write_vga (const char c)
 }
 
 /**
- * @funcname `iostream_write_common`
+ * @funcname iostream_write_common
  *
  * @description
  * Writes bytes to a serial port and to the VGA screen, sending each line
  * feed as a carriage return and a line feed.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `int32_t` | [in] The I/O base address of the serial port. |
- * | `s` | `const char *` | [in] The bytes to write. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{port, int32_t, [in] The I/O base address of the serial port.}
+ * @row{s, const char *, [in] The bytes to write.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return length: every byte is written.
  *
@@ -755,64 +705,56 @@ static void pok_write_vga (const char c)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | The byte being written |
- * | `rest` | `size_t` | The number of bytes left to write |
+ * @table
+ * @row{c, char, The byte being written}
+ * @row{rest, size_t, The number of bytes left to write}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: `iostream_write_common()` shall
- *   write all the bytes to a serial port, each line feed as a carriage return
- *   and a line feed, and to the VGA screen, and return their number.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_003}
- *   - \srqref{SRQ_JET_CONS_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
- *   - \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}
- *   - \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: @p iostream_write_common()
+ *   shall write all the bytes to a serial port, each line feed as a carriage
+ *   return and a line feed, and to the VGA screen, and return their number.
+ *   @traced_from{SRQ_JET_CONS_003, SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01,
+ *     LLRQ_CONS_IOSTREAM_WRITE_COMMON_02, LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: For each of the `length` bytes
- *   of `s`, in their order, that is not `'\n'`, `iostream_write_common()` shall
- *   call `write_serial()` once with `port` and the byte.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
- * - \llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}: For each of the `length` bytes
- *   of `s`, in their order, that is `'\n'`, `iostream_write_common()` shall
- *   call `write_serial()` with `port` and `'\r'`, and then with `port` and
- *   `'\n'`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
- * - \llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}: `iostream_write_common()` shall
- *   call `pok_write_vga()` once with each of the `length` bytes of `s`, after
- *   the calls of `write_serial()` for it, and return `length`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: For each of the @p length bytes
+ *   of @p s, in their order, that is not @p{'\n'}, @p iostream_write_common()
+ *   shall call @p write_serial() once with @p port and the byte.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}: For each of the @p length bytes
+ *   of @p s, in their order, that is @p{'\n'}, @p iostream_write_common() shall
+ *   call @p write_serial() with @p port and @p{'\r'}, and then with @p port and
+ *   @p{'\n'}.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}: @p iostream_write_common()
+ *   shall call @p pok_write_vga() once with each of the @p length bytes of
+ *   @p s, after the calls of @p write_serial() for it, and return @p length.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
  *
  * @design
- * 1. Set `rest` to `length`. \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
- *    \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02},
- *    \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
- * 2. While `rest` is greater than `0U`, repeat (after each pass: decrement
- *    `rest`): \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
- *    \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02},
- *    \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
- *    1. Set `c` to `s[length - rest]`.
- *    2. If `c` is not equal to `'\n'`:
- *       \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
- *       1. Call `write_serial()` with the arguments `port` and `c`.
- *    3. Otherwise: \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}
- *       1. Call `write_serial()` with the arguments `port` and `'\r'`.
- *       2. Call `write_serial()` with the arguments `port` and `'\n'`.
- *    4. Call `pok_write_vga()` with the argument `c`.
- *       \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
- * 3. Return `length`. \llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ * 1. Set @p rest to @p length. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ * 2. While @p rest is greater than @p{0U}, repeat (after each pass: decrement
+ *    @p rest): @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ *    1. Set @p c to @p{s[length - rest]}.
+ *    2. If @p c is not equal to @p{'\n'}:
+ *       @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
+ *       1. Call @p write_serial() with the arguments @p port and @p c.
+ *    3. Otherwise: @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}
+ *       1. Call @p write_serial() with the arguments @p port and @p{'\r'}.
+ *       2. Call @p write_serial() with the arguments @p port and @p{'\n'}.
+ *    4. Call @p pok_write_vga() with the argument @p c.
+ *       @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ * 3. Return @p length. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
  *
  * @calls
- * - `write_serial()`
- * - `pok_write_vga()`
+ * - write_serial()
+ * - pok_write_vga()
  */
 static size_t iostream_write_common (int32_t port, const char *s, size_t length)
 {
@@ -836,67 +778,62 @@ static size_t iostream_write_common (int32_t port, const char *s, size_t length)
 }
 
 /**
- * @funcname `iostream_init_common`
+ * @funcname iostream_init_common
  *
  * @description
  * Initializes the VGA screen and a serial port: 38400 baud, 8 data bits, no
  * parity, one stop bit, FIFOs enabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `port` | `int32_t` | [in] The I/O base address of the serial port. |
+ * @table
+ * @row{port, int32_t, [in] The I/O base address of the serial port.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `g_cons` | `s_cons_t` | The cursor position and character attribute |
+ * @table
+ * @row{g_cons, s_cons_t, The cursor position and character attribute}
+ * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_INIT_COMMON_01}: `iostream_init_common()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_INIT_COMMON_01}: @p iostream_init_common() shall
  *   clear the VGA screen and set up a serial port at 38400 baud, 8 data bits,
  *   no parity, one stop bit, with its FIFOs and no interrupts.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BSP_002}
- *   - \srqref{SRQ_JET_BOOT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ *   @traced_from{SRQ_JET_BSP_002, SRQ_JET_BOOT_003}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}: `iostream_init_common()` shall
- *   call `pok_cons_clear()` once, set `g_cons.cur_attr` to `0x07`, and then
- *   write with `outb()`, in this order, `0x00` to `port + 1`, `0x80` to `port +
- *   3`, `0x03` to `port`, `0x00` to `port + 1`, `0x03` to `port + 3`, `0xC7` to
- *   `port + 2` and `0x0B` to `port + 4`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}: @p iostream_init_common() shall
+ *   call @p pok_cons_clear() once, set @p g_cons.cur_attr to @p{0x07}, and then
+ *   write with @p outb(), in this order, @p{0x00} to @p{port + 1}, @p{0x80} to
+ *   @p{port + 3}, @p{0x03} to @p port, @p{0x00} to @p{port + 1}, @p{0x03} to
+ *   @p{port + 3}, @p{0xC7} to @p{port + 2} and @p{0x0B} to @p{port + 4}.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_INIT_COMMON_01}
  *
  * @design
- * 1. Call `pok_cons_clear()`. \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 2. Set `g_cons.cur_attr` to `(char) 0x07U`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 3. Use the macro `outb((uint16_t)port + 1U, 0x00)`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 4. Use the macro `outb((uint16_t)port + 3U, 0x80)`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 5. Use the macro `outb((uint16_t)port, 0x03)`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 6. Use the macro `outb((uint16_t)port + 1U, 0x00)`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 7. Use the macro `outb((uint16_t)port + 3U, 0x03)`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 8. Use the macro `outb((uint16_t)port + 2U, 0xC7)`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
- * 9. Use the macro `outb((uint16_t)port + 4U, 0x0B)`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 1. Call @p pok_cons_clear(). @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 2. Set @p g_cons.cur_attr to @p{(char) 0x07U}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 3. Use the macro @p{outb((uint16_t)port + 1U, 0x00)}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 4. Use the macro @p{outb((uint16_t)port + 3U, 0x80)}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 5. Use the macro @p{outb((uint16_t)port, 0x03)}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 6. Use the macro @p{outb((uint16_t)port + 1U, 0x00)}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 7. Use the macro @p{outb((uint16_t)port + 3U, 0x03)}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 8. Use the macro @p{outb((uint16_t)port + 2U, 0xC7)}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
+ * 9. Use the macro @p{outb((uint16_t)port + 4U, 0x0B)}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_COMMON_01}
  *
  * @calls
- * - `pok_cons_clear()`
- * - `x86_outb()`
+ * - pok_cons_clear()
+ * - x86_outb()
  */
 static void iostream_init_common (int32_t port)
 {
@@ -915,16 +852,16 @@ static void iostream_init_common (int32_t port)
 }
 
 /**
- * @funcname `iostream_read_main`
+ * @funcname iostream_read_main
  *
  * @description
  * The read operation of the main stream: reads from the first serial port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] Where the bytes are stored. |
- * | `length` | `size_t` | [in] The maximum number of bytes to read. |
+ * @table
+ * @row{s, char *, [out] Where the bytes are stored.}
+ * @row{length, size_t, [in] The maximum number of bytes to read.}
+ * @endtable
  *
  * @return The number of bytes read.
  *
@@ -935,43 +872,40 @@ static void iostream_init_common (int32_t port)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_READ_MAIN_01}: `iostream_read_main()` shall read
+ * - @hlrid{HLRQ_CONS_IOSTREAM_READ_MAIN_01}: @p iostream_read_main() shall read
  *   the main console from the first serial port.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_READ_MAIN_01}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_READ_MAIN_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_READ_MAIN_01}: `iostream_read_main()` shall
- *   return the result of `iostream_read_common()` for `COM0`, `s` and `length`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_READ_MAIN_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_READ_MAIN_01}: @p iostream_read_main() shall
+ *   return the result of @p iostream_read_common() for @p{COM0}, @p s and
+ *   @p length.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_READ_MAIN_01}
  *
  * @design
- * 1. Call `iostream_read_common()` with the arguments `COM0`, `s` and `length`,
- *    and return its result. \llrref{LLRQ_CONS_IOSTREAM_READ_MAIN_01}
+ * 1. Call @p iostream_read_common() with the arguments @p{COM0}, @p s and
+ *    @p length, and return its result. @llrref{LLRQ_CONS_IOSTREAM_READ_MAIN_01}
  *
  * @calls
- * - `iostream_read_common()`
+ * - iostream_read_common()
  */
 static size_t iostream_read_main(char* s, size_t length)
 {
     return iostream_read_common(COM0, s, length);
 }
 /**
- * @funcname `iostream_write_main`
+ * @funcname iostream_write_main
  *
  * @description
  * The write operation of the main stream: writes to the first serial port
  * and the VGA screen.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The bytes to write. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char *, [in] The bytes to write.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return length.
  *
@@ -982,35 +916,31 @@ static size_t iostream_read_main(char* s, size_t length)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_WRITE_MAIN_01}: `iostream_write_main()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_MAIN_01}: @p iostream_write_main() shall
  *   write the main console to the first serial port and the VGA screen.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_005}
- *   - \srqref{SRQ_JET_CONS_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_WRITE_MAIN_01}
+ *   @traced_from{SRQ_JET_CONS_005, SRQ_JET_CONS_003}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_MAIN_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_WRITE_MAIN_01}: `iostream_write_main()` shall
- *   return the result of `iostream_write_common()` for `COM0`, `s` and
- *   `length`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_WRITE_MAIN_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_MAIN_01}: @p iostream_write_main() shall
+ *   return the result of @p iostream_write_common() for @p{COM0}, @p s and
+ *   @p length.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_MAIN_01}
  *
  * @design
- * 1. Call `iostream_write_common()` with the arguments `COM0`, `s` and
- *    `length`, and return its result. \llrref{LLRQ_CONS_IOSTREAM_WRITE_MAIN_01}
+ * 1. Call @p iostream_write_common() with the arguments @p{COM0}, @p s and
+ *    @p length, and return its result.
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_MAIN_01}
  *
  * @calls
- * - `iostream_write_common()`
+ * - iostream_write_common()
  */
 static size_t iostream_write_main(const char* s, size_t length)
 {
    return iostream_write_common(COM0, s, length);
 }
 /**
- * @funcname `iostream_init_main`
+ * @funcname iostream_init_main
  *
  * @description
  * The init operation of the main stream: initializes the screen and the
@@ -1023,26 +953,22 @@ static size_t iostream_write_main(const char* s, size_t length)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_INIT_MAIN_01}: `iostream_init_main()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_INIT_MAIN_01}: @p iostream_init_main() shall
  *   initialize the screen and the first serial port for the main console.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_INIT_MAIN_01}
+ *   @traced_from{SRQ_JET_BOOT_003}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_INIT_MAIN_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_INIT_MAIN_01}: `iostream_init_main()` shall call
- *   `iostream_init_common()` once with `COM0`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_INIT_MAIN_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_INIT_MAIN_01}: @p iostream_init_main() shall call
+ *   @p iostream_init_common() once with @p{COM0}.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_INIT_MAIN_01}
  *
  * @design
- * 1. Call `iostream_init_common()` with the argument `COM0`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_MAIN_01}
+ * 1. Call @p iostream_init_common() with the argument @p{COM0}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_MAIN_01}
  *
  * @calls
- * - `iostream_init_common()`
+ * - iostream_init_common()
  */
 static void iostream_init_main(void)
 {
@@ -1058,17 +984,17 @@ static jet_iostream_t x86_stream_main =
 
 
 /**
- * @funcname `iostream_read_debug`
+ * @funcname iostream_read_debug
  *
  * @description
  * The read operation of the debug stream (the GDB server): reads from the
  * second serial port.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] Where the bytes are stored. |
- * | `length` | `size_t` | [in] The maximum number of bytes to read. |
+ * @table
+ * @row{s, char *, [out] Where the bytes are stored.}
+ * @row{length, size_t, [in] The maximum number of bytes to read.}
+ * @endtable
  *
  * @return The number of bytes read.
  *
@@ -1079,33 +1005,31 @@ static jet_iostream_t x86_stream_main =
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_READ_DEBUG_01}: `iostream_read_debug()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_READ_DEBUG_01}: @p iostream_read_debug() shall
  *   read the debug console from the second serial port.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_004}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_READ_DEBUG_01}
+ *   @traced_from{SRQ_JET_CONS_004}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_READ_DEBUG_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_READ_DEBUG_01}: `iostream_read_debug()` shall
- *   return the result of `iostream_read_common()` for `COM1`, `s` and `length`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_READ_DEBUG_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_READ_DEBUG_01}: @p iostream_read_debug() shall
+ *   return the result of @p iostream_read_common() for @p{COM1}, @p s and
+ *   @p length.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_READ_DEBUG_01}
  *
  * @design
- * 1. Call `iostream_read_common()` with the arguments `COM1`, `s` and `length`,
- *    and return its result. \llrref{LLRQ_CONS_IOSTREAM_READ_DEBUG_01}
+ * 1. Call @p iostream_read_common() with the arguments @p{COM1}, @p s and
+ *    @p length, and return its result.
+ *    @llrref{LLRQ_CONS_IOSTREAM_READ_DEBUG_01}
  *
  * @calls
- * - `iostream_read_common()`
+ * - iostream_read_common()
  */
 static size_t iostream_read_debug(char* s, size_t length)
 {
     return iostream_read_common(COM1, s, length);
 }
 /**
- * @funcname `iostream_write_debug`
+ * @funcname iostream_write_debug
  *
  * @description
  * The write operation of the debug stream (the GDB server): writes the bytes
@@ -1113,10 +1037,10 @@ static size_t iostream_read_debug(char* s, size_t length)
  * so, and not on the screen.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `const char *` | [in] The bytes to write. |
- * | `length` | `size_t` | [in] The number of bytes. |
+ * @table
+ * @row{s, const char *, [in] The bytes to write.}
+ * @row{length, size_t, [in] The number of bytes.}
+ * @endtable
  *
  * @return length.
  *
@@ -1124,35 +1048,31 @@ static size_t iostream_read_debug(char* s, size_t length)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `size_t` | The index of the byte being written |
+ * @table
+ * @row{i, size_t, The index of the byte being written}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}: `iostream_write_debug()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}: @p iostream_write_debug() shall
  *   write the bytes of the debug console to the second serial port unchanged,
  *   and not to the screen, and return their number.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_CONS_007}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
+ *   @traced_from{SRQ_JET_CONS_007}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}: `iostream_write_debug()` shall
- *   call `write_serial()` with `COM1` and each of the `length` bytes of `s`, in
- *   their order, and return `length`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}: @p iostream_write_debug() shall
+ *   call @p write_serial() with @p{COM1} and each of the @p length bytes of
+ *   @p s, in their order, and return @p length.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `length`, repeat (after each
- *    pass: increment `i`): \llrref{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
- *    1. Call `write_serial()` with the arguments `COM1` and `s[i]`.
- * 2. Return `length`. \llrref{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p length, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
+ *    1. Call @p write_serial() with the arguments @p{COM1} and @p{s[i]}.
+ * 2. Return @p length. @llrref{LLRQ_CONS_IOSTREAM_WRITE_DEBUG_01}
  *
  * @calls
- * - `write_serial()`
+ * - write_serial()
  */
 static size_t iostream_write_debug(const char* s, size_t length)
 {
@@ -1163,7 +1083,7 @@ static size_t iostream_write_debug(const char* s, size_t length)
    return length;
 }
 /**
- * @funcname `iostream_init_debug`
+ * @funcname iostream_init_debug
  *
  * @description
  * The init operation of the debug stream: initializes the screen and the
@@ -1176,26 +1096,22 @@ static size_t iostream_write_debug(const char* s, size_t length)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_CONS_IOSTREAM_INIT_DEBUG_01}: `iostream_init_debug()` shall
+ * - @hlrid{HLRQ_CONS_IOSTREAM_INIT_DEBUG_01}: @p iostream_init_debug() shall
  *   initialize the screen and the second serial port for the debug console.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_BOOT_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_CONS_IOSTREAM_INIT_DEBUG_01}
+ *   @traced_from{SRQ_JET_BOOT_003}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_INIT_DEBUG_01}
  *
  * @llr
- * - \llrid{LLRQ_CONS_IOSTREAM_INIT_DEBUG_01}: `iostream_init_debug()` shall
- *   call `iostream_init_common()` once with `COM1`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_CONS_IOSTREAM_INIT_DEBUG_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_INIT_DEBUG_01}: @p iostream_init_debug() shall
+ *   call @p iostream_init_common() once with @p{COM1}.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_INIT_DEBUG_01}
  *
  * @design
- * 1. Call `iostream_init_common()` with the argument `COM1`.
- *    \llrref{LLRQ_CONS_IOSTREAM_INIT_DEBUG_01}
+ * 1. Call @p iostream_init_common() with the argument @p{COM1}.
+ *    @llrref{LLRQ_CONS_IOSTREAM_INIT_DEBUG_01}
  *
  * @calls
- * - `iostream_init_common()`
+ * - iostream_init_common()
  */
 static void iostream_init_debug(void)
 {

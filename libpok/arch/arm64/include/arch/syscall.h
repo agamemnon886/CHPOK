@@ -32,6 +32,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t), pok_syscall_id_e (was pok_syscall_id_t).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBPOK_ARM64_SYSCALL_H
@@ -59,10 +63,10 @@ typedef struct
 } pok_syscall_args_t;
 
 /* As on x86, all syscalls go through a single function. */
-/** \cond */
+/** @prototypes */
 pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
     pok_syscall_args_t* args);
-/** \endcond */
+/** @endprototypes */
 
 /* Documented with its x86_64 definition. */
 #define lja_syscall0(sid) \

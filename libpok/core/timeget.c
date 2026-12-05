@@ -21,6 +21,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the design of pok_time_get() is
  * None.: it is compiled only with POK_NEEDS_FUNCTION_TIME_GET, which no
  * configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -39,15 +44,15 @@
 #include <core/time.h>
 
 /**
- * @funcname `pok_time_get`
+ * @funcname pok_time_get
  *
  * @description
  * Stores the current time (old POK interface).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ms` | `pok_time_t *` | [out] Where the time is stored. |
+ * @table
+ * @row{ms, pok_time_t *, [out] Where the time is stored.}
+ * @endtable
  *
  * @return The result of pok_time_gettick().
  *
@@ -65,7 +70,7 @@
  * None.
  *
  * @calls
- * - `pok_time_gettick()`
+ * - pok_time_gettick()
  */
 pok_ret_e pok_time_get (pok_time_t* ms)
 {

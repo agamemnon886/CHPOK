@@ -27,6 +27,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_NET_ETHER_H
@@ -35,7 +41,7 @@
 #include <types.h>
 
 /**
- * @macroname `ETH_ALEN`
+ * @macroname ETH_ALEN
  *
  * @description
  * The size of a MAC address.
@@ -43,7 +49,7 @@
 #define ETH_ALEN 6
 
 /**
- * @macroname `ETH_DATA_LENGTH`
+ * @macroname ETH_DATA_LENGTH
  *
  * @description
  * The maximum size of the payload of a frame (the MTU).
@@ -51,7 +57,7 @@
 #define ETH_DATA_LENGTH 1500
 
 /**
- * @typename `ethertype_e`
+ * @typename ethertype_e
  *
  * @description
  * The type of the payload of an Ethernet frame.
@@ -62,7 +68,7 @@ typedef enum {
 } ethertype_e;
 
 /**
- * @typename `ether_hdr_t`
+ * @typename ether_hdr_t
  *
  * @description
  * An Ethernet header, followed by the payload.
@@ -88,7 +94,7 @@ static inline int32_t ether_is_multicast(const uint8_t addr[ETH_ALEN])
 }
 
 /**
- * @macroname `MAC_HEADER_SIZE`
+ * @macroname MAC_HEADER_SIZE
  *
  * @description
  * The size of an Ethernet header, in bytes.
@@ -96,7 +102,7 @@ static inline int32_t ether_is_multicast(const uint8_t addr[ETH_ALEN])
 #define MAC_HEADER_SIZE 14U
 
 /**
- * @typename `mac_packet_t`
+ * @typename mac_packet_t
  *
  * @description
  * An Ethernet frame: its header and its payload.
@@ -111,7 +117,7 @@ typedef struct {
 } __attribute__((packed)) mac_packet_t;
 
 /**
- * @typename `arp_packet_t`
+ * @typename arp_packet_t
  *
  * @description
  * An ARP packet for IPv4 over Ethernet.
@@ -129,7 +135,7 @@ typedef struct {
 } __attribute__((packed)) arp_packet_t;
 
 /**
- * @typename `arp_answer_t`
+ * @typename arp_answer_t
  *
  * @description
  * An ARP reply in an Ethernet frame (the buffer of the ARP component).

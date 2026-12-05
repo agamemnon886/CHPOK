@@ -44,6 +44,13 @@
 # Modified by Kirill Brazhnikov, 2026-11-19: Doxygen fails on any warning
 # (WARN_AS_ERROR); the invisible marks by which make docs counted the types
 # and the macros (\jetostype, \jetosmacro) are removed.
+#
+# Modified by Kirill Brazhnikov, 2026-12-05: shorthand commands for the
+# headers: @p{code} (code font), @table, @row{name, type, description} and
+# @endtable (the tables of the parameters and the variables, as HTML tables
+# whose rows may go on over several lines), @traced_from{...} and
+# @traces_to{...} (the trace lists of a requirement, with their labels);
+# the items of the Call Graph are in typewriter without backticks.
 
 STRIP_FROM_PATH        = .
 TAB_SIZE               = 8
@@ -92,6 +99,62 @@ ALIASES                = "funcname=\par Name:^^" \
                              {\hyperlink}{\1}{jetosllr}^^ \
                              {\endlatexonly`\1`\latexonly}\endlatexonly"
 
+# The commands with which the headers are written (README.md,
+# "Commands"), each with @ (Doxygen accepts @ as well as \: @hlrid,
+# @llrref, ...). The long forms above are still accepted.
+# - @p{code}: code in code font, as a code span (Doxygen's own \p takes
+#   one word, links only a call f() and takes a colon after a name into
+#   the word). An alias with one argument takes the whole text, commas
+#   included.
+# - @table, @row{name, type, description}, ..., @endtable: a table of the
+#   names, types and descriptions of the parameters or the variables, as
+#   an HTML table, which Doxygen writes as it writes a Markdown table (the
+#   header cells have the class of Markdown's, jetosth). The name and the
+#   type are in code font; the description is everything after the second
+#   comma and may go on over several lines up to the closing brace. Doxygen
+#   splits it at its commas, which row{k} puts back (up to 9); a comma in
+#   the type is written \,. A cell or a row ends at the next <tr> or at
+#   </table>.
+# - @params_macro, @row{name, @d{description}}, ..., @endtable: the field
+#   Parameters: of a macro header (as params) and its table, the same with
+#   two columns, Name and Description. The description is always in @d{...}
+#   (which gives back its text): Doxygen keeps the commas inside the braces
+#   of a command in one argument, so the row has two arguments (row{2}).
+# - @traced_from{ID, ...} and @traces_to{ID, ...}: the label Traced From:
+#   (on a line of its own) or Traces To: of a requirement, and the list of
+#   its parents or of its LLRs (\jetosreqlist, in EXTRA_PACKAGES). The
+#   separator of their argument is ";", so that the whole list, which may
+#   go on over several lines, is one argument.
+ALIASES += "p{1}=`\1`"
+ALIASES += "table=<table class=\"markdownTable\"> \
+    <tr class=\"markdownTableHead\">\jetosth{Name}\jetosth{Type} \
+    \jetosth{Description}</tr>"
+ALIASES += "jetosth{1}=<th class=\"markdownTableHeadNone\">\1</th>"
+ALIASES += "row{3}=<tr><td>`\1`<td>`\2`<td>\3"
+ALIASES += "row{4}=<tr><td>`\1`<td>`\2`<td>\3,\4"
+ALIASES += "row{5}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5"
+ALIASES += "row{6}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5,\6"
+ALIASES += "row{7}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5,\6,\7"
+ALIASES += "row{8}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5,\6,\7,\8"
+ALIASES += "row{9}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5,\6,\7,\8,\9"
+ALIASES += "row{10}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5,\6,\7,\8,\9,\10"
+ALIASES += "row{11}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5,\6,\7,\8,\9,\10,\11"
+ALIASES += "row{12}=<tr><td>`\1`<td>`\2`<td>\3,\4,\5,\6,\7,\8,\9,\10,\11,\12"
+ALIASES += "params_macro=\tablespace\par Parameters:^^^^<table \
+    class=\"markdownTable\"><tr class=\"markdownTableHead\"> \
+    \jetosth{Name}\jetosth{Description}</tr>"
+ALIASES += "row{2}=<tr><td>`\1`<td>\2"
+ALIASES += "d{1}=\1"
+# /** @prototypes */ ... /** @endprototypes */ around the function
+# declarations of a header (\cond and \endcond: Doxygen doesn't see them).
+ALIASES += "prototypes=\cond"
+ALIASES += "endprototypes=\endcond"
+ALIASES += "endtable=</table>"
+ALIASES += "traced_from{1;}=<br>Traced From:\latexonly \
+    \jetosreqlist{\1}\endlatexonly"
+ALIASES += "traces_to{1;}=\latexonly\par Traces To: \
+    \jetosreqlist{\1}\endlatexonly"
+
 # Only documented functions and types (and the files that hold them) are
 # shown; a member of a type without a comment is left out.
 EXTRACT_ALL            = NO
@@ -128,8 +191,8 @@ WARN_NO_PARAMDOC       = NO
 
 # The input of a document (INPUT, set by each document) is its directory,
 # of which Doxygen reads the C files and the headers. The function
-# declarations of a header are hidden from Doxygen (/** \cond */ ... /**
-# \endcond */): it would document each function again in the header's
+# declarations of a header are hidden from Doxygen (/** @prototypes */ ...
+# /** @endprototypes */): it would document each function again in the header's
 # section, and would merge the documentation of a function defined in more
 # than one file (one for each architecture) into each definition.
 FILE_PATTERNS          = *.c *.h
@@ -427,8 +490,11 @@ EXTRA_PACKAGES += "{enumitem}\SetEnumitemKey{jetos}{wide=0pt, \
     \setlist[DoxyEnumerate,12]{jetos,label=\jetospre{12}\arabic*.}"
 # The bulleted lists (the High and Low Level Requirements, the Calls) are
 # ragged right, so that a code span that doesn't fit on a line goes to the
-# next one instead of sticking out of the margin.
-EXTRA_PACKAGES += "{enumitem}\setlist[DoxyItemize]{before=\raggedright}"
+# next one instead of sticking out of the margin. The items of the list of
+# the Call Graph are in typewriter (\jetoscallitems, with the fields
+# below), so the names of the functions need no backticks.
+EXTRA_PACKAGES += "{enumitem}\setlist[DoxyItemize]{before=\raggedright \
+    \jetoscallitems}"
 # The colors of the requirement identifiers (\hlrid, \llrid, \srqref,
 # \hlrref, \llrref): SRQ dark red, HLR dark green, LLR magenta.
 # \jetossrqref links an SRQ to its place in its book, JetOS_SRQs.pdf or
@@ -449,6 +515,27 @@ EXTRA_PACKAGES += "{xparse}\ExplSyntaxOn \
 # comma after the link follows it directly.
 EXTRA_PACKAGES += "{xcolor}\newcommand{\jetosreqlink}[4]{#1{#2}{ \
     \textcolor{#3}{\bfseries\ignorespaces #4\unskip}}}"
+# \jetosreqlist{ID, ...} (the aliases traced_from and traces_to): the
+# bulleted list of the identifiers, each written as \srqref, \hlrref or
+# \llrref writes it, by its prefix (SRQ_, HLRQ_, else an LLR). The spaces
+# and line breaks around the identifiers are left out.
+EXTRA_PACKAGES += "{xparse}\ExplSyntaxOn \
+    \tl_new:N \l__jetos_req_tl \
+    \cs_new_protected:Npn \__jetos_req:nnn #1 #2 #3 \
+      { \jetosreqlink {#1} {#2} {#3} { {\ttfamily \tl_to_str:n {#2}} } } \
+    \cs_generate_variant:Nn \__jetos_req:nnn { nVn } \
+    \cs_new_protected:Npn \__jetos_req:n #1 { \
+      \tl_set:Nx \l__jetos_req_tl { \tl_trim_spaces:n {#1} } \
+      \str_if_eq:eeTF { \str_range:Nnn \l__jetos_req_tl {1} {4} } { SRQ_ } \
+        { \__jetos_req:nVn {\jetossrqref} \l__jetos_req_tl {jetossrq} } { \
+        \str_if_eq:eeTF { \str_range:Nnn \l__jetos_req_tl {1} {5} } \
+          { HLRQ_ } \
+          { \__jetos_req:nVn {\hyperlink} \l__jetos_req_tl {jetoshlr} } \
+          { \__jetos_req:nVn {\hyperlink} \l__jetos_req_tl {jetosllr} } } } \
+    \NewDocumentCommand \jetosreqlist { m } { \begin{DoxyItemize} \
+      \clist_map_inline:nn {#1} { \item \__jetos_req:n {##1} } \
+      \end{DoxyItemize} } \
+    \ExplSyntaxOff"
 # The chapters, arranged in LaTeX (Doxygen writes "Topic Index", "Topic
 # Documentation" with a section per group, and "File Documentation"; the
 # header files have no @file, so only the C files are in it):
@@ -555,13 +642,20 @@ EXTRA_PACKAGES += "{needspace}\makeatletter \
 # table has no space after it, \LTpost, and \LTpre is the \parskip that
 # the heading takes back).
 # The Name: paragraph isn't shown (the name is the title of the section).
+# After the heading Call Graph:, until the next heading or section, each
+# item of a bulleted list starts in typewriter (\jetoscallitems, run by
+# the lists, and \jetos@callfont), unless it starts with a group: an item
+# written with a code span (`p->f()` (indirect)) keeps its text font after
+# the code. The font is reset before each item, so that its bullet is in
+# the text font.
 EXTRA_PACKAGES += "{needspace}\makeatletter \
     \newlength{\jetosindent}\setlength{\jetosindent}{1.5em} \
-    \newif\ifjetos@in \
+    \newif\ifjetos@in \newif\ifjetos@calls \
     \def\jetos@indent{\ifjetos@in\else \jetos@intrue \
       \leftskip\jetosindent \advance\@totalleftmargin\jetosindent \
       \advance\linewidth-\jetosindent \fi} \
-    \def\jetos@unindent{\par \ifjetos@in \ifdim\lastskip=1sp \
+    \def\jetos@unindent{\par \global\jetos@callsfalse \
+      \ifjetos@in \ifdim\lastskip=1sp \
       None.\par \fi \jetos@infalse \leftskip\z@skip \
       \advance\@totalleftmargin-\jetosindent \
       \advance\linewidth\jetosindent \fi} \
@@ -571,10 +665,14 @@ EXTRA_PACKAGES += "{needspace}\makeatletter \
       \vskip-\parskip \vskip0.5\baselineskip \vskip1sp} \
     \def\jetos@endhead{\par \aftergroup\jetos@indent} \
     \renewenvironment{DoxyDesc}[1]{\jetos@head{#1}}{\jetos@endhead} \
-    \def\jetos@name{Name:} \
+    \def\jetos@name{Name:} \def\jetos@callgraph{Call Graph:} \
     \RenewDocumentEnvironment{DoxyParagraph}{m +b}{\def\jetos@title{#1} \
-      \ifx\jetos@title\jetos@name \else \jetos@head{#1}#2\jetos@endhead \fi \
+      \ifx\jetos@title\jetos@name \else \jetos@head{#1}#2\jetos@endhead \
+      \ifx\jetos@title\jetos@callgraph \global\jetos@callstrue \fi \fi \
       }{} \
+    \def\jetoscallitems{\ifjetos@calls \let\jetos@item\item \
+      \def\item{\normalfont\jetos@item\jetos@callfont}\fi} \
+    \def\jetos@callfont{\@ifnextchar\bgroup{}{\ttfamily}} \
     \let\jetos@startsection\@startsection \
     \def\@startsection{\jetos@unindent \jetos@startsection} \
     \let\jetos@chapterhead\@makechapterhead \

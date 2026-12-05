@@ -27,6 +27,13 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented; msection_t is used by its typedef name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /* 
@@ -48,7 +55,7 @@
  * their number. Returns the number of bytes actually written.
  */
 /**
- * @typename `stdio_write_bytes_fn_t`
+ * @typename stdio_write_bytes_fn_t
  *
  * @description
  * Writes bytes into the object under a stream (the write_bytes operation of
@@ -59,7 +66,7 @@ typedef size_t (*stdio_write_bytes_fn_t)(FILE* stream,
     const char* bytes, size_t size);
 
 /**
- * @typename `stdio_stream_ops_t`
+ * @typename stdio_stream_ops_t
  *
  * @description
  * The operations of a stream on the object under it (the console).
@@ -75,7 +82,7 @@ typedef struct {
 } stdio_stream_ops_t;
 
 /**
- * @typename `FILE`
+ * @typename FILE
  *
  * @description
  * A stream of the C library (FILE): its buffer and the operations on the object
@@ -121,7 +128,7 @@ struct stdio_stream
 /* Initializer of 'lock' field: free msection (see msection_init()). */
 
 /**
- * @macroname `STDIO_STREAM_LOCK_INIT`
+ * @macroname STDIO_STREAM_LOCK_INIT
  *
  * @description
  * The initializer of the lock of a stream: a free critical section (see
@@ -131,7 +138,7 @@ struct stdio_stream
     { .owner = JET_THREAD_ID_NONE, .msection_kernel_flags = 0U }
 
 /* Callback of type 'emit_character_t' for emit characters into stream.*/
-/** \cond */
+/** @prototypes */
 void stdio_stream_emit_character(char c, void* _stream);
 /* 
  * Complete operation for the stream.
@@ -140,7 +147,7 @@ void stdio_stream_emit_character(char c, void* _stream);
  * this function flushes the buffer.
  */
 void stdio_stream_complete_operation(FILE* stream);
-/** \endcond */
+/** @endprototypes */
 
 /*
  * One output operation into the stream (printf(), puts(), ...).
@@ -154,7 +161,7 @@ void stdio_stream_complete_operation(FILE* stream);
  * owning the lock would block other processes printing.
  */
 /**
- * @typename `stdio_operation_t`
+ * @typename stdio_operation_t
  *
  * @description
  * One output operation into a stream (printf(), puts(), ...). Its characters
@@ -177,7 +184,7 @@ typedef struct {
     char buffer[BUFSIZ]; /**< The characters collected. */
 } stdio_operation_t;
 
-/** \cond */
+/** @prototypes */
 void stdio_operation_begin(stdio_operation_t* op, FILE* stream);
 
 /* Callback of type 'emit_character_t' for emit characters into operation.*/
@@ -190,6 +197,6 @@ void stdio_operation_emit_character(char c, void* _op);
  * Return number of characters emitted by the operation.
  */
 size_t stdio_operation_end(stdio_operation_t* op);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* __LIBJET_STDIO_STREAM_H_ */

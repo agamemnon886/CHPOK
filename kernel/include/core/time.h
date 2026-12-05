@@ -26,6 +26,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
  * pok_ret_e (was pok_ret_t); the Doxygen comment of the file is removed (header
  * files are not documented).
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -43,7 +49,7 @@
 #include <asp/time.h>
 
 /**
- * @macroname `POK_TIMER_FREQUENCY`
+ * @macroname POK_TIMER_FREQUENCY
  *
  * @description
  * The rate of the clock in POK, in Hz.
@@ -51,7 +57,7 @@
 #define POK_TIMER_FREQUENCY 10000U
 
 /**
- * @macroname `jet_system_time`
+ * @macroname jet_system_time
  *
  * @description
  * Return current system time, in nanoseconds.
@@ -59,18 +65,18 @@
 #define jet_system_time() ja_system_time()
 
 /**
- * @macroname `jet_calendar_time`
+ * @macroname jet_calendar_time
  *
  * @description
  * Return calendar time, in seconds since Epoch.
  */
 #define jet_calendar_time() ja_calendar_time()
 
-/** \cond */
+/** @prototypes */
 pok_ret_e pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val);
 
 pok_ret_e jet_time(time_t* JET_USER val);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif  /* POK_TIME_H */

@@ -25,6 +25,11 @@
  * parents after Traced From: (it was Traces to:), and each HLR lists its LLRs
  * after Traces To:; the identifiers of the HLRs and LLRs start with HLRQ_ and
  * LLRQ_.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,7 @@
 #ifdef POK_NEEDS_ERROR_HANDLING
 
 /**
- * @funcname `pok_kernel_restart`
+ * @funcname pok_kernel_restart
  *
  * @description
  * Restarts the kernel, as an error handling action of the module. Not
@@ -53,23 +58,19 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_KERNEL_POK_KERNEL_RESTART_01}: `pok_kernel_restart()` shall do
+ * - @hlrid{HLRQ_KERNEL_POK_KERNEL_RESTART_01}: @p pok_kernel_restart() shall do
  *   nothing: the module restart of the health monitor is made by the module
  *   error handling, not by this function.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_KERNEL_POK_KERNEL_RESTART_01}
+ *   @traced_from{SRQ_JET_HM_003}
+ *   @traces_to{LLRQ_KERNEL_POK_KERNEL_RESTART_01}
  *
  * @llr
- * - \llrid{LLRQ_KERNEL_POK_KERNEL_RESTART_01}: `pok_kernel_restart()` shall
+ * - @llrid{LLRQ_KERNEL_POK_KERNEL_RESTART_01}: @p pok_kernel_restart() shall
  *   return without any effect.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_KERNEL_POK_KERNEL_RESTART_01}
+ *   @traced_from{HLRQ_KERNEL_POK_KERNEL_RESTART_01}
  *
  * @design
- * 1. Do nothing. \llrref{LLRQ_KERNEL_POK_KERNEL_RESTART_01}
+ * 1. Do nothing. @llrref{LLRQ_KERNEL_POK_KERNEL_RESTART_01}
  *
  * @calls
  * None.
@@ -82,7 +83,7 @@ void pok_kernel_restart (void)
 }
 
 /**
- * @funcname `pok_kernel_stop`
+ * @funcname pok_kernel_stop
  *
  * @description
  * Stops the kernel, as an error handling action of the module. Not implemented:
@@ -95,23 +96,19 @@ void pok_kernel_restart (void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_KERNEL_POK_KERNEL_STOP_01}: `pok_kernel_stop()` shall do
+ * - @hlrid{HLRQ_KERNEL_POK_KERNEL_STOP_01}: @p pok_kernel_stop() shall do
  *   nothing: the shutdown of the module by the health monitor is made by the
  *   module error handling, not by this function.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_003}
- *
- *   Traces To:
- *   - \llrref{LLRQ_KERNEL_POK_KERNEL_STOP_01}
+ *   @traced_from{SRQ_JET_HM_003}
+ *   @traces_to{LLRQ_KERNEL_POK_KERNEL_STOP_01}
  *
  * @llr
- * - \llrid{LLRQ_KERNEL_POK_KERNEL_STOP_01}: `pok_kernel_stop()` shall return
+ * - @llrid{LLRQ_KERNEL_POK_KERNEL_STOP_01}: @p pok_kernel_stop() shall return
  *   without any effect.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_KERNEL_POK_KERNEL_STOP_01}
+ *   @traced_from{HLRQ_KERNEL_POK_KERNEL_STOP_01}
  *
  * @design
- * 1. Do nothing. \llrref{LLRQ_KERNEL_POK_KERNEL_STOP_01}
+ * 1. Do nothing. @llrref{LLRQ_KERNEL_POK_KERNEL_STOP_01}
  *
  * @calls
  * None.

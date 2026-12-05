@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,8 @@
 
 /**
  * @file
- * `__ieee754_sinh()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_sinh()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 /* __ieee754_sinh(x)
  * Method :
@@ -66,70 +72,70 @@
 static const double one = 1.0, shuge = 1.0e307;
 
 /**
- * @funcname `__ieee754_sinh`
+ * @funcname __ieee754_sinh
  *
  * @description
  * Computes the hyperbolic sine of x: the IEEE 754 core of sinh().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const double` | A constant of the algorithm |
- * | `shuge` | `const double` | A constant of the algorithm |
+ * @table
+ * @row{one, const double, A constant of the algorithm}
+ * @row{shuge, const double, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `h` | `double` | A temporary of the computation |
- * | `ix` | `int32_t` | The high word of x without the sign bit |
- * | `jx` | `int32_t` | The high word of x |
- * | `lx` | `uint32_t` | The low word of x |
- * | `t` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
+ * @table
+ * @row{h, double, A temporary of the computation}
+ * @row{ix, int32_t, The high word of x without the sign bit}
+ * @row{jx, int32_t, The high word of x}
+ * @row{lx, uint32_t, The low word of x}
+ * @row{t, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `jx` and `x`.
- * 2. Set `ix` to `jx&0x7fffffff`.
- * 3. If `ix` is greater than or equal to `0x7ff00000`:
- *    1. Return `x+x`.
- * 4. Set `h` to `0.5`.
- * 5. If `jx` is less than `0`:
- *    1. Set `h` to `-h`.
- * 6. If `ix` is less than `0x40360000`:
- *    1. If `ix` is less than `0x3e300000`:
- *       1. If `shuge+x` is greater than `one`:
- *          1. Return `x`.
- *    2. Call `expm1()` with the argument `fabs(x)`, and store the result in
- *       `t`.
- *    3. If `ix` is less than `0x3ff00000`:
- *       1. Return `h*(2.0*t-t*t/(t+one))`.
- *    4. Return `h*(t+t/(t+one))`.
- * 7. If `ix` is less than `0x40862E42`:
- *    1. Return `h*__ieee754_exp(fabs(x))`.
- * 8. Use the macro `GET_LOW_WORD()` with the arguments `lx` and `x`.
- * 9. If `ix` is less than `0x408633CE` or (`ix` is equal to `0x408633ce` and
- *    `lx` is less than or equal to `(uint32_t)0x8fb9f87d`):
- *    1. Call `__ieee754_exp()` with the argument `0.5*fabs(x)`, and store the
- *       result in `w`.
- *    2. Set `t` to `h*w`.
- *    3. Return `t*w`.
- * 10. Return `x*shuge`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p jx and @p x.
+ * 2. Set @p ix to @p{jx&0x7fffffff}.
+ * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
+ *    1. Return @p{x+x}.
+ * 4. Set @p h to @p{0.5}.
+ * 5. If @p jx is less than @p 0:
+ *    1. Set @p h to @p{-h}.
+ * 6. If @p ix is less than @p{0x40360000}:
+ *    1. If @p ix is less than @p{0x3e300000}:
+ *       1. If @p{shuge+x} is greater than @p{one}:
+ *          1. Return @p x.
+ *    2. Call @p expm1() with the argument @p{fabs(x)}, and store the result in
+ *       @p t.
+ *    3. If @p ix is less than @p{0x3ff00000}:
+ *       1. Return @p{h*(2.0*t-t*t/(t+one))}.
+ *    4. Return @p{h*(t+t/(t+one))}.
+ * 7. If @p ix is less than @p{0x40862E42}:
+ *    1. Return @p{h*__ieee754_exp(fabs(x))}.
+ * 8. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
+ * 9. If @p ix is less than @p{0x408633CE} or (@p ix is equal to @p{0x408633ce}
+ *    and @p lx is less than or equal to @p{(uint32_t)0x8fb9f87d}):
+ *    1. Call @p{__ieee754_exp()} with the argument @p{0.5*fabs(x)}, and store
+ *       the result in @p w.
+ *    2. Set @p t to @p{h*w}.
+ *    3. Return @p{t*w}.
+ * 10. Return @p{x*shuge}.
  *
  * @calls
- * - `expm1()`
- * - `fabs()`
- * - `__ieee754_exp()`
+ * - expm1()
+ * - fabs()
+ * - @p{__ieee754_exp()}
  */
 double
 __ieee754_sinh(double x)

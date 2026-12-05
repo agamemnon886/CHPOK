@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -45,15 +50,15 @@
 #include "math_private.h"
 
 /**
- * @funcname `isinff`
+ * @funcname isinff
  *
  * @description
  * Tells whether x is infinite.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -61,19 +66,19 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `ix` | `int32_t` | The bits of x |
+ * @table
+ * @row{ix, int32_t, The bits of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `ix` and `x`.
- * 2. Keep only the bits `0x7fffffff` of `ix`.
- * 3. Toggle the bits `0x7f800000` in `ix`.
- * 4. Return `(ix == 0)`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ * 2. Keep only the bits @p{0x7fffffff} of @p ix.
+ * 3. Toggle the bits @p{0x7f800000} in @p ix.
+ * 4. Return @p{(ix == 0)}.
  *
  * @calls
  * None.

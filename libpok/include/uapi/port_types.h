@@ -25,6 +25,16 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: Doxygen comments for the file, its
  * types and its macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
+ * pok_queuing_discipline_e (was pok_queuing_discipline_t); the Doxygen comment
+ * of the file is removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_UAPI_PORT_TYPES_H
@@ -39,7 +49,7 @@
  */
 
 /**
- * @macroname `POK_PORT_DIRECTION_IN`
+ * @macroname POK_PORT_DIRECTION_IN
  *
  * @description
  * The partition receives messages from the port (ARINC 653 DESTINATION).
@@ -47,7 +57,7 @@
 #define POK_PORT_DIRECTION_IN   1U
 
 /**
- * @macroname `POK_PORT_DIRECTION_OUT`
+ * @macroname POK_PORT_DIRECTION_OUT
  *
  * @description
  * The partition sends messages to the port (ARINC 653 SOURCE).
@@ -56,7 +66,7 @@
 
 /** @} */
 /**
- * @typename `pok_port_directions_t`
+ * @typename pok_port_directions_t
  *
  * @description
  * The direction of a port: another name of pok_port_direction_t.
@@ -64,7 +74,7 @@
 typedef pok_port_direction_t pok_port_directions_t;
 
 /**
- * @typename `pok_port_queuing_status_t`
+ * @typename pok_port_queuing_status_t
  *
  * @description
  * Status for queuing port, for return into user space.
@@ -82,7 +92,7 @@ typedef struct
 } pok_port_queuing_status_t;
 
 /**
- * @typename `pok_port_queuing_create_arg_t`
+ * @typename pok_port_queuing_create_arg_t
  *
  * @description
  * Packaging for arguments passed to syscall
@@ -100,7 +110,7 @@ typedef struct
 } pok_port_queuing_create_arg_t;
 
 /**
- * @typename `pok_port_sampling_status_t`
+ * @typename pok_port_sampling_status_t
  *
  * @description
  * Status for sampling port, for return into user space.

@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,7 @@
 
 /**
  * @file
- * `__ieee754_jnf()` and `__ieee754_ynf()` of libpok's math library (fdlibm,
+ * @p{__ieee754_jnf()} and @p{__ieee754_ynf()} of libpok's math library (fdlibm,
  * from Sun Microsystems).
  */
 #include <config.h>
@@ -59,146 +64,149 @@ one   =  1.0000000000e+00; /* 0x3F800000 */
 static const float zero  =  0.0000000000e+00;
 
 /**
- * @funcname `__ieee754_jnf`
+ * @funcname __ieee754_jnf
  *
  * @description
  * Computes the Bessel function of the first kind of order n of x, in float: the
  * IEEE 754 core of jnf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `int` | [in] The order. |
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{n, int, [in] The order.}
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const float` | A constant of the algorithm |
- * | `two` | `const float` | A constant of the algorithm |
- * | `zero` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{one, const float, A constant of the algorithm}
+ * @row{two, const float, A constant of the algorithm}
+ * @row{zero, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `a` | `float` | A temporary of the computation |
- * | `b` | `float` | A temporary of the computation |
- * | `di` | `float` | A temporary of the computation |
- * | `h` | `float` | A temporary of the computation |
- * | `hx` | `int32_t` | The bits of x |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ix` | `int32_t` | A temporary of the computation |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `m` | `int32_t` | A temporary of the computation |
- * | `q0` | `float` | A temporary of the computation |
- * | `q1` | `float` | A temporary of the computation |
- * | `sgn` | `int32_t` | A temporary of the computation |
- * | `t` | `float` | A temporary of the computation |
- * | `temp` | `float` | A temporary of the computation |
- * | `tmp` | `float` | A temporary of the computation |
- * | `v` | `float` | A temporary of the computation |
- * | `w` | `float` | A temporary of the computation |
- * | `z` | `float` | A temporary of the computation |
+ * @table
+ * @row{a, float, A temporary of the computation}
+ * @row{b, float, A temporary of the computation}
+ * @row{di, float, A temporary of the computation}
+ * @row{h, float, A temporary of the computation}
+ * @row{hx, int32_t, The bits of x}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ix, int32_t, A temporary of the computation}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{m, int32_t, A temporary of the computation}
+ * @row{q0, float, A temporary of the computation}
+ * @row{q1, float, A temporary of the computation}
+ * @row{sgn, int32_t, A temporary of the computation}
+ * @row{t, float, A temporary of the computation}
+ * @row{temp, float, A temporary of the computation}
+ * @row{tmp, float, A temporary of the computation}
+ * @row{v, float, A temporary of the computation}
+ * @row{w, float, A temporary of the computation}
+ * @row{z, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `0x7fffffff&hx`.
- * 3. If `ix` is greater than `0x7f800000`:
- *    1. Return `x+x`.
- * 4. If `n` is less than `0`:
- *    1. Set `n` to `-n`.
- *    2. Set `x` to `-x`.
- *    3. Toggle the bits `0x80000000` in `hx`.
- * 5. If `n` is equal to `0`:
- *    1. Return `(__ieee754_j0f(x))`.
- * 6. If `n` is equal to `1`:
- *    1. Return `(__ieee754_j1f(x))`.
- * 7. Set `sgn` to `(n&1)&(hx>>31)`.
- * 8. Call `fabsf()` with the argument `x`, and store the result in `x`.
- * 9. If `ix` is equal to `0` or `ix` is greater than or equal to `0x7f800000`:
- *    1. Set `b` to `zero`.
- * 10. Otherwise, if `(float)n` is less than or equal to `x`:
- *     1. Call `__ieee754_j0f()` with the argument `x`, and store the result in
- *        `a`.
- *     2. Call `__ieee754_j1f()` with the argument `x`, and store the result in
- *        `b`.
- *     3. Set `i` to `1`; then while `i` is less than `n`, repeat (after each
- *        pass: increment `i`):
- *        1. Set `temp` to `b`.
- *        2. Set `b` to `b*((float)(i+i)/x) - a`.
- *        3. Set `a` to `temp`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{0x7fffffff&hx}.
+ * 3. If @p ix is greater than @p{0x7f800000}:
+ *    1. Return @p{x+x}.
+ * 4. If @p n is less than @p 0:
+ *    1. Set @p n to @p{-n}.
+ *    2. Set @p x to @p{-x}.
+ *    3. Toggle the bits @p{0x80000000} in @p hx.
+ * 5. If @p n is equal to @p 0:
+ *    1. Return @p{(__ieee754_j0f(x))}.
+ * 6. If @p n is equal to @p 1:
+ *    1. Return @p{(__ieee754_j1f(x))}.
+ * 7. Set @p sgn to @p{(n&1)&(hx>>31)}.
+ * 8. Call @p fabsf() with the argument @p x, and store the result in @p x.
+ * 9. If @p ix is equal to @p 0 or @p ix is greater than or equal to
+ *    @p{0x7f800000}:
+ *    1. Set @p b to @p zero.
+ * 10. Otherwise, if @p{(float)n} is less than or equal to @p{x}:
+ *     1. Call @p{__ieee754_j0f()} with the argument @p x, and store the result
+ *        in @p a.
+ *     2. Call @p{__ieee754_j1f()} with the argument @p x, and store the result
+ *        in @p b.
+ *     3. Set @p i to @p 1; then while @p i is less than @p n, repeat (after
+ *        each pass: increment @p i):
+ *        1. Set @p temp to @p b.
+ *        2. Set @p b to @p{b*((float)(i+i)/x) - a}.
+ *        3. Set @p a to @p temp.
  * 11. Otherwise:
- *     1. If `ix` is less than `0x30800000`:
- *        1. If `n` is greater than `33`:
- *           1. Set `b` to `zero`.
+ *     1. If @p ix is less than @p{0x30800000}:
+ *        1. If @p n is greater than @p 33:
+ *           1. Set @p b to @p zero.
  *        2. Otherwise:
- *           1. Set `temp` to `x*(float)0.5`.
- *           2. Set `b` to `temp`.
- *           3. Set `a` to `one`. Set `i` to `2`; then while `i` is less than or
- *              equal to `n`, repeat (after each pass: increment `i`):
- *              1. Multiply `a` by `(float)i`.
- *              2. Multiply `b` by `temp`.
- *           4. Set `b` to `b/a`.
+ *           1. Set @p temp to @p{x*(float)0.5}.
+ *           2. Set @p b to @p temp.
+ *           3. Set @p a to @p{one}. Set @p i to @p 2; then while @p i is less
+ *              than or equal to @p n, repeat (after each pass: increment @p i):
+ *              1. Multiply @p a by @p{(float)i}.
+ *              2. Multiply @p b by @p temp.
+ *           4. Set @p b to @p{b/a}.
  *     2. Otherwise:
- *        1. Set `w` to `(n+n)/(float)x`.
- *        2. Set `h` to `(float)2.0/(float)x`.
- *        3. Set `q0` to `w`.
- *        4. Set `z` to `w+h`.
- *        5. Set `q1` to `w*z - (float)1.0`.
- *        6. Set `k` to `1`.
- *        7. While `q1` is less than `(float)1.0e9`:
- *           1. Add `1` to `k`.
- *           2. Add `h` to `z`.
- *           3. Set `tmp` to `z*q1 - q0`.
- *           4. Set `q0` to `q1`.
- *           5. Set `q1` to `tmp`.
- *        8. Set `m` to `n+n`.
- *        9. Set `t` to `zero`. Set `i` to `2*(n+k)`; then while `i` is greater
- *           than or equal to `m`, repeat (after each pass: subtract `2` from
- *           `i`):
- *           1. Set `t` to `one/(i/x-t)`.
- *        10. Set `a` to `t`.
- *        11. Set `b` to `one`.
- *        12. Set `tmp` to `n`.
- *        13. Set `v` to `two/x`.
- *        14. Set `tmp` to `tmp*__ieee754_logf(fabsf(v*tmp))`.
- *        15. If `tmp` is less than `(float)8.8721679688e+01`:
- *            1. Set `i` to `n-1`. Set `di` to `(float)(i+i)`; then while `i` is
- *               greater than `0`, repeat (after each pass: decrement `i`):
- *               1. Set `temp` to `b`.
- *               2. Multiply `b` by `di`.
- *               3. Set `b` to `b/x - a`.
- *               4. Set `a` to `temp`.
- *               5. Subtract `two` from `di`.
+ *        1. Set @p w to @p{(n+n)/(float)x}.
+ *        2. Set @p h to @p{(float)2.0/(float)x}.
+ *        3. Set @p q0 to @p w.
+ *        4. Set @p z to @p{w+h}.
+ *        5. Set @p q1 to @p{w*z - (float)1.0}.
+ *        6. Set @p k to @p 1.
+ *        7. While @p q1 is less than @p{(float)1.0e9}:
+ *           1. Add @p 1 to @p k.
+ *           2. Add @p h to @p z.
+ *           3. Set @p tmp to @p{z*q1 - q0}.
+ *           4. Set @p q0 to @p q1.
+ *           5. Set @p q1 to @p tmp.
+ *        8. Set @p m to @p{n+n}.
+ *        9. Set @p t to @p zero. Set @p i to @p{2*(n+k)}; then while @p i is
+ *           greater than or equal to @p m, repeat (after each pass: subtract
+ *           @p 2 from @p i):
+ *           1. Set @p t to @p{one/(i/x-t)}.
+ *        10. Set @p a to @p t.
+ *        11. Set @p b to @p{one}.
+ *        12. Set @p tmp to @p n.
+ *        13. Set @p v to @p{two/x}.
+ *        14. Set @p tmp to @p{tmp*__ieee754_logf(fabsf(v*tmp))}.
+ *        15. If @p tmp is less than @p{(float)8.8721679688e+01}:
+ *            1. Set @p i to @p{n-1}. Set @p di to @p{(float)(i+i)}; then while
+ *               @p i is greater than @p 0, repeat (after each pass: decrement
+ *               @p i):
+ *               1. Set @p temp to @p b.
+ *               2. Multiply @p b by @p di.
+ *               3. Set @p b to @p{b/x - a}.
+ *               4. Set @p a to @p temp.
+ *               5. Subtract @p two from @p di.
  *        16. Otherwise:
- *            1. Set `i` to `n-1`. Set `di` to `(float)(i+i)`; then while `i` is
- *               greater than `0`, repeat (after each pass: decrement `i`):
- *               1. Set `temp` to `b`.
- *               2. Multiply `b` by `di`.
- *               3. Set `b` to `b/x - a`.
- *               4. Set `a` to `temp`.
- *               5. Subtract `two` from `di`.
- *               6. If `b` is greater than `(float)1e10`:
- *                  1. Divide `a` by `b`.
- *                  2. Divide `t` by `b`.
- *                  3. Set `b` to `one`.
- *        17. Set `b` to `(t*__ieee754_j0f(x)/b)`.
- * 12. If `sgn` is equal to `1`:
- *     1. Return `-b`.
+ *            1. Set @p i to @p{n-1}. Set @p di to @p{(float)(i+i)}; then while
+ *               @p i is greater than @p 0, repeat (after each pass: decrement
+ *               @p i):
+ *               1. Set @p temp to @p b.
+ *               2. Multiply @p b by @p di.
+ *               3. Set @p b to @p{b/x - a}.
+ *               4. Set @p a to @p temp.
+ *               5. Subtract @p two from @p di.
+ *               6. If @p b is greater than @p{(float)1e10}:
+ *                  1. Divide @p a by @p b.
+ *                  2. Divide @p t by @p b.
+ *                  3. Set @p b to @p{one}.
+ *        17. Set @p b to @p{(t*__ieee754_j0f(x)/b)}.
+ * 12. If @p sgn is equal to @p 1:
+ *     1. Return @p{-b}.
  * 13. Otherwise:
- *     1. Return `b`.
+ *     1. Return @p b.
  *
  * @calls
- * - `__ieee754_j0f()`
- * - `__ieee754_j1f()`
- * - `fabsf()`
- * - `__ieee754_logf()`
+ * - @p{__ieee754_j0f()}
+ * - @p{__ieee754_j1f()}
+ * - fabsf()
+ * - @p{__ieee754_logf()}
  */
 float
 __ieee754_jnf(int n, float x)
@@ -334,80 +342,80 @@ __ieee754_jnf(int n, float x)
 }
 
 /**
- * @funcname `__ieee754_ynf`
+ * @funcname __ieee754_ynf
  *
  * @description
  * Computes the Bessel function of the second kind of order n of x, in float:
  * the IEEE 754 core of ynf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `n` | `int` | [in] The order. |
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{n, int, [in] The order.}
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `one` | `const float` | A constant of the algorithm |
- * | `zero` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{one, const float, A constant of the algorithm}
+ * @row{zero, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `a` | `float` | A temporary of the computation |
- * | `b` | `float` | A temporary of the computation |
- * | `hx` | `int32_t` | The bits of x |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ib` | `int32_t` | The bits of b |
- * | `ix` | `int32_t` | A temporary of the computation |
- * | `sign` | `int32_t` | A temporary of the computation |
- * | `temp` | `float` | A temporary of the computation |
+ * @table
+ * @row{a, float, A temporary of the computation}
+ * @row{b, float, A temporary of the computation}
+ * @row{hx, int32_t, The bits of x}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ib, int32_t, The bits of b}
+ * @row{ix, int32_t, A temporary of the computation}
+ * @row{sign, int32_t, A temporary of the computation}
+ * @row{temp, float, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 2. Set `ix` to `0x7fffffff&hx`.
- * 3. If `ix` is greater than `0x7f800000`:
- *    1. Return `x+x`.
- * 4. If `ix` is equal to `0`:
- *    1. Return `-one/zero`.
- * 5. If `hx` is less than `0`:
- *    1. Return `zero/zero`.
- * 6. Set `sign` to `1`.
- * 7. If `n` is less than `0`:
- *    1. Set `n` to `-n`.
- *    2. Set `sign` to `1 - ((n&1)<<1)`.
- * 8. If `n` is equal to `0`:
- *    1. Return `(__ieee754_y0f(x))`.
- * 9. If `n` is equal to `1`:
- *    1. Return `(sign*__ieee754_y1f(x))`.
- * 10. If `ix` is equal to `0x7f800000`:
- *     1. Return `zero`.
- * 11. Call `__ieee754_y0f()` with the argument `x`, and store the result in
- *     `a`.
- * 12. Call `__ieee754_y1f()` with the argument `x`, and store the result in
- *     `b`.
- * 13. Use the macro `GET_FLOAT_WORD()` with the arguments `ib` and `b`.
- * 14. Set `i` to `1`; then while `i` is less than `n` and `(uint32_t)ib` is not
- *     equal to `0xff800000`, repeat (after each pass: increment `i`):
- *     1. Set `temp` to `b`.
- *     2. Set `b` to `((float)(i+i)/x)*b - a`.
- *     3. Use the macro `GET_FLOAT_WORD()` with the arguments `ib` and `b`.
- *     4. Set `a` to `temp`.
- * 15. If `sign` is greater than `0`:
- *     1. Return `b`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 2. Set @p ix to @p{0x7fffffff&hx}.
+ * 3. If @p ix is greater than @p{0x7f800000}:
+ *    1. Return @p{x+x}.
+ * 4. If @p ix is equal to @p 0:
+ *    1. Return @p{-one/zero}.
+ * 5. If @p hx is less than @p 0:
+ *    1. Return @p{zero/zero}.
+ * 6. Set @p sign to @p 1.
+ * 7. If @p n is less than @p 0:
+ *    1. Set @p n to @p{-n}.
+ *    2. Set @p sign to @p{1 - ((n&1)<<1)}.
+ * 8. If @p n is equal to @p 0:
+ *    1. Return @p{(__ieee754_y0f(x))}.
+ * 9. If @p n is equal to @p 1:
+ *    1. Return @p{(sign*__ieee754_y1f(x))}.
+ * 10. If @p ix is equal to @p{0x7f800000}:
+ *     1. Return @p zero.
+ * 11. Call @p{__ieee754_y0f()} with the argument @p x, and store the result in
+ *     @p a.
+ * 12. Call @p{__ieee754_y1f()} with the argument @p x, and store the result in
+ *     @p b.
+ * 13. Use the macro @p GET_FLOAT_WORD() with the arguments @p ib and @p b.
+ * 14. Set @p i to @p 1; then while @p i is less than @p n and @p{(uint32_t)ib}
+ *     is not equal to @p{0xff800000}, repeat (after each pass: increment @p i):
+ *     1. Set @p temp to @p b.
+ *     2. Set @p b to @p{((float)(i+i)/x)*b - a}.
+ *     3. Use the macro @p GET_FLOAT_WORD() with the arguments @p ib and @p b.
+ *     4. Set @p a to @p temp.
+ * 15. If @p sign is greater than @p 0:
+ *     1. Return @p b.
  * 16. Otherwise:
- *     1. Return `-b`.
+ *     1. Return @p{-b}.
  *
  * @calls
- * - `__ieee754_y0f()`
- * - `__ieee754_y1f()`
+ * - @p{__ieee754_y0f()}
+ * - @p{__ieee754_y1f()}
  */
 float
 __ieee754_ynf(int n, float x)

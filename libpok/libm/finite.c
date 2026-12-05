@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -51,15 +56,15 @@
 #include "math_private.h"
 
 /**
- * @funcname `finite`
+ * @funcname finite
  *
  * @description
  * Tells whether x is finite (neither infinite nor NaN).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @endtable
  *
  * @return Non-zero if it is.
  *
@@ -67,17 +72,17 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The high word of x |
+ * @table
+ * @row{hx, int32_t, The high word of x}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_HIGH_WORD()` with the arguments `hx` and `x`.
- * 2. Return `(int)((uint32_t)((hx&0x7fffffff)-0x7ff00000)>>31)`.
+ * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ * 2. Return @p{(int)((uint32_t)((hx&0x7fffffff)-0x7ff00000)>>31)}.
  *
  * @calls
  * None.

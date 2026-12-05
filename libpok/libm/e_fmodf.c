@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -40,7 +45,8 @@
 
 /**
  * @file
- * `__ieee754_fmodf()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_fmodf()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 /*
  * __ieee754_fmodf(x,y)
@@ -56,104 +62,107 @@
 static const float one = 1.0, Zero[] = {0.0, -0.0,};
 
 /**
- * @funcname `__ieee754_fmodf`
+ * @funcname __ieee754_fmodf
  *
  * @description
  * Computes the remainder of x/y with the sign of x, in float: the IEEE 754 core
  * of fmodf().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `float` | [in] The argument. |
- * | `y` | `float` | [in] The second argument. |
+ * @table
+ * @row{x, float, [in] The argument.}
+ * @row{y, float, [in] The second argument.}
+ * @endtable
  *
  * @return The result.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `Zero` | `const float[2]` | A constant of the algorithm |
- * | `one` | `const float` | A constant of the algorithm |
+ * @table
+ * @row{Zero, const float[2], A constant of the algorithm}
+ * @row{one, const float, A constant of the algorithm}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `hx` | `int32_t` | The bits of x |
- * | `hy` | `int32_t` | The bits of y |
- * | `hz` | `int32_t` | A temporary of the computation |
- * | `i` | `int32_t` | A temporary of the computation |
- * | `ix` | `int32_t` | A temporary of the computation |
- * | `iy` | `int32_t` | A temporary of the computation |
- * | `n` | `int32_t` | A temporary of the computation |
- * | `sx` | `int32_t` | A temporary of the computation |
+ * @table
+ * @row{hx, int32_t, The bits of x}
+ * @row{hy, int32_t, The bits of y}
+ * @row{hz, int32_t, A temporary of the computation}
+ * @row{i, int32_t, A temporary of the computation}
+ * @row{ix, int32_t, A temporary of the computation}
+ * @row{iy, int32_t, A temporary of the computation}
+ * @row{n, int32_t, A temporary of the computation}
+ * @row{sx, int32_t, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `GET_FLOAT_WORD()` with the arguments `hx` and `x`.
- * 2. Use the macro `GET_FLOAT_WORD()` with the arguments `hy` and `y`.
- * 3. Set `sx` to `hx&0x80000000`.
- * 4. Toggle the bits `sx` in `hx`.
- * 5. Keep only the bits `0x7fffffff` of `hy`.
- * 6. If `hy` is equal to `0` or `hx` is greater than or equal to `0x7f800000`
- *    or `hy` is greater than `0x7f800000`:
- *    1. Return `(x*y)/(x*y)`.
- * 7. If `hx` is less than `hy`:
- *    1. Return `x`.
- * 8. If `hx` is equal to `hy`:
- *    1. Return `Zero[(uint32_t)sx>>31]`.
- * 9. If `hx` is less than `0x00800000`:
- *    1. Set `ix` to `-126`. Set `i` to `(hx<<8)`; then while `i` is greater
- *       than `0`, repeat (after each pass: shift `i` left by `1` bits):
- *       1. Subtract `1` from `ix`.
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hy and @p y.
+ * 3. Set @p sx to @p{hx&0x80000000}.
+ * 4. Toggle the bits @p sx in @p hx.
+ * 5. Keep only the bits @p{0x7fffffff} of @p hy.
+ * 6. If @p hy is equal to @p 0 or @p hx is greater than or equal to
+ *    @p{0x7f800000} or @p hy is greater than @p{0x7f800000}:
+ *    1. Return @p{(x*y)/(x*y)}.
+ * 7. If @p hx is less than @p{hy}:
+ *    1. Return @p x.
+ * 8. If @p hx is equal to @p{hy}:
+ *    1. Return @p{Zero[(uint32_t)sx>>31]}.
+ * 9. If @p hx is less than @p{0x00800000}:
+ *    1. Set @p ix to @p -126. Set @p i to @p{(hx<<8)}; then while @p i is
+ *       greater than @p 0, repeat (after each pass: shift @p i left by @p 1
+ *       bits):
+ *       1. Subtract @p 1 from @p ix.
  * 10. Otherwise:
- *     1. Set `ix` to `(hx>>23)-127`.
- * 11. If `hy` is less than `0x00800000`:
- *     1. Set `iy` to `-126`. Set `i` to `(hy<<8)`; then while `i` is greater
- *        than or equal to `0`, repeat (after each pass: shift `i` left by `1`
- *        bits):
- *        1. Subtract `1` from `iy`.
+ *     1. Set @p ix to @p{(hx>>23)-127}.
+ * 11. If @p hy is less than @p{0x00800000}:
+ *     1. Set @p iy to @p -126. Set @p i to @p{(hy<<8)}; then while @p i is
+ *        greater than or equal to @p 0, repeat (after each pass: shift @p i
+ *        left by @p 1 bits):
+ *        1. Subtract @p 1 from @p iy.
  * 12. Otherwise:
- *     1. Set `iy` to `(hy>>23)-127`.
- * 13. If `ix` is greater than or equal to `-126`:
- *     1. Set `hx` to `0x00800000|(0x007fffff&hx)`.
+ *     1. Set @p iy to @p{(hy>>23)-127}.
+ * 13. If @p ix is greater than or equal to @p -126:
+ *     1. Set @p hx to @p{0x00800000|(0x007fffff&hx)}.
  * 14. Otherwise:
- *     1. Set `n` to `-126-ix`.
- *     2. Set `hx` to `hx<<n`.
- * 15. If `iy` is greater than or equal to `-126`:
- *     1. Set `hy` to `0x00800000|(0x007fffff&hy)`.
+ *     1. Set @p n to @p{-126-ix}.
+ *     2. Set @p hx to @p{hx<<n}.
+ * 15. If @p iy is greater than or equal to @p -126:
+ *     1. Set @p hy to @p{0x00800000|(0x007fffff&hy)}.
  * 16. Otherwise:
- *     1. Set `n` to `-126-iy`.
- *     2. Set `hy` to `hy<<n`.
- * 17. Set `n` to `ix - iy`.
- * 18. While `n--` is true:
- *     1. Set `hz` to `hx-hy`.
- *     2. If `hz` is less than `0`:
- *        1. Set `hx` to `hx+hx`.
+ *     1. Set @p n to @p{-126-iy}.
+ *     2. Set @p hy to @p{hy<<n}.
+ * 17. Set @p n to @p{ix - iy}.
+ * 18. While @p{n--} is true:
+ *     1. Set @p hz to @p{hx-hy}.
+ *     2. If @p hz is less than @p 0:
+ *        1. Set @p hx to @p{hx+hx}.
  *     3. Otherwise:
- *        1. If `hz` is equal to `0`:
- *           1. Return `Zero[(uint32_t)sx>>31]`.
- *        2. Set `hx` to `hz+hz`.
- * 19. Set `hz` to `hx-hy`.
- * 20. If `hz` is greater than or equal to `0`:
- *     1. Set `hx` to `hz`.
- * 21. If `hx` is equal to `0`:
- *     1. Return `Zero[(uint32_t)sx>>31]`.
- * 22. While `hx` is less than `0x00800000`:
- *     1. Set `hx` to `hx+hx`.
- *     2. Subtract `1` from `iy`.
- * 23. If `iy` is greater than or equal to `-126`:
- *     1. Set `hx` to `((hx-0x00800000)|((iy+127)<<23))`.
- *     2. Use the macro `SET_FLOAT_WORD()` with the arguments `x` and `hx|sx`.
+ *        1. If @p hz is equal to @p 0:
+ *           1. Return @p{Zero[(uint32_t)sx>>31]}.
+ *        2. Set @p hx to @p{hz+hz}.
+ * 19. Set @p hz to @p{hx-hy}.
+ * 20. If @p hz is greater than or equal to @p 0:
+ *     1. Set @p hx to @p hz.
+ * 21. If @p hx is equal to @p 0:
+ *     1. Return @p{Zero[(uint32_t)sx>>31]}.
+ * 22. While @p hx is less than @p{0x00800000}:
+ *     1. Set @p hx to @p{hx+hx}.
+ *     2. Subtract @p 1 from @p iy.
+ * 23. If @p iy is greater than or equal to @p -126:
+ *     1. Set @p hx to @p{((hx-0x00800000)|((iy+127)<<23))}.
+ *     2. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
+ *        @p{hx|sx}.
  * 24. Otherwise:
- *     1. Set `n` to `-126 - iy`.
- *     2. Shift `hx` right by `n` bits.
- *     3. Use the macro `SET_FLOAT_WORD()` with the arguments `x` and `hx|sx`.
- *     4. Multiply `x` by `one`.
- * 25. Return `x`.
+ *     1. Set @p n to @p{-126 - iy}.
+ *     2. Shift @p hx right by @p n bits.
+ *     3. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
+ *        @p{hx|sx}.
+ *     4. Multiply @p x by @p{one}.
+ * 25. Return @p x.
  *
  * @calls
  * None.

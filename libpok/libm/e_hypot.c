@@ -19,6 +19,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -37,7 +42,8 @@
 
 /**
  * @file
- * `__ieee754_hypot()` of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_hypot()} of libpok's math library (fdlibm, from Sun
+ * Microsystems).
  */
 /* __ieee754_hypot(x,y)
  *
@@ -77,17 +83,17 @@
 #include "math_private.h"
 
 /**
- * @funcname `__ieee754_hypot`
+ * @funcname __ieee754_hypot
  *
  * @description
  * Computes sqrt(x*x + y*y), without undue overflow or underflow: the IEEE 754
  * core of hypot().
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `x` | `double` | [in] The argument. |
- * | `y` | `double` | [in] The second argument. |
+ * @table
+ * @row{x, double, [in] The argument.}
+ * @row{y, double, [in] The second argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -95,108 +101,108 @@
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `a` | `double` | A temporary of the computation |
- * | `b` | `double` | A temporary of the computation |
- * | `ha` | `int32_t` | The high word of x |
- * | `hb` | `int32_t` | The high word of y |
- * | `high` | `uint32_t` | The high word of t1 |
- * | `j` | `int32_t` | A temporary of the computation |
- * | `k` | `int32_t` | A temporary of the computation |
- * | `low` | `uint32_t` | The low word of a |
- * | `t1` | `double` | A temporary of the computation |
- * | `t2` | `double` | A temporary of the computation |
- * | `w` | `double` | A temporary of the computation |
- * | `y2` | `double` | A temporary of the computation |
- * | `yy1` | `double` | A temporary of the computation |
+ * @table
+ * @row{a, double, A temporary of the computation}
+ * @row{b, double, A temporary of the computation}
+ * @row{ha, int32_t, The high word of x}
+ * @row{hb, int32_t, The high word of y}
+ * @row{high, uint32_t, The high word of t1}
+ * @row{j, int32_t, A temporary of the computation}
+ * @row{k, int32_t, A temporary of the computation}
+ * @row{low, uint32_t, The low word of a}
+ * @row{t1, double, A temporary of the computation}
+ * @row{t2, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @row{y2, double, A temporary of the computation}
+ * @row{yy1, double, A temporary of the computation}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `a` to `x`.
- * 2. Set `b` to `y`.
- * 3. Use the macro `GET_HIGH_WORD()` with the arguments `ha` and `x`.
- * 4. Keep only the bits `0x7fffffff` of `ha`.
- * 5. Use the macro `GET_HIGH_WORD()` with the arguments `hb` and `y`.
- * 6. Keep only the bits `0x7fffffff` of `hb`.
- * 7. If `hb` is greater than `ha`:
- *    1. Set `a` to `y`.
- *    2. Set `b` to `x`.
- *    3. Set `j` to `ha`.
- *    4. Set `ha` to `hb`.
- *    5. Set `hb` to `j`.
+ * 1. Set @p a to @p x.
+ * 2. Set @p b to @p y.
+ * 3. Use the macro @p GET_HIGH_WORD() with the arguments @p ha and @p x.
+ * 4. Keep only the bits @p{0x7fffffff} of @p ha.
+ * 5. Use the macro @p GET_HIGH_WORD() with the arguments @p hb and @p y.
+ * 6. Keep only the bits @p{0x7fffffff} of @p hb.
+ * 7. If @p hb is greater than @p{ha}:
+ *    1. Set @p a to @p y.
+ *    2. Set @p b to @p x.
+ *    3. Set @p j to @p ha.
+ *    4. Set @p ha to @p hb.
+ *    5. Set @p hb to @p j.
  * 8. Otherwise:
- *    1. Set `a` to `x`.
- *    2. Set `b` to `y`.
- * 9. Use the macro `SET_HIGH_WORD()` with the arguments `a` and `ha`.
- * 10. Use the macro `SET_HIGH_WORD()` with the arguments `b` and `hb`.
- * 11. If `(ha-hb)` is greater than `0x3c00000`:
- *     1. Return `a+b`.
- * 12. Set `k` to `0`.
- * 13. If `ha` is greater than `0x5f300000`:
- *     1. If `ha` is greater than or equal to `0x7ff00000`:
- *        1. Set `w` to `a+b`.
- *        2. Use the macro `GET_LOW_WORD()` with the arguments `low` and `a`.
- *        3. If `((ha&0xfffff)|low)` is equal to `0`:
- *           1. Set `w` to `a`.
- *        4. Use the macro `GET_LOW_WORD()` with the arguments `low` and `b`.
- *        5. If `((hb^0x7ff00000)|low)` is equal to `0`:
- *           1. Set `w` to `b`.
- *        6. Return `w`.
- *     2. Subtract `0x25800000` from `ha`.
- *     3. Subtract `0x25800000` from `hb`.
- *     4. Add `600` to `k`.
- *     5. Use the macro `SET_HIGH_WORD()` with the arguments `a` and `ha`.
- *     6. Use the macro `SET_HIGH_WORD()` with the arguments `b` and `hb`.
- * 14. If `hb` is less than `0x20b00000`:
- *     1. If `hb` is less than or equal to `0x000fffff`:
- *        1. Use the macro `GET_LOW_WORD()` with the arguments `low` and `b`.
- *        2. If `(hb|low)` is equal to `0`:
- *           1. Return `a`.
- *        3. Set `t1` to `0`.
- *        4. Use the macro `SET_HIGH_WORD()` with the arguments `t1` and
- *           `0x7fd00000`.
- *        5. Multiply `b` by `t1`.
- *        6. Multiply `a` by `t1`.
- *        7. Subtract `1022` from `k`.
+ *    1. Set @p a to @p x.
+ *    2. Set @p b to @p y.
+ * 9. Use the macro @p SET_HIGH_WORD() with the arguments @p a and @p ha.
+ * 10. Use the macro @p SET_HIGH_WORD() with the arguments @p b and @p hb.
+ * 11. If @p{(ha-hb)} is greater than @p{0x3c00000}:
+ *     1. Return @p{a+b}.
+ * 12. Set @p k to @p 0.
+ * 13. If @p ha is greater than @p{0x5f300000}:
+ *     1. If @p ha is greater than or equal to @p{0x7ff00000}:
+ *        1. Set @p w to @p{a+b}.
+ *        2. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p a.
+ *        3. If @p{((ha&0xfffff)|low)} is equal to @p 0:
+ *           1. Set @p w to @p a.
+ *        4. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p b.
+ *        5. If @p{((hb^0x7ff00000)|low)} is equal to @p 0:
+ *           1. Set @p w to @p b.
+ *        6. Return @p w.
+ *     2. Subtract @p{0x25800000} from @p ha.
+ *     3. Subtract @p{0x25800000} from @p hb.
+ *     4. Add @p 600 to @p k.
+ *     5. Use the macro @p SET_HIGH_WORD() with the arguments @p a and @p ha.
+ *     6. Use the macro @p SET_HIGH_WORD() with the arguments @p b and @p hb.
+ * 14. If @p hb is less than @p{0x20b00000}:
+ *     1. If @p hb is less than or equal to @p{0x000fffff}:
+ *        1. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p b.
+ *        2. If @p{(hb|low)} is equal to @p 0:
+ *           1. Return @p a.
+ *        3. Set @p t1 to @p 0.
+ *        4. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and
+ *           @p{0x7fd00000}.
+ *        5. Multiply @p b by @p t1.
+ *        6. Multiply @p a by @p t1.
+ *        7. Subtract @p 1022 from @p k.
  *     2. Otherwise:
- *        1. Add `0x25800000` to `ha`.
- *        2. Add `0x25800000` to `hb`.
- *        3. Subtract `600` from `k`.
- *        4. Use the macro `SET_HIGH_WORD()` with the arguments `a` and `ha`.
- *        5. Use the macro `SET_HIGH_WORD()` with the arguments `b` and `hb`.
- * 15. Set `w` to `a-b`.
- * 16. If `w` is greater than `b`:
- *     1. Set `t1` to `0`.
- *     2. Use the macro `SET_HIGH_WORD()` with the arguments `t1` and `ha`.
- *     3. Set `t2` to `a-t1`.
- *     4. Call `__ieee754_sqrt()` with the argument `t1*t1-(b*(-b)-t2*(a+t1))`,
- *        and store the result in `w`.
+ *        1. Add @p{0x25800000} to @p ha.
+ *        2. Add @p{0x25800000} to @p hb.
+ *        3. Subtract @p 600 from @p k.
+ *        4. Use the macro @p SET_HIGH_WORD() with the arguments @p a and @p ha.
+ *        5. Use the macro @p SET_HIGH_WORD() with the arguments @p b and @p hb.
+ * 15. Set @p w to @p{a-b}.
+ * 16. If @p w is greater than @p{b}:
+ *     1. Set @p t1 to @p 0.
+ *     2. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and @p ha.
+ *     3. Set @p t2 to @p{a-t1}.
+ *     4. Call @p{__ieee754_sqrt()} with the argument
+ *        @p{t1*t1-(b*(-b)-t2*(a+t1))}, and store the result in @p w.
  * 17. Otherwise:
- *     1. Set `a` to `a+a`.
- *     2. Set `yy1` to `0`.
- *     3. Use the macro `SET_HIGH_WORD()` with the arguments `yy1` and `hb`.
- *     4. Set `y2` to `b - yy1`.
- *     5. Set `t1` to `0`.
- *     6. Use the macro `SET_HIGH_WORD()` with the arguments `t1` and
- *        `ha+0x00100000`.
- *     7. Set `t2` to `a - t1`.
- *     8. Call `__ieee754_sqrt()` with the argument
- *        `t1*yy1-(w*(-w)-(t1*y2+t2*b))`, and store the result in `w`.
- * 18. If `k` is not equal to `0`:
- *     1. Set `t1` to `1.0`.
- *     2. Use the macro `GET_HIGH_WORD()` with the arguments `high` and `t1`.
- *     3. Use the macro `SET_HIGH_WORD()` with the arguments `t1` and
- *        `high+(k<<20)`.
- *     4. Return `t1*w`.
+ *     1. Set @p a to @p{a+a}.
+ *     2. Set @p yy1 to @p 0.
+ *     3. Use the macro @p SET_HIGH_WORD() with the arguments @p yy1 and @p hb.
+ *     4. Set @p y2 to @p{b - yy1}.
+ *     5. Set @p t1 to @p 0.
+ *     6. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and
+ *        @p{ha+0x00100000}.
+ *     7. Set @p t2 to @p{a - t1}.
+ *     8. Call @p{__ieee754_sqrt()} with the argument
+ *        @p{t1*yy1-(w*(-w)-(t1*y2+t2*b))}, and store the result in @p w.
+ * 18. If @p k is not equal to @p 0:
+ *     1. Set @p t1 to @p{1.0}.
+ *     2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t1.
+ *     3. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and
+ *        @p{high+(k<<20)}.
+ *     4. Return @p{t1*w}.
  * 19. Otherwise:
- *     1. Return `w`.
+ *     1. Return @p w.
  *
  * @calls
- * - `__ieee754_sqrt()`
+ * - @p{__ieee754_sqrt()}
  */
 double
 __ieee754_hypot(double x, double y)

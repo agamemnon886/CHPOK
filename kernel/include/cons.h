@@ -30,6 +30,13 @@
  * cons_buffer_t of kernel/libc/console.c are moved here; the enum types are
  * named with _e: pok_ret_e (was pok_ret_t); the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef JET_CONS_H
@@ -53,7 +60,7 @@
 extern jet_iostream_t jet_stream_null;
 
 /**
- * @typename `jet_console_t`
+ * @typename jet_console_t
  *
  * @description
  * Console which incorporates write and read streams.
@@ -81,7 +88,7 @@ extern jet_console_t jet_console_debug;
  * Read characters from console until 'length' characters has been read
  * or none characters are left in the console.
  */
-/** \cond */
+/** @prototypes */
 size_t jet_console_read(char* s, size_t length);
 
 /*
@@ -120,10 +127,10 @@ int32_t read_serial_0(void);
 int32_t data_to_read_1(void);
 int32_t read_serial_1(void);
 
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `CONSBUFSIZE`
+ * @macroname CONSBUFSIZE
  *
  * @description
  * The size of the ring buffer of the characters read from the main console
@@ -132,7 +139,7 @@ int32_t read_serial_1(void);
 #define CONSBUFSIZE 512U
 
 /**
- * @typename `cons_buffer_t`
+ * @typename cons_buffer_t
  *
  * @description
  * The ring buffer of the characters read from the main console and not yet

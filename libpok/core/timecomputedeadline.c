@@ -21,6 +21,11 @@
  * Modified by Kirill Brazhnikov, 2026-11-19: the design of
  * pok_time_compute_deadline() is None.: it is compiled only with
  * POK_NEEDS_TIME, which no configuration defines.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -42,16 +47,16 @@
 #include <core/time.h>
 
 /**
- * @funcname `pok_time_compute_deadline`
+ * @funcname pok_time_compute_deadline
  *
  * @description
  * Computes a deadline from now: the current time plus a relative time.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `relative` | `const pok_time_t` | [in] The relative time. |
- * | `absolute` | `pok_time_t *` | [out] Where the deadline is stored. |
+ * @table
+ * @row{relative, const pok_time_t, [in] The relative time.}
+ * @row{absolute, pok_time_t *, [out] Where the deadline is stored.}
+ * @endtable
  *
  * @return POK_ERRNO_OK, or POK_ERRNO_TIME if the time can't be read.
  *
@@ -69,7 +74,7 @@
  * None.
  *
  * @calls
- * - `pok_time_gettick()`
+ * - pok_time_gettick()
  */
 pok_ret_e pok_time_compute_deadline (const pok_time_t relative,
     pok_time_t* absolute)

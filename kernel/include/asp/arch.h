@@ -28,6 +28,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 /* Unsorted arch-specific functions. */
@@ -40,7 +47,7 @@
 // TODO: Where should be that definition?
 
 /**
- * @macroname `KERNEL_STACK_SIZE_DEFAULT`
+ * @macroname KERNEL_STACK_SIZE_DEFAULT
  *
  * @description
  * The default size of a kernel stack, in bytes. TODO: Where should be that
@@ -51,7 +58,7 @@
 /*
  * Disable interrupts
  */
-/** \cond */
+/** @prototypes */
 void ja_preempt_disable (void);
 
 /*
@@ -85,6 +92,6 @@ void pok_arch_init(void);
  */
 void ja_cpu_reset(void);
 
-/** \endcond */
+/** @endprototypes */
 
 #endif /* !__POK_ARCH_H__ */

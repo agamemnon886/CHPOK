@@ -22,6 +22,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the declaration of main() of
  * libpok/core/main.c is moved here.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 #ifndef LIBJET_ARINC_INIT_H
@@ -34,7 +38,7 @@
  * 
  * Called by libjet when it is initialized.
  */
-/** \cond */
+/** @prototypes */
 void libjet_arinc_init(void);
 
 /*
@@ -42,10 +46,10 @@ void libjet_arinc_init(void);
  * initializes libjet and calls main().
  */
 int32_t pok_partition_start(void);
-/** \endcond */
+/** @endprototypes */
 
-/** \cond */
+/** @prototypes */
 int main(void);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_ARINC_INIT_H */

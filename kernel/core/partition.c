@@ -58,6 +58,12 @@
  * states one outcome that a caller sees, with every value that the function
  * returns and every error that it reports for it (yes and no answers have one
  * each); the outcomes that had no HLR have one now.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -82,16 +88,16 @@
  */
 
 /**
- * @funcname `pok_partition_init`
+ * @funcname pok_partition_init
  *
  * @description
  * Initializes the common part of a partition: allocates its ring of events, if
  * it can receive events.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in,out] The partition. |
+ * @table
+ * @row{part, pok_partition_t *, [in,out] The partition.}
+ * @endtable
  *
  * @globals
  * None.
@@ -100,42 +106,36 @@
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_POK_PARTITION_INIT_01}: `pok_partition_init()` shall
+ * - @hlrid{HLRQ_PARTITION_POK_PARTITION_INIT_01}: @p pok_partition_init() shall
  *   give a partition that can receive events the ring of its events, at
  *   initialization.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *   - \srqref{SRQ_JET_MEM_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_INIT_01}
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_INIT_02}
+ *   @traced_from{SRQ_JET_SCHED_005, SRQ_JET_MEM_010}
+ *   @traces_to{LLRQ_PARTITION_POK_PARTITION_INIT_01,
+ *     LLRQ_PARTITION_POK_PARTITION_INIT_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_INIT_01}: If `partition_event_max` of
- *   `part` is not 0, `pok_partition_init()` shall set its `partition_events` to
- *   the result of `ja_mem_alloc_aligned()` for the size of an event times
- *   `partition_event_max` plus 1, and the alignment of an event.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_INIT_01}
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_INIT_02}: If `partition_event_max` of
- *   `part` is 0, `pok_partition_init()` shall set its `partition_events` to
- *   NULL without calling `ja_mem_alloc_aligned()`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_INIT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_INIT_01}: If @p partition_event_max of
+ *   @p part is not 0, @p pok_partition_init() shall set its @p partition_events
+ *   to the result of @p ja_mem_alloc_aligned() for the size of an event times
+ *   @p partition_event_max plus 1, and the alignment of an event.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_INIT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_INIT_02}: If @p partition_event_max of
+ *   @p part is 0, @p pok_partition_init() shall set its @p partition_events to
+ *   NULL without calling @p ja_mem_alloc_aligned().
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_INIT_01}
  *
  * @design
- * 1. If `part->partition_event_max` is not equal to `0U`:
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_INIT_01}
- *    1. Call `ja_mem_alloc_aligned()` with the arguments
- *       `sizeof(*part->partition_events) * (part->partition_event_max + 1U)`
- *       and `__alignof__(*part->partition_events)`, and store the result in
- *       `part->partition_events`.
- * 2. Otherwise: \llrref{LLRQ_PARTITION_POK_PARTITION_INIT_02}
- *    1. Set `part->partition_events` to `NULL`.
+ * 1. If @p{part->partition_event_max} is not equal to @p{0U}:
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_INIT_01}
+ *    1. Call @p ja_mem_alloc_aligned() with the arguments
+ *       @p{sizeof(*part->partition_events) * (part->partition_event_max + 1U)}
+ *       and @p{__alignof__(*part->partition_events)}, and store the result in
+ *       @p{part->partition_events}.
+ * 2. Otherwise: @llrref{LLRQ_PARTITION_POK_PARTITION_INIT_02}
+ *    1. Set @p{part->partition_events} to @p NULL.
  *
  * @calls
- * - `ja_mem_alloc_aligned()`
+ * - ja_mem_alloc_aligned()
  */
 void pok_partition_init(pok_partition_t* part)
 {
@@ -158,62 +158,58 @@ void pok_partition_init(pok_partition_t* part)
 }
 
 /**
- * @funcname `for_each_partition`
+ * @funcname for_each_partition
  *
  * @description
  * Calls a function for every partition: the monitor and GDB partitions (if
  * configured) and the ARINC 653 partitions.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `f` | `void (*)(pok_partition_t* part)` | [in] The function. |
+ * @table
+ * @row{f, void (*)(pok_partition_t* part), [in] The function.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `partition_gdb` | `pok_partition_t` | The GDB server partition |
- * | `partition_monitor` | `pok_partition_t` | The monitor partition |
- * | `pok_partitions_arinc` | `pok_partition_arinc_t[]` | The ARINC 653 partitions (generated) |
- * | `pok_partitions_arinc_n` | `const uint8_t` | Their number |
+ * @table
+ * @row{partition_gdb, pok_partition_t, The GDB server partition}
+ * @row{partition_monitor, pok_partition_t, The monitor partition}
+ * @row{pok_partitions_arinc, pok_partition_arinc_t[], The ARINC 653 partitions
+ *   (generated)}
+ * @row{pok_partitions_arinc_n, const uint8_t, Their number}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `uint32_t` | The index of an ARINC 653 partition |
+ * @table
+ * @row{i, uint32_t, The index of an ARINC 653 partition}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_FOR_EACH_PARTITION_01}: `for_each_partition()` shall
+ * - @hlrid{HLRQ_PARTITION_FOR_EACH_PARTITION_01}: @p for_each_partition() shall
  *   call a function for every partition of the module: the monitor and the GDB
  *   partitions, if they are configured, then the ARINC 653 partitions in the
  *   order of the configuration.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_HM_003}
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
+ *   @traced_from{SRQ_JET_HM_003, SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_FOR_EACH_PARTITION_01}: `for_each_partition()` shall
- *   call `f` for `partition_monitor` and `partition_gdb` if they are built,
- *   then for the base part of each of the `pok_partitions_arinc_n` partitions.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_FOR_EACH_PARTITION_01}
+ * - @llrid{LLRQ_PARTITION_FOR_EACH_PARTITION_01}: @p for_each_partition() shall
+ *   call @p f for @p partition_monitor and @p partition_gdb if they are built,
+ *   then for the base part of each of the @p pok_partitions_arinc_n partitions.
+ *   @traced_from{HLRQ_PARTITION_FOR_EACH_PARTITION_01}
  *
  * @design
- * 1. Call the function `f` with the address of `partition_monitor`.
- *    \llrref{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
- * 2. Call the function `f` with the address of `partition_gdb`.
- *    \llrref{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
- * 3. Set `i` to `0U`; then while `i` is less than `pok_partitions_arinc_n`,
- *    repeat (after each pass: increment `i`):
- *    \llrref{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
- *    1. Call the function `f` with the address of
- *       `pok_partitions_arinc[i].base_part`.
+ * 1. Call the function @p f with the address of @p partition_monitor.
+ *    @llrref{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
+ * 2. Call the function @p f with the address of @p partition_gdb.
+ *    @llrref{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
+ * 3. Set @p i to @p{0U}; then while @p i is less than
+ *    @p pok_partitions_arinc_n, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_PARTITION_FOR_EACH_PARTITION_01}
+ *    1. Call the function @p f with the address of
+ *       @p{pok_partitions_arinc[i].base_part}.
  *
  * @calls
- * - `f()` (indirect)
+ * - @p f() (indirect)
  */
 void for_each_partition(void (*f)(pok_partition_t* part))
 {
@@ -233,79 +229,73 @@ void for_each_partition(void (*f)(pok_partition_t* part))
 }
 
 /**
- * @funcname `pok_partition_add_event`
+ * @funcname pok_partition_add_event
  *
  * @description
  * Adds an event to a partition's ring and marks the partition as having events
  * if the ring was empty. Called with global preemption disabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in,out] The partition. |
- * | `event_type` | `jet_partition_event_type_e` | [in] The type of the event. |
- * | `handler_id` | `uint16_t` | [in] The object the event is for (e.g. a port). |
+ * @table
+ * @row{part, pok_partition_t *, [in,out] The partition.}
+ * @row{event_type, jet_partition_event_type_e, [in] The type of the event.}
+ * @row{handler_id, uint16_t, [in] The object the event is for (e.g. a port).}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `partition_event` | `jet_partition_event_t *` | The ring element written |
- * | `set_event` | `pok_bool_t` | Whether the ring was empty |
+ * @table
+ * @row{partition_event, jet_partition_event_t *, The ring element written}
+ * @row{set_event, pok_bool_t, Whether the ring was empty}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}:
- *   `pok_partition_add_event()` shall add an event to the ring of a partition,
+ * - @hlrid{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}:
+ *   @p pok_partition_add_event() shall add an event to the ring of a partition,
  *   to be handled by the partition, and mark the partition as having events if
  *   it had none.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *   - \srqref{SRQ_JET_IPC_013}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_02}
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}
+ *   @traced_from{SRQ_JET_SCHED_005, SRQ_JET_IPC_013}
+ *   @traces_to{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01,
+ *     LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_02,
+ *     LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}:
- *   `pok_partition_add_event()` shall set `handler_id` and `event_type` of the
- *   element `partition_event_end` of `partition_events` of `part` to the
- *   arguments of the same names, and increment `partition_event_end`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_02}: If and only if
- *   `partition_event_end` is then greater than `partition_event_max`,
- *   `pok_partition_add_event()` shall set it to 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}: If and only if
- *   `partition_event_end` was equal to `partition_event_begin` at entry,
- *   `pok_partition_add_event()` shall set `is_event` of `part` to `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}:
+ *   @p pok_partition_add_event() shall set @p handler_id and @p event_type of
+ *   the element @p partition_event_end of @p partition_events of @p part to the
+ *   arguments of the same names, and increment @p partition_event_end.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_02}: If and only if
+ *   @p partition_event_end is then greater than @p partition_event_max,
+ *   @p pok_partition_add_event() shall set it to 0.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}: If and only if
+ *   @p partition_event_end was equal to @p partition_event_begin at entry,
+ *   @p pok_partition_add_event() shall set @p is_event of @p part to @p{TRUE}.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
  *
  * @design
- * 1. Set `set_event` to
- *    `(part->partition_event_end == part->partition_event_begin)`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}
- * 2. Set `partition_event` to
- *    `part->partition_events + part->partition_event_end`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
- * 3. Set `partition_event->handler_id` to `handler_id`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
- * 4. Set `partition_event->event_type` to `event_type`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
- * 5. Increment `part->partition_event_end`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
- * 6. If `part->partition_event_end` is greater than
- *    `part->partition_event_max`:
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_02}
- *    1. Set `part->partition_event_end` to `0`.
- * 7. If `set_event` is true: \llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}
- *    1. Set `part->is_event` to `TRUE`.
+ * 1. Set @p set_event to
+ *    @p{(part->partition_event_end == part->partition_event_begin)}.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}
+ * 2. Set @p partition_event to
+ *    @p{part->partition_events + part->partition_event_end}.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
+ * 3. Set @p{partition_event->handler_id} to @p handler_id.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
+ * 4. Set @p{partition_event->event_type} to @p event_type.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
+ * 5. Increment @p{part->partition_event_end}.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01}
+ * 6. If @p{part->partition_event_end} is greater than
+ *    @p{part->partition_event_max}:
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_02}
+ *    1. Set @p{part->partition_event_end} to @p 0.
+ * 7. If @p set_event is true:
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_ADD_EVENT_03}
+ *    1. Set @p{part->is_event} to @p{TRUE}.
  *
  * @calls
  * None.
@@ -347,104 +337,96 @@ void pok_partition_add_event(pok_partition_t* part,
 
 
 /**
- * @funcname `pok_partition_get_event`
+ * @funcname pok_partition_get_event
  *
  * @description
  * Takes the next event from the current partition's ring. Called with local
  * preemption disabled.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `event` | `jet_partition_event_t *` | [out] Where the event is stored. |
+ * @table
+ * @row{event, jet_partition_event_t *, [out] Where the event is stored.}
+ * @endtable
  *
  * @return TRUE if an event was taken, FALSE if the ring is empty.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `current_partition` | `pok_partition_t *` | The running partition |
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | The current partition |
- * | `partition_event_begin` | `uint16_t` | The ring's start |
- * | `partition_event_end` | `uint16_t` | The ring's end (read once) |
+ * @table
+ * @row{part, pok_partition_t *, The current partition}
+ * @row{partition_event_begin, uint16_t, The ring's start}
+ * @row{partition_event_end, uint16_t, The ring's end (read once)}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}: If the ring of events of
- *   the current partition is not empty, `pok_partition_get_event()` shall take
+ * - @hlrid{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}: If the ring of events of
+ *   the current partition is not empty, @p pok_partition_get_event() shall take
  *   its next event, in the order in which the events were added, and return
- *   `TRUE`.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03}
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
- * - \hlrid{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}: If the ring of events of
- *   the current partition is empty, `pok_partition_get_event()` shall return
- *   `FALSE` without giving an event.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
+ *   @p{TRUE}.
+ *   @traced_from{SRQ_JET_SCHED_005}
+ *   @traces_to{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02,
+ *     LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03,
+ *     LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
+ * - @hlrid{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}: If the ring of events of
+ *   the current partition is empty, @p pok_partition_get_event() shall return
+ *   @p{FALSE} without giving an event.
+ *   @traced_from{SRQ_JET_SCHED_005}
+ *   @traces_to{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}: If `partition_event_end`
- *   of `current_partition`, read once (`ACCESS_ONCE()`), is equal to its
- *   `partition_event_begin`, `pok_partition_get_event()` shall return `FALSE`
- *   and leave `event` and the ring as they are.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}: If they differ,
- *   `pok_partition_get_event()` shall store the element `partition_event_begin`
- *   of `partition_events`, read once, at `event` and return `TRUE`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03}: If they differ and
- *   `partition_event_begin` is `partition_event_max`,
- *   `pok_partition_get_event()` shall set `partition_event_begin` to 0, written
- *   once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}: If they differ and
- *   `partition_event_begin` is not `partition_event_max`,
- *   `pok_partition_get_event()` shall set `partition_event_begin` to its value
- *   plus 1, written once.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}: If
+ *   @p partition_event_end of @p current_partition, read once (@p
+ *   ACCESS_ONCE()), is equal to its @p partition_event_begin,
+ *   @p pok_partition_get_event() shall return @p{FALSE} and leave @p event and
+ *   the ring as they are.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}: If they differ,
+ *   @p pok_partition_get_event() shall store the element
+ *   @p partition_event_begin of @p partition_events, read once, at @p event and
+ *   return @p{TRUE}.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03}: If they differ and
+ *   @p partition_event_begin is @p partition_event_max,
+ *   @p pok_partition_get_event() shall set @p partition_event_begin to 0,
+ *   written once.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}: If they differ and
+ *   @p partition_event_begin is not @p partition_event_max,
+ *   @p pok_partition_get_event() shall set @p partition_event_begin to its
+ *   value plus 1, written once.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
  *
  * @design
- * 1. Set `part` to `current_partition`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
- * 2. Set `partition_event_begin` to `part->partition_event_begin`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
- * 3. Set `partition_event_end` to `ACCESS_ONCE(part->partition_event_end)`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
- * 4. If `partition_event_end` is equal to `partition_event_begin`:
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
- *    1. Return `FALSE`.
- * 5. Set `*event` to
- *    `ACCESS_ONCE(part->partition_events[partition_event_begin])`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
- * 6. Use the macro `ACCESS_ONCE()` with the argument
- *    `part->partition_event_begin) = (partition_event_begin ==`
- *    `part->partition_event_max) ? 0U: (partition_event_begin + 1U`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
- * 7. Return `TRUE`. \llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
+ * 2. Set @p partition_event_begin to @p{part->partition_event_begin}.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
+ * 3. Set @p partition_event_end to @p{ACCESS_ONCE(part->partition_event_end)}.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
+ * 4. If @p partition_event_end is equal to @p{partition_event_begin}:
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_01}
+ *    1. Return @p{FALSE}.
+ * 5. Set @p{*event} to
+ *    @p{ACCESS_ONCE(part->partition_events[partition_event_begin])}.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
+ * 6. Use the macro @p ACCESS_ONCE() with the argument
+ *    @p{part->partition_event_begin) = (partition_event_begin ==}
+ *    @p{part->partition_event_max) ? 0U: (partition_event_begin + 1U}.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
+ * 7. Return @p{TRUE}. @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
  *
  * @calls
  * None.
@@ -470,16 +452,16 @@ pok_bool_t pok_partition_get_event(jet_partition_event_t* event)
 }
 
 /**
- * @funcname `pok_partition_set_timer`
+ * @funcname pok_partition_set_timer
  *
  * @description
  * Sets the time at which a partition wants its timer event.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [out] The partition. |
- * | `timer_new` | `pok_time_t` | [in] The time, or 0 for none. |
+ * @table
+ * @row{part, pok_partition_t *, [out] The partition.}
+ * @row{timer_new, pok_time_t, [in] The time, or 0 for none.}
+ * @endtable
  *
  * @globals
  * None.
@@ -488,26 +470,21 @@ pok_bool_t pok_partition_get_event(jet_partition_event_t* event)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}:
- *   `pok_partition_set_timer()` shall set the time at which a partition wants
+ * - @hlrid{HLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}:
+ *   @p pok_partition_set_timer() shall set the time at which a partition wants
  *   its timer event.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_SCHED_005}
- *   - \srqref{SRQ_JET_TIME_008}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
+ *   @traced_from{SRQ_JET_SCHED_005, SRQ_JET_TIME_008}
+ *   @traces_to{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}:
- *   `pok_partition_set_timer()` shall store `timer_new` in the `timer` of the
- *   partition.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}:
+ *   @p pok_partition_set_timer() shall store @p timer_new in the @p timer of
+ *   the partition.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
  *
  * @design
- * 1. Set `part->timer` to `timer_new`.
- *    \llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
+ * 1. Set @p{part->timer} to @p timer_new.
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
  *
  * @calls
  * None.
@@ -520,7 +497,7 @@ void pok_partition_set_timer(pok_partition_t* part,
 
 
 /**
- * @funcname `kernel_thread_on_event`
+ * @funcname kernel_thread_on_event
  *
  * @description
  * The on_event operation of kernel-only partitions: never called.
@@ -532,28 +509,24 @@ void pok_partition_set_timer(pok_partition_t* part,
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}:
- *   `kernel_thread_on_event()` shall never be called: kernel-only partitions
+ * - @hlrid{HLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}:
+ *   @p kernel_thread_on_event() shall never be called: kernel-only partitions
  *   get no events.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_PART_010}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}
+ *   @traced_from{SRQ_JET_PART_010}
+ *   @traces_to{LLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}:
- *   `kernel_thread_on_event()` shall call `pok_assertion_fail()` with
- *   `"unreachable"`, the file and the line (`unreachable()`).
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}
+ * - @llrid{LLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}:
+ *   @p kernel_thread_on_event() shall call @p pok_assertion_fail() with
+ *   @p{"unreachable"}, the file and the line (@p unreachable()).
+ *   @traced_from{HLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}
  *
  * @design
- * 1. Use the macro `unreachable()`.
- *    \llrref{LLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}
+ * 1. Use the macro @p unreachable().
+ *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_ON_EVENT_01}
  *
  * @calls
- * - `pok_assertion_fail()`
+ * - pok_assertion_fail()
  */
 static void kernel_thread_on_event(void)
 {
@@ -564,15 +537,15 @@ static void kernel_thread_on_event(void)
 #ifdef POK_NEEDS_GDB
 
 /**
- * @funcname `kernel_thread_get_number_of_threads`
+ * @funcname kernel_thread_get_number_of_threads
  *
  * @description
  * The GDB operation of kernel-only partitions: the number of threads.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition (not used). |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition (not used).}
+ * @endtable
  *
  * @return 1: the kernel thread.
  *
@@ -583,23 +556,20 @@ static void kernel_thread_on_event(void)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}:
- *   `kernel_thread_get_number_of_threads()` shall return 1, the number of
+ * - @hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}:
+ *   @p kernel_thread_get_number_of_threads() shall return 1, the number of
  *   threads of a kernel-only partition for the GDB server.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}:
- *   `kernel_thread_get_number_of_threads()` shall return 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}
+ * - @llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}:
+ *   @p kernel_thread_get_number_of_threads() shall return 1.
+ *   @traced_from{HLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}
  *
  * @design
- * 1. Return `1`. \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}
+ * 1. Return @p 1.
+ *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_NUMBER_OF_THREADS_01}
  *
  * @calls
  * None.
@@ -611,15 +581,15 @@ static int32_t kernel_thread_get_number_of_threads(pok_partition_t* part)
 }
 
 /**
- * @funcname `kernel_thread_get_current_thread_index`
+ * @funcname kernel_thread_get_current_thread_index
  *
  * @description
  * The GDB operation of kernel-only partitions: the index of the current thread.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition (not used). |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition (not used).}
+ * @endtable
  *
  * @return 0: the kernel thread.
  *
@@ -630,24 +600,20 @@ static int32_t kernel_thread_get_number_of_threads(pok_partition_t* part)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}:
- *   `kernel_thread_get_current_thread_index()` shall tell the GDB server that
+ * - @hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}:
+ *   @p kernel_thread_get_current_thread_index() shall tell the GDB server that
  *   the current thread of a kernel-only partition is its thread 0.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}:
- *   `kernel_thread_get_current_thread_index()` shall return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}
+ * - @llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}:
+ *   @p kernel_thread_get_current_thread_index() shall return 0.
+ *   @traced_from{HLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}
  *
  * @design
- * 1. Return `0`.
- *    \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}
+ * 1. Return @p 0.
+ *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_CURRENT_THREAD_INDEX_01}
  *
  * @calls
  * None.
@@ -659,18 +625,18 @@ static int32_t kernel_thread_get_current_thread_index(pok_partition_t* part)
 }
 
 /**
- * @funcname `kernel_thread_get_thread_at_index`
+ * @funcname kernel_thread_get_thread_at_index
  *
  * @description
  * The GDB operation of kernel-only partitions: whether there is a thread at an
  * index.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition (not used). |
- * | `index` | `int32_t` | [in] The index. |
- * | `private` | `void **` | [in] The thread's private data (not used). |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition (not used).}
+ * @row{index, int32_t, [in] The index.}
+ * @row{private, void **, [in] The thread's private data (not used).}
+ * @endtable
  *
  * @return 0 for index 0, 1 (no thread) otherwise.
  *
@@ -681,37 +647,29 @@ static int32_t kernel_thread_get_current_thread_index(pok_partition_t* part)
  * None.
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}: If `index` is
- *   0, `kernel_thread_get_thread_at_index()` shall return 0: a kernel-only
+ * - @hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}: If @p index is
+ *   0, @p kernel_thread_get_thread_at_index() shall return 0: a kernel-only
  *   partition has a thread there.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}
- * - \hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}: If `index` is
- *   not 0, `kernel_thread_get_thread_at_index()` shall return 1: a kernel-only
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}
+ * - @hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}: If @p index is
+ *   not 0, @p kernel_thread_get_thread_at_index() shall return 1: a kernel-only
  *   partition has no thread there.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}: If `index` is
- *   0, `kernel_thread_get_thread_at_index()` shall return 0.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}
- * - \llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}: If `index` is
- *   not 0, `kernel_thread_get_thread_at_index()` shall return 1.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
+ * - @llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}: If @p index is
+ *   0, @p kernel_thread_get_thread_at_index() shall return 0.
+ *   @traced_from{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}
+ * - @llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}: If @p index is
+ *   not 0, @p kernel_thread_get_thread_at_index() shall return 1.
+ *   @traced_from{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
  *
  * @design
- * 1. Return `0` if `index` is equal to `0`, otherwise `1`.
- *    \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01},
- *    \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
+ * 1. Return @p 0 if @p index is equal to @p 0, otherwise @p 1.
+ *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01},
+ *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
  *
  * @calls
  * None.
@@ -725,53 +683,50 @@ static int32_t kernel_thread_get_thread_at_index(pok_partition_t* part,
 }
 
 /**
- * @funcname `kernel_thread_get_thread_info`
+ * @funcname kernel_thread_get_thread_info
  *
  * @description
  * The GDB operation of kernel-only partitions: the description of the thread.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `part` | `pok_partition_t *` | [in] The partition (not used). |
- * | `index` | `int32_t` | [in] The index (not used). |
- * | `private` | `void *` | [in] The thread's private data (not used). |
- * | `print_cb` | `print_cb_t` | [in] The function that prints the description. |
- * | `cb_data` | `void *` | [in] The data passed to print_cb. |
+ * @table
+ * @row{part, pok_partition_t *, [in] The partition (not used).}
+ * @row{index, int32_t, [in] The index (not used).}
+ * @row{private, void *, [in] The thread's private data (not used).}
+ * @row{print_cb, print_cb_t, [in] The function that prints the description.}
+ * @row{cb_data, void *, [in] The data passed to print_cb.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `kernel_thread_name` | `static const char *` | The description: "kernel_thread" |
+ * @table
+ * @row{kernel_thread_name, static const char *, The description:
+ *   "kernel_thread"}
+ * @endtable
  *
  * @hlr
- * - \hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}:
- *   `kernel_thread_get_thread_info()` shall give the GDB server the description
- *   of the thread of a kernel-only partition.
- *   <br>Traced From:
- *   - \srqref{SRQ_JET_DBG_002}
- *
- *   Traces To:
- *   - \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}
+ * - @hlrid{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}:
+ *   @p kernel_thread_get_thread_info() shall give the GDB server the
+ *   description of the thread of a kernel-only partition.
+ *   @traced_from{SRQ_JET_DBG_002}
+ *   @traces_to{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}
  *
  * @llr
- * - \llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}:
- *   `kernel_thread_get_thread_info()` shall call `print_cb` once with
- *   `"kernel_thread"`, the result of `strlen()` for it and `cb_data`.
- *   <br>Traced From:
- *   - \hlrref{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}
+ * - @llrid{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}:
+ *   @p kernel_thread_get_thread_info() shall call @p print_cb once with
+ *   @p{"kernel_thread"}, the result of @p strlen() for it and @p cb_data.
+ *   @traced_from{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}
  *
  * @design
- * 1. Call the function `print_cb` with the arguments `kernel_thread_name`,
- *    `strlen(kernel_thread_name)` and `cb_data`.
- *    \llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}
+ * 1. Call the function @p print_cb with the arguments @p kernel_thread_name,
+ *    @p{strlen(kernel_thread_name)} and @p cb_data.
+ *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_INFO_01}
  *
  * @calls
- * - `print_cb()` (indirect)
- * - `strlen()`
+ * - @p print_cb() (indirect)
+ * - strlen()
  */
 static void kernel_thread_get_thread_info(pok_partition_t* part,
    int32_t index, void* private,

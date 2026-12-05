@@ -32,6 +32,12 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: The function headers no longer
  * have a step for the declaration of a local variable; the @locals table
  * describes it, and an initialized one is set in a step.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -54,35 +60,35 @@
  */
 
 /**
- * @funcname `string_stream_emit_character`
+ * @funcname string_stream_emit_character
  *
  * @description
  * The output function of vsnprintf(): stores a character if there is room (one
  * byte stays for the NUL) and counts it in any case.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `c` | `char` | [in] The character. |
- * | `_sstream` | `void *` | [in,out] The buffer and its counts. |
+ * @table
+ * @row{c, char, [in] The character.}
+ * @row{_sstream, void *, [in,out] The buffer and its counts.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `sstream` | `string_stream_t *` | The buffer and its counts |
+ * @table
+ * @row{sstream, string_stream_t *, The buffer and its counts}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `sstream` to `_sstream`.
- * 2. If `sstream->bytes_written` is less than `sstream->bytes_max`:
- *    1. Set `sstream->str[sstream->bytes_written]` to `c`.
- * 3. Increment `sstream->bytes_written`.
+ * 1. Set @p sstream to @p{_sstream}.
+ * 2. If @p{sstream->bytes_written} is less than @p{sstream->bytes_max}:
+ *    1. Set @p{sstream->str[sstream->bytes_written]} to @p c.
+ * 3. Increment @p{sstream->bytes_written}.
  *
  * @calls
  * None.
@@ -99,19 +105,19 @@ static void string_stream_emit_character(char c, void *_sstream)
 }
 
 /**
- * @funcname `vsnprintf`
+ * @funcname vsnprintf
  *
  * @description
  * Formatted output into a buffer of a size, NUL-terminated (C standard); the
  * output is cut to the size.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] The buffer. |
- * | `n` | `size_t` | [in] Its size. |
- * | `format` | `const char *` | [in] The format. |
- * | `arg` | `va_list` | [in] The variable arguments. |
+ * @table
+ * @row{s, char *, [out] The buffer.}
+ * @row{n, size_t, [in] Its size.}
+ * @row{format, const char *, [in] The format.}
+ * @row{arg, va_list, [in] The variable arguments.}
+ * @endtable
  *
  * @return The number of characters of the whole output (without the NUL).
  *
@@ -119,31 +125,31 @@ static void string_stream_emit_character(char c, void *_sstream)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `end` | `size_t` | The position of the NUL |
- * | `sstream` | `string_stream_t` | The buffer and its counts |
+ * @table
+ * @row{end, size_t, The position of the NUL}
+ * @row{sstream, string_stream_t, The buffer and its counts}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `sstream.str` to `s`.
- * 2. Set `sstream.bytes_written` to `0U`.
- * 3. Set `sstream.bytes_max` to `(n - 1U)` if `n` is greater than `0U`,
- *    otherwise `0U`.
- * 4. Call `printf_emitter()` with the arguments the address of
- *    `string_stream_emit_character`, the address of `sstream`, `format` and
- *    `arg`.
- * 5. If `n` is greater than `0U`:
- *    1. Set `end` to `sstream.bytes_written` if `sstream.bytes_written` is less
- *       than `sstream.bytes_max`, otherwise `sstream.bytes_max`.
- *    2. Set `s[end]` to `'\0'`.
- * 6. Return `(int) sstream.bytes_written`.
+ * 1. Set @p sstream.str to @p s.
+ * 2. Set @p sstream.bytes_written to @p{0U}.
+ * 3. Set @p sstream.bytes_max to @p{(n - 1U)} if @p n is greater than @p{0U},
+ *    otherwise @p{0U}.
+ * 4. Call @p printf_emitter() with the arguments the address of
+ *    @p{string_stream_emit_character}, the address of @p sstream, @p format and
+ *    @p arg.
+ * 5. If @p n is greater than @p{0U}:
+ *    1. Set @p end to @p sstream.bytes_written if @p sstream.bytes_written is
+ *       less than @p sstream.bytes_max, otherwise @p sstream.bytes_max.
+ *    2. Set @p{s[end]} to @p{'\0'}.
+ * 6. Return @p{(int) sstream.bytes_written}.
  *
  * @calls
- * - `printf_emitter()`
+ * - printf_emitter()
  */
 int vsnprintf(char * s, size_t n, const char * format, va_list arg)
 {
@@ -166,18 +172,18 @@ int vsnprintf(char * s, size_t n, const char * format, va_list arg)
 }
 
 /**
- * @funcname `snprintf`
+ * @funcname snprintf
  *
  * @description
  * Formatted output into a buffer of a size, NUL-terminated (C standard).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `s` | `char *` | [out] The buffer. |
- * | `n` | `size_t` | [in] Its size. |
- * | `format` | `const char *` | [in] The format. |
- * | `...` | `...` | [in] The arguments of the conversions. |
+ * @table
+ * @row{s, char *, [out] The buffer.}
+ * @row{n, size_t, [in] Its size.}
+ * @row{format, const char *, [in] The format.}
+ * @row{..., ..., [in] The arguments of the conversions.}
+ * @endtable
  *
  * @return The number of characters of the whole output (without the NUL).
  *
@@ -185,24 +191,24 @@ int vsnprintf(char * s, size_t n, const char * format, va_list arg)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arg` | `va_list` | The variable arguments |
- * | `res` | `int` | The number of characters |
+ * @table
+ * @row{arg, va_list, The variable arguments}
+ * @row{res, int, The number of characters}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Use the macro `va_start()` with the arguments `arg` and `format`.
- * 2. Call `vsnprintf()` with the arguments `s`, `n`, `format` and `arg`, and
- *    store the result in `res`.
- * 3. Use the macro `va_end()` with the argument `arg`.
- * 4. Return `res`.
+ * 1. Use the macro @p va_start() with the arguments @p arg and @p format.
+ * 2. Call @p vsnprintf() with the arguments @p s, @p n, @p format and @p arg,
+ *    and store the result in @p res.
+ * 3. Use the macro @p va_end() with the argument @p arg.
+ * 4. Return @p res.
  *
  * @calls
- * - `vsnprintf()`
+ * - vsnprintf()
  */
 int snprintf(char * s, size_t n, const char * format, ...)
 {

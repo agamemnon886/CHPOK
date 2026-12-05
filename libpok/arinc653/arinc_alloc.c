@@ -21,6 +21,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-08: Doxygen headers for the file
  * and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -44,48 +50,51 @@
 static size_t arinc_intra_heap_size_current = 0;
 
 /**
- * @funcname `arinc_alloc`
+ * @funcname arinc_alloc
  *
  * @description
  * Allocates memory of a size from the message memory. The memory has the
  * alignment suitable for any object that fits into the size.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size` | `size_t` | [in] The size. |
- * | `alignment` | `size_t` | [in] The alignment. |
+ * @table
+ * @row{size, size_t, [in] The size.}
+ * @row{alignment, size_t, [in] The alignment.}
+ * @endtable
  *
  * @return The memory, or NULL if there isn't enough.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_config_messages_memory_size` | `size_t` | The size of the memory for messages (configuration) |
- * | `arinc_intra_heap` | `char *` | The memory for the messages of buffers and blackboards |
- * | `arinc_intra_heap_size_current` | `size_t` | The size of the message memory allocated |
+ * @table
+ * @row{arinc_config_messages_memory_size, size_t, The size of the memory for
+ *   messages (configuration)}
+ * @row{arinc_intra_heap, char *, The memory for the messages of buffers and
+ *   blackboards}
+ * @row{arinc_intra_heap_size_current, size_t, The size of the message memory
+ *   allocated}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `size_end` | `size_t` | Its end |
- * | `size_start` | `size_t` | The start of the memory, from the start of the area |
+ * @table
+ * @row{size_end, size_t, Its end}
+ * @row{size_start, size_t, The start of the memory, from the start of the area}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `ALIGN()` with the arguments `arinc_intra_heap_size_current` and
- *    `alignment`, and store the result in `size_start`.
- * 2. Set `size_end` to `size_start + size`.
- * 3. If `size_end` is greater than `arinc_config_messages_memory_size`:
- *    1. Return `NULL`.
- * 4. Set `arinc_intra_heap_size_current` to `size_end`.
- * 5. Return `arinc_intra_heap + size_start`.
+ * 1. Call @p ALIGN() with the arguments @p arinc_intra_heap_size_current and
+ *    @p alignment, and store the result in @p size_start.
+ * 2. Set @p size_end to @p{size_start + size}.
+ * 3. If @p size_end is greater than @p{arinc_config_messages_memory_size}:
+ *    1. Return @p NULL.
+ * 4. Set @p arinc_intra_heap_size_current to @p size_end.
+ * 5. Return @p{arinc_intra_heap + size_start}.
  *
  * @calls
- * - `ALIGN()`
+ * - ALIGN()
  */
 void* arinc_alloc(size_t size, size_t alignment)
 {
@@ -106,7 +115,7 @@ void* arinc_alloc(size_t size, size_t alignment)
  */
 
 /**
- * @funcname `arinc_allocator_get_state`
+ * @funcname arinc_allocator_get_state
  *
  * @description
  * Returns the current state of the allocator (the size allocated).
@@ -114,9 +123,10 @@ void* arinc_alloc(size_t size, size_t alignment)
  * @return The state.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_intra_heap_size_current` | `size_t` | The size of the message memory allocated |
+ * @table
+ * @row{arinc_intra_heap_size_current, size_t, The size of the message memory
+ *   allocated}
+ * @endtable
  *
  * @locals
  * None.
@@ -126,7 +136,7 @@ void* arinc_alloc(size_t size, size_t alignment)
  * @llr
  *
  * @design
- * 1. Return `arinc_intra_heap_size_current`.
+ * 1. Return @p arinc_intra_heap_size_current.
  *
  * @calls
  * None.
@@ -137,21 +147,22 @@ arinc_allocator_state arinc_allocator_get_state(void)
 }
 
 /**
- * @funcname `arinc_allocator_reset_state`
+ * @funcname arinc_allocator_reset_state
  *
  * @description
  * Restores the state of the allocator, previously obtained with
  * arinc_allocator_get_state() (frees what was allocated since).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `state` | `arinc_allocator_state` | [in] The state. |
+ * @table
+ * @row{state, arinc_allocator_state, [in] The state.}
+ * @endtable
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `arinc_intra_heap_size_current` | `size_t` | The size of the message memory allocated |
+ * @table
+ * @row{arinc_intra_heap_size_current, size_t, The size of the message memory
+ *   allocated}
+ * @endtable
  *
  * @locals
  * None.
@@ -161,7 +172,7 @@ arinc_allocator_state arinc_allocator_get_state(void)
  * @llr
  *
  * @design
- * 1. Set `arinc_intra_heap_size_current` to `state`.
+ * 1. Set @p arinc_intra_heap_size_current to @p state.
  *
  * @calls
  * None.

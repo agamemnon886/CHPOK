@@ -16,6 +16,11 @@
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-09: Doxygen headers for the file
  * and its functions.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -55,17 +60,17 @@ __weak_alias(atan2f, _atan2f)
 #endif
 
 /**
- * @funcname `atan2f`
+ * @funcname atan2f
  *
  * @description
  * Computes the arc tangent of y/x, in the quadrant of (x, y), in float (C
- * standard): the wrapper of `__ieee754_atan2f()`.
+ * standard): the wrapper of @p{__ieee754_atan2f()}.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `y` | `float` | [in] The second argument. |
- * | `x` | `float` | [in] The argument. |
+ * @table
+ * @row{y, float, [in] The second argument.}
+ * @row{x, float, [in] The argument.}
+ * @endtable
  *
  * @return The result.
  *
@@ -80,11 +85,11 @@ __weak_alias(atan2f, _atan2f)
  * @llr
  *
  * @design
- * 1. Call `__ieee754_atan2f()` with the arguments `y` and `x`, and return its
- *    result.
+ * 1. Call @p{__ieee754_atan2f()} with the arguments @p y and @p x, and return
+ *    its result.
  *
  * @calls
- * - `__ieee754_atan2f()`
+ * - @p{__ieee754_atan2f()}
  */
 float
 atan2f(float y, float x)		/* wrapper atan2f */

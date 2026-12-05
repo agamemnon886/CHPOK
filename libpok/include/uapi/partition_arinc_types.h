@@ -27,6 +27,17 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: Doxygen comments for the file, its
  * types and its macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
+ * pok_partition_mode_e (was pok_partition_mode_t), pok_start_condition_e (was
+ * pok_start_condition_t); the Doxygen comment of the file is removed (header
+ * files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_UAPI_PARTITION_ARINC_H
@@ -35,7 +46,7 @@
 #include <uapi/partition_types.h>
 
 /**
- * @typename `pok_partition_mode_e`
+ * @typename pok_partition_mode_e
  *
  * @description
  * The different modes of a partition (ARINC 653 OPERATING_MODE_TYPE).
@@ -76,7 +87,7 @@ typedef enum
 }pok_partition_mode_e;
 
 /**
- * @typename `pok_partition_status_t`
+ * @typename pok_partition_status_t
  *
  * @description
  * The status of a partition (ARINC 653 GET_PARTITION_STATUS).

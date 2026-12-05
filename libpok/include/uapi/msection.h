@@ -24,6 +24,15 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: struct msection is the typedef
  * msection_t, struct msection_wq is the typedef msection_wq_t; Doxygen comments
  * for the file, its types and its macros.
+ *
+ * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
+ * removed (header files are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_UAPI_MSECTION_H
@@ -32,7 +41,7 @@
 #include <types.h>
 
 /**
- * @typename `msection_t`
+ * @typename msection_t
  *
  * @description
  * Mutual section.
@@ -56,7 +65,7 @@ typedef struct {
 } msection_t;
 
 /**
- * @macroname `MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE`
+ * @macroname MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE
  *
  * @description
  * When leaving the section, need to call jet_resched().
@@ -64,7 +73,7 @@ typedef struct {
 #define MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE 1U
 
 /**
- * @typename `msection_wq_t`
+ * @typename msection_wq_t
  *
  * @description
  * Queue of waiting processes protected by waitqueue.

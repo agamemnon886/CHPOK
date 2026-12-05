@@ -49,6 +49,12 @@
  * PL011, the PL031 and PSCI, and the device tree format, which the hypervisor
  * uses too, are in the shared headers (include/bsps/arm64-qemu/dev,
  * include/common/fdt.h).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef JET_ARM64_QEMU_BSP_H
@@ -71,7 +77,7 @@
  */
 
 /**
- * @macroname `BOARD_DEVICE_BASE`
+ * @macroname BOARD_DEVICE_BASE
  *
  * @description
  * Devices occupy the first GiB of the physical address space: its start.
@@ -79,7 +85,7 @@
 #define BOARD_DEVICE_BASE 0x00000000ULL
 
 /**
- * @macroname `BOARD_DEVICE_SIZE`
+ * @macroname BOARD_DEVICE_SIZE
  *
  * @description
  * The size of the device area (1 GiB).
@@ -87,7 +93,7 @@
 #define BOARD_DEVICE_SIZE 0x40000000ULL
 
 /**
- * @macroname `BOARD_RAM_BASE`
+ * @macroname BOARD_RAM_BASE
  *
  * @description
  * RAM, as given with '-m 1G': its start. The kernel is linked at
@@ -123,7 +129,7 @@
  */
 
 /**
- * @macroname `BOARD_GICD_BASE`
+ * @macroname BOARD_GICD_BASE
  *
  * @description
  * GICv2 distributor: its registers.
@@ -131,7 +137,7 @@
 #define BOARD_GICD_BASE   0x08000000ULL
 
 /**
- * @macroname `BOARD_GICC_BASE`
+ * @macroname BOARD_GICC_BASE
  *
  * @description
  * GICv2 CPU interface: its registers.
@@ -139,7 +145,7 @@
 #define BOARD_GICC_BASE   0x08010000ULL
 
 /**
- * @macroname `BOARD_UART_BASE`
+ * @macroname BOARD_UART_BASE
  *
  * @description
  * The first PL011 UART: the main console.
@@ -147,7 +153,7 @@
 #define BOARD_UART_BASE   0x09000000ULL
 
 /**
- * @macroname `BOARD_UART1_BASE`
+ * @macroname BOARD_UART1_BASE
  *
  * @description
  * The second PL011, for the GDB server. QEMU creates it only for a second
@@ -156,7 +162,7 @@
 #define BOARD_UART1_BASE  0x09040000ULL
 
 /**
- * @macroname `BOARD_UART1_NODE`
+ * @macroname BOARD_UART1_NODE
  *
  * @description
  * The name of the node of the second PL011 in the device tree, by which
@@ -165,7 +171,7 @@
 #define BOARD_UART1_NODE  "pl011@9040000"
 
 /**
- * @macroname `BOARD_DTB_BASE`
+ * @macroname BOARD_DTB_BASE
  *
  * @description
  * QEMU puts the device tree at the beginning of RAM: its address.
@@ -173,7 +179,7 @@
 #define BOARD_DTB_BASE    BOARD_RAM_BASE
 
 /**
- * @macroname `BOARD_RTC_BASE`
+ * @macroname BOARD_RTC_BASE
  *
  * @description
  * The PL031 RTC: its registers.
@@ -181,7 +187,7 @@
 #define BOARD_RTC_BASE    0x09010000ULL
 
 /**
- * @macroname `BOARD_IRQ_VTIMER`
+ * @macroname BOARD_IRQ_VTIMER
  *
  * @description
  * PPI of the EL1 virtual timer: its interrupt number (the system tick).
@@ -197,7 +203,7 @@
  */
 
 /**
- * @macroname `CNTV_CTL_ENABLE`
+ * @macroname CNTV_CTL_ENABLE
  *
  * @description
  * Enables the timer.
@@ -205,7 +211,7 @@
 #define CNTV_CTL_ENABLE     (1U << 0)
 
 /**
- * @macroname `CNTV_CTL_ISTATUS`
+ * @macroname CNTV_CTL_ISTATUS
  *
  * @description
  * Set when the timer condition holds (the counter has reached the compare

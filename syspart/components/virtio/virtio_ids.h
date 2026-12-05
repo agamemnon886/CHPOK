@@ -1,6 +1,12 @@
 /*
  * Modified by Kirill Brazhnikov, 2026-11-14: the macros and types are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 #ifndef POK_VIRTIO_IDS_H
@@ -45,7 +51,7 @@
  */
 
 /**
- * @macroname `VIRTIO_ID_NET`
+ * @macroname VIRTIO_ID_NET
  *
  * @description
  * Virtio net.
@@ -53,7 +59,7 @@
 #define VIRTIO_ID_NET		1
 
 /**
- * @macroname `VIRTIO_ID_BLOCK`
+ * @macroname VIRTIO_ID_BLOCK
  *
  * @description
  * Virtio block.
@@ -61,7 +67,7 @@
 #define VIRTIO_ID_BLOCK		2
 
 /**
- * @macroname `VIRTIO_ID_CONSOLE`
+ * @macroname VIRTIO_ID_CONSOLE
  *
  * @description
  * Virtio console.
@@ -69,7 +75,7 @@
 #define VIRTIO_ID_CONSOLE	3
 
 /**
- * @macroname `VIRTIO_ID_RNG`
+ * @macroname VIRTIO_ID_RNG
  *
  * @description
  * Virtio rng.
@@ -77,7 +83,7 @@
 #define VIRTIO_ID_RNG		4
 
 /**
- * @macroname `VIRTIO_ID_BALLOON`
+ * @macroname VIRTIO_ID_BALLOON
  *
  * @description
  * Virtio balloon.
@@ -85,7 +91,7 @@
 #define VIRTIO_ID_BALLOON	5
 
 /**
- * @macroname `VIRTIO_ID_RPMSG`
+ * @macroname VIRTIO_ID_RPMSG
  *
  * @description
  * Virtio remote processor messaging.
@@ -93,7 +99,7 @@
 #define VIRTIO_ID_RPMSG		7
 
 /**
- * @macroname `VIRTIO_ID_SCSI`
+ * @macroname VIRTIO_ID_SCSI
  *
  * @description
  * Virtio scsi.
@@ -101,7 +107,7 @@
 #define VIRTIO_ID_SCSI		8
 
 /**
- * @macroname `VIRTIO_ID_9P`
+ * @macroname VIRTIO_ID_9P
  *
  * @description
  * 9p virtio console.
@@ -109,7 +115,7 @@
 #define VIRTIO_ID_9P		9
 
 /**
- * @macroname `VIRTIO_ID_RPROC_SERIAL`
+ * @macroname VIRTIO_ID_RPROC_SERIAL
  *
  * @description
  * Virtio remoteproc serial link.
@@ -117,7 +123,7 @@
 #define VIRTIO_ID_RPROC_SERIAL 11
 
 /**
- * @macroname `VIRTIO_ID_CAIF`
+ * @macroname VIRTIO_ID_CAIF
  *
  * @description
  * Virtio caif.

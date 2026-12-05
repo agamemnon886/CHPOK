@@ -35,6 +35,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: OK is in pci_internal.h; the
  * struct types are used by their typedef names.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks.
  */
 
 /**
@@ -53,17 +59,17 @@
 #include <string.h>
 
 /**
- * @funcname `pci_config_address`
+ * @funcname pci_config_address
  *
  * @description
  * Returns the address of a configuration register of a device (configuration
  * mechanism \#1).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `const pci_dev_t *` | [in] The device. |
- * | `where` | `int32_t` | [in] The register's offset. |
+ * @table
+ * @row{dev, const pci_dev_t *, [in] The device.}
+ * @row{where, int32_t, [in] The register's offset.}
+ * @endtable
  *
  * @return The address for PCI_CONFIG_ADDRESS.
  *
@@ -78,9 +84,8 @@
  * @llr
  *
  * @design
- * 1. Return
- *    `0x80000000U | ((uint32_t) dev->bus << 16) | ((uint32_t) dev->dev << 11)`
- *    `| ((uint32_t) dev->fn << 8) | ((uint32_t) where & 0xfcU)`.
+ * 1. Return @p{0x80000000U | ((uint32_t) dev->bus << 16) | ((uint32_t) dev->dev
+ *    << 11)} @p{| ((uint32_t) dev->fn << 8) | ((uint32_t) where & 0xfcU)}.
  *
  * @calls
  * None.
@@ -94,39 +99,41 @@ static uint32_t pci_config_address(const pci_dev_t *dev, int32_t where)
 
 #ifdef PCI_DEBUG
 /**
- * @funcname `get_pci_class_name`
+ * @funcname get_pci_class_name
  *
  * @description
  * Returns the name of a PCI device class (PCI_DEBUG).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `classcode` | `int32_t` | [in] The class code. |
+ * @table
+ * @row{classcode, int32_t, [in] The class code.}
+ * @endtable
  *
  * @return The name, or "Unknown".
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pci_classnames` | `const struct (anonymous)[87]` | The names of the PCI device classes |
+ * @table
+ * @row{pci_classnames, const struct (anonymous)[87], The names of the PCI
+ *   device classes}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The index of a class |
+ * @table
+ * @row{i, int32_t, The index of a class}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0`.
- * 2. While `pci_classnames[i].name` is not NULL:
- *    1. If `pci_classnames[i].classcode` is equal to `(classcode & 0xFFFF00)`:
- *       1. Return `pci_classnames[i].name`.
- *    2. Increment `i`.
- * 3. Return `"Unknown"`.
+ * 1. Set @p i to @p 0.
+ * 2. While @p{pci_classnames[i].name} is not NULL:
+ *    1. If @p{pci_classnames[i].classcode} is equal to
+ *       @p{(classcode & 0xFFFF00)}:
+ *       1. Return @p{pci_classnames[i].name}.
+ *    2. Increment @p i.
+ * 3. Return @p{"Unknown"}.
  *
  * @calls
  * None.
@@ -145,17 +152,17 @@ static char *get_pci_class_name(int32_t classcode) {
 
 
 /**
- * @funcname `pci_read_config_byte`
+ * @funcname pci_read_config_byte
  *
  * @description
  * Reads a byte of a device's configuration space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device. |
- * | `where` | `int32_t` | [in] The offset. |
- * | `val` | `uint8_t *` | [out] Where the value is stored. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device.}
+ * @row{where, int32_t, [in] The offset.}
+ * @row{val, uint8_t *, [out] Where the value is stored.}
+ * @endtable
  *
  * @return 0 (OK).
  *
@@ -163,23 +170,23 @@ static char *get_pci_class_name(int32_t classcode) {
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uint32_t` | The configuration address |
+ * @table
+ * @row{addr, uint32_t, The configuration address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pci_config_address()` with the arguments `dev` and `where`, and
- *    store the result in `addr`.
- * 2. Execute the assembly code `outl(PCI_CONFIG_ADDRESS, addr)`.
- * 3. Set `*val` to `inb(PCI_CONFIG_DATA + (where & 3))`.
- * 4. Return `OK`.
+ * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
+ *    store the result in @p addr.
+ * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
+ * 3. Set @p{*val} to @p{inb(PCI_CONFIG_DATA + (where & 3))}.
+ * 4. Return @p{OK}.
  *
  * @calls
- * - `pci_config_address()`
+ * - pci_config_address()
  */
 int32_t pci_read_config_byte(pci_dev_t *dev, int32_t where, uint8_t *val)
 {
@@ -191,17 +198,17 @@ int32_t pci_read_config_byte(pci_dev_t *dev, int32_t where, uint8_t *val)
 }
 
 /**
- * @funcname `pci_read_config_word`
+ * @funcname pci_read_config_word
  *
  * @description
  * Reads a 16-bit word of a device's configuration space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device. |
- * | `where` | `int32_t` | [in] The offset. |
- * | `val` | `uint16_t *` | [out] Where the value is stored. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device.}
+ * @row{where, int32_t, [in] The offset.}
+ * @row{val, uint16_t *, [out] Where the value is stored.}
+ * @endtable
  *
  * @return 0 (OK).
  *
@@ -209,23 +216,23 @@ int32_t pci_read_config_byte(pci_dev_t *dev, int32_t where, uint8_t *val)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uint32_t` | The configuration address |
+ * @table
+ * @row{addr, uint32_t, The configuration address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pci_config_address()` with the arguments `dev` and `where`, and
- *    store the result in `addr`.
- * 2. Execute the assembly code `outl(PCI_CONFIG_ADDRESS, addr)`.
- * 3. Set `*val` to `inw(PCI_CONFIG_DATA + (where & 2))`.
- * 4. Return `OK`.
+ * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
+ *    store the result in @p addr.
+ * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
+ * 3. Set @p{*val} to @p{inw(PCI_CONFIG_DATA + (where & 2))}.
+ * 4. Return @p{OK}.
  *
  * @calls
- * - `pci_config_address()`
+ * - pci_config_address()
  */
 int32_t pci_read_config_word(pci_dev_t *dev, int32_t where, uint16_t *val)
 {
@@ -237,17 +244,17 @@ int32_t pci_read_config_word(pci_dev_t *dev, int32_t where, uint16_t *val)
 }
 
 /**
- * @funcname `pci_read_config_dword`
+ * @funcname pci_read_config_dword
  *
  * @description
  * Reads a 32-bit word of a device's configuration space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device. |
- * | `where` | `int32_t` | [in] The offset. |
- * | `val` | `uint32_t *` | [out] Where the value is stored. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device.}
+ * @row{where, int32_t, [in] The offset.}
+ * @row{val, uint32_t *, [out] Where the value is stored.}
+ * @endtable
  *
  * @return 0 (OK).
  *
@@ -255,23 +262,23 @@ int32_t pci_read_config_word(pci_dev_t *dev, int32_t where, uint16_t *val)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uint32_t` | The configuration address |
+ * @table
+ * @row{addr, uint32_t, The configuration address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pci_config_address()` with the arguments `dev` and `where`, and
- *    store the result in `addr`.
- * 2. Execute the assembly code `outl(PCI_CONFIG_ADDRESS, addr)`.
- * 3. Set `*val` to `inl(PCI_CONFIG_DATA)`.
- * 4. Return `OK`.
+ * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
+ *    store the result in @p addr.
+ * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
+ * 3. Set @p{*val} to @p{inl(PCI_CONFIG_DATA)}.
+ * 4. Return @p{OK}.
  *
  * @calls
- * - `pci_config_address()`
+ * - pci_config_address()
  */
 int32_t pci_read_config_dword(pci_dev_t *dev, int32_t where, uint32_t *val)
 {
@@ -283,17 +290,17 @@ int32_t pci_read_config_dword(pci_dev_t *dev, int32_t where, uint32_t *val)
 }
 
 /**
- * @funcname `pci_write_config_byte`
+ * @funcname pci_write_config_byte
  *
  * @description
  * Writes a byte of a device's configuration space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device. |
- * | `where` | `int32_t` | [in] The offset. |
- * | `val` | `uint8_t` | [in] The value. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device.}
+ * @row{where, int32_t, [in] The offset.}
+ * @row{val, uint8_t, [in] The value.}
+ * @endtable
  *
  * @return 0 (OK).
  *
@@ -301,23 +308,23 @@ int32_t pci_read_config_dword(pci_dev_t *dev, int32_t where, uint32_t *val)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uint32_t` | The configuration address |
+ * @table
+ * @row{addr, uint32_t, The configuration address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pci_config_address()` with the arguments `dev` and `where`, and
- *    store the result in `addr`.
- * 2. Execute the assembly code `outl(PCI_CONFIG_ADDRESS, addr)`.
- * 3. Execute the assembly code `outb(PCI_CONFIG_DATA + (where & 3), val)`.
- * 4. Return `OK`.
+ * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
+ *    store the result in @p addr.
+ * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
+ * 3. Execute the assembly code @p{outb(PCI_CONFIG_DATA + (where & 3), val)}.
+ * 4. Return @p{OK}.
  *
  * @calls
- * - `pci_config_address()`
+ * - pci_config_address()
  */
 int32_t pci_write_config_byte(pci_dev_t *dev, int32_t where, uint8_t val)
 {
@@ -329,17 +336,17 @@ int32_t pci_write_config_byte(pci_dev_t *dev, int32_t where, uint8_t val)
 }
 
 /**
- * @funcname `pci_write_config_word`
+ * @funcname pci_write_config_word
  *
  * @description
  * Writes a 16-bit word of a device's configuration space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device. |
- * | `where` | `int32_t` | [in] The offset. |
- * | `val` | `uint16_t` | [in] The value. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device.}
+ * @row{where, int32_t, [in] The offset.}
+ * @row{val, uint16_t, [in] The value.}
+ * @endtable
  *
  * @return 0 (OK).
  *
@@ -347,23 +354,23 @@ int32_t pci_write_config_byte(pci_dev_t *dev, int32_t where, uint8_t val)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uint32_t` | The configuration address |
+ * @table
+ * @row{addr, uint32_t, The configuration address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pci_config_address()` with the arguments `dev` and `where`, and
- *    store the result in `addr`.
- * 2. Execute the assembly code `outl(PCI_CONFIG_ADDRESS, addr)`.
- * 3. Execute the assembly code `outw(PCI_CONFIG_DATA + (where & 2), val)`.
- * 4. Return `OK`.
+ * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
+ *    store the result in @p addr.
+ * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
+ * 3. Execute the assembly code @p{outw(PCI_CONFIG_DATA + (where & 2), val)}.
+ * 4. Return @p{OK}.
  *
  * @calls
- * - `pci_config_address()`
+ * - pci_config_address()
  */
 int32_t pci_write_config_word(pci_dev_t *dev, int32_t where, uint16_t val)
 {
@@ -375,17 +382,17 @@ int32_t pci_write_config_word(pci_dev_t *dev, int32_t where, uint16_t val)
 }
 
 /**
- * @funcname `pci_write_config_dword`
+ * @funcname pci_write_config_dword
  *
  * @description
  * Writes a 32-bit word of a device's configuration space.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device. |
- * | `where` | `int32_t` | [in] The offset. |
- * | `val` | `uint32_t` | [in] The value. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device.}
+ * @row{where, int32_t, [in] The offset.}
+ * @row{val, uint32_t, [in] The value.}
+ * @endtable
  *
  * @return 0 (OK).
  *
@@ -393,23 +400,23 @@ int32_t pci_write_config_word(pci_dev_t *dev, int32_t where, uint16_t val)
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `addr` | `uint32_t` | The configuration address |
+ * @table
+ * @row{addr, uint32_t, The configuration address}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `pci_config_address()` with the arguments `dev` and `where`, and
- *    store the result in `addr`.
- * 2. Execute the assembly code `outl(PCI_CONFIG_ADDRESS, addr)`.
- * 3. Execute the assembly code `outl(PCI_CONFIG_DATA, val)`.
- * 4. Return `OK`.
+ * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
+ *    store the result in @p addr.
+ * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
+ * 3. Execute the assembly code @p{outl(PCI_CONFIG_DATA, val)}.
+ * 4. Return @p{OK}.
  *
  * @calls
- * - `pci_config_address()`
+ * - pci_config_address()
  */
 int32_t pci_write_config_dword(pci_dev_t *dev, int32_t where, uint32_t val)
 {
@@ -422,46 +429,47 @@ int32_t pci_write_config_dword(pci_dev_t *dev, int32_t where, uint32_t val)
 
 
 /**
- * @funcname `get_resource_addr_from_config`
+ * @funcname get_resource_addr_from_config
  *
  * @description
  * Returns the address of a resource of a device in the PCI configuration of the
  * partition (a linear search).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bus` | `uint8_t` | [in] The bus. |
- * | `dev` | `uint8_t` | [in] The device. |
- * | `fn` | `uint8_t` | [in] The function. |
- * | `idx` | `pci_resource_index_e` | [in] The resource. |
+ * @table
+ * @row{bus, uint8_t, [in] The bus.}
+ * @row{dev, uint8_t, [in] The device.}
+ * @row{fn, uint8_t, [in] The function.}
+ * @row{idx, pci_resource_index_e, [in] The resource.}
+ * @endtable
  *
  * @return The address, or 0 if the device isn't in the configuration.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pci_configs` | `pci_dev_config_t[]` | The PCI devices of the configuration and their resources |
- * | `pci_configs_nb` | `uint32_t` | Their number |
+ * @table
+ * @row{pci_configs, pci_dev_config_t[], The PCI devices of the configuration
+ *   and their resources}
+ * @row{pci_configs_nb, uint32_t, Their number}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `d` | `pci_dev_config_t *` | A configured device |
- * | `i` | `uint32_t` | Its index |
+ * @table
+ * @row{d, pci_dev_config_t *, A configured device}
+ * @row{i, uint32_t, Its index}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `i` to `0U`; then while `i` is less than `pci_configs_nb`, repeat
- *    (after each pass: increment `i`):
- *    1. Set `d` to the address of `pci_configs[i]`.
- *    2. If `d->bus` is equal to `bus` and `d->dev` is equal to `dev` and
- *       `d->fn` is equal to `fn`:
- *       1. Return `d->resources[idx].addr`.
- * 2. Return `0`.
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p pci_configs_nb, repeat
+ *    (after each pass: increment @p i):
+ *    1. Set @p d to the address of @p{pci_configs[i]}.
+ *    2. If @p{d->bus} is equal to @p bus and @p{d->dev} is equal to @p dev and
+ *       @p{d->fn} is equal to @p{fn}:
+ *       1. Return @p{d->resources[idx].addr}.
+ * 2. Return @p 0.
  *
  * @calls
  * None.
@@ -484,86 +492,87 @@ static uintptr_t get_resource_addr_from_config(uint8_t bus, uint8_t dev,
 
 
 /**
- * @funcname `pci_fill_resource`
+ * @funcname pci_fill_resource
  *
  * @description
  * Fills in a resource of a device: its type, PCI address and size (sized by
  * writing all ones to the BAR), and its address from the configuration.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device. |
- * | `res_idx` | `pci_resource_index_e` | [in] The resource. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device.}
+ * @row{res_idx, pci_resource_index_e, [in] The resource.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `base` | `uint32_t` | The PCI address |
- * | `mask` | `uint32_t` | The mask written |
- * | `reg` | `int32_t` | The register of the resource |
- * | `resource` | `pci_resource_t *` | The resource |
- * | `size` | `uint32_t` | The size read back |
- * | `val` | `uint32_t` | Its value |
+ * @table
+ * @row{base, uint32_t, The PCI address}
+ * @row{mask, uint32_t, The mask written}
+ * @row{reg, int32_t, The register of the resource}
+ * @row{resource, pci_resource_t *, The resource}
+ * @row{size, uint32_t, The size read back}
+ * @row{val, uint32_t, Its value}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `resource` to the address of `dev->resources[res_idx]`.
- * 2. Call `memset()` with the arguments `resource`, `0` and
- *    `sizeof(*resource)`.
- * 3. If `res_idx` is not equal to `PCI_RESOURCE_ROM`:
- *    1. Set `reg` to `PCI_BASE_ADDRESS_0 + ((int32_t) res_idx * 4)`.
- *    2. Set `mask` to `0xffffffffU`.
+ * 1. Set @p resource to the address of @p{dev->resources[res_idx]}.
+ * 2. Call @p memset() with the arguments @p resource, @p 0 and
+ *    @p{sizeof(*resource)}.
+ * 3. If @p res_idx is not equal to @p{PCI_RESOURCE_ROM}:
+ *    1. Set @p reg to @p{PCI_BASE_ADDRESS_0 + ((int32_t) res_idx * 4)}.
+ *    2. Set @p mask to @p{0xffffffffU}.
  * 4. Otherwise:
- *    1. Set `reg` to `PCI_ROM_ADDRESS`.
- *    2. Set `mask` to `PCI_ROM_ADDRESS_MASK`.
- * 5. Call `pci_read_config_dword()` with the arguments `dev`, `reg` and the
- *    address of `val`.
- * 6. Call `pci_write_config_dword()` with the arguments `dev`, `reg` and
- *    `mask`.
- * 7. Call `pci_read_config_dword()` with the arguments `dev`, `reg` and the
- *    address of `size`.
- * 8. Call `pci_write_config_dword()` with the arguments `dev`, `reg` and
- *    `val`.
- * 9. If `res_idx` is equal to `PCI_RESOURCE_ROM`:
- *    1. Set `resource->type` to `PCI_RESOURCE_TYPE_ROM`.
- *    2. Set `base` to `val & PCI_ROM_ADDRESS_MASK`.
- *    3. Set `resource->pci_addr` to `base`.
- *    4. Keep only the bits `PCI_ROM_ADDRESS_MASK` of `size`.
- * 10. Otherwise, if `(val&PCI_BASE_ADDRESS_SPACE)` is equal to
- *     `PCI_BASE_ADDRESS_SPACE_IO`:
- *     1. Set `resource->type` to `PCI_RESOURCE_TYPE_BAR_IO`.
- *     2. Set `base` to `val & PCI_BASE_ADDRESS_IO_MASK`.
- *     3. Set `resource->pci_addr` to `base`.
- *     4. Keep only the bits `PCI_BASE_ADDRESS_IO_MASK` of `size`.
+ *    1. Set @p reg to @p{PCI_ROM_ADDRESS}.
+ *    2. Set @p mask to @p{PCI_ROM_ADDRESS_MASK}.
+ * 5. Call @p pci_read_config_dword() with the arguments @p dev, @p reg and the
+ *    address of @p val.
+ * 6. Call @p pci_write_config_dword() with the arguments @p dev, @p reg and
+ *    @p mask.
+ * 7. Call @p pci_read_config_dword() with the arguments @p dev, @p reg and the
+ *    address of @p size.
+ * 8. Call @p pci_write_config_dword() with the arguments @p dev, @p reg and
+ *    @p val.
+ * 9. If @p res_idx is equal to @p{PCI_RESOURCE_ROM}:
+ *    1. Set @p{resource->type} to @p{PCI_RESOURCE_TYPE_ROM}.
+ *    2. Set @p base to @p{val & PCI_ROM_ADDRESS_MASK}.
+ *    3. Set @p{resource->pci_addr} to @p base.
+ *    4. Keep only the bits @p{PCI_ROM_ADDRESS_MASK} of @p size.
+ * 10. Otherwise, if @p{(val&PCI_BASE_ADDRESS_SPACE)} is equal to
+ *     @p{PCI_BASE_ADDRESS_SPACE_IO}:
+ *     1. Set @p{resource->type} to @p{PCI_RESOURCE_TYPE_BAR_IO}.
+ *     2. Set @p base to @p{val & PCI_BASE_ADDRESS_IO_MASK}.
+ *     3. Set @p{resource->pci_addr} to @p base.
+ *     4. Keep only the bits @p{PCI_BASE_ADDRESS_IO_MASK} of @p size.
  * 11. Otherwise:
- *     1. If `(val & PCI_BASE_ADDRESS_MEM_TYPE_MASK)` is equal to
- *        `PCI_BASE_ADDRESS_MEM_TYPE_32`:
- *        1. Set the bits `PCI_RESOURCE_MEM_MASK_32` in `resource->mem_flags`.
- *     2. If `(val & PCI_BASE_ADDRESS_MEM_PREFETCH)` is not equal to `0U`:
- *        1. Set the bits `PCI_RESOURCE_MEM_MASK_PREFETCH` in
- *           `resource->mem_flags`.
- *     3. Set `resource->type` to `PCI_RESOURCE_TYPE_BAR_MEM`.
- *     4. Set `base` to `val & PCI_BASE_ADDRESS_MEM_MASK`.
- *     5. Set `resource->pci_addr` to `base`.
- *     6. Keep only the bits `PCI_BASE_ADDRESS_MEM_MASK` of `size`.
- * 12. Set `size` to `~size + 1U`.
- * 13. Set `resource->size` to `size`.
- * 14. Call `get_resource_addr_from_config()` with the arguments `dev->bus`,
- *     `dev->dev`, `dev->fn` and `res_idx`, and store the result in
- *     `resource->addr`.
+ *     1. If @p{(val & PCI_BASE_ADDRESS_MEM_TYPE_MASK)} is equal to
+ *        @p{PCI_BASE_ADDRESS_MEM_TYPE_32}:
+ *        1. Set the bits @p{PCI_RESOURCE_MEM_MASK_32} in
+ *           @p{resource->mem_flags}.
+ *     2. If @p{(val & PCI_BASE_ADDRESS_MEM_PREFETCH)} is not equal to @p{0U}:
+ *        1. Set the bits @p{PCI_RESOURCE_MEM_MASK_PREFETCH} in
+ *           @p{resource->mem_flags}.
+ *     3. Set @p{resource->type} to @p{PCI_RESOURCE_TYPE_BAR_MEM}.
+ *     4. Set @p base to @p{val & PCI_BASE_ADDRESS_MEM_MASK}.
+ *     5. Set @p{resource->pci_addr} to @p base.
+ *     6. Keep only the bits @p{PCI_BASE_ADDRESS_MEM_MASK} of @p size.
+ * 12. Set @p size to @p{~size + 1U}.
+ * 13. Set @p{resource->size} to @p size.
+ * 14. Call @p get_resource_addr_from_config() with the arguments @p{dev->bus},
+ *     @p{dev->dev}, @p{dev->fn} and @p res_idx, and store the result in
+ *     @p{resource->addr}.
  *
  * @calls
- * - `memset()`
- * - `pci_read_config_dword()`
- * - `pci_write_config_dword()`
- * - `get_resource_addr_from_config()`
+ * - memset()
+ * - pci_read_config_dword()
+ * - pci_write_config_dword()
+ * - get_resource_addr_from_config()
  */
 static void pci_fill_resource(pci_dev_t *dev, pci_resource_index_e res_idx)
 {
@@ -627,7 +636,7 @@ static void pci_fill_resource(pci_dev_t *dev, pci_resource_index_e res_idx)
 }
 
 /**
- * @funcname `pci_get_dev_by_bdf`
+ * @funcname pci_get_dev_by_bdf
  *
  * @description
  * Finds a PCI device by its (bus, dev, fn) triple and fills in its information;
@@ -635,49 +644,50 @@ static void pci_fill_resource(pci_dev_t *dev, pci_resource_index_e res_idx)
  * device doesn't exist.
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bus` | `uint8_t` | [in] The bus. |
- * | `dev` | `uint8_t` | [in] The device. |
- * | `fn` | `uint8_t` | [in] The function. |
- * | `pci_dev` | `pci_dev_t *` | [out] Where the information is stored. |
+ * @table
+ * @row{bus, uint8_t, [in] The bus.}
+ * @row{dev, uint8_t, [in] The device.}
+ * @row{fn, uint8_t, [in] The function.}
+ * @row{pci_dev, pci_dev_t *, [out] Where the information is stored.}
+ * @endtable
  *
  * @globals
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `i` | `int32_t` | The index of a resource |
+ * @table
+ * @row{i, int32_t, The index of a resource}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `memset()` with the arguments `pci_dev`, `0` and `sizeof(*pci_dev)`.
- * 2. Set `pci_dev->bus` to `bus`.
- * 3. Set `pci_dev->dev` to `dev`.
- * 4. Set `pci_dev->fn` to `fn`.
- * 5. Call `pci_read_config_word()` with the arguments `pci_dev`,
- *    `PCI_VENDOR_ID` and the address of `pci_dev->vendor_id`.
- * 6. Call `pci_read_config_word()` with the arguments `pci_dev`,
- *    `PCI_DEVICE_ID` and the address of `pci_dev->device_id`.
- * 7. Call `pci_read_config_word()` with the arguments `pci_dev`,
- *    `PCI_CLASS_DEVICE` and the address of `pci_dev->class_code`.
- * 8. Call `pci_read_config_byte()` with the arguments `pci_dev`,
- *    `PCI_HEADER_TYPE` and the address of `pci_dev->hdr_type`.
- * 9. If `pci_dev->hdr_type` is not equal to `0U`:
+ * 1. Call @p memset() with the arguments @p pci_dev, @p 0 and
+ *    @p{sizeof(*pci_dev)}.
+ * 2. Set @p{pci_dev->bus} to @p bus.
+ * 3. Set @p{pci_dev->dev} to @p dev.
+ * 4. Set @p{pci_dev->fn} to @p fn.
+ * 5. Call @p pci_read_config_word() with the arguments @p pci_dev,
+ *    @p{PCI_VENDOR_ID} and the address of @p{pci_dev->vendor_id}.
+ * 6. Call @p pci_read_config_word() with the arguments @p pci_dev,
+ *    @p{PCI_DEVICE_ID} and the address of @p{pci_dev->device_id}.
+ * 7. Call @p pci_read_config_word() with the arguments @p pci_dev,
+ *    @p{PCI_CLASS_DEVICE} and the address of @p{pci_dev->class_code}.
+ * 8. Call @p pci_read_config_byte() with the arguments @p pci_dev,
+ *    @p{PCI_HEADER_TYPE} and the address of @p{pci_dev->hdr_type}.
+ * 9. If @p{pci_dev->hdr_type} is not equal to @p{0U}:
  *    1. Return.
- * 10. Set `i` to `0`; then while `i` is less than `PCI_NUM_RESOURCES`, repeat
- *     (after each pass: increment `i`):
- *     1. Call `pci_fill_resource()` with the arguments `pci_dev` and `i`.
+ * 10. Set @p i to @p 0; then while @p i is less than @p{PCI_NUM_RESOURCES},
+ *     repeat (after each pass: increment @p i):
+ *     1. Call @p pci_fill_resource() with the arguments @p pci_dev and @p i.
  *
  * @calls
- * - `memset()`
- * - `pci_read_config_word()`
- * - `pci_read_config_byte()`
- * - `pci_fill_resource()`
+ * - memset()
+ * - pci_read_config_word()
+ * - pci_read_config_byte()
+ * - pci_fill_resource()
  */
 void pci_get_dev_by_bdf(uint8_t bus, uint8_t dev, uint8_t fn,
     pci_dev_t *pci_dev)
@@ -707,7 +717,7 @@ void pci_get_dev_by_bdf(uint8_t bus, uint8_t dev, uint8_t fn,
 }
 
 /**
- * @funcname `pci_list`
+ * @funcname pci_list
  *
  * @description
  * Lists the PCI devices with their resources (PCI_DEBUG; nothing otherwise).
@@ -716,102 +726,106 @@ void pci_get_dev_by_bdf(uint8_t bus, uint8_t dev, uint8_t fn,
  * None.
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `bus` | `uint32_t` | The bus |
- * | `dev` | `uint32_t` | The device number |
- * | `fn` | `uint32_t` | The function |
- * | `i` | `int32_t` | The index of a resource |
- * | `pci_dev` | `pci_dev_t` | A device |
- * | `res` | `pci_resource_t *` | The resource |
- * | `tmp` | `uint16_t` | A 16-bit register of a bridge |
- * | `tmp32` | `uint32_t` | A 32-bit register of a bridge |
+ * @table
+ * @row{bus, uint32_t, The bus}
+ * @row{dev, uint32_t, The device number}
+ * @row{fn, uint32_t, The function}
+ * @row{i, int32_t, The index of a resource}
+ * @row{pci_dev, pci_dev_t, A device}
+ * @row{res, pci_resource_t *, The resource}
+ * @row{tmp, uint16_t, A 16-bit register of a bridge}
+ * @row{tmp32, uint32_t, A 32-bit register of a bridge}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Set `bus` to `0`; then while `bus` is less than `PCI_BUS_MAX`, repeat
- *    (after each pass: increment `bus`):
- *    1. Set `dev` to `0`; then while `dev` is less than `PCI_DEV_MAX`, repeat
- *       (after each pass: increment `dev`):
- *       1. Set `fn` to `0`; then while `fn` is less than `PCI_FN_MAX`, repeat
- *          (after each pass: increment `fn`):
- *          1. Call `pci_get_dev_by_bdf()` with the arguments `bus`, `dev`, `fn`
- *             and the address of `pci_dev`.
- *          2. If `pci_dev.vendor_id` is equal to `0xFFFF`:
+ * 1. Set @p bus to @p 0; then while @p bus is less than @p{PCI_BUS_MAX}, repeat
+ *    (after each pass: increment @p bus):
+ *    1. Set @p dev to @p 0; then while @p dev is less than @p{PCI_DEV_MAX},
+ *       repeat (after each pass: increment @p dev):
+ *       1. Set @p fn to @p 0; then while @p fn is less than @p{PCI_FN_MAX},
+ *          repeat (after each pass: increment @p fn):
+ *          1. Call @p pci_get_dev_by_bdf() with the arguments @p bus, @p dev,
+ *             @p fn and the address of @p pci_dev.
+ *          2. If @p pci_dev.vendor_id is equal to @p{0xFFFF}:
  *             1. Go on with the next pass of the loop.
- *          3. Call `printf()` with the arguments `"%02x:%02x:%02x %%s\n"`,
- *             `bus`, `dev`, `fn` and `get_pci_class_name(pci_dev.class_code)`.
- *          4. Call `printf()` with the arguments
- *             `"\t PCI device %04x:%04x (header 0x%02x)\n"`,
- *             `pci_dev.vendor_id`, `pci_dev.device_id` and `pci_dev.hdr_type`.
- *          5. If `pci_dev.hdr_type` is not equal to `0`:
- *             1. Call `pci_read_config_word()` with the arguments the address
- *                of `pci_dev`, `0x10` and the address of `tmp`.
- *             2. Call `printf()` with the arguments `"\t bar0: 0x%%x\n"` and
- *                `tmp`.
- *             3. Call `pci_read_config_word()` with the arguments the address
- *                of `pci_dev`, `0x20` and the address of `tmp`.
- *             4. Call `printf()` with the arguments `"\t mem base: 0x%%x\n"`
- *                and `tmp`.
- *             5. Call `pci_read_config_word()` with the arguments the address
- *                of `pci_dev`, `0x22` and the address of `tmp`.
- *             6. Call `printf()` with the arguments `"\t mem limit: 0x%%x\n"`
- *                and `tmp`.
- *             7. Call `pci_read_config_word()` with the arguments the address
- *                of `pci_dev`, `0x24` and the address of `tmp`.
- *             8. Call `printf()` with the arguments
- *                `"\t pr mem base: 0x%%x\n"` and `tmp`.
- *             9. Call `pci_read_config_word()` with the arguments the address
- *                of `pci_dev`, `0x26` and the address of `tmp`.
- *             10. Call `printf()` with the arguments
- *                 `"\t pr mem limit: 0x%%x\n"` and `tmp`.
- *             11. Call `pci_read_config_dword()` with the arguments the address
- *                 of `pci_dev`, `0x28` and the address of `tmp32`.
- *             12. Call `printf()` with the arguments
- *                 `"\t pr mem base upp: 0x%%x\n"` and `tmp`.
- *             13. Call `pci_read_config_dword()` with the arguments the address
- *                 of `pci_dev`, `0x2C` and the address of `tmp32`.
- *             14. Call `printf()` with the arguments
- *                 `"\t pr limit upp: 0x%%x\n"` and `tmp`.
- *             15. Call `pci_read_config_dword()` with the arguments the address
- *                 of `pci_dev`, `0x38` and the address of `tmp32`.
- *             16. Call `printf()` with the arguments `"\t exp rom : 0x%%lx\n"`
- *                 and `tmp32`.
+ *          3. Call @p printf() with the arguments @p{"%02x:%02x:%02x %%s\n"},
+ *             @p bus, @p dev, @p fn and
+ *             @p{get_pci_class_name(pci_dev.class_code)}.
+ *          4. Call @p printf() with the arguments
+ *             @p{"\t PCI device %04x:%04x (header 0x%02x)\n"},
+ *             @p pci_dev.vendor_id, @p pci_dev.device_id and
+ *             @p pci_dev.hdr_type.
+ *          5. If @p pci_dev.hdr_type is not equal to @p 0:
+ *             1. Call @p pci_read_config_word() with the arguments the address
+ *                of @p pci_dev, @p{0x10} and the address of @p tmp.
+ *             2. Call @p printf() with the arguments @p{"\t bar0: 0x%%x\n"} and
+ *                @p tmp.
+ *             3. Call @p pci_read_config_word() with the arguments the address
+ *                of @p pci_dev, @p{0x20} and the address of @p tmp.
+ *             4. Call @p printf() with the arguments @p{"\t mem base: 0x%%x\n"}
+ *                and @p tmp.
+ *             5. Call @p pci_read_config_word() with the arguments the address
+ *                of @p pci_dev, @p{0x22} and the address of @p tmp.
+ *             6. Call @p printf() with the arguments
+ *                @p{"\t mem limit: 0x%%x\n"} and @p tmp.
+ *             7. Call @p pci_read_config_word() with the arguments the address
+ *                of @p pci_dev, @p{0x24} and the address of @p tmp.
+ *             8. Call @p printf() with the arguments
+ *                @p{"\t pr mem base: 0x%%x\n"} and @p tmp.
+ *             9. Call @p pci_read_config_word() with the arguments the address
+ *                of @p pci_dev, @p{0x26} and the address of @p tmp.
+ *             10. Call @p printf() with the arguments
+ *                 @p{"\t pr mem limit: 0x%%x\n"} and @p tmp.
+ *             11. Call @p pci_read_config_dword() with the arguments the
+ *                 address of @p pci_dev, @p{0x28} and the address of @p tmp32.
+ *             12. Call @p printf() with the arguments
+ *                 @p{"\t pr mem base upp: 0x%%x\n"} and @p tmp.
+ *             13. Call @p pci_read_config_dword() with the arguments the
+ *                 address of @p pci_dev, @p{0x2C} and the address of @p tmp32.
+ *             14. Call @p printf() with the arguments
+ *                 @p{"\t pr limit upp: 0x%%x\n"} and @p tmp.
+ *             15. Call @p pci_read_config_dword() with the arguments the
+ *                 address of @p pci_dev, @p{0x38} and the address of @p tmp32.
+ *             16. Call @p printf() with the arguments
+ *                 @p{"\t exp rom : 0x%%lx\n"} and @p tmp32.
  *             17. Go on with the next pass of the loop.
- *          6. Set `i` to `0`; then while `i` is less than `PCI_NUM_RESOURCES`,
- *             repeat (after each pass: increment `i`):
- *             1. Set `res` to the address of `pci_dev.resources[i]`.
- *             2. If `res->size` is equal to `0`:
+ *          6. Set @p i to @p 0; then while @p i is less than
+ *             @p{PCI_NUM_RESOURCES}, repeat (after each pass: increment @p i):
+ *             1. Set @p res to the address of @p{pci_dev.resources[i]}.
+ *             2. If @p{res->size} is equal to @p 0:
  *                1. Go on with the next pass of the loop.
- *             3. If `res->type` is not equal to `PCI_RESOURCE_TYPE_ROM`:
- *                1. Call `printf()` with the arguments `"\t BAR%%d: "` and `i`.
- *                2. If `res->type` is equal to `PCI_RESOURCE_TYPE_BAR_IO`:
- *                   1. Call `printf()` with the argument `"I/O "`.
+ *             3. If @p{res->type} is not equal to @p{PCI_RESOURCE_TYPE_ROM}:
+ *                1. Call @p printf() with the arguments @p{"\t BAR%%d: "} and
+ *                   @p i.
+ *                2. If @p{res->type} is equal to @p{PCI_RESOURCE_TYPE_BAR_IO}:
+ *                   1. Call @p printf() with the argument @p{"I/O "}.
  *                3. Otherwise:
- *                   1. Call `printf()` with the arguments `"%%s bit %%smem "`,
- *                      `"32"` if `res->mem_flags & PCI_RESOURCE_MEM_MASK_32` is
- *                      true, otherwise `"<UNSUPPORTED> 64"` and `"prefetch "`
- *                      if `res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH` is
- *                      true, otherwise `""`.
+ *                   1. Call @p printf() with the arguments
+ *                      @p{"%%s bit %%smem "}, @p{"32"} if
+ *                      @p{res->mem_flags & PCI_RESOURCE_MEM_MASK_32} is true,
+ *                      otherwise @p{"<UNSUPPORTED> 64"} and @p{"prefetch "} if
+ *                      @p{res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH} is
+ *                      true, otherwise @p{""}.
  *             4. Otherwise:
- *                1. Call `printf()` with the argument `"\t ROM: "`.
- *             5. If `res->pci_addr` is true:
- *                1. Call `printf()` with the arguments `"0x%%llx "` and
- *                   `res->pci_addr`.
+ *                1. Call @p printf() with the argument @p{"\t ROM: "}.
+ *             5. If @p{res->pci_addr} is true:
+ *                1. Call @p printf() with the arguments @p{"0x%%llx "} and
+ *                   @p{res->pci_addr}.
  *             6. Otherwise:
- *                1. Call `printf()` with the argument `"_ "`.
- *             7. Call `printf()` with the arguments `"[size=0x%%zx]\n"` and
- *                `res->size`.
+ *                1. Call @p printf() with the argument @p{"_ "}.
+ *             7. Call @p printf() with the arguments @p{"[size=0x%%zx]\n"} and
+ *                @p{res->size}.
  *
  * @calls
- * - `pci_get_dev_by_bdf()`
- * - `printf()`
- * - `get_pci_class_name()`
- * - `pci_read_config_word()`
- * - `pci_read_config_dword()`
+ * - pci_get_dev_by_bdf()
+ * - printf()
+ * - get_pci_class_name()
+ * - pci_read_config_word()
+ * - pci_read_config_dword()
  */
 void pci_list(void)
 {
@@ -905,17 +919,17 @@ void pci_list(void)
 }
 
 /**
- * @funcname `pci_convert_legacy_port`
+ * @funcname pci_convert_legacy_port
  *
  * @description
  * Converts a legacy port to the address used by ioread/iowrite (the same for
  * now; dev will be useful when the bridge isn't hardcoded).
  *
  * @params
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `dev` | `pci_dev_t *` | [in] The device (not used). |
- * | `port` | `uint16_t` | [in] The port. |
+ * @table
+ * @row{dev, pci_dev_t *, [in] The device (not used).}
+ * @row{port, uint16_t, [in] The port.}
+ * @endtable
  *
  * @return The address.
  *
@@ -930,8 +944,8 @@ void pci_list(void)
  * @llr
  *
  * @design
- * 1. Mark `dev` as not used.
- * 2. Return `port`.
+ * 1. Mark @p dev as not used.
+ * 2. Return @p port.
  *
  * @calls
  * None.
@@ -943,83 +957,85 @@ uintptr_t pci_convert_legacy_port(pci_dev_t *dev, uint16_t port)
 }
 
 /**
- * @funcname `pci_init`
+ * @funcname pci_init
  *
  * @description
  * Initializes the configured PCI devices: writes the addresses of their BARs
  * and ROM and enables their I/O and memory decoding.
  *
  * @globals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `pci_configs` | `pci_dev_config_t[]` | The PCI devices of the configuration and their resources |
- * | `pci_configs_nb` | `uint32_t` | Their number |
+ * @table
+ * @row{pci_configs, pci_dev_config_t[], The PCI devices of the configuration
+ *   and their resources}
+ * @row{pci_configs_nb, uint32_t, Their number}
+ * @endtable
  *
  * @locals
- * | Name | Type | Description |
- * |------|------|-------------|
- * | `command` | `uint16_t` | Its command register |
- * | `dev_config` | `pci_dev_config_t *` | Its configuration |
- * | `i` | `uint32_t` | The index of a configured device |
- * | `pci_dev` | `pci_dev_t` | The device |
- * | `r` | `int32_t` | The index of a BAR |
- * | `vendor_id` | `uint16_t` | Its vendor ID |
+ * @table
+ * @row{command, uint16_t, Its command register}
+ * @row{dev_config, pci_dev_config_t *, Its configuration}
+ * @row{i, uint32_t, The index of a configured device}
+ * @row{pci_dev, pci_dev_t, The device}
+ * @row{r, int32_t, The index of a BAR}
+ * @row{vendor_id, uint16_t, Its vendor ID}
+ * @endtable
  *
  * @hlr
  *
  * @llr
  *
  * @design
- * 1. Call `printf()` with the argument
- *    `"PCI initialization using configuration:\n"`.
- * 2. Set `i` to `0U`; then while `i` is less than `pci_configs_nb`, repeat
- *    (after each pass: increment `i`):
- *    1. Set `dev_config` to the address of `pci_configs[i]`.
- *    2. Call `printf()` with the arguments `"%02x:%02x:%02x "`,
- *       `dev_config->bus`, `dev_config->dev` and `dev_config->fn`.
- *    3. Set `pci_dev.bus` to `dev_config->bus`.
- *    4. Set `pci_dev.dev` to `dev_config->dev`.
- *    5. Set `pci_dev.fn` to `dev_config->fn`.
- *    6. Call `pci_read_config_word()` with the arguments the address of
- *       `pci_dev`, `PCI_VENDOR_ID` and the address of `vendor_id`.
- *    7. If `vendor_id` is equal to `0xFFFFU`:
- *       1. Call `printf()` with the argument `"Not found\n"`.
+ * 1. Call @p printf() with the argument
+ *    @p{"PCI initialization using configuration:\n"}.
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p pci_configs_nb, repeat
+ *    (after each pass: increment @p i):
+ *    1. Set @p dev_config to the address of @p{pci_configs[i]}.
+ *    2. Call @p printf() with the arguments @p{"%02x:%02x:%02x "},
+ *       @p{dev_config->bus}, @p{dev_config->dev} and @p{dev_config->fn}.
+ *    3. Set @p pci_dev.bus to @p{dev_config->bus}.
+ *    4. Set @p pci_dev.dev to @p{dev_config->dev}.
+ *    5. Set @p pci_dev.fn to @p{dev_config->fn}.
+ *    6. Call @p pci_read_config_word() with the arguments the address of
+ *       @p pci_dev, @p{PCI_VENDOR_ID} and the address of @p vendor_id.
+ *    7. If @p vendor_id is equal to @p{0xFFFFU}:
+ *       1. Call @p printf() with the argument @p{"Not found\n"}.
  *       2. Go on with the next pass of the loop.
- *    8. Call `printf()` with the argument `"OK\n"`.
- *    9. Set `command` to `0U`.
- *    10. Set `r` to `0`; then while `r` is less than
- *        `(int32_t) PCI_RESOURCE_ROM`, repeat (after each pass: increment `r`):
- *        1. If `dev_config->resources[r].pci_addr` is equal to `0U`:
+ *    8. Call @p printf() with the argument @p{"OK\n"}.
+ *    9. Set @p command to @p{0U}.
+ *    10. Set @p r to @p 0; then while @p r is less than
+ *        @p{(int32_t) PCI_RESOURCE_ROM}, repeat (after each pass: increment
+ *        @p r):
+ *        1. If @p{dev_config->resources[r].pci_addr} is equal to @p{0U}:
  *           1. Go on with the next pass of the loop.
- *        2. Call `pci_write_config_dword()` with the arguments the address of
- *           `pci_dev`, `PCI_BASE_ADDRESS_0 + (r * 4)` and
- *           `(uint32_t) dev_config->resources[r].pci_addr`.
- *        3. If `dev_config->resources[r].type` is equal to
- *           `PCI_RESOURCE_TYPE_BAR_MEM`:
- *           1. Set the bits `PCI_COMMAND_MEMORY` in `command`.
- *        4. Otherwise, if `dev_config->resources[r].type` is equal to
- *           `PCI_RESOURCE_TYPE_BAR_IO`:
- *           1. Set the bits `PCI_COMMAND_IO` in `command`.
+ *        2. Call @p pci_write_config_dword() with the arguments the address of
+ *           @p pci_dev, @p{PCI_BASE_ADDRESS_0 + (r * 4)} and
+ *           @p{(uint32_t) dev_config->resources[r].pci_addr}.
+ *        3. If @p{dev_config->resources[r].type} is equal to
+ *           @p{PCI_RESOURCE_TYPE_BAR_MEM}:
+ *           1. Set the bits @p{PCI_COMMAND_MEMORY} in @p command.
+ *        4. Otherwise, if @p{dev_config->resources[r].type} is equal to
+ *           @p{PCI_RESOURCE_TYPE_BAR_IO}:
+ *           1. Set the bits @p{PCI_COMMAND_IO} in @p command.
  *        5. Otherwise:
  *           1. Do nothing.
- *    11. If `dev_config->resources[PCI_RESOURCE_ROM].pci_addr` is not equal to
- *        `0U`:
- *        1. Call `pci_write_config_dword()` with the arguments the address of
- *           `pci_dev`, `PCI_ROM_ADDRESS` and
- *           `(uint32_t) dev_config->resources[PCI_RESOURCE_ROM].pci_addr |`
- *           `PCI_ROM_ADDRESS_ENABLE`.
- *        2. Set the bits `PCI_COMMAND_MEMORY` in `command`.
- *    12. Call `pci_write_config_word()` with the arguments the address of
- *        `pci_dev`, `PCI_COMMAND` and `command`.
- * 3. Call `pci_list()`.
- * 4. Call `printf()` with the argument `"\n"`.
+ *    11. If @p{dev_config->resources[PCI_RESOURCE_ROM].pci_addr} is not equal
+ *        to @p{0U}:
+ *        1. Call @p pci_write_config_dword() with the arguments the address of
+ *           @p pci_dev, @p{PCI_ROM_ADDRESS} and
+ *           @p{(uint32_t) dev_config->resources[PCI_RESOURCE_ROM].pci_addr |}
+ *           @p{PCI_ROM_ADDRESS_ENABLE}.
+ *        2. Set the bits @p{PCI_COMMAND_MEMORY} in @p command.
+ *    12. Call @p pci_write_config_word() with the arguments the address of
+ *        @p pci_dev, @p{PCI_COMMAND} and @p command.
+ * 3. Call @p pci_list().
+ * 4. Call @p printf() with the argument @p{"\n"}.
  *
  * @calls
- * - `printf()`
- * - `pci_read_config_word()`
- * - `pci_write_config_dword()`
- * - `pci_write_config_word()`
- * - `pci_list()`
+ * - printf()
+ * - pci_read_config_word()
+ * - pci_write_config_dword()
+ * - pci_write_config_word()
+ * - pci_list()
  */
 void pci_init(void)
 {

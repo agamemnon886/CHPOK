@@ -32,6 +32,13 @@
  * jet_gdb_stop_reason_e (was jet_gdb_stop_reason_t); the Doxygen comment of the
  * file is removed (header files are not documented); the descriptions that
  * start with a function name write it in lower case, as in the code.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the Doxygen comments are written
+ * with the commands of misc/docs/Doxyfile.common (README.md, "Commands"):
+ * code as @p, the tables as @table and @row (@params_macro and @d for
+ * macros), the trace lists as @traced_from and @traces_to, the names in
+ * @funcname, @typename, @macroname and @calls without backticks; the
+ * function declarations of a header are hidden by the prototypes commands.
  */
 
 #ifndef POK_GDB_H
@@ -57,7 +64,7 @@
 extern volatile pok_bool_t pok_in_user_space;
 
 /**
- * @macroname `GDB_CHAR_INTERRUPT`
+ * @macroname GDB_CHAR_INTERRUPT
  *
  * @description
  * Ctrl-C from GDB: the character that GDB sends to stop the system.
@@ -65,7 +72,7 @@ extern volatile pok_bool_t pok_in_user_space;
 #define GDB_CHAR_INTERRUPT 3
 
 /**
- * @typename `print_cb_t`
+ * @typename print_cb_t
  *
  * @description
  * Callback function for append string(or other data) into some stream.
@@ -79,7 +86,7 @@ typedef void (*print_cb_t)(const void* data, size_t len, void* cb_data);
 
 /* Why the system has stopped in the GDB server. */
 /**
- * @typename `jet_gdb_stop_reason_e`
+ * @typename jet_gdb_stop_reason_e
  *
  * @description
  * Why the system stopped for GDB (the stop reply that GDB gets).
@@ -121,7 +128,7 @@ typedef enum {
  * Return FALSE if the trap isn't for the GDB server (no GDB is
  * connected): it should be handled as an ordinary exception.
  */
-/** \cond */
+/** @prototypes */
 pok_bool_t jet_gdb_trap(interrupt_frame* ctx,
     jet_gdb_stop_reason_e reason, uintptr_t addr);
 
@@ -155,10 +162,10 @@ void pok_gdb_thread_init(void);
 void jet_fp_sync(void);
 void jet_fp_reload(void);
 
-/** \endcond */
+/** @endprototypes */
 
 /**
- * @macroname `GDB_PACKET_SIZE`
+ * @macroname GDB_PACKET_SIZE
  *
  * @description
  * Maximum size of the data of a packet (PacketSize, as the server tells GDB).
@@ -166,7 +173,7 @@ void jet_fp_reload(void);
 #define GDB_PACKET_SIZE 4096U
 
 /**
- * @macroname `GDB_SW_BREAKPOINTS`
+ * @macroname GDB_SW_BREAKPOINTS
  *
  * @description
  * Software breakpoints GDB may insert at the same time.
@@ -181,7 +188,7 @@ void jet_fp_reload(void);
  */
 
 /**
- * @macroname `GDB_PID_KERNEL`
+ * @macroname GDB_PID_KERNEL
  *
  * @description
  * Process of the kernel-only partitions.
@@ -189,7 +196,7 @@ void jet_fp_reload(void);
 #define GDB_PID_KERNEL 1U
 
 /**
- * @macroname `GDB_PID_MAX`
+ * @macroname GDB_PID_MAX
  *
  * @description
  * Largest process: 255 user partitions (pok_partitions_arinc_n) + 1.
@@ -205,7 +212,7 @@ void jet_fp_reload(void);
  */
 
 /**
- * @macroname `GDB_SIGNAL_NONE`
+ * @macroname GDB_SIGNAL_NONE
  *
  * @description
  * No signal (the system stopped for no reason GDB knows).
@@ -213,7 +220,7 @@ void jet_fp_reload(void);
 #define GDB_SIGNAL_NONE 0U
 
 /**
- * @macroname `GDB_SIGNAL_INT`
+ * @macroname GDB_SIGNAL_INT
  *
  * @description
  * SIGINT: the system was interrupted (Ctrl-C).
@@ -221,7 +228,7 @@ void jet_fp_reload(void);
 #define GDB_SIGNAL_INT  2U
 
 /**
- * @macroname `GDB_SIGNAL_TRAP`
+ * @macroname GDB_SIGNAL_TRAP
  *
  * @description
  * SIGTRAP: a breakpoint, a watchpoint or a step.
@@ -231,7 +238,7 @@ void jet_fp_reload(void);
 /** @} */
 
 /**
- * @macroname `GDB_NO_INDEX`
+ * @macroname GDB_NO_INDEX
  *
  * @description
  * No index (of a partition).
@@ -239,7 +246,7 @@ void jet_fp_reload(void);
 #define GDB_NO_INDEX 0xFFFFFFFFU
 
 /**
- * @typename `gdb_thread_t`
+ * @typename gdb_thread_t
  *
  * @description
  * Thread as GDB sees it: its process and thread numbers (see the threading
@@ -255,7 +262,7 @@ typedef struct
 } gdb_thread_t;
 
 /**
- * @typename `gdb_thread_ref_t`
+ * @typename gdb_thread_ref_t
  *
  * @description
  * Thread id as GDB writes it: -1 means all, 0 means any.
@@ -267,7 +274,7 @@ typedef struct
 } gdb_thread_ref_t;
 
 /**
- * @typename `gdb_sw_breakpoint_t`
+ * @typename gdb_sw_breakpoint_t
  *
  * @description
  * Software breakpoint inserted by GDB: the breakpoint instruction written at an
@@ -282,7 +289,7 @@ typedef struct
 } gdb_sw_breakpoint_t;
 
 /**
- * @typename `gdb_search_t`
+ * @typename gdb_search_t
  *
  * @description
  * State of a search of partitions with for_each_partition(): what is looked for

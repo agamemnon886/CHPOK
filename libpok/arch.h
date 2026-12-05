@@ -17,6 +17,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -25,14 +28,14 @@
 #ifndef __LIBPOK_ARCH__
 #define __LIBPOK_ARCH__
 
-/** \cond */
+/** @prototypes */
 void pok_arch_idle (void);
 /*
  * Dummy function that halts the CPU
  */
 
 void pok_context_switch (uint32_t* old_sp, uint32_t new_sp);
-/** \endcond */
+/** @endprototypes */
 /*
  * Handle context-switch between two threads
  */

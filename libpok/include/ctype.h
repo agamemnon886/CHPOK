@@ -20,6 +20,10 @@
  * Modified by Kirill Brazhnikov, 2026-11-13: the function declarations are
  * hidden from Doxygen (\cond): only the definitions of the functions are
  * documented.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
+ * hidden from Doxygen by the prototypes commands of
+ * misc/docs/Doxyfile.common (README.md, "Commands").
  */
 
 /*
@@ -31,7 +35,7 @@
 #ifndef LIBJET_CTYPE_H
 #define LIBJET_CTYPE_H
 
-/** \cond */
+/** @prototypes */
 int isalnum(int c);
 int isalpha(int c);
 int isblank(int c);
@@ -46,6 +50,6 @@ int isupper(int c);
 int isxdigit(int c);
 int tolower(int c);
 int toupper(int c);
-/** \endcond */
+/** @endprototypes */
 
 #endif /* LIBJET_CTYPE_H */
