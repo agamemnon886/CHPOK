@@ -95,12 +95,11 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01
+      <para>HLRQ_SPACE_JA_SPACE_LAYOUT_GET_01
         HLRQ_LOADER_JET_LOADER_ELF_LOAD_01
         HLRQ_LOADER_JET_LOADER_ELF_LOAD_02
         HLRQ_LOADER_JET_LOADER_ELF_LOAD_03
-        HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01
-        HLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01</para>
+        HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01</para>
     </formalpara>
   </section>
 
@@ -120,8 +119,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01
-        HLRQ_SPACE_X86_64_JA_SPACE_LAYOUT_GET_01
+      <para>HLRQ_SPACE_JA_SPACE_LAYOUT_GET_01
         HLRQ_LOADER_JET_LOADER_ELF_LOAD_04</para>
     </formalpara>
   </section>

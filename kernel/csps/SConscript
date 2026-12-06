@@ -20,6 +20,9 @@
 # (the CPU support packages are in kernel/csps); the include path
 # boards/include, which never existed, is dropped.
 #
+# Modified by Kirill Brazhnikov, 2026-12-06: builds kernel/csps/common too,
+# the code that is the same on x86_64 and arm64.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('kernel_env')
@@ -29,7 +32,10 @@ arch_env = kernel_env.Clone()
 Export('arch_env')
 
 arch = SConscript(arch_env['ARCH']+'/SConscript')
+common = SConscript('common/SConscript')
 
-Return('arch')
+csps = arch + common
+
+Return('csps')
 
 # EOF

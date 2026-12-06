@@ -39,6 +39,11 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: put_le(), get_le(),
+ * hw_slot_is(), hw_stop_reason(), pok_trap_addr() and trap_space() are
+ * declared here; kernel/csps/common/gdb.c defines them for the GDB code of
+ * both architectures (they were static functions of each).
  */
 
 #ifndef POK_GDB_H
@@ -161,6 +166,22 @@ void pok_gdb_thread_init(void);
  */
 void jet_fp_sync(void);
 void jet_fp_reload(void);
+
+/*
+ * Helpers of the GDB code of the architectures (kernel/csps/<arch>/gdb.c),
+ * the same on x86_64 and arm64 (kernel/csps/common/gdb.c): register bytes
+ * in little-endian order, the test of a slot of a hardware breakpoint or
+ * watchpoint, its stop reason, the address of pok_trap() and the space of
+ * the code that trapped.
+ */
+void put_le(uint64_t value, size_t size, uint8_t* out);
+uint64_t get_le(const uint8_t* in, size_t offset, size_t size);
+pok_bool_t hw_slot_is(const hw_slot_t* slot,
+    ja_gdb_hw_type_e type, uintptr_t addr, size_t len,
+    jet_space_id space_id);
+jet_gdb_stop_reason_e hw_stop_reason(ja_gdb_hw_type_e type);
+uintptr_t pok_trap_addr(void);
+jet_space_id trap_space(pok_bool_t from_user);
 
 /** @endprototypes */
 

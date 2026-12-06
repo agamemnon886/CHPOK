@@ -51,6 +51,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: zero_ram(), the same in
+ * hypervisor/csps/arm64/load.c, is moved to hypervisor/csps/common/load.c.
  */
 
 /**
@@ -129,57 +132,6 @@ void hv_arch_vm_init(hv_vm_t *vm)
     vm->arch.iopm = iopms[vm->index];
     vm->arch.iopm_pa = (uint64_t) (uintptr_t) iopms[vm->index];
     io_init_iopm(vm);
-}
-
-/**
- * @funcname zero_ram
- *
- * @description
- * Clears guest RAM at a host-physical address.
- *
- * @params
- * @table
- * @row{pa, uint64_t, [in] The host-physical address.}
- * @row{size, uint64_t, [in] The size, a multiple of 8.}
- * @endtable
- *
- * @globals
- * None.
- *
- * @locals
- * @table
- * @row{p, volatile uint64_t *, The RAM}
- * @row{i, uint64_t, The index of the 64-bit word}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_MULTIBOOT_ZERO_RAM_01}: @p zero_ram() shall clear guest RAM at
- *   a host physical address.
- *   @traced_from{SRQ_HV_VM_004}
- *   @traces_to{LLRQ_MULTIBOOT_ZERO_RAM_01}
- *
- * @llr
- * - @llrid{LLRQ_MULTIBOOT_ZERO_RAM_01}: @p zero_ram() shall write 0 to each of
- *   the @p size divided by 8 64-bit words from the address @p pa.
- *   @traced_from{HLRQ_MULTIBOOT_ZERO_RAM_01}
- *
- * @design
- * 1. Set @p p to @p{(volatile uint64_t *) (uintptr_t) pa}.
- *    @llrref{LLRQ_MULTIBOOT_ZERO_RAM_01}
- * 2. Set @p i to @p{0U}; then while @p i is less than @p{(size / 8U)}, repeat
- *    (after each pass: increment @p i): @llrref{LLRQ_MULTIBOOT_ZERO_RAM_01}
- *    1. Set @p{p[i]} to @p{0U}.
- *
- * @calls
- * None.
- */
-static void zero_ram(uint64_t pa, uint64_t size)
-{
-    volatile uint64_t *p = (volatile uint64_t *) (uintptr_t) pa;
-
-    for (uint64_t i = 0U; i < (size / 8U); i++) {
-        p[i] = 0U;
-    }
 }
 
 /**

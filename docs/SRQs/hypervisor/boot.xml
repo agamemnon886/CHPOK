@@ -171,7 +171,7 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_MAIN_ARM64_HV_MAIN_02
-        HLRQ_SMP_ARM64_WAIT_ONLINE_01
+        HLRQ_SMP_WAIT_ONLINE_01
         HLRQ_SMP_ARM64_HV_SMP_START_02
         HLRQ_FDT_BE32_01
         HLRQ_FDT_ALIGN4_01
@@ -186,7 +186,6 @@
         HLRQ_MAIN_RAM_END_OF_01
         HLRQ_MAIN_X86_64_FIND_CPUS_01
         HLRQ_MAIN_X86_64_HV_MAIN_03
-        HLRQ_SMP_X86_64_WAIT_ONLINE_01
         HLRQ_SMP_X86_64_HV_SMP_START_02
         HLRQ_FDT_NAME_IS_02
         HLRQ_FDT_PROP_IS_02
@@ -197,9 +196,8 @@
         HLRQ_FDT_NODE_KIND_06
         HLRQ_FDT_NODE_KIND_07
         HLRQ_FDT_FDT_READ_02
-        HLRQ_SMP_ARM64_WAIT_ONLINE_02
-        HLRQ_MAIN_RAM_END_OF_02
-        HLRQ_SMP_X86_64_WAIT_ONLINE_02</para>
+        HLRQ_SMP_WAIT_ONLINE_02
+        HLRQ_MAIN_RAM_END_OF_02</para>
     </formalpara>
   </section>
 

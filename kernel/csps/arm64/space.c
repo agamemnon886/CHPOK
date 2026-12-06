@@ -83,6 +83,12 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: ja_space_layout_get(),
+ * ja_space_shared_data(), ja_space_get_heap(), ja_ustack_init(),
+ * ja_ustack_alloc(), ja_alloc_fp_store(), pok_virt_to_phys() and
+ * pok_phys_to_virt(), the same on x86_64, are moved to
+ * kernel/csps/common/space.c; ja_arm64_space_t is renamed ja_space_t.
  */
 
 /**
@@ -105,7 +111,9 @@
  * and mapped into the spaces which have access to them, read-only or
  * read-write. (The configured PhysicalAddress is not used.)
  *
- * The file also has the MMU's setup, user stacks and space switches.
+ * The file also has the MMU's setup and space switches (the layout, heap
+ * and user stacks of the spaces, the same on x86_64, are in
+ * kernel/csps/common/space.c).
  */
 
 #include <config.h>
@@ -427,7 +435,7 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *
  * @globals
  * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
+ * @row{ja_spaces, ja_space_t[], The memory spaces of the partitions}
  * @row{ja_spaces_n, uint32_t, Their number}
  * @row{jet_memory_blocks, memory_block_t[], The memory blocks of the
  *   configuration}
@@ -762,167 +770,6 @@ static void mmu_enable(void)
     isb();
 }
 
-/**
- * @funcname ja_space_layout_get
- *
- * @description
- * Returns the layout of a space: its kernel and user addresses and size.
- *
- * @params
- * @table
- * @row{space_id, jet_space_id, [in] The space (not 0).}
- * @row{space_layout, jet_space_layout_t *, [out] Where the layout is stored.}
- * @endtable
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * None.
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01}: @p ja_space_layout_get()
- *   shall give the kernel address, the user address and the size of the code
- *   and data of a space.
- *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_PART_002, SRQ_JET_PART_012}
- *   @traces_to{LLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01}: @p ja_space_layout_get()
- *   shall set, at @p space_layout, @p kernel_addr to @p phys_base of
- *   @p{ja_spaces[space_id - 1]}, @p user_addr to @p{POK_PARTITION_MEMORY_BASE}
- *   and @p size to @p size_normal of @p{ja_spaces[space_id - 1]}.
- *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01}
- *
- * @design
- * 1. Set @p{space_layout->kernel_addr} to
- *    @p{(char*)ja_spaces[space_id - 1U].phys_base}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01}
- * 2. Set @p{space_layout->user_addr} to
- *    @p{(char* JET_USER)POK_PARTITION_MEMORY_BASE}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01}
- * 3. Set @p{space_layout->size} to @p{ja_spaces[space_id - 1U].size_normal}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_LAYOUT_GET_01}
- *
- * @calls
- * None.
- */
-void ja_space_layout_get(jet_space_id space_id,
-    jet_space_layout_t* space_layout)
-{
-    assert((space_id != 0U) && (space_id <= ja_spaces_n));
-
-    space_layout->kernel_addr = (char*)ja_spaces[space_id - 1U].phys_base;
-    space_layout->user_addr = (char* JET_USER)POK_PARTITION_MEMORY_BASE;
-    space_layout->size = ja_spaces[space_id - 1U].size_normal;
-}
-
-/**
- * @funcname ja_space_shared_data
- *
- * @description
- * Returns the kernel address of the data that the kernel shares with a space
- * (at the start of its memory).
- *
- * @params
- * @table
- * @row{space_id, jet_space_id, [in] The space (not 0).}
- * @endtable
- *
- * @return The shared data.
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * @table
- * @row{space, ja_arm64_space_t *, The space}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_JA_SPACE_SHARED_DATA_01}: @p ja_space_shared_data()
- *   shall give the kernel address of the area that the kernel shares with a
- *   space, at the start of its memory.
- *   @traced_from{SRQ_JET_MEM_009}
- *   @traces_to{LLRQ_SPACE_ARM64_JA_SPACE_SHARED_DATA_01}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_SHARED_DATA_01}: @p ja_space_shared_data()
- *   shall return @p phys_base of @p{ja_spaces[space_id - 1]} as a pointer.
- *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_SHARED_DATA_01}
- *
- * @design
- * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SHARED_DATA_01}
- * 2. Return @p{(jet_kernel_shared_t* JET_KUSER)space->phys_base}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SHARED_DATA_01}
- *
- * @calls
- * None.
- */
-jet_kernel_shared_t* JET_KUSER ja_space_shared_data(
-    jet_space_id space_id)
-{
-    ja_arm64_space_t* space = &ja_spaces[space_id - 1U];
-    return (jet_kernel_shared_t* JET_KUSER)space->phys_base;
-}
-
-/**
- * @funcname ja_space_get_heap
- *
- * @description
- * Returns the user address of a space's heap.
- *
- * @params
- * @table
- * @row{space_id, jet_space_id, [in] The space (not 0).}
- * @endtable
- *
- * @return The heap.
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * @table
- * @row{space, ja_arm64_space_t *, The space}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_JA_SPACE_GET_HEAP_01}: @p ja_space_get_heap() shall
- *   give the user address of the heap of a space.
- *   @traced_from{SRQ_JET_MEM_001}
- *   @traces_to{LLRQ_SPACE_ARM64_JA_SPACE_GET_HEAP_01}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_GET_HEAP_01}: @p ja_space_get_heap() shall
- *   return @p{POK_PARTITION_MEMORY_BASE} plus @p heap_end minus @p size_heap of
- *   @p{ja_spaces[space_id - 1]}.
- *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_GET_HEAP_01}
- *
- * @design
- * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_GET_HEAP_01}
- * 2. Return @p{(void JET_USER*)(POK_PARTITION_MEMORY_BASE + space->heap_end -}
- *    @p{space->size_heap)}. @llrref{LLRQ_SPACE_ARM64_JA_SPACE_GET_HEAP_01}
- *
- * @calls
- * None.
- */
-void JET_USER* ja_space_get_heap(jet_space_id space_id)
-{
-   ja_arm64_space_t* space = &ja_spaces[space_id - 1U];
-
-   return (void JET_USER*)(POK_PARTITION_MEMORY_BASE + space->heap_end
-                           - space->size_heap);
-}
-
 static jet_space_id current_space_id = 0;
 
 /**
@@ -995,7 +842,7 @@ void ja_user_space_jump(
  *
  * @globals
  * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
+ * @row{ja_spaces, ja_space_t[], The memory spaces of the partitions}
  * @row{ja_spaces_n, uint32_t, Their number}
  * @row{kernel_ttbr0, uint64_t, The translation table of the kernel (space 0)}
  * @endtable
@@ -1008,7 +855,7 @@ void ja_user_space_jump(
  * @row{phys_base_end, uintptr_t, The end of a space at a configured address}
  * @row{phys_start, uintptr_t, The next free physical address}
  * @row{size_total, size_t, The size of the space so far}
- * @row{space, ja_arm64_space_t *, The space}
+ * @row{space, ja_space_t *, The space}
  * @endtable
  *
  * @hlr
@@ -1169,7 +1016,7 @@ void ja_space_init(void)
 
     for(uint32_t i = 0U; i < ja_spaces_n; i++)
     {
-        ja_arm64_space_t* space = &ja_spaces[i];
+        ja_space_t* space = &ja_spaces[i];
 
         size_t size_total = space->size_normal;
 
@@ -1228,158 +1075,6 @@ void ja_space_init(void)
 }
 
 /**
- * @funcname ja_ustack_init
- *
- * @description
- * Frees every user stack of a space (partition restart).
- *
- * @params
- * @table
- * @row{space_id, jet_space_id, [in] The space (not 0).}
- * @endtable
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * @table
- * @row{space, ja_arm64_space_t *, The space}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_JA_USTACK_INIT_01}: @p ja_ustack_init() shall free
- *   all the user stacks of a space.
- *   @traced_from{SRQ_JET_MEM_018}
- *   @traces_to{LLRQ_SPACE_ARM64_JA_USTACK_INIT_01}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_JA_USTACK_INIT_01}: @p ja_ustack_init() shall set
- *   @p size_stack_used of @p{ja_spaces[space_id - 1]} to 0.
- *   @traced_from{HLRQ_SPACE_ARM64_JA_USTACK_INIT_01}
- *
- * @design
- * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_INIT_01}
- * 2. Set @p{space->size_stack_used} to @p 0.
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_INIT_01}
- *
- * @calls
- * None.
- */
-void ja_ustack_init (jet_space_id space_id)
-{
-    assert(space_id != 0U);
-
-    ja_arm64_space_t* space = &ja_spaces[space_id - 1U];
-
-    space->size_stack_used = 0;
-}
-
-/**
- * @funcname ja_ustack_alloc
- *
- * @description
- * Allocates a user stack in a space's stack area (from the top down, 16-byte
- * aligned).
- *
- * @params
- * @table
- * @row{space_id, jet_space_id, [in] The space (not 0).}
- * @row{stack_size, size_t, [in] The size (from the user).}
- * @endtable
- *
- * @return The head of the stack, or 0 if there is no room.
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * @table
- * @row{result, jet_ustack_t, The head of the stack}
- * @row{size_stack_free, size_t, The free stack area}
- * @row{size_stack_new, size_t, The stack area used after the allocation}
- * @row{space, ja_arm64_space_t *, The space}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_JA_USTACK_ALLOC_01}: If the stack area of a space
- *   has room for @p stack_size bytes rounded up to a multiple of 16,
- *   @p ja_ustack_alloc() shall take the stack from the area, from its top down,
- *   and return the user address of its head.
- *   @traced_from{SRQ_JET_MEM_008}
- *   @traces_to{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- * - @hlrid{HLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}: If the stack area of a space
- *   has no room for @p stack_size bytes, @p ja_ustack_alloc() shall return 0
- *   without taking a stack.
- *   @traced_from{SRQ_JET_MEM_008}
- *   @traces_to{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_01}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_01}: If @p stack_size is greater
- *   than the free stack size of @p{ja_spaces[space_id - 1]} (@p size_stack
- *   minus @p size_stack_used) rounded down to a multiple of 16,
- *   @p ja_ustack_alloc() shall return 0 and leave @p size_stack_used as it is.
- *   @traced_from{HLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- * - @llrid{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}: If @p stack_size is not
- *   greater than the free stack size of @p{ja_spaces[space_id - 1]} rounded
- *   down to a multiple of 16, @p ja_ustack_alloc() shall return
- *   @p{POK_PARTITION_MEMORY_BASE} plus @p size_total minus @p size_stack_used
- *   of the space, and add @p stack_size rounded up to 16 (@p ALIGN_VAL()) to
- *   @p size_stack_used.
- *   @traced_from{HLRQ_SPACE_ARM64_JA_USTACK_ALLOC_01}
- *
- * @design
- * 1. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_01},
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- * 2. Set @p size_stack_free to @p{space->size_stack - space->size_stack_used}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_01},
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- * 3. If @p stack_size is greater than @p{(size_stack_free & ~(size_t)15U)}:
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_01}
- *    1. Return @p 0.
- * 4. Set @p size_stack_new to
- *    @p{space->size_stack_used + ALIGN_VAL(stack_size, 16)}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- * 5. Set @p result to @p{POK_PARTITION_MEMORY_BASE + space->size_total -
- *    space->size_stack_used}. @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- * 6. Set @p{space->size_stack_used} to @p size_stack_new.
- *    @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- * 7. Return @p result. @llrref{LLRQ_SPACE_ARM64_JA_USTACK_ALLOC_02}
- *
- * @calls
- * - ALIGN_VAL()
- */
-jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size)
-{
-    assert(space_id != 0U);
-
-    ja_arm64_space_t* space = &ja_spaces[space_id - 1U];
-
-    /*
-     * stack_size comes from the user (CREATE_PROCESS): it is compared with
-     * the free space before it is aligned, so that the sum can't wrap
-     * around.
-     */
-    size_t size_stack_free = space->size_stack - space->size_stack_used;
-    if(stack_size > (size_stack_free & ~(size_t)15U)) {
-        return 0;
-    }
-
-    size_t size_stack_new = space->size_stack_used + ALIGN_VAL(stack_size, 16);
-
-    jet_ustack_t result = POK_PARTITION_MEMORY_BASE + space->size_total - space->size_stack_used;
-
-    space->size_stack_used = size_stack_new;
-
-    return result;
-}
-
-/**
  * @funcname ja_space_switch
  *
  * @description
@@ -1394,7 +1089,7 @@ jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size)
  * @globals
  * @table
  * @row{current_space_id, jet_space_id, The current space}
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
+ * @row{ja_spaces, ja_space_t[], The memory spaces of the partitions}
  * @row{kernel_ttbr0, uint64_t, The translation table of the kernel (space 0)}
  * @endtable
  *
@@ -1508,223 +1203,4 @@ void ja_space_switch (jet_space_id space_id)
 jet_space_id ja_space_get_current (void)
 {
     return current_space_id;
-}
-
-/**
- * @funcname ja_alloc_fp_store
- *
- * @description
- * Allocates a zeroed FP store (16-byte aligned).
- *
- * @return The FP store.
- *
- * @globals
- * None.
- *
- * @locals
- * @table
- * @row{res, jet_fp_store_t *, The FP store}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01}: @p ja_alloc_fp_store() shall
- *   give a floating point store of zeros from the kernel heap, 16-byte aligned.
- *   @traced_from{SRQ_JET_THR_013, SRQ_JET_MEM_010}
- *   @traces_to{LLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01}: @p ja_alloc_fp_store() shall
- *   call @p ja_mem_alloc_aligned() once with the size of @p jet_fp_store_t and
- *   16, set the bytes that it gives to 0 with @p memset(), and return their
- *   address.
- *   @traced_from{HLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01}
- *
- * @design
- * 1. Call @p ja_mem_alloc_aligned() with the arguments @p{sizeof(*res)} and
- *    @p 16, and store the result in @p res.
- *    @llrref{LLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01}
- * 2. Call @p memset() with the arguments @p res, @p 0 and @p{sizeof(*res)}.
- *    @llrref{LLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01}
- * 3. Return @p res. @llrref{LLRQ_SPACE_ARM64_JA_ALLOC_FP_STORE_01}
- *
- * @calls
- * - ja_mem_alloc_aligned()
- * - memset()
- */
-jet_fp_store_t* ja_alloc_fp_store(void)
-{
-    jet_fp_store_t* res = ja_mem_alloc_aligned(sizeof(*res), 16);
-
-    (void) memset(res, 0, sizeof(*res));
-
-    return res;
-}
-
-/**
- * @funcname pok_virt_to_phys
- *
- * @description
- * Returns the physical address of a user address of the current space (old POK
- * interface); a bad address is fatal.
- *
- * @params
- * @table
- * @row{virt, uintptr_t, [in] The user address.}
- * @endtable
- *
- * @return The physical address.
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * @table
- * @row{space, ja_arm64_space_t *, The current space}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_01}: @p pok_virt_to_phys() shall
- *   give the physical address of a user address of the current space, and stop
- *   the kernel for an address outside the space.
- *   @traced_from{SRQ_JET_MEM_011, SRQ_JET_MEM_020}
- *   @traces_to{LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_01,
- *     LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_02}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_01}: If @p virt is less than
- *   @p{POK_PARTITION_MEMORY_BASE}, or is greater than
- *   @p{POK_PARTITION_MEMORY_BASE} plus @p size_total of the current space
- *   (@p{ja_spaces[ja_space_get_current() - 1]}), @p pok_virt_to_phys() shall
- *   call @p printf() with
- *   @p{"pok_virt_to_phys: wrong virtual address 0x%%lx\n"} and @p virt, and
- *   then @p pok_fatal() with @p{"wrong pointer in pok_virt_to_phys\n"}.
- *   @traced_from{HLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_01}
- * - @llrid{LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_02}: If @p virt is not less than
- *   @p{POK_PARTITION_MEMORY_BASE} and is not greater than
- *   @p{POK_PARTITION_MEMORY_BASE} plus @p size_total of the current space,
- *   @p pok_virt_to_phys() shall return @p virt minus
- *   @p{POK_PARTITION_MEMORY_BASE} plus @p phys_base of the current space,
- *   without calling @p pok_fatal().
- *   @traced_from{HLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_01}
- *
- * @design
- * 1. Set @p space to the address of @p{ja_spaces[ja_space_get_current() - 1U]}.
- *    @llrref{LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_01},
- *    @llrref{LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_02}
- * 2. If @p virt is less than @p{POK_PARTITION_MEMORY_BASE} or @p virt is
- *    greater than @p{(POK_PARTITION_MEMORY_BASE + space->size_total)}:
- *    @llrref{LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_01}
- *    1. Call @p printf() with the arguments
- *       @p{"pok_virt_to_phys: wrong virtual address 0x%%lx\n"} and
- *       @p{(unsigned long)virt}.
- *    2. Call @p pok_fatal() with the argument
- *       @p{"wrong pointer in pok_virt_to_phys\n"}.
- * 3. Return @p{virt - POK_PARTITION_MEMORY_BASE + space->phys_base}.
- *    @llrref{LLRQ_SPACE_ARM64_POK_VIRT_TO_PHYS_02}
- *
- * @calls
- * - ja_space_get_current()
- * - printf()
- * - pok_fatal()
- */
-uintptr_t pok_virt_to_phys(uintptr_t virt)
-{
-    ja_arm64_space_t* space = &ja_spaces[ja_space_get_current() - 1U];
-
-    if((virt < POK_PARTITION_MEMORY_BASE)
-        || (virt > (POK_PARTITION_MEMORY_BASE + space->size_total)))
-    {
-        // Fatal error despite it is called from user space!!
-        (void) printf("pok_virt_to_phys: wrong virtual address 0x%lx\n",
-                      (unsigned long)virt);
-        pok_fatal("wrong pointer in pok_virt_to_phys\n");
-    }
-
-    return virt - POK_PARTITION_MEMORY_BASE + space->phys_base;
-}
-
-/**
- * @funcname pok_phys_to_virt
- *
- * @description
- * Returns the user address of a physical address of the current space (old POK
- * interface); a bad address is fatal.
- *
- * @params
- * @table
- * @row{phys, uintptr_t, [in] The physical address.}
- * @endtable
- *
- * @return The user address.
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * @table
- * @row{space, ja_arm64_space_t *, The current space}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_01}: @p pok_phys_to_virt() shall
- *   give the user address of a physical address of the current space, and stop
- *   the kernel for an address outside the space.
- *   @traced_from{SRQ_JET_MEM_011, SRQ_JET_MEM_020}
- *   @traces_to{LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_01,
- *     LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_02}
- *
- * @llr
- * - @llrid{LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_01}: If @p phys is less than
- *   @p phys_base of the current space
- *   (@p{ja_spaces[ja_space_get_current() - 1]}), or is not less than its
- *   @p phys_base plus @p size_total, @p pok_phys_to_virt() shall call
- *   @p printf() with @p{"pok_phys_to_virt: wrong physical address 0x%%lx\n"}
- *   and @p phys, and then @p pok_fatal() with
- *   @p{"wrong pointer in pok_phys_to_virt\n"}.
- *   @traced_from{HLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_01}
- * - @llrid{LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_02}: If @p phys is not less than
- *   @p phys_base of the current space and is less than its @p phys_base plus
- *   @p size_total, @p pok_phys_to_virt() shall return @p phys minus
- *   @p phys_base plus @p{POK_PARTITION_MEMORY_BASE}, without calling
- *   @p pok_fatal().
- *   @traced_from{HLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_01}
- *
- * @design
- * 1. Set @p space to the address of @p{ja_spaces[ja_space_get_current() - 1U]}.
- *    @llrref{LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_01},
- *    @llrref{LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_02}
- * 2. If @p phys is less than @p{space->phys_base} or @p phys is greater than or
- *    equal to @p{(space->phys_base + space->size_total)}:
- *    @llrref{LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_01}
- *    1. Call @p printf() with the arguments
- *       @p{"pok_phys_to_virt: wrong physical address 0x%%lx\n"} and
- *       @p{(unsigned long)phys}.
- *    2. Call @p pok_fatal() with the argument
- *       @p{"wrong pointer in pok_phys_to_virt\n"}.
- * 3. Return @p{phys - space->phys_base + POK_PARTITION_MEMORY_BASE}.
- *    @llrref{LLRQ_SPACE_ARM64_POK_PHYS_TO_VIRT_02}
- *
- * @calls
- * - ja_space_get_current()
- * - printf()
- * - pok_fatal()
- */
-uintptr_t pok_phys_to_virt(uintptr_t phys)
-{
-    ja_arm64_space_t* space = &ja_spaces[ja_space_get_current() - 1U];
-
-    if((phys < space->phys_base)
-        || (phys >= (space->phys_base + space->size_total)))
-    {
-        // Fatal error despite it is called from user space!!
-        (void) printf("pok_phys_to_virt: wrong physical address 0x%lx\n",
-                      (unsigned long)phys);
-        pok_fatal("wrong pointer in pok_phys_to_virt\n");
-    }
-
-    return phys - space->phys_base + POK_PARTITION_MEMORY_BASE;
 }

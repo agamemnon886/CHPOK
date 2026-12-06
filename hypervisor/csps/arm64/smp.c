@@ -53,6 +53,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: wait_online(), the same on
+ * x86_64, is moved to hypervisor/csps/common/smp.c.
  */
 
 /**
@@ -63,69 +66,6 @@
  */
 
 #include <arch/internal.h>
-
-/**
- * @funcname wait_online
- *
- * @description
- * Waits up to a time for a CPU to come online.
- *
- * @params
- * @table
- * @row{cpu, const hv_cpu_t *, [in] The CPU.}
- * @row{microseconds, uint64_t, [in] The longest wait.}
- * @endtable
- *
- * @return true if the CPU came online.
- *
- * @globals
- * None.
- *
- * @locals
- * @table
- * @row{waited, uint64_t, The time waited so far, in microseconds}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_SMP_ARM64_WAIT_ONLINE_01}: If a CPU comes online within the
- *   time given, @p wait_online() shall return true.
- *   @traced_from{SRQ_HV_CPU_002, SRQ_HV_BOOT_004}
- *   @traces_to{LLRQ_SMP_ARM64_WAIT_ONLINE_01, LLRQ_SMP_ARM64_WAIT_ONLINE_02}
- * - @hlrid{HLRQ_SMP_ARM64_WAIT_ONLINE_02}: If a CPU does not come online within
- *   the time given, @p wait_online() shall return false.
- *   @traced_from{SRQ_HV_CPU_002, SRQ_HV_BOOT_004}
- *   @traces_to{LLRQ_SMP_ARM64_WAIT_ONLINE_01, LLRQ_SMP_ARM64_WAIT_ONLINE_02}
- *
- * @llr
- * - @llrid{LLRQ_SMP_ARM64_WAIT_ONLINE_01}: @p wait_online() shall call
- *   @p hv_udelay() with 10 while @p online of the CPU is 0 and the microseconds
- *   waited, 10 for each call, are fewer than @p microseconds.
- *   @traced_from{HLRQ_SMP_ARM64_WAIT_ONLINE_01, HLRQ_SMP_ARM64_WAIT_ONLINE_02}
- * - @llrid{LLRQ_SMP_ARM64_WAIT_ONLINE_02}: @p wait_online() shall then return
- *   true if @p online of the CPU is not 0, and false if it is 0.
- *   @traced_from{HLRQ_SMP_ARM64_WAIT_ONLINE_01, HLRQ_SMP_ARM64_WAIT_ONLINE_02}
- *
- * @design
- * 1. Set @p waited to @p{0U}. @llrref{LLRQ_SMP_ARM64_WAIT_ONLINE_01}
- * 2. While @p{cpu->online} is equal to @p{0U} and @p waited is less than
- *    @p{microseconds}: @llrref{LLRQ_SMP_ARM64_WAIT_ONLINE_01}
- *    1. Call @p hv_udelay() with the argument @p{10U}.
- *    2. Add @p{10U} to @p waited.
- * 3. Return @p{cpu->online != 0U}. @llrref{LLRQ_SMP_ARM64_WAIT_ONLINE_02}
- *
- * @calls
- * - hv_udelay()
- */
-static bool wait_online(const hv_cpu_t *cpu, uint64_t microseconds)
-{
-    uint64_t waited = 0U;
-
-    while ((cpu->online == 0U) && (waited < microseconds)) {
-        hv_udelay(10U);
-        waited += 10U;
-    }
-    return cpu->online != 0U;
-}
 
 /**
  * @funcname hv_smp_start

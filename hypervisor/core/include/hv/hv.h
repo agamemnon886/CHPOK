@@ -53,6 +53,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: wait_online() and zero_ram()
+ * are declared here; hypervisor/csps/common defines them for both
+ * architectures (they were static functions of each).
  */
 
 /*
@@ -356,6 +360,14 @@ void vm_load(hv_vm_t *vm);
 void hv_arch_cpu_enable(hv_cpu_t *cpu);
 void hv_arch_vcpu_init(hv_vcpu_t *vcpu);
 void hv_arch_vcpu_run(hv_cpu_t *cpu) HV_NORETURN;
+
+/*
+ * csps/common: helpers of the architectures that are the same on x86_64 and
+ * arm64. wait_online() waits up to a time for a CPU that was started to
+ * come online, zero_ram() clears guest RAM at a host-physical address.
+ */
+bool wait_online(const hv_cpu_t *cpu, uint64_t microseconds);
+void zero_ram(uint64_t pa, uint64_t size);
 /** @endprototypes */
 
 #endif // HV_HV_H

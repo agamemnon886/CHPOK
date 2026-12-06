@@ -63,12 +63,17 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: ja_check_access_exec(), the
+ * same on x86_64, is moved to kernel/csps/common/uaccess.c; ja_arm64_space_t
+ * is renamed ja_space_t.
  */
 
 /**
  * @file
  * Access to user memory on arm64: checks of user addresses and their
- * translation to kernel addresses, also for GDB.
+ * translation to kernel addresses, also for GDB (the check for execution,
+ * the same on x86_64, is in kernel/csps/common/uaccess.c).
  */
 
 #include <asp/uaccess.h>
@@ -93,13 +98,13 @@
  *
  * @globals
  * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
+ * @row{ja_spaces, ja_space_t[], The memory spaces of the partitions}
  * @endtable
  *
  * @locals
  * @table
  * @row{end, uintptr_t, The end of the area}
- * @row{space, ja_arm64_space_t *, The space}
+ * @row{space, ja_space_t *, The space}
  * @row{start, uintptr_t, The start of the area}
  * @endtable
  *
@@ -214,7 +219,7 @@ static pok_bool_t arm64_check_access(const void* JET_USER addr, size_t size,
     uintptr_t start = (uintptr_t)addr;
     uintptr_t end = start + size;
 
-    ja_arm64_space_t* space = &ja_spaces[space_id - 1U];
+    ja_space_t* space = &ja_spaces[space_id - 1U];
 
     /*
      * Same as on x86, there are 2 areas accessible to user:
@@ -260,12 +265,12 @@ static pok_bool_t arm64_check_access(const void* JET_USER addr, size_t size,
  *
  * @globals
  * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
+ * @row{ja_spaces, ja_space_t[], The memory spaces of the partitions}
  * @endtable
  *
  * @locals
  * @table
- * @row{space, ja_arm64_space_t *, The space}
+ * @row{space, ja_space_t *, The space}
  * @endtable
  *
  * @hlr
@@ -293,7 +298,7 @@ static pok_bool_t arm64_check_access(const void* JET_USER addr, size_t size,
 static void* JET_KUSER user_to_kernel(const void* JET_USER addr,
                                       jet_space_id space_id)
 {
-    ja_arm64_space_t* space = &ja_spaces[space_id - 1U];
+    ja_space_t* space = &ja_spaces[space_id - 1U];
 
     return (void* JET_KUSER)((uintptr_t)addr - POK_PARTITION_MEMORY_BASE
                              + space->phys_base);
@@ -430,87 +435,6 @@ const void* JET_KUSER ja_user_to_kernel_ro_space(const void* JET_USER addr,
     } else {
        return NULL;
     }
-}
-
-/**
- * @funcname ja_check_access_exec
- *
- * @description
- * Tells whether a user address is in a space's code and data (may be executed).
- *
- * @params
- * @table
- * @row{addr, void * JET_USER, [in] The user address.}
- * @row{space_id, jet_space_id, [in] The space (not 0).}
- * @endtable
- *
- * @return TRUE if it may be executed.
- *
- * @globals
- * @table
- * @row{ja_spaces, ja_arm64_space_t[], The memory spaces of the partitions}
- * @endtable
- *
- * @locals
- * @table
- * @row{space, ja_arm64_space_t *, The space}
- * @row{start, uintptr_t, The address}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_01}: If a user address lies
- *   in the code and data of a space, where code may be executed,
- *   @p ja_check_access_exec() shall return true.
- *   @traced_from{SRQ_JET_MEM_007}
- *   @traces_to{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_01}
- * - @hlrid{HLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_02}: If a user address does
- *   not lie in the code and data of a space, @p ja_check_access_exec() shall
- *   return false.
- *   @traced_from{SRQ_JET_MEM_007}
- *   @traces_to{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_02}
- *
- * @llr
- * - @llrid{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_01}: If @p addr is less than
- *   @p{POK_PARTITION_MEMORY_BASE} plus @p size_normal of
- *   @p{ja_spaces[space_id - 1]} and is not less than
- *   @p{POK_PARTITION_MEMORY_BASE}, @p ja_check_access_exec() shall return true.
- *   @traced_from{HLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_01}
- * - @llrid{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_02}: If @p addr is not less
- *   than @p{POK_PARTITION_MEMORY_BASE} plus @p size_normal of
- *   @p{ja_spaces[space_id - 1]}, or is less than @p{POK_PARTITION_MEMORY_BASE},
- *   @p ja_check_access_exec() shall return false.
- *   @traced_from{HLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_02}
- *
- * @design
- * 1. Set @p{start} to @p{(uintptr_t)addr}.
- *    @llrref{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_01},
- *    @llrref{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_02}
- * 2. Set @p space to the address of @p{ja_spaces[space_id - 1U]}.
- *    @llrref{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_01},
- *    @llrref{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_02}
- * 3. Return @p{(start < (POK_PARTITION_MEMORY_BASE + space->size_normal)) &&
- *    (start >=} @p{POK_PARTITION_MEMORY_BASE)}.
- *    @llrref{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_01},
- *    @llrref{LLRQ_UACCESS_ARM64_JA_CHECK_ACCESS_EXEC_02}
- *
- * @calls
- * None.
- */
-pok_bool_t ja_check_access_exec(void* JET_USER addr, jet_space_id space_id)
-{
-    assert(space_id != 0U);
-
-    uintptr_t start = (uintptr_t)addr;
-
-    ja_arm64_space_t* space = &ja_spaces[space_id - 1U];
-
-    /*
-     * Only code and data could be executed by user:
-     *   [POK_PARTITION_MEMORY_BASE; POK_PARTITION_MEMORY_BASE + space->size_normal)
-     */
-
-    return (start < (POK_PARTITION_MEMORY_BASE + space->size_normal))
-        && (start >= POK_PARTITION_MEMORY_BASE);
 }
 
 #ifdef POK_NEEDS_GDB

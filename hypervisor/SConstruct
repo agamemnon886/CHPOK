@@ -49,6 +49,9 @@
 # headers shared with the kernel (include/) are on the include path; builds
 # format.c, memcpy.c and memset.c of the library shared with the kernel
 # (common/).
+#
+# Modified by Kirill Brazhnikov, 2026-12-06: builds csps/common/ too, the
+# code of the processor architectures that is the same on x86_64 and arm64.
 
 import os
 import sys
@@ -135,6 +138,7 @@ env.AlwaysBuild(generated)
 # The common code and the architecture's, each in its own object directory.
 objects = []
 for src, obj in (('core', 'obj'), (csp_dir, 'obj-csp'),
+                 (os.path.join('csps', 'common'), 'obj-csp-common'),
                  (bsp_dir, 'obj-bsp')):
     env.VariantDir(os.path.join(build, obj), src, duplicate=0)
     for f in Glob(os.path.join(src, '*.c')) + Glob(os.path.join(src, '*.S')):

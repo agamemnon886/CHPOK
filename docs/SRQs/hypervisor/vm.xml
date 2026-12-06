@@ -122,7 +122,6 @@
         HLRQ_VPIC_VPIC_RESET_01
         HLRQ_VPIT_VPIT_RESET_01
         HLRQ_CPUS_HV_CPU_MAIN_02
-        HLRQ_MULTIBOOT_ZERO_RAM_01
         HLRQ_MULTIBOOT_VM_LOAD_01</para>
     </formalpara>
   </section>

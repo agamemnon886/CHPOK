@@ -41,6 +41,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: ja_arm64_space_t is renamed
+ * ja_space_t, the name of the type on x86_64 too, so that the code that is
+ * the same on both (kernel/csps/common) and the generated deployment.c use
+ * one name.
  */
 
 /* Definitions which are used in deployment.c */
@@ -53,17 +58,14 @@
 
 /*
  * Description of one user space.
- */
-/**
- * @typename ja_arm64_space_t
  *
- * @description
- * Description of one user space (one for each partition with memory, in
- * ja_spaces of deployment.c).
+ * Documented with its x86_64 definition
+ * (kernel/csps/x86_64/include/arch/deployment.h): the types defined for each
+ * architecture have one header.
  */
 typedef struct {
     /**
-     * Physical address of memory chunk.
+     * arm64: Physical address of memory chunk.
      *
      * If it is set to 0 in deployment.c, it will be filled upon space
      * initialization.
@@ -71,55 +73,55 @@ typedef struct {
     uintptr_t   phys_base;
 
     /**
-     * Size of the memory (code and static data).
+     * arm64: Size of the memory (code and static data).
      *
      * Set in deployment.c.
      */
     size_t      size_normal;
     /**
-     * Size of the memory (heap).
+     * arm64: Size of the memory (heap).
      *
      * Set in deployment.c.
      */
     size_t      size_heap;
     /**
-     * Size of the memory for stacks.
+     * arm64: Size of the memory for stacks.
      *
      * Set in deployment.c.
      */
     size_t size_stack;
 
     /**
-     * Total size for partition's use.
+     * arm64: Total size for partition's use.
      *
      * Calculated upon space initialization.
      */
     size_t size_total;
     /**
-     * Offset from the beginning of the space to the ending of the heap.
+     * arm64: Offset from the beginning of the space to the ending of the heap.
      *
      * Calculated upon space initialization.
      */
     size_t heap_end;
     /**
-     * Memory currently used for stacks.
+     * arm64: Memory currently used for stacks.
      */
     size_t size_stack_used;
 
     /**
-     * Value of TTBR0_EL1 (translation table and ASID) for this space.
+     * arm64: Value of TTBR0_EL1 (translation table and ASID) for this space.
      *
      * Calculated upon space initialization.
      */
     uint64_t ttbr0;
-} ja_arm64_space_t;
+} ja_space_t;
 
 /*
  * Array of user space descriptions.
  *
  * Should be defined in deployment.c.
  */
-extern ja_arm64_space_t ja_spaces[];
+extern ja_space_t ja_spaces[];
 extern uint32_t ja_spaces_n;
 
 #endif /* JET_ARM64_DEPLOYMENT_H */

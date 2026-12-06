@@ -16,6 +16,7 @@ JetOS supports x86_64 and arm64 (AArch64).
                           and of the board
       debug/              GDB server, monitor, readline
       csps/<arch>/        CPU support packages: x86_64, arm64
+      csps/common/        their code that is the same on both
       bsps/<bsp>/         board support packages: x86_64-qemu, arm64-qemu
       include/            the kernel's own headers
     common/               library shared by the kernel and the hypervisor:
@@ -27,6 +28,7 @@ JetOS supports x86_64 and arm64 (AArch64).
     hypervisor/           hypervisor (see "Hypervisor")
       core/               independent of the processor and of the board
       csps/<arch>/        CPU support packages (SVM, EL2)
+      csps/common/        their code that is the same on both
       bsps/<bsp>/         board support packages: the devices of the
                           board and the virtual devices of the VMs
     libpok/               library of the partitions (ARINC 653 APEX, C
@@ -532,6 +534,9 @@ is a GDB thread:
                                 device accesses
       include/arch/             arm64.h (instructions), arch.h, config.h,
                                 internal.h
+    hypervisor/csps/common/     the processor, the same on both:
+      smp.c, load.c             waiting for a CPU to come online,
+                                clearing the RAM of a VM
     hypervisor/bsps/arm64-qemu/   the board, arm64:
       fdt.c, psci.c             QEMU's device tree, PSCI
       gic.c, vgicd.c            the host GIC and the virtual timer
@@ -743,7 +748,9 @@ on both architectures (`ja_space_switch()` in
 `kernel/csps/x86_64/space.c` and `kernel/csps/arm64/space.c`) have the
 architecture after the name of the file:
 `HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01` and
-`HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01`. An identifier changes only with
+`HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01`; the code that is the same on
+both is in `kernel/csps/common` (`hypervisor/csps/common`), with one
+identifier (`HLRQ_SPACE_JA_USTACK_ALLOC_01`). An identifier changes only with
 the name of its function or file (and then in the `Traces To:` of its
 SRQs too), and the number of a removed requirement is not used again.
 
