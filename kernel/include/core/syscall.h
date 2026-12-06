@@ -46,6 +46,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: the comments name libpok's
+ * asp/syscall.h (it was arch/syscall.h, which is merged into it).
  */
 
 #ifndef POK_SYSCALL_H
@@ -70,14 +73,14 @@
 /*
  * Arguments are pointer-sized: user code passes pointers through them.
  *
- * Must match libpok's arch/syscall.h definition.
+ * Must match libpok's asp/syscall.h definition.
  */
 /**
  * @typename pok_syscall_args_t
  *
  * @description
  * The arguments of a syscall. Arguments are pointer-sized: user code passes
- * pointers through them. Must match libpok's arch/syscall.h definition.
+ * pointers through them. Must match libpok's asp/syscall.h definition.
  */
 typedef struct
 {

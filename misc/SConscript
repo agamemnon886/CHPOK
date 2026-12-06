@@ -34,6 +34,10 @@
 # library shared with the hypervisor, common/; the headers shared with the
 # hypervisor (include/) are on the kernel's include path.
 #
+# Modified by Kirill Brazhnikov, 2026-12-06: libpok/arch/<arch>/include is
+# no longer on libpok's include path (its syscall.h, the same on x86_64 and
+# arm64, is merged into libpok/include/asp/syscall.h).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
@@ -125,7 +129,6 @@ env['KERNEL_CPPPATH'] = [
 
 env['LIBPOK_CPPPATH'] = [
     env['POK_PATH']+'/libpok/include',
-    env['POK_PATH']+'/libpok/arch/' + env['ARCH'] + '/include',
 ]
 
 

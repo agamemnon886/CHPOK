@@ -29,6 +29,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: pok_syscall_args_t and the
+ * declaration of lja_do_syscall() come from <asp/syscall.h> (it was
+ * <arch/syscall.h>, which is merged into it).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -38,7 +41,7 @@
  * Syscalls of libpok on x86_64.
  */
 
-#include <arch/syscall.h>
+#include <asp/syscall.h>
 #include <types.h>
 
 /**
