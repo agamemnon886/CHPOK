@@ -23,7 +23,7 @@
 # strtoupper()), which nothing called.
 #
 # Modified by Kirill Brazhnikov, 2026-12-06: libpok/arinc653 is renamed
-# libpok/libarinc653.
+# libpok/libarinc653. libpok is compiled with CFLAGS_USER (C17).
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -32,6 +32,7 @@ Import('env')
 libpok_env = env.Clone()
 
 libpok_env['CPPPATH'] = libpok_env['LIBPOK_CPPPATH']
+libpok_env.Append(CFLAGS = libpok_env['CFLAGS_USER'])
 
 Export('libpok_env')
 

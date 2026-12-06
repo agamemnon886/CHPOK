@@ -65,6 +65,11 @@ Then build the examples:
     make memblocks           # one example
     make help                # other targets and options
 
+The kernel, `common/` and the hypervisor are compiled as C99
+(`-std=gnu99`); libpok, the system partitions and the partitions as C17
+(`-std=gnu17`, `CFLAGS_USER` in `misc/SConscript`), the base of
+POSIX.1-2024, which their C library follows (see "System requirements").
+
 The resulting kernel image `examples/<name>/build/<board>/pok.elf` runs in QEMU:
 
     qemu-system-x86_64 -vga none -m 1G -nographic -kernel examples/memblocks/build/x86_64-qemu/pok.elf

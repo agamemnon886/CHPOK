@@ -19,6 +19,9 @@
 # Modified by Kirill Brazhnikov, 2026-11-07: part.elf is linked with
 # LINKFLAGS_ELF.
 #
+# Modified by Kirill Brazhnikov, 2026-12-06: the partitions are compiled with
+# CFLAGS_USER (C17), as libpok.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
@@ -66,6 +69,7 @@ part_is_system = ("System" in definition_attrib) and (arinc653_xml_conf.parse_bo
 
 part_env = env.Clone()
 part_env['CPPPATH'] = part_env['LIBPOK_CPPPATH']
+part_env.Append(CFLAGS = part_env['CFLAGS_USER'])
 
 if part_is_system:
     part_env.Append(CPPPATH = part_env['POK_PATH']+'/syspart/include')

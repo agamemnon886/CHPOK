@@ -36,7 +36,10 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-06: libpok/arch/<arch>/include is
 # no longer on libpok's include path (its syscall.h, the same on x86_64 and
-# arm64, is merged into libpok/include/asp/syscall.h).
+# arm64, is merged into libpok/include/asp/syscall.h). The code of the
+# partitions (libpok, syspart, the partitions themselves) is compiled as
+# C17 (CFLAGS_USER: -std=gnu17), the base of POSIX.1-2024; the kernel stays
+# C99.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -224,6 +227,12 @@ arch_kernel_flags_dict = {
 }
 
 env['CFLAGS_KERNEL'] = arch_kernel_flags_dict.get(env['ARCH'], "")
+
+# Additional compile flags for the code of the partitions (libpok, syspart
+# and the partitions): their C library follows POSIX.1-2024, whose base is
+# C17 (max_align_t, _Noreturn, aligned_alloc(), ...). The kernel and the
+# rest keep -std=gnu99 of CFLAGS: GCC takes the last -std that it is given.
+env['CFLAGS_USER'] = ' -std=gnu17'
 
 # ldscript for kernel.
 arch_kernel_ldscript_dict = {

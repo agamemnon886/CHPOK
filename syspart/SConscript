@@ -2,6 +2,7 @@
 #
 # Institute for System Programming of the Russian Academy of Sciences
 # Copyright (C) 2016 ISPRAS
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -15,11 +16,15 @@
 #
 # See the GNU General Public License version 3 for more details.
 #
+# Modified by Kirill Brazhnikov, 2026-12-06: the system partitions are compiled with
+# CFLAGS_USER (C17), as the other code of the partitions.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('env')
 
 syspart_env = env.Clone()
+syspart_env.Append(CFLAGS = syspart_env['CFLAGS_USER'])
 
 syspart_env['CPPPATH'] = env['LIBPOK_CPPPATH'] + [
         env['POK_PATH']+'/syspart/include',
