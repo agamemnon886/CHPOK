@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Error numbers: <errno.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-errno">
+  <title>Error numbers: <literal>&lt;errno.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;errno.h&gt;</literal> and XSH
+    <literal>errno</literal>.</para>
+
+  <section xml:id="SRQ_LIBC_ERRNO_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ERRNO_001</phrase></title>
+    <para><literal>errno</literal> shall be a modifiable lvalue of type
+      <literal>int</literal>, of its own for each process of a partition, in
+      which the functions of the library store the number of the error that
+      they report.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read the errors of the library in errno, and the
+        processes of a partition must not see the errors of each other.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_ERRNO_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ERRNO_002</phrase></title>
+    <para>The value of <literal>errno</literal> of the main process of a
+      partition shall be 0 when the partition starts or restarts.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A program starts with no error recorded.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_ERRNO_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ERRNO_003</phrase></title>
+    <para>After an unsuccessful completion, a function of the C library that
+      reports its errors in <literal>errno</literal> shall store in the
+      <literal>errno</literal> of the calling process the error number of the
+      cause of the failure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The caller learns why the call failed; the high level requirements
+        of each such function state which error numbers it stores, and in
+        which conditions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_ERRNO_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ERRNO_004</phrase></title>
+    <para><literal>&lt;errno.h&gt;</literal> shall define the macro
+      <literal>errno</literal>, which gives the error number of the calling
+      process, and a macro for each error number, among them
+      <literal>EDOM</literal>, <literal>EILSEQ</literal>,
+      <literal>ERANGE</literal>, <literal>EINVAL</literal>,
+      <literal>ENOMEM</literal> and <literal>EOVERFLOW</literal>, each a
+      positive integer constant of type <literal>int</literal> that differs
+      from the others, except that <literal>EAGAIN</literal> equals
+      <literal>EWOULDBLOCK</literal> and <literal>ENOTSUP</literal> equals
+      <literal>EOPNOTSUPP</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare errno with these names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;errno.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

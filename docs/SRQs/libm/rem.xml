@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Remainder functions".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-rem">
+  <title>Remainder functions</title>
+  <para>The requirements of this chapter follow the pages of these functions
+    in XSH.</para>
+
+  <section xml:id="SRQ_LIBM_REM_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_REM_001</phrase></title>
+    <para><literal>fmod()</literal>, <literal>fmodf()</literal> and
+      <literal>fmodl()</literal> shall compute the remainder of the division
+      of their first argument <literal>x</literal> by their second argument
+      <literal>y</literal>, two floating-point numbers: <literal>x</literal>
+      minus <literal>y</literal> times the quotient truncated toward zero,
+      with the sign of <literal>x</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications reduce angles and periodic values.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_REM_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_REM_002</phrase></title>
+    <para><literal>remainder()</literal>, <literal>remainderf()</literal> and
+      <literal>remainderl()</literal> shall compute the remainder of the
+      division of their first argument <literal>x</literal> by their second
+      argument <literal>y</literal>, two floating-point numbers:
+      <literal>x</literal> minus <literal>y</literal> times the integer
+      nearest to the quotient, halfway cases to the even integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications reduce angles and periodic values
+        symmetrically.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_REM_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_REM_003</phrase></title>
+    <para><literal>remquo()</literal>, <literal>remquof()</literal> and
+      <literal>remquol()</literal> shall compute the remainder that
+      <literal>remainder()</literal> computes of their first argument
+      <literal>x</literal> and their second argument <literal>y</literal>, two
+      floating-point numbers, and store, where their third argument
+      <literal>quo</literal>, a pointer to a 32-bit signed integer, points, a
+      value with the sign of <literal>x</literal>/<literal>y</literal> and the
+      low-order 31 bits of the magnitude of the integral quotient.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications reduce arguments and need the octant of the quotient;
+        the standard requires at least 3 bits and leaves the number to the
+        implementation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+</chapter>

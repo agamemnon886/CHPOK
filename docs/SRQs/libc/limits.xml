@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Limits: <limits.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-limits">
+  <title>Limits: <literal>&lt;limits.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;limits.h&gt;</literal>.</para>
+
+  <section xml:id="SRQ_LIBC_LIMITS_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_001</phrase></title>
+    <para><literal>&lt;limits.h&gt;</literal> shall define the macros of the
+      limits of the integer types of C17 (<literal>CHAR_BIT</literal>,
+      <literal>INT_MAX</literal>, <literal>LONG_MAX</literal>, ...) and of the
+      limits that the interfaces of the profile use, among them
+      <literal>NL_ARGMAX</literal>, <literal>SSIZE_MAX</literal> and
+      <literal>TZNAME_MAX</literal>, as integer constant expressions.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications size their objects by these limits.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_002</phrase></title>
+    <para><literal>NL_ARGMAX</literal>, the greatest number of a numbered
+      argument of the functions of formatted input and output, shall be
+      32.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard requires at least 9; 32 serves the formats of
+        existing applications.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Types, macros and constants: <math.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-math">
+  <title>Types, macros and constants:
+    <literal>&lt;math.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;math.h&gt;</literal>.</para>
+
+  <section xml:id="SRQ_LIBM_MATH_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_001</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall define the types
+      <literal>float_t</literal> and <literal>double_t</literal>, the types in
+      which the library evaluates expressions of type <literal>float</literal>
+      and <literal>double</literal>, which are <literal>float</literal> and
+      <literal>double</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications keep intermediate results in the type of their
+        evaluation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_002</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall define the macros
+      <literal>HUGE_VAL</literal>, <literal>HUGE_VALF</literal> and
+      <literal>HUGE_VALL</literal>, the positive values of type
+      <literal>double</literal>, <literal>float</literal> and
+      <literal>long double</literal> that the functions return when their
+      result overflows, which are positive infinities.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare the results of the functions with
+        them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_003</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall define the macro
+      <literal>INFINITY</literal>, a constant expression of type
+      <literal>float</literal> whose value is a positive infinity, and the
+      macro <literal>NAN</literal>, a constant expression of type
+      <literal>float</literal> whose value is a quiet NaN.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications set and compare special values with them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_004</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall define the macros
+      <literal>FP_INFINITE</literal>, <literal>FP_NAN</literal>,
+      <literal>FP_NORMAL</literal>, <literal>FP_SUBNORMAL</literal> and
+      <literal>FP_ZERO</literal>, distinct integer constants that
+      <literal>fpclassify()</literal> returns for an infinity, a NaN, a normal
+      value, a subnormal value and a zero.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare the class of a value with them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_005</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall define the macros
+      <literal>FP_ILOGB0</literal> and <literal>FP_ILOGBNAN</literal>, the
+      values that <literal>ilogb()</literal> returns for a zero and for a NaN,
+      as the integer constants <literal>-INT_MAX</literal> and
+      <literal>INT_MAX</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the choice between INT_MIN and these values to
+        the implementation; these are the values that the functions of fdlibm
+        return.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_006</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall define the macros
+      <literal>MATH_ERRNO</literal> and <literal>MATH_ERREXCEPT</literal>, the
+      integer constants 1 and 2, and the macro
+      <literal>math_errhandling</literal>, an expression of type
+      <literal>int</literal> that tells how the library reports its errors,
+      whose value is <literal>MATH_ERREXCEPT</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library reports its errors with the floating-point exceptions
+        only.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_007</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall define the macros
+      <literal>M_E</literal>, <literal>M_EGAMMA</literal>,
+      <literal>M_LOG2E</literal>, <literal>M_LOG10E</literal>,
+      <literal>M_LN2</literal>, <literal>M_LN10</literal>,
+      <literal>M_PHI</literal>, <literal>M_PI</literal>,
+      <literal>M_PI_2</literal>, <literal>M_PI_4</literal>,
+      <literal>M_1_PI</literal>, <literal>M_1_SQRTPI</literal>,
+      <literal>M_2_PI</literal>, <literal>M_2_SQRTPI</literal>,
+      <literal>M_SQRT2</literal>, <literal>M_SQRT3</literal>,
+      <literal>M_SQRT1_2</literal> and <literal>M_SQRT1_3</literal>, constants
+      of type <literal>double</literal> with the values of e, the
+      Euler-Mascheroni constant, the logarithms, the golden ratio, the
+      fractions of pi and the square roots that their names give, and the
+      macros of type <literal>long double</literal> whose names add
+      <literal>l</literal> to these, each value rounded to its type.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications use the constants instead of writing their
+        values.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_008</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall leave the macros
+      <literal>FP_FAST_FMA</literal>, <literal>FP_FAST_FMAF</literal> and
+      <literal>FP_FAST_FMAL</literal> undefined, which tells that
+      <literal>fma()</literal>, <literal>fmaf()</literal> and
+      <literal>fmal()</literal> are not promised to be as fast as a
+      multiplication followed by an addition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications choose between fma() and plain arithmetic with
+        them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_009</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall declare the functions of
+      this document and the object <literal>signgam</literal>, a 32-bit signed
+      integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MATH_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MATH_010</phrase></title>
+    <para><literal>&lt;math.h&gt;</literal> shall declare
+      <literal>j0()</literal>, <literal>j1()</literal>,
+      <literal>jn()</literal>, <literal>y0()</literal>,
+      <literal>y1()</literal>, <literal>yn()</literal> and
+      <literal>signgam</literal>, and define the macros
+      <literal>M_*</literal>, only when the application defines
+      <literal>_XOPEN_SOURCE</literal> or defines neither
+      <literal>_POSIX_C_SOURCE</literal> nor
+      <literal>_XOPEN_SOURCE</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>They belong to the XSI option of the standard: an application that
+        asks only for POSIX.1-2024 may use their names for itself.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Classification and comparison".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-class">
+  <title>Classification and comparison</title>
+  <para>The requirements of this chapter follow the pages of these macros in
+    XSH.</para>
+
+  <section xml:id="SRQ_LIBM_CLASS_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_001</phrase></title>
+    <para>The macro <literal>fpclassify()</literal> shall classify its
+      argument <literal>x</literal>, a floating-point number of any type, as a
+      NaN, an infinity, a normal value, a subnormal value or a zero.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications treat zeros, subnormals, infinities and NaNs
+        apart.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_CLASS_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_002</phrase></title>
+    <para>The macro <literal>isfinite()</literal> shall determine whether its
+      argument <literal>x</literal>, a floating-point number of any type, has
+      a finite value: zero, subnormal or normal.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check that values are usable.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_CLASS_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_003</phrase></title>
+    <para>The macro <literal>isinf()</literal> shall determine whether its
+      argument <literal>x</literal>, a floating-point number of any type, is
+      an infinity.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check results for overflow.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_CLASS_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_004</phrase></title>
+    <para>The macro <literal>isnan()</literal> shall determine whether its
+      argument <literal>x</literal>, a floating-point number of any type, is a
+      NaN.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check results for invalid operations.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_CLASS_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_005</phrase></title>
+    <para>The macro <literal>isnormal()</literal> shall determine whether its
+      argument <literal>x</literal>, a floating-point number of any type, is a
+      normal value: neither zero, subnormal, infinite nor NaN.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check values for loss of precision.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_CLASS_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_006</phrase></title>
+    <para>The macro <literal>signbit()</literal> shall determine whether its
+      argument <literal>x</literal>, a floating-point number of any type, has
+      a negative sign, zeros and NaNs included.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read the sign of zeros and NaNs, which comparisons
+        don't give.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_CLASS_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_007</phrase></title>
+    <para>The macros <literal>isgreater()</literal>,
+      <literal>isgreaterequal()</literal>, <literal>isless()</literal>,
+      <literal>islessequal()</literal> and <literal>islessgreater()</literal>
+      shall compare their first argument <literal>x</literal> with their
+      second argument <literal>y</literal>, two floating-point numbers of any
+      types, without raising the invalid floating-point exception when they
+      are unordered.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare values that may be NaNs.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, whose macros use the comparisons of
+        the compiler, not implemented by a function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_CLASS_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_CLASS_008</phrase></title>
+    <para>The macro <literal>isunordered()</literal> shall determine whether
+      its first argument <literal>x</literal> and its second argument
+      <literal>y</literal>, two floating-point numbers of any types, are
+      unordered, that is whether one of them is a NaN.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications detect NaNs in pairs of values.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;math.h&gt;</literal>, whose macro uses the comparisons of
+        the compiler, not implemented by a function.</para>
+    </formalpara>
+  </section>
+</chapter>

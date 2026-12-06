@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Strings and memory: <string.h>,
+  <strings.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-string">
+  <title>Strings and memory: <literal>&lt;string.h&gt;</literal>,
+    <literal>&lt;strings.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;string.h&gt;</literal> and
+    <literal>&lt;strings.h&gt;</literal> and the pages of their functions in
+    XSH.</para>
+  <para>In the C locale, the only locale of the library, a character is a
+    byte, and strings are ordered by the values of their bytes as
+    <literal>unsigned char</literal>. A string is an array of bytes that ends
+    with its first null byte.</para>
+
+  <section xml:id="SRQ_LIBC_STRING_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_001</phrase></title>
+    <para><literal>memchr()</literal> shall find the first byte equal to its
+      second argument <literal>c</literal>, a 32-bit signed integer converted
+      to <literal>unsigned char</literal>, among as many bytes as its third
+      argument <literal>n</literal>, a size, gives at the start of its first
+      argument <literal>s</literal>, an area of memory.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications search buffers for a byte.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_002</phrase></title>
+    <para><literal>memcmp()</literal> shall compare, byte by byte as
+      <literal>unsigned char</literal>, as many bytes as its third argument
+      <literal>n</literal>, a size, gives at the start of its first argument
+      <literal>s1</literal> and its second argument <literal>s2</literal>, two
+      areas of memory.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare binary data, such as messages.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_003</phrase></title>
+    <para><literal>memcpy()</literal> shall copy as many bytes as its third
+      argument <literal>n</literal>, a size, gives from its second argument
+      <literal>s2</literal>, an area of memory, into its first argument
+      <literal>s1</literal>, an area of memory that doesn't overlap
+      <literal>s2</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications and libpok copy messages and other objects.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_004</phrase></title>
+    <para><literal>memmem()</literal> shall find the first occurrence of the
+      bytes of its third argument <literal>needle</literal>, an area of
+      memory, as many as its fourth argument <literal>needlelen</literal>, a
+      size, gives, among the bytes of its first argument
+      <literal>haystack</literal>, an area of memory, as many as its second
+      argument <literal>haystacklen</literal>, a size, gives.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications search binary data for a pattern.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_005</phrase></title>
+    <para><literal>memmove()</literal> shall copy as many bytes as its third
+      argument <literal>n</literal>, a size, gives from its second argument
+      <literal>s2</literal>, an area of memory, into its first argument
+      <literal>s1</literal>, an area of memory, as if through a temporary
+      array, so that the two areas may overlap.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications move data within a buffer.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_006</phrase></title>
+    <para><literal>memset()</literal> shall store its second argument
+      <literal>c</literal>, a 32-bit signed integer converted to
+      <literal>unsigned char</literal>, into each of as many bytes as its
+      third argument <literal>n</literal>, a size, gives at the start of its
+      first argument <literal>s</literal>, an area of memory.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications clear and initialise buffers.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_007</phrase></title>
+    <para><literal>strcat()</literal> shall append a copy of its second
+      argument <literal>s2</literal>, a string, its terminating null byte
+      included, to the end of the string in its first argument
+      <literal>s1</literal>, an array of characters, the first byte of the
+      copy replacing the null byte at the end of that string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications build strings, such as messages and names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_008</phrase></title>
+    <para><literal>strchr()</literal> shall find the first occurrence of its
+      second argument <literal>c</literal>, a 32-bit signed integer converted
+      to <literal>char</literal>, in its first argument <literal>s</literal>,
+      a string, the terminating null byte included.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications parse strings.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_009</phrase></title>
+    <para><literal>strcmp()</literal> shall compare its first argument
+      <literal>s1</literal>, a string, with its second argument
+      <literal>s2</literal>, a string, byte by byte, as
+      <literal>unsigned char</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare names and keys.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_010</phrase></title>
+    <para><literal>strcoll()</literal> shall compare its first argument
+      <literal>s1</literal>, a string, with its second argument
+      <literal>s2</literal>, a string, in the collation order of the locale,
+      which in the C locale is the order of the values of the bytes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications that sort text use it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_011</phrase></title>
+    <para><literal>stpcpy()</literal> and <literal>strcpy()</literal> shall
+      copy their second argument <literal>s2</literal>, a string, its
+      terminating null byte included, into their first argument
+      <literal>s1</literal>, an array of characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications copy strings; stpcpy() gives the end of the copy,
+        where another string can be appended.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_012</phrase></title>
+    <para><literal>strcspn()</literal> shall compute the length of the longest
+      initial part of its first argument <literal>s1</literal>, a string, that
+      holds no byte of its second argument <literal>s2</literal>, a
+      string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications split strings into fields.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_013</phrase></title>
+    <para><literal>strdup()</literal> shall return a pointer to a new string,
+      allocated as by <literal>malloc()</literal>, that is a copy of its
+      argument <literal>s</literal>, a string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications keep copies of strings whose length they don't know
+        in advance.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_014</phrase></title>
+    <para><literal>strndup()</literal> shall return a pointer to a new string,
+      allocated as by <literal>malloc()</literal>, that holds the bytes of its
+      first argument <literal>s</literal>, a string, at most as many as its
+      second argument <literal>size</literal>, a size, gives, and a
+      terminating null byte.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications keep copies of parts of strings.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_015</phrase></title>
+    <para><literal>strerror()</literal> shall map its argument
+      <literal>errnum</literal>, an error number, to a message and return a
+      pointer to that message.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications report errors to the operator.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_016</phrase></title>
+    <para><literal>strerror_r()</literal> shall map its first argument
+      <literal>errnum</literal>, an error number, to a message and store it in
+      its second argument <literal>strerrbuf</literal>, an array of characters
+      whose size in bytes its third argument <literal>buflen</literal>, a
+      size, gives.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications report errors to the operator; strerror_r() is the
+        thread-safe form.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_017</phrase></title>
+    <para>The message of <literal>strerror()</literal> and
+      <literal>strerror_r()</literal> shall describe the error for each error
+      number of <literal>&lt;errno.h&gt;</literal>, be
+      <literal>No error</literal> for 0 and be
+      <literal>Unknown error</literal> followed by the number in decimal for
+      any other value.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the messages to the implementation; the
+        operator reads which error occurred, or at least its number.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_018</phrase></title>
+    <para><literal>strlcpy()</literal> shall copy at most
+      <literal>dstsize</literal> - 1 bytes, <literal>dstsize</literal> being
+      its third argument, a size, of its second argument
+      <literal>src</literal>, a string, into its first argument
+      <literal>dst</literal>, an array of characters, and end the copy with a
+      null byte unless <literal>dstsize</literal> is 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The copy cannot overrun the destination.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_019</phrase></title>
+    <para><literal>strlcat()</literal> shall append to the string in its first
+      argument <literal>dst</literal>, an array of characters, at most
+      <literal>dstsize</literal> - <literal>strlen(dst)</literal> - 1 bytes,
+      <literal>dstsize</literal> being its third argument, a size, of its
+      second argument <literal>src</literal>, a string, and end the result
+      with a null byte unless that byte would be at or beyond
+      <literal>dst</literal> + <literal>dstsize</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The result cannot overrun the destination.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_020</phrase></title>
+    <para><literal>strlen()</literal> shall compute the number of bytes of its
+      argument <literal>s</literal>, a string, its terminating null byte
+      excluded.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications measure strings.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_021</phrase></title>
+    <para><literal>strnlen()</literal> shall compute the number of bytes of
+      its first argument <literal>s</literal>, a string or an array of
+      characters, before its first null byte, but at most its second argument
+      <literal>maxlen</literal>, a size, reading no more than
+      <literal>maxlen</literal> bytes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications measure strings in arrays that may lack a null byte,
+        such as ARINC 653 names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_022" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_022</phrase></title>
+    <para><literal>strncat()</literal> shall append to the end of the string
+      in its first argument <literal>s1</literal>, an array of characters, at
+      most as many bytes of its second argument <literal>s2</literal>, a
+      string, as its third argument <literal>n</literal>, a size, gives, and
+      then a null byte, the first appended byte replacing the null byte at the
+      end of that string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications append parts of strings.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_023</phrase></title>
+    <para><literal>strncmp()</literal> shall compare, byte by byte as
+      <literal>unsigned char</literal>, at most as many bytes as its third
+      argument <literal>n</literal>, a size, gives of its first argument
+      <literal>s1</literal> and its second argument <literal>s2</literal>, two
+      strings, stopping after a null byte.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare prefixes and names of a fixed size.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_024</phrase></title>
+    <para><literal>stpncpy()</literal> and <literal>strncpy()</literal> shall
+      copy at most as many bytes as their third argument <literal>n</literal>,
+      a size, gives of their second argument <literal>s2</literal>, a string,
+      into their first argument <literal>s1</literal>, an array of characters,
+      and fill the rest of those <literal>n</literal> bytes with null bytes if
+      the string is shorter.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>ARINC 653 names are arrays of a fixed size, which applications
+        fill with these functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_025</phrase></title>
+    <para><literal>strpbrk()</literal> shall find the first byte of its first
+      argument <literal>s1</literal>, a string, that is a byte of its second
+      argument <literal>s2</literal>, a string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications look for separators in strings.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_026</phrase></title>
+    <para><literal>strrchr()</literal> shall find the last occurrence of its
+      second argument <literal>c</literal>, a 32-bit signed integer converted
+      to <literal>char</literal>, in its first argument <literal>s</literal>,
+      a string, the terminating null byte included.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications find the last part of a path or a name.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_027</phrase></title>
+    <para><literal>strspn()</literal> shall compute the length of the longest
+      initial part of its first argument <literal>s1</literal>, a string, that
+      holds only bytes of its second argument <literal>s2</literal>, a
+      string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications skip separators in strings.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_028" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_028</phrase></title>
+    <para><literal>strstr()</literal> shall find the first occurrence of its
+      second argument <literal>s2</literal>, a string, its terminating null
+      byte excluded, in its first argument <literal>s1</literal>, a
+      string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications search text for a word.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_029" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_029</phrase></title>
+    <para>A sequence of calls of <literal>strtok()</literal>, the first with
+      the string to scan as its first argument <literal>s</literal>, an array
+      of characters, and the next ones with a null pointer there, shall break
+      that string into tokens, runs of bytes that are not bytes of its second
+      argument <literal>sep</literal>, a string, replacing the separator that
+      ends each token with a null byte.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications parse commands and messages.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_030" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_030</phrase></title>
+    <para><literal>strtok_r()</literal> shall break a string into tokens as
+      <literal>strtok()</literal> does with its first argument
+      <literal>s</literal>, an array of characters, and its second argument
+      <literal>sep</literal>, a string, keeping the state of the scan in its
+      third argument <literal>state</literal>, a pointer to a string
+      pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Several processes, or nested loops, can scan strings at the same
+        time.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_031" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_031</phrase></title>
+    <para><literal>strxfrm()</literal> shall transform its second argument
+      <literal>s2</literal>, a string, so that <literal>strcmp()</literal>
+      orders transformed strings as <literal>strcoll()</literal> orders the
+      original ones, and store at most as many bytes of the result, its
+      terminating null byte included, as its third argument
+      <literal>n</literal>, a size, gives into its first argument
+      <literal>s1</literal>, an array of characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications sort many strings by their transformed forms.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_032" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_032</phrase></title>
+    <para><literal>strcasecmp()</literal> shall compare its first argument
+      <literal>s1</literal>, a string, with its second argument
+      <literal>s2</literal>, a string, without regard to case, as if their
+      uppercase letters were converted to lowercase.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>ARINC 653 names are compared without regard to case.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_033" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_033</phrase></title>
+    <para><literal>strncasecmp()</literal> shall compare at most as many bytes
+      as its third argument <literal>n</literal>, a size, gives of its first
+      argument <literal>s1</literal> and its second argument
+      <literal>s2</literal>, two strings, without regard to case, as if their
+      uppercase letters were converted to lowercase.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>libpok compares ARINC 653 names, arrays of a fixed size, with
+        it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_034" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_034</phrase></title>
+    <para><literal>&lt;string.h&gt;</literal> shall declare the functions of
+      this chapter other than <literal>strcasecmp()</literal> and
+      <literal>strncasecmp()</literal>, and define the macro
+      <literal>NULL</literal>, a null pointer constant, and the type
+      <literal>size_t</literal>, the unsigned integer type of sizes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;string.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STRING_035" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STRING_035</phrase></title>
+    <para><literal>&lt;strings.h&gt;</literal> shall declare
+      <literal>strcasecmp()</literal> and <literal>strncasecmp()</literal> and
+      define the type <literal>size_t</literal>, the unsigned integer type of
+      sizes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;strings.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

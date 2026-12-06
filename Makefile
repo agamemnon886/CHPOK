@@ -54,7 +54,8 @@
 #                        # docs/<component>_SDD.pdf (the design)
 #                        # (misc/docs, in Docker)
 #                        # and the system requirements documents
-#                        # docs/JetOS_SRQs.pdf and Hypervisor_SRQs.pdf
+#                        # docs/JetOS_SRQs.pdf, Hypervisor_SRQs.pdf,
+#                        # Libc_SRQs.pdf and Libm_SRQs.pdf
 #                        # (docs/SRQs, DocBook 5)
 #   make docs-<name>     # build docs/<name>.pdf only
 #                        # (e.g. make docs-kernel_SRD)
@@ -155,6 +156,10 @@
 # requirements of the functions), and docs/<component>_SDD.pdf, the Software
 # Design Document (everything but the high level requirements); make
 # docs-<component> builds both.
+#
+# Modified by Kirill Brazhnikov, 2026-12-06: make docs also builds the
+# system requirements documents of libpok's C library and mathematical
+# library, docs/Libc_SRQs.pdf and docs/Libm_SRQs.pdf (POSIX.1-2024).
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -246,8 +251,9 @@ help:
 	@echo "                       component: docs/<component>_SRD.pdf"
 	@echo "                       (requirements) and _SDD.pdf (design),"
 	@echo "                       and the system requirements:"
-	@echo "                       docs/JetOS_SRQs.pdf and"
-	@echo "                       Hypervisor_SRQs.pdf"
+	@echo "                       docs/JetOS_SRQs.pdf,"
+	@echo "                       Hypervisor_SRQs.pdf, Libc_SRQs.pdf"
+	@echo "                       and Libm_SRQs.pdf"
 	@echo "  make docs-<name>     Build one of them"
 	@echo "                       (e.g. make docs-kernel_SRD)"
 	@echo "  make docs-<component> Build both documents of a component"
@@ -438,7 +444,7 @@ docker-image:
 # builds both.
 DOC_COMPONENTS := boards kernel shared libpok syspart hypervisor
 DOCS := $(foreach c,$(DOC_COMPONENTS),$(c)_SRD $(c)_SDD)
-SRQS := JetOS_SRQs Hypervisor_SRQs
+SRQS := JetOS_SRQs Hypervisor_SRQs Libc_SRQs Libm_SRQs
 DOCS_TARGETS := $(addprefix docs-,$(DOCS))
 COMPONENT_TARGETS := $(addprefix docs-,$(DOC_COMPONENTS))
 SRQS_TARGETS := $(addprefix docs-,$(SRQS))

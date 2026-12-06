@@ -49,6 +49,15 @@
 # @description, @hlr and @llr (the SRD and the SDD of a component leave
 # out fields by their place); the HLRs are in the Software Requirements
 # Document of their component, docs/<component>_SRD.pdf.
+#
+# Modified by Kirill Brazhnikov, 2026-12-06: the C library and the
+# mathematical library of libpok (libpok/libc, libpok/libm) have
+# requirements: their HLRs are traced from the SRQs of their own books
+# (SRQ_LIBC_*, SRQ_LIBM_*), their identifiers start with HLRQ_LIBC_ and
+# LLRQ_LIBC_ (HLRQ_LIBM_, LLRQ_LIBM_), and common/ is traced only from
+# SRQ_JET_* and SRQ_HV_*. While the requirements of the two libraries
+# are written, area by area, the functions and the SRQs of the areas
+# still in ROLLOUT are listed without failing the strict check.
 
 import argparse
 import collections
@@ -62,12 +71,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 
 # The directories of the C files whose functions have requirements.
-TRACE_DIRS = ("kernel", "common", "hypervisor")
+TRACE_DIRS = ("kernel", "common", "hypervisor", "libpok/libc", "libpok/libm")
 # The document that has the HLRs of the functions of a C file: the first
 # prefix of its path that matches, the Software Requirements Document of
 # its component (the design is in the component's SDD).
 DOCUMENTS = (("kernel/bsps/", "boards_SRD"), ("kernel/", "kernel_SRD"),
-             ("common/", "shared_SRD"), ("hypervisor/", "hypervisor_SRD"))
+             ("common/", "shared_SRD"), ("hypervisor/", "hypervisor_SRD"),
+             ("libpok/", "libpok_SRD"))
+# The programs: the prefixes of the paths of a program's C files, the
+# SRQs that their HLRs may be traced from, and the tag that their HLR and
+# LLR identifiers have after HLRQ_ or LLRQ_ ("" for any). The first
+# prefix that matches a path applies.
+PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
+            ("hypervisor/", ("SRQ_HV_",), ""),
+            ("common/", ("SRQ_JET_", "SRQ_HV_"), ""),
+            ("libpok/libc/", ("SRQ_LIBC_",), "LIBC_"),
+            ("libpok/libm/", ("SRQ_LIBM_",), "LIBM_"))
+# The areas whose requirements are still being written (README.md,
+# "Requirements traceability"): prefixes of the paths of C files and of
+# SRQ identifiers. Their functions without requirements and their SRQs
+# without HLRs are listed, but don't fail the strict check; every other
+# error counts. An area leaves the list with the commit that writes its
+# requirements.
+ROLLOUT = ("libpok/libc/", "libpok/libm/", "SRQ_LIBC_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,
@@ -104,6 +130,16 @@ NONE = " * None."
 # (whose function headers check_fields() checks too).
 ROW = re.compile(r"[\\@]row\{")
 ROW_DIRS = ("kernel", "common", "include", "hypervisor", "libpok", "syspart")
+
+
+def program(path):
+    """The entry of PROGRAMS for the C file path (of TRACE_DIRS)."""
+    return [p for p in PROGRAMS if path.startswith(p[0])][0]
+
+
+def in_rollout(name):
+    """Whether the C file or the SRQ name is in an area of ROLLOUT."""
+    return name.startswith(ROLLOUT)
 
 
 class Headers:
@@ -247,6 +283,10 @@ class Headers:
                 self.err(self.item + " is in the wrong field")
             if m.group(1) != self.item[:3].lower():
                 self.err(self.item + " is written with the wrong command")
+            tag = program(self.file)[2]
+            if not self.item[5:].startswith(tag):
+                self.err("%s does not start with %s%s" % (
+                    self.item, self.item[:5], tag))
             if self.item.startswith("HLR"):
                 self.hlrs.append((self.item, self.file))
             else:
@@ -338,15 +378,11 @@ class Headers:
             return
         self.parents += 1
         if self.field == "H":
-            # An HLR is traced from an SRQ of its program: SRQ_JET_* from
-            # kernel/, SRQ_HV_* from hypervisor/, either from common/.
-            if self.file.startswith("kernel/"):
-                program = "SRQ_JET_"
-            elif self.file.startswith("hypervisor/"):
-                program = "SRQ_HV_"
-            else:
-                program = "SRQ_"
-            if not ref.startswith(program):
+            # An HLR is traced from an SRQ of its program (PROGRAMS):
+            # SRQ_JET_* from kernel/, SRQ_HV_* from hypervisor/, either
+            # from common/, SRQ_LIBC_* from libpok/libc/ and SRQ_LIBM_*
+            # from libpok/libm/.
+            if not ref.startswith(program(self.file)[1]):
                 self.err("%s is traced from %s, not an SRQ of this program"
                          % (self.item, ref))
             self.traces.append((self.item, ref))
@@ -663,7 +699,12 @@ def main():
     errors, without = check(headers, srqs, fields, lists, na)
     errors += check_rows()
     errors += check_fields()
-    uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 0]
+    uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs
+                 if c == 0 and not in_rollout(f)]
+    pending = ["%s: %s" % (f, n) for f, n, c in headers.funcs
+               if c == 0 and in_rollout(f)]
+    pending_srqs = [s for s in without if in_rollout(s)]
+    without = [s for s in without if not in_rollout(s)]
     outside = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 2]
     funcs = sum(1 for _, _, c in headers.funcs if c in (0, 1))
     covered = sum(1 for _, _, c in headers.funcs if c == 1)
@@ -675,14 +716,22 @@ def main():
         % len(outside),
         "Design steps: %d, linked to LLRs: %d"
         % (len(headers.steps), sum(headers.steps)),
-        "Errors: %d" % len(errors),
     ]
+    if pending or pending_srqs:
+        summary.append("Areas still being written: %d functions without "
+                       "requirements, %d SRQs without HLRs (not counted)"
+                       % (len(pending), len(pending_srqs)))
+    summary.append("Errors: %d" % len(errors))
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "trace.txt"), "w") as f:
         f.write("\n".join(summary + errors
                           + ["== Functions without requirements"] + uncovered
                           + ["== Functions outside the requirements (None.)"]
-                          + outside + ["== SRQs without HLRs"] + without)
+                          + outside + ["== SRQs without HLRs"] + without
+                          + ["== Areas still being written: functions "
+                             "without requirements"] + pending
+                          + ["== Areas still being written: SRQs without "
+                             "HLRs"] + pending_srqs)
                 + "\n")
     print("==== Traceability (%s)" % os.path.join(out, "trace.txt"))
     print("\n".join(summary + errors))

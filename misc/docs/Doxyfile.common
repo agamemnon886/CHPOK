@@ -61,6 +61,10 @@
 # headers. POK_NEEDS_PORTS_VIRTUAL and POK_NEEDS_PROTOCOLS* are no
 # longer predefined: only libpok/middleware and libpok/protocols, which
 # are removed, tested them.
+#
+# Modified by Kirill Brazhnikov, 2026-12-06: \jetossrqref also links the
+# SRQs of libpok's C library and mathematical library (SRQ_LIBC_*,
+# SRQ_LIBM_*) to their books, Libc_SRQs.pdf and Libm_SRQs.pdf.
 
 STRIP_FROM_PATH        = .
 TAB_SIZE               = 8
@@ -509,9 +513,10 @@ EXTRA_PACKAGES += "{enumitem}\setlist[DoxyItemize]{before=\raggedright \
     \jetoscallitems}"
 # The colors of the requirement identifiers (\hlrid, \llrid, \srqref,
 # \hlrref, \llrref): SRQ dark red, HLR dark green, LLR magenta.
-# \jetossrqref links an SRQ to its place in its book, JetOS_SRQs.pdf or
-# Hypervisor_SRQs.pdf, next to this document in docs/ (the books have a
-# named destination for each SRQ, its identifier).
+# \jetossrqref links an SRQ to its place in its book, JetOS_SRQs.pdf,
+# Hypervisor_SRQs.pdf, Libc_SRQs.pdf or Libm_SRQs.pdf (by the prefix of
+# the identifier), next to this document in docs/ (the books have a named
+# destination for each SRQ, its identifier).
 EXTRA_PACKAGES += "{xcolor}\definecolor{jetossrq}{RGB}{139,0,0} \
     \definecolor{jetoshlr}{RGB}{0,100,0} \
     \definecolor{jetosllr}{RGB}{200,0,120}"
@@ -519,7 +524,11 @@ EXTRA_PACKAGES += "{xparse}\ExplSyntaxOn \
     \NewDocumentCommand \jetossrqref { m m } { \
       \str_if_in:nnTF {#1} { SRQ_HV_ } \
         { \href { Hypervisor_SRQs.pdf \c_hash_str #1 } {#2} } \
-        { \href { JetOS_SRQs.pdf \c_hash_str #1 } {#2} } } \
+        { \str_if_in:nnTF {#1} { SRQ_LIBC_ } \
+          { \href { Libc_SRQs.pdf \c_hash_str #1 } {#2} } \
+          { \str_if_in:nnTF {#1} { SRQ_LIBM_ } \
+            { \href { Libm_SRQs.pdf \c_hash_str #1 } {#2} } \
+            { \href { JetOS_SRQs.pdf \c_hash_str #1 } {#2} } } } } \
     \ExplSyntaxOff"
 # \jetoshlrlink{ID}{text} and \jetosllrlink{ID}{text} link an HLR or an
 # LLR to its place: in this document (\hyperlink) or, if \jetoshlrpdf or

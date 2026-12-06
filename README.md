@@ -572,21 +572,33 @@ The system requirements (SRQs) are written in DocBook 5, under
 |----------|--------|----------|
 | `docs/JetOS_SRQs.pdf` | `docs/SRQs/JetOS_SRQs.xml`, `docs/SRQs/jetos/` | JetOS: the kernel (`kernel`, with its board support packages, `kernel/bsps`) |
 | `docs/Hypervisor_SRQs.pdf` | `docs/SRQs/Hypervisor_SRQs.xml`, `docs/SRQs/hypervisor/` | the hypervisor (`hypervisor`) |
+| `docs/Libc_SRQs.pdf` | `docs/SRQs/Libc_SRQs.xml`, `docs/SRQs/libc/` | the C library of the partitions (`libpok/libc`) |
+| `docs/Libm_SRQs.pdf` | `docs/SRQs/Libm_SRQs.xml`, `docs/SRQs/libm/` | the mathematical library of the partitions (`libpok/libm`) |
 
-The partition library (`libpok`: the ARINC 653 APEX interface, the C
-library and the mathematical library) and the system partitions
-(`syspart`) are not covered by these documents.
+The C library and the mathematical library of libpok follow POSIX.1-2024
+(IEEE Std 1003.1-2024) as a subprofile: the interfaces that need no
+service of the operating system beyond the syscalls of JetOS. Their two
+documents state that profile and require each of its interfaces with the
+behaviour that the standard specifies, and the choices that the standard
+leaves to the implementation. The standard may be read and kept only for
+personal use: the documents, the requirements and the comments are
+written in our own words and refer to it by volume and name (`XSH
+strlen()`, `XBD <string.h>`), and no text of it goes into the repository.
+The rest of libpok (the ARINC 653 APEX interface and its core) and the
+system partitions (`syspart`) are not covered by these documents.
 
     make docs                    # these documents, then the function
                                  # documentation
-    make docs-srqs               # the two requirements documents only
+    make docs-srqs               # the requirements documents only
     make docs-JetOS_SRQs         # one of them
     make docs-trace              # the traceability check only
 
 A document is a `<book>` that includes its chapters with XInclude, one
 file per chapter. A requirement is a section of its chapter, whose
-`xml:id` and title are its identifier, `SRQ_JET_<AREA>_<NNN>` (JetOS) or
-`SRQ_HV_<AREA>_<NNN>` (the hypervisor), where the area is that of the
+`xml:id` and title are its identifier, `SRQ_JET_<AREA>_<NNN>` (JetOS),
+`SRQ_HV_<AREA>_<NNN>` (the hypervisor), `SRQ_LIBC_<AREA>_<NNN>` (the C
+library) or `SRQ_LIBM_<AREA>_<NNN>` (the mathematical library), where the
+area is that of the
 chapter; an identifier is never changed, nor used again. A requirement
 states one behaviour with exactly one "shall"; a requirement with two is
 split into two, the first keeping the identifier and the second getting
@@ -634,7 +646,9 @@ and low level requirements (LLRs), which are written in the `@hlr` and
   own identifier and traces.
 - An HLR states what a function shall do, seen from its callers. It is
   traced from one or more SRQs of its program (`SRQ_JET_*` from
-  `kernel/`, `SRQ_HV_*` from `hypervisor/`, either from `common/`),
+  `kernel/`, `SRQ_HV_*` from `hypervisor/`, either from `common/`,
+  `SRQ_LIBC_*` from `libpok/libc/` and `SRQ_LIBM_*` from
+  `libpok/libm/`),
   which it lists after `Traced From:`, and it traces to the LLRs of
   the same function that implement it, which it lists after
   `Traces To:`. The HLRs describe the function as a black box: its
@@ -701,14 +715,17 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     alone, in all three fields and lists the function as outside the
     requirements; it doesn't check that the function is not compiled
     (a review does). The list is used only for the documents: it
-    doesn't change how the kernel is built. libpok has no requirements,
-    but its designs follow the same rule: its features are the list
-    `LIBPOK_FEATURES` in the `Makefile` (those that
-    `libpok/include/config.h` and `libpok/include/core/dependencies.h`
-    define), a libpok function that no configuration compiles
-    (`pok_time_get()`, `pok_time_compute_deadline()`, ...) has `None.`
-    in `@design`, and the libpok document shows only the code of these
-    features.
+    doesn't change how the kernel is built. libpok follows the same
+    rule with its own features, the list `LIBPOK_FEATURES` in the
+    `Makefile` (those that `libpok/include/config.h` and
+    `libpok/include/core/dependencies.h` define), and the libpok
+    documents show only the code of these features. Its C library and
+    its mathematical library (`libpok/libc`, `libpok/libm`) have
+    requirements, as the kernel has, and a function of theirs that no
+    configuration compiles has `None.` in all three fields. The rest of
+    libpok has no requirements: a function of it that no configuration
+    compiles (`pok_time_get()`, `pok_time_compute_deadline()`, ...) has
+    `None.` in `@design`.
   - A loop is one LLR (its tests take no, one and several rounds); the
     branches inside it have theirs.
   - Code without branches is one LLR that states every call and every
@@ -730,13 +747,16 @@ and low level requirements (LLRs), which are written in the `@hlr` and
   HLR to SRQ, HLR to LLR and LLR to HLR in the function
   documentation.
 - Every function that is compiled (with the features of the kernel,
-  `JETOS_FEATURES`) has HLRs and LLRs; a function that is not compiled
-  has none. Every SRQ has HLRs, except an SRQ that is a constraint on
-  the whole software (the same behaviour on both architectures, the
-  coding rules, the licence, the build): its `Traces To:` is
-  `Not applicable: ...`, and no HLR is traced from it. It is verified
-  by its
-  verification method (analysis, review or test) of the whole software.
+  `JETOS_FEATURES`, and for libpok's two libraries `LIBPOK_FEATURES`)
+  has HLRs and LLRs; a function that is not compiled has none. Every SRQ
+  has HLRs, except an SRQ that is a constraint on the whole software
+  (the same behaviour on both architectures, the coding rules, the
+  licence, the build) and an SRQ that declarations alone meet (the
+  types, constants and macros of a header of libpok's libraries, whose
+  `Traces To:` is `Not applicable: met by the declarations of ...`):
+  its `Traces To:` is `Not applicable: ...`, and no HLR is traced from
+  it. It is verified by its verification method (analysis, review or
+  test) of the whole software.
 
 Identifiers use underscores: `HLRQ_<FILE>_<FUNCTION>_<NN>` and
 `LLRQ_<FILE>_<FUNCTION>_<NN>`, where `<FILE>` is the name of the C file
@@ -750,15 +770,23 @@ architecture after the name of the file:
 `HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01` and
 `HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01`; the code that is the same on
 both is in `kernel/csps/common` (`hypervisor/csps/common`), with one
-identifier (`HLRQ_SPACE_JA_USTACK_ALLOC_01`). An identifier changes only with
-the name of its function or file (and then in the `Traces To:` of its
-SRQs too), and the number of a removed requirement is not used again.
+identifier (`HLRQ_SPACE_JA_USTACK_ALLOC_01`). The identifiers of the
+functions of libpok's C library and mathematical library have the name of
+their library first: `HLRQ_LIBC_<FILE>_<FUNCTION>_<NN>` and
+`HLRQ_LIBM_<FILE>_<FUNCTION>_<NN>` (`LLRQ_LIBC_...`, `LLRQ_LIBM_...`), as
+`HLRQ_LIBC_MEMCPY_MEMCPY_01` for `memcpy()` in
+`libpok/libc/string/memcpy.c`, which `common/memcpy.c`
+(`HLRQ_MEMCPY_MEMCPY_01`) would otherwise repeat. An identifier changes
+only with the name of its function or file (and then in the `Traces To:`
+of its SRQs too), and the number of a removed requirement is not used
+again.
 
 `make docs-trace` (also run by `make docs`) checks the trace with
 `misc/docs/trace.py` (Python 3, on the host), which fails if an
 identifier is defined twice, an SRQ has no `Traces To:` field, an HLR
-is traced from no SRQ or from one that doesn't exist or belongs to the
-other program, an LLR is traced from no HLR or from an HLR of another
+is traced from no SRQ or from one that doesn't exist or belongs to
+another program, an identifier of libpok's libraries lacks the name of
+its library, an LLR is traced from no HLR or from an HLR of another
 function, an LLR has `Traces To:`, an HLR has no LLR, the `Traces To:`
 of an HLR and the `Traced From:` of its LLRs disagree, a step of
 `@design` is linked to no LLR (by itself or by a step that encloses it)
@@ -776,7 +804,12 @@ writes the counts, the errors, the functions without requirements, the
 functions outside the requirements (`None.`, not compiled) and the SRQs
 without HLRs to `build/docs/trace/trace.txt`.
 `make docs-trace TRACE_STRICT=0` (`misc/docs/trace.py --no-strict`) only
-reports the last two (for work in progress).
+reports the last two (for work in progress). The areas whose requirements
+are still being written (`ROLLOUT` in `misc/docs/trace.py`: while the
+requirements of libpok's two libraries are written, area by area) are
+treated the same way: their functions without requirements and their
+SRQs without HLRs are listed apart and not counted, and every other
+error counts.
 
 ## Function documentation
 
@@ -811,7 +844,8 @@ Requirements:" fields, whose requirements have no bullets and start
 where the text of the other fields does, with their "Traced From:" and
 "Traces To:" and the lists of these shifted right, under the requirement
 they belong to, and an empty line before "Traced From:". The functions
-of `libpok` and `syspart` have no high level requirements (the field
+of `syspart`, and those of `libpok` outside its C library and its
+mathematical library, have no high level requirements (the field
 shows "None."): their SRDs give the description and the parameters of
 each function. The SDD is the whole documentation without the high level
 requirements, with the low level requirements set as the SRD sets its

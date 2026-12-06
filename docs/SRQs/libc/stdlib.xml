@@ -1,0 +1,644 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "General utilities: <stdlib.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-stdlib">
+  <title>General utilities: <literal>&lt;stdlib.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;stdlib.h&gt;</literal> and the pages of its functions in
+    XSH.</para>
+
+  <section xml:id="SRQ_LIBC_STDLIB_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_001</phrase></title>
+    <para><literal>abort()</literal> shall end the partition abnormally and
+      never return.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A program stops at once when it finds that it cannot go on.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_002</phrase></title>
+    <para><literal>abort()</literal> shall report the application error
+      <literal>Aborted</literal> to the health monitor of the partition and,
+      if the action of the health monitor lets the calling process go on, set
+      the partition to the mode <literal>IDLE</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>In JetOS the program is the partition; its health monitor decides
+        first what to do, as for other application errors.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_003</phrase></title>
+    <para><literal>abs()</literal> shall compute the absolute value of its
+      argument <literal>i</literal>, a 32-bit signed integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute distances and differences.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_004</phrase></title>
+    <para><literal>labs()</literal> and <literal>llabs()</literal> shall
+      compute the absolute value of their argument <literal>i</literal>, a
+      64-bit signed integer (a <literal>long</literal> and a
+      <literal>long long</literal>).</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute distances and differences.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_005</phrase></title>
+    <para><literal>div()</literal> shall compute the quotient, truncated
+      toward zero, and the remainder of the division of its first argument
+      <literal>numer</literal> by its second argument
+      <literal>denom</literal>, two 32-bit signed integers.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications split values into units, such as time into minutes
+        and seconds.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_006</phrase></title>
+    <para><literal>ldiv()</literal> and <literal>lldiv()</literal> shall
+      compute the quotient, truncated toward zero, and the remainder of the
+      division of their first argument <literal>numer</literal> by their
+      second argument <literal>denom</literal>, two 64-bit signed integers
+      (two <literal>long</literal> and two <literal>long long</literal>
+      values).</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications split values into units.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_007</phrase></title>
+    <para><literal>atof()</literal> shall convert the initial part of its
+      argument <literal>str</literal>, a string, to a floating-point number of
+      type <literal>double</literal>, as <literal>strtod(str, NULL)</literal>
+      does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read floating-point values from text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_008</phrase></title>
+    <para><literal>atoi()</literal> shall convert the initial part of its
+      argument <literal>str</literal>, a string, to a 32-bit signed integer,
+      as <literal>(int) strtol(str, NULL, 10)</literal> does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read numbers from text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_009</phrase></title>
+    <para><literal>atol()</literal> and <literal>atoll()</literal> shall
+      convert the initial part of their argument <literal>nptr</literal>, a
+      string, to a 64-bit signed integer (a <literal>long</literal> and a
+      <literal>long long</literal>), as <literal>strtol()</literal> and
+      <literal>strtoll()</literal> do in base 10.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read numbers from text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_010</phrase></title>
+    <para><literal>strtol()</literal> and <literal>strtoll()</literal> shall
+      convert the initial part of their first argument
+      <literal>nptr</literal>, a string, an integer in the base that their
+      third argument <literal>base</literal>, a 32-bit signed integer, gives,
+      to a 64-bit signed integer (a <literal>long</literal> and a
+      <literal>long long</literal>), and store a pointer to the first byte
+      after it in the object that their second argument
+      <literal>endptr</literal>, a pointer to a string pointer, points to,
+      unless <literal>endptr</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read numbers from text and check them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_011</phrase></title>
+    <para><literal>strtoul()</literal> and <literal>strtoull()</literal> shall
+      convert the initial part of their first argument <literal>str</literal>,
+      a string, an integer in the base that their third argument
+      <literal>base</literal>, a 32-bit signed integer, gives, to a 64-bit
+      unsigned integer (an <literal>unsigned long</literal> and an
+      <literal>unsigned long long</literal>), and store a pointer to the first
+      byte after it in the object that their second argument
+      <literal>endptr</literal>, a pointer to a string pointer, points to,
+      unless <literal>endptr</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read numbers from text and check them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_012</phrase></title>
+    <para><literal>strtod()</literal>, <literal>strtof()</literal> and
+      <literal>strtold()</literal> shall convert the initial part of their
+      first argument <literal>nptr</literal>, a string, a decimal or
+      hexadecimal floating-point number, an infinity or a NaN, to a
+      floating-point number of type <literal>double</literal>,
+      <literal>float</literal> and <literal>long double</literal>, and store a
+      pointer to the first byte after it in the object that their second
+      argument <literal>endptr</literal>, a pointer to a string pointer,
+      points to, unless <literal>endptr</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read floating-point values from text and check
+        them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_013</phrase></title>
+    <para><literal>bsearch()</literal> shall search its second argument
+      <literal>base</literal>, an area of memory that holds an array of as
+      many objects as its third argument <literal>nel</literal>, a size,
+      gives, each of as many bytes as its fourth argument
+      <literal>width</literal>, a size, gives, sorted in the order of its
+      fifth argument <literal>compar</literal>, a comparison function, for an
+      object that matches its first argument <literal>key</literal>, an area
+      of memory.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications look values up in tables.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_014</phrase></title>
+    <para><literal>qsort()</literal> shall sort its first argument
+      <literal>base</literal>, an area of memory that holds an array of as
+      many objects as its second argument <literal>nel</literal>, a size,
+      gives, each of as many bytes as its third argument
+      <literal>width</literal>, a size, gives, into the ascending order of its
+      fourth argument <literal>compar</literal>, a comparison function.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications sort tables.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_015</phrase></title>
+    <para><literal>qsort_r()</literal> shall sort an array as
+      <literal>qsort()</literal> does with its first four arguments,
+      <literal>base</literal>, <literal>nel</literal>,
+      <literal>width</literal> and <literal>compar</literal>, and pass its
+      fifth argument <literal>arg</literal>, an area of memory, to the
+      comparison function as the third argument of each call.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Comparisons that need a context get it without a global
+        object.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_016</phrase></title>
+    <para><literal>rand()</literal> shall compute a sequence of pseudo-random
+      integers from 0 to <literal>RAND_MAX</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications and benchmarks use pseudo-random numbers.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_017</phrase></title>
+    <para><literal>srand()</literal> shall use its argument
+      <literal>seed</literal>, a 32-bit unsigned integer, as the seed of a new
+      sequence of pseudo-random numbers for <literal>rand()</literal>, the
+      sequence before any call of <literal>srand()</literal> being that of the
+      seed 1.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications repeat a sequence by giving the same seed.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_018</phrase></title>
+    <para><literal>malloc()</literal> shall allocate an object of as many
+      bytes as its argument <literal>size</literal>, a size, gives, suitably
+      aligned for any object, whose value is indeterminate.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications allocate memory at run time, and so do strdup() and
+        the conversions of sscanf() with m.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_019</phrase></title>
+    <para><literal>calloc()</literal> shall allocate an array of as many
+      objects as its first argument <literal>nelem</literal>, a size, gives,
+      each of as many bytes as its second argument <literal>elsize</literal>,
+      a size, gives, suitably aligned for any object, with all its bytes
+      0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications allocate cleared tables.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_020</phrase></title>
+    <para><literal>realloc()</literal> shall change the size of its first
+      argument <literal>ptr</literal>, an area of memory that was allocated,
+      to as many bytes as its second argument <literal>size</literal>, a size,
+      gives, keeping its content up to the smaller of the old and the new
+      sizes, and moving it if necessary.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications let buffers grow.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_021</phrase></title>
+    <para><literal>reallocarray()</literal> shall change the size of its first
+      argument <literal>ptr</literal>, an area of memory that was allocated,
+      as <literal>realloc()</literal> does, to its second argument
+      <literal>nelem</literal> times its third argument
+      <literal>elsize</literal>, two sizes, unless that product
+      overflows.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications let arrays grow without overflow in the computation
+        of their size.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_022" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_022</phrase></title>
+    <para><literal>free()</literal> shall release its argument
+      <literal>ptr</literal>, an area of memory that
+      <literal>malloc()</literal>, <literal>calloc()</literal>,
+      <literal>realloc()</literal>, <literal>reallocarray()</literal> or
+      <literal>aligned_alloc()</literal> allocated, so that its memory can be
+      allocated again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Memory that applications release can be used again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_023</phrase></title>
+    <para><literal>aligned_alloc()</literal> shall allocate an object of as
+      many bytes as its second argument <literal>size</literal>, a size,
+      gives, whose address is a multiple of its first argument
+      <literal>alignment</literal>, a size.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications allocate buffers aligned for devices and
+        caches.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_024</phrase></title>
+    <para>The memory that <literal>malloc()</literal>,
+      <literal>calloc()</literal>, <literal>realloc()</literal>,
+      <literal>reallocarray()</literal> and <literal>aligned_alloc()</literal>
+      allocate shall be taken from the heap of the partition, whose size the
+      configuration of the partition gives.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition has only its own memory; the heap is the part of it
+        that the configuration reserves for allocations.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_025</phrase></title>
+    <para>The functions that allocate and release memory shall work in every
+      mode of the partition: <literal>COLD_START</literal>,
+      <literal>WARM_START</literal> and <literal>NORMAL</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications may allocate memory at any time; the allocator of
+        libpok for its own objects works only during initialization.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_026</phrase></title>
+    <para>Each call of <literal>malloc()</literal>,
+      <literal>calloc()</literal>, <literal>realloc()</literal>,
+      <literal>reallocarray()</literal>, <literal>aligned_alloc()</literal> or
+      <literal>free()</literal> shall take a time that has an upper bound that
+      doesn't depend on the earlier allocations of the partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The time of the processes of a partition must be predictable for
+        the ARINC 653 schedule.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Analysis.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_027</phrase></title>
+    <para>The value of <literal>RAND_MAX</literal> shall be 32767.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It is the smallest value that C17 allows, and the generator gives
+        15 bits.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdlib.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_028" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_028</phrase></title>
+    <para><literal>&lt;stdlib.h&gt;</literal> shall declare the functions of
+      this chapter and define the types <literal>div_t</literal>,
+      <literal>ldiv_t</literal> and <literal>lldiv_t</literal>, structures
+      with the quotient <literal>quot</literal> and the remainder
+      <literal>rem</literal> of <literal>div()</literal>,
+      <literal>ldiv()</literal> and <literal>lldiv()</literal>, the type
+      <literal>size_t</literal>, the unsigned integer type of sizes, and the
+      macros <literal>NULL</literal>, a null pointer constant,
+      <literal>RAND_MAX</literal>, the greatest value of
+      <literal>rand()</literal>, <literal>EXIT_FAILURE</literal> and
+      <literal>EXIT_SUCCESS</literal>, the integer constants 1 and 0 of the
+      status of a program, and <literal>MB_CUR_MAX</literal>, the greatest
+      number of bytes of a character, which is 1.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdlib.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

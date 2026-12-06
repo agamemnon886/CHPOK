@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Maximum, minimum, positive difference
+  and multiply-add".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-maxmin">
+  <title>Maximum, minimum, positive difference and multiply-add</title>
+  <para>The requirements of this chapter follow the pages of these functions
+    in XSH.</para>
+
+  <section xml:id="SRQ_LIBM_MAXMIN_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MAXMIN_001</phrase></title>
+    <para><literal>fdim()</literal>, <literal>fdimf()</literal> and
+      <literal>fdiml()</literal> shall compute the positive difference of
+      their first argument <literal>x</literal> and their second argument
+      <literal>y</literal>, two floating-point numbers: <literal>x</literal> -
+      <literal>y</literal> if <literal>x</literal> is greater than
+      <literal>y</literal>, else +0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute excesses over limits.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MAXMIN_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MAXMIN_002</phrase></title>
+    <para><literal>fmax()</literal>, <literal>fmaxf()</literal> and
+      <literal>fmaxl()</literal> shall compute the greater of their first
+      argument <literal>x</literal> and their second argument
+      <literal>y</literal>, two floating-point numbers, a NaN counting as
+      missing data.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications limit values.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MAXMIN_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MAXMIN_003</phrase></title>
+    <para><literal>fmin()</literal>, <literal>fminf()</literal> and
+      <literal>fminl()</literal> shall compute the smaller of their first
+      argument <literal>x</literal> and their second argument
+      <literal>y</literal>, two floating-point numbers, a NaN counting as
+      missing data.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications limit values.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_MAXMIN_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_MAXMIN_004</phrase></title>
+    <para><literal>fma()</literal>, <literal>fmaf()</literal> and
+      <literal>fmal()</literal> shall compute their first argument
+      <literal>x</literal> times their second argument <literal>y</literal>
+      plus their third argument <literal>z</literal>, three floating-point
+      numbers, as if with infinite precision, rounded once to the type of the
+      function.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute polynomials and dot products
+        accurately.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+</chapter>

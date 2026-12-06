@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Output: <stdio.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-stdio">
+  <title>Output: <literal>&lt;stdio.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;stdio.h&gt;</literal>, XSH 2.5 (Standard I/O Streams) and the
+    pages of its functions in XSH.</para>
+  <para>The C library has three streams, <literal>stdin</literal>,
+    <literal>stdout</literal> and <literal>stderr</literal>, and no files: the
+    functions of <literal>&lt;stdio.h&gt;</literal> that open, read or
+    position files are not in the profile.</para>
+
+  <section xml:id="SRQ_LIBC_STDIO_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_001</phrase></title>
+    <para>The functions of formatted output shall produce output under the
+      control of their argument <literal>format</literal>, a string (the first
+      argument of <literal>printf()</literal> and
+      <literal>vprintf()</literal>, the second of
+      <literal>fprintf()</literal>, <literal>sprintf()</literal>,
+      <literal>vfprintf()</literal> and <literal>vsprintf()</literal>, the
+      third of <literal>snprintf()</literal> and
+      <literal>vsnprintf()</literal>), whose ordinary bytes they copy and
+      whose conversion specifications (flags, field width, precision, length
+      modifier, conversion, numbered arguments <literal>%n$</literal>) each
+      convert the next of the arguments that follow <literal>format</literal>,
+      or the one that it numbers, to text.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications report their state and build messages with
+        them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_002</phrase></title>
+    <para><literal>fprintf()</literal> shall write its formatted output to its
+      first argument <literal>stream</literal>, a stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write to stdout or stderr.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_003</phrase></title>
+    <para><literal>printf()</literal> shall write its formatted output to
+      <literal>stdout</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write to the console.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_004</phrase></title>
+    <para><literal>sprintf()</literal> shall store its formatted output,
+      followed by a null byte, in its first argument <literal>s</literal>, an
+      array of characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications build strings.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_005</phrase></title>
+    <para><literal>snprintf()</literal> shall store at most as many bytes of
+      its formatted output as its second argument <literal>n</literal>, a
+      size, gives, the last one a null byte, in its first argument
+      <literal>s</literal>, an array of characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications build strings without overrunning their
+        buffers.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_006</phrase></title>
+    <para><literal>vfprintf()</literal>, <literal>vprintf()</literal>,
+      <literal>vsnprintf()</literal> and <literal>vsprintf()</literal> shall
+      produce the output of <literal>fprintf()</literal>,
+      <literal>printf()</literal>, <literal>snprintf()</literal> and
+      <literal>sprintf()</literal> with the same first arguments, taking the
+      values to convert from their last argument <literal>ap</literal>, a list
+      of arguments, instead of a variable number of arguments.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write their own functions of formatted output.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_007</phrase></title>
+    <para>The conversion <literal>%p</literal> of the functions of formatted
+      output shall write <literal>0x</literal> followed by the value of the
+      pointer in lowercase hexadecimal digits, without leading zeros.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the form to the implementation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_008</phrase></title>
+    <para><literal>sscanf()</literal> shall read input from its first argument
+      <literal>s</literal>, a string, convert it under the control of its
+      second argument <literal>format</literal>, a string, and store the
+      results in the objects that the arguments after
+      <literal>format</literal>, pointers, point to, the numbered arguments
+      <literal>%n$</literal> and the allocation of strings
+      <literal>m</literal> included.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read values from messages and commands.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_009</phrase></title>
+    <para><literal>vsscanf()</literal> shall convert input as
+      <literal>sscanf()</literal> does with its first argument
+      <literal>s</literal> and its second argument <literal>format</literal>,
+      two strings, storing the results in the objects that the pointers in its
+      third argument <literal>arg</literal>, a list of arguments, point
+      to.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write their own functions of formatted input.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_010</phrase></title>
+    <para><literal>fputc()</literal> shall write its first argument
+      <literal>c</literal>, a 32-bit signed integer converted to
+      <literal>unsigned char</literal>, to its second argument
+      <literal>stream</literal>, a stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write output byte by byte.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_011</phrase></title>
+    <para><literal>putc()</literal> shall write its first argument
+      <literal>c</literal>, a 32-bit signed integer converted to
+      <literal>unsigned char</literal>, to its second argument
+      <literal>stream</literal>, a stream, as <literal>fputc()</literal>
+      does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write output byte by byte.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_012</phrase></title>
+    <para><literal>putchar()</literal> shall write its argument
+      <literal>c</literal>, a 32-bit signed integer converted to
+      <literal>unsigned char</literal>, to <literal>stdout</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write output byte by byte.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_013</phrase></title>
+    <para><literal>puts()</literal> shall write its argument
+      <literal>s</literal>, a string, without its null byte, and then a
+      newline to <literal>stdout</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write lines of text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_014</phrase></title>
+    <para><literal>fputs()</literal> shall write its first argument
+      <literal>s</literal>, a string, without its null byte, to its second
+      argument <literal>stream</literal>, a stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_015</phrase></title>
+    <para><literal>fwrite()</literal> shall write, to its fourth argument
+      <literal>stream</literal>, a stream, at most as many objects as its
+      third argument <literal>nitems</literal>, a size, gives, each of as many
+      bytes as its second argument <literal>size</literal>, a size, gives,
+      from its first argument <literal>ptr</literal>, an area of
+      memory.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write blocks of bytes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_016</phrase></title>
+    <para><literal>fflush()</literal> shall write the bytes that are buffered
+      in its argument <literal>stream</literal>, a stream, or in every output
+      stream if <literal>stream</literal> is a null pointer, to the
+      console.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications make sure that their output has been written.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_017</phrase></title>
+    <para><literal>perror()</literal> shall write to <literal>stderr</literal>
+      its argument <literal>s</literal>, a string, followed by a colon and a
+      space, unless <literal>s</literal> is a null pointer or an empty string,
+      then the message of the error number in <literal>errno</literal> and a
+      newline.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications report errors to the operator.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_018</phrase></title>
+    <para><literal>setvbuf()</literal> shall set the buffering of its first
+      argument <literal>stream</literal>, a stream, to the mode that its third
+      argument <literal>type</literal>, a 32-bit signed integer, gives,
+      unbuffered (<literal>_IONBF</literal>), line buffered
+      (<literal>_IOLBF</literal>) or fully buffered
+      (<literal>_IOFBF</literal>), with its second argument
+      <literal>buf</literal>, an array of characters of as many bytes as its
+      fourth argument <literal>size</literal>, a size, gives, or with a buffer
+      of the library if <literal>buf</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications choose how their output is buffered.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_019</phrase></title>
+    <para><literal>setbuf()</literal> shall make its first argument
+      <literal>stream</literal>, a stream, fully buffered, with its second
+      argument <literal>buf</literal>, an array of <literal>BUFSIZ</literal>
+      characters, or unbuffered if <literal>buf</literal> is a null
+      pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications choose how their output is buffered.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_020</phrase></title>
+    <para><literal>ferror()</literal> shall test the error indicator of its
+      argument <literal>stream</literal>, a stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check that their output succeeded.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_021</phrase></title>
+    <para><literal>feof()</literal> shall test the end-of-file indicator of
+      its argument <literal>stream</literal>, a stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check for the end of input.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_022" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_022</phrase></title>
+    <para><literal>clearerr()</literal> shall clear the end-of-file and error
+      indicators of its argument <literal>stream</literal>, a stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications reset the state of a stream.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_023</phrase></title>
+    <para>The streams <literal>stdout</literal> and <literal>stderr</literal>
+      shall write to the console of the partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The console is the only output device of a partition; the kernel
+        writes it to a serial line of the board.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_024</phrase></title>
+    <para>The stream <literal>stdin</literal> shall be at its end of file, so
+      that no byte can be read from it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition has no input device, and stdin must exist all the
+        same.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_025</phrase></title>
+    <para>The streams <literal>stdout</literal> and <literal>stderr</literal>
+      shall be unbuffered when the partition starts.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Output appears at once, in order with the output of the kernel and
+        of the other partitions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_026</phrase></title>
+    <para>The bytes that one call of an output function writes to a stream
+      shall not be mixed with those of a call that another process of the
+      partition makes on the same stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The messages of the processes of a partition stay readable.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_027</phrase></title>
+    <para><literal>&lt;stdio.h&gt;</literal> shall declare the functions of
+      this chapter and define the type <literal>FILE</literal>, which holds
+      the state of a stream, the type <literal>fpos_t</literal>, which holds a
+      position in a file, the type <literal>size_t</literal>, the unsigned
+      integer type of sizes, the type <literal>va_list</literal>, a list of
+      arguments, the macros <literal>NULL</literal>, a null pointer constant,
+      <literal>EOF</literal>, the negative integer constant -1 that tells the
+      end of a file, <literal>BUFSIZ</literal>, the size of the buffer of
+      <literal>setbuf()</literal>, 256, <literal>_IOFBF</literal>,
+      <literal>_IOLBF</literal> and <literal>_IONBF</literal>, distinct
+      integer constants that name the modes of buffering, and
+      <literal>stdin</literal>, <literal>stdout</literal> and
+      <literal>stderr</literal>, expressions of type pointer to
+      <literal>FILE</literal> that give the three streams.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdio.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

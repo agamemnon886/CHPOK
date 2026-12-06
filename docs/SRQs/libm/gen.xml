@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "General constraints".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-gen">
+  <title>General constraints</title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;math.h&gt;</literal> (error conditions), XSH 2.9.1
+    (Thread-Safety) and XSH 2.2 (The Compilation Environment).</para>
+  <para>They apply to the mathematical library as a whole.</para>
+
+  <section xml:id="SRQ_LIBM_GEN_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_GEN_001</phrase></title>
+    <para>The mathematical library shall provide to every partition the
+      functions, macros, types and objects that the other chapters of this
+      document require.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications written for POSIX systems can use the library as they
+        would use that of such a system, within the profile.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the whole library, not implemented
+        by one function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_GEN_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_GEN_002</phrase></title>
+    <para>The mathematical library shall report its domain, pole and range
+      errors only by raising the invalid, divide-by-zero, overflow and
+      underflow floating-point exceptions, without changing
+      <literal>errno</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The functions of fdlibm raise the exceptions by their arithmetic;
+        so <literal>math_errhandling</literal> is
+        <literal>MATH_ERREXCEPT</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the whole library, not implemented
+        by one function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_GEN_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_GEN_003</phrase></title>
+    <para>The mathematical library shall have the same behaviour on x86_64 and
+      on arm64, except for the precision and the range of
+      <literal>long double</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition computes alike on both architectures of JetOS.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the whole library, not implemented
+        by one function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_GEN_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_GEN_004</phrase></title>
+    <para>Every function of the mathematical library shall be safe to call
+      from several processes of a partition at the same time, except that
+      <literal>lgamma()</literal>, <literal>lgammaf()</literal> and
+      <literal>lgammal()</literal> may store <literal>signgam</literal>
+      concurrently.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The ARINC 653 processes of a partition compute
+        concurrently.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Analysis.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the whole library, not implemented
+        by one function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_GEN_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_GEN_005</phrase></title>
+    <para>The external identifiers that the mathematical library defines for
+      its own use shall be reserved names: names that begin with an underscore
+      followed by an uppercase letter or by another underscore.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>They cannot clash with the names of an application.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Analysis.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the whole library, not implemented
+        by one function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_GEN_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_GEN_006</phrase></title>
+    <para>The evaluation method of floating-point expressions,
+      <literal>FLT_EVAL_METHOD</literal>, shall be 0, so that
+      <literal>float_t</literal> is <literal>float</literal> and
+      <literal>double_t</literal> is <literal>double</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Both architectures compute float and double in their own formats,
+        with the SSE and FP/SIMD units.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the compiler (GCC on both architectures),
+        not implemented by a function of the library.</para>
+    </formalpara>
+  </section>
+</chapter>

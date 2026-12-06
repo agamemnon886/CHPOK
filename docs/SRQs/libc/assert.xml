@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Diagnostics: <assert.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-assert">
+  <title>Diagnostics: <literal>&lt;assert.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;assert.h&gt;</literal> and XSH
+    <literal>assert()</literal>.</para>
+
+  <section xml:id="SRQ_LIBC_ASSERT_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ASSERT_001</phrase></title>
+    <para>If <literal>NDEBUG</literal> is not defined where
+      <literal>&lt;assert.h&gt;</literal> is included,
+      <literal>assert()</literal> shall evaluate its argument
+      <literal>expression</literal>, an expression of scalar type, and, if it
+      is false, write a message to <literal>stderr</literal> and call
+      <literal>abort()</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check their assumptions while they are
+        developed.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_ASSERT_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ASSERT_002</phrase></title>
+    <para>The message of <literal>assert()</literal> shall give the text of
+      the expression, the name of the function, the name of the source file
+      and the number of the line.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the form of the message to the implementation
+        but requires this information.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_ASSERT_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ASSERT_003</phrase></title>
+    <para><literal>&lt;assert.h&gt;</literal> shall define the macro
+      <literal>static_assert</literal> as
+      <literal>_Static_assert</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Programs check conditions at compile time with it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;assert.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

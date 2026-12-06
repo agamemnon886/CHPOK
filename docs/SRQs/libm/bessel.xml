@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Bessel functions".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-bessel">
+  <title>Bessel functions</title>
+  <para>The requirements of this chapter follow the pages of
+    <literal>j0()</literal> and <literal>y0()</literal> in XSH.</para>
+
+  <section xml:id="SRQ_LIBM_BESSEL_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_BESSEL_001</phrase></title>
+    <para><literal>j0()</literal>, <literal>j1()</literal> and
+      <literal>jn()</literal> shall compute the Bessel functions of the first
+      kind of the orders 0, 1 and <literal>n</literal> of the argument
+      <literal>x</literal>, a floating-point number of type
+      <literal>double</literal>: the only argument of <literal>j0()</literal>
+      and <literal>j1()</literal>, and the second argument of
+      <literal>jn()</literal>, whose first argument <literal>n</literal> is a
+      32-bit signed integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications of physics and of signal processing use them; they
+        belong to the XSI option and have no float and long double
+        versions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_BESSEL_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_BESSEL_002</phrase></title>
+    <para><literal>y0()</literal>, <literal>y1()</literal> and
+      <literal>yn()</literal> shall compute the Bessel functions of the second
+      kind of the orders 0, 1 and <literal>n</literal> of the argument
+      <literal>x</literal>, a floating-point number of type
+      <literal>double</literal>: the only argument of <literal>y0()</literal>
+      and <literal>y1()</literal>, and the second argument of
+      <literal>yn()</literal>, whose first argument <literal>n</literal> is a
+      32-bit signed integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications of physics and of signal processing use them; they
+        belong to the XSI option and have no float and long double
+        versions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+</chapter>

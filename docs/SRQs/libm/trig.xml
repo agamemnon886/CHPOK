@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Trigonometric functions".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-trig">
+  <title>Trigonometric functions</title>
+  <para>The requirements of this chapter follow the pages of these functions
+    in XSH.</para>
+
+  <section xml:id="SRQ_LIBM_TRIG_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_TRIG_001</phrase></title>
+    <para><literal>acos()</literal>, <literal>acosf()</literal> and
+      <literal>acosl()</literal> shall compute the principal value of the arc
+      cosine of their argument <literal>x</literal>, a floating-point number,
+      in radians.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation and control applications compute angles.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_TRIG_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_TRIG_002</phrase></title>
+    <para><literal>asin()</literal>, <literal>asinf()</literal> and
+      <literal>asinl()</literal> shall compute the principal value of the arc
+      sine of their argument <literal>x</literal>, a floating-point number, in
+      radians.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation and control applications compute angles.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_TRIG_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_TRIG_003</phrase></title>
+    <para><literal>atan()</literal>, <literal>atanf()</literal> and
+      <literal>atanl()</literal> shall compute the principal value of the arc
+      tangent of their argument <literal>x</literal>, a floating-point number,
+      in radians.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation and control applications compute angles.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_TRIG_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_TRIG_004</phrase></title>
+    <para><literal>atan2()</literal>, <literal>atan2f()</literal> and
+      <literal>atan2l()</literal> shall compute the principal value of the arc
+      tangent of their first argument <literal>y</literal> divided by their
+      second argument <literal>x</literal>, two floating-point numbers, in
+      radians, using the signs of both arguments to choose the
+      quadrant.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation applications compute headings from the two components
+        of a vector.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_TRIG_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_TRIG_005</phrase></title>
+    <para><literal>cos()</literal>, <literal>cosf()</literal> and
+      <literal>cosl()</literal> shall compute the cosine of their argument
+      <literal>x</literal>, a floating-point number that gives an angle in
+      radians.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation and control applications compute with angles.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_TRIG_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_TRIG_006</phrase></title>
+    <para><literal>sin()</literal>, <literal>sinf()</literal> and
+      <literal>sinl()</literal> shall compute the sine of their argument
+      <literal>x</literal>, a floating-point number that gives an angle in
+      radians.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation and control applications compute with angles.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_TRIG_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_TRIG_007</phrase></title>
+    <para><literal>tan()</literal>, <literal>tanf()</literal> and
+      <literal>tanl()</literal> shall compute the tangent of their argument
+      <literal>x</literal>, a floating-point number that gives an angle in
+      radians.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation and control applications compute with angles.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+</chapter>

@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Exponential and logarithmic functions".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-exp">
+  <title>Exponential and logarithmic functions</title>
+  <para>The requirements of this chapter follow the pages of these functions
+    in XSH.</para>
+
+  <section xml:id="SRQ_LIBM_EXP_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_001</phrase></title>
+    <para><literal>exp()</literal>, <literal>expf()</literal> and
+      <literal>expl()</literal> shall compute the base-e exponential of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute growth and decay.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_002</phrase></title>
+    <para><literal>exp2()</literal>, <literal>exp2f()</literal> and
+      <literal>exp2l()</literal> shall compute the base-2 exponential of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute powers of two and scales.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_003</phrase></title>
+    <para><literal>expm1()</literal>, <literal>expm1f()</literal> and
+      <literal>expm1l()</literal> shall compute e raised to the power of their
+      argument <literal>x</literal>, a floating-point number, and subtract 1
+      from it, accurately also when <literal>x</literal> is near 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute small relative changes accurately.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_004</phrase></title>
+    <para><literal>frexp()</literal>, <literal>frexpf()</literal> and
+      <literal>frexpl()</literal> shall break their first argument
+      <literal>num</literal>, a floating-point number, into a normalised
+      fraction, whose magnitude is in the interval [0.5, 1), and an integral
+      power of 2, whose exponent they store where their second argument
+      <literal>exp</literal>, a pointer to a 32-bit signed integer,
+      points.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications normalise values.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_005</phrase></title>
+    <para><literal>ilogb()</literal>, <literal>ilogbf()</literal> and
+      <literal>ilogbl()</literal> shall return, as a 32-bit signed integer,
+      the exponent of their argument <literal>x</literal>, a floating-point
+      number: the largest integer that is not greater than the base-2
+      logarithm of the magnitude of <literal>x</literal>, a subnormal
+      <literal>x</literal> being taken as if it were normalised.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications scale values by their exponent.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_006</phrase></title>
+    <para><literal>ldexp()</literal>, <literal>ldexpf()</literal> and
+      <literal>ldexpl()</literal> shall compute their first argument
+      <literal>x</literal>, a floating-point number, multiplied by 2 raised to
+      the power of their second argument <literal>exp</literal>, a 32-bit
+      signed integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications scale values exactly.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_007</phrase></title>
+    <para><literal>log()</literal>, <literal>logf()</literal> and
+      <literal>logl()</literal> shall compute the natural logarithm of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute logarithmic scales.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_008</phrase></title>
+    <para><literal>log10()</literal>, <literal>log10f()</literal> and
+      <literal>log10l()</literal> shall compute the base-10 logarithm of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute decibels and decades.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_009</phrase></title>
+    <para><literal>log1p()</literal>, <literal>log1pf()</literal> and
+      <literal>log1pl()</literal> shall compute the natural logarithm of 1
+      plus their argument <literal>x</literal>, a floating-point number,
+      accurately also when <literal>x</literal> is near 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute small relative changes accurately.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_010</phrase></title>
+    <para><literal>log2()</literal>, <literal>log2f()</literal> and
+      <literal>log2l()</literal> shall compute the base-2 logarithm of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute the number of bits of a value.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_011</phrase></title>
+    <para><literal>logb()</literal>, <literal>logbf()</literal> and
+      <literal>logbl()</literal> shall return, as a floating-point number, the
+      exponent of their argument <literal>x</literal>, a floating-point
+      number: the largest integer that is not greater than the base-2
+      logarithm of the magnitude of <literal>x</literal>, a subnormal
+      <literal>x</literal> being taken as if it were normalised.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications scale values by their exponent.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_012</phrase></title>
+    <para><literal>modf()</literal>, <literal>modff()</literal> and
+      <literal>modfl()</literal> shall break their first argument, a
+      floating-point number, into an integral and a fractional part with the
+      sign of that argument, returning the fractional part and storing the
+      integral one where their second argument <literal>iptr</literal>, a
+      pointer to a floating-point number, points.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications separate whole units from their fractions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_EXP_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_EXP_013</phrase></title>
+    <para><literal>scalbln()</literal>, <literal>scalblnf()</literal>,
+      <literal>scalblnl()</literal>, <literal>scalbn()</literal>,
+      <literal>scalbnf()</literal> and <literal>scalbnl()</literal> shall
+      compute their first argument <literal>x</literal>, a floating-point
+      number, multiplied by 2 raised to the power of their second argument
+      <literal>n</literal>, a 64-bit signed integer for
+      <literal>scalbln()</literal>, <literal>scalblnf()</literal> and
+      <literal>scalblnl()</literal> and a 32-bit signed integer for the
+      others, without computing the power.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications scale values exactly.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+</chapter>

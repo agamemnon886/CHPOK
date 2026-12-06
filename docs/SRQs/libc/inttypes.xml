@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Integer types: <inttypes.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-inttypes">
+  <title>Integer types: <literal>&lt;inttypes.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;inttypes.h&gt;</literal> and the pages of its functions in
+    XSH.</para>
+
+  <section xml:id="SRQ_LIBC_INTTYPES_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_INTTYPES_001</phrase></title>
+    <para><literal>imaxabs()</literal> shall compute the absolute value of its
+      argument <literal>j</literal>, a 64-bit signed integer
+      (<literal>intmax_t</literal>).</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute with the widest integer type.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_INTTYPES_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_INTTYPES_002</phrase></title>
+    <para><literal>imaxdiv()</literal> shall compute the quotient, truncated
+      toward zero, and the remainder of the division of its first argument
+      <literal>numer</literal> by its second argument
+      <literal>denom</literal>, two 64-bit signed integers
+      (<literal>intmax_t</literal>).</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute with the widest integer type.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_INTTYPES_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_INTTYPES_003</phrase></title>
+    <para><literal>strtoimax()</literal> and <literal>strtoumax()</literal>
+      shall convert the initial part of their first argument
+      <literal>nptr</literal>, a string, an integer in the base that their
+      third argument <literal>base</literal>, a 32-bit signed integer, gives,
+      to a 64-bit signed integer (<literal>intmax_t</literal>) and a 64-bit
+      unsigned integer (<literal>uintmax_t</literal>), and store a pointer to
+      the first byte after it in the object that their second argument
+      <literal>endptr</literal>, a pointer to a string pointer, points to,
+      unless <literal>endptr</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read numbers of the widest integer types.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_INTTYPES_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_INTTYPES_004</phrase></title>
+    <para><literal>&lt;inttypes.h&gt;</literal> shall include
+      <literal>&lt;stdint.h&gt;</literal>, declare the functions of this
+      chapter and define the type <literal>imaxdiv_t</literal>, a structure
+      with the quotient <literal>quot</literal> and the remainder
+      <literal>rem</literal> of <literal>imaxdiv()</literal>, and the macros
+      whose names start with <literal>PRI</literal> and
+      <literal>SCN</literal>, strings that give the conversion specifications
+      of the functions of formatted output and input for the integer types of
+      <literal>&lt;stdint.h&gt;</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications print and read the integer types of fixed width with
+        these macros.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;inttypes.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

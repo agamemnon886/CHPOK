@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Introduction": the purpose, the
+  scope (the profile), the references, the conventions and the terms.
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-intro">
+  <title>Introduction</title>
+
+  <section xml:id="libm-intro-purpose">
+    <title>Purpose</title>
+    <para>This document states the system requirements (SRQs) of the
+    mathematical library of the JetOS partitions,
+    <filename>libpok/libm</filename>. The high level requirements of its
+    functions, which are written in the headers of the functions and
+    published in the Software Requirements Document of libpok
+    (<filename>docs/libpok_SRD.pdf</filename>), are traced to the
+    requirements of this document. It is also the conformance document
+    of the library: it states the choices that POSIX.1-2024 leaves to
+    the implementation.</para>
+  </section>
+
+  <section xml:id="libm-intro-scope">
+    <title>Scope: the profile</title>
+    <para>The mathematical library is a part of libpok, the library that
+    every partition is linked with. It provides the real functions and
+    macros of <literal>&lt;math.h&gt;</literal> in
+    <literal>float</literal>, <literal>double</literal> and
+    <literal>long double</literal>, the Bessel functions, the
+    floating-point environment of <literal>&lt;fenv.h&gt;</literal> and
+    the type-generic macros of <literal>&lt;tgmath.h&gt;</literal> for
+    real types. The Bessel functions, <literal>signgam</literal> and the
+    constants <literal>M_*</literal> belong to the XSI option of the
+    standard, which the profile takes for them.
+    Complex arithmetic (<literal>&lt;complex.h&gt;</literal>)
+    is not in the profile: the C library says so with
+    <literal>__STDC_NO_COMPLEX__</literal> (see the document
+    <citetitle>libc System Requirements</citetitle>, which states the
+    profile).</para>
+    <para>The library is built for the two architectures of JetOS. On
+    both, <literal>float</literal> and <literal>double</literal> are the
+    binary32 and binary64 formats of IEC 60559. <literal>long
+    double</literal> is the 80-bit extended format of the x87 on x86_64
+    and the binary128 format of IEC 60559 on arm64, where the compiler's
+    run-time library does its arithmetic in software.</para>
+    <para>A process of POSIX.1-2024 is a partition of JetOS, and a thread
+    is an ARINC 653 process of the partition. Each ARINC 653 process has
+    its own floating-point environment, which the kernel saves and
+    restores with the other registers of the process.</para>
+  </section>
+
+  <section xml:id="libm-intro-references">
+    <title>References</title>
+    <para>POSIX.1-2024 is IEEE Std 1003.1-2024, The Open Group Base
+    Specifications Issue 8, which is aligned with ISO/IEC 9899:2018
+    (C17); IEC 60559 is the standard of floating-point arithmetic (IEEE
+    754). XBD names the volume Base Definitions of POSIX.1-2024 and XSH
+    its volume System Interfaces: <quote>XSH
+    <literal>sin()</literal></quote> is the reference page of
+    <literal>sin()</literal>, <literal>sinf()</literal> and
+    <literal>sinl()</literal> in XSH, and <quote>XBD
+    <literal>&lt;math.h&gt;</literal></quote> that of the header. Each
+    chapter names the pages of the standard that it follows. The standard may
+    be read and kept only for personal use: the
+    requirements say in their own words what they require and refer to
+    the standard for the behaviour, and no text of the standard is
+    reproduced here.</para>
+  </section>
+
+  <section xml:id="libm-intro-conventions">
+    <title>Conventions</title>
+    <para>A requirement has an identifier of the form
+    <literal>SRQ_LIBM_<replaceable>AREA</replaceable>_<replaceable
+    >NNN</replaceable></literal>, where
+    <replaceable>AREA</replaceable> names the chapter of the
+    requirement. An identifier is never changed and never used again for
+    another requirement. A requirement states one behaviour of the
+    library that can be verified, with exactly one
+    <quote>shall</quote>; its rationale, its verification method (test,
+    analysis or review) and its traceability follow it. The requirement
+    of a family of functions (the functions of <literal>double</literal>,
+    <literal>float</literal> and <literal>long double</literal> of the
+    same name) states what they compute, as their description in the
+    standard says; their results for the special values of IEC 60559
+    (zeros, infinities, NaNs, subnormal values), the values that they
+    return and the errors that they report are stated by the high level
+    requirements of the functions, which trace to it. Other requirements
+    state the choices that the standard leaves to the implementation.
+    The arguments of a
+    function are named by their place, by their name in its synopsis and by
+    their type, in the words of the next section. The
+    accuracy of the results is stated for each function when the library
+    has been measured. The traceability lists the high level
+    requirements of the functions that trace to the requirement, or says
+    <quote>Not applicable</quote> for a constraint on the whole library
+    and for a requirement that the declarations of a header meet, which
+    no function implements.</para>
+  </section>
+
+  <section xml:id="libm-intro-types">
+    <title>Types of the arguments</title>
+    <para>The requirements name the type of each argument with these
+    words; the sizes are those of both architectures.</para>
+    <variablelist>
+      <varlistentry>
+        <term>a floating-point number</term>
+        <listitem>
+          <para><literal>double</literal> (the 64-bit binary format of IEC
+          60559), <literal>float</literal> (the 32-bit one) or
+          <literal>long double</literal> (the 80-bit extended format on
+          x86_64, the 128-bit binary format on arm64): the type of the
+          function, whose name ends in <literal>f</literal> for
+          <literal>float</literal> and in <literal>l</literal> for
+          <literal>long double</literal>, unless the requirement names the
+          type.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a 32-bit signed integer, a 64-bit signed integer</term>
+        <listitem>
+          <para><literal>int</literal>, <literal>long</literal> (and
+          <literal>long long</literal> where the requirement says so).</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a pointer to a 32-bit signed integer, a pointer to a
+          floating-point number</term>
+        <listitem>
+          <para><literal>int *</literal>, a pointer to a floating-point number
+          of the type of the function.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a string</term>
+        <listitem>
+          <para>a pointer to an array of <literal>char</literal> that ends
+          with a null byte.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a set of floating-point exceptions</term>
+        <listitem>
+          <para>a 32-bit signed integer, the bitwise OR of some of
+          <literal>FE_DIVBYZERO</literal>, <literal>FE_INEXACT</literal>,
+          <literal>FE_INVALID</literal>, <literal>FE_OVERFLOW</literal> and
+          <literal>FE_UNDERFLOW</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a rounding direction</term>
+        <listitem>
+          <para>a 32-bit signed integer, one of
+          <literal>FE_DOWNWARD</literal>, <literal>FE_TONEAREST</literal>,
+          <literal>FE_TOWARDZERO</literal> and
+          <literal>FE_UPWARD</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a pointer to saved exception flags</term>
+        <listitem>
+          <para>a pointer to a <literal>fexcept_t</literal>, which holds the
+          states of exception flags.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a pointer to a floating-point environment</term>
+        <listitem>
+          <para>a pointer to a <literal>fenv_t</literal>, which holds a
+          rounding direction, the exception flags and the masks of the
+          exceptions.</para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+  </section>
+
+  <section xml:id="libm-intro-terms">
+    <title>Terms</title>
+    <variablelist>
+      <varlistentry>
+        <term>Domain error, pole error, range error</term>
+        <listitem>
+          <para>The errors of a mathematical function: an argument
+          outside the domain of the function, an exact infinite result
+          for a finite argument, and a finite result too large or too
+          small for its type.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Floating-point exception</term>
+        <listitem>
+          <para>A flag of the floating-point environment (invalid,
+          division by zero, overflow, underflow, inexact) that an
+          operation raises; the library reports its errors with
+          them.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>ulp</term>
+        <listitem>
+          <para>A unit in the last place: the distance between two
+          consecutive values of a floating-point type, the unit of the
+          error of a result.</para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+  </section>
+</chapter>

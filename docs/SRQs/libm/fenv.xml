@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Floating-point environment: <fenv.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-fenv">
+  <title>Floating-point environment: <literal>&lt;fenv.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;fenv.h&gt;</literal> and the pages of its functions in
+    XSH.</para>
+  <para>Each ARINC 653 process of a partition has its own floating-point
+    environment: its rounding direction, its exception flags and the masks of
+    its exceptions.</para>
+
+  <section xml:id="SRQ_LIBM_FENV_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_001</phrase></title>
+    <para><literal>feclearexcept()</literal> shall clear the floating-point
+      exception flags that its argument <literal>excepts</literal>, a set of
+      floating-point exceptions, names.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications clear the flags before the operations that they
+        check.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_002</phrase></title>
+    <para><literal>fegetexceptflag()</literal> shall store, where its first
+      argument <literal>flagp</literal>, a pointer to saved exception flags,
+      points, the states of the floating-point exception flags that its second
+      argument <literal>excepts</literal>, a set of floating-point exceptions,
+      names.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications keep the flags across operations that change
+        them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_003</phrase></title>
+    <para><literal>fesetexceptflag()</literal> shall set the floating-point
+      exception flags that its second argument <literal>excepts</literal>, a
+      set of floating-point exceptions, names to the states saved where its
+      first argument <literal>flagp</literal>, a pointer to saved exception
+      flags, points, without raising the exceptions.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications restore the flags that they kept.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_004</phrase></title>
+    <para><literal>feraiseexcept()</literal> shall raise the floating-point
+      exceptions that its argument <literal>excepts</literal>, a set of
+      floating-point exceptions, names.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications and the library signal exceptional results.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_005</phrase></title>
+    <para><literal>fetestexcept()</literal> shall determine which of the
+      floating-point exception flags that its argument
+      <literal>excepts</literal>, a set of floating-point exceptions, names
+      are set.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications detect the errors of the mathematical functions,
+        which raise these flags.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_006</phrase></title>
+    <para><literal>fegetround()</literal> shall return the current rounding
+      direction.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check the rounding direction.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_007</phrase></title>
+    <para><literal>fesetround()</literal> shall set the current rounding
+      direction to its argument <literal>round</literal>, a rounding
+      direction.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute with directed rounding, as interval
+        arithmetic does.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_008</phrase></title>
+    <para><literal>fegetenv()</literal> shall store the current floating-point
+      environment where its argument <literal>envp</literal>, a pointer to a
+      floating-point environment, points.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications keep the environment across code that changes
+        it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_009</phrase></title>
+    <para><literal>fesetenv()</literal> shall set the current floating-point
+      environment to the one that its argument <literal>envp</literal>, a
+      pointer to a floating-point environment, points to, without raising
+      exceptions.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications restore the environment that they kept.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_010</phrase></title>
+    <para><literal>feholdexcept()</literal> shall store the current
+      floating-point environment where its argument <literal>envp</literal>, a
+      pointer to a floating-point environment, points, clear the exception
+      flags and mask every floating-point exception.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications hide spurious exceptions of intermediate
+        results.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_011</phrase></title>
+    <para><literal>feupdateenv()</literal> shall keep the raised
+      floating-point exceptions, set the environment that its argument
+      <literal>envp</literal>, a pointer to a floating-point environment,
+      points to, and then raise the kept exceptions.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications report the exceptions of a computation after hiding
+        intermediate ones.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_012</phrase></title>
+    <para>The default floating-point environment,
+      <literal>FE_DFL_ENV</literal>, shall be the rounding direction to
+      nearest, every exception flag clear and every exception masked, as each
+      process of a partition starts.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The kernel starts each process with this environment, which
+        fesetenv() and feupdateenv() restore.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_013</phrase></title>
+    <para><literal>&lt;fenv.h&gt;</literal> shall declare the functions of
+      this chapter and define, for each architecture, the type
+      <literal>fenv_t</literal>, which holds a floating-point environment, and
+      the type <literal>fexcept_t</literal>, which holds the states of
+      exception flags.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications declare the objects that the functions use.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;fenv.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_FENV_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_FENV_014</phrase></title>
+    <para><literal>&lt;fenv.h&gt;</literal> shall define the macros
+      <literal>FE_DIVBYZERO</literal>, <literal>FE_INEXACT</literal>,
+      <literal>FE_INVALID</literal>, <literal>FE_OVERFLOW</literal> and
+      <literal>FE_UNDERFLOW</literal>, integer constants with distinct bits
+      that name the floating-point exceptions, the macro
+      <literal>FE_ALL_EXCEPT</literal>, the bitwise OR of them all, the macros
+      <literal>FE_DOWNWARD</literal>, <literal>FE_TONEAREST</literal>,
+      <literal>FE_TOWARDZERO</literal> and <literal>FE_UPWARD</literal>,
+      distinct integer constants that name the rounding directions, and the
+      macro <literal>FE_DFL_ENV</literal>, a pointer to the default
+      floating-point environment.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications name the exceptions, the rounding directions and the
+        default environment with them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;fenv.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

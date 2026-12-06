@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Profile: <unistd.h>, <sys/types.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-unistd">
+  <title>Profile: <literal>&lt;unistd.h&gt;</literal>,
+    <literal>&lt;sys/types.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;unistd.h&gt;</literal>, XBD
+    <literal>&lt;sys/types.h&gt;</literal> and XBD 2.1.5.1 (Subprofiling
+    Considerations).</para>
+
+  <section xml:id="SRQ_LIBC_UNISTD_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_001</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_VERSION</literal> as <literal>202405L</literal> and
+      define <literal>_POSIX_SUBPROFILE</literal>, which tell applications
+      that the library provides only a subset of the system interfaces.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A profile that doesn't provide all of the standard must say so
+        with _POSIX_SUBPROFILE.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_002</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_MONOTONIC_CLOCK</literal> as
+      <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides the monotonic clock.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_003</phrase></title>
+    <para><literal>&lt;sys/types.h&gt;</literal> shall define the types
+      <literal>clock_t</literal>, <literal>clockid_t</literal>,
+      <literal>size_t</literal>, <literal>ssize_t</literal>, a 64-bit signed
+      integer that counts bytes or reports an error, and
+      <literal>time_t</literal>, and <literal>&lt;unistd.h&gt;</literal> the
+      macro <literal>NULL</literal> and the types <literal>size_t</literal>,
+      <literal>ssize_t</literal> and <literal>intptr_t</literal>, neither of
+      them declaring a function that the profile doesn't provide.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include these headers for the macros and types, and a
+        function that is not provided must not be declared.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal> and
+        <literal>&lt;sys/types.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Locale: <locale.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-locale">
+  <title>Locale: <literal>&lt;locale.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;locale.h&gt;</literal>, XBD 7 (Locale) and the pages of its
+    functions in XSH.</para>
+
+  <section xml:id="SRQ_LIBC_LOCALE_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LOCALE_001</phrase></title>
+    <para><literal>setlocale()</literal> shall select the locale that its
+      second argument <literal>locale</literal>, a string, names for the
+      category of the program that its first argument
+      <literal>category</literal>, a 32-bit signed integer, gives, or return
+      the name of the current locale of that category if
+      <literal>locale</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Programs select or query their locale.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LOCALE_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LOCALE_002</phrase></title>
+    <para><literal>localeconv()</literal> shall fill a
+      <literal>struct lconv</literal> of the library with the conventions of
+      the current locale for numeric and monetary values and return a pointer
+      to it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications format numbers by the conventions of the
+        locale.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LOCALE_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LOCALE_003</phrase></title>
+    <para>The only locale of the C library shall be the C locale, also named
+      <literal>POSIX</literal>, which <literal>setlocale()</literal> also
+      selects for an empty name.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>JetOS has no data of other locales, and a partition has no
+        environment that would name one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LOCALE_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LOCALE_004</phrase></title>
+    <para><literal>&lt;locale.h&gt;</literal> shall declare the functions of
+      this chapter and define the structure <literal>struct lconv</literal> of
+      the numeric and monetary conventions of a locale, the macro
+      <literal>NULL</literal>, a null pointer constant, and the macros
+      <literal>LC_ALL</literal>, <literal>LC_COLLATE</literal>,
+      <literal>LC_CTYPE</literal>, <literal>LC_MESSAGES</literal>,
+      <literal>LC_MONETARY</literal>, <literal>LC_NUMERIC</literal> and
+      <literal>LC_TIME</literal>, distinct integer constants that name the
+      categories of a locale.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;locale.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

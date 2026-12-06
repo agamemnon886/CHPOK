@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Introduction": the purpose, the
+  scope (the profile), the references and the conventions.
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-intro">
+  <title>Introduction</title>
+
+  <section xml:id="libc-intro-purpose">
+    <title>Purpose</title>
+    <para>This document states the system requirements (SRQs) of the C
+    library of the JetOS partitions, <filename>libpok/libc</filename>.
+    The high level requirements of its functions, which are written in
+    the headers of the functions and published in the Software
+    Requirements Document of libpok
+    (<filename>docs/libpok_SRD.pdf</filename>), are traced to the
+    requirements of this document. It is also the conformance document
+    of the library: it states the choices that POSIX.1-2024 leaves to
+    the implementation.</para>
+  </section>
+
+  <section xml:id="libc-intro-scope">
+    <title>Scope: the profile</title>
+    <para>The C library is a part of libpok, the library that every
+    partition is linked with. It provides the interfaces of POSIX.1-2024
+    that need no service of the operating system beyond the syscalls of
+    JetOS: the general C library (strings, characters, numbers, memory
+    allocation, sorting and searching, time, the C locale), its
+    thread-safe variants, the string extensions of POSIX, non-local
+    jumps, and the output to the standard streams. It is a subprofile of
+    POSIX.1-2024 (XBD 2.1.5.1): it doesn't provide the other interfaces
+    of the standard (files, processes, signals, threads, wide
+    characters, complex numbers, the environment), and its header
+    <literal>&lt;unistd.h&gt;</literal> says so with the macro
+    <literal>_POSIX_SUBPROFILE</literal>. The floating-point environment
+    (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions
+    are required by the document <citetitle>libm System
+    Requirements</citetitle>.</para>
+    <para>A process of POSIX.1-2024 is a partition of JetOS, and a thread
+    is an ARINC 653 process of the partition: what the standard says of
+    the threads of a process applies to the ARINC 653 processes of a
+    partition. The standard output and standard error streams write to
+    the console of the partition; there is no input device, no file
+    system and no environment.</para>
+    <para>The rest of libpok (the ARINC 653 APEX interface and the core
+    of libpok) is not in the scope of this document. Its names, and the
+    configuration header <filename>libpok/include/config.h</filename>
+    that the build includes in every source file of a partition, are
+    extensions of the implementation (XBD 2.1.1).</para>
+  </section>
+
+  <section xml:id="libc-intro-references">
+    <title>References</title>
+    <para>POSIX.1-2024 is IEEE Std 1003.1-2024, The Open Group Base
+    Specifications Issue 8, which is aligned with ISO/IEC 9899:2018
+    (C17). XBD names its volume Base Definitions and XSH its volume
+    System Interfaces: <quote>XSH <literal>strlen()</literal></quote> is
+    the reference page of <literal>strlen()</literal> in XSH, and
+    <quote>XBD <literal>&lt;string.h&gt;</literal></quote> that of the
+    header. Each chapter names the pages of the standard that it follows.
+    The standard may be read and kept only for personal use: the
+    requirements say in their own words what they require, and no text
+    of the standard is reproduced here.</para>
+  </section>
+
+  <section xml:id="libc-intro-conventions">
+    <title>Conventions</title>
+    <para>A requirement has an identifier of the form
+    <literal>SRQ_LIBC_<replaceable>AREA</replaceable>_<replaceable
+    >NNN</replaceable></literal>, where
+    <replaceable>AREA</replaceable> names the chapter of the
+    requirement, mostly a header. An identifier is never changed and
+    never used again for another requirement. A requirement states one
+    behaviour of the library that can be verified, with exactly one
+    <quote>shall</quote>; its rationale, its verification method (test,
+    analysis or review) and its traceability follow it. The requirement
+    of a function states what the function does, as the description of
+    the function in the standard says, with the mapping of the scope
+    above; the conditions that it handles, the values that it returns
+    and the errors that it reports are stated by the high level
+    requirements of the function, which trace to it. Other requirements
+    state the choices that the standard leaves to the implementation.
+    The arguments of a
+    function are named by their place, by their name in its synopsis and by
+    their type, in the words of the next section. The
+    traceability lists the high level requirements of the functions that
+    trace to the requirement, or says <quote>Not applicable</quote> for a
+    constraint on the whole library and for a requirement that the
+    declarations of a header meet, which no function implements.</para>
+  </section>
+
+  <section xml:id="libc-intro-types">
+    <title>Types of the arguments</title>
+    <para>The requirements name the type of each argument with these
+    words; the sizes are those of both architectures.</para>
+    <variablelist>
+      <varlistentry>
+        <term>a string</term>
+        <listitem>
+          <para>a pointer to an array of <literal>char</literal> that ends
+          with a null byte, which the function reads.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>an array of characters</term>
+        <listitem>
+          <para>a pointer to an array of <literal>char</literal> that the
+          function writes, or reads and writes.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>an area of memory</term>
+        <listitem>
+          <para>a pointer to an object of any type
+          (<literal>void *</literal>).</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a character code</term>
+        <listitem>
+          <para>a 32-bit signed integer whose value is that of an
+          <literal>unsigned char</literal> or <literal>EOF</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>an error number</term>
+        <listitem>
+          <para>a 32-bit signed integer, an error number of
+          <literal>&lt;errno.h&gt;</literal>, 0 or any other value.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a 32-bit signed integer, a 32-bit unsigned integer</term>
+        <listitem>
+          <para><literal>int</literal>,
+          <literal>unsigned int</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a 64-bit signed integer</term>
+        <listitem>
+          <para><literal>long</literal>, <literal>long long</literal> or
+          <literal>intmax_t</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a 64-bit unsigned integer</term>
+        <listitem>
+          <para><literal>unsigned long</literal>,
+          <literal>unsigned long long</literal> or
+          <literal>uintmax_t</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a size</term>
+        <listitem>
+          <para><literal>size_t</literal>, a 64-bit unsigned integer that
+          counts bytes or objects.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a floating-point number</term>
+        <listitem>
+          <para><literal>double</literal> (the 64-bit binary format of IEC
+          60559), <literal>float</literal> (the 32-bit one) or
+          <literal>long double</literal> (the 80-bit extended format on
+          x86_64, the 128-bit binary format on arm64).</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a pointer to a string pointer</term>
+        <listitem>
+          <para><literal>char **</literal>, the address of a pointer to
+          <literal>char</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a comparison function</term>
+        <listitem>
+          <para>a pointer to a function that takes the addresses of two
+          objects, and for <literal>qsort_r()</literal> a third pointer, and
+          returns a 32-bit signed integer, negative, zero or positive as the
+          first object comes before, with or after the second.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a stream</term>
+        <listitem>
+          <para>a pointer to a <literal>FILE</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a list of arguments</term>
+        <listitem>
+          <para>a <literal>va_list</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a calendar time, a pointer to a calendar time</term>
+        <listitem>
+          <para><literal>time_t</literal>, a 64-bit signed integer that counts
+          the seconds since the Epoch, and <literal>time_t *</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a pointer to a broken-down time</term>
+        <listitem>
+          <para>a pointer to a <literal>struct tm</literal>, which holds the
+          year, the month, the day, the hours, the minutes and the seconds of
+          a time.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a pointer to a time structure</term>
+        <listitem>
+          <para>a pointer to a <literal>struct timespec</literal>, which holds
+          seconds and nanoseconds.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a clock identifier</term>
+        <listitem>
+          <para><literal>clockid_t</literal>, a 32-bit signed integer that
+          names a clock.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a jump buffer</term>
+        <listitem>
+          <para>a <literal>jmp_buf</literal>, an array that holds the saved
+          registers of a caller.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>an expression of scalar type</term>
+        <listitem>
+          <para>an expression of an integer, floating-point or pointer
+          type.</para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+  </section>
+</chapter>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Power and absolute-value functions".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-pow">
+  <title>Power and absolute-value functions</title>
+  <para>The requirements of this chapter follow the pages of these functions
+    in XSH.</para>
+
+  <section xml:id="SRQ_LIBM_POW_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_POW_001</phrase></title>
+    <para><literal>cbrt()</literal>, <literal>cbrtf()</literal> and
+      <literal>cbrtl()</literal> shall compute the real cube root of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications of geometry and physics use it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_POW_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_POW_002</phrase></title>
+    <para><literal>fabs()</literal>, <literal>fabsf()</literal> and
+      <literal>fabsl()</literal> shall compute the absolute value of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute magnitudes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_POW_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_POW_003</phrase></title>
+    <para><literal>hypot()</literal>, <literal>hypotf()</literal> and
+      <literal>hypotl()</literal> shall compute the square root of the sum of
+      the squares of their first argument <literal>x</literal> and their
+      second argument <literal>y</literal>, two floating-point numbers,
+      without undue overflow or underflow.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation applications compute distances and magnitudes of
+        vectors.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_POW_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_POW_004</phrase></title>
+    <para><literal>pow()</literal>, <literal>powf()</literal> and
+      <literal>powl()</literal> shall compute their first argument
+      <literal>x</literal>, a floating-point number, raised to the power of
+      their second argument <literal>y</literal>, a floating-point
+      number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute powers and roots.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_POW_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_POW_005</phrase></title>
+    <para><literal>sqrt()</literal>, <literal>sqrtf()</literal> and
+      <literal>sqrtl()</literal> shall compute the square root of their
+      argument <literal>x</literal>, a floating-point number.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Navigation and control applications compute magnitudes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+</chapter>

@@ -48,6 +48,10 @@
 
   Modified by Kirill Brazhnikov, 2026-12-05: the HLRs of each component are
   in its Software Requirements Document, <component>_SRD.pdf.
+
+  Modified by Kirill Brazhnikov, 2026-12-06: the HLRs of libpok's C library
+  and mathematical library are in libpok_SRD.pdf; a Traces To: field may be
+  empty while the HLRs of its requirement are written.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 version="1.0">
@@ -91,8 +95,8 @@
   <!-- The list of the HLRs and their documents, written by make (the
        absolute path of build/docs/<book>/hlrdocs.xml):
        <hlrs><h id="HLRQ_..." d="kernel_SRD"/>...</hlrs>, d being kernel,
-       boards, shared or hypervisor followed by _SRD (the document,
-       without .pdf). -->
+       boards, shared, hypervisor or libpok followed by _SRD (the
+       document, without .pdf). -->
   <xsl:param name="jetos.hlrdocs"/>
   <xsl:variable name="jetos.hlrs"
                 select="document($jetos.hlrdocs)/hlrs/h"/>

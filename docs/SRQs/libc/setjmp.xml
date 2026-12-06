@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Non-local jumps: <setjmp.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-setjmp">
+  <title>Non-local jumps: <literal>&lt;setjmp.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;setjmp.h&gt;</literal> and the pages of its functions in
+    XSH.</para>
+
+  <section xml:id="SRQ_LIBC_SETJMP_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SETJMP_001</phrase></title>
+    <para><literal>setjmp()</literal> shall save the environment of its caller
+      in its argument <literal>env</literal>, a jump buffer, for a later call
+      of <literal>longjmp()</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications leave nested calls at once when they find an
+        error.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SETJMP_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SETJMP_002</phrase></title>
+    <para><literal>longjmp()</literal> shall restore the environment that the
+      last call of <literal>setjmp()</literal> saved in its first argument
+      <literal>env</literal>, a jump buffer, so that the program goes on as if
+      that call had returned its second argument <literal>val</literal>, a
+      32-bit signed integer, or 1 if <literal>val</literal> is 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications leave nested calls at once when they find an
+        error.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SETJMP_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SETJMP_003</phrase></title>
+    <para><literal>&lt;setjmp.h&gt;</literal> shall declare the functions of
+      this chapter and define, for each architecture, the type
+      <literal>jmp_buf</literal>, an array that holds the registers that
+      <literal>setjmp()</literal> saves.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;setjmp.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

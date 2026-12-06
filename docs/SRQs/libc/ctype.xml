@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Characters: <ctype.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-ctype">
+  <title>Characters: <literal>&lt;ctype.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;ctype.h&gt;</literal>, the pages of its functions in XSH and
+    the POSIX locale of XBD 7.3.</para>
+  <para>The functions take an <literal>int</literal> <literal>c</literal>
+    whose value is that of an <literal>unsigned char</literal> or
+    <literal>EOF</literal>.</para>
+
+  <section xml:id="SRQ_LIBC_CTYPE_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_001</phrase></title>
+    <para><literal>isalnum()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a letter or a decimal
+      digit.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check characters when they parse text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_002</phrase></title>
+    <para><literal>isalpha()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a letter.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check characters when they parse text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_003</phrase></title>
+    <para><literal>isblank()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a space or a horizontal
+      tab.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications skip blanks between words.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_004</phrase></title>
+    <para><literal>iscntrl()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a control character.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications filter control characters out of text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_005</phrase></title>
+    <para><literal>isdigit()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a decimal digit.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read numbers.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_006</phrase></title>
+    <para><literal>isgraph()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a character with a visible
+      glyph.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check that text can be shown.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_007</phrase></title>
+    <para><literal>islower()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a lowercase letter.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check the case of letters.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_008</phrase></title>
+    <para><literal>isprint()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a printable character, the
+      space included.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check that text can be printed, as hexadecimal dumps
+        do.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_009</phrase></title>
+    <para><literal>ispunct()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a punctuation character:
+      printable, and neither a space nor a letter nor a digit.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications split text at punctuation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_010</phrase></title>
+    <para><literal>isspace()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a white-space character: a
+      space, a horizontal or vertical tab, a newline, a carriage return or a
+      form feed.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications skip white space when they parse text.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_011</phrase></title>
+    <para><literal>isupper()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is an uppercase letter.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications check the case of letters.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_012</phrase></title>
+    <para><literal>isxdigit()</literal> shall test whether its argument
+      <literal>c</literal>, a character code, is a hexadecimal digit.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read hexadecimal numbers.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_013</phrase></title>
+    <para><literal>tolower()</literal> shall convert its argument
+      <literal>c</literal>, a character code, if it is an uppercase letter, to
+      the corresponding lowercase letter.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare and print text without regard to case.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_014</phrase></title>
+    <para><literal>toupper()</literal> shall convert its argument
+      <literal>c</literal>, a character code, if it is a lowercase letter, to
+      the corresponding uppercase letter.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compare and print text without regard to case.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_015</phrase></title>
+    <para>The functions of <literal>&lt;ctype.h&gt;</literal> shall classify
+      and convert the values from 0 to 127 as the characters of the portable
+      character set are classified in the POSIX locale, and the values from
+      128 to 255 and <literal>EOF</literal> as belonging to no class and
+      having no other case.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The C locale is the only locale of the library, and the bytes
+        above 127 are not characters of the portable character set.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_CTYPE_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_CTYPE_016</phrase></title>
+    <para><literal>&lt;ctype.h&gt;</literal> shall declare the functions of
+      this chapter.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;ctype.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

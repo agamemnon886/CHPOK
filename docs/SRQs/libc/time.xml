@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Time: <time.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-time">
+  <title>Time: <literal>&lt;time.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;time.h&gt;</literal> and the pages of its functions in
+    XSH.</para>
+  <para>JetOS gives the partitions two clocks: the real-time clock, which
+    gives the calendar time, and the monotonic clock, which counts the time
+    since JetOS started.</para>
+
+  <section xml:id="SRQ_LIBC_TIME_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_001</phrase></title>
+    <para><literal>time()</literal> shall return the calendar time, the number
+      of seconds since the Epoch, and also store it where its argument
+      <literal>tloc</literal>, a pointer to a calendar time, points, unless
+      <literal>tloc</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications date their records.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_002</phrase></title>
+    <para><literal>clock()</literal> shall return the processor time that the
+      partition has used, in units of 1/<literal>CLOCKS_PER_SEC</literal>
+      second.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Programs measure their own duration with it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_003</phrase></title>
+    <para>The processor time that <literal>clock()</literal> returns shall be
+      the time of <literal>CLOCK_MONOTONIC</literal> that has passed since the
+      partition started.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>JetOS doesn't count the processor time of a partition; the time
+        since the partition started is an upper bound of it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_004</phrase></title>
+    <para><literal>difftime()</literal> shall compute, in seconds, as a
+      floating-point number of type <literal>double</literal>, the difference
+      of its first argument <literal>time1</literal> and its second argument
+      <literal>time0</literal>, two calendar times.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute durations.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_005</phrase></title>
+    <para><literal>mktime()</literal> shall convert the local time in its
+      argument <literal>timeptr</literal>, a pointer to a broken-down time,
+      into a calendar time, and bring the members of that structure into their
+      ranges, <literal>tm_wday</literal> and <literal>tm_yday</literal>
+      included.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications compute dates.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_006</phrase></title>
+    <para><literal>gmtime()</literal> shall convert the calendar time that its
+      argument <literal>timer</literal>, a pointer to a calendar time, points
+      to into a broken-down time in UTC, in a structure of the library.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications show dates.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_007</phrase></title>
+    <para><literal>gmtime_r()</literal> shall convert the calendar time that
+      its first argument <literal>timer</literal>, a pointer to a calendar
+      time, points to into a broken-down time in UTC, in its second argument
+      <literal>result</literal>, a pointer to a broken-down time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications show dates; gmtime_r() is the thread-safe
+        form.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_008</phrase></title>
+    <para><literal>localtime()</literal> shall convert the calendar time that
+      its argument <literal>timer</literal>, a pointer to a calendar time,
+      points to into a broken-down local time, in a structure of the
+      library.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications show dates.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_009</phrase></title>
+    <para><literal>localtime_r()</literal> shall convert the calendar time
+      that its first argument <literal>timer</literal>, a pointer to a
+      calendar time, points to into a broken-down local time, in its second
+      argument <literal>result</literal>, a pointer to a broken-down
+      time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications show dates; localtime_r() is the thread-safe
+        form.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_010</phrase></title>
+    <para><literal>asctime()</literal> shall convert its argument
+      <literal>timeptr</literal>, a pointer to a broken-down time, into a
+      string of the form <literal>Mon Jan  2 15:04:05 2006</literal> followed
+      by a newline, in an array of the library.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Existing applications use it, although the standard makes it
+        obsolescent.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_011</phrase></title>
+    <para><literal>ctime()</literal> shall convert the calendar time that its
+      argument <literal>clock</literal>, a pointer to a calendar time, points
+      to into a string as <literal>asctime(localtime(clock))</literal>
+      does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Existing applications use it, although the standard makes it
+        obsolescent.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_012</phrase></title>
+    <para><literal>strftime()</literal> shall store, in its first argument
+      <literal>s</literal>, an array of characters whose size in bytes its
+      second argument <literal>maxsize</literal>, a size, gives, its third
+      argument <literal>format</literal>, a string, with each of its
+      conversion specifications replaced by a part of its fourth argument
+      <literal>timeptr</literal>, a pointer to a broken-down time, and a
+      terminating null byte.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write dates in the forms that they need.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_013</phrase></title>
+    <para><literal>timespec_get()</literal> shall store the calendar time, in
+      seconds and nanoseconds since the Epoch, in its first argument
+      <literal>ts</literal>, a pointer to a time structure, if its second
+      argument <literal>base</literal>, a 32-bit signed integer, is
+      <literal>TIME_UTC</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Programs read the precise calendar time with it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_014</phrase></title>
+    <para><literal>tzset()</literal> shall set <literal>tzname</literal> to
+      the names of the time zone of the partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications show the name of the time zone.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_015</phrase></title>
+    <para><literal>clock_getres()</literal> shall store the resolution of the
+      clock that its first argument <literal>clock_id</literal>, a clock
+      identifier, names in its second argument <literal>res</literal>, a
+      pointer to a time structure, unless <literal>res</literal> is a null
+      pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications learn the precision of their measures of time.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_016</phrase></title>
+    <para><literal>clock_gettime()</literal> shall store the current value of
+      the clock that its first argument <literal>clock_id</literal>, a clock
+      identifier, names in its second argument <literal>tp</literal>, a
+      pointer to a time structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications measure time with the clocks of the system.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_017</phrase></title>
+    <para>The local time zone of the C library shall be UTC, named
+      <literal>UTC</literal>, without daylight saving time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition has no environment from which the time zone could be
+        read, and avionics keeps time in UTC.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_018</phrase></title>
+    <para>The clock <literal>CLOCK_REALTIME</literal> shall give the calendar
+      time in seconds and nanoseconds since the Epoch, from the time that
+      JetOS reads from the real-time clock of the board when it starts.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It gives the time of time() with nanoseconds.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_019</phrase></title>
+    <para>The clock <literal>CLOCK_MONOTONIC</literal> shall give the time
+      since JetOS started, which never decreases.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications measure durations with it; it is the time base of the
+        ARINC 653 services.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para/>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_020</phrase></title>
+    <para><literal>&lt;time.h&gt;</literal> shall declare the functions of
+      this chapter and define the types <literal>clock_t</literal>, a 64-bit
+      signed integer that counts processor time, <literal>time_t</literal>, a
+      64-bit signed integer that counts seconds, <literal>clockid_t</literal>,
+      a 32-bit signed integer that names a clock, and
+      <literal>size_t</literal>, the structure <literal>struct tm</literal> of
+      a broken-down time with the members of the standard,
+      <literal>tm_gmtoff</literal> and <literal>tm_zone</literal> included,
+      the structure <literal>struct timespec</literal> of a time in seconds
+      and nanoseconds, and the macros <literal>NULL</literal>,
+      <literal>CLOCKS_PER_SEC</literal>, the number of units of
+      <literal>clock()</literal> in a second, one million,
+      <literal>CLOCK_REALTIME</literal> and
+      <literal>CLOCK_MONOTONIC</literal>, the identifiers of the two clocks,
+      and <literal>TIME_UTC</literal>, the time base of
+      <literal>timespec_get()</literal>, 1.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications include this header for the functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;time.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>
