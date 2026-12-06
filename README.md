@@ -701,7 +701,7 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     `LIBPOK_FEATURES` in the `Makefile` (those that
     `libpok/include/config.h` and `libpok/include/core/dependencies.h`
     define), a libpok function that no configuration compiles
-    (`pok_arch_idle()`, `pok_time_compute_deadline()`, ...) has `None.`
+    (`pok_time_get()`, `pok_time_compute_deadline()`, ...) has `None.`
     in `@design`, and the libpok document shows only the code of these
     features.
   - A loop is one LLR (its tests take no, one and several rounds); the

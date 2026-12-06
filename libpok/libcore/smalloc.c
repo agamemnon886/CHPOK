@@ -39,6 +39,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * The file is moved from libpok/core/ to libpok/libcore/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: libja_mem_get_alignment() is
+ * moved here, as a static function, from libpok/arch/x86_64/arch.c and
+ * libpok/arch/arm64/arch.c, which had the same code for both architectures.
  */
 
 /**
@@ -119,6 +123,64 @@ static _Noreturn void heap_exhausted(void)
     for (;;) {
         // Setting the IDLE mode doesn't return.
         (void) pok_partition_set_mode(POK_PARTITION_MODE_IDLE);
+    }
+}
+
+/**
+ * @funcname libja_mem_get_alignment
+ *
+ * @description
+ * Returns the alignment for an object of a size: 1, 2, 4, 8 or 16 bytes, the
+ * same on x86_64 and arm64.
+ *
+ * @params
+ * @table
+ * @row{obj_size, size_t, [in] The size.}
+ * @endtable
+ *
+ * @return The alignment.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ *
+ * @llr
+ *
+ * @design
+ * 1. If @p obj_size is less than or equal to @p{1U}:
+ *    1. Return @p 1.
+ * 2. Otherwise, if @p obj_size is less than @p{4U}:
+ *    1. Return @p 2.
+ * 3. Otherwise, if @p obj_size is less than @p{8U}:
+ *    1. Return @p 4.
+ * 4. Otherwise, if @p obj_size is less than @p{16U}:
+ *    1. Return @p 8.
+ * 5. Otherwise:
+ *    1. Return @p 16.
+ *
+ * @calls
+ * None.
+ */
+static size_t libja_mem_get_alignment(size_t obj_size)
+{
+    if(obj_size <= 1U) {
+        return 1;
+    }
+    else if(obj_size < 4U) {
+        return 2;
+    }
+    else if(obj_size < 8U) {
+        return 4;
+    }
+    else if(obj_size < 16U) {
+        return 8;
+    }
+    else {
+        return 16;
     }
 }
 

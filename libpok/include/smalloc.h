@@ -23,13 +23,16 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: <asp/alloc.h> is no longer
+ * included: libja_mem_get_alignment(), which it declared, is a static
+ * function of libpok/libcore/smalloc.c, and that header is removed.
  */
 
 #ifndef LIBJET_ALLOC_H
 #define LIBJET_ALLOC_H
 
 #include <types.h>
-#include <asp/alloc.h>
 
 /* 
  * Allocate memory region of given size and alignment.

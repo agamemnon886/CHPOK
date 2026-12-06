@@ -25,6 +25,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ * Modified by Kirill Brazhnikov, 2026-12-06: the declarations of
+ * pok_arch_idle(), whose definitions (libpok/arch/<arch>/arch.c, removed)
+ * no configuration built, and of pok_arch_yield(), which nothing defined,
+ * are removed.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -35,12 +39,6 @@
 
 #include <types.h>
 #include <core/dependencies.h>
-
-/** @prototypes */
-void pok_arch_idle (void);
-
-void pok_arch_yield (void);
-/** @endprototypes */
 
 #ifdef POK_CONFIG_NEEDS_FUNC_UDIVDI3
 
