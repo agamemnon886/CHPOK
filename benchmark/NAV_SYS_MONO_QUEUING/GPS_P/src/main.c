@@ -29,11 +29,14 @@
  * QUEUING_PORT_NAME_TYPE (the APEX services read all
  * MAX_NAME_LENGTH characters).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>,
+ * which libpok no longer has.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
 #include <string.h>
-#include <libm.h>
+#include <math.h>
 #include <types.h>
 #include <float.h>
 

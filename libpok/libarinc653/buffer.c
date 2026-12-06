@@ -42,7 +42,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
- * libpok/libarinc653/.
+ * libpok/libarinc653/; it includes <strings.h> for strncasecmp(), which
+ * is declared there, no longer in <string.h>.
  */
 
 /**
@@ -67,6 +68,7 @@
 #include <core/assert_os.h>
 
 #include <string.h>
+#include <strings.h>
 #include "arinc_alloc.h"
 #include <arinc_config.h>
 #include "arinc_process_queue.h"

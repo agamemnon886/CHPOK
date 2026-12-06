@@ -25,6 +25,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: strncasecmp() is declared in
+ * <strings.h>, its standard header, no longer here.
  */
 
 /*
@@ -71,9 +74,6 @@ char *strtok(char *s1, const char *s2);
 void *memset(void *s, int c, size_t n);
 
 size_t strlen(const char *s);
-
-/* POSIX */
-int	strncasecmp(const char *s1, const char *s2, size_t n);
 /** @endprototypes */
 
 #endif /* LIBJET_STRING_H */

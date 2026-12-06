@@ -22,6 +22,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: POK_NEEDS_LIBMATH,
+ * POK_CONFIG_NEEDS_FUNC_STRNCASECMP and POK_CONFIG_NEEDS_FUNC_UDIVDI3 are
+ * removed: the C library and the mathematical library are always built,
+ * and __udivdi3(), which the 64-bit targets don't call, is removed.
  */
 
 /**
@@ -59,13 +64,6 @@
  */
 #define POK_NEEDS_CONSOLE 1
 
-/**
- * @macroname POK_NEEDS_LIBMATH
- *
- * @description
- * Builds the mathematical library (libm).
- */
-#define POK_NEEDS_LIBMATH 1
 //#define POK_NEEDS_ZERO_DIVISION_EXCEPTION 1
 
 /* Configuration from kernel starts*/
@@ -79,22 +77,6 @@
  */
 #define POK_NEEDS_THREAD_SLEEP 1
 /* Configuration from kernel ends*/
-
-/**
- * @macroname POK_CONFIG_NEEDS_FUNC_STRNCASECMP
- *
- * @description
- * Builds strncasecmp().
- */
-#define POK_CONFIG_NEEDS_FUNC_STRNCASECMP    1
-
-/**
- * @macroname POK_CONFIG_NEEDS_FUNC_UDIVDI3
- *
- * @description
- * Builds __udivdi3(), the 64-bit unsigned division that the compiler calls.
- */
-#define POK_CONFIG_NEEDS_FUNC_UDIVDI3        1
 
 /**
  * @macroname POK_NEEDS_MIDDLEWARE

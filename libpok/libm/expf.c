@@ -23,6 +23,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>;
+ * namespace.h, which renamed expf() to _expf() for weak aliases that were
+ * never defined, so that nothing could call expf(), is no longer included,
+ * and the dead __weak_alias blocks are removed; the code is no longer under
+ * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -46,20 +51,13 @@
  * @file
  * expf() of libpok's math library (fdlibm, from Sun Microsystems).
  */
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
 
 /*
  * wrapper expf(x)
  */
 
-#include <libm.h>
-#include "namespace.h"
+#include <math.h>
 #include "math_private.h"
-
-#ifdef __weak_alias
-__weak_alias(expf, _expf)
-#endif
 
 #ifndef _IEEE_LIBM
 static const float
@@ -117,5 +115,3 @@ expf(float x)		/* wrapper expf */
 	return z;
 #endif
 }
-
-#endif

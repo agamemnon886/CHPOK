@@ -25,6 +25,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-06: the declarations are no longer
+ * under POK_NEEDS_LIBMATH, which is always defined (the library is always
+ * built).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -44,9 +47,6 @@
  * from: @(#)fdlibm.h 5.1 93/09/24
  * $NetBSD: math_private.h,v 1.13 2008/04/26 23:49:50 christos Exp $
  */
-
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
 
 #ifndef _MATH_PRIVATE_H_
 #define _MATH_PRIVATE_H_
@@ -465,6 +465,3 @@ extern int   __kernel_rem_pio2f __P((float*,float*,int,int,int,const int*));
 #define POK_ERRNO_HUGE_VAL inf
 
 #endif /* _MATH_PRIVATE_H_ */
-
-#endif
-

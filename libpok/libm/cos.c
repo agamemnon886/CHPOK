@@ -24,6 +24,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>;
+ * namespace.h, which renamed cos() to _cos() for weak aliases that were never
+ * defined, so that nothing could call cos(), is no longer included, and the
+ * dead __weak_alias blocks are removed; the code is no longer under
+ * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -74,17 +79,8 @@
  * Accuracy:
  *	TRIG(x) returns trig(x) nearly rounded
  */
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
-#include <libm.h>
-#include "namespace.h"
+#include <math.h>
 #include "math_private.h"
-
-#if 0 /* notyet */
-#ifdef __weak_alias
-__weak_alias(cos, _cos)
-#endif
-#endif
 
 /**
  * @funcname cos
@@ -171,5 +167,3 @@ cos(double x)
 	    }
 	}
 }
-
-#endif

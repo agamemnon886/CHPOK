@@ -160,6 +160,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-06: make docs also builds the
 # system requirements documents of libpok's C library and mathematical
 # library, docs/Libc_SRQs.pdf and docs/Libm_SRQs.pdf (POSIX.1-2024).
+# LIBPOK_FEATURES no longer lists POK_NEEDS_LIBMATH,
+# POK_CONFIG_NEEDS_FUNC_STRNCASECMP and POK_CONFIG_NEEDS_FUNC_UDIVDI3, which
+# libpok no longer has.
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -485,8 +488,6 @@ JETOS_FEATURES := \
 # Doxyfiles predefine only these features). The list is used only for the
 # documents: libpok is built with the features of the headers.
 LIBPOK_FEATURES := \
-	POK_CONFIG_NEEDS_FUNC_STRNCASECMP \
-	POK_CONFIG_NEEDS_FUNC_UDIVDI3 \
 	POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE \
 	POK_NEEDS_ARINC653_BLACKBOARD \
 	POK_NEEDS_ARINC653_BUFFER \
@@ -506,7 +507,6 @@ LIBPOK_FEATURES := \
 	POK_NEEDS_ERROR_HANDLING \
 	POK_NEEDS_EVENTS \
 	POK_NEEDS_FUNCTION_TIME_GETTICK \
-	POK_NEEDS_LIBMATH \
 	POK_NEEDS_MIDDLEWARE \
 	POK_NEEDS_PARTITIONS \
 	POK_NEEDS_PORTS_QUEUEING \

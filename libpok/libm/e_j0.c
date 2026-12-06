@@ -24,6 +24,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
+ * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
+ * library is always built).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -90,10 +93,7 @@
  *	3. Special cases: y0(0)=-inf, y0(x<0)=NaN, y0(inf)=0.
  */
 
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
-
-#include <libm.h>
+#include <math.h>
 #include "math_private.h"
 
 static double pzero(double), qzero(double);
@@ -740,4 +740,3 @@ qzero(double x)
 	s = one+z*(q[0]+z*(q[1]+z*(q[2]+z*(q[3]+z*(q[4]+z*q[5])))));
 	return (-.125 + r/s)/x;
 }
-#endif

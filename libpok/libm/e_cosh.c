@@ -24,6 +24,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
+ * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
+ * library is always built).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -66,10 +69,8 @@
  *	only cosh(0)=1 is exact for finite x.
  */
 
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
 #include "math_private.h"
-#include <libm.h>
+#include <math.h>
 
 static const double one = 1.0, half=0.5, huge = 1.0e300;
 
@@ -180,4 +181,3 @@ __ieee754_cosh(double x)
     /* |x| > overflowthresold, cosh(x) overflow */
 	return huge*huge;
 }
-#endif

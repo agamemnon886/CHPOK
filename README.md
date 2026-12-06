@@ -1084,7 +1084,7 @@ The fields:
   `- name()` per line, without backticks (the PDF sets the list in code
   font), in the order of their first call. A call through a function
   pointer is written `` - `expression()` (indirect) ``, and a name that
-  starts with `_` keeps its backticks (`` - `__udivdi3()` ``: Markdown
+  starts with `_` keeps its backticks (`` - `__ieee754_sqrt()` ``: Markdown
   would read `__x__` as bold). Not `__builtin_*` functions; `None.` if
   there is none.
 

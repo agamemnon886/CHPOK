@@ -24,6 +24,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
+ * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
+ * library is always built).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -44,8 +47,6 @@
  * @file
  * nextafter() of libpok's math library (fdlibm, from Sun Microsystems).
  */
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
 
 /* IEEE functions
  *	nextafter(x,y)
@@ -54,7 +55,7 @@
  *   Special cases:
  */
 
-#include <libm.h>
+#include <math.h>
 #include "math_private.h"
 
 /**
@@ -193,5 +194,3 @@ nextafter(double x, double y)
 	INSERT_WORDS(x,hx,lx);
 	return x;
 }
-
-#endif

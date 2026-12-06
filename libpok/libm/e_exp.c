@@ -24,6 +24,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
+ * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
+ * library is always built).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -106,9 +109,6 @@
  * compiler will convert from decimal to binary accurately enough
  * to produce the hexadecimal values shown.
  */
-
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
 
 #include "math_private.h"
 
@@ -293,4 +293,3 @@ __ieee754_exp(double x)	/* default IEEE double exp */
 	    return y*twom1000;
 	}
 }
-#endif

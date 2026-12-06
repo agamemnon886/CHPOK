@@ -20,11 +20,14 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>,
+ * which libpok no longer has.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
 #include <string.h>
-#include <libm.h>
+#include <math.h>
 #include <types.h>
 #include <float.h>
 

@@ -23,20 +23,18 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-06: renamed from libm.h to
+ * math.h, the standard name; the header guard isn't a reserved identifier;
+ * the declarations are no longer under POK_NEEDS_LIBMATH, which is always
+ * defined, and the header no longer includes <types.h>, whose names it
+ * doesn't use.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 
-#include <config.h>
-#include <config.h>
-#ifdef POK_NEEDS_LIBMATH
-
-#ifndef __POK_LIBM_H__
-#define __POK_LIBM_H__
-
-
-#include <types.h>
+#ifndef LIBJET_MATH_H
+#define LIBJET_MATH_H
 
 /**
  * @typename struct exception
@@ -296,6 +294,4 @@ double   trunc(double x);
 float    truncf(float x);
 /** @endprototypes */
 
-#endif
-
-#endif /* POK_NEEDS_LIBMATH */
+#endif /* LIBJET_MATH_H */

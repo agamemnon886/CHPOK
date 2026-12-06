@@ -23,6 +23,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-06: POK_CONFIG_NEEDS_FUNC_UDIVDI3
+ * is removed with __udivdi3(), which the 64-bit targets don't call.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -232,11 +234,6 @@
 
 /* Documented in libpok/include/config.h. */
 #define POK_NEEDS_BLACKBOARDS           1
-
-/* string.h functions */
-
-/* Documented in libpok/include/config.h. */
-#define POK_CONFIG_NEEDS_FUNC_UDIVDI3        1
 
 #endif /* POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE */
 

@@ -31,6 +31,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: strncasecmp() is no longer under
+ * POK_CONFIG_NEEDS_FUNC_STRNCASECMP: the C library always has it. It
+ * includes <strings.h>, which declares it, instead of <string.h>.
  */
 
 /**
@@ -39,11 +43,9 @@
  */
  
 #include <core/dependencies.h>
-#include <string.h>
+#include <strings.h>
 
 #include <ctype.h>
-
-#ifdef POK_CONFIG_NEEDS_FUNC_STRNCASECMP
 
 /**
  * @funcname strncasecmp
@@ -105,7 +107,3 @@ int strncasecmp(const char *s1, const char *s2, size_t n)
   }
   return 0;
 }
-
-#endif
-
-
