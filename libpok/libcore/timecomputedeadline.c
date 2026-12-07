@@ -27,6 +27,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * The file is moved from libpok/core/ to libpok/libcore/.
+ * Modified by Kirill Brazhnikov, 2026-12-06: it includes <uapi/jetos_errno.h>
+ * for the POK_ERRNO_* codes instead of <errno.h>, which is now the <errno.h>
+ * of POSIX.1-2024.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -43,7 +46,7 @@
 #ifndef POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE
 
 #ifdef POK_NEEDS_TIME
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 #include <types.h>
 #include <core/time.h>
 

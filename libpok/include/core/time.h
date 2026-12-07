@@ -42,6 +42,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-12: the function declarations are
  * hidden from Doxygen (\cond), which would otherwise document the functions a
  * second time, in the section of this header.
+ * Modified by Kirill Brazhnikov, 2026-12-06: it includes <uapi/jetos_errno.h>
+ * for the POK_ERRNO_* codes instead of <errno.h>, which is now the <errno.h>
+ * of POSIX.1-2024.
  */
 
 
@@ -51,7 +54,7 @@
 #include <core/dependencies.h>
 
 #include <types.h>
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 #include <core/syscall.h>
 /*
  * MISRA C:2025 Rule 21.10 deviation: only CLOCK_REALTIME is used from libpok's

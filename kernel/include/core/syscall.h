@@ -49,6 +49,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: the comments name libpok's
  * asp/syscall.h (it was arch/syscall.h, which is merged into it).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
+ * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
+ * errno.h of JetOS is the <errno.h> of libpok's C library.
  */
 
 #ifndef POK_SYSCALL_H
@@ -57,7 +61,7 @@
 #include <config.h>
 
 #include <types.h>
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 #include <common.h>
 
 #include <uapi/syscall_types.h>

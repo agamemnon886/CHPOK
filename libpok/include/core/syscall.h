@@ -24,6 +24,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: it includes <uapi/jetos_errno.h>
+ * for the POK_ERRNO_* codes instead of <errno.h>, which is now the <errno.h>
+ * of POSIX.1-2024.
  */
 
 #ifndef LIBPOK_SYSCALL_H
@@ -34,7 +38,7 @@
 #include <core/dependencies.h>
 
 #include <types.h>
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 
 #include <uapi/syscall_types.h>
 

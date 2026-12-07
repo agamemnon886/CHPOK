@@ -52,7 +52,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ERRNO___ERRNO_LOCATION_01</para>
     </formalpara>
   </section>
 
@@ -70,7 +70,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ERRNO___ERRNO_INIT_01</para>
     </formalpara>
   </section>
 

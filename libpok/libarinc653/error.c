@@ -46,7 +46,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
- * libpok/libarinc653/.
+ * libpok/libarinc653/; it includes <uapi/jetos_errno.h> for the POK_ERRNO_*
+ * codes instead of <errno.h>, which is now the <errno.h> of POSIX.1-2024.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -61,7 +62,7 @@
 
 #ifdef POK_NEEDS_ARINC653_ERROR
 #include <types.h>
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 #include <arinc653/types.h>
 #include <arinc653/error.h>
 #include <core/error.h>

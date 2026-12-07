@@ -1,4 +1,9 @@
 /*
+ * COPIED! DO NOT MODIFY!
+ *
+ * Instead of modifying this file, modify original one (kernel/include/uapi/jetos_errno.h).
+ */
+/*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
@@ -31,10 +36,15 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: renamed from
+ * kernel/include/uapi/errno.h (and its copy in libpok/include/uapi), so that
+ * the only errno.h of JetOS is the <errno.h> of libpok's C library
+ * (POSIX.1-2024); the header guard is renamed with it.
  */
 
-#ifndef JET_UAPI_ERRNO_H
-#define JET_UAPI_ERRNO_H
+#ifndef JET_UAPI_JETOS_ERRNO_H
+#define JET_UAPI_JETOS_ERRNO_H
 
 /**
  * @typename pok_ret_e
@@ -168,4 +178,4 @@ typedef enum
 		POK_ERRNO_PARTITION            =  401
 } pok_ret_e;
 
-#endif /* JET_UAPI_ERRNO_H */
+#endif /* JET_UAPI_JETOS_ERRNO_H */

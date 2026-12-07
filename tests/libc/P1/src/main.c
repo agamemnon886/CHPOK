@@ -25,18 +25,25 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: <strings.h> is included for
- * strncasecmp(), which is declared there, no longer in <string.h>.
+ * strncasecmp(), which is declared there, no longer in <string.h>. Checks of
+ * errno (its start value, one per process, in a second process ERRNO that
+ * runs in NORMAL mode and prints the DONE line), strerror() and
+ * strerror_r() are added.
  */
 
 /*
  * libc test, partition P1.
  *
  * Checks libpok's C library: string and memory functions, snprintf()
- * formats, ctype and the time functions. The comparisons use local helpers,
- * not the functions under test. The last line is "P1 DONE: <n> failure(s)"
- * (see tests/README).
+ * formats, ctype, the time functions, errno, strerror() and strerror_r().
+ * The comparisons use local helpers, not the functions under test. The main
+ * process runs the checks, then starts the process ERRNO and sets the
+ * partition to NORMAL mode; ERRNO checks that its errno is its own and
+ * prints the last line, "P1 DONE: <n> failure(s)" (see tests/README).
+ * Checks named after a requirement (HLRQ_...) verify it.
  */
 
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
@@ -49,9 +56,13 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <arinc653/types.h>
+#include <arinc653/partition.h>
 #include <arinc653/process.h>
 
 static int32_t fails;
+
+/* The address of the errno of the main process, for the process ERRNO. */
+static int *main_errno;
 
 static pok_bool_t same(const char *a, const char *b)
 {
@@ -314,13 +325,135 @@ static void test_time(void)
     check_int("difftime", (int64_t) difftime(10, 4), 6);
 }
 
+static void test_strerror(void)
+{
+    char buf[64];
+    int ret;
+
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_01: strerror(EDOM)",
+              strerror(EDOM), "Argument outside the domain of the function");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_01: strerror(EWOULDBLOCK)",
+              strerror(EWOULDBLOCK), "Resource busy, try again later");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_01: strerror(ENOTRECOVERABLE)",
+              strerror(ENOTRECOVERABLE), "State cannot be recovered");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_02: strerror(0)", strerror(0),
+              "No error");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_03: strerror(41), no message",
+              strerror(41), "Unknown error 41");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_03: strerror(132)", strerror(132),
+              "Unknown error 132");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_03: strerror(-5)", strerror(-5),
+              "Unknown error -5");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_03: strerror(INT_MIN)",
+              strerror(-2147483647 - 1), "Unknown error -2147483648");
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_03: strerror(INT_MAX)",
+              strerror(2147483647), "Unknown error 2147483647");
+
+    ret = strerror_r(ENOENT, buf, sizeof(buf));
+    check_int("HLRQ_LIBC_STRERROR_STRERROR_R_01: strerror_r(ENOENT) returns",
+              ret, 0);
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_04: strerror_r(ENOENT)", buf,
+              "File or directory not found");
+    ret = strerror_r(EIO, buf, 23U);
+    check_int("HLRQ_LIBC_STRERROR_STRERROR_R_01: strerror_r exact fit",
+              ret, 0);
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_01: strerror_r exact fit text",
+              buf, "Input or output failed");
+    ret = strerror_r(EIO, buf, 22U);
+    check_int("HLRQ_LIBC_STRERROR_STRERROR_R_02: strerror_r one byte short",
+              ret, ERANGE);
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_02: strerror_r cut text", buf,
+              "Input or output faile");
+    ret = strerror_r(EIO, buf, 1U);
+    check_int("HLRQ_LIBC_STRERROR_STRERROR_R_02: strerror_r size 1", ret,
+              ERANGE);
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_02: strerror_r size 1 text", buf,
+              "");
+    buf[0] = 'x';
+    buf[1] = '\0';
+    ret = strerror_r(EIO, buf, 0U);
+    check_int("HLRQ_LIBC_STRERROR_STRERROR_R_03: strerror_r size 0", ret,
+              ERANGE);
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_03: strerror_r stores nothing",
+              buf, "x");
+    (void) strerror_r(0, buf, sizeof(buf));
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_05: strerror_r(0)", buf,
+              "No error");
+    (void) strerror_r(-1, buf, sizeof(buf));
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_06: strerror_r(-1)", buf,
+              "Unknown error -1");
+    ret = strerror_r(-1, buf, 10U);
+    check_int("HLRQ_LIBC_STRERROR_STRERROR_R_02: strerror_r(-1) cut", ret,
+              ERANGE);
+    check_str("HLRQ_LIBC_STRERROR_STRERROR_R_02: strerror_r(-1) cut text",
+              buf, "Unknown e");
+}
+
+static void test_errno(void)
+{
+    check_int("HLRQ_LIBC_ERRNO___ERRNO_INIT_01: errno of main is 0 at start",
+              errno, 0);
+    errno = ERANGE;
+    check_int("HLRQ_LIBC_ERRNO___ERRNO_LOCATION_01: errno keeps a value",
+              errno, ERANGE);
+    main_errno = &errno;
+    test_strerror();
+    check_int("HLRQ_LIBC_STRERROR_STRERROR_01: errno unchanged by strerror",
+              errno, ERANGE);
+    check_true("errno numbers: EWOULDBLOCK is EAGAIN, EOPNOTSUPP is ENOTSUP",
+               (EWOULDBLOCK == EAGAIN) && (EOPNOTSUPP == ENOTSUP));
+    check_true("errno numbers: EDOM, EILSEQ, ERANGE differ and are positive",
+               (EDOM > 0) && (EILSEQ > 0) && (ERANGE > 0) &&
+               (EDOM != EILSEQ) && (EDOM != ERANGE) && (EILSEQ != ERANGE));
+}
+
+/* The process ERRNO: its errno is not that of the main process. */
+static void errno_process(void)
+{
+    check_int("HLRQ_LIBC_ERRNO___ERRNO_INIT_01: errno of ERRNO is 0 at start",
+              errno, 0);
+    check_true("HLRQ_LIBC_ERRNO___ERRNO_LOCATION_01: ERRNO has its own errno",
+               &errno != main_errno);
+    errno = EDOM;
+    check_int("HLRQ_LIBC_ERRNO___ERRNO_LOCATION_01: errno of ERRNO is set",
+              errno, EDOM);
+    check_int("HLRQ_LIBC_ERRNO___ERRNO_LOCATION_01: errno of main unchanged",
+              *main_errno, ERANGE);
+    (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
+    STOP_SELF();
+}
+
 void main(void)
 {
+    RETURN_CODE_TYPE ret;
+    PROCESS_ID_TYPE pid = 0;
+    PROCESS_ATTRIBUTE_TYPE attrs = {
+        .PERIOD = INFINITE_TIME_VALUE,
+        .TIME_CAPACITY = INFINITE_TIME_VALUE,
+        .STACK_SIZE = 8192,
+        .BASE_PRIORITY = 10,
+        .DEADLINE = SOFT,
+        .ENTRY_POINT = errno_process,
+        .NAME = "ERRNO",
+    };
+
+    test_errno();
     test_string();
     test_memory();
     test_printf();
     test_ctype();
     test_time();
+    CREATE_PROCESS(&attrs, &pid, &ret);
+    check_int("CREATE_PROCESS(ERRNO)", ret, NO_ERROR);
+    if (ret == NO_ERROR) {
+        START(pid, &ret);
+        check_int("START(ERRNO)", ret, NO_ERROR);
+    }
+    if (ret == NO_ERROR) {
+        SET_PARTITION_MODE(NORMAL, &ret);
+    }
+    /* Reached only if the process ERRNO could not run. */
+    check_true("process ERRNO runs in NORMAL mode", FALSE);
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
 }

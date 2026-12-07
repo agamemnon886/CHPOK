@@ -67,6 +67,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
+ * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
+ * errno.h of JetOS is the <errno.h> of libpok's C library.
  */
 
 /**
@@ -80,7 +84,7 @@
 
 #if defined (POK_NEEDS_CONSOLE) || defined (POK_NEEDS_DEBUG) || defined (POK_NEEDS_INSTRUMENTATION) || defined (POK_NEEDS_COVERAGE_INFOS)
 
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 #include <cons.h>
 #include <core/uaccess.h>
 #include <asp/entries.h>

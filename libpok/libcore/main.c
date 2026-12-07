@@ -33,6 +33,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * The file is moved from libpok/core/ to libpok/libcore/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: pok_partition_start() first sets
+ * the errno of every process to 0 (__errno_init()).
  */
 
 /**
@@ -40,6 +43,7 @@
  * The start of a partition: libpok's entry, which calls main().
  */
 
+#include <errno.h>
 #include <kernel_shared_data.h>
 #include <init_arinc.h>
 #include <smalloc.h>
@@ -50,9 +54,9 @@ char* heap_current = NULL;
  * @funcname pok_partition_start
  *
  * @description
- * The entry of the partition's main thread: sets up the user-only fields of the
- * data shared with the kernel and the heap, initializes the ARINC 653 objects,
- * then runs main().
+ * The entry of the partition's main thread: sets the errno of every process
+ * to 0, sets up the user-only fields of the data shared with the kernel and
+ * the heap, initializes the ARINC 653 objects, then runs main().
  *
  * @return 0.
  *
@@ -71,19 +75,23 @@ char* heap_current = NULL;
  * @llr
  *
  * @design
- * 1. Set @p kshd.main_thread_id to @p kshd.current_thread_id.
- * 2. Set @p kshd.error_thread_id to @p{JET_THREAD_ID_NONE}.
- * 3. Set @p heap_current to @p kshd.heap_start.
- * 4. Call @p libjet_arinc_init().
- * 5. Call @p main().
- * 6. Return @p{(0)}.
+ * 1. Call @p{__errno_init()}.
+ * 2. Set @p kshd.main_thread_id to @p kshd.current_thread_id.
+ * 3. Set @p kshd.error_thread_id to @p{JET_THREAD_ID_NONE}.
+ * 4. Set @p heap_current to @p kshd.heap_start.
+ * 5. Call @p libjet_arinc_init().
+ * 6. Call @p main().
+ * 7. Return @p{(0)}.
  *
  * @calls
+ * - `__errno_init()`
  * - libjet_arinc_init()
  * - main()
  */
 int32_t pok_partition_start (void)
 {
+   __errno_init();
+
    // Setup user-only fields of kernel shared data.
    kshd.main_thread_id = kshd.current_thread_id;
    kshd.error_thread_id = JET_THREAD_ID_NONE;

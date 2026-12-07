@@ -40,6 +40,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
+ * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
+ * errno.h of JetOS is the <errno.h> of libpok's C library.
  */
 
 #include <config.h>
@@ -49,7 +53,7 @@
 
 #ifdef POK_NEEDS_DEBUG
 
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 #include <types.h>
 #include <libc.h>
 

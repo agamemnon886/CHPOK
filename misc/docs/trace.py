@@ -57,7 +57,10 @@
 # LLRQ_LIBC_ (HLRQ_LIBM_, LLRQ_LIBM_), and common/ is traced only from
 # SRQ_JET_* and SRQ_HV_*. While the requirements of the two libraries
 # are written, area by area, the functions and the SRQs of the areas
-# still in ROLLOUT are listed without failing the strict check.
+# still in ROLLOUT are listed without failing the strict check. The area
+# errno of the C library (libpok/libc/errno, SRQ_LIBC_ERRNO_*, except
+# SRQ_LIBC_ERRNO_003, which waits for the functions that store an error
+# number in errno) has its requirements and left ROLLOUT.
 
 import argparse
 import collections
@@ -93,7 +96,14 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # without HLRs are listed, but don't fail the strict check; every other
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
-ROLLOUT = ("libpok/libc/", "libpok/libm/", "SRQ_LIBC_", "SRQ_LIBM_")
+ROLLOUT = ("libpok/libc/ctype/", "libpok/libc/stdio/",
+           "libpok/libc/stdlib/", "libpok/libc/string/",
+           "libpok/libc/time/", "libpok/libm/",
+           "SRQ_LIBC_ASSERT_", "SRQ_LIBC_CTYPE_", "SRQ_LIBC_ERRNO_003",
+           "SRQ_LIBC_GEN_", "SRQ_LIBC_INTTYPES_", "SRQ_LIBC_LIMITS_",
+           "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_",
+           "SRQ_LIBC_STDLIB_", "SRQ_LIBC_STRING_", "SRQ_LIBC_TIME_",
+           "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,

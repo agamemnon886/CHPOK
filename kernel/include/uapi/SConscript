@@ -19,12 +19,15 @@
 # Modified by Kirill Brazhnikov, 2026-11-01: memblock_types.h is copied to
 # libpok like the other uapi headers (libpok had a hand-made copy).
 #
+# Modified by Kirill Brazhnikov, 2026-12-07: errno.h is renamed
+# jetos_errno.h (the only errno.h is libpok's <errno.h>).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 # List of headers which are used both by kernel and user.
 uapi_headers = [
-    'errno.h',
     'error_arinc_types.h',
+    'jetos_errno.h',
     'kernel_shared_data.h',
     'memblock_types.h',
     'msection.h',

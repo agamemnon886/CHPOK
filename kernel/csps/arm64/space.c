@@ -89,6 +89,10 @@
  * ja_ustack_alloc(), ja_alloc_fp_store(), pok_virt_to_phys() and
  * pok_phys_to_virt(), the same on x86_64, are moved to
  * kernel/csps/common/space.c; ja_arm64_space_t is renamed ja_space_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
+ * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
+ * errno.h of JetOS is the <errno.h> of libpok's C library.
  */
 
 /**
@@ -118,7 +122,7 @@
 
 #include <config.h>
 #include <types.h>
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 #include <libc.h>
 #include <assert.h>
 

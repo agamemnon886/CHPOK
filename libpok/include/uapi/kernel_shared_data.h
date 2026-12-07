@@ -39,6 +39,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: jet_thread_shared_data_t has
+ * errno_value, the errno of the thread for libpok's C library, in what was
+ * padding after msection_count (the structure keeps its size).
  */
 
 #ifndef JET_UAPI_KERNEL_SHARED_DATA_H
@@ -70,6 +74,13 @@ typedef struct {
      * DEV: Actually kernel needs only zero-or-not comparision.
      */
     uint16_t msection_count;
+    /**
+     * The value of errno of the thread for libpok's C library (the kernel
+     * doesn't use it): libpok's errno of the current thread is the
+     * errno_value of its element of the array tshd. It fills what was
+     * padding after msection_count, so the structure keeps its size.
+     */
+    int32_t errno_value;
     /**
      * If thread is currently entering msection, this is a pointer to it.
      *

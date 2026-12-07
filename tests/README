@@ -59,7 +59,11 @@ libc    One partition. Checks libpok's C library: string and memory
         functions (strncpy padding and truncation, overlapping memmove,
         strtok, strncasecmp), snprintf formats and truncation, the ctype
         classes, gmtime/asctime, and every strftime conversion, including
-        ISO 8601 weeks at year boundaries.
+        ISO 8601 weeks at year boundaries; errno (0 at the start, one per
+        process: a second process, ERRNO, runs in NORMAL mode and prints
+        the DONE line), and the messages of strerror() and strerror_r(),
+        with their truncation and ERANGE. The checks named after an HLR
+        (HLRQ_LIBC_...) verify it.
 
 mutex   One partition. Checks every mutex service and return code:
         CREATE_MUTEX limits and parameters, GET_MUTEX_ID, GET_MUTEX_STATUS,

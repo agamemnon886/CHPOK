@@ -3,11 +3,14 @@
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     libc test, partition P1: libpok's C library, called from the main process.
+
+    Modified by Kirill Brazhnikov, 2026-12-06: two threads, for the process
+    ERRNO that checks that each process has its own errno.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
     <Memory Bytes="300K" />
-    <Threads Count="1" />
+    <Threads Count="2" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />

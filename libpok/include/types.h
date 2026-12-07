@@ -15,6 +15,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-02: MISRA C:2025: the header
  * guard isn't a reserved identifier.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-06: it includes <uapi/jetos_errno.h>
+ * for the POK_ERRNO_* codes instead of <errno.h>, which is now the <errno.h>
+ * of POSIX.1-2024.
  */
 
 #ifndef POK_TYPES_H
@@ -23,7 +27,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#include <errno.h>
+#include <uapi/jetos_errno.h>
 
 #include <uapi/types.h>
 

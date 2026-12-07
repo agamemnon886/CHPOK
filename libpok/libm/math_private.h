@@ -27,7 +27,9 @@
  * function declarations of a header are hidden by the prototypes commands.
  * Modified by Kirill Brazhnikov, 2026-12-06: the declarations are no longer
  * under POK_NEEDS_LIBMATH, which is always defined (the library is always
- * built).
+ * built). __kernel_standard() and POK_ERRNO_HUGE_VAL are removed with
+ * k_standard.c, which nothing called (the library follows IEEE 754 only,
+ * _IEEE_LIBM).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -359,7 +361,6 @@ extern int32_t __ieee754_rem_pio2 __P((double,double*));
 extern double __ieee754_scalb __P((double,double));
 
 /* fdlibm kernel function */
-extern double __kernel_standard __P((double,double,int));
 extern double __kernel_sin __P((double,double,int));
 extern double __kernel_cos __P((double,double));
 extern double __kernel_tan __P((double,double,int));
@@ -453,15 +454,5 @@ extern int   __kernel_rem_pio2f __P((float*,float*,int,int,int,const int*));
 #define	WRITE2(u,v)	write(2, u, v)
 #undef fflush
 #endif	/* !defined(_USE_WRITE) */
-
-/**
- * @macroname POK_ERRNO_HUGE_VAL
- *
- * @description
- * The result of __kernel_standard() for a value too large: an infinity, its
- * local variable inf, which it sets. This is the only routine that uses
- * POK_ERRNO_HUGE_VAL.
- */
-#define POK_ERRNO_HUGE_VAL inf
 
 #endif /* _MATH_PRIVATE_H_ */
