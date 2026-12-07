@@ -55,15 +55,15 @@ apex    Two partitions. P1 is started four times and checks: APEX type
         P2 checks its start conditions and the validity of sampling
         messages with a huge and a tiny refresh period.
 
-libc    One partition. Checks libpok's C library: string and memory
-        functions (strncpy padding and truncation, overlapping memmove,
-        strtok, strncasecmp), snprintf formats and truncation, the ctype
-        classes, gmtime/asctime, and every strftime conversion, including
-        ISO 8601 weeks at year boundaries; errno (0 at the start, one per
-        process: a second process, ERRNO, runs in NORMAL mode and prints
-        the DONE line), and the messages of strerror() and strerror_r(),
-        with their truncation and ERANGE. The checks named after an HLR
-        (HLRQ_LIBC_...) verify it.
+libc    One partition. Checks libpok's C library: string and memory functions
+        (strncpy padding and truncation, overlapping memmove, strtok,
+        strncasecmp), snprintf formats and truncation, the ctype functions for
+        every argument from -1 to 255 and for arguments outside that range,
+        gmtime/asctime, and every strftime conversion, including ISO 8601
+        weeks at year boundaries; errno (0 at the start, one per process: a
+        second process, ERRNO, runs in NORMAL mode and prints the DONE line),
+        and the messages of strerror() and strerror_r(), with their truncation
+        and ERANGE. The checks named after an HLR (HLRQ_LIBC_...) verify it.
 
 mutex   One partition. Checks every mutex service and return code:
         CREATE_MUTEX limits and parameters, GET_MUTEX_ID, GET_MUTEX_STATUS,

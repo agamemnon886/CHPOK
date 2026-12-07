@@ -29,6 +29,10 @@
  * errno (its start value, one per process, in a second process ERRNO that
  * runs in NORMAL mode and prints the DONE line), strerror() and
  * strerror_r() are added.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: the ctype checks take every
+ * argument from -1 to 255 and arguments outside that range, against
+ * reference classes of the C locale; DEL is a control character only.
  */
 
 /*
@@ -242,35 +246,204 @@ static void test_printf(void)
     check_int("snprintf result", n, 5);
 }
 
+/* The reference classes of the C locale (ASCII), for the ctype checks. */
+static pok_bool_t in_range(int c, int lo, int hi)
+{
+    return (c >= lo) && (c <= hi);
+}
+
+static pok_bool_t ref_upper(int c)
+{
+    return in_range(c, 0x41, 0x5a);
+}
+
+static pok_bool_t ref_lower(int c)
+{
+    return in_range(c, 0x61, 0x7a);
+}
+
+static pok_bool_t ref_alpha(int c)
+{
+    return ref_upper(c) || ref_lower(c);
+}
+
+static pok_bool_t ref_digit(int c)
+{
+    return in_range(c, 0x30, 0x39);
+}
+
+static pok_bool_t ref_alnum(int c)
+{
+    return ref_alpha(c) || ref_digit(c);
+}
+
+static pok_bool_t ref_blank(int c)
+{
+    return (c == 0x09) || (c == 0x20);
+}
+
+static pok_bool_t ref_cntrl(int c)
+{
+    return in_range(c, 0x00, 0x1f) || (c == 0x7f);
+}
+
+static pok_bool_t ref_graph(int c)
+{
+    return in_range(c, 0x21, 0x7e);
+}
+
+static pok_bool_t ref_print(int c)
+{
+    return in_range(c, 0x20, 0x7e);
+}
+
+static pok_bool_t ref_punct(int c)
+{
+    return ref_graph(c) && !ref_alnum(c);
+}
+
+static pok_bool_t ref_space(int c)
+{
+    return in_range(c, 0x09, 0x0d) || (c == 0x20);
+}
+
+static pok_bool_t ref_xdigit(int c)
+{
+    return ref_digit(c) || in_range(c, 0x41, 0x46) || in_range(c, 0x61, 0x66);
+}
+
+/* A classification function, its reference and the HLRs that it checks. */
+struct ctype_case {
+    const char *hlr_in;        /* the value 1 for the characters of the class */
+    const char *hlr_out;       /* the value 0 for every other value */
+    int (*fn)(int c);
+    pok_bool_t (*want)(int c);
+};
+
+/* Arguments outside -1 to 255, which are in no class and keep their case. */
+static const int ctype_outside[] = {
+    -2, -128, 256, 1000, -2147483647 - 1, 2147483647
+};
+
+/* No wrong value found (the checks print the first wrong argument). */
+#define CTYPE_NONE 99999
+
+static void check_class(const struct ctype_case *k)
+{
+    int bad_in = CTYPE_NONE;
+    int bad_out = CTYPE_NONE;
+    int c;
+    size_t i;
+
+    for (c = -1; c <= 255; c++) {
+        int got = k->fn(c);
+
+        if (k->want(c)) {
+            if ((got != 1) && (bad_in == CTYPE_NONE)) {
+                bad_in = c;
+            }
+        } else {
+            if ((got != 0) && (bad_out == CTYPE_NONE)) {
+                bad_out = c;
+            }
+        }
+    }
+    for (i = 0U; i < (sizeof(ctype_outside) / sizeof(ctype_outside[0])); i++) {
+        if ((k->fn(ctype_outside[i]) != 0) && (bad_out == CTYPE_NONE)) {
+            bad_out = ctype_outside[i];
+        }
+    }
+    check_int(k->hlr_in, bad_in, CTYPE_NONE);
+    check_int(k->hlr_out, bad_out, CTYPE_NONE);
+}
+
+/* Checks tolower() or toupper() over -1 to 255 and outside. */
+static void check_case(const char *hlr_in, const char *hlr_out,
+                       int (*fn)(int c), int from, int delta)
+{
+    int bad_in = CTYPE_NONE;
+    int bad_out = CTYPE_NONE;
+    int c;
+    size_t i;
+
+    for (c = -1; c <= 255; c++) {
+        if (in_range(c, from, from + 25)) {
+            if ((fn(c) != (c + delta)) && (bad_in == CTYPE_NONE)) {
+                bad_in = c;
+            }
+        } else {
+            if ((fn(c) != c) && (bad_out == CTYPE_NONE)) {
+                bad_out = c;
+            }
+        }
+    }
+    for (i = 0U; i < (sizeof(ctype_outside) / sizeof(ctype_outside[0])); i++) {
+        if ((fn(ctype_outside[i]) != ctype_outside[i]) &&
+            (bad_out == CTYPE_NONE)) {
+            bad_out = ctype_outside[i];
+        }
+    }
+    check_int(hlr_in, bad_in, CTYPE_NONE);
+    check_int(hlr_out, bad_out, CTYPE_NONE);
+}
+
 static void test_ctype(void)
 {
-    check_true("isalpha",
-               (isalpha((int) 'a') != 0) && (isalpha((int) '1') == 0));
-    check_true("isdigit",
-               (isdigit((int) '5') != 0) && (isdigit((int) 'a') == 0));
-    check_true("isalnum",
-               (isalnum((int) 'Z') != 0) && (isalnum((int) '_') == 0));
-    check_true("isspace",
-               (isspace((int) ' ') != 0) && (isspace((int) '\n') != 0)
-               && (isspace((int) 'x') == 0));
-    check_true("isblank",
-               (isblank((int) '\t') != 0) && (isblank((int) '\n') == 0));
-    check_true("isupper/islower",
-               (isupper((int) 'A') != 0) && (islower((int) 'A') == 0)
-               && (islower((int) 'a') != 0));
-    check_true("isxdigit",
-               (isxdigit((int) 'f') != 0) && (isxdigit((int) 'g') == 0));
-    check_true("ispunct",
-               (ispunct((int) '!') != 0) && (ispunct((int) 'a') == 0));
-    check_true("isprint/isgraph",
-               (isprint((int) ' ') != 0) && (isgraph((int) ' ') == 0)
-               && (isgraph((int) '~') != 0));
-    check_true("iscntrl",
-               (iscntrl((int) '\n') != 0) && (iscntrl((int) 'a') == 0));
-    check_int("toupper", toupper((int) 'a'), (int) 'A');
-    check_int("tolower", tolower((int) 'Z'), (int) 'z');
-    check_int("toupper non-letter", toupper((int) '1'), (int) '1');
-    check_int("isalpha EOF", isalpha(EOF), 0);
+    static const struct ctype_case cases[] = {
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISALNUM_01: isalnum() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISALNUM_02: isalnum() 0 otherwise",
+          isalnum, ref_alnum },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_01: isalpha() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_02: isalpha() 0 otherwise",
+          isalpha, ref_alpha },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_01: isblank() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_02: isblank() 0 otherwise",
+          isblank, ref_blank },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_01: iscntrl() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_02: iscntrl() 0 otherwise",
+          iscntrl, ref_cntrl },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_01: isdigit() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_02: isdigit() 0 otherwise",
+          isdigit, ref_digit },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISGRAPH_01: isgraph() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISGRAPH_02: isgraph() 0 otherwise",
+          isgraph, ref_graph },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_01: islower() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_02: islower() 0 otherwise",
+          islower, ref_lower },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_01: isprint() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_02: isprint() 0 otherwise",
+          isprint, ref_print },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_01: ispunct() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_02: ispunct() 0 otherwise",
+          ispunct, ref_punct },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_01: isspace() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_02: isspace() 0 otherwise",
+          isspace, ref_space },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_01: isupper() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_02: isupper() 0 otherwise",
+          isupper, ref_upper },
+        { "HLRQ_LIBC_CTYPE_INTERNAL_ISXDIGIT_01: isxdigit() 1 in class",
+          "HLRQ_LIBC_CTYPE_INTERNAL_ISXDIGIT_02: isxdigit() 0 otherwise",
+          isxdigit, ref_xdigit },
+    };
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        check_class(&cases[i]);
+    }
+    check_int("HLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_02: DEL is not printable",
+              isprint(0x7f), 0);
+    check_int("HLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_02: DEL is not punctuation",
+              ispunct(0x7f), 0);
+    check_int("HLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_01: DEL is a control",
+              iscntrl(0x7f), 1);
+    check_case("HLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_01: tolower() of A to Z",
+               "HLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_02: tolower() of the rest",
+               tolower, 0x41, 32);
+    check_case("HLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_01: toupper() of a to z",
+               "HLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_02: toupper() of the rest",
+               toupper, 0x61, -32);
 }
 
 static void test_time(void)

@@ -25,6 +25,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: the pointers to the tables and
+ * GET_CTYPE_CLASS are removed (the functions read the tables of the C locale,
+ * the only one, directly); CTYPE_ARG_MIN and CTYPE_ARG_MAX give the range of
+ * the arguments that the tables have an entry for.
  */
 
 
@@ -43,6 +48,24 @@
  * 256(unsigned char) + 1(EOF) = 257(total).
  */
 #define CTYPE_TABLE_SIZE 257
+
+/**
+ * @macroname CTYPE_ARG_MIN
+ *
+ * @description
+ * The smallest argument of the functions of @p{<ctype.h>} that the tables
+ * have an entry for: @p{EOF} (-1), whose entry is the first of each table.
+ */
+#define CTYPE_ARG_MIN (-1)
+
+/**
+ * @macroname CTYPE_ARG_MAX
+ *
+ * @description
+ * The largest argument of the functions of @p{<ctype.h>} that the tables
+ * have an entry for: 255, the largest value of an @p{unsigned char}.
+ */
+#define CTYPE_ARG_MAX 255
 
 /* 
  * In total, there are 12 character classes:
@@ -94,7 +117,7 @@
 
 /**
  * @name Character class bits
- * The bits of the classification of a character (ctype_table_classification):
+ * The bits of the classification of a character (@p{__libc_ctype_class_C}):
  * the 12 classes of C99 packed into 8 bits, as explained in the comment above.
  * @{
  */
@@ -164,38 +187,5 @@
 #define CTB_XDIGIT 128U
 
 /** @} */
-
-
-/* 
- * Pointer to the array of size CTYPE_TABLE_SIZE, which contains
- * classifications bits for the characters.
- */
-extern unsigned char* ctype_table_classification;
-
-/* 
- * Pointer to the array of size CTYPE_TABLE_SIZE, which contains results
- * of "tolower" conversion for the characters.
- */
-extern int* ctype_table_lower;
-
-/* 
- * Pointer to the array of size CTYPE_TABLE_SIZE, which contains results
- * of "toupper" conversion for the characters.
- */
-extern int* ctype_table_upper;
-
-/**
- * @macroname GET_CTYPE_CLASS
- *
- * @description
- * The class of a character (its bits in ctype_table_classification). The tables
- * have an entry for EOF (-1) first, so they are indexed from their start plus
- * one.
- *
- * @params_macro
- * @row{c, @d{The character, or EOF.}}
- * @endtable
- */
-#define GET_CTYPE_CLASS(c) ((ctype_table_classification + 1)[c])
 
 #endif /* LIBJET_CTYPE_INTERNAL_H */

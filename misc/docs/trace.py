@@ -61,6 +61,10 @@
 # errno of the C library (libpok/libc/errno, SRQ_LIBC_ERRNO_*, except
 # SRQ_LIBC_ERRNO_003, which waits for the functions that store an error
 # number in errno) has its requirements and left ROLLOUT.
+#
+# Modified by Kirill Brazhnikov, 2026-12-07: the area ctype of the C
+# library (libpok/libc/ctype, SRQ_LIBC_CTYPE_*) has its requirements and
+# left ROLLOUT.
 
 import argparse
 import collections
@@ -96,10 +100,10 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # without HLRs are listed, but don't fail the strict check; every other
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
-ROLLOUT = ("libpok/libc/ctype/", "libpok/libc/stdio/",
+ROLLOUT = ("libpok/libc/stdio/",
            "libpok/libc/stdlib/", "libpok/libc/string/",
            "libpok/libc/time/", "libpok/libm/",
-           "SRQ_LIBC_ASSERT_", "SRQ_LIBC_CTYPE_", "SRQ_LIBC_ERRNO_003",
+           "SRQ_LIBC_ASSERT_", "SRQ_LIBC_ERRNO_003",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_INTTYPES_", "SRQ_LIBC_LIMITS_",
            "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_",
            "SRQ_LIBC_STDLIB_", "SRQ_LIBC_STRING_", "SRQ_LIBC_TIME_",

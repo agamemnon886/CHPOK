@@ -20,12 +20,23 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-03: MISRA C:2025 Rule 8.4: the
  * header that declares the tables is included.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: the tables are const and have
+ * names reserved for the implementation (__libc_ctype_*), so that they don't
+ * take names of the application; the classes are uint8_t (were unsigned
+ * char).
  */
 
 #include "ctype_internal.h"
 #include "ctype_tables_c.h"
 
-unsigned char ctype_table_classification_C[CTYPE_TABLE_SIZE] = {
+/*
+ * MISRA C:2025 Rule 5.10 deviation (this file): the tables are objects of the
+ * C library that the application doesn't use, so their names are reserved for
+ * the implementation (__libc_), as the standard requires.
+ */
+
+const uint8_t __libc_ctype_class_C[CTYPE_TABLE_SIZE] = {
       0, // EOF(-1)
     0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, /* 0-7*/
     0x10, 0x1a, 0x12, 0x12, 0x12, 0x12, 0x10, 0x10, /* 8-15*/
@@ -42,7 +53,7 @@ unsigned char ctype_table_classification_C[CTYPE_TABLE_SIZE] = {
     0x64, 0xed, 0xed, 0xed, 0xed, 0xed, 0xed, 0x6d, /* 96-103*/
     0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, /* 104-111*/
     0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, /* 112-119*/
-    0x6d, 0x6d, 0x6d, 0x64, 0x64, 0x64, 0x64, 0x74, /* 120-127*/
+    0x6d, 0x6d, 0x6d, 0x64, 0x64, 0x64, 0x64, 0x10, /* 120-127*/
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 128-135*/
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 136-143*/
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 144-151*/
@@ -61,7 +72,7 @@ unsigned char ctype_table_classification_C[CTYPE_TABLE_SIZE] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 248-255*/
 };
 
-int ctype_table_lower_C[CTYPE_TABLE_SIZE] = {
+const int __libc_ctype_lower_C[CTYPE_TABLE_SIZE] = {
     -1, // EOF(-1)
       0,   1,   2,   3,   4,   5,   6,   7, /* 0-7*/
       8,   9,  10,  11,  12,  13,  14,  15, /* 8-15*/
@@ -97,7 +108,7 @@ int ctype_table_lower_C[CTYPE_TABLE_SIZE] = {
     248, 249, 250, 251, 252, 253, 254, 255, /* 248-255*/
 };
 
-int ctype_table_upper_C[CTYPE_TABLE_SIZE] = {
+const int __libc_ctype_upper_C[CTYPE_TABLE_SIZE] = {
     -1, // EOF(-1)
       0,   1,   2,   3,   4,   5,   6,   7, /* 0-7*/
       8,   9,  10,  11,  12,  13,  14,  15, /* 8-15*/

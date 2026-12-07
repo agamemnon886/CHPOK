@@ -53,7 +53,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISALNUM_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISALNUM_02</para>
     </formalpara>
   </section>
 
@@ -71,7 +72,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_02</para>
     </formalpara>
   </section>
 
@@ -90,7 +92,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_02</para>
     </formalpara>
   </section>
 
@@ -108,7 +111,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_02</para>
     </formalpara>
   </section>
 
@@ -126,7 +130,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_02</para>
     </formalpara>
   </section>
 
@@ -145,7 +150,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISGRAPH_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISGRAPH_02</para>
     </formalpara>
   </section>
 
@@ -163,7 +169,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_02</para>
     </formalpara>
   </section>
 
@@ -183,7 +190,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_02</para>
     </formalpara>
   </section>
 
@@ -202,7 +210,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_02</para>
     </formalpara>
   </section>
 
@@ -222,7 +231,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_02</para>
     </formalpara>
   </section>
 
@@ -240,7 +250,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_02</para>
     </formalpara>
   </section>
 
@@ -258,7 +269,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_ISXDIGIT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISXDIGIT_02</para>
     </formalpara>
   </section>
 
@@ -277,7 +289,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_02</para>
     </formalpara>
   </section>
 
@@ -296,7 +309,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_02</para>
     </formalpara>
   </section>
 
@@ -305,12 +319,15 @@
     <para>The functions of <literal>&lt;ctype.h&gt;</literal> shall classify
       and convert the values from 0 to 127 as the characters of the portable
       character set are classified in the POSIX locale, and the values from
-      128 to 255 and <literal>EOF</literal> as belonging to no class and
-      having no other case.</para>
+      128 to 255, <literal>EOF</literal> and any other value as belonging to
+      no class and having no other case.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The C locale is the only locale of the library, and the bytes
-        above 127 are not characters of the portable character set.</para>
+        above 127 are not characters of the portable character set; a value
+        that is neither an <literal>unsigned char</literal> nor
+        <literal>EOF</literal>, for which the standard defines no result,
+        still gives a defined one.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -318,7 +335,37 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_01
+        HLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_02
+        HLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_03
+        HLRQ_LIBC_CTYPE_INTERNAL_ISALNUM_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISALNUM_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISGRAPH_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISGRAPH_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_02
+        HLRQ_LIBC_CTYPE_INTERNAL_ISXDIGIT_01
+        HLRQ_LIBC_CTYPE_INTERNAL_ISXDIGIT_02
+        HLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_02
+        HLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_01
+        HLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_02</para>
     </formalpara>
   </section>
 
