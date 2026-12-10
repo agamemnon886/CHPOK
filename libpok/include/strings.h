@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: strcasecmp() is declared;
+ * only size_t is taken from <stddef.h>.
  */
 
 /*
@@ -33,13 +36,19 @@
  * the <strings.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
  * names.
+ *
+ * MISRA C:2025 Rule 20.15 deviation: __need_size_t is the name that GCC's
+ * <stddef.h> takes to define only size_t, so that this header doesn't define
+ * the other names of <stddef.h>, which the standard doesn't allow it to.
  */
 #ifndef LIBJET_STRINGS_H
 #define LIBJET_STRINGS_H
 
+#define __need_size_t
 #include <stddef.h>
 
 /** @prototypes */
+int strcasecmp(const char *s1, const char *s2);
 int strncasecmp(const char *s1, const char *s2, size_t n);
 /** @endprototypes */
 

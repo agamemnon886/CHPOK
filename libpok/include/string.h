@@ -29,6 +29,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: strncasecmp() is declared in
  * <strings.h>, its standard header, no longer here; strerror() and
  * strerror_r() are declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: memmem(), stpcpy(), stpncpy(),
+ * strcoll(), strlcat(), strlcpy(), strnlen(), strtok_r() and strxfrm() are
+ * declared; the functions are in the order of the standard, with the names
+ * of its parameters; only size_t and NULL are taken from <stddef.h>.
  */
 
 /*
@@ -36,48 +41,51 @@
  * the <string.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
  * names.
+ *
+ * MISRA C:2025 Rule 20.15 deviation: __need_size_t and __need_NULL are the
+ * names that GCC's <stddef.h> takes to define only size_t and NULL, so that
+ * this header doesn't define the other names of <stddef.h>, which the
+ * standard doesn't allow it to.
  */
 #ifndef LIBJET_STRING_H
 #define LIBJET_STRING_H
 
+#define __need_size_t
+#define __need_NULL
 #include <stddef.h>
 
 /** @prototypes */
-void *memcpy(void * dest, const void * src, size_t n);
-
-void *memmove(void* dest, const void* src, size_t n);
-
-char *strcpy(char * dest, const char * src);
-char *strncpy(char * dest, const char * src, size_t n);
-
-char *strcat(char * dest, const char * src);
-char *strncat(char * dest, const char * src, size_t n);
-
-int memcmp(const void *s1, const void *s2, size_t n);
-
-int strcmp(const char *s1, const char *s2);
-int strncmp(const char *s1, const char *s2, size_t n);
-
 void *memchr(const void *s, int c, size_t n);
-
-char *strchr(const char *s, int c);
-char *strrchr(const char *s, int c);
-
-size_t strcspn(const char *s1, const char *s2);
-size_t strspn(const char *s1, const char *s2);
-
-char *strpbrk(const char *s1, const char *s2);
-
-char *strstr(const char *s1, const char *s2);
-
-char *strtok(char *s1, const char *s2);
-
+int memcmp(const void *s1, const void *s2, size_t n);
+void *memcpy(void *s1, const void *s2, size_t n);
+void *memmem(const void *haystack, size_t haystacklen,
+             const void *needle, size_t needlelen);
+void *memmove(void *s1, const void *s2, size_t n);
 void *memset(void *s, int c, size_t n);
-
-size_t strlen(const char *s);
-
+char *stpcpy(char *s1, const char *s2);
+char *stpncpy(char *s1, const char *s2, size_t n);
+char *strcat(char *s1, const char *s2);
+char *strchr(const char *s, int c);
+int strcmp(const char *s1, const char *s2);
+int strcoll(const char *s1, const char *s2);
+char *strcpy(char *s1, const char *s2);
+size_t strcspn(const char *s1, const char *s2);
 char *strerror(int errnum);
 int strerror_r(int errnum, char *strerrbuf, size_t buflen);
+size_t strlcat(char *dst, const char *src, size_t dstsize);
+size_t strlcpy(char *dst, const char *src, size_t dstsize);
+size_t strlen(const char *s);
+char *strncat(char *s1, const char *s2, size_t n);
+int strncmp(const char *s1, const char *s2, size_t n);
+char *strncpy(char *s1, const char *s2, size_t n);
+size_t strnlen(const char *s, size_t maxlen);
+char *strpbrk(const char *s1, const char *s2);
+char *strrchr(const char *s, int c);
+size_t strspn(const char *s1, const char *s2);
+char *strstr(const char *s1, const char *s2);
+char *strtok(char *s, const char *sep);
+char *strtok_r(char *s, const char *sep, char **state);
+size_t strxfrm(char *s1, const char *s2, size_t n);
 /** @endprototypes */
 
 #endif /* LIBJET_STRING_H */

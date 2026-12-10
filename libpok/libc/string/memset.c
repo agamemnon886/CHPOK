@@ -29,6 +29,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
+ * links of memset().
  */
 
 /**
@@ -49,7 +52,7 @@
  * @funcname memset
  *
  * @description
- * Sets a block of memory to a byte value (C standard).
+ * Sets the bytes of an area of memory to a value (C standard).
  *
  * @params
  * @table
@@ -66,30 +69,38 @@
  * @locals
  * @table
  * @row{d, unsigned char *, The memory, as bytes}
- * @row{i, size_t, The index of the byte}
+ * @row{i, size_t, The offset of the byte}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_MEMSET_MEMSET_01}: @p memset() shall store @p c converted
+ *   to @p{unsigned char} in each of the first @p n bytes at @p s, and return
+ *   @p s.
+ *   @traced_from{SRQ_LIBC_STRING_006}
+ *   @traces_to{LLRQ_LIBC_MEMSET_MEMSET_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_MEMSET_MEMSET_01}: @p memset() shall store
+ *   @p{(unsigned char)c} in each of the first @p n bytes at @p s, from the
+ *   first byte on, and return @p s.
+ *   @traced_from{HLRQ_LIBC_MEMSET_MEMSET_01}
  *
  * @design
- * 1. Set @p d to @p{(unsigned char *)s}.
+ * 1. Set @p d to @p{(unsigned char *)s}. @llrref{LLRQ_LIBC_MEMSET_MEMSET_01}
  * 2. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after each
- *    pass: increment @p i):
+ *    pass: increment @p i): @llrref{LLRQ_LIBC_MEMSET_MEMSET_01}
  *    1. Set @p{d[i]} to @p{(unsigned char)c}.
- * 3. Return @p s.
+ * 3. Return @p s. @llrref{LLRQ_LIBC_MEMSET_MEMSET_01}
  *
  * @calls
  * None.
  */
 void *memset(void *s, int c, size_t n)
 {
-    unsigned char *d = (unsigned char *)s;
+    unsigned char *d = (unsigned char *) s;
 
     for (size_t i = 0U; i < n; i++) {
-        d[i] = (unsigned char)c;
+        d[i] = (unsigned char) c;
     }
-
     return s;
 }

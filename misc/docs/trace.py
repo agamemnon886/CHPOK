@@ -64,7 +64,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-07: the area ctype of the C
 # library (libpok/libc/ctype, SRQ_LIBC_CTYPE_*) has its requirements and
-# left ROLLOUT.
+# left ROLLOUT, as has the area string (libpok/libc/string,
+# SRQ_LIBC_STRING_*), except SRQ_LIBC_STRING_013 and 014 (strdup() and
+# strndup(), which come with malloc()).
 
 import argparse
 import collections
@@ -101,12 +103,13 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
 ROLLOUT = ("libpok/libc/stdio/",
-           "libpok/libc/stdlib/", "libpok/libc/string/",
+           "libpok/libc/stdlib/",
            "libpok/libc/time/", "libpok/libm/",
            "SRQ_LIBC_ASSERT_", "SRQ_LIBC_ERRNO_003",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_INTTYPES_", "SRQ_LIBC_LIMITS_",
            "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_",
-           "SRQ_LIBC_STDLIB_", "SRQ_LIBC_STRING_", "SRQ_LIBC_TIME_",
+           "SRQ_LIBC_STDLIB_", "SRQ_LIBC_STRING_013",
+           "SRQ_LIBC_STRING_014", "SRQ_LIBC_TIME_",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same

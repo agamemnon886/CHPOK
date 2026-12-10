@@ -29,6 +29,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: the parameters have the names of
+ * the standard (s1, s2, n); the requirements and the design links of memcpy().
  */
 
 /**
@@ -49,16 +52,16 @@
  * @funcname memcpy
  *
  * @description
- * Copies a block of memory; the blocks must not overlap (C standard).
+ * Copies an area of memory into another that doesn't overlap it (C standard).
  *
  * @params
  * @table
- * @row{dest, void *, [out] The destination.}
- * @row{src, const void *, [in] The source.}
+ * @row{s1, void *, [out] The destination.}
+ * @row{s2, const void *, [in] The source, which doesn't overlap s1.}
  * @row{n, size_t, [in] The number of bytes.}
  * @endtable
  *
- * @return dest.
+ * @return s1.
  *
  * @globals
  * None.
@@ -66,34 +69,41 @@
  * @locals
  * @table
  * @row{d, unsigned char *, The destination, as bytes}
- * @row{i, size_t, The index of the byte}
  * @row{s, const unsigned char *, The source, as bytes}
+ * @row{i, size_t, The offset of the byte}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_MEMCPY_MEMCPY_01}: @p memcpy() shall copy the first @p n
+ *   bytes at @p s2 to the first @p n bytes at @p s1, and return @p s1.
+ *   @traced_from{SRQ_LIBC_STRING_003}
+ *   @traces_to{LLRQ_LIBC_MEMCPY_MEMCPY_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_MEMCPY_MEMCPY_01}: @p memcpy() shall store each of the
+ *   first @p n bytes at @p s2 in the byte at the same offset at @p s1, from the
+ *   first byte on, and return @p s1.
+ *   @traced_from{HLRQ_LIBC_MEMCPY_MEMCPY_01}
  *
  * @design
- * 1. Set @p s to @p{(const unsigned char*) src}.
- * 2. Set @p d to @p{(unsigned char*) dest}.
+ * 1. Set @p d to @p{(unsigned char *)s1}. @llrref{LLRQ_LIBC_MEMCPY_MEMCPY_01}
+ * 2. Set @p s to @p{(const unsigned char *)s2}.
+ *    @llrref{LLRQ_LIBC_MEMCPY_MEMCPY_01}
  * 3. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after each
- *    pass: increment @p i):
+ *    pass: increment @p i): @llrref{LLRQ_LIBC_MEMCPY_MEMCPY_01}
  *    1. Set @p{d[i]} to @p{s[i]}.
- * 4. Return @p dest.
+ * 4. Return @p s1. @llrref{LLRQ_LIBC_MEMCPY_MEMCPY_01}
  *
  * @calls
  * None.
  */
-void *memcpy(void * dest, const void * src, size_t n)
+void *memcpy(void *s1, const void *s2, size_t n)
 {
-    const unsigned char *s = (const unsigned char*) src;
-    unsigned char *d = (unsigned char*) dest;
+    unsigned char *d = (unsigned char *) s1;
+    const unsigned char *s = (const unsigned char *) s2;
 
-    for (size_t i = 0U; i < n; i++)
-    {
+    for (size_t i = 0U; i < n; i++) {
         d[i] = s[i];
     }
-
-    return dest;
+    return s1;
 }

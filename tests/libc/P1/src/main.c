@@ -32,7 +32,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the ctype checks take every
  * argument from -1 to 255 and arguments outside that range, against
- * reference classes of the C locale; DEL is a control character only.
+ * reference classes of the C locale; DEL is a control character only. The
+ * string functions have checks named after their HLRs.
  */
 
 /*
@@ -207,6 +208,267 @@ static void test_memory(void)
     check_str("memmove adjacent", buf, "0123012389");
     (void) memmove(buf, buf, 10);              /* same area */
     check_str("memmove same", buf, "0123012389");
+}
+
+/* The string functions, each check named after the HLR it verifies. */
+/* Whether the n bytes at a and b are equal (memcmp() is under test). */
+static pok_bool_t same_bytes(const char *a, const char *b, size_t n)
+{
+    size_t i = 0U;
+
+    while ((i < n) && (a[i] == b[i])) {
+        i++;
+    }
+    return i == n;
+}
+
+static void test_string_hlr(void)
+{
+    static const char hay[] = "abcabcd";
+    static const char nonul[4] = { 'a', 'b', 'c', 'd' };
+    static const unsigned char m_abc[3] = { 0x61U, 0x62U, 0x63U };
+    static const unsigned char m_abc2[3] = { 0x61U, 0x62U, 0x63U };
+    static const unsigned char m_abd[3] = { 0x61U, 0x62U, 0x64U };
+    static const unsigned char m_a80[2] = { 0x61U, 0x80U };
+    static const unsigned char m_a01[2] = { 0x61U, 0x01U };
+    const char *s = "hello world";
+    char buf[16];
+    char tok[] = ",,ab,,cd";
+    char seps[] = ",,,";
+    char tok2[] = "x y";
+    char *state = NULL;
+    char *p;
+
+    check_true("HLRQ_LIBC_MEMCHR_MEMCHR_01: memchr() finds the first",
+               memchr(hay, 'c', 7U) == &hay[2]);
+    check_true("HLRQ_LIBC_MEMCHR_MEMCHR_01: memchr() converts c to a byte",
+               memchr(hay, 0x162, 7U) == &hay[1]);
+    check_true("HLRQ_LIBC_MEMCHR_MEMCHR_02: memchr() of a missing byte",
+               memchr(hay, 'z', 7U) == NULL);
+    check_true("HLRQ_LIBC_MEMCHR_MEMCHR_02: memchr() with n 0",
+               memchr(hay, 'a', 0U) == NULL);
+
+    check_int("HLRQ_LIBC_MEMCMP_MEMCMP_01: memcmp() of equal bytes",
+              memcmp(m_abc, m_abc2, 3U), 0);
+    check_int("HLRQ_LIBC_MEMCMP_MEMCMP_01: memcmp() with n 0",
+              memcmp(m_abc, m_abd, 0U), 0);
+    check_int("HLRQ_LIBC_MEMCMP_MEMCMP_02: memcmp() of unsigned bytes",
+              memcmp(m_a80, m_a01, 2U), 0x7f);
+    check_int("HLRQ_LIBC_MEMCMP_MEMCMP_02: memcmp() of a smaller byte",
+              memcmp(m_abc, m_abd, 3U), -1);
+
+    (void) memset(buf, 'x', sizeof(buf));
+    check_true("HLRQ_LIBC_MEMCPY_MEMCPY_01: memcpy() returns s1",
+               memcpy(buf, "abcd", 3U) == buf);
+    check_true("HLRQ_LIBC_MEMCPY_MEMCPY_01: memcpy() copies n bytes",
+               same_bytes(buf, "abcx", 4U));
+
+    check_true("HLRQ_LIBC_MEMMEM_MEMMEM_01: memmem() of an empty needle",
+               memmem(hay, 7U, "x", 0U) == hay);
+    check_true("HLRQ_LIBC_MEMMEM_MEMMEM_02: memmem() finds the first",
+               memmem(hay, 7U, "bc", 2U) == &hay[1]);
+    check_true("HLRQ_LIBC_MEMMEM_MEMMEM_02: memmem() at the end",
+               memmem(hay, 7U, "cd", 2U) == &hay[5]);
+    check_true("HLRQ_LIBC_MEMMEM_MEMMEM_03: memmem() of a missing needle",
+               memmem(hay, 7U, "db", 2U) == NULL);
+    check_true("HLRQ_LIBC_MEMMEM_MEMMEM_03: memmem() only in haystacklen",
+               memmem(hay, 6U, "cd", 2U) == NULL);
+    check_true("HLRQ_LIBC_MEMMEM_MEMMEM_03: memmem() of a longer needle",
+               memmem("ab", 2U, "abc", 3U) == NULL);
+
+    (void) strcpy(buf, "abcdef");
+    check_true("HLRQ_LIBC_MEMMOVE_MEMMOVE_01: memmove() returns s1",
+               memmove(&buf[1], buf, 4U) == &buf[1]);
+    check_str("HLRQ_LIBC_MEMMOVE_MEMMOVE_01: memmove() to a later area",
+              buf, "aabcdf");
+    (void) strcpy(buf, "abcdef");
+    (void) memmove(buf, &buf[2], 4U);
+    check_str("HLRQ_LIBC_MEMMOVE_MEMMOVE_01: memmove() to an earlier area",
+              buf, "cdefef");
+
+    (void) memset(buf, 'x', sizeof(buf));
+    check_true("HLRQ_LIBC_MEMSET_MEMSET_01: memset() returns s",
+               memset(buf, 0x141, 3U) == buf);
+    check_true("HLRQ_LIBC_MEMSET_MEMSET_01: memset() stores c as a byte",
+               same_bytes(buf, "AAAx", 4U));
+
+    (void) strcpy(buf, "ab");
+    check_true("HLRQ_LIBC_STRCAT_STRCAT_01: strcat() returns s1",
+               strcat(buf, "cd") == buf);
+    check_str("HLRQ_LIBC_STRCAT_STRCAT_01: strcat() appends", buf, "abcd");
+    (void) strcpy(buf, "ab");
+    check_true("HLRQ_LIBC_STRCAT_STRNCAT_01: strncat() returns s1",
+               strncat(buf, "cdef", 2U) == buf);
+    check_str("HLRQ_LIBC_STRCAT_STRNCAT_01: strncat() appends n bytes",
+              buf, "abcd");
+    (void) strncat(buf, "e", 5U);
+    check_str("HLRQ_LIBC_STRCAT_STRNCAT_01: strncat() of a short string",
+              buf, "abcde");
+
+    check_true("HLRQ_LIBC_STRCHR_STRCHR_01: strchr() finds the first",
+               strchr(s, 'o') == &s[4]);
+    check_true("HLRQ_LIBC_STRCHR_STRCHR_01: strchr() finds the null byte",
+               strchr(s, 0) == &s[11]);
+    check_true("HLRQ_LIBC_STRCHR_STRCHR_02: strchr() of a missing byte",
+               strchr(s, 'z') == NULL);
+    check_true("HLRQ_LIBC_STRCHR_STRRCHR_01: strrchr() finds the last",
+               strrchr(s, 'o') == &s[7]);
+    check_true("HLRQ_LIBC_STRCHR_STRRCHR_01: strrchr() of the null byte",
+               strrchr(s, 0) == &s[11]);
+    check_true("HLRQ_LIBC_STRCHR_STRRCHR_02: strrchr() of a missing byte",
+               strrchr(s, 'z') == NULL);
+
+    check_int("HLRQ_LIBC_STRCMP_STRCMP_01: strcmp() of equal strings",
+              strcmp("abc", "abc"), 0);
+    check_int("HLRQ_LIBC_STRCMP_STRCMP_02: strcmp() of bytes above 127",
+              strcmp("a\xe9", "aA"), 0xe9 - 0x41);
+    check_int("HLRQ_LIBC_STRCMP_STRCMP_02: strcmp() of a shorter string",
+              strcmp("ab", "abc"), -99);
+    check_int("HLRQ_LIBC_STRCMP_STRNCMP_01: strncmp() equal in n bytes",
+              strncmp("abcX", "abcY", 3U), 0);
+    check_int("HLRQ_LIBC_STRCMP_STRNCMP_01: strncmp() with n 0",
+              strncmp("a", "b", 0U), 0);
+    check_int("HLRQ_LIBC_STRCMP_STRNCMP_01: strncmp() to the null bytes",
+              strncmp("ab", "ab", 9U), 0);
+    check_int("HLRQ_LIBC_STRCMP_STRNCMP_02: strncmp() of different bytes",
+              strncmp("a\xe9", "aA", 2U), 0xe9 - 0x41);
+
+    check_int("HLRQ_LIBC_STRCOLL_STRCOLL_01: strcoll() of equal strings",
+              strcoll("abc", "abc"), 0);
+    check_int("HLRQ_LIBC_STRCOLL_STRCOLL_02: strcoll() is the byte order",
+              strcoll("a\xe9", "aA"), 0xe9 - 0x41);
+    (void) memset(buf, 'x', sizeof(buf));
+    check_int("HLRQ_LIBC_STRCOLL_STRXFRM_01: strxfrm() returns the length",
+              (int64_t) strxfrm(buf, "abc", 4U), 3);
+    check_str("HLRQ_LIBC_STRCOLL_STRXFRM_01: strxfrm() copies the string",
+              buf, "abc");
+    (void) memset(buf, 'x', sizeof(buf));
+    check_int("HLRQ_LIBC_STRCOLL_STRXFRM_02: strxfrm() of a long string",
+              (int64_t) strxfrm(buf, "abc", 3U), 3);
+    check_true("HLRQ_LIBC_STRCOLL_STRXFRM_02: strxfrm() stores nothing",
+               buf[0] == 'x');
+    check_int("HLRQ_LIBC_STRCOLL_STRXFRM_02: strxfrm() of NULL with n 0",
+              (int64_t) strxfrm(NULL, "abcd", 0U), 4);
+
+    check_true("HLRQ_LIBC_STRCPY_STPCPY_01: stpcpy() returns the end",
+               stpcpy(buf, "abc") == &buf[3]);
+    check_str("HLRQ_LIBC_STRCPY_STPCPY_01: stpcpy() copies", buf, "abc");
+    check_true("HLRQ_LIBC_STRCPY_STRCPY_01: strcpy() returns s1",
+               strcpy(buf, "xyz") == buf);
+    check_str("HLRQ_LIBC_STRCPY_STRCPY_01: strcpy() copies", buf, "xyz");
+    (void) memset(buf, 'x', sizeof(buf));
+    check_true("HLRQ_LIBC_STRCPY_STPNCPY_01: stpncpy() returns a null byte",
+               stpncpy(buf, "ab", 5U) == &buf[2]);
+    check_true("HLRQ_LIBC_STRCPY_STPNCPY_01: stpncpy() fills with nulls",
+               same_bytes(buf, "ab\0\0\0" "x", 6U));
+    (void) memset(buf, 'x', sizeof(buf));
+    check_true("HLRQ_LIBC_STRCPY_STPNCPY_02: stpncpy() returns s1 + n",
+               stpncpy(buf, "abcdef", 3U) == &buf[3]);
+    check_true("HLRQ_LIBC_STRCPY_STPNCPY_02: stpncpy() copies n bytes",
+               same_bytes(buf, "abcx", 4U));
+    (void) memset(buf, 'x', sizeof(buf));
+    check_true("HLRQ_LIBC_STRCPY_STRNCPY_01: strncpy() returns s1",
+               strncpy(buf, "ab", 4U) == buf);
+    check_true("HLRQ_LIBC_STRCPY_STRNCPY_01: strncpy() fills with nulls",
+               same_bytes(buf, "ab\0\0" "x", 5U));
+    (void) memset(buf, 'x', sizeof(buf));
+    check_true("HLRQ_LIBC_STRCPY_STRNCPY_02: strncpy() of a long string",
+               strncpy(buf, "abcdef", 3U) == buf);
+    check_true("HLRQ_LIBC_STRCPY_STRNCPY_02: strncpy() copies n bytes",
+               same_bytes(buf, "abcx", 4U));
+
+    (void) memset(buf, 'x', sizeof(buf));
+    check_int("HLRQ_LIBC_STRLCPY_STRLCPY_01: strlcpy() returns strlen(src)",
+              (int64_t) strlcpy(buf, "abcdef", 4U), 6);
+    check_str("HLRQ_LIBC_STRLCPY_STRLCPY_01: strlcpy() cuts the copy",
+              buf, "abc");
+    (void) memset(buf, 'x', sizeof(buf));
+    check_int("HLRQ_LIBC_STRLCPY_STRLCPY_02: strlcpy() with dstsize 0",
+              (int64_t) strlcpy(buf, "abc", 0U), 3);
+    check_true("HLRQ_LIBC_STRLCPY_STRLCPY_02: strlcpy() stores nothing",
+               buf[0] == 'x');
+    (void) strcpy(buf, "ab");
+    check_int("HLRQ_LIBC_STRLCPY_STRLCAT_01: strlcat() returns the lengths",
+              (int64_t) strlcat(buf, "cdef", 5U), 6);
+    check_str("HLRQ_LIBC_STRLCPY_STRLCAT_01: strlcat() cuts the result",
+              buf, "abcd");
+    (void) memset(buf, 'x', sizeof(buf));
+    check_int("HLRQ_LIBC_STRLCPY_STRLCAT_02: strlcat() without a null byte",
+              (int64_t) strlcat(buf, "ab", 4U), 6);
+    check_true("HLRQ_LIBC_STRLCPY_STRLCAT_02: strlcat() stores nothing",
+               (buf[3] == 'x') && (buf[4] == 'x'));
+
+    check_int("HLRQ_LIBC_STRLEN_STRLEN_01: strlen()",
+              (int64_t) strlen("hello"), 5);
+    check_int("HLRQ_LIBC_STRLEN_STRNLEN_01: strnlen() of a short string",
+              (int64_t) strnlen("abc", 5U), 3);
+    check_int("HLRQ_LIBC_STRLEN_STRNLEN_02: strnlen() without a null byte",
+              (int64_t) strnlen(nonul, 4U), 4);
+
+    check_int("HLRQ_LIBC_STRCASECMP_FOLD_CASE_01: uppercase letters fold",
+              strcasecmp("HeLLo", "hello"), 0);
+    check_int("HLRQ_LIBC_STRCASECMP_FOLD_CASE_02: bytes above 127 unsigned",
+              strcasecmp("\xe9", "a"), 0xe9 - 0x61);
+    check_int("HLRQ_LIBC_STRCASECMP_STRCASECMP_01: strcasecmp() equal",
+              strcasecmp("ABC", "abc"), 0);
+    check_int("HLRQ_LIBC_STRCASECMP_STRCASECMP_02: strcasecmp() differ",
+              strcasecmp("abc", "ABD"), -1);
+    check_int("HLRQ_LIBC_STRCASECMP_STRNCASECMP_01: strncasecmp() n bytes",
+              strncasecmp("abcX", "ABCy", 3U), 0);
+    check_int("HLRQ_LIBC_STRCASECMP_STRNCASECMP_01: strncasecmp() n 0",
+              strncasecmp("a", "b", 0U), 0);
+    check_int("HLRQ_LIBC_STRCASECMP_STRNCASECMP_02: strncasecmp() > 127",
+              strncasecmp("\xe9", "A", 1U), 0xe9 - 0x61);
+
+    check_true("HLRQ_LIBC_STRPBRK_STRPBRK_01: strpbrk() finds the first",
+               strpbrk(s, "ow") == &s[4]);
+    check_true("HLRQ_LIBC_STRPBRK_STRPBRK_02: strpbrk() of missing bytes",
+               strpbrk(s, "xyz") == NULL);
+
+    check_int("HLRQ_LIBC_STRSPN_STRCSPN_01: strcspn()",
+              (int64_t) strcspn(s, " o"), 4);
+    check_int("HLRQ_LIBC_STRSPN_STRCSPN_01: strcspn() of no match",
+              (int64_t) strcspn("abc", "xyz"), 3);
+    check_int("HLRQ_LIBC_STRSPN_STRSPN_01: strspn()",
+              (int64_t) strspn(s, "hel"), 4);
+    check_int("HLRQ_LIBC_STRSPN_STRSPN_01: strspn() of an empty set",
+              (int64_t) strspn(s, ""), 0);
+
+    check_true("HLRQ_LIBC_STRSTR_STRSTR_01: strstr() of an empty string",
+               strstr(s, "") == s);
+    check_true("HLRQ_LIBC_STRSTR_STRSTR_02: strstr() finds the first",
+               strstr(s, "o") == &s[4]);
+    check_true("HLRQ_LIBC_STRSTR_STRSTR_02: strstr() at the end",
+               strstr(s, "rld") == &s[8]);
+    check_true("HLRQ_LIBC_STRSTR_STRSTR_03: strstr() of a missing string",
+               strstr(s, "worlds") == NULL);
+
+    p = strtok_r(tok, ",", &state);
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_R_01: strtok_r() skips separators",
+               p == &tok[2]);
+    check_str("HLRQ_LIBC_STRTOK_STRTOK_R_02: strtok_r() ends the token",
+              p, "ab");
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_R_02: strtok_r() keeps the next",
+               state == &tok[5]);
+    p = strtok_r(NULL, ",", &state);
+    check_str("HLRQ_LIBC_STRTOK_STRTOK_R_01: strtok_r() goes on", p, "cd");
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_R_03: strtok_r() at the last token",
+               state == NULL);
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_R_05: strtok_r() with nothing left",
+               strtok_r(NULL, ",", &state) == NULL);
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_R_05: strtok_r() leaves state",
+               state == NULL);
+    state = tok;
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_R_04: strtok_r() of separators",
+               strtok_r(seps, ",", &state) == NULL);
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_R_04: strtok_r() clears state",
+               state == NULL);
+    check_str("HLRQ_LIBC_STRTOK_STRTOK_01: strtok() first token",
+              strtok(tok2, " "), "x");
+    check_str("HLRQ_LIBC_STRTOK_STRTOK_01: strtok() next token",
+              strtok(NULL, " "), "y");
+    check_true("HLRQ_LIBC_STRTOK_STRTOK_01: strtok() with nothing left",
+               strtok(NULL, " ") == NULL);
 }
 
 static void test_printf(void)
@@ -613,6 +875,7 @@ void main(void)
     test_errno();
     test_string();
     test_memory();
+    test_string_hlr();
     test_printf();
     test_ctype();
     test_time();

@@ -27,6 +27,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-07: the parameters have the names of
+ * the standard (s1, s2); the requirements and the design links of the
+ * functions.
  */
 
 /**
@@ -44,103 +48,126 @@
  *
  * @params
  * @table
- * @row{dest, char *, [in,out] The string appended to.}
- * @row{src, const char *, [in] The string appended.}
+ * @row{s1, char *, [in,out] The string to append to, in an array large enough
+ *   for the result.}
+ * @row{s2, const char *, [in] The string to append.}
  * @endtable
  *
- * @return dest.
+ * @return s1.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{d, size_t, The length of dest}
- * @row{i, size_t, The index of the character of src}
+ * @row{d, size_t, The length of the string at s1}
+ * @row{i, size_t, The offset in s2}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_STRCAT_STRCAT_01}: @p strcat() shall copy the bytes of the
+ *   string at @p s2, its null byte included, to the end of the string at @p s1,
+ *   the first replacing the null byte of that string, and return @p s1.
+ *   @traced_from{SRQ_LIBC_STRING_007}
+ *   @traces_to{LLRQ_LIBC_STRCAT_STRCAT_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_STRCAT_STRCAT_01}: @p strcat() shall call @p strlen() once
+ *   with @p s1, store the bytes of @p s2 before its null byte at @p s1 from the
+ *   offset that @p strlen() returns on, then a null byte after them, and return
+ *   @p s1.
+ *   @traced_from{HLRQ_LIBC_STRCAT_STRCAT_01}
  *
  * @design
- * 1. Call @p strlen() with the argument @p dest, and store the result in @p d.
- * 2. Set @p i to @p{0U}.
- * 3. While @p{src[i]} is not equal to @p{'\0'}:
- *    1. Set @p{dest[d + i]} to @p{src[i]}.
+ * 1. Call @p strlen() with the argument @p s1, and store the result in @p d.
+ *    @llrref{LLRQ_LIBC_STRCAT_STRCAT_01}
+ * 2. Set @p i to @p{0U}. @llrref{LLRQ_LIBC_STRCAT_STRCAT_01}
+ * 3. While @p{s2[i]} is not equal to @p{'\0'}:
+ *    @llrref{LLRQ_LIBC_STRCAT_STRCAT_01}
+ *    1. Set @p{s1[d + i]} to @p{s2[i]}.
  *    2. Increment @p i.
- * 4. Set @p{dest[d + i]} to @p{'\0'}.
- * 5. Return @p dest.
+ * 4. Set @p{s1[d + i]} to @p{'\0'}. @llrref{LLRQ_LIBC_STRCAT_STRCAT_01}
+ * 5. Return @p s1. @llrref{LLRQ_LIBC_STRCAT_STRCAT_01}
  *
  * @calls
  * - strlen()
  */
-char *strcat(char * dest, const char * src)
+char *strcat(char *s1, const char *s2)
 {
-    size_t d = strlen(dest);
+    size_t d = strlen(s1);
     size_t i = 0U;
 
-    while(src[i] != '\0') {
-        dest[d + i] = src[i];
+    while (s2[i] != '\0') {
+        s1[d + i] = s2[i];
         i++;
     }
-
-    dest[d + i] = '\0';
-
-    return dest;
+    s1[d + i] = '\0';
+    return s1;
 }
 
 /**
  * @funcname strncat
  *
  * @description
- * Appends at most n characters of a string to another, and a NUL (C standard).
+ * Appends at most n bytes of a string to another, and a null byte (C standard).
  *
  * @params
  * @table
- * @row{dest, char *, [in,out] The string appended to.}
- * @row{src, const char *, [in] The string appended.}
- * @row{n, size_t, [in] The maximum number of characters.}
+ * @row{s1, char *, [in,out] The string to append to, in an array large enough
+ *   for the result.}
+ * @row{s2, const char *, [in] The string to append.}
+ * @row{n, size_t, [in] The largest number of bytes to append.}
  * @endtable
  *
- * @return dest.
+ * @return s1.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{d, size_t, The length of dest}
- * @row{i, size_t, The index of the character of src}
+ * @row{d, size_t, The length of the string at s1}
+ * @row{i, size_t, The offset in s2}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_STRCAT_STRNCAT_01}: @p strncat() shall copy the bytes of
+ *   the string at @p s2 before its null byte, at most @p n of them, and then a
+ *   null byte, to the end of the string at @p s1, the first replacing the null
+ *   byte of that string, and return @p s1.
+ *   @traced_from{SRQ_LIBC_STRING_022}
+ *   @traces_to{LLRQ_LIBC_STRCAT_STRNCAT_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_STRCAT_STRNCAT_01}: @p strncat() shall call @p strlen()
+ *   once with @p s1, store the bytes of @p s2 before its null byte, at most
+ *   @p n of them, at @p s1 from the offset that @p strlen() returns on, then a
+ *   null byte after them, and return @p s1.
+ *   @traced_from{HLRQ_LIBC_STRCAT_STRNCAT_01}
  *
  * @design
- * 1. Call @p strlen() with the argument @p dest, and store the result in @p d.
- * 2. Set @p i to @p{0U}.
- * 3. While @p i is less than @p n and @p{src[i]} is not equal to @p{'\0'}:
- *    1. Set @p{dest[d + i]} to @p{src[i]}.
+ * 1. Call @p strlen() with the argument @p s1, and store the result in @p d.
+ *    @llrref{LLRQ_LIBC_STRCAT_STRNCAT_01}
+ * 2. Set @p i to @p{0U}. @llrref{LLRQ_LIBC_STRCAT_STRNCAT_01}
+ * 3. While @p i is less than @p n and @p{s2[i]} is not equal to @p{'\0'}:
+ *    @llrref{LLRQ_LIBC_STRCAT_STRNCAT_01}
+ *    1. Set @p{s1[d + i]} to @p{s2[i]}.
  *    2. Increment @p i.
- * 4. Set @p{dest[d + i]} to @p{'\0'}.
- * 5. Return @p dest.
+ * 4. Set @p{s1[d + i]} to @p{'\0'}. @llrref{LLRQ_LIBC_STRCAT_STRNCAT_01}
+ * 5. Return @p s1. @llrref{LLRQ_LIBC_STRCAT_STRNCAT_01}
  *
  * @calls
  * - strlen()
  */
-char *strncat(char * dest, const char * src, size_t n)
+char *strncat(char *s1, const char *s2, size_t n)
 {
-    size_t d = strlen(dest);
+    size_t d = strlen(s1);
     size_t i = 0U;
 
-    while((i < n) && (src[i] != '\0')) {
-        dest[d + i] = src[i];
+    while ((i < n) && (s2[i] != '\0')) {
+        s1[d + i] = s2[i];
         i++;
     }
-
-    dest[d + i] = '\0';
-
-    return dest;
+    s1[d + i] = '\0';
+    return s1;
 }
