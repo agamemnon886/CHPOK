@@ -27,55 +27,87 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the state is a uint64_t,
+ * rand_state (was unsigned long next); the requirements and the design links of
+ * the functions.
  */
 
 /**
  * @file
- * rand() and srand() of libpok (the example implementation of C99).
+ * rand() and srand() of libpok (the generator of the example of the C
+ * standard, with a state of 64 bits).
  */
 
 #include <stdlib.h>
+#include <stdint.h>
 
-// Implementation is taken from the example in C99.
-static unsigned long int next = 1;
+/* The state of the sequence of rand(): the seed 1 before srand(). */
+static uint64_t rand_state = 1U;
+
 /**
  * @funcname rand
  *
  * @description
- * Returns the next pseudo-random number (C standard; RAND_MAX is 32767).
+ * Gives the next number of a sequence of pseudo-random integers from 0 to
+ * RAND_MAX (C standard): the linear congruential generator of the example of
+ * the C standard, with a state of 64 bits, whose period is 2^64. It is not safe
+ * to call from several processes at the same time.
  *
- * @return The number, 0 to 32767.
+ * @return The next number, from 0 to RAND_MAX.
  *
  * @globals
  * @table
- * @row{next, unsigned long, The state of the pseudo-random generator}
+ * @row{rand_state, uint64_t, The state of the sequence}
  * @endtable
  *
  * @locals
- * None.
+ * @table
+ * @row{value, uint64_t, The number to return}
+ * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_RAND_RAND_01}: @p rand() shall return the next number of
+ *   the pseudo-random sequence of the current seed, an integer from 0 to
+ *   @p{RAND_MAX}, the sequence being the same for the same seed.
+ *   @traced_from{SRQ_LIBC_STDLIB_016}
+ *   @traces_to{LLRQ_LIBC_RAND_RAND_01}
+ * - @hlrid{HLRQ_LIBC_RAND_RAND_02}: Before any call of @p srand(), @p rand()
+ *   shall return the sequence of the seed 1.
+ *   @traced_from{SRQ_LIBC_STDLIB_017}
+ *   @traces_to{LLRQ_LIBC_RAND_RAND_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_RAND_RAND_01}: @p rand() shall set @p{rand_state} to
+ *   @p{rand_state} times 1103515245 plus 12345, modulo 2 to the power 64, and
+ *   return the new @p{rand_state} divided by 65536, modulo 32768.
+ *   @traced_from{HLRQ_LIBC_RAND_RAND_01, HLRQ_LIBC_RAND_RAND_02}
  *
  * @design
- * 1. Set @p{next} to @p{(next * 1103515245U) + 12345U}.
- * 2. Return @p{(unsigned int)(next/65536U) % 32768U}.
+ * 1. Set @p{rand_state} to @p{(rand_state * 1103515245U) + 12345U}.
+ *    @llrref{LLRQ_LIBC_RAND_RAND_01}
+ * 2. Set @p value to @p{(rand_state / 65536U) % 32768U}.
+ *    @llrref{LLRQ_LIBC_RAND_RAND_01}
+ * 3. Return @p{(int)value}. @llrref{LLRQ_LIBC_RAND_RAND_01}
  *
  * @calls
  * None.
  */
-int rand(void) // RAND_MAX assumed to be 32767
+int rand(void)
 {
-    next = (next * 1103515245U) + 12345U;
-    return (unsigned int)(next/65536U) % 32768U;
+    uint64_t value;
+
+    rand_state = (rand_state * 1103515245U) + 12345U;
+    value = (rand_state / 65536U) % 32768U;
+    return (int) value;
 }
 
 /**
  * @funcname srand
  *
  * @description
- * Sets the seed of the pseudo-random numbers (C standard).
+ * Starts a new sequence of pseudo-random numbers for rand() from a seed (C
+ * standard).
  *
  * @params
  * @table
@@ -84,23 +116,31 @@ int rand(void) // RAND_MAX assumed to be 32767
  *
  * @globals
  * @table
- * @row{next, unsigned long, The state of the pseudo-random generator}
+ * @row{rand_state, uint64_t, The state of the sequence}
  * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_RAND_SRAND_01}: After a call of @p srand() with @p seed,
+ *   @p rand() shall return the sequence of that seed, the same for each call
+ *   with the same seed.
+ *   @traced_from{SRQ_LIBC_STDLIB_017}
+ *   @traces_to{LLRQ_LIBC_RAND_SRAND_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_RAND_SRAND_01}: @p srand() shall set @p{rand_state} to
+ *   @p seed.
+ *   @traced_from{HLRQ_LIBC_RAND_SRAND_01}
  *
  * @design
- * 1. Set @p{next} to @p seed.
+ * 1. Set @p{rand_state} to @p seed. @llrref{LLRQ_LIBC_RAND_SRAND_01}
  *
  * @calls
  * None.
  */
 void srand(unsigned int seed)
 {
-    next = seed;
+    rand_state = seed;
 }

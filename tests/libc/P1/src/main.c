@@ -34,6 +34,10 @@
  * argument from -1 to 255 and arguments outside that range, against
  * reference classes of the C locale; DEL is a control character only. The
  * string functions have checks named after their HLRs.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: checks of the functions of
+ * <stdlib.h> (abs(), div(), atoi(), strtol(), bsearch(), qsort(), rand() and
+ * their variants), named after their HLRs.
  */
 
 /*
@@ -53,6 +57,8 @@
 #include <string.h>
 #include <strings.h>
 #include <ctype.h>
+#include <stdlib.h>
+#include <limits.h>
 /*
  * MISRA C:2025 Rule 21.10 deviation: the test checks libpok's <time.h>
  * functions, so it has to use them.
@@ -471,6 +477,301 @@ static void test_string_hlr(void)
                strtok(NULL, " ") == NULL);
 }
 
+/* The number of calls of the comparison functions of the stdlib checks. */
+static int32_t cmp_calls;
+
+/*
+ * MISRA C:2025 Rule 11.5 deviation: the comparison functions of qsort(),
+ * qsort_r() and bsearch() take their arguments as pointers to void, which
+ * point to the int elements of the arrays of the checks (and, for the third
+ * argument of qsort_r(), to a counter).
+ */
+
+/* Orders two int values: less than 0, 0 or more than 0. */
+static int cmp_int(const void *x, const void *y)
+{
+    const int a = *(const int *) x;
+    const int b = *(const int *) y;
+    int result = 0;
+
+    cmp_calls++;
+    if (a < b) {
+        result = -1;
+    } else if (a > b) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    return result;
+}
+
+/* cmp_int() for qsort_r(): z points to a counter of the calls. */
+static int cmp_int_r(const void *x, const void *y, void *z)
+{
+    int32_t *calls = z;
+
+    (*calls)++;
+    return cmp_int(x, y);
+}
+
+/* Whether the n int values at a are in ascending order. */
+static pok_bool_t ascending(const int *a, size_t n)
+{
+    size_t i = 1U;
+
+    while ((i < n) && (a[i - 1U] <= a[i])) {
+        i++;
+    }
+    return i >= n;
+}
+
+/*
+ * MISRA C:2025 Rule 21.7, Rule 21.9, Rule 22.8 and Rule 22.9 deviation (this
+ * function): it checks libpok's atoi(), atol(), atoll(), bsearch() and qsort(),
+ * so it calls them, and it checks how the strto*() functions set errno,
+ * setting errno before a call and testing it after only where a check needs
+ * it.
+ */
+
+/* The functions of <stdlib.h>, each check named after its HLR. */
+static void test_stdlib(void)
+{
+    static const char *const sl = "  -0x1Fz";
+    static const int sorted[5] = { 1, 3, 5, 7, 9 };
+    int arr[8] = { 5, 1, 4, 1, 3, 9, 2, 6 };
+    int one[1] = { 4 };
+    int key = 7;
+    int32_t calls = 0;
+    uint64_t state = 1U;
+    uint64_t want;
+    char *end = NULL;
+    const char *s;
+    pok_bool_t in_range = TRUE;
+    int saved_errno = errno;
+    int first[3];
+    int i;
+    div_t d;
+    ldiv_t ld;
+    lldiv_t lld;
+
+    check_int("HLRQ_LIBC_ABS_ABS_01: abs() of a positive value", abs(5), 5);
+    check_int("HLRQ_LIBC_ABS_ABS_01: abs() of 0", abs(0), 0);
+    check_int("HLRQ_LIBC_ABS_ABS_02: abs() of a negative value", abs(-5), 5);
+    check_int("HLRQ_LIBC_ABS_ABS_03: abs() of INT_MIN", abs(INT_MIN),
+              INT_MIN);
+    check_int("HLRQ_LIBC_ABS_LABS_02: labs() of a negative value",
+              labs(-5000000000L), 5000000000L);
+    check_int("HLRQ_LIBC_ABS_LABS_03: labs() of LONG_MIN", labs(LONG_MIN),
+              LONG_MIN);
+    check_int("HLRQ_LIBC_ABS_LLABS_01: llabs() of a positive value",
+              llabs(7LL), 7);
+    check_int("HLRQ_LIBC_ABS_LLABS_03: llabs() of LLONG_MIN",
+              llabs(LLONG_MIN), LLONG_MIN);
+
+    d = div(7, 2);
+    check_true("HLRQ_LIBC_DIV_DIV_01: div(7, 2)",
+               (d.quot == 3) && (d.rem == 1));
+    d = div(-7, 2);
+    check_true("HLRQ_LIBC_DIV_DIV_01: div() truncates toward zero",
+               (d.quot == -3) && (d.rem == -1));
+    d = div(7, 0);
+    check_true("HLRQ_LIBC_DIV_DIV_02: div() by 0",
+               (d.quot == 0) && (d.rem == 7));
+    d = div(INT_MIN, -1);
+    check_true("HLRQ_LIBC_DIV_DIV_03: div(INT_MIN, -1)",
+               (d.quot == INT_MIN) && (d.rem == 0));
+    ld = ldiv(-7000000000L, 3L);
+    check_true("HLRQ_LIBC_DIV_LDIV_01: ldiv()",
+               (ld.quot == -2333333333L) && (ld.rem == -1L));
+    ld = ldiv(LONG_MIN, -1L);
+    check_true("HLRQ_LIBC_DIV_LDIV_03: ldiv(LONG_MIN, -1)",
+               (ld.quot == LONG_MIN) && (ld.rem == 0L));
+    lld = lldiv(9LL, 0LL);
+    check_true("HLRQ_LIBC_DIV_LLDIV_02: lldiv() by 0",
+               (lld.quot == 0LL) && (lld.rem == 9LL));
+
+    check_int("HLRQ_LIBC_ATOI_ATOI_01: atoi()", atoi("  -42x"), -42);
+    check_int("HLRQ_LIBC_ATOI_ATOI_02: atoi() above INT_MAX",
+              atoi("99999999999"), INT_MAX);
+    check_int("HLRQ_LIBC_ATOI_ATOI_03: atoi() below INT_MIN",
+              atoi("-99999999999"), INT_MIN);
+    check_int("HLRQ_LIBC_ATOI_ATOI_04: atoi() of no integer", atoi("x1"), 0);
+    errno = EDOM;
+    (void) atoi("99999999999999999999");
+    check_int("HLRQ_LIBC_ATOI_ATOI_05: atoi() leaves errno", errno, EDOM);
+    check_int("HLRQ_LIBC_ATOI_ATOL_01: atol()", atol(" +123"), 123);
+    check_int("HLRQ_LIBC_ATOI_ATOL_02: atol() above LONG_MAX",
+              atol("99999999999999999999"), LONG_MAX);
+    check_int("HLRQ_LIBC_ATOI_ATOL_03: atol() below LONG_MIN",
+              atol("-99999999999999999999"), LONG_MIN);
+    check_int("HLRQ_LIBC_ATOI_ATOL_04: atol() of no integer", atol(""), 0);
+    check_int("HLRQ_LIBC_ATOI_ATOL_05: atol() leaves errno", errno, EDOM);
+    check_int("HLRQ_LIBC_ATOI_ATOLL_01: atoll()",
+              atoll("-9223372036854775808"), LLONG_MIN);
+    check_int("HLRQ_LIBC_ATOI_ATOLL_05: atoll() leaves errno", errno, EDOM);
+
+    errno = 0;
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_01: strtol() base 0, hexadecimal",
+              strtol(sl, &end, 0), -31);
+    check_true("HLRQ_LIBC_STRTOL_STRTOL_01: strtol() end of the integer",
+               end == &sl[7]);
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_01: strtol() leaves errno", errno, 0);
+    s = "0755";
+    check_int("HLRQ_LIBC_STRTOL_PARSE_INTEGER_02: base 0, octal",
+              strtol(s, &end, 0), 493);
+    check_true("HLRQ_LIBC_STRTOL_PARSE_INTEGER_02: end of an octal",
+               end == &s[4]);
+    s = "0xg";
+    check_int("HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_02: 0x without a digit",
+              strtol(s, &end, 0), 0);
+    check_true("HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_02: ends before the x",
+               end == &s[1]);
+    check_int("HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_01: base 16 with 0x",
+              strtol("0X10", NULL, 16), 16);
+    check_int("HLRQ_LIBC_STRTOL_DIGIT_VALUE_02: letters in base 36",
+              strtol("zZ", NULL, 36), 1295);
+    s = "1012";
+    check_int("HLRQ_LIBC_STRTOL_DIGIT_VALUE_01: digits in base 2",
+              strtol(s, &end, 2), 5);
+    check_true("HLRQ_LIBC_STRTOL_DIGIT_VALUE_01: ends at a digit too big",
+               end == &s[3]);
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_01: strtol() of LONG_MIN",
+              strtol("-9223372036854775808", NULL, 10), LONG_MIN);
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_01: no ERANGE for LONG_MIN", errno,
+              0);
+    s = "9223372036854775808!";
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_02: strtol() above LONG_MAX",
+              strtol(s, &end, 10), LONG_MAX);
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_02: strtol() sets ERANGE", errno,
+              ERANGE);
+    check_true("HLRQ_LIBC_STRTOL_STRTOL_02: strtol() ends after the digits",
+               end == &s[19]);
+    errno = 0;
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_03: strtol() below LONG_MIN",
+              strtol("-99999999999999999999999", NULL, 10), LONG_MIN);
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_03: strtol() sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    s = "  +";
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_04: strtol() of no integer",
+              strtol(s, &end, 10), 0);
+    check_true("HLRQ_LIBC_STRTOL_STRTOL_04: strtol() ends at nptr",
+               end == s);
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_04: strtol() leaves errno", errno, 0);
+    s = "10";
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_05: strtol() of base 1",
+              strtol(s, &end, 1), 0);
+    check_int("HLRQ_LIBC_STRTOL_STRTOL_05: strtol() sets EINVAL", errno,
+              EINVAL);
+    check_true("HLRQ_LIBC_STRTOL_STRTOL_05: strtol() ends at nptr",
+               end == s);
+    errno = 0;
+    check_int("HLRQ_LIBC_STRTOL_PARSE_INTEGER_01: base 37",
+              strtol("10", NULL, 37), 0);
+    check_int("HLRQ_LIBC_STRTOL_PARSE_INTEGER_01: base 37 sets EINVAL",
+              errno, EINVAL);
+    errno = 0;
+    check_int("HLRQ_LIBC_STRTOL_STRTOLL_01: strtoll()",
+              strtoll(" 077", NULL, 0), 63);
+    check_int("HLRQ_LIBC_STRTOL_STRTOLL_02: strtoll() above LLONG_MAX",
+              strtoll("0x8000000000000000", NULL, 0), LLONG_MAX);
+    check_int("HLRQ_LIBC_STRTOL_STRTOLL_02: strtoll() sets ERANGE", errno,
+              ERANGE);
+
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOL_STRTOUL_01: strtoul() of ULONG_MAX",
+               strtoul("18446744073709551615", NULL, 10) == ULONG_MAX);
+    check_int("HLRQ_LIBC_STRTOL_STRTOUL_01: strtoul() leaves errno", errno,
+              0);
+    check_true("HLRQ_LIBC_STRTOL_STRTOUL_02: strtoul() of -1",
+               strtoul("-1", NULL, 10) == ULONG_MAX);
+    check_true("HLRQ_LIBC_STRTOL_STRTOUL_02: strtoul() of -0",
+               strtoul("-0", NULL, 10) == 0UL);
+    check_true("HLRQ_LIBC_STRTOL_STRTOUL_03: strtoul() above ULONG_MAX",
+               strtoul("18446744073709551616", NULL, 10) == ULONG_MAX);
+    check_int("HLRQ_LIBC_STRTOL_STRTOUL_03: strtoul() sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOL_TO_UNSIGNED_03: -ULONG_MAX - 1",
+               strtoul("-18446744073709551616", NULL, 10) == ULONG_MAX);
+    check_int("HLRQ_LIBC_STRTOL_TO_UNSIGNED_03: sets ERANGE", errno, ERANGE);
+    errno = 0;
+    s = "z";
+    check_true("HLRQ_LIBC_STRTOL_STRTOUL_04: strtoul() of no integer",
+               strtoul(s, &end, 10) == 0UL);
+    check_true("HLRQ_LIBC_STRTOL_STRTOUL_04: strtoul() ends at str",
+               end == s);
+    check_true("HLRQ_LIBC_STRTOL_STRTOUL_05: strtoul() of base -1",
+               strtoul("1", NULL, -1) == 0UL);
+    check_int("HLRQ_LIBC_STRTOL_STRTOUL_05: strtoul() sets EINVAL", errno,
+              EINVAL);
+    check_true("HLRQ_LIBC_STRTOL_STRTOULL_01: strtoull() base 16",
+               strtoull("ffFFffFFffFFffFF", NULL, 16) == ULLONG_MAX);
+
+    cmp_calls = 0;
+    check_true("HLRQ_LIBC_BSEARCH_BSEARCH_01: bsearch() finds the key",
+               bsearch(&key, sorted, 5U, sizeof(int), cmp_int) ==
+               &sorted[3]);
+    key = 4;
+    check_true("HLRQ_LIBC_BSEARCH_BSEARCH_02: bsearch() of a missing key",
+               bsearch(&key, sorted, 5U, sizeof(int), cmp_int) == NULL);
+    cmp_calls = 0;
+    check_true("HLRQ_LIBC_BSEARCH_BSEARCH_02: bsearch() with nel 0",
+               bsearch(&key, sorted, 0U, sizeof(int), cmp_int) == NULL);
+    check_int("HLRQ_LIBC_BSEARCH_BSEARCH_03: no call with nel 0",
+              cmp_calls, 0);
+
+    qsort(arr, 8U, sizeof(int), cmp_int);
+    check_true("HLRQ_LIBC_QSORT_QSORT_01: qsort() sorts",
+               ascending(arr, 8U) && (arr[0] == 1) && (arr[7] == 9));
+    cmp_calls = 0;
+    qsort(one, 1U, sizeof(int), cmp_int);
+    check_true("HLRQ_LIBC_QSORT_QSORT_02: qsort() of 1 element",
+               (one[0] == 4) && (cmp_calls == 0));
+    qsort(one, 0U, sizeof(int), cmp_int);
+    check_int("HLRQ_LIBC_QSORT_QSORT_02: no call with nel 0", cmp_calls, 0);
+    arr[0] = 8;
+    arr[7] = 0;
+    qsort_r(arr, 8U, sizeof(int), cmp_int_r, &calls);
+    check_true("HLRQ_LIBC_QSORT_QSORT_R_01: qsort_r() sorts",
+               ascending(arr, 8U) && (arr[0] == 0) && (arr[7] == 8));
+    check_true("HLRQ_LIBC_QSORT_QSORT_R_01: qsort_r() passes arg",
+               calls > 0);
+    calls = 0;
+    qsort_r(arr, 0U, sizeof(int), cmp_int_r, &calls);
+    check_int("HLRQ_LIBC_QSORT_QSORT_R_02: no call with nel 0", calls, 0);
+
+    for (i = 0; i < 3; i++) {
+        first[i] = rand();
+    }
+    for (i = 0; i < 3; i++) {
+        state = (state * 1103515245U) + 12345U;
+        want = (state / 65536U) % 32768U;
+        check_int("HLRQ_LIBC_RAND_RAND_02: the sequence of the seed 1",
+                  first[i], (int64_t) want);
+    }
+    srand(1U);
+    check_int("HLRQ_LIBC_RAND_SRAND_01: srand(1) repeats the sequence",
+              rand(), first[0]);
+    srand(42U);
+    first[0] = rand();
+    first[1] = rand();
+    srand(42U);
+    check_true("HLRQ_LIBC_RAND_SRAND_01: the same seed, the same sequence",
+               (rand() == first[0]) && (rand() == first[1]));
+    for (i = 0; i < 1000; i++) {
+        int r = rand();
+
+        if ((r < 0) || (r > RAND_MAX)) {
+            in_range = FALSE;
+        }
+    }
+    check_true("HLRQ_LIBC_RAND_RAND_01: rand() from 0 to RAND_MAX",
+               in_range);
+    /* The process ERRNO checks the errno of the main process. */
+    errno = saved_errno;
+}
+
 static void test_printf(void)
 {
     char buf[64];
@@ -876,6 +1177,7 @@ void main(void)
     test_string();
     test_memory();
     test_string_hlr();
+    test_stdlib();
     test_printf();
     test_ctype();
     test_time();

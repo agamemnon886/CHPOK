@@ -1,0 +1,252 @@
+/*
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * The <limits.h> header of libpok's C library: the limits of the integer
+ * types and the limits of the interfaces of the library (docs/SRQs/libc,
+ * chapter "Limits"). GCC's own <limits.h> can't be used: built with
+ * -nostdinc, it fails to include the system one.
+ *
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
+ * the <limits.h> header of libpok's own C library, so it defines the
+ * standard names; their values come from the macros that GCC predefines
+ * for the target (__CHAR_BIT__, __INT_MAX__, __CHAR_UNSIGNED__, ...).
+ */
+#ifndef LIBJET_LIMITS_H
+#define LIBJET_LIMITS_H
+
+/**
+ * @name Limits of the integer types
+ * The widths and the smallest and largest values of the integer types, the
+ * same on x86_64 and arm64 except for char, which is signed on x86_64 and
+ * unsigned on arm64.
+ * @{
+ */
+
+/**
+ * @macroname CHAR_BIT
+ *
+ * @description
+ * The number of bits of a char, the smallest object: 8.
+ */
+#define CHAR_BIT __CHAR_BIT__
+
+/**
+ * @macroname SCHAR_MIN
+ *
+ * @description
+ * The smallest value of a signed char: -128.
+ */
+#define SCHAR_MIN (-SCHAR_MAX - 1)
+
+/**
+ * @macroname SCHAR_MAX
+ *
+ * @description
+ * The largest value of a signed char: 127.
+ */
+#define SCHAR_MAX __SCHAR_MAX__
+
+/**
+ * @macroname UCHAR_MAX
+ *
+ * @description
+ * The largest value of an unsigned char: 255.
+ */
+#define UCHAR_MAX ((SCHAR_MAX * 2) + 1)
+
+#ifdef __CHAR_UNSIGNED__
+
+/**
+ * @macroname CHAR_MIN
+ *
+ * @description
+ * The smallest value of a char, which is unsigned (arm64): 0.
+ */
+#define CHAR_MIN 0
+
+/**
+ * @macroname CHAR_MAX
+ *
+ * @description
+ * The largest value of a char, which is unsigned (arm64): 255.
+ */
+#define CHAR_MAX UCHAR_MAX
+
+#else
+
+/**
+ * @macroname CHAR_MIN
+ *
+ * @description
+ * The smallest value of a char, which is signed (x86_64): -128.
+ */
+#define CHAR_MIN SCHAR_MIN
+
+/**
+ * @macroname CHAR_MAX
+ *
+ * @description
+ * The largest value of a char, which is signed (x86_64): 127.
+ */
+#define CHAR_MAX SCHAR_MAX
+
+#endif
+
+/**
+ * @macroname MB_LEN_MAX
+ *
+ * @description
+ * The largest number of bytes of a character in any locale of the library:
+ * 1 (the C locale has only single-byte characters).
+ */
+#define MB_LEN_MAX 1
+
+/**
+ * @macroname SHRT_MIN
+ *
+ * @description
+ * The smallest value of a short: -32768.
+ */
+#define SHRT_MIN (-SHRT_MAX - 1)
+
+/**
+ * @macroname SHRT_MAX
+ *
+ * @description
+ * The largest value of a short: 32767.
+ */
+#define SHRT_MAX __SHRT_MAX__
+
+/**
+ * @macroname USHRT_MAX
+ *
+ * @description
+ * The largest value of an unsigned short: 65535.
+ */
+#define USHRT_MAX ((SHRT_MAX * 2) + 1)
+
+/**
+ * @macroname INT_MIN
+ *
+ * @description
+ * The smallest value of an int: -2147483648.
+ */
+#define INT_MIN (-INT_MAX - 1)
+
+/**
+ * @macroname INT_MAX
+ *
+ * @description
+ * The largest value of an int: 2147483647.
+ */
+#define INT_MAX __INT_MAX__
+
+/**
+ * @macroname UINT_MAX
+ *
+ * @description
+ * The largest value of an unsigned int: 4294967295.
+ */
+#define UINT_MAX ((INT_MAX * 2U) + 1U)
+
+/**
+ * @macroname LONG_MIN
+ *
+ * @description
+ * The smallest value of a long, 64 bits wide: -9223372036854775808.
+ */
+#define LONG_MIN (-LONG_MAX - 1L)
+
+/**
+ * @macroname LONG_MAX
+ *
+ * @description
+ * The largest value of a long: 9223372036854775807.
+ */
+#define LONG_MAX __LONG_MAX__
+
+/**
+ * @macroname ULONG_MAX
+ *
+ * @description
+ * The largest value of an unsigned long: 18446744073709551615.
+ */
+#define ULONG_MAX ((LONG_MAX * 2UL) + 1UL)
+
+/**
+ * @macroname LLONG_MIN
+ *
+ * @description
+ * The smallest value of a long long: -9223372036854775808.
+ */
+#define LLONG_MIN (-LLONG_MAX - 1LL)
+
+/**
+ * @macroname LLONG_MAX
+ *
+ * @description
+ * The largest value of a long long: 9223372036854775807.
+ */
+#define LLONG_MAX __LONG_LONG_MAX__
+
+/**
+ * @macroname ULLONG_MAX
+ *
+ * @description
+ * The largest value of an unsigned long long: 18446744073709551615.
+ */
+#define ULLONG_MAX ((LLONG_MAX * 2ULL) + 1ULL)
+
+/** @} */
+
+/**
+ * @name Limits of the interfaces
+ * The limits of the interfaces of the library that the profile defines.
+ * @{
+ */
+
+/**
+ * @macroname NL_ARGMAX
+ *
+ * @description
+ * The largest number of a numbered argument (%%n$) of the functions of
+ * formatted input and output.
+ */
+#define NL_ARGMAX 32
+
+/**
+ * @macroname SSIZE_MAX
+ *
+ * @description
+ * The largest value of an ssize_t, a long.
+ */
+#define SSIZE_MAX LONG_MAX
+
+/** @} */
+
+#endif /* LIBJET_LIMITS_H */

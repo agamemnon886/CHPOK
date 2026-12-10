@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
+ * the phrases of README.md ("is greater than or equal to", "is less than
+ * or equal to", "and return its result").
  */
 
 /*
@@ -121,10 +125,10 @@
  *    1. Set @p found to @p h.
  * 6. Otherwise: @llrref{LLRQ_LIBC_MEMMEM_MEMMEM_02},
  *    @llrref{LLRQ_LIBC_MEMMEM_MEMMEM_03}, @llrref{LLRQ_LIBC_MEMMEM_MEMMEM_04}
- *    1. If @p needlelen is not greater than @p haystacklen:
+ *    1. If @p needlelen is less than or equal to @p haystacklen:
  *       @llrref{LLRQ_LIBC_MEMMEM_MEMMEM_02},
  *       @llrref{LLRQ_LIBC_MEMMEM_MEMMEM_03}
- *       1. While @p found is @p NULL and @p i is not greater than
+ *       1. While @p found is @p NULL and @p i is less than or equal to
  *          @p{haystacklen - needlelen}:
  *          1. If the result of @p memcmp() with the arguments @p{&h[i]}, @p nd
  *             and @p needlelen is 0: @llrref{LLRQ_LIBC_MEMMEM_MEMMEM_02}

@@ -39,6 +39,10 @@
  * sep, state); it walks the string with strspn() and strcspn() instead of
  * pointers (the deviation from Rule 18.4 is removed); the requirements and the
  * design links of the functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
+ * the phrases of README.md ("is greater than or equal to", "is less than
+ * or equal to", "and return its result").
  */
 
 /**
@@ -237,7 +241,7 @@ char *strtok_r(char *s, const char *sep, char **state)
  *
  * @design
  * 1. Call @p strtok_r() with the arguments @p s, @p sep and the address of
- *    @p state, and return the result. @llrref{LLRQ_LIBC_STRTOK_STRTOK_01}
+ *    @p state, and return its result. @llrref{LLRQ_LIBC_STRTOK_STRTOK_01}
  *
  * @calls
  * - strtok_r()

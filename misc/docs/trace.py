@@ -67,6 +67,12 @@
 # left ROLLOUT, as has the area string (libpok/libc/string,
 # SRQ_LIBC_STRING_*), except SRQ_LIBC_STRING_013 and 014 (strdup() and
 # strndup(), which come with malloc()).
+#
+# Modified by Kirill Brazhnikov, 2026-12-10: the area stdlib of the C
+# library (libpok/libc/stdlib, SRQ_LIBC_STDLIB_*) has its requirements and
+# left ROLLOUT, except abort() and its SRQs, atof() and strtod() and the
+# SRQs of the allocation of memory, which come in later areas; so has
+# SRQ_LIBC_ERRNO_003, which the strto*() functions trace to.
 
 import argparse
 import collections
@@ -103,12 +109,18 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
 ROLLOUT = ("libpok/libc/stdio/",
-           "libpok/libc/stdlib/",
+           "libpok/libc/stdlib/abort.c",
            "libpok/libc/time/", "libpok/libm/",
-           "SRQ_LIBC_ASSERT_", "SRQ_LIBC_ERRNO_003",
+           "SRQ_LIBC_ASSERT_",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_INTTYPES_", "SRQ_LIBC_LIMITS_",
            "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_",
-           "SRQ_LIBC_STDLIB_", "SRQ_LIBC_STRING_013",
+           "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
+           "SRQ_LIBC_STDLIB_007", "SRQ_LIBC_STDLIB_012",
+           "SRQ_LIBC_STDLIB_018", "SRQ_LIBC_STDLIB_019",
+           "SRQ_LIBC_STDLIB_020", "SRQ_LIBC_STDLIB_021",
+           "SRQ_LIBC_STDLIB_022", "SRQ_LIBC_STDLIB_023",
+           "SRQ_LIBC_STDLIB_024", "SRQ_LIBC_STDLIB_025",
+           "SRQ_LIBC_STDLIB_026", "SRQ_LIBC_STRING_013",
            "SRQ_LIBC_STRING_014", "SRQ_LIBC_TIME_",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function

@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
+ * the phrases of README.md ("is greater than or equal to", "is less than
+ * or equal to", "and return its result").
  */
 
 /*
@@ -78,7 +82,7 @@
  *   @traced_from{HLRQ_LIBC_STRCOLL_STRCOLL_01, HLRQ_LIBC_STRCOLL_STRCOLL_02}
  *
  * @design
- * 1. Call @p strcmp() with the arguments @p s1 and @p s2, and return the
+ * 1. Call @p strcmp() with the arguments @p s1 and @p s2, and return its
  *    result. @llrref{LLRQ_LIBC_STRCOLL_STRCOLL_01}
  *
  * @calls

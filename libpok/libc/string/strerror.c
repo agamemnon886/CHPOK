@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
+ * the phrases of README.md ("is greater than or equal to", "is less than
+ * or equal to", "and return its result").
  */
 
 /**
@@ -219,8 +223,8 @@ static size_t unknown_message(int errnum, char *text)
  *
  * @design
  * 1. Set @p message to @p NULL. @llrref{LLRQ_LIBC_STRERROR_MESSAGE_OF_02}
- * 2. If @p errnum is not less than 0 and @p{(size_t) errnum} is less than
- *    the number of elements of @p{error_messages}:
+ * 2. If @p errnum is greater than or equal to 0 and @p{(size_t) errnum} is less
+ *    than the number of elements of @p{error_messages}:
  *    @llrref{LLRQ_LIBC_STRERROR_MESSAGE_OF_01}
  *    1. Set @p message to @p{error_messages[errnum]}.
  * 3. Return @p message. @llrref{LLRQ_LIBC_STRERROR_MESSAGE_OF_01},
@@ -622,7 +626,7 @@ char *strerror(int errnum)
  *
  * @design
  * 1. Call @p copy_message() with the arguments @p errnum, @p strerrbuf and
- *    @p buflen, and return the result.
+ *    @p buflen, and return its result.
  *    @llrref{LLRQ_LIBC_STRERROR_STRERROR_R_01}
  *
  * @calls

@@ -34,6 +34,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the parameters have the names of
  * the standard (s1, s2, n); the requirements and the design links of memmove().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
+ * the phrases of README.md ("is greater than or equal to", "is less than
+ * or equal to", "and return its result").
  */
 
 /**
@@ -111,8 +115,8 @@
  *    @llrref{LLRQ_LIBC_MEMMOVE_MEMMOVE_02}
  * 4. Set @p s_addr to @p{(uintptr_t)s2}. @llrref{LLRQ_LIBC_MEMMOVE_MEMMOVE_01},
  *    @llrref{LLRQ_LIBC_MEMMOVE_MEMMOVE_02}
- * 5. If @p d_addr is not greater than @p s_addr or @p d_addr is not less than
- *    @p{s_addr + n}: @llrref{LLRQ_LIBC_MEMMOVE_MEMMOVE_01}
+ * 5. If @p d_addr is less than or equal to @p s_addr or @p d_addr is greater
+ *    than or equal to @p{s_addr + n}: @llrref{LLRQ_LIBC_MEMMOVE_MEMMOVE_01}
  *    1. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after
  *       each pass: increment @p i):
  *       1. Set @p{d[i]} to @p{s[i]}.

@@ -42,6 +42,10 @@
  * passed to it, so those bytes were ordered before the others); strncasecmp()
  * is no longer weak and no longer includes core/dependencies.h; the
  * requirements and the design links of the functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
+ * the phrases of README.md ("is greater than or equal to", "is less than
+ * or equal to", "and return its result").
  */
 
 /**
@@ -94,7 +98,7 @@
  *
  * @design
  * 1. Call @p tolower() with the argument @p{(int)(unsigned char)c}, and return
- *    the result. @llrref{LLRQ_LIBC_STRCASECMP_FOLD_CASE_01}
+ *    its result. @llrref{LLRQ_LIBC_STRCASECMP_FOLD_CASE_01}
  *
  * @calls
  * - tolower()

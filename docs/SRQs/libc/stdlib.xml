@@ -88,7 +88,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ABS_ABS_01
+        HLRQ_LIBC_ABS_ABS_02
+        HLRQ_LIBC_ABS_ABS_03</para>
     </formalpara>
   </section>
 
@@ -108,7 +110,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ABS_LABS_01
+        HLRQ_LIBC_ABS_LABS_02
+        HLRQ_LIBC_ABS_LABS_03
+        HLRQ_LIBC_ABS_LLABS_01
+        HLRQ_LIBC_ABS_LLABS_02
+        HLRQ_LIBC_ABS_LLABS_03</para>
     </formalpara>
   </section>
 
@@ -129,7 +136,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_DIV_DIV_01
+        HLRQ_LIBC_DIV_DIV_02
+        HLRQ_LIBC_DIV_DIV_03</para>
     </formalpara>
   </section>
 
@@ -151,7 +160,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_DIV_LDIV_01
+        HLRQ_LIBC_DIV_LDIV_02
+        HLRQ_LIBC_DIV_LDIV_03
+        HLRQ_LIBC_DIV_LLDIV_01
+        HLRQ_LIBC_DIV_LLDIV_02
+        HLRQ_LIBC_DIV_LLDIV_03</para>
     </formalpara>
   </section>
 
@@ -190,7 +204,11 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ATOI_ATOI_01
+        HLRQ_LIBC_ATOI_ATOI_02
+        HLRQ_LIBC_ATOI_ATOI_03
+        HLRQ_LIBC_ATOI_ATOI_04
+        HLRQ_LIBC_ATOI_ATOI_05</para>
     </formalpara>
   </section>
 
@@ -211,7 +229,16 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ATOI_ATOL_01
+        HLRQ_LIBC_ATOI_ATOL_02
+        HLRQ_LIBC_ATOI_ATOL_03
+        HLRQ_LIBC_ATOI_ATOL_04
+        HLRQ_LIBC_ATOI_ATOL_05
+        HLRQ_LIBC_ATOI_ATOLL_01
+        HLRQ_LIBC_ATOI_ATOLL_02
+        HLRQ_LIBC_ATOI_ATOLL_03
+        HLRQ_LIBC_ATOI_ATOLL_04
+        HLRQ_LIBC_ATOI_ATOLL_05</para>
     </formalpara>
   </section>
 
@@ -236,7 +263,28 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STRTOL_DIGIT_VALUE_01
+        HLRQ_LIBC_STRTOL_DIGIT_VALUE_02
+        HLRQ_LIBC_STRTOL_DIGIT_VALUE_03
+        HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_01
+        HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_02
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_01
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_02
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_03
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_04
+        HLRQ_LIBC_STRTOL_TO_SIGNED_01
+        HLRQ_LIBC_STRTOL_TO_SIGNED_02
+        HLRQ_LIBC_STRTOL_TO_SIGNED_03
+        HLRQ_LIBC_STRTOL_STRTOL_01
+        HLRQ_LIBC_STRTOL_STRTOL_02
+        HLRQ_LIBC_STRTOL_STRTOL_03
+        HLRQ_LIBC_STRTOL_STRTOL_04
+        HLRQ_LIBC_STRTOL_STRTOL_05
+        HLRQ_LIBC_STRTOL_STRTOLL_01
+        HLRQ_LIBC_STRTOL_STRTOLL_02
+        HLRQ_LIBC_STRTOL_STRTOLL_03
+        HLRQ_LIBC_STRTOL_STRTOLL_04
+        HLRQ_LIBC_STRTOL_STRTOLL_05</para>
     </formalpara>
   </section>
 
@@ -261,7 +309,28 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STRTOL_DIGIT_VALUE_01
+        HLRQ_LIBC_STRTOL_DIGIT_VALUE_02
+        HLRQ_LIBC_STRTOL_DIGIT_VALUE_03
+        HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_01
+        HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_02
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_01
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_02
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_03
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_04
+        HLRQ_LIBC_STRTOL_TO_UNSIGNED_01
+        HLRQ_LIBC_STRTOL_TO_UNSIGNED_02
+        HLRQ_LIBC_STRTOL_TO_UNSIGNED_03
+        HLRQ_LIBC_STRTOL_STRTOUL_01
+        HLRQ_LIBC_STRTOL_STRTOUL_02
+        HLRQ_LIBC_STRTOL_STRTOUL_03
+        HLRQ_LIBC_STRTOL_STRTOUL_04
+        HLRQ_LIBC_STRTOL_STRTOUL_05
+        HLRQ_LIBC_STRTOL_STRTOULL_01
+        HLRQ_LIBC_STRTOL_STRTOULL_02
+        HLRQ_LIBC_STRTOL_STRTOULL_03
+        HLRQ_LIBC_STRTOL_STRTOULL_04
+        HLRQ_LIBC_STRTOL_STRTOULL_05</para>
     </formalpara>
   </section>
 
@@ -311,7 +380,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_BSEARCH_BSEARCH_01
+        HLRQ_LIBC_BSEARCH_BSEARCH_02
+        HLRQ_LIBC_BSEARCH_BSEARCH_03</para>
     </formalpara>
   </section>
 
@@ -333,7 +404,13 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_QSORT_COMPARE_01
+        HLRQ_LIBC_QSORT_COMPARE_02
+        HLRQ_LIBC_QSORT_SWAP_BYTES_01
+        HLRQ_LIBC_QSORT_SIFT_DOWN_01
+        HLRQ_LIBC_QSORT_SORT_01
+        HLRQ_LIBC_QSORT_QSORT_01
+        HLRQ_LIBC_QSORT_QSORT_02</para>
     </formalpara>
   </section>
 
@@ -356,7 +433,13 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_QSORT_COMPARE_01
+        HLRQ_LIBC_QSORT_COMPARE_02
+        HLRQ_LIBC_QSORT_SWAP_BYTES_01
+        HLRQ_LIBC_QSORT_SIFT_DOWN_01
+        HLRQ_LIBC_QSORT_SORT_01
+        HLRQ_LIBC_QSORT_QSORT_R_01
+        HLRQ_LIBC_QSORT_QSORT_R_02</para>
     </formalpara>
   </section>
 
@@ -374,7 +457,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_RAND_RAND_01</para>
     </formalpara>
   </section>
 
@@ -395,7 +478,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_RAND_RAND_02
+        HLRQ_LIBC_RAND_SRAND_01</para>
     </formalpara>
   </section>
 

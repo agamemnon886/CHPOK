@@ -39,6 +39,10 @@
  * other value the classification functions return 0, and tolower() and
  * toupper() return the argument, instead of reading outside the tables.
  * The functions have requirements and design links.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
+ * the phrases of README.md ("is greater than or equal to", "is less than
+ * or equal to", "and return its result").
  */
 
 /**
@@ -118,8 +122,9 @@
  * @design
  * 1. Set @p result to @p 0. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_02},
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_03}
- * 2. If @p c is not less than @p{CTYPE_ARG_MIN} and @p c is not greater than
- *    @p{CTYPE_ARG_MAX}: @llrref{LLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_01},
+ * 2. If @p c is greater than or equal to @p{CTYPE_ARG_MIN} and @p c is less
+ *    than or equal to @p{CTYPE_ARG_MAX}:
+ *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_01},
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_02}
  *    1. If @p{__libc_ctype_class_C[c + 1] & mask} is equal to @p value:
  *       @llrref{LLRQ_LIBC_CTYPE_INTERNAL_CLASS_IS_01}
@@ -188,7 +193,7 @@ static int class_is(int c, uint8_t mask, uint8_t value)
  *
  * @design
  * 1. Call @p class_is() with the arguments @p c, @p{CTB_ALNUM} and
- *    @p{CTB_ALNUM}, and return the result.
+ *    @p{CTB_ALNUM}, and return its result.
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISALNUM_01}
  *
  * @calls
@@ -242,7 +247,7 @@ int isalnum(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_ALPHA_OR_BLANK} and @p{CTB_ALNUM | CTB_ALPHA_OR_BLANK},
- *    and return the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_01}
+ *    and return its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISALPHA_01}
  *
  * @calls
  * - class_is()
@@ -295,7 +300,7 @@ int isalpha(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_ALPHA_OR_BLANK} and @p{CTB_ALPHA_OR_BLANK}, and return
- *    the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_01}
+ *    its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISBLANK_01}
  *
  * @calls
  * - class_is()
@@ -347,7 +352,7 @@ int isblank(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_DIGIT_OR_CNTRL} and @p{CTB_DIGIT_OR_CNTRL}, and return
- *    the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_01}
+ *    its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISCNTRL_01}
  *
  * @calls
  * - class_is()
@@ -399,7 +404,7 @@ int iscntrl(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_DIGIT_OR_CNTRL} and @p{CTB_ALNUM | CTB_DIGIT_OR_CNTRL},
- *    and return the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_01}
+ *    and return its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISDIGIT_01}
  *
  * @calls
  * - class_is()
@@ -451,7 +456,7 @@ int isdigit(int c)
  *
  * @design
  * 1. Call @p class_is() with the arguments @p c, @p{CTB_GRAPH} and
- *    @p{CTB_GRAPH}, and return the result.
+ *    @p{CTB_GRAPH}, and return its result.
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISGRAPH_01}
  *
  * @calls
@@ -504,7 +509,7 @@ int isgraph(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_LOWER_OR_PUNCT} and @p{CTB_ALNUM | CTB_LOWER_OR_PUNCT},
- *    and return the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_01}
+ *    and return its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISLOWER_01}
  *
  * @calls
  * - class_is()
@@ -556,7 +561,7 @@ int islower(int c)
  *
  * @design
  * 1. Call @p class_is() with the arguments @p c, @p{CTB_PRINT} and
- *    @p{CTB_PRINT}, and return the result.
+ *    @p{CTB_PRINT}, and return its result.
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISPRINT_01}
  *
  * @calls
@@ -612,7 +617,7 @@ int isprint(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_LOWER_OR_PUNCT} and @p{CTB_LOWER_OR_PUNCT}, and return
- *    the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_01}
+ *    its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISPUNCT_01}
  *
  * @calls
  * - class_is()
@@ -665,7 +670,7 @@ int ispunct(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_UPPER_OR_SPACE} and @p{CTB_UPPER_OR_SPACE}, and return
- *    the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_01}
+ *    its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISSPACE_01}
  *
  * @calls
  * - class_is()
@@ -717,7 +722,7 @@ int isspace(int c)
  * @design
  * 1. Call @p class_is() with the arguments @p c,
  *    @p{CTB_ALNUM | CTB_UPPER_OR_SPACE} and @p{CTB_ALNUM | CTB_UPPER_OR_SPACE},
- *    and return the result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_01}
+ *    and return its result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISUPPER_01}
  *
  * @calls
  * - class_is()
@@ -771,7 +776,7 @@ int isupper(int c)
  *
  * @design
  * 1. Call @p class_is() with the arguments @p c, @p{CTB_XDIGIT} and
- *    @p{CTB_XDIGIT}, and return the result.
+ *    @p{CTB_XDIGIT}, and return its result.
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_ISXDIGIT_01}
  *
  * @calls
@@ -834,8 +839,9 @@ int isxdigit(int c)
  *
  * @design
  * 1. Set @p result to @p c. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_02}
- * 2. If @p c is not less than @p{CTYPE_ARG_MIN} and @p c is not greater than
- *    @p{CTYPE_ARG_MAX}: @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_01}
+ * 2. If @p c is greater than or equal to @p{CTYPE_ARG_MIN} and @p c is less
+ *    than or equal to @p{CTYPE_ARG_MAX}:
+ *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_01}
  *    1. Set @p result to @p{__libc_ctype_lower_C[c + 1]}.
  * 3. Return @p result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_01},
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOLOWER_02}
@@ -907,8 +913,9 @@ int tolower(int c)
  *
  * @design
  * 1. Set @p result to @p c. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_02}
- * 2. If @p c is not less than @p{CTYPE_ARG_MIN} and @p c is not greater than
- *    @p{CTYPE_ARG_MAX}: @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_01}
+ * 2. If @p c is greater than or equal to @p{CTYPE_ARG_MIN} and @p c is less
+ *    than or equal to @p{CTYPE_ARG_MAX}:
+ *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_01}
  *    1. Set @p result to @p{__libc_ctype_upper_C[c + 1]}.
  * 3. Return @p result. @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_01},
  *    @llrref{LLRQ_LIBC_CTYPE_INTERNAL_TOUPPER_02}

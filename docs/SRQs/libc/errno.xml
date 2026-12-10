@@ -92,7 +92,20 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STRTOL_PARSE_INTEGER_01
+        HLRQ_LIBC_STRTOL_TO_SIGNED_02
+        HLRQ_LIBC_STRTOL_TO_SIGNED_03
+        HLRQ_LIBC_STRTOL_TO_UNSIGNED_03
+        HLRQ_LIBC_STRTOL_STRTOL_02
+        HLRQ_LIBC_STRTOL_STRTOL_03
+        HLRQ_LIBC_STRTOL_STRTOL_05
+        HLRQ_LIBC_STRTOL_STRTOLL_02
+        HLRQ_LIBC_STRTOL_STRTOLL_03
+        HLRQ_LIBC_STRTOL_STRTOLL_05
+        HLRQ_LIBC_STRTOL_STRTOUL_03
+        HLRQ_LIBC_STRTOL_STRTOUL_05
+        HLRQ_LIBC_STRTOL_STRTOULL_03
+        HLRQ_LIBC_STRTOL_STRTOULL_05</para>
     </formalpara>
   </section>
 
