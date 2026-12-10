@@ -72,7 +72,9 @@
 # library (libpok/libc/stdlib, SRQ_LIBC_STDLIB_*) has its requirements and
 # left ROLLOUT, except abort() and its SRQs, atof() and strtod() and the
 # SRQs of the allocation of memory, which come in later areas; so has
-# SRQ_LIBC_ERRNO_003, which the strto*() functions trace to.
+# SRQ_LIBC_ERRNO_003, which the strto*() functions trace to. The
+# allocation of memory (malloc() and the like, strdup(), strndup()) has
+# its requirements too and left ROLLOUT.
 
 import argparse
 import collections
@@ -116,12 +118,7 @@ ROLLOUT = ("libpok/libc/stdio/",
            "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_",
            "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
            "SRQ_LIBC_STDLIB_007", "SRQ_LIBC_STDLIB_012",
-           "SRQ_LIBC_STDLIB_018", "SRQ_LIBC_STDLIB_019",
-           "SRQ_LIBC_STDLIB_020", "SRQ_LIBC_STDLIB_021",
-           "SRQ_LIBC_STDLIB_022", "SRQ_LIBC_STDLIB_023",
-           "SRQ_LIBC_STDLIB_024", "SRQ_LIBC_STDLIB_025",
-           "SRQ_LIBC_STDLIB_026", "SRQ_LIBC_STRING_013",
-           "SRQ_LIBC_STRING_014", "SRQ_LIBC_TIME_",
+           "SRQ_LIBC_TIME_",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same

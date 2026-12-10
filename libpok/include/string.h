@@ -34,6 +34,9 @@
  * strcoll(), strlcat(), strlcpy(), strnlen(), strtok_r() and strxfrm() are
  * declared; the functions are in the order of the standard, with the names
  * of its parameters; only size_t and NULL are taken from <stddef.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: strdup() and strndup() are
+ * declared.
  */
 
 /*
@@ -70,6 +73,7 @@ int strcmp(const char *s1, const char *s2);
 int strcoll(const char *s1, const char *s2);
 char *strcpy(char *s1, const char *s2);
 size_t strcspn(const char *s1, const char *s2);
+char *strdup(const char *s);
 char *strerror(int errnum);
 int strerror_r(int errnum, char *strerrbuf, size_t buflen);
 size_t strlcat(char *dst, const char *src, size_t dstsize);
@@ -78,6 +82,7 @@ size_t strlen(const char *s);
 char *strncat(char *s1, const char *s2, size_t n);
 int strncmp(const char *s1, const char *s2, size_t n);
 char *strncpy(char *s1, const char *s2, size_t n);
+char *strndup(const char *s, size_t size);
 size_t strnlen(const char *s, size_t maxlen);
 char *strpbrk(const char *s1, const char *s2);
 char *strrchr(const char *s, int c);

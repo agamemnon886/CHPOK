@@ -315,7 +315,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STRDUP_STRDUP_01
+        HLRQ_LIBC_STRDUP_STRDUP_02</para>
     </formalpara>
   </section>
 
@@ -336,7 +337,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STRDUP_STRNDUP_01
+        HLRQ_LIBC_STRDUP_STRNDUP_02</para>
     </formalpara>
   </section>
 

@@ -37,7 +37,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-10: checks of the functions of
  * <stdlib.h> (abs(), div(), atoi(), strtol(), bsearch(), qsort(), rand() and
- * their variants), named after their HLRs.
+ * their variants), named after their HLRs; checks of the allocation of
+ * memory (malloc() and the like, strdup(), strndup()), with an error handler
+ * that checks the application error of a bad free().
  */
 
 /*
@@ -69,6 +71,7 @@
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
 #include <arinc653/process.h>
+#include <arinc653/error.h>
 
 static int32_t fails;
 
@@ -772,6 +775,171 @@ static void test_stdlib(void)
     errno = saved_errno;
 }
 
+/*
+ * MISRA C:2025 Rule 11.4 and Rule 11.5 deviation: the check reads the
+ * address of the memory, through a pointer to char.
+ */
+
+/* Whether p is aligned to a multiple of align. */
+static pok_bool_t aligned_to(const void *p, uintptr_t align)
+{
+    const char *bytes = p;
+
+    return ((uintptr_t) bytes % align) == 0U;
+}
+
+/*
+ * MISRA C:2025 Rule 21.3 deviation (this function): it checks libpok's
+ * malloc(), calloc(), realloc(), reallocarray(), aligned_alloc() and free().
+ */
+
+/* The allocation of memory, each check named after its HLR. */
+static void test_malloc(void)
+{
+    static char *blocks[128];
+    int saved_errno = errno;
+    char *p;
+    char *q;
+    char *big;
+    size_t count = 0U;
+    size_t again = 0U;
+    size_t i;
+    pok_bool_t ok = TRUE;
+
+    p = malloc(100U);
+    check_true("HLRQ_LIBC_MALLOC_MALLOC_01: malloc() gives memory",
+               p != NULL);
+    check_true("HLRQ_LIBC_MALLOC_MALLOC_01: aligned to 16",
+               aligned_to(p, 16U));
+    for (i = 0U; i < 100U; i++) {
+        p[i] = (char) i;
+    }
+    q = malloc(0U);
+    check_true("HLRQ_LIBC_MALLOC_MALLOC_02: malloc(0) gives a block",
+               (q != NULL) && (q != p));
+    free(q);
+    free(p);
+    free(NULL);
+
+    errno = 0;
+    while ((count < 128U) && ok) {
+        blocks[count] = malloc(1000U);
+        if (blocks[count] == NULL) {
+            ok = FALSE;
+        } else {
+            count++;
+        }
+    }
+    check_true("HLRQ_LIBC_MALLOC_MALLOC_03: the heap runs out", !ok);
+    check_int("HLRQ_LIBC_MALLOC_MALLOC_03: malloc() sets ENOMEM", errno,
+              ENOMEM);
+    for (i = 0U; i < count; i++) {
+        free(blocks[i]);
+    }
+    ok = TRUE;
+    while ((again < 128U) && ok) {
+        blocks[again] = malloc(1000U);
+        if (blocks[again] == NULL) {
+            ok = FALSE;
+        } else {
+            again++;
+        }
+    }
+    check_int("HLRQ_LIBC_MALLOC_FREE_01: free() gives the memory back",
+              (int64_t) again, (int64_t) count);
+    for (i = 0U; i < again; i++) {
+        free(blocks[(again - 1U) - i]);
+    }
+    big = malloc(count * 1000U);
+    check_true("HLRQ_LIBC_MALLOC_RELEASE_01: free blocks are merged",
+               big != NULL);
+    free(big);
+
+    errno = 0;
+    check_true("HLRQ_LIBC_MALLOC_MALLOC_03: malloc() of a too large size",
+               malloc((size_t) 1U << 31) == NULL);
+    check_int("HLRQ_LIBC_MALLOC_MALLOC_03: too large sets ENOMEM", errno,
+              ENOMEM);
+
+    p = calloc(10U, 30U);
+    for (i = 0U; (p != NULL) && (i < 300U); i++) {
+        if (p[i] != '\0') {
+            p = NULL;
+        }
+    }
+    check_true("HLRQ_LIBC_MALLOC_CALLOC_01: calloc() gives zeros", p != NULL);
+    free(p);
+    errno = 0;
+    check_true("HLRQ_LIBC_MALLOC_CALLOC_03: calloc() overflow",
+               calloc(SIZE_MAX / 2U, 3U) == NULL);
+    check_int("HLRQ_LIBC_MALLOC_CALLOC_03: calloc() sets ENOMEM", errno,
+              ENOMEM);
+
+    p = realloc(NULL, 50U);
+    check_true("HLRQ_LIBC_MALLOC_REALLOC_01: realloc(NULL) is malloc()",
+               p != NULL);
+    (void) strcpy(p, "abcdefghij");
+    p = realloc(p, 4000U);
+    check_true("HLRQ_LIBC_MALLOC_REALLOC_02: realloc() keeps the content",
+               (p != NULL) && same(p, "abcdefghij"));
+    q = realloc(p, 20U);
+    check_true("HLRQ_LIBC_MALLOC_REALLOC_02: realloc() shrinks in place",
+               (q == p) && same(q, "abcdefghij"));
+    errno = 0;
+    p = realloc(q, (size_t) 1U << 31);
+    check_true("HLRQ_LIBC_MALLOC_REALLOC_04: realloc() too large",
+               (p == NULL) && same(q, "abcdefghij"));
+    check_int("HLRQ_LIBC_MALLOC_REALLOC_04: realloc() sets ENOMEM", errno,
+              ENOMEM);
+    errno = 0;
+    p = reallocarray(q, SIZE_MAX / 2U, 3U);
+    check_true("HLRQ_LIBC_MALLOC_REALLOCARRAY_02: reallocarray() overflow",
+               (p == NULL) && same(q, "abcdefghij"));
+    check_int("HLRQ_LIBC_MALLOC_REALLOCARRAY_02: sets ENOMEM", errno, ENOMEM);
+    p = reallocarray(q, 10U, 100U);
+    check_true("HLRQ_LIBC_MALLOC_REALLOCARRAY_01: reallocarray() resizes",
+               (p != NULL) && same(p, "abcdefghij"));
+    q = realloc(p, 0U);
+    check_true("HLRQ_LIBC_MALLOC_REALLOC_03: realloc(p, 0) gives a block",
+               q != NULL);
+    free(q);
+
+    p = aligned_alloc(256U, 100U);
+    check_true("HLRQ_LIBC_MALLOC_ALIGNED_ALLOC_01: aligned to 256",
+               (p != NULL) && aligned_to(p, 256U));
+    q = aligned_alloc(8U, 10U);
+    check_true("HLRQ_LIBC_MALLOC_ALIGNED_ALLOC_01: small alignment",
+               (q != NULL) && aligned_to(q, 16U));
+    free(p);
+    free(q);
+    errno = 0;
+    check_true("HLRQ_LIBC_MALLOC_ALIGNED_ALLOC_02: alignment 24",
+               aligned_alloc(24U, 10U) == NULL);
+    check_int("HLRQ_LIBC_MALLOC_ALIGNED_ALLOC_02: sets EINVAL", errno,
+              EINVAL);
+    errno = 0;
+    check_true("HLRQ_LIBC_MALLOC_ALIGNED_ALLOC_02: alignment 0",
+               aligned_alloc(0U, 10U) == NULL);
+    check_int("HLRQ_LIBC_MALLOC_ALIGNED_ALLOC_02: alignment 0 EINVAL", errno,
+              EINVAL);
+
+    p = strdup("copy me");
+    check_true("HLRQ_LIBC_STRDUP_STRDUP_01: strdup()",
+               (p != NULL) && same(p, "copy me"));
+    free(p);
+    p = strndup("copy me", 4U);
+    check_true("HLRQ_LIBC_STRDUP_STRNDUP_01: strndup() cuts the copy",
+               (p != NULL) && same(p, "copy"));
+    free(p);
+    p = strndup("ab", 9U);
+    check_true("HLRQ_LIBC_STRDUP_STRNDUP_01: strndup() of a short string",
+               (p != NULL) && same(p, "ab"));
+    free(p);
+
+    /* The process ERRNO checks the errno of the main process. */
+    errno = saved_errno;
+}
+
 static void test_printf(void)
 {
     char buf[64];
@@ -1143,9 +1311,44 @@ static void test_errno(void)
                (EDOM != EILSEQ) && (EDOM != ERANGE) && (EILSEQ != ERANGE));
 }
 
-/* The process ERRNO: its errno is not that of the main process. */
+/* The number of application errors that the error handler has checked. */
+static int32_t bad_pointers;
+
+/*
+ * The error handler: each error must be the application error of free() or
+ * realloc() of memory that malloc() didn't give.
+ */
+static void error_handler(void)
+{
+    static const char expected[] =
+        "free() or realloc() of memory that malloc() didn't give";
+    const size_t length = sizeof(expected) - 1U;
+    ERROR_STATUS_TYPE es;
+    RETURN_CODE_TYPE ret = NO_ERROR;
+
+    while (ret == NO_ERROR) {
+        GET_ERROR_STATUS(&es, &ret);
+        if (ret == NO_ERROR) {
+            check_true("HLRQ_LIBC_MALLOC_BAD_POINTER_01: application error",
+                       (es.ERROR_CODE == APPLICATION_ERROR) &&
+                       (es.LENGTH == (MESSAGE_SIZE_TYPE) length) &&
+                       same_bytes((const char *) es.MESSAGE, expected,
+                                  length));
+            bad_pointers++;
+        }
+    }
+    STOP_SELF();
+}
+
+/*
+ * The process ERRNO: its errno is not that of the main process. It also
+ * frees memory that malloc() didn't give, which the error handler checks.
+ */
 static void errno_process(void)
 {
+    int local = 0;
+    char *p;
+
     check_int("HLRQ_LIBC_ERRNO___ERRNO_INIT_01: errno of ERRNO is 0 at start",
               errno, 0);
     check_true("HLRQ_LIBC_ERRNO___ERRNO_LOCATION_01: ERRNO has its own errno",
@@ -1155,6 +1358,18 @@ static void errno_process(void)
               errno, EDOM);
     check_int("HLRQ_LIBC_ERRNO___ERRNO_LOCATION_01: errno of main unchanged",
               *main_errno, ERANGE);
+    p = malloc(16U);
+    free(&local);
+    check_int("HLRQ_LIBC_MALLOC_FREE_03: free() of a bad pointer reported",
+              bad_pointers, 1);
+    free(p);
+    free(p);
+    check_int("HLRQ_LIBC_MALLOC_FREE_03: free() twice reported",
+              bad_pointers, 2);
+    check_true("HLRQ_LIBC_MALLOC_REALLOC_05: realloc() of a bad pointer",
+               realloc(&local, 32U) == NULL);
+    check_int("HLRQ_LIBC_MALLOC_REALLOC_05: realloc() reported",
+              bad_pointers, 3);
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
 }
@@ -1178,9 +1393,12 @@ void main(void)
     test_memory();
     test_string_hlr();
     test_stdlib();
+    test_malloc();
     test_printf();
     test_ctype();
     test_time();
+    CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
+    check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     CREATE_PROCESS(&attrs, &pid, &ret);
     check_int("CREATE_PROCESS(ERRNO)", ret, NO_ERROR);
     if (ret == NO_ERROR) {

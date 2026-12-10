@@ -33,7 +33,7 @@
  * llabs(), div(), ldiv(), lldiv(), atoi(), atol(), atoll(), strtol(),
  * strtoll(), strtoul(), strtoull(), bsearch(), qsort() and qsort_r()
  * declared; <stdint.h>, whose names the standard doesn't allow here, is no
- * longer included.
+ * longer included. The functions of the allocation of memory are declared.
  */
 
 /*
@@ -122,22 +122,28 @@ typedef struct {
 /** @prototypes */
 void abort(void);
 int abs(int i);
+void *aligned_alloc(size_t alignment, size_t size);
 int atoi(const char *str);
 long atol(const char *nptr);
 long long atoll(const char *nptr);
 void *bsearch(const void *key, const void *base, size_t nel, size_t width,
               int (*compar)(const void *x, const void *y));
+void *calloc(size_t nelem, size_t elsize);
 div_t div(int numer, int denom);
+void free(void *ptr);
 long labs(long i);
 ldiv_t ldiv(long numer, long denom);
 long long llabs(long long i);
 lldiv_t lldiv(long long numer, long long denom);
+void *malloc(size_t size);
 void qsort(void *base, size_t nel, size_t width,
            int (*compar)(const void *x, const void *y));
 void qsort_r(void *base, size_t nel, size_t width,
              int (*compar)(const void *x, const void *y, void *z),
              void *arg);
 int rand(void);
+void *realloc(void *ptr, size_t size);
+void *reallocarray(void *ptr, size_t nelem, size_t elsize);
 void srand(unsigned int seed);
 long strtol(const char *nptr, char **endptr, int base);
 long long strtoll(const char *nptr, char **endptr, int base);

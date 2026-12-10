@@ -36,6 +36,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: pok_partition_start() first sets
  * the errno of every process to 0 (__errno_init()).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: pok_partition_start() sets up the
+ * allocator of malloc() (__malloc_init()) once the heap starts; heap_limit,
+ * the start of the arena of malloc(), is defined here.
  */
 
 /**
@@ -50,13 +54,17 @@
 
 char* heap_current = NULL;
 
+/* The start of the arena of malloc(): smalloc() allocates below it. */
+char* heap_limit = NULL;
+
 /**
  * @funcname pok_partition_start
  *
  * @description
  * The entry of the partition's main thread: sets the errno of every process
- * to 0, sets up the user-only fields of the data shared with the kernel and
- * the heap, initializes the ARINC 653 objects, then runs main().
+ * to 0, sets up the user-only fields of the data shared with the kernel, the
+ * heap and the allocator of malloc(), initializes the ARINC 653 objects, then
+ * runs main().
  *
  * @return 0.
  *
@@ -79,12 +87,14 @@ char* heap_current = NULL;
  * 2. Set @p kshd.main_thread_id to @p kshd.current_thread_id.
  * 3. Set @p kshd.error_thread_id to @p{JET_THREAD_ID_NONE}.
  * 4. Set @p heap_current to @p kshd.heap_start.
- * 5. Call @p libjet_arinc_init().
- * 6. Call @p main().
- * 7. Return @p{(0)}.
+ * 5. Call @p{__malloc_init()}.
+ * 6. Call @p libjet_arinc_init().
+ * 7. Call @p main().
+ * 8. Return @p{(0)}.
  *
  * @calls
  * - `__errno_init()`
+ * - `__malloc_init()`
  * - libjet_arinc_init()
  * - main()
  */
@@ -97,6 +107,7 @@ int32_t pok_partition_start (void)
    kshd.error_thread_id = JET_THREAD_ID_NONE;
 
    heap_current = kshd.heap_start;
+   __malloc_init();
 
    libjet_arinc_init();
 

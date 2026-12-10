@@ -6,11 +6,14 @@
 
     Modified by Kirill Brazhnikov, 2026-12-06: two threads, for the process
     ERRNO that checks that each process has its own errno.
+
+    Modified by Kirill Brazhnikov, 2026-12-10: a heap of 64K for malloc(),
+    and a third thread for the error handler.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
-    <Memory Bytes="300K" />
-    <Threads Count="2" />
+    <Memory Bytes="300K" Heap="64K" />
+    <Threads Count="3" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />

@@ -43,6 +43,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: libja_mem_get_alignment() is
  * moved here, as a static function, from libpok/arch/x86_64/arch.c and
  * libpok/arch/arm64/arch.c, which had the same code for both architectures.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: smalloc() and scalloc() allocate
+ * below heap_limit, the start of the arena of malloc(), which grows down from
+ * the end of the heap, instead of below the end of the heap.
  */
 
 /**
@@ -202,6 +206,8 @@ static size_t libja_mem_get_alignment(size_t obj_size)
  * @globals
  * @table
  * @row{heap_current, char *, The end of the partition's heap used so far}
+ * @row{heap_limit, char *, The lowest address of the arena of malloc(), the
+ *   limit of smalloc()}
  * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
  *   partition (current thread, threads, partition mode)}
  * @endtable
@@ -224,7 +230,7 @@ static size_t libja_mem_get_alignment(size_t obj_size)
  * 3. Call @p ALIGN_PTR() with the arguments @p heap_current and @p alignment,
  *    and store the result in @p obj_start.
  * 4. Set @p obj_end to @p{obj_start + size}.
- * 5. If @p obj_end is greater than @p{kshd.heap_end}:
+ * 5. If @p obj_end is greater than @p{heap_limit}:
  *    1. Call @p heap_exhausted().
  * 6. Set @p heap_current to @p obj_end.
  * 7. Return @p obj_start.
@@ -245,7 +251,7 @@ void* smalloc_aligned(size_t size, size_t alignment)
     char* obj_start = ALIGN_PTR(heap_current, alignment);
     char* obj_end = obj_start + size;
 
-    if(obj_end > kshd.heap_end)
+    if(obj_end > heap_limit)
     {
         heap_exhausted(); // Doesn't return.
     }
@@ -310,6 +316,8 @@ void* smalloc(size_t size)
  * @globals
  * @table
  * @row{heap_current, char *, The end of the partition's heap used so far}
+ * @row{heap_limit, char *, The lowest address of the arena of malloc(), the
+ *   limit of smalloc()}
  * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
  *   partition (current thread, threads, partition mode)}
  * @endtable
@@ -338,7 +346,7 @@ void* smalloc(size_t size)
  * 5. Call @p ALIGN_PTR() with the arguments @p heap_current and @p alignment,
  *    and store the result in @p mem_start.
  * 6. Set @p mem_end to @p{mem_start + (stride * (nmemb - 1U)) + size}.
- * 7. If @p mem_end is greater than @p{kshd.heap_end}:
+ * 7. If @p mem_end is greater than @p{heap_limit}:
  *    1. Call @p heap_exhausted().
  * 8. Set @p heap_current to @p mem_end.
  * 9. Return @p mem_start.
@@ -366,7 +374,7 @@ void* scalloc(size_t nmemb, size_t size)
     char* mem_start = ALIGN_PTR(heap_current, alignment);
     char* mem_end = mem_start + (stride * (nmemb - 1U)) + size;
 
-    if(mem_end > kshd.heap_end)
+    if(mem_end > heap_limit)
     {
         heap_exhausted(); // Doesn't return.
     }
