@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: strtoimax() and strtoumax() are
+ * added.
  */
 
 /*
@@ -32,7 +35,8 @@
 
 /**
  * @file
- * strtol(), strtoll(), strtoul() and strtoull() of libpok.
+ * strtol(), strtoll(), strtoul(), strtoull(), strtoimax() and
+ * strtoumax() of libpok.
  */
 
 #include <stdlib.h>
@@ -41,6 +45,7 @@
 #include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <inttypes.h>
 
 /**
  * @funcname digit_value
@@ -68,17 +73,20 @@
  * @hlr
  * - @hlrid{HLRQ_LIBC_STRTOL_DIGIT_VALUE_01}: If @p c is one of the digits
  *   @p{'0'} to @p{'9'}, @p digit_value() shall return its value, 0 to 9.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_DIGIT_VALUE_01}
  * - @hlrid{HLRQ_LIBC_STRTOL_DIGIT_VALUE_02}: If @p c is one of the letters
  *   @p{'a'} to @p{'z'} or @p{'A'} to @p{'Z'}, @p digit_value() shall return 10
  *   to 35, 10 for @p{'a'} and @p{'A'}.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_DIGIT_VALUE_02,
  *     LLRQ_LIBC_STRTOL_DIGIT_VALUE_03}
  * - @hlrid{HLRQ_LIBC_STRTOL_DIGIT_VALUE_03}: If @p c is neither a digit nor a
  *   letter, @p digit_value() shall return 36.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_DIGIT_VALUE_04}
  *
  * @llr
@@ -158,12 +166,14 @@ static uint64_t digit_value(char c)
  * - @hlrid{HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_01}: If the string at @p s begins
  *   with @p{'0'}, then @p{'x'} or @p{'X'}, then a hexadecimal digit,
  *   @p has_hex_prefix() shall return @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_01}
  * - @hlrid{HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_02}: If the string at @p s doesn't
  *   begin with @p{'0'}, then @p{'x'} or @p{'X'}, then a hexadecimal digit,
  *   @p has_hex_prefix() shall return @p false.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_02}
  *
  * @llr
@@ -236,7 +246,8 @@ static bool has_hex_prefix(const char *s)
  *   to 1 or greater than 36, @p parse_integer() shall return 0, set
  *   @p{*negative} and @p{*overflow} to @p false, set @p errno to @p{EINVAL},
  *   and store @p nptr at @p{*endptr} if @p endptr is not @p NULL.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011, SRQ_LIBC_ERRNO_003}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_PARSE_INTEGER_01,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_02, LLRQ_LIBC_STRTOL_PARSE_INTEGER_13,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_14, LLRQ_LIBC_STRTOL_PARSE_INTEGER_16}
@@ -252,7 +263,8 @@ static bool has_hex_prefix(const char *s)
  *   @p{*overflow} to @p false, and store at @p{*endptr}, if @p endptr is not
  *   @p NULL, the address of the byte after the integer, without changing
  *   @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_PARSE_INTEGER_01,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_03, LLRQ_LIBC_STRTOL_PARSE_INTEGER_04,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_05, LLRQ_LIBC_STRTOL_PARSE_INTEGER_06,
@@ -268,7 +280,8 @@ static bool has_hex_prefix(const char *s)
  *   @p{*overflow} to @p true, and store at @p{*endptr}, if @p endptr is not
  *   @p NULL, the address of the byte after the integer, without changing
  *   @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_PARSE_INTEGER_01,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_03, LLRQ_LIBC_STRTOL_PARSE_INTEGER_04,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_05, LLRQ_LIBC_STRTOL_PARSE_INTEGER_06,
@@ -281,7 +294,8 @@ static bool has_hex_prefix(const char *s)
  *   bytes, @p parse_integer() shall return 0, set @p{*negative} and
  *   @p{*overflow} to @p false, and store @p nptr at @p{*endptr} if @p endptr is
  *   not @p NULL, without changing @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_STDLIB_011,
+ *     SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_PARSE_INTEGER_01,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_03, LLRQ_LIBC_STRTOL_PARSE_INTEGER_10,
  *     LLRQ_LIBC_STRTOL_PARSE_INTEGER_13, LLRQ_LIBC_STRTOL_PARSE_INTEGER_14,
@@ -545,18 +559,20 @@ static uint64_t parse_integer(const char *nptr, char **endptr, int base,
  *   integer, @p magnitude with the sign that @p negative gives, is from
  *   @p{-max - 1} to @p max, @p to_signed() shall return it, without changing
  *   @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_010}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_TO_SIGNED_02, LLRQ_LIBC_STRTOL_TO_SIGNED_03,
  *     LLRQ_LIBC_STRTOL_TO_SIGNED_05}
  * - @hlrid{HLRQ_LIBC_STRTOL_TO_SIGNED_02}: If @p negative is @p true, and
  *   @p overflow is @p true or @p magnitude is greater than @p{max + 1},
  *   @p to_signed() shall return @p{-max - 1} and set @p errno to @p{ERANGE}.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_ERRNO_003}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_INTTYPES_003,
+ *     SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_TO_SIGNED_01}
  * - @hlrid{HLRQ_LIBC_STRTOL_TO_SIGNED_03}: If @p negative is @p false, and
  *   @p overflow is @p true or @p magnitude is greater than @p max,
  *   @p to_signed() shall return @p max and set @p errno to @p{ERANGE}.
- *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_ERRNO_003}
+ *   @traced_from{SRQ_LIBC_STDLIB_010, SRQ_LIBC_INTTYPES_003,
+ *     SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_TO_SIGNED_04}
  *
  * @llr
@@ -673,18 +689,19 @@ static int64_t to_signed(uint64_t magnitude, bool negative, bool overflow,
  * - @hlrid{HLRQ_LIBC_STRTOL_TO_UNSIGNED_01}: If @p overflow is @p false,
  *   @p magnitude is less than or equal to @p max and @p negative is @p false,
  *   @p to_unsigned() shall return @p magnitude, without changing @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_011, SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_TO_UNSIGNED_03}
  * - @hlrid{HLRQ_LIBC_STRTOL_TO_UNSIGNED_02}: If @p overflow is @p false,
  *   @p magnitude is less than or equal to @p max and @p negative is @p true,
  *   @p to_unsigned() shall return @p{max + 1} minus @p magnitude, modulo
  *   @p{max + 1}, without changing @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_011}
+ *   @traced_from{SRQ_LIBC_STDLIB_011, SRQ_LIBC_INTTYPES_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_TO_UNSIGNED_02}
  * - @hlrid{HLRQ_LIBC_STRTOL_TO_UNSIGNED_03}: If @p overflow is @p true or
  *   @p magnitude is greater than @p max, @p to_unsigned() shall return @p max
  *   and set @p errno to @p{ERANGE}.
- *   @traced_from{SRQ_LIBC_STDLIB_011, SRQ_LIBC_ERRNO_003}
+ *   @traced_from{SRQ_LIBC_STDLIB_011, SRQ_LIBC_INTTYPES_003,
+ *     SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOL_TO_UNSIGNED_01}
  *
  * @llr
@@ -1154,4 +1171,216 @@ unsigned long long strtoull(const char *str, char **endptr, int base)
 
     return (unsigned long long) to_unsigned(magnitude, negative, overflow,
                                             (uint64_t) ULLONG_MAX);
+}
+
+/**
+ * @funcname strtoimax
+ *
+ * @description
+ * Converts the integer of a base at the start of a string, after its white
+ * space, to a intmax_t, and gives the end of the integer (C standard); an
+ * integer out of the range of the type gives INTMAX_MIN or INTMAX_MAX, with
+ * errno set to ERANGE, and a base that is not supported gives 0, with errno set
+ * to EINVAL.
+ *
+ * @params
+ * @table
+ * @row{nptr, const char *, [in] The string.}
+ * @row{endptr, char **, [out] Where the address of the byte after the integer,
+ *   or nptr if there is none, is stored, or NULL.}
+ * @row{base, int, [in] The base: 0 or 2 to 36.}
+ * @endtable
+ *
+ * @return The value of the integer, INTMAX_MIN or INTMAX_MAX if it is out of
+ * range, or 0.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{negative, bool, Whether the integer has the sign '-'}
+ * @row{overflow, bool, Whether its absolute value is greater than UINT64_MAX}
+ * @row{magnitude, uint64_t, Its absolute value}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOIMAX_01}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds, after its leading white-space bytes, an integer of that base
+ *   (an optional @p{'+'} or @p{'-'}, then, for base 16, an optional @p{0x} or
+ *   @p{0X} before a hexadecimal digit, then the digits and letters whose values
+ *   are less than the base; for base 0, the base is 16 after @p{0x} or @p{0X}
+ *   before a hexadecimal digit, 8 after another leading @p{'0'} and 10 if not)
+ *   from @p{INTMAX_MIN} to @p{INTMAX_MAX}, @p strtoimax() shall return its
+ *   value and store at @p{*endptr}, if @p endptr is not @p NULL, the address of
+ *   the byte after the integer, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOIMAX_02}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds, after its leading white-space bytes, an integer of that base
+ *   greater than @p{INTMAX_MAX}, @p strtoimax() shall return @p{INTMAX_MAX},
+ *   set @p errno to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not
+ *   @p NULL, the address of the byte after the integer.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOIMAX_03}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds, after its leading white-space bytes, an integer of that base
+ *   less than @p{INTMAX_MIN}, @p strtoimax() shall return @p{INTMAX_MIN}, set
+ *   @p errno to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not
+ *   @p NULL, the address of the byte after the integer.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOIMAX_04}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds no integer of that base after its leading white-space bytes,
+ *   @p strtoimax() shall return 0 and store @p nptr at @p{*endptr} if @p endptr
+ *   is not @p NULL, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOIMAX_05}: If @p base is less than 0, equal to
+ *   1 or greater than 36, @p strtoimax() shall return 0, set @p errno to
+ *   @p{EINVAL}, and store @p nptr at @p{*endptr} if @p endptr is not @p NULL.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_STRTOL_STRTOIMAX_01}: @p strtoimax() shall call
+ *   @p parse_integer() once with @p nptr, @p endptr, @p base and the addresses
+ *   of @p negative and @p overflow, then @p to_signed() once with the result of
+ *   @p parse_integer(), @p negative, @p overflow and @p{INTMAX_MAX}, and return
+ *   the result of @p to_signed() converted to @p{intmax_t}.
+ *   @traced_from{HLRQ_LIBC_STRTOL_STRTOIMAX_01, HLRQ_LIBC_STRTOL_STRTOIMAX_02,
+ *     HLRQ_LIBC_STRTOL_STRTOIMAX_03, HLRQ_LIBC_STRTOL_STRTOIMAX_04,
+ *     HLRQ_LIBC_STRTOL_STRTOIMAX_05}
+ *
+ * @design
+ * 1. Set @p negative to @p false. @llrref{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ * 2. Set @p overflow to @p false. @llrref{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ * 3. Call @p parse_integer() with the arguments @p nptr, @p endptr, @p base,
+ *    @p{&negative} and @p{&overflow}, and store the result in @p magnitude.
+ *    @llrref{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ * 4. Call @p to_signed() with the arguments @p magnitude, @p negative,
+ *    @p overflow and @p{(uint64_t)INTMAX_MAX}, and return its result, as
+ *    @p{intmax_t}. @llrref{LLRQ_LIBC_STRTOL_STRTOIMAX_01}
+ *
+ * @calls
+ * - parse_integer()
+ * - to_signed()
+ */
+intmax_t strtoimax(const char *nptr, char **endptr, int base)
+{
+    bool negative = false;
+    bool overflow = false;
+    uint64_t magnitude = parse_integer(nptr, endptr, base, &negative,
+                                       &overflow);
+
+    return (intmax_t) to_signed(magnitude, negative, overflow,
+                                (uint64_t) INTMAX_MAX);
+}
+
+/**
+ * @funcname strtoumax
+ *
+ * @description
+ * Converts the integer of a base at the start of a string, after its white
+ * space, to an uintmax_t, and gives the end of the integer (C standard); a
+ * negative integer is negated in the type, an absolute value out of its range
+ * gives UINTMAX_MAX, with errno set to ERANGE, and a base that is not supported
+ * gives 0, with errno set to EINVAL.
+ *
+ * @params
+ * @table
+ * @row{nptr, const char *, [in] The string.}
+ * @row{endptr, char **, [out] Where the address of the byte after the integer,
+ *   or nptr if there is none, is stored, or NULL.}
+ * @row{base, int, [in] The base: 0 or 2 to 36.}
+ * @endtable
+ *
+ * @return The value of the integer in the type, UINTMAX_MAX if it is out of
+ * range, or 0.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{negative, bool, Whether the integer has the sign '-'}
+ * @row{overflow, bool, Whether its absolute value is greater than UINT64_MAX}
+ * @row{magnitude, uint64_t, Its absolute value}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOUMAX_01}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds, after its leading white-space bytes, an integer of that base
+ *   (an optional @p{'+'} or @p{'-'}, then, for base 16, an optional @p{0x} or
+ *   @p{0X} before a hexadecimal digit, then the digits and letters whose values
+ *   are less than the base; for base 0, the base is 16 after @p{0x} or @p{0X}
+ *   before a hexadecimal digit, 8 after another leading @p{'0'} and 10 if not)
+ *   without the sign @p{'-'}, whose value is less than or equal to
+ *   @p{UINTMAX_MAX}, @p strtoumax() shall return its value and store at
+ *   @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after the
+ *   integer, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOUMAX_02}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds, after its leading white-space bytes, an integer of that base
+ *   with the sign @p{'-'}, whose absolute value is less than or equal to
+ *   @p{UINTMAX_MAX}, @p strtoumax() shall return @p{UINTMAX_MAX} plus 1 minus
+ *   that absolute value, modulo @p{UINTMAX_MAX} plus 1, and store at
+ *   @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after the
+ *   integer, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOUMAX_03}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds, after its leading white-space bytes, an integer of that base
+ *   whose absolute value is greater than @p{UINTMAX_MAX}, @p strtoumax() shall
+ *   return @p{UINTMAX_MAX}, set @p errno to @p{ERANGE}, and store at
+ *   @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after the
+ *   integer.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOUMAX_04}: If @p base is 0 or from 2 to 36 and
+ *   @p nptr holds no integer of that base after its leading white-space bytes,
+ *   @p strtoumax() shall return 0 and store @p nptr at @p{*endptr} if @p endptr
+ *   is not @p NULL, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ * - @hlrid{HLRQ_LIBC_STRTOL_STRTOUMAX_05}: If @p base is less than 0, equal to
+ *   1 or greater than 36, @p strtoumax() shall return 0, set @p errno to
+ *   @p{EINVAL}, and store @p nptr at @p{*endptr} if @p endptr is not @p NULL.
+ *   @traced_from{SRQ_LIBC_INTTYPES_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_STRTOL_STRTOUMAX_01}: @p strtoumax() shall call
+ *   @p parse_integer() once with @p nptr, @p endptr, @p base and the addresses
+ *   of @p negative and @p overflow, then @p to_unsigned() once with the result
+ *   of @p parse_integer(), @p negative, @p overflow and @p{UINTMAX_MAX}, and
+ *   return the result of @p to_unsigned() converted to @p{uintmax_t}.
+ *   @traced_from{HLRQ_LIBC_STRTOL_STRTOUMAX_01, HLRQ_LIBC_STRTOL_STRTOUMAX_02,
+ *     HLRQ_LIBC_STRTOL_STRTOUMAX_03, HLRQ_LIBC_STRTOL_STRTOUMAX_04,
+ *     HLRQ_LIBC_STRTOL_STRTOUMAX_05}
+ *
+ * @design
+ * 1. Set @p negative to @p false. @llrref{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ * 2. Set @p overflow to @p false. @llrref{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ * 3. Call @p parse_integer() with the arguments @p nptr, @p endptr, @p base,
+ *    @p{&negative} and @p{&overflow}, and store the result in @p magnitude.
+ *    @llrref{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ * 4. Call @p to_unsigned() with the arguments @p magnitude, @p negative,
+ *    @p overflow and @p{(uint64_t)UINTMAX_MAX}, and return its result, as
+ *    @p{uintmax_t}. @llrref{LLRQ_LIBC_STRTOL_STRTOUMAX_01}
+ *
+ * @calls
+ * - parse_integer()
+ * - to_unsigned()
+ */
+uintmax_t strtoumax(const char *nptr, char **endptr, int base)
+{
+    bool negative = false;
+    bool overflow = false;
+    uint64_t magnitude = parse_integer(nptr, endptr, base, &negative,
+                                       &overflow);
+
+    return (uintmax_t) to_unsigned(magnitude, negative, overflow,
+                                   (uint64_t) UINTMAX_MAX);
 }

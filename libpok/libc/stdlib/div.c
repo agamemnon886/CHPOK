@@ -23,20 +23,23 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: imaxdiv() is added.
  */
 
 /*
- * div(), ldiv() and lldiv() of libpok's C library: the quotient and the
- * remainder of the division of two signed integers.
+ * div(), ldiv(), lldiv() and imaxdiv() of libpok's C library: the
+ * quotient and the remainder of the division of two signed integers.
  */
 
 /**
  * @file
- * div(), ldiv() and lldiv() of libpok.
+ * div(), ldiv(), lldiv() and imaxdiv() of libpok.
  */
 
 #include <stdlib.h>
 #include <limits.h>
+#include <inttypes.h>
 
 /**
  * @funcname div
@@ -300,6 +303,97 @@ lldiv_t lldiv(long long numer, long long denom)
         result.rem = numer;
     } else if ((numer == LLONG_MIN) && (denom == -1)) {
         result.quot = LLONG_MIN;
+        result.rem = 0;
+    } else {
+        result.quot = numer / denom;
+        result.rem = numer % denom;
+    }
+    return result;
+}
+
+/**
+ * @funcname imaxdiv
+ *
+ * @description
+ * Divides two integers of type intmax_t: the quotient, truncated toward zero,
+ * and the remainder, which has the sign of numer (C standard). Where the
+ * standard leaves the result undefined it is defined: for denom 0 the quotient
+ * 0 and the remainder numer, for INTMAX_MIN / -1 the quotient INTMAX_MIN and
+ * the remainder 0 (x86_64 would raise an exception, arm64 not).
+ *
+ * @params
+ * @table
+ * @row{numer, intmax_t, [in] The numerator.}
+ * @row{denom, intmax_t, [in] The denominator.}
+ * @endtable
+ *
+ * @return The quotient (quot) and the remainder (rem).
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{result, imaxdiv_t, The value to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_DIV_IMAXDIV_01}: If @p denom is not 0, and @p numer is not
+ *   @p{INTMAX_MIN} or @p denom is not -1, @p imaxdiv() shall return the
+ *   quotient of @p numer by @p denom, truncated toward zero, in @p quot and the
+ *   remainder, @p numer minus the quotient times @p denom, in @p rem.
+ *   @traced_from{SRQ_LIBC_INTTYPES_002}
+ *   @traces_to{LLRQ_LIBC_DIV_IMAXDIV_03}
+ * - @hlrid{HLRQ_LIBC_DIV_IMAXDIV_02}: If @p denom is 0, @p imaxdiv() shall
+ *   return 0 in @p quot and @p numer in @p rem.
+ *   @traced_from{SRQ_LIBC_INTTYPES_002}
+ *   @traces_to{LLRQ_LIBC_DIV_IMAXDIV_01}
+ * - @hlrid{HLRQ_LIBC_DIV_IMAXDIV_03}: If @p numer is @p{INTMAX_MIN} and
+ *   @p denom is -1, whose quotient is not representable, @p imaxdiv() shall
+ *   return @p{INTMAX_MIN} in @p quot and 0 in @p rem.
+ *   @traced_from{SRQ_LIBC_INTTYPES_002}
+ *   @traces_to{LLRQ_LIBC_DIV_IMAXDIV_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_DIV_IMAXDIV_01}: If @p denom is 0, @p imaxdiv() shall
+ *   return a @p{imaxdiv_t} whose @p quot is 0 and whose @p rem is @p numer.
+ *   @traced_from{HLRQ_LIBC_DIV_IMAXDIV_02}
+ * - @llrid{LLRQ_LIBC_DIV_IMAXDIV_02}: If @p denom is -1 and @p numer is
+ *   @p{INTMAX_MIN}, @p imaxdiv() shall return a @p{imaxdiv_t} whose @p quot is
+ *   @p{INTMAX_MIN} and whose @p rem is 0.
+ *   @traced_from{HLRQ_LIBC_DIV_IMAXDIV_03}
+ * - @llrid{LLRQ_LIBC_DIV_IMAXDIV_03}: If @p denom is not 0, and @p numer is not
+ *   @p{INTMAX_MIN} or @p denom is not -1, @p imaxdiv() shall return a
+ *   @p{imaxdiv_t} whose @p quot is @p{numer / denom} and whose @p rem is
+ *   @p{numer % denom}.
+ *   @traced_from{HLRQ_LIBC_DIV_IMAXDIV_01}
+ *
+ * @design
+ * 1. If @p denom is equal to @p 0: @llrref{LLRQ_LIBC_DIV_IMAXDIV_01}
+ *    1. Set @p result.quot to @p 0.
+ *    2. Set @p result.rem to @p numer.
+ * 2. Otherwise, if @p numer is equal to @p{INTMAX_MIN} and @p denom is equal to
+ *    @p{-1}: @llrref{LLRQ_LIBC_DIV_IMAXDIV_02}
+ *    1. Set @p result.quot to @p{INTMAX_MIN}.
+ *    2. Set @p result.rem to @p 0.
+ * 3. Otherwise: @llrref{LLRQ_LIBC_DIV_IMAXDIV_03}
+ *    1. Set @p result.quot to @p{numer / denom}.
+ *    2. Set @p result.rem to @p{numer % denom}.
+ * 4. Return @p result. @llrref{LLRQ_LIBC_DIV_IMAXDIV_01},
+ *    @llrref{LLRQ_LIBC_DIV_IMAXDIV_02}, @llrref{LLRQ_LIBC_DIV_IMAXDIV_03}
+ *
+ * @calls
+ * None.
+ */
+imaxdiv_t imaxdiv(intmax_t numer, intmax_t denom)
+{
+    imaxdiv_t result;
+
+    if (denom == 0) {
+        result.quot = 0;
+        result.rem = numer;
+    } else if ((numer == INTMAX_MIN) && (denom == -1)) {
+        result.quot = INTMAX_MIN;
         result.rem = 0;
     } else {
         result.quot = numer / denom;

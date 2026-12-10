@@ -50,7 +50,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ABS_IMAXABS_01
+        HLRQ_LIBC_ABS_IMAXABS_02
+        HLRQ_LIBC_ABS_IMAXABS_03</para>
     </formalpara>
   </section>
 
@@ -71,7 +73,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_DIV_IMAXDIV_01
+        HLRQ_LIBC_DIV_IMAXDIV_02
+        HLRQ_LIBC_DIV_IMAXDIV_03</para>
     </formalpara>
   </section>
 
@@ -96,7 +100,31 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STRTOL_DIGIT_VALUE_01
+        HLRQ_LIBC_STRTOL_DIGIT_VALUE_02
+        HLRQ_LIBC_STRTOL_DIGIT_VALUE_03
+        HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_01
+        HLRQ_LIBC_STRTOL_HAS_HEX_PREFIX_02
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_01
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_02
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_03
+        HLRQ_LIBC_STRTOL_PARSE_INTEGER_04
+        HLRQ_LIBC_STRTOL_TO_SIGNED_01
+        HLRQ_LIBC_STRTOL_TO_SIGNED_02
+        HLRQ_LIBC_STRTOL_TO_SIGNED_03
+        HLRQ_LIBC_STRTOL_TO_UNSIGNED_01
+        HLRQ_LIBC_STRTOL_TO_UNSIGNED_02
+        HLRQ_LIBC_STRTOL_TO_UNSIGNED_03
+        HLRQ_LIBC_STRTOL_STRTOIMAX_01
+        HLRQ_LIBC_STRTOL_STRTOIMAX_02
+        HLRQ_LIBC_STRTOL_STRTOIMAX_03
+        HLRQ_LIBC_STRTOL_STRTOIMAX_04
+        HLRQ_LIBC_STRTOL_STRTOIMAX_05
+        HLRQ_LIBC_STRTOL_STRTOUMAX_01
+        HLRQ_LIBC_STRTOL_STRTOUMAX_02
+        HLRQ_LIBC_STRTOL_STRTOUMAX_03
+        HLRQ_LIBC_STRTOL_STRTOUMAX_04
+        HLRQ_LIBC_STRTOL_STRTOUMAX_05</para>
     </formalpara>
   </section>
 

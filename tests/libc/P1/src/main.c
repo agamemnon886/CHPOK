@@ -39,7 +39,7 @@
  * <stdlib.h> (abs(), div(), atoi(), strtol(), bsearch(), qsort(), rand() and
  * their variants), named after their HLRs; checks of the allocation of
  * memory (malloc() and the like, strdup(), strndup()), with an error handler
- * that checks the application error of a bad free().
+ * that checks the application error of a bad free(); checks of <inttypes.h>.
  */
 
 /*
@@ -67,6 +67,7 @@
  */
 #include <time.h>
 #include <stdint.h>
+#include <inttypes.h>
 #include <stddef.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
@@ -940,6 +941,84 @@ static void test_malloc(void)
     errno = saved_errno;
 }
 
+/*
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation (this function): it checks
+ * how strtoimax() and strtoumax() set errno, setting errno before a call and
+ * testing it after only where a check needs it.
+ */
+
+/* The functions and the macros of <inttypes.h>, named after their HLRs. */
+static void test_inttypes(void)
+{
+    int saved_errno = errno;
+    char buf[64];
+    char *end = NULL;
+    const char *s = " -0x7fffffffffffffff!";
+    imaxdiv_t d;
+
+    check_true("HLRQ_LIBC_ABS_IMAXABS_02: imaxabs() of a negative value",
+               imaxabs(-7) == 7);
+    check_true("HLRQ_LIBC_ABS_IMAXABS_03: imaxabs() of INTMAX_MIN",
+               imaxabs(INTMAX_MIN) == INTMAX_MIN);
+    d = imaxdiv(-7, 2);
+    check_true("HLRQ_LIBC_DIV_IMAXDIV_01: imaxdiv(-7, 2)",
+               (d.quot == -3) && (d.rem == -1));
+    d = imaxdiv(5, 0);
+    check_true("HLRQ_LIBC_DIV_IMAXDIV_02: imaxdiv() by 0",
+               (d.quot == 0) && (d.rem == 5));
+    d = imaxdiv(INTMAX_MIN, -1);
+    check_true("HLRQ_LIBC_DIV_IMAXDIV_03: imaxdiv(INTMAX_MIN, -1)",
+               (d.quot == INTMAX_MIN) && (d.rem == 0));
+
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOL_STRTOIMAX_01: strtoimax()",
+               strtoimax(s, &end, 0) == -INTMAX_MAX);
+    check_true("HLRQ_LIBC_STRTOL_STRTOIMAX_01: strtoimax() end",
+               end == &s[20]);
+    check_true("HLRQ_LIBC_STRTOL_STRTOIMAX_02: strtoimax() above",
+               strtoimax("9223372036854775808", NULL, 10) == INTMAX_MAX);
+    check_int("HLRQ_LIBC_STRTOL_STRTOIMAX_02: strtoimax() sets ERANGE",
+              errno, ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOL_STRTOUMAX_02: strtoumax() of -1",
+               strtoumax("-1", NULL, 10) == UINTMAX_MAX);
+    check_true("HLRQ_LIBC_STRTOL_STRTOUMAX_03: strtoumax() above",
+               strtoumax("0x10000000000000000", NULL, 16) == UINTMAX_MAX);
+    check_int("HLRQ_LIBC_STRTOL_STRTOUMAX_03: strtoumax() sets ERANGE",
+              errno, ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOL_STRTOUMAX_05: strtoumax() of base 40",
+               strtoumax("1", NULL, 40) == 0U);
+    check_int("HLRQ_LIBC_STRTOL_STRTOUMAX_05: strtoumax() sets EINVAL",
+              errno, EINVAL);
+
+    check_true("<inttypes.h>: PRId8, PRIu16, PRIx32, PRId64, PRIXMAX",
+               same(PRId8, "d") && same(PRIu16, "u") && same(PRIx32, "x") &&
+               same(PRId64, "ld") && same(PRIXMAX, "lX"));
+    check_true("<inttypes.h>: SCNd8, SCNu16, SCNx32, SCNi64, SCNoPTR",
+               same(SCNd8, "hhd") && same(SCNu16, "hu") && same(SCNx32, "x")
+               && same(SCNi64, "li") && same(SCNoPTR, "lo"));
+    (void) snprintf(buf, sizeof(buf), "%" PRId8 " %" PRIi16 " %" PRIu32
+                    " %" PRIx64, (int8_t) -8, (int16_t) -16,
+                    (uint32_t) 32U, (uint64_t) 0xabcdef0123ULL);
+    check_str("<inttypes.h>: snprintf() with the exact-width macros", buf,
+              "-8 -16 32 abcdef0123");
+    (void) snprintf(buf, sizeof(buf), "%" PRIdLEAST8 " %" PRIuLEAST64
+                    " %" PRIdFAST16 " %" PRIxFAST32 " %" PRIuFAST64,
+                    (int_least8_t) -1, (uint_least64_t) 64U,
+                    (int_fast16_t) -2, (uint_fast32_t) 255U,
+                    (uint_fast64_t) 7U);
+    check_str("<inttypes.h>: snprintf() with the least and fast macros", buf,
+              "-1 64 -2 ff 7");
+    (void) snprintf(buf, sizeof(buf), "%" PRIdMAX " %" PRIuMAX " %" PRIxPTR,
+                    INTMAX_MIN, UINTMAX_MAX, (uintptr_t) 0x1000U);
+    check_str("<inttypes.h>: snprintf() with the max and pointer macros", buf,
+              "-9223372036854775808 18446744073709551615 1000");
+
+    /* The process ERRNO checks the errno of the main process. */
+    errno = saved_errno;
+}
+
 static void test_printf(void)
 {
     char buf[64];
@@ -1394,6 +1473,7 @@ void main(void)
     test_string_hlr();
     test_stdlib();
     test_malloc();
+    test_inttypes();
     test_printf();
     test_ctype();
     test_time();

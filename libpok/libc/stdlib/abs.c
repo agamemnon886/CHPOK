@@ -23,20 +23,23 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-10: imaxabs() is added.
  */
 
 /*
- * abs(), labs() and llabs() of libpok's C library: the absolute
- * values of the signed integers.
+ * abs(), labs(), llabs() and imaxabs() of libpok's C library: the
+ * absolute values of the signed integers.
  */
 
 /**
  * @file
- * abs(), labs() and llabs() of libpok.
+ * abs(), labs(), llabs() and imaxabs() of libpok.
  */
 
 #include <stdlib.h>
 #include <limits.h>
+#include <inttypes.h>
 
 /**
  * @funcname abs
@@ -229,6 +232,71 @@ long long llabs(long long i)
 
     if ((i < 0) && (i != LLONG_MIN)) {
         result = -i;
+    }
+    return result;
+}
+
+/**
+ * @funcname imaxabs
+ *
+ * @description
+ * Gives the absolute value of an intmax_t (C standard); the absolute value of
+ * INTMAX_MIN, which is not representable, is INTMAX_MIN itself.
+ *
+ * @params
+ * @table
+ * @row{j, intmax_t, [in] The integer.}
+ * @endtable
+ *
+ * @return The absolute value of j, or INTMAX_MIN if j is INTMAX_MIN.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{result, intmax_t, The value to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_ABS_IMAXABS_01}: If @p j is greater than or equal to 0,
+ *   @p imaxabs() shall return @p j.
+ *   @traced_from{SRQ_LIBC_INTTYPES_001}
+ *   @traces_to{LLRQ_LIBC_ABS_IMAXABS_02}
+ * - @hlrid{HLRQ_LIBC_ABS_IMAXABS_02}: If @p j is less than 0 and greater than
+ *   @p{INTMAX_MIN}, @p imaxabs() shall return @p{-j}.
+ *   @traced_from{SRQ_LIBC_INTTYPES_001}
+ *   @traces_to{LLRQ_LIBC_ABS_IMAXABS_01}
+ * - @hlrid{HLRQ_LIBC_ABS_IMAXABS_03}: If @p j is @p{INTMAX_MIN}, whose absolute
+ *   value is not representable, @p imaxabs() shall return @p{INTMAX_MIN}.
+ *   @traced_from{SRQ_LIBC_INTTYPES_001}
+ *   @traces_to{LLRQ_LIBC_ABS_IMAXABS_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_ABS_IMAXABS_01}: If @p j is less than 0 and is not equal
+ *   to @p{INTMAX_MIN}, @p imaxabs() shall return @p{-j}.
+ *   @traced_from{HLRQ_LIBC_ABS_IMAXABS_02}
+ * - @llrid{LLRQ_LIBC_ABS_IMAXABS_02}: If @p j is greater than or equal to 0, or
+ *   is equal to @p{INTMAX_MIN}, @p imaxabs() shall return @p j.
+ *   @traced_from{HLRQ_LIBC_ABS_IMAXABS_01, HLRQ_LIBC_ABS_IMAXABS_03}
+ *
+ * @design
+ * 1. Set @p result to @p j. @llrref{LLRQ_LIBC_ABS_IMAXABS_02}
+ * 2. If @p j is less than @p 0 and @p j is not equal to @p{INTMAX_MIN}:
+ *    @llrref{LLRQ_LIBC_ABS_IMAXABS_01}
+ *    1. Set @p result to @p{-j}.
+ * 3. Return @p result. @llrref{LLRQ_LIBC_ABS_IMAXABS_01},
+ *    @llrref{LLRQ_LIBC_ABS_IMAXABS_02}
+ *
+ * @calls
+ * None.
+ */
+intmax_t imaxabs(intmax_t j)
+{
+    intmax_t result = j;
+
+    if ((j < 0) && (j != INTMAX_MIN)) {
+        result = -j;
     }
     return result;
 }
