@@ -23,13 +23,18 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: DECIMAL_INTEGER_DIGITS,
+ * __libc_decimal_assign() and __libc_decimal_round() are added for the
+ * floating conversions of printf().
  */
 
 /*
  * The decimal numbers of libpok's C library, for the exact conversion between
  * decimal digits and the floating types, by shifting a decimal number by
- * powers of 2, and the types with which strtod(), strtof() and strtold() read
- * a number and make a floating value.
+ * powers of 2 (strtod() and the like, printf() and the like), and the types
+ * with which strtod(), strtof() and strtold() read a number and make a
+ * floating value.
  *
  * MISRA C:2025 Rule 5.10 deviation (this header): the functions of the
  * conversion are called from several files of the C library, so they have
@@ -102,6 +107,16 @@
  * exponent and the position of the point add up without overflow.
  */
 #define STRTOD_EXPONENT_LIMIT INT64_C(1000000000000000)
+
+/**
+ * @macroname DECIMAL_INTEGER_DIGITS
+ *
+ * @description
+ * The number of decimal digits of the greatest 128-bit integer: 39; the
+ * significand of a floating value, which @p{__libc_decimal_assign()} makes a
+ * decimal number of, has at most 113 bits.
+ */
+#define DECIMAL_INTEGER_DIGITS 39U
 
 /**
  * @macroname FLOAT_BYTES
@@ -234,6 +249,8 @@ void __libc_decimal_trim(decimal_t *a);
 void __libc_decimal_shift(decimal_t *a, int32_t k);
 void __libc_decimal_rounded_integer(const decimal_t *a, uint64_t *hi,
                                     uint64_t *lo);
+void __libc_decimal_assign(decimal_t *a, uint64_t hi, uint64_t lo);
+void __libc_decimal_round(decimal_t *a, int64_t nd);
 /** @endprototypes */
 
 #endif /* LIBJET_DECIMAL_H */

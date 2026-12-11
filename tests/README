@@ -67,8 +67,12 @@ libc    One partition, with an error handler. Checks libpok's C library: every
         imaxdiv(), strtoimax(), strtoumax(), and the PRI and SCN macros,
         checked with snprintf()), strtod(), strtof(), strtold() (correct
         rounding, overflow, underflow, infinities, NaNs, hexadecimal numbers,
-        and ENOMEM without a heap) and atof(), snprintf formats and
-        truncation, the ctype functions for every argument from -1 to 255 and
+        and ENOMEM without a heap) and atof(), the functions of formatted
+        output (every conversion, flag, length modifier, numbered arguments,
+        exact and correctly rounded floating digits for double and the long
+        double of each target, %lc and %ls in the C locale, EINVAL,
+        EOVERFLOW, EILSEQ, and ENOMEM without a heap; snprintf() truncation,
+        sprintf()), the ctype functions for every argument from -1 to 255 and
         for arguments outside that range, gmtime/asctime, and every strftime
         conversion, including ISO 8601 weeks at year boundaries; errno (0 at
         the start, one per process: a second process, ERRNO, runs in NORMAL

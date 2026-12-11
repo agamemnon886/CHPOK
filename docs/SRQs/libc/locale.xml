@@ -124,4 +124,31 @@
         function.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_LIBC_LOCALE_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LOCALE_005</phrase></title>
+    <para>In the C locale, the wide-character code of each of the 256
+      single-byte characters shall be the value of its byte as an
+      <literal>unsigned char</literal>, and no other wide-character code shall
+      be the code of a character.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the wide-character codes of the characters
+        outside the portable character set to the implementation; the values of
+        the bytes themselves keep every byte.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FORMAT_PUT_CHAR_01
+        HLRQ_LIBC_FORMAT_PUT_CHAR_02
+        HLRQ_LIBC_FORMAT_PUT_WIDE_01
+        HLRQ_LIBC_FORMAT_PUT_WIDE_02
+        HLRQ_LIBC_FORMAT_PUT_WIDE_03
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_04</para>
+    </formalpara>
+  </section>
 </chapter>

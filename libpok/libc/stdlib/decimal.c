@@ -23,13 +23,17 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: __libc_decimal_assign() and
+ * __libc_decimal_round() are added for the floating conversions of printf(),
+ * which also use the shifts.
  */
 
 /*
  * The decimal numbers of libpok's C library: the exact multiplication and
- * division of a decimal number by powers of 2, and its rounding to an integer,
- * with which strtod(), strtof() and strtold() convert decimal digits to a
- * floating type.
+ * division of a decimal number by powers of 2, and its rounding, with which
+ * strtod(), strtof() and strtold() convert decimal digits to a floating type,
+ * and printf() and the like a floating value to decimal digits.
  */
 
 /**
@@ -70,12 +74,12 @@
  *   digits of @p a is not 0, @p{__libc_decimal_trim()} shall set @p{a->nd} to
  *   the number of its digits up to the last one that is not 0, leaving
  *   @p{a->dp} as it is.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_TRIM_01}
  * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_TRIM_02}: If @p a has no digit, or
  *   all its digits are 0, @p{__libc_decimal_trim()} shall set @p{a->nd} and
  *   @p{a->dp} to 0.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_TRIM_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_TRIM_02}
  *
@@ -142,7 +146,7 @@ void __libc_decimal_trim(decimal_t *a)
  *   to @p{DECIMAL_SHIFT_MAX} and the quotient of @p a by 2 to the power @p k
  *   has at most @p{a->size} significant digits, @p right_shift() shall set @p a
  *   to that quotient, leaving @p{a->trunc} as it is.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_01,
  *     LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_02, LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_03,
  *     LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_04, LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_05,
@@ -152,7 +156,7 @@ void __libc_decimal_trim(decimal_t *a)
  *   significant digits, @p right_shift() shall set @p a to its first
  *   @p{a->size} significant digits, and set @p{a->trunc} to @p true if one of
  *   the others is not 0, leaving it as it is if not.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_01,
  *     LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_02, LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_03,
  *     LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_04, LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_05,
@@ -181,8 +185,8 @@ void __libc_decimal_trim(decimal_t *a)
  *     HLRQ_LIBC_DECIMAL_RIGHT_SHIFT_02}
  * - @llrid{LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_05}: When all the digits are read,
  *   @p right_shift() shall take @p{n >> k} as the next digit, keep only the
- *   bits of @p n below bit @p k, and set @p n to @p{n * 10U}, while @p n is not
- *   0.
+ *   bits of @p n below bit @p k, and set @p n to @p{n * 10U}, while @p n is
+ *   not 0.
  *   @traced_from{HLRQ_LIBC_DECIMAL_RIGHT_SHIFT_01,
  *     HLRQ_LIBC_DECIMAL_RIGHT_SHIFT_02}
  * - @llrid{LLRQ_LIBC_DECIMAL_RIGHT_SHIFT_06}: If fewer than @p{a->size} digits
@@ -319,7 +323,7 @@ static void right_shift(decimal_t *a, uint32_t k)
  *   most @p{a->size}, @p move_to_front() shall make the digits from
  *   @p{a->d[start]} to @p{a->d[end - 1U]}, without the zeros at their end, the
  *   digits of @p a, leaving @p{a->trunc} as it is.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_01,
  *     LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_02, LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_04,
  *     LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_05}
@@ -328,7 +332,7 @@ static void right_shift(decimal_t *a, uint32_t k)
  *   @p{a->size} of those digits, without the zeros at their end, the digits of
  *   @p a, and set @p{a->trunc} to @p true if one of the others is not 0,
  *   leaving it as it is if not.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_01,
  *     LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_02, LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_03,
  *     LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_04, LLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_05}
@@ -430,7 +434,7 @@ static void move_to_front(decimal_t *a, size_t start, size_t end)
  *   to @p{DECIMAL_SHIFT_MAX} and the product of @p a by 2 to the power @p k has
  *   at most @p{a->size} significant digits, @p left_shift() shall set @p a to
  *   that product, leaving @p{a->trunc} as it is.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_LEFT_SHIFT_01,
  *     LLRQ_LIBC_DECIMAL_LEFT_SHIFT_02, LLRQ_LIBC_DECIMAL_LEFT_SHIFT_03,
  *     LLRQ_LIBC_DECIMAL_LEFT_SHIFT_04}
@@ -439,7 +443,7 @@ static void move_to_front(decimal_t *a, size_t start, size_t end)
  *   significant digits, @p left_shift() shall set @p a to its first @p{a->size}
  *   significant digits, and set @p{a->trunc} to @p true if one of the others is
  *   not 0, leaving it as it is if not.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_LEFT_SHIFT_01,
  *     LLRQ_LIBC_DECIMAL_LEFT_SHIFT_02, LLRQ_LIBC_DECIMAL_LEFT_SHIFT_03,
  *     LLRQ_LIBC_DECIMAL_LEFT_SHIFT_04}
@@ -553,14 +557,14 @@ static void left_shift(decimal_t *a, uint32_t k)
  * @hlr
  * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_01}: If @p a is 0,
  *   @p{__libc_decimal_shift()} shall leave it as it is.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_01}
  * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_02}: If @p a is not 0 and
  *   @p k is greater than 0, @p{__libc_decimal_shift()} shall set @p a to the
  *   first @p{a->size} significant digits of its value times 2 to the power
  *   @p k, and set @p{a->trunc} to @p true if one of the digits after them is
  *   not 0, leaving it as it is if not.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_02,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_04}
@@ -569,13 +573,13 @@ static void left_shift(decimal_t *a, uint32_t k)
  *   @p{a->size} significant digits of its value divided by 2 to the power
  *   @p{-k}, and set @p{a->trunc} to @p true if one of the digits after them is
  *   not 0, leaving it as it is if not.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_03,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_05}
  * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_04}: If @p k is 0,
  *   @p{__libc_decimal_shift()} shall leave @p a as it is.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_06}
  *
@@ -785,14 +789,14 @@ static void mul10_add(uint64_t *hi, uint64_t *lo, uint64_t digit)
  *   first @p nd make more than half a unit of the last digit kept, or exactly
  *   half of it with @p{a->trunc} true or with the last digit kept odd,
  *   @p round_up() shall return @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_ROUND_UP_02, LLRQ_LIBC_DECIMAL_ROUND_UP_03,
  *     LLRQ_LIBC_DECIMAL_ROUND_UP_05}
  * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_02}: If @p a has no digit after its first
  *   @p nd, if they make less than half a unit of the last digit kept, or if
  *   they make exactly half of it with @p{a->trunc} false and the last digit
  *   kept even or with @p nd 0, @p round_up() shall return @p false.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_DECIMAL_ROUND_UP_01, LLRQ_LIBC_DECIMAL_ROUND_UP_04,
  *     LLRQ_LIBC_DECIMAL_ROUND_UP_06}
  *
@@ -1000,6 +1004,324 @@ void __libc_decimal_rounded_integer(const decimal_t *a, uint64_t *hi,
         *lo += 1U;
         if (*lo == 0U) {
             *hi += 1U;
+        }
+    }
+}
+
+/**
+ * @funcname div10
+ *
+ * @description
+ * Divides a 128-bit integer, held as four 32-bit parts, by 10.
+ *
+ * @params
+ * @table
+ * @row{limbs, uint32_t *, [in,out] The integer, its most significant 32 bits
+ *   first; then the quotient.}
+ * @endtable
+ *
+ * @return The remainder, 0 to 9.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{rest, uint64_t, The remainder so far}
+ * @row{part, uint64_t, The remainder and the next part}
+ * @row{i, uint32_t, The index of a part}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_DECIMAL_DIV10_01}: @p div10() shall replace the integer
+ *   that @p{limbs[0]} to @p{limbs[3]} hold, @p{limbs[0]} its most significant
+ *   32 bits, by its quotient by 10, and return the remainder.
+ *   @traced_from{SRQ_LIBC_STDIO_001}
+ *   @traces_to{LLRQ_LIBC_DECIMAL_DIV10_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_DECIMAL_DIV10_01}: For each @p i from 0 to 3, @p div10()
+ *   shall set @p{limbs[i]} to the quotient by 10 of the remainder so far
+ *   shifted left by 32 bits plus @p{limbs[i]}, and the remainder so far to the
+ *   remainder of that division, starting from 0; it shall return the last
+ *   remainder.
+ *   @traced_from{HLRQ_LIBC_DECIMAL_DIV10_01}
+ *
+ * @design
+ * 1. Set @p rest to @p{0U}. @llrref{LLRQ_LIBC_DECIMAL_DIV10_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p{4U}, repeat (after
+ *    each pass: increment @p i): @llrref{LLRQ_LIBC_DECIMAL_DIV10_01}
+ *    1. Set @p part to @p{(rest << 32) | limbs[i]}.
+ *    2. Set @p{limbs[i]} to @p{(uint32_t)(part / 10U)}.
+ *    3. Set @p rest to @p{part % 10U}.
+ * 3. Return @p{(uint32_t)rest}. @llrref{LLRQ_LIBC_DECIMAL_DIV10_01}
+ *
+ * @calls
+ * None.
+ */
+static uint32_t div10(uint32_t *limbs)
+{
+    uint64_t rest = 0U;
+    uint64_t part;
+    uint32_t i;
+
+    for (i = 0U; i < 4U; i++) {
+        part = (rest << 32) | limbs[i];
+        limbs[i] = (uint32_t) (part / 10U);
+        rest = part % 10U;
+    }
+    return (uint32_t) rest;
+}
+
+/**
+ * @funcname __libc_decimal_assign
+ *
+ * @description
+ * Makes a decimal number of a 128-bit integer: the significand of a floating
+ * value, which @p{__libc_decimal_shift()} then multiplies by its power of 2.
+ *
+ * @params
+ * @table
+ * @row{a, decimal_t *, [out] The decimal number; its digits and their number
+ *   are set.}
+ * @row{hi, uint64_t, [in] Bits 64 to 127 of the integer.}
+ * @row{lo, uint64_t, [in] Bits 0 to 63 of it.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{limbs, uint32_t[4], The integer, then its quotients by 10, the most
+ *   significant 32 bits first}
+ * @row{reversed, uint8_t[DECIMAL_INTEGER_DIGITS], Its digits, the least
+ *   significant first}
+ * @row{n, size_t, The number of digits}
+ * @row{i, size_t, The index of a digit}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}:
+ *   @p{__libc_decimal_assign()} shall set @p a to the decimal number of the
+ *   integer @p{hi * 2^64 + lo}: its digits without the zeros at their end, its
+ *   point after its last digit (@p{a->dp} the number of its digits),
+ *   @p{a->trunc} @p false, and no digit and the point 0 for 0.
+ *   @traced_from{SRQ_LIBC_STDIO_001}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_02,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}:
+ *   @p{__libc_decimal_assign()} shall set @p{limbs[0]} to @p{limbs[3]} to bits
+ *   96 to 127, 64 to 95, 32 to 63 and 0 to 31 of the integer.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_02}: While one of
+ *   @p{limbs[0]} to @p{limbs[3]} is not 0, @p{__libc_decimal_assign()} shall
+ *   call @p div10() once with @p limbs and store its result as the next digit
+ *   of @p reversed.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_03}:
+ *   @p{__libc_decimal_assign()} shall then copy the digits of @p reversed to
+ *   @p{a->d}, the most significant first, set @p{a->nd} and @p{a->dp} to their
+ *   number and @p{a->trunc} to @p false, and call @p{__libc_decimal_trim()}
+ *   once with @p a.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}
+ *
+ * @design
+ * 1. Set @p n to @p{0U}. @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_02}
+ * 2. Set @p{limbs[0]} to @p{(uint32_t)(hi >> 32)}.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}
+ * 3. Set @p{limbs[1]} to @p{(uint32_t)hi}.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}
+ * 4. Set @p{limbs[2]} to @p{(uint32_t)(lo >> 32)}.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}
+ * 5. Set @p{limbs[3]} to @p{(uint32_t)lo}.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01}
+ * 6. While @p{(limbs[0] | limbs[1] | limbs[2] | limbs[3])} is not equal to
+ *    @p{0U}: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_02}
+ *    1. Call @p div10() with the argument @p limbs, and store the result, as
+ *       @p{uint8_t}, in @p{reversed[n]}.
+ *    2. Increment @p n.
+ * 7. Set @p i to @p{0U}; then while @p i is less than @p n, repeat (after each
+ *    pass: increment @p i): @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_03}
+ *    1. Set @p{a->d[i]} to @p{reversed[n - 1U - i]}.
+ * 8. Set @p{a->nd} to @p n. @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_03}
+ * 9. Set @p{a->dp} to @p{(int32_t)n}.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_03}
+ * 10. Set @p{a->trunc} to @p false.
+ *     @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_03}
+ * 11. Call @p{__libc_decimal_trim()} with the argument @p a.
+ *     @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_03}
+ *
+ * @calls
+ * - div10()
+ * - `__libc_decimal_trim()`
+ */
+void __libc_decimal_assign(decimal_t *a, uint64_t hi, uint64_t lo)
+{
+    uint32_t limbs[4];
+    uint8_t reversed[DECIMAL_INTEGER_DIGITS];
+    size_t n = 0U;
+    size_t i;
+
+    limbs[0] = (uint32_t) (hi >> 32);
+    limbs[1] = (uint32_t) hi;
+    limbs[2] = (uint32_t) (lo >> 32);
+    limbs[3] = (uint32_t) lo;
+    while ((limbs[0] | limbs[1] | limbs[2] | limbs[3]) != 0U) {
+        reversed[n] = (uint8_t) div10(limbs);
+        n++;
+    }
+    for (i = 0U; i < n; i++) {
+        a->d[i] = reversed[n - 1U - i];
+    }
+    a->nd = n;
+    a->dp = (int32_t) n;
+    a->trunc = false;
+    __libc_decimal_trim(a);
+}
+
+/**
+ * @funcname __libc_decimal_round
+ *
+ * @description
+ * Rounds a decimal number to its first nd significant digits, to nearest, and
+ * of two equally near to the one whose last digit is even: the rounding of the
+ * conversions @p{%%e}, @p{%%f} and @p{%%g} of printf().
+ *
+ * @params
+ * @table
+ * @row{a, decimal_t *, [in,out] The decimal number.}
+ * @row{nd, int64_t, [in] The number of digits kept, maybe negative or not less
+ *   than @p{a->nd}.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{n, size_t, The number of digits kept}
+ * @row{i, size_t, The number of digits before the one increased}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}: If @p nd is from 0 to
+ *   @p{a->nd} minus 1 and the digits after the first @p nd are more than half a
+ *   unit of the last one kept, or exactly half of it with @p{a->trunc} @p true,
+ *   or exactly half with @p{a->trunc} @p false and the last digit kept odd,
+ *   @p{__libc_decimal_round()} shall set @p a to its first @p nd digits
+ *   increased by one unit of the last: the digits 9 at their end dropped and
+ *   the digit before them incremented, or the single digit 1 with @p{a->dp}
+ *   increased by 1 if all of them are 9 or @p nd is 0.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}: If @p nd is from 0 to
+ *   @p{a->nd} minus 1 and those digits are less than half a unit, or exactly
+ *   half with @p{a->trunc} @p false and the last digit kept even (or no digit
+ *   kept), @p{__libc_decimal_round()} shall set @p a to its first @p nd digits
+ *   without the zeros at their end, 0 if none is left.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}: If @p nd is negative, or
+ *   not less than @p{a->nd}, @p{__libc_decimal_round()} shall leave @p a as it
+ *   is.
+ *   @traced_from{SRQ_LIBC_STDIO_001}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}: If @p nd is greater than
+ *   or equal to 0 and less than @p{a->nd}, @p{__libc_decimal_round()} shall
+ *   call @p round_up() once with @p a and @p nd.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}: If @p round_up() returns
+ *   @p true, @p{__libc_decimal_round()} shall go down from index @p nd while
+ *   the digit before is 9.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}: If @p round_up() returns
+ *   @p true and all the @p nd digits are 9, or @p nd is 0,
+ *   @p{__libc_decimal_round()} shall set @p{a->d[0]} to 1 and @p{a->nd} to 1,
+ *   and increment @p{a->dp}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}: If @p round_up() returns
+ *   @p true and a digit before index @p nd is not 9, @p{__libc_decimal_round()}
+ *   shall increment the last such digit, at index @p i minus 1, and set
+ *   @p{a->nd} to @p i.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}: If @p round_up() returns
+ *   @p false, @p{__libc_decimal_round()} shall set @p{a->nd} to @p nd and call
+ *   @p{__libc_decimal_trim()} once with @p a.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}: If @p nd is less than 0
+ *   or greater than or equal to @p{a->nd}, @p{__libc_decimal_round()} shall
+ *   leave @p a as it is.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}
+ *
+ * @design
+ * 1. If @p nd is greater than or equal to @p 0 and @p nd is less than
+ *    @p{(int64_t)a->nd}: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}
+ *    1. Set @p n to @p{(size_t)nd}.
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
+ *    2. Call @p round_up() with the arguments @p a and @p n; if the result is
+ *       @p true: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01},
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02},
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03},
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
+ *       1. Set @p i to @p n. @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
+ *       2. While @p i is greater than @p{0U} and @p{a->d[i - 1U]} is equal to
+ *          @p{9U}: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
+ *          1. Decrement @p i.
+ *       3. If @p i is equal to @p{0U}:
+ *          @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}
+ *          1. Set @p{a->d[0]} to @p{1U}.
+ *          2. Set @p{a->nd} to @p{1U}.
+ *          3. Increment @p{a->dp}.
+ *       4. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
+ *          1. Increment @p{a->d[i - 1U]}.
+ *          2. Set @p{a->nd} to @p i.
+ *    3. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}
+ *       1. Set @p{a->nd} to @p n.
+ *       2. Call @p{__libc_decimal_trim()} with the argument @p a.
+ *
+ * @calls
+ * - round_up()
+ * - `__libc_decimal_trim()`
+ */
+void __libc_decimal_round(decimal_t *a, int64_t nd)
+{
+    size_t n;
+    size_t i;
+
+    if ((nd >= 0) && (nd < (int64_t) a->nd)) {
+        n = (size_t) nd;
+        if (round_up(a, n)) {
+            i = n;
+            while ((i > 0U) && (a->d[i - 1U] == 9U)) {
+                i--;
+            }
+            if (i == 0U) {
+                a->d[0] = 1U;
+                a->nd = 1U;
+                a->dp++;
+            } else {
+                a->d[i - 1U]++;
+                a->nd = i;
+            }
+        } else {
+            a->nd = n;
+            __libc_decimal_trim(a);
         }
     }
 }

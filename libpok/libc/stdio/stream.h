@@ -34,6 +34,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the comments of the output
+ * callbacks name format_emit_fn_t, the type of the new conversion engine.
  */
 
 /* 
@@ -137,7 +140,7 @@ struct stdio_stream
 #define STDIO_STREAM_LOCK_INIT \
     { .owner = JET_THREAD_ID_NONE, .msection_kernel_flags = 0U }
 
-/* Callback of type 'emit_character_t' for emit characters into stream.*/
+/* Callback of type 'format_emit_fn_t' for emit characters into stream.*/
 /** @prototypes */
 void stdio_stream_emit_character(char c, void* _stream);
 /* 
@@ -187,7 +190,8 @@ typedef struct {
 /** @prototypes */
 void stdio_operation_begin(stdio_operation_t* op, FILE* stream);
 
-/* Callback of type 'emit_character_t' for emit characters into operation.*/
+/* Callback of type 'format_emit_fn_t': emits characters into an
+ * operation. */
 void stdio_operation_emit_character(char c, void* _op);
 
 /*

@@ -38,38 +38,41 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: snprintf() and vsnprintf() write
+ * with the new conversion engine, __libc_format(), and return -1 with errno set
+ * on an error; sprintf() and vsprintf() are added.
  */
 
 /**
  * @file
- * snprintf() and vsnprintf() of libpok: formatted output into a buffer.
+ * snprintf(), sprintf() and their v forms of libpok: formatted output to an
+ * array.
  */
 
-/*
- * MISRA C:2025 Rule 21.6 deviation: this file implements snprintf() and
- * vsnprintf() of libpok's C library. Rule 17.1: these functions take variable
- * arguments, as in the C standard.
- */
 #include <stdio.h>
-#include "printf_emitter.h"
+#include <stdint.h>
+#include "format.h"
 
 /*
- * MISRA C:2025 Rule 11.5 deviation (this file): the callback gets its
- * private data as a pointer to void, which points to the object named by the
- * type it is converted to.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements snprintf(),
+ * sprintf(), vsnprintf() and vsprintf() of libpok's C library. Rule 17.1:
+ * these functions take variable arguments, as in the C standard. Rule
+ * 11.5: string_emit() gets its output as a pointer to void, which points to
+ * a format_string_t.
  */
 
 /**
- * @funcname string_stream_emit_character
+ * @funcname string_emit
  *
  * @description
- * The output function of vsnprintf(): stores a character if there is room (one
- * byte stays for the NUL) and counts it in any case.
+ * Writes a byte of the output of snprintf() or sprintf() to their array, if it
+ * has room for it; the output function of their conversion.
  *
  * @params
  * @table
- * @row{c, char, [in] The character.}
- * @row{_sstream, void *, [in,out] The buffer and its counts.}
+ * @row{c, char, [in] The byte.}
+ * @row{data, void *, [in,out] The output, a @p{format_string_t}.}
  * @endtable
  *
  * @globals
@@ -77,135 +80,234 @@
  *
  * @locals
  * @table
- * @row{sstream, string_stream_t *, The buffer and its counts}
+ * @row{out, format_string_t *, The output}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_SPRINTF_STRING_EMIT_01}: If fewer than @p{out->max} bytes
+ *   are written, @p string_emit() shall store @p c at @p{out->str[out->pos]}
+ *   and add 1 to @p{out->pos}.
+ *   @traced_from{SRQ_LIBC_STDIO_004, SRQ_LIBC_STDIO_005}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_STRING_EMIT_01,
+ *     LLRQ_LIBC_SPRINTF_STRING_EMIT_02}
+ * - @hlrid{HLRQ_LIBC_SPRINTF_STRING_EMIT_02}: If @p{out->max} bytes or more are
+ *   written, @p string_emit() shall store nothing and add 1 to @p{out->pos}.
+ *   @traced_from{SRQ_LIBC_STDIO_004, SRQ_LIBC_STDIO_005}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_STRING_EMIT_01,
+ *     LLRQ_LIBC_SPRINTF_STRING_EMIT_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_SPRINTF_STRING_EMIT_01}: If and only if @p{out->pos} is
+ *   less than @p{out->max}, @p string_emit() shall set @p{out->str[out->pos]}
+ *   to @p c.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_STRING_EMIT_01,
+ *     HLRQ_LIBC_SPRINTF_STRING_EMIT_02}
+ * - @llrid{LLRQ_LIBC_SPRINTF_STRING_EMIT_02}: @p string_emit() shall increment
+ *   @p{out->pos}.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_STRING_EMIT_01,
+ *     HLRQ_LIBC_SPRINTF_STRING_EMIT_02}
  *
  * @design
- * 1. Set @p sstream to @p{_sstream}.
- * 2. If @p{sstream->bytes_written} is less than @p{sstream->bytes_max}:
- *    1. Set @p{sstream->str[sstream->bytes_written]} to @p c.
- * 3. Increment @p{sstream->bytes_written}.
+ * 1. Set @p out to @p data. @llrref{LLRQ_LIBC_SPRINTF_STRING_EMIT_01}
+ * 2. If @p{out->pos} is less than @p{out->max}:
+ *    @llrref{LLRQ_LIBC_SPRINTF_STRING_EMIT_01}
+ *    1. Set @p{out->str[out->pos]} to @p c.
+ * 3. Increment @p{out->pos}. @llrref{LLRQ_LIBC_SPRINTF_STRING_EMIT_02}
  *
  * @calls
  * None.
  */
-static void string_stream_emit_character(char c, void *_sstream)
+static void string_emit(char c, void *data)
 {
-    string_stream_t* sstream = _sstream;
+    format_string_t *out = data;
 
-    if(sstream->bytes_written < sstream->bytes_max) {
-        sstream->str[sstream->bytes_written] = c;
+    if (out->pos < out->max) {
+        out->str[out->pos] = c;
     }
-
-    sstream->bytes_written++;
+    out->pos++;
 }
 
 /**
  * @funcname vsnprintf
  *
  * @description
- * Formatted output into a buffer of a size, NUL-terminated (C standard); the
- * output is cut to the size.
+ * Stores formatted output in an array of a given size, taking the arguments
+ * from a list of arguments (C standard): the bytes that don't fit are dropped,
+ * and a null byte ends those stored.
  *
  * @params
  * @table
- * @row{s, char *, [out] The buffer.}
- * @row{n, size_t, [in] Its size.}
- * @row{format, const char *, [in] The format.}
- * @row{arg, va_list, [in] The variable arguments.}
+ * @row{s, char *, [out] The array, or NULL if @p n is 0.}
+ * @row{n, size_t, [in] The size of the array.}
+ * @row{format, const char *, [in] The format, a string.}
+ * @row{arg, va_list, [in] The arguments to convert.}
  * @endtable
  *
- * @return The number of characters of the whole output (without the NUL).
+ * @return The number of bytes of the whole output, without the null byte, or -1
+ * with @p errno set if there is an error.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{end, size_t, The position of the NUL}
- * @row{sstream, string_stream_t, The buffer and its counts}
+ * @row{out, format_string_t, The output}
+ * @row{result, int, The result of the conversion}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_SPRINTF_VSNPRINTF_01}: If @p format is valid and its
+ *   output has at most @p{INT_MAX} bytes, @p vsnprintf() shall store in @p s
+ *   the first @p n minus 1 bytes of the output of @p format and of the
+ *   arguments of @p arg (all of them if they are fewer) followed by a null
+ *   byte, nothing if @p n is 0, and return the number of bytes of the whole
+ *   output, without the null byte.
+ *   @traced_from{SRQ_LIBC_STDIO_005, SRQ_LIBC_STDIO_006}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_VSNPRINTF_01, LLRQ_LIBC_SPRINTF_VSNPRINTF_02,
+ *     LLRQ_LIBC_SPRINTF_VSNPRINTF_03, LLRQ_LIBC_SPRINTF_VSNPRINTF_04,
+ *     LLRQ_LIBC_SPRINTF_VSNPRINTF_05, LLRQ_LIBC_SPRINTF_VSNPRINTF_06}
+ * - @hlrid{HLRQ_LIBC_SPRINTF_VSNPRINTF_02}: If @p format is invalid or its
+ *   output can't be made, @p vsnprintf() shall store in @p s, if @p n is
+ *   greater than 0, the first bytes of the output before the error that fit,
+ *   followed by a null byte, set @p errno to @p{EINVAL}, @p{EOVERFLOW},
+ *   @p{EILSEQ} or @p{ENOMEM}, as @p{__libc_format()} sets it, and return -1.
+ *   @traced_from{SRQ_LIBC_STDIO_005, SRQ_LIBC_STDIO_006, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_VSNPRINTF_01, LLRQ_LIBC_SPRINTF_VSNPRINTF_02,
+ *     LLRQ_LIBC_SPRINTF_VSNPRINTF_03, LLRQ_LIBC_SPRINTF_VSNPRINTF_04,
+ *     LLRQ_LIBC_SPRINTF_VSNPRINTF_05, LLRQ_LIBC_SPRINTF_VSNPRINTF_06}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSNPRINTF_01}: @p vsnprintf() shall set
+ *   @p{out.str} to @p s, @p{out.pos} to 0, and @p{out.max} to @p n minus 1 if
+ *   @p n is greater than 0 and to 0 if not.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSNPRINTF_01,
+ *     HLRQ_LIBC_SPRINTF_VSNPRINTF_02}
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSNPRINTF_02}: @p vsnprintf() shall call
+ *   @p{__libc_format()} once with @p string_emit(), the address of @p out,
+ *   @p format and @p arg.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSNPRINTF_01,
+ *     HLRQ_LIBC_SPRINTF_VSNPRINTF_02}
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSNPRINTF_03}: If @p n is greater than 0 and
+ *   @p{out.pos} is less than @p{out.max}, @p vsnprintf() shall set
+ *   @p{s[out.pos]} to @p{'\0'}.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSNPRINTF_01,
+ *     HLRQ_LIBC_SPRINTF_VSNPRINTF_02}
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSNPRINTF_04}: If @p n is greater than 0 and
+ *   @p{out.pos} is not less than @p{out.max}, @p vsnprintf() shall set
+ *   @p{s[out.max]} to @p{'\0'}.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSNPRINTF_01,
+ *     HLRQ_LIBC_SPRINTF_VSNPRINTF_02}
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSNPRINTF_05}: If @p n is 0, @p vsnprintf() shall
+ *   store no null byte.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSNPRINTF_01,
+ *     HLRQ_LIBC_SPRINTF_VSNPRINTF_02}
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSNPRINTF_06}: @p vsnprintf() shall return the
+ *   result of @p{__libc_format()}.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSNPRINTF_01,
+ *     HLRQ_LIBC_SPRINTF_VSNPRINTF_02}
  *
  * @design
- * 1. Set @p sstream.str to @p s.
- * 2. Set @p sstream.bytes_written to @p{0U}.
- * 3. Set @p sstream.bytes_max to @p{(n - 1U)} if @p n is greater than @p{0U},
- *    otherwise @p{0U}.
- * 4. Call @p printf_emitter() with the arguments the address of
- *    @p{string_stream_emit_character}, the address of @p sstream, @p format and
- *    @p arg.
- * 5. If @p n is greater than @p{0U}:
- *    1. Set @p end to @p sstream.bytes_written if @p sstream.bytes_written is
- *       less than @p sstream.bytes_max, otherwise @p sstream.bytes_max.
- *    2. Set @p{s[end]} to @p{'\0'}.
- * 6. Return @p{(int) sstream.bytes_written}.
+ * 1. Set @p{out.str} to @p s. @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_01}
+ * 2. Set @p{out.pos} to @p{0U}. @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_01}
+ * 3. Set @p{out.max} to @p{0U}. @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_01}
+ * 4. If @p n is greater than @p{0U}: @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_01}
+ *    1. Set @p{out.max} to @p{n - 1U}.
+ * 5. Call @p{__libc_format()} with the arguments @p{string_emit}, @p{&out},
+ *    @p format and @p arg, and store the result in @p result.
+ *    @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_02}
+ * 6. If @p n is greater than @p{0U}: @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_03},
+ *    @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_04},
+ *    @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_05}
+ *    1. If @p{out.pos} is less than @p{out.max}:
+ *       @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_03}
+ *       1. Set @p{s[out.pos]} to @p{'\0'}.
+ *    2. Otherwise: @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_04}
+ *       1. Set @p{s[out.max]} to @p{'\0'}.
+ * 7. Return @p result. @llrref{LLRQ_LIBC_SPRINTF_VSNPRINTF_06}
  *
  * @calls
- * - printf_emitter()
+ * - `__libc_format()`
  */
 int vsnprintf(char * s, size_t n, const char * format, va_list arg)
 {
-    string_stream_t sstream;
+    format_string_t out;
+    int result;
 
-    sstream.str = s;
-    sstream.bytes_written = 0U;
-    sstream.bytes_max = (n > 0U) ? (n - 1U) : 0U;
-
-    printf_emitter(&string_stream_emit_character, &sstream, format, arg);
-
-    if(n > 0U) {
-        size_t end = (sstream.bytes_written < sstream.bytes_max)
-            ? sstream.bytes_written : sstream.bytes_max;
-        s[end] = '\0';
+    out.str = s;
+    out.pos = 0U;
+    out.max = 0U;
+    if (n > 0U) {
+        out.max = n - 1U;
     }
-
-    // The count doesn't fit into int only for outputs of 2 GiB or more.
-    return (int) sstream.bytes_written;
+    result = __libc_format(string_emit, &out, format, arg);
+    if (n > 0U) {
+        if (out.pos < out.max) {
+            s[out.pos] = '\0';
+        } else {
+            s[out.max] = '\0';
+        }
+    }
+    return result;
 }
 
 /**
  * @funcname snprintf
  *
  * @description
- * Formatted output into a buffer of a size, NUL-terminated (C standard).
+ * Stores formatted output in an array of a given size (C standard): the bytes
+ * that don't fit are dropped, and a null byte ends those stored.
  *
  * @params
  * @table
- * @row{s, char *, [out] The buffer.}
- * @row{n, size_t, [in] Its size.}
- * @row{format, const char *, [in] The format.}
- * @row{..., ..., [in] The arguments of the conversions.}
+ * @row{s, char *, [out] The array, or NULL if @p n is 0.}
+ * @row{n, size_t, [in] The size of the array.}
+ * @row{format, const char *, [in] The format, a string.}
+ * @row{..., ..., [in] The arguments to convert.}
  * @endtable
  *
- * @return The number of characters of the whole output (without the NUL).
+ * @return The number of bytes of the whole output, without the null byte, or -1
+ * with @p errno set if there is an error.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{arg, va_list, The variable arguments}
- * @row{res, int, The number of characters}
+ * @row{arg, va_list, The arguments}
+ * @row{res, int, The result of @p vsnprintf()}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_SPRINTF_SNPRINTF_01}: If @p format is valid and its output
+ *   has at most @p{INT_MAX} bytes, @p snprintf() shall store in @p s the first
+ *   @p n minus 1 bytes of the output of @p format and of the arguments after it
+ *   (all of them if they are fewer) followed by a null byte, nothing if @p n is
+ *   0, and return the number of bytes of the whole output, without the null
+ *   byte.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_005}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_SNPRINTF_01}
+ * - @hlrid{HLRQ_LIBC_SPRINTF_SNPRINTF_02}: If @p format is invalid or its
+ *   output can't be made, @p snprintf() shall store in @p s, if @p n is greater
+ *   than 0, the first bytes of the output before the error that fit, followed
+ *   by a null byte, set @p errno to @p{EINVAL}, @p{EOVERFLOW}, @p{EILSEQ} or
+ *   @p{ENOMEM}, as @p{__libc_format()} sets it, and return -1.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_005, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_SNPRINTF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_SPRINTF_SNPRINTF_01}: @p snprintf() shall call
+ *   @p vsnprintf() once with @p s, @p n, @p format and the list of the
+ *   arguments after it, and return its result.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_SNPRINTF_01, HLRQ_LIBC_SPRINTF_SNPRINTF_02}
  *
  * @design
  * 1. Use the macro @p va_start() with the arguments @p arg and @p format.
+ *    @llrref{LLRQ_LIBC_SPRINTF_SNPRINTF_01}
  * 2. Call @p vsnprintf() with the arguments @p s, @p n, @p format and @p arg,
- *    and store the result in @p res.
+ *    and store the result in @p res. @llrref{LLRQ_LIBC_SPRINTF_SNPRINTF_01}
  * 3. Use the macro @p va_end() with the argument @p arg.
- * 4. Return @p res.
+ *    @llrref{LLRQ_LIBC_SPRINTF_SNPRINTF_01}
+ * 4. Return @p res. @llrref{LLRQ_LIBC_SPRINTF_SNPRINTF_01}
  *
  * @calls
  * - vsnprintf()
@@ -213,10 +315,157 @@ int vsnprintf(char * s, size_t n, const char * format, va_list arg)
 int snprintf(char * s, size_t n, const char * format, ...)
 {
     va_list arg;
+    int res;
 
     va_start(arg, format);
-    int res = vsnprintf (s, n, format, arg);
+    res = vsnprintf(s, n, format, arg);
     va_end(arg);
+    return res;
+}
 
+/**
+ * @funcname vsprintf
+ *
+ * @description
+ * Stores formatted output, followed by a null byte, in an array, taking the
+ * arguments from a list of arguments (C standard); the array must have room for
+ * it.
+ *
+ * @params
+ * @table
+ * @row{s, char *, [out] The array.}
+ * @row{format, const char *, [in] The format, a string.}
+ * @row{arg, va_list, [in] The arguments to convert.}
+ * @endtable
+ *
+ * @return The number of bytes stored, without the null byte, or -1 with
+ * @p errno set if there is an error.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{out, format_string_t, The output}
+ * @row{result, int, The result of the conversion}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SPRINTF_VSPRINTF_01}: If @p format is valid and its output
+ *   has at most @p{INT_MAX} bytes, @p vsprintf() shall store in @p s the output
+ *   of @p format and of the arguments of @p arg followed by a null byte, and
+ *   return the number of bytes of the output.
+ *   @traced_from{SRQ_LIBC_STDIO_004, SRQ_LIBC_STDIO_006}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_VSPRINTF_01, LLRQ_LIBC_SPRINTF_VSPRINTF_02}
+ * - @hlrid{HLRQ_LIBC_SPRINTF_VSPRINTF_02}: If @p format is invalid or its
+ *   output can't be made, @p vsprintf() shall store in @p s the output before
+ *   the error followed by a null byte, set @p errno to @p{EINVAL},
+ *   @p{EOVERFLOW}, @p{EILSEQ} or @p{ENOMEM}, as @p{__libc_format()} sets it,
+ *   and return -1.
+ *   @traced_from{SRQ_LIBC_STDIO_004, SRQ_LIBC_STDIO_006, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_VSPRINTF_01, LLRQ_LIBC_SPRINTF_VSPRINTF_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSPRINTF_01}: @p vsprintf() shall set @p{out.str}
+ *   to @p s, @p{out.pos} to 0 and @p{out.max} to @p{SIZE_MAX}, and call
+ *   @p{__libc_format()} once with @p string_emit(), the address of @p out,
+ *   @p format and @p arg.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSPRINTF_01, HLRQ_LIBC_SPRINTF_VSPRINTF_02}
+ * - @llrid{LLRQ_LIBC_SPRINTF_VSPRINTF_02}: @p vsprintf() shall then set
+ *   @p{s[out.pos]} to @p{'\0'} and return the result of @p{__libc_format()}.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_VSPRINTF_01, HLRQ_LIBC_SPRINTF_VSPRINTF_02}
+ *
+ * @design
+ * 1. Set @p{out.str} to @p s. @llrref{LLRQ_LIBC_SPRINTF_VSPRINTF_01}
+ * 2. Set @p{out.pos} to @p{0U}. @llrref{LLRQ_LIBC_SPRINTF_VSPRINTF_01}
+ * 3. Set @p{out.max} to @p{SIZE_MAX}. @llrref{LLRQ_LIBC_SPRINTF_VSPRINTF_01}
+ * 4. Call @p{__libc_format()} with the arguments @p{string_emit}, @p{&out},
+ *    @p format and @p arg, and store the result in @p result.
+ *    @llrref{LLRQ_LIBC_SPRINTF_VSPRINTF_01}
+ * 5. Set @p{s[out.pos]} to @p{'\0'}. @llrref{LLRQ_LIBC_SPRINTF_VSPRINTF_02}
+ * 6. Return @p result. @llrref{LLRQ_LIBC_SPRINTF_VSPRINTF_02}
+ *
+ * @calls
+ * - `__libc_format()`
+ */
+int vsprintf(char * s, const char * format, va_list arg)
+{
+    format_string_t out;
+    int result;
+
+    out.str = s;
+    out.pos = 0U;
+    out.max = SIZE_MAX;
+    result = __libc_format(string_emit, &out, format, arg);
+    s[out.pos] = '\0';
+    return result;
+}
+
+/**
+ * @funcname sprintf
+ *
+ * @description
+ * Stores formatted output, followed by a null byte, in an array (C standard);
+ * the array must have room for it.
+ *
+ * @params
+ * @table
+ * @row{s, char *, [out] The array.}
+ * @row{format, const char *, [in] The format, a string.}
+ * @row{..., ..., [in] The arguments to convert.}
+ * @endtable
+ *
+ * @return The number of bytes stored, without the null byte, or -1 with
+ * @p errno set if there is an error.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{arg, va_list, The arguments}
+ * @row{res, int, The result of @p vsprintf()}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SPRINTF_SPRINTF_01}: If @p format is valid and its output
+ *   has at most @p{INT_MAX} bytes, @p sprintf() shall store in @p s the output
+ *   of @p format and of the arguments after it followed by a null byte, and
+ *   return the number of bytes of the output.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_004}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_SPRINTF_01}
+ * - @hlrid{HLRQ_LIBC_SPRINTF_SPRINTF_02}: If @p format is invalid or its output
+ *   can't be made, @p sprintf() shall store in @p s the output before the error
+ *   followed by a null byte, set @p errno to @p{EINVAL}, @p{EOVERFLOW},
+ *   @p{EILSEQ} or @p{ENOMEM}, as @p{__libc_format()} sets it, and return -1.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_004, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SPRINTF_SPRINTF_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SPRINTF_SPRINTF_01}: @p sprintf() shall call @p vsprintf()
+ *   once with @p s, @p format and the list of the arguments after it, and
+ *   return its result.
+ *   @traced_from{HLRQ_LIBC_SPRINTF_SPRINTF_01, HLRQ_LIBC_SPRINTF_SPRINTF_02}
+ *
+ * @design
+ * 1. Use the macro @p va_start() with the arguments @p arg and @p format.
+ *    @llrref{LLRQ_LIBC_SPRINTF_SPRINTF_01}
+ * 2. Call @p vsprintf() with the arguments @p s, @p format and @p arg, and
+ *    store the result in @p res. @llrref{LLRQ_LIBC_SPRINTF_SPRINTF_01}
+ * 3. Use the macro @p va_end() with the argument @p arg.
+ *    @llrref{LLRQ_LIBC_SPRINTF_SPRINTF_01}
+ * 4. Return @p res. @llrref{LLRQ_LIBC_SPRINTF_SPRINTF_01}
+ *
+ * @calls
+ * - vsprintf()
+ */
+int sprintf(char * s, const char * format, ...)
+{
+    va_list arg;
+    int res;
+
+    va_start(arg, format);
+    res = vsprintf(s, format, arg);
+    va_end(arg);
     return res;
 }

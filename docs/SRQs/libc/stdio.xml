@@ -64,7 +64,143 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FORMAT___LIBC_FORMAT_PUT_01
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_REPEAT_01
+        HLRQ_LIBC_FORMAT_PUT_LITERAL_01
+        HLRQ_LIBC_FORMAT_PUT_LITERAL_02
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_BEGIN_01
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_BEGIN_02
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_BEGIN_03
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_BEGIN_04
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_SIGN_01
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_SIGN_02
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_SIGN_03
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_SIGN_04
+        HLRQ_LIBC_FORMAT_PARSE_NUMBER_01
+        HLRQ_LIBC_FORMAT_PARSE_NUMBER_02
+        HLRQ_LIBC_FORMAT_PARSE_STAR_01
+        HLRQ_LIBC_FORMAT_PARSE_STAR_02
+        HLRQ_LIBC_FORMAT_PARSE_STAR_03
+        HLRQ_LIBC_FORMAT_FLAG_BIT_01
+        HLRQ_LIBC_FORMAT_FLAG_BIT_02
+        HLRQ_LIBC_FORMAT_PARSE_LENGTH_01
+        HLRQ_LIBC_FORMAT_PARSE_LENGTH_02
+        HLRQ_LIBC_FORMAT_ARG_TYPE_01
+        HLRQ_LIBC_FORMAT_ARG_TYPE_02
+        HLRQ_LIBC_FORMAT_PARSE_SPEC_01
+        HLRQ_LIBC_FORMAT_PARSE_SPEC_02
+        HLRQ_LIBC_FORMAT_PARSE_SPEC_03
+        HLRQ_LIBC_FORMAT_RECORD_TYPE_01
+        HLRQ_LIBC_FORMAT_RECORD_TYPE_02
+        HLRQ_LIBC_FORMAT_RECORD_TYPE_03
+        HLRQ_LIBC_FORMAT_RECORD_TYPE_04
+        HLRQ_LIBC_FORMAT_SCAN_SPEC_01
+        HLRQ_LIBC_FORMAT_SCAN_SPEC_02
+        HLRQ_LIBC_FORMAT_SCAN_SPEC_03
+        HLRQ_LIBC_FORMAT_SCAN_SPEC_04
+        HLRQ_LIBC_FORMAT_SCAN_SPEC_05
+        HLRQ_LIBC_FORMAT_SCAN_FORMAT_01
+        HLRQ_LIBC_FORMAT_SCAN_FORMAT_02
+        HLRQ_LIBC_FORMAT_SCAN_FORMAT_03
+        HLRQ_LIBC_FORMAT_SCAN_FORMAT_04
+        HLRQ_LIBC_FORMAT_READ_ARG_01
+        HLRQ_LIBC_FORMAT_READ_ARG_02
+        HLRQ_LIBC_FORMAT_GET_ARG_01
+        HLRQ_LIBC_FORMAT_GET_ARG_02
+        HLRQ_LIBC_FORMAT_PUT_INTEGER_01
+        HLRQ_LIBC_FORMAT_PUT_INTEGER_02
+        HLRQ_LIBC_FORMAT_PUT_INTEGER_03
+        HLRQ_LIBC_FORMAT_PUT_INTEGER_04
+        HLRQ_LIBC_FORMAT_PUT_SIGNED_01
+        HLRQ_LIBC_FORMAT_PUT_UNSIGNED_01
+        HLRQ_LIBC_FORMAT_PUT_CHAR_01
+        HLRQ_LIBC_FORMAT_PUT_CHAR_02
+        HLRQ_LIBC_FORMAT_LIMIT_OF_01
+        HLRQ_LIBC_FORMAT_LIMIT_OF_02
+        HLRQ_LIBC_FORMAT_PUT_STRING_01
+        HLRQ_LIBC_FORMAT_PUT_STRING_02
+        HLRQ_LIBC_FORMAT_PUT_WIDE_01
+        HLRQ_LIBC_FORMAT_PUT_WIDE_02
+        HLRQ_LIBC_FORMAT_PUT_WIDE_03
+        HLRQ_LIBC_FORMAT_PUT_POINTER_01
+        HLRQ_LIBC_FORMAT_STORE_COUNT_01
+        HLRQ_LIBC_FORMAT_CONVERT_SPEC_01
+        HLRQ_LIBC_FORMAT_CONVERT_SPEC_02
+        HLRQ_LIBC_FORMAT_CONVERT_SPEC_03
+        HLRQ_LIBC_FORMAT_CONVERT_SPEC_04
+        HLRQ_LIBC_FORMAT_RUN_01
+        HLRQ_LIBC_FORMAT_RUN_NUMBERED_01
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_01
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_02
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_03
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_04
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_05
+        HLRQ_LIBC_FORMAT_FLOAT_READ_BITS_01
+        HLRQ_LIBC_FORMAT_FLOAT_DECOMPOSE_01
+        HLRQ_LIBC_FORMAT_FLOAT_DECOMPOSE_02
+        HLRQ_LIBC_FORMAT_FLOAT_DECOMPOSE_03
+        HLRQ_LIBC_FORMAT_FLOAT_DECOMPOSE_04
+        HLRQ_LIBC_FORMAT_FLOAT_LEADING_BIT_01
+        HLRQ_LIBC_FORMAT_FLOAT_LEADING_BIT_02
+        HLRQ_LIBC_FORMAT_FLOAT_BIT_AT_01
+        HLRQ_LIBC_FORMAT_FLOAT_BIT_AT_02
+        HLRQ_LIBC_FORMAT_FLOAT_DIGIT_BOUND_01
+        HLRQ_LIBC_FORMAT_FLOAT_DIGIT_BOUND_02
+        HLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_01
+        HLRQ_LIBC_FORMAT_FLOAT_IS_UPPER_01
+        HLRQ_LIBC_FORMAT_FLOAT_IS_UPPER_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_02
+        HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01
+        HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02
+        HLRQ_LIBC_FORMAT_FLOAT_HEX_DIGITS_01
+        HLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_01
+        HLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04
+        HLRQ_LIBC_FORMAT_FLOAT_DIGIT_AT_01
+        HLRQ_LIBC_FORMAT_FLOAT_DIGIT_AT_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_03
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_02
+        HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01
+        HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02
+        HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_03
+        HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_04
+        HLRQ_LIBC_PRINTF_PRINTF_01
+        HLRQ_LIBC_PRINTF_PRINTF_02
+        HLRQ_LIBC_SPRINTF_SNPRINTF_01
+        HLRQ_LIBC_SPRINTF_SNPRINTF_02
+        HLRQ_LIBC_SPRINTF_SPRINTF_01
+        HLRQ_LIBC_SPRINTF_SPRINTF_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_TRIM_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_TRIM_02
+        HLRQ_LIBC_DECIMAL_RIGHT_SHIFT_01
+        HLRQ_LIBC_DECIMAL_RIGHT_SHIFT_02
+        HLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_01
+        HLRQ_LIBC_DECIMAL_MOVE_TO_FRONT_02
+        HLRQ_LIBC_DECIMAL_LEFT_SHIFT_01
+        HLRQ_LIBC_DECIMAL_LEFT_SHIFT_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_03
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_SHIFT_04
+        HLRQ_LIBC_DECIMAL_ROUND_UP_01
+        HLRQ_LIBC_DECIMAL_ROUND_UP_02
+        HLRQ_LIBC_DECIMAL_DIV10_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03</para>
     </formalpara>
   </section>
 
@@ -100,7 +236,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_PRINTF_STREAM_VPRINTF_01
+        HLRQ_LIBC_PRINTF_STREAM_VPRINTF_02
+        HLRQ_LIBC_PRINTF_VPRINTF_01
+        HLRQ_LIBC_PRINTF_VPRINTF_02
+        HLRQ_LIBC_PRINTF_PRINTF_01
+        HLRQ_LIBC_PRINTF_PRINTF_02</para>
     </formalpara>
   </section>
 
@@ -119,7 +260,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_SPRINTF_STRING_EMIT_01
+        HLRQ_LIBC_SPRINTF_STRING_EMIT_02
+        HLRQ_LIBC_SPRINTF_VSPRINTF_01
+        HLRQ_LIBC_SPRINTF_VSPRINTF_02
+        HLRQ_LIBC_SPRINTF_SPRINTF_01
+        HLRQ_LIBC_SPRINTF_SPRINTF_02</para>
     </formalpara>
   </section>
 
@@ -140,7 +286,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_SPRINTF_STRING_EMIT_01
+        HLRQ_LIBC_SPRINTF_STRING_EMIT_02
+        HLRQ_LIBC_SPRINTF_VSNPRINTF_01
+        HLRQ_LIBC_SPRINTF_VSNPRINTF_02
+        HLRQ_LIBC_SPRINTF_SNPRINTF_01
+        HLRQ_LIBC_SPRINTF_SNPRINTF_02</para>
     </formalpara>
   </section>
 
@@ -163,7 +314,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_PRINTF_STREAM_VPRINTF_01
+        HLRQ_LIBC_PRINTF_STREAM_VPRINTF_02
+        HLRQ_LIBC_PRINTF_VPRINTF_01
+        HLRQ_LIBC_PRINTF_VPRINTF_02
+        HLRQ_LIBC_SPRINTF_VSNPRINTF_01
+        HLRQ_LIBC_SPRINTF_VSNPRINTF_02
+        HLRQ_LIBC_SPRINTF_VSPRINTF_01
+        HLRQ_LIBC_SPRINTF_VSPRINTF_02</para>
     </formalpara>
   </section>
 
@@ -182,7 +340,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FORMAT_PUT_POINTER_01</para>
     </formalpara>
   </section>
 
@@ -597,6 +755,72 @@
       <para>Not applicable: met by the declarations of
         <literal>&lt;stdio.h&gt;</literal>, not implemented by a
         function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_028" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_028</phrase></title>
+    <para>The conversions <literal>%a</literal>, <literal>%A</literal>,
+      <literal>%e</literal>, <literal>%E</literal>, <literal>%f</literal>,
+      <literal>%F</literal>, <literal>%g</literal> and <literal>%G</literal> of
+      the functions of formatted output shall round the value that they convert
+      to the nearest of the values that they can write with the digits that they
+      write, and, of two equally near, to the one whose last digit is
+      even.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the rounding of the last digit to the
+        implementation; an exact rounding to nearest writes the same digits on
+        both targets, which <literal>strtod()</literal> reads back as the same
+        value. The rounding direction of <literal>&lt;fenv.h&gt;</literal> will
+        apply when the library provides it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01
+        HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02
+        HLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_01
+        HLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_029" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_029</phrase></title>
+    <para>The conversions <literal>%a</literal>, <literal>%e</literal>,
+      <literal>%f</literal> and <literal>%g</literal> of the functions of
+      formatted output shall write an infinity as <literal>inf</literal> and a
+      NaN as <literal>nan</literal>, and the conversions <literal>%A</literal>,
+      <literal>%E</literal>, <literal>%F</literal> and <literal>%G</literal> as
+      <literal>INF</literal> and <literal>NAN</literal>, after a minus sign if
+      the sign bit of the value is set.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the choice between the short and the long forms,
+        and the form of a NaN, to the implementation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FORMAT_FLOAT_DECOMPOSE_01
+        HLRQ_LIBC_FORMAT_FLOAT_DECOMPOSE_02
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_01
+        HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_02
+        HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02</para>
     </formalpara>
   </section>
 </chapter>

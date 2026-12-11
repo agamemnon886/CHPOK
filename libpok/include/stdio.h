@@ -28,6 +28,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: sprintf() and vsprintf() are
+ * declared.
  */
 
 /*
@@ -35,7 +38,8 @@
  * the <stdio.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
  * names and defines BUFSIZ, EOF and the _IO*BF buffering modes. Rule 17.1:
- * vprintf() and vsnprintf() take a va_list, as in the C standard.
+ * vprintf(), vsnprintf() and vsprintf() take a va_list, as in the C
+ * standard.
  */
 #ifndef LIBJET_STDIO_H
 #define LIBJET_STDIO_H
@@ -107,6 +111,11 @@ int snprintf(char * s, size_t n, const char * format, ...)
     __attribute__ ((format(printf, 3, 4)));
 int vsnprintf(char * s, size_t n, const char * format, va_list arg)
     __attribute__ ((format(printf, 3, 0)));
+
+int sprintf(char * s, const char * format, ...)
+    __attribute__ ((format(printf, 2, 3)));
+int vsprintf(char * s, const char * format, va_list arg)
+    __attribute__ ((format(printf, 2, 0)));
 
 int putchar(int c);
 int puts(const char *s);

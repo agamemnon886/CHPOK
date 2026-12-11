@@ -43,6 +43,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-11: checks of strtod(), strtof(),
  * strtold() and atof().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: checks of the functions of
+ * formatted output (the conversions, numbered arguments, the errors,
+ * snprintf(), sprintf(), vsnprintf()), named after their HLRs.
  */
 
 /*
@@ -64,6 +68,8 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <float.h>
+#include <stdarg.h>
 /*
  * MISRA C:2025 Rule 21.10 deviation: the test checks libpok's <time.h>
  * functions, so it has to use them.
@@ -1185,41 +1191,300 @@ static void test_strtod(void)
     errno = saved_errno;
 }
 
-static void test_printf(void)
+/*
+ * MISRA C:2025 Rule 17.1 deviation: check_fmt() and check_fmt_error() pass
+ * their arguments to vsnprintf(), as a list, to check the conversions.
+ */
+static void check_fmt(const char *name, const char *want, int want_ret,
+                      const char *format, ...)
+{
+    char buf[512];
+    va_list ap;
+    int ret;
+
+    va_start(ap, format);
+    ret = vsnprintf(buf, sizeof(buf), format, ap);
+    va_end(ap);
+    if ((ret == want_ret) && same(buf, want)) {
+        (void) printf("TEST %s: PASS\n", name);
+    } else {
+        (void) printf("TEST %s: FAIL (got \"%s\" %d, want \"%s\" %d)\n",
+                      name, buf, ret, want, want_ret);
+        fails++;
+    }
+}
+
+/*
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation: errno is set to 0 before
+ * the conversion and tested after it, to check the error that it stores.
+ */
+static void check_fmt_error(const char *name, int want_errno,
+                            const char *format, ...)
 {
     char buf[64];
-    int n;
+    va_list ap;
+    int ret;
 
-    (void) snprintf(buf, sizeof(buf), "%d", 0);
-    check_str("printf %d 0", buf, "0");
-    (void) snprintf(buf, sizeof(buf), "%d|%i", -1, 2147483647);
-    check_str("printf %d %i", buf, "-1|2147483647");
-    (void) snprintf(buf, sizeof(buf), "%d", (int) INT32_MIN);
-    check_str("printf %d min", buf, "-2147483648");
-    (void) snprintf(buf, sizeof(buf), "%5d|%05d", 42, 42);
-    check_str("printf width", buf, "   42|00042");
-    (void) snprintf(buf, sizeof(buf), "%u", 4000000000U);
-    check_str("printf %u", buf, "4000000000");
-    (void) snprintf(buf, sizeof(buf), "%x|%lx", 255U, 0xdeadbeefcafeUL);
-    check_str("printf %x %lx", buf, "ff|deadbeefcafe");
-    (void) snprintf(buf, sizeof(buf), "%lld|%llu", -123456789012LL,
-                    18446744073709551615ULL);
-    check_str("printf %lld %llu", buf, "-123456789012|18446744073709551615");
-    (void) snprintf(buf, sizeof(buf), "%zu", (size_t) 123);
-    check_str("printf %zu", buf, "123");
-    (void) snprintf(buf, sizeof(buf), "%s|%.2s|%c|%%", "abc", "abc", 'x');
-    check_str("printf %s %.2s %c %%", buf, "abc|ab|x|%");
-    /* MISRA C:2025 Rule 11.6 deviation: %p is checked with a known
-     * address. */
-    (void) snprintf(buf, sizeof(buf), "%p", (void *) 0x1234);
-    check_str("printf %p", buf, "0x1234");
-    (void) snprintf(buf, sizeof(buf), "%f|%f", 3.25, -0.5);
-    check_str("printf %f", buf, "3.250000|-0.500000");
-    n = snprintf(buf, 4, "abcdef");
-    check_str("snprintf truncates", buf, "abc");
-    check_int("snprintf result when truncated", n, 6);
-    n = snprintf(buf, sizeof(buf), "abc%d", 12);
-    check_int("snprintf result", n, 5);
+    errno = 0;
+    va_start(ap, format);
+    ret = vsnprintf(buf, sizeof(buf), format, ap);
+    va_end(ap);
+    if ((ret == -1) && (errno == want_errno)) {
+        (void) printf("TEST %s: PASS\n", name);
+    } else {
+        (void) printf("TEST %s: FAIL (got %d, errno %d)\n", name, ret,
+                      errno);
+        fails++;
+    }
+}
+
+/* The integer, character, string, pointer and count conversions. */
+static void test_printf_integers(void)
+{
+    int n_int = 0;
+    signed char n_hh = 0;
+    short n_h = 0;
+    long n_l = 0;
+    long long n_ll = 0;
+    intmax_t n_j = 0;
+    ptrdiff_t n_t = 0;
+    char buf[16];
+
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_SIGNED_01: %d and %i",
+              "0|-1|2147483647|-2147483648", 27, "%d|%i|%d|%d", 0, -1,
+              2147483647, (int) INT32_MIN);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_SIGNED_01: hh, h, l, ll, j, z, t",
+              "44|4464|-9223372036854775808|-1|-2|-3|-4", 40,
+              "%hhd|%hd|%ld|%lld|%jd|%zd|%td", 300, 70000, LONG_MIN, -1LL,
+              (intmax_t) -2, (ptrdiff_t) -3, (ptrdiff_t) -4);
+    check_fmt("HLRQ_LIBC_FORMAT___LIBC_FORMAT_SIGN_01: flags + and space",
+              "+5| 5|+5|-5", 11, "%+d|% d|%+ d|% d", 5, 5, 5, -5);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_UNSIGNED_01: %u %o %x %X",
+              "4000000000|777|beef|CAFE", 24, "%u|%o|%x|%X", 4000000000U,
+              0777U, 0xbeefU, 0xcafeU);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_UNSIGNED_01: hh, h, l, ll, j, z, t",
+              "ff|ffff|18446744073709551615|1|2|3|4", 36,
+              "%hhx|%hx|%lu|%llu|%ju|%zu|%tu", 0xfffU, 0xfffffU, ULONG_MAX,
+              1ULL, (uintmax_t) 2U, (size_t) 3U, (size_t) 4U);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_UNSIGNED_01: the flag # of x and X",
+              "0xff|0XFF|0", 11, "%#x|%#X|%#x", 255U, 255U, 0U);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_INTEGER_01: precision and zeros",
+              "00042|   -00042|", 16, "%.5d|%9.5d|%.0d", 42, -42, 0);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_INTEGER_02: the flag # of o",
+              "010|0|012|00012", 15, "%#o|%#.0o|%#o|%#.5o", 8U, 0U, 10U,
+              10U);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_INTEGER_03: the padding",
+              "[   42][42   ][00042][-0042][  042][0x00ff]", 43,
+              "[%5d][%-5d][%05d][%05d][%05.3d][%#06x]", 42, 42, 42, -42, 42,
+              255U);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_CHAR_02: %c", "[a][  b][c  ]", 13,
+              "[%c][%3c][%-3c]", 'a', 'b', 'c');
+    /* The argument of %lc, a wint_t, is an unsigned int on both targets. */
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_CHAR_02: %lc in the C locale",
+              "A\xc8", 2, "%lc%lc", 0x41U, 200U);
+    check_fmt_error("HLRQ_LIBC_FORMAT_PUT_CHAR_01: %lc of 256 sets EILSEQ",
+                    EILSEQ, "%lc", 256U);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_STRING_01: %s and its precision",
+              "[abc][   abc][abc   ][ab][]", 27, "[%s][%6s][%-6s][%.2s][%.0s]",
+              "abc", "abc", "abc", "abc", "abc");
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_STRING_02: %s of NULL", "(null)", 6, "%s",
+              (const char *) NULL);
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_WIDE_01: %ls", "[wide][   ab][ab]", 17,
+              "[%ls][%5ls][%.2ls]", L"wide", L"ab", L"abcd");
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_WIDE_01: %ls stops at its precision", "a",
+              1, "%.1ls", L"a\x100");
+    check_fmt_error("HLRQ_LIBC_FORMAT_PUT_WIDE_02: %ls of 256 sets EILSEQ",
+                    EILSEQ, "%ls", L"a\x100");
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_WIDE_03: %ls of NULL", "(null)", 6, "%ls",
+              (const wchar_t *) NULL);
+    /* MISRA C:2025 Rule 11.6 deviation: %p is checked with known
+     * addresses. */
+    check_fmt("HLRQ_LIBC_FORMAT_PUT_POINTER_01: %p", "[0x1234][0x0][  0xab]",
+              21, "[%p][%p][%6p]", (void *) 0x1234, (void *) 0,
+              (void *) 0xab);
+    check_fmt("HLRQ_LIBC_FORMAT_STORE_COUNT_01: %n", "abcd", 4,
+              "ab%ncd%hhn%hn%ln%lln%jn%tn", &n_int, &n_hh, &n_h, &n_l, &n_ll,
+              &n_j, &n_t);
+    check_true("HLRQ_LIBC_FORMAT_STORE_COUNT_01: the counts",
+               (n_int == 2) && (n_hh == 4) && (n_h == 4) && (n_l == 4) &&
+               (n_ll == 4) && (n_j == 4) && (n_t == 4));
+    check_fmt("HLRQ_LIBC_FORMAT_CONVERT_SPEC_01: the width *",
+              "[   7][7   ][7   ]", 18, "[%*d][%-*d][%*d]", 4, 7, 4, 7, -4,
+              7);
+    check_fmt("HLRQ_LIBC_FORMAT_CONVERT_SPEC_03: the precision *",
+              "[007][7]", 8, "[%.*d][%.*d]", 3, 7, -1, 7);
+    check_fmt_error("HLRQ_LIBC_FORMAT_CONVERT_SPEC_02: width * of INT_MIN",
+                    EOVERFLOW, "%*d", INT_MIN, 7);
+    check_fmt("HLRQ_LIBC_FORMAT_RUN_01: %% and ordinary bytes", "a%b", 3,
+              "a%%b");
+    check_fmt("HLRQ_LIBC_FORMAT_RUN_NUMBERED_01: numbered arguments",
+              "b a|  7|7  |2.500", 17, "%2$s %1$s|%3$*4$d|%3$-*4$d|%5$.*6$f",
+              "a", "b", 7, 3, 2.5, 3);
+    check_fmt("HLRQ_LIBC_FORMAT_RUN_NUMBERED_01: an argument used twice",
+              "17 17 12", 8, "%1$d %1$d %2$x", 17, 18U);
+    check_fmt("HLRQ_LIBC_FORMAT_RUN_NUMBERED_01: 12 numbered arguments",
+              "1 2 3 4 5 6 7 8 9 10 11 12", 26,
+              "%1$d %2$d %3$d %4$d %5$d %6$d %7$d %8$d %9$d %10$d %11$d "
+              "%12$d", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: unknown conversion",
+                    EINVAL, "%k", 1);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: % at the end",
+                    EINVAL, "abc%");
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: %5%", EINVAL, "%5%");
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: %Ld", EINVAL, "%Ld",
+                    1);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: %hs", EINVAL, "%hs",
+                    "a");
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: numbered and not",
+                    EINVAL, "%1$d %d", 1, 2);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: argument 33",
+                    EINVAL, "%33$d", 1);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: argument 1 missing",
+                    EINVAL, "%2$d", 1, 2);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: two types",
+                    EINVAL, "%1$d %1$s", 1);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: * in numbered",
+                    EINVAL, "%1$*d", 1, 2);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_02: width too great",
+                    EOVERFLOW, "%2147483648d", 1);
+    check_fmt_error("HLRQ_LIBC_FORMAT___LIBC_FORMAT_03: output too long",
+                    EOVERFLOW, "x%2147483647d", 1);
+    (void) snprintf(buf, sizeof(buf), "%s", "zz");
+    check_int("HLRQ_LIBC_SPRINTF_SNPRINTF_01: snprintf() of size 0",
+              snprintf(buf, 0U, "%d", 12345), 5);
+    check_str("HLRQ_LIBC_SPRINTF_SNPRINTF_01: nothing stored", buf, "zz");
+    check_int("HLRQ_LIBC_SPRINTF_SNPRINTF_01: snprintf() of NULL",
+              snprintf(NULL, 0U, "%d", 12345), 5);
+    check_int("HLRQ_LIBC_SPRINTF_SNPRINTF_01: snprintf() cuts",
+              snprintf(buf, 4U, "%s", "abcdef"), 6);
+    check_str("HLRQ_LIBC_SPRINTF_SNPRINTF_01: the bytes kept", buf, "abc");
+    check_int("HLRQ_LIBC_SPRINTF_SPRINTF_01: sprintf()",
+              sprintf(buf, "%d-%s", 42, "x"), 4);
+    check_str("HLRQ_LIBC_SPRINTF_SPRINTF_01: the bytes stored", buf, "42-x");
+    check_int("HLRQ_LIBC_PRINTF_PRINTF_01: printf() of nothing", printf("%s",
+              ""), 0);
+}
+
+/* The floating conversions. */
+static void test_printf_floats(void)
+{
+    double inf = strtod("inf", NULL);
+    double nan = strtod("nan", NULL);
+
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01: %e",
+              "1.250000e+00|-1.0e-300|0.000000e+00|-0e+00|1.E+10", 49,
+              "%e|%.1e|%e|%.0e|%#.0E", 1.25, -1e-300, 0.0, -0.0, 1e10);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: %f",
+              "3.250000|-0.500000|0|2.|0.0010", 30, "%f|%f|%.0f|%#.0f|%.4f",
+              3.25, -0.5, 0.4, 2.0, 0.001);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: ties to even",
+              "0|2|2|0.2|0.12|0.38", 19, "%.0f|%.0f|%.0f|%.1f|%.2f|%.2f", 0.5,
+              1.5, 2.5, 0.25, 0.125, 0.375);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: exact digits of 0.1",
+              "0.1000000000000000055511151231257827021182", 42, "%.40f",
+              0.1);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01: %g",
+              "100000|1e+06|0.0001|1e-05|0.1|0.30000000000000004", 49,
+              "%g|%g|%g|%g|%g|%.17g", 100000.0, 1000000.0, 0.0001, 0.00001,
+              0.1, 0.1 + 0.2);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_03: the flag # of %g",
+              "1.00000|1.|100.|1e+02", 21, "%#g|%#.1g|%#.3g|%.1g", 1.0, 1.0,
+              100.0, 100.0);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01: %a and %A",
+              "0x1p+0|-0X1.8P+1|0x0p+0|0x1p-1074", 33, "%a|%A|%a|%a", 1.0,
+              -3.0, 0.0, 0x1p-1074);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03: %a rounded to nearest even",
+              "0x2p+0|0x1p+0|0x2.0p+0|0x1.0p+0|0x1.000p+0", 42,
+              "%.0a|%.0a|%.1a|%.1a|%.3a", 1.5, 1.25, 1.96875, 1.03125, 1.0);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_01: infinities",
+              "inf|-INF|  inf|+inf", 19, "%f|%E|%05g|%+a", inf, -inf, inf,
+              inf);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_02: NaNs", "nan|NAN", 7,
+              "%f|%G", nan, nan);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02: the padding",
+              "[+00001.50e+00][1.50e+00     ][     1.50e+00]", 45,
+              "[%+013.2e][%-13.2e][%13.2e]", 1.5, 1.5, 1.5);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04: the padding of %a",
+              "[-0x0001p+0][0x1p+0  ]", 22, "[%010a][%-8a]", -1.0, 1.0);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01: DBL_MAX",
+              "1.7976931348623157e+308", 23, "%.16e", DBL_MAX);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01: the least double",
+              "4.9406564584124654417656879286822137236505980e-324", 50,
+              "%.43e", 0x1p-1074);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01: long double",
+              "0x1.99ap-4|0.1|1.000e-4000|1.18973e+4932", 40,
+              "%.3La|%Lg|%.3Le|%.5Le", 0.1L, 0.1L, 1e-4000L, LDBL_MAX);
+#if __LDBL_MANT_DIG__ == 64
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01: 0.1L of x86_64",
+              "1.000000000000000000013552527156e-01", 36, "%.30Le", 0.1L);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02: 0.1L and LDBL_MAX",
+              "0x1.999999999999999ap-4|0x1.fffffffffffffffep+16383", 51,
+              "%La|%La", 0.1L, LDBL_MAX);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01: 1e-4000L of x86_64",
+              "9.999999999999999999872576603777e-4001", 38, "%.30Le",
+              1e-4000L);
+#else
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01: 0.1L of arm64",
+              "1.000000000000000000000000000000e-01", 36, "%.30Le", 0.1L);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02: 0.1L and LDBL_MAX",
+              "0x1.999999999999999999999999999ap-4|"
+              "0x1.ffffffffffffffffffffffffffffp+16383", 75, "%La|%La", 0.1L,
+              LDBL_MAX);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01: 1e-4000L of arm64",
+              "1.000000000000000000000000000000e-4000", 38, "%.30Le",
+              1e-4000L);
+#endif
+}
+
+/*
+ * The digits of a long double far from 1 come from malloc(): without
+ * memory, the conversion fails with ENOMEM, the others work.
+ *
+ * MISRA C:2025 Rule 21.3, Rule 22.8 and Rule 22.9 deviation (this
+ * function): it fills the heap of the partition with malloc() and frees it
+ * after; errno is set to 0 before the conversion and tested after it.
+ */
+static void test_printf_memory(void)
+{
+    static void *blocks[32];
+    char buf[32];
+    size_t count = 0U;
+    size_t i;
+    pok_bool_t ok = TRUE;
+    int ret;
+
+    while ((count < 32U) && ok) {
+        blocks[count] = malloc(4000U);
+        if (blocks[count] == NULL) {
+            ok = FALSE;
+        } else {
+            count++;
+        }
+    }
+    errno = 0;
+    ret = snprintf(buf, sizeof(buf), "%Le", LDBL_MAX);
+    check_true("HLRQ_LIBC_FORMAT___LIBC_FORMAT_05: no memory sets ENOMEM",
+               (ret == -1) && (errno == ENOMEM));
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01: 1.5L without memory",
+              "1.500000e+00", 12, "%Le", 1.5L);
+    for (i = 0U; i < count; i++) {
+        free(blocks[i]);
+    }
+}
+
+/*
+ * The functions of formatted output, named after their HLRs; errno is set
+ * back to its value from before the checks, which the process ERRNO
+ * checks.
+ */
+static void test_printf(void)
+{
+    int saved_errno = errno;
+
+    test_printf_integers();
+    test_printf_floats();
+    test_printf_memory();
+    errno = saved_errno;
 }
 
 /* The reference classes of the C locale (ASCII), for the ctype checks. */

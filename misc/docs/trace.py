@@ -80,6 +80,11 @@
 # Modified by Kirill Brazhnikov, 2026-12-11: atof(), strtod(), strtof()
 # and strtold() have their requirements: SRQ_LIBC_STDLIB_007 and 012 left
 # ROLLOUT.
+#
+# Modified by Kirill Brazhnikov, 2026-12-12: the functions of formatted
+# output (printf.c, sprintf.c and the engine format.c and format_float.c)
+# have their requirements; the rest of libpok/libc/stdio and the SRQs of
+# fprintf(), sscanf() and the streams stay in ROLLOUT.
 
 import argparse
 import collections
@@ -115,12 +120,17 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # without HLRs are listed, but don't fail the strict check; every other
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
-ROLLOUT = ("libpok/libc/stdio/",
+ROLLOUT = ("libpok/libc/stdio/stream.c",
+           "libpok/libc/stdio/putchar.c", "libpok/libc/stdio/puts.c",
            "libpok/libc/stdlib/abort.c",
            "libpok/libc/time/", "libpok/libm/",
            "SRQ_LIBC_ASSERT_",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
-           "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_",
+           "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_002",
+           "SRQ_LIBC_STDIO_008", "SRQ_LIBC_STDIO_009", "SRQ_LIBC_STDIO_01",
+           "SRQ_LIBC_STDIO_020", "SRQ_LIBC_STDIO_021", "SRQ_LIBC_STDIO_022",
+           "SRQ_LIBC_STDIO_023", "SRQ_LIBC_STDIO_024", "SRQ_LIBC_STDIO_025",
+           "SRQ_LIBC_STDIO_026", "SRQ_LIBC_STDIO_027",
            "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
            "SRQ_LIBC_TIME_",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
