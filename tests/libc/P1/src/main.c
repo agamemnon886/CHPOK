@@ -40,6 +40,9 @@
  * their variants), named after their HLRs; checks of the allocation of
  * memory (malloc() and the like, strdup(), strndup()), with an error handler
  * that checks the application error of a bad free(); checks of <inttypes.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-11: checks of strtod(), strtof(),
+ * strtold() and atof().
  */
 
 /*
@@ -1019,6 +1022,169 @@ static void test_inttypes(void)
     errno = saved_errno;
 }
 
+/*
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation (this function): it checks
+ * how strtod(), strtof() and strtold() set errno, setting errno before a
+ * call and testing it after only where a check needs it.
+ */
+
+/* The checks of strtold() whose result depends on the long double format. */
+static void test_strtold(void)
+{
+    static void *blocks[32];
+    static const char *half = "1.000000000000000000054210108624275221700"
+                              "3726400434970855712890625";
+    static const char *above = "1.000000000000000000054210108624275221700"
+                               "37264004349708557128906250000001";
+    const char *s = "1.5";
+    char *end = NULL;
+    size_t count = 0U;
+    size_t i;
+    pok_bool_t ok = TRUE;
+
+    /* 1 + 2^-64: a tie for x86_64 (to 1), exact on arm64. */
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_01: strtold() of a tie",
+               strtold(half, NULL) == 0x1.0000000000000001p0L);
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_01: strtold() above a tie",
+               strtold(above, NULL) ==
+               0x1.00000000000000010000000000000000000001p0L);
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_01: strtold(\"0.1\")",
+               strtold("0.1", NULL) == 0.1L);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_02: strtold() overflows",
+               strtold("-1e4933", NULL) < -0x1p16383L);
+    check_int("HLRQ_LIBC_STRTOD_STRTOLD_02: strtold() sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_03: strtold() underflows",
+               strtold("1e-5000", NULL) == 0.0L);
+    check_int("HLRQ_LIBC_STRTOD_STRTOLD_03: strtold() sets ERANGE", errno,
+              ERANGE);
+
+    errno = 0;
+    while ((count < 32U) && ok) {
+        blocks[count] = malloc(4000U);
+        if (blocks[count] == NULL) {
+            ok = FALSE;
+        } else {
+            count++;
+        }
+    }
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_07: strtold() without memory",
+               strtold(s, &end) == 0.0L);
+    check_int("HLRQ_LIBC_STRTOD_STRTOLD_07: strtold() sets ENOMEM", errno,
+              ENOMEM);
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_07: strtold() end", end == s);
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_01: strtold() of hex without memory",
+               strtold("0x1.8p0", NULL) == 1.5L);
+    for (i = 0U; i < count; i++) {
+        free(blocks[i]);
+    }
+}
+
+/* strtod(), strtof(), strtold() and atof(), named after their HLRs. */
+static void test_strtod(void)
+{
+    int saved_errno = errno;
+    const char *s = "  -12.5e-1x";
+    const char *t = "-InFiNiTyy";
+    const char *u = "nan(n_1)z";
+    const char *v = " +.e1";
+    char *end = NULL;
+    double d;
+
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod()",
+               strtod(s, &end) == -1.25);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() end", end == &s[10]);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod(\"0.1\")",
+               strtod("0.1", NULL) == 0x1.999999999999ap-4);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of a tie",
+               strtod("9007199254740993", NULL) == 0x1p53);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() above a tie",
+               strtod("9007199254740993.00000000000000000001", NULL) ==
+               0x1.0000000000001p53);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of hexadecimal",
+               strtod("0X1.8P1", NULL) == 3.0);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of an exact subnormal",
+               strtod("0x1p-1074", NULL) == 0x1p-1074);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod(\"0x\") end",
+               (strtod("0x", &end) == 0.0) && (end[0] == 'x'));
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_01: errno unchanged", errno, 0);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_02: strtod() overflows",
+               strtod("1e309", NULL) > 0x1.fffffffffffffp1023);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_02: strtod() sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_02: strtod() rounds up to overflow",
+               strtod("-0x1.fffffffffffff8p1023", NULL) <
+               -0x1.fffffffffffffp1023);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_02: strtod() of hex sets ERANGE",
+              errno, ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: strtod() underflows",
+               strtod("4.9406564584124654e-324", NULL) == 0x1p-1074);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_03: strtod() sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: strtod() of a hard case",
+               strtod("2.2250738585072011e-308", NULL) ==
+               0x0.fffffffffffffp-1022);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_03: hard case sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: strtod() underflows to 0",
+               strtod("1e-400", NULL) == 0.0);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_03: strtod() to 0 sets ERANGE",
+              errno, ERANGE);
+    errno = 0;
+    d = strtod(t, &end);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_04: strtod() of -INFINITY",
+               (d < -0x1.fffffffffffffp1023) && (end == &t[9]));
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_04: strtod(\"infinit\") end",
+               (strtod("infinit", &end) > 0x1.fffffffffffffp1023) &&
+               (end[0] == 'i'));
+    d = strtod(u, &end);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_05: strtod() of a NaN",
+               (d != d) && (end == &u[8]));
+    d = strtod(v, &end);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_06: strtod() of no number",
+               (d == 0.0) && (end == v));
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_06: errno unchanged", errno, 0);
+
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_01: strtof() of a tie",
+               strtof("1.000000059604644775390625", NULL) == 1.0f);
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_01: strtof() above a tie",
+               strtof("1.0000000596046447753906250001", NULL) ==
+               0x1.000002p0f);
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_02: strtof() overflows",
+               strtof("3.4028236e38", NULL) > 0x1.fffffep127f);
+    check_int("HLRQ_LIBC_STRTOD_STRTOF_02: strtof() sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_03: strtof() underflows",
+               strtof("1e-46", NULL) == 0.0f);
+    check_int("HLRQ_LIBC_STRTOD_STRTOF_03: strtof() sets ERANGE", errno,
+              ERANGE);
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_05: strtof() of a NaN",
+               strtof("-NAN", NULL) != strtof("-NAN", NULL));
+
+    test_strtold();
+
+    errno = 0;
+    check_true("HLRQ_LIBC_ATOI_ATOF_01: atof()",
+               atof(" 2.5e1x") == 25.0);
+    check_true("HLRQ_LIBC_ATOI_ATOF_02: atof() of no number",
+               atof("e1") == 0.0);
+    check_true("HLRQ_LIBC_ATOI_ATOF_01: atof() overflows",
+               atof("1e400") > 0x1.fffffffffffffp1023);
+    check_int("HLRQ_LIBC_ATOI_ATOF_03: atof() leaves errno", errno, 0);
+
+    /* The process ERRNO checks the errno of the main process. */
+    errno = saved_errno;
+}
+
 static void test_printf(void)
 {
     char buf[64];
@@ -1474,6 +1640,7 @@ void main(void)
     test_stdlib();
     test_malloc();
     test_inttypes();
+    test_strtod();
     test_printf();
     test_ctype();
     test_time();

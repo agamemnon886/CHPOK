@@ -34,6 +34,9 @@
  * strtoll(), strtoul(), strtoull(), bsearch(), qsort() and qsort_r()
  * declared; <stdint.h>, whose names the standard doesn't allow here, is no
  * longer included. The functions of the allocation of memory are declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-11: atof(), strtod(), strtof() and
+ * strtold() are declared.
  */
 
 /*
@@ -123,6 +126,7 @@ typedef struct {
 void abort(void);
 int abs(int i);
 void *aligned_alloc(size_t alignment, size_t size);
+double atof(const char *str);
 int atoi(const char *str);
 long atol(const char *nptr);
 long long atoll(const char *nptr);
@@ -145,7 +149,10 @@ int rand(void);
 void *realloc(void *ptr, size_t size);
 void *reallocarray(void *ptr, size_t nelem, size_t elsize);
 void srand(unsigned int seed);
+double strtod(const char *nptr, char **endptr);
+float strtof(const char *nptr, char **endptr);
 long strtol(const char *nptr, char **endptr, int base);
+long double strtold(const char *nptr, char **endptr);
 long long strtoll(const char *nptr, char **endptr, int base);
 unsigned long strtoul(const char *str, char **endptr, int base);
 unsigned long long strtoull(const char *str, char **endptr, int base);

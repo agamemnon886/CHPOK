@@ -23,16 +23,18 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-11: atof() is added.
  */
 
 /*
- * atoi(), atol() and atoll() of libpok's C library: the conversion of
- * the decimal integer at the start of a string.
+ * atoi(), atol(), atoll() and atof() of libpok's C library: the conversion of
+ * the decimal integer, or of the number, at the start of a string.
  */
 
 /**
  * @file
- * atoi(), atol() and atoll() of libpok.
+ * atoi(), atol(), atoll() and atof() of libpok.
  */
 
 #include <stdlib.h>
@@ -42,9 +44,9 @@
 /*
  * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation (this file): the functions
  * keep errno unchanged, as their requirements say: they save errno before
- * they call strtol() or strtoll() and set it back after, instead of setting
- * it to 0 and testing it; an integer out of range gives the limit of the
- * type, which the value returned shows.
+ * they call strtol(), strtoll() or strtod() and set it back after, instead
+ * of setting it to 0 and testing it; a number out of range gives the limit
+ * of the type, or HUGE_VAL, which the value returned shows.
  */
 
 /**
@@ -303,4 +305,69 @@ long long atoll(const char *nptr)
 
     errno = saved;
     return result;
+}
+
+/**
+ * @funcname atof
+ *
+ * @description
+ * Converts the number at the start of a string, after its white space, to a
+ * double, as strtod() does (C standard), without changing errno.
+ *
+ * @params
+ * @table
+ * @row{str, const char *, [in] The string.}
+ * @endtable
+ *
+ * @return The value of the number, HUGE_VAL with its sign if it overflows, or 0
+ * if there is none.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{saved, int, The value of errno before the call}
+ * @row{value, double, The result of strtod()}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_ATOI_ATOF_01}: If @p str holds, after its leading
+ *   white-space bytes, a number that @p strtod() converts, @p atof() shall
+ *   return the value that @p strtod() returns for it.
+ *   @traced_from{SRQ_LIBC_STDLIB_007}
+ *   @traces_to{LLRQ_LIBC_ATOI_ATOF_01}
+ * - @hlrid{HLRQ_LIBC_ATOI_ATOF_02}: If @p str holds no such number after its
+ *   leading white-space bytes, @p atof() shall return 0.
+ *   @traced_from{SRQ_LIBC_STDLIB_007}
+ *   @traces_to{LLRQ_LIBC_ATOI_ATOF_01}
+ * - @hlrid{HLRQ_LIBC_ATOI_ATOF_03}: @p atof() shall leave @p errno as it is.
+ *   @traced_from{SRQ_LIBC_STDLIB_007}
+ *   @traces_to{LLRQ_LIBC_ATOI_ATOF_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_ATOI_ATOF_01}: @p atof() shall call @p strtod() once with
+ *   @p str and @p NULL, set @p errno back to its value from before that call,
+ *   and return the result of @p strtod().
+ *   @traced_from{HLRQ_LIBC_ATOI_ATOF_01, HLRQ_LIBC_ATOI_ATOF_02,
+ *     HLRQ_LIBC_ATOI_ATOF_03}
+ *
+ * @design
+ * 1. Set @p saved to @p errno. @llrref{LLRQ_LIBC_ATOI_ATOF_01}
+ * 2. Call @p strtod() with the arguments @p str and @p NULL, and store the
+ *    result in @p value. @llrref{LLRQ_LIBC_ATOI_ATOF_01}
+ * 3. Set @p errno to @p saved. @llrref{LLRQ_LIBC_ATOI_ATOF_01}
+ * 4. Return @p value. @llrref{LLRQ_LIBC_ATOI_ATOF_01}
+ *
+ * @calls
+ * - `__errno_location()`
+ * - strtod()
+ */
+double atof(const char *str)
+{
+    int saved = errno;
+    double value = strtod(str, NULL);
+
+    errno = saved;
+    return value;
 }

@@ -76,6 +76,10 @@
 # allocation of memory (malloc() and the like, strdup(), strndup()) has
 # its requirements too and left ROLLOUT, as has the area inttypes
 # (SRQ_LIBC_INTTYPES_*, whose functions are in libpok/libc/stdlib).
+#
+# Modified by Kirill Brazhnikov, 2026-12-11: atof(), strtod(), strtof()
+# and strtold() have their requirements: SRQ_LIBC_STDLIB_007 and 012 left
+# ROLLOUT.
 
 import argparse
 import collections
@@ -118,7 +122,6 @@ ROLLOUT = ("libpok/libc/stdio/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
            "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_",
            "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
-           "SRQ_LIBC_STDLIB_007", "SRQ_LIBC_STDLIB_012",
            "SRQ_LIBC_TIME_",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
