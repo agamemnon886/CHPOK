@@ -40,7 +40,8 @@
  * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
  * the results of the kernel's services are EOK and the error numbers of POSIX
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
- * instead of pok_ret_e. The modifications are distributed under the POK licence
+ * instead of pok_ret_e.
+ * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  *
  * Modified by Kirill Brazhnikov, 2026-11-12: the function declarations are

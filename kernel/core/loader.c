@@ -62,9 +62,9 @@
  * errno.h of JetOS is the <errno.h> of libpok's C library.
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
- * <uapi/jetos_errno.h>, which is removed. The modifications are distributed
- * under the POK licence (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped
- * at 80 columns.
+ * <uapi/jetos_errno.h>, which is removed.
+ * The modifications are distributed under the POK licence
+ * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
 
 /**
