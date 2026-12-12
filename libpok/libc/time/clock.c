@@ -34,7 +34,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
- * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. clock()
+ * reads CLOCK_MONOTONIC, the system time, as CLOCK_REALTIME gives the calendar
+ * time now.
  */
 
 /**
@@ -53,7 +55,8 @@
  * @funcname clock
  *
  * @description
- * Returns the processor time (C standard): the system time, in nanoseconds.
+ * Returns the processor time (C standard): the system time, in nanoseconds
+ * (the time of the monotonic clock).
  *
  * @return The time, or -1 if it isn't available.
  *
@@ -72,7 +75,7 @@
  *
  * @design
  * 1. Set @p ret to
- *    @p{pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)CLOCK_REALTIME,}
+ *    @p{pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)CLOCK_MONOTONIC,}
  *    @p{(uintptr_t)&t)}.
  * 2. If @p ret is not equal to @p{EOK}:
  *    1. Return @p -1.
@@ -91,7 +94,7 @@ clock_t clock(void)
      * integers; the kernel converts the address back to a pointer.
      */
     int32_t ret = pok_syscall2(POK_SYSCALL_CLOCK_GETTIME,
-                                 (uintptr_t)CLOCK_REALTIME, (uintptr_t)&t);
+                                 (uintptr_t)CLOCK_MONOTONIC, (uintptr_t)&t);
     
     if(ret != EOK) {
         return -1; // Not supported.

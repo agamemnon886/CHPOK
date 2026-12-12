@@ -39,7 +39,8 @@
  * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
  * the results of the kernel's services are EOK and the error numbers of POSIX
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
- * instead of pok_ret_e.
+ * instead of pok_ret_e. jet_calendar_time() is replaced by
+ * jet_boot_calendar_time(), the calendar time at boot.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -73,12 +74,13 @@
 #define jet_system_time() ja_system_time()
 
 /**
- * @macroname jet_calendar_time
+ * @macroname jet_boot_calendar_time
  *
  * @description
- * Return calendar time, in seconds since Epoch.
+ * Return the calendar time at the start of the module, in seconds since the
+ * Epoch.
  */
-#define jet_calendar_time() ja_calendar_time()
+#define jet_boot_calendar_time() ja_boot_calendar_time()
 
 /** @prototypes */
 int32_t pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val);

@@ -49,7 +49,9 @@
  * snprintf(), sprintf(), vsnprintf()), named after their HLRs; checks of the
  * streams (fputc(), putc(), fputs(), puts(), fwrite(), fprintf(), fflush(),
  * setvbuf(), setbuf(), ferror(), feof(), clearerr(), perror()). Checks of
- * sscanf() and vsscanf(), named after their HLRs.
+ * sscanf() and vsscanf(), named after their HLRs. Checks of the two clocks
+ * of clock_gettime(): CLOCK_REALTIME gives the calendar time, CLOCK_MONOTONIC
+ * the time since the start.
  */
 
 /*
@@ -2190,8 +2192,14 @@ static void test_time(void)
 {
     time_t t0 = 0;
     time_t leap = 951827696;                    /* 2000-02-29 12:34:56 UTC */
+    time_t now;
     struct tm tm;
+    struct timespec ts;
+    struct timespec mono0;
+    struct timespec mono1;
     char buf[64];
+    int ret;
+    int ret2;
 
     (void) gmtime_r(&t0, &tm);
     check_true("gmtime epoch",
@@ -2236,6 +2244,23 @@ static void test_time(void)
     check_str("strftime ISO year after", buf,
               "2009-W01-1|09|52|52|29|11 PM");
     check_int("difftime", (int64_t) difftime(10, 4), 6);
+
+    /* The real-time clock gives the calendar time, as time() does. */
+    ret = clock_gettime(CLOCK_REALTIME, &ts);
+    now = time(NULL);
+    check_true("clock_gettime(CLOCK_REALTIME) is the calendar time",
+               (ret == 0) && (ts.tv_sec >= (now - 1))
+               && (ts.tv_sec <= (now + 1)));
+    /* The monotonic clock gives the time since the start, which grows. */
+    ret = clock_gettime(CLOCK_MONOTONIC, &mono0);
+    ret2 = clock_gettime(CLOCK_MONOTONIC, &mono1);
+    check_true("clock_gettime(CLOCK_MONOTONIC) is the time since the start",
+               (ret == 0) && (ret2 == 0) && (mono0.tv_sec < 3600)
+               && ((mono1.tv_sec > mono0.tv_sec)
+                   || ((mono1.tv_sec == mono0.tv_sec)
+                       && (mono1.tv_nsec >= mono0.tv_nsec))));
+    check_int("clock_gettime() of another clock",
+              clock_gettime((clockid_t) 2, &ts), -1);
 }
 
 static void test_strerror(void)

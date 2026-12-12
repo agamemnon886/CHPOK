@@ -85,7 +85,9 @@ libc    One partition, with an error handler. Checks libpok's C library: every
         "stdio: ..."), the ctype functions for every
         argument from -1 to 255 and for arguments outside that range,
         gmtime/asctime, and every strftime conversion, including ISO 8601
-        weeks at year boundaries; errno (0 at the start, one per process: a
+        weeks at year boundaries; the two clocks of clock_gettime()
+        (CLOCK_REALTIME gives the calendar time, CLOCK_MONOTONIC the time
+        since the start); errno (0 at the start, one per process: a
         second process, ERRNO, runs in NORMAL mode and prints the DONE
         line), and the messages of strerror() and strerror_r(), with their
         truncation and ERANGE. The checks named after an HLR (HLRQ_LIBC_...)

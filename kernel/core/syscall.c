@@ -88,7 +88,8 @@
  * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
  * the results of the kernel's services are EOK and the error numbers of POSIX
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
- * instead of pok_ret_e.
+ * instead of pok_ret_e. the clock calls trace to the monotonic clock too
+ * (SRQ_JET_TIME_009).
  */
 
 #include <config.h>
@@ -227,7 +228,7 @@ static int32_t unprotected_syscall(
  *   @p pok_core_syscall_internal() shall handle the console write, clock and
  *   time calls itself.
  *   @traced_from{SRQ_JET_CONS_001, SRQ_JET_TIME_002, SRQ_JET_TIME_007,
- *     SRQ_JET_TIME_003}
+ *     SRQ_JET_TIME_003, SRQ_JET_TIME_009}
  *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01,
  *     LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02,
  *     LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}

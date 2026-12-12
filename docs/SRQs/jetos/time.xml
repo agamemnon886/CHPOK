@@ -62,12 +62,14 @@
 
   <section xml:id="SRQ_JET_TIME_002" role="requirement">
     <title><phrase role="srq">SRQ_JET_TIME_002</phrase></title>
-    <para>JetOS shall give the system time to a partition that asks for
-    the time of the real-time clock.</para>
+    <para>JetOS shall give the calendar time, in nanoseconds since the
+    Epoch, to a partition that asks for the time of the real-time clock:
+    the calendar time read at the start of the module plus the system
+    time.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The partition library builds its time services on the
-      system time; no other clock exists in the module.</para>
+      <para>The real-time clock of POSIX gives the calendar time; the
+      monotonic clock gives the system time (SRQ_JET_TIME_009).</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -77,6 +79,26 @@
       <title>Traces To:</title>
       <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
         HLRQ_TIME_POK_CLOCK_GETTIME_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_TIME_009" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_009</phrase></title>
+    <para>JetOS shall give the system time to a partition that asks for
+    the time of the monotonic clock.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The partition library builds its time services (GET_TIME,
+      clock()) on the system time, which never decreases.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+        HLRQ_TIME_POK_CLOCK_GETTIME_04</para>
     </formalpara>
   </section>
 
@@ -115,9 +137,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_BSP_JA_CALENDAR_TIME_01
-        HLRQ_PIT_JA_CALENDAR_TIME_01
-        HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+      <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
         HLRQ_TIME_JET_TIME_01</para>
     </formalpara>
   </section>
@@ -219,7 +239,6 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_BSP_ARM64_JA_BSP_INIT_02
-        HLRQ_PIT_JA_CALENDAR_TIME_01
         HLRQ_PIT_RTC_REGISTER_01
         HLRQ_PIT_RTC_READY_01
         HLRQ_PIT_RTC_READY_02
@@ -230,7 +249,9 @@
         HLRQ_PIT_RTC_CALENDAR_TIME_01
         HLRQ_PIT_RTC_CALENDAR_TIME_02
         HLRQ_PIT_RTC_CALENDAR_TIME_03
-        HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_02</para>
+        HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_02
+        HLRQ_BSP_JA_BOOT_CALENDAR_TIME_01
+        HLRQ_PIT_JA_BOOT_CALENDAR_TIME_01</para>
     </formalpara>
   </section>
 </chapter>

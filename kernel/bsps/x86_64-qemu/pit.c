@@ -67,7 +67,8 @@
  * from the real-time clock of the PC (rtc_register(), rtc_ready(),
  * rtc_read_clock(), rtc_value(), days_from_civil(), rtc_calendar_time()), the
  * start of the Epoch if it gives none (it was the fixed date of 28 November
- * 2016); ja_calendar_time() adds the system time to it.
+ * 2016); ja_calendar_time() is renamed ja_boot_calendar_time() and gives that
+ * calendar time at boot: the kernel adds the system time to it.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -1065,13 +1066,13 @@ pok_time_t ja_system_time(void)
 }
 
 /**
- * @funcname ja_calendar_time
+ * @funcname ja_boot_calendar_time
  *
  * @description
- * Returns the calendar time: the calendar time at boot (read from the
- * real-time clock, or the start of the Epoch) plus the system time.
+ * Returns the calendar time at boot: read from the real-time clock, or the
+ * start of the Epoch if it gave none.
  *
- * @return The calendar time, in seconds since 1970.
+ * @return The calendar time at boot, in seconds since the Epoch.
  *
  * @globals
  * @table
@@ -1082,28 +1083,27 @@ pok_time_t ja_system_time(void)
  * None.
  *
  * @hlr
- * - @hlrid{HLRQ_PIT_JA_CALENDAR_TIME_01}: @p ja_calendar_time() shall give the
- *   calendar time, in seconds: the calendar time at boot (from the real-time
- *   clock, or the start of the Epoch) plus the system time.
- *   @traced_from{SRQ_JET_TIME_003, SRQ_JET_TIME_006}
- *   @traces_to{LLRQ_PIT_JA_CALENDAR_TIME_01}
+ * - @hlrid{HLRQ_PIT_JA_BOOT_CALENDAR_TIME_01}: @p ja_boot_calendar_time()
+ *   shall give the calendar time at boot, in seconds since the Epoch: that of
+ *   the real-time clock, or the start of the Epoch if it gave none.
+ *   @traced_from{SRQ_JET_TIME_006}
+ *   @traces_to{LLRQ_PIT_JA_BOOT_CALENDAR_TIME_01}
  *
  * @llr
- * - @llrid{LLRQ_PIT_JA_CALENDAR_TIME_01}: @p ja_calendar_time() shall return
- *   @p{base_calendar_time} plus the result of @p ja_system_time() divided by
- *   1000000000.
- *   @traced_from{HLRQ_PIT_JA_CALENDAR_TIME_01}
+ * - @llrid{LLRQ_PIT_JA_BOOT_CALENDAR_TIME_01}: @p ja_boot_calendar_time() shall
+ *   return @p{base_calendar_time}.
+ *   @traced_from{HLRQ_PIT_JA_BOOT_CALENDAR_TIME_01}
  *
  * @design
- * 1. Return @p{base_calendar_time + (time_t)(ja_system_time() / 1000000000)}.
- *    @llrref{LLRQ_PIT_JA_CALENDAR_TIME_01}
+ * 1. Return @p{base_calendar_time}.
+ *    @llrref{LLRQ_PIT_JA_BOOT_CALENDAR_TIME_01}
  *
  * @calls
- * - ja_system_time()
+ * None.
  */
-time_t ja_calendar_time(void)
+time_t ja_boot_calendar_time(void)
 {
-   return base_calendar_time + (time_t)(ja_system_time() / 1000000000);
+   return base_calendar_time;
 }
 
 #ifdef POK_NEEDS_GDB

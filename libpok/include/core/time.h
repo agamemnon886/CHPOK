@@ -40,7 +40,8 @@
  * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
  * the results of the kernel's services are EOK and the error numbers of POSIX
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
- * instead of pok_ret_e.
+ * instead of pok_ret_e. pok_time_get() (GET_TIME) reads CLOCK_MONOTONIC, the
+ * system time, as CLOCK_REALTIME gives the calendar time now.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  *
@@ -77,8 +78,8 @@ int32_t pok_time_compute_deadline (const pok_time_t relative,
 /** @endprototypes */
 
 /*
- * Returns the number of nanoseconds since the system started (the clock_gettime
- * syscall).
+ * Returns the number of nanoseconds since the system started: the time of
+ * the monotonic clock (the clock_gettime syscall for CLOCK_MONOTONIC).
  */
 static inline pok_time_t pok_time_get(void)
 {
@@ -88,7 +89,7 @@ static inline pok_time_t pok_time_get(void)
      * MISRA C:2025 Rule 11.4 deviation: system call arguments are passed as
      * integers; the kernel converts the address back to a pointer.
      */
-    if (pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)CLOCK_REALTIME,
+    if (pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)CLOCK_MONOTONIC,
                      (uintptr_t)&res) != EOK) {
         res = 0; // The time is not available.
     }

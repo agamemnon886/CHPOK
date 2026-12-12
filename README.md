@@ -965,9 +965,10 @@ A header has these fields, in this order:
      * @funcname pok_clock_gettime
      *
      * @description
-     * Stores the current time of a clock at a partition address (the
-     * clock_gettime syscall). Only CLOCK_REALTIME is supported; it is the
-     * system time.
+     * Stores the current time of a clock at a partition address, in
+     * nanoseconds (the clock_gettime syscall): for CLOCK_REALTIME the
+     * calendar time (the calendar time at boot plus the system time), for
+     * CLOCK_MONOTONIC the system time.
      *
      * @params
      * @table
@@ -988,9 +989,11 @@ A header has these fields, in this order:
      * @endtable
      *
      * @hlr
-     * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: @p pok_clock_gettime()
-     *   shall store the system time at the partition address @p val for
-     *   the clock @p{CLOCK_REALTIME} and return @p{EOK}.
+     * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: For the clock
+     *   @p{CLOCK_REALTIME}, @p pok_clock_gettime() shall store at the
+     *   partition address @p val the calendar time, in nanoseconds since
+     *   the Epoch (the calendar time at the start of the module plus the
+     *   system time), and return @p{EOK}.
      *   @traced_from{SRQ_JET_TIME_002}
      *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      * - ...
@@ -999,7 +1002,8 @@ A header has these fields, in this order:
      * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_02}: If
      *   @p jet_user_to_kernel_typed() returns an address for @p val and
      *   @p clk_id is @p{CLOCK_REALTIME}, @p pok_clock_gettime() shall
-     *   write the result of @p jet_system_time() at that address and
+     *   write at that address the result of @p jet_boot_calendar_time()
+     *   times 1000000000 plus the result of @p jet_system_time(), and
      *   return @p{EOK}.
      *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_01}
      * - ...
@@ -1012,17 +1016,25 @@ A header has these fields, in this order:
      * 2. If @p k_val is NULL: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
      *    1. Return @p{EFAULT}.
      * 3. Depending on @p{clk_id}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
-     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
+     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03},
+     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_04}
      *    1. Case @p{CLOCK_REALTIME}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
+     *       1. Set @p{*k_val} to
+     *          @p{((pok_time_t) jet_boot_calendar_time() * 1000000000) +}
+     *          @p{jet_system_time()}.
+     *       2. Leave the switch.
+     *    2. Case @p{CLOCK_MONOTONIC}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_04}
      *       1. Set @p{*k_val} to @p jet_system_time().
      *       2. Leave the switch.
-     *    2. Otherwise (default): @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
+     *    3. Otherwise (default): @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
      *       1. Set @p{*k_val} to @p -1.
      *       2. Return @p{EINVAL}.
-     * 4. Return @p{EOK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
+     * 4. Return @p{EOK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
+     *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_04}
      *
      * @calls
      * - jet_user_to_kernel()
+     * - ja_boot_calendar_time()
      * - ja_system_time()
      */
 

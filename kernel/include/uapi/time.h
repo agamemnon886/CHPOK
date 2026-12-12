@@ -27,6 +27,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: CLOCK_MONOTONIC (1) gives the
+ * system time and CLOCK_REALTIME the calendar time, in nanoseconds;
+ * CLOCK_PROCESS_CPUTIME_ID, which no service supported, is removed.
  */
 
 #ifndef JET_UAPI_TIME_H
@@ -46,7 +50,7 @@ typedef long time_t;
  * @typename clockid_t
  *
  * @description
- * The ID of a clock (POSIX): CLOCK_REALTIME or CLOCK_PROCESS_CPUTIME_ID.
+ * The ID of a clock (POSIX): CLOCK_REALTIME or CLOCK_MONOTONIC.
  */
 typedef int clockid_t;
 
@@ -60,17 +64,19 @@ typedef int clockid_t;
  * @macroname CLOCK_REALTIME
  *
  * @description
- * The system time, which the kernel gives (the only clock it supports).
+ * The real-time clock: the calendar time, in nanoseconds since the Epoch (the
+ * calendar time read at the start of the module plus the system time).
  */
 #define CLOCK_REALTIME 0
 
 /**
- * @macroname CLOCK_PROCESS_CPUTIME_ID
+ * @macroname CLOCK_MONOTONIC
  *
  * @description
- * The CPU time of the process. Not supported by the kernel.
+ * The monotonic clock: the system time, in nanoseconds since the start of the
+ * module, which never decreases.
  */
-#define CLOCK_PROCESS_CPUTIME_ID 1
+#define CLOCK_MONOTONIC 1
 
 /** @} */
 

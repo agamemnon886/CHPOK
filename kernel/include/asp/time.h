@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: ja_calendar_time() is replaced by
+ * ja_boot_calendar_time(), the calendar time at boot: the kernel adds the
+ * system time.
  */
 
 #ifndef JET_ASP_TIME_H
@@ -40,8 +44,8 @@
 /** @prototypes */
 pok_time_t ja_system_time(void);
 
-/* Return current calendar time (seconds since Epoch). */
-time_t ja_calendar_time(void);
+/* Return the calendar time at the start of the module (seconds since Epoch). */
+time_t ja_boot_calendar_time(void);
 /** @endprototypes */
 
 #ifdef POK_NEEDS_GDB
