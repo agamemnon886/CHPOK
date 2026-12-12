@@ -46,7 +46,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: checks of the functions of
  * formatted output (the conversions, numbered arguments, the errors,
- * snprintf(), sprintf(), vsnprintf()), named after their HLRs.
+ * snprintf(), sprintf(), vsnprintf()), named after their HLRs; checks of the
+ * streams (fputc(), putc(), fputs(), puts(), fwrite(), fprintf(), fflush(),
+ * setvbuf(), setbuf(), ferror(), feof(), clearerr(), perror()).
  */
 
 /*
@@ -1487,6 +1489,112 @@ static void test_printf(void)
     errno = saved_errno;
 }
 
+/*
+ * The streams and the functions that write to them, named after their HLRs;
+ * what they write to the console is on the lines that start with "stdio:".
+ * stdout is made fully and line buffered with an array of the check, whose
+ * bytes show what the stream holds, and unbuffered again.
+ *
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation (this function): errno is
+ * set before the calls that fail and tested after them.
+ */
+static void test_stdio(void)
+{
+    static char buf[16];
+    static char big[BUFSIZ];
+    static const char data[] = "abcdef";
+    int saved_errno = errno;
+    int c1;
+    int c2;
+    int c3;
+    int r1;
+    int r2;
+    int r3;
+    pok_bool_t full;
+    pok_bool_t line;
+    pok_bool_t over;
+
+    c1 = fputc('<', stdout);
+    c2 = putc('>', stdout);
+    c3 = fputc(0x13a, stdout);
+    check_int("HLRQ_LIBC_PUTCHAR_PUTCHAR_01: putchar()", putchar('\n'), '\n');
+    check_true("HLRQ_LIBC_FPUTC_FPUTC_01: fputc() and putc()",
+               (c1 == (int) '<') && (c2 == (int) '>') && (c3 == 0x3a));
+    check_int("HLRQ_LIBC_FPUTS_FPUTS_01: fputs()",
+              fputs("stdio: fputs\n", stdout), 0);
+    check_int("HLRQ_LIBC_PUTS_PUTS_01: puts()", puts("stdio: puts"), 0);
+    check_int("HLRQ_LIBC_FWRITE_FWRITE_02: fwrite() of 3 objects",
+              (int64_t) fwrite(data, 2U, 3U, stdout), 3);
+    (void) putchar('\n');
+    check_int("HLRQ_LIBC_FWRITE_FWRITE_01: fwrite() of no object",
+              (int64_t) fwrite(data, 2U, 0U, stdout), 0);
+    check_int("HLRQ_LIBC_PRINTF_FPRINTF_01: fprintf() to stdout",
+              fprintf(stdout, "stdio: fprintf %d\n", 42), 18);
+    check_int("HLRQ_LIBC_PRINTF_FPRINTF_01: fprintf() to stderr",
+              fprintf(stderr, "stdio: stderr %s\n", "ok"), 17);
+    check_int("HLRQ_LIBC_FERROR_FERROR_02: ferror(stdout) is 0",
+              ferror(stdout), 0);
+    errno = 0;
+    check_int("HLRQ_LIBC_FPUTC_FPUTC_02: fputc() to stdin",
+              fputc('x', stdin), EOF);
+    check_int("HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_01: EBADF", errno, EBADF);
+    check_int("HLRQ_LIBC_FERROR_FERROR_01: ferror(stdin) is set",
+              ferror(stdin), 1);
+    clearerr(stdin);
+    check_int("HLRQ_LIBC_FERROR_CLEARERR_01: clearerr(stdin)",
+              ferror(stdin), 0);
+    check_int("HLRQ_LIBC_FERROR_FEOF_01: feof(stdin)", feof(stdin), 0);
+    errno = 0;
+    check_int("HLRQ_LIBC_PRINTF_VFPRINTF_03: fprintf() to stdin",
+              fprintf(stdin, "x"), -1);
+    check_int("HLRQ_LIBC_PRINTF_VFPRINTF_03: EBADF", errno, EBADF);
+    check_int("HLRQ_LIBC_FPUTS_FPUTS_02: fputs() to stdin",
+              fputs("x", stdin), EOF);
+    check_int("HLRQ_LIBC_FWRITE_FWRITE_03: fwrite() to stdin",
+              (int64_t) fwrite(data, 1U, 3U, stdin), 0);
+    clearerr(stdin);
+    check_int("HLRQ_LIBC_FFLUSH_FFLUSH_01: fflush(NULL)", fflush(NULL), 0);
+    check_int("HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02: fflush(stdin)",
+              fflush(stdin), 0);
+
+    r1 = setvbuf(stdout, buf, _IOFBF, sizeof(buf));
+    (void) fputs("stdio: full", stdout);
+    full = (buf[0] == 's') && (buf[7] == 'f');
+    r2 = setvbuf(stdout, buf, _IOLBF, sizeof(buf));
+    (void) fputs("\nstdio: line\n", stdout);
+    (void) fputs("z", stdout);
+    line = buf[0] == 'z';
+    (void) fputs("\nstdio: 012345678XY", stdout);
+    over = (buf[0] == 'X') && (buf[1] == 'Y');
+    r3 = setvbuf(stdout, NULL, _IONBF, 0U);
+    (void) putchar('\n');
+    check_true("HLRQ_LIBC_SETVBUF_SETVBUF_02: setvbuf() modes",
+               (r1 == 0) && (r2 == 0) && (r3 == 0));
+    check_true("HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02: fully buffered",
+               full);
+    check_true("HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02: flushed at newline",
+               line);
+    check_true("HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02: flushed when full",
+               over);
+    errno = 0;
+    check_int("HLRQ_LIBC_SETVBUF_SETVBUF_01: setvbuf() of a bad type",
+              setvbuf(stdout, NULL, 7, 0U), -1);
+    check_int("HLRQ_LIBC_SETVBUF_SETVBUF_01: EINVAL", errno, EINVAL);
+    setbuf(stdout, big);
+    (void) fputs("stdio: setbuf\n", stdout);
+    full = (big[0] == 's') && (big[13] == '\n');
+    setbuf(stdout, NULL);
+    check_true("HLRQ_LIBC_SETVBUF_SETBUF_02: setbuf() of an array", full);
+    errno = EBADF;
+    perror("stdio: perror");
+    perror(NULL);
+    check_int("HLRQ_LIBC_PERROR_PERROR_01: perror() leaves errno", errno,
+              EBADF);
+    check_int("HLRQ_LIBC_FERROR_FERROR_02: ferror(stderr) is 0",
+              ferror(stderr), 0);
+    errno = saved_errno;
+}
+
 /* The reference classes of the C locale (ASCII), for the ctype checks. */
 static pok_bool_t in_range(int c, int lo, int hi)
 {
@@ -1907,6 +2015,7 @@ void main(void)
     test_inttypes();
     test_strtod();
     test_printf();
+    test_stdio();
     test_ctype();
     test_time();
     CREATE_ERROR_HANDLER(error_handler, 8192, &ret);

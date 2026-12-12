@@ -30,16 +30,20 @@
  * function declarations of a header are hidden by the prototypes commands.
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: sprintf() and vsprintf() are
- * declared.
+ * declared. BUFSIZ is 256; stdin, stdout and stderr are macros that give the
+ * addresses of the three streams; fprintf(), vfprintf(), fputc(), putc(),
+ * fputs(), fwrite(), fflush(), perror(), setvbuf(), setbuf(), ferror(),
+ * feof() and clearerr() are declared.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
  * the <stdio.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
- * names and defines BUFSIZ, EOF and the _IO*BF buffering modes. Rule 17.1:
- * vprintf(), vsnprintf() and vsprintf() take a va_list, as in the C
- * standard.
+ * names and defines BUFSIZ, EOF, the _IO*BF buffering modes and stdin,
+ * stdout and stderr, whose streams have names reserved for the
+ * implementation (__libc_). Rule 17.1: vprintf(), vfprintf(), vsnprintf()
+ * and vsprintf() take a va_list, as in the C standard.
  */
 #ifndef LIBJET_STDIO_H
 #define LIBJET_STDIO_H
@@ -51,9 +55,10 @@
  * @macroname BUFSIZ
  *
  * @description
- * Buffer size use by setbuf(). (Not, that function itself is not accessible).
+ * The size of the buffer that setbuf() gives a stream, and of the buffer
+ * that each stream of the library has: 256 bytes.
  */
-#define BUFSIZ 128U
+#define BUFSIZ 256U
 
 /**
  * @macroname _IOFBF
@@ -89,9 +94,36 @@
 
 typedef struct stdio_stream FILE;
 
-extern FILE* stderr;
-extern FILE* stdout;
-extern FILE* stdin;
+extern FILE __libc_stdin;
+extern FILE __libc_stdout;
+extern FILE __libc_stderr;
+
+/**
+ * @macroname stdin
+ *
+ * @description
+ * The standard input stream, a pointer to FILE: open for reading only, as a
+ * partition has no input device.
+ */
+#define stdin (&__libc_stdin)
+
+/**
+ * @macroname stdout
+ *
+ * @description
+ * The standard output stream, a pointer to FILE: it writes to the console of
+ * the partition, unbuffered when the partition starts.
+ */
+#define stdout (&__libc_stdout)
+
+/**
+ * @macroname stderr
+ *
+ * @description
+ * The standard error stream, a pointer to FILE: it writes to the console of
+ * the partition, unbuffered when the partition starts.
+ */
+#define stderr (&__libc_stderr)
 
 /**
  * @typename fpos_t
@@ -107,6 +139,11 @@ int printf(const char * format, ...)
 int vprintf(const char * format, va_list arg)
     __attribute__ ((format(printf, 1, 0)));
 
+int fprintf(FILE * stream, const char * format, ...)
+    __attribute__ ((format(printf, 2, 3)));
+int vfprintf(FILE * stream, const char * format, va_list ap)
+    __attribute__ ((format(printf, 2, 0)));
+
 int snprintf(char * s, size_t n, const char * format, ...)
     __attribute__ ((format(printf, 3, 4)));
 int vsnprintf(char * s, size_t n, const char * format, va_list arg)
@@ -117,8 +154,19 @@ int sprintf(char * s, const char * format, ...)
 int vsprintf(char * s, const char * format, va_list arg)
     __attribute__ ((format(printf, 2, 0)));
 
+int fputc(int c, FILE *stream);
+int putc(int c, FILE *stream);
 int putchar(int c);
+int fputs(const char *s, FILE *stream);
 int puts(const char *s);
+size_t fwrite(const void *ptr, size_t size, size_t nitems, FILE *stream);
+int fflush(FILE *stream);
+void perror(const char *s);
+int setvbuf(FILE *stream, char *buf, int type, size_t size);
+void setbuf(FILE *stream, char *buf);
+int ferror(FILE *stream);
+int feof(FILE *stream);
+void clearerr(FILE *stream);
 /** @endprototypes */
 
 #endif /* __LIBJET_STDIO_H_ */

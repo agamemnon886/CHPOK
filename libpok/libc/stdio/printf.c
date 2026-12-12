@@ -39,36 +39,41 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: printf() and vprintf() write with
  * the new conversion engine, __libc_format(), and return -1 with errno set on
- * an error.
+ * an error. fprintf() and vfprintf() are added; the functions write as one call
+ * that holds the lock of the stream.
  */
 
 /**
  * @file
- * printf() and vprintf() of libpok: formatted output to stdout.
+ * printf(), vprintf(), fprintf() and vfprintf() of libpok: formatted output to
+ * a stream.
  */
 
 #include <stdio.h>
+#include <stdbool.h>
+#include <msection.h>
 #include "format.h"
 #include "stream.h"
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this file implements printf() and
- * vprintf() of libpok's C library. Rule 17.1: these functions take variable
- * arguments, as in the C standard.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements printf(),
+ * vprintf(), fprintf() and vfprintf() of libpok's C library. Rule 17.1:
+ * these functions take variable arguments, as in the C standard.
  */
 
 /**
- * @funcname stream_vprintf
+ * @funcname vfprintf
  *
  * @description
- * Writes formatted output to a stream as one operation of the stream: the bytes
- * are collected and written under its lock.
+ * Writes formatted output to a stream, taking the arguments from a list of
+ * arguments (C standard, POSIX.1-2024): as one call, which holds the lock of
+ * the stream from its start to its end.
  *
  * @params
  * @table
  * @row{stream, FILE *, [in,out] The stream.}
  * @row{format, const char *, [in] The format, a string.}
- * @row{arg, va_list, [in] The arguments to convert.}
+ * @row{ap, va_list, [in] The arguments to convert.}
  * @endtable
  *
  * @return The number of bytes written, or -1 with @p errno set if there is an
@@ -79,57 +84,153 @@
  *
  * @locals
  * @table
- * @row{op, stdio_operation_t, The output operation}
- * @row{result, int, The result of the conversion}
+ * @row{out, stream_out_t, The output}
+ * @row{result, int, The result}
+ * @row{flushed, bool, Whether the end of the call succeeded}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}: If @p{__libc_format()} succeeds
- *   for @p format and @p arg, @p stream_vprintf() shall write its output to
- *   @p stream, as one operation of @p stream, and return the number of bytes
+ * - @hlrid{HLRQ_LIBC_PRINTF_VFPRINTF_01}: If @p format is valid, its output can
+ *   be made and @p stream accepts its bytes, @p vfprintf() shall write the
+ *   output of @p format and of the arguments of @p ap to @p stream, holding the
+ *   lock of @p stream for the whole call, and return the number of bytes
  *   written.
- *   @traced_from{SRQ_LIBC_STDIO_003, SRQ_LIBC_STDIO_006}
- *   @traces_to{LLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}
- * - @hlrid{HLRQ_LIBC_PRINTF_STREAM_VPRINTF_02}: If @p{__libc_format()} fails,
- *   @p stream_vprintf() shall write to @p stream the output before the error
- *   and return -1, @p errno being set to @p{EINVAL}, @p{EOVERFLOW}, @p{EILSEQ}
- *   or @p{ENOMEM}, as @p{__libc_format()} sets it.
- *   @traced_from{SRQ_LIBC_STDIO_003, SRQ_LIBC_STDIO_006, SRQ_LIBC_ERRNO_003}
- *   @traces_to{LLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}
+ *   @traced_from{SRQ_LIBC_STDIO_002, SRQ_LIBC_STDIO_006, SRQ_LIBC_STDIO_026}
+ *   @traces_to{LLRQ_LIBC_PRINTF_VFPRINTF_01, LLRQ_LIBC_PRINTF_VFPRINTF_03}
+ * - @hlrid{HLRQ_LIBC_PRINTF_VFPRINTF_02}: If @p format is invalid or its output
+ *   can't be made, @p vfprintf() shall write the output before the error to
+ *   @p stream, set @p errno to @p{EINVAL}, @p{EOVERFLOW}, @p{EILSEQ} or
+ *   @p{ENOMEM}, as @p{__libc_format()} sets it, and return -1.
+ *   @traced_from{SRQ_LIBC_STDIO_002, SRQ_LIBC_STDIO_006, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_PRINTF_VFPRINTF_01, LLRQ_LIBC_PRINTF_VFPRINTF_03}
+ * - @hlrid{HLRQ_LIBC_PRINTF_VFPRINTF_03}: If @p stream refuses a byte of the
+ *   output, @p vfprintf() shall write no byte after it, set the error indicator
+ *   of @p stream and @p errno to @p{EBADF} for a stream that is not an output
+ *   stream (@p{stdin}), @p{EIO} if the console refuses the bytes, and
+ *   return -1.
+ *   @traced_from{SRQ_LIBC_STDIO_002, SRQ_LIBC_STDIO_006, SRQ_LIBC_STDIO_024,
+ *     SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_PRINTF_VFPRINTF_01, LLRQ_LIBC_PRINTF_VFPRINTF_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}: @p stream_vprintf() shall call
- *   @p stdio_operation_begin() once with the address of @p op and @p stream,
- *   @p{__libc_format()} once with @p{stdio_operation_emit_character}, the
- *   address of @p op, @p format and @p arg, then @p stdio_operation_end() once
- *   with the address of @p op, and return the result of @p{__libc_format()}.
- *   @traced_from{HLRQ_LIBC_PRINTF_STREAM_VPRINTF_01,
- *     HLRQ_LIBC_PRINTF_STREAM_VPRINTF_02}
+ * - @llrid{LLRQ_LIBC_PRINTF_VFPRINTF_01}: @p vfprintf() shall call
+ *   @p msection_enter() once with the lock of @p stream, @p{__libc_format()}
+ *   once with @p{__libc_stream_emit()} and the address of an output of
+ *   @p stream not yet failed, and @p{__libc_stream_end()} once with @p stream.
+ *   @traced_from{HLRQ_LIBC_PRINTF_VFPRINTF_01, HLRQ_LIBC_PRINTF_VFPRINTF_02,
+ *     HLRQ_LIBC_PRINTF_VFPRINTF_03}
+ * - @llrid{LLRQ_LIBC_PRINTF_VFPRINTF_02}: If the output failed or
+ *   @p{__libc_stream_end()} returned @p false, @p vfprintf() shall return -1.
+ *   @traced_from{HLRQ_LIBC_PRINTF_VFPRINTF_03}
+ * - @llrid{LLRQ_LIBC_PRINTF_VFPRINTF_03}: If the output didn't fail and
+ *   @p{__libc_stream_end()} returned @p true, @p vfprintf() shall return the
+ *   result of @p{__libc_format()}.
+ *   @traced_from{HLRQ_LIBC_PRINTF_VFPRINTF_01, HLRQ_LIBC_PRINTF_VFPRINTF_02}
  *
  * @design
- * 1. Call @p stdio_operation_begin() with the arguments @p{&op} and @p stream.
- *    @llrref{LLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}
- * 2. Call @p{__libc_format()} with the arguments
- *    @p{stdio_operation_emit_character}, @p{&op}, @p format and @p arg, and
- *    store the result in @p result. @llrref{LLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}
- * 3. Call @p stdio_operation_end() with the argument @p{&op}, and discard the
- *    result. @llrref{LLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}
- * 4. Return @p result. @llrref{LLRQ_LIBC_PRINTF_STREAM_VPRINTF_01}
+ * 1. Set @p{out.stream} to @p stream. @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
+ * 2. Set @p{out.failed} to @p false. @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
+ * 3. Call @p msection_enter() with the argument @p{&stream->lock}.
+ *    @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
+ * 4. Call @p{__libc_format()} with the arguments @p{__libc_stream_emit},
+ *    @p{&out}, @p format and @p ap, and store the result in @p result.
+ *    @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
+ * 5. Call @p{__libc_stream_end()} with the argument @p stream, and store the
+ *    result in @p flushed. @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
+ * 6. If @p{out.failed} is @p true or @p flushed is @p false:
+ *    @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_02}
+ *    1. Set @p result to @p{-1}.
+ * 7. Return @p result. @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_02},
+ *    @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_03}
  *
  * @calls
- * - stdio_operation_begin()
+ * - msection_enter()
  * - `__libc_format()`
- * - stdio_operation_end()
+ * - `__libc_stream_end()`
  */
-static int stream_vprintf(FILE * stream, const char * format, va_list arg)
+int vfprintf(FILE * stream, const char * format, va_list ap)
 {
-    stdio_operation_t op;
+    stream_out_t out;
     int result;
+    bool flushed;
 
-    stdio_operation_begin(&op, stream);
-    result = __libc_format(stdio_operation_emit_character, &op, format, arg);
-    (void) stdio_operation_end(&op);
+    out.stream = stream;
+    out.failed = false;
+    msection_enter(&stream->lock);
+    result = __libc_format(__libc_stream_emit, &out, format, ap);
+    flushed = __libc_stream_end(stream);
+    if (out.failed || !flushed) {
+        result = -1;
+    }
     return result;
+}
+
+/**
+ * @funcname fprintf
+ *
+ * @description
+ * Writes formatted output to a stream (C standard, POSIX.1-2024), as one call
+ * that holds the lock of the stream.
+ *
+ * @params
+ * @table
+ * @row{stream, FILE *, [in,out] The stream.}
+ * @row{format, const char *, [in] The format, a string.}
+ * @row{..., ..., [in] The arguments to convert.}
+ * @endtable
+ *
+ * @return The number of bytes written, or -1 with @p errno set if there is an
+ * error.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{ap, va_list, The arguments}
+ * @row{res, int, The result of @p vfprintf()}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PRINTF_FPRINTF_01}: If @p format is valid, its output can
+ *   be made and @p stream accepts its bytes, @p fprintf() shall write the
+ *   output of @p format and of the arguments after it to @p stream, as one
+ *   call, and return the number of bytes written.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_002, SRQ_LIBC_STDIO_026}
+ *   @traces_to{LLRQ_LIBC_PRINTF_FPRINTF_01}
+ * - @hlrid{HLRQ_LIBC_PRINTF_FPRINTF_02}: If @p format is invalid, its output
+ *   can't be made or @p stream refuses a byte, @p fprintf() shall write the
+ *   output before the error, set @p errno as @p vfprintf() does and return -1.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_002, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_PRINTF_FPRINTF_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PRINTF_FPRINTF_01}: @p fprintf() shall call @p vfprintf()
+ *   once with @p stream, @p format and the list of the arguments after it, and
+ *   return its result.
+ *   @traced_from{HLRQ_LIBC_PRINTF_FPRINTF_01, HLRQ_LIBC_PRINTF_FPRINTF_02}
+ *
+ * @design
+ * 1. Use the macro @p va_start() with the arguments @p ap and @p format.
+ *    @llrref{LLRQ_LIBC_PRINTF_FPRINTF_01}
+ * 2. Call @p vfprintf() with the arguments @p stream, @p format and @p ap, and
+ *    store the result in @p res. @llrref{LLRQ_LIBC_PRINTF_FPRINTF_01}
+ * 3. Use the macro @p va_end() with the argument @p ap.
+ *    @llrref{LLRQ_LIBC_PRINTF_FPRINTF_01}
+ * 4. Return @p res. @llrref{LLRQ_LIBC_PRINTF_FPRINTF_01}
+ *
+ * @calls
+ * - vfprintf()
+ */
+int fprintf(FILE * stream, const char * format, ...)
+{
+    va_list ap;
+    int res;
+
+    va_start(ap, format);
+    res = vfprintf(stream, format, ap);
+    va_end(ap);
+    return res;
 }
 
 /**
@@ -150,42 +251,34 @@ static int stream_vprintf(FILE * stream, const char * format, va_list arg)
  *
  * @globals
  * @table
- * @row{stdout, FILE *, The standard output stream}
+ * @row{__libc_stdout, FILE, The stream @p{stdout}}
  * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_PRINTF_VPRINTF_01}: If @p format is valid and its output
- *   can be written, @p vprintf() shall write the output of @p format and of the
- *   arguments of @p arg to @p{stdout}, as one operation, and return the number
- *   of bytes written.
- *   @traced_from{SRQ_LIBC_STDIO_003, SRQ_LIBC_STDIO_006}
- *   @traces_to{LLRQ_LIBC_PRINTF_VPRINTF_01}
- * - @hlrid{HLRQ_LIBC_PRINTF_VPRINTF_02}: If @p format is invalid or its output
- *   can't be written, @p vprintf() shall write the output before the error to
- *   @p{stdout}, set @p errno to @p{EINVAL}, @p{EOVERFLOW}, @p{EILSEQ} or
- *   @p{ENOMEM}, as @p{__libc_format()} sets it, and return -1.
+ * - @hlrid{HLRQ_LIBC_PRINTF_VPRINTF_01}: @p vprintf() shall write the output of
+ *   @p format and of the arguments of @p arg to @p{stdout} and return what
+ *   @p vfprintf() returns.
  *   @traced_from{SRQ_LIBC_STDIO_003, SRQ_LIBC_STDIO_006, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_PRINTF_VPRINTF_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_PRINTF_VPRINTF_01}: @p vprintf() shall call
- *   @p stream_vprintf() once with @p{stdout}, @p format and @p arg, and return
- *   its result.
- *   @traced_from{HLRQ_LIBC_PRINTF_VPRINTF_01, HLRQ_LIBC_PRINTF_VPRINTF_02}
+ * - @llrid{LLRQ_LIBC_PRINTF_VPRINTF_01}: @p vprintf() shall call @p vfprintf()
+ *   once with @p{stdout}, @p format and @p arg, and return its result.
+ *   @traced_from{HLRQ_LIBC_PRINTF_VPRINTF_01}
  *
  * @design
- * 1. Call @p stream_vprintf() with the arguments @p{stdout}, @p format and
- *    @p arg, and return the result. @llrref{LLRQ_LIBC_PRINTF_VPRINTF_01}
+ * 1. Call @p vfprintf() with the arguments @p{stdout}, @p format and @p arg,
+ *    and return the result. @llrref{LLRQ_LIBC_PRINTF_VPRINTF_01}
  *
  * @calls
- * - stream_vprintf()
+ * - vfprintf()
  */
 int vprintf(const char * format, va_list arg)
 {
-    return stream_vprintf(stdout, format, arg);
+    return vfprintf(stdout, format, arg);
 }
 
 /**
@@ -204,45 +297,46 @@ int vprintf(const char * format, va_list arg)
  * error.
  *
  * @globals
- * None.
+ * @table
+ * @row{__libc_stdout, FILE, The stream @p{stdout}}
+ * @endtable
  *
  * @locals
  * @table
  * @row{arg, va_list, The arguments}
- * @row{res, int, The result of @p vprintf()}
+ * @row{res, int, The result of @p vfprintf()}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_PRINTF_PRINTF_01}: If @p format is valid and its output
- *   can be written, @p printf() shall write the output of @p format and of the
- *   arguments after it to @p{stdout}, as one operation, and return the number
- *   of bytes written.
- *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_003}
+ *   can be made and written, @p printf() shall write the output of @p format
+ *   and of the arguments after it to @p{stdout}, as one call, and return the
+ *   number of bytes written.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_003, SRQ_LIBC_STDIO_026}
  *   @traces_to{LLRQ_LIBC_PRINTF_PRINTF_01}
  * - @hlrid{HLRQ_LIBC_PRINTF_PRINTF_02}: If @p format is invalid or its output
- *   can't be written, @p printf() shall write the output before the error to
- *   @p{stdout}, set @p errno to @p{EINVAL}, @p{EOVERFLOW}, @p{EILSEQ} or
- *   @p{ENOMEM}, as @p{__libc_format()} sets it, and return -1.
+ *   can't be made or written, @p printf() shall write the output before the
+ *   error, set @p errno as @p vfprintf() does and return -1.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_003, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_PRINTF_PRINTF_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_PRINTF_PRINTF_01}: @p printf() shall call @p vprintf()
- *   once with @p format and the list of the arguments after it, and return its
- *   result.
+ * - @llrid{LLRQ_LIBC_PRINTF_PRINTF_01}: @p printf() shall call @p vfprintf()
+ *   once with @p{stdout}, @p format and the list of the arguments after it, and
+ *   return its result.
  *   @traced_from{HLRQ_LIBC_PRINTF_PRINTF_01, HLRQ_LIBC_PRINTF_PRINTF_02}
  *
  * @design
  * 1. Use the macro @p va_start() with the arguments @p arg and @p format.
  *    @llrref{LLRQ_LIBC_PRINTF_PRINTF_01}
- * 2. Call @p vprintf() with the arguments @p format and @p arg, and store the
- *    result in @p res. @llrref{LLRQ_LIBC_PRINTF_PRINTF_01}
+ * 2. Call @p vfprintf() with the arguments @p{stdout}, @p format and @p arg,
+ *    and store the result in @p res. @llrref{LLRQ_LIBC_PRINTF_PRINTF_01}
  * 3. Use the macro @p va_end() with the argument @p arg.
  *    @llrref{LLRQ_LIBC_PRINTF_PRINTF_01}
  * 4. Return @p res. @llrref{LLRQ_LIBC_PRINTF_PRINTF_01}
  *
  * @calls
- * - vprintf()
+ * - vfprintf()
  */
 int printf(const char * format, ...)
 {
@@ -250,7 +344,7 @@ int printf(const char * format, ...)
     int res;
 
     va_start(arg, format);
-    res = vprintf(format, arg);
+    res = vfprintf(stdout, format, arg);
     va_end(arg);
     return res;
 }

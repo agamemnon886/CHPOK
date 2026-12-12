@@ -37,98 +37,67 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: the comments of the output
  * callbacks name format_emit_fn_t, the type of the new conversion engine.
+ * The streams are rewritten: a stream has a buffering mode, its own buffer
+ * of BUFSIZ bytes and an error indicator, and each call of an output function
+ * holds the lock of the stream for the whole call; the operations of a stream
+ * and the output operations of the callers are replaced by the functions
+ * __libc_stream_*().
  */
 
-/* 
- * Generic definition of the stream.
+/*
+ * The streams of libpok's C library: the type FILE and the functions with
+ * which the output functions write to a stream.
  */
 
 #ifndef LIBJET_STDIO_STREAM_H
 #define LIBJET_STDIO_STREAM_H
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this header is internal to the
- * <stdio.h> implementation of libpok's C library.
+ * MISRA C:2025 Rule 21.6 and Rule 5.10 deviation: this header is internal
+ * to the <stdio.h> implementation of libpok's C library; its functions are
+ * called from several files of it, so they have names reserved for the
+ * implementation (__libc_).
  */
 #include <stdio.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <msection.h>
-
-/*
- * Writes bytes into the object under a stream: the stream, the bytes and
- * their number. Returns the number of bytes actually written.
- */
-/**
- * @typename stdio_write_bytes_fn_t
- *
- * @description
- * Writes bytes into the object under a stream (the write_bytes operation of
- * stdio_stream_ops_t): its parameters are the stream, the bytes and their
- * number; it returns the number of bytes actually written.
- */
-typedef size_t (*stdio_write_bytes_fn_t)(FILE* stream,
-    const char* bytes, size_t size);
-
-/**
- * @typename stdio_stream_ops_t
- *
- * @description
- * The operations of a stream on the object under it (the console).
- */
-typedef struct {
-    /**
-     * Write bytes into underline object.
-     *
-     * Return number of bytes which has been actually writen.
-     */
-    stdio_write_bytes_fn_t write_bytes;
-    // Reading streams are currently unsupported.
-} stdio_stream_ops_t;
 
 /**
  * @typename FILE
  *
  * @description
- * A stream of the C library (FILE): its buffer and the operations on the object
- * under it.
+ * A stream of the C library (FILE): stdin, stdout or stderr. An output
+ * stream (stdout, stderr) writes to the console of the partition: its bytes
+ * are kept in its buffer until it is flushed, at once for an unbuffered
+ * stream, at a newline for a line buffered one and when the buffer is full.
+ * Each call of an output function holds the lock of the stream for the
+ * whole call.
  */
 struct stdio_stream
 {
-    /**
-     * Pointer to the buffer used by the stream. May be NULL.
-     */
-    char* buffer;
-    /**
-     * Size of the buffer used by the stream. May be 0.
-     */
-    size_t buffer_size;
-    /**
-     * Mode of the buffer (_IOFBF, _IOLBF or _IONBF).
-     */
-    int buffer_mode;
-    /**
-     * Relation of the buffer with underline object.
-     */
-    const stdio_stream_ops_t* s_ops;
-    /**
-     * Current position in the buffer.
-     */
-    size_t buffer_pos;
-    /**
-     * Number of bytes written into the stream.
-     *
-     * This counter may be reseted manually when needed.
-     */
-    size_t bytes_written;
-    /**
-     * Protects the stream from concurrent accesses by processes of the
-     * partition. Statically initialized with STDIO_STREAM_LOCK_INIT.
-     *
-     * Use stdio_operation_* functions for write into the stream.
-     */
-    msection_t lock;
+    char *buffer;          /**< The buffer in use: own, or the application's */
+    size_t size;           /**< The size of the buffer in bytes */
+    size_t pos;            /**< The bytes in the buffer not yet written */
+    int32_t mode;          /**< @p{_IONBF}, @p{_IOLBF} or @p{_IOFBF} */
+    bool writable;         /**< Whether it is an output stream */
+    bool error;            /**< Its error indicator */
+    msection_t lock;       /**< The lock of the stream */
+    char own[BUFSIZ];      /**< The buffer of the library */
 };
 
-/* Initializer of 'lock' field: free msection (see msection_init()). */
+/**
+ * @typename stream_out_t
+ *
+ * @description
+ * The output of vfprintf() and the like, the data of __libc_stream_emit(): the
+ * stream and whether a write to it failed.
+ */
+typedef struct {
+    FILE *stream;          /**< The stream */
+    bool failed;           /**< Whether a write to it failed */
+} stream_out_t;
 
 /**
  * @macroname STDIO_STREAM_LOCK_INIT
@@ -140,67 +109,12 @@ struct stdio_stream
 #define STDIO_STREAM_LOCK_INIT \
     { .owner = JET_THREAD_ID_NONE, .msection_kernel_flags = 0U }
 
-/* Callback of type 'format_emit_fn_t' for emit characters into stream.*/
 /** @prototypes */
-void stdio_stream_emit_character(char c, void* _stream);
-/* 
- * Complete operation for the stream.
- * 
- * Buffer may be used by 'stdio_stream_emit_character' even in _IONBF mode;
- * this function flushes the buffer.
- */
-void stdio_stream_complete_operation(FILE* stream);
+bool __libc_stream_flush(FILE *stream);
+bool __libc_stream_put(FILE *stream, char c);
+bool __libc_stream_text(FILE *stream, const char *s);
+bool __libc_stream_end(FILE *stream);
+void __libc_stream_emit(char c, void *data);
 /** @endprototypes */
 
-/*
- * One output operation into the stream (printf(), puts(), ...).
- *
- * Characters of the operation are collected on the caller's stack and
- * written into the stream under its lock, so outputs of concurrent
- * operations do not mix or duplicate.
- *
- * Formatting (which reads caller's arguments and may fault on wrong
- * ones) is performed without the lock: a process which faults while
- * owning the lock would block other processes printing.
- */
-/**
- * @typename stdio_operation_t
- *
- * @description
- * One output operation into a stream (printf(), puts(), ...). Its characters
- * are collected on the caller's stack and written into the stream under its
- * lock, so outputs of concurrent operations do not mix or duplicate. The
- * formatting (which reads the caller's arguments and may fault on wrong ones)
- * is done without the lock: a process which faults while owning the lock would
- * block the other processes printing.
- */
-typedef struct {
-    FILE* stream; /**< The stream written. */
-    /**
-     * Number of collected characters, not written into the stream yet.
-     */
-    size_t pos;
-    /**
-     * Number of characters emitted by the operation.
-     */
-    size_t bytes_written;
-    char buffer[BUFSIZ]; /**< The characters collected. */
-} stdio_operation_t;
-
-/** @prototypes */
-void stdio_operation_begin(stdio_operation_t* op, FILE* stream);
-
-/* Callback of type 'format_emit_fn_t': emits characters into an
- * operation. */
-void stdio_operation_emit_character(char c, void* _op);
-
-/*
- * Complete the operation: write remaining characters into the stream
- * and complete operation for the stream.
- *
- * Return number of characters emitted by the operation.
- */
-size_t stdio_operation_end(stdio_operation_t* op);
-/** @endprototypes */
-
-#endif /* __LIBJET_STDIO_STREAM_H_ */
+#endif /* LIBJET_STDIO_STREAM_H */

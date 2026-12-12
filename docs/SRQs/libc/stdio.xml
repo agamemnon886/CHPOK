@@ -200,7 +200,11 @@
         HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ASSIGN_01
         HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01
         HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02
-        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03</para>
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03
+        HLRQ_LIBC_PRINTF_FPRINTF_01
+        HLRQ_LIBC_PRINTF_FPRINTF_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_02</para>
     </formalpara>
   </section>
 
@@ -218,7 +222,13 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_PRINTF_VFPRINTF_01
+        HLRQ_LIBC_PRINTF_VFPRINTF_02
+        HLRQ_LIBC_PRINTF_VFPRINTF_03
+        HLRQ_LIBC_PRINTF_FPRINTF_01
+        HLRQ_LIBC_PRINTF_FPRINTF_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_02</para>
     </formalpara>
   </section>
 
@@ -236,10 +246,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_PRINTF_STREAM_VPRINTF_01
-        HLRQ_LIBC_PRINTF_STREAM_VPRINTF_02
-        HLRQ_LIBC_PRINTF_VPRINTF_01
-        HLRQ_LIBC_PRINTF_VPRINTF_02
+      <para>HLRQ_LIBC_PRINTF_VPRINTF_01
         HLRQ_LIBC_PRINTF_PRINTF_01
         HLRQ_LIBC_PRINTF_PRINTF_02</para>
     </formalpara>
@@ -314,14 +321,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_PRINTF_STREAM_VPRINTF_01
-        HLRQ_LIBC_PRINTF_STREAM_VPRINTF_02
-        HLRQ_LIBC_PRINTF_VPRINTF_01
-        HLRQ_LIBC_PRINTF_VPRINTF_02
+      <para>HLRQ_LIBC_PRINTF_VPRINTF_01
         HLRQ_LIBC_SPRINTF_VSNPRINTF_01
         HLRQ_LIBC_SPRINTF_VSNPRINTF_02
         HLRQ_LIBC_SPRINTF_VSPRINTF_01
-        HLRQ_LIBC_SPRINTF_VSPRINTF_02</para>
+        HLRQ_LIBC_SPRINTF_VSPRINTF_02
+        HLRQ_LIBC_PRINTF_VFPRINTF_01
+        HLRQ_LIBC_PRINTF_VFPRINTF_02
+        HLRQ_LIBC_PRINTF_VFPRINTF_03</para>
     </formalpara>
   </section>
 
@@ -405,7 +412,11 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FPUTC_FPUTC_01
+        HLRQ_LIBC_FPUTC_FPUTC_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_03</para>
     </formalpara>
   </section>
 
@@ -426,7 +437,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FPUTC_PUTC_01</para>
     </formalpara>
   </section>
 
@@ -445,7 +456,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_PUTCHAR_PUTCHAR_01</para>
     </formalpara>
   </section>
 
@@ -464,7 +475,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_PUTS_PUTS_01
+        HLRQ_LIBC_PUTS_PUTS_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02</para>
     </formalpara>
   </section>
 
@@ -483,7 +497,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FPUTS_FPUTS_01
+        HLRQ_LIBC_FPUTS_FPUTS_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02</para>
     </formalpara>
   </section>
 
@@ -505,7 +522,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FWRITE_FWRITE_01
+        HLRQ_LIBC_FWRITE_FWRITE_02
+        HLRQ_LIBC_FWRITE_FWRITE_03
+        HLRQ_LIBC_FWRITE_FWRITE_04</para>
     </formalpara>
   </section>
 
@@ -525,7 +545,16 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FFLUSH_FLUSH_STREAM_01
+        HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02
+        HLRQ_LIBC_FFLUSH_FFLUSH_01
+        HLRQ_LIBC_FFLUSH_FFLUSH_02
+        HLRQ_LIBC_FFLUSH_FFLUSH_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_03</para>
     </formalpara>
   </section>
 
@@ -546,7 +575,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_PERROR_PERROR_01
+        HLRQ_LIBC_PERROR_PERROR_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02</para>
     </formalpara>
   </section>
 
@@ -571,7 +603,11 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_SETVBUF_SETVBUF_01
+        HLRQ_LIBC_SETVBUF_SETVBUF_02
+        HLRQ_LIBC_SETVBUF_SETVBUF_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_END_02</para>
     </formalpara>
   </section>
 
@@ -592,7 +628,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_SETVBUF_SETBUF_01
+        HLRQ_LIBC_SETVBUF_SETBUF_02</para>
     </formalpara>
   </section>
 
@@ -610,7 +647,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FERROR_FERROR_01
+        HLRQ_LIBC_FERROR_FERROR_02</para>
     </formalpara>
   </section>
 
@@ -628,7 +666,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FERROR_FEOF_01</para>
     </formalpara>
   </section>
 
@@ -646,7 +684,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FERROR_CLEARERR_01</para>
     </formalpara>
   </section>
 
@@ -665,18 +703,22 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STREAM_CONSOLE_WRITE_01
+        HLRQ_LIBC_STREAM_CONSOLE_WRITE_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_END_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_STDIO_024" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_STDIO_024</phrase></title>
-    <para>The stream <literal>stdin</literal> shall be at its end of file, so
-      that no byte can be read from it.</para>
+    <para>The stream <literal>stdin</literal> shall be open for reading only,
+      on no input device, so that no output function can write to it.</para>
     <formalpara>
       <title>Rationale</title>
       <para>A partition has no input device, and stdin must exist all the
-        same.</para>
+        same; the profile has no function that reads a stream.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -684,7 +726,13 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FERROR_FEOF_01
+        HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02
+        HLRQ_LIBC_FPUTC_FPUTC_02
+        HLRQ_LIBC_FPUTS_FPUTS_02
+        HLRQ_LIBC_FWRITE_FWRITE_03
+        HLRQ_LIBC_PRINTF_VFPRINTF_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_01</para>
     </formalpara>
   </section>
 
@@ -703,7 +751,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STREAM___LIBC_STREAM_END_01</para>
     </formalpara>
   </section>
 
@@ -722,7 +770,19 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FFLUSH_FLUSH_STREAM_01
+        HLRQ_LIBC_FPUTC_FPUTC_01
+        HLRQ_LIBC_FPUTC_PUTC_01
+        HLRQ_LIBC_FPUTS_FPUTS_01
+        HLRQ_LIBC_FWRITE_FWRITE_02
+        HLRQ_LIBC_PERROR_PERROR_01
+        HLRQ_LIBC_PRINTF_VFPRINTF_01
+        HLRQ_LIBC_PRINTF_FPRINTF_01
+        HLRQ_LIBC_PRINTF_PRINTF_01
+        HLRQ_LIBC_PUTCHAR_PUTCHAR_01
+        HLRQ_LIBC_PUTS_PUTS_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_END_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_END_02</para>
     </formalpara>
   </section>
 

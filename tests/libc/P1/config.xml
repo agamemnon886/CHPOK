@@ -9,10 +9,14 @@
 
     Modified by Kirill Brazhnikov, 2026-12-10: a heap of 64K for malloc(),
     and a third thread for the error handler.
+
+    Modified by Kirill Brazhnikov, 2026-12-12: 400K of memory: the image of
+    the partition, with the conversions of printf() and the streams, no
+    longer fits in 300K.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
-    <Memory Bytes="300K" Heap="64K" />
+    <Memory Bytes="400K" Heap="64K" />
     <Threads Count="3" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />

@@ -35,6 +35,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: puts() writes as one call that
+ * holds the lock of stdout, and returns EOF if a write fails.
  */
 
 /**
@@ -42,68 +45,110 @@
  * puts() of libpok.
  */
 
-/*
- * MISRA C:2025 Rule 21.6 deviation: this file implements puts() of libpok's
- * C library.
- */
 #include <stdio.h>
+#include <stdbool.h>
+#include <msection.h>
 #include "stream.h"
+
+/*
+ * MISRA C:2025 Rule 21.6 deviation: this file implements puts() of
+ * libpok's C library.
+ */
 
 /**
  * @funcname puts
  *
  * @description
- * Writes a string and a newline to stdout (C standard).
+ * Writes a string, without its null byte, and a newline to @p{stdout} (C
+ * standard), as one call that holds the lock of the stream.
  *
  * @params
  * @table
  * @row{s, const char *, [in] The string.}
  * @endtable
  *
- * @return 0.
+ * @return 0 if the bytes are written, or @p{EOF} if there is an error.
  *
  * @globals
  * @table
- * @row{stdout, FILE *, The standard output stream}
+ * @row{__libc_stdout, FILE, The stream @p{stdout}}
  * @endtable
  *
  * @locals
  * @table
- * @row{i, size_t, The index of the character}
- * @row{op, stdio_operation_t, The output operation}
+ * @row{result, int, The result}
+ * @row{written, bool, Whether the bytes are written}
+ * @row{flushed, bool, Whether the end of the call succeeded}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_PUTS_PUTS_01}: If @p{stdout} accepts the bytes, @p puts()
+ *   shall write the bytes of @p s before its null byte and a newline to
+ *   @p{stdout}, holding its lock for the whole call, and return 0.
+ *   @traced_from{SRQ_LIBC_STDIO_013, SRQ_LIBC_STDIO_026}
+ *   @traces_to{LLRQ_LIBC_PUTS_PUTS_01, LLRQ_LIBC_PUTS_PUTS_02,
+ *     LLRQ_LIBC_PUTS_PUTS_03}
+ * - @hlrid{HLRQ_LIBC_PUTS_PUTS_02}: If @p{stdout} refuses a byte, @p puts()
+ *   shall write no byte after it, set the error indicator of @p{stdout} and
+ *   @p errno to @p{EIO}, and return @p{EOF}.
+ *   @traced_from{SRQ_LIBC_STDIO_013, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_PUTS_PUTS_01, LLRQ_LIBC_PUTS_PUTS_02,
+ *     LLRQ_LIBC_PUTS_PUTS_04}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_PUTS_PUTS_01}: @p puts() shall call @p msection_enter()
+ *   once with the lock of @p{stdout} and @p{__libc_stream_text()} once with
+ *   @p{stdout} and @p s.
+ *   @traced_from{HLRQ_LIBC_PUTS_PUTS_01, HLRQ_LIBC_PUTS_PUTS_02}
+ * - @llrid{LLRQ_LIBC_PUTS_PUTS_02}: If and only if @p{__libc_stream_text()}
+ *   returns @p true, @p puts() shall call @p{__libc_stream_put()} once with
+ *   @p{stdout} and @p{'\n'}; it shall then call @p{__libc_stream_end()} once
+ *   with @p{stdout}.
+ *   @traced_from{HLRQ_LIBC_PUTS_PUTS_01, HLRQ_LIBC_PUTS_PUTS_02}
+ * - @llrid{LLRQ_LIBC_PUTS_PUTS_03}: If those calls all return @p true,
+ *   @p puts() shall return 0.
+ *   @traced_from{HLRQ_LIBC_PUTS_PUTS_01}
+ * - @llrid{LLRQ_LIBC_PUTS_PUTS_04}: If one of them returns @p false, @p puts()
+ *   shall return @p{EOF}.
+ *   @traced_from{HLRQ_LIBC_PUTS_PUTS_02}
  *
  * @design
- * 1. Call @p stdio_operation_begin() with the arguments the address of @p op
- *    and @p stdout.
- * 2. Set @p i to @p{0U}; then while @p{s[i]} is not equal to @p{'\0'}, repeat
- *    (after each pass: increment @p i):
- *    1. Call @p stdio_operation_emit_character() with the arguments @p{s[i]}
- *       and the address of @p op.
- * 3. Call @p stdio_operation_emit_character() with the arguments @p{'\n'} and
- *    the address of @p op.
- * 4. Call @p stdio_operation_end() with the address of @p op.
- * 5. Return @p 0.
+ * 1. Set @p result to @p{EOF}. @llrref{LLRQ_LIBC_PUTS_PUTS_04}
+ * 2. Call @p msection_enter() with the argument @p{&stdout->lock}.
+ *    @llrref{LLRQ_LIBC_PUTS_PUTS_01}
+ * 3. Call @p{__libc_stream_text()} with the arguments @p{stdout} and @p s, and
+ *    store the result in @p written. @llrref{LLRQ_LIBC_PUTS_PUTS_01}
+ * 4. If @p written is @p true: @llrref{LLRQ_LIBC_PUTS_PUTS_02}
+ *    1. Call @p{__libc_stream_put()} with the arguments @p{stdout} and
+ *       @p{'\n'}, and store the result in @p written.
+ * 5. Call @p{__libc_stream_end()} with the argument @p{stdout}, and store the
+ *    result in @p flushed. @llrref{LLRQ_LIBC_PUTS_PUTS_02}
+ * 6. If @p written is @p true and @p flushed is @p true:
+ *    @llrref{LLRQ_LIBC_PUTS_PUTS_03}
+ *    1. Set @p result to @p 0.
+ * 7. Return @p result. @llrref{LLRQ_LIBC_PUTS_PUTS_03},
+ *    @llrref{LLRQ_LIBC_PUTS_PUTS_04}
  *
  * @calls
- * - stdio_operation_begin()
- * - stdio_operation_emit_character()
- * - stdio_operation_end()
+ * - msection_enter()
+ * - `__libc_stream_text()`
+ * - `__libc_stream_put()`
+ * - `__libc_stream_end()`
  */
 int puts(const char *s)
 {
-    stdio_operation_t op;
+    int result = EOF;
+    bool written;
+    bool flushed;
 
-    stdio_operation_begin(&op, stdout);
-    for(size_t i = 0U; s[i] != '\0'; i++) {
-        stdio_operation_emit_character(s[i], &op);
+    msection_enter(&stdout->lock);
+    written = __libc_stream_text(stdout, s);
+    if (written) {
+        written = __libc_stream_put(stdout, '\n');
     }
-    stdio_operation_emit_character('\n', &op);
-    (void) stdio_operation_end(&op);
-
-    return 0;
+    flushed = __libc_stream_end(stdout);
+    if (written && flushed) {
+        result = 0;
+    }
+    return result;
 }

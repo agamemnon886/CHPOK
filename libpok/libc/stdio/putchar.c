@@ -33,6 +33,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: putchar() writes as fputc() does.
  */
 
 /**
@@ -40,61 +42,53 @@
  * putchar() of libpok.
  */
 
-/*
- * MISRA C:2025 Rule 21.6 deviation: this file implements putchar() of libpok's
- * C library.
- */
 #include <stdio.h>
-#include "stream.h"
+
+/*
+ * MISRA C:2025 Rule 21.6 deviation: this file implements putchar() of
+ * libpok's C library.
+ */
 
 /**
  * @funcname putchar
  *
  * @description
- * Writes a character to stdout (C standard).
+ * Writes a byte to @p{stdout}, as fputc() does (C standard).
  *
  * @params
  * @table
- * @row{c, int, [in] The character.}
+ * @row{c, int, [in] The byte.}
  * @endtable
  *
- * @return c.
+ * @return The byte written, or @p{EOF} if there is an error.
  *
  * @globals
  * @table
- * @row{stdout, FILE *, The standard output stream}
+ * @row{__libc_stdout, FILE, The stream @p{stdout}}
  * @endtable
  *
  * @locals
- * @table
- * @row{op, stdio_operation_t, The output operation}
- * @endtable
+ * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_PUTCHAR_PUTCHAR_01}: @p putchar() shall write @p c to
+ *   @p{stdout} and return what @p fputc() returns for them.
+ *   @traced_from{SRQ_LIBC_STDIO_012, SRQ_LIBC_STDIO_026, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_PUTCHAR_PUTCHAR_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_PUTCHAR_PUTCHAR_01}: @p putchar() shall call @p fputc()
+ *   once with @p c and @p{stdout}, and return its result.
+ *   @traced_from{HLRQ_LIBC_PUTCHAR_PUTCHAR_01}
  *
  * @design
- * 1. Call @p stdio_operation_begin() with the arguments the address of @p op
- *    and @p stdout.
- * 2. Call @p stdio_operation_emit_character() with the arguments @p{(char) c}
- *    and the address of @p op.
- * 3. Call @p stdio_operation_end() with the address of @p op.
- * 4. Return @p c.
+ * 1. Call @p fputc() with the arguments @p c and @p{stdout}, and return the
+ *    result. @llrref{LLRQ_LIBC_PUTCHAR_PUTCHAR_01}
  *
  * @calls
- * - stdio_operation_begin()
- * - stdio_operation_emit_character()
- * - stdio_operation_end()
+ * - fputc()
  */
 int putchar(int c)
 {
-    stdio_operation_t op;
-
-    stdio_operation_begin(&op, stdout);
-    // The character is written as unsigned char converted to char.
-    stdio_operation_emit_character((char) c, &op);
-    (void) stdio_operation_end(&op);
-
-    return c;
+    return fputc(c, stdout);
 }
