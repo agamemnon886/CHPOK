@@ -31,8 +31,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
- * The modifications are distributed under the POK licence
- * (BSD-2-Clause, see POK-LICENSE).
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h), the error numbers of POSIX, instead of
+ * <uapi/jetos_errno.h>, which is removed. The modifications are distributed
+ * under the POK licence (BSD-2-Clause, see POK-LICENSE).
  */
 
 
@@ -40,7 +42,7 @@
 #define JET_LOADER_H
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <core/space.h>
 #include <stddef.h>
 

@@ -194,4 +194,29 @@
         function.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_LIBC_ERRNO_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_ERRNO_005</phrase></title>
+    <para><literal>&lt;errno.h&gt;</literal> shall define the macro
+      <literal>EOK</literal>, the integer constant 0 of type
+      <literal>int</literal>, which the system calls of JetOS return for a
+      service that succeeds and which no error number equals.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The kernel and libpok share the error numbers: a service of the
+        kernel returns <literal>EOK</literal> or one of them. The standard
+        reserves the names that begin with <literal>E</literal> and a capital
+        letter for the implementation in this header.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;errno.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
 </chapter>

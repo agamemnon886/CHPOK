@@ -50,7 +50,7 @@
  * Processes a message: arg0 is the component, arg1 the message and arg2 its
  * size. Returns EOK or an error.
  */
-typedef ret_e (*message_handler_handle_fn_t)(
+typedef int32_t (*message_handler_handle_fn_t)(
     self_t * arg0,
     const char * arg1,
     size_t arg2);

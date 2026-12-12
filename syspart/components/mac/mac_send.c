@@ -34,6 +34,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -159,7 +163,7 @@ static void fill_in_mac_header(
  * - fill_in_mac_header()
  * - MAC_SENDER_call_portB_send()
  */
-ret_e mac_sender_send(MAC_SENDER *self,
+int32_t mac_sender_send(MAC_SENDER *self,
         char *payload,
         size_t payload_size,
         size_t max_backstep,
@@ -218,7 +222,7 @@ ret_e mac_sender_send(MAC_SENDER *self,
  * @calls
  * - MAC_SENDER_call_portB_flush()
  */
-ret_e mac_flush(MAC_SENDER *self) {
+int32_t mac_flush(MAC_SENDER *self) {
     (void) MAC_SENDER_call_portB_flush(self);
     return EOK;
 }

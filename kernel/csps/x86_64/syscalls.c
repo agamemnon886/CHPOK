@@ -45,8 +45,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
- * The modifications are distributed under the POK licence
- * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. The
+ * modifications are distributed under the POK licence (BSD-2-Clause, see
+ * POK-LICENSE). Long lines are wrapped at 80 columns.
  */
 
 /**
@@ -90,7 +93,7 @@
  * @row{syscall_id, pok_syscall_id_e, The syscall ID}
  * @row{syscall_info, pok_syscall_info_t, Information about the caller (not
  *   used)}
- * @row{syscall_ret, pok_ret_e, The result}
+ * @row{syscall_ret, int32_t, The result}
  * @endtable
  *
  * @hlr
@@ -101,7 +104,7 @@
  *   @traces_to{LLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_02}
  * - @hlrid{HLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_02}: @p process_syscall() shall
  *   refuse arguments that the partition may not access with
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_01}
  *
@@ -109,7 +112,7 @@
  * - @llrid{LLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_01}: If
  *   @p jet_user_to_kernel_typed() gives NULL for the address in @p rbx of
  *   @p frame, @p process_syscall() shall set @p rax of @p frame to
- *   @p{POK_ERRNO_EFAULT}, sign-extended to 64 bits, without calling
+ *   @p{EFAULT}, sign-extended to 64 bits, without calling
  *   @p pok_core_syscall().
  *   @traced_from{HLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_02}
  * - @llrid{LLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_02}: If
@@ -138,7 +141,7 @@
  *    @llrref{LLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_02}
  * 7. If @p syscall_args is NULL:
  *    @llrref{LLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_01}
- *    1. Set @p syscall_ret to @p{POK_ERRNO_EFAULT}.
+ *    1. Set @p syscall_ret to @p{EFAULT}.
  * 8. Otherwise: @llrref{LLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_02}
  *    1. Call @p pok_core_syscall() with the arguments @p syscall_id,
  *       @p syscall_args and the address of @p syscall_info, and store the
@@ -154,7 +157,7 @@
 void process_syscall(interrupt_frame* frame)
 {
    pok_syscall_info_t   syscall_info;
-   pok_ret_e            syscall_ret;
+   int32_t            syscall_ret;
    pok_syscall_args_t*  syscall_args;
    pok_syscall_id_e     syscall_id;
 
@@ -179,7 +182,7 @@ void process_syscall(interrupt_frame* frame)
    syscall_args = jet_user_to_kernel_typed(syscall_args_user);
    if(syscall_args == NULL)
    {
-         syscall_ret = POK_ERRNO_EFAULT;
+         syscall_ret = EFAULT;
    }
    else
    {

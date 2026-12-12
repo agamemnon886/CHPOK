@@ -39,6 +39,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -583,7 +587,7 @@ static void setup_receive_buffers(virtio_network_device_t *dev)
  * - memcpy()
  * - @p{__sync_synchronize()}
  */
-ret_e send_frame(VIRTIO_NET_DEV * self,
+int32_t send_frame(VIRTIO_NET_DEV * self,
         char *buffer,
         size_t size,
         size_t max_back_step)
@@ -901,7 +905,7 @@ static void reclaim_receive_buffers(VIRTIO_NET_DEV *self)
  * @calls
  * None.
  */
-ret_e flush_send(VIRTIO_NET_DEV *self)
+int32_t flush_send(VIRTIO_NET_DEV *self)
 {
     if (self->state.info.inited == 0) {
         return EINVAL; //FIXME

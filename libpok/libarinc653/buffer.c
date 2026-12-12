@@ -44,6 +44,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/; it includes <strings.h> for strncasecmp(), which
  * is declared there, no longer in <string.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e.
  */
 
 /**
@@ -464,7 +469,7 @@ void CREATE_BUFFER (
  * 5. If @p{buffer->nb_message} is less than @p{buffer->max_nb_message}:
  *    1. If
  *       @p{msection_wq_notify(&buffer->section, &buffer->process_queue, FALSE)}
- *       is equal to @p{POK_ERRNO_OK}:
+ *       is equal to @p{EOK}:
  *       1. Set @p t_awoken to @p{buffer->process_queue.first}.
  *       2. Set @p dst to @p{kshd.tshd[t_awoken].wq_buffer.dst}.
  *       3. Call @p memcpy() with the arguments @p dst, @p MESSAGE_ADDR and
@@ -491,15 +496,15 @@ void CREATE_BUFFER (
  *    4. Call @p arinc_process_queue_add_common() with the arguments the address
  *       of @p{buffer->process_queue} and @p{buffer->discipline}.
  *    5. Depending on @p{msection_wait(&buffer->section, TIME_OUT)}:
- *       1. Case @p{POK_ERRNO_OK}:
+ *       1. Case @p{EOK}:
  *          1. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          2. Leave the switch.
- *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *       2. Case @p{EDEADLK} or @p{ECANCELED}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{buffer->process_queue} and @p t.
  *          2. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          3. Leave the switch.
- *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *       3. Case @p{ETIMEDOUT}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{buffer->process_queue} and @p t.
  *          2. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
@@ -548,7 +553,7 @@ void SEND_BUFFER (
    {
       // Buffer is not full.
       if(msection_wq_notify(&buffer->section,
-         &buffer->process_queue, FALSE) == POK_ERRNO_OK) {
+         &buffer->process_queue, FALSE) == EOK) {
          // There are waiters on buffer. We have already awoken the first of them.
          pok_thread_id_t t_awoken = buffer->process_queue.first;
 
@@ -590,16 +595,18 @@ void SEND_BUFFER (
 
       switch(msection_wait(&buffer->section, TIME_OUT))
       {
-      case POK_ERRNO_OK:
+      case EOK:
          // Message is already copied into the buffer by the notifier.
          *RETURN_CODE = NO_ERROR;
          break;
-      case POK_ERRNO_MODE: // Waiting is not allowed
-      case POK_ERRNO_CANCELLED: // Thread has been STOP()-ed or [IPPC] server thread has been cancelled.
+      case EDEADLK: // Waiting is not allowed
+      case ECANCELED:
+         // Thread has been STOP()-ed or [IPPC] server thread has been
+         // cancelled.
          msection_wq_del(&buffer->process_queue, t);
          *RETURN_CODE = INVALID_MODE;
          break;
-      case POK_ERRNO_TIMEOUT:
+      case ETIMEDOUT:
          // Timeout
          msection_wq_del(&buffer->process_queue, t);
          *RETURN_CODE = TIMED_OUT;
@@ -679,7 +686,7 @@ void SEND_BUFFER (
  *    8. Set @p{*LENGTH} to @p len.
  *    9. If
  *       @p{msection_wq_notify(&buffer->section, &buffer->process_queue, FALSE)}
- *       is equal to @p{POK_ERRNO_OK}:
+ *       is equal to @p{EOK}:
  *       1. Set @p t_awoken to @p{buffer->process_queue.first}.
  *       2. Call @p message_index() with the arguments @p buffer and
  *          @p{buffer->nb_message}, and store the result in @p w_index.
@@ -702,17 +709,17 @@ void SEND_BUFFER (
  *    3. Call @p arinc_process_queue_add_common() with the arguments the address
  *       of @p{buffer->process_queue} and @p{buffer->discipline}.
  *    4. Depending on @p{msection_wait(&buffer->section, TIME_OUT)}:
- *       1. Case @p{POK_ERRNO_OK}:
+ *       1. Case @p{EOK}:
  *          1. Set @p{*LENGTH} to @p{kshd.tshd[t].wq_len}.
  *          2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          3. Leave the switch.
- *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *       2. Case @p{EDEADLK} or @p{ECANCELED}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{buffer->process_queue} and @p t.
  *          2. Set @p{*LENGTH} to @p 0.
  *          3. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          4. Leave the switch.
- *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *       3. Case @p{ETIMEDOUT}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{buffer->process_queue} and @p t.
  *          2. Set @p{*LENGTH} to @p 0.
@@ -768,7 +775,7 @@ void RECEIVE_BUFFER (
       *LENGTH = len;
 
       if(msection_wq_notify(&buffer->section,
-         &buffer->process_queue, FALSE) == POK_ERRNO_OK) {
+         &buffer->process_queue, FALSE) == EOK) {
          // There are waiters on buffer. We have already awoken the first of them.
          pok_thread_id_t t_awoken = buffer->process_queue.first;
 
@@ -802,18 +809,20 @@ void RECEIVE_BUFFER (
 
       switch(msection_wait(&buffer->section, TIME_OUT))
       {
-      case POK_ERRNO_OK:
+      case EOK:
          // Message is already copied from the buffer by the notifier.
          *LENGTH = kshd.tshd[t].wq_len;
          *RETURN_CODE = NO_ERROR;
          break;
-      case POK_ERRNO_MODE: // Waiting is not allowed
-      case POK_ERRNO_CANCELLED: // Thread has been STOP()-ed or [IPPC] server thread has been cancelled.
+      case EDEADLK: // Waiting is not allowed
+      case ECANCELED:
+         // Thread has been STOP()-ed or [IPPC] server thread has been
+         // cancelled.
          msection_wq_del(&buffer->process_queue, t);
          *LENGTH = 0;
          *RETURN_CODE = INVALID_MODE;
          break;
-      case POK_ERRNO_TIMEOUT:
+      case ETIMEDOUT:
          // Timeout
          msection_wq_del(&buffer->process_queue, t);
          *LENGTH = 0;

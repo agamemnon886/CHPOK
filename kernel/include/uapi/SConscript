@@ -22,12 +22,15 @@
 # Modified by Kirill Brazhnikov, 2026-12-07: errno.h is renamed
 # jetos_errno.h (the only errno.h is libpok's <errno.h>).
 #
+# Modified by Kirill Brazhnikov, 2026-12-12: jetos_errno.h is removed (the error
+# numbers of POSIX are in posix/include/errno.h), so it is no longer copied to
+# libpok.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 # List of headers which are used both by kernel and user.
 uapi_headers = [
     'error_arinc_types.h',
-    'jetos_errno.h',
     'kernel_shared_data.h',
     'memblock_types.h',
     'msection.h',

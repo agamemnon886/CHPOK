@@ -98,13 +98,13 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e mac_receive(
+      int32_t mac_receive(
           MAC_RECEIVER *self, const char * arg1, size_t arg2);
 
-      ret_e
+      int32_t
       MAC_RECEIVER_call_port_UDP_handle(
           MAC_RECEIVER *self, const char * arg1, size_t arg2);
-      ret_e
+      int32_t
       MAC_RECEIVER_call_port_ARP_handle(
           MAC_RECEIVER *self, const char * arg1, size_t arg2);
 

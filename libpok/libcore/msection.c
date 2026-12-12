@@ -39,6 +39,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * The file is moved from libpok/core/ to libpok/libcore/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /**
@@ -250,8 +254,8 @@ void msection_leave(msection_t* section)
  * @row{timeout, pok_time_t, [in] The time-out.}
  * @endtable
  *
- * @return POK_ERRNO_OK (awoken by msection_notify()), POK_ERRNO_TIMEOUT,
- *         POK_ERRNO_CANCELLED (someone calls STOP() for it) or POK_ERRNO_MODE
+ * @return EOK (awoken by msection_notify()), ETIMEDOUT,
+ *         ECANCELED (someone calls STOP() for it) or EDEADLK
  *         (waiting isn't allowed in this mode).
  *
  * @globals
@@ -271,7 +275,7 @@ void msection_leave(msection_t* section)
  * @calls
  * - jet_msection_wait()
  */
-pok_ret_e msection_wait(msection_t* section, pok_time_t timeout)
+int32_t msection_wait(msection_t* section, pok_time_t timeout)
 {
     return jet_msection_wait(section, &timeout);
 }
@@ -290,8 +294,8 @@ pok_ret_e msection_wait(msection_t* section, pok_time_t timeout)
  * @row{thread_id, pok_thread_id_t, [in] The thread.}
  * @endtable
  *
- * @return POK_ERRNO_OK (it has been awoken), POK_ERRNO_EXISTS (it doesn't wait)
- *         or POK_ERRNO_UNAVAILABLE (thread_id is invalid).
+ * @return EOK (it has been awoken), ESRCH (it doesn't wait)
+ *         or EINVAL (thread_id is invalid).
  *
  * @globals
  * None.
@@ -310,7 +314,7 @@ pok_ret_e msection_wait(msection_t* section, pok_time_t timeout)
  * @calls
  * - jet_msection_notify()
  */
-pok_ret_e msection_notify(msection_t* section, pok_thread_id_t thread_id)
+int32_t msection_notify(msection_t* section, pok_thread_id_t thread_id)
 {
     return jet_msection_notify(section, thread_id);
 }
@@ -554,8 +558,8 @@ void msection_wq_del(msection_wq_t* wq, pok_thread_id_t thread)
  * @row{is_all, pok_bool_t, [in] Whether to awake all.}
  * @endtable
  *
- * @return POK_ERRNO_OK (at least one thread has been notified) or
- *         POK_ERRNO_EMPTY (no thread waits).
+ * @return EOK (at least one thread has been notified) or
+ *         ESRCH (no thread waits).
  *
  * @globals
  * None.
@@ -574,7 +578,7 @@ void msection_wq_del(msection_wq_t* wq, pok_thread_id_t thread)
  * @calls
  * - jet_msection_wq_notify()
  */
-pok_ret_e msection_wq_notify(msection_t* section,
+int32_t msection_wq_notify(msection_t* section,
     msection_wq_t* wq,
     pok_bool_t is_all)
 {
@@ -610,7 +614,7 @@ pok_ret_e msection_wq_notify(msection_t* section,
  *
  * @design
  * 1. If @p{jet_msection_wq_size(section, wq, &size)} is not equal to
- *    @p{POK_ERRNO_OK}:
+ *    @p{EOK}:
  *    1. Set @p size to @p 0.
  * 2. Return @p size.
  *
@@ -622,7 +626,7 @@ size_t msection_wq_size(msection_t* section,
 {
     size_t size;
 
-    if(jet_msection_wq_size(section, wq, &size) != POK_ERRNO_OK) {
+    if(jet_msection_wq_size(section, wq, &size) != EOK) {
         size = 0;
     }
 

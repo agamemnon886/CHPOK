@@ -54,7 +54,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
- * The modifications are distributed under the POK licence
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e. The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
@@ -66,7 +70,7 @@
 
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 
 #include <ioports.h>
 
@@ -161,7 +165,7 @@ void pok_pic_init (void)
  * @row{irq, uint8_t, [in] The IRQ line, 0-15.}
  * @endtable
  *
- * @return POK_ERRNO_OK, or POK_ERRNO_EINVAL if irq is above 15.
+ * @return EOK, or EINVAL if irq is above 15.
  *
  * @globals
  * None.
@@ -174,33 +178,33 @@ void pok_pic_init (void)
  * @hlr
  * - @hlrid{HLRQ_PIC_POK_PIC_MASK_01}: If @p irq is from 0 to 15,
  *   @p pok_pic_mask() shall mask that IRQ line of the interrupt controllers and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_INT_006}
  *   @traces_to{LLRQ_PIC_POK_PIC_MASK_02, LLRQ_PIC_POK_PIC_MASK_03}
  * - @hlrid{HLRQ_PIC_POK_PIC_MASK_02}: If @p irq is greater than 15,
- *   @p pok_pic_mask() shall return @p{POK_ERRNO_EINVAL} without masking a line.
+ *   @p pok_pic_mask() shall return @p{EINVAL} without masking a line.
  *   @traced_from{SRQ_JET_INT_006}
  *   @traces_to{LLRQ_PIC_POK_PIC_MASK_01}
  *
  * @llr
  * - @llrid{LLRQ_PIC_POK_PIC_MASK_01}: If @p irq is greater than 15,
- *   @p pok_pic_mask() shall return @p{POK_ERRNO_EINVAL} without reading or
+ *   @p pok_pic_mask() shall return @p{EINVAL} without reading or
  *   writing a port.
  *   @traced_from{HLRQ_PIC_POK_PIC_MASK_02}
  * - @llrid{LLRQ_PIC_POK_PIC_MASK_02}: If @p irq is less than 8,
  *   @p pok_pic_mask() shall read the byte at @p{PIC_MASTER_BASE + 1} with
  *   @p inb(), write it back with @p outb() with its bit @p irq set, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_PIC_POK_PIC_MASK_01}
  * - @llrid{LLRQ_PIC_POK_PIC_MASK_03}: If @p irq is from 8 to 15,
  *   @p pok_pic_mask() shall read the byte at @p{PIC_SLAVE_BASE + 1} with
  *   @p inb(), write it back with @p outb() with its bit @p irq minus 8 set, and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_PIC_POK_PIC_MASK_01}
  *
  * @design
  * 1. If @p irq is greater than @p{15U}: @llrref{LLRQ_PIC_POK_PIC_MASK_01}
- *    1. Return @p{(POK_ERRNO_EINVAL)}.
+ *    1. Return @p{(EINVAL)}.
  * 2. If @p irq is less than @p{8U}: @llrref{LLRQ_PIC_POK_PIC_MASK_02}
  *    1. Set @p mask to @p{inb (PIC_MASTER_BASE + 1)}.
  *    2. Use the macro
@@ -209,7 +213,7 @@ void pok_pic_init (void)
  *    1. Set @p mask to @p{inb (PIC_SLAVE_BASE + 1)}.
  *    2. Use the macro
  *       @p{outb (PIC_SLAVE_BASE + 1, (uint8_t) (mask | (1U << (irq - 8U))))}.
- * 4. Return @p{(POK_ERRNO_OK)}. @llrref{LLRQ_PIC_POK_PIC_MASK_02},
+ * 4. Return @p{(EOK)}. @llrref{LLRQ_PIC_POK_PIC_MASK_02},
  *    @llrref{LLRQ_PIC_POK_PIC_MASK_03}
  *
  * @calls
@@ -222,7 +226,7 @@ int32_t pok_pic_mask (uint8_t irq)
 
    if (irq > 15U)
    {
-      return (POK_ERRNO_EINVAL);
+      return (EINVAL);
    }
 
    if (irq < 8U)
@@ -236,7 +240,7 @@ int32_t pok_pic_mask (uint8_t irq)
       outb (PIC_SLAVE_BASE + 1, (uint8_t) (mask | (1U << (irq - 8U))));
    }
 
-   return (POK_ERRNO_OK);
+   return (EOK);
 }
 
 /**
@@ -250,7 +254,7 @@ int32_t pok_pic_mask (uint8_t irq)
  * @row{irq, uint8_t, [in] The IRQ line, 0-15.}
  * @endtable
  *
- * @return POK_ERRNO_OK, or POK_ERRNO_EINVAL if irq is above 15.
+ * @return EOK, or EINVAL if irq is above 15.
  *
  * @globals
  * None.
@@ -263,34 +267,34 @@ int32_t pok_pic_mask (uint8_t irq)
  * @hlr
  * - @hlrid{HLRQ_PIC_POK_PIC_UNMASK_01}: If @p irq is from 0 to 15,
  *   @p pok_pic_unmask() shall unmask that IRQ line of the interrupt controllers
- *   and return @p{POK_ERRNO_OK}.
+ *   and return @p{EOK}.
  *   @traced_from{SRQ_JET_INT_006}
  *   @traces_to{LLRQ_PIC_POK_PIC_UNMASK_02, LLRQ_PIC_POK_PIC_UNMASK_03}
  * - @hlrid{HLRQ_PIC_POK_PIC_UNMASK_02}: If @p irq is greater than 15,
- *   @p pok_pic_unmask() shall return @p{POK_ERRNO_EINVAL} without unmasking a
+ *   @p pok_pic_unmask() shall return @p{EINVAL} without unmasking a
  *   line.
  *   @traced_from{SRQ_JET_INT_006}
  *   @traces_to{LLRQ_PIC_POK_PIC_UNMASK_01}
  *
  * @llr
  * - @llrid{LLRQ_PIC_POK_PIC_UNMASK_01}: If @p irq is greater than 15,
- *   @p pok_pic_unmask() shall return @p{POK_ERRNO_EINVAL} without reading or
+ *   @p pok_pic_unmask() shall return @p{EINVAL} without reading or
  *   writing a port.
  *   @traced_from{HLRQ_PIC_POK_PIC_UNMASK_02}
  * - @llrid{LLRQ_PIC_POK_PIC_UNMASK_02}: If @p irq is less than 8,
  *   @p pok_pic_unmask() shall read the byte at @p{PIC_MASTER_BASE + 1} with
  *   @p inb(), write it back with @p outb() with its bit @p irq cleared, and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_PIC_POK_PIC_UNMASK_01}
  * - @llrid{LLRQ_PIC_POK_PIC_UNMASK_03}: If @p irq is from 8 to 15,
  *   @p pok_pic_unmask() shall read the byte at @p{PIC_SLAVE_BASE + 1} with
  *   @p inb(), write it back with @p outb() with its bit @p irq minus 8 cleared,
- *   and return @p{POK_ERRNO_OK}.
+ *   and return @p{EOK}.
  *   @traced_from{HLRQ_PIC_POK_PIC_UNMASK_01}
  *
  * @design
  * 1. If @p irq is greater than @p{15U}: @llrref{LLRQ_PIC_POK_PIC_UNMASK_01}
- *    1. Return @p{(POK_ERRNO_EINVAL)}.
+ *    1. Return @p{(EINVAL)}.
  * 2. If @p irq is less than @p{8U}: @llrref{LLRQ_PIC_POK_PIC_UNMASK_02}
  *    1. Set @p mask to @p{inb(PIC_MASTER_BASE + 1)}.
  *    2. Use the macro
@@ -299,7 +303,7 @@ int32_t pok_pic_mask (uint8_t irq)
  *    1. Set @p mask to @p{inb(PIC_SLAVE_BASE + 1)}.
  *    2. Use the macro
  *       @p{outb(PIC_SLAVE_BASE + 1, (uint8_t) (mask & ~(1U << (irq - 8U))))}.
- * 4. Return @p{(POK_ERRNO_OK)}. @llrref{LLRQ_PIC_POK_PIC_UNMASK_02},
+ * 4. Return @p{(EOK)}. @llrref{LLRQ_PIC_POK_PIC_UNMASK_02},
  *    @llrref{LLRQ_PIC_POK_PIC_UNMASK_03}
  *
  * @calls
@@ -311,7 +315,7 @@ int32_t pok_pic_unmask(uint8_t irq)
    uint8_t mask;
 
    if (irq > 15U) {
-      return (POK_ERRNO_EINVAL);
+      return (EINVAL);
    }
 
    if (irq < 8U)
@@ -325,7 +329,7 @@ int32_t pok_pic_unmask(uint8_t irq)
       outb(PIC_SLAVE_BASE + 1, (uint8_t) (mask & ~(1U << (irq - 8U))));
    }
 
-   return (POK_ERRNO_OK);
+   return (EOK);
 }
 
 /**

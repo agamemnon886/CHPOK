@@ -73,7 +73,7 @@
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_CREATE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_CREATE(
     const pok_syscall_args_t* args)
 {
     return pok_thread_create(
@@ -91,7 +91,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_CREATE(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP(
     const pok_syscall_args_t* args)
 {
     return pok_thread_sleep(
@@ -107,7 +107,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP_UNTIL(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP_UNTIL(
     const pok_syscall_args_t* args)
 {
     return pok_thread_sleep_until(
@@ -121,7 +121,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP_UNTIL(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_PERIOD(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_PERIOD(
     const pok_syscall_args_t* args)
 {
     (void) args;
@@ -136,7 +136,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_PERIOD(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND(
     const pok_syscall_args_t* args)
 {
     return pok_thread_suspend(
@@ -151,7 +151,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_STATUS(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_thread_get_status(
@@ -168,7 +168,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_STATUS(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_DELAYED_START(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_DELAYED_START(
     const pok_syscall_args_t* args)
 {
     return pok_thread_delayed_start(
@@ -183,7 +183,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_DELAYED_START(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_PRIORITY(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_PRIORITY(
     const pok_syscall_args_t* args)
 {
     return pok_thread_set_priority(
@@ -198,7 +198,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_PRIORITY(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_RESUME(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_RESUME(
     const pok_syscall_args_t* args)
 {
     return pok_thread_resume(
@@ -212,7 +212,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_RESUME(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND_TARGET(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND_TARGET(
     const pok_syscall_args_t* args)
 {
     return pok_thread_suspend_target(
@@ -226,7 +226,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND_TARGET(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_YIELD(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_YIELD(
     const pok_syscall_args_t* args)
 {
     (void) args;
@@ -240,7 +240,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_YIELD(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_REPLENISH(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_REPLENISH(
     const pok_syscall_args_t* args)
 {
     return pok_sched_replenish(
@@ -254,7 +254,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_REPLENISH(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_STOP(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_STOP(
     const pok_syscall_args_t* args)
 {
     return pok_thread_stop_target(
@@ -268,7 +268,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_STOP(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_STOPSELF(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_STOPSELF(
     const pok_syscall_args_t* args)
 {
     (void) args;
@@ -282,7 +282,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_STOPSELF(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_FIND(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_FIND(
     const pok_syscall_args_t* args)
 {
     return pok_thread_find(
@@ -298,7 +298,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_THREAD_FIND(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_RESCHED(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_RESCHED(
     const pok_syscall_args_t* args)
 {
     (void) args;
@@ -312,7 +312,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_RESCHED(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_ENTER_HELPER(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_ENTER_HELPER(
     const pok_syscall_args_t* args)
 {
     return jet_msection_enter_helper(
@@ -326,7 +326,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_ENTER_HELPER(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_WAIT(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WAIT(
     const pok_syscall_args_t* args)
 {
     return jet_msection_wait(
@@ -341,7 +341,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_WAIT(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_NOTIFY(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_NOTIFY(
     const pok_syscall_args_t* args)
 {
     return jet_msection_notify(
@@ -356,7 +356,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_NOTIFY(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_NOTIFY(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_NOTIFY(
     const pok_syscall_args_t* args)
 {
     return jet_msection_wq_notify(
@@ -372,7 +372,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_NOTIFY(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_SIZE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_SIZE(
     const pok_syscall_args_t* args)
 {
     return jet_msection_wq_size(
@@ -390,7 +390,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_SIZE(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_SET_MODE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_SET_MODE(
     const pok_syscall_args_t* args)
 {
     return pok_partition_set_mode_current(
@@ -404,7 +404,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_SET_MODE(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_GET_STATUS(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_GET_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_current_partition_get_status(
@@ -418,7 +418,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_GET_STATUS(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_INC_LOCK_LEVEL(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_INC_LOCK_LEVEL(
     const pok_syscall_args_t* args)
 {
     return pok_current_partition_inc_lock_level(
@@ -432,7 +432,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_INC_LOCK_LEVEL
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL(
     const pok_syscall_args_t* args)
 {
     return pok_current_partition_dec_lock_level(
@@ -449,7 +449,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CREATE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CREATE(
     const pok_syscall_args_t* args)
 {
     return pok_error_thread_create(
@@ -464,7 +464,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CREATE(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CONFIGURE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CONFIGURE(
     const pok_syscall_args_t* args)
 {
     return pok_error_thread_configure(
@@ -479,7 +479,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CONFIGURE(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR(
     const pok_syscall_args_t* args)
 {
     return pok_error_raise_application_error(
@@ -494,7 +494,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_APPLICATION_
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_GET(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_GET(
     const pok_syscall_args_t* args)
 {
     return pok_error_get(
@@ -509,7 +509,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_GET(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE(
     const pok_syscall_args_t* args)
 {
     return pok_error_report_application_message(
@@ -525,7 +525,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_REPORT_APPLICATION
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_OS_ERROR(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_OS_ERROR(
     const pok_syscall_args_t* args)
 {
     return pok_error_raise_os_error(
@@ -543,7 +543,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_OS_ERROR(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_create(
@@ -561,7 +561,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CREA
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_write(
@@ -577,7 +577,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_WRIT
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_READ(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_READ(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_read(
@@ -594,7 +594,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_READ
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_ID(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_ID(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_id(
@@ -609,7 +609,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_ID(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_status(
@@ -624,7 +624,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_STAT
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_check(
@@ -640,7 +640,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CHEC
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_create_packed(
@@ -656,7 +656,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CREA
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_send(
@@ -673,7 +673,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_receive(
@@ -690,7 +690,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_RECE
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_ID(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_ID(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_id(
@@ -705,7 +705,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_ID(
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_status(
@@ -720,7 +720,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_STAT
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_clear(
@@ -737,7 +737,7 @@ static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEA
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_POK_SYSCALL_MEMORY_BLOCK_GET_STATUS(
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MEMORY_BLOCK_GET_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_memory_block_get_status(

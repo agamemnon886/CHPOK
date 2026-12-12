@@ -37,6 +37,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /* 
@@ -356,9 +360,9 @@ const char* pok_channel_sampling_r_get_message(
 void pok_channel_sampling_r_clear_message(pok_channel_sampling_t* channel);
 
 /*
- * Return POK_ERRNO_OK if new message has been arrive since we check(read).
+ * Return EOK if new message has been arrive since we check(read).
  * 
- * Return POK_ERRNO_EMPTY otherwise.
+ * Return ENOMSG otherwise.
  */
 pok_bool_t pok_channel_sampling_r_check_new_message(pok_channel_sampling_t* channel);
 

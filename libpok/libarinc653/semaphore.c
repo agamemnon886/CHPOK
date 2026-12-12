@@ -43,6 +43,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/; it includes <strings.h> for strncasecmp(), which
  * is declared there, no longer in <string.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e.
  */
 
 /**
@@ -324,15 +329,15 @@ void CREATE_SEMAPHORE (const SEMAPHORE_NAME_TYPE SEMAPHORE_NAME,
  *    2. Call @p arinc_process_queue_add_common() with the arguments the address
  *       of @p{semaphore->process_queue} and @p{semaphore->discipline}.
  *    3. Depending on @p{msection_wait(&semaphore->section, TIME_OUT)}:
- *       1. Case @p{POK_ERRNO_OK}:
+ *       1. Case @p{EOK}:
  *          1. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          2. Leave the switch.
- *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *       2. Case @p{EDEADLK} or @p{ECANCELED}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{semaphore->process_queue} and @p t.
  *          2. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          3. Leave the switch.
- *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *       3. Case @p{ETIMEDOUT}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{semaphore->process_queue} and @p t.
  *          2. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
@@ -384,16 +389,18 @@ void WAIT_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
 
       switch(msection_wait(&semaphore->section, TIME_OUT))
       {
-      case POK_ERRNO_OK:
+      case EOK:
          // Current value is already decremented for us by the notifier.
          *RETURN_CODE = NO_ERROR;
          break;
-      case POK_ERRNO_MODE: // Waiting is not allowed
-      case POK_ERRNO_CANCELLED: // Thread has been STOP()-ed or [IPPC] server thread has been cancelled.
+      case EDEADLK: // Waiting is not allowed
+      case ECANCELED:
+         // Thread has been STOP()-ed or [IPPC] server thread has been
+         // cancelled.
          msection_wq_del(&semaphore->process_queue, t);
          *RETURN_CODE = INVALID_MODE;
          break;
-      case POK_ERRNO_TIMEOUT:
+      case ETIMEDOUT:
          // Timeout
          msection_wq_del(&semaphore->process_queue, t);
          *RETURN_CODE = TIMED_OUT;
@@ -446,7 +453,7 @@ void WAIT_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
  * 2. Set @p semaphore to the address of @p{arinc_semaphores[SEMAPHORE_ID - 1]}.
  * 3. Call @p msection_enter() with the address of @p{semaphore->section}.
  * 4. If @p{msection_wq_notify(&semaphore->section, &semaphore->process_queue,}
- *    @p{FALSE)} is equal to @p{POK_ERRNO_OK}:
+ *    @p{FALSE)} is equal to @p{EOK}:
  *    1. Set @p t_awoken to @p{semaphore->process_queue.first}.
  *    2. Call @p msection_wq_del() with the arguments the address of
  *       @p{semaphore->process_queue} and @p t_awoken.
@@ -479,7 +486,7 @@ void SIGNAL_SEMAPHORE (SEMAPHORE_ID_TYPE SEMAPHORE_ID,
    msection_enter(&semaphore->section);
 
    if(msection_wq_notify(&semaphore->section,
-      &semaphore->process_queue, FALSE) == POK_ERRNO_OK) {
+      &semaphore->process_queue, FALSE) == EOK) {
       // There are waiters on semaphore. We have already awoken the first of them.
       /*
        * DEV: ARINC says to emit error if current_value == maximum_value.

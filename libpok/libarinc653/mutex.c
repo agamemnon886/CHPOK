@@ -49,6 +49,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/; it includes <strings.h> for strncasecmp(), which
  * is declared there, no longer in <string.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e.
  */
 
 /**
@@ -396,7 +401,7 @@ static PROCESS_ID_TYPE process_id_of(pok_thread_id_t thread)
  *    @p{(PROCESS_ID_TYPE)kshd.max_n_threads}:
  *    1. Return @p{FALSE}.
  * 3. If @p{pok_thread_get_status(process_id - 1, name, &entry, &status)} is not
- *    equal to @p{POK_ERRNO_OK}:
+ *    equal to @p{EOK}:
  *    1. Return @p{FALSE}.
  * 4. Set @p{*thread} to @p{process_id - 1}.
  * 5. Return @p{TRUE}.
@@ -424,7 +429,7 @@ static pok_bool_t thread_of(PROCESS_ID_TYPE process_id, pok_thread_id_t* thread)
    // The kernel rejects the main thread, the error handler and threads
    // which aren't created yet.
    if(pok_thread_get_status(process_id - 1, name, &entry,
-                            &status) != POK_ERRNO_OK) {
+                            &status) != EOK) {
       return FALSE;
    }
 
@@ -558,7 +563,7 @@ static void take_mutex(arinc_mutex_t* mutex, pok_thread_id_t thread)
  * 2. Set @p{mutex->owner} to @p{JET_THREAD_ID_NONE}.
  * 3. Set @p{mutex->lock_count} to @p 0.
  * 4. If @p{msection_wq_notify(&mutex_section, &mutex->process_queue, FALSE)} is
- *    equal to @p{POK_ERRNO_OK}:
+ *    equal to @p{EOK}:
  *    1. Set @p t_awoken to @p{mutex->process_queue.first}.
  *    2. Call @p msection_wq_del() with the arguments the address of
  *       @p{mutex->process_queue} and @p t_awoken.
@@ -577,7 +582,7 @@ static void release_mutex(arinc_mutex_t* mutex)
    mutex->owner = JET_THREAD_ID_NONE;
    mutex->lock_count = 0;
 
-   if(msection_wq_notify(&mutex_section, &mutex->process_queue, FALSE) == POK_ERRNO_OK)
+   if(msection_wq_notify(&mutex_section, &mutex->process_queue, FALSE) == EOK)
    {
       // The first waiting process is awoken; it owns the mutex now and
       // continues after we leave the section.
@@ -785,17 +790,17 @@ void CREATE_MUTEX (const MUTEX_NAME_TYPE MUTEX_NAME,
  *     1. Call @p arinc_process_queue_add_common() with the arguments the
  *        address of @p{mutex->process_queue} and @p{mutex->discipline}.
  *     2. Depending on @p{msection_wait(&mutex_section, TIME_OUT)}:
- *        1. Case @p{POK_ERRNO_OK}:
+ *        1. Case @p{EOK}:
  *           1. Check that @p{mutex->owner == t} holds (assert_os: stop
  *              otherwise).
  *           2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *           3. Leave the switch.
- *        2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *        2. Case @p{EDEADLK} or @p{ECANCELED}:
  *           1. Call @p msection_wq_del() with the arguments the address of
  *              @p{mutex->process_queue} and @p t.
  *           2. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *           3. Leave the switch.
- *        3. Case @p{POK_ERRNO_TIMEOUT}:
+ *        3. Case @p{ETIMEDOUT}:
  *           1. Call @p msection_wq_del() with the arguments the address of
  *              @p{mutex->process_queue} and @p t.
  *           2. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
@@ -882,17 +887,17 @@ void ACQUIRE_MUTEX (MUTEX_ID_TYPE MUTEX_ID,
 
       switch(msection_wait(&mutex_section, TIME_OUT))
       {
-      case POK_ERRNO_OK:
+      case EOK:
          // The releasing process has made us the owner.
          assert_os(mutex->owner == t);
          *RETURN_CODE = NO_ERROR;
          break;
-      case POK_ERRNO_MODE: // Waiting is not allowed (e.g. preemption is locked)
-      case POK_ERRNO_CANCELLED: // Process has been STOP()-ed.
+      case EDEADLK: // Waiting is not allowed (e.g. preemption is locked)
+      case ECANCELED: // Process has been STOP()-ed.
          msection_wq_del(&mutex->process_queue, t);
          *RETURN_CODE = INVALID_MODE;
          break;
-      case POK_ERRNO_TIMEOUT:
+      case ETIMEDOUT:
          msection_wq_del(&mutex->process_queue, t);
          *RETURN_CODE = TIMED_OUT;
          break;
@@ -1256,7 +1261,7 @@ void GET_MUTEX_STATUS (MUTEX_ID_TYPE MUTEX_ID,
  *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
  * 2. If @p{pok_current_partition_get_status(&status)} is not equal to
- *    @p{POK_ERRNO_OK}:
+ *    @p{EOK}:
  *    1. Set @p status.lock_level to @p 0.
  * 3. Call @p msection_enter() with the address of @p mutex_section.
  * 4. Call @p find_owned() with the argument @p t, and store the result in
@@ -1293,7 +1298,7 @@ void GET_PROCESS_MUTEX_STATE (PROCESS_ID_TYPE PROCESS_ID,
       return;
    }
 
-   if(pok_current_partition_get_status(&status) != POK_ERRNO_OK) {
+   if(pok_current_partition_get_status(&status) != EOK) {
       status.lock_level = 0;     // treated as "no preemption lock"
    }
 
@@ -1328,7 +1333,7 @@ void GET_PROCESS_MUTEX_STATE (PROCESS_ID_TYPE PROCESS_ID,
  * @row{priority, PRIORITY_TYPE, [in] The priority.}
  * @endtable
  *
- * @return POK_ERRNO_OK, POK_ERRNO_UNAVAILABLE for a stopped owner, or the error
+ * @return EOK, EPERM for a stopped owner, or the error
  *         of the kernel.
  *
  * @globals
@@ -1341,7 +1346,7 @@ void GET_PROCESS_MUTEX_STATE (PROCESS_ID_TYPE PROCESS_ID,
  * @row{entry, void *, Its entry (not used)}
  * @row{name, char[30], The thread's name (not used)}
  * @row{owned, arinc_mutex_t *, The mutex the thread owns}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{status, pok_thread_status_t, Its status}
  * @endtable
  *
@@ -1357,10 +1362,10 @@ void GET_PROCESS_MUTEX_STATE (PROCESS_ID_TYPE PROCESS_ID,
  *    1. Call @p pok_thread_get_status() with the arguments @p thread, @p name,
  *       the address of @p entry and the address of @p status, and store the
  *       result in @p ret.
- *    2. If @p ret is equal to @p{POK_ERRNO_OK} and @p status.state is equal to
+ *    2. If @p ret is equal to @p{EOK} and @p status.state is equal to
  *       @p{POK_STATE_STOPPED}:
- *       1. Set @p ret to @p{POK_ERRNO_UNAVAILABLE}.
- *    3. Otherwise, if @p ret is equal to @p{POK_ERRNO_OK}:
+ *       1. Set @p ret to @p{EPERM}.
+ *    3. Otherwise, if @p ret is equal to @p{EOK}:
  *       1. Set @p{owned->retained_priority} to @p priority.
  *    4. Otherwise:
  *       1. Do nothing.
@@ -1377,10 +1382,10 @@ void GET_PROCESS_MUTEX_STATE (PROCESS_ID_TYPE PROCESS_ID,
  * - pok_thread_set_priority()
  * - msection_leave()
  */
-pok_ret_e arinc_mutex_set_priority(pok_thread_id_t thread,
+int32_t arinc_mutex_set_priority(pok_thread_id_t thread,
     PRIORITY_TYPE priority)
 {
-   pok_ret_e ret;
+   int32_t ret;
 
    msection_enter(&mutex_section);
 
@@ -1392,10 +1397,10 @@ pok_ret_e arinc_mutex_set_priority(pok_thread_id_t thread,
       pok_thread_status_t status;
 
       ret = pok_thread_get_status(thread, name, &entry, &status);
-      if((ret == POK_ERRNO_OK) && (status.state == POK_STATE_STOPPED)) {
+      if((ret == EOK) && (status.state == POK_STATE_STOPPED)) {
          // Like pok_thread_set_priority() for a DORMANT process.
-         ret = POK_ERRNO_UNAVAILABLE;
-      } else if(ret == POK_ERRNO_OK) {
+         ret = EPERM;
+      } else if(ret == EOK) {
          // The owner keeps the mutex priority until it releases the mutex.
          owned->retained_priority = priority;
       } else {

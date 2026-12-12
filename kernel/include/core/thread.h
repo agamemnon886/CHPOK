@@ -68,6 +68,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e.
  */
 
 #ifndef POK_THREAD_H
@@ -81,7 +87,7 @@
 #include <uapi/msection.h>
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 
 #include <core/delayed_event.h>
 #include <list.h>
@@ -300,7 +306,7 @@ typedef struct pok_thread {
     /**
      * If wait on something, here will be stored result of this wait.
      */
-    pok_ret_e wait_result;
+    int32_t wait_result;
 
     /**
      * Next activation for periodic process (called "release point" in ARINC-653).
@@ -591,68 +597,68 @@ pok_bool_t pok_thread_is_runnable(const pok_thread_t *thread)
 
 /*
  * Create a thread inside a partition
- * Return POK_ERRNO_OK if no error.
- * Return POK_ERRNO_TOOMANY if the partition cannot contain
+ * Return EOK if no error.
+ * Return EAGAIN if the partition cannot contain
  * more threads.
  */
 /** @prototypes */
-pok_ret_e pok_thread_create (const char* JET_USER name,
+int32_t pok_thread_create (const char* JET_USER name,
     void* JET_USER entry,
     const pok_thread_attr_t* JET_USER attr,
     pok_thread_id_t* JET_USER thread_id);
 
-pok_ret_e pok_thread_start(pok_thread_id_t id);
-pok_ret_e pok_thread_suspend(const pok_time_t* timeout);
-pok_ret_e pok_thread_suspend_target(pok_thread_id_t id);
-pok_ret_e pok_thread_yield (void);
-pok_ret_e pok_thread_stop(void);
-pok_ret_e pok_thread_stop_target(pok_thread_id_t id);
-pok_ret_e pok_thread_delayed_start (pok_thread_id_t id,
+int32_t pok_thread_start(pok_thread_id_t id);
+int32_t pok_thread_suspend(const pok_time_t* timeout);
+int32_t pok_thread_suspend_target(pok_thread_id_t id);
+int32_t pok_thread_yield (void);
+int32_t pok_thread_stop(void);
+int32_t pok_thread_stop_target(pok_thread_id_t id);
+int32_t pok_thread_delayed_start (pok_thread_id_t id,
                                     const pok_time_t* JET_USER delay_time);
-pok_ret_e pok_thread_get_id_self(pok_thread_id_t* JET_USER thread_id);
-pok_ret_e pok_thread_get_id(const char* JET_USER name,
+int32_t pok_thread_get_id_self(pok_thread_id_t* JET_USER thread_id);
+int32_t pok_thread_get_id(const char* JET_USER name,
                             pok_thread_id_t* JET_USER thread_id);
 
-pok_ret_e pok_thread_get_status(pok_thread_id_t id,
+int32_t pok_thread_get_status(pok_thread_id_t id,
     char* JET_USER name,
     void** JET_USER entry,
     pok_thread_status_t* JET_USER status);
 
-pok_ret_e pok_thread_set_priority(pok_thread_id_t id, uint32_t priority);
-pok_ret_e pok_thread_resume(pok_thread_id_t id);
+int32_t pok_thread_set_priority(pok_thread_id_t id, uint32_t priority);
+int32_t pok_thread_resume(pok_thread_id_t id);
 /** @endprototypes */
 
 #ifdef POK_NEEDS_THREAD_SLEEP
 /** @prototypes */
-pok_ret_e pok_thread_sleep(const pok_time_t* JET_USER duration);
+int32_t pok_thread_sleep(const pok_time_t* JET_USER duration);
 /** @endprototypes */
 #endif
 
 #ifdef POK_NEEDS_THREAD_SLEEP_UNTIL
 /** @prototypes */
-pok_ret_e pok_thread_sleep_until(const pok_time_t* JET_USER time);
+int32_t pok_thread_sleep_until(const pok_time_t* JET_USER time);
 /** @endprototypes */
 #endif
 
 /* Find thread by its name. GET_PROCESS_ID in ARINC. */
 /** @prototypes */
-pok_ret_e pok_thread_find(const char* JET_USER name, pok_thread_id_t* id);
+int32_t pok_thread_find(const char* JET_USER name, pok_thread_id_t* id);
 
-pok_ret_e pok_sched_end_period(void);
-pok_ret_e pok_sched_replenish(const pok_time_t* JET_USER budget);
+int32_t pok_sched_end_period(void);
+int32_t pok_sched_replenish(const pok_time_t* JET_USER budget);
 
-pok_ret_e pok_sched_get_current(pok_thread_id_t* JET_USER thread_id);
+int32_t pok_sched_get_current(pok_thread_id_t* JET_USER thread_id);
 
 /* Syscalls for the msections (see <uapi/msection.h>). */
-pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section);
-pok_ret_e jet_msection_wait(msection_t* JET_USER section,
+int32_t jet_msection_enter_helper(msection_t* JET_USER section);
+int32_t jet_msection_wait(msection_t* JET_USER section,
     const pok_time_t* JET_USER timeout);
-pok_ret_e jet_msection_notify(msection_t* JET_USER section,
+int32_t jet_msection_notify(msection_t* JET_USER section,
     pok_thread_id_t thread_id);
-pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
+int32_t jet_msection_wq_notify(msection_t* JET_USER section,
     msection_wq_t* JET_USER wq,
     pok_bool_t is_all);
-pok_ret_e jet_msection_wq_size(msection_t* JET_USER section,
+int32_t jet_msection_wq_size(msection_t* JET_USER section,
     msection_wq_t* JET_USER wq,
     size_t* JET_USER size);
 /** @endprototypes */

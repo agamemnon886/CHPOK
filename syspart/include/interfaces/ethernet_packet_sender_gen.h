@@ -53,7 +53,7 @@
  * (max_backstep), arg4 the destination MAC address and arg5 the type of the
  * frame. Returns EOK or an error.
  */
-typedef ret_e (*ethernet_packet_sender_mac_send_fn_t)(
+typedef int32_t (*ethernet_packet_sender_mac_send_fn_t)(
     self_t * arg0,
     char * arg1,
     size_t arg2,
@@ -68,7 +68,7 @@ typedef ret_e (*ethernet_packet_sender_mac_send_fn_t)(
  * The function flush of the ethernet_packet_sender interface.
  * Sends what the component (arg0) has queued. Returns EOK or an error.
  */
-typedef ret_e (*ethernet_packet_sender_flush_fn_t)(
+typedef int32_t (*ethernet_packet_sender_flush_fn_t)(
     self_t * arg0);
 
 /**

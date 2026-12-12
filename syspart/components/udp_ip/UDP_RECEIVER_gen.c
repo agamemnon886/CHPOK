@@ -93,7 +93,7 @@
  * @calls
  * - udp_receive()
  */
-    static ret_e wrapper_udp_receive(
+    static int32_t wrapper_udp_receive(
         self_t *arg0, const char * arg1, size_t arg2)
     {
         return udp_receive((UDP_RECEIVER*) arg0, arg1, arg2);
@@ -146,7 +146,7 @@
  * - printf()
  * - `self->out.portB.ops->udp_message_handle()` (indirect)
  */
-      ret_e UDP_RECEIVER_call_portB_udp_message_handle(UDP_RECEIVER *self, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4)
+      int32_t UDP_RECEIVER_call_portB_udp_message_handle(UDP_RECEIVER *self, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "

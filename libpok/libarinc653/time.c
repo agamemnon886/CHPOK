@@ -57,6 +57,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e. A code of two meanings has a case for each of
+ * its error numbers.
  */
 
 /**
@@ -95,7 +101,7 @@
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -109,13 +115,13 @@
  * 2. Call @p pok_thread_sleep() with the address of @p delay_time, and store
  *    the result in @p core_ret.
  * 3. Depending on @p{core_ret}:
- *    1. Case @p{MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *    1. Case @p{MAP_TIME_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
- *          @p{POK_ERRNO_OK} and @p{NO_ERROR}.
+ *          @p{EOK} and @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *    2. Case @p{MAP_TIME_ERROR(EDEADLK, INVALID_MODE)}:
  *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
- *          @p{POK_ERRNO_MODE} and @p{INVALID_MODE}.
+ *          @p{EDEADLK} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
  *       1. Use the macro @p MAP_TIME_ERROR_DEFAULT() with the argument
@@ -133,12 +139,12 @@ void TIMED_WAIT (SYSTEM_TIME_TYPE delay_time, RETURN_CODE_TYPE *return_code)
        return;
    }
 
-   pok_ret_e core_ret;
+   int32_t core_ret;
    core_ret = pok_thread_sleep(&delay_time);
 
    switch (core_ret) {
-      MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR);
-      MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE);
+      MAP_TIME_ERROR(EOK, NO_ERROR);
+      MAP_TIME_ERROR(EDEADLK, INVALID_MODE);
       MAP_TIME_ERROR_DEFAULT(INVALID_PARAM);
    }
 }
@@ -161,7 +167,7 @@ void TIMED_WAIT (SYSTEM_TIME_TYPE delay_time, RETURN_CODE_TYPE *return_code)
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -171,15 +177,19 @@ void TIMED_WAIT (SYSTEM_TIME_TYPE delay_time, RETURN_CODE_TYPE *return_code)
  * @design
  * 1. Call @p pok_sched_end_period(), and store the result in @p core_ret.
  * 2. Depending on @p{core_ret}:
- *    1. Case @p{MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *    1. Case @p{MAP_TIME_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
- *          @p{POK_ERRNO_OK} and @p{NO_ERROR}.
+ *          @p{EOK} and @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
- *          @p{POK_ERRNO_MODE} and @p{INVALID_MODE}.
+ *    2. Case @p{MAP_TIME_ERROR(ENOTSUP, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments @p{ENOTSUP} and
+ *          @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    3. Otherwise (default):
+ *    3. Case @p{MAP_TIME_ERROR(EDEADLK, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_TIME_ERROR() with the arguments @p{EDEADLK} and
+ *          @p{INVALID_MODE}.
+ *       2. Leave the switch.
+ *    4. Otherwise (default):
  *       1. Use the macro @p MAP_TIME_ERROR_DEFAULT() with the argument
  *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
@@ -189,11 +199,12 @@ void TIMED_WAIT (SYSTEM_TIME_TYPE delay_time, RETURN_CODE_TYPE *return_code)
  */
 void PERIODIC_WAIT (RETURN_CODE_TYPE *return_code)
 {
-   pok_ret_e core_ret;
+   int32_t core_ret;
    core_ret = pok_thread_period ();
    switch (core_ret) {
-      MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR);
-      MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE);
+      MAP_TIME_ERROR(EOK, NO_ERROR);
+      MAP_TIME_ERROR(ENOTSUP, INVALID_MODE);
+      MAP_TIME_ERROR(EDEADLK, INVALID_MODE);
       MAP_TIME_ERROR_DEFAULT(INVALID_PARAM);
    }
 }
@@ -253,7 +264,7 @@ void GET_TIME (SYSTEM_TIME_TYPE *system_time, RETURN_CODE_TYPE *return_code)
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -264,17 +275,17 @@ void GET_TIME (SYSTEM_TIME_TYPE *system_time, RETURN_CODE_TYPE *return_code)
  * 1. Call @p pok_sched_replenish() with the address of @p budget_time, and
  *    store the result in @p core_ret.
  * 2. Depending on @p{core_ret}:
- *    1. Case @p{MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR)}:
+ *    1. Case @p{MAP_TIME_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
- *          @p{POK_ERRNO_OK} and @p{NO_ERROR}.
+ *          @p{EOK} and @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_TIME_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *    2. Case @p{MAP_TIME_ERROR(EALREADY, NO_ACTION)}:
  *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
+ *          @p{EALREADY} and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
+ *    3. Case @p{MAP_TIME_ERROR(ERANGE, INVALID_MODE)}:
  *       1. Use the macro @p MAP_TIME_ERROR() with the arguments
- *          @p{POK_ERRNO_MODE} and @p{INVALID_MODE}.
+ *          @p{ERANGE} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
  *       1. Use the macro @p MAP_TIME_ERROR_DEFAULT() with the argument
@@ -286,12 +297,12 @@ void GET_TIME (SYSTEM_TIME_TYPE *system_time, RETURN_CODE_TYPE *return_code)
  */
 void REPLENISH (SYSTEM_TIME_TYPE budget_time, RETURN_CODE_TYPE *return_code)
 {
-    pok_ret_e core_ret = pok_thread_replenish(&budget_time);
+    int32_t core_ret = pok_thread_replenish(&budget_time);
 
     switch (core_ret) {
-        MAP_TIME_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_TIME_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION);
-        MAP_TIME_ERROR(POK_ERRNO_MODE, INVALID_MODE);
+        MAP_TIME_ERROR(EOK, NO_ERROR);
+        MAP_TIME_ERROR(EALREADY, NO_ACTION);
+        MAP_TIME_ERROR(ERANGE, INVALID_MODE);
         MAP_TIME_ERROR_DEFAULT(INVALID_PARAM);
     }
 }

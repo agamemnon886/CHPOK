@@ -69,6 +69,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h), the error numbers of POSIX, instead of
+ * <uapi/jetos_errno.h>, which is removed.
  */
 
 /**
@@ -77,7 +81,7 @@
  * mask, waiting for interrupts and resetting the CPU.
  */
 
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <asp/arch.h>
 #include <asp/entries.h>
 #include <bsp/bsp.h>

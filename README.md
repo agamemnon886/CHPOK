@@ -31,6 +31,8 @@ JetOS supports x86_64 and arm64 (AArch64).
       csps/common/        their code that is the same on both
       bsps/<bsp>/         board support packages: the devices of the
                           board and the virtual devices of the VMs
+    posix/include/        POSIX headers shared by the kernel, libpok and
+                          the partitions (BSD-2-Clause): <errno.h>
     libpok/               library of the partitions (ARINC 653 APEX, C
                           library, libm)
     syspart/              drivers and network components of system
@@ -42,6 +44,13 @@ JetOS supports x86_64 and arm64 (AArch64).
 The kernel and the hypervisor are separate programs under different
 licences (the hypervisor is BSD-only), so they share only code under the
 BSD-2-Clause or POK licence: `common/` and `include/`.
+
+The services of the kernel return `EOK` (0) or an error number of POSIX,
+defined in `posix/include/errno.h`, the `<errno.h>` of the kernel, of
+libpok and of the partitions; the ARINC 653 APEX services of libpok turn
+them into the return codes of ARINC 653, and the functions of the system
+partitions' components return them as well. Like `common/` and
+`include/`, `posix/` holds only BSD-2-Clause or POK licensed files.
 
 ## Building
 
@@ -666,7 +675,7 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     the health monitor (in the same HLR when one condition gives them
     together), the object written. "If the partition may not read the
     time-out at `timeout`, `pok_thread_suspend()` shall return
-    `POK_ERRNO_EFAULT` without suspending the current process."
+    `EFAULT` without suspending the current process."
   - So each value that a function returns and each error code or error
     that it sets has an HLR of its own: a function that answers yes or
     no has one HLR for each answer (`TRUE` and `FALSE`, 1 and 0), a
@@ -675,7 +684,7 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     that bundles several outcomes is split as an SRQ is: it keeps its
     identifier for the first outcome, and the others get the next free
     numbers of the function.
-  - A fixed value is written in code font (`POK_ERRNO_EINVAL`, `NULL`,
+  - A fixed value is written in code font (`EINVAL`, `NULL`,
     `0xFF`); a computed result is named by its meaning ("the number of
     bytes read", "the address of the first such byte").
   - A new HLR is traced from the SRQs of the behaviour that it states
@@ -965,8 +974,8 @@ A header has these fields, in this order:
      *   result.}
      * @endtable
      *
-     * @return POK_ERRNO_OK, POK_ERRNO_EFAULT (val is not a partition
-     *         address) or POK_ERRNO_EINVAL (another clock).
+     * @return EOK, EFAULT (val is not a partition
+     *         address) or EINVAL (another clock).
      *
      * @globals
      * None.
@@ -979,7 +988,7 @@ A header has these fields, in this order:
      * @hlr
      * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: @p pok_clock_gettime()
      *   shall store the system time at the partition address @p val for
-     *   the clock @p{CLOCK_REALTIME} and return @p{POK_ERRNO_OK}.
+     *   the clock @p{CLOCK_REALTIME} and return @p{EOK}.
      *   @traced_from{SRQ_JET_TIME_002}
      *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      * - ...
@@ -989,7 +998,7 @@ A header has these fields, in this order:
      *   @p jet_user_to_kernel_typed() returns an address for @p val and
      *   @p clk_id is @p{CLOCK_REALTIME}, @p pok_clock_gettime() shall
      *   write the result of @p jet_system_time() at that address and
-     *   return @p{POK_ERRNO_OK}.
+     *   return @p{EOK}.
      *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_01}
      * - ...
      *
@@ -999,7 +1008,7 @@ A header has these fields, in this order:
      *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
      *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
      * 2. If @p k_val is NULL: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
-     *    1. Return @p{POK_ERRNO_EFAULT}.
+     *    1. Return @p{EFAULT}.
      * 3. Depending on @p{clk_id}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
      *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
      *    1. Case @p{CLOCK_REALTIME}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
@@ -1007,8 +1016,8 @@ A header has these fields, in this order:
      *       2. Leave the switch.
      *    2. Otherwise (default): @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
      *       1. Set @p{*k_val} to @p -1.
-     *       2. Return @p{POK_ERRNO_EINVAL}.
-     * 4. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
+     *       2. Return @p{EINVAL}.
+     * 4. Return @p{EOK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
      *
      * @calls
      * - jet_user_to_kernel()
@@ -1079,7 +1088,7 @@ The fields:
   them:
 
       * 2. If @p k_val is NULL: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
-      *    1. Return @p{POK_ERRNO_EFAULT}.
+      *    1. Return @p{EFAULT}.
 - `@calls`: the functions the body calls, including through macros, one
   `- name()` per line, without backticks (the PDF sets the list in code
   font), in the order of their first call. A call through a function

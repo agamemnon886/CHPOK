@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the port names are passed as
  * SAMPLING_PORT_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: a check that
+ * WRITE_SAMPLING_MESSAGE() on a destination port returns INVALID_MODE.
  */
 
 /*
@@ -34,7 +37,8 @@
  *
  * Checks the start conditions (NORMAL_START, then HM_MODULE_RESTART after
  * P1 triggers a module RESET) and the validity of sampling messages with a
- * huge (INT64_MAX ns) and a tiny (1 ms) refresh period. The last line is
+ * huge (INT64_MAX ns) and a tiny (1 ms) refresh period, and that a
+ * destination port can't be written. The last line is
  * "P2 DONE: <n> failure(s)" (see tests/README).
  */
 #include <stdio.h>
@@ -92,6 +96,9 @@ static void reader(void)
     }
     check("received SP2", got_sp2, 1);
     check("received SP4", got_sp4, 1);
+    // A destination port can't be written (ARINC 653: INVALID_MODE).
+    WRITE_SAMPLING_MESSAGE(SP2, (MESSAGE_ADDR_TYPE) msg, 8, &ret);
+    check("WRITE_SAMPLING_MESSAGE to a destination port", ret, INVALID_MODE);
     printf("P2 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
 }

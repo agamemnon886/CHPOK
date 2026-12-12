@@ -11,6 +11,8 @@
 {# Modified by Kirill Brazhnikov, 2026-11-14: the wrappers (static inline
    functions of a header) have a plain comment instead of a Doxygen header;
    pok_ret_t is renamed pok_ret_e (the enum types are named with _e). -#}
+{# Modified by Kirill Brazhnikov, 2026-12-12: the syscall functions return
+ # int32_t (EOK or an error number of <errno.h>) instead of pok_ret_e. #}
 {# TODO: Copyright there -#}
 {% macro full_type(arg) -%}
 {{arg.arg_type}}{%if arg.is_pointer%} JET_USER{%endif%}
@@ -22,7 +24,7 @@
  * with the arguments of the syscall, converted to their types (generated
  * from syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_syscall_wrapper_{{sd.syscall_id}}(
+static inline int32_t pok_syscall_wrapper_{{sd.syscall_id}}(
     const pok_syscall_args_t* args)
 {
 {% if not sd.args %}

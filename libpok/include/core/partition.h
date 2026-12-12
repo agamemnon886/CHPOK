@@ -26,8 +26,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: it includes <uapi/jetos_errno.h>
  * for the POK_ERRNO_* codes instead of <errno.h>, which is now the <errno.h>
  * of POSIX.1-2024.
- * The modifications are distributed under the POK licence
- * (BSD-2-Clause, see POK-LICENSE).
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h), the error numbers of POSIX, instead of
+ * <uapi/jetos_errno.h>, which is removed. The modifications are distributed
+ * under the POK licence (BSD-2-Clause, see POK-LICENSE).
  */
 
 #ifndef POK_PARTITION_H
@@ -40,7 +42,7 @@
 #ifdef POK_NEEDS_PARTITIONS
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 
 #include <uapi/partition_types.h>
 #include <uapi/partition_arinc_types.h>

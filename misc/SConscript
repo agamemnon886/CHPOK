@@ -41,6 +41,10 @@
 # C17 (CFLAGS_USER: -std=gnu17), the base of POSIX.1-2024; the kernel stays
 # C99.
 #
+# Modified by Kirill Brazhnikov, 2026-12-12: the kernel's and libpok's include
+# paths have posix/include, for the POSIX headers that they share (<errno.h>).
+# The kernel's code is compiled with __JETOS_KERNEL__ defined (CFLAGS_KERNEL).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
@@ -128,10 +132,14 @@ env['KERNEL_CPPPATH'] = [
     env['POK_PATH']+'/include',
     env['POK_PATH']+'/include/csps/' + env['ARCH'],
     env['POK_PATH']+'/include/bsps/' + env['BSP'],
+    # The POSIX headers that the kernel shares with libpok (<errno.h>).
+    env['POK_PATH']+'/posix/include',
 ]
 
 env['LIBPOK_CPPPATH'] = [
     env['POK_PATH']+'/libpok/include',
+    # The POSIX headers that libpok shares with the kernel (<errno.h>).
+    env['POK_PATH']+'/posix/include',
 ]
 
 
@@ -226,7 +234,10 @@ arch_kernel_flags_dict = {
     'arm64':  '-mgeneral-regs-only -mstrict-align',
 }
 
-env['CFLAGS_KERNEL'] = arch_kernel_flags_dict.get(env['ARCH'], "")
+# __JETOS_KERNEL__ tells the shared headers that they are compiled for the
+# kernel (<errno.h> then has no errno: only libpok defines it).
+env['CFLAGS_KERNEL'] = (arch_kernel_flags_dict.get(env['ARCH'], "") +
+                        ' -D__JETOS_KERNEL__')
 
 # Additional compile flags for the code of the partitions (libpok, syspart
 # and the partitions): their C library follows POSIX.1-2024, whose base is

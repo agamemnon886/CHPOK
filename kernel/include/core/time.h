@@ -35,7 +35,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
- * The modifications are distributed under the POK licence
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e. The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
@@ -45,7 +49,7 @@
 #define POK_TIME_H
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <common.h>
 
 #include <uapi/time.h>
@@ -76,9 +80,9 @@
 #define jet_calendar_time() ja_calendar_time()
 
 /** @prototypes */
-pok_ret_e pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val);
+int32_t pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val);
 
-pok_ret_e jet_time(time_t* JET_USER val);
+int32_t jet_time(time_t* JET_USER val);
 
 /** @endprototypes */
 

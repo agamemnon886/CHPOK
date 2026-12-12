@@ -8,6 +8,8 @@
  # inline functions of a header) have a plain comment instead of a Doxygen
  # header; the table of the directions of their arguments is removed;
  # pok_ret_t is renamed pok_ret_e (the enum types are named with _e). #}
+{# Modified by Kirill Brazhnikov, 2026-12-12: the syscall functions return
+ # int32_t (EOK or an error number of <errno.h>) instead of pok_ret_e. #}
 {% macro full_type(arg) %}{{arg.arg_type}}{%endmacro%}
 /*
  * Performs the syscall
@@ -15,7 +17,7 @@
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e {{sd.func}}(
+static inline int32_t {{sd.func}}(
 {%- for arg in sd.args %}
 {{full_type(arg)}} {{arg.name}}{%if not loop.last %},
     {%+endif%}

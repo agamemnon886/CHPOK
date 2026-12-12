@@ -52,8 +52,9 @@ apex    Two partitions. P1 is started four times and checks: APEX type
         CONFIGURE_ERROR_HANDLER; INITIALIZE_PROCESS_CORE_AFFINITY,
         GET_MY_PROCESSOR_CORE_ID and GET_MY_INDEX; and that the
         initialization-only services return INVALID_MODE in NORMAL mode.
-        P2 checks its start conditions and the validity of sampling
-        messages with a huge and a tiny refresh period.
+        P2 checks its start conditions, the validity of sampling messages
+        with a huge and a tiny refresh period, and that writing to a
+        destination sampling port returns INVALID_MODE.
 
 libc    One partition, with an error handler. Checks libpok's C library: every
         string and memory function of <string.h> and <strings.h> (padding and

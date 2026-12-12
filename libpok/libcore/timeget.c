@@ -30,7 +30,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: it includes <uapi/jetos_errno.h>
  * for the POK_ERRNO_* codes instead of <errno.h>, which is now the <errno.h>
  * of POSIX.1-2024.
- * The modifications are distributed under the POK licence
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e. The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
@@ -43,7 +47,7 @@
 
 #if ( (! defined (POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE )) || ( defined (POK_NEEDS_FUNCTION_TIME_GET)))
 
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <types.h>
 #include <core/time.h>
 
@@ -76,7 +80,7 @@
  * @calls
  * - pok_time_gettick()
  */
-pok_ret_e pok_time_get (pok_time_t* ms)
+int32_t pok_time_get (pok_time_t* ms)
 {
    return (pok_time_gettick (ms));
 }

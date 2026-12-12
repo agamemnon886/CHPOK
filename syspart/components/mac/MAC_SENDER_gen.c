@@ -99,7 +99,7 @@
  * @calls
  * - mac_sender_send()
  */
-    static ret_e wrapper_mac_sender_send(
+    static int32_t wrapper_mac_sender_send(
         self_t *arg0, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5)
     {
         return mac_sender_send((MAC_SENDER*) arg0, arg1, arg2, arg3, arg4, arg5);
@@ -136,7 +136,7 @@
  * @calls
  * - mac_flush()
  */
-    static ret_e wrapper_mac_flush(
+    static int32_t wrapper_mac_flush(
         self_t *arg0)
     {
         return mac_flush((MAC_SENDER*) arg0);
@@ -187,7 +187,7 @@
  * - printf()
  * - `self->out.portB.ops->send()` (indirect)
  */
-      ret_e MAC_SENDER_call_portB_send(MAC_SENDER *self, char * arg1, size_t arg2, size_t arg3)
+      int32_t MAC_SENDER_call_portB_send(MAC_SENDER *self, char * arg1, size_t arg2, size_t arg3)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "
@@ -233,7 +233,7 @@
  * - printf()
  * - `self->out.portB.ops->flush()` (indirect)
  */
-      ret_e MAC_SENDER_call_portB_flush(MAC_SENDER *self)
+      int32_t MAC_SENDER_call_portB_flush(MAC_SENDER *self)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "

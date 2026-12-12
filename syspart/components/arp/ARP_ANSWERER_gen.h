@@ -96,13 +96,13 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e arp_receive(
+      int32_t arp_receive(
           ARP_ANSWERER *self, const char * arg1, size_t arg2);
 
-      ret_e
+      int32_t
       ARP_ANSWERER_call_portB_mac_send(
           ARP_ANSWERER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5);
-      ret_e
+      int32_t
       ARP_ANSWERER_call_portB_flush(
           ARP_ANSWERER *self);
 

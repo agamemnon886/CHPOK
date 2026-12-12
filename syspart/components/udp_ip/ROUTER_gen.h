@@ -97,10 +97,10 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e receive_packet(
+      int32_t receive_packet(
           ROUTER *self, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4);
 
-      ret_e
+      int32_t
       ROUTER_call_portArray_handle_by_index(
           int32_t idx, ROUTER *self, const char * arg1, size_t arg2);
 

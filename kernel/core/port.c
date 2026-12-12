@@ -63,6 +63,12 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. A port of
+ * the wrong direction gives ENOTSUP, a process that may not wait EDEADLK (both
+ * were POK_ERRNO_MODE).
  */
 
 /**
@@ -281,8 +287,8 @@ static pok_port_queuing_t* get_port_queuing(pok_port_id_t id)
  *
  * @description
  * Receives the first message of a queuing port's channel into the buffer a
- * thread gave; the thread's wait result is POK_ERRNO_TOOMANY if messages were
- * discarded (overflow), POK_ERRNO_OK otherwise.
+ * thread gave; the thread's wait result is EOVERFLOW if messages were
+ * discarded (overflow), EOK otherwise.
  *
  * @params
  * @table
@@ -308,12 +314,12 @@ static pok_port_queuing_t* get_port_queuing(pok_port_id_t id)
  *   @traces_to{LLRQ_PORT_PORT_QUEUING_RECEIVE_01}
  * - @hlrid{HLRQ_PORT_PORT_QUEUING_RECEIVE_02}: If the channel discarded
  *   messages, @p port_queuing_receive() shall set the result of the wait of the
- *   process to @p{POK_ERRNO_TOOMANY}, which tells it that messages were lost.
+ *   process to @p{EOVERFLOW}, which tells it that messages were lost.
  *   @traced_from{SRQ_JET_IPC_022}
  *   @traces_to{LLRQ_PORT_PORT_QUEUING_RECEIVE_02}
  * - @hlrid{HLRQ_PORT_PORT_QUEUING_RECEIVE_03}: If the channel discarded no
  *   message, @p port_queuing_receive() shall set the result of the wait of the
- *   process to @p{POK_ERRNO_OK}.
+ *   process to @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_009, SRQ_JET_IPC_011, SRQ_JET_IPC_021}
  *   @traces_to{LLRQ_PORT_PORT_QUEUING_RECEIVE_03}
  *
@@ -328,12 +334,12 @@ static pok_port_queuing_t* get_port_queuing(pok_port_id_t id)
  * - @llrid{LLRQ_PORT_PORT_QUEUING_RECEIVE_02}: If
  *   @p pok_channel_queuing_r_consume_message() reports a discarded message,
  *   @p port_queuing_receive() shall set @p wait_result of @p t to
- *   @p{POK_ERRNO_TOOMANY}.
+ *   @p{EOVERFLOW}.
  *   @traced_from{HLRQ_PORT_PORT_QUEUING_RECEIVE_02}
  * - @llrid{LLRQ_PORT_PORT_QUEUING_RECEIVE_03}: If
  *   @p pok_channel_queuing_r_consume_message() reports no discarded message,
  *   @p port_queuing_receive() shall set @p wait_result of @p t to
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_PORT_PORT_QUEUING_RECEIVE_03}
  *
  * @design
@@ -347,8 +353,8 @@ static pok_port_queuing_t* get_port_queuing(pok_port_id_t id)
  * 4. Call @p pok_channel_queuing_r_consume_message() with the arguments
  *    @p{port->channel} and the address of @p message_discarded.
  *    @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_01}
- * 5. Set @p{t->wait_result} to @p{POK_ERRNO_TOOMANY} if @p message_discarded is
- *    true, otherwise @p{POK_ERRNO_OK}.
+ * 5. Set @p{t->wait_result} to @p{EOVERFLOW} if @p message_discarded is
+ *    true, otherwise @p{EOK}.
  *    @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_02},
  *    @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_03}
  *
@@ -371,7 +377,7 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t)
     pok_bool_t message_discarded;
     pok_channel_queuing_r_consume_message(port->channel, &message_discarded);
 
-    t->wait_result = message_discarded? POK_ERRNO_TOOMANY : POK_ERRNO_OK;
+    t->wait_result = message_discarded? EOVERFLOW : EOK;
 }
 
 /**
@@ -379,7 +385,7 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t)
  *
  * @description
  * Sends the message a thread gave into a queuing port's channel (which has
- * room); the thread's wait result is POK_ERRNO_OK.
+ * room); the thread's wait result is EOK.
  *
  * @params
  * @table
@@ -399,7 +405,7 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t)
  * - @hlrid{HLRQ_PORT_PORT_QUEUING_SEND_01}: @p port_queuing_send() shall put
  *   the message of a process at the end of the queue of the channel of a
  *   queuing source port, which has room, and set the result of the wait of the
- *   process to @p{POK_ERRNO_OK}.
+ *   process to @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_009, SRQ_JET_IPC_010, SRQ_JET_IPC_020}
  *   @traces_to{LLRQ_PORT_PORT_QUEUING_SEND_01}
  *
@@ -409,7 +415,7 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t)
  *   @p{FALSE}, copy @p wait_len bytes of @p wait_buffer.src of @p t to the
  *   message that it gives with @p memcpy(), call
  *   @p pok_channel_queuing_s_produce_message() once with the channel and
- *   @p wait_len, and set @p wait_result of @p t to @p{POK_ERRNO_OK}.
+ *   @p wait_len, and set @p wait_result of @p t to @p{EOK}.
  *   @traced_from{HLRQ_PORT_PORT_QUEUING_SEND_01}
  *
  * @design
@@ -421,7 +427,7 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t)
  * 3. Call @p pok_channel_queuing_s_produce_message() with the arguments
  *    @p{port->channel} and @p{t->wait_len}.
  *    @llrref{LLRQ_PORT_PORT_QUEUING_SEND_01}
- * 4. Set @p{t->wait_result} to @p{POK_ERRNO_OK}.
+ * 4. Set @p{t->wait_result} to @p{EOK}.
  *    @llrref{LLRQ_PORT_PORT_QUEUING_SEND_01}
  *
  * @calls
@@ -438,7 +444,7 @@ void port_queuing_send(pok_port_queuing_t* port, pok_thread_t* t)
 
     pok_channel_queuing_s_produce_message(port->channel, t->wait_len);
 
-    t->wait_result = POK_ERRNO_OK;
+    t->wait_result = EOK;
 }
 
 /**
@@ -506,10 +512,10 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * @row{id, pok_port_id_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address;
- *         POK_ERRNO_UNAVAILABLE for an unknown name; POK_ERRNO_EXISTS if
- *         created already; POK_ERRNO_EINVAL if an attribute differs from the
- *         configuration; POK_ERRNO_MODE in NORMAL mode.
+ * @return EOK; EFAULT for a bad address;
+ *         ENOENT for an unknown name; EEXIST if
+ *         created already; EINVAL if an attribute differs from the
+ *         configuration; EPERM in NORMAL mode.
  *
  * @globals
  * @table
@@ -531,7 +537,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   @p discipline is @p{POK_QUEUING_DISCIPLINE_FIFO} or
  *   @p{POK_QUEUING_DISCIPLINE_PRIORITY} and the partition is not in @p{NORMAL}
  *   mode, @p pok_port_queuing_create() shall create the port, store its
- *   identifier at @p id and return @p{POK_ERRNO_OK}.
+ *   identifier at @p id and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_002}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03,
  *     LLRQ_PORT_POK_PORT_QUEUING_CREATE_04,
@@ -551,7 +557,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *     LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_03}: If the partition may not read
  *   @p{MAX_NAME_LENGTH} bytes at @p name or may not write the identifier at
- *   @p id, @p pok_port_queuing_create() shall return @p{POK_ERRNO_EFAULT}
+ *   @p id, @p pok_port_queuing_create() shall return @p{EFAULT}
  *   without creating a port.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
@@ -559,13 +565,13 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_04}: If the partition may read
  *   @p name and write @p id, and no queuing port of the current partition in
  *   the configuration has the name @p name, @p pok_port_queuing_create() shall
- *   return @p{POK_ERRNO_UNAVAILABLE} without creating a port.
+ *   return @p{ENOENT} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_05}: If the partition may read
  *   @p name and write @p id, and the queuing port of the current partition with
  *   the name @p name is created, @p pok_port_queuing_create() shall return
- *   @p{POK_ERRNO_EXISTS} without creating a port.
+ *   @p{EEXIST} without creating a port.
  *   @traced_from{SRQ_JET_IPC_002}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_04}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_06}: If the queuing port of the
@@ -573,7 +579,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   @p message_size, @p direction or @p max_nb_message does not agree with the
  *   configuration or @p discipline is neither @p{POK_QUEUING_DISCIPLINE_FIFO}
  *   nor @p{POK_QUEUING_DISCIPLINE_PRIORITY}, @p pok_port_queuing_create() shall
- *   return @p{POK_ERRNO_EINVAL} without creating a port.
+ *   return @p{EINVAL} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_05,
  *     LLRQ_PORT_POK_PORT_QUEUING_CREATE_06,
@@ -583,60 +589,60 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_07}: If the arguments are valid
  *   for a queuing port of the current partition that is not created and the
  *   partition is in @p{NORMAL} mode, @p pok_port_queuing_create() shall return
- *   @p{POK_ERRNO_MODE} without creating a port.
+ *   @p{EPERM} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_01}: If @p jet_user_to_kernel_ro()
  *   returns NULL for @p name and @p{MAX_NAME_LENGTH},
- *   @p pok_port_queuing_create() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_03}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_02}: If the name is readable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p id,
- *   @p pok_port_queuing_create() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_03}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03}: If both conversions give an
  *   address and @p find_port_queuing() returns NULL,
- *   @p pok_port_queuing_create() shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p pok_port_queuing_create() shall return @p{ENOENT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_04}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_04}: If @p find_port_queuing()
  *   returns a port whose @p is_created is true, @p pok_port_queuing_create()
- *   shall return @p{POK_ERRNO_EXISTS}.
+ *   shall return @p{EEXIST}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_05}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_05}: If the port found is not
  *   created and @p message_size is not @p max_message_size of its channel,
- *   @p pok_port_queuing_create() shall return @p{POK_ERRNO_EINVAL}.
+ *   @p pok_port_queuing_create() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_06}: If @p message_size is
  *   @p max_message_size of the channel and @p direction is not @p direction of
- *   the port, @p pok_port_queuing_create() shall return @p{POK_ERRNO_EINVAL}.
+ *   the port, @p pok_port_queuing_create() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_07}: If @p direction is that of
  *   the port and @p discipline is neither @p{POK_QUEUING_DISCIPLINE_FIFO} nor
  *   @p{POK_QUEUING_DISCIPLINE_PRIORITY}, @p pok_port_queuing_create() shall
- *   return @p{POK_ERRNO_EINVAL}.
+ *   return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_08}: If the discipline is valid,
  *   @p direction is @p{POK_PORT_DIRECTION_IN} and @p max_nb_message is not
  *   @p recv.max_nb_message of the channel, @p pok_port_queuing_create() shall
- *   return @p{POK_ERRNO_EINVAL}.
+ *   return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_09}: If the discipline is valid,
  *   @p direction is not @p{POK_PORT_DIRECTION_IN} and @p max_nb_message is not
  *   @p send.max_nb_message of the channel, @p pok_port_queuing_create() shall
- *   return @p{POK_ERRNO_EINVAL}.
+ *   return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10}: If all these checks pass and
  *   @p mode of the partition is @p{POK_PARTITION_MODE_NORMAL},
- *   @p pok_port_queuing_create() shall return @p{POK_ERRNO_MODE}.
+ *   @p pok_port_queuing_create() shall return @p{EPERM}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_07}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11}: If all these checks pass,
@@ -645,7 +651,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   @p is_created of the port to @p{TRUE} and its @p discipline to
  *   @p discipline, call @p pok_channel_queuing_side_init() with the channel,
  *   its @p recv and the index of the port in @p ports_queuing, store that index
- *   at @p id, and return @p{POK_ERRNO_OK}.
+ *   at @p id, and return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_02}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}: If all these checks pass,
@@ -660,42 +666,42 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *    @p{MAX_NAME_LENGTH}, and store the result in @p k_name.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_01}
  * 2. If @p k_name is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Set @p k_id to @p{jet_user_to_kernel_typed(id)}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_02}
  * 4. If @p k_id is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Call @p find_port_queuing() with the argument @p k_name, and store the
  *    result in @p port_queuing. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03}
  * 6. If @p port_queuing is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{ENOENT}.
  * 7. If @p{port_queuing->is_created} is true:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_04}
- *    1. Return @p{POK_ERRNO_EXISTS}.
+ *    1. Return @p{EEXIST}.
  * 8. If @p message_size is not equal to
  *    @p{port_queuing->channel->max_message_size}:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_05}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EINVAL}.
  * 9. If @p direction is not equal to @p{port_queuing->direction}:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EINVAL}.
  * 10. If @p discipline is not equal to @p{POK_QUEUING_DISCIPLINE_FIFO} and
  *     @p discipline is not equal to @p{POK_QUEUING_DISCIPLINE_PRIORITY}:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_07}
- *     1. Return @p{POK_ERRNO_EINVAL}.
+ *     1. Return @p{EINVAL}.
  * 11. If @p direction is equal to @p{POK_PORT_DIRECTION_IN}:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_08}
  *     1. If @p max_nb_message is not equal to
  *        @p{port_queuing->channel->recv.max_nb_message}:
- *        1. Return @p{POK_ERRNO_EINVAL}.
+ *        1. Return @p{EINVAL}.
  * 12. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_09}
  *     1. If @p max_nb_message is not equal to
  *        @p{port_queuing->channel->send.max_nb_message}:
- *        1. Return @p{POK_ERRNO_EINVAL}.
+ *        1. Return @p{EINVAL}.
  * 13. If @p{current_partition_arinc->mode} is equal to
  *     @p{POK_PARTITION_MODE_NORMAL}:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10}
- *     1. Return @p{POK_ERRNO_MODE}.
+ *     1. Return @p{EPERM}.
  * 14. Set @p{port_queuing->is_created} to @p{TRUE}.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
@@ -717,7 +723,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *     @p{port_queuing - current_partition_arinc->ports_queuing}.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
- * 19. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
+ * 19. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
  *
  * @calls
@@ -726,7 +732,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * - find_port_queuing()
  * - pok_channel_queuing_side_init()
  */
-pok_ret_e pok_port_queuing_create(
+int32_t pok_port_queuing_create(
     const char* JET_USER              name,
     pok_port_size_t                 message_size,
     pok_port_size_t                 max_nb_message,
@@ -738,51 +744,51 @@ pok_ret_e pok_port_queuing_create(
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
     if(k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_port_id_t* JET_KUSER k_id = jet_user_to_kernel_typed(id);
     if(k_id == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     port_queuing = find_port_queuing(k_name);
 
     if(port_queuing == NULL) {
-        return POK_ERRNO_UNAVAILABLE;
+        return ENOENT;
     }
 
     if(port_queuing->is_created) {
-        return POK_ERRNO_EXISTS;
+        return EEXIST;
     }
 
     if(message_size != port_queuing->channel->max_message_size) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
     if(direction != port_queuing->direction) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
     if((discipline != POK_QUEUING_DISCIPLINE_FIFO)
        && (discipline != POK_QUEUING_DISCIPLINE_PRIORITY)) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     if(direction == POK_PORT_DIRECTION_IN)
     {
         if(max_nb_message != port_queuing->channel->recv.max_nb_message) {
-            return POK_ERRNO_EINVAL;
+            return EINVAL;
         }
     }
     else // (direction == POK_PORT_DIRECTION_OUT)
     {
         if(max_nb_message != port_queuing->channel->send.max_nb_message) {
-            return POK_ERRNO_EINVAL;
+            return EINVAL;
         }
     }
 
 
     if(current_partition_arinc->mode == POK_PARTITION_MODE_NORMAL) {
-        return POK_ERRNO_MODE;
+        return EPERM;
     }
 
     port_queuing->is_created = TRUE;
@@ -802,7 +808,7 @@ pok_ret_e pok_port_queuing_create(
 
     *k_id = port_queuing - current_partition_arinc->ports_queuing;
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -820,7 +826,7 @@ pok_ret_e pok_port_queuing_create(
  * @row{id, pok_port_id_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return As pok_port_queuing_create(); POK_ERRNO_EFAULT for a bad address.
+ * @return As pok_port_queuing_create(); EFAULT for a bad address.
  *
  * @globals
  * None.
@@ -842,14 +848,14 @@ pok_ret_e pok_port_queuing_create(
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_02}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_02}: If the partition may
  *   not read the attributes at @p arg, @p pok_port_queuing_create_packed()
- *   shall return @p{POK_ERRNO_EFAULT} without creating a port.
+ *   shall return @p{EFAULT} without creating a port.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_01}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_01}: If
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p arg,
- *   @p pok_port_queuing_create_packed() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_create_packed() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_02}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_02}: If
  *   @p jet_user_to_kernel_typed_ro() returns an address for @p arg,
@@ -863,7 +869,7 @@ pok_ret_e pok_port_queuing_create(
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_01},
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_02}
  * 2. If @p k_arg is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_PACKED_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Call @p pok_port_queuing_create() with the arguments @p name,
  *    @p{k_arg->message_size}, @p{k_arg->max_nb_message}, @p{k_arg->direction},
  *    @p{k_arg->discipline} and @p id, and return its result.
@@ -873,7 +879,7 @@ pok_ret_e pok_port_queuing_create(
  * - jet_user_to_kernel_ro()
  * - pok_port_queuing_create()
  */
-pok_ret_e pok_port_queuing_create_packed(
+int32_t pok_port_queuing_create_packed(
     const char* JET_USER              name,
     const pok_port_queuing_create_arg_t* JET_USER arg,
     pok_port_id_t* JET_USER           id)
@@ -881,7 +887,7 @@ pok_ret_e pok_port_queuing_create_packed(
     const pok_port_queuing_create_arg_t* JET_KUSER k_arg =
         jet_user_to_kernel_typed_ro(arg);
     if(k_arg == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     return pok_port_queuing_create(
@@ -912,10 +918,10 @@ pok_ret_e pok_port_queuing_create_packed(
  *   received.}
  * @endtable
  *
- * @return The thread's wait result (POK_ERRNO_OK, POK_ERRNO_TOOMANY on an
- *         overflow, POK_ERRNO_TIMEOUT); POK_ERRNO_PORT for a bad ID;
- *         POK_ERRNO_EFAULT for a bad address; POK_ERRNO_MODE for an OUT port or
- *         if the thread may not wait; POK_ERRNO_EMPTY with no message and
+ * @return The thread's wait result (EOK, EOVERFLOW on an
+ *         overflow, ETIMEDOUT); EBADF for a bad ID;
+ *         EFAULT for a bad address; ENOTSUP for an OUT port; EDEADLK
+ *         if the thread may not wait; ENOMSG with no message and
  *         timeout 0.
  *
  * @globals
@@ -931,7 +937,7 @@ pok_ret_e pok_port_queuing_create_packed(
  * @row{kernel_timeout, pok_time_t, The timeout}
  * @row{message_size, pok_message_size_t, The size of a message (not used)}
  * @row{port_queuing, pok_port_queuing_t *, The port}
- * @row{ret, pok_ret_e, Whether the thread may wait}
+ * @row{ret, int32_t, Whether the thread may wait}
  * @row{t, pok_thread_t *, The current thread}
  * @endtable
  *
@@ -956,14 +962,14 @@ pok_ret_e pok_port_queuing_create_packed(
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_04}: If @p id is not a created
  *   queuing port of the current partition, @p pok_port_queuing_receive() shall
- *   return @p{POK_ERRNO_PORT}.
+ *   return @p{EBADF}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}: If @p id is a created
  *   queuing port of the current partition and the partition may not write the
  *   maximum message size of the port at @p data or the length at @p len, or may
  *   not read the time-out at @p timeout, @p pok_port_queuing_receive() shall
- *   return @p{POK_ERRNO_EFAULT}.
+ *   return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_02,
  *     LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_03,
@@ -971,61 +977,61 @@ pok_ret_e pok_port_queuing_create_packed(
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06}: When a message is given to
  *   the current process, at once or after a wait, and the channel discarded no
  *   message, @p pok_port_queuing_receive() shall store the message at @p data
- *   and its length at @p len, and return @p{POK_ERRNO_OK}.
+ *   and its length at @p len, and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_011}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07}: When a message is given to
  *   the current process, at once or after a wait, and the channel discarded
  *   messages, @p pok_port_queuing_receive() shall store the message at @p data
- *   and its length at @p len, and return @p{POK_ERRNO_TOOMANY}.
+ *   and its length at @p len, and return @p{EOVERFLOW}.
  *   @traced_from{SRQ_JET_IPC_022}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}: If the time-out of the wait
  *   ends before a message is given to the current process,
  *   @p pok_port_queuing_receive() shall store 0 at @p len and return
- *   @p{POK_ERRNO_TIMEOUT}.
+ *   @p{ETIMEDOUT}.
  *   @traced_from{SRQ_JET_IPC_021}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09}: If @p id is a created
  *   queuing source port of the current partition and the partition may write
  *   @p data and @p len and read @p timeout, @p pok_port_queuing_receive() shall
- *   return @p{POK_ERRNO_MODE}.
+ *   return @p{ENOTSUP}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_10}: If no message can be given
  *   to the current process at once and the time-out is 0,
  *   @p pok_port_queuing_receive() shall store 0 at @p len and return
- *   @p{POK_ERRNO_EMPTY} without waiting.
+ *   @p{ENOMSG} without waiting.
  *   @traced_from{SRQ_JET_IPC_021}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}: If no message can be given
  *   to the current process at once, the time-out is not 0 and the process may
  *   not wait, @p pok_port_queuing_receive() shall store 0 at @p len and return
- *   @p{POK_ERRNO_MODE} without waiting.
+ *   @p{EDEADLK} without waiting.
  *   @traced_from{SRQ_JET_THR_007}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_01}: If @p get_port_queuing()
  *   returns NULL for @p id, @p pok_port_queuing_receive() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_04}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_02}: If the port exists and
  *   @p jet_user_to_kernel() returns NULL for @p data and @p max_message_size of
  *   its channel, @p pok_port_queuing_receive() shall return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_03}: If @p data is writable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p len,
- *   @p pok_port_queuing_receive() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_receive() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_04}: If @p len is writable and
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p timeout,
- *   @p pok_port_queuing_receive() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_receive() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}: If these checks pass and
  *   @p direction of the port is not @p{POK_PORT_DIRECTION_IN},
- *   @p pok_port_queuing_receive() shall return @p{POK_ERRNO_MODE}.
+ *   @p pok_port_queuing_receive() shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06}: If @p direction is
  *   @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_receive() shall call
@@ -1038,7 +1044,7 @@ pok_ret_e pok_port_queuing_create_packed(
  *   @p subscribe true if and only if the time-out is not 0 and
  *   @p thread_is_waiting_allowed() returns true) and the time-out (the value at
  *   @p timeout) is 0, @p pok_port_queuing_receive() shall store 0 at @p len and
- *   return @p{POK_ERRNO_EMPTY}.
+ *   return @p{ENOMSG}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_10}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}: If no message is available
  *   (@p pok_thread_wq_is_empty() returns false for @p waiters of the port, or
@@ -1046,7 +1052,7 @@ pok_ret_e pok_port_queuing_create_packed(
  *   @p subscribe true if and only if the time-out is not 0 and
  *   @p thread_is_waiting_allowed() returns true), the time-out is not 0 and
  *   @p thread_is_waiting_allowed() returns false, @p pok_port_queuing_receive()
- *   shall store 0 at @p len and return @p{POK_ERRNO_MODE}.
+ *   shall store 0 at @p len and return @p{EDEADLK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09}: If no message is available
  *   (@p pok_thread_wq_is_empty() returns false for @p waiters of the port, or
@@ -1069,8 +1075,8 @@ pok_ret_e pok_port_queuing_create_packed(
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_01}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}: After the wait or the
  *   receive, @p pok_port_queuing_receive() shall store at @p len @p wait_len of
- *   the thread if its @p wait_result is @p{POK_ERRNO_OK} or
- *   @p{POK_ERRNO_TOOMANY}, and 0 if it is another value, and return
+ *   the thread if its @p wait_result is @p{EOK} or
+ *   @p{EOVERFLOW}, and 0 if it is another value, and return
  *   @p wait_result.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06,
  *     HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07,
@@ -1082,27 +1088,27 @@ pok_ret_e pok_port_queuing_create_packed(
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_02},
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}
  * 2. If @p port_queuing is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_01}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 3. Call @p jet_user_to_kernel() with the arguments @p data and
  *    @p{port_queuing->channel->max_message_size}, and store the result in
  *    @p k_data. @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_02}
  * 4. If @p k_data is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Set @p k_len to @p{jet_user_to_kernel_typed(len)}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_03}
  * 6. If @p k_len is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_03}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 7. Set @p k_timeout to @p{jet_user_to_kernel_typed_ro(timeout)}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_04}
  * 8. If @p k_timeout is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_04}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 9. Set @p kernel_timeout to the value at @p k_timeout.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08},
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09}
  * 10. If @p{port_queuing->direction} is not equal to @p{POK_PORT_DIRECTION_IN}:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_05}
- *     1. Return @p{POK_ERRNO_MODE}.
+ *     1. Return @p{ENOTSUP}.
  * 11. Call @p pok_preemption_local_disable().
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06}
  * 12. Set @p t to @p{current_thread}.
@@ -1111,20 +1117,20 @@ pok_ret_e pok_port_queuing_create_packed(
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
  * 13. If @p kernel_timeout is equal to @p 0:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07}
- *     1. Set @p ret to @p{POK_ERRNO_EMPTY}.
+ *     1. Set @p ret to @p{ENOMSG}.
  * 14. Otherwise, if @p thread_is_waiting_allowed() is false:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}
- *     1. Set @p ret to @p{POK_ERRNO_MODE}.
+ *     1. Set @p ret to @p{EDEADLK}.
  * 15. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09}
- *     1. Set @p ret to @p{POK_ERRNO_OK}.
+ *     1. Set @p ret to @p{EOK}.
  * 16. If @p{pok_thread_wq_is_empty(&port_queuing->waiters)} is false or
  *     @p{(pok_channel_queuing_r_get_message(port_queuing->channel,}
- *     @p{&message_size, ret == POK_ERRNO_OK))} is NULL:
+ *     @p{&message_size, ret == EOK))} is NULL:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_10}
- *     1. If @p ret is not equal to @p{POK_ERRNO_OK}:
+ *     1. If @p ret is not equal to @p{EOK}:
  *        @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
  *        @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}
  *        1. Set @p{*k_len} to @p 0.
@@ -1147,8 +1153,8 @@ pok_ret_e pok_port_queuing_create_packed(
  * 20. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06}
  * 21. Set @p{*k_len} to @p{t->wait_len} if (@p{t->wait_result} is equal to
- *     @p{POK_ERRNO_OK} or @p{t->wait_result} is equal to
- *     @p{POK_ERRNO_TOOMANY}), otherwise @p{0U}.
+ *     @p{EOK} or @p{t->wait_result} is equal to
+ *     @p{EOVERFLOW}), otherwise @p{0U}.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
  * 22. Return @p{t->wait_result}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
  * 23. Label @p{err}: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
@@ -1171,41 +1177,41 @@ pok_ret_e pok_port_queuing_create_packed(
  * - port_queuing_receive()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_queuing_receive(
+int32_t pok_port_queuing_receive(
     pok_port_id_t               id,
     const pok_time_t* JET_USER    timeout,
     void* JET_USER                data,
     pok_port_size_t* JET_USER     len)
 {
     pok_port_queuing_t* port_queuing;
-    pok_ret_e ret;
+    int32_t ret;
     pok_thread_t* t;
 
     port_queuing = get_port_queuing(id);
     if(port_queuing == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     void* JET_KUSER k_data = jet_user_to_kernel(data,
         port_queuing->channel->max_message_size);
     if(k_data == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_port_size_t* JET_KUSER k_len = jet_user_to_kernel_typed(len);
     if(k_len == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     const pok_time_t* JET_KUSER k_timeout =
         jet_user_to_kernel_typed_ro(timeout);
     if(k_timeout == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
     pok_time_t kernel_timeout = *k_timeout;
 
     if(port_queuing->direction != POK_PORT_DIRECTION_IN) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
     pok_preemption_local_disable();
@@ -1221,25 +1227,25 @@ pok_ret_e pok_port_queuing_receive(
      * 
      * But here we calculate flag for the first (and the only) receive attempt.
      * 
-     * If ret is not POK_ERRNO_OK, it contains error code to be returned
+     * If ret is not EOK, it contains error code to be returned
      * if channel is currently empty. Otherwise waiting is allowed.
      */
 
     if(kernel_timeout == 0) {
-        ret = POK_ERRNO_EMPTY;
+        ret = ENOMSG;
     } else if(!thread_is_waiting_allowed()) {
-        ret = POK_ERRNO_MODE;
+        ret = EDEADLK;
     } else {
-        ret = POK_ERRNO_OK;
+        ret = EOK;
     }
 
     pok_message_size_t message_size; // Only for call r_get_message().
     if(!pok_thread_wq_is_empty(&port_queuing->waiters) ||
         ((pok_channel_queuing_r_get_message(port_queuing->channel,
             &message_size,
-            ret == POK_ERRNO_OK)) == NULL))
+            ret == EOK)) == NULL))
     {
-        if(ret != POK_ERRNO_OK)
+        if(ret != EOK)
         {
             // Waiting is not allowed, but it is needed.
             *k_len = 0;
@@ -1264,8 +1270,8 @@ pok_ret_e pok_port_queuing_receive(
 out:
     pok_preemption_local_enable(); // Possible wait here
 
-    *k_len = ((t->wait_result == POK_ERRNO_OK)
-              || (t->wait_result == POK_ERRNO_TOOMANY))?
+    *k_len = ((t->wait_result == EOK)
+              || (t->wait_result == EOVERFLOW))?
         t->wait_len: // Success.
         0U; // Fail
 
@@ -1296,10 +1302,10 @@ err:
  *   timeout.}
  * @endtable
  *
- * @return The thread's wait result (POK_ERRNO_OK, POK_ERRNO_TIMEOUT);
- *         POK_ERRNO_PORT for a bad ID; POK_ERRNO_MODE for an IN port or if the
- *         thread may not wait; POK_ERRNO_EINVAL for a bad length;
- *         POK_ERRNO_EFAULT for a bad address; POK_ERRNO_FULL with no room and
+ * @return The thread's wait result (EOK, ETIMEDOUT);
+ *         EBADF for a bad ID; ENOTSUP for an IN port; EDEADLK if the
+ *         thread may not wait; EINVAL for a bad length;
+ *         EFAULT for a bad address; EAGAIN with no room and
  *         timeout 0.
  *
  * @globals
@@ -1313,7 +1319,7 @@ err:
  * @row{k_timeout, const pok_time_t *, Kernel address of the timeout}
  * @row{kernel_timeout, pok_time_t, The timeout}
  * @row{port_queuing, pok_port_queuing_t *, The port}
- * @row{ret, pok_ret_e, Whether the thread may wait}
+ * @row{ret, int32_t, Whether the thread may wait}
  * @row{t, pok_thread_t *, The current thread}
  * @endtable
  *
@@ -1321,7 +1327,7 @@ err:
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_01}: If a created queuing source
  *   port of the current partition has room at once (no process waits to send
  *   before the current one), @p pok_port_queuing_send() shall put the message
- *   at the end of its queue and return @p{POK_ERRNO_OK}.
+ *   at the end of its queue and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_010}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_07,
  *     LLRQ_PORT_POK_PORT_QUEUING_SEND_11}
@@ -1336,75 +1342,75 @@ err:
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_10}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_04}: If @p id is not a created
  *   queuing port of the current partition, @p pok_port_queuing_send() shall
- *   return @p{POK_ERRNO_PORT}.
+ *   return @p{EBADF}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_05}: If @p id is a created queuing
  *   source port of the current partition, @p len is from 1 to the maximum
  *   message size of its channel and the partition may not read @p len bytes at
  *   @p data or the time-out at @p timeout, @p pok_port_queuing_send() shall
- *   return @p{POK_ERRNO_EFAULT}.
+ *   return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_05,
  *     LLRQ_PORT_POK_PORT_QUEUING_SEND_06}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_06}: If room comes for the message
  *   during the wait, @p pok_port_queuing_send() shall put the message at the
- *   end of the queue and return @p{POK_ERRNO_OK}.
+ *   end of the queue and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_020}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_10}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_07}: If the time-out of the wait
  *   ends before there is room, @p pok_port_queuing_send() shall return
- *   @p{POK_ERRNO_TIMEOUT} without putting the message into the port.
+ *   @p{ETIMEDOUT} without putting the message into the port.
  *   @traced_from{SRQ_JET_IPC_020}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_10}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_08}: If @p id is a created queuing
  *   destination port of the current partition, @p pok_port_queuing_send() shall
- *   return @p{POK_ERRNO_MODE}.
+ *   return @p{ENOTSUP}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_02}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_09}: If @p id is a created queuing
  *   source port of the current partition and @p len is 0 or greater than the
  *   maximum message size of its channel, @p pok_port_queuing_send() shall
- *   return @p{POK_ERRNO_EINVAL}.
+ *   return @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_03,
  *     LLRQ_PORT_POK_PORT_QUEUING_SEND_04}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_10}: If the port has no room at once
  *   and the time-out is 0, @p pok_port_queuing_send() shall return
- *   @p{POK_ERRNO_FULL} without waiting.
+ *   @p{EAGAIN} without waiting.
  *   @traced_from{SRQ_JET_IPC_020}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_08}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_SEND_11}: If the port has no room at
  *   once, the time-out is not 0 and the current process may not wait,
- *   @p pok_port_queuing_send() shall return @p{POK_ERRNO_MODE} without waiting.
+ *   @p pok_port_queuing_send() shall return @p{EDEADLK} without waiting.
  *   @traced_from{SRQ_JET_THR_007}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_SEND_09}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_01}: If @p get_port_queuing()
  *   returns NULL for @p id, @p pok_port_queuing_send() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_04}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_02}: If the port exists and its
  *   @p direction is not @p{POK_PORT_DIRECTION_OUT}, @p pok_port_queuing_send()
- *   shall return @p{POK_ERRNO_MODE}.
+ *   shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_08}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_03}: If @p direction is
  *   @p{POK_PORT_DIRECTION_OUT} and @p len is 0, @p pok_port_queuing_send()
- *   shall return @p{POK_ERRNO_EINVAL}.
+ *   shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_09}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_04}: If @p direction is
  *   @p{POK_PORT_DIRECTION_OUT} and @p len is greater than @p max_message_size
  *   of the channel, @p pok_port_queuing_send() shall return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_09}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_05}: If these checks pass and
  *   @p jet_user_to_kernel_ro() returns NULL for @p data and @p len,
- *   @p pok_port_queuing_send() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_send() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_05}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_06}: If @p data is readable and
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p timeout,
- *   @p pok_port_queuing_send() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_send() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_05}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_07}: If these checks pass,
  *   @p pok_port_queuing_send() shall call @p pok_preemption_local_disable()
@@ -1417,7 +1423,7 @@ err:
  *   @p subscribe true if and only if the time-out is not 0 and
  *   @p thread_is_waiting_allowed() returns true) and the time-out (the value at
  *   @p timeout) is 0, @p pok_port_queuing_send() shall return
- *   @p{POK_ERRNO_FULL}.
+ *   @p{EAGAIN}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_10}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_09}: If there is no room
  *   (@p pok_thread_wq_is_empty() returns false for @p waiters of the port, or
@@ -1425,7 +1431,7 @@ err:
  *   @p subscribe true if and only if the time-out is not 0 and
  *   @p thread_is_waiting_allowed() returns true), the time-out is not 0 and
  *   @p thread_is_waiting_allowed() returns false, @p pok_port_queuing_send()
- *   shall return @p{POK_ERRNO_MODE}.
+ *   shall return @p{EDEADLK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_SEND_11}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_SEND_10}: If there is no room (@p
  *   pok_thread_wq_is_empty() returns false for @p waiters of the port, or
@@ -1456,23 +1462,23 @@ err:
  * 2. Call @p get_port_queuing() with the argument @p id, and store the result
  *    in @p port_queuing. @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_01}
  * 3. If @p port_queuing is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_01}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 4. If @p{port_queuing->direction} is not equal to @p{POK_PORT_DIRECTION_OUT}:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_02}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 5. If @p len is equal to @p{0U}: @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_03}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EINVAL}.
  * 6. If @p len is greater than @p{port_queuing->channel->max_message_size}:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_04}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EINVAL}.
  * 7. Call @p jet_user_to_kernel_ro() with the arguments @p data and @p len, and
  *    store the result in @p k_data. @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_05}
  * 8. If @p k_data is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_05}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 9. Set @p k_timeout to @p{jet_user_to_kernel_typed_ro(timeout)}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_06}
  * 10. If @p k_timeout is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_06}
- *     1. Return @p{POK_ERRNO_EFAULT}.
+ *     1. Return @p{EFAULT}.
  * 11. Set @p kernel_timeout to the value at @p k_timeout.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_08},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_09},
@@ -1481,18 +1487,18 @@ err:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_07}
  * 13. If @p kernel_timeout is equal to @p 0:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_08}
- *     1. Set @p ret to @p{POK_ERRNO_FULL}.
+ *     1. Set @p ret to @p{EAGAIN}.
  * 14. Otherwise, if @p thread_is_waiting_allowed() is false:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_09}
- *     1. Set @p ret to @p{POK_ERRNO_MODE}.
+ *     1. Set @p ret to @p{EDEADLK}.
  * 15. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_10}
- *     1. Set @p ret to @p{POK_ERRNO_OK}.
+ *     1. Set @p ret to @p{EOK}.
  * 16. If @p{pok_thread_wq_is_empty(&port_queuing->waiters)} is false or
  *     @p{pok_channel_queuing_s_get_message(port_queuing->channel, ret ==}
- *     @p{POK_ERRNO_OK)} is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_08},
+ *     @p{EOK)} is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_08},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_09},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_10}
- *     1. If @p ret is not equal to @p{POK_ERRNO_OK}:
+ *     1. If @p ret is not equal to @p{EOK}:
  *        @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_08},
  *        @llrref{LLRQ_PORT_POK_PORT_QUEUING_SEND_09}
  *        1. Go to the label @p err.
@@ -1537,44 +1543,44 @@ err:
  * - port_queuing_send()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_queuing_send(
+int32_t pok_port_queuing_send(
     pok_port_id_t               id,
     const void* JET_USER          data,
     pok_port_size_t             len,
     const pok_time_t* JET_USER    timeout)
 {
     pok_port_queuing_t* port_queuing;
-    pok_ret_e ret;
+    int32_t ret;
     pok_thread_t* t = current_thread;
 
     port_queuing = get_port_queuing(id);
 
     if(port_queuing == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     if(port_queuing->direction != POK_PORT_DIRECTION_OUT) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
     if(len == 0U) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     // error should be INVALID_CONFIG
     if(len > port_queuing->channel->max_message_size) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     const void* JET_KUSER k_data = jet_user_to_kernel_ro(data, len);
     if(k_data == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     const pok_time_t* JET_KUSER k_timeout =
         jet_user_to_kernel_typed_ro(timeout);
     if(k_timeout == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_time_t kernel_timeout = *k_timeout;
@@ -1590,23 +1596,23 @@ pok_ret_e pok_port_queuing_send(
      * 
      * But here we calculate flag for the first (and the only) receive attempt.
      * 
-     * If ret is not POK_ERRNO_OK, it contains error code to be returned
+     * If ret is not EOK, it contains error code to be returned
      * if channel is currently full. Otherwise waiting is allowed.
      */
 
     if(kernel_timeout == 0) {
-        ret = POK_ERRNO_FULL;
+        ret = EAGAIN;
     } else if(!thread_is_waiting_allowed()) {
-        ret = POK_ERRNO_MODE;
+        ret = EDEADLK;
     } else {
-        ret = POK_ERRNO_OK;
+        ret = EOK;
     }
 
     if(!pok_thread_wq_is_empty(&port_queuing->waiters)
         || (pok_channel_queuing_s_get_message(port_queuing->channel,
-                                              ret == POK_ERRNO_OK) == NULL))
+                                              ret == EOK) == NULL))
     {
-        if(ret != POK_ERRNO_OK)
+        if(ret != EOK)
         {
             // Waiting is not allowed, but it is needed.
             goto err;
@@ -1654,7 +1660,7 @@ err:
  *   the status.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address; POK_ERRNO_PORT for
+ * @return EOK; EFAULT for a bad address; EBADF for
  *         a bad ID.
  *
  * @globals
@@ -1673,31 +1679,31 @@ err:
  *   partition, @p pok_port_queuing_status() shall store there the maximum
  *   message size, the direction, the number of waiting processes and the
  *   maximum and present number of messages of the port, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_003}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_STATUS_03,
  *     LLRQ_PORT_POK_PORT_QUEUING_STATUS_04,
  *     LLRQ_PORT_POK_PORT_QUEUING_STATUS_05}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_STATUS_02}: If the partition may not
  *   write the status at @p status, @p pok_port_queuing_status() shall return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_STATUS_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_STATUS_03}: If the partition may write
  *   the status at @p status and @p id is not a created queuing port of the
  *   current partition, @p pok_port_queuing_status() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_STATUS_02}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_STATUS_01}: If
  *   @p jet_user_to_kernel_typed() returns NULL for @p status,
- *   @p pok_port_queuing_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_status() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_STATUS_02}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_STATUS_02}: If @p status is writable and
  *   @p get_port_queuing() returns NULL for @p id, @p pok_port_queuing_status()
- *   shall return @p{POK_ERRNO_PORT}.
+ *   shall return @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_STATUS_03}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_STATUS_03}: If both give an address,
  *   @p pok_port_queuing_status() shall set @p max_message_size of the status to
@@ -1705,7 +1711,7 @@ err:
  *   @p pok_preemption_local_disable(), set @p waiting_processes to the result
  *   of @p pok_thread_wq_get_nwaits() for the waiters of the port, set the
  *   numbers of messages as below, call @p pok_preemption_local_enable() and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_STATUS_01}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_STATUS_04}: If @p direction of the port
  *   is @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_status() shall set
@@ -1722,11 +1728,11 @@ err:
  * 1. Set @p k_status to @p{jet_user_to_kernel_typed(status)}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_01}
  * 2. If @p k_status is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Call @p get_port_queuing() with the argument @p id, and store the result
  *    in @p port_queuing. @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_02}
  * 4. If @p port_queuing is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_02}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 5. Set @p channel to @p{port_queuing->channel}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_03}
  * 6. Set @p{k_status->max_message_size} to @p{channel->max_message_size}.
@@ -1750,7 +1756,7 @@ err:
  *        @p channel, and store the result in @p{k_status->nb_message}.
  * 12. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_03}
- * 13. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_03}
+ * 13. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_STATUS_03}
  *
  * @calls
  * - jet_user_to_kernel()
@@ -1761,7 +1767,7 @@ err:
  * - pok_channel_queuing_s_n_messages()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_queuing_status(
+int32_t pok_port_queuing_status(
     pok_port_id_t               id,
     pok_port_queuing_status_t * JET_USER status)
 {
@@ -1771,13 +1777,13 @@ pok_ret_e pok_port_queuing_status(
     pok_port_queuing_status_t* JET_KUSER k_status =
         jet_user_to_kernel_typed(status);
     if(k_status == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     port_queuing = get_port_queuing(id);
 
     if(port_queuing == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     channel = port_queuing->channel;
@@ -1801,7 +1807,7 @@ pok_ret_e pok_port_queuing_status(
 
     pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -1816,8 +1822,8 @@ pok_ret_e pok_port_queuing_status(
  * @row{id, pok_port_id_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address;
- *         POK_ERRNO_UNAVAILABLE if there is no such created port.
+ * @return EOK; EFAULT for a bad address;
+ *         ENOENT if there is no such created port.
  *
  * @globals
  * @table
@@ -1835,19 +1841,19 @@ pok_ret_e pok_port_queuing_status(
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_ID_01}: If the partition may read @p name
  *   and write @p id, and the queuing port of the current partition with the
  *   name @p name is created, @p pok_port_queuing_id() shall store its
- *   identifier at @p id and return @p{POK_ERRNO_OK}.
+ *   identifier at @p id and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_003}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_ID_05}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_ID_02}: If the partition may not read
  *   @p{MAX_NAME_LENGTH} bytes at @p name or may not write the identifier at
- *   @p id, @p pok_port_queuing_id() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p id, @p pok_port_queuing_id() shall return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_ID_01,
  *     LLRQ_PORT_POK_PORT_QUEUING_ID_02}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_ID_03}: If the partition may read @p name
  *   and write @p id, and no created queuing port of the current partition has
  *   the name @p name, @p pok_port_queuing_id() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{ENOENT}.
  *   @traced_from{SRQ_JET_IPC_003}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_ID_03,
  *     LLRQ_PORT_POK_PORT_QUEUING_ID_04}
@@ -1855,24 +1861,24 @@ pok_ret_e pok_port_queuing_status(
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_ID_01}: If @p jet_user_to_kernel_ro()
  *   returns NULL for @p name and @p{MAX_NAME_LENGTH}, @p pok_port_queuing_id()
- *   shall return @p{POK_ERRNO_EFAULT}.
+ *   shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_ID_02}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_ID_02}: If the name is readable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p id,
- *   @p pok_port_queuing_id() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_queuing_id() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_ID_02}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_ID_03}: If both conversions give an
  *   address and @p find_port_queuing() returns NULL, @p pok_port_queuing_id()
- *   shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   shall return @p{ENOENT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_ID_03}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_ID_04}: If @p find_port_queuing() returns
  *   a port whose @p is_created is false, @p pok_port_queuing_id() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{ENOENT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_ID_03}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_ID_05}: If @p find_port_queuing() returns
  *   a port whose @p is_created is true, @p pok_port_queuing_id() shall store
  *   its index in @p ports_queuing of the partition at @p id and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_ID_01}
  *
  * @design
@@ -1880,29 +1886,29 @@ pok_ret_e pok_port_queuing_status(
  *    @p{MAX_NAME_LENGTH}, and store the result in @p k_name.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_01}
  * 2. If @p k_name is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Set @p k_id to @p{jet_user_to_kernel_typed(id)}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_02}
  * 4. If @p k_id is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Call @p find_port_queuing() with the argument @p k_name, and store the
  *    result in @p port_queuing. @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_03}
  * 6. If @p port_queuing is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_03}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{ENOENT}.
  * 7. If @p{port_queuing->is_created} is false:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_04}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{ENOENT}.
  * 8. Set @p{*k_id} to
  *    @p{port_queuing - current_partition_arinc->ports_queuing}.
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_05}
- * 9. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_05}
+ * 9. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_ID_05}
  *
  * @calls
  * - jet_user_to_kernel_ro()
  * - jet_user_to_kernel()
  * - find_port_queuing()
  */
-pok_ret_e pok_port_queuing_id(
+int32_t pok_port_queuing_id(
     const char* JET_USER name,
     pok_port_id_t* JET_USER id)
 {
@@ -1910,26 +1916,26 @@ pok_ret_e pok_port_queuing_id(
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
     if(k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_port_id_t* JET_KUSER k_id = jet_user_to_kernel_typed(id);
     if(k_id == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     port_queuing = find_port_queuing(k_name);
 
     if(port_queuing == NULL) {
-        return POK_ERRNO_UNAVAILABLE;
+        return ENOENT;
     }
     if(!port_queuing->is_created) {
-        return POK_ERRNO_UNAVAILABLE;
+        return ENOENT;
     }
 
     *k_id = port_queuing - current_partition_arinc->ports_queuing;
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -1943,7 +1949,7 @@ pok_ret_e pok_port_queuing_id(
  * @row{id, pok_port_id_t, [in] The port ID.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PORT for a bad ID; POK_ERRNO_MODE for an OUT
+ * @return EOK; EBADF for a bad ID; ENOTSUP for an OUT
  *         port.
  *
  * @globals
@@ -1959,44 +1965,44 @@ pok_ret_e pok_port_queuing_id(
  * @hlr
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}: If @p id is a created queuing
  *   destination port of the current partition, @p pok_port_queuing_clear()
- *   shall discard its messages and return @p{POK_ERRNO_OK}.
+ *   shall discard its messages and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_015}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_02}: If @p id is not a created
  *   queuing port of the current partition, @p pok_port_queuing_clear() shall
- *   return @p{POK_ERRNO_PORT}.
+ *   return @p{EBADF}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}: If @p id is a created queuing
  *   source port of the current partition, @p pok_port_queuing_clear() shall
- *   return @p{POK_ERRNO_MODE} without discarding messages.
+ *   return @p{ENOTSUP} without discarding messages.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_02}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}: If @p get_port_queuing()
  *   returns NULL for @p id, @p pok_port_queuing_clear() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_02}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_02}: If the port exists and its
  *   @p direction is not @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_clear()
- *   shall return @p{POK_ERRNO_MODE}.
+ *   shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}: If @p direction is
  *   @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_clear() shall call
  *   @p pok_preemption_local_disable(), @p pok_channel_queuing_side_init() with
  *   the channel, its @p recv and the index of the port, and
- *   @p pok_preemption_local_enable(), and return @p{POK_ERRNO_OK}.
+ *   @p pok_preemption_local_enable(), and return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}
  *
  * @design
  * 1. Call @p get_port_queuing() with the argument @p id, and store the result
  *    in @p port_queuing. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}
  * 2. If @p port_queuing is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 3. If @p{port_queuing->direction} is not equal to @p{POK_PORT_DIRECTION_IN}:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_02}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 4. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  * 5. Call @p pok_channel_queuing_side_init() with the arguments
@@ -2005,7 +2011,7 @@ pok_ret_e pok_port_queuing_id(
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  * 6. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
- * 7. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
+ * 7. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  *
  * @calls
  * - get_port_queuing()
@@ -2013,16 +2019,16 @@ pok_ret_e pok_port_queuing_id(
  * - pok_channel_queuing_side_init()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_queuing_clear(pok_port_id_t id)
+int32_t pok_port_queuing_clear(pok_port_id_t id)
 {
     pok_port_queuing_t* port_queuing = get_port_queuing(id);
 
     if(port_queuing == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     if(port_queuing->direction != POK_PORT_DIRECTION_IN) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
     pok_preemption_local_disable();
@@ -2031,7 +2037,7 @@ pok_ret_e pok_port_queuing_clear(pok_port_id_t id)
             port_queuing - current_partition_arinc->ports_queuing);
     pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -2272,9 +2278,9 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  * @row{id, pok_port_id_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_MODE in NORMAL mode; POK_ERRNO_EFAULT for a
- *         bad address; POK_ERRNO_UNAVAILABLE for an unknown name;
- *         POK_ERRNO_EXISTS if created already; POK_ERRNO_EINVAL for a bad
+ * @return EOK; EPERM in NORMAL mode; EFAULT for a
+ *         bad address; ENOENT for an unknown name;
+ *         EEXIST if created already; EINVAL for a bad
  *         attribute.
  *
  * @globals
@@ -2298,7 +2304,7 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *   configuration that is not created, @p size and @p direction agree with the
  *   configuration and the refresh period is finite and above 0,
  *   @p pok_port_sampling_create() shall create the port, store its identifier
- *   at @p id and return @p{POK_ERRNO_OK}.
+ *   at @p id and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_002}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
@@ -2306,25 +2312,25 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *   not in @p{NORMAL} mode and the partition may not read @p{MAX_NAME_LENGTH}
  *   bytes at @p name or the refresh period at @p refresh, or may not write the
  *   identifier at @p id, @p pok_port_sampling_create() shall return
- *   @p{POK_ERRNO_EFAULT} without creating a port.
+ *   @p{EFAULT} without creating a port.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_02,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_03,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}: If the current partition is
  *   in @p{NORMAL} mode, @p pok_port_sampling_create() shall return
- *   @p{POK_ERRNO_MODE} without creating a port.
+ *   @p{EPERM} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}: If the addresses are valid
  *   and no sampling port of the current partition in the configuration has the
  *   name @p name, @p pok_port_sampling_create() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} without creating a port.
+ *   @p{ENOENT} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_05}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_05}: If the addresses are valid
  *   and the sampling port of the current partition with the name @p name is
- *   created, @p pok_port_sampling_create() shall return @p{POK_ERRNO_EXISTS}
+ *   created, @p pok_port_sampling_create() shall return @p{EEXIST}
  *   without creating a port.
  *   @traced_from{SRQ_JET_IPC_002}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_06}
@@ -2332,7 +2338,7 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *   current partition with the name @p name is not created, and @p size or
  *   @p direction does not agree with the configuration or the refresh period is
  *   infinite or 0, @p pok_port_sampling_create() shall return
- *   @p{POK_ERRNO_EINVAL} without creating a port.
+ *   @p{EINVAL} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017, SRQ_JET_IPC_019}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_07,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_08,
@@ -2341,41 +2347,41 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}: If @p mode of the partition
  *   is @p{POK_PARTITION_MODE_NORMAL}, @p pok_port_sampling_create() shall
- *   return @p{POK_ERRNO_MODE}.
+ *   return @p{EPERM}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}: If @p mode is not
  *   @p{POK_PARTITION_MODE_NORMAL} and @p jet_user_to_kernel_ro() returns NULL
  *   for @p name and @p{MAX_NAME_LENGTH}, @p pok_port_sampling_create() shall
- *   return @p{POK_ERRNO_EFAULT}.
+ *   return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}: If the name is readable and
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p refresh,
- *   @p pok_port_sampling_create() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_sampling_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}: If @p refresh is readable
  *   and @p jet_user_to_kernel_typed() returns NULL for @p id,
- *   @p pok_port_sampling_create() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_sampling_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_05}: If these conversions give
  *   addresses and @p find_port_sampling() returns NULL,
- *   @p pok_port_sampling_create() shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p pok_port_sampling_create() shall return @p{ENOENT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_06}: If @p find_port_sampling()
  *   returns a port whose @p is_created is true, @p pok_port_sampling_create()
- *   shall return @p{POK_ERRNO_EXISTS}.
+ *   shall return @p{EEXIST}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_05}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_07}: If the port found is not
  *   created and @p size is not @p max_message_size of its channel,
- *   @p pok_port_sampling_create() shall return @p{POK_ERRNO_EINVAL}.
+ *   @p pok_port_sampling_create() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_08}: If @p size is
  *   @p max_message_size of the channel and @p direction is not @p direction of
- *   the port, @p pok_port_sampling_create() shall return @p{POK_ERRNO_EINVAL}.
+ *   the port, @p pok_port_sampling_create() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_09}: If @p direction is that of
  *   the port and @p pok_time_is_infinity() returns true for the refresh period
  *   (the value at @p refresh) or the period is 0, @p pok_port_sampling_create()
- *   shall return @p{POK_ERRNO_EINVAL}.
+ *   shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10}: If all these checks pass and
  *   @p direction of the port is @p{POK_PORT_DIRECTION_OUT},
@@ -2383,7 +2389,7 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *   @p{TRUE}, its @p refresh_period to the period and @p last_message_validity
  *   to @p{FALSE}, call @p pok_channel_sampling_s_clear_message() with the
  *   channel, store the index of the port in @p ports_sampling at @p id, and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}: If all these checks pass and
  *   @p direction of the port is not @p{POK_PORT_DIRECTION_OUT},
@@ -2396,20 +2402,20 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  * 1. If @p{current_partition_arinc->mode} is equal to
  *    @p{POK_PARTITION_MODE_NORMAL}:
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{EPERM}.
  * 2. Call @p jet_user_to_kernel_ro() with the arguments @p name and
  *    @p{MAX_NAME_LENGTH}, and store the result in @p k_name.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}
  * 3. If @p k_name is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 4. Set @p k_refresh to @p{jet_user_to_kernel_typed_ro(refresh)}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}
  * 5. If @p k_refresh is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 6. Set @p k_id to @p{jet_user_to_kernel_typed(id)}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}
  * 7. If @p k_id is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 8. Set @p kernel_refresh to the value at @p k_refresh.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_09},
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
@@ -2418,19 +2424,19 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *    result in @p port_sampling. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_05}
  * 10. If @p port_sampling is NULL:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_05}
- *     1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *     1. Return @p{ENOENT}.
  * 11. If @p{port_sampling->is_created} is true:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_06}
- *     1. Return @p{POK_ERRNO_EXISTS}.
+ *     1. Return @p{EEXIST}.
  * 12. If @p size is not equal to @p{port_sampling->channel->max_message_size}:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_07}
- *     1. Return @p{POK_ERRNO_EINVAL}.
+ *     1. Return @p{EINVAL}.
  * 13. If @p direction is not equal to @p{port_sampling->direction}:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_08}
- *     1. Return @p{POK_ERRNO_EINVAL}.
+ *     1. Return @p{EINVAL}.
  * 14. If @p{pok_time_is_infinity(kernel_refresh) || (kernel_refresh == 0)}
  *     holds: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_09}
- *     1. Return @p{POK_ERRNO_EINVAL}.
+ *     1. Return @p{EINVAL}.
  * 15. Set @p{port_sampling->is_created} to @p{TRUE}.
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
@@ -2451,7 +2457,7 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *     @p{port_sampling - current_partition_arinc->ports_sampling}.
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
- * 21. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
+ * 21. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
  *
  * @calls
@@ -2462,7 +2468,7 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  * - pok_channel_sampling_s_clear_message()
  * - pok_channel_sampling_r_clear_message()
  */
-pok_ret_e pok_port_sampling_create(
+int32_t pok_port_sampling_create(
     const char* JET_USER          name,
     pok_port_size_t             size,
     pok_port_direction_t        direction,
@@ -2473,23 +2479,23 @@ pok_ret_e pok_port_sampling_create(
     pok_port_sampling_t* port_sampling;
 
     if(current_partition_arinc->mode == POK_PARTITION_MODE_NORMAL) {
-        return POK_ERRNO_MODE;
+        return EPERM;
     }
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
     if(k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     const pok_time_t* JET_KUSER k_refresh =
         jet_user_to_kernel_typed_ro(refresh);
     if(k_refresh == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_port_id_t* JET_KUSER k_id = jet_user_to_kernel_typed(id);
     if(k_id == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_time_t kernel_refresh = *k_refresh;
@@ -2497,21 +2503,21 @@ pok_ret_e pok_port_sampling_create(
     port_sampling = find_port_sampling(k_name);
 
     if(port_sampling == NULL) {
-        return POK_ERRNO_UNAVAILABLE;
+        return ENOENT;
     }
     if(port_sampling->is_created) {
-        return POK_ERRNO_EXISTS;
+        return EEXIST;
     }
 
     if(size != port_sampling->channel->max_message_size) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
     if(direction != port_sampling->direction) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
     // ARINC specifies to check refresh period for any direction.
     if(pok_time_is_infinity(kernel_refresh) || (kernel_refresh == 0)) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     port_sampling->is_created = TRUE;
@@ -2531,7 +2537,7 @@ pok_ret_e pok_port_sampling_create(
 
     *k_id = port_sampling - current_partition_arinc->ports_sampling;
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -2547,8 +2553,8 @@ pok_ret_e pok_port_sampling_create(
  * @row{len, pok_port_size_t, [in] The message's length.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PORT for a bad ID; POK_ERRNO_EINVAL for a bad
- *         length; POK_ERRNO_MODE for an IN port; POK_ERRNO_EFAULT for a bad
+ * @return EOK; EBADF for a bad ID; EINVAL for a bad
+ *         length; ENOTSUP for an IN port; EFAULT for a bad
  *         address.
  *
  * @globals
@@ -2567,77 +2573,77 @@ pok_ret_e pok_port_sampling_create(
  *   maximum message size of its channel and the partition may read @p len bytes
  *   at @p data, @p pok_port_sampling_write() shall replace the message of the
  *   channel with these bytes, with the time of writing, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_018}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_02}: If @p id is not a created
  *   sampling port of the current partition, @p pok_port_sampling_write() shall
- *   return @p{POK_ERRNO_PORT} without writing.
+ *   return @p{EBADF} without writing.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_03}: If @p id is a created
  *   sampling port of the current partition and @p len is 0 or greater than the
  *   maximum message size of its channel, @p pok_port_sampling_write() shall
- *   return @p{POK_ERRNO_EINVAL} without writing.
+ *   return @p{EINVAL} without writing.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_02}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_04}: If @p id is a created
  *   sampling destination port of the current partition and @p len is from 1 to
  *   the maximum message size of its channel, @p pok_port_sampling_write() shall
- *   return @p{POK_ERRNO_MODE} without writing.
+ *   return @p{ENOTSUP} without writing.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_03}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}: If @p id is a created
  *   sampling source port of the current partition, @p len is from 1 to the
  *   maximum message size of its channel and the partition may not read @p len
  *   bytes at @p data, @p pok_port_sampling_write() shall return
- *   @p{POK_ERRNO_EFAULT} without writing.
+ *   @p{EFAULT} without writing.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_04}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_01}: If @p get_port_sampling()
  *   returns NULL for @p id, @p pok_port_sampling_write() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_02}: If the port exists and @p len
  *   is 0 or greater than @p max_message_size of its channel,
- *   @p pok_port_sampling_write() shall return @p{POK_ERRNO_EINVAL}.
+ *   @p pok_port_sampling_write() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_03}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_03}: If @p len is valid and
  *   @p direction of the port is not @p{POK_PORT_DIRECTION_OUT},
- *   @p pok_port_sampling_write() shall return @p{POK_ERRNO_MODE}.
+ *   @p pok_port_sampling_write() shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_04}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_04}: If @p direction is
  *   @p{POK_PORT_DIRECTION_OUT} and @p jet_user_to_kernel_ro() returns NULL for
  *   @p data and @p len, @p pok_port_sampling_write() shall return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}: If these checks pass,
  *   @p pok_port_sampling_write() shall call @p pok_preemption_local_disable(),
  *   copy @p len bytes of the data to the result of
  *   @p pok_channel_sampling_s_get_message() for the channel with @p memcpy(),
  *   call @p pok_channel_sampling_send_message() with the channel and @p len,
- *   then @p pok_preemption_local_enable(), and return @p{POK_ERRNO_OK}.
+ *   then @p pok_preemption_local_enable(), and return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_WRITE_01}
  *
  * @design
  * 1. Call @p get_port_sampling() with the argument @p id, and store the result
  *    in @p port_sampling. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_01}
  * 2. If @p port_sampling is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_01}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 3. If @p len is equal to @p{0U} or @p len is greater than
  *    @p{port_sampling->channel->max_message_size}:
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_02}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EINVAL}.
  * 4. If @p{port_sampling->direction} is not equal to
  *    @p{POK_PORT_DIRECTION_OUT}: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_03}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 5. Call @p jet_user_to_kernel_ro() with the arguments @p data and @p len, and
  *    store the result in @p k_data.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_04}
  * 6. If @p k_data is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_04}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 7. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}
  * 8. Call @p pok_channel_sampling_s_get_message() with the argument
@@ -2650,7 +2656,7 @@ pok_ret_e pok_port_sampling_create(
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}
  * 11. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}
- * 12. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}
+ * 12. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_WRITE_05}
  *
  * @calls
  * - get_port_sampling()
@@ -2661,7 +2667,7 @@ pok_ret_e pok_port_sampling_create(
  * - pok_channel_sampling_send_message()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_sampling_write(
+int32_t pok_port_sampling_write(
     pok_port_id_t           id,
     const void* JET_USER      data,
     pok_port_size_t         len)
@@ -2673,20 +2679,20 @@ pok_ret_e pok_port_sampling_write(
     port_sampling = get_port_sampling(id);
 
     if(port_sampling == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     if((len == 0U) || (len > port_sampling->channel->max_message_size)) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     if(port_sampling->direction != POK_PORT_DIRECTION_OUT) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
     const void* JET_KUSER k_data = jet_user_to_kernel_ro(data, len);
     if(k_data == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_preemption_local_disable();
@@ -2699,7 +2705,7 @@ pok_ret_e pok_port_sampling_write(
 
     pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -2718,8 +2724,8 @@ pok_ret_e pok_port_sampling_write(
  * @row{valid, pok_bool_t * JET_USER, [out] Partition address of the validity.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EMPTY with no message; POK_ERRNO_PORT for a
- *         bad ID; POK_ERRNO_DIRECTION for an OUT port; POK_ERRNO_EFAULT for a
+ * @return EOK; ENOMSG with no message; EBADF for a
+ *         bad ID; ENOTSUP for an OUT port; EFAULT for a
  *         bad address.
  *
  * @globals
@@ -2734,7 +2740,7 @@ pok_ret_e pok_port_sampling_write(
  * @row{message, const char *, The message}
  * @row{message_size, pok_message_size_t, The size of the message}
  * @row{port_sampling, pok_port_sampling_t *, The port}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{ts, pok_time_t, The time the message was written}
  * @endtable
  *
@@ -2743,38 +2749,38 @@ pok_ret_e pok_port_sampling_write(
  *   destination port of the current partition has a message that is not older
  *   than its refresh period, @p pok_port_sampling_read() shall copy it to
  *   @p data, store its length at @p len and @p{TRUE} at @p valid, and return
- *   @p{POK_ERRNO_OK}, without removing the message.
+ *   @p{EOK}, without removing the message.
  *   @traced_from{SRQ_JET_IPC_007}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_READ_06,
  *     LLRQ_PORT_POK_PORT_SAMPLING_READ_07}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_READ_02}: If a created sampling
  *   destination port of the current partition has no message,
  *   @p pok_port_sampling_read() shall store 0 at @p len and @p{FALSE} at
- *   @p valid, and return @p{POK_ERRNO_EMPTY}.
+ *   @p valid, and return @p{ENOMSG}.
  *   @traced_from{SRQ_JET_IPC_007}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_READ_09}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_READ_03}: If @p id is not a created
  *   sampling port of the current partition, @p pok_port_sampling_read() shall
- *   return @p{POK_ERRNO_PORT}.
+ *   return @p{EBADF}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_READ_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_READ_04}: If a created sampling
  *   destination port of the current partition has a message that is older than
  *   its refresh period, @p pok_port_sampling_read() shall copy it to @p data,
  *   store its length at @p len and @p{FALSE} at @p valid, and return
- *   @p{POK_ERRNO_OK}, without removing the message.
+ *   @p{EOK}, without removing the message.
  *   @traced_from{SRQ_JET_IPC_007}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_READ_08}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_READ_05}: If @p id is a created sampling
  *   source port of the current partition, @p pok_port_sampling_read() shall
- *   return @p{POK_ERRNO_DIRECTION}.
+ *   return @p{ENOTSUP}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_READ_02}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_READ_06}: If @p id is a created sampling
  *   destination port of the current partition and the partition may not write
  *   the maximum message size of the port at @p data, the length at @p len or
  *   the validity at @p valid, @p pok_port_sampling_read() shall return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_READ_03,
  *     LLRQ_PORT_POK_PORT_SAMPLING_READ_04, LLRQ_PORT_POK_PORT_SAMPLING_READ_05}
@@ -2782,24 +2788,24 @@ pok_ret_e pok_port_sampling_write(
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_01}: If @p get_port_sampling()
  *   returns NULL for @p id, @p pok_port_sampling_read() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_03}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_02}: If the port exists and its
  *   @p direction is not @p{POK_PORT_DIRECTION_IN}, @p pok_port_sampling_read()
- *   shall return @p{POK_ERRNO_DIRECTION}.
+ *   shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_05}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_03}: If @p direction is
  *   @p{POK_PORT_DIRECTION_IN} and @p jet_user_to_kernel() returns NULL for
  *   @p data and @p max_message_size of the channel, @p pok_port_sampling_read()
- *   shall return @p{POK_ERRNO_EFAULT}.
+ *   shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_06}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_04}: If @p data is writable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p len,
- *   @p pok_port_sampling_read() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_sampling_read() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_06}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_05}: If @p len is writable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p valid,
- *   @p pok_port_sampling_read() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_sampling_read() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_06}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_06}: If these checks pass,
  *   @p pok_port_sampling_read() shall call @p pok_preemption_local_disable()
@@ -2812,42 +2818,42 @@ pok_ret_e pok_port_sampling_write(
  *   @p jet_system_time() minus its time is not greater than @p refresh_period
  *   of the port, @p pok_port_sampling_read() shall copy the message to @p data
  *   with @p memcpy(), store its size at @p len, set @p last_message_validity to
- *   @p{TRUE} and return @p{POK_ERRNO_OK}.
+ *   @p{TRUE} and return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_01}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_08}: If
  *   @p pok_channel_sampling_r_get_message() returns a message and the result of
  *   @p jet_system_time() minus its time is greater than @p refresh_period,
  *   @p pok_port_sampling_read() shall copy the message to @p data with
  *   @p memcpy(), store its size at @p len, set @p last_message_validity to
- *   @p{FALSE} and return @p{POK_ERRNO_OK}.
+ *   @p{FALSE} and return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_04}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_READ_09}: If
  *   @p pok_channel_sampling_r_get_message() returns NULL,
  *   @p pok_port_sampling_read() shall store 0 at @p len, set
- *   @p last_message_validity to @p{FALSE} and return @p{POK_ERRNO_EMPTY}.
+ *   @p last_message_validity to @p{FALSE} and return @p{ENOMSG}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_READ_02}
  *
  * @design
  * 1. Call @p get_port_sampling() with the argument @p id, and store the result
  *    in @p port_sampling. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_01}
  * 2. If @p port_sampling is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_01}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 3. If @p{port_sampling->direction} is not equal to @p{POK_PORT_DIRECTION_IN}:
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_02}
- *    1. Return @p{POK_ERRNO_DIRECTION}.
+ *    1. Return @p{ENOTSUP}.
  * 4. Call @p jet_user_to_kernel() with the arguments @p data and
  *    @p{port_sampling->channel->max_message_size}, and store the result in
  *    @p k_data. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_03}
  * 5. If @p k_data is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_03}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 6. Set @p k_len to @p{jet_user_to_kernel_typed(len)}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_04}
  * 7. If @p k_len is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_04}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 8. Set @p k_valid to @p{jet_user_to_kernel_typed(valid)}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_05}
  * 9. If @p k_valid is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_05}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 10. Call @p pok_preemption_local_disable().
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_06}
  * 11. Call @p pok_channel_sampling_r_get_message() with the arguments
@@ -2865,11 +2871,11 @@ pok_ret_e pok_port_sampling_write(
  *     4. Set @p{port_sampling->last_message_validity} to @p{TRUE} if
  *        @p{(current_time - ts)} is less than or equal to
  *        @p{port_sampling->refresh_period}, otherwise @p{FALSE}.
- *     5. Set @p ret to @p{POK_ERRNO_OK}.
+ *     5. Set @p ret to @p{EOK}.
  * 13. Otherwise: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_09}
  *     1. Set @p{*k_len} to @p 0.
  *     2. Set @p{port_sampling->last_message_validity} to @p{FALSE}.
- *     3. Set @p ret to @p{POK_ERRNO_EMPTY}.
+ *     3. Set @p ret to @p{ENOMSG}.
  * 14. Set @p{*k_valid} to @p{port_sampling->last_message_validity}.
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_06}
  * 15. Call @p pok_preemption_local_enable().
@@ -2885,14 +2891,14 @@ pok_ret_e pok_port_sampling_write(
  * - ja_system_time()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_sampling_read(
+int32_t pok_port_sampling_read(
     pok_port_id_t           id,
     void* JET_USER            data,
     pok_port_size_t* JET_USER len,
     pok_bool_t* JET_USER      valid)
 {
     pok_port_sampling_t* port_sampling;
-    pok_ret_e ret;
+    int32_t ret;
     pok_time_t ts;
 
     const char* message;
@@ -2901,27 +2907,27 @@ pok_ret_e pok_port_sampling_read(
     port_sampling = get_port_sampling(id);
 
     if(port_sampling == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     if(port_sampling->direction != POK_PORT_DIRECTION_IN) {
-        return POK_ERRNO_DIRECTION;
+        return ENOTSUP;
     }
 
     void* JET_KUSER k_data = jet_user_to_kernel(data,
         port_sampling->channel->max_message_size);
     if(k_data == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_port_size_t* JET_KUSER k_len = jet_user_to_kernel_typed(len);
     if(k_len == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_bool_t* JET_KUSER k_valid = jet_user_to_kernel_typed(valid);
     if(k_valid == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_preemption_local_disable();
@@ -2943,13 +2949,13 @@ pok_ret_e pok_port_sampling_read(
         port_sampling->last_message_validity =
             ((current_time - ts) <= port_sampling->refresh_period)
             ? TRUE: FALSE;
-        ret = POK_ERRNO_OK;
+        ret = EOK;
     }
     else
     {
         *k_len = 0;
         port_sampling->last_message_validity = FALSE;
-        ret = POK_ERRNO_EMPTY;
+        ret = ENOMSG;
     }
 
     *k_valid = port_sampling->last_message_validity;
@@ -2971,8 +2977,8 @@ pok_ret_e pok_port_sampling_read(
  * @row{id, pok_port_id_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address;
- *         POK_ERRNO_UNAVAILABLE if there is no such created port.
+ * @return EOK; EFAULT for a bad address;
+ *         ENOENT if there is no such created port.
  *
  * @globals
  * @table
@@ -2990,19 +2996,19 @@ pok_ret_e pok_port_sampling_read(
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_ID_01}: If the partition may read
  *   @p name and write @p id, and the sampling port of the current partition
  *   with the name @p name is created, @p pok_port_sampling_id() shall store its
- *   identifier at @p id and return @p{POK_ERRNO_OK}.
+ *   identifier at @p id and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_003}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_ID_05}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_ID_02}: If the partition may not read
  *   @p{MAX_NAME_LENGTH} bytes at @p name or may not write the identifier at
- *   @p id, @p pok_port_sampling_id() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p id, @p pok_port_sampling_id() shall return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_ID_01,
  *     LLRQ_PORT_POK_PORT_SAMPLING_ID_02}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_ID_03}: If the partition may read
  *   @p name and write @p id, and no created sampling port of the current
  *   partition has the name @p name, @p pok_port_sampling_id() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{ENOENT}.
  *   @traced_from{SRQ_JET_IPC_003}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_ID_03,
  *     LLRQ_PORT_POK_PORT_SAMPLING_ID_04}
@@ -3010,24 +3016,24 @@ pok_ret_e pok_port_sampling_read(
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_ID_01}: If @p jet_user_to_kernel_ro()
  *   returns NULL for @p name and @p{MAX_NAME_LENGTH}, @p pok_port_sampling_id()
- *   shall return @p{POK_ERRNO_EFAULT}.
+ *   shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_ID_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_ID_02}: If the name is readable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p id,
- *   @p pok_port_sampling_id() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_sampling_id() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_ID_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_ID_03}: If both conversions give an
  *   address and @p find_port_sampling() returns NULL, @p pok_port_sampling_id()
- *   shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   shall return @p{ENOENT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_ID_03}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_ID_04}: If @p find_port_sampling()
  *   returns a port whose @p is_created is false, @p pok_port_sampling_id()
- *   shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   shall return @p{ENOENT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_ID_03}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_ID_05}: If @p find_port_sampling()
  *   returns a port whose @p is_created is true, @p pok_port_sampling_id() shall
  *   store its index in @p ports_sampling of the partition at @p id and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_ID_01}
  *
  * @design
@@ -3035,29 +3041,29 @@ pok_ret_e pok_port_sampling_read(
  *    @p{MAX_NAME_LENGTH}, and store the result in @p k_name.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_01}
  * 2. If @p k_name is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Set @p k_id to @p{jet_user_to_kernel_typed(id)}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_02}
  * 4. If @p k_id is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Call @p find_port_sampling() with the argument @p k_name, and store the
  *    result in @p port_sampling. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_03}
  * 6. If @p port_sampling is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_03}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{ENOENT}.
  * 7. If @p{port_sampling->is_created} is false:
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_04}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{ENOENT}.
  * 8. Set @p{*k_id} to
  *    @p{port_sampling - current_partition_arinc->ports_sampling}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_05}
- * 9. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_05}
+ * 9. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_ID_05}
  *
  * @calls
  * - jet_user_to_kernel_ro()
  * - jet_user_to_kernel()
  * - find_port_sampling()
  */
-pok_ret_e pok_port_sampling_id(
+int32_t pok_port_sampling_id(
     const char* JET_USER     name,
     pok_port_id_t* JET_USER  id
 )
@@ -3066,26 +3072,26 @@ pok_ret_e pok_port_sampling_id(
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
     if(k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_port_id_t* JET_KUSER k_id = jet_user_to_kernel_typed(id);
     if(k_id == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     port_sampling = find_port_sampling(k_name);
 
     if(port_sampling == NULL) {
-        return POK_ERRNO_UNAVAILABLE;
+        return ENOENT;
     }
     if(!port_sampling->is_created) {
-        return POK_ERRNO_UNAVAILABLE;
+        return ENOENT;
     }
 
     *k_id = port_sampling - current_partition_arinc->ports_sampling;
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -3102,7 +3108,7 @@ pok_ret_e pok_port_sampling_id(
  *   of the status.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PORT for a bad ID; POK_ERRNO_EFAULT for a bad
+ * @return EOK; EBADF for a bad ID; EFAULT for a bad
  *         address.
  *
  * @globals
@@ -3119,36 +3125,36 @@ pok_ret_e pok_port_sampling_id(
  *   sampling port of the current partition and the partition may write the
  *   status at @p status, @p pok_port_sampling_status() shall store there the
  *   maximum message size, the direction, the refresh period of the port and the
- *   validity of the last message read, and return @p{POK_ERRNO_OK}.
+ *   validity of the last message read, and return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_003}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_STATUS_02}: If @p id is not a created
  *   sampling port of the current partition, @p pok_port_sampling_status() shall
- *   return @p{POK_ERRNO_PORT}.
+ *   return @p{EBADF}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}: If @p id is a created
  *   sampling port of the current partition and the partition may not write the
  *   status at @p status, @p pok_port_sampling_status() shall return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_02}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_01}: If @p get_port_sampling()
  *   returns NULL for @p id, @p pok_port_sampling_status() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_STATUS_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_02}: If the port exists and
  *   @p jet_user_to_kernel_typed() returns NULL for @p status,
- *   @p pok_port_sampling_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_port_sampling_status() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}: If both give an address,
  *   @p pok_port_sampling_status() shall call @p pok_preemption_local_disable(),
  *   set @p size of the status to @p max_message_size of the channel,
  *   @p direction to that of the port, @p refresh to its @p refresh_period and
  *   @p validity to its @p last_message_validity, call
- *   @p pok_preemption_local_enable(), and return @p{POK_ERRNO_OK}.
+ *   @p pok_preemption_local_enable(), and return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_STATUS_01}
  *
  * @design
@@ -3156,11 +3162,11 @@ pok_ret_e pok_port_sampling_id(
  *    in @p port_sampling. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_01}
  * 2. If @p port_sampling is NULL:
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_01}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 3. Set @p k_status to @p{jet_user_to_kernel_typed(status)}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_02}
  * 4. If @p k_status is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}
  * 6. Set @p{k_status->size} to @p{port_sampling->channel->max_message_size}.
@@ -3173,7 +3179,7 @@ pok_ret_e pok_port_sampling_id(
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}
  * 10. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}
- * 11. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}
+ * 11. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_STATUS_03}
  *
  * @calls
  * - get_port_sampling()
@@ -3181,7 +3187,7 @@ pok_ret_e pok_port_sampling_id(
  * - pok_preemption_local_disable()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_sampling_status (
+int32_t pok_port_sampling_status (
     pok_port_id_t                       id,
     pok_port_sampling_status_t* JET_USER  status
 )
@@ -3191,13 +3197,13 @@ pok_ret_e pok_port_sampling_status (
     port_sampling = get_port_sampling(id);
 
     if(port_sampling == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     pok_port_sampling_status_t* JET_KUSER k_status =
         jet_user_to_kernel_typed(status);
     if(k_status == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_preemption_local_disable();
@@ -3209,7 +3215,7 @@ pok_ret_e pok_port_sampling_status (
 
     pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 // TODO: This should be transformed into READ_UPDATED_SAMPLING_MESSAGE
@@ -3226,8 +3232,8 @@ pok_ret_e pok_port_sampling_status (
  * @row{id, pok_port_id_t, [in] The port ID.}
  * @endtable
  *
- * @return POK_ERRNO_OK if it has, POK_ERRNO_EMPTY if not; POK_ERRNO_PORT for a
- *         bad ID; POK_ERRNO_MODE for an OUT port.
+ * @return EOK if it has, ENOMSG if not; EBADF for a
+ *         bad ID; ENOTSUP for an OUT port.
  *
  * @globals
  * None.
@@ -3235,40 +3241,40 @@ pok_ret_e pok_port_sampling_status (
  * @locals
  * @table
  * @row{port_sampling, pok_port_sampling_t *, The port}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_01}: If a created sampling
  *   destination port of the current partition has a message that has not been
- *   read yet, @p pok_port_sampling_check() shall return @p{POK_ERRNO_OK}.
+ *   read yet, @p pok_port_sampling_check() shall return @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_008}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_03,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CHECK_04}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_02}: If @p id is not a created
  *   sampling port of the current partition, @p pok_port_sampling_check() shall
- *   return @p{POK_ERRNO_PORT}.
+ *   return @p{EBADF}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_03}: If a created sampling
  *   destination port of the current partition has no message that has not been
- *   read yet, @p pok_port_sampling_check() shall return @p{POK_ERRNO_EMPTY}.
+ *   read yet, @p pok_port_sampling_check() shall return @p{ENOMSG}.
  *   @traced_from{SRQ_JET_IPC_008}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_05}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_04}: If @p id is a created
  *   sampling source port of the current partition, @p pok_port_sampling_check()
- *   shall return @p{POK_ERRNO_MODE}.
+ *   shall return @p{ENOTSUP}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_02}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_01}: If @p get_port_sampling()
  *   returns NULL for @p id, @p pok_port_sampling_check() shall return
- *   @p{POK_ERRNO_PORT}.
+ *   @p{EBADF}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_02}: If the port exists and its
  *   @p direction is not @p{POK_PORT_DIRECTION_IN}, @p pok_port_sampling_check()
- *   shall return @p{POK_ERRNO_MODE}.
+ *   shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_04}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_03}: If @p direction is
  *   @p{POK_PORT_DIRECTION_IN}, @p pok_port_sampling_check() shall call
@@ -3278,26 +3284,26 @@ pok_ret_e pok_port_sampling_status (
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_01}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_04}: If
  *   @p pok_channel_sampling_r_check_new_message() returns true,
- *   @p pok_port_sampling_check() shall return @p{POK_ERRNO_OK}.
+ *   @p pok_port_sampling_check() shall return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_01}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_05}: If
  *   @p pok_channel_sampling_r_check_new_message() returns false,
- *   @p pok_port_sampling_check() shall return @p{POK_ERRNO_EMPTY}.
+ *   @p pok_port_sampling_check() shall return @p{ENOMSG}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CHECK_03}
  *
  * @design
  * 1. Call @p get_port_sampling() with the argument @p id, and store the result
  *    in @p port_sampling. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_01}
  * 2. If @p port_sampling is NULL: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_01}
- *    1. Return @p{POK_ERRNO_PORT}.
+ *    1. Return @p{EBADF}.
  * 3. If @p{port_sampling->direction} is not equal to @p{POK_PORT_DIRECTION_IN}:
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_02}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 4. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_03}
- * 5. Set @p ret to @p{POK_ERRNO_OK} if
+ * 5. Set @p ret to @p{EOK} if
  *    @p{pok_channel_sampling_r_check_new_message(port_sampling->channel)} is
- *    true, otherwise @p{POK_ERRNO_EMPTY}.
+ *    true, otherwise @p{ENOMSG}.
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_04},
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_05}
  * 6. Call @p pok_preemption_local_enable().
@@ -3311,27 +3317,27 @@ pok_ret_e pok_port_sampling_status (
  * - pok_channel_sampling_r_check_new_message()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_port_sampling_check(pok_port_id_t id)
+int32_t pok_port_sampling_check(pok_port_id_t id)
 {
-    pok_ret_e ret;
+    int32_t ret;
 
     pok_port_sampling_t* port_sampling;
 
     port_sampling = get_port_sampling(id);
 
     if(port_sampling == NULL) {
-        return POK_ERRNO_PORT;
+        return EBADF;
     }
 
     if(port_sampling->direction != POK_PORT_DIRECTION_IN) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
 
     pok_preemption_local_disable();
     ret = pok_channel_sampling_r_check_new_message(port_sampling->channel)
-        ? POK_ERRNO_OK
-        : POK_ERRNO_EMPTY;
+        ? EOK
+        : ENOMSG;
     pok_preemption_local_enable();
 
     return ret;

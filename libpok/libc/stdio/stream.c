@@ -41,7 +41,10 @@
  * stdout and stderr are three streams, each with a buffering mode, a buffer of
  * its own and an error indicator; each call of an output function holds the
  * lock of the stream for the whole call; the functions __libc_stream_*()
- * replace the operations of the streams and the output operations.
+ * replace the operations of the streams and the output operations. The results
+ * of the kernel's services are EOK and the error numbers of POSIX (<errno.h>)
+ * instead of the POK_ERRNO_* codes, and their type is int32_t instead of
+ * pok_ret_e.
  */
 
 /**
@@ -120,7 +123,7 @@ FILE __libc_stderr = {
  *
  * @locals
  * @table
- * @row{ret, pok_ret_e, The result of the system call}
+ * @row{ret, int32_t, The result of the system call}
  * @endtable
  *
  * @hlr
@@ -143,7 +146,7 @@ FILE __libc_stderr = {
  *   @traced_from{HLRQ_LIBC_STREAM_CONSOLE_WRITE_01,
  *     HLRQ_LIBC_STREAM_CONSOLE_WRITE_02}
  * - @llrid{LLRQ_LIBC_STREAM_CONSOLE_WRITE_02}: If the system call returns
- *   @p{POK_ERRNO_OK}, @p console_write() shall return @p true.
+ *   @p{EOK}, @p console_write() shall return @p true.
  *   @traced_from{HLRQ_LIBC_STREAM_CONSOLE_WRITE_01}
  * - @llrid{LLRQ_LIBC_STREAM_CONSOLE_WRITE_03}: If the system call returns
  *   another value, @p console_write() shall return @p false.
@@ -153,7 +156,7 @@ FILE __libc_stderr = {
  * 1. Use the macro @p pok_syscall2() with the arguments
  *    @p{POK_SYSCALL_CONSWRITE}, @p{(uintptr_t)bytes} and @p{(uintptr_t)size},
  *    and store the result in @p ret. @llrref{LLRQ_LIBC_STREAM_CONSOLE_WRITE_01}
- * 2. Return @p{ret == POK_ERRNO_OK}.
+ * 2. Return @p{ret == EOK}.
  *    @llrref{LLRQ_LIBC_STREAM_CONSOLE_WRITE_02},
  *    @llrref{LLRQ_LIBC_STREAM_CONSOLE_WRITE_03}
  *
@@ -166,10 +169,10 @@ FILE __libc_stderr = {
  */
 static bool console_write(const char *bytes, size_t size)
 {
-    pok_ret_e ret = pok_syscall2(POK_SYSCALL_CONSWRITE, (uintptr_t) bytes,
+    int32_t ret = pok_syscall2(POK_SYSCALL_CONSWRITE, (uintptr_t) bytes,
                                  (uintptr_t) size);
 
-    return ret == POK_ERRNO_OK;
+    return ret == EOK;
 }
 
 /**

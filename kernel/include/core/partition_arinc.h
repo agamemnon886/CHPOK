@@ -56,6 +56,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -356,13 +360,13 @@ void pok_partition_arinc_reset(pok_partition_mode_e mode);
  */
 void pok_partition_arinc_idle(void);
 
-pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode);
+int32_t pok_partition_set_mode_current (const pok_partition_mode_e mode);
 
-pok_ret_e pok_current_partition_get_status (pok_partition_status_t* status);
+int32_t pok_current_partition_get_status (pok_partition_status_t* status);
 
-pok_ret_e pok_current_partition_inc_lock_level(int32_t *lock_level);
+int32_t pok_current_partition_inc_lock_level(int32_t *lock_level);
 
-pok_ret_e pok_current_partition_dec_lock_level(int32_t *lock_level);
+int32_t pok_current_partition_dec_lock_level(int32_t *lock_level);
 
 /** @endprototypes */
 

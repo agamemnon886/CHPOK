@@ -90,6 +90,15 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. A code of
+ * two meanings becomes two error numbers, each with its own HLR: ESRCH and
+ * ERANGE in pok_thread_set_priority(), ERANGE and EFAULT in
+ * pok_thread_create(), ENOTSUP and EPERM in pok_thread_resume() and
+ * pok_thread_suspend_target(), ENOTSUP and EDEADLK in pok_thread_suspend() and
+ * pok_sched_end_period().
  */
 
 /**
@@ -337,11 +346,11 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE in NORMAL mode;
- *         POK_ERRNO_EFAULT for a bad address; POK_ERRNO_TOOMANY with no thread
- *         left; POK_ERRNO_PARAM for a bad priority, time capacity or entry;
- *         POK_ERRNO_EINVAL for a bad period; POK_ERRNO_EXISTS for a name in
- *         use; POK_ERRNO_UNAVAILABLE if the stack can't be allocated.
+ * @return EOK; EPERM in NORMAL mode; EFAULT for a bad address; EAGAIN with
+ *         no thread left; ERANGE for a bad priority or time capacity; EFAULT
+ *         for an entry point outside the partition's code; EINVAL for a bad
+ *         period; EEXIST for a name in use; ENOMEM if the stack can't be
+ *         allocated.
  *
  * @globals
  * @table
@@ -364,80 +373,86 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   process of the partition has the name and a stack of the size given is
  *   left, @p pok_thread_create() shall create a process with the name, entry
  *   point, priority, period, time capacity, deadline and stack size given,
- *   store its identifier at @p thread_id and return @p{POK_ERRNO_OK}.
+ *   store its identifier at @p thread_id and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_001}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_06,
  *     LLRQ_THREAD_POK_THREAD_CREATE_14, LLRQ_THREAD_POK_THREAD_CREATE_16}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_02}: If the current partition is not
  *   in @p{NORMAL} mode, the addresses are valid and a process slot is left, and
  *   the priority is outside 1 to 239, or, with a valid priority and period, the
- *   time capacity is neither positive nor infinite, the process is periodic
- *   with an infinite time capacity or one greater than its period, or the entry
- *   point is not in code that the partition can execute, @p pok_thread_create()
- *   shall return @p{POK_ERRNO_PARAM} without creating a process.
- *   @traced_from{SRQ_JET_THR_014, SRQ_JET_THR_002, SRQ_JET_MEM_007}
+ *   time capacity is neither positive nor infinite, or the process is periodic
+ *   with an infinite time capacity or one greater than its period,
+ *   @p pok_thread_create() shall return @p{ERANGE} without creating a process.
+ *   @traced_from{SRQ_JET_THR_014, SRQ_JET_THR_002}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_07,
  *     LLRQ_THREAD_POK_THREAD_CREATE_09, LLRQ_THREAD_POK_THREAD_CREATE_10,
- *     LLRQ_THREAD_POK_THREAD_CREATE_11, LLRQ_THREAD_POK_THREAD_CREATE_12}
+ *     LLRQ_THREAD_POK_THREAD_CREATE_11}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_03}: If the current partition is not
  *   in @p{NORMAL} mode and the partition may not read the attributes at @p attr
  *   or @p{MAX_NAME_LENGTH} bytes at @p name, or may not write the identifier at
- *   @p thread_id, @p pok_thread_create() shall return @p{POK_ERRNO_EFAULT}
+ *   @p thread_id, @p pok_thread_create() shall return @p{EFAULT}
  *   without creating a process.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_02,
  *     LLRQ_THREAD_POK_THREAD_CREATE_03, LLRQ_THREAD_POK_THREAD_CREATE_04}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_04}: If the current partition is in
  *   @p{NORMAL} mode, @p pok_thread_create() shall return
- *   @p{POK_ERRNO_PARTITION_MODE} without creating a process.
+ *   @p{EPERM} without creating a process.
  *   @traced_from{SRQ_JET_THR_001}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_05}: If the current partition is not
  *   in @p{NORMAL} mode, the addresses are valid and no process slot is left,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_TOOMANY}.
+ *   @p pok_thread_create() shall return @p{EAGAIN}.
  *   @traced_from{SRQ_JET_THR_001}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_05}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_06}: If the current partition is not
  *   in @p{NORMAL} mode, the addresses are valid, a process slot is left, the
  *   priority is from 1 to 239 and the period is neither positive nor infinite,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_EINVAL} without creating a
+ *   @p pok_thread_create() shall return @p{EINVAL} without creating a
  *   process.
  *   @traced_from{SRQ_JET_THR_014}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_08}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_07}: If the arguments are valid and
  *   another process of the current partition has the name,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_EXISTS} without creating a
+ *   @p pok_thread_create() shall return @p{EEXIST} without creating a
  *   process.
  *   @traced_from{SRQ_JET_THR_014}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_13}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_08}: If the arguments are valid, no
  *   other process of the current partition has the name and no stack of the
  *   size given is left, @p pok_thread_create() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} without creating a process.
+ *   @p{ENOMEM} without creating a process.
  *   @traced_from{SRQ_JET_MEM_008}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_15}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_09}: If the current partition is not
+ *   in @p{NORMAL} mode, the addresses are valid, a process slot is left, the
+ *   attributes are valid and the entry point is not in code that the partition
+ *   can execute, @p pok_thread_create() shall return @p{EFAULT} without
+ *   creating a process.
+ *   @traced_from{SRQ_JET_THR_014, SRQ_JET_MEM_007}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_12}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_01}: If @p mode of the partition is
  *   @p{POK_PARTITION_MODE_NORMAL}, @p pok_thread_create() shall return
- *   @p{POK_ERRNO_PARTITION_MODE}.
+ *   @p{EPERM}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_02}: If @p mode is not
  *   @p{POK_PARTITION_MODE_NORMAL} and @p jet_user_to_kernel_typed_ro() returns
- *   NULL for @p attr, @p pok_thread_create() shall return @p{POK_ERRNO_EFAULT}.
+ *   NULL for @p attr, @p pok_thread_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_03}: If @p attr is readable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p thread_id,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_thread_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_04}: If @p thread_id is writable and
  *   @p jet_user_to_kernel_ro() returns NULL for @p name and
  *   @p{MAX_NAME_LENGTH}, @p pok_thread_create() shall return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_05}: If these conversions give
  *   addresses and @p nthreads_used of the partition is @p nthreads,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_TOOMANY}.
+ *   @p pok_thread_create() shall return @p{EAGAIN}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_05}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_06}: If @p nthreads_used is less than
  *   @p nthreads, @p pok_thread_create() shall set, in
@@ -447,32 +462,32 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_07}: If @p base_priority is then
  *   greater than @p{MAX_PRIORITY_VALUE} or less than @p{MIN_PRIORITY_VALUE},
- *   @p pok_thread_create() shall return @p{POK_ERRNO_PARAM}.
+ *   @p pok_thread_create() shall return @p{ERANGE}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_08}: If the priority is valid, and
  *   @p period is not @p{POK_TIME_INFINITY} and not greater than 0,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_EINVAL}.
+ *   @p pok_thread_create() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_06}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_09}: If the period is valid, and
  *   @p time_capacity is not @p{POK_TIME_INFINITY} and not greater than 0,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_PARAM}.
+ *   @p pok_thread_create() shall return @p{ERANGE}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_10}: If these checks pass,
  *   @p pok_time_is_infinity() returns false for @p period and true for
- *   @p time_capacity, @p pok_thread_create() shall return @p{POK_ERRNO_PARAM}.
+ *   @p time_capacity, @p pok_thread_create() shall return @p{ERANGE}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_11}: If these checks pass, @p period
  *   and @p time_capacity are finite and @p time_capacity is greater than
- *   @p period, @p pok_thread_create() shall return @p{POK_ERRNO_PARAM}.
+ *   @p period, @p pok_thread_create() shall return @p{ERANGE}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_12}: If these checks pass and
  *   @p jet_check_access_exec() returns false for @p entry,
- *   @p pok_thread_create() shall return @p{POK_ERRNO_PARAM}.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_02}
+ *   @p pok_thread_create() shall return @p{EFAULT}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_09}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_13}: If @p jet_check_access_exec()
  *   returns true, @p pok_thread_create() shall copy the @p{MAX_NAME_LENGTH}
  *   bytes of the name to @p name of the thread with @p memcpy(), and return
- *   @p{POK_ERRNO_EXISTS} if @p find_thread() returns a thread for it.
+ *   @p{EEXIST} if @p find_thread() returns a thread for it.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_07}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_14}: If @p find_thread() returns NULL,
  *   @p pok_thread_create() shall set @p user_stack_size of the thread to
@@ -480,11 +495,11 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_15}: If @p find_thread() returns NULL
  *   and @p thread_create() returns false, @p pok_thread_create() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{ENOMEM}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_08}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_16}: If @p thread_create() returns
  *   true, @p pok_thread_create() shall store @p nthreads_used at @p thread_id,
- *   increment @p nthreads_used and return @p{POK_ERRNO_OK}.
+ *   increment @p nthreads_used and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_01}
  *
  * @design
@@ -492,23 +507,23 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
  * 2. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_01}
- *    1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ *    1. Return @p{EPERM}.
  * 3. Set @p k_attr to @p{jet_user_to_kernel_typed_ro(attr)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_02}
  * 4. If @p k_attr is NULL: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Set @p k_thread_id to @p{jet_user_to_kernel_typed(thread_id)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_03}
  * 6. If @p k_thread_id is NULL: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_03}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 7. Call @p jet_user_to_kernel_ro() with the arguments @p name and
  *    @p{MAX_NAME_LENGTH}, and store the result in @p k_name.
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_04}
  * 8. If @p k_name is NULL: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_04}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 9. If @p{part->nthreads_used} is equal to @p{part->nthreads}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05}
- *    1. Return @p{POK_ERRNO_TOOMANY}.
+ *    1. Return @p{EAGAIN}.
  * 10. Set @p t to the address of @p{part->threads[part->nthreads_used]}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
  * 11. Set @p{t->entry} to @p entry. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
@@ -523,44 +538,44 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  * 16. If @p{t->base_priority} is greater than @p{MAX_PRIORITY_VALUE} or
  *     @p{t->base_priority} is less than @p{MIN_PRIORITY_VALUE}:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_07}
- *     1. Return @p{POK_ERRNO_PARAM}.
+ *     1. Return @p{ERANGE}.
  * 17. If @p{t->period} is not equal to @p{POK_TIME_INFINITY} and @p{t->period}
  *     is less than or equal to @p 0: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_08}
- *     1. Return @p{POK_ERRNO_EINVAL}.
+ *     1. Return @p{EINVAL}.
  * 18. If @p{t->time_capacity} is not equal to @p{POK_TIME_INFINITY} and
  *     @p{t->time_capacity} is less than or equal to @p 0:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_09}
- *     1. Return @p{POK_ERRNO_PARAM}.
+ *     1. Return @p{ERANGE}.
  * 19. If @p{pok_time_is_infinity(t->period)} is false:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_10},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_11}
  *     1. If @p{pok_time_is_infinity(t->time_capacity)} is true:
  *        @llrref{LLRQ_THREAD_POK_THREAD_CREATE_10}
- *        1. Return @p{POK_ERRNO_PARAM}.
+ *        1. Return @p{ERANGE}.
  *     2. If @p{t->time_capacity} is greater than @p{t->period}:
  *        @llrref{LLRQ_THREAD_POK_THREAD_CREATE_11}
- *        1. Return @p{POK_ERRNO_PARAM}.
+ *        1. Return @p{ERANGE}.
  * 20. If @p{jet_check_access_exec(t->entry)} is false:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_12}
- *     1. Return @p{POK_ERRNO_PARAM}.
+ *     1. Return @p{EFAULT}.
  * 21. Call @p memcpy() with the arguments @p{t->name}, @p k_name and
  *     @p{MAX_NAME_LENGTH}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13}
  * 22. If @p{find_thread(t->name)} is not NULL:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13}
- *     1. Return @p{POK_ERRNO_EXISTS}.
+ *     1. Return @p{EEXIST}.
  * 23. Set @p{t->user_stack_size} to @p{k_attr->stack_size}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_14}
  * 24. If @p{thread_create(t)} is false:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_14},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- *     1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *     1. Return @p{ENOMEM}.
  *        @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15}
  * 25. Set @p{*k_thread_id} to @p{part->nthreads_used}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
  * 26. Increment @p{part->nthreads_used}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- * 27. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
+ * 27. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
  *
  * @calls
  * - jet_user_to_kernel_ro()
@@ -571,7 +586,7 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  * - find_thread()
  * - thread_create()
  */
-pok_ret_e pok_thread_create (const char* JET_USER name,
+int32_t pok_thread_create (const char* JET_USER name,
     void* JET_USER                    entry,
     const pok_thread_attr_t* JET_USER attr,
     pok_thread_id_t* JET_USER         thread_id)
@@ -583,28 +598,28 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
      * We can create a thread only if the partition is in INIT mode
      */
     if (part->mode == POK_PARTITION_MODE_NORMAL) {
-        return POK_ERRNO_PARTITION_MODE;
+        return EPERM;
     }
 
     const pok_thread_attr_t* JET_KUSER k_attr =
         jet_user_to_kernel_typed_ro(attr);
     if(k_attr == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_thread_id_t* JET_KUSER k_thread_id =
         jet_user_to_kernel_typed(thread_id);
     if(k_thread_id == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
     if(k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     if (part->nthreads_used == part->nthreads) {
-        return POK_ERRNO_TOOMANY;
+        return EAGAIN;
     }
 
     t = &part->threads[part->nthreads_used];
@@ -616,13 +631,13 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
     t->deadline = k_attr->deadline;
 
     /*
-     * Error codes follow ARINC CREATE_PROCESS: POK_ERRNO_PARAM becomes
-     * INVALID_PARAM (priority, time capacity) and POK_ERRNO_EINVAL becomes
-     * INVALID_CONFIG (period inconsistent with the configuration).
+     * Error codes follow ARINC CREATE_PROCESS: ERANGE and EFAULT become
+     * INVALID_PARAM (priority, time capacity, entry point) and EINVAL
+     * becomes INVALID_CONFIG (period inconsistent with the configuration).
      */
     if ((t->base_priority > MAX_PRIORITY_VALUE) ||
         (t->base_priority < MIN_PRIORITY_VALUE)) {
-        return POK_ERRNO_PARAM;
+        return ERANGE;
     }
 
     /*
@@ -631,22 +646,22 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
      * infinite, so compare with POK_TIME_INFINITY explicitly.
      */
     if ((t->period != POK_TIME_INFINITY) && (t->period <= 0)) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
     if ((t->time_capacity != POK_TIME_INFINITY) && (t->time_capacity <= 0)) {
-        return POK_ERRNO_PARAM;
+        return ERANGE;
     }
 
     if(!pok_time_is_infinity(t->period))
     {
         if(pok_time_is_infinity(t->time_capacity)) {
             // periodic process must have definite time capacity
-            return POK_ERRNO_PARAM;
+            return ERANGE;
         }
 
         if(t->time_capacity > t->period) {
             // for periodic process, time capacity <= period
-            return POK_ERRNO_PARAM;
+            return ERANGE;
         }
 
         /*
@@ -659,26 +674,26 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
 
     // do at least basic check of entry point
     if (!jet_check_access_exec(t->entry)) {
-        return POK_ERRNO_PARAM;
+        return EFAULT;
     }
 
     (void) memcpy(t->name, k_name, MAX_NAME_LENGTH);
 
     if(find_thread(t->name) != NULL) {
-        return POK_ERRNO_EXISTS;
+        return EEXIST;
     }
 
     t->user_stack_size = k_attr->stack_size;
 
     if(!thread_create(t)) {
-        return POK_ERRNO_UNAVAILABLE;
+        return ENOMEM;
     }
 
     *k_thread_id = part->nthreads_used;
 
     part->nthreads_used++;
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 #ifdef POK_NEEDS_THREAD_SLEEP
@@ -696,8 +711,8 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
  *   duration.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_MODE if the thread may not wait;
- *         POK_ERRNO_EFAULT for a bad address.
+ * @return EOK; EDEADLK if the thread may not wait;
+ *         EFAULT for a bad address.
  *
  * @globals
  * @table
@@ -715,33 +730,33 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
  *   and the partition may read the duration at @p duration,
  *   @p pok_thread_sleep() shall make the process wait for the duration, a
  *   duration of 0 making it yield to the ready processes of its priority, and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_006, SRQ_JET_THR_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SLEEP_03,
  *     LLRQ_THREAD_POK_THREAD_SLEEP_04, LLRQ_THREAD_POK_THREAD_SLEEP_05}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SLEEP_02}: If the current process may not
- *   wait, @p pok_thread_sleep() shall return @p{POK_ERRNO_MODE} without
+ *   wait, @p pok_thread_sleep() shall return @p{EDEADLK} without
  *   waiting.
  *   @traced_from{SRQ_JET_THR_007}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SLEEP_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SLEEP_03}: If the current process may wait
  *   and the partition may not read the duration at @p duration,
- *   @p pok_thread_sleep() shall return @p{POK_ERRNO_EFAULT} without waiting.
+ *   @p pok_thread_sleep() shall return @p{EFAULT} without waiting.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SLEEP_02}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_SLEEP_01}: If @p thread_is_waiting_allowed()
- *   returns false, @p pok_thread_sleep() shall return @p{POK_ERRNO_MODE}.
+ *   returns false, @p pok_thread_sleep() shall return @p{EDEADLK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SLEEP_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SLEEP_02}: If @p thread_is_waiting_allowed()
  *   returns true and @p jet_user_to_kernel_typed_ro() returns NULL for
- *   @p duration, @p pok_thread_sleep() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p duration, @p pok_thread_sleep() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SLEEP_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SLEEP_03}: If both checks pass,
  *   @p pok_thread_sleep() shall call @p pok_preemption_local_disable(), then
  *   the function below, then @p pok_preemption_local_enable(), and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SLEEP_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SLEEP_04}: If the duration (the value at
  *   @p duration) is 0, @p pok_thread_sleep() shall call @p thread_yield() with
@@ -755,11 +770,11 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
  * @design
  * 1. If @p thread_is_waiting_allowed() is false:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_01}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{EDEADLK}.
  * 2. Set @p k_time to @p{jet_user_to_kernel_typed_ro(duration)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_02}
  * 3. If @p k_time is NULL: @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 4. Set @p kernel_time to the value at @p k_time.
  *    @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_04},
  *    @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_05}
@@ -773,7 +788,7 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
  *       @p kernel_time.
  * 8. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_03}
- * 9. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_03}
+ * 9. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_SLEEP_03}
  *
  * @calls
  * - thread_is_waiting_allowed()
@@ -783,15 +798,15 @@ pok_ret_e pok_thread_create (const char* JET_USER name,
  * - thread_wait_common()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_sleep(const pok_time_t* JET_USER duration)
+int32_t pok_thread_sleep(const pok_time_t* JET_USER duration)
 {
     if(!thread_is_waiting_allowed()) {
-        return POK_ERRNO_MODE;
+        return EDEADLK;
     }
 
     const pok_time_t* JET_KUSER k_time = jet_user_to_kernel_typed_ro(duration);
     if(k_time == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
     pok_time_t kernel_time = *k_time;
 
@@ -806,7 +821,7 @@ pok_ret_e pok_thread_sleep(const pok_time_t* JET_USER duration)
 
 	pok_preemption_local_enable();
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 #endif
 
@@ -822,8 +837,8 @@ pok_ret_e pok_thread_sleep(const pok_time_t* JET_USER duration)
  * @row{until, const pok_time_t * JET_USER, [in] Partition address of the time.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_MODE if the thread may not wait;
- *         POK_ERRNO_EFAULT for a bad address.
+ * @return EOK; EDEADLK if the thread may not wait;
+ *         EFAULT for a bad address.
  *
  * @globals
  * @table
@@ -852,15 +867,15 @@ pok_ret_e pok_thread_sleep(const pok_time_t* JET_USER duration)
  * - thread_wait_timed()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_sleep_until(const pok_time_t* JET_USER until)
+int32_t pok_thread_sleep_until(const pok_time_t* JET_USER until)
 {
 	if(!thread_is_waiting_allowed()) {
-		return POK_ERRNO_MODE;
+		return EDEADLK;
 	}
 
     const pok_time_t* JET_KUSER k_time = jet_user_to_kernel_typed_ro(until);
     if(k_time == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
     pok_time_t kernel_time = *k_time;
 
@@ -869,7 +884,7 @@ pok_ret_e pok_thread_sleep_until(const pok_time_t* JET_USER until)
 	thread_wait_timed(current_thread, kernel_time);
 	pok_preemption_local_enable();
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 #endif
 
@@ -879,7 +894,7 @@ pok_ret_e pok_thread_sleep_until(const pok_time_t* JET_USER until)
  * @description
  * Moves the current thread after the other ready threads of its priority.
  *
- * @return POK_ERRNO_OK.
+ * @return EOK.
  *
  * @globals
  * @table
@@ -892,14 +907,14 @@ pok_ret_e pok_thread_sleep_until(const pok_time_t* JET_USER until)
  * @hlr
  * - @hlrid{HLRQ_THREAD_POK_THREAD_YIELD_01}: @p pok_thread_yield() shall move
  *   the current process after the other ready processes of its priority and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_006}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_YIELD_01}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_YIELD_01}: @p pok_thread_yield() shall call
  *   @p pok_preemption_local_disable(), then @p thread_yield() with the current
- *   thread, then @p pok_preemption_local_enable(), and return @p{POK_ERRNO_OK}.
+ *   thread, then @p pok_preemption_local_enable(), and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_YIELD_01}
  *
  * @design
@@ -909,20 +924,20 @@ pok_ret_e pok_thread_sleep_until(const pok_time_t* JET_USER until)
  *    @llrref{LLRQ_THREAD_POK_THREAD_YIELD_01}
  * 3. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_YIELD_01}
- * 4. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_YIELD_01}
+ * 4. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_YIELD_01}
  *
  * @calls
  * - pok_preemption_local_disable()
  * - thread_yield()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_yield (void)
+int32_t pok_thread_yield (void)
 {
 	pok_preemption_local_disable();
 	thread_yield(current_thread);
 	pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 
@@ -942,8 +957,8 @@ pok_ret_e pok_thread_yield (void)
  * @row{delay, pok_time_t, [in] The delay (not infinite).}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_UNAVAILABLE if the thread isn't stopped;
- *         POK_ERRNO_EINVAL if the delay isn't shorter than the period.
+ * @return EOK; EALREADY if the thread isn't stopped;
+ *         EINVAL if the delay isn't shorter than the period.
  *
  * @globals
  * @table
@@ -962,7 +977,7 @@ pok_ret_e pok_thread_yield (void)
  *   stopped, the delay is shorter than its period or the process is aperiodic,
  *   and the current partition is in @p{NORMAL} mode,
  *   @p thread_delayed_start_internal() shall start the process after the delay,
- *   with its base priority and fresh state, and return @p{POK_ERRNO_OK}.
+ *   with its base priority and fresh state, and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_03,
  *     LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_05,
@@ -970,7 +985,7 @@ pok_ret_e pok_thread_yield (void)
  *     LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_09}
  * - @hlrid{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_02}: If the process is not
  *   stopped, @p thread_delayed_start_internal() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} without starting it.
+ *   @p{EALREADY} without starting it.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_01}
  * - @hlrid{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_03}: If the process is
@@ -978,7 +993,7 @@ pok_ret_e pok_thread_yield (void)
  *   and the current partition is not in @p{NORMAL} mode,
  *   @p thread_delayed_start_internal() shall keep the process waiting
  *   (@p{POK_STATE_WAITING}) for @p{NORMAL} mode with its delay, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_PART_006}
  *   @traces_to{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_04}
  * - @hlrid{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_04}:
@@ -994,7 +1009,7 @@ pok_ret_e pok_thread_yield (void)
  *   @traces_to{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_07}
  * - @hlrid{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_06}: If the process is
  *   stopped and periodic, and the delay is not shorter than its period,
- *   @p thread_delayed_start_internal() shall return @p{POK_ERRNO_EINVAL}
+ *   @p thread_delayed_start_internal() shall return @p{EINVAL}
  *   without starting it.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_02}
@@ -1002,12 +1017,12 @@ pok_ret_e pok_thread_yield (void)
  * @llr
  * - @llrid{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_01}: If @p state of
  *   @p thread is not @p{POK_STATE_STOPPED}, @p thread_delayed_start_internal()
- *   shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   shall return @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_02}
  * - @llrid{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_02}: If @p state is
  *   @p{POK_STATE_STOPPED}, @p pok_time_is_infinity() returns false for
  *   @p period of @p thread and @p delay is not less than @p period,
- *   @p thread_delayed_start_internal() shall return @p{POK_ERRNO_EINVAL}.
+ *   @p thread_delayed_start_internal() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_06}
  * - @llrid{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_03}: If these checks pass,
  *   @p thread_delayed_start_internal() shall set @p priority of @p thread to
@@ -1020,7 +1035,7 @@ pok_ret_e pok_thread_yield (void)
  *   and @p mode of the partition is not @p{POK_PARTITION_MODE_NORMAL},
  *   @p thread_delayed_start_internal() shall set @p delayed_time of @p thread
  *   to @p delay and its @p state to @p{POK_STATE_WAITING}, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_03}
  * - @llrid{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_05}: If @p mode is
  *   @p{POK_PARTITION_MODE_NORMAL} and @p pok_time_is_infinity() returns true
@@ -1045,13 +1060,13 @@ pok_ret_e pok_thread_yield (void)
  * - @llrid{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_08}: If @p mode is
  *   @p{POK_PARTITION_MODE_NORMAL}, @p delay is 0 and @p period is infinite,
  *   @p thread_delayed_start_internal() shall call @p thread_start() with
- *   @p thread and return @p{POK_ERRNO_OK}.
+ *   @p thread and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_01}
  * - @llrid{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_09}: If @p mode is
  *   @p{POK_PARTITION_MODE_NORMAL}, and @p delay is not 0 or @p period is
  *   finite, @p thread_delayed_start_internal() shall call
  *   @p thread_wait_timed() with @p thread and the start time, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_01}
  *
  * @design
@@ -1061,11 +1076,11 @@ pok_ret_e pok_thread_yield (void)
  *    @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_03}
  * 3. If @p{thread->state} is not equal to @p{POK_STATE_STOPPED}:
  *    @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_01}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{EALREADY}.
  * 4. If @p{pok_time_is_infinity(thread->period)} is false and @p delay is
  *    greater than or equal to @p{thread->period}:
  *    @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_02}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EINVAL}.
  * 5. Set @p{thread->priority} to @p{thread->base_priority}.
  *    @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_03}
  * 6. Set @p{thread->sp} to @p NULL.
@@ -1082,7 +1097,7 @@ pok_ret_e pok_thread_yield (void)
  *     @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_04}
  *     1. Set @p{thread->delayed_time} to @p delay.
  *     2. Set @p{thread->state} to @p{POK_STATE_WAITING}.
- *     3. Return @p{POK_ERRNO_OK}.
+ *     3. Return @p{EOK}.
  * 12. If @p{pok_time_is_infinity(thread->period)} is true:
  *     @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_05}
  *     1. Call @p pok_time_add() with the arguments @p jet_system_time() and
@@ -1106,7 +1121,7 @@ pok_ret_e pok_thread_yield (void)
  * 16. Otherwise: @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_09}
  *     1. Call @p thread_wait_timed() with the arguments @p thread and
  *        @p thread_start_time.
- * 17. Return @p{POK_ERRNO_OK}.
+ * 17. Return @p{EOK}.
  *     @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_08},
  *     @llrref{LLRQ_THREAD_THREAD_DELAYED_START_INTERNAL_09}
  *
@@ -1119,7 +1134,7 @@ pok_ret_e pok_thread_yield (void)
  * - thread_start()
  * - thread_wait_timed()
  */
-static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
+static int32_t thread_delayed_start_internal (pok_thread_t* thread,
 												pok_time_t delay)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
@@ -1132,11 +1147,11 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
     assert(!pok_time_is_infinity(delay));
 
     if (thread->state != POK_STATE_STOPPED) {
-        return POK_ERRNO_UNAVAILABLE;
+        return EALREADY;
     }
 
     if (!pok_time_is_infinity(thread->period) && (delay >= thread->period)) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     thread->priority = thread->base_priority;
@@ -1153,7 +1168,7 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
 		thread->delayed_time = delay;
 		thread->state = POK_STATE_WAITING;
 
-		return POK_ERRNO_OK;
+		return EOK;
 	}
 
     // Normal mode.
@@ -1183,7 +1198,7 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
 		thread_wait_timed(thread, thread_start_time);
 	}
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -1199,8 +1214,8 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
  *   delay.}
  * @endtable
  *
- * @return As thread_delayed_start_internal(); POK_ERRNO_PARAM for a bad ID;
- *         POK_ERRNO_EFAULT for a bad address; POK_ERRNO_EINVAL for an infinite
+ * @return As thread_delayed_start_internal(); ESRCH for a bad ID;
+ *         EFAULT for a bad address; EINVAL for an infinite
  *         delay.
  *
  * @globals
@@ -1210,7 +1225,7 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
  * @table
  * @row{k_delay_time, const pok_time_t *, Kernel address of the delay}
  * @row{kernel_delay_time, pok_time_t, The delay}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{thread, pok_thread_t *, The thread}
  * @endtable
  *
@@ -1220,32 +1235,32 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
  *   handler, the partition may read the delay at @p delay_time, the delay is
  *   finite, the process is stopped and the delay is shorter than its period or
  *   the process is aperiodic, @p pok_thread_delayed_start() shall start the
- *   process after the delay and return @p{POK_ERRNO_OK}.
+ *   process after the delay and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_DELAYED_START_04}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_DELAYED_START_02}: If @p id is not a created
  *   process of the current partition other than the main process and the error
- *   handler, @p pok_thread_delayed_start() shall return @p{POK_ERRNO_PARAM}.
+ *   handler, @p pok_thread_delayed_start() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_DELAYED_START_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_DELAYED_START_03}: If @p id is a created
  *   process of the current partition other than the main process and the error
  *   handler and the partition may not read the delay at @p delay_time,
- *   @p pok_thread_delayed_start() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_thread_delayed_start() shall return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_DELAYED_START_02}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_DELAYED_START_04}: If @p id is a created
  *   process of the current partition, the partition may read the delay, and the
  *   delay is infinite, or the process is stopped and periodic and the delay is
  *   not shorter than its period, @p pok_thread_delayed_start() shall return
- *   @p{POK_ERRNO_EINVAL} without starting it.
+ *   @p{EINVAL} without starting it.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_DELAYED_START_03,
  *     LLRQ_THREAD_POK_THREAD_DELAYED_START_04}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_DELAYED_START_05}: If @p id is a created
  *   process of the current partition, the partition may read the delay, the
  *   delay is finite and the process is not stopped,
- *   @p pok_thread_delayed_start() shall return @p{POK_ERRNO_UNAVAILABLE}
+ *   @p pok_thread_delayed_start() shall return @p{EALREADY}
  *   without starting it.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_DELAYED_START_04}
@@ -1253,16 +1268,16 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_DELAYED_START_01}: If @p get_thread_by_id()
  *   returns NULL for @p id, @p pok_thread_delayed_start() shall return
- *   @p{POK_ERRNO_PARAM}.
+ *   @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_DELAYED_START_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_DELAYED_START_02}: If the thread exists and
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p delay_time,
- *   @p pok_thread_delayed_start() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_thread_delayed_start() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_DELAYED_START_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_DELAYED_START_03}: If both give an address
  *   and @p pok_time_is_infinity() returns true for the delay (the value at
  *   @p delay_time), @p pok_thread_delayed_start() shall return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_DELAYED_START_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_DELAYED_START_04}: If the delay is finite,
  *   @p pok_thread_delayed_start() shall call @p pok_preemption_local_disable(),
@@ -1277,18 +1292,18 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
  * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p thread. @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_01}
  * 2. If @p thread is NULL: @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_01}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ESRCH}.
  * 3. Set @p k_delay_time to @p{jet_user_to_kernel_typed_ro(delay_time)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_02}
  * 4. If @p k_delay_time is NULL:
  *    @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Set @p kernel_delay_time to the value at @p k_delay_time.
  *    @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_03},
  *    @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_04}
  * 6. If @p{pok_time_is_infinity(kernel_delay_time)} is true:
  *    @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_03}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EINVAL}.
  * 7. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_DELAYED_START_04}
  * 8. Call @p thread_delayed_start_internal() with the arguments @p thread and
@@ -1306,25 +1321,25 @@ static pok_ret_e thread_delayed_start_internal (pok_thread_t* thread,
  * - thread_delayed_start_internal()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_delayed_start (pok_thread_id_t id,
+int32_t pok_thread_delayed_start (pok_thread_id_t id,
     const pok_time_t* JET_USER delay_time)
 {
-    pok_ret_e ret;
+    int32_t ret;
 
     pok_thread_t *thread = get_thread_by_id(id);
     if(thread == NULL) {
-        return POK_ERRNO_PARAM;
+        return ESRCH;
     }
 
     const pok_time_t* JET_KUSER k_delay_time =
         jet_user_to_kernel_typed_ro(delay_time);
     if(k_delay_time == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
     pok_time_t kernel_delay_time = *k_delay_time;
 
     if (pok_time_is_infinity(kernel_delay_time)) {
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     pok_preemption_local_disable();
@@ -1345,14 +1360,14 @@ pok_ret_e pok_thread_delayed_start (pok_thread_id_t id,
  * @row{id, pok_thread_id_t, [in] The thread ID.}
  * @endtable
  *
- * @return As thread_delayed_start_internal(); POK_ERRNO_PARAM for a bad ID.
+ * @return As thread_delayed_start_internal(); ESRCH for a bad ID.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{thread, pok_thread_t *, The thread}
  * @endtable
  *
@@ -1360,24 +1375,24 @@ pok_ret_e pok_thread_delayed_start (pok_thread_id_t id,
  * - @hlrid{HLRQ_THREAD_POK_THREAD_START_01}: If @p id is a created process of
  *   the current partition other than the main process and the error handler,
  *   and the process is stopped, @p pok_thread_start() shall start it with no
- *   delay and return @p{POK_ERRNO_OK}.
+ *   delay and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_START_02}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_START_02}: If @p id is not a created process
  *   of the current partition other than the main process and the error handler,
- *   @p pok_thread_start() shall return @p{POK_ERRNO_PARAM}.
+ *   @p pok_thread_start() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_START_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_START_03}: If @p id is a created process of
  *   the current partition other than the main process and the error handler,
  *   and the process is not stopped, @p pok_thread_start() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} without starting it.
+ *   @p{EALREADY} without starting it.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_START_02}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_START_01}: If @p get_thread_by_id() returns
- *   NULL for @p id, @p pok_thread_start() shall return @p{POK_ERRNO_PARAM}.
+ *   NULL for @p id, @p pok_thread_start() shall return @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_START_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_START_02}: If @p get_thread_by_id() returns a
  *   thread, @p pok_thread_start() shall call @p pok_preemption_local_disable(),
@@ -1391,7 +1406,7 @@ pok_ret_e pok_thread_delayed_start (pok_thread_id_t id,
  * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p thread. @llrref{LLRQ_THREAD_POK_THREAD_START_01}
  * 2. If @p thread is NULL: @llrref{LLRQ_THREAD_POK_THREAD_START_01}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ESRCH}.
  * 3. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_START_02}
  * 4. Call @p thread_delayed_start_internal() with the arguments @p thread and
@@ -1407,13 +1422,13 @@ pok_ret_e pok_thread_delayed_start (pok_thread_id_t id,
  * - thread_delayed_start_internal()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_start (pok_thread_id_t id)
+int32_t pok_thread_start (pok_thread_id_t id)
 {
-	pok_ret_e ret;
+	int32_t ret;
 
     pok_thread_t *thread = get_thread_by_id(id);
     if(thread == NULL) {
-        return POK_ERRNO_PARAM;
+        return ESRCH;
     }
 
 	pok_preemption_local_disable();
@@ -1441,7 +1456,7 @@ pok_ret_e pok_thread_start (pok_thread_id_t id)
  *   status.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARAM for a bad ID; POK_ERRNO_EFAULT for a
+ * @return EOK; ESRCH for a bad ID; EFAULT for a
  *         bad address.
  *
  * @globals
@@ -1464,19 +1479,19 @@ pok_ret_e pok_thread_start (pok_thread_id_t id)
  *   @p entry and @p{MAX_NAME_LENGTH} bytes at @p name,
  *   @p pok_thread_get_status() shall store there the name, entry point,
  *   attributes, current priority, state and deadline time of the process, and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_003}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_GET_STATUS_05,
  *     LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_GET_STATUS_02}: If @p id is not a created
  *   process of the current partition other than the main process and the error
- *   handler, @p pok_thread_get_status() shall return @p{POK_ERRNO_PARAM}.
+ *   handler, @p pok_thread_get_status() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_GET_STATUS_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_GET_STATUS_03}: If @p id is a created process
  *   of the current partition and the partition may not write the status at
  *   @p status, the entry point at @p entry or @p{MAX_NAME_LENGTH} bytes at
- *   @p name, @p pok_thread_get_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p name, @p pok_thread_get_status() shall return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_GET_STATUS_02,
  *     LLRQ_THREAD_POK_THREAD_GET_STATUS_03,
@@ -1511,19 +1526,19 @@ pok_ret_e pok_thread_start (pok_thread_id_t id)
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_GET_STATUS_01}: If @p get_thread_by_id()
  *   returns NULL for @p id, @p pok_thread_get_status() shall return
- *   @p{POK_ERRNO_PARAM}.
+ *   @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_GET_STATUS_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_GET_STATUS_02}: If the thread exists and
  *   @p jet_user_to_kernel_typed() returns NULL for @p status,
- *   @p pok_thread_get_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_thread_get_status() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_GET_STATUS_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_GET_STATUS_03}: If @p status is writable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p entry,
- *   @p pok_thread_get_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_thread_get_status() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_GET_STATUS_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_GET_STATUS_04}: If @p entry is writable and
  *   @p jet_user_to_kernel() returns NULL for @p name and @p{MAX_NAME_LENGTH},
- *   @p pok_thread_get_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_thread_get_status() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_GET_STATUS_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_GET_STATUS_05}: If these conversions give
  *   addresses, @p pok_thread_get_status() shall copy the @p{MAX_NAME_LENGTH}
@@ -1537,7 +1552,7 @@ pok_ret_e pok_thread_start (pok_thread_id_t id)
  *   shall then call @p pok_preemption_local_disable(), set @p current_priority
  *   of the status to @p priority of the thread, set its @p state and
  *   @p deadline_time as below, call @p pok_preemption_local_enable(), and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_GET_STATUS_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_GET_STATUS_07}: If @p state of the thread is
  *   @p{POK_STATE_RUNNABLE} and its @p suspended is true,
@@ -1572,20 +1587,20 @@ pok_ret_e pok_thread_start (pok_thread_id_t id)
  * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p t. @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_01}
  * 2. If @p t is NULL: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_01}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ESRCH}.
  * 3. Set @p k_status to @p{jet_user_to_kernel_typed(status)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_02}
  * 4. If @p k_status is NULL: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Set @p k_entry to @p{jet_user_to_kernel_typed(entry)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_03}
  * 6. If @p k_entry is NULL: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_03}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 7. Call @p jet_user_to_kernel() with the arguments @p name and
  *    @p{MAX_NAME_LENGTH}, and store the result in @p k_name.
  *    @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_04}
  * 8. If @p k_name is NULL: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_04}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 9. Call @p memcpy() with the arguments @p k_name, @p{t->name} and
  *    @p{MAX_NAME_LENGTH}. @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_05}
  * 10. Set @p{*k_entry} to @p{t->entry}.
@@ -1626,7 +1641,7 @@ pok_ret_e pok_thread_start (pok_thread_id_t id)
  *        @p{t->thread_deadline_event.timepoint}.
  * 22. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
- * 23. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
+ * 23. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
  *
  * @calls
  * - get_thread_by_id()
@@ -1636,29 +1651,29 @@ pok_ret_e pok_thread_start (pok_thread_id_t id)
  * - pok_time_is_infinity()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_get_status (pok_thread_id_t id,
+int32_t pok_thread_get_status (pok_thread_id_t id,
     char* JET_USER name,
     void* JET_USER *entry,
     pok_thread_status_t* JET_USER status)
 {
     pok_thread_t *t = get_thread_by_id(id);
     if(t == NULL) {
-        return POK_ERRNO_PARAM;
+        return ESRCH;
     }
 
     pok_thread_status_t* JET_KUSER k_status = jet_user_to_kernel_typed(status);
     if(k_status == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     void* JET_KUSER *k_entry = jet_user_to_kernel_typed(entry);
     if(k_entry == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     char* JET_KUSER k_name = jet_user_to_kernel(name, MAX_NAME_LENGTH);
     if(k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     (void) memcpy(k_name, t->name, MAX_NAME_LENGTH);
@@ -1697,7 +1712,7 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
 
 	pok_preemption_local_enable();
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 
 /**
@@ -1713,8 +1728,8 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
  * @row{priority, uint32_t, [in] The priority.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARAM for a bad ID or priority;
- *         POK_ERRNO_UNAVAILABLE for a stopped thread.
+ * @return EOK; ESRCH for a bad ID; ERANGE for a bad priority; EPERM for a
+ *         stopped thread.
  *
  * @globals
  * @table
@@ -1724,7 +1739,7 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
  * @locals
  * @table
  * @row{part, pok_partition_arinc_t *, The current partition}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{t, pok_thread_t *, The thread}
  * @row{tshd, jet_thread_shared_data_t *, The thread's shared data}
  * @endtable
@@ -1735,39 +1750,43 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
  *   handler, @p priority is from 1 to 239 and the process is not stopped,
  *   @p pok_thread_set_priority() shall make @p priority its current priority,
  *   the process taking its place after the ready processes of that priority,
- *   and return @p{POK_ERRNO_OK}.
+ *   and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_010, SRQ_JET_THR_021, SRQ_JET_THR_002}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_04,
  *     LLRQ_THREAD_POK_THREAD_SET_PRIORITY_06}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_02}: If @p id is not a created
  *   process of the current partition other than the main process and the error
- *   handler, or @p priority is outside 1 to 239, @p pok_thread_set_priority()
- *   shall return @p{POK_ERRNO_PARAM}.
+ *   handler, @p pok_thread_set_priority() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_THR_002}
- *   @traces_to{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_01,
- *     LLRQ_THREAD_POK_THREAD_SET_PRIORITY_02,
- *     LLRQ_THREAD_POK_THREAD_SET_PRIORITY_03}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_03}: If @p id is a created
  *   process of the current partition, @p priority is from 1 to 239 and the
  *   process is stopped, @p pok_thread_set_priority() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} without changing its priority.
+ *   @p{EPERM} without changing its priority.
  *   @traced_from{SRQ_JET_THR_010}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_05}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_04}: If @p id is a created
+ *   process of the current partition other than the main process and the error
+ *   handler and @p priority is outside 1 to 239, @p pok_thread_set_priority()
+ *   shall return @p{ERANGE}.
+ *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_THR_002}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_02,
+ *     LLRQ_THREAD_POK_THREAD_SET_PRIORITY_03}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_01}: If @p get_thread_by_id()
  *   returns NULL for @p id, @p pok_thread_set_priority() shall return
- *   @p{POK_ERRNO_PARAM}.
+ *   @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_02}: If the thread exists and
  *   @p priority is greater than @p{MAX_PRIORITY_VALUE},
- *   @p pok_thread_set_priority() shall return @p{POK_ERRNO_PARAM}.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_02}
+ *   @p pok_thread_set_priority() shall return @p{ERANGE}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_03}: If @p priority is not
  *   greater than @p{MAX_PRIORITY_VALUE} and is less than
  *   @p{MIN_PRIORITY_VALUE}, @p pok_thread_set_priority() shall return
- *   @p{POK_ERRNO_PARAM}.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_02}
+ *   @p{ERANGE}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_04}: If these checks pass,
  *   @p pok_thread_set_priority() shall call @p pok_preemption_local_disable()
  *   before it reads the state of the thread and
@@ -1775,13 +1794,13 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_05}: If @p state of the thread
  *   is @p{POK_STATE_STOPPED}, @p pok_thread_set_priority() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} and leave its priority as it is.
+ *   @p{EPERM} and leave its priority as it is.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_06}: If @p state of the thread
  *   is not @p{POK_STATE_STOPPED}, @p pok_thread_set_priority() shall set
  *   @p priority of the thread and @p priority of its shared data
  *   (@p{kshd->tshd} plus its index) to @p priority, call @p thread_yield() with
- *   the thread, and return @p{POK_ERRNO_OK}.
+ *   the thread, and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01}
  *
  * @design
@@ -1790,16 +1809,16 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
  * 2. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p t. @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_01}
  * 3. If @p t is NULL: @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_01}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ESRCH}.
  * 4. If @p priority is greater than @p{MAX_PRIORITY_VALUE}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_02}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ERANGE}.
  * 5. If @p priority is less than @p{MIN_PRIORITY_VALUE}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_03}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ERANGE}.
  * 6. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_04}
- * 7. Set @p ret to @p{POK_ERRNO_UNAVAILABLE}.
+ * 7. Set @p ret to @p{EPERM}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_05}
  * 8. If @p{t->state} is equal to @p{POK_STATE_STOPPED}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_05}
@@ -1812,7 +1831,7 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
  *     @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_06}
  * 12. Call @p thread_yield() with the argument @p t.
  *     @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_06}
- * 13. Set @p ret to @p{POK_ERRNO_OK}.
+ * 13. Set @p ret to @p{EOK}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_06}
  * 14. Label @p{out}: @llrref{LLRQ_THREAD_POK_THREAD_SET_PRIORITY_04}
  * 15. Call @p pok_preemption_local_enable().
@@ -1825,27 +1844,27 @@ pok_ret_e pok_thread_get_status (pok_thread_id_t id,
  * - thread_yield()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_set_priority(pok_thread_id_t id, uint32_t priority)
+int32_t pok_thread_set_priority(pok_thread_id_t id, uint32_t priority)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
 
-    pok_ret_e ret;
+    int32_t ret;
 
     pok_thread_t *t = get_thread_by_id(id);
     if(t == NULL) {
-        return POK_ERRNO_PARAM;
+        return ESRCH;
     }
 
     if(priority > MAX_PRIORITY_VALUE) {
-        return POK_ERRNO_PARAM;
+        return ERANGE;
     }
     if(priority < MIN_PRIORITY_VALUE) {
-        return POK_ERRNO_PARAM;
+        return ERANGE;
     }
 
     pok_preemption_local_disable();
 
-    ret = POK_ERRNO_UNAVAILABLE;
+    ret = EPERM;
     if (t->state == POK_STATE_STOPPED) {
         goto out;
     }
@@ -1858,7 +1877,7 @@ pok_ret_e pok_thread_set_priority(pok_thread_id_t id, uint32_t priority)
 
     thread_yield(t);
 
-	ret = POK_ERRNO_OK;
+	ret = EOK;
 out:
 	pok_preemption_local_enable();
 
@@ -1876,9 +1895,9 @@ out:
  * @row{id, pok_thread_id_t, [in] The thread ID.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARAM for a bad ID; POK_ERRNO_THREADATTR for
- *         the current thread; POK_ERRNO_MODE for a periodic or stopped thread;
- *         POK_ERRNO_UNAVAILABLE if it isn't suspended.
+ * @return EOK; ESRCH for a bad ID; EINVAL for
+ *         the current thread; ENOTSUP for a periodic thread; EPERM for a
+ *         stopped thread; EALREADY if it isn't suspended.
  *
  * @globals
  * @table
@@ -1887,7 +1906,7 @@ out:
  *
  * @locals
  * @table
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{t, pok_thread_t *, The thread}
  * @endtable
  *
@@ -1895,42 +1914,46 @@ out:
  * - @hlrid{HLRQ_THREAD_POK_THREAD_RESUME_01}: If @p id is a created aperiodic
  *   process of the current partition other than the caller, and the process is
  *   suspended and not stopped, @p pok_thread_resume() shall resume it and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_008}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_RESUME_04,
  *     LLRQ_THREAD_POK_THREAD_RESUME_07}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_RESUME_02}: If @p id is not a created process
  *   of the current partition other than the main process and the error handler,
- *   @p pok_thread_resume() shall return @p{POK_ERRNO_PARAM}.
+ *   @p pok_thread_resume() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_RESUME_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_RESUME_03}: If @p id is the calling process,
- *   @p pok_thread_resume() shall return @p{POK_ERRNO_THREADATTR}.
+ *   @p pok_thread_resume() shall return @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_RESUME_02}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_RESUME_04}: If @p id is another created
- *   process of the current partition that is periodic or stopped,
- *   @p pok_thread_resume() shall return @p{POK_ERRNO_MODE}.
+ *   process of the current partition that is periodic, @p pok_thread_resume()
+ *   shall return @p{ENOTSUP}.
  *   @traced_from{SRQ_JET_THR_008}
- *   @traces_to{LLRQ_THREAD_POK_THREAD_RESUME_03,
- *     LLRQ_THREAD_POK_THREAD_RESUME_05}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_RESUME_03}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_RESUME_05}: If @p id is another created
  *   aperiodic process of the current partition that is neither stopped nor
- *   suspended, @p pok_thread_resume() shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   suspended, @p pok_thread_resume() shall return @p{EALREADY}.
  *   @traced_from{SRQ_JET_THR_008}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_RESUME_06}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_RESUME_06}: If @p id is another created
+ *   aperiodic process of the current partition that is stopped,
+ *   @p pok_thread_resume() shall return @p{EPERM}.
+ *   @traced_from{SRQ_JET_THR_008}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_RESUME_05}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_RESUME_01}: If @p get_thread_by_id() returns
- *   NULL for @p id, @p pok_thread_resume() shall return @p{POK_ERRNO_PARAM}.
+ *   NULL for @p id, @p pok_thread_resume() shall return @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_RESUME_02}: If the thread exists and is the
  *   current thread, @p pok_thread_resume() shall return
- *   @p{POK_ERRNO_THREADATTR}.
+ *   @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_RESUME_03}: If the thread is another one and
  *   @p pok_thread_is_periodic() returns true for it, @p pok_thread_resume()
- *   shall return @p{POK_ERRNO_MODE}.
+ *   shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_RESUME_04}: If these checks pass,
  *   @p pok_thread_resume() shall call @p pok_preemption_local_disable() before
@@ -1939,42 +1962,42 @@ out:
  *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_RESUME_05}: If @p state of the thread is
  *   @p{POK_STATE_STOPPED}, @p pok_thread_resume() shall return
- *   @p{POK_ERRNO_MODE}.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_04}
+ *   @p{EPERM}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_06}
  * - @llrid{LLRQ_THREAD_POK_THREAD_RESUME_06}: If the thread is not stopped and
  *   its @p suspended is false, @p pok_thread_resume() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_05}
  * - @llrid{LLRQ_THREAD_POK_THREAD_RESUME_07}: If the thread is not stopped and
  *   its @p suspended is true, @p pok_thread_resume() shall call
- *   @p thread_resume() with it and return @p{POK_ERRNO_OK}.
+ *   @p thread_resume() with it and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_RESUME_01}
  *
  * @design
  * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p t. @llrref{LLRQ_THREAD_POK_THREAD_RESUME_01}
  * 2. If @p t is NULL: @llrref{LLRQ_THREAD_POK_THREAD_RESUME_01}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ESRCH}.
  * 3. If @p t is equal to @p{current_thread}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_RESUME_02}
- *    1. Return @p{POK_ERRNO_THREADATTR}.
+ *    1. Return @p{EINVAL}.
  * 4. If @p{pok_thread_is_periodic(t)} is true:
  *    @llrref{LLRQ_THREAD_POK_THREAD_RESUME_03}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 5. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_RESUME_04}
- * 6. Set @p ret to @p{POK_ERRNO_MODE}.
+ * 6. Set @p ret to @p{EPERM}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_RESUME_05}
  * 7. If @p{t->state} is equal to @p{POK_STATE_STOPPED}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_RESUME_05}
  *    1. Go to the label @p out.
- * 8. Set @p ret to @p{POK_ERRNO_UNAVAILABLE}.
+ * 8. Set @p ret to @p{EALREADY}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_RESUME_06}
  * 9. If @p{t->suspended} is false: @llrref{LLRQ_THREAD_POK_THREAD_RESUME_06}
  *    1. Go to the label @p out.
  * 10. Call @p thread_resume() with the argument @p t.
  *     @llrref{LLRQ_THREAD_POK_THREAD_RESUME_07}
- * 11. Set @p ret to @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_RESUME_07}
+ * 11. Set @p ret to @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_RESUME_07}
  * 12. Label @p{out}: @llrref{LLRQ_THREAD_POK_THREAD_RESUME_04}
  * 13. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_POK_THREAD_RESUME_04}
@@ -1987,41 +2010,41 @@ out:
  * - thread_resume()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_resume(pok_thread_id_t id)
+int32_t pok_thread_resume(pok_thread_id_t id)
 {
-    pok_ret_e ret;
+    int32_t ret;
 
     pok_thread_t *t = get_thread_by_id(id);
     if(t == NULL) {
-        return POK_ERRNO_PARAM;
+        return ESRCH;
     }
 
     // can't resume self, lol
     if (t == current_thread) {
-        return POK_ERRNO_THREADATTR;
+        return EINVAL;
     }
 
 	// although periodic process can never be suspended anyway,
 	// ARINC-653 requires different error code
     if (pok_thread_is_periodic(t)) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
     pok_preemption_local_disable();
 
-    ret = POK_ERRNO_MODE;
+    ret = EPERM;
     if (t->state == POK_STATE_STOPPED) {
         goto out;
     }
 
-	ret = POK_ERRNO_UNAVAILABLE;
+	ret = EALREADY;
     if (!t->suspended) {
         goto out;
     }
 
     thread_resume(t);
 
-	ret = POK_ERRNO_OK;
+	ret = EOK;
 out:
 	pok_preemption_local_enable();
 
@@ -2039,10 +2062,10 @@ out:
  * @row{id, pok_thread_id_t, [in] The thread ID.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARAM for a bad ID; POK_ERRNO_THREADATTR for
- *         the current thread; POK_ERRNO_MODE for a periodic or stopped thread,
- *         or the thread holding the partition's lock; POK_ERRNO_UNAVAILABLE if
- *         it is suspended already.
+ * @return EOK; ESRCH for a bad ID; EINVAL for the current thread; ENOTSUP
+ *         for a periodic thread; EPERM for a stopped thread or the thread
+ *         holding the partition's lock; EALREADY if it is suspended
+ *         already.
  *
  * @globals
  * @table
@@ -2051,7 +2074,7 @@ out:
  *
  * @locals
  * @table
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{t, pok_thread_t *, The thread}
  * @endtable
  *
@@ -2060,47 +2083,52 @@ out:
  *   aperiodic process of the current partition other than the caller, and the
  *   process is not stopped, does not hold the lock of preemption and is not
  *   suspended, @p pok_thread_suspend_target() shall suspend it and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_THR_008}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04,
  *     LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_08}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_02}: If @p id is not a created
  *   process of the current partition other than the main process and the error
- *   handler, @p pok_thread_suspend_target() shall return @p{POK_ERRNO_PARAM}.
+ *   handler, @p pok_thread_suspend_target() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_03}: If @p id is the calling
  *   process, @p pok_thread_suspend_target() shall return
- *   @p{POK_ERRNO_THREADATTR}.
+ *   @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_02}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04}: If @p id is another
- *   created process of the current partition that is periodic, stopped, or
- *   holds the lock of preemption, @p pok_thread_suspend_target() shall return
- *   @p{POK_ERRNO_MODE} without suspending it.
+ *   created process of the current partition that is periodic,
+ *   @p pok_thread_suspend_target() shall return @p{ENOTSUP} without suspending
+ *   it.
  *   @traced_from{SRQ_JET_THR_008}
- *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_03,
- *     LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05,
- *     LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_06}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_03}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05}: If @p id is another
  *   created aperiodic process of the current partition that is not stopped,
  *   does not hold the lock of preemption and is already suspended,
- *   @p pok_thread_suspend_target() shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p pok_thread_suspend_target() shall return @p{EALREADY}.
  *   @traced_from{SRQ_JET_THR_008}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_07}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_06}: If @p id is another
+ *   created aperiodic process of the current partition that is stopped or
+ *   holds the lock of preemption, @p pok_thread_suspend_target() shall return
+ *   @p{EPERM} without suspending it.
+ *   @traced_from{SRQ_JET_THR_008}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05,
+ *     LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_06}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_01}: If @p get_thread_by_id()
  *   returns NULL for @p id, @p pok_thread_suspend_target() shall return
- *   @p{POK_ERRNO_PARAM}.
+ *   @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_02}: If the thread exists and
  *   is the current thread, @p pok_thread_suspend_target() shall return
- *   @p{POK_ERRNO_THREADATTR}.
+ *   @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_03}: If the thread is another
  *   one and @p pok_thread_is_periodic() returns true for it,
- *   @p pok_thread_suspend_target() shall return @p{POK_ERRNO_MODE}.
+ *   @p pok_thread_suspend_target() shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04}: If these checks pass,
  *   @p pok_thread_suspend_target() shall call @p pok_preemption_local_disable()
@@ -2109,38 +2137,38 @@ out:
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05}: If @p state of the thread
  *   is @p{POK_STATE_STOPPED}, @p pok_thread_suspend_target() shall return
- *   @p{POK_ERRNO_MODE}.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04}
+ *   @p{EPERM}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_06}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_06}: If the thread is not
  *   stopped, @p lock_level of the partition is greater than 0 and
  *   @p thread_locked is the thread, @p pok_thread_suspend_target() shall return
- *   @p{POK_ERRNO_MODE}.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04}
+ *   @p{EPERM}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_06}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_07}: If the thread is not
  *   stopped, is not the locking thread (or the lock level is 0) and its
  *   @p suspended is true, @p pok_thread_suspend_target() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_08}: If the thread is not
  *   stopped, is not the locking thread (or the lock level is 0) and its
  *   @p suspended is false, @p pok_thread_suspend_target() shall call
- *   @p thread_suspend() with it and return @p{POK_ERRNO_OK}.
+ *   @p thread_suspend() with it and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_01}
  *
  * @design
  * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p t. @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_01}
  * 2. If @p t is NULL: @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_01}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ESRCH}.
  * 3. If @p t is equal to @p{current_thread}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_02}
- *    1. Return @p{POK_ERRNO_THREADATTR}.
+ *    1. Return @p{EINVAL}.
  * 4. If @p{pok_thread_is_periodic(t)} is true:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_03}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 5. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04}
- * 6. Set @p ret to @p{POK_ERRNO_MODE}.
+ * 6. Set @p ret to @p{EPERM}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05}
  * 7. If @p{t->state} is equal to @p{POK_STATE_STOPPED}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_05}
@@ -2149,14 +2177,14 @@ out:
  *    @p{current_partition_arinc->thread_locked} is equal to @p{t}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_06}
  *    1. Go to the label @p out.
- * 9. Set @p ret to @p{POK_ERRNO_UNAVAILABLE}.
+ * 9. Set @p ret to @p{EALREADY}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_07}
  * 10. If @p{t->suspended} is true:
  *     @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_07}
  *     1. Go to the label @p out.
  * 11. Call @p thread_suspend() with the argument @p t.
  *     @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_08}
- * 12. Set @p ret to @p{POK_ERRNO_OK}.
+ * 12. Set @p ret to @p{EOK}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_08}
  * 13. Label @p{out}: @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_TARGET_04}
  * 14. Call @p pok_preemption_local_enable().
@@ -2170,31 +2198,31 @@ out:
  * - thread_suspend()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_suspend_target(pok_thread_id_t id)
+int32_t pok_thread_suspend_target(pok_thread_id_t id)
 {
-    pok_ret_e ret;
+    int32_t ret;
 
     pok_thread_t *t = get_thread_by_id(id);
     if(t == NULL) {
-        return POK_ERRNO_PARAM;
+        return ESRCH;
     }
 
 	// can't suspend current process
 	// _using this function_
 	// (use pok_thread_suspend instead)
     if (t == current_thread) {
-        return POK_ERRNO_THREADATTR;
+        return EINVAL;
     }
 
 	// although periodic process can never be suspended anyway,
 	// ARINC-653 requires different error code
     if (pok_thread_is_periodic(t)) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
     pok_preemption_local_disable();
 
-    ret = POK_ERRNO_MODE;
+    ret = EPERM;
     // can't suspend stopped (dormant) process
     if (t->state == POK_STATE_STOPPED) {
         goto out;
@@ -2206,14 +2234,14 @@ pok_ret_e pok_thread_suspend_target(pok_thread_id_t id)
         goto out;
     }
 
-	ret = POK_ERRNO_UNAVAILABLE;
+	ret = EALREADY;
     if (t->suspended) {
         goto out;
     }
 
     thread_suspend(t);
 
-	ret = POK_ERRNO_OK;
+	ret = EOK;
 out:
 	pok_preemption_local_enable();
 
@@ -2233,9 +2261,9 @@ out:
  *   timeout.}
  * @endtable
  *
- * @return POK_ERRNO_OK (resumed, or timeout 0), the wait result of a timed
- *         suspension (POK_ERRNO_TIMEOUT); POK_ERRNO_EFAULT for a bad address;
- *         POK_ERRNO_MODE for a periodic thread or if it may not wait.
+ * @return EOK (resumed, or timeout 0), the wait result of a timed
+ *         suspension (ETIMEDOUT); EFAULT for a bad address;
+ *         ENOTSUP for a periodic thread; EDEADLK if it may not wait.
  *
  * @globals
  * @table
@@ -2253,25 +2281,23 @@ out:
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_01}: If the partition may read the
  *   time-out at @p timeout, the current process is aperiodic and may wait, and
  *   the time-out is infinite, @p pok_thread_suspend() shall suspend the process
- *   until it is resumed and return @p{POK_ERRNO_OK}.
+ *   until it is resumed and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_006, SRQ_JET_THR_017}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_04,
  *     LLRQ_THREAD_POK_THREAD_SUSPEND_06}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_02}: If the partition may read the
- *   time-out at @p timeout and the current process is periodic or may not wait,
- *   @p pok_thread_suspend() shall return @p{POK_ERRNO_MODE} without suspending
- *   it.
+ *   time-out at @p timeout and the current process is periodic,
+ *   @p pok_thread_suspend() shall return @p{ENOTSUP} without suspending it.
  *   @traced_from{SRQ_JET_THR_007}
- *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_02,
- *     LLRQ_THREAD_POK_THREAD_SUSPEND_03}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_02}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_03}: If the partition may not read
  *   the time-out at @p timeout, @p pok_thread_suspend() shall return
- *   @p{POK_ERRNO_EFAULT} without suspending the current process.
+ *   @p{EFAULT} without suspending the current process.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_04}: If the partition may read the
  *   time-out, the current process is aperiodic and may wait, and the time-out
- *   is 0, @p pok_thread_suspend() shall return @p{POK_ERRNO_OK} without
+ *   is 0, @p pok_thread_suspend() shall return @p{EOK} without
  *   suspending the process.
  *   @traced_from{SRQ_JET_THR_017}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_05}
@@ -2283,40 +2309,46 @@ out:
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_07}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_06}: If a process suspended with a
  *   finite time-out is resumed before the time-out ends,
- *   @p pok_thread_suspend() shall return @p{POK_ERRNO_OK}.
+ *   @p pok_thread_suspend() shall return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_006}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_07}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_07}: If the time-out of a suspension
  *   ends before the process is resumed, @p pok_thread_suspend() shall return
- *   @p{POK_ERRNO_TIMEOUT}.
+ *   @p{ETIMEDOUT}.
  *   @traced_from{SRQ_JET_THR_006}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_07}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_SUSPEND_08}: If the partition may read the
+ *   time-out at @p timeout and the current process is aperiodic and may not
+ *   wait, @p pok_thread_suspend() shall return @p{EDEADLK} without suspending
+ *   it.
+ *   @traced_from{SRQ_JET_THR_007}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_SUSPEND_03}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_01}: If
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p timeout,
- *   @p pok_thread_suspend() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_thread_suspend() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_02}: If @p timeout is readable and
  *   @p pok_thread_is_periodic() returns true for the current thread,
- *   @p pok_thread_suspend() shall return @p{POK_ERRNO_MODE}.
+ *   @p pok_thread_suspend() shall return @p{ENOTSUP}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_03}: If the thread is aperiodic and
  *   @p thread_is_waiting_allowed() returns false, @p pok_thread_suspend() shall
- *   return @p{POK_ERRNO_MODE}.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_02}
+ *   return @p{EDEADLK}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_08}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_04}: If these checks pass,
  *   @p pok_thread_suspend() shall call @p pok_preemption_local_disable() before
  *   it suspends the thread and @p pok_preemption_local_enable() before it
  *   returns.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_05}: If the time-out (the value at
- *   @p timeout) is 0, @p pok_thread_suspend() shall return @p{POK_ERRNO_OK}
+ *   @p timeout) is 0, @p pok_thread_suspend() shall return @p{EOK}
  *   without suspending the thread.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_06}: If @p pok_time_is_infinity()
  *   returns true for the time-out, @p pok_thread_suspend() shall call
- *   @p thread_suspend() with the current thread and return @p{POK_ERRNO_OK}.
+ *   @p thread_suspend() with the current thread and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_SUSPEND_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_SUSPEND_07}: If the time-out is neither 0 nor
  *   infinite, @p pok_thread_suspend() shall call @p thread_suspend() and then
@@ -2334,15 +2366,15 @@ out:
  * 2. Set @p k_time to @p{jet_user_to_kernel_typed_ro(timeout)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_01}
  * 3. If @p k_time is NULL: @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 4. Set @p kernel_time to the value at @p k_time.
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_01}
  * 5. If @p{pok_thread_is_periodic(t)} is true:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_02}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 6. If @p thread_is_waiting_allowed() is false:
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_03}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{EDEADLK}.
  * 7. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_04}
  * 8. If @p kernel_time is equal to @p 0:
@@ -2360,7 +2392,7 @@ out:
  *     @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_06}
  * 12. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_04}
- * 13. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_05},
+ * 13. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_05},
  *     @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_06}
  * 14. Label @p{suspend_timed}: @llrref{LLRQ_THREAD_POK_THREAD_SUSPEND_07}
  * 15. Call @p thread_suspend_timed() with the arguments @p t and
@@ -2379,14 +2411,14 @@ out:
  * - pok_preemption_local_enable()
  * - thread_suspend_timed()
  */
-pok_ret_e pok_thread_suspend(const pok_time_t* JET_USER timeout)
+int32_t pok_thread_suspend(const pok_time_t* JET_USER timeout)
 {
     pok_thread_t *t = current_thread;
 
 	const pok_time_t* JET_KUSER k_time =
 	    jet_user_to_kernel_typed_ro(timeout);
     if(k_time == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_time_t kernel_time = *k_time;
@@ -2394,11 +2426,11 @@ pok_ret_e pok_thread_suspend(const pok_time_t* JET_USER timeout)
     // although periodic process can never be suspended anyway,
 	// ARINC-653 requires different error code
     if (pok_thread_is_periodic(t)) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
     if (!thread_is_waiting_allowed()) {
-        return POK_ERRNO_MODE;
+        return EDEADLK;
     }
 
     pok_preemption_local_disable();
@@ -2416,7 +2448,7 @@ pok_ret_e pok_thread_suspend(const pok_time_t* JET_USER timeout)
 out:
 	pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 
 suspend_timed:
     thread_suspend_timed(t, kernel_time);
@@ -2439,8 +2471,8 @@ suspend_timed:
  * @row{id, pok_thread_id_t, [in] The thread ID.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARAM for a bad ID; POK_ERRNO_THREADATTR for
- *         the current thread; POK_ERRNO_UNAVAILABLE for a stopped thread.
+ * @return EOK; ESRCH for a bad ID; EINVAL for
+ *         the current thread; EALREADY for a stopped thread.
  *
  * @globals
  * @table
@@ -2450,7 +2482,7 @@ suspend_timed:
  * @locals
  * @table
  * @row{part, pok_partition_arinc_t *, The current partition}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{t, pok_thread_t *, The target thread}
  * @row{thread_current, pok_thread_t *, The current thread}
  * @row{tshd_target, jet_thread_shared_data_t *, The target's shared data}
@@ -2461,7 +2493,7 @@ suspend_timed:
  *   process of the current partition other than the caller that is not stopped,
  *   that no process is stopping, that waits for the stop of no process and that
  *   is in no critical section, @p pok_thread_stop_target() shall stop it at
- *   once and return @p{POK_ERRNO_OK}.
+ *   once and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_TARGET_03,
  *     LLRQ_THREAD_POK_THREAD_STOP_TARGET_10}
@@ -2469,45 +2501,45 @@ suspend_timed:
  *   stopped, no process is stopping it, and it is in a critical section or
  *   waits for the stop of another process, @p pok_thread_stop_target() shall
  *   delay its stop until it can stop, the caller waiting for it and giving it
- *   its time, and return @p{POK_ERRNO_OK}.
+ *   its time, and return @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_005, SRQ_JET_THR_020}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_TARGET_03,
  *     LLRQ_THREAD_POK_THREAD_STOP_TARGET_05,
  *     LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_TARGET_03}: If
  *   @p pok_thread_stop_target() delays the stop of a waiting process, it shall
- *   wake the process with the result of its wait @p{POK_ERRNO_CANCELLED}.
+ *   wake the process with the result of its wait @p{ECANCELED}.
  *   @traced_from{SRQ_JET_SYNC_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_TARGET_09}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_TARGET_04}: If @p id is not a created
  *   process of the current partition other than the main process and the error
- *   handler, @p pok_thread_stop_target() shall return @p{POK_ERRNO_PARAM}.
+ *   handler, @p pok_thread_stop_target() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_TARGET_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_TARGET_05}: If another process is
  *   already stopping the process, @p pok_thread_stop_target() shall make the
- *   caller wait for that stop too and then return @p{POK_ERRNO_UNAVAILABLE}.
+ *   caller wait for that stop too and then return @p{EALREADY}.
  *   @traced_from{SRQ_JET_SYNC_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_TARGET_06,
  *     LLRQ_THREAD_POK_THREAD_STOP_TARGET_07}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_TARGET_06}: If @p id is the calling
- *   process, @p pok_thread_stop_target() shall return @p{POK_ERRNO_THREADATTR}.
+ *   process, @p pok_thread_stop_target() shall return @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_TARGET_02}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_TARGET_07}: If @p id is another created
  *   process of the current partition that is stopped,
- *   @p pok_thread_stop_target() shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p pok_thread_stop_target() shall return @p{EALREADY}.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_TARGET_04}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_01}: If @p get_thread_by_id()
  *   returns NULL for @p id, @p pok_thread_stop_target() shall return
- *   @p{POK_ERRNO_PARAM}.
+ *   @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_04}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_02}: If the thread (the target)
  *   exists and is @p thread_current of the partition,
- *   @p pok_thread_stop_target() shall return @p{POK_ERRNO_THREADATTR}.
+ *   @p pok_thread_stop_target() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_06}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_03}: If these checks pass,
  *   @p pok_thread_stop_target() shall call @p pok_preemption_local_disable()
@@ -2517,7 +2549,7 @@ suspend_timed:
  *     HLRQ_THREAD_POK_THREAD_STOP_TARGET_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_04}: If @p state of the target is
  *   @p{POK_STATE_STOPPED}, @p pok_thread_stop_target() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_07}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_05}: If the target is not
  *   stopped, its @p donate_target is not NULL and its @p first_donator is NULL,
@@ -2525,7 +2557,7 @@ suspend_timed:
  *   thread, set @p donate_target and @p next_donator of the current thread to
  *   @p donate_target and @p next_donator of the target, set @p next_donator of
  *   the target to the current thread, call @p pok_sched_local_invalidate() and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_06}: If the target is not
  *   stopped, its @p donate_target is not NULL and its @p first_donator is not
@@ -2533,14 +2565,14 @@ suspend_timed:
  *   @p next_donator of the current thread to @p donate_target and
  *   @p next_donator of the target, set @p next_donator of the target to the
  *   current thread, call @p pok_sched_local_invalidate() and return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_05}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_07}: If the target is not
  *   stopped, its @p donate_target is NULL and its @p first_donator is not NULL,
  *   @p pok_thread_stop_target() shall set @p donate_target of the current
  *   thread to the target and its @p next_donator to @p first_donator of the
  *   target, set @p first_donator of the target to the current thread, call
- *   @p pok_sched_local_invalidate() and return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p pok_sched_local_invalidate() and return @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_05}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}: If the target is not
  *   stopped, has no @p donate_target and no @p first_donator, and
@@ -2549,17 +2581,17 @@ suspend_timed:
  *   @p next_donator to NULL, set @p first_donator of the target to the current
  *   thread and @p thread_kernel_flags of its shared data to
  *   @p{THREAD_KERNEL_FLAG_KILLED}, call @p pok_sched_local_invalidate() and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_09}: In that case, if and only if
  *   @p state of the target is @p{POK_STATE_WAITING},
  *   @p pok_thread_stop_target() shall first call @p thread_wake_up() with it
- *   and set its @p wait_result to @p{POK_ERRNO_CANCELLED}.
+ *   and set its @p wait_result to @p{ECANCELED}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_TARGET_10}: If the target is not
  *   stopped, has no @p donate_target and no @p first_donator, and
  *   @p msection_count of its shared data is 0, @p pok_thread_stop_target()
- *   shall call @p thread_stop() with it and return @p{POK_ERRNO_OK}, without
+ *   shall call @p thread_stop() with it and return @p{EOK}, without
  *   calling @p pok_sched_local_invalidate().
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_TARGET_01}
  *
@@ -2569,22 +2601,22 @@ suspend_timed:
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_06},
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_07},
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
- * 2. Set @p ret to @p{POK_ERRNO_PARAM}.
+ * 2. Set @p ret to @p{ESRCH}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_01}
  * 3. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p t. @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_01}
  * 4. If @p t is NULL: @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_01}
- *    1. Return @p{POK_ERRNO_PARAM}.
+ *    1. Return @p{ESRCH}.
  * 5. Set @p thread_current to @p{part->thread_current}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_02}
  * 6. If @p t is equal to @p{thread_current}:
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_02}
- *    1. Return @p{POK_ERRNO_THREADATTR}.
+ *    1. Return @p{EINVAL}.
  * 7. Set @p tshd_target to @p{part->kshd->tshd + (t - part->threads)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
  * 8. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_03}
- * 9. Set @p ret to @p{POK_ERRNO_UNAVAILABLE}.
+ * 9. Set @p ret to @p{EALREADY}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_04},
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_06},
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_07}
@@ -2597,7 +2629,7 @@ suspend_timed:
  *     1. If @p{t->relations_stop.first_donator} is NULL:
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_05}
  *        1. Set @p{t->relations_stop.first_donator} to @p thread_current.
- *        2. Set @p ret to @p{POK_ERRNO_OK}.
+ *        2. Set @p ret to @p{EOK}.
  *     2. Set @p{thread_current->relations_stop.donate_target} to
  *        @p{t->relations_stop.donate_target}.
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_05},
@@ -2621,20 +2653,20 @@ suspend_timed:
  *     1. If @p{t->state} is equal to @p{POK_STATE_WAITING}:
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_09}
  *        1. Call @p thread_wake_up() with the argument @p t.
- *        2. Set @p{t->wait_result} to @p{POK_ERRNO_CANCELLED}.
+ *        2. Set @p{t->wait_result} to @p{ECANCELED}.
  *     2. Set @p{thread_current->relations_stop.donate_target} to @p t.
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
  *     3. Set @p{thread_current->relations_stop.next_donator} to @p NULL.
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
  *     4. Set @p{t->relations_stop.first_donator} to @p thread_current.
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
- *     5. Set @p ret to @p{POK_ERRNO_OK}.
+ *     5. Set @p ret to @p{EOK}.
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
  *     6. Set @p{tshd_target->thread_kernel_flags} to
  *        @p{THREAD_KERNEL_FLAG_KILLED}.
  *        @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_08}
  * 14. Otherwise: @llrref{LLRQ_THREAD_POK_THREAD_STOP_TARGET_10}
- *     1. Set @p ret to @p{POK_ERRNO_OK}.
+ *     1. Set @p ret to @p{EOK}.
  *     2. Call @p thread_stop() with the argument @p t.
  *     3. Go to the label @p out.
  * 15. Call @p pok_sched_local_invalidate().
@@ -2655,15 +2687,15 @@ suspend_timed:
  * - pok_sched_local_invalidate()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_thread_stop_target(pok_thread_id_t id)
+int32_t pok_thread_stop_target(pok_thread_id_t id)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
 
-    pok_ret_e ret = POK_ERRNO_PARAM;
+    int32_t ret = ESRCH;
 
     pok_thread_t *t = get_thread_by_id(id);
     if(t == NULL) {
-        return POK_ERRNO_PARAM;
+        return ESRCH;
     }
 
 	pok_thread_t* thread_current = part->thread_current;
@@ -2671,7 +2703,7 @@ pok_ret_e pok_thread_stop_target(pok_thread_id_t id)
     // can's stop self
 	// use pok_thread_stop to do that
     if (t == thread_current) {
-        return POK_ERRNO_THREADATTR;
+        return EINVAL;
     }
 
     jet_thread_shared_data_t* tshd_target = part->kshd->tshd
@@ -2679,7 +2711,7 @@ pok_ret_e pok_thread_stop_target(pok_thread_id_t id)
 
     pok_preemption_local_disable();
 
-    ret = POK_ERRNO_UNAVAILABLE;
+    ret = EALREADY;
     if (t->state == POK_STATE_STOPPED)
     {
         // Target process is already stopped.
@@ -2692,7 +2724,7 @@ pok_ret_e pok_thread_stop_target(pok_thread_id_t id)
         if(t->relations_stop.first_donator == NULL)
         {
             t->relations_stop.first_donator = thread_current;
-            ret = POK_ERRNO_OK;
+            ret = EOK;
         }
 
         // Add ourselves into the list of "donators" *after* the target.
@@ -2715,21 +2747,21 @@ pok_ret_e pok_thread_stop_target(pok_thread_id_t id)
         {
             // Interrupt waiting on msection.
             thread_wake_up(t);
-            t->wait_result = POK_ERRNO_CANCELLED;
+            t->wait_result = ECANCELED;
         }
 
         thread_current->relations_stop.donate_target = t;
         thread_current->relations_stop.next_donator = NULL;
         t->relations_stop.first_donator = thread_current;
 
-        ret = POK_ERRNO_OK;
+        ret = EOK;
 
         tshd_target->thread_kernel_flags = THREAD_KERNEL_FLAG_KILLED;
     }
     else
     {
         // Target thread can be stopped immediately.
-        ret = POK_ERRNO_OK;
+        ret = EOK;
         thread_stop(t);
 
         goto out;
@@ -2750,7 +2782,7 @@ out:
  * Stops the current thread (STOP_SELF); for the error handler, finishes the
  * handling of the error.
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EINVAL if another thread is stopping this
+ * @return EOK; EINVAL if another thread is stopping this
  *         one.
  *
  * @globals
@@ -2767,7 +2799,7 @@ out:
  * @hlr
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_01}: If no other process is stopping the
  *   current process, @p pok_thread_stop() shall stop the current process and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_009}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_01}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_02}: @p pok_thread_stop() shall, for the
@@ -2778,7 +2810,7 @@ out:
  * - @hlrid{HLRQ_THREAD_POK_THREAD_STOP_03}: If another process is already
  *   stopping the current process, @p pok_thread_stop() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EINVAL} without stopping it.
+ *   @p{EINVAL} without stopping it.
  *   @traced_from{SRQ_JET_SYNC_005, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_STOP_03}
  *
@@ -2787,7 +2819,7 @@ out:
  *   @p thread_current of the partition is NULL, @p pok_thread_stop() shall call
  *   @p pok_preemption_local_disable(), then @p thread_stop() with the thread,
  *   then @p pok_sched_local_invalidate() and @p pok_preemption_local_enable(),
- *   and return @p{POK_ERRNO_OK}.
+ *   and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_STOP_02}: With @p{POK_NEEDS_ERROR_HANDLING},
  *   if and only if the thread is @p thread_error of the partition,
@@ -2798,7 +2830,7 @@ out:
  *   @p thread_current of the partition is not NULL, @p pok_thread_stop() shall
  *   call @p pok_preemption_local_disable(), then @p pok_thread_emit_os_error()
  *   once with the thread, then @p pok_preemption_local_enable(), and return
- *   @p{POK_ERRNO_EINVAL} without calling @p thread_stop().
+ *   @p{EINVAL} without calling @p thread_stop().
  *   @traced_from{HLRQ_THREAD_POK_THREAD_STOP_03}
  *
  * @design
@@ -2816,7 +2848,7 @@ out:
  *       @llrref{LLRQ_THREAD_POK_THREAD_STOP_03}
  *    2. Call @p pok_preemption_local_enable().
  *       @llrref{LLRQ_THREAD_POK_THREAD_STOP_03}
- *    3. Return @p{POK_ERRNO_EINVAL}. @llrref{LLRQ_THREAD_POK_THREAD_STOP_03}
+ *    3. Return @p{EINVAL}. @llrref{LLRQ_THREAD_POK_THREAD_STOP_03}
  * 5. Call @p thread_stop() with the argument @p t.
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_01}
  * 6. If @p t is equal to @p{part->thread_error}:
@@ -2827,7 +2859,7 @@ out:
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_01}
  * 8. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_THREAD_POK_THREAD_STOP_01}
- * 9. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_STOP_01}
+ * 9. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_STOP_01}
  *
  * @calls
  * - pok_preemption_local_disable()
@@ -2838,7 +2870,7 @@ out:
  * - error_ignore_sync()
  * - pok_sched_local_invalidate()
  */
-pok_ret_e pok_thread_stop(void)
+int32_t pok_thread_stop(void)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
     pok_thread_t* t = part->thread_current;
@@ -2852,7 +2884,7 @@ pok_ret_e pok_thread_stop(void)
     {
         pok_thread_emit_os_error(t);
         pok_preemption_local_enable();
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
     /*
      * It is *possible* for thread to be stopped while in msection.
@@ -2874,7 +2906,7 @@ pok_ret_e pok_thread_stop(void)
     pok_sched_local_invalidate();
 	pok_preemption_local_enable();
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 
 /**
@@ -2889,7 +2921,7 @@ pok_ret_e pok_thread_stop(void)
  * @row{id, pok_thread_id_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address; POK_ERRNO_EINVAL if
+ * @return EOK; EFAULT for a bad address; ESRCH if
  *         there is no such thread.
  *
  * @globals
@@ -2909,38 +2941,38 @@ pok_ret_e pok_thread_stop(void)
  * - @hlrid{HLRQ_THREAD_POK_THREAD_FIND_01}: If the partition may read @p name
  *   and write @p id, and a process of the current partition other than the main
  *   process and the error handler has the name, @p pok_thread_find() shall
- *   store its identifier at @p id and return @p{POK_ERRNO_OK}.
+ *   store its identifier at @p id and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_003}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_FIND_04}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_FIND_02}: If the partition may not read
  *   @p{MAX_NAME_LENGTH} bytes at @p name or may not write the identifier at
- *   @p id, @p pok_thread_find() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p id, @p pok_thread_find() shall return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_FIND_01, LLRQ_THREAD_POK_THREAD_FIND_02}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_FIND_03}: If the partition may read @p name
  *   and write @p id, and no process of the current partition other than the
  *   main process and the error handler has the name, @p pok_thread_find() shall
- *   return @p{POK_ERRNO_EINVAL}.
+ *   return @p{ESRCH}.
  *   @traced_from{SRQ_JET_THR_003}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_FIND_03}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_FIND_01}: If @p jet_user_to_kernel_ro()
  *   returns NULL for @p name and @p{MAX_NAME_LENGTH}, @p pok_thread_find()
- *   shall return @p{POK_ERRNO_EFAULT}.
+ *   shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_FIND_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_FIND_02}: If the name is readable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p id, @p pok_thread_find()
- *   shall return @p{POK_ERRNO_EFAULT}.
+ *   shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_FIND_02}
  * - @llrid{LLRQ_THREAD_POK_THREAD_FIND_03}: If both give an address,
  *   @p pok_thread_find() shall copy the @p{MAX_NAME_LENGTH} bytes of the name
- *   to a kernel buffer with @p memcpy() and return @p{POK_ERRNO_EINVAL} if
+ *   to a kernel buffer with @p memcpy() and return @p{ESRCH} if
  *   @p find_thread() returns NULL for it.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_FIND_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_FIND_04}: If @p find_thread() returns a
  *   thread, @p pok_thread_find() shall store its index in @p threads of the
- *   partition at @p id and return @p{POK_ERRNO_OK}.
+ *   partition at @p id and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_FIND_01}
  *
  * @design
@@ -2948,11 +2980,11 @@ pok_ret_e pok_thread_stop(void)
  *    @p{MAX_NAME_LENGTH}, and store the result in @p k_name.
  *    @llrref{LLRQ_THREAD_POK_THREAD_FIND_01}
  * 2. If @p k_name is NULL: @llrref{LLRQ_THREAD_POK_THREAD_FIND_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Set @p k_id to @p{jet_user_to_kernel_typed(id)}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_FIND_02}
  * 4. If @p k_id is NULL: @llrref{LLRQ_THREAD_POK_THREAD_FIND_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Call @p memcpy() with the arguments @p kernel_name, @p k_name and
  *    @p{MAX_NAME_LENGTH}. @llrref{LLRQ_THREAD_POK_THREAD_FIND_03},
  *    @llrref{LLRQ_THREAD_POK_THREAD_FIND_04}
@@ -2960,10 +2992,10 @@ pok_ret_e pok_thread_stop(void)
  *    result in @p t. @llrref{LLRQ_THREAD_POK_THREAD_FIND_03},
  *    @llrref{LLRQ_THREAD_POK_THREAD_FIND_04}
  * 7. If @p t is NULL: @llrref{LLRQ_THREAD_POK_THREAD_FIND_03}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{ESRCH}.
  * 8. Set @p{*k_id} to @p{t - current_partition_arinc->threads}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_FIND_04}
- * 9. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_THREAD_FIND_04}
+ * 9. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_FIND_04}
  *
  * @calls
  * - jet_user_to_kernel_ro()
@@ -2971,7 +3003,7 @@ pok_ret_e pok_thread_stop(void)
  * - memcpy()
  * - find_thread()
  */
-pok_ret_e pok_thread_find(const char* JET_USER name,
+int32_t pok_thread_find(const char* JET_USER name,
                           pok_thread_id_t* JET_USER id)
 {
     char kernel_name[MAX_NAME_LENGTH];
@@ -2979,12 +3011,12 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
     if(k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_thread_id_t* JET_KUSER k_id = jet_user_to_kernel_typed(id);
     if(k_id == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     (void) memcpy(kernel_name, k_name, MAX_NAME_LENGTH);
@@ -2992,12 +3024,12 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
     t = find_thread(kernel_name);
 
     if(t == NULL) {
-        return POK_ERRNO_EINVAL; // TODO: INVALID_CONFIG for ARINC
+        return ESRCH; // TODO: INVALID_CONFIG for ARINC
     }
 
     *k_id = t - current_partition_arinc->threads;
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 
 /**
@@ -3007,7 +3039,7 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
  * Ends the current activation of a periodic thread (PERIODIC_WAIT): it waits
  * for its next activation, with its deadline moved.
  *
- * @return POK_ERRNO_OK; POK_ERRNO_MODE for an aperiodic thread or if it may not
+ * @return EOK; ENOTSUP for an aperiodic thread; EDEADLK if it may not
  *         wait.
  *
  * @globals
@@ -3023,7 +3055,7 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
  * @hlr
  * - @hlrid{HLRQ_THREAD_POK_SCHED_END_PERIOD_01}: If the current process is
  *   periodic and may wait, @p pok_sched_end_period() shall make it wait for its
- *   next activation and return @p{POK_ERRNO_OK}.
+ *   next activation and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_011}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
  * - @hlrid{HLRQ_THREAD_POK_SCHED_END_PERIOD_02}: @p pok_sched_end_period()
@@ -3032,28 +3064,32 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
  *   @traced_from{SRQ_JET_THR_011}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
  * - @hlrid{HLRQ_THREAD_POK_SCHED_END_PERIOD_03}: If the current process is
- *   aperiodic or may not wait, @p pok_sched_end_period() shall return
- *   @p{POK_ERRNO_MODE} without waiting.
+ *   aperiodic, @p pok_sched_end_period() shall return @p{ENOTSUP} without
+ *   waiting.
  *   @traced_from{SRQ_JET_THR_007}
- *   @traces_to{LLRQ_THREAD_POK_SCHED_END_PERIOD_01,
- *     LLRQ_THREAD_POK_SCHED_END_PERIOD_02}
+ *   @traces_to{LLRQ_THREAD_POK_SCHED_END_PERIOD_01}
+ * - @hlrid{HLRQ_THREAD_POK_SCHED_END_PERIOD_04}: If the current process is
+ *   periodic and may not wait, @p pok_sched_end_period() shall return
+ *   @p{EDEADLK} without waiting.
+ *   @traced_from{SRQ_JET_THR_007}
+ *   @traces_to{LLRQ_THREAD_POK_SCHED_END_PERIOD_02}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_SCHED_END_PERIOD_01}: If @p pok_thread_is_periodic()
  *   returns false for the current thread, @p pok_sched_end_period() shall
- *   return @p{POK_ERRNO_MODE}.
+ *   return @p{ENOTSUP}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_END_PERIOD_03}
  * - @llrid{LLRQ_THREAD_POK_SCHED_END_PERIOD_02}: If the thread is periodic and
  *   @p thread_is_waiting_allowed() returns false, @p pok_sched_end_period()
- *   shall return @p{POK_ERRNO_MODE}.
- *   @traced_from{HLRQ_THREAD_POK_SCHED_END_PERIOD_03}
+ *   shall return @p{EDEADLK}.
+ *   @traced_from{HLRQ_THREAD_POK_SCHED_END_PERIOD_04}
  * - @llrid{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}: If both checks pass,
  *   @p pok_sched_end_period() shall call @p pok_preemption_local_disable(), set
  *   @p next_activation of the thread to the result of @p pok_time_add() for it
  *   and @p period, call @p thread_wait_timed() with the thread and
  *   @p next_activation, then @p thread_set_deadline() with the thread and the
  *   result of @p pok_time_add() for @p next_activation and @p time_capacity,
- *   then @p pok_preemption_local_enable(), and return @p{POK_ERRNO_OK}.
+ *   then @p pok_preemption_local_enable(), and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_END_PERIOD_01,
  *     HLRQ_THREAD_POK_SCHED_END_PERIOD_02}
  *
@@ -3064,10 +3100,10 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
  *    @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
  * 2. If @p{pok_thread_is_periodic(t)} is false:
  *    @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_01}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{ENOTSUP}.
  * 3. If @p thread_is_waiting_allowed() is false:
  *    @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_02}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{EDEADLK}.
  * 4. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
  * 5. Call @p pok_time_add() with the arguments @p{t->next_activation} and
@@ -3080,7 +3116,7 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
  *    @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
  * 8. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
- * 9. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
+ * 9. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_SCHED_END_PERIOD_03}
  *
  * @calls
  * - pok_thread_is_periodic()
@@ -3091,16 +3127,16 @@ pok_ret_e pok_thread_find(const char* JET_USER name,
  * - thread_set_deadline()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_sched_end_period(void)
+int32_t pok_sched_end_period(void)
 {
     pok_thread_t* t = current_thread;
 
     if(!pok_thread_is_periodic(t)) {
-        return POK_ERRNO_MODE;
+        return ENOTSUP;
     }
 
 	if(!thread_is_waiting_allowed()) {
-	    return POK_ERRNO_MODE;
+	    return EDEADLK;
 	}
 
     pok_preemption_local_disable();
@@ -3112,7 +3148,7 @@ pok_ret_e pok_sched_end_period(void)
 
 	pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -3128,9 +3164,9 @@ pok_ret_e pok_sched_end_period(void)
  *   budget.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address;
- *         POK_ERRNO_UNAVAILABLE in the error handler or outside NORMAL mode;
- *         POK_ERRNO_MODE if the deadline would pass the next activation (or an
+ * @return EOK; EFAULT for a bad address;
+ *         EALREADY in the error handler or outside NORMAL mode;
+ *         ERANGE if the deadline would pass the next activation (or an
  *         infinite budget of a periodic thread).
  *
  * @globals
@@ -3144,7 +3180,7 @@ pok_ret_e pok_sched_end_period(void)
  * @row{k_budget, const pok_time_t *, Kernel address of the budget}
  * @row{kernel_budget, pok_time_t, The budget}
  * @row{part, pok_partition_arinc_t *, The current partition}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{t, pok_thread_t *, The current thread}
  * @endtable
  *
@@ -3154,40 +3190,40 @@ pok_ret_e pok_sched_end_period(void)
  *   of the process is finite, the budget is finite, and the process is
  *   aperiodic or the present time plus the budget is before its next
  *   activation, @p pok_sched_replenish() shall move its deadline to the present
- *   time plus the budget and return @p{POK_ERRNO_OK}.
+ *   time plus the budget and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_022}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_REPLENISH_05,
  *     LLRQ_THREAD_POK_SCHED_REPLENISH_09}
  * - @hlrid{HLRQ_THREAD_POK_SCHED_REPLENISH_02}: If the partition may read the
  *   budget at @p budget, and the current process is the error handler or the
  *   partition is not in @p{NORMAL} mode, @p pok_sched_replenish() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} without changing the deadline.
+ *   @p{EALREADY} without changing the deadline.
  *   @traced_from{SRQ_JET_THR_022}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_REPLENISH_02,
  *     LLRQ_THREAD_POK_SCHED_REPLENISH_03}
  * - @hlrid{HLRQ_THREAD_POK_SCHED_REPLENISH_03}: If the partition may not read
  *   the budget at @p budget, @p pok_sched_replenish() shall return
- *   @p{POK_ERRNO_EFAULT} without changing the deadline.
+ *   @p{EFAULT} without changing the deadline.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_REPLENISH_01}
  * - @hlrid{HLRQ_THREAD_POK_SCHED_REPLENISH_04}: If the current process is not
  *   the error handler, the partition is in @p{NORMAL} mode, the time capacity
  *   of the process is finite, the process is aperiodic and the budget is
  *   infinite, @p pok_sched_replenish() shall remove the deadline of the process
- *   and return @p{POK_ERRNO_OK}.
+ *   and return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_022}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_REPLENISH_07}
  * - @hlrid{HLRQ_THREAD_POK_SCHED_REPLENISH_05}: If the current process is not
  *   the error handler, the partition is in @p{NORMAL} mode and the time
  *   capacity of the process is infinite, @p pok_sched_replenish() shall return
- *   @p{POK_ERRNO_OK} without changing the deadline.
+ *   @p{EOK} without changing the deadline.
  *   @traced_from{SRQ_JET_THR_022}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_REPLENISH_04}
  * - @hlrid{HLRQ_THREAD_POK_SCHED_REPLENISH_06}: If the current process is not
  *   the error handler, the partition is in @p{NORMAL} mode, the time capacity
  *   of the process is finite, the process is periodic, and the budget is
  *   infinite or the present time plus the budget is not before its next
- *   activation, @p pok_sched_replenish() shall return @p{POK_ERRNO_MODE}
+ *   activation, @p pok_sched_replenish() shall return @p{ERANGE}
  *   without changing the deadline.
  *   @traced_from{SRQ_JET_THR_022}
  *   @traces_to{LLRQ_THREAD_POK_SCHED_REPLENISH_06,
@@ -3196,21 +3232,21 @@ pok_ret_e pok_sched_end_period(void)
  * @llr
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_01}: If
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p budget,
- *   @p pok_sched_replenish() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_sched_replenish() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_03}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_02}: If @p budget is readable and
  *   (with @p{POK_NEEDS_ERROR_HANDLING}) the current thread is @p thread_error,
- *   @p pok_sched_replenish() shall return @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p pok_sched_replenish() shall return @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_02}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_03}: If the current thread is not
  *   @p thread_error and @p mode of the partition is not
  *   @p{POK_PARTITION_MODE_NORMAL}, @p pok_sched_replenish() shall return
- *   @p{POK_ERRNO_UNAVAILABLE}.
+ *   @p{EALREADY}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_02}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_04}: If @p mode is
  *   @p{POK_PARTITION_MODE_NORMAL} and @p pok_time_is_infinity() returns true
  *   for @p time_capacity of the thread, @p pok_sched_replenish() shall return
- *   @p{POK_ERRNO_OK} without changing the deadline.
+ *   @p{EOK} without changing the deadline.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_05}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_05}: If @p time_capacity is finite,
  *   @p pok_sched_replenish() shall call @p pok_preemption_local_disable()
@@ -3219,22 +3255,22 @@ pok_ret_e pok_sched_end_period(void)
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_01}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_06}: If the budget (the value at
  *   @p budget) is infinite and @p period of the thread is finite,
- *   @p pok_sched_replenish() shall return @p{POK_ERRNO_MODE}.
+ *   @p pok_sched_replenish() shall return @p{ERANGE}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_06}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_07}: If the budget and @p period are
  *   infinite, @p pok_sched_replenish() shall call @p delayed_event_remove()
  *   with the delayed events of the partition and @p{thread_deadline_event} of
- *   the thread, and return @p{POK_ERRNO_OK}.
+ *   the thread, and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_04}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_08}: If the budget is finite,
  *   @p period is finite and the result of @p pok_time_add() for the result of
  *   @p jet_system_time() and the budget is not less than @p next_activation of
- *   the thread, @p pok_sched_replenish() shall return @p{POK_ERRNO_MODE}.
+ *   the thread, @p pok_sched_replenish() shall return @p{ERANGE}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_06}
  * - @llrid{LLRQ_THREAD_POK_SCHED_REPLENISH_09}: If the budget is finite, and
  *   @p period is infinite or that deadline is less than @p next_activation,
  *   @p pok_sched_replenish() shall call @p thread_set_deadline() with the
- *   thread and the deadline, and return @p{POK_ERRNO_OK}.
+ *   thread and the deadline, and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_SCHED_REPLENISH_01}
  *
  * @design
@@ -3245,7 +3281,7 @@ pok_ret_e pok_sched_end_period(void)
  * 2. Set @p k_budget to @p{jet_user_to_kernel_typed_ro(budget)}.
  *    @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_01}
  * 3. If @p k_budget is NULL: @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 4. Set @p kernel_budget to the value at @p k_budget.
  *    @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_01}
  * 5. Set @p t to @p{current_thread}.
@@ -3259,13 +3295,13 @@ pok_ret_e pok_sched_end_period(void)
  *    @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_09}
  * 6. If @p t is equal to @p{part->thread_error}:
  *    @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_02}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{EALREADY}.
  * 7. If @p{part->mode} is not equal to @p{POK_PARTITION_MODE_NORMAL}:
  *    @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_03}
- *    1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *    1. Return @p{EALREADY}.
  * 8. If @p{pok_time_is_infinity(t->time_capacity)} is true:
  *    @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_04}
- *    1. Return @p{POK_ERRNO_OK}.
+ *    1. Return @p{EOK}.
  * 9. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_05}
  * 10. If @p{pok_time_is_infinity(kernel_budget)} is true:
@@ -3273,13 +3309,13 @@ pok_ret_e pok_sched_end_period(void)
  *     @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_07}
  *     1. If @p{pok_time_is_infinity(t->period)} is false:
  *        @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_06}
- *        1. Set @p ret to @p{POK_ERRNO_MODE}.
+ *        1. Set @p ret to @p{ERANGE}.
  *        2. Go to the label @p out.
  *     2. Call @p delayed_event_remove() with the arguments the address of
  *        @p{part->partition_delayed_events} and the address of
  *        @p{t->thread_deadline_event}.
  *        @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_07}
- *     3. Set @p ret to @p{POK_ERRNO_OK}.
+ *     3. Set @p ret to @p{EOK}.
  *        @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_07}
  * 11. Otherwise: @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_08},
  *     @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_09}
@@ -3288,11 +3324,11 @@ pok_ret_e pok_sched_end_period(void)
  *     2. If @p{pok_time_is_infinity(t->period)} is false and
  *        @p calculated_deadline is greater than or equal to
  *        @p{t->next_activation}: @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_08}
- *        1. Set @p ret to @p{POK_ERRNO_MODE}.
+ *        1. Set @p ret to @p{ERANGE}.
  *        2. Go to the label @p out.
  *     3. Call @p thread_set_deadline() with the arguments @p t and
  *        @p calculated_deadline. @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_09}
- *     4. Set @p ret to @p{POK_ERRNO_OK}.
+ *     4. Set @p ret to @p{EOK}.
  *        @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_09}
  * 12. Label @p{out}: @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_06},
  *     @llrref{LLRQ_THREAD_POK_SCHED_REPLENISH_08}
@@ -3313,15 +3349,15 @@ pok_ret_e pok_sched_end_period(void)
  * - thread_set_deadline()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_sched_replenish(const pok_time_t* JET_USER budget)
+int32_t pok_sched_replenish(const pok_time_t* JET_USER budget)
 {
-    pok_ret_e ret;
+    int32_t ret;
 
     pok_partition_arinc_t* part = current_partition_arinc;
 
     const pok_time_t* JET_KUSER k_budget = jet_user_to_kernel_typed_ro(budget);
     if(k_budget == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
     pok_time_t kernel_budget = *k_budget;
 
@@ -3329,16 +3365,16 @@ pok_ret_e pok_sched_replenish(const pok_time_t* JET_USER budget)
 
 #ifdef POK_NEEDS_ERROR_HANDLING
     if(t == part->thread_error) {
-        return POK_ERRNO_UNAVAILABLE;
+        return EALREADY;
     }
 #endif
 
     if(part->mode != POK_PARTITION_MODE_NORMAL) {
-		return POK_ERRNO_UNAVAILABLE;
+		return EALREADY;
     }
 
     if(pok_time_is_infinity(t->time_capacity)) {
-        return POK_ERRNO_OK; //nothing to do
+        return EOK; //nothing to do
     }
 
     pok_preemption_local_disable();
@@ -3347,13 +3383,13 @@ pok_ret_e pok_sched_replenish(const pok_time_t* JET_USER budget)
     {
         if(!pok_time_is_infinity(t->period))
         {
-            ret = POK_ERRNO_MODE;
+            ret = ERANGE;
             goto out;
         }
 
         delayed_event_remove(&part->partition_delayed_events,
             &t->thread_deadline_event);
-        ret = POK_ERRNO_OK;
+        ret = EOK;
     }
     else
     {
@@ -3363,11 +3399,11 @@ pok_ret_e pok_sched_replenish(const pok_time_t* JET_USER budget)
         if(!pok_time_is_infinity(t->period)
             && (calculated_deadline >= t->next_activation))
         {
-            ret = POK_ERRNO_MODE;
+            ret = ERANGE;
             goto out;
         }
         thread_set_deadline(t, calculated_deadline);
-        ret = POK_ERRNO_OK;
+        ret = EOK;
     }
 out:
     pok_preemption_local_enable();
@@ -3448,7 +3484,7 @@ static pok_bool_t thread_id_is_used(pok_thread_id_t id)
  *   msection.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address.
+ * @return EOK; EFAULT for a bad address.
  *
  * @globals
  * @table
@@ -3467,19 +3503,19 @@ static pok_bool_t thread_id_is_used(pok_thread_id_t id)
  *   access the section at @p section and another process owns it,
  *   @p jet_msection_enter_helper() shall make the current process an entering
  *   process, so that the owner runs until it leaves the section, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01,
  *     LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_02}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_ENTER_HELPER_02}: If the partition may not
  *   access the section at @p section, @p jet_msection_enter_helper() shall
  *   report the error @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process
- *   and return @p{POK_ERRNO_EFAULT}.
+ *   and return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_04}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_ENTER_HELPER_03}: If the partition may
  *   access the section at @p section and no other process owns it,
- *   @p jet_msection_enter_helper() shall return @p{POK_ERRNO_OK} without making
+ *   @p jet_msection_enter_helper() shall return @p{EOK} without making
  *   the current process an entering process.
  *   @traced_from{SRQ_JET_SYNC_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01,
@@ -3490,7 +3526,7 @@ static pok_bool_t thread_id_is_used(pok_thread_id_t id)
  *   @p jet_user_to_kernel_typed() returns an address for @p section,
  *   @p jet_msection_enter_helper() shall call
  *   @p pok_preemption_local_disable(), and @p pok_preemption_local_enable() at
- *   the end, and return @p{POK_ERRNO_OK}.
+ *   the end, and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01,
  *     HLRQ_THREAD_JET_MSECTION_ENTER_HELPER_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_02}: If @p owner of the
@@ -3507,7 +3543,7 @@ static pok_bool_t thread_id_is_used(pok_thread_id_t id)
  * - @llrid{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_04}: If
  *   @p jet_user_to_kernel_typed() returns NULL for @p section,
  *   @p jet_msection_enter_helper() shall call @p pok_thread_emit_os_error()
- *   once with the current thread and return @p{POK_ERRNO_EFAULT}.
+ *   once with the current thread and return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_ENTER_HELPER_02}
  *
  * @design
@@ -3521,7 +3557,7 @@ static pok_bool_t thread_id_is_used(pok_thread_id_t id)
  * 4. If @p msection_entering is NULL:
  *    @llrref{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_04}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EFAULT}.
+ *    2. Return @p{EFAULT}.
  * 5. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01}
  * 6. If @p{msection_entering->owner} is not equal to @p{JET_THREAD_ID_NONE} and
@@ -3535,7 +3571,7 @@ static pok_bool_t thread_id_is_used(pok_thread_id_t id)
  *       @llrref{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_02}
  * 7. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01}
- * 8. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01}
+ * 8. Return @p{EOK}. @llrref{LLRQ_THREAD_JET_MSECTION_ENTER_HELPER_01}
  *
  * @calls
  * - jet_user_to_kernel()
@@ -3544,7 +3580,7 @@ static pok_bool_t thread_id_is_used(pok_thread_id_t id)
  * - pok_sched_local_invalidate()
  * - pok_preemption_local_enable()
  */
-pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
+int32_t jet_msection_enter_helper(msection_t* JET_USER section)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
     pok_thread_t* thread_current = part->thread_current;
@@ -3555,7 +3591,7 @@ pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
     if(msection_entering == NULL)
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     pok_preemption_local_disable();
@@ -3571,7 +3607,7 @@ pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
 
     pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -3589,10 +3625,10 @@ pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
  *   timeout.}
  * @endtable
  *
- * @return The wait result (POK_ERRNO_OK when notified, POK_ERRNO_TIMEOUT,
- *         POK_ERRNO_CANCELLED if the thread is being stopped); POK_ERRNO_EFAULT
- *         for a bad address; POK_ERRNO_EINVAL if the thread isn't the owner of
- *         the section only; POK_ERRNO_MODE if the thread may not wait.
+ * @return The wait result (EOK when notified, ETIMEDOUT,
+ *         ECANCELED if the thread is being stopped); EFAULT
+ *         for a bad address; EINVAL if the thread isn't the owner of
+ *         the section only; EDEADLK if the thread may not wait.
  *
  * @globals
  * @table
@@ -3624,73 +3660,73 @@ pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_03}: If the arguments are valid, and
  *   the partition is locked or the current process is the error handler,
- *   @p jet_msection_wait() shall return @p{POK_ERRNO_MODE} without waiting.
+ *   @p jet_msection_wait() shall return @p{EDEADLK} without waiting.
  *   @traced_from{SRQ_JET_THR_007}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_04}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_04}: If the partition may not read the
  *   time-out at @p timeout, @p jet_msection_wait() shall return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_01}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_05}: If the partition may read the
  *   time-out and may not access the section at @p section,
  *   @p jet_msection_wait() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_06}: If the time-out and the section
  *   are accessible, and the current process does not own the section or has
  *   entered another one, @p jet_msection_wait() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_03}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_07}: If the waiting process is woken
- *   by a notification, @p jet_msection_wait() shall return @p{POK_ERRNO_OK}.
+ *   by a notification, @p jet_msection_wait() shall return @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_002}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_08}: If the time-out of the wait ends
  *   before a notification, @p jet_msection_wait() shall return
- *   @p{POK_ERRNO_TIMEOUT}.
+ *   @p{ETIMEDOUT}.
  *   @traced_from{SRQ_JET_SYNC_002}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_09}: If a stop of the waiting process
  *   cancels the wait, @p jet_msection_wait() shall return
- *   @p{POK_ERRNO_CANCELLED}.
+ *   @p{ECANCELED}.
  *   @traced_from{SRQ_JET_SYNC_005}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_10}: If the arguments are valid, the
  *   partition is not locked, the current process is not the error handler and
  *   another process is stopping it, @p jet_msection_wait() shall return
- *   @p{POK_ERRNO_CANCELLED} without waiting.
+ *   @p{ECANCELED} without waiting.
  *   @traced_from{SRQ_JET_SYNC_005}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_05}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_01}: If
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p timeout,
- *   @p jet_msection_wait() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p jet_msection_wait() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_04}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_02}: If @p timeout is readable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p section,
  *   @p jet_msection_wait() shall call @p pok_thread_emit_os_error() once with
- *   the current thread and return @p{POK_ERRNO_EFAULT}.
+ *   the current thread and return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_05}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_03}: If @p timeout is readable, the
  *   section is accessible, and its @p owner is not the index of the current
  *   thread or @p msection_count of the shared data of the thread is not 1,
  *   @p jet_msection_wait() shall call @p pok_thread_emit_os_error() once with
- *   the current thread and return @p{POK_ERRNO_EINVAL}.
+ *   the current thread and return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_06}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_04}: If these checks pass, and
  *   @p lock_level of the partition is not 0 or (with
  *   @p{POK_NEEDS_ERROR_HANDLING}) @p thread_error is the current thread,
- *   @p jet_msection_wait() shall return @p{POK_ERRNO_MODE}.
+ *   @p jet_msection_wait() shall return @p{EDEADLK}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_05}: If these checks pass and
  *   @p first_donator of the current thread is not NULL, @p jet_msection_wait()
- *   shall set its @p wait_result to @p{POK_ERRNO_CANCELLED} and return it,
+ *   shall set its @p wait_result to @p{ECANCELED} and return it,
  *   without waiting.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_10}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_06}: If these checks pass and
@@ -3721,13 +3757,13 @@ pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
  * 3. Set @p kernel_timeout to @p{jet_user_to_kernel_typed_ro(timeout)}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_01}
  * 4. If @p kernel_timeout is NULL: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Set @p msection_entering to @p{jet_user_to_kernel_typed(section)}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_02},
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
  * 6. If @p msection_entering is NULL: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_02}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EFAULT}.
+ *    2. Return @p{EFAULT}.
  * 7. Set @p tshd_current to
  *    @p{part->kshd->tshd + (thread_current - part->threads)}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_03}
@@ -3735,16 +3771,16 @@ pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
  *    @p{(thread_current - part->threads)} or @p{tshd_current->msection_count}
  *    is not equal to @p{1U}: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_03}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EINVAL}.
+ *    2. Return @p{EINVAL}.
  * 9. If @p{(part->lock_level != 0U) #ifdef POK_NEEDS_ERROR_HANDLING ||}
  *    @p{(part->thread_error == thread_current)} is true:
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_04}
- *    1. Return @p{POK_ERRNO_MODE}.
+ *    1. Return @p{EDEADLK}.
  * 10. Call @p pok_preemption_local_disable().
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_07}
  * 11. If @p{thread_current->relations_stop.first_donator} is not NULL:
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_05}
- *     1. Set @p{thread_current->wait_result} to @p{POK_ERRNO_CANCELLED}.
+ *     1. Set @p{thread_current->wait_result} to @p{ECANCELED}.
  *     2. Go to the label @p out.
  * 12. Set @p{thread_current->msection_entering} to @p msection_entering.
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
@@ -3771,7 +3807,7 @@ pok_ret_e jet_msection_enter_helper(msection_t* JET_USER section)
  * - pok_sched_local_invalidate()
  * - pok_preemption_local_enable()
  */
-pok_ret_e jet_msection_wait(msection_t* JET_USER section,
+int32_t jet_msection_wait(msection_t* JET_USER section,
     const pok_time_t* JET_USER timeout)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
@@ -3781,7 +3817,7 @@ pok_ret_e jet_msection_wait(msection_t* JET_USER section,
         jet_user_to_kernel_typed_ro(timeout);
 
     if(kernel_timeout == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     msection_t* JET_KUSER msection_entering =
@@ -3791,7 +3827,7 @@ pok_ret_e jet_msection_wait(msection_t* JET_USER section,
     if(msection_entering == NULL)
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     jet_thread_shared_data_t* tshd_current = part->kshd->tshd
@@ -3801,7 +3837,7 @@ pok_ret_e jet_msection_wait(msection_t* JET_USER section,
        || (tshd_current->msection_count != 1U))
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     // Cannot use thread_is_waiting_allowed for wait on msection.
@@ -3812,14 +3848,14 @@ pok_ret_e jet_msection_wait(msection_t* JET_USER section,
         || (part->thread_error == thread_current) /* error thread cannot wait */
 #endif
     ) {
-        return POK_ERRNO_MODE;
+        return EDEADLK;
     }
 
     pok_preemption_local_disable();
 
     if(thread_current->relations_stop.first_donator != NULL)
     {
-        thread_current->wait_result = POK_ERRNO_CANCELLED;
+        thread_current->wait_result = ECANCELED;
         goto out;
     }
 
@@ -3861,8 +3897,8 @@ out:
  * @row{thread_id, pok_thread_id_t, [in] The thread to wake up.}
  * @endtable
  *
- * @return POK_ERRNO_OK, or POK_ERRNO_EXISTS if the thread doesn't wait;
- *         POK_ERRNO_EFAULT for a bad address; POK_ERRNO_EINVAL for a bad
+ * @return EOK, or ESRCH if the thread doesn't wait;
+ *         EFAULT for a bad address; EINVAL for a bad
  *         thread or section.
  *
  * @globals
@@ -3874,7 +3910,7 @@ out:
  * @table
  * @row{msection_entering, msection_t *, The msection the thread waits on}
  * @row{part, pok_partition_arinc_t *, The current partition}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{section_kernel, msection_t *, Kernel address of the msection}
  * @row{t, pok_thread_t *, The thread to wake up}
  * @row{thread_current, pok_thread_t *, The current thread}
@@ -3884,14 +3920,14 @@ out:
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_NOTIFY_01}: If the section is accessible,
  *   @p thread_id is a created process that waits on the section and the current
  *   process owns the section, @p jet_msection_notify() shall wake that process
- *   with the result @p{POK_ERRNO_OK} and return @p{POK_ERRNO_OK}.
+ *   with the result @p{EOK} and return @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_NOTIFY_01,
  *     LLRQ_THREAD_JET_MSECTION_NOTIFY_03}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_NOTIFY_02}: If the partition may not access
  *   the section at @p section, @p jet_msection_notify() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_NOTIFY_04}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_NOTIFY_03}: If the section is accessible,
@@ -3899,13 +3935,13 @@ out:
  *   section or the current process does not own the section,
  *   @p jet_msection_notify() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EINVAL} without waking a process.
+ *   @p{EINVAL} without waking a process.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_NOTIFY_05,
  *     LLRQ_THREAD_JET_MSECTION_NOTIFY_06}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_NOTIFY_04}: If the section is accessible
  *   and @p thread_id is a created process that does not wait,
- *   @p jet_msection_notify() shall return @p{POK_ERRNO_EXISTS}.
+ *   @p jet_msection_notify() shall return @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_NOTIFY_02}
  *
@@ -3919,35 +3955,35 @@ out:
  * - @llrid{LLRQ_THREAD_JET_MSECTION_NOTIFY_02}: If these checks pass and
  *   @p state of @p{threads[thread_id]} of the partition is not
  *   @p{POK_STATE_WAITING}, @p jet_msection_notify() shall return
- *   @p{POK_ERRNO_EXISTS}.
+ *   @p{ESRCH}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_NOTIFY_04}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_NOTIFY_03}: If these checks pass, @p state
  *   of @p{threads[thread_id]} is @p{POK_STATE_WAITING}, its
  *   @p msection_entering is the section and @p owner of the section is the
  *   index of the current thread, @p jet_msection_notify() shall call
  *   @p thread_wake_up() with that thread, set its @p wait_result to
- *   @p{POK_ERRNO_OK} and return @p{POK_ERRNO_OK}.
+ *   @p{EOK} and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_NOTIFY_01}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_NOTIFY_04}: If
  *   @p jet_user_to_kernel_typed() returns NULL for @p section,
  *   @p jet_msection_notify() shall call @p pok_thread_emit_os_error() once with
- *   the current thread and return @p{POK_ERRNO_EFAULT}.
+ *   the current thread and return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_NOTIFY_02}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_NOTIFY_05}: If the section is accessible
  *   and @p thread_id_is_used() returns false for @p thread_id,
  *   @p jet_msection_notify() shall call @p pok_thread_emit_os_error() once with
- *   the current thread and return @p{POK_ERRNO_EINVAL}.
+ *   the current thread and return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_NOTIFY_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_NOTIFY_06}: If these checks pass, @p state
  *   of @p{threads[thread_id]} is @p{POK_STATE_WAITING}, and its
  *   @p msection_entering is not the section or @p owner of the section is not
  *   the index of the current thread, @p jet_msection_notify() shall call
  *   @p pok_thread_emit_os_error() once with the current thread and return
- *   @p{POK_ERRNO_EINVAL}, without waking the thread.
+ *   @p{EINVAL}, without waking the thread.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_NOTIFY_03}
  *
  * @design
- * 1. Set @p ret to @p{POK_ERRNO_EXISTS}.
+ * 1. Set @p ret to @p{ESRCH}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_02}
  * 2. Set @p section_kernel to @p{jet_user_to_kernel_typed(section)}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_01},
@@ -3958,13 +3994,13 @@ out:
  *    @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_01}
  * 5. If @p section_kernel is NULL: @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_04}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EFAULT}.
+ *    2. Return @p{EFAULT}.
  * 6. If @p{thread_id_is_used(thread_id)} is false:
  *    @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_01},
  *    @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_05}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
  *       @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_05}
- *    2. Return @p{POK_ERRNO_EINVAL}.
+ *    2. Return @p{EINVAL}.
  *       @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_05}
  * 7. Set @p t to the address of @p{part->threads[thread_id]}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_01}
@@ -3983,14 +4019,14 @@ out:
  *     @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_06}
  *     1. Call @p pok_thread_emit_os_error() with the argument
  *        @p thread_current. @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_06}
- *     2. Set @p ret to @p{POK_ERRNO_EINVAL}.
+ *     2. Set @p ret to @p{EINVAL}.
  *        @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_06}
  *     3. Go to the label @p out. @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_06}
  * 12. Call @p thread_wake_up() with the argument @p t.
  *     @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_03}
- * 13. Set @p{t->wait_result} to @p{POK_ERRNO_OK}.
+ * 13. Set @p{t->wait_result} to @p{EOK}.
  *     @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_03}
- * 14. Set @p ret to @p{POK_ERRNO_OK}.
+ * 14. Set @p ret to @p{EOK}.
  *     @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_03}
  * 15. Label @p{out}: @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_02},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_NOTIFY_03},
@@ -4009,10 +4045,10 @@ out:
  * - thread_wake_up()
  * - pok_preemption_local_enable()
  */
-pok_ret_e jet_msection_notify(msection_t* JET_USER section,
+int32_t jet_msection_notify(msection_t* JET_USER section,
     pok_thread_id_t thread_id)
 {
-    pok_ret_e ret = POK_ERRNO_EXISTS;
+    int32_t ret = ESRCH;
 
     msection_t* JET_KUSER section_kernel =
         jet_user_to_kernel_typed(section);
@@ -4023,13 +4059,13 @@ pok_ret_e jet_msection_notify(msection_t* JET_USER section,
     if(section_kernel == NULL)
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     if(!thread_id_is_used(thread_id))
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     pok_thread_t* t = &part->threads[thread_id];
@@ -4050,14 +4086,14 @@ pok_ret_e jet_msection_notify(msection_t* JET_USER section,
        || (section_kernel->owner != (thread_current - part->threads)))
     {
         pok_thread_emit_os_error(thread_current);
-        ret = POK_ERRNO_EINVAL;
+        ret = EINVAL;
         goto out;
     }
 
     thread_wake_up(t);
 
-    t->wait_result = POK_ERRNO_OK;
-    ret = POK_ERRNO_OK;
+    t->wait_result = EOK;
+    ret = EOK;
 
 out:
     pok_preemption_local_enable();
@@ -4244,8 +4280,8 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * @row{is_all, pok_bool_t, [in] TRUE to wake up every waiting thread.}
  * @endtable
  *
- * @return POK_ERRNO_OK if a thread was woken up, POK_ERRNO_EMPTY otherwise;
- *         POK_ERRNO_EFAULT for a bad address; POK_ERRNO_EINVAL for a section
+ * @return EOK if a thread was woken up, ESRCH otherwise;
+ *         EFAULT for a bad address; EINVAL for a section
  *         or queue that isn't consistent.
  *
  * @globals
@@ -4257,7 +4293,7 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * @table
  * @row{part, pok_partition_arinc_t *, The current partition}
  * @row{done, pok_bool_t, Whether the walk is over}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{section_kernel, msection_t *, Kernel address of the msection}
  * @row{t, pok_thread_t *, The thread looked at}
  * @row{thread_current, pok_thread_t *, The current thread}
@@ -4271,7 +4307,7 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *   are accessible, the current process owns the section and the queue holds
  *   only created processes that are entering the section,
  *   @p jet_msection_wq_notify() shall wake the first, or with @p is_all all, of
- *   the processes of the queue that wait, with the result @p{POK_ERRNO_OK},
+ *   the processes of the queue that wait, with the result @p{EOK},
  *   removing from the queue those that no longer wait.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03,
@@ -4283,7 +4319,7 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *   access the section at @p section or the queue at @p wq,
  *   @p jet_msection_wq_notify() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}: If the section and the queue
@@ -4291,17 +4327,17 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *   queue holds an identifier of no created process or a process that is not
  *   entering the section, @p jet_msection_wq_notify() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_02,
  *     LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04}: If such a walk of the queue
- *   wakes a process, @p jet_msection_wq_notify() shall return @p{POK_ERRNO_OK}.
+ *   wakes a process, @p jet_msection_wq_notify() shall return @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_09}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05}: If such a walk of the queue
  *   wakes no process, @p jet_msection_wq_notify() shall return
- *   @p{POK_ERRNO_EMPTY}.
+ *   @p{ESRCH}.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_09}
  *
@@ -4309,13 +4345,13 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}: If
  *   @p jet_user_to_kernel_typed() returns NULL for @p section or for @p wq,
  *   @p jet_msection_wq_notify() shall call @p pok_thread_emit_os_error() once
- *   with the current thread and return @p{POK_ERRNO_EFAULT}.
+ *   with the current thread and return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_02}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_02}: If these addresses are
  *   accessible and @p owner of the section is not the index of the current
  *   thread, @p jet_msection_wq_notify() shall call
  *   @p pok_thread_emit_os_error() once with the current thread and return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}: If these checks pass,
  *   @p jet_msection_wq_notify() shall call @p pok_preemption_local_disable()
@@ -4330,7 +4366,7 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05}: For each such thread whose
  *   @p state is @p{POK_STATE_WAITING}, @p jet_msection_wq_notify() shall call
- *   @p thread_wake_up() with it and set its @p wait_result to @p{POK_ERRNO_OK}.
+ *   @p thread_wake_up() with it and set its @p wait_result to @p{EOK}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_06}: If @p is_all is false,
  *   @p jet_msection_wq_notify() shall stop the walk after the first thread that
@@ -4344,16 +4380,16 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *   returns false for a thread of the queue, or its @p msection_entering is not
  *   the section, or @p msection_wq_del() returns false for it,
  *   @p jet_msection_wq_notify() shall call @p pok_thread_emit_os_error() once
- *   with the current thread, stop the walk and return @p{POK_ERRNO_EINVAL}.
+ *   with the current thread, stop the walk and return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_09}: If the walk ends without a
- *   failed check, @p jet_msection_wq_notify() shall return @p{POK_ERRNO_OK} if
- *   it woke a thread, and @p{POK_ERRNO_EMPTY} if it woke none.
+ *   failed check, @p jet_msection_wq_notify() shall return @p{EOK} if
+ *   it woke a thread, and @p{ESRCH} if it woke none.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04,
  *     HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05}
  *
  * @design
- * 1. Set @p ret to @p{POK_ERRNO_EMPTY}.
+ * 1. Set @p ret to @p{ESRCH}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_09}
  * 2. Set @p done to @p{FALSE}. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_06},
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_07},
@@ -4374,12 +4410,12 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * 7. If @p section_kernel is NULL or @p wq_kernel is NULL:
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EFAULT}.
+ *    2. Return @p{EFAULT}.
  * 8. If @p{section_kernel->owner} is not equal to
  *    @p{(thread_current - part->threads)}:
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_02}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EINVAL}.
+ *    2. Return @p{EINVAL}.
  * 9. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}
  * 10. Set @p thread_id to @p{wq_kernel->first}.
@@ -4397,7 +4433,7 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *        @p{section_kernel}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
  *        1. Call @p pok_thread_emit_os_error() with the argument
  *           @p thread_current.
- *        2. Set @p ret to @p{POK_ERRNO_EINVAL}.
+ *        2. Set @p ret to @p{EINVAL}.
  *        3. Set @p done to @p{TRUE}.
  *     2. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04},
  *        @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05}
@@ -4411,14 +4447,14 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *              @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
  *              1. Call @p pok_thread_emit_os_error() with the argument
  *                 @p thread_current.
- *              2. Set @p ret to @p{POK_ERRNO_EINVAL}.
+ *              2. Set @p ret to @p{EINVAL}.
  *              3. Set @p done to @p{TRUE}.
  *        5. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05},
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_06},
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_07}
  *           1. Call @p thread_wake_up() with the argument @p t.
- *           2. Set @p{t->wait_result} to @p{POK_ERRNO_OK}.
- *           3. Set @p ret to @p{POK_ERRNO_OK}.
+ *           2. Set @p{t->wait_result} to @p{EOK}.
+ *           3. Set @p ret to @p{EOK}.
  *           4. Set @p done to @p{!is_all}.
  *              @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_06},
  *              @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_07}
@@ -4436,11 +4472,11 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * - thread_wake_up()
  * - pok_preemption_local_enable()
  */
-pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
+int32_t jet_msection_wq_notify(msection_t* JET_USER section,
    msection_wq_t* JET_USER wq,
    pok_bool_t is_all)
 {
-    pok_ret_e ret = POK_ERRNO_EMPTY;
+    int32_t ret = ESRCH;
     pok_bool_t done = FALSE;
 
     msection_t* JET_KUSER section_kernel =
@@ -4453,13 +4489,13 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
     if((section_kernel == NULL) || (wq_kernel == NULL))
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     if(section_kernel->owner != (thread_current - part->threads))
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     pok_preemption_local_disable();
@@ -4474,7 +4510,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
            || (part->threads[thread_id].msection_entering != section_kernel))
         {
             pok_thread_emit_os_error(thread_current);
-            ret = POK_ERRNO_EINVAL;
+            ret = EINVAL;
             done = TRUE;
         }
         else
@@ -4490,15 +4526,15 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
                 if(!msection_wq_del(wq_kernel, tshd_t))
                 {
                     pok_thread_emit_os_error(thread_current);
-                    ret = POK_ERRNO_EINVAL;
+                    ret = EINVAL;
                     done = TRUE;
                 }
             }
             else
             {
                 thread_wake_up(t);
-                t->wait_result = POK_ERRNO_OK;
-                ret = POK_ERRNO_OK;
+                t->wait_result = EOK;
+                ret = EOK;
 
                 // Only the first waiting thread, unless all are notified.
                 done = !is_all;
@@ -4527,7 +4563,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  * @row{size, size_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT for a bad address; POK_ERRNO_EINVAL
+ * @return EOK; EFAULT for a bad address; EINVAL
  *         for a section or queue that isn't consistent.
  *
  * @globals
@@ -4538,7 +4574,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  * @locals
  * @table
  * @row{count, size_t, The number of waiting threads}
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @row{part, pok_partition_arinc_t *, The current partition}
  * @row{section_kernel, msection_t *, Kernel address of the msection}
  * @row{size_kernel, size_t *, Kernel address of the result}
@@ -4555,7 +4591,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  *   and the queue holds only created processes that are entering the section,
  *   @p jet_msection_wq_size() shall store at @p size the number of the
  *   processes of the queue that wait, removing from the queue those that no
- *   longer wait, and return @p{POK_ERRNO_OK}.
+ *   longer wait, and return @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_03,
  *     LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04, LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05,
@@ -4564,7 +4600,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  *   access the section at @p section, the queue at @p wq or the result at
  *   @p size, @p jet_msection_wq_size() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EFAULT}.
+ *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_01}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}: If these addresses are
@@ -4572,7 +4608,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  *   holds an identifier of no created process or a process that is not entering
  *   the section, @p jet_msection_wq_size() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
- *   @p{POK_ERRNO_EINVAL} without storing a number.
+ *   @p{EINVAL} without storing a number.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_02,
  *     LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
@@ -4581,12 +4617,12 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_01}: If
  *   @p jet_user_to_kernel_typed() returns NULL for @p section, for @p wq or for
  *   @p size, @p jet_msection_wq_size() shall call @p pok_thread_emit_os_error()
- *   once with the current thread and return @p{POK_ERRNO_EFAULT}.
+ *   once with the current thread and return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_02}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_02}: If these addresses are
  *   accessible and @p owner of the section is not the index of the current
  *   thread, @p jet_msection_wq_size() shall call @p pok_thread_emit_os_error()
- *   once with the current thread and return @p{POK_ERRNO_EINVAL}.
+ *   once with the current thread and return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}: If these checks pass,
  *   @p jet_msection_wq_size() shall call @p pok_preemption_local_disable()
@@ -4607,16 +4643,16 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  *   returns false for a thread of the queue, or its @p msection_entering is not
  *   the section, or @p msection_wq_del() returns false for it,
  *   @p jet_msection_wq_size() shall call @p pok_thread_emit_os_error() once
- *   with the current thread, stop the walk and return @p{POK_ERRNO_EINVAL}
+ *   with the current thread, stop the walk and return @p{EINVAL}
  *   without storing at @p size.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_07}: If the walk ends at the end of
  *   the queue, @p jet_msection_wq_size() shall store the number of the waiting
- *   threads at @p size and return @p{POK_ERRNO_OK}.
+ *   threads at @p size and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_01}
  *
  * @design
- * 1. Set @p ret to @p{POK_ERRNO_OK}.
+ * 1. Set @p ret to @p{EOK}.
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_07}
  * 2. Set @p count to @p 0. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05}
  * 3. Set @p section_kernel to @p{jet_user_to_kernel_typed(section)}.
@@ -4638,12 +4674,12 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  * 8. If @p section_kernel is NULL, @p wq_kernel is NULL or @p size_kernel is
  *    NULL: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_01}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EFAULT}.
+ *    2. Return @p{EFAULT}.
  * 9. If @p{section_kernel->owner} is not equal to
  *    @p{(thread_current - part->threads)}:
  *    @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_02}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
- *    2. Return @p{POK_ERRNO_EINVAL}.
+ *    2. Return @p{EINVAL}.
  * 10. Call @p pok_preemption_local_disable().
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}
  * 11. Set @p thread_id to @p{wq_kernel->first}.
@@ -4651,7 +4687,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
  * 12. While @p thread_id is not equal to @p{JET_THREAD_ID_NONE} and @p ret is
- *     equal to @p{POK_ERRNO_OK}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04},
+ *     equal to @p{EOK}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
  *     1. If @p{thread_id_is_used(thread_id)} is false or
@@ -4659,7 +4695,7 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  *        @p{section_kernel}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
  *        1. Call @p pok_thread_emit_os_error() with the argument
  *           @p thread_current.
- *        2. Set @p ret to @p{POK_ERRNO_EINVAL}.
+ *        2. Set @p ret to @p{EINVAL}.
  *     2. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04},
  *        @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05}
  *        1. Set @p t to the address of @p{part->threads[thread_id]}.
@@ -4672,12 +4708,12 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  *              @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
  *              1. Call @p pok_thread_emit_os_error() with the argument
  *                 @p thread_current.
- *              2. Set @p ret to @p{POK_ERRNO_EINVAL}.
+ *              2. Set @p ret to @p{EINVAL}.
  *        5. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05}
  *           1. Increment @p count.
  * 13. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}
- * 14. If @p ret is equal to @p{POK_ERRNO_OK}:
+ * 14. If @p ret is equal to @p{EOK}:
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_07}
  *     1. Set @p{*size_kernel} to @p count.
@@ -4692,11 +4728,11 @@ pok_ret_e jet_msection_wq_notify(msection_t* JET_USER section,
  * - msection_wq_del()
  * - pok_preemption_local_enable()
  */
-pok_ret_e jet_msection_wq_size(msection_t* JET_USER section,
+int32_t jet_msection_wq_size(msection_t* JET_USER section,
    msection_wq_t* JET_USER wq,
    size_t* JET_USER size)
 {
-    pok_ret_e ret = POK_ERRNO_OK;
+    int32_t ret = EOK;
     size_t count = 0;
 
     msection_t* JET_KUSER section_kernel =
@@ -4711,13 +4747,13 @@ pok_ret_e jet_msection_wq_size(msection_t* JET_USER section,
        || (size_kernel == NULL))
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     if(section_kernel->owner != (thread_current - part->threads))
     {
         pok_thread_emit_os_error(thread_current);
-        return POK_ERRNO_EINVAL;
+        return EINVAL;
     }
 
     pok_preemption_local_disable();
@@ -4725,14 +4761,14 @@ pok_ret_e jet_msection_wq_size(msection_t* JET_USER section,
     pok_thread_id_t thread_id = wq_kernel->first;
 
     /* TODO: Assert that linkage is correct, so there is no loops in it. */
-    while((thread_id != JET_THREAD_ID_NONE) && (ret == POK_ERRNO_OK))
+    while((thread_id != JET_THREAD_ID_NONE) && (ret == EOK))
     {
         // The queue is in shared memory, written by the user.
         if(!thread_id_is_used(thread_id)
            || (part->threads[thread_id].msection_entering != section_kernel))
         {
             pok_thread_emit_os_error(thread_current);
-            ret = POK_ERRNO_EINVAL;
+            ret = EINVAL;
         }
         else
         {
@@ -4747,7 +4783,7 @@ pok_ret_e jet_msection_wq_size(msection_t* JET_USER section,
                 if(!msection_wq_del(wq_kernel, tshd_t))
                 {
                     pok_thread_emit_os_error(thread_current);
-                    ret = POK_ERRNO_EINVAL;
+                    ret = EINVAL;
                 }
             }
             else
@@ -4759,7 +4795,7 @@ pok_ret_e jet_msection_wq_size(msection_t* JET_USER section,
 
     pok_preemption_local_enable();
 
-    if(ret == POK_ERRNO_OK) {
+    if(ret == EOK) {
         *size_kernel = count;
     }
 

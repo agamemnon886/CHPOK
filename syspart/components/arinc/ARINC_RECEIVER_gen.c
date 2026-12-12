@@ -93,7 +93,7 @@
  * @calls
  * - arinc_receive_message()
  */
-    static ret_e wrapper_arinc_receive_message(
+    static int32_t wrapper_arinc_receive_message(
         self_t *arg0, const char * arg1, size_t arg2)
     {
         return arinc_receive_message((ARINC_RECEIVER*) arg0, arg1, arg2);

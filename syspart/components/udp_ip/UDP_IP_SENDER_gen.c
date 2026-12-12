@@ -95,7 +95,7 @@
  * @calls
  * - udp_ip_send()
  */
-    static ret_e wrapper_udp_ip_send(
+    static int32_t wrapper_udp_ip_send(
         self_t *arg0, char * arg1, size_t arg2, size_t arg3)
     {
         return udp_ip_send((UDP_IP_SENDER*) arg0, arg1, arg2, arg3);
@@ -132,7 +132,7 @@
  * @calls
  * - udp_ip_flush()
  */
-    static ret_e wrapper_udp_ip_flush(
+    static int32_t wrapper_udp_ip_flush(
         self_t *arg0)
     {
         return udp_ip_flush((UDP_IP_SENDER*) arg0);
@@ -187,7 +187,7 @@
  * - printf()
  * - `self->out.portB.ops->mac_send()` (indirect)
  */
-      ret_e UDP_IP_SENDER_call_portB_mac_send(UDP_IP_SENDER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5)
+      int32_t UDP_IP_SENDER_call_portB_mac_send(UDP_IP_SENDER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "
@@ -233,7 +233,7 @@
  * - printf()
  * - `self->out.portB.ops->flush()` (indirect)
  */
-      ret_e UDP_IP_SENDER_call_portB_flush(UDP_IP_SENDER *self)
+      int32_t UDP_IP_SENDER_call_portB_flush(UDP_IP_SENDER *self)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "

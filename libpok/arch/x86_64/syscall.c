@@ -32,8 +32,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: pok_syscall_args_t and the
  * declaration of lja_do_syscall() come from <asp/syscall.h> (it was
  * <arch/syscall.h>, which is merged into it).
- * The modifications are distributed under the POK licence
- * (BSD-2-Clause, see POK-LICENSE).
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. The
+ * modifications are distributed under the POK licence (BSD-2-Clause, see
+ * POK-LICENSE).
  */
 
 /**
@@ -75,7 +78,7 @@
  * @design
  * 1. Set @p ret to @p{(uint64_t)syscall_id}.
  * 2. Execute the assembly code @p{int $0x80}.
- * 3. Return @p{(pok_ret_e)ret}.
+ * 3. Return @p{(int32_t)ret}.
  *
  * @calls
  * None.
@@ -84,7 +87,7 @@
  * MISRA C:2025 Dir 1.2 and Dir 4.3 deviation: the system call instruction
  * is GNU inline assembly, isolated in this function.
  */
-pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
+int32_t lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
 {
    uint64_t ret = (uint64_t)syscall_id;
 
@@ -93,5 +96,5 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
                   : "+a" (ret)
                   : "b" (args)
                   : "memory");
-   return (pok_ret_e)ret;
+   return (int32_t)ret;
 }

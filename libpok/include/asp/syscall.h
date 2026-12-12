@@ -38,6 +38,10 @@
  * POK team notice comes with them); the declarations of lja_syscall0() to
  * lja_syscall5() as functions, for an architecture without the macros, are
  * removed with LIBJET_ARCH_DECLARE_SYSCALL.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef LIBJET_ASP_SYSCALL_H
@@ -75,7 +79,7 @@ typedef struct
  * libpok/arch/<arch>/syscall.c); the others are macros.
  */
 /** @prototypes */
-pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
+int32_t lja_do_syscall (pok_syscall_id_e syscall_id,
     pok_syscall_args_t* args);
 /** @endprototypes */
 
@@ -85,7 +89,7 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
  * @description
  * Makes the system call @p sid with 0 arguments: calls lja_do_syscall() with a
  * pok_syscall_args_t made of them (the unused ones 0). Evaluates to the result
- * of the call (pok_ret_e).
+ * of the call, EOK or an error number (int32_t).
  *
  * @params_macro
  * @row{sid, @d{The system call (pok_syscall_id_e).}}
@@ -101,7 +105,7 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
  * @description
  * Makes the system call @p sid with 1 argument: calls lja_do_syscall() with a
  * pok_syscall_args_t made of them (the unused ones 0). Evaluates to the result
- * of the call (pok_ret_e).
+ * of the call, EOK or an error number (int32_t).
  *
  * @params_macro
  * @row{sid, @d{The system call (pok_syscall_id_e).}}
@@ -118,7 +122,7 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
  * @description
  * Makes the system call @p sid with 2 arguments: calls lja_do_syscall() with a
  * pok_syscall_args_t made of them (the unused ones 0). Evaluates to the result
- * of the call (pok_ret_e).
+ * of the call, EOK or an error number (int32_t).
  *
  * @params_macro
  * @row{sid, @d{The system call (pok_syscall_id_e).}}
@@ -136,7 +140,7 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
  * @description
  * Makes the system call @p sid with 3 arguments: calls lja_do_syscall() with a
  * pok_syscall_args_t made of them (the unused ones 0). Evaluates to the result
- * of the call (pok_ret_e).
+ * of the call, EOK or an error number (int32_t).
  *
  * @params_macro
  * @row{sid, @d{The system call (pok_syscall_id_e).}}
@@ -155,7 +159,7 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
  * @description
  * Makes the system call @p sid with 4 arguments: calls lja_do_syscall() with a
  * pok_syscall_args_t made of them (the unused ones 0). Evaluates to the result
- * of the call (pok_ret_e).
+ * of the call, EOK or an error number (int32_t).
  *
  * @params_macro
  * @row{sid, @d{The system call (pok_syscall_id_e).}}
@@ -175,7 +179,7 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id,
  * @description
  * Makes the system call @p sid with 5 arguments: calls lja_do_syscall() with a
  * pok_syscall_args_t made of them (the unused ones 0). Evaluates to the result
- * of the call (pok_ret_e).
+ * of the call, EOK or an error number (int32_t).
  *
  * @params_macro
  * @row{sid, @d{The system call (pok_syscall_id_e).}}

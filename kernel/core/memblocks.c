@@ -43,6 +43,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /**
@@ -72,8 +76,8 @@
  *   the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_EFAULT if name or status isn't a partition
- *         address; POK_ERRNO_EINVAL if there is no such block; POK_ERRNO_EPERM
+ * @return EOK; EFAULT if name or status isn't a partition
+ *         address; ENOENT if there is no such block; EPERM
  *         if the partition has no access to it.
  *
  * @globals
@@ -97,20 +101,20 @@
  * - @hlrid{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_01}:
  *   @p pok_memory_block_get_status() shall give the current partition the
  *   address, the size and the access (read-only or read-write) that it has to
- *   the memory block named in the request, and return @p{POK_ERRNO_OK}.
+ *   the memory block named in the request, and return @p{EOK}.
  *   @traced_from{SRQ_JET_MEM_005}
  *   @traces_to{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_06,
  *     LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_07}
  * - @hlrid{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_02}:
  *   @p pok_memory_block_get_status() shall refuse a name that no memory block
- *   has with @p{POK_ERRNO_EINVAL}, and a block to which the partition has no
- *   access with @p{POK_ERRNO_EPERM}.
+ *   has with @p{ENOENT}, and a block to which the partition has no
+ *   access with @p{EPERM}.
  *   @traced_from{SRQ_JET_MEM_005}
  *   @traces_to{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_04,
  *     LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_05}
  * - @hlrid{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_03}:
  *   @p pok_memory_block_get_status() shall refuse a name or a status address
- *   that the partition may not access with @p{POK_ERRNO_EFAULT}.
+ *   that the partition may not access with @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_01,
  *     LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_02,
@@ -125,12 +129,12 @@
  * - @llrid{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_01}: If
  *   @p jet_user_to_kernel_ro() returns NULL for @p name and
  *   @p{MAX_NAME_LENGTH}, @p pok_memory_block_get_status() shall return
- *   @p{POK_ERRNO_EFAULT} without converting @p status.
+ *   @p{EFAULT} without converting @p status.
  *   @traced_from{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_03}
  * - @llrid{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_02}: If
  *   @p jet_user_to_kernel_ro() returns an address for @p name and
  *   @p jet_user_to_kernel_typed() returns NULL for @p status,
- *   @p pok_memory_block_get_status() shall return @p{POK_ERRNO_EFAULT} and
+ *   @p pok_memory_block_get_status() shall return @p{EFAULT} and
  *   write no status.
  *   @traced_from{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_03}
  * - @llrid{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_03}: If both conversions
@@ -141,7 +145,7 @@
  * - @llrid{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_04}: If
  *   @p pok_compare_names() returns a value other than 0 for @p name of each of
  *   the @p jet_memory_blocks_n elements of @p jet_memory_blocks and the buffer,
- *   @p pok_memory_block_get_status() shall return @p{POK_ERRNO_EINVAL} and
+ *   @p pok_memory_block_get_status() shall return @p{ENOENT} and
  *   write no status.
  *   @traced_from{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_02,
  *     HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_04}
@@ -149,19 +153,19 @@
  *   first block for which @p pok_compare_names() returns 0, for the space of
  *   @p current_partition (@p{pid_to_rights[space_id]}), is
  *   @p{MB_CONFIG_NO_ACCESS}, @p pok_memory_block_get_status() shall return
- *   @p{POK_ERRNO_EPERM} and write no status.
+ *   @p{EPERM} and write no status.
  *   @traced_from{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_02}
  * - @llrid{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_06}: If that right is
  *   @p{MB_CONFIG_READ_WRITE}, @p pok_memory_block_get_status() shall set, in
  *   the status, @p addr to @p virt_addr of the block, @p size to its @p size
  *   and @p mode to @p{JET_MEMORY_BLOCK_READ_WRITE}, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_01}
  * - @llrid{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_07}: If that right is
  *   neither @p{MB_CONFIG_NO_ACCESS} nor @p{MB_CONFIG_READ_WRITE},
  *   @p pok_memory_block_get_status() shall set, in the status, @p addr to
  *   @p virt_addr of the block, @p size to its @p size and @p mode to
- *   @p{JET_MEMORY_BLOCK_READ}, and return @p{POK_ERRNO_OK}.
+ *   @p{JET_MEMORY_BLOCK_READ}, and return @p{EOK}.
  *   @traced_from{HLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_01}
  *
  * @design
@@ -174,12 +178,12 @@
  *    @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_01}
  * 3. If @p k_name is NULL:
  *    @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 4. Set @p k_status to @p{jet_user_to_kernel_typed(status)}.
  *    @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_02}
  * 5. If @p k_status is NULL:
  *    @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_02}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 6. Call @p memcpy() with the arguments @p kernel_name, @p k_name and
  *    @p{MAX_NAME_LENGTH}.
  *    @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_03}
@@ -194,11 +198,11 @@
  *       1. Leave the loop.
  * 8. If @p i is equal to @p{jet_memory_blocks_n}:
  *    @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_04}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{ENOENT}.
  * 9. If @p{jet_memory_blocks[i].pid_to_rights[current_pid]} is equal to
  *    @p{MB_CONFIG_NO_ACCESS}:
  *    @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_05}
- *    1. Return @p{POK_ERRNO_EPERM}.
+ *    1. Return @p{EPERM}.
  * 10. Set @p{k_status->addr} to @p{jet_memory_blocks[i].virt_addr}.
  *     @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_06},
  *     @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_07}
@@ -211,7 +215,7 @@
  *     1. Set @p{k_status->mode} to @p{JET_MEMORY_BLOCK_READ_WRITE}.
  * 13. Otherwise: @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_07}
  *     1. Set @p{k_status->mode} to @p{JET_MEMORY_BLOCK_READ}.
- * 14. Return @p{POK_ERRNO_OK}.
+ * 14. Return @p{EOK}.
  *     @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_06},
  *     @llrref{LLRQ_MEMBLOCKS_POK_MEMORY_BLOCK_GET_STATUS_07}
  *
@@ -226,7 +230,7 @@
  * helpers return the kernel address of user memory as a pointer to void,
  * which is converted to the type of the object the user passed.
  */
-pok_ret_e pok_memory_block_get_status(
+int32_t pok_memory_block_get_status(
         const char* JET_USER name,
         jet_memory_block_status_t* JET_USER status)
 {
@@ -236,13 +240,13 @@ pok_ret_e pok_memory_block_get_status(
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
     if (k_name == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     jet_memory_block_status_t* JET_KUSER k_status =
         jet_user_to_kernel_typed(status);
     if (k_status == NULL) {
-        return POK_ERRNO_EFAULT;
+        return EFAULT;
     }
 
     // Compare a private copy: the partition may change its buffer meanwhile.
@@ -254,12 +258,12 @@ pok_ret_e pok_memory_block_get_status(
         }
     }
     if (i == jet_memory_blocks_n) {
-        return POK_ERRNO_EINVAL;
+        return ENOENT;
     }
 
     if (jet_memory_blocks[i].pid_to_rights[current_pid]
         == MB_CONFIG_NO_ACCESS) {
-        return POK_ERRNO_EPERM;
+        return EPERM;
     }
 
     k_status->addr = jet_memory_blocks[i].virt_addr;
@@ -270,6 +274,6 @@ pok_ret_e pok_memory_block_get_status(
     } else {
         k_status->mode = JET_MEMORY_BLOCK_READ;
     }
-    return POK_ERRNO_OK;
+    return EOK;
 }
 

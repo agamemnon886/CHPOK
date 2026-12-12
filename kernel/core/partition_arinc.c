@@ -83,6 +83,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /**
@@ -1804,8 +1808,8 @@ static void partition_set_mode_normal(void)
  * @row{mode, const pok_partition_mode_e, [in] The new mode.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE for INIT_WARM after INIT_COLD;
- *         POK_ERRNO_UNAVAILABLE for NORMAL in NORMAL mode; POK_ERRNO_EINVAL for
+ * @return EOK; EPERM for INIT_WARM after INIT_COLD;
+ *         EALREADY for NORMAL in NORMAL mode; EINVAL for
  *         a bad mode.
  *
  * @globals
@@ -1829,7 +1833,7 @@ static void partition_set_mode_normal(void)
  * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}: When the
  *   change of mode returns, @p partition_set_mode_internal() shall store the
  *   new mode in the area that the kernel shares with the partition and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_MEM_009}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
  * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_03}: If @p mode is
@@ -1846,19 +1850,19 @@ static void partition_set_mode_normal(void)
  * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}: If @p mode is
  *   @p{POK_PARTITION_MODE_INIT_WARM} and the current partition is in
  *   @p{COLD_START} mode, @p partition_set_mode_internal() shall return
- *   @p{POK_ERRNO_PARTITION_MODE} without changing the mode.
+ *   @p{EPERM} without changing the mode.
  *   @traced_from{SRQ_JET_PART_016}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
  * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}: If @p mode is
  *   @p{POK_PARTITION_MODE_NORMAL} and the current partition is in @p{NORMAL}
  *   mode, @p partition_set_mode_internal() shall return
- *   @p{POK_ERRNO_UNAVAILABLE} without changing the mode.
+ *   @p{EALREADY} without changing the mode.
  *   @traced_from{SRQ_JET_PART_016}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
  * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}: If @p mode is
  *   none of @p{POK_PARTITION_MODE_INIT_COLD}, @p{POK_PARTITION_MODE_INIT_WARM},
  *   @p{POK_PARTITION_MODE_IDLE} and @p{POK_PARTITION_MODE_NORMAL},
- *   @p partition_set_mode_internal() shall return @p{POK_ERRNO_EINVAL} without
+ *   @p partition_set_mode_internal() shall return @p{EINVAL} without
  *   changing the mode.
  *   @traced_from{SRQ_JET_PART_016}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
@@ -1867,7 +1871,7 @@ static void partition_set_mode_normal(void)
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}: If @p mode is
  *   @p{POK_PARTITION_MODE_INIT_WARM} and @p mode of the partition is
  *   @p{POK_PARTITION_MODE_INIT_COLD}, @p partition_set_mode_internal() shall
- *   return @p{POK_ERRNO_PARTITION_MODE}.
+ *   return @p{EPERM}.
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}: If @p mode is
  *   @p{POK_PARTITION_MODE_INIT_COLD}, or is @p{POK_PARTITION_MODE_INIT_WARM}
@@ -1883,7 +1887,7 @@ static void partition_set_mode_normal(void)
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}: If @p mode is
  *   @p{POK_PARTITION_MODE_NORMAL} and @p mode of the partition is
  *   @p{POK_PARTITION_MODE_NORMAL}, @p partition_set_mode_internal() shall
- *   return @p{POK_ERRNO_UNAVAILABLE}.
+ *   return @p{EALREADY}.
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}: If @p mode is
  *   @p{POK_PARTITION_MODE_NORMAL} and @p mode of the partition is not
@@ -1893,13 +1897,13 @@ static void partition_set_mode_normal(void)
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}: If @p mode is
  *   none of @p{POK_PARTITION_MODE_INIT_WARM}, @p{POK_PARTITION_MODE_INIT_COLD},
  *   @p{POK_PARTITION_MODE_IDLE} and @p{POK_PARTITION_MODE_NORMAL},
- *   @p partition_set_mode_internal() shall return @p{POK_ERRNO_EINVAL}.
+ *   @p partition_set_mode_internal() shall return @p{EINVAL}.
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}: When
  *   @p pok_partition_arinc_reset(), @p pok_partition_arinc_idle() or
  *   @p partition_set_mode_normal() returns, @p partition_set_mode_internal()
  *   shall set @p partition_mode of the shared data to @p mode of the partition
- *   and return @p{POK_ERRNO_OK}.
+ *   and return @p{EOK}.
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
  *
  * @design
@@ -1919,7 +1923,7 @@ static void partition_set_mode_normal(void)
  *       1. If @p mode is equal to @p{POK_PARTITION_MODE_INIT_WARM} and
  *          @p{part->mode} is equal to @p{POK_PARTITION_MODE_INIT_COLD}:
  *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_01}
- *          1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ *          1. Return @p{EPERM}.
  *       2. Set @p{part->base_part.start_condition} to
  *          @p{POK_START_CONDITION_PARTITION_RESTART}.
  *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02}
@@ -1935,16 +1939,16 @@ static void partition_set_mode_normal(void)
  *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
  *       1. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
  *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_04}
- *          1. Return @p{POK_ERRNO_UNAVAILABLE}.
+ *          1. Return @p{EALREADY}.
  *       2. Call @p partition_set_mode_normal().
  *          @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_05}
  *       3. Leave the switch.
  *    4. Otherwise (default):
  *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_06}
- *       1. Return @p{POK_ERRNO_EINVAL}.
+ *       1. Return @p{EINVAL}.
  * 3. Set @p{part->kshd->partition_mode} to @p{part->mode}.
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
- * 4. Return @p{POK_ERRNO_OK}.
+ * 4. Return @p{EOK}.
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_07}
  *
  * @calls
@@ -1952,7 +1956,7 @@ static void partition_set_mode_normal(void)
  * - pok_partition_arinc_idle()
  * - partition_set_mode_normal()
  */
-static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
+static int32_t partition_set_mode_internal (const pok_partition_mode_e mode)
 {
 	pok_partition_arinc_t* part = current_partition_arinc;
 
@@ -1963,7 +1967,7 @@ static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
 		// A warm start isn't allowed during a cold start.
 		if((mode == POK_PARTITION_MODE_INIT_WARM)
 			&& (part->mode == POK_PARTITION_MODE_INIT_COLD)) {
-			return POK_ERRNO_PARTITION_MODE;
+			return EPERM;
 		}
 		part->base_part.start_condition = POK_START_CONDITION_PARTITION_RESTART;
 		pok_partition_arinc_reset(mode); // Never return.
@@ -1973,18 +1977,18 @@ static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
 	break;
 	case POK_PARTITION_MODE_NORMAL:
 		if(part->mode == POK_PARTITION_MODE_NORMAL) {
-			return POK_ERRNO_UNAVAILABLE; //TODO: revise error code
+			return EALREADY;
 		}
 		partition_set_mode_normal();
 	break;
 	default:
-		return POK_ERRNO_EINVAL;
+		return EINVAL;
 	}
 
 	// Update kernel shared data
 	part->kshd->partition_mode = part->mode;
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 
 /**
@@ -2005,7 +2009,7 @@ static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
  *
  * @locals
  * @table
- * @row{res, pok_ret_e, The result}
+ * @row{res, int32_t, The result}
  * @endtable
  *
  * @hlr
@@ -2041,9 +2045,9 @@ static pok_ret_e partition_set_mode_internal (const pok_partition_mode_e mode)
  * - partition_set_mode_internal()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode)
+int32_t pok_partition_set_mode_current (const pok_partition_mode_e mode)
 {
-	pok_ret_e res;
+	int32_t res;
 
 	pok_preemption_local_disable();
 	res = partition_set_mode_internal(mode);
@@ -2065,7 +2069,7 @@ pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode)
  *   the status.}
  * @endtable
  *
- * @return POK_ERRNO_OK, or POK_ERRNO_EFAULT for a bad address.
+ * @return EOK, or EFAULT for a bad address.
  *
  * @globals
  * @table
@@ -2082,24 +2086,24 @@ pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode)
  *   partition may write the status at @p status,
  *   @p pok_current_partition_get_status() shall store there the identifier,
  *   period, duration, mode and lock level of the current partition and the
- *   reason of its last start, and return @p{POK_ERRNO_OK}.
+ *   reason of its last start, and return @p{EOK}.
  *   @traced_from{SRQ_JET_PART_008, SRQ_JET_CFG_005}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}: If the
  *   partition may not write the status at @p status,
- *   @p pok_current_partition_get_status() shall return @p{POK_ERRNO_EFAULT}.
+ *   @p pok_current_partition_get_status() shall return @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
  *
  * @llr
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}:
  *   @p pok_current_partition_get_status() shall convert @p status to a kernel
- *   address and return @p{POK_ERRNO_EFAULT} if it is NULL.
+ *   address and return @p{EFAULT} if it is NULL.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}:
  *   @p pok_current_partition_get_status() shall store the ID, period, duration,
  *   mode, lock level and start condition of the current partition in the status
- *   and return @p{POK_ERRNO_OK}.
+ *   and return @p{EOK}.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
  *
  * @design
@@ -2107,7 +2111,7 @@ pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode)
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
  * 2. If @p k_status is NULL:
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Set @p{k_status->id} to @p{current_partition->partition_id}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
  * 4. Set @p{k_status->period} to @p{current_partition->period}.
@@ -2121,19 +2125,19 @@ pok_ret_e pok_partition_set_mode_current (const pok_partition_mode_e mode)
  * 8. Set @p{k_status->start_condition} to
  *    @p{current_partition->start_condition}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
- * 9. Return @p{POK_ERRNO_OK}.
+ * 9. Return @p{EOK}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_GET_STATUS_02}
  *
  * @calls
  * - jet_user_to_kernel()
  */
-pok_ret_e pok_current_partition_get_status(
+int32_t pok_current_partition_get_status(
     pok_partition_status_t * JET_USER status)
 {
     pok_partition_status_t* JET_KUSER k_status =
 		jet_user_to_kernel_typed(status);
     if(k_status == NULL) {
-    	return POK_ERRNO_EFAULT;
+    	return EFAULT;
     }
 
     k_status->id = current_partition->partition_id;
@@ -2143,7 +2147,7 @@ pok_ret_e pok_current_partition_get_status(
     k_status->lock_level = current_partition_arinc->lock_level;
     k_status->start_condition = current_partition->start_condition;
 
-    return POK_ERRNO_OK;
+    return EOK;
 }
 
 /**
@@ -2220,8 +2224,8 @@ static pok_bool_t is_lock_level_blocked(void)
  *   level.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE if the lock level can't
- *         change; POK_ERRNO_EINVAL at the maximum; POK_ERRNO_EFAULT for a bad
+ * @return EOK; EPERM if the lock level can't
+ *         change; EAGAIN at the maximum; EFAULT for a bad
  *         address.
  *
  * @globals
@@ -2241,26 +2245,26 @@ static pok_bool_t is_lock_level_blocked(void)
  *   error handler, the lock level is below 16 and the partition may write the
  *   result at @p lock_level, @p pok_current_partition_inc_lock_level() shall
  *   raise the lock level by one, the current process holding the lock, store
- *   the new level there and return @p{POK_ERRNO_OK}.
+ *   the new level there and return @p{EOK}.
  *   @traced_from{SRQ_JET_PART_009, SRQ_JET_PART_017}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}: If
  *   the current partition is not in @p{NORMAL} mode or its current process is
  *   the error handler, @p pok_current_partition_inc_lock_level() shall return
- *   @p{POK_ERRNO_PARTITION_MODE} without changing the lock level.
+ *   @p{EPERM} without changing the lock level.
  *   @traced_from{SRQ_JET_PART_019}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}: If
  *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler, the lock level is below 16 and the partition may not write
  *   the result at @p lock_level, @p pok_current_partition_inc_lock_level()
- *   shall return @p{POK_ERRNO_EFAULT} without changing the lock level.
+ *   shall return @p{EFAULT} without changing the lock level.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}: If
  *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler and the lock level is 16,
- *   @p pok_current_partition_inc_lock_level() shall return @p{POK_ERRNO_EINVAL}
+ *   @p pok_current_partition_inc_lock_level() shall return @p{EAGAIN}
  *   without changing the lock level.
  *   @traced_from{SRQ_JET_PART_009}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
@@ -2269,17 +2273,17 @@ static pok_bool_t is_lock_level_blocked(void)
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}: If
  *   @p is_lock_level_blocked() returns true,
  *   @p pok_current_partition_inc_lock_level() shall return
- *   @p{POK_ERRNO_PARTITION_MODE}.
+ *   @p{EPERM}.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}: If
  *   @p is_lock_level_blocked() returns false and @p lock_level of the partition
  *   is @p{MAX_LOCK_LEVEL}, @p pok_current_partition_inc_lock_level() shall
- *   return @p{POK_ERRNO_EINVAL}.
+ *   return @p{EAGAIN}.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}: If
  *   these checks pass and @p jet_user_to_kernel_typed() returns NULL for
  *   @p lock_level, @p pok_current_partition_inc_lock_level() shall return
- *   @p{POK_ERRNO_EFAULT} without changing the level.
+ *   @p{EFAULT} without changing the level.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}: If
  *   these checks pass and the conversion gives an address,
@@ -2287,7 +2291,7 @@ static pok_bool_t is_lock_level_blocked(void)
  *   @p pok_preemption_local_disable(), increment @p lock_level of the
  *   partition, set @p thread_locked to @p thread_current, call
  *   @p pok_preemption_local_enable(), store the new level at that address and
- *   return @p{POK_ERRNO_OK}.
+ *   return @p{EOK}.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
  *
  * @design
@@ -2295,15 +2299,15 @@ static pok_bool_t is_lock_level_blocked(void)
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
  * 2. If @p is_lock_level_blocked() is true:
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_01}
- *    1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ *    1. Return @p{EPERM}.
  * 3. If @p{part->lock_level} is equal to @p{MAX_LOCK_LEVEL}:
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_02}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EAGAIN}.
  * 4. Set @p k_lock_level to @p{jet_user_to_kernel_typed(lock_level)}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
  * 5. If @p k_lock_level is NULL:
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_03}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 6. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
  * 7. Increment @p{part->lock_level}.
@@ -2314,7 +2318,7 @@ static pok_bool_t is_lock_level_blocked(void)
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
  * 10. Set @p{*k_lock_level} to @p{current_partition_arinc->lock_level}.
  *     @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
- * 11. Return @p{POK_ERRNO_OK}.
+ * 11. Return @p{EOK}.
  *     @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_INC_LOCK_LEVEL_04}
  *
  * @calls
@@ -2323,20 +2327,20 @@ static pok_bool_t is_lock_level_blocked(void)
  * - pok_preemption_local_disable()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
+int32_t pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
 
     if(is_lock_level_blocked()) {
-		return POK_ERRNO_PARTITION_MODE;
+		return EPERM;
     }
     if(part->lock_level == MAX_LOCK_LEVEL) {
-		return POK_ERRNO_EINVAL;
+		return EAGAIN;
     }
 
 	uint32_t* JET_KUSER k_lock_level = jet_user_to_kernel_typed(lock_level);
 	if(k_lock_level == NULL) {
-		return POK_ERRNO_EFAULT;
+		return EFAULT;
 	}
 
     pok_preemption_local_disable();
@@ -2347,7 +2351,7 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
 
 	*k_lock_level = current_partition_arinc->lock_level;
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 
 /**
@@ -2364,8 +2368,8 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  *   level.}
  * @endtable
  *
- * @return POK_ERRNO_OK; POK_ERRNO_PARTITION_MODE if the lock level can't
- *         change; POK_ERRNO_EINVAL at 0; POK_ERRNO_EFAULT for a bad address.
+ * @return EOK; EPERM if the lock level can't
+ *         change; EPERM at 0; EFAULT for a bad address.
  *
  * @globals
  * @table
@@ -2383,7 +2387,7 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  *   error handler, the lock level is above 0 and the partition may write the
  *   result at @p lock_level, @p pok_current_partition_dec_lock_level() shall
  *   lower the lock level by one, store the new level there and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_PART_009}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}:
@@ -2395,20 +2399,20 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}: If
  *   the current partition is not in @p{NORMAL} mode or its current process is
  *   the error handler, @p pok_current_partition_dec_lock_level() shall return
- *   @p{POK_ERRNO_PARTITION_MODE} without changing the lock level.
+ *   @p{EPERM} without changing the lock level.
  *   @traced_from{SRQ_JET_PART_019}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}: If
  *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler, the lock level is above 0 and the partition may not write
  *   the result at @p lock_level, @p pok_current_partition_dec_lock_level()
- *   shall return @p{POK_ERRNO_EFAULT} without changing the lock level.
+ *   shall return @p{EFAULT} without changing the lock level.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
  * - @hlrid{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}: If
  *   the current partition is in @p{NORMAL} mode, its current process is not the
  *   error handler and the lock level is 0,
- *   @p pok_current_partition_dec_lock_level() shall return @p{POK_ERRNO_EINVAL}
+ *   @p pok_current_partition_dec_lock_level() shall return @p{EPERM}
  *   without changing the lock level.
  *   @traced_from{SRQ_JET_PART_009}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
@@ -2417,24 +2421,24 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}: If
  *   @p is_lock_level_blocked() returns true,
  *   @p pok_current_partition_dec_lock_level() shall return
- *   @p{POK_ERRNO_PARTITION_MODE}.
+ *   @p{EPERM}.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}: If
  *   @p is_lock_level_blocked() returns false and @p lock_level of the partition
  *   is 0, @p pok_current_partition_dec_lock_level() shall return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EPERM}.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}: If
  *   these checks pass and @p jet_user_to_kernel_typed() returns NULL for
  *   @p lock_level, @p pok_current_partition_dec_lock_level() shall return
- *   @p{POK_ERRNO_EFAULT} without changing the level.
+ *   @p{EFAULT} without changing the level.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}: If
  *   these checks pass and the conversion gives an address,
  *   @p pok_current_partition_dec_lock_level() shall call
  *   @p pok_preemption_local_disable(), decrement @p lock_level of the
  *   partition, call @p pok_preemption_local_enable(), store the new level at
- *   that address and return @p{POK_ERRNO_OK}.
+ *   that address and return @p{EOK}.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
  * - @llrid{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_05}: If
  *   the decremented level is 0 and @p{prev} of @p eligible_elem of the current
@@ -2451,15 +2455,15 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  * @design
  * 1. If @p is_lock_level_blocked() is true:
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_01}
- *    1. Return @p{POK_ERRNO_PARTITION_MODE}.
+ *    1. Return @p{EPERM}.
  * 2. If @p{current_partition_arinc->lock_level} is equal to @p{0U}:
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_02}
- *    1. Return @p{POK_ERRNO_EINVAL}.
+ *    1. Return @p{EPERM}.
  * 3. Set @p k_lock_level to @p{jet_user_to_kernel_typed(lock_level)}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
  * 4. If @p k_lock_level is NULL:
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_03}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 5. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
  * 6. If @p{--current_partition_arinc->lock_level} is equal to @p{0U}:
@@ -2476,7 +2480,7 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
  * 8. Set @p{*k_lock_level} to @p{current_partition_arinc->lock_level}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
- * 9. Return @p{POK_ERRNO_OK}.
+ * 9. Return @p{EOK}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_CURRENT_PARTITION_DEC_LOCK_LEVEL_04}
  *
  * @calls
@@ -2486,18 +2490,18 @@ pok_ret_e pok_current_partition_inc_lock_level(int32_t * JET_USER lock_level)
  * - pok_sched_local_invalidate()
  * - pok_preemption_local_enable()
  */
-pok_ret_e pok_current_partition_dec_lock_level(int32_t * JET_USER lock_level)
+int32_t pok_current_partition_dec_lock_level(int32_t * JET_USER lock_level)
 {
     if(is_lock_level_blocked()) {
-		return POK_ERRNO_PARTITION_MODE;
+		return EPERM;
     }
     if(current_partition_arinc->lock_level == 0U) {
-		return POK_ERRNO_EINVAL;
+		return EPERM;
     }
 
 	uint32_t* JET_KUSER k_lock_level = jet_user_to_kernel_typed(lock_level);
 	if(k_lock_level == NULL) {
-		return POK_ERRNO_EFAULT;
+		return EFAULT;
 	}
 
     pok_preemption_local_disable();
@@ -2513,7 +2517,7 @@ pok_ret_e pok_current_partition_dec_lock_level(int32_t * JET_USER lock_level)
 
 	*k_lock_level = current_partition_arinc->lock_level;
 
-	return POK_ERRNO_OK;
+	return EOK;
 }
 
 

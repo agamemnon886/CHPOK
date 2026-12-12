@@ -71,6 +71,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e.
  */
 
 /**
@@ -84,7 +90,7 @@
 
 #if defined (POK_NEEDS_CONSOLE) || defined (POK_NEEDS_DEBUG) || defined (POK_NEEDS_INSTRUMENTATION) || defined (POK_NEEDS_COVERAGE_INFOS)
 
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <cons.h>
 #include <core/uaccess.h>
 #include <asp/entries.h>
@@ -747,7 +753,7 @@ size_t jet_console_write_debug(const char* s, size_t length)
  * @row{length, size_t, [in] The number of bytes.}
  * @endtable
  *
- * @return POK_ERRNO_OK, or POK_ERRNO_EFAULT if the bytes aren't readable by the
+ * @return EOK, or EFAULT if the bytes aren't readable by the
  *         partition.
  *
  * @globals
@@ -761,30 +767,30 @@ size_t jet_console_write_debug(const char* s, size_t length)
  * @hlr
  * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}: @p jet_console_write_user()
  *   shall write the bytes that the current partition gives to the main console,
- *   as they are, and return @p{POK_ERRNO_OK}.
+ *   as they are, and return @p{EOK}.
  *   @traced_from{SRQ_JET_CONS_001, SRQ_JET_CONS_008}
  *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01,
  *     LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
  * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_USER_02}: @p jet_console_write_user()
  *   shall refuse bytes that the current partition may not read with
- *   @p{POK_ERRNO_EFAULT}, without writing anything.
+ *   @p{EFAULT}, without writing anything.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_MEM_017}
  *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
  *
  * @llr
  * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01}: If @p length is 0,
- *   @p jet_console_write_user() shall return @p{POK_ERRNO_OK} without calling
+ *   @p jet_console_write_user() shall return @p{EOK} without calling
  *   @p jet_user_to_kernel_ro().
  *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}
  * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}: If @p length is not 0 and
  *   @p jet_user_to_kernel_ro() returns NULL for @p s and @p length,
- *   @p jet_console_write_user() shall return @p{POK_ERRNO_EFAULT} without
+ *   @p jet_console_write_user() shall return @p{EFAULT} without
  *   writing.
  *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
  * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}: If @p length is not 0 and
  *   @p jet_user_to_kernel_ro() returns an address for @p s and @p length,
  *   @p jet_console_write_user() shall call @p jet_console_write() once with
- *   that address and @p length, and return @p{POK_ERRNO_OK}.
+ *   that address and @p length, and return @p{EOK}.
  *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_USER_01}
  *
  * @design
@@ -794,27 +800,27 @@ size_t jet_console_write_debug(const char* s, size_t length)
  *    1. Call @p jet_user_to_kernel_ro() with the arguments @p s and @p length,
  *       and store the result in @p k_s.
  *    2. If @p k_s is NULL: @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_02}
- *       1. Return @p{POK_ERRNO_EFAULT}.
+ *       1. Return @p{EFAULT}.
  *    3. Call @p jet_console_write() with the arguments @p k_s and @p length.
  *       @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
- * 2. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01},
+ * 2. Return @p{EOK}. @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_01},
  *    @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_USER_03}
  *
  * @calls
  * - jet_user_to_kernel_ro()
  * - jet_console_write()
  */
-pok_ret_e jet_console_write_user(const char* JET_USER s, size_t length)
+int32_t jet_console_write_user(const char* JET_USER s, size_t length)
 {
    if(length != 0U) {
       const char* JET_KUSER k_s = jet_user_to_kernel_ro(s, length);
       if(k_s == NULL) {
-         return POK_ERRNO_EFAULT;
+         return EFAULT;
       }
 
       (void) jet_console_write(k_s, length);
    }
-   return POK_ERRNO_OK;
+   return EOK;
 }
 
 

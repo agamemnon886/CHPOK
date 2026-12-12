@@ -93,7 +93,7 @@
  * @calls
  * - mac_receive()
  */
-    static ret_e wrapper_mac_receive(
+    static int32_t wrapper_mac_receive(
         self_t *arg0, const char * arg1, size_t arg2)
     {
         return mac_receive((MAC_RECEIVER*) arg0, arg1, arg2);
@@ -142,7 +142,7 @@
  * - printf()
  * - `self->out.port_UDP.ops->handle()` (indirect)
  */
-      ret_e MAC_RECEIVER_call_port_UDP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
+      int32_t MAC_RECEIVER_call_port_UDP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
       {
          if (self->out.port_UDP.ops == NULL) {
              (void) printf("WRONG CONFIG: out port port_UDP of component "
@@ -192,7 +192,7 @@
  * - printf()
  * - `self->out.port_ARP.ops->handle()` (indirect)
  */
-      ret_e MAC_RECEIVER_call_port_ARP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
+      int32_t MAC_RECEIVER_call_port_ARP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
       {
          if (self->out.port_ARP.ops == NULL) {
              (void) printf("WRONG CONFIG: out port port_ARP of component "

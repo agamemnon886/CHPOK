@@ -51,7 +51,7 @@
  * and arg3 the room before it for the headers (max_backstep). Returns EOK
  * or an error.
  */
-typedef ret_e (*preallocated_sender_send_fn_t)(
+typedef int32_t (*preallocated_sender_send_fn_t)(
     self_t * arg0,
     char * arg1,
     size_t arg2,
@@ -64,7 +64,7 @@ typedef ret_e (*preallocated_sender_send_fn_t)(
  * The function flush of the preallocated_sender interface.
  * Sends what the component (arg0) has queued. Returns EOK or an error.
  */
-typedef ret_e (*preallocated_sender_flush_fn_t)(
+typedef int32_t (*preallocated_sender_flush_fn_t)(
     self_t * arg0);
 
 /**

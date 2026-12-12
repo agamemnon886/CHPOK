@@ -36,6 +36,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef POK_KERNEL_PORT_H
@@ -102,7 +106,7 @@ typedef struct
 void pok_port_queuing_init(pok_port_queuing_t* port_queuing);
 
 
-pok_ret_e pok_port_queuing_create(
+int32_t pok_port_queuing_create(
     const char* JET_USER              name,
     pok_port_size_t                 message_size,
     pok_port_size_t                 max_nb_message,
@@ -111,35 +115,35 @@ pok_ret_e pok_port_queuing_create(
     pok_port_id_t* JET_USER           id);
 
 
-pok_ret_e pok_port_queuing_create_packed(
+int32_t pok_port_queuing_create_packed(
     const char* JET_USER              name,
     const pok_port_queuing_create_arg_t* JET_USER arg,
     pok_port_id_t* JET_USER           id);
     
 
-pok_ret_e pok_port_queuing_receive(
+int32_t pok_port_queuing_receive(
     pok_port_id_t               id, 
     const pok_time_t* JET_USER    timeout, 
     void* JET_USER                data, 
     pok_port_size_t* JET_USER     len);
 
 
-pok_ret_e pok_port_queuing_send(
+int32_t pok_port_queuing_send(
     pok_port_id_t               id, 
     const void* JET_USER          data,
     pok_port_size_t             len,
     const pok_time_t* JET_USER    timeout);
 
 
-pok_ret_e pok_port_queuing_status(
+int32_t pok_port_queuing_status(
     pok_port_id_t               id,
     pok_port_queuing_status_t* JET_USER status);
 
-pok_ret_e pok_port_queuing_id(
+int32_t pok_port_queuing_id(
     const char* JET_USER name,
     pok_port_id_t* JET_USER id);
 
-pok_ret_e pok_port_queuing_clear(pok_port_id_t id);
+int32_t pok_port_queuing_clear(pok_port_id_t id);
 
 /* 
  * Receive message from the port into specified process.
@@ -151,7 +155,7 @@ pok_ret_e pok_port_queuing_clear(pok_port_id_t id);
  * 
  * After call:
  * t->wait_len - length of stored message
- * t->wait_result - result of wait (POK_ERRNO_OK or POK_ERRNO_TOOMANY).
+ * t->wait_result - result of wait (EOK or EOVERFLOW).
  * 
  * Should be called with local preemption disabled.
  */
@@ -167,7 +171,7 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t);
  * t->wait_len - length of the message
  * 
  * After call:
- * t->wait_result - result of wait (POK_ERRNO_OK)
+ * t->wait_result - result of wait (EOK)
  * 
  * Should be called with local preemption disabled.
  */
@@ -228,7 +232,7 @@ typedef struct
 /** @prototypes */
 void pok_port_sampling_init(pok_port_sampling_t* port_sampling);
 
-pok_ret_e pok_port_sampling_create(
+int32_t pok_port_sampling_create(
     const char* JET_USER          name,
     pok_port_size_t             size,
     pok_port_direction_t        direction,
@@ -236,30 +240,30 @@ pok_ret_e pok_port_sampling_create(
     pok_port_id_t               *id
 );
 
-pok_ret_e pok_port_sampling_write(
+int32_t pok_port_sampling_write(
     pok_port_id_t           id,
     const void JET_USER       *data,
     pok_port_size_t         len
 );
 
-pok_ret_e pok_port_sampling_read(
+int32_t pok_port_sampling_read(
     pok_port_id_t           id,
     void JET_USER             *data,
     pok_port_size_t JET_USER  *len,
     pok_bool_t JET_USER       *valid
 );
 
-pok_ret_e pok_port_sampling_id(
+int32_t pok_port_sampling_id(
     const char JET_USER       *name,
     pok_port_id_t           *id
 );
 
-pok_ret_e pok_port_sampling_status (
+int32_t pok_port_sampling_status (
     pok_port_id_t                      id,
     pok_port_sampling_status_t JET_USER   *status
 );
 
-pok_ret_e pok_port_sampling_check(pok_port_id_t id);
+int32_t pok_port_sampling_check(pok_port_id_t id);
 
 /** @endprototypes */
 

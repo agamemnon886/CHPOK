@@ -41,6 +41,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e.
  */
 
 #ifndef JET_CONS_H
@@ -49,7 +55,7 @@
 #include <types.h>
 #include <asp/cons.h>
 #include <common.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <stdint.h>
 
 /* 
@@ -117,7 +123,7 @@ size_t jet_console_write_debug(const char* s, size_t length);
 
 
 /* Syscall for write into main console from user space. */
-pok_ret_e jet_console_write_user(const char* JET_USER s, size_t length);
+int32_t jet_console_write_user(const char* JET_USER s, size_t length);
 
 
 // Functions for backward compatibility. TODO: Remove them and their usage.

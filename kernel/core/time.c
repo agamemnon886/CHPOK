@@ -50,6 +50,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e.
  */
 
 /**
@@ -61,7 +67,7 @@
 #include <config.h>
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 
 #include <core/time.h>
 #include <core/uaccess.h>
@@ -124,8 +130,8 @@ void jet_on_tick(void)
  * @row{val, pok_time_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK, POK_ERRNO_EFAULT (val is not a partition address) or
- *         POK_ERRNO_EINVAL (another clock).
+ * @return EOK, EFAULT (val is not a partition address) or
+ *         EINVAL (another clock).
  *
  * @globals
  * None.
@@ -138,33 +144,33 @@ void jet_on_tick(void)
  * @hlr
  * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_01}: @p pok_clock_gettime() shall store
  *   the system time at the partition address @p val for the clock
- *   @p{CLOCK_REALTIME} and return @p{POK_ERRNO_OK}.
+ *   @p{CLOCK_REALTIME} and return @p{EOK}.
  *   @traced_from{SRQ_JET_TIME_002}
  *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_02}
  * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_02}: @p pok_clock_gettime() shall refuse
- *   any other clock with @p{POK_ERRNO_EINVAL}.
+ *   any other clock with @p{EINVAL}.
  *   @traced_from{SRQ_JET_TIME_007}
  *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_03}
  * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_03}: @p pok_clock_gettime() shall refuse
  *   an address @p val that the current partition may not write with
- *   @p{POK_ERRNO_EFAULT}, without writing to memory.
+ *   @p{EFAULT}, without writing to memory.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_MEM_017}
  *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_01}
  *
  * @llr
  * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_01}: If @p jet_user_to_kernel_typed()
  *   returns NULL for @p val, @p pok_clock_gettime() shall return
- *   @p{POK_ERRNO_EFAULT} without writing.
+ *   @p{EFAULT} without writing.
  *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_03}
  * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_02}: If @p jet_user_to_kernel_typed()
  *   returns an address for @p val and @p clk_id is @p{CLOCK_REALTIME},
  *   @p pok_clock_gettime() shall write the result of @p jet_system_time() at
- *   that address and return @p{POK_ERRNO_OK}.
+ *   that address and return @p{EOK}.
  *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_01}
  * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_03}: If @p jet_user_to_kernel_typed()
  *   returns an address for @p val and @p clk_id is not @p{CLOCK_REALTIME},
  *   @p pok_clock_gettime() shall write -1 at that address and return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_02}
  *
  * @design
@@ -173,7 +179,7 @@ void jet_on_tick(void)
  *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
  *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
  * 2. If @p k_val is NULL: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Depending on @p{clk_id}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
  *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
  *    1. Case @p{CLOCK_REALTIME}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
@@ -181,18 +187,18 @@ void jet_on_tick(void)
  *       2. Leave the switch.
  *    2. Otherwise (default): @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03}
  *       1. Set @p{*k_val} to @p -1.
- *       2. Return @p{POK_ERRNO_EINVAL}.
- * 4. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
+ *       2. Return @p{EINVAL}.
+ * 4. Return @p{EOK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
  *
  * @calls
  * - jet_user_to_kernel()
  * - ja_system_time()
  */
-pok_ret_e   pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val)
+int32_t   pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val)
 {
    pok_time_t* JET_KUSER k_val = jet_user_to_kernel_typed(val);
    if(k_val == NULL) {
-      return POK_ERRNO_EFAULT;
+      return EFAULT;
    }
    
    switch(clk_id) {
@@ -201,10 +207,10 @@ pok_ret_e   pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val)
          break;
       default:
          *k_val = -1; // Not supported
-         return POK_ERRNO_EINVAL;
+         return EINVAL;
    }
 
-   return POK_ERRNO_OK;
+   return EOK;
 }
 #endif
 
@@ -219,7 +225,7 @@ pok_ret_e   pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val)
  * @row{val, time_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return POK_ERRNO_OK, or POK_ERRNO_EFAULT if val is not a partition address.
+ * @return EOK, or EFAULT if val is not a partition address.
  *
  * @globals
  * None.
@@ -231,45 +237,45 @@ pok_ret_e   pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val)
  *
  * @hlr
  * - @hlrid{HLRQ_TIME_JET_TIME_01}: @p jet_time() shall store the calendar time
- *   at the partition address @p val and return @p{POK_ERRNO_OK}.
+ *   at the partition address @p val and return @p{EOK}.
  *   @traced_from{SRQ_JET_TIME_003}
  *   @traces_to{LLRQ_TIME_JET_TIME_02}
  * - @hlrid{HLRQ_TIME_JET_TIME_02}: @p jet_time() shall refuse an address @p val
- *   that the current partition may not write with @p{POK_ERRNO_EFAULT}, without
+ *   that the current partition may not write with @p{EFAULT}, without
  *   writing to memory.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_MEM_017}
  *   @traces_to{LLRQ_TIME_JET_TIME_01}
  *
  * @llr
  * - @llrid{LLRQ_TIME_JET_TIME_01}: If @p jet_user_to_kernel_typed() returns
- *   NULL for @p val, @p jet_time() shall return @p{POK_ERRNO_EFAULT} without
+ *   NULL for @p val, @p jet_time() shall return @p{EFAULT} without
  *   calling @p jet_calendar_time().
  *   @traced_from{HLRQ_TIME_JET_TIME_02}
  * - @llrid{LLRQ_TIME_JET_TIME_02}: If @p jet_user_to_kernel_typed() returns an
  *   address for @p val, @p jet_time() shall write the result of
- *   @p jet_calendar_time() at that address and return @p{POK_ERRNO_OK}.
+ *   @p jet_calendar_time() at that address and return @p{EOK}.
  *   @traced_from{HLRQ_TIME_JET_TIME_01}
  *
  * @design
  * 1. Set @p k_val to @p{jet_user_to_kernel_typed(val)}.
  *    @llrref{LLRQ_TIME_JET_TIME_01}, @llrref{LLRQ_TIME_JET_TIME_02}
  * 2. If @p k_val is NULL: @llrref{LLRQ_TIME_JET_TIME_01}
- *    1. Return @p{POK_ERRNO_EFAULT}.
+ *    1. Return @p{EFAULT}.
  * 3. Set @p{*k_val} to @p jet_calendar_time(). @llrref{LLRQ_TIME_JET_TIME_02}
- * 4. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_TIME_JET_TIME_02}
+ * 4. Return @p{EOK}. @llrref{LLRQ_TIME_JET_TIME_02}
  *
  * @calls
  * - jet_user_to_kernel()
  * - ja_calendar_time()
  */
-pok_ret_e   jet_time(time_t* JET_USER val)
+int32_t   jet_time(time_t* JET_USER val)
 {
    time_t* JET_KUSER k_val = jet_user_to_kernel_typed(val);
    if(k_val == NULL) {
-      return POK_ERRNO_EFAULT;
+      return EFAULT;
    }
 
    *k_val =  jet_calendar_time();
 
-   return POK_ERRNO_OK;
+   return EOK;
 }

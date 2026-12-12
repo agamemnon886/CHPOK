@@ -35,6 +35,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -150,7 +154,7 @@ static int32_t get_ip_port_index(ROUTER_state *state, uint32_t ip, uint16_t port
  * - printf()
  * - ROUTER_call_portArray_handle_by_index()
  */
-ret_e receive_packet(ROUTER *self, const char *payload, size_t payload_size,
+int32_t receive_packet(ROUTER *self, const char *payload, size_t payload_size,
     uint32_t ip, uint16_t port)
 {
     int32_t idx = get_ip_port_index(&self->state, ip, port);

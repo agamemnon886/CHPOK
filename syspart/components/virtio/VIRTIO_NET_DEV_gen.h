@@ -100,12 +100,12 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e send_frame(
+      int32_t send_frame(
           VIRTIO_NET_DEV *self, char * arg1, size_t arg2, size_t arg3);
-      ret_e flush_send(
+      int32_t flush_send(
           VIRTIO_NET_DEV *self);
 
-      ret_e
+      int32_t
       VIRTIO_NET_DEV_call_portB_handle(
           VIRTIO_NET_DEV *self, const char * arg1, size_t arg2);
 

@@ -83,6 +83,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e.
  */
 
 #include <config.h>
@@ -92,7 +98,7 @@
 #include <libc.h>
 #include <ioports.h>
 
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <core/debug.h>
 #include <core/syscall.h>
 #include <core/partition_arinc.h>
@@ -113,7 +119,7 @@
  *
  * @params
  * @table
- * @row{f, pok_ret_e (*)(const pok_syscall_args_t* args), [in] The syscall's
+ * @row{f, int32_t (*)(const pok_syscall_args_t* args), [in] The syscall's
  *   wrapper.}
  * @row{args, const pok_syscall_args_t *, [in] The syscall's arguments.}
  * @endtable
@@ -125,7 +131,7 @@
  *
  * @locals
  * @table
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @endtable
  *
  * @hlr
@@ -162,11 +168,11 @@
  * - @p f() (indirect)
  * - pok_partition_return_user()
  */
-static pok_ret_e unprotected_syscall(
-   pok_ret_e (*f)(const pok_syscall_args_t* args),
+static int32_t unprotected_syscall(
+   int32_t (*f)(const pok_syscall_args_t* args),
    const pok_syscall_args_t*    args)
 {
-   pok_ret_e ret;
+   int32_t ret;
    ja_preempt_enable();
    ret = f(args);
    pok_partition_return_user();
@@ -195,7 +201,7 @@ static pok_ret_e unprotected_syscall(
  *   used).}
  * @endtable
  *
- * @return The syscall's result; POK_ERRNO_EINVAL for an unknown ID.
+ * @return The syscall's result; EINVAL for an unknown ID.
  *
  * @globals
  * None.
@@ -214,7 +220,7 @@ static pok_ret_e unprotected_syscall(
  *   no system call that the kernel is built with,
  *   @p pok_core_syscall_internal() shall raise the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the calling partition and return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_004}
  *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}:
@@ -295,7 +301,7 @@ static pok_ret_e unprotected_syscall(
  *   with @p{"Tried to use syscall %%d\n"} and @p syscall_id (with
  *   @p{POK_NEEDS_DEBUG}), then @p pok_raise_error() with
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST}, @p{TRUE} and NULL, and return
- *   @p{POK_ERRNO_EINVAL}.
+ *   @p{EINVAL}.
  *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}
  *
  * @design
@@ -554,7 +560,7 @@ static pok_ret_e unprotected_syscall(
  *        2. Call @p pok_raise_error() with the arguments
  *           @p{POK_ERROR_ID_ILLEGAL_REQUEST}, @p{TRUE} and @p NULL.
  *        3. Leave the switch.
- * 2. Return @p{POK_ERRNO_EINVAL}.
+ * 2. Return @p{EINVAL}.
  *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *
  * @calls
@@ -573,7 +579,7 @@ static pok_ret_e unprotected_syscall(
  * pointer types of the implementations, here and in the generated
  * wrappers. The implementations check user pointers (see uaccess.h).
  */
-static inline pok_ret_e pok_core_syscall_internal (
+static inline int32_t pok_core_syscall_internal (
                             const pok_syscall_id_e       syscall_id,
                             const pok_syscall_args_t*    args,
                             const pok_syscall_info_t*    infos)
@@ -675,7 +681,7 @@ static inline pok_ret_e pok_core_syscall_internal (
          if ((args->arg1 < pok_partitions[infos->partition].io_min) ||
              (args->arg1 > pok_partitions[infos->partition].io_max))
          {
-            return -POK_ERRNO_EPERM;
+            return -EPERM;
          }
          else
          {
@@ -687,17 +693,17 @@ static inline pok_ret_e pok_core_syscall_internal (
          if ((args->arg1 < pok_partitions[infos->partition].io_min) ||
              (args->arg1 > pok_partitions[infos->partition].io_max))
          {
-            return -POK_ERRNO_EPERM;
+            return -EPERM;
          }
          else
          {
             outb((uint16_t) args->arg1, (uint8_t) args->arg2);
-            return POK_ERRNO_OK;
+            return EOK;
          }
        break;
 #endif /* POK_NEEDS_IO */
 
-      //TODO rewrite this! This two syscall needs to return pok_ret_e!
+      //TODO rewrite this! This two syscall needs to return int32_t!
       case POK_SYSCALL_MEM_VIRT_TO_PHYS:
          return pok_virt_to_phys(args->arg1);
          break;
@@ -718,7 +724,7 @@ static inline pok_ret_e pok_core_syscall_internal (
          break;
    }
 
-   return POK_ERRNO_EINVAL; // TODO: Unreachable?
+   return EINVAL; // TODO: Unreachable?
 }
 
 /**
@@ -749,7 +755,7 @@ static inline pok_ret_e pok_core_syscall_internal (
  *
  * @locals
  * @table
- * @row{ret, pok_ret_e, The result}
+ * @row{ret, int32_t, The result}
  * @endtable
  *
  * @hlr
@@ -790,11 +796,11 @@ static inline pok_ret_e pok_core_syscall_internal (
  * @calls
  * - pok_core_syscall_internal()
  */
-pok_ret_e pok_core_syscall (const pok_syscall_id_e       syscall_id,
+int32_t pok_core_syscall (const pok_syscall_id_e       syscall_id,
                             const pok_syscall_args_t*    args,
                             const pok_syscall_info_t*    infos)
 {
-    pok_ret_e ret;
+    int32_t ret;
 #ifdef POK_NEEDS_GDB
     current_partition->entry_sp_user = global_thread_stack;
     pok_in_user_space = FALSE;

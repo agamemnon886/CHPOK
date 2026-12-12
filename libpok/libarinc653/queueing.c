@@ -45,6 +45,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e. The case of POK_ERRNO_PARAM in
+ * SEND_QUEUING_MESSAGE, which the kernel never returned, is removed.
  */
 
 /**
@@ -97,7 +103,7 @@
  * @row{core_direction, pok_port_direction_t, The kernel's direction}
  * @row{core_discipline, pok_queuing_discipline_e, The kernel's discipline}
  * @row{core_id, pok_port_id_t, The kernel's port ID}
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -131,16 +137,16 @@
  *    @p core_ret.
  * 4. Set @p{*QUEUING_PORT_ID} to @p{(QUEUING_PORT_ID_TYPE) core_id + 1}.
  * 5. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EXISTS}
+ *    2. Case @p{MAP_ERROR(EEXIST, NO_ACTION)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EEXIST}
  *          and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
+ *    3. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EPERM}
  *          and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
@@ -160,7 +166,7 @@ void CREATE_QUEUING_PORT (
       /*out*/ QUEUING_PORT_ID_TYPE      *QUEUING_PORT_ID,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE)
 {
-   pok_ret_e                        core_ret;
+   int32_t                        core_ret;
    pok_port_id_t                    core_id;
    pok_queuing_discipline_e         core_discipline;
    pok_port_direction_t             core_direction;
@@ -202,9 +208,9 @@ void CREATE_QUEUING_PORT (
    *QUEUING_PORT_ID = (QUEUING_PORT_ID_TYPE) core_id + 1;
 
    switch (core_ret) {
-      MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-      MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION);
-      MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE);
+      MAP_ERROR(EOK, NO_ERROR);
+      MAP_ERROR(EEXIST, NO_ACTION);
+      MAP_ERROR(EPERM, INVALID_MODE);
       MAP_ERROR_DEFAULT(INVALID_CONFIG);
    }
 }
@@ -232,7 +238,7 @@ void CREATE_QUEUING_PORT (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -247,31 +253,27 @@ void CREATE_QUEUING_PORT (
  *    @p{QUEUING_PORT_ID - 1}, @p MESSAGE_ADDR, @p LENGTH and the address of
  *    @p TIME_OUT, and store the result in @p core_ret.
  * 3. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)}:
+ *    2. Case @p{MAP_ERROR(ENOTSUP, INVALID_MODE)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_DIRECTION} and @p{INVALID_MODE}.
+ *          @p{ENOTSUP} and @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
- *          and @p{INVALID_MODE}.
+ *    3. Case @p{MAP_ERROR(EDEADLK, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EDEADLK} and
+ *          @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    4. Case @p{MAP_ERROR(POK_ERRNO_FULL, NOT_AVAILABLE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_FULL}
+ *    4. Case @p{MAP_ERROR(EAGAIN, NOT_AVAILABLE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EAGAIN}
  *          and @p{NOT_AVAILABLE}.
  *       2. Leave the switch.
- *    5. Case @p{MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT)}:
+ *    5. Case @p{MAP_ERROR(ETIMEDOUT, TIMED_OUT)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_TIMEOUT} and @p{TIMED_OUT}.
+ *          @p{ETIMEDOUT} and @p{TIMED_OUT}.
  *       2. Leave the switch.
- *    6. Case @p{MAP_ERROR(POK_ERRNO_PARAM, INVALID_CONFIG)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_PARAM}
- *          and @p{INVALID_CONFIG}.
- *       2. Leave the switch.
- *    7. Otherwise (default):
+ *    6. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *          @p{INVALID_CONFIG}.
  *       2. Leave the switch.
@@ -286,7 +288,7 @@ void SEND_QUEUING_MESSAGE (
       /*in */ SYSTEM_TIME_TYPE          TIME_OUT,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE)
 {
-    pok_ret_e core_ret;
+    int32_t core_ret;
 
     if (QUEUING_PORT_ID <= 0) {
         *RETURN_CODE = INVALID_PARAM;
@@ -296,12 +298,11 @@ void SEND_QUEUING_MESSAGE (
     core_ret = pok_port_queuing_send (QUEUING_PORT_ID - 1, MESSAGE_ADDR, LENGTH, &TIME_OUT);
 
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE);
-        MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE);
-        MAP_ERROR(POK_ERRNO_FULL, NOT_AVAILABLE);
-        MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT); 
-        MAP_ERROR(POK_ERRNO_PARAM, INVALID_CONFIG); 
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(ENOTSUP, INVALID_MODE);
+        MAP_ERROR(EDEADLK, INVALID_MODE);
+        MAP_ERROR(EAGAIN, NOT_AVAILABLE);
+        MAP_ERROR(ETIMEDOUT, TIMED_OUT); 
         MAP_ERROR_DEFAULT(INVALID_CONFIG);
     }
 }
@@ -329,7 +330,7 @@ void SEND_QUEUING_MESSAGE (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{length, pok_port_size_t, The length, as the kernel's type}
  * @endtable
  *
@@ -347,29 +348,29 @@ void SEND_QUEUING_MESSAGE (
  *    the address of @p length, and store the result in @p core_ret.
  * 4. Set @p{*LENGTH} to @p length.
  * 5. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE)}:
+ *    2. Case @p{MAP_ERROR(ENOTSUP, INVALID_MODE)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_DIRECTION} and @p{INVALID_MODE}.
+ *          @p{ENOTSUP} and @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
- *          and @p{INVALID_MODE}.
+ *    3. Case @p{MAP_ERROR(EDEADLK, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EDEADLK} and
+ *          @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    4. Case @p{MAP_ERROR(POK_ERRNO_EMPTY, NOT_AVAILABLE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EMPTY}
+ *    4. Case @p{MAP_ERROR(ENOMSG, NOT_AVAILABLE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{ENOMSG}
  *          and @p{NOT_AVAILABLE}.
  *       2. Leave the switch.
- *    5. Case @p{MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT)}:
+ *    5. Case @p{MAP_ERROR(ETIMEDOUT, TIMED_OUT)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_TIMEOUT} and @p{TIMED_OUT}.
+ *          @p{ETIMEDOUT} and @p{TIMED_OUT}.
  *       2. Leave the switch.
- *    6. Case @p{MAP_ERROR(POK_ERRNO_TOOMANY, INVALID_CONFIG)}:
+ *    6. Case @p{MAP_ERROR(EOVERFLOW, INVALID_CONFIG)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_TOOMANY} and @p{INVALID_CONFIG}.
+ *          @p{EOVERFLOW} and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *    7. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
@@ -386,7 +387,7 @@ void RECEIVE_QUEUING_MESSAGE (
       /*out*/ MESSAGE_SIZE_TYPE         *LENGTH,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE )
 {
-   pok_ret_e core_ret;
+   int32_t core_ret;
 
    if (QUEUING_PORT_ID <= 0) {
        *RETURN_CODE = INVALID_PARAM;
@@ -399,12 +400,12 @@ void RECEIVE_QUEUING_MESSAGE (
    *LENGTH = length;
 
    switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_DIRECTION, INVALID_MODE);
-        MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE);
-        MAP_ERROR(POK_ERRNO_EMPTY, NOT_AVAILABLE);
-        MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT);
-        MAP_ERROR(POK_ERRNO_TOOMANY, INVALID_CONFIG);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(ENOTSUP, INVALID_MODE);
+        MAP_ERROR(EDEADLK, INVALID_MODE);
+        MAP_ERROR(ENOMSG, NOT_AVAILABLE);
+        MAP_ERROR(ETIMEDOUT, TIMED_OUT);
+        MAP_ERROR(EOVERFLOW, INVALID_CONFIG);
         MAP_ERROR_DEFAULT(INVALID_CONFIG);
     }
 }
@@ -428,7 +429,7 @@ void RECEIVE_QUEUING_MESSAGE (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{id, pok_port_id_t, The kernel's port ID}
  * @endtable
  *
@@ -439,11 +440,11 @@ void RECEIVE_QUEUING_MESSAGE (
  * @design
  * 1. Call @p pok_port_queuing_id() with the arguments @p QUEUING_PORT_NAME and
  *    the address of @p id, and store the result in @p core_ret.
- * 2. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ * 2. If @p core_ret is equal to @p{EOK}:
  *    1. Set @p{*QUEUING_PORT_ID} to @p{(QUEUING_PORT_ID_TYPE) id + 1}.
  * 3. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
  *    2. Otherwise (default):
@@ -459,17 +460,17 @@ void GET_QUEUING_PORT_ID (
       /*out*/ QUEUING_PORT_ID_TYPE      *QUEUING_PORT_ID,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE)
 {
-    pok_ret_e core_ret;
+    int32_t core_ret;
     pok_port_id_t id;
 
     core_ret = pok_port_queuing_id(QUEUING_PORT_NAME, &id);
 
-    if (core_ret == POK_ERRNO_OK) {
+    if (core_ret == EOK) {
         *QUEUING_PORT_ID = (QUEUING_PORT_ID_TYPE) id + 1;
     }
    
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
+        MAP_ERROR(EOK, NO_ERROR);
         MAP_ERROR_DEFAULT(INVALID_CONFIG);
     }
 }
@@ -496,7 +497,7 @@ void GET_QUEUING_PORT_ID (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{status, pok_port_queuing_status_t, The kernel's status}
  * @endtable
  *
@@ -511,7 +512,7 @@ void GET_QUEUING_PORT_ID (
  * 2. Call @p pok_port_queuing_status() with the arguments
  *    @p{QUEUING_PORT_ID - 1} and the address of @p status, and store the result
  *    in @p core_ret.
- * 3. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ * 3. If @p core_ret is equal to @p{EOK}:
  *    1. Set @p{QUEUING_PORT_STATUS->NB_MESSAGE} to @p status.nb_message.
  *    2. Set @p{QUEUING_PORT_STATUS->MAX_NB_MESSAGE} to
  *       @p status.max_nb_message.
@@ -540,7 +541,7 @@ void GET_QUEUING_PORT_STATUS (
       /*out*/ QUEUING_PORT_STATUS_TYPE *QUEUING_PORT_STATUS,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE)
 {
-  pok_ret_e core_ret;
+  int32_t core_ret;
   pok_port_queuing_status_t status;
   
     if (QUEUING_PORT_ID <= 0) {
@@ -549,7 +550,7 @@ void GET_QUEUING_PORT_STATUS (
     }
 
    core_ret = pok_port_queuing_status(QUEUING_PORT_ID - 1, &status);
-   if (core_ret == POK_ERRNO_OK) {
+   if (core_ret == EOK) {
        QUEUING_PORT_STATUS->NB_MESSAGE = status.nb_message;
        QUEUING_PORT_STATUS->MAX_NB_MESSAGE = status.max_nb_message;
        QUEUING_PORT_STATUS->MAX_MESSAGE_SIZE = status.max_message_size;
@@ -588,7 +589,7 @@ void GET_QUEUING_PORT_STATUS (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -599,16 +600,16 @@ void GET_QUEUING_PORT_STATUS (
  * 1. Call @p pok_port_queuing_clear() with the argument
  *    @p{QUEUING_PORT_ID - 1}, and store the result in @p core_ret.
  * 2. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_PORT, INVALID_PARAM)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_PORT}
+ *    2. Case @p{MAP_ERROR(EBADF, INVALID_PARAM)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EBADF}
  *          and @p{INVALID_PARAM}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
+ *    3. Case @p{MAP_ERROR(ENOTSUP, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{ENOTSUP}
  *          and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
@@ -623,12 +624,12 @@ void CLEAR_QUEUING_PORT (
       /*in */ QUEUING_PORT_ID_TYPE      QUEUING_PORT_ID,
       /*out*/ RETURN_CODE_TYPE          *RETURN_CODE)
 {
-   pok_ret_e core_ret = pok_port_queuing_clear(QUEUING_PORT_ID - 1);
+   int32_t core_ret = pok_port_queuing_clear(QUEUING_PORT_ID - 1);
 
    switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_PORT, INVALID_PARAM);
-        MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EBADF, INVALID_PARAM);
+        MAP_ERROR(ENOTSUP, INVALID_MODE);
         MAP_ERROR_DEFAULT(INVALID_CONFIG);
     }
 }

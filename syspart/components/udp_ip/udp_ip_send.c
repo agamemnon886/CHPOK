@@ -28,6 +28,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -176,7 +180,7 @@ static void fill_in_udp_ip_header(
  * - fill_in_udp_ip_header()
  * - UDP_IP_SENDER_call_portB_mac_send()
  */
-ret_e udp_ip_send(
+int32_t udp_ip_send(
         UDP_IP_SENDER *self,
         char *payload,
         size_t payload_size,
@@ -232,6 +236,6 @@ ret_e udp_ip_send(
  * @calls
  * - UDP_IP_SENDER_call_portB_flush()
  */
-ret_e udp_ip_flush(UDP_IP_SENDER *self) {
+int32_t udp_ip_flush(UDP_IP_SENDER *self) {
     return UDP_IP_SENDER_call_portB_flush(self);
 }

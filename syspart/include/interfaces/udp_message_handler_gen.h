@@ -51,7 +51,7 @@
  * payload, arg2 its size, arg3 the destination IPv4 address and arg4 the
  * destination UDP port. Returns EOK or an error.
  */
-typedef ret_e (*udp_message_handler_udp_message_handle_fn_t)(
+typedef int32_t (*udp_message_handler_udp_message_handle_fn_t)(
     self_t * arg0,
     const char * arg1,
     size_t arg2,

@@ -69,6 +69,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /**
@@ -1254,7 +1258,7 @@ void thread_wait(pok_thread_t* t)
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
  * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}: If the process is still in
  *   a wait queue or entering a critical section, @p thread_wake_up() shall set
- *   the result of its wait to @p{POK_ERRNO_TIMEOUT}.
+ *   the result of its wait to @p{ETIMEDOUT}.
  *   @traced_from{SRQ_JET_THR_006, SRQ_JET_IPC_020, SRQ_JET_IPC_021}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02,
  *     LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}
@@ -1276,12 +1280,12 @@ void thread_wait(pok_thread_t* t)
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}: If @p list_empty() returns
  *   false for @p{wait_elem} of @p t, @p thread_wake_up() shall call
  *   @p list_del_init() for it and set @p wait_result of @p t to
- *   @p{POK_ERRNO_TIMEOUT}.
+ *   @p{ETIMEDOUT}.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03}: If @p list_empty() returns
  *   true for @p{wait_elem} of @p t and its @p msection_entering is not NULL,
  *   @p thread_wake_up() shall set @p wait_result of @p t to
- *   @p{POK_ERRNO_TIMEOUT}.
+ *   @p{ETIMEDOUT}.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}: If @p list_empty() returns
  *   true for @p{wait_elem} of @p t and its @p msection_entering is NULL,
@@ -1300,11 +1304,11 @@ void thread_wait(pok_thread_t* t)
  * 3. If @p{list_empty(&t->wait_elem)} is false:
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
  *    1. Call @p list_del_init() with the address of @p{t->wait_elem}.
- *    2. Set @p{t->wait_result} to @p{POK_ERRNO_TIMEOUT}.
+ *    2. Set @p{t->wait_result} to @p{ETIMEDOUT}.
  * 4. Otherwise, if @p{t->msection_entering} is not NULL:
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03},
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
- *    1. Set @p{t->wait_result} to @p{POK_ERRNO_TIMEOUT}.
+ *    1. Set @p{t->wait_result} to @p{ETIMEDOUT}.
  * 5. If @p{t->suspended} is false:
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}
  *    1. Call @p thread_set_eligible() with the argument @p t.
@@ -1331,11 +1335,11 @@ void thread_wake_up(pok_thread_t* t)
         // Cancel wait on object.
         list_del_init(&t->wait_elem);
         // Set flag that we has been interrupted by timeout.
-        t->wait_result = POK_ERRNO_TIMEOUT;
+        t->wait_result = ETIMEDOUT;
     }
     else if(t->msection_entering != NULL)
     {
-	t->wait_result = POK_ERRNO_TIMEOUT;
+	t->wait_result = ETIMEDOUT;
     }
     else
     {
@@ -1466,7 +1470,7 @@ void thread_suspend(pok_thread_t* t)
  * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}:
  *   @p thread_resume_waited() shall end the timed suspension of a process whose
  *   time ran out, making it ready again in the state @p{POK_STATE_RUNNABLE}
- *   with the result of its wait @p{POK_ERRNO_TIMEOUT}.
+ *   with the result of its wait @p{ETIMEDOUT}.
  *   @traced_from{SRQ_JET_THR_006}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
  *
@@ -1474,7 +1478,7 @@ void thread_suspend(pok_thread_t* t)
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}:
  *   @p thread_resume_waited() shall set @p suspended of @p t to @p{FALSE}, its
  *   @p state to @p{POK_STATE_RUNNABLE} and its @p wait_result to
- *   @p{POK_ERRNO_TIMEOUT}, and call @p thread_set_eligible() with @p t.
+ *   @p{ETIMEDOUT}, and call @p thread_set_eligible() with @p t.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
  *
  * @design
@@ -1482,7 +1486,7 @@ void thread_suspend(pok_thread_t* t)
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
  * 2. Set @p{t->state} to @p{POK_STATE_RUNNABLE}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
- * 3. Set @p{t->wait_result} to @p{POK_ERRNO_TIMEOUT}.
+ * 3. Set @p{t->wait_result} to @p{ETIMEDOUT}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
  * 4. Call @p thread_set_eligible() with the argument @p t.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_WAITED_01}
@@ -1498,7 +1502,7 @@ static void thread_resume_waited(pok_thread_t* t)
     t->state = POK_STATE_RUNNABLE;
 
     // Set flag that we has been interrupted by timeout.
-    t->wait_result = POK_ERRNO_TIMEOUT;
+    t->wait_result = ETIMEDOUT;
 
     thread_set_eligible(t);
 }
@@ -1595,7 +1599,7 @@ void thread_suspend_timed(pok_thread_t* t, pok_time_t time)
  * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_02}: If the process is in a timed
  *   suspension, @p thread_resume() shall end it, setting the state of the
  *   process to @p{POK_STATE_RUNNABLE} and the result of its wait to
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_THR_008}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
  * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_RESUME_03}: If the process is not in a
@@ -1613,7 +1617,7 @@ void thread_suspend_timed(pok_thread_t* t, pok_time_t time)
  *   @p t and its @p thread_delayed_func is @p{thread_resume_waited},
  *   @p thread_resume() shall set @p state of @p t to @p{POK_STATE_RUNNABLE},
  *   call @p thread_delay_event_cancel() with @p t and set its @p wait_result to
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_RESUME_03}: If
  *   @p delayed_event_is_active() returns false for @p{thread_delayed_event} of
@@ -1637,7 +1641,7 @@ void thread_suspend_timed(pok_thread_t* t, pok_time_t time)
  *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
  *    2. Call @p thread_delay_event_cancel() with the argument @p t.
  *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
- *    3. Set @p{t->wait_result} to @p{POK_ERRNO_OK}.
+ *    3. Set @p{t->wait_result} to @p{EOK}.
  *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_02}
  * 3. If @p{t->state} is equal to @p{POK_STATE_RUNNABLE}:
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_RESUME_04}
@@ -1660,7 +1664,7 @@ void thread_resume(pok_thread_t* t)
 	thread_delay_event_cancel(t);
 
         // Set flag that we doesn't hit timeout.
-        t->wait_result = POK_ERRNO_OK;
+        t->wait_result = EOK;
     }
 
     if(t->state == POK_STATE_RUNNABLE)

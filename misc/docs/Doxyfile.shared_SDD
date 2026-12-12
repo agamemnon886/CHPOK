@@ -35,6 +35,10 @@
 # description, the parameters and the high level requirements of the functions
 # (misc/docs/Doxyfile.shared_SRD), and shared_SDD.pdf, everything but the high
 # level requirements.
+#
+# Modified by Kirill Brazhnikov, 2026-12-12: the headers of posix/ (its
+# <errno.h>, which the kernel, libpok and the partitions share) are documented
+# too.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -43,9 +47,9 @@ PROJECT_BRIEF          = "Functions and data types"
 OUTPUT_DIRECTORY       = build/docs/shared_SDD
 WARN_LOGFILE           = build/docs/shared_SDD/warnings.log
 
-# The C files of common/, the headers of include/, and the groups of the
-# types and macros.
-INPUT                  = common include misc/docs/groups.dox
+# The C files of common/, the headers of include/ and posix/, and the groups
+# of the types and macros.
+INPUT                  = common include posix misc/docs/groups.dox
 
 # The HLRs that the LLRs are traced from are in docs/shared_SRD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{shared_SRD.pdf}"

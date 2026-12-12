@@ -41,6 +41,11 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e.
  */
 
 /**
@@ -76,7 +81,7 @@
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{mb_status, jet_memory_block_status_t, The kernel's status of the block}
  * @endtable
  *
@@ -88,7 +93,7 @@
  * 1. Call @p pok_memory_block_get_status() with the arguments
  *    @p MEMORY_BLOCK_NAME and the address of @p mb_status, and store the result
  *    in @p core_ret.
- * 2. If @p core_ret is not equal to @p{POK_ERRNO_OK}:
+ * 2. If @p core_ret is not equal to @p{EOK}:
  *    1. Set @p{*RETURN_CODE} to @p{INVALID_CONFIG}.
  * 3. Otherwise:
  *    1. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
@@ -108,7 +113,7 @@ void GET_MEMORY_BLOCK_STATUS (
         /*out*/ MEMORY_BLOCK_STATUS_TYPE *MEMORY_BLOCK_STATUS,
         /*out*/ RETURN_CODE_TYPE         *RETURN_CODE)
 {
-    pok_ret_e core_ret;
+    int32_t core_ret;
     jet_memory_block_status_t mb_status;
 
 
@@ -118,7 +123,7 @@ void GET_MEMORY_BLOCK_STATUS (
 
 
 
-    if (core_ret != POK_ERRNO_OK) {
+    if (core_ret != EOK) {
         *RETURN_CODE = INVALID_CONFIG;
     } else {
         *RETURN_CODE = NO_ERROR;

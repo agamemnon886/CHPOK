@@ -53,6 +53,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: it includes <uapi/jetos_errno.h>
  * (the POK_ERRNO_* codes) instead of <errno.h>, which is removed: the only
  * errno.h of JetOS is the <errno.h> of libpok's C library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e.
  */
 
 #ifndef POK_SYSCALL_H
@@ -61,7 +67,7 @@
 #include <config.h>
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <common.h>
 
 #include <uapi/syscall_types.h>
@@ -139,7 +145,7 @@ typedef struct
  */
 
 /** @prototypes */
-pok_ret_e	pok_core_syscall (const pok_syscall_id_e     syscall_id,
+int32_t	pok_core_syscall (const pok_syscall_id_e     syscall_id,
                               const pok_syscall_args_t*  args,
                               const pok_syscall_info_t*  infos);
 
@@ -148,7 +154,7 @@ pok_ret_e	pok_core_syscall (const pok_syscall_id_e     syscall_id,
  * This part is defined in low-level layers, each architecture/bsp
  * initiate the syscall in a different way.
  */
-pok_ret_e pok_syscall_init(void);
+int32_t pok_syscall_init(void);
 
 /** @endprototypes */
 

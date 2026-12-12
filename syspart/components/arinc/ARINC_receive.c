@@ -28,6 +28,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -92,7 +96,7 @@
  * - SEND_QUEUING_MESSAGE()
  * - printf()
  */
-static ret_e send_msg_to_user_partition_queuing(ARINC_RECEIVER *self,
+static int32_t send_msg_to_user_partition_queuing(ARINC_RECEIVER *self,
     const char *payload, size_t length)
 {
     RETURN_CODE_TYPE ret;
@@ -162,7 +166,7 @@ static ret_e send_msg_to_user_partition_queuing(ARINC_RECEIVER *self,
  * - WRITE_SAMPLING_MESSAGE()
  * - printf()
  */
-static ret_e send_msg_to_user_partition_sampling(ARINC_RECEIVER *self,
+static int32_t send_msg_to_user_partition_sampling(ARINC_RECEIVER *self,
     const char *payload, size_t length)
 {
     RETURN_CODE_TYPE ret;
@@ -283,7 +287,7 @@ void arinc_receiver_init(ARINC_RECEIVER *self)
  * - send_msg_to_user_partition_queuing()
  * - send_msg_to_user_partition_sampling()
  */
-ret_e arinc_receive_message(ARINC_RECEIVER *self, const char *payload,
+int32_t arinc_receive_message(ARINC_RECEIVER *self, const char *payload,
     size_t payload_size)
 {
     //printf("ARINC_RECEIVER: %s got message\n", self->state.tmp_name);

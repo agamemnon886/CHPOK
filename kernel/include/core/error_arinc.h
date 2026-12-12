@@ -51,6 +51,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef POK_CORE_ERROR_ARINC_H
@@ -112,7 +116,7 @@ typedef struct
  * It's created in stopped state.
  */
 /** @prototypes */
-pok_ret_e   pok_error_thread_create (uint32_t stack_size, void* JET_USER entry);
+int32_t   pok_error_thread_create (uint32_t stack_size, void* JET_USER entry);
 
 /*
  * Sets the concurrency control (POK_ERROR_HANDLER_PROCESSES_*) and the
@@ -123,12 +127,12 @@ pok_ret_e   pok_error_thread_create (uint32_t stack_size, void* JET_USER entry);
  * partition (0 .. number of cores - 1) or POK_CORE_AFFINITY_NO_PREFERENCE.
  *
  * Returns:
- *  - POK_ERRNO_UNAVAILABLE if the error handler isn't created,
- *  - POK_ERRNO_EINVAL if concurrency_control is not a known value,
- *  - POK_ERRNO_PARAM if processor_core_id is not a core of the partition,
- *  - POK_ERRNO_PARTITION_MODE if the partition is in NORMAL mode.
+ *  - ESRCH if the error handler isn't created,
+ *  - EINVAL if concurrency_control is not a known value,
+ *  - ERANGE if processor_core_id is not a core of the partition,
+ *  - EPERM if the partition is in NORMAL mode.
  */
-pok_ret_e   pok_error_thread_configure (uint32_t concurrency_control,
+int32_t   pok_error_thread_configure (uint32_t concurrency_control,
                                         int32_t processor_core_id);
 
 /*
@@ -137,7 +141,7 @@ pok_ret_e   pok_error_thread_configure (uint32_t concurrency_control,
  * This's a system call, it validates a couple of parameters
  * and passes them to pok_thread_error almost verbatim.
  */
-pok_ret_e   pok_error_raise_application_error (const char* JET_USER msg,
+int32_t   pok_error_raise_application_error (const char* JET_USER msg,
                                                size_t msg_size);
 
 /*
@@ -148,7 +152,7 @@ pok_ret_e   pok_error_raise_application_error (const char* JET_USER msg,
  * kernel console together with the name of the reporting partition.
  * No error is raised and the calling process continues.
  */
-pok_ret_e   pok_error_report_application_message (const char* JET_USER msg,
+int32_t   pok_error_report_application_message (const char* JET_USER msg,
                                                   size_t msg_size);
 
 /* 
@@ -156,12 +160,12 @@ pok_ret_e   pok_error_report_application_message (const char* JET_USER msg,
  * 
  * Application never continues to work.
  */
-pok_ret_e pok_error_raise_os_error (const char* JET_USER msg, size_t msg_size);
+int32_t pok_error_raise_os_error (const char* JET_USER msg, size_t msg_size);
 
 /*
  * Pops an error from partition error queue.
  */
-pok_ret_e   pok_error_get (pok_error_status_t* status,
+int32_t   pok_error_get (pok_error_status_t* status,
     void* JET_USER msg);
 
 

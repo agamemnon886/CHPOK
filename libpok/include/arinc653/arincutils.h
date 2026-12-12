@@ -25,8 +25,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
- * The modifications are distributed under the POK licence
- * (BSD-2-Clause, see POK-LICENSE).
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. The
+ * modifications are distributed under the POK licence (BSD-2-Clause, see
+ * POK-LICENSE).
  */
 
 #ifndef LIBJET_ARINC_ARINCUTILS_H
@@ -78,7 +81,7 @@ typedef struct {
  * break inside the macro and reports these switches by mistake.
  *
  * @params_macro
- * @row{from, @d{The kernel result (POK_ERRNO_*).}}
+ * @row{from, @d{The kernel result (EOK or an error number).}}
  * @row{to, @d{The return code.}}
  * @endtable
  */
@@ -189,7 +192,7 @@ typedef struct {
  * mistake.
  *
  * @params_macro
- * @row{from, @d{The kernel result (POK_ERRNO_*).}}
+ * @row{from, @d{The kernel result (EOK or an error number).}}
  * @row{to, @d{The return code.}}
  * @endtable
  */

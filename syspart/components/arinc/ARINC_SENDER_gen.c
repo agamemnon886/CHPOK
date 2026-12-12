@@ -103,7 +103,7 @@
  * - printf()
  * - `self->out.portA.ops->send()` (indirect)
  */
-      ret_e ARINC_SENDER_call_portA_send(ARINC_SENDER *self, char * arg1, size_t arg2, size_t arg3)
+      int32_t ARINC_SENDER_call_portA_send(ARINC_SENDER *self, char * arg1, size_t arg2, size_t arg3)
       {
          if (self->out.portA.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portA of component "
@@ -149,7 +149,7 @@
  * - printf()
  * - `self->out.portA.ops->flush()` (indirect)
  */
-      ret_e ARINC_SENDER_call_portA_flush(ARINC_SENDER *self)
+      int32_t ARINC_SENDER_call_portA_flush(ARINC_SENDER *self)
       {
          if (self->out.portA.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portA of component "

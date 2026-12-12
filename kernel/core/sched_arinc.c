@@ -73,6 +73,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /**
@@ -1622,7 +1626,7 @@ void pok_sched_local_invalidate(void)
  * change in user space (an msection left), and finishes stopping a thread that
  * waited to leave its msections.
  *
- * @return POK_ERRNO_OK.
+ * @return EOK.
  *
  * @globals
  * @table
@@ -1643,7 +1647,7 @@ void pok_sched_local_invalidate(void)
  * - @hlrid{HLRQ_SCHED_ARINC_JET_RESCHED_01}: @p jet_resched() shall let the
  *   current partition ask the kernel to choose the process to run again after
  *   it left a critical section that another process waited for, and return
- *   @p{POK_ERRNO_OK}.
+ *   @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_004, SRQ_JET_SYNC_006}
  *   @traces_to{LLRQ_SCHED_ARINC_JET_RESCHED_01,
  *     LLRQ_SCHED_ARINC_JET_RESCHED_02}
@@ -1658,7 +1662,7 @@ void pok_sched_local_invalidate(void)
  * @llr
  * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_01}: @p jet_resched() shall call
  *   @p pok_preemption_local_disable() first and
- *   @p pok_preemption_local_enable() at the end, and return @p{POK_ERRNO_OK}.
+ *   @p pok_preemption_local_enable() at the end, and return @p{EOK}.
  *   @traced_from{HLRQ_SCHED_ARINC_JET_RESCHED_01}
  * - @llrid{LLRQ_SCHED_ARINC_JET_RESCHED_02}: If and only if @p waiting_section
  *   of the partition is not NULL and its @p owner is @p{JET_THREAD_ID_NONE},
@@ -1730,7 +1734,7 @@ void pok_sched_local_invalidate(void)
  *       6. Set @p donator to @p next_donator.
  * 7. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
- * 8. Return @p{POK_ERRNO_OK}. @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
+ * 8. Return @p{EOK}. @llrref{LLRQ_SCHED_ARINC_JET_RESCHED_01}
  *
  * @calls
  * - pok_preemption_local_disable()
@@ -1738,7 +1742,7 @@ void pok_sched_local_invalidate(void)
  * - thread_stop()
  * - pok_preemption_local_enable()
  */
-pok_ret_e jet_resched(void)
+int32_t jet_resched(void)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
 
@@ -1786,5 +1790,5 @@ pok_ret_e jet_resched(void)
 
     pok_preemption_local_enable();
 
-    return POK_ERRNO_OK;
+    return EOK;
 }

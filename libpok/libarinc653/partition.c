@@ -37,8 +37,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/; it includes <uapi/jetos_errno.h> for the POK_ERRNO_*
  * codes instead of <errno.h>, which is now the <errno.h> of POSIX.1-2024.
- * The modifications are distributed under the POK licence
- * (BSD-2-Clause, see POK-LICENSE).
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed;
+ * the services map the error numbers of POSIX that the kernel returns
+ * (<errno.h>), instead of the POK_ERRNO_* codes, to the same return codes of
+ * ARINC 653; the results of the kernel are int32_t instead of pok_ret_e. The
+ * modifications are distributed under the POK licence (BSD-2-Clause, see
+ * POK-LICENSE).
  */
 
 /**
@@ -56,7 +61,7 @@
 
 #include <core/partition.h>
 
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <utils.h>
 #include <core/assert_os.h>
 #include <arinc653/arincutils.h>
@@ -82,7 +87,7 @@
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{core_status, pok_partition_status_t, The kernel's status}
  * @endtable
  *
@@ -93,7 +98,7 @@
  * @design
  * 1. Call @p pok_current_partition_get_status() with the address of
  *    @p core_status, and store the result in @p core_ret.
- * 2. Check that @p{core_ret == POK_ERRNO_OK} holds (assert_os: stop otherwise).
+ * 2. Check that @p{core_ret == EOK} holds (assert_os: stop otherwise).
  * 3. Set @p{PARTITION_STATUS->IDENTIFIER} to @p core_status.id.
  * 4. Set @p{PARTITION_STATUS->PERIOD} to @p core_status.period.
  * 5. Set @p{PARTITION_STATUS->DURATION} to @p core_status.duration.
@@ -156,8 +161,8 @@ void GET_PARTITION_STATUS (PARTITION_STATUS_TYPE *PARTITION_STATUS,
   pok_partition_status_t core_status;
 
   // Can't fail: core_status is a local object.
-  pok_ret_e core_ret = pok_current_partition_get_status(&core_status);
-  assert_os(core_ret == POK_ERRNO_OK);
+  int32_t core_ret = pok_current_partition_get_status(&core_status);
+  assert_os(core_ret == EOK);
 
   PARTITION_STATUS->IDENTIFIER = core_status.id;
   PARTITION_STATUS->PERIOD = core_status.period;
@@ -209,7 +214,7 @@ void GET_PARTITION_STATUS (PARTITION_STATUS_TYPE *PARTITION_STATUS,
  * @locals
  * @table
  * @row{core_mode, pok_partition_mode_e, The kernel's mode}
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -236,17 +241,17 @@ void GET_PARTITION_STATUS (PARTITION_STATUS_TYPE *PARTITION_STATUS,
  * 2. Call @p pok_partition_set_mode_current() with the argument @p core_mode,
  *    and store the result in @p core_ret.
  * 3. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *    2. Case @p{MAP_ERROR(EALREADY, NO_ACTION)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
+ *          @p{EALREADY} and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE)}:
+ *    3. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_PARTITION_MODE} and @p{INVALID_MODE}.
+ *          @p{EPERM} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
@@ -260,7 +265,7 @@ void SET_PARTITION_MODE (OPERATING_MODE_TYPE OPERATING_MODE,
                          RETURN_CODE_TYPE *RETURN_CODE)
 {
   pok_partition_mode_e core_mode;
-  pok_ret_e            core_ret;
+  int32_t            core_ret;
 
    switch (OPERATING_MODE)
    {
@@ -288,9 +293,9 @@ void SET_PARTITION_MODE (OPERATING_MODE_TYPE OPERATING_MODE,
    core_ret = pok_partition_set_mode (core_mode);
 
    switch (core_ret) {
-      MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-      MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION);
-      MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE);
+      MAP_ERROR(EOK, NO_ERROR);
+      MAP_ERROR(EALREADY, NO_ACTION);
+      MAP_ERROR(EPERM, INVALID_MODE);
       MAP_ERROR_DEFAULT(INVALID_PARAM);
    }
 }

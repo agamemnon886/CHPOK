@@ -37,6 +37,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef LIBJET_MSECTION_H
@@ -74,13 +78,13 @@ void msection_leave(msection_t* section);
  * 
  * Returns:
  * 
- *     POK_ERRNO_OK: Process has been awoken by msection_notify().
- *     POK_ERRNO_TIMEOUT: Process has been awoken by timeout.
- *     POK_ERRNO_CANCELLED: Someone calls STOP() for us.
+ *     EOK: Process has been awoken by msection_notify().
+ *     ETIMEDOUT: Process has been awoken by timeout.
+ *     ECANCELED: Someone calls STOP() for us.
  * 
- *     POK_ERRNO_MODE: Waiting is not allowed in given mode.
+ *     EDEADLK: Waiting is not allowed in given mode.
  */
-pok_ret_e msection_wait(msection_t* section, pok_time_t timeout);
+int32_t msection_wait(msection_t* section, pok_time_t timeout);
 
 
 /*
@@ -91,12 +95,12 @@ pok_ret_e msection_wait(msection_t* section, pok_time_t timeout);
  * 
  * Returns:
  * 
- *     POK_ERRNO_OK: Thread had wait on the section and we have awoken it.
- *     POK_ERRNO_EXISTS: Thread is not waited.
+ *     EOK: Thread had wait on the section and we have awoken it.
+ *     ESRCH: Thread is not waited.
  * 
- *     POK_ERRNO_UNAVAILABLE: thread_id is invalid.
+ *     EINVAL: thread_id is invalid.
  */
-pok_ret_e msection_notify(msection_t* section, pok_thread_id_t thread_id);
+int32_t msection_notify(msection_t* section, pok_thread_id_t thread_id);
 /** @endprototypes */
 
 
@@ -148,10 +152,10 @@ void msection_wq_del(msection_wq_t* wq, pok_thread_id_t thread);
  * 
  * Returns:
  * 
- *     POK_ERRNO_OK - at least on thread has been notified.
- *     POK_ERRNO_EMPTY - there is no waiting threads in the waitqueue.
+ *     EOK - at least on thread has been notified.
+ *     ESRCH - there is no waiting threads in the waitqueue.
  */
-pok_ret_e msection_wq_notify(msection_t* section,
+int32_t msection_wq_notify(msection_t* section,
     msection_wq_t* wq,
     pok_bool_t is_all);
 

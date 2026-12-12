@@ -37,6 +37,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -148,7 +152,7 @@ static arp_answer_t arp_answer_buffer;
  * - ARP_ANSWERER_call_portB_mac_send()
  * - ARP_ANSWERER_call_portB_flush()
  */
-ret_e arp_receive(ARP_ANSWERER *self, const char *data, size_t len)
+int32_t arp_receive(ARP_ANSWERER *self, const char *data, size_t len)
 {
     const arp_packet_t *arp_packet = (const arp_packet_t *) data;
 

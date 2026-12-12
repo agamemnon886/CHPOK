@@ -93,7 +93,7 @@
  * @calls
  * - arp_receive()
  */
-    static ret_e wrapper_arp_receive(
+    static int32_t wrapper_arp_receive(
         self_t *arg0, const char * arg1, size_t arg2)
     {
         return arp_receive((ARP_ANSWERER*) arg0, arg1, arg2);
@@ -148,7 +148,7 @@
  * - printf()
  * - `self->out.portB.ops->mac_send()` (indirect)
  */
-      ret_e ARP_ANSWERER_call_portB_mac_send(ARP_ANSWERER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5)
+      int32_t ARP_ANSWERER_call_portB_mac_send(ARP_ANSWERER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "
@@ -194,7 +194,7 @@
  * - printf()
  * - `self->out.portB.ops->flush()` (indirect)
  */
-      ret_e ARP_ANSWERER_call_portB_flush(ARP_ANSWERER *self)
+      int32_t ARP_ANSWERER_call_portB_flush(ARP_ANSWERER *self)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "

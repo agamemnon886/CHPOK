@@ -33,6 +33,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -215,7 +219,7 @@ static int32_t receive_msg_samping(ARINC_SENDER *self)
  * @table
  * @row{dst_place, sys_port_data_t *, The port buffer}
  * @row{receive_error, int32_t, Whether no message was received}
- * @row{res, ret_e, The result of the send}
+ * @row{res, int32_t, The result of the send}
  * @endtable
  *
  * @hlr
@@ -261,7 +265,7 @@ void arinc_sender_activity(ARINC_SENDER *self)
     }
 
     sys_port_data_t *dst_place = self->state.port_buffer;
-    ret_e res = ARINC_SENDER_call_portA_send(self,
+    int32_t res = ARINC_SENDER_call_portA_send(self,
             dst_place->data + self->state.overhead,
             dst_place->message_size,
             self->state.overhead

@@ -48,8 +48,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/; it includes <uapi/jetos_errno.h> for the POK_ERRNO_*
  * codes instead of <errno.h>, which is now the <errno.h> of POSIX.1-2024.
- * The modifications are distributed under the POK licence
- * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed;
+ * the services map the error numbers of POSIX that the kernel returns
+ * (<errno.h>), instead of the POK_ERRNO_* codes, to the same return codes of
+ * ARINC 653; the results of the kernel are int32_t instead of pok_ret_e. The
+ * modifications are distributed under the POK licence (BSD-2-Clause, see
+ * POK-LICENSE). Long lines are wrapped at 80 columns.
  */
 
 /**
@@ -62,7 +67,7 @@
 
 #ifdef POK_NEEDS_ARINC653_ERROR
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <arinc653/types.h>
 #include <arinc653/error.h>
 #include <core/error.h>
@@ -166,7 +171,7 @@ static ERROR_CODE_TYPE error_pok_to_arinc(int32_t pok_error)
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -182,8 +187,8 @@ static ERROR_CODE_TYPE error_pok_to_arinc(int32_t pok_error)
  *    @p{(const char*) MESSAGE} and @p{(size_t) LENGTH}, and store the result in
  *    @p core_ret.
  * 3. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
  *    2. Otherwise (default):
@@ -198,7 +203,7 @@ void REPORT_APPLICATION_MESSAGE (const APEX_BYTE *   MESSAGE,
                                  MESSAGE_SIZE_TYPE    LENGTH,
                                  RETURN_CODE_TYPE     *RETURN_CODE )
 {
-   pok_ret_e core_ret;
+   int32_t core_ret;
 
    if ((LENGTH < 0) || (LENGTH > MAX_ERROR_MESSAGE_SIZE)) {
        *RETURN_CODE = INVALID_PARAM;
@@ -209,7 +214,7 @@ void REPORT_APPLICATION_MESSAGE (const APEX_BYTE *   MESSAGE,
                                                     (size_t) LENGTH);
 
    switch (core_ret) {
-       MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
+       MAP_ERROR(EOK, NO_ERROR);
        // Bad message address or length.
        MAP_ERROR_DEFAULT(INVALID_PARAM);
    }
@@ -234,7 +239,7 @@ void REPORT_APPLICATION_MESSAGE (const APEX_BYTE *   MESSAGE,
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -245,20 +250,20 @@ void REPORT_APPLICATION_MESSAGE (const APEX_BYTE *   MESSAGE,
  * 1. Call @p pok_error_thread_create() with the arguments @p STACK_SIZE and
  *    @p{(void*)ENTRY_POINT}, and store the result in @p core_ret.
  * 2. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EXISTS}
+ *    2. Case @p{MAP_ERROR(EEXIST, NO_ACTION)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EEXIST}
  *          and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE)}:
+ *    3. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_PARTITION_MODE} and @p{INVALID_MODE}.
+ *          @p{EPERM} and @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    4. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EINVAL}
+ *    4. Case @p{MAP_ERROR(EINVAL, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EINVAL}
  *          and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *    5. Otherwise (default):
@@ -273,15 +278,15 @@ void CREATE_ERROR_HANDLER (SYSTEM_ADDRESS_TYPE  ENTRY_POINT,
                            STACK_SIZE_TYPE      STACK_SIZE,
                            RETURN_CODE_TYPE     *RETURN_CODE)
 {
-    pok_ret_e core_ret = pok_error_thread_create(STACK_SIZE,
+    int32_t core_ret = pok_error_thread_create(STACK_SIZE,
         (void*)ENTRY_POINT);
     //core_ret = pok_syscall2 (POK_SYSCALL_ERROR_HANDLER_CREATE, (uint32_t)STACK_SIZE, (uint32_t)ENTRY_POINT);
 
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION);
-        MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE);
-        MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EEXIST, NO_ACTION);
+        MAP_ERROR(EPERM, INVALID_MODE);
+        MAP_ERROR(EINVAL, INVALID_CONFIG);
         MAP_ERROR_DEFAULT(INVALID_CONFIG);
     }
 }
@@ -306,7 +311,7 @@ void CREATE_ERROR_HANDLER (SYSTEM_ADDRESS_TYPE  ENTRY_POINT,
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{core_status, pok_error_status_t, The kernel's error status}
  * @endtable
  *
@@ -317,7 +322,7 @@ void CREATE_ERROR_HANDLER (SYSTEM_ADDRESS_TYPE  ENTRY_POINT,
  * @design
  * 1. Call @p pok_error_get() with the arguments the address of @p core_status
  *    and @p{ERROR_STATUS->MESSAGE}, and store the result in @p core_ret.
- * 2. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ * 2. If @p core_ret is equal to @p{EOK}:
  *    1. Call @p error_pok_to_arinc() with the argument
  *       @p core_status.error_kind, and store the result in
  *       @p{ERROR_STATUS->ERROR_CODE}.
@@ -327,17 +332,17 @@ void CREATE_ERROR_HANDLER (SYSTEM_ADDRESS_TYPE  ENTRY_POINT,
  *    4. Set @p{ERROR_STATUS->FAILED_ADDRESS} to
  *       @p{(SYSTEM_ADDRESS_TYPE)core_status.failed_addr}.
  * 3. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_THREAD, INVALID_CONFIG)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_THREAD}
+ *    2. Case @p{MAP_ERROR(EPERM, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EPERM}
  *          and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *    3. Case @p{MAP_ERROR(ENOMSG, NO_ACTION)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
+ *          @p{ENOMSG} and @p{NO_ACTION}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
@@ -352,11 +357,11 @@ void GET_ERROR_STATUS (ERROR_STATUS_TYPE  *ERROR_STATUS,
                        RETURN_CODE_TYPE   *RETURN_CODE )
 {
     pok_error_status_t   core_status;
-    pok_ret_e            core_ret;
+    int32_t            core_ret;
 
     core_ret = pok_error_get (&core_status, ERROR_STATUS->MESSAGE);
 
-    if (core_ret == POK_ERRNO_OK) {
+    if (core_ret == EOK) {
         ERROR_STATUS->ERROR_CODE = error_pok_to_arinc(core_status.error_kind);
         ERROR_STATUS->LENGTH = core_status.msg_size;
         // ARINC process IDs are one higher
@@ -365,9 +370,9 @@ void GET_ERROR_STATUS (ERROR_STATUS_TYPE  *ERROR_STATUS,
     }
 
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_THREAD, INVALID_CONFIG);
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EPERM, INVALID_CONFIG);
+        MAP_ERROR(ENOMSG, NO_ACTION);
         MAP_ERROR_DEFAULT(NOT_AVAILABLE);
     }
 
@@ -394,7 +399,7 @@ void GET_ERROR_STATUS (ERROR_STATUS_TYPE  *ERROR_STATUS,
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -413,8 +418,8 @@ void GET_ERROR_STATUS (ERROR_STATUS_TYPE  *ERROR_STATUS,
  *    @p{(const char*) MESSAGE} and @p{(size_t) LENGTH}, and store the result in
  *    @p core_ret.
  * 4. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
  *    2. Otherwise (default):
@@ -440,12 +445,12 @@ void RAISE_APPLICATION_ERROR (ERROR_CODE_TYPE            ERROR_CODE,
         return;
     }
 
-    pok_ret_e core_ret =
+    int32_t core_ret =
         pok_error_raise_application_error ((const char*) MESSAGE,
                                            (size_t) LENGTH);
 
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
+        MAP_ERROR(EOK, NO_ERROR);
         // Bad message address or length: the error was not raised.
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
@@ -476,7 +481,7 @@ void RAISE_APPLICATION_ERROR (ERROR_CODE_TYPE            ERROR_CODE,
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -488,25 +493,25 @@ void RAISE_APPLICATION_ERROR (ERROR_CODE_TYPE            ERROR_CODE,
  *    @p{(uint32_t) CONCURRENCY_CONTROL} and @p{(int32_t) PROCESSOR_CORE_ID},
  *    and store the result in @p core_ret.
  * 2. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_CONFIG)}:
+ *    2. Case @p{MAP_ERROR(ESRCH, INVALID_CONFIG)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{INVALID_CONFIG}.
+ *          @p{ESRCH} and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, INVALID_PARAM)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EINVAL}
+ *    3. Case @p{MAP_ERROR(EINVAL, INVALID_PARAM)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EINVAL}
  *          and @p{INVALID_PARAM}.
  *       2. Leave the switch.
- *    4. Case @p{MAP_ERROR(POK_ERRNO_PARAM, INVALID_CONFIG)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_PARAM}
+ *    4. Case @p{MAP_ERROR(ERANGE, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{ERANGE}
  *          and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
- *    5. Case @p{MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE)}:
+ *    5. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_PARTITION_MODE} and @p{INVALID_MODE}.
+ *          @p{EPERM} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    6. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
@@ -522,19 +527,19 @@ void CONFIGURE_ERROR_HANDLER (ERROR_HANDLER_CONCURRENCY_CONTROL_TYPE CONCURRENCY
 {
     // The kernel checks CONCURRENCY_CONTROL; any out-of-range value,
     // negative ones too, stays out of range as uint32_t.
-    pok_ret_e core_ret =
+    int32_t core_ret =
         pok_error_thread_configure ((uint32_t) CONCURRENCY_CONTROL,
                                     (int32_t) PROCESSOR_CORE_ID);
 
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
+        MAP_ERROR(EOK, NO_ERROR);
         // The error handler is not created.
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_CONFIG);
+        MAP_ERROR(ESRCH, INVALID_CONFIG);
         // Unknown CONCURRENCY_CONTROL.
-        MAP_ERROR(POK_ERRNO_EINVAL, INVALID_PARAM);
+        MAP_ERROR(EINVAL, INVALID_PARAM);
         // PROCESSOR_CORE_ID is not a core of the partition.
-        MAP_ERROR(POK_ERRNO_PARAM, INVALID_CONFIG);
-        MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE);
+        MAP_ERROR(ERANGE, INVALID_CONFIG);
+        MAP_ERROR(EPERM, INVALID_MODE);
         MAP_ERROR_DEFAULT(INVALID_CONFIG);
     }
 }

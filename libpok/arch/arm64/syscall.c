@@ -48,6 +48,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: pok_syscall_args_t and the
  * declaration of lja_do_syscall() come from <asp/syscall.h> (it was
  * <arch/syscall.h>, which is merged into it).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /**
@@ -91,7 +95,7 @@
  * 1. Set @p x0 to @p{(uint64_t)syscall_id}.
  * 2. Set @p x1 to @p{(uint64_t)(uintptr_t)args}.
  * 3. Execute the assembly code @p{svc #0}.
- * 4. Return @p{(pok_ret_e)x0}.
+ * 4. Return @p{(int32_t)x0}.
  *
  * @calls
  * None.
@@ -101,7 +105,7 @@
  * is GNU inline assembly, isolated in this function. Rule 11.4: the address
  * of the arguments is passed in a register, as an integer.
  */
-pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
+int32_t lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
 {
    register uint64_t x0 asm("x0") = (uint64_t)syscall_id;
    register uint64_t x1 asm("x1") = (uint64_t)(uintptr_t)args;
@@ -112,5 +116,5 @@ pok_ret_e lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
                  : "r" (x1)
                  : "memory");
 
-   return (pok_ret_e)x0;
+   return (int32_t)x0;
 }

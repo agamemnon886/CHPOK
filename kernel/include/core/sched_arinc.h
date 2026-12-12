@@ -33,6 +33,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef POK_SCHED_ARINC_H
@@ -93,7 +97,7 @@ void sched_arinc_start(void);
 void pok_sched_arinc_on_event(void);
 
 /* Syscall: reschedule after leaving an msection (see <uapi/msection.h>). */
-pok_ret_e jet_resched(void);
+int32_t jet_resched(void);
 /** @endprototypes */
 
 #endif /* ! POK_SCHED_ARINC_H */

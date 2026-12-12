@@ -30,6 +30,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 /**
@@ -71,7 +75,7 @@
  *
  * @design
  * 1. If @p{pok_syscall1(POK_SYSCALL_TIME, (uintptr_t)&ret)} is not equal to
- *    @p{POK_ERRNO_OK}:
+ *    @p{EOK}:
  *    1. Set @p ret to @p{(time_t) -1}.
  * 2. If @p timer is not NULL:
  *    1. Set @p{*timer} to @p ret.
@@ -88,7 +92,7 @@ time_t time(time_t *timer)
      * MISRA C:2025 Rule 11.4 deviation: system call arguments are passed as
      * integers; the kernel converts the address back to a pointer.
      */
-    if(pok_syscall1(POK_SYSCALL_TIME, (uintptr_t)&ret) != POK_ERRNO_OK) {
+    if(pok_syscall1(POK_SYSCALL_TIME, (uintptr_t)&ret) != EOK) {
         ret = (time_t) -1; // The time is not available.
     }
     

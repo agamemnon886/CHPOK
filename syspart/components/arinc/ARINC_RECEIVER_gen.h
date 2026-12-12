@@ -100,7 +100,7 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e arinc_receive_message(
+      int32_t arinc_receive_message(
           ARINC_RECEIVER *self, const char * arg1, size_t arg2);
 
 

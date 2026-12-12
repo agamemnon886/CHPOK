@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-12: errno is set to ERANGE, the error
+ * number of <errno.h>, instead of the removed POK_ERRNO_ERANGE.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -109,7 +111,7 @@ scalb(double x, double fn)	/* wrapper scalb */
 	    return __kernel_standard(x,(double)fn,33); /* scalb underflow */
 	}
 #ifndef _SCALB_INT
-	if(!finite(fn)) errno = POK_ERRNO_ERANGE;
+	if(!finite(fn)) errno = ERANGE;
 #endif
 	return z;
 #endif

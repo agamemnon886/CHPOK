@@ -36,7 +36,11 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
- * The modifications are distributed under the POK licence
+ * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
+ * (posix/include/errno.h) instead of <uapi/jetos_errno.h>, which is removed:
+ * the results of the kernel's services are EOK and the error numbers of POSIX
+ * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
+ * instead of pok_ret_e. The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  *
  * Modified by Kirill Brazhnikov, 2026-11-12: the function declarations are
@@ -54,7 +58,7 @@
 #include <core/dependencies.h>
 
 #include <types.h>
-#include <uapi/jetos_errno.h>
+#include <errno.h>
 #include <core/syscall.h>
 /*
  * MISRA C:2025 Rule 21.10 deviation: only CLOCK_REALTIME is used from libpok's
@@ -67,7 +71,7 @@
  * This function is a facility to compute tasks' deadline.
  */
 /** @prototypes */
-pok_ret_e pok_time_compute_deadline (const pok_time_t relative,
+int32_t pok_time_compute_deadline (const pok_time_t relative,
     pok_time_t* absolute);
 /** @endprototypes */
 
@@ -84,7 +88,7 @@ static inline pok_time_t pok_time_get(void)
      * integers; the kernel converts the address back to a pointer.
      */
     if (pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)CLOCK_REALTIME,
-                     (uintptr_t)&res) != POK_ERRNO_OK) {
+                     (uintptr_t)&res) != EOK) {
         res = 0; // The time is not available.
     }
 

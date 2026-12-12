@@ -84,6 +84,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e. A code of two meanings has a case for each of
+ * its error numbers.
  */
 
 /**
@@ -133,7 +139,7 @@ pok_thread_id_t arinc_preemption_lock_holder = JET_THREAD_ID_NONE;
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{id, pok_thread_id_t, The kernel thread ID}
  * @endtable
  *
@@ -144,7 +150,7 @@ pok_thread_id_t arinc_preemption_lock_holder = JET_THREAD_ID_NONE;
  * @design
  * 1. Call @p pok_thread_find() with the arguments @p PROCESS_NAME and the
  *    address of @p id, and store the result in @p core_ret.
- * 2. If @p core_ret is equal to @p{POK_ERRNO_OK}:
+ * 2. If @p core_ret is equal to @p{EOK}:
  *    1. Set @p{*PROCESS_ID} to @p{(PROCESS_ID_TYPE) id + 1}.
  *    2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  * 3. Otherwise:
@@ -159,11 +165,11 @@ void GET_PROCESS_ID(
     RETURN_CODE_TYPE  *RETURN_CODE)
 {
     pok_thread_id_t id;
-    pok_ret_e core_ret;
+    int32_t core_ret;
 
     core_ret = pok_thread_find(PROCESS_NAME, &id);
 
-    if (core_ret == POK_ERRNO_OK) {
+    if (core_ret == EOK) {
         *PROCESS_ID = (PROCESS_ID_TYPE) id + 1;
         *RETURN_CODE = NO_ERROR;
     } else {
@@ -252,7 +258,7 @@ void GET_MY_ID (PROCESS_ID_TYPE   *PROCESS_ID,
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @row{status, pok_thread_status_t, The kernel's status of the thread}
  * @endtable
  *
@@ -266,15 +272,15 @@ void GET_MY_ID (PROCESS_ID_TYPE   *PROCESS_ID,
  *    @p{PROCESS_STATUS->ATTRIBUTES.ENTRY_POINT} and the address of @p status,
  *    and store the result in @p core_ret.
  * 2. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
  *    2. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
- * 3. If @p core_ret is not equal to @p{POK_ERRNO_OK}:
+ * 3. If @p core_ret is not equal to @p{EOK}:
  *    1. Return.
  * 4. Set @p{PROCESS_STATUS->DEADLINE_TIME} to @p status.deadline_time.
  * 5. Depending on @p{status.state}:
@@ -320,7 +326,7 @@ void GET_PROCESS_STATUS (
     RETURN_CODE_TYPE    *RETURN_CODE)
 {
     pok_thread_status_t status;
-    pok_ret_e           core_ret;
+    int32_t           core_ret;
 
     core_ret = pok_thread_get_status(PROCESS_ID - 1,
         PROCESS_STATUS->ATTRIBUTES.NAME,
@@ -328,11 +334,11 @@ void GET_PROCESS_STATUS (
         &status);
 
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
+        MAP_ERROR(EOK, NO_ERROR);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 
-    if (core_ret != POK_ERRNO_OK) {
+    if (core_ret != EOK) {
         return;
     }
 
@@ -379,7 +385,7 @@ void GET_PROCESS_STATUS (
  * @table
  * @row{core_attr, pok_thread_attr_t, The kernel's attributes}
  * @row{core_process_id, pok_thread_id_t, The kernel thread ID}
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -409,39 +415,39 @@ void GET_PROCESS_STATUS (
  *     @p{ATTRIBUTES->ENTRY_POINT}, the address of @p core_attr and the address
  *     of @p core_process_id, and store the result in @p core_ret.
  * 11. Depending on @p{core_ret}:
- *     1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *        1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK}
+ *     1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *        1. Use the macro @p MAP_ERROR() with the arguments @p{EOK}
  *           and @p{NO_ERROR}.
  *        2. Leave the switch.
- *     2. Case @p{MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION)}:
+ *     2. Case @p{MAP_ERROR(EEXIST, NO_ACTION)}:
  *        1. Use the macro @p MAP_ERROR() with the arguments
- *           @p{POK_ERRNO_EXISTS} and @p{NO_ACTION}.
+ *           @p{EEXIST} and @p{NO_ACTION}.
  *        2. Leave the switch.
- *     3. Case @p{MAP_ERROR(POK_ERRNO_PARAM, INVALID_PARAM)}:
- *        1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_PARAM}
+ *     3. Case @p{MAP_ERROR(ERANGE, INVALID_PARAM)}:
+ *        1. Use the macro @p MAP_ERROR() with the arguments @p{ERANGE}
  *           and @p{INVALID_PARAM}.
  *        2. Leave the switch.
- *     4. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG)}:
+ *     4. Case @p{MAP_ERROR(EINVAL, INVALID_CONFIG)}:
  *        1. Use the macro @p MAP_ERROR() with the arguments
- *           @p{POK_ERRNO_EINVAL} and @p{INVALID_CONFIG}.
+ *           @p{EINVAL} and @p{INVALID_CONFIG}.
  *        2. Leave the switch.
- *     5. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_CONFIG)}:
+ *     5. Case @p{MAP_ERROR(ENOMEM, INVALID_CONFIG)}:
  *        1. Use the macro @p MAP_ERROR() with the arguments
- *           @p{POK_ERRNO_UNAVAILABLE} and @p{INVALID_CONFIG}.
+ *           @p{ENOMEM} and @p{INVALID_CONFIG}.
  *        2. Leave the switch.
- *     6. Case @p{MAP_ERROR(POK_ERRNO_TOOMANY, INVALID_CONFIG)}:
+ *     6. Case @p{MAP_ERROR(EAGAIN, INVALID_CONFIG)}:
  *        1. Use the macro @p MAP_ERROR() with the arguments
- *           @p{POK_ERRNO_TOOMANY} and @p{INVALID_CONFIG}.
+ *           @p{EAGAIN} and @p{INVALID_CONFIG}.
  *        2. Leave the switch.
- *     7. Case @p{MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE)}:
+ *     7. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
  *        1. Use the macro @p MAP_ERROR() with the arguments
- *           @p{POK_ERRNO_PARTITION_MODE} and @p{INVALID_MODE}.
+ *           @p{EPERM} and @p{INVALID_MODE}.
  *        2. Leave the switch.
  *     8. Otherwise (default):
  *        1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *           @p{INVALID_PARAM}.
  *        2. Leave the switch.
- * 12. If @p core_ret is not equal to @p{POK_ERRNO_OK}:
+ * 12. If @p core_ret is not equal to @p{EOK}:
  *     1. Return.
  * 13. Set @p{*PROCESS_ID} to @p{(PROCESS_ID_TYPE) core_process_id + 1}.
  *
@@ -454,7 +460,7 @@ void CREATE_PROCESS (
     RETURN_CODE_TYPE        *RETURN_CODE)
 {
     pok_thread_attr_t core_attr;
-    pok_ret_e         core_ret;
+    int32_t         core_ret;
     pok_thread_id_t   core_process_id;
 
     if (ATTRIBUTES->NAME[0] == '\0') {
@@ -484,17 +490,17 @@ void CREATE_PROCESS (
     core_ret = pok_thread_create (ATTRIBUTES->NAME, ATTRIBUTES->ENTRY_POINT,
         &core_attr, &core_process_id);
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_EXISTS, NO_ACTION);
-        MAP_ERROR(POK_ERRNO_PARAM, INVALID_PARAM);
-        MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG);
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_CONFIG);
-        MAP_ERROR(POK_ERRNO_TOOMANY, INVALID_CONFIG);
-        MAP_ERROR(POK_ERRNO_PARTITION_MODE, INVALID_MODE);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EEXIST, NO_ACTION);
+        MAP_ERROR(ERANGE, INVALID_PARAM);
+        MAP_ERROR(EINVAL, INVALID_CONFIG);
+        MAP_ERROR(ENOMEM, INVALID_CONFIG);
+        MAP_ERROR(EAGAIN, INVALID_CONFIG);
+        MAP_ERROR(EPERM, INVALID_MODE);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 
-    if (core_ret != POK_ERRNO_OK) {
+    if (core_ret != EOK) {
         return;
     }
 
@@ -552,7 +558,7 @@ void STOP_SELF (void)
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -573,13 +579,13 @@ void STOP_SELF (void)
  * 5. Call @p arinc_mutex_set_priority() with the arguments @p{PROCESS_ID - 1}
  *    and @p priority, and store the result in @p core_ret.
  * 6. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_MODE)}:
+ *    2. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{INVALID_MODE}.
+ *          @p{EPERM} and @p{INVALID_MODE}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
@@ -609,13 +615,13 @@ void SET_PRIORITY (
     }
 
 #ifdef POK_NEEDS_ARINC653_MUTEX
-    pok_ret_e core_ret = arinc_mutex_set_priority(PROCESS_ID - 1, priority);
+    int32_t core_ret = arinc_mutex_set_priority(PROCESS_ID - 1, priority);
 #else
-    pok_ret_e core_ret = pok_thread_set_priority(PROCESS_ID - 1, priority);
+    int32_t core_ret = pok_thread_set_priority(PROCESS_ID - 1, priority);
 #endif
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, INVALID_MODE);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EPERM, INVALID_MODE);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 }
@@ -638,7 +644,7 @@ void SET_PRIORITY (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -649,19 +655,23 @@ void SET_PRIORITY (
  * 1. Call @p pok_thread_suspend() with the address of @p TIME_OUT, and store
  *    the result in @p core_ret.
  * 2. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT)}:
+ *    2. Case @p{MAP_ERROR(ETIMEDOUT, TIMED_OUT)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_TIMEOUT} and @p{TIMED_OUT}.
+ *          @p{ETIMEDOUT} and @p{TIMED_OUT}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
- *          and @p{INVALID_MODE}.
+ *    3. Case @p{MAP_ERROR(ENOTSUP, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{ENOTSUP} and
+ *          @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    4. Otherwise (default):
+ *    4. Case @p{MAP_ERROR(EDEADLK, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EDEADLK} and
+ *          @p{INVALID_MODE}.
+ *       2. Leave the switch.
+ *    5. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
@@ -673,12 +683,13 @@ void SUSPEND_SELF (
     SYSTEM_TIME_TYPE TIME_OUT,
     RETURN_CODE_TYPE *RETURN_CODE)
 {
-    pok_ret_e core_ret = pok_thread_suspend(&TIME_OUT);
+    int32_t core_ret = pok_thread_suspend(&TIME_OUT);
 
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_TIMEOUT, TIMED_OUT);
-        MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(ETIMEDOUT, TIMED_OUT);
+        MAP_ERROR(ENOTSUP, INVALID_MODE);
+        MAP_ERROR(EDEADLK, INVALID_MODE);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 }
@@ -701,7 +712,7 @@ void SUSPEND_SELF (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -714,19 +725,23 @@ void SUSPEND_SELF (
  * 3. Call @p pok_thread_suspend_target() with the argument @p{PROCESS_ID - 1},
  *    and store the result in @p core_ret.
  * 4. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
- *          and @p{INVALID_MODE}.
+ *    2. Case @p{MAP_ERROR(ENOTSUP, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{ENOTSUP} and
+ *          @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *    3. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EPERM} and
+ *          @p{INVALID_MODE}.
+ *       2. Leave the switch.
+ *    4. Case @p{MAP_ERROR(EALREADY, NO_ACTION)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
+ *          @p{EALREADY} and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    4. Otherwise (default):
+ *    5. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
@@ -740,11 +755,12 @@ void SUSPEND (
 {
     CHECK_PROCESS_ID();
 
-    pok_ret_e core_ret = pok_thread_suspend_target(PROCESS_ID - 1);
+    int32_t core_ret = pok_thread_suspend_target(PROCESS_ID - 1);
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE);
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(ENOTSUP, INVALID_MODE);
+        MAP_ERROR(EPERM, INVALID_MODE);
+        MAP_ERROR(EALREADY, NO_ACTION);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 }
@@ -767,7 +783,7 @@ void SUSPEND (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -780,19 +796,23 @@ void SUSPEND (
  * 3. Call @p pok_thread_resume() with the argument @p{PROCESS_ID - 1}, and
  *    store the result in @p core_ret.
  * 4. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *    2. Case @p{MAP_ERROR(EALREADY, NO_ACTION)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
+ *          @p{EALREADY} and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_MODE}
- *          and @p{INVALID_MODE}.
+ *    3. Case @p{MAP_ERROR(ENOTSUP, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{ENOTSUP} and
+ *          @p{INVALID_MODE}.
  *       2. Leave the switch.
- *    4. Otherwise (default):
+ *    4. Case @p{MAP_ERROR(EPERM, INVALID_MODE)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EPERM} and
+ *          @p{INVALID_MODE}.
+ *       2. Leave the switch.
+ *    5. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
@@ -806,11 +826,12 @@ void RESUME (
 {
     CHECK_PROCESS_ID();
 
-    pok_ret_e core_ret = pok_thread_resume(PROCESS_ID - 1);
+    int32_t core_ret = pok_thread_resume(PROCESS_ID - 1);
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION);
-        MAP_ERROR(POK_ERRNO_MODE, INVALID_MODE);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EALREADY, NO_ACTION);
+        MAP_ERROR(ENOTSUP, INVALID_MODE);
+        MAP_ERROR(EPERM, INVALID_MODE);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 }
@@ -870,7 +891,7 @@ void START (
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -883,13 +904,13 @@ void START (
  * 3. Call @p pok_thread_stop_target() with the argument @p{PROCESS_ID - 1}, and
  *    store the result in @p core_ret.
  * 4. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *    2. Case @p{MAP_ERROR(EALREADY, NO_ACTION)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
+ *          @p{EALREADY} and @p{NO_ACTION}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
@@ -905,10 +926,10 @@ void STOP(
 {
     CHECK_PROCESS_ID();
 
-    pok_ret_e core_ret = pok_thread_stop_target(PROCESS_ID - 1);
+    int32_t core_ret = pok_thread_stop_target(PROCESS_ID - 1);
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EALREADY, NO_ACTION);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 }
@@ -932,7 +953,7 @@ void STOP(
  *
  * @locals
  * @table
- * @row{core_ret, pok_ret_e, The kernel's result}
+ * @row{core_ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -945,13 +966,13 @@ void STOP(
  * 3. Call @p pok_thread_delayed_start() with the arguments @p{PROCESS_ID - 1}
  *    and the address of @p DELAY_TIME, and store the result in @p core_ret.
  * 4. Depending on @p{core_ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION)}:
+ *    2. Case @p{MAP_ERROR(EALREADY, NO_ACTION)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_UNAVAILABLE} and @p{NO_ACTION}.
+ *          @p{EALREADY} and @p{NO_ACTION}.
  *       2. Leave the switch.
  *    3. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
@@ -968,10 +989,10 @@ void DELAYED_START(
 {
     CHECK_PROCESS_ID();
 
-    pok_ret_e core_ret = pok_thread_delayed_start(PROCESS_ID - 1, &DELAY_TIME);
+    int32_t core_ret = pok_thread_delayed_start(PROCESS_ID - 1, &DELAY_TIME);
     switch (core_ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_UNAVAILABLE, NO_ACTION);
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EALREADY, NO_ACTION);
         MAP_ERROR_DEFAULT(INVALID_PARAM);
     }
 }
@@ -1003,7 +1024,7 @@ void DELAYED_START(
  * @locals
  * @table
  * @row{lock_level, int32_t, The lock level}
- * @row{ret, pok_ret_e, The kernel's result}
+ * @row{ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -1015,19 +1036,19 @@ void DELAYED_START(
  * 2. Call @p pok_current_partition_inc_lock_level() with the address of
  *    @p lock_level, and store the result in @p ret.
  * 3. Set @p{*LOCK_LEVEL} to @p lock_level.
- * 4. If @p ret is equal to @p{POK_ERRNO_OK}:
+ * 4. If @p ret is equal to @p{EOK}:
  *    1. Set @p arinc_preemption_lock_holder to @p kshd.current_thread_id.
  * 5. Depending on @p{ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_PARTITION_MODE, NO_ACTION)}:
+ *    2. Case @p{MAP_ERROR(EPERM, NO_ACTION)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_PARTITION_MODE} and @p{NO_ACTION}.
+ *          @p{EPERM} and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EINVAL}
+ *    3. Case @p{MAP_ERROR(EAGAIN, INVALID_CONFIG)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EAGAIN}
  *          and @p{INVALID_CONFIG}.
  *       2. Leave the switch.
  *    4. Otherwise (default):
@@ -1043,15 +1064,15 @@ void LOCK_PREEMPTION (LOCK_LEVEL_TYPE *LOCK_LEVEL,
 {
     // LOCK_LEVEL_TYPE may be wider than int32_t (e.g. on arm64).
     int32_t lock_level = (int32_t)*LOCK_LEVEL;
-    pok_ret_e ret = pok_partition_inc_lock_level(&lock_level);
+    int32_t ret = pok_partition_inc_lock_level(&lock_level);
     *LOCK_LEVEL = lock_level;
-    if (ret == POK_ERRNO_OK) {
+    if (ret == EOK) {
         arinc_preemption_lock_holder = kshd.current_thread_id;
     }
     switch (ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_PARTITION_MODE, NO_ACTION);
-        MAP_ERROR(POK_ERRNO_EINVAL, INVALID_CONFIG); // yes, it's an error here...
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EPERM, NO_ACTION);
+        MAP_ERROR(EAGAIN, INVALID_CONFIG); // yes, it's an error here...
         MAP_ERROR_DEFAULT(INVALID_PARAM); // shouldn't happen
     }
 }
@@ -1080,7 +1101,7 @@ void LOCK_PREEMPTION (LOCK_LEVEL_TYPE *LOCK_LEVEL,
  * @locals
  * @table
  * @row{lock_level, int32_t, The lock level}
- * @row{ret, pok_ret_e, The kernel's result}
+ * @row{ret, int32_t, The kernel's result}
  * @endtable
  *
  * @hlr
@@ -1092,22 +1113,18 @@ void LOCK_PREEMPTION (LOCK_LEVEL_TYPE *LOCK_LEVEL,
  * 2. Call @p pok_current_partition_dec_lock_level() with the address of
  *    @p lock_level, and store the result in @p ret.
  * 3. Set @p{*LOCK_LEVEL} to @p lock_level.
- * 4. If @p ret is equal to @p{POK_ERRNO_OK} and @p lock_level is equal to @p 0:
+ * 4. If @p ret is equal to @p{EOK} and @p lock_level is equal to @p 0:
  *    1. Set @p arinc_preemption_lock_holder to @p{JET_THREAD_ID_NONE}.
  * 5. Depending on @p{ret}:
- *    1. Case @p{MAP_ERROR(POK_ERRNO_OK, NO_ERROR)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_OK} and
+ *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
  *       2. Leave the switch.
- *    2. Case @p{MAP_ERROR(POK_ERRNO_PARTITION_MODE, NO_ACTION)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments
- *          @p{POK_ERRNO_PARTITION_MODE} and @p{NO_ACTION}.
+ *    2. Case @p{MAP_ERROR(EPERM, NO_ACTION)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EPERM} and
+ *          @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(POK_ERRNO_EINVAL, NO_ACTION)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{POK_ERRNO_EINVAL}
- *          and @p{NO_ACTION}.
- *       2. Leave the switch.
- *    4. Otherwise (default):
+ *    3. Otherwise (default):
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
@@ -1120,15 +1137,14 @@ void UNLOCK_PREEMPTION (LOCK_LEVEL_TYPE *LOCK_LEVEL,
 {
     // LOCK_LEVEL_TYPE may be wider than int32_t (e.g. on arm64).
     int32_t lock_level = (int32_t)*LOCK_LEVEL;
-    pok_ret_e ret = pok_partition_dec_lock_level(&lock_level);
+    int32_t ret = pok_partition_dec_lock_level(&lock_level);
     *LOCK_LEVEL = lock_level;
-    if ((ret == POK_ERRNO_OK) && (lock_level == 0)) {
+    if ((ret == EOK) && (lock_level == 0)) {
         arinc_preemption_lock_holder = JET_THREAD_ID_NONE;
     }
     switch (ret) {
-        MAP_ERROR(POK_ERRNO_OK, NO_ERROR);
-        MAP_ERROR(POK_ERRNO_PARTITION_MODE, NO_ACTION);
-        MAP_ERROR(POK_ERRNO_EINVAL, NO_ACTION); // ...but here it's just NO_ACTION
+        MAP_ERROR(EOK, NO_ERROR);
+        MAP_ERROR(EPERM, NO_ACTION);
         MAP_ERROR_DEFAULT(INVALID_PARAM); // shouldn't happen
     }
 }
@@ -1180,7 +1196,7 @@ void UNLOCK_PREEMPTION (LOCK_LEVEL_TYPE *LOCK_LEVEL,
  * 1. If @p PROCESS_ID is less than @p 1 or @p PROCESS_ID is greater than
  *    @p{(PROCESS_ID_TYPE)kshd.max_n_threads} or
  *    @p{pok_thread_get_status(PROCESS_ID - 1, name, &entry, &status)} is not
- *    equal to @p{POK_ERRNO_OK}:
+ *    equal to @p{EOK}:
  *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
  * 2. If @p PROCESSOR_CORE_ID is not equal to @p{CORE_AFFINITY_NO_PREFERENCE}
@@ -1209,7 +1225,7 @@ void INITIALIZE_PROCESS_CORE_AFFINITY (
     // processes that aren't created yet.
     if ((PROCESS_ID < 1) || (PROCESS_ID > (PROCESS_ID_TYPE)kshd.max_n_threads)
         || (pok_thread_get_status(PROCESS_ID - 1, name, &entry, &status)
-           != POK_ERRNO_OK)) {
+           != EOK)) {
         *RETURN_CODE = INVALID_PARAM;
         return;
     }

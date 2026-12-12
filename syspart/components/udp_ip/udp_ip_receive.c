@@ -29,6 +29,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+ * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
  */
 
 /**
@@ -130,7 +134,7 @@
  * - UDP_RECEIVER_call_portB_udp_message_handle()
  * - ntoh32()
  */
-ret_e udp_receive(UDP_RECEIVER *self, const char *data, size_t len)
+int32_t udp_receive(UDP_RECEIVER *self, const char *data, size_t len)
 {
     const ip_hdr_t *ip_hdr = (const ip_hdr_t *) data;
 

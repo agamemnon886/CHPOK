@@ -101,15 +101,15 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e udp_ip_send(
+      int32_t udp_ip_send(
           UDP_IP_SENDER *self, char * arg1, size_t arg2, size_t arg3);
-      ret_e udp_ip_flush(
+      int32_t udp_ip_flush(
           UDP_IP_SENDER *self);
 
-      ret_e
+      int32_t
       UDP_IP_SENDER_call_portB_mac_send(
           UDP_IP_SENDER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5);
-      ret_e
+      int32_t
       UDP_IP_SENDER_call_portB_flush(
           UDP_IP_SENDER *self);
 

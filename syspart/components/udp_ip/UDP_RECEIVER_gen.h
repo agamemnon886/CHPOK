@@ -92,10 +92,10 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e udp_receive(
+      int32_t udp_receive(
           UDP_RECEIVER *self, const char * arg1, size_t arg2);
 
-      ret_e
+      int32_t
       UDP_RECEIVER_call_portB_udp_message_handle(
           UDP_RECEIVER *self, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4);
 

@@ -109,10 +109,10 @@ typedef struct {
 /** @prototypes */
 
 
-      ret_e
+      int32_t
       ARINC_SENDER_call_portA_send(
           ARINC_SENDER *self, char * arg1, size_t arg2, size_t arg3);
-      ret_e
+      int32_t
       ARINC_SENDER_call_portA_flush(
           ARINC_SENDER *self);
 

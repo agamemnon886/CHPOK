@@ -8,6 +8,10 @@
 #
 # Modified by Kirill Brazhnikov, 2026-11-14: the enum types are named with _e:
 # ret_e (was ret_t).
+#
+# Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
+# return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
+# constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
 
 - name: preallocated_sender
   description: >-
@@ -20,7 +24,7 @@
           Sends a payload: arg0 is the component, arg1 the payload, arg2 its
           size and arg3 the room before it for the headers (max_backstep).
           Returns EOK or an error.
-        return_type: ret_e
+        return_type: int32_t
         # component, payload, size, max_backstep
         args_type: [self_t *, char *, size_t, size_t]
         args_dir: ["in,out", "in,out", in, in]
@@ -29,7 +33,7 @@
         description: >-
           Sends what the component (arg0) has queued. Returns EOK or an
           error.
-        return_type: ret_e
+        return_type: int32_t
         # component
         args_type: [self_t *]
 
@@ -44,7 +48,7 @@
           the payload, arg2 its size, arg3 the room before it for the
           headers (max_backstep), arg4 the destination MAC address and arg5
           the type of the frame. Returns EOK or an error.
-        return_type: ret_e
+        return_type: int32_t
         # component, payload, payload_size, max_backstep, dst_mac_addr, ethertype
         args_type: [self_t *, char *, size_t, size_t, uint8_t *, ethertype_e]
         args_dir: [in, "in,out", in, in, in, in]
@@ -53,7 +57,7 @@
         description: >-
           Sends what the component (arg0) has queued. Returns EOK or an
           error.
-        return_type: ret_e
+        return_type: int32_t
         # component
         args_type: [self_t *]
 
@@ -66,7 +70,7 @@
         description: >-
           Processes a message: arg0 is the component, arg1 the message and
           arg2 its size. Returns EOK or an error.
-        return_type: ret_e
+        return_type: int32_t
         # component, msg, size
         args_type: [self_t *, const char *, size_t] #const char *!!
 
@@ -80,6 +84,6 @@
           Processes the payload of a UDP datagram: arg0 is the component,
           arg1 the payload, arg2 its size, arg3 the destination IPv4 address
           and arg4 the destination UDP port. Returns EOK or an error.
-        return_type: ret_e
+        return_type: int32_t
         # component, udp_msg, size, dst_ip, dst_udp_port
         args_type: [self_t *, const char *, size_t, uint32_t, uint16_t]  #const char *!!

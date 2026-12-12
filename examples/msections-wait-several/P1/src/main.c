@@ -19,6 +19,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: struct msection and struct
  * msection_wq are used by their typedef names, msection_t and msection_wq_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of msection_wait() are
+ * EOK, ECANCELED and ETIMEDOUT, the error numbers of POSIX, instead of the
+ * POK_ERRNO_* codes.
  */
 
 #include <stdio.h>
@@ -49,7 +53,7 @@ static void notify_process(void)
     
     completion = 1;
     
-    if(msection_wq_notify(&section, &waitqueue, TRUE) == POK_ERRNO_OK)
+    if(msection_wq_notify(&section, &waitqueue, TRUE) == EOK)
     {
         pok_thread_id_t t = waitqueue.first;
         
@@ -92,14 +96,14 @@ static void wait_process_common(SYSTEM_TIME_TYPE timeout)
         
         switch(msection_wait(&section, timeout >= 0 ? timeout / 1000000 : INFINITE_TIME_VALUE))
         {
-        case POK_ERRNO_OK:
+        case EOK:
             printf ("Wait process %d resumes because has been notified.\n", t + 1);
             break;
-        case POK_ERRNO_CANCELLED:
+        case ECANCELED:
             printf ("Wait process %d resumes because has been killed.\n", t + 1);
             msection_wq_del(&waitqueue, t);
             break;
-        case POK_ERRNO_TIMEOUT:
+        case ETIMEDOUT:
             printf ("Wait process %d resumes because timeout.\n", t + 1);
             msection_wq_del(&waitqueue, t);
             break;

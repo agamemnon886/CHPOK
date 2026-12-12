@@ -44,6 +44,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/; it includes <strings.h> for strncasecmp(), which
  * is declared there, no longer in <string.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e.
  */
 
 /**
@@ -330,7 +335,7 @@ void CREATE_BLACKBOARD (
  * 6. Set @p{blackboard->message_size} to @p LENGTH.
  * 7. If
  *    @p{msection_wq_notify(&blackboard->section, &blackboard->process_queue,}
- *    @p{TRUE)} is equal to @p{POK_ERRNO_OK}:
+ *    @p{TRUE)} is equal to @p{EOK}:
  *    1. Set @p t to @p{blackboard->process_queue.first}.
  *    2. Repeat the following while @p t is not equal to @p{JET_THREAD_ID_NONE}
  *       (at least once):
@@ -377,7 +382,7 @@ void DISPLAY_BLACKBOARD (
    blackboard->message_size = LENGTH;
 
    if(msection_wq_notify(&blackboard->section, &blackboard->process_queue, TRUE)
-      == POK_ERRNO_OK) {
+      == EOK) {
       // There are processes waiting on an empty blackboard.
       // We are already woken up them.
       pok_thread_id_t t = blackboard->process_queue.first;
@@ -456,17 +461,17 @@ void DISPLAY_BLACKBOARD (
  *    3. Call @p arinc_process_queue_add_common() with the arguments the address
  *       of @p{blackboard->process_queue} and @p{PRIORITY}.
  *    4. Depending on @p{msection_wait(&blackboard->section, TIME_OUT)}:
- *       1. Case @p{POK_ERRNO_OK}:
+ *       1. Case @p{EOK}:
  *          1. Set @p{*LENGTH} to @p{kshd.tshd[t].wq_len}.
  *          2. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          3. Leave the switch.
- *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *       2. Case @p{EDEADLK} or @p{ECANCELED}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{blackboard->process_queue} and @p t.
  *          2. Set @p{*LENGTH} to @p 0.
  *          3. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          4. Leave the switch.
- *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *       3. Case @p{ETIMEDOUT}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{blackboard->process_queue} and @p t.
  *          2. Set @p{*LENGTH} to @p 0.
@@ -534,18 +539,20 @@ void READ_BLACKBOARD (
 
       switch(msection_wait(&blackboard->section, TIME_OUT))
       {
-      case POK_ERRNO_OK:
+      case EOK:
          // Message is already copied from the blackboard by the notifier.
          *LENGTH = kshd.tshd[t].wq_len;
          *RETURN_CODE = NO_ERROR;
          break;
-      case POK_ERRNO_MODE: // Waiting is not allowed
-      case POK_ERRNO_CANCELLED: // Thread has been STOP()-ed or [IPPC] server thread has been cancelled.
+      case EDEADLK: // Waiting is not allowed
+      case ECANCELED:
+         // Thread has been STOP()-ed or [IPPC] server thread has been
+         // cancelled.
          msection_wq_del(&blackboard->process_queue, t);
          *LENGTH = 0;
          *RETURN_CODE = INVALID_MODE;
          break;
-      case POK_ERRNO_TIMEOUT:
+      case ETIMEDOUT:
          // Timeout
          msection_wq_del(&blackboard->process_queue, t);
          *LENGTH = 0;

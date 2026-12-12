@@ -24,21 +24,22 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the type ret_e is removed: its
+ * constants EOK, EINVAL and EAGAIN were also the names of the error numbers of
+ * <errno.h>, which this header includes now, and the functions of the
+ * components return int32_t.
  */
 
 #ifndef RET_TYPE_H
 #define RET_TYPE_H
 
-/**
- * @typename ret_e
- *
- * @description
- * The result of a function of a component.
+/*
+ * The result of a function of a component is an int32_t: EOK for success,
+ * or an error number of <errno.h> (EINVAL for an invalid argument,
+ * EAGAIN for "try again later").
  */
-typedef enum {
-    EOK, /**< Success. */
-    EINVAL, /**< Invalid argument. */
-    EAGAIN /**< Try again later. */
-}ret_e;
+#include <stdint.h>
+#include <errno.h>
 
 #endif

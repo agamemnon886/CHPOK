@@ -92,15 +92,15 @@ typedef struct {
 
 /** @prototypes */
 
-      ret_e mac_sender_send(
+      int32_t mac_sender_send(
           MAC_SENDER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5);
-      ret_e mac_flush(
+      int32_t mac_flush(
           MAC_SENDER *self);
 
-      ret_e
+      int32_t
       MAC_SENDER_call_portB_send(
           MAC_SENDER *self, char * arg1, size_t arg2, size_t arg3);
-      ret_e
+      int32_t
       MAC_SENDER_call_portB_flush(
           MAC_SENDER *self);
 

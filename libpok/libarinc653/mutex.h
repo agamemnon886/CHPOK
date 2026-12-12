@@ -35,6 +35,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef LIBJET_ARINC_MUTEX_H
@@ -96,7 +100,7 @@ void arinc_mutex_init(void);
  * new priority applies when the mutex is released. Otherwise this is
  * pok_thread_set_priority(). Returns the kernel's error code.
  */
-pok_ret_e arinc_mutex_set_priority(pok_thread_id_t thread,
+int32_t arinc_mutex_set_priority(pok_thread_id_t thread,
     PRIORITY_TYPE priority);
 /** @endprototypes */
 

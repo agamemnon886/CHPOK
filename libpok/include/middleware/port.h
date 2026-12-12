@@ -25,6 +25,10 @@
  * pok_ret_t); the Doxygen comment of the file is removed (header files are not
  * documented); the Doxygen headers of the static inline functions are plain
  * comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
+ * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  */
 
 #ifndef POK_LIBPOK_PORTS_H
@@ -42,7 +46,7 @@
  * Creates a queuing port: the syscall, with the parameters packed into a
  * structure.
  */
-static inline pok_ret_e pok_port_queuing_create(const char* name,
+static inline int32_t pok_port_queuing_create(const char* name,
     pok_port_size_t message_size,
     pok_port_size_t max_nb_message,
     pok_port_direction_t direction,

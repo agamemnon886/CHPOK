@@ -95,7 +95,7 @@
  * @calls
  * - send_frame()
  */
-    static ret_e wrapper_send_frame(
+    static int32_t wrapper_send_frame(
         self_t *arg0, char * arg1, size_t arg2, size_t arg3)
     {
         return send_frame((VIRTIO_NET_DEV*) arg0, arg1, arg2, arg3);
@@ -132,7 +132,7 @@
  * @calls
  * - flush_send()
  */
-    static ret_e wrapper_flush_send(
+    static int32_t wrapper_flush_send(
         self_t *arg0)
     {
         return flush_send((VIRTIO_NET_DEV*) arg0);
@@ -181,7 +181,7 @@
  * - printf()
  * - `self->out.portB.ops->handle()` (indirect)
  */
-      ret_e VIRTIO_NET_DEV_call_portB_handle(VIRTIO_NET_DEV *self, const char * arg1, size_t arg2)
+      int32_t VIRTIO_NET_DEV_call_portB_handle(VIRTIO_NET_DEV *self, const char * arg1, size_t arg2)
       {
          if (self->out.portB.ops == NULL) {
              (void) printf("WRONG CONFIG: out port portB of component "

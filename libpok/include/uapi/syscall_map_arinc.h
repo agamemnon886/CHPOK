@@ -72,7 +72,7 @@
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_create(const char* name,
+static inline int32_t pok_thread_create(const char* name,
     void* entry,
     const pok_thread_attr_t* attr,
     pok_thread_id_t* thread_id)
@@ -93,7 +93,7 @@ static inline pok_ret_e pok_thread_create(const char* name,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_sleep(const pok_time_t* duration)
+static inline int32_t pok_thread_sleep(const pok_time_t* duration)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_SLEEP,
         (uintptr_t)duration);
@@ -109,7 +109,7 @@ static inline pok_ret_e pok_thread_sleep(const pok_time_t* duration)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_sleep_until(const pok_time_t* until)
+static inline int32_t pok_thread_sleep_until(const pok_time_t* until)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_SLEEP_UNTIL,
         (uintptr_t)until);
@@ -123,7 +123,7 @@ static inline pok_ret_e pok_thread_sleep_until(const pok_time_t* until)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_sched_end_period(void)
+static inline int32_t pok_sched_end_period(void)
 {
     return pok_syscall0(POK_SYSCALL_THREAD_PERIOD);
 }
@@ -137,7 +137,7 @@ static inline pok_ret_e pok_sched_end_period(void)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_suspend(const pok_time_t* timeout)
+static inline int32_t pok_thread_suspend(const pok_time_t* timeout)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_SUSPEND,
         (uintptr_t)timeout);
@@ -152,7 +152,7 @@ static inline pok_ret_e pok_thread_suspend(const pok_time_t* timeout)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_get_status(pok_thread_id_t thread_id,
+static inline int32_t pok_thread_get_status(pok_thread_id_t thread_id,
     char* name,
     void** entry,
     pok_thread_status_t* status)
@@ -172,7 +172,7 @@ static inline pok_ret_e pok_thread_get_status(pok_thread_id_t thread_id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_delayed_start(pok_thread_id_t id,
+static inline int32_t pok_thread_delayed_start(pok_thread_id_t id,
     const pok_time_t* delay_time)
 {
     return pok_syscall2(POK_SYSCALL_THREAD_DELAYED_START,
@@ -188,7 +188,7 @@ static inline pok_ret_e pok_thread_delayed_start(pok_thread_id_t id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_set_priority(pok_thread_id_t thread_id,
+static inline int32_t pok_thread_set_priority(pok_thread_id_t thread_id,
     uint32_t priority)
 {
     return pok_syscall2(POK_SYSCALL_THREAD_SET_PRIORITY,
@@ -204,7 +204,7 @@ static inline pok_ret_e pok_thread_set_priority(pok_thread_id_t thread_id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_resume(pok_thread_id_t thread_id)
+static inline int32_t pok_thread_resume(pok_thread_id_t thread_id)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_RESUME,
         (uintptr_t)thread_id);
@@ -218,7 +218,7 @@ static inline pok_ret_e pok_thread_resume(pok_thread_id_t thread_id)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_suspend_target(pok_thread_id_t thread_id)
+static inline int32_t pok_thread_suspend_target(pok_thread_id_t thread_id)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_SUSPEND_TARGET,
         (uintptr_t)thread_id);
@@ -232,7 +232,7 @@ static inline pok_ret_e pok_thread_suspend_target(pok_thread_id_t thread_id)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_yield(void)
+static inline int32_t pok_thread_yield(void)
 {
     return pok_syscall0(POK_SYSCALL_THREAD_YIELD);
 }
@@ -245,7 +245,7 @@ static inline pok_ret_e pok_thread_yield(void)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_sched_replenish(const pok_time_t* budget)
+static inline int32_t pok_sched_replenish(const pok_time_t* budget)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_REPLENISH,
         (uintptr_t)budget);
@@ -259,7 +259,7 @@ static inline pok_ret_e pok_sched_replenish(const pok_time_t* budget)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_stop_target(pok_thread_id_t thread_id)
+static inline int32_t pok_thread_stop_target(pok_thread_id_t thread_id)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_STOP,
         (uintptr_t)thread_id);
@@ -273,7 +273,7 @@ static inline pok_ret_e pok_thread_stop_target(pok_thread_id_t thread_id)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_stop(void)
+static inline int32_t pok_thread_stop(void)
 {
     return pok_syscall0(POK_SYSCALL_THREAD_STOPSELF);
 }
@@ -286,7 +286,7 @@ static inline pok_ret_e pok_thread_stop(void)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_thread_find(const char* name,
+static inline int32_t pok_thread_find(const char* name,
     pok_thread_id_t* id)
 {
     return pok_syscall2(POK_SYSCALL_THREAD_FIND,
@@ -303,7 +303,7 @@ static inline pok_ret_e pok_thread_find(const char* name,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e jet_resched(void)
+static inline int32_t jet_resched(void)
 {
     return pok_syscall0(POK_SYSCALL_RESCHED);
 }
@@ -316,7 +316,7 @@ static inline pok_ret_e jet_resched(void)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e jet_msection_enter_helper(msection_t* section)
+static inline int32_t jet_msection_enter_helper(msection_t* section)
 {
     return pok_syscall1(POK_SYSCALL_MSECTION_ENTER_HELPER,
         (uintptr_t)section);
@@ -330,7 +330,7 @@ static inline pok_ret_e jet_msection_enter_helper(msection_t* section)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e jet_msection_wait(msection_t* section,
+static inline int32_t jet_msection_wait(msection_t* section,
     const pok_time_t* timeout)
 {
     return pok_syscall2(POK_SYSCALL_MSECTION_WAIT,
@@ -346,7 +346,7 @@ static inline pok_ret_e jet_msection_wait(msection_t* section,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e jet_msection_notify(msection_t* section,
+static inline int32_t jet_msection_notify(msection_t* section,
     pok_thread_id_t thread_id)
 {
     return pok_syscall2(POK_SYSCALL_MSECTION_NOTIFY,
@@ -362,7 +362,7 @@ static inline pok_ret_e jet_msection_notify(msection_t* section,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e jet_msection_wq_notify(msection_t* section,
+static inline int32_t jet_msection_wq_notify(msection_t* section,
     msection_wq_t* wq,
     pok_bool_t is_all)
 {
@@ -380,7 +380,7 @@ static inline pok_ret_e jet_msection_wq_notify(msection_t* section,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e jet_msection_wq_size(msection_t* section,
+static inline int32_t jet_msection_wq_size(msection_t* section,
     msection_wq_t* wq,
     size_t* size)
 {
@@ -400,7 +400,7 @@ static inline pok_ret_e jet_msection_wq_size(msection_t* section,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_partition_set_mode_current(pok_partition_mode_e mode)
+static inline int32_t pok_partition_set_mode_current(pok_partition_mode_e mode)
 {
     return pok_syscall1(POK_SYSCALL_PARTITION_SET_MODE,
         (uintptr_t)mode);
@@ -414,7 +414,7 @@ static inline pok_ret_e pok_partition_set_mode_current(pok_partition_mode_e mode
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_current_partition_get_status(pok_partition_status_t* status)
+static inline int32_t pok_current_partition_get_status(pok_partition_status_t* status)
 {
     return pok_syscall1(POK_SYSCALL_PARTITION_GET_STATUS,
         (uintptr_t)status);
@@ -428,7 +428,7 @@ static inline pok_ret_e pok_current_partition_get_status(pok_partition_status_t*
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_current_partition_inc_lock_level(int32_t* lock_level)
+static inline int32_t pok_current_partition_inc_lock_level(int32_t* lock_level)
 {
     return pok_syscall1(POK_SYSCALL_PARTITION_INC_LOCK_LEVEL,
         (uintptr_t)lock_level);
@@ -442,7 +442,7 @@ static inline pok_ret_e pok_current_partition_inc_lock_level(int32_t* lock_level
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_current_partition_dec_lock_level(int32_t* lock_level)
+static inline int32_t pok_current_partition_dec_lock_level(int32_t* lock_level)
 {
     return pok_syscall1(POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL,
         (uintptr_t)lock_level);
@@ -459,7 +459,7 @@ static inline pok_ret_e pok_current_partition_dec_lock_level(int32_t* lock_level
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_error_thread_create(uint32_t stack_size,
+static inline int32_t pok_error_thread_create(uint32_t stack_size,
     void* entry)
 {
     return pok_syscall2(POK_SYSCALL_ERROR_HANDLER_CREATE,
@@ -475,7 +475,7 @@ static inline pok_ret_e pok_error_thread_create(uint32_t stack_size,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_error_thread_configure(uint32_t concurrency_control,
+static inline int32_t pok_error_thread_configure(uint32_t concurrency_control,
     int32_t processor_core_id)
 {
     return pok_syscall2(POK_SYSCALL_ERROR_HANDLER_CONFIGURE,
@@ -491,7 +491,7 @@ static inline pok_ret_e pok_error_thread_configure(uint32_t concurrency_control,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_error_raise_application_error(const char* msg,
+static inline int32_t pok_error_raise_application_error(const char* msg,
     size_t msg_size)
 {
     return pok_syscall2(POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR,
@@ -507,7 +507,7 @@ static inline pok_ret_e pok_error_raise_application_error(const char* msg,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_error_get(pok_error_status_t* status,
+static inline int32_t pok_error_get(pok_error_status_t* status,
     void* msg)
 {
     return pok_syscall2(POK_SYSCALL_ERROR_GET,
@@ -523,7 +523,7 @@ static inline pok_ret_e pok_error_get(pok_error_status_t* status,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_error_report_application_message(const char* msg,
+static inline int32_t pok_error_report_application_message(const char* msg,
     size_t msg_size)
 {
     return pok_syscall2(POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE,
@@ -540,7 +540,7 @@ static inline pok_ret_e pok_error_report_application_message(const char* msg,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_error_raise_os_error(const char* msg,
+static inline int32_t pok_error_raise_os_error(const char* msg,
     size_t msg_size)
 {
     return pok_syscall2(POK_SYSCALL_ERROR_RAISE_OS_ERROR,
@@ -559,7 +559,7 @@ static inline pok_ret_e pok_error_raise_os_error(const char* msg,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_sampling_create(const char* name,
+static inline int32_t pok_port_sampling_create(const char* name,
     pok_port_size_t size,
     pok_port_direction_t direction,
     const pok_time_t* refresh,
@@ -581,7 +581,7 @@ static inline pok_ret_e pok_port_sampling_create(const char* name,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_sampling_write(pok_port_id_t id,
+static inline int32_t pok_port_sampling_write(pok_port_id_t id,
     const void* data,
     pok_port_size_t len)
 {
@@ -599,7 +599,7 @@ static inline pok_ret_e pok_port_sampling_write(pok_port_id_t id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_sampling_read(pok_port_id_t id,
+static inline int32_t pok_port_sampling_read(pok_port_id_t id,
     void* data,
     pok_port_size_t* len,
     pok_bool_t* valid)
@@ -619,7 +619,7 @@ static inline pok_ret_e pok_port_sampling_read(pok_port_id_t id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_sampling_id(const char* name,
+static inline int32_t pok_port_sampling_id(const char* name,
     pok_port_id_t* id)
 {
     return pok_syscall2(POK_SYSCALL_MIDDLEWARE_SAMPLING_ID,
@@ -635,7 +635,7 @@ static inline pok_ret_e pok_port_sampling_id(const char* name,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_sampling_status(pok_port_id_t id,
+static inline int32_t pok_port_sampling_status(pok_port_id_t id,
     pok_port_sampling_status_t* status)
 {
     return pok_syscall2(POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS,
@@ -651,7 +651,7 @@ static inline pok_ret_e pok_port_sampling_status(pok_port_id_t id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_sampling_check(pok_port_id_t id)
+static inline int32_t pok_port_sampling_check(pok_port_id_t id)
 {
     return pok_syscall1(POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK,
         (uintptr_t)id);
@@ -667,7 +667,7 @@ static inline pok_ret_e pok_port_sampling_check(pok_port_id_t id)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_queuing_create_packed(const char* name,
+static inline int32_t pok_port_queuing_create_packed(const char* name,
     const pok_port_queuing_create_arg_t* arg,
     pok_port_id_t* id)
 {
@@ -685,7 +685,7 @@ static inline pok_ret_e pok_port_queuing_create_packed(const char* name,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_queuing_send(pok_port_id_t id,
+static inline int32_t pok_port_queuing_send(pok_port_id_t id,
     const void* data,
     pok_port_size_t len,
     const pok_time_t* timeout)
@@ -705,7 +705,7 @@ static inline pok_ret_e pok_port_queuing_send(pok_port_id_t id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_queuing_receive(pok_port_id_t id,
+static inline int32_t pok_port_queuing_receive(pok_port_id_t id,
     const pok_time_t* timeout,
     void* data,
     pok_port_size_t* len)
@@ -725,7 +725,7 @@ static inline pok_ret_e pok_port_queuing_receive(pok_port_id_t id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_queuing_id(const char* name,
+static inline int32_t pok_port_queuing_id(const char* name,
     pok_port_id_t* id)
 {
     return pok_syscall2(POK_SYSCALL_MIDDLEWARE_QUEUEING_ID,
@@ -741,7 +741,7 @@ static inline pok_ret_e pok_port_queuing_id(const char* name,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_queuing_status(pok_port_id_t id,
+static inline int32_t pok_port_queuing_status(pok_port_id_t id,
     pok_port_queuing_status_t* status)
 {
     return pok_syscall2(POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS,
@@ -757,7 +757,7 @@ static inline pok_ret_e pok_port_queuing_status(pok_port_id_t id,
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_port_queuing_clear(pok_port_id_t id)
+static inline int32_t pok_port_queuing_clear(pok_port_id_t id)
 {
     return pok_syscall1(POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR,
         (uintptr_t)id);
@@ -774,7 +774,7 @@ static inline pok_ret_e pok_port_queuing_clear(pok_port_id_t id)
  * its arguments are passed to the kernel as uintptr_t (generated from
  * syscall_map_arinc.h.in).
  */
-static inline pok_ret_e pok_memory_block_get_status(const char* name,
+static inline int32_t pok_memory_block_get_status(const char* name,
     jet_memory_block_status_t* status)
 {
     return pok_syscall2(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS,

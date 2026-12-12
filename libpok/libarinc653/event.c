@@ -43,6 +43,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: moved from libpok/arinc653/ to
  * libpok/libarinc653/; it includes <strings.h> for strncasecmp(), which
  * is declared there, no longer in <string.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the services map the error numbers
+ * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
+ * codes, to the same return codes of ARINC 653; the results of the kernel are
+ * int32_t instead of pok_ret_e.
  */
 
 /**
@@ -269,7 +274,7 @@ void CREATE_EVENT (const EVENT_NAME_TYPE EVENT_NAME,
  * 3. Call @p msection_enter() with the address of @p{event->section}.
  * 4. Set @p{event->event_state} to @p{UP}.
  * 5. If @p{msection_wq_notify(&event->section, &event->process_queue, TRUE)} is
- *    equal to @p{POK_ERRNO_OK}:
+ *    equal to @p{EOK}:
  *    1. Set @p t to @p{event->process_queue.first}.
  *    2. Repeat the following while @p t is not equal to @p{JET_THREAD_ID_NONE}
  *       (at least once):
@@ -301,7 +306,7 @@ void SET_EVENT (EVENT_ID_TYPE EVENT_ID,
    event->event_state = UP;
 
    if(msection_wq_notify(&event->section, &event->process_queue, TRUE)
-      == POK_ERRNO_OK) {
+      == EOK) {
       // There are processes waiting for event.
       // We are already woken up them, so just cleanup the process queue.
       pok_thread_id_t t = event->process_queue.first;
@@ -428,15 +433,15 @@ void RESET_EVENT (EVENT_ID_TYPE EVENT_ID,
  *    2. Call @p arinc_process_queue_add_common() with the arguments the address
  *       of @p{event->process_queue} and @p{PRIORITY}.
  *    3. Depending on @p{msection_wait(&event->section, TIME_OUT)}:
- *       1. Case @p{POK_ERRNO_OK}:
+ *       1. Case @p{EOK}:
  *          1. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *          2. Leave the switch.
- *       2. Case @p{POK_ERRNO_MODE} or @p{POK_ERRNO_CANCELLED}:
+ *       2. Case @p{EDEADLK} or @p{ECANCELED}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{event->process_queue} and @p t.
  *          2. Set @p{*RETURN_CODE} to @p{INVALID_MODE}.
  *          3. Leave the switch.
- *       3. Case @p{POK_ERRNO_TIMEOUT}:
+ *       3. Case @p{ETIMEDOUT}:
  *          1. Call @p msection_wq_del() with the arguments the address of
  *             @p{event->process_queue} and @p t.
  *          2. Set @p{*RETURN_CODE} to @p{TIMED_OUT}.
@@ -494,16 +499,18 @@ void WAIT_EVENT (EVENT_ID_TYPE EVENT_ID,
 
       switch(msection_wait(&event->section, TIME_OUT))
       {
-      case POK_ERRNO_OK:
+      case EOK:
          // Event become UP.
          *RETURN_CODE = NO_ERROR;
          break;
-      case POK_ERRNO_MODE: // Waiting is not allowed
-      case POK_ERRNO_CANCELLED: // Thread has been STOP()-ed or [IPPC] server thread has been cancelled.
+      case EDEADLK: // Waiting is not allowed
+      case ECANCELED:
+         // Thread has been STOP()-ed or [IPPC] server thread has been
+         // cancelled.
          msection_wq_del(&event->process_queue, t);
          *RETURN_CODE = INVALID_MODE;
          break;
-      case POK_ERRNO_TIMEOUT:
+      case ETIMEDOUT:
          // Timeout
          msection_wq_del(&event->process_queue, t);
          *RETURN_CODE = TIMED_OUT;
