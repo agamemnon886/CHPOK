@@ -40,6 +40,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: pok_partition_start() sets up the
  * allocator of malloc() (__malloc_init()) once the heap starts; heap_limit,
  * the start of the arena of malloc(), is defined here.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: pok_partition_start() records the
+ * start of the partition for clock() (__libc_time_init()).
  */
 
 /**
@@ -51,6 +54,7 @@
 #include <kernel_shared_data.h>
 #include <init_arinc.h>
 #include <smalloc.h>
+#include <core/time.h>
 
 char* heap_current = NULL;
 
@@ -62,9 +66,9 @@ char* heap_limit = NULL;
  *
  * @description
  * The entry of the partition's main thread: sets the errno of every process
- * to 0, sets up the user-only fields of the data shared with the kernel, the
- * heap and the allocator of malloc(), initializes the ARINC 653 objects, then
- * runs main().
+ * to 0, records the start of the partition for clock(), sets up the
+ * user-only fields of the data shared with the kernel, the heap and the
+ * allocator of malloc(), initializes the ARINC 653 objects, then runs main().
  *
  * @return 0.
  *
@@ -84,16 +88,18 @@ char* heap_limit = NULL;
  *
  * @design
  * 1. Call @p{__errno_init()}.
- * 2. Set @p kshd.main_thread_id to @p kshd.current_thread_id.
- * 3. Set @p kshd.error_thread_id to @p{JET_THREAD_ID_NONE}.
- * 4. Set @p heap_current to @p kshd.heap_start.
- * 5. Call @p{__malloc_init()}.
- * 6. Call @p libjet_arinc_init().
- * 7. Call @p main().
- * 8. Return @p{(0)}.
+ * 2. Call @p{__libc_time_init()}.
+ * 3. Set @p kshd.main_thread_id to @p kshd.current_thread_id.
+ * 4. Set @p kshd.error_thread_id to @p{JET_THREAD_ID_NONE}.
+ * 5. Set @p heap_current to @p kshd.heap_start.
+ * 6. Call @p{__malloc_init()}.
+ * 7. Call @p libjet_arinc_init().
+ * 8. Call @p main().
+ * 9. Return @p{(0)}.
  *
  * @calls
  * - `__errno_init()`
+ * - `__libc_time_init()`
  * - `__malloc_init()`
  * - libjet_arinc_init()
  * - main()
@@ -101,6 +107,7 @@ char* heap_limit = NULL;
 int32_t pok_partition_start (void)
 {
    __errno_init();
+   __libc_time_init();
 
    // Setup user-only fields of kernel shared data.
    kshd.main_thread_id = kshd.current_thread_id;

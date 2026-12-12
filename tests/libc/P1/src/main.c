@@ -51,7 +51,11 @@
  * setvbuf(), setbuf(), ferror(), feof(), clearerr(), perror()). Checks of
  * sscanf() and vsscanf(), named after their HLRs. Checks of the two clocks
  * of clock_gettime(): CLOCK_REALTIME gives the calendar time, CLOCK_MONOTONIC
- * the time since the start.
+ * the time since the start. The checks of the time functions are named after
+ * their HLRs and cover the dates before 1970 and up to the limits of tm_year,
+ * EOVERFLOW, mktime() normalising, asctime() ranges, clock(), clock_getres(),
+ * timespec_get(), tzset() and tzname, and the flags, widths, %s, %z and %Z of
+ * strftime().
  */
 
 /*
@@ -2188,79 +2192,510 @@ static void test_ctype(void)
                toupper, 0x61, -32);
 }
 
-static void test_time(void)
+/*
+ * TRUE if tm holds the given date and time, its day of the week and of the
+ * year, and the members of UTC (tm_isdst 0, tm_gmtoff 0, tm_zone "UTC").
+ */
+static pok_bool_t tm_is(const struct tm *tm, int year, int mon, int mday,
+                        int hour, int min, int sec, int wday, int yday)
 {
-    time_t t0 = 0;
+    return (tm->tm_year == year) && (tm->tm_mon == mon)
+        && (tm->tm_mday == mday) && (tm->tm_hour == hour)
+        && (tm->tm_min == min) && (tm->tm_sec == sec)
+        && (tm->tm_wday == wday) && (tm->tm_yday == yday)
+        && (tm->tm_isdst == 0) && (tm->tm_gmtoff == 0)
+        && (tm->tm_zone != NULL) && same(tm->tm_zone, "UTC");
+}
+
+/* Sets tm to a broken-down time of the test, in UTC. */
+static void tm_set(struct tm *tm, int year, int mon, int mday, int hour,
+                   int min, int sec)
+{
+    tm->tm_year = year;
+    tm->tm_mon = mon;
+    tm->tm_mday = mday;
+    tm->tm_hour = hour;
+    tm->tm_min = min;
+    tm->tm_sec = sec;
+    tm->tm_wday = 0;
+    tm->tm_yday = 0;
+    tm->tm_isdst = 0;
+    tm->tm_gmtoff = 0;
+    tm->tm_zone = "UTC";
+}
+
+/* gmtime(), gmtime_r(), localtime(), localtime_r() and mktime(). */
+static void test_time_broken_down(void)
+{
+    time_t t = 0;
     time_t leap = 951827696;                    /* 2000-02-29 12:34:56 UTC */
-    time_t now;
+    time_t tmax = 67768036191676799;   /* 31 Dec of the year INT_MAX + 1900 */
+    time_t tmin = -67768040609740800;  /* 1 Jan of the year INT_MIN + 1900 */
     struct tm tm;
+    struct tm *r;
+
+    r = gmtime_r(&t, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_01: gmtime_r() of the Epoch",
+               (r == &tm) && tm_is(&tm, 70, 0, 1, 0, 0, 0, 4, 0));
+    r = gmtime_r(&leap, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_01: gmtime_r() of a leap day",
+               (r == &tm) && tm_is(&tm, 100, 1, 29, 12, 34, 56, 2, 59));
+    t = -1;
+    r = gmtime_r(&t, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_01: gmtime_r() before the Epoch",
+               (r == &tm) && tm_is(&tm, 69, 11, 31, 23, 59, 59, 3, 364));
+    t = -2203891200;                            /* 1900-03-01, not leap */
+    (void) gmtime_r(&t, &tm);
+    check_true("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_01: "
+               "1 March 1900", tm_is(&tm, 0, 2, 1, 0, 0, 0, 4, 59));
+    t = -62135596800;                           /* 0001-01-01 */
+    (void) gmtime_r(&t, &tm);
+    check_true("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_01: "
+               "1 January of the year 1", tm_is(&tm, -1899, 0, 1, 0, 0, 0, 1,
+                                                0));
+    r = gmtime_r(&tmax, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_01: the last time that fits",
+               (r == &tm) && tm_is(&tm, INT_MAX, 11, 31, 23, 59, 59, 3, 364));
+    r = gmtime_r(&tmin, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_01: the first time that fits",
+               (r == &tm) && tm_is(&tm, INT_MIN, 0, 1, 0, 0, 0, 4, 0));
+    tm.tm_sec = 99;
+    errno = 0;
+    t = tmax + 1;
+    r = gmtime_r(&t, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_02: gmtime_r() of a year after "
+               "INT_MAX", (r == NULL) && (errno == EOVERFLOW)
+               && (tm.tm_sec == 99));
+    errno = 0;
+    t = tmin - 1;
+    r = gmtime_r(&t, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_02: gmtime_r() of a year before "
+               "INT_MIN", (r == NULL) && (errno == EOVERFLOW)
+               && (tm.tm_sec == 99));
+    errno = 0;
+    t = INT64_MAX;
+    r = gmtime_r(&t, &tm);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_R_02: gmtime_r() of INT64_MAX",
+               (r == NULL) && (errno == EOVERFLOW));
+
+    r = gmtime(&leap);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_01: gmtime() of a leap day",
+               (r != NULL) && tm_is(r, 100, 1, 29, 12, 34, 56, 2, 59));
+    r = gmtime(&tmax);
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_01: gmtime() of the last time",
+               (r != NULL) && tm_is(r, INT_MAX, 11, 31, 23, 59, 59, 3, 364));
+    errno = 0;
+    t = INT64_MIN;
+    check_true("HLRQ_LIBC_GMTIME_GMTIME_02: gmtime() of INT64_MIN",
+               (gmtime(&t) == NULL) && (errno == EOVERFLOW));
+
+    r = localtime_r(&leap, &tm);
+    check_true("HLRQ_LIBC_LOCALTIME_LOCALTIME_R_01: localtime_r() is UTC",
+               (r == &tm) && tm_is(&tm, 100, 1, 29, 12, 34, 56, 2, 59));
+    errno = 0;
+    t = tmax + 1;
+    check_true("HLRQ_LIBC_LOCALTIME_LOCALTIME_R_02: localtime_r() of a year "
+               "after INT_MAX", (localtime_r(&t, &tm) == NULL)
+               && (errno == EOVERFLOW));
+    tzname[0] = NULL;
+    tzname[1] = NULL;
+    r = localtime(&leap);
+    check_true("HLRQ_LIBC_LOCALTIME_LOCALTIME_01: localtime() is UTC",
+               (r != NULL) && tm_is(r, 100, 1, 29, 12, 34, 56, 2, 59)
+               && (tzname[0] != NULL) && same(tzname[0], "UTC")
+               && (tzname[1] != NULL) && same(tzname[1], "UTC"));
+    errno = 0;
+    check_true("HLRQ_LIBC_LOCALTIME_LOCALTIME_02: localtime() of a year "
+               "after INT_MAX", (localtime(&t) == NULL)
+               && (errno == EOVERFLOW));
+
+    tm_set(&tm, 100, 0, 32, 0, 0, 0);           /* 32 January 2000 */
+    tm.tm_isdst = 1;
+    tm.tm_zone = NULL;
+    tzname[0] = NULL;
+    check_int("HLRQ_LIBC_MKTIME_MKTIME_01: mktime() of 32 January",
+              mktime(&tm), 949363200);
+    check_true("HLRQ_LIBC_MKTIME_MKTIME_01: mktime() sets the members",
+               tm_is(&tm, 100, 1, 1, 0, 0, 0, 2, 31) && (tzname[0] != NULL)
+               && same(tzname[0], "UTC"));
+    tm_set(&tm, 70, 0, 1, 0, 0, -1);            /* the second before 1970 */
+    errno = 0;
+    check_int("HLRQ_LIBC_MKTIME_MKTIME_01: mktime() of 1969-12-31 23:59:59",
+              mktime(&tm), -1);
+    check_true("HLRQ_LIBC_MKTIME_MKTIME_01: errno unchanged, members set",
+               (errno == 0) && tm_is(&tm, 69, 11, 31, 23, 59, 59, 3, 364));
+    tm_set(&tm, 69, 24, 1, 0, 0, 0);            /* month 24 of 1969 */
+    check_int("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SECONDS_01: month 24",
+              mktime(&tm), 31536000);
+    tm_set(&tm, 100, -1, 1, 0, 0, 0);           /* month -1 of 2000 */
+    check_int("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SECONDS_01: month -1",
+              mktime(&tm), 944006400);
+    tm_set(&tm, 100, 1, 29, 12, 34, 56);
+    check_int("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01: "
+              "mktime() of a leap day", mktime(&tm), leap);
+    tm_set(&tm, -1899, 0, 1, 0, 0, 0);
+    check_int("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01: "
+              "1 January of the year 1", mktime(&tm), -62135596800);
+    tm_set(&tm, INT_MAX, 11, 31, 23, 59, 59);
+    check_int("HLRQ_LIBC_MKTIME_MKTIME_01: the last time that fits",
+              mktime(&tm), tmax);
+    tm_set(&tm, INT_MAX, 12, 1, 0, 0, 0);
+    errno = 0;
+    check_int("HLRQ_LIBC_MKTIME_MKTIME_02: mktime() of a year after INT_MAX",
+              mktime(&tm), -1);
+    check_true("HLRQ_LIBC_MKTIME_MKTIME_02: EOVERFLOW, members unchanged",
+               (errno == EOVERFLOW) && (tm.tm_mon == 12) && (tm.tm_mday == 1)
+               && (tm.tm_year == INT_MAX));
+}
+
+/* asctime(), ctime() and difftime(). */
+static void test_time_strings(void)
+{
+    time_t leap = 951827696;                    /* 2000-02-29 12:34:56 UTC */
+    time_t t;
+    struct tm tm;
+
+    tm_set(&tm, 100, 1, 29, 12, 34, 56);
+    tm.tm_wday = 2;
+    check_str("HLRQ_LIBC_ASCTIME_ASCTIME_01: asctime() of a leap day",
+              asctime(&tm), "Tue Feb 29 12:34:56 2000\n");
+    tm_set(&tm, -900, 0, 1, 0, 0, 60);
+    tm.tm_wday = 4;
+    check_str("HLRQ_LIBC_ASCTIME_ASCTIME_01: asctime() of the year 1000",
+              asctime(&tm), "Thu Jan  1 00:00:60 1000\n");
+    tm_set(&tm, 8099, 11, 31, 23, 59, 59);
+    tm.tm_wday = 5;
+    check_str("HLRQ_LIBC_ASCTIME_ASCTIME_01: asctime() of the year 9999",
+              asctime(&tm), "Fri Dec 31 23:59:59 9999\n");
+    tm.tm_year = 8100;
+    errno = 0;
+    check_true("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the year 10000",
+               (asctime(&tm) == NULL) && (errno == EOVERFLOW));
+    tm.tm_year = -901;
+    errno = 0;
+    check_true("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the year 999",
+               (asctime(&tm) == NULL) && (errno == EOVERFLOW));
+    tm.tm_year = 100;
+    tm.tm_mon = 12;
+    errno = 0;
+    check_true("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the month 12",
+               (asctime(&tm) == NULL) && (errno == EOVERFLOW));
+    tm.tm_mon = 0;
+    tm.tm_wday = 7;
+    errno = 0;
+    check_true("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the day 7",
+               (asctime(&tm) == NULL) && (errno == EOVERFLOW));
+    tm.tm_wday = 0;
+    tm.tm_mday = 0;
+    errno = 0;
+    check_true("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the 0th",
+               (asctime(&tm) == NULL) && (errno == EOVERFLOW));
+    tm.tm_mday = 1;
+    tm.tm_sec = 61;
+    errno = 0;
+    check_true("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the second 61",
+               (asctime(&tm) == NULL) && (errno == EOVERFLOW));
+
+    check_str("HLRQ_LIBC_CTIME_CTIME_01: ctime() of a leap day",
+              ctime(&leap), "Tue Feb 29 12:34:56 2000\n");
+    t = 253402300800;                           /* 10000-01-01 */
+    errno = 0;
+    check_true("HLRQ_LIBC_CTIME_CTIME_02: ctime() of the year 10000",
+               (ctime(&t) == NULL) && (errno == EOVERFLOW));
+    t = INT64_MAX;
+    errno = 0;
+    check_true("HLRQ_LIBC_CTIME_CTIME_02: ctime() of INT64_MAX",
+               (ctime(&t) == NULL) && (errno == EOVERFLOW));
+
+    check_int("HLRQ_LIBC_DIFFTIME_DIFFTIME_01: difftime(10, 4)",
+              (int64_t) difftime(10, 4), 6);
+    check_int("HLRQ_LIBC_DIFFTIME_DIFFTIME_01: difftime(4, 10)",
+              (int64_t) difftime(4, 10), -6);
+}
+
+/* The clocks: time(), clock(), clock_gettime(), clock_getres(), tzset(). */
+static void test_time_clocks(void)
+{
+    time_t now;
+    time_t stored = 0;
     struct timespec ts;
     struct timespec mono0;
     struct timespec mono1;
-    char buf[64];
+    clock_t c0;
+    clock_t c1;
+    int64_t start0;
+    int64_t start1;
+    int32_t i;
+    volatile int32_t spin = 0;
     int ret;
     int ret2;
 
-    (void) gmtime_r(&t0, &tm);
-    check_true("gmtime epoch",
-               (tm.tm_year == 70) && (tm.tm_mon == 0) && (tm.tm_mday == 1)
-               && (tm.tm_wday == 4) && (tm.tm_yday == 0));
-    (void) gmtime_r(&leap, &tm);
-    check_true("gmtime leap day",
-               (tm.tm_year == 100) && (tm.tm_mon == 1) && (tm.tm_mday == 29)
-               && (tm.tm_hour == 12) && (tm.tm_min == 34)
-               && (tm.tm_sec == 56) && (tm.tm_wday == 2)
-               && (tm.tm_yday == 59));
-    check_str("asctime", asctime(&tm), "Tue Feb 29 12:34:56 2000\n");
-    (void) strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S %a %b %j %%", &tm);
-    check_str("strftime basic", buf, "2000-02-29 12:34:56 Tue Feb 060 %");
-    (void) strftime(buf, sizeof(buf), "%F %T|%D|%e|%y|%C|%u|%w", &tm);
-    check_str("strftime compound", buf,
-              "2000-02-29 12:34:56|02/29/00|29|00|20|2|2");
-    (void) strftime(buf, sizeof(buf), "%I %p|%A %B", &tm);
-    check_str("strftime 12h, names", buf, "12 PM|Tuesday February");
-    (void) strftime(buf, sizeof(buf), "%G-W%V-%u|%U|%W", &tm);
-    check_str("strftime ISO week", buf, "2000-W09-2|09|09");
-    check_int("strftime too small",
-              (int64_t) strftime(buf, 4, "%Y-%m-%d", &tm), 0);
-    check_int("strftime text too long",
-              (int64_t) strftime(buf, 4, "abcdef", &tm), 0);
-    check_int("strftime result",
-              (int64_t) strftime(buf, sizeof(buf), "%Y!", &tm), 5);
-    (void) strftime(buf, sizeof(buf), "%z|%Z|%n|%t", &tm);
-    check_str("strftime %z %Z %n %t", buf, "+0000||\n|\t");
-
-    t0 = 1609632309;                    /* 2021-01-03 00:05:09 UTC, Sunday */
-    (void) gmtime_r(&t0, &tm);
-    (void) strftime(buf, sizeof(buf), "%G-W%V-%u|%g|%U|%W|%e|%I %p", &tm);
-    check_str("strftime ISO year before", buf,
-              "2020-W53-7|20|01|00| 3|12 AM");
-    (void) strftime(buf, sizeof(buf), "%c|%r|%x|%X", &tm);
-    check_str("strftime %c %r %x %X", buf,
-              "Sun Jan  3 00:05:09 2021|12:05:09 AM|01/03/21|00:05:09");
-    t0 = 1230595141;                    /* 2008-12-29 23:59:01 UTC, Monday */
-    (void) gmtime_r(&t0, &tm);
-    (void) strftime(buf, sizeof(buf), "%G-W%V-%u|%g|%U|%W|%e|%I %p", &tm);
-    check_str("strftime ISO year after", buf,
-              "2009-W01-1|09|52|52|29|11 PM");
-    check_int("difftime", (int64_t) difftime(10, 4), 6);
-
+    now = time(&stored);
+    check_true("HLRQ_LIBC_TIME_TIME_01: time() returns and stores the time",
+               (now == stored) && (now > 0));
     /* The real-time clock gives the calendar time, as time() does. */
     ret = clock_gettime(CLOCK_REALTIME, &ts);
-    now = time(NULL);
-    check_true("clock_gettime(CLOCK_REALTIME) is the calendar time",
-               (ret == 0) && (ts.tv_sec >= (now - 1))
-               && (ts.tv_sec <= (now + 1)));
+    check_true("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01: CLOCK_REALTIME is "
+               "the calendar time", (ret == 0) && (ts.tv_sec >= (now - 1))
+               && (ts.tv_sec <= (now + 1)) && (ts.tv_nsec >= 0)
+               && (ts.tv_nsec < 1000000000));
     /* The monotonic clock gives the time since the start, which grows. */
     ret = clock_gettime(CLOCK_MONOTONIC, &mono0);
     ret2 = clock_gettime(CLOCK_MONOTONIC, &mono1);
-    check_true("clock_gettime(CLOCK_MONOTONIC) is the time since the start",
+    check_true("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01: CLOCK_MONOTONIC is "
+               "the time since the start",
                (ret == 0) && (ret2 == 0) && (mono0.tv_sec < 3600)
                && ((mono1.tv_sec > mono0.tv_sec)
                    || ((mono1.tv_sec == mono0.tv_sec)
                        && (mono1.tv_nsec >= mono0.tv_nsec))));
-    check_int("clock_gettime() of another clock",
+    errno = 0;
+    check_int("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02: another clock",
               clock_gettime((clockid_t) 2, &ts), -1);
+    check_int("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02: EINVAL", errno,
+              EINVAL);
+
+    ts.tv_sec = 5;
+    ts.tv_nsec = 5;
+    ret = clock_getres(CLOCK_REALTIME, &ts);
+    check_true("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01: CLOCK_REALTIME, 1 ns",
+               (ret == 0) && (ts.tv_sec == 0) && (ts.tv_nsec == 1));
+    ts.tv_nsec = 5;
+    ret = clock_getres(CLOCK_MONOTONIC, &ts);
+    check_true("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01: CLOCK_MONOTONIC, "
+               "1 ns", (ret == 0) && (ts.tv_sec == 0) && (ts.tv_nsec == 1));
+    check_int("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01: a null pointer",
+              clock_getres(CLOCK_MONOTONIC, NULL), 0);
+    errno = 0;
+    ts.tv_nsec = 5;
+    ret = clock_getres((clockid_t) 2, &ts);
+    check_true("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02: another clock",
+               (ret == -1) && (errno == EINVAL) && (ts.tv_nsec == 5));
+
+    now = time(NULL);
+    ret = timespec_get(&ts, TIME_UTC);
+    check_true("HLRQ_LIBC_TIMESPEC_GET_TIMESPEC_GET_01: TIME_UTC",
+               (ret == TIME_UTC) && (ts.tv_sec >= (now - 1))
+               && (ts.tv_sec <= (now + 1)));
+    check_int("HLRQ_LIBC_TIMESPEC_GET_TIMESPEC_GET_02: another base",
+              timespec_get(&ts, 0), 0);
+
+    /*
+     * clock() counts the microseconds from the start of the partition: the
+     * monotonic time minus clock() is that start, the same at two moments
+     * (within 10 ms, the calls between).
+     */
+    c0 = clock();
+    ret = clock_gettime(CLOCK_MONOTONIC, &mono0);
+    for (i = 0; i < 100000; i++) {
+        spin = spin + 1;
+    }
+    c1 = clock();
+    ret2 = clock_gettime(CLOCK_MONOTONIC, &mono1);
+    start0 = ((mono0.tv_sec * 1000000) + (mono0.tv_nsec / 1000)) - c0;
+    start1 = ((mono1.tv_sec * 1000000) + (mono1.tv_nsec / 1000)) - c1;
+    check_true("HLRQ_LIBC_CLOCK_CLOCK_01: clock() is the time since the "
+               "start", (CLOCKS_PER_SEC == 1000000) && (c0 >= 0)
+               && (c1 >= c0) && (ret == 0) && (ret2 == 0) && (start0 >= 0));
+    check_true("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01: clock() counts "
+               "from a fixed start", ((start1 - start0) < 10000)
+               && ((start0 - start1) < 10000));
+
+    tzname[0] = NULL;
+    tzname[1] = NULL;
+    tzset();
+    check_true("HLRQ_LIBC_TZSET_TZSET_01: tzname is UTC",
+               (tzname[0] != NULL) && same(tzname[0], "UTC")
+               && (tzname[1] != NULL) && same(tzname[1], "UTC"));
+}
+
+/* Checks the output of strftime() for a format. */
+static void check_strftime(const char *name, const char *format,
+                           const struct tm *tm, const char *want)
+{
+    char buf[64];
+    size_t n;
+    size_t len = 0U;
+
+    while (want[len] != '\0') {
+        len++;
+    }
+    n = strftime(buf, sizeof(buf), format, tm);
+    if (n == len) {
+        check_str(name, buf, want);
+    } else {
+        check_int(name, (int64_t) n, (int64_t) len);
+    }
+}
+
+/* strftime() and its conversions. */
+static void test_strftime(void)
+{
+    static char big[1100];
+    struct tm tm;
+    struct tm leap;
+    time_t t;
+    size_t n;
+
+    t = 951827696;                              /* 2000-02-29 12:34:56 UTC */
+    (void) gmtime_r(&t, &leap);
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_01: numbers and names",
+                   "%Y-%m-%d %H:%M:%S %a %b %j %%", &leap,
+                   "2000-02-29 12:34:56 Tue Feb 060 %");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_FORMAT_01: composite conversions",
+                   "%F %T|%D|%e|%y|%C|%u|%w", &leap,
+                   "2000-02-29 12:34:56|02/29/00|29|00|20|2|2");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_01: 12-hour clock, names",
+                   "%I %p|%A %B|%h|%R", &leap,
+                   "12 PM|Tuesday February|Feb|12:34");
+    check_strftime("HLRQ_LIBC_STRFTIME_ISO_WEEK_01: ISO week",
+                   "%G-W%V-%u|%U|%W", &leap, "2000-W09-2|09|09");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_01: %z %Z %n %t",
+                   "%z|%Z|%n|%t", &leap, "+0000|UTC|\n|\t");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_05: %s",
+                   "%s", &leap, "951827696");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_06: %z and %Z",
+                   "%z|%Z", &leap, "+0000|UTC");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_COMPOSITE_FORMAT_02: %d is no "
+                   "format", "%d", &leap, "29");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_01: %a", "%a", &leap,
+                   "Tue");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_STRING_01: %A", "%A", &leap,
+                   "Tuesday");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_01: %j", "%j", &leap,
+                   "060");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_04: %Y with flags",
+                   "%+4Y|%+5Y|%05Y|%6Y|%+Y", &leap,
+                   "2000|+2000|02000|002000|2000");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_02: %C with flags",
+                   "%C|%+C|%+3C|%04C", &leap, "20|20|+20|0020");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_03: %F with flags",
+                   "%+F|%+10F|%+12F|%011F", &leap,
+                   "2000-02-29|2000-02-29|+02000-02-29|02000-02-29");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_04: %G with flags",
+                   "%+5G|%06G", &leap, "+2000|002000");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_FORMAT_01: E and O ignored",
+                   "%EY|%Od|%OH|%Ec", &leap,
+                   "2000|29|12|Tue Feb 29 12:34:56 2000");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_07: undefined conversion",
+                   "%Q", &leap, "??");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_FORMAT_03: format ends after %",
+                   "ab%", &leap, "ab");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_FORMAT_03: ends after the width",
+                   "ab%+5", &leap, "ab");
+
+    tm = leap;
+    tm.tm_year = -1901;                         /* the year -1 */
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01: a negative year",
+                   "%Y|%+5Y|%C|%y", &tm, "-1|-0001|00|99");
+    tm.tm_year = 12345 - 1900;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01: the year 12345",
+                   "%Y|%+Y|%C|%+C", &tm, "12345|+12345|123|+123");
+    tm.tm_year = 99 - 1900;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_DIGITS_01: the year 99",
+                   "%Y|%C|%y", &tm, "99|00|99");
+
+    tm = leap;
+    tm.tm_gmtoff = 19800;
+    tm.tm_zone = NULL;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01: +5:30, no name",
+                   "%z|%Z", &tm, "+0530|");
+    tm.tm_gmtoff = -3600;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01: -1:00",
+                   "%z", &tm, "-0100");
+    tm.tm_isdst = -1;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02: tm_isdst -1",
+                   "%z", &tm, "");
+
+    tm = leap;
+    tm.tm_hour = 0;
+    tm.tm_mday = 3;
+    tm.tm_yday = 0;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_01: midnight, the 3rd",
+                   "%I %p|%e|%j", &tm, "12 AM| 3|001");
+    tm.tm_hour = 13;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_CONVERT_01: 1 PM",
+                   "%I %p", &tm, "01 PM");
+    tm.tm_wday = 9;
+    tm.tm_mon = -1;
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_02: names out of "
+                   "range", "%a|%b", &tm, "?|?");
+
+    t = 1609632309;                     /* 2021-01-03 00:05:09 UTC, Sunday */
+    (void) gmtime_r(&t, &tm);
+    check_strftime("HLRQ_LIBC_STRFTIME_ISO_WEEK_01: ISO year before",
+                   "%G-W%V-%u|%g|%U|%W|%e|%I %p", &tm,
+                   "2020-W53-7|20|01|00| 3|12 AM");
+    check_strftime("HLRQ_LIBC_STRFTIME_TIME_COMPOSITE_FORMAT_01: %c %r %x "
+                   "%X", "%c|%r|%x|%X", &tm,
+                   "Sun Jan  3 00:05:09 2021|12:05:09 AM|01/03/21|00:05:09");
+    t = 1230595141;                     /* 2008-12-29 23:59:01 UTC, Monday */
+    (void) gmtime_r(&t, &tm);
+    check_strftime("HLRQ_LIBC_STRFTIME_ISO_WEEK_01: ISO year after",
+                   "%G-W%V-%u|%g|%U|%W|%e|%I %p", &tm,
+                   "2009-W01-1|09|52|52|29|11 PM");
+    t = 1609372800;                             /* 2020-12-31, Thursday */
+    (void) gmtime_r(&t, &tm);
+    check_strftime("HLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_01: 53 weeks, "
+                   "Thursday", "%G-W%V-%u", &tm, "2020-W53-4");
+    t = 1104537600;                             /* 2005-01-01, Saturday */
+    (void) gmtime_r(&t, &tm);
+    check_strftime("HLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_01: 53 weeks, leap "
+                   "Wednesday", "%G-W%V-%u", &tm, "2004-W53-6");
+    t = 1072915200;                             /* 2004-01-01, Thursday */
+    (void) gmtime_r(&t, &tm);
+    check_strftime("HLRQ_LIBC_STRFTIME_ISO_WEEK_01: week 1 of 53",
+                   "%G-W%V-%u", &tm, "2004-W01-4");
+    t = 1230595141;                     /* 2008-12-29, Monday: 2009-W01 */
+    (void) gmtime_r(&t, &tm);
+    check_strftime("HLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_02: 52 weeks in 2008",
+                   "%V", &tm, "01");
+
+    errno = 0;
+    check_int("HLRQ_LIBC_STRFTIME_STRFTIME_02: too small",
+              (int64_t) strftime(big, 4, "%Y-%m-%d", &leap), 0);
+    check_int("HLRQ_LIBC_STRFTIME_STRFTIME_02: ERANGE", errno, ERANGE);
+    errno = 0;
+    check_int("HLRQ_LIBC_STRFTIME_TIME_PRINT_CHAR_02: text too long",
+              (int64_t) strftime(big, 4, "abcdef", &leap), 0);
+    check_int("HLRQ_LIBC_STRFTIME_STRFTIME_02: maxsize 0",
+              (int64_t) strftime(big, 0, "", &leap), 0);
+    check_int("HLRQ_LIBC_STRFTIME_TIME_PRINT_STRING_02: name too long",
+              (int64_t) strftime(big, 5, "%A", &leap), 0);
+    check_int("HLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_02: number too long",
+              (int64_t) strftime(big, 4, "%Y", &leap), 0);
+    check_int("HLRQ_LIBC_STRFTIME_TIME_PRINT_CHAR_01: text that fits",
+              (int64_t) strftime(big, 3, "ab", &leap), 2);
+    check_int("HLRQ_LIBC_STRFTIME_TIME_FORMAT_02: no room after the text",
+              (int64_t) strftime(big, 3, "ab%Y", &leap), 0);
+    check_int("HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_02: no room for the year",
+              (int64_t) strftime(big, 5, "%+5Y", &leap), 0);
+    check_int("HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03: no room for %z",
+              (int64_t) strftime(big, 5, "%z", &leap), 0);
+    errno = 0;
+    check_int("HLRQ_LIBC_STRFTIME_STRFTIME_01: exact fit",
+              (int64_t) strftime(big, 5, "%Y", &leap), 4);
+    check_true("HLRQ_LIBC_STRFTIME_STRFTIME_01: errno unchanged",
+               (errno == 0) && same(big, "2000"));
+    check_int("HLRQ_LIBC_STRFTIME_STRFTIME_01: empty format",
+              (int64_t) strftime(big, 1, "", &leap), 0);
+    n = strftime(big, sizeof(big), "%+99999Y", &leap);
+    check_true("HLRQ_LIBC_STRFTIME_TIME_FORMAT_01: width TIME_MAX_WIDTH",
+               (n == 1000U) && (big[0] == '+') && (big[1] == '0')
+               && same(&big[996], "2000"));
+    tzname[0] = NULL;
+    (void) strftime(big, sizeof(big), "%Y", &leap);
+    check_true("HLRQ_LIBC_STRFTIME_STRFTIME_01: tzname set",
+               (tzname[0] != NULL) && same(tzname[0], "UTC"));
+}
+
+static void test_time(void)
+{
+    test_time_broken_down();
+    test_time_strings();
+    test_time_clocks();
+    test_strftime();
+    /* The process ERRNO checks the errno of main, ERANGE. */
+    errno = ERANGE;
 }
 
 static void test_strerror(void)

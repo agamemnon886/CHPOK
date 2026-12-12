@@ -54,7 +54,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_TIME_TIME_01
+        HLRQ_LIBC_TIME_TIME_02</para>
     </formalpara>
   </section>
 
@@ -73,7 +74,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CLOCK_CLOCK_01
+        HLRQ_LIBC_CLOCK_CLOCK_02</para>
     </formalpara>
   </section>
 
@@ -93,7 +95,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CLOCK_CLOCK_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01</para>
     </formalpara>
   </section>
 
@@ -113,7 +116,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_DIFFTIME_DIFFTIME_01</para>
     </formalpara>
   </section>
 
@@ -134,7 +137,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_MKTIME_MKTIME_01
+        HLRQ_LIBC_MKTIME_MKTIME_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SECONDS_01</para>
     </formalpara>
   </section>
 
@@ -153,7 +159,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_GMTIME_GMTIME_01
+        HLRQ_LIBC_GMTIME_GMTIME_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_01</para>
     </formalpara>
   </section>
 
@@ -174,7 +183,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_GMTIME_GMTIME_R_01
+        HLRQ_LIBC_GMTIME_GMTIME_R_02</para>
     </formalpara>
   </section>
 
@@ -194,7 +204,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_LOCALTIME_LOCALTIME_01
+        HLRQ_LIBC_LOCALTIME_LOCALTIME_02</para>
     </formalpara>
   </section>
 
@@ -216,7 +227,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_LOCALTIME_LOCALTIME_R_01
+        HLRQ_LIBC_LOCALTIME_LOCALTIME_R_02</para>
     </formalpara>
   </section>
 
@@ -237,15 +249,15 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ASCTIME_ASCTIME_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_TIME_011" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_011</phrase></title>
     <para><literal>ctime()</literal> shall convert the calendar time that its
-      argument <literal>clock</literal>, a pointer to a calendar time, points
-      to into a string as <literal>asctime(localtime(clock))</literal>
+      argument <literal>timer</literal>, a pointer to a calendar time, points
+      to into a string as <literal>asctime(localtime(timer))</literal>
       does.</para>
     <formalpara>
       <title>Rationale</title>
@@ -258,7 +270,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CTIME_CTIME_01
+        HLRQ_LIBC_CTIME_CTIME_02</para>
     </formalpara>
   </section>
 
@@ -281,7 +294,38 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_STRFTIME_TIME_PRINT_CHAR_01
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_CHAR_02
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_STRING_01
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_STRING_02
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_01
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_02
+        HLRQ_LIBC_STRFTIME_TIME_DIGITS_01
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_02
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_01
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_02
+        HLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_01
+        HLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_02
+        HLRQ_LIBC_STRFTIME_ISO_WEEK_01
+        HLRQ_LIBC_STRFTIME_TIME_COMPOSITE_FORMAT_01
+        HLRQ_LIBC_STRFTIME_TIME_COMPOSITE_FORMAT_02
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02
+        HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03
+        HLRQ_LIBC_STRFTIME_TIME_CONVERT_01
+        HLRQ_LIBC_STRFTIME_TIME_CONVERT_02
+        HLRQ_LIBC_STRFTIME_TIME_CONVERT_03
+        HLRQ_LIBC_STRFTIME_TIME_CONVERT_04
+        HLRQ_LIBC_STRFTIME_TIME_CONVERT_05
+        HLRQ_LIBC_STRFTIME_TIME_CONVERT_06
+        HLRQ_LIBC_STRFTIME_TIME_CONVERT_07
+        HLRQ_LIBC_STRFTIME_TIME_FORMAT_01
+        HLRQ_LIBC_STRFTIME_TIME_FORMAT_02
+        HLRQ_LIBC_STRFTIME_TIME_FORMAT_03
+        HLRQ_LIBC_STRFTIME_STRFTIME_01
+        HLRQ_LIBC_STRFTIME_STRFTIME_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SECONDS_01</para>
     </formalpara>
   </section>
 
@@ -302,7 +346,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_TIMESPEC_GET_TIMESPEC_GET_01
+        HLRQ_LIBC_TIMESPEC_GET_TIMESPEC_GET_02</para>
     </formalpara>
   </section>
 
@@ -320,7 +365,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_TZSET_TZSET_01</para>
     </formalpara>
   </section>
 
@@ -341,7 +386,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01
+        HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02</para>
     </formalpara>
   </section>
 
@@ -361,7 +407,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01
+        HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02</para>
     </formalpara>
   </section>
 
@@ -380,7 +427,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_LOCALTIME_LOCALTIME_R_01
+        HLRQ_LIBC_LOCALTIME_LOCALTIME_01
+        HLRQ_LIBC_MKTIME_MKTIME_01
+        HLRQ_LIBC_TZSET_TZSET_01</para>
     </formalpara>
   </section>
 
@@ -399,7 +449,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01
+        HLRQ_LIBC_TIMESPEC_GET_TIMESPEC_GET_01</para>
     </formalpara>
   </section>
 
@@ -418,14 +469,15 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_TIME_020" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_020</phrase></title>
     <para><literal>&lt;time.h&gt;</literal> shall declare the functions of
-      this chapter and define the types <literal>clock_t</literal>, a 64-bit
+      this chapter and the object <literal>tzname</literal>, an array of two
+      pointers to the names of the time zone, and define the types <literal>clock_t</literal>, a 64-bit
       signed integer that counts processor time, <literal>time_t</literal>, a
       64-bit signed integer that counts seconds, <literal>clockid_t</literal>,
       a 32-bit signed integer that names a clock, and
@@ -453,6 +505,50 @@
       <para>Not applicable: met by the declarations of
         <literal>&lt;time.h&gt;</literal>, not implemented by a
         function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_021</phrase></title>
+    <para>The resolution of <literal>CLOCK_REALTIME</literal> and of
+      <literal>CLOCK_MONOTONIC</literal> shall be 1 nanosecond.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>JetOS gives the times of both clocks in nanoseconds; the
+        resolution is the unit of the values, whatever the hardware counts
+        between two reads.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_022" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_022</phrase></title>
+    <para><literal>asctime()</literal> shall return a null pointer and set
+      <literal>errno</literal> to <literal>EOVERFLOW</literal> if a member of
+      the broken-down time is outside its range or the year is outside 1000
+      to 9999, the years whose string fits the form of
+      <literal>asctime()</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the result undefined in that case; a null
+        pointer and an error number let the application tell it, instead of
+        a string that is read from outside the tables of names or that does
+        not fit the array.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_ASCTIME_ASCTIME_02</para>
     </formalpara>
   </section>
 </chapter>

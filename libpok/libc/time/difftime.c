@@ -25,6 +25,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: difftime() has its requirements.
  */
 
 /**
@@ -32,17 +34,19 @@
  * difftime() of libpok.
  */
 
-/*
- * MISRA C:2025 Rule 21.10 deviation: this file implements one of the
- * <time.h> functions of libpok's C library.
- */
 #include <time.h>
+
+/*
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
+ * the <time.h> functions of libpok's C library.
+ */
 
 /**
  * @funcname difftime
  *
  * @description
- * Returns the difference of two calendar times, in seconds (C standard).
+ * Gives the difference of two calendar times, in seconds, as a double (C
+ * standard).
  *
  * @params
  * @table
@@ -50,7 +54,7 @@
  * @row{time0, time_t, [in] The earlier time.}
  * @endtable
  *
- * @return time1 - time0.
+ * @return @p time1 minus @p time0, in seconds.
  *
  * @globals
  * None.
@@ -59,11 +63,19 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_DIFFTIME_DIFFTIME_01}: @p difftime() shall return @p time1
+ *   minus @p time0, in seconds, as a @p{double}.
+ *   @traced_from{SRQ_LIBC_TIME_004}
+ *   @traces_to{LLRQ_LIBC_DIFFTIME_DIFFTIME_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_DIFFTIME_DIFFTIME_01}: @p difftime() shall return @p time1
+ *   converted to @p{double} minus @p time0 converted to @p{double}.
+ *   @traced_from{HLRQ_LIBC_DIFFTIME_DIFFTIME_01}
  *
  * @design
  * 1. Return @p{(double) time1 - (double) time0}.
+ *    @llrref{LLRQ_LIBC_DIFFTIME_DIFFTIME_01}
  *
  * @calls
  * None.

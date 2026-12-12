@@ -15,11 +15,27 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-02: MISRA C:2025: the month name
  * "February" is spelled correctly.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the names and formats of the C
+ * locale are the constant __libc_time_locale_c (was locale_time_c), declared
+ * in time_internal.h (time_locale_c.h is removed), without the name of the
+ * time zone, which tm_zone gives now.
  */
 
-#include "time_locale_c.h"
+/**
+ * @file
+ * The names and formats of dates and times of the C locale (strftime()).
+ */
 
-locale_time_t locale_time_c = {
+#include "time_internal.h"
+
+/*
+ * MISRA C:2025 Rule 5.10 deviation (this file): the data of the C library
+ * has a name reserved for the implementation (__libc_).
+ */
+
+/* The names and formats of the C locale. */
+const locale_time_t __libc_time_locale_c = {
     .weekday = {
         "Sunday",
         "Monday",
@@ -77,6 +93,4 @@ locale_time_t locale_time_c = {
     .date_format = "%m/%d/%y",
     
     .time_format = "%T",
-    
-    .tz_name = "",
 };

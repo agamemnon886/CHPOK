@@ -30,6 +30,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: asctime() gives a null pointer and
+ * EOVERFLOW for a member out of its range or a year outside 1000 to 9999,
+ * instead of reading outside its tables; it has its requirements.
  */
 
 /**
@@ -37,77 +41,146 @@
  * asctime() of libpok.
  */
 
-/*
- * MISRA C:2025 Rule 21.6 and Rule 21.10 deviation: this file implements
- * asctime() of libpok's C library, which formats with snprintf().
- */
-#include <time.h>
+#include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
-#include <assert.h>
+#include <time.h>
+#include "time_internal.h"
+
+/*
+ * MISRA C:2025 Rule 21.6 and Rule 21.10 deviation (this file): it
+ * implements asctime() of libpok's C library, which formats with
+ * snprintf().
+ */
 
 /**
  * @funcname asctime
  *
  * @description
- * Converts a broken-down time to a string like "Sun Sep 16 01:03:52 1973\n" (C
- * standard). The implementation is the one of the C99 standard, with snprintf()
- * instead of sprintf() and '%02d' instead of '%.2d' (the snprintf() of libpok
- * uses no precision for integers).
+ * Converts a broken-down time into a string of the form "Sun Sep 16 01:03:52
+ * 1973\n" in an array of the library (C standard; not thread-safe). A member
+ * out of its range, or a year outside 1000 to 9999, gives a null pointer and
+ * @p{EOVERFLOW}.
  *
  * @params
  * @table
  * @row{timeptr, const struct tm *, [in] The broken-down time.}
  * @endtable
  *
- * @return The string (in a static buffer).
+ * @return The address of the string, or NULL with @p errno set.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{mon_name, static const char[12][4], The abbreviated month names}
- * @row{result, static char[26], The string}
- * @row{wday_name, static const char[7][4], The abbreviated weekday names}
+ * @row{wday_name, static const char[TIME_DAYS_PER_WEEK][TIME_ABBREV_SIZE], The
+ *   names of the days, from Sunday}
+ * @row{mon_name, static const char[TIME_MONTHS_PER_YEAR][TIME_ABBREV_SIZE], The
+ *   names of the months, from January}
+ * @row{result, static char[TIME_ASCTIME_SIZE], The string}
+ * @row{year, int64_t, The year}
+ * @row{ret, char *, The result}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_ASCTIME_ASCTIME_01}: If the members of @p timeptr are in
+ *   their ranges (@p tm_wday from 0 to 6, @p tm_mon from 0 to 11, @p tm_mday
+ *   from 1 to 31, @p tm_hour from 0 to 23, @p tm_min from 0 to 59, @p tm_sec
+ *   from 0 to 60 and the year (@p tm_year plus 1900) from 1000 to 9999),
+ *   @p asctime() shall store in its array the abbreviated name of the day, a
+ *   space, the abbreviated name of the month, the day of the month in 3
+ *   characters, a space, the hour, the minutes and the seconds in 2 digits
+ *   each, separated by @p{:}, a space, the year and a newline, and return the
+ *   address of the array.
+ *   @traced_from{SRQ_LIBC_TIME_010}
+ *   @traces_to{LLRQ_LIBC_ASCTIME_ASCTIME_01, LLRQ_LIBC_ASCTIME_ASCTIME_03}
+ * - @hlrid{HLRQ_LIBC_ASCTIME_ASCTIME_02}: If a member of @p timeptr is out of
+ *   its range, @p asctime() shall set @p errno to @p{EOVERFLOW} and return
+ *   NULL.
+ *   @traced_from{SRQ_LIBC_TIME_022, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_ASCTIME_ASCTIME_01, LLRQ_LIBC_ASCTIME_ASCTIME_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_ASCTIME_ASCTIME_01}: @p asctime() shall take @p tm_year
+ *   plus @p{TIME_TM_YEAR_BASE} as @p year, in 64 bits.
+ *   @traced_from{HLRQ_LIBC_ASCTIME_ASCTIME_01, HLRQ_LIBC_ASCTIME_ASCTIME_02}
+ * - @llrid{LLRQ_LIBC_ASCTIME_ASCTIME_02}: If @p tm_wday less than 0 or not less
+ *   than @p{TIME_DAYS_PER_WEEK}, @p tm_mon less than 0 or not less than
+ *   @p{TIME_MONTHS_PER_YEAR}, @p tm_mday less than 1 or greater than
+ *   @p{TIME_MDAY_MAX}, @p tm_hour less than 0 or not less than
+ *   @p{TIME_HOURS_PER_DAY}, @p tm_min less than 0 or not less than
+ *   @p{TIME_MINS_PER_HOUR}, @p tm_sec less than 0 or greater than
+ *   @p{TIME_SEC_MAX}, or @p year less than @p{TIME_ASCTIME_YEAR_MIN} or greater
+ *   than @p{TIME_ASCTIME_YEAR_MAX}, @p asctime() shall set @p errno to
+ *   @p{EOVERFLOW} and return NULL.
+ *   @traced_from{HLRQ_LIBC_ASCTIME_ASCTIME_02}
+ * - @llrid{LLRQ_LIBC_ASCTIME_ASCTIME_03}: If all these members and @p year are
+ *   in their ranges, @p asctime() shall call @p snprintf() once with @p result,
+ *   @p{TIME_ASCTIME_SIZE}, the format @p{"%.3s %.3s%3d %02d:%02d:%02d %%d\n"},
+ *   the name of the day of @p tm_wday, the name of the month of @p tm_mon,
+ *   @p tm_mday, @p tm_hour, @p tm_min, @p tm_sec and @p year, and return
+ *   @p result.
+ *   @traced_from{HLRQ_LIBC_ASCTIME_ASCTIME_01}
  *
  * @design
- * 1. Call @p snprintf() with the arguments @p result, @p{sizeof(result)},
- *    @p{"%.3s %.3s%3d %02d:%02d:%02d %%d\n"}, @p{wday_name[timeptr->tm_wday]},
- *    @p{mon_name[timeptr->tm_mon]}, @p{timeptr->tm_mday}, @p{timeptr->tm_hour},
- *    @p{timeptr->tm_min}, @p{timeptr->tm_sec} and @p{1900 + timeptr->tm_year}.
- * 2. Return @p result.
+ * 1. Set @p year to @p{(int64_t) timeptr->tm_year + TIME_TM_YEAR_BASE}.
+ *    @llrref{LLRQ_LIBC_ASCTIME_ASCTIME_01}
+ * 2. Set @p ret to @p NULL. @llrref{LLRQ_LIBC_ASCTIME_ASCTIME_02}
+ * 3. If @p{timeptr->tm_wday} is less than @p 0 or greater than or equal to
+ *    @p{TIME_DAYS_PER_WEEK}, @p{timeptr->tm_mon} less than @p 0 or greater than
+ *    or equal to @p{TIME_MONTHS_PER_YEAR}, @p{timeptr->tm_mday} less than @p 1
+ *    or greater than @p{TIME_MDAY_MAX}, @p{timeptr->tm_hour} less than @p 0 or
+ *    greater than or equal to @p{TIME_HOURS_PER_DAY}, @p{timeptr->tm_min} less
+ *    than @p 0 or greater than or equal to @p{TIME_MINS_PER_HOUR},
+ *    @p{timeptr->tm_sec} less than @p 0 or greater than @p{TIME_SEC_MAX}, or
+ *    @p year less than @p{TIME_ASCTIME_YEAR_MIN} or greater than
+ *    @p{TIME_ASCTIME_YEAR_MAX}: @llrref{LLRQ_LIBC_ASCTIME_ASCTIME_02}
+ *    1. Set @p errno to @p{EOVERFLOW}.
+ * 4. Otherwise: @llrref{LLRQ_LIBC_ASCTIME_ASCTIME_03}
+ *    1. Call @p snprintf() with the arguments @p result, @p{sizeof(result)},
+ *       @p{"%.3s %.3s%3d %02d:%02d:%02d %%d\n"},
+ *       @p{wday_name[timeptr->tm_wday]}, @p{mon_name[timeptr->tm_mon]},
+ *       @p{timeptr->tm_mday}, @p{timeptr->tm_hour}, @p{timeptr->tm_min},
+ *       @p{timeptr->tm_sec} and @p{(int) year}, and discard the result.
+ *    2. Set @p ret to @p result.
+ * 5. Return @p ret. @llrref{LLRQ_LIBC_ASCTIME_ASCTIME_02},
+ *    @llrref{LLRQ_LIBC_ASCTIME_ASCTIME_03}
  *
  * @calls
+ * - `__errno_location()`
  * - snprintf()
  */
 char *asctime(const struct tm *timeptr)
 {
-    /*
-     * Full implementation is taken from the C99 standard
-     * with replacement sprintf->snprintf.
-     * 
-     * TODO: because currently snprintf implementation doesn't use
-     * precision for integer specifiers, '%.2d' has been replaced with '%02d'
-     */
-    static const char wday_name[7][4] = {
+    static const char wday_name[TIME_DAYS_PER_WEEK][TIME_ABBREV_SIZE] = {
         "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
     };
-    static const char mon_name[12][4] = {
+    static const char mon_name[TIME_MONTHS_PER_YEAR][TIME_ABBREV_SIZE] = {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun",
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     };
-    static char result[26];
-    (void) snprintf(result, sizeof(result), "%.3s %.3s%3d %02d:%02d:%02d %d\n",
-        wday_name[timeptr->tm_wday],
-        mon_name[timeptr->tm_mon],
-        timeptr->tm_mday, timeptr->tm_hour,
-        timeptr->tm_min, timeptr->tm_sec,
-        1900 + timeptr->tm_year);
+    static char result[TIME_ASCTIME_SIZE];
+    int64_t year = (int64_t) timeptr->tm_year + TIME_TM_YEAR_BASE;
+    char *ret = NULL;
 
-    return result;
+    if ((timeptr->tm_wday < 0) || (timeptr->tm_wday >= TIME_DAYS_PER_WEEK)
+        || (timeptr->tm_mon < 0)
+        || (timeptr->tm_mon >= TIME_MONTHS_PER_YEAR)
+        || (timeptr->tm_mday < 1) || (timeptr->tm_mday > TIME_MDAY_MAX)
+        || (timeptr->tm_hour < 0) || (timeptr->tm_hour >= TIME_HOURS_PER_DAY)
+        || (timeptr->tm_min < 0) || (timeptr->tm_min >= TIME_MINS_PER_HOUR)
+        || (timeptr->tm_sec < 0) || (timeptr->tm_sec > TIME_SEC_MAX)
+        || (year < TIME_ASCTIME_YEAR_MIN) || (year > TIME_ASCTIME_YEAR_MAX)) {
+        errno = EOVERFLOW;
+    } else {
+        (void) snprintf(result, sizeof(result),
+                        "%.3s %.3s%3d %02d:%02d:%02d %d\n",
+                        wday_name[timeptr->tm_wday],
+                        mon_name[timeptr->tm_mon], timeptr->tm_mday,
+                        timeptr->tm_hour, timeptr->tm_min, timeptr->tm_sec,
+                        (int) year);
+        ret = result;
+    }
+    return ret;
 }

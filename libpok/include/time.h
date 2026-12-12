@@ -30,13 +30,18 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the header follows POSIX.1-2024:
+ * struct tm has tm_gmtoff and tm_zone, tzname replaces timezone, and
+ * timespec_get() with TIME_UTC, tzset() and clock_getres() are declared;
+ * CLOCKS_PER_SEC is one million; the parameter of time() is named tloc.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
  * the <time.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
- * names and defines CLOCKS_PER_SEC.
+ * names and defines CLOCKS_PER_SEC and TIME_UTC.
  */
 #ifndef LIBJET_TIME_H
 #define LIBJET_TIME_H
@@ -49,15 +54,24 @@
  * @macroname CLOCKS_PER_SEC
  *
  * @description
- * The number of clock() ticks in a second: clock() counts nanoseconds.
+ * The number of units of clock() in a second: one million (clock() counts
+ * microseconds).
  */
-#define CLOCKS_PER_SEC 1000000000
+#define CLOCKS_PER_SEC ((clock_t) 1000000)
+
+/**
+ * @macroname TIME_UTC
+ *
+ * @description
+ * The time base of timespec_get(): the calendar time in UTC, 1.
+ */
+#define TIME_UTC 1
 
 /**
  * @typename clock_t
  *
  * @description
- * A processor time, in ticks of clock() (CLOCKS_PER_SEC a second).
+ * A processor time, in units of clock() (@p{CLOCKS_PER_SEC} a second).
  */
 typedef int64_t clock_t;
 
@@ -82,32 +96,29 @@ struct tm
      * unknown.
      */
     int tm_isdst;
+    long tm_gmtoff; /**< Seconds east of UTC: 0, the zone is UTC. */
+    const char *tm_zone; /**< The name of the time zone: "UTC". */
 };
 
 /** @prototypes */
 clock_t clock(void);
 double difftime(time_t time1, time_t time0);
 time_t mktime(struct tm *timeptr);
-time_t time(time_t *timer);
+time_t time(time_t *tloc);
 char *asctime(const struct tm *timeptr);
 char *ctime(const time_t *timer);
 struct tm *gmtime(const time_t *timer);
+struct tm *gmtime_r(const time_t *timer, struct tm *result);
 struct tm *localtime(const time_t *timer);
-size_t strftime(char * s, size_t maxsize, const char * format,
-                const struct tm * timeptr);
-/** @endprototypes */
+struct tm *localtime_r(const time_t *timer, struct tm *result);
+size_t strftime(char *s, size_t maxsize, const char *format,
+                const struct tm *timeptr);
+int timespec_get(struct timespec *ts, int base);
+void tzset(void);
+int clock_getres(clockid_t clock_id, struct timespec *res);
+int clock_gettime(clockid_t clock_id, struct timespec *tp);
 
-/* POSIX */
-
-extern long timezone;
-
-//Variable 'daylight' is currently not supported and is always assumed to be 0.
-
-/** @prototypes */
-struct tm *gmtime_r(const time_t *timer, struct tm* timeptr);
-struct tm *localtime_r(const time_t *timer, struct tm* timeptr);
-
-int clock_gettime(clockid_t clock_id, struct timespec* tp);
+extern char *tzname[2];
 /** @endprototypes */
 
 #endif /* LIBJET_TIME_H */

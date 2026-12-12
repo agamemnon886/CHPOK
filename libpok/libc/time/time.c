@@ -33,7 +33,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
- * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. time()
+ * names its argument tloc and has its requirements.
  */
 
 /**
@@ -41,64 +42,90 @@
  * time() of libpok.
  */
 
-/*
- * MISRA C:2025 Rule 21.10 deviation: this file implements one of the
- * <time.h> functions of libpok's C library.
- */
+#include <stddef.h>
+#include <stdint.h>
 #include <time.h>
+#include <errno.h>
 #include <core/syscall.h>
+
+/*
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
+ * the <time.h> functions of libpok's C library.
+ */
 
 /**
  * @funcname time
  *
  * @description
- * Returns the calendar time (C standard): the time syscall.
+ * Gives the calendar time, in seconds since the Epoch (the time system call),
+ * and stores it where its argument points unless it is a null pointer.
  *
  * @params
  * @table
- * @row{timer, time_t *, [out] Where the time is also stored, or NULL.}
+ * @row{tloc, time_t *, [out] Where the time is also stored, or NULL.}
  * @endtable
  *
- * @return The time, or -1 if it isn't available.
+ * @return The calendar time, or -1 if it is not available.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{ret, time_t, The time}
+ * @row{t, time_t, The time}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_TIME_TIME_01}: If the calendar time is available,
+ *   @p time() shall return it, in seconds since the Epoch, and store it at
+ *   @p tloc unless @p tloc is NULL.
+ *   @traced_from{SRQ_LIBC_TIME_001}
+ *   @traces_to{LLRQ_LIBC_TIME_TIME_01, LLRQ_LIBC_TIME_TIME_03,
+ *     LLRQ_LIBC_TIME_TIME_04}
+ * - @hlrid{HLRQ_LIBC_TIME_TIME_02}: If the calendar time is not available,
+ *   @p time() shall return -1 and store -1 at @p tloc unless @p tloc is NULL.
+ *   @traced_from{SRQ_LIBC_TIME_001}
+ *   @traces_to{LLRQ_LIBC_TIME_TIME_02, LLRQ_LIBC_TIME_TIME_03,
+ *     LLRQ_LIBC_TIME_TIME_04}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_TIME_TIME_01}: @p time() shall call @p pok_syscall1() once
+ *   with @p{POK_SYSCALL_TIME} and the address of @p t, and keep @p t if it
+ *   returns @p{EOK}.
+ *   @traced_from{HLRQ_LIBC_TIME_TIME_01}
+ * - @llrid{LLRQ_LIBC_TIME_TIME_02}: If @p pok_syscall1() returns another value,
+ *   @p time() shall set @p t to -1.
+ *   @traced_from{HLRQ_LIBC_TIME_TIME_02}
+ * - @llrid{LLRQ_LIBC_TIME_TIME_03}: If and only if @p tloc is not NULL,
+ *   @p time() shall store @p t at @p tloc.
+ *   @traced_from{HLRQ_LIBC_TIME_TIME_01, HLRQ_LIBC_TIME_TIME_02}
+ * - @llrid{LLRQ_LIBC_TIME_TIME_04}: @p time() shall return @p t.
+ *   @traced_from{HLRQ_LIBC_TIME_TIME_01, HLRQ_LIBC_TIME_TIME_02}
  *
  * @design
- * 1. If @p{pok_syscall1(POK_SYSCALL_TIME, (uintptr_t)&ret)} is not equal to
- *    @p{EOK}:
- *    1. Set @p ret to @p{(time_t) -1}.
- * 2. If @p timer is not NULL:
- *    1. Set @p{*timer} to @p ret.
- * 3. Return @p ret.
+ * 1. If @p{pok_syscall1(POK_SYSCALL_TIME, (uintptr_t) &t)} is not equal to
+ *    @p{EOK}: @llrref{LLRQ_LIBC_TIME_TIME_01}, @llrref{LLRQ_LIBC_TIME_TIME_02}
+ *    1. Set @p t to @p{(time_t) -1}. @llrref{LLRQ_LIBC_TIME_TIME_02}
+ * 2. If @p tloc is not equal to @p NULL: @llrref{LLRQ_LIBC_TIME_TIME_03}
+ *    1. Set @p{*tloc} to @p t.
+ * 3. Return @p t. @llrref{LLRQ_LIBC_TIME_TIME_04}
  *
  * @calls
  * - lja_do_syscall()
  */
-time_t time(time_t *timer)
+time_t time(time_t *tloc)
 {
-    time_t ret;
-    
+    time_t t;
+
     /*
      * MISRA C:2025 Rule 11.4 deviation: system call arguments are passed as
      * integers; the kernel converts the address back to a pointer.
      */
-    if(pok_syscall1(POK_SYSCALL_TIME, (uintptr_t)&ret) != EOK) {
-        ret = (time_t) -1; // The time is not available.
+    if (pok_syscall1(POK_SYSCALL_TIME, (uintptr_t) &t) != EOK) {
+        t = (time_t) -1;
     }
-    
-    if(timer != NULL) {
-        *timer = ret;
+    if (tloc != NULL) {
+        *tloc = t;
     }
-    
-    return ret;
+    return t;
 }

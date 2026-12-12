@@ -88,7 +88,9 @@
 # stdout, stderr and the functions that write to them) have their
 # requirements too: only the SRQs of sscanf() stay in ROLLOUT. So do
 # sscanf() and vsscanf() (sscanf.c and the engine scan.c and
-# scan_number.c): SRQ_LIBC_STDIO_008 and 009 left ROLLOUT.
+# scan_number.c): SRQ_LIBC_STDIO_008 and 009 left ROLLOUT. The area time of
+# the C library (libpok/libc/time, SRQ_LIBC_TIME_*) has its requirements
+# and left ROLLOUT.
 
 import argparse
 import collections
@@ -125,12 +127,11 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
 ROLLOUT = ("libpok/libc/stdlib/abort.c",
-           "libpok/libc/time/", "libpok/libm/",
+           "libpok/libm/",
            "SRQ_LIBC_ASSERT_",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
            "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_",
            "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
-           "SRQ_LIBC_TIME_",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same

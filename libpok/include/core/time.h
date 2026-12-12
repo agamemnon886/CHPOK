@@ -42,6 +42,7 @@
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
  * instead of pok_ret_e. pok_time_get() (GET_TIME) reads CLOCK_MONOTONIC, the
  * system time, as CLOCK_REALTIME gives the calendar time now.
+ * __libc_time_init() records the start of the partition for clock().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  *
@@ -75,6 +76,9 @@
 /** @prototypes */
 int32_t pok_time_compute_deadline (const pok_time_t relative,
     pok_time_t* absolute);
+
+/* Records the start of the partition for clock() (libc/time). */
+void __libc_time_init(void);
 /** @endprototypes */
 
 /*

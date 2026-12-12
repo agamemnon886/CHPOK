@@ -37,26 +37,34 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ * clock_gettime() sets errno when it fails, clock_getres() gives 1 nanosecond
+ * for the two clocks, and both have their requirements.
  */
 
 /**
  * @file
- * clock_gettime() of libpok.
+ * clock_gettime() and clock_getres() of libpok.
  */
 
-/*
- * MISRA C:2025 Rule 21.10 deviation: this file implements one of the
- * <time.h> functions of libpok's C library.
- */
+#include <stddef.h>
+#include <stdint.h>
 #include <time.h>
+#include <errno.h>
 #include <core/syscall.h>
+#include "time_internal.h"
+
+/*
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements some of
+ * the <time.h> functions of libpok's C library.
+ */
 
 /**
  * @funcname clock_gettime
  *
  * @description
- * Returns the time of a clock (POSIX): the clock_gettime syscall, in seconds
- * and nanoseconds.
+ * Gives the time of a clock, in seconds and nanoseconds (the clock_gettime
+ * system call): the calendar time for CLOCK_REALTIME, the time since JetOS
+ * started for CLOCK_MONOTONIC.
  *
  * @params
  * @table
@@ -64,51 +72,170 @@
  * @row{tp, struct timespec *, [out] Where the time is stored.}
  * @endtable
  *
- * @return 0, or -1 on an error (errno isn't set).
+ * @return 0, or -1 with @p errno set.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{ret, int32_t, The result of the syscall}
  * @row{t, pok_time_t, The time, in nanoseconds}
+ * @row{err, int32_t, The result of the system call}
+ * @row{ret, int, The result}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01}: If @p clock_id is
+ *   @p{CLOCK_REALTIME} or @p{CLOCK_MONOTONIC}, @p clock_gettime() shall store
+ *   at @p tp the time of that clock, in seconds and nanoseconds, and return 0.
+ *   @traced_from{SRQ_LIBC_TIME_016, SRQ_LIBC_TIME_018, SRQ_LIBC_TIME_019}
+ *   @traces_to{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01,
+ *     LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}
+ * - @hlrid{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}: If @p clock_id names
+ *   another clock, @p clock_gettime() shall set @p errno to @p{EINVAL} and
+ *   return -1.
+ *   @traced_from{SRQ_LIBC_TIME_016, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01,
+ *     LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_03}
  *
  * @llr
+ * - @llrid{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01}: @p clock_gettime() shall
+ *   call @p pok_syscall2() once with @p{POK_SYSCALL_CLOCK_GETTIME}, @p clock_id
+ *   and the address of @p t.
+ *   @traced_from{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01,
+ *     HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}
+ * - @llrid{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}: If @p pok_syscall2()
+ *   returns @p{EOK}, @p clock_gettime() shall store @p t divided by
+ *   @p{TIME_NSECS_PER_SEC} at @p{tp->tv_sec} and @p t modulo
+ *   @p{TIME_NSECS_PER_SEC} at @p{tp->tv_nsec}, and return 0.
+ *   @traced_from{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01}
+ * - @llrid{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_03}: If @p pok_syscall2()
+ *   returns another value, @p clock_gettime() shall set @p errno to that value
+ *   and return -1.
+ *   @traced_from{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}
  *
  * @design
- * 1. Set @p ret to
- *    @p{pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)clock_id,}
- *    @p{(uintptr_t)&t)}.
- * 2. If @p ret is not equal to @p{EOK}:
- *    1. Return @p -1.
- * 3. Set @p{tp->tv_sec} to @p{t / 1000000000}.
- * 4. Set @p{tp->tv_nsec} to @p{t % 1000000000}.
- * 5. Return @p 0.
+ * 1. Set @p ret to @p -1. @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_03}
+ * 2. Call @p pok_syscall2() with the arguments @p{POK_SYSCALL_CLOCK_GETTIME},
+ *    @p{(uintptr_t) clock_id} and @p{(uintptr_t) &t}, and store the result in
+ *    @p err. @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01}
+ * 3. If @p err is not equal to @p{EOK}:
+ *    @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_03}
+ *    1. Set @p errno to @p err.
+ * 4. Otherwise: @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}
+ *    1. Set @p{tp->tv_sec} to @p{(time_t) (t / TIME_NSECS_PER_SEC)}.
+ *    2. Set @p{tp->tv_nsec} to @p{(long) (t % TIME_NSECS_PER_SEC)}.
+ *    3. Set @p ret to @p 0.
+ * 5. Return @p ret. @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02},
+ *    @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_03}
  *
  * @calls
  * - lja_do_syscall()
+ * - `__errno_location()`
  */
-int clock_gettime(clockid_t clock_id, struct timespec* tp)
+int clock_gettime(clockid_t clock_id, struct timespec *tp)
 {
     pok_time_t t;
-    
+    int32_t err;
+    int ret = -1;
+
     /*
      * MISRA C:2025 Rule 11.4 deviation: system call arguments are passed as
      * integers; the kernel converts the address back to a pointer.
      */
-    int32_t ret = pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t)clock_id,
-                                 (uintptr_t)&t);
-    
-    if(ret != EOK) {
-        return -1; // TODO: set errno.
+    err = pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t) clock_id,
+                       (uintptr_t) &t);
+    if (err != EOK) {
+        errno = err;
+    } else {
+        tp->tv_sec = (time_t) (t / TIME_NSECS_PER_SEC);
+        tp->tv_nsec = (long) (t % TIME_NSECS_PER_SEC);
+        ret = 0;
     }
-    
-    tp->tv_sec = t / 1000000000;
-    tp->tv_nsec = t % 1000000000;
-    
-    return 0;
+    return ret;
+}
+
+/**
+ * @funcname clock_getres
+ *
+ * @description
+ * Gives the resolution of a clock: 1 nanosecond, the unit of the times that
+ * JetOS gives, for CLOCK_REALTIME and CLOCK_MONOTONIC.
+ *
+ * @params
+ * @table
+ * @row{clock_id, clockid_t, [in] The clock.}
+ * @row{res, struct timespec *, [out] Where the resolution is stored, or NULL.}
+ * @endtable
+ *
+ * @return 0, or -1 with @p errno set.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{ret, int, The result}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01}: If @p clock_id is
+ *   @p{CLOCK_REALTIME} or @p{CLOCK_MONOTONIC}, @p clock_getres() shall store 0
+ *   seconds and 1 nanosecond at @p res unless @p res is NULL, and return 0.
+ *   @traced_from{SRQ_LIBC_TIME_015, SRQ_LIBC_TIME_021}
+ *   @traces_to{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01,
+ *     LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02}
+ * - @hlrid{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02}: If @p clock_id names
+ *   another clock, @p clock_getres() shall set @p errno to @p{EINVAL} and
+ *   return -1.
+ *   @traced_from{SRQ_LIBC_TIME_015, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01}: If @p clock_id is
+ *   @p{CLOCK_REALTIME} or @p{CLOCK_MONOTONIC} and @p res is not NULL,
+ *   @p clock_getres() shall set @p{res->tv_sec} to 0 and @p{res->tv_nsec} to
+ *   @p{TIME_RESOLUTION_NSECS}.
+ *   @traced_from{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01}
+ * - @llrid{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02}: If @p clock_id is
+ *   @p{CLOCK_REALTIME} or @p{CLOCK_MONOTONIC}, @p clock_getres() shall
+ *   return 0.
+ *   @traced_from{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01}
+ * - @llrid{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_03}: If @p clock_id is neither
+ *   @p{CLOCK_REALTIME} nor @p{CLOCK_MONOTONIC}, @p clock_getres() shall set
+ *   @p errno to @p{EINVAL} and return -1.
+ *   @traced_from{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02}
+ *
+ * @design
+ * 1. Set @p ret to @p -1. @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_03}
+ * 2. If @p clock_id is equal to @p{CLOCK_REALTIME} or @p clock_id is equal to
+ *    @p{CLOCK_MONOTONIC}: @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01},
+ *    @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02}
+ *    1. If @p res is not equal to @p NULL:
+ *       @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01}
+ *       1. Set @p{res->tv_sec} to @p 0.
+ *       2. Set @p{res->tv_nsec} to @p{TIME_RESOLUTION_NSECS}.
+ *    2. Set @p ret to @p 0. @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02}
+ * 3. Otherwise: @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_03}
+ *    1. Set @p errno to @p{EINVAL}.
+ * 4. Return @p ret. @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02},
+ *    @llrref{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_03}
+ *
+ * @calls
+ * - `__errno_location()`
+ */
+int clock_getres(clockid_t clock_id, struct timespec *res)
+{
+    int ret = -1;
+
+    if ((clock_id == CLOCK_REALTIME) || (clock_id == CLOCK_MONOTONIC)) {
+        if (res != NULL) {
+            res->tv_sec = 0;
+            res->tv_nsec = TIME_RESOLUTION_NSECS;
+        }
+        ret = 0;
+    } else {
+        errno = EINVAL;
+    }
+    return ret;
 }
