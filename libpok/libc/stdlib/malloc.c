@@ -23,6 +23,11 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the end block of the arena is made
+ * at the first allocation (open_arena()), no longer at the start of the
+ * partition, so that smalloc() can use the whole heap: a heap of exactly the
+ * size of the ARINC 653 objects of the partition is no longer too small.
  */
 
 /*
@@ -1119,13 +1124,102 @@ static void take(malloc_block_t *block, size_t size)
 }
 
 /**
+ * @funcname open_arena
+ *
+ * @description
+ * Makes the arena at the first allocation: an end block of size 0 at the end of
+ * the heap aligned down to MALLOC_ALIGN, never free; with no heap, or no room
+ * for it above the memory that smalloc() gave, there is no arena and the
+ * allocation fails.
+ *
+ * @globals
+ * @table
+ * @row{state, malloc_state_t, The state of the allocator: the arena, the free
+ *   lists and their bitmaps}
+ * @row{heap_limit, char *, The lowest address of the arena, the limit of
+ *   smalloc()}
+ * @row{heap_current, char *, The end of the memory that smalloc() gave}
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (the bounds of the heap)}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{top, uintptr_t, The end of the heap aligned down to MALLOC_ALIGN}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_MALLOC_OPEN_ARENA_01}: If the partition has a heap whose
+ *   end, aligned down to @p{MALLOC_ALIGN}, leaves room for a header after
+ *   @p{heap_current}, @p open_arena() shall make the arena an end block of size
+ *   0 at that end, never free, and set @p{heap_limit} to it.
+ *   @traced_from{SRQ_LIBC_STDLIB_024}
+ *   @traces_to{LLRQ_LIBC_MALLOC_OPEN_ARENA_01}
+ * - @hlrid{HLRQ_LIBC_MALLOC_OPEN_ARENA_02}: If the partition has no heap, or no
+ *   room for that end block, @p open_arena() shall leave no arena and
+ *   @p{heap_limit} as it is.
+ *   @traced_from{SRQ_LIBC_STDLIB_024}
+ *   @traces_to{LLRQ_LIBC_MALLOC_OPEN_ARENA_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_MALLOC_OPEN_ARENA_01}: If @p{kshd.heap_start} is not
+ *   @p NULL and @p{kshd.heap_end} with its low bits below @p{MALLOC_ALIGN}
+ *   cleared, minus @p{MALLOC_HEADER}, is greater than or equal to
+ *   @p{heap_current}, @p open_arena() shall make a block of size 0 with
+ *   @p prev_phys @p NULL at that address, and set @p{state.sentinel},
+ *   @p{state.first} and @p{heap_limit} to it.
+ *   @traced_from{HLRQ_LIBC_MALLOC_OPEN_ARENA_01}
+ * - @llrid{LLRQ_LIBC_MALLOC_OPEN_ARENA_02}: If @p{kshd.heap_start} is @p NULL,
+ *   or that address is less than @p{heap_current}, @p open_arena() shall make
+ *   no block.
+ *   @traced_from{HLRQ_LIBC_MALLOC_OPEN_ARENA_02}
+ *
+ * @design
+ * 1. If @p{kshd.heap_start} is not @p NULL:
+ *    @llrref{LLRQ_LIBC_MALLOC_OPEN_ARENA_01},
+ *    @llrref{LLRQ_LIBC_MALLOC_OPEN_ARENA_02}
+ *    1. Set @p top to
+ *       @p{(uintptr_t)kshd.heap_end & ~(uintptr_t)(MALLOC_ALIGN - 1U)}.
+ *    2. If @p{top - MALLOC_HEADER} is greater than or equal to
+ *       @p{(uintptr_t)heap_current}: @llrref{LLRQ_LIBC_MALLOC_OPEN_ARENA_01}
+ *       1. Call @p block_at() with the argument @p{top - MALLOC_HEADER}, and
+ *          store the result in @p{state.sentinel}.
+ *       2. Set @p{state.sentinel->prev_phys} to @p NULL.
+ *       3. Set @p{state.sentinel->size} to @p{0U}.
+ *       4. Set @p{state.first} to @p{state.sentinel}.
+ *       5. Set @p{heap_limit} to @p{(char *)state.sentinel}.
+ *
+ * @calls
+ * - block_at()
+ */
+/*
+ * MISRA C:2025 Rule 11.4 deviation: the end of the heap is aligned and
+ * compared with heap_current as an integer.
+ */
+static void open_arena(void)
+{
+    uintptr_t top;
+
+    if (kshd.heap_start != NULL) {
+        top = (uintptr_t) kshd.heap_end & ~(uintptr_t) (MALLOC_ALIGN - 1U);
+        if ((top - MALLOC_HEADER) >= (uintptr_t) heap_current) {
+            state.sentinel = block_at(top - MALLOC_HEADER);
+            state.sentinel->prev_phys = NULL;
+            state.sentinel->size = 0U;
+            state.first = state.sentinel;
+            heap_limit = (char *) state.sentinel;
+        }
+    }
+}
+
+/**
  * @funcname grow
  *
  * @description
  * Adds a used block of a size at the bottom of the arena, taking the memory
  * from the room between the memory of smalloc() and the first block of the
  * arena; a first block that is free is merged into it, or taken if it is large
- * enough.
+ * enough. The first call makes the arena (open_arena()).
  *
  * @params
  * @table
@@ -1157,7 +1251,7 @@ static void take(malloc_block_t *block, size_t size)
  *   and cut to @p size.
  *   @traced_from{SRQ_LIBC_STDLIB_018, SRQ_LIBC_STDLIB_019, SRQ_LIBC_STDLIB_020,
  *     SRQ_LIBC_STDLIB_021, SRQ_LIBC_STDLIB_023}
- *   @traces_to{LLRQ_LIBC_MALLOC_GROW_01}
+ *   @traces_to{LLRQ_LIBC_MALLOC_GROW_01, LLRQ_LIBC_MALLOC_GROW_06}
  * - @hlrid{HLRQ_LIBC_MALLOC_GROW_02}: If the first block of the arena is used,
  *   or free with less than @p size bytes, and the room between @p{heap_current}
  *   and it holds the header and the memory of a block of @p size bytes (less
@@ -1167,13 +1261,15 @@ static void take(malloc_block_t *block, size_t size)
  *   @traced_from{SRQ_LIBC_STDLIB_018, SRQ_LIBC_STDLIB_019, SRQ_LIBC_STDLIB_020,
  *     SRQ_LIBC_STDLIB_021, SRQ_LIBC_STDLIB_023, SRQ_LIBC_STDLIB_024}
  *   @traces_to{LLRQ_LIBC_MALLOC_GROW_02, LLRQ_LIBC_MALLOC_GROW_03,
- *     LLRQ_LIBC_MALLOC_GROW_04}
- * - @hlrid{HLRQ_LIBC_MALLOC_GROW_03}: If there is no arena, or the room between
- *   @p{heap_current} and the first block is too small, @p grow() shall return
- *   @p NULL.
+ *     LLRQ_LIBC_MALLOC_GROW_04, LLRQ_LIBC_MALLOC_GROW_06}
+ * - @hlrid{HLRQ_LIBC_MALLOC_GROW_03}: If there is still no arena after
+ *   @p open_arena() (no heap, or no room for the end block), or the room
+ *   between @p{heap_current} and the first block is too small, @p grow() shall
+ *   return @p NULL.
  *   @traced_from{SRQ_LIBC_STDLIB_018, SRQ_LIBC_STDLIB_019, SRQ_LIBC_STDLIB_020,
  *     SRQ_LIBC_STDLIB_021, SRQ_LIBC_STDLIB_023}
- *   @traces_to{LLRQ_LIBC_MALLOC_GROW_02, LLRQ_LIBC_MALLOC_GROW_05}
+ *   @traces_to{LLRQ_LIBC_MALLOC_GROW_02, LLRQ_LIBC_MALLOC_GROW_05,
+ *     LLRQ_LIBC_MALLOC_GROW_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MALLOC_GROW_01}: If @p{state.first} is not @p NULL,
@@ -1200,17 +1296,23 @@ static void take(malloc_block_t *block, size_t size)
  * - @llrid{LLRQ_LIBC_MALLOC_GROW_05}: If @p{state.first} is @p NULL, or the
  *   bytes needed are greater than the room, @p grow() shall return @p NULL.
  *   @traced_from{HLRQ_LIBC_MALLOC_GROW_03}
+ * - @llrid{LLRQ_LIBC_MALLOC_GROW_06}: If and only if @p{state.first} is @p NULL
+ *   when it is called, @p grow() shall first call @p open_arena() once.
+ *   @traced_from{HLRQ_LIBC_MALLOC_GROW_01, HLRQ_LIBC_MALLOC_GROW_02,
+ *     HLRQ_LIBC_MALLOC_GROW_03}
  *
  * @design
- * 1. Set @p first to @p{state.first}. @llrref{LLRQ_LIBC_MALLOC_GROW_01},
+ * 1. Set @p block to @p NULL. @llrref{LLRQ_LIBC_MALLOC_GROW_05}
+ * 2. If @p{state.first} is equal to @p NULL: @llrref{LLRQ_LIBC_MALLOC_GROW_06}
+ *    1. Call @p open_arena().
+ * 3. Set @p first to @p{state.first}. @llrref{LLRQ_LIBC_MALLOC_GROW_01},
  *    @llrref{LLRQ_LIBC_MALLOC_GROW_02}
- * 2. Set @p block to @p NULL. @llrref{LLRQ_LIBC_MALLOC_GROW_05}
- * 3. If @p first is not @p NULL, the result of @p is_free() for @p first is
+ * 4. If @p first is not @p NULL, the result of @p is_free() for @p first is
  *    true and the result of @p size_of() for @p first is greater than or equal
  *    to @p size: @llrref{LLRQ_LIBC_MALLOC_GROW_01}
  *    1. Call @p take() with the arguments @p first and @p size.
  *    2. Set @p block to @p first.
- * 4. Otherwise, if @p first is not @p NULL: @llrref{LLRQ_LIBC_MALLOC_GROW_02},
+ * 5. Otherwise, if @p first is not @p NULL: @llrref{LLRQ_LIBC_MALLOC_GROW_02},
  *    @llrref{LLRQ_LIBC_MALLOC_GROW_03}, @llrref{LLRQ_LIBC_MALLOC_GROW_04}
  *    1. Set @p room to the result of @p address_of() for @p first minus
  *       @p{(uintptr_t)heap_current}.
@@ -1235,10 +1337,11 @@ static void take(malloc_block_t *block, size_t size)
  *       6. Set @p{state.first} to @p block. @llrref{LLRQ_LIBC_MALLOC_GROW_04}
  *       7. Set @p{heap_limit} to @p{(char *)block}.
  *          @llrref{LLRQ_LIBC_MALLOC_GROW_04}
- * 5. Return @p block. @llrref{LLRQ_LIBC_MALLOC_GROW_01},
+ * 6. Return @p block. @llrref{LLRQ_LIBC_MALLOC_GROW_01},
  *    @llrref{LLRQ_LIBC_MALLOC_GROW_04}, @llrref{LLRQ_LIBC_MALLOC_GROW_05}
  *
  * @calls
+ * - open_arena()
  * - is_free()
  * - size_of()
  * - take()
@@ -1254,11 +1357,15 @@ static void take(malloc_block_t *block, size_t size)
  */
 static malloc_block_t *grow(size_t size)
 {
-    malloc_block_t *first = state.first;
+    malloc_block_t *first;
     malloc_block_t *block = NULL;
     size_t need;
     size_t room;
 
+    if (state.first == NULL) {
+        open_arena();
+    }
+    first = state.first;
     if ((first != NULL) && is_free(first) && (size_of(first) >= size)) {
         take(first, size);
         block = first;
@@ -1281,7 +1388,7 @@ static malloc_block_t *grow(size_t size)
             heap_limit = (char *) block;
         }
     } else {
-        /* No arena: the partition has no heap. */
+        /* No arena: no heap, or no room for it. */
     }
     return block;
 }
@@ -1903,10 +2010,9 @@ static malloc_block_t *align_block(malloc_block_t *block, size_t alignment,
  *
  * @description
  * Sets up the allocator at the start and at each restart of the partition
- * (pok_partition_start(), once the heap starts): no free block, and an empty
- * arena at the end of the heap, an end block of size 0 at the end of the heap
- * aligned down to MALLOC_ALIGN; with no heap, or no room for the end block,
- * there is no arena and malloc() fails.
+ * (pok_partition_start(), once the heap starts): no free block and no arena
+ * yet, so that smalloc() can use the whole heap; the first allocation makes the
+ * arena (open_arena()).
  *
  * @globals
  * @table
@@ -1914,14 +2020,12 @@ static malloc_block_t *align_block(malloc_block_t *block, size_t alignment,
  *   lists and their bitmaps}
  * @row{heap_limit, char *, The lowest address of the arena, the limit of
  *   smalloc()}
- * @row{heap_current, char *, The end of the memory that smalloc() gave}
  * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
  *   partition (the bounds of the heap)}
  * @endtable
  *
  * @locals
  * @table
- * @row{top, uintptr_t, The end of the heap aligned down to MALLOC_ALIGN}
  * @row{fl, uint32_t, A first-level class}
  * @row{sl, uint32_t, A second-level class}
  * @endtable
@@ -1933,19 +2037,12 @@ static malloc_block_t *align_block(malloc_block_t *block, size_t alignment,
  *   @traced_from{SRQ_LIBC_STDLIB_024, SRQ_LIBC_STDLIB_025}
  *   @traces_to{LLRQ_LIBC_MALLOC___MALLOC_INIT_01,
  *     LLRQ_LIBC_MALLOC___MALLOC_INIT_02}
- * - @hlrid{HLRQ_LIBC_MALLOC___MALLOC_INIT_02}: If the partition has a heap
- *   whose end, aligned down to @p{MALLOC_ALIGN}, leaves room for a header after
- *   @p{heap_current}, @p{__malloc_init()} shall make the arena an end block of
- *   size 0 at that end, never free, and set @p{heap_limit} to it.
+ * - @hlrid{HLRQ_LIBC_MALLOC___MALLOC_INIT_02}: @p{__malloc_init()} shall leave
+ *   no arena, so that @p smalloc() can use the whole heap, and set
+ *   @p{heap_limit} to the end of the heap.
  *   @traced_from{SRQ_LIBC_STDLIB_024}
- *   @traces_to{LLRQ_LIBC_MALLOC___MALLOC_INIT_03,
- *     LLRQ_LIBC_MALLOC___MALLOC_INIT_04}
- * - @hlrid{HLRQ_LIBC_MALLOC___MALLOC_INIT_03}: If the partition has no heap, or
- *   no room for that end block, @p{__malloc_init()} shall leave no arena and
- *   set @p{heap_limit} to the end of the heap.
- *   @traced_from{SRQ_LIBC_STDLIB_024}
- *   @traces_to{LLRQ_LIBC_MALLOC___MALLOC_INIT_03,
- *     LLRQ_LIBC_MALLOC___MALLOC_INIT_05}
+ *   @traces_to{LLRQ_LIBC_MALLOC___MALLOC_INIT_02,
+ *     LLRQ_LIBC_MALLOC___MALLOC_INIT_03}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MALLOC___MALLOC_INIT_01}: @p{__malloc_init()} shall call
@@ -1955,22 +2052,11 @@ static malloc_block_t *align_block(malloc_block_t *block, size_t alignment,
  *   @p{state.first} and @p{state.sentinel} to @p NULL, and @p{state.fl_bitmap},
  *   each element of @p{state.sl_bitmap} and each element of
  *   @p{state.free_lists} to 0 or @p NULL.
- *   @traced_from{HLRQ_LIBC_MALLOC___MALLOC_INIT_01}
+ *   @traced_from{HLRQ_LIBC_MALLOC___MALLOC_INIT_01,
+ *     HLRQ_LIBC_MALLOC___MALLOC_INIT_02}
  * - @llrid{LLRQ_LIBC_MALLOC___MALLOC_INIT_03}: @p{__malloc_init()} shall set
  *   @p{heap_limit} to @p{kshd.heap_end}.
- *   @traced_from{HLRQ_LIBC_MALLOC___MALLOC_INIT_02,
- *     HLRQ_LIBC_MALLOC___MALLOC_INIT_03}
- * - @llrid{LLRQ_LIBC_MALLOC___MALLOC_INIT_04}: If @p{kshd.heap_start} is not
- *   @p NULL and @p{kshd.heap_end} with its low bits below @p{MALLOC_ALIGN}
- *   cleared, minus @p{MALLOC_HEADER}, is greater than or equal to
- *   @p{heap_current}, @p{__malloc_init()} shall make a block of size 0 with
- *   @p prev_phys @p NULL at that address, set @p{state.sentinel},
- *   @p{state.first} and @p{heap_limit} to it.
  *   @traced_from{HLRQ_LIBC_MALLOC___MALLOC_INIT_02}
- * - @llrid{LLRQ_LIBC_MALLOC___MALLOC_INIT_05}: If @p{kshd.heap_start} is
- *   @p NULL, or that address is less than @p{heap_current}, @p{__malloc_init()}
- *   shall make no block.
- *   @traced_from{HLRQ_LIBC_MALLOC___MALLOC_INIT_03}
  *
  * @design
  * 1. Call @p msection_init() with the argument @p{&state.lock}.
@@ -1989,31 +2075,12 @@ static malloc_block_t *align_block(malloc_block_t *block, size_t alignment,
  *       1. Set @p{state.free_lists[fl][sl]} to @p NULL.
  * 6. Set @p{heap_limit} to @p{kshd.heap_end}.
  *    @llrref{LLRQ_LIBC_MALLOC___MALLOC_INIT_03}
- * 7. If @p{kshd.heap_start} is not @p NULL:
- *    @llrref{LLRQ_LIBC_MALLOC___MALLOC_INIT_04},
- *    @llrref{LLRQ_LIBC_MALLOC___MALLOC_INIT_05}
- *    1. Set @p top to
- *       @p{(uintptr_t)kshd.heap_end & ~(uintptr_t)(MALLOC_ALIGN - 1U)}.
- *    2. If @p{top - MALLOC_HEADER} is greater than or equal to
- *       @p{(uintptr_t)heap_current}: @llrref{LLRQ_LIBC_MALLOC___MALLOC_INIT_04}
- *       1. Call @p block_at() with the argument @p{top - MALLOC_HEADER}, and
- *          store the result in @p{state.sentinel}.
- *       2. Set @p{state.sentinel->prev_phys} to @p NULL.
- *       3. Set @p{state.sentinel->size} to @p{0U}.
- *       4. Set @p{state.first} to @p{state.sentinel}.
- *       5. Set @p{heap_limit} to @p{(char *)state.sentinel}.
  *
  * @calls
  * - msection_init()
- * - block_at()
- */
-/*
- * MISRA C:2025 Rule 11.4 deviation: the end of the heap is aligned and
- * compared with heap_current as an integer.
  */
 void __malloc_init(void)
 {
-    uintptr_t top;
     uint32_t fl;
     uint32_t sl;
 
@@ -2028,16 +2095,6 @@ void __malloc_init(void)
         }
     }
     heap_limit = kshd.heap_end;
-    if (kshd.heap_start != NULL) {
-        top = (uintptr_t) kshd.heap_end & ~(uintptr_t) (MALLOC_ALIGN - 1U);
-        if ((top - MALLOC_HEADER) >= (uintptr_t) heap_current) {
-            state.sentinel = block_at(top - MALLOC_HEADER);
-            state.sentinel->prev_phys = NULL;
-            state.sentinel->size = 0U;
-            state.first = state.sentinel;
-            heap_limit = (char *) state.sentinel;
-        }
-    }
 }
 
 /**
