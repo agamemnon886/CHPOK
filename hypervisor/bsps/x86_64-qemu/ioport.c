@@ -61,6 +61,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the ports 0x70 and 0x71 of the
+ * real-time clock go to the virtual real-time clock of the VM (vrtc.c).
  */
 
 /**
@@ -78,6 +81,7 @@
  */
 
 #include <arch/internal.h>
+#include <dev/mc146818.h>
 
 /**
  * @funcname iopm_allow
@@ -669,15 +673,16 @@ static hv_action_e other_port(hv_vm_t *vm, uint16_t port,
  *
  * @hlr
  * - @hlrid{HLRQ_IOPORT_IO_ACCESS_01}: If the port is a port of an emulated
- *   device (the console and GDB ports, the 8259A pair, the 8254 timer, port B),
- *   @p io_access() shall perform the access of the guest with the device and
- *   return @p{HV_CONTINUE}.
- *   @traced_from{SRQ_HV_DEV_001, SRQ_HV_DEV_006}
+ *   device (the console and GDB ports, the 8259A pair, the 8254 timer, port B,
+ *   the real-time clock), @p io_access() shall perform the access of the guest
+ *   with the device and return @p{HV_CONTINUE}.
+ *   @traced_from{SRQ_HV_DEV_001, SRQ_HV_DEV_006, SRQ_HV_TMR_008}
  *   @traces_to{LLRQ_IOPORT_IO_ACCESS_01, LLRQ_IOPORT_IO_ACCESS_02,
  *     LLRQ_IOPORT_IO_ACCESS_03, LLRQ_IOPORT_IO_ACCESS_04,
  *     LLRQ_IOPORT_IO_ACCESS_05, LLRQ_IOPORT_IO_ACCESS_06,
  *     LLRQ_IOPORT_IO_ACCESS_07, LLRQ_IOPORT_IO_ACCESS_08,
- *     LLRQ_IOPORT_IO_ACCESS_09}
+ *     LLRQ_IOPORT_IO_ACCESS_09, LLRQ_IOPORT_IO_ACCESS_11,
+ *     LLRQ_IOPORT_IO_ACCESS_12}
  * - @hlrid{HLRQ_IOPORT_IO_ACCESS_02}: If the port is not a port of an emulated
  *   device and the access asks for a reset of the VM, @p io_access() shall
  *   return @p{HV_RESET}.
@@ -731,21 +736,33 @@ static hv_action_e other_port(hv_vm_t *vm, uint16_t port,
  * - @llrid{LLRQ_IOPORT_IO_ACCESS_09}: If @p port is a port of the
  *   @p{UART_PORTS} from @p{HV_PORT_COM1} or from @p{HV_PORT_COM2}, of the 2
  *   from @p{PORT_PIC_MASTER} or from @p{PORT_PIC_SLAVE}, from
- *   @p{PORT_PIT_FIRST} to @p{PORT_PIT_LAST}, or @p{PORT_PORT_B}, @p io_access()
- *   shall return @p{HV_CONTINUE}.
+ *   @p{PORT_PIT_FIRST} to @p{PORT_PIT_LAST}, @p{PORT_PORT_B},
+ *   @p{RTC_PORT_INDEX} or @p{RTC_PORT_DATA}, @p io_access() shall return
+ *   @p{HV_CONTINUE}.
  *   @traced_from{HLRQ_IOPORT_IO_ACCESS_01}
  * - @llrid{LLRQ_IOPORT_IO_ACCESS_10}: If @p port is none of the @p{UART_PORTS}
  *   ports from @p{HV_PORT_COM1} and from @p{HV_PORT_COM2}, the 2 ports from
  *   @p{PORT_PIC_MASTER} and from @p{PORT_PIC_SLAVE}, the ports from
- *   @p{PORT_PIT_FIRST} to @p{PORT_PIT_LAST} and @p{PORT_PORT_B}, @p io_access()
- *   shall call @p other_port() once with @p vm, @p port, @p size, @p is_in and
- *   @p value, and return its result.
+ *   @p{PORT_PIT_FIRST} to @p{PORT_PIT_LAST}, @p{PORT_PORT_B},
+ *   @p{RTC_PORT_INDEX} and @p{RTC_PORT_DATA}, @p io_access() shall call
+ *   @p other_port() once with @p vm, @p port, @p size, @p is_in and @p value,
+ *   and return its result.
  *   @traced_from{HLRQ_IOPORT_IO_ACCESS_02, HLRQ_IOPORT_IO_ACCESS_03}
+ * - @llrid{LLRQ_IOPORT_IO_ACCESS_11}: If @p port is @p{RTC_PORT_INDEX} or
+ *   @p{RTC_PORT_DATA} and @p is_in is true, @p io_access() shall store the
+ *   result of @p vrtc_read() for @p{vm->arch.rtc} and @p port at @p value.
+ *   @traced_from{HLRQ_IOPORT_IO_ACCESS_01}
+ * - @llrid{LLRQ_IOPORT_IO_ACCESS_12}: If @p port is @p{RTC_PORT_INDEX} or
+ *   @p{RTC_PORT_DATA} and @p is_in is false, @p io_access() shall call
+ *   @p vrtc_write() once with @p{vm->arch.rtc}, @p port and the low 8 bits of
+ *   the value at @p value.
+ *   @traced_from{HLRQ_IOPORT_IO_ACCESS_01}
  *
  * @design
  * 1. Set @p action to @p{HV_CONTINUE}. @llrref{LLRQ_IOPORT_IO_ACCESS_09}
  * 2. Set @p byte to @p{(uint8_t) *value}. @llrref{LLRQ_IOPORT_IO_ACCESS_04},
- *    @llrref{LLRQ_IOPORT_IO_ACCESS_06}, @llrref{LLRQ_IOPORT_IO_ACCESS_08}
+ *    @llrref{LLRQ_IOPORT_IO_ACCESS_06}, @llrref{LLRQ_IOPORT_IO_ACCESS_08},
+ *    @llrref{LLRQ_IOPORT_IO_ACCESS_12}
  * 3. If @p{in_range(port, HV_PORT_COM1, UART_PORTS)} is true:
  *    @llrref{LLRQ_IOPORT_IO_ACCESS_01}
  *    1. Call @p serial_access() with the arguments
@@ -783,11 +800,20 @@ static hv_action_e other_port(hv_vm_t *vm, uint16_t port,
  *    2. Otherwise: @llrref{LLRQ_IOPORT_IO_ACCESS_08}
  *       1. Call @p vpit_write_port_b() with the arguments the address of
  *          @p{vm->arch.pit} and @p byte.
- * 8. Otherwise: @llrref{LLRQ_IOPORT_IO_ACCESS_10}
+ * 8. Otherwise, if @p port is equal to @p{RTC_PORT_INDEX} or @p port is equal
+ *    to @p{RTC_PORT_DATA}: @llrref{LLRQ_IOPORT_IO_ACCESS_11},
+ *    @llrref{LLRQ_IOPORT_IO_ACCESS_12}
+ *    1. If @p is_in is true: @llrref{LLRQ_IOPORT_IO_ACCESS_11}
+ *       1. Call @p vrtc_read() with the arguments the address of
+ *          @p{vm->arch.rtc} and @p port, and store the result in @p{*value}.
+ *    2. Otherwise: @llrref{LLRQ_IOPORT_IO_ACCESS_12}
+ *       1. Call @p vrtc_write() with the arguments the address of
+ *          @p{vm->arch.rtc}, @p port and @p byte.
+ * 9. Otherwise: @llrref{LLRQ_IOPORT_IO_ACCESS_10}
  *    1. Call @p other_port() with the arguments @p vm, @p port, @p size,
  *       @p is_in and @p value, and store the result in @p action.
- * 9. Return @p action. @llrref{LLRQ_IOPORT_IO_ACCESS_09},
- *    @llrref{LLRQ_IOPORT_IO_ACCESS_10}
+ * 10. Return @p action. @llrref{LLRQ_IOPORT_IO_ACCESS_09},
+ *     @llrref{LLRQ_IOPORT_IO_ACCESS_10}
  *
  * @calls
  * - in_range()
@@ -798,6 +824,8 @@ static hv_action_e other_port(hv_vm_t *vm, uint16_t port,
  * - vpit_write()
  * - vpit_read_port_b()
  * - vpit_write_port_b()
+ * - vrtc_read()
+ * - vrtc_write()
  * - other_port()
  */
 hv_action_e io_access(hv_vm_t *vm, uint16_t port, uint32_t size,
@@ -832,6 +860,12 @@ hv_action_e io_access(hv_vm_t *vm, uint16_t port, uint32_t size,
             *value = vpit_read_port_b(&vm->arch.pit);
         } else {
             vpit_write_port_b(&vm->arch.pit, byte);
+        }
+    } else if ((port == RTC_PORT_INDEX) || (port == RTC_PORT_DATA)) {
+        if (is_in) {
+            *value = vrtc_read(&vm->arch.rtc, port);
+        } else {
+            vrtc_write(&vm->arch.rtc, port, byte);
         }
     } else {
         action = other_port(vm, port, size, is_in, value);

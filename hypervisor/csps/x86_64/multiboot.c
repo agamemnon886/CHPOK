@@ -54,6 +54,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: zero_ram(), the same in
  * hypervisor/csps/arm64/load.c, is moved to hypervisor/csps/common/load.c.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: vm_load() resets the virtual
+ * real-time clock of the VM too.
  */
 
 /**
@@ -396,9 +399,9 @@ static void write_mbi(const hv_vm_t *vm)
  *   address plus the size of the image, @p vm_load() shall, in this order, call
  *   @p zero_ram() with the RAM base of the VM and @p memory_size, copy the
  *   image to the RAM base plus the load address with @p memcpy(), call
- *   @p write_mbi(), @p vpic_reset() for the PIC of the VM and @p vpit_reset()
- *   for its PIT, and set every byte of @p io_logged of the VM to 0 with
- *   @p memset().
+ *   @p write_mbi(), @p vpic_reset() for the PIC of the VM, @p vpit_reset() for
+ *   its PIT and @p vrtc_reset() for its real-time clock, and set every byte of
+ *   @p io_logged of the VM to 0 with @p memset().
  *   @traced_from{HLRQ_MULTIBOOT_VM_LOAD_01}
  *
  * @design
@@ -429,7 +432,9 @@ static void write_mbi(const hv_vm_t *vm)
  *    @llrref{LLRQ_MULTIBOOT_VM_LOAD_02}
  * 10. Call @p vpit_reset() with the address of @p{vm->arch.pit}.
  *     @llrref{LLRQ_MULTIBOOT_VM_LOAD_02}
- * 11. Call @p memset() with the arguments @p{vm->arch.io_logged}, @p 0 and
+ * 11. Call @p vrtc_reset() with the address of @p{vm->arch.rtc}.
+ *     @llrref{LLRQ_MULTIBOOT_VM_LOAD_02}
+ * 12. Call @p memset() with the arguments @p{vm->arch.io_logged}, @p 0 and
  *     @p{sizeof(vm->arch.io_logged)}. @llrref{LLRQ_MULTIBOOT_VM_LOAD_02}
  *
  * @calls
@@ -440,6 +445,7 @@ static void write_mbi(const hv_vm_t *vm)
  * - write_mbi()
  * - vpic_reset()
  * - vpit_reset()
+ * - vrtc_reset()
  * - memset()
  */
 void vm_load(hv_vm_t *vm)
@@ -466,5 +472,6 @@ void vm_load(hv_vm_t *vm)
     // Devices as after power-on; unhandled ports are reported again.
     vpic_reset(&vm->arch.pic);
     vpit_reset(&vm->arch.pit);
+    vrtc_reset(&vm->arch.rtc);
     (void) memset(vm->arch.io_logged, 0, sizeof(vm->arch.io_logged));
 }

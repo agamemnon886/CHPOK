@@ -205,8 +205,9 @@
   <section xml:id="SRQ_JET_TIME_006" role="requirement">
     <title><phrase role="srq">SRQ_JET_TIME_006</phrase></title>
     <para>JetOS shall take the calendar time at the start of the module
-      from the real-time clock of the board if the board has one, and
-      from a fixed date if it has not.</para>
+      from the real-time clock of the board if it gives a valid date, and
+      from the start of the Epoch (1 January 1970, 00:00:00 UTC) if it
+      does not.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The calendar time has to come from somewhere at the start.</para>
@@ -218,7 +219,18 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_BSP_ARM64_JA_BSP_INIT_02
-        HLRQ_PIT_JA_CALENDAR_TIME_01</para>
+        HLRQ_PIT_JA_CALENDAR_TIME_01
+        HLRQ_PIT_RTC_REGISTER_01
+        HLRQ_PIT_RTC_READY_01
+        HLRQ_PIT_RTC_READY_02
+        HLRQ_PIT_RTC_READ_CLOCK_01
+        HLRQ_PIT_RTC_VALUE_01
+        HLRQ_PIT_RTC_VALUE_02
+        HLRQ_PIT_DAYS_FROM_CIVIL_01
+        HLRQ_PIT_RTC_CALENDAR_TIME_01
+        HLRQ_PIT_RTC_CALENDAR_TIME_02
+        HLRQ_PIT_RTC_CALENDAR_TIME_03
+        HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_02</para>
     </formalpara>
   </section>
 </chapter>

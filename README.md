@@ -379,6 +379,7 @@ memory from 0 to `Memory` is RAM, and any access outside it stops the VM.
 |----------------------|------------------|
 | 0x20-0x21, 0xA0-0xA1 | The 8259A interrupt controller pair (emulated). |
 | 0x40-0x43, 0x61      | The 8254 timer and port B (emulated). Channel 0 gives IRQ 0 at the programmed rate; channel 2 is used to calibrate the TSC. |
+| 0x70-0x71            | The real-time clock, an MC146818 (emulated): its clock registers give the host's time; its other registers read 0 and writes to its data port are ignored. |
 | 0x3F8-0x3FF (COM1)   | The VM's console port. Accesses are forwarded, or go straight to the port if it is the host's COM1. |
 | 0x2F8-0x2FF (COM2)   | The VM's GDB port. Accesses are forwarded, or go straight to the port if it is the host's COM2. |
 | 0x64, 0xCF9          | Writing 0xFE to 0x64, or a reset to 0xCF9, resets the VM: its image is loaded again and it restarts. |
@@ -536,8 +537,9 @@ is a GDB thread:
                                 arch.h, config.h, internal.h
     hypervisor/bsps/x86_64-qemu/  the board, x86_64:
       acpi.c, pit.c             ACPI MADT, physical legacy timers
-      ioport.c, vpic.c,         the VMs' I/O ports and emulated devices,
-      vpit.c, vuart.c, uart.c   the host's serial ports
+      ioport.c, vpic.c,         the VMs' I/O ports and emulated devices
+      vpit.c, vrtc.c, vuart.c,  (PICs, PIT, real-time clock, serial
+      uart.c                    ports), the host's serial ports
       hv.lds                    linker script
     hypervisor/csps/arm64/      the processor, arm64:
       entry.S, main.c, mmu.c,   EL2 entry, start-up, EL2 page tables,

@@ -29,7 +29,9 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: a check that
- * WRITE_SAMPLING_MESSAGE() on a destination port returns INVALID_MODE.
+ * WRITE_SAMPLING_MESSAGE() on a destination port returns INVALID_MODE, and
+ * a check that the calendar time comes from the real-time clock (after
+ * 2025).
  */
 
 /*
@@ -37,8 +39,9 @@
  *
  * Checks the start conditions (NORMAL_START, then HM_MODULE_RESTART after
  * P1 triggers a module RESET) and the validity of sampling messages with a
- * huge (INT64_MAX ns) and a tiny (1 ms) refresh period, and that a
- * destination port can't be written. The last line is
+ * huge (INT64_MAX ns) and a tiny (1 ms) refresh period, that a
+ * destination port can't be written and that the calendar time comes from
+ * the real-time clock. The last line is
  * "P2 DONE: <n> failure(s)" (see tests/README).
  */
 #include <stdio.h>
@@ -47,6 +50,11 @@
 #include <arinc653/process.h>
 #include <arinc653/time.h>
 #include <arinc653/sampling.h>
+/*
+ * MISRA C:2025 Rule 21.10 deviation: the test checks the calendar time that
+ * time() of <time.h> gives.
+ */
+#include <time.h>
 
 #define SECOND 1000000000LL
 
@@ -96,6 +104,9 @@ static void reader(void)
     }
     check("received SP2", got_sp2, 1);
     check("received SP4", got_sp4, 1);
+    // The calendar time comes from the real-time clock of the board (or
+    // of the VM under the hypervisor), not from the start of the Epoch.
+    check("calendar time after 2025-01-01", time(NULL) > 1735689600, 1);
     // A destination port can't be written (ARINC 653: INVALID_MODE).
     WRITE_SAMPLING_MESSAGE(SP2, (MESSAGE_ADDR_TYPE) msg, 8, &ret);
     check("WRITE_SAMPLING_MESSAGE to a destination port", ret, INVALID_MODE);

@@ -44,6 +44,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions of vrtc.c are
+ * declared.
  */
 
 /*
@@ -1350,6 +1353,11 @@ uint8_t vpit_read(vpit_t *pit, uint16_t port);
 void vpit_write_port_b(vpit_t *pit, uint8_t value);
 uint8_t vpit_read_port_b(const vpit_t *pit);
 bool vpit_timer_running(const vpit_t *pit);
+
+// vrtc.c
+void vrtc_reset(vrtc_t *rtc);
+void vrtc_write(vrtc_t *rtc, uint16_t port, uint8_t value);
+uint8_t vrtc_read(const vrtc_t *rtc, uint16_t port);
 
 // vuart.c
 void vuart_access(uint16_t host_base, uint16_t offset, uint32_t size,

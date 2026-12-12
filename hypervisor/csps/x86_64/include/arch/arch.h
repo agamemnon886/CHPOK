@@ -42,6 +42,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: vrtc_t, the virtual real-time
+ * clock of a VM, and its member rtc in hv_arch_vm_t.
  */
 
 #ifndef HV_ARCH_ARCH_H
@@ -120,6 +123,18 @@ typedef struct {
 } vpit_t;
 
 /**
+ * @typename vrtc_t
+ *
+ * @description
+ * The virtual real-time clock of a VM (an MC146818 at the ports 0x70-0x71):
+ * the register that its index register names. Its clock registers give the
+ * time of the host (vrtc.c).
+ */
+typedef struct {
+    uint8_t index; /**< The register named through port 0x70. */
+} vrtc_t;
+
+/**
  * @macroname HV_IO_BITMAP_SIZE
  *
  * @description
@@ -132,7 +147,7 @@ typedef struct {
  *
  * @description
  * The state of a virtual machine that depends on the architecture. x86_64: the
- * nested page tables, the I/O permission map and the virtual PICs and PIT;
+ * nested page tables, the I/O permission map and the virtual PICs, PIT and RTC;
  * arm64: the stage 2 translation, the virtual GIC distributor and UARTs, and
  * the timer.
  */
@@ -142,6 +157,7 @@ typedef struct {
     uint8_t *iopm; /**< x86_64: The I/O permission map (its virtual address). */
     vpic_t pic; /**< x86_64: The virtual PICs. */
     vpit_t pit; /**< x86_64: The virtual PIT. */
+    vrtc_t rtc; /**< x86_64: The virtual real-time clock. */
     /**
      * x86_64: Unhandled ports reported.
      */

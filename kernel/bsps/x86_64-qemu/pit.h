@@ -33,6 +33,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-12: the macros of the reading of the
+ * real-time clock (the start of the Epoch as the default calendar time, the
+ * numbers of tries, the places of the registers read, the centuries); it
+ * includes <dev/mc146818.h>.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -42,6 +46,8 @@
 
 /* System control port B, which the hypervisor uses too. */
 #include <dev/i8254.h>
+/* The real-time clock of the PC, which the hypervisor emulates too. */
+#include <dev/mc146818.h>
 
 /** @prototypes */
 void pok_x86_qemu_timer_init (void);
@@ -81,6 +87,132 @@ void pok_x86_qemu_timer_init (void);
  * Duration of TSC calibration (in PIT ticks, at most 0xffff): 50 ms.
  */
 #define CALIBRATION_PIT_TICKS (OSCILLATOR_RATE / 20U)
+
+/**
+ * @macroname RTC_DEFAULT_CALENDAR_TIME
+ *
+ * @description
+ * The calendar time at boot when the real-time clock gives no valid date: the
+ * start of the Epoch, 1 January 1970, 00:00:00 UTC.
+ */
+#define RTC_DEFAULT_CALENDAR_TIME 0
+
+/**
+ * @macroname RTC_WAIT_TRIES
+ *
+ * @description
+ * The number of times that the kernel reads status register A of the real-time
+ * clock, waiting for an update in progress to end, before it gives up.
+ */
+#define RTC_WAIT_TRIES 10000U
+
+/**
+ * @macroname RTC_READ_TRIES
+ *
+ * @description
+ * The number of times that the kernel reads the clock registers twice, until
+ * both reads agree, before it gives up.
+ */
+#define RTC_READ_TRIES 3U
+
+/**
+ * @macroname RTC_CLOCK_REGS
+ *
+ * @description
+ * The number of registers of the real-time clock that the kernel reads: the
+ * seconds, the minutes, the hours, the day, the month, the year, the century
+ * and status register B, in that order.
+ */
+#define RTC_CLOCK_REGS 8U
+
+/**
+ * @macroname RTC_I_SECONDS
+ *
+ * @description
+ * The place of the seconds among the registers read.
+ */
+#define RTC_I_SECONDS 0U
+
+/**
+ * @macroname RTC_I_MINUTES
+ *
+ * @description
+ * The place of the minutes among the registers read.
+ */
+#define RTC_I_MINUTES 1U
+
+/**
+ * @macroname RTC_I_HOURS
+ *
+ * @description
+ * The place of the hours among the registers read.
+ */
+#define RTC_I_HOURS 2U
+
+/**
+ * @macroname RTC_I_DAY
+ *
+ * @description
+ * The place of the day of the month among the registers read.
+ */
+#define RTC_I_DAY 3U
+
+/**
+ * @macroname RTC_I_MONTH
+ *
+ * @description
+ * The place of the month among the registers read.
+ */
+#define RTC_I_MONTH 4U
+
+/**
+ * @macroname RTC_I_YEAR
+ *
+ * @description
+ * The place of the year of the century among the registers read.
+ */
+#define RTC_I_YEAR 5U
+
+/**
+ * @macroname RTC_I_CENTURY
+ *
+ * @description
+ * The place of the century among the registers read.
+ */
+#define RTC_I_CENTURY 6U
+
+/**
+ * @macroname RTC_I_STATUS_B
+ *
+ * @description
+ * The place of status register B among the registers read.
+ */
+#define RTC_I_STATUS_B 7U
+
+/**
+ * @macroname RTC_MIN_CENTURY
+ *
+ * @description
+ * The least century that the kernel takes from the century register.
+ */
+#define RTC_MIN_CENTURY 19U
+
+/**
+ * @macroname RTC_MAX_CENTURY
+ *
+ * @description
+ * The greatest century that the kernel takes from the century register.
+ */
+#define RTC_MAX_CENTURY 21U
+
+/**
+ * @macroname RTC_DEFAULT_CENTURY
+ *
+ * @description
+ * The century that the kernel takes when the century register gives none from
+ * @p{RTC_MIN_CENTURY} to @p{RTC_MAX_CENTURY}.
+ */
+#define RTC_DEFAULT_CENTURY 20U
 
 #endif /* !__POK_X86_PIT_H_ */
 

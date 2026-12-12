@@ -53,8 +53,9 @@ apex    Two partitions. P1 is started four times and checks: APEX type
         GET_MY_PROCESSOR_CORE_ID and GET_MY_INDEX; and that the
         initialization-only services return INVALID_MODE in NORMAL mode.
         P2 checks its start conditions, the validity of sampling messages
-        with a huge and a tiny refresh period, and that writing to a
-        destination sampling port returns INVALID_MODE.
+        with a huge and a tiny refresh period, that writing to a
+        destination sampling port returns INVALID_MODE, and that the
+        calendar time comes from the real-time clock (a date after 2025).
 
 libc    One partition, with an error handler. Checks libpok's C library: every
         string and memory function of <string.h> and <strings.h> (padding and

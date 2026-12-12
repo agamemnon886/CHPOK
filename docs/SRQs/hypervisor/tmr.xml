@@ -206,4 +206,89 @@
         HLRQ_LAPIC_LAPIC_TIMER_CURRENT_01</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_HV_TMR_008" role="requirement">
+    <title><phrase role="srq">SRQ_HV_TMR_008</phrase></title>
+    <para>On x86_64 the hypervisor shall emulate for each VM the clock
+      registers of the real-time clock of the PC (an MC146818 at the ports
+      0x70 and 0x71) with the time of the host: the seconds, the minutes,
+      the hours, the day of the week, the day of the month, the month, the
+      year, the century and the status registers A and B.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>JetOS for x86_64 takes its calendar time from this clock, as JetOS
+        for arm64 does from the PL031 (SRQ_HV_TMR_004).</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_IOPORT_IO_ACCESS_01
+        HLRQ_VRTC_HOST_LOCK_01
+        HLRQ_VRTC_HOST_UNLOCK_01
+        HLRQ_VRTC_HOST_REGISTER_01
+        HLRQ_VRTC_CLOCK_REGISTER_01
+        HLRQ_VRTC_VRTC_RESET_01
+        HLRQ_VRTC_VRTC_WRITE_01
+        HLRQ_VRTC_VRTC_READ_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_HV_TMR_009" role="requirement">
+    <title><phrase role="srq">SRQ_HV_TMR_009</phrase></title>
+    <para>On x86_64 the hypervisor shall make the registers of the
+      real-time clock of a VM other than its clock registers read as
+      zero.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A VM must not read the rest of the CMOS memory of the host.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_VRTC_CLOCK_REGISTER_02
+        HLRQ_VRTC_VRTC_READ_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_HV_TMR_010" role="requirement">
+    <title><phrase role="srq">SRQ_HV_TMR_010</phrase></title>
+    <para>On x86_64 the hypervisor shall ignore the writes of a VM to the
+      data port of its real-time clock.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A VM must not set the time or the CMOS memory of the host.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_VRTC_VRTC_WRITE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_HV_TMR_011" role="requirement">
+    <title><phrase role="srq">SRQ_HV_TMR_011</phrase></title>
+    <para>On x86_64 the hypervisor shall make a read of a VM from the index
+      port of its real-time clock, which is write-only, give all ones.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>As on the board, where the index register cannot be read.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_VRTC_VRTC_READ_03</para>
+    </formalpara>
+  </section>
 </chapter>

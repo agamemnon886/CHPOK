@@ -36,12 +36,12 @@
 
   <section xml:id="SRQ_HV_DEV_001" role="requirement">
     <title><phrase role="srq">SRQ_HV_DEV_001</phrase></title>
-    <para>On x86_64 the hypervisor shall give the guest the I/O ports of
-    its devices only: the 8259A pair (0x20-0x21, 0xA0-0xA1), the 8254
-    timer and port B (0x40-0x43, 0x61), the console port (COM1) and the
-    GDB port (COM2) of the VM, and the keyboard controller (0x60, 0x64)
-    and reset control (0xCF9) ports, through which the guest resets the
-    VM.</para>
+    <para>On x86_64 the hypervisor shall give the guest the I/O ports of its
+    devices only: the 8259A pair (0x20-0x21, 0xA0-0xA1), the 8254 timer
+    and port B (0x40-0x43, 0x61), the real-time clock (0x70-0x71), the
+    console port (COM1) and the GDB port (COM2) of the VM, and the
+    keyboard controller (0x60, 0x64) and reset control (0xCF9) ports,
+    through which the guest resets the VM.</para>
     <formalpara>
       <title>Rationale</title>
       <para>A guest must not drive a device that is not its own.</para>
