@@ -55,15 +55,16 @@
  * their HLRs and cover the dates before 1970 and up to the limits of tm_year,
  * EOVERFLOW, mktime() normalising, asctime() ranges, clock(), clock_getres(),
  * timespec_get(), tzset() and tzname, and the flags, widths, %s, %z and %Z of
- * strftime().
+ * strftime(). Checks of setlocale() and localeconv(), named after their
+ * HLRs.
  */
 
 /*
  * libc test, partition P1.
  *
  * Checks libpok's C library: string and memory functions, snprintf()
- * formats, sscanf(), ctype, the time functions, errno, strerror() and
- * strerror_r().
+ * formats, sscanf(), ctype, the time functions, the locale, errno,
+ * strerror() and strerror_r().
  * The comparisons use local helpers, not the functions under test. The main
  * process runs the checks, then starts the process ERRNO and sets the
  * partition to NORMAL mode; ERRNO checks that its errno is its own and
@@ -87,6 +88,7 @@
 #include <time.h>
 #include <stdint.h>
 #include <inttypes.h>
+#include <locale.h>
 #include <stddef.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
@@ -2698,6 +2700,144 @@ static void test_time(void)
     errno = ERANGE;
 }
 
+/* Whether setlocale(category, locale) returns the name "C". */
+static pok_bool_t locale_gives_c(int category, const char *locale)
+{
+    const char *name = setlocale(category, locale);
+
+    return (name != NULL) && same(name, "C");
+}
+
+static void test_setlocale(void)
+{
+    /* The categories of a locale. */
+    static const int categories[] = {
+        LC_ALL, LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC,
+        LC_TIME
+    };
+    const size_t count = sizeof(categories) / sizeof(categories[0]);
+    /* Names of locales that don't exist. */
+    static const char *const unknown[] = {
+        "c", "posix", "C.UTF-8", "en_US", "POSIX ", " C", "CC"
+    };
+    pok_bool_t ok;
+    pok_bool_t distinct = TRUE;
+    size_t i;
+    size_t j;
+
+    for (i = 0U; i < count; i++) {
+        for (j = i + 1U; j < count; j++) {
+            if (categories[i] == categories[j]) {
+                distinct = FALSE;
+            }
+        }
+    }
+    check_true("<locale.h>: the LC_ categories are distinct", distinct);
+
+    ok = TRUE;
+    for (i = 0U; i < count; i++) {
+        ok = ok && locale_gives_c(categories[i], NULL);
+    }
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_01: query of each category",
+               ok);
+
+    ok = TRUE;
+    for (i = 0U; i < count; i++) {
+        ok = ok && locale_gives_c(categories[i], "C")
+             && locale_gives_c(categories[i], "POSIX")
+             && locale_gives_c(categories[i], "");
+    }
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_02: C, POSIX and \"\" "
+               "select C", ok);
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_02: the name of a query "
+               "restores the locale",
+               locale_gives_c(LC_ALL, setlocale(LC_ALL, NULL)));
+
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_03: category -1",
+               setlocale(-1, NULL) == NULL);
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_03: category after LC_ALL",
+               setlocale(LC_ALL + 1, "C") == NULL);
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_03: category INT_MAX",
+               setlocale(INT_MAX, "POSIX") == NULL);
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_03: category INT_MIN",
+               setlocale(INT_MIN, "") == NULL);
+
+    ok = TRUE;
+    for (i = 0U; i < count; i++) {
+        for (j = 0U; j < (sizeof(unknown) / sizeof(unknown[0])); j++) {
+            ok = ok && (setlocale(categories[i], unknown[j]) == NULL);
+        }
+    }
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_04: unknown names", ok);
+    check_true("HLRQ_LIBC_SETLOCALE_SETLOCALE_04: the locale stays C",
+               locale_gives_c(LC_ALL, NULL)
+               && locale_gives_c(LC_NUMERIC, NULL));
+}
+
+/* Whether a member of struct lconv is the empty string. */
+static pok_bool_t lconv_empty(const char *s)
+{
+    return (s != NULL) && same(s, "");
+}
+
+static pok_bool_t lconv_numbers_unavailable(const struct lconv *lc)
+{
+    return (lc->int_frac_digits == CHAR_MAX)
+           && (lc->frac_digits == CHAR_MAX)
+           && (lc->p_cs_precedes == CHAR_MAX)
+           && (lc->p_sep_by_space == CHAR_MAX)
+           && (lc->n_cs_precedes == CHAR_MAX)
+           && (lc->n_sep_by_space == CHAR_MAX)
+           && (lc->p_sign_posn == CHAR_MAX)
+           && (lc->n_sign_posn == CHAR_MAX)
+           && (lc->int_p_cs_precedes == CHAR_MAX)
+           && (lc->int_p_sep_by_space == CHAR_MAX)
+           && (lc->int_n_cs_precedes == CHAR_MAX)
+           && (lc->int_n_sep_by_space == CHAR_MAX)
+           && (lc->int_p_sign_posn == CHAR_MAX)
+           && (lc->int_n_sign_posn == CHAR_MAX);
+}
+
+static void test_localeconv(void)
+{
+    const struct lconv *lc = localeconv();
+    pok_bool_t ok;
+
+    check_true("HLRQ_LIBC_LOCALECONV_LOCALECONV_01: a structure",
+               lc != NULL);
+    if (lc != NULL) {
+        check_str("HLRQ_LIBC_LOCALECONV_LOCALECONV_01: decimal_point",
+                  lc->decimal_point, ".");
+        check_true("HLRQ_LIBC_LOCALECONV_LOCALECONV_01: empty strings",
+                   lconv_empty(lc->thousands_sep)
+                   && lconv_empty(lc->grouping)
+                   && lconv_empty(lc->int_curr_symbol)
+                   && lconv_empty(lc->currency_symbol)
+                   && lconv_empty(lc->mon_decimal_point)
+                   && lconv_empty(lc->mon_thousands_sep)
+                   && lconv_empty(lc->mon_grouping)
+                   && lconv_empty(lc->positive_sign)
+                   && lconv_empty(lc->negative_sign));
+        check_true("HLRQ_LIBC_LOCALECONV_LOCALECONV_01: numbers CHAR_MAX",
+                   lconv_numbers_unavailable(lc));
+    }
+    /* setlocale() may invalidate lc: the checks use a new structure. */
+    ok = locale_gives_c(LC_ALL, "POSIX");
+    lc = localeconv();
+    check_true("HLRQ_LIBC_LOCALECONV_LOCALECONV_01: the same after "
+               "setlocale()",
+               ok && (lc != NULL) && (lc->decimal_point != NULL)
+               && same(lc->decimal_point, ".")
+               && lconv_empty(lc->currency_symbol)
+               && lconv_numbers_unavailable(lc));
+}
+
+static void test_locale(void)
+{
+    test_setlocale();
+    test_localeconv();
+}
+
 static void test_strerror(void)
 {
     char buf[64];
@@ -2870,6 +3010,7 @@ void main(void)
     test_stdio();
     test_ctype();
     test_time();
+    test_locale();
     CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
     check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     CREATE_PROCESS(&attrs, &pid, &ret);

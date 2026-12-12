@@ -1317,7 +1317,7 @@ and `syspart` is laid out so that each kind of definition has one place:
     `typedef struct jet_context jet_context_t;` and each architecture
     defines `struct jet_context { ... };`;
   - the structures that POSIX defines with a tag (`struct tm`,
-    `struct timespec`).
+    `struct timespec`, `struct lconv`).
 
 ### Types
 

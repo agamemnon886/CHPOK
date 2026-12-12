@@ -53,7 +53,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_SETLOCALE_SETLOCALE_01
+        HLRQ_LIBC_SETLOCALE_SETLOCALE_02
+        HLRQ_LIBC_SETLOCALE_SETLOCALE_03
+        HLRQ_LIBC_SETLOCALE_SETLOCALE_04</para>
     </formalpara>
   </section>
 
@@ -74,7 +77,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_LOCALECONV_LOCALECONV_01</para>
     </formalpara>
   </section>
 
@@ -94,7 +97,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_SETLOCALE_SETLOCALE_01
+        HLRQ_LIBC_SETLOCALE_SETLOCALE_02
+        HLRQ_LIBC_SETLOCALE_SETLOCALE_04
+        HLRQ_LIBC_LOCALECONV_LOCALECONV_01</para>
     </formalpara>
   </section>
 

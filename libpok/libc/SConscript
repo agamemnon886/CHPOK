@@ -19,6 +19,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-06: the C library also builds
 # errno (libpok/libc/errno).
 #
+# Modified by Kirill Brazhnikov, 2026-12-12: the C library also builds the
+# locale functions (libpok/libc/locale).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('libpok_env')
@@ -29,7 +32,9 @@ stdlib = SConscript('stdlib/SConscript')
 ctype = SConscript('ctype/SConscript')
 time_lib =  SConscript('time/SConscript')
 errno = SConscript('errno/SConscript')
+locale = SConscript('locale/SConscript')
 
-Return('stdio', 'string', 'stdlib', 'ctype', 'time_lib', 'errno')
+Return('stdio', 'string', 'stdlib', 'ctype', 'time_lib', 'errno',
+       'locale')
 
 # EOF

@@ -13,10 +13,12 @@
     Modified by Kirill Brazhnikov, 2026-12-12: 400K of memory: the image of
     the partition, with the conversions of printf() and the streams, no
     longer fits in 300K.
+    500K of memory: with the checks of the locale, the image no longer fits
+    in 400K on arm64.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
-    <Memory Bytes="400K" Heap="64K" />
+    <Memory Bytes="500K" Heap="64K" />
     <Threads Count="3" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />

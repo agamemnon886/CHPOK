@@ -90,7 +90,8 @@
 # sscanf() and vsscanf() (sscanf.c and the engine scan.c and
 # scan_number.c): SRQ_LIBC_STDIO_008 and 009 left ROLLOUT. The area time of
 # the C library (libpok/libc/time, SRQ_LIBC_TIME_*) has its requirements
-# and left ROLLOUT.
+# and left ROLLOUT, as has the area locale (libpok/libc/locale,
+# SRQ_LIBC_LOCALE_*).
 
 import argparse
 import collections
@@ -130,7 +131,7 @@ ROLLOUT = ("libpok/libc/stdlib/abort.c",
            "libpok/libm/",
            "SRQ_LIBC_ASSERT_",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
-           "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_",
+           "SRQ_LIBC_SETJMP_",
            "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
