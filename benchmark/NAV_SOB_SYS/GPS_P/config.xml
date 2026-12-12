@@ -1,7 +1,12 @@
+<!--
+    Modified by Kirill Brazhnikov, 2026-12-12: 256K of memory (was 150K): the
+    kernel checks the whole image of the partition, with its debug
+    information, which no longer fits since libpok has grown.
+-->
 <Partition>
     <Definition Identifier="1" Name="GPS_P" />
     <!-- Amount of ram allocated (code + stack + static variables) -->
-    <Memory Bytes="150K" />
+    <Memory Bytes="256K" />
 
     <!-- Number of threads that can be created in this partition.
          Note that this number doesn't include main and error handler threads,

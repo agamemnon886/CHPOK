@@ -1,7 +1,12 @@
+<!--
+    Modified by Kirill Brazhnikov, 2026-12-12: 3136K of memory (was 3M): the
+    kernel checks the whole image of the partition, with its debug
+    information, which no longer fits since libpok has grown.
+-->
 <Partition>
     <Definition Identifier="2" Name="P2" />
     <!-- Amount of ram allocated (code + stack + static variables) -->
-    <Memory Bytes="3M" />
+    <Memory Bytes="3136K" />
 
     <!-- Number of threads that can be created in this partition.
          Note that this number doesn't include main and error handler threads,
