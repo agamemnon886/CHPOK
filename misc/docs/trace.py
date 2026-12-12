@@ -86,7 +86,9 @@
 # have their requirements; the rest of libpok/libc/stdio and the SRQs of
 # fprintf(), sscanf() and the streams stay in ROLLOUT. The streams (stdin,
 # stdout, stderr and the functions that write to them) have their
-# requirements too: only the SRQs of sscanf() stay in ROLLOUT.
+# requirements too: only the SRQs of sscanf() stay in ROLLOUT. So do
+# sscanf() and vsscanf() (sscanf.c and the engine scan.c and
+# scan_number.c): SRQ_LIBC_STDIO_008 and 009 left ROLLOUT.
 
 import argparse
 import collections
@@ -126,8 +128,7 @@ ROLLOUT = ("libpok/libc/stdlib/abort.c",
            "libpok/libc/time/", "libpok/libm/",
            "SRQ_LIBC_ASSERT_",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
-           "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_", "SRQ_LIBC_STDIO_008",
-           "SRQ_LIBC_STDIO_009",
+           "SRQ_LIBC_LOCALE_", "SRQ_LIBC_SETJMP_",
            "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
            "SRQ_LIBC_TIME_",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")

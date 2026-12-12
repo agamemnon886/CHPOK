@@ -72,11 +72,15 @@ libc    One partition, with an error handler. Checks libpok's C library: every
         exact and correctly rounded floating digits for double and the long
         double of each target, %lc and %ls in the C locale, EINVAL,
         EOVERFLOW, EILSEQ, and ENOMEM without a heap; snprintf() truncation,
-        sprintf()), the streams (fputc(), putc(), fputs(), puts(), fwrite(),
-        fprintf() to stdout and stderr, fflush(), the buffering modes of
-        setvbuf() and setbuf() with an array of the test, ferror(), feof(),
-        clearerr(), perror(), and stdin refusing output with EBADF; their
-        output is on the lines "stdio: ..."), the ctype functions for every
+        sprintf()), the functions of formatted input (sscanf() and
+        vsscanf(): every conversion, length modifier, numbered arguments,
+        scansets and their ranges, m, values out of range, invalid formats
+        with EINVAL, and ENOMEM without a heap), the streams (fputc(),
+        putc(), fputs(), puts(), fwrite(), fprintf() to stdout and stderr,
+        fflush(), the buffering modes of setvbuf() and setbuf() with an
+        array of the test, ferror(), feof(), clearerr(), perror(), and
+        stdin refusing output with EBADF; their output is on the lines
+        "stdio: ..."), the ctype functions for every
         argument from -1 to 255 and for arguments outside that range,
         gmtime/asctime, and every strftime conversion, including ISO 8601
         weeks at year boundaries; errno (0 at the start, one per process: a

@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: parse_length() is renamed
+ * __libc_format_length() and has external linkage: sscanf() reads the length
+ * modifiers with it too.
  */
 
 /*
@@ -838,16 +842,17 @@ static uint32_t flag_bit(char c)
 }
 
 /**
- * @funcname parse_length
+ * @funcname __libc_format_length
  *
  * @description
- * Reads the length modifier of a conversion specification, if there is one.
+ * Reads the length modifier of a conversion specification, if there is one: for
+ * the functions of formatted output and those of formatted input (sscanf()).
  *
  * @params
  * @table
  * @row{format, const char *, [in] The format.}
- * @row{index, size_t *, [in,out] The index of the byte after the precision;
- *   then of the byte after the length modifier.}
+ * @row{index, size_t *, [in,out] The index of the byte where a length modifier
+ *   may start; then of the byte after it.}
  * @endtable
  *
  * @return The length modifier, or @p{FORMAT_LENGTH_NONE}.
@@ -862,119 +867,123 @@ static uint32_t flag_bit(char c)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_FORMAT_PARSE_LENGTH_01}: If @p{format[*index]} starts a
- *   length modifier, @p parse_length() shall return it, the longest that
- *   matches: @p{FORMAT_LENGTH_HH} for @p{hh}, @p{FORMAT_LENGTH_H} for @p{h},
- *   @p{FORMAT_LENGTH_LL} for @p{ll}, @p{FORMAT_LENGTH_L} for @p{l},
+ * - @hlrid{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}: If @p{format[*index]}
+ *   starts a length modifier, @p{__libc_format_length()} shall return it, the
+ *   longest that matches: @p{FORMAT_LENGTH_HH} for @p{hh}, @p{FORMAT_LENGTH_H}
+ *   for @p{h}, @p{FORMAT_LENGTH_LL} for @p{ll}, @p{FORMAT_LENGTH_L} for @p{l},
  *   @p{FORMAT_LENGTH_J} for @p{j}, @p{FORMAT_LENGTH_Z} for @p{z},
  *   @p{FORMAT_LENGTH_T} for @p{t} and @p{FORMAT_LENGTH_BIG_L} for @p{L}, and
  *   add its length to @p{*index}.
- *   @traced_from{SRQ_LIBC_STDIO_001}
- *   @traces_to{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01,
- *     LLRQ_LIBC_FORMAT_PARSE_LENGTH_02, LLRQ_LIBC_FORMAT_PARSE_LENGTH_03,
- *     LLRQ_LIBC_FORMAT_PARSE_LENGTH_04, LLRQ_LIBC_FORMAT_PARSE_LENGTH_05}
- * - @hlrid{HLRQ_LIBC_FORMAT_PARSE_LENGTH_02}: If @p{format[*index]} is none of
- *   @p{'h'}, @p{'l'}, @p{'j'}, @p{'z'}, @p{'t'} and @p{'L'}, @p parse_length()
- *   shall return @p{FORMAT_LENGTH_NONE}, leaving @p{*index} as it is.
- *   @traced_from{SRQ_LIBC_STDIO_001}
- *   @traces_to{LLRQ_LIBC_FORMAT_PARSE_LENGTH_06}
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_008}
+ *   @traces_to{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01,
+ *     LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02,
+ *     LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03,
+ *     LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04,
+ *     LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05}
+ * - @hlrid{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02}: If @p{format[*index]} is
+ *   none of @p{'h'}, @p{'l'}, @p{'j'}, @p{'z'}, @p{'t'} and @p{'L'},
+ *   @p{__libc_format_length()} shall return @p{FORMAT_LENGTH_NONE}, leaving
+ *   @p{*index} as it is.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_008}
+ *   @traces_to{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_06}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01}: If @p{format[*index]} and the
- *   byte after it are @p{'h'}, @p parse_length() shall return
+ * - @llrid{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}: If @p{format[*index]} and
+ *   the byte after it are @p{'h'}, @p{__libc_format_length()} shall return
  *   @p{FORMAT_LENGTH_HH} and add 2 to @p{*index}.
- *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_LENGTH_01}
- * - @llrid{LLRQ_LIBC_FORMAT_PARSE_LENGTH_02}: If @p{format[*index]} is @p{'h'}
- *   and the byte after it is not, @p parse_length() shall return
- *   @p{FORMAT_LENGTH_H} and add 1 to @p{*index}.
- *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_LENGTH_01}
- * - @llrid{LLRQ_LIBC_FORMAT_PARSE_LENGTH_03}: If @p{format[*index]} and the
- *   byte after it are @p{'l'}, @p parse_length() shall return
+ *   @traced_from{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}
+ * - @llrid{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02}: If @p{format[*index]} is
+ *   @p{'h'} and the byte after it is not, @p{__libc_format_length()} shall
+ *   return @p{FORMAT_LENGTH_H} and add 1 to @p{*index}.
+ *   @traced_from{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}
+ * - @llrid{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03}: If @p{format[*index]} and
+ *   the byte after it are @p{'l'}, @p{__libc_format_length()} shall return
  *   @p{FORMAT_LENGTH_LL} and add 2 to @p{*index}.
- *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_LENGTH_01}
- * - @llrid{LLRQ_LIBC_FORMAT_PARSE_LENGTH_04}: If @p{format[*index]} is @p{'l'}
- *   and the byte after it is not, @p parse_length() shall return
- *   @p{FORMAT_LENGTH_L} and add 1 to @p{*index}.
- *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_LENGTH_01}
- * - @llrid{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05}: If @p{format[*index]} is @p{'j'},
- *   @p{'z'}, @p{'t'} or @p{'L'}, @p parse_length() shall return
- *   @p{FORMAT_LENGTH_J}, @p{FORMAT_LENGTH_Z}, @p{FORMAT_LENGTH_T} or
+ *   @traced_from{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}
+ * - @llrid{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04}: If @p{format[*index]} is
+ *   @p{'l'} and the byte after it is not, @p{__libc_format_length()} shall
+ *   return @p{FORMAT_LENGTH_L} and add 1 to @p{*index}.
+ *   @traced_from{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}
+ * - @llrid{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05}: If @p{format[*index]} is
+ *   @p{'j'}, @p{'z'}, @p{'t'} or @p{'L'}, @p{__libc_format_length()} shall
+ *   return @p{FORMAT_LENGTH_J}, @p{FORMAT_LENGTH_Z}, @p{FORMAT_LENGTH_T} or
  *   @p{FORMAT_LENGTH_BIG_L} and add 1 to @p{*index}.
- *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_LENGTH_01}
- * - @llrid{LLRQ_LIBC_FORMAT_PARSE_LENGTH_06}: For any other @p{format[*index]},
- *   @p parse_length() shall return @p{FORMAT_LENGTH_NONE} and leave @p{*index}
- *   as it is.
- *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_LENGTH_02}
+ *   @traced_from{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}
+ * - @llrid{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_06}: For any other
+ *   @p{format[*index]}, @p{__libc_format_length()} shall return
+ *   @p{FORMAT_LENGTH_NONE} and leave @p{*index} as it is.
+ *   @traced_from{HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02}
  *
  * @design
- * 1. Set @p i to @p{*index}. @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_02},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_03},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_04},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_06}
- * 2. Depending on @p{format[i]}: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_02},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_03},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_04},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_06}
- *    1. Case @p{'h'}: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01},
- *       @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_02}
+ * 1. Set @p i to @p{*index}. @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_06}
+ * 2. Depending on @p{format[i]}:
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_06}
+ *    1. Case @p{'h'}: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01},
+ *       @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02}
  *       1. If @p{format[i + 1U]} is equal to @p{'h'}:
- *          @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01}
+ *          @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01}
  *          1. Set @p length to @p{FORMAT_LENGTH_HH}.
  *          2. Increment @p i.
- *       2. Otherwise: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_02}
+ *       2. Otherwise: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02}
  *          1. Set @p length to @p{FORMAT_LENGTH_H}.
  *       3. Increment @p i.
  *       4. Leave the switch.
- *    2. Case @p{'l'}: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_03},
- *       @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_04}
+ *    2. Case @p{'l'}: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03},
+ *       @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04}
  *       1. If @p{format[i + 1U]} is equal to @p{'l'}:
- *          @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_03}
+ *          @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03}
  *          1. Set @p length to @p{FORMAT_LENGTH_LL}.
  *          2. Increment @p i.
- *       2. Otherwise: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_04}
+ *       2. Otherwise: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04}
  *          1. Set @p length to @p{FORMAT_LENGTH_L}.
  *       3. Increment @p i.
  *       4. Leave the switch.
- *    3. Case @p{'j'}: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05}
+ *    3. Case @p{'j'}: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05}
  *       1. Set @p length to @p{FORMAT_LENGTH_J}.
  *       2. Increment @p i.
  *       3. Leave the switch.
- *    4. Case @p{'z'}: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05}
+ *    4. Case @p{'z'}: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05}
  *       1. Set @p length to @p{FORMAT_LENGTH_Z}.
  *       2. Increment @p i.
  *       3. Leave the switch.
- *    5. Case @p{'t'}: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05}
+ *    5. Case @p{'t'}: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05}
  *       1. Set @p length to @p{FORMAT_LENGTH_T}.
  *       2. Increment @p i.
  *       3. Leave the switch.
- *    6. Case @p{'L'}: @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05}
+ *    6. Case @p{'L'}: @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05}
  *       1. Set @p length to @p{FORMAT_LENGTH_BIG_L}.
  *       2. Increment @p i.
  *       3. Leave the switch.
- *    7. Otherwise (default): @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_06}
+ *    7. Otherwise (default): @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_06}
  *       1. Set @p length to @p{FORMAT_LENGTH_NONE}.
  *       2. Leave the switch.
- * 3. Set @p{*index} to @p i. @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_02},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_03},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_04},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_06}
- * 4. Return @p length. @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_01},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_02},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_03},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_04},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_05},
- *    @llrref{LLRQ_LIBC_FORMAT_PARSE_LENGTH_06}
+ * 3. Set @p{*index} to @p i. @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_06}
+ * 4. Return @p length. @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_03},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_04},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_05},
+ *    @llrref{LLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_06}
  *
  * @calls
  * None.
  */
-static format_length_e parse_length(const char *format, size_t *index)
+format_length_e __libc_format_length(const char *format, size_t *index)
 {
     format_length_e length;
     size_t i = *index;
@@ -1343,7 +1352,7 @@ static format_arg_e arg_type(const format_spec_t *spec)
  *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_SPEC_01,
  *     HLRQ_LIBC_FORMAT_PARSE_SPEC_02, HLRQ_LIBC_FORMAT_PARSE_SPEC_03}
  * - @llrid{LLRQ_LIBC_FORMAT_PARSE_SPEC_11}: @p parse_spec() shall then set
- *   @p{spec->length} to the result of @p parse_length(), called once,
+ *   @p{spec->length} to the result of @p{__libc_format_length()}, called once,
  *   @p{spec->conversion} to the byte reached, move past it unless it is
  *   @p{'\0'}, and set @p{*next} to the index reached.
  *   @traced_from{HLRQ_LIBC_FORMAT_PARSE_SPEC_01,
@@ -1434,8 +1443,9 @@ static format_arg_e arg_type(const format_spec_t *spec)
  *     3. Otherwise: @llrref{LLRQ_LIBC_FORMAT_PARSE_SPEC_10}
  *        1. Call @p parse_number() with the arguments @p format and @p{&i}, and
  *           store the result in @p precision.
- * 16. Call @p parse_length() with the arguments @p format and @p{&i}, and store
- *     the result in @p{spec->length}. @llrref{LLRQ_LIBC_FORMAT_PARSE_SPEC_11}
+ * 16. Call @p{__libc_format_length()} with the arguments @p format and @p{&i},
+ *     and store the result in @p{spec->length}.
+ *     @llrref{LLRQ_LIBC_FORMAT_PARSE_SPEC_11}
  * 17. Set @p{spec->conversion} to @p{format[i]}.
  *     @llrref{LLRQ_LIBC_FORMAT_PARSE_SPEC_11}
  * 18. If @p{format[i]} is not equal to @p{'\0'}:
@@ -1465,7 +1475,7 @@ static format_arg_e arg_type(const format_spec_t *spec)
  * - parse_number()
  * - flag_bit()
  * - parse_star()
- * - parse_length()
+ * - `__libc_format_length()`
  * - arg_type()
  */
 static int32_t parse_spec(const char *format, size_t start,
@@ -1524,7 +1534,7 @@ static int32_t parse_spec(const char *format, size_t start,
             precision = parse_number(format, &i);
         }
     }
-    spec->length = parse_length(format, &i);
+    spec->length = __libc_format_length(format, &i);
     spec->conversion = format[i];
     if (format[i] != '\0') {
         i++;

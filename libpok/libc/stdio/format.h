@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-12: __libc_format_length(), which
+ * sscanf() calls too, is declared.
  */
 
 /*
@@ -354,6 +357,7 @@ bool __libc_format_begin(format_state_t *st, const format_spec_t *spec,
                          const char *prefix, size_t body, bool zeros,
                          size_t *after);
 const char *__libc_format_sign(const format_spec_t *spec, bool negative);
+format_length_e __libc_format_length(const char *format, size_t *index);
 void __libc_format_put(format_state_t *st, char c);
 void __libc_format_repeat(format_state_t *st, char c, size_t count);
 void __libc_format_float(format_state_t *st, const format_spec_t *spec,

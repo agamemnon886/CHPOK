@@ -33,7 +33,7 @@
  * declared. BUFSIZ is 256; stdin, stdout and stderr are macros that give the
  * addresses of the three streams; fprintf(), vfprintf(), fputc(), putc(),
  * fputs(), fwrite(), fflush(), perror(), setvbuf(), setbuf(), ferror(),
- * feof() and clearerr() are declared.
+ * feof() and clearerr() are declared. sscanf() and vsscanf() are declared.
  */
 
 /*
@@ -42,8 +42,8 @@
  * freestanding, without the system one), so it declares the standard
  * names and defines BUFSIZ, EOF, the _IO*BF buffering modes and stdin,
  * stdout and stderr, whose streams have names reserved for the
- * implementation (__libc_). Rule 17.1: vprintf(), vfprintf(), vsnprintf()
- * and vsprintf() take a va_list, as in the C standard.
+ * implementation (__libc_). Rule 17.1: vprintf(), vfprintf(), vsnprintf(),
+ * vsprintf() and vsscanf() take a va_list, as in the C standard.
  */
 #ifndef LIBJET_STDIO_H
 #define LIBJET_STDIO_H
@@ -153,6 +153,11 @@ int sprintf(char * s, const char * format, ...)
     __attribute__ ((format(printf, 2, 3)));
 int vsprintf(char * s, const char * format, va_list arg)
     __attribute__ ((format(printf, 2, 0)));
+
+int sscanf(const char *s, const char *format, ...)
+    __attribute__ ((format(scanf, 2, 3)));
+int vsscanf(const char *s, const char *format, va_list arg)
+    __attribute__ ((format(scanf, 2, 0)));
 
 int fputc(int c, FILE *stream);
 int putc(int c, FILE *stream);

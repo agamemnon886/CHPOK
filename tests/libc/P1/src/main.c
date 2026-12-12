@@ -48,14 +48,16 @@
  * formatted output (the conversions, numbered arguments, the errors,
  * snprintf(), sprintf(), vsnprintf()), named after their HLRs; checks of the
  * streams (fputc(), putc(), fputs(), puts(), fwrite(), fprintf(), fflush(),
- * setvbuf(), setbuf(), ferror(), feof(), clearerr(), perror()).
+ * setvbuf(), setbuf(), ferror(), feof(), clearerr(), perror()). Checks of
+ * sscanf() and vsscanf(), named after their HLRs.
  */
 
 /*
  * libc test, partition P1.
  *
  * Checks libpok's C library: string and memory functions, snprintf()
- * formats, ctype, the time functions, errno, strerror() and strerror_r().
+ * formats, sscanf(), ctype, the time functions, errno, strerror() and
+ * strerror_r().
  * The comparisons use local helpers, not the functions under test. The main
  * process runs the checks, then starts the process ERRNO and sets the
  * partition to NORMAL mode; ERRNO checks that its errno is its own and
@@ -1490,6 +1492,395 @@ static void test_printf(void)
 }
 
 /*
+ * Converts s with vsscanf(), with the arguments after the format.
+ *
+ * MISRA C:2025 Rule 17.1 deviation: scan_v() and check_scan_error() pass
+ * their arguments to vsscanf(), as a list, to check it.
+ */
+static int scan_v(const char *s, const char *format, ...)
+{
+    va_list ap;
+    int ret;
+
+    va_start(ap, format);
+    ret = vsscanf(s, format, ap);
+    va_end(ap);
+    return ret;
+}
+
+/*
+ * Checks that the format is refused: EOF with errno EINVAL.
+ *
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation: errno is set to 0 before
+ * the conversion and tested after it, to check the error that it stores.
+ */
+static void check_scan_error(const char *name, const char *input,
+                             const char *format, ...)
+{
+    va_list ap;
+    int ret;
+
+    errno = 0;
+    va_start(ap, format);
+    ret = vsscanf(input, format, ap);
+    va_end(ap);
+    if ((ret == EOF) && (errno == EINVAL)) {
+        (void) printf("TEST %s: PASS\n", name);
+    } else {
+        (void) printf("TEST %s: FAIL (got %d, errno %d)\n", name, ret,
+                      errno);
+        fails++;
+    }
+}
+
+/*
+ * The integer conversions, %p, %n, the directives and the results.
+ *
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation (this function): errno is
+ * set to 0 before a conversion that fails and tested after it.
+ */
+static void test_scanf_integers(void)
+{
+    const char *bad = "%y";
+    int a = 0;
+    int b = 0;
+    int n = 0;
+    unsigned int u1 = 0U;
+    unsigned int u2 = 0U;
+    unsigned int u3 = 0U;
+    unsigned int u4 = 0U;
+    signed char hh = 0;
+    short h = 0;
+    unsigned short uh = 0U;
+    long long ll = 0;
+    unsigned long long ull = 0U;
+    intmax_t j = 0;
+    size_t z = 0U;
+    ptrdiff_t t = 0;
+    void *p = NULL;
+    char buf[32];
+    int ret;
+
+    ret = sscanf("  -42 17", "%d%d", &a, &b);
+    check_true("HLRQ_LIBC_SSCANF_SSCANF_01: %d%d after white space",
+               (ret == 2) && (a == -42) && (b == 17));
+    ret = scan_v("5 -6", "%d %d", &a, &b);
+    check_true("HLRQ_LIBC_SSCANF_VSSCANF_01: vsscanf() %d %d",
+               (ret == 2) && (a == 5) && (b == -6));
+    ret = sscanf("0x1f 017 9", "%i %i %i", &a, &b, &n);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_INTEGER_01: %i bases",
+               (ret == 3) && (a == 31) && (b == 15) && (n == 9));
+    ret = sscanf("17 42 ff 0XFF", "%o %u %x %X", &u1, &u2, &u3, &u4);
+    check_true("HLRQ_LIBC_SCAN_SCAN_CONVERT_04: %o %u %x %X",
+               (ret == 4) && (u1 == 15U) && (u2 == 42U) && (u3 == 255U) &&
+               (u4 == 255U));
+    ret = sscanf("300 -300", "%hhd %hd", &hh, &h);
+    check_true("HLRQ_LIBC_SCAN_CLAMP_SIGNED_03: %hhd of 300 is SCHAR_MAX",
+               (ret == 2) && (hh == SCHAR_MAX) && (h == -300));
+    ret = sscanf("-300 -99999999999999999999", "%hhd %lld", &hh, &ll);
+    check_true("HLRQ_LIBC_SCAN_CLAMP_SIGNED_02: below the least value",
+               (ret == 2) && (hh == SCHAR_MIN) && (ll == LLONG_MIN));
+    ret = sscanf("123 18 -5", "%jd %zu %td", &j, &z, &t);
+    check_true("HLRQ_LIBC_SCAN_STORE_INTEGER_01: %jd %zu %td",
+               (ret == 3) && (j == 123) && (z == 18U) && (t == -5));
+    ret = sscanf("70000 -1", "%hu %u", &uh, &u1);
+    check_true("HLRQ_LIBC_SCAN_CLAMP_UNSIGNED_01: USHRT_MAX, -1 is UINT_MAX",
+               (ret == 2) && (uh == USHRT_MAX) && (u1 == UINT_MAX));
+    ret = sscanf("99999999999999999999999", "%llu", &ull);
+    check_true("HLRQ_LIBC_SCAN_CLAMP_UNSIGNED_02: overflow is ULLONG_MAX",
+               (ret == 1) && (ull == ULLONG_MAX));
+    ret = sscanf("12345", "%2d%d", &a, &b);
+    check_true("HLRQ_LIBC_SCAN_CONVERT_INTEGER_01: field width",
+               (ret == 2) && (a == 12) && (b == 345));
+    ret = sscanf("1 2", "%*d %d", &a);
+    check_true("HLRQ_LIBC_SCAN_SCAN_SPEC_ARGS_01: %*d takes no argument",
+               (ret == 1) && (a == 2));
+    a = 7;
+    ret = sscanf("x", "%d", &a);
+    check_true("HLRQ_LIBC_SCAN_CONVERT_INTEGER_02: not an integer",
+               (ret == 0) && (a == 7));
+    ret = sscanf("0xg", "%x", &u1);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_INTEGER_02: 0x alone",
+               ret == 0);
+    (void) snprintf(buf, sizeof(buf), "%p", (void *) &a);
+    ret = sscanf(buf, "%p", &p);
+    check_true("HLRQ_LIBC_SCAN_STORE_INTEGER_03: %p reads what %p writes",
+               (ret == 1) && (p == (void *) &a));
+    ret = sscanf("abc 12", "abc %d%n", &a, &n);
+    check_true("HLRQ_LIBC_SCAN_STORE_READ_01: %n is not counted",
+               (ret == 1) && (a == 12) && (n == 6));
+    ret = sscanf("1 2", "%2$d %1$d", &a, &b);
+    check_true("HLRQ_LIBC_SCAN_SCAN_RUN_NUMBERED_01: %2$d %1$d",
+               (ret == 2) && (a == 2) && (b == 1));
+    ret = sscanf("abc 5", "%2$31s %1$d", &a, buf);
+    check_true("HLRQ_LIBC_SCAN_GET_POINTER_01: %2$31s %1$d",
+               (ret == 2) && (a == 5) && same(buf, "abc"));
+    ret = sscanf("a=5", "a=%d", &a);
+    check_true("HLRQ_LIBC_SCAN_MATCH_BYTE_01: ordinary bytes",
+               (ret == 1) && (a == 5));
+    ret = sscanf("b=5", "a=%d", &a);
+    check_int("HLRQ_LIBC_SCAN_MATCH_BYTE_02: another byte", ret, 0);
+    ret = sscanf("a", "a=%d", &a);
+    check_int("HLRQ_LIBC_SCAN_MATCH_BYTE_03: end of the input", ret, EOF);
+    ret = sscanf("5 %", "%d%%", &a);
+    check_true("HLRQ_LIBC_SCAN_SCAN_RUN_01: %% after white space",
+               (ret == 1) && (a == 5));
+    ret = sscanf("12 x", "%d %d", &a, &b);
+    check_int("HLRQ_LIBC_SSCANF_SSCANF_02: matching failure", ret, 1);
+    ret = sscanf("   ", "%d", &a);
+    check_int("HLRQ_LIBC_SSCANF_SSCANF_03: input failure first", ret, EOF);
+    ret = scan_v("", "%d", &a);
+    check_int("HLRQ_LIBC_SSCANF_VSSCANF_03: empty input", ret, EOF);
+    ret = sscanf("7", "%d %d", &a, &b);
+    check_int("HLRQ_LIBC_SCAN___LIBC_SCAN_04: input ends after one", ret, 1);
+    check_scan_error("HLRQ_LIBC_SSCANF_VSSCANF_05: %1$d %d", "1 2",
+                     "%1$d %d", &a, &b);
+    check_scan_error("HLRQ_LIBC_SCAN_SCAN_RECORD_03: %1$d %1$s", "1 2",
+                     "%1$d %1$s", &a);
+    check_scan_error("HLRQ_LIBC_SCAN_CHECK_FORMAT_02: %2$d without 1$", "1",
+                     "%2$d", &a, &b);
+    check_scan_error("HLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_02: width 0", "1",
+                     "%0d", &a);
+    check_scan_error("HLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_02: %*n", "1", "%*n");
+    check_scan_error("HLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_02: %3n", "1", "%3n",
+                     &n);
+    check_scan_error("HLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_02: %99999$d", "1",
+                     "%99999$d", &a);
+    check_scan_error("HLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_02: % at the end", "1",
+                     "%");
+    check_scan_error("HLRQ_LIBC_SCAN_PARSE_SET_02: %[ without ]", "a",
+                     "%[abc", buf);
+    check_scan_error("HLRQ_LIBC_SCAN_SCAN_TYPE_02: %hhf", "1", "%hhf", &a);
+    check_scan_error("HLRQ_LIBC_SCAN_SCAN_TYPE_02: %md", "1", "%md", &a);
+    check_scan_error("HLRQ_LIBC_SCAN_SCAN_TYPE_02: %y", "1", "%y", &a);
+    errno = 0;
+    ret = sscanf("1", bad, &a);
+    check_true("HLRQ_LIBC_SSCANF_SSCANF_05: %y is refused",
+               (ret == EOF) && (errno == EINVAL));
+}
+
+/*
+ * The conversions %c, %s and %[, with l and m.
+ *
+ * MISRA C:2025 Rule 21.3 deviation (this function): it frees the arrays that
+ * %ms, %3mc and %mls get from malloc().
+ */
+static void test_scanf_chars(void)
+{
+    char buf[16];
+    char *m = NULL;
+    wchar_t w[8];
+    wchar_t *wm = NULL;
+    int ret;
+
+    ret = sscanf("  hello world", "%15s", buf);
+    check_true("HLRQ_LIBC_SCAN_CHARS_LENGTH_02: %s up to white space",
+               (ret == 1) && same(buf, "hello"));
+    (void) memset(buf, (int) 'z', sizeof(buf));
+    ret = sscanf("abcdef", "%3c", buf);
+    check_true("HLRQ_LIBC_SCAN_CHARS_LENGTH_01: %3c, no null byte",
+               (ret == 1) && (buf[0] == 'a') && (buf[2] == 'c') &&
+               (buf[3] == 'z'));
+    ret = sscanf(" x", "%c", buf);
+    check_true("HLRQ_LIBC_SCAN_SCAN_CONVERT_01: %c reads white space",
+               (ret == 1) && (buf[0] == ' '));
+    ret = sscanf("ab", "%5c", buf);
+    check_int("HLRQ_LIBC_SCAN_CONVERT_CHARS_01: %5c of 2 bytes", ret, 0);
+    ret = sscanf("b", "%15[a]", buf);
+    check_int("HLRQ_LIBC_SCAN_CONVERT_CHARS_01: empty %[", ret, 0);
+    ret = sscanf("abcd", "%15[a-c]", buf);
+    check_true("HLRQ_LIBC_SCAN_CHARS_LENGTH_03: %15[a-c]",
+               (ret == 1) && same(buf, "abc"));
+    ret = sscanf("ab,c", "%15[^,]", buf);
+    check_true("HLRQ_LIBC_SCAN_MAKE_SET_02: %15[^,]",
+               (ret == 1) && same(buf, "ab"));
+    ret = sscanf("]x]y", "%15[]x]", buf);
+    check_true("HLRQ_LIBC_SCAN_PARSE_SET_01: ] first in the scanlist",
+               (ret == 1) && same(buf, "]x]"));
+    ret = sscanf("^]_ab", "%15[]-a]", buf);
+    check_true("HLRQ_LIBC_SCAN_MAKE_SET_01: the range ]-a",
+               (ret == 1) && same(buf, "^]_a"));
+    ret = sscanf("a-b", "%15[a-]", buf);
+    check_true("HLRQ_LIBC_SCAN_MAKE_SET_01: - last is itself",
+               (ret == 1) && same(buf, "a-"));
+    ret = sscanf("zay", "%15[z-a]", buf);
+    check_true("HLRQ_LIBC_SCAN_MAKE_SET_01: z-a is z and a",
+               (ret == 1) && same(buf, "za"));
+    ret = sscanf("skip me", "%*s %15s", buf);
+    check_true("HLRQ_LIBC_SCAN_CONVERT_CHARS_02: %*s",
+               (ret == 1) && same(buf, "me"));
+    ret = sscanf("word", "%ms", &m);
+    check_true("HLRQ_LIBC_SCAN_STORE_BYTES_02: %ms",
+               (ret == 1) && (m != NULL) && same(m, "word"));
+    free(m);
+    m = NULL;
+    ret = sscanf("abcd", "%3mc", &m);
+    check_true("HLRQ_LIBC_SCAN_CONVERT_CHARS_03: %3mc",
+               (ret == 1) && (m != NULL) && (m[0] == 'a') && (m[2] == 'c'));
+    free(m);
+    ret = sscanf("a\xe9", "%7ls", w);
+    check_true("HLRQ_LIBC_SCAN_STORE_WIDE_01: %7ls, codes of the bytes",
+               (ret == 1) && (w[0] == (wchar_t) 'a') &&
+               (w[1] == (wchar_t) 0xe9) && (w[2] == (wchar_t) 0));
+    ret = sscanf("xy", "%2lc", w);
+    check_true("HLRQ_LIBC_SCAN_STORE_WIDE_01: %2lc",
+               (ret == 1) && (w[0] == (wchar_t) 'x') &&
+               (w[1] == (wchar_t) 'y'));
+    ret = sscanf("wide", "%mls", &wm);
+    check_true("HLRQ_LIBC_SCAN_STORE_WIDE_02: %mls",
+               (ret == 1) && (wm != NULL) && (wm[0] == (wchar_t) 'w') &&
+               (wm[3] == (wchar_t) 'e') && (wm[4] == (wchar_t) 0));
+    free(wm);
+}
+
+/*
+ * The floating conversions.
+ *
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation (this function): errno is
+ * set to 0 before the conversion of a value too great and tested after it.
+ */
+static void test_scanf_floats(void)
+{
+    float f = 0.0F;
+    double d = 0.0;
+    double d2 = 0.0;
+    long double ld = 0.0L;
+    char c = '\0';
+    int a = 0;
+    int ret;
+
+    ret = sscanf("1.5 -2.25e2 0x1p-2", "%f %lf %Lf", &f, &d, &ld);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_01: %f %lf %Lf",
+               (ret == 3) && (f == 1.5F) && (d == -225.0) && (ld == 0.25L));
+    ret = sscanf("0x1.8p1 .5", "%lf %lf", &d, &d2);
+    check_true("HLRQ_LIBC_SCAN_NUMBER_FLOAT_LENGTH_01: hexadecimal, .5",
+               (ret == 2) && (d == 3.0) && (d2 == 0.5));
+    ret = sscanf("inf -INFINITY", "%lf %lf", &d, &d2);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_01: inf, INFINITY",
+               (ret == 2) && (d > DBL_MAX) && (d2 < -DBL_MAX));
+    ret = sscanf("nan NaN(abc_1)", "%lf %lf", &d, &d2);
+    check_true("HLRQ_LIBC_SCAN_NUMBER_NAN_TAIL_02: nan, NaN(abc_1)",
+               (ret == 2) && (d != d) && (d2 != d2));
+    ret = sscanf("infx", "%lf%c", &d, &c);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_01: inf then x",
+               (ret == 2) && (d > DBL_MAX) && (c == 'x'));
+    ret = sscanf("1e", "%lf", &d);
+    check_int("HLRQ_LIBC_SCAN_NUMBER_FLOAT_LENGTH_02: 1e", ret, 0);
+    ret = sscanf(".", "%lf", &d);
+    check_int("HLRQ_LIBC_SCAN_NUMBER_FLOAT_LENGTH_02: a point alone", ret, 0);
+    ret = sscanf("infin", "%lf", &d);
+    check_int("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_04: infin", ret, 0);
+    ret = sscanf("nan(", "%lf", &d);
+    check_int("HLRQ_LIBC_SCAN_NUMBER_NAN_TAIL_03: nan(", ret, 0);
+    ret = sscanf("x", "%lf", &d);
+    check_int("HLRQ_LIBC_SCAN_CONVERT_FLOAT_03: not a number", ret, 0);
+    ret = sscanf("1.2345", "%3lf%d", &d, &a);
+    check_true("HLRQ_LIBC_SCAN_CONVERT_FLOAT_02: field width",
+               (ret == 2) && (d == 1.2) && (a == 345));
+    ret = sscanf("1 2", "%*f %lf", &d);
+    check_true("HLRQ_LIBC_SCAN_CONVERT_FLOAT_01: %*f",
+               (ret == 1) && (d == 2.0));
+    errno = 0;
+    ret = sscanf("1e999", "%lf", &d);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_01: errno kept",
+               (ret == 1) && (d > DBL_MAX) && (errno == 0));
+}
+
+/*
+ * Without memory, the conversions with m, %Lf and a long item ended by its
+ * field width fail with ENOMEM.
+ *
+ * MISRA C:2025 Rule 11.5, Rule 21.3, Rule 22.8 and Rule 22.9 deviation (this
+ * function): it fills the heap of the partition with malloc(), keeping the
+ * blocks on a list through their first bytes, and frees it after; errno is
+ * set to 0 before each conversion and tested after it.
+ */
+static void test_scanf_memory(void)
+{
+    static char digits[81];
+    void **list = NULL;
+    void **block;
+    size_t size = 4096U;
+    size_t i;
+    char *m = NULL;
+    wchar_t *wm = NULL;
+    long double ld = 0.0L;
+    double d = 0.0;
+    int a = 0;
+    int ret;
+
+    for (i = 0U; i < 80U; i++) {
+        digits[i] = '1';
+    }
+    digits[80] = '\0';
+    while (size >= sizeof(void *)) {
+        block = malloc(size);
+        if (block == NULL) {
+            size /= 2U;
+        } else {
+            *block = list;
+            list = block;
+        }
+    }
+    errno = 0;
+    ret = sscanf("word", "%ms", &m);
+    check_true("HLRQ_LIBC_SCAN_STORE_BYTES_03: %ms without memory",
+               (ret == EOF) && (errno == ENOMEM) && (m == NULL));
+    errno = 0;
+    ret = sscanf("1 word", "%d %ms", &a, &m);
+    check_true("HLRQ_LIBC_SCAN___LIBC_SCAN_05: ENOMEM after a conversion",
+               (ret == 1) && (errno == ENOMEM) && (a == 1));
+    errno = 0;
+    ret = sscanf("wide", "%mls", &wm);
+    check_true("HLRQ_LIBC_SCAN_STORE_WIDE_03: %mls without memory",
+               (ret == EOF) && (errno == ENOMEM) && (wm == NULL));
+    errno = 0;
+    ret = sscanf("2.5", "%Lf", &ld);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_03: %Lf",
+               (ret == EOF) && (errno == ENOMEM));
+    errno = 0;
+    ret = sscanf(digits, "%70lf", &d);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_02: %70lf",
+               (ret == EOF) && (errno == ENOMEM));
+    errno = 0;
+    ret = sscanf("abc", "%3mc", &m);
+    check_true("HLRQ_LIBC_SSCANF_SSCANF_04: %3mc without memory",
+               (ret == EOF) && (errno == ENOMEM));
+    errno = 0;
+    ret = scan_v("1.5", "%Lf", &ld);
+    check_true("HLRQ_LIBC_SSCANF_VSSCANF_04: %Lf without memory",
+               (ret == EOF) && (errno == ENOMEM));
+    errno = 0;
+    ret = sscanf("1.5", "%lf", &d);
+    check_true("HLRQ_LIBC_SCAN_CONVERT_FLOAT_02: %lf without memory",
+               (ret == 1) && (d == 1.5) && (errno == 0));
+    while (list != NULL) {
+        block = list;
+        list = *block;
+        free(block);
+    }
+    ret = sscanf(digits, "%70lf", &d);
+    check_true("HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_01: %70lf",
+               (ret == 1) && (d > 1.0e69) && (d < 1.2e69));
+}
+
+/*
+ * The functions of formatted input, named after their HLRs; errno is set
+ * back to its value from before the checks, which the process ERRNO
+ * checks.
+ */
+static void test_scanf(void)
+{
+    int saved_errno = errno;
+
+    test_scanf_integers();
+    test_scanf_chars();
+    test_scanf_floats();
+    test_scanf_memory();
+    errno = saved_errno;
+}
+
+/*
  * The streams and the functions that write to them, named after their HLRs;
  * what they write to the console is on the lines that start with "stdio:".
  * stdout is made fully and line buffered with an array of the check, whose
@@ -2015,6 +2406,7 @@ void main(void)
     test_inttypes();
     test_strtod();
     test_printf();
+    test_scanf();
     test_stdio();
     test_ctype();
     test_time();

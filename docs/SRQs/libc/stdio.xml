@@ -83,8 +83,6 @@
         HLRQ_LIBC_FORMAT_PARSE_STAR_03
         HLRQ_LIBC_FORMAT_FLAG_BIT_01
         HLRQ_LIBC_FORMAT_FLAG_BIT_02
-        HLRQ_LIBC_FORMAT_PARSE_LENGTH_01
-        HLRQ_LIBC_FORMAT_PARSE_LENGTH_02
         HLRQ_LIBC_FORMAT_ARG_TYPE_01
         HLRQ_LIBC_FORMAT_ARG_TYPE_02
         HLRQ_LIBC_FORMAT_PARSE_SPEC_01
@@ -204,7 +202,9 @@
         HLRQ_LIBC_PRINTF_FPRINTF_01
         HLRQ_LIBC_PRINTF_FPRINTF_02
         HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_02</para>
+        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_02
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02</para>
     </formalpara>
   </section>
 
@@ -370,7 +370,96 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02
+        HLRQ_LIBC_SCAN_SKIP_SPACE_01
+        HLRQ_LIBC_SCAN_PARSE_WIDTH_01
+        HLRQ_LIBC_SCAN_SCAN_TYPE_01
+        HLRQ_LIBC_SCAN_SCAN_TYPE_02
+        HLRQ_LIBC_SCAN_PARSE_SET_01
+        HLRQ_LIBC_SCAN_PARSE_SET_02
+        HLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_01
+        HLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_02
+        HLRQ_LIBC_SCAN_SCAN_RECORD_01
+        HLRQ_LIBC_SCAN_SCAN_RECORD_02
+        HLRQ_LIBC_SCAN_SCAN_RECORD_03
+        HLRQ_LIBC_SCAN_SCAN_SPEC_ARGS_01
+        HLRQ_LIBC_SCAN_SCAN_SPEC_ARGS_02
+        HLRQ_LIBC_SCAN_SCAN_SPEC_ARGS_03
+        HLRQ_LIBC_SCAN_CHECK_FORMAT_01
+        HLRQ_LIBC_SCAN_CHECK_FORMAT_02
+        HLRQ_LIBC_SCAN_READ_POINTER_01
+        HLRQ_LIBC_SCAN_READ_POINTER_02
+        HLRQ_LIBC_SCAN_GET_POINTER_01
+        HLRQ_LIBC_SCAN_GET_POINTER_02
+        HLRQ_LIBC_SCAN_FAIL_01
+        HLRQ_LIBC_SCAN_CLAMP_SIGNED_01
+        HLRQ_LIBC_SCAN_CLAMP_SIGNED_02
+        HLRQ_LIBC_SCAN_CLAMP_SIGNED_03
+        HLRQ_LIBC_SCAN_CLAMP_UNSIGNED_01
+        HLRQ_LIBC_SCAN_CLAMP_UNSIGNED_02
+        HLRQ_LIBC_SCAN_STORE_INTEGER_01
+        HLRQ_LIBC_SCAN_STORE_INTEGER_02
+        HLRQ_LIBC_SCAN_STORE_INTEGER_03
+        HLRQ_LIBC_SCAN_CONVERT_INTEGER_01
+        HLRQ_LIBC_SCAN_CONVERT_INTEGER_02
+        HLRQ_LIBC_SCAN_CONVERT_FLOAT_01
+        HLRQ_LIBC_SCAN_CONVERT_FLOAT_02
+        HLRQ_LIBC_SCAN_CONVERT_FLOAT_03
+        HLRQ_LIBC_SCAN_CONVERT_FLOAT_04
+        HLRQ_LIBC_SCAN_MAKE_SET_01
+        HLRQ_LIBC_SCAN_MAKE_SET_02
+        HLRQ_LIBC_SCAN_CHARS_LENGTH_01
+        HLRQ_LIBC_SCAN_CHARS_LENGTH_02
+        HLRQ_LIBC_SCAN_CHARS_LENGTH_03
+        HLRQ_LIBC_SCAN_STORE_BYTES_01
+        HLRQ_LIBC_SCAN_STORE_BYTES_02
+        HLRQ_LIBC_SCAN_STORE_BYTES_03
+        HLRQ_LIBC_SCAN_STORE_WIDE_01
+        HLRQ_LIBC_SCAN_STORE_WIDE_02
+        HLRQ_LIBC_SCAN_STORE_WIDE_03
+        HLRQ_LIBC_SCAN_CONVERT_CHARS_01
+        HLRQ_LIBC_SCAN_CONVERT_CHARS_02
+        HLRQ_LIBC_SCAN_CONVERT_CHARS_03
+        HLRQ_LIBC_SCAN_CONVERT_CHARS_04
+        HLRQ_LIBC_SCAN_STORE_READ_01
+        HLRQ_LIBC_SCAN_SCAN_CONVERT_01
+        HLRQ_LIBC_SCAN_SCAN_CONVERT_02
+        HLRQ_LIBC_SCAN_SCAN_CONVERT_03
+        HLRQ_LIBC_SCAN_SCAN_CONVERT_04
+        HLRQ_LIBC_SCAN_MATCH_BYTE_01
+        HLRQ_LIBC_SCAN_MATCH_BYTE_02
+        HLRQ_LIBC_SCAN_MATCH_BYTE_03
+        HLRQ_LIBC_SCAN_SCAN_RUN_01
+        HLRQ_LIBC_SCAN_SCAN_RUN_NUMBERED_01
+        HLRQ_LIBC_SCAN___LIBC_SCAN_01
+        HLRQ_LIBC_SCAN___LIBC_SCAN_02
+        HLRQ_LIBC_SCAN___LIBC_SCAN_03
+        HLRQ_LIBC_SCAN___LIBC_SCAN_04
+        HLRQ_LIBC_SCAN___LIBC_SCAN_05
+        HLRQ_LIBC_SCAN___LIBC_SCAN_06
+        HLRQ_LIBC_SCAN_NUMBER_SCAN_DIGIT_01
+        HLRQ_LIBC_SCAN_NUMBER_SCAN_DIGIT_02
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_INTEGER_01
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_INTEGER_02
+        HLRQ_LIBC_SCAN_NUMBER_WORD_LENGTH_01
+        HLRQ_LIBC_SCAN_NUMBER_NAN_TAIL_01
+        HLRQ_LIBC_SCAN_NUMBER_NAN_TAIL_02
+        HLRQ_LIBC_SCAN_NUMBER_NAN_TAIL_03
+        HLRQ_LIBC_SCAN_NUMBER_FLOAT_LENGTH_01
+        HLRQ_LIBC_SCAN_NUMBER_FLOAT_LENGTH_02
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_01
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_02
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_03
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_04
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_01
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_02
+        HLRQ_LIBC_SCAN_NUMBER___LIBC_SCAN_FLOAT_VALUE_03
+        HLRQ_LIBC_SSCANF_SSCANF_01
+        HLRQ_LIBC_SSCANF_SSCANF_02
+        HLRQ_LIBC_SSCANF_SSCANF_03
+        HLRQ_LIBC_SSCANF_SSCANF_04
+        HLRQ_LIBC_SSCANF_SSCANF_05</para>
     </formalpara>
   </section>
 
@@ -392,7 +481,21 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_SCAN_READ_POINTER_01
+        HLRQ_LIBC_SCAN_READ_POINTER_02
+        HLRQ_LIBC_SCAN_GET_POINTER_02
+        HLRQ_LIBC_SCAN_SCAN_RUN_NUMBERED_01
+        HLRQ_LIBC_SCAN___LIBC_SCAN_01
+        HLRQ_LIBC_SCAN___LIBC_SCAN_02
+        HLRQ_LIBC_SCAN___LIBC_SCAN_03
+        HLRQ_LIBC_SCAN___LIBC_SCAN_04
+        HLRQ_LIBC_SCAN___LIBC_SCAN_05
+        HLRQ_LIBC_SCAN___LIBC_SCAN_06
+        HLRQ_LIBC_SSCANF_VSSCANF_01
+        HLRQ_LIBC_SSCANF_VSSCANF_02
+        HLRQ_LIBC_SSCANF_VSSCANF_03
+        HLRQ_LIBC_SSCANF_VSSCANF_04
+        HLRQ_LIBC_SSCANF_VSSCANF_05</para>
     </formalpara>
   </section>
 
@@ -881,6 +984,58 @@
         HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_01
         HLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_02
         HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_030" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_030</phrase></title>
+    <para>The functions of formatted input shall read the scanlist of a
+      conversion <literal>%[</literal> from its first byte, after the
+      <literal>^</literal> that may begin it, taking a byte followed by a
+      <literal>-</literal> and by another byte of the list as the bytes whose
+      values are from that of the first to that of the second, both included
+      (only those two if the first is greater), and any other byte, a
+      <literal>-</literal> included, as itself.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the meaning of a <literal>-</literal> inside a
+        scanlist to the implementation; ranges of bytes are the common
+        practice.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SCAN_MAKE_SET_01
+        HLRQ_LIBC_SCAN_MAKE_SET_02
+        HLRQ_LIBC_SCAN_CHARS_LENGTH_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_031" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_031</phrase></title>
+    <para>The conversion <literal>%p</literal> of the functions of formatted
+      input shall read what the conversion <literal>%x</literal> reads, an
+      optional sign, an optional <literal>0x</literal> or
+      <literal>0X</literal> and hexadecimal digits, and store the pointer whose
+      address is the value read.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the form of a pointer in the input to the
+        implementation, asking that it read what the conversion
+        <literal>%p</literal> of the functions of formatted output
+        writes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SCAN_STORE_INTEGER_03
+        HLRQ_LIBC_SCAN_SCAN_CONVERT_04</para>
     </formalpara>
   </section>
 </chapter>
