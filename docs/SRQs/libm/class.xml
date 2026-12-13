@@ -50,7 +50,21 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYF_01
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYF_02
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYF_03
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYF_04
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYF_05
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYD_01
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYD_02
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYD_03
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYD_04
+        HLRQ_LIBM_FPCLASSIFY___FPCLASSIFYD_05
+        HLRQ_LIBM_FPCLASSIFYL___FPCLASSIFYL_01
+        HLRQ_LIBM_FPCLASSIFYL___FPCLASSIFYL_02
+        HLRQ_LIBM_FPCLASSIFYL___FPCLASSIFYL_03
+        HLRQ_LIBM_FPCLASSIFYL___FPCLASSIFYL_04
+        HLRQ_LIBM_FPCLASSIFYL___FPCLASSIFYL_05</para>
     </formalpara>
   </section>
 
@@ -69,7 +83,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_S_ISFINITE___ISFINITE_01
+        HLRQ_LIBM_S_ISFINITE___ISFINITE_02
+        HLRQ_LIBM_S_ISFINITE___ISFINITEF_01
+        HLRQ_LIBM_S_ISFINITE___ISFINITEF_02
+        HLRQ_LIBM_S_ISFINITE___ISFINITEL_01
+        HLRQ_LIBM_S_ISFINITE___ISFINITEL_02</para>
     </formalpara>
   </section>
 
@@ -88,7 +107,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_S_ISINF___ISINF_01
+        HLRQ_LIBM_S_ISINF___ISINF_02
+        HLRQ_LIBM_S_ISINF___ISINFF_01
+        HLRQ_LIBM_S_ISINF___ISINFF_02
+        HLRQ_LIBM_S_ISINF___ISINFL_01
+        HLRQ_LIBM_S_ISINF___ISINFL_02</para>
     </formalpara>
   </section>
 
@@ -107,7 +131,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_S_ISNAN___ISNAN_01
+        HLRQ_LIBM_S_ISNAN___ISNAN_02
+        HLRQ_LIBM_S_ISNAN___ISNANF_01
+        HLRQ_LIBM_S_ISNAN___ISNANF_02
+        HLRQ_LIBM_S_ISNAN___ISNANL_01
+        HLRQ_LIBM_S_ISNAN___ISNANL_02</para>
     </formalpara>
   </section>
 
@@ -126,7 +155,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_S_ISNORMAL___ISNORMAL_01
+        HLRQ_LIBM_S_ISNORMAL___ISNORMAL_02
+        HLRQ_LIBM_S_ISNORMAL___ISNORMALF_01
+        HLRQ_LIBM_S_ISNORMAL___ISNORMALF_02
+        HLRQ_LIBM_S_ISNORMAL___ISNORMALL_01
+        HLRQ_LIBM_S_ISNORMAL___ISNORMALL_02</para>
     </formalpara>
   </section>
 
@@ -146,7 +180,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_S_SIGNBIT___SIGNBIT_01
+        HLRQ_LIBM_S_SIGNBIT___SIGNBIT_02
+        HLRQ_LIBM_S_SIGNBIT___SIGNBITF_01
+        HLRQ_LIBM_S_SIGNBIT___SIGNBITF_02
+        HLRQ_LIBM_S_SIGNBIT___SIGNBITL_01
+        HLRQ_LIBM_S_SIGNBIT___SIGNBITL_02</para>
     </formalpara>
   </section>
 

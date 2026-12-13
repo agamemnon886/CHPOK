@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-13: the macro isfinite() of
+ * <math.h> replaces finite(), which POSIX doesn't have.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -74,20 +76,21 @@
  * @llr
  *
  * @design
- * 1. If @p{finite(value)} is false or @p value is equal to @p{0.0}:
+ * 1. If not (@p{isfinite(value)} holds) or @p value is equal to
+ *    @p{0.0}:
  *    1. Return @p value.
  * 2. Call @p scalbn() with the arguments @p value and @p exp0, and store the
  *    result in @p value.
  * 3. Return @p value.
  *
  * @calls
- * - finite()
+ * - `__isfinite()`
  * - scalbn()
  */
 double
 ldexp(double value, int exp0)
 {
-	if(!finite(value)||value==0.0) return value;
+	if(!isfinite(value)||value==0.0) return value;
 	value = scalbn(value,exp0);
 	/*if(!finite(value)||value==0.0) errno = POK_ERRNO_ERANGE;*/
 	return value;

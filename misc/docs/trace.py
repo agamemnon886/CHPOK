@@ -100,6 +100,11 @@
 # area assert of the C library (libpok/libc/assert, SRQ_LIBC_ASSERT_*) and
 # abort() (SRQ_LIBC_STDLIB_001 and 002) have their requirements and left
 # ROLLOUT.
+# The areas of the mathematical library leave ROLLOUT one by one: the
+# header (SRQ_LIBM_MATH_*) and the classification (SRQ_LIBM_CLASS_*, whose
+# functions are in libpok/libm) have their requirements and left it; the
+# directory libpok/libm stays in it until each of its functions has its
+# requirements.
 
 import argparse
 import collections
@@ -137,8 +142,11 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
 ROLLOUT = ("libpok/libm/",
-           "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
-           "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
+           "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
+           "SRQ_LIBM_BESSEL_", "SRQ_LIBM_ERF_", "SRQ_LIBM_EXP_",
+           "SRQ_LIBM_FENV_", "SRQ_LIBM_HYP_", "SRQ_LIBM_MANIP_",
+           "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_", "SRQ_LIBM_POW_",
+           "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_", "SRQ_LIBM_TRIG_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,

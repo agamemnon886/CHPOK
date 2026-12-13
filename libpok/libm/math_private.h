@@ -30,6 +30,9 @@
  * built). __kernel_standard() and POK_ERRNO_HUGE_VAL are removed with
  * k_standard.c, which nothing called (the library follows IEEE 754 only,
  * _IEEE_LIBM).
+ * Modified by Kirill Brazhnikov, 2026-12-13: the declarations of the
+ * functions that POSIX doesn't have, which are removed (the gamma
+ * functions, scalb() and the float Bessel functions), are removed.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -343,9 +346,7 @@ extern double __ieee754_cosh __P((double));
 extern double __ieee754_fmod __P((double,double));
 extern double __ieee754_pow __P((double,double));
 extern double __ieee754_lgamma_r __P((double,int *));
-extern double __ieee754_gamma_r __P((double,int *));
 extern double __ieee754_lgamma __P((double));
-extern double __ieee754_gamma __P((double));
 extern double __ieee754_log10 __P((double));
 extern double __ieee754_log2 __P((double));
 extern double __ieee754_sinh __P((double));
@@ -358,7 +359,6 @@ extern double __ieee754_jn __P((int,double));
 extern double __ieee754_yn __P((int,double));
 extern double __ieee754_remainder __P((double,double));
 extern int32_t __ieee754_rem_pio2 __P((double,double*));
-extern double __ieee754_scalb __P((double,double));
 
 /* fdlibm kernel function */
 extern double __kernel_sin __P((double,double,int));
@@ -380,22 +380,13 @@ extern float __ieee754_coshf __P((float));
 extern float __ieee754_fmodf __P((float,float));
 extern float __ieee754_powf __P((float,float));
 extern float __ieee754_lgammaf_r __P((float,int *));
-extern float __ieee754_gammaf_r __P((float,int *));
 extern float __ieee754_lgammaf __P((float));
-extern float __ieee754_gammaf __P((float));
 extern float __ieee754_log10f __P((float));
 extern float __ieee754_log2f __P((float));
 extern float __ieee754_sinhf __P((float));
 extern float __ieee754_hypotf __P((float,float));
-extern float __ieee754_j0f __P((float));
-extern float __ieee754_j1f __P((float));
-extern float __ieee754_y0f __P((float));
-extern float __ieee754_y1f __P((float));
-extern float __ieee754_jnf __P((int,float));
-extern float __ieee754_ynf __P((int,float));
 extern float __ieee754_remainderf __P((float,float));
 extern int32_t   __ieee754_rem_pio2f __P((float,float*));
-extern float __ieee754_scalbf __P((float,float));
 
 /* float versions of fdlibm kernel functions */
 extern float __kernel_sinf __P((float,float,int));
