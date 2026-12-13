@@ -161,10 +161,10 @@ src/), like an example. make finds it automatically. Its output must
 follow two rules, which tests/run_test.sh relies on:
 
   - each check prints a line "TEST <description>: PASS" or
-    "TEST <description>: FAIL ...". No other line may contain FAIL;
+    "TEST <description>: FAIL ...". No other line may contain ": FAIL";
   - each partition prints, as its last line, "<partition> DONE: <n>
     failure(s)". The test is finished when every partition has printed it,
-    and passes if every <n> is 0 and no line contains FAIL.
+    and passes if every <n> is 0 and no line contains ": FAIL".
 
 A partition that restarts must print its DONE line only once, in its last
 phase.

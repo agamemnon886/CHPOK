@@ -34,7 +34,12 @@
 #   VERBOSE   1: show the output of the test while it runs (default 0)
 #
 # The test passes if every partition prints its "DONE: 0 failure(s)" line
-# and no line contains FAIL. Exit status: 0 passed, 1 failed, 2 error.
+# and no line contains ": FAIL" (a failed check). Exit status: 0 passed,
+# 1 failed, 2 error.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: a failed check is a line with
+# ": FAIL", no longer any line with FAIL: the names of the checks of
+# __assert_fail() (HLRQ_LIBC_ASSERT___ASSERT_FAIL_..) contain FAIL.
 
 set -u
 
@@ -106,7 +111,7 @@ wait $qemu_pid 2> /dev/null
 show_new_lines
 
 passed=$(grep -ac 'TEST .*: PASS' "$log")
-failed=$(grep -ac 'FAIL' "$log")
+failed=$(grep -ac ': FAIL' "$log")
 done_all=$(grep -ac 'DONE:' "$log")
 done_ok=$(grep -ac 'DONE: 0 failure(s)' "$log")
 result="tests/$name on $bsp"
@@ -117,7 +122,7 @@ if [ "$failed" -eq 0 ] && [ "$done_ok" -ge "$expected" ]; then
 fi
 
 echo "FAIL $result: $passed checks passed, $failed failed"
-tr -d '\r' < "$log" | grep -a 'FAIL' | sed 's/^/    /'
+tr -d '\r' < "$log" | grep -a ': FAIL' | sed 's/^/    /'
 if [ "$done_all" -lt "$expected" ]; then
     echo "    only $done_all of $expected partition(s) finished within ${timeout} s"
 fi
