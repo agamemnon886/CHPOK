@@ -45,6 +45,10 @@
 # paths have posix/include, for the POSIX headers that they share (<errno.h>).
 # The kernel's code is compiled with __JETOS_KERNEL__ defined (CFLAGS_KERNEL).
 #
+# Modified by Kirill Brazhnikov, 2026-12-13: libpok's include path has
+# libpok/arch/<arch>/include again, for the jump buffer of <setjmp.h>, which
+# each architecture defines (<arch/setjmp.h>).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
@@ -140,6 +144,8 @@ env['LIBPOK_CPPPATH'] = [
     env['POK_PATH']+'/libpok/include',
     # The POSIX headers that libpok shares with the kernel (<errno.h>).
     env['POK_PATH']+'/posix/include',
+    # The headers that differ for each architecture (<arch/setjmp.h>).
+    env['POK_PATH']+'/libpok/arch/' + env['ARCH'] + '/include',
 ]
 
 

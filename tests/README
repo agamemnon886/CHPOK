@@ -95,7 +95,9 @@ libc    One partition, with an error handler. Checks libpok's C library: every
         conversion, with the flags and widths of %C, %F, %G and %Y, %s, %z and
         %Z, ISO 8601 weeks at year boundaries and ERANGE; setlocale() (the C
         locale for "C", "POSIX" and "", NULL for any other name or category)
-        and localeconv() (the conventions of the C locale); errno (0 at the
+        and localeconv() (the conventions of the C locale); setjmp() and
+        longjmp() (0 from setjmp(), the values of longjmp() from the same
+        function and from two calls below, 0 giving 1); errno (0 at the
         start, one per process: a second process, ERRNO, runs in NORMAL mode
         and prints the DONE line), and the messages of strerror() and
         strerror_r(), with their truncation and ERANGE. The checks named after

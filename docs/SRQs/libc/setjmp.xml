@@ -51,7 +51,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ARM64_SETJMP_01
+        HLRQ_LIBC_X86_64_SETJMP_01</para>
     </formalpara>
   </section>
 
@@ -73,7 +74,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ARM64_LONGJMP_01
+        HLRQ_LIBC_ARM64_LONGJMP_02
+        HLRQ_LIBC_X86_64_LONGJMP_01
+        HLRQ_LIBC_X86_64_LONGJMP_02</para>
     </formalpara>
   </section>
 

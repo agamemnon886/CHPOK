@@ -22,6 +22,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-12: the C library also builds the
 # locale functions (libpok/libc/locale).
 #
+# Modified by Kirill Brazhnikov, 2026-12-13: the C library also builds
+# setjmp() and longjmp() (libpok/libc/setjmp).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('libpok_env')
@@ -33,8 +36,9 @@ ctype = SConscript('ctype/SConscript')
 time_lib =  SConscript('time/SConscript')
 errno = SConscript('errno/SConscript')
 locale = SConscript('locale/SConscript')
+setjmp = SConscript('setjmp/SConscript')
 
 Return('stdio', 'string', 'stdlib', 'ctype', 'time_lib', 'errno',
-       'locale')
+       'locale', 'setjmp')
 
 # EOF

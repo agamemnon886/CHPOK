@@ -92,6 +92,11 @@
 # the C library (libpok/libc/time, SRQ_LIBC_TIME_*) has its requirements
 # and left ROLLOUT, as has the area locale (libpok/libc/locale,
 # SRQ_LIBC_LOCALE_*).
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: the area setjmp of the C
+# library (libpok/libc/setjmp, SRQ_LIBC_SETJMP_*) has its requirements and
+# left ROLLOUT. The assembly files (.S) are read as the C files are: the
+# functions of libpok written in assembly have their headers there.
 
 import argparse
 import collections
@@ -104,7 +109,8 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 
-# The directories of the C files whose functions have requirements.
+# The directories of the C files (and .S files) whose functions have
+# requirements.
 TRACE_DIRS = ("kernel", "common", "hypervisor", "libpok/libc", "libpok/libm")
 # The document that has the HLRs of the functions of a C file: the first
 # prefix of its path that matches, the Software Requirements Document of
@@ -131,7 +137,6 @@ ROLLOUT = ("libpok/libc/stdlib/abort.c",
            "libpok/libm/",
            "SRQ_LIBC_ASSERT_",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
-           "SRQ_LIBC_SETJMP_",
            "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
@@ -514,7 +519,7 @@ def check_rows():
     for top in ROW_DIRS:
         for d, _, names in os.walk(top):
             paths += [os.path.join(d, n) for n in names
-                      if n.endswith((".c", ".h"))]
+                      if n.endswith((".c", ".h", ".S"))]
     for path in sorted(paths):
         with open(path, encoding="latin-1", newline="") as f:
             lines = f.read().split("\n")
@@ -558,14 +563,16 @@ def check_rows():
 
 
 def check_fields():
-    """The errors of the fields of the function headers in the C files of
-    ROW_DIRS: a header has @description, @hlr and @llr, and its fields are
-    in their order (FIELDS), on which the SRD and the SDD rely."""
+    """The errors of the fields of the function headers in the C files
+    and the assembly files (.S) of ROW_DIRS: a header has @description,
+    @hlr and @llr, and its fields are in their order (FIELDS), on which the
+    SRD and the SDD rely."""
     errors = []
     paths = []
     for top in ROW_DIRS:
         for d, _, names in os.walk(top):
-            paths += [os.path.join(d, n) for n in names if n.endswith(".c")]
+            paths += [os.path.join(d, n) for n in names
+                      if n.endswith((".c", ".S"))]
     for path in sorted(paths):
         with open(path, encoding="latin-1", newline="") as f:
             lines = f.read().split("\n")
@@ -602,11 +609,13 @@ def check_fields():
 
 
 def read_headers():
-    """Reads the C files of TRACE_DIRS, in the order of their paths."""
+    """Reads the C files and the assembly files (.S) of TRACE_DIRS, in
+    the order of their paths."""
     paths = []
     for top in TRACE_DIRS:
         for d, _, names in os.walk(top):
-            paths += [os.path.join(d, n) for n in names if n.endswith(".c")]
+            paths += [os.path.join(d, n) for n in names
+                      if n.endswith((".c", ".S"))]
     headers = Headers()
     for path in sorted(paths):
         headers.read(path)

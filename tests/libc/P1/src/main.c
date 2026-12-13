@@ -57,14 +57,17 @@
  * timespec_get(), tzset() and tzname, and the flags, widths, %s, %z and %Z of
  * strftime(). Checks of setlocale() and localeconv(), named after their
  * HLRs.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: checks of setjmp() and
+ * longjmp(), named after their HLRs.
  */
 
 /*
  * libc test, partition P1.
  *
  * Checks libpok's C library: string and memory functions, snprintf()
- * formats, sscanf(), ctype, the time functions, the locale, errno,
- * strerror() and strerror_r().
+ * formats, sscanf(), ctype, the time functions, the locale, setjmp() and
+ * longjmp(), errno, strerror() and strerror_r().
  * The comparisons use local helpers, not the functions under test. The main
  * process runs the checks, then starts the process ERRNO and sets the
  * partition to NORMAL mode; ERRNO checks that its errno is its own and
@@ -89,6 +92,11 @@
 #include <stdint.h>
 #include <inttypes.h>
 #include <locale.h>
+/*
+ * MISRA C:2025 Rule 21.4 deviation: the test checks libpok's setjmp() and
+ * longjmp().
+ */
+#include <setjmp.h>
 #include <stddef.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
@@ -2838,6 +2846,101 @@ static void test_locale(void)
     test_localeconv();
 }
 
+/* The HLRs of setjmp() and longjmp(), which each architecture has. */
+#if defined(__aarch64__)
+#define HLR_SETJMP_01 "HLRQ_LIBC_ARM64_SETJMP_01"
+#define HLR_LONGJMP_01 "HLRQ_LIBC_ARM64_LONGJMP_01"
+#define HLR_LONGJMP_02 "HLRQ_LIBC_ARM64_LONGJMP_02"
+#else
+#define HLR_SETJMP_01 "HLRQ_LIBC_X86_64_SETJMP_01"
+#define HLR_LONGJMP_01 "HLRQ_LIBC_X86_64_LONGJMP_01"
+#define HLR_LONGJMP_02 "HLRQ_LIBC_X86_64_LONGJMP_02"
+#endif
+
+/* The number of jumps of test_setjmp(). */
+#define JUMPS 5
+
+/* The value of a variable of test_setjmp() that no jump changes. */
+#define JUMP_KEPT 12345
+
+/* The jump buffer of the checks of setjmp() and longjmp(). */
+static jmp_buf jump_env;
+
+/* Calls longjmp() with jump_env and val. */
+static _Noreturn void jump_back(int val)
+{
+    longjmp(jump_env, val);
+}
+
+/* Calls longjmp() through jump_back(), two calls below its caller. */
+static _Noreturn void jump_from(int val)
+{
+    jump_back(val);
+}
+
+/*
+ * MISRA C:2025 Rule 21.4 deviation (this function): it checks setjmp() and
+ * longjmp().
+ */
+static void test_setjmp(void)
+{
+    /* The values given to longjmp(), and the values that setjmp() is to
+     * return for them. */
+    static const int vals[JUMPS] = { 7, 0, -1, INT_MIN, INT_MAX };
+    static const int wants[JUMPS] = { 7, 1, -1, INT_MIN, INT_MAX };
+    static const char *const names[JUMPS] = {
+        HLR_LONGJMP_01 ": 7 from two calls below",
+        HLR_LONGJMP_02 ": 0 gives 1",
+        HLR_LONGJMP_01 ": -1",
+        HLR_LONGJMP_01 ": INT_MIN",
+        HLR_LONGJMP_01 ": INT_MAX from the same function",
+    };
+    /* Changed between setjmp() and longjmp(), so volatile. */
+    volatile int32_t step = 0;
+    /* Not changed after setjmp(): it keeps its value. */
+    int32_t kept = JUMP_KEPT;
+    int got;
+
+    switch (setjmp(jump_env)) {
+        case 0:
+            got = 0;
+            break;
+        case 1:
+            got = 1;
+            break;
+        case 7:
+            got = 7;
+            break;
+        case -1:
+            got = -1;
+            break;
+        case INT_MIN:
+            got = INT_MIN;
+            break;
+        case INT_MAX:
+            got = INT_MAX;
+            break;
+        default:
+            got = -2;
+            break;
+    }
+    if (step == 0) {
+        check_int(HLR_SETJMP_01 ": 0 when called", got, 0);
+    } else {
+        check_int(names[step - 1], got, wants[step - 1]);
+    }
+    step++;
+    if (step < JUMPS) {
+        jump_from(vals[step - 1]);
+    } else if (step == JUMPS) {
+        longjmp(jump_env, vals[step - 1]);
+    } else {
+        check_int(HLR_LONGJMP_01 ": the jumps", step, JUMPS + 1);
+        check_int(HLR_LONGJMP_01 ": a variable that is not changed",
+                  kept, JUMP_KEPT);
+    }
+}
+
 static void test_strerror(void)
 {
     char buf[64];
@@ -3011,6 +3114,7 @@ void main(void)
     test_ctype();
     test_time();
     test_locale();
+    test_setjmp();
     CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
     check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     CREATE_PROCESS(&attrs, &pid, &ret);

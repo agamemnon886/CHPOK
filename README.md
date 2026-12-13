@@ -852,6 +852,18 @@ source release):
 The functions generated from the C templates of `misc` are in the
 document of the directory that holds the generated file.
 
+A function of `libpok` written in assembly (`setjmp()` and `longjmp()`,
+`libpok/libc/setjmp/<arch>.S`) has its header in its `.S` file, followed
+by its prototype under `#ifdef __DOXYGEN__` and its code under `#else`
+(up to `#endif`). The libpok configurations read the `.S` files as C
+(`EXTENSION_MAPPING`) with `__DOXYGEN__` defined, so that Doxygen finds
+each header before a declaration, and `make docs-trace` reads them as it
+reads the C files. Its `@design` describes each instruction, in its order;
+the constants of the code are macros of a header that the `.S` file
+includes, whose C declarations are under `#ifndef __ASSEMBLER__`. The
+assembly of the kernel and of the hypervisor (`kernel/csps`,
+`hypervisor/csps`) has no headers.
+
 The two documents of a component are made from the same headers. The SRD
 has the chapters "File Index" and "Functions": each C file with its
 description and the list of its functions, and each function with its
