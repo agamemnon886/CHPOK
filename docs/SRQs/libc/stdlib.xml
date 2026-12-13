@@ -49,7 +49,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ABORT_ABORT_02
+        HLRQ_LIBC_ABORT_ABORT_03</para>
     </formalpara>
   </section>
 
@@ -70,7 +71,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ABORT_ABORT_01
+        HLRQ_LIBC_ABORT_ABORT_02</para>
     </formalpara>
   </section>
 

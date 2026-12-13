@@ -4,13 +4,18 @@
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     libc test: one partition. See tests/README and P1/src/main.c.
+
+    Modified by Kirill Brazhnikov, 2026-12-13: a second partition, P2, checks
+    assert() and abort() (see P2/src/main.c).
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
         <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
     </Partitions>
 
     <Schedule>
         <Slot Type="Partition" PartitionNameRef="P1" Duration="50ms" PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="50ms" PeriodicProcessingStart="true" />
     </Schedule>
 </chpok-configuration>

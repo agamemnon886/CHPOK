@@ -54,7 +54,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ASSERT___ASSERT_FAIL_01
+        HLRQ_LIBC_ASSERT___ASSERT_FAIL_02</para>
     </formalpara>
   </section>
 
@@ -74,7 +75,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBC_ASSERT___ASSERT_FAIL_01</para>
     </formalpara>
   </section>
 

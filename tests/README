@@ -57,7 +57,8 @@ apex    Two partitions. P1 is started four times and checks: APEX type
         destination sampling port returns INVALID_MODE, and that the
         calendar time comes from the real-time clock (a date after 2025).
 
-libc    One partition, with an error handler. Checks libpok's C library: every
+libc    Two partitions, each with an error handler. P1 checks libpok's C
+        library: every
         string and memory function of <string.h> and <strings.h> (padding and
         truncation, overlapping memmove, bytes above 127, strtok_r states),
         the integer, conversion, search, sort and random functions of
@@ -100,8 +101,15 @@ libc    One partition, with an error handler. Checks libpok's C library: every
         function and from two calls below, 0 giving 1); errno (0 at the
         start, one per process: a second process, ERRNO, runs in NORMAL mode
         and prints the DONE line), and the messages of strerror() and
-        strerror_r(), with their truncation and ERANGE. The checks named after
-        an HLR (HLRQ_LIBC_...) verify it.
+        strerror_r(), with their truncation and ERANGE; ERRNO waits 500 ms
+        before the DONE line. P2 checks assert() (nothing evaluated with
+        NDEBUG, the expression evaluated once without it, static_assert)
+        and a false assertion: the message that it writes to stderr (into a
+        buffer of the test, by setvbuf()), the application error "Aborted"
+        of abort() that the error handler receives, and that abort() then
+        sets the partition to IDLE mode and doesn't return (a process that
+        wakes after 100 ms must not run). The checks named after an HLR
+        (HLRQ_LIBC_...) or an SRQ verify it.
 
 mutex   One partition. Checks every mutex service and return code:
         CREATE_MUTEX limits and parameters, GET_MUTEX_ID, GET_MUTEX_STATUS,

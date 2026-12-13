@@ -59,7 +59,10 @@
  * HLRs.
  *
  * Modified by Kirill Brazhnikov, 2026-12-13: checks of setjmp() and
- * longjmp(), named after their HLRs.
+ * longjmp(), named after their HLRs. The process ERRNO waits 500 ms before
+ * it prints the DONE line, so that a failure of the partition P2 (assert()
+ * and abort()) after its own DONE line would come before the end of the
+ * test.
  */
 
 /*
@@ -102,6 +105,13 @@
 #include <arinc653/partition.h>
 #include <arinc653/process.h>
 #include <arinc653/error.h>
+#include <arinc653/time.h>
+
+/*
+ * The time that the process ERRNO waits before the DONE line: 500 ms, in
+ * nanoseconds, for the partition P2 to end (see P2/src/main.c).
+ */
+#define DONE_WAIT 500000000
 
 static int32_t fails;
 
@@ -3060,6 +3070,7 @@ static void errno_process(void)
 {
     int local = 0;
     char *p;
+    RETURN_CODE_TYPE ret;
 
     check_int("HLRQ_LIBC_ERRNO___ERRNO_INIT_01: errno of ERRNO is 0 at start",
               errno, 0);
@@ -3082,6 +3093,8 @@ static void errno_process(void)
                realloc(&local, 32U) == NULL);
     check_int("HLRQ_LIBC_MALLOC_REALLOC_05: realloc() reported",
               bad_pointers, 3);
+    TIMED_WAIT(DONE_WAIT, &ret);
+    check_int("TIMED_WAIT() before the DONE line", ret, NO_ERROR);
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
 }

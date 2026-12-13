@@ -37,6 +37,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-11: atof(), strtod(), strtof() and
  * strtold() are declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: abort() is declared _Noreturn.
  */
 
 /*
@@ -123,7 +125,7 @@ typedef struct {
 #define RAND_MAX 32767
 
 /** @prototypes */
-void abort(void);
+_Noreturn void abort(void);
 int abs(int i);
 void *aligned_alloc(size_t alignment, size_t size);
 double atof(const char *str);

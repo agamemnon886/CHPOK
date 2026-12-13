@@ -96,7 +96,10 @@
 # Modified by Kirill Brazhnikov, 2026-12-13: the area setjmp of the C
 # library (libpok/libc/setjmp, SRQ_LIBC_SETJMP_*) has its requirements and
 # left ROLLOUT. The assembly files (.S) are read as the C files are: the
-# functions of libpok written in assembly have their headers there.
+# functions of libpok written in assembly have their headers there. The
+# area assert of the C library (libpok/libc/assert, SRQ_LIBC_ASSERT_*) and
+# abort() (SRQ_LIBC_STDLIB_001 and 002) have their requirements and left
+# ROLLOUT.
 
 import argparse
 import collections
@@ -133,11 +136,8 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # without HLRs are listed, but don't fail the strict check; every other
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
-ROLLOUT = ("libpok/libc/stdlib/abort.c",
-           "libpok/libm/",
-           "SRQ_LIBC_ASSERT_",
+ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_",
-           "SRQ_LIBC_STDLIB_001", "SRQ_LIBC_STDLIB_002",
            "SRQ_LIBC_UNISTD_", "SRQ_LIBM_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same

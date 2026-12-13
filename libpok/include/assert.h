@@ -27,19 +27,49 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: assert() calls __assert_fail()
+ * of libpok/libc/assert, which writes the message to stderr and calls
+ * abort(); the header no longer includes <stdbool.h>, <stdio.h> and
+ * <stdlib.h>. assert() is defined anew each time the header is included,
+ * after NDEBUG as it is then. static_assert is defined.
  */
 
+/*
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
+ * the <assert.h> header of libpok's own C library (partitions are built
+ * freestanding, without the system one), so it defines the standard names
+ * assert and static_assert, and declares __assert_fail(), a name that the
+ * standard reserves for the implementation.
+ */
 #ifndef LIBJET_ASSERT_H
 #define LIBJET_ASSERT_H
 
-/*
- * MISRA C:2025 Rule 21.6 and Rule 21.8 deviation: as in the C standard, a
- * failed assertion is printed and then aborts the process (libpok's abort()
- * raises an application error).
+/**
+ * @macroname static_assert
+ *
+ * @description
+ * The keyword _Static_assert of C17: a declaration that checks a constant
+ * expression when the program is compiled.
  */
-#include <stdbool.h>
-#include <stdio.h>
-#include <stdlib.h>
+/*
+ * MISRA C:2025 Rule 20.4 deviation: the C standard defines static_assert in
+ * <assert.h> as a macro that expands to the keyword _Static_assert.
+ */
+#define static_assert _Static_assert
+
+/** @prototypes */
+_Noreturn void __assert_fail(const char *expression, const char *file,
+                             int line, const char *function);
+/** @endprototypes */
+
+#endif /* LIBJET_ASSERT_H */
+
+/*
+ * MISRA C:2025 Rule 20.5 deviation: as the C standard requires, assert() is
+ * defined anew, after NDEBUG as it is now, each time <assert.h> is included.
+ */
+#undef assert
 
 #ifdef NDEBUG
 
@@ -47,40 +77,36 @@
  * @macroname assert
  *
  * @description
- * The standard assert(): with NDEBUG, nothing; else, if @p expr is false,
- * prints the expression, the function, the file and the line, and calls
- * abort().
+ * The standard assert(), with NDEBUG defined where <assert.h> was last
+ * included: an expression of type void that does nothing; @p expression is
+ * not evaluated.
  *
  * @params_macro
- * @row{expr, @d{The expression that must be true.}}
+ * @row{expression, @d{The expression that must be true, not evaluated.}}
  * @endtable
  */
-#define assert(expr) ((void)0)
+#define assert(expression) ((void) 0)
 #else
 
 /**
  * @macroname assert
  *
  * @description
- * The standard assert(): with NDEBUG, nothing; else, if @p expr is false,
- * prints the expression, the function, the file and the line, and calls
- * abort().
+ * The standard assert(), without NDEBUG where <assert.h> was last included:
+ * an expression of type void that evaluates @p expression and, if it is
+ * false, calls __assert_fail() with its text, the name of the file, the
+ * number of the line and the name of the function, which writes them to
+ * stderr and calls abort().
  *
  * @params_macro
- * @row{expr, @d{The expression that must be true.}}
+ * @row{expression, @d{The expression that must be true, of scalar type.}}
  * @endtable
  */
 /*
- * MISRA C:2025 Rule 20.10 deviation: the failed expression is printed with
+ * MISRA C:2025 Rule 20.10 deviation: the failed expression is written with
  * the # operator, as the C standard requires for assert().
  */
-#define assert(expr) do {                                                   \
-    if(!(expr)) {                                                           \
-        (void) printf("Assertion failed: `%s', function %s, file %s, "    \
-            "line %d\n",                                                \
-            #expr, __func__, __FILE__, __LINE__);                           \
-        abort();                                                            \
-    }} while(false)
+#define assert(expression)                                                  \
+    ((expression) ? (void) 0 :                                              \
+        __assert_fail(#expression, __FILE__, __LINE__, __func__))
 #endif
-
-#endif /* LIBJET_ASSERT_H */
