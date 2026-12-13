@@ -34,9 +34,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-05: libpok/protocols is removed.
 #
-# Modified by Kirill Brazhnikov, 2026-12-13: the functions of libpok written
-# in assembly (libpok/libc/setjmp/*.S) are read too, as C, with __DOXYGEN__
-# defined: Doxygen finds the header of each before its prototype.
+# Modified by Kirill Brazhnikov, 2026-12-13: __DOXYGEN__ is predefined, for
+# the assembly files (.S), whose routines have their headers before a
+# prototype (misc/docs/Doxyfile.common).
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -57,12 +57,6 @@ PREDEFINED             = __STDC__=1 \
                          JET_KUSER= \
                          __DOXYGEN__ \
                          $(LIBPOK_FEATURES)
-
-# The functions written in assembly are in .S files, which Doxygen reads as
-# C: under __DOXYGEN__, each has its header and its prototype, and the code
-# is left out (libpok/libc/setjmp/x86_64.S).
-FILE_PATTERNS          = *.c *.S
-EXTENSION_MAPPING      = S=C
 
 # The LLRs that the HLRs trace to are in docs/libpok_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{libpok_SDD.pdf}"

@@ -286,7 +286,10 @@
         HLRQ_LAPIC_LAPIC_WRITE_01
         HLRQ_LAPIC_LAPIC_INIT_BASE_01
         HLRQ_LAPIC_LAPIC_INIT_CPU_01
-        HLRQ_LAPIC_LAPIC_EOI_01</para>
+        HLRQ_LAPIC_LAPIC_EOI_01
+        HLRQ_ISR_HV_ISR_STUBS_02
+        HLRQ_ISR_HV_ISR_COMMON_01
+        HLRQ_SVM_RUN_SVM_VMRUN_02</para>
     </formalpara>
   </section>
 
@@ -310,7 +313,10 @@
         HLRQ_GIC_GIC_HANDLE_IRQ_02
         HLRQ_IDT_HV_IDT_INIT_01
         HLRQ_IDT_HV_IDT_LOAD_01
-        HLRQ_IDT_HV_INTERRUPT_01</para>
+        HLRQ_IDT_HV_INTERRUPT_01
+        HLRQ_ISR_HV_ISR_STUBS_01
+        HLRQ_ISR_HV_ISR_STUBS_02
+        HLRQ_ISR_HV_ISR_COMMON_01</para>
     </formalpara>
   </section>
 
@@ -331,7 +337,12 @@
       <title>Traces To:</title>
       <para>HLRQ_MAIN_HV_EL2_EXCEPTION_01
         HLRQ_IDT_HV_IDT_INIT_01
-        HLRQ_IDT_HV_IDT_LOAD_01</para>
+        HLRQ_IDT_HV_IDT_LOAD_01
+        HLRQ_VECTORS_EL2_FAULT_ENTRY_01
+        HLRQ_VECTORS_HV_EL2_VECTORS_01
+        HLRQ_ISR_HV_ISR_STUBS_01
+        HLRQ_ISR_HV_ISR_STUBS_02
+        HLRQ_ISR_HV_ISR_COMMON_01</para>
     </formalpara>
   </section>
 </chapter>

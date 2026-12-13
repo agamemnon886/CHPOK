@@ -110,7 +110,8 @@
         HLRQ_IDT_HV_INTERRUPT_02
         HLRQ_MAIN_X86_64_HV_HALT_FOREVER_01
         HLRQ_MAIN_X86_64_HV_ARCH_CPU_ID_01
-        HLRQ_MULTIBOOT_VM_LOAD_02</para>
+        HLRQ_MULTIBOOT_VM_LOAD_02
+        HLRQ_VECTORS_EL2_FAULT_ENTRY_01</para>
     </formalpara>
   </section>
 

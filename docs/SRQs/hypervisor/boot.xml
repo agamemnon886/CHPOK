@@ -54,7 +54,14 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_MAIN_ARM64_HV_MAIN_01
-        HLRQ_MAIN_X86_64_HV_MAIN_01</para>
+        HLRQ_MAIN_X86_64_HV_MAIN_01
+        HLRQ_ENTRY_HV_ENTRY_01
+        HLRQ_ENTRY_HV_ENTRY_02
+        HLRQ_ENTRY_NOT_EL2_01
+        HLRQ_ENTRY_HV_ENTRY32_01
+        HLRQ_ENTRY_BUILD_PAGE_TABLES_01
+        HLRQ_ENTRY_ENTER_LONG_MODE_01
+        HLRQ_ENTRY_BOOT_ENTRY64_01</para>
     </formalpara>
   </section>
 
@@ -149,7 +156,8 @@
         HLRQ_SVM_SVM_SUPPORTED_01
         HLRQ_SVM_SVM_SUPPORTED_02
         HLRQ_SVM_SVM_SUPPORTED_03
-        HLRQ_SVM_SVM_SUPPORTED_04</para>
+        HLRQ_SVM_SVM_SUPPORTED_04
+        HLRQ_ENTRY_NOT_EL2_01</para>
     </formalpara>
   </section>
 
@@ -217,7 +225,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_MAIN_ARM64_HV_MAIN_01
-        HLRQ_MAIN_X86_64_HV_MAIN_01</para>
+        HLRQ_MAIN_X86_64_HV_MAIN_01
+        HLRQ_ENTRY_BOOT_ENTRY64_01</para>
     </formalpara>
   </section>
 

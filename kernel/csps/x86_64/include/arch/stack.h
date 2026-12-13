@@ -34,12 +34,37 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the size of the boot stack and
+ * the alignment of a stack, which entry.S uses (the header is read by
+ * assembly code; the type is left out there, __ASSEMBLER__).
  */
 
 /* Stack for the (kernel) thread. */
 
 #ifndef JET_X86_64_STACK_H
 #define JET_X86_64_STACK_H
+
+/**
+ * @macroname JA_BOOT_STACK_SIZE
+ *
+ * @description
+ * The size of the stack on which the kernel starts (boot_stack of entry.S),
+ * in bytes: 16 KiB, on x86_64 and on arm64
+ * (kernel/csps/arm64/include/arch/stack.h).
+ */
+#define JA_BOOT_STACK_SIZE 0x4000
+
+/**
+ * @macroname JA_STACK_ALIGN
+ *
+ * @description
+ * The alignment of a stack, in bytes: 16, which the ABI requires on x86_64
+ * and on arm64 (kernel/csps/arm64/include/arch/stack.h).
+ */
+#define JA_STACK_ALIGN 16
+
+#ifndef __ASSEMBLER__
 
 #include <stdint.h>
 
@@ -62,5 +87,7 @@
  * record (fp, lr) above it.
  */
 typedef uintptr_t jet_stack_t;
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* JET_X86_64_STACK_H */

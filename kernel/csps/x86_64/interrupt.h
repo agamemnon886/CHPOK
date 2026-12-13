@@ -35,6 +35,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-13: the vectors of
+ * interrupt_entries.S and the layout of its stubs are macros here.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -90,6 +92,43 @@
  * The vector of IRQ 15.
  */
 #define IRQ_VECTOR_LAST  47U
+
+/**
+ * @macroname JA_INTERRUPT_VECTORS
+ *
+ * @description
+ * The vectors that have a stub in ja_interrupt_stubs (interrupt_entries.S):
+ * the exceptions and the IRQs, every vector from 0 to @p{IRQ_VECTOR_LAST}.
+ */
+#define JA_INTERRUPT_VECTORS 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18, \
+    19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41, \
+    42,43,44,45,46,47
+
+/**
+ * @macroname JA_STUB_ALIGN
+ *
+ * @description
+ * The alignment of each stub of interrupt_entries.S, in bytes: 16.
+ */
+#define JA_STUB_ALIGN 16
+
+/**
+ * @macroname JA_STUB_WORDS_SIZE
+ *
+ * @description
+ * The size of the two words that a stub pushes, the vector and the error
+ * code, in bytes: 16.
+ */
+#define JA_STUB_WORDS_SIZE 16
+
+/**
+ * @macroname JA_STUB_ADDR_SIZE
+ *
+ * @description
+ * The size of an address in ja_interrupt_stubs, and its alignment, in
+ * bytes: 8.
+ */
+#define JA_STUB_ADDR_SIZE 8
 
 #ifndef __ASSEMBLER__
 

@@ -29,6 +29,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the alignment of the header,
+ * MULTIBOOT_HEADER_ALIGN.
  */
 
 /*
@@ -59,5 +62,13 @@
  * in the header (the a.out kludge).
  */
 #define MULTIBOOT_LOAD_ADDRS    0x00010000
+
+/**
+ * @macroname MULTIBOOT_HEADER_ALIGN
+ *
+ * @description
+ * The alignment of a Multiboot header, in bytes: 4.
+ */
+#define MULTIBOOT_HEADER_ALIGN  4
 
 #endif /* JET_COMMON_MULTIBOOT_H */

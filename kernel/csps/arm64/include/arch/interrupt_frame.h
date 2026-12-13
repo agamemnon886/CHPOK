@@ -40,10 +40,59 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/include/arch/interrupt_frame.h (the CPU support packages
  * are in kernel/csps); the comments name the new paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the layout of the frame is
+ * described by macros here, which vectors.S includes; the C declarations
+ * are left out for assembly (__ASSEMBLER__).
  */
 
 #ifndef JA_ARM64_INTERRUPT_FRAME
 #define JA_ARM64_INTERRUPT_FRAME
+
+/**
+ * @name The layout of an interrupt frame on arm64
+ * The offsets in bytes in struct jet_interrupt_context, which the entries
+ * of vectors.S fill and restore: register xn at n times
+ * @p{JA_FRAME_REG_SIZE}, then SP_EL0, ELR_EL1 and SPSR_EL1.
+ * @{
+ */
+
+/**
+ * @macroname JA_FRAME_REG_SIZE
+ *
+ * @description
+ * The size of a register in the frame, in bytes: 8.
+ */
+#define JA_FRAME_REG_SIZE 8
+
+/**
+ * @macroname JA_FRAME_X30
+ *
+ * @description
+ * The place of x30, followed by SP_EL0: register 30.
+ */
+#define JA_FRAME_X30 (30 * JA_FRAME_REG_SIZE)
+
+/**
+ * @macroname JA_FRAME_ELR
+ *
+ * @description
+ * The place of ELR_EL1, followed by SPSR_EL1: after x30 and SP_EL0.
+ */
+#define JA_FRAME_ELR (JA_FRAME_X30 + JA_FRAME_REG_SIZE + JA_FRAME_REG_SIZE)
+
+/**
+ * @macroname JA_FRAME_SIZE
+ *
+ * @description
+ * The size of the frame, in bytes: 272, a multiple of 16, so that the
+ * stack stays aligned; after ELR_EL1 and SPSR_EL1.
+ */
+#define JA_FRAME_SIZE (JA_FRAME_ELR + JA_FRAME_REG_SIZE + JA_FRAME_REG_SIZE)
+
+/** @} */
+
+#ifndef __ASSEMBLER__
 
 #include <stdint.h>
 #include <asp/cswitch.h>
@@ -51,8 +100,8 @@
 /*
  * Registers saved on exception entry (see vectors.S).
  *
- * Layout is used by assembler code: keep INTERRUPT_FRAME_* in
- * vectors.S in sync. Size is a multiple of 16, so the stack stays
+ * Layout is used by assembler code: keep the JA_FRAME_* macros above in
+ * sync. Size is a multiple of 16, so the stack stays
  * aligned.
  *
  * Documented with its x86_64 definition:
@@ -65,5 +114,7 @@ struct jet_interrupt_context
   uint64_t elr; /**< arm64: return address. */
   uint64_t spsr; /**< arm64: saved processor state. */
 };
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* JA_ARM64_INTERRUPT_FRAME */

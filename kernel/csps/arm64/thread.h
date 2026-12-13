@@ -44,10 +44,102 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the places of the registers in
+ * struct jet_context and its size are macros here, which cswitch.S includes;
+ * the C declarations are left out for assembly (__ASSEMBLER__).
  */
 
 #ifndef POK_ARM64_THREAD_H
 #define POK_ARM64_THREAD_H
+
+/**
+ * @macroname JA_CONTEXT_PAIR
+ *
+ * @description
+ * The size of a pair of 64-bit registers in a context, which one stp
+ * stores and one ldp loads, in bytes: 16.
+ */
+#define JA_CONTEXT_PAIR 16
+
+/**
+ * @name Places of the registers in the context of a kernel thread on arm64
+ * The offsets in bytes in struct jet_context at which
+ * ja_context_switch() stores each pair of registers and context_restore()
+ * loads it (cswitch.S), one pair after the other.
+ * @{
+ */
+
+/**
+ * @macroname JA_CONTEXT_X19
+ *
+ * @description
+ * The place of x19 and x20, the first pair: 0.
+ */
+#define JA_CONTEXT_X19 0
+
+/**
+ * @macroname JA_CONTEXT_X21
+ *
+ * @description
+ * The place of x21 and x22, the pair after x19 and x20 (the first pair,
+ * @p{JA_CONTEXT_X19}, is at 0).
+ */
+#define JA_CONTEXT_X21 JA_CONTEXT_PAIR
+
+/**
+ * @macroname JA_CONTEXT_X23
+ *
+ * @description
+ * The place of x23 and x24, the pair after x21 and x22.
+ */
+#define JA_CONTEXT_X23 (JA_CONTEXT_X21 + JA_CONTEXT_PAIR)
+
+/**
+ * @macroname JA_CONTEXT_X25
+ *
+ * @description
+ * The place of x25 and x26, the pair after x23 and x24.
+ */
+#define JA_CONTEXT_X25 (JA_CONTEXT_X23 + JA_CONTEXT_PAIR)
+
+/**
+ * @macroname JA_CONTEXT_X27
+ *
+ * @description
+ * The place of x27 and x28, the pair after x25 and x26.
+ */
+#define JA_CONTEXT_X27 (JA_CONTEXT_X25 + JA_CONTEXT_PAIR)
+
+/**
+ * @macroname JA_CONTEXT_FP
+ *
+ * @description
+ * The place of the frame pointer x29 and the link register x30 (members
+ * fp and lr), the pair after x27 and x28.
+ */
+#define JA_CONTEXT_FP (JA_CONTEXT_X27 + JA_CONTEXT_PAIR)
+
+/**
+ * @macroname JA_CONTEXT_DAIF
+ *
+ * @description
+ * The place of the interrupt mask DAIF (member daif), followed by the
+ * padding: the pair after x29 and x30.
+ */
+#define JA_CONTEXT_DAIF (JA_CONTEXT_FP + JA_CONTEXT_PAIR)
+
+/** @} */
+
+/*
+ * The size of the context of a kernel thread, in bytes: 112, the pair of
+ * DAIF and the padding after the place of DAIF.
+ *
+ * Documented with its x86_64 definition: kernel/csps/x86_64/thread.h.
+ */
+#define JA_CONTEXT_SIZE (JA_CONTEXT_DAIF + JA_CONTEXT_PAIR)
+
+#ifndef __ASSEMBLER__
 
 #include <types.h>
 #include <asp/cswitch.h>
@@ -75,5 +167,7 @@ struct jet_context
 /** @prototypes */
 void ja_kernel_thread(void);
 /** @endprototypes */
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* !POK_ARM64_THREAD_H */

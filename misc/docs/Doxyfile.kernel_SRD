@@ -30,6 +30,10 @@
 # docs/kernel_SDD.pdf (misc/docs/Doxyfile.kernel_SDD). The settings of an SRD
 # are in misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common,
 # which also explains the input.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: __DOXYGEN__ is predefined, for
+# the assembly files (.S), whose routines have their headers before a
+# prototype (misc/docs/Doxyfile.common).
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -51,6 +55,7 @@ PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
+                         __DOXYGEN__ \
                          $(JETOS_FEATURES)
 
 # The LLRs that the HLRs trace to are in docs/kernel_SDD.pdf.

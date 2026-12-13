@@ -42,10 +42,86 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the layout of hv_guest_regs_t
+ * and of the frame of hv_guest_enter() are macros here, which vectors.S
+ * includes; the C declarations are left out for assembly (__ASSEMBLER__).
  */
 
 #ifndef HV_ARCH_ARCH_H
 #define HV_ARCH_ARCH_H
+
+/**
+ * @name The layout of hv_guest_regs_t on arm64
+ * The offsets in bytes of its members, which vectors.S loads and stores:
+ * register xn at n times @p{HV_GUEST_REG_SIZE}, then ELR_EL2, SPSR_EL2 and
+ * the stack pointer of the hypervisor.
+ * @{
+ */
+
+/**
+ * @macroname HV_GUEST_REG_SIZE
+ *
+ * @description
+ * The size of a register, in bytes: 8.
+ */
+#define HV_GUEST_REG_SIZE   8
+
+/**
+ * @macroname HV_GUEST_X30
+ *
+ * @description
+ * The place of x30: register 30.
+ */
+#define HV_GUEST_X30        (30 * HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_ELR
+ *
+ * @description
+ * The place of ELR_EL2, followed by SPSR_EL2: after x30.
+ */
+#define HV_GUEST_ELR        (HV_GUEST_X30 + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_HOST_SP
+ *
+ * @description
+ * The place of the stack pointer of the hypervisor: after ELR_EL2 and
+ * SPSR_EL2.
+ */
+#define HV_GUEST_HOST_SP    (HV_GUEST_ELR + HV_GUEST_REG_SIZE + \
+                             HV_GUEST_REG_SIZE)
+
+/** @} */
+
+/**
+ * @name The frame of hv_guest_enter()
+ * The registers of the hypervisor that a function must preserve, which
+ * hv_guest_enter() stores on its stack in pairs while the guest runs:
+ * x29 and x30, then x19 to x28.
+ * @{
+ */
+
+/**
+ * @macroname HV_HOST_PAIR_SIZE
+ *
+ * @description
+ * The size of a pair of registers, in bytes: 16; pair n is at n times it.
+ */
+#define HV_HOST_PAIR_SIZE   16
+
+/**
+ * @macroname HV_HOST_FRAME_SIZE
+ *
+ * @description
+ * The size of the frame: 6 pairs, 96 bytes.
+ */
+#define HV_HOST_FRAME_SIZE  (6 * HV_HOST_PAIR_SIZE)
+
+/** @} */
+
+#ifndef __ASSEMBLER__
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -199,5 +275,7 @@ static inline void hv_arch_irq_disable(void)
 {
     arm64_mask_all();
 }
+
+#endif /* !__ASSEMBLER__ */
 
 #endif // HV_ARCH_ARCH_H

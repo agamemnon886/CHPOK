@@ -38,12 +38,51 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-13: the layout of struct
+ * jet_fp_store is described by macros here, which fp.S includes; the C
+ * declarations are left out for assembly (__ASSEMBLER__).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 #ifndef POK_ARM64_SPACE_H
 #define POK_ARM64_SPACE_H
+
+/**
+ * @name The floating point registers of a user thread
+ * The layout of struct jet_fp_store, which ja_fp_save() fills and
+ * ja_fp_restore() loads (fp.S): the registers q0 to q31, register qn at n
+ * times @p{JA_FP_Q_SIZE}, then FPCR and FPSR.
+ * @{
+ */
+
+/**
+ * @macroname JA_FP_Q_SIZE
+ *
+ * @description
+ * The size of a 128-bit register q in bytes: 16.
+ */
+#define JA_FP_Q_SIZE 16
+
+/**
+ * @macroname JA_FP_Q_COUNT
+ *
+ * @description
+ * The number of registers q: 32.
+ */
+#define JA_FP_Q_COUNT 32
+
+/**
+ * @macroname JA_FP_STORE_FPCR
+ *
+ * @description
+ * The place of FPCR, followed by FPSR, after the registers q.
+ */
+#define JA_FP_STORE_FPCR (JA_FP_Q_COUNT * JA_FP_Q_SIZE)
+
+/** @} */
+
+#ifndef __ASSEMBLER__
 
 #include <types.h>
 #include <arch/deployment.h>
@@ -308,5 +347,7 @@ void ja_arm64_user_jump(jet_stack_t stack_kernel,
     void (JET_USER * entry_user)(void),
     jet_ustack_t stack_user);
 /** @endprototypes */
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* !POK_ARM64_SPACE_H */

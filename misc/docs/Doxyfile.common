@@ -65,6 +65,11 @@
 # Modified by Kirill Brazhnikov, 2026-12-06: \jetossrqref also links the
 # SRQs of libpok's C library and mathematical library (SRQ_LIBC_*,
 # SRQ_LIBM_*) to their books, Libc_SRQs.pdf and Libm_SRQs.pdf.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: the assembly files (.S) are
+# read too, as C, with __DOXYGEN__ defined: the routines written in
+# assembly have their headers there, each before a prototype that stands
+# for its code (README.md, "Function documentation").
 
 STRIP_FROM_PATH        = .
 TAB_SIZE               = 8
@@ -206,12 +211,15 @@ WARN_IF_DOC_ERROR      = YES
 WARN_NO_PARAMDOC       = NO
 
 # The input of a document (INPUT, set by each document) is its directory,
-# of which Doxygen reads the C files and the headers. The function
+# of which Doxygen reads the C files, the assembly files (.S, as C: under
+# __DOXYGEN__, each routine has its header and a prototype, and its code is
+# left out) and the headers. The function
 # declarations of a header are hidden from Doxygen (/** @prototypes */ ...
 # /** @endprototypes */): it would document each function again in the header's
 # section, and would merge the documentation of a function defined in more
 # than one file (one for each architecture) into each definition.
-FILE_PATTERNS          = *.c *.h
+FILE_PATTERNS          = *.c *.h *.S
+EXTENSION_MAPPING      = S=C
 RECURSIVE              = YES
 EXCLUDE_PATTERNS       = */build/*
 
@@ -763,6 +771,7 @@ PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
+                         __DOXYGEN__ \
                          POK_CONFIG_NEEDS_DEBUG \
                          POK_CONFIG_NEEDS_FUNC_STRNCASECMP \
                          POK_CONFIG_NEEDS_FUNC_UDIVDI3 \

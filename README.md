@@ -852,17 +852,26 @@ source release):
 The functions generated from the C templates of `misc` are in the
 document of the directory that holds the generated file.
 
-A function of `libpok` written in assembly (`setjmp()` and `longjmp()`,
-`libpok/libc/setjmp/<arch>.S`) has its header in its `.S` file, followed
-by its prototype under `#ifdef __DOXYGEN__` and its code under `#else`
-(up to `#endif`). The libpok configurations read the `.S` files as C
-(`EXTENSION_MAPPING`) with `__DOXYGEN__` defined, so that Doxygen finds
-each header before a declaration, and `make docs-trace` reads them as it
-reads the C files. Its `@design` describes each instruction, in its order;
-the constants of the code are macros of a header that the `.S` file
-includes, whose C declarations are under `#ifndef __ASSEMBLER__`. The
-assembly of the kernel and of the hypervisor (`kernel/csps`,
-`hypervisor/csps`) has no headers.
+A routine written in assembly (the `.S` files of `kernel/csps`,
+`hypervisor/csps` and `libpok/libc/setjmp`) has its header in its `.S`
+file, followed by its prototype under `#ifdef __DOXYGEN__` and its code
+under `#else` (up to `#endif`); a local routine has a `static`
+prototype, and the entries that an assembler macro makes for several
+vectors are documented as one routine, which names them. Doxygen reads
+the `.S` files as C (`EXTENSION_MAPPING` in `misc/docs/Doxyfile.common`)
+with `__DOXYGEN__` defined, so that it finds each header before a
+declaration, and `make docs-trace` reads them as it reads the C files.
+The parameters name the registers that hold them, the HLRs state the
+registers and the state that the caller sees, and the `@design`
+describes each instruction, in its order (a run of loads or stores of
+the same kind may be one step, "Store each pair `xn` and `xn+1`, n even
+from 0 to 28, ..."), with the phrases of `@design` (below) and "Push
+`r`.", "Pop `r`.", "Store `r` at ...", "Load `r` from ...", "Read
+`sysreg` into `r`.", "Write `r` to `sysreg`.", "Jump to `f()`.", "Branch
+to `f()`." and "Execute `insn`.". The constants of the code are macros
+of a header that the `.S` file includes, whose C declarations are under
+`#ifndef __ASSEMBLER__` (GNU as takes the `U` and `UL` suffixes, but not
+on `0`: a zero that the assembly uses is `0x0U`).
 
 The two documents of a component are made from the same headers. The SRD
 has the chapters "File Index" and "Functions": each C file with its

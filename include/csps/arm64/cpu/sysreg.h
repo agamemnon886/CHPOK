@@ -49,10 +49,163 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the header is read by assembly
+ * code too (the C part is left out there, __ASSEMBLER__); the immediates of
+ * msr daifset and daifclr, values of SPSR, the boot core in MPIDR_EL1, the
+ * exception level in CurrentEL and the bits of HCR_EL2, CNTHCTL_EL2 and
+ * CPACR_EL1 that the start-up code sets are macros here, for the assembly
+ * of the kernel and of the hypervisor.
  */
 
 #ifndef JET_ARM64_SYSREG_H
 #define JET_ARM64_SYSREG_H
+
+/**
+ * @name The immediates of msr daifset and msr daifclr
+ * The bits of the immediate of @p{msr daifset, #imm} (mask) and
+ * @p{msr daifclr, #imm} (unmask): one for each kind of exception that
+ * DAIF masks.
+ * @{
+ */
+
+/**
+ * @macroname DAIFSET_D
+ *
+ * @description
+ * Debug exceptions (watchpoints, breakpoints, single steps): 8.
+ */
+#define DAIFSET_D 8
+
+/**
+ * @macroname DAIFSET_A
+ *
+ * @description
+ * SErrors: 4.
+ */
+#define DAIFSET_A 4
+
+/**
+ * @macroname DAIFSET_I
+ *
+ * @description
+ * IRQs: 2.
+ */
+#define DAIFSET_I 2
+
+/**
+ * @macroname DAIFSET_F
+ *
+ * @description
+ * FIQs: 1.
+ */
+#define DAIFSET_F 1
+
+/**
+ * @macroname DAIFSET_ALL
+ *
+ * @description
+ * Every kind of exception that DAIF masks.
+ */
+#define DAIFSET_ALL (DAIFSET_D | DAIFSET_A | DAIFSET_I | DAIFSET_F)
+
+/** @} */
+
+/**
+ * @macroname SPSR_EL0T
+ *
+ * @description
+ * The saved processor state with which eret enters user space: EL0 with
+ * its own stack pointer (SP_EL0), in AArch64, with no exception masked
+ * and no condition flag set, 0.
+ */
+#define SPSR_EL0T 0x0U
+
+/**
+ * @name SPSR of EL1 with every exception masked
+ * The saved processor state with which eret enters EL1 from EL2, with
+ * its own stack pointer (SP_EL1) and every exception masked.
+ * @{
+ */
+
+/**
+ * @macroname SPSR_M_EL1H
+ *
+ * @description
+ * The mode field of SPSR for EL1 with SP_EL1 (EL1h): 5.
+ */
+#define SPSR_M_EL1H 5U
+
+/**
+ * @macroname SPSR_DAIF_ALL
+ *
+ * @description
+ * The bits D, A, I and F of SPSR: every exception masked.
+ */
+#define SPSR_DAIF_ALL 0x3C0U
+
+/**
+ * @macroname SPSR_EL1H_ALL_MASKED
+ *
+ * @description
+ * EL1h with every exception masked.
+ */
+#define SPSR_EL1H_ALL_MASKED (SPSR_DAIF_ALL | SPSR_M_EL1H)
+
+/** @} */
+
+/**
+ * @macroname MPIDR_AFF0_MASK
+ *
+ * @description
+ * The affinity level 0 of MPIDR_EL1, the number of the core in its
+ * cluster: 0 for the boot core.
+ */
+#define MPIDR_AFF0_MASK 0xFFU
+
+/**
+ * @macroname CURRENTEL_EL_SHIFT
+ *
+ * @description
+ * The place of the exception level in CurrentEL: bits 3 to 2.
+ */
+#define CURRENTEL_EL_SHIFT 2
+
+/**
+ * @macroname CURRENTEL_EL2
+ *
+ * @description
+ * The value of CurrentEL at exception level 2.
+ */
+#define CURRENTEL_EL2 (2 << CURRENTEL_EL_SHIFT)
+
+/**
+ * @macroname HCR_EL2_RW
+ *
+ * @description
+ * The bit of HCR_EL2 that makes EL1 run in AArch64.
+ */
+#define HCR_EL2_RW 0x80000000U
+
+/**
+ * @macroname CNTHCTL_EL2_EL1_TIMER
+ *
+ * @description
+ * The bits EL1PCTEN and EL1PCEN of CNTHCTL_EL2: EL1 may read the physical
+ * counter and use the physical timer.
+ */
+#define CNTHCTL_EL2_EL1_TIMER 3U
+
+/**
+ * @macroname CPACR_EL1_FPEN_ALL
+ *
+ * @description
+ * The field FPEN of CPACR_EL1 set to 0b11: floating point and SIMD
+ * instructions are not trapped at EL0 and EL1.
+ */
+#define CPACR_EL1_FPEN_ALL 0x300000U
+
+#ifndef __ASSEMBLER__
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -113,5 +266,7 @@ static inline void isb(void)
  * DAIF.I: IRQs are masked.
  */
 #define DAIF_I (1U << 7)
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* JET_ARM64_SYSREG_H */

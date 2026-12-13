@@ -47,6 +47,11 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of vrtc.c are
  * declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the header is read by entry.S
+ * and isr.S too: the macros that they use, some shared with the C code
+ * (IDT_ENTRIES, ISR_STUB_SIZE, GDT_CODE64, AP_TRAMPOLINE), are at its top,
+ * and the rest is left out for assembly (__ASSEMBLER__).
  */
 
 /*
@@ -57,6 +62,168 @@
 
 #ifndef HV_ARCH_INTERNAL_H
 #define HV_ARCH_INTERNAL_H
+
+/* Shared with the kernel. */
+#include <cpu/regs.h>
+
+/**
+ * @macroname IDT_ENTRIES
+ *
+ * @description
+ * The number of the vectors (gates of the IDT).
+ */
+#define IDT_ENTRIES         256U
+
+/**
+ * @macroname ISR_STUB_SIZE
+ *
+ * @description
+ * The size of the entry stub of a vector in isr.S, in bytes.
+ */
+#define ISR_STUB_SIZE       16U
+
+/**
+ * @macroname GDT_CODE64
+ *
+ * @description
+ * The selector of the 64-bit code segment of the host.
+ */
+#define GDT_CODE64          0x08U
+
+/**
+ * @macroname GDT_DATA
+ *
+ * @description
+ * The selector of the data segment of the hypervisor (entry.S).
+ */
+#define GDT_DATA            0x10U
+
+/**
+ * @macroname GDT_CODE32
+ *
+ * @description
+ * The selector of the 32-bit code segment, with which the other CPUs go
+ * from real mode to protected mode (entry.S).
+ */
+#define GDT_CODE32          0x18U
+
+/**
+ * @macroname HV_GDT_DESC_CODE32
+ *
+ * @description
+ * The descriptor of @p{GDT_CODE32}: a 32-bit code segment of 4 GiB, DPL 0.
+ */
+#define HV_GDT_DESC_CODE32  0x00CF9A000000FFFF
+
+/**
+ * @macroname HV_GDT_ALIGN
+ *
+ * @description
+ * The alignment of the GDT of entry.S and of the operands of lgdt that
+ * point to it, in bytes: 16.
+ */
+#define HV_GDT_ALIGN        16
+
+/**
+ * @macroname HV_STACK_ALIGN
+ *
+ * @description
+ * The alignment of the stacks of entry.S, in bytes: 16, as the ABI
+ * requires.
+ */
+#define HV_STACK_ALIGN      16
+
+/**
+ * @macroname HV_WORD_ALIGN
+ *
+ * @description
+ * The alignment of the 64-bit words of entry.S that smp.c writes
+ * (hv_ap_stack_top), in bytes: 8.
+ */
+#define HV_WORD_ALIGN       8
+
+/**
+ * @macroname HV_BOOT_STACK_SIZE
+ *
+ * @description
+ * The size of the stack on which the boot CPU starts (entry.S), in bytes:
+ * 16 KiB.
+ */
+#define HV_BOOT_STACK_SIZE  0x4000
+
+/**
+ * @macroname HV_AP_STACK_SIZE
+ *
+ * @description
+ * The size of the stack in the trampoline of the other CPUs, for its call
+ * of enter_long_mode (entry.S), in bytes: 64.
+ */
+#define HV_AP_STACK_SIZE    64
+
+/**
+ * @macroname AP_TRAMPOLINE
+ *
+ * @description
+ * The physical address the trampoline of the other CPUs is copied to.
+ */
+#define AP_TRAMPOLINE       0x8000UL
+
+/**
+ * @macroname HV_AP_ADDR
+ *
+ * @description
+ * The address of a label of the trampoline of the other CPUs in its copy
+ * at @p{AP_TRAMPOLINE} (entry.S).
+ *
+ * @params_macro
+ * @row{label, @d{The label, in hv_ap_trampoline.}}
+ * @endtable
+ */
+#define HV_AP_ADDR(label)   (AP_TRAMPOLINE + ((label) - hv_ap_trampoline))
+
+/**
+ * @name The boot page tables of the hypervisor
+ * The four page directories of entry.S, which map the first 4 GiB with
+ * large pages, uncached from 3 GiB on (the local APIC and other MMIO).
+ * @{
+ */
+
+/**
+ * @macroname HV_BOOT_PD_TABLES
+ *
+ * @description
+ * The number of page directories, one for each GiB: 4.
+ */
+#define HV_BOOT_PD_TABLES   4
+
+/**
+ * @macroname HV_BOOT_PD_ENTRIES
+ *
+ * @description
+ * The number of entries of all page directories.
+ */
+#define HV_BOOT_PD_ENTRIES  (HV_BOOT_PD_TABLES * BOOT_PT_ENTRIES)
+
+/**
+ * @macroname HV_UNCACHED_FROM
+ *
+ * @description
+ * The address from which the boot page tables map memory uncached: 3 GiB.
+ */
+#define HV_UNCACHED_FROM    0xC0000000U
+
+/** @} */
+
+/**
+ * @macroname HV_ISR_WORDS_SIZE
+ *
+ * @description
+ * The size of the two words that a stub of isr.S pushes, the vector and
+ * the error code, in bytes: 16.
+ */
+#define HV_ISR_WORDS_SIZE   16
+
+#ifndef __ASSEMBLER__
 
 #include <hv/hv.h>
 /* Shared with the kernel. */
@@ -180,30 +347,6 @@
  * The sizes and values of the interrupt descriptor table and its vectors.
  * @{
  */
-
-/**
- * @macroname IDT_ENTRIES
- *
- * @description
- * The number of the vectors (gates of the IDT).
- */
-#define IDT_ENTRIES         256U
-
-/**
- * @macroname ISR_STUB_SIZE
- *
- * @description
- * The size of the entry stub of a vector in isr.S, in bytes.
- */
-#define ISR_STUB_SIZE       16U
-
-/**
- * @macroname GDT_CODE64
- *
- * @description
- * The selector of the 64-bit code segment of the host.
- */
-#define GDT_CODE64          0x08U
 
 /**
  * @macroname IDT_INTERRUPT_GATE
@@ -907,14 +1050,6 @@ typedef struct {
  */
 
 /**
- * @macroname AP_TRAMPOLINE
- *
- * @description
- * The physical address the trampoline of the other CPUs is copied to.
- */
-#define AP_TRAMPOLINE       0x8000UL
-
-/**
  * @macroname AP_SIPI_VECTOR
  *
  * @description
@@ -1363,5 +1498,7 @@ uint8_t vrtc_read(const vrtc_t *rtc, uint16_t port);
 void vuart_access(uint16_t host_base, uint16_t offset, uint32_t size,
                   bool is_in, uint32_t *value);
 /** @endprototypes */
+
+#endif // !__ASSEMBLER__
 
 #endif // HV_ARCH_INTERNAL_H

@@ -34,12 +34,85 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-13: the constants of cswitch.S are
+ * macros here (JA_CONTEXT_SIZE, the flags register of a process, the size of
+ * a return address), which cswitch.S includes; the C declarations are left
+ * out for assembly (__ASSEMBLER__).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 #ifndef POK_X86_64_THREAD_H
 #define POK_X86_64_THREAD_H
+
+#include <cpu/regs.h>
+
+/**
+ * @macroname JA_CONTEXT_SIZE
+ *
+ * @description
+ * The size of the context of a kernel thread (jet_context_t) in bytes: 64
+ * on x86_64, its 8 registers of 8 bytes, and 112 on arm64
+ * (kernel/csps/arm64/thread.h). ja_context_restart_and_save() (cswitch.S)
+ * stores the address of a context of this size below a new stack.
+ */
+#define JA_CONTEXT_SIZE 64
+
+/**
+ * @macroname JA_RETURN_ADDRESS_SIZE
+ *
+ * @description
+ * The size of a return address on the stack in bytes, 8: a function is
+ * entered with the stack pointer 8 bytes below a multiple of 16, as if
+ * called (System V ABI), which ja_x86_64_user_jump() (cswitch.S) gives to
+ * the entry of a process.
+ */
+#define JA_RETURN_ADDRESS_SIZE 8
+
+/**
+ * @name The flags register of a process
+ * The bits of RFLAGS that a process has when it enters user space
+ * (ja_x86_64_user_jump(), cswitch.S).
+ * @{
+ */
+
+/**
+ * @macroname JA_RFLAGS_FIXED
+ *
+ * @description
+ * Bit 1 of RFLAGS, which is always set.
+ */
+#define JA_RFLAGS_FIXED X86_U(0x00000002)
+
+/**
+ * @macroname JA_RFLAGS_IF
+ *
+ * @description
+ * The interrupt flag of RFLAGS: interrupts are enabled.
+ */
+#define JA_RFLAGS_IF X86_U(0x00000200)
+
+/**
+ * @macroname JA_RFLAGS_IOPL3
+ *
+ * @description
+ * The I/O privilege level 3 in RFLAGS: as on 32-bit x86, partitions may
+ * use I/O ports.
+ */
+#define JA_RFLAGS_IOPL3 X86_U(0x00003000)
+
+/**
+ * @macroname JA_USER_RFLAGS
+ *
+ * @description
+ * The flags register of a process when it enters user space: bit 1,
+ * interrupts enabled and I/O privilege level 3.
+ */
+#define JA_USER_RFLAGS (JA_RFLAGS_FIXED | JA_RFLAGS_IF | JA_RFLAGS_IOPL3)
+
+/** @} */
+
+#ifndef __ASSEMBLER__
 
 #include <types.h>
 #include <asp/cswitch.h>
@@ -77,5 +150,7 @@ struct jet_context
 /** @prototypes */
 void ja_kernel_thread(void);
 /** @endprototypes */
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* !POK_X86_64_THREAD_H */

@@ -32,6 +32,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-13: the descriptors of ja_gdt and
+ * its alignment are macros here (entry.S).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -86,6 +88,41 @@
 #define GDT_TSS         0x28
 
 /** @} */
+
+/**
+ * @name Segment descriptors
+ * The descriptors of the user segments of ja_gdt (entry.S): flat segments
+ * of 4 GiB; those of the kernel are GDT_DESC_CODE64 and GDT_DESC_DATA
+ * (<cpu/regs.h>).
+ * @{
+ */
+
+/**
+ * @macroname JA_GDT_DESC_USER_DATA
+ *
+ * @description
+ * The descriptor of @p{GDT_USER_DATA}: writable data, DPL 3.
+ */
+#define JA_GDT_DESC_USER_DATA   0x00CFF2000000FFFF
+
+/**
+ * @macroname JA_GDT_DESC_USER_CODE
+ *
+ * @description
+ * The descriptor of @p{GDT_USER_CODE}: 64-bit code, DPL 3.
+ */
+#define JA_GDT_DESC_USER_CODE   0x00AFFA000000FFFF
+
+/** @} */
+
+/**
+ * @macroname JA_GDT_ALIGN
+ *
+ * @description
+ * The alignment of ja_gdt and of the operand of lgdt that points to it,
+ * in bytes: 16.
+ */
+#define JA_GDT_ALIGN 16
 
 
 #ifndef __ASSEMBLER__

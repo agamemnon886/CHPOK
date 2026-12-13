@@ -48,10 +48,90 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the kinds of unexpected
+ * exceptions and the layout of the vector table are macros here, which
+ * vectors.S includes; the C declarations are left out for assembly
+ * (__ASSEMBLER__).
  */
 
 #ifndef POK_ARM64_INTERRUPT_H
 #define POK_ARM64_INTERRUPT_H
+
+/**
+ * @name Kinds of unexpected exceptions
+ * The second argument of ja_exception_unexpected(), which vectors.S passes:
+ * the index of the name of the kind in its table of names.
+ * @{
+ */
+
+/**
+ * @macroname JA_KIND_EL1_SP0
+ *
+ * @description
+ * An exception in the kernel with SP_EL0, which the kernel never uses: 0.
+ */
+#define JA_KIND_EL1_SP0 0
+
+/**
+ * @macroname JA_KIND_EL1_FIQ
+ *
+ * @description
+ * An FIQ in the kernel: 1.
+ */
+#define JA_KIND_EL1_FIQ 1
+
+/**
+ * @macroname JA_KIND_EL1_SERR
+ *
+ * @description
+ * An SError in the kernel: 2.
+ */
+#define JA_KIND_EL1_SERR 2
+
+/**
+ * @macroname JA_KIND_EL0_FIQ
+ *
+ * @description
+ * An FIQ in user space: 3.
+ */
+#define JA_KIND_EL0_FIQ 3
+
+/**
+ * @macroname JA_KIND_EL0_SERR
+ *
+ * @description
+ * An SError in user space: 4.
+ */
+#define JA_KIND_EL0_SERR 4
+
+/**
+ * @macroname JA_KIND_EL0_A32
+ *
+ * @description
+ * An exception from user space in AArch32, which isn't supported: 5.
+ */
+#define JA_KIND_EL0_A32 5
+
+/** @} */
+
+/**
+ * @macroname JA_VECTORS_ALIGN
+ *
+ * @description
+ * The alignment of the vector table (VBAR_EL1), in bytes: 2 KiB.
+ */
+#define JA_VECTORS_ALIGN 0x800
+
+/**
+ * @macroname JA_VECTOR_ENTRY_SIZE
+ *
+ * @description
+ * The size of an entry of the vector table, in bytes: 128.
+ */
+#define JA_VECTOR_ENTRY_SIZE 0x80
+
+#ifndef __ASSEMBLER__
 
 #include <config.h>
 #include <types.h>
@@ -272,5 +352,7 @@ pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t ec,
 void ja_gdb_hw_program(jet_space_id space_id);
 /** @endprototypes */
 #endif /* POK_NEEDS_GDB */
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* !POK_ARM64_INTERRUPT_H */

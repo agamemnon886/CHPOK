@@ -29,12 +29,34 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/include/arch/stack.h (the CPU support packages are in
  * kernel/csps); the comments name the new paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the size of the boot stack and
+ * the alignment of a stack, which entry.S uses (the header is read by
+ * assembly code; the type is left out there, __ASSEMBLER__).
  */
 
 /* Stack for the (kernel) thread. */
 
 #ifndef JET_ARM64_STACK_H
 #define JET_ARM64_STACK_H
+
+/*
+ * The size of the stack on which the kernel starts, in bytes: 16 KiB.
+ *
+ * Documented with its x86_64 definition:
+ * kernel/csps/x86_64/include/arch/stack.h.
+ */
+#define JA_BOOT_STACK_SIZE 0x4000
+
+/*
+ * The alignment of a stack, in bytes: 16.
+ *
+ * Documented with its x86_64 definition:
+ * kernel/csps/x86_64/include/arch/stack.h.
+ */
+#define JA_STACK_ALIGN 16
+
+#ifndef __ASSEMBLER__
 
 #include <stdint.h>
 
@@ -47,5 +69,7 @@
  * kernel/csps/x86_64/include/arch/stack.h.
  */
 typedef uintptr_t jet_stack_t;
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* JET_ARM64_STACK_H */

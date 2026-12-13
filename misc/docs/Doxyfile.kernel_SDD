@@ -41,6 +41,10 @@
 # description, the parameters and the high level requirements of the functions
 # (misc/docs/Doxyfile.kernel_SRD), and kernel_SDD.pdf, everything but the high
 # level requirements.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: __DOXYGEN__ is predefined, for
+# the assembly files (.S), whose routines have their headers before a
+# prototype (misc/docs/Doxyfile.common).
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -63,6 +67,7 @@ PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
+                         __DOXYGEN__ \
                          $(JETOS_FEATURES)
 
 # The HLRs that the LLRs are traced from are in docs/kernel_SRD.pdf.

@@ -45,6 +45,11 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the header is read by entry.S
+ * and vectors.S too: the macros that they use, some shared with the C code
+ * (HV_HOST_UART0, HV_EXIT_*), are at its top, and the rest is left out for
+ * assembly (__ASSEMBLER__).
  */
 
 /*
@@ -56,6 +61,175 @@
 
 #ifndef HV_ARCH_INTERNAL_H
 #define HV_ARCH_INTERNAL_H
+
+#include <arch/config.h>
+
+/**
+ * @macroname HV_HOST_UART0
+ *
+ * @description
+ * The address of the first PL011 of the host (COM1), a device of QEMU 'virt'.
+ */
+#define HV_HOST_UART0       0x09000000UL
+
+/**
+ * @macroname HV_EXIT_SYNC
+ *
+ * @description
+ * The guest was interrupted by a synchronous exception (the reason
+ * hv_guest_enter() returned).
+ */
+#define HV_EXIT_SYNC        0x0U
+
+/**
+ * @macroname HV_EXIT_IRQ
+ *
+ * @description
+ * The guest was interrupted by a physical IRQ.
+ */
+#define HV_EXIT_IRQ         1U
+
+/**
+ * @macroname HV_EXIT_FIQ
+ *
+ * @description
+ * The guest was interrupted by a physical FIQ.
+ */
+#define HV_EXIT_FIQ         2U
+
+/**
+ * @macroname HV_EXIT_SERROR
+ *
+ * @description
+ * The guest was interrupted by an SError.
+ */
+#define HV_EXIT_SERROR      3U
+
+/**
+ * @macroname HV_EXIT_AARCH32
+ *
+ * @description
+ * The guest took an exception from AArch32.
+ */
+#define HV_EXIT_AARCH32     4U
+
+/**
+ * @name Kinds of faults of the hypervisor
+ * The argument of hv_el2_exception(), which vectors.S passes for an
+ * exception taken at EL2: its low 2 bits.
+ * @{
+ */
+
+/**
+ * @macroname HV_EL2_SYNC
+ *
+ * @description
+ * A synchronous exception: 0.
+ */
+#define HV_EL2_SYNC         0x0U
+
+/**
+ * @macroname HV_EL2_IRQ
+ *
+ * @description
+ * An IRQ: 1.
+ */
+#define HV_EL2_IRQ          1U
+
+/**
+ * @macroname HV_EL2_FIQ
+ *
+ * @description
+ * An FIQ: 2.
+ */
+#define HV_EL2_FIQ          2U
+
+/**
+ * @macroname HV_EL2_SERROR
+ *
+ * @description
+ * An SError: 3.
+ */
+#define HV_EL2_SERROR       3U
+
+/** @} */
+
+/**
+ * @macroname HV_CPU_STACK_SIZE
+ *
+ * @description
+ * The size of the stack of each CPU in hv_cpu_stacks (entry.S), in bytes:
+ * 16 KiB.
+ */
+#define HV_CPU_STACK_SIZE   16384U
+
+/**
+ * @macroname HV_STACK_ALIGN
+ *
+ * @description
+ * The alignment of the stacks, in bytes: 16, as the ABI requires.
+ */
+#define HV_STACK_ALIGN      16U
+
+/**
+ * @macroname HV_WORD_SIZE
+ *
+ * @description
+ * The size of a 64-bit word, the step with which entry.S clears the BSS,
+ * in bytes: 8.
+ */
+#define HV_WORD_SIZE        8U
+
+/**
+ * @macroname HV_INSN_SIZE
+ *
+ * @description
+ * The size of an A64 instruction, to which code is aligned, in bytes: 4.
+ */
+#define HV_INSN_SIZE        4U
+
+/**
+ * @name The places in hv_mmu_regs_t
+ * The offsets in bytes of the pairs of members that hv_mmu_enable()
+ * (entry.S) loads with one ldp each.
+ * @{
+ */
+
+/**
+ * @macroname HV_MMU_MAIR
+ *
+ * @description
+ * The place of mair, followed by tcr: 0.
+ */
+#define HV_MMU_MAIR         0x0U
+
+/**
+ * @macroname HV_MMU_TTBR0
+ *
+ * @description
+ * The place of ttbr0, followed by sctlr: 16.
+ */
+#define HV_MMU_TTBR0        16U
+
+/** @} */
+
+/**
+ * @macroname HV_VECTORS_ALIGN
+ *
+ * @description
+ * The alignment of the vector table of EL2 (VBAR_EL2), in bytes: 2 KiB.
+ */
+#define HV_VECTORS_ALIGN    2048U
+
+/**
+ * @macroname HV_VECTOR_ENTRY_SIZE
+ *
+ * @description
+ * The size of an entry of the vector table, in bytes: 128.
+ */
+#define HV_VECTOR_ENTRY_SIZE 128U
+
+#ifndef __ASSEMBLER__
 
 #include <hv/hv.h>
 
@@ -70,14 +244,6 @@
 #include <dev/psci.h>
 /* The translation bits that the kernel uses too. */
 #include <cpu/mmu.h>
-
-/**
- * @macroname HV_HOST_UART0
- *
- * @description
- * The address of the first PL011 of the host (COM1), a device of QEMU 'virt'.
- */
-#define HV_HOST_UART0       0x09000000UL
 
 /**
  * @macroname HV_HOST_RTC
@@ -185,47 +351,6 @@
  * The guest's virtual timer interrupt (PPI 11).
  */
 #define HV_IRQ_VTIMER       27U
-
-/**
- * @macroname HV_EXIT_SYNC
- *
- * @description
- * The guest was interrupted by a synchronous exception (the reason
- * hv_guest_enter() returned).
- */
-#define HV_EXIT_SYNC        0U
-
-/**
- * @macroname HV_EXIT_IRQ
- *
- * @description
- * The guest was interrupted by a physical IRQ.
- */
-#define HV_EXIT_IRQ         1U
-
-/**
- * @macroname HV_EXIT_FIQ
- *
- * @description
- * The guest was interrupted by a physical FIQ.
- */
-#define HV_EXIT_FIQ         2U
-
-/**
- * @macroname HV_EXIT_SERROR
- *
- * @description
- * The guest was interrupted by an SError.
- */
-#define HV_EXIT_SERROR      3U
-
-/**
- * @macroname HV_EXIT_AARCH32
- *
- * @description
- * The guest took an exception from AArch32.
- */
-#define HV_EXIT_AARCH32     4U
 
 /**
  * @typename hv_fdt_info_t
@@ -1712,5 +1837,7 @@ uint64_t stage2_build(const hv_vm_t *vm, uint64_t gicv);
 // vcpu.c
 void hv_report_state(const hv_vcpu_t *vcpu);
 /** @endprototypes */
+
+#endif // !__ASSEMBLER__
 
 #endif // HV_ARCH_INTERNAL_H

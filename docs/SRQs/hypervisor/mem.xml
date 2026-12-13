@@ -165,7 +165,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_MMU_HV_MMU_INIT_01</para>
+      <para>HLRQ_MMU_HV_MMU_INIT_01
+        HLRQ_ENTRY_HV_SECONDARY_ENTRY_01
+        HLRQ_ENTRY_HV_MMU_ENABLE_01</para>
     </formalpara>
   </section>
 </chapter>

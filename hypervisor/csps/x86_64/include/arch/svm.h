@@ -44,6 +44,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: the places of the registers in
+ * hv_guest_regs_t are macros here, which svm_run.S includes; the C
+ * declarations are left out for assembly (__ASSEMBLER__).
  */
 
 /*
@@ -54,6 +58,138 @@
 
 #ifndef HV_SVM_H
 #define HV_SVM_H
+
+/**
+ * @macroname HV_GUEST_REG_SIZE
+ *
+ * @description
+ * The size of a register in hv_guest_regs_t and on the stack, in bytes: 8.
+ */
+#define HV_GUEST_REG_SIZE 8
+
+/**
+ * @name Places of the registers in hv_guest_regs_t on x86_64
+ * The offsets in bytes of its members, which svm_run.S loads and stores,
+ * one register after the other.
+ * @{
+ */
+
+/**
+ * @macroname HV_GUEST_RBX
+ *
+ * @description
+ * The place of RBX, the first register: 0.
+ */
+#define HV_GUEST_RBX 0
+
+/**
+ * @macroname HV_GUEST_RCX
+ *
+ * @description
+ * The place of RCX, the register after RBX (the first,
+ * @p{HV_GUEST_RBX}, is at 0).
+ */
+#define HV_GUEST_RCX HV_GUEST_REG_SIZE
+
+/**
+ * @macroname HV_GUEST_RDX
+ *
+ * @description
+ * The place of RDX, the register after RCX.
+ */
+#define HV_GUEST_RDX (HV_GUEST_RCX + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_RSI
+ *
+ * @description
+ * The place of RSI, the register after RDX.
+ */
+#define HV_GUEST_RSI (HV_GUEST_RDX + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_RDI
+ *
+ * @description
+ * The place of RDI, the register after RSI.
+ */
+#define HV_GUEST_RDI (HV_GUEST_RSI + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_RBP
+ *
+ * @description
+ * The place of RBP, the register after RDI.
+ */
+#define HV_GUEST_RBP (HV_GUEST_RDI + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R8
+ *
+ * @description
+ * The place of R8, the register after RBP.
+ */
+#define HV_GUEST_R8 (HV_GUEST_RBP + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R9
+ *
+ * @description
+ * The place of R9, the register after R8.
+ */
+#define HV_GUEST_R9 (HV_GUEST_R8 + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R10
+ *
+ * @description
+ * The place of R10, the register after R9.
+ */
+#define HV_GUEST_R10 (HV_GUEST_R9 + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R11
+ *
+ * @description
+ * The place of R11, the register after R10.
+ */
+#define HV_GUEST_R11 (HV_GUEST_R10 + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R12
+ *
+ * @description
+ * The place of R12, the register after R11.
+ */
+#define HV_GUEST_R12 (HV_GUEST_R11 + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R13
+ *
+ * @description
+ * The place of R13, the register after R12.
+ */
+#define HV_GUEST_R13 (HV_GUEST_R12 + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R14
+ *
+ * @description
+ * The place of R14, the register after R13.
+ */
+#define HV_GUEST_R14 (HV_GUEST_R13 + HV_GUEST_REG_SIZE)
+
+/**
+ * @macroname HV_GUEST_R15
+ *
+ * @description
+ * The place of R15, the register after R14.
+ */
+#define HV_GUEST_R15 (HV_GUEST_R14 + HV_GUEST_REG_SIZE)
+
+/** @} */
+
+#ifndef __ASSEMBLER__
 
 #include <stdint.h>
 
@@ -1057,5 +1193,7 @@ _Static_assert(offsetof(vmcb_t, save.g_pat) == 0x668U, "VMCB g_pat");
 /** @prototypes */
 void svm_vmrun(hv_guest_regs_t *regs, uint64_t vmcb_pa);
 /** @endprototypes */
+
+#endif /* !__ASSEMBLER__ */
 
 #endif // HV_SVM_H

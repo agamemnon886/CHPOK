@@ -50,10 +50,13 @@
 # The fields must be in their order (make docs-trace checks it). The
 # section of a function keeps its title and its signature, and the
 # section of a C file its description and the list of its functions. Only
-# the C files are read: the types and the macros, which are defined in
-# headers, are in the SDD. The headers of the few macros that a C file
-# defines (libm's k_tan.c) are left out whole (typename, macroname), as
-# the SRD has no group for them.
+# the C files and the assembly files (.S) are read: the types and the
+# macros, which are defined in headers, are in the SDD. The headers of the
+# few macros that a C file defines (libm's k_tan.c) are left out whole
+# (typename, macroname), as the SRD has no group for them.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: the assembly files (.S) are
+# read too (their routines have headers).
 
 @INCLUDE               = misc/docs/Doxyfile.common
 
@@ -68,6 +71,6 @@ ALIASES += "traced_from{1;}=\latexonly\jetostrace \
     {\vskip-\parskip \vskip\baselineskip}{Traced From:}{\1}\endlatexonly"
 ALIASES += "traces_to{1;}=\latexonly\jetostrace{}{Traces To:}{\1} \
     \endlatexonly"
-FILE_PATTERNS          = *.c
+FILE_PATTERNS          = *.c *.S
 EXTRA_PACKAGES += "{xcolor}\renewcommand*{\jetosplainreqs} \
     {High Level Requirements:}"
