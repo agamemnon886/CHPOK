@@ -26,12 +26,14 @@
 # Builds the library that the kernel and the hypervisor share (common/)
 # for the kernel: common.lo, which misc/SConscript_base links into the
 # kernel with the kernel's own objects. The files are compiled as kernel
-# code: with the kernel's headers, its compiler flags and -Werror.
+# code: with the kernel's headers and its compiler flags.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: -Werror is no longer added here:
+# misc/SConscript gives it to all code.
 
 Import('env')
 
 common_env = env.Clone()
-common_env.Append(CFLAGS = ' -Werror')
 
 if 'CFLAGS_KERNEL' in common_env:
     common_env.Append(CFLAGS = ' ' + common_env['CFLAGS_KERNEL'])

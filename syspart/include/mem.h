@@ -29,6 +29,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: pok_phys_to_virt() converts the
+ * result of the syscall to uintptr_t before the pointer (-Werror: a cast to a
+ * pointer from an integer of another size); the comments of both functions
+ * say that the kernel returns the address as an int32_t.
  */
 
 #ifndef POK_SYSNET_MEM_H
@@ -51,6 +56,8 @@
 
 /*
  * Returns the physical address of an address of the partition (a syscall).
+ * The kernel returns the result of a syscall as an int32_t, so the address
+ * is right only below 2 GiB.
  */
 /*
  * MISRA C:2025 Rule 11.6 deviation: addresses are passed to and returned by
@@ -62,9 +69,14 @@ static inline uintptr_t pok_virt_to_phys(void * virt) {
 
 /*
  * Returns the address in the partition of a physical address (a syscall).
+ * The kernel returns the result of a syscall as an int32_t, so the address
+ * is right only below 2 GiB (as every address of the partitions is now).
+ * MISRA C:2025 Rule 11.6 deviation: the kernel returns the address as an
+ * integer.
  */
 static inline void* pok_phys_to_virt(uintptr_t phys) {
-   return (void *) pok_syscall1(POK_SYSCALL_MEM_PHYS_TO_VIRT, phys);
+   return (void *) (uintptr_t) pok_syscall1(POK_SYSCALL_MEM_PHYS_TO_VIRT,
+                                            phys);
 }
 
 #endif

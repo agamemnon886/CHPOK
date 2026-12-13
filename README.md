@@ -78,6 +78,8 @@ The kernel, `common/` and the hypervisor are compiled as C99
 (`-std=gnu99`); libpok, the system partitions and the partitions as C17
 (`-std=gnu17`, `CFLAGS_USER` in `misc/SConscript`), the base of
 POSIX.1-2024, which their C library follows (see "System requirements").
+All of them are compiled with `-Wall -Wextra -Werror`, so a warning stops
+the build.
 
 The resulting kernel image `examples/<name>/build/<board>/pok.elf` runs in QEMU:
 
@@ -578,6 +580,23 @@ libpok's C library (`tests/libc`). They are built like the examples and run in Q
     make BSP=arm64-qemu hv-test  # the hypervisor tests on arm64
 
 See `tests/README` for what each test covers and how to add one.
+
+`SANITIZE=1` builds the C code of the kernel, libpok, the partitions and
+the hypervisor with `-fsanitize=undefined
+-fsanitize-undefined-trap-on-error`, for testing only:
+
+    make SANITIZE=1 run               # the tests, with the checks
+    make BSP=arm64-qemu SANITIZE=1 run
+    make SANITIZE=1 hv-test
+
+Each operation whose behaviour C leaves undefined is then checked (signed
+overflow, shifts, indexes out of bounds, null and misaligned pointers,
+accesses beyond an object, ...). There is no run-time library to print
+a message: a failed check executes a trapping instruction (`ud2` on
+x86_64, `brk` on arm64), which the kernel reports as an invalid opcode or
+an exception at an address (`addr2line -e pok.elf <address>` gives the
+line). The code is about three times larger. Changing `SANITIZE` rebuilds
+every object, so build again without it afterwards (`make tests`).
 
 ## System requirements
 

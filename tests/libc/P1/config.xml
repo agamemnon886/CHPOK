@@ -15,10 +15,14 @@
     longer fits in 300K.
     500K of memory: with the checks of the locale, the image no longer fits
     in 400K on arm64.
+
+    Modified by Kirill Brazhnikov, 2026-12-13: 1M of memory: built with
+    SANITIZE=1 (make SANITIZE=1 run), the image no longer fits in 500K on
+    arm64.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
-    <Memory Bytes="500K" Heap="64K" />
+    <Memory Bytes="1M" Heap="64K" />
     <Threads Count="3" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />

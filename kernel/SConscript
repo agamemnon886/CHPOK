@@ -20,12 +20,14 @@
 # kernel/csps (it was kernel/arch) and the board support package, kernel/bsps
 # (it was boards/); kernel/libc is split up.
 #
+# Modified by Kirill Brazhnikov, 2026-12-13: -Werror is no longer added here:
+# misc/SConscript gives it to all code.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('env')
 
 kernel_env = env.Clone()
-kernel_env.Append(CFLAGS = ' -Werror')
 
 if 'CFLAGS_KERNEL' in kernel_env:
     kernel_env.Append(CFLAGS = ' ' + kernel_env['CFLAGS_KERNEL'])

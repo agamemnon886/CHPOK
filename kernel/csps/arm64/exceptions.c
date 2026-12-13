@@ -81,6 +81,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-13: dump_registers() writes the
+ * number of a register with two digits (%02d): the printf() of the kernel
+ * has no flag -, so "%-2d" was written as it is and every value after it was
+ * taken from the wrong argument.
  */
 
 /**
@@ -134,7 +139,7 @@
  * @llr
  * - @llrid{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01}: For each even @p i from 0 to 28,
  *   @p dump_registers() shall call @p printf() once with a format made of
- *   @p{"x%-2d = 0x%016lx"} twice, with two spaces between them and @p{"\n"}
+ *   @p{"x%02d = 0x%016lx"} twice, with two spaces between them and @p{"\n"}
  *   after them, and @p i, @p{x[i]} of @p frame, @p i plus 1 and @p{x[i + 1]} of
  *   @p frame.
  *   @traced_from{HLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
@@ -156,8 +161,8 @@
  *       1. Call @p printf() with the arguments @p{"x30 = 0x%016lx\n"} and
  *          @p{(unsigned long)frame->x[30]}.
  *    2. Otherwise: @llrref{LLRQ_EXCEPTIONS_DUMP_REGISTERS_01}
- *       1. Call @p printf() with a format made of @p{"x%-2d = 0x%016lx"}, two
- *          spaces and @p{"x%-2d = 0x%016lx\n"}, and @p i,
+ *       1. Call @p printf() with a format made of @p{"x%02d = 0x%016lx"}, two
+ *          spaces and @p{"x%02d = 0x%016lx\n"}, and @p i,
  *          @p{(unsigned long)frame->x[i]}, @p{i + 1} and
  *          @p{(unsigned long)frame->x[i + 1]}.
  * 2. Call @p printf() with the arguments
@@ -174,7 +179,7 @@ static void dump_registers(const interrupt_frame* frame)
         if (i == 30) {
             (void) printf("x30 = 0x%016lx\n", (unsigned long)frame->x[30]);
         } else {
-            (void) printf("x%-2d = 0x%016lx  x%-2d = 0x%016lx\n",
+            (void) printf("x%02d = 0x%016lx  x%02d = 0x%016lx\n",
                 i, (unsigned long)frame->x[i],
                 i + 1, (unsigned long)frame->x[i + 1]);
         }

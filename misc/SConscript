@@ -49,6 +49,12 @@
 # libpok/arch/<arch>/include again, for the jump buffer of <setjmp.h>, which
 # each architecture defines (<arch/setjmp.h>).
 #
+# Modified by Kirill Brazhnikov, 2026-12-13: all C and assembly code is
+# compiled with -Werror (the kernel and common/ had it alone). The option
+# sanitize=1 compiles the C code with
+# the checks for undefined behaviour of -fsanitize=undefined, which trap
+# (there is no run-time library).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
@@ -83,7 +89,9 @@ except:
     vars.AddVariables(
         EnumVariable('bsp', 'bsp', default_board, allowed_values = boards),
         BoolVariable('jdeveloper', 'Enables developer mode', 0),
-        BoolVariable('cdeveloper', 'Enables component developer mode', 0)
+        BoolVariable('cdeveloper', 'Enables component developer mode', 0),
+        BoolVariable('sanitize',
+                     'Traps on undefined behaviour (-fsanitize=undefined)', 0)
     )
 
     env = Environment(variables = vars, ENV = os.environ)
@@ -205,7 +213,9 @@ if '--no-warn-rwx-segments' in os.popen(env['LINK'] + ' --help').read():
     env['LINKFLAGS_ELF'] = ' --no-warn-rwx-segments'
 
 Import('cflags')
-env['CFLAGS'] = ('-std=gnu99 -iwithprefix include -Wall -Wextra'
+# Warnings stop the build (-Werror), also those of the assembly files,
+# whose flags are copied from CFLAGS below.
+env['CFLAGS'] = ('-std=gnu99 -iwithprefix include -Wall -Wextra -Werror'
                  ' -Wuninitialized -ffreestanding -nostdlib -nostdinc -g -O0')
 env.Append(CFLAGS = cflags)
 
@@ -221,6 +231,16 @@ env.Append(CFLAGS = cflags_arch_dict[env['ARCH']])
 # The assembly files have no .note.GNU-stack section, without which ld
 # takes the stack to be executable (and warns about it).
 env['ASFLAGS'] = env['CFLAGS'] + ' -Wa,--noexecstack'
+
+# sanitize=1: the C code checks for undefined behaviour (signed overflow,
+# shifts, bounds, null and misaligned pointers, object sizes, ...). A failed
+# check executes a trapping instruction (ud2 on x86_64, brk on arm64), which
+# the kernel reports as an exception of the kernel or of the partition:
+# there is no run-time library to print a message. The code grows by about
+# three times; a build for testing only, not the one that is delivered.
+if env.get('sanitize', False):
+    env.Append(CFLAGS = ' -fsanitize=undefined'
+                        ' -fsanitize-undefined-trap-on-error')
 
 bsp_cpu_dict = {
     'x86_64-qemu':     '',

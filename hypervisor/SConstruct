@@ -33,6 +33,7 @@
 # Builds the hypervisor for one configuration:
 #
 #   scons config=../examples/hv-two-vms/config.xml [bsp=arm64-qemu]
+#         [sanitize=1]
 #
 # The output goes to build/<bsp>/ next to the configuration file: hv.elf,
 # the generated files and qemu.sh. The images named in the configuration
@@ -52,6 +53,11 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-06: builds csps/common/ too, the
 # code of the processor architectures that is the same on x86_64 and arm64.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: the code is compiled with
+# -Werror, and sanitize=1 compiles the C code with
+# the trapping checks of -fsanitize=undefined, as misc/SConscript does for
+# JetOS.
 
 import os
 import sys
@@ -97,20 +103,24 @@ except hvconfig.ConfigError as e:
     Exit(1)
 
 flags = ('-std=gnu99 -ffreestanding -nostdlib -nostdinc -iwithprefix include'
-         ' -Wall -Wextra -Wuninitialized -g -O2 -fno-pie -fno-pic'
+         ' -Wall -Wextra -Werror -Wuninitialized -g -O2 -fno-pie -fno-pic'
          ' -fno-stack-protector -fno-asynchronous-unwind-tables'
          ' -fno-strict-aliasing -fno-tree-loop-distribute-patterns'
          + target['cflags'] +
          # Fixed low addresses (on x86_64: BIOS data, the AP trampoline)
          # are not null pointer offsets.
          ' --param=min-pagesize=0')
+# sanitize=1: see misc/SConscript.
+cflags = flags
+if ARGUMENTS.get('sanitize', '0') != '0':
+    cflags += ' -fsanitize=undefined -fsanitize-undefined-trap-on-error'
 lds = File(os.path.join(bsp_dir, 'hv.lds'))
 
 env = Environment(ENV=os.environ,
                   CC=prefix + 'gcc',
                   AS=prefix + 'gcc',
                   LINK=prefix + 'ld',
-                  CFLAGS=flags,
+                  CFLAGS=cflags,
                   ASFLAGS=flags + ' -c',
                   CPPPATH=[Dir(os.path.join('core', 'include')),
                            Dir(os.path.join(csp_dir, 'include')),

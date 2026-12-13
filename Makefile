@@ -73,6 +73,9 @@
 #                        # the environment for a prefixed cross-compiler)
 #   VERBOSE=0            # make run: show only the result of each test, not
 #                        # the output of the running test (VERBOSE=1, default)
+#   SANITIZE=1           # the C code traps on undefined behaviour
+#                        # (-fsanitize=undefined, for testing only; the
+#                        # objects are rebuilt when it changes)
 #   HV=<name>            # hypervisor configuration
 #                        # examples/<name>/config.xml (default
 #                        # hv-two-vms); HV_CONFIG=<file> gives any other one
@@ -163,6 +166,10 @@
 # LIBPOK_FEATURES no longer lists POK_NEEDS_LIBMATH,
 # POK_CONFIG_NEEDS_FUNC_STRNCASECMP and POK_CONFIG_NEEDS_FUNC_UDIVDI3, which
 # libpok no longer has.
+#
+# Modified by Kirill Brazhnikov, 2026-12-13: all code is built with -Werror;
+# SANITIZE=1 builds the C code with the trapping checks of
+# -fsanitize=undefined.
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -186,7 +193,10 @@ TESTS := $(sort $(notdir $(patsubst %/,%,$(dir $(wildcard $(TESTS_DIR)/*/SConstr
 
 SCONS := scons
 BSP ?= x86_64-qemu
-SCONS_ARGS := bsp=$(BSP)
+# SANITIZE=1: the C code traps on undefined behaviour (misc/SConscript,
+# hypervisor/SConstruct).
+SANITIZE ?= 0
+SCONS_ARGS := bsp=$(BSP) sanitize=$(SANITIZE)
 
 # Examples built by `make all` for the selected board.
 ifeq ($(BSP),arm64-qemu)
@@ -271,6 +281,7 @@ help:
 	@echo "  BSP=<board>          Target board: x86_64-qemu (default) or arm64-qemu"
 	@echo "  NATIVE=1             Run scons on the host instead of in Docker"
 	@echo "  VERBOSE=0            make run: show only the test results"
+	@echo "  SANITIZE=1           C code traps on undefined behaviour"
 	@echo "  HV=<name>            Hypervisor config (default hv-two-vms)"
 	@echo ""
 	@echo "Examples:"
@@ -376,12 +387,12 @@ HV_BUILD = set -e; cd "$(POK_PATH)"; projects=; \
 	done; \
 	for p in $$(printf "%s\n" $$projects | sort -u); do \
 		echo "== building $$p"; \
-		(cd "$$p" && $(SCONS) bsp=$(BSP)); \
+		(cd "$$p" && $(SCONS) $(SCONS_ARGS)); \
 	done; \
 	cd hypervisor; \
 	for c in $(1); do \
 		echo "== building the hypervisor for $$c"; \
-		$(SCONS) config="$$c" bsp=$(BSP); \
+		$(SCONS) config="$$c" $(SCONS_ARGS); \
 	done
 
 ifdef NATIVE

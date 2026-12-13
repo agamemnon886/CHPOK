@@ -63,6 +63,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-13: the image is taken from the
+ * archive as an element of the array __archive2_begin (it was an offset from
+ * the address of a single char, which is undefined behaviour).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -118,7 +121,8 @@
  *
  * @globals
  * @table
- * @row{__archive2_begin, char, The start of the archive of images (linker)}
+ * @row{__archive2_begin, const char[], The start of the archive of images
+ *   (linker)}
  * @row{pok_elf_sizes, size_t[], The size of each image (generated)}
  * @endtable
  *
@@ -246,7 +250,7 @@
  *       @p elf_id, @p elf_size and @p space_layout.size.
  *    2. Call @p pok_raise_error() with the arguments
  *       @p{POK_ERROR_ID_CONFIG_ERROR}, @p{FALSE} and @p NULL.
- * 6. Set @p elf_start to @p{&__archive2_begin + elf_offset}.
+ * 6. Set @p elf_start to @p{&__archive2_begin[elf_offset]}.
  *    @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_01}
  * 7. Set @p elf_header to @p{(const Elf_Ehdr*)elf_start}.
  *    @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_03}
@@ -362,7 +366,7 @@ void jet_loader_elf_load   (uint8_t elf_id,
          pok_raise_error(POK_ERROR_ID_CONFIG_ERROR, FALSE, NULL);
     }
 
-    const char* elf_start = &__archive2_begin + elf_offset;
+    const char* elf_start = &__archive2_begin[elf_offset];
 
     const Elf_Ehdr*  elf_header;
     const Elf_Phdr*  elf_phdr;

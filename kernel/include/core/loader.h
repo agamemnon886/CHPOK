@@ -34,6 +34,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-13: __archive2_begin is declared as
+ * an array of unknown size: the images are read beyond its first byte.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -68,9 +70,10 @@ void jet_loader_elf_load   (uint8_t elf_id,
 extern size_t pok_elf_sizes[];
 /*
  * The start of the partition ELF images embedded in the kernel image, one
- * after the other (a symbol of the linker script).
+ * after the other (a symbol of the linker script). An array of unknown size,
+ * so that the images can be read beyond its first byte.
  */
-extern char __archive2_begin;
+extern const char __archive2_begin[];
 
 #endif /* JET_LOADER_H */
 
