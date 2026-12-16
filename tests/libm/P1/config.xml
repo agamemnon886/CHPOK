@@ -5,11 +5,15 @@
     libm test, partition P1: libpok's mathematical library, called from the
     main process. 1M of memory, as the partitions of the libc test, for the
     build with SANITIZE=1.
+
+    Modified by Kirill Brazhnikov, 2026-12-16: three threads, for the
+    processes ENV_A and ENV_B, which check the floating-point environment
+    of each process.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
     <Memory Bytes="1M" />
-    <Threads Count="1" />
+    <Threads Count="3" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />

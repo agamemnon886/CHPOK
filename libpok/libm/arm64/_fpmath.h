@@ -28,14 +28,18 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: ported from FreeBSD
  * lib/libc/aarch64/_fpmath.h (main, 2813ca7d2514) to libpok's mathematical
  * library (libpok/libm/arm64): the union is a typedef without a tag
- * (ieee_l2bits_t), documented with its x86_64 definition, and the bit
- * fields of 64 bits are uint64_t; LDBL_IMPLICIT_NBIT, LDBL_MANH_SIZE,
- * LDBL_MANL_SIZE and LDBL_TO_ARRAY32, which no file uses yet, are left out.
+ * (ieee_l2bits_t), documented with its x86_64 definition, and the bit fields of
+ * 64 bits are uint64_t; LDBL_IMPLICIT_NBIT, LDBL_MANH_SIZE, LDBL_MANL_SIZE and
+ * LDBL_TO_ARRAY32, which no file uses yet, are left out.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: the macros of fenv.c: the masks
+ * and shifts of FPCR and FPSR, from FreeBSD lib/msun/aarch64/fenv.h, and its
+ * instructions, written anew.
  */
 
 /*
  * The fields of a long double on arm64, the IEEE 754 binary128 format, for
- * libpok/libm/fpmath.h.
+ * libpok/libm/fpmath.h, and the macros of libpok/libm/arm64/fenv.c.
  */
 #ifndef _LIBM_ARM64_FPMATH_H_
 #define _LIBM_ARM64_FPMATH_H_
@@ -86,5 +90,99 @@ typedef union {
  * Documented with its x86_64 definition: libpok/libm/x86_64/_fpmath.h.
  */
 #define	mask_nbit_l(u)	((void)0)
+
+
+#include <arch/fenv.h>
+
+/*
+ * The bits of the rounding direction: the field RMode of FPCR shifted down to
+ * bit 0.
+ *
+ * Documented with its x86_64 definition: libpok/libm/x86_64/_fpmath.h.
+ */
+#define	_ROUND_MASK	(FE_TONEAREST | FE_DOWNWARD | \
+			 FE_UPWARD | FE_TOWARDZERO)
+
+/**
+ * @macroname _ROUND_SHIFT
+ *
+ * @description
+ * The place of the field RMode, the rounding direction, in FPCR: bit 22.
+ */
+#define	_ROUND_SHIFT	22
+
+/**
+ * @macroname _FPUSW_SHIFT
+ *
+ * @description
+ * The shift that moves the exception flags of FPSR (bits 0 to 4) to the bits
+ * that enable their traps in FPCR (bits 8 to 12): 8.
+ */
+#define	_FPUSW_SHIFT	8
+
+/**
+ * @macroname _ENABLE_MASK
+ *
+ * @description
+ * The bits of FPCR that enable the traps of the exceptions: @p{FE_ALL_EXCEPT}
+ * shifted by @p{_FPUSW_SHIFT}.
+ */
+#define	_ENABLE_MASK	(FE_ALL_EXCEPT << _FPUSW_SHIFT)
+
+/**
+ * @macroname _FENV_FPCR_SHIFT
+ *
+ * @description
+ * The place of FPCR in a fenv_t: its upper 32 bits.
+ */
+#define	_FENV_FPCR_SHIFT	32
+
+/**
+ * @macroname __mrs_fpcr
+ *
+ * @description
+ * Reads FPCR, the floating-point control register, into @p r (mrs).
+ *
+ * @params_macro
+ * @row{r, @d{The unsigned 64-bit object that receives or gives the register.}}
+ * @endtable
+ */
+#define	__mrs_fpcr(r)	__asm__ __volatile__("mrs %0, fpcr" : "=r" (r))
+
+/**
+ * @macroname __msr_fpcr
+ *
+ * @description
+ * Writes @p r to FPCR (msr).
+ *
+ * @params_macro
+ * @row{r, @d{The unsigned 64-bit object that receives or gives the register.}}
+ * @endtable
+ */
+#define	__msr_fpcr(r)	__asm__ __volatile__("msr fpcr, %0" : : "r" (r))
+
+/**
+ * @macroname __mrs_fpsr
+ *
+ * @description
+ * Reads FPSR, the floating-point status register, into @p r (mrs).
+ *
+ * @params_macro
+ * @row{r, @d{The unsigned 64-bit object that receives or gives the register.}}
+ * @endtable
+ */
+#define	__mrs_fpsr(r)	__asm__ __volatile__("mrs %0, fpsr" : "=r" (r))
+
+/**
+ * @macroname __msr_fpsr
+ *
+ * @description
+ * Writes @p r to FPSR (msr).
+ *
+ * @params_macro
+ * @row{r, @d{The unsigned 64-bit object that receives or gives the register.}}
+ * @endtable
+ */
+#define	__msr_fpsr(r)	__asm__ __volatile__("msr fpsr, %0" : : "r" (r))
 
 #endif /* !_LIBM_ARM64_FPMATH_H_ */

@@ -20,6 +20,9 @@
 # architecture (libpok/libm/x86_64 or libpok/libm/arm64) is on the include
 # path of the library, for its _fpmath.h, the fields of a long double.
 #
+# Modified by Kirill Brazhnikov, 2026-12-16: the C files of the directory of
+# the architecture (its fenv.c) are built too.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('libpok_env')
@@ -27,7 +30,8 @@ Import('libpok_env')
 libm_env = libpok_env.Clone()
 libm_env.Prepend(CPPPATH = [Dir(libm_env['ARCH']).srcnode().abspath])
 
-libm = libm_env.StaticObject(source = Glob('*.c'))
+libm = libm_env.StaticObject(source = Glob('*.c') +
+    Glob(libm_env['ARCH'] + '/*.c'))
 
 Return('libm')
 

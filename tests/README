@@ -116,16 +116,27 @@ libm    One partition. P1 checks libpok's mathematical library: the
         HUGE_VAL, HUGE_VALF, HUGE_VALL, INFINITY and NAN, the classes,
         FP_ILOGB0 and FP_ILOGBNAN and what ilogb() and ilogbf() return,
         math_errhandling, and every constant M_* and M_*l against its
-        exact value rounded to its type); the
-        classification macros fpclassify(), isfinite(), isinf(), isnan(),
-        isnormal() and signbit() for float, double and long double (zeros
-        of both signs, the smallest and largest subnormal numbers, normal
-        numbers up to the maximum, infinities, quiet NaNs of both signs,
-        signaling NaNs, a NaN with a payload; a number that belongs to
-        another class in a narrower or wider type checks that the macro
-        calls the function of its size, which the sizes of float, double
-        and long double, checked to differ, tell apart); and the comparison
-        macros, with NaNs and arguments of different types.
+        exact value rounded to its type); the classification macros
+        fpclassify(), isfinite(), isinf(), isnan(), isnormal() and
+        signbit() for float, double and long double (zeros of both signs,
+        the smallest and largest subnormal numbers, normal numbers up to
+        the maximum, infinities, quiet NaNs of both signs, signaling NaNs,
+        a NaN with a payload; a number that belongs to another class in a
+        narrower or wider type checks that the macro calls the function of
+        its size, which the sizes of float, double and long double,
+        checked to differ, tell apart); the comparison macros, with NaNs
+        and arguments of different types; and <fenv.h>: the flags that
+        operations set (in long double too), feclearexcept(),
+        fetestexcept(), fegetexceptflag(), fesetexceptflag() and
+        feraiseexcept() (with bits outside FE_ALL_EXCEPT, which change
+        nothing else), the four rounding directions in float, double and
+        long double and a value that is none, fegetenv(), fesetenv() and
+        FE_DFL_ENV, feholdexcept() and feupdateenv(), and that the
+        classification and comparison macros raise no exception for NaNs.
+        Two processes, ENV_A and ENV_B, run in NORMAL mode: each starts
+        with the default environment, whatever the main process left in
+        its own, and keeps its own while the other changes its; ENV_A
+        prints the DONE line.
         The checks named after an HLR (HLRQ_LIBM_...) or an SRQ verify it.
 
 mutex   One partition. Checks every mutex service and return code:

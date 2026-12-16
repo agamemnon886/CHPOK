@@ -23,6 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: checks of <fenv.h>, named
+ * after the HLRs of fenv.c of each architecture: the flags that operations
+ * set, clearing, testing, saving and raising them, the rounding directions
+ * in float, double and long double, the environment saved, restored, held
+ * and updated, the default environment, and that the classification and
+ * comparison macros raise no exception for NaNs; two processes, ENV_A and
+ * ENV_B, check that each process starts with the default environment and
+ * keeps its own.
  */
 
 /*
@@ -32,11 +41,16 @@
  * constants and macros of <math.h>, the classification macros for float,
  * double and long double (each through its own function: a float
  * subnormal is not a double subnormal, a long double maximum is not a
- * double infinity), and the comparison macros. The references are written
- * with GCC's built-in constants and hexadecimal constants, not with the
- * functions under test. The last line is "P1 DONE: <n> failure(s)" (see
+ * double infinity), the comparison macros, and the floating-point
+ * environment of <fenv.h>, which the processes ENV_A and ENV_B check per
+ * process in NORMAL mode (ENV_A prints the DONE line). The references are
+ * written with GCC's built-in constants and hexadecimal constants, not with
+ * the functions under test. The last line is "P1 DONE: <n> failure(s)" (see
  * tests/README). Checks named after a requirement (HLRQ_..., SRQ_...)
  * verify it.
+ *
+ * MISRA C:2025 Rule 21.12 deviation (this file): the test checks the
+ * functions of libpok's <fenv.h>, so it has to use them.
  *
  * MISRA C:2025 Dir 1.2 deviation (this file): the reference values are
  * GCC's built-in infinities and NaNs (__builtin_inff(), __builtin_nansf(),
@@ -48,14 +62,30 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <fenv.h>
 #include <arinc653/types.h>
 #include <arinc653/process.h>
+#include <arinc653/partition.h>
+#include <arinc653/time.h>
 
 /* The length of the name of a check. */
 #define NAME_SIZE 96
 
 /* The number of classification macros: fpclassify() ... signbit(). */
 #define N_MACROS 6
+
+/* The architecture in the identifiers of the requirements of fenv.c. */
+#if defined(__x86_64__)
+#define FENV_ARCH "X86_64"
+#else
+#define FENV_ARCH "ARM64"
+#endif
+
+/* A value that is no rounding direction on either architecture. */
+#define NOT_A_ROUNDING 0x1000
+
+/* The time that the process ENV_A waits for ENV_B: 10 ms, in nanoseconds. */
+#define ENV_WAIT 10000000
 
 /* A number of each type, the class it has and the sign it has. */
 typedef struct {
@@ -441,11 +471,320 @@ static void test_header(void)
     }
 }
 
+/*
+ * The operands and the result of the operations of several checks,
+ * volatile so that the compiler does them when the test runs, in its
+ * floating-point environment.
+ */
+static volatile double v_one = 1.0;
+static volatile long double l_one = 1.0L;
+static volatile double v_result;
+
+/* Names a check after the HLR of a function of fenv.c of this architecture. */
+static void check_fenv(const char *func, int32_t hlr, const char *what,
+                       pok_bool_t ok)
+{
+    char name[NAME_SIZE];
+
+    (void) snprintf(name, sizeof(name), "HLRQ_LIBM_FENV_%s_%s_%02d: %s",
+                    FENV_ARCH, func, (int) hlr, what);
+    check_true(name, ok);
+}
+
+/* Raises the divide-by-zero and the invalid exceptions by operations. */
+static void raise_by_operations(void)
+{
+    static volatile double v_zero = 0.0;
+
+    v_result = v_one / v_zero;
+    v_result = v_zero / v_zero;
+}
+
+/* The exception flags: what operations set, clearing, testing, saving. */
+static void test_fenv_flags(void)
+{
+    static volatile double v_max = DBL_MAX;
+    static volatile double v_min = DBL_MIN;
+    static volatile long double l_zero = 0.0L;
+    long double quotient;
+    fexcept_t flags;
+
+    (void) fesetenv(FE_DFL_ENV);
+    raise_by_operations();
+    check_true("SRQ_LIBM_FENV_005: 1 / 0 and 0 / 0 set FE_DIVBYZERO and "
+               "FE_INVALID",
+               fetestexcept(FE_ALL_EXCEPT) == (FE_DIVBYZERO | FE_INVALID));
+    check_fenv("FETESTEXCEPT", 1, "a subset",
+               fetestexcept(FE_DIVBYZERO | FE_OVERFLOW) == FE_DIVBYZERO);
+    check_fenv("FETESTEXCEPT", 1, "none set",
+               fetestexcept(FE_OVERFLOW | FE_UNDERFLOW) == 0);
+    check_fenv("FECLEAREXCEPT", 1, "one flag",
+               (feclearexcept(FE_DIVBYZERO) == 0) &&
+               (fetestexcept(FE_ALL_EXCEPT) == FE_INVALID));
+    raise_by_operations();
+    check_fenv("FECLEAREXCEPT", 1, "every flag",
+               (feclearexcept(FE_ALL_EXCEPT) == 0) &&
+               (fetestexcept(FE_ALL_EXCEPT) == 0));
+    v_result = v_max * v_max;
+    check_true("SRQ_LIBM_FENV_005: DBL_MAX * DBL_MAX sets FE_OVERFLOW and "
+               "FE_INEXACT",
+               fetestexcept(FE_ALL_EXCEPT) == (FE_OVERFLOW | FE_INEXACT));
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    v_result = v_min * v_min;
+    check_true("SRQ_LIBM_FENV_005: DBL_MIN * DBL_MIN sets FE_UNDERFLOW and "
+               "FE_INEXACT",
+               fetestexcept(FE_ALL_EXCEPT) == (FE_UNDERFLOW | FE_INEXACT));
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    quotient = l_one / l_zero;
+    v_result = (double) quotient;
+    check_true("SRQ_LIBM_FENV_005: a long double 1 / 0 sets FE_DIVBYZERO",
+               fetestexcept(FE_DIVBYZERO) == FE_DIVBYZERO);
+
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    raise_by_operations();
+    check_fenv("FEGETEXCEPTFLAG", 1, "the states of two flags",
+               fegetexceptflag(&flags, FE_DIVBYZERO | FE_OVERFLOW) == 0);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    check_fenv("FESETEXCEPTFLAG", 1, "the flags saved, and no other",
+               (fesetexceptflag(&flags, FE_DIVBYZERO | FE_OVERFLOW) == 0) &&
+               (fetestexcept(FE_ALL_EXCEPT) == FE_DIVBYZERO));
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    check_fenv("FESETEXCEPTFLAG", 1, "a flag clear in the saved states",
+               (feraiseexcept(FE_OVERFLOW) == 0) &&
+               (fesetexceptflag(&flags, FE_OVERFLOW) == 0) &&
+               (fetestexcept(FE_ALL_EXCEPT) == 0));
+
+    check_fenv("FERAISEEXCEPT", 1, "FE_OVERFLOW and FE_INEXACT",
+               (feraiseexcept(FE_OVERFLOW | FE_INEXACT) == 0) &&
+               (fetestexcept(FE_ALL_EXCEPT) == (FE_OVERFLOW | FE_INEXACT)));
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    check_fenv("FERAISEEXCEPT", 1, "every exception and other bits",
+               (feraiseexcept(-1) == 0) &&
+               (fetestexcept(-1) == FE_ALL_EXCEPT));
+    check_fenv("FECLEAREXCEPT", 1, "every exception and other bits",
+               (feclearexcept(-1) == 0) && (fetestexcept(-1) == 0) &&
+               (fegetround() == FE_TONEAREST));
+    /* No exception was unmasked: the operations don't trap. */
+    raise_by_operations();
+    check_fenv("FECLEAREXCEPT", 1, "the masks unchanged",
+               fetestexcept(FE_ALL_EXCEPT) == (FE_DIVBYZERO | FE_INVALID));
+    (void) feclearexcept(FE_ALL_EXCEPT);
+}
+
+/*
+ * Returns 1 if 1 / 3 rounds up in double, float and long double, 0 if it
+ * rounds down in each (in long double on arm64, down is also the nearest),
+ * and -1 otherwise.
+ */
+static int32_t third_rounds_up(void)
+{
+    static volatile double v_three = 3.0;
+    static volatile float f_one = 1.0f;
+    static volatile float f_three = 3.0f;
+    static volatile long double l_three = 3.0L;
+    const double d = v_one / v_three;
+    const float f = f_one / f_three;
+    const long double l = l_one / l_three;
+    int32_t up;
+
+    /* 1/3 is below the nearest double, float and long double. */
+    if ((d > 0x1.5555555555555p-2) && (f > 0x1.555554p-2f) &&
+        (l > 0x1.5555555555555554p-2L)) {
+        up = 1;
+    } else if ((d == 0x1.5555555555555p-2) && (f == 0x1.555554p-2f) &&
+               (l < 0x1.5555555555555556p-2L)) {
+        up = 0;
+    } else {
+        up = -1;
+    }
+    return up;
+}
+
+/* The rounding directions. */
+static void test_fenv_rounding(void)
+{
+    (void) fesetenv(FE_DFL_ENV);
+    check_fenv("FEGETROUND", 1, "FE_TONEAREST at first",
+               fegetround() == FE_TONEAREST);
+    check_fenv("FESETROUND", 1, "FE_UPWARD",
+               (fesetround(FE_UPWARD) == 0) && (fegetround() == FE_UPWARD) &&
+               (third_rounds_up() == 1));
+    check_fenv("FESETROUND", 1, "FE_DOWNWARD",
+               (fesetround(FE_DOWNWARD) == 0) &&
+               (fegetround() == FE_DOWNWARD) && (third_rounds_up() == 0));
+    check_fenv("FESETROUND", 1, "FE_TOWARDZERO",
+               (fesetround(FE_TOWARDZERO) == 0) &&
+               (fegetround() == FE_TOWARDZERO) && (third_rounds_up() == 0));
+    check_fenv("FESETROUND", 2, "no rounding direction",
+               (fesetround(NOT_A_ROUNDING) == -1) &&
+               (fesetround(-1) == -1) && (fegetround() == FE_TOWARDZERO));
+    check_fenv("FESETROUND", 1, "FE_TONEAREST",
+               (fesetround(FE_TONEAREST) == 0) &&
+               (fegetround() == FE_TONEAREST));
+}
+
+/* The environment: saving, restoring, holding and updating. */
+static void test_fenv_env(void)
+{
+    fenv_t env;
+    fenv_t held;
+
+    (void) fesetenv(FE_DFL_ENV);
+    (void) fesetround(FE_UPWARD);
+    (void) feraiseexcept(FE_INEXACT);
+    check_fenv("FEGETENV", 1, "the environment unchanged",
+               (fegetenv(&env) == 0) && (fegetround() == FE_UPWARD) &&
+               (fetestexcept(FE_ALL_EXCEPT) == FE_INEXACT));
+    (void) fesetround(FE_DOWNWARD);
+    (void) feraiseexcept(FE_OVERFLOW);
+    check_fenv("FESETENV", 1, "the saved rounding and flags",
+               (fesetenv(&env) == 0) && (fegetround() == FE_UPWARD) &&
+               (fetestexcept(FE_ALL_EXCEPT) == FE_INEXACT) &&
+               (third_rounds_up() == 1));
+    check_fenv("FESETENV", 2, "FE_DFL_ENV",
+               (fesetenv(FE_DFL_ENV) == 0) && (fegetround() == FE_TONEAREST) &&
+               (fetestexcept(FE_ALL_EXCEPT) == 0));
+
+    (void) fesetround(FE_UPWARD);
+    (void) feraiseexcept(FE_OVERFLOW);
+    check_fenv("FEHOLDEXCEPT", 1, "the flags cleared, the rounding kept",
+               (feholdexcept(&held) == 0) &&
+               (fetestexcept(FE_ALL_EXCEPT) == 0) &&
+               (fegetround() == FE_UPWARD));
+    /* Every exception is masked: the operations don't trap. */
+    raise_by_operations();
+    check_fenv("FEHOLDEXCEPT", 1, "the exceptions masked",
+               fetestexcept(FE_ALL_EXCEPT) == (FE_DIVBYZERO | FE_INVALID));
+    (void) feclearexcept(FE_INVALID);
+    (void) fesetround(FE_DOWNWARD);
+    check_fenv("FEUPDATEENV", 1, "the saved environment and the new flags",
+               (feupdateenv(&held) == 0) && (fegetround() == FE_UPWARD) &&
+               (fetestexcept(FE_ALL_EXCEPT) ==
+                (FE_OVERFLOW | FE_DIVBYZERO)));
+    (void) fesetenv(FE_DFL_ENV);
+}
+
+/*
+ * The classification and comparison macros raise no exception for NaNs,
+ * signaling ones included.
+ */
+static void test_fenv_quiet(void)
+{
+    const float snan = __builtin_nansf("");
+    const double nan = __builtin_nan("");
+
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    check_true("SRQ_LIBM_CLASS_004: isnan() of a signaling NaN, no exception",
+               (isnan(snan) == 1) && (fetestexcept(FE_ALL_EXCEPT) == 0));
+    check_true("SRQ_LIBM_CLASS_001: fpclassify() of a signaling NaN, no "
+               "exception",
+               (fpclassify(snan) == FP_NAN) &&
+               (fetestexcept(FE_ALL_EXCEPT) == 0));
+    check_true("SRQ_LIBM_CLASS_007: isless() with a NaN, no exception",
+               (isless(nan, v_one) == 0) &&
+               (fetestexcept(FE_ALL_EXCEPT) == 0));
+    check_true("SRQ_LIBM_CLASS_008: isunordered() with a NaN, no exception",
+               (isunordered(nan, v_one) == 1) &&
+               (fetestexcept(FE_ALL_EXCEPT) == 0));
+}
+
+/* Checks that the environment of a process starts as the default one. */
+static void check_default_start(const char *process)
+{
+    char name[NAME_SIZE];
+
+    (void) snprintf(name, sizeof(name), "SRQ_LIBM_FENV_012: %s starts with "
+                    "the default environment", process);
+    check_true(name, (fegetround() == FE_TONEAREST) &&
+                     (fetestexcept(FE_ALL_EXCEPT) == 0));
+}
+
+/*
+ * The process ENV_B: its environment starts as the default one, whatever
+ * ENV_A and the main process set in theirs; it then changes its own.
+ */
+static void env_b(void)
+{
+    check_default_start("ENV_B");
+    (void) fesetround(FE_DOWNWARD);
+    (void) feraiseexcept(FE_OVERFLOW);
+    STOP_SELF();
+}
+
+/*
+ * The process ENV_A: its environment starts as the default one; it sets
+ * its own, lets ENV_B run, and checks that its environment is still the one
+ * it set. It prints the DONE line.
+ */
+static void env_a(void)
+{
+    RETURN_CODE_TYPE ret;
+
+    check_default_start("ENV_A");
+    (void) fesetround(FE_UPWARD);
+    (void) feraiseexcept(FE_INEXACT);
+    TIMED_WAIT(ENV_WAIT, &ret);
+    check_int("TIMED_WAIT() in ENV_A", ret, NO_ERROR);
+    check_true("each process has its own floating-point environment",
+               (fegetround() == FE_UPWARD) &&
+               (fetestexcept(FE_ALL_EXCEPT) == FE_INEXACT));
+    (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
+    STOP_SELF();
+}
+
+/* Creates and starts a process of the test. */
+static RETURN_CODE_TYPE start_process(void (*entry)(void), const char *name,
+                                      PRIORITY_TYPE priority)
+{
+    RETURN_CODE_TYPE ret;
+    PROCESS_ID_TYPE pid = 0;
+    PROCESS_ATTRIBUTE_TYPE attrs = {
+        .PERIOD = INFINITE_TIME_VALUE,
+        .TIME_CAPACITY = INFINITE_TIME_VALUE,
+        .STACK_SIZE = 8192,
+        .BASE_PRIORITY = priority,
+        .DEADLINE = SOFT,
+        .ENTRY_POINT = entry,
+    };
+    size_t i = 0U;
+
+    while ((name[i] != '\0') && (i < (sizeof(attrs.NAME) - 1U))) {
+        attrs.NAME[i] = name[i];
+        i++;
+    }
+    attrs.NAME[i] = '\0';
+    CREATE_PROCESS(&attrs, &pid, &ret);
+    if (ret == NO_ERROR) {
+        START(pid, &ret);
+    }
+    return ret;
+}
+
 void main(void)
 {
+    RETURN_CODE_TYPE ret;
+
     test_header();
     test_classification();
     test_comparison();
+    test_fenv_flags();
+    test_fenv_rounding();
+    test_fenv_env();
+    test_fenv_quiet();
+    /* The main process leaves a changed environment behind. */
+    (void) fesetround(FE_TOWARDZERO);
+    (void) feraiseexcept(FE_DIVBYZERO);
+    ret = start_process(env_a, "ENV_A", 20);
+    check_int("start ENV_A", ret, NO_ERROR);
+    if (ret == NO_ERROR) {
+        ret = start_process(env_b, "ENV_B", 10);
+        check_int("start ENV_B", ret, NO_ERROR);
+    }
+    if (ret == NO_ERROR) {
+        SET_PARTITION_MODE(NORMAL, &ret);
+    }
+    /* Reached only if the processes could not run. */
+    check_true("processes ENV_A and ENV_B run in NORMAL mode", FALSE);
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
 }

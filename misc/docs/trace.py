@@ -105,6 +105,10 @@
 # functions are in libpok/libm) have their requirements and left it; the
 # directory libpok/libm stays in it until each of its functions has its
 # requirements.
+#
+# Modified by Kirill Brazhnikov, 2026-12-16: the area fenv of the
+# mathematical library (SRQ_LIBM_FENV_*, libpok/libm/x86_64/fenv.c and
+# libpok/libm/arm64/fenv.c) has its requirements and left ROLLOUT.
 
 import argparse
 import collections
@@ -144,7 +148,7 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
            "SRQ_LIBM_BESSEL_", "SRQ_LIBM_ERF_", "SRQ_LIBM_EXP_",
-           "SRQ_LIBM_FENV_", "SRQ_LIBM_HYP_", "SRQ_LIBM_MANIP_",
+           "SRQ_LIBM_HYP_", "SRQ_LIBM_MANIP_",
            "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_", "SRQ_LIBM_POW_",
            "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_", "SRQ_LIBM_TRIG_")
 # The fields of a function header, in their order (README.md, "Function

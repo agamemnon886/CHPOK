@@ -54,7 +54,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FECLEAREXCEPT_01
+        HLRQ_LIBM_FENV_X86_64_FECLEAREXCEPT_01</para>
     </formalpara>
   </section>
 
@@ -76,7 +77,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FEGETEXCEPTFLAG_01
+        HLRQ_LIBM_FENV_X86_64_FEGETEXCEPTFLAG_01</para>
     </formalpara>
   </section>
 
@@ -97,7 +99,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FESETEXCEPTFLAG_01
+        HLRQ_LIBM_FENV_X86_64_FESETEXCEPTFLAG_01</para>
     </formalpara>
   </section>
 
@@ -116,7 +119,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FERAISEEXCEPT_01
+        HLRQ_LIBM_FENV_X86_64_FERAISEEXCEPT_01</para>
     </formalpara>
   </section>
 
@@ -137,7 +141,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FETESTEXCEPT_01
+        HLRQ_LIBM_FENV_X86_64_FETESTEXCEPT_01</para>
     </formalpara>
   </section>
 
@@ -155,7 +160,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FEGETROUND_01
+        HLRQ_LIBM_FENV_X86_64_FEGETROUND_01</para>
     </formalpara>
   </section>
 
@@ -175,7 +181,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FESETROUND_01
+        HLRQ_LIBM_FENV_ARM64_FESETROUND_02
+        HLRQ_LIBM_FENV_X86_64_FESETROUND_01
+        HLRQ_LIBM_FENV_X86_64_FESETROUND_02</para>
     </formalpara>
   </section>
 
@@ -195,7 +204,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FEGETENV_01
+        HLRQ_LIBM_FENV_X86_64_FEGETENV_01</para>
     </formalpara>
   </section>
 
@@ -215,7 +225,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FESETENV_01
+        HLRQ_LIBM_FENV_X86_64_FESETENV_01</para>
     </formalpara>
   </section>
 
@@ -236,7 +247,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FEHOLDEXCEPT_01
+        HLRQ_LIBM_FENV_X86_64_FEHOLDEXCEPT_01</para>
     </formalpara>
   </section>
 
@@ -257,7 +269,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FEUPDATEENV_01
+        HLRQ_LIBM_FENV_X86_64_FEUPDATEENV_01</para>
     </formalpara>
   </section>
 
@@ -278,7 +291,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FENV_ARM64_FESETENV_02
+        HLRQ_LIBM_FENV_X86_64_FESETENV_02</para>
     </formalpara>
   </section>
 
