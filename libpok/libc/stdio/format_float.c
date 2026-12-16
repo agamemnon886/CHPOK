@@ -23,14 +23,18 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: the conversions round in the
+ * current rounding direction, which __libc_decimal_rounding() gives for the
+ * sign of the value, instead of to nearest.
  */
 
 /*
  * The floating conversions of the functions of formatted output of libpok's C
  * library (%a, %e, %f, %g and their uppercase forms): a value is taken apart
  * from its bytes; it is written in hexadecimal from its bits, or in decimal
- * from its exact decimal form, which decimal.c makes, rounded to nearest with
- * ties to even.
+ * from its exact decimal form, which decimal.c makes, rounded in the current
+ * rounding direction.
  */
 
 /**
@@ -1042,8 +1046,10 @@ static void put_special(format_state_t *st, const format_spec_t *spec,
  * @funcname hex_round_up
  *
  * @description
- * Tells whether a hexadecimal fraction cut after a number of digits rounds up:
- * to nearest, and of two equally near to the one whose last digit is even.
+ * Tells whether a hexadecimal fraction cut after a number of digits rounds up,
+ * by the rule rounding: away from zero when a digit dropped is not 0, never
+ * toward zero, and to nearest, and of two equally near to the one whose last
+ * digit is even.
  *
  * @params
  * @table
@@ -1051,6 +1057,7 @@ static void put_special(format_state_t *st, const format_spec_t *spec,
  * @row{count, size_t, [in] Their number.}
  * @row{keep, size_t, [in] The number of digits kept, less than @p count.}
  * @row{lead, uint32_t, [in] The digit before the point.}
+ * @row{rounding, decimal_rounding_e, [in] The rule of the rounding.}
  * @endtable
  *
  * @return @p true if the digits kept are increased, @p false if not.
@@ -1067,45 +1074,74 @@ static void put_special(format_state_t *st, const format_spec_t *spec,
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01}: If the digits from
- *   @p{digits[keep]} on are more than half a unit of the last digit kept, or
- *   exactly half of it and that digit (@p lead if @p keep is 0) is odd,
- *   @p hex_round_up() shall return @p true.
+ * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01}: If @p rounding is
+ *   @p{ROUNDING_NEAREST} and the digits from @p{digits[keep]} on are more than
+ *   half a unit of the last digit kept, or exactly half of it and that digit
+ *   (@p lead if @p keep is 0) is odd, @p hex_round_up() shall return @p true.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02,
  *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03,
  *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}
- * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}: If they are less than half
- *   a unit, or exactly half and the last digit kept is even, @p hex_round_up()
- *   shall return @p false.
+ * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}: If @p rounding is
+ *   @p{ROUNDING_NEAREST} and those digits are less than half a unit, or exactly
+ *   half and the last digit kept is even, @p hex_round_up() shall return
+ *   @p false.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02,
  *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03,
  *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}
+ * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03}: If @p rounding is
+ *   @p{ROUNDING_AWAY} and one of the digits from @p{digits[keep]} to
+ *   @p{digits[count - 1U]} is not 0, @p hex_round_up() shall return @p true.
+ *   @traced_from{SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
+ *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05}
+ * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}: If @p rounding is
+ *   @p{ROUNDING_AWAY} and the digits from @p{digits[keep]} to
+ *   @p{digits[count - 1U]} are 0, @p hex_round_up() shall return @p false.
+ *   @traced_from{SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
+ *     LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05}
+ * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05}: If @p rounding is
+ *   @p{ROUNDING_TOWARD_ZERO}, @p hex_round_up() shall return @p false.
+ *   @traced_from{SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01}: @p hex_round_up() shall set
  *   @p rest to @p true if one of the digits after @p{digits[keep]}, up to
  *   @p{digits[count - 1U]}, is not 0, and to @p false if not.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
- *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}
+ *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02,
+ *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03,
+ *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}: @p hex_round_up() shall set
  *   @p last to @p{digits[keep - 1U]} if @p keep is greater than 0, and to
  *   @p lead if not.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}
- * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03}: If @p{digits[keep]} is 8,
- *   @p hex_round_up() shall return @p true if @p rest is @p true or @p last is
- *   odd, and @p false if not.
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03}: If @p rounding is neither
+ *   @p{ROUNDING_AWAY} nor @p{ROUNDING_TOWARD_ZERO} and @p{digits[keep]} is
+ *   @p{FORMAT_HEX_HALF_DIGIT}, @p hex_round_up() shall return @p true if
+ *   @p rest is @p true or @p last is odd, and @p false if not.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}
- * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}: If @p{digits[keep]} is not
- *   8, @p hex_round_up() shall return @p true if it is greater than 8, and
- *   @p false if not.
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}: If @p rounding is neither
+ *   @p{ROUNDING_AWAY} nor @p{ROUNDING_TOWARD_ZERO} and @p{digits[keep]} is not
+ *   @p{FORMAT_HEX_HALF_DIGIT}, @p hex_round_up() shall return @p true if it is
+ *   greater than @p{FORMAT_HEX_HALF_DIGIT}, and @p false if not.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05}: If @p rounding is
+ *   @p{ROUNDING_AWAY}, @p hex_round_up() shall return @p true if
+ *   @p{digits[keep]} is not 0 or @p rest is @p true, and @p false if not.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03,
+ *     HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_06}: If @p rounding is
+ *   @p{ROUNDING_TOWARD_ZERO}, @p hex_round_up() shall return @p false.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05}
  *
  * @design
  * 1. Set @p last to @p lead. @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}
@@ -1118,19 +1154,27 @@ static void put_special(format_state_t *st, const format_spec_t *spec,
  * 4. If @p keep is greater than @p{0U}:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_02}
  *    1. Set @p last to @p{digits[keep - 1U]}.
- * 5. If @p{digits[keep]} is equal to @p{8U}:
+ * 5. If @p rounding is equal to @p{ROUNDING_AWAY}:
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05}
+ *    1. Set @p up to @p{(digits[keep] != 0U) || rest}.
+ * 6. Otherwise, if @p rounding is equal to @p{ROUNDING_TOWARD_ZERO}:
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_06}
+ *    1. Set @p up to @p false.
+ * 7. Otherwise, if @p{digits[keep]} is equal to @p{FORMAT_HEX_HALF_DIGIT}:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03}
- *    1. Set @p up to @p{rest || ((last % 2U) == 1U)}.
- * 6. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}
- *    1. Set @p up to @p{digits[keep] > 8U}.
- * 7. Return @p up. @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03},
- *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}
+ *    1. Set @p up to @p{rest || ((last & 1U) == 1U)}.
+ * 8. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04}
+ *    1. Set @p up to @p{digits[keep] > FORMAT_HEX_HALF_DIGIT}.
+ * 9. Return @p up. @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_06}
  *
  * @calls
  * None.
  */
 static bool hex_round_up(const uint8_t *digits, size_t count, size_t keep,
-                         uint32_t lead)
+                         uint32_t lead, decimal_rounding_e rounding)
 {
     uint32_t last = lead;
     bool rest = false;
@@ -1145,10 +1189,14 @@ static bool hex_round_up(const uint8_t *digits, size_t count, size_t keep,
     if (keep > 0U) {
         last = digits[keep - 1U];
     }
-    if (digits[keep] == 8U) {
-        up = rest || ((last % 2U) == 1U);
+    if (rounding == ROUNDING_AWAY) {
+        up = (digits[keep] != 0U) || rest;
+    } else if (rounding == ROUNDING_TOWARD_ZERO) {
+        up = false;
+    } else if (digits[keep] == FORMAT_HEX_HALF_DIGIT) {
+        up = rest || ((last & 1U) == 1U);
     } else {
-        up = digits[keep] > 8U;
+        up = digits[keep] > FORMAT_HEX_HALF_DIGIT;
     }
     return up;
 }
@@ -1259,8 +1307,8 @@ static size_t hex_digits(const format_float_t *x, uint8_t *digits,
  * @funcname round_hex
  *
  * @description
- * Rounds a hexadecimal value to a number of digits after its point, to nearest
- * with ties to even: increases the digits kept by one unit of the last if the
+ * Rounds a hexadecimal value to a number of digits after its point, by the
+ * rule rounding: increases the digits kept by one unit of the last if the
  * digits cut ask for it.
  *
  * @params
@@ -1269,6 +1317,7 @@ static size_t hex_digits(const format_float_t *x, uint8_t *digits,
  * @row{count, size_t, [in] Their number.}
  * @row{keep, size_t, [in] The number of digits kept, less than @p count.}
  * @row{lead, uint32_t *, [in,out] The digit before the point.}
+ * @row{rounding, decimal_rounding_e, [in] The rule of the rounding.}
  * @endtable
  *
  * @globals
@@ -1281,10 +1330,10 @@ static size_t hex_digits(const format_float_t *x, uint8_t *digits,
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_01}: If @p hex_round_up() returns
- *   @p true for the digits, @p round_hex() shall add one unit of the last digit
- *   kept to the value of @p{*lead} and the first @p keep digits: the digits 15
- *   at their end become 0 and the digit before them, or @p{*lead} if there is
- *   none, is increased by 1.
+ *   @p true for the digits and @p rounding, @p round_hex() shall add one unit
+ *   of the last digit kept to the value of @p{*lead} and the first @p keep
+ *   digits: the digits 15 at their end become 0 and the digit before them, or
+ *   @p{*lead} if there is none, is increased by 1.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_02, LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_03,
@@ -1297,7 +1346,8 @@ static size_t hex_digits(const format_float_t *x, uint8_t *digits,
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_01}: @p round_hex() shall call
- *   @p hex_round_up() once with @p digits, @p count, @p keep and @p{*lead}.
+ *   @p hex_round_up() once with @p digits, @p count, @p keep, @p{*lead} and
+ *   @p rounding.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_02}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_02}: If it returns @p true,
@@ -1316,8 +1366,8 @@ static size_t hex_digits(const format_float_t *x, uint8_t *digits,
  *
  * @design
  * 1. Set @p i to @p keep. @llrref{LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_02}
- * 2. Call @p hex_round_up() with the arguments @p digits, @p count, @p keep and
- *    @p{*lead}; if the result is @p true:
+ * 2. Call @p hex_round_up() with the arguments @p digits, @p count, @p keep,
+ *    @p{*lead} and @p rounding; if the result is @p true:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_01},
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_02},
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_ROUND_HEX_03},
@@ -1337,11 +1387,11 @@ static size_t hex_digits(const format_float_t *x, uint8_t *digits,
  * - hex_round_up()
  */
 static void round_hex(uint8_t *digits, size_t count, size_t keep,
-                      uint32_t *lead)
+                      uint32_t *lead, decimal_rounding_e rounding)
 {
     size_t i = keep;
 
-    if (hex_round_up(digits, count, keep, *lead)) {
+    if (hex_round_up(digits, count, keep, *lead, rounding)) {
         while ((i > 0U) && (digits[i - 1U] == 15U)) {
             digits[i - 1U] = 0U;
             i--;
@@ -1416,9 +1466,9 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_09, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10}
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03}: If @p{spec->precision} is not
  *   negative, @p put_hex() shall write that many digits after the point, zeros
- *   after the last one, the value rounded to them to nearest, with ties to
- *   even, its first digit 2 if the rounding carries into it, and no point if it
- *   is 0 and the flag @p{#} is not set.
+ *   after the last one, the value rounded to them in the current rounding
+ *   direction, its first digit 2 if the rounding carries into it, and no point
+ *   if it is 0 and the flag @p{#} is not set.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03,
@@ -1444,8 +1494,9 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *     HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02, HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03}: If @p{spec->precision} is not
  *   negative and less than @p count, @p put_hex() shall call @p round_hex()
- *   once with @p digits, @p count, @p{spec->precision} and the address of
- *   @p lead, and set @p count to @p{spec->precision}.
+ *   once with @p digits, @p count, @p{spec->precision}, the address of
+ *   @p lead and the result of @p{__libc_decimal_rounding()}, called once with
+ *   @p{x->negative}, and set @p count to @p{spec->precision}.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04}: If @p{spec->precision} is not
  *   negative, @p put_hex() shall set @p prec to it.
@@ -1513,8 +1564,9 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04}
  *    2. If @p prec is less than @p count:
  *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03}
- *       1. Call @p round_hex() with the arguments @p digits, @p count, @p prec
- *          and @p{&lead}.
+ *       1. Call @p{__libc_decimal_rounding()} with the argument
+ *          @p{x->negative}, then @p round_hex() with the arguments @p digits,
+ *          @p count, @p prec, @p{&lead} and that result.
  *       2. Set @p count to @p prec.
  * 10. If @p upper is @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_06}
  *     1. Set @p set to @p{"0123456789ABCDEF"}.
@@ -1565,6 +1617,7 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  * - `__libc_format_sign()`
  * - is_upper()
  * - hex_digits()
+ * - `__libc_decimal_rounding()`
  * - round_hex()
  * - exponent_width()
  * - `__libc_format_begin()`
@@ -1597,7 +1650,8 @@ static void put_hex(format_state_t *st, const format_spec_t *spec,
     if (spec->precision >= 0) {
         prec = (size_t) spec->precision;
         if (prec < count) {
-            round_hex(digits, count, prec, &lead);
+            round_hex(digits, count, prec, &lead,
+                      __libc_decimal_rounding(x->negative));
             count = prec;
         }
     }
@@ -1729,12 +1783,13 @@ static char digit_at(const decimal_t *a, int64_t index)
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01}: @p put_scientific() shall
- *   round @p a to @p prec plus 1 significant digits, to nearest with ties to
- *   even, and write, as the body of a field that @p{__libc_format_begin()}
- *   starts with the sign that @p{__libc_format_sign()} gives for @p negative:
- *   its first digit (0 for 0), a point if @p prec is greater than 0 or the flag
- *   @p{#} is set, its next @p prec digits, @p{'e'} (@p{'E'} for @p{%%E}), and
- *   the sign and at least two decimal digits of its decimal exponent, 0 for 0.
+ *   round @p a to @p prec plus 1 significant digits, by the rule
+ *   @p{a->rounding}, and write, as the body of a field that
+ *   @p{__libc_format_begin()} starts with the sign that
+ *   @p{__libc_format_sign()} gives for @p negative: its first digit (0 for 0),
+ *   a point if @p prec is greater than 0 or the flag @p{#} is set, its next
+ *   @p prec digits, @p{'e'} (@p{'E'} for @p{%%E}), and the sign and at least
+ *   two decimal digits of its decimal exponent, 0 for 0.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02,
@@ -1888,7 +1943,7 @@ static void put_scientific(format_state_t *st, const format_spec_t *spec,
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01}: @p put_fixed() shall round
- *   @p a to @p prec digits after its point, to nearest with ties to even, and
+ *   @p a to @p prec digits after its point, by the rule @p{a->rounding}, and
  *   write, as the body of a field that @p{__libc_format_begin()} starts with
  *   the sign that @p{__libc_format_sign()} gives for @p negative: its digits
  *   before the point (one 0 if it is less than 1), a point if @p prec is
@@ -2058,7 +2113,7 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
  * @hlr
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01}: @p put_general() shall round
  *   @p a to P significant digits, P being @p{spec->precision}, 6 if it is
- *   @p{FORMAT_NO_PRECISION} and 1 if it is 0, to nearest with ties to even,
+ *   @p{FORMAT_NO_PRECISION} and 1 if it is 0, by the rule @p{a->rounding},
  *   and, X being its decimal exponent then (0 for 0), write it as
  *   @p put_fixed() does with P minus 1 minus X digits after the point if P is
  *   greater than X and X is at least -4.
@@ -2248,7 +2303,8 @@ static void put_general(format_state_t *st, const format_spec_t *spec,
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01}: If the result of
  *   @p digit_bound() for @p x is at most @p{DECIMAL_DIGITS_SHORT}, or
  *   @p malloc() gives the memory that it asks for, @p put_decimal() shall write
- *   the exact decimal value of @p x as @p put_scientific() does for @p{%%e} and
+ *   the exact decimal value of @p x, rounded in the current rounding direction
+ *   for the sign of @p x, as @p put_scientific() does for @p{%%e} and
  *   @p{%%E}, as @p put_fixed() does for @p{%%f} and @p{%%F}, with
  *   @p{spec->precision} digits after the point, 6 without a precision, and as
  *   @p put_general() does for @p{%%g} and @p{%%G}, and free that memory.
@@ -2286,8 +2342,10 @@ static void put_general(format_state_t *st, const format_spec_t *spec,
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_02}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_05}: If @p{a.d} is not @p NULL,
  *   @p put_decimal() shall call @p{__libc_decimal_assign()} once with the
- *   address of @p a, @p{x->hi} and @p{x->lo}, then @p{__libc_decimal_shift()}
- *   once with the address of @p a and @p{x->exp}.
+ *   address of @p a, @p{x->hi} and @p{x->lo}, set @p{a.rounding} to the result
+ *   of @p{__libc_decimal_rounding()}, called once with @p{x->negative}, then
+ *   call @p{__libc_decimal_shift()} once with the address of @p a and
+ *   @p{x->exp}.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_06}: If @p{a.d} is not @p NULL,
  *   @p put_decimal() shall then call, once, @p put_scientific() with @p st,
@@ -2325,9 +2383,12 @@ static void put_general(format_state_t *st, const format_spec_t *spec,
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_06}
  *    1. Call @p{__libc_decimal_assign()} with the arguments @p{&a}, @p{x->hi}
  *       and @p{x->lo}. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_05}
- *    2. Call @p{__libc_decimal_shift()} with the arguments @p{&a} and
+ *    2. Call @p{__libc_decimal_rounding()} with the argument @p{x->negative},
+ *       and store the result in @p{a.rounding}.
+ *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_05}
+ *    3. Call @p{__libc_decimal_shift()} with the arguments @p{&a} and
  *       @p{x->exp}. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_05}
- *    3. Depending on @p{spec->conversion}:
+ *    4. Depending on @p{spec->conversion}:
  *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_06}
  *       1. Case @p{'e'} or @p{'E'}:
  *          1. Call @p put_scientific() with the arguments @p st, @p spec,
@@ -2348,6 +2409,7 @@ static void put_general(format_state_t *st, const format_spec_t *spec,
  * - digit_bound()
  * - malloc()
  * - `__libc_decimal_assign()`
+ * - `__libc_decimal_rounding()`
  * - `__libc_decimal_shift()`
  * - put_scientific()
  * - put_fixed()
@@ -2376,6 +2438,7 @@ static void put_decimal(format_state_t *st, const format_spec_t *spec,
         st->error = ENOMEM;
     } else {
         __libc_decimal_assign(&a, x->hi, x->lo);
+        a.rounding = __libc_decimal_rounding(x->negative);
         __libc_decimal_shift(&a, x->exp);
         switch (spec->conversion) {
             case 'e':

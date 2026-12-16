@@ -63,6 +63,10 @@
  * it prints the DONE line, so that a failure of the partition P2 (assert()
  * and abort()) after its own DONE line would come before the end of the
  * test.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: checks of strtod(), strtof(),
+ * strtold(), atof() and the floating conversions of snprintf() in the four
+ * rounding directions of <fenv.h>.
  */
 
 /*
@@ -95,6 +99,11 @@
 #include <stdint.h>
 #include <inttypes.h>
 #include <locale.h>
+/*
+ * MISRA C:2025 Rule 21.12 deviation: the test sets the rounding direction
+ * with fesetround() of <fenv.h>, to check the conversions in each of them.
+ */
+#include <fenv.h>
 /*
  * MISRA C:2025 Rule 21.4 deviation: the test checks libpok's setjmp() and
  * longjmp().
@@ -1514,6 +1523,166 @@ static void test_printf(void)
     test_printf_integers();
     test_printf_floats();
     test_printf_memory();
+    errno = saved_errno;
+}
+
+/*
+ * MISRA C:2025 Rule 22.8 and Rule 22.9 deviation (this function): it checks
+ * how strtod() and the like set errno, setting errno before a call and
+ * testing it after only where a check needs it.
+ */
+
+/*
+ * The conversions in the four rounding directions: strtod(), strtof(),
+ * strtold(), atof() and the floating conversions of snprintf(), named after
+ * their HLRs. The direction is set back to FE_TONEAREST at the end, and errno
+ * to its value from before the checks, which the process ERRNO checks.
+ */
+static void test_rounding(void)
+{
+    int saved_errno = errno;
+    long double down;
+    long double up;
+
+    /* To nearest: as the other checks, and the overflow to an infinity. */
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() to nearest",
+               strtod("0.1", NULL) == 0x1.999999999999ap-4);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: 1e-324 to nearest is 0",
+               strtod("1e-324", NULL) == 0.0);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: %.0f of a tiny value",
+              "0|0.00", 6, "%.0f|%.2f", 0.0001, 0.0001);
+
+    /* Upward. */
+    check_int("fesetround(FE_UPWARD)", fesetround(FE_UPWARD), 0);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() upward",
+               strtod("0.1", NULL) == 0x1.999999999999ap-4);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of -0.1 upward",
+               strtod("-0.1", NULL) == -0x1.9999999999999p-4);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of a tie upward",
+               strtod("0x1.00000000000008p0", NULL) == 0x1.0000000000001p0);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of hex above 1 upward",
+               strtod("0x1.000000000000001p0", NULL) ==
+               0x1.0000000000001p0);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_01: errno unchanged", errno, 0);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: 1e-324 upward",
+               strtod("1e-324", NULL) == 0x1p-1074);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_03: 1e-324 sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: 1e-400 upward",
+               strtod("1e-400", NULL) == 0x1p-1074);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_03: 1e-400 sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: 0x1p-1100 upward",
+               strtod("0x1p-1100", NULL) == 0x1p-1074);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_02: strtod() above DBL_MAX upward",
+               strtod("1.7976931348623158e308", NULL) > DBL_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_02: above DBL_MAX sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_07: strtod(\"-1e309\") upward",
+               strtod("-1e309", NULL) == -DBL_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_07: -1e309 sets ERANGE", errno,
+              ERANGE);
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_01: strtof() upward",
+               strtof("0.1", NULL) == 0x1.99999ap-4f);
+    up = strtold("0.1", NULL);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: %f upward",
+              "1|-0|1|0.01|-0.00|0.3|10|1.0|0.5|0.000", 38,
+              "%.0f|%.0f|%.0f|%.2f|%.2f|%.1f|%.0f|%.1f|%.1f|%.3f", 0.5, -0.5,
+              0.001, 0.0001, -0.0001, 0.25, 9.5, 0.95, 0.5, 0.0);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01: %e upward",
+              "1.01e+00|1e+01|-1.00e+00", 24, "%.2e|%.0e|%.2e", 1.005, 9.5,
+              -1.005);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01: %g upward",
+              "0.124|-0.123", 12, "%.3g|%.3g", 0.1234, -0.1234);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03: %a upward",
+              "0x2p+0|0x2p+0|-0x1.0p+0|0x1.0p+0", 32, "%.0a|%.0a|%.1a|%.1a",
+              1.5, 1.25, -1.03125, 1.0);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: %Lf upward", "1", 1,
+              "%.0Lf", 0.5L);
+
+    /* Downward. */
+    check_int("fesetround(FE_DOWNWARD)", fesetround(FE_DOWNWARD), 0);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() downward",
+               strtod("0.1", NULL) == 0x1.9999999999999p-4);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of -0.1 downward",
+               strtod("-0.1", NULL) == -0x1.999999999999ap-4);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() of -tie downward",
+               strtod("-0x1.00000000000008p0", NULL) == -0x1.0000000000001p0);
+    check_true("HLRQ_LIBC_ATOI_ATOF_01: atof() downward",
+               atof("0.1") == 0x1.9999999999999p-4);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: -1e-400 downward",
+               strtod("-1e-400", NULL) == -0x1p-1074);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: 1e-400 downward",
+               strtod("1e-400", NULL) == 0.0);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_07: strtod(\"1e309\") downward",
+               strtod("1e309", NULL) == DBL_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_07: 1e309 sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_02: strtod(\"-1e309\") downward",
+               strtod("-1e309", NULL) < -DBL_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_02: -1e309 sets ERANGE", errno,
+              ERANGE);
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_01: strtof() downward",
+               strtof("0.1", NULL) == 0x1.999998p-4f);
+    down = strtold("0.1", NULL);
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_01: strtold() up and down",
+               (up == 0.1L) && (down < up) && ((up - down) < 0x1p-60L));
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: %f downward",
+              "0|-1|0.2|-0.3|-0.01|9", 21, "%.0f|%.0f|%.1f|%.1f|%.2f|%.0f",
+              0.5, -0.5, 0.25, -0.25, -0.0001, 9.9);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01: %g downward",
+              "0.123|-0.124", 12, "%.3g|%.3g", 0.1234, -0.1234);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03: %a downward",
+              "0x1p+0|-0x1.1p+0", 16, "%.0a|%.1a", 1.5, -1.03125);
+
+    /* Toward zero. */
+    check_int("fesetround(FE_TOWARDZERO)", fesetround(FE_TOWARDZERO), 0);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: strtod() toward zero",
+               (strtod("0.1", NULL) == 0x1.9999999999999p-4) &&
+               (strtod("-0.1", NULL) == -0x1.9999999999999p-4));
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: just above DBL_MAX toward zero",
+               strtod("1.7976931348623158e308", NULL) == DBL_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_01: no ERANGE below 2^1024", errno,
+              0);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_03: 3e-324 toward zero",
+               strtod("3e-324", NULL) == 0.0);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_07: strtod(\"-0x1p1024\") toward zero",
+               strtod("-0x1p1024", NULL) == -DBL_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOD_07: -0x1p1024 sets ERANGE", errno,
+              ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOF_07: strtof(\"1e39\") toward zero",
+               strtof("1e39", NULL) == FLT_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOF_07: 1e39 sets ERANGE", errno, ERANGE);
+    errno = 0;
+    check_true("HLRQ_LIBC_STRTOD_STRTOLD_08: strtold(\"1e5000\") toward zero",
+               strtold("1e5000", NULL) == LDBL_MAX);
+    check_int("HLRQ_LIBC_STRTOD_STRTOLD_08: 1e5000 sets ERANGE", errno,
+              ERANGE);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_04: INF stays an infinity",
+               strtod("inf", NULL) > DBL_MAX);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_01: %f toward zero",
+              "0|-0|0.2|-0.2|9|-9", 18, "%.0f|%.0f|%.1f|%.1f|%.0f|%.0f", 0.5,
+              -0.5, 0.25, -0.25, 9.9, -9.9);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01: %e toward zero",
+              "9e+00|-1.00e+00", 15, "%.0e|%.2e", 9.9, -1.009);
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03: %a toward zero",
+              "0x1p+0|-0x1p+0", 14, "%.0a|%.0a", 1.96875, -1.96875);
+
+    check_int("fesetround(FE_TONEAREST)", fesetround(FE_TONEAREST), 0);
+    check_true("HLRQ_LIBC_STRTOD_STRTOD_01: to nearest again",
+               strtod("0x1.00000000000008p0", NULL) == 1.0);
     errno = saved_errno;
 }
 
@@ -3122,6 +3291,7 @@ void main(void)
     test_inttypes();
     test_strtod();
     test_printf();
+    test_rounding();
     test_scanf();
     test_stdio();
     test_ctype();

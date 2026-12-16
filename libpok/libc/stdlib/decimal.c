@@ -27,6 +27,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: __libc_decimal_assign() and
  * __libc_decimal_round() are added for the floating conversions of printf(),
  * which also use the shifts.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: the rounding follows the rule of
+ * the decimal number (to nearest, toward zero or away from zero), which
+ * __libc_decimal_rounding() gives from the current rounding direction;
+ * __libc_decimal_round() also rounds to no digit kept.
  */
 
 /*
@@ -42,6 +47,12 @@
  * rounding.
  */
 
+/*
+ * MISRA C:2025 Rule 21.12 deviation: the conversions round in the current
+ * rounding direction, which __libc_decimal_rounding() reads with fegetround()
+ * of <fenv.h>, as the C standard and POSIX.1-2024 ask.
+ */
+#include <fenv.h>
 #include "decimal.h"
 
 /*
@@ -762,16 +773,19 @@ static void mul10_add(uint64_t *hi, uint64_t *lo, uint64_t digit)
  * @funcname round_up
  *
  * @description
- * Tells whether a decimal number cut after its first nd digits is rounded up to
- * the nearest number of nd digits, ties to even: the digits after them make
- * more than half a unit of the last one kept, or exactly half of it (a single
- * 5) with @p{a->trunc} set, which makes the number a little greater, or with
- * the last digit kept odd.
+ * Tells whether a decimal number cut after its first nd digits is rounded up,
+ * to one unit more of the last digit kept, by the rule @p{a->rounding}: away
+ * from zero when a digit after them is not 0 or @p{a->trunc} is set; to
+ * nearest, ties to even, when the digits after them make more than half a unit
+ * of the last one kept, or exactly half of it (a single 5) with @p{a->trunc}
+ * set, which makes the number a little greater, or with the last digit kept
+ * odd; never toward zero. An nd of 0 or less keeps no digit: the unit of the
+ * last digit kept is then 10 to the power @p{a->dp - nd}.
  *
  * @params
  * @table
  * @row{a, const decimal_t *, [in] The decimal number.}
- * @row{nd, size_t, [in] The number of digits kept.}
+ * @row{nd, int64_t, [in] The number of digits kept, maybe 0 or less.}
  * @endtable
  *
  * @return true if the number is rounded up, false if not.
@@ -782,93 +796,149 @@ static void mul10_add(uint64_t *hi, uint64_t *lo, uint64_t digit)
  * @locals
  * @table
  * @row{up, bool, The result}
+ * @row{n, size_t, The number of digits kept, as an index}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_01}: If the digits of @p a after its
- *   first @p nd make more than half a unit of the last digit kept, or exactly
- *   half of it with @p{a->trunc} true or with the last digit kept odd,
- *   @p round_up() shall return @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
+ * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_01}: If @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST}, @p nd is from 0 to @p{a->nd} minus 1, and the digits
+ *   of @p a after its first @p nd make more than half a unit of the last digit
+ *   kept, or exactly half of it with @p{a->trunc} true or with the last digit
+ *   kept odd, @p round_up() shall return @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_001,
+ *     SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_DECIMAL_ROUND_UP_02, LLRQ_LIBC_DECIMAL_ROUND_UP_03,
  *     LLRQ_LIBC_DECIMAL_ROUND_UP_05}
- * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_02}: If @p a has no digit after its first
- *   @p nd, if they make less than half a unit of the last digit kept, or if
- *   they make exactly half of it with @p{a->trunc} false and the last digit
- *   kept even or with @p nd 0, @p round_up() shall return @p false.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDIO_001}
+ * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_02}: If @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST}, and @p nd is less than 0, or not less than
+ *   @p{a->nd}, or the digits of @p a after its first @p nd make less than half
+ *   a unit of the last digit kept, or exactly half of it with @p{a->trunc}
+ *   false and the last digit kept even or with @p nd 0, @p round_up() shall
+ *   return @p false.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_001,
+ *     SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_DECIMAL_ROUND_UP_01, LLRQ_LIBC_DECIMAL_ROUND_UP_04,
  *     LLRQ_LIBC_DECIMAL_ROUND_UP_06}
+ * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_03}: If @p{a->rounding} is
+ *   @p{ROUNDING_AWAY}, and @p a is not 0 with @p nd less than @p{a->nd}, or
+ *   @p{a->trunc} is true, @p round_up() shall return @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL_ROUND_UP_07}
+ * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_04}: If @p{a->rounding} is
+ *   @p{ROUNDING_AWAY}, @p{a->trunc} is false, and @p a is 0 or @p nd is not
+ *   less than @p{a->nd}, @p round_up() shall return @p false.
+ *   @traced_from{SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL_ROUND_UP_08}
+ * - @hlrid{HLRQ_LIBC_DECIMAL_ROUND_UP_05}: If @p{a->rounding} is
+ *   @p{ROUNDING_TOWARD_ZERO}, @p round_up() shall return @p false.
+ *   @traced_from{SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL_ROUND_UP_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_01}: If @p nd is greater than or equal to
- *   @p{a->nd}, @p round_up() shall return @p false.
- *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_02}
- * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_02}: If @p nd is less than @p{a->nd},
- *   @p{a->d[nd]} is 5, @p nd plus 1 is @p{a->nd} and @p{a->trunc} is @p true,
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_01}: If @p{a->rounding} is
+ *   @p{ROUNDING_TOWARD_ZERO}, or is @p{ROUNDING_NEAREST} with @p nd less than 0
+ *   or greater than or equal to @p{a->nd}, @p round_up() shall return
+ *   @p false.
+ *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_02, HLRQ_LIBC_DECIMAL_ROUND_UP_05}
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_02}: If @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST}, @p nd is from 0 to @p{a->nd} minus 1, @p{a->d[nd]}
+ *   is @p{DECIMAL_HALF_DIGIT}, @p nd plus 1 is @p{a->nd} and @p{a->trunc} is
+ *   @p true, @p round_up() shall return @p true.
+ *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_01}
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_03}: If @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST}, @p nd is from 0 to @p{a->nd} minus 1, @p{a->d[nd]}
+ *   is @p{DECIMAL_HALF_DIGIT}, @p nd plus 1 is @p{a->nd}, @p{a->trunc} is
+ *   @p false, @p nd is greater than 0 and @p{a->d[nd - 1U]} is odd,
  *   @p round_up() shall return @p true.
  *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_01}
- * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_03}: If @p nd is less than @p{a->nd},
- *   @p{a->d[nd]} is 5, @p nd plus 1 is @p{a->nd}, @p{a->trunc} is @p false,
- *   @p nd is greater than 0 and @p{a->d[nd - 1U]} is odd, @p round_up() shall
- *   return @p true.
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_04}: If @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST}, @p nd is from 0 to @p{a->nd} minus 1, @p{a->d[nd]}
+ *   is @p{DECIMAL_HALF_DIGIT}, @p nd plus 1 is @p{a->nd}, @p{a->trunc} is
+ *   @p false, and @p nd is 0 or @p{a->d[nd - 1U]} is even, @p round_up() shall
+ *   return @p false.
+ *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_02}
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_05}: If @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST}, @p nd is from 0 to @p{a->nd} minus 1, and
+ *   @p{a->d[nd]} is greater than @p{DECIMAL_HALF_DIGIT}, or is
+ *   @p{DECIMAL_HALF_DIGIT} with @p nd plus 1 less than @p{a->nd}, @p round_up()
+ *   shall return @p true.
  *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_01}
- * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_04}: If @p nd is less than @p{a->nd},
- *   @p{a->d[nd]} is 5, @p nd plus 1 is @p{a->nd}, @p{a->trunc} is @p false, and
- *   @p nd is 0 or @p{a->d[nd - 1U]} is even, @p round_up() shall return
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_06}: If @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST}, @p nd is from 0 to @p{a->nd} minus 1, and
+ *   @p{a->d[nd]} is less than @p{DECIMAL_HALF_DIGIT}, @p round_up() shall
+ *   return @p false.
+ *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_02}
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_07}: If @p{a->rounding} is
+ *   @p{ROUNDING_AWAY}, and @p{a->nd} is greater than 0 with @p nd less than
+ *   @p{a->nd}, or @p{a->trunc} is @p true, @p round_up() shall return
+ *   @p true.
+ *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_03}
+ * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_08}: If @p{a->rounding} is
+ *   @p{ROUNDING_AWAY}, @p{a->trunc} is @p false, and @p{a->nd} is 0 or @p nd
+ *   is greater than or equal to @p{a->nd}, @p round_up() shall return
  *   @p false.
- *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_02}
- * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_05}: If @p nd is less than @p{a->nd}, and
- *   @p{a->d[nd]} is greater than 5, or is 5 with @p nd plus 1 less than
- *   @p{a->nd}, @p round_up() shall return @p true.
- *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_01}
- * - @llrid{LLRQ_LIBC_DECIMAL_ROUND_UP_06}: If @p nd is less than @p{a->nd} and
- *   @p{a->d[nd]} is less than 5, @p round_up() shall return @p false.
- *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_02}
+ *   @traced_from{HLRQ_LIBC_DECIMAL_ROUND_UP_04}
  *
  * @design
  * 1. Set @p up to @p false. @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_01}
- * 2. If @p nd is less than @p{a->nd}: @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_02},
+ * 2. If @p{a->rounding} is equal to @p{ROUNDING_AWAY}:
+ *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_07},
+ *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_08}
+ *    1. Set @p up to
+ *       @p{((a->nd > 0U) && (nd < (int64_t)a->nd)) || a->trunc}.
+ * 3. Otherwise, if @p{a->rounding} is equal to @p{ROUNDING_NEAREST}, @p nd is
+ *    greater than or equal to @p 0 and @p nd is less than @p{(int64_t)a->nd}:
+ *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_02},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_03},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_04},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_05},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_06}
- *    1. If @p{a->d[nd]} is equal to @p{5U} and @p{nd + 1U} is equal to
- *       @p{a->nd}: @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_02},
+ *    1. Set @p n to @p{(size_t)nd}.
+ *    2. If @p{a->d[n]} is equal to @p{DECIMAL_HALF_DIGIT} and @p{n + 1U} is
+ *       equal to @p{a->nd}: @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_02},
  *       @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_03},
  *       @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_04}
  *       1. If @p{a->trunc} is true: @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_02}
  *          1. Set @p up to @p true.
  *       2. Otherwise: @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_03},
  *          @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_04}
- *          1. Set @p up to @p{(nd > 0U) && ((a->d[nd - 1U] % 2U) == 1U)}.
- *    2. Otherwise: @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_05},
+ *          1. Set @p up to @p{(n > 0U) && ((a->d[n - 1U] & 1U) == 1U)}.
+ *    3. Otherwise: @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_05},
  *       @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_06}
- *       1. Set @p up to @p{a->d[nd] >= 5U}.
- * 3. Return @p up. @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_01},
+ *       1. Set @p up to @p{a->d[n] >= DECIMAL_HALF_DIGIT}.
+ * 4. Return @p up. @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_01},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_02},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_03},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_04},
  *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_05},
- *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_06}
+ *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_06},
+ *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_07},
+ *    @llrref{LLRQ_LIBC_DECIMAL_ROUND_UP_08}
  *
  * @calls
  * None.
  */
-static bool round_up(const decimal_t *a, size_t nd)
+static bool round_up(const decimal_t *a, int64_t nd)
 {
     bool up = false;
+    size_t n;
 
-    if (nd < a->nd) {
-        if ((a->d[nd] == 5U) && ((nd + 1U) == a->nd)) {
+    if (a->rounding == ROUNDING_AWAY) {
+        up = ((a->nd > 0U) && (nd < (int64_t) a->nd)) || a->trunc;
+    } else if ((a->rounding == ROUNDING_NEAREST) && (nd >= 0) &&
+               (nd < (int64_t) a->nd)) {
+        n = (size_t) nd;
+        if ((a->d[n] == DECIMAL_HALF_DIGIT) && ((n + 1U) == a->nd)) {
             if (a->trunc) {
                 up = true;
             } else {
-                up = (nd > 0U) && ((a->d[nd - 1U] % 2U) == 1U);
+                up = (n > 0U) && ((a->d[n - 1U] & 1U) == 1U);
             }
         } else {
-            up = a->d[nd] >= 5U;
+            up = a->d[n] >= DECIMAL_HALF_DIGIT;
         }
+    } else {
+        /* Toward zero, or to nearest with no digit after the first nd. */
     }
     return up;
 }
@@ -877,9 +947,10 @@ static bool round_up(const decimal_t *a, size_t nd)
  * @funcname __libc_decimal_rounded_integer
  *
  * @description
- * Rounds a decimal number to the nearest integer, ties to even (a number with
- * @p{a->trunc} set being a little greater than its digits), and stores it as a
- * 128-bit integer in two halves of 64 bits.
+ * Rounds a decimal number to an integer by the rule @p{a->rounding}, which
+ * round_up() applies (a number with @p{a->trunc} set being a little greater
+ * than its digits), and stores it as a 128-bit integer in two halves of 64
+ * bits.
  *
  * @params
  * @table
@@ -901,21 +972,25 @@ static bool round_up(const decimal_t *a, size_t nd)
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_01}: If @p a is
- *   less than 2 to the power 128 minus 1 and its part after the point is less
- *   than half, or exactly half with @p{a->trunc} false and its integer part
- *   even, @p{__libc_decimal_rounded_integer()} shall store its integer part in
- *   @p{*hi} (bits 64 to 127) and @p{*lo} (bits 0 to 63).
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   less than 2 to the power 128 minus 1, and @p{a->rounding} is
+ *   @p{ROUNDING_TOWARD_ZERO}, or is @p{ROUNDING_NEAREST} with the part of @p a
+ *   after the point less than half, or exactly half with @p{a->trunc} false
+ *   and its integer part even, or is @p{ROUNDING_AWAY} with @p a an integer
+ *   and @p{a->trunc} false, @p{__libc_decimal_rounded_integer()} shall store
+ *   its integer part in @p{*hi} (bits 64 to 127) and @p{*lo} (bits 0 to 63).
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_02,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_03,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_04}
  * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_02}: If @p a is
- *   less than 2 to the power 128 minus 1 and its part after the point is more
- *   than half, or exactly half with @p{a->trunc} true or its integer part odd,
+ *   less than 2 to the power 128 minus 1, and @p{a->rounding} is
+ *   @p{ROUNDING_NEAREST} with the part of @p a after the point more than half,
+ *   or exactly half with @p{a->trunc} true or its integer part odd, or is
+ *   @p{ROUNDING_AWAY} with @p a not an integer or @p{a->trunc} true,
  *   @p{__libc_decimal_rounded_integer()} shall store its integer part plus 1 in
  *   @p{*hi} (bits 64 to 127) and @p{*lo} (bits 0 to 63).
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_02,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_03,
@@ -942,9 +1017,8 @@ static bool round_up(const decimal_t *a, size_t nd)
  *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_01,
  *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_02}
  * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_04}: If and only if
- *   @p{a->dp} is greater than or equal to 0 and @p round_up() returns @p true
- *   for @p a and @p{a->dp}, @p{__libc_decimal_rounded_integer()} shall then
- *   increment @p{*lo}.
+ *   @p round_up() returns @p true for @p a and @p{a->dp},
+ *   @p{__libc_decimal_rounded_integer()} shall then increment @p{*lo}.
  *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_01,
  *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_02}
  * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_05}: If and only if
@@ -970,8 +1044,8 @@ static bool round_up(const decimal_t *a, size_t nd)
  *       1. Call @p mul10_add() with the arguments @p hi, @p lo and @p{a->d[i]}.
  *    2. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_03}
  *       1. Call @p mul10_add() with the arguments @p hi, @p lo and @p{0U}.
- * 6. If @p{a->dp} is greater than or equal to @p 0 and the result of
- *    @p round_up() with the arguments @p a and @p point is true:
+ * 6. If the result of @p round_up() with the arguments @p a and
+ *    @p{(int64_t)a->dp} is true:
  *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_04}
  *    1. Add @p{1U} to @p{*lo}.
  *    2. If @p{*lo} is equal to @p{0U}:
@@ -1000,7 +1074,7 @@ void __libc_decimal_rounded_integer(const decimal_t *a, uint64_t *hi,
             mul10_add(hi, lo, 0U);
         }
     }
-    if ((a->dp >= 0) && round_up(a, point)) {
+    if (round_up(a, (int64_t) a->dp)) {
         *lo += 1U;
         if (*lo == 0U) {
             *hi += 1U;
@@ -1187,15 +1261,19 @@ void __libc_decimal_assign(decimal_t *a, uint64_t hi, uint64_t lo)
  * @funcname __libc_decimal_round
  *
  * @description
- * Rounds a decimal number to its first nd significant digits, to nearest, and
- * of two equally near to the one whose last digit is even: the rounding of the
- * conversions @p{%%e}, @p{%%f} and @p{%%g} of printf().
+ * Rounds a decimal number to its first nd significant digits by the rule
+ * @p{a->rounding}, which round_up() applies: to nearest, and of two equally
+ * near to the one whose last digit is even, toward zero or away from zero; the
+ * rounding of the conversions @p{%%e}, @p{%%f} and @p{%%g} of printf(), whose
+ * numbers are exact (@p{a->trunc} false). An nd of 0 or less keeps no digit:
+ * the number becomes 0, or one unit of the digit at nd, 10 to the power
+ * @p{a->dp - nd}.
  *
  * @params
  * @table
  * @row{a, decimal_t *, [in,out] The decimal number.}
- * @row{nd, int64_t, [in] The number of digits kept, maybe negative or not less
- *   than @p{a->nd}.}
+ * @row{nd, int64_t, [in] The number of digits kept, maybe not less than
+ *   @p{a->nd}, or 0 or less; @p{a->dp} or more if it is less than 0.}
  * @endtable
  *
  * @globals
@@ -1203,96 +1281,143 @@ void __libc_decimal_assign(decimal_t *a, uint64_t hi, uint64_t lo)
  *
  * @locals
  * @table
- * @row{n, size_t, The number of digits kept}
- * @row{i, size_t, The number of digits before the one increased}
+ * @row{i, size_t, The number of digits kept, 0 if @p nd is 0 or less, then
+ *   the number of digits before the one increased}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}: If @p nd is from 0 to
- *   @p{a->nd} minus 1 and the digits after the first @p nd are more than half a
- *   unit of the last one kept, or exactly half of it with @p{a->trunc} @p true,
- *   or exactly half with @p{a->trunc} @p false and the last digit kept odd,
- *   @p{__libc_decimal_round()} shall set @p a to its first @p nd digits
- *   increased by one unit of the last: the digits 9 at their end dropped and
- *   the digit before them incremented, or the single digit 1 with @p{a->dp}
- *   increased by 1 if all of them are 9 or @p nd is 0.
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}: If @p nd is from 1 to
+ *   @p{a->nd} minus 1, and @p{a->rounding} is @p{ROUNDING_AWAY}, or is
+ *   @p{ROUNDING_NEAREST} with the digits after the first @p nd more than half a
+ *   unit of the last one kept, or exactly half of it with @p{a->trunc} @p true
+ *   or the last digit kept odd, @p{__libc_decimal_round()} shall set @p a to
+ *   its first @p nd digits increased by one unit of the last: the digits 9 at
+ *   their end dropped and the digit before them incremented, or the single
+ *   digit 1 with @p{a->dp} increased by 1 if all of them are 9.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
- * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}: If @p nd is from 0 to
- *   @p{a->nd} minus 1 and those digits are less than half a unit, or exactly
- *   half with @p{a->trunc} @p false and the last digit kept even (or no digit
- *   kept), @p{__libc_decimal_round()} shall set @p a to its first @p nd digits
- *   without the zeros at their end, 0 if none is left.
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}: If @p nd is from 1 to
+ *   @p{a->nd} minus 1, and @p{a->rounding} is @p{ROUNDING_TOWARD_ZERO}, or is
+ *   @p{ROUNDING_NEAREST} with the digits after the first @p nd less than half a
+ *   unit of the last one kept, or exactly half with @p{a->trunc} @p false and
+ *   the last digit kept even, @p{__libc_decimal_round()} shall set @p a to its
+ *   first @p nd digits without the zeros at their end.
  *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
  *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
  *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}
- * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}: If @p nd is negative, or
- *   not less than @p{a->nd}, @p{__libc_decimal_round()} shall leave @p a as it
- *   is.
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}: If @p nd is not less
+ *   than @p{a->nd}, or @p a is 0, @p{__libc_decimal_round()} shall leave @p a
+ *   as it is.
  *   @traced_from{SRQ_LIBC_STDIO_001}
- *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}: If @p nd is 0 or less,
+ *   @p a is not 0, and @p{a->rounding} is @p{ROUNDING_AWAY}, or is
+ *   @p{ROUNDING_NEAREST} with @p nd 0 and the first digit of @p a greater than
+ *   5, or 5 with other digits after it or @p{a->trunc} @p true,
+ *   @p{__libc_decimal_round()} shall set @p a to the single digit 1, with
+ *   @p{a->dp} increased by 1 minus @p nd.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_07}
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}: If @p nd is 0 or less,
+ *   @p a is not 0, and @p{a->rounding} is @p{ROUNDING_TOWARD_ZERO}, or is
+ *   @p{ROUNDING_NEAREST} with @p nd less than 0, or with @p nd 0 and the first
+ *   digit of @p a less than 5, or a single 5 with @p{a->trunc} @p false,
+ *   @p{__libc_decimal_round()} shall set @p a to 0, without digits and with
+ *   @p{a->dp} 0.
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}: If @p nd is greater than
- *   or equal to 0 and less than @p{a->nd}, @p{__libc_decimal_round()} shall
- *   call @p round_up() once with @p a and @p nd.
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}: If @p nd is less than
+ *   @p{a->nd}, @p{__libc_decimal_round()} shall call @p round_up() once with
+ *   @p a and @p nd, and take @p nd as the number of digits kept if it is
+ *   greater than 0, and 0 if not.
  *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
- *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}
  * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}: If @p round_up() returns
- *   @p true, @p{__libc_decimal_round()} shall go down from index @p nd while
- *   the digit before is 9.
- *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
+ *   @p true, @p{__libc_decimal_round()} shall go down from the number of
+ *   digits kept while the digit before is @p{DECIMAL_DIGIT_MAX}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
  * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}: If @p round_up() returns
- *   @p true and all the @p nd digits are 9, or @p nd is 0,
- *   @p{__libc_decimal_round()} shall set @p{a->d[0]} to 1 and @p{a->nd} to 1,
- *   and increment @p{a->dp}.
- *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
+ *   @p true and no digit is left before that place (all the digits kept are
+ *   @p{DECIMAL_DIGIT_MAX}, or none is kept), @p{__libc_decimal_round()} shall
+ *   set @p{a->d[0]} to 1 and @p{a->nd} to 1, and increment @p{a->dp}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
  * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}: If @p round_up() returns
- *   @p true and a digit before index @p nd is not 9, @p{__libc_decimal_round()}
+ *   @p true and a digit is left before that place, @p{__libc_decimal_round()}
  *   shall increment the last such digit, at index @p i minus 1, and set
  *   @p{a->nd} to @p i.
  *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
  * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}: If @p round_up() returns
- *   @p false, @p{__libc_decimal_round()} shall set @p{a->nd} to @p nd and call
- *   @p{__libc_decimal_trim()} once with @p a.
- *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
- * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}: If @p nd is less than 0
- *   or greater than or equal to @p{a->nd}, @p{__libc_decimal_round()} shall
- *   leave @p a as it is.
+ *   @p false, @p{__libc_decimal_round()} shall set @p{a->nd} to the number of
+ *   digits kept and call @p{__libc_decimal_trim()} once with @p a.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}: If @p nd is greater than
+ *   or equal to @p{a->nd}, @p{__libc_decimal_round()} shall leave @p a as it
+ *   is.
  *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_07}: If and only if
+ *   @p round_up() returns @p true, no digit is left before that place, and
+ *   @p nd is less than 0, @p{__libc_decimal_round()} shall first subtract
+ *   @p nd from @p{a->dp}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
  *
  * @design
- * 1. If @p nd is greater than or equal to @p 0 and @p nd is less than
- *    @p{(int64_t)a->nd}: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01},
+ * 1. Set @p i to @p{0U}. @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
+ * 2. If @p nd is less than @p{(int64_t)a->nd}:
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01},
  *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02},
  *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03},
  *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04},
  *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05},
- *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06}
- *    1. Set @p n to @p{(size_t)nd}.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_06},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_07}
+ *    1. If @p nd is greater than @p 0:
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01}
- *    2. Call @p round_up() with the arguments @p a and @p n; if the result is
+ *       1. Set @p i to @p{(size_t)nd}.
+ *    2. Call @p round_up() with the arguments @p a and @p nd; if the result is
  *       @p true: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01},
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02},
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03},
- *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
- *       1. Set @p i to @p n. @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
- *       2. While @p i is greater than @p{0U} and @p{a->d[i - 1U]} is equal to
- *          @p{9U}: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04},
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_07}
+ *       1. While @p i is greater than @p{0U} and @p{a->d[i - 1U]} is equal to
+ *          @p{DECIMAL_DIGIT_MAX}:
+ *          @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02}
  *          1. Decrement @p i.
- *       3. If @p i is equal to @p{0U}:
- *          @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}
- *          1. Set @p{a->d[0]} to @p{1U}.
- *          2. Set @p{a->nd} to @p{1U}.
- *          3. Increment @p{a->dp}.
- *       4. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
+ *       2. If @p i is equal to @p{0U}:
+ *          @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03},
+ *          @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_07}
+ *          1. If @p nd is less than @p 0:
+ *             @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_07}
+ *             1. Subtract @p{(int32_t)nd} from @p{a->dp}.
+ *          2. Set @p{a->d[0]} to @p{1U}.
+ *             @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}
+ *          3. Set @p{a->nd} to @p{1U}.
+ *             @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}
+ *          4. Increment @p{a->dp}.
+ *             @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03}
+ *       3. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04}
  *          1. Increment @p{a->d[i - 1U]}.
  *          2. Set @p{a->nd} to @p i.
  *    3. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05}
- *       1. Set @p{a->nd} to @p n.
+ *       1. Set @p{a->nd} to @p i.
  *       2. Call @p{__libc_decimal_trim()} with the argument @p a.
  *
  * @calls
@@ -1301,17 +1426,20 @@ void __libc_decimal_assign(decimal_t *a, uint64_t hi, uint64_t lo)
  */
 void __libc_decimal_round(decimal_t *a, int64_t nd)
 {
-    size_t n;
-    size_t i;
+    size_t i = 0U;
 
-    if ((nd >= 0) && (nd < (int64_t) a->nd)) {
-        n = (size_t) nd;
-        if (round_up(a, n)) {
-            i = n;
-            while ((i > 0U) && (a->d[i - 1U] == 9U)) {
+    if (nd < (int64_t) a->nd) {
+        if (nd > 0) {
+            i = (size_t) nd;
+        }
+        if (round_up(a, nd)) {
+            while ((i > 0U) && (a->d[i - 1U] == DECIMAL_DIGIT_MAX)) {
                 i--;
             }
             if (i == 0U) {
+                if (nd < 0) {
+                    a->dp -= (int32_t) nd;
+                }
                 a->d[0] = 1U;
                 a->nd = 1U;
                 a->dp++;
@@ -1320,8 +1448,147 @@ void __libc_decimal_round(decimal_t *a, int64_t nd)
                 a->nd = i;
             }
         } else {
-            a->nd = n;
+            a->nd = i;
             __libc_decimal_trim(a);
         }
     }
+}
+
+/**
+ * @funcname __libc_decimal_rounding
+ *
+ * @description
+ * Gives the rule by which the conversions round the magnitude of a value of a
+ * sign: the current rounding direction of the floating-point environment
+ * (C standard, POSIX.1-2024), which strtod() and the like and the floating
+ * conversions of printf() follow; @p{FE_UPWARD} rounds a positive value away
+ * from zero and a negative one toward zero, @p{FE_DOWNWARD} the other way.
+ *
+ * @params
+ * @table
+ * @row{negative, bool, [in] Whether the value is negative.}
+ * @endtable
+ *
+ * @return The rule: @p{ROUNDING_NEAREST}, @p{ROUNDING_TOWARD_ZERO} or
+ * @p{ROUNDING_AWAY}.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{rounding, decimal_rounding_e, The result}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01}: If the current
+ *   rounding direction of the calling process is @p{FE_TONEAREST},
+ *   @p{__libc_decimal_rounding()} shall return @p{ROUNDING_NEAREST}.
+ *   @traced_from{SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_07}
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02}: If the current
+ *   rounding direction of the calling process is @p{FE_TOWARDZERO}, or
+ *   @p{FE_UPWARD} with @p negative @p true, or @p{FE_DOWNWARD} with
+ *   @p negative @p false, @p{__libc_decimal_rounding()} shall return
+ *   @p{ROUNDING_TOWARD_ZERO}.
+ *   @traced_from{SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_06}
+ * - @hlrid{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03}: If the current
+ *   rounding direction of the calling process is @p{FE_UPWARD} with
+ *   @p negative @p false, or @p{FE_DOWNWARD} with @p negative @p true,
+ *   @p{__libc_decimal_rounding()} shall return @p{ROUNDING_AWAY}.
+ *   @traced_from{SRQ_LIBC_STDLIB_029, SRQ_LIBC_STDIO_028}
+ *   @traces_to{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_04,
+ *     LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_05}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01}:
+ *   @p{__libc_decimal_rounding()} shall call @p fegetround() once.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02,
+ *     HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02}: If @p fegetround()
+ *   returns @p{FE_TOWARDZERO}, @p{__libc_decimal_rounding()} shall return
+ *   @p{ROUNDING_TOWARD_ZERO}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03}: If @p fegetround()
+ *   returns @p{FE_UPWARD} and @p negative is @p true,
+ *   @p{__libc_decimal_rounding()} shall return @p{ROUNDING_TOWARD_ZERO}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_04}: If @p fegetround()
+ *   returns @p{FE_UPWARD} and @p negative is @p false,
+ *   @p{__libc_decimal_rounding()} shall return @p{ROUNDING_AWAY}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_05}: If @p fegetround()
+ *   returns @p{FE_DOWNWARD} and @p negative is @p true,
+ *   @p{__libc_decimal_rounding()} shall return @p{ROUNDING_AWAY}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_06}: If @p fegetround()
+ *   returns @p{FE_DOWNWARD} and @p negative is @p false,
+ *   @p{__libc_decimal_rounding()} shall return @p{ROUNDING_TOWARD_ZERO}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02}
+ * - @llrid{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_07}: If @p fegetround()
+ *   returns neither @p{FE_TOWARDZERO}, @p{FE_UPWARD} nor @p{FE_DOWNWARD},
+ *   @p{__libc_decimal_rounding()} shall return @p{ROUNDING_NEAREST}.
+ *   @traced_from{HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01}
+ *
+ * @design
+ * 1. Set @p rounding to @p{ROUNDING_NEAREST}.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_07}
+ * 2. Depending on the result of @p fegetround():
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01}
+ *    1. Case @p{FE_TOWARDZERO}:
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02}
+ *       1. Set @p rounding to @p{ROUNDING_TOWARD_ZERO}.
+ *       2. Leave the switch.
+ *    2. Case @p{FE_UPWARD}:
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03},
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_04}
+ *       1. Set @p rounding to @p{ROUNDING_TOWARD_ZERO} if @p negative is
+ *          true, and to @p{ROUNDING_AWAY} if not.
+ *       2. Leave the switch.
+ *    3. Case @p{FE_DOWNWARD}:
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_05},
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_06}
+ *       1. Set @p rounding to @p{ROUNDING_AWAY} if @p negative is true, and
+ *          to @p{ROUNDING_TOWARD_ZERO} if not.
+ *       2. Leave the switch.
+ *    4. Otherwise (default):
+ *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_07}
+ *       1. Leave the switch.
+ * 3. Return @p rounding.
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_04},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_05},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_06},
+ *    @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_07}
+ *
+ * @calls
+ * - fegetround()
+ */
+decimal_rounding_e __libc_decimal_rounding(bool negative)
+{
+    decimal_rounding_e rounding = ROUNDING_NEAREST;
+
+    switch (fegetround()) {
+    case FE_TOWARDZERO:
+        rounding = ROUNDING_TOWARD_ZERO;
+        break;
+    case FE_UPWARD:
+        rounding = negative ? ROUNDING_TOWARD_ZERO : ROUNDING_AWAY;
+        break;
+    case FE_DOWNWARD:
+        rounding = negative ? ROUNDING_AWAY : ROUNDING_TOWARD_ZERO;
+        break;
+    default:
+        /* FE_TONEAREST: to nearest. */
+        break;
+    }
+    return rounding;
 }

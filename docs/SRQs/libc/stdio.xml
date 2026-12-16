@@ -204,7 +204,9 @@
         HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_01
         HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_02
         HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01
-        HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02</para>
+        HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05</para>
     </formalpara>
   </section>
 
@@ -927,16 +929,19 @@
       <literal>%e</literal>, <literal>%E</literal>, <literal>%f</literal>,
       <literal>%F</literal>, <literal>%g</literal> and <literal>%G</literal> of
       the functions of formatted output shall round the value that they convert
-      to the nearest of the values that they can write with the digits that they
-      write, and, of two equally near, to the one whose last digit is
+      to the digits that they write in the current rounding direction of the
+      floating-point environment of the calling process, the direction
+      <literal>FE_TONEAREST</literal> rounding to the nearest of the values that
+      they can write and, of two equally near, to the one whose last digit is
       even.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The standard leaves the rounding of the last digit to the
-        implementation; an exact rounding to nearest writes the same digits on
-        both targets, which <literal>strtod()</literal> reads back as the same
-        value. The rounding direction of <literal>&lt;fenv.h&gt;</literal> will
-        apply when the library provides it.</para>
+      <para>The standard asks that <literal>%a</literal> be correctly rounded,
+        which follows the current rounding direction, and leaves the rounding of
+        the last digit of the other conversions to the implementation; an exact
+        rounding in the current direction writes the same digits on both
+        targets, which <literal>strtod()</literal> reads back as the same value
+        in the same direction.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -955,7 +960,20 @@
         HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_02
         HLRQ_LIBC_FORMAT_FLOAT_PUT_DECIMAL_01
         HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_01
-        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02</para>
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_02
+        HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_03
+        HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_04
+        HLRQ_LIBC_FORMAT_FLOAT_HEX_ROUND_UP_05
+        HLRQ_LIBC_DECIMAL_ROUND_UP_01
+        HLRQ_LIBC_DECIMAL_ROUND_UP_02
+        HLRQ_LIBC_DECIMAL_ROUND_UP_03
+        HLRQ_LIBC_DECIMAL_ROUND_UP_04
+        HLRQ_LIBC_DECIMAL_ROUND_UP_05
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_05
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03</para>
     </formalpara>
   </section>
 

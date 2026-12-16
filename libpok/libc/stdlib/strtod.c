@@ -23,13 +23,19 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: the conversions round in the
+ * current rounding direction; a value that overflows when the direction is
+ * toward zero gives the largest finite value of its sign, and one below the
+ * range of the decimal points gives the least subnormal value when the
+ * direction is away from zero.
  */
 
 /*
  * strtod(), strtof() and strtold() of libpok's C library: the conversion of the
  * number at the start of a string to a floating type, decimal or hexadecimal,
- * an infinity or a NaN, correctly rounded to nearest, ties to even, with the
- * exact decimal numbers of decimal.c.
+ * an infinity or a NaN, correctly rounded in the current rounding direction,
+ * with the exact decimal numbers of decimal.c.
  */
 
 /**
@@ -1523,6 +1529,98 @@ static void set_infinity(const float_format_t *format, float_parts_t *parts)
 }
 
 /**
+ * @funcname set_overflow
+ *
+ * @description
+ * Makes a floating value that overflows the value that its rule of rounding
+ * gives, and marks it out of range: the largest finite value of its format,
+ * all the bits of the significand set and the exponent field of all ones but
+ * the last, when the rule is toward zero, and an infinity when it is to
+ * nearest or away from zero; its sign stays.
+ *
+ * @params
+ * @table
+ * @row{format, const float_format_t *, [in] The format.}
+ * @row{parts, float_parts_t *, [in,out] The value: its rule is read, its
+ *   significand, exponent field and @p range are set.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{i, uint32_t, The index of a bit of the significand}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_STRTOD_SET_OVERFLOW_01}: If @p{parts->rounding} is
+ *   @p{ROUNDING_TOWARD_ZERO}, @p set_overflow() shall set the significand of
+ *   @p parts to 2 to the power @p{format->frac_bits + 1} minus 1,
+ *   @p{parts->biased} to @p{format->exp_ones} minus 1 and @p{parts->range} to
+ *   @p true, leaving @p{parts->negative} as it is.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
+ *   @traces_to{LLRQ_LIBC_STRTOD_SET_OVERFLOW_01,
+ *     LLRQ_LIBC_STRTOD_SET_OVERFLOW_03}
+ * - @hlrid{HLRQ_LIBC_STRTOD_SET_OVERFLOW_02}: If @p{parts->rounding} is
+ *   @p{ROUNDING_NEAREST} or @p{ROUNDING_AWAY}, @p set_overflow() shall make
+ *   @p parts the infinity of @p format and set @p{parts->range} to @p true,
+ *   leaving @p{parts->negative} as it is.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
+ *   @traces_to{LLRQ_LIBC_STRTOD_SET_OVERFLOW_02,
+ *     LLRQ_LIBC_STRTOD_SET_OVERFLOW_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_STRTOD_SET_OVERFLOW_01}: If @p{parts->rounding} is
+ *   @p{ROUNDING_TOWARD_ZERO}, @p set_overflow() shall set @p{parts->hi} and
+ *   @p{parts->lo} to 0, call @p set_bit() once with @p parts and each @p i from
+ *   0 to @p{format->frac_bits}, in order, and set @p{parts->biased} to
+ *   @p{format->exp_ones - 1U}.
+ *   @traced_from{HLRQ_LIBC_STRTOD_SET_OVERFLOW_01}
+ * - @llrid{LLRQ_LIBC_STRTOD_SET_OVERFLOW_02}: If @p{parts->rounding} is not
+ *   @p{ROUNDING_TOWARD_ZERO}, @p set_overflow() shall call @p set_infinity()
+ *   once with @p format and @p parts.
+ *   @traced_from{HLRQ_LIBC_STRTOD_SET_OVERFLOW_02}
+ * - @llrid{LLRQ_LIBC_STRTOD_SET_OVERFLOW_03}: @p set_overflow() shall then set
+ *   @p{parts->range} to @p true.
+ *   @traced_from{HLRQ_LIBC_STRTOD_SET_OVERFLOW_01,
+ *     HLRQ_LIBC_STRTOD_SET_OVERFLOW_02}
+ *
+ * @design
+ * 1. If @p{parts->rounding} is equal to @p{ROUNDING_TOWARD_ZERO}:
+ *    @llrref{LLRQ_LIBC_STRTOD_SET_OVERFLOW_01}
+ *    1. Set @p{parts->hi} to @p{0U}.
+ *    2. Set @p{parts->lo} to @p{0U}.
+ *    3. Set @p i to @p{0U}; then while @p i is less than or equal to
+ *       @p{format->frac_bits}, repeat (after each pass: increment @p i):
+ *       1. Call @p set_bit() with the arguments @p parts and @p i.
+ *    4. Set @p{parts->biased} to @p{format->exp_ones - 1U}.
+ * 2. Otherwise: @llrref{LLRQ_LIBC_STRTOD_SET_OVERFLOW_02}
+ *    1. Call @p set_infinity() with the arguments @p format and @p parts.
+ * 3. Set @p{parts->range} to @p true. @llrref{LLRQ_LIBC_STRTOD_SET_OVERFLOW_03}
+ *
+ * @calls
+ * - set_bit()
+ * - set_infinity()
+ */
+static void set_overflow(const float_format_t *format, float_parts_t *parts)
+{
+    uint32_t i;
+
+    if (parts->rounding == ROUNDING_TOWARD_ZERO) {
+        parts->hi = 0U;
+        parts->lo = 0U;
+        for (i = 0U; i <= format->frac_bits; i++) {
+            set_bit(parts, i);
+        }
+        parts->biased = format->exp_ones - 1U;
+    } else {
+        set_infinity(format, parts);
+    }
+    parts->range = true;
+}
+
+/**
  * @funcname finish
  *
  * @description
@@ -1530,15 +1628,16 @@ static void set_infinity(const float_format_t *format, float_parts_t *parts)
  * @p{format->frac_bits + 1} bits, and its exponent: a significand that the
  * rounding carried to 2 to the power @p{format->frac_bits + 1} is halved and
  * its exponent incremented; a value beyond the exponents of the format
- * overflows to an infinity; a significand below 2 to the power
+ * overflows, to the value that set_overflow() gives; a significand below 2 to
+ * the power
  * @p{format->frac_bits} makes a subnormal value or 0, which underflowed if the
  * rounding changed it.
  *
  * @params
  * @table
  * @row{format, const float_format_t *, [in] The format.}
- * @row{parts, float_parts_t *, [in,out] The value: its rounded significand is
- *   read, its exponent field and @p range set.}
+ * @row{parts, float_parts_t *, [in,out] The value: its rounded significand
+ *   and its rule are read, its exponent field and @p range set.}
  * @row{exp, int32_t, [in] The exponent of the value, @p{format->bias + 1} or
  *   more.}
  * @row{inexact, bool, [in] Whether the rounding changed the value.}
@@ -1568,8 +1667,11 @@ static void set_infinity(const float_format_t *format, float_parts_t *parts)
  *   2 to the power @p{format->frac_bits} to 2 to the power
  *   @p{format->frac_bits + 1}, and @p exp minus @p{format->bias}, plus 1 for
  *   the latter, is greater than or equal to @p{format->exp_ones}, @p finish()
- *   shall make @p parts an infinity and set @p{parts->range} to @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   shall make @p parts an infinity if @p{parts->rounding} is
+ *   @p{ROUNDING_NEAREST} or @p{ROUNDING_AWAY}, and the largest finite value
+ *   of @p format if it is @p{ROUNDING_TOWARD_ZERO}, and set @p{parts->range}
+ *   to @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_FINISH_01, LLRQ_LIBC_STRTOD_FINISH_02,
  *     LLRQ_LIBC_STRTOD_FINISH_03}
  * - @hlrid{HLRQ_LIBC_STRTOD_FINISH_03}: If the significand of @p parts is less
@@ -1592,8 +1694,8 @@ static void set_infinity(const float_format_t *format, float_parts_t *parts)
  *   @traced_from{HLRQ_LIBC_STRTOD_FINISH_01, HLRQ_LIBC_STRTOD_FINISH_02,
  *     HLRQ_LIBC_STRTOD_FINISH_03}
  * - @llrid{LLRQ_LIBC_STRTOD_FINISH_03}: If the exponent field is greater than
- *   or equal to @p{format->exp_ones}, @p finish() shall call @p set_infinity()
- *   once with @p format and @p parts, and set @p{parts->range} to @p true.
+ *   or equal to @p{format->exp_ones}, @p finish() shall call @p set_overflow()
+ *   once with @p format and @p parts.
  *   @traced_from{HLRQ_LIBC_STRTOD_FINISH_02}
  * - @llrid{LLRQ_LIBC_STRTOD_FINISH_04}: If the exponent field is less than
  *   @p{format->exp_ones} and the index of the highest bit set of the
@@ -1622,8 +1724,7 @@ static void set_infinity(const float_format_t *format, float_parts_t *parts)
  * 4. Set @p field to @p{e - format->bias}. @llrref{LLRQ_LIBC_STRTOD_FINISH_02}
  * 5. If @p field is greater than or equal to @p{(int32_t)format->exp_ones}:
  *    @llrref{LLRQ_LIBC_STRTOD_FINISH_03}
- *    1. Call @p set_infinity() with the arguments @p format and @p parts.
- *    2. Set @p{parts->range} to @p true.
+ *    1. Call @p set_overflow() with the arguments @p format and @p parts.
  * 6. Otherwise, if @p top is less than @p{(int32_t)format->frac_bits}:
  *    @llrref{LLRQ_LIBC_STRTOD_FINISH_04}
  *    1. Set @p{parts->biased} to @p{0U}.
@@ -1634,7 +1735,7 @@ static void set_infinity(const float_format_t *format, float_parts_t *parts)
  * @calls
  * - top_bit()
  * - set_bit()
- * - set_infinity()
+ * - set_overflow()
  */
 static void finish(const float_format_t *format, float_parts_t *parts,
                    int32_t exp, bool inexact)
@@ -1652,8 +1753,7 @@ static void finish(const float_format_t *format, float_parts_t *parts,
     }
     field = e - format->bias;
     if (field >= (int32_t) format->exp_ones) {
-        set_infinity(format, parts);
-        parts->range = true;
+        set_overflow(format, parts);
     } else if (top < (int32_t) format->frac_bits) {
         parts->biased = 0U;
         parts->range = inexact;
@@ -1831,19 +1931,20 @@ static int32_t normalize(decimal_t *a)
  * @funcname decimal_to_parts
  *
  * @description
- * Makes a floating value of a format from a decimal number, rounded to nearest,
- * ties to even: the number is normalized, shifted right to the smallest
+ * Makes a floating value of a format from a decimal number, rounded by the rule
+ * @p{parts->rounding}: the number is normalized, shifted right to the smallest
  * exponent of the format if it is below it (a subnormal value), shifted left by
  * @p{format->frac_bits + 1} bits and rounded to an integer, the significand,
- * and finish() ends the value. A point beyond @p{format->max_dp} overflows to
- * an infinity, one below @p{format->min_dp} underflows to 0.
+ * and finish() ends the value. A point beyond @p{format->max_dp} overflows, to
+ * the value that set_overflow() gives; one below @p{format->min_dp} underflows,
+ * to 0, or to the least subnormal value if the rule is away from zero.
  *
  * @params
  * @table
  * @row{a, decimal_t *, [in,out] The decimal number, which is changed.}
  * @row{format, const float_format_t *, [in] The format.}
- * @row{parts, float_parts_t *, [in,out] The value: its significand, exponent
- *   field and @p range are set; it is 0 on entry.}
+ * @row{parts, float_parts_t *, [in,out] The value: its rule is read, its
+ *   significand, exponent field and @p range are set; it is 0 on entry.}
  * @endtable
  *
  * @globals
@@ -1863,33 +1964,40 @@ static int32_t normalize(decimal_t *a)
  *   @traces_to{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01}
  * - @hlrid{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_02}: If @p a is not 0 and
  *   @p{a->dp} is greater than @p{format->max_dp}, @p decimal_to_parts() shall
- *   make @p parts an infinity and set @p{parts->range} to @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   make @p parts an infinity if @p{parts->rounding} is @p{ROUNDING_NEAREST} or
+ *   @p{ROUNDING_AWAY}, and the largest finite value of @p format if it is
+ *   @p{ROUNDING_TOWARD_ZERO}, and set @p{parts->range} to @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_02}
- * - @hlrid{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03}: If @p a is not 0 and
- *   @p{a->dp} is less than @p{format->min_dp}, @p decimal_to_parts() shall set
- *   @p{parts->range} to @p true, leaving its significand and exponent field 0.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ * - @hlrid{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03}: If @p a is not 0,
+ *   @p{a->dp} is less than @p{format->min_dp}, and @p{parts->rounding} is
+ *   @p{ROUNDING_NEAREST} or @p{ROUNDING_TOWARD_ZERO}, @p decimal_to_parts()
+ *   shall set @p{parts->range} to @p true, leaving its significand and exponent
+ *   field 0.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01,
- *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03}
+ *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03,
+ *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_08}
  * - @hlrid{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04}: If @p a is not 0, @p{a->dp}
  *   is from @p{format->min_dp} to @p{format->max_dp}, and the value of
- *   @p format nearest to @p a, ties to even, is a finite normal value,
- *   @p decimal_to_parts() shall set the significand and the exponent field of
- *   @p parts to those of that value.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @p format to which @p a rounds by the rule @p{parts->rounding} is a finite
+ *   normal value, @p decimal_to_parts() shall set the significand and the
+ *   exponent field of @p parts to those of that value.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}
  * - @hlrid{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05}: If @p a is not 0, @p{a->dp}
- *   is from @p{format->min_dp} to @p{format->max_dp}, and the value of
- *   @p format nearest to @p a, ties to even, is beyond the largest finite value
- *   of @p format, @p decimal_to_parts() shall make @p parts an infinity and set
+ *   is from @p{format->min_dp} to @p{format->max_dp}, and @p a, rounded by the
+ *   rule @p{parts->rounding} to the precision of @p format, is beyond its
+ *   largest finite value, @p decimal_to_parts() shall make @p parts an infinity
+ *   if the rule is @p{ROUNDING_NEAREST} or @p{ROUNDING_AWAY}, and the largest
+ *   finite value of @p format if it is @p{ROUNDING_TOWARD_ZERO}, and set
  *   @p{parts->range} to @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05,
@@ -1897,16 +2005,25 @@ static int32_t normalize(decimal_t *a)
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}
  * - @hlrid{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}: If @p a is not 0, @p{a->dp}
  *   is from @p{format->min_dp} to @p{format->max_dp}, and the value of
- *   @p format nearest to @p a, ties to even, is subnormal or 0,
- *   @p decimal_to_parts() shall set the significand and the exponent field of
- *   @p parts to those of that value, and set @p{parts->range} to @p true if the
- *   value differs from @p a, leaving it as it is if not.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @p format to which @p a rounds by the rule @p{parts->rounding} is subnormal
+ *   or 0, @p decimal_to_parts() shall set the significand and the exponent
+ *   field of @p parts to those of that value, and set @p{parts->range} to
+ *   @p true if the value differs from @p a, leaving it as it is if not.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06,
  *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}
+ * - @hlrid{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}: If @p a is not 0,
+ *   @p{a->dp} is less than @p{format->min_dp}, and @p{parts->rounding} is
+ *   @p{ROUNDING_AWAY}, @p decimal_to_parts() shall set the significand of
+ *   @p parts to 1, the least subnormal value with its exponent field 0, and
+ *   @p{parts->range} to @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
+ *   @traces_to{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01,
+ *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03,
+ *     LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_08}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01}: If and only if @p{a->nd} is
@@ -1916,16 +2033,17 @@ static int32_t normalize(decimal_t *a)
  *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03,
  *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04,
  *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05,
- *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}
+ *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06,
+ *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}
  * - @llrid{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_02}: If @p{a->nd} is greater than
  *   0 and @p{a->dp} is greater than @p{format->max_dp}, @p decimal_to_parts()
- *   shall call @p set_infinity() once with @p format and @p parts, and set
- *   @p{parts->range} to @p true.
+ *   shall call @p set_overflow() once with @p format and @p parts.
  *   @traced_from{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_02}
  * - @llrid{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03}: If @p{a->nd} is greater than
  *   0 and @p{a->dp} is less than @p{format->min_dp}, @p decimal_to_parts()
  *   shall set @p{parts->range} to @p true.
- *   @traced_from{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03}
+ *   @traced_from{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03,
+ *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}
  * - @llrid{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04}: If @p{a->nd} is greater than
  *   0 and @p{a->dp} is from @p{format->min_dp} to @p{format->max_dp},
  *   @p decimal_to_parts() shall call @p normalize() once with @p a and take its
@@ -1943,9 +2061,9 @@ static int32_t normalize(decimal_t *a)
  * - @llrid{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}: @p decimal_to_parts() shall
  *   then call @p{__libc_decimal_shift()} with @p a and
  *   @p{format->frac_bits + 1}, take as @p inexact whether @p{a->trunc} is
- *   @p true or @p{a->nd} is greater than @p{a->dp}, and call
- *   @p{__libc_decimal_rounded_integer()} with @p a and the addresses of
- *   @p{parts->hi} and @p{parts->lo}.
+ *   @p true or @p{a->nd} is greater than @p{a->dp}, set @p{a->rounding} to
+ *   @p{parts->rounding}, and call @p{__libc_decimal_rounded_integer()} with
+ *   @p a and the addresses of @p{parts->hi} and @p{parts->lo}.
  *   @traced_from{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04,
  *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05,
  *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}
@@ -1955,6 +2073,12 @@ static int32_t normalize(decimal_t *a)
  *   @traced_from{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04,
  *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05,
  *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}
+ * - @llrid{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_08}: If and only if @p{a->nd} is
+ *   greater than 0, @p{a->dp} is less than @p{format->min_dp} and
+ *   @p{parts->rounding} is @p{ROUNDING_AWAY}, @p decimal_to_parts() shall
+ *   first set @p{parts->lo} to 1.
+ *   @traced_from{HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03,
+ *     HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}
  *
  * @design
  * 1. Set @p emin to @p{format->bias + 1}.
@@ -1963,11 +2087,15 @@ static int32_t normalize(decimal_t *a)
  *    @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_01}
  *    1. If @p{a->dp} is greater than @p{format->max_dp}:
  *       @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_02}
- *       1. Call @p set_infinity() with the arguments @p format and @p parts.
- *       2. Set @p{parts->range} to @p true.
+ *       1. Call @p set_overflow() with the arguments @p format and @p parts.
  *    2. Otherwise, if @p{a->dp} is less than @p{format->min_dp}:
- *       @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03}
- *       1. Set @p{parts->range} to @p true.
+ *       @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03},
+ *       @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_08}
+ *       1. If @p{parts->rounding} is equal to @p{ROUNDING_AWAY}:
+ *          @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_08}
+ *          1. Set @p{parts->lo} to @p{1U}.
+ *       2. Set @p{parts->range} to @p true.
+ *          @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03}
  *    3. Otherwise: @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04},
  *       @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05},
  *       @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06},
@@ -1984,14 +2112,16 @@ static int32_t normalize(decimal_t *a)
  *          @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}
  *       4. Set @p inexact to @p{a->trunc || ((int32_t)a->nd > a->dp)}.
  *          @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}
- *       5. Call @p{__libc_decimal_rounded_integer()} with the arguments @p a,
+ *       5. Set @p{a->rounding} to @p{parts->rounding}.
+ *          @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}
+ *       6. Call @p{__libc_decimal_rounded_integer()} with the arguments @p a,
  *          @p{&parts->hi} and @p{&parts->lo}.
  *          @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06}
- *       6. Call @p finish() with the arguments @p format, @p parts, @p exp and
+ *       7. Call @p finish() with the arguments @p format, @p parts, @p exp and
  *          @p inexact. @llrref{LLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07}
  *
  * @calls
- * - set_infinity()
+ * - set_overflow()
  * - normalize()
  * - `__libc_decimal_shift()`
  * - `__libc_decimal_rounded_integer()`
@@ -2006,9 +2136,11 @@ static void decimal_to_parts(decimal_t *a, const float_format_t *format,
 
     if (a->nd > 0U) {
         if (a->dp > format->max_dp) {
-            set_infinity(format, parts);
-            parts->range = true;
+            set_overflow(format, parts);
         } else if (a->dp < format->min_dp) {
+            if (parts->rounding == ROUNDING_AWAY) {
+                parts->lo = 1U;
+            }
             parts->range = true;
         } else {
             exp = normalize(a);
@@ -2018,6 +2150,7 @@ static void decimal_to_parts(decimal_t *a, const float_format_t *format,
             }
             __libc_decimal_shift(a, (int32_t) format->frac_bits + 1);
             inexact = a->trunc || ((int32_t) a->nd > a->dp);
+            a->rounding = parts->rounding;
             __libc_decimal_rounded_integer(a, &parts->hi, &parts->lo);
             finish(format, parts, exp, inexact);
         }
@@ -2029,14 +2162,16 @@ static void decimal_to_parts(decimal_t *a, const float_format_t *format,
  *
  * @description
  * Shifts the significand of a floating value right by count bits, at most 129
- * of them (all its bits and one), and rounds it to nearest, ties to even: the
- * last bit dropped is the guard bit, and the bits dropped before it, with
- * sticky, make the rest.
+ * of them (all its bits and one), and rounds it by the rule
+ * @p{parts->rounding}: the last bit dropped is the guard bit, and the bits
+ * dropped before it, with sticky, make the rest; to nearest, ties to even, it
+ * is increased when the guard bit is 1 and the rest or its bit 0 is 1, away
+ * from zero when the guard bit or the rest is 1, and never toward zero.
  *
  * @params
  * @table
- * @row{parts, float_parts_t *, [in,out] The value: its significand is shifted
- *   and rounded.}
+ * @row{parts, float_parts_t *, [in,out] The value: its rule is read, its
+ *   significand is shifted and rounded.}
  * @row{count, int64_t, [in] The number of bits dropped, none if 0 or less.}
  * @row{sticky, bool, [in] Whether nonzero bits were dropped below the
  *   significand before.}
@@ -2053,6 +2188,7 @@ static void decimal_to_parts(decimal_t *a, const float_format_t *format,
  * @row{i, int64_t, The number of bits dropped so far}
  * @row{guard, bool, The last bit dropped}
  * @row{rest, bool, Whether a bit dropped before it, or sticky, is 1}
+ * @row{up, bool, Whether the significand is increased}
  * @endtable
  *
  * @hlr
@@ -2062,35 +2198,61 @@ static void decimal_to_parts(decimal_t *a, const float_format_t *format,
  *   @p count bits, if @p count is greater than 0, and return @p false.
  *   @traced_from{SRQ_LIBC_STDLIB_012}
  *   @traces_to{LLRQ_LIBC_STRTOD_DROP_BITS_01, LLRQ_LIBC_STRTOD_DROP_BITS_02,
- *     LLRQ_LIBC_STRTOD_DROP_BITS_05}
- * - @hlrid{HLRQ_LIBC_STRTOD_DROP_BITS_02}: If @p sticky is @p true or a bit of
- *   the significand of @p parts below bit @p count is 1, @p drop_bits() shall
- *   set the significand to it divided by 2 to the power @p count, rounded to
- *   the nearest integer, ties to even, an exact half being rounded up if
- *   @p sticky is @p true, and return @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *     LLRQ_LIBC_STRTOD_DROP_BITS_05, LLRQ_LIBC_STRTOD_DROP_BITS_06}
+ * - @hlrid{HLRQ_LIBC_STRTOD_DROP_BITS_02}: If @p{parts->rounding} is
+ *   @p{ROUNDING_NEAREST}, and @p sticky is @p true or a bit of the significand
+ *   of @p parts below bit @p count is 1, @p drop_bits() shall set the
+ *   significand to it divided by 2 to the power @p count, rounded to the
+ *   nearest integer, ties to even, an exact half being rounded up if @p sticky
+ *   is @p true, and return @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_DROP_BITS_01, LLRQ_LIBC_STRTOD_DROP_BITS_02,
  *     LLRQ_LIBC_STRTOD_DROP_BITS_03, LLRQ_LIBC_STRTOD_DROP_BITS_04}
+ * - @hlrid{HLRQ_LIBC_STRTOD_DROP_BITS_03}: If @p{parts->rounding} is
+ *   @p{ROUNDING_TOWARD_ZERO}, and @p sticky is @p true or a bit of the
+ *   significand of @p parts below bit @p count is 1, @p drop_bits() shall set
+ *   the significand to it divided by 2 to the power @p count, without its
+ *   fraction, and return @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_029}
+ *   @traces_to{LLRQ_LIBC_STRTOD_DROP_BITS_01, LLRQ_LIBC_STRTOD_DROP_BITS_04,
+ *     LLRQ_LIBC_STRTOD_DROP_BITS_06}
+ * - @hlrid{HLRQ_LIBC_STRTOD_DROP_BITS_04}: If @p{parts->rounding} is
+ *   @p{ROUNDING_AWAY}, and @p sticky is @p true or a bit of the significand of
+ *   @p parts below bit @p count is 1, @p drop_bits() shall set the significand
+ *   to it divided by 2 to the power @p count, without its fraction, plus 1,
+ *   and return @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_029}
+ *   @traces_to{LLRQ_LIBC_STRTOD_DROP_BITS_01, LLRQ_LIBC_STRTOD_DROP_BITS_03,
+ *     LLRQ_LIBC_STRTOD_DROP_BITS_04, LLRQ_LIBC_STRTOD_DROP_BITS_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRTOD_DROP_BITS_01}: @p drop_bits() shall repeat,
  *   @p count times but at most 129 times: set @p rest to @p{rest || guard}, set
  *   @p guard to bit 0 of the significand, and shift the significand right by 1
  *   bit, @p guard starting at @p false and @p rest at @p sticky.
- *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_01, HLRQ_LIBC_STRTOD_DROP_BITS_02}
- * - @llrid{LLRQ_LIBC_STRTOD_DROP_BITS_02}: If and only if @p guard is @p true,
- *   and @p rest is @p true or bit 0 of the significand is 1, @p drop_bits()
- *   shall then increment @p{parts->lo}.
+ *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_01, HLRQ_LIBC_STRTOD_DROP_BITS_02,
+ *     HLRQ_LIBC_STRTOD_DROP_BITS_03, HLRQ_LIBC_STRTOD_DROP_BITS_04}
+ * - @llrid{LLRQ_LIBC_STRTOD_DROP_BITS_02}: If @p{parts->rounding} is
+ *   @p{ROUNDING_NEAREST}, @p drop_bits() shall then increment @p{parts->lo} if
+ *   and only if @p guard is @p true, and @p rest is @p true or bit 0 of the
+ *   significand is 1.
  *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_01, HLRQ_LIBC_STRTOD_DROP_BITS_02}
  * - @llrid{LLRQ_LIBC_STRTOD_DROP_BITS_03}: If and only if @p{parts->lo} is 0
  *   after that increment, @p drop_bits() shall increment @p{parts->hi}.
- *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_02}
+ *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_02, HLRQ_LIBC_STRTOD_DROP_BITS_04}
  * - @llrid{LLRQ_LIBC_STRTOD_DROP_BITS_04}: If @p guard or @p rest is @p true,
  *   @p drop_bits() shall return @p true.
- *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_02}
+ *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_02, HLRQ_LIBC_STRTOD_DROP_BITS_03,
+ *     HLRQ_LIBC_STRTOD_DROP_BITS_04}
  * - @llrid{LLRQ_LIBC_STRTOD_DROP_BITS_05}: If @p guard and @p rest are
  *   @p false, @p drop_bits() shall return @p false.
  *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_01}
+ * - @llrid{LLRQ_LIBC_STRTOD_DROP_BITS_06}: If @p{parts->rounding} is not
+ *   @p{ROUNDING_NEAREST}, @p drop_bits() shall then increment @p{parts->lo} if
+ *   and only if @p{parts->rounding} is @p{ROUNDING_AWAY}, and @p guard or
+ *   @p rest is @p true.
+ *   @traced_from{HLRQ_LIBC_STRTOD_DROP_BITS_01, HLRQ_LIBC_STRTOD_DROP_BITS_03,
+ *     HLRQ_LIBC_STRTOD_DROP_BITS_04}
  *
  * @design
  * 1. Set @p guard to @p false. @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_01}
@@ -2102,13 +2264,19 @@ static void decimal_to_parts(decimal_t *a, const float_format_t *format,
  *    2. Set @p guard to @p{(parts->lo & 1U) != 0U}.
  *    3. Set @p{parts->lo} to @p{(parts->lo >> 1) | (parts->hi << 63)}.
  *    4. Shift @p{parts->hi} right by @p 1 bit.
- * 4. If @p guard is true, and @p rest is true or @p{parts->lo & 1U} is not
- *    equal to @p{0U}: @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_02}
+ * 4. If @p{parts->rounding} is equal to @p{ROUNDING_NEAREST}:
+ *    @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_02}
+ *    1. Set @p up to @p{guard && (rest || ((parts->lo & 1U) != 0U))}.
+ * 5. Otherwise: @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_06}
+ *    1. Set @p up to
+ *       @p{(parts->rounding == ROUNDING_AWAY) && (guard || rest)}.
+ * 6. If @p up is true: @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_02},
+ *    @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_06}
  *    1. Increment @p{parts->lo}.
  *    2. If @p{parts->lo} is equal to @p{0U}:
  *       @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_03}
  *       1. Increment @p{parts->hi}.
- * 5. Return @p{guard || rest}. @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_04},
+ * 7. Return @p{guard || rest}. @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_04},
  *    @llrref{LLRQ_LIBC_STRTOD_DROP_BITS_05}
  *
  * @calls
@@ -2119,6 +2287,7 @@ static bool drop_bits(float_parts_t *parts, int64_t count, bool sticky)
     int64_t i;
     bool guard = false;
     bool rest = sticky;
+    bool up;
 
     for (i = 0; (i < count) && (i < 129); i++) {
         rest = rest || guard;
@@ -2126,7 +2295,12 @@ static bool drop_bits(float_parts_t *parts, int64_t count, bool sticky)
         parts->lo = (parts->lo >> 1) | (parts->hi << 63);
         parts->hi >>= 1;
     }
-    if (guard && (rest || ((parts->lo & 1U) != 0U))) {
+    if (parts->rounding == ROUNDING_NEAREST) {
+        up = guard && (rest || ((parts->lo & 1U) != 0U));
+    } else {
+        up = (parts->rounding == ROUNDING_AWAY) && (guard || rest);
+    }
+    if (up) {
         parts->lo++;
         if (parts->lo == 0U) {
             parts->hi++;
@@ -2139,18 +2313,19 @@ static bool drop_bits(float_parts_t *parts, int64_t count, bool sticky)
  * @funcname round_binary
  *
  * @description
- * Makes a floating value of a format from a hexadecimal number, rounded to
- * nearest, ties to even: the significand is the integer of the number shifted
- * so that its highest bit is bit @p{format->frac_bits}, or lower for a
+ * Makes a floating value of a format from a hexadecimal number, rounded by the
+ * rule @p{parts->rounding}: the significand is the integer of the number
+ * shifted so that its highest bit is bit @p{format->frac_bits}, or lower for a
  * subnormal value, and rounded by drop_bits(), and finish() ends the value. A
- * number beyond the exponents of the format overflows to an infinity.
+ * number beyond the exponents of the format overflows, to the value that
+ * set_overflow() gives.
  *
  * @params
  * @table
  * @row{number, const hex_number_t *, [in] The number, not 0.}
  * @row{format, const float_format_t *, [in] The format.}
- * @row{parts, float_parts_t *, [in,out] The value: its significand, exponent
- *   field and @p range are set; it is 0 on entry.}
+ * @row{parts, float_parts_t *, [in,out] The value: its rule is read, its
+ *   significand, exponent field and @p range are set; it is 0 on entry.}
  * @endtable
  *
  * @globals
@@ -2168,27 +2343,30 @@ static bool drop_bits(float_parts_t *parts, int64_t count, bool sticky)
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_STRTOD_ROUND_BINARY_01}: If @p number is not 0 and the
- *   value of @p format nearest to it, ties to even, is a finite normal value,
- *   @p round_binary() shall set the significand and the exponent field of
- *   @p parts to those of that value.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   value of @p format to which it rounds by the rule @p{parts->rounding} is a
+ *   finite normal value, @p round_binary() shall set the significand and the
+ *   exponent field of @p parts to those of that value.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_ROUND_BINARY_01,
  *     LLRQ_LIBC_STRTOD_ROUND_BINARY_03, LLRQ_LIBC_STRTOD_ROUND_BINARY_04,
  *     LLRQ_LIBC_STRTOD_ROUND_BINARY_05}
- * - @hlrid{HLRQ_LIBC_STRTOD_ROUND_BINARY_02}: If @p number is not 0 and the
- *   value of @p format nearest to it, ties to even, is beyond the largest
- *   finite value of @p format, @p round_binary() shall make @p parts an
- *   infinity and set @p{parts->range} to @p true.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ * - @hlrid{HLRQ_LIBC_STRTOD_ROUND_BINARY_02}: If @p number is not 0 and,
+ *   rounded by the rule @p{parts->rounding} to the precision of @p format, is
+ *   beyond its largest finite value, @p round_binary() shall make @p parts an
+ *   infinity if the rule is @p{ROUNDING_NEAREST} or @p{ROUNDING_AWAY}, and the
+ *   largest finite value of @p format if it is @p{ROUNDING_TOWARD_ZERO}, and
+ *   set @p{parts->range} to @p true.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_ROUND_BINARY_01,
  *     LLRQ_LIBC_STRTOD_ROUND_BINARY_02, LLRQ_LIBC_STRTOD_ROUND_BINARY_03,
  *     LLRQ_LIBC_STRTOD_ROUND_BINARY_04, LLRQ_LIBC_STRTOD_ROUND_BINARY_05}
  * - @hlrid{HLRQ_LIBC_STRTOD_ROUND_BINARY_03}: If @p number is not 0 and the
- *   value of @p format nearest to it, ties to even, is subnormal or 0,
- *   @p round_binary() shall set the significand and the exponent field of
- *   @p parts to those of that value, and set @p{parts->range} to @p true if the
- *   value differs from @p number, leaving it as it is if not.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   value of @p format to which it rounds by the rule @p{parts->rounding} is
+ *   subnormal or 0, @p round_binary() shall set the significand and the
+ *   exponent field of @p parts to those of that value, and set
+ *   @p{parts->range} to @p true if the value differs from @p number, leaving
+ *   it as it is if not.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_ROUND_BINARY_01,
  *     LLRQ_LIBC_STRTOD_ROUND_BINARY_03, LLRQ_LIBC_STRTOD_ROUND_BINARY_04,
  *     LLRQ_LIBC_STRTOD_ROUND_BINARY_05}
@@ -2201,8 +2379,8 @@ static bool drop_bits(float_parts_t *parts, int64_t count, bool sticky)
  *     HLRQ_LIBC_STRTOD_ROUND_BINARY_02, HLRQ_LIBC_STRTOD_ROUND_BINARY_03}
  * - @llrid{LLRQ_LIBC_STRTOD_ROUND_BINARY_02}: If the exponent minus
  *   @p{format->bias} is greater than or equal to @p{format->exp_ones},
- *   @p round_binary() shall call @p set_infinity() once with @p format and
- *   @p parts, and set @p{parts->range} to @p true.
+ *   @p round_binary() shall call @p set_overflow() once with @p format and
+ *   @p parts.
  *   @traced_from{HLRQ_LIBC_STRTOD_ROUND_BINARY_02}
  * - @llrid{LLRQ_LIBC_STRTOD_ROUND_BINARY_03}: If the exponent minus
  *   @p{format->bias} is less than @p{format->exp_ones}, @p round_binary() shall
@@ -2234,8 +2412,7 @@ static bool drop_bits(float_parts_t *parts, int64_t count, bool sticky)
  *    1. Set @p exp to @p emin.
  * 4. If @p{exp - format->bias} is greater than or equal to
  *    @p{(int64_t)format->exp_ones}: @llrref{LLRQ_LIBC_STRTOD_ROUND_BINARY_02}
- *    1. Call @p set_infinity() with the arguments @p format and @p parts.
- *    2. Set @p{parts->range} to @p true.
+ *    1. Call @p set_overflow() with the arguments @p format and @p parts.
  * 5. Otherwise: @llrref{LLRQ_LIBC_STRTOD_ROUND_BINARY_03},
  *    @llrref{LLRQ_LIBC_STRTOD_ROUND_BINARY_04},
  *    @llrref{LLRQ_LIBC_STRTOD_ROUND_BINARY_05}
@@ -2259,7 +2436,7 @@ static bool drop_bits(float_parts_t *parts, int64_t count, bool sticky)
  *
  * @calls
  * - top_bit()
- * - set_infinity()
+ * - set_overflow()
  * - drop_bits()
  * - finish()
  */
@@ -2276,8 +2453,7 @@ static void round_binary(const hex_number_t *number,
         exp = emin;
     }
     if ((exp - format->bias) >= (int64_t) format->exp_ones) {
-        set_infinity(format, parts);
-        parts->range = true;
+        set_overflow(format, parts);
     } else {
         parts->hi = number->hi;
         parts->lo = number->lo;
@@ -2464,9 +2640,9 @@ static void assemble(const float_format_t *format, const float_parts_t *parts,
  *
  * @description
  * Converts the number that scan() found to a floating value of a format,
- * rounded to nearest, ties to even, writes its bytes, sets errno to ERANGE if
- * it overflowed or underflowed, and stores the end of the number at *endptr:
- * the work of strtod(), strtof() and strtold().
+ * rounded in the current rounding direction, writes its bytes, sets errno to
+ * ERANGE if it overflowed or underflowed, and stores the end of the number at
+ * *endptr: the work of strtod(), strtof() and strtold().
  *
  * @params
  * @table
@@ -2490,36 +2666,38 @@ static void assemble(const float_format_t *format, const float_parts_t *parts,
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_STRTOD_CONVERT_01}: If @p{subject->form} is
- *   @p{NUMBER_DECIMAL} or @p{NUMBER_HEX} and the value of @p format nearest to
- *   the number at @p{subject->digits}, ties to even, with the sign of
- *   @p{subject->negative}, is finite, and normal or equal to the number,
- *   @p convert() shall write the bytes of that value at @p bytes, and store
- *   @p{subject->end} at @p{*endptr} if @p endptr is not @p NULL, without
- *   changing @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   @p{NUMBER_DECIMAL} or @p{NUMBER_HEX} and the value of @p format to which
+ *   the number at @p{subject->digits}, with the sign of @p{subject->negative},
+ *   rounds in the current rounding direction is finite, and normal or equal to
+ *   the number, @p convert() shall write the bytes of that value at @p bytes,
+ *   and store @p{subject->end} at @p{*endptr} if @p endptr is not @p NULL,
+ *   without changing @p errno.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_CONVERT_01, LLRQ_LIBC_STRTOD_CONVERT_02,
  *     LLRQ_LIBC_STRTOD_CONVERT_03, LLRQ_LIBC_STRTOD_CONVERT_04,
  *     LLRQ_LIBC_STRTOD_CONVERT_09, LLRQ_LIBC_STRTOD_CONVERT_10}
  * - @hlrid{HLRQ_LIBC_STRTOD_CONVERT_02}: If @p{subject->form} is
- *   @p{NUMBER_DECIMAL} or @p{NUMBER_HEX} and the value of @p format nearest to
- *   the number at @p{subject->digits}, ties to even, with the sign of
- *   @p{subject->negative}, is beyond the largest finite value of @p format,
- *   @p convert() shall write the bytes of the infinity of that sign at
- *   @p bytes, set @p errno to @p{ERANGE}, and store @p{subject->end} at
- *   @p{*endptr} if @p endptr is not @p NULL.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   @p{NUMBER_DECIMAL} or @p{NUMBER_HEX}, the number at @p{subject->digits},
+ *   with the sign of @p{subject->negative}, rounded to the precision of
+ *   @p format in the current rounding direction, is beyond the largest finite
+ *   value of @p format, and that direction is @p{FE_TONEAREST}, @p{FE_UPWARD}
+ *   for a positive number or @p{FE_DOWNWARD} for a negative one, @p convert()
+ *   shall write the bytes of the infinity of that sign at @p bytes, set
+ *   @p errno to @p{ERANGE}, and store @p{subject->end} at @p{*endptr} if
+ *   @p endptr is not @p NULL.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_CONVERT_01, LLRQ_LIBC_STRTOD_CONVERT_02,
  *     LLRQ_LIBC_STRTOD_CONVERT_03, LLRQ_LIBC_STRTOD_CONVERT_04,
  *     LLRQ_LIBC_STRTOD_CONVERT_08, LLRQ_LIBC_STRTOD_CONVERT_09,
  *     LLRQ_LIBC_STRTOD_CONVERT_10}
  * - @hlrid{HLRQ_LIBC_STRTOD_CONVERT_03}: If @p{subject->form} is
- *   @p{NUMBER_DECIMAL} or @p{NUMBER_HEX} and the value of @p format nearest to
- *   the number at @p{subject->digits}, ties to even, with the sign of
- *   @p{subject->negative}, is subnormal or 0 and differs from the number,
- *   @p convert() shall write the bytes of that value at @p bytes, set @p errno
- *   to @p{ERANGE}, and store @p{subject->end} at @p{*endptr} if @p endptr is
- *   not @p NULL.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   @p{NUMBER_DECIMAL} or @p{NUMBER_HEX} and the value of @p format to which
+ *   the number at @p{subject->digits}, with the sign of @p{subject->negative},
+ *   rounds in the current rounding direction is subnormal or 0 and differs
+ *   from the number, @p convert() shall write the bytes of that value at
+ *   @p bytes, set @p errno to @p{ERANGE}, and store @p{subject->end} at
+ *   @p{*endptr} if @p endptr is not @p NULL.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_CONVERT_01, LLRQ_LIBC_STRTOD_CONVERT_02,
  *     LLRQ_LIBC_STRTOD_CONVERT_03, LLRQ_LIBC_STRTOD_CONVERT_04,
  *     LLRQ_LIBC_STRTOD_CONVERT_08, LLRQ_LIBC_STRTOD_CONVERT_09,
@@ -2548,31 +2726,47 @@ static void assemble(const float_format_t *format, const float_parts_t *parts,
  *   @traced_from{SRQ_LIBC_STDLIB_012}
  *   @traces_to{LLRQ_LIBC_STRTOD_CONVERT_01, LLRQ_LIBC_STRTOD_CONVERT_07,
  *     LLRQ_LIBC_STRTOD_CONVERT_09, LLRQ_LIBC_STRTOD_CONVERT_10}
+ * - @hlrid{HLRQ_LIBC_STRTOD_CONVERT_07}: If @p{subject->form} is
+ *   @p{NUMBER_DECIMAL} or @p{NUMBER_HEX}, the number at @p{subject->digits},
+ *   with the sign of @p{subject->negative}, rounded to the precision of
+ *   @p format in the current rounding direction, is beyond the largest finite
+ *   value of @p format, and that direction is @p{FE_TOWARDZERO}, @p{FE_UPWARD}
+ *   for a negative number or @p{FE_DOWNWARD} for a positive one, @p convert()
+ *   shall write the bytes of the largest finite value of @p format with that
+ *   sign at @p bytes, set @p errno to @p{ERANGE}, and store @p{subject->end} at
+ *   @p{*endptr} if @p endptr is not @p NULL.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOD_CONVERT_01, LLRQ_LIBC_STRTOD_CONVERT_02,
+ *     LLRQ_LIBC_STRTOD_CONVERT_03, LLRQ_LIBC_STRTOD_CONVERT_04,
+ *     LLRQ_LIBC_STRTOD_CONVERT_08, LLRQ_LIBC_STRTOD_CONVERT_09,
+ *     LLRQ_LIBC_STRTOD_CONVERT_10}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_01}: @p convert() shall start @p parts with
- *   a significand and an exponent field of 0, @p{parts.range} @p false, and
- *   @p{parts.negative} @p{subject->negative}.
+ *   a significand and an exponent field of 0, @p{parts.range} @p false,
+ *   @p{parts.negative} @p{subject->negative}, and @p{parts.rounding} the result
+ *   of @p{__libc_decimal_rounding()}, called once with @p{subject->negative}.
  *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_01, HLRQ_LIBC_STRTOD_CONVERT_02,
  *     HLRQ_LIBC_STRTOD_CONVERT_03, HLRQ_LIBC_STRTOD_CONVERT_04,
- *     HLRQ_LIBC_STRTOD_CONVERT_05, HLRQ_LIBC_STRTOD_CONVERT_06}
+ *     HLRQ_LIBC_STRTOD_CONVERT_05, HLRQ_LIBC_STRTOD_CONVERT_06,
+ *     HLRQ_LIBC_STRTOD_CONVERT_07}
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_02}: If @p{subject->form} is
  *   @p{NUMBER_DECIMAL}, @p convert() shall call @p parse_decimal() once with
  *   @p{subject->digits} and @p a, then @p decimal_to_parts() once with @p a,
  *   @p format and the address of @p parts.
  *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_01, HLRQ_LIBC_STRTOD_CONVERT_02,
- *     HLRQ_LIBC_STRTOD_CONVERT_03}
+ *     HLRQ_LIBC_STRTOD_CONVERT_03, HLRQ_LIBC_STRTOD_CONVERT_07}
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_03}: If @p{subject->form} is
  *   @p{NUMBER_HEX}, @p convert() shall call @p parse_hex() once with
  *   @p{subject->digits} and the address of @p number.
  *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_01, HLRQ_LIBC_STRTOD_CONVERT_02,
- *     HLRQ_LIBC_STRTOD_CONVERT_03}
+ *     HLRQ_LIBC_STRTOD_CONVERT_03, HLRQ_LIBC_STRTOD_CONVERT_07}
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_04}: If and only if @p{subject->form} is
  *   @p{NUMBER_HEX} and the integer of @p number is not 0, @p convert() shall
  *   call @p round_binary() once with the address of @p number, @p format and
  *   the address of @p parts.
  *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_01, HLRQ_LIBC_STRTOD_CONVERT_02,
- *     HLRQ_LIBC_STRTOD_CONVERT_03}
+ *     HLRQ_LIBC_STRTOD_CONVERT_03, HLRQ_LIBC_STRTOD_CONVERT_07}
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_05}: If @p{subject->form} is
  *   @p{NUMBER_INFINITY}, @p convert() shall call @p set_infinity() once with
  *   @p format and the address of @p parts.
@@ -2587,24 +2781,30 @@ static void assemble(const float_format_t *format, const float_parts_t *parts,
  *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_06}
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_08}: If and only if @p{parts.range} is then
  *   @p true, @p convert() shall set @p errno to @p{ERANGE}.
- *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_02, HLRQ_LIBC_STRTOD_CONVERT_03}
+ *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_02, HLRQ_LIBC_STRTOD_CONVERT_03,
+ *     HLRQ_LIBC_STRTOD_CONVERT_07}
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_09}: @p convert() shall then call
  *   @p assemble() once with @p format, the address of @p parts and @p bytes.
  *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_01, HLRQ_LIBC_STRTOD_CONVERT_02,
  *     HLRQ_LIBC_STRTOD_CONVERT_03, HLRQ_LIBC_STRTOD_CONVERT_04,
- *     HLRQ_LIBC_STRTOD_CONVERT_05, HLRQ_LIBC_STRTOD_CONVERT_06}
+ *     HLRQ_LIBC_STRTOD_CONVERT_05, HLRQ_LIBC_STRTOD_CONVERT_06,
+ *     HLRQ_LIBC_STRTOD_CONVERT_07}
  * - @llrid{LLRQ_LIBC_STRTOD_CONVERT_10}: If and only if @p endptr is not
  *   @p NULL, @p convert() shall then store @p{subject->end} at @p{*endptr}.
  *   @traced_from{HLRQ_LIBC_STRTOD_CONVERT_01, HLRQ_LIBC_STRTOD_CONVERT_02,
  *     HLRQ_LIBC_STRTOD_CONVERT_03, HLRQ_LIBC_STRTOD_CONVERT_04,
- *     HLRQ_LIBC_STRTOD_CONVERT_05, HLRQ_LIBC_STRTOD_CONVERT_06}
+ *     HLRQ_LIBC_STRTOD_CONVERT_05, HLRQ_LIBC_STRTOD_CONVERT_06,
+ *     HLRQ_LIBC_STRTOD_CONVERT_07}
  *
  * @design
- * 1. Set the members of @p parts to @p{0U}, @p{0U}, @p{0U}, @p false and
- *    @p false. @llrref{LLRQ_LIBC_STRTOD_CONVERT_01}
+ * 1. Set the members of @p parts to @p{0U}, @p{0U}, @p{0U}, @p false,
+ *    @p false and @p{ROUNDING_NEAREST}. @llrref{LLRQ_LIBC_STRTOD_CONVERT_01}
  * 2. Set @p{parts.negative} to @p{subject->negative}.
  *    @llrref{LLRQ_LIBC_STRTOD_CONVERT_01}
- * 3. Depending on @p{subject->form}: @llrref{LLRQ_LIBC_STRTOD_CONVERT_02},
+ * 3. Call @p{__libc_decimal_rounding()} with the argument
+ *    @p{subject->negative}, and store the result in @p{parts.rounding}.
+ *    @llrref{LLRQ_LIBC_STRTOD_CONVERT_01}
+ * 4. Depending on @p{subject->form}: @llrref{LLRQ_LIBC_STRTOD_CONVERT_02},
  *    @llrref{LLRQ_LIBC_STRTOD_CONVERT_03},
  *    @llrref{LLRQ_LIBC_STRTOD_CONVERT_04},
  *    @llrref{LLRQ_LIBC_STRTOD_CONVERT_05},
@@ -2634,14 +2834,15 @@ static void assemble(const float_format_t *format, const float_parts_t *parts,
  *       3. Leave the switch.
  *    5. Otherwise (default): @llrref{LLRQ_LIBC_STRTOD_CONVERT_07}
  *       1. Leave the switch.
- * 4. If @p{parts.range} is true: @llrref{LLRQ_LIBC_STRTOD_CONVERT_08}
+ * 5. If @p{parts.range} is true: @llrref{LLRQ_LIBC_STRTOD_CONVERT_08}
  *    1. Set @p errno to @p{ERANGE}.
- * 5. Call @p assemble() with the arguments @p format, @p{&parts} and @p bytes.
+ * 6. Call @p assemble() with the arguments @p format, @p{&parts} and @p bytes.
  *    @llrref{LLRQ_LIBC_STRTOD_CONVERT_09}
- * 6. If @p endptr is not @p NULL: @llrref{LLRQ_LIBC_STRTOD_CONVERT_10}
+ * 7. If @p endptr is not @p NULL: @llrref{LLRQ_LIBC_STRTOD_CONVERT_10}
  *    1. Set @p{*endptr} to @p{subject->end}, as @p{char *}.
  *
  * @calls
+ * - `__libc_decimal_rounding()`
  * - parse_decimal()
  * - decimal_to_parts()
  * - parse_hex()
@@ -2656,9 +2857,10 @@ static void convert(const number_subject_t *subject, char **endptr,
                     uint8_t *bytes)
 {
     hex_number_t number;
-    float_parts_t parts = { 0U, 0U, 0U, false, false };
+    float_parts_t parts = { 0U, 0U, 0U, false, false, ROUNDING_NEAREST };
 
     parts.negative = subject->negative;
+    parts.rounding = __libc_decimal_rounding(subject->negative);
     switch (subject->form) {
     case NUMBER_DECIMAL:
         parse_decimal(subject->digits, a);
@@ -2700,12 +2902,13 @@ static void convert(const number_subject_t *subject, char **endptr,
  *
  * @description
  * Converts the number at the start of a string, after its white space, to a
- * double, rounded to nearest, ties to even (C standard, POSIX.1-2024): a
- * decimal number, 0x or 0X and a hexadecimal number, INF or INFINITY, or NAN
- * with an optional sequence in parentheses, in any case, after an optional
- * sign. A value beyond the range of a double gives HUGE_VAL with its sign and
- * sets errno to ERANGE, as does a subnormal or 0 value that differs from the
- * number.
+ * double, rounded in the current rounding direction (C standard,
+ * POSIX.1-2024): a decimal number, 0x or 0X and a hexadecimal number, INF or
+ * INFINITY, or NAN with an optional sequence in parentheses, in any case, after
+ * an optional sign. A value beyond the range of a double gives HUGE_VAL with
+ * its sign, or the largest finite double with its sign if the direction
+ * rounds it toward zero, and sets errno to ERANGE, as does a subnormal or 0
+ * value that differs from the number.
  *
  * @params
  * @table
@@ -2714,8 +2917,8 @@ static void convert(const number_subject_t *subject, char **endptr,
  *   or nptr if there is none, is stored, or NULL.}
  * @endtable
  *
- * @return The value of the number, HUGE_VAL with its sign if it overflows, or 0
- * if there is none.
+ * @return The value of the number, HUGE_VAL or the largest finite double with
+ * its sign if it overflows, or 0 if there is none.
  *
  * @globals
  * @table
@@ -2737,36 +2940,38 @@ static void convert(const number_subject_t *subject, char **endptr,
  *   decimal digits with at most one point and at least one digit, then an
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
- *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the double
- *   nearest to it, ties to even, is finite, and normal or equal to the number,
- *   @p strtod() shall return that value and store at @p{*endptr}, if @p endptr
- *   is not @p NULL, the address of the byte after the number, without changing
- *   @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the double to
+ *   which it rounds in the current rounding direction is finite, and normal or
+ *   equal to the number, @p strtod() shall return that value and store at
+ *   @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after the
+ *   number, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOD_01}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOD_02}: If @p nptr holds, after its leading
  *   white-space bytes, a decimal number (an optional @p{'+'} or @p{'-'}, then
  *   decimal digits with at most one point and at least one digit, then an
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
- *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the double
- *   nearest to it, ties to even, is beyond the largest finite double,
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), the number, rounded
+ *   to the precision of a double in the current rounding direction, is beyond
+ *   the largest finite double, and that direction is @p{FE_TONEAREST},
+ *   @p{FE_UPWARD} for a positive number or @p{FE_DOWNWARD} for a negative one,
  *   @p strtod() shall return @p{HUGE_VAL} with the sign of the number, set
  *   @p errno to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not
  *   @p NULL, the address of the byte after the number.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOD_01}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOD_03}: If @p nptr holds, after its leading
  *   white-space bytes, a decimal number (an optional @p{'+'} or @p{'-'}, then
  *   decimal digits with at most one point and at least one digit, then an
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
- *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the double
- *   nearest to it, ties to even, is subnormal or 0 and differs from the number,
- *   @p strtod() shall return that value, set @p errno to @p{ERANGE}, and store
- *   at @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after
- *   the number.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the double to
+ *   which it rounds in the current rounding direction is subnormal or 0 and
+ *   differs from the number, @p strtod() shall return that value, set @p errno
+ *   to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not @p NULL, the
+ *   address of the byte after the number.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOD_01}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOD_04}: If @p nptr holds, after its leading
  *   white-space bytes and an optional @p{'+'} or @p{'-'}, the letters INF in
@@ -2789,6 +2994,20 @@ static void convert(const number_subject_t *subject, char **endptr,
  *   at @p{*endptr} if @p endptr is not @p NULL, without changing @p errno.
  *   @traced_from{SRQ_LIBC_STDLIB_012}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOD_01}
+ * - @hlrid{HLRQ_LIBC_STRTOD_STRTOD_07}: If @p nptr holds, after its leading
+ *   white-space bytes, a decimal number (an optional @p{'+'} or @p{'-'}, then
+ *   decimal digits with at most one point and at least one digit, then an
+ *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
+ *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), the number, rounded
+ *   to the precision of a double in the current rounding direction, is beyond
+ *   the largest finite double, and that direction is @p{FE_TOWARDZERO},
+ *   @p{FE_UPWARD} for a negative number or @p{FE_DOWNWARD} for a positive one,
+ *   @p strtod() shall return the largest finite double with the sign of the
+ *   number, set @p errno to @p{ERANGE}, and store at @p{*endptr}, if @p endptr
+ *   is not @p NULL, the address of the byte after the number.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOD_STRTOD_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRTOD_STRTOD_01}: @p strtod() shall call @p scan() once
@@ -2798,11 +3017,13 @@ static void convert(const number_subject_t *subject, char **endptr,
  *   @p digits, and @p{value.bytes}, and return @p{value.d}.
  *   @traced_from{HLRQ_LIBC_STRTOD_STRTOD_01, HLRQ_LIBC_STRTOD_STRTOD_02,
  *     HLRQ_LIBC_STRTOD_STRTOD_03, HLRQ_LIBC_STRTOD_STRTOD_04,
- *     HLRQ_LIBC_STRTOD_STRTOD_05, HLRQ_LIBC_STRTOD_STRTOD_06}
+ *     HLRQ_LIBC_STRTOD_STRTOD_05, HLRQ_LIBC_STRTOD_STRTOD_06,
+ *     HLRQ_LIBC_STRTOD_STRTOD_07}
  *
  * @design
  * 1. Set the members of @p a to @p digits, @p{DECIMAL_DIGITS_SHORT}, @p{0U},
- *    @p 0 and @p false. @llrref{LLRQ_LIBC_STRTOD_STRTOD_01}
+ *    @p 0, @p false and @p{ROUNDING_NEAREST}.
+ *    @llrref{LLRQ_LIBC_STRTOD_STRTOD_01}
  * 2. Call @p scan() with the arguments @p nptr and @p{&subject}.
  *    @llrref{LLRQ_LIBC_STRTOD_STRTOD_01}
  * 3. Call @p convert() with the arguments @p{&subject}, @p endptr,
@@ -2817,7 +3038,8 @@ static void convert(const number_subject_t *subject, char **endptr,
 double strtod(const char *nptr, char **endptr)
 {
     uint8_t digits[DECIMAL_DIGITS_SHORT + DECIMAL_SHIFT_DIGITS];
-    decimal_t a = { digits, DECIMAL_DIGITS_SHORT, 0U, 0, false };
+    decimal_t a = { digits, DECIMAL_DIGITS_SHORT, 0U, 0, false,
+                    ROUNDING_NEAREST };
     number_subject_t subject;
     float_bytes_t value;
 
@@ -2831,11 +3053,13 @@ double strtod(const char *nptr, char **endptr)
  *
  * @description
  * Converts the number at the start of a string, after its white space, to a
- * float, rounded to nearest, ties to even (C standard, POSIX.1-2024): a decimal
- * number, 0x or 0X and a hexadecimal number, INF or INFINITY, or NAN with an
- * optional sequence in parentheses, in any case, after an optional sign. A
- * value beyond the range of a float gives HUGE_VALF with its sign and sets
- * errno to ERANGE, as does a subnormal or 0 value that differs from the number.
+ * float, rounded in the current rounding direction (C standard,
+ * POSIX.1-2024): a decimal number, 0x or 0X and a hexadecimal number, INF or
+ * INFINITY, or NAN with an optional sequence in parentheses, in any case, after
+ * an optional sign. A value beyond the range of a float gives HUGE_VALF with
+ * its sign, or the largest finite float with its sign if the direction rounds
+ * it toward zero, and sets errno to ERANGE, as does a subnormal or 0 value that
+ * differs from the number.
  *
  * @params
  * @table
@@ -2844,8 +3068,8 @@ double strtod(const char *nptr, char **endptr)
  *   or nptr if there is none, is stored, or NULL.}
  * @endtable
  *
- * @return The value of the number, HUGE_VALF with its sign if it overflows, or
- * 0 if there is none.
+ * @return The value of the number, HUGE_VALF or the largest finite float with
+ * its sign if it overflows, or 0 if there is none.
  *
  * @globals
  * @table
@@ -2867,36 +3091,38 @@ double strtod(const char *nptr, char **endptr)
  *   decimal digits with at most one point and at least one digit, then an
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
- *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the float
- *   nearest to it, ties to even, is finite, and normal or equal to the number,
- *   @p strtof() shall return that value and store at @p{*endptr}, if @p endptr
- *   is not @p NULL, the address of the byte after the number, without changing
- *   @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the float to
+ *   which it rounds in the current rounding direction is finite, and normal or
+ *   equal to the number, @p strtof() shall return that value and store at
+ *   @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after the
+ *   number, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOF_01}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOF_02}: If @p nptr holds, after its leading
  *   white-space bytes, a decimal number (an optional @p{'+'} or @p{'-'}, then
  *   decimal digits with at most one point and at least one digit, then an
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
- *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the float
- *   nearest to it, ties to even, is beyond the largest finite float,
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), the number, rounded
+ *   to the precision of a float in the current rounding direction, is beyond
+ *   the largest finite float, and that direction is @p{FE_TONEAREST},
+ *   @p{FE_UPWARD} for a positive number or @p{FE_DOWNWARD} for a negative one,
  *   @p strtof() shall return @p{HUGE_VALF} with the sign of the number, set
  *   @p errno to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not
  *   @p NULL, the address of the byte after the number.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOF_01}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOF_03}: If @p nptr holds, after its leading
  *   white-space bytes, a decimal number (an optional @p{'+'} or @p{'-'}, then
  *   decimal digits with at most one point and at least one digit, then an
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
- *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the float
- *   nearest to it, ties to even, is subnormal or 0 and differs from the number,
- *   @p strtof() shall return that value, set @p errno to @p{ERANGE}, and store
- *   at @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after
- *   the number.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the float to
+ *   which it rounds in the current rounding direction is subnormal or 0 and
+ *   differs from the number, @p strtof() shall return that value, set @p errno
+ *   to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not @p NULL, the
+ *   address of the byte after the number.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOF_01}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOF_04}: If @p nptr holds, after its leading
  *   white-space bytes and an optional @p{'+'} or @p{'-'}, the letters INF in
@@ -2919,6 +3145,20 @@ double strtod(const char *nptr, char **endptr)
  *   at @p{*endptr} if @p endptr is not @p NULL, without changing @p errno.
  *   @traced_from{SRQ_LIBC_STDLIB_012}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOF_01}
+ * - @hlrid{HLRQ_LIBC_STRTOD_STRTOF_07}: If @p nptr holds, after its leading
+ *   white-space bytes, a decimal number (an optional @p{'+'} or @p{'-'}, then
+ *   decimal digits with at most one point and at least one digit, then an
+ *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
+ *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), the number, rounded
+ *   to the precision of a float in the current rounding direction, is beyond
+ *   the largest finite float, and that direction is @p{FE_TOWARDZERO},
+ *   @p{FE_UPWARD} for a negative number or @p{FE_DOWNWARD} for a positive one,
+ *   @p strtof() shall return the largest finite float with the sign of the
+ *   number, set @p errno to @p{ERANGE}, and store at @p{*endptr}, if @p endptr
+ *   is not @p NULL, the address of the byte after the number.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOD_STRTOF_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRTOD_STRTOF_01}: @p strtof() shall call @p scan() once
@@ -2928,11 +3168,13 @@ double strtod(const char *nptr, char **endptr)
  *   @p digits, and @p{value.bytes}, and return @p{value.f}.
  *   @traced_from{HLRQ_LIBC_STRTOD_STRTOF_01, HLRQ_LIBC_STRTOD_STRTOF_02,
  *     HLRQ_LIBC_STRTOD_STRTOF_03, HLRQ_LIBC_STRTOD_STRTOF_04,
- *     HLRQ_LIBC_STRTOD_STRTOF_05, HLRQ_LIBC_STRTOD_STRTOF_06}
+ *     HLRQ_LIBC_STRTOD_STRTOF_05, HLRQ_LIBC_STRTOD_STRTOF_06,
+ *     HLRQ_LIBC_STRTOD_STRTOF_07}
  *
  * @design
  * 1. Set the members of @p a to @p digits, @p{DECIMAL_DIGITS_SHORT}, @p{0U},
- *    @p 0 and @p false. @llrref{LLRQ_LIBC_STRTOD_STRTOF_01}
+ *    @p 0, @p false and @p{ROUNDING_NEAREST}.
+ *    @llrref{LLRQ_LIBC_STRTOD_STRTOF_01}
  * 2. Call @p scan() with the arguments @p nptr and @p{&subject}.
  *    @llrref{LLRQ_LIBC_STRTOD_STRTOF_01}
  * 3. Call @p convert() with the arguments @p{&subject}, @p endptr,
@@ -2947,7 +3189,8 @@ double strtod(const char *nptr, char **endptr)
 float strtof(const char *nptr, char **endptr)
 {
     uint8_t digits[DECIMAL_DIGITS_SHORT + DECIMAL_SHIFT_DIGITS];
-    decimal_t a = { digits, DECIMAL_DIGITS_SHORT, 0U, 0, false };
+    decimal_t a = { digits, DECIMAL_DIGITS_SHORT, 0U, 0, false,
+                    ROUNDING_NEAREST };
     number_subject_t subject;
     float_bytes_t value;
 
@@ -2962,8 +3205,8 @@ float strtof(const char *nptr, char **endptr)
  * @description
  * Converts the number at the start of a string, after its white space, to a
  * long double (the x87 extended format of x86_64, IEEE 754 binary128 on arm64),
- * rounded to nearest, ties to even (C standard, POSIX.1-2024), as strtod() does
- * for a double. The digits of a decimal number are kept in
+ * rounded in the current rounding direction (C standard, POSIX.1-2024), as
+ * strtod() does for a double. The digits of a decimal number are kept in
  * @p{DECIMAL_DIGITS_LONG + DECIMAL_SHIFT_DIGITS} bytes from malloc(): without
  * them, no number is converted and errno is ENOMEM.
  *
@@ -2974,8 +3217,9 @@ float strtof(const char *nptr, char **endptr)
  *   or nptr if there is none, is stored, or NULL.}
  * @endtable
  *
- * @return The value of the number, HUGE_VALL with its sign if it overflows, or
- * 0 if there is none or its digits cannot be allocated.
+ * @return The value of the number, HUGE_VALL or the largest finite long double
+ * with its sign if it overflows, or 0 if there is none or its digits cannot be
+ * allocated.
  *
  * @globals
  * @table
@@ -2996,11 +3240,11 @@ float strtof(const char *nptr, char **endptr)
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
  *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the long double
- *   nearest to it, ties to even, is finite, and normal or equal to the number,
- *   @p strtold() shall return that value and store at @p{*endptr}, if @p endptr
- *   is not @p NULL, the address of the byte after the number, without changing
- *   @p errno.
- *   @traced_from{SRQ_LIBC_STDLIB_012}
+ *   to which it rounds in the current rounding direction is finite, and normal
+ *   or equal to the number, @p strtold() shall return that value and store at
+ *   @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after the
+ *   number, without changing @p errno.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOLD_01, LLRQ_LIBC_STRTOD_STRTOLD_02,
  *     LLRQ_LIBC_STRTOD_STRTOLD_04}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOLD_02}: If @p nptr holds, after its leading
@@ -3008,12 +3252,14 @@ float strtof(const char *nptr, char **endptr)
  *   decimal digits with at most one point and at least one digit, then an
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
- *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the long double
- *   nearest to it, ties to even, is beyond the largest finite long double,
- *   @p strtold() shall return @p{HUGE_VALL} with the sign of the number, set
- *   @p errno to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not
- *   @p NULL, the address of the byte after the number.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), the number, rounded
+ *   to the precision of a long double in the current rounding direction, is
+ *   beyond the largest finite long double, and that direction is
+ *   @p{FE_TONEAREST}, @p{FE_UPWARD} for a positive number or @p{FE_DOWNWARD}
+ *   for a negative one, @p strtold() shall return @p{HUGE_VALL} with the sign
+ *   of the number, set @p errno to @p{ERANGE}, and store at @p{*endptr}, if
+ *   @p endptr is not @p NULL, the address of the byte after the number.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOLD_01, LLRQ_LIBC_STRTOD_STRTOLD_02,
  *     LLRQ_LIBC_STRTOD_STRTOLD_04}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOLD_03}: If @p nptr holds, after its leading
@@ -3022,11 +3268,11 @@ float strtof(const char *nptr, char **endptr)
  *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
  *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
  *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), and the long double
- *   nearest to it, ties to even, is subnormal or 0 and differs from the number,
- *   @p strtold() shall return that value, set @p errno to @p{ERANGE}, and store
- *   at @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after
- *   the number.
- *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
+ *   to which it rounds in the current rounding direction is subnormal or 0 and
+ *   differs from the number, @p strtold() shall return that value, set @p errno
+ *   to @p{ERANGE}, and store at @p{*endptr}, if @p endptr is not @p NULL, the
+ *   address of the byte after the number.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOLD_01, LLRQ_LIBC_STRTOD_STRTOLD_02,
  *     LLRQ_LIBC_STRTOD_STRTOLD_04}
  * - @hlrid{HLRQ_LIBC_STRTOD_STRTOLD_04}: If @p nptr holds, after its leading
@@ -3062,6 +3308,22 @@ float strtof(const char *nptr, char **endptr)
  *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_STRTOD_STRTOLD_01, LLRQ_LIBC_STRTOD_STRTOLD_02,
  *     LLRQ_LIBC_STRTOD_STRTOLD_03, LLRQ_LIBC_STRTOD_STRTOLD_04}
+ * - @hlrid{HLRQ_LIBC_STRTOD_STRTOLD_08}: If @p nptr holds, after its leading
+ *   white-space bytes, a decimal number (an optional @p{'+'} or @p{'-'}, then
+ *   decimal digits with at most one point and at least one digit, then an
+ *   optional exponent: @p{'e'} or @p{'E'}, an optional sign and decimal digits)
+ *   or a hexadecimal one (the same with @p{0x} or @p{0X} before hexadecimal
+ *   digits, and @p{'p'} or @p{'P'} for @p{'e'} or @p{'E'}), the number, rounded
+ *   to the precision of a long double in the current rounding direction, is
+ *   beyond the largest finite long double, and that direction is
+ *   @p{FE_TOWARDZERO}, @p{FE_UPWARD} for a negative number or @p{FE_DOWNWARD}
+ *   for a positive one, @p strtold() shall return the largest finite long
+ *   double with the sign of the number, set @p errno to @p{ERANGE}, and store
+ *   at @p{*endptr}, if @p endptr is not @p NULL, the address of the byte after
+ *   the number.
+ *   @traced_from{SRQ_LIBC_STDLIB_012, SRQ_LIBC_STDLIB_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_STRTOD_STRTOLD_01, LLRQ_LIBC_STRTOD_STRTOLD_02,
+ *     LLRQ_LIBC_STRTOD_STRTOLD_04}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRTOD_STRTOLD_01}: @p strtold() shall call @p scan() once
@@ -3069,7 +3331,7 @@ float strtof(const char *nptr, char **endptr)
  *   @traced_from{HLRQ_LIBC_STRTOD_STRTOLD_01, HLRQ_LIBC_STRTOD_STRTOLD_02,
  *     HLRQ_LIBC_STRTOD_STRTOLD_03, HLRQ_LIBC_STRTOD_STRTOLD_04,
  *     HLRQ_LIBC_STRTOD_STRTOLD_05, HLRQ_LIBC_STRTOD_STRTOLD_06,
- *     HLRQ_LIBC_STRTOD_STRTOLD_07}
+ *     HLRQ_LIBC_STRTOD_STRTOLD_07, HLRQ_LIBC_STRTOD_STRTOLD_08}
  * - @llrid{LLRQ_LIBC_STRTOD_STRTOLD_02}: If and only if @p{subject.form} is
  *   @p{NUMBER_DECIMAL}, @p strtold() shall call @p malloc() once with
  *   @p{DECIMAL_DIGITS_LONG + DECIMAL_SHIFT_DIGITS} and take its result as the
@@ -3077,7 +3339,7 @@ float strtof(const char *nptr, char **endptr)
  *   @traced_from{HLRQ_LIBC_STRTOD_STRTOLD_01, HLRQ_LIBC_STRTOD_STRTOLD_02,
  *     HLRQ_LIBC_STRTOD_STRTOLD_03, HLRQ_LIBC_STRTOD_STRTOLD_04,
  *     HLRQ_LIBC_STRTOD_STRTOLD_05, HLRQ_LIBC_STRTOD_STRTOLD_06,
- *     HLRQ_LIBC_STRTOD_STRTOLD_07}
+ *     HLRQ_LIBC_STRTOD_STRTOLD_07, HLRQ_LIBC_STRTOD_STRTOLD_08}
  * - @llrid{LLRQ_LIBC_STRTOD_STRTOLD_03}: If and only if @p{subject.form} is
  *   @p{NUMBER_DECIMAL} and @p malloc() returns @p NULL, @p strtold() shall set
  *   @p{subject.form} to @p{NUMBER_NONE}, @p{subject.negative} to @p false and
@@ -3092,11 +3354,11 @@ float strtof(const char *nptr, char **endptr)
  *   @traced_from{HLRQ_LIBC_STRTOD_STRTOLD_01, HLRQ_LIBC_STRTOD_STRTOLD_02,
  *     HLRQ_LIBC_STRTOD_STRTOLD_03, HLRQ_LIBC_STRTOD_STRTOLD_04,
  *     HLRQ_LIBC_STRTOD_STRTOLD_05, HLRQ_LIBC_STRTOD_STRTOLD_06,
- *     HLRQ_LIBC_STRTOD_STRTOLD_07}
+ *     HLRQ_LIBC_STRTOD_STRTOLD_07, HLRQ_LIBC_STRTOD_STRTOLD_08}
  *
  * @design
- * 1. Set the members of @p a to @p NULL, @p{DECIMAL_DIGITS_LONG}, @p{0U}, @p 0
- *    and @p false. @llrref{LLRQ_LIBC_STRTOD_STRTOLD_04}
+ * 1. Set the members of @p a to @p NULL, @p{DECIMAL_DIGITS_LONG}, @p{0U}, @p 0,
+ *    @p false and @p{ROUNDING_NEAREST}. @llrref{LLRQ_LIBC_STRTOD_STRTOLD_04}
  * 2. Call @p scan() with the arguments @p nptr and @p{&subject}.
  *    @llrref{LLRQ_LIBC_STRTOD_STRTOLD_01}
  * 3. If @p{subject.form} is equal to @p{NUMBER_DECIMAL}:
@@ -3123,7 +3385,8 @@ float strtof(const char *nptr, char **endptr)
  */
 long double strtold(const char *nptr, char **endptr)
 {
-    decimal_t a = { NULL, DECIMAL_DIGITS_LONG, 0U, 0, false };
+    decimal_t a = { NULL, DECIMAL_DIGITS_LONG, 0U, 0, false,
+                    ROUNDING_NEAREST };
     number_subject_t subject;
     float_bytes_t value;
 

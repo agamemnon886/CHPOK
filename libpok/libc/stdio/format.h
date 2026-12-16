@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: __libc_format_length(), which
  * sscanf() calls too, is declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: FORMAT_HEX_HALF_DIGIT, for the
+ * rounding of the conversion %a in the current rounding direction.
  */
 
 /*
@@ -137,6 +140,16 @@
  * of a significand of 113 bits.
  */
 #define FORMAT_HEX_DIGITS 28U
+
+/**
+ * @macroname FORMAT_HEX_HALF_DIGIT
+ *
+ * @description
+ * The hexadecimal digit that is half a unit of the digit before it: 8; the
+ * rounding of the conversion @p{%%a} to nearest compares the first digit
+ * dropped with it.
+ */
+#define FORMAT_HEX_HALF_DIGIT 8U
 
 /**
  * @macroname FORMAT_LOG10_2

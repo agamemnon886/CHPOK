@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: DECIMAL_INTEGER_DIGITS,
  * __libc_decimal_assign() and __libc_decimal_round() are added for the
  * floating conversions of printf().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-16: decimal_rounding_e and the member
+ * rounding of decimal_t and float_parts_t, with __libc_decimal_rounding(), for
+ * the rounding of the conversions in the current rounding direction.
  */
 
 /*
@@ -119,6 +123,24 @@
 #define DECIMAL_INTEGER_DIGITS 39U
 
 /**
+ * @macroname DECIMAL_HALF_DIGIT
+ *
+ * @description
+ * The digit that is half a unit of the digit before it: 5; the rounding to
+ * nearest compares the first digit dropped with it.
+ */
+#define DECIMAL_HALF_DIGIT 5U
+
+/**
+ * @macroname DECIMAL_DIGIT_MAX
+ *
+ * @description
+ * The greatest decimal digit: 9; a digit 9 that a rounding increases becomes
+ * 0 and carries into the digit before it.
+ */
+#define DECIMAL_DIGIT_MAX 9U
+
+/**
  * @macroname FLOAT_BYTES
  *
  * @description
@@ -127,14 +149,36 @@
 #define FLOAT_BYTES 16U
 
 /**
+ * @typename decimal_rounding_e
+ *
+ * @description
+ * The rules by which the conversions round the magnitude of a value that they
+ * cannot make or write exactly: the current rounding direction of
+ * @p{<fenv.h>}, as it applies to a value of its sign, which
+ * __libc_decimal_rounding() gives.
+ */
+typedef enum {
+    /** To the nearest, of two equally near to the one whose last digit is
+     * even: @p{FE_TONEAREST} */
+    ROUNDING_NEAREST,
+    /** To the smaller magnitude: @p{FE_TOWARDZERO}, @p{FE_UPWARD} for a
+     * negative value, @p{FE_DOWNWARD} for a positive one */
+    ROUNDING_TOWARD_ZERO,
+    /** To the greater magnitude: @p{FE_UPWARD} for a positive value,
+     * @p{FE_DOWNWARD} for a negative one */
+    ROUNDING_AWAY
+} decimal_rounding_e;
+
+/**
  * @typename decimal_t
  *
  * @description
  * A decimal number: 0.d[0]d[1]...d[nd - 1] times 10 to the power dp, its
  * digits as values 0 to 9, the first not 0 and the last not 0, at most size of
  * them; trunc tells that nonzero digits after the last one were dropped, which
- * makes the value a little greater, for the rounding. A number without digits
- * is 0, with dp 0. The digits have size + @p{DECIMAL_SHIFT_DIGITS} elements.
+ * makes the value a little greater, for the rounding, and rounding how it is
+ * rounded to fewer digits. A number without digits is 0, with dp 0. The
+ * digits have size + @p{DECIMAL_SHIFT_DIGITS} elements.
  */
 typedef struct {
     uint8_t *d;     /**< The digits, the most significant first */
@@ -142,6 +186,8 @@ typedef struct {
     size_t nd;      /**< The number of digits */
     int32_t dp;     /**< The position of the decimal point */
     bool trunc;     /**< Whether nonzero digits were dropped after them */
+    /** The rule by which it is rounded to fewer digits */
+    decimal_rounding_e rounding;
 } decimal_t;
 
 /**
@@ -170,7 +216,8 @@ typedef struct {
  *
  * @description
  * A floating value being made: its significand, up to 128 bits, its exponent
- * field and its sign, and whether it overflowed or underflowed.
+ * field and its sign, whether it overflowed or underflowed, and the rule by
+ * which it is rounded.
  */
 typedef struct {
     uint64_t hi;         /**< Bits 64 to 127 of the significand */
@@ -178,6 +225,8 @@ typedef struct {
     uint32_t biased;     /**< The exponent field */
     bool negative;       /**< Whether the sign bit is set */
     bool range;          /**< Whether it overflowed or underflowed */
+    /** The rule by which its significand is rounded */
+    decimal_rounding_e rounding;
 } float_parts_t;
 
 /*
@@ -251,6 +300,7 @@ void __libc_decimal_rounded_integer(const decimal_t *a, uint64_t *hi,
                                     uint64_t *lo);
 void __libc_decimal_assign(decimal_t *a, uint64_t hi, uint64_t lo);
 void __libc_decimal_round(decimal_t *a, int64_t nd);
+decimal_rounding_e __libc_decimal_rounding(bool negative);
 /** @endprototypes */
 
 #endif /* LIBJET_DECIMAL_H */

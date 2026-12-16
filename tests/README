@@ -69,11 +69,13 @@ libc    Two partitions, each with an error handler. P1 checks libpok's C
         of a bad free()), strdup() and strndup(), <inttypes.h> (imaxabs(),
         imaxdiv(), strtoimax(), strtoumax(), and the PRI and SCN macros,
         checked with snprintf()), strtod(), strtof(), strtold() (correct
-        rounding, overflow, underflow, infinities, NaNs, hexadecimal numbers,
-        and ENOMEM without a heap) and atof(), the functions of formatted
-        output (every conversion, flag, length modifier, numbered arguments,
-        exact and correctly rounded floating digits for double and the long
-        double of each target, %lc and %ls in the C locale, EINVAL,
+        rounding in the four rounding directions of <fenv.h>, overflow to an
+        infinity or to the largest finite value, underflow, infinities, NaNs,
+        hexadecimal numbers, and ENOMEM without a heap) and atof(), the
+        functions of formatted output (every conversion, flag, length
+        modifier, numbered arguments, exact and correctly rounded floating
+        digits for double and the long double of each target, also in the
+        four rounding directions, %lc and %ls in the C locale, EINVAL,
         EOVERFLOW, EILSEQ, and ENOMEM without a heap; snprintf() truncation,
         sprintf()), the functions of formatted input (sscanf() and
         vsscanf(): every conversion, length modifier, numbered arguments,

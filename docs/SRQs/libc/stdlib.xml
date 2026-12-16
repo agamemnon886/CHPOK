@@ -451,7 +451,79 @@
         HLRQ_LIBC_STRTOD_STRTOLD_04
         HLRQ_LIBC_STRTOD_STRTOLD_05
         HLRQ_LIBC_STRTOD_STRTOLD_06
-        HLRQ_LIBC_STRTOD_STRTOLD_07</para>
+        HLRQ_LIBC_STRTOD_STRTOLD_07
+        HLRQ_LIBC_STRTOD_SET_OVERFLOW_01
+        HLRQ_LIBC_STRTOD_SET_OVERFLOW_02
+        HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07
+        HLRQ_LIBC_STRTOD_CONVERT_07
+        HLRQ_LIBC_STRTOD_STRTOD_07
+        HLRQ_LIBC_STRTOD_STRTOF_07
+        HLRQ_LIBC_STRTOD_STRTOLD_08</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDLIB_029" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDLIB_029</phrase></title>
+    <para><literal>strtod()</literal>, <literal>strtof()</literal> and
+      <literal>strtold()</literal> shall round the number that they convert,
+      when their type cannot hold it exactly, in the current rounding
+      direction of the floating-point environment of the calling
+      process.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard asks that a hexadecimal number be correctly rounded,
+        which follows the current rounding direction, and recommends it for a
+        decimal one; an application that sets the rounding direction with
+        <literal>fesetround()</literal> reads numbers as its operations round
+        them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DECIMAL_ROUND_UP_01
+        HLRQ_LIBC_DECIMAL_ROUND_UP_02
+        HLRQ_LIBC_DECIMAL_ROUND_UP_03
+        HLRQ_LIBC_DECIMAL_ROUND_UP_04
+        HLRQ_LIBC_DECIMAL_ROUND_UP_05
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDED_INTEGER_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_01
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_02
+        HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03
+        HLRQ_LIBC_STRTOD_SET_OVERFLOW_01
+        HLRQ_LIBC_STRTOD_SET_OVERFLOW_02
+        HLRQ_LIBC_STRTOD_FINISH_02
+        HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_02
+        HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_03
+        HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_04
+        HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_05
+        HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_06
+        HLRQ_LIBC_STRTOD_DECIMAL_TO_PARTS_07
+        HLRQ_LIBC_STRTOD_DROP_BITS_02
+        HLRQ_LIBC_STRTOD_DROP_BITS_03
+        HLRQ_LIBC_STRTOD_DROP_BITS_04
+        HLRQ_LIBC_STRTOD_ROUND_BINARY_01
+        HLRQ_LIBC_STRTOD_ROUND_BINARY_02
+        HLRQ_LIBC_STRTOD_ROUND_BINARY_03
+        HLRQ_LIBC_STRTOD_CONVERT_01
+        HLRQ_LIBC_STRTOD_CONVERT_02
+        HLRQ_LIBC_STRTOD_CONVERT_03
+        HLRQ_LIBC_STRTOD_CONVERT_07
+        HLRQ_LIBC_STRTOD_STRTOD_01
+        HLRQ_LIBC_STRTOD_STRTOD_02
+        HLRQ_LIBC_STRTOD_STRTOD_03
+        HLRQ_LIBC_STRTOD_STRTOD_07
+        HLRQ_LIBC_STRTOD_STRTOF_01
+        HLRQ_LIBC_STRTOD_STRTOF_02
+        HLRQ_LIBC_STRTOD_STRTOF_03
+        HLRQ_LIBC_STRTOD_STRTOF_07
+        HLRQ_LIBC_STRTOD_STRTOLD_01
+        HLRQ_LIBC_STRTOD_STRTOLD_02
+        HLRQ_LIBC_STRTOD_STRTOLD_03
+        HLRQ_LIBC_STRTOD_STRTOLD_08</para>
     </formalpara>
   </section>
 
