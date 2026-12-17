@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * sqrt().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -71,14 +73,40 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_SQRT_SQRT_01}: If @p x is positive and finite, @p sqrt()
+ *   shall return the square root of @p x, rounded to a double in the current
+ *   rounding direction.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_SQRT_SQRT_01}
+ * - @hlrid{HLRQ_LIBM_SQRT_SQRT_02}: If @p x is +0 or -0, @p sqrt() shall return
+ *   @p x.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_SQRT_SQRT_01}
+ * - @hlrid{HLRQ_LIBM_SQRT_SQRT_03}: If @p x is +infinity, @p sqrt() shall
+ *   return +infinity.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_SQRT_SQRT_01}
+ * - @hlrid{HLRQ_LIBM_SQRT_SQRT_04}: If @p x is negative, -infinity included,
+ *   @p sqrt() shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_SQRT_SQRT_01}
+ * - @hlrid{HLRQ_LIBM_SQRT_SQRT_05}: If @p x is a NaN, @p sqrt() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_SQRT_SQRT_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_SQRT_SQRT_01}: @p sqrt() shall call @p{__ieee754_sqrt()}
+ *   once with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_SQRT_SQRT_01, HLRQ_LIBM_SQRT_SQRT_02,
+ *     HLRQ_LIBM_SQRT_SQRT_03, HLRQ_LIBM_SQRT_SQRT_04, HLRQ_LIBM_SQRT_SQRT_05}
  *
  * @design
  * 1. Call @p{__ieee754_sqrt()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_SQRT_SQRT_01}
  *
  * @calls
- * - @p{__ieee754_sqrt()}
+ * - `__ieee754_sqrt()`
  */
 double sqrt (double x)		/* wrapper sqrt */
 {

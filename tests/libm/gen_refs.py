@@ -25,7 +25,8 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # Modified by Kirill Brazhnikov, 2026-12-17: references of exp(), expm1(),
-# log(), log10(), log1p() and log2().
+# log(), log10(), log1p() and log2(), and of cbrt(), hypot(), pow() and
+# sqrt().
 #
 # Writes tests/libm/P1/src/refs.c, the reference values of the libm test:
 # for each function of REFS, in double and in float, REF_COUNT arguments
@@ -63,6 +64,15 @@ HYP_MAX = {"d": 709.0, "f": 88.0}
 # and normal, less a margin.
 EXP_MIN = {"d": -700.0, "f": -87.0}
 EXP_MAX = {"d": 709.0, "f": 88.0}
+# The least normal and the largest finite magnitude of a result, by
+# format: a reference outside is drawn again.
+RANGE = {"d": (fractions.Fraction(2) ** -1022,
+               fractions.Fraction(2) ** 1024 - fractions.Fraction(2) ** 971),
+         "f": (fractions.Fraction(2) ** -126,
+               fractions.Fraction(2) ** 128 - fractions.Fraction(2) ** 104)}
+# The largest magnitude of an integer exponent of pow() with a negative
+# base whose result is finite for the bases drawn.
+POW_INT = {"d": 300, "f": 30}
 
 
 def frac(v):
@@ -158,6 +168,27 @@ def draw(rng, name, t):
         if k < 0.7:
             return signed(rng, logu(rng, -10, -1))
         return logu(rng, 0, e)
+    if name == "cbrt":
+        if k < 0.4:
+            return rng.uniform(-30.0, 30.0)
+        return signed(rng, logu(rng, -e, e))
+    if name == "sqrt":
+        if k < 0.4:
+            return rng.uniform(0.0, 10.0)
+        return logu(rng, -e, e)
+    if name == "hypot":
+        a = signed(rng, logu(rng, -e / 2, e / 2))
+        return (a, signed(rng, abs(a) * logu(rng, -8, 8)))
+    if name == "pow":
+        if k < 0.4:
+            return (rng.uniform(0.0, 10.0), rng.uniform(-30.0, 30.0))
+        if k < 0.6:
+            return (1.0 + signed(rng, logu(rng, -6, -2)),
+                    signed(rng, logu(rng, 0, 4)))
+        if k < 0.8:
+            return (-rng.uniform(0.1, 10.0),
+                    float(rng.randint(-POW_INT[t], POW_INT[t])))
+        return (logu(rng, -e / 4, e / 4), rng.uniform(-2.0, 2.0))
     raise KeyError(name)
 
 
@@ -167,17 +198,21 @@ FUNCS = {"sin": mpmath.sin, "cos": mpmath.cos, "tan": mpmath.tan,
          "asinh": mpmath.asinh, "acosh": mpmath.acosh,
          "atanh": mpmath.atanh, "exp": mpmath.exp, "expm1": mpmath.expm1,
          "log": mpmath.log, "log10": mpmath.log10, "log1p": mpmath.log1p,
-         "log2": lambda v: mpmath.log(v, 2)}
+         "log2": lambda v: mpmath.log(v, 2), "sqrt": mpmath.sqrt,
+         "cbrt": lambda v: mpmath.sign(v) * mpmath.cbrt(abs(v))}
 # The functions, in the order of their references in refs.c. A function
 # is added at the end, so that the arguments of the others stay the same.
 REFS = ["sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",
         "tanh", "asinh", "acosh", "atanh", "exp", "expm1", "log", "log10",
-        "log1p", "log2"]
+        "log1p", "log2", "cbrt", "hypot", "pow", "sqrt"]
+# The functions of two arguments.
+BINARY = {"atan2": mpmath.atan2, "hypot": mpmath.hypot,
+          "pow": mpmath.power}
 
 
 def exact(name, arg):
-    if name == "atan2":
-        return mpmath.atan2(mpmath.mpf(arg[0]), mpmath.mpf(arg[1]))
+    if name in BINARY:
+        return BINARY[name](mpmath.mpf(arg[0]), mpmath.mpf(arg[1]))
     return FUNCS[name](mpmath.mpf(arg))
 
 
@@ -192,7 +227,9 @@ def entries(rng, name, t):
             continue
         if name == "acosh" and args[0] < 1.0:
             continue
-        v = frac(exact(name, args if name == "atan2" else args[0]))
+        v = frac(exact(name, args if name in BINARY else args[0]))
+        if v == 0 or abs(v) > RANGE[t][1] or abs(v) < RANGE[t][0]:
+            continue
         hi = float(v)
         out.append((args, hi, float(v - fractions.Fraction(hi))))
     return out

@@ -43,7 +43,11 @@
  * expm1(), log(), log10(), log1p() and log2() within 2 ulp at the
  * arguments of refs.c and at their special values, and frexp(), ilogb(),
  * ldexp(), logb(), modf() and scalbn(): their exact results, the values
- * that they store and their exceptions, named after their HLRs.
+ * that they store and their exceptions, named after their HLRs. The power
+ * functions: cbrt(), hypot() and pow() within 2 ulp and sqrt() correctly
+ * rounded at the arguments of refs.c (the table of the functions takes
+ * those of two arguments), their special values, the overflows of
+ * hypot() and pow(), and fabs() with the exact functions.
  */
 
 /*
@@ -56,11 +60,11 @@
  * double infinity), the comparison macros, and the floating-point
  * environment of <fenv.h>, which the processes ENV_A and ENV_B check per
  * process in NORMAL mode (ENV_A prints the DONE line), the
- * trigonometric, hyperbolic, exponential and logarithmic functions: their
- * accuracy against the references of refs.c, and their special values and
- * exceptions, and the functions with an exact result (frexp(), ilogb(),
- * ldexp(), logb(), modf(), scalbn()): their results, what they store and
- * their exceptions. The
+ * trigonometric, hyperbolic, exponential, logarithmic and power functions:
+ * their accuracy against the references of refs.c, and their special
+ * values and exceptions, and the functions with an exact result (fabs(),
+ * frexp(), ilogb(), ldexp(), logb(), modf(), scalbn()): their results,
+ * what they store and their exceptions. The
  * other references are written with GCC's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
  * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
@@ -119,6 +123,8 @@
 
 /* The accuracy that the HLRs require, in ulp. */
 #define MAX_ULP 2.0
+/* The bound of sqrt() and sqrtf(), which round correctly: half an ulp. */
+#define SQRT_ULP 0.5
 /* The error given to an infinite or NaN result: above any bound. */
 #define BAD_ERROR 1.0e9
 
@@ -824,6 +830,8 @@ static double magnitude(double d)
 /* The functions of one argument checked against refs.c. */
 typedef double (*double_fn_t)(double);
 typedef float (*float_fn_t)(float);
+typedef double (*double_fn2_t)(double, double);
+typedef float (*float_fn2_t)(float, float);
 
 typedef struct {
     const char *name;
@@ -833,48 +841,71 @@ typedef struct {
     float_fn_t f;
     const ref_double_t *dref;
     const ref_float_t *fref;
+    double_fn2_t d2;
+    float_fn2_t f2;
+    double max_ulp;
 } unary_t;
 
 static const unary_t unary[] = {
-    { "sin", "SIN_SIN", "SINF_SINF", sin, sinf, ref_sin, ref_sinf },
-    { "cos", "COS_COS", "COSF_COSF", cos, cosf, ref_cos, ref_cosf },
-    { "tan", "TAN_TAN", "TANF_TANF", tan, tanf, ref_tan, ref_tanf },
-    { "asin", "ASIN_ASIN", "ASINF_ASINF", asin, asinf, ref_asin, ref_asinf },
-    { "acos", "ACOS_ACOS", "ACOSF_ACOSF", acos, acosf, ref_acos, ref_acosf },
-    { "atan", "ATAN_ATAN", "ATANF_ATANF", atan, atanf, ref_atan, ref_atanf },
-    { "sinh", "SINH_SINH", "SINHF_SINHF", sinh, sinhf, ref_sinh, ref_sinhf },
-    { "cosh", "COSH_COSH", "COSHF_COSHF", cosh, coshf, ref_cosh, ref_coshf },
-    { "tanh", "TANH_TANH", "TANHF_TANHF", tanh, tanhf, ref_tanh, ref_tanhf },
+    /* A function of two arguments has d and f NULL, and d2 and f2. */
+    { "sin", "SIN_SIN", "SINF_SINF", sin, sinf, ref_sin, ref_sinf, NULL, NULL,
+      MAX_ULP },
+    { "cos", "COS_COS", "COSF_COSF", cos, cosf, ref_cos, ref_cosf, NULL, NULL,
+      MAX_ULP },
+    { "tan", "TAN_TAN", "TANF_TANF", tan, tanf, ref_tan, ref_tanf, NULL, NULL,
+      MAX_ULP },
+    { "asin", "ASIN_ASIN", "ASINF_ASINF", asin, asinf, ref_asin, ref_asinf,
+      NULL, NULL, MAX_ULP },
+    { "acos", "ACOS_ACOS", "ACOSF_ACOSF", acos, acosf, ref_acos, ref_acosf,
+      NULL, NULL, MAX_ULP },
+    { "atan", "ATAN_ATAN", "ATANF_ATANF", atan, atanf, ref_atan, ref_atanf,
+      NULL, NULL, MAX_ULP },
+    { "sinh", "SINH_SINH", "SINHF_SINHF", sinh, sinhf, ref_sinh, ref_sinhf,
+      NULL, NULL, MAX_ULP },
+    { "cosh", "COSH_COSH", "COSHF_COSHF", cosh, coshf, ref_cosh, ref_coshf,
+      NULL, NULL, MAX_ULP },
+    { "tanh", "TANH_TANH", "TANHF_TANHF", tanh, tanhf, ref_tanh, ref_tanhf,
+      NULL, NULL, MAX_ULP },
     { "asinh", "ASINH_ASINH", "ASINHF_ASINHF", asinh, asinhf, ref_asinh,
-      ref_asinhf },
+      ref_asinhf, NULL, NULL, MAX_ULP },
     { "acosh", "ACOSH_ACOSH", "ACOSHF_ACOSHF", acosh, acoshf, ref_acosh,
-      ref_acoshf },
+      ref_acoshf, NULL, NULL, MAX_ULP },
     { "atanh", "ATANH_ATANH", "ATANHF_ATANHF", atanh, atanhf, ref_atanh,
-      ref_atanhf },
-    { "exp", "EXP_EXP", "EXPF_EXPF", exp, expf, ref_exp, ref_expf },
+      ref_atanhf, NULL, NULL, MAX_ULP },
+    { "exp", "EXP_EXP", "EXPF_EXPF", exp, expf, ref_exp, ref_expf, NULL, NULL,
+      MAX_ULP },
     { "expm1", "EXPM1_EXPM1", "EXPM1F_EXPM1F", expm1, expm1f, ref_expm1,
-      ref_expm1f },
-    { "log", "LOG_LOG", "LOGF_LOGF", log, logf, ref_log, ref_logf },
+      ref_expm1f, NULL, NULL, MAX_ULP },
+    { "log", "LOG_LOG", "LOGF_LOGF", log, logf, ref_log, ref_logf, NULL, NULL,
+      MAX_ULP },
     { "log10", "LOG10_LOG10", "LOG10F_LOG10F", log10, log10f, ref_log10,
-      ref_log10f },
+      ref_log10f, NULL, NULL, MAX_ULP },
     { "log1p", "LOG1P_LOG1P", "LOG1PF_LOG1PF", log1p, log1pf, ref_log1p,
-      ref_log1pf },
-    { "log2", "LOG2_LOG2", "LOG2F_LOG2F", log2, log2f, ref_log2, ref_log2f },
-    /* atan2() and atan2f() take two arguments: see call_double(). */
+      ref_log1pf, NULL, NULL, MAX_ULP },
+    { "log2", "LOG2_LOG2", "LOG2F_LOG2F", log2, log2f, ref_log2, ref_log2f,
+      NULL, NULL, MAX_ULP },
+    { "cbrt", "CBRT_CBRT", "CBRTF_CBRTF", cbrt, cbrtf, ref_cbrt, ref_cbrtf,
+      NULL, NULL, MAX_ULP },
+    { "sqrt", "SQRT_SQRT", "SQRTF_SQRTF", sqrt, sqrtf, ref_sqrt, ref_sqrtf,
+      NULL, NULL, SQRT_ULP },
     { "atan2", "ATAN2_ATAN2", "ATAN2F_ATAN2F", NULL, NULL, ref_atan2,
-      ref_atan2f }
+      ref_atan2f, atan2, atan2f, MAX_ULP },
+    { "hypot", "HYPOT_HYPOT", "HYPOTF_HYPOTF", NULL, NULL, ref_hypot,
+      ref_hypotf, hypot, hypotf, MAX_ULP },
+    { "pow", "POW_POW", "POWF_POWF", NULL, NULL, ref_pow, ref_powf, pow, powf,
+      MAX_ULP }
 };
 
 #define N_UNARY (sizeof(unary) / sizeof(unary[0]))
 
 static double call_double(const unary_t *u, double y, double x)
 {
-    return (u->d != NULL) ? u->d(y) : atan2(y, x);
+    return (u->d != NULL) ? u->d(y) : u->d2(y, x);
 }
 
 static float call_float(const unary_t *u, float y, float x)
 {
-    return (u->f != NULL) ? u->f(y) : atan2f(y, x);
+    return (u->f != NULL) ? u->f(y) : u->f2(y, x);
 }
 
 /* Names a check after HLR hlr of the function with the identifier id. */
@@ -890,7 +921,7 @@ static void check_hlr(const char *id, int32_t hlr, const char *what,
 
 /*
  * HLR 01 of each function: its result at each argument of refs.c is
- * within MAX_ULP ulp of the exact value, in double and in float. A failed
+ * within max_ulp ulp of the exact value, in double and in float. A failed
  * check is preceded by the worst argument.
  */
 static void test_accuracy(void)
@@ -934,30 +965,30 @@ static void test_accuracy(void)
                 at_f = k;
             }
         }
-        if (worst > MAX_ULP) {
+        if (worst > u->max_ulp) {
             (void) printf("worst %s(%a, %a): %g ulp\n", u->name,
                           double_of(u->dref[at].y), double_of(u->dref[at].x),
                           worst);
         }
-        (void) snprintf(what, sizeof(what), "%s() within 2 ulp at %d "
-                        "arguments", u->name, REF_COUNT);
-        check_hlr(u->id, 1, what, worst <= MAX_ULP);
-        if (worst_f > MAX_ULP) {
+        (void) snprintf(what, sizeof(what), "%s() within %g ulp at %d "
+                        "arguments", u->name, u->max_ulp, REF_COUNT);
+        check_hlr(u->id, 1, what, worst <= u->max_ulp);
+        if (worst_f > u->max_ulp) {
             (void) printf("worst %sf(%a, %a): %g ulp\n", u->name,
                           (double) float_of(u->fref[at_f].y),
                           (double) float_of(u->fref[at_f].x), worst_f);
         }
-        (void) snprintf(what, sizeof(what), "%sf() within 2 ulp at %d "
-                        "arguments", u->name, REF_COUNT);
-        check_hlr(u->fid, 1, what, worst_f <= MAX_ULP);
+        (void) snprintf(what, sizeof(what), "%sf() within %g ulp at %d "
+                        "arguments", u->name, u->max_ulp, REF_COUNT);
+        check_hlr(u->fid, 1, what, worst_f <= u->max_ulp);
     }
 }
 
 /*
- * A special case: the function, its HLR, the arguments (x only for
- * atan2()), the result (a number, a NaN, or the constant of
- * ref_constants[] at the place value times sign) and the exceptions of
- * CHECKED_EXCEPTIONS that it raises.
+ * A special case: the function, its HLR, the arguments (y the first and
+ * x the second of a function of two, x unused otherwise), the result (a
+ * number, a NaN, or the constant of ref_constants[] at the place value
+ * times sign) and the exceptions of CHECKED_EXCEPTIONS that it raises.
  */
 typedef struct {
     const char *name;
@@ -1165,7 +1196,74 @@ static void test_specials(void)
         { "log1p", 4, -2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
         { "log1p", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
         { "log1p", 5, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
-        { "log1p", 6, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 }
+        { "log1p", 6, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "cbrt", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "cbrt", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "cbrt", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "cbrt", 3, -INFINITY, 0.0, RESULT_NUMBER, -INFINITY, 0, 0 },
+        { "cbrt", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "sqrt", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "sqrt", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "sqrt", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "sqrt", 4, -1.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "sqrt", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "sqrt", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "hypot", 2, INFINITY, NAN, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "hypot", 2, NAN, -INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "hypot", 2, -INFINITY, 1.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "hypot", 2, 1.0, INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "hypot", 3, NAN, 1.0, RESULT_NAN, 0.0, 0, 0 },
+        { "hypot", 3, 1.0, NAN, RESULT_NAN, 0.0, 0, 0 },
+        { "hypot", 5, 0.0, -3.5, RESULT_NUMBER, 3.5, 0, 0 },
+        { "hypot", 5, -0.0, 2.0, RESULT_NUMBER, 2.0, 0, 0 },
+        { "hypot", 5, 5.0, 0.0, RESULT_NUMBER, 5.0, 0, 0 },
+        { "hypot", 5, -5.0, -0.0, RESULT_NUMBER, 5.0, 0, 0 },
+        { "pow", 2, NAN, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 2, 2.0, -0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 2, INFINITY, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 3, 1.0, NAN, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 3, 1.0, INFINITY, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 3, 1.0, -3.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 4, NAN, 2.0, RESULT_NAN, 0.0, 0, 0 },
+        { "pow", 4, 2.0, NAN, RESULT_NAN, 0.0, 0, 0 },
+        { "pow", 4, -1.0, NAN, RESULT_NAN, 0.0, 0, 0 },
+        { "pow", 5, -2.0, 0.5, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "pow", 5, -2.0, 1.5, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "pow", 6, 0.0, -3.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "pow", 6, -0.0, -3.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "pow", 6, -0.0, -1.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "pow", 7, 0.0, -2.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "pow", 7, -0.0, -2.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "pow", 7, -0.0, -0.5, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "pow", 7, 0.0, -2.5, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "pow", 8, 0.0, -INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 8, -0.0, -INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 9, 0.0, 3.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 9, -0.0, 3.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "pow", 9, -0.0, 1.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "pow", 10, -0.0, 2.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 10, -0.0, 0.5, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 10, -0.0, INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 11, -1.0, INFINITY, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 11, -1.0, -INFINITY, RESULT_NUMBER, 1.0, 0, 0 },
+        { "pow", 12, 0.5, -INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 12, -0.5, -INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 13, 2.0, -INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 13, -2.0, -INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 14, 0.5, INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 14, -0.5, INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 15, 2.0, INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 15, -2.0, INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 16, -INFINITY, -3.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "pow", 16, INFINITY, -3.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 17, -INFINITY, -2.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 17, -INFINITY, -0.5, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 17, -INFINITY, -INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 18, -INFINITY, 3.0, RESULT_NUMBER, -INFINITY, 0, 0 },
+        { "pow", 18, INFINITY, 3.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 19, -INFINITY, 2.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 19, -INFINITY, 0.5, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "pow", 19, INFINITY, INFINITY, RESULT_NUMBER, INFINITY, 0, 0 }
     };
     char what[NAME_SIZE];
     size_t i;
@@ -1206,13 +1304,12 @@ static void test_specials(void)
     }
 }
 
-
 /*
- * A case of a function with an exact result: the function (frexp, ilogb,
- * ldexp, logb, modf or scalbn), its HLR, the arguments (n is the power of
- * ldexp() and scalbn()), the result (ilogb()'s as a double), the value
- * that it stores (frexp()'s exponent, modf()'s integral part, 0 for the
- * others) and the exceptions of CHECKED_EXCEPTIONS that it raises.
+ * A case of a function with an exact result: the function (fabs, frexp,
+ * ilogb, ldexp, logb, modf or scalbn), its HLR, the arguments (n is the
+ * power of ldexp() and scalbn()), the result (ilogb()'s as a double), the
+ * value that it stores (frexp()'s exponent, modf()'s integral part, 0 for
+ * the others) and the exceptions of CHECKED_EXCEPTIONS that it raises.
  */
 typedef struct {
     const char *name;
@@ -1257,6 +1354,8 @@ static double call_exact(const exact_case_t *c, double *stored)
     } else if (strcmp(c->name, "modf") == 0) {
         result = modf(c->x, &ip);
         *stored = ip;
+    } else if (strcmp(c->name, "fabs") == 0) {
+        result = fabs(c->x);
     } else {
         result = scalbn(c->x, (int) c->n);
     }
@@ -1284,6 +1383,8 @@ static double call_exact_float(const exact_case_t *c, double *stored)
     } else if (strcmp(c->name, "modf") == 0) {
         result = (double) modff(x, &ip);
         *stored = (double) ip;
+    } else if (strcmp(c->name, "fabs") == 0) {
+        result = (double) fabsf(x);
     } else {
         result = (double) scalbnf(x, (int) c->n);
     }
@@ -1329,8 +1430,8 @@ static void check_exact(const exact_case_t *cases, size_t count,
 }
 
 /*
- * The functions with an exact result (frexp(), ilogb(), ldexp(), logb(),
- * modf(), scalbn() and their float versions): the result, the value
+ * The functions with an exact result (fabs(), frexp(), ilogb(), ldexp(),
+ * logb(), modf(), scalbn() and their float versions): the result, the value
  * stored and the exceptions of the cases of their HLRs.
  */
 static void test_exact(void)
@@ -1395,6 +1496,11 @@ static void test_exact(void)
         { "modf", 1, 1e300, 0, 0.0, 1e300, 0 },
         { "modf", 2, -INFINITY, 0, -0.0, -INFINITY, 0 },
         { "modf", 2, INFINITY, 0, 0.0, INFINITY, 0 },
+        { "fabs", 1, -3.5, 0, 3.5, 0.0, 0 },
+        { "fabs", 1, -0x1p-1074, 0, 0x1p-1074, 0.0, 0 },
+        { "fabs", 2, -0.0, 0, 0.0, 0.0, 0 },
+        { "fabs", 3, -INFINITY, 0, INFINITY, 0.0, 0 },
+        { "fabs", 4, NAN, 0, NAN, 0.0, 0 },
         { "modf", 3, NAN, 0, NAN, NAN, 0 }
     };
 
@@ -1455,6 +1561,11 @@ static void test_exact(void)
         { "modf", 1, 0x1p100, 0, 0.0, 0x1p100, 0 },
         { "modf", 2, -INFINITY, 0, -0.0, -INFINITY, 0 },
         { "modf", 2, INFINITY, 0, 0.0, INFINITY, 0 },
+        { "fabs", 1, -3.5, 0, 3.5, 0.0, 0 },
+        { "fabs", 1, -0x1p-149, 0, 0x1p-149, 0.0, 0 },
+        { "fabs", 2, -0.0, 0, 0.0, 0.0, 0 },
+        { "fabs", 3, -INFINITY, 0, INFINITY, 0.0, 0 },
+        { "fabs", 4, NAN, 0, NAN, 0.0, 0 },
         { "modf", 3, NAN, 0, NAN, NAN, 0 }
     };
 
@@ -1462,6 +1573,69 @@ static void test_exact(void)
                 FALSE);
     check_exact(exact_float, sizeof(exact_float) / sizeof(exact_float[0]),
                 TRUE);
+}
+
+/*
+ * An overflow of a function of two arguments: its identifiers, its
+ * functions, its HLR, the arguments in double and in float, and the
+ * infinity that both return.
+ */
+typedef struct {
+    const char *id;
+    const char *fid;
+    double_fn2_t d2;
+    float_fn2_t f2;
+    int32_t hlr;
+    double y;
+    double x;
+    float yf;
+    float xf;
+    double result;
+} overflow_t;
+
+/*
+ * The overflows of hypot() and pow() and their float versions, which need
+ * other arguments in each type: the infinity returned and FE_OVERFLOW.
+ */
+static void test_overflow(void)
+{
+    static const overflow_t cases[] = {
+        { "HYPOT_HYPOT", "HYPOTF_HYPOTF", hypot, hypotf, 4, DBL_MAX, DBL_MAX,
+          FLT_MAX, FLT_MAX, INFINITY },
+        { "POW_POW", "POWF_POWF", pow, powf, 20, 10.0, 400.0, 10.0F, 50.0F,
+          INFINITY },
+        { "POW_POW", "POWF_POWF", pow, powf, 20, -10.0, 401.0, -10.0F, 51.0F,
+          -INFINITY },
+        { "POW_POW", "POWF_POWF", pow, powf, 20, 1.5, 1e10, 1.5F, 1e10F,
+          INFINITY }
+    };
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const overflow_t *c = &cases[i];
+        double got;
+        float got_f;
+        int32_t raised;
+
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = c->d2(c->y, c->x);
+        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) snprintf(what, sizeof(what), "overflow at (%g, %g)", c->y,
+                        c->x);
+        check_hlr(c->id, c->hlr, what,
+                  (same_double(got, c->result) && (raised == FE_OVERFLOW)) ?
+                  TRUE : FALSE);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got_f = c->f2(c->yf, c->xf);
+        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "overflow at (%g, %g)",
+                        (double) c->yf, (double) c->xf);
+        check_hlr(c->fid, c->hlr, what,
+                  (same_double((double) got_f, c->result) &&
+                   (raised == FE_OVERFLOW)) ? TRUE : FALSE);
+    }
 }
 
 /* Checks that the environment of a process starts as the default one. */
@@ -1550,6 +1724,7 @@ void main(void)
     test_accuracy();
     test_specials();
     test_exact();
+    test_overflow();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

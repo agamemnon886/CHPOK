@@ -116,7 +116,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-17: the area of the exponential
 # and logarithmic functions (SRQ_LIBM_EXP_*) has its requirements and left
 # ROLLOUT, except SRQ_LIBM_EXP_002, the SRQ of exp2(), which the library
-# doesn't have yet.
+# doesn't have yet. So has the area of the power and absolute-value
+# functions (SRQ_LIBM_POW_*).
 
 import argparse
 import collections
@@ -157,7 +158,7 @@ ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
            "SRQ_LIBM_BESSEL_", "SRQ_LIBM_ERF_", "SRQ_LIBM_EXP_002",
            "SRQ_LIBM_MANIP_", "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_",
-           "SRQ_LIBM_POW_", "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_")
+           "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,

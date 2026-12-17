@@ -30,7 +30,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_hypot() shifts the
  * exponent k as an unsigned number, (int32_t)((uint32_t)k<<20): it may be
  * negative, and a left shift of a negative number is undefined behaviour (the
- * sanitizer stopped there).
+ * sanitizer stopped there). High and low level requirements of
+ * __ieee754_hypot().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -122,70 +123,346 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01}: If @p x and @p y are finite
+ *   and the square root of the sum of their squares is not greater than the
+ *   largest finite double, @p{__ieee754_hypot()} shall return that square root
+ *   within 2 ulp of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_POW_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
+ * - @hlrid{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02}: If @p x or @p y is an
+ *   infinity, @p{__ieee754_hypot()} shall return +infinity, also if the other
+ *   is a NaN.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
+ * - @hlrid{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03}: If @p x or @p y is a NaN and
+ *   neither is an infinity, @p{__ieee754_hypot()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02}
+ * - @hlrid{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}: If @p x and @p y are finite
+ *   and the square root of the sum of their squares is greater than the largest
+ *   finite double, @p{__ieee754_hypot()} shall return @p{HUGE_VAL} and raise
+ *   @p{FE_OVERFLOW}, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11}
+ * - @hlrid{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}: If one of @p x and @p y is +0
+ *   or -0 and the other is finite, @p{__ieee754_hypot()} shall return the
+ *   magnitude of the other.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06,
+ *     LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01}: If @p{ha-hb}, with @p ha and
+ *   @p hb, the high words of @p x and @p y without their sign bits and swapped
+ *   if @p hb is greater than @p ha, so that @p a and @p b are the magnitudes of
+ *   the larger and the smaller argument, is greater than @p{0x3c00000},
+ *   @p{__ieee754_hypot()} shall return @p{a+b}.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02}: If @p{ha-hb} is not greater
+ *   than @p{0x3c00000}, and @p ha is at least @p{0x7ff00000} (@p a is an
+ *   infinity or a NaN), @p{__ieee754_hypot()} shall set @p w to @p{a+b} and
+ *   return @p w.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03}: If @p{ha-hb} is not greater
+ *   than @p{0x3c00000}, @p ha is at least @p{0x7ff00000} and
+ *   @p{((ha&0xfffff)|low)}, with @p low the low word of @p a, is 0 (@p a is an
+ *   infinity), @p{__ieee754_hypot()} shall set @p w to @p a before it returns
+ *   @p w.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}: If @p{ha-hb} is not greater
+ *   than @p{0x3c00000}, @p ha is at least @p{0x7ff00000} and
+ *   @p{((hb^0x7ff00000)|low)}, with @p low the low word of @p b, is 0 (@p b is
+ *   an infinity), @p{__ieee754_hypot()} shall set @p w to @p b before it
+ *   returns @p w.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000} and @p ha is greater than
+ *   @p{0x5f300000} and less than @p{0x7ff00000}, @p{__ieee754_hypot()} shall
+ *   subtract @p{0x25800000} from @p ha and @p hb, add 600 to @p k and set the
+ *   high words of @p a and @p b to @p ha and @p hb.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000} and @p hb is less than
+ *   @p{0x20b00000} and not greater than @p{0x000fffff} and @p{(hb|low)}, with
+ *   @p low the low word of @p b, is 0 (@p b is 0), @p{__ieee754_hypot()} shall
+ *   return @p a.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000} and @p hb is not greater than
+ *   @p{0x000fffff} and @p{(hb|low)} is not 0 (@p b is subnormal),
+ *   @p{__ieee754_hypot()} shall multiply @p a and @p b by 2 raised to the power
+ *   1022 and subtract 1022 from @p k.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000} and @p hb is greater than
+ *   @p{0x000fffff} and less than @p{0x20b00000}, @p{__ieee754_hypot()} shall
+ *   add @p{0x25800000} to @p ha and @p hb, subtract 600 from @p k and set the
+ *   high words of @p a and @p b to @p ha and @p hb.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000} and @p b is not 0, and @p{a-b}
+ *   is greater than @p b, @p{__ieee754_hypot()} shall set @p w to @p{a-b},
+ *   @p t1 to @p a with its low word 0 and @p t2 to @p{a-t1}, call
+ *   @p{__ieee754_sqrt()} once with @p{t1*t1-(b*(-b)-t2*(a+t1))} and set @p w to
+ *   the result.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000} and @p b is not 0, and @p{a-b}
+ *   is not greater than @p b, @p{__ieee754_hypot()} shall set @p w to @p{a-b},
+ *   double @p a, set @p yy1 to @p b with its low word 0, @p y2 to @p{b - yy1},
+ *   @p t1 to the double of high word @p{ha+0x00100000} and low word 0 and @p t2
+ *   to @p{a - t1}, call @p{__ieee754_sqrt()} once with
+ *   @p{t1*yy1-(w*(-w)-(t1*y2+t2*b))} and set @p w to the result.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000}, @p b is not 0 and @p k is not
+ *   0, @p{__ieee754_hypot()} shall return @p{t1*w}, with @p t1 1.0 with
+ *   @p{(int32_t)((uint32_t)k<<20)} added to its high word.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
+ * - @llrid{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}: If @p x and @p y are finite,
+ *   @p{ha-hb} is not greater than @p{0x3c00000}, @p b is not 0 and @p k is 0,
+ *   @p{__ieee754_hypot()} shall return @p w.
+ *   @traced_from{HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01,
+ *     HLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
  *
  * @design
- * 1. Set @p a to @p x.
- * 2. Set @p b to @p y.
+ * 1. Set @p a to @p x. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
+ * 2. Set @p b to @p y. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 3. Use the macro @p GET_HIGH_WORD() with the arguments @p ha and @p x.
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 4. Keep only the bits @p{0x7fffffff} of @p ha.
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 5. Use the macro @p GET_HIGH_WORD() with the arguments @p hb and @p y.
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 6. Keep only the bits @p{0x7fffffff} of @p hb.
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 7. If @p hb is greater than @p{ha}:
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  *    1. Set @p a to @p y.
  *    2. Set @p b to @p x.
  *    3. Set @p j to @p ha.
  *    4. Set @p ha to @p hb.
  *    5. Set @p hb to @p j.
- * 8. Otherwise:
+ * 8. Otherwise: @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  *    1. Set @p a to @p x.
  *    2. Set @p b to @p y.
  * 9. Use the macro @p SET_HIGH_WORD() with the arguments @p a and @p ha.
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *    @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 10. Use the macro @p SET_HIGH_WORD() with the arguments @p b and @p hb.
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 11. If @p{(ha-hb)} is greater than @p{0x3c00000}:
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_01}
  *     1. Return @p{a+b}.
- * 12. Set @p k to @p 0.
+ * 12. Set @p k to @p 0. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  * 13. If @p ha is greater than @p{0x5f300000}:
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
  *     1. If @p ha is greater than or equal to @p{0x7ff00000}:
- *        1. Set @p w to @p{a+b}.
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02},
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03},
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
+ *        1. Set @p w to @p{a+b}. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02}
  *        2. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p a.
+ *           @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03}
  *        3. If @p{((ha&0xfffff)|low)} is equal to @p 0:
+ *           @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_03}
  *           1. Set @p w to @p a.
  *        4. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p b.
+ *           @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
  *        5. If @p{((hb^0x7ff00000)|low)} is equal to @p 0:
+ *           @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_04}
  *           1. Set @p w to @p b.
- *        6. Return @p w.
+ *        6. Return @p w. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_02}
  *     2. Subtract @p{0x25800000} from @p ha.
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
  *     3. Subtract @p{0x25800000} from @p hb.
- *     4. Add @p 600 to @p k.
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
+ *     4. Add @p 600 to @p k. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
  *     5. Use the macro @p SET_HIGH_WORD() with the arguments @p a and @p ha.
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
  *     6. Use the macro @p SET_HIGH_WORD() with the arguments @p b and @p hb.
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_05}
  * 14. If @p hb is less than @p{0x20b00000}:
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08}
  *     1. If @p hb is less than or equal to @p{0x000fffff}:
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06},
+ *        @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07}
  *        1. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p b.
+ *           @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06}
  *        2. If @p{(hb|low)} is equal to @p 0:
+ *           @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_06}
  *           1. Return @p a.
- *        3. Set @p t1 to @p 0.
+ *        3. Set @p t1 to @p 0. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_07}
  *        4. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and
  *           @p{0x7fd00000}.
  *        5. Multiply @p b by @p t1.
  *        6. Multiply @p a by @p t1.
  *        7. Subtract @p 1022 from @p k.
- *     2. Otherwise:
+ *     2. Otherwise: @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_08}
  *        1. Add @p{0x25800000} to @p ha.
  *        2. Add @p{0x25800000} to @p hb.
  *        3. Subtract @p 600 from @p k.
  *        4. Use the macro @p SET_HIGH_WORD() with the arguments @p a and @p ha.
  *        5. Use the macro @p SET_HIGH_WORD() with the arguments @p b and @p hb.
- * 15. Set @p w to @p{a-b}.
+ * 15. Set @p w to @p{a-b}. @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09},
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10}
  * 16. If @p w is greater than @p{b}:
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_09}
  *     1. Set @p t1 to @p 0.
  *     2. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and @p ha.
  *     3. Set @p t2 to @p{a-t1}.
  *     4. Call @p{__ieee754_sqrt()} with the argument
  *        @p{t1*t1-(b*(-b)-t2*(a+t1))}, and store the result in @p w.
- * 17. Otherwise:
+ * 17. Otherwise: @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_10}
  *     1. Set @p a to @p{a+a}.
  *     2. Set @p yy1 to @p 0.
  *     3. Use the macro @p SET_HIGH_WORD() with the arguments @p yy1 and @p hb.
@@ -197,16 +474,17 @@
  *     8. Call @p{__ieee754_sqrt()} with the argument
  *        @p{t1*yy1-(w*(-w)-(t1*y2+t2*b))}, and store the result in @p w.
  * 18. If @p k is not equal to @p 0:
+ *     @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_11}
  *     1. Set @p t1 to @p{1.0}.
  *     2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t1.
  *     3. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and
  *        @p{high+((int32_t)((uint32_t)k<<20))}.
  *     4. Return @p{t1*w}.
- * 19. Otherwise:
+ * 19. Otherwise: @llrref{LLRQ_LIBM_E_HYPOT___IEEE754_HYPOT_12}
  *     1. Return @p w.
  *
  * @calls
- * - @p{__ieee754_sqrt()}
+ * - `__ieee754_sqrt()`
  */
 double
 __ieee754_hypot(double x, double y)

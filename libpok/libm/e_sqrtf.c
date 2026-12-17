@@ -30,7 +30,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_sqrtf() adds the
  * exponent m to the result as (int32_t)((uint32_t)m << 23): m is negative for a
  * result below 1, and a left shift of a negative number is undefined behaviour
- * (the sanitizer stopped there).
+ * (the sanitizer stopped there). High and low level requirements of
+ * __ieee754_sqrtf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -93,53 +94,226 @@ static	const float	one	= 1.0, tiny=1.0e-30;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}: If @p x is positive and
+ *   finite, @p{__ieee754_sqrtf()} shall return the square root of @p x, rounded
+ *   to a float in the current rounding direction.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_06,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_07,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_09,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_10,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_11,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
+ * - @hlrid{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02}: If @p x is +0 or -0,
+ *   @p{__ieee754_sqrtf()} shall return @p x.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02}
+ * - @hlrid{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03}: If @p x is +infinity,
+ *   @p{__ieee754_sqrtf()} shall return +infinity.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @hlrid{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04}: If @p x is negative,
+ *   -infinity included, @p{__ieee754_sqrtf()} shall return a NaN and raise
+ *   @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01,
+ *     LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03}
+ * - @hlrid{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05}: If @p x is a NaN,
+ *   @p{__ieee754_sqrtf()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_POW_005}
+ *   @traces_to{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}: If the exponent bits of
+ *   @p ix, the bits of @p x, @p{(ix&0x7f800000)}, are @p{0x7f800000} (@p x is
+ *   an infinity or a NaN), @p{__ieee754_sqrtf()} shall return @p{x*x+x}.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03,
+ *     HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04,
+ *     HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02}: If @p ix, the bits of @p x,
+ *   is not greater than 0 and @p{(ix&(~sign))} is 0 (@p x is +0 or -0),
+ *   @p{__ieee754_sqrtf()} shall return @p x.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03}: If @p ix, the bits of @p x,
+ *   is less than 0 and @p{(ix&(~sign))} is not 0 (@p x is negative and finite),
+ *   @p{__ieee754_sqrtf()} shall return @p{(x-x)/(x-x)}.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04}: If @p x is positive and
+ *   finite, and @p m, its exponent field @p{(ix>>23)}, is 0 (@p x is
+ *   subnormal), @p{__ieee754_sqrtf()} shall shift @p ix left by 1 bit, counting
+ *   the shifts in @p i, until its bit @p{0x00800000} is set, and subtract
+ *   @p{i-1} from @p m.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05}: If @p x is positive and
+ *   finite, @p{__ieee754_sqrtf()} shall subtract 127 from @p m and set @p ix to
+ *   @p{(ix&0x007fffff)|0x00800000}.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_06}: If @p x is positive and
+ *   finite, and @p m is odd, @p{__ieee754_sqrtf()} shall add @p ix to @p ix.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_07}: If @p x is positive and
+ *   finite, and @p m is even, @p{__ieee754_sqrtf()} shall leave @p ix as it is.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}: If @p x is positive and
+ *   finite, @p{__ieee754_sqrtf()} shall shift @p m right by 1 bit, add @p ix to
+ *   @p ix, set @p q and @p s to 0 and @p r to @p{0x01000000}, and, while @p r
+ *   is not 0, set @p t to @p{s+r}, then add @p ix to @p ix and shift @p r right
+ *   by 1 bit.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_09}: If @p x is positive and
+ *   finite, and @p t is not greater than @p ix in the loop,
+ *   @p{__ieee754_sqrtf()} shall set @p s to @p{t+r}, subtract @p t from @p ix
+ *   and add @p r to @p q.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_10}: If @p x is positive and
+ *   finite, and @p t is greater than @p ix in the loop, @p{__ieee754_sqrtf()}
+ *   shall leave @p s, @p ix and @p q as they are.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_11}: If @p x is positive and
+ *   finite, and @p ix is 0 after the loop (the root is exact),
+ *   @p{__ieee754_sqrtf()} shall leave @p q as it is.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12}: If @p x is positive and
+ *   finite, @p ix is not 0 after the loop and @p{one-tiny} is less than @p one
+ *   (the rounding direction is downward or toward zero), @p{__ieee754_sqrtf()}
+ *   shall leave @p q as it is.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13}: If @p x is positive and
+ *   finite, @p ix is not 0 after the loop, @p{one-tiny} is not less than @p one
+ *   and @p{one+tiny} is greater than @p one (the rounding direction is upward),
+ *   @p{__ieee754_sqrtf()} shall add 2 to @p q.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14}: If @p x is positive and
+ *   finite, @p ix is not 0 after the loop, @p{one-tiny} is not less than @p one
+ *   and @p{one+tiny} is not greater than @p one (the rounding direction is to
+ *   nearest), @p{__ieee754_sqrtf()} shall add @p{(q&1)} to @p q.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
+ * - @llrid{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}: If @p x is positive and
+ *   finite, @p{__ieee754_sqrtf()} shall return the float whose bits are
+ *   @p{(q>>1)+0x3f000000} plus @p{(int32_t)((uint32_t)m << 23)}.
+ *   @traced_from{HLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
  *
  * @design
  * 1. Set @p sign to @p{(int)0x80000000}.
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_06},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_07},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_09},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_10},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_11},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
  * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_06},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_07},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_09},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_10},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_11},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
  * 3. If @p{(ix&0x7f800000)} is equal to @p{0x7f800000}:
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_01}
  *    1. Return @p{x*x+x}.
  * 4. If @p ix is less than or equal to @p 0:
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03}
  *    1. If @p{(ix&(~sign))} is equal to @p 0:
+ *       @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_02}
  *       1. Return @p x.
  *    2. Otherwise, if @p ix is less than @p 0:
+ *       @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_03}
  *       1. Return @p{(x-x)/(x-x)}.
- * 5. Set @p m to @p{(ix>>23)}.
- * 6. If @p m is equal to @p 0:
+ * 5. Set @p m to @p{(ix>>23)}. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_06},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_07},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_09},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_10},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_11},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
+ * 6. If @p m is equal to @p 0: @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_04}
  *    1. Set @p i to @p 0; then while @p{(ix&0x00800000)} is equal to @p 0,
  *       repeat (after each pass: increment @p i):
  *       1. Shift @p ix left by @p 1 bits.
  *    2. Subtract @p{i-1} from @p m.
- * 7. Subtract @p 127 from @p m.
+ * 7. Subtract @p 127 from @p m. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05}
  * 8. Set @p ix to @p{(ix&0x007fffff)|0x00800000}.
- * 9. If @p{m&1} is true:
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_05}
+ * 9. If @p{m&1} is true: @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_06},
+ *    @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_07}
  *    1. Add @p ix to @p ix.
  * 10. Shift @p m right by @p 1 bits.
- * 11. Add @p ix to @p ix.
- * 12. Set @p q to @p{s = 0}.
- * 13. Set @p r to @p{0x01000000}.
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}
+ * 11. Add @p ix to @p ix. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}
+ * 12. Set @p q to @p{s = 0}. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}
+ * 13. Set @p r to @p{0x01000000}. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}
  * 14. While @p r is not equal to @p 0:
- *     1. Set @p t to @p{s+r}.
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08},
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_09},
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_10}
+ *     1. Set @p t to @p{s+r}. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}
  *     2. If @p t is less than or equal to @p{ix}:
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_09},
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_10}
  *        1. Set @p s to @p{t+r}.
  *        2. Subtract @p t from @p ix.
  *        3. Add @p r to @p q.
- *     3. Add @p ix to @p ix.
+ *     3. Add @p ix to @p ix. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}
  *     4. Shift @p r right by @p 1 bits.
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_08}
  * 15. If @p ix is not equal to @p 0:
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_11},
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12},
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13},
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14}
  *     1. Set @p z to @p{one-tiny}.
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12},
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13},
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14}
  *     2. If @p z is greater than or equal to @p{one}:
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_12},
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13},
+ *        @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14}
  *        1. Set @p z to @p{one+tiny}.
+ *           @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13},
+ *           @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14}
  *        2. If @p z is greater than @p{one}:
+ *           @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_13}
  *           1. Add @p 2 to @p q.
- *        3. Otherwise:
+ *        3. Otherwise: @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_14}
  *           1. Add @p{(q&1)} to @p q.
  * 16. Set @p ix to @p{(q>>1)+0x3f000000}.
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
  * 17. Add @p{(int32_t)((uint32_t)m << 23)} to @p ix.
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
  * 18. Use the macro @p SET_FLOAT_WORD() with the arguments @p z and @p ix.
- * 19. Return @p z.
+ *     @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
+ * 19. Return @p z. @llrref{LLRQ_LIBM_E_SQRTF___IEEE754_SQRTF_15}
  *
  * @calls
  * None.

@@ -26,6 +26,8 @@
  * never defined, so that nothing could call hypot(), is no longer included,
  * and the dead __weak_alias blocks are removed; the code is no longer under
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * hypot().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -76,15 +78,44 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_HYPOT_HYPOT_01}: If @p x and @p y are finite and the
+ *   square root of the sum of their squares is not greater than the largest
+ *   finite double, @p hypot() shall return that square root within 2 ulp of the
+ *   exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_POW_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_HYPOT_HYPOT_01}
+ * - @hlrid{HLRQ_LIBM_HYPOT_HYPOT_02}: If @p x or @p y is an infinity,
+ *   @p hypot() shall return +infinity, also if the other is a NaN.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_HYPOT_HYPOT_01}
+ * - @hlrid{HLRQ_LIBM_HYPOT_HYPOT_03}: If @p x or @p y is a NaN and neither is
+ *   an infinity, @p hypot() shall return a NaN.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_HYPOT_HYPOT_01}
+ * - @hlrid{HLRQ_LIBM_HYPOT_HYPOT_04}: If @p x and @p y are finite and the
+ *   square root of the sum of their squares is greater than the largest finite
+ *   double, @p hypot() shall return @p{HUGE_VAL} and raise @p{FE_OVERFLOW},
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_HYPOT_HYPOT_01}
+ * - @hlrid{HLRQ_LIBM_HYPOT_HYPOT_05}: If one of @p x and @p y is +0 or -0 and
+ *   the other is finite, @p hypot() shall return the magnitude of the other.
+ *   @traced_from{SRQ_LIBM_POW_003}
+ *   @traces_to{LLRQ_LIBM_HYPOT_HYPOT_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_HYPOT_HYPOT_01}: @p hypot() shall call
+ *   @p{__ieee754_hypot()} once with @p x and @p y, and return its result.
+ *   @traced_from{HLRQ_LIBM_HYPOT_HYPOT_01, HLRQ_LIBM_HYPOT_HYPOT_02,
+ *     HLRQ_LIBM_HYPOT_HYPOT_03, HLRQ_LIBM_HYPOT_HYPOT_04,
+ *     HLRQ_LIBM_HYPOT_HYPOT_05}
  *
  * @design
  * 1. Call @p{__ieee754_hypot()} with the arguments @p x and @p y, and return
- *    its result.
+ *    its result. @llrref{LLRQ_LIBM_HYPOT_HYPOT_01}
  *
  * @calls
- * - @p{__ieee754_hypot()}
+ * - `__ieee754_hypot()`
  */
 double
 hypot(double x, double y)/* wrapper hypot */

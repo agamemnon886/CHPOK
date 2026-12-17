@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * cbrt().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -103,45 +105,104 @@ G =  3.57142857142857150787e-01; /* 5/14      = 0x3FD6DB6D, 0xB6DB6DB7 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_CBRT_CBRT_01}: If @p x is finite, @p cbrt() shall return
+ *   the real cube root of @p x within 2 ulp of the exact value when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_POW_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_CBRT_CBRT_03, LLRQ_LIBM_CBRT_CBRT_04,
+ *     LLRQ_LIBM_CBRT_CBRT_05}
+ * - @hlrid{HLRQ_LIBM_CBRT_CBRT_02}: If @p x is +0 or -0, @p cbrt() shall return
+ *   @p x.
+ *   @traced_from{SRQ_LIBM_POW_001}
+ *   @traces_to{LLRQ_LIBM_CBRT_CBRT_02}
+ * - @hlrid{HLRQ_LIBM_CBRT_CBRT_03}: If @p x is an infinity, @p cbrt() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_POW_001}
+ *   @traces_to{LLRQ_LIBM_CBRT_CBRT_01}
+ * - @hlrid{HLRQ_LIBM_CBRT_CBRT_04}: If @p x is a NaN, @p cbrt() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_POW_001}
+ *   @traces_to{LLRQ_LIBM_CBRT_CBRT_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_CBRT_CBRT_01}: If @p hx, the high word of @p x without its
+ *   sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a NaN),
+ *   @p cbrt() shall return @p{(x+x)}.
+ *   @traced_from{HLRQ_LIBM_CBRT_CBRT_03, HLRQ_LIBM_CBRT_CBRT_04}
+ * - @llrid{LLRQ_LIBM_CBRT_CBRT_02}: If @p hx, the high word of @p x without its
+ *   sign bit, is less than @p{0x7ff00000} and @p{(hx|low)}, with @p low the low
+ *   word of @p x, is 0 (@p x is +0 or -0), @p cbrt() shall return @p{(x)}.
+ *   @traced_from{HLRQ_LIBM_CBRT_CBRT_02}
+ * - @llrid{LLRQ_LIBM_CBRT_CBRT_03}: If @p hx, the high word of @p x without its
+ *   sign bit, is less than @p{0x00100000} and @p{(hx|low)} is not 0 (@p x is
+ *   subnormal), @p cbrt() shall set @p x to its magnitude and set @p t to @p x
+ *   times 2 raised to the power 54 and its high word to @p{high/3+B2}, with
+ *   @p high its high word before.
+ *   @traced_from{HLRQ_LIBM_CBRT_CBRT_01}
+ * - @llrid{LLRQ_LIBM_CBRT_CBRT_04}: If @p hx, the high word of @p x without its
+ *   sign bit, is at least @p{0x00100000} and less than @p{0x7ff00000},
+ *   @p cbrt() shall set @p x to its magnitude and the high word of @p t, 0
+ *   before, to @p{hx/3+B1}.
+ *   @traced_from{HLRQ_LIBM_CBRT_CBRT_01}
+ * - @llrid{LLRQ_LIBM_CBRT_CBRT_05}: If @p x is finite and not zero, @p cbrt()
+ *   shall set @p r to @p{t*t/x}, @p s to @p{C+r*t}, multiply @p t by
+ *   @p{G+F/(s+E+D/s)}, set @p t to the double of high word @p{high+0x00000001},
+ *   with @p high its high word, and low word 0, then @p s to @p{t*t}, @p r to
+ *   @p{x/s}, @p w to @p{t+t}, @p r to @p{(r-t)/(w+r)} and @p t to @p{t+t*r},
+ *   and return @p t with the sign bit @p sign of @p x set in its high word.
+ *   @traced_from{HLRQ_LIBM_CBRT_CBRT_01}
  *
  * @design
- * 1. Set @p t to @p{0.0}.
+ * 1. Set @p t to @p{0.0}. @llrref{LLRQ_LIBM_CBRT_CBRT_01},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_02}, @llrref{LLRQ_LIBM_CBRT_CBRT_03},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_04}, @llrref{LLRQ_LIBM_CBRT_CBRT_05}
  * 2. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- * 3. Set @p sign to @p{hx&0x80000000}.
- * 4. Toggle the bits @p sign in @p hx.
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_01}, @llrref{LLRQ_LIBM_CBRT_CBRT_02},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_03}, @llrref{LLRQ_LIBM_CBRT_CBRT_04},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 3. Set @p sign to @p{hx&0x80000000}. @llrref{LLRQ_LIBM_CBRT_CBRT_01},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_02}, @llrref{LLRQ_LIBM_CBRT_CBRT_03},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_04}, @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 4. Toggle the bits @p sign in @p hx. @llrref{LLRQ_LIBM_CBRT_CBRT_01},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_02}, @llrref{LLRQ_LIBM_CBRT_CBRT_03},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_04}, @llrref{LLRQ_LIBM_CBRT_CBRT_05}
  * 5. If @p hx is greater than or equal to @p{0x7ff00000}:
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_01}
  *    1. Return @p{(x+x)}.
  * 6. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p x.
- * 7. If @p{(hx|low)} is equal to @p 0:
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_02}
+ * 7. If @p{(hx|low)} is equal to @p 0: @llrref{LLRQ_LIBM_CBRT_CBRT_02}
  *    1. Return @p{(x)}.
  * 8. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p hx.
- * 9. If @p hx is less than @p{0x00100000}:
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_03}, @llrref{LLRQ_LIBM_CBRT_CBRT_04},
+ *    @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 9. If @p hx is less than @p{0x00100000}: @llrref{LLRQ_LIBM_CBRT_CBRT_03}
  *    1. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
  *       @p{0x43500000}.
  *    2. Multiply @p t by @p x.
  *    3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t.
  *    4. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
  *       @p{high/3+B2}.
- * 10. Otherwise:
+ * 10. Otherwise: @llrref{LLRQ_LIBM_CBRT_CBRT_04}
  *     1. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
  *        @p{hx/3+B1}.
- * 11. Set @p r to @p{t*t/x}.
- * 12. Set @p s to @p{C+r*t}.
- * 13. Multiply @p t by @p{G+F/(s+E+D/s)}.
+ * 11. Set @p r to @p{t*t/x}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 12. Set @p s to @p{C+r*t}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 13. Multiply @p t by @p{G+F/(s+E+D/s)}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
  * 14. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t.
+ *     @llrref{LLRQ_LIBM_CBRT_CBRT_05}
  * 15. Use the macro @p INSERT_WORDS() with the arguments @p t,
- *     @p{high+0x00000001} and @p 0.
- * 16. Set @p s to @p{t*t}.
- * 17. Set @p r to @p{x/s}.
- * 18. Set @p w to @p{t+t}.
- * 19. Set @p r to @p{(r-t)/(w+r)}.
- * 20. Set @p t to @p{t+t*r}.
+ *     @p{high+0x00000001} and @p 0. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 16. Set @p s to @p{t*t}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 17. Set @p r to @p{x/s}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 18. Set @p w to @p{t+t}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 19. Set @p r to @p{(r-t)/(w+r)}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 20. Set @p t to @p{t+t*r}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
  * 21. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t.
+ *     @llrref{LLRQ_LIBM_CBRT_CBRT_05}
  * 22. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
- *     @p{high|sign}.
- * 23. Return @p{(t)}.
+ *     @p{high|sign}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
+ * 23. Return @p{(t)}. @llrref{LLRQ_LIBM_CBRT_CBRT_05}
  *
  * @calls
  * None.

@@ -25,7 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-17: the references of exp(),
- * expm1(), log(), log10(), log1p() and log2().
+ * expm1(), log(), log10(), log1p() and log2(), and of cbrt(), hypot(),
+ * pow() and sqrt(); the two arguments of a function of two are y and x.
  */
 
 /*
@@ -116,6 +117,14 @@ extern const ref_double_t ref_log1p[REF_COUNT];
 extern const ref_float_t ref_log1pf[REF_COUNT];
 extern const ref_double_t ref_log2[REF_COUNT];
 extern const ref_float_t ref_log2f[REF_COUNT];
+extern const ref_double_t ref_cbrt[REF_COUNT];
+extern const ref_float_t ref_cbrtf[REF_COUNT];
+extern const ref_double_t ref_hypot[REF_COUNT];
+extern const ref_float_t ref_hypotf[REF_COUNT];
+extern const ref_double_t ref_pow[REF_COUNT];
+extern const ref_float_t ref_powf[REF_COUNT];
+extern const ref_double_t ref_sqrt[REF_COUNT];
+extern const ref_float_t ref_sqrtf[REF_COUNT];
 extern const ref_constant_t ref_constants[REF_CONSTANTS];
 
 #endif

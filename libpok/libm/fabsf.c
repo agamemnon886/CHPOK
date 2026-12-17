@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * fabsf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -80,14 +82,35 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_FABSF_FABSF_01}: If @p x is finite and not zero,
+ *   @p fabsf() shall return the magnitude of @p x, positive.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABSF_FABSF_01}
+ * - @hlrid{HLRQ_LIBM_FABSF_FABSF_02}: If @p x is +0 or -0, @p fabsf() shall
+ *   return +0.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABSF_FABSF_01}
+ * - @hlrid{HLRQ_LIBM_FABSF_FABSF_03}: If @p x is an infinity, @p fabsf() shall
+ *   return +infinity.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABSF_FABSF_01}
+ * - @hlrid{HLRQ_LIBM_FABSF_FABSF_04}: If @p x is a NaN, @p fabsf() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABSF_FABSF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_FABSF_FABSF_01}: @p fabsf() shall clear the sign bit of
+ *   @p x, the bit @p{0x80000000} of the bits of @p x, and return @p x.
+ *   @traced_from{HLRQ_LIBM_FABSF_FABSF_01, HLRQ_LIBM_FABSF_FABSF_02,
+ *     HLRQ_LIBM_FABSF_FABSF_03, HLRQ_LIBM_FABSF_FABSF_04}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ *    @llrref{LLRQ_LIBM_FABSF_FABSF_01}
  * 2. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
- *    @p{ix&0x7fffffff}.
- * 3. Return @p x.
+ *    @p{ix&0x7fffffff}. @llrref{LLRQ_LIBM_FABSF_FABSF_01}
+ * 3. Return @p x. @llrref{LLRQ_LIBM_FABSF_FABSF_01}
  *
  * @calls
  * None.

@@ -27,6 +27,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: ported from FreeBSD's
+ * lib/msun/src/s_cbrtf.c (main, 2813ca7d2514): cbrtf() refines its first
+ * approximation with two Halley iterations in double (the old code was up to
+ * 2.3 ulp wrong); its Doxygen header and its high and low level requirements
+ * are written anew.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -48,7 +53,8 @@
 
 /**
  * @file
- * cbrtf() of libpok's math library (fdlibm, from Sun Microsystems).
+ * cbrtf() of libpok's math library (FreeBSD msun, from fdlibm of Sun
+ * Microsystems).
  */
 
 #include <types.h>
@@ -59,15 +65,8 @@
  * Return cube root of x
  */
 static const unsigned
-	B1 = 709958130, /* B1 = (84+2/3-0.03306235651)*2**23 */
-	B2 = 642849266; /* B2 = (76+2/3-0.03306235651)*2**23 */
-
-static const float
-C =  5.4285717010e-01, /* 19/35     = 0x3f0af8b0 */
-D = -7.0530611277e-01, /* -864/1225 = 0xbf348ef1 */
-E =  1.4142856598e+00, /* 99/70     = 0x3fb50750 */
-F =  1.6071428061e+00, /* 45/28     = 0x3fcdb6db */
-G =  3.5714286566e-01; /* 5/14      = 0x3eb6db6e */
+	B1 = 709958130, /* B1 = (127-127.0/3-0.03306235651)*2**23 */
+	B2 = 642849266; /* B2 = (127-127.0/3-24/3-0.03306235651)*2**23 */
 
 /**
  * @funcname cbrtf
@@ -84,55 +83,103 @@ G =  3.5714286566e-01; /* 5/14      = 0x3eb6db6e */
  *
  * @globals
  * @table
- * @row{B1, const unsigned int, A constant of the algorithm}
- * @row{B2, const unsigned int, A constant of the algorithm}
- * @row{C, const float, A constant of the algorithm}
- * @row{D, const float, A constant of the algorithm}
- * @row{E, const float, A constant of the algorithm}
- * @row{F, const float, A constant of the algorithm}
- * @row{G, const float, A constant of the algorithm}
+ * @row{B1, const unsigned, The bias that gives the cube root of a normal x to 5
+ *   bits}
+ * @row{B2, const unsigned, The bias that gives the cube root of a subnormal x,
+ *   scaled by 2 raised to the power 24, to 5 bits}
  * @endtable
  *
  * @locals
  * @table
- * @row{high, uint32_t, The bits of t}
- * @row{hx, int32_t, The bits of x}
- * @row{r, float, A temporary of the computation}
- * @row{s, float, A temporary of the computation}
- * @row{sign, uint32_t, A temporary of the computation}
- * @row{t, float, A temporary of the computation}
+ * @row{T, double, The cube root, computed in double}
+ * @row{high, uint32_t, The bits of x times 2 raised to the power 24}
+ * @row{hx, int32_t, The bits of x, then without the sign bit}
+ * @row{r, double, The cube of T}
+ * @row{sign, uint32_t, The sign bit of x}
+ * @row{t, float, The first approximation of the cube root}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_CBRTF_CBRTF_01}: If @p x is finite, @p cbrtf() shall
+ *   return the real cube root of @p x within 2 ulp of the exact value when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_POW_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_CBRTF_CBRTF_03, LLRQ_LIBM_CBRTF_CBRTF_04,
+ *     LLRQ_LIBM_CBRTF_CBRTF_05}
+ * - @hlrid{HLRQ_LIBM_CBRTF_CBRTF_02}: If @p x is +0 or -0, @p cbrtf() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_POW_001}
+ *   @traces_to{LLRQ_LIBM_CBRTF_CBRTF_02}
+ * - @hlrid{HLRQ_LIBM_CBRTF_CBRTF_03}: If @p x is an infinity, @p cbrtf() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_POW_001}
+ *   @traces_to{LLRQ_LIBM_CBRTF_CBRTF_01}
+ * - @hlrid{HLRQ_LIBM_CBRTF_CBRTF_04}: If @p x is a NaN, @p cbrtf() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_POW_001}
+ *   @traces_to{LLRQ_LIBM_CBRTF_CBRTF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_01}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x7f800000} (@p x is an infinity or a NaN),
+ *   @p cbrtf() shall return @p{(x+x)}.
+ *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_03, HLRQ_LIBM_CBRTF_CBRTF_04}
+ * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_02}: If @p hx, the bits of @p x without its
+ *   sign bit, is 0 (@p x is +0 or -0), @p cbrtf() shall return @p{(x)}.
+ *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_02}
+ * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_03}: If @p hx, the bits of @p x without its
+ *   sign bit, is not 0 and less than @p{0x00800000} (@p x is subnormal),
+ *   @p cbrtf() shall set @p t to the float of bits
+ *   @p{sign|((high&0x7fffffff)/3+B2)}, with @p sign the sign bit of @p x and
+ *   @p high the bits of @p x times 2 raised to the power 24.
+ *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_01}
+ * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_04}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x00800000} and less than @p{0x7f800000},
+ *   @p cbrtf() shall set @p t to the float of bits @p{sign|(hx/3+B1)}, with
+ *   @p sign the sign bit of @p x.
+ *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_01}
+ * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_05}: If @p x is finite and not zero,
+ *   @p cbrtf() shall set @p T to @p t converted to a double, then twice @p r to
+ *   @p{T*T*T} and @p T to @p{T*((double)x+x+r)/(x+r+r)}, and return @p T
+ *   converted to a float.
+ *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
- * 2. Set @p sign to @p{hx&0x80000000}.
- * 3. Toggle the bits @p sign in @p hx.
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_01}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_02},
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_04},
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 2. Set @p sign to @p{hx&0x80000000}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_01},
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_02}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_03},
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_04}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 3. Toggle the bits @p sign in @p hx. @llrref{LLRQ_LIBM_CBRTF_CBRTF_01},
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_02}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_03},
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_04}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
  * 4. If @p hx is greater than or equal to @p{0x7f800000}:
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_01}
  *    1. Return @p{(x+x)}.
- * 5. If @p hx is equal to @p 0:
- *    1. Return @p{(x)}.
- * 6. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p hx.
- * 7. If @p hx is less than @p{0x00800000}:
+ * 5. If @p hx is less than @p{0x00800000}: @llrref{LLRQ_LIBM_CBRTF_CBRTF_02},
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
+ *    1. If @p hx is equal to @p 0: @llrref{LLRQ_LIBM_CBRTF_CBRTF_02}
+ *       1. Return @p{(x)}.
+ *    2. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
+ *       @p{0x4b800000}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
+ *    3. Multiply @p t by @p x. @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
+ *    4. Use the macro @p GET_FLOAT_WORD() with the arguments @p high and @p t.
+ *       @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
+ *    5. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
+ *       @p{sign|((high&0x7fffffff)/3+B2)}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
+ * 6. Otherwise: @llrref{LLRQ_LIBM_CBRTF_CBRTF_04}
  *    1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
- *       @p{0x4b800000}.
- *    2. Multiply @p t by @p x.
- *    3. Use the macro @p GET_FLOAT_WORD() with the arguments @p high and @p t.
- *    4. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
- *       @p{high/3+B2}.
- * 8. Otherwise:
- *    1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
- *       @p{hx/3+B1}.
- * 9. Set @p r to @p{t*t/x}.
- * 10. Set @p s to @p{C+r*t}.
- * 11. Multiply @p t by @p{G+F/(s+E+D/s)}.
- * 12. Use the macro @p GET_FLOAT_WORD() with the arguments @p high and @p t.
- * 13. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
- *     @p{high|sign}.
- * 14. Return @p{(t)}.
+ *       @p{sign|(hx/3+B1)}.
+ * 7. Set @p T to @p t. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 8. Set @p r to @p{T*T*T}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 9. Set @p T to @p{T*((double)x+x+r)/(x+r+r)}.
+ *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 10. Set @p r to @p{T*T*T}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 11. Set @p T to @p{T*((double)x+x+r)/(x+r+r)}.
+ *     @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 12. Return @p{(T)}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
  *
  * @calls
  * None.
@@ -140,7 +187,8 @@ G =  3.5714286566e-01; /* 5/14      = 0x3eb6db6e */
 float
 cbrtf(float x)
 {
-	float r,s,t;
+	double r,T;
+	float t;
 	int32_t hx;
 	uint32_t sign;
 	uint32_t high;
@@ -149,26 +197,34 @@ cbrtf(float x)
 	sign=hx&0x80000000; 		/* sign= sign(x) */
 	hx  ^=sign;
 	if(hx>=0x7f800000) return(x+x); /* cbrt(NaN,INF) is itself */
-	if(hx==0)
-	    return(x);		/* cbrt(0) is itself */
 
-	SET_FLOAT_WORD(x,hx);	/* x <- |x| */
     /* rough cbrt to 5 bits */
-	if(hx<0x00800000) 		/* subnormal number */
-	  {SET_FLOAT_WORD(t,0x4b800000); /* set t= 2**24 */
-	   t*=x; GET_FLOAT_WORD(high,t); SET_FLOAT_WORD(t,high/3+B2);
-	  }
-	else
-	  SET_FLOAT_WORD(t,hx/3+B1);
+	if(hx<0x00800000) { 		/* zero or subnormal? */
+	    if(hx==0)
+		return(x);		/* cbrt(+-0) is itself */
+	    SET_FLOAT_WORD(t,0x4b800000); /* set t= 2**24 */
+	    t*=x;
+	    GET_FLOAT_WORD(high,t);
+	    SET_FLOAT_WORD(t,sign|((high&0x7fffffff)/3+B2));
+	} else
+	    SET_FLOAT_WORD(t,sign|(hx/3+B1));
 
+    /*
+     * First step Halley iteration (solving t*t-x/t == 0) to 16 bits.  In
+     * double precision so that its terms can be arranged for efficiency
+     * without causing overflow or underflow.
+     */
+	T=t;
+	r=T*T*T;
+	T=T*((double)x+x+r)/(x+r+r);
 
-    /* new cbrt to 23 bits */
-	r=t*t/x;
-	s=C+r*t;
-	t*=G+F/(s+E+D/s);
+    /*
+     * Second step Halley iteration to 47 bits.  In double precision for
+     * efficiency and accuracy.
+     */
+	r=T*T*T;
+	T=T*((double)x+x+r)/(x+r+r);
 
-    /* retore the sign bit */
-	GET_FLOAT_WORD(high,t);
-	SET_FLOAT_WORD(t,high|sign);
-	return(t);
+    /* rounding to 24 bits is perfect in round-to-nearest mode */
+	return(T);
 }

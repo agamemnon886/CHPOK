@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * fabs().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -76,14 +78,35 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_FABS_FABS_01}: If @p x is finite and not zero, @p fabs()
+ *   shall return the magnitude of @p x, positive.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABS_FABS_01}
+ * - @hlrid{HLRQ_LIBM_FABS_FABS_02}: If @p x is +0 or -0, @p fabs() shall return
+ *   +0.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABS_FABS_01}
+ * - @hlrid{HLRQ_LIBM_FABS_FABS_03}: If @p x is an infinity, @p fabs() shall
+ *   return +infinity.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABS_FABS_01}
+ * - @hlrid{HLRQ_LIBM_FABS_FABS_04}: If @p x is a NaN, @p fabs() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_POW_002}
+ *   @traces_to{LLRQ_LIBM_FABS_FABS_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_FABS_FABS_01}: @p fabs() shall clear the sign bit of @p x,
+ *   the bit @p{0x80000000} of the high word of @p x, and return @p x.
+ *   @traced_from{HLRQ_LIBM_FABS_FABS_01, HLRQ_LIBM_FABS_FABS_02,
+ *     HLRQ_LIBM_FABS_FABS_03, HLRQ_LIBM_FABS_FABS_04}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p x.
+ *    @llrref{LLRQ_LIBM_FABS_FABS_01}
  * 2. Use the macro @p SET_HIGH_WORD() with the arguments @p x and
- *    @p{high&0x7fffffff}.
- * 3. Return @p x.
+ *    @p{high&0x7fffffff}. @llrref{LLRQ_LIBM_FABS_FABS_01}
+ * 3. Return @p x. @llrref{LLRQ_LIBM_FABS_FABS_01}
  *
  * @calls
  * None.
