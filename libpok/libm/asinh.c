@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * asinh().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -96,38 +98,95 @@ huge=  1.00000000000000000000e+300;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ASINH_ASINH_01}: If @p x is finite, @p asinh() shall
+ *   return the inverse hyperbolic sine of @p x, within 2 ulp of the exact value
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_HYP_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ASINH_ASINH_02, LLRQ_LIBM_ASINH_ASINH_03,
+ *     LLRQ_LIBM_ASINH_ASINH_04, LLRQ_LIBM_ASINH_ASINH_05,
+ *     LLRQ_LIBM_ASINH_ASINH_06}
+ * - @hlrid{HLRQ_LIBM_ASINH_ASINH_02}: If @p x is +0 or -0, @p asinh() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_HYP_002}
+ *   @traces_to{LLRQ_LIBM_ASINH_ASINH_02}
+ * - @hlrid{HLRQ_LIBM_ASINH_ASINH_03}: If @p x is an infinity, @p asinh() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_HYP_002}
+ *   @traces_to{LLRQ_LIBM_ASINH_ASINH_01}
+ * - @hlrid{HLRQ_LIBM_ASINH_ASINH_04}: If @p x is a NaN, @p asinh() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_HYP_002}
+ *   @traces_to{LLRQ_LIBM_ASINH_ASINH_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ASINH_ASINH_01}: If @p ix, the high word of @p x without
+ *   its sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a NaN),
+ *   @p asinh() shall return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_ASINH_ASINH_03, HLRQ_LIBM_ASINH_ASINH_04}
+ * - @llrid{LLRQ_LIBM_ASINH_ASINH_02}: If @p ix is less than @p{0x3e300000}
+ *   (@p{huge+x} is then greater than @p one), @p asinh() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_ASINH_ASINH_01, HLRQ_LIBM_ASINH_ASINH_02}
+ * - @llrid{LLRQ_LIBM_ASINH_ASINH_03}: If @p ix is greater than @p{0x41b00000}
+ *   and less than @p{0x7ff00000}, @p asinh() shall call @p fabs() once with
+ *   @p x and @p{__ieee754_log()} once with the result, and set @p w to the
+ *   result of @p{__ieee754_log()} plus @p ln2.
+ *   @traced_from{HLRQ_LIBM_ASINH_ASINH_01}
+ * - @llrid{LLRQ_LIBM_ASINH_ASINH_04}: If @p ix is greater than @p{0x40000000}
+ *   and not greater than @p{0x41b00000}, @p asinh() shall call @p fabs() once
+ *   with @p x, @p{__ieee754_sqrt()} once with @p{x*x+one} and
+ *   @p{__ieee754_log()} once with @p{2.0*t+one/(s+t)}, and set @p w to the
+ *   result of @p{__ieee754_log()}, with @p t the result of @p fabs() and @p s
+ *   that of @p{__ieee754_sqrt()}.
+ *   @traced_from{HLRQ_LIBM_ASINH_ASINH_01}
+ * - @llrid{LLRQ_LIBM_ASINH_ASINH_05}: If @p ix is at least @p{0x3e300000} and
+ *   not greater than @p{0x40000000}, @p asinh() shall call @p{__ieee754_sqrt()}
+ *   once with @p{one+t}, @p fabs() once with @p x and @p log1p() once with
+ *   @p{fabs(x)+t/(one+s)}, and set @p w to the result of @p log1p(), with @p t
+ *   the square of @p x and @p s the result of @p{__ieee754_sqrt()}.
+ *   @traced_from{HLRQ_LIBM_ASINH_ASINH_01}
+ * - @llrid{LLRQ_LIBM_ASINH_ASINH_06}: If @p ix is at least @p{0x3e300000} and
+ *   less than @p{0x7ff00000}, @p asinh() shall return @p w if @p hx is greater
+ *   than 0, and @p{-w} if it is not.
+ *   @traced_from{HLRQ_LIBM_ASINH_ASINH_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_01}, @llrref{LLRQ_LIBM_ASINH_ASINH_02},
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_03}, @llrref{LLRQ_LIBM_ASINH_ASINH_04},
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_05}, @llrref{LLRQ_LIBM_ASINH_ASINH_06}
+ * 2. Set @p ix to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_ASINH_ASINH_01},
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_02}, @llrref{LLRQ_LIBM_ASINH_ASINH_03},
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_04}, @llrref{LLRQ_LIBM_ASINH_ASINH_05},
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_06}
  * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_01}
  *    1. Return @p{x+x}.
- * 4. If @p ix is less than @p{0x3e300000}:
+ * 4. If @p ix is less than @p{0x3e300000}: @llrref{LLRQ_LIBM_ASINH_ASINH_02}
  *    1. If @p{huge+x} is greater than @p{one}:
  *       1. Return @p x.
- * 5. If @p ix is greater than @p{0x41b00000}:
+ * 5. If @p ix is greater than @p{0x41b00000}: @llrref{LLRQ_LIBM_ASINH_ASINH_03}
  *    1. Set @p w to @p{__ieee754_log(fabs(x))+ln2}.
  * 6. Otherwise, if @p ix is greater than @p{0x40000000}:
+ *    @llrref{LLRQ_LIBM_ASINH_ASINH_04}, @llrref{LLRQ_LIBM_ASINH_ASINH_05}
  *    1. Call @p fabs() with the argument @p x, and store the result in @p t.
+ *       @llrref{LLRQ_LIBM_ASINH_ASINH_04}
  *    2. Call @p{__ieee754_log()} with the argument
  *       @p{2.0*t+one/(__ieee754_sqrt(x*x+one)+t)}, and store the result in
- *       @p w.
- * 7. Otherwise:
+ *       @p w. @llrref{LLRQ_LIBM_ASINH_ASINH_04}
+ * 7. Otherwise: @llrref{LLRQ_LIBM_ASINH_ASINH_05}
  *    1. Set @p t to @p{x*x}.
  *    2. Call @p log1p() with the argument
  *       @p{fabs(x)+t/(one+__ieee754_sqrt(one+t))}, and store the result in
  *       @p w.
- * 8. If @p hx is greater than @p 0:
+ * 8. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_ASINH_ASINH_06}
  *    1. Return @p w.
- * 9. Otherwise:
+ * 9. Otherwise: @llrref{LLRQ_LIBM_ASINH_ASINH_06}
  *    1. Return @p{-w}.
  *
  * @calls
- * - @p{__ieee754_log()}
+ * - `__ieee754_log()`
  * - fabs()
- * - @p{__ieee754_sqrt()}
+ * - `__ieee754_sqrt()`
  * - log1p()
  */
 double

@@ -27,12 +27,18 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: ported from FreeBSD's
+ * lib/msun/src/s_tanf.c (main, 2813ca7d2514): tanf() calls the kernel in double
+ * after subtracting a multiple of pi/2 up to 9*pi/4 (the old code was up to 450
+ * ulp wrong above 1e4); its Doxygen header and its high and low level
+ * requirements are written anew.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 /* s_tanf.c -- float version of s_tan.c.
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ * Optimized by Bruce D. Evans.
  */
 
 /*
@@ -48,78 +54,194 @@
 
 /**
  * @file
- * tanf() of libpok's math library (fdlibm, from Sun Microsystems).
+ * tanf() of libpok's math library (FreeBSD msun, from fdlibm of Sun
+ * Microsystems).
  */
 
 #include <math.h>
 #include "math_private.h"
 
+/* Small multiples of pi/2 rounded to double precision. */
+static const double
+t1pio2 = 1*M_PI_2,			/* 0x3FF921FB, 0x54442D18 */
+t2pio2 = 2*M_PI_2,			/* 0x400921FB, 0x54442D18 */
+t3pio2 = 3*M_PI_2,			/* 0x4012D97C, 0x7F3321D2 */
+t4pio2 = 4*M_PI_2;			/* 0x401921FB, 0x54442D18 */
+
 /**
  * @funcname tanf
  *
  * @description
- * Computes the tangent of x, in float (C standard).
+ * Computes the tangent of @p x, in float (C standard): @p x itself for a tiny
+ * @p x, the kernel in double after subtracting a multiple of pi/2 up to 9*pi/4,
+ * and after @p{__ieee754_rem_pio2f()} above it.
  *
  * @params
  * @table
  * @row{x, float, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The tangent of @p x, or a NaN.
  *
  * @globals
- * None.
+ * @table
+ * @row{t1pio2, const double, 1 times pi/2, rounded to a double}
+ * @row{t2pio2, const double, 2 times pi/2, rounded to a double}
+ * @row{t3pio2, const double, 3 times pi/2, rounded to a double}
+ * @row{t4pio2, const double, 4 times pi/2, rounded to a double}
+ * @endtable
  *
  * @locals
  * @table
- * @row{ix, int32_t, The bits of x}
- * @row{n, int32_t, A temporary of the computation}
- * @row{y, float[2], A temporary of the computation}
- * @row{z, float, A temporary of the computation}
+ * @row{hx, int32_t, The bits of x}
+ * @row{ix, int32_t, The bits of x without the sign bit}
+ * @row{n, int32_t, The quotient of the reduction}
+ * @row{y, double, The remainder of the reduction}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_TANF_TANF_01}: If @p x is finite, @p tanf() shall return
+ *   the tangent of @p x, an angle in radians, within 2 ulp of the exact value
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_007, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_TANF_TANF_01, LLRQ_LIBM_TANF_TANF_02,
+ *     LLRQ_LIBM_TANF_TANF_03, LLRQ_LIBM_TANF_TANF_04, LLRQ_LIBM_TANF_TANF_05,
+ *     LLRQ_LIBM_TANF_TANF_06, LLRQ_LIBM_TANF_TANF_08}
+ * - @hlrid{HLRQ_LIBM_TANF_TANF_02}: If @p x is +0 or -0, @p tanf() shall return
+ *   @p x.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_TANF_TANF_01}
+ * - @hlrid{HLRQ_LIBM_TANF_TANF_03}: If @p x is an infinity, @p tanf() shall
+ *   return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_TANF_TANF_07}
+ * - @hlrid{HLRQ_LIBM_TANF_TANF_04}: If @p x is a NaN, @p tanf() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_TANF_TANF_07}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_TANF_TANF_01}: If @p ix, the bits of @p x without its sign
+ *   bit, is less than @p{0x39800000} (@p x converted to an int is then 0),
+ *   @p tanf() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_01, HLRQ_LIBM_TANF_TANF_02}
+ * - @llrid{LLRQ_LIBM_TANF_TANF_02}: If @p ix is at least @p{0x39800000} and not
+ *   greater than @p{0x3f490fda}, @p tanf() shall call @p{__kernel_tandf()} once
+ *   with @p x and 1 and return its result.
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_01}
+ * - @llrid{LLRQ_LIBM_TANF_TANF_03}: If @p ix is greater than @p{0x3f490fda} and
+ *   not greater than @p{0x4016cbe3}, @p tanf() shall call @p{__kernel_tandf()}
+ *   once with @p{x - t1pio2} if @p hx is greater than 0, and with @p{x +
+ *   t1pio2} if it is not, and -1, and return its result.
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_01}
+ * - @llrid{LLRQ_LIBM_TANF_TANF_04}: If @p ix is greater than @p{0x4016cbe3} and
+ *   not greater than @p{0x407b53d1}, @p tanf() shall call @p{__kernel_tandf()}
+ *   once with @p{x - t2pio2} if @p hx is greater than 0, and with @p{x +
+ *   t2pio2} if it is not, and 1, and return its result.
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_01}
+ * - @llrid{LLRQ_LIBM_TANF_TANF_05}: If @p ix is greater than @p{0x407b53d1} and
+ *   not greater than @p{0x40afeddf}, @p tanf() shall call @p{__kernel_tandf()}
+ *   once with @p{x - t3pio2} if @p hx is greater than 0, and with @p{x +
+ *   t3pio2} if it is not, and -1, and return its result.
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_01}
+ * - @llrid{LLRQ_LIBM_TANF_TANF_06}: If @p ix is greater than @p{0x40afeddf} and
+ *   not greater than @p{0x40e231d5}, @p tanf() shall call @p{__kernel_tandf()}
+ *   once with @p{x - t4pio2} if @p hx is greater than 0, and with @p{x +
+ *   t4pio2} if it is not, and 1, and return its result.
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_01}
+ * - @llrid{LLRQ_LIBM_TANF_TANF_07}: If @p ix is at least @p{0x7f800000} (@p x
+ *   is an infinity or a NaN), @p tanf() shall return @p{x-x}.
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_03, HLRQ_LIBM_TANF_TANF_04}
+ * - @llrid{LLRQ_LIBM_TANF_TANF_08}: If @p ix is greater than @p{0x40e231d5} and
+ *   less than @p{0x7f800000}, @p tanf() shall call @p{__ieee754_rem_pio2f()}
+ *   once with @p x and the address of @p y, and, with @p n the result, return
+ *   the result of @p{__kernel_tandf()} called once with @p y and
+ *   @p{1-((n&1)<<1)} (1 for an even @p n, -1 for an odd one).
+ *   @traced_from{HLRQ_LIBM_TANF_TANF_01}
  *
  * @design
- * 1. Set @p z to @p{0.0}.
- * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
- * 3. Keep only the bits @p{0x7fffffff} of @p ix.
- * 4. If @p ix is less than or equal to @p{0x3f490fda}:
- *    1. Call @p{__kernel_tanf()} with the arguments @p x, @p z and @p 1, and
- *       return its result.
- * 5. Otherwise, if @p ix is greater than or equal to @p{0x7f800000}:
+ * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_TANF_TANF_01}, @llrref{LLRQ_LIBM_TANF_TANF_02},
+ *    @llrref{LLRQ_LIBM_TANF_TANF_03}, @llrref{LLRQ_LIBM_TANF_TANF_04},
+ *    @llrref{LLRQ_LIBM_TANF_TANF_05}, @llrref{LLRQ_LIBM_TANF_TANF_06},
+ *    @llrref{LLRQ_LIBM_TANF_TANF_07}, @llrref{LLRQ_LIBM_TANF_TANF_08}
+ * 2. Set @p ix to @p{hx & 0x7fffffff}. @llrref{LLRQ_LIBM_TANF_TANF_01},
+ *    @llrref{LLRQ_LIBM_TANF_TANF_02}, @llrref{LLRQ_LIBM_TANF_TANF_03},
+ *    @llrref{LLRQ_LIBM_TANF_TANF_04}, @llrref{LLRQ_LIBM_TANF_TANF_05},
+ *    @llrref{LLRQ_LIBM_TANF_TANF_06}, @llrref{LLRQ_LIBM_TANF_TANF_07},
+ *    @llrref{LLRQ_LIBM_TANF_TANF_08}
+ * 3. If @p ix is less than or equal to @p{0x3f490fda}:
+ *    @llrref{LLRQ_LIBM_TANF_TANF_01}, @llrref{LLRQ_LIBM_TANF_TANF_02}
+ *    1. If @p ix is less than @p{0x39800000}: @llrref{LLRQ_LIBM_TANF_TANF_01}
+ *       1. If @p{((int)x)} is equal to @p 0:
+ *          1. Return @p x.
+ *    2. Call @p{__kernel_tandf()} with the arguments @p x and @p 1, and return
+ *       its result. @llrref{LLRQ_LIBM_TANF_TANF_02}
+ * 4. If @p ix is less than or equal to @p{0x407b53d1}:
+ *    @llrref{LLRQ_LIBM_TANF_TANF_03}, @llrref{LLRQ_LIBM_TANF_TANF_04}
+ *    1. If @p ix is less than or equal to @p{0x4016cbe3}:
+ *       @llrref{LLRQ_LIBM_TANF_TANF_03}
+ *       1. Call @p{__kernel_tandf()} with the arguments @p{x + (hx>0 ? -t1pio2
+ *          : t1pio2)} and @p -1, and return its result.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_TANF_TANF_04}
+ *       1. Call @p{__kernel_tandf()} with the arguments @p{x + (hx>0 ? -t2pio2
+ *          : t2pio2)} and @p 1, and return its result.
+ * 5. If @p ix is less than or equal to @p{0x40e231d5}:
+ *    @llrref{LLRQ_LIBM_TANF_TANF_05}, @llrref{LLRQ_LIBM_TANF_TANF_06}
+ *    1. If @p ix is less than or equal to @p{0x40afeddf}:
+ *       @llrref{LLRQ_LIBM_TANF_TANF_05}
+ *       1. Call @p{__kernel_tandf()} with the arguments @p{x + (hx>0 ? -t3pio2
+ *          : t3pio2)} and @p -1, and return its result.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_TANF_TANF_06}
+ *       1. Call @p{__kernel_tandf()} with the arguments @p{x + (hx>0 ? -t4pio2
+ *          : t4pio2)} and @p 1, and return its result.
+ * 6. Otherwise, if @p ix is greater than or equal to @p{0x7f800000}:
+ *    @llrref{LLRQ_LIBM_TANF_TANF_07}
  *    1. Return @p{x-x}.
- * 6. Otherwise:
- *    1. Call @p{__ieee754_rem_pio2f()} with the arguments @p x and @p y, and
+ * 7. Otherwise: @llrref{LLRQ_LIBM_TANF_TANF_08}
+ *    1. Call @p{__ieee754_rem_pio2f()} with the arguments @p x and @p{&y}, and
  *       store the result in @p n.
- *    2. Call @p{__kernel_tanf()} with the arguments @p{y[0]}, @p{y[1]} and
- *       @p{1-((n&1)<<1)}, and return its result.
+ *    2. Call @p{__kernel_tandf()} with the arguments @p y and @p{1-((n&1)<<1)},
+ *       and return its result.
  *
  * @calls
- * - @p{__kernel_tanf()}
- * - @p{__ieee754_rem_pio2f()}
+ * - `__kernel_tandf()`
+ * - `__ieee754_rem_pio2f()`
  */
 float
 tanf(float x)
 {
-	float y[2],z=0.0;
-	int32_t n, ix;
+	double y;
+	int32_t n, hx, ix;
 
-	GET_FLOAT_WORD(ix,x);
+	GET_FLOAT_WORD(hx,x);
+	ix = hx & 0x7fffffff;
 
-    /* |x| ~< pi/4 */
-	ix &= 0x7fffffff;
-	if(ix <= 0x3f490fda) return __kernel_tanf(x,z,1);
+	if(ix <= 0x3f490fda) {		/* |x| ~<= pi/4 */
+	    if(ix<0x39800000)		/* |x| < 2**-12 */
+		if(((int)x)==0) return x;	/* x with inexact if x != 0 */
+	    return __kernel_tandf(x,1);
+	}
+	if(ix<=0x407b53d1) {		/* |x| ~<= 5*pi/4 */
+	    if(ix<=0x4016cbe3)		/* |x| ~<= 3pi/4 */
+		return __kernel_tandf(x + (hx>0 ? -t1pio2 : t1pio2), -1);
+	    else
+		return __kernel_tandf(x + (hx>0 ? -t2pio2 : t2pio2), 1);
+	}
+	if(ix<=0x40e231d5) {		/* |x| ~<= 9*pi/4 */
+	    if(ix<=0x40afeddf)		/* |x| ~<= 7*pi/4 */
+		return __kernel_tandf(x + (hx>0 ? -t3pio2 : t3pio2), -1);
+	    else
+		return __kernel_tandf(x + (hx>0 ? -t4pio2 : t4pio2), 1);
+	}
 
     /* tan(Inf or NaN) is NaN */
-	else if (ix>=0x7f800000) return x-x;		/* NaN */
+	else if (ix>=0x7f800000) return x-x;
 
-    /* argument reduction needed */
+    /* general argument reduction needed */
 	else {
-	    n = __ieee754_rem_pio2f(x,y);
-	    return __kernel_tanf(y[0],y[1],1-((n&1)<<1)); /*   1 -- n even
-							      -1 -- n odd */
+	    n = __ieee754_rem_pio2f(x,&y);
+	    /* integer parameter: 1 -- n even; -1 -- n odd */
+	    return __kernel_tandf(y,1-((n&1)<<1));
 	}
 }

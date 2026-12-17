@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_pow() shifts the
+ * exponent n as an unsigned number, (int32_t)((uint32_t)n<<20): it may be
+ * negative, and a left shift of a negative number is undefined behaviour (the
+ * sanitizer stopped there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -392,7 +396,7 @@ ivln2_l  =  1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  * 38. Set @p r to @p{(z*t1)/(t1-two)-(w+z*w)}.
  * 39. Set @p z to @p{one-(r-z)}.
  * 40. Use the macro @p GET_HIGH_WORD() with the arguments @p j and @p z.
- * 41. Add @p{(n<<20)} to @p j.
+ * 41. Add @p{((int32_t)((uint32_t)n<<20))} to @p j.
  * 42. If @p{(j>>20)} is less than or equal to @p 0:
  *     1. Call @p scalbn() with the arguments @p z and @p n, and store the
  *        result in @p z.
@@ -604,7 +608,7 @@ __ieee754_pow(double x, double y)
 	r  = (z*t1)/(t1-two)-(w+z*w);
 	z  = one-(r-z);
 	GET_HIGH_WORD(j,z);
-	j += (n<<20);
+	j += ((int32_t)((uint32_t)n<<20));
 	if((j>>20)<=0) z = scalbn(z,n);	/* subnormal output */
 	else SET_HIGH_WORD(z,j);
 	return s*z;

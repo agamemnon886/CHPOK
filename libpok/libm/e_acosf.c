@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * __ieee754_acosf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -117,28 +119,109 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}: If @p x is in [-1, 1],
+ *   @p{__ieee754_acosf()} shall return the arc cosine of @p x, in radians,
+ *   within 2 ulp of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01,
+ *     LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02,
+ *     LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04,
+ *     LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05,
+ *     LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06,
+ *     LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}
+ * - @hlrid{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}: If @p x is 1,
+ *   @p{__ieee754_acosf()} shall return +0.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
+ * - @hlrid{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03}: If @p x is a number of
+ *   magnitude greater than 1 or an infinity, @p{__ieee754_acosf()} shall return
+ *   a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03}
+ * - @hlrid{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04}: If @p x is a NaN,
+ *   @p{__ieee754_acosf()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}: If @p ix is @p{0x3f800000}
+ *   (@p x is 1 or -1) and @p hx is greater than 0, @p{__ieee754_acosf()} shall
+ *   return 0.
+ *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01,
+ *     HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}
+ * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}: If @p ix is @p{0x3f800000}
+ *   and @p hx is not greater than 0, @p{__ieee754_acosf()} shall return
+ *   @p{pi+(float)2.0*pio2_lo}.
+ *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
+ * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03}: If @p ix is greater than
+ *   @p{0x3f800000} (@p x is a number of magnitude greater than 1, an infinity
+ *   or a NaN), @p{__ieee754_acosf()} shall return @p{(x-x)/(x-x)}.
+ *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03,
+ *     HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04}
+ * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04}: If @p ix is not greater than
+ *   @p{0x23000000}, @p{__ieee754_acosf()} shall return @p{pio2_hi+pio2_lo}.
+ *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
+ * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05}: If @p ix is greater than
+ *   @p{0x23000000} and less than @p{0x3f000000}, @p{__ieee754_acosf()} shall
+ *   return @p{pio2_hi - (x - (pio2_lo-x*r))}, with @p r the quotient @p{p/q} of
+ *   the polynomials @p p (of @p pS0 to @p pS5) and @p q (of @p one and @p qS1
+ *   to @p qS4) in @p z, the square of @p x.
+ *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
+ * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06}: If @p ix is at least
+ *   @p{0x3f000000}, @p x is less than 1 in magnitude and @p hx is less than 0,
+ *   @p{__ieee754_acosf()} shall call @p{__ieee754_sqrtf()} once with @p z,
+ *   @p{(one+x)*0.5}, and return @p{pi - 2.0*(s+w)}, with @p s the result and
+ *   @p w @p{r*s-pio2_lo}, @p r the quotient of the polynomials in @p z.
+ *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
+ * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}: If @p ix is at least
+ *   @p{0x3f000000}, @p x is less than 1 in magnitude and @p hx is not less than
+ *   0, @p{__ieee754_acosf()} shall call @p{__ieee754_sqrtf()} once with @p z,
+ *   @p{(one-x)*0.5}, and return @p{2.0*(df+w)}, with @p s the result, @p df,
+ *   @p s with the low 12 bits of its bits set to 0, @p c @p{(z-df*df)/(s+df)}
+ *   and @p w @p{r*s+c}, @p r the quotient of the polynomials in @p z.
+ *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}
  * 2. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}
  * 3. If @p ix is equal to @p{0x3f800000}:
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}
  *    1. If @p hx is greater than @p 0:
+ *       @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  *       1. Return @p{0.0}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}
  *       1. Return @p{pi+(float)2.0*pio2_lo}.
  * 4. Otherwise, if @p ix is greater than @p{0x3f800000}:
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03}
  *    1. Return @p{(x-x)/(x-x)}.
  * 5. If @p ix is less than @p{0x3f000000}:
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04},
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05}
  *    1. If @p ix is less than or equal to @p{0x23000000}:
+ *       @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04}
  *       1. Return @p{pio2_hi+pio2_lo}.
- *    2. Set @p z to @p{x*x}.
+ *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05}
  *    3. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
  *    4. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
  *    5. Set @p r to @p{p/q}.
  *    6. Return @p{pio2_hi - (x - (pio2_lo-x*r))}.
  * 6. Otherwise, if @p hx is less than @p 0:
+ *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06}
  *    1. Set @p z to @p{(one+x)*(float)0.5}.
  *    2. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
  *    3. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
@@ -147,7 +230,7 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
  *    5. Set @p r to @p{p/q}.
  *    6. Set @p w to @p{r*s-pio2_lo}.
  *    7. Return @p{pi - (float)2.0*(s+w)}.
- * 7. Otherwise:
+ * 7. Otherwise: @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}
  *    1. Set @p z to @p{(one-x)*(float)0.5}.
  *    2. Call @p{__ieee754_sqrtf()} with the argument @p z, and store the result
  *       in @p s.
@@ -163,7 +246,7 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
  *    11. Return @p{(float)2.0*(df+w)}.
  *
  * @calls
- * - @p{__ieee754_sqrtf()}
+ * - `__ieee754_sqrtf()`
  */
 float
 __ieee754_acosf(float x)

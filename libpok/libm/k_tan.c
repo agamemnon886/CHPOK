@@ -25,6 +25,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * __kernel_tan().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -178,21 +180,109 @@ static const double xxx[] = {
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_K_TAN___KERNEL_TAN_01}: If @p y is 0 or less in magnitude
+ *   than half an ulp of @p x, and the magnitude of @p x is not greater than
+ *   0x1.921fcp-1 (just above pi/4), and @p iy is 1, @p{__kernel_tan()} shall
+ *   return the tangent of @p x + @p y within 1 ulp of the exact value when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_007, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_K_TAN___KERNEL_TAN_02,
+ *     LLRQ_LIBM_K_TAN___KERNEL_TAN_04, LLRQ_LIBM_K_TAN___KERNEL_TAN_05,
+ *     LLRQ_LIBM_K_TAN___KERNEL_TAN_06}
+ * - @hlrid{HLRQ_LIBM_K_TAN___KERNEL_TAN_02}: If @p y is 0 or less in magnitude
+ *   than half an ulp of @p x, and the magnitude of @p x is not greater than
+ *   0x1.921fcp-1 (just above pi/4), @p x is not 0 and @p iy is -1,
+ *   @p{__kernel_tan()} shall return -1 divided by the tangent of @p x + @p y
+ *   within 1 ulp of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_007, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_K_TAN___KERNEL_TAN_03,
+ *     LLRQ_LIBM_K_TAN___KERNEL_TAN_04, LLRQ_LIBM_K_TAN___KERNEL_TAN_05,
+ *     LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
+ * - @hlrid{HLRQ_LIBM_K_TAN___KERNEL_TAN_03}: If @p x is +0 or -0 and @p iy is
+ *   1, @p{__kernel_tan()} shall return @p x.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_K_TAN___KERNEL_TAN_02}
+ * - @hlrid{HLRQ_LIBM_K_TAN___KERNEL_TAN_04}: If @p x is +0 or -0, @p y is 0 and
+ *   @p iy is -1, @p{__kernel_tan()} shall return +infinity and raise
+ *   @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_K_TAN___KERNEL_TAN_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_K_TAN___KERNEL_TAN_01}: If @p ix, the high word of @p x
+ *   without its sign bit, is less than @p{0x3e300000} (@p x converted to an int
+ *   is then 0), @p{((ix | low) | (iy + 1))} is 0 (@p x is +0 or -0 and @p iy is
+ *   -1), @p{__kernel_tan()} shall call @p fabs() once with @p x and return
+ *   @p one divided by the result.
+ *   @traced_from{HLRQ_LIBM_K_TAN___KERNEL_TAN_04}
+ * - @llrid{LLRQ_LIBM_K_TAN___KERNEL_TAN_02}: If @p ix is less than
+ *   @p{0x3e300000}, @p{((ix | low) | (iy + 1))} is not 0 and @p iy is 1,
+ *   @p{__kernel_tan()} shall return @p x.
+ *   @traced_from{HLRQ_LIBM_K_TAN___KERNEL_TAN_01,
+ *     HLRQ_LIBM_K_TAN___KERNEL_TAN_03}
+ * - @llrid{LLRQ_LIBM_K_TAN___KERNEL_TAN_03}: If @p ix is less than
+ *   @p{0x3e300000}, @p{((ix | low) | (iy + 1))} is not 0 and @p iy is not 1,
+ *   @p{__kernel_tan()} shall return @p{t + a * (s + t * v)}, with @p w @p{x +
+ *   y}, @p z @p w with its low word set to 0, @p v @p{y - (z - x)}, @p a
+ *   @p{-one / w}, @p t @p a with its low word set to 0 and @p s @p{one + t *
+ *   z}.
+ *   @traced_from{HLRQ_LIBM_K_TAN___KERNEL_TAN_02}
+ * - @llrid{LLRQ_LIBM_K_TAN___KERNEL_TAN_04}: If and only if @p ix is at least
+ *   @p{0x3FE59428}, @p{__kernel_tan()} shall negate @p x and @p y if @p hx is
+ *   less than 0, and set @p x to @p{(pio4 - x) + (pio4lo - y)} and @p y to 0.
+ *   @traced_from{HLRQ_LIBM_K_TAN___KERNEL_TAN_01,
+ *     HLRQ_LIBM_K_TAN___KERNEL_TAN_02}
+ * - @llrid{LLRQ_LIBM_K_TAN___KERNEL_TAN_05}: If @p ix is at least
+ *   @p{0x3FE59428}, @p{__kernel_tan()} shall return @p{(double) (1 - ((hx >>
+ *   30) & 2)) * (v - 2.0 * (x - (w * w / (w + v) - r)))}, with @p v @p iy, @p z
+ *   the square of @p x, @p r @p{y + z * (s * (r + v) + y) + T[0] * s} of the
+ *   polynomials @p r and @p v of @p{T[1]} to @p{T[12]} in @p z, @p s @p{z * x}
+ *   and @p w @p{x + r}.
+ *   @traced_from{HLRQ_LIBM_K_TAN___KERNEL_TAN_01,
+ *     HLRQ_LIBM_K_TAN___KERNEL_TAN_02}
+ * - @llrid{LLRQ_LIBM_K_TAN___KERNEL_TAN_06}: If @p ix is at least
+ *   @p{0x3e300000} and less than @p{0x3FE59428} and @p iy is 1,
+ *   @p{__kernel_tan()} shall return @p w, @p{x + r}, with @p r as above.
+ *   @traced_from{HLRQ_LIBM_K_TAN___KERNEL_TAN_01}
+ * - @llrid{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}: If @p ix is at least
+ *   @p{0x3e300000} and less than @p{0x3FE59428} and @p iy is not 1,
+ *   @p{__kernel_tan()} shall return @p{t + a * (s + t * v)}, with @p w @p{x +
+ *   r} and @p r as above, @p z @p w with its low word set to 0, @p v @p{r -
+ *   (z - x)}, @p a @p{-1.0 / w}, @p t @p a with its low word set to 0 and @p s
+ *   @p{1.0 + t * z}.
+ *   @traced_from{HLRQ_LIBM_K_TAN___KERNEL_TAN_02}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_01},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_02},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_03},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_04},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
  * 2. Set @p ix to @p{hx & 0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_01},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_02},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_03},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_04},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
  * 3. If @p ix is less than @p{0x3e300000}:
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_01},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_02},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_03}
  *    1. If @p{(int) x} is equal to @p 0:
  *       1. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p x.
  *       2. If @p{((ix | low) | (iy + 1))} is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_01}
  *          1. Return @p{one / fabs(x)}.
  *       3. Otherwise:
  *          1. If @p iy is equal to @p 1:
+ *             @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_02}
  *             1. Return @p x.
- *          2. Otherwise:
+ *          2. Otherwise: @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_03}
  *             1. Set @p z to @p{w = x + y}.
  *             2. Use the macro @p SET_LOW_WORD() with the arguments @p z and
  *                @p 0.
@@ -203,6 +293,7 @@ static const double xxx[] = {
  *             6. Set @p s to @p{one + t * z}.
  *             7. Return @p{t + a * (s + t * v)}.
  * 4. If @p ix is greater than or equal to @p{0x3FE59428}:
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_04}
  *    1. If @p hx is less than @p 0:
  *       1. Set @p x to @p{-x}.
  *       2. Set @p y to @p{-y}.
@@ -210,24 +301,41 @@ static const double xxx[] = {
  *    3. Set @p w to @p{pio4lo - y}.
  *    4. Set @p x to @p{z + w}.
  *    5. Set @p y to @p{0.0}.
- * 5. Set @p z to @p{x * x}.
- * 6. Set @p w to @p{z * z}.
- * 7. Set @p r to
- *    @p{T[1] + w * (T[3] + w * (T[5] + w * (T[7] + w * (T[9] + w * T[11]))))}.
- * 8. Set @p v to
- *    @p{z * (T[2] + w * (T[4] + w * (T[6] + w * (T[8] + w * (T[10] + w *}
- *    @p{T[12])))))}.
- * 9. Set @p s to @p{z * x}.
+ * 5. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
+ * 6. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
+ * 7. Set @p r to @p{T[1] + w * (T[3] + w * (T[5] + w * (T[7] + w * (T[9] + w *
+ *    T[11]))))}. @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
+ * 8. Set @p v to @p{z * (T[2] + w * (T[4] + w * (T[6] + w * (T[8] + w *
+ *    (T[10] + w * T[12])))))}. @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
+ * 9. Set @p s to @p{z * x}. @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *    @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
  * 10. Set @p r to @p{y + z * (s * (r + v) + y)}.
- * 11. Add @p{T[0] * s} to @p r.
- * 12. Set @p w to @p{x + r}.
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
+ * 11. Add @p{T[0] * s} to @p r. @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
+ * 12. Set @p w to @p{x + r}. @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05},
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06},
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
  * 13. If @p ix is greater than or equal to @p{0x3FE59428}:
+ *     @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_05}
  *     1. Set @p v to @p{(double) iy}.
  *     2. Return @p{(double) (1 - ((hx >> 30) & 2)) * (v - 2.0 * (x - (w * w /
- *        (w + v) -} @p{r)))}.
- * 14. If @p iy is equal to @p 1:
+ *        (w + v) - r)))}.
+ * 14. If @p iy is equal to @p 1: @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_06}
  *     1. Return @p w.
- * 15. Otherwise:
+ * 15. Otherwise: @llrref{LLRQ_LIBM_K_TAN___KERNEL_TAN_07}
  *     1. Set @p z to @p w.
  *     2. Use the macro @p SET_LOW_WORD() with the arguments @p z and @p 0.
  *     3. Set @p v to @p{r - (z - x)}.

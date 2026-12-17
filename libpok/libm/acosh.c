@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * acosh().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -72,14 +74,40 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ACOSH_ACOSH_01}: If @p x is finite and not less than 1,
+ *   @p acosh() shall return the inverse hyperbolic cosine of @p x, within 2 ulp
+ *   of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_HYP_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ACOSH_ACOSH_01}
+ * - @hlrid{HLRQ_LIBM_ACOSH_ACOSH_02}: If @p x is 1, @p acosh() shall return +0.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_ACOSH_ACOSH_01}
+ * - @hlrid{HLRQ_LIBM_ACOSH_ACOSH_03}: If @p x is +infinity, @p acosh() shall
+ *   return +infinity.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_ACOSH_ACOSH_01}
+ * - @hlrid{HLRQ_LIBM_ACOSH_ACOSH_04}: If @p x is less than 1, -infinity
+ *   included, @p acosh() shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_ACOSH_ACOSH_01}
+ * - @hlrid{HLRQ_LIBM_ACOSH_ACOSH_05}: If @p x is a NaN, @p acosh() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_ACOSH_ACOSH_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ACOSH_ACOSH_01}: @p acosh() shall call
+ *   @p{__ieee754_acosh()} once with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_ACOSH_ACOSH_01, HLRQ_LIBM_ACOSH_ACOSH_02,
+ *     HLRQ_LIBM_ACOSH_ACOSH_03, HLRQ_LIBM_ACOSH_ACOSH_04,
+ *     HLRQ_LIBM_ACOSH_ACOSH_05}
  *
  * @design
  * 1. Call @p{__ieee754_acosh()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_ACOSH_ACOSH_01}
  *
  * @calls
- * - @p{__ieee754_acosh()}
+ * - `__ieee754_acosh()`
  */
 double
 acosh(double x)		/* wrapper acosh */

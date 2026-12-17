@@ -27,12 +27,18 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: ported from FreeBSD's
+ * lib/msun/src/k_cosf.c (main, 2813ca7d2514): __kernel_cosdf() replaces
+ * __kernel_cosf() and computes in double; the INLINE_KERNEL_COSDF switch is
+ * dropped; its Doxygen header and its high and low level requirements are
+ * written anew.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 /* k_cosf.c -- float version of k_cos.c
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ * Debugged and optimized by Bruce D. Evans.
  */
 
 /*
@@ -48,105 +54,84 @@
 
 /**
  * @file
- * @p{__kernel_cosf()} of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__kernel_cosdf()} of libpok's math library (FreeBSD msun, from fdlibm of
+ * Sun Microsystems).
  */
 
 #include <math.h>
 #include "math_private.h"
 
-static const float
-one =  1.0000000000e+00, /* 0x3f800000 */
-C1  =  4.1666667908e-02, /* 0x3d2aaaab */
-C2  = -1.3888889225e-03, /* 0xbab60b61 */
-C3  =  2.4801587642e-05, /* 0x37d00d01 */
-C4  = -2.7557314297e-07, /* 0xb493f27c */
-C5  =  2.0875723372e-09, /* 0x310f74f6 */
-C6  = -1.1359647598e-11; /* 0xad47d74e */
+/* |cos(x) - c(x)| < 2**-34.1 (~[-5.37e-11, 5.295e-11]). */
+static const double
+one =  1.0,
+C0  = -0x1ffffffd0c5e81.0p-54,	/* -0.499999997251031003120 */
+C1  =  0x155553e1053a42.0p-57,	/*  0.0416666233237390631894 */
+C2  = -0x16c087e80f1e27.0p-62,	/* -0.00138867637746099294692 */
+C3  =  0x199342e0ee5069.0p-68;	/*  0.0000243904487962774090654 */
 
 /**
- * @funcname __kernel_cosf
+ * @funcname __kernel_cosdf
  *
  * @description
- * The kernel cosine of x + y on [-pi/4, pi/4] (y is the tail of x).
+ * The cosine of @p x, for a magnitude up to about pi/4, computed in double by a
+ * polynomial of degree 8 and rounded to a float; @p sinf(), @p cosf() and
+ * @p{sin_pif()} of @p lgammaf() call it.
  *
  * @params
  * @table
- * @row{x, float, [in] The argument.}
- * @row{y, float, [in] The tail of x.}
+ * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The cosine.
+ * @return The cosine of @p x, rounded to a float.
  *
  * @globals
  * @table
- * @row{C1, const float, A constant of the algorithm}
- * @row{C2, const float, A constant of the algorithm}
- * @row{C3, const float, A constant of the algorithm}
- * @row{C4, const float, A constant of the algorithm}
- * @row{C5, const float, A constant of the algorithm}
- * @row{C6, const float, A constant of the algorithm}
- * @row{one, const float, A constant of the algorithm}
+ * @row{C0, const double, A constant of the polynomial}
+ * @row{C1, const double, A constant of the polynomial}
+ * @row{C2, const double, A constant of the polynomial}
+ * @row{C3, const double, A constant of the polynomial}
+ * @row{one, const double, A constant of the polynomial}
  * @endtable
  *
  * @locals
  * @table
- * @row{a, float, A temporary of the computation}
- * @row{hz, float, A temporary of the computation}
- * @row{ix, int32_t, The bits of x}
- * @row{qx, float, A temporary of the computation}
- * @row{r, float, A temporary of the computation}
- * @row{z, float, A temporary of the computation}
+ * @row{r, double, A temporary of the computation}
+ * @row{w, double, A temporary of the computation}
+ * @row{z, double, A temporary of the computation}
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_K_COSF___KERNEL_COSDF_01}: If the magnitude of @p x is not
+ *   greater than 0x1.921fcp-1 (just above pi/4), @p{__kernel_cosdf()} shall
+ *   return the cosine of @p x, rounded to a float, within 1 ulp of the exact
+ *   value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}: @p{__kernel_cosdf()} shall
+ *   return @p{((one+z*C0) + w*C1) + (w*z)*r}, rounded to a float, with @p z the
+ *   square of @p x, @p w the square of @p z and @p r @p{C2+z*C3}.
+ *   @traced_from{HLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
  *
  * @design
- * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
- * 2. Keep only the bits @p{0x7fffffff} of @p ix.
- * 3. If @p ix is less than @p{0x32000000}:
- *    1. If @p{((int)x)} is equal to @p 0:
- *       1. Return @p{one}.
- * 4. Set @p z to @p{x*x}.
- * 5. Set @p r to @p{z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))))}.
- * 6. If @p ix is less than @p{0x3e99999a}:
- *    1. Return @p{one - ((float)0.5*z - (z*r - x*y))}.
- * 7. Otherwise:
- *    1. If @p ix is greater than @p{0x3f480000}:
- *       1. Set @p qx to @p{(float)0.28125}.
- *    2. Otherwise:
- *       1. Use the macro @p SET_FLOAT_WORD() with the arguments @p qx and
- *          @p{ix-0x01000000}.
- *    3. Set @p hz to @p{(float)0.5*z-qx}.
- *    4. Set @p a to @p{one-qx}.
- *    5. Return @p{a - (hz - (z*r-x*y))}.
+ * 1. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
+ * 2. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
+ * 3. Set @p r to @p{C2+z*C3}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
+ * 4. Return @p{((one+z*C0) + w*C1) + (w*z)*r}, converted to a float.
+ *    @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
  *
  * @calls
  * None.
  */
 float
-__kernel_cosf(float x, float y)
+__kernel_cosdf(double x)
 {
-	float a,hz,z,r,qx;
-	int32_t ix;
-	GET_FLOAT_WORD(ix,x);
-	ix &= 0x7fffffff;			/* ix = |x|'s high word*/
-	if(ix<0x32000000) {			/* if x < 2**27 */
-	    if(((int)x)==0) return one;		/* generate inexact */
-	}
-	z  = x*x;
-	r  = z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))));
-	if(ix < 0x3e99999a) 			/* if |x| < 0.3 */
-	    return one - ((float)0.5*z - (z*r - x*y));
-	else {
-	    if(ix > 0x3f480000) {		/* x > 0.78125 */
-		qx = (float)0.28125;
-	    } else {
-	        SET_FLOAT_WORD(qx,ix-0x01000000);	/* x/4 */
-	    }
-	    hz = (float)0.5*z-qx;
-	    a  = one-qx;
-	    return a - (hz - (z*r-x*y));
-	}
+	double r, w, z;
+
+	/* Try to optimize for parallel evaluation as in k_tanf.c. */
+	z = x*x;
+	w = z*z;
+	r = C2+z*C3;
+	return ((one+z*C0) + w*C1) + (w*z)*r;
 }

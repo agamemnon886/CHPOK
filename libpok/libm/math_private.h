@@ -33,6 +33,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: the declarations of the
  * functions that POSIX doesn't have, which are removed (the gamma
  * functions, scalb() and the float Bessel functions), are removed.
+ * Modified by Kirill Brazhnikov, 2026-12-16: the float kernels are declared as
+ * __kernel_sindf(), __kernel_cosdf() and __kernel_tandf() of FreeBSD, which
+ * take a double, __ieee754_rem_pio2f() stores one double, __kernel_rem_pio2()
+ * takes no table, and __kernel_rem_pio2f() is removed.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -364,7 +368,7 @@ extern int32_t __ieee754_rem_pio2 __P((double,double*));
 extern double __kernel_sin __P((double,double,int));
 extern double __kernel_cos __P((double,double));
 extern double __kernel_tan __P((double,double,int));
-extern int    __kernel_rem_pio2 __P((double*,double*,int,int,int,const int*));
+extern int    __kernel_rem_pio2 __P((double*,double*,int,int,int));
 
 
 /* ieee style elementary float functions */
@@ -386,13 +390,12 @@ extern float __ieee754_log2f __P((float));
 extern float __ieee754_sinhf __P((float));
 extern float __ieee754_hypotf __P((float,float));
 extern float __ieee754_remainderf __P((float,float));
-extern int32_t   __ieee754_rem_pio2f __P((float,float*));
+extern int32_t   __ieee754_rem_pio2f __P((float,double*));
 
-/* float versions of fdlibm kernel functions */
-extern float __kernel_sinf __P((float,float,int));
-extern float __kernel_cosf __P((float,float));
-extern float __kernel_tanf __P((float,float,int));
-extern int   __kernel_rem_pio2f __P((float*,float*,int,int,int,const int*));
+/* float versions of fdlibm kernel functions, computed in double */
+extern float __kernel_sindf __P((double));
+extern float __kernel_cosdf __P((double));
+extern float __kernel_tandf __P((double,int));
 /** @endprototypes */
 
 #ifndef _USE_WRITE

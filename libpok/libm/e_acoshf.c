@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * __ieee754_acoshf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -86,32 +88,103 @@ ln2	= 6.9314718246e-01;  /* 0x3f317218 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}: If @p x is finite and not
+ *   less than 1, @p{__ieee754_acoshf()} shall return the inverse hyperbolic
+ *   cosine of @p x, within 2 ulp of the exact value when the rounding direction
+ *   is to nearest.
+ *   @traced_from{SRQ_LIBM_HYP_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03,
+ *     LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04,
+ *     LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05,
+ *     LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_06}
+ * - @hlrid{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}: If @p x is 1,
+ *   @p{__ieee754_acoshf()} shall return +0.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04}
+ * - @hlrid{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03}: If @p x is +infinity,
+ *   @p{__ieee754_acoshf()} shall return +infinity.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}
+ * - @hlrid{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04}: If @p x is less than 1,
+ *   -infinity included, @p{__ieee754_acoshf()} shall return a NaN and raise
+ *   @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
+ * - @hlrid{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}: If @p x is a NaN,
+ *   @p{__ieee754_acoshf()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_HYP_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01,
+ *     LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}: If @p hx, the bits of @p x,
+ *   is less than @p{0x3f800000} (@p x is less than 1, -infinity or a NaN with
+ *   the sign bit set), @p{__ieee754_acoshf()} shall return @p{(x-x)/(x-x)}.
+ *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04,
+ *     HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}
+ * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}: If @p hx is at least
+ *   @p{0x7f800000} (@p x is +infinity or a NaN), @p{__ieee754_acoshf()} shall
+ *   return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03,
+ *     HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}
+ * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03}: If @p hx is at least
+ *   @p{0x4d800000} and less than @p{0x7f800000}, @p{__ieee754_acoshf()} shall
+ *   call @p{__ieee754_logf()} once with @p x and return its result plus @p ln2.
+ *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
+ * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04}: If @p hx is at least
+ *   @p{0x3f800000} and less than @p{0x4d800000} and @p hx is @p{0x3f800000}
+ *   (@p x is 1), @p{__ieee754_acoshf()} shall return 0.
+ *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01,
+ *     HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}
+ * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}: If @p hx is greater than
+ *   @p{0x40000000} and less than @p{0x4d800000}, @p{__ieee754_acoshf()} shall
+ *   call @p{__ieee754_sqrtf()} once with @p{t-one} and @p{__ieee754_logf()}
+ *   once with @p{2.0*x-one/(x+s)}, with @p t the square of @p x and @p s the
+ *   result of @p{__ieee754_sqrtf()}, and return the result of
+ *   @p{__ieee754_logf()}.
+ *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
+ * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_06}: If @p hx is at least
+ *   @p{0x3f800000} and not greater than @p{0x40000000} and @p x is not 1,
+ *   @p{__ieee754_acoshf()} shall call @p sqrtf() once with @p{2.0*t+t*t} and
+ *   @p log1pf() once with @p{t+s}, with @p t @p{x-one} and @p s the result of
+ *   @p sqrtf(), and return the result of @p log1pf().
+ *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01},
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02},
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03},
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04},
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05},
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_06}
  * 2. If @p hx is less than @p{0x3f800000}:
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
  *    1. Return @p{(x-x)/(x-x)}.
  * 3. Otherwise, if @p hx is greater than or equal to @p{0x4d800000}:
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02},
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03}
  *    1. If @p hx is greater than or equal to @p{0x7f800000}:
+ *       @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}
  *       1. Return @p{x+x}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03}
  *       1. Return @p{__ieee754_logf(x)+ln2}.
  * 4. Otherwise, if @p hx is equal to @p{0x3f800000}:
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04}
  *    1. Return @p{0.0}.
  * 5. Otherwise, if @p hx is greater than @p{0x40000000}:
+ *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}
  *    1. Set @p t to @p{x*x}.
  *    2. Call @p{__ieee754_logf()} with the argument
  *       @p{(float)2.0*x-one/(x+__ieee754_sqrtf(t-one))}, and return its result.
- * 6. Otherwise:
+ * 6. Otherwise: @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_06}
  *    1. Set @p t to @p{x-one}.
  *    2. Call @p log1pf() with the argument @p{t+sqrtf((float)2.0*t+t*t)}, and
  *       return its result.
  *
  * @calls
- * - @p{__ieee754_logf()}
- * - @p{__ieee754_sqrtf()}
+ * - `__ieee754_logf()`
+ * - `__ieee754_sqrtf()`
  * - log1pf()
  * - sqrtf()
  */

@@ -164,4 +164,75 @@
         not implemented by a function of the library.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_LIBM_GEN_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_GEN_007</phrase></title>
+    <para>The high level requirements of each function of the mathematical
+      library that computes an approximation shall state its accuracy, which
+      the C standard leaves to the implementation, as a bound of the error of
+      its result from the exact value, in ulp (units in the last place of the
+      format of the result: for a result in the binade [2^e, 2^(e+1)), or
+      below the least normal number, the spacing of the numbers of that
+      format there), when the rounding direction is to nearest.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications that compute with the results need a known bound of
+        their error.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBM_ACOS_ACOS_01
+        HLRQ_LIBM_ACOSF_ACOSF_01
+        HLRQ_LIBM_ACOSH_ACOSH_01
+        HLRQ_LIBM_ACOSHF_ACOSHF_01
+        HLRQ_LIBM_ASIN_ASIN_01
+        HLRQ_LIBM_ASINF_ASINF_01
+        HLRQ_LIBM_ASINH_ASINH_01
+        HLRQ_LIBM_ASINHF_ASINHF_01
+        HLRQ_LIBM_ATAN_ATAN_01
+        HLRQ_LIBM_ATAN2_ATAN2_01
+        HLRQ_LIBM_ATAN2F_ATAN2F_01
+        HLRQ_LIBM_ATANF_ATANF_01
+        HLRQ_LIBM_ATANH_ATANH_01
+        HLRQ_LIBM_ATANHF_ATANHF_01
+        HLRQ_LIBM_COS_COS_01
+        HLRQ_LIBM_COSF_COSF_01
+        HLRQ_LIBM_COSH_COSH_01
+        HLRQ_LIBM_COSHF_COSHF_01
+        HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01
+        HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01
+        HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01
+        HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01
+        HLRQ_LIBM_E_ASIN___IEEE754_ASIN_01
+        HLRQ_LIBM_E_ASINF___IEEE754_ASINF_01
+        HLRQ_LIBM_E_ATAN2___IEEE754_ATAN2_01
+        HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01
+        HLRQ_LIBM_E_ATANH___IEEE754_ATANH_01
+        HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01
+        HLRQ_LIBM_E_COSH___IEEE754_COSH_01
+        HLRQ_LIBM_E_COSHF___IEEE754_COSHF_01
+        HLRQ_LIBM_E_SINH___IEEE754_SINH_01
+        HLRQ_LIBM_E_SINHF___IEEE754_SINHF_01
+        HLRQ_LIBM_K_COS___KERNEL_COS_01
+        HLRQ_LIBM_K_COSF___KERNEL_COSDF_01
+        HLRQ_LIBM_K_SIN___KERNEL_SIN_01
+        HLRQ_LIBM_K_SINF___KERNEL_SINDF_01
+        HLRQ_LIBM_K_TAN___KERNEL_TAN_01
+        HLRQ_LIBM_K_TAN___KERNEL_TAN_02
+        HLRQ_LIBM_K_TANF___KERNEL_TANDF_01
+        HLRQ_LIBM_K_TANF___KERNEL_TANDF_02
+        HLRQ_LIBM_SIN_SIN_01
+        HLRQ_LIBM_SINF_SINF_01
+        HLRQ_LIBM_SINH_SINH_01
+        HLRQ_LIBM_SINHF_SINHF_01
+        HLRQ_LIBM_TAN_TAN_01
+        HLRQ_LIBM_TANF_TANF_01
+        HLRQ_LIBM_TANH_TANH_01
+        HLRQ_LIBM_TANHF_TANHF_01</para>
+    </formalpara>
+  </section>
 </chapter>

@@ -34,6 +34,9 @@
 # system requirements documents (docs/SRQs, DocBook 5): dblatex, the
 # DocBook 5 schema and xmllint.
 #
+# Modified by Kirill Brazhnikov, 2026-12-16: the image also has mpmath, for
+# the reference values of the tests of the mathematical library.
+#
 # Build environment for CHPOK's x86_64-qemu and arm64-qemu examples, used
 # by the top-level Makefile (`make all`), and of the function documentation
 # and the system requirements documents (`make docs`). Works the same on
@@ -125,6 +128,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         docbook5-xml \
         libxml2-utils \
         xsltproc \
+    && rm -rf /var/lib/apt/lists/*
+
+# The reference values of the tests of the mathematical library
+# (tests/libm/gen_refs.py, run by hand when the tests change): mpmath, which
+# computes the functions to any precision.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3-mpmath \
     && rm -rf /var/lib/apt/lists/*
 
 # The build runs under an arbitrary host uid that has no passwd entry

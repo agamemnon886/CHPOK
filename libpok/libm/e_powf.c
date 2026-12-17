@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_powf() shifts the
+ * exponent n as an unsigned number, (int32_t)((uint32_t)n<<23): it may be
+ * negative, and a left shift of a negative number is undefined behaviour (the
+ * sanitizer stopped there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -345,7 +349,7 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
  * 43. Set @p r to @p{(z*t1)/(t1-two)-(w+z*w)}.
  * 44. Set @p z to @p{one-(r-z)}.
  * 45. Use the macro @p GET_FLOAT_WORD() with the arguments @p j and @p z.
- * 46. Add @p{(n<<23)} to @p j.
+ * 46. Add @p{((int32_t)((uint32_t)n<<23))} to @p j.
  * 47. If @p{(j>>23)} is less than or equal to @p 0:
  *     1. Call @p scalbnf() with the arguments @p z and @p n, and store the
  *        result in @p z.
@@ -543,7 +547,7 @@ __ieee754_powf(float x, float y)
 	r  = (z*t1)/(t1-two)-(w+z*w);
 	z  = one-(r-z);
 	GET_FLOAT_WORD(j,z);
-	j += (n<<23);
+	j += ((int32_t)((uint32_t)n<<23));
 	if((j>>23)<=0) z = scalbnf(z,n);	/* subnormal output */
 	else SET_FLOAT_WORD(z,j);
 	return s*z;

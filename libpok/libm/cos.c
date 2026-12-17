@@ -29,6 +29,8 @@
  * defined, so that nothing could call cos(), is no longer included, and the
  * dead __weak_alias blocks are removed; the code is no longer under
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * cos().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -107,19 +109,56 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_COS_COS_01}: If @p x is finite, @p cos() shall return the
+ *   cosine of @p x, an angle in radians, within 2 ulp of the exact value when
+ *   the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_COS_COS_01, LLRQ_LIBM_COS_COS_03}
+ * - @hlrid{HLRQ_LIBM_COS_COS_02}: If @p x is +0 or -0, @p cos() shall return 1.
+ *   @traced_from{SRQ_LIBM_TRIG_005}
+ *   @traces_to{LLRQ_LIBM_COS_COS_01}
+ * - @hlrid{HLRQ_LIBM_COS_COS_03}: If @p x is an infinity, @p cos() shall return
+ *   a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_TRIG_005}
+ *   @traces_to{LLRQ_LIBM_COS_COS_02}
+ * - @hlrid{HLRQ_LIBM_COS_COS_04}: If @p x is a NaN, @p cos() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_005}
+ *   @traces_to{LLRQ_LIBM_COS_COS_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_COS_COS_01}: If @p ix, the high word of @p x without its
+ *   sign bit, is not greater than @p{0x3fe921fb}, @p cos() shall call
+ *   @p{__kernel_cos()} once with @p x and 0, and return its result.
+ *   @traced_from{HLRQ_LIBM_COS_COS_01, HLRQ_LIBM_COS_COS_02}
+ * - @llrid{LLRQ_LIBM_COS_COS_02}: If @p ix is at least @p{0x7ff00000} (@p x is
+ *   an infinity or a NaN), @p cos() shall return @p{x-x}.
+ *   @traced_from{HLRQ_LIBM_COS_COS_03, HLRQ_LIBM_COS_COS_04}
+ * - @llrid{LLRQ_LIBM_COS_COS_03}: If @p ix is greater than @p{0x3fe921fb} and
+ *   less than @p{0x7ff00000}, @p cos() shall call @p{__ieee754_rem_pio2()} once
+ *   with @p x and @p y, and, with @p n the result, return the result of
+ *   @p{__kernel_cos()} called once with @p{y[0]} and @p{y[1]} if @p{n&3} is 0,
+ *   the negated result of @p{__kernel_sin()} called once with @p{y[0]},
+ *   @p{y[1]} and 1 if it is 1, the negated result of @p{__kernel_cos()} if it
+ *   is 2, and the result of @p{__kernel_sin()} if it is 3.
+ *   @traced_from{HLRQ_LIBM_COS_COS_01}
  *
  * @design
- * 1. Set @p z to @p{0.0}.
+ * 1. Set @p z to @p{0.0}. @llrref{LLRQ_LIBM_COS_COS_01},
+ *    @llrref{LLRQ_LIBM_COS_COS_02}, @llrref{LLRQ_LIBM_COS_COS_03}
  * 2. Use the macro @p GET_HIGH_WORD() with the arguments @p ix and @p x.
- * 3. Keep only the bits @p{0x7fffffff} of @p ix.
+ *    @llrref{LLRQ_LIBM_COS_COS_01}, @llrref{LLRQ_LIBM_COS_COS_02},
+ *    @llrref{LLRQ_LIBM_COS_COS_03}
+ * 3. Keep only the bits @p{0x7fffffff} of @p ix. @llrref{LLRQ_LIBM_COS_COS_01},
+ *    @llrref{LLRQ_LIBM_COS_COS_02}, @llrref{LLRQ_LIBM_COS_COS_03}
  * 4. If @p ix is less than or equal to @p{0x3fe921fb}:
+ *    @llrref{LLRQ_LIBM_COS_COS_01}
  *    1. Call @p{__kernel_cos()} with the arguments @p x and @p z, and return
  *       its result.
  * 5. Otherwise, if @p ix is greater than or equal to @p{0x7ff00000}:
+ *    @llrref{LLRQ_LIBM_COS_COS_02}
  *    1. Return @p{x-x}.
- * 6. Otherwise:
+ * 6. Otherwise: @llrref{LLRQ_LIBM_COS_COS_03}
  *    1. Call @p{__ieee754_rem_pio2()} with the arguments @p x and @p y, and
  *       store the result in @p n.
  *    2. Depending on @p{n&3}:
@@ -135,9 +174,9 @@
  *             @p 1, and return its result.
  *
  * @calls
- * - @p{__kernel_cos()}
- * - @p{__ieee754_rem_pio2()}
- * - @p{__kernel_sin()}
+ * - `__kernel_cos()`
+ * - `__ieee754_rem_pio2()`
+ * - `__kernel_sin()`
  */
 double
 cos(double x)

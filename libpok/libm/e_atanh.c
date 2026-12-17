@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * __ieee754_atanh().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -102,28 +104,102 @@ static const double zero = 0.0;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}: If the magnitude of @p x is
+ *   less than 1, @p{__ieee754_atanh()} shall return the inverse hyperbolic
+ *   tangent of @p x, within 2 ulp of the exact value when the rounding
+ *   direction is to nearest.
+ *   @traced_from{SRQ_LIBM_HYP_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_03,
+ *     LLRQ_LIBM_E_ATANH___IEEE754_ATANH_04,
+ *     LLRQ_LIBM_E_ATANH___IEEE754_ATANH_05,
+ *     LLRQ_LIBM_E_ATANH___IEEE754_ATANH_06}
+ * - @hlrid{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_02}: If @p x is +0 or -0,
+ *   @p{__ieee754_atanh()} shall return @p x.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_03}
+ * - @hlrid{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_03}: If @p x is 1 or -1,
+ *   @p{__ieee754_atanh()} shall return @p{HUGE_VAL} with the sign of @p x and
+ *   raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_02}
+ * - @hlrid{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_04}: If @p x is a number of
+ *   magnitude greater than 1 or an infinity, @p{__ieee754_atanh()} shall return
+ *   a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}
+ * - @hlrid{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_05}: If @p x is a NaN,
+ *   @p{__ieee754_atanh()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}: If @p{(ix|((lx|(-lx))>>31))}
+ *   is greater than @p{0x3ff00000} (@p x is a number of magnitude greater than
+ *   1, an infinity or a NaN; @p ix is the high word of @p x without its sign
+ *   bit), @p{__ieee754_atanh()} shall return @p{(x-x)/(x-x)}.
+ *   @traced_from{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_04,
+ *     HLRQ_LIBM_E_ATANH___IEEE754_ATANH_05}
+ * - @llrid{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_02}: If @p{(ix|((lx|(-lx))>>31))}
+ *   is not greater than @p{0x3ff00000} and @p ix is @p{0x3ff00000} (@p x is 1
+ *   or -1), @p{__ieee754_atanh()} shall return @p{x/zero}.
+ *   @traced_from{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_03}
+ * - @llrid{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_03}: If @p ix is less than
+ *   @p{0x3e300000} and @p{(huge+x)} is greater than @p zero,
+ *   @p{__ieee754_atanh()} shall return @p x.
+ *   @traced_from{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_01,
+ *     HLRQ_LIBM_E_ATANH___IEEE754_ATANH_02}
+ * - @llrid{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_04}: If @p ix is at least
+ *   @p{0x3e300000} and less than @p{0x3fe00000}, @p{__ieee754_atanh()} shall
+ *   call @p log1p() once with @p{t+t*x/(one-x)}, with @p x its magnitude and
+ *   @p t @p{x+x}, and set @p t to half the result.
+ *   @traced_from{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}
+ * - @llrid{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_05}: If @p ix is at least
+ *   @p{0x3fe00000} and less than @p{0x3ff00000}, @p{__ieee754_atanh()} shall
+ *   call @p log1p() once with @p{(x+x)/(one-x)}, with @p x its magnitude, and
+ *   set @p t to half the result.
+ *   @traced_from{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}
+ * - @llrid{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_06}: If @p ix is at least
+ *   @p{0x3e300000} and less than @p{0x3ff00000}, @p{__ieee754_atanh()} shall
+ *   return @p t if @p hx is not less than 0, and @p{-t} if it is.
+ *   @traced_from{HLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}
  *
  * @design
  * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_01},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_02},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_03},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_04},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_05},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_06}
  * 2. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_01},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_02},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_03},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_04},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_05},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_06}
  * 3. If @p{(ix|((lx|(-lx))>>31))} is greater than @p{0x3ff00000}:
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_01}
  *    1. Return @p{(x-x)/(x-x)}.
  * 4. If @p ix is equal to @p{0x3ff00000}:
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_02}
  *    1. Return @p{x/zero}.
  * 5. If @p ix is less than @p{0x3e300000} and @p{(huge+x)} is greater than
- *    @p{zero}:
+ *    @p{zero}: @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_03}
  *    1. Return @p x.
  * 6. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p ix.
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_04},
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_05}
  * 7. If @p ix is less than @p{0x3fe00000}:
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_04}
  *    1. Set @p t to @p{x+x}.
  *    2. Set @p t to @p{0.5*log1p(t+t*x/(one-x))}.
- * 8. Otherwise:
+ * 8. Otherwise: @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_05}
  *    1. Set @p t to @p{0.5*log1p((x+x)/(one-x))}.
  * 9. If @p hx is greater than or equal to @p 0:
+ *    @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_06}
  *    1. Return @p t.
- * 10. Otherwise:
+ * 10. Otherwise: @llrref{LLRQ_LIBM_E_ATANH___IEEE754_ATANH_06}
  *     1. Return @p{-t}.
  *
  * @calls

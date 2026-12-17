@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * tan().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -106,27 +108,63 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_TAN_TAN_01}: If @p x is finite, @p tan() shall return the
+ *   tangent of @p x, an angle in radians, within 2 ulp of the exact value when
+ *   the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_007, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_TAN_TAN_01, LLRQ_LIBM_TAN_TAN_03}
+ * - @hlrid{HLRQ_LIBM_TAN_TAN_02}: If @p x is +0 or -0, @p tan() shall return
+ *   @p x.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_TAN_TAN_01}
+ * - @hlrid{HLRQ_LIBM_TAN_TAN_03}: If @p x is an infinity, @p tan() shall return
+ *   a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_TAN_TAN_02}
+ * - @hlrid{HLRQ_LIBM_TAN_TAN_04}: If @p x is a NaN, @p tan() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_TAN_TAN_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_TAN_TAN_01}: If @p ix, the high word of @p x without its
+ *   sign bit, is not greater than @p{0x3fe921fb}, @p tan() shall call
+ *   @p{__kernel_tan()} once with @p x, 0 and 1, and return its result.
+ *   @traced_from{HLRQ_LIBM_TAN_TAN_01, HLRQ_LIBM_TAN_TAN_02}
+ * - @llrid{LLRQ_LIBM_TAN_TAN_02}: If @p ix is at least @p{0x7ff00000} (@p x is
+ *   an infinity or a NaN), @p tan() shall return @p{x-x}.
+ *   @traced_from{HLRQ_LIBM_TAN_TAN_03, HLRQ_LIBM_TAN_TAN_04}
+ * - @llrid{LLRQ_LIBM_TAN_TAN_03}: If @p ix is greater than @p{0x3fe921fb} and
+ *   less than @p{0x7ff00000}, @p tan() shall call @p{__ieee754_rem_pio2()} once
+ *   with @p x and @p y, and, with @p n the result, call @p{__kernel_tan()} once
+ *   with @p{y[0]}, @p{y[1]} and @p{1-((n&1)<<1)} (1 for an even @p n, -1 for an
+ *   odd one), and return its result.
+ *   @traced_from{HLRQ_LIBM_TAN_TAN_01}
  *
  * @design
- * 1. Set @p z to @p{0.0}.
+ * 1. Set @p z to @p{0.0}. @llrref{LLRQ_LIBM_TAN_TAN_01},
+ *    @llrref{LLRQ_LIBM_TAN_TAN_02}, @llrref{LLRQ_LIBM_TAN_TAN_03}
  * 2. Use the macro @p GET_HIGH_WORD() with the arguments @p ix and @p x.
- * 3. Keep only the bits @p{0x7fffffff} of @p ix.
+ *    @llrref{LLRQ_LIBM_TAN_TAN_01}, @llrref{LLRQ_LIBM_TAN_TAN_02},
+ *    @llrref{LLRQ_LIBM_TAN_TAN_03}
+ * 3. Keep only the bits @p{0x7fffffff} of @p ix. @llrref{LLRQ_LIBM_TAN_TAN_01},
+ *    @llrref{LLRQ_LIBM_TAN_TAN_02}, @llrref{LLRQ_LIBM_TAN_TAN_03}
  * 4. If @p ix is less than or equal to @p{0x3fe921fb}:
+ *    @llrref{LLRQ_LIBM_TAN_TAN_01}
  *    1. Call @p{__kernel_tan()} with the arguments @p x, @p z and @p 1, and
  *       return its result.
  * 5. Otherwise, if @p ix is greater than or equal to @p{0x7ff00000}:
+ *    @llrref{LLRQ_LIBM_TAN_TAN_02}
  *    1. Return @p{x-x}.
- * 6. Otherwise:
+ * 6. Otherwise: @llrref{LLRQ_LIBM_TAN_TAN_03}
  *    1. Call @p{__ieee754_rem_pio2()} with the arguments @p x and @p y, and
  *       store the result in @p n.
  *    2. Call @p{__kernel_tan()} with the arguments @p{y[0]}, @p{y[1]} and
  *       @p{1-((n&1)<<1)}, and return its result.
  *
  * @calls
- * - @p{__kernel_tan()}
- * - @p{__ieee754_rem_pio2()}
+ * - `__kernel_tan()`
+ * - `__ieee754_rem_pio2()`
  */
 double
 tan(double x)

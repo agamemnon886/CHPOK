@@ -108,7 +108,10 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-16: the area fenv of the
 # mathematical library (SRQ_LIBM_FENV_*, libpok/libm/x86_64/fenv.c and
-# libpok/libm/arm64/fenv.c) has its requirements and left ROLLOUT.
+# libpok/libm/arm64/fenv.c) has its requirements and left ROLLOUT, as have
+# the areas of the trigonometric and the hyperbolic functions
+# (SRQ_LIBM_TRIG_*, SRQ_LIBM_HYP_*), whose functions in libpok/libm have
+# their requirements.
 
 import argparse
 import collections
@@ -148,9 +151,8 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
            "SRQ_LIBM_BESSEL_", "SRQ_LIBM_ERF_", "SRQ_LIBM_EXP_",
-           "SRQ_LIBM_HYP_", "SRQ_LIBM_MANIP_",
-           "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_", "SRQ_LIBM_POW_",
-           "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_", "SRQ_LIBM_TRIG_")
+           "SRQ_LIBM_MANIP_", "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_",
+           "SRQ_LIBM_POW_", "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,

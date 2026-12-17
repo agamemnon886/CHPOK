@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_hypotf() shifts the
+ * exponent k as an unsigned number, (int32_t)((uint32_t)k<<23): it may be
+ * negative, and a left shift of a negative number is undefined behaviour (the
+ * sanitizer stopped there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -161,7 +165,7 @@
  *        @p{t1*yy1-(w*(-w)-(t1*y2+t2*b))}, and store the result in @p w.
  * 18. If @p k is not equal to @p 0:
  *     1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t1 and
- *        @p{0x3f800000+(k<<23)}.
+ *        @p{0x3f800000+((int32_t)((uint32_t)k<<23))}.
  *     2. Return @p{t1*w}.
  * 19. Otherwise:
  *     1. Return @p w.
@@ -226,7 +230,7 @@ __ieee754_hypotf(float x, float y)
 	    w  = __ieee754_sqrtf(t1*yy1-(w*(-w)-(t1*y2+t2*b)));
 	}
 	if(k!=0) {
-	    SET_FLOAT_WORD(t1,0x3f800000+(k<<23));
+	    SET_FLOAT_WORD(t1,0x3f800000+((int32_t)((uint32_t)k<<23)));
 	    return t1*w;
 	} else return w;
 }

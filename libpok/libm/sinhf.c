@@ -26,6 +26,8 @@
  * never defined, so that nothing could call sinhf(), is no longer included,
  * and the dead __weak_alias blocks are removed; the code is no longer under
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * sinhf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -78,14 +80,44 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_SINHF_SINHF_01}: If @p x is finite and the magnitude of
+ *   the hyperbolic sine of @p x is not greater than the largest finite float,
+ *   @p sinhf() shall return the hyperbolic sine of @p x, within 2 ulp of the
+ *   exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_HYP_005, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_SINHF_SINHF_01}
+ * - @hlrid{HLRQ_LIBM_SINHF_SINHF_02}: If @p x is +0 or -0, @p sinhf() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_HYP_005}
+ *   @traces_to{LLRQ_LIBM_SINHF_SINHF_01}
+ * - @hlrid{HLRQ_LIBM_SINHF_SINHF_03}: If @p x is an infinity, @p sinhf() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_HYP_005}
+ *   @traces_to{LLRQ_LIBM_SINHF_SINHF_01}
+ * - @hlrid{HLRQ_LIBM_SINHF_SINHF_04}: If @p x is a NaN, @p sinhf() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_HYP_005}
+ *   @traces_to{LLRQ_LIBM_SINHF_SINHF_01}
+ * - @hlrid{HLRQ_LIBM_SINHF_SINHF_05}: If @p x is finite and the magnitude of
+ *   the hyperbolic sine of @p x is greater than the largest finite float,
+ *   @p sinhf() shall return @p{HUGE_VALF}, with the sign of @p x, and raise
+ *   @p{FE_OVERFLOW}, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_HYP_005}
+ *   @traces_to{LLRQ_LIBM_SINHF_SINHF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_SINHF_SINHF_01}: @p sinhf() shall call
+ *   @p{__ieee754_sinhf()} once with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_SINHF_SINHF_01, HLRQ_LIBM_SINHF_SINHF_02,
+ *     HLRQ_LIBM_SINHF_SINHF_03, HLRQ_LIBM_SINHF_SINHF_04,
+ *     HLRQ_LIBM_SINHF_SINHF_05}
  *
  * @design
  * 1. Call @p{__ieee754_sinhf()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_SINHF_SINHF_01}
  *
  * @calls
- * - @p{__ieee754_sinhf()}
+ * - `__ieee754_sinhf()`
  */
 float
 sinhf(float x)		/* wrapper sinhf */

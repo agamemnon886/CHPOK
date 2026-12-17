@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# Writes tests/libm/P1/src/refs.c, the reference values of the libm test:
+# for each function of REFS, in double and in float, REF_COUNT arguments
+# drawn with a fixed seed from the ranges of the function, and the exact
+# result that mpmath computes with 200 bits: rounded to a double plus the
+# rest rounded to a double for a double function, rounded to a double for
+# a float one. Also the constants pi, pi/2, pi/4 and 3*pi/4 rounded to a
+# double and to a float. Each value is written as its bits, so that no
+# conversion of the C compiler takes part. Run it in the build image,
+# which has mpmath (misc/docker/Dockerfile), when the references change:
+#
+#     docker run --rm -v "$PWD:$PWD" -w "$PWD" chpok-build \
+#         python3 tests/libm/gen_refs.py
+#
+# and commit the new refs.c with the test.
+
+import fractions
+import os
+import random
+import struct
+
+import mpmath
+
+PREC = 200
+REF_COUNT = 40
+SEED = 20261216
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                   "P1", "src", "refs.c")
+# The largest magnitude of an argument, by format.
+BIG = {"d": 1e300, "f": 1e38}
+# The largest argument of sinh() and cosh() whose result is finite, less a
+# margin.
+HYP_MAX = {"d": 709.0, "f": 88.0}
+
+
+def frac(v):
+    """The exact value of the mpmath number v, as a fraction."""
+    sign, man, exp, _ = v._mpf_
+    f = fractions.Fraction(int(man)) * fractions.Fraction(2) ** int(exp)
+    return -f if sign else f
+
+
+def dbits(x):
+    return struct.unpack("<Q", struct.pack("<d", x))[0]
+
+
+def fbits(x):
+    return struct.unpack("<I", struct.pack("<f", x))[0]
+
+
+def to_float(x):
+    """x rounded to a float (of the format float)."""
+    return struct.unpack("<f", struct.pack("<f", x))[0]
+
+
+def signed(rng, x):
+    return x if rng.random() < 0.5 else -x
+
+
+def logu(rng, lo, hi):
+    """A number between lo and hi, uniform in its exponent."""
+    return 10 ** rng.uniform(lo, hi)
+
+
+def draw(rng, name, t):
+    """An argument (or a pair) of the function name in the format t."""
+    e = 300 if t == "d" else 37
+    k = rng.random()
+    if name in ("sin", "cos", "tan"):
+        if k < 0.4:
+            return rng.uniform(-10.0, 10.0)
+        if k < 0.6:
+            return signed(rng, logu(rng, -8, 0))
+        if k < 0.8:
+            return signed(rng, logu(rng, 1, 6))
+        return signed(rng, logu(rng, 6, e))
+    if name in ("asin", "acos"):
+        if k < 0.6:
+            return rng.uniform(-1.0, 1.0)
+        if k < 0.8:
+            return signed(rng, logu(rng, -10, 0))
+        return signed(rng, 1.0 - logu(rng, -7, -1))
+    if name in ("atan", "asinh"):
+        if k < 0.4:
+            return rng.uniform(-3.0, 3.0)
+        return signed(rng, logu(rng, -10, e))
+    if name == "atan2":
+        return (signed(rng, logu(rng, -5, 5)), signed(rng, logu(rng, -5, 5)))
+    if name in ("sinh", "cosh"):
+        if k < 0.5:
+            return rng.uniform(-20.0, 20.0)
+        if k < 0.7:
+            return signed(rng, logu(rng, -10, 0))
+        return signed(rng, rng.uniform(20.0, HYP_MAX[t]))
+    if name == "tanh":
+        if k < 0.6:
+            return rng.uniform(-5.0, 5.0)
+        if k < 0.8:
+            return signed(rng, logu(rng, -10, 0))
+        return signed(rng, rng.uniform(5.0, 30.0))
+    if name == "acosh":
+        if k < 0.4:
+            return 1.0 + logu(rng, -7, 0)
+        return logu(rng, 0, e)
+    if name == "atanh":
+        if k < 0.6:
+            return rng.uniform(-1.0, 1.0)
+        if k < 0.8:
+            return signed(rng, logu(rng, -10, 0))
+        return signed(rng, 1.0 - logu(rng, -7, -1))
+    raise KeyError(name)
+
+
+FUNCS = {"sin": mpmath.sin, "cos": mpmath.cos, "tan": mpmath.tan,
+         "asin": mpmath.asin, "acos": mpmath.acos, "atan": mpmath.atan,
+         "sinh": mpmath.sinh, "cosh": mpmath.cosh, "tanh": mpmath.tanh,
+         "asinh": mpmath.asinh, "acosh": mpmath.acosh,
+         "atanh": mpmath.atanh}
+REFS = ["sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",
+        "tanh", "asinh", "acosh", "atanh"]
+
+
+def exact(name, arg):
+    if name == "atan2":
+        return mpmath.atan2(mpmath.mpf(arg[0]), mpmath.mpf(arg[1]))
+    return FUNCS[name](mpmath.mpf(arg))
+
+
+def entries(rng, name, t):
+    out = []
+    while len(out) < REF_COUNT:
+        arg = draw(rng, name, t)
+        args = arg if isinstance(arg, tuple) else (arg, 0.0)
+        if t == "f":
+            args = tuple(to_float(a) for a in args)
+        if name in ("asin", "acos", "atanh") and abs(args[0]) >= 1.0:
+            continue
+        if name == "acosh" and args[0] < 1.0:
+            continue
+        v = frac(exact(name, args if name == "atan2" else args[0]))
+        hi = float(v)
+        out.append((args, hi, float(v - fractions.Fraction(hi))))
+    return out
+
+
+def main():
+    mpmath.mp.prec = PREC
+    rng = random.Random(SEED)
+    lines = []
+    for name in REFS:
+        for t in ("d", "f"):
+            fn = name + ("f" if t == "f" else "")
+            rows = entries(rng, name, t)
+            if t == "d":
+                lines.append("const ref_double_t ref_%s[REF_COUNT] = {"
+                             % fn)
+                for (y, x), hi, lo in rows:
+                    lines.append("    { 0x%016xU, 0x%016xU,"
+                                 % (dbits(y), dbits(x)))
+                    lines.append("      0x%016xU, 0x%016xU },"
+                                 % (dbits(hi), dbits(lo)))
+            else:
+                lines.append("const ref_float_t ref_%s[REF_COUNT] = {" % fn)
+                for (y, x), hi, _ in rows:
+                    lines.append("    { 0x%08xU, 0x%08xU, 0x%016xU },"
+                                 % (fbits(y), fbits(x), dbits(hi)))
+            lines.append("};")
+            lines.append("")
+    consts = [("PI", mpmath.pi), ("PI_2", mpmath.pi / 2),
+              ("PI_4", mpmath.pi / 4), ("PI3_4", 3 * mpmath.pi / 4)]
+    lines.append("const ref_constant_t ref_constants[REF_CONSTANTS] = {")
+    for name, v in consts:
+        d = float(frac(v))
+        f = fractions.Fraction(frac(v))
+        # The float nearest to v: round the fraction to 24 bits.
+        fl = to_float_exact(f)
+        lines.append("    { 0x%016xU, 0x%08xU }, /* %s */"
+                     % (dbits(d), fbits(fl), name))
+    lines.append("};")
+    with open(OUT, "w") as out:
+        out.write(HEAD % (mpmath.__version__, SEED))
+        out.write("\n".join(lines) + "\n")
+
+
+def to_float_exact(f):
+    """The float nearest to the positive fraction f, ties to even."""
+    e = 0
+    while f >= 2 ** (e + 1):
+        e += 1
+    while f < 2 ** e:
+        e -= 1
+    scale = fractions.Fraction(2) ** (23 - e)
+    m = f * scale
+    n = int(m)
+    r = m - n
+    if r > fractions.Fraction(1, 2) or (r == fractions.Fraction(1, 2) and
+                                        n % 2 == 1):
+        n += 1
+    return float(fractions.Fraction(n) / scale)
+
+
+HEAD = """/*
+ * Generated by tests/libm/gen_refs.py (mpmath %s, seed %d): do not
+ * edit, run the script again. The reference values of the libm test (see
+ * refs.h).
+ */
+
+#include "refs.h"
+
+"""
+
+if __name__ == "__main__":
+    main()

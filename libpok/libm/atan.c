@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * atan().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -138,27 +140,93 @@ huge   = 1.0e300;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ATAN_ATAN_01}: If @p x is finite, @p atan() shall return
+ *   the arc tangent of @p x, in radians, within 2 ulp of the exact value when
+ *   the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ATAN_ATAN_02, LLRQ_LIBM_ATAN_ATAN_03,
+ *     LLRQ_LIBM_ATAN_ATAN_04, LLRQ_LIBM_ATAN_ATAN_05, LLRQ_LIBM_ATAN_ATAN_06,
+ *     LLRQ_LIBM_ATAN_ATAN_07}
+ * - @hlrid{HLRQ_LIBM_ATAN_ATAN_02}: If @p x is +0 or -0, @p atan() shall return
+ *   @p x.
+ *   @traced_from{SRQ_LIBM_TRIG_003}
+ *   @traces_to{LLRQ_LIBM_ATAN_ATAN_04}
+ * - @hlrid{HLRQ_LIBM_ATAN_ATAN_03}: If @p x is an infinity, @p atan() shall
+ *   return pi/2 rounded to a double, with the sign of @p x, when the rounding
+ *   direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_003}
+ *   @traces_to{LLRQ_LIBM_ATAN_ATAN_02, LLRQ_LIBM_ATAN_ATAN_03}
+ * - @hlrid{HLRQ_LIBM_ATAN_ATAN_04}: If @p x is a NaN, @p atan() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_003}
+ *   @traces_to{LLRQ_LIBM_ATAN_ATAN_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ATAN_ATAN_01}: If @p ix is at least @p{0x44100000} and
+ *   @p ix is greater than @p{0x7ff00000}, or is @p{0x7ff00000} and @p low, the
+ *   low word of @p x, is not 0 (@p x is a NaN), @p atan() shall return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_ATAN_ATAN_04}
+ * - @llrid{LLRQ_LIBM_ATAN_ATAN_02}: If @p ix is at least @p{0x44100000}, @p x
+ *   is not a NaN and @p hx is greater than 0, @p atan() shall return
+ *   @p{atanhi[3]+atanlo[3]}.
+ *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01, HLRQ_LIBM_ATAN_ATAN_03}
+ * - @llrid{LLRQ_LIBM_ATAN_ATAN_03}: If @p ix is at least @p{0x44100000}, @p x
+ *   is not a NaN and @p hx is not greater than 0, @p atan() shall return
+ *   @p{-atanhi[3]-atanlo[3]}.
+ *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01, HLRQ_LIBM_ATAN_ATAN_03}
+ * - @llrid{LLRQ_LIBM_ATAN_ATAN_04}: If @p ix is less than @p{0x3e200000}
+ *   (@p{huge+x} is then greater than @p one), @p atan() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01, HLRQ_LIBM_ATAN_ATAN_02}
+ * - @llrid{LLRQ_LIBM_ATAN_ATAN_05}: If @p ix is at least @p{0x3e200000} and
+ *   less than @p{0x3fdc0000}, @p atan() shall return @p{x - x*(s1+s2)}, with
+ *   @p s1 and @p s2 the odd and even terms of the polynomial of @p{aT[0]} to
+ *   @p{aT[10]} in @p z, the square of @p x.
+ *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01}
+ * - @llrid{LLRQ_LIBM_ATAN_ATAN_06}: If @p ix is at least @p{0x3fdc0000} and
+ *   less than @p{0x44100000}, @p atan() shall call @p fabs() once with @p x
+ *   and, with @p a the result, set @p id and @p x to 0 and @p{(2*a-1)/(2+a)} if
+ *   @p ix is less than @p{0x3fe60000}, to 1 and @p{(a-1)/(a+1)} if it is at
+ *   least @p{0x3fe60000} and less than @p{0x3ff30000}, to 2 and
+ *   @p{(a-1.5)/(1+1.5*a)} if it is at least @p{0x3ff30000} and less than
+ *   @p{0x40038000}, and to 3 and @p{-1/a} if it is at least @p{0x40038000}.
+ *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01}
+ * - @llrid{LLRQ_LIBM_ATAN_ATAN_07}: If @p ix is at least @p{0x3fdc0000} and
+ *   less than @p{0x44100000}, @p atan() shall return @p{-z} if @p hx is less
+ *   than 0, and @p z if it is not, with @p z @p{atanhi[id] - ((x*(s1+s2) -
+ *   atanlo[id]) - x)} and @p s1 and @p s2 the terms of the polynomial in the
+ *   square of the reduced @p x.
+ *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_01}, @llrref{LLRQ_LIBM_ATAN_ATAN_02},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_03}, @llrref{LLRQ_LIBM_ATAN_ATAN_04},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}, @llrref{LLRQ_LIBM_ATAN_ATAN_06},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
+ * 2. Set @p ix to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_ATAN_ATAN_01},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_02}, @llrref{LLRQ_LIBM_ATAN_ATAN_03},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_04}, @llrref{LLRQ_LIBM_ATAN_ATAN_05},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_06}, @llrref{LLRQ_LIBM_ATAN_ATAN_07}
  * 3. If @p ix is greater than or equal to @p{0x44100000}:
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_01}, @llrref{LLRQ_LIBM_ATAN_ATAN_02},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_03}
  *    1. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p x.
  *    2. If @p ix is greater than @p{0x7ff00000} or (@p ix is equal to
  *       @p{0x7ff00000} and @p low is not equal to @p 0):
+ *       @llrref{LLRQ_LIBM_ATAN_ATAN_01}
  *       1. Return @p{x+x}.
- *    3. If @p hx is greater than @p 0:
+ *    3. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_ATAN_ATAN_02}
  *       1. Return @p{atanhi[3]+atanlo[3]}.
- *    4. Otherwise:
+ *    4. Otherwise: @llrref{LLRQ_LIBM_ATAN_ATAN_03}
  *       1. Return @p{-atanhi[3]-atanlo[3]}.
- * 4. If @p ix is less than @p{0x3fdc0000}:
- *    1. If @p ix is less than @p{0x3e200000}:
+ * 4. If @p ix is less than @p{0x3fdc0000}: @llrref{LLRQ_LIBM_ATAN_ATAN_04},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}
+ *    1. If @p ix is less than @p{0x3e200000}: @llrref{LLRQ_LIBM_ATAN_ATAN_04}
  *       1. If @p{huge+x} is greater than @p{one}:
  *          1. Return @p x.
- *    2. Set @p id to @p -1.
- * 5. Otherwise:
+ *    2. Set @p id to @p -1. @llrref{LLRQ_LIBM_ATAN_ATAN_05}
+ * 5. Otherwise: @llrref{LLRQ_LIBM_ATAN_ATAN_06},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
  *    1. Call @p fabs() with the argument @p x, and store the result in @p x.
  *    2. If @p ix is less than @p{0x3ff30000}:
  *       1. If @p ix is less than @p{0x3fe60000}:
@@ -174,14 +242,18 @@ huge   = 1.0e300;
  *       2. Otherwise:
  *          1. Set @p id to @p 3.
  *          2. Set @p x to @p{-1.0/x}.
- * 6. Set @p z to @p{x*x}.
- * 7. Set @p w to @p{z*z}.
+ * 6. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
+ * 7. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
  * 8. Set @p s1 to
  *    @p{z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))))}.
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}, @llrref{LLRQ_LIBM_ATAN_ATAN_07}
  * 9. Set @p s2 to @p{w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))))}.
- * 10. If @p id is less than @p 0:
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}, @llrref{LLRQ_LIBM_ATAN_ATAN_07}
+ * 10. If @p id is less than @p 0: @llrref{LLRQ_LIBM_ATAN_ATAN_05}
  *     1. Return @p{x - x*(s1+s2)}.
- * 11. Otherwise:
+ * 11. Otherwise: @llrref{LLRQ_LIBM_ATAN_ATAN_07}
  *     1. Set @p z to @p{atanhi[id] - ((x*(s1+s2) - atanlo[id]) - x)}.
  *     2. Return @p{-z} if @p hx is less than @p 0, otherwise @p z.
  *

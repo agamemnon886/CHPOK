@@ -31,7 +31,14 @@
  * and updated, the default environment, and that the classification and
  * comparison macros raise no exception for NaNs; two processes, ENV_A and
  * ENV_B, check that each process starts with the default environment and
- * keeps its own.
+ * keeps its own. The trigonometric and hyperbolic functions in double and
+ * float: each within 2 ulp of the exact value at the arguments of refs.c
+ * (written by tests/libm/gen_refs.py with mpmath), and their special
+ * values and exceptions, named after their HLRs.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-17: the bits of the numbers are
+ * read and written through unions instead of memcpy() (Rule 21.15), and
+ * the table of the special cases is in the function that uses it.
  */
 
 /*
@@ -43,11 +50,13 @@
  * subnormal is not a double subnormal, a long double maximum is not a
  * double infinity), the comparison macros, and the floating-point
  * environment of <fenv.h>, which the processes ENV_A and ENV_B check per
- * process in NORMAL mode (ENV_A prints the DONE line). The references are
- * written with GCC's built-in constants and hexadecimal constants, not with
- * the functions under test. The last line is "P1 DONE: <n> failure(s)" (see
- * tests/README). Checks named after a requirement (HLRQ_..., SRQ_...)
- * verify it.
+ * process in NORMAL mode (ENV_A prints the DONE line), and the
+ * trigonometric and hyperbolic functions: their accuracy against the
+ * references of refs.c, and their special values and exceptions. The
+ * other references are written with GCC's built-in constants and
+ * hexadecimal constants, not with the functions under test. The last line
+ * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
+ * requirement (HLRQ_..., SRQ_...) verify it.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the test checks the
  * functions of libpok's <fenv.h>, so it has to use them.
@@ -62,11 +71,14 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <fenv.h>
 #include <arinc653/types.h>
 #include <arinc653/process.h>
 #include <arinc653/partition.h>
 #include <arinc653/time.h>
+
+#include "refs.h"
 
 /* The length of the name of a check. */
 #define NAME_SIZE 96
@@ -86,6 +98,28 @@
 
 /* The time that the process ENV_A waits for ENV_B: 10 ms, in nanoseconds. */
 #define ENV_WAIT 10000000
+
+/* The fields of a double: the bits of its fraction, its exponent field. */
+#define DBL_FRACTION_BITS ((uint64_t) DBL_MANT_DIG - 1U)
+#define DBL_EXPONENT_FIELD 0x7ffU
+/* The bias of the exponent of a double. */
+#define DBL_EXPONENT_BIAS (DBL_MAX_EXP - 1)
+/* The bits of the fraction of a float, the exponent of its least normal. */
+#define FLT_FRACTION_BITS (FLT_MANT_DIG - 1)
+#define FLT_LEAST_EXPONENT (FLT_MIN_EXP - 1)
+
+/* The accuracy that the HLRs require, in ulp. */
+#define MAX_ULP 2.0
+/* The error given to an infinite or NaN result: above any bound. */
+#define BAD_ERROR 1.0e9
+
+/* What a special case returns: a number, a NaN or a constant of refs.c. */
+#define RESULT_NUMBER 0
+#define RESULT_NAN 1
+#define RESULT_CONSTANT 2
+
+/* The exceptions that the special cases check. */
+#define CHECKED_EXCEPTIONS (FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW)
 
 /* A number of each type, the class it has and the sign it has. */
 typedef struct {
@@ -688,6 +722,432 @@ static void test_fenv_quiet(void)
                (fetestexcept(FE_ALL_EXCEPT) == 0));
 }
 
+/*
+ * A double and its bits, a float and its bits.
+ *
+ * MISRA C:2025 Rule 19.2 deviation: the test reads the bits of the numbers
+ * that the functions return, and writes numbers from their bits, through
+ * these unions; memcpy() between the two types would violate Rule 21.15.
+ */
+typedef union {
+    double d;
+    uint64_t bits;
+} double_bits_t;
+
+typedef union {
+    float f;
+    uint32_t bits;
+} float_bits_t;
+
+/* The bits of a double and of a float, and back. */
+static double double_of(uint64_t bits)
+{
+    double_bits_t u;
+
+    u.bits = bits;
+    return u.d;
+}
+
+static float float_of(uint32_t bits)
+{
+    float_bits_t u;
+
+    u.bits = bits;
+    return u.f;
+}
+
+static uint64_t bits_of(double d)
+{
+    double_bits_t u;
+
+    u.d = d;
+    return u.bits;
+}
+
+static uint32_t bits_of_float(float f)
+{
+    float_bits_t u;
+
+    u.f = f;
+    return u.bits;
+}
+
+/* The biased exponent field of a double. */
+static uint64_t exponent_field(double v)
+{
+    return (bits_of(v) >> DBL_FRACTION_BITS) & DBL_EXPONENT_FIELD;
+}
+
+/*
+ * The ulp of a double at v: the spacing of the doubles in the binade of v,
+ * or that of the subnormal doubles below the least normal one.
+ */
+static double ulp_double(double v)
+{
+    const uint64_t field = exponent_field(v);
+    uint64_t bits;
+
+    if (field > DBL_FRACTION_BITS) {
+        bits = (field - DBL_FRACTION_BITS) << DBL_FRACTION_BITS;
+    } else if (field == 0U) {
+        bits = 1U;
+    } else {
+        bits = (uint64_t) 1U << (field - 1U);
+    }
+    return double_of(bits);
+}
+
+/* The ulp of a float at v (a double), as ulp_double() for a double. */
+static double ulp_float(double v)
+{
+    const int64_t e = (int64_t) exponent_field(v) - DBL_EXPONENT_BIAS;
+    const int64_t u = (e < FLT_LEAST_EXPONENT) ?
+        (FLT_LEAST_EXPONENT - FLT_FRACTION_BITS) : (e - FLT_FRACTION_BITS);
+
+    return double_of((uint64_t) (u + DBL_EXPONENT_BIAS) << DBL_FRACTION_BITS);
+}
+
+static double magnitude(double d)
+{
+    return (d < 0.0) ? -d : d;
+}
+
+/* The functions of one argument checked against refs.c. */
+typedef double (*double_fn_t)(double);
+typedef float (*float_fn_t)(float);
+
+typedef struct {
+    const char *name;
+    const char *id;
+    const char *fid;
+    double_fn_t d;
+    float_fn_t f;
+    const ref_double_t *dref;
+    const ref_float_t *fref;
+} unary_t;
+
+static const unary_t unary[] = {
+    { "sin", "SIN_SIN", "SINF_SINF", sin, sinf, ref_sin, ref_sinf },
+    { "cos", "COS_COS", "COSF_COSF", cos, cosf, ref_cos, ref_cosf },
+    { "tan", "TAN_TAN", "TANF_TANF", tan, tanf, ref_tan, ref_tanf },
+    { "asin", "ASIN_ASIN", "ASINF_ASINF", asin, asinf, ref_asin, ref_asinf },
+    { "acos", "ACOS_ACOS", "ACOSF_ACOSF", acos, acosf, ref_acos, ref_acosf },
+    { "atan", "ATAN_ATAN", "ATANF_ATANF", atan, atanf, ref_atan, ref_atanf },
+    { "sinh", "SINH_SINH", "SINHF_SINHF", sinh, sinhf, ref_sinh, ref_sinhf },
+    { "cosh", "COSH_COSH", "COSHF_COSHF", cosh, coshf, ref_cosh, ref_coshf },
+    { "tanh", "TANH_TANH", "TANHF_TANHF", tanh, tanhf, ref_tanh, ref_tanhf },
+    { "asinh", "ASINH_ASINH", "ASINHF_ASINHF", asinh, asinhf, ref_asinh,
+      ref_asinhf },
+    { "acosh", "ACOSH_ACOSH", "ACOSHF_ACOSHF", acosh, acoshf, ref_acosh,
+      ref_acoshf },
+    { "atanh", "ATANH_ATANH", "ATANHF_ATANHF", atanh, atanhf, ref_atanh,
+      ref_atanhf },
+    /* atan2() and atan2f() take two arguments: see call_double(). */
+    { "atan2", "ATAN2_ATAN2", "ATAN2F_ATAN2F", NULL, NULL, ref_atan2,
+      ref_atan2f }
+};
+
+#define N_UNARY (sizeof(unary) / sizeof(unary[0]))
+
+static double call_double(const unary_t *u, double y, double x)
+{
+    return (u->d != NULL) ? u->d(y) : atan2(y, x);
+}
+
+static float call_float(const unary_t *u, float y, float x)
+{
+    return (u->f != NULL) ? u->f(y) : atan2f(y, x);
+}
+
+/* Names a check after HLR hlr of the function with the identifier id. */
+static void check_hlr(const char *id, int32_t hlr, const char *what,
+                      pok_bool_t ok)
+{
+    char name[NAME_SIZE];
+
+    (void) snprintf(name, sizeof(name), "HLRQ_LIBM_%s_%02d: %s", id,
+                    (int) hlr, what);
+    check_true(name, ok);
+}
+
+/*
+ * HLR 01 of each function: its result at each argument of refs.c is
+ * within MAX_ULP ulp of the exact value, in double and in float. A failed
+ * check is preceded by the worst argument.
+ */
+static void test_accuracy(void)
+{
+    char what[NAME_SIZE];
+    size_t i;
+    size_t k;
+
+    for (i = 0U; i < N_UNARY; i++) {
+        const unary_t *u = &unary[i];
+        double worst = 0.0;
+        double worst_f = 0.0;
+        size_t at = 0U;
+        size_t at_f = 0U;
+
+        for (k = 0U; k < (size_t) REF_COUNT; k++) {
+            const ref_double_t *r = &u->dref[k];
+            const ref_float_t *rf = &u->fref[k];
+            const double hi = double_of(r->hi);
+            const double got = call_double(u, double_of(r->y),
+                                           double_of(r->x));
+            const double got_f = (double) call_float(u, float_of(rf->y),
+                                                     float_of(rf->x));
+            double err = magnitude((got - hi) - double_of(r->lo)) /
+                ulp_double(hi);
+            double err_f = magnitude(got_f - double_of(rf->exact)) /
+                ulp_float(double_of(rf->exact));
+
+            if (isnan(got) || isinf(got)) {
+                err = BAD_ERROR;
+            }
+            if (isnan(got_f) || isinf(got_f)) {
+                err_f = BAD_ERROR;
+            }
+            if (err > worst) {
+                worst = err;
+                at = k;
+            }
+            if (err_f > worst_f) {
+                worst_f = err_f;
+                at_f = k;
+            }
+        }
+        if (worst > MAX_ULP) {
+            (void) printf("worst %s(%a, %a): %g ulp\n", u->name,
+                          double_of(u->dref[at].y), double_of(u->dref[at].x),
+                          worst);
+        }
+        (void) snprintf(what, sizeof(what), "%s() within 2 ulp at %d "
+                        "arguments", u->name, REF_COUNT);
+        check_hlr(u->id, 1, what, worst <= MAX_ULP);
+        if (worst_f > MAX_ULP) {
+            (void) printf("worst %sf(%a, %a): %g ulp\n", u->name,
+                          (double) float_of(u->fref[at_f].y),
+                          (double) float_of(u->fref[at_f].x), worst_f);
+        }
+        (void) snprintf(what, sizeof(what), "%sf() within 2 ulp at %d "
+                        "arguments", u->name, REF_COUNT);
+        check_hlr(u->fid, 1, what, worst_f <= MAX_ULP);
+    }
+}
+
+/*
+ * A special case: the function, its HLR, the arguments (x only for
+ * atan2()), the result (a number, a NaN, or the constant of
+ * ref_constants[] at the place value times sign) and the exceptions of
+ * CHECKED_EXCEPTIONS that it raises.
+ */
+typedef struct {
+    const char *name;
+    int32_t hlr;
+    double y;
+    double x;
+    int32_t result;
+    double value;
+    int32_t constant;
+    int32_t raised;
+} special_t;
+
+static const unary_t *find_unary(const char *name)
+{
+    const unary_t *found = &unary[0];
+    size_t i;
+
+    for (i = 0U; i < N_UNARY; i++) {
+        if (strcmp(unary[i].name, name) == 0) {
+            found = &unary[i];
+        }
+    }
+    return found;
+}
+
+/* Whether a double result is the one that a special case expects. */
+static pok_bool_t is_expected(const special_t *s, double got)
+{
+    pok_bool_t ok;
+
+    if (s->result == RESULT_NAN) {
+        ok = isnan(got) ? TRUE : FALSE;
+    } else if (s->result == RESULT_CONSTANT) {
+        const double c = double_of(ref_constants[s->constant].d);
+
+        ok = (bits_of(got) == bits_of((s->value < 0.0) ? -c : c)) ?
+            TRUE : FALSE;
+    } else {
+        ok = (bits_of(got) == bits_of(s->value)) ? TRUE : FALSE;
+    }
+    return ok;
+}
+
+/* The same for a float result. */
+static pok_bool_t is_expected_float(const special_t *s, float got)
+{
+    pok_bool_t ok;
+
+    if (s->result == RESULT_NAN) {
+        ok = isnan(got) ? TRUE : FALSE;
+    } else if (s->result == RESULT_CONSTANT) {
+        const float c = float_of(ref_constants[s->constant].f);
+
+        ok = (bits_of_float(got) == bits_of_float((s->value < 0.0) ? -c : c))
+            ? TRUE : FALSE;
+    } else {
+        ok = (bits_of_float(got) == bits_of_float((float) s->value)) ?
+            TRUE : FALSE;
+    }
+    return ok;
+}
+
+/*
+ * The special cases of the HLRs of each function, in double and in float:
+ * the result and the exceptions raised.
+ */
+static void test_specials(void)
+{
+    static const special_t specials[] = {
+        { "sin", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "sin", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "sin", 3, INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "sin", 3, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "sin", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "cos", 2, 0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "cos", 2, -0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "cos", 3, INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "cos", 3, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "cos", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "tan", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "tan", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "tan", 3, INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "tan", 3, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "tan", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "asin", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "asin", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "asin", 3, 2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "asin", 3, -2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "asin", 3, INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "asin", 3, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "asin", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "acos", 2, 1.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "acos", 3, 2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acos", 3, -2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acos", 3, INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acos", 3, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acos", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "atan", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "atan", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "atan", 3, INFINITY, 0.0, RESULT_CONSTANT, 1.0, REF_PI_2, 0 },
+        { "atan", 3, -INFINITY, 0.0, RESULT_CONSTANT, -1.0, REF_PI_2, 0 },
+        { "atan", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "atan2", 1, 1.0, 0.0, RESULT_CONSTANT, 1.0, REF_PI_2, 0 },
+        { "atan2", 1, -1.0, -0.0, RESULT_CONSTANT, -1.0, REF_PI_2, 0 },
+        { "atan2", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "atan2", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "atan2", 2, 0.0, 1.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "atan2", 2, -0.0, 1.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "atan2", 3, 0.0, -0.0, RESULT_CONSTANT, 1.0, REF_PI, 0 },
+        { "atan2", 3, -0.0, -0.0, RESULT_CONSTANT, -1.0, REF_PI, 0 },
+        { "atan2", 3, 0.0, -1.0, RESULT_CONSTANT, 1.0, REF_PI, 0 },
+        { "atan2", 3, -0.0, -1.0, RESULT_CONSTANT, -1.0, REF_PI, 0 },
+        { "atan2", 4, INFINITY, 1.0, RESULT_CONSTANT, 1.0, REF_PI_2, 0 },
+        { "atan2", 4, -INFINITY, -1.0, RESULT_CONSTANT, -1.0, REF_PI_2, 0 },
+        { "atan2", 4, INFINITY, 0.0, RESULT_CONSTANT, 1.0, REF_PI_2, 0 },
+        { "atan2", 5, 1.0, INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "atan2", 5, -1.0, INFINITY, RESULT_NUMBER, -0.0, 0, 0 },
+        { "atan2", 5, 0.0, INFINITY, RESULT_NUMBER, 0.0, 0, 0 },
+        { "atan2", 6, 1.0, -INFINITY, RESULT_CONSTANT, 1.0, REF_PI, 0 },
+        { "atan2", 6, -1.0, -INFINITY, RESULT_CONSTANT, -1.0, REF_PI, 0 },
+        { "atan2", 7, INFINITY, INFINITY, RESULT_CONSTANT, 1.0, REF_PI_4, 0 },
+        { "atan2", 7, -INFINITY, INFINITY, RESULT_CONSTANT, -1.0, REF_PI_4, 0 },
+        { "atan2", 8, INFINITY, -INFINITY, RESULT_CONSTANT, 1.0, REF_PI3_4, 0 },
+        { "atan2", 8, -INFINITY, -INFINITY, RESULT_CONSTANT, -1.0, REF_PI3_4,
+          0 },
+        { "atan2", 9, NAN, 1.0, RESULT_NAN, 0.0, 0, 0 },
+        { "atan2", 9, 1.0, NAN, RESULT_NAN, 0.0, 0, 0 },
+        { "atan2", 9, NAN, NAN, RESULT_NAN, 0.0, 0, 0 },
+        { "sinh", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "sinh", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "sinh", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "sinh", 3, -INFINITY, 0.0, RESULT_NUMBER, -INFINITY, 0, 0 },
+        { "sinh", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "sinh", 5, 1000.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_OVERFLOW },
+        { "sinh", 5, -1000.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_OVERFLOW },
+        { "cosh", 2, 0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "cosh", 2, -0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "cosh", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "cosh", 3, -INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "cosh", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "cosh", 5, 1000.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_OVERFLOW },
+        { "cosh", 5, -1000.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_OVERFLOW },
+        { "tanh", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "tanh", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "tanh", 3, INFINITY, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "tanh", 3, -INFINITY, 0.0, RESULT_NUMBER, -1.0, 0, 0 },
+        { "tanh", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "asinh", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "asinh", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "asinh", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "asinh", 3, -INFINITY, 0.0, RESULT_NUMBER, -INFINITY, 0, 0 },
+        { "asinh", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "acosh", 2, 1.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "acosh", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "acosh", 4, 0.5, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acosh", 4, 0.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acosh", 4, -1.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acosh", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "acosh", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "atanh", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "atanh", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "atanh", 3, 1.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "atanh", 3, -1.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "atanh", 4, 2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "atanh", 4, -2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "atanh", 4, INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "atanh", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "atanh", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 }
+    };
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
+        const special_t *s = &specials[i];
+        const unary_t *u = find_unary(s->name);
+        double got;
+        float got_f;
+        int32_t raised;
+        int32_t raised_f;
+
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = call_double(u, s->y, s->x);
+        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got_f = call_float(u, (float) s->y, (float) s->x);
+        raised_f = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        if (u->d == NULL) {
+            (void) snprintf(what, sizeof(what), "%s(%g, %g)", s->name, s->y,
+                            s->x);
+        } else {
+            (void) snprintf(what, sizeof(what), "%s(%g)", s->name, s->y);
+        }
+        check_hlr(u->id, s->hlr, what,
+                  (is_expected(s, got) && (raised == s->raised)) ?
+                  TRUE : FALSE);
+        if (u->d == NULL) {
+            (void) snprintf(what, sizeof(what), "%sf(%g, %g)", s->name,
+                            s->y, s->x);
+        } else {
+            (void) snprintf(what, sizeof(what), "%sf(%g)", s->name, s->y);
+        }
+        check_hlr(u->fid, s->hlr, what,
+                  (is_expected_float(s, got_f) && (raised_f == s->raised)) ?
+                  TRUE : FALSE);
+    }
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -771,6 +1231,8 @@ void main(void)
     test_fenv_rounding();
     test_fenv_env();
     test_fenv_quiet();
+    test_accuracy();
+    test_specials();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

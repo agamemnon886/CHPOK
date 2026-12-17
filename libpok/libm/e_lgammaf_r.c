@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: sin_pif() calls __kernel_sindf()
+ * and __kernel_cosdf(), which replace __kernel_sinf() and __kernel_cosf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -162,8 +164,8 @@ static const float zero=  0.0000000000e+00;
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
  * 2. Keep only the bits @p{0x7fffffff} of @p ix.
  * 3. If @p ix is less than @p{0x3e800000}:
- *    1. Call @p{__kernel_sinf()} with the arguments @p{pi*x}, @p zero and @p 0,
- *       and return its result.
+ *    1. Call @p{__kernel_sindf()} with the argument @p{pi*x}, and return its
+ *       result.
  * 4. Set @p y to @p{-x}.
  * 5. Call @p floorf() with the argument @p y, and store the result in @p z.
  * 6. If @p z is not equal to @p{y}:
@@ -183,30 +185,30 @@ static const float zero=  0.0000000000e+00;
  *       5. Shift @p n left by @p 2 bits.
  * 8. Depending on @p{n}:
  *    1. Case @p 0:
- *       1. Call @p{__kernel_sinf()} with the arguments @p{pi*y}, @p zero and
- *          @p 0, and store the result in @p y.
+ *       1. Call @p{__kernel_sindf()} with the argument @p{pi*y}, and store the
+ *          result in @p y.
  *       2. Leave the switch.
  *    2. Case @p 1 or @p 2:
- *       1. Call @p{__kernel_cosf()} with the arguments @p{pi*((float)0.5-y)}
- *          and @p zero, and store the result in @p y.
+ *       1. Call @p{__kernel_cosdf()} with the argument @p{pi*((float)0.5-y)},
+ *          and store the result in @p y.
  *       2. Leave the switch.
  *    3. Case @p 3 or @p 4:
- *       1. Call @p{__kernel_sinf()} with the arguments @p{pi*(one-y)}, @p zero
- *          and @p 0, and store the result in @p y.
+ *       1. Call @p{__kernel_sindf()} with the argument @p{pi*(one-y)}, and
+ *          store the result in @p y.
  *       2. Leave the switch.
  *    4. Case @p 5 or @p 6:
- *       1. Set @p y to @p{-__kernel_cosf(pi*(y-(float)1.5),zero)}.
+ *       1. Set @p y to @p{-__kernel_cosdf(pi*(y-(float)1.5))}.
  *       2. Leave the switch.
  *    5. Otherwise (default):
- *       1. Call @p{__kernel_sinf()} with the arguments @p{pi*(y-(float)2.0)},
- *          @p zero and @p 0, and store the result in @p y.
+ *       1. Call @p{__kernel_sindf()} with the argument @p{pi*(y-(float)2.0)},
+ *          and store the result in @p y.
  *       2. Leave the switch.
  * 9. Return @p{-y}.
  *
  * @calls
- * - @p{__kernel_sinf()}
+ * - @p{__kernel_sindf()}
  * - floorf()
- * - @p{__kernel_cosf()}
+ * - @p{__kernel_cosdf()}
  */
 static float
 sin_pif(float x)
@@ -217,7 +219,7 @@ sin_pif(float x)
 	GET_FLOAT_WORD(ix,x);
 	ix &= 0x7fffffff;
 
-	if(ix<0x3e800000) return __kernel_sinf(pi*x,zero,0);
+	if(ix<0x3e800000) return __kernel_sindf(pi*x);
 	y = -x;		/* x is assume negative */
 
     /*
@@ -241,14 +243,14 @@ sin_pif(float x)
             }
         }
 	switch (n) {
-	    case 0:   y =  __kernel_sinf(pi*y,zero,0); break;
+	    case 0:   y =  __kernel_sindf(pi*y); break;
 	    case 1:
-	    case 2:   y =  __kernel_cosf(pi*((float)0.5-y),zero); break;
+	    case 2:   y =  __kernel_cosdf(pi*((float)0.5-y)); break;
 	    case 3:
-	    case 4:   y =  __kernel_sinf(pi*(one-y),zero,0); break;
+	    case 4:   y =  __kernel_sindf(pi*(one-y)); break;
 	    case 5:
-	    case 6:   y = -__kernel_cosf(pi*(y-(float)1.5),zero); break;
-	    default:  y =  __kernel_sinf(pi*(y-(float)2.0),zero,0); break;
+	    case 6:   y = -__kernel_cosdf(pi*(y-(float)1.5)); break;
+	    default:  y =  __kernel_sindf(pi*(y-(float)2.0)); break;
 	    }
 	return -y;
 }

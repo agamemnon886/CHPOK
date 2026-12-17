@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * __kernel_sin().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -123,21 +125,59 @@ S6  =  1.58969099521155010221e-10; /* 0x3DE5D93A, 0x5ACFD57C */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_K_SIN___KERNEL_SIN_01}: If @p y is 0 or less in magnitude
+ *   than half an ulp of @p x, and the magnitude of @p x is not greater than
+ *   0x1.921fcp-1 (just above pi/4), and @p y is 0 if @p iy is 0,
+ *   @p{__kernel_sin()} shall return the sine of @p x + @p y within 1 ulp of the
+ *   exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_K_SIN___KERNEL_SIN_01,
+ *     LLRQ_LIBM_K_SIN___KERNEL_SIN_02, LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
+ * - @hlrid{HLRQ_LIBM_K_SIN___KERNEL_SIN_02}: If @p x is +0 or -0,
+ *   @p{__kernel_sin()} shall return @p x.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006}
+ *   @traces_to{LLRQ_LIBM_K_SIN___KERNEL_SIN_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_K_SIN___KERNEL_SIN_01}: If @p ix, the high word of @p x
+ *   without its sign bit, is less than @p{0x3e400000} (@p x converted to an int
+ *   is then 0), @p{__kernel_sin()} shall return @p x.
+ *   @traced_from{HLRQ_LIBM_K_SIN___KERNEL_SIN_01,
+ *     HLRQ_LIBM_K_SIN___KERNEL_SIN_02}
+ * - @llrid{LLRQ_LIBM_K_SIN___KERNEL_SIN_02}: If @p ix is at least
+ *   @p{0x3e400000} and @p iy is 0, @p{__kernel_sin()} shall return
+ *   @p{x+v*(S1+z*r)}, with @p z the square of @p x, @p v @p{z*x} and @p r the
+ *   polynomial of @p S2 to @p S6 in @p z.
+ *   @traced_from{HLRQ_LIBM_K_SIN___KERNEL_SIN_01}
+ * - @llrid{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}: If @p ix is at least
+ *   @p{0x3e400000} and @p iy is not 0, @p{__kernel_sin()} shall return
+ *   @p{x-((z*(half*y-v*r)-y)-v*S1)}, with @p z, @p v and @p r as when @p iy
+ *   is 0.
+ *   @traced_from{HLRQ_LIBM_K_SIN___KERNEL_SIN_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p ix and @p x.
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_01},
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
  * 2. Keep only the bits @p{0x7fffffff} of @p ix.
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_01},
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
  * 3. If @p ix is less than @p{0x3e400000}:
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_01}
  *    1. If @p{(int)x} is equal to @p 0:
  *       1. Return @p x.
- * 4. Set @p z to @p{x*x}.
- * 5. Set @p v to @p{z*x}.
+ * 4. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
+ * 5. Set @p v to @p{z*x}. @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
  * 6. Set @p r to @p{S2+z*(S3+z*(S4+z*(S5+z*S6)))}.
- * 7. If @p iy is equal to @p 0:
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
+ *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
+ * 7. If @p iy is equal to @p 0: @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02}
  *    1. Return @p{x+v*(S1+z*r)}.
- * 8. Otherwise:
+ * 8. Otherwise: @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
  *    1. Return @p{x-((z*(half*y-v*r)-y)-v*S1)}.
  *
  * @calls

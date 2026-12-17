@@ -26,6 +26,8 @@
  * never defined, so that nothing could call atan2f(), is no longer included,
  * and the dead __weak_alias blocks are removed; the code is no longer under
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * atan2f().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -66,8 +68,8 @@
  *
  * @params
  * @table
- * @row{y, float, [in] The second argument.}
- * @row{x, float, [in] The argument.}
+ * @row{y, float, [in] The ordinate of the point, the numerator.}
+ * @row{x, float, [in] The abscissa of the point, the denominator.}
  * @endtable
  *
  * @return The result.
@@ -79,15 +81,65 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_01}: If @p y and @p x are finite and not
+ *   both zero, @p atan2f() shall return the arc tangent of @p y divided by
+ *   @p x, in radians, in the quadrant of the point (@p x, @p y), within 2 ulp
+ *   of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_004, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_02}: If @p y is +0 or -0 and @p x is +0 or
+ *   positive, @p atan2f() shall return @p y.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_03}: If @p y is +0 or -0 and @p x is -0 or
+ *   negative, @p atan2f() shall return pi rounded to a float, with the sign of
+ *   @p y, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_04}: If @p y is an infinity and @p x is
+ *   finite, @p atan2f() shall return pi/2 rounded to a float, with the sign of
+ *   @p y, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_05}: If @p y is finite and @p x is
+ *   +infinity, @p atan2f() shall return 0 with the sign of @p y.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_06}: If @p y is finite and @p x is
+ *   -infinity, @p atan2f() shall return pi rounded to a float, with the sign of
+ *   @p y, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_07}: If @p y is an infinity and @p x is
+ *   +infinity, @p atan2f() shall return pi/4 rounded to a float, with the sign
+ *   of @p y, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_08}: If @p y is an infinity and @p x is
+ *   -infinity, @p atan2f() shall return 3*pi/4 rounded to a float, with the
+ *   sign of @p y, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
+ * - @hlrid{HLRQ_LIBM_ATAN2F_ATAN2F_09}: If @p y or @p x is a NaN, @p atan2f()
+ *   shall return a NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_004}
+ *   @traces_to{LLRQ_LIBM_ATAN2F_ATAN2F_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ATAN2F_ATAN2F_01}: @p atan2f() shall call
+ *   @p{__ieee754_atan2f()} once with @p y and @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_ATAN2F_ATAN2F_01, HLRQ_LIBM_ATAN2F_ATAN2F_02,
+ *     HLRQ_LIBM_ATAN2F_ATAN2F_03, HLRQ_LIBM_ATAN2F_ATAN2F_04,
+ *     HLRQ_LIBM_ATAN2F_ATAN2F_05, HLRQ_LIBM_ATAN2F_ATAN2F_06,
+ *     HLRQ_LIBM_ATAN2F_ATAN2F_07, HLRQ_LIBM_ATAN2F_ATAN2F_08,
+ *     HLRQ_LIBM_ATAN2F_ATAN2F_09}
  *
  * @design
  * 1. Call @p{__ieee754_atan2f()} with the arguments @p y and @p x, and return
- *    its result.
+ *    its result. @llrref{LLRQ_LIBM_ATAN2F_ATAN2F_01}
  *
  * @calls
- * - @p{__ieee754_atan2f()}
+ * - `__ieee754_atan2f()`
  */
 float
 atan2f(float y, float x)		/* wrapper atan2f */

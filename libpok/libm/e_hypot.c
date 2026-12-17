@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_hypot() shifts the
+ * exponent k as an unsigned number, (int32_t)((uint32_t)k<<20): it may be
+ * negative, and a left shift of a negative number is undefined behaviour (the
+ * sanitizer stopped there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -196,7 +200,7 @@
  *     1. Set @p t1 to @p{1.0}.
  *     2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p t1.
  *     3. Use the macro @p SET_HIGH_WORD() with the arguments @p t1 and
- *        @p{high+(k<<20)}.
+ *        @p{high+((int32_t)((uint32_t)k<<20))}.
  *     4. Return @p{t1*w}.
  * 19. Otherwise:
  *     1. Return @p w.
@@ -273,7 +277,7 @@ __ieee754_hypot(double x, double y)
 	    uint32_t high;
 	    t1 = 1.0;
 	    GET_HIGH_WORD(high,t1);
-	    SET_HIGH_WORD(t1,high+(k<<20));
+	    SET_HIGH_WORD(t1,high+((int32_t)((uint32_t)k<<20)));
 	    return t1*w;
 	} else return w;
 }

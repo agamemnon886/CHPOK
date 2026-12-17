@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_expf() shifts the
+ * exponent k as an unsigned number, (int32_t)((uint32_t)k<<23): it may be
+ * negative, and a left shift of a negative number is undefined behaviour (the
+ * sanitizer stopped there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -161,7 +165,7 @@ P5   =  4.1381369442e-08; /* 0x3331bb4c */
  * 14. If @p k is greater than or equal to @p -125:
  *     1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hy and @p y.
  *     2. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
- *        @p{hy+(k<<23)}.
+ *        @p{hy+((int32_t)((uint32_t)k<<23))}.
  *     3. Return @p y.
  * 15. Otherwise:
  *     1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hy and @p y.
@@ -220,7 +224,8 @@ __ieee754_expf(float x)	/* default IEEE double exp */
 	if(k >= -125) {
 	    uint32_t hy;
 	    GET_FLOAT_WORD(hy,y);
-	    SET_FLOAT_WORD(y,hy+(k<<23));	/* add k to y's exponent */
+	    /* add k to y's exponent */
+	    SET_FLOAT_WORD(y,hy+((int32_t)((uint32_t)k<<23)));
 	    return y;
 	} else {
 	    uint32_t hy;

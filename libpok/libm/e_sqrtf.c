@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_sqrtf() adds the
+ * exponent m to the result as (int32_t)((uint32_t)m << 23): m is negative for a
+ * result below 1, and a left shift of a negative number is undefined behaviour
+ * (the sanitizer stopped there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -133,7 +137,7 @@ static	const float	one	= 1.0, tiny=1.0e-30;
  *        3. Otherwise:
  *           1. Add @p{(q&1)} to @p q.
  * 16. Set @p ix to @p{(q>>1)+0x3f000000}.
- * 17. Add @p{(m <<23)} to @p ix.
+ * 17. Add @p{(int32_t)((uint32_t)m << 23)} to @p ix.
  * 18. Use the macro @p SET_FLOAT_WORD() with the arguments @p z and @p ix.
  * 19. Return @p z.
  *
@@ -201,7 +205,7 @@ __ieee754_sqrtf(float x)
 	    }
 	}
 	ix = (q>>1)+0x3f000000;
-	ix += (m <<23);
+	ix += (int32_t)((uint32_t)m << 23);
 	SET_FLOAT_WORD(z,ix);
 	return z;
 }

@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: expm1f() shifts the exponent k as
+ * an unsigned number, (int32_t)((uint32_t)k<<23): it may be negative, and a
+ * left shift of a negative number is undefined behaviour (the sanitizer stopped
+ * there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -182,7 +186,7 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbb */
  *        1. Set @p y to @p{one-(e-x)}.
  *        2. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
  *        3. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
- *           @p{i+(k<<23)}.
+ *           @p{i+((int32_t)((uint32_t)k<<23))}.
  *        4. Return @p{y-one}.
  *     6. Set @p t to @p{one}.
  *     7. If @p k is less than @p 23:
@@ -191,7 +195,7 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbb */
  *        2. Set @p y to @p{t-(e-x)}.
  *        3. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
  *        4. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
- *           @p{i+(k<<23)}.
+ *           @p{i+((int32_t)((uint32_t)k<<23))}.
  *     8. Otherwise:
  *        1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
  *           @p{((0x7f-k)<<23)}.
@@ -199,7 +203,7 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbb */
  *        3. Add @p{one} to @p y.
  *        4. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
  *        5. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
- *           @p{i+(k<<23)}.
+ *           @p{i+((int32_t)((uint32_t)k<<23))}.
  * 18. Return @p y.
  *
  * @calls
@@ -274,7 +278,8 @@ expm1f(float x)
 	        int32_t i;
 	        y = one-(e-x);
 		GET_FLOAT_WORD(i,y);
-		SET_FLOAT_WORD(y,i+(k<<23));	/* add k to y's exponent */
+		/* add k to y's exponent */
+		SET_FLOAT_WORD(y,i+((int32_t)((uint32_t)k<<23)));
 	        return y-one;
 	    }
 	    t = one;
@@ -283,14 +288,16 @@ expm1f(float x)
 	        SET_FLOAT_WORD(t,0x3f800000 - (0x1000000>>k)); /* t=1-2^-k */
 	       	y = t-(e-x);
 		GET_FLOAT_WORD(i,y);
-		SET_FLOAT_WORD(y,i+(k<<23));	/* add k to y's exponent */
+		/* add k to y's exponent */
+		SET_FLOAT_WORD(y,i+((int32_t)((uint32_t)k<<23)));
 	   } else {
 	        int32_t i;
 		SET_FLOAT_WORD(t,((0x7f-k)<<23));	/* 2^-k */
 	       	y = x-(e+t);
 	       	y += one;
 		GET_FLOAT_WORD(i,y);
-		SET_FLOAT_WORD(y,i+(k<<23));	/* add k to y's exponent */
+		/* add k to y's exponent */
+		SET_FLOAT_WORD(y,i+((int32_t)((uint32_t)k<<23)));
 	    }
 	}
 	return y;

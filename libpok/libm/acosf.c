@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * acosf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -77,14 +79,36 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ACOSF_ACOSF_01}: If @p x is in [-1, 1], @p acosf() shall
+ *   return the arc cosine of @p x, in radians, within 2 ulp of the exact value
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ACOSF_ACOSF_01}
+ * - @hlrid{HLRQ_LIBM_ACOSF_ACOSF_02}: If @p x is 1, @p acosf() shall return +0.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_ACOSF_ACOSF_01}
+ * - @hlrid{HLRQ_LIBM_ACOSF_ACOSF_03}: If @p x is a number of magnitude greater
+ *   than 1 or an infinity, @p acosf() shall return a NaN and raise
+ *   @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_ACOSF_ACOSF_01}
+ * - @hlrid{HLRQ_LIBM_ACOSF_ACOSF_04}: If @p x is a NaN, @p acosf() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_ACOSF_ACOSF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ACOSF_ACOSF_01}: @p acosf() shall call
+ *   @p{__ieee754_acosf()} once with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_ACOSF_ACOSF_01, HLRQ_LIBM_ACOSF_ACOSF_02,
+ *     HLRQ_LIBM_ACOSF_ACOSF_03, HLRQ_LIBM_ACOSF_ACOSF_04}
  *
  * @design
  * 1. Call @p{__ieee754_acosf()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_ACOSF_ACOSF_01}
  *
  * @calls
- * - @p{__ieee754_acosf()}
+ * - `__ieee754_acosf()`
  */
 float
 acosf(float x)		/* wrapper acosf */

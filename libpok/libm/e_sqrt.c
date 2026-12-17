@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_sqrt() adds the exponent
+ * m to the result as (int32_t)((uint32_t)m << 20): m is negative for a result
+ * below 1, and a left shift of a negative number is undefined behaviour (the
+ * sanitizer stopped there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -240,7 +244,7 @@ static	const double	one	= 1.0, tiny=1.0e-300;
  * 20. Set @p ix1 to @p{q1>>1}.
  * 21. If @p{(q&1)} is equal to @p 1:
  *     1. Set the bits @p sign in @p ix1.
- * 22. Add @p{(m <<20)} to @p ix0.
+ * 22. Add @p{(int32_t)((uint32_t)m << 20)} to @p ix0.
  * 23. Use the macro @p INSERT_WORDS() with the arguments @p z, @p ix0 and
  *     @p ix1.
  * 24. Return @p z.
@@ -340,7 +344,7 @@ __ieee754_sqrt(double x)
 	ix0 = (q>>1)+0x3fe00000;
 	ix1 =  q1>>1;
 	if ((q&1)==1) ix1 |= sign;
-	ix0 += (m <<20);
+	ix0 += (int32_t)((uint32_t)m << 20);
 	INSERT_WORDS(z,ix0,ix1);
 	return z;
 }

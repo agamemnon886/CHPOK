@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * __ieee754_acos().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -138,29 +140,109 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}: If @p x is in [-1, 1],
+ *   @p{__ieee754_acos()} shall return the arc cosine of @p x, in radians,
+ *   within 2 ulp of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_01,
+ *     LLRQ_LIBM_E_ACOS___IEEE754_ACOS_02, LLRQ_LIBM_E_ACOS___IEEE754_ACOS_04,
+ *     LLRQ_LIBM_E_ACOS___IEEE754_ACOS_05, LLRQ_LIBM_E_ACOS___IEEE754_ACOS_06,
+ *     LLRQ_LIBM_E_ACOS___IEEE754_ACOS_07}
+ * - @hlrid{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_02}: If @p x is 1,
+ *   @p{__ieee754_acos()} shall return +0.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}
+ * - @hlrid{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_03}: If @p x is a number of
+ *   magnitude greater than 1 or an infinity, @p{__ieee754_acos()} shall return
+ *   a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_03}
+ * - @hlrid{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_04}: If @p x is a NaN,
+ *   @p{__ieee754_acos()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_001}
+ *   @traces_to{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_03}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}: If @p ix is at least
+ *   @p{0x3ff00000} and @p{((ix-0x3ff00000)|lx)} is 0 (@p x is 1 or -1) and
+ *   @p hx is greater than 0, @p{__ieee754_acos()} shall return 0.
+ *   @traced_from{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01,
+ *     HLRQ_LIBM_E_ACOS___IEEE754_ACOS_02}
+ * - @llrid{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_02}: If @p ix is at least
+ *   @p{0x3ff00000} and @p{((ix-0x3ff00000)|lx)} is 0 and @p hx is not greater
+ *   than 0, @p{__ieee754_acos()} shall return @p{pi+2.0*pio2_lo}.
+ *   @traced_from{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}
+ * - @llrid{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_03}: If @p ix is at least
+ *   @p{0x3ff00000} and @p{((ix-0x3ff00000)|lx)} is not 0 (@p x is a number of
+ *   magnitude greater than 1, an infinity or a NaN), @p{__ieee754_acos()} shall
+ *   return @p{(x-x)/(x-x)}.
+ *   @traced_from{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_03,
+ *     HLRQ_LIBM_E_ACOS___IEEE754_ACOS_04}
+ * - @llrid{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_04}: If @p ix is not greater than
+ *   @p{0x3c600000}, @p{__ieee754_acos()} shall return @p{pio2_hi+pio2_lo}.
+ *   @traced_from{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}
+ * - @llrid{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_05}: If @p ix is greater than
+ *   @p{0x3c600000} and less than @p{0x3fe00000}, @p{__ieee754_acos()} shall
+ *   return @p{pio2_hi - (x - (pio2_lo-x*r))}, with @p r the quotient @p{p/q} of
+ *   the polynomials @p p (of @p pS0 to @p pS5) and @p q (of @p one and @p qS1
+ *   to @p qS4) in @p z, the square of @p x.
+ *   @traced_from{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}
+ * - @llrid{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_06}: If @p ix is at least
+ *   @p{0x3fe00000}, @p x is less than 1 in magnitude and @p hx is less than 0,
+ *   @p{__ieee754_acos()} shall call @p{__ieee754_sqrt()} once with @p z,
+ *   @p{(one+x)*0.5}, and return @p{pi - 2.0*(s+w)}, with @p s the result and
+ *   @p w @p{r*s-pio2_lo}, @p r the quotient of the polynomials in @p z.
+ *   @traced_from{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}
+ * - @llrid{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_07}: If @p ix is at least
+ *   @p{0x3fe00000}, @p x is less than 1 in magnitude and @p hx is not less than
+ *   0, @p{__ieee754_acos()} shall call @p{__ieee754_sqrt()} once with @p z,
+ *   @p{(one-x)*0.5}, and return @p{2.0*(df+w)}, with @p s the result, @p df,
+ *   @p s with its low word set to 0, @p c @p{(z-df*df)/(s+df)} and @p w
+ *   @p{r*s+c}, @p r the quotient of the polynomials in @p z.
+ *   @traced_from{HLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_01},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_02},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_03},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_04},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_05},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_06},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_07}
  * 2. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_01},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_02},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_03},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_04},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_05},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_06},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_07}
  * 3. If @p ix is greater than or equal to @p{0x3ff00000}:
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_01},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_02},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_03}
  *    1. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
  *    2. If @p{((ix-0x3ff00000)|lx)} is equal to @p 0:
  *       1. If @p hx is greater than @p 0:
+ *          @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_01}
  *          1. Return @p{0.0}.
- *       2. Otherwise:
+ *       2. Otherwise: @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_02}
  *          1. Return @p{pi+2.0*pio2_lo}.
- *    3. Return @p{(x-x)/(x-x)}.
+ *    3. Return @p{(x-x)/(x-x)}. @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_03}
  * 4. If @p ix is less than @p{0x3fe00000}:
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_04},
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_05}
  *    1. If @p ix is less than or equal to @p{0x3c600000}:
+ *       @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_04}
  *       1. Return @p{pio2_hi+pio2_lo}.
- *    2. Set @p z to @p{x*x}.
+ *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_05}
  *    3. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
  *    4. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
  *    5. Set @p r to @p{p/q}.
  *    6. Return @p{pio2_hi - (x - (pio2_lo-x*r))}.
  * 5. Otherwise, if @p hx is less than @p 0:
+ *    @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_06}
  *    1. Set @p z to @p{(one+x)*0.5}.
  *    2. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
  *    3. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
@@ -169,7 +251,7 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
  *    5. Set @p r to @p{p/q}.
  *    6. Set @p w to @p{r*s-pio2_lo}.
  *    7. Return @p{pi - 2.0*(s+w)}.
- * 6. Otherwise:
+ * 6. Otherwise: @llrref{LLRQ_LIBM_E_ACOS___IEEE754_ACOS_07}
  *    1. Set @p z to @p{(one-x)*0.5}.
  *    2. Call @p{__ieee754_sqrt()} with the argument @p z, and store the result
  *       in @p s.
@@ -183,7 +265,7 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
  *    10. Return @p{2.0*(df+w)}.
  *
  * @calls
- * - @p{__ieee754_sqrt()}
+ * - `__ieee754_sqrt()`
  */
 double
 __ieee754_acos(double x)

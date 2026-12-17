@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * atanhf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -77,14 +79,42 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ATANHF_ATANHF_01}: If the magnitude of @p x is less than
+ *   1, @p atanhf() shall return the inverse hyperbolic tangent of @p x, within
+ *   2 ulp of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_HYP_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ATANHF_ATANHF_01}
+ * - @hlrid{HLRQ_LIBM_ATANHF_ATANHF_02}: If @p x is +0 or -0, @p atanhf() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_ATANHF_ATANHF_01}
+ * - @hlrid{HLRQ_LIBM_ATANHF_ATANHF_03}: If @p x is 1 or -1, @p atanhf() shall
+ *   return @p{HUGE_VALF} with the sign of @p x and raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_ATANHF_ATANHF_01}
+ * - @hlrid{HLRQ_LIBM_ATANHF_ATANHF_04}: If @p x is a number of magnitude
+ *   greater than 1 or an infinity, @p atanhf() shall return a NaN and raise
+ *   @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_ATANHF_ATANHF_01}
+ * - @hlrid{HLRQ_LIBM_ATANHF_ATANHF_05}: If @p x is a NaN, @p atanhf() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_HYP_003}
+ *   @traces_to{LLRQ_LIBM_ATANHF_ATANHF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ATANHF_ATANHF_01}: @p atanhf() shall call
+ *   @p{__ieee754_atanhf()} once with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_ATANHF_ATANHF_01, HLRQ_LIBM_ATANHF_ATANHF_02,
+ *     HLRQ_LIBM_ATANHF_ATANHF_03, HLRQ_LIBM_ATANHF_ATANHF_04,
+ *     HLRQ_LIBM_ATANHF_ATANHF_05}
  *
  * @design
  * 1. Call @p{__ieee754_atanhf()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_ATANHF_ATANHF_01}
  *
  * @calls
- * - @p{__ieee754_atanhf()}
+ * - `__ieee754_atanhf()`
  */
 float
 atanhf(float x)		/* wrapper atanhf */

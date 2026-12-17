@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: __kernel_rem_pio2() has its own
+ * table of the bits of 2/pi, so two_over_pi[] is removed and the call has one
+ * argument less; high and low level requirements of __ieee754_rem_pio2().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -56,23 +59,6 @@
 
 #include <math.h>
 #include "math_private.h"
-
-/*
- * Table of constants for 2/pi, 396 Hex digits (476 decimal) of 2/pi
- */
-static const int32_t two_over_pi[] = {
-0xA2F983, 0x6E4E44, 0x1529FC, 0x2757D1, 0xF534DD, 0xC0DB62,
-0x95993C, 0x439041, 0xFE5163, 0xABDEBB, 0xC561B7, 0x246E3A,
-0x424DD2, 0xE00649, 0x2EEA09, 0xD1921C, 0xFE1DEB, 0x1CB129,
-0xA73EE8, 0x8235F5, 0x2EBB44, 0x84E99C, 0x7026B4, 0x5F7E41,
-0x3991D6, 0x398353, 0x39F49C, 0x845F8B, 0xBDF928, 0x3B1FF8,
-0x97FFDE, 0x05980F, 0xEF2F11, 0x8B5A0A, 0x6D1F6D, 0x367ECF,
-0x27CB09, 0xB74F46, 0x3F669E, 0x5FEA2D, 0x7527BA, 0xC7EBE5,
-0xF17B3D, 0x0739F7, 0x8A5292, 0xEA6BFB, 0x5FB11F, 0x8D5D08,
-0x560330, 0x46FC7B, 0x6BABF0, 0xCFBC20, 0x9AF436, 0x1DA9E3,
-0x91615E, 0xE61B08, 0x659985, 0x5F14A0, 0x68408D, 0xFFD880,
-0x4D7327, 0x310606, 0x1556CA, 0x73A8C9, 0x60E27B, 0xC08C6B,
-};
 
 static const int32_t npio2_hw[] = {
 0x3FF921FB, 0x400921FB, 0x4012D97C, 0x401921FB, 0x401F6A7A, 0x4022D97C,
@@ -131,7 +117,6 @@ pio2_3t =  8.47842766036889956997e-32; /* 0x397B839A, 0x252049C1 */
  * @row{pio2_3, const double, A constant of the algorithm}
  * @row{pio2_3t, const double, A constant of the algorithm}
  * @row{two24, const double, A constant of the algorithm}
- * @row{two_over_pi, const int32_t[66], A constant of the algorithm}
  * @row{zero, const double, A constant of the algorithm}
  * @endtable
  *
@@ -155,19 +140,130 @@ pio2_3t =  8.47842766036889956997e-32; /* 0x397B839A, 0x252049C1 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01}: If the magnitude of
+ *   @p x is less than 0x1.921fcp-1 (just above pi/4), @p{__ieee754_rem_pio2()}
+ *   shall store @p x in @p{y[0]} and 0 in @p{y[1]}, and return 0.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006, SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01}
+ * - @hlrid{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}: If @p x is finite and
+ *   its magnitude is at least 0x1.921fcp-1, @p{__ieee754_rem_pio2()} shall
+ *   return an integer @p n whose last three bits are those of an integer
+ *   nearest to @p x divided by pi/2, and store in @p{y[0]} the remainder @p x -
+ *   @p n*pi/2 rounded to a double and in @p{y[1]} the remainder minus @p{y[0]},
+ *   rounded to a double.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006, SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02,
+ *     LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03,
+ *     LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04,
+ *     LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05,
+ *     LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_06,
+ *     LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07,
+ *     LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
+ * - @hlrid{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03}: If @p x is an infinity
+ *   or a NaN, @p{__ieee754_rem_pio2()} shall store a NaN in @p{y[0]} and
+ *   @p{y[1]} and return 0, raising @p{FE_INVALID} if @p x is an infinity.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006, SRQ_LIBM_TRIG_007}
+ *   @traces_to{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_08}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01}: If @p ix, the high word
+ *   of @p x without its sign bit, is not greater than @p{0x3fe921fb},
+ *   @p{__ieee754_rem_pio2()} shall set @p{y[0]} to @p x and @p{y[1]} to 0, and
+ *   return 0.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}: If @p ix is greater
+ *   than @p{0x3fe921fb} and less than @p{0x4002d97c} and @p hx is greater than
+ *   0, @p{__ieee754_rem_pio2()} shall set @p z to @p{x - pio2_1}, @p{y[0]} to
+ *   @p{z - pio2_1t} and @p{y[1]} to @p{(z-y[0])-pio2_1t} if @p ix is not
+ *   @p{0x3ff921fb}, and @p z to @p{x - pio2_1 - pio2_2}, @p{y[0]} to @p{z -
+ *   pio2_2t} and @p{y[1]} to @p{(z-y[0])-pio2_2t} if it is, and return 1.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03}: If @p ix is greater
+ *   than @p{0x3fe921fb} and less than @p{0x4002d97c} and @p hx is not greater
+ *   than 0, @p{__ieee754_rem_pio2()} shall set @p z to @p{x + pio2_1}, @p{y[0]}
+ *   to @p{z + pio2_1t} and @p{y[1]} to @p{(z-y[0])+pio2_1t} if @p ix is not
+ *   @p{0x3ff921fb}, and @p z to @p{x + pio2_1 + pio2_2}, @p{y[0]} to @p{z +
+ *   pio2_2t} and @p{y[1]} to @p{(z-y[0])+pio2_2t} if it is, and return -1.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04}: If @p ix is at least
+ *   @p{0x4002d97c} and not greater than @p{0x413921fb},
+ *   @p{__ieee754_rem_pio2()} shall call @p fabs() once with @p x and set @p n
+ *   to the result of @p{(int32_t) (t*invpio2+half)}, @p t the magnitude of
+ *   @p x, @p r to @p{t-n*pio2_1}, @p w to @p{n*pio2_1t} and @p{y[0]} to
+ *   @p{r-w}.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05}: If @p ix is at least
+ *   @p{0x4002d97c} and not greater than @p{0x413921fb}, @p n is at least 32 or
+ *   @p ix is @p{npio2_hw[n-1]}, and the exponent of @p{y[0]} is more than 16
+ *   below that of @p x, @p{__ieee754_rem_pio2()} shall set @p t to @p r, @p r
+ *   to @p{t-n*pio2_2}, @p w to @p{n*pio2_2t-((t-r)-n*pio2_2)} and @p{y[0]} to
+ *   @p{r-w}.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_06}: If, after the second
+ *   step, the exponent of @p{y[0]} is more than 49 below that of @p x,
+ *   @p{__ieee754_rem_pio2()} shall set @p t to @p r, @p r to @p{t-n*pio2_3},
+ *   @p w to @p{n*pio2_3t-((t-r)-n*pio2_3)} and @p{y[0]} to @p{r-w}.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07}: If @p ix is at least
+ *   @p{0x4002d97c} and not greater than @p{0x413921fb},
+ *   @p{__ieee754_rem_pio2()} shall set @p{y[1]} to @p{(r-y[0])-w} and, if @p hx
+ *   is less than 0, negate @p{y[0]} and @p{y[1]} and return @p{-n}, and if it
+ *   is not, return @p n.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_08}: If @p ix is at least
+ *   @p{0x7ff00000} (@p x is an infinity or a NaN), @p{__ieee754_rem_pio2()}
+ *   shall set @p{y[0]} and @p{y[1]} to @p{x-x} and return 0.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03}
+ * - @llrid{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}: If @p ix is greater
+ *   than @p{0x413921fb} and less than @p{0x7ff00000}, @p{__ieee754_rem_pio2()}
+ *   shall split the magnitude of @p x, scaled by 2^-@p e0 with @p e0
+ *   @p{(ix>>20)-1046}, into @p{tx[0]}, @p{tx[1]} and @p{tx[2]}, three integers
+ *   of 24 bits, @p nx 3 less the zero terms at its end, call
+ *   @p{__kernel_rem_pio2()} once with @p tx, @p y, @p e0, @p nx and 2, and,
+ *   with @p n the result, negate @p{y[0]} and @p{y[1]} and return @p{-n} if
+ *   @p hx is less than 0, and return @p n if it is not.
+ *   @traced_from{HLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
  *
  * @design
- * 1. Set @p z to @p 0.
+ * 1. Set @p z to @p 0. @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_06},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_08},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 2. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_06},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_08},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 3. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_06},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_08},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 4. If @p ix is less than or equal to @p{0x3fe921fb}:
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_01}
  *    1. Set @p{y[0]} to @p x.
  *    2. Set @p{y[1]} to @p 0.
  *    3. Return @p 0.
  * 5. If @p ix is less than @p{0x4002d97c}:
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03}
  *    1. If @p hx is greater than @p 0:
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_02}
  *       1. Set @p z to @p{x - pio2_1}.
  *       2. If @p ix is not equal to @p{0x3ff921fb}:
  *          1. Set @p{y[0]} to @p{z - pio2_1t}.
@@ -177,7 +273,7 @@ pio2_3t =  8.47842766036889956997e-32; /* 0x397B839A, 0x252049C1 */
  *          2. Set @p{y[0]} to @p{z - pio2_2t}.
  *          3. Set @p{y[1]} to @p{(z-y[0])-pio2_2t}.
  *       4. Return @p 1.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_03}
  *       1. Set @p z to @p{x + pio2_1}.
  *       2. If @p ix is not equal to @p{0x3ff921fb}:
  *          1. Set @p{y[0]} to @p{z + pio2_1t}.
@@ -188,20 +284,32 @@ pio2_3t =  8.47842766036889956997e-32; /* 0x397B839A, 0x252049C1 */
  *          3. Set @p{y[1]} to @p{(z-y[0])+pio2_2t}.
  *       4. Return @p -1.
  * 6. If @p ix is less than or equal to @p{0x413921fb}:
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_06},
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07}
  *    1. Call @p fabs() with the argument @p x, and store the result in @p t.
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04}
  *    2. Set @p n to @p{(int32_t) (t*invpio2+half)}.
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04}
  *    3. Set @p fn to @p{(double)n}.
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04}
  *    4. Set @p r to @p{t-fn*pio2_1}.
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04}
  *    5. Set @p w to @p{fn*pio2_1t}.
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04}
  *    6. If @p n is less than @p 32 and @p ix is not equal to @p{npio2_hw[n-1]}:
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04}
  *       1. Set @p{y[0]} to @p{r-w}.
- *    7. Otherwise:
+ *    7. Otherwise: @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_04},
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05}
  *       1. Set @p j to @p{ix>>20}.
  *       2. Set @p{y[0]} to @p{r-w}.
  *       3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *          @p{y[0]}.
  *       4. Set @p i to @p{j-((high>>20)&0x7ff)}.
  *       5. If @p i is greater than @p 16:
+ *          @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_05}
  *          1. Set @p t to @p r.
  *          2. Set @p w to @p{fn*pio2_2}.
  *          3. Set @p r to @p{t-w}.
@@ -211,45 +319,57 @@ pio2_3t =  8.47842766036889956997e-32; /* 0x397B839A, 0x252049C1 */
  *             @p{y[0]}.
  *          7. Set @p i to @p{j-((high>>20)&0x7ff)}.
  *          8. If @p i is greater than @p 49:
+ *             @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_06}
  *             1. Set @p t to @p r.
  *             2. Set @p w to @p{fn*pio2_3}.
  *             3. Set @p r to @p{t-w}.
  *             4. Set @p w to @p{fn*pio2_3t-((t-r)-w)}.
  *             5. Set @p{y[0]} to @p{r-w}.
  *    8. Set @p{y[1]} to @p{(r-y[0])-w}.
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07}
  *    9. If @p hx is less than @p 0:
+ *       @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07}
  *       1. Set @p{y[0]} to @p{-y[0]}.
  *       2. Set @p{y[1]} to @p{-y[1]}.
  *       3. Return @p{-n}.
- *    10. Otherwise:
+ *    10. Otherwise: @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_07}
  *        1. Return @p n.
  * 7. If @p ix is greater than or equal to @p{0x7ff00000}:
- *    1. Set @p{y[0]} to @p{y[1]=x-x}.
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_08}
+ *    1. Set @p{y[1]} to @p{x-x}, and @p{y[0]} to @p{y[1]}.
  *    2. Return @p 0.
  * 8. Use the macro @p GET_LOW_WORD() with the arguments @p low and @p x.
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 9. Use the macro @p SET_LOW_WORD() with the arguments @p z and @p low.
+ *    @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 10. Set @p e0 to @p{(ix>>20)-1046}.
- * 11. Use the macro @p SET_HIGH_WORD() with the arguments @p z and
- *     @p{ix - ((int32_t)(e0<<20))}.
+ *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
+ * 11. Use the macro @p SET_HIGH_WORD() with the arguments @p z and @p{ix -
+ *     ((int32_t)(e0<<20))}. @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 12. Set @p i to @p 0; then while @p i is less than @p 2, repeat (after each
  *     pass: increment @p i):
+ *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  *     1. Set @p{tx[i]} to @p{(double)((int32_t)(z))}.
  *     2. Set @p z to @p{(z-tx[i])*two24}.
  * 13. Set @p{tx[2]} to @p z.
- * 14. Set @p nx to @p 3.
+ *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
+ * 14. Set @p nx to @p 3. @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 15. While @p{tx[nx-1]} is equal to @p{zero}:
+ *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  *     1. Decrement @p nx.
- * 16. Call @p{__kernel_rem_pio2()} with the arguments @p tx, @p y, @p e0,
- *     @p nx, @p 2 and @p{(int*)two_over_pi}, and store the result in @p n.
+ * 16. Call @p{__kernel_rem_pio2()} with the arguments @p tx, @p y, @p e0, @p nx
+ *     and @p 2, and store the result in @p n.
+ *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 17. If @p hx is less than @p 0:
+ *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  *     1. Set @p{y[0]} to @p{-y[0]}.
  *     2. Set @p{y[1]} to @p{-y[1]}.
  *     3. Return @p{-n}.
- * 18. Return @p n.
+ * 18. Return @p n. @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  *
  * @calls
  * - fabs()
- * - @p{__kernel_rem_pio2()}
+ * - `__kernel_rem_pio2()`
  */
 int32_t
 __ieee754_rem_pio2(double x, double *y)
@@ -342,7 +462,7 @@ __ieee754_rem_pio2(double x, double *y)
 	tx[2] = z;
 	nx = 3;
 	while(tx[nx-1]==zero) nx--;	/* skip zero term */
-	n  =  __kernel_rem_pio2(tx,y,e0,nx,2,(int*)two_over_pi);
+	n  =  __kernel_rem_pio2(tx,y,e0,nx,2);
 	if(hx<0) {y[0] = -y[0]; y[1] = -y[1]; return -n;}
 	return n;
 }

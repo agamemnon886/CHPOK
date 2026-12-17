@@ -49,7 +49,26 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_ACOSH_ACOSH_01
+        HLRQ_LIBM_ACOSH_ACOSH_02
+        HLRQ_LIBM_ACOSH_ACOSH_03
+        HLRQ_LIBM_ACOSH_ACOSH_04
+        HLRQ_LIBM_ACOSH_ACOSH_05
+        HLRQ_LIBM_ACOSHF_ACOSHF_01
+        HLRQ_LIBM_ACOSHF_ACOSHF_02
+        HLRQ_LIBM_ACOSHF_ACOSHF_03
+        HLRQ_LIBM_ACOSHF_ACOSHF_04
+        HLRQ_LIBM_ACOSHF_ACOSHF_05
+        HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01
+        HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_02
+        HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_03
+        HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_04
+        HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_05
+        HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01
+        HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02
+        HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03
+        HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04
+        HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05</para>
     </formalpara>
   </section>
 
@@ -68,7 +87,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_ASINH_ASINH_01
+        HLRQ_LIBM_ASINH_ASINH_02
+        HLRQ_LIBM_ASINH_ASINH_03
+        HLRQ_LIBM_ASINH_ASINH_04
+        HLRQ_LIBM_ASINHF_ASINHF_01
+        HLRQ_LIBM_ASINHF_ASINHF_02
+        HLRQ_LIBM_ASINHF_ASINHF_03
+        HLRQ_LIBM_ASINHF_ASINHF_04</para>
     </formalpara>
   </section>
 
@@ -87,7 +113,26 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_ATANH_ATANH_01
+        HLRQ_LIBM_ATANH_ATANH_02
+        HLRQ_LIBM_ATANH_ATANH_03
+        HLRQ_LIBM_ATANH_ATANH_04
+        HLRQ_LIBM_ATANH_ATANH_05
+        HLRQ_LIBM_ATANHF_ATANHF_01
+        HLRQ_LIBM_ATANHF_ATANHF_02
+        HLRQ_LIBM_ATANHF_ATANHF_03
+        HLRQ_LIBM_ATANHF_ATANHF_04
+        HLRQ_LIBM_ATANHF_ATANHF_05
+        HLRQ_LIBM_E_ATANH___IEEE754_ATANH_01
+        HLRQ_LIBM_E_ATANH___IEEE754_ATANH_02
+        HLRQ_LIBM_E_ATANH___IEEE754_ATANH_03
+        HLRQ_LIBM_E_ATANH___IEEE754_ATANH_04
+        HLRQ_LIBM_E_ATANH___IEEE754_ATANH_05
+        HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01
+        HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_02
+        HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_03
+        HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_04
+        HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_05</para>
     </formalpara>
   </section>
 
@@ -106,7 +151,26 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_COSH_COSH_01
+        HLRQ_LIBM_COSH_COSH_02
+        HLRQ_LIBM_COSH_COSH_03
+        HLRQ_LIBM_COSH_COSH_04
+        HLRQ_LIBM_COSH_COSH_05
+        HLRQ_LIBM_COSHF_COSHF_01
+        HLRQ_LIBM_COSHF_COSHF_02
+        HLRQ_LIBM_COSHF_COSHF_03
+        HLRQ_LIBM_COSHF_COSHF_04
+        HLRQ_LIBM_COSHF_COSHF_05
+        HLRQ_LIBM_E_COSH___IEEE754_COSH_01
+        HLRQ_LIBM_E_COSH___IEEE754_COSH_02
+        HLRQ_LIBM_E_COSH___IEEE754_COSH_03
+        HLRQ_LIBM_E_COSH___IEEE754_COSH_04
+        HLRQ_LIBM_E_COSH___IEEE754_COSH_05
+        HLRQ_LIBM_E_COSHF___IEEE754_COSHF_01
+        HLRQ_LIBM_E_COSHF___IEEE754_COSHF_02
+        HLRQ_LIBM_E_COSHF___IEEE754_COSHF_03
+        HLRQ_LIBM_E_COSHF___IEEE754_COSHF_04
+        HLRQ_LIBM_E_COSHF___IEEE754_COSHF_05</para>
     </formalpara>
   </section>
 
@@ -125,7 +189,26 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_E_SINH___IEEE754_SINH_01
+        HLRQ_LIBM_E_SINH___IEEE754_SINH_02
+        HLRQ_LIBM_E_SINH___IEEE754_SINH_03
+        HLRQ_LIBM_E_SINH___IEEE754_SINH_04
+        HLRQ_LIBM_E_SINH___IEEE754_SINH_05
+        HLRQ_LIBM_E_SINHF___IEEE754_SINHF_01
+        HLRQ_LIBM_E_SINHF___IEEE754_SINHF_02
+        HLRQ_LIBM_E_SINHF___IEEE754_SINHF_03
+        HLRQ_LIBM_E_SINHF___IEEE754_SINHF_04
+        HLRQ_LIBM_E_SINHF___IEEE754_SINHF_05
+        HLRQ_LIBM_SINH_SINH_01
+        HLRQ_LIBM_SINH_SINH_02
+        HLRQ_LIBM_SINH_SINH_03
+        HLRQ_LIBM_SINH_SINH_04
+        HLRQ_LIBM_SINH_SINH_05
+        HLRQ_LIBM_SINHF_SINHF_01
+        HLRQ_LIBM_SINHF_SINHF_02
+        HLRQ_LIBM_SINHF_SINHF_03
+        HLRQ_LIBM_SINHF_SINHF_04
+        HLRQ_LIBM_SINHF_SINHF_05</para>
     </formalpara>
   </section>
 
@@ -144,7 +227,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_TANH_TANH_01
+        HLRQ_LIBM_TANH_TANH_02
+        HLRQ_LIBM_TANH_TANH_03
+        HLRQ_LIBM_TANH_TANH_04
+        HLRQ_LIBM_TANHF_TANHF_01
+        HLRQ_LIBM_TANHF_TANHF_02
+        HLRQ_LIBM_TANHF_TANHF_03
+        HLRQ_LIBM_TANHF_TANHF_04</para>
     </formalpara>
   </section>
 </chapter>

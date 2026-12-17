@@ -26,6 +26,8 @@
  * never defined, so that nothing could call asinf(), is no longer included,
  * and the dead __weak_alias blocks are removed; the code is no longer under
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * asinf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -78,14 +80,37 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ASINF_ASINF_01}: If @p x is in [-1, 1], @p asinf() shall
+ *   return the arc sine of @p x, in radians, within 2 ulp of the exact value
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ASINF_ASINF_01}
+ * - @hlrid{HLRQ_LIBM_ASINF_ASINF_02}: If @p x is +0 or -0, @p asinf() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_TRIG_002}
+ *   @traces_to{LLRQ_LIBM_ASINF_ASINF_01}
+ * - @hlrid{HLRQ_LIBM_ASINF_ASINF_03}: If @p x is a number of magnitude greater
+ *   than 1 or an infinity, @p asinf() shall return a NaN and raise
+ *   @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_TRIG_002}
+ *   @traces_to{LLRQ_LIBM_ASINF_ASINF_01}
+ * - @hlrid{HLRQ_LIBM_ASINF_ASINF_04}: If @p x is a NaN, @p asinf() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_TRIG_002}
+ *   @traces_to{LLRQ_LIBM_ASINF_ASINF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ASINF_ASINF_01}: @p asinf() shall call
+ *   @p{__ieee754_asinf()} once with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_ASINF_ASINF_01, HLRQ_LIBM_ASINF_ASINF_02,
+ *     HLRQ_LIBM_ASINF_ASINF_03, HLRQ_LIBM_ASINF_ASINF_04}
  *
  * @design
  * 1. Call @p{__ieee754_asinf()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_ASINF_ASINF_01}
  *
  * @calls
- * - @p{__ieee754_asinf()}
+ * - `__ieee754_asinf()`
  */
 float
 asinf(float x)		/* wrapper asinf */

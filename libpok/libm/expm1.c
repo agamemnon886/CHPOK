@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: expm1() shifts the exponent k as
+ * an unsigned number, (int32_t)((uint32_t)k<<20): it may be negative, and a
+ * left shift of a negative number is undefined behaviour (the sanitizer stopped
+ * there).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -278,7 +282,7 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *        2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *           @p y.
  *        3. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
- *           @p{high+(k<<20)}.
+ *           @p{high+((int32_t)((uint32_t)k<<20))}.
  *        4. Return @p{y-one}.
  *     6. Set @p t to @p{one}.
  *     7. If @p k is less than @p 20:
@@ -288,7 +292,7 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *        3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *           @p y.
  *        4. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
- *           @p{high+(k<<20)}.
+ *           @p{high+((int32_t)((uint32_t)k<<20))}.
  *     8. Otherwise:
  *        1. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
  *           @p{((0x3ff-k)<<20)}.
@@ -297,7 +301,7 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *        4. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *           @p y.
  *        5. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
- *           @p{high+(k<<20)}.
+ *           @p{high+((int32_t)((uint32_t)k<<20))}.
  * 18. Return @p y.
  *
  * @calls
@@ -375,7 +379,8 @@ expm1(double x)
 	        uint32_t high;
 	        y = one-(e-x);
 		GET_HIGH_WORD(high,y);
-		SET_HIGH_WORD(y,high+(k<<20));	/* add k to y's exponent */
+		/* add k to y's exponent */
+		SET_HIGH_WORD(y,high+((int32_t)((uint32_t)k<<20)));
 	        return y-one;
 	    }
 	    t = one;
@@ -384,14 +389,16 @@ expm1(double x)
 	        SET_HIGH_WORD(t,0x3ff00000 - (0x200000>>k));  /* t=1-2^-k */
 	       	y = t-(e-x);
 		GET_HIGH_WORD(high,y);
-		SET_HIGH_WORD(y,high+(k<<20));	/* add k to y's exponent */
+		/* add k to y's exponent */
+		SET_HIGH_WORD(y,high+((int32_t)((uint32_t)k<<20)));
 	   } else {
 	        uint32_t high;
 		SET_HIGH_WORD(t,((0x3ff-k)<<20));	/* 2^-k */
 	       	y = x-(e+t);
 	       	y += one;
 		GET_HIGH_WORD(high,y);
-		SET_HIGH_WORD(y,high+(k<<20));	/* add k to y's exponent */
+		/* add k to y's exponent */
+		SET_HIGH_WORD(y,high+((int32_t)((uint32_t)k<<20)));
 	    }
 	}
 	return y;

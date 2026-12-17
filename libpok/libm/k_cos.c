@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
+ * __kernel_cos().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -131,20 +133,59 @@ C6  = -1.13596475577881948265e-11; /* 0xBDA8FAE9, 0xBE8838D4 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_K_COS___KERNEL_COS_01}: If @p y is 0 or less in magnitude
+ *   than half an ulp of @p x, and the magnitude of @p x is not greater than
+ *   0x1.921fcp-1 (just above pi/4), @p{__kernel_cos()} shall return the cosine
+ *   of @p x + @p y within 1 ulp of the exact value when the rounding direction
+ *   is to nearest.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_K_COS___KERNEL_COS_01,
+ *     LLRQ_LIBM_K_COS___KERNEL_COS_02, LLRQ_LIBM_K_COS___KERNEL_COS_03}
+ * - @hlrid{HLRQ_LIBM_K_COS___KERNEL_COS_02}: If @p x is +0 or -0,
+ *   @p{__kernel_cos()} shall return 1.
+ *   @traced_from{SRQ_LIBM_TRIG_005, SRQ_LIBM_TRIG_006}
+ *   @traces_to{LLRQ_LIBM_K_COS___KERNEL_COS_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_K_COS___KERNEL_COS_01}: If @p ix, the high word of @p x
+ *   without its sign bit, is less than @p{0x3e400000} (@p x converted to an int
+ *   is then 0), @p{__kernel_cos()} shall return 1.
+ *   @traced_from{HLRQ_LIBM_K_COS___KERNEL_COS_01,
+ *     HLRQ_LIBM_K_COS___KERNEL_COS_02}
+ * - @llrid{LLRQ_LIBM_K_COS___KERNEL_COS_02}: If @p ix is at least
+ *   @p{0x3e400000} and less than @p{0x3FD33333}, @p{__kernel_cos()} shall
+ *   return @p{one - (0.5*z - (z*r - x*y))}, with @p z the square of @p x and
+ *   @p r the polynomial of @p C1 to @p C6 in @p z.
+ *   @traced_from{HLRQ_LIBM_K_COS___KERNEL_COS_01}
+ * - @llrid{LLRQ_LIBM_K_COS___KERNEL_COS_03}: If @p ix is at least
+ *   @p{0x3FD33333}, @p{__kernel_cos()} shall return @p{a - (hz - (z*r-x*y))},
+ *   with @p hz @p{0.5*z-qx}, @p a @p{one-qx}, @p z and @p r as below
+ *   @p{0x3FD33333}, and @p qx 0.28125 if @p ix is greater than @p{0x3fe90000},
+ *   and @p x/4 with its low word 0 (high word @p{ix-0x00200000}) if it is not.
+ *   @traced_from{HLRQ_LIBM_K_COS___KERNEL_COS_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p ix and @p x.
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_01},
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
  * 2. Keep only the bits @p{0x7fffffff} of @p ix.
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_01},
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
  * 3. If @p ix is less than @p{0x3e400000}:
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_01}
  *    1. If @p{((int)x)} is equal to @p 0:
  *       1. Return @p{one}.
- * 4. Set @p z to @p{x*x}.
+ * 4. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
  * 5. Set @p r to @p{z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))))}.
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
  * 6. If @p ix is less than @p{0x3FD33333}:
+ *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02}
  *    1. Return @p{one - (0.5*z - (z*r - x*y))}.
- * 7. Otherwise:
+ * 7. Otherwise: @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
  *    1. If @p ix is greater than @p{0x3fe90000}:
  *       1. Set @p qx to @p{0.28125}.
  *    2. Otherwise:
