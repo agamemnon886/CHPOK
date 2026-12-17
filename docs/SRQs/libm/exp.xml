@@ -49,7 +49,30 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_E_EXP___IEEE754_EXP_01
+        HLRQ_LIBM_E_EXP___IEEE754_EXP_02
+        HLRQ_LIBM_E_EXP___IEEE754_EXP_03
+        HLRQ_LIBM_E_EXP___IEEE754_EXP_04
+        HLRQ_LIBM_E_EXP___IEEE754_EXP_05
+        HLRQ_LIBM_E_EXP___IEEE754_EXP_06
+        HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01
+        HLRQ_LIBM_E_EXPF___IEEE754_EXPF_02
+        HLRQ_LIBM_E_EXPF___IEEE754_EXPF_03
+        HLRQ_LIBM_E_EXPF___IEEE754_EXPF_04
+        HLRQ_LIBM_E_EXPF___IEEE754_EXPF_05
+        HLRQ_LIBM_E_EXPF___IEEE754_EXPF_06
+        HLRQ_LIBM_EXP_EXP_01
+        HLRQ_LIBM_EXP_EXP_02
+        HLRQ_LIBM_EXP_EXP_03
+        HLRQ_LIBM_EXP_EXP_04
+        HLRQ_LIBM_EXP_EXP_05
+        HLRQ_LIBM_EXP_EXP_06
+        HLRQ_LIBM_EXPF_EXPF_01
+        HLRQ_LIBM_EXPF_EXPF_02
+        HLRQ_LIBM_EXPF_EXPF_03
+        HLRQ_LIBM_EXPF_EXPF_04
+        HLRQ_LIBM_EXPF_EXPF_05
+        HLRQ_LIBM_EXPF_EXPF_06</para>
     </formalpara>
   </section>
 
@@ -88,7 +111,18 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_EXPM1_EXPM1_01
+        HLRQ_LIBM_EXPM1_EXPM1_02
+        HLRQ_LIBM_EXPM1_EXPM1_03
+        HLRQ_LIBM_EXPM1_EXPM1_04
+        HLRQ_LIBM_EXPM1_EXPM1_05
+        HLRQ_LIBM_EXPM1_EXPM1_06
+        HLRQ_LIBM_EXPM1F_EXPM1F_01
+        HLRQ_LIBM_EXPM1F_EXPM1F_02
+        HLRQ_LIBM_EXPM1F_EXPM1F_03
+        HLRQ_LIBM_EXPM1F_EXPM1F_04
+        HLRQ_LIBM_EXPM1F_EXPM1F_05
+        HLRQ_LIBM_EXPM1F_EXPM1F_06</para>
     </formalpara>
   </section>
 
@@ -111,7 +145,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FREXP_FREXP_01
+        HLRQ_LIBM_FREXP_FREXP_02
+        HLRQ_LIBM_FREXP_FREXP_03
+        HLRQ_LIBM_FREXP_FREXP_04
+        HLRQ_LIBM_FREXPF_FREXPF_01
+        HLRQ_LIBM_FREXPF_FREXPF_02
+        HLRQ_LIBM_FREXPF_FREXPF_03
+        HLRQ_LIBM_FREXPF_FREXPF_04</para>
     </formalpara>
   </section>
 
@@ -133,7 +174,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_ILOGB_ILOGB_01
+        HLRQ_LIBM_ILOGB_ILOGB_02
+        HLRQ_LIBM_ILOGB_ILOGB_03
+        HLRQ_LIBM_ILOGB_ILOGB_04
+        HLRQ_LIBM_ILOGBF_ILOGBF_01
+        HLRQ_LIBM_ILOGBF_ILOGBF_02
+        HLRQ_LIBM_ILOGBF_ILOGBF_03
+        HLRQ_LIBM_ILOGBF_ILOGBF_04</para>
     </formalpara>
   </section>
 
@@ -154,7 +202,16 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_LDEXP_LDEXP_01
+        HLRQ_LIBM_LDEXP_LDEXP_02
+        HLRQ_LIBM_LDEXP_LDEXP_03
+        HLRQ_LIBM_LDEXP_LDEXP_04
+        HLRQ_LIBM_LDEXP_LDEXP_05
+        HLRQ_LIBM_LDEXPF_LDEXPF_01
+        HLRQ_LIBM_LDEXPF_LDEXPF_02
+        HLRQ_LIBM_LDEXPF_LDEXPF_03
+        HLRQ_LIBM_LDEXPF_LDEXPF_04
+        HLRQ_LIBM_LDEXPF_LDEXPF_05</para>
     </formalpara>
   </section>
 
@@ -173,7 +230,30 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_E_LOG___IEEE754_LOG_01
+        HLRQ_LIBM_E_LOG___IEEE754_LOG_02
+        HLRQ_LIBM_E_LOG___IEEE754_LOG_03
+        HLRQ_LIBM_E_LOG___IEEE754_LOG_04
+        HLRQ_LIBM_E_LOG___IEEE754_LOG_05
+        HLRQ_LIBM_E_LOG___IEEE754_LOG_06
+        HLRQ_LIBM_E_LOGF___IEEE754_LOGF_01
+        HLRQ_LIBM_E_LOGF___IEEE754_LOGF_02
+        HLRQ_LIBM_E_LOGF___IEEE754_LOGF_03
+        HLRQ_LIBM_E_LOGF___IEEE754_LOGF_04
+        HLRQ_LIBM_E_LOGF___IEEE754_LOGF_05
+        HLRQ_LIBM_E_LOGF___IEEE754_LOGF_06
+        HLRQ_LIBM_LOG_LOG_01
+        HLRQ_LIBM_LOG_LOG_02
+        HLRQ_LIBM_LOG_LOG_03
+        HLRQ_LIBM_LOG_LOG_04
+        HLRQ_LIBM_LOG_LOG_05
+        HLRQ_LIBM_LOG_LOG_06
+        HLRQ_LIBM_LOGF_LOGF_01
+        HLRQ_LIBM_LOGF_LOGF_02
+        HLRQ_LIBM_LOGF_LOGF_03
+        HLRQ_LIBM_LOGF_LOGF_04
+        HLRQ_LIBM_LOGF_LOGF_05
+        HLRQ_LIBM_LOGF_LOGF_06</para>
     </formalpara>
   </section>
 
@@ -192,7 +272,32 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_E_LOG10___IEEE754_LOG10_01
+        HLRQ_LIBM_E_LOG10___IEEE754_LOG10_02
+        HLRQ_LIBM_E_LOG10___IEEE754_LOG10_03
+        HLRQ_LIBM_E_LOG10___IEEE754_LOG10_04
+        HLRQ_LIBM_E_LOG10___IEEE754_LOG10_05
+        HLRQ_LIBM_E_LOG10___IEEE754_LOG10_06
+        HLRQ_LIBM_E_LOG10F___IEEE754_LOG10F_01
+        HLRQ_LIBM_E_LOG10F___IEEE754_LOG10F_02
+        HLRQ_LIBM_E_LOG10F___IEEE754_LOG10F_03
+        HLRQ_LIBM_E_LOG10F___IEEE754_LOG10F_04
+        HLRQ_LIBM_E_LOG10F___IEEE754_LOG10F_05
+        HLRQ_LIBM_E_LOG10F___IEEE754_LOG10F_06
+        HLRQ_LIBM_K_LOG___KERNEL_LOG1P_01
+        HLRQ_LIBM_K_LOGF___KERNEL_LOG1PF_01
+        HLRQ_LIBM_LOG10_LOG10_01
+        HLRQ_LIBM_LOG10_LOG10_02
+        HLRQ_LIBM_LOG10_LOG10_03
+        HLRQ_LIBM_LOG10_LOG10_04
+        HLRQ_LIBM_LOG10_LOG10_05
+        HLRQ_LIBM_LOG10_LOG10_06
+        HLRQ_LIBM_LOG10F_LOG10F_01
+        HLRQ_LIBM_LOG10F_LOG10F_02
+        HLRQ_LIBM_LOG10F_LOG10F_03
+        HLRQ_LIBM_LOG10F_LOG10F_04
+        HLRQ_LIBM_LOG10F_LOG10F_05
+        HLRQ_LIBM_LOG10F_LOG10F_06</para>
     </formalpara>
   </section>
 
@@ -212,7 +317,18 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_LOG1P_LOG1P_01
+        HLRQ_LIBM_LOG1P_LOG1P_02
+        HLRQ_LIBM_LOG1P_LOG1P_03
+        HLRQ_LIBM_LOG1P_LOG1P_04
+        HLRQ_LIBM_LOG1P_LOG1P_05
+        HLRQ_LIBM_LOG1P_LOG1P_06
+        HLRQ_LIBM_LOG1PF_LOG1PF_01
+        HLRQ_LIBM_LOG1PF_LOG1PF_02
+        HLRQ_LIBM_LOG1PF_LOG1PF_03
+        HLRQ_LIBM_LOG1PF_LOG1PF_04
+        HLRQ_LIBM_LOG1PF_LOG1PF_05
+        HLRQ_LIBM_LOG1PF_LOG1PF_06</para>
     </formalpara>
   </section>
 
@@ -231,7 +347,31 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_E_LOG2___IEEE754_LOG2_01
+        HLRQ_LIBM_E_LOG2___IEEE754_LOG2_02
+        HLRQ_LIBM_E_LOG2___IEEE754_LOG2_03
+        HLRQ_LIBM_E_LOG2___IEEE754_LOG2_04
+        HLRQ_LIBM_E_LOG2___IEEE754_LOG2_05
+        HLRQ_LIBM_E_LOG2___IEEE754_LOG2_06
+        HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01
+        HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_02
+        HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_03
+        HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_04
+        HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05
+        HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_06
+        HLRQ_LIBM_K_LOG___KERNEL_LOG1P_01
+        HLRQ_LIBM_LOG2_LOG2_01
+        HLRQ_LIBM_LOG2_LOG2_02
+        HLRQ_LIBM_LOG2_LOG2_03
+        HLRQ_LIBM_LOG2_LOG2_04
+        HLRQ_LIBM_LOG2_LOG2_05
+        HLRQ_LIBM_LOG2_LOG2_06
+        HLRQ_LIBM_LOG2F_LOG2F_01
+        HLRQ_LIBM_LOG2F_LOG2F_02
+        HLRQ_LIBM_LOG2F_LOG2F_03
+        HLRQ_LIBM_LOG2F_LOG2F_04
+        HLRQ_LIBM_LOG2F_LOG2F_05
+        HLRQ_LIBM_LOG2F_LOG2F_06</para>
     </formalpara>
   </section>
 
@@ -253,7 +393,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_LOGB_LOGB_01
+        HLRQ_LIBM_LOGB_LOGB_02
+        HLRQ_LIBM_LOGB_LOGB_03
+        HLRQ_LIBM_LOGB_LOGB_04
+        HLRQ_LIBM_LOGBF_LOGBF_01
+        HLRQ_LIBM_LOGBF_LOGBF_02
+        HLRQ_LIBM_LOGBF_LOGBF_03
+        HLRQ_LIBM_LOGBF_LOGBF_04</para>
     </formalpara>
   </section>
 
@@ -275,7 +422,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_MODF_MODF_01
+        HLRQ_LIBM_MODF_MODF_02
+        HLRQ_LIBM_MODF_MODF_03
+        HLRQ_LIBM_MODFF_MODFF_01
+        HLRQ_LIBM_MODFF_MODFF_02
+        HLRQ_LIBM_MODFF_MODFF_03</para>
     </formalpara>
   </section>
 
@@ -300,7 +452,16 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_SCALBN_SCALBN_01
+        HLRQ_LIBM_SCALBN_SCALBN_02
+        HLRQ_LIBM_SCALBN_SCALBN_03
+        HLRQ_LIBM_SCALBN_SCALBN_04
+        HLRQ_LIBM_SCALBN_SCALBN_05
+        HLRQ_LIBM_SCALBNF_SCALBNF_01
+        HLRQ_LIBM_SCALBNF_SCALBNF_02
+        HLRQ_LIBM_SCALBNF_SCALBNF_03
+        HLRQ_LIBM_SCALBNF_SCALBNF_04
+        HLRQ_LIBM_SCALBNF_SCALBNF_05</para>
     </formalpara>
   </section>
 </chapter>

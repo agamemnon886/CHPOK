@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * frexpf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -83,25 +85,65 @@ two25 =  3.3554432000e+07; /* 0x4c000000 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_FREXPF_FREXPF_01}: If @p x is finite and not zero,
+ *   @p frexpf() shall return the float of magnitude in [0.5, 1) and with the
+ *   sign of @p x that, multiplied by 2 raised to the power of an integer, is
+ *   @p x, and store that integer at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXPF_FREXPF_02, LLRQ_LIBM_FREXPF_FREXPF_03}
+ * - @hlrid{HLRQ_LIBM_FREXPF_FREXPF_02}: If @p x is +0 or -0, @p frexpf() shall
+ *   return @p x and store 0 at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXPF_FREXPF_01}
+ * - @hlrid{HLRQ_LIBM_FREXPF_FREXPF_03}: If @p x is an infinity, @p frexpf()
+ *   shall return @p x and store 0 at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXPF_FREXPF_01}
+ * - @hlrid{HLRQ_LIBM_FREXPF_FREXPF_04}: If @p x is a NaN, @p frexpf() shall
+ *   return a NaN and store 0 at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXPF_FREXPF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_FREXPF_FREXPF_01}: If @p ix, the bits of @p x without its
+ *   sign bit, is at least @p{0x7f800000} or @p ix is 0 (@p x is +0, -0, an
+ *   infinity or a NaN), @p frexpf() shall store 0 at @p eptr and return @p x.
+ *   @traced_from{HLRQ_LIBM_FREXPF_FREXPF_02, HLRQ_LIBM_FREXPF_FREXPF_03,
+ *     HLRQ_LIBM_FREXPF_FREXPF_04}
+ * - @llrid{LLRQ_LIBM_FREXPF_FREXPF_02}: If @p ix, the bits of @p x without its
+ *   sign bit, is less than @p{0x00800000} and @p ix is not 0 (@p x is
+ *   subnormal), @p frexpf() shall multiply @p x by @p{two25}, set @p hx to the
+ *   bits of the product and @p ix to @p{hx&0x7fffffff}, and store -25 at
+ *   @p eptr.
+ *   @traced_from{HLRQ_LIBM_FREXPF_FREXPF_01}
+ * - @llrid{LLRQ_LIBM_FREXPF_FREXPF_03}: If @p x is finite and not zero,
+ *   @p frexpf() shall add @p{(ix>>23)-126} to the value at @p eptr, 0 before
+ *   for a normal @p x, set the bits of @p x to @p{(hx&0x807fffff)|0x3f000000}
+ *   and return @p x.
+ *   @traced_from{HLRQ_LIBM_FREXPF_FREXPF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
- * 2. Set @p ix to @p{0x7fffffff&hx}.
- * 3. Set @p{*eptr} to @p 0.
+ *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_01}, @llrref{LLRQ_LIBM_FREXPF_FREXPF_02},
+ *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
+ * 2. Set @p ix to @p{0x7fffffff&hx}. @llrref{LLRQ_LIBM_FREXPF_FREXPF_01},
+ *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_02}, @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
+ * 3. Set @p{*eptr} to @p 0. @llrref{LLRQ_LIBM_FREXPF_FREXPF_01},
+ *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_02}, @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
  * 4. If @p ix is greater than or equal to @p{0x7f800000} or @p ix is equal to
- *    @p 0:
+ *    @p 0: @llrref{LLRQ_LIBM_FREXPF_FREXPF_01}
  *    1. Return @p x.
- * 5. If @p ix is less than @p{0x00800000}:
+ * 5. If @p ix is less than @p{0x00800000}: @llrref{LLRQ_LIBM_FREXPF_FREXPF_02}
  *    1. Multiply @p x by @p two25.
  *    2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
  *    3. Set @p ix to @p{hx&0x7fffffff}.
  *    4. Set @p{*eptr} to @p -25.
- * 6. Add @p{(ix>>23)-126} to @p{*eptr}.
+ * 6. Add @p{(ix>>23)-126} to @p{*eptr}. @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
  * 7. Set @p hx to @p{(hx&0x807fffff)|0x3f000000}.
+ *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
  * 8. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p hx.
- * 9. Return @p x.
+ *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
+ * 9. Return @p x. @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
  *
  * @calls
  * None.

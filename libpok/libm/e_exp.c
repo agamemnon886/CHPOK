@@ -30,7 +30,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-17: __ieee754_exp() shifts the
  * exponent k as an unsigned number, (int32_t)((uint32_t)k<<20): it may be
  * negative, and a left shift of a negative number is undefined behaviour (the
- * sanitizer stopped there).
+ * sanitizer stopped there). The exponent k+1000 of a subnormal result is
+ * shifted as an unsigned number too, as it is negative; high and low level
+ * requirements of __ieee754_exp().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -181,57 +183,228 @@ P5   =  4.13813679705723846039e-08; /* 0x3E663769, 0x72BEA4D0 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_EXP___IEEE754_EXP_01}: If @p x is finite and e raised to
+ *   the power @p x is not greater than the largest finite double,
+ *   @p{__ieee754_exp()} shall return e raised to the power @p x within 2 ulp of
+ *   the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_E_EXP___IEEE754_EXP_05,
+ *     LLRQ_LIBM_E_EXP___IEEE754_EXP_06, LLRQ_LIBM_E_EXP___IEEE754_EXP_07,
+ *     LLRQ_LIBM_E_EXP___IEEE754_EXP_08, LLRQ_LIBM_E_EXP___IEEE754_EXP_09,
+ *     LLRQ_LIBM_E_EXP___IEEE754_EXP_10, LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
+ * - @hlrid{HLRQ_LIBM_E_EXP___IEEE754_EXP_02}: If @p x is +0 or -0,
+ *   @p{__ieee754_exp()} shall return 1.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_E_EXP___IEEE754_EXP_06}
+ * - @hlrid{HLRQ_LIBM_E_EXP___IEEE754_EXP_03}: If @p x is +infinity,
+ *   @p{__ieee754_exp()} shall return +infinity.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_E_EXP___IEEE754_EXP_02}
+ * - @hlrid{HLRQ_LIBM_E_EXP___IEEE754_EXP_04}: If @p x is -infinity,
+ *   @p{__ieee754_exp()} shall return +0.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_E_EXP___IEEE754_EXP_03}
+ * - @hlrid{HLRQ_LIBM_E_EXP___IEEE754_EXP_05}: If @p x is a NaN,
+ *   @p{__ieee754_exp()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_E_EXP___IEEE754_EXP_01}
+ * - @hlrid{HLRQ_LIBM_E_EXP___IEEE754_EXP_06}: If @p x is finite and e raised to
+ *   the power @p x is greater than the largest finite double,
+ *   @p{__ieee754_exp()} shall return @p{HUGE_VAL} and raise @p{FE_OVERFLOW},
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_E_EXP___IEEE754_EXP_04}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_01}: If @p hx, the high word of @p x
+ *   without its sign bit, is at least @p{0x7ff00000} and @p{((hx&0xfffff)|lx)},
+ *   with @p lx the low word of @p x, is not 0 (@p x is a NaN),
+ *   @p{__ieee754_exp()} shall return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_05}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_02}: If @p hx is at least
+ *   @p{0x7ff00000}, @p{((hx&0xfffff)|lx)} is 0 and @p xsb, the sign bit of
+ *   @p x, is 0 (@p x is +infinity), @p{__ieee754_exp()} shall return @p x.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_03}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_03}: If @p hx is at least
+ *   @p{0x7ff00000}, @p{((hx&0xfffff)|lx)} is 0 and @p xsb, the sign bit of
+ *   @p x, is 1 (@p x is -infinity), @p{__ieee754_exp()} shall return @p{0.0}.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_04}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_04}: If @p hx, the high word of @p x
+ *   without its sign bit, is at least @p{0x40862E42}, @p x is finite and @p x
+ *   is greater than @p{o_threshold}, @p{__ieee754_exp()} shall return
+ *   @p{huge*huge}.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_06}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_05}: If @p hx, the high word of @p x
+ *   without its sign bit, is at least @p{0x40862E42}, @p x is finite and @p x
+ *   is less than @p{u_threshold}, @p{__ieee754_exp()} shall return
+ *   @p{twom1000*twom1000}.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_01}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_06}: If @p hx, the high word of @p x
+ *   without its sign bit, is less than @p{0x3e300000} and @p{huge+x} is greater
+ *   than @p{one}, @p{__ieee754_exp()} shall return @p{one+x}.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_01,
+ *     HLRQ_LIBM_E_EXP___IEEE754_EXP_02}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_07}: If @p hx, the high word of @p x
+ *   without its sign bit, is at least @p{0x3e300000} and not greater than
+ *   @p{0x3fd62e42}, @p{__ieee754_exp()} shall return @p{one-((x*c)/(c-2.0)-x)},
+ *   with @p t @p{x*x} and @p c @p{x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))}.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_01}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_08}: If @p hx, the high word of @p x
+ *   without its sign bit, is greater than @p{0x3fd62e42} and less than
+ *   @p{0x3FF0A2B2}, @p{__ieee754_exp()} shall set @p hi to @p{x-ln2HI[xsb]},
+ *   @p lo to @p{ln2LO[xsb]}, @p k to @p{1-xsb-xsb} and @p x to @p{hi - lo},
+ *   with @p xsb the sign bit of @p x.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_01}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_09}: If @p hx, the high word of @p x
+ *   without its sign bit, is at least @p{0x3FF0A2B2} and @p x is finite, not
+ *   greater than @p{o_threshold} and not less than @p{u_threshold},
+ *   @p{__ieee754_exp()} shall set @p k to @p{invln2*x+halF[xsb]} converted to
+ *   an integer, @p hi to @p{x - t*ln2HI[0]}, @p lo to @p{t*ln2LO[0]} and @p x
+ *   to @p{hi - lo}, with @p t @p k converted to a double and @p xsb the sign
+ *   bit of @p x.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_01}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_10}: If @p hx, the high word of @p x
+ *   without its sign bit, is greater than @p{0x3fd62e42}, @p x is finite, not
+ *   greater than @p{o_threshold} and not less than @p{u_threshold}, and @p k is
+ *   at least @p -1021, @p{__ieee754_exp()} shall set @p y to
+ *   @p{one-((lo-(x*c)/(2.0-c))-hi)}, with @p t @p{x*x} and @p c @p{x -
+ *   t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))} of the reduced @p x, add
+ *   @p{(int32_t)((uint32_t)k<<20)} to the high word of @p y and return @p y.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_01}
+ * - @llrid{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}: If @p hx, the high word of @p x
+ *   without its sign bit, is greater than @p{0x3fd62e42}, @p x is finite, not
+ *   greater than @p{o_threshold} and not less than @p{u_threshold}, and @p k is
+ *   less than @p -1021, @p{__ieee754_exp()} shall set @p y to
+ *   @p{one-((lo-(x*c)/(2.0-c))-hi)}, with @p t @p{x*x} and @p c @p{x -
+ *   t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))} of the reduced @p x, add
+ *   @p{(int32_t)((uint32_t)(k+1000)<<20)} to the high word of @p y and return
+ *   @p{y*twom1000}.
+ *   @traced_from{HLRQ_LIBM_E_EXP___IEEE754_EXP_01}
  *
  * @design
- * 1. Set @p hi to @p{lo = 0}.
- * 2. Set @p k to @p 0.
+ * 1. Set @p hi to @p{lo = 0}. @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_05},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_06},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
+ * 2. Set @p k to @p 0. @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_05},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_06},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
  * 3. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- * 4. Set @p xsb to @p{(hx>>31)&1}.
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_05},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_06},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
+ * 4. Set @p xsb to @p{(hx>>31)&1}. @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_05},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_06},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
  * 5. Keep only the bits @p{0x7fffffff} of @p hx.
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_05},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_06},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
  * 6. If @p hx is greater than or equal to @p{0x40862E42}:
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_05}
  *    1. If @p hx is greater than or equal to @p{0x7ff00000}:
+ *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01},
+ *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03}
  *       1. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
  *       2. If @p{((hx&0xfffff)|lx)} is not equal to @p 0:
+ *          @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_01}
  *          1. Return @p{x+x}.
- *       3. Otherwise:
+ *       3. Otherwise: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
+ *          @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03}
  *          1. Return @p x if @p xsb is equal to @p 0, otherwise @p{0.0}.
  *    2. If @p x is greater than @p{o_threshold}:
+ *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04}
  *       1. Return @p{huge*huge}.
  *    3. If @p x is less than @p{u_threshold}:
+ *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_05}
  *       1. Return @p{twom1000*twom1000}.
  * 7. If @p hx is greater than @p{0x3fd62e42}:
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08},
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09}
  *    1. If @p hx is less than @p{0x3FF0A2B2}:
+ *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08}
  *       1. Set @p hi to @p{x-ln2HI[xsb]}.
  *       2. Set @p lo to @p{ln2LO[xsb]}.
  *       3. Set @p k to @p{1-xsb-xsb}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09}
  *       1. Set @p k to @p{invln2*x+halF[xsb]}.
  *       2. Set @p t to @p k.
  *       3. Set @p hi to @p{x - t*ln2HI[0]}.
  *       4. Set @p lo to @p{t*ln2LO[0]}.
- *    3. Set @p x to @p{hi - lo}.
+ *    3. Set @p x to @p{hi - lo}. @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_08},
+ *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_09}
  * 8. Otherwise, if @p hx is less than @p{0x3e300000}:
+ *    @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_06}
  *    1. If @p{huge+x} is greater than @p{one}:
  *       1. Return @p{one+x}.
- * 9. Otherwise:
+ * 9. Otherwise: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07}
  *    1. Set @p k to @p 0.
- * 10. Set @p t to @p{x*x}.
+ * 10. Set @p t to @p{x*x}. @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07},
+ *     @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *     @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
  * 11. Set @p c to @p{x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))}.
- * 12. If @p k is equal to @p 0:
+ *     @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07},
+ *     @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *     @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
+ * 12. If @p k is equal to @p 0: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_07}
  *     1. Return @p{one-((x*c)/(c-2.0)-x)}.
- * 13. Otherwise:
+ * 13. Otherwise: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10},
+ *     @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
  *     1. Set @p y to @p{one-((lo-(x*c)/(2.0-c))-hi)}.
  * 14. If @p k is greater than or equal to @p -1021:
+ *     @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_10}
  *     1. Use the macro @p GET_HIGH_WORD() with the arguments @p hy and @p y.
  *     2. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
  *        @p{hy+((int32_t)((uint32_t)k<<20))}.
  *     3. Return @p y.
- * 15. Otherwise:
+ * 15. Otherwise: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_11}
  *     1. Use the macro @p GET_HIGH_WORD() with the arguments @p hy and @p y.
  *     2. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
- *        @p{hy+((k+1000)<<20)}.
+ *        @p{hy+((int32_t)((uint32_t)(k+1000)<<20))}.
  *     3. Return @p{y*twom1000}.
  *
  * @calls
@@ -294,7 +467,8 @@ __ieee754_exp(double x)	/* default IEEE double exp */
 	} else {
 	    uint32_t hy;
 	    GET_HIGH_WORD(hy,y);
-	    SET_HIGH_WORD(y,hy+((k+1000)<<20));	/* add k to y's exponent */
+	    /* add k to y's exponent */
+	    SET_HIGH_WORD(y,hy+((int32_t)((uint32_t)(k+1000)<<20)));
 	    return y*twom1000;
 	}
 }

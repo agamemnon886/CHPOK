@@ -24,6 +24,9 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
+# Modified by Kirill Brazhnikov, 2026-12-17: references of exp(), expm1(),
+# log(), log10(), log1p() and log2().
+#
 # Writes tests/libm/P1/src/refs.c, the reference values of the libm test:
 # for each function of REFS, in double and in float, REF_COUNT arguments
 # drawn with a fixed seed from the ranges of the function, and the exact
@@ -56,6 +59,10 @@ BIG = {"d": 1e300, "f": 1e38}
 # The largest argument of sinh() and cosh() whose result is finite, less a
 # margin.
 HYP_MAX = {"d": 709.0, "f": 88.0}
+# The range of the arguments of exp() and expm1() whose result is finite
+# and normal, less a margin.
+EXP_MIN = {"d": -700.0, "f": -87.0}
+EXP_MAX = {"d": 709.0, "f": 88.0}
 
 
 def frac(v):
@@ -133,6 +140,24 @@ def draw(rng, name, t):
         if k < 0.8:
             return signed(rng, logu(rng, -10, 0))
         return signed(rng, 1.0 - logu(rng, -7, -1))
+    if name in ("exp", "expm1"):
+        if k < 0.4:
+            return rng.uniform(-5.0, 5.0)
+        if k < 0.6:
+            return signed(rng, logu(rng, -10, 0))
+        return rng.uniform(EXP_MIN[t], EXP_MAX[t])
+    if name in ("log", "log10", "log2"):
+        if k < 0.4:
+            return rng.uniform(0.25, 4.0)
+        if k < 0.5:
+            return 1.0 + signed(rng, logu(rng, -7, -1))
+        return logu(rng, -e, e)
+    if name == "log1p":
+        if k < 0.4:
+            return rng.uniform(-0.9, 3.0)
+        if k < 0.7:
+            return signed(rng, logu(rng, -10, -1))
+        return logu(rng, 0, e)
     raise KeyError(name)
 
 
@@ -140,9 +165,14 @@ FUNCS = {"sin": mpmath.sin, "cos": mpmath.cos, "tan": mpmath.tan,
          "asin": mpmath.asin, "acos": mpmath.acos, "atan": mpmath.atan,
          "sinh": mpmath.sinh, "cosh": mpmath.cosh, "tanh": mpmath.tanh,
          "asinh": mpmath.asinh, "acosh": mpmath.acosh,
-         "atanh": mpmath.atanh}
+         "atanh": mpmath.atanh, "exp": mpmath.exp, "expm1": mpmath.expm1,
+         "log": mpmath.log, "log10": mpmath.log10, "log1p": mpmath.log1p,
+         "log2": lambda v: mpmath.log(v, 2)}
+# The functions, in the order of their references in refs.c. A function
+# is added at the end, so that the arguments of the others stay the same.
 REFS = ["sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",
-        "tanh", "asinh", "acosh", "atanh"]
+        "tanh", "asinh", "acosh", "atanh", "exp", "expm1", "log", "log10",
+        "log1p", "log2"]
 
 
 def exact(name, arg):

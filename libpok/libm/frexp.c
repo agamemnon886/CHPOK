@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * frexp().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -90,25 +92,67 @@ two54 =  1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_FREXP_FREXP_01}: If @p x is finite and not zero,
+ *   @p frexp() shall return the double of magnitude in [0.5, 1) and with the
+ *   sign of @p x that, multiplied by 2 raised to the power of an integer, is
+ *   @p x, and store that integer at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXP_FREXP_02, LLRQ_LIBM_FREXP_FREXP_03}
+ * - @hlrid{HLRQ_LIBM_FREXP_FREXP_02}: If @p x is +0 or -0, @p frexp() shall
+ *   return @p x and store 0 at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXP_FREXP_01}
+ * - @hlrid{HLRQ_LIBM_FREXP_FREXP_03}: If @p x is an infinity, @p frexp() shall
+ *   return @p x and store 0 at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXP_FREXP_01}
+ * - @hlrid{HLRQ_LIBM_FREXP_FREXP_04}: If @p x is a NaN, @p frexp() shall return
+ *   a NaN and store 0 at @p eptr.
+ *   @traced_from{SRQ_LIBM_EXP_004}
+ *   @traces_to{LLRQ_LIBM_FREXP_FREXP_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_FREXP_FREXP_01}: If @p ix, the high word of @p x without
+ *   its sign bit, is at least @p{0x7ff00000} or @p{(ix|lx)}, with @p lx the low
+ *   word of @p x, is 0 (@p x is +0, -0, an infinity or a NaN), @p frexp() shall
+ *   store 0 at @p eptr and return @p x.
+ *   @traced_from{HLRQ_LIBM_FREXP_FREXP_02, HLRQ_LIBM_FREXP_FREXP_03,
+ *     HLRQ_LIBM_FREXP_FREXP_04}
+ * - @llrid{LLRQ_LIBM_FREXP_FREXP_02}: If @p ix, the high word of @p x without
+ *   its sign bit, is less than @p{0x00100000} and @p{(ix|lx)} is not 0 (@p x is
+ *   subnormal), @p frexp() shall multiply @p x by @p{two54}, set @p hx to the
+ *   high word of the product and @p ix to @p{hx&0x7fffffff}, and store -54 at
+ *   @p eptr.
+ *   @traced_from{HLRQ_LIBM_FREXP_FREXP_01}
+ * - @llrid{LLRQ_LIBM_FREXP_FREXP_03}: If @p x is finite and not zero,
+ *   @p frexp() shall add @p{((uint32_t)ix>>20)-1022} to the value at @p eptr, 0
+ *   before for a normal @p x, set the high word of @p x to
+ *   @p{(hx&0x800fffff)|0x3fe00000} and return @p x.
+ *   @traced_from{HLRQ_LIBM_FREXP_FREXP_01}
  *
  * @design
  * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
- * 2. Set @p ix to @p{0x7fffffff&hx}.
- * 3. Set @p{*eptr} to @p 0.
+ *    @llrref{LLRQ_LIBM_FREXP_FREXP_01}, @llrref{LLRQ_LIBM_FREXP_FREXP_02},
+ *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
+ * 2. Set @p ix to @p{0x7fffffff&hx}. @llrref{LLRQ_LIBM_FREXP_FREXP_01},
+ *    @llrref{LLRQ_LIBM_FREXP_FREXP_02}, @llrref{LLRQ_LIBM_FREXP_FREXP_03}
+ * 3. Set @p{*eptr} to @p 0. @llrref{LLRQ_LIBM_FREXP_FREXP_01},
+ *    @llrref{LLRQ_LIBM_FREXP_FREXP_02}, @llrref{LLRQ_LIBM_FREXP_FREXP_03}
  * 4. If @p ix is greater than or equal to @p{0x7ff00000} or @p{(ix|lx)} is
- *    equal to @p 0:
+ *    equal to @p 0: @llrref{LLRQ_LIBM_FREXP_FREXP_01}
  *    1. Return @p x.
- * 5. If @p ix is less than @p{0x00100000}:
+ * 5. If @p ix is less than @p{0x00100000}: @llrref{LLRQ_LIBM_FREXP_FREXP_02}
  *    1. Multiply @p x by @p two54.
  *    2. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
  *    3. Set @p ix to @p{hx&0x7fffffff}.
  *    4. Set @p{*eptr} to @p -54.
  * 6. Add @p{((uint32_t)ix>>20)-1022} to @p{*eptr}.
+ *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
  * 7. Set @p hx to @p{(hx&0x800fffff)|0x3fe00000}.
+ *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
  * 8. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p hx.
- * 9. Return @p x.
+ *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
+ * 9. Return @p x. @llrref{LLRQ_LIBM_FREXP_FREXP_03}
  *
  * @calls
  * None.

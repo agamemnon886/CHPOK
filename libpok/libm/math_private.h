@@ -37,6 +37,8 @@
  * __kernel_sindf(), __kernel_cosdf() and __kernel_tandf() of FreeBSD, which
  * take a double, __ieee754_rem_pio2f() stores one double, __kernel_rem_pio2()
  * takes no table, and __kernel_rem_pio2f() is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-17: __kernel_log1p() and
+ * __kernel_log1pf(), the kernels of FreeBSD's log10 and log2, are declared.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -368,6 +370,7 @@ extern int32_t __ieee754_rem_pio2 __P((double,double*));
 extern double __kernel_sin __P((double,double,int));
 extern double __kernel_cos __P((double,double));
 extern double __kernel_tan __P((double,double,int));
+extern double __kernel_log1p __P((double));
 extern int    __kernel_rem_pio2 __P((double*,double*,int,int,int));
 
 
@@ -396,6 +399,7 @@ extern int32_t   __ieee754_rem_pio2f __P((float,double*));
 extern float __kernel_sindf __P((double));
 extern float __kernel_cosdf __P((double));
 extern float __kernel_tandf __P((double,int));
+extern float __kernel_log1pf __P((float));
 /** @endprototypes */
 
 #ifndef _USE_WRITE

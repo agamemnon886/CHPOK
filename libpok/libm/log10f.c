@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * log10f().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -77,14 +79,45 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_LOG10F_LOG10F_01}: If @p x is positive and finite,
+ *   @p log10f() shall return the base-10 logarithm of @p x within 2 ulp of the
+ *   exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_008, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_LOG10F_LOG10F_01}
+ * - @hlrid{HLRQ_LIBM_LOG10F_LOG10F_02}: If @p x is 1, @p log10f() shall return
+ *   +0.
+ *   @traced_from{SRQ_LIBM_EXP_008}
+ *   @traces_to{LLRQ_LIBM_LOG10F_LOG10F_01}
+ * - @hlrid{HLRQ_LIBM_LOG10F_LOG10F_03}: If @p x is +0 or -0, @p log10f() shall
+ *   return @p{-HUGE_VALF} and raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_EXP_008}
+ *   @traces_to{LLRQ_LIBM_LOG10F_LOG10F_01}
+ * - @hlrid{HLRQ_LIBM_LOG10F_LOG10F_04}: If @p x is negative, -infinity
+ *   included, @p log10f() shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_EXP_008}
+ *   @traces_to{LLRQ_LIBM_LOG10F_LOG10F_01}
+ * - @hlrid{HLRQ_LIBM_LOG10F_LOG10F_05}: If @p x is +infinity, @p log10f() shall
+ *   return +infinity.
+ *   @traced_from{SRQ_LIBM_EXP_008}
+ *   @traces_to{LLRQ_LIBM_LOG10F_LOG10F_01}
+ * - @hlrid{HLRQ_LIBM_LOG10F_LOG10F_06}: If @p x is a NaN, @p log10f() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_EXP_008}
+ *   @traces_to{LLRQ_LIBM_LOG10F_LOG10F_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_LOG10F_LOG10F_01}: @p log10f() shall call
+ *   @p{__ieee754_log10f()} once with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_LOG10F_LOG10F_01, HLRQ_LIBM_LOG10F_LOG10F_02,
+ *     HLRQ_LIBM_LOG10F_LOG10F_03, HLRQ_LIBM_LOG10F_LOG10F_04,
+ *     HLRQ_LIBM_LOG10F_LOG10F_05, HLRQ_LIBM_LOG10F_LOG10F_06}
  *
  * @design
  * 1. Call @p{__ieee754_log10f()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_LOG10F_LOG10F_01}
  *
  * @calls
- * - @p{__ieee754_log10f()}
+ * - `__ieee754_log10f()`
  */
 float
 log10f(float x)		/* wrapper log10f */

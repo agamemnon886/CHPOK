@@ -30,7 +30,7 @@
  * Modified by Kirill Brazhnikov, 2026-12-17: expm1f() shifts the exponent k as
  * an unsigned number, (int32_t)((uint32_t)k<<23): it may be negative, and a
  * left shift of a negative number is undefined behaviour (the sanitizer stopped
- * there).
+ * there). High and low level requirements of expm1f().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -120,40 +120,251 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbb */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_EXPM1F_EXPM1F_01}: If @p x is finite and e raised to the
+ *   power @p x minus 1 is not greater than the largest finite float,
+ *   @p expm1f() shall return e raised to the power @p x, minus 1, within 2 ulp
+ *   of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_EXPM1F_EXPM1F_05, LLRQ_LIBM_EXPM1F_EXPM1F_06,
+ *     LLRQ_LIBM_EXPM1F_EXPM1F_07, LLRQ_LIBM_EXPM1F_EXPM1F_08,
+ *     LLRQ_LIBM_EXPM1F_EXPM1F_09, LLRQ_LIBM_EXPM1F_EXPM1F_10,
+ *     LLRQ_LIBM_EXPM1F_EXPM1F_11, LLRQ_LIBM_EXPM1F_EXPM1F_12,
+ *     LLRQ_LIBM_EXPM1F_EXPM1F_13, LLRQ_LIBM_EXPM1F_EXPM1F_14,
+ *     LLRQ_LIBM_EXPM1F_EXPM1F_15, LLRQ_LIBM_EXPM1F_EXPM1F_16,
+ *     LLRQ_LIBM_EXPM1F_EXPM1F_17, LLRQ_LIBM_EXPM1F_EXPM1F_18}
+ * - @hlrid{HLRQ_LIBM_EXPM1F_EXPM1F_02}: If @p x is +0 or -0, @p expm1f() shall
+ *   return @p x.
+ *   @traced_from{SRQ_LIBM_EXP_003}
+ *   @traces_to{LLRQ_LIBM_EXPM1F_EXPM1F_09}
+ * - @hlrid{HLRQ_LIBM_EXPM1F_EXPM1F_03}: If @p x is +infinity, @p expm1f() shall
+ *   return +infinity.
+ *   @traced_from{SRQ_LIBM_EXP_003}
+ *   @traces_to{LLRQ_LIBM_EXPM1F_EXPM1F_02}
+ * - @hlrid{HLRQ_LIBM_EXPM1F_EXPM1F_04}: If @p x is -infinity, @p expm1f() shall
+ *   return -1.
+ *   @traced_from{SRQ_LIBM_EXP_003}
+ *   @traces_to{LLRQ_LIBM_EXPM1F_EXPM1F_03}
+ * - @hlrid{HLRQ_LIBM_EXPM1F_EXPM1F_05}: If @p x is a NaN, @p expm1f() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_EXP_003}
+ *   @traces_to{LLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @hlrid{HLRQ_LIBM_EXPM1F_EXPM1F_06}: If @p x is finite and e raised to the
+ *   power @p x is greater than the largest finite float, @p expm1f() shall
+ *   return @p{HUGE_VALF} and raise @p{FE_OVERFLOW}, when the rounding direction
+ *   is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_003}
+ *   @traces_to{LLRQ_LIBM_EXPM1F_EXPM1F_04}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_01}: If @p hx, the bits of @p x without its
+ *   sign bit, is greater than @p{0x7f800000} (@p x is a NaN), @p expm1f() shall
+ *   return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_05}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_02}: If @p hx is @p{0x7f800000} and @p xsb,
+ *   the sign bit of @p x, is 0 (@p x is +infinity), @p expm1f() shall return
+ *   @p x.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_03}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_03}: If @p hx is @p{0x7f800000} and @p xsb,
+ *   the sign bit of @p x, is not 0 (@p x is -infinity), @p expm1f() shall
+ *   return @p{-1.0}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_04}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_04}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x42b17218}, @p x is finite and @p x is greater
+ *   than @p{o_threshold}, @p expm1f() shall return @p{huge*huge}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_06}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_05}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x4195b844}, @p x is finite and @p xsb, the sign
+ *   bit of @p x, is not 0 (@p{x+tiny} is then less than 0), @p expm1f() shall
+ *   return @p{tiny-one}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_06}: If @p hx, the bits of @p x without its
+ *   sign bit, is greater than @p{0x3eb17218} and less than @p{0x3F851592} and
+ *   @p xsb, the sign bit of @p x, is 0, @p expm1f() shall set @p hi to @p{x -
+ *   ln2_hi}, @p lo to @p ln2_lo, @p k to 1, @p x to @p{hi - lo} and @p c to
+ *   @p{(hi-x)-lo}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_07}: If @p hx, the bits of @p x without its
+ *   sign bit, is greater than @p{0x3eb17218} and less than @p{0x3F851592} and
+ *   @p xsb, the sign bit of @p x, is not 0, @p expm1f() shall set @p hi to
+ *   @p{x + ln2_hi}, @p lo to @p{-ln2_lo}, @p k to -1, @p x to @p{hi - lo} and
+ *   @p c to @p{(hi-x)-lo}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_08}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x3F851592}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, @p expm1f() shall set @p k to @p{invln2*x} plus 0.5 if
+ *   @p xsb is 0 and -0.5 if not, converted to an integer, @p hi to @p{x -
+ *   t*ln2_hi}, @p lo to @p{t*ln2_lo}, @p x to @p{hi - lo} and @p c to
+ *   @p{(hi-x)-lo}, with @p t @p k converted to a float.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_09}: If @p hx, the bits of @p x without its
+ *   sign bit, is less than @p{0x33000000}, @p expm1f() shall return @p{x -
+ *   (t-(huge+x))}, with @p t @p{huge+x}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01, HLRQ_LIBM_EXPM1F_EXPM1F_02}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_10}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, @p expm1f() shall set @p hfx to @p{(float)0.5*x},
+ *   @p hxs to @p{x*hfx}, @p r1 to
+ *   @p{one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))))}, @p t to
+ *   @p{(float)3.0-r1*hfx} and @p e to @p{hxs*((r1-t)/((float)6.0 - x*t))}, of
+ *   @p x reduced if @p hx is greater than @p{0x3eb17218}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_11}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, and @p hx is not greater than @p{0x3eb17218} (@p k is
+ *   0), @p expm1f() shall return @p{x - (x*e-hxs)}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_12}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, and @p k is not 0, @p expm1f() shall set @p e to
+ *   @p{(x*(e-c)-c)} minus @p hxs.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_13}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, and @p k is -1, @p expm1f() shall return
+ *   @p{(float)0.5*(x-e)-(float)0.5}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_14}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844},, @p k is 1 and the reduced @p x is less than
+ *   @p{(float)-0.25}, @p expm1f() shall return
+ *   @p{-(float)2.0*(e-(x+(float)0.5))}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_15}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844},, @p k is 1 and the reduced @p x is not less than
+ *   @p{(float)-0.25}, @p expm1f() shall return @p{one+(float)2.0*(x-e)}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_16}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, and @p k is not greater than -2 or greater than 56,
+ *   @p expm1f() shall set @p y to @p{one-(e-x)}, add
+ *   @p{(int32_t)((uint32_t)k<<23)} to the bits of @p y and return @p{y-one}.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_17}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, and @p k is at least 2 and less than 23, @p expm1f()
+ *   shall set the bits of @p t to @p{0x3f800000 - (0x1000000>>k)}, set @p y to
+ *   @p{t-(e-x)}, add @p{(int32_t)((uint32_t)k<<23)} to the bits of @p y and
+ *   return @p y.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
+ * - @llrid{LLRQ_LIBM_EXPM1F_EXPM1F_18}: If @p hx, the bits of @p x without its
+ *   sign bit, is at least @p{0x33000000}, @p x is finite and not greater than
+ *   @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is less
+ *   than @p{0x4195b844}, and @p k is at least 23 and not greater than 56,
+ *   @p expm1f() shall set the bits of @p t to @p{((0x7f-k)<<23)}, set @p y to
+ *   @p{x-(e+t)} plus @p one, add @p{(int32_t)((uint32_t)k<<23)} to the bits of
+ *   @p y and return @p y.
+ *   @traced_from{HLRQ_LIBM_EXPM1F_EXPM1F_01}
  *
  * @design
- * 1. Set @p c to @p 0.
+ * 1. Set @p c to @p 0. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_09},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
  * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
- * 3. Set @p xsb to @p{hx&0x80000000}.
- * 4. If @p xsb is equal to @p 0:
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_09}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
+ * 3. Set @p xsb to @p{hx&0x80000000}. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_09},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
+ * 4. If @p xsb is equal to @p 0: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_09},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
  *    1. Set @p y to @p x.
- * 5. Otherwise:
+ * 5. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_09},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
  *    1. Set @p y to @p{-x}.
  * 6. Keep only the bits @p{0x7fffffff} of @p hx.
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_09}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
  * 7. If @p hx is greater than or equal to @p{0x4195b844}:
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05}
  *    1. If @p hx is greater than or equal to @p{0x42b17218}:
+ *       @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01},
+ *       @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02},
+ *       @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03},
+ *       @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04}
  *       1. If @p hx is greater than @p{0x7f800000}:
+ *          @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_01}
  *          1. Return @p{x+x}.
  *       2. If @p hx is equal to @p{0x7f800000}:
+ *          @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02},
+ *          @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03}
  *          1. Return @p x if @p xsb is equal to @p 0, otherwise @p{-1.0}.
  *       3. If @p x is greater than @p{o_threshold}:
+ *          @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04}
  *          1. Return @p{huge*huge}.
- *    2. If @p xsb is not equal to @p 0:
+ *    2. If @p xsb is not equal to @p 0: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_05}
  *       1. If @p{x+tiny} is less than @p{(float)0.0}:
  *          1. Return @p{tiny-one}.
  * 8. If @p hx is greater than @p{0x3eb17218}:
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07},
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08}
  *    1. If @p hx is less than @p{0x3F851592}:
- *       1. If @p xsb is equal to @p 0:
+ *       @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06},
+ *       @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07}
+ *       1. If @p xsb is equal to @p 0: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_06}
  *          1. Set @p hi to @p{x - ln2_hi}.
  *          2. Set @p lo to @p ln2_lo.
  *          3. Set @p k to @p 1.
- *       2. Otherwise:
+ *       2. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_07}
  *          1. Set @p hi to @p{x + ln2_hi}.
  *          2. Set @p lo to @p{-ln2_lo}.
  *          3. Set @p k to @p -1.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08}
  *       1. Set @p k to @p{invln2*x+((xsb==0)?(float)0.5:(float)-0.5)}.
  *       2. Set @p t to @p k.
  *       3. Set @p hi to @p{x - t*ln2_hi}.
@@ -161,42 +372,53 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbb */
  *    3. Set @p x to @p{hi - lo}.
  *    4. Set @p c to @p{(hi-x)-lo}.
  * 9. Otherwise, if @p hx is less than @p{0x33000000}:
+ *    @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_09}
  *    1. Set @p t to @p{huge+x}.
  *    2. Return @p{x - (t-(huge+x))}.
- * 10. Otherwise:
+ * 10. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10},
+ *     @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11}
  *     1. Set @p k to @p 0.
- * 11. Set @p hfx to @p{(float)0.5*x}.
- * 12. Set @p hxs to @p{x*hfx}.
+ * 11. Set @p hfx to @p{(float)0.5*x}. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}
+ * 12. Set @p hxs to @p{x*hfx}. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}
  * 13. Set @p r1 to @p{one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))))}.
- * 14. Set @p t to @p{(float)3.0-r1*hfx}.
+ *     @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}
+ * 14. Set @p t to @p{(float)3.0-r1*hfx}. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}
  * 15. Set @p e to @p{hxs*((r1-t)/((float)6.0 - x*t))}.
- * 16. If @p k is equal to @p 0:
+ *     @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_10}
+ * 16. If @p k is equal to @p 0: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_11}
  *     1. Return @p{x - (x*e-hxs)}.
- * 17. Otherwise:
- *     1. Set @p e to @p{(x*(e-c)-c)}.
- *     2. Subtract @p hxs from @p e.
- *     3. If @p k is equal to @p -1:
+ * 17. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12},
+ *     @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14},
+ *     @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16},
+ *     @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17}, @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
+ *     1. Set @p e to @p{(x*(e-c)-c)}. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12}
+ *     2. Subtract @p hxs from @p e. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_12}
+ *     3. If @p k is equal to @p -1: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_13}
  *        1. Return @p{(float)0.5*(x-e)-(float)0.5}.
- *     4. If @p k is equal to @p 1:
+ *     4. If @p k is equal to @p 1: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14},
+ *        @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15}
  *        1. If @p x is less than @p{(float)-0.25}:
+ *           @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_14}
  *           1. Return @p{-(float)2.0*(e-(x+(float)0.5))}.
- *        2. Otherwise:
+ *        2. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_15}
  *           1. Return @p{one+(float)2.0*(x-e)}.
  *     5. If @p k is less than or equal to @p -2 or @p k is greater than @p 56:
+ *        @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_16}
  *        1. Set @p y to @p{one-(e-x)}.
  *        2. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
  *        3. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
  *           @p{i+((int32_t)((uint32_t)k<<23))}.
  *        4. Return @p{y-one}.
- *     6. Set @p t to @p{one}.
- *     7. If @p k is less than @p 23:
+ *     6. Set @p t to @p{one}. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17},
+ *        @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
+ *     7. If @p k is less than @p 23: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17}
  *        1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
  *           @p{0x3f800000 - (0x1000000>>k)}.
  *        2. Set @p y to @p{t-(e-x)}.
  *        3. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
  *        4. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
  *           @p{i+((int32_t)((uint32_t)k<<23))}.
- *     8. Otherwise:
+ *     8. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
  *        1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
  *           @p{((0x7f-k)<<23)}.
  *        2. Set @p y to @p{x-(e+t)}.
@@ -204,7 +426,8 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbb */
  *        4. Use the macro @p GET_FLOAT_WORD() with the arguments @p i and @p y.
  *        5. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
  *           @p{i+((int32_t)((uint32_t)k<<23))}.
- * 18. Return @p y.
+ * 18. Return @p y. @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_17},
+ *     @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_18}
  *
  * @calls
  * None.

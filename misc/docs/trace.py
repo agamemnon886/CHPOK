@@ -112,6 +112,11 @@
 # the areas of the trigonometric and the hyperbolic functions
 # (SRQ_LIBM_TRIG_*, SRQ_LIBM_HYP_*), whose functions in libpok/libm have
 # their requirements.
+#
+# Modified by Kirill Brazhnikov, 2026-12-17: the area of the exponential
+# and logarithmic functions (SRQ_LIBM_EXP_*) has its requirements and left
+# ROLLOUT, except SRQ_LIBM_EXP_002, the SRQ of exp2(), which the library
+# doesn't have yet.
 
 import argparse
 import collections
@@ -150,7 +155,7 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # requirements.
 ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
-           "SRQ_LIBM_BESSEL_", "SRQ_LIBM_ERF_", "SRQ_LIBM_EXP_",
+           "SRQ_LIBM_BESSEL_", "SRQ_LIBM_ERF_", "SRQ_LIBM_EXP_002",
            "SRQ_LIBM_MANIP_", "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_",
            "SRQ_LIBM_POW_", "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_")
 # The fields of a function header, in their order (README.md, "Function

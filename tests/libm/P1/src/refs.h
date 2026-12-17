@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-17: the references of exp(),
+ * expm1(), log(), log10(), log1p() and log2().
  */
 
 /*
@@ -101,6 +104,18 @@ extern const ref_double_t ref_acosh[REF_COUNT];
 extern const ref_float_t ref_acoshf[REF_COUNT];
 extern const ref_double_t ref_atanh[REF_COUNT];
 extern const ref_float_t ref_atanhf[REF_COUNT];
+extern const ref_double_t ref_exp[REF_COUNT];
+extern const ref_float_t ref_expf[REF_COUNT];
+extern const ref_double_t ref_expm1[REF_COUNT];
+extern const ref_float_t ref_expm1f[REF_COUNT];
+extern const ref_double_t ref_log[REF_COUNT];
+extern const ref_float_t ref_logf[REF_COUNT];
+extern const ref_double_t ref_log10[REF_COUNT];
+extern const ref_float_t ref_log10f[REF_COUNT];
+extern const ref_double_t ref_log1p[REF_COUNT];
+extern const ref_float_t ref_log1pf[REF_COUNT];
+extern const ref_double_t ref_log2[REF_COUNT];
+extern const ref_float_t ref_log2f[REF_COUNT];
 extern const ref_constant_t ref_constants[REF_CONSTANTS];
 
 #endif

@@ -28,6 +28,8 @@
  * defined, so that nothing could call exp(), is no longer included, and the
  * dead __weak_alias blocks are removed; the code is no longer under
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * exp().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -83,14 +85,47 @@ u_threshold= -7.45133219101941108420e+02;  /* 0xc0874910, 0xD52D3051 */
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_EXP_EXP_01}: If @p x is finite and e raised to the power
+ *   @p x is not greater than the largest finite double, @p exp() shall return e
+ *   raised to the power @p x within 2 ulp of the exact value when the rounding
+ *   direction is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_EXP_EXP_01}
+ * - @hlrid{HLRQ_LIBM_EXP_EXP_02}: If @p x is +0 or -0, @p exp() shall return 1.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_EXP_EXP_01}
+ * - @hlrid{HLRQ_LIBM_EXP_EXP_03}: If @p x is +infinity, @p exp() shall return
+ *   +infinity.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_EXP_EXP_01}
+ * - @hlrid{HLRQ_LIBM_EXP_EXP_04}: If @p x is -infinity, @p exp() shall return
+ *   +0.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_EXP_EXP_01}
+ * - @hlrid{HLRQ_LIBM_EXP_EXP_05}: If @p x is a NaN, @p exp() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_EXP_EXP_01}
+ * - @hlrid{HLRQ_LIBM_EXP_EXP_06}: If @p x is finite and e raised to the power
+ *   @p x is greater than the largest finite double, @p exp() shall return
+ *   @p{HUGE_VAL} and raise @p{FE_OVERFLOW}, when the rounding direction is to
+ *   nearest.
+ *   @traced_from{SRQ_LIBM_EXP_001}
+ *   @traces_to{LLRQ_LIBM_EXP_EXP_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_EXP_EXP_01}: @p exp() shall call @p{__ieee754_exp()} once
+ *   with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_EXP_EXP_01, HLRQ_LIBM_EXP_EXP_02,
+ *     HLRQ_LIBM_EXP_EXP_03, HLRQ_LIBM_EXP_EXP_04, HLRQ_LIBM_EXP_EXP_05,
+ *     HLRQ_LIBM_EXP_EXP_06}
  *
  * @design
  * 1. Call @p{__ieee754_exp()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_EXP_EXP_01}
  *
  * @calls
- * - @p{__ieee754_exp()}
+ * - `__ieee754_exp()`
  */
 double
 exp(double x)		/* wrapper exp */

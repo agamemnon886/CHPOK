@@ -138,12 +138,18 @@ libm    One partition. P1 checks libpok's mathematical library: the
         Two processes, ENV_A and ENV_B, run in NORMAL mode: each starts
         with the default environment, whatever the main process left in
         its own, and keeps its own while the other changes its; ENV_A
-        prints the DONE line. The trigonometric and hyperbolic functions
-        (sin() ... atan2(), sinh() ... atanh(), and their float versions)
-        are checked against the exact values of P1/src/refs.c: at 40
-        arguments of each, the result must be within 2 ulp; and their
-        special values (zeros, infinities, NaNs, arguments out of the
-        domain, poles and overflows) and the exceptions that they raise.
+        prints the DONE line. The trigonometric, hyperbolic, exponential
+        and logarithmic functions (sin() ... atan2(), sinh() ... atanh(),
+        exp(), expm1(), log(), log10(), log1p(), log2(), and their float
+        versions) are checked against the exact values of P1/src/refs.c:
+        at 40 arguments of each, the result must be within 2 ulp; and
+        their special values (zeros, infinities, NaNs, arguments out of
+        the domain, poles and overflows) and the exceptions that they
+        raise. frexp(), ilogb(), ldexp(), logb(), modf() and scalbn(), in
+        double and float, are checked for their exact results (subnormal
+        numbers, rounding to a subnormal, overflow and powers near
+        INT_MAX included), the values that they store and the exceptions
+        of their special values.
         tests/libm/gen_refs.py writes refs.c with mpmath, which the build
         image has; run it as its comment says when the references change.
         The checks named after an HLR (HLRQ_LIBM_...) or an SRQ verify it.

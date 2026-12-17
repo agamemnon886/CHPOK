@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-13: the macro isfinite() of
  * <math.h> replaces finite(), which POSIX doesn't have.
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * ldexp().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -72,16 +74,51 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_LDEXP_LDEXP_01}: If @p value is finite and not zero and
+ *   the magnitude of @p value multiplied by 2 raised to the power @p exp0 is
+ *   not greater than the largest finite double, @p ldexp() shall return
+ *   @p value multiplied by 2 raised to the power @p exp0, rounded to a double
+ *   in the current rounding direction.
+ *   @traced_from{SRQ_LIBM_EXP_006}
+ *   @traces_to{LLRQ_LIBM_LDEXP_LDEXP_02}
+ * - @hlrid{HLRQ_LIBM_LDEXP_LDEXP_02}: If @p value is +0 or -0, @p ldexp() shall
+ *   return @p value.
+ *   @traced_from{SRQ_LIBM_EXP_006}
+ *   @traces_to{LLRQ_LIBM_LDEXP_LDEXP_01}
+ * - @hlrid{HLRQ_LIBM_LDEXP_LDEXP_03}: If @p value is an infinity, @p ldexp()
+ *   shall return @p value.
+ *   @traced_from{SRQ_LIBM_EXP_006}
+ *   @traces_to{LLRQ_LIBM_LDEXP_LDEXP_01}
+ * - @hlrid{HLRQ_LIBM_LDEXP_LDEXP_04}: If @p value is a NaN, @p ldexp() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_EXP_006}
+ *   @traces_to{LLRQ_LIBM_LDEXP_LDEXP_01}
+ * - @hlrid{HLRQ_LIBM_LDEXP_LDEXP_05}: If @p value is finite and not zero and
+ *   the magnitude of @p value multiplied by 2 raised to the power @p exp0 is
+ *   greater than the largest finite double, @p ldexp() shall return
+ *   @p{HUGE_VAL} with the sign of @p value and raise @p{FE_OVERFLOW}, when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_006}
+ *   @traces_to{LLRQ_LIBM_LDEXP_LDEXP_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_LDEXP_LDEXP_01}: If @p value is not finite or is 0
+ *   (@p{__isfinite()} returns 0 for it, or it is equal to 0), @p ldexp() shall
+ *   return @p value.
+ *   @traced_from{HLRQ_LIBM_LDEXP_LDEXP_02, HLRQ_LIBM_LDEXP_LDEXP_03,
+ *     HLRQ_LIBM_LDEXP_LDEXP_04}
+ * - @llrid{LLRQ_LIBM_LDEXP_LDEXP_02}: If @p value is finite and not 0,
+ *   @p ldexp() shall call @p scalbn() once with @p value and @p exp0, and
+ *   return its result.
+ *   @traced_from{HLRQ_LIBM_LDEXP_LDEXP_01, HLRQ_LIBM_LDEXP_LDEXP_05}
  *
  * @design
- * 1. If not (@p{isfinite(value)} holds) or @p value is equal to
- *    @p{0.0}:
- *    1. Return @p value.
+ * 1. If not (@p{isfinite(value)} holds) or @p value is equal to @p{0.0}:
+ *    @llrref{LLRQ_LIBM_LDEXP_LDEXP_01}, @llrref{LLRQ_LIBM_LDEXP_LDEXP_02}
+ *    1. Return @p value. @llrref{LLRQ_LIBM_LDEXP_LDEXP_01}
  * 2. Call @p scalbn() with the arguments @p value and @p exp0, and store the
- *    result in @p value.
- * 3. Return @p value.
+ *    result in @p value. @llrref{LLRQ_LIBM_LDEXP_LDEXP_02}
+ * 3. Return @p value. @llrref{LLRQ_LIBM_LDEXP_LDEXP_02}
  *
  * @calls
  * - `__isfinite()`

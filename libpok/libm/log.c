@@ -26,6 +26,8 @@
  * defined, so that nothing could call log(), is no longer included, and the
  * dead __weak_alias blocks are removed; the code is no longer under
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
+ * log().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -75,14 +77,44 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_LOG_LOG_01}: If @p x is positive and finite, @p log()
+ *   shall return the natural logarithm of @p x within 2 ulp of the exact value
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_EXP_007, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_LOG_LOG_01}
+ * - @hlrid{HLRQ_LIBM_LOG_LOG_02}: If @p x is 1, @p log() shall return +0.
+ *   @traced_from{SRQ_LIBM_EXP_007}
+ *   @traces_to{LLRQ_LIBM_LOG_LOG_01}
+ * - @hlrid{HLRQ_LIBM_LOG_LOG_03}: If @p x is +0 or -0, @p log() shall return
+ *   @p{-HUGE_VAL} and raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_EXP_007}
+ *   @traces_to{LLRQ_LIBM_LOG_LOG_01}
+ * - @hlrid{HLRQ_LIBM_LOG_LOG_04}: If @p x is negative, -infinity included,
+ *   @p log() shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_EXP_007}
+ *   @traces_to{LLRQ_LIBM_LOG_LOG_01}
+ * - @hlrid{HLRQ_LIBM_LOG_LOG_05}: If @p x is +infinity, @p log() shall return
+ *   +infinity.
+ *   @traced_from{SRQ_LIBM_EXP_007}
+ *   @traces_to{LLRQ_LIBM_LOG_LOG_01}
+ * - @hlrid{HLRQ_LIBM_LOG_LOG_06}: If @p x is a NaN, @p log() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_EXP_007}
+ *   @traces_to{LLRQ_LIBM_LOG_LOG_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_LOG_LOG_01}: @p log() shall call @p{__ieee754_log()} once
+ *   with @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_LOG_LOG_01, HLRQ_LIBM_LOG_LOG_02,
+ *     HLRQ_LIBM_LOG_LOG_03, HLRQ_LIBM_LOG_LOG_04, HLRQ_LIBM_LOG_LOG_05,
+ *     HLRQ_LIBM_LOG_LOG_06}
  *
  * @design
  * 1. Call @p{__ieee754_log()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_LOG_LOG_01}
  *
  * @calls
- * - @p{__ieee754_log()}
+ * - `__ieee754_log()`
  */
 double
 log(double x)		/* wrapper log */

@@ -38,7 +38,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-17: the bits of the numbers are
  * read and written through unions instead of memcpy() (Rule 21.15), and
- * the table of the special cases is in the function that uses it.
+ * the table of the special cases is in the function that uses it. The
+ * exponential and logarithmic functions in double and float: exp(),
+ * expm1(), log(), log10(), log1p() and log2() within 2 ulp at the
+ * arguments of refs.c and at their special values, and frexp(), ilogb(),
+ * ldexp(), logb(), modf() and scalbn(): their exact results, the values
+ * that they store and their exceptions, named after their HLRs.
  */
 
 /*
@@ -50,9 +55,12 @@
  * subnormal is not a double subnormal, a long double maximum is not a
  * double infinity), the comparison macros, and the floating-point
  * environment of <fenv.h>, which the processes ENV_A and ENV_B check per
- * process in NORMAL mode (ENV_A prints the DONE line), and the
- * trigonometric and hyperbolic functions: their accuracy against the
- * references of refs.c, and their special values and exceptions. The
+ * process in NORMAL mode (ENV_A prints the DONE line), the
+ * trigonometric, hyperbolic, exponential and logarithmic functions: their
+ * accuracy against the references of refs.c, and their special values and
+ * exceptions, and the functions with an exact result (frexp(), ilogb(),
+ * ldexp(), logb(), modf(), scalbn()): their results, what they store and
+ * their exceptions. The
  * other references are written with GCC's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
  * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
@@ -66,6 +74,7 @@
  * ...), which C can't write otherwise.
  */
 
+#include <ctype.h>
 #include <math.h>
 #include <float.h>
 #include <limits.h>
@@ -842,6 +851,15 @@ static const unary_t unary[] = {
       ref_acoshf },
     { "atanh", "ATANH_ATANH", "ATANHF_ATANHF", atanh, atanhf, ref_atanh,
       ref_atanhf },
+    { "exp", "EXP_EXP", "EXPF_EXPF", exp, expf, ref_exp, ref_expf },
+    { "expm1", "EXPM1_EXPM1", "EXPM1F_EXPM1F", expm1, expm1f, ref_expm1,
+      ref_expm1f },
+    { "log", "LOG_LOG", "LOGF_LOGF", log, logf, ref_log, ref_logf },
+    { "log10", "LOG10_LOG10", "LOG10F_LOG10F", log10, log10f, ref_log10,
+      ref_log10f },
+    { "log1p", "LOG1P_LOG1P", "LOG1PF_LOG1PF", log1p, log1pf, ref_log1p,
+      ref_log1pf },
+    { "log2", "LOG2_LOG2", "LOG2F_LOG2F", log2, log2f, ref_log2, ref_log2f },
     /* atan2() and atan2f() take two arguments: see call_double(). */
     { "atan2", "ATAN2_ATAN2", "ATAN2F_ATAN2F", NULL, NULL, ref_atan2,
       ref_atan2f }
@@ -1107,7 +1125,47 @@ static void test_specials(void)
         { "atanh", 4, -2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
         { "atanh", 4, INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
         { "atanh", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
-        { "atanh", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 }
+        { "atanh", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "exp", 2, 0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "exp", 2, -0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "exp", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "exp", 4, -INFINITY, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "exp", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "exp", 6, 1000.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_OVERFLOW },
+        { "expm1", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "expm1", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "expm1", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "expm1", 4, -INFINITY, 0.0, RESULT_NUMBER, -1.0, 0, 0 },
+        { "expm1", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "expm1", 6, 1000.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_OVERFLOW },
+        { "log", 2, 1.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "log", 3, 0.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "log", 3, -0.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "log", 4, -1.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log", 5, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "log", 6, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "log10", 2, 1.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "log10", 3, 0.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "log10", 3, -0.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "log10", 4, -1.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log10", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log10", 5, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "log10", 6, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "log2", 2, 1.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "log2", 3, 0.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "log2", 3, -0.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "log2", 4, -1.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log2", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log2", 5, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "log2", 6, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "log1p", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "log1p", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "log1p", 3, -1.0, 0.0, RESULT_NUMBER, -INFINITY, 0, FE_DIVBYZERO },
+        { "log1p", 4, -2.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log1p", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "log1p", 5, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "log1p", 6, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 }
     };
     char what[NAME_SIZE];
     size_t i;
@@ -1146,6 +1204,264 @@ static void test_specials(void)
                   (is_expected_float(s, got_f) && (raised_f == s->raised)) ?
                   TRUE : FALSE);
     }
+}
+
+
+/*
+ * A case of a function with an exact result: the function (frexp, ilogb,
+ * ldexp, logb, modf or scalbn), its HLR, the arguments (n is the power of
+ * ldexp() and scalbn()), the result (ilogb()'s as a double), the value
+ * that it stores (frexp()'s exponent, modf()'s integral part, 0 for the
+ * others) and the exceptions of CHECKED_EXCEPTIONS that it raises.
+ */
+typedef struct {
+    const char *name;
+    int32_t hlr;
+    double x;
+    int32_t n;
+    double result;
+    double stored;
+    int32_t raised;
+} exact_case_t;
+
+/* Whether got is want: the same bits, or both NaNs. */
+static pok_bool_t same_double(double got, double want)
+{
+    pok_bool_t same;
+
+    if (isnan(want) != 0) {
+        same = (isnan(got) != 0) ? TRUE : FALSE;
+    } else {
+        same = (bits_of(got) == bits_of(want)) ? TRUE : FALSE;
+    }
+    return same;
+}
+
+/* Calls the double function of c, and stores what it stores at stored. */
+static double call_exact(const exact_case_t *c, double *stored)
+{
+    double result;
+    int e = 0;
+    double ip = 0.0;
+
+    *stored = 0.0;
+    if (strcmp(c->name, "frexp") == 0) {
+        result = frexp(c->x, &e);
+        *stored = (double) e;
+    } else if (strcmp(c->name, "ilogb") == 0) {
+        result = (double) ilogb(c->x);
+    } else if (strcmp(c->name, "ldexp") == 0) {
+        result = ldexp(c->x, (int) c->n);
+    } else if (strcmp(c->name, "logb") == 0) {
+        result = logb(c->x);
+    } else if (strcmp(c->name, "modf") == 0) {
+        result = modf(c->x, &ip);
+        *stored = ip;
+    } else {
+        result = scalbn(c->x, (int) c->n);
+    }
+    return result;
+}
+
+/* The same for the float function of c, its results as doubles. */
+static double call_exact_float(const exact_case_t *c, double *stored)
+{
+    const float x = (float) c->x;
+    double result;
+    int e = 0;
+    float ip = 0.0F;
+
+    *stored = 0.0;
+    if (strcmp(c->name, "frexp") == 0) {
+        result = (double) frexpf(x, &e);
+        *stored = (double) e;
+    } else if (strcmp(c->name, "ilogb") == 0) {
+        result = (double) ilogbf(x);
+    } else if (strcmp(c->name, "ldexp") == 0) {
+        result = (double) ldexpf(x, (int) c->n);
+    } else if (strcmp(c->name, "logb") == 0) {
+        result = (double) logbf(x);
+    } else if (strcmp(c->name, "modf") == 0) {
+        result = (double) modff(x, &ip);
+        *stored = (double) ip;
+    } else {
+        result = (double) scalbnf(x, (int) c->n);
+    }
+    return result;
+}
+
+/* Checks the cases of exact_double[] (in_float FALSE) or exact_float[]. */
+static void check_exact(const exact_case_t *cases, size_t count,
+                        pok_bool_t in_float)
+{
+    char id[NAME_SIZE];
+    char what[NAME_SIZE];
+    size_t i;
+    size_t k;
+
+    for (i = 0U; i < count; i++) {
+        const exact_case_t *c = &cases[i];
+        const char *suffix = (in_float == TRUE) ? "F" : "";
+        double stored;
+        double got;
+        int32_t raised;
+        char upper[NAME_SIZE];
+
+        for (k = 0U; (c->name[k] != '\0') &&
+             (k < ((size_t) NAME_SIZE - 1U)); k++) {
+            upper[k] = (char) toupper((unsigned char) c->name[k]);
+        }
+        upper[k] = '\0';
+        (void) snprintf(id, sizeof(id), "%s%s_%s%s", upper, suffix, upper,
+                        suffix);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = (in_float == TRUE) ? call_exact_float(c, &stored) :
+            call_exact(c, &stored);
+        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s%s(%g, %d)", c->name,
+                        (in_float == TRUE) ? "f" : "", c->x, (int) c->n);
+        check_hlr(id, c->hlr, what,
+                  (same_double(got, c->result) &&
+                   same_double(stored, c->stored) &&
+                   (raised == c->raised)) ? TRUE : FALSE);
+    }
+}
+
+/*
+ * The functions with an exact result (frexp(), ilogb(), ldexp(), logb(),
+ * modf(), scalbn() and their float versions): the result, the value
+ * stored and the exceptions of the cases of their HLRs.
+ */
+static void test_exact(void)
+{
+    /* The cases in double. */
+    static const exact_case_t exact_double[] = {
+        { "frexp", 1, 12.0, 0, 0.75, 4.0, 0 },
+        { "frexp", 1, -0x1p-1074, 0, -0.5, -1073.0, 0 },
+        { "frexp", 1, DBL_MAX, 0, 0x1.fffffffffffffp-1, 1024.0, 0 },
+        { "frexp", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "frexp", 3, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "frexp", 4, NAN, 0, NAN, 0.0, 0 },
+        { "ilogb", 1, 12.0, 0, 3.0, 0.0, 0 },
+        { "ilogb", 1, 0x1p-1074, 0, -1074.0, 0.0, 0 },
+        { "ilogb", 1, -0x1.8p-1030, 0, -1030.0, 0.0, 0 },
+        { "ilogb", 2, 0.0, 0, (double) FP_ILOGB0, 0.0, FE_INVALID },
+        { "ilogb", 2, -0.0, 0, (double) FP_ILOGB0, 0.0, FE_INVALID },
+        { "ilogb", 3, INFINITY, 0, (double) INT_MAX, 0.0, FE_INVALID },
+        { "ilogb", 3, -INFINITY, 0, (double) INT_MAX, 0.0, FE_INVALID },
+        { "ilogb", 4, NAN, 0, (double) FP_ILOGBNAN, 0.0, FE_INVALID },
+        { "logb", 1, 12.0, 0, 3.0, 0.0, 0 },
+        { "logb", 1, 0x1p-1074, 0, -1074.0, 0.0, 0 },
+        { "logb", 1, -0x1.8p-1030, 0, -1030.0, 0.0, 0 },
+        { "logb", 2, -0.0, 0, -INFINITY, 0.0, FE_DIVBYZERO },
+        { "logb", 2, 0.0, 0, -INFINITY, 0.0, FE_DIVBYZERO },
+        { "logb", 3, -INFINITY, 0, INFINITY, 0.0, 0 },
+        { "logb", 4, NAN, 0, NAN, 0.0, 0 },
+        { "ldexp", 1, 0.75, 4, 12.0, 0.0, 0 },
+        { "ldexp", 1, 1.0, -1074, 0x1p-1074, 0.0, 0 },
+        { "ldexp", 1, 1.5, -1074, 0x1p-1073, 0.0, 0 },
+        { "ldexp", 1, 1.0, -2000, 0.0, 0.0, 0 },
+        { "ldexp", 1, -1.0, INT32_MIN, -0.0, 0.0, 0 },
+        { "ldexp", 1, 0x1p-1074, 2000, 0x1p926, 0.0, 0 },
+        { "ldexp", 1, 1.0, 1023, 0x1p1023, 0.0, 0 },
+        { "ldexp", 2, -0.0, 5, -0.0, 0.0, 0 },
+        { "ldexp", 3, -INFINITY, -5, -INFINITY, 0.0, 0 },
+        { "ldexp", 4, NAN, 1, NAN, 0.0, 0 },
+        { "ldexp", 5, 1.0, 2000, INFINITY, 0.0, FE_OVERFLOW },
+        { "ldexp", 5, -1.0, INT32_MAX, -INFINITY, 0.0, FE_OVERFLOW },
+        { "ldexp", 5, 0x1p-1074, 60000, INFINITY, 0.0, FE_OVERFLOW },
+        { "scalbn", 1, 0.75, 4, 12.0, 0.0, 0 },
+        { "scalbn", 1, 1.0, -1074, 0x1p-1074, 0.0, 0 },
+        { "scalbn", 1, 1.5, -1074, 0x1p-1073, 0.0, 0 },
+        { "scalbn", 1, 1.0, -2000, 0.0, 0.0, 0 },
+        { "scalbn", 1, -1.0, INT32_MIN, -0.0, 0.0, 0 },
+        { "scalbn", 1, 0x1p-1074, 2000, 0x1p926, 0.0, 0 },
+        { "scalbn", 1, 1.0, 1023, 0x1p1023, 0.0, 0 },
+        { "scalbn", 2, -0.0, 5, -0.0, 0.0, 0 },
+        { "scalbn", 3, -INFINITY, -5, -INFINITY, 0.0, 0 },
+        { "scalbn", 4, NAN, 1, NAN, 0.0, 0 },
+        { "scalbn", 5, 1.0, 2000, INFINITY, 0.0, FE_OVERFLOW },
+        { "scalbn", 5, -1.0, INT32_MAX, -INFINITY, 0.0, FE_OVERFLOW },
+        { "scalbn", 5, 0x1p-1074, 60000, INFINITY, 0.0, FE_OVERFLOW },
+        { "modf", 1, -3.5, 0, -0.5, -3.0, 0 },
+        { "modf", 1, 0.25, 0, 0.25, 0.0, 0 },
+        { "modf", 1, -0.25, 0, -0.25, -0.0, 0 },
+        { "modf", 1, -12.0, 0, -0.0, -12.0, 0 },
+        { "modf", 1, 1099511627776.5, 0, 0.5, 1099511627776.0, 0 },
+        { "modf", 1, 1099511627776.0, 0, 0.0, 1099511627776.0, 0 },
+        { "modf", 1, -4503599627370495.5, 0, -0.5, -4503599627370495.0,
+          0 },
+        { "modf", 1, 1e300, 0, 0.0, 1e300, 0 },
+        { "modf", 2, -INFINITY, 0, -0.0, -INFINITY, 0 },
+        { "modf", 2, INFINITY, 0, 0.0, INFINITY, 0 },
+        { "modf", 3, NAN, 0, NAN, NAN, 0 }
+    };
+
+    /* The cases in float (each value is a float). */
+    static const exact_case_t exact_float[] = {
+        { "frexp", 1, 12.0, 0, 0.75, 4.0, 0 },
+        { "frexp", 1, -0x1p-149, 0, -0.5, -148.0, 0 },
+        { "frexp", 1, FLT_MAX, 0, 0x1.fffffep-1, 128.0, 0 },
+        { "frexp", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "frexp", 3, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "frexp", 4, NAN, 0, NAN, 0.0, 0 },
+        { "ilogb", 1, 12.0, 0, 3.0, 0.0, 0 },
+        { "ilogb", 1, 0x1p-149, 0, -149.0, 0.0, 0 },
+        { "ilogb", 1, -0x1.8p-140, 0, -140.0, 0.0, 0 },
+        { "ilogb", 2, 0.0, 0, (double) FP_ILOGB0, 0.0, FE_INVALID },
+        { "ilogb", 2, -0.0, 0, (double) FP_ILOGB0, 0.0, FE_INVALID },
+        { "ilogb", 3, INFINITY, 0, (double) INT_MAX, 0.0, FE_INVALID },
+        { "ilogb", 3, -INFINITY, 0, (double) INT_MAX, 0.0, FE_INVALID },
+        { "ilogb", 4, NAN, 0, (double) FP_ILOGBNAN, 0.0, FE_INVALID },
+        { "logb", 1, 12.0, 0, 3.0, 0.0, 0 },
+        { "logb", 1, 0x1p-149, 0, -149.0, 0.0, 0 },
+        { "logb", 1, -0x1.8p-140, 0, -140.0, 0.0, 0 },
+        { "logb", 2, -0.0, 0, -INFINITY, 0.0, FE_DIVBYZERO },
+        { "logb", 2, 0.0, 0, -INFINITY, 0.0, FE_DIVBYZERO },
+        { "logb", 3, -INFINITY, 0, INFINITY, 0.0, 0 },
+        { "logb", 4, NAN, 0, NAN, 0.0, 0 },
+        { "ldexp", 1, 0.75, 4, 12.0, 0.0, 0 },
+        { "ldexp", 1, 1.0, -149, 0x1p-149, 0.0, 0 },
+        { "ldexp", 1, 1.5, -149, 0x1p-148, 0.0, 0 },
+        { "ldexp", 1, 1.0, -300, 0.0, 0.0, 0 },
+        { "ldexp", 1, -1.0, INT32_MIN, -0.0, 0.0, 0 },
+        { "ldexp", 1, 0x1p-149, 200, 0x1p51, 0.0, 0 },
+        { "ldexp", 1, 1.0, 127, 0x1p127, 0.0, 0 },
+        { "ldexp", 2, -0.0, 5, -0.0, 0.0, 0 },
+        { "ldexp", 3, -INFINITY, -5, -INFINITY, 0.0, 0 },
+        { "ldexp", 4, NAN, 1, NAN, 0.0, 0 },
+        { "ldexp", 5, 1.0, 300, INFINITY, 0.0, FE_OVERFLOW },
+        { "ldexp", 5, -1.0, INT32_MAX, -INFINITY, 0.0, FE_OVERFLOW },
+        { "ldexp", 5, 0x1p-149, 60000, INFINITY, 0.0, FE_OVERFLOW },
+        { "scalbn", 1, 0.75, 4, 12.0, 0.0, 0 },
+        { "scalbn", 1, 1.0, -149, 0x1p-149, 0.0, 0 },
+        { "scalbn", 1, 1.5, -149, 0x1p-148, 0.0, 0 },
+        { "scalbn", 1, 1.0, -300, 0.0, 0.0, 0 },
+        { "scalbn", 1, -1.0, INT32_MIN, -0.0, 0.0, 0 },
+        { "scalbn", 1, 0x1p-149, 200, 0x1p51, 0.0, 0 },
+        { "scalbn", 1, 1.0, 127, 0x1p127, 0.0, 0 },
+        { "scalbn", 2, -0.0, 5, -0.0, 0.0, 0 },
+        { "scalbn", 3, -INFINITY, -5, -INFINITY, 0.0, 0 },
+        { "scalbn", 4, NAN, 1, NAN, 0.0, 0 },
+        { "scalbn", 5, 1.0, 300, INFINITY, 0.0, FE_OVERFLOW },
+        { "scalbn", 5, -1.0, INT32_MAX, -INFINITY, 0.0, FE_OVERFLOW },
+        { "scalbn", 5, 0x1p-149, 60000, INFINITY, 0.0, FE_OVERFLOW },
+        { "modf", 1, -3.5, 0, -0.5, -3.0, 0 },
+        { "modf", 1, 0.25, 0, 0.25, 0.0, 0 },
+        { "modf", 1, -0.25, 0, -0.25, -0.0, 0 },
+        { "modf", 1, -12.0, 0, -0.0, -12.0, 0 },
+        { "modf", 1, 1048576.5, 0, 0.5, 1048576.0, 0 },
+        { "modf", 1, 0x1p100, 0, 0.0, 0x1p100, 0 },
+        { "modf", 2, -INFINITY, 0, -0.0, -INFINITY, 0 },
+        { "modf", 2, INFINITY, 0, 0.0, INFINITY, 0 },
+        { "modf", 3, NAN, 0, NAN, NAN, 0 }
+    };
+
+    check_exact(exact_double, sizeof(exact_double) / sizeof(exact_double[0]),
+                FALSE);
+    check_exact(exact_float, sizeof(exact_float) / sizeof(exact_float[0]),
+                TRUE);
 }
 
 /* Checks that the environment of a process starts as the default one. */
@@ -1233,6 +1549,7 @@ void main(void)
     test_fenv_quiet();
     test_accuracy();
     test_specials();
+    test_exact();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

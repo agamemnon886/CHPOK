@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-17: logbf() of a subnormal x is its
+ * exponent as if it were normalised, as in FreeBSD's lib/msun/src/s_logbf.c
+ * (main, 2813ca7d2514) (it was -126); high and low level requirements of
+ * logbf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -54,6 +58,9 @@
 #include <math.h>
 #include "math_private.h"
 
+static const float
+two25 = 3.355443200e+07;		/* 0x4c000000 */
+
 /**
  * @funcname logbf
  *
@@ -66,10 +73,13 @@
  * @row{x, float, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The exponent of @p x, as a float.
  *
  * @globals
- * None.
+ * @table
+ * @row{two25, const float, 2 raised to the power 25, which makes a subnormal x
+ *   normal}
+ * @endtable
  *
  * @locals
  * @table
@@ -77,20 +87,63 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_LOGBF_LOGBF_01}: If @p x is finite and not zero,
+ *   @p logbf() shall return the exponent of @p x, the largest integer not
+ *   greater than the base-2 logarithm of the magnitude of @p x, a subnormal
+ *   @p x taken as if it were normalised.
+ *   @traced_from{SRQ_LIBM_EXP_011}
+ *   @traces_to{LLRQ_LIBM_LOGBF_LOGBF_03, LLRQ_LIBM_LOGBF_LOGBF_04}
+ * - @hlrid{HLRQ_LIBM_LOGBF_LOGBF_02}: If @p x is +0 or -0, @p logbf() shall
+ *   return @p{-HUGE_VALF} and raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_EXP_011}
+ *   @traces_to{LLRQ_LIBM_LOGBF_LOGBF_01}
+ * - @hlrid{HLRQ_LIBM_LOGBF_LOGBF_03}: If @p x is an infinity, @p logbf() shall
+ *   return +infinity.
+ *   @traced_from{SRQ_LIBM_EXP_011}
+ *   @traces_to{LLRQ_LIBM_LOGBF_LOGBF_02}
+ * - @hlrid{HLRQ_LIBM_LOGBF_LOGBF_04}: If @p x is a NaN, @p logbf() shall return
+ *   a NaN.
+ *   @traced_from{SRQ_LIBM_EXP_011}
+ *   @traces_to{LLRQ_LIBM_LOGBF_LOGBF_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_LOGBF_LOGBF_01}: If @p ix, the bits of @p x without its
+ *   sign bit, is 0 (@p x is +0 or -0), @p logbf() shall call @p fabsf() once
+ *   with @p x and return @p{(float)-1.0} divided by the result.
+ *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_02}
+ * - @llrid{LLRQ_LIBM_LOGBF_LOGBF_02}: If @p ix, the bits of @p x without its
+ *   sign bit, is at least @p{0x7f800000} (@p x is an infinity or a NaN),
+ *   @p logbf() shall return @p{x*x}.
+ *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_03, HLRQ_LIBM_LOGBF_LOGBF_04}
+ * - @llrid{LLRQ_LIBM_LOGBF_LOGBF_03}: If @p ix, the bits of @p x without its
+ *   sign bit, is not 0 and less than @p{0x00800000} (@p x is subnormal),
+ *   @p logbf() shall return @p{(ix>>23)-127-25} converted to a float, with
+ *   @p ix the bits of @p{x*two25} without its sign bit.
+ *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_01}
+ * - @llrid{LLRQ_LIBM_LOGBF_LOGBF_04}: If @p ix, the bits of @p x without its
+ *   sign bit, is at least @p{0x00800000} and less than @p{0x7f800000},
+ *   @p logbf() shall return @p{(ix>>23)-127} converted to a float.
+ *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_01}, @llrref{LLRQ_LIBM_LOGBF_LOGBF_02},
+ *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_03}, @llrref{LLRQ_LIBM_LOGBF_LOGBF_04}
  * 2. Keep only the bits @p{0x7fffffff} of @p ix.
- * 3. If @p ix is equal to @p 0:
+ *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_01}, @llrref{LLRQ_LIBM_LOGBF_LOGBF_02},
+ *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_03}, @llrref{LLRQ_LIBM_LOGBF_LOGBF_04}
+ * 3. If @p ix is equal to @p 0: @llrref{LLRQ_LIBM_LOGBF_LOGBF_01}
  *    1. Return @p{(float)-1.0/fabsf(x)}.
  * 4. If @p ix is greater than or equal to @p{0x7f800000}:
+ *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_02}
  *    1. Return @p{x*x}.
- * 5. If @p{(ix>>=23)} is equal to @p 0:
- *    1. Return @p{-126.0}.
- * 6. Otherwise:
- *    1. Return @p{(float) (ix-127)}.
+ * 5. If @p ix is less than @p{0x00800000}: @llrref{LLRQ_LIBM_LOGBF_LOGBF_03}
+ *    1. Multiply @p x by @p two25.
+ *    2. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ *    3. Keep only the bits @p{0x7fffffff} of @p ix.
+ *    4. Return @p{(float) ((ix>>23)-127-25)}.
+ * 6. Otherwise: @llrref{LLRQ_LIBM_LOGBF_LOGBF_04}
+ *    1. Return @p{(float) ((ix>>23)-127)}.
  *
  * @calls
  * - fabsf()
@@ -103,8 +156,11 @@ logbf(float x)
 	ix &= 0x7fffffff;			/* high |x| */
 	if(ix==0) return (float)-1.0/fabsf(x);
 	if(ix>=0x7f800000) return x*x;
-	if((ix>>=23)==0) 			/* IEEE 754 logb */
-		return -126.0;
-	else
-		return (float) (ix-127);
+	if(ix<0x00800000) {
+		x *= two25;		 /* convert subnormal x to normal */
+		GET_FLOAT_WORD(ix,x);
+		ix &= 0x7fffffff;
+		return (float) ((ix>>23)-127-25);
+	} else
+		return (float) ((ix>>23)-127);
 }
