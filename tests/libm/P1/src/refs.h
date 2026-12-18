@@ -29,7 +29,8 @@
  * pow() and sqrt(); the two arguments of a function of two are y and x.
  *
  * Modified by Kirill Brazhnikov, 2026-12-18: the references of erf(),
- * erfc() and lgamma(), and of lgamma() at negative arguments.
+ * erfc() and lgamma(), and of lgamma() at negative arguments, and those of
+ * the Bessel functions with the bounds of their HLRs.
  */
 
 /*
@@ -45,6 +46,8 @@
 
 /* The number of arguments of each function. */
 #define REF_COUNT 40
+/* The number of arguments of the Bessel functions in ref_bessel[]. */
+#define REF_BESSEL_COUNT 320
 /* The number of constants of ref_constants[]. */
 #define REF_CONSTANTS 4
 /* The places of pi, pi/2, pi/4 and 3*pi/4 in ref_constants[]. */
@@ -75,6 +78,25 @@ typedef struct {
     uint32_t x;
     uint64_t exact;
 } ref_float_t;
+
+/*
+ * An argument of a Bessel function: the function (its place in the table
+ * of the test: j0, j1, jn, y0, y1, yn), the order n (that of the name for
+ * the first four), the HLR that it checks and its bound in ulp, the
+ * argument x, the quantity whose ulp is the unit of the bound (the
+ * magnitude of the exact value, or the larger of it and sqrt(2/(pi*|x|))),
+ * and the exact result as hi plus lo, as in ref_double_t.
+ */
+typedef struct {
+    int32_t fn;
+    int32_t n;
+    int32_t hlr;
+    int32_t bound;
+    uint64_t x;
+    uint64_t scale;
+    uint64_t hi;
+    uint64_t lo;
+} ref_bessel_t;
 
 /* A constant rounded to a double (d) and to a float (f). */
 typedef struct {
@@ -140,6 +162,8 @@ extern const ref_float_t ref_lgammaf[REF_COUNT];
  * (x): the bound of the error of its HLR for a negative argument.
  */
 extern const ref_double_t ref_lgamma_neg[REF_COUNT];
+/* The arguments of the Bessel functions, grouped by function and HLR. */
+extern const ref_bessel_t ref_bessel[REF_BESSEL_COUNT];
 extern const ref_constant_t ref_constants[REF_CONSTANTS];
 
 #endif

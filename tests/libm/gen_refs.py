@@ -28,7 +28,9 @@
 # log(), log10(), log1p() and log2(), and of cbrt(), hypot(), pow() and
 # sqrt().
 # Modified by Kirill Brazhnikov, 2026-12-18: references of erf(), erfc()
-# and lgamma(), and of lgamma() at negative arguments (ref_lgamma_neg).
+# and lgamma(), and of lgamma() at negative arguments (ref_lgamma_neg),
+# and of the Bessel functions j0(), j1(), jn(), y0(), y1() and yn()
+# (ref_bessel), with the bounds of their HLRs.
 #
 # Writes tests/libm/P1/src/refs.c, the reference values of the libm test:
 # for each function of REFS, in double and in float, REF_COUNT arguments
@@ -39,7 +41,12 @@
 # exact result and the largest of 1, the magnitude of that result and the
 # magnitude of lgamma() of the opposite argument, rounded to a double (the
 # bound of its HLR for a negative argument), and the constants pi, pi/2,
-# pi/4 and 3*pi/4 rounded to a double and to a float. Each value is
+# pi/4 and 3*pi/4 rounded to a double and to a float. Then
+# REF_BESSEL_COUNT arguments of the Bessel functions, grouped by function
+# and HLR: the order, the argument, the HLR whose bound applies, the bound
+# in ulp, the quantity whose ulp is the unit of the bound (the magnitude
+# of the exact value, or the larger of it and sqrt(2/(pi*|x|)), the
+# amplitude of the oscillation) and the exact result. Each value is
 # written as its bits, so that no conversion of the C compiler takes part.
 # Run it in the build image, which has mpmath (misc/docker/Dockerfile),
 # when the references change:
@@ -322,6 +329,17 @@ def main():
     lines.append("")
     consts = [("PI", mpmath.pi), ("PI_2", mpmath.pi / 2),
               ("PI_4", mpmath.pi / 4), ("PI3_4", 3 * mpmath.pi / 4)]
+    bessel = bessel_refs(rng)
+    lines.append("const ref_bessel_t ref_bessel[REF_BESSEL_COUNT] = {")
+    for f, n, x, hlr, bound, scale, hi, lo in bessel:
+        lines.append("    { %d, %d, %d, %d, 0x%016xU, 0x%016xU,"
+                     % (f, n, hlr, bound, dbits(x), dbits(scale)))
+        lines.append("      0x%016xU, 0x%016xU }," % (dbits(hi), dbits(lo)))
+    lines.append("};")
+    lines.append("")
+    assert len(bessel) == sum(BESSEL_PER[b] * (len(BESSEL_ORDERS)
+                                                if b[1] == "n" else 1)
+                              for b in BESSEL)
     lines.append("const ref_constant_t ref_constants[REF_CONSTANTS] = {")
     for name, v in consts:
         d = float(frac(v))
@@ -334,6 +352,110 @@ def main():
     with open(OUT, "w") as out:
         out.write(HEAD % (mpmath.__version__, SEED))
         out.write("\n".join(lines) + "\n")
+
+
+# The Bessel functions in the order of BESSEL_FN in main.c, and the
+# orders drawn for jn() and yn().
+BESSEL = ["j0", "j1", "jn", "y0", "y1", "yn"]
+BESSEL_ORDERS = [-1, 0, 1, 2, -3, 5, 10, -7, 50, 1000]
+# The arguments of each Bessel function and of each order of jn() and yn().
+BESSEL_PER = {"j0": 40, "j1": 40, "y0": 40, "y1": 40, "jn": 8, "yn": 8}
+# The bound of the HLRs of j0(), j1(), y0(), y1() below 0.5 (HLR 01), and
+# the bound from 0.5 up (HLR 02), in ulp.
+BESSEL_SMALL = {"j0": 1, "j1": 1, "y0": 4, "y1": 3, "jn": 1, "yn": 4}
+BESSEL_AMP = 5
+# The magnitude of x below which the bound is relative to the value.
+BESSEL_CUT = 0.5
+# The largest magnitude of a result of yn() under HLR 03.
+HALF_MAX = fractions.Fraction(RANGE["d"][1]) / 2
+
+
+# The bits added to PREC for each bit of the exponent of the argument of a
+# Bessel function (a large argument is reduced modulo pi, which takes as
+# many more bits as its exponent, and the margin doubles them), and the
+# extra bits of a second evaluation, which must agree with the first to
+# PREC less BESSEL_SLACK bits.
+BESSEL_PER_BIT = 2
+BESSEL_EXTRA = 128
+BESSEL_SLACK = 8
+
+
+def bessel_exact(name, n, x):
+    """The exact value of a Bessel function: evaluated at two precisions
+    that grow with the magnitude of x, which are doubled until the two
+    agree."""
+    v = mpmath.mpf(x)
+    fn = mpmath.besselj if name[0] == "j" else mpmath.bessely
+    p = PREC + BESSEL_PER_BIT * max(0, int(mpmath.log(abs(v) + 1, 2)))
+    while True:
+        with mpmath.workprec(p):
+            a = fn(n, v)
+        with mpmath.workprec(p + BESSEL_EXTRA):
+            b = fn(n, v)
+        if abs(a - b) <= abs(b) * mpmath.mpf(2) ** (BESSEL_SLACK - PREC):
+            return b
+        p *= 2
+
+
+def bessel_x(rng, name, n, k):
+    """An argument of the Bessel function name of order n: below the cut
+    (|n|, or 0.5 for an order of -1, 0 or 1) if k is even, above if not."""
+    cut = BESSEL_CUT if abs(n) <= 1 else float(abs(n))
+    if k % 2 == 0:
+        if rng.random() < 0.5:
+            x = rng.uniform(0.0, cut)
+        else:
+            x = logu(rng, -60, mpmath.log(cut, 2))
+    elif rng.random() < 0.4:
+        x = cut + rng.uniform(0.0, 40.0 + 3.0 * cut)
+    elif rng.random() < 0.5:
+        # Next to a zero of the function, where its relative error grows:
+        # the zero that Newton's method finds from a point above the cut.
+        z = float(mpmath.findroot(lambda t: bessel_exact(name, n, t),
+                                  mpmath.mpf(cut + rng.uniform(1.0, 30.0)),
+                                  verify=False))
+        x = max(z, cut) * (1.0 + rng.uniform(-1e-15, 1e-15))
+    else:
+        x = logu(rng, mpmath.log(cut, 2), 60)
+    if name[0] == "j" and rng.random() < 0.5:
+        x = -x
+    # A double: the exact value is that of the argument written in refs.c.
+    return float(x)
+
+
+def bessel_refs(rng):
+    """The references of the Bessel functions: (function, n, x, hlr, bound,
+    scale, hi, lo), grouped by function and HLR."""
+    out = []
+    for f, name in enumerate(BESSEL):
+        orders = BESSEL_ORDERS if name[1] == "n" else [int(name[1])]
+        rows = []
+        for n in orders:
+            k = 0
+            while k < BESSEL_PER[name]:
+                x = bessel_x(rng, name, n, k)
+                if x == 0.0 or (name[0] == "y" and x < 0.0):
+                    continue
+                v = bessel_exact(name, n, x)
+                fv = frac(v)
+                if abs(fv) > (HALF_MAX if name == "yn" and abs(n) > 1
+                              else RANGE["d"][1]):
+                    continue
+                small = abs(x) < (BESSEL_CUT if abs(n) <= 1 else abs(n))
+                if abs(n) <= 1:
+                    hlr = 1 if small else 2
+                    bound = BESSEL_SMALL[name] if small else BESSEL_AMP
+                else:
+                    hlr = 3 if small else 4
+                    bound = abs(n) + BESSEL_AMP
+                amp = mpmath.sqrt(2 / (mpmath.pi * abs(mpmath.mpf(x))))
+                scale = abs(v) if small else max(abs(v), amp)
+                hi = float(fv)
+                rows.append((f, n, x, hlr, bound, float(frac(scale)), hi,
+                             float(fv - fractions.Fraction(hi))))
+                k += 1
+        out += sorted(rows, key=lambda r: r[3])
+    return out
 
 
 def negative_lgamma(rng):

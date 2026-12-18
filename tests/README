@@ -159,6 +159,14 @@ libm    One partition. P1 checks libpok's mathematical library: the
         exceptions of their special values (nextafter(): overflow and
         underflow), rint() in the four rounding directions, and the
         rounding functions at a signaling NaN (the invalid exception).
+        The Bessel functions j0(), j1(), jn(), y0(), y1() and yn() are
+        checked at 320 arguments of refs.c (orders -1 to 1000 for jn()
+        and yn(), next to zeros too) against the bounds of their HLRs:
+        below 0.5 (below |n| for an order of magnitude 2 or more) within
+        1 to 4 ulp (|n| + 5) of the value, above within 5 ulp (|n| + 5)
+        of the larger of the value and sqrt(2/(pi*|x|)); and at their
+        special values, poles, domain errors and overflows (INT_MIN as
+        the order too), and a result of yn() near the largest double.
         tests/libm/gen_refs.py writes refs.c with mpmath, which the build
         image has; run it as its comment says when the references change.
         The checks named after an HLR (HLRQ_LIBM_...) or an SRQ verify it.

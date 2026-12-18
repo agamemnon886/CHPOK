@@ -30,6 +30,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-16: __kernel_rem_pio2() has its own
  * table of the bits of 2/pi, so two_over_pi[] is removed and the call has one
  * argument less; high and low level requirements of __ieee754_rem_pio2().
+ * Modified by Kirill Brazhnikov, 2026-12-18: e0 is shifted as an unsigned
+ * number when the high word of z is set (e0 is negative for an x below 2 raised
+ * to the power 23, and shifting a negative int is undefined).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -345,7 +348,8 @@ pio2_3t =  8.47842766036889956997e-32; /* 0x397B839A, 0x252049C1 */
  * 10. Set @p e0 to @p{(ix>>20)-1046}.
  *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 11. Use the macro @p SET_HIGH_WORD() with the arguments @p z and @p{ix -
- *     ((int32_t)(e0<<20))}. @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
+ *     ((int32_t)((uint32_t)e0<<20))}.
+ *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
  * 12. Set @p i to @p 0; then while @p i is less than @p 2, repeat (after each
  *     pass: increment @p i):
  *     @llrref{LLRQ_LIBM_E_REM_PIO2___IEEE754_REM_PIO2_09}
@@ -454,7 +458,7 @@ __ieee754_rem_pio2(double x, double *y)
 	GET_LOW_WORD(low,x);
 	SET_LOW_WORD(z,low);
 	e0 	= (ix>>20)-1046;	/* e0 = ilogb(z)-23; */
-	SET_HIGH_WORD(z, ix - ((int32_t)(e0<<20)));
+	SET_HIGH_WORD(z, ix - ((int32_t)((uint32_t)e0<<20)));
 	for(i=0;i<2;i++) {
 		tx[i] = (double)((int32_t)(z));
 		z     = (z-tx[i])*two24;

@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: the descriptions name the XSI
+ * option; high and low level requirements of jn() and yn().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -78,8 +80,8 @@
  * @funcname jn
  *
  * @description
- * Computes the Bessel function of the first kind of order n of x (C standard):
- * the wrapper of @p{__ieee754_jn()}.
+ * Computes the Bessel function of the first kind of order n of x (POSIX, XSI
+ * option): the wrapper of @p{__ieee754_jn()}.
  *
  * @params
  * @table
@@ -87,7 +89,7 @@
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The Bessel function of the first kind of order n of x.
  *
  * @globals
  * None.
@@ -96,15 +98,79 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_JN_JN_01}: If @p n is -1, 0 or 1 and the magnitude of @p x
+ *   is less than 0.5, @p jn() shall return the Bessel function of the first
+ *   kind of order @p n of @p x within 1 ulp of the exact value when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_02}: If @p n is -1, 0 or 1 and @p x is finite with a
+ *   magnitude of at least 0.5, @p jn() shall return the Bessel function of the
+ *   first kind of order @p n of @p x with an error not greater than 5 ulp of
+ *   the larger of the magnitude of the exact value and @p{sqrt(2/(pi*|x|))},
+ *   the amplitude of its oscillation, when the rounding direction is to
+ *   nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_03}: If the magnitude of @p n is at least 2 and the
+ *   magnitude of @p x is less than that of @p n, @p jn() shall return the
+ *   Bessel function of the first kind of order @p n of @p x within @p{|n| + 5}
+ *   ulp of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_04}: If the magnitude of @p n is at least 2 and @p x
+ *   is finite with a magnitude of at least that of @p n, @p jn() shall return
+ *   the Bessel function of the first kind of order @p n of @p x with an error
+ *   not greater than @p{|n| + 5} ulp of the larger of the magnitude of the
+ *   exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation,
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_05}: If @p x is +0 or -0 and @p n is 0, @p jn()
+ *   shall return 1.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_06}: If @p x is +0 or -0 and @p n is even and not 0,
+ *   @p jn() shall return +0.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_07}: If @p x is +0 or -0 and @p n is odd and
+ *   positive, @p jn() shall return @p x.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_08}: If @p x is +0 or -0 and @p n is odd and
+ *   negative, @p jn() shall return @p{-x}.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_09}: If @p x is +infinity, @p jn() shall return +0.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_10}: If @p x is -infinity and @p n is odd and
+ *   positive, @p jn() shall return -0.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_11}: If @p x is -infinity and @p n is even or
+ *   negative, @p jn() shall return +0.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
+ * - @hlrid{HLRQ_LIBM_JN_JN_12}: If @p x is a NaN, @p jn() shall return a NaN.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_JN_JN_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_JN_JN_01}: @p jn() shall call @p{__ieee754_jn()} once with
+ *   @p n and @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_JN_JN_01, HLRQ_LIBM_JN_JN_02, HLRQ_LIBM_JN_JN_03,
+ *     HLRQ_LIBM_JN_JN_04, HLRQ_LIBM_JN_JN_05, HLRQ_LIBM_JN_JN_06,
+ *     HLRQ_LIBM_JN_JN_07, HLRQ_LIBM_JN_JN_08, HLRQ_LIBM_JN_JN_09,
+ *     HLRQ_LIBM_JN_JN_10, HLRQ_LIBM_JN_JN_11, HLRQ_LIBM_JN_JN_12}
  *
  * @design
  * 1. Call @p{__ieee754_jn()} with the arguments @p n and @p x, and return its
- *    result.
+ *    result. @llrref{LLRQ_LIBM_JN_JN_01}
  *
  * @calls
- * - @p{__ieee754_jn()}
+ * - `__ieee754_jn()`
  */
 double
 jn(int n, double x)	/* wrapper jn */
@@ -126,8 +192,8 @@ jn(int n, double x)	/* wrapper jn */
  * @funcname yn
  *
  * @description
- * Computes the Bessel function of the second kind of order n of x (C standard):
- * the wrapper of @p{__ieee754_yn()}.
+ * Computes the Bessel function of the second kind of order n of x (POSIX, XSI
+ * option): the wrapper of @p{__ieee754_yn()}.
  *
  * @params
  * @table
@@ -135,7 +201,7 @@ jn(int n, double x)	/* wrapper jn */
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The Bessel function of the second kind of order n of x.
  *
  * @globals
  * None.
@@ -144,15 +210,90 @@ jn(int n, double x)	/* wrapper jn */
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_JN_YN_01}: If @p n is -1, 0 or 1, @p x is positive and
+ *   less than 0.5, and the magnitude of the Bessel function of the second kind
+ *   of order @p n of @p x is not greater than the largest finite double,
+ *   @p yn() shall return that function within 4 ulp of the exact value when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_02}: If @p n is -1, 0 or 1 and @p x is finite and at
+ *   least 0.5, @p yn() shall return the Bessel function of the second kind of
+ *   order @p n of @p x with an error not greater than 5 ulp of the larger of
+ *   the magnitude of the exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of
+ *   its oscillation, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_03}: If the magnitude of @p n is at least 2, @p x is
+ *   positive and less than the magnitude of @p n, and the magnitude of the
+ *   Bessel function of the second kind of order @p n of @p x is not greater
+ *   than half the largest finite double, @p yn() shall return that function
+ *   within @p{|n| + 5} ulp of the exact value when the rounding direction is to
+ *   nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_04}: If the magnitude of @p n is at least 2 and @p x
+ *   is finite and at least the magnitude of @p n, @p yn() shall return the
+ *   Bessel function of the second kind of order @p n of @p x with an error not
+ *   greater than @p{|n| + 5} ulp of the larger of the magnitude of the exact
+ *   value and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation, when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_05}: If @p x is +0 or -0 and @p n is not both
+ *   negative and odd, @p yn() shall return @p{-HUGE_VAL} and raise
+ *   @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_06}: If @p x is +0 or -0 and @p n is negative and
+ *   odd, @p yn() shall return @p{HUGE_VAL} and raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_07}: If @p x is less than 0, @p yn() shall return a
+ *   NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_08}: If @p x is +infinity, @p yn() shall return +0.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_09}: If @p x is a NaN, @p yn() shall return a NaN.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_10}: If @p x is positive and the Bessel function of
+ *   the second kind of order @p n of @p x is less than minus the largest finite
+ *   double, @p yn() shall return @p{-HUGE_VAL} and raise @p{FE_OVERFLOW}, when
+ *   the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_11}: If @p x is positive and the Bessel function of
+ *   the second kind of order @p n of @p x is greater than the largest finite
+ *   double, @p yn() shall return @p{HUGE_VAL} and raise @p{FE_OVERFLOW}, when
+ *   the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
+ * - @hlrid{HLRQ_LIBM_JN_YN_12}: If the magnitude of @p n is at least 2, @p x is
+ *   positive and the magnitude of the Bessel function of the second kind of
+ *   order @p n of @p x is greater than half the largest finite double and not
+ *   greater than the largest finite double, @p yn() shall return a value with
+ *   the sign of that function and a magnitude of at least half the largest
+ *   finite double, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_JN_YN_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_JN_YN_01}: @p yn() shall call @p{__ieee754_yn()} once with
+ *   @p n and @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_JN_YN_01, HLRQ_LIBM_JN_YN_02, HLRQ_LIBM_JN_YN_03,
+ *     HLRQ_LIBM_JN_YN_04, HLRQ_LIBM_JN_YN_05, HLRQ_LIBM_JN_YN_06,
+ *     HLRQ_LIBM_JN_YN_07, HLRQ_LIBM_JN_YN_08, HLRQ_LIBM_JN_YN_09,
+ *     HLRQ_LIBM_JN_YN_10, HLRQ_LIBM_JN_YN_11, HLRQ_LIBM_JN_YN_12}
  *
  * @design
  * 1. Call @p{__ieee754_yn()} with the arguments @p n and @p x, and return its
- *    result.
+ *    result. @llrref{LLRQ_LIBM_JN_YN_01}
  *
  * @calls
- * - @p{__ieee754_yn()}
+ * - `__ieee754_yn()`
  */
 double
 yn(int n, double x)	/* wrapper yn */

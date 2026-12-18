@@ -60,7 +60,11 @@
  * copysign() and nextafter() in a table of their own, rint() in the four
  * rounding directions, the zero of remainder() and the overflow of
  * nextafter() in a directed rounding direction, and the rounding
- * functions at a signaling NaN.
+ * functions at a signaling NaN. The Bessel functions j0(), j1(), jn(),
+ * y0(), y1() and yn(): each within the bound of its HLRs at the arguments
+ * of refs.c (relative to the value or to the amplitude of the
+ * oscillation), their special values, poles, domain errors and overflows,
+ * and a result of yn() near the largest finite double.
  */
 
 /*
@@ -73,9 +77,10 @@
  * double infinity), the comparison macros, and the floating-point
  * environment of <fenv.h>, which the processes ENV_A and ENV_B check per
  * process in NORMAL mode (ENV_A prints the DONE line), the
- * trigonometric, hyperbolic, exponential, logarithmic, power, error and
- * gamma functions: their accuracy against the references of refs.c, and
- * their special values and exceptions (and the sign that lgamma() stores),
+ * trigonometric, hyperbolic, exponential, logarithmic, power, error,
+ * gamma and Bessel functions: their accuracy against the references of
+ * refs.c, and their special values and exceptions (and the sign that
+ * lgamma() stores),
  * and the functions with an exact result (fabs(), frexp(), ilogb(),
  * ldexp(), logb(), modf(), scalbn(), ceil(), floor(), rint(), round(),
  * trunc(), fmod(), remainder(), copysign(), nextafter()): their results,
@@ -158,6 +163,24 @@
 #define LGAMMA_HLR_NEGATIVE 9
 /* The error given to an infinite or NaN result: above any bound. */
 #define BAD_ERROR 1.0e9
+/* The places of the Bessel functions in bessel_fn[] (and in refs.c). */
+#define BESSEL_J0 0
+#define BESSEL_J1 1
+#define BESSEL_JN 2
+#define BESSEL_Y0 3
+#define BESSEL_Y1 4
+#define BESSEL_YN 5
+/*
+ * An order and an argument whose yn() is between half the largest finite
+ * double and the largest finite double in magnitude (about -0.97 times
+ * the largest finite double): HLR 12 of yn().
+ */
+#define YN_BAND_ORDER 1000
+#define YN_BAND_X 0x1.758a62aae5e8dp+8
+#define YN_HLR_BAND 12
+/* Arguments whose y1() and yn() of order 2 overflow. */
+#define Y1_OVERFLOW 0x1p-1074
+#define YN_OVERFLOW 1.0e-200
 
 /* What a special case returns: a number, a NaN or a constant of refs.c. */
 #define RESULT_NUMBER 0
@@ -2245,6 +2268,194 @@ static void test_lgamma(void)
     (void) feclearexcept(FE_ALL_EXCEPT);
 }
 
+/* The Bessel functions: of one argument (f) or of an order and one (fn). */
+typedef double (*double_int_fn_t)(int, double);
+
+typedef struct {
+    const char *name;
+    const char *id;
+    double_fn_t f;
+    double_int_fn_t fn;
+} bessel_fn_t;
+
+static const bessel_fn_t bessel_fn[] = {
+    { "j0", "J0_J0", j0, NULL }, { "j1", "J1_J1", j1, NULL },
+    { "jn", "JN_JN", NULL, jn }, { "y0", "J0_Y0", y0, NULL },
+    { "y1", "J1_Y1", y1, NULL }, { "yn", "JN_YN", NULL, yn }
+};
+
+/* Calls the Bessel function fn with the order n and the argument x. */
+static double call_bessel(int32_t fn, int32_t n, double x)
+{
+    const bessel_fn_t *b = &bessel_fn[fn];
+
+    return (b->f != NULL) ? b->f(x) : b->fn((int) n, x);
+}
+
+/*
+ * The accuracy HLRs of the Bessel functions: the error of each result at
+ * the arguments of ref_bessel[], in ulp of its scale, is within the bound
+ * of its HLR. One check per function and HLR, preceded by the worst
+ * argument if it fails.
+ */
+static void test_bessel(void)
+{
+    char what[NAME_SIZE];
+    size_t k = 0U;
+
+    while (k < (size_t) REF_BESSEL_COUNT) {
+        const ref_bessel_t *first = &ref_bessel[k];
+        const bessel_fn_t *b = &bessel_fn[first->fn];
+        double worst = 0.0;     /* The largest error divided by its bound. */
+        size_t at = k;
+        int32_t count = 0;
+
+        while ((k < (size_t) REF_BESSEL_COUNT) &&
+               (ref_bessel[k].fn == first->fn) &&
+               (ref_bessel[k].hlr == first->hlr)) {
+            const ref_bessel_t *r = &ref_bessel[k];
+            const double got = call_bessel(r->fn, r->n, double_of(r->x));
+            double err = magnitude((got - double_of(r->hi)) -
+                                   double_of(r->lo)) /
+                (ulp_double(double_of(r->scale)) * (double) r->bound);
+
+            if ((isnan(got) != 0) || (isinf(got) != 0)) {
+                err = BAD_ERROR;
+            }
+            if (err > worst) {
+                worst = err;
+                at = k;
+            }
+            count++;
+            k++;
+        }
+        if (worst > 1.0) {
+            (void) printf("worst %s(%d, %a): %g times the bound of %d ulp\n",
+                          b->name, (int) ref_bessel[at].n,
+                          double_of(ref_bessel[at].x), worst,
+                          (int) ref_bessel[at].bound);
+        }
+        (void) snprintf(what, sizeof(what), "%s() within its bound at %d "
+                        "arguments", b->name, (int) count);
+        check_hlr(b->id, first->hlr, what, (worst <= 1.0) ? TRUE : FALSE);
+    }
+}
+
+/*
+ * A special case of a Bessel function: the function (its place in
+ * bessel_fn[]), its HLR, the order (that of the name for j0(), j1(), y0()
+ * and y1()), the argument, the result (a number or a NaN) and the
+ * exceptions of CHECKED_EXCEPTIONS that it raises.
+ */
+typedef struct {
+    int32_t fn;
+    int32_t hlr;
+    int32_t n;
+    double x;
+    int32_t result;
+    double value;
+    int32_t raised;
+} bessel_special_t;
+
+/*
+ * The special values, poles, domain errors and overflows of the Bessel
+ * functions, and the result of yn() whose magnitude is between half the
+ * largest finite double and the largest finite double.
+ */
+static void test_bessel_specials(void)
+{
+    static const bessel_special_t cases[] = {
+        { BESSEL_J0, 3, 0, 0.0, RESULT_NUMBER, 1.0, 0 },
+        { BESSEL_J0, 3, 0, -0.0, RESULT_NUMBER, 1.0, 0 },
+        { BESSEL_J0, 4, 0, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_J0, 4, 0, -INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_J0, 5, 0, NAN, RESULT_NAN, 0.0, 0 },
+        { BESSEL_J1, 3, 1, 0.0, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_J1, 3, 1, -0.0, RESULT_NUMBER, -0.0, 0 },
+        { BESSEL_J1, 4, 1, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_J1, 5, 1, -INFINITY, RESULT_NUMBER, -0.0, 0 },
+        { BESSEL_J1, 6, 1, NAN, RESULT_NAN, 0.0, 0 },
+        { BESSEL_Y0, 3, 0, 0.0, RESULT_NUMBER, -HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_Y0, 3, 0, -0.0, RESULT_NUMBER, -HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_Y0, 4, 0, -1.0, RESULT_NAN, 0.0, FE_INVALID },
+        { BESSEL_Y0, 4, 0, -INFINITY, RESULT_NAN, 0.0, FE_INVALID },
+        { BESSEL_Y0, 5, 0, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_Y0, 6, 0, NAN, RESULT_NAN, 0.0, 0 },
+        { BESSEL_Y1, 3, 1, 0.0, RESULT_NUMBER, -HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_Y1, 3, 1, -0.0, RESULT_NUMBER, -HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_Y1, 4, 1, -1.0, RESULT_NAN, 0.0, FE_INVALID },
+        { BESSEL_Y1, 4, 1, -INFINITY, RESULT_NAN, 0.0, FE_INVALID },
+        { BESSEL_Y1, 5, 1, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_Y1, 6, 1, NAN, RESULT_NAN, 0.0, 0 },
+        { BESSEL_Y1, 7, 1, Y1_OVERFLOW, RESULT_NUMBER, -HUGE_VAL,
+          FE_OVERFLOW },
+        { BESSEL_JN, 5, 0, 0.0, RESULT_NUMBER, 1.0, 0 },
+        { BESSEL_JN, 5, 0, -0.0, RESULT_NUMBER, 1.0, 0 },
+        { BESSEL_JN, 6, 2, -0.0, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 6, -4, 0.0, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 6, INT_MIN, 0.0, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 7, 3, -0.0, RESULT_NUMBER, -0.0, 0 },
+        { BESSEL_JN, 7, 1, 0.0, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 8, -3, 0.0, RESULT_NUMBER, -0.0, 0 },
+        { BESSEL_JN, 8, -1, -0.0, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 9, 5, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 9, -5, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 10, 3, -INFINITY, RESULT_NUMBER, -0.0, 0 },
+        { BESSEL_JN, 10, 1, -INFINITY, RESULT_NUMBER, -0.0, 0 },
+        { BESSEL_JN, 11, 2, -INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 11, -3, -INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 11, 0, -INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 11, INT_MIN, -INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_JN, 12, 4, NAN, RESULT_NAN, 0.0, 0 },
+        { BESSEL_YN, 5, 0, 0.0, RESULT_NUMBER, -HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_YN, 5, 2, -0.0, RESULT_NUMBER, -HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_YN, 5, -2, 0.0, RESULT_NUMBER, -HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_YN, 5, INT_MIN, 0.0, RESULT_NUMBER, -HUGE_VAL,
+          FE_DIVBYZERO },
+        { BESSEL_YN, 6, -3, 0.0, RESULT_NUMBER, HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_YN, 6, -1, -0.0, RESULT_NUMBER, HUGE_VAL, FE_DIVBYZERO },
+        { BESSEL_YN, 7, 3, -1.0, RESULT_NAN, 0.0, FE_INVALID },
+        { BESSEL_YN, 7, -1, -INFINITY, RESULT_NAN, 0.0, FE_INVALID },
+        { BESSEL_YN, 8, 2, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_YN, 8, -1, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_YN, 8, INT_MIN, INFINITY, RESULT_NUMBER, 0.0, 0 },
+        { BESSEL_YN, 9, 5, NAN, RESULT_NAN, 0.0, 0 },
+        { BESSEL_YN, 10, 2, YN_OVERFLOW, RESULT_NUMBER, -HUGE_VAL,
+          FE_OVERFLOW },
+        { BESSEL_YN, 10, 1, Y1_OVERFLOW, RESULT_NUMBER, -HUGE_VAL,
+          FE_OVERFLOW },
+        { BESSEL_YN, 11, -3, YN_OVERFLOW, RESULT_NUMBER, HUGE_VAL,
+          FE_OVERFLOW },
+        { BESSEL_YN, 11, -1, Y1_OVERFLOW, RESULT_NUMBER, HUGE_VAL,
+          FE_OVERFLOW }
+    };
+    char what[NAME_SIZE];
+    size_t i;
+    double got;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const bessel_special_t *c = &cases[i];
+        const double want = (c->result == RESULT_NAN) ? NAN : c->value;
+        int32_t raised;
+
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = call_bessel(c->fn, c->n, c->x);
+        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) snprintf(what, sizeof(what), "%s(%d, %g)",
+                        bessel_fn[c->fn].name, (int) c->n, c->x);
+        check_hlr(bessel_fn[c->fn].id, c->hlr, what,
+                  (same_double(got, want) && (raised == c->raised)) ?
+                  TRUE : FALSE);
+    }
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got = yn(YN_BAND_ORDER, YN_BAND_X);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    (void) snprintf(what, sizeof(what), "yn(%d, %a) below half of -DBL_MAX",
+                    YN_BAND_ORDER, YN_BAND_X);
+    check_hlr("JN_YN", YN_HLR_BAND, what,
+              (got <= -(DBL_MAX / 2.0)) ? TRUE : FALSE);
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -2333,6 +2544,8 @@ void main(void)
     test_exact();
     test_overflow();
     test_lgamma();
+    test_bessel();
+    test_bessel_specials();
     test_binary();
     test_rint();
     test_directed();

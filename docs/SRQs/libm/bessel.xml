@@ -56,7 +56,56 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_E_J0___IEEE754_J0_01
+        HLRQ_LIBM_E_J0___IEEE754_J0_02
+        HLRQ_LIBM_E_J0___IEEE754_J0_03
+        HLRQ_LIBM_E_J0___IEEE754_J0_04
+        HLRQ_LIBM_E_J0___IEEE754_J0_05
+        HLRQ_LIBM_E_J0_PZERO_01
+        HLRQ_LIBM_E_J0_QZERO_01
+        HLRQ_LIBM_E_J1___IEEE754_J1_01
+        HLRQ_LIBM_E_J1___IEEE754_J1_02
+        HLRQ_LIBM_E_J1___IEEE754_J1_03
+        HLRQ_LIBM_E_J1___IEEE754_J1_04
+        HLRQ_LIBM_E_J1___IEEE754_J1_05
+        HLRQ_LIBM_E_J1___IEEE754_J1_06
+        HLRQ_LIBM_E_J1_PONE_01
+        HLRQ_LIBM_E_J1_QONE_01
+        HLRQ_LIBM_E_JN___IEEE754_JN_01
+        HLRQ_LIBM_E_JN___IEEE754_JN_02
+        HLRQ_LIBM_E_JN___IEEE754_JN_03
+        HLRQ_LIBM_E_JN___IEEE754_JN_04
+        HLRQ_LIBM_E_JN___IEEE754_JN_05
+        HLRQ_LIBM_E_JN___IEEE754_JN_06
+        HLRQ_LIBM_E_JN___IEEE754_JN_07
+        HLRQ_LIBM_E_JN___IEEE754_JN_08
+        HLRQ_LIBM_E_JN___IEEE754_JN_09
+        HLRQ_LIBM_E_JN___IEEE754_JN_10
+        HLRQ_LIBM_E_JN___IEEE754_JN_11
+        HLRQ_LIBM_E_JN___IEEE754_JN_12
+        HLRQ_LIBM_J0_J0_01
+        HLRQ_LIBM_J0_J0_02
+        HLRQ_LIBM_J0_J0_03
+        HLRQ_LIBM_J0_J0_04
+        HLRQ_LIBM_J0_J0_05
+        HLRQ_LIBM_J1_J1_01
+        HLRQ_LIBM_J1_J1_02
+        HLRQ_LIBM_J1_J1_03
+        HLRQ_LIBM_J1_J1_04
+        HLRQ_LIBM_J1_J1_05
+        HLRQ_LIBM_J1_J1_06
+        HLRQ_LIBM_JN_JN_01
+        HLRQ_LIBM_JN_JN_02
+        HLRQ_LIBM_JN_JN_03
+        HLRQ_LIBM_JN_JN_04
+        HLRQ_LIBM_JN_JN_05
+        HLRQ_LIBM_JN_JN_06
+        HLRQ_LIBM_JN_JN_07
+        HLRQ_LIBM_JN_JN_08
+        HLRQ_LIBM_JN_JN_09
+        HLRQ_LIBM_JN_JN_10
+        HLRQ_LIBM_JN_JN_11
+        HLRQ_LIBM_JN_JN_12</para>
     </formalpara>
   </section>
 
@@ -82,7 +131,60 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_E_J0___IEEE754_Y0_01
+        HLRQ_LIBM_E_J0___IEEE754_Y0_02
+        HLRQ_LIBM_E_J0___IEEE754_Y0_03
+        HLRQ_LIBM_E_J0___IEEE754_Y0_04
+        HLRQ_LIBM_E_J0___IEEE754_Y0_05
+        HLRQ_LIBM_E_J0___IEEE754_Y0_06
+        HLRQ_LIBM_E_J0_PZERO_01
+        HLRQ_LIBM_E_J0_QZERO_01
+        HLRQ_LIBM_E_J1___IEEE754_Y1_01
+        HLRQ_LIBM_E_J1___IEEE754_Y1_02
+        HLRQ_LIBM_E_J1___IEEE754_Y1_03
+        HLRQ_LIBM_E_J1___IEEE754_Y1_04
+        HLRQ_LIBM_E_J1___IEEE754_Y1_05
+        HLRQ_LIBM_E_J1___IEEE754_Y1_06
+        HLRQ_LIBM_E_J1___IEEE754_Y1_07
+        HLRQ_LIBM_E_J1_PONE_01
+        HLRQ_LIBM_E_J1_QONE_01
+        HLRQ_LIBM_E_JN___IEEE754_YN_01
+        HLRQ_LIBM_E_JN___IEEE754_YN_02
+        HLRQ_LIBM_E_JN___IEEE754_YN_03
+        HLRQ_LIBM_E_JN___IEEE754_YN_04
+        HLRQ_LIBM_E_JN___IEEE754_YN_05
+        HLRQ_LIBM_E_JN___IEEE754_YN_06
+        HLRQ_LIBM_E_JN___IEEE754_YN_07
+        HLRQ_LIBM_E_JN___IEEE754_YN_08
+        HLRQ_LIBM_E_JN___IEEE754_YN_09
+        HLRQ_LIBM_E_JN___IEEE754_YN_10
+        HLRQ_LIBM_E_JN___IEEE754_YN_11
+        HLRQ_LIBM_E_JN___IEEE754_YN_12
+        HLRQ_LIBM_J0_Y0_01
+        HLRQ_LIBM_J0_Y0_02
+        HLRQ_LIBM_J0_Y0_03
+        HLRQ_LIBM_J0_Y0_04
+        HLRQ_LIBM_J0_Y0_05
+        HLRQ_LIBM_J0_Y0_06
+        HLRQ_LIBM_J1_Y1_01
+        HLRQ_LIBM_J1_Y1_02
+        HLRQ_LIBM_J1_Y1_03
+        HLRQ_LIBM_J1_Y1_04
+        HLRQ_LIBM_J1_Y1_05
+        HLRQ_LIBM_J1_Y1_06
+        HLRQ_LIBM_J1_Y1_07
+        HLRQ_LIBM_JN_YN_01
+        HLRQ_LIBM_JN_YN_02
+        HLRQ_LIBM_JN_YN_03
+        HLRQ_LIBM_JN_YN_04
+        HLRQ_LIBM_JN_YN_05
+        HLRQ_LIBM_JN_YN_06
+        HLRQ_LIBM_JN_YN_07
+        HLRQ_LIBM_JN_YN_08
+        HLRQ_LIBM_JN_YN_09
+        HLRQ_LIBM_JN_YN_10
+        HLRQ_LIBM_JN_YN_11
+        HLRQ_LIBM_JN_YN_12</para>
     </formalpara>
   </section>
 </chapter>

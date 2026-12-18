@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: the descriptions name the XSI
+ * option; high and low level requirements of j0() and y0().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -56,15 +58,15 @@
  * @funcname j0
  *
  * @description
- * Computes the Bessel function of the first kind of order 0 of x (C standard):
- * the wrapper of @p{__ieee754_j0()}.
+ * Computes the Bessel function of the first kind of order 0 of x (POSIX, XSI
+ * option): the wrapper of @p{__ieee754_j0()}.
  *
  * @params
  * @table
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The Bessel function of the first kind of order 0 of x.
  *
  * @globals
  * None.
@@ -73,14 +75,42 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_J0_J0_01}: If the magnitude of @p x is less than 0.5,
+ *   @p j0() shall return the Bessel function of the first kind of order 0 of
+ *   @p x within 1 ulp of the exact value when the rounding direction is to
+ *   nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_J0_J0_01}
+ * - @hlrid{HLRQ_LIBM_J0_J0_02}: If @p x is finite and its magnitude is at least
+ *   0.5, @p j0() shall return the Bessel function of the first kind of order 0
+ *   of @p x with an error not greater than 5 ulp of the larger of the magnitude
+ *   of the exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of its
+ *   oscillation, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_J0_J0_01}
+ * - @hlrid{HLRQ_LIBM_J0_J0_03}: If @p x is +0 or -0, @p j0() shall return 1.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_J0_J0_01}
+ * - @hlrid{HLRQ_LIBM_J0_J0_04}: If @p x is an infinity, @p j0() shall return
+ *   +0.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_J0_J0_01}
+ * - @hlrid{HLRQ_LIBM_J0_J0_05}: If @p x is a NaN, @p j0() shall return a NaN.
+ *   @traced_from{SRQ_LIBM_BESSEL_001}
+ *   @traces_to{LLRQ_LIBM_J0_J0_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_J0_J0_01}: @p j0() shall call @p{__ieee754_j0()} once with
+ *   @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_J0_J0_01, HLRQ_LIBM_J0_J0_02, HLRQ_LIBM_J0_J0_03,
+ *     HLRQ_LIBM_J0_J0_04, HLRQ_LIBM_J0_J0_05}
  *
  * @design
  * 1. Call @p{__ieee754_j0()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_J0_J0_01}
  *
  * @calls
- * - @p{__ieee754_j0()}
+ * - `__ieee754_j0()`
  */
 double
 j0(double x)		/* wrapper j0 */
@@ -101,15 +131,15 @@ j0(double x)		/* wrapper j0 */
  * @funcname y0
  *
  * @description
- * Computes the Bessel function of the second kind of order 0 of x (C standard):
- * the wrapper of @p{__ieee754_y0()}.
+ * Computes the Bessel function of the second kind of order 0 of x (POSIX, XSI
+ * option): the wrapper of @p{__ieee754_y0()}.
  *
  * @params
  * @table
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The Bessel function of the second kind of order 0 of x.
  *
  * @globals
  * None.
@@ -118,14 +148,45 @@ j0(double x)		/* wrapper j0 */
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_J0_Y0_01}: If @p x is positive and less than 0.5, @p y0()
+ *   shall return the Bessel function of the second kind of order 0 of @p x
+ *   within 4 ulp of the exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_J0_Y0_01}
+ * - @hlrid{HLRQ_LIBM_J0_Y0_02}: If @p x is finite and at least 0.5, @p y0()
+ *   shall return the Bessel function of the second kind of order 0 of @p x with
+ *   an error not greater than 5 ulp of the larger of the magnitude of the exact
+ *   value and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation, when the
+ *   rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_J0_Y0_01}
+ * - @hlrid{HLRQ_LIBM_J0_Y0_03}: If @p x is +0 or -0, @p y0() shall return
+ *   @p{-HUGE_VAL} and raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_J0_Y0_01}
+ * - @hlrid{HLRQ_LIBM_J0_Y0_04}: If @p x is less than 0, @p y0() shall return a
+ *   NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_J0_Y0_01}
+ * - @hlrid{HLRQ_LIBM_J0_Y0_05}: If @p x is +infinity, @p y0() shall return +0.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_J0_Y0_01}
+ * - @hlrid{HLRQ_LIBM_J0_Y0_06}: If @p x is a NaN, @p y0() shall return a NaN.
+ *   @traced_from{SRQ_LIBM_BESSEL_002}
+ *   @traces_to{LLRQ_LIBM_J0_Y0_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_J0_Y0_01}: @p y0() shall call @p{__ieee754_y0()} once with
+ *   @p x, and return its result.
+ *   @traced_from{HLRQ_LIBM_J0_Y0_01, HLRQ_LIBM_J0_Y0_02, HLRQ_LIBM_J0_Y0_03,
+ *     HLRQ_LIBM_J0_Y0_04, HLRQ_LIBM_J0_Y0_05, HLRQ_LIBM_J0_Y0_06}
  *
  * @design
  * 1. Call @p{__ieee754_y0()} with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_J0_Y0_01}
  *
  * @calls
- * - @p{__ieee754_y0()}
+ * - `__ieee754_y0()`
  */
 double
 y0(double x)		/* wrapper y0 */
