@@ -50,7 +50,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_CEIL_CEIL_01
+        HLRQ_LIBM_CEIL_CEIL_02
+        HLRQ_LIBM_CEIL_CEIL_03
+        HLRQ_LIBM_CEIL_CEIL_04
+        HLRQ_LIBM_CEILF_CEILF_01
+        HLRQ_LIBM_CEILF_CEILF_02
+        HLRQ_LIBM_CEILF_CEILF_03
+        HLRQ_LIBM_CEILF_CEILF_04</para>
     </formalpara>
   </section>
 
@@ -70,7 +77,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FLOOR_FLOOR_01
+        HLRQ_LIBM_FLOOR_FLOOR_02
+        HLRQ_LIBM_FLOOR_FLOOR_03
+        HLRQ_LIBM_FLOOR_FLOOR_04
+        HLRQ_LIBM_FLOORF_FLOORF_01
+        HLRQ_LIBM_FLOORF_FLOORF_02
+        HLRQ_LIBM_FLOORF_FLOORF_03
+        HLRQ_LIBM_FLOORF_FLOORF_04</para>
     </formalpara>
   </section>
 
@@ -113,7 +127,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_RINT_RINT_01
+        HLRQ_LIBM_RINT_RINT_02
+        HLRQ_LIBM_RINT_RINT_03
+        HLRQ_LIBM_RINT_RINT_04
+        HLRQ_LIBM_RINTF_RINTF_01
+        HLRQ_LIBM_RINTF_RINTF_02
+        HLRQ_LIBM_RINTF_RINTF_03
+        HLRQ_LIBM_RINTF_RINTF_04</para>
     </formalpara>
   </section>
 
@@ -174,7 +195,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_ROUND_ROUND_01
+        HLRQ_LIBM_ROUND_ROUND_02
+        HLRQ_LIBM_ROUND_ROUND_03
+        HLRQ_LIBM_ROUND_ROUND_04
+        HLRQ_LIBM_ROUNDF_ROUNDF_01
+        HLRQ_LIBM_ROUNDF_ROUNDF_02
+        HLRQ_LIBM_ROUNDF_ROUNDF_03
+        HLRQ_LIBM_ROUNDF_ROUNDF_04</para>
     </formalpara>
   </section>
 
@@ -235,7 +263,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_TRUNC_TRUNC_01
+        HLRQ_LIBM_TRUNC_TRUNC_02
+        HLRQ_LIBM_TRUNC_TRUNC_03
+        HLRQ_LIBM_TRUNC_TRUNC_04
+        HLRQ_LIBM_TRUNCF_TRUNCF_01
+        HLRQ_LIBM_TRUNCF_TRUNCF_02
+        HLRQ_LIBM_TRUNCF_TRUNCF_03
+        HLRQ_LIBM_TRUNCF_TRUNCF_04</para>
     </formalpara>
   </section>
 </chapter>

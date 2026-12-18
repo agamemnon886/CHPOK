@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: an infinity or a NaN is returned
+ * as x+x, as in FreeBSD's lib/msun/src/s_round.c (main, 2813ca7d2514), so that
+ * a signaling NaN raises the invalid exception; high and low level requirements
+ * of round().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -76,7 +80,8 @@
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return x rounded to the nearest integral value, halfway cases away from
+ * zero.
  *
  * @globals
  * None.
@@ -88,28 +93,88 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ROUND_ROUND_01}: If @p x is finite and not an integral
+ *   value, @p round() shall return the integral value nearest to @p x, a value
+ *   halfway between two integral values rounded away from zero, with the sign
+ *   of @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_007}
+ *   @traces_to{LLRQ_LIBM_ROUND_ROUND_02, LLRQ_LIBM_ROUND_ROUND_03,
+ *     LLRQ_LIBM_ROUND_ROUND_04, LLRQ_LIBM_ROUND_ROUND_05,
+ *     LLRQ_LIBM_ROUND_ROUND_06, LLRQ_LIBM_ROUND_ROUND_07}
+ * - @hlrid{HLRQ_LIBM_ROUND_ROUND_02}: If @p x is an integral value, +0, -0 or
+ *   an infinity, @p round() shall return @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_007}
+ *   @traces_to{LLRQ_LIBM_ROUND_ROUND_01, LLRQ_LIBM_ROUND_ROUND_02,
+ *     LLRQ_LIBM_ROUND_ROUND_04, LLRQ_LIBM_ROUND_ROUND_05,
+ *     LLRQ_LIBM_ROUND_ROUND_07}
+ * - @hlrid{HLRQ_LIBM_ROUND_ROUND_03}: If @p x is a quiet NaN, @p round() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_NEAR_007}
+ *   @traces_to{LLRQ_LIBM_ROUND_ROUND_01}
+ * - @hlrid{HLRQ_LIBM_ROUND_ROUND_04}: If @p x is a signaling NaN, @p round()
+ *   shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_NEAR_007}
+ *   @traces_to{LLRQ_LIBM_ROUND_ROUND_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ROUND_ROUND_01}: If @p{fpclassify(x)} is @p{FP_INFINITE}
+ *   or @p{FP_NAN} (@p x is an infinity or a NaN), @p round() shall return
+ *   @p{x + x}.
+ *   @traced_from{HLRQ_LIBM_ROUND_ROUND_02, HLRQ_LIBM_ROUND_ROUND_03,
+ *     HLRQ_LIBM_ROUND_ROUND_04}
+ * - @llrid{LLRQ_LIBM_ROUND_ROUND_02}: If @p x is not an infinity or a NaN and
+ *   is not less than 0, @p round() shall call @p floor() once with @p x and set
+ *   @p t to its result.
+ *   @traced_from{HLRQ_LIBM_ROUND_ROUND_01, HLRQ_LIBM_ROUND_ROUND_02}
+ * - @llrid{LLRQ_LIBM_ROUND_ROUND_03}: If and only if @p x is not an infinity or
+ *   a NaN, @p x is not less than 0 and @p{x - t} is at least 0.5, @p round()
+ *   shall add 1 to @p t.
+ *   @traced_from{HLRQ_LIBM_ROUND_ROUND_01}
+ * - @llrid{LLRQ_LIBM_ROUND_ROUND_04}: If @p x is not an infinity or a NaN and
+ *   is not less than 0, @p round() shall return @p t.
+ *   @traced_from{HLRQ_LIBM_ROUND_ROUND_01, HLRQ_LIBM_ROUND_ROUND_02}
+ * - @llrid{LLRQ_LIBM_ROUND_ROUND_05}: If @p x is not an infinity or a NaN and
+ *   is less than 0, @p round() shall set @p x to @p{-x}, call @p floor() once
+ *   with that value and set @p t to its result.
+ *   @traced_from{HLRQ_LIBM_ROUND_ROUND_01, HLRQ_LIBM_ROUND_ROUND_02}
+ * - @llrid{LLRQ_LIBM_ROUND_ROUND_06}: If and only if @p x is not an infinity or
+ *   a NaN, @p x is less than 0 and @p{x - t}, with @p x negated, is at least
+ *   0.5, @p round() shall add 1 to @p t.
+ *   @traced_from{HLRQ_LIBM_ROUND_ROUND_01}
+ * - @llrid{LLRQ_LIBM_ROUND_ROUND_07}: If @p x is not an infinity or a NaN and
+ *   is less than 0, @p round() shall return @p{-t}.
+ *   @traced_from{HLRQ_LIBM_ROUND_ROUND_01, HLRQ_LIBM_ROUND_ROUND_02}
  *
  * @design
- * 1. Set @p i to @p{fpclassify(x)}.
+ * 1. Set @p i to @p{fpclassify(x)}. @llrref{LLRQ_LIBM_ROUND_ROUND_01},
+ *    @llrref{LLRQ_LIBM_ROUND_ROUND_02}, @llrref{LLRQ_LIBM_ROUND_ROUND_03},
+ *    @llrref{LLRQ_LIBM_ROUND_ROUND_04}, @llrref{LLRQ_LIBM_ROUND_ROUND_05},
+ *    @llrref{LLRQ_LIBM_ROUND_ROUND_06}, @llrref{LLRQ_LIBM_ROUND_ROUND_07}
  * 2. If @p i is equal to @p{FP_INFINITE} or @p i is equal to @p{FP_NAN}:
- *    1. Return @p{(x)}.
+ *    @llrref{LLRQ_LIBM_ROUND_ROUND_01}
+ *    1. Return @p{(x + x)}.
  * 3. If @p x is greater than or equal to @p{0.0}:
+ *    @llrref{LLRQ_LIBM_ROUND_ROUND_02}, @llrref{LLRQ_LIBM_ROUND_ROUND_03},
+ *    @llrref{LLRQ_LIBM_ROUND_ROUND_04}
  *    1. Call @p floor() with the argument @p x, and store the result in @p t.
+ *       @llrref{LLRQ_LIBM_ROUND_ROUND_02}
  *    2. If @p{x - t} is greater than or equal to @p{0.5}:
+ *       @llrref{LLRQ_LIBM_ROUND_ROUND_03}
  *       1. Add @p{1.0} to @p t.
- *    3. Return @p{(t)}.
- * 4. Otherwise:
- *    1. Set @p x to @p{-x}.
+ *    3. Return @p{(t)}. @llrref{LLRQ_LIBM_ROUND_ROUND_04}
+ * 4. Otherwise: @llrref{LLRQ_LIBM_ROUND_ROUND_05},
+ *    @llrref{LLRQ_LIBM_ROUND_ROUND_06}, @llrref{LLRQ_LIBM_ROUND_ROUND_07}
+ *    1. Set @p x to @p{-x}. @llrref{LLRQ_LIBM_ROUND_ROUND_05}
  *    2. Call @p floor() with the argument @p x, and store the result in @p t.
+ *       @llrref{LLRQ_LIBM_ROUND_ROUND_05}
  *    3. If @p{x - t} is greater than or equal to @p{0.5}:
+ *       @llrref{LLRQ_LIBM_ROUND_ROUND_06}
  *       1. Add @p{1.0} to @p t.
- *    4. Return @p{-t}.
+ *    4. Return @p{-t}. @llrref{LLRQ_LIBM_ROUND_ROUND_07}
  *
  * @calls
- * - @p{__fpclassifyf()}
- * - @p{__fpclassifyd()}
+ * - `__fpclassifyf()`
+ * - `__fpclassifyd()`
  * - floor()
  */
 double
@@ -120,7 +185,7 @@ round(double x)
 
 	i = fpclassify(x);
 	if (i == FP_INFINITE || i == FP_NAN)
-		return (x);
+		return (x + x);
 
 	if (x >= 0.0) {
 		t = floor(x);

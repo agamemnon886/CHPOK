@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * fmod().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -75,15 +77,41 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_FMOD_FMOD_01}: If @p x is finite and not zero and @p y is
+ *   finite and not zero, @p fmod() shall return @p x minus @p n times @p y,
+ *   exactly, with @p n the quotient of @p x by @p y truncated toward zero.
+ *   @traced_from{SRQ_LIBM_REM_001}
+ *   @traces_to{LLRQ_LIBM_FMOD_FMOD_01}
+ * - @hlrid{HLRQ_LIBM_FMOD_FMOD_02}: If @p x is +0 or -0 and @p y is neither
+ *   zero nor a NaN, @p fmod() shall return @p x.
+ *   @traced_from{SRQ_LIBM_REM_001}
+ *   @traces_to{LLRQ_LIBM_FMOD_FMOD_01}
+ * - @hlrid{HLRQ_LIBM_FMOD_FMOD_03}: If @p x is finite and @p y is an infinity,
+ *   @p fmod() shall return @p x.
+ *   @traced_from{SRQ_LIBM_REM_001}
+ *   @traces_to{LLRQ_LIBM_FMOD_FMOD_01}
+ * - @hlrid{HLRQ_LIBM_FMOD_FMOD_04}: If @p x is an infinity or @p y is +0 or -0,
+ *   and neither is a NaN, @p fmod() shall return a NaN and raise
+ *   @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_REM_001}
+ *   @traces_to{LLRQ_LIBM_FMOD_FMOD_01}
+ * - @hlrid{HLRQ_LIBM_FMOD_FMOD_05}: If @p x or @p y is a NaN, @p fmod() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_REM_001}
+ *   @traces_to{LLRQ_LIBM_FMOD_FMOD_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_FMOD_FMOD_01}: @p fmod() shall call @p{__ieee754_fmod()}
+ *   once with @p x and @p y, and return its result.
+ *   @traced_from{HLRQ_LIBM_FMOD_FMOD_01, HLRQ_LIBM_FMOD_FMOD_02,
+ *     HLRQ_LIBM_FMOD_FMOD_03, HLRQ_LIBM_FMOD_FMOD_04, HLRQ_LIBM_FMOD_FMOD_05}
  *
  * @design
  * 1. Call @p{__ieee754_fmod()} with the arguments @p x and @p y, and return its
- *    result.
+ *    result. @llrref{LLRQ_LIBM_FMOD_FMOD_01}
  *
  * @calls
- * - @p{__ieee754_fmod()}
+ * - `__ieee754_fmod()`
  */
 double
 fmod(double x, double y)	/* wrapper fmod */

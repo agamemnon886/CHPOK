@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * remainder().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -74,15 +76,43 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_REMAINDER_REMAINDER_01}: If @p x is finite and not zero
+ *   and @p y is finite and not zero, @p remainder() shall return @p x minus
+ *   @p n times @p y, exactly, with @p n the integral value nearest to the
+ *   quotient of @p x by @p y, the even one if two are as near.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDER_REMAINDER_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDER_REMAINDER_02}: If @p x is +0 or -0 and @p y is
+ *   neither zero nor a NaN, @p remainder() shall return @p x.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDER_REMAINDER_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDER_REMAINDER_03}: If @p x is finite and @p y is an
+ *   infinity, @p remainder() shall return @p x.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDER_REMAINDER_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDER_REMAINDER_04}: If @p x is an infinity or @p y is
+ *   +0 or -0, and neither is a NaN, @p remainder() shall return a NaN and raise
+ *   @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDER_REMAINDER_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDER_REMAINDER_05}: If @p x or @p y is a NaN,
+ *   @p remainder() shall return a NaN.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDER_REMAINDER_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_REMAINDER_REMAINDER_01}: @p remainder() shall call
+ *   @p{__ieee754_remainder()} once with @p x and @p y, and return its result.
+ *   @traced_from{HLRQ_LIBM_REMAINDER_REMAINDER_01,
+ *     HLRQ_LIBM_REMAINDER_REMAINDER_02, HLRQ_LIBM_REMAINDER_REMAINDER_03,
+ *     HLRQ_LIBM_REMAINDER_REMAINDER_04, HLRQ_LIBM_REMAINDER_REMAINDER_05}
  *
  * @design
  * 1. Call @p{__ieee754_remainder()} with the arguments @p x and @p y, and
- *    return its result.
+ *    return its result. @llrref{LLRQ_LIBM_REMAINDER_REMAINDER_01}
  *
  * @calls
- * - @p{__ieee754_remainder()}
+ * - `__ieee754_remainder()`
  */
 double
 remainder(double x, double y)	/* wrapper remainder */

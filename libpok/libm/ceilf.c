@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * ceilf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -66,7 +68,7 @@ static const float huge = 1.0e30;
  * @row{x, float, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The smallest integral value not less than x.
  *
  * @globals
  * @table
@@ -81,34 +83,114 @@ static const float huge = 1.0e30;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_CEILF_CEILF_01}: If @p x is finite and not an integral
+ *   value, @p ceilf() shall return the smallest integral value that is not less
+ *   than @p x, with the sign of @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILF_CEILF_01, LLRQ_LIBM_CEILF_CEILF_02,
+ *     LLRQ_LIBM_CEILF_CEILF_05, LLRQ_LIBM_CEILF_CEILF_06,
+ *     LLRQ_LIBM_CEILF_CEILF_09}
+ * - @hlrid{HLRQ_LIBM_CEILF_CEILF_02}: If @p x is an integral value, +0, -0 or
+ *   an infinity, @p ceilf() shall return @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILF_CEILF_01, LLRQ_LIBM_CEILF_CEILF_03,
+ *     LLRQ_LIBM_CEILF_CEILF_04, LLRQ_LIBM_CEILF_CEILF_07,
+ *     LLRQ_LIBM_CEILF_CEILF_08, LLRQ_LIBM_CEILF_CEILF_09}
+ * - @hlrid{HLRQ_LIBM_CEILF_CEILF_03}: If @p x is a quiet NaN, @p ceilf() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILF_CEILF_07}
+ * - @hlrid{HLRQ_LIBM_CEILF_CEILF_04}: If @p x is a signaling NaN, @p ceilf()
+ *   shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILF_CEILF_07}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_01}: If @p jj0, the unbiased exponent of @p x,
+ *   is less than 0 (@p{huge+x} is then greater than 0) and @p i0, the bits of
+ *   @p x, is less than 0, @p ceilf() shall set @p i0 to @p{0x80000000}.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_01, HLRQ_LIBM_CEILF_CEILF_02}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_02}: If @p jj0 is less than 0, @p i0 is not
+ *   less than 0 and @p x is not +0, @p ceilf() shall set @p i0 to
+ *   @p{0x3f800000}.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_01}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_03}: If @p jj0 is less than 0 and @p x is +0,
+ *   @p ceilf() shall leave @p i0 as it is.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_02}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_04}: If @p jj0 is at least 0 and less than 23
+ *   and @p{(i0&i)}, with @p i @p{(0x007fffff)>>jj0}, is 0 (@p x is an integral
+ *   value), @p ceilf() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_02}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_05}: If and only if @p jj0 is at least 0 and
+ *   less than 23 and @p{(i0&i)}, with @p i @p{(0x007fffff)>>jj0}, is not 0
+ *   (@p x is not an integral value, and @p{huge+x} is then greater than 0) and
+ *   @p i0 is greater than 0, @p ceilf() shall add @p{(0x00800000)>>jj0} to
+ *   @p i0.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_01}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_06}: If @p jj0 is at least 0 and less than 23
+ *   and @p{(i0&i)}, with @p i @p{(0x007fffff)>>jj0}, is not 0 (@p x is not an
+ *   integral value, and @p{huge+x} is then greater than 0), @p ceilf() shall
+ *   clear the bits @p i of @p i0.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_01}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_07}: If @p jj0 is at least 23 and is @p{0x80}
+ *   (@p x is an infinity or a NaN), @p ceilf() shall return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_02, HLRQ_LIBM_CEILF_CEILF_03,
+ *     HLRQ_LIBM_CEILF_CEILF_04}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_08}: If @p jj0 is at least 23 and is not
+ *   @p{0x80}, @p ceilf() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_02}
+ * - @llrid{LLRQ_LIBM_CEILF_CEILF_09}: If @p jj0 is less than 0, or less than 23
+ *   and @p x is not an integral value, @p ceilf() shall set the bits of @p x to
+ *   @p i0 and return @p x.
+ *   @traced_from{HLRQ_LIBM_CEILF_CEILF_01, HLRQ_LIBM_CEILF_CEILF_02}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p i0 and @p x.
- * 2. Set @p jj0 to @p{((i0>>23)&0xff)-0x7f}.
- * 3. If @p jj0 is less than @p 23:
- *    1. If @p jj0 is less than @p 0:
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_01}, @llrref{LLRQ_LIBM_CEILF_CEILF_02},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_03}, @llrref{LLRQ_LIBM_CEILF_CEILF_04},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_05}, @llrref{LLRQ_LIBM_CEILF_CEILF_06},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_07}, @llrref{LLRQ_LIBM_CEILF_CEILF_08},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_09}
+ * 2. Set @p jj0 to @p{((i0>>23)&0xff)-0x7f}. @llrref{LLRQ_LIBM_CEILF_CEILF_01},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_02}, @llrref{LLRQ_LIBM_CEILF_CEILF_03},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_04}, @llrref{LLRQ_LIBM_CEILF_CEILF_05},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_06}, @llrref{LLRQ_LIBM_CEILF_CEILF_07},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_08}, @llrref{LLRQ_LIBM_CEILF_CEILF_09}
+ * 3. If @p jj0 is less than @p 23: @llrref{LLRQ_LIBM_CEILF_CEILF_01},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_02}, @llrref{LLRQ_LIBM_CEILF_CEILF_03},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_04}, @llrref{LLRQ_LIBM_CEILF_CEILF_05},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_06}
+ *    1. If @p jj0 is less than @p 0: @llrref{LLRQ_LIBM_CEILF_CEILF_01},
+ *       @llrref{LLRQ_LIBM_CEILF_CEILF_02}, @llrref{LLRQ_LIBM_CEILF_CEILF_03}
  *       1. If @p{huge+x} is greater than @p{(float)0.0}:
- *          1. If @p i0 is less than @p 0:
+ *          @llrref{LLRQ_LIBM_CEILF_CEILF_01}, @llrref{LLRQ_LIBM_CEILF_CEILF_02}
+ *          1. If @p i0 is less than @p 0: @llrref{LLRQ_LIBM_CEILF_CEILF_01}
  *             1. Set @p i0 to @p{0x80000000}.
  *          2. Otherwise, if @p i0 is not equal to @p 0:
+ *             @llrref{LLRQ_LIBM_CEILF_CEILF_02}
  *             1. Set @p i0 to @p{0x3f800000}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_CEILF_CEILF_04},
+ *       @llrref{LLRQ_LIBM_CEILF_CEILF_05}, @llrref{LLRQ_LIBM_CEILF_CEILF_06}
  *       1. Set @p i to @p{(0x007fffff)>>jj0}.
- *       2. If @p{(i0&i)} is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_CEILF_CEILF_04},
+ *          @llrref{LLRQ_LIBM_CEILF_CEILF_05}, @llrref{LLRQ_LIBM_CEILF_CEILF_06}
+ *       2. If @p{(i0&i)} is equal to @p 0: @llrref{LLRQ_LIBM_CEILF_CEILF_04}
  *          1. Return @p x.
  *       3. If @p{huge+x} is greater than @p{(float)0.0}:
- *          1. If @p i0 is greater than @p 0:
+ *          @llrref{LLRQ_LIBM_CEILF_CEILF_05}, @llrref{LLRQ_LIBM_CEILF_CEILF_06}
+ *          1. If @p i0 is greater than @p 0: @llrref{LLRQ_LIBM_CEILF_CEILF_05}
  *             1. Add @p{(0x00800000)>>jj0} to @p i0.
  *          2. Keep only the bits @p{~i} of @p i0.
- * 4. Otherwise:
- *    1. If @p jj0 is equal to @p{0x80}:
+ *             @llrref{LLRQ_LIBM_CEILF_CEILF_06}
+ * 4. Otherwise: @llrref{LLRQ_LIBM_CEILF_CEILF_07},
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_08}
+ *    1. If @p jj0 is equal to @p{0x80}: @llrref{LLRQ_LIBM_CEILF_CEILF_07}
  *       1. Return @p{x+x}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_CEILF_CEILF_08}
  *       1. Return @p x.
  * 5. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p i0.
- * 6. Return @p x.
+ *    @llrref{LLRQ_LIBM_CEILF_CEILF_09}
+ * 6. Return @p x. @llrref{LLRQ_LIBM_CEILF_CEILF_09}
  *
  * @calls
  * None.

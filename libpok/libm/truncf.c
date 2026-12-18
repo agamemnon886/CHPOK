@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * truncf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -73,7 +75,7 @@ static const float huge = 1.0e30F;
  * @row{x, float, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return x rounded toward zero to an integral value.
  *
  * @globals
  * @table
@@ -88,29 +90,87 @@ static const float huge = 1.0e30F;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_TRUNCF_TRUNCF_01}: If @p x is finite and not an integral
+ *   value, @p truncf() shall return the integral value nearest to @p x that is
+ *   not greater than @p x in magnitude, with the sign of @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNCF_TRUNCF_01, LLRQ_LIBM_TRUNCF_TRUNCF_03,
+ *     LLRQ_LIBM_TRUNCF_TRUNCF_06}
+ * - @hlrid{HLRQ_LIBM_TRUNCF_TRUNCF_02}: If @p x is an integral value, +0, -0 or
+ *   an infinity, @p truncf() shall return @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNCF_TRUNCF_01, LLRQ_LIBM_TRUNCF_TRUNCF_02,
+ *     LLRQ_LIBM_TRUNCF_TRUNCF_04, LLRQ_LIBM_TRUNCF_TRUNCF_05,
+ *     LLRQ_LIBM_TRUNCF_TRUNCF_06}
+ * - @hlrid{HLRQ_LIBM_TRUNCF_TRUNCF_03}: If @p x is a quiet NaN, @p truncf()
+ *   shall return a NaN.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNCF_TRUNCF_04}
+ * - @hlrid{HLRQ_LIBM_TRUNCF_TRUNCF_04}: If @p x is a signaling NaN, @p truncf()
+ *   shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNCF_TRUNCF_04}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_01}: If @p jj0, the unbiased exponent of
+ *   @p x, is less than 0 (@p{huge+x} is then greater than 0), @p truncf() shall
+ *   keep only the sign bit of @p i0, the bits of @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_01, HLRQ_LIBM_TRUNCF_TRUNCF_02}
+ * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_02}: If @p jj0 is at least 0 and less than
+ *   23 and @p{(i0&i)}, with @p i @p{(0x007fffff)>>jj0}, is 0 (@p x is an
+ *   integral value), @p truncf() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_02}
+ * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_03}: If @p jj0 is at least 0 and less than
+ *   23 and @p{(i0&i)}, with @p i @p{(0x007fffff)>>jj0}, is not 0 (@p x is not
+ *   an integral value, and @p{huge+x} is then greater than 0), @p truncf()
+ *   shall clear the bits @p i of @p i0.
+ *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_01}
+ * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_04}: If @p jj0 is at least 23 and is
+ *   @p{0x80} (@p x is an infinity or a NaN), @p truncf() shall return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_02, HLRQ_LIBM_TRUNCF_TRUNCF_03,
+ *     HLRQ_LIBM_TRUNCF_TRUNCF_04}
+ * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_05}: If @p jj0 is at least 23 and is not
+ *   @p{0x80}, @p truncf() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_02}
+ * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_06}: If @p jj0 is less than 0, or less than
+ *   23 and @p x is not an integral value, @p truncf() shall set the bits of
+ *   @p x to @p i0 and return @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_01, HLRQ_LIBM_TRUNCF_TRUNCF_02}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p i0 and @p x.
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04},
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_06}
  * 2. Set @p jj0 to @p{((i0>>23)&0xff)-0x7f}.
- * 3. If @p jj0 is less than @p 23:
- *    1. If @p jj0 is less than @p 0:
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04},
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_06}
+ * 3. If @p jj0 is less than @p 23: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01},
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
+ *    1. If @p jj0 is less than @p 0: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}
  *       1. If @p{huge+x} is greater than @p{0.0F}:
+ *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}
  *          1. Keep only the bits @p{0x80000000} of @p i0.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
+ *       @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
  *       1. Set @p i to @p{(0x007fffff)>>jj0}.
- *       2. If @p{(i0&i)} is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
+ *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
+ *       2. If @p{(i0&i)} is equal to @p 0: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02}
  *          1. Return @p x.
  *       3. If @p{huge+x} is greater than @p{0.0F}:
+ *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
  *          1. Keep only the bits @p{~i} of @p i0.
- * 4. Otherwise:
- *    1. If @p jj0 is equal to @p{0x80}:
+ * 4. Otherwise: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04},
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}
+ *    1. If @p jj0 is equal to @p{0x80}: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04}
  *       1. Return @p{x+x}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}
  *       1. Return @p x.
  * 5. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p i0.
- * 6. Return @p x.
+ *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_06}
+ * 6. Return @p x. @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_06}
  *
  * @calls
  * None.

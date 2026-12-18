@@ -151,11 +151,14 @@ libm    One partition. P1 checks libpok's mathematical library: the
         infinities, NaNs, arguments out of the domain, poles and
         overflows), the exceptions that they raise and the sign that
         lgamma() and lgammaf() store in signgam. fabs(), frexp(),
-        ilogb(), ldexp(), logb(), modf() and scalbn(), in double and
-        float, are checked for their exact results (subnormal numbers,
-        rounding to a subnormal, overflow and powers near INT_MAX
-        included), the values that they store and the exceptions of their
-        special values.
+        ilogb(), ldexp(), logb(), modf(), scalbn(), ceil(), floor(),
+        rint(), round(), trunc(), fmod(), remainder(), copysign() and
+        nextafter(), in double and float, are checked for their exact
+        results (subnormal numbers, rounding to a subnormal, overflow and
+        powers near INT_MAX included), the values that they store and the
+        exceptions of their special values (nextafter(): overflow and
+        underflow), rint() in the four rounding directions, and the
+        rounding functions at a signaling NaN (the invalid exception).
         tests/libm/gen_refs.py writes refs.c with mpmath, which the build
         image has; run it as its comment says when the references change.
         The checks named after an HLR (HLRQ_LIBM_...) or an SRQ verify it.

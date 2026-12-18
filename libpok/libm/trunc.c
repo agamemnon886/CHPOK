@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * trunc().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -73,7 +75,7 @@ static const double huge = 1.0e300;
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return x rounded toward zero to an integral value.
  *
  * @globals
  * @table
@@ -89,37 +91,109 @@ static const double huge = 1.0e300;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_TRUNC_TRUNC_01}: If @p x is finite and not an integral
+ *   value, @p trunc() shall return the integral value nearest to @p x that is
+ *   not greater than @p x in magnitude, with the sign of @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNC_TRUNC_01, LLRQ_LIBM_TRUNC_TRUNC_03,
+ *     LLRQ_LIBM_TRUNC_TRUNC_07, LLRQ_LIBM_TRUNC_TRUNC_08}
+ * - @hlrid{HLRQ_LIBM_TRUNC_TRUNC_02}: If @p x is an integral value, +0, -0 or
+ *   an infinity, @p trunc() shall return @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNC_TRUNC_01, LLRQ_LIBM_TRUNC_TRUNC_02,
+ *     LLRQ_LIBM_TRUNC_TRUNC_04, LLRQ_LIBM_TRUNC_TRUNC_05,
+ *     LLRQ_LIBM_TRUNC_TRUNC_06, LLRQ_LIBM_TRUNC_TRUNC_08}
+ * - @hlrid{HLRQ_LIBM_TRUNC_TRUNC_03}: If @p x is a quiet NaN, @p trunc() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNC_TRUNC_04}
+ * - @hlrid{HLRQ_LIBM_TRUNC_TRUNC_04}: If @p x is a signaling NaN, @p trunc()
+ *   shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_NEAR_010}
+ *   @traces_to{LLRQ_LIBM_TRUNC_TRUNC_04}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_01}: If @p jj0, the unbiased exponent of @p x,
+ *   is less than 0 (@p{huge+x} is then greater than 0), @p trunc() shall keep
+ *   only the sign bit of @p i0, the high word of @p x, and set @p i1 to 0.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_01, HLRQ_LIBM_TRUNC_TRUNC_02}
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_02}: If @p jj0 is at least 0 and less than 20
+ *   and @p{((i0&i)|i1)}, with @p i @p{(0x000fffff)>>jj0}, is 0 (@p x is an
+ *   integral value), @p trunc() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_02}
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_03}: If @p jj0 is at least 0 and less than 20
+ *   and @p{((i0&i)|i1)}, with @p i @p{(0x000fffff)>>jj0}, is not 0 (@p x is not
+ *   an integral value, and @p{huge+x} is then greater than 0), @p trunc() shall
+ *   clear the bits @p i of @p i0 and set @p i1 to 0.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_01}
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_04}: If @p jj0 is greater than 51 and is
+ *   @p{0x400} (@p x is an infinity or a NaN), @p trunc() shall return @p{x+x}.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_02, HLRQ_LIBM_TRUNC_TRUNC_03,
+ *     HLRQ_LIBM_TRUNC_TRUNC_04}
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_05}: If @p jj0 is greater than 51 and is not
+ *   @p{0x400}, @p trunc() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_02}
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_06}: If @p jj0 is at least 20 and not greater
+ *   than 51 and @p{(i1&i)}, with @p i @p{((uint32_t)(0xffffffff))>>(jj0-20)},
+ *   is 0, @p trunc() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_02}
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_07}: If @p jj0 is at least 20 and not greater
+ *   than 51 and @p{(i1&i)}, with @p i @p{((uint32_t)(0xffffffff))>>(jj0-20)},
+ *   is not 0, @p trunc() shall clear the bits @p i of @p i1.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_01}
+ * - @llrid{LLRQ_LIBM_TRUNC_TRUNC_08}: If @p jj0 is less than 0, or @p jj0 is
+ *   not greater than 51 and @p x is not an integral value, @p trunc() shall set
+ *   the high word of @p x to @p i0 and its low word to @p i1, and return @p x.
+ *   @traced_from{HLRQ_LIBM_TRUNC_TRUNC_01, HLRQ_LIBM_TRUNC_TRUNC_02}
  *
  * @design
  * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p i0, @p i1 and @p x.
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_01}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_02},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_03}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_04},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_05}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_06},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_07}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_08}
  * 2. Set @p jj0 to @p{((i0>>20)&0x7ff)-0x3ff}.
- * 3. If @p jj0 is less than @p 20:
- *    1. If @p jj0 is less than @p 0:
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_01}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_02},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_03}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_04},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_05}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_06},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_07}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_08}
+ * 3. If @p jj0 is less than @p 20: @llrref{LLRQ_LIBM_TRUNC_TRUNC_01},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_02}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_03}
+ *    1. If @p jj0 is less than @p 0: @llrref{LLRQ_LIBM_TRUNC_TRUNC_01}
  *       1. If @p{huge+x} is greater than @p{0.0}:
+ *          @llrref{LLRQ_LIBM_TRUNC_TRUNC_01}
  *          1. Keep only the bits @p{0x80000000U} of @p i0.
  *          2. Set @p i1 to @p 0.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_TRUNC_TRUNC_02},
+ *       @llrref{LLRQ_LIBM_TRUNC_TRUNC_03}
  *       1. Set @p i to @p{(0x000fffff)>>jj0}.
+ *          @llrref{LLRQ_LIBM_TRUNC_TRUNC_02}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_03}
  *       2. If @p{((i0&i)|i1)} is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_TRUNC_TRUNC_02}
  *          1. Return @p x.
  *       3. If @p{huge+x} is greater than @p{0.0}:
+ *          @llrref{LLRQ_LIBM_TRUNC_TRUNC_03}
  *          1. Keep only the bits @p{~i} of @p i0.
  *          2. Set @p i1 to @p 0.
  * 4. Otherwise, if @p jj0 is greater than @p 51:
- *    1. If @p jj0 is equal to @p{0x400}:
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_04}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_05}
+ *    1. If @p jj0 is equal to @p{0x400}: @llrref{LLRQ_LIBM_TRUNC_TRUNC_04}
  *       1. Return @p{x+x}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_TRUNC_TRUNC_05}
  *       1. Return @p x.
- * 5. Otherwise:
+ * 5. Otherwise: @llrref{LLRQ_LIBM_TRUNC_TRUNC_06},
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_07}
  *    1. Set @p i to @p{((uint32_t)(0xffffffff))>>(jj0-20)}.
- *    2. If @p{(i1&i)} is equal to @p 0:
+ *       @llrref{LLRQ_LIBM_TRUNC_TRUNC_06}, @llrref{LLRQ_LIBM_TRUNC_TRUNC_07}
+ *    2. If @p{(i1&i)} is equal to @p 0: @llrref{LLRQ_LIBM_TRUNC_TRUNC_06}
  *       1. Return @p x.
  *    3. If @p{huge+x} is greater than @p{0.0}:
+ *       @llrref{LLRQ_LIBM_TRUNC_TRUNC_07}
  *       1. Keep only the bits @p{~i} of @p i1.
+ *          @llrref{LLRQ_LIBM_TRUNC_TRUNC_07}
  * 6. Use the macro @p INSERT_WORDS() with the arguments @p x, @p i0 and @p i1.
- * 7. Return @p x.
+ *    @llrref{LLRQ_LIBM_TRUNC_TRUNC_08}
+ * 7. Return @p x. @llrref{LLRQ_LIBM_TRUNC_TRUNC_08}
  *
  * @calls
  * None.

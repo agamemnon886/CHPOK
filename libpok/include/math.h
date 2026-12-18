@@ -42,7 +42,7 @@
  * the float versions of these); y0(), y1() and yn() are declared, and the
  * Bessel functions and signgam are visible with the XSI option only.
  * Modified by Kirill Brazhnikov, 2026-12-18: erfc() and erfcf() are
- * declared (the library defines them).
+ * declared (the library defines them). So are fmod() and fmodf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -807,6 +807,8 @@ double   fabs(double x);
 float    fabsf(float x);
 double   floor(double x);
 float    floorf(float x);
+double   fmod(double x, double y);
+float    fmodf(float x, float y);
 double   frexp(double x, int *eptr);
 float    frexpf(float x, int *eptr);
 double   hypot(double x, double y);

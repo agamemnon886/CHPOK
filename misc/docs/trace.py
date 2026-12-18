@@ -122,6 +122,10 @@
 # Modified by Kirill Brazhnikov, 2026-12-18: the area of the error and gamma
 # functions (SRQ_LIBM_ERF_*) has its requirements and left ROLLOUT, except
 # SRQ_LIBM_ERF_004, the SRQ of tgamma(), which the library doesn't have yet.
+# So have the areas of rounding, remainder and manipulation
+# (SRQ_LIBM_NEAR_*, SRQ_LIBM_REM_*, SRQ_LIBM_MANIP_*), except the SRQs of
+# the functions that the library doesn't have yet: nearbyint(), lrint(),
+# llrint(), lround(), llround(), remquo() and nan().
 
 import argparse
 import collections
@@ -161,8 +165,9 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
            "SRQ_LIBM_BESSEL_", "SRQ_LIBM_ERF_004", "SRQ_LIBM_EXP_002",
-           "SRQ_LIBM_MANIP_", "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_",
-           "SRQ_LIBM_REM_", "SRQ_LIBM_TGMATH_")
+           "SRQ_LIBM_MANIP_002", "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_003",
+           "SRQ_LIBM_NEAR_005", "SRQ_LIBM_NEAR_006", "SRQ_LIBM_NEAR_008",
+           "SRQ_LIBM_NEAR_009", "SRQ_LIBM_REM_003", "SRQ_LIBM_TGMATH_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,

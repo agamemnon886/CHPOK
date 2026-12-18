@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * copysign().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -68,7 +70,7 @@
  * @row{y, double, [in] The second argument.}
  * @endtable
  *
- * @return The result.
+ * @return The magnitude of x with the sign of y.
  *
  * @globals
  * None.
@@ -80,15 +82,27 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_COPYSIGN_COPYSIGN_01}: @p copysign() shall return the
+ *   value with the magnitude of @p x and the sign of @p y, a NaN if @p x is a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_MANIP_001}
+ *   @traces_to{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}: @p copysign() shall set the sign
+ *   bit of the high word of @p x to that of the high word of @p y, keeping its
+ *   other bits, and return @p x.
+ *   @traced_from{HLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  * 2. Use the macro @p GET_HIGH_WORD() with the arguments @p hy and @p y.
+ *    @llrref{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  * 3. Use the macro @p SET_HIGH_WORD() with the arguments @p x and
  *    @p{(hx&0x7fffffff)|(hy&0x80000000)}.
- * 4. Return @p x.
+ *    @llrref{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
+ * 4. Return @p x. @llrref{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  *
  * @calls
  * None.

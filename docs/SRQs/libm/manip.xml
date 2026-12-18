@@ -50,7 +50,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_COPYSIGN_COPYSIGN_01
+        HLRQ_LIBM_COPYSIGNF_COPYSIGNF_01</para>
     </formalpara>
   </section>
 
@@ -94,7 +95,16 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_NEXTAFTER_NEXTAFTER_01
+        HLRQ_LIBM_NEXTAFTER_NEXTAFTER_02
+        HLRQ_LIBM_NEXTAFTER_NEXTAFTER_03
+        HLRQ_LIBM_NEXTAFTER_NEXTAFTER_04
+        HLRQ_LIBM_NEXTAFTER_NEXTAFTER_05
+        HLRQ_LIBM_NEXTAFTERF_NEXTAFTERF_01
+        HLRQ_LIBM_NEXTAFTERF_NEXTAFTERF_02
+        HLRQ_LIBM_NEXTAFTERF_NEXTAFTERF_03
+        HLRQ_LIBM_NEXTAFTERF_NEXTAFTERF_04
+        HLRQ_LIBM_NEXTAFTERF_NEXTAFTERF_05</para>
     </formalpara>
   </section>
 </chapter>

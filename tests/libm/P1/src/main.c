@@ -54,7 +54,13 @@
  * their HLRs at the arguments of refs.c (each function has a bound for
  * double and one for float), lgamma() at negative arguments within its
  * bound relative to the terms that cancel, their special values, the
- * overflow of lgamma() and the sign that it stores in signgam.
+ * overflow of lgamma() and the sign that it stores in signgam. The
+ * rounding, remainder and manipulation functions: ceil(), floor(), rint(),
+ * round() and trunc() with the exact functions, fmod(), remainder(),
+ * copysign() and nextafter() in a table of their own, rint() in the four
+ * rounding directions, the zero of remainder() and the overflow of
+ * nextafter() in a directed rounding direction, and the rounding
+ * functions at a signaling NaN.
  */
 
 /*
@@ -70,8 +76,9 @@
  * trigonometric, hyperbolic, exponential, logarithmic, power, error and
  * gamma functions: their accuracy against the references of refs.c, and
  * their special values and exceptions (and the sign that lgamma() stores),
- * and the functions with an exact result (fabs(),
- * frexp(), ilogb(), ldexp(), logb(), modf(), scalbn()): their results,
+ * and the functions with an exact result (fabs(), frexp(), ilogb(),
+ * ldexp(), logb(), modf(), scalbn(), ceil(), floor(), rint(), round(),
+ * trunc(), fmod(), remainder(), copysign(), nextafter()): their results,
  * what they store and their exceptions. The
  * other references are written with GCC's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
@@ -159,6 +166,8 @@
 
 /* The exceptions that the special cases check. */
 #define CHECKED_EXCEPTIONS (FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW)
+/* The exceptions that the cases of two arguments check. */
+#define BINARY_EXCEPTIONS (CHECKED_EXCEPTIONS | FE_UNDERFLOW)
 
 /* A number of each type, the class it has and the sign it has. */
 typedef struct {
@@ -1358,7 +1367,8 @@ static void test_specials(void)
 
 /*
  * A case of a function with an exact result: the function (fabs, frexp,
- * ilogb, ldexp, logb, modf or scalbn), its HLR, the arguments (n is the
+ * ilogb, ldexp, logb, modf, scalbn, ceil, floor, rint, round or trunc), its
+ * HLR, the arguments (n is the
  * power of ldexp() and scalbn()), the result (ilogb()'s as a double), the
  * value that it stores (frexp()'s exponent, modf()'s integral part, 0 for
  * the others) and the exceptions of CHECKED_EXCEPTIONS that it raises.
@@ -1408,6 +1418,16 @@ static double call_exact(const exact_case_t *c, double *stored)
         *stored = ip;
     } else if (strcmp(c->name, "fabs") == 0) {
         result = fabs(c->x);
+    } else if (strcmp(c->name, "ceil") == 0) {
+        result = ceil(c->x);
+    } else if (strcmp(c->name, "floor") == 0) {
+        result = floor(c->x);
+    } else if (strcmp(c->name, "rint") == 0) {
+        result = rint(c->x);
+    } else if (strcmp(c->name, "round") == 0) {
+        result = round(c->x);
+    } else if (strcmp(c->name, "trunc") == 0) {
+        result = trunc(c->x);
     } else {
         result = scalbn(c->x, (int) c->n);
     }
@@ -1437,6 +1457,16 @@ static double call_exact_float(const exact_case_t *c, double *stored)
         *stored = (double) ip;
     } else if (strcmp(c->name, "fabs") == 0) {
         result = (double) fabsf(x);
+    } else if (strcmp(c->name, "ceil") == 0) {
+        result = (double) ceilf(x);
+    } else if (strcmp(c->name, "floor") == 0) {
+        result = (double) floorf(x);
+    } else if (strcmp(c->name, "rint") == 0) {
+        result = (double) rintf(x);
+    } else if (strcmp(c->name, "round") == 0) {
+        result = (double) roundf(x);
+    } else if (strcmp(c->name, "trunc") == 0) {
+        result = (double) truncf(x);
     } else {
         result = (double) scalbnf(x, (int) c->n);
     }
@@ -1483,8 +1513,9 @@ static void check_exact(const exact_case_t *cases, size_t count,
 
 /*
  * The functions with an exact result (fabs(), frexp(), ilogb(), ldexp(),
- * logb(), modf(), scalbn() and their float versions): the result, the value
- * stored and the exceptions of the cases of their HLRs.
+ * logb(), modf(), scalbn(), ceil(), floor(), rint() (in the default
+ * rounding direction), round(), trunc() and their float versions): the
+ * result, the value stored and the exceptions of the cases of their HLRs.
  */
 static void test_exact(void)
 {
@@ -1553,7 +1584,63 @@ static void test_exact(void)
         { "fabs", 2, -0.0, 0, 0.0, 0.0, 0 },
         { "fabs", 3, -INFINITY, 0, INFINITY, 0.0, 0 },
         { "fabs", 4, NAN, 0, NAN, 0.0, 0 },
-        { "modf", 3, NAN, 0, NAN, NAN, 0 }
+        { "modf", 3, NAN, 0, NAN, NAN, 0 },
+        { "ceil", 1, 1.5, 0, 2.0, 0.0, 0 },
+        { "ceil", 1, -1.5, 0, -1.0, 0.0, 0 },
+        { "ceil", 1, -0.5, 0, -0.0, 0.0, 0 },
+        { "ceil", 1, 0.25, 0, 1.0, 0.0, 0 },
+        { "floor", 1, 1.5, 0, 1.0, 0.0, 0 },
+        { "floor", 1, -1.5, 0, -2.0, 0.0, 0 },
+        { "floor", 1, 0.5, 0, 0.0, 0.0, 0 },
+        { "floor", 1, -0.25, 0, -1.0, 0.0, 0 },
+        { "trunc", 1, 1.75, 0, 1.0, 0.0, 0 },
+        { "trunc", 1, -1.75, 0, -1.0, 0.0, 0 },
+        { "trunc", 1, -0.5, 0, -0.0, 0.0, 0 },
+        { "round", 1, 2.5, 0, 3.0, 0.0, 0 },
+        { "round", 1, -2.5, 0, -3.0, 0.0, 0 },
+        { "round", 1, -0.5, 0, -1.0, 0.0, 0 },
+        { "round", 1, 1.25, 0, 1.0, 0.0, 0 },
+        { "round", 1, -0.25, 0, -0.0, 0.0, 0 },
+        { "rint", 1, 2.5, 0, 2.0, 0.0, 0 },
+        { "rint", 1, 3.5, 0, 4.0, 0.0, 0 },
+        { "rint", 1, -0.5, 0, -0.0, 0.0, 0 },
+        { "rint", 1, 0.75, 0, 1.0, 0.0, 0 },
+        { "ceil", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "ceil", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "ceil", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "ceil", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "ceil", 3, NAN, 0, NAN, 0.0, 0 },
+        { "floor", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "floor", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "floor", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "floor", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "floor", 3, NAN, 0, NAN, 0.0, 0 },
+        { "trunc", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "trunc", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "trunc", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "trunc", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "trunc", 3, NAN, 0, NAN, 0.0, 0 },
+        { "round", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "round", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "round", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "round", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "round", 3, NAN, 0, NAN, 0.0, 0 },
+        { "rint", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "rint", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "rint", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "rint", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "rint", 3, NAN, 0, NAN, 0.0, 0 },
+        { "ceil", 1, 0x1.0000000000001p20, 0, 0x1.00001p20, 0.0, 0 },
+        { "ceil", 1, 0x1.0000000000001p30, 0, 0x1.00000004p30, 0.0, 0 },
+        { "ceil", 1, 0x1.fffffffffffffp51, 0, 0x1p52, 0.0, 0 },
+        { "ceil", 1, -0x1.fffffffffffffp51, 0, -0x1.ffffffffffffep51, 0.0, 0 },
+        { "floor", 1, -0x1.0000000000001p20, 0, -0x1.00001p20, 0.0, 0 },
+        { "floor", 1, -0x1.0000000000001p30, 0, -0x1.00000004p30, 0.0, 0 },
+        { "floor", 1, -0x1.fffffffffffffp51, 0, -0x1p52, 0.0, 0 },
+        { "trunc", 1, 0x1.0000000000001p30, 0, 0x1p30, 0.0, 0 },
+        { "round", 1, 0.49999999999999994, 0, 0.0, 0.0, 0 },
+        { "rint", 1, 0x1.0000000000001p30, 0, 0x1p30, 0.0, 0 },
+        { "rint", 1, 0x1.0000200004p18, 0, 0x1.00004p18, 0.0, 0 }
     };
 
     /* The cases in float (each value is a float). */
@@ -1618,13 +1705,391 @@ static void test_exact(void)
         { "fabs", 2, -0.0, 0, 0.0, 0.0, 0 },
         { "fabs", 3, -INFINITY, 0, INFINITY, 0.0, 0 },
         { "fabs", 4, NAN, 0, NAN, 0.0, 0 },
-        { "modf", 3, NAN, 0, NAN, NAN, 0 }
+        { "modf", 3, NAN, 0, NAN, NAN, 0 },
+        { "ceil", 1, 1.5, 0, 2.0, 0.0, 0 },
+        { "ceil", 1, -1.5, 0, -1.0, 0.0, 0 },
+        { "ceil", 1, -0.5, 0, -0.0, 0.0, 0 },
+        { "ceil", 1, 0.25, 0, 1.0, 0.0, 0 },
+        { "floor", 1, 1.5, 0, 1.0, 0.0, 0 },
+        { "floor", 1, -1.5, 0, -2.0, 0.0, 0 },
+        { "floor", 1, 0.5, 0, 0.0, 0.0, 0 },
+        { "floor", 1, -0.25, 0, -1.0, 0.0, 0 },
+        { "trunc", 1, 1.75, 0, 1.0, 0.0, 0 },
+        { "trunc", 1, -1.75, 0, -1.0, 0.0, 0 },
+        { "trunc", 1, -0.5, 0, -0.0, 0.0, 0 },
+        { "round", 1, 2.5, 0, 3.0, 0.0, 0 },
+        { "round", 1, -2.5, 0, -3.0, 0.0, 0 },
+        { "round", 1, -0.5, 0, -1.0, 0.0, 0 },
+        { "round", 1, 1.25, 0, 1.0, 0.0, 0 },
+        { "round", 1, -0.25, 0, -0.0, 0.0, 0 },
+        { "rint", 1, 2.5, 0, 2.0, 0.0, 0 },
+        { "rint", 1, 3.5, 0, 4.0, 0.0, 0 },
+        { "rint", 1, -0.5, 0, -0.0, 0.0, 0 },
+        { "rint", 1, 0.75, 0, 1.0, 0.0, 0 },
+        { "ceil", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "ceil", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "ceil", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "ceil", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "ceil", 3, NAN, 0, NAN, 0.0, 0 },
+        { "floor", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "floor", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "floor", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "floor", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "floor", 3, NAN, 0, NAN, 0.0, 0 },
+        { "trunc", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "trunc", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "trunc", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "trunc", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "trunc", 3, NAN, 0, NAN, 0.0, 0 },
+        { "round", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "round", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "round", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "round", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "round", 3, NAN, 0, NAN, 0.0, 0 },
+        { "rint", 2, 3.0, 0, 3.0, 0.0, 0 },
+        { "rint", 2, -0.0, 0, -0.0, 0.0, 0 },
+        { "rint", 2, INFINITY, 0, INFINITY, 0.0, 0 },
+        { "rint", 2, -INFINITY, 0, -INFINITY, 0.0, 0 },
+        { "rint", 3, NAN, 0, NAN, 0.0, 0 },
+        { "ceil", 1, 0x1.000002p20, 0, 0x1.00001p20, 0.0, 0 },
+        { "ceil", 1, 0x1.fffffep22, 0, 0x1p23, 0.0, 0 },
+        { "floor", 1, -0x1.000002p20, 0, -0x1.00001p20, 0.0, 0 },
+        { "trunc", 1, -0x1.000002p20, 0, -0x1p20, 0.0, 0 },
+        { "round", 1, 0x1.fffffep-2, 0, 0.0, 0.0, 0 },
+        { "rint", 1, 0x1.000006p21, 0, 0x1.000008p21, 0.0, 0 }
     };
 
     check_exact(exact_double, sizeof(exact_double) / sizeof(exact_double[0]),
                 FALSE);
     check_exact(exact_float, sizeof(exact_float) / sizeof(exact_float[0]),
                 TRUE);
+}
+
+/*
+ * A case of a function of two arguments with an exact result: the function
+ * (fmod, remainder, copysign or nextafter), its HLR, the arguments, the
+ * result and the exceptions of BINARY_EXCEPTIONS that it raises.
+ */
+typedef struct {
+    const char *name;
+    int32_t hlr;
+    double x;
+    double y;
+    double result;
+    int32_t raised;
+} binary_case_t;
+
+/* Calls the double function of c. */
+static double call_binary(const binary_case_t *c)
+{
+    double result;
+
+    if (strcmp(c->name, "fmod") == 0) {
+        result = fmod(c->x, c->y);
+    } else if (strcmp(c->name, "remainder") == 0) {
+        result = remainder(c->x, c->y);
+    } else if (strcmp(c->name, "copysign") == 0) {
+        result = copysign(c->x, c->y);
+    } else {
+        result = nextafter(c->x, c->y);
+    }
+    return result;
+}
+
+/* The same for the float function of c, its result as a double. */
+static double call_binary_float(const binary_case_t *c)
+{
+    const float x = (float) c->x;
+    const float y = (float) c->y;
+    double result;
+
+    if (strcmp(c->name, "fmod") == 0) {
+        result = (double) fmodf(x, y);
+    } else if (strcmp(c->name, "remainder") == 0) {
+        result = (double) remainderf(x, y);
+    } else if (strcmp(c->name, "copysign") == 0) {
+        result = (double) copysignf(x, y);
+    } else {
+        result = (double) nextafterf(x, y);
+    }
+    return result;
+}
+
+/* Checks the cases of binary_double[] (in_float FALSE) or binary_float[]. */
+static void check_binary(const binary_case_t *cases, size_t count,
+                         pok_bool_t in_float)
+{
+    char id[NAME_SIZE];
+    char what[NAME_SIZE];
+    char upper[NAME_SIZE];
+    size_t i;
+    size_t k;
+
+    for (i = 0U; i < count; i++) {
+        const binary_case_t *c = &cases[i];
+        const char *suffix = (in_float == TRUE) ? "F" : "";
+        double got;
+        int32_t raised;
+
+        for (k = 0U; (c->name[k] != '\0') &&
+             (k < ((size_t) NAME_SIZE - 1U)); k++) {
+            upper[k] = (char) toupper((unsigned char) c->name[k]);
+        }
+        upper[k] = '\0';
+        (void) snprintf(id, sizeof(id), "%s%s_%s%s", upper, suffix, upper,
+                        suffix);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = (in_float == TRUE) ? call_binary_float(c) : call_binary(c);
+        raised = fetestexcept(BINARY_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s%s(%g, %g)", c->name,
+                        (in_float == TRUE) ? "f" : "", c->x, c->y);
+        check_hlr(id, c->hlr, what,
+                  (same_double(got, c->result) && (raised == c->raised)) ?
+                  TRUE : FALSE);
+    }
+}
+
+/*
+ * The functions of two arguments with an exact result (fmod(),
+ * remainder(), copysign(), nextafter() and their float versions): the
+ * result and the exceptions of the cases of their HLRs.
+ */
+static void test_binary(void)
+{
+    /* The cases in double. */
+    static const binary_case_t binary_double[] = {
+        { "fmod", 1, 5.5, 2.0, 1.5, 0 },
+        { "fmod", 1, -5.5, 2.0, -1.5, 0 },
+        { "fmod", 1, 5.5, -2.0, 1.5, 0 },
+        { "fmod", 1, -6.0, 3.0, -0.0, 0 },
+        { "fmod", 1, 0x1p1000, 3.0, 1.0, 0 },
+        { "fmod", 1, 0x3p-1074, 0x2p-1074, 0x1p-1074, 0 },
+        { "fmod", 2, -0.0, 3.0, -0.0, 0 },
+        { "fmod", 3, -5.0, INFINITY, -5.0, 0 },
+        { "fmod", 4, INFINITY, 2.0, NAN, FE_INVALID },
+        { "fmod", 4, 5.0, -0.0, NAN, FE_INVALID },
+        { "fmod", 5, NAN, 2.0, NAN, 0 },
+        { "fmod", 5, 2.0, NAN, NAN, 0 },
+        { "remainder", 1, 5.5, 2.0, -0.5, 0 },
+        { "remainder", 1, 5.0, 2.0, 1.0, 0 },
+        { "remainder", 1, 7.0, 2.0, -1.0, 0 },
+        { "remainder", 1, -4.0, 2.0, -0.0, 0 },
+        { "remainder", 1, 0x1p1000, 3.0, 1.0, 0 },
+        { "remainder", 2, -0.0, 3.0, -0.0, 0 },
+        { "remainder", 3, 5.0, -INFINITY, 5.0, 0 },
+        { "remainder", 4, -INFINITY, 2.0, NAN, FE_INVALID },
+        { "remainder", 4, 5.0, 0.0, NAN, FE_INVALID },
+        { "remainder", 5, NAN, 2.0, NAN, 0 },
+        { "remainder", 5, 2.0, NAN, NAN, 0 },
+        { "copysign", 1, 3.0, -0.0, -3.0, 0 },
+        { "copysign", 1, -2.0, 1.0, 2.0, 0 },
+        { "copysign", 1, INFINITY, -1.0, -INFINITY, 0 },
+        { "copysign", 1, NAN, -1.0, NAN, 0 },
+        { "nextafter", 2, 0.0, -0.0, -0.0, 0 },
+        { "nextafter", 2, 2.0, 2.0, 2.0, 0 },
+        { "nextafter", 3, NAN, 1.0, NAN, 0 },
+        { "nextafter", 3, 1.0, NAN, NAN, 0 },
+        { "nextafter", 1, 1.0, 2.0, 0x1.0000000000001p0, 0 },
+        { "nextafter", 1, 1.0, 0.0, 0x1.fffffffffffffp-1, 0 },
+        { "nextafter", 1, -1.0, -2.0, -0x1.0000000000001p0, 0 },
+        { "nextafter", 1, -1.0, 1.0, -0x1.fffffffffffffp-1, 0 },
+        { "nextafter", 4, DBL_MAX, INFINITY, INFINITY, FE_OVERFLOW },
+        { "nextafter", 4, -DBL_MAX, -INFINITY, -INFINITY, FE_OVERFLOW },
+        { "nextafter", 5, 0.0, 1.0, 0x1p-1074, FE_UNDERFLOW },
+        { "nextafter", 5, -0.0, -1.0, -0x1p-1074, FE_UNDERFLOW },
+        { "nextafter", 5, DBL_MIN, 0.0, 0x0.fffffffffffffp-1022, FE_UNDERFLOW },
+        { "nextafter", 5, 0x1p-1074, 0.0, 0.0, FE_UNDERFLOW }
+    };
+
+    /* The cases in float (each value is a float). */
+    static const binary_case_t binary_float[] = {
+        { "fmod", 1, 5.5, 2.0, 1.5, 0 },
+        { "fmod", 1, -5.5, 2.0, -1.5, 0 },
+        { "fmod", 1, 5.5, -2.0, 1.5, 0 },
+        { "fmod", 1, -6.0, 3.0, -0.0, 0 },
+        { "fmod", 1, 0x1p100, 3.0, 1.0, 0 },
+        { "fmod", 2, -0.0, 3.0, -0.0, 0 },
+        { "fmod", 3, -5.0, INFINITY, -5.0, 0 },
+        { "fmod", 4, INFINITY, 2.0, NAN, FE_INVALID },
+        { "fmod", 4, 5.0, -0.0, NAN, FE_INVALID },
+        { "fmod", 5, NAN, 2.0, NAN, 0 },
+        { "fmod", 5, 2.0, NAN, NAN, 0 },
+        { "remainder", 1, 5.5, 2.0, -0.5, 0 },
+        { "remainder", 1, 5.0, 2.0, 1.0, 0 },
+        { "remainder", 1, 7.0, 2.0, -1.0, 0 },
+        { "remainder", 1, -4.0, 2.0, -0.0, 0 },
+        { "remainder", 1, 0x1p100, 3.0, 1.0, 0 },
+        { "remainder", 2, -0.0, 3.0, -0.0, 0 },
+        { "remainder", 3, 5.0, -INFINITY, 5.0, 0 },
+        { "remainder", 4, -INFINITY, 2.0, NAN, FE_INVALID },
+        { "remainder", 4, 5.0, 0.0, NAN, FE_INVALID },
+        { "remainder", 5, NAN, 2.0, NAN, 0 },
+        { "remainder", 5, 2.0, NAN, NAN, 0 },
+        { "copysign", 1, 3.0, -0.0, -3.0, 0 },
+        { "copysign", 1, -2.0, 1.0, 2.0, 0 },
+        { "copysign", 1, INFINITY, -1.0, -INFINITY, 0 },
+        { "copysign", 1, NAN, -1.0, NAN, 0 },
+        { "nextafter", 2, 0.0, -0.0, -0.0, 0 },
+        { "nextafter", 2, 2.0, 2.0, 2.0, 0 },
+        { "nextafter", 3, NAN, 1.0, NAN, 0 },
+        { "nextafter", 3, 1.0, NAN, NAN, 0 },
+        { "fmod", 1, 0x3p-149, 0x2p-149, 0x1p-149, 0 },
+        { "nextafter", 1, 1.0, 2.0, 0x1.000002p0, 0 },
+        { "nextafter", 1, 1.0, 0.0, 0x1.fffffep-1, 0 },
+        { "nextafter", 1, -1.0, -2.0, -0x1.000002p0, 0 },
+        { "nextafter", 1, -1.0, 1.0, -0x1.fffffep-1, 0 },
+        { "nextafter", 4, FLT_MAX, INFINITY, INFINITY, FE_OVERFLOW },
+        { "nextafter", 4, -FLT_MAX, -INFINITY, -INFINITY, FE_OVERFLOW },
+        { "nextafter", 5, 0.0, 1.0, 0x1p-149, FE_UNDERFLOW },
+        { "nextafter", 5, -0.0, -1.0, -0x1p-149, FE_UNDERFLOW },
+        { "nextafter", 5, FLT_MIN, 0.0, 0x1.fffffcp-127, FE_UNDERFLOW },
+        { "nextafter", 5, 0x1p-149, 0.0, 0.0, FE_UNDERFLOW }
+    };
+
+    check_binary(binary_double,
+                 sizeof(binary_double) / sizeof(binary_double[0]), FALSE);
+    check_binary(binary_float,
+                 sizeof(binary_float) / sizeof(binary_float[0]), TRUE);
+}
+
+/* rint() of x in a rounding direction, and the result. */
+typedef struct {
+    int32_t mode;
+    double x;
+    double result;
+} rint_case_t;
+
+/*
+ * rint() and rintf() in the four rounding directions (HLR 01): the integral
+ * value in the current direction, and the inexact exception raised.
+ */
+static void test_rint(void)
+{
+    static const rint_case_t cases[] = {
+        { FE_TONEAREST, 2.5, 2.0 }, { FE_UPWARD, 2.5, 3.0 },
+        { FE_DOWNWARD, 2.5, 2.0 }, { FE_TOWARDZERO, 2.5, 2.0 },
+        { FE_TONEAREST, -2.5, -2.0 }, { FE_UPWARD, -2.5, -2.0 },
+        { FE_DOWNWARD, -2.5, -3.0 }, { FE_TOWARDZERO, -2.5, -2.0 },
+        { FE_UPWARD, -0.5, -0.0 }, { FE_DOWNWARD, 0.5, 0.0 }
+    };
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const rint_case_t *c = &cases[i];
+        double got;
+        float got_f;
+        int32_t inexact;
+        int32_t inexact_f;
+
+        (void) fesetround(c->mode);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = rint(c->x);
+        inexact = fetestexcept(FE_INEXACT);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got_f = rintf((float) c->x);
+        inexact_f = fetestexcept(FE_INEXACT);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) fesetround(FE_TONEAREST);
+        (void) snprintf(what, sizeof(what), "rint(%g) in direction %#x",
+                        c->x, (unsigned int) c->mode);
+        check_hlr("RINT_RINT", 1, what,
+                  (same_double(got, c->result) && (inexact != 0)) ?
+                  TRUE : FALSE);
+        (void) snprintf(what, sizeof(what), "rintf(%g) in direction %#x",
+                        c->x, (unsigned int) c->mode);
+        check_hlr("RINTF_RINTF", 1, what,
+                  (same_double((double) got_f, c->result) &&
+                   (inexact_f != 0)) ? TRUE : FALSE);
+    }
+}
+
+/*
+ * The results that must not depend on the rounding direction: a zero
+ * remainder has the sign of x in the downward direction too (HLR 01 of
+ * remainder() and remainderf()), and an overflow of nextafter() is an
+ * infinity in the direction toward zero too (HLR 04).
+ */
+static void test_directed(void)
+{
+    double got;
+    float got_f;
+    int32_t raised;
+    int32_t raised_f;
+
+    (void) fesetround(FE_DOWNWARD);
+    got = remainder(6.0, 3.0);
+    got_f = remainderf(6.0F, 3.0F);
+    (void) fesetround(FE_TONEAREST);
+    check_hlr("REMAINDER_REMAINDER", 1, "remainder(6, 3) downward is +0",
+              same_double(got, 0.0));
+    check_hlr("REMAINDERF_REMAINDERF", 1, "remainderf(6, 3) downward is +0",
+              same_double((double) got_f, 0.0));
+    (void) fesetround(FE_TOWARDZERO);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got = nextafter(DBL_MAX, INFINITY);
+    raised = fetestexcept(BINARY_EXCEPTIONS);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got_f = nextafterf(FLT_MAX, INFINITY);
+    raised_f = fetestexcept(BINARY_EXCEPTIONS);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    (void) fesetround(FE_TONEAREST);
+    check_hlr("NEXTAFTER_NEXTAFTER", 4, "nextafter(DBL_MAX, inf) toward 0",
+              (same_double(got, INFINITY) && (raised == FE_OVERFLOW)) ?
+              TRUE : FALSE);
+    check_hlr("NEXTAFTERF_NEXTAFTERF", 4, "nextafterf(FLT_MAX, inf) toward 0",
+              (same_double((double) got_f, INFINITY) &&
+               (raised_f == FE_OVERFLOW)) ? TRUE : FALSE);
+}
+
+/*
+ * The rounding functions at a signaling NaN (HLR 04 of ceil(), floor(),
+ * rint(), round(), trunc() and their float versions): a NaN, and the
+ * invalid exception raised. The NaNs are read from volatile objects of
+ * each type, so that no conversion quiets them before the call.
+ */
+static void test_signaling(void)
+{
+    static const char *const names[] = {
+        "ceil", "floor", "rint", "round", "trunc"
+    };
+    static const char *const ids[] = {
+        "CEIL_CEIL", "FLOOR_FLOOR", "RINT_RINT", "ROUND_ROUND", "TRUNC_TRUNC"
+    };
+    static const char *const fids[] = {
+        "CEILF_CEILF", "FLOORF_FLOORF", "RINTF_RINTF", "ROUNDF_ROUNDF",
+        "TRUNCF_TRUNCF"
+    };
+    static const double_fn_t fns[] = { ceil, floor, rint, round, trunc };
+    static const float_fn_t ffns[] = { ceilf, floorf, rintf, roundf, truncf };
+    volatile double snan = __builtin_nans("");
+    volatile float snanf = __builtin_nansf("");
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(fns) / sizeof(fns[0])); i++) {
+        double got;
+        float got_f;
+        int32_t raised;
+        int32_t raised_f;
+
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = fns[i](snan);
+        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got_f = ffns[i](snanf);
+        raised_f = fetestexcept(CHECKED_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s(signaling NaN)", names[i]);
+        check_hlr(ids[i], 4, what,
+                  ((isnan(got) != 0) && (raised == FE_INVALID)) ?
+                  TRUE : FALSE);
+        (void) snprintf(what, sizeof(what), "%sf(signaling NaN)", names[i]);
+        check_hlr(fids[i], 4, what,
+                  ((isnan(got_f) != 0) && (raised_f == FE_INVALID)) ?
+                  TRUE : FALSE);
+    }
 }
 
 /*
@@ -1868,6 +2333,10 @@ void main(void)
     test_exact();
     test_overflow();
     test_lgamma();
+    test_binary();
+    test_rint();
+    test_directed();
+    test_signaling();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

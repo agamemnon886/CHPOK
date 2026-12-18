@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * remainderf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -77,15 +79,43 @@
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_REMAINDERF_REMAINDERF_01}: If @p x is finite and not zero
+ *   and @p y is finite and not zero, @p remainderf() shall return @p x minus
+ *   @p n times @p y, exactly, with @p n the integral value nearest to the
+ *   quotient of @p x by @p y, the even one if two are as near.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDERF_REMAINDERF_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDERF_REMAINDERF_02}: If @p x is +0 or -0 and @p y is
+ *   neither zero nor a NaN, @p remainderf() shall return @p x.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDERF_REMAINDERF_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDERF_REMAINDERF_03}: If @p x is finite and @p y is
+ *   an infinity, @p remainderf() shall return @p x.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDERF_REMAINDERF_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDERF_REMAINDERF_04}: If @p x is an infinity or @p y
+ *   is +0 or -0, and neither is a NaN, @p remainderf() shall return a NaN and
+ *   raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDERF_REMAINDERF_01}
+ * - @hlrid{HLRQ_LIBM_REMAINDERF_REMAINDERF_05}: If @p x or @p y is a NaN,
+ *   @p remainderf() shall return a NaN.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_REMAINDERF_REMAINDERF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_REMAINDERF_REMAINDERF_01}: @p remainderf() shall call
+ *   @p{__ieee754_remainderf()} once with @p x and @p y, and return its result.
+ *   @traced_from{HLRQ_LIBM_REMAINDERF_REMAINDERF_01,
+ *     HLRQ_LIBM_REMAINDERF_REMAINDERF_02, HLRQ_LIBM_REMAINDERF_REMAINDERF_03,
+ *     HLRQ_LIBM_REMAINDERF_REMAINDERF_04, HLRQ_LIBM_REMAINDERF_REMAINDERF_05}
  *
  * @design
  * 1. Call @p{__ieee754_remainderf()} with the arguments @p x and @p y, and
- *    return its result.
+ *    return its result. @llrref{LLRQ_LIBM_REMAINDERF_REMAINDERF_01}
  *
  * @calls
- * - @p{__ieee754_remainderf()}
+ * - `__ieee754_remainderf()`
  */
 float
 remainderf(float x, float y)	/* wrapper remainder */

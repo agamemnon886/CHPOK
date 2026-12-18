@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * copysignf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -70,7 +72,7 @@
  * @row{y, float, [in] The second argument.}
  * @endtable
  *
- * @return The result.
+ * @return The magnitude of x with the sign of y.
  *
  * @globals
  * None.
@@ -82,15 +84,27 @@
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}: @p copysignf() shall return the
+ *   value with the magnitude of @p x and the sign of @p y, a NaN if @p x is a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_MANIP_001}
+ *   @traces_to{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}: @p copysignf() shall set the sign
+ *   bit of the bits of @p x to that of the bits of @p y, keeping its other
+ *   bits, and return @p x.
+ *   @traced_from{HLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
+ *    @llrref{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p iy and @p y.
+ *    @llrref{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  * 3. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
  *    @p{(ix&0x7fffffff)|(iy&0x80000000)}.
- * 4. Return @p x.
+ *    @llrref{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
+ * 4. Return @p x. @llrref{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  *
  * @calls
  * None.

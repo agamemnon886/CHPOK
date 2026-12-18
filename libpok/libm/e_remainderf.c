@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: a zero result gets the sign of x,
+ * as in FreeBSD's lib/msun/src/e_remainderf.c (main, 2813ca7d2514) (in the
+ * downward rounding direction x-p gave -0, whose sign the sign of x then
+ * inverted); high and low level requirements of __ieee754_remainderf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -71,7 +75,8 @@ static const float zero = 0.0;
  * @row{p, float, [in] The divisor.}
  * @endtable
  *
- * @return The result.
+ * @return The remainder of x divided by p, the quotient rounded to the nearest
+ * integral value.
  *
  * @globals
  * @table
@@ -87,44 +92,232 @@ static const float zero = 0.0;
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}: If @p x is finite
+ *   and not zero and @p p is finite and not zero, @p{__ieee754_remainderf()}
+ *   shall return @p x minus @p n times @p p, exactly, with @p n the integral
+ *   value nearest to the quotient of @p x by @p p, the even one if two are as
+ *   near.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
+ * - @hlrid{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02}: If @p x is +0 or -0
+ *   and @p p is neither zero nor a NaN, @p{__ieee754_remainderf()} shall return
+ *   @p x.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
+ * - @hlrid{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03}: If @p x is finite
+ *   and @p p is an infinity, @p{__ieee754_remainderf()} shall return @p x.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
+ * - @hlrid{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04}: If @p x is an
+ *   infinity or @p p is +0 or -0, and neither is a NaN,
+ *   @p{__ieee754_remainderf()} shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02}
+ * - @hlrid{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05}: If @p x or @p p is
+ *   a NaN, @p{__ieee754_remainderf()} shall return a NaN.
+ *   @traced_from{SRQ_LIBM_REM_002}
+ *   @traces_to{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01,
+ *     LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}: If @p hp, the bits
+ *   of @p p without its sign bit, is 0, @p{__ieee754_remainderf()} shall return
+ *   @p{(x*p)/(x*p)}.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02}: If @p p is not zero
+ *   and either @p hx, the bits of @p x without its sign bit, is at least
+ *   @p{0x7f800000} (@p x is an infinity or a NaN) or @p hp is greater than
+ *   @p{0x7f800000} (@p p is a NaN), @p{__ieee754_remainderf()} shall return
+ *   @p{(x*p)/(x*p)}.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03}: If and only if @p x
+ *   is finite, @p p is neither zero nor a NaN and @p hp is not greater than
+ *   @p{0x7effffff}, @p{__ieee754_remainderf()} shall call @p{__ieee754_fmodf()}
+ *   once with @p x and @p{p+p} and set @p x to its result.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04}: If @p x is finite
+ *   and @p p is neither zero nor a NaN and @p{(hx-hp)} is 0 (the magnitudes of
+ *   @p x and @p p are equal), @p{__ieee754_remainderf()} shall return
+ *   @p{zero*x}.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05}: If @p x is finite
+ *   and @p p is neither zero nor a NaN and @p{(hx-hp)} is not 0,
+ *   @p{__ieee754_remainderf()} shall call @p fabsf() once with @p x and once
+ *   with @p p, and set @p x and @p p to their results.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06}: If and only if @p x
+ *   is finite, @p p is neither zero nor a NaN, @p{(hx-hp)} is not 0, @p hp is
+ *   less than @p{0x01000000} and @p{x+x} is greater than @p p,
+ *   @p{__ieee754_remainderf()} shall subtract @p p from @p x.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07}: If and only if @p x
+ *   is finite, @p p is neither zero nor a NaN, @p{(hx-hp)} is not 0, @p hp is
+ *   less than @p{0x01000000}, @p{x+x} is greater than @p p and then the new
+ *   @p{x+x} is at least @p p, @p{__ieee754_remainderf()} shall subtract @p p
+ *   from @p x a second time.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08}: If @p x is finite
+ *   and @p p is neither zero nor a NaN, @p{(hx-hp)} is not 0 and @p hp is at
+ *   least @p{0x01000000}, @p{__ieee754_remainderf()} shall set @p p_half to
+ *   @p{(float)0.5*p}.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09}: If and only if @p x
+ *   is finite, @p p is neither zero nor a NaN, @p{(hx-hp)} is not 0, @p hp is
+ *   at least @p{0x01000000} and @p x is greater than @p p_half,
+ *   @p{__ieee754_remainderf()} shall subtract @p p from @p x.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10}: If and only if @p x
+ *   is finite, @p p is neither zero nor a NaN, @p{(hx-hp)} is not 0, @p hp is
+ *   at least @p{0x01000000}, @p x is greater than @p p_half and then the new
+ *   @p x is at least @p p_half, @p{__ieee754_remainderf()} shall subtract @p p
+ *   from @p x a second time.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11}: If and only if @p x
+ *   is finite, @p p is neither zero nor a NaN, @p{(hx-hp)} is not 0 and the new
+ *   @p x is zero, @p{__ieee754_remainderf()} shall set @p hx, the bits of @p x,
+ *   to 0.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}
+ * - @llrid{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}: If @p x is finite
+ *   and @p p is neither zero nor a NaN and @p{(hx-hp)} is not 0,
+ *   @p{__ieee754_remainderf()} shall set the bits of @p x to @p hx with its
+ *   sign bit toggled by @p sx, the sign bit of the argument @p x, and return
+ *   @p x.
+ *   @traced_from{HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02,
+ *     HLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
  * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hp and @p p.
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
  * 3. Set @p sx to @p{hx&0x80000000}.
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11}
  * 4. Keep only the bits @p{0x7fffffff} of @p hp.
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
  * 5. Keep only the bits @p{0x7fffffff} of @p hx.
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11},
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
  * 6. If @p hp is equal to @p 0:
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_01}
  *    1. Return @p{(x*p)/(x*p)}.
  * 7. If @p hx is greater than or equal to @p{0x7f800000} or @p hp is greater
  *    than @p{0x7f800000}:
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_02}
  *    1. Return @p{(x*p)/(x*p)}.
  * 8. If @p hp is less than or equal to @p{0x7effffff}:
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_03}
  *    1. Call @p{__ieee754_fmodf()} with the arguments @p x and @p{p+p}, and
  *       store the result in @p x.
  * 9. If @p{(hx-hp)} is equal to @p 0:
+ *    @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_04}
  *    1. Return @p{zero*x}.
  * 10. Call @p fabsf() with the argument @p x, and store the result in @p x.
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05}
  * 11. Call @p fabsf() with the argument @p p, and store the result in @p p.
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_05}
  * 12. If @p hp is less than @p{0x01000000}:
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06},
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07}
  *     1. If @p{x+x} is greater than @p{p}:
+ *        @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06},
+ *        @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07}
  *        1. Subtract @p p from @p x.
+ *           @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_06}
  *        2. If @p{x+x} is greater than or equal to @p{p}:
+ *           @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_07}
  *           1. Subtract @p p from @p x.
- * 13. Otherwise:
+ * 13. Otherwise: @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08},
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09},
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10}
  *     1. Set @p p_half to @p{(float)0.5*p}.
+ *        @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_08}
  *     2. If @p x is greater than @p{p_half}:
+ *        @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09},
+ *        @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10}
  *        1. Subtract @p p from @p x.
+ *           @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_09}
  *        2. If @p x is greater than or equal to @p{p_half}:
+ *           @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_10}
  *           1. Subtract @p p from @p x.
  * 14. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
- * 15. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p{hx^sx}.
- * 16. Return @p x.
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11},
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
+ * 15. If @p{(hx&0x7fffffff)} is equal to @p 0:
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11}
+ *     1. Set @p hx to @p 0.
+ *        @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_11}
+ * 16. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p{hx^sx}.
+ *     @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
+ * 17. Return @p x. @llrref{LLRQ_LIBM_E_REMAINDERF___IEEE754_REMAINDERF_12}
  *
  * @calls
- * - @p{__ieee754_fmodf()}
+ * - `__ieee754_fmodf()`
  * - fabsf()
  */
 float
@@ -164,6 +357,7 @@ __ieee754_remainderf(float x, float p)
 	    }
 	}
 	GET_FLOAT_WORD(hx,x);
+	if ((hx&0x7fffffff)==0) hx = 0;
 	SET_FLOAT_WORD(x,hx^sx);
 	return x;
 }
