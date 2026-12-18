@@ -139,14 +139,18 @@ libm    One partition. P1 checks libpok's mathematical library: the
         with the default environment, whatever the main process left in
         its own, and keeps its own while the other changes its; ENV_A
         prints the DONE line. The trigonometric, hyperbolic, exponential,
-        logarithmic and power functions (sin() ... atan2(), sinh() ...
-        atanh(), exp(), expm1(), log(), log10(), log1p(), log2(), cbrt(),
-        hypot(), pow(), sqrt(), and their float versions) are checked
-        against the exact values of P1/src/refs.c: at 40 arguments of
-        each, the result must be within 2 ulp (sqrt() and sqrtf(): half an
-        ulp, they round correctly); and their special values (zeros,
+        logarithmic, power, error and gamma functions (sin() ... atan2(),
+        sinh() ... atanh(), exp(), expm1(), log(), log10(), log1p(),
+        log2(), cbrt(), hypot(), pow(), sqrt(), erf(), erfc(), lgamma(),
+        and their float versions) are checked against the exact values of
+        P1/src/refs.c: at 40 arguments of each, the result must be within
+        2 ulp (sqrt() and sqrtf(): half an ulp, they round correctly;
+        erfc() and lgamma() in double: 3 ulp, lgamma() at 40 negative
+        arguments: 4 ulp of the largest of 1, its result and lgamma() of
+        the opposite argument); and their special values (zeros,
         infinities, NaNs, arguments out of the domain, poles and
-        overflows) and the exceptions that they raise. fabs(), frexp(),
+        overflows), the exceptions that they raise and the sign that
+        lgamma() and lgammaf() store in signgam. fabs(), frexp(),
         ilogb(), ldexp(), logb(), modf() and scalbn(), in double and
         float, are checked for their exact results (subnormal numbers,
         rounding to a subnormal, overflow and powers near INT_MAX

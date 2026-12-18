@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-17: the references of exp(),
  * expm1(), log(), log10(), log1p() and log2(), and of cbrt(), hypot(),
  * pow() and sqrt(); the two arguments of a function of two are y and x.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-18: the references of erf(),
+ * erfc() and lgamma(), and of lgamma() at negative arguments.
  */
 
 /*
@@ -125,6 +128,18 @@ extern const ref_double_t ref_pow[REF_COUNT];
 extern const ref_float_t ref_powf[REF_COUNT];
 extern const ref_double_t ref_sqrt[REF_COUNT];
 extern const ref_float_t ref_sqrtf[REF_COUNT];
+extern const ref_double_t ref_erf[REF_COUNT];
+extern const ref_float_t ref_erff[REF_COUNT];
+extern const ref_double_t ref_erfc[REF_COUNT];
+extern const ref_float_t ref_erfcf[REF_COUNT];
+extern const ref_double_t ref_lgamma[REF_COUNT];
+extern const ref_float_t ref_lgammaf[REF_COUNT];
+/*
+ * Negative arguments of lgamma() (y), with the largest of 1, the magnitude
+ * of the result and the magnitude of lgamma() of -y, rounded to a double
+ * (x): the bound of the error of its HLR for a negative argument.
+ */
+extern const ref_double_t ref_lgamma_neg[REF_COUNT];
 extern const ref_constant_t ref_constants[REF_CONSTANTS];
 
 #endif

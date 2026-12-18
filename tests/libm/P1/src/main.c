@@ -48,6 +48,13 @@
  * rounded at the arguments of refs.c (the table of the functions takes
  * those of two arguments), their special values, the overflows of
  * hypot() and pow(), and fabs() with the exact functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-18: the error and gamma functions:
+ * erf(), erfc() and lgamma() in double and float within the bounds of
+ * their HLRs at the arguments of refs.c (each function has a bound for
+ * double and one for float), lgamma() at negative arguments within its
+ * bound relative to the terms that cancel, their special values, the
+ * overflow of lgamma() and the sign that it stores in signgam.
  */
 
 /*
@@ -60,9 +67,10 @@
  * double infinity), the comparison macros, and the floating-point
  * environment of <fenv.h>, which the processes ENV_A and ENV_B check per
  * process in NORMAL mode (ENV_A prints the DONE line), the
- * trigonometric, hyperbolic, exponential, logarithmic and power functions:
- * their accuracy against the references of refs.c, and their special
- * values and exceptions, and the functions with an exact result (fabs(),
+ * trigonometric, hyperbolic, exponential, logarithmic, power, error and
+ * gamma functions: their accuracy against the references of refs.c, and
+ * their special values and exceptions (and the sign that lgamma() stores),
+ * and the functions with an exact result (fabs(),
  * frexp(), ilogb(), ldexp(), logb(), modf(), scalbn()): their results,
  * what they store and their exceptions. The
  * other references are written with GCC's built-in constants and
@@ -125,6 +133,22 @@
 #define MAX_ULP 2.0
 /* The bound of sqrt() and sqrtf(), which round correctly: half an ulp. */
 #define SQRT_ULP 0.5
+/* The bound of erfc() and lgamma() in double, which their HLRs state. */
+#define ERFC_LGAMMA_ULP 3.0
+/*
+ * The bound of lgamma() at a negative argument, in ulp of the largest of
+ * 1, the magnitude of the result and that of lgamma() of the opposite
+ * argument (the terms whose difference it computes).
+ */
+#define LGAMMA_NEG_ULP 4.0
+/* Arguments whose lgamma() overflows: in double and in float. */
+#define LGAMMA_OVERFLOW 1.0e306
+#define LGAMMAF_OVERFLOW 1.0e37F
+/* The HLRs of lgamma() and lgammaf() that the test of lgamma() checks. */
+#define LGAMMA_HLR_OVERFLOW 6
+#define LGAMMA_HLR_PLUS 7
+#define LGAMMA_HLR_MINUS 8
+#define LGAMMA_HLR_NEGATIVE 9
 /* The error given to an infinite or NaN result: above any bound. */
 #define BAD_ERROR 1.0e9
 
@@ -843,57 +867,64 @@ typedef struct {
     const ref_float_t *fref;
     double_fn2_t d2;
     float_fn2_t f2;
-    double max_ulp;
+    double max_ulp;     /* The bound of HLR 01 in double, in ulp. */
+    double max_ulp_f;   /* The bound of HLR 01 in float. */
 } unary_t;
 
 static const unary_t unary[] = {
     /* A function of two arguments has d and f NULL, and d2 and f2. */
     { "sin", "SIN_SIN", "SINF_SINF", sin, sinf, ref_sin, ref_sinf, NULL, NULL,
-      MAX_ULP },
+      MAX_ULP, MAX_ULP },
     { "cos", "COS_COS", "COSF_COSF", cos, cosf, ref_cos, ref_cosf, NULL, NULL,
-      MAX_ULP },
+      MAX_ULP, MAX_ULP },
     { "tan", "TAN_TAN", "TANF_TANF", tan, tanf, ref_tan, ref_tanf, NULL, NULL,
-      MAX_ULP },
+      MAX_ULP, MAX_ULP },
     { "asin", "ASIN_ASIN", "ASINF_ASINF", asin, asinf, ref_asin, ref_asinf,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "acos", "ACOS_ACOS", "ACOSF_ACOSF", acos, acosf, ref_acos, ref_acosf,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "atan", "ATAN_ATAN", "ATANF_ATANF", atan, atanf, ref_atan, ref_atanf,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "sinh", "SINH_SINH", "SINHF_SINHF", sinh, sinhf, ref_sinh, ref_sinhf,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "cosh", "COSH_COSH", "COSHF_COSHF", cosh, coshf, ref_cosh, ref_coshf,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "tanh", "TANH_TANH", "TANHF_TANHF", tanh, tanhf, ref_tanh, ref_tanhf,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "asinh", "ASINH_ASINH", "ASINHF_ASINHF", asinh, asinhf, ref_asinh,
-      ref_asinhf, NULL, NULL, MAX_ULP },
+      ref_asinhf, NULL, NULL, MAX_ULP, MAX_ULP },
     { "acosh", "ACOSH_ACOSH", "ACOSHF_ACOSHF", acosh, acoshf, ref_acosh,
-      ref_acoshf, NULL, NULL, MAX_ULP },
+      ref_acoshf, NULL, NULL, MAX_ULP, MAX_ULP },
     { "atanh", "ATANH_ATANH", "ATANHF_ATANHF", atanh, atanhf, ref_atanh,
-      ref_atanhf, NULL, NULL, MAX_ULP },
+      ref_atanhf, NULL, NULL, MAX_ULP, MAX_ULP },
     { "exp", "EXP_EXP", "EXPF_EXPF", exp, expf, ref_exp, ref_expf, NULL, NULL,
-      MAX_ULP },
+      MAX_ULP, MAX_ULP },
     { "expm1", "EXPM1_EXPM1", "EXPM1F_EXPM1F", expm1, expm1f, ref_expm1,
-      ref_expm1f, NULL, NULL, MAX_ULP },
+      ref_expm1f, NULL, NULL, MAX_ULP, MAX_ULP },
     { "log", "LOG_LOG", "LOGF_LOGF", log, logf, ref_log, ref_logf, NULL, NULL,
-      MAX_ULP },
+      MAX_ULP, MAX_ULP },
     { "log10", "LOG10_LOG10", "LOG10F_LOG10F", log10, log10f, ref_log10,
-      ref_log10f, NULL, NULL, MAX_ULP },
+      ref_log10f, NULL, NULL, MAX_ULP, MAX_ULP },
     { "log1p", "LOG1P_LOG1P", "LOG1PF_LOG1PF", log1p, log1pf, ref_log1p,
-      ref_log1pf, NULL, NULL, MAX_ULP },
+      ref_log1pf, NULL, NULL, MAX_ULP, MAX_ULP },
     { "log2", "LOG2_LOG2", "LOG2F_LOG2F", log2, log2f, ref_log2, ref_log2f,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "cbrt", "CBRT_CBRT", "CBRTF_CBRTF", cbrt, cbrtf, ref_cbrt, ref_cbrtf,
-      NULL, NULL, MAX_ULP },
+      NULL, NULL, MAX_ULP, MAX_ULP },
     { "sqrt", "SQRT_SQRT", "SQRTF_SQRTF", sqrt, sqrtf, ref_sqrt, ref_sqrtf,
-      NULL, NULL, SQRT_ULP },
+      NULL, NULL, SQRT_ULP, SQRT_ULP },
     { "atan2", "ATAN2_ATAN2", "ATAN2F_ATAN2F", NULL, NULL, ref_atan2,
-      ref_atan2f, atan2, atan2f, MAX_ULP },
+      ref_atan2f, atan2, atan2f, MAX_ULP, MAX_ULP },
     { "hypot", "HYPOT_HYPOT", "HYPOTF_HYPOTF", NULL, NULL, ref_hypot,
-      ref_hypotf, hypot, hypotf, MAX_ULP },
+      ref_hypotf, hypot, hypotf, MAX_ULP, MAX_ULP },
     { "pow", "POW_POW", "POWF_POWF", NULL, NULL, ref_pow, ref_powf, pow, powf,
-      MAX_ULP }
+      MAX_ULP, MAX_ULP },
+    { "erf", "ERF_ERF", "ERFF_ERFF", erf, erff, ref_erf, ref_erff, NULL, NULL,
+      MAX_ULP, MAX_ULP },
+    { "erfc", "ERF_ERFC", "ERFF_ERFCF", erfc, erfcf, ref_erfc, ref_erfcf,
+      NULL, NULL, ERFC_LGAMMA_ULP, MAX_ULP },
+    { "lgamma", "LGAMMA_LGAMMA", "LGAMMAF_LGAMMAF", lgamma, lgammaf,
+      ref_lgamma, ref_lgammaf, NULL, NULL, ERFC_LGAMMA_ULP, MAX_ULP }
 };
 
 #define N_UNARY (sizeof(unary) / sizeof(unary[0]))
@@ -973,14 +1004,14 @@ static void test_accuracy(void)
         (void) snprintf(what, sizeof(what), "%s() within %g ulp at %d "
                         "arguments", u->name, u->max_ulp, REF_COUNT);
         check_hlr(u->id, 1, what, worst <= u->max_ulp);
-        if (worst_f > u->max_ulp) {
+        if (worst_f > u->max_ulp_f) {
             (void) printf("worst %sf(%a, %a): %g ulp\n", u->name,
                           (double) float_of(u->fref[at_f].y),
                           (double) float_of(u->fref[at_f].x), worst_f);
         }
         (void) snprintf(what, sizeof(what), "%sf() within %g ulp at %d "
-                        "arguments", u->name, u->max_ulp, REF_COUNT);
-        check_hlr(u->fid, 1, what, worst_f <= u->max_ulp);
+                        "arguments", u->name, u->max_ulp_f, REF_COUNT);
+        check_hlr(u->fid, 1, what, worst_f <= u->max_ulp_f);
     }
 }
 
@@ -1263,7 +1294,28 @@ static void test_specials(void)
         { "pow", 18, INFINITY, 3.0, RESULT_NUMBER, INFINITY, 0, 0 },
         { "pow", 19, -INFINITY, 2.0, RESULT_NUMBER, INFINITY, 0, 0 },
         { "pow", 19, -INFINITY, 0.5, RESULT_NUMBER, INFINITY, 0, 0 },
-        { "pow", 19, INFINITY, INFINITY, RESULT_NUMBER, INFINITY, 0, 0 }
+        { "pow", 19, INFINITY, INFINITY, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "erf", 2, 0.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "erf", 2, -0.0, 0.0, RESULT_NUMBER, -0.0, 0, 0 },
+        { "erf", 3, INFINITY, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "erf", 3, -INFINITY, 0.0, RESULT_NUMBER, -1.0, 0, 0 },
+        { "erf", 4, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "erfc", 2, 0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "erfc", 2, -0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "erfc", 3, INFINITY, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "erfc", 4, -INFINITY, 0.0, RESULT_NUMBER, 2.0, 0, 0 },
+        { "erfc", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "lgamma", 2, 1.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "lgamma", 2, 2.0, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "lgamma", 3, 0.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "lgamma", 3, -0.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "lgamma", 3, -1.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "lgamma", 3, -2.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "lgamma", 3, -1.0e30, 0.0, RESULT_NUMBER, INFINITY, 0,
+          FE_DIVBYZERO },
+        { "lgamma", 4, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "lgamma", 4, -INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "lgamma", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 }
     };
     char what[NAME_SIZE];
     size_t i;
@@ -1638,6 +1690,96 @@ static void test_overflow(void)
     }
 }
 
+/* An argument of lgamma() and the sign that it stores in signgam. */
+typedef struct {
+    double x;
+    int32_t sign;
+} sign_case_t;
+
+/*
+ * The checks of lgamma() and lgammaf() that the table of the special cases
+ * can't make: the error at the negative arguments of refs.c relative to the
+ * terms that cancel (HLR 09 of lgamma()), the overflow, whose arguments
+ * differ in double and in float (HLR 06), and the sign that they store in
+ * signgam (HLRs 07 and 08).
+ */
+static void test_lgamma(void)
+{
+    static const sign_case_t signs[] = {
+        { 0.5, 1 }, { 3.0, 1 }, { 0.0, 1 }, { -0.0, -1 }, { INFINITY, 1 },
+        { -INFINITY, 1 }, { NAN, 1 }, { -1.0, 1 }, { -1.0e30, 1 },
+        { -0.5, -1 }, { -1.5, 1 }, { -2.5, -1 }, { -1.0e-30, -1 }
+    };
+    char what[NAME_SIZE];
+    double worst = 0.0;
+    size_t at = 0U;
+    size_t k;
+    double got;
+    float got_f;
+    int32_t raised;
+
+    for (k = 0U; k < (size_t) REF_COUNT; k++) {
+        const ref_double_t *r = &ref_lgamma_neg[k];
+        double err;
+
+        got = lgamma(double_of(r->y));
+        err = magnitude((got - double_of(r->hi)) - double_of(r->lo)) /
+            ulp_double(double_of(r->x));
+        if ((isnan(got) != 0) || (isinf(got) != 0)) {
+            err = BAD_ERROR;
+        }
+        if (err > worst) {
+            worst = err;
+            at = k;
+        }
+    }
+    if (worst > LGAMMA_NEG_ULP) {
+        (void) printf("worst lgamma(%a): %g ulp\n",
+                      double_of(ref_lgamma_neg[at].y), worst);
+    }
+    (void) snprintf(what, sizeof(what), "lgamma() within %g ulp of the "
+                    "terms at %d negative arguments", LGAMMA_NEG_ULP,
+                    REF_COUNT);
+    check_hlr("LGAMMA_LGAMMA", LGAMMA_HLR_NEGATIVE, what,
+              (worst <= LGAMMA_NEG_ULP) ? TRUE : FALSE);
+
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got = lgamma(LGAMMA_OVERFLOW);
+    raised = fetestexcept(CHECKED_EXCEPTIONS);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    (void) snprintf(what, sizeof(what), "lgamma() overflows at %g",
+                    LGAMMA_OVERFLOW);
+    check_hlr("LGAMMA_LGAMMA", LGAMMA_HLR_OVERFLOW, what,
+              (same_double(got, INFINITY) && (raised == FE_OVERFLOW)) ?
+              TRUE : FALSE);
+    got_f = lgammaf(LGAMMAF_OVERFLOW);
+    raised = fetestexcept(CHECKED_EXCEPTIONS);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    (void) snprintf(what, sizeof(what), "lgammaf() overflows at %g",
+                    (double) LGAMMAF_OVERFLOW);
+    check_hlr("LGAMMAF_LGAMMAF", LGAMMA_HLR_OVERFLOW, what,
+              (same_double((double) got_f, INFINITY) &&
+               (raised == FE_OVERFLOW)) ? TRUE : FALSE);
+
+    for (k = 0U; k < (sizeof(signs) / sizeof(signs[0])); k++) {
+        const sign_case_t *c = &signs[k];
+        const int32_t hlr = (c->sign > 0) ? LGAMMA_HLR_PLUS :
+            LGAMMA_HLR_MINUS;
+
+        signgam = 0;
+        (void) lgamma(c->x);
+        (void) snprintf(what, sizeof(what), "signgam of lgamma(%g)", c->x);
+        check_hlr("LGAMMA_LGAMMA", hlr, what,
+                  ((int32_t) signgam == c->sign) ? TRUE : FALSE);
+        signgam = 0;
+        (void) lgammaf((float) c->x);
+        (void) snprintf(what, sizeof(what), "signgam of lgammaf(%g)", c->x);
+        check_hlr("LGAMMAF_LGAMMAF", hlr, what,
+                  ((int32_t) signgam == c->sign) ? TRUE : FALSE);
+    }
+    (void) feclearexcept(FE_ALL_EXCEPT);
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -1725,6 +1867,7 @@ void main(void)
     test_specials();
     test_exact();
     test_overflow();
+    test_lgamma();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

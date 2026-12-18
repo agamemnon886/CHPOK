@@ -41,6 +41,8 @@
  * isnan() as functions, scalb(), significand(), the float Bessel functions, and
  * the float versions of these); y0(), y1() and yn() are declared, and the
  * Bessel functions and signgam are visible with the XSI option only.
+ * Modified by Kirill Brazhnikov, 2026-12-18: erfc() and erfcf() are
+ * declared (the library defines them).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -795,6 +797,8 @@ double   cosh(double x);
 float    coshf(float x);
 double   erf(double x);
 float    erff(float x);
+double   erfc(double x);
+float    erfcf(float x);
 double   exp(double x);
 float    expf(float x);
 double   expm1(double x);

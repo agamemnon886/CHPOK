@@ -27,6 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * erf() and erfc().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -230,7 +232,7 @@ sb7  = -2.24409524465858183362e+01; /* 0xC03670E2, 0x42712D62 */
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The error function of x.
  *
  * @globals
  * @table
@@ -310,61 +312,177 @@ sb7  = -2.24409524465858183362e+01; /* 0xC03670E2, 0x42712D62 */
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ERF_ERF_01}: If @p x is finite and not zero, @p erf()
+ *   shall return the error function of @p x within 2 ulp of the exact value
+ *   when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_ERF_001, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ERF_ERF_02, LLRQ_LIBM_ERF_ERF_03,
+ *     LLRQ_LIBM_ERF_ERF_04, LLRQ_LIBM_ERF_ERF_05, LLRQ_LIBM_ERF_ERF_06,
+ *     LLRQ_LIBM_ERF_ERF_07, LLRQ_LIBM_ERF_ERF_08, LLRQ_LIBM_ERF_ERF_09,
+ *     LLRQ_LIBM_ERF_ERF_10, LLRQ_LIBM_ERF_ERF_11, LLRQ_LIBM_ERF_ERF_12,
+ *     LLRQ_LIBM_ERF_ERF_13, LLRQ_LIBM_ERF_ERF_14, LLRQ_LIBM_ERF_ERF_15}
+ * - @hlrid{HLRQ_LIBM_ERF_ERF_02}: If @p x is +0 or -0, @p erf() shall return
+ *   @p x.
+ *   @traced_from{SRQ_LIBM_ERF_001}
+ *   @traces_to{LLRQ_LIBM_ERF_ERF_02}
+ * - @hlrid{HLRQ_LIBM_ERF_ERF_03}: If @p x is an infinity, @p erf() shall return
+ *   1 with the sign of @p x.
+ *   @traced_from{SRQ_LIBM_ERF_001}
+ *   @traces_to{LLRQ_LIBM_ERF_ERF_01}
+ * - @hlrid{HLRQ_LIBM_ERF_ERF_04}: If @p x is a NaN, @p erf() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_ERF_001}
+ *   @traces_to{LLRQ_LIBM_ERF_ERF_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ERF_ERF_01}: If @p ix, the high word of @p x without its
+ *   sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a NaN),
+ *   @p erf() shall return @p{(double)(1-i)+one/x}, with @p i 2 if the sign bit
+ *   of @p x is set and 0 if it is not.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_03, HLRQ_LIBM_ERF_ERF_04}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_02}: If @p ix is less than @p{0x00800000},
+ *   @p erf() shall return @p{0.125*(8.0*x+efx8*x)}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01, HLRQ_LIBM_ERF_ERF_02}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_03}: If @p ix is at least @p{0x00800000} and less
+ *   than @p{0x3e300000}, @p erf() shall return @p{x + efx*x}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_04}: If @p ix is at least @p{0x3e300000} and less
+ *   than @p{0x3feb0000}, @p erf() shall set @p z to @p{x*x}, @p r to
+ *   @p{pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))}, @p s to
+ *   @p{one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))} and @p y to @p{r/s}, and
+ *   return @p{x + x*y}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_05}: If @p ix is at least @p{0x3feb0000} and less
+ *   than @p{0x3ff40000}, @p erf() shall call @p fabs() once with @p x and set
+ *   @p s to its result minus @p one, @p P to
+ *   @p{pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))} and @p Q to
+ *   @p{one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_06}: If @p ix is at least @p{0x3feb0000} and less
+ *   than @p{0x3ff40000} and @p hx, the high word of @p x, is not less than 0,
+ *   @p erf() shall return @p{erx + P/Q}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_07}: If @p ix is at least @p{0x3feb0000} and less
+ *   than @p{0x3ff40000} and @p hx is less than 0, @p erf() shall return
+ *   @p{-erx - P/Q}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_08}: If @p ix is at least @p{0x40180000} and less
+ *   than @p{0x7ff00000} and @p hx is not less than 0, @p erf() shall return
+ *   @p{one-tiny}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_09}: If @p ix is at least @p{0x40180000} and less
+ *   than @p{0x7ff00000} and @p hx is less than 0, @p erf() shall return
+ *   @p{tiny-one}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_10}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x40180000}, @p erf() shall call @p fabs() once with @p x, store
+ *   its result in @p x and set @p s to @p{one/(x*x)}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_11}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x4006DB6E}, @p erf() shall set @p R to
+ *   @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))} and @p S to
+ *   @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_12}: If @p ix is at least @p{0x4006DB6E} and less
+ *   than @p{0x40180000}, @p erf() shall set @p R to
+ *   @p{rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))} and @p S to
+ *   @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7))))))}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_13}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x40180000}, @p erf() shall set @p z to @p x with its low word 0
+ *   and @p r to the product of the results of @p{__ieee754_exp()} called once
+ *   with @p{-z*z-0.5625} and once with @p{(z-x)*(z+x)+R/S}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_14}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x40180000} and @p hx is not less than 0, @p erf() shall return
+ *   @p{one-r/x}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERF_15}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x40180000} and @p hx is less than 0, @p erf() shall return
+ *   @p{r/x-one}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERF_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_ERF_ERF_01}, @llrref{LLRQ_LIBM_ERF_ERF_02},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_03}, @llrref{LLRQ_LIBM_ERF_ERF_04},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_05}, @llrref{LLRQ_LIBM_ERF_ERF_06},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_07}, @llrref{LLRQ_LIBM_ERF_ERF_08},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_09}, @llrref{LLRQ_LIBM_ERF_ERF_10},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_11}, @llrref{LLRQ_LIBM_ERF_ERF_12},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_13}, @llrref{LLRQ_LIBM_ERF_ERF_14},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_15}
+ * 2. Set @p ix to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_ERF_ERF_01},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_02}, @llrref{LLRQ_LIBM_ERF_ERF_03},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_04}, @llrref{LLRQ_LIBM_ERF_ERF_05},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_06}, @llrref{LLRQ_LIBM_ERF_ERF_07},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_08}, @llrref{LLRQ_LIBM_ERF_ERF_09},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_10}, @llrref{LLRQ_LIBM_ERF_ERF_11},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_12}, @llrref{LLRQ_LIBM_ERF_ERF_13},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_14}, @llrref{LLRQ_LIBM_ERF_ERF_15}
  * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
+ *    @llrref{LLRQ_LIBM_ERF_ERF_01}
  *    1. Set @p i to @p{((uint32_t)hx>>31)<<1}.
  *    2. Return @p{(double)(1-i)+one/x}.
- * 4. If @p ix is less than @p{0x3feb0000}:
- *    1. If @p ix is less than @p{0x3e300000}:
- *       1. If @p ix is less than @p{0x00800000}:
+ * 4. If @p ix is less than @p{0x3feb0000}: @llrref{LLRQ_LIBM_ERF_ERF_02},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_03}, @llrref{LLRQ_LIBM_ERF_ERF_04}
+ *    1. If @p ix is less than @p{0x3e300000}: @llrref{LLRQ_LIBM_ERF_ERF_02},
+ *       @llrref{LLRQ_LIBM_ERF_ERF_03}
+ *       1. If @p ix is less than @p{0x00800000}: @llrref{LLRQ_LIBM_ERF_ERF_02}
  *          1. Return @p{0.125*(8.0*x+efx8*x)}.
- *       2. Return @p{x + efx*x}.
- *    2. Set @p z to @p{x*x}.
+ *       2. Return @p{x + efx*x}. @llrref{LLRQ_LIBM_ERF_ERF_03}
+ *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ERF_ERF_04}
  *    3. Set @p r to @p{pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))}.
+ *       @llrref{LLRQ_LIBM_ERF_ERF_04}
  *    4. Set @p s to @p{one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))}.
- *    5. Set @p y to @p{r/s}.
- *    6. Return @p{x + x*y}.
- * 5. If @p ix is less than @p{0x3ff40000}:
- *    1. Set @p s to @p{fabs(x)-one}.
+ *       @llrref{LLRQ_LIBM_ERF_ERF_04}
+ *    5. Set @p y to @p{r/s}. @llrref{LLRQ_LIBM_ERF_ERF_04}
+ *    6. Return @p{x + x*y}. @llrref{LLRQ_LIBM_ERF_ERF_04}
+ * 5. If @p ix is less than @p{0x3ff40000}: @llrref{LLRQ_LIBM_ERF_ERF_05},
+ *    @llrref{LLRQ_LIBM_ERF_ERF_06}, @llrref{LLRQ_LIBM_ERF_ERF_07}
+ *    1. Set @p s to @p{fabs(x)-one}. @llrref{LLRQ_LIBM_ERF_ERF_05}
  *    2. Set @p P to @p{pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))}.
+ *       @llrref{LLRQ_LIBM_ERF_ERF_05}
  *    3. Set @p Q to @p{one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))}.
+ *       @llrref{LLRQ_LIBM_ERF_ERF_05}
  *    4. If @p hx is greater than or equal to @p 0:
+ *       @llrref{LLRQ_LIBM_ERF_ERF_06}
  *       1. Return @p{erx + P/Q}.
- *    5. Otherwise:
+ *    5. Otherwise: @llrref{LLRQ_LIBM_ERF_ERF_07}
  *       1. Return @p{-erx - P/Q}.
  * 6. If @p ix is greater than or equal to @p{0x40180000}:
+ *    @llrref{LLRQ_LIBM_ERF_ERF_08}, @llrref{LLRQ_LIBM_ERF_ERF_09}
  *    1. If @p hx is greater than or equal to @p 0:
+ *       @llrref{LLRQ_LIBM_ERF_ERF_08}
  *       1. Return @p{one-tiny}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_ERF_ERF_09}
  *       1. Return @p{tiny-one}.
  * 7. Call @p fabs() with the argument @p x, and store the result in @p x.
- * 8. Set @p s to @p{one/(x*x)}.
- * 9. If @p ix is less than @p{0x4006DB6E}:
+ *    @llrref{LLRQ_LIBM_ERF_ERF_10}
+ * 8. Set @p s to @p{one/(x*x)}. @llrref{LLRQ_LIBM_ERF_ERF_10}
+ * 9. If @p ix is less than @p{0x4006DB6E}: @llrref{LLRQ_LIBM_ERF_ERF_11}
  *    1. Set @p R to
- *       @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*( ra5+s*(ra6+s*ra7))))))}.
+ *       @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))}.
  *    2. Set @p S to
- *       @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*( sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
- * 10. Otherwise:
- *     1. Set @p R to @p{rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*( rb5+s*rb6)))))}.
+ *       @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
+ * 10. Otherwise: @llrref{LLRQ_LIBM_ERF_ERF_12}
+ *     1. Set @p R to @p{rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))}.
  *     2. Set @p S to
- *        @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*( sb5+s*(sb6+s*sb7))))))}.
- * 11. Set @p z to @p x.
+ *        @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7))))))}.
+ * 11. Set @p z to @p x. @llrref{LLRQ_LIBM_ERF_ERF_13}
  * 12. Use the macro @p SET_LOW_WORD() with the arguments @p z and @p 0.
+ *     @llrref{LLRQ_LIBM_ERF_ERF_13}
  * 13. Set @p r to
  *     @p{__ieee754_exp(-z*z-0.5625)*__ieee754_exp((z-x)*(z+x)+R/S)}.
- * 14. If @p hx is greater than or equal to @p 0:
+ *     @llrref{LLRQ_LIBM_ERF_ERF_13}
+ * 14. If @p hx is greater than or equal to @p 0: @llrref{LLRQ_LIBM_ERF_ERF_14}
  *     1. Return @p{one-r/x}.
- * 15. Otherwise:
+ * 15. Otherwise: @llrref{LLRQ_LIBM_ERF_ERF_15}
  *     1. Return @p{r/x-one}.
  *
  * @calls
  * - fabs()
- * - @p{__ieee754_exp()}
+ * - `__ieee754_exp()`
  */
 double
 erf(double x)
@@ -429,7 +547,7 @@ erf(double x)
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The complementary error function of x.
  *
  * @globals
  * @table
@@ -508,69 +626,206 @@ erf(double x)
  * @endtable
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_ERF_ERFC_01}: If @p x is finite and not zero, @p erfc()
+ *   shall return the complementary error function of @p x within 3 ulp of the
+ *   exact value when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_ERF_002, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_ERF_ERFC_02, LLRQ_LIBM_ERF_ERFC_03,
+ *     LLRQ_LIBM_ERF_ERFC_04, LLRQ_LIBM_ERF_ERFC_05, LLRQ_LIBM_ERF_ERFC_06,
+ *     LLRQ_LIBM_ERF_ERFC_07, LLRQ_LIBM_ERF_ERFC_08, LLRQ_LIBM_ERF_ERFC_09,
+ *     LLRQ_LIBM_ERF_ERFC_10, LLRQ_LIBM_ERF_ERFC_11, LLRQ_LIBM_ERF_ERFC_12,
+ *     LLRQ_LIBM_ERF_ERFC_13, LLRQ_LIBM_ERF_ERFC_14, LLRQ_LIBM_ERF_ERFC_15,
+ *     LLRQ_LIBM_ERF_ERFC_16, LLRQ_LIBM_ERF_ERFC_17}
+ * - @hlrid{HLRQ_LIBM_ERF_ERFC_02}: If @p x is +0 or -0, @p erfc() shall
+ *   return 1.
+ *   @traced_from{SRQ_LIBM_ERF_002}
+ *   @traces_to{LLRQ_LIBM_ERF_ERFC_02}
+ * - @hlrid{HLRQ_LIBM_ERF_ERFC_03}: If @p x is +infinity, @p erfc() shall return
+ *   +0.
+ *   @traced_from{SRQ_LIBM_ERF_002}
+ *   @traces_to{LLRQ_LIBM_ERF_ERFC_01}
+ * - @hlrid{HLRQ_LIBM_ERF_ERFC_04}: If @p x is -infinity, @p erfc() shall
+ *   return 2.
+ *   @traced_from{SRQ_LIBM_ERF_002}
+ *   @traces_to{LLRQ_LIBM_ERF_ERFC_01}
+ * - @hlrid{HLRQ_LIBM_ERF_ERFC_05}: If @p x is a NaN, @p erfc() shall return a
+ *   NaN.
+ *   @traced_from{SRQ_LIBM_ERF_002}
+ *   @traces_to{LLRQ_LIBM_ERF_ERFC_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_01}: If @p ix, the high word of @p x without its
+ *   sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a NaN),
+ *   @p erfc() shall return @p{(double)(((uint32_t)hx>>31)<<1)+one/x}, with
+ *   @p hx the high word of @p x.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_03, HLRQ_LIBM_ERF_ERFC_04,
+ *     HLRQ_LIBM_ERF_ERFC_05}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_02}: If @p ix is less than @p{0x3c700000},
+ *   @p erfc() shall return @p{one-x}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01, HLRQ_LIBM_ERF_ERFC_02}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_03}: If @p ix is at least @p{0x3c700000} and less
+ *   than @p{0x3feb0000}, @p erfc() shall set @p z to @p{x*x}, @p r to
+ *   @p{pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))}, @p s to
+ *   @p{one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))} and @p y to @p{r/s}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_04}: If @p ix is at least @p{0x3c700000} and less
+ *   than @p{0x3feb0000} and @p hx, the high word of @p x, is less than
+ *   @p{0x3fd00000}, @p erfc() shall return @p{one-(x+x*y)}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_05}: If @p ix is at least @p{0x3c700000} and less
+ *   than @p{0x3feb0000} and @p hx is at least @p{0x3fd00000}, @p erfc() shall
+ *   set @p r to @p{x*y}, add @p{(x-half)} to @p r and return @p{half - r}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_06}: If @p ix is at least @p{0x3feb0000} and less
+ *   than @p{0x3ff40000}, @p erfc() shall call @p fabs() once with @p x and set
+ *   @p s to its result minus @p one, @p P to
+ *   @p{pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))} and @p Q to
+ *   @p{one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_07}: If @p ix is at least @p{0x3feb0000} and less
+ *   than @p{0x3ff40000} and @p hx is not less than 0, @p erfc() shall set @p z
+ *   to @p{one-erx} and return @p{z - P/Q}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_08}: If @p ix is at least @p{0x3feb0000} and less
+ *   than @p{0x3ff40000} and @p hx is less than 0, @p erfc() shall set @p z to
+ *   @p{erx+P/Q} and return @p{one+z}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_09}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x403c0000}, @p erfc() shall call @p fabs() once with @p x, store
+ *   its result in @p x and set @p s to @p{one/(x*x)}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_10}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x4006DB6D}, @p erfc() shall set @p R to
+ *   @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*ra7))))))} and @p S to
+ *   @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_11}: If @p ix is at least @p{0x40180000} and less
+ *   than @p{0x403c0000} and @p hx is less than 0, @p erfc() shall return
+ *   @p{two-tiny}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_12}: If @p ix is at least @p{0x4006DB6D} and less
+ *   than @p{0x403c0000}, and either @p hx is not less than 0 or @p ix is less
+ *   than @p{0x40180000}, @p erfc() shall set @p R to
+ *   @p{rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*rb6)))))} and @p S to
+ *   @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7))))))}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_13}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x403c0000}, and either @p hx is not less than 0 or @p ix is less
+ *   than @p{0x40180000}, @p erfc() shall set @p z to @p x with its low word 0
+ *   and @p r to the product of the results of @p{__ieee754_exp()} called once
+ *   with @p{-z*z-0.5625} and once with @p{(z-x)*(z+x)+R/S}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_14}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x403c0000} and @p hx is greater than 0, @p erfc() shall return
+ *   @p{r/x}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_15}: If @p ix is at least @p{0x3ff40000} and less
+ *   than @p{0x40180000} and @p hx is less than 0, @p erfc() shall return
+ *   @p{two-r/x}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_16}: If @p ix is at least @p{0x403c0000} and less
+ *   than @p{0x7ff00000} and @p hx is greater than 0, @p erfc() shall return
+ *   @p{tiny*tiny}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
+ * - @llrid{LLRQ_LIBM_ERF_ERFC_17}: If @p ix is at least @p{0x403c0000} and less
+ *   than @p{0x7ff00000} and @p hx is less than 0, @p erfc() shall return
+ *   @p{two-tiny}.
+ *   @traced_from{HLRQ_LIBM_ERF_ERFC_01}
  *
  * @design
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_01}, @llrref{LLRQ_LIBM_ERF_ERFC_02},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_03}, @llrref{LLRQ_LIBM_ERF_ERFC_04},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_05}, @llrref{LLRQ_LIBM_ERF_ERFC_06},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_07}, @llrref{LLRQ_LIBM_ERF_ERFC_08},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_09}, @llrref{LLRQ_LIBM_ERF_ERFC_10},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_11}, @llrref{LLRQ_LIBM_ERF_ERFC_12},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_13}, @llrref{LLRQ_LIBM_ERF_ERFC_14},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_15}, @llrref{LLRQ_LIBM_ERF_ERFC_16},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_17}
+ * 2. Set @p ix to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_ERF_ERFC_01},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_02}, @llrref{LLRQ_LIBM_ERF_ERFC_03},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_04}, @llrref{LLRQ_LIBM_ERF_ERFC_05},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_06}, @llrref{LLRQ_LIBM_ERF_ERFC_07},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_08}, @llrref{LLRQ_LIBM_ERF_ERFC_09},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_10}, @llrref{LLRQ_LIBM_ERF_ERFC_11},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_12}, @llrref{LLRQ_LIBM_ERF_ERFC_13},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_14}, @llrref{LLRQ_LIBM_ERF_ERFC_15},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_16}, @llrref{LLRQ_LIBM_ERF_ERFC_17}
  * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_01}
  *    1. Return @p{(double)(((uint32_t)hx>>31)<<1)+one/x}.
- * 4. If @p ix is less than @p{0x3feb0000}:
- *    1. If @p ix is less than @p{0x3c700000}:
+ * 4. If @p ix is less than @p{0x3feb0000}: @llrref{LLRQ_LIBM_ERF_ERFC_02},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_03}, @llrref{LLRQ_LIBM_ERF_ERFC_04},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_05}
+ *    1. If @p ix is less than @p{0x3c700000}: @llrref{LLRQ_LIBM_ERF_ERFC_02}
  *       1. Return @p{one-x}.
- *    2. Set @p z to @p{x*x}.
+ *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ERF_ERFC_03}
  *    3. Set @p r to @p{pp0+z*(pp1+z*(pp2+z*(pp3+z*pp4)))}.
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_03}
  *    4. Set @p s to @p{one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*qq5))))}.
- *    5. Set @p y to @p{r/s}.
- *    6. If @p hx is less than @p{0x3fd00000}:
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_03}
+ *    5. Set @p y to @p{r/s}. @llrref{LLRQ_LIBM_ERF_ERFC_03}
+ *    6. If @p hx is less than @p{0x3fd00000}: @llrref{LLRQ_LIBM_ERF_ERFC_04}
  *       1. Return @p{one-(x+x*y)}.
- *    7. Otherwise:
+ *    7. Otherwise: @llrref{LLRQ_LIBM_ERF_ERFC_05}
  *       1. Set @p r to @p{x*y}.
  *       2. Add @p{(x-half)} to @p r.
  *       3. Return @p{half - r}.
- * 5. If @p ix is less than @p{0x3ff40000}:
- *    1. Set @p s to @p{fabs(x)-one}.
+ * 5. If @p ix is less than @p{0x3ff40000}: @llrref{LLRQ_LIBM_ERF_ERFC_06},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_07}, @llrref{LLRQ_LIBM_ERF_ERFC_08}
+ *    1. Set @p s to @p{fabs(x)-one}. @llrref{LLRQ_LIBM_ERF_ERFC_06}
  *    2. Set @p P to @p{pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*pa6)))))}.
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_06}
  *    3. Set @p Q to @p{one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*qa6)))))}.
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_06}
  *    4. If @p hx is greater than or equal to @p 0:
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_07}
  *       1. Set @p z to @p{one-erx}.
  *       2. Return @p{z - P/Q}.
- *    5. Otherwise:
+ *    5. Otherwise: @llrref{LLRQ_LIBM_ERF_ERFC_08}
  *       1. Set @p z to @p{erx+P/Q}.
  *       2. Return @p{one+z}.
- * 6. If @p ix is less than @p{0x403c0000}:
+ * 6. If @p ix is less than @p{0x403c0000}: @llrref{LLRQ_LIBM_ERF_ERFC_09},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_10}, @llrref{LLRQ_LIBM_ERF_ERFC_11},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_12}, @llrref{LLRQ_LIBM_ERF_ERFC_13},
+ *    @llrref{LLRQ_LIBM_ERF_ERFC_14}, @llrref{LLRQ_LIBM_ERF_ERFC_15}
  *    1. Call @p fabs() with the argument @p x, and store the result in @p x.
- *    2. Set @p s to @p{one/(x*x)}.
- *    3. If @p ix is less than @p{0x4006DB6D}:
- *       1. Set @p R to
- *          @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*( ra5+s*(ra6+s*ra7))))))}.
- *       2. Set @p S to @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(}
- *          @p{sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
- *    4. Otherwise:
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_09}
+ *    2. Set @p s to @p{one/(x*x)}. @llrref{LLRQ_LIBM_ERF_ERFC_09}
+ *    3. If @p ix is less than @p{0x4006DB6D}: @llrref{LLRQ_LIBM_ERF_ERFC_10}
+ *       1. Set @p R to @p{ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(
+ *          ra5+s*(ra6+s*ra7))))))}.
+ *       2. Set @p S to @p{one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(
+ *          sa5+s*(sa6+s*(sa7+s*sa8)))))))}.
+ *    4. Otherwise: @llrref{LLRQ_LIBM_ERF_ERFC_11},
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_12}
  *       1. If @p hx is less than @p 0 and @p ix is greater than or equal to
- *          @p{0x40180000}:
+ *          @p{0x40180000}: @llrref{LLRQ_LIBM_ERF_ERFC_11}
  *          1. Return @p{two-tiny}.
  *       2. Set @p R to @p{rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*( rb5+s*rb6)))))}.
- *       3. Set @p S to
- *          @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*( sb5+s*(sb6+s*sb7))))))}.
- *    5. Set @p z to @p x.
+ *          @llrref{LLRQ_LIBM_ERF_ERFC_12}
+ *       3. Set @p S to @p{one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(
+ *          sb5+s*(sb6+s*sb7))))))}. @llrref{LLRQ_LIBM_ERF_ERFC_12}
+ *    5. Set @p z to @p x. @llrref{LLRQ_LIBM_ERF_ERFC_13}
  *    6. Use the macro @p SET_LOW_WORD() with the arguments @p z and @p 0.
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_13}
  *    7. Set @p r to
- *       @p{__ieee754_exp(-z*z-0.5625)* __ieee754_exp((z-x)*(z+x)+R/S)}.
- *    8. If @p hx is greater than @p 0:
+ *       @p{__ieee754_exp(-z*z-0.5625)*__ieee754_exp((z-x)*(z+x)+R/S)}.
+ *       @llrref{LLRQ_LIBM_ERF_ERFC_13}
+ *    8. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_ERF_ERFC_14}
  *       1. Return @p{r/x}.
- *    9. Otherwise:
+ *    9. Otherwise: @llrref{LLRQ_LIBM_ERF_ERFC_15}
  *       1. Return @p{two-r/x}.
- * 7. Otherwise:
- *    1. If @p hx is greater than @p 0:
+ * 7. Otherwise: @llrref{LLRQ_LIBM_ERF_ERFC_16}, @llrref{LLRQ_LIBM_ERF_ERFC_17}
+ *    1. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_ERF_ERFC_16}
  *       1. Return @p{tiny*tiny}.
- *    2. Otherwise:
+ *    2. Otherwise: @llrref{LLRQ_LIBM_ERF_ERFC_17}
  *       1. Return @p{two-tiny}.
  *
  * @calls
  * - fabs()
- * - @p{__ieee754_exp()}
+ * - `__ieee754_exp()`
  */
 double
 erfc(double x)

@@ -27,16 +27,22 @@
 # Modified by Kirill Brazhnikov, 2026-12-17: references of exp(), expm1(),
 # log(), log10(), log1p() and log2(), and of cbrt(), hypot(), pow() and
 # sqrt().
+# Modified by Kirill Brazhnikov, 2026-12-18: references of erf(), erfc()
+# and lgamma(), and of lgamma() at negative arguments (ref_lgamma_neg).
 #
 # Writes tests/libm/P1/src/refs.c, the reference values of the libm test:
 # for each function of REFS, in double and in float, REF_COUNT arguments
 # drawn with a fixed seed from the ranges of the function, and the exact
 # result that mpmath computes with 200 bits: rounded to a double plus the
 # rest rounded to a double for a double function, rounded to a double for
-# a float one. Also the constants pi, pi/2, pi/4 and 3*pi/4 rounded to a
-# double and to a float. Each value is written as its bits, so that no
-# conversion of the C compiler takes part. Run it in the build image,
-# which has mpmath (misc/docker/Dockerfile), when the references change:
+# a float one. Also REF_COUNT negative arguments of lgamma() with its
+# exact result and the largest of 1, the magnitude of that result and the
+# magnitude of lgamma() of the opposite argument, rounded to a double (the
+# bound of its HLR for a negative argument), and the constants pi, pi/2,
+# pi/4 and 3*pi/4 rounded to a double and to a float. Each value is
+# written as its bits, so that no conversion of the C compiler takes part.
+# Run it in the build image, which has mpmath (misc/docker/Dockerfile),
+# when the references change:
 #
 #     docker run --rm -v "$PWD:$PWD" -w "$PWD" chpok-build \
 #         python3 tests/libm/gen_refs.py
@@ -73,6 +79,15 @@ RANGE = {"d": (fractions.Fraction(2) ** -1022,
 # The largest magnitude of an integer exponent of pow() with a negative
 # base whose result is finite for the bases drawn.
 POW_INT = {"d": 300, "f": 30}
+# The largest argument of erfc() whose result is a normal number, by
+# format (rounded down).
+ERFC_MAX = {"d": 26.0, "f": 9.0}
+# The largest argument of lgamma() drawn, whose result is finite, by
+# format.
+LGAMMA_MAX = {"d": 300, "f": 36}
+# The zero of lgamma() between -3 and -2, near which a negative argument
+# loses the most digits.
+LGAMMA_ZERO = -2.4570247382208006
 
 
 def frac(v):
@@ -189,7 +204,46 @@ def draw(rng, name, t):
             return (-rng.uniform(0.1, 10.0),
                     float(rng.randint(-POW_INT[t], POW_INT[t])))
         return (logu(rng, -e / 4, e / 4), rng.uniform(-2.0, 2.0))
+    if name == "erf":
+        if k < 0.5:
+            return rng.uniform(-3.0, 3.0)
+        if k < 0.7:
+            return signed(rng, logu(rng, -10, 0))
+        return signed(rng, rng.uniform(3.0, 6.0))
+    if name == "erfc":
+        if k < 0.4:
+            return rng.uniform(-3.0, 3.0)
+        if k < 0.6:
+            return signed(rng, logu(rng, -10, 0))
+        if k < 0.8:
+            return -rng.uniform(3.0, 6.0)
+        return rng.uniform(3.0, ERFC_MAX[t])
+    if name == "lgamma":
+        if k < 0.25:
+            return rng.uniform(0.05, 10.0)
+        if k < 0.4:
+            return 1.0 + signed(rng, logu(rng, -7, -1))
+        if k < 0.5:
+            return 2.0 + signed(rng, logu(rng, -7, -1))
+        if k < 0.6:
+            return logu(rng, -10, 0)
+        if k < 0.8 or t == "d":
+            return logu(rng, 1, LGAMMA_MAX[t])
+        return -rng.uniform(0.01, 10.0)
+    if name == "lgamma_neg":
+        if k < 0.4:
+            return -rng.uniform(0.0, 10.0)
+        if k < 0.6:
+            return -(rng.randint(1, 20) + signed(rng, logu(rng, -12, -1)))
+        if k < 0.8:
+            return LGAMMA_ZERO + signed(rng, logu(rng, -12, -3))
+        return -rng.uniform(10.0, 150.0)
     raise KeyError(name)
+
+
+def lgamma(v):
+    """The natural logarithm of the magnitude of the gamma function."""
+    return mpmath.re(mpmath.loggamma(v))
 
 
 FUNCS = {"sin": mpmath.sin, "cos": mpmath.cos, "tan": mpmath.tan,
@@ -199,12 +253,14 @@ FUNCS = {"sin": mpmath.sin, "cos": mpmath.cos, "tan": mpmath.tan,
          "atanh": mpmath.atanh, "exp": mpmath.exp, "expm1": mpmath.expm1,
          "log": mpmath.log, "log10": mpmath.log10, "log1p": mpmath.log1p,
          "log2": lambda v: mpmath.log(v, 2), "sqrt": mpmath.sqrt,
-         "cbrt": lambda v: mpmath.sign(v) * mpmath.cbrt(abs(v))}
+         "cbrt": lambda v: mpmath.sign(v) * mpmath.cbrt(abs(v)),
+         "erf": mpmath.erf, "erfc": mpmath.erfc, "lgamma": lgamma}
 # The functions, in the order of their references in refs.c. A function
 # is added at the end, so that the arguments of the others stay the same.
 REFS = ["sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",
         "tanh", "asinh", "acosh", "atanh", "exp", "expm1", "log", "log10",
-        "log1p", "log2", "cbrt", "hypot", "pow", "sqrt"]
+        "log1p", "log2", "cbrt", "hypot", "pow", "sqrt", "erf", "erfc",
+        "lgamma"]
 # The functions of two arguments.
 BINARY = {"atan2": mpmath.atan2, "hypot": mpmath.hypot,
           "pow": mpmath.power}
@@ -258,6 +314,12 @@ def main():
                                  % (fbits(y), fbits(x), dbits(hi)))
             lines.append("};")
             lines.append("")
+    lines.append("const ref_double_t ref_lgamma_neg[REF_COUNT] = {")
+    for x, m, hi, lo in negative_lgamma(rng):
+        lines.append("    { 0x%016xU, 0x%016xU," % (dbits(x), dbits(m)))
+        lines.append("      0x%016xU, 0x%016xU }," % (dbits(hi), dbits(lo)))
+    lines.append("};")
+    lines.append("")
     consts = [("PI", mpmath.pi), ("PI_2", mpmath.pi / 2),
               ("PI_4", mpmath.pi / 4), ("PI3_4", 3 * mpmath.pi / 4)]
     lines.append("const ref_constant_t ref_constants[REF_CONSTANTS] = {")
@@ -272,6 +334,24 @@ def main():
     with open(OUT, "w") as out:
         out.write(HEAD % (mpmath.__version__, SEED))
         out.write("\n".join(lines) + "\n")
+
+
+def negative_lgamma(rng):
+    """REF_COUNT negative arguments of lgamma() (not integers), each with
+    the largest of 1, the magnitude of the result and the magnitude of
+    lgamma() of the opposite argument, and the exact result as hi plus
+    lo."""
+    out = []
+    while len(out) < REF_COUNT:
+        x = draw(rng, "lgamma_neg", "d")
+        if x == int(x):
+            continue
+        v = lgamma(mpmath.mpf(x))
+        m = max(mpmath.mpf(1), abs(v), abs(lgamma(mpmath.mpf(-x))))
+        f = frac(v)
+        hi = float(f)
+        out.append((x, float(frac(m)), hi, float(f - fractions.Fraction(hi))))
+    return out
 
 
 def to_float_exact(f):

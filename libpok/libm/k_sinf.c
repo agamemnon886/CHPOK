@@ -32,6 +32,8 @@
  * __kernel_sinf() and computes in double; the INLINE_KERNEL_SINDF switch is
  * dropped; its Doxygen header and its high and low level requirements are
  * written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-18: the description no longer names
+ * sin_pif() of lgammaf(), which is removed.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -73,8 +75,8 @@ S4 =  0x16cd878c3b46a7.0p-71;	/*  0.0000027183114939898219064 */
  *
  * @description
  * The sine of @p x, for a magnitude up to about pi/4, computed in double by a
- * polynomial of degree 9 and rounded to a float; @p sinf(), @p cosf() and
- * @p{sin_pif()} of @p lgammaf() call it.
+ * polynomial of degree 9 and rounded to a float; @p sinf() and @p cosf() call
+ * it.
  *
  * @params
  * @table

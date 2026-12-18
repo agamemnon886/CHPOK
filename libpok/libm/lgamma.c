@@ -24,6 +24,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>; the
  * code is no longer under POK_NEEDS_LIBMATH, which is always defined (the
  * library is always built).
+ * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
+ * lgamma().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -58,34 +60,91 @@
  * @funcname lgamma
  *
  * @description
- * Computes the logarithm of the absolute value of the gamma function of x (C
- * standard): the wrapper of @p{__ieee754_lgamma()}.
+ * Computes the natural logarithm of the magnitude of the gamma function of x
+ * and stores the sign of the gamma function in @p{signgam} (C standard): the
+ * wrapper of @p{__ieee754_lgamma_r()}.
  *
  * @params
  * @table
  * @row{x, double, [in] The argument.}
  * @endtable
  *
- * @return The result.
+ * @return The natural logarithm of the magnitude of the gamma function of x.
  *
  * @globals
  * @table
- * @row{signgam, int, The sign of gamma(x) of the last lgamma()}
+ * @row{signgam, int, The sign of the gamma function of the argument of the last
+ *   call: 1 or -1.}
  * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_01}: If @p x is positive and finite, and the
+ *   natural logarithm of the magnitude of the gamma function of @p x is not
+ *   greater than the largest finite double, @p lgamma() shall return that
+ *   logarithm within 3 ulp of the exact value when the rounding direction is to
+ *   nearest.
+ *   @traced_from{SRQ_LIBM_ERF_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_02}: If @p x is 1 or 2, @p lgamma() shall
+ *   return +0.
+ *   @traced_from{SRQ_LIBM_ERF_003}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_03}: If @p x is +0, -0 or a negative
+ *   integer, @p lgamma() shall return @p{HUGE_VAL} and raise @p{FE_DIVBYZERO}.
+ *   @traced_from{SRQ_LIBM_ERF_003}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_04}: If @p x is an infinity, @p lgamma()
+ *   shall return +infinity.
+ *   @traced_from{SRQ_LIBM_ERF_003}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_05}: If @p x is a NaN, @p lgamma() shall
+ *   return a NaN.
+ *   @traced_from{SRQ_LIBM_ERF_003}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_06}: If @p x is finite and the natural
+ *   logarithm of the magnitude of the gamma function of @p x is greater than
+ *   the largest finite double, @p lgamma() shall return @p{HUGE_VAL} and raise
+ *   @p{FE_OVERFLOW}, when the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_ERF_003}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_07}: If @p x is +0, positive, an infinity, a
+ *   NaN, a negative integer, or negative with a positive gamma function,
+ *   @p lgamma() shall store 1 in @p{signgam}.
+ *   @traced_from{SRQ_LIBM_ERF_003}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_08}: If @p x is -0, or negative, not an
+ *   integer and with a negative gamma function, @p lgamma() shall store -1 in
+ *   @p{signgam}.
+ *   @traced_from{SRQ_LIBM_ERF_003}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
+ * - @hlrid{HLRQ_LIBM_LGAMMA_LGAMMA_09}: If @p x is negative, finite and not an
+ *   integer, @p lgamma() shall return the natural logarithm of the magnitude of
+ *   the gamma function of @p x with an error not greater than 4 ulp of the
+ *   largest of 1, the magnitude of that logarithm and the magnitude of the
+ *   natural logarithm of the magnitude of the gamma function of @p{-x}, when
+ *   the rounding direction is to nearest.
+ *   @traced_from{SRQ_LIBM_ERF_003, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_LGAMMA_LGAMMA_01}
  *
  * @llr
+ * - @llrid{LLRQ_LIBM_LGAMMA_LGAMMA_01}: @p lgamma() shall call
+ *   @p{__ieee754_lgamma_r()} once with @p x and the address of @p{signgam}, and
+ *   return its result.
+ *   @traced_from{HLRQ_LIBM_LGAMMA_LGAMMA_01, HLRQ_LIBM_LGAMMA_LGAMMA_02,
+ *     HLRQ_LIBM_LGAMMA_LGAMMA_03, HLRQ_LIBM_LGAMMA_LGAMMA_04,
+ *     HLRQ_LIBM_LGAMMA_LGAMMA_05, HLRQ_LIBM_LGAMMA_LGAMMA_06,
+ *     HLRQ_LIBM_LGAMMA_LGAMMA_07, HLRQ_LIBM_LGAMMA_LGAMMA_08,
+ *     HLRQ_LIBM_LGAMMA_LGAMMA_09}
  *
  * @design
  * 1. Call @p{__ieee754_lgamma_r()} with the arguments @p x and the address of
- *    @p signgam, and return its result.
+ *    @p{signgam}, and return its result. @llrref{LLRQ_LIBM_LGAMMA_LGAMMA_01}
  *
  * @calls
- * - @p{__ieee754_lgamma_r()}
+ * - `__ieee754_lgamma_r()`
  */
 double
 lgamma(double x)

@@ -32,6 +32,8 @@
  * __kernel_cosf() and computes in double; the INLINE_KERNEL_COSDF switch is
  * dropped; its Doxygen header and its high and low level requirements are
  * written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-18: the description no longer names
+ * sin_pif() of lgammaf(), which is removed.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -74,8 +76,8 @@ C3  =  0x199342e0ee5069.0p-68;	/*  0.0000243904487962774090654 */
  *
  * @description
  * The cosine of @p x, for a magnitude up to about pi/4, computed in double by a
- * polynomial of degree 8 and rounded to a float; @p sinf(), @p cosf() and
- * @p{sin_pif()} of @p lgammaf() call it.
+ * polynomial of degree 8 and rounded to a float; @p sinf() and @p cosf() call
+ * it.
  *
  * @params
  * @table
