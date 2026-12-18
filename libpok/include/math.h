@@ -42,7 +42,9 @@
  * the float versions of these); y0(), y1() and yn() are declared, and the
  * Bessel functions and signgam are visible with the XSI option only.
  * Modified by Kirill Brazhnikov, 2026-12-18: erfc() and erfcf() are
- * declared (the library defines them). So are fmod() and fmodf().
+ * declared (the library defines them). So are fmod() and fmodf(), and
+ * nearbyint(), lrint(), llrint(), lround(), llround() and their float
+ * versions.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -819,6 +821,10 @@ double   ldexp(double value, int exp0);
 float    ldexpf(float value, int exp0);
 double   lgamma(double x);
 float    lgammaf(float x);
+long long llrint(double x);
+long long llrintf(float x);
+long long llround(double x);
+long long llroundf(float x);
 double   log(double x);
 float    logf(float x);
 double   log10(double x);
@@ -829,8 +835,14 @@ double   logb(double x);
 float    logbf(float x);
 double   log1p(double x);
 float    log1pf(float x);
+long     lrint(double x);
+long     lrintf(float x);
+long     lround(double x);
+long     lroundf(float x);
 float    modff(float x, float *iptr);
 double   modf(double x, double *iptr);
+double   nearbyint(double x);
+float    nearbyintf(float x);
 double   nextafter(double x, double y);
 float    nextafterf(float x, float y);
 double   pow(double x, double y);

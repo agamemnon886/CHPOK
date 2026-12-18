@@ -39,6 +39,8 @@
  * takes no table, and __kernel_rem_pio2f() is removed.
  * Modified by Kirill Brazhnikov, 2026-12-17: __kernel_log1p() and
  * __kernel_log1pf(), the kernels of FreeBSD's log10 and log2, are declared.
+ * Modified by Kirill Brazhnikov, 2026-12-18: LIBM_INT64_LIMIT, the range of
+ * the conversions of lrint(), llrint(), lround() and llround().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -95,6 +97,18 @@
  * The SVID error handling (_LIB_VERSION).
  */
 #define _SVID_         2
+
+/**
+ * @macroname LIBM_INT64_LIMIT
+ *
+ * @description
+ * 2 raised to the power 63, the magnitude of @p{LONG_MIN} and
+ * @p{LLONG_MIN} (@p long and @p{long long} have 64 bits on x86_64 and
+ * arm64): lrint(), llrint(), lround(), llround() and their float versions
+ * convert a rounded value if and only if it is at least minus this value and
+ * less than it, the range of a 64-bit signed integer.
+ */
+#define LIBM_INT64_LIMIT 0x1p63
 
 /**
  * @macroname _IEEE_

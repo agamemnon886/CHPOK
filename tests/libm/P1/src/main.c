@@ -64,7 +64,11 @@
  * y0(), y1() and yn(): each within the bound of its HLRs at the arguments
  * of refs.c (relative to the value or to the amplitude of the
  * oscillation), their special values, poles, domain errors and overflows,
- * and a result of yn() near the largest finite double.
+ * and a result of yn() near the largest finite double. nearbyint(),
+ * lrint(), llrint(), lround(), llround() and their float versions in the
+ * rounding directions: their results, the flag of the inexact exception
+ * that nearbyint() leaves as it was, and the invalid exception out of
+ * range.
  */
 
 /*
@@ -83,8 +87,9 @@
  * lgamma() stores),
  * and the functions with an exact result (fabs(), frexp(), ilogb(),
  * ldexp(), logb(), modf(), scalbn(), ceil(), floor(), rint(), round(),
- * trunc(), fmod(), remainder(), copysign(), nextafter()): their results,
- * what they store and their exceptions. The
+ * trunc(), fmod(), remainder(), copysign(), nextafter(), nearbyint(),
+ * lrint(), llrint(), lround(), llround()): their results, what they store
+ * and their exceptions. The
  * other references are written with GCC's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
  * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
@@ -178,6 +183,21 @@
 #define YN_BAND_ORDER 1000
 #define YN_BAND_X 0x1.758a62aae5e8dp+8
 #define YN_HLR_BAND 12
+/*
+ * The conversions of test_conversions(), in the order of conversions[]
+ * (llroundf() last).
+ */
+#define CONV_LRINT 0
+#define CONV_LLRINT 1
+#define CONV_LRINTF 2
+#define CONV_LLRINTF 3
+#define CONV_LROUND 4
+#define CONV_LLROUND 5
+#define CONV_LROUNDF 6
+/* The first conversion that rounds halfway cases away from zero. */
+#define CONV_FIRST_ROUND CONV_LROUND
+/* The number of conversions of each kind (rint or round). */
+#define CONV_PER_KIND 4
 /* Arguments whose y1() and yn() of order 2 overflow. */
 #define Y1_OVERFLOW 0x1p-1074
 #define YN_OVERFLOW 1.0e-200
@@ -2456,6 +2476,210 @@ static void test_bessel_specials(void)
               (got <= -(DBL_MAX / 2.0)) ? TRUE : FALSE);
 }
 
+/*
+ * A case of nearbyint() and nearbyintf(): the rounding direction, the
+ * argument, the result and the HLR that it checks.
+ */
+typedef struct {
+    int32_t mode;
+    double x;
+    double result;
+    int32_t hlr;
+} nearby_case_t;
+
+/*
+ * nearbyint() and nearbyintf(): the integral value in the rounding
+ * direction, with the flag of FE_INEXACT left as it was (clear, then set)
+ * and no other exception raised, and the invalid exception for a
+ * signaling NaN.
+ */
+static void test_nearbyint(void)
+{
+    static const nearby_case_t cases[] = {
+        { FE_TONEAREST, 2.5, 2.0, 1 }, { FE_UPWARD, 2.5, 3.0, 1 },
+        { FE_DOWNWARD, -2.5, -3.0, 1 }, { FE_TOWARDZERO, -2.75, -2.0, 1 },
+        { FE_UPWARD, -0.5, -0.0, 1 }, { FE_TONEAREST, 3.0, 3.0, 2 },
+        { FE_TONEAREST, -0.0, -0.0, 2 }, { FE_UPWARD, INFINITY, INFINITY, 2 },
+        { FE_DOWNWARD, -INFINITY, -INFINITY, 2 }, { FE_TONEAREST, NAN, NAN, 3 }
+    };
+    static const int32_t before[] = { 0, FE_INEXACT };
+    volatile double snan = __builtin_nans("");
+    volatile float snanf = __builtin_nansf("");
+    char what[NAME_SIZE];
+    size_t i;
+    size_t k;
+    double got;
+    float got_f;
+    int32_t raised;
+    int32_t raised_f;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const nearby_case_t *c = &cases[i];
+
+        for (k = 0U; k < (sizeof(before) / sizeof(before[0])); k++) {
+            (void) fesetround(c->mode);
+            (void) feclearexcept(FE_ALL_EXCEPT);
+            (void) feraiseexcept(before[k]);
+            got = nearbyint(c->x);
+            raised = fetestexcept(CHECKED_EXCEPTIONS | FE_INEXACT);
+            (void) feclearexcept(FE_ALL_EXCEPT);
+            (void) feraiseexcept(before[k]);
+            got_f = nearbyintf((float) c->x);
+            raised_f = fetestexcept(CHECKED_EXCEPTIONS | FE_INEXACT);
+            (void) feclearexcept(FE_ALL_EXCEPT);
+            (void) fesetround(FE_TONEAREST);
+            (void) snprintf(what, sizeof(what), "nearbyint(%g) in direction "
+                            "%#x, inexact flag %#x", c->x,
+                            (unsigned int) c->mode, (unsigned int) before[k]);
+            check_hlr("NEARBYINT_NEARBYINT", c->hlr, what,
+                      (same_double(got, c->result) &&
+                       (raised == before[k])) ? TRUE : FALSE);
+            (void) snprintf(what, sizeof(what), "nearbyintf(%g) in direction "
+                            "%#x, inexact flag %#x", c->x,
+                            (unsigned int) c->mode, (unsigned int) before[k]);
+            check_hlr("NEARBYINTF_NEARBYINTF", c->hlr, what,
+                      (same_double((double) got_f, c->result) &&
+                       (raised_f == before[k])) ? TRUE : FALSE);
+        }
+    }
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got = nearbyint(snan);
+    raised = fetestexcept(CHECKED_EXCEPTIONS | FE_INEXACT);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got_f = nearbyintf(snanf);
+    raised_f = fetestexcept(CHECKED_EXCEPTIONS | FE_INEXACT);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    check_hlr("NEARBYINT_NEARBYINT", 4, "nearbyint(signaling NaN)",
+              ((isnan(got) != 0) && (raised == FE_INVALID)) ? TRUE : FALSE);
+    check_hlr("NEARBYINTF_NEARBYINTF", 4, "nearbyintf(signaling NaN)",
+              ((isnan(got_f) != 0) && (raised_f == FE_INVALID)) ?
+              TRUE : FALSE);
+}
+
+/* A conversion to a 64-bit integer that test_conversions() checks. */
+typedef struct {
+    const char *name;
+    const char *id;
+} conversion_t;
+
+/* Calls the conversion of conversions[] at place fn with x. */
+static int64_t call_conversion(int32_t fn, double x)
+{
+    int64_t result;
+
+    switch (fn) {
+    case CONV_LRINT:
+        result = (int64_t) lrint(x);
+        break;
+    case CONV_LLRINT:
+        result = (int64_t) llrint(x);
+        break;
+    case CONV_LRINTF:
+        result = (int64_t) lrintf((float) x);
+        break;
+    case CONV_LLRINTF:
+        result = (int64_t) llrintf((float) x);
+        break;
+    case CONV_LROUND:
+        result = (int64_t) lround(x);
+        break;
+    case CONV_LLROUND:
+        result = (int64_t) llround(x);
+        break;
+    case CONV_LROUNDF:
+        result = (int64_t) lroundf((float) x);
+        break;
+    default:    /* llroundf() */
+        result = (int64_t) llroundf((float) x);
+        break;
+    }
+    return result;
+}
+
+/*
+ * A case of the conversions of one kind (away TRUE: lround() and the
+ * like, FALSE: lrint() and the like), each argument a float as well: the
+ * rounding direction, the argument, the result, the exceptions raised of
+ * CHECKED_EXCEPTIONS and FE_INEXACT (FE_INEXACT not checked for lround()
+ * and the like, whose HLRs leave it open) and the HLR that it checks.
+ */
+typedef struct {
+    pok_bool_t away;
+    int32_t mode;
+    double x;
+    int64_t result;
+    int32_t raised;
+    int32_t hlr;
+} conversion_case_t;
+
+/*
+ * lrint(), llrint(), lround(), llround() and their float versions: the
+ * integral value in range, with the inexact exception for lrint() and
+ * llrint() if it differs from the argument, and INT64_MIN with the invalid
+ * exception for a NaN, an infinity or a value out of range.
+ */
+static void test_conversions(void)
+{
+    static const conversion_t conversions[] = {
+        { "lrint", "LRINT_LRINT" }, { "llrint", "LLRINT_LLRINT" },
+        { "lrintf", "LRINTF_LRINTF" }, { "llrintf", "LLRINTF_LLRINTF" },
+        { "lround", "LROUND_LROUND" }, { "llround", "LLROUND_LLROUND" },
+        { "lroundf", "LROUNDF_LROUNDF" }, { "llroundf", "LLROUNDF_LLROUNDF" }
+    };
+    static const conversion_case_t cases[] = {
+        { FALSE, FE_TONEAREST, 2.5, 2, FE_INEXACT, 2 },
+        { FALSE, FE_UPWARD, 2.5, 3, FE_INEXACT, 2 },
+        { FALSE, FE_DOWNWARD, -2.5, -3, FE_INEXACT, 2 },
+        { FALSE, FE_TOWARDZERO, -2.75, -2, FE_INEXACT, 2 },
+        { FALSE, FE_TONEAREST, 7.0, 7, 0, 1 },
+        { FALSE, FE_TONEAREST, -0x1p63, INT64_MIN, 0, 1 },
+        { FALSE, FE_UPWARD, 0x1.fffffep62, 0x7fffff8000000000, 0, 1 },
+        { FALSE, FE_TONEAREST, 0x1p63, INT64_MIN, FE_INVALID, 3 },
+        { FALSE, FE_TONEAREST, -0x1p64, INT64_MIN, FE_INVALID, 3 },
+        { FALSE, FE_TONEAREST, INFINITY, INT64_MIN, FE_INVALID, 3 },
+        { FALSE, FE_TONEAREST, -INFINITY, INT64_MIN, FE_INVALID, 3 },
+        { FALSE, FE_TONEAREST, NAN, INT64_MIN, FE_INVALID, 3 },
+        { TRUE, FE_TONEAREST, 2.5, 3, 0, 2 },
+        { TRUE, FE_UPWARD, -2.5, -3, 0, 2 },
+        { TRUE, FE_DOWNWARD, 0.25, 0, 0, 2 },
+        { TRUE, FE_TONEAREST, -0.5, -1, 0, 2 },
+        { TRUE, FE_TONEAREST, 7.0, 7, 0, 1 },
+        { TRUE, FE_TONEAREST, -0x1p63, INT64_MIN, 0, 1 },
+        { TRUE, FE_TONEAREST, 0x1.fffffep62, 0x7fffff8000000000, 0, 1 },
+        { TRUE, FE_TONEAREST, 0x1p63, INT64_MIN, FE_INVALID, 3 },
+        { TRUE, FE_TONEAREST, -INFINITY, INT64_MIN, FE_INVALID, 3 },
+        { TRUE, FE_TONEAREST, NAN, INT64_MIN, FE_INVALID, 3 }
+    };
+    char what[NAME_SIZE];
+    size_t i;
+    int32_t k;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const conversion_case_t *c = &cases[i];
+        const int32_t first = c->away ? CONV_FIRST_ROUND : CONV_LRINT;
+        const int32_t mask = c->away ? CHECKED_EXCEPTIONS :
+            (CHECKED_EXCEPTIONS | FE_INEXACT);
+
+        for (k = first; k < (first + CONV_PER_KIND); k++) {
+            int64_t got;
+            int32_t raised;
+
+            (void) fesetround(c->mode);
+            (void) feclearexcept(FE_ALL_EXCEPT);
+            got = call_conversion(k, c->x);
+            raised = fetestexcept(mask);
+            (void) feclearexcept(FE_ALL_EXCEPT);
+            (void) fesetround(FE_TONEAREST);
+            (void) snprintf(what, sizeof(what), "%s(%g) in direction %#x",
+                            conversions[k].name, c->x,
+                            (unsigned int) c->mode);
+            check_hlr(conversions[k].id, c->hlr, what,
+                      ((got == c->result) && (raised == c->raised)) ?
+                      TRUE : FALSE);
+        }
+    }
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -2550,6 +2774,8 @@ void main(void)
     test_rint();
     test_directed();
     test_signaling();
+    test_nearbyint();
+    test_conversions();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

@@ -159,7 +159,13 @@ libm    One partition. P1 checks libpok's mathematical library: the
         exceptions of their special values (nextafter(): overflow and
         underflow), rint() in the four rounding directions, and the
         rounding functions at a signaling NaN (the invalid exception).
-        The Bessel functions j0(), j1(), jn(), y0(), y1() and yn() are
+        nearbyint() and nearbyintf() are checked in the four rounding
+        directions with the flag of the inexact exception clear and set
+        before (they leave it as it was) and at a signaling NaN; lrint(),
+        llrint(), lround(), llround() and their float versions for their
+        results, the inexact exception of lrint() and llrint(), and
+        INT64_MIN with the invalid exception for a NaN, an infinity or a
+        value out of the 64-bit range. The Bessel functions j0(), j1(), jn(), y0(), y1() and yn() are
         checked at 320 arguments of refs.c (orders -1 to 1000 for jn()
         and yn(), next to zeros too) against the bounds of their HLRs:
         below 0.5 (below |n| for an order of magnitude 2 or more) within

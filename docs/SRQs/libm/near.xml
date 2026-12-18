@@ -106,7 +106,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_NEARBYINT_NEARBYINT_01
+        HLRQ_LIBM_NEARBYINT_NEARBYINT_02
+        HLRQ_LIBM_NEARBYINT_NEARBYINT_03
+        HLRQ_LIBM_NEARBYINT_NEARBYINT_04
+        HLRQ_LIBM_NEARBYINTF_NEARBYINTF_01
+        HLRQ_LIBM_NEARBYINTF_NEARBYINTF_02
+        HLRQ_LIBM_NEARBYINTF_NEARBYINTF_03
+        HLRQ_LIBM_NEARBYINTF_NEARBYINTF_04</para>
     </formalpara>
   </section>
 
@@ -154,7 +161,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_LRINT_LRINT_01
+        HLRQ_LIBM_LRINT_LRINT_02
+        HLRQ_LIBM_LRINT_LRINT_03
+        HLRQ_LIBM_LRINTF_LRINTF_01
+        HLRQ_LIBM_LRINTF_LRINTF_02
+        HLRQ_LIBM_LRINTF_LRINTF_03</para>
     </formalpara>
   </section>
 
@@ -175,7 +187,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_LLRINT_LLRINT_01
+        HLRQ_LIBM_LLRINT_LLRINT_02
+        HLRQ_LIBM_LLRINT_LLRINT_03
+        HLRQ_LIBM_LLRINTF_LLRINTF_01
+        HLRQ_LIBM_LLRINTF_LLRINTF_02
+        HLRQ_LIBM_LLRINTF_LLRINTF_03</para>
     </formalpara>
   </section>
 
@@ -222,7 +239,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_LROUND_LROUND_01
+        HLRQ_LIBM_LROUND_LROUND_02
+        HLRQ_LIBM_LROUND_LROUND_03
+        HLRQ_LIBM_LROUNDF_LROUNDF_01
+        HLRQ_LIBM_LROUNDF_LROUNDF_02
+        HLRQ_LIBM_LROUNDF_LROUNDF_03</para>
     </formalpara>
   </section>
 
@@ -243,7 +265,12 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_LLROUND_LLROUND_01
+        HLRQ_LIBM_LLROUND_LLROUND_02
+        HLRQ_LIBM_LLROUND_LLROUND_03
+        HLRQ_LIBM_LLROUNDF_LLROUNDF_01
+        HLRQ_LIBM_LLROUNDF_LLROUNDF_02
+        HLRQ_LIBM_LLROUNDF_LLROUNDF_03</para>
     </formalpara>
   </section>
 

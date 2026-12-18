@@ -126,7 +126,9 @@
 # (SRQ_LIBM_NEAR_*, SRQ_LIBM_REM_*, SRQ_LIBM_MANIP_*), except the SRQs of
 # the functions that the library doesn't have yet: nearbyint(), lrint(),
 # llrint(), lround(), llround(), remquo() and nan(). So has the area of
-# the Bessel functions (SRQ_LIBM_BESSEL_*).
+# the Bessel functions (SRQ_LIBM_BESSEL_*), and nearbyint(), lrint(),
+# llrint(), lround() and llround() have theirs: SRQ_LIBM_NEAR_003, 005,
+# 006, 008 and 009 left ROLLOUT.
 
 import argparse
 import collections
@@ -166,9 +168,7 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
            "SRQ_LIBM_ERF_004", "SRQ_LIBM_EXP_002", "SRQ_LIBM_MANIP_002",
-           "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_NEAR_003", "SRQ_LIBM_NEAR_005",
-           "SRQ_LIBM_NEAR_006", "SRQ_LIBM_NEAR_008", "SRQ_LIBM_NEAR_009",
-           "SRQ_LIBM_REM_003", "SRQ_LIBM_TGMATH_")
+           "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_REM_003", "SRQ_LIBM_TGMATH_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,
