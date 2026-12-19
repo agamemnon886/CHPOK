@@ -69,6 +69,13 @@
  * rounding directions: their results, the flag of the inexact exception
  * that nearbyint() leaves as it was, and the invalid exception out of
  * range.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-19: remquo(), nan(),
+ * nexttoward(), scalbln() and their float versions: the remainder and the
+ * low 31 bits of the quotient that remquo() stores, the integer at quo left
+ * as it was for an invalid argument or a NaN, the bits of the NaN of nan(),
+ * nexttoward() and scalbln() in the table of the functions of two
+ * arguments, and nexttoward() toward a long double that is not a double.
  */
 
 /*
@@ -211,6 +218,14 @@
 #define CHECKED_EXCEPTIONS (FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW)
 /* The exceptions that the cases of two arguments check. */
 #define BINARY_EXCEPTIONS (CHECKED_EXCEPTIONS | FE_UNDERFLOW)
+/*
+ * The integer at quo before remquo() is called: remquo() writes no other
+ * value in the cases that leave it as it was.
+ */
+#define REMQUO_UNWRITTEN 0x5a5a
+/* The bits of the quiet NaN of nan() and of nanf(). */
+#define NAN_BITS 0x7ff8000000000000U
+#define NANF_BITS 0x7fc00000U
 
 /* A number of each type, the class it has and the sign it has. */
 typedef struct {
@@ -1833,6 +1848,10 @@ static double call_binary(const binary_case_t *c)
         result = remainder(c->x, c->y);
     } else if (strcmp(c->name, "copysign") == 0) {
         result = copysign(c->x, c->y);
+    } else if (strcmp(c->name, "nexttoward") == 0) {
+        result = nexttoward(c->x, (long double) c->y);
+    } else if (strcmp(c->name, "scalbln") == 0) {
+        result = scalbln(c->x, (long) c->y);
     } else {
         result = nextafter(c->x, c->y);
     }
@@ -1852,6 +1871,10 @@ static double call_binary_float(const binary_case_t *c)
         result = (double) remainderf(x, y);
     } else if (strcmp(c->name, "copysign") == 0) {
         result = (double) copysignf(x, y);
+    } else if (strcmp(c->name, "nexttoward") == 0) {
+        result = (double) nexttowardf(x, (long double) c->y);
+    } else if (strcmp(c->name, "scalbln") == 0) {
+        result = (double) scalblnf(x, (long) c->y);
     } else {
         result = (double) nextafterf(x, y);
     }
@@ -1895,8 +1918,10 @@ static void check_binary(const binary_case_t *cases, size_t count,
 
 /*
  * The functions of two arguments with an exact result (fmod(),
- * remainder(), copysign(), nextafter() and their float versions): the
- * result and the exceptions of the cases of their HLRs.
+ * remainder(), copysign(), nextafter(), nexttoward(), scalbln() and their
+ * float versions): the result and the exceptions of the cases of their
+ * HLRs. The second argument of nexttoward() is converted to a long double,
+ * that of scalbln() is the exponent, converted to a long.
  */
 static void test_binary(void)
 {
@@ -1942,7 +1967,27 @@ static void test_binary(void)
         { "nextafter", 5, 0.0, 1.0, 0x1p-1074, FE_UNDERFLOW },
         { "nextafter", 5, -0.0, -1.0, -0x1p-1074, FE_UNDERFLOW },
         { "nextafter", 5, DBL_MIN, 0.0, 0x0.fffffffffffffp-1022, FE_UNDERFLOW },
-        { "nextafter", 5, 0x1p-1074, 0.0, 0.0, FE_UNDERFLOW }
+        { "nextafter", 5, 0x1p-1074, 0.0, 0.0, FE_UNDERFLOW },
+        { "nexttoward", 1, 1.0, 2.0, 0x1.0000000000001p0, 0 },
+        { "nexttoward", 1, -1.0, 1.0, -0x1.fffffffffffffp-1, 0 },
+        { "nexttoward", 1, INFINITY, 0.0, DBL_MAX, 0 },
+        { "nexttoward", 2, 0.0, -0.0, -0.0, 0 },
+        { "nexttoward", 2, 2.0, 2.0, 2.0, 0 },
+        { "nexttoward", 3, NAN, 1.0, NAN, 0 },
+        { "nexttoward", 3, 1.0, NAN, NAN, 0 },
+        { "nexttoward", 4, DBL_MAX, INFINITY, INFINITY, FE_OVERFLOW },
+        { "nexttoward", 4, -DBL_MAX, -INFINITY, -INFINITY, FE_OVERFLOW },
+        { "nexttoward", 5, 0.0, 1.0, 0x1p-1074, FE_UNDERFLOW },
+        { "nexttoward", 5, 0x1p-1074, 0.0, 0.0, FE_UNDERFLOW },
+        { "scalbln", 1, 1.0, 10.0, 1024.0, 0 },
+        { "scalbln", 1, 0x1p-1000, 2000.0, 0x1p1000, 0 },
+        { "scalbln", 1, -1.0, -1074.0, -0x1p-1074, 0 },
+        { "scalbln", 1, 1.0, -0x1p63, 0.0, FE_UNDERFLOW },
+        { "scalbln", 2, -0.0, 5.0, -0.0, 0 },
+        { "scalbln", 3, -INFINITY, -5.0, -INFINITY, 0 },
+        { "scalbln", 4, NAN, 3.0, NAN, 0 },
+        { "scalbln", 5, 1.0, 2000.0, INFINITY, FE_OVERFLOW },
+        { "scalbln", 5, -1.0, 0x1p62, -INFINITY, FE_OVERFLOW }
     };
 
     /* The cases in float (each value is a float). */
@@ -1987,7 +2032,27 @@ static void test_binary(void)
         { "nextafter", 5, 0.0, 1.0, 0x1p-149, FE_UNDERFLOW },
         { "nextafter", 5, -0.0, -1.0, -0x1p-149, FE_UNDERFLOW },
         { "nextafter", 5, FLT_MIN, 0.0, 0x1.fffffcp-127, FE_UNDERFLOW },
-        { "nextafter", 5, 0x1p-149, 0.0, 0.0, FE_UNDERFLOW }
+        { "nextafter", 5, 0x1p-149, 0.0, 0.0, FE_UNDERFLOW },
+        { "nexttoward", 1, 1.0, 2.0, 0x1.000002p0, 0 },
+        { "nexttoward", 1, -1.0, 1.0, -0x1.fffffep-1, 0 },
+        { "nexttoward", 1, INFINITY, 0.0, FLT_MAX, 0 },
+        { "nexttoward", 2, 0.0, -0.0, -0.0, 0 },
+        { "nexttoward", 2, 2.0, 2.0, 2.0, 0 },
+        { "nexttoward", 3, NAN, 1.0, NAN, 0 },
+        { "nexttoward", 3, 1.0, NAN, NAN, 0 },
+        { "nexttoward", 4, FLT_MAX, INFINITY, INFINITY, FE_OVERFLOW },
+        { "nexttoward", 4, -FLT_MAX, -INFINITY, -INFINITY, FE_OVERFLOW },
+        { "nexttoward", 5, 0.0, 1.0, 0x1p-149, FE_UNDERFLOW },
+        { "nexttoward", 5, 0x1p-149, 0.0, 0.0, FE_UNDERFLOW },
+        { "scalbln", 1, 1.0, 10.0, 1024.0, 0 },
+        { "scalbln", 1, 0x1p-100, 200.0, 0x1p100, 0 },
+        { "scalbln", 1, -1.0, -149.0, -0x1p-149, 0 },
+        { "scalbln", 1, 1.0, -0x1p63, 0.0, FE_UNDERFLOW },
+        { "scalbln", 2, -0.0, 5.0, -0.0, 0 },
+        { "scalbln", 3, -INFINITY, -5.0, -INFINITY, 0 },
+        { "scalbln", 4, NAN, 3.0, NAN, 0 },
+        { "scalbln", 5, 1.0, 200.0, INFINITY, FE_OVERFLOW },
+        { "scalbln", 5, -1.0, 0x1p62, -INFINITY, FE_OVERFLOW }
     };
 
     check_binary(binary_double,
@@ -2680,6 +2745,148 @@ static void test_conversions(void)
     }
 }
 
+/*
+ * A case of remquo() and remquof() (each value a float as well): the HLR
+ * that it checks, the arguments, the remainder, the integer that it stores
+ * at quo (REMQUO_UNWRITTEN if it leaves it as it was) and the exceptions
+ * raised of BINARY_EXCEPTIONS.
+ */
+typedef struct {
+    int32_t hlr;
+    double x;
+    double y;
+    double result;
+    int32_t quo;
+    int32_t raised;
+} remquo_case_t;
+
+/* Checks the cases of remquo() (in_float FALSE) or of remquof(). */
+static void check_remquo(const remquo_case_t *cases, size_t count,
+                         pok_bool_t in_float)
+{
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < count; i++) {
+        const remquo_case_t *c = &cases[i];
+        int quo = REMQUO_UNWRITTEN;
+        double got;
+        int32_t raised;
+
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        if (in_float == TRUE) {
+            got = (double) remquof((float) c->x, (float) c->y, &quo);
+        } else {
+            got = remquo(c->x, c->y, &quo);
+        }
+        raised = fetestexcept(BINARY_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s(%a, %a)",
+                        (in_float == TRUE) ? "remquof" : "remquo", c->x,
+                        c->y);
+        check_hlr((in_float == TRUE) ? "REMQUOF_REMQUOF" : "REMQUO_REMQUO",
+                  c->hlr, what,
+                  (same_double(got, c->result) && ((int32_t) quo == c->quo) &&
+                   (raised == c->raised)) ? TRUE : FALSE);
+    }
+}
+
+/*
+ * remquo() and remquof(): the remainder, the low 31 bits of the quotient
+ * with the sign of x/y, a quotient of more than 31 bits, halfway cases,
+ * subnormal arguments, and the integer at quo left as it was for an
+ * invalid argument or a NaN.
+ */
+static void test_remquo(void)
+{
+    static const remquo_case_t remquo_double[] = {
+        { 1, 5.5, 2.0, -0.5, 3, 0 },
+        { 1, -5.5, 2.0, 0.5, -3, 0 },
+        { 1, 5.0, 2.0, 1.0, 2, 0 },
+        { 1, 7.0, -2.0, -1.0, -4, 0 },
+        { 1, -4.0, 2.0, -0.0, -2, 0 },
+        { 1, 6.0, 6.0, 0.0, 1, 0 },
+        { 1, -6.0, 6.0, -0.0, -1, 0 },
+        { 1, 0x1p1000, 3.0, 1.0, 1431655765, 0 },
+        { 1, 0x3p-1074, 0x2p-1074, -0x1p-1074, 2, 0 },
+        { 1, 0x5p-1074, 0x2p-1074, 0x1p-1074, 2, 0 },
+        { 2, -0.0, 3.0, -0.0, 0, 0 },
+        { 3, 5.0, -INFINITY, 5.0, 0, 0 },
+        { 4, INFINITY, 2.0, NAN, REMQUO_UNWRITTEN, FE_INVALID },
+        { 4, 5.0, -0.0, NAN, REMQUO_UNWRITTEN, FE_INVALID },
+        { 5, NAN, 2.0, NAN, REMQUO_UNWRITTEN, 0 },
+        { 5, 2.0, NAN, NAN, REMQUO_UNWRITTEN, 0 }
+    };
+    static const remquo_case_t remquo_float[] = {
+        { 1, 5.5, 2.0, -0.5, 3, 0 },
+        { 1, -5.5, 2.0, 0.5, -3, 0 },
+        { 1, 5.0, 2.0, 1.0, 2, 0 },
+        { 1, 7.0, -2.0, -1.0, -4, 0 },
+        { 1, -4.0, 2.0, -0.0, -2, 0 },
+        { 1, 6.0, 6.0, 0.0, 1, 0 },
+        { 1, -6.0, 6.0, -0.0, -1, 0 },
+        { 1, 0x1p100, 3.0, 1.0, 1431655765, 0 },
+        { 1, 0x3p-149, 0x2p-149, -0x1p-149, 2, 0 },
+        { 1, 0x5p-149, 0x2p-149, 0x1p-149, 2, 0 },
+        { 2, -0.0, 3.0, -0.0, 0, 0 },
+        { 3, 5.0, -INFINITY, 5.0, 0, 0 },
+        { 4, INFINITY, 2.0, NAN, REMQUO_UNWRITTEN, FE_INVALID },
+        { 4, 5.0, -0.0, NAN, REMQUO_UNWRITTEN, FE_INVALID },
+        { 5, NAN, 2.0, NAN, REMQUO_UNWRITTEN, 0 },
+        { 5, 2.0, NAN, NAN, REMQUO_UNWRITTEN, 0 }
+    };
+
+    check_remquo(remquo_double,
+                 sizeof(remquo_double) / sizeof(remquo_double[0]), FALSE);
+    check_remquo(remquo_float,
+                 sizeof(remquo_float) / sizeof(remquo_float[0]), TRUE);
+}
+
+/*
+ * nexttoward() and nexttowardf() toward a long double that no double is:
+ * the next number in its direction, and the overflow toward the largest
+ * long double; and the bits of the NaNs of nan() and nanf(), whatever the
+ * string.
+ */
+static void test_toward_and_nan(void)
+{
+    const long double above_one = 1.0L + LDBL_EPSILON;
+    double got;
+    float got_f;
+    int32_t raised;
+    int32_t raised_f;
+
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got = nexttoward(1.0, above_one);
+    got_f = nexttowardf(1.0F, above_one);
+    raised = fetestexcept(BINARY_EXCEPTIONS);
+    check_hlr("NEXTTOWARD_NEXTTOWARD", 1, "nexttoward(1, 1 + LDBL_EPSILON)",
+              (bits_of(got) == bits_of(0x1.0000000000001p0)) ? TRUE : FALSE);
+    check_hlr("NEXTTOWARDF_NEXTTOWARDF", 1,
+              "nexttowardf(1, 1 + LDBL_EPSILON)",
+              ((bits_of_float(got_f) == bits_of_float(0x1.000002p0F)) &&
+               (raised == 0)) ? TRUE : FALSE);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got = nexttoward(DBL_MAX, LDBL_MAX);
+    raised = fetestexcept(BINARY_EXCEPTIONS);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got_f = nexttowardf(-FLT_MAX, -LDBL_MAX);
+    raised_f = fetestexcept(BINARY_EXCEPTIONS);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    check_hlr("NEXTTOWARD_NEXTTOWARD", 4, "nexttoward(DBL_MAX, LDBL_MAX)",
+              ((got == INFINITY) && (raised == FE_OVERFLOW)) ? TRUE : FALSE);
+    check_hlr("NEXTTOWARDF_NEXTTOWARDF", 4,
+              "nexttowardf(-FLT_MAX, -LDBL_MAX)",
+              ((got_f == -INFINITY) && (raised_f == FE_OVERFLOW)) ?
+              TRUE : FALSE);
+    check_hlr("NAN_NAN", 1, "nan(\"\") and nan(\"0x12\")",
+              ((bits_of(nan("")) == NAN_BITS) &&
+               (bits_of(nan("0x12")) == NAN_BITS)) ? TRUE : FALSE);
+    check_hlr("NANF_NANF", 1, "nanf(\"\") and nanf(\"abc\")",
+              ((bits_of_float(nanf("")) == NANF_BITS) &&
+               (bits_of_float(nanf("abc")) == NANF_BITS)) ? TRUE : FALSE);
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -2776,6 +2983,8 @@ void main(void)
     test_signaling();
     test_nearbyint();
     test_conversions();
+    test_remquo();
+    test_toward_and_nan();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

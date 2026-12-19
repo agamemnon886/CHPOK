@@ -45,6 +45,9 @@
  * declared (the library defines them). So are fmod() and fmodf(), and
  * nearbyint(), lrint(), llrint(), lround(), llround() and their float
  * versions.
+ * Modified by Kirill Brazhnikov, 2026-12-19: remquo(), nan(), nexttoward(),
+ * scalbln() and their float versions are declared (the library defines
+ * them).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -841,18 +844,26 @@ long     lround(double x);
 long     lroundf(float x);
 float    modff(float x, float *iptr);
 double   modf(double x, double *iptr);
+double   nan(const char *tagp);
+float    nanf(const char *tagp);
 double   nearbyint(double x);
 float    nearbyintf(float x);
 double   nextafter(double x, double y);
 float    nextafterf(float x, float y);
+double   nexttoward(double x, long double y);
+float    nexttowardf(float x, long double y);
 double   pow(double x, double y);
 float    powf(float x, float y);
 double   remainder(double x, double y);
 float    remainderf(float x, float y);
+double   remquo(double x, double y, int *quo);
+float    remquof(float x, float y, int *quo);
 double   rint(double x);
 float    rintf(float x);
 double   round(double x);
 float    roundf(float x);
+double   scalbln(double x, long n);
+float    scalblnf(float x, long n);
 double   scalbn(double x, int n);
 float    scalbnf(float x, int n);
 double   sin(double x);

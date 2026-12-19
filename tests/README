@@ -165,17 +165,25 @@ libm    One partition. P1 checks libpok's mathematical library: the
         llrint(), lround(), llround() and their float versions for their
         results, the inexact exception of lrint() and llrint(), and
         INT64_MIN with the invalid exception for a NaN, an infinity or a
-        value out of the 64-bit range. The Bessel functions j0(), j1(), jn(), y0(), y1() and yn() are
-        checked at 320 arguments of refs.c (orders -1 to 1000 for jn()
-        and yn(), next to zeros too) against the bounds of their HLRs:
-        below 0.5 (below |n| for an order of magnitude 2 or more) within
-        1 to 4 ulp (|n| + 5) of the value, above within 5 ulp (|n| + 5)
-        of the larger of the value and sqrt(2/(pi*|x|)); and at their
-        special values, poles, domain errors and overflows (INT_MIN as
-        the order too), and a result of yn() near the largest double.
-        tests/libm/gen_refs.py writes refs.c with mpmath, which the build
-        image has; run it as its comment says when the references change.
-        The checks named after an HLR (HLRQ_LIBM_...) or an SRQ verify it.
+        value out of the 64-bit range. remquo() and remquof() are checked
+        for the remainder and the low 31 bits of the quotient that they
+        store (halfway cases, subnormal arguments and a quotient of more
+        than 31 bits included) and the integer at quo that they leave as
+        it was for an invalid argument or a NaN; nexttoward(), scalbln()
+        and their float versions like nextafter() and scalbn(), and
+        nexttoward() toward a long double that is no double; nan() and
+        nanf() for the bits of their NaN. The Bessel functions j0(), j1(),
+        jn(), y0(), y1() and yn() are checked at 320 arguments of refs.c
+        (orders -1 to 1000 for jn() and yn(), next to zeros too) against
+        the bounds of their HLRs: below 0.5 (below |n| for an order of
+        magnitude 2 or more) within 1 to 4 ulp (|n| + 5) of the value,
+        above within 5 ulp (|n| + 5) of the larger of the value and
+        sqrt(2/(pi*|x|)); and at their special values, poles, domain
+        errors and overflows (INT_MIN as the order too), and a result of
+        yn() near the largest double. tests/libm/gen_refs.py writes
+        refs.c with mpmath, which the build image has; run it as its
+        comment says when the references change. The checks named after
+        an HLR (HLRQ_LIBM_...) or an SRQ verify it.
 
 mutex   One partition. Checks every mutex service and return code:
         CREATE_MUTEX limits and parameters, GET_MUTEX_ID, GET_MUTEX_STATUS,

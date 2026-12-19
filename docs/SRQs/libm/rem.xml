@@ -139,7 +139,16 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_REMQUO_REMQUO_01
+        HLRQ_LIBM_REMQUO_REMQUO_02
+        HLRQ_LIBM_REMQUO_REMQUO_03
+        HLRQ_LIBM_REMQUO_REMQUO_04
+        HLRQ_LIBM_REMQUO_REMQUO_05
+        HLRQ_LIBM_REMQUOF_REMQUOF_01
+        HLRQ_LIBM_REMQUOF_REMQUOF_02
+        HLRQ_LIBM_REMQUOF_REMQUOF_03
+        HLRQ_LIBM_REMQUOF_REMQUOF_04
+        HLRQ_LIBM_REMQUOF_REMQUOF_05</para>
     </formalpara>
   </section>
 </chapter>

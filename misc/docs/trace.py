@@ -129,6 +129,10 @@
 # the Bessel functions (SRQ_LIBM_BESSEL_*), and nearbyint(), lrint(),
 # llrint(), lround() and llround() have theirs: SRQ_LIBM_NEAR_003, 005,
 # 006, 008 and 009 left ROLLOUT.
+#
+# Modified by Kirill Brazhnikov, 2026-12-19: remquo(), nan(), nexttoward(),
+# scalbln() and their float versions have their requirements:
+# SRQ_LIBM_MANIP_002 and SRQ_LIBM_REM_003 left ROLLOUT.
 
 import argparse
 import collections
@@ -167,8 +171,8 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # requirements.
 ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
-           "SRQ_LIBM_ERF_004", "SRQ_LIBM_EXP_002", "SRQ_LIBM_MANIP_002",
-           "SRQ_LIBM_MAXMIN_", "SRQ_LIBM_REM_003", "SRQ_LIBM_TGMATH_")
+           "SRQ_LIBM_ERF_004", "SRQ_LIBM_EXP_002", "SRQ_LIBM_MAXMIN_",
+           "SRQ_LIBM_TGMATH_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,
