@@ -46,9 +46,14 @@
  * nearbyint(), lrint(), llrint(), lround(), llround() and their float
  * versions.
  * Modified by Kirill Brazhnikov, 2026-12-19: remquo(), nan(), nexttoward(),
- * scalbln() and their float versions are declared (the library defines
- * them), and so are fdim(), fma(), fmax(), fmin() and theirs, and exp2(),
- * tgamma() and theirs.
+ * scalbln() and their float versions are declared (the library defines them),
+ * and so are fdim(), fma(), fmax(), fmin() and theirs, and exp2(), tgamma() and
+ * theirs. So are the long double versions of the functions that round to an
+ * integral value and that manipulate the exponent or the bits of their
+ * argument: ceill(), copysignl(), fabsl(), floorl(), frexpl(), ilogbl(),
+ * ldexpl(), llrintl(), llroundl(), logbl(), lrintl(), lroundl(), modfl(),
+ * nanl(), nearbyintl(), nextafterl(), nexttowardl(), rintl(), roundl(),
+ * scalblnl(), scalbnl() and truncl().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -795,8 +800,10 @@ double   cbrt(double x);
 float    cbrtf(float x);
 double   ceil(double x);
 float    ceilf(float x);
+long double ceill(long double x);
 double   copysign(double x, double y);
 float    copysignf(float x, float y);
+long double copysignl(long double x, long double y);
 double   cos(double x);
 float    cosf(float x);
 double   cosh(double x);
@@ -813,10 +820,12 @@ double   expm1(double x);
 float    expm1f(float x);
 double   fabs(double x);
 float    fabsf(float x);
+long double fabsl(long double x);
 double   fdim(double x, double y);
 float    fdimf(float x, float y);
 double   floor(double x);
 float    floorf(float x);
+long double floorl(long double x);
 double   fma(double x, double y, double z);
 float    fmaf(float x, float y, float z);
 double   fmax(double x, double y);
@@ -827,18 +836,23 @@ double   fmod(double x, double y);
 float    fmodf(float x, float y);
 double   frexp(double x, int *eptr);
 float    frexpf(float x, int *eptr);
+long double frexpl(long double x, int *ex);
 double   hypot(double x, double y);
 float    hypotf(float x, float y);
 int      ilogb(double x);
 int      ilogbf(float x);
+int      ilogbl(long double x);
 double   ldexp(double value, int exp0);
 float    ldexpf(float value, int exp0);
+long double ldexpl(long double x, int n);
 double   lgamma(double x);
 float    lgammaf(float x);
 long long llrint(double x);
 long long llrintf(float x);
+long long llrintl(long double x);
 long long llround(double x);
 long long llroundf(float x);
+long long llroundl(long double x);
 double   log(double x);
 float    logf(float x);
 double   log10(double x);
@@ -847,22 +861,30 @@ double   log2(double x);
 float    log2f(float x);
 double   logb(double x);
 float    logbf(float x);
+long double logbl(long double x);
 double   log1p(double x);
 float    log1pf(float x);
 long     lrint(double x);
 long     lrintf(float x);
+long     lrintl(long double x);
 long     lround(double x);
 long     lroundf(float x);
+long     lroundl(long double x);
 float    modff(float x, float *iptr);
 double   modf(double x, double *iptr);
+long double modfl(long double x, long double *iptr);
 double   nan(const char *tagp);
 float    nanf(const char *tagp);
+long double nanl(const char *tagp);
 double   nearbyint(double x);
 float    nearbyintf(float x);
+long double nearbyintl(long double x);
 double   nextafter(double x, double y);
 float    nextafterf(float x, float y);
+long double nextafterl(long double x, long double y);
 double   nexttoward(double x, long double y);
 float    nexttowardf(float x, long double y);
+long double nexttowardl(long double x, long double y);
 double   pow(double x, double y);
 float    powf(float x, float y);
 double   remainder(double x, double y);
@@ -871,12 +893,16 @@ double   remquo(double x, double y, int *quo);
 float    remquof(float x, float y, int *quo);
 double   rint(double x);
 float    rintf(float x);
+long double rintl(long double x);
 double   round(double x);
 float    roundf(float x);
+long double roundl(long double x);
 double   scalbln(double x, long n);
 float    scalblnf(float x, long n);
+long double scalblnl(long double x, long n);
 double   scalbn(double x, int n);
 float    scalbnf(float x, int n);
+long double scalbnl(long double x, int n);
 double   sin(double x);
 float    sinf(float x);
 double   sinh(double x);
@@ -891,6 +917,7 @@ double   tgamma(double x);
 float    tgammaf(float x);
 double   trunc(double x);
 float    truncf(float x);
+long double truncl(long double x);
 /** @endprototypes */
 
 #if defined(_XOPEN_SOURCE) || !defined(_POSIX_C_SOURCE)

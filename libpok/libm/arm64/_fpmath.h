@@ -35,6 +35,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-16: the macros of fenv.c: the masks
  * and shifts of FPCR and FPSR, from FreeBSD lib/msun/aarch64/fenv.h, and its
  * instructions, written anew.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-19: LDBL_MANH_SIZE and
+ * LDBL_MANL_SIZE, from FreeBSD, and the macros of the long double functions
+ * whose value depends on the format: LDBL_MANH_BITS and LDBL_INC_MANH (the
+ * macros MANH_SIZE and INC_MANH of FreeBSD's s_ceill.c), LDBL_RINT_SHIFT (the
+ * table shift of s_rintl.c) and MODFL_MASK (the macro MASK of s_modfl.c),
+ * documented with their x86_64 definitions.
  */
 
 /*
@@ -90,6 +97,54 @@ typedef union {
  * Documented with its x86_64 definition: libpok/libm/x86_64/_fpmath.h.
  */
 #define	mask_nbit_l(u)	((void)0)
+
+/*
+ * The width of the field manh.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_MANH_SIZE	48
+
+/*
+ * The width of the field manl.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_MANL_SIZE	64
+
+/*
+ * The bits of the significand that manh stands for, with the implicit
+ * leading bit.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_MANH_BITS	(LDBL_MANH_SIZE + 1)
+
+/*
+ * Adds c to manh, carrying into the exponent.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_INC_MANH(u, c)	do {				\
+	uint64_t o = (u).bits.manh;				\
+	(u).bits.manh += (c);					\
+	if ((u).bits.manh < o)					\
+		(u).bits.exp++;					\
+} while (0)
+
+/*
+ * 2 raised to the power LDBL_MANT_DIG - 1, as a float.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_RINT_SHIFT	0x1.0p112F
+
+/*
+ * A word of the type of manl with every bit set.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	MODFL_MASK	((uint64_t)-1)
 
 
 #include <arch/fenv.h>

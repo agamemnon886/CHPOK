@@ -36,6 +36,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-16: the macros of fenv.c: the masks
  * and shifts of the rounding direction and of the exceptions, the control words
  * of the default environment, and the x87 and SSE instructions, written anew.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-19: LDBL_MANH_SIZE and
+ * LDBL_MANL_SIZE, from FreeBSD, and the macros of the long double functions
+ * whose value depends on the format: LDBL_MANH_BITS and LDBL_INC_MANH (the
+ * macros MANH_SIZE and INC_MANH of FreeBSD's s_ceill.c), LDBL_RINT_SHIFT (the
+ * table shift of s_rintl.c) and MODFL_MASK (the macro MASK of s_modfl.c).
  */
 
 /*
@@ -109,6 +115,80 @@ typedef union {
  * @endtable
  */
 #define	mask_nbit_l(u)	((u).bits.manh &= ~LDBL_NBIT)
+
+/**
+ * @macroname LDBL_MANH_SIZE
+ *
+ * @description
+ * The width of the field manh of ieee_l2bits_t, the upper bits of the
+ * significand: 32 on x86_64, with the leading bit; 48 on arm64, without it.
+ */
+#define	LDBL_MANH_SIZE	32
+
+/**
+ * @macroname LDBL_MANL_SIZE
+ *
+ * @description
+ * The width of the field manl of ieee_l2bits_t, the lower bits of the
+ * significand: 32 on x86_64, 64 on arm64.
+ */
+#define	LDBL_MANL_SIZE	32
+
+/**
+ * @macroname LDBL_MANH_BITS
+ *
+ * @description
+ * The number of bits of the significand that the field manh of
+ * ieee_l2bits_t stands for, with the leading bit: @p{LDBL_MANH_SIZE} on
+ * x86_64, where manh holds the leading bit; @p{LDBL_MANH_SIZE + 1} on arm64,
+ * where the leading bit is implicit.
+ */
+#define	LDBL_MANH_BITS	LDBL_MANH_SIZE
+
+/**
+ * @macroname LDBL_INC_MANH
+ *
+ * @description
+ * Adds @p c to the field manh of the ieee_l2bits_t @p u, carrying into the
+ * exponent when manh wraps around: on x86_64 it then increments the exponent
+ * and sets the leading bit of manh again (@p{1 << (LDBL_MANH_SIZE - 1)}), on
+ * arm64 it increments the exponent.
+ *
+ * @params_macro
+ * @row{u, @d{The ieee_l2bits_t.}}
+ * @row{c, @d{The value to add to manh.}}
+ * @endtable
+ */
+#define	LDBL_INC_MANH(u, c)	do {				\
+	uint64_t o = (u).bits.manh;				\
+	(u).bits.manh += (c);					\
+	if ((u).bits.manh < o) {				\
+		(u).bits.exp++;					\
+		(u).bits.manh |= 1llu << (LDBL_MANH_SIZE - 1);	\
+	}							\
+} while (0)
+
+/**
+ * @macroname LDBL_RINT_SHIFT
+ *
+ * @description
+ * 2 raised to the power @p{LDBL_MANT_DIG - 1}, as a float: from that magnitude
+ * on, every long double is an integral value, so adding it to a smaller
+ * number and subtracting it again rounds the number to an integral value in
+ * the current rounding direction (rintl()): @p{0x1.0p63} on x86_64,
+ * @p{0x1.0p112} on arm64.
+ */
+#define	LDBL_RINT_SHIFT	0x1.0p63F
+
+/**
+ * @macroname MODFL_MASK
+ *
+ * @description
+ * A word of the type of the field manl of ieee_l2bits_t with every bit set,
+ * from which modfl() takes the fractional bits of a field: 32 bits on x86_64,
+ * 64 bits on arm64.
+ */
+#define	MODFL_MASK	((uint32_t)-1)
 
 
 #include <arch/fenv.h>

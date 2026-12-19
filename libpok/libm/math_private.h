@@ -42,12 +42,15 @@
  * Modified by Kirill Brazhnikov, 2026-12-18: LIBM_INT64_LIMIT, the range of
  * the conversions of lrint(), llrint(), lround() and llround().
  * Modified by Kirill Brazhnikov, 2026-12-19: the 64-bit word of a double
- * (xparts in ieee_double_shape_type, EXTRACT_WORD64() and INSERT_WORD64(),
- * from FreeBSD's math_private.h) and the double-double numbers libm_dd_t and
+ * (xparts in ieee_double_shape_type, EXTRACT_WORD64() and INSERT_WORD64(), from
+ * FreeBSD's math_private.h) and the double-double numbers libm_dd_t and
  * libm_ddf_t (FreeBSD's struct dd of s_fma.c and s_fmaf.c), for fma() and
- * fmaf(). The sizes of the tables of exp2() and exp2f() (EXP2_TBLBITS ...)
- * and of the logarithm of tgamma() (LOG_D_N), and the declarations of
- * __kernel_sinpi() and __kernel_cospi(), for tgamma().
+ * fmaf(). The sizes of the tables of exp2() and exp2f() (EXP2_TBLBITS ...) and
+ * of the logarithm of tgamma() (LOG_D_N), and the declarations of
+ * __kernel_sinpi() and __kernel_cospi(), for tgamma(). GET_LDBL_EXPSIGN(), from
+ * FreeBSD's math_private.h, for roundl(); LDBL_EXP_BIAS (BIAS of FreeBSD's
+ * s_rintl.c), and MODFL_GETFRAC() and MODFL_HIBITS (GETFRAC and HIBITS of
+ * s_modfl.c).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -398,6 +401,59 @@ do {								\
   sf_u.word = (i);						\
   (d) = sf_u.value;						\
 } while (/*CONSTCOND*/0)
+
+/**
+ * @macroname GET_LDBL_EXPSIGN
+ *
+ * @description
+ * Gets the 16 bits of the sign and the biased exponent of a long double (the
+ * field expsign of ieee_l2bits_t, libpok/libm/fpmath.h): the sign is bit 15.
+ *
+ * @params_macro
+ * @row{i, @d{Receives the bits.}}
+ * @row{d, @d{The long double.}}
+ * @endtable
+ */
+#define	GET_LDBL_EXPSIGN(i,d)					\
+do {								\
+  ieee_l2bits_t ge_u;						\
+  ge_u.e = (d);							\
+  (i) = ge_u.xbits.expsign;					\
+} while (0)
+
+/**
+ * @macroname LDBL_EXP_BIAS
+ *
+ * @description
+ * The bias of the exponent of a long double: @p{LDBL_MAX_EXP - 1}, 16383 on
+ * x86_64 and arm64. The biased exponent of 1.0 is that value.
+ */
+#define	LDBL_EXP_BIAS	(LDBL_MAX_EXP - 1)
+
+/**
+ * @macroname MODFL_GETFRAC
+ *
+ * @description
+ * The last @p n bits of a field of the significand of a long double, those
+ * that stand for the fractional part: @p bits with the other bits of
+ * @p{MODFL_MASK} cleared.
+ *
+ * @params_macro
+ * @row{bits, @d{The field, manh or manl of ieee_l2bits_t.}}
+ * @row{n, @d{The number of bits to keep.}}
+ * @endtable
+ */
+#define	MODFL_GETFRAC(bits, n)	((bits) & ~(MODFL_MASK << (n)))
+
+/**
+ * @macroname MODFL_HIBITS
+ *
+ * @description
+ * The number of bits of the significand of a long double that the field manh
+ * of ieee_l2bits_t stands for, with the leading bit: @p{LDBL_MANT_DIG -
+ * LDBL_MANL_SIZE}, 32 on x86_64 and 49 on arm64.
+ */
+#define	MODFL_HIBITS	(LDBL_MANT_DIG - LDBL_MANL_SIZE)
 
 /* ieee style elementary functions */
 /**

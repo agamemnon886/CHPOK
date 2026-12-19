@@ -1,0 +1,325 @@
+/*
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ *
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Modified by Kirill Brazhnikov, 2026-12-19: ported from FreeBSD
+ * lib/msun/src/s_ceill.c (main, 2813ca7d2514) to libpok's mathematical library,
+ * as ld80/ceill.c: the code for the long double of x86_64 (the 80-bit extended
+ * format, whose leading bit is explicit), built for that architecture only, the
+ * code for the other format being in libpok/libm/ld128/ceill.c; the union is
+ * the typedef ieee_l2bits_t of libpok/libm/fpmath.h, initialized by an
+ * assignment; the macros MANH_SIZE and INC_MANH are LDBL_MANH_BITS and
+ * LDBL_INC_MANH() of libpok/libm/x86_64/_fpmath.h; an infinity or a NaN gives
+ * x + x (a quiet NaN and the invalid exception for a signaling NaN), as ceil(),
+ * floor() and trunc() give it, instead of x unchanged; the alias of the
+ * binary128 name (__weak_reference), which libpok doesn't have, is left out;
+ * the file and the function have Doxygen headers, with their requirements.
+ */
+
+/*
+ * ceill(x)
+ * Return x rounded toward -inf to integral value
+ * Method:
+ *	Bit twiddling.
+ * Exception:
+ *	Inexact flag raised if x not equal to ceill(x).
+ */
+
+/**
+ * @file
+ * ceill() of libpok's math library for the long double of x86_64 (FreeBSD msun,
+ * from fdlibm of Sun Microsystems).
+ */
+
+#include <float.h>
+#include <math.h>
+#include <stdint.h>
+
+#include "fpmath.h"
+
+static const long double huge = 1.0e300;
+
+/**
+ * @funcname ceill
+ *
+ * @description
+ * Computes x rounded to an integral value upward (C standard), for the long
+ * double of x86_64 (the 80-bit extended format, whose significand holds its
+ * leading bit): it clears the fractional bits of the significand of x (bit
+ * twiddling), first adding the unit of its last integral bit when x is positive
+ * and not an integral value, and gives -0 or 1 when the magnitude of x is less
+ * than 1.
+ *
+ * @params
+ * @table
+ * @row{x, long double, [in] The argument.}
+ * @endtable
+ *
+ * @return x rounded upward.
+ *
+ * @globals
+ * @table
+ * @row{huge, const long double, A large number, 1.0e300: @p{huge + x} raises
+ *   the inexact exception for a small x}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{u, ieee_l2bits_t, @p x and its fields}
+ * @row{e, int, The unbiased exponent of x}
+ * @row{m, uint64_t, The fractional bits of a field of the significand (one in
+ *   each of two blocks)}
+ * @row{o, uint64_t, @p{u.bits.manl} before the addition, to detect a carry}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_CEILL_X86_64_CEILL_01}: If @p x is finite and not an
+ *   integral value, @p ceill() shall return the smallest integral value that is
+ *   not less than @p x, with the sign of @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILL_X86_64_CEILL_01,
+ *     LLRQ_LIBM_CEILL_X86_64_CEILL_04, LLRQ_LIBM_CEILL_X86_64_CEILL_05,
+ *     LLRQ_LIBM_CEILL_X86_64_CEILL_07, LLRQ_LIBM_CEILL_X86_64_CEILL_08,
+ *     LLRQ_LIBM_CEILL_X86_64_CEILL_09, LLRQ_LIBM_CEILL_X86_64_CEILL_10,
+ *     LLRQ_LIBM_CEILL_X86_64_CEILL_12}
+ * - @hlrid{HLRQ_LIBM_CEILL_X86_64_CEILL_02}: If @p x is an integral value, +0,
+ *   -0 or an infinity, @p ceill() shall return @p x.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILL_X86_64_CEILL_02,
+ *     LLRQ_LIBM_CEILL_X86_64_CEILL_03, LLRQ_LIBM_CEILL_X86_64_CEILL_06,
+ *     LLRQ_LIBM_CEILL_X86_64_CEILL_11, LLRQ_LIBM_CEILL_X86_64_CEILL_12}
+ * - @hlrid{HLRQ_LIBM_CEILL_X86_64_CEILL_03}: If @p x is a quiet NaN, @p ceill()
+ *   shall return a NaN.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILL_X86_64_CEILL_11}
+ * - @hlrid{HLRQ_LIBM_CEILL_X86_64_CEILL_04}: If @p x is a signaling NaN,
+ *   @p ceill() shall return a NaN and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_NEAR_001}
+ *   @traces_to{LLRQ_LIBM_CEILL_X86_64_CEILL_11}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_01}: If @p e, the unbiased exponent of
+ *   @p x (@p{u.bits.exp - LDBL_MAX_EXP + 1}), is less than 0 and @p x is not +0
+ *   or -0 (@p{u.bits.exp} is greater than 0 or @p{(u.bits.manh | u.bits.manl)}
+ *   is not 0) (@p{huge + x} is then greater than 0), @p ceill() shall set
+ *   @p{u.e} to -0.0 if the sign bit of @p x, @p{u.bits.sign}, is set and to 1.0
+ *   if it is not.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_02}: If @p e is less than 0 and @p x is
+ *   +0 or -0, @p ceill() shall leave @p{u.e} as it is.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_02}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_03}: If @p e is at least 0 and less
+ *   than @p{LDBL_MANH_BITS - 1} and @p{((u.bits.manh & m) | u.bits.manl)}, with
+ *   @p m @p{((1llu << LDBL_MANH_BITS) - 1) >> (e + 1)} (the fractional bits of
+ *   @p{u.bits.manh}), is 0 (@p x is an integral value), @p ceill() shall return
+ *   @p x.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_02}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_04}: If @p e is at least 0 and less
+ *   than @p{LDBL_MANH_BITS - 1}, @p{((u.bits.manh & m) | u.bits.manl)}, with
+ *   @p m @p{((1llu << LDBL_MANH_BITS) - 1) >> (e + 1)} (the fractional bits of
+ *   @p{u.bits.manh}), is not 0 (@p x is not an integral value) and
+ *   @p{u.bits.sign} is 0 (@p x is positive), @p ceill() shall add @p{1llu <<
+ *   (LDBL_MANH_BITS - e - 1)}, the unit of the last integral bit, to
+ *   @p{u.bits.manh} with @p{LDBL_INC_MANH()}.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_05}: If @p e is at least 0 and less
+ *   than @p{LDBL_MANH_BITS - 1} and @p{((u.bits.manh & m) | u.bits.manl)}, with
+ *   @p m @p{((1llu << LDBL_MANH_BITS) - 1) >> (e + 1)} (the fractional bits of
+ *   @p{u.bits.manh}), is not 0 (@p{huge + x} is then greater than 0),
+ *   @p ceill() shall clear the bits @p m of @p{u.bits.manh} and set
+ *   @p{u.bits.manl} to 0.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_06}: If @p e is at least
+ *   @p{LDBL_MANH_BITS - 1} and less than @p{LDBL_MANT_DIG - 1} and
+ *   @p{(u.bits.manl & m)}, with @p m @p{(uint64_t)-1 >> (64 - LDBL_MANT_DIG +
+ *   e + 1)} (the fractional bits of @p{u.bits.manl}), is 0 (@p x is an integral
+ *   value), @p ceill() shall return @p x.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_02}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_07}: If @p e is at least
+ *   @p{LDBL_MANH_BITS - 1} and less than @p{LDBL_MANT_DIG - 1}, @p{(u.bits.manl
+ *   & m)}, with @p m @p{(uint64_t)-1 >> (64 - LDBL_MANT_DIG + e + 1)} (the
+ *   fractional bits of @p{u.bits.manl}), is not 0, @p{u.bits.sign} is 0 (@p x
+ *   is positive) and @p e is equal to @p{LDBL_MANH_BITS - 1}, @p ceill() shall
+ *   add 1 to @p{u.bits.manh} with @p{LDBL_INC_MANH()}.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_08}: If @p e is greater than
+ *   @p{LDBL_MANH_BITS - 1} and less than @p{LDBL_MANT_DIG - 1}, @p{(u.bits.manl
+ *   & m)}, with @p m @p{(uint64_t)-1 >> (64 - LDBL_MANT_DIG + e + 1)} (the
+ *   fractional bits of @p{u.bits.manl}), is not 0 and @p{u.bits.sign} is 0
+ *   (@p x is positive), @p ceill() shall add @p{1llu << (LDBL_MANT_DIG - e -
+ *   1)}, the unit of the last integral bit, to @p{u.bits.manl}.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_09}: If and only if @p e is greater
+ *   than @p{LDBL_MANH_BITS - 1} and less than @p{LDBL_MANT_DIG - 1},
+ *   @p{(u.bits.manl & m)}, with @p m @p{(uint64_t)-1 >> (64 - LDBL_MANT_DIG +
+ *   e + 1)} (the fractional bits of @p{u.bits.manl}), is not 0, @p{u.bits.sign}
+ *   is 0 (@p x is positive) and @p{u.bits.manl} is then less than its value
+ *   before, @p o (a carry), @p ceill() shall add 1 to @p{u.bits.manh} with
+ *   @p{LDBL_INC_MANH()}.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_10}: If @p e is at least
+ *   @p{LDBL_MANH_BITS - 1} and less than @p{LDBL_MANT_DIG - 1} and
+ *   @p{(u.bits.manl & m)}, with @p m @p{(uint64_t)-1 >> (64 - LDBL_MANT_DIG +
+ *   e + 1)} (the fractional bits of @p{u.bits.manl}), is not 0 (@p{huge + x} is
+ *   then greater than 0), @p ceill() shall clear the bits @p m of
+ *   @p{u.bits.manl}.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_11}: If @p e, the unbiased exponent of
+ *   @p x (@p{u.bits.exp - LDBL_MAX_EXP + 1}), is equal to @p{LDBL_MAX_EXP}
+ *   (@p x is an infinity or a NaN), @p ceill() shall return @p{x + x}.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_02,
+ *     HLRQ_LIBM_CEILL_X86_64_CEILL_03, HLRQ_LIBM_CEILL_X86_64_CEILL_04}
+ * - @llrid{LLRQ_LIBM_CEILL_X86_64_CEILL_12}: If @p e is less than 0, or @p e is
+ *   less than @p{LDBL_MANT_DIG - 1} and @p x is not an integral value, or @p e
+ *   is at least @p{LDBL_MANT_DIG - 1} and not @p{LDBL_MAX_EXP}, @p ceill()
+ *   shall return @p{u.e}.
+ *   @traced_from{HLRQ_LIBM_CEILL_X86_64_CEILL_01,
+ *     HLRQ_LIBM_CEILL_X86_64_CEILL_02}
+ *
+ * @design
+ * 1. Set @p{u.e} to @p x. @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_01},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_02},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_03},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_04},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_05},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_06},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_07},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_08},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_09},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_10},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_11},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_12}
+ * 2. Set @p e to @p{u.bits.exp - LDBL_MAX_EXP + 1}.
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_01},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_02},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_03},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_04},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_05},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_06},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_07},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_08},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_09},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_10},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_11},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_12}
+ * 3. If @p e is less than @p{LDBL_MANH_BITS - 1}:
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_01},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_02},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_03},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_04},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_05}
+ *    1. If @p e is less than @p 0: @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_01},
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_02}
+ *       1. If @p{huge + x} is greater than @p{0.0}:
+ *          1. If @p{u.bits.exp} is greater than @p 0 or @p{(u.bits.manh |
+ *             u.bits.manl)} is not equal to @p 0:
+ *             @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_01}
+ *             1. Set @p{u.e} to @p{u.bits.sign ? -0.0 : 1.0}.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_03},
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_04},
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_05}
+ *       1. Set @p m to @p{((1llu << LDBL_MANH_BITS) - 1) >> (e + 1)}.
+ *       2. If @p{((u.bits.manh & m) | u.bits.manl)} is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_03}
+ *          1. Return @p x.
+ *       3. If @p{u.bits.sign} is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_04}
+ *          1. Use the macro @p{LDBL_INC_MANH()} with the arguments @p u and
+ *             @p{1llu << (LDBL_MANH_BITS - e - 1)}.
+ *       4. If @p{huge + x} is greater than @p{0.0}:
+ *          @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_05}
+ *          1. Keep only the bits @p{~m} of @p{u.bits.manh}.
+ *          2. Set @p{u.bits.manl} to @p 0.
+ * 4. Otherwise, if @p e is less than @p{LDBL_MANT_DIG - 1}:
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_06},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_07},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_08},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_09},
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_10}
+ *    1. Set @p m to @p{(uint64_t)-1 >> (64 - LDBL_MANT_DIG + e + 1)}.
+ *    2. If @p{(u.bits.manl & m)} is equal to @p 0:
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_06}
+ *       1. Return @p x.
+ *    3. If @p{u.bits.sign} is equal to @p 0:
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_07},
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_08},
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_09}
+ *       1. If @p e is equal to @p{LDBL_MANH_BITS - 1}:
+ *          @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_07}
+ *          1. Use the macro @p{LDBL_INC_MANH()} with the arguments @p u and
+ *             @p 1.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_08},
+ *          @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_09}
+ *          1. Set @p o to @p{u.bits.manl}.
+ *             @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_09}
+ *          2. Add @p{1llu << (LDBL_MANT_DIG - e - 1)} to @p{u.bits.manl}.
+ *             @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_08}
+ *          3. If @p{u.bits.manl} is less than @p o:
+ *             @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_09}
+ *             1. Use the macro @p{LDBL_INC_MANH()} with the arguments @p u and
+ *                @p 1.
+ *    4. If @p{huge + x} is greater than @p{0.0}:
+ *       @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_10}
+ *       1. Keep only the bits @p{~m} of @p{u.bits.manl}.
+ * 5. Otherwise, if @p e is equal to @p{LDBL_MAX_EXP}:
+ *    @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_11}
+ *    1. Return @p{x + x}.
+ * 6. Return @p{u.e}. @llrref{LLRQ_LIBM_CEILL_X86_64_CEILL_12}
+ *
+ * @calls
+ * None.
+ */
+long double
+ceill(long double x)
+{
+	ieee_l2bits_t u;
+	int e;
+
+	u.e = x;
+	e = u.bits.exp - LDBL_MAX_EXP + 1;
+	if (e < LDBL_MANH_BITS - 1) {
+		if (e < 0) {			/* raise inexact if x != 0 */
+			if (huge + x > 0.0)
+				if (u.bits.exp > 0 ||
+				    (u.bits.manh | u.bits.manl) != 0)
+					u.e = u.bits.sign ? -0.0 : 1.0;
+		} else {
+			uint64_t m = ((1llu << LDBL_MANH_BITS) - 1) >> (e + 1);
+			if (((u.bits.manh & m) | u.bits.manl) == 0)
+				return (x);	/* x is integral */
+			if (!u.bits.sign) {
+				LDBL_INC_MANH(u,
+				    1llu << (LDBL_MANH_BITS - e - 1));
+			}
+			if (huge + x > 0.0) {	/* raise inexact flag */
+				u.bits.manh &= ~m;
+				u.bits.manl = 0;
+			}
+		}
+	} else if (e < LDBL_MANT_DIG - 1) {
+		uint64_t m = (uint64_t)-1 >> (64 - LDBL_MANT_DIG + e + 1);
+		if ((u.bits.manl & m) == 0)
+			return (x);	/* x is integral */
+		if (!u.bits.sign) {
+			if (e == LDBL_MANH_BITS - 1)
+				LDBL_INC_MANH(u, 1);
+			else {
+				uint64_t o = u.bits.manl;
+				u.bits.manl += 1llu << (LDBL_MANT_DIG - e - 1);
+				if (u.bits.manl < o)	/* got a carry */
+					LDBL_INC_MANH(u, 1);
+			}
+		}
+		if (huge + x > 0.0)		/* raise inexact flag */
+			u.bits.manl &= ~m;
+	} else if (e == LDBL_MAX_EXP)
+		return (x + x);		/* inf or NaN */
+	return (u.e);
+}

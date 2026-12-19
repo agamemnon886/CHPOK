@@ -23,15 +23,26 @@
 # Modified by Kirill Brazhnikov, 2026-12-16: the C files of the directory of
 # the architecture (its fenv.c) are built too.
 #
+# Modified by Kirill Brazhnikov, 2026-12-19: the C files of the long double
+# format of the architecture are built too: libpok/libm/ld80 on x86_64 (the
+# 80-bit extended format), libpok/libm/ld128 on arm64 (binary128); that
+# directory and libpok/libm are on the include path, for the headers of
+# libpok/libm.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('libpok_env')
 
+# The directory of the long double format of each architecture.
+LDBL_DIRS = {'x86_64': 'ld80', 'arm64': 'ld128'}
+
 libm_env = libpok_env.Clone()
-libm_env.Prepend(CPPPATH = [Dir(libm_env['ARCH']).srcnode().abspath])
+ldbl_dir = LDBL_DIRS[libm_env['ARCH']]
+libm_env.Prepend(CPPPATH = [Dir(libm_env['ARCH']).srcnode().abspath,
+    Dir(ldbl_dir).srcnode().abspath, Dir('.').srcnode().abspath])
 
 libm = libm_env.StaticObject(source = Glob('*.c') +
-    Glob(libm_env['ARCH'] + '/*.c'))
+    Glob(libm_env['ARCH'] + '/*.c') + Glob(ldbl_dir + '/*.c'))
 
 Return('libm')
 

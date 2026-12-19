@@ -191,7 +191,19 @@ libm    One partition. P1 checks libpok's mathematical library: the
         above within 5 ulp (|n| + 5) of the larger of the value and
         sqrt(2/(pi*|x|)); and at their special values, poles, domain
         errors and overflows (INT_MIN as the order too), and a result of
-        yn() near the largest double. tests/libm/gen_refs.py writes
+        yn() near the largest double. The long double functions fabsl(),
+        copysignl(), ceill(), floorl(), truncl(), roundl(), rintl(),
+        nearbyintl(), lrintl(), llrintl(), lroundl(), llroundl(), modfl(),
+        frexpl(), ilogbl(), logbl(), ldexpl(), scalbnl(), scalblnl(),
+        nextafterl() and nexttowardl() are checked, in the long double of
+        each architecture (80-bit on x86_64, binary128 on arm64), for their
+        exact results at the cases of their HLRs (the branches of each
+        format: carries into the exponent, subnormal numbers, values near
+        2 raised to the power 63), the values that they store and their
+        exceptions (a signaling NaN, the inexact exception of rintl() and
+        lrintl(), the flag that nearbyintl() leaves as it was, overflow
+        and underflow), and nanl() for the bits of its NaN.
+        tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after
         an HLR (HLRQ_LIBM_...) or an SRQ verify it.

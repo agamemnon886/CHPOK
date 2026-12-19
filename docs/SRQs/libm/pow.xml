@@ -82,7 +82,11 @@
         HLRQ_LIBM_FABSF_FABSF_01
         HLRQ_LIBM_FABSF_FABSF_02
         HLRQ_LIBM_FABSF_FABSF_03
-        HLRQ_LIBM_FABSF_FABSF_04</para>
+        HLRQ_LIBM_FABSF_FABSF_04
+        HLRQ_LIBM_FABSL_FABSL_01
+        HLRQ_LIBM_FABSL_FABSL_02
+        HLRQ_LIBM_FABSL_FABSL_03
+        HLRQ_LIBM_FABSL_FABSL_04</para>
     </formalpara>
   </section>
 
