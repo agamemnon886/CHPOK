@@ -96,7 +96,10 @@
  * value at arguments that take each path of the argument reduction of the
  * long double format, in a table for each format, and their special values
  * and exceptions. asinl(), acosl(), atanl() and atan2l() (test_long5()) the
- * same way, at arguments that take each path of each function in the format.
+ * same way, at arguments that take each path of each function in the format,
+ * and so are sinhl(), coshl() and tanhl() (test_long6()), with their
+ * overflows; long_id() names the files of sinhl(), coshl() and tanhl(), one
+ * for each format.
  */
 
 /*
@@ -3276,7 +3279,8 @@ static long double call_long(const long_case_t *c, long double *stored)
 static void long_id(const char *name, char *id, size_t size)
 {
     static const char *const split[] = { "ceill", "floorl", "ilogbl",
-                                         "logbl", "sqrtl", "cbrtl" };
+                                         "logbl", "sqrtl", "cbrtl",
+                                         "sinhl", "coshl", "tanhl" };
     char upper[NAME_SIZE];
     size_t k;
     pok_bool_t is_split = FALSE;
@@ -4916,6 +4920,361 @@ static void test_long5(void)
     }
 }
 
+/* Calls sinhl(), coshl() or tanhl(), as name says, with x. */
+static long double call_long6(const char *name, long double x)
+{
+    long double result;
+
+    if (strcmp(name, "sinhl") == 0) {
+        result = sinhl(x);
+    } else if (strcmp(name, "coshl") == 0) {
+        result = coshl(x);
+    } else {
+        result = tanhl(x);
+    }
+    return result;
+}
+
+/*
+ * The long double functions of S4.5c3 (sinhl(), coshl(), tanhl()), in the
+ * cases of test_long4(): HLR 01, each within MAX_ULP ulp of the exact value
+ * at arguments that take each path of the function in the long double format
+ * (x itself or 1, the polynomial, __k_hexpl() with divl() or not, __hexpl(),
+ * 1 - tiny), and the special values of the other HLRs, with the overflows.
+ */
+static void test_long6(void)
+{
+    static const long4_case_t cases[] = {
+#if defined(__x86_64__)
+        /* 0x1p-70, x itself */
+        { "sinhl", 0x8000000000000000p-133L,
+          0x8000000000000000p-133L,
+          0xaaaaaaaaaaaaaaabp-276L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "sinhl", -0x8000000000000000p-103L,
+          -0x8000000000000000p-103L,
+          -0xaaaaaaaaaaaaaaabp-186L },
+        /* 0.3, the polynomial */
+        { "sinhl", 0x999999999999999ap-65L,
+          0x9bea157aa5c932ffp-65L,
+          0xb1245f0238e7a6e4p-131L },
+        /* -0.9 */
+        { "sinhl", -0xe666666666666666p-64L,
+          -0x8364e66adb57be98p-63L,
+          -0xde01badbb7bc5153p-129L },
+        /* 1, __k_hexpl() */
+        { "sinhl", 0x8000000000000000p-63L,
+          0x966cfe2275cc12d4p-63L,
+          0x92521fc193ff5731p-134L },
+        /* -2.5 */
+        { "sinhl", -0xa000000000000000p-62L,
+          -0xc19b466d85b696a0p-61L,
+          0xd05b8ad30e70209fp-130L },
+        /* 30 */
+        { "sinhl", 0xf000000000000000p-59L,
+          0x9b823857614764f4p-21L,
+          0xf8807738dcda8010p-87L },
+        /* -63.9 */
+        { "sinhl", -0xff9999999999999ap-58L,
+          -0x91d64684b01d4611p28L,
+          0xd5847849135763bep-41L },
+        /* 64, __hexpl() */
+        { "sinhl", 0x8000000000000000p-57L,
+          0xa12cc167acbe6903p28L,
+          -0xc70a92c493f3a2a8p-39L },
+        /* -1000 */
+        { "sinhl", -0xfa00000000000000p-54L,
+          -0xcf391bcd76b9d6c0p1378L,
+          -0xac567f5468a3ff05p1312L },
+        /* 11356.5, close to the overflow */
+        { "sinhl", 0xb172000000000000p-50L,
+          0xfa13dba329dd768dp16319L,
+          -0x98b7f4cf72115809p16254L },
+        /* 0x1p-70, 1 */
+        { "coshl", 0x8000000000000000p-133L,
+          0x8000000000000000p-63L,
+          0x8000000000000000p-204L },
+        /* -0x1p-40, 1 on x86_64, the polynomial on arm64 */
+        { "coshl", -0x8000000000000000p-103L,
+          0x8000000000000000p-63L,
+          0x8000000000000000p-144L },
+        /* 0.5, the polynomial */
+        { "coshl", 0x8000000000000000p-64L,
+          0x90560c3157468323p-63L,
+          -0xfb8b61f3effe2ee6p-129L },
+        /* -0.99 */
+        { "coshl", -0xfd70a3d70a3d70a4p-64L,
+          0xc405191d203907dcp-63L,
+          -0xd0fc7e546ce15958p-128L },
+        /* 1, __k_hexpl() */
+        { "coshl", 0x8000000000000000p-63L,
+          0xc583aa8ecfaa8261p-63L,
+          0xbd28100196a4f66bp-128L },
+        /* -3 */
+        { "coshl", -0xc000000000000000p-62L,
+          0xa11524beb0c2f252p-60L,
+          -0xd3be155f3d70a80fp-126L },
+        /* 50 */
+        { "coshl", 0xc800000000000000p-58L,
+          0x8c881f20405a2b32p8L,
+          0xd7740cf8c5d8b4f4p-57L },
+        /* 64, __hexpl() */
+        { "coshl", 0x8000000000000000p-57L,
+          0xa12cc167acbe6903p28L,
+          -0xc70a92c493f3a2a8p-39L },
+        /* -700 */
+        { "coshl", -0xaf00000000000000p-54L,
+          0xeca2efa7c7647118p945L,
+          0xce49a1291b957451p879L },
+        /* -11356.5, close to the overflow */
+        { "coshl", -0xb172000000000000p-50L,
+          0xfa13dba329dd768dp16319L,
+          -0x98b7f4cf72115809p16254L },
+        /* 0x1p-70, x itself */
+        { "tanhl", 0x8000000000000000p-133L,
+          0x8000000000000000p-133L,
+          -0xaaaaaaaaaaaaaaabp-275L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "tanhl", -0x8000000000000000p-103L,
+          -0x8000000000000000p-103L,
+          0xaaaaaaaaaaaaaaabp-185L },
+        /* 0.1, the polynomial */
+        { "tanhl", 0xcccccccccccccccdp-67L,
+          0xcc1ebbcafa09cee0p-67L,
+          -0xbf202d8049dbd32dp-134L },
+        /* -0.24 */
+        { "tanhl", -0xf5c28f5c28f5c28fp-66L,
+          -0xf125cc3a759cc293p-66L,
+          0xff37d721c969941ap-131L },
+        /* 0.25, divl() */
+        { "tanhl", 0x8000000000000000p-65L,
+          0xfacbf534d0e42f8ap-66L,
+          -0xa728e27b8d637f37p-131L },
+        /* -1 */
+        { "tanhl", -0x8000000000000000p-63L,
+          -0xc2f7d5a8a79ca2acp-64L,
+          -0xc657c527884e9fccp-130L },
+        /* 1.4 */
+        { "tanhl", 0xb333333333333333p-63L,
+          0xe2a667d67d08be4ep-64L,
+          -0xd7f0457fae86e841p-129L },
+        /* 1.5, 1 - 1/(e^2x/2 + 1/2) */
+        { "tanhl", 0xc000000000000000p-63L,
+          0xe7b7cbc36fabbb07p-64L,
+          -0xc48ab947388cc0b4p-129L },
+        /* -5 */
+        { "tanhl", -0xa000000000000000p-61L,
+          -0xfffa0cb346f889a8p-64L,
+          -0xb7186cb572c9bb8cp-136L },
+        /* 39.5 */
+        { "tanhl", 0x9e00000000000000p-58L,
+          0x8000000000000000p-63L,
+          -0x826d268a2948c60fp-176L },
+        /* 40, 1 - tiny */
+        { "tanhl", 0xa000000000000000p-58L,
+          0x8000000000000000p-63L,
+          -0xbfecba69b9722438p-178L },
+        /* -1e4 */
+        { "tanhl", -0x9c40000000000000p-50L,
+          -0x8000000000000000p-63L,
+          0.0L },
+#else
+        /* 0x1p-70, x itself */
+        { "sinhl", 0x10000000000000000000000000000p-182L,
+          0x10000000000000000000000000000p-182L,
+          0x15555555555555555555555555555p-325L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "sinhl", -0x10000000000000000000000000000p-152L,
+          -0x1000000000000000000002aaaaaabp-152L,
+          0x15555555555554ccccccccccccccdp-266L },
+        /* 0.3, the polynomial */
+        { "sinhl", 0x13333333333333333333333333333p-114L,
+          0x137d42af54b9265fd827c5777f709p-114L,
+          0x1a86a25d79bc08840bb5786777925p-228L },
+        /* -0.9 */
+        { "sinhl", -0x1cccccccccccccccccccccccccccdp-113L,
+          -0x106c9ccd5b6af7d3101c05d5cff3bp-112L,
+          -0x15e2ec9355c8ee8ca1a6bfe44cccdp-228L },
+        /* 1, __k_hexpl() */
+        { "sinhl", 0x10000000000000000000000000000p-112L,
+          0x12cd9fc44eb9825a80249487f0650p-112L,
+          -0x1519dec3be6df2de7372227f83315p-231L },
+        /* -2.5 */
+        { "sinhl", -0x14000000000000000000000000000p-111L,
+          -0x183368cdb0b6d2d3ff2fa4752cf19p-110L,
+          0x104f40568afd5a3c3bfddbfa87428p-229L },
+        /* 30 */
+        { "sinhl", 0x1e000000000000000000000000000p-108L,
+          0x1370470aec28ec9e87c403b9c6e6dp-70L,
+          0x10020eaa5f9f4d124abc5231be50ep-184L },
+        /* -63.9 */
+        { "sinhl", -0x1ff33333333333333333333333333p-107L,
+          -0x123ac8d09603a8c04c7ccd1250282p-21L,
+          -0x13d4f85aa79a80ffc9a74ef946d6bp-138L },
+        /* 64, __hexpl() */
+        { "sinhl", 0x10000000000000000000000000000p-106L,
+          0x1425982cf597cd205ce3d5b4edb03p-21L,
+          0x1756054bd2bbe34ab2e668d9e016ep-137L },
+        /* -1000 */
+        { "sinhl", -0x1f400000000000000000000000000p-103L,
+          -0x19e72379aed73ad80562b3faa3452p1329L,
+          0x1f60aadf3602e98db0c4e6fa832c3p1207L },
+        /* 11356.5, close to the overflow */
+        { "sinhl", 0x162e4000000000000000000000000p-99L,
+          0x1f427b74653baed1967480b308defp16270L,
+          -0x160223206c103358565f2d5062d90p16156L },
+        /* 0x1p-70, 1 */
+        { "coshl", 0x10000000000000000000000000000p-182L,
+          0x10000000000000000000000000000p-112L,
+          0x10000000000000000000000000000p-253L },
+        /* -0x1p-40, 1 on x86_64, the polynomial on arm64 */
+        { "coshl", -0x10000000000000000000000000000p-152L,
+          0x10000000000000000000080000000p-112L,
+          0x15555555555555555555560b60b61p-277L },
+        /* 0.5, the polynomial */
+        { "coshl", 0x10000000000000000000000000000p-113L,
+          0x120ac1862ae8d0645823a4f060801p-112L,
+          -0x1773133327848e0656f536b48d0bap-228L },
+        /* -0.99 */
+        { "coshl", -0x1fae147ae147ae147ae147ae147aep-113L,
+          0x1880a323a40720fb6ff81d1b2e0b1p-112L,
+          -0x109e515f2755c8b6fccf7dc6b5284p-230L },
+        /* 1, __k_hexpl() */
+        { "coshl", 0x10000000000000000000000000000p-112L,
+          0x18b07551d9f5504c2bd28100196a5p-112L,
+          -0x132ac280e44611deae7628566d2b1p-229L },
+        /* -3 */
+        { "coshl", -0x18000000000000000000000000000p-111L,
+          0x1422a497d6185e4a39620f5506148p-109L,
+          -0x1501e901ceea761eb11859883f440p-223L },
+        /* 50 */
+        { "coshl", 0x19000000000000000000000000000p-107L,
+          0x119103e4080b45664d7740cf8c5d9p-41L,
+          -0x12c2fd6edd7a86c06fb876af7db93p-155L },
+        /* 64, __hexpl() */
+        { "coshl", 0x10000000000000000000000000000p-106L,
+          0x1425982cf597cd205ce3d5b4edb03p-21L,
+          0x1756054bd2bbe34ab47d062112353p-137L },
+        /* -700 */
+        { "coshl", -0x15e00000000000000000000000000p-103L,
+          0x1d945df4f8ec8e2306724d0948dcbp896L,
+          -0x1175da54822239fe99738a58b0b15p782L },
+        /* -11356.5, close to the overflow */
+        { "coshl", -0x162e4000000000000000000000000p-99L,
+          0x1f427b74653baed1967480b308defp16270L,
+          -0x160223206c103358565f2d5062d90p16156L },
+        /* 0x1p-70, x itself */
+        { "tanhl", 0x10000000000000000000000000000p-182L,
+          0x10000000000000000000000000000p-182L,
+          -0x15555555555555555555555555555p-324L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "tanhl", -0x10000000000000000000000000000p-152L,
+          -0x1ffffffffffffffffffff55555555p-153L,
+          -0x15555555555566666666666666666p-267L },
+        /* 0.1, the polynomial */
+        { "tanhl", 0x1999999999999999999999999999ap-116L,
+          0x1983d7795f4139dbf6ad5f637e736p-116L,
+          -0x10bec201795bebfe0c8844a304c4bp-233L },
+        /* -0.24 */
+        { "tanhl", -0x1eb851eb851eb851eb851eb851eb8p-115L,
+          -0x1e24b9874eb398525aee13b2eee12p-115L,
+          0x1e625a4cfa98225d531da82498968p-230L },
+        /* 0.25, divl() */
+        { "tanhl", 0x10000000000000000000000000000p-114L,
+          0x1f597ea69a1c85f1358d71d84729dp-115L,
+          -0x1fcdc7b17568497c6b0101e448e81p-229L },
+        /* -1 */
+        { "tanhl", -0x10000000000000000000000000000p-112L,
+          -0x185efab514f394558632be293c427p-113L,
+          -0x13f98af3361eb8d011100ad8f6695p-227L },
+        /* 1.4 */
+        { "tanhl", 0x16666666666666666666666666666p-112L,
+          0x1c54ccfacfa117c9b545457b24a3cp-113L,
+          0x1aac8085c9bb1d8474bc9eb50b64ap-228L },
+        /* 1.5, 1 - 1/(e^2x/2 + 1/2) */
+        { "tanhl", 0x18000000000000000000000000000p-112L,
+          0x1cf6f9786df57760d3b7546b8c773p-113L,
+          0x1fa5d9f73ea12265c394a5dc696dap-228L },
+        /* -5 */
+        { "tanhl", -0x14000000000000000000000000000p-110L,
+          -0x1fff419668df11350016e30d96ae6p-113L,
+          0x1b2239d9133835f16151af2da20ccp-227L },
+        /* 39.5 */
+        { "tanhl", 0x13c00000000000000000000000000p-107L,
+          0x1ffffffffffffffffffffffffffffp-113L,
+          -0x136934514a46307b4f446954808c9p-231L },
+        /* 40, 1 - tiny */
+        { "tanhl", 0x14000000000000000000000000000p-107L,
+          0x10000000000000000000000000000p-112L,
+          -0x17fd974d372e4486f72358acdd126p-227L },
+        /* -1e4 */
+        { "tanhl", -0x13880000000000000000000000000p-99L,
+          -0x10000000000000000000000000000p-112L,
+          0.0L },
+#endif
+    };
+    static const long4_special_t specials[] = {
+        { "sinhl", 1, LDBL_TRUE_MIN, LDBL_TRUE_MIN, LC, 0 },
+        { "sinhl", 2, 0.0L, 0.0L, LI, 0 },
+        { "sinhl", 2, -0.0L, -0.0L, LI, 0 },
+        { "sinhl", 3, INFINITY, INFINITY, LC, 0 },
+        { "sinhl", 3, -INFINITY, -INFINITY, LC, 0 },
+        { "sinhl", 4, NAN, NAN, LC, 0 },
+        { "sinhl", 5, 11357.2167L, INFINITY, LC, FE_OVERFLOW },
+        { "sinhl", 5, -11357.25L, -INFINITY, LC, FE_OVERFLOW },
+        { "sinhl", 5, LDBL_MAX, INFINITY, LC, FE_OVERFLOW },
+        { "sinhl", 5, -LDBL_MAX, -INFINITY, LC, FE_OVERFLOW },
+        { "coshl", 1, -LDBL_TRUE_MIN, 1.0L, LC, 0 },
+        { "coshl", 2, 0.0L, 1.0L, LC, 0 },
+        { "coshl", 2, -0.0L, 1.0L, LC, 0 },
+        { "coshl", 3, INFINITY, INFINITY, LC, 0 },
+        { "coshl", 3, -INFINITY, INFINITY, LC, 0 },
+        { "coshl", 4, NAN, NAN, LC, 0 },
+        { "coshl", 5, 11357.2167L, INFINITY, LC, FE_OVERFLOW },
+        { "coshl", 5, -11357.25L, INFINITY, LC, FE_OVERFLOW },
+        { "coshl", 5, -LDBL_MAX, INFINITY, LC, FE_OVERFLOW },
+        { "tanhl", 1, LDBL_MAX, 1.0L, LC, 0 },
+        { "tanhl", 1, -LDBL_TRUE_MIN, -LDBL_TRUE_MIN, LC, 0 },
+        { "tanhl", 2, 0.0L, 0.0L, LI, 0 },
+        { "tanhl", 2, -0.0L, -0.0L, LI, 0 },
+        { "tanhl", 3, INFINITY, 1.0L, LI, 0 },
+        { "tanhl", 3, -INFINITY, -1.0L, LI, 0 },
+        { "tanhl", 4, NAN, NAN, LC, 0 },
+    };
+    char id[NAME_SIZE];
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const long4_case_t *c = &cases[i];
+        long double got = call_long6(c->name, c->x);
+        long double err = fabsl((got - c->hi) - c->lo) /
+            ldexpl(1.0L, ilogbl(c->hi) - (LDBL_MANT_DIG - 1));
+
+        long_id(c->name, id, sizeof(id));
+        (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
+                        c->name, c->x, MAX_ULP);
+        check_hlr(id, 1, what,
+                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+    }
+    for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
+        const long4_special_t *c = &specials[i];
+        long double got;
+        int32_t raised;
+
+        long_id(c->name, id, sizeof(id));
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = call_long6(c->name, c->x);
+        raised = fetestexcept(c->checked);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
+                        c->name, c->x, (unsigned int) i);
+        check_hlr(id, c->hlr, what,
+                  (same_long(got, c->result) && (raised == c->raised)) ?
+                  TRUE : FALSE);
+    }
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -5020,6 +5379,7 @@ void main(void)
     test_long3();
     test_long4();
     test_long5();
+    test_long6();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

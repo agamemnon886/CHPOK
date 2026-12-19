@@ -47,7 +47,9 @@
  * s_fmal.c), LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()) and the
  * thresholds of the inverse trigonometric functions (ASIN_LINEAR, ACOS_CONST,
  * ATAN_CONST and ATAN_LINEAR of FreeBSD's ld128/invtrig.h), documented with
- * their x86_64 definitions.
+ * their x86_64 definitions; the type ldbl_expl_tbl_t of the table of
+ * __k_expl() (the type of tbl of FreeBSD's ld128/k_expl.h), documented with
+ * its x86_64 definition.
  */
 
 /*
@@ -222,6 +224,16 @@ typedef uint64_t ldbl_manh_t;
  * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
  */
 #define	LDBL_ATAN_LINEAR	(LDBL_EXP_BIAS - 56)
+
+/*
+ * An entry of the table of __k_expl().
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+typedef struct {
+	long double	hi;	/**< arm64: the upper bits of the power of 2. */
+	long double	lo;	/**< arm64: the rest of the power of 2. */
+} ldbl_expl_tbl_t;
 
 
 #include <arch/fenv.h>

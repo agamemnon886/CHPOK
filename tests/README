@@ -219,7 +219,11 @@ libm    One partition. P1 checks libpok's mathematical library: the
         take each path of each function in the format (its thresholds
         differ between the formats), and at the special values of their
         HLRs: the zeros, infinities and NaNs, with pi, pi/2, pi/4 and
-        3*pi/4 rounded exactly.
+        3*pi/4 rounded exactly. sinhl(), coshl() and tanhl() are checked
+        the same way, at arguments that take each path of each function
+        (the argument itself or 1, the polynomial, the kernels of the
+        exponential, 1 - tiny), and at their special values and
+        overflows, both through __hexpl() and beyond it.
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after

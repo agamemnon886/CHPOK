@@ -63,7 +63,12 @@
  * (THRESH, pio2_hi, pio2_lo and pio4_hi of FreeBSD's ld80/invtrig.h and
  * ld128/invtrig.h), and the declarations of the tables and polynomials of
  * libpok/libm/ld80/invtrig.c and ld128/invtrig.c, for asinl(), acosl(),
- * atanl() and atan2l().
+ * atanl() and atan2l(). KEXPL_INTERVALS and KEXPL_LOG2_INTERVALS (INTERVALS
+ * and LOG2_INTERVALS of FreeBSD's ld80/k_expl.h and ld128/k_expl.h),
+ * DBL_RNINT_SHIFT (the constant of FreeBSD's rnint()), and the declarations
+ * of __k_expl(), defined for each format in libpok/libm/ld80 and ld128, and
+ * of __k_hexpl() and __hexpl() of libpok/libm/k_hexpl.c, for sinhl(), coshl()
+ * and tanhl().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -588,6 +593,36 @@ do {								\
  */
 #define	INVTRIGL_PIO4_HI	(_ItL_atanhi[1])
 
+/**
+ * @macroname KEXPL_INTERVALS
+ *
+ * @description
+ * The number of intervals into which __k_expl() divides ln 2, the entries of
+ * its table: the argument is reduced to a multiple of ln2/128 and a rest of
+ * at most half that in magnitude.
+ */
+#define	KEXPL_INTERVALS	128
+
+/**
+ * @macroname KEXPL_LOG2_INTERVALS
+ *
+ * @description
+ * The base 2 logarithm of @p{KEXPL_INTERVALS}: the shift that takes the
+ * power of 2 from the number of intervals in __k_expl().
+ */
+#define	KEXPL_LOG2_INTERVALS	7
+
+/**
+ * @macroname DBL_RNINT_SHIFT
+ *
+ * @description
+ * 1.5 times 2 raised to the power 52, the number of bits of the fraction of a
+ * double: a double of magnitude below 2 raised to the power 51, added to it
+ * and taken from the sum, is rounded to an integer in the rounding direction
+ * (to nearest in __k_expl() of binary128, FreeBSD's rnint()).
+ */
+#define	DBL_RNINT_SHIFT	0x1.8p52
+
 /* ieee style elementary functions */
 /**
  * @macroname EXP2_TBLBITS
@@ -758,6 +793,15 @@ extern long double _ItL_P __P((long double));
 extern long double _ItL_Q __P((long double));
 extern long double _ItL_T_even __P((long double));
 extern long double _ItL_T_odd __P((long double));
+
+/*
+ * The kernels of the long double hyperbolic functions: __k_expl() for each
+ * format (libpok/libm/ld80/k_expl.c, ld128), __k_hexpl() and __hexpl()
+ * shared (libpok/libm/k_hexpl.c).
+ */
+extern void __k_expl __P((long double, long double *, long double *, int *));
+extern void __k_hexpl __P((long double, long double *, long double *));
+extern long double __hexpl __P((long double));
 /** @endprototypes */
 
 #ifndef _USE_WRITE

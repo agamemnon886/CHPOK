@@ -47,7 +47,9 @@
  * HFRAC_BITS of those files) and LDBL_FMA_SPLIT (the constant split of
  * s_fmal.c); LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()) and the
  * thresholds of the inverse trigonometric functions (ASIN_LINEAR, ACOS_CONST,
- * ATAN_CONST and ATAN_LINEAR of FreeBSD's ld80/invtrig.h and ld128/invtrig.h).
+ * ATAN_CONST and ATAN_LINEAR of FreeBSD's ld80/invtrig.h and ld128/invtrig.h);
+ * the type ldbl_expl_tbl_t of the table of __k_expl() (the type of tbl of
+ * FreeBSD's ld80/k_expl.h and ld128/k_expl.h).
  */
 
 /*
@@ -306,6 +308,20 @@ typedef uint32_t ldbl_manh_t;
  * on x86_64, -56 on arm64.
  */
 #define	LDBL_ATAN_LINEAR	(LDBL_EXP_BIAS - 32)
+
+/**
+ * @typename ldbl_expl_tbl_t
+ *
+ * @description
+ * An entry of the table of __k_expl() (libpok/libm/ld80/k_expl.c and
+ * ld128/k_expl.c): 2 raised to the power i/128, for i from 0 to 127, as the
+ * sum of its upper bits hi and the rest lo: two doubles on x86_64 (hi with its
+ * last bits 0), two long doubles on arm64 (hi of 88 bits).
+ */
+typedef struct {
+	double	hi;	/**< x86_64: the upper bits of the power of 2. */
+	double	lo;	/**< x86_64: the rest of the power of 2. */
+} ldbl_expl_tbl_t;
 
 
 #include <arch/fenv.h>
