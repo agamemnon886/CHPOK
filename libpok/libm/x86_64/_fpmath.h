@@ -313,8 +313,8 @@ typedef uint32_t ldbl_manh_t;
  * @typename ldbl_expl_tbl_t
  *
  * @description
- * An entry of the table of __k_expl() (libpok/libm/ld80/k_expl.c and
- * ld128/k_expl.c): 2 raised to the power i/128, for i from 0 to 127, as the
+ * An entry of the table of __k_expl() (libpok/libm/ld80/expl.c and
+ * ld128/expl.c): 2 raised to the power i/128, for i from 0 to 127, as the
  * sum of its upper bits hi and the rest lo: two doubles on x86_64 (hi with its
  * last bits 0), two long doubles on arm64 (hi of 88 bits).
  */

@@ -56,7 +56,7 @@
  * scalblnl(), scalbnl() and truncl(). So are cbrtl(), fdiml(), fmal(),
  * fmaxl(), fminl(), fmodl(), hypotl(), remainderl(), remquol() and sqrtl(),
  * and cosl(), sinl(), tanl(), acosl(), asinl(), atanl(), atan2l(), coshl(),
- * sinhl() and tanhl().
+ * sinhl(), tanhl(), expl(), exp2l() and expm1l().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -824,10 +824,13 @@ double   erfc(double x);
 float    erfcf(float x);
 double   exp(double x);
 float    expf(float x);
+long double expl(long double x);
 double   exp2(double x);
 float    exp2f(float x);
+long double exp2l(long double x);
 double   expm1(double x);
 float    expm1f(float x);
+long double expm1l(long double x);
 double   fabs(double x);
 float    fabsf(float x);
 long double fabsl(long double x);

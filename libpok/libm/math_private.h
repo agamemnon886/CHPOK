@@ -68,7 +68,8 @@
  * DBL_RNINT_SHIFT (the constant of FreeBSD's rnint()), and the declarations
  * of __k_expl(), defined for each format in libpok/libm/ld80 and ld128, and
  * of __k_hexpl() and __hexpl() of libpok/libm/k_hexpl.c, for sinhl(), coshl()
- * and tanhl().
+ * and tanhl(). EXP2L_TBLBITS and EXP2L_TBLSIZE (TBLBITS and TBLSIZE of
+ * FreeBSD's ld80/s_exp2l.c and ld128/s_exp2l.c), for exp2l().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -644,6 +645,25 @@ do {								\
 #define EXP2_TBLSIZE (1 << EXP2_TBLBITS)
 
 /**
+ * @macroname EXP2L_TBLBITS
+ *
+ * @description
+ * The number of bits of the index of the table of exp2l(): 7, the table
+ * holding 2 raised to the power i/128 for the 128 values of i/128 in
+ * [-1/2, 1/2) (for each long double format).
+ */
+#define EXP2L_TBLBITS 7
+
+/**
+ * @macroname EXP2L_TBLSIZE
+ *
+ * @description
+ * The number of entries of the table of exp2l(): 2 raised to the power
+ * @p{EXP2L_TBLBITS}.
+ */
+#define EXP2L_TBLSIZE (1 << EXP2L_TBLBITS)
+
+/**
  * @macroname EXP2F_TBLBITS
  *
  * @description
@@ -796,7 +816,7 @@ extern long double _ItL_T_odd __P((long double));
 
 /*
  * The kernels of the long double hyperbolic functions: __k_expl() for each
- * format (libpok/libm/ld80/k_expl.c, ld128), __k_hexpl() and __hexpl()
+ * format (libpok/libm/ld80/expl.c, ld128), __k_hexpl() and __hexpl()
  * shared (libpok/libm/k_hexpl.c).
  */
 extern void __k_expl __P((long double, long double *, long double *, int *));

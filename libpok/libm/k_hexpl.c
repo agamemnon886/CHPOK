@@ -39,7 +39,7 @@
  * and ld128/k_expl.h, the same in both, are __k_hexpl() and __hexpl() of this
  * file, shared by the long double formats and declared in math_private.h, for
  * sinhl(), coshl() and tanhl() (__k_expl() of each format is in
- * libpok/libm/ld80/k_expl.c and ld128/k_expl.c); BIAS is LDBL_EXP_BIAS of
+ * libpok/libm/ld80/expl.c and ld128/expl.c); BIAS is LDBL_EXP_BIAS of
  * math_private.h; fixed in __k_hexpl(): k - 1 is shifted as a uint32_t, which
  * gives the bits of the float 2 raised to the power k - 1 for every k, where
  * FreeBSD shifted a negative int for k up to 0 (an argument below about 0.69),

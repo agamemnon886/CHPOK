@@ -223,7 +223,11 @@ libm    One partition. P1 checks libpok's mathematical library: the
         the same way, at arguments that take each path of each function
         (the argument itself or 1, the polynomial, the kernels of the
         exponential, 1 - tiny), and at their special values and
-        overflows, both through __hexpl() and beyond it.
+        overflows, both through __hexpl() and beyond it. expl(), expm1l()
+        and exp2l() are checked the same way, at arguments that take each
+        path of each function (1 + x or x itself, the polynomials, each
+        case of the power of 2 of the result), and at their special
+        values, overflows and underflows to 0.
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after
