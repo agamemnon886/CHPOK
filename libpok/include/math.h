@@ -54,7 +54,8 @@
  * ldexpl(), llrintl(), llroundl(), logbl(), lrintl(), lroundl(), modfl(),
  * nanl(), nearbyintl(), nextafterl(), nexttowardl(), rintl(), roundl(),
  * scalblnl(), scalbnl() and truncl(). So are cbrtl(), fdiml(), fmal(),
- * fmaxl(), fminl(), fmodl(), hypotl(), remainderl(), remquol() and sqrtl().
+ * fmaxl(), fminl(), fmodl(), hypotl(), remainderl(), remquol() and sqrtl(),
+ * and cosl(), sinl() and tanl().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -808,6 +809,7 @@ float    copysignf(float x, float y);
 long double copysignl(long double x, long double y);
 double   cos(double x);
 float    cosf(float x);
+long double cosl(long double x);
 double   cosh(double x);
 float    coshf(float x);
 double   erf(double x);
@@ -915,6 +917,7 @@ float    scalbnf(float x, int n);
 long double scalbnl(long double x, int n);
 double   sin(double x);
 float    sinf(float x);
+long double sinl(long double x);
 double   sinh(double x);
 float    sinhf(float x);
 double   sqrt(double x);
@@ -922,6 +925,7 @@ float    sqrtf(float x);
 long double sqrtl(long double x);
 double   tan(double x);
 float    tanf(float x);
+long double tanl(long double x);
 double   tanh(double x);
 float    tanhf(float x);
 double   tgamma(double x);

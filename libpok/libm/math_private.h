@@ -56,6 +56,9 @@
  * SET_LDBL_EXPSIGN() from FreeBSD's math_private.h, and the long
  * double-double numbers libm_ddl_t (struct dd of s_fmal.c), for fmodl(),
  * remquol(), hypotl() and fmal().
+ * The declarations of __kernel_sinl(), __kernel_cosl(), __kernel_tanl() and
+ * __ieee754_rem_pio2l(), defined for each long double format in
+ * libpok/libm/ld80 and libpok/libm/ld128, for sinl(), cosl() and tanl().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -692,6 +695,12 @@ extern float __kernel_sindf __P((double));
 extern float __kernel_cosdf __P((double));
 extern float __kernel_tandf __P((double,int));
 extern float __kernel_log1pf __P((float));
+
+/* long double kernels, one for each format (libpok/libm/ld80, ld128) */
+extern long double __kernel_sinl __P((long double,long double,int));
+extern long double __kernel_cosl __P((long double,long double));
+extern long double __kernel_tanl __P((long double,long double,int));
+extern int __ieee754_rem_pio2l __P((long double,long double*));
 /** @endprototypes */
 
 #ifndef _USE_WRITE

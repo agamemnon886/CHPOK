@@ -209,7 +209,12 @@ libm    One partition. P1 checks libpok's mathematical library: the
         of more than 31 bits, subnormal operands), one rounding of
         fmal() in the rounding directions, the inexact exception of
         sqrtl() when its quotient is exact, exact roots and the scalings
-        of hypotl(), the special values and their exceptions.
+        of hypotl(), the special values and their exceptions. sinl(),
+        cosl() and tanl() are checked within 2 ulp of their exact values
+        (a table for each format, computed with mpmath) at arguments that
+        take each path of the argument reduction of the format: none, one,
+        two and three subtractions of pi/2 and the large range; and at
+        their special values, with their exceptions.
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after

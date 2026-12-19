@@ -43,8 +43,9 @@
  * table shift of s_rintl.c) and MODFL_MASK (the macro MASK of s_modfl.c);
  * the types ldbl_manl_t and ldbl_manh_t (manl_t and manh_t of e_fmodl.c and
  * s_remquol.c), the macros LDBL_SET_NBIT and LDBL_HFRAC_BITS (SET_NBIT and
- * HFRAC_BITS of those files) and LDBL_FMA_SPLIT (the constant split of
- * s_fmal.c), documented with their x86_64 definitions.
+ * HFRAC_BITS of those files), LDBL_FMA_SPLIT (the constant split of
+ * s_fmal.c) and LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()),
+ * documented with their x86_64 definitions.
  */
 
 /*
@@ -183,6 +184,14 @@ typedef uint64_t ldbl_manh_t;
  * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
  */
 #define	LDBL_FMA_SPLIT	(0x1p57L + 1.0)
+
+/*
+ * 1.5 times 2 raised to the power LDBL_MANT_DIG - 1, which rounds a long
+ * double to an integral value when it is added and subtracted.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_RNINT_SHIFT	0x1.8p112L
 
 
 #include <arch/fenv.h>

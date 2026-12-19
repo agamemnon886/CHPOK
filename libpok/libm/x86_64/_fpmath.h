@@ -45,7 +45,7 @@
  * the types ldbl_manl_t and ldbl_manh_t (manl_t and manh_t of e_fmodl.c and
  * s_remquol.c), the macros LDBL_SET_NBIT and LDBL_HFRAC_BITS (SET_NBIT and
  * HFRAC_BITS of those files) and LDBL_FMA_SPLIT (the constant split of
- * s_fmal.c).
+ * s_fmal.c); LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()).
  */
 
 /*
@@ -250,6 +250,20 @@ typedef uint32_t ldbl_manh_t;
  * (64 bits), @p{0x1p57L + 1.0} on arm64 (113 bits).
  */
 #define	LDBL_FMA_SPLIT	(0x1p32L + 1.0)
+
+/**
+ * @macroname LDBL_RNINT_SHIFT
+ *
+ * @description
+ * 1.5 times 2 raised to the power @p{LDBL_MANT_DIG - 1}, a long double:
+ * adding it to a long double of magnitude less than 2 raised to the power
+ * @p{LDBL_MANT_DIG - 2} and subtracting it again rounds that number to an
+ * integral value in the current rounding direction, positive or negative,
+ * the sum staying in the binade of the constant (rnintl() of FreeBSD's
+ * math_private.h, for the argument reduction of sinl(), cosl() and tanl()):
+ * @p{0x1.8p63L} on x86_64, @p{0x1.8p112L} on arm64.
+ */
+#define	LDBL_RNINT_SHIFT	0x1.8p63L
 
 
 #include <arch/fenv.h>
