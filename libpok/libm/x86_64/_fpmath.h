@@ -49,7 +49,9 @@
  * thresholds of the inverse trigonometric functions (ASIN_LINEAR, ACOS_CONST,
  * ATAN_CONST and ATAN_LINEAR of FreeBSD's ld80/invtrig.h and ld128/invtrig.h);
  * the type ldbl_expl_tbl_t of the table of __k_expl() (the type of tbl of
- * FreeBSD's ld80/k_expl.h and ld128/k_expl.h).
+ * FreeBSD's ld80/k_expl.h and ld128/k_expl.h). The type ldbl_logl_tbl_t of
+ * the table T of logl() and LDBL_LOGL_L2I (the type of T and L2I of FreeBSD's
+ * ld80/s_logl.c and ld128/s_logl.c).
  */
 
 /*
@@ -322,6 +324,34 @@ typedef struct {
 	double	hi;	/**< x86_64: the upper bits of the power of 2. */
 	double	lo;	/**< x86_64: the rest of the power of 2. */
 } ldbl_expl_tbl_t;
+
+/**
+ * @typename ldbl_logl_tbl_t
+ *
+ * @description
+ * An entry of the table T of logl(), log10l(), log2l() and log1pl()
+ * (libpok/libm/ld80/logl.c and ld128/logl.c), for i from 0 to 128: G, the
+ * inverse of 1 + i/128 rounded to 8 or 9 bits, and the natural logarithm of
+ * 1/G as the sum F_hi + F_lo; F_lo is a double on x86_64, a long double on
+ * arm64.
+ */
+typedef struct {
+	float	G;	/**< x86_64: 1/(1 + i/128), rounded to 8 or 9 bits. */
+	float	F_hi;	/**< x86_64: the natural logarithm of 1/G, rounded. */
+	double	F_lo;	/**< x86_64: the next 53 bits of the logarithm. */
+} ldbl_logl_tbl_t;
+
+/**
+ * @macroname LDBL_LOGL_L2I
+ *
+ * @description
+ * The bit of the fraction of a long double, counted from the lowest bit of
+ * the word that holds it (the field manh of ieee_l2bits_t on arm64, the whole
+ * significand on x86_64), below which the 7 bits of the index of the table of
+ * logl() begin: the number of bits of that word, 64 on x86_64 and 49 on arm64
+ * (with the implicit bit), minus @p{LOGL_LOG2_INTERVALS}.
+ */
+#define	LDBL_LOGL_L2I	(64 - LOGL_LOG2_INTERVALS)
 
 
 #include <arch/fenv.h>

@@ -49,7 +49,9 @@
  * ATAN_CONST and ATAN_LINEAR of FreeBSD's ld128/invtrig.h), documented with
  * their x86_64 definitions; the type ldbl_expl_tbl_t of the table of
  * __k_expl() (the type of tbl of FreeBSD's ld128/k_expl.h), documented with
- * its x86_64 definition.
+ * its x86_64 definition. The type ldbl_logl_tbl_t of the table T of logl()
+ * and LDBL_LOGL_L2I (the type of T and L2I of FreeBSD's ld128/s_logl.c),
+ * documented with their x86_64 definitions.
  */
 
 /*
@@ -234,6 +236,28 @@ typedef struct {
 	long double	hi;	/**< arm64: the upper bits of the power of 2. */
 	long double	lo;	/**< arm64: the rest of the power of 2. */
 } ldbl_expl_tbl_t;
+
+/*
+ * An entry of the table T of logl().
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+typedef struct {
+	/** arm64: 1/(1 + i/128), rounded to 8 or 9 bits. */
+	float		G;
+	/** arm64: the natural logarithm of 1/G, rounded. */
+	float		F_hi;
+	/** arm64: the next 113 bits of the logarithm. */
+	long double	F_lo;
+} ldbl_logl_tbl_t;
+
+/*
+ * The bit of the field manh below which the index of the table of logl()
+ * begins.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_LOGL_L2I	(49 - LOGL_LOG2_INTERVALS)
 
 
 #include <arch/fenv.h>

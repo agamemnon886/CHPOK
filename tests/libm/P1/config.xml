@@ -3,16 +3,19 @@
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     libm test, partition P1: libpok's mathematical library, called from the
-    main process. 1M of memory, as the partitions of the libc test, for the
-    build with SANITIZE=1.
+    main process. 2M of memory, for the build with SANITIZE=1.
 
     Modified by Kirill Brazhnikov, 2026-12-16: three threads, for the
     processes ENV_A and ENV_B, which check the floating-point environment
     of each process.
+
+    Modified by Kirill Brazhnikov, 2026-12-19: 2M of memory instead of 1M:
+    with the long double functions, the image of the build with SANITIZE=1
+    for arm64 is larger than 1M.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
-    <Memory Bytes="1M" />
+    <Memory Bytes="2M" />
     <Threads Count="3" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />

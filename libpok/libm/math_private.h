@@ -70,6 +70,12 @@
  * of __k_hexpl() and __hexpl() of libpok/libm/k_hexpl.c, for sinhl(), coshl()
  * and tanhl(). EXP2L_TBLBITS and EXP2L_TBLSIZE (TBLBITS and TBLSIZE of
  * FreeBSD's ld80/s_exp2l.c and ld128/s_exp2l.c), for exp2l().
+ * EXTRACT_LDBL80_WORDS() and EXTRACT_LDBL128_WORDS(), from FreeBSD's
+ * math_private.h, LOGL_INTERVALS, LOGL_LOG2_INTERVALS and LOGL_TSIZE
+ * (INTERVALS, LOG2_INTERVALS and TSIZE of FreeBSD's ld80/s_logl.c and
+ * ld128/s_logl.c), and the types logl_utbl_t and logl_ld_t (the type of the
+ * table U and struct ld of those files), for logl(), log10l(), log2l() and
+ * log1pl().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -422,6 +428,56 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /**
+ * @macroname EXTRACT_LDBL80_WORDS
+ *
+ * @description
+ * Stores the bits of the sign and the exponent of the 80-bit long double d
+ * (x86_64) in ix0 and its significand, with the leading bit, in ix1, through
+ * the union ieee_l2bits_t.
+ *
+ * @params_macro
+ * @row{ix0, @d{The integer that receives the bits of the sign and the
+ *   exponent.}}
+ * @row{ix1, @d{The 64-bit integer that receives the significand.}}
+ * @row{d, @d{The long double.}}
+ * @endtable
+ */
+#define	EXTRACT_LDBL80_WORDS(ix0,ix1,d)				\
+do {								\
+  ieee_l2bits_t ew_u;						\
+  ew_u.e = (d);							\
+  (ix0) = ew_u.xbits.expsign;					\
+  (ix1) = ew_u.xbits.man;					\
+} while (0)
+
+/**
+ * @macroname EXTRACT_LDBL128_WORDS
+ *
+ * @description
+ * Stores the bits of the sign and the exponent of the binary128 long double
+ * d (arm64) in ix0, the upper 48 bits of its fraction in ix1 and the lower 64
+ * bits in ix2, through the union ieee_l2bits_t.
+ *
+ * @params_macro
+ * @row{ix0, @d{The integer that receives the bits of the sign and the
+ *   exponent.}}
+ * @row{ix1, @d{The 64-bit integer that receives the upper bits of the
+ *   fraction.}}
+ * @row{ix2, @d{The 64-bit integer that receives the lower bits of the
+ *   fraction.}}
+ * @row{d, @d{The long double.}}
+ * @endtable
+ */
+#define	EXTRACT_LDBL128_WORDS(ix0,ix1,ix2,d)			\
+do {								\
+  ieee_l2bits_t ew_u;						\
+  ew_u.e = (d);							\
+  (ix0) = ew_u.xbits.expsign;					\
+  (ix1) = ew_u.xbits.manh;					\
+  (ix2) = ew_u.xbits.manl;					\
+} while (0)
+
+/**
  * @macroname GET_LDBL_EXPSIGN
  *
  * @description
@@ -662,6 +718,63 @@ do {								\
  * @p{EXP2L_TBLBITS}.
  */
 #define EXP2L_TBLSIZE (1 << EXP2L_TBLBITS)
+
+/**
+ * @macroname LOGL_INTERVALS
+ *
+ * @description
+ * The number of intervals into which logl() divides [1, 2): 128, the
+ * argument, scaled into [1, 2), being taken to the centre 1 + i/128 nearest
+ * to it.
+ */
+#define	LOGL_INTERVALS	128
+
+/**
+ * @macroname LOGL_LOG2_INTERVALS
+ *
+ * @description
+ * The base 2 logarithm of @p{LOGL_INTERVALS}: the number of bits of the
+ * index of the tables of logl().
+ */
+#define	LOGL_LOG2_INTERVALS	7
+
+/**
+ * @macroname LOGL_TSIZE
+ *
+ * @description
+ * The number of entries of the tables of logl(): @p{LOGL_INTERVALS} + 1,
+ * the centres 1 + i/128 for i from 0 to 128 (the last entry also holds the
+ * natural logarithm of 2).
+ */
+#define	LOGL_TSIZE	(LOGL_INTERVALS + 1)
+
+/**
+ * @typename logl_utbl_t
+ *
+ * @description
+ * An entry of the table U of logl(), log10l(), log2l() and log1pl()
+ * (libpok/libm/ld80/logl.c and ld128/logl.c), for i from 0 to 128: the centre
+ * H = 1 + i/128 and E = H*G - 1, both exact, with which the reduced argument
+ * d = (x - H)*G + E is computed exactly.
+ */
+typedef struct {
+	float	H;	/**< 1 + i/128 (exact). */
+	float	E;	/**< H times G of the table T, minus 1 (exact). */
+} logl_utbl_t;
+
+/**
+ * @typename logl_ld_t
+ *
+ * @description
+ * The result of k_logl(), the kernel of logl(), log10l() and log2l(): the
+ * natural logarithm as the sum hi + lo, or hi alone (a special value) when
+ * lo_set is 0 (FreeBSD's struct ld of s_logl.c).
+ */
+typedef struct {
+	long double	hi;	/**< The upper part of the result. */
+	long double	lo;	/**< The rest, if @p lo_set is 1. */
+	int		lo_set;	/**< 1 if @p lo is set, 0 if not. */
+} logl_ld_t;
 
 /**
  * @macroname EXP2F_TBLBITS
