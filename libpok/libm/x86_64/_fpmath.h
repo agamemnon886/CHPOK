@@ -45,7 +45,9 @@
  * the types ldbl_manl_t and ldbl_manh_t (manl_t and manh_t of e_fmodl.c and
  * s_remquol.c), the macros LDBL_SET_NBIT and LDBL_HFRAC_BITS (SET_NBIT and
  * HFRAC_BITS of those files) and LDBL_FMA_SPLIT (the constant split of
- * s_fmal.c); LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()).
+ * s_fmal.c); LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()) and the
+ * thresholds of the inverse trigonometric functions (ASIN_LINEAR, ACOS_CONST,
+ * ATAN_CONST and ATAN_LINEAR of FreeBSD's ld80/invtrig.h and ld128/invtrig.h).
  */
 
 /*
@@ -264,6 +266,46 @@ typedef uint32_t ldbl_manh_t;
  * @p{0x1.8p63L} on x86_64, @p{0x1.8p112L} on arm64.
  */
 #define	LDBL_RNINT_SHIFT	0x1.8p63L
+
+/**
+ * @macroname LDBL_ASIN_LINEAR
+ *
+ * @description
+ * The bits of the exponent (biased) below which asinl() returns its argument
+ * x, whose arc sine is then x rounded: those of 2 raised to the power -32 on
+ * x86_64, -56 on arm64, about half the bits of the significand.
+ */
+#define	LDBL_ASIN_LINEAR	(LDBL_EXP_BIAS - 32)
+
+/**
+ * @macroname LDBL_ACOS_CONST
+ *
+ * @description
+ * The bits of the exponent (biased) below which acosl() returns pi/2, the arc
+ * cosine of its argument rounded: those of 2 raised to the power -65 on
+ * x86_64, -113 on arm64.
+ */
+#define	LDBL_ACOS_CONST	(LDBL_EXP_BIAS - 65)
+
+/**
+ * @macroname LDBL_ATAN_CONST
+ *
+ * @description
+ * The bits of the exponent (biased) from which atanl() returns pi/2 with the
+ * sign of its argument, the arc tangent of the argument rounded: those of 2
+ * raised to the power 65 on x86_64, 113 on arm64.
+ */
+#define	LDBL_ATAN_CONST	(LDBL_EXP_BIAS + 65)
+
+/**
+ * @macroname LDBL_ATAN_LINEAR
+ *
+ * @description
+ * The bits of the exponent (biased) below which atanl() returns its argument
+ * x, whose arc tangent is then x rounded: those of 2 raised to the power -32
+ * on x86_64, -56 on arm64.
+ */
+#define	LDBL_ATAN_LINEAR	(LDBL_EXP_BIAS - 32)
 
 
 #include <arch/fenv.h>

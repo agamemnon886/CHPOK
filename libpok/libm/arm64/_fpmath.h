@@ -44,8 +44,10 @@
  * the types ldbl_manl_t and ldbl_manh_t (manl_t and manh_t of e_fmodl.c and
  * s_remquol.c), the macros LDBL_SET_NBIT and LDBL_HFRAC_BITS (SET_NBIT and
  * HFRAC_BITS of those files), LDBL_FMA_SPLIT (the constant split of
- * s_fmal.c) and LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()),
- * documented with their x86_64 definitions.
+ * s_fmal.c), LDBL_RNINT_SHIFT (the constant of FreeBSD's rnintl()) and the
+ * thresholds of the inverse trigonometric functions (ASIN_LINEAR, ACOS_CONST,
+ * ATAN_CONST and ATAN_LINEAR of FreeBSD's ld128/invtrig.h), documented with
+ * their x86_64 definitions.
  */
 
 /*
@@ -192,6 +194,34 @@ typedef uint64_t ldbl_manh_t;
  * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
  */
 #define	LDBL_RNINT_SHIFT	0x1.8p112L
+
+/*
+ * The exponent below which asinl() returns its argument.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_ASIN_LINEAR	(LDBL_EXP_BIAS - 56)
+
+/*
+ * The exponent below which acosl() returns pi/2.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_ACOS_CONST	(LDBL_EXP_BIAS - 113)
+
+/*
+ * The exponent from which atanl() returns pi/2.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_ATAN_CONST	(LDBL_EXP_BIAS + 113)
+
+/*
+ * The exponent below which atanl() returns its argument.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_ATAN_LINEAR	(LDBL_EXP_BIAS - 56)
 
 
 #include <arch/fenv.h>

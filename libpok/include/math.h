@@ -55,7 +55,7 @@
  * nanl(), nearbyintl(), nextafterl(), nexttowardl(), rintl(), roundl(),
  * scalblnl(), scalbnl() and truncl(). So are cbrtl(), fdiml(), fmal(),
  * fmaxl(), fminl(), fmodl(), hypotl(), remainderl(), remquol() and sqrtl(),
- * and cosl(), sinl() and tanl().
+ * and cosl(), sinl(), tanl(), acosl(), asinl(), atanl() and atan2l().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -786,16 +786,20 @@ int __signbitl(long double e);
 
 double   acos(double x);
 float    acosf(float x);
+long double acosl(long double x);
 double   acosh(double x);
 float    acoshf(float x);
 double   asin(double x);
 float    asinf(float x);
+long double asinl(long double x);
 double   asinh(double x);
 float    asinhf(float x);
 double   atan(double x);
 float    atanf(float x);
+long double atanl(long double x);
 double   atan2(double y, double x);
 float    atan2f(float y, float x);
+long double atan2l(long double y, long double x);
 double   atanh(double x);
 float    atanhf(float x);
 double   cbrt(double x);

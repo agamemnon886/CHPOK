@@ -214,7 +214,12 @@ libm    One partition. P1 checks libpok's mathematical library: the
         (a table for each format, computed with mpmath) at arguments that
         take each path of the argument reduction of the format: none, one,
         two and three subtractions of pi/2 and the large range; and at
-        their special values, with their exceptions.
+        their special values, with their exceptions. asinl(), acosl(),
+        atanl() and atan2l() are checked the same way, at arguments that
+        take each path of each function in the format (its thresholds
+        differ between the formats), and at the special values of their
+        HLRs: the zeros, infinities and NaNs, with pi, pi/2, pi/4 and
+        3*pi/4 rounded exactly.
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after

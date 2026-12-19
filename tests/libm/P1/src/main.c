@@ -95,7 +95,8 @@
  * sinl(), cosl() and tanl() (test_long4()): each within 2 ulp of the exact
  * value at arguments that take each path of the argument reduction of the
  * long double format, in a table for each format, and their special values
- * and exceptions.
+ * and exceptions. asinl(), acosl(), atanl() and atan2l() (test_long5()) the
+ * same way, at arguments that take each path of each function in the format.
  */
 
 /*
@@ -4428,6 +4429,493 @@ static void test_long4(void)
     }
 }
 
+/*
+ * 3*pi/4 rounded to the long double of the architecture, which atan2l()
+ * returns for an infinite y and x -infinity (computed with mpmath).
+ */
+#if defined(__x86_64__)
+#define LONG_3PI_4 0x96cbe3f9990e91a8p-62L
+#else
+#define LONG_3PI_4 0x12d97c7f3321d234f272993d1414ap-111L
+#endif
+
+/*
+ * An accuracy case of a long double function of S4.5c2: the function, its
+ * first argument a, its second argument b (atan2l() only), and the exact
+ * result as the sum of hi, the exact result rounded to a long double, and lo,
+ * the rest rounded (computed with mpmath for each long double format).
+ */
+typedef struct {
+    const char *name;
+    long double a;
+    long double b;
+    long double hi;
+    long double lo;
+} long5_case_t;
+
+/*
+ * A special case of a long double function of S4.5c2: the function, its HLR,
+ * its arguments a and b (b for atan2l() only), the result, the exceptions
+ * checked and those of them raised after the call.
+ */
+typedef struct {
+    const char *name;
+    int32_t hlr;
+    long double a;
+    long double b;
+    long double result;
+    int32_t checked;
+    int32_t raised;
+} long5_special_t;
+
+/* Calls asinl(), acosl(), atanl() or atan2l(), as name says, with a (and b). */
+static long double call_long5(const char *name, long double a, long double b)
+{
+    long double result;
+
+    if (strcmp(name, "asinl") == 0) {
+        result = asinl(a);
+    } else if (strcmp(name, "acosl") == 0) {
+        result = acosl(a);
+    } else if (strcmp(name, "atanl") == 0) {
+        result = atanl(a);
+    } else {
+        result = atan2l(a, b);
+    }
+    return result;
+}
+
+/*
+ * The long double functions of S4.5c2 (asinl(), acosl(), atanl(), atan2l()):
+ * HLR 01, each within MAX_ULP ulp of the exact value at arguments that take
+ * each path of the function in the long double format (its thresholds differ
+ * between the formats), and the special values of the other HLRs, with their
+ * exceptions.
+ */
+static void test_long5(void)
+{
+    static const long5_case_t cases[] = {
+#if defined(__x86_64__)
+        /* 0x1p-60, x itself */
+        { "asinl", 0x8000000000000000p-123L, 0.0L,
+          0x8000000000000000p-123L,
+          0xaaaaaaaaaaaaaaabp-246L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "asinl", -0x8000000000000000p-103L, 0.0L,
+          -0x8000000000000000p-103L,
+          -0xaaaaaaaaaaaaaaabp-186L },
+        /* 0.3 */
+        { "asinl", 0x999999999999999ap-65L, 0.0L,
+          0x9c00acf0a7b7f5b8p-65L,
+          0xaf3becc84834ea25p-130L },
+        /* -0.45 */
+        { "asinl", -0xe666666666666666p-65L, 0.0L,
+          -0xeefbddd43a9e63e4p-65L,
+          -0xdda966cd567187e1p-133L },
+        /* 0.6, s split */
+        { "asinl", 0x999999999999999ap-64L, 0.0L,
+          0xa4bc7d1934f70925p-64L,
+          -0xccaf01ab7504a6c2p-129L },
+        /* -0.9 */
+        { "asinl", -0xe666666666666666p-64L, 0.0L,
+          -0x8f549b82fd0b8fa3p-63L,
+          -0xb5a6fe1b42192aeep-129L },
+        /* 0.97, close to 1 */
+        { "asinl", 0xf851eb851eb851ecp-64L, 0.0L,
+          0xa9a129c4c0f64171p-63L,
+          0x9dcc1170b7fa8d18p-128L },
+        /* -0.999 */
+        { "asinl", -0xffbe76c8b4395810p-64L, 0.0L,
+          -0xc3564d68c7c01b87p-63L,
+          0xbffc84a0faf0ac9ap-128L },
+        /* 1 */
+        { "asinl", 0x8000000000000000p-63L, 0.0L,
+          0xc90fdaa22168c235p-63L,
+          -0xece675d1fc8f8cbbp-129L },
+        /* -1 */
+        { "asinl", -0x8000000000000000p-63L, 0.0L,
+          -0xc90fdaa22168c235p-63L,
+          0xece675d1fc8f8cbbp-129L },
+        /* 0x1p-120, pi/2 */
+        { "acosl", 0x8000000000000000p-183L, 0.0L,
+          0xc90fdaa22168c235p-63L,
+          -0xece675d1fc8f8ebbp-129L },
+        /* -0x1p-80, pi/2 on x86_64, the polynomial on arm64 */
+        { "acosl", -0x8000000000000000p-143L, 0.0L,
+          0xc90fdaa22168c235p-63L,
+          -0xece475d1fc8f8cbbp-129L },
+        /* 0.3 */
+        { "acosl", 0x999999999999999ap-65L, 0.0L,
+          0xa20faf65f77ac4c7p-63L,
+          -0xa242361b105500e7p-128L },
+        /* -0.45 */
+        { "acosl", -0xe666666666666666p-65L, 0.0L,
+          0x8267690b98082d97p-62L,
+          -0xdf0bdf652728743dp-129L },
+        /* -0.6, x below -0.5 */
+        { "acosl", -0x999999999999999ap-64L, 0.0L,
+          0x8db70c975df22364p-62L,
+          -0xee655ddf5c650cdfp-127L },
+        /* -0.999 */
+        { "acosl", -0xffbe76c8b4395810p-64L, 0.0L,
+          0xc633140574946edep-62L,
+          -0x9b37dfc4fc9c397cp-127L },
+        /* 0.6, x above 0.5 */
+        { "acosl", 0x999999999999999ap-64L, 0.0L,
+          0xed63382b0dda7b45p-64L,
+          -0x80ddd09a1e2b97e5p-131L },
+        /* 0.999 */
+        { "acosl", 0xffbe76c8b4395810p-64L, 0.0L,
+          0xb731a72b3514d5c5p-68L,
+          -0xced6c9006ae3386ep-133L },
+        /* -1 */
+        { "acosl", -0x8000000000000000p-63L, 0.0L,
+          0xc90fdaa22168c235p-62L,
+          -0xece675d1fc8f8cbbp-128L },
+        /* 0x1p-60, x itself */
+        { "atanl", 0x8000000000000000p-123L, 0.0L,
+          0x8000000000000000p-123L,
+          -0xaaaaaaaaaaaaaaabp-245L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "atanl", -0x8000000000000000p-103L, 0.0L,
+          -0x8000000000000000p-103L,
+          0xaaaaaaaaaaaaaaabp-185L },
+        /* 0.3 */
+        { "atanl", 0x999999999999999ap-65L, 0.0L,
+          0x9539d330f5782f19p-65L,
+          0x9aba7bb9f99da011p-130L },
+        /* 0.5, atan(1/2) + atan(t) */
+        { "atanl", 0x8000000000000000p-64L, 0.0L,
+          0xed63382b0dda7b45p-65L,
+          0xdfc88bd978751a07p-130L },
+        /* -1, atan(1) + atan(t) */
+        { "atanl", -0x8000000000000000p-63L, 0.0L,
+          -0xc90fdaa22168c235p-64L,
+          0xece675d1fc8f8cbbp-130L },
+        /* 2, atan(3/2) + atan(t) */
+        { "atanl", 0x8000000000000000p-62L, 0.0L,
+          0x8db70c975df22363p-63L,
+          0xd19aa220a39af321p-128L },
+        /* -10, pi/2 + atan(t) */
+        { "atanl", -0xa000000000000000p-60L, 0.0L,
+          -0xbc4de960b0029c17p-63L,
+          -0xabf0cd4b6aae57a3p-128L },
+        /* 1e10 */
+        { "atanl", 0x9502f90000000000p-30L, 0.0L,
+          0xc90fdaa1ea6f0281p-63L,
+          0xaa5768deb7056e6bp-130L },
+        /* 0x1p70, pi/2 on x86_64, pi/2 + atan(t) on arm64 */
+        { "atanl", 0x8000000000000000p7L, 0.0L,
+          0xc90fdaa22168c235p-63L,
+          -0xf4e675d1fc8f8cbbp-129L },
+        /* -0x1p120, pi/2 */
+        { "atanl", -0x8000000000000000p57L, 0.0L,
+          -0xc90fdaa22168c235p-63L,
+          0xece675d1fc8f8ebbp-129L },
+        /* 0.5, 1: atanl() */
+        { "atan2l", 0x8000000000000000p-64L, 0x8000000000000000p-63L,
+          0xed63382b0dda7b45p-65L,
+          0xdfc88bd978751a07p-130L },
+        /* 2, +0 */
+        { "atan2l", 0x8000000000000000p-62L, 0.0L,
+          0xc90fdaa22168c235p-63L,
+          -0xece675d1fc8f8cbbp-129L },
+        /* -2, -0 */
+        { "atan2l", -0x8000000000000000p-62L, -0.0L,
+          -0xc90fdaa22168c235p-63L,
+          0xece675d1fc8f8cbbp-129L },
+        /* 1, 2 */
+        { "atan2l", 0x8000000000000000p-63L, 0x8000000000000000p-62L,
+          0xed63382b0dda7b45p-65L,
+          0xdfc88bd978751a07p-130L },
+        /* -1, 3 */
+        { "atan2l", -0x8000000000000000p-63L, 0xc000000000000000p-62L,
+          -0xa4bc7d1934f70924p-65L,
+          -0xcd43f9522bed64f7p-132L },
+        /* 1, -2 */
+        { "atan2l", 0x8000000000000000p-63L, -0x8000000000000000p-62L,
+          0xab63739cbfad72ccp-62L,
+          0xb64ece6f4aa65986p-129L },
+        /* -3, -0.5 */
+        { "atan2l", -0xc000000000000000p-62L, -0x8000000000000000p-64L,
+          -0xde3372265e039fa1p-63L,
+          0xfd9aee2ed5a3249ap-128L },
+        /* 1e30, 1e-30: y/x huge */
+        { "atan2l", 0xc9f2c9cd04674edfp36L, 0xa2425ff75e14fc32p-163L,
+          0xc90fdaa22168c235p-63L,
+          -0xece675d1fc8f8cbbp-129L },
+        /* -1e30, -1e-30 */
+        { "atan2l", -0xc9f2c9cd04674edfp36L, -0xa2425ff75e14fc32p-163L,
+          -0xc90fdaa22168c235p-63L,
+          0xece675d1fc8f8cbbp-129L },
+        /* 1e-30, -1e30: y/x tiny, x negative */
+        { "atan2l", 0xa2425ff75e14fc32p-163L, -0xc9f2c9cd04674edfp36L,
+          0xc90fdaa22168c235p-62L,
+          -0xece675d1fc8f8cbbp-128L },
+        /* -1e-30, -1e30 */
+        { "atan2l", -0xa2425ff75e14fc32p-163L, -0xc9f2c9cd04674edfp36L,
+          -0xc90fdaa22168c235p-62L,
+          0xece675d1fc8f8cbbp-128L },
+        /* 1e-30, 1e30: y/x tiny, x positive */
+        { "atan2l", 0xa2425ff75e14fc32p-163L, 0xc9f2c9cd04674edfp36L,
+          0xcdb02555653131b6p-263L,
+          0xa4390d701b657010p-328L },
+#else
+        /* 0x1p-60, x itself */
+        { "asinl", 0x10000000000000000000000000000p-172L, 0.0L,
+          0x10000000000000000000000000000p-172L,
+          0x15555555555555555555555555555p-295L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "asinl", -0x10000000000000000000000000000p-152L, 0.0L,
+          -0x1000000000000000000002aaaaaabp-152L,
+          0x15555555555550888888888888889p-266L },
+        /* 0.3 */
+        { "asinl", 0x13333333333333333333333333333p-114L, 0.0L,
+          0x1380159e14f6feb6fd88b9bdfca98p-114L,
+          0x14bfbadefe1a85af8fca1c094f9acp-230L },
+        /* -0.45 */
+        { "asinl", -0x1cccccccccccccccccccccccccccdp-114L, 0.0L,
+          -0x1ddf7bba8753cc7c9010a28ffcbdep-114L,
+          -0x1607c471108b1b8e64f9bb508438cp-230L },
+        /* 0.6, s split */
+        { "asinl", 0x13333333333333333333333333333p-113L, 0.0L,
+          0x14978fa3269ee12483350fe548afbp-113L,
+          0x193dc7e10d13dd6573ce4290cccb2p-229L },
+        /* -0.9 */
+        { "asinl", -0x1cccccccccccccccccccccccccccdp-113L, 0.0L,
+          -0x11ea93705fa171f4745bf745646d7p-112L,
+          0x1e669e0c9738888d5d85375ece9e6p-226L },
+        /* 0.97, close to 1 */
+        { "asinl", 0x1f0a3d70a3d70a3d70a3d70a3d70ap-113L, 0.0L,
+          0x15342538981ec82e0a4561bd5f0cfp-112L,
+          -0x12da1a109629bc6c105b15c7e5315p-226L },
+        /* -0.999 */
+        { "asinl", -0x1ff7ced916872b020c49ba5e353f8p-113L, 0.0L,
+          -0x186ac9ad18f803715d6b525cd80d9p-112L,
+          0x1a8d551eac1de35ea52096b2c3daep-227L },
+        /* 1 */
+        { "asinl", 0x10000000000000000000000000000p-112L, 0.0L,
+          0x1921fb54442d18469898cc51701b8p-112L,
+          0x1cd129024e088a67cc74020bbea64p-227L },
+        /* -1 */
+        { "asinl", -0x10000000000000000000000000000p-112L, 0.0L,
+          -0x1921fb54442d18469898cc51701b8p-112L,
+          -0x1cd129024e088a67cc74020bbea64p-227L },
+        /* 0x1p-120, pi/2 */
+        { "acosl", 0x10000000000000000000000000000p-232L, 0.0L,
+          0x1921fb54442d18469898cc51701b8p-112L,
+          0x1c5129024e088a67cc74020bbea64p-227L },
+        /* -0x1p-80, pi/2 on x86_64, the polynomial on arm64 */
+        { "acosl", -0x10000000000000000000000000000p-192L, 0.0L,
+          0x1921fb54442d18469898dc51701b8p-112L,
+          0x1cd129024e088a67cc74020bbea64p-227L },
+        /* 0.3 */
+        { "acosl", 0x13333333333333333333333333333p-114L, 0.0L,
+          0x1441f5ecbeef5898d9369de1f0f12p-112L,
+          0x1a3931a66e4539b1da7abe8a94b2ep-227L },
+        /* -0.45 */
+        { "acosl", -0x1cccccccccccccccccccccccccccdp-114L, 0.0L,
+          0x104ced21730105b2de4e7a7ab7a58p-111L,
+          -0x1036ef37c7f309133376634518695p-226L },
+        /* -0.6, x below -0.5 */
+        { "acosl", -0x13333333333333333333333333333p-113L, 0.0L,
+          0x11b6e192ebbe446c6d19aa220a39bp-111L,
+          -0x1cdf65056eb27e3ed6986d500e270p-227L },
+        /* -0.999 */
+        { "acosl", -0x1ff7ced916872b020c49ba5e353f8p-113L, 0.0L,
+          0x18c66280ae928ddbfb020f5724149p-111L,
+          -0x1f6f0b071785563db62b2529c14d3p-225L },
+        /* 0.6, x above 0.5 */
+        { "acosl", 0x13333333333333333333333333333p-113L, 0.0L,
+          0x1dac670561bb4f68adfc88bd97875p-113L,
+          0x1681b70a0ac3930e6f8071678b737p-227L },
+        /* 0.999 */
+        { "acosl", 0x1ff7ced916872b020c49ba5e353f8p-113L, 0.0L,
+          0x16e634e566a29aa765af3e9301beep-117L,
+          -0x14303be0bb324731cd6ce82fafdc4p-232L },
+        /* -1 */
+        { "acosl", -0x10000000000000000000000000000p-112L, 0.0L,
+          0x1921fb54442d18469898cc51701b8p-111L,
+          0x1cd129024e088a67cc74020bbea64p-226L },
+        /* 0x1p-60, x itself */
+        { "atanl", 0x10000000000000000000000000000p-172L, 0.0L,
+          0x10000000000000000000000000000p-172L,
+          -0x15555555555555555555555555555p-294L },
+        /* -0x1p-40, x itself on x86_64, the polynomial on arm64 */
+        { "atanl", -0x10000000000000000000000000000p-152L, 0.0L,
+          -0x1ffffffffffffffffffff55555555p-153L,
+          -0x1555555555556eeeeeeeeeeeeeeefp-267L },
+        /* 0.3 */
+        { "atanl", 0x13333333333333333333333333333p-114L, 0.0L,
+          0x12a73a661eaf05e31ded6aab2eddfp-114L,
+          0x1a0394cd5b104c7090ebe795e17b4p-229L },
+        /* 0.5, atan(1/2) + atan(t) */
+        { "atanl", 0x10000000000000000000000000000p-113L, 0.0L,
+          0x1dac670561bb4f68adfc88bd97875p-114L,
+          0x1a06dc282b0e4c39be01c59e2dcddp-230L },
+        /* -1, atan(1) + atan(t) */
+        { "atanl", -0x10000000000000000000000000000p-112L, 0.0L,
+          -0x1921fb54442d18469898cc51701b8p-113L,
+          -0x1cd129024e088a67cc74020bbea64p-228L },
+        /* 2, atan(3/2) + atan(t) */
+        { "atanl", 0x10000000000000000000000000000p-111L, 0.0L,
+          0x11b6e192ebbe446c6d19aa220a39bp-112L,
+          -0x19beca0add64fc7dad30daa01c4e0p-229L },
+        /* -10, pi/2 + atan(t) */
+        { "atanl", -0x14000000000000000000000000000p-109L, 0.0L,
+          -0x1789bd2c16005382eabf0cd4b6aaep-112L,
+          -0x15e8ac666bf086f4de4139ab63d99p-226L },
+        /* 1e10 */
+        { "atanl", 0x12a05f20000000000000000000000p-79L, 0.0L,
+          0x1921fb543d4de05022a95da37adc1p-112L,
+          0x16e6b22b00016364856ccd80b6112p-226L },
+        /* 0x1p70, pi/2 on x86_64, pi/2 + atan(t) on arm64 */
+        { "atanl", 0x10000000000000000000000000000p-42L, 0.0L,
+          0x1921fb54442d18469858cc51701b8p-112L,
+          0x1cd129024e088a67cc74020bc950ep-227L },
+        /* -0x1p120, pi/2 */
+        { "atanl", -0x10000000000000000000000000000p8L, 0.0L,
+          -0x1921fb54442d18469898cc51701b8p-112L,
+          -0x1c5129024e088a67cc74020bbea64p-227L },
+        /* 0.5, 1: atanl() */
+        { "atan2l", 0x10000000000000000000000000000p-113L,
+          0x10000000000000000000000000000p-112L,
+          0x1dac670561bb4f68adfc88bd97875p-114L,
+          0x1a06dc282b0e4c39be01c59e2dcddp-230L },
+        /* 2, +0 */
+        { "atan2l", 0x10000000000000000000000000000p-111L, 0.0L,
+          0x1921fb54442d18469898cc51701b8p-112L,
+          0x1cd129024e088a67cc74020bbea64p-227L },
+        /* -2, -0 */
+        { "atan2l", -0x10000000000000000000000000000p-111L, -0.0L,
+          -0x1921fb54442d18469898cc51701b8p-112L,
+          -0x1cd129024e088a67cc74020bbea64p-227L },
+        /* 1, 2 */
+        { "atan2l", 0x10000000000000000000000000000p-112L,
+          0x10000000000000000000000000000p-111L,
+          0x1dac670561bb4f68adfc88bd97875p-114L,
+          0x1a06dc282b0e4c39be01c59e2dcddp-230L },
+        /* -1, 3 */
+        { "atan2l", -0x10000000000000000000000000000p-112L,
+          0x18000000000000000000000000000p-111L,
+          -0x14978fa3269ee12483350fe548afbp-114L,
+          -0x164f71f84344f7595cf390a43332cp-228L },
+        /* 1, -2 */
+        { "atan2l", 0x10000000000000000000000000000p-112L,
+          -0x10000000000000000000000000000p-111L,
+          0x156c6e7397f5ae5982d93b39bd2aap-111L,
+          -0x1a67a2601a542d2de7b60d27121b5p-225L },
+        /* -3, -0.5 */
+        { "atan2l", -0x18000000000000000000000000000p-111L,
+          -0x10000000000000000000000000000p-113L,
+          -0x1bc66e44cbc073f41026511d12a5dp-112L,
+          0x124cc06ed8a2fd7efd6349ed32579p-227L },
+        /* 1e30, 1e-30: y/x huge */
+        { "atan2l", 0x193e5939a08ce9dbd480000000000p-13L,
+          0x14484bfeebc29f863424b06f3529ap-212L,
+          0x1921fb54442d18469898cc51701b8p-112L,
+          0x1cd129024e088a67cc74013e0e80ep-227L },
+        /* -1e30, -1e-30 */
+        { "atan2l", -0x193e5939a08ce9dbd480000000000p-13L,
+          -0x14484bfeebc29f863424b06f3529ap-212L,
+          -0x1921fb54442d18469898cc51701b8p-112L,
+          -0x1cd129024e088a67cc7402d96ecb9p-227L },
+        /* 1e-30, -1e30: y/x tiny, x negative */
+        { "atan2l", 0x14484bfeebc29f863424b06f3529ap-212L,
+          -0x193e5939a08ce9dbd480000000000p-13L,
+          0x1921fb54442d18469898cc51701b8p-111L,
+          0x1cd129024e088a67cc7401a4e6939p-226L },
+        /* -1e-30, -1e30 */
+        { "atan2l", -0x14484bfeebc29f863424b06f3529ap-212L,
+          -0x193e5939a08ce9dbd480000000000p-13L,
+          -0x1921fb54442d18469898cc51701b8p-111L,
+          -0x1cd129024e088a67cc7401a4e6939p-226L },
+        /* 1e-30, 1e30: y/x tiny, x positive */
+        { "atan2l", 0x14484bfeebc29f863424b06f3529ap-212L,
+          0x193e5939a08ce9dbd480000000000p-13L,
+          0x19b604aaaca62636c6f25e825960dp-312L,
+          -0x13dd8171e81870d36b560cd0da8e4p-428L },
+#endif
+    };
+    static const long5_special_t specials[] = {
+        { "asinl", 1, LDBL_TRUE_MIN, 0.0L, LDBL_TRUE_MIN, LC, 0 },
+        { "asinl", 2, 0.0L, 0.0L, 0.0L, LI, 0 },
+        { "asinl", 2, -0.0L, 0.0L, -0.0L, LI, 0 },
+        { "asinl", 3, 2.0L, 0.0L, NAN, LC, FE_INVALID },
+        { "asinl", 3, -1.5L, 0.0L, NAN, LC, FE_INVALID },
+        { "asinl", 3, INFINITY, 0.0L, NAN, LC, FE_INVALID },
+        { "asinl", 3, -INFINITY, 0.0L, NAN, LC, FE_INVALID },
+        { "asinl", 4, NAN, 0.0L, NAN, LC, 0 },
+        { "acosl", 2, 1.0L, 0.0L, 0.0L, LI, 0 },
+        { "acosl", 3, 1.5L, 0.0L, NAN, LC, FE_INVALID },
+        { "acosl", 3, -2.0L, 0.0L, NAN, LC, FE_INVALID },
+        { "acosl", 3, INFINITY, 0.0L, NAN, LC, FE_INVALID },
+        { "acosl", 3, -INFINITY, 0.0L, NAN, LC, FE_INVALID },
+        { "acosl", 4, NAN, 0.0L, NAN, LC, 0 },
+        { "atanl", 2, 0.0L, 0.0L, 0.0L, LI, 0 },
+        { "atanl", 2, -0.0L, 0.0L, -0.0L, LI, 0 },
+        { "atanl", 3, INFINITY, 0.0L, M_PI_2l, LC, 0 },
+        { "atanl", 3, -INFINITY, 0.0L, -M_PI_2l, LC, 0 },
+        { "atanl", 4, NAN, 0.0L, NAN, LC, 0 },
+        { "atan2l", 2, 0.0L, 1.0L, 0.0L, LI, 0 },
+        { "atan2l", 2, -0.0L, 2.0L, -0.0L, LI, 0 },
+        { "atan2l", 2, 0.0L, 0.0L, 0.0L, LI, 0 },
+        { "atan2l", 2, -0.0L, 0.0L, -0.0L, LI, 0 },
+        { "atan2l", 2, -0.0L, INFINITY, -0.0L, LI, 0 },
+        { "atan2l", 3, 0.0L, -0.0L, M_PIl, LC, 0 },
+        { "atan2l", 3, -0.0L, -0.0L, -M_PIl, LC, 0 },
+        { "atan2l", 3, 0.0L, -1.0L, M_PIl, LC, 0 },
+        { "atan2l", 3, -0.0L, -INFINITY, -M_PIl, LC, 0 },
+        { "atan2l", 4, INFINITY, 3.0L, M_PI_2l, LC, 0 },
+        { "atan2l", 4, -INFINITY, -3.0L, -M_PI_2l, LC, 0 },
+        { "atan2l", 4, INFINITY, 0.0L, M_PI_2l, LC, 0 },
+        { "atan2l", 4, -INFINITY, -0.0L, -M_PI_2l, LC, 0 },
+        { "atan2l", 5, 3.0L, INFINITY, 0.0L, LI, 0 },
+        { "atan2l", 5, -3.0L, INFINITY, -0.0L, LI, 0 },
+        { "atan2l", 6, 3.0L, -INFINITY, M_PIl, LC, 0 },
+        { "atan2l", 6, -3.0L, -INFINITY, -M_PIl, LC, 0 },
+        { "atan2l", 7, INFINITY, INFINITY, M_PI_4l, LC, 0 },
+        { "atan2l", 7, -INFINITY, INFINITY, -M_PI_4l, LC, 0 },
+        { "atan2l", 8, INFINITY, -INFINITY, LONG_3PI_4, LC, 0 },
+        { "atan2l", 8, -INFINITY, -INFINITY, -LONG_3PI_4, LC, 0 },
+        { "atan2l", 9, NAN, 1.0L, NAN, LC, 0 },
+        { "atan2l", 9, 1.0L, NAN, NAN, LC, 0 },
+        { "atan2l", 9, NAN, NAN, NAN, LC, 0 },
+    };
+    char id[NAME_SIZE];
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const long5_case_t *c = &cases[i];
+        long double got = call_long5(c->name, c->a, c->b);
+        long double err = fabsl((got - c->hi) - c->lo) /
+            ldexpl(1.0L, ilogbl(c->hi) - (LDBL_MANT_DIG - 1));
+
+        long_id(c->name, id, sizeof(id));
+        (void) snprintf(what, sizeof(what), "%s(%La, %La) within %g ulp",
+                        c->name, c->a, c->b, MAX_ULP);
+        check_hlr(id, 1, what,
+                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+    }
+    for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
+        const long5_special_t *c = &specials[i];
+        long double got;
+        int32_t raised;
+
+        long_id(c->name, id, sizeof(id));
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = call_long5(c->name, c->a, c->b);
+        raised = fetestexcept(c->checked);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s(%La, %La) special case %u",
+                        c->name, c->a, c->b, (unsigned int) i);
+        check_hlr(id, c->hlr, what,
+                  (same_long(got, c->result) && (raised == c->raised)) ?
+                  TRUE : FALSE);
+    }
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -4531,6 +5019,7 @@ void main(void)
     test_long();
     test_long3();
     test_long4();
+    test_long5();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

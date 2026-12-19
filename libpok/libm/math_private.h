@@ -59,6 +59,11 @@
  * The declarations of __kernel_sinl(), __kernel_cosl(), __kernel_tanl() and
  * __ieee754_rem_pio2l(), defined for each long double format in
  * libpok/libm/ld80 and libpok/libm/ld128, for sinl(), cosl() and tanl().
+ * INVTRIGL_THRESH, INVTRIGL_PIO2_HI, INVTRIGL_PIO2_LO and INVTRIGL_PIO4_HI
+ * (THRESH, pio2_hi, pio2_lo and pio4_hi of FreeBSD's ld80/invtrig.h and
+ * ld128/invtrig.h), and the declarations of the tables and polynomials of
+ * libpok/libm/ld80/invtrig.c and ld128/invtrig.c, for asinl(), acosl(),
+ * atanl() and atan2l().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -543,6 +548,46 @@ do {								\
  */
 #define	HYPOTL_ESW(exp)	(LDBL_MAX_EXP - 1 + (exp))
 
+/**
+ * @macroname INVTRIGL_THRESH
+ *
+ * @description
+ * The upper bits of the significand of 0.95 (the field manh of ieee_l2bits_t,
+ * with the leading bit on x86_64), from which asinl() computes the arc sine of
+ * an argument close to 1 in magnitude directly: 0x0.e666666666666666 (0.9,
+ * the fraction of 1.9, the significand of 0.95) shifted down to the
+ * @p{LDBL_MANH_BITS - 1} bits of the fraction in manh, with @p{LDBL_NBIT}.
+ */
+#define	INVTRIGL_THRESH	\
+	((0xe666666666666666ULL >> (64 - (LDBL_MANH_BITS - 1))) | LDBL_NBIT)
+
+/**
+ * @macroname INVTRIGL_PIO2_HI
+ *
+ * @description
+ * pi/2 rounded to a long double: the arc tangent of infinity in the table of
+ * the upper parts of the arc tangents (@p{_ItL_atanhi[3]}).
+ */
+#define	INVTRIGL_PIO2_HI	(_ItL_atanhi[3])
+
+/**
+ * @macroname INVTRIGL_PIO2_LO
+ *
+ * @description
+ * pi/2 minus @p{INVTRIGL_PIO2_HI}, rounded: the rest of the arc tangent of
+ * infinity (@p{_ItL_atanlo[3]}).
+ */
+#define	INVTRIGL_PIO2_LO	(_ItL_atanlo[3])
+
+/**
+ * @macroname INVTRIGL_PIO4_HI
+ *
+ * @description
+ * pi/4 rounded to a long double: the arc tangent of 1 in the table of the
+ * upper parts of the arc tangents (@p{_ItL_atanhi[1]}).
+ */
+#define	INVTRIGL_PIO4_HI	(_ItL_atanhi[1])
+
 /* ieee style elementary functions */
 /**
  * @macroname EXP2_TBLBITS
@@ -701,6 +746,18 @@ extern long double __kernel_sinl __P((long double,long double,int));
 extern long double __kernel_cosl __P((long double,long double));
 extern long double __kernel_tanl __P((long double,long double,int));
 extern int __ieee754_rem_pio2l __P((long double,long double*));
+
+/*
+ * The tables and the polynomials of the long double inverse trigonometric
+ * functions, one for each format (libpok/libm/ld80/invtrig.c, ld128).
+ */
+extern const long double _ItL_atanhi[];
+extern const long double _ItL_atanlo[];
+extern const long double _ItL_pi_lo;
+extern long double _ItL_P __P((long double));
+extern long double _ItL_Q __P((long double));
+extern long double _ItL_T_even __P((long double));
+extern long double _ItL_T_odd __P((long double));
 /** @endprototypes */
 
 #ifndef _USE_WRITE
