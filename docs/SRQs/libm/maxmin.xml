@@ -53,7 +53,14 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FDIM_FDIM_01
+        HLRQ_LIBM_FDIM_FDIM_02
+        HLRQ_LIBM_FDIM_FDIM_03
+        HLRQ_LIBM_FDIM_FDIM_04
+        HLRQ_LIBM_FDIMF_FDIMF_01
+        HLRQ_LIBM_FDIMF_FDIMF_02
+        HLRQ_LIBM_FDIMF_FDIMF_03
+        HLRQ_LIBM_FDIMF_FDIMF_04</para>
     </formalpara>
   </section>
 
@@ -74,7 +81,20 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FMAX_FMAX_01
+        HLRQ_LIBM_FMAX_FMAX_02
+        HLRQ_LIBM_FMAX_FMAX_03
+        HLRQ_LIBM_FMAX_FMAX_04
+        HLRQ_LIBM_FMAX_FMAX_05
+        HLRQ_LIBM_FMAX_FMAX_06
+        HLRQ_LIBM_FMAX_FMAX_07
+        HLRQ_LIBM_FMAXF_FMAXF_01
+        HLRQ_LIBM_FMAXF_FMAXF_02
+        HLRQ_LIBM_FMAXF_FMAXF_03
+        HLRQ_LIBM_FMAXF_FMAXF_04
+        HLRQ_LIBM_FMAXF_FMAXF_05
+        HLRQ_LIBM_FMAXF_FMAXF_06
+        HLRQ_LIBM_FMAXF_FMAXF_07</para>
     </formalpara>
   </section>
 
@@ -95,7 +115,20 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FMIN_FMIN_01
+        HLRQ_LIBM_FMIN_FMIN_02
+        HLRQ_LIBM_FMIN_FMIN_03
+        HLRQ_LIBM_FMIN_FMIN_04
+        HLRQ_LIBM_FMIN_FMIN_05
+        HLRQ_LIBM_FMIN_FMIN_06
+        HLRQ_LIBM_FMIN_FMIN_07
+        HLRQ_LIBM_FMINF_FMINF_01
+        HLRQ_LIBM_FMINF_FMINF_02
+        HLRQ_LIBM_FMINF_FMINF_03
+        HLRQ_LIBM_FMINF_FMINF_04
+        HLRQ_LIBM_FMINF_FMINF_05
+        HLRQ_LIBM_FMINF_FMINF_06
+        HLRQ_LIBM_FMINF_FMINF_07</para>
     </formalpara>
   </section>
 
@@ -118,7 +151,40 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_FMA_ADD_ADJUSTED_01
+        HLRQ_LIBM_FMA_ADD_ADJUSTED_02
+        HLRQ_LIBM_FMA_ADD_ADJUSTED_03
+        HLRQ_LIBM_FMA_ADD_AND_DENORMALIZE_01
+        HLRQ_LIBM_FMA_ADD_AND_DENORMALIZE_02
+        HLRQ_LIBM_FMA_DD_ADD_01
+        HLRQ_LIBM_FMA_DD_MUL_01
+        HLRQ_LIBM_FMA_FMA_01
+        HLRQ_LIBM_FMA_FMA_02
+        HLRQ_LIBM_FMA_FMA_03
+        HLRQ_LIBM_FMA_FMA_04
+        HLRQ_LIBM_FMA_FMA_05
+        HLRQ_LIBM_FMA_FMA_06
+        HLRQ_LIBM_FMA_FMA_07
+        HLRQ_LIBM_FMA_FMA_08
+        HLRQ_LIBM_FMA_FMA_09
+        HLRQ_LIBM_FMA_FMA_10
+        HLRQ_LIBM_FMAF_ADD_ADJUSTED_01
+        HLRQ_LIBM_FMAF_ADD_ADJUSTED_02
+        HLRQ_LIBM_FMAF_ADD_ADJUSTED_03
+        HLRQ_LIBM_FMAF_ADD_AND_DENORMALIZE_01
+        HLRQ_LIBM_FMAF_ADD_AND_DENORMALIZE_02
+        HLRQ_LIBM_FMAF_DD_ADD_01
+        HLRQ_LIBM_FMAF_DD_MUL_01
+        HLRQ_LIBM_FMAF_FMAF_01
+        HLRQ_LIBM_FMAF_FMAF_02
+        HLRQ_LIBM_FMAF_FMAF_03
+        HLRQ_LIBM_FMAF_FMAF_04
+        HLRQ_LIBM_FMAF_FMAF_05
+        HLRQ_LIBM_FMAF_FMAF_06
+        HLRQ_LIBM_FMAF_FMAF_07
+        HLRQ_LIBM_FMAF_FMAF_08
+        HLRQ_LIBM_FMAF_FMAF_09
+        HLRQ_LIBM_FMAF_FMAF_10</para>
     </formalpara>
   </section>
 </chapter>

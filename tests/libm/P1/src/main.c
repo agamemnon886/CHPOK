@@ -76,6 +76,12 @@
  * as it was for an invalid argument or a NaN, the bits of the NaN of nan(),
  * nexttoward() and scalbln() in the table of the functions of two
  * arguments, and nexttoward() toward a long double that is not a double.
+ * fdim(), fmax() and fmin() in the table of the functions of two
+ * arguments (the zeros of different signs and the NaNs as missing data),
+ * fmax() and fmin() at a signaling NaN, and fma() and fmaf() in the rounding
+ * directions: one rounding of the exact result, the product far below the
+ * addend, a product beyond the largest finite number, underflow, overflow,
+ * the zeros and the special values, with their exceptions.
  */
 
 /*
@@ -223,6 +229,8 @@
  * value in the cases that leave it as it was.
  */
 #define REMQUO_UNWRITTEN 0x5a5a
+/* The exceptions that the cases of fma() and fmaf() check. */
+#define FMA_EXCEPTIONS (BINARY_EXCEPTIONS | FE_INEXACT)
 /* The bits of the quiet NaN of nan() and of nanf(). */
 #define NAN_BITS 0x7ff8000000000000U
 #define NANF_BITS 0x7fc00000U
@@ -1852,6 +1860,12 @@ static double call_binary(const binary_case_t *c)
         result = nexttoward(c->x, (long double) c->y);
     } else if (strcmp(c->name, "scalbln") == 0) {
         result = scalbln(c->x, (long) c->y);
+    } else if (strcmp(c->name, "fdim") == 0) {
+        result = fdim(c->x, c->y);
+    } else if (strcmp(c->name, "fmax") == 0) {
+        result = fmax(c->x, c->y);
+    } else if (strcmp(c->name, "fmin") == 0) {
+        result = fmin(c->x, c->y);
     } else {
         result = nextafter(c->x, c->y);
     }
@@ -1875,6 +1889,12 @@ static double call_binary_float(const binary_case_t *c)
         result = (double) nexttowardf(x, (long double) c->y);
     } else if (strcmp(c->name, "scalbln") == 0) {
         result = (double) scalblnf(x, (long) c->y);
+    } else if (strcmp(c->name, "fdim") == 0) {
+        result = (double) fdimf(x, y);
+    } else if (strcmp(c->name, "fmax") == 0) {
+        result = (double) fmaxf(x, y);
+    } else if (strcmp(c->name, "fmin") == 0) {
+        result = (double) fminf(x, y);
     } else {
         result = (double) nextafterf(x, y);
     }
@@ -1918,10 +1938,11 @@ static void check_binary(const binary_case_t *cases, size_t count,
 
 /*
  * The functions of two arguments with an exact result (fmod(),
- * remainder(), copysign(), nextafter(), nexttoward(), scalbln() and their
- * float versions): the result and the exceptions of the cases of their
- * HLRs. The second argument of nexttoward() is converted to a long double,
- * that of scalbln() is the exponent, converted to a long.
+ * remainder(), copysign(), nextafter(), nexttoward(), scalbln(), fdim(),
+ * fmax(), fmin() and their float versions): the result and the exceptions
+ * of the cases of their HLRs. The second argument of nexttoward() is
+ * converted to a long double, that of scalbln() is the exponent, converted
+ * to a long.
  */
 static void test_binary(void)
 {
@@ -1987,7 +2008,31 @@ static void test_binary(void)
         { "scalbln", 3, -INFINITY, -5.0, -INFINITY, 0 },
         { "scalbln", 4, NAN, 3.0, NAN, 0 },
         { "scalbln", 5, 1.0, 2000.0, INFINITY, FE_OVERFLOW },
-        { "scalbln", 5, -1.0, 0x1p62, -INFINITY, FE_OVERFLOW }
+        { "scalbln", 5, -1.0, 0x1p62, -INFINITY, FE_OVERFLOW },
+        { "fdim", 1, 5.0, 3.0, 2.0, 0 },
+        { "fdim", 1, INFINITY, 1.0, INFINITY, 0 },
+        { "fdim", 2, 3.0, 5.0, 0.0, 0 },
+        { "fdim", 2, -0.0, 0.0, 0.0, 0 },
+        { "fdim", 2, -INFINITY, 1.0, 0.0, 0 },
+        { "fdim", 3, NAN, 1.0, NAN, 0 },
+        { "fdim", 3, 1.0, NAN, NAN, 0 },
+        { "fmax", 1, 3.0, 2.0, 3.0, 0 },
+        { "fmax", 2, -2.0, INFINITY, INFINITY, 0 },
+        { "fmax", 3, -2.0, -2.0, -2.0, 0 },
+        { "fmax", 4, -0.0, 0.0, 0.0, 0 },
+        { "fmax", 4, 0.0, -0.0, 0.0, 0 },
+        { "fmax", 5, NAN, -1.0, -1.0, 0 },
+        { "fmax", 6, -1.0, NAN, -1.0, 0 },
+        { "fmax", 7, NAN, NAN, NAN, 0 },
+        { "fmin", 1, 2.0, 3.0, 2.0, 0 },
+        { "fmin", 2, INFINITY, -2.0, -2.0, 0 },
+        { "fmin", 3, 5.0, 5.0, 5.0, 0 },
+        { "fmin", 4, -0.0, 0.0, -0.0, 0 },
+        { "fmin", 4, 0.0, -0.0, -0.0, 0 },
+        { "fmin", 5, NAN, 1.0, 1.0, 0 },
+        { "fmin", 6, 1.0, NAN, 1.0, 0 },
+        { "fmin", 7, NAN, NAN, NAN, 0 },
+        { "fdim", 4, DBL_MAX, -DBL_MAX, INFINITY, FE_OVERFLOW }
     };
 
     /* The cases in float (each value is a float). */
@@ -2052,7 +2097,31 @@ static void test_binary(void)
         { "scalbln", 3, -INFINITY, -5.0, -INFINITY, 0 },
         { "scalbln", 4, NAN, 3.0, NAN, 0 },
         { "scalbln", 5, 1.0, 200.0, INFINITY, FE_OVERFLOW },
-        { "scalbln", 5, -1.0, 0x1p62, -INFINITY, FE_OVERFLOW }
+        { "scalbln", 5, -1.0, 0x1p62, -INFINITY, FE_OVERFLOW },
+        { "fdim", 1, 5.0, 3.0, 2.0, 0 },
+        { "fdim", 1, INFINITY, 1.0, INFINITY, 0 },
+        { "fdim", 2, 3.0, 5.0, 0.0, 0 },
+        { "fdim", 2, -0.0, 0.0, 0.0, 0 },
+        { "fdim", 2, -INFINITY, 1.0, 0.0, 0 },
+        { "fdim", 3, NAN, 1.0, NAN, 0 },
+        { "fdim", 3, 1.0, NAN, NAN, 0 },
+        { "fmax", 1, 3.0, 2.0, 3.0, 0 },
+        { "fmax", 2, -2.0, INFINITY, INFINITY, 0 },
+        { "fmax", 3, -2.0, -2.0, -2.0, 0 },
+        { "fmax", 4, -0.0, 0.0, 0.0, 0 },
+        { "fmax", 4, 0.0, -0.0, 0.0, 0 },
+        { "fmax", 5, NAN, -1.0, -1.0, 0 },
+        { "fmax", 6, -1.0, NAN, -1.0, 0 },
+        { "fmax", 7, NAN, NAN, NAN, 0 },
+        { "fmin", 1, 2.0, 3.0, 2.0, 0 },
+        { "fmin", 2, INFINITY, -2.0, -2.0, 0 },
+        { "fmin", 3, 5.0, 5.0, 5.0, 0 },
+        { "fmin", 4, -0.0, 0.0, -0.0, 0 },
+        { "fmin", 4, 0.0, -0.0, -0.0, 0 },
+        { "fmin", 5, NAN, 1.0, 1.0, 0 },
+        { "fmin", 6, 1.0, NAN, 1.0, 0 },
+        { "fmin", 7, NAN, NAN, NAN, 0 },
+        { "fdim", 4, FLT_MAX, -FLT_MAX, INFINITY, FE_OVERFLOW }
     };
 
     check_binary(binary_double,
@@ -2843,6 +2912,149 @@ static void test_remquo(void)
 }
 
 /*
+ * A case of fma() or fmaf(): the HLR that it checks, the rounding
+ * direction, the arguments, the result and the exceptions raised of
+ * FMA_EXCEPTIONS.
+ */
+typedef struct {
+    int32_t hlr;
+    int32_t mode;
+    double x;
+    double y;
+    double z;
+    double result;
+    int32_t raised;
+} fma_case_t;
+
+/* Checks the cases of fma() (in_float FALSE) or of fmaf(). */
+static void check_fma(const fma_case_t *cases, size_t count,
+                      pok_bool_t in_float)
+{
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < count; i++) {
+        const fma_case_t *c = &cases[i];
+        double got;
+        int32_t raised;
+
+        (void) fesetround(c->mode);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        if (in_float == TRUE) {
+            got = (double) fmaf((float) c->x, (float) c->y, (float) c->z);
+        } else {
+            got = fma(c->x, c->y, c->z);
+        }
+        raised = fetestexcept(FMA_EXCEPTIONS);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) fesetround(FE_TONEAREST);
+        (void) snprintf(what, sizeof(what),
+                        "%s(%a, %a, %a) in direction %#x",
+                        (in_float == TRUE) ? "fmaf" : "fma", c->x, c->y, c->z,
+                        (unsigned int) c->mode);
+        check_hlr((in_float == TRUE) ? "FMAF_FMAF" : "FMA_FMA", c->hlr, what,
+                  (same_double(got, c->result) && (raised == c->raised)) ?
+                  TRUE : FALSE);
+    }
+}
+
+/*
+ * fma() and fmaf(): one rounding of the exact x * y + z (where a rounded
+ * product would give another result), in the rounding directions, a product
+ * far below z, a product beyond the largest finite number that z brings
+ * back, underflow, overflow, the signs of zeros, infinities and NaNs; and
+ * fmax() and fmin() at a signaling NaN, the other argument without an
+ * exception.
+ */
+static void test_fma(void)
+{
+    static const fma_case_t fma_double[] = {
+        { 1, FE_TONEAREST, 0x1.0000002p0, 0x1.ffffffcp-1, -1.0,
+          -0x1p-54, 0 },
+        { 1, FE_TONEAREST, DBL_MAX, 2.0, -DBL_MAX, DBL_MAX, 0 },
+        { 2, FE_TONEAREST, 0x1.0000000000001p0, 0x1.0000000000001p0, 1.0,
+          0x1.0000000000001p1, FE_INEXACT },
+        { 2, FE_UPWARD, 0x1.0000000000001p0, 0x1.0000000000001p0, 1.0,
+          0x1.0000000000002p1, FE_INEXACT },
+        { 2, FE_DOWNWARD, 0x1.0000000000001p0, 0x1.0000000000001p0, 1.0,
+          0x1.0000000000001p1, FE_INEXACT },
+        { 2, FE_TONEAREST, 0x1p-100, 0x1p-100, 1.0, 1.0, FE_INEXACT },
+        { 2, FE_UPWARD, 0x1p-100, 0x1p-100, 1.0, 0x1.0000000000001p0,
+          FE_INEXACT },
+        { 2, FE_TOWARDZERO, -0x1p-100, 0x1p-100, 1.0, 0x1.fffffffffffffp-1,
+          FE_INEXACT },
+        { 2, FE_DOWNWARD, 0x1p-100, -0x1p-100, -1.0, -0x1.0000000000001p0,
+          FE_INEXACT },
+        { 3, FE_TONEAREST, 0x1p-600, 0x1p-500, 0x1p-1074, 0x1p-1074,
+          FE_UNDERFLOW | FE_INEXACT },
+        { 4, FE_TONEAREST, DBL_MAX, 2.0, 1.0, INFINITY,
+          FE_OVERFLOW | FE_INEXACT },
+        { 5, FE_TONEAREST, 2.0, 3.0, -6.0, 0.0, 0 },
+        { 5, FE_DOWNWARD, 2.0, 3.0, -6.0, -0.0, 0 },
+        { 5, FE_TONEAREST, -0.0, 1.0, -0.0, -0.0, 0 },
+        { 5, FE_TONEAREST, 0.0, -1.0, 0.0, 0.0, 0 },
+        { 6, FE_TONEAREST, NAN, 1.0, 1.0, NAN, 0 },
+        { 6, FE_TONEAREST, 1.0, 1.0, NAN, NAN, 0 },
+        { 7, FE_TONEAREST, INFINITY, 0.0, 1.0, NAN, FE_INVALID },
+        { 8, FE_TONEAREST, INFINITY, 2.0, -INFINITY, NAN, FE_INVALID },
+        { 9, FE_TONEAREST, INFINITY, -2.0, 1.0, -INFINITY, 0 },
+        { 9, FE_TONEAREST, 2.0, INFINITY, INFINITY, INFINITY, 0 },
+        { 10, FE_TONEAREST, 2.0, 3.0, -INFINITY, -INFINITY, 0 }
+    };
+    static const fma_case_t fma_float[] = {
+        { 1, FE_TONEAREST, 0x1.0008p0, 0x1.fffp-1, -1.0, -0x1p-26, 0 },
+        { 1, FE_TONEAREST, FLT_MAX, 2.0, -FLT_MAX, FLT_MAX, 0 },
+        { 2, FE_TONEAREST, 0x1.000002p0, 0x1.000002p0, 1.0, 0x1.000002p1,
+          FE_INEXACT },
+        { 2, FE_UPWARD, 0x1.000002p0, 0x1.000002p0, 1.0, 0x1.000004p1,
+          FE_INEXACT },
+        { 2, FE_DOWNWARD, 0x1.000002p0, 0x1.000002p0, 1.0, 0x1.000002p1,
+          FE_INEXACT },
+        { 2, FE_TONEAREST, 0x1p-60, 0x1p-60, 1.0, 1.0, FE_INEXACT },
+        { 2, FE_UPWARD, 0x1p-60, 0x1p-60, 1.0, 0x1.000002p0, FE_INEXACT },
+        { 2, FE_TOWARDZERO, -0x1p-60, 0x1p-60, 1.0, 0x1.fffffep-1,
+          FE_INEXACT },
+        { 2, FE_DOWNWARD, 0x1p-60, -0x1p-60, -1.0, -0x1.000002p0,
+          FE_INEXACT },
+        { 3, FE_TONEAREST, 0x1p-80, 0x1p-80, 0x1p-149, 0x1p-149,
+          FE_UNDERFLOW | FE_INEXACT },
+        { 4, FE_TONEAREST, FLT_MAX, 2.0, 1.0, INFINITY,
+          FE_OVERFLOW | FE_INEXACT },
+        { 5, FE_TONEAREST, 2.0, 3.0, -6.0, 0.0, 0 },
+        { 5, FE_DOWNWARD, 2.0, 3.0, -6.0, -0.0, 0 },
+        { 5, FE_TONEAREST, -0.0, 1.0, -0.0, -0.0, 0 },
+        { 5, FE_TONEAREST, 0.0, -1.0, 0.0, 0.0, 0 },
+        { 6, FE_TONEAREST, NAN, 1.0, 1.0, NAN, 0 },
+        { 6, FE_TONEAREST, 1.0, 1.0, NAN, NAN, 0 },
+        { 7, FE_TONEAREST, INFINITY, 0.0, 1.0, NAN, FE_INVALID },
+        { 8, FE_TONEAREST, INFINITY, 2.0, -INFINITY, NAN, FE_INVALID },
+        { 9, FE_TONEAREST, INFINITY, -2.0, 1.0, -INFINITY, 0 },
+        { 9, FE_TONEAREST, 2.0, INFINITY, INFINITY, INFINITY, 0 },
+        { 10, FE_TONEAREST, 2.0, 3.0, -INFINITY, -INFINITY, 0 }
+    };
+    volatile double snan = __builtin_nans("");
+    volatile float snanf = __builtin_nansf("");
+    double got;
+    float got_f;
+    int32_t raised;
+
+    check_fma(fma_double, sizeof(fma_double) / sizeof(fma_double[0]),
+              FALSE);
+    check_fma(fma_float, sizeof(fma_float) / sizeof(fma_float[0]), TRUE);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got = fmax(snan, 2.0);
+    raised = fetestexcept(FE_ALL_EXCEPT);
+    check_hlr("FMAX_FMAX", 5, "fmax(signaling NaN, 2)",
+              ((got == 2.0) && (raised == 0)) ? TRUE : FALSE);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    got_f = fminf(-3.0F, snanf);
+    raised = fetestexcept(FE_ALL_EXCEPT);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    check_hlr("FMINF_FMINF", 6, "fminf(-3, signaling NaN)",
+              ((got_f == -3.0F) && (raised == 0)) ? TRUE : FALSE);
+}
+
+/*
  * nexttoward() and nexttowardf() toward a long double that no double is:
  * the next number in its direction, and the overflow toward the largest
  * long double; and the bits of the NaNs of nan() and nanf(), whatever the
@@ -2985,6 +3197,7 @@ void main(void)
     test_conversions();
     test_remquo();
     test_toward_and_nan();
+    test_fma();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

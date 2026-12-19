@@ -41,6 +41,11 @@
  * __kernel_log1pf(), the kernels of FreeBSD's log10 and log2, are declared.
  * Modified by Kirill Brazhnikov, 2026-12-18: LIBM_INT64_LIMIT, the range of
  * the conversions of lrint(), llrint(), lround() and llround().
+ * Modified by Kirill Brazhnikov, 2026-12-19: the 64-bit word of a double
+ * (xparts in ieee_double_shape_type, EXTRACT_WORD64() and INSERT_WORD64(),
+ * from FreeBSD's math_private.h) and the double-double numbers libm_dd_t and
+ * libm_ddf_t (FreeBSD's struct dd of s_fma.c and s_fmaf.c), for fma() and
+ * fmaf().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -187,6 +192,10 @@ typedef union
   /**<
    * Its words: lsw, the less significant, and msw, the more significant.
    */
+  struct
+  {
+    uint64_t w;
+  } xparts; /**< Its bits as one 64-bit word, w. */
 } ieee_double_shape_type;
 #endif
 
@@ -208,6 +217,24 @@ do {								\
   ew_u.value = (d);						\
   (ix0) = ew_u.parts.msw;					\
   (ix1) = ew_u.parts.lsw;					\
+} while (/*CONSTCOND*/0)
+
+/**
+ * @macroname EXTRACT_WORD64
+ *
+ * @description
+ * Gets the bits of a double as one 64-bit word.
+ *
+ * @params_macro
+ * @row{ix, @d{Receives the word.}}
+ * @row{d, @d{The double.}}
+ * @endtable
+ */
+#define EXTRACT_WORD64(ix,d)					\
+do {								\
+  ieee_double_shape_type ew_u;					\
+  ew_u.value = (d);						\
+  (ix) = ew_u.xparts.w;						\
 } while (/*CONSTCOND*/0)
 
 /**
@@ -263,6 +290,24 @@ do {								\
   ieee_double_shape_type iw_u;					\
   iw_u.parts.msw = (ix0);					\
   iw_u.parts.lsw = (ix1);					\
+  (d) = iw_u.value;						\
+} while (/*CONSTCOND*/0)
+
+/**
+ * @macroname INSERT_WORD64
+ *
+ * @description
+ * Sets a double from its bits as one 64-bit word.
+ *
+ * @params_macro
+ * @row{d, @d{Receives the double.}}
+ * @row{ix, @d{The word.}}
+ * @endtable
+ */
+#define INSERT_WORD64(d,ix)					\
+do {								\
+  ieee_double_shape_type iw_u;					\
+  iw_u.xparts.w = (ix);						\
   (d) = iw_u.value;						\
 } while (/*CONSTCOND*/0)
 
@@ -353,6 +398,32 @@ do {								\
 } while (/*CONSTCOND*/0)
 
 /* ieee style elementary functions */
+/**
+ * @typename libm_dd_t
+ *
+ * @description
+ * A double-double: a number with twice the precision of a double, the sum of
+ * two doubles, hi holding its 53 high-order bits. fma() computes the product
+ * of its arguments and the sums with them exactly.
+ */
+typedef struct {
+  double hi; /**< The 53 high-order bits of the number. */
+  double lo; /**< The rest of the number. */
+} libm_dd_t;
+
+/**
+ * @typename libm_ddf_t
+ *
+ * @description
+ * A double-float: a number with twice the precision of a float, the sum of two
+ * floats, hi holding its 24 high-order bits. fmaf() computes the product of
+ * its arguments and the sums with them exactly.
+ */
+typedef struct {
+  float hi; /**< The 24 high-order bits of the number. */
+  float lo; /**< The rest of the number. */
+} libm_ddf_t;
+
 /** @prototypes */
 extern double __ieee754_sqrt __P((double));
 extern double __ieee754_acos __P((double));

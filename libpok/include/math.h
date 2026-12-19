@@ -47,7 +47,7 @@
  * versions.
  * Modified by Kirill Brazhnikov, 2026-12-19: remquo(), nan(), nexttoward(),
  * scalbln() and their float versions are declared (the library defines
- * them).
+ * them), and so are fdim(), fma(), fmax(), fmin() and theirs.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -810,8 +810,16 @@ double   expm1(double x);
 float    expm1f(float x);
 double   fabs(double x);
 float    fabsf(float x);
+double   fdim(double x, double y);
+float    fdimf(float x, float y);
 double   floor(double x);
 float    floorf(float x);
+double   fma(double x, double y, double z);
+float    fmaf(float x, float y, float z);
+double   fmax(double x, double y);
+float    fmaxf(float x, float y);
+double   fmin(double x, double y);
+float    fminf(float x, float y);
 double   fmod(double x, double y);
 float    fmodf(float x, float y);
 double   frexp(double x, int *eptr);

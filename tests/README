@@ -172,8 +172,16 @@ libm    One partition. P1 checks libpok's mathematical library: the
         it was for an invalid argument or a NaN; nexttoward(), scalbln()
         and their float versions like nextafter() and scalbn(), and
         nexttoward() toward a long double that is no double; nan() and
-        nanf() for the bits of their NaN. The Bessel functions j0(), j1(),
-        jn(), y0(), y1() and yn() are checked at 320 arguments of refs.c
+        nanf() for the bits of their NaN. fdim(), fmax(), fmin() and
+        their float versions are checked like fmod() (the zeros of
+        different signs, and a NaN, also a signaling one, as missing
+        data), fma() and fmaf() in the rounding directions for one
+        rounding of the exact result (where a rounded product would give
+        another one), a product far below the addend, a product beyond
+        the largest finite number that the addend brings back,
+        underflow, overflow, the signs of zeros and the special values,
+        with their exceptions. The Bessel functions j0(), j1(), jn(),
+        y0(), y1() and yn() are checked at 320 arguments of refs.c
         (orders -1 to 1000 for jn() and yn(), next to zeros too) against
         the bounds of their HLRs: below 0.5 (below |n| for an order of
         magnitude 2 or more) within 1 to 4 ulp (|n| + 5) of the value,
