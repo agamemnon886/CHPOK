@@ -81,7 +81,10 @@
  * fmax() and fmin() at a signaling NaN, and fma() and fmaf() in the rounding
  * directions: one rounding of the exact result, the product far below the
  * addend, a product beyond the largest finite number, underflow, overflow,
- * the zeros and the special values, with their exceptions.
+ * the zeros and the special values, with their exceptions. exp2() and
+ * tgamma() in double and float: within 2 ulp at the arguments of refs.c,
+ * tgamma() within 4 ulp at the negative arguments of refs.c, their special
+ * values and their overflows.
  */
 
 /*
@@ -171,6 +174,10 @@
  * argument (the terms whose difference it computes).
  */
 #define LGAMMA_NEG_ULP 4.0
+/* The bound of tgamma() at a negative argument (its HLR 02), in ulp. */
+#define TGAMMA_NEG_ULP 4.0
+/* The HLR of tgamma() at a negative argument. */
+#define TGAMMA_HLR_NEGATIVE 2
 /* Arguments whose lgamma() overflows: in double and in float. */
 #define LGAMMA_OVERFLOW 1.0e306
 #define LGAMMAF_OVERFLOW 1.0e37F
@@ -999,7 +1006,11 @@ static const unary_t unary[] = {
     { "erfc", "ERF_ERFC", "ERFF_ERFCF", erfc, erfcf, ref_erfc, ref_erfcf,
       NULL, NULL, ERFC_LGAMMA_ULP, MAX_ULP },
     { "lgamma", "LGAMMA_LGAMMA", "LGAMMAF_LGAMMAF", lgamma, lgammaf,
-      ref_lgamma, ref_lgammaf, NULL, NULL, ERFC_LGAMMA_ULP, MAX_ULP }
+      ref_lgamma, ref_lgammaf, NULL, NULL, ERFC_LGAMMA_ULP, MAX_ULP },
+    { "exp2", "EXP2_EXP2", "EXP2F_EXP2F", exp2, exp2f, ref_exp2, ref_exp2f,
+      NULL, NULL, MAX_ULP, MAX_ULP },
+    { "tgamma", "TGAMMA_TGAMMA", "TGAMMAF_TGAMMAF", tgamma, tgammaf,
+      ref_tgamma, ref_tgammaf, NULL, NULL, MAX_ULP, MAX_ULP }
 };
 
 #define N_UNARY (sizeof(unary) / sizeof(unary[0]))
@@ -1390,7 +1401,22 @@ static void test_specials(void)
           FE_DIVBYZERO },
         { "lgamma", 4, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
         { "lgamma", 4, -INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
-        { "lgamma", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 }
+        { "lgamma", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "exp2", 2, 0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "exp2", 2, -0.0, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
+        { "exp2", 3, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "exp2", 4, -INFINITY, 0.0, RESULT_NUMBER, 0.0, 0, 0 },
+        { "exp2", 5, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "exp2", 6, 1024.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_OVERFLOW },
+        { "tgamma", 3, 0.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_DIVBYZERO },
+        { "tgamma", 3, -0.0, 0.0, RESULT_NUMBER, -INFINITY, 0,
+          FE_DIVBYZERO },
+        { "tgamma", 4, -1.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "tgamma", 4, -20.0, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "tgamma", 4, -INFINITY, 0.0, RESULT_NAN, 0.0, 0, FE_INVALID },
+        { "tgamma", 5, INFINITY, 0.0, RESULT_NUMBER, INFINITY, 0, 0 },
+        { "tgamma", 6, NAN, 0.0, RESULT_NAN, 0.0, 0, 0 },
+        { "tgamma", 7, 1000.0, 0.0, RESULT_NUMBER, INFINITY, 0, FE_OVERFLOW }
     };
     char what[NAME_SIZE];
     size_t i;
@@ -2339,6 +2365,42 @@ typedef struct {
 } sign_case_t;
 
 /*
+ * tgamma() at the negative arguments of refs.c: within the bound of its HLR
+ * 02.
+ */
+static void test_tgamma_negative(void)
+{
+    char what[NAME_SIZE];
+    double worst = 0.0;
+    size_t at = 0U;
+    size_t k;
+
+    for (k = 0U; k < (size_t) REF_COUNT; k++) {
+        const ref_double_t *r = &ref_tgamma_neg[k];
+        const double hi = double_of(r->hi);
+        const double got = tgamma(double_of(r->y));
+        double err = magnitude((got - hi) - double_of(r->lo)) /
+            ulp_double(hi);
+
+        if ((isnan(got) != 0) || (isinf(got) != 0)) {
+            err = BAD_ERROR;
+        }
+        if (err > worst) {
+            worst = err;
+            at = k;
+        }
+    }
+    if (worst > TGAMMA_NEG_ULP) {
+        (void) printf("worst tgamma(%a): %g ulp\n",
+                      double_of(ref_tgamma_neg[at].y), worst);
+    }
+    (void) snprintf(what, sizeof(what), "tgamma() within %g ulp at %d "
+                    "negative arguments", TGAMMA_NEG_ULP, REF_COUNT);
+    check_hlr("TGAMMA_TGAMMA", TGAMMA_HLR_NEGATIVE, what,
+              (worst <= TGAMMA_NEG_ULP) ? TRUE : FALSE);
+}
+
+/*
  * The checks of lgamma() and lgammaf() that the table of the special cases
  * can't make: the error at the negative arguments of refs.c relative to the
  * terms that cancel (HLR 09 of lgamma()), the overflow, whose arguments
@@ -3187,6 +3249,7 @@ void main(void)
     test_exact();
     test_overflow();
     test_lgamma();
+    test_tgamma_negative();
     test_bessel();
     test_bessel_specials();
     test_binary();

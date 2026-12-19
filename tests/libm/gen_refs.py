@@ -31,6 +31,9 @@
 # and lgamma(), and of lgamma() at negative arguments (ref_lgamma_neg),
 # and of the Bessel functions j0(), j1(), jn(), y0(), y1() and yn()
 # (ref_bessel), with the bounds of their HLRs.
+# Modified by Kirill Brazhnikov, 2026-12-19: references of exp2() and
+# tgamma(), and of tgamma() at negative arguments (ref_tgamma_neg), drawn
+# after the others, so that their arguments stay the same.
 #
 # Writes tests/libm/P1/src/refs.c, the reference values of the libm test:
 # for each function of REFS, in double and in float, REF_COUNT arguments
@@ -46,7 +49,9 @@
 # and HLR: the order, the argument, the HLR whose bound applies, the bound
 # in ulp, the quantity whose ulp is the unit of the bound (the magnitude
 # of the exact value, or the larger of it and sqrt(2/(pi*|x|)), the
-# amplitude of the oscillation) and the exact result. Each value is
+# amplitude of the oscillation) and the exact result. Then the functions
+# of LATE, as those of REFS, and REF_COUNT negative arguments of tgamma()
+# with its exact result (ref_tgamma_neg). Each value is
 # written as its bits, so that no conversion of the C compiler takes part.
 # Run it in the build image, which has mpmath (misc/docker/Dockerfile),
 # when the references change:
@@ -95,6 +100,14 @@ LGAMMA_MAX = {"d": 300, "f": 36}
 # The zero of lgamma() between -3 and -2, near which a negative argument
 # loses the most digits.
 LGAMMA_ZERO = -2.4570247382208006
+# The range of the arguments of exp2() drawn, whose result is finite and
+# normal, by format.
+EXP2_MIN = {"d": -1020.0, "f": -125.0}
+EXP2_MAX = {"d": 1023.0, "f": 127.0}
+# The largest argument of tgamma() drawn, whose result is finite, by
+# format, and the largest magnitude of a negative one.
+TGAMMA_MAX = {"d": 171.5, "f": 35.0}
+TGAMMA_NEG_MAX = {"d": 168, "f": 33}
 
 
 def frac(v):
@@ -237,6 +250,29 @@ def draw(rng, name, t):
         if k < 0.8 or t == "d":
             return logu(rng, 1, LGAMMA_MAX[t])
         return -rng.uniform(0.01, 10.0)
+    if name == "exp2":
+        if k < 0.4:
+            return rng.uniform(-10.0, 10.0)
+        if k < 0.6:
+            return signed(rng, logu(rng, -10, 0))
+        return rng.uniform(EXP2_MIN[t], EXP2_MAX[t])
+    if name == "tgamma":
+        if k < 0.3:
+            return rng.uniform(0.01, 10.0)
+        if k < 0.45:
+            return logu(rng, -10, 0)
+        if k < 0.8 or t == "d":
+            return rng.uniform(10.0, TGAMMA_MAX[t])
+        return -(rng.randint(0, TGAMMA_NEG_MAX[t]) + rng.uniform(0.01, 0.99))
+    if name == "tgamma_neg":
+        if k < 0.5:
+            return -(rng.randint(0, TGAMMA_NEG_MAX[t]) +
+                     rng.uniform(0.001, 0.999))
+        if k < 0.7:
+            return -(rng.randint(1, 20) + signed(rng, logu(rng, -12, -1)))
+        if k < 0.85:
+            return -logu(rng, -10, 0)
+        return -rng.uniform(160.0, 170.5)
     if name == "lgamma_neg":
         if k < 0.4:
             return -rng.uniform(0.0, 10.0)
@@ -261,13 +297,17 @@ FUNCS = {"sin": mpmath.sin, "cos": mpmath.cos, "tan": mpmath.tan,
          "log": mpmath.log, "log10": mpmath.log10, "log1p": mpmath.log1p,
          "log2": lambda v: mpmath.log(v, 2), "sqrt": mpmath.sqrt,
          "cbrt": lambda v: mpmath.sign(v) * mpmath.cbrt(abs(v)),
-         "erf": mpmath.erf, "erfc": mpmath.erfc, "lgamma": lgamma}
+         "erf": mpmath.erf, "erfc": mpmath.erfc, "lgamma": lgamma,
+         "exp2": lambda v: mpmath.power(2, v), "tgamma": mpmath.gamma,
+         "tgamma_neg": mpmath.gamma}
 # The functions, in the order of their references in refs.c. A function
 # is added at the end, so that the arguments of the others stay the same.
 REFS = ["sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh",
         "tanh", "asinh", "acosh", "atanh", "exp", "expm1", "log", "log10",
         "log1p", "log2", "cbrt", "hypot", "pow", "sqrt", "erf", "erfc",
         "lgamma"]
+# The functions drawn after the Bessel functions, in the same way.
+LATE = ["exp2", "tgamma"]
 # The functions of two arguments.
 BINARY = {"atan2": mpmath.atan2, "hypot": mpmath.hypot,
           "pow": mpmath.power}
@@ -298,29 +338,36 @@ def entries(rng, name, t):
     return out
 
 
+def function_refs(rng, name, types):
+    """The lines of refs.c of the references of the function name, in the
+    formats types (d: ref_<name>, f: ref_<name>f)."""
+    lines = []
+    for t in types:
+        fn = name + ("f" if t == "f" else "")
+        rows = entries(rng, name, t)
+        if t == "d":
+            lines.append("const ref_double_t ref_%s[REF_COUNT] = {" % fn)
+            for (y, x), hi, lo in rows:
+                lines.append("    { 0x%016xU, 0x%016xU,"
+                             % (dbits(y), dbits(x)))
+                lines.append("      0x%016xU, 0x%016xU },"
+                             % (dbits(hi), dbits(lo)))
+        else:
+            lines.append("const ref_float_t ref_%s[REF_COUNT] = {" % fn)
+            for (y, x), hi, _ in rows:
+                lines.append("    { 0x%08xU, 0x%08xU, 0x%016xU },"
+                             % (fbits(y), fbits(x), dbits(hi)))
+        lines.append("};")
+        lines.append("")
+    return lines
+
+
 def main():
     mpmath.mp.prec = PREC
     rng = random.Random(SEED)
     lines = []
     for name in REFS:
-        for t in ("d", "f"):
-            fn = name + ("f" if t == "f" else "")
-            rows = entries(rng, name, t)
-            if t == "d":
-                lines.append("const ref_double_t ref_%s[REF_COUNT] = {"
-                             % fn)
-                for (y, x), hi, lo in rows:
-                    lines.append("    { 0x%016xU, 0x%016xU,"
-                                 % (dbits(y), dbits(x)))
-                    lines.append("      0x%016xU, 0x%016xU },"
-                                 % (dbits(hi), dbits(lo)))
-            else:
-                lines.append("const ref_float_t ref_%s[REF_COUNT] = {" % fn)
-                for (y, x), hi, _ in rows:
-                    lines.append("    { 0x%08xU, 0x%08xU, 0x%016xU },"
-                                 % (fbits(y), fbits(x), dbits(hi)))
-            lines.append("};")
-            lines.append("")
+        lines += function_refs(rng, name, ("d", "f"))
     lines.append("const ref_double_t ref_lgamma_neg[REF_COUNT] = {")
     for x, m, hi, lo in negative_lgamma(rng):
         lines.append("    { 0x%016xU, 0x%016xU," % (dbits(x), dbits(m)))
@@ -340,6 +387,9 @@ def main():
     assert len(bessel) == sum(BESSEL_PER[b] * (len(BESSEL_ORDERS)
                                                 if b[1] == "n" else 1)
                               for b in BESSEL)
+    for name in LATE:
+        lines += function_refs(rng, name, ("d", "f"))
+    lines += function_refs(rng, "tgamma_neg", ("d",))
     lines.append("const ref_constant_t ref_constants[REF_CONSTANTS] = {")
     for name, v in consts:
         d = float(frac(v))

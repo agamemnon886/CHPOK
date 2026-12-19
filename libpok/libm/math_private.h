@@ -45,7 +45,9 @@
  * (xparts in ieee_double_shape_type, EXTRACT_WORD64() and INSERT_WORD64(),
  * from FreeBSD's math_private.h) and the double-double numbers libm_dd_t and
  * libm_ddf_t (FreeBSD's struct dd of s_fma.c and s_fmaf.c), for fma() and
- * fmaf().
+ * fmaf(). The sizes of the tables of exp2() and exp2f() (EXP2_TBLBITS ...)
+ * and of the logarithm of tgamma() (LOG_D_N), and the declarations of
+ * __kernel_sinpi() and __kernel_cospi(), for tgamma().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -399,6 +401,54 @@ do {								\
 
 /* ieee style elementary functions */
 /**
+ * @macroname EXP2_TBLBITS
+ *
+ * @description
+ * The number of bits of the index of the table of exp2(): 8, the table
+ * holding 2 raised to the power i/256 for the 256 values of i/256 in
+ * [-1/2, 1/2).
+ */
+#define EXP2_TBLBITS 8
+
+/**
+ * @macroname EXP2_TBLSIZE
+ *
+ * @description
+ * The number of entries of the table of exp2(): 2 raised to the power
+ * @p{EXP2_TBLBITS}.
+ */
+#define EXP2_TBLSIZE (1 << EXP2_TBLBITS)
+
+/**
+ * @macroname EXP2F_TBLBITS
+ *
+ * @description
+ * The number of bits of the index of the table of exp2f(): 4, the table
+ * holding 2 raised to the power i/16 for the 16 values of i/16 in
+ * [-1/2, 1/2).
+ */
+#define EXP2F_TBLBITS 4
+
+/**
+ * @macroname EXP2F_TBLSIZE
+ *
+ * @description
+ * The number of entries of the table of exp2f(): 2 raised to the power
+ * @p{EXP2F_TBLBITS}.
+ */
+#define EXP2F_TBLSIZE (1 << EXP2F_TBLBITS)
+
+/**
+ * @macroname LOG_D_N
+ *
+ * @description
+ * The number of intervals of the tables of the logarithm in extra precision
+ * of tgamma() (logF_head[] and logF_tail[], N of FreeBSD's b_log.c): 128,
+ * the tables holding the logarithm of 1 + j/128 for j from 0 to 128.
+ */
+#define LOG_D_N 128
+
+/**
  * @typename libm_dd_t
  *
  * @description
@@ -456,6 +506,8 @@ extern double __kernel_sin __P((double,double,int));
 extern double __kernel_cos __P((double,double));
 extern double __kernel_tan __P((double,double,int));
 extern double __kernel_log1p __P((double));
+extern double __kernel_sinpi __P((double));
+extern double __kernel_cospi __P((double));
 extern int    __kernel_rem_pio2 __P((double*,double*,int,int,int));
 
 

@@ -135,7 +135,8 @@
 # SRQ_LIBM_MANIP_002 and SRQ_LIBM_REM_003 left ROLLOUT. So have fdim(),
 # fma(), fmax(), fmin() and their float versions: the area of the maximum,
 # minimum, positive difference and multiply-add functions
-# (SRQ_LIBM_MAXMIN_*) left ROLLOUT.
+# (SRQ_LIBM_MAXMIN_*) left ROLLOUT. So have exp2(), tgamma() and their
+# float versions: SRQ_LIBM_EXP_002 and SRQ_LIBM_ERF_004 left ROLLOUT.
 
 import argparse
 import collections
@@ -174,7 +175,7 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # requirements.
 ROLLOUT = ("libpok/libm/",
            "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
-           "SRQ_LIBM_ERF_004", "SRQ_LIBM_EXP_002", "SRQ_LIBM_TGMATH_")
+           "SRQ_LIBM_TGMATH_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,

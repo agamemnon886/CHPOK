@@ -180,7 +180,10 @@ libm    One partition. P1 checks libpok's mathematical library: the
         another one), a product far below the addend, a product beyond
         the largest finite number that the addend brings back,
         underflow, overflow, the signs of zeros and the special values,
-        with their exceptions. The Bessel functions j0(), j1(), jn(),
+        with their exceptions. exp2(), tgamma() and their float versions
+        are checked within 2 ulp at the arguments of refs.c, tgamma()
+        within 4 ulp at its negative arguments, and at their special
+        values and overflows. The Bessel functions j0(), j1(), jn(),
         y0(), y1() and yn() are checked at 320 arguments of refs.c
         (orders -1 to 1000 for jn() and yn(), next to zeros too) against
         the bounds of their HLRs: below 0.5 (below |n| for an order of

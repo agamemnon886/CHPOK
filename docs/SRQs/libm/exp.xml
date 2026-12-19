@@ -91,7 +91,18 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para/>
+      <para>HLRQ_LIBM_EXP2_EXP2_01
+        HLRQ_LIBM_EXP2_EXP2_02
+        HLRQ_LIBM_EXP2_EXP2_03
+        HLRQ_LIBM_EXP2_EXP2_04
+        HLRQ_LIBM_EXP2_EXP2_05
+        HLRQ_LIBM_EXP2_EXP2_06
+        HLRQ_LIBM_EXP2F_EXP2F_01
+        HLRQ_LIBM_EXP2F_EXP2F_02
+        HLRQ_LIBM_EXP2F_EXP2F_03
+        HLRQ_LIBM_EXP2F_EXP2F_04
+        HLRQ_LIBM_EXP2F_EXP2F_05
+        HLRQ_LIBM_EXP2F_EXP2F_06</para>
     </formalpara>
   </section>
 

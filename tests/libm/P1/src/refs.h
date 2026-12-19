@@ -31,6 +31,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-18: the references of erf(),
  * erfc() and lgamma(), and of lgamma() at negative arguments, and those of
  * the Bessel functions with the bounds of their HLRs.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-19: the references of exp2() and
+ * tgamma(), and of tgamma() at negative arguments.
  */
 
 /*
@@ -164,6 +167,12 @@ extern const ref_float_t ref_lgammaf[REF_COUNT];
 extern const ref_double_t ref_lgamma_neg[REF_COUNT];
 /* The arguments of the Bessel functions, grouped by function and HLR. */
 extern const ref_bessel_t ref_bessel[REF_BESSEL_COUNT];
+extern const ref_double_t ref_exp2[REF_COUNT];
+extern const ref_float_t ref_exp2f[REF_COUNT];
+extern const ref_double_t ref_tgamma[REF_COUNT];
+extern const ref_float_t ref_tgammaf[REF_COUNT];
+/* Negative arguments of tgamma(), for its HLR at a negative argument. */
+extern const ref_double_t ref_tgamma_neg[REF_COUNT];
 extern const ref_constant_t ref_constants[REF_CONSTANTS];
 
 #endif
