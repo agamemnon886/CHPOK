@@ -202,7 +202,14 @@ libm    One partition. P1 checks libpok's mathematical library: the
         2 raised to the power 63), the values that they store and their
         exceptions (a signaling NaN, the inexact exception of rintl() and
         lrintl(), the flag that nearbyintl() leaves as it was, overflow
-        and underflow), and nanl() for the bits of its NaN.
+        and underflow), and nanl() for the bits of its NaN. fmaxl(),
+        fminl(), fdiml(), fmodl(), remainderl(), remquol(), fmal(),
+        sqrtl(), cbrtl() and hypotl() are checked in both formats at the
+        cases of their HLRs: exact remainders and quotients (a quotient
+        of more than 31 bits, subnormal operands), one rounding of
+        fmal() in the rounding directions, the inexact exception of
+        sqrtl() when its quotient is exact, exact roots and the scalings
+        of hypotl(), the special values and their exceptions.
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after

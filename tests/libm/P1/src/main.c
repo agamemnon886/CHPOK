@@ -88,6 +88,10 @@
  * (fabsl() ... nexttowardl()): their exact results, the values that they store
  * and their exceptions at the cases of their HLRs, in the rounding directions
  * where the result depends on them, and the bits of the NaN of nanl().
+ * The long double functions fmaxl(), fminl(), fdiml(), fmodl(), remainderl(),
+ * remquol(), fmal(), sqrtl(), cbrtl() and hypotl() at the cases of their HLRs
+ * (test_long3()): their results, the quotient that remquol() stores or leaves
+ * as it was, and their exceptions; long_id() takes the name of the function.
  */
 
 /*
@@ -3260,25 +3264,25 @@ static long double call_long(const long_case_t *c, long double *stored)
 }
 
 /*
- * The identifier of the HLRs of the function of c: <F>_<F>, or
+ * The identifier of the HLRs of the function name: <F>_<F>, or
  * <F>_<arch>_<F> for a function with a file for each long double format
  * (libpok/libm/ld80 and ld128).
  */
-static void long_id(const long_case_t *c, char *id, size_t size)
+static void long_id(const char *name, char *id, size_t size)
 {
     static const char *const split[] = { "ceill", "floorl", "ilogbl",
-                                         "logbl" };
+                                         "logbl", "sqrtl", "cbrtl" };
     char upper[NAME_SIZE];
     size_t k;
     pok_bool_t is_split = FALSE;
 
-    for (k = 0U; (c->name[k] != '\0') && (k < ((size_t) NAME_SIZE - 1U));
+    for (k = 0U; (name[k] != '\0') && (k < ((size_t) NAME_SIZE - 1U));
          k++) {
-        upper[k] = (char) toupper((unsigned char) c->name[k]);
+        upper[k] = (char) toupper((unsigned char) name[k]);
     }
     upper[k] = '\0';
     for (k = 0U; k < (sizeof(split) / sizeof(split[0])); k++) {
-        if (strcmp(c->name, split[k]) == 0) {
+        if (strcmp(name, split[k]) == 0) {
             is_split = TRUE;
         }
     }
@@ -3714,7 +3718,7 @@ static void test_long(void)
         long double got;
         int32_t raised;
 
-        long_id(c, id, sizeof(id));
+        long_id(c->name, id, sizeof(id));
         (void) fesetround(c->direction);
         (void) feclearexcept(FE_ALL_EXCEPT);
         if (c->before != 0) {
@@ -3735,6 +3739,243 @@ static void test_long(void)
     check_hlr("NANL_NANL", 1, "nanl(\"\") and nanl(\"0x12\")",
               (nanl_bits(nanl("")) && nanl_bits(nanl("0x12"))) ?
               TRUE : FALSE);
+}
+
+/*
+ * A case of a long double function of S4.5b: the function, its HLR, the
+ * rounding direction, the arguments (z the third one of fmal()), the
+ * result, the quotient that remquol() stores (0 for the others; remquol()
+ * finds REMQUOL_UNSET at quo, which it leaves for a NaN), the exceptions
+ * checked and those of them raised after the call.
+ */
+typedef struct {
+    const char *name;
+    int32_t hlr;
+    int32_t direction;
+    long double x;
+    long double y;
+    long double z;
+    long double result;
+    int32_t quo;
+    int32_t checked;
+    int32_t raised;
+} long3_case_t;
+
+/* The value at quo before remquol() is called. */
+#define REMQUOL_UNSET 12345
+
+/* Calls the function of c, and stores the quotient of remquol() at quo. */
+static long double call_long3(const long3_case_t *c, int32_t *quo)
+{
+    long double result;
+    int q = REMQUOL_UNSET;
+    const char *f = c->name;
+
+    if (strcmp(f, "fmaxl") == 0) {
+        result = fmaxl(c->x, c->y);
+    } else if (strcmp(f, "fminl") == 0) {
+        result = fminl(c->x, c->y);
+    } else if (strcmp(f, "fdiml") == 0) {
+        result = fdiml(c->x, c->y);
+    } else if (strcmp(f, "fmodl") == 0) {
+        result = fmodl(c->x, c->y);
+    } else if (strcmp(f, "remainderl") == 0) {
+        result = remainderl(c->x, c->y);
+    } else if (strcmp(f, "remquol") == 0) {
+        result = remquol(c->x, c->y, &q);
+    } else if (strcmp(f, "fmal") == 0) {
+        result = fmal(c->x, c->y, c->z);
+    } else if (strcmp(f, "sqrtl") == 0) {
+        result = sqrtl(c->x);
+    } else if (strcmp(f, "cbrtl") == 0) {
+        result = cbrtl(c->x);
+    } else {
+        result = hypotl(c->x, c->y);
+    }
+    *quo = (strcmp(f, "remquol") == 0) ? (int32_t) q : 0;
+    return result;
+}
+
+/* 2 raised to the power 100, whose quotient by 3 has more than 31 bits. */
+#define TWO_100 0x1p100L
+
+/* The last 31 bits of the quotient of 2 to the power 100 by 3. */
+#define TWO_100_BY_3_BITS 1431655765
+
+/*
+ * The long double functions of S4.5b (fmaxl(), fminl(), fdiml(), fmodl(),
+ * remainderl(), remquol(), fmal(), sqrtl(), cbrtl(), hypotl()) at the
+ * cases of their HLRs, in both long double formats: the result, the
+ * quotient of remquol() and the exceptions.
+ */
+static void test_long3(void)
+{
+    static const long3_case_t cases[] = {
+        { "fmaxl", 1, FE_TONEAREST, 3.0L, 2.0L, 0.0L, 3.0L, 0, LC, 0 },
+        { "fmaxl", 2, FE_TONEAREST, 2.0L, 3.0L, 0.0L, 3.0L, 0, LC, 0 },
+        { "fmaxl", 3, FE_TONEAREST, -2.0L, -2.0L, 0.0L, -2.0L, 0, LC, 0 },
+        { "fmaxl", 4, FE_TONEAREST, -0.0L, 0.0L, 0.0L, 0.0L, 0, LC, 0 },
+        { "fmaxl", 4, FE_TONEAREST, 0.0L, -0.0L, 0.0L, 0.0L, 0, LC, 0 },
+        { "fmaxl", 5, FE_TONEAREST, NAN, -1.0L, 0.0L, -1.0L, 0, LC, 0 },
+        { "fmaxl", 6, FE_TONEAREST, -1.0L, NAN, 0.0L, -1.0L, 0, LC, 0 },
+        { "fmaxl", 7, FE_TONEAREST, NAN, NAN, 0.0L, NAN, 0, LC, 0 },
+        { "fminl", 1, FE_TONEAREST, 2.0L, 3.0L, 0.0L, 2.0L, 0, LC, 0 },
+        { "fminl", 2, FE_TONEAREST, 3.0L, 2.0L, 0.0L, 2.0L, 0, LC, 0 },
+        { "fminl", 3, FE_TONEAREST, 2.0L, 2.0L, 0.0L, 2.0L, 0, LC, 0 },
+        { "fminl", 4, FE_TONEAREST, 0.0L, -0.0L, 0.0L, -0.0L, 0, LC, 0 },
+        { "fminl", 4, FE_TONEAREST, -0.0L, 0.0L, 0.0L, -0.0L, 0, LC, 0 },
+        { "fminl", 5, FE_TONEAREST, NAN, 1.0L, 0.0L, 1.0L, 0, LC, 0 },
+        { "fminl", 6, FE_TONEAREST, 1.0L, NAN, 0.0L, 1.0L, 0, LC, 0 },
+        { "fminl", 7, FE_TONEAREST, NAN, NAN, 0.0L, NAN, 0, LC, 0 },
+        { "fdiml", 1, FE_TONEAREST, 5.0L, 3.0L, 0.0L, 2.0L, 0, LC, 0 },
+        { "fdiml", 2, FE_TONEAREST, 3.0L, 5.0L, 0.0L, 0.0L, 0, LC, 0 },
+        { "fdiml", 3, FE_TONEAREST, NAN, 1.0L, 0.0L, NAN, 0, LC, 0 },
+        { "fdiml", 4, FE_TONEAREST, LDBL_MAX, -LDBL_MAX, 0.0L, INFINITY, 0,
+          LC, FE_OVERFLOW },
+        { "fmodl", 1, FE_TONEAREST, 5.5L, 2.0L, 0.0L, 1.5L, 0, LI, 0 },
+        { "fmodl", 1, FE_TONEAREST, -5.5L, 2.0L, 0.0L, -1.5L, 0, LI, 0 },
+        { "fmodl", 1, FE_TONEAREST, -3.0L, 3.0L, 0.0L, -0.0L, 0, LI, 0 },
+        { "fmodl", 1, FE_TONEAREST, LDBL_MAX, LDBL_TRUE_MIN, 0.0L, 0.0L, 0,
+          LI, 0 },
+        { "fmodl", 1, FE_TONEAREST, 1.5L * LDBL_MIN, LDBL_MIN, 0.0L,
+          0.5L * LDBL_MIN, 0, LI, 0 },
+        { "fmodl", 1, FE_TONEAREST, 3.0L * LDBL_TRUE_MIN, 2.0L * LDBL_TRUE_MIN,
+          0.0L, LDBL_TRUE_MIN, 0, LI, 0 },
+        { "fmodl", 2, FE_TONEAREST, -0.0L, 3.0L, 0.0L, -0.0L, 0, LI, 0 },
+        { "fmodl", 3, FE_TONEAREST, 2.5L, INFINITY, 0.0L, 2.5L, 0, LI, 0 },
+        { "fmodl", 4, FE_TONEAREST, INFINITY, 2.0L, 0.0L, NAN, 0, LC,
+          FE_INVALID },
+        { "fmodl", 4, FE_TONEAREST, 1.0L, -0.0L, 0.0L, NAN, 0, LC,
+          FE_INVALID },
+        { "fmodl", 5, FE_TONEAREST, NAN, 2.0L, 0.0L, NAN, 0, LC, 0 },
+        { "remainderl", 1, FE_TONEAREST, 5.5L, 2.0L, 0.0L, -0.5L, 0, LI, 0 },
+        { "remainderl", 1, FE_TONEAREST, 3.0L, 2.0L, 0.0L, -1.0L, 0, LI, 0 },
+        { "remainderl", 1, FE_TONEAREST, 5.0L, 2.0L, 0.0L, 1.0L, 0, LI, 0 },
+        { "remainderl", 1, FE_DOWNWARD, 4.0L, 2.0L, 0.0L, 0.0L, 0, LI, 0 },
+        { "remainderl", 1, FE_TONEAREST, -4.0L, 2.0L, 0.0L, -0.0L, 0, LI, 0 },
+        { "remainderl", 1, FE_TONEAREST, 3.0L * LDBL_TRUE_MIN,
+          2.0L * LDBL_TRUE_MIN, 0.0L, -LDBL_TRUE_MIN, 0, LI, 0 },
+        { "remainderl", 2, FE_TONEAREST, 0.0L, 1.0L, 0.0L, 0.0L, 0, LI, 0 },
+        { "remainderl", 3, FE_TONEAREST, 1.25L, -INFINITY, 0.0L, 1.25L, 0, LI,
+          0 },
+        { "remainderl", 4, FE_TONEAREST, INFINITY, 1.0L, 0.0L, NAN, 0, LC,
+          FE_INVALID },
+        { "remainderl", 4, FE_TONEAREST, 1.0L, -0.0L, 0.0L, NAN, 0, LC,
+          FE_INVALID },
+        { "remainderl", 5, FE_TONEAREST, 1.0L, NAN, 0.0L, NAN, 0, LC, 0 },
+        { "remquol", 1, FE_TONEAREST, 5.5L, 2.0L, 0.0L, -0.5L, 3, LI, 0 },
+        { "remquol", 1, FE_TONEAREST, -5.5L, 2.0L, 0.0L, 0.5L, -3, LI, 0 },
+        { "remquol", 1, FE_TONEAREST, 6.0L, -3.0L, 0.0L, 0.0L, -2, LI, 0 },
+        { "remquol", 1, FE_TONEAREST, -3.0L, 3.0L, 0.0L, -0.0L, -1, LI, 0 },
+        { "remquol", 1, FE_TONEAREST, 1.0L, 3.0L, 0.0L, 1.0L, 0, LI, 0 },
+        { "remquol", 1, FE_TONEAREST, TWO_100, 3.0L, 0.0L, 1.0L,
+          TWO_100_BY_3_BITS, LI, 0 },
+        { "remquol", 1, FE_TONEAREST, 3.0L * LDBL_TRUE_MIN,
+          2.0L * LDBL_TRUE_MIN, 0.0L, -LDBL_TRUE_MIN, 2, LI, 0 },
+        { "remquol", 2, FE_TONEAREST, -0.0L, 5.0L, 0.0L, -0.0L, 0, LI, 0 },
+        { "remquol", 3, FE_TONEAREST, 7.0L, INFINITY, 0.0L, 7.0L, 0, LI, 0 },
+        { "remquol", 4, FE_TONEAREST, INFINITY, 2.0L, 0.0L, NAN,
+          REMQUOL_UNSET, LC, FE_INVALID },
+        { "remquol", 4, FE_TONEAREST, 2.0L, 0.0L, 0.0L, NAN, REMQUOL_UNSET,
+          LC, FE_INVALID },
+        { "remquol", 5, FE_TONEAREST, NAN, 2.0L, 0.0L, NAN, REMQUOL_UNSET,
+          LC, 0 },
+        { "fmal", 1, FE_TONEAREST, 2.0L, 3.0L, 4.0L, 10.0L, 0, LI, 0 },
+        { "fmal", 1, FE_TONEAREST, 1.0L + LDBL_EPSILON, 1.0L - LDBL_EPSILON,
+          -1.0L, -LDBL_EPSILON * LDBL_EPSILON, 0, LI, 0 },
+        { "fmal", 1, FE_UPWARD, 0x1p-200L, 0x1p-200L, 1.0L,
+          1.0L + LDBL_EPSILON, 0, LI, FE_INEXACT },
+        { "fmal", 2, FE_TONEAREST, 0x1p-200L, 0x1p-200L, 1.0L, 1.0L, 0, LI,
+          FE_INEXACT },
+        { "fmal", 2, FE_TONEAREST, 1.0L + LDBL_EPSILON, 1.0L + LDBL_EPSILON,
+          0.0L, 1.0L + (2.0L * LDBL_EPSILON), 0, LI, FE_INEXACT },
+        { "fmal", 3, FE_TONEAREST, LDBL_TRUE_MIN, 0.5L, 0.0L, 0.0L, 0, LI,
+          FE_UNDERFLOW | FE_INEXACT },
+        { "fmal", 4, FE_TONEAREST, LDBL_MAX, LDBL_MAX, 1.0L, INFINITY, 0, LC,
+          FE_OVERFLOW },
+        { "fmal", 5, FE_TONEAREST, 2.0L, 3.0L, -6.0L, 0.0L, 0, LI, 0 },
+        { "fmal", 5, FE_DOWNWARD, 2.0L, 3.0L, -6.0L, -0.0L, 0, LI, 0 },
+        { "fmal", 5, FE_TONEAREST, -0.0L, 1.0L, -0.0L, -0.0L, 0, LI, 0 },
+        { "fmal", 6, FE_TONEAREST, NAN, 1.0L, 1.0L, NAN, 0, LC, 0 },
+        { "fmal", 7, FE_TONEAREST, INFINITY, 0.0L, 1.0L, NAN, 0, LC,
+          FE_INVALID },
+        { "fmal", 8, FE_TONEAREST, INFINITY, 2.0L, -INFINITY, NAN, 0, LC,
+          FE_INVALID },
+        { "fmal", 9, FE_TONEAREST, -INFINITY, 2.0L, 5.0L, -INFINITY, 0, LC,
+          0 },
+        { "fmal", 10, FE_TONEAREST, 2.0L, 3.0L, -INFINITY, -INFINITY, 0, LC,
+          0 },
+        { "sqrtl", 1, FE_TONEAREST, 2.25L, 0.0L, 0.0L, 1.5L, 0, LI, 0 },
+        { "sqrtl", 1, FE_TONEAREST, 0x1p-16400L, 0.0L, 0.0L, 0x1p-8200L, 0,
+          LI, 0 },
+        { "sqrtl", 1, FE_UPWARD, 1.0L + LDBL_EPSILON, 0.0L, 0.0L,
+          1.0L + LDBL_EPSILON, 0, LI, FE_INEXACT },
+        { "sqrtl", 6, FE_DOWNWARD, 1.0L + LDBL_EPSILON, 0.0L, 0.0L, 1.0L, 0,
+          LI, FE_INEXACT },
+        { "sqrtl", 6, FE_TONEAREST, 1.0L + LDBL_EPSILON, 0.0L, 0.0L, 1.0L, 0,
+          LI, FE_INEXACT },
+        { "sqrtl", 2, FE_TONEAREST, -0.0L, 0.0L, 0.0L, -0.0L, 0, LI, 0 },
+        { "sqrtl", 3, FE_TONEAREST, INFINITY, 0.0L, 0.0L, INFINITY, 0, LI,
+          0 },
+        { "sqrtl", 4, FE_TONEAREST, -1.0L, 0.0L, 0.0L, NAN, 0, LC,
+          FE_INVALID },
+        { "sqrtl", 4, FE_TONEAREST, -INFINITY, 0.0L, 0.0L, NAN, 0, LC,
+          FE_INVALID },
+        { "sqrtl", 5, FE_TONEAREST, NAN, 0.0L, 0.0L, NAN, 0, LC, 0 },
+        { "cbrtl", 1, FE_TONEAREST, 27.0L, 0.0L, 0.0L, 3.0L, 0, LB, 0 },
+        { "cbrtl", 1, FE_TONEAREST, -0x1p-300L, 0.0L, 0.0L, -0x1p-100L, 0,
+          LB, 0 },
+        { "cbrtl", 1, FE_TONEAREST, 0x1p-16443L, 0.0L, 0.0L, 0x1p-5481L, 0,
+          LB, 0 },
+        { "cbrtl", 2, FE_TONEAREST, -0.0L, 0.0L, 0.0L, -0.0L, 0, LI, 0 },
+        { "cbrtl", 3, FE_TONEAREST, -INFINITY, 0.0L, 0.0L, -INFINITY, 0, LI,
+          0 },
+        { "cbrtl", 4, FE_TONEAREST, NAN, 0.0L, 0.0L, NAN, 0, LC, 0 },
+        { "hypotl", 1, FE_TONEAREST, 3.0L, -4.0L, 0.0L, 5.0L, 0, LB, 0 },
+        { "hypotl", 1, FE_TONEAREST, 0x3p9000L, 0x4p9000L, 0.0L, 0x5p9000L, 0,
+          LB, 0 },
+        { "hypotl", 1, FE_TONEAREST, 0x3p-9000L, -0x4p-9000L, 0.0L,
+          0x5p-9000L, 0, LB, 0 },
+        { "hypotl", 1, FE_TONEAREST, 3.0L * LDBL_TRUE_MIN,
+          4.0L * LDBL_TRUE_MIN, 0.0L, 5.0L * LDBL_TRUE_MIN, 0, LB, 0 },
+        { "hypotl", 1, FE_TONEAREST, 0x1p200L, 1.0L, 0.0L, 0x1p200L, 0, LB,
+          0 },
+        { "hypotl", 2, FE_TONEAREST, INFINITY, NAN, 0.0L, INFINITY, 0, LC,
+          0 },
+        { "hypotl", 2, FE_TONEAREST, NAN, -INFINITY, 0.0L, INFINITY, 0, LC,
+          0 },
+        { "hypotl", 2, FE_TONEAREST, -INFINITY, INFINITY, 0.0L, INFINITY, 0,
+          LC, 0 },
+        { "hypotl", 3, FE_TONEAREST, NAN, 1.0L, 0.0L, NAN, 0, LC, 0 },
+        { "hypotl", 4, FE_TONEAREST, LDBL_MAX, LDBL_MAX, 0.0L, INFINITY, 0,
+          LC, FE_OVERFLOW },
+        { "hypotl", 5, FE_TONEAREST, 0.0L, -2.5L, 0.0L, 2.5L, 0, LC, 0 },
+        { "hypotl", 5, FE_TONEAREST, -LDBL_TRUE_MIN, -0.0L, 0.0L,
+          LDBL_TRUE_MIN, 0, LC, 0 },
+    };
+    char id[NAME_SIZE];
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const long3_case_t *c = &cases[i];
+        int32_t quo;
+        long double got;
+        int32_t raised;
+
+        long_id(c->name, id, sizeof(id));
+        (void) fesetround(c->direction);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = call_long3(c, &quo);
+        raised = fetestexcept(c->checked);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) fesetround(FE_TONEAREST);
+        (void) snprintf(what, sizeof(what), "%s(%La, %La, %La) case %u",
+                        c->name, c->x, c->y, c->z, (unsigned int) i);
+        check_hlr(id, c->hlr, what,
+                  (same_long(got, c->result) && (quo == c->quo) &&
+                   (raised == c->raised)) ? TRUE : FALSE);
+    }
 }
 
 /* Checks that the environment of a process starts as the default one. */
@@ -3838,6 +4079,7 @@ void main(void)
     test_toward_and_nan();
     test_fma();
     test_long();
+    test_long3();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

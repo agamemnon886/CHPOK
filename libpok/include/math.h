@@ -53,7 +53,8 @@
  * argument: ceill(), copysignl(), fabsl(), floorl(), frexpl(), ilogbl(),
  * ldexpl(), llrintl(), llroundl(), logbl(), lrintl(), lroundl(), modfl(),
  * nanl(), nearbyintl(), nextafterl(), nexttowardl(), rintl(), roundl(),
- * scalblnl(), scalbnl() and truncl().
+ * scalblnl(), scalbnl() and truncl(). So are cbrtl(), fdiml(), fmal(),
+ * fmaxl(), fminl(), fmodl(), hypotl(), remainderl(), remquol() and sqrtl().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -798,6 +799,7 @@ double   atanh(double x);
 float    atanhf(float x);
 double   cbrt(double x);
 float    cbrtf(float x);
+long double cbrtl(long double x);
 double   ceil(double x);
 float    ceilf(float x);
 long double ceill(long double x);
@@ -823,22 +825,28 @@ float    fabsf(float x);
 long double fabsl(long double x);
 double   fdim(double x, double y);
 float    fdimf(float x, float y);
+long double fdiml(long double x, long double y);
 double   floor(double x);
 float    floorf(float x);
 long double floorl(long double x);
 double   fma(double x, double y, double z);
 float    fmaf(float x, float y, float z);
+long double fmal(long double x, long double y, long double z);
 double   fmax(double x, double y);
 float    fmaxf(float x, float y);
+long double fmaxl(long double x, long double y);
 double   fmin(double x, double y);
 float    fminf(float x, float y);
+long double fminl(long double x, long double y);
 double   fmod(double x, double y);
 float    fmodf(float x, float y);
+long double fmodl(long double x, long double y);
 double   frexp(double x, int *eptr);
 float    frexpf(float x, int *eptr);
 long double frexpl(long double x, int *ex);
 double   hypot(double x, double y);
 float    hypotf(float x, float y);
+long double hypotl(long double x, long double y);
 int      ilogb(double x);
 int      ilogbf(float x);
 int      ilogbl(long double x);
@@ -889,8 +897,10 @@ double   pow(double x, double y);
 float    powf(float x, float y);
 double   remainder(double x, double y);
 float    remainderf(float x, float y);
+long double remainderl(long double x, long double y);
 double   remquo(double x, double y, int *quo);
 float    remquof(float x, float y, int *quo);
+long double remquol(long double x, long double y, int *quo);
 double   rint(double x);
 float    rintf(float x);
 long double rintl(long double x);
@@ -909,6 +919,7 @@ double   sinh(double x);
 float    sinhf(float x);
 double   sqrt(double x);
 float    sqrtf(float x);
+long double sqrtl(long double x);
 double   tan(double x);
 float    tanf(float x);
 double   tanh(double x);

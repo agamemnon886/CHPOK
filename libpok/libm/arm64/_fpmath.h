@@ -40,8 +40,11 @@
  * LDBL_MANL_SIZE, from FreeBSD, and the macros of the long double functions
  * whose value depends on the format: LDBL_MANH_BITS and LDBL_INC_MANH (the
  * macros MANH_SIZE and INC_MANH of FreeBSD's s_ceill.c), LDBL_RINT_SHIFT (the
- * table shift of s_rintl.c) and MODFL_MASK (the macro MASK of s_modfl.c),
- * documented with their x86_64 definitions.
+ * table shift of s_rintl.c) and MODFL_MASK (the macro MASK of s_modfl.c);
+ * the types ldbl_manl_t and ldbl_manh_t (manl_t and manh_t of e_fmodl.c and
+ * s_remquol.c), the macros LDBL_SET_NBIT and LDBL_HFRAC_BITS (SET_NBIT and
+ * HFRAC_BITS of those files) and LDBL_FMA_SPLIT (the constant split of
+ * s_fmal.c), documented with their x86_64 definitions.
  */
 
 /*
@@ -145,6 +148,41 @@ typedef union {
  * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
  */
 #define	MODFL_MASK	((uint64_t)-1)
+
+/*
+ * The type of the lower bits of the significand.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+typedef uint64_t ldbl_manl_t;
+
+/*
+ * The type of the upper bits of the significand.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+typedef uint64_t ldbl_manh_t;
+
+/*
+ * The upper bits of the significand with the leading bit.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_SET_NBIT(hx)	((hx) | (1ULL << LDBL_MANH_SIZE))
+
+/*
+ * The number of fractional bits of the upper part of the significand.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_HFRAC_BITS	LDBL_MANH_SIZE
+
+/*
+ * The factor that splits a long double in fmal().
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_FMA_SPLIT	(0x1p57L + 1.0)
 
 
 #include <arch/fenv.h>

@@ -41,7 +41,11 @@
  * LDBL_MANL_SIZE, from FreeBSD, and the macros of the long double functions
  * whose value depends on the format: LDBL_MANH_BITS and LDBL_INC_MANH (the
  * macros MANH_SIZE and INC_MANH of FreeBSD's s_ceill.c), LDBL_RINT_SHIFT (the
- * table shift of s_rintl.c) and MODFL_MASK (the macro MASK of s_modfl.c).
+ * table shift of s_rintl.c) and MODFL_MASK (the macro MASK of s_modfl.c);
+ * the types ldbl_manl_t and ldbl_manh_t (manl_t and manh_t of e_fmodl.c and
+ * s_remquol.c), the macros LDBL_SET_NBIT and LDBL_HFRAC_BITS (SET_NBIT and
+ * HFRAC_BITS of those files) and LDBL_FMA_SPLIT (the constant split of
+ * s_fmal.c).
  */
 
 /*
@@ -189,6 +193,63 @@ typedef union {
  * 64 bits on arm64.
  */
 #define	MODFL_MASK	((uint32_t)-1)
+
+/**
+ * @typename ldbl_manl_t
+ *
+ * @description
+ * An unsigned integer that holds the field manl of ieee_l2bits_t, the lower
+ * bits of the significand of a long double, with which fmodl() and remquol()
+ * compute: uint32_t on x86_64, uint64_t on arm64.
+ */
+typedef uint32_t ldbl_manl_t;
+
+/**
+ * @typename ldbl_manh_t
+ *
+ * @description
+ * An unsigned integer that holds the field manh of ieee_l2bits_t, the upper
+ * bits of the significand of a long double, with its leading bit, with which
+ * fmodl() and remquol() compute: uint32_t on x86_64, uint64_t on arm64 (whose
+ * leading bit is bit 48).
+ */
+typedef uint32_t ldbl_manh_t;
+
+/**
+ * @macroname LDBL_SET_NBIT
+ *
+ * @description
+ * The field manh of a long double with its leading bit: @p hx itself on
+ * x86_64, where manh holds the leading bit; @p hx with bit
+ * @p{LDBL_MANH_SIZE} set on arm64, where the leading bit is implicit.
+ *
+ * @params_macro
+ * @row{hx, @d{The field manh of a normal long double.}}
+ * @endtable
+ */
+#define	LDBL_SET_NBIT(hx)	(hx)
+
+/**
+ * @macroname LDBL_HFRAC_BITS
+ *
+ * @description
+ * The number of the bit of the leading bit of the significand in the upper
+ * part of the significand with that bit (@p{LDBL_SET_NBIT()}), the number of
+ * fractional bits in that part: @p{LDBL_MANH_SIZE - 1} on x86_64,
+ * @p{LDBL_MANH_SIZE} on arm64.
+ */
+#define	LDBL_HFRAC_BITS	(LDBL_MANH_SIZE - 1)
+
+/**
+ * @macroname LDBL_FMA_SPLIT
+ *
+ * @description
+ * The factor with which fmal() splits a long double into two halves whose
+ * products are exact (Dekker): 2 raised to the power of half the number of
+ * bits of the significand, rounded up, plus 1: @p{0x1p32L + 1.0} on x86_64
+ * (64 bits), @p{0x1p57L + 1.0} on arm64 (113 bits).
+ */
+#define	LDBL_FMA_SPLIT	(0x1p32L + 1.0)
 
 
 #include <arch/fenv.h>

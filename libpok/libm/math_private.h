@@ -51,6 +51,11 @@
  * FreeBSD's math_private.h, for roundl(); LDBL_EXP_BIAS (BIAS of FreeBSD's
  * s_rintl.c), and MODFL_GETFRAC() and MODFL_HIBITS (GETFRAC and HIBITS of
  * s_modfl.c).
+ * LDBL_MANL_SHIFT (MANL_SHIFT of FreeBSD's e_fmodl.c and s_remquol.c),
+ * GET_LDBL_MAN(), HYPOTL_DESW() and HYPOTL_ESW() (DESW and ESW of e_hypotl.c),
+ * SET_LDBL_EXPSIGN() from FreeBSD's math_private.h, and the long
+ * double-double numbers libm_ddl_t (struct dd of s_fmal.c), for fmodl(),
+ * remquol(), hypotl() and fmal().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -455,6 +460,86 @@ do {								\
  */
 #define	MODFL_HIBITS	(LDBL_MANT_DIG - LDBL_MANL_SIZE)
 
+/**
+ * @macroname LDBL_MANL_SHIFT
+ *
+ * @description
+ * The shift that moves the highest bit of the field manl of ieee_l2bits_t to
+ * bit 0: @p{LDBL_MANL_SIZE - 1}, 31 on x86_64 and 63 on arm64. fmodl() and
+ * remquol() carry that bit into the upper part when they shift the
+ * significand left.
+ */
+#define	LDBL_MANL_SHIFT	(LDBL_MANL_SIZE - 1)
+
+/**
+ * @macroname GET_LDBL_MAN
+ *
+ * @description
+ * Gets the fields manh and manl of a long double (ieee_l2bits_t), the upper
+ * and the lower bits of its significand.
+ *
+ * @params_macro
+ * @row{h, @d{Receives the field manh.}}
+ * @row{l, @d{Receives the field manl.}}
+ * @row{v, @d{The long double.}}
+ * @endtable
+ */
+#define	GET_LDBL_MAN(h, l, v) do {				\
+	ieee_l2bits_t uv;					\
+								\
+	uv.e = v;						\
+	h = uv.bits.manh;					\
+	l = uv.bits.manl;					\
+} while (0)
+
+/**
+ * @macroname SET_LDBL_EXPSIGN
+ *
+ * @description
+ * Sets the 16 bits of the sign and the biased exponent of a long double (the
+ * field expsign of ieee_l2bits_t), leaving its significand as it is.
+ *
+ * @params_macro
+ * @row{fp, @d{The long double.}}
+ * @row{v, @d{The bits.}}
+ * @endtable
+ */
+#define	SET_LDBL_EXPSIGN(fp, v) do {				\
+	ieee_l2bits_t se_u;					\
+								\
+	se_u.e = (fp);						\
+	se_u.xbits.expsign = (v);				\
+	(fp) = se_u.e;						\
+} while (0)
+
+/**
+ * @macroname HYPOTL_DESW
+ *
+ * @description
+ * The difference of the bits of the sign and the exponent (the field expsign
+ * of ieee_l2bits_t) of two positive long doubles whose exponents differ by
+ * @p exp: @p exp itself. hypotl() compares and scales its arguments with it.
+ *
+ * @params_macro
+ * @row{exp, @d{The difference of the exponents.}}
+ * @endtable
+ */
+#define	HYPOTL_DESW(exp)	(exp)
+
+/**
+ * @macroname HYPOTL_ESW
+ *
+ * @description
+ * The bits of the sign and the exponent (the field expsign of ieee_l2bits_t)
+ * of a positive long double whose exponent is @p exp: @p exp plus
+ * @p{LDBL_MAX_EXP - 1}, the bias. hypotl() compares its arguments with it.
+ *
+ * @params_macro
+ * @row{exp, @d{The exponent.}}
+ * @endtable
+ */
+#define	HYPOTL_ESW(exp)	(LDBL_MAX_EXP - 1 + (exp))
+
 /* ieee style elementary functions */
 /**
  * @macroname EXP2_TBLBITS
@@ -529,6 +614,20 @@ typedef struct {
   float hi; /**< The 24 high-order bits of the number. */
   float lo; /**< The rest of the number. */
 } libm_ddf_t;
+
+/**
+ * @typename libm_ddl_t
+ *
+ * @description
+ * A long double-double: a number with twice the precision of a long double,
+ * the sum of two long doubles, hi holding its high-order bits (64 on x86_64,
+ * 113 on arm64). fmal() computes the product of its arguments and the sums
+ * with them exactly.
+ */
+typedef struct {
+  long double hi; /**< The high-order bits of the number. */
+  long double lo; /**< The rest of the number. */
+} libm_ddl_t;
 
 /** @prototypes */
 extern double __ieee754_sqrt __P((double));
