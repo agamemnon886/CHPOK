@@ -52,6 +52,11 @@
  * FreeBSD's ld80/k_expl.h and ld128/k_expl.h). The type ldbl_logl_tbl_t of
  * the table T of logl() and LDBL_LOGL_L2I (the type of T and L2I of FreeBSD's
  * ld80/s_logl.c and ld128/s_logl.c).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-20: the thresholds of the inverse
+ * hyperbolic functions (EXP_LARGE and EXP_TINY of FreeBSD's s_asinhl.c,
+ * e_acoshl.c and e_atanhl.c) added to the bias, LDBL_INVHYP_LARGE and
+ * LDBL_INVHYP_TINY.
  */
 
 /*
@@ -310,6 +315,27 @@ typedef uint32_t ldbl_manh_t;
  * on x86_64, -56 on arm64.
  */
 #define	LDBL_ATAN_LINEAR	(LDBL_EXP_BIAS - 32)
+
+/**
+ * @macroname LDBL_INVHYP_LARGE
+ *
+ * @description
+ * The bits of the exponent (biased) from which asinhl() and acoshl() compute
+ * log(2|x|) as logl(|x|) + ln 2, the square root of x*x + 1 or x*x - 1 being
+ * |x| rounded: those of 2 raised to the power 34 on x86_64, 58 on arm64,
+ * about half the bits of the significand.
+ */
+#define	LDBL_INVHYP_LARGE	(LDBL_EXP_BIAS + 34)
+
+/**
+ * @macroname LDBL_INVHYP_TINY
+ *
+ * @description
+ * The bits of the exponent (biased) below which asinhl() and atanhl() return
+ * their argument x, whose inverse hyperbolic sine or tangent is then x
+ * rounded: those of 2 raised to the power -34 on x86_64, -58 on arm64.
+ */
+#define	LDBL_INVHYP_TINY	(LDBL_EXP_BIAS - 34)
 
 /**
  * @typename ldbl_expl_tbl_t

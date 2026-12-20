@@ -234,7 +234,12 @@ libm    One partition. P1 checks libpok's mathematical library: the
         same way (x subnormal, |y| tiny or large, x near 1, exact results
         and a midpoint, results near the overflow and the underflow), at
         its special values, overflows and underflows (to 0 and to a
-        subnormal number), and on x86_64 at signaling NaNs.
+        subnormal number), and on x86_64 at signaling NaNs. asinhl(),
+        acoshl() and atanhl() are checked the same way, at arguments that
+        take each path of each function (the argument itself, log1pl(),
+        logl(), the logarithm plus ln 2), and at their special values: the
+        poles of atanhl() and the invalid arguments of acoshl() and
+        atanhl(), with their exceptions.
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after

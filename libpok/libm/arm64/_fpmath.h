@@ -53,6 +53,11 @@
  * and LDBL_LOGL_L2I (the type of T and L2I of FreeBSD's ld128/s_logl.c),
  * documented with their x86_64 definitions. The type ieee_quad_shape_type of
  * FreeBSD's math_private.h, with its view parts32 only, for powl().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-20: the thresholds of the inverse
+ * hyperbolic functions (EXP_LARGE and EXP_TINY of FreeBSD's s_asinhl.c,
+ * e_acoshl.c and e_atanhl.c) added to the bias, LDBL_INVHYP_LARGE and
+ * LDBL_INVHYP_TINY.
  */
 
 /*
@@ -227,6 +232,20 @@ typedef uint64_t ldbl_manh_t;
  * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
  */
 #define	LDBL_ATAN_LINEAR	(LDBL_EXP_BIAS - 56)
+
+/*
+ * The exponent from which asinhl() and acoshl() compute log(2|x|).
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_INVHYP_LARGE	(LDBL_EXP_BIAS + 58)
+
+/*
+ * The exponent below which asinhl() and atanhl() return their argument.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_INVHYP_TINY	(LDBL_EXP_BIAS - 58)
 
 /*
  * An entry of the table of __k_expl().

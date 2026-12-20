@@ -58,6 +58,8 @@
  * and cosl(), sinl(), tanl(), acosl(), asinl(), atanl(), atan2l(), coshl(),
  * sinhl(), tanhl(), expl(), exp2l(), expm1l(), logl(), log10l(),
  * log1pl(), log2l() and powl().
+ * Modified by Kirill Brazhnikov, 2026-12-20: acoshl(), asinhl() and atanhl()
+ * are declared (the library defines them).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -791,11 +793,13 @@ float    acosf(float x);
 long double acosl(long double x);
 double   acosh(double x);
 float    acoshf(float x);
+long double acoshl(long double x);
 double   asin(double x);
 float    asinf(float x);
 long double asinl(long double x);
 double   asinh(double x);
 float    asinhf(float x);
+long double asinhl(long double x);
 double   atan(double x);
 float    atanf(float x);
 long double atanl(long double x);
@@ -804,6 +808,7 @@ float    atan2f(float y, float x);
 long double atan2l(long double y, long double x);
 double   atanh(double x);
 float    atanhf(float x);
+long double atanhl(long double x);
 double   cbrt(double x);
 float    cbrtf(float x);
 long double cbrtl(long double x);
