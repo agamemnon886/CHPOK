@@ -103,7 +103,9 @@
  * their overflows and underflows to 0; long_id() names their files too
  * (expm1l() is in that of expl()). So are logl(), log10l(), log2l() and
  * log1pl() (test_long8()), all in the file of logl(), with the poles and the
- * invalid arguments.
+ * invalid arguments. So is powl() (test_long9()), with its overflows and
+ * underflows (to 0 and to a subnormal number) and, on x86_64, its signaling
+ * NaNs.
  */
 
 /*
@@ -3287,7 +3289,8 @@ static void long_id(const char *name, char *id, size_t size)
     static const char *const split[] = { "ceill", "floorl", "ilogbl",
                                          "logbl", "sqrtl", "cbrtl",
                                          "sinhl", "coshl", "tanhl",
-                                         "expl", "exp2l", "logl" };
+                                         "expl", "exp2l", "logl",
+                                         "powl" };
     /* The functions in the file of another (expl.c, logl.c), and its name. */
     static const char *const other[][2] = { { "expm1l", "EXPL" },
                                             { "log10l", "LOGL" },
@@ -6003,6 +6006,434 @@ static void test_long8(void)
     }
 }
 
+/*
+ * powl() (S4.5d3): HLR 01, within MAX_ULP ulp of the exact value at arguments
+ * that take each path of the function in the long double format (x subnormal,
+ * |y| tiny or large, x near 1, exact results and a midpoint, results near the
+ * overflow and the underflow, the cases of y on arm64), its underflows to 0
+ * and to a subnormal number, and the special values of the other HLRs, with
+ * their exceptions (on x86_64 the signaling NaNs too).
+ */
+static void test_long9(void)
+{
+    static const long5_case_t cases[] = {
+#if defined(__x86_64__)
+        /* 1.5, 2.5 */
+        { "powl", 0xc000000000000000p-63L, 0xa000000000000000p-62L,
+          0xb05cfeb4522aa265p-62L,
+          0xe170dae176804409p-129L },
+        /* 0.7, -3.3 */
+        { "powl", 0xb333333333333333p-64L, -0xd333333333333333p-62L,
+          0xcfa966542a2c0808p-62L,
+          -0xe302f8a98b59310ep-127L },
+        /* 10, 100.25 */
+        { "powl", 0xa000000000000000p-60L, 0xc880000000000000p-57L,
+          0x8215508dd2eaa828p270L,
+          0xd18de590260e8046p204L },
+        /* 2.5, -10.5 */
+        { "powl", 0xa000000000000000p-62L, -0xa800000000000000p-60L,
+          0x8b1414cb7c43973fp-77L,
+          0xe9c1312528cf184fp-142L },
+        /* -3, 5: x negative, y odd, exact */
+        { "powl", -0xc000000000000000p-62L, 0xa000000000000000p-61L,
+          -0xf300000000000000p-56L,
+          0.0L },
+        /* -1.5, -7 */
+        { "powl", -0xc000000000000000p-63L, -0xe000000000000000p-61L,
+          -0xefbab407f5b2fa44p-68L,
+          0xaf1d6181d079bccfp-133L },
+        /* -2.5, 4: y even */
+        { "powl", -0xa000000000000000p-62L, 0x8000000000000000p-61L,
+          0x9c40000000000000p-58L,
+          0.0L },
+        /* -0.9, -1001: |x| < 1, y odd */
+        { "powl", -0xe666666666666666p-64L, -0xfa40000000000000p-54L,
+          -0x8e870a822d7d3e68p89L,
+          0xc260178578743c64p23L },
+        /* -1, 3: -1 (x special on arm64) */
+        { "powl", -0x8000000000000000p-63L, 0xc000000000000000p-62L,
+          -0x8000000000000000p-63L,
+          0.0L },
+        /* -1, 0x1p80: 1 */
+        { "powl", -0x8000000000000000p-63L, 0x8000000000000000p17L,
+          0x8000000000000000p-63L,
+          0.0L },
+        /* 9, 0.5: exact (sqrtl() on arm64) */
+        { "powl", 0x9000000000000000p-60L, 0x8000000000000000p-64L,
+          0xc000000000000000p-62L,
+          0.0L },
+        /* 2, 0.5 */
+        { "powl", 0x8000000000000000p-62L, 0x8000000000000000p-64L,
+          0xb504f333f9de6484p-63L,
+          0xb2fb1366ea957d3ep-128L },
+        /* 3, -1: 1/x on arm64 */
+        { "powl", 0xc000000000000000p-62L, -0x8000000000000000p-63L,
+          0xaaaaaaaaaaaaaaabp-65L,
+          -0xaaaaaaaaaaaaaaabp-130L },
+        /* 5, 1: x on arm64 */
+        { "powl", 0xa000000000000000p-61L, 0x8000000000000000p-63L,
+          0xa000000000000000p-61L,
+          0.0L },
+        /* 1.1, 2: x*x on arm64 */
+        { "powl", 0x8ccccccccccccccdp-63L, 0x8000000000000000p-62L,
+          0x9ae147ae147ae148p-63L,
+          0xf5c28f5c28f5c290p-130L },
+        /* 2, 10: exact */
+        { "powl", 0x8000000000000000p-62L, 0xa000000000000000p-60L,
+          0x8000000000000000p-53L,
+          0.0L },
+        /* 1.5, 3: exact */
+        { "powl", 0xc000000000000000p-63L, 0xc000000000000000p-62L,
+          0xd800000000000000p-62L,
+          0.0L },
+        /* 0x100000001, 2: a midpoint on x86_64 */
+        { "powl", 0x8000000080000000p-31L, 0x8000000000000000p-62L,
+          0x8000000100000000p1L,
+          0x8000000000000000p-63L },
+        /* 1 + 0x1p-40, 0x1p-30: 1 + y log2 x */
+        { "powl", 0x8000000000800000p-63L, 0x8000000000000000p-93L,
+          0x8000000000000000p-63L,
+          0xffffffffff800000p-134L },
+        /* 3, 0x1p-90: |y| below 0x1p-80 */
+        { "powl", 0xc000000000000000p-62L, 0x8000000000000000p-153L,
+          0x8000000000000000p-63L,
+          0x8c9f53d5681854bbp-153L },
+        /* 0.75, -0x1p-85 */
+        { "powl", 0xc000000000000000p-64L, -0x8000000000000000p-148L,
+          0x8000000000000000p-63L,
+          0x934b1089a6dc93c2p-150L },
+        /* 0x1p-16400, 0.7: x subnormal */
+        { "powl", 0x8000000000000000p-16463L, 0xb333333333333333p-64L,
+          0x8000000000000471p-11543L,
+          -0xf459d19f9b234ee1p-11609L },
+        /* 0x1.8p-16420, -0.001: x subnormal */
+        { "powl", 0xc000000000000000p-16483L, -0x83126e978d4fdf3bp-73L,
+          0xab2f700903770e80p-47L,
+          -0xe06e36f600fbd90ap-113L },
+        /* 2, 16383.5: near the overflow */
+        { "powl", 0x8000000000000000p-62L, 0xfffe000000000000p-50L,
+          0xb504f333f9de6484p16320L,
+          0xb2fb1366ea957d3ep16255L },
+        /* 2, -16300.5: far down, normal */
+        { "powl", 0x8000000000000000p-62L, -0xfeb2000000000000p-50L,
+          0xb504f333f9de6484p-16364L,
+          0xb2fb1366ea957d3ep-16429L },
+        /* 0.5, 16000.25 */
+        { "powl", 0x8000000000000000p-64L, 0xfa01000000000000p-50L,
+          0xd744fccad69d6af4p-16064L,
+          0xe69a2ee640b4ff78p-16130L },
+        /* 100, -2000.7 */
+        { "powl", 0xc800000000000000p-57L, -0xfa16666666666666p-53L,
+          0xc70a788c5ee2ca52p-13356L,
+          -0xfbd1c2109446bba8p-13421L },
+        /* 0x1p16000, 1.0234 */
+        { "powl", 0x8000000000000000p15937L, 0x82fec56d5cfaacdap-63L,
+          0xa8e5a29dca9b6779p16311L,
+          0x9cb33a5f76e44b3ep16246L },
+        /* 1 + 0x1p-60, 0x1p70: x near 1, |y| large */
+        { "powl", 0x8000000000000008p-63L, 0x8000000000000000p7L,
+          0x9fc169073a8cf91bp1414L,
+          -0xb5d709bfec6f5d44p1346L },
+        /* 1 - 0x1p-60, 0x1p70 */
+        { "powl", 0xfffffffffffffff0p-64L, 0x8000000000000000p7L,
+          0xcd1d09977435b2d4p-1541L,
+          -0x9a61542ca31d8a31p-1607L },
+        /* 1 + 0x1p-63, 0x1p60 */
+        { "powl", 0x8000000000000001p-63L, 0x8000000000000000p-3L,
+          0x910b022db7ae67cep-63L,
+          0xc925c2f9727ff34fp-128L },
+#else
+        /* 1.5, 2.5 */
+        { "powl", 0x18000000000000000000000000000p-112L,
+          0x14000000000000000000000000000p-111L,
+          0x160b9fd68a45544ca385c36b85da0p-111L,
+          0x110256626d8396aae75d130d44015p-227L },
+        /* 0.7, -3.3 */
+        { "powl", 0x16666666666666666666666666666p-113L,
+          -0x1a666666666666666666666666666p-111L,
+          0x19f52cca85458100e0be7f5e8d23fp-111L,
+          -0x1d85299a7af5260e5864ae04c6c50p-227L },
+        /* 10, 100.25 */
+        { "powl", 0x14000000000000000000000000000p-109L,
+          0x19100000000000000000000000000p-106L,
+          0x1042aa11ba5d5505068c6f2c81307p221L,
+          0x1008cfe67893ec5f2ff46e02cb20cp107L },
+        /* 2.5, -10.5 */
+        { "powl", 0x14000000000000000000000000000p-111L,
+          -0x15000000000000000000000000000p-109L,
+          0x116282996f8872e7ee9c1312528cfp-126L,
+          0x184e8d176a6321edad3477c655ec2p-242L },
+        /* -3, 5: x negative, y odd, exact */
+        { "powl", -0x18000000000000000000000000000p-111L,
+          0x14000000000000000000000000000p-110L,
+          -0x1e600000000000000000000000000p-105L,
+          0.0L },
+        /* -1.5, -7 */
+        { "powl", -0x18000000000000000000000000000p-112L,
+          -0x1c000000000000000000000000000p-110L,
+          -0x1df75680feb65f48750e29e7e2f86p-117L,
+          -0x10cc24fd4ec73a691d9d707d7bba4p-231L },
+        /* -2.5, 4: y even */
+        { "powl", -0x14000000000000000000000000000p-111L,
+          0x10000000000000000000000000000p-110L,
+          0x13880000000000000000000000000p-107L,
+          0.0L },
+        /* -0.9, -1001: |x| < 1, y odd */
+        { "powl", -0x1cccccccccccccccccccccccccccdp-113L,
+          -0x1f480000000000000000000000000p-103L,
+          -0x11d0e15045afa7ae03d01a6e47d52p40L,
+          0x1337af4c17b6c4033cace469f457bp-76L },
+        /* -1, 3: -1 (x special on arm64) */
+        { "powl", -0x10000000000000000000000000000p-112L,
+          0x18000000000000000000000000000p-111L,
+          -0x10000000000000000000000000000p-112L,
+          0.0L },
+        /* -1, 0x1p80: 1 */
+        { "powl", -0x10000000000000000000000000000p-112L,
+          0x10000000000000000000000000000p-32L,
+          0x10000000000000000000000000000p-112L,
+          0.0L },
+        /* 9, 0.5: exact (sqrtl() on arm64) */
+        { "powl", 0x12000000000000000000000000000p-109L,
+          0x10000000000000000000000000000p-113L,
+          0x18000000000000000000000000000p-111L,
+          0.0L },
+        /* 2, 0.5 */
+        { "powl", 0x10000000000000000000000000000p-111L,
+          0x10000000000000000000000000000p-113L,
+          0x16a09e667f3bcc908b2fb1366ea95p-112L,
+          0x1f4f8eb7b05d449dd426768bd642cp-226L },
+        /* 3, -1: 1/x on arm64 */
+        { "powl", 0x18000000000000000000000000000p-111L,
+          -0x10000000000000000000000000000p-112L,
+          0x15555555555555555555555555555p-114L,
+          0x15555555555555555555555555555p-228L },
+        /* 5, 1: x on arm64 */
+        { "powl", 0x14000000000000000000000000000p-110L,
+          0x10000000000000000000000000000p-112L,
+          0x14000000000000000000000000000p-110L,
+          0.0L },
+        /* 1.1, 2: x*x on arm64 */
+        { "powl", 0x1199999999999999999999999999ap-112L,
+          0x10000000000000000000000000000p-111L,
+          0x135c28f5c28f5c28f5c28f5c28f5dp-112L,
+          0x147ae147ae147ae147ae147ae1480p-229L },
+        /* 2, 10: exact */
+        { "powl", 0x10000000000000000000000000000p-111L,
+          0x14000000000000000000000000000p-109L,
+          0x10000000000000000000000000000p-102L,
+          0.0L },
+        /* 1.5, 3: exact */
+        { "powl", 0x18000000000000000000000000000p-112L,
+          0x18000000000000000000000000000p-111L,
+          0x1b000000000000000000000000000p-111L,
+          0.0L },
+        /* 0x100000001, 2: a midpoint on x86_64 */
+        { "powl", 0x10000000100000000000000000000p-80L,
+          0x10000000000000000000000000000p-111L,
+          0x10000000200000001000000000000p-48L,
+          0.0L },
+        /* 1 + 0x1p-40, 0x1p-30: 1 + y log2 x */
+        { "powl", 0x10000000001000000000000000000p-112L,
+          0x10000000000000000000000000000p-142L,
+          0x1000000000000000003fffffffffep-112L,
+          0x1002aaaaaa9aa8aaaac00eac44442p-253L },
+        /* 3, 0x1p-90: |y| below 0x1p-80 */
+        { "powl", 0x18000000000000000000000000000p-111L,
+          0x10000000000000000000000000000p-202L,
+          0x10000000000000000000000464faap-112L,
+          -0x154bf3d5a256f99ca116dc457d83cp-228L },
+        /* 0.75, -0x1p-85 */
+        { "powl", 0x18000000000000000000000000000p-113L,
+          -0x10000000000000000000000000000p-197L,
+          0x100000000000000000000024d2c42p-112L,
+          0x134db92783beb768bf07d5c5c079ap-227L },
+        /* 0x1p-16400, 0.7: x subnormal */
+        { "powl", 0x10000000000000000000000000000p-16512L,
+          0x16666666666666666666666666666p-113L,
+          0x100000000000000000000000008e2p-11592L,
+          -0x1e8b3a33f36e45bd52a4bd097de0ap-11706L },
+        /* 0x1.8p-16420, -0.001: x subnormal */
+        { "powl", 0x18000000000000000000000000000p-16532L,
+          -0x10624dd2f1a9fbe76c8b439581062p-122L,
+          0x1565ee01206ee1d0b3713917b67d1p-96L,
+          0x1c0e4d2816e36c6cae8e5a25998c4p-210L },
+        /* 2, 16383.5: near the overflow */
+        { "powl", 0x10000000000000000000000000000p-111L,
+          0x1fffc000000000000000000000000p-99L,
+          0x16a09e667f3bcc908b2fb1366ea95p16271L,
+          0x1f4f8eb7b05d449dd426768bd642cp16157L },
+        /* 2, -16300.5: far down, normal */
+        { "powl", 0x10000000000000000000000000000p-111L,
+          -0x1fd64000000000000000000000000p-99L,
+          0x16a09e667f3bcc908b2fb1366ea95p-16413L,
+          0x1f4f8eb7b05d449dd426768bd642cp-16527L },
+        /* 0.5, 16000.25 */
+        { "powl", 0x10000000000000000000000000000p-113L,
+          0x1f402000000000000000000000000p-99L,
+          0x1ae89f995ad3ad5e8734d1773205ap-16113L,
+          0x1fef0eb99d7a9102c58b5ae09d6d0p-16227L },
+        /* 100, -2000.7 */
+        { "powl", 0x19000000000000000000000000000p-106L,
+          -0x1f42ccccccccccccccccccccccccdp-102L,
+          0x18e14f118bdc57db8aa83f09d5db5p-13405L,
+          0x1dcf7beae0da715ee41a199203a63p-13519L },
+        /* 0x1p16000, 1.0234 */
+        { "powl", 0x10000000000000000000000000000p15888L,
+          0x105fd8adab9f559b3d07c84b5dcc6p-112L,
+          0x151cb453b9536c45693a8476cab56p16262L,
+          -0x1357e511e25aae396583095f11c71p16148L },
+        /* 1 + 0x1p-60, 0x1p70: x near 1, |y| large */
+        { "powl", 0x10000000000000010000000000000p-112L,
+          0x10000000000000000000000000000p-42L,
+          0x13f82d20e7519f235e9451ec80272p1365L,
+          0x145782c5d051a9ba25a0ba561d2f8p1249L },
+        /* 1 - 0x1p-60, 0x1p70 */
+        { "powl", 0x1ffffffffffffffe0000000000000p-113L,
+          0x10000000000000000000000000000p-42L,
+          0x19a3a132ee86b65a7b2cf55e9ae71p-1590L,
+          0x1d73cbcffda2418a34ffa871971f1p-1705L },
+        /* 1 + 0x1p-112, 0x1p100: |y| above 1.4986e9, x near 1 */
+        { "powl", 0x10000000000000000000000000001p-112L,
+          0x10000000000000000000000000000p-12L,
+          0x10010008002aab5557777d27df7e1p-112L,
+          0x1e0cc45f2226891b21b39d7c53292p-228L },
+#endif
+    };
+    /*
+     * At a negative x and an odd y, the arm64 code tests the parity of y
+     * with floorl(), which raises FE_INEXACT: those cases leave it out.
+     */
+    static const long5_special_t specials[] = {
+        { "powl", 1, 2.0L, -20000.0L, 0.0L, LC, 0 },
+        { "powl", 1, -2.0L, -20001.0L, -0.0L, LC, 0 },
+        { "powl", 1, 2.0L, -16495.0L, 0.0L, LC, 0 },
+        { "powl", 1, 0.5L, 0x1p80L, 0.0L, LC, 0 },
+        { "powl", 1, -0.5L, 0x1p120L, 0.0L, LC, 0 },
+        { "powl", 1, 0.75L, 0x1p127L, 0.0L, LC, 0 },
+        { "powl", 1, 1.0L + LDBL_EPSILON, -0x1p127L, 0.0L, LC, 0 },
+        { "powl", 1, 1.5L, -0x1p31L, 0.0L, LC, 0 },
+        { "powl", 1, 0.25L, 0x1p31L, 0.0L, LC, 0 },
+        /* 2^-16400, exact */
+        { "powl", 1, 0x1p-100L, 164.0L, 0x1p-16400L, LC, 0 },
+        { "powl", 2, NAN, 0.0L, 1.0L, LI, 0 },
+        { "powl", 2, 3.0L, -0.0L, 1.0L, LI, 0 },
+        { "powl", 2, INFINITY, 0.0L, 1.0L, LI, 0 },
+        { "powl", 2, 0.0L, -0.0L, 1.0L, LI, 0 },
+        { "powl", 3, 1.0L, NAN, 1.0L, LC, 0 },
+        { "powl", 3, 1.0L, INFINITY, 1.0L, LC, 0 },
+        { "powl", 3, 1.0L, -3.5L, 1.0L, LC, 0 },
+        { "powl", 4, NAN, 2.0L, NAN, LC, 0 },
+        { "powl", 4, 2.0L, NAN, NAN, LC, 0 },
+        { "powl", 4, NAN, NAN, NAN, LC, 0 },
+        { "powl", 4, -1.0L, NAN, NAN, LC, 0 },
+        { "powl", 4, 0.0L, NAN, NAN, LC, 0 },
+        { "powl", 5, -2.0L, 0.5L, NAN, LC, FE_INVALID },
+        { "powl", 5, -3.0L, 1.25L, NAN, LC, FE_INVALID },
+        { "powl", 5, -0.5L, -2.5L, NAN, LC, FE_INVALID },
+        { "powl", 5, -1.0L, -2.5L, NAN, LC, FE_INVALID },
+        { "powl", 6, 0.0L, -3.0L, INFINITY, LI, FE_DIVBYZERO },
+        { "powl", 6, -0.0L, -3.0L, -INFINITY, LB, FE_DIVBYZERO },
+        { "powl", 6, -0.0L, -1.0L, -INFINITY, LB, FE_DIVBYZERO },
+        { "powl", 7, 0.0L, -2.0L, INFINITY, LI, FE_DIVBYZERO },
+        { "powl", 7, -0.0L, -0.5L, INFINITY, LI, FE_DIVBYZERO },
+        { "powl", 7, -0.0L, -4.0L, INFINITY, LI, FE_DIVBYZERO },
+        { "powl", 8, 0.0L, -INFINITY, INFINITY, LI, 0 },
+        { "powl", 8, -0.0L, -INFINITY, INFINITY, LI, 0 },
+        { "powl", 9, 0.0L, 3.0L, 0.0L, LI, 0 },
+        { "powl", 9, -0.0L, 3.0L, -0.0L, LB, 0 },
+        { "powl", 9, -0.0L, 1.0L, -0.0L, LB, 0 },
+        { "powl", 10, 0.0L, 2.0L, 0.0L, LI, 0 },
+        { "powl", 10, -0.0L, 0.5L, 0.0L, LI, 0 },
+        { "powl", 10, -0.0L, INFINITY, 0.0L, LI, 0 },
+        { "powl", 10, -0.0L, 4.0L, 0.0L, LI, 0 },
+        { "powl", 11, -1.0L, INFINITY, 1.0L, LI, 0 },
+        { "powl", 11, -1.0L, -INFINITY, 1.0L, LI, 0 },
+        { "powl", 12, 0.5L, -INFINITY, INFINITY, LI, 0 },
+        { "powl", 12, -0.5L, -INFINITY, INFINITY, LI, 0 },
+        { "powl", 13, 2.0L, -INFINITY, 0.0L, LI, 0 },
+        { "powl", 13, -3.0L, -INFINITY, 0.0L, LI, 0 },
+        { "powl", 14, 0.5L, INFINITY, 0.0L, LI, 0 },
+        { "powl", 14, -0.25L, INFINITY, 0.0L, LI, 0 },
+        { "powl", 15, 2.0L, INFINITY, INFINITY, LI, 0 },
+        { "powl", 15, -1.5L, INFINITY, INFINITY, LI, 0 },
+        { "powl", 16, -INFINITY, -3.0L, -0.0L, LB, 0 },
+        { "powl", 16, INFINITY, -1.0L, 0.0L, LI, 0 },
+        { "powl", 16, -INFINITY, -1.0L, -0.0L, LB, 0 },
+        { "powl", 17, INFINITY, -2.0L, 0.0L, LI, 0 },
+        { "powl", 17, -INFINITY, -0.5L, 0.0L, LI, 0 },
+        { "powl", 17, -INFINITY, -INFINITY, 0.0L, LI, 0 },
+        { "powl", 18, -INFINITY, 3.0L, -INFINITY, LB, 0 },
+        { "powl", 18, INFINITY, 1.0L, INFINITY, LI, 0 },
+        { "powl", 18, -INFINITY, 1.0L, -INFINITY, LB, 0 },
+        { "powl", 19, -INFINITY, 2.0L, INFINITY, LI, 0 },
+        { "powl", 19, -INFINITY, 0.5L, INFINITY, LI, 0 },
+        { "powl", 19, INFINITY, INFINITY, INFINITY, LI, 0 },
+        { "powl", 19, -INFINITY, INFINITY, INFINITY, LI, 0 },
+        { "powl", 20, 2.0L, 20000.0L, INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, -2.0L, 20001.0L, -INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, 2.0L, 16384.0L, INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, 10.0L, 5000.0L, INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, 1.0L + 0x1p-60L, 0x1p80L, INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, 1.0L + LDBL_EPSILON, 0x1p127L, INFINITY, LC,
+          FE_OVERFLOW },
+        { "powl", 20, 1.5L, 0x1p31L, INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, 0.25L, -0x1p31L, INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, 0.75L, -0x1p127L, INFINITY, LC, FE_OVERFLOW },
+        { "powl", 20, -1.5L, 0x1p120L, INFINITY, LC, FE_OVERFLOW },
+#if defined(__x86_64__)
+        /* 2^-16400.5 rounded to a subnormal number */
+        { "powl", 1, 2.0L, -16400.5L, 0x16a09e667f3cp-16445L, LI,
+          FE_UNDERFLOW | FE_INEXACT },
+        { "powl", 21, __builtin_nansl(""), 2.0L, NAN, LC, FE_INVALID },
+        { "powl", 21, 2.0L, __builtin_nansl(""), NAN, LC, FE_INVALID },
+        { "powl", 21, __builtin_nansl(""), 0.0L, NAN, LC, FE_INVALID },
+        { "powl", 21, 1.0L, __builtin_nansl(""), NAN, LC, FE_INVALID },
+        { "powl", 21, -2.0L, __builtin_nansl(""), NAN, LC, FE_INVALID },
+        { "powl", 21, 0.0L, __builtin_nansl(""), NAN, LC, FE_INVALID },
+        { "powl", 21, INFINITY, __builtin_nansl(""), NAN, LC,
+          FE_INVALID },
+#else
+        /* 2^-16400.5 rounded to a subnormal number */
+        { "powl", 1, 2.0L, -16400.5L,
+          0x2d413cccfe779921165f626dp-16494L, LI,
+          FE_UNDERFLOW | FE_INEXACT },
+#endif
+    };
+    char id[NAME_SIZE];
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const long5_case_t *c = &cases[i];
+        long double got = powl(c->a, c->b);
+        long double err = fabsl((got - c->hi) - c->lo) /
+            ldexpl(1.0L, ilogbl(c->hi) - (LDBL_MANT_DIG - 1));
+
+        long_id(c->name, id, sizeof(id));
+        (void) snprintf(what, sizeof(what), "%s(%La, %La) within %g ulp",
+                        c->name, c->a, c->b, MAX_ULP);
+        check_hlr(id, 1, what,
+                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+    }
+    for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
+        const long5_special_t *c = &specials[i];
+        long double got;
+        int32_t raised;
+
+        long_id(c->name, id, sizeof(id));
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = powl(c->a, c->b);
+        raised = fetestexcept(c->checked);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s(%La, %La) special case %u",
+                        c->name, c->a, c->b, (unsigned int) i);
+        check_hlr(id, c->hlr, what,
+                  (same_long(got, c->result) && (raised == c->raised)) ?
+                  TRUE : FALSE);
+    }
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -6110,6 +6541,7 @@ void main(void)
     test_long6();
     test_long7();
     test_long8();
+    test_long9();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

@@ -75,7 +75,9 @@
  * (INTERVALS, LOG2_INTERVALS and TSIZE of FreeBSD's ld80/s_logl.c and
  * ld128/s_logl.c), and the types logl_utbl_t and logl_ld_t (the type of the
  * table U and struct ld of those files), for logl(), log10l(), log2l() and
- * log1pl().
+ * log1pl(). The types of CORE-MATH's binary80 powl() (b80u80_t, b64u64_t,
+ * u128, uint128_t, qint64_t, f64_u, lut_t and corr_t of its powl.c, qint.h
+ * and powl_tables.h), for powl() of libpok/libm/ld80/powl.c.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -775,6 +777,144 @@ typedef struct {
 	long double	lo;	/**< The rest, if @p lo_set is 1. */
 	int		lo_set;	/**< 1 if @p lo is set, 0 if not. */
 } logl_ld_t;
+
+/**
+ * @typename b80u80_t
+ *
+ * @description
+ * An 80-bit long double (x86_64) and its fields, for powl() of
+ * libpok/libm/ld80/powl.c (CORE-MATH): the significand m, with its leading
+ * bit, and e, the sign and the 15 bits of the exponent.
+ */
+typedef union {
+	long double	f;	/**< The long double. */
+	struct {
+		uint64_t	m;	/* the significand */
+		uint16_t	e;	/* the sign and the exponent */
+	};
+	/**< Its significand m and its sign and exponent e. */
+} b80u80_t;
+
+/**
+ * @typename b64u64_t
+ *
+ * @description
+ * A double and its fields, for powl() of libpok/libm/ld80/powl.c
+ * (CORE-MATH): the 52 bits of the fraction m, the 11 bits of the exponent e
+ * and the sign s, or the 64 bits u.
+ */
+typedef union {
+	double	f;	/**< The double. */
+	struct __attribute__((packed)) {
+		uint64_t	m:52;	/* the fraction */
+		uint32_t	e:11;	/* the exponent */
+		uint32_t	s:1;	/* the sign */
+	};
+	/**< Its fraction m, exponent e and sign s. */
+	uint64_t	u;	/**< Its 64 bits. */
+} b64u64_t;
+
+/**
+ * @typename u128
+ *
+ * @description
+ * An unsigned 128-bit integer (GCC's unsigned __int128), for the arithmetic
+ * of qint64_t in powl() of libpok/libm/ld80/powl.c (CORE-MATH).
+ */
+typedef unsigned __int128 u128;
+
+/**
+ * @typename uint128_t
+ *
+ * @description
+ * An unsigned 128-bit integer and its two 64-bit halves, for powl() of
+ * libpok/libm/ld80/powl.c (CORE-MATH).
+ */
+typedef union {
+	u128	r;	/**< The integer. */
+	struct {
+		uint64_t	l;	/* the lower 64 bits */
+		uint64_t	h;	/* the upper 64 bits */
+	};
+	/**< Its lower half l and its upper half h. */
+} uint128_t;
+
+/**
+ * @typename qint64_t
+ *
+ * @description
+ * A number in a floating-point format of 256 bits, for the accurate path of
+ * powl() of libpok/libm/ld80/powl.c (CORE-MATH): (-1)^sgn * m * 2^ex, with
+ * the significand m = hh/2^63 + hl/2^127 + lh/2^191 + ll/2^255 in [1, 2)
+ * (hh has its upper bit set) for a nonzero number; rh and rl are the same
+ * 256 bits as two 128-bit halves (little-endian).
+ */
+typedef union {
+	struct {
+		u128	rl;	/* the lower 128 bits of the significand */
+		u128	rh;	/* the upper 128 bits */
+		int64_t	_ex;	/* the exponent */
+		uint64_t	_sgn;	/* the sign */
+	};
+	/**< The significand as two 128-bit halves rl and rh. */
+	struct {
+		uint64_t	ll;	/* the lower low part */
+		uint64_t	lh;	/* the upper low part */
+		uint64_t	hl;	/* the lower high part */
+		uint64_t	hh;	/* the upper high part */
+		int64_t	ex;	/* the exponent */
+		uint64_t	sgn;	/* the sign, 0 or 1 */
+	};
+	/**< The significand as four 64-bit words, the exponent and the sign. */
+} qint64_t;
+
+/**
+ * @typename f64_u
+ *
+ * @description
+ * A double and its 64 bits, for powl() of libpok/libm/ld80/powl.c
+ * (CORE-MATH).
+ */
+typedef union {
+	double		f;	/**< The double. */
+	uint64_t	u;	/**< Its 64 bits. */
+} f64_u;
+
+/**
+ * @typename lut_t
+ *
+ * @description
+ * An entry of the tables of the logarithm of powl() of
+ * libpok/libm/ld80/powl.c (CORE-MATH): r, an approximation of the inverse of
+ * the argument with few bits, and z + mlogrh + mlogrl, minus the base 2
+ * logarithm of r as a double-double (z its integer part).
+ */
+typedef struct {
+	double		r;	/**< The approximation of 1/x. */
+	double		mlogrh;	/**< The upper part of -log2(r) - z. */
+	double		mlogrl;	/**< The rest of -log2(r) - z. */
+	long int	z;	/**< The integer part of -log2(r). */
+} lut_t;
+
+/**
+ * @typename corr_t
+ *
+ * @description
+ * A correction of the tables of the exponential of powl() of
+ * libpok/libm/ld80/powl.c (CORE-MATH), in the fixed-point format of the
+ * accurate path: h its upper 64 bits, l (or lh and ll) the lower 128.
+ */
+typedef struct {
+	int64_t	h;	/**< The upper 64 bits. */
+	union {
+		unsigned __int128	l;	/* the lower 128 bits */
+		struct {
+			uint64_t	ll;	/* the lowest 64 bits */
+			uint64_t	lh;	/* the next 64 bits */
+		};
+	};
+	/**< The lower 128 bits l, or lh and ll. */
+} corr_t;
 
 /**
  * @macroname EXP2F_TBLBITS

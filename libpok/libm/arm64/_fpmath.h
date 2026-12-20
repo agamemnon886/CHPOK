@@ -51,7 +51,8 @@
  * __k_expl() (the type of tbl of FreeBSD's ld128/k_expl.h), documented with
  * its x86_64 definition. The type ldbl_logl_tbl_t of the table T of logl()
  * and LDBL_LOGL_L2I (the type of T and L2I of FreeBSD's ld128/s_logl.c),
- * documented with their x86_64 definitions.
+ * documented with their x86_64 definitions. The type ieee_quad_shape_type of
+ * FreeBSD's math_private.h, with its view parts32 only, for powl().
  */
 
 /*
@@ -258,6 +259,27 @@ typedef struct {
  * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
  */
 #define	LDBL_LOGL_L2I	(49 - LOGL_LOG2_INTERVALS)
+
+/**
+ * @typename ieee_quad_shape_type
+ *
+ * @description
+ * A binary128 long double (arm64) and its four 32-bit words, the least
+ * significant first, for powl() (libpok/libm/ld128/powl.c): the word mswhi
+ * holds the sign, the 15 bits of the exponent and the upper 16 bits of the
+ * fraction. Only on arm64; the long double of x86_64 has other fields
+ * (ieee_l2bits_t).
+ */
+typedef union {
+	long double	value;	/**< arm64: the long double. */
+	struct {
+		uint32_t	lswlo;	/* the lowest 32 bits of the fraction */
+		uint32_t	lswhi;	/* the next 32 bits */
+		uint32_t	mswlo;	/* the next 32 bits */
+		uint32_t	mswhi;	/* sign, exponent, upper 16 bits */
+	} parts32;
+	/**< arm64: its 32-bit words, the least significant first. */
+} ieee_quad_shape_type;
 
 
 #include <arch/fenv.h>

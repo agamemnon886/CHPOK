@@ -57,7 +57,7 @@
  * fmaxl(), fminl(), fmodl(), hypotl(), remainderl(), remquol() and sqrtl(),
  * and cosl(), sinl(), tanl(), acosl(), asinl(), atanl(), atan2l(), coshl(),
  * sinhl(), tanhl(), expl(), exp2l(), expm1l(), logl(), log10l(),
- * log1pl() and log2l().
+ * log1pl(), log2l() and powl().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -911,6 +911,7 @@ float    nexttowardf(float x, long double y);
 long double nexttowardl(long double x, long double y);
 double   pow(double x, double y);
 float    powf(float x, float y);
+long double powl(long double x, long double y);
 double   remainder(double x, double y);
 float    remainderf(float x, float y);
 long double remainderl(long double x, long double y);
