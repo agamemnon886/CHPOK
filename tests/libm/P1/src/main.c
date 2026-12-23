@@ -119,6 +119,11 @@
  * the poles, the overflows and the sign that lgammal() stores in signgam;
  * long_id() names the files of erfl() and erfcl() (erfl.c) and of tgammal(),
  * one for each format.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the main process also runs the
+ * checks of <tgmath.h> (tgmath_test.c), which the file of their own keeps
+ * apart from these checks: the header replaces the names of the functions
+ * with its macros.
  */
 
 /*
@@ -139,7 +144,8 @@
  * ldexp(), logb(), modf(), scalbn(), ceil(), floor(), rint(), round(),
  * trunc(), fmod(), remainder(), copysign(), nextafter(), nearbyint(),
  * lrint(), llrint(), lround(), llround()): their results, what they store
- * and their exceptions. The
+ * and their exceptions. The checks of the type-generic macros of <tgmath.h>
+ * are in tgmath_test.c. The
  * other references are written with GCC's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
  * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
@@ -167,6 +173,7 @@
 #include <arinc653/time.h>
 
 #include "refs.h"
+#include "tgmath_test.h"
 
 /* The length of the name of a check. */
 #define NAME_SIZE 96
@@ -7748,6 +7755,7 @@ void main(void)
     test_long9();
     test_long10();
     test_long11();
+    fails += tgmath_test();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);

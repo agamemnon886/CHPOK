@@ -137,6 +137,11 @@
 # minimum, positive difference and multiply-add functions
 # (SRQ_LIBM_MAXMIN_*) left ROLLOUT. So have exp2(), tgamma() and their
 # float versions: SRQ_LIBM_EXP_002 and SRQ_LIBM_ERF_004 left ROLLOUT.
+#
+# Modified by Kirill Brazhnikov, 2026-12-24: every function of the
+# mathematical library has its requirements, so libpok/libm left ROLLOUT,
+# as has the area of <tgmath.h> (SRQ_LIBM_TGMATH_*), whose SRQs its macros
+# meet.
 
 import argparse
 import collections
@@ -173,9 +178,7 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
 # without HLRs are listed, but don't fail the strict check; every other
 # error counts. An area leaves the list with the commit that writes its
 # requirements.
-ROLLOUT = ("libpok/libm/",
-           "SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_",
-           "SRQ_LIBM_TGMATH_")
+ROLLOUT = ("SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,

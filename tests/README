@@ -245,7 +245,14 @@ libm    One partition. P1 checks libpok's mathematical library: the
         argument of lgammal(), in ulp of the largest of 1, the result and
         lgammal() of the opposite argument, and of tgammal()), at their
         special values, poles and overflows, and lgammal() for the sign
-        that it stores in signgam.
+        that it stores in signgam. tgmath_test.c checks that each macro of
+        <tgmath.h> calls the version of its function that the sizes of its
+        arguments choose, at an argument of each type (float, double, long
+        double, int32_t and int64_t) and at arguments of different types,
+        each against the value of that version, which differs from those
+        of the other versions where the arguments can tell them apart, and
+        that the value of a macro whose function returns a floating type is
+        a long double (2^-60 added to it is not rounded off).
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after

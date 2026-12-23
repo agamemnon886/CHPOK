@@ -55,7 +55,8 @@
     <literal>long double</literal>, the Bessel functions, the
     floating-point environment of <literal>&lt;fenv.h&gt;</literal> and
     the type-generic macros of <literal>&lt;tgmath.h&gt;</literal> for
-    real types. The Bessel functions, <literal>signgam</literal> and the
+    real types, which choose their function by the sizes of their
+    arguments. The Bessel functions, <literal>signgam</literal> and the
     constants <literal>M_*</literal> belong to the XSI option of the
     standard, which the profile takes for them.
     Complex arithmetic (<literal>&lt;complex.h&gt;</literal>)
