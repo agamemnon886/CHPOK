@@ -60,6 +60,8 @@
  * log1pl(), log2l() and powl().
  * Modified by Kirill Brazhnikov, 2026-12-20: acoshl(), asinhl() and atanhl()
  * are declared (the library defines them).
+ * Modified by Kirill Brazhnikov, 2026-12-23: erfl(), erfcl(), lgammal() and
+ * tgammal() are declared (the library defines them).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -826,8 +828,10 @@ float    coshf(float x);
 long double coshl(long double x);
 double   erf(double x);
 float    erff(float x);
+long double erfl(long double x);
 double   erfc(double x);
 float    erfcf(float x);
+long double erfcl(long double x);
 double   exp(double x);
 float    expf(float x);
 long double expl(long double x);
@@ -872,6 +876,7 @@ float    ldexpf(float value, int exp0);
 long double ldexpl(long double x, int n);
 double   lgamma(double x);
 float    lgammaf(float x);
+long double lgammal(long double x);
 long long llrint(double x);
 long long llrintf(float x);
 long long llrintl(long double x);
@@ -952,6 +957,7 @@ float    tanhf(float x);
 long double tanhl(long double x);
 double   tgamma(double x);
 float    tgammaf(float x);
+long double tgammal(long double x);
 double   trunc(double x);
 float    truncf(float x);
 long double truncl(long double x);

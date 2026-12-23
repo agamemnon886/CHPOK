@@ -239,7 +239,13 @@ libm    One partition. P1 checks libpok's mathematical library: the
         take each path of each function (the argument itself, log1pl(),
         logl(), the logarithm plus ln 2), and at their special values: the
         poles of atanhl() and the invalid arguments of acoshl() and
-        atanhl(), with their exceptions.
+        atanhl(), with their exceptions. erfl(), erfcl(), lgammal() and
+        tgammal() are checked the same way, each case against the bound
+        of its HLR (3 ulp for erfcl() and lgammal(), 4 ulp at a negative
+        argument of lgammal(), in ulp of the largest of 1, the result and
+        lgammal() of the opposite argument, and of tgammal()), at their
+        special values, poles and overflows, and lgammal() for the sign
+        that it stores in signgam.
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
         comment says when the references change. The checks named after

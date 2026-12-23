@@ -60,6 +60,10 @@
  * after a +; the space at the end of a line is removed; the alias of the
  * binary128 name (__weak_reference), which libpok doesn't have, is left out;
  * the file and the functions have Doxygen headers, with their requirements.
+ * Modified by Kirill Brazhnikov, 2026-12-23: k_logl() is __k_logl(), an
+ * external function declared in math_private.h (it was static inline), for
+ * tgammal() of libpok/libm/ld128/tgammal.c, which needs the logarithm in extra
+ * precision; the IDs of its requirements are renamed with it.
  */
 
 /**
@@ -537,13 +541,14 @@ invln10_lo_plus_hi = invln10_lo + invln10_hi,
 invln2_lo_plus_hi = invln2_lo + invln2_hi;
 
 /**
- * @funcname k_logl
+ * @funcname __k_logl
  *
  * @description
  * Computes the natural logarithm of x as the sum hi + lo, the kernel of logl(),
- * log10l() and log2l(), for the long double of arm64 (binary128, whose leading
- * bit is implicit). x = 2^k * X with X in [1, 2) (a subnormal x scaled up
- * first); with the centre 1 + i/128 nearest to X, of the table U, and G its
+ * log10l() and log2l() and the logarithm in extra precision of tgammal()
+ * (libpok/libm/ld128/tgammal.c), for the long double of arm64 (binary128, whose
+ * leading bit is implicit). x = 2^k * X with X in [1, 2) (a subnormal x scaled
+ * up first); with the centre 1 + i/128 nearest to X, of the table U, and G its
  * inverse rounded to 8 or 9 bits, of the table T, d = X*G - 1 is exact (as (X -
  * H)*G + E), and log(x) = k*ln2 + log(1/G) + log(1 + d), log(1 + d) being d + a
  * polynomial of degree 14; k*ln2 + log(1/G), whose upper parts are exact, and d
@@ -601,66 +606,70 @@ invln2_lo_plus_hi = invln2_lo + invln2_hi;
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBM_LOGL_ARM64_K_LOGL_01}: If @p x is positive and finite,
- *   @p k_logl() shall store at @p rp two long doubles hi and lo whose sum is
+ * - @hlrid{HLRQ_LIBM_LOGL_ARM64___K_LOGL_01}: If @p x is positive and finite,
+ *   @p{__k_logl()} shall store at @p rp two long doubles hi and lo whose sum is
  *   the natural logarithm of @p x, within 1 ulp of the exact value when the
  *   rounding direction is to nearest, and set lo_set to 1.
  *   @traced_from{SRQ_LIBM_EXP_007, SRQ_LIBM_EXP_008, SRQ_LIBM_EXP_010,
  *     SRQ_LIBM_GEN_007}
- *   @traces_to{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01, LLRQ_LIBM_LOGL_ARM64_K_LOGL_04,
- *     LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * - @hlrid{HLRQ_LIBM_LOGL_ARM64_K_LOGL_02}: If @p x is +0 or -0, @p k_logl()
- *   shall store -infinity in hi at @p rp, set lo_set to 0 and raise
- *   @p{FE_DIVBYZERO}.
+ *   @traces_to{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01,
+ *     LLRQ_LIBM_LOGL_ARM64___K_LOGL_04, LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * - @hlrid{HLRQ_LIBM_LOGL_ARM64___K_LOGL_02}: If @p x is +0 or -0,
+ *   @p{__k_logl()} shall store -infinity in hi at @p rp, set lo_set to 0 and
+ *   raise @p{FE_DIVBYZERO}.
  *   @traced_from{SRQ_LIBM_EXP_007, SRQ_LIBM_EXP_008, SRQ_LIBM_EXP_010}
- *   @traces_to{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01, LLRQ_LIBM_LOGL_ARM64_K_LOGL_02}
- * - @hlrid{HLRQ_LIBM_LOGL_ARM64_K_LOGL_03}: If @p x is negative, -infinity
- *   included, @p k_logl() shall store a NaN in hi at @p rp, set lo_set to 0 and
- *   raise @p{FE_INVALID}.
+ *   @traces_to{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01,
+ *     LLRQ_LIBM_LOGL_ARM64___K_LOGL_02}
+ * - @hlrid{HLRQ_LIBM_LOGL_ARM64___K_LOGL_03}: If @p x is negative, -infinity
+ *   included, @p{__k_logl()} shall store a NaN in hi at @p rp, set lo_set to 0
+ *   and raise @p{FE_INVALID}.
  *   @traced_from{SRQ_LIBM_EXP_007, SRQ_LIBM_EXP_008, SRQ_LIBM_EXP_010}
- *   @traces_to{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01, LLRQ_LIBM_LOGL_ARM64_K_LOGL_03}
- * - @hlrid{HLRQ_LIBM_LOGL_ARM64_K_LOGL_04}: If @p x is +infinity, @p k_logl()
- *   shall store +infinity in hi at @p rp and set lo_set to 0.
+ *   @traces_to{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01,
+ *     LLRQ_LIBM_LOGL_ARM64___K_LOGL_03}
+ * - @hlrid{HLRQ_LIBM_LOGL_ARM64___K_LOGL_04}: If @p x is +infinity,
+ *   @p{__k_logl()} shall store +infinity in hi at @p rp and set lo_set to 0.
  *   @traced_from{SRQ_LIBM_EXP_007, SRQ_LIBM_EXP_008, SRQ_LIBM_EXP_010}
- *   @traces_to{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01, LLRQ_LIBM_LOGL_ARM64_K_LOGL_05}
- * - @hlrid{HLRQ_LIBM_LOGL_ARM64_K_LOGL_05}: If @p x is a NaN, @p k_logl() shall
- *   store a NaN in hi at @p rp and set lo_set to 0.
+ *   @traces_to{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01,
+ *     LLRQ_LIBM_LOGL_ARM64___K_LOGL_05}
+ * - @hlrid{HLRQ_LIBM_LOGL_ARM64___K_LOGL_05}: If @p x is a NaN, @p{__k_logl()}
+ *   shall store a NaN in hi at @p rp and set lo_set to 0.
  *   @traced_from{SRQ_LIBM_EXP_007, SRQ_LIBM_EXP_008, SRQ_LIBM_EXP_010}
- *   @traces_to{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01, LLRQ_LIBM_LOGL_ARM64_K_LOGL_03,
- *     LLRQ_LIBM_LOGL_ARM64_K_LOGL_05}
+ *   @traces_to{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01,
+ *     LLRQ_LIBM_LOGL_ARM64___K_LOGL_03, LLRQ_LIBM_LOGL_ARM64___K_LOGL_05}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01}: @p k_logl() shall set the words of
- *   @p x with @p{EXTRACT_LDBL128_WORDS()} called with @p hx, @p lx, @p llx and
- *   @p x, and @p k to -16383.
- *   @traced_from{HLRQ_LIBM_LOGL_ARM64_K_LOGL_01,
- *     HLRQ_LIBM_LOGL_ARM64_K_LOGL_02, HLRQ_LIBM_LOGL_ARM64_K_LOGL_03,
- *     HLRQ_LIBM_LOGL_ARM64_K_LOGL_04, HLRQ_LIBM_LOGL_ARM64_K_LOGL_05}
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_K_LOGL_02}: If @p hx is 0 or at least
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01}: @p{__k_logl()} shall set the
+ *   words of @p x with @p{EXTRACT_LDBL128_WORDS()} called with @p hx, @p lx,
+ *   @p llx and @p x, and @p k to -16383.
+ *   @traced_from{HLRQ_LIBM_LOGL_ARM64___K_LOGL_01,
+ *     HLRQ_LIBM_LOGL_ARM64___K_LOGL_02, HLRQ_LIBM_LOGL_ARM64___K_LOGL_03,
+ *     HLRQ_LIBM_LOGL_ARM64___K_LOGL_04, HLRQ_LIBM_LOGL_ARM64___K_LOGL_05}
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64___K_LOGL_02}: If @p hx is 0 or at least
  *   @p{0x8000} and @p{((hx & 0x7fff) | lx | llx)} is 0 (@p x is +0 or -0),
- *   @p k_logl() shall set @p{rp->hi} to @p{-1 / zero} and @p{rp->lo_set} to 0.
- *   @traced_from{HLRQ_LIBM_LOGL_ARM64_K_LOGL_02}
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_K_LOGL_03}: If @p hx is at least @p{0x8000} and
- *   @p{((hx & 0x7fff) | lx | llx)} is not 0 (@p x is negative or a NaN with its
- *   sign bit set), @p k_logl() shall set @p{rp->hi} to @p{(x - x) / zero} and
- *   @p{rp->lo_set} to 0.
- *   @traced_from{HLRQ_LIBM_LOGL_ARM64_K_LOGL_03,
- *     HLRQ_LIBM_LOGL_ARM64_K_LOGL_05}
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_K_LOGL_04}: If @p hx is 0 and @p{((hx &
- *   0x7fff) | lx | llx)} is not 0 (@p x is subnormal), @p k_logl() shall set
+ *   @p{__k_logl()} shall set @p{rp->hi} to @p{-1 / zero} and @p{rp->lo_set}
+ *   to 0.
+ *   @traced_from{HLRQ_LIBM_LOGL_ARM64___K_LOGL_02}
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64___K_LOGL_03}: If @p hx is at least @p{0x8000}
+ *   and @p{((hx & 0x7fff) | lx | llx)} is not 0 (@p x is negative or a NaN with
+ *   its sign bit set), @p{__k_logl()} shall set @p{rp->hi} to @p{(x - x) /
+ *   zero} and @p{rp->lo_set} to 0.
+ *   @traced_from{HLRQ_LIBM_LOGL_ARM64___K_LOGL_03,
+ *     HLRQ_LIBM_LOGL_ARM64___K_LOGL_05}
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64___K_LOGL_04}: If @p hx is 0 and @p{((hx &
+ *   0x7fff) | lx | llx)} is not 0 (@p x is subnormal), @p{__k_logl()} shall set
  *   @p x to @p{x * 0x1.0p113}, its words again with @p{EXTRACT_LDBL128_WORDS()}
  *   called with @p hx, @p lx, @p llx and @p x, and @p k to @p{-16383 - 113}.
- *   @traced_from{HLRQ_LIBM_LOGL_ARM64_K_LOGL_01}
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_K_LOGL_05}: If @p hx is at least @p{0x7fff} and
- *   less than @p{0x8000} (@p x is +infinity or a NaN), @p k_logl() shall set
- *   @p{rp->hi} to @p{x + x} and @p{rp->lo_set} to 0.
- *   @traced_from{HLRQ_LIBM_LOGL_ARM64_K_LOGL_04,
- *     HLRQ_LIBM_LOGL_ARM64_K_LOGL_05}
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}: If @p hx is 0 and @p lx or @p llx
+ *   @traced_from{HLRQ_LIBM_LOGL_ARM64___K_LOGL_01}
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64___K_LOGL_05}: If @p hx is at least @p{0x7fff}
+ *   and less than @p{0x8000} (@p x is +infinity or a NaN), @p{__k_logl()} shall
+ *   set @p{rp->hi} to @p{x + x} and @p{rp->lo_set} to 0.
+ *   @traced_from{HLRQ_LIBM_LOGL_ARM64___K_LOGL_04,
+ *     HLRQ_LIBM_LOGL_ARM64___K_LOGL_05}
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}: If @p hx is 0 and @p lx or @p llx
  *   is not 0 (@p x is subnormal), or @p hx is greater than 0 and less than
- *   @p{0x7fff}, @p k_logl() shall then set @p k to @p{k + hx} and set @p dk to
- *   @p k, set the bits of the sign and the exponent of @p x to @p{0x3fff} with
- *   @p{SET_LDBL_EXPSIGN()} (@p x in [1, 2)), set @p i to @p{(lx + (1LL <<
+ *   @p{0x7fff}, @p{__k_logl()} shall then set @p k to @p{k + hx} and set @p dk
+ *   to @p k, set the bits of the sign and the exponent of @p x to @p{0x3fff}
+ *   with @p{SET_LDBL_EXPSIGN()} (@p x in [1, 2)), set @p i to @p{(lx + (1LL <<
  *   (LDBL_LOGL_L2I - 2))) >> (LDBL_LOGL_L2I - 1)}, set @p d to @p{(x -
  *   U[i].H) * T[i].G + U[i].E}, set @p dd to @p{(double)d}, set @p val_lo to
  *   @p{d * d * d * (P3 + d * (P4 + d * (P5 + d * (P6 + d * (P7 + d * (P8 + dd *
@@ -671,66 +680,68 @@ invln2_lo_plus_hi = invln2_lo + invln2_hi;
  *   @p w, set @p val_lo to @p{val_lo + val_hi}, set @p val_hi to @p tmp, set
  *   @p{rp->hi} to @p{val_hi}, set @p{rp->lo} to @p{val_lo} and set
  *   @p{rp->lo_set} to @p{1}.
- *   @traced_from{HLRQ_LIBM_LOGL_ARM64_K_LOGL_01}
+ *   @traced_from{HLRQ_LIBM_LOGL_ARM64___K_LOGL_01}
  *
  * @design
  * 1. Use the macro @p EXTRACT_LDBL128_WORDS() with the arguments @p hx, @p lx,
- *    @p llx and @p x. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01}
- * 2. Set @p k to @p -16383. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_01}
+ *    @p llx and @p x. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01}
+ * 2. Set @p k to @p -16383. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_01}
  * 3. If @p hx is equal to @p 0 or @p hx is greater than or equal to @p{0x8000}:
- *    @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_02},
- *    @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_03},
- *    @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_04}
+ *    @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_02},
+ *    @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_03},
+ *    @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_04}
  *    1. If @p{((hx & 0x7fff) | lx | llx)} is equal to @p 0:
- *       @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_02}
+ *       @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_02}
  *       1. Set @p{rp->hi} to @p{-1 / zero}.
  *       2. Set @p{rp->lo_set} to @p 0.
  *       3. Return.
- *    2. If @p hx is not equal to @p 0: @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_03}
+ *    2. If @p hx is not equal to @p 0:
+ *       @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_03}
  *       1. Set @p{rp->hi} to @p{(x - x) / zero}.
  *       2. Set @p{rp->lo_set} to @p 0.
  *       3. Return.
- *    3. Set @p x to @p{x * 0x1.0p113}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_04}
+ *    3. Set @p x to @p{x * 0x1.0p113}.
+ *       @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_04}
  *    4. Use the macro @p EXTRACT_LDBL128_WORDS() with the arguments @p hx,
- *       @p lx, @p llx and @p x. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_04}
- *    5. Set @p k to @p{-16383 - 113}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_04}
+ *       @p lx, @p llx and @p x. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_04}
+ *    5. Set @p k to @p{-16383 - 113}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_04}
  * 4. Otherwise, if @p hx is greater than or equal to @p{0x7fff}:
- *    @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_05}
+ *    @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_05}
  *    1. Set @p{rp->hi} to @p{x + x}.
  *    2. Set @p{rp->lo_set} to @p 0.
  *    3. Return.
- * 5. Set @p k to @p{k + hx}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 6. Set @p dk to @p k. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ * 5. Set @p k to @p{k + hx}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 6. Set @p dk to @p k. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  * 7. Use the macro @p SET_LDBL_EXPSIGN() with the arguments @p x and
- *    @p{0x3fff}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ *    @p{0x3fff}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  * 8. Set @p i to @p{(lx + (1LL << (LDBL_LOGL_L2I - 2))) >> (LDBL_LOGL_L2I -
- *    1)}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ *    1)}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  * 9. Set @p d to @p{(x - U[i].H) * T[i].G + U[i].E}.
- *    @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 10. Set @p dd to @p{(double)d}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ *    @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 10. Set @p dd to @p{(double)d}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  * 11. Set @p val_lo to @p{d * d * d * (P3 + d * (P4 + d * (P5 + d * (P6 + d *
  *     (P7 + d * (P8 + dd * (P9 + dd * (P10 + dd * (P11 + dd * (P12 + dd *
  *     (P13 + dd * P14))))))))))) + (T[i].F_lo + dk * T[LOGL_TSIZE - 1].F_lo) +
- *     d * d * P2}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 12. Set @p val_hi to @p d. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ *     d * d * P2}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 12. Set @p val_hi to @p d. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  * 13. Set @p tmp to @p{T[i].F_hi + dk * T[LOGL_TSIZE - 1].F_hi}.
- *     @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 14. Set @p w to @p{tmp + val_hi}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ *     @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 14. Set @p w to @p{tmp + val_hi}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  * 15. Set @p val_hi to @p{(tmp - w) + val_hi}.
- *     @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 16. Set @p tmp to @p w. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ *     @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 16. Set @p tmp to @p w. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  * 17. Set @p val_lo to @p{val_lo + val_hi}.
- *     @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 18. Set @p val_hi to @p tmp. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 19. Set @p{rp->hi} to @p{val_hi}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 20. Set @p{rp->lo} to @p{val_lo}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
- * 21. Set @p{rp->lo_set} to @p{1}. @llrref{LLRQ_LIBM_LOGL_ARM64_K_LOGL_06}
+ *     @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 18. Set @p val_hi to @p tmp. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 19. Set @p{rp->hi} to @p{val_hi}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 20. Set @p{rp->lo} to @p{val_lo}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
+ * 21. Set @p{rp->lo_set} to @p{1}. @llrref{LLRQ_LIBM_LOGL_ARM64___K_LOGL_06}
  *
  * @calls
  * None.
  */
-static inline void
-k_logl(long double x, logl_ld_t *rp)
+void
+__k_logl(long double x, logl_ld_t *rp)
 {
 	long double d, val_hi, val_lo;
 	double dd, dk;
@@ -838,12 +849,12 @@ k_logl(long double x, logl_ld_t *rp)
  *
  * @description
  * Computes the natural logarithm of 1 + x (C standard), for the long double of
- * arm64 (binary128, whose leading bit is implicit), as k_logl() does for 1 + x,
- * with 1 + x as the exact sum f_hi + f_lo of two long doubles: the reduced
- * argument d is d_hi from f_hi (scaled into [1, 2)) plus d_lo, the scaled f_lo
- * times G; x itself when it is tiny. -1 gives -infinity (dividing by zero), the
- * numbers less than -1 and the NaNs with their sign bit set a NaN, +infinity
- * and the other NaNs x + x.
+ * arm64 (binary128, whose leading bit is implicit), as @p{__k_logl()} does for
+ * 1 + x, with 1 + x as the exact sum f_hi + f_lo of two long doubles: the
+ * reduced argument d is d_hi from f_hi (scaled into [1, 2)) plus d_lo, the
+ * scaled f_lo times G; x itself when it is tiny. -1 gives -infinity (dividing
+ * by zero), the numbers less than -1 and the NaNs with their sign bit set a
+ * NaN, +infinity and the other NaNs x + x.
  *
  * @params
  * @table
@@ -1173,7 +1184,7 @@ log1pl(long double x)
  * @description
  * Computes the natural logarithm of x (C standard), for the long double of
  * arm64 (binary128, whose leading bit is implicit): the sum hi + lo of
- * k_logl(), or hi alone for the special values.
+ * @p{__k_logl()}, or hi alone for the special values.
  *
  * @params
  * @table
@@ -1187,7 +1198,7 @@ log1pl(long double x)
  *
  * @locals
  * @table
- * @row{r, logl_ld_t, The result of @p k_logl()}
+ * @row{r, logl_ld_t, The result of @p{__k_logl()}}
  * @endtable
  *
  * @hlr
@@ -1218,8 +1229,8 @@ log1pl(long double x)
  *   @traces_to{LLRQ_LIBM_LOGL_ARM64_LOGL_01, LLRQ_LIBM_LOGL_ARM64_LOGL_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_LOGL_01}: @p logl() shall call @p k_logl() once
- *   with @p x and @p{&r}.
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64_LOGL_01}: @p logl() shall call @p{__k_logl()}
+ *   once with @p x and @p{&r}.
  *   @traced_from{HLRQ_LIBM_LOGL_ARM64_LOGL_01, HLRQ_LIBM_LOGL_ARM64_LOGL_02,
  *     HLRQ_LIBM_LOGL_ARM64_LOGL_03, HLRQ_LIBM_LOGL_ARM64_LOGL_04,
  *     HLRQ_LIBM_LOGL_ARM64_LOGL_05, HLRQ_LIBM_LOGL_ARM64_LOGL_06}
@@ -1232,21 +1243,21 @@ log1pl(long double x)
  *   @traced_from{HLRQ_LIBM_LOGL_ARM64_LOGL_01, HLRQ_LIBM_LOGL_ARM64_LOGL_02}
  *
  * @design
- * 1. Call @p k_logl() with the arguments @p x and @p{&r}.
+ * 1. Call @p{__k_logl()} with the arguments @p x and @p{&r}.
  *    @llrref{LLRQ_LIBM_LOGL_ARM64_LOGL_01}
  * 2. If @p{r.lo_set} is equal to @p 0: @llrref{LLRQ_LIBM_LOGL_ARM64_LOGL_02}
  *    1. Return @p{r.hi}.
  * 3. Return @p{r.hi + r.lo}. @llrref{LLRQ_LIBM_LOGL_ARM64_LOGL_03}
  *
  * @calls
- * - k_logl()
+ * - `__k_logl()`
  */
 long double
 logl(long double x)
 {
 	logl_ld_t r;
 
-	k_logl(x, &r);
+	__k_logl(x, &r);
 	if (!r.lo_set)
 		return (r.hi);
 	return (r.hi + r.lo);
@@ -1259,10 +1270,10 @@ logl(long double x)
  * @description
  * Computes the base 10 logarithm of x (C standard), for the long double of
  * arm64 (binary128, whose leading bit is implicit): the natural logarithm hi +
- * lo of k_logl(), renormalised exactly (the _2sumF() of FreeBSD) and split into
- * its upper bits (a float) and the rest, times 1/ln(10) as the sum of an upper
- * part whose products with the upper bits are exact and the rest; hi alone for
- * the special values.
+ * lo of @p{__k_logl()}, renormalised exactly (the _2sumF() of FreeBSD) and
+ * split into its upper bits (a float) and the rest, times 1/ln(10) as the sum
+ * of an upper part whose products with the upper bits are exact and the rest;
+ * hi alone for the special values.
  *
  * @params
  * @table
@@ -1282,7 +1293,7 @@ logl(long double x)
  *
  * @locals
  * @table
- * @row{r, logl_ld_t, The result of @p k_logl()}
+ * @row{r, logl_ld_t, The result of @p{__k_logl()}}
  * @row{hi, long double, The natural logarithm rounded to a float}
  * @row{lo, long double, The rest of the natural logarithm}
  * @row{w, long double, The exact sum's upper part (the _2sumF() of FreeBSD)}
@@ -1316,8 +1327,8 @@ logl(long double x)
  *   @traces_to{LLRQ_LIBM_LOGL_ARM64_LOG10L_01, LLRQ_LIBM_LOGL_ARM64_LOG10L_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_LOG10L_01}: @p log10l() shall call @p k_logl()
- *   once with @p x and @p{&r}.
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64_LOG10L_01}: @p log10l() shall call
+ *   @p{__k_logl()} once with @p x and @p{&r}.
  *   @traced_from{HLRQ_LIBM_LOGL_ARM64_LOG10L_01,
  *     HLRQ_LIBM_LOGL_ARM64_LOG10L_02, HLRQ_LIBM_LOGL_ARM64_LOG10L_03,
  *     HLRQ_LIBM_LOGL_ARM64_LOG10L_04, HLRQ_LIBM_LOGL_ARM64_LOG10L_05,
@@ -1338,7 +1349,7 @@ logl(long double x)
  *     HLRQ_LIBM_LOGL_ARM64_LOG10L_02}
  *
  * @design
- * 1. Call @p k_logl() with the arguments @p x and @p{&r}.
+ * 1. Call @p{__k_logl()} with the arguments @p x and @p{&r}.
  *    @llrref{LLRQ_LIBM_LOGL_ARM64_LOG10L_01}
  * 2. If @p{r.lo_set} is equal to @p 0: @llrref{LLRQ_LIBM_LOGL_ARM64_LOG10L_02}
  *    1. Return @p{r.hi}.
@@ -1355,7 +1366,7 @@ logl(long double x)
  *    @llrref{LLRQ_LIBM_LOGL_ARM64_LOG10L_03}
  *
  * @calls
- * - k_logl()
+ * - `__k_logl()`
  */
 long double
 log10l(long double x)
@@ -1363,7 +1374,7 @@ log10l(long double x)
 	logl_ld_t r;
 	long double hi, lo, w;
 
-	k_logl(x, &r);
+	__k_logl(x, &r);
 	if (!r.lo_set)
 		return (r.hi);
 	w = r.hi + r.lo;
@@ -1381,10 +1392,10 @@ log10l(long double x)
  * @description
  * Computes the base 2 logarithm of x (C standard), for the long double of arm64
  * (binary128, whose leading bit is implicit): the natural logarithm hi + lo of
- * k_logl(), renormalised exactly (the _2sumF() of FreeBSD) and split into its
- * upper bits (a float) and the rest, times 1/ln(2) as the sum of an upper part
- * whose products with the upper bits are exact and the rest; hi alone for the
- * special values.
+ * @p{__k_logl()}, renormalised exactly (the _2sumF() of FreeBSD) and split into
+ * its upper bits (a float) and the rest, times 1/ln(2) as the sum of an upper
+ * part whose products with the upper bits are exact and the rest; hi alone for
+ * the special values.
  *
  * @params
  * @table
@@ -1403,7 +1414,7 @@ log10l(long double x)
  *
  * @locals
  * @table
- * @row{r, logl_ld_t, The result of @p k_logl()}
+ * @row{r, logl_ld_t, The result of @p{__k_logl()}}
  * @row{hi, long double, The natural logarithm rounded to a float}
  * @row{lo, long double, The rest of the natural logarithm}
  * @row{w, long double, The exact sum's upper part (the _2sumF() of FreeBSD)}
@@ -1437,7 +1448,7 @@ log10l(long double x)
  *   @traces_to{LLRQ_LIBM_LOGL_ARM64_LOG2L_01, LLRQ_LIBM_LOGL_ARM64_LOG2L_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_LOGL_ARM64_LOG2L_01}: @p log2l() shall call @p k_logl()
+ * - @llrid{LLRQ_LIBM_LOGL_ARM64_LOG2L_01}: @p log2l() shall call @p{__k_logl()}
  *   once with @p x and @p{&r}.
  *   @traced_from{HLRQ_LIBM_LOGL_ARM64_LOG2L_01, HLRQ_LIBM_LOGL_ARM64_LOG2L_02,
  *     HLRQ_LIBM_LOGL_ARM64_LOG2L_03, HLRQ_LIBM_LOGL_ARM64_LOG2L_04,
@@ -1455,7 +1466,7 @@ log10l(long double x)
  *   @traced_from{HLRQ_LIBM_LOGL_ARM64_LOG2L_01, HLRQ_LIBM_LOGL_ARM64_LOG2L_02}
  *
  * @design
- * 1. Call @p k_logl() with the arguments @p x and @p{&r}.
+ * 1. Call @p{__k_logl()} with the arguments @p x and @p{&r}.
  *    @llrref{LLRQ_LIBM_LOGL_ARM64_LOG2L_01}
  * 2. If @p{r.lo_set} is equal to @p 0: @llrref{LLRQ_LIBM_LOGL_ARM64_LOG2L_02}
  *    1. Return @p{r.hi}.
@@ -1472,7 +1483,7 @@ log10l(long double x)
  *    @llrref{LLRQ_LIBM_LOGL_ARM64_LOG2L_03}
  *
  * @calls
- * - k_logl()
+ * - `__k_logl()`
  */
 long double
 log2l(long double x)
@@ -1480,7 +1491,7 @@ log2l(long double x)
 	logl_ld_t r;
 	long double hi, lo, w;
 
-	k_logl(x, &r);
+	__k_logl(x, &r);
 	if (!r.lo_set)
 		return (r.hi);
 	w = r.hi + r.lo;

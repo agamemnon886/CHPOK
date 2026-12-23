@@ -78,6 +78,17 @@
  * log1pl(). The types of CORE-MATH's binary80 powl() (b80u80_t, b64u64_t,
  * u128, uint128_t, qint64_t, f64_u, lut_t and corr_t of its powl.c, qint.h
  * and powl_tables.h), for powl() of libpok/libm/ld80/powl.c.
+ * Modified by Kirill Brazhnikov, 2026-12-23: GET_LDBL_MANL(), the lower bits of
+ * the significand of a long double, for sin_pil() of
+ * libpok/libm/ld80/lgammal_r.c and ld128/lgammal_r.c, and the declaration of
+ * __ieee754_lgammal_r(), defined for each long double format there, for
+ * lgammal(). INSERT_LDBL80_WORDS(), from FreeBSD's math_private.h, and the
+ * declarations of __kernel_sinpil() and __kernel_cospil() of
+ * libpok/libm/ld80/k_sinpil.c and k_cospil.c, for tgammal() of
+ * libpok/libm/ld80/tgammal.c. lenof() (that of Arm's tgamma128.c), and the
+ * declaration of __k_logl() of libpok/libm/ld128/logl.c (k_logl(), which was
+ * static there), for tgammal() of libpok/libm/ld128/tgammal.c; logl_ld_t names
+ * that function.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -453,6 +464,28 @@ do {								\
 } while (0)
 
 /**
+ * @macroname INSERT_LDBL80_WORDS
+ *
+ * @description
+ * Sets the 80-bit long double d (x86_64) from the bits of its sign and
+ * exponent ix0 and its significand, with the leading bit, ix1, through the
+ * union ieee_l2bits_t.
+ *
+ * @params_macro
+ * @row{d, @d{The long double that receives the value.}}
+ * @row{ix0, @d{The bits of the sign and the exponent.}}
+ * @row{ix1, @d{The 64-bit significand.}}
+ * @endtable
+ */
+#define	INSERT_LDBL80_WORDS(d,ix0,ix1)				\
+do {								\
+  ieee_l2bits_t iw_u;						\
+  iw_u.xbits.expsign = (ix0);					\
+  iw_u.xbits.man = (ix1);					\
+  (d) = iw_u.e;							\
+} while (0)
+
+/**
  * @macroname EXTRACT_LDBL128_WORDS
  *
  * @description
@@ -563,6 +596,38 @@ do {								\
 	h = uv.bits.manh;					\
 	l = uv.bits.manl;					\
 } while (0)
+
+/**
+ * @macroname GET_LDBL_MANL
+ *
+ * @description
+ * Gets the field manl of a long double (ieee_l2bits_t), the lower bits of its
+ * significand: 32 on x86_64, 64 on arm64.
+ *
+ * @params_macro
+ * @row{l, @d{Receives the field manl.}}
+ * @row{v, @d{The long double.}}
+ * @endtable
+ */
+#define	GET_LDBL_MANL(l, v) do {				\
+	ieee_l2bits_t uv;					\
+								\
+	uv.e = v;						\
+	l = uv.bits.manl;					\
+} while (0)
+
+/**
+ * @macroname lenof
+ *
+ * @description
+ * The number of elements of the array x, for the polynomials of tgammal()
+ * (libpok/libm/ld128/tgammal.c).
+ *
+ * @params_macro
+ * @row{x, @d{The array.}}
+ * @endtable
+ */
+#define lenof(x) (sizeof(x)/sizeof(*(x)))
 
 /**
  * @macroname SET_LDBL_EXPSIGN
@@ -768,8 +833,9 @@ typedef struct {
  * @typename logl_ld_t
  *
  * @description
- * The result of k_logl(), the kernel of logl(), log10l() and log2l(): the
- * natural logarithm as the sum hi + lo, or hi alone (a special value) when
+ * The result of k_logl() (__k_logl() on arm64), the kernel of logl(), log10l()
+ * and log2l(), and of the logarithm in extra precision of tgammal() on arm64:
+ * the natural logarithm as the sum hi + lo, or hi alone (a special value) when
  * lo_set is 0 (FreeBSD's struct ld of s_logl.c).
  */
 typedef struct {
@@ -1075,6 +1141,26 @@ extern long double _ItL_T_odd __P((long double));
 extern void __k_expl __P((long double, long double *, long double *, int *));
 extern void __k_hexpl __P((long double, long double *, long double *));
 extern long double __hexpl __P((long double));
+
+/*
+ * The logarithm of the magnitude of the long double gamma function, one for
+ * each format (libpok/libm/ld80/lgammal_r.c, ld128), for lgammal().
+ */
+extern long double __ieee754_lgammal_r __P((long double,int *));
+
+/*
+ * The sine and the cosine of pi times x for a magnitude of x less than 1/4,
+ * for the long double of x86_64 (libpok/libm/ld80/k_sinpil.c, k_cospil.c),
+ * for tgammal().
+ */
+extern long double __kernel_sinpil __P((long double));
+extern long double __kernel_cospil __P((long double));
+
+/*
+ * The natural logarithm in extra precision of the long double of arm64
+ * (libpok/libm/ld128/logl.c), for tgammal() of libpok/libm/ld128/tgammal.c.
+ */
+extern void __k_logl __P((long double,logl_ld_t *));
 /** @endprototypes */
 
 #ifndef _USE_WRITE

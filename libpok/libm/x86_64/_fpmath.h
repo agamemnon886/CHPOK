@@ -57,6 +57,10 @@
  * hyperbolic functions (EXP_LARGE and EXP_TINY of FreeBSD's s_asinhl.c,
  * e_acoshl.c and e_atanhl.c) added to the bias, LDBL_INVHYP_LARGE and
  * LDBL_INVHYP_TINY.
+ * Modified by Kirill Brazhnikov, 2026-12-23: the thresholds of erfl() and
+ * erfcl() below which they return x + efx*x and 1 - x, LDBL_ERF_TINY and
+ * LDBL_ERFC_TINY (the constants of FreeBSD's ld80/s_erfl.c and ld128/s_erfl.c,
+ * those of erfcl() and of erfl() on arm64 corrected).
  */
 
 /*
@@ -336,6 +340,26 @@ typedef uint32_t ldbl_manh_t;
  * rounded: those of 2 raised to the power -34 on x86_64, -58 on arm64.
  */
 #define	LDBL_INVHYP_TINY	(LDBL_EXP_BIAS - 34)
+
+/**
+ * @macroname LDBL_ERF_TINY
+ *
+ * @description
+ * The magnitude below which erfl() returns x + efx*x, the first term of its
+ * series, the next one being less than a quarter of an ulp of the result: 2
+ * raised to the power -34 on x86_64, -58 on arm64.
+ */
+#define	LDBL_ERF_TINY	0x1p-34L
+
+/**
+ * @macroname LDBL_ERFC_TINY
+ *
+ * @description
+ * The magnitude below which erfcl() returns 1 - x, the rest of its series,
+ * about 2x/sqrt(pi), being less than a quarter of an ulp of 1: 2 raised to the
+ * power -67 on x86_64, -116 on arm64.
+ */
+#define	LDBL_ERFC_TINY	0x1p-67L
 
 /**
  * @typename ldbl_expl_tbl_t

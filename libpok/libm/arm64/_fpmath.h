@@ -58,6 +58,10 @@
  * hyperbolic functions (EXP_LARGE and EXP_TINY of FreeBSD's s_asinhl.c,
  * e_acoshl.c and e_atanhl.c) added to the bias, LDBL_INVHYP_LARGE and
  * LDBL_INVHYP_TINY.
+ * Modified by Kirill Brazhnikov, 2026-12-23: the thresholds of erfl() and
+ * erfcl() below which they return x + efx*x and 1 - x, LDBL_ERF_TINY and
+ * LDBL_ERFC_TINY (the constants of FreeBSD's ld80/s_erfl.c and ld128/s_erfl.c,
+ * those of erfcl() and of erfl() on arm64 corrected).
  */
 
 /*
@@ -246,6 +250,20 @@ typedef uint64_t ldbl_manh_t;
  * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
  */
 #define	LDBL_INVHYP_TINY	(LDBL_EXP_BIAS - 58)
+
+/*
+ * The magnitude below which erfl() returns x + efx*x.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_ERF_TINY	0x1p-58L
+
+/*
+ * The magnitude below which erfcl() returns 1 - x.
+ *
+ * Documented with its x86_64 definition (libpok/libm/x86_64/_fpmath.h).
+ */
+#define	LDBL_ERFC_TINY	0x1p-116L
 
 /*
  * An entry of the table of __k_expl().

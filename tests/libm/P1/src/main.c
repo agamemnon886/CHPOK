@@ -111,6 +111,14 @@
  * (test_long10()) the same way, at arguments that take each path of each
  * function in the format, with their special values: the poles of atanhl() and
  * the invalid arguments of acoshl() and atanhl().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-23: erfl(), erfcl(), lgammal() and
+ * tgammal() (test_long11()) the same way, each case with its HLR and the bound
+ * of that HLR (lgammal() at a negative argument in ulp of the largest of 1, the
+ * result and lgammal() of the opposite argument), with their special values,
+ * the poles, the overflows and the sign that lgammal() stores in signgam;
+ * long_id() names the files of erfl() and erfcl() (erfl.c) and of tgammal(),
+ * one for each format.
  */
 
 /*
@@ -3295,12 +3303,14 @@ static void long_id(const char *name, char *id, size_t size)
                                          "logbl", "sqrtl", "cbrtl",
                                          "sinhl", "coshl", "tanhl",
                                          "expl", "exp2l", "logl",
-                                         "powl" };
+                                         "powl", "tgammal" };
     /* The functions in the file of another (expl.c, logl.c), and its name. */
     static const char *const other[][2] = { { "expm1l", "EXPL" },
                                             { "log10l", "LOGL" },
                                             { "log2l", "LOGL" },
-                                            { "log1pl", "LOGL" } };
+                                            { "log1pl", "LOGL" },
+                                            { "erfl", "ERFL" },
+                                            { "erfcl", "ERFL" } };
     const char *file = NULL;
     char upper[NAME_SIZE];
     size_t k;
@@ -6725,6 +6735,909 @@ static void test_long10(void)
     }
 }
 
+/*
+ * An accuracy case of erfl(), erfcl(), lgammal() or tgammal(): the
+ * function, the HLR that the case checks and its bound in ulp, the argument,
+ * the exact result as the sum of hi, the exact result rounded to a long
+ * double, and lo, the rest rounded, and the number whose ulp is the unit of
+ * the error (0: the result; for lgammal() at a negative argument, the
+ * largest of 1, the result and lgammal() of the opposite argument).
+ */
+typedef struct {
+    const char *name;
+    int32_t hlr;
+    double bound;
+    long double x;
+    long double hi;
+    long double lo;
+    long double scale;
+} long11_case_t;
+
+/*
+ * A special case of erfl(), erfcl(), lgammal() or tgammal(): the function,
+ * its HLR, the argument, the result, the exceptions checked and those of
+ * them raised after the call, and the sign that lgammal() stores in signgam
+ * (0 for the other functions).
+ */
+typedef struct {
+    const char *name;
+    int32_t hlr;
+    long double x;
+    long double result;
+    int32_t checked;
+    int32_t raised;
+    int32_t sign;
+} long11_special_t;
+
+/* An argument of lgammal(), the sign that it stores in signgam and its HLR. */
+typedef struct {
+    long double x;
+    int32_t sign;
+    int32_t hlr;
+} long11_sign_t;
+
+/* Calls erfl(), erfcl(), lgammal() or tgammal(), as name says, with x. */
+static long double call_long11(const char *name, long double x)
+{
+    long double result;
+
+    if (strcmp(name, "erfl") == 0) {
+        result = erfl(x);
+    } else if (strcmp(name, "erfcl") == 0) {
+        result = erfcl(x);
+    } else if (strcmp(name, "lgammal") == 0) {
+        result = lgammal(x);
+    } else {
+        result = tgammal(x);
+    }
+    return result;
+}
+
+/*
+ * The long double functions of S4.5e (erfl(), erfcl(), lgammal(),
+ * tgammal()): the HLR of each case within its bound, at arguments that take
+ * each path of the function in the long double format, and the special
+ * values of the other HLRs, with their exceptions, and the sign that
+ * lgammal() stores in signgam (HLRs 07 and 08).
+ */
+static void test_long11(void)
+{
+    static const long11_case_t cases[] = {
+#if defined(__x86_64__)
+        /* 0x1p-16380, (8x + efx8 x)/8 */
+        { "erfl", 1, MAX_ULP,
+          0x8000000000000000p-16443L,
+          0x906eba8214db688dp-16443L,
+          0xe3a914fed7fd8688p-16508L,
+          0.0L },
+        /* 0x1p-40, x + efx x on x86_64 */
+        { "erfl", 1, MAX_ULP,
+          0x8000000000000000p-103L,
+          0x906eba8214db688dp-103L,
+          0xe3a8b4b5065178a1p-168L,
+          0.0L },
+        /* -0x1p-60, x + efx x */
+        { "erfl", 1, MAX_ULP,
+          -0x8000000000000000p-123L,
+          -0x906eba8214db688dp-123L,
+          -0xe3a914fed7fd8628p-188L,
+          0.0L },
+        /* 0.5, below 0.84375 */
+        { "erfl", 1, MAX_ULP,
+          0x8000000000000000p-64L,
+          0x853f7ae0c76e915fp-64L,
+          -0xfec1cb9cbb0ad67cp-129L,
+          0.0L },
+        /* 1, below 1.25 */
+        { "erfl", 1, MAX_ULP,
+          0x8000000000000000p-63L,
+          0xd7bb3d3a08445637p-64L,
+          -0xfeef0244f2d90c5ap-129L,
+          0.0L },
+        /* -1.1 */
+        { "erfl", 1, MAX_ULP,
+          -0x8ccccccccccccccdp-63L,
+          -0xe1551e939815fd97p-64L,
+          -0xb1880d0babb88df5p-129L,
+          0.0L },
+        /* 2, below 2.85715 */
+        { "erfl", 1, MAX_ULP,
+          0x8000000000000000p-62L,
+          0xfecd70a13caf1997p-64L,
+          0xa006412e68cfbbd0p-130L,
+          0.0L },
+        /* -2 */
+        { "erfl", 1, MAX_ULP,
+          -0x8000000000000000p-62L,
+          -0xfecd70a13caf1997p-64L,
+          -0xa006412e68cfbbd0p-130L,
+          0.0L },
+        /* 4 */
+        { "erfl", 1, MAX_ULP,
+          0x8000000000000000p-61L,
+          0xffffffbdc88bb10bp-64L,
+          0xa1958576d00c64e0p-130L,
+          0.0L },
+        /* 8, 1 - tiny on x86_64 */
+        { "erfl", 1, MAX_ULP,
+          0x8000000000000000p-60L,
+          0x8000000000000000p-63L,
+          -0xe3a7e2090befdbb6p-160L,
+          0.0L },
+        /* -10, tiny - 1 */
+        { "erfl", 1, MAX_ULP,
+          -0xa000000000000000p-60L,
+          -0x8000000000000000p-63L,
+          0xbec53f9545167ceap-212L,
+          0.0L },
+        /* 0x1p-70, 1 - x on x86_64 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p-133L,
+          0x8000000000000000p-63L,
+          -0x906eba8214db688dp-133L,
+          0.0L },
+        /* -0x1p-120, 1 - x */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x8000000000000000p-183L,
+          0x8000000000000000p-63L,
+          0x906eba8214db688dp-183L,
+          0.0L },
+        /* 0.1, below 1/4 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0xcccccccccccccccdp-67L,
+          0xe335a15db04ccc61p-64L,
+          0x970c685e287ea0b2p-129L,
+          0.0L },
+        /* 0.5, from 1/4 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p-64L,
+          0xf5810a3e7122dd43p-65L,
+          -0x9f1a31a27a94c208p-136L,
+          0.0L },
+        /* -0.5 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x8000000000000000p-64L,
+          0xc29fbd7063b748afp-63L,
+          0x809f1a31a27a94c2p-128L,
+          0.0L },
+        /* 1, below 1.25 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p-63L,
+          0xa1130b17deeea726p-66L,
+          -0x887edd869379d322p-136L,
+          0.0L },
+        /* -1 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x8000000000000000p-63L,
+          0xebdd9e9d04222b1bp-63L,
+          0x80887edd869379d3p-128L,
+          0.0L },
+        /* 2, below 2.85715 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p-62L,
+          0x9947af61a873346cp-71L,
+          -0xc825cd19f77a05f7p-143L,
+          0.0L },
+        /* -2 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x8000000000000000p-62L,
+          0xff66b8509e578cccp-63L,
+          -0xd7fe6fb465cc110cp-128L,
+          0.0L },
+        /* 5 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0xa000000000000000p-61L,
+          0xd860d3acfbb9c49bp-103L,
+          -0xad10ab8f42adff30p-171L,
+          0.0L },
+        /* -5 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0xa000000000000000p-61L,
+          0xffffffffff279f2cp-63L,
+          0xa6088c76ca15a215p-128L,
+          0.0L },
+        /* 8, from 7 on x86_64 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p-60L,
+          0xe3a7e2090befdbb6p-160L,
+          -0xffe0ba4edc5ee246p-226L,
+          0.0L },
+        /* 10, from 9 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0xa000000000000000p-60L,
+          0xbec53f9545167ceap-212L,
+          -0x8c773ea389b32142p-277L,
+          0.0L },
+        /* -10, 2 - tiny */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0xa000000000000000p-60L,
+          0x8000000000000000p-62L,
+          -0xbec53f9545167ceap-212L,
+          0.0L },
+        /* 50 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0xc800000000000000p-58L,
+          0xddb4c7bd058dd25cp-3677L,
+          -0xac4172b2981a8caep-3744L,
+          0.0L },
+        /* 0x1p-70, -log(x) */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p-133L,
+          0xc214ca370d7aed14p-58L,
+          -0xd9c17ec1cf30e9e6p-125L,
+          0.0L },
+        /* 0.1 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0xcccccccccccccccdp-67L,
+          0x902c71af9ef76f90p-62L,
+          -0x80a3987422a003a8p-129L,
+          0.0L },
+        /* 0.5 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p-64L,
+          0x928682473d0de85fp-64L,
+          -0xa06a93957bc0b668p-129L,
+          0.0L },
+        /* 0.8 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0xcccccccccccccccdp-64L,
+          0x9bb588471200818dp-66L,
+          0xd78bf6bd0a14682dp-132L,
+          0.0L },
+        /* 1.1 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x8ccccccccccccccdp-63L,
+          -0xcc470b82ec4f21bdp-68L,
+          -0x96d61e052b28e783p-134L,
+          0.0L },
+        /* 1.5, around tc */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0xc000000000000000p-63L,
+          -0xf75cad84a60c8a69p-67L,
+          0xbce053a7c595c39ep-133L,
+          0.0L },
+        /* 1.9 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0xf333333333333333p-63L,
+          -0x9fadf9e25dbaaf26p-68L,
+          -0xcf87f85795a9d1dbp-133L,
+          0.0L },
+        /* 2.5, below 8 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0xa000000000000000p-62L,
+          0x91c1f404d33f3cfcp-65L,
+          -0xff8c8e97022b2f72p-130L,
+          0.0L },
+        /* 7.9 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0xfccccccccccccccdp-61L,
+          0x8530316824e9024fp-60L,
+          -0xb28d6ce03d6cbd11p-129L,
+          0.0L },
+        /* 100, from 8 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0xc800000000000000p-57L,
+          0xb3912da43ca3102dp-55L,
+          0xf759b9e04467f4d8p-124L,
+          0.0L },
+        /* 0x1p80, x (log(x) - 1) */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p17L,
+          0xd9ce9df5c6435817p22L,
+          -0x8747957897a4445ep-43L,
+          0.0L },
+        /* 0x1p120 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x8000000000000000p57L,
+          0xa45af67854b28211p63L,
+          0xd45785e83b3c6f2fp-5L,
+          0.0L },
+        /* -0x1p-70, -log|x| */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x8000000000000000p-133L,
+          0xc214ca370d7aed14p-58L,
+          -0xd92dba59ebb3391fp-125L,
+          0xc214ca370d7aed14p-58L },
+        /* -0.5, the reflection formula */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x8000000000000000p-64L,
+          0xa1fc4d1f876eb105p-63L,
+          0xf35cd39a8c2536f7p-129L,
+          0xa1fc4d1f876eb105p-63L },
+        /* -1.5 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0xc000000000000000p-63L,
+          0xdc2c0a8c107c3240p-64L,
+          -0xc10edfdf766bd516p-129L,
+          0x8000000000000000p-63L },
+        /* -2.5 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0xa000000000000000p-62L,
+          -0xe65fcfaf6878ac47p-68L,
+          -0xc36c2db7d384ba03p-133L,
+          0x8000000000000000p-63L },
+        /* -10.3 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0xa4cccccccccccccdp-60L,
+          -0xe751fbb5c51aaa40p-60L,
+          0x806418099d433d43p-125L,
+          0xe751fbb5c51aaa40p-60L },
+        /* -100.7 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0xc966666666666666p-57L,
+          -0xb6ce5e6594dee732p-55L,
+          0xf1b74cd04847b337p-120L,
+          0xb6ce5e6594dee732p-55L },
+        /* 0x1p-120, 1/x */
+        { "tgammal", 1, MAX_ULP,
+          0x8000000000000000p-183L,
+          0x8000000000000000p57L,
+          -0x93c467e37db0c7a5p-64L,
+          0.0L },
+        /* 0x1p-70 */
+        { "tgammal", 1, MAX_ULP,
+          0x8000000000000000p-133L,
+          0x8000000000000000p7L,
+          -0x93c467e37db0c7a5p-64L,
+          0.0L },
+        /* 0.01, below 1/32 on arm64 */
+        { "tgammal", 1, MAX_ULP,
+          0xa3d70a3d70a3d70ap-70L,
+          0xc6dd7bcbf6f9e910p-57L,
+          0xd6ab5d2604b5e14cp-123L,
+          0.0L },
+        /* 0.5 */
+        { "tgammal", 1, MAX_ULP,
+          0x8000000000000000p-64L,
+          0xe2dfc48da77b553dp-63L,
+          -0xf13eb7ca891b1f00p-130L,
+          0.0L },
+        /* 1.5 */
+        { "tgammal", 1, MAX_ULP,
+          0xc000000000000000p-63L,
+          0xe2dfc48da77b553dp-64L,
+          -0xf13eb7ca891b1f00p-131L,
+          0.0L },
+        /* 3.5, the product on arm64 */
+        { "tgammal", 1, MAX_ULP,
+          0xe000000000000000p-62L,
+          0xd4b1c844cd039fe9p-62L,
+          0x9dd533b21f7692f0p-129L,
+          0.0L },
+        /* 7.9 */
+        { "tgammal", 1, MAX_ULP,
+          0xfccccccccccccccdp-61L,
+          0x80d5ad0618d7fc14p-51L,
+          0xdb83bb3a34ced0bfp-116L,
+          0.0L },
+        /* 9.5, from 8 on arm64 */
+        { "tgammal", 1, MAX_ULP,
+          0x9800000000000000p-60L,
+          0xe8fe3b22a3ac4e8fp-47L,
+          0xad5fc308be4bad1ap-112L,
+          0.0L },
+        /* 100.5 */
+        { "tgammal", 1, MAX_ULP,
+          0xc900000000000000p-57L,
+          0xadcc1ba6dc605a15p458L,
+          0xd366ee06b2c8b5afp393L,
+          0.0L },
+        /* 1700.5 */
+        { "tgammal", 1, MAX_ULP,
+          0xd490000000000000p-53L,
+          0xfd9d6cd772bf604ep15728L,
+          -0xb49f89a0c567e681p15662L,
+          0.0L },
+        /* -0x1p-120 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x8000000000000000p-183L,
+          -0x8000000000000000p57L,
+          -0x93c467e37db0c7a5p-64L,
+          0.0L },
+        /* -0.01 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0xa3d70a3d70a3d70ap-70L,
+          -0xc92ca5362ad8195fp-57L,
+          0xca30b5a7d66e59eap-122L,
+          0.0L },
+        /* -0.5, the reflection formula */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x8000000000000000p-64L,
+          -0xe2dfc48da77b553dp-62L,
+          0xf13eb7ca891b1f00p-129L,
+          0.0L },
+        /* -1.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0xc000000000000000p-63L,
+          0x973fd85e6fa78e29p-62L,
+          -0xd2dfc94c6c2f2fd5p-127L,
+          0.0L },
+        /* -3.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0xe000000000000000p-62L,
+          0x8a49005657749f3bp-65L,
+          0xd508e08f31da0fd8p-133L,
+          0.0L },
+        /* -9.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x9800000000000000p-60L,
+          0xba08cb7d65f3679ep-82L,
+          -0xab691667abe49803p-149L,
+          0.0L },
+        /* -100.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0xc900000000000000p-57L,
+          -0xbc997da89b148efcp-590L,
+          -0xe5e183c9e7c7aa84p-656L,
+          0.0L },
+        /* -1700.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0xd490000000000000p-53L,
+          -0xf46d2f2d9b38d129p-15865L,
+          0xdfe2158b75fb8524p-15930L,
+          0.0L },
+#else
+        /* 0x1p-16380, (8x + efx8 x)/8 */
+        { "erfl", 1, MAX_ULP,
+          0x10000000000000000000000000000p-16492L,
+          0x120dd750429b6d11ae3a914fed7fep-16492L,
+          -0x1e5df5fb2f8a29e0c574632f53e7ap-16606L,
+          0.0L },
+        /* 0x1p-40, x + efx x on x86_64 */
+        { "erfl", 1, MAX_ULP,
+          0x10000000000000000000000000000p-152L,
+          0x120dd750429b6d11ae3a8b4b50651p-152L,
+          0x1e28234292d270ed651252a5a12efp-266L,
+          0.0L },
+        /* -0x1p-60, x + efx x */
+        { "erfl", 1, MAX_ULP,
+          -0x10000000000000000000000000000p-172L,
+          -0x120dd750429b6d11ae3a914fed7fep-172L,
+          0x1e76086f9a8da3c787b2069bbe79ap-286L,
+          0.0L },
+        /* 0.5, below 0.84375 */
+        { "erfl", 1, MAX_ULP,
+          0x10000000000000000000000000000p-113L,
+          0x10a7ef5c18edd22bd013e346344f5p-113L,
+          0x14c20856dec4ee57393c37d35784cp-228L,
+          0.0L },
+        /* 1, below 1.25 */
+        { "erfl", 1, MAX_ULP,
+          0x10000000000000000000000000000p-112L,
+          0x1af767a741088ac6d0110fdbb0d27p-113L,
+          -0x18b379cf05ae87dc2b14a9150be3fp-230L,
+          0.0L },
+        /* -1.1 */
+        { "erfl", 1, MAX_ULP,
+          -0x1199999999999999999999999999ap-112L,
+          -0x1c2aa3d27302bfb2e6c9ed4550945p-113L,
+          -0x18e44661980b0aaadbe532bd83747p-227L,
+          0.0L },
+        /* 2, below 2.85715 */
+        { "erfl", 1, MAX_ULP,
+          0x10000000000000000000000000000p-111L,
+          0x1fd9ae142795e332e500320973468p-113L,
+          -0x110bf411ea88bc8de27472b940649p-228L,
+          0.0L },
+        /* -2 */
+        { "erfl", 1, MAX_ULP,
+          -0x10000000000000000000000000000p-111L,
+          -0x1fd9ae142795e332e500320973468p-113L,
+          0x110bf411ea88bc8de27472b940649p-228L,
+          0.0L },
+        /* 4 */
+        { "erfl", 1, MAX_ULP,
+          0x10000000000000000000000000000p-110L,
+          0x1ffffff7b9117621650cac2bb6806p-113L,
+          0x1938175cad4733f25f037e60064aap-228L,
+          0.0L },
+        /* 8, 1 - tiny on x86_64 */
+        { "erfl", 1, MAX_ULP,
+          0x10000000000000000000000000000p-109L,
+          0x1fffffffffffffffffffffffe38b0p-113L,
+          0x1df6f410244a3ff82e93b717b8918p-228L,
+          0.0L },
+        /* -10, tiny - 1 */
+        { "erfl", 1, MAX_ULP,
+          -0x14000000000000000000000000000p-109L,
+          -0x10000000000000000000000000000p-112L,
+          0x17d8a7f2a8a2cf9d37388c15c764dp-261L,
+          0.0L },
+        /* 0x1p-70, 1 - x on x86_64 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-182L,
+          0x1fffffffffffffffff6f91457deb2p-113L,
+          0x125dca38add6025004f2efafe5859p-227L,
+          0.0L },
+        /* -0x1p-120, 1 - x */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x10000000000000000000000000000p-232L,
+          0x10000000000000000000000000000p-112L,
+          0x120dd750429b6d11ae3a914fed7fep-232L,
+          0.0L },
+        /* 0.1, below 1/4 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x1999999999999999999999999999ap-116L,
+          0x1c66b42bb609998c2a559170ef326p-113L,
+          -0x1f1b206e5fa0372c7a1537e255ee2p-231L,
+          0.0L },
+        /* 0.5, from 1/4 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-113L,
+          0x1eb02147ce245ba85fd8397397616p-114L,
+          -0x14c20856dec4ee57393c37d35784cp-228L,
+          0.0L },
+        /* -0.5 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x10000000000000000000000000000p-113L,
+          0x1853f7ae0c76e915e809f1a31a27bp-112L,
+          -0x1acf7dea484ec46a31b0f20b2a1edp-226L,
+          0.0L },
+        /* 1, below 1.25 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-112L,
+          0x14226162fbddd4e4bfbbc0913cb64p-115L,
+          0x18b379cf05ae87dc2b14a9150be3fp-230L,
+          0.0L },
+        /* -1 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x10000000000000000000000000000p-112L,
+          0x1d7bb3d3a0844563680887edd8693p-112L,
+          0x1e74c8630fa517823d4eb56eaf41cp-226L,
+          0.0L },
+        /* 2, below 2.85715 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-111L,
+          0x1328f5ec350e668d7fe6fb465cc11p-120L,
+          0x17e823d511791bc4e8e57280c921dp-237L,
+          0.0L },
+        /* -2 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x10000000000000000000000000000p-111L,
+          0x1fecd70a13caf19972801904b9a34p-112L,
+          -0x110bf411ea88bc8de27472b940649p-228L,
+          0.0L },
+        /* 5 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x14000000000000000000000000000p-110L,
+          0x1b0c1a759f7738935ea5dea8e17aap-152L,
+          0x100681fdf83d3af382db3818f4f2cp-266L,
+          0.0L },
+        /* -5 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x14000000000000000000000000000p-110L,
+          0x1fffffffffe4f3e58a6088c76ca16p-112L,
+          -0x177aa385ea900681fdf83d3af382ep-226L,
+          0.0L },
+        /* 8, from 7 on x86_64 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-109L,
+          0x1c74fc41217dfb76b800fa2d891d1p-209L,
+          -0x1c48c0f0888dce5bb010c9f78f373p-323L,
+          0.0L },
+        /* 10, from 9 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x14000000000000000000000000000p-109L,
+          0x17d8a7f2a8a2cf9d37388c15c764dp-261L,
+          -0x10a0cbcad722597436f739c604dbbp-376L,
+          0.0L },
+        /* -10, 2 - tiny */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          -0x14000000000000000000000000000p-109L,
+          0x10000000000000000000000000000p-111L,
+          -0x17d8a7f2a8a2cf9d37388c15c764dp-261L,
+          0.0L },
+        /* 50 */
+        { "erfcl", 1, ERFC_LGAMMA_ULP,
+          0x19000000000000000000000000000p-107L,
+          0x1bb698f7a0b1ba4b7d4efa35359f9p-3726L,
+          0x17352427e6dbba122e3fd717fe7bap-3840L,
+          0.0L },
+        /* 0x1p-70, -log(x) */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-182L,
+          0x18429946e1af5da27c98fa04f8c34p-107L,
+          -0x1d3ccb42d5ce9df467db4025aed11p-222L,
+          0.0L },
+        /* 0.1 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x1999999999999999999999999999ap-116L,
+          0x12058e35f3deedf2001323dbd1936p-111L,
+          0x120ac424e3ca7b47a37e9791f2141p-225L,
+          0.0L },
+        /* 0.5 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-113L,
+          0x1250d048e7a1bd0bd5f956c6a843fp-113L,
+          0x1266179b76fcecfc981b8ce00bb2cp-227L,
+          0.0L },
+        /* 0.8 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x1999999999999999999999999999ap-113L,
+          0x1376b108e2401031bf70a76d57fffp-115L,
+          -0x1722110b6e5c1df8ae1ff220c8ee6p-230L,
+          0.0L },
+        /* 1.1 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x1199999999999999999999999999ap-112L,
+          -0x1988e1705d89e4374dedba67b1bf0p-117L,
+          -0x1f739511b4810c2beb59c77d45d1fp-233L,
+          0.0L },
+        /* 1.5, around tc */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x18000000000000000000000000000p-112L,
+          -0x1eeb95b094c1914d1a18fd62c1d35p-116L,
+          -0x1e311bc552c989f85f6704cfff614p-232L,
+          0.0L },
+        /* 1.9 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x1e666666666666666666666666666p-112L,
+          -0x13f5bf3c4bb755e4840630a2a1bc5p-117L,
+          0x106a6cdea9cb28c9915cfba1e5fd7p-231L,
+          0.0L },
+        /* 2.5, below 8 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x14000000000000000000000000000p-111L,
+          0x12383e809a67e79f700737168fdd5p-114L,
+          -0x17b92936aaf2a6af5c67798450ceap-229L,
+          0.0L },
+        /* 7.9 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x1f99999999999999999999999999ap-110L,
+          0x10a6062d049d2049d8e536bad68cfp-109L,
+          -0x1c5b83d3042465082f6b0a39edad6p-223L,
+          0.0L },
+        /* 100, from 8 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x19000000000000000000000000000p-106L,
+          0x167225b487946205a0f759b9e0446p-104L,
+          0x1fd35ea960ea514fc9ce6aceec36bp-218L,
+          0.0L },
+        /* 0x1p80, x (log(x) - 1) */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p-32L,
+          0x1b39d3beb8c86b02d78b86a87685cp-27L,
+          -0x111762233bf5a735622c99e3a368cp-141L,
+          0.0L },
+        /* 0x1p120 */
+        { "lgammal", 1, ERFC_LGAMMA_ULP,
+          0x10000000000000000000000000000p8L,
+          0x148b5ecf0a96504221a8af0bd0768p14L,
+          -0x1c86850c085800f349a963eb64accp-100L,
+          0.0L },
+        /* -0x1p-70, -log|x| */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x10000000000000000000000000000p-182L,
+          0x18429946e1af5da27c9b491698513p-107L,
+          0x18dc295761f9522bc27e2aae8bd5ap-222L,
+          0x18429946e1af5da27c9b491698513p-107L },
+        /* -0.5, the reflection formula */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x10000000000000000000000000000p-113L,
+          0x143f89a3f0edd620a79ae69cd4613p-112L,
+          -0x192123f573b7ecdb8666d70cb44fcp-226L,
+          0x143f89a3f0edd620a79ae69cd4613p-112L },
+        /* -1.5 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x18000000000000000000000000000p-112L,
+          0x1b858151820f8647f3ef120208994p-113L,
+          0x1574f309316d074a0ea1f04257324p-228L,
+          0x10000000000000000000000000000p-112L },
+        /* -2.5 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x14000000000000000000000000000p-111L,
+          -0x1ccbf9f5ed0f1588ec36c2db7d385p-117L,
+          0x117f55801e94181cb617aa205f0a7p-231L,
+          0x10000000000000000000000000000p-112L },
+        /* -10.3 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x1499999999999999999999999999ap-109L,
+          -0x1cea3f76b8a35547da22dcbc41bf6p-109L,
+          0x1c054729051544920b48a8d1433fcp-224L,
+          0x1cea3f76b8a35547da22dcbc41bf6p-109L },
+        /* -100.7 */
+        { "lgammal", 9, LGAMMA_NEG_ULP,
+          -0x192cccccccccccccccccccccccccdp-106L,
+          -0x16d9cbccb29bdce6385d0cc1e2c9fp-104L,
+          -0x1a468e50e0275c712f55b9b0e7404p-220L,
+          0x16d9cbccb29bdce6385d0cc1e2c9fp-104L },
+        /* 0x1p-120, 1/x */
+        { "tgammal", 1, MAX_ULP,
+          0x10000000000000000000000000000p-232L,
+          0x10000000000000000000000000000p8L,
+          -0x12788cfc6fb618f49a37c7f0202a6p-113L,
+          0.0L },
+        /* 0x1p-70 */
+        { "tgammal", 1, MAX_ULP,
+          0x10000000000000000000000000000p-182L,
+          0x1fffffffffffffffffb61dcc0e412p-43L,
+          0x1e70b6646d172e8c1fc7709570a3dp-157L,
+          0.0L },
+        /* 0.01, below 1/32 on arm64 */
+        { "tgammal", 1, MAX_ULP,
+          0x147ae147ae147ae147ae147ae147bp-119L,
+          0x18dbaf797edf3d21fd559694cc016p-106L,
+          -0x1abd3cbff22c16170aadf5ca1e3e9p-220L,
+          0.0L },
+        /* 0.5 */
+        { "tgammal", 1, MAX_ULP,
+          0x10000000000000000000000000000p-113L,
+          0x1c5bf891b4ef6aa79c3b0520d5db9p-112L,
+          0x1c1ff1c90aa37b1d9296e50805e9fp-227L,
+          0.0L },
+        /* 1.5 */
+        { "tgammal", 1, MAX_ULP,
+          0x18000000000000000000000000000p-112L,
+          0x1c5bf891b4ef6aa79c3b0520d5db9p-113L,
+          0x1c1ff1c90aa37b1d9296e50805e9fp-228L,
+          0.0L },
+        /* 3.5, the product on arm64 */
+        { "tgammal", 1, MAX_ULP,
+          0x1c000000000000000000000000000p-111L,
+          0x1a96390899a073fd227754cec87dep-111L,
+          -0x16d106a9c3035e4a234944a43d3a5p-225L,
+          0.0L },
+        /* 7.9 */
+        { "tgammal", 1, MAX_ULP,
+          0x1f99999999999999999999999999ap-110L,
+          0x101ab5a0c31aff825a20cc0b32352p-100L,
+          -0x1c14bf39091f990627ec44f5933bfp-219L,
+          0.0L },
+        /* 9.5, from 8 on arm64 */
+        { "tgammal", 1, MAX_ULP,
+          0x13000000000000000000000000000p-109L,
+          0x1d1fc764547589d1ead5fc308be4cp-96L,
+          -0x14b973cc855d0dfd2ea60d1979b72p-210L,
+          0.0L },
+        /* 100.5 */
+        { "tgammal", 1, MAX_ULP,
+          0x19200000000000000000000000000p-106L,
+          0x15b98374db8c0b42ad366ee06b2c9p409L,
+          -0x12944755507389e5485ecf5a5f20ep295L,
+          0.0L },
+        /* 1700.5 */
+        { "tgammal", 1, MAX_ULP,
+          0x1a920000000000000000000000000p-102L,
+          0x1fb3ad9aee57ec09ba5b03b2f9d4cp15679L,
+          0x197ef6412e25af089368ab8a69154p15562L,
+          0.0L },
+        /* -0x1p-120 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x10000000000000000000000000000p-232L,
+          -0x10000000000000000000000000000p8L,
+          -0x12788cfc6fb618f49a37c7f0202a6p-113L,
+          0.0L },
+        /* -0.01 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x147ae147ae147ae147ae147ae147bp-119L,
+          -0x192594a6c55b032bc9fd328c2dd43p-106L,
+          -0x1e53e52f40aafe744ff33eef34f6ap-220L,
+          0.0L },
+        /* -0.5, the reflection formula */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x10000000000000000000000000000p-113L,
+          -0x1c5bf891b4ef6aa79c3b0520d5db9p-111L,
+          -0x1c1ff1c90aa37b1d9296e50805e9fp-226L,
+          0.0L },
+        /* -1.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x18000000000000000000000000000p-112L,
+          0x12e7fb0bcdf4f1c512d2036b393d1p-111L,
+          -0x17eab424a39303419e4611faa6b96p-226L,
+          0.0L },
+        /* -3.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x1c000000000000000000000000000p-111L,
+          0x1149200acaee93e761aa11c11e63bp-114L,
+          0x107ec3977ab57adab054ff1863538p-228L,
+          0.0L },
+        /* -9.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x13000000000000000000000000000p-109L,
+          0x1741196facbe6cf3bd525ba661507p-131L,
+          -0x13005d93b9e17c9ee1e518f25803ap-246L,
+          0.0L },
+        /* -100.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x19200000000000000000000000000p-106L,
+          -0x17932fb5136291df872f0c1e4f3e4p-639L,
+          0x155f1073e1a26ecaebadd9b913607p-754L,
+          0.0L },
+        /* -1700.5 */
+        { "tgammal", 2, TGAMMA_NEG_ULP,
+          -0x1a920000000000000000000000000p-102L,
+          -0x1e8da5e5b3671a251201dea748a04p-15914L,
+          -0x1eb7168371a803f55f3c168d56a76p-16028L,
+          0.0L },
+#endif
+    };
+    static const long11_special_t specials[] = {
+        { "erfl", 2, 0.0L, 0.0L, LI, 0, 0 },
+        { "erfl", 2, -0.0L, -0.0L, LI, 0, 0 },
+        { "erfl", 3, INFINITY, 1.0L, LI, 0, 0 },
+        { "erfl", 3, -INFINITY, -1.0L, LI, 0, 0 },
+        { "erfl", 4, NAN, NAN, LC, 0, 0 },
+        { "erfcl", 2, 0.0L, 1.0L, LI, 0, 0 },
+        { "erfcl", 2, -0.0L, 1.0L, LI, 0, 0 },
+        { "erfcl", 3, INFINITY, 0.0L, LI, 0, 0 },
+        { "erfcl", 4, -INFINITY, 2.0L, LI, 0, 0 },
+        { "erfcl", 5, NAN, NAN, LC, 0, 0 },
+        { "erfcl", 1, 120.0L, 0.0L, LB, FE_UNDERFLOW, 0 },
+        { "lgammal", 2, 1.0L, 0.0L, LC, 0, 1 },
+        { "lgammal", 2, 2.0L, 0.0L, LC, 0, 1 },
+        { "lgammal", 3, 0.0L, INFINITY, LC, FE_DIVBYZERO, 1 },
+        { "lgammal", 3, -0.0L, INFINITY, LC, FE_DIVBYZERO, -1 },
+        { "lgammal", 3, -1.0L, INFINITY, LC, FE_DIVBYZERO, 1 },
+        { "lgammal", 3, -2.0L, INFINITY, LC, FE_DIVBYZERO, 1 },
+        { "lgammal", 3, -0x1p70L, INFINITY, LC, FE_DIVBYZERO, 1 },
+        { "lgammal", 4, INFINITY, INFINITY, LC, 0, 1 },
+        { "lgammal", 4, -INFINITY, INFINITY, LC, 0, 1 },
+        { "lgammal", 5, NAN, NAN, LC, 0, 1 },
+        { "lgammal", 6, LDBL_MAX, INFINITY, LC, FE_OVERFLOW, 1 },
+        { "tgammal", 3, 0.0L, INFINITY, LC, FE_DIVBYZERO, 0 },
+        { "tgammal", 3, -0.0L, -INFINITY, LC, FE_DIVBYZERO, 0 },
+        { "tgammal", 4, -1.0L, NAN, LC, FE_INVALID, 0 },
+        { "tgammal", 4, -2.0L, NAN, LC, FE_INVALID, 0 },
+        { "tgammal", 4, -INFINITY, NAN, LC, FE_INVALID, 0 },
+        { "tgammal", 5, INFINITY, INFINITY, LC, 0, 0 },
+        { "tgammal", 6, NAN, NAN, LC, 0, 0 },
+        { "tgammal", 7, 2000.0L, INFINITY, LC, FE_OVERFLOW, 0 },
+        { "tgammal", 7, -LDBL_TRUE_MIN, -INFINITY, LC, FE_OVERFLOW, 0 },
+    };
+    static const long11_sign_t signs[] = {
+        { 0.5L, 1, 7 }, { 100.0L, 1, 7 }, { -1.5L, 1, 7 }, { -3.5L, 1, 7 },
+        { -0x1p-70L, -1, 8 }, { -0.5L, -1, 8 }, { -2.5L, -1, 8 },
+        { -100.7L, -1, 8 },
+    };
+    char id[NAME_SIZE];
+    char what[NAME_SIZE];
+    size_t i;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        const long11_case_t *c = &cases[i];
+        long double got = call_long11(c->name, c->x);
+        long double unit = (c->scale != 0.0L) ? c->scale : c->hi;
+        long double err = fabsl((got - c->hi) - c->lo) /
+            ldexpl(1.0L, ilogbl(unit) - (LDBL_MANT_DIG - 1));
+
+        long_id(c->name, id, sizeof(id));
+        (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
+                        c->name, c->x, c->bound);
+        check_hlr(id, c->hlr, what,
+                  (err <= (long double) c->bound) ? TRUE : FALSE);
+    }
+    for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
+        const long11_special_t *c = &specials[i];
+        long double got;
+        int32_t raised;
+        pok_bool_t ok;
+
+        long_id(c->name, id, sizeof(id));
+        signgam = 0;
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        got = call_long11(c->name, c->x);
+        raised = fetestexcept(c->checked);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
+                        c->name, c->x, (unsigned int) i);
+        ok = (same_long(got, c->result) && (raised == c->raised)) ?
+            TRUE : FALSE;
+        if ((c->sign != 0) && (signgam != c->sign)) {
+            ok = FALSE;
+        }
+        check_hlr(id, c->hlr, what, ok);
+    }
+    for (i = 0U; i < (sizeof(signs) / sizeof(signs[0])); i++) {
+        const long11_sign_t *c = &signs[i];
+
+        signgam = 0;
+        (void) lgammal(c->x);
+        (void) snprintf(what, sizeof(what), "signgam of lgammal(%La)", c->x);
+        check_hlr("LGAMMAL_LGAMMAL", c->hlr, what,
+                  (signgam == c->sign) ? TRUE : FALSE);
+    }
+}
+
 /* Checks that the environment of a process starts as the default one. */
 static void check_default_start(const char *process)
 {
@@ -6834,6 +7747,7 @@ void main(void)
     test_long8();
     test_long9();
     test_long10();
+    test_long11();
     /* The main process leaves a changed environment behind. */
     (void) fesetround(FE_TOWARDZERO);
     (void) feraiseexcept(FE_DIVBYZERO);
