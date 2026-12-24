@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the prototype of longjmp() has no
+ * _Noreturn.
  */
 
 /*
@@ -215,7 +218,7 @@ setjmp:
  * None.
  */
 #ifdef __DOXYGEN__
-_Noreturn void longjmp(jmp_buf env, int val);
+void longjmp(jmp_buf env, int val);
 #else
     .text
     .balign __JB_INSN

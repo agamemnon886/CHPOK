@@ -78,7 +78,8 @@
  * turned off for its two checks; if and else instead of the conditional
  * operator; the check of DBL_MAX names the requirement of the double, HLR 05 of
  * __libc_format_float(); the entry points of processes and the error handler
- * are converted to SYSTEM_ADDRESS_TYPE with a cast.
+ * are converted to SYSTEM_ADDRESS_TYPE with a cast; jump_back() and jump_from()
+ * are defined without _Noreturn.
  */
 
 /*
@@ -3081,13 +3082,13 @@ static void test_locale(void)
 static jmp_buf jump_env;
 
 /* Calls longjmp() with jump_env and val. */
-static _Noreturn void jump_back(int val)
+static void jump_back(int val)
 {
     longjmp(jump_env, val);
 }
 
 /* Calls longjmp() through jump_back(), two calls below its caller. */
-static _Noreturn void jump_from(int val)
+static void jump_from(int val)
 {
     jump_back(val);
 }

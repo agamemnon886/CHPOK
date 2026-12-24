@@ -71,7 +71,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
- * conditional operator.
+ * conditional operator; the last clause of a switch ends with break, not with a
+ * call that doesn't return.
  */
 
 /**
@@ -266,6 +267,7 @@ static void set_hm_module_restart(pok_partition_t* part)
  *       3. Leave the switch.
  *    3. Otherwise (default): @llrref{LLRQ_ERROR_PERFORM_MODULE_ACTION_04}
  *       1. Call @p ja_inf_loop().
+ *       2. Leave the switch.
  *
  * @calls
  * - ja_preempt_disable()
@@ -313,6 +315,7 @@ static void perform_module_action(pok_error_module_action_t action)
          */
         // TODO: Force shutdown
         ja_inf_loop();
+        break;
     }
 }
 

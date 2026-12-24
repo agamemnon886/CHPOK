@@ -80,7 +80,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; if and else instead of the conditional operator; the entry
- * point of a process is converted to a function pointer with a cast.
+ * point of a process is converted to a function pointer with a cast; the last
+ * clause of a switch ends with break, not with a call that doesn't return.
  */
 
 /**
@@ -995,6 +996,7 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *                2. Leave the switch.
  *             3. Otherwise (default): @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
  *                1. Use the macro @p unreachable().
+ *                2. Leave the switch.
  *    3. Call @p delayed_event_queue_get_check_time() with the address of
  *       @p{part->partition_delayed_events}, and store the result in
  *       @p timer_new. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
@@ -1153,6 +1155,7 @@ static void sched_arinc(void)
                         break;
                     default:
                         unreachable();
+                        break;
                 }
             }
         }

@@ -48,6 +48,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: pok_fatal() is declared without
+ * _Noreturn, a promise that nothing would check.
  */
 
 #include <config.h>
@@ -62,8 +65,8 @@
 #include <libc.h>
 
 /** @prototypes */
-__attribute__((__noreturn__))
-_Noreturn void pok_fatal(const char* message);
+/* It never returns. */
+void pok_fatal(const char* message);
 
 int32_t  debug_strlen (const char* str);
 

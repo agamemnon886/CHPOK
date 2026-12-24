@@ -42,7 +42,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_STDLIB_H, so that an application may
- * use every other name.
+ * use every other name; abort() is declared without _Noreturn, a promise that
+ * nothing would check.
  */
 
 /*
@@ -130,7 +131,7 @@ typedef struct {
 #define RAND_MAX 32767
 
 /** @prototypes */
-_Noreturn void abort(void);
+void abort(void); /* never returns */
 int abs(int i);
 void *aligned_alloc(size_t alignment, size_t size);
 double atof(const char *str);

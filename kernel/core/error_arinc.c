@@ -90,7 +90,8 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; the last clause of a switch ends with break, not with a
+ * call that doesn't return.
  */
 
 /**
@@ -769,6 +770,7 @@ int32_t pok_error_thread_configure (uint32_t concurrency_control,
  *       4. Leave the switch.
  *    5. Otherwise (default): @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_07}
  *       1. Use the macro @p unreachable().
+ *       2. Leave the switch.
  *
  * @calls
  * - pok_cons_write()
@@ -821,6 +823,7 @@ static void take_fixed_action(pok_error_action_t action, pok_error_id_t error_id
             break;
         default:
             unreachable();
+            break;
     }
 }
 
@@ -1004,6 +1007,7 @@ static void take_partition_action(pok_system_state_t system_state,
  *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
  *       1. Call @p pok_fatal() with the argument
  *          @p{"Unexpected partition state while error"}.
+ *       2. Leave the switch.
  * 3. Call @p take_partition_action() with the arguments @p system_state and
  *    @p error_id. @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
  * 4. If @p{part->nthreads_unrecoverable} is not equal to @p{0U}:
@@ -1047,6 +1051,7 @@ static pok_bool_t process_error_partition(pok_system_state_t system_state,
         break;
     default:
         pok_fatal("Unexpected partition state while error");
+        break;
     }
 
     take_partition_action(system_state, error_id);

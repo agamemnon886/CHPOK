@@ -35,6 +35,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: ja_inf_loop() is declared without
+ * _Noreturn, a promise that nothing would check.
  */
 
 /* Unsorted arch-specific functions. */
@@ -72,14 +75,10 @@ void ja_preempt_enable (void);
 pok_bool_t ja_preempt_enabled(void);
 
 /*
- * Function that do nothing. Useful for the idle task for example.
+ * Function that do nothing. Useful for the idle task for example. It never
+ * returns.
  */
-/*
- * MISRA C:2025 Dir 1.2 deviation: _Noreturn is a C11 keyword, accepted by GCC
- * in gnu99 mode; it tells the compiler and the reader that the function
- * doesn't return.
- */
-_Noreturn void ja_inf_loop(void);
+void ja_inf_loop(void);
 
 /* Architecture initialization, called from the boot code (entry.S). */
 void pok_arch_init(void);

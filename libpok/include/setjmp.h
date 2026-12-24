@@ -26,7 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_SETJMP_H, so that an application may
- * use every other name.
+ * use every other name; longjmp() is declared without _Noreturn, a promise that
+ * nothing would check.
  */
 
 /*
@@ -50,7 +51,7 @@
 
 /** @prototypes */
 int setjmp(jmp_buf env);
-_Noreturn void longjmp(jmp_buf env, int val);
+void longjmp(jmp_buf env, int val); /* never returns */
 /** @endprototypes */
 
 #endif /* _LIBJET_SETJMP_H */

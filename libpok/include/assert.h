@@ -36,7 +36,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_ASSERT_H, so that an application may
- * use every other name.
+ * use every other name; __assert_fail() is declared without _Noreturn, a
+ * promise that nothing would check.
  */
 
 /*
@@ -65,8 +66,9 @@
 #define static_assert _Static_assert
 
 /** @prototypes */
-_Noreturn void __assert_fail(const char *expression, const char *file,
-                             int line, const char *function);
+/* It never returns. */
+void __assert_fail(const char *expression, const char *file,
+                   int line, const char *function);
 /** @endprototypes */
 
 #endif /* _LIBJET_ASSERT_H */

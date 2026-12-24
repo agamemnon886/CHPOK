@@ -59,7 +59,9 @@
  * architectures (they were static functions of each).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
- * compiler, which is clang now, instead of GCC.
+ * compiler, which is clang now, instead of GCC; the functions that don't return
+ * are declared without a noreturn attribute, a promise that nothing would
+ * check.
  */
 
 /*
@@ -143,14 +145,6 @@
  * @endtable
  */
 #define HV_PRINTF(f, a)     __attribute__((format(printf, f, a)))
-
-/**
- * @macroname HV_NORETURN
- *
- * @description
- * Marks a function that never returns (GNU attribute).
- */
-#define HV_NORETURN         __attribute__((noreturn))
 
 /**
  * @typename hv_vm_t
@@ -305,7 +299,7 @@ extern uint8_t __hv_end[];
 /** @prototypes */
 uint32_t hv_cpus_needed(void);
 void hv_assign_cpus(const uint32_t hw_ids[HV_MAX_CPUS]);
-void hv_cpu_main(hv_cpu_t *cpu) HV_NORETURN;
+void hv_cpu_main(hv_cpu_t *cpu); // never returns
 /** @endprototypes */
 
 // console.c, printf.c
@@ -315,7 +309,7 @@ void hv_console_lock(void);
 void hv_console_unlock(void);
 void hv_console_write(const char *s, size_t length);
 void hv_printf(const char *format, ...) HV_PRINTF(1, 2);
-void hv_fatal(const char *message) HV_NORETURN;
+void hv_fatal(const char *message); // never returns
 /** @endprototypes */
 
 // crc.c
@@ -342,7 +336,7 @@ void vm_print(const hv_vm_t *vm, const char *message);
  */
 hv_cpu_t *hv_this_cpu(void);
 uint32_t hv_arch_cpu_id(void);
-void hv_halt_forever(void) HV_NORETURN;
+void hv_halt_forever(void); // never returns
 /** @endprototypes */
 
 // arch: the host serial port of a COM port name (HV_PORT_COMn).
@@ -362,7 +356,7 @@ void hv_arch_vm_init(hv_vm_t *vm);
 void vm_load(hv_vm_t *vm);
 void hv_arch_cpu_enable(hv_cpu_t *cpu);
 void hv_arch_vcpu_init(hv_vcpu_t *vcpu);
-void hv_arch_vcpu_run(hv_cpu_t *cpu) HV_NORETURN;
+void hv_arch_vcpu_run(hv_cpu_t *cpu); // never returns
 
 /*
  * csps/common: helpers of the architectures that are the same on x86_64 and

@@ -42,6 +42,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: pok_assertion_fail() is defined
+ * without _Noreturn, a promise that nothing would check.
  */
 
 #ifndef POK_KERNEL_ASSERT_H
@@ -50,15 +53,10 @@
 #include <core/debug.h>
 
 /*
- * Reports a false assertion and stops the kernel (assert()).
+ * Reports a false assertion and stops the kernel (assert()). It never returns.
  */
-/*
- * MISRA C:2025 Dir 1.2 deviation: _Noreturn is a C11 keyword, accepted by GCC
- * in the gnu99 mode used here. Calls to non-returning functions terminate
- * switch-clauses (Rule 16.3).
- */
-_Noreturn static inline void pok_assertion_fail(const char *expression,
-                                                const char *file, int32_t line)
+static inline void pok_assertion_fail(const char *expression,
+                                      const char *file, int32_t line)
 {
     (void) printf("Assertion failed (%s) in %s:%d\n", expression, file, line);
     pok_fatal("");

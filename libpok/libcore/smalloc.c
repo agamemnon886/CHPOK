@@ -47,6 +47,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: smalloc() and scalloc() allocate
  * below heap_limit, the start of the arena of malloc(), which grows down from
  * the end of the heap, instead of below the end of the heap.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: heap_exhausted() is defined
+ * without _Noreturn, a promise that nothing would check.
  */
 
 /**
@@ -116,7 +119,7 @@
  * if the health monitor ignores the error, the heap is still exhausted and
  * the callers don't expect NULL, so the partition goes IDLE.
  */
-static _Noreturn void heap_exhausted(void)
+static void heap_exhausted(void)
 {
     static const char msg[] = "Failed to allocate memory from the heap";
 

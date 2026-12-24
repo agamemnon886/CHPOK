@@ -79,7 +79,8 @@
  * <uapi/jetos_errno.h>, which is removed.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
- * keyword asm.
+ * keyword asm; ja_inf_loop() is defined without _Noreturn, a promise that
+ * nothing would check.
  */
 
 /**
@@ -360,12 +361,7 @@ pok_bool_t ja_preempt_enabled(void)
  * @calls
  * None.
  */
-/*
- * MISRA C:2025 Dir 1.2 deviation: _Noreturn is a C11 keyword, accepted by GCC
- * in gnu99 mode; it tells the compiler and the reader that the function
- * doesn't return.
- */
-_Noreturn void ja_inf_loop(void)
+void ja_inf_loop(void)
 {
    while (true)
    {

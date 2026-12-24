@@ -86,7 +86,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: pok_sched_next_major_frame, the
  * start of the next major frame, is removed: it was written and never read. The
  * end of each slot is the end of the one before it plus its duration, also in a
- * new major frame.
+ * new major frame; get_next_periodic_processing_start() has a return after
+ * unreachable(), as the compiler isn't told that it doesn't return.
  */
 
 /**
@@ -1425,6 +1426,8 @@ void __pok_preemption_enable(void)
  *    5. Add @p{slot->duration} to @p offset.
  * 4. Use the macro @p unreachable().
  *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}
+ * 5. Return @p offset (never reached, as @p unreachable() doesn't return).
+ *    @llrref{LLRQ_SCHED_GET_NEXT_PERIODIC_PROCESSING_START_03}
  *
  * @calls
  * - pok_assertion_fail()
@@ -1462,6 +1465,10 @@ pok_time_t get_next_periodic_processing_start(void)
     // Couldn't find the next periodic processing window (the configurator
     // shouldn't have allowed that).
     unreachable();
+
+    /* MISRA C:2025 Rule 2.1 deviation: unreachable() never returns, but the
+     * compiler isn't told so and needs a value here. */
+    return offset;
 }
 
 /**

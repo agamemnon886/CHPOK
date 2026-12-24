@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: __assert_fail() is defined without
+ * _Noreturn, a promise that nothing would check.
  */
 
 /*
@@ -105,8 +108,8 @@
  * - fprintf()
  * - abort()
  */
-_Noreturn void __assert_fail(const char *expression, const char *file,
-                             int line, const char *function)
+void __assert_fail(const char *expression, const char *file,
+                   int line, const char *function)
 {
     (void) fprintf(stderr,
                    "Assertion failed: (%s), function %s, file %s, line %d.\n",

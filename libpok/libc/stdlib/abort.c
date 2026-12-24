@@ -36,6 +36,9 @@
  * if the health monitor lets the process go on after the application error
  * "Aborted" (now reported without its null byte), it sets the partition to IDLE
  * mode. Its header gets HLRs, LLRs and design links.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: abort() is defined without
+ * _Noreturn, a promise that nothing would check.
  */
 
 /**
@@ -106,7 +109,7 @@
  * - pok_error_raise_application_error()
  * - pok_partition_set_mode_current()
  */
-_Noreturn void abort(void)
+void abort(void)
 {
     static const char abort_message[] = "Aborted";
 
