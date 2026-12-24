@@ -24,6 +24,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
  * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
  * @endtable) and name the functions without backticks in @funcname.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: an instance without initial values
+ * has no initializer, as C17 has no empty one; (void) for a function without
+ * parameters.
  */
 
 /**
@@ -42,6 +46,7 @@
             port_ops_t {{i.name}}_array_for_{{port}}[{{size + 1}}];
          {% endfor %}
         {% endif %}
+        {% if i.state or i.name in port_array_dict %}
         {{i.type}} {{i.name}} = {
             {% if i.state %}
             .state = {
@@ -59,6 +64,9 @@
             }
             {% endif %}
         };
+        {% else %}
+        {{i.type}} {{i.name}};
+        {% endif %}
 
 {% endfor %}
 
@@ -123,7 +131,7 @@
  * None.
 {% endfor %}
  */
-void __components_init__()
+void __components_init__(void)
 {
     {% for i in components%}
             __{{i.type}}_init__(&{{i.name}});
@@ -186,7 +194,7 @@ void __components_init__()
  * None.
 {% endfor %}
  */
-void __components_activity__()
+void __components_activity__(void)
 {
     while (1) {
         {% for i in components%}

@@ -130,7 +130,8 @@
  * pow() and powf() are also checked with exponents above 2^64 in magnitude, and
  * the checks of an overflow make sure that no underflow is raised with it.
  * FLT_ROUNDS is checked in each rounding direction; if and else instead of the
- * conditional operator, and conditions passed as they are.
+ * conditional operator, and conditions passed as they are; the entry points of
+ * processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -7868,7 +7869,7 @@ static RETURN_CODE_TYPE start_process(void (*entry)(void), const char *name,
         .STACK_SIZE = 8192,
         .BASE_PRIORITY = priority,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = entry,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) entry,
     };
     size_t i = 0U;
 

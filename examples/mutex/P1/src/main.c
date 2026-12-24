@@ -29,7 +29,9 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces; if and else instead of the conditional operator.
+ * are in braces; if and else instead of the conditional operator; the entry
+ * points of processes and the error handler are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -337,7 +339,7 @@ static PROCESS_ID_TYPE create_process(const char *name, void (*entry)(void),
         .STACK_SIZE = STACK_BYTES,
         .BASE_PRIORITY = priority,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = entry,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) entry,
     };
 
     strncpy(attrs.NAME, name, sizeof(PROCESS_NAME_TYPE));
@@ -364,7 +366,8 @@ void main(void)
     CREATE_MUTEX(second_name, NAV_PRIORITY, FIFO, &id, &ret);
     printf("P1: CREATE_MUTEX(SECOND): %s (Count is 1)\n", return_code_name(ret));
 
-    CREATE_ERROR_HANDLER(error_handler, STACK_BYTES, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler,
+        STACK_BYTES, &ret);
 
     create_process("writer", writer, 12);
     create_process("display", display, 14);

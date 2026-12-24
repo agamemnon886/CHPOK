@@ -71,7 +71,7 @@
  * calendar time at boot: the kernel adds the system time to it.
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator; the months of days_from_civil() are named by macros of
- * pit.h.
+ * pit.h; the C17 spelling __asm__ of the keyword asm.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -214,7 +214,7 @@ static uint64_t read_tsc(void)
 {
    uint32_t low;
    uint32_t high;
-   asm volatile ("rdtsc" : "=a" (low), "=d" (high));
+   __asm__ volatile ("rdtsc" : "=a" (low), "=d" (high));
    return ((uint64_t)high << 32) | low;
 }
 

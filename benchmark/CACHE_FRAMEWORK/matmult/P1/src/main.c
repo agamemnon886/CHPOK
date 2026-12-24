@@ -1,5 +1,6 @@
 /* Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; (void) for a function without parameters; the entry points
+ * of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 /*******************************************************************************
  * ARINC-653 RTOS Benchmark
@@ -35,7 +36,7 @@ unsigned int matC[MATRIX_SIZE][MATRIX_SIZE];
  ******************************************************************************/
 
 
-void matmult()
+void matmult(void)
 {
     for(unsigned int i = 0; i < MATRIX_SIZE; ++i)
     {
@@ -88,7 +89,7 @@ void* matmult_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_matmult;
     PROCESS_ATTRIBUTE_TYPE th_attr_matmult;
@@ -97,7 +98,7 @@ int main()
 
 
     /* Set MATMULT manipulation process */
-    th_attr_matmult.ENTRY_POINT = matmult_thread;
+    th_attr_matmult.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) matmult_thread;
     th_attr_matmult.DEADLINE = HARD;
     th_attr_matmult.PERIOD = 1000000000;
     th_attr_matmult.STACK_SIZE = 4096;

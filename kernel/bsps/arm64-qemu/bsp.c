@@ -79,6 +79,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: ja_calendar_time() is renamed
  * ja_boot_calendar_time() and gives the calendar time at boot only: the kernel
  * adds the system time.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 /**
@@ -158,7 +161,7 @@ static uint64_t counter_stopped_at;
 static uint64_t read_cntvct(void)
 {
     uint64_t val;
-    asm volatile("isb\n mrs %0, cntvct_el0" : "=r" (val) :: "memory");
+    __asm__ volatile("isb\n mrs %0, cntvct_el0" : "=r" (val) :: "memory");
     return val;
 }
 
@@ -200,7 +203,7 @@ static uint64_t read_cntvct(void)
 static uint64_t read_cntfrq(void)
 {
     uint64_t val;
-    asm volatile("mrs %0, cntfrq_el0" : "=r" (val));
+    __asm__ volatile("mrs %0, cntfrq_el0" : "=r" (val));
     return val;
 }
 
@@ -242,7 +245,7 @@ static uint64_t read_cntfrq(void)
  */
 static void write_cntv_cval(uint64_t val)
 {
-    asm volatile("msr cntv_cval_el0, %0" :: "r" (val));
+    __asm__ volatile("msr cntv_cval_el0, %0" :: "r" (val));
 }
 
 /**
@@ -282,7 +285,7 @@ static void write_cntv_cval(uint64_t val)
  */
 static void write_cntv_ctl(uint64_t val)
 {
-    asm volatile("msr cntv_ctl_el0, %0" :: "r" (val));
+    __asm__ volatile("msr cntv_ctl_el0, %0" :: "r" (val));
 }
 
 /**
@@ -324,7 +327,7 @@ static void write_cntv_ctl(uint64_t val)
 static uint64_t read_cntv_ctl(void)
 {
     uint64_t val;
-    asm volatile("mrs %0, cntv_ctl_el0" : "=r" (val));
+    __asm__ volatile("mrs %0, cntv_ctl_el0" : "=r" (val));
     return val;
 }
 
@@ -359,7 +362,7 @@ static uint64_t read_cntv_ctl(void)
  */
 static void wait_for_interrupt(void)
 {
-    asm volatile("wfi");
+    __asm__ volatile("wfi");
 }
 
 /**
@@ -403,8 +406,8 @@ static void wait_for_interrupt(void)
  */
 static void psci_call_smc(uint64_t fn)
 {
-    register uint64_t x0 asm("x0") = fn;
-    asm volatile("smc #0" : "+r" (x0) :: "memory");
+    register uint64_t x0 __asm__("x0") = fn;
+    __asm__ volatile("smc #0" : "+r" (x0) :: "memory");
 }
 
 /**
@@ -447,8 +450,8 @@ static void psci_call_smc(uint64_t fn)
  */
 static void psci_call_hvc(uint64_t fn)
 {
-    register uint64_t x0 asm("x0") = fn;
-    asm volatile("hvc #0" : "+r" (x0) :: "memory");
+    register uint64_t x0 __asm__("x0") = fn;
+    __asm__ volatile("hvc #0" : "+r" (x0) :: "memory");
 }
 
 /**

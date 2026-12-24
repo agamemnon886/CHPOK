@@ -37,6 +37,9 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. The
  * modifications are distributed under the POK licence (BSD-2-Clause, see
  * POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 /**
@@ -92,9 +95,9 @@ int32_t lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
    uint64_t ret = (uint64_t)syscall_id;
 
    // The kernel reads arguments and may write to user memory.
-   asm volatile ( "int $0x80"
-                  : "+a" (ret)
-                  : "b" (args)
-                  : "memory");
+   __asm__ volatile ( "int $0x80"
+                      : "+a" (ret)
+                      : "b" (args)
+                      : "memory");
    return (int32_t)ret;
 }

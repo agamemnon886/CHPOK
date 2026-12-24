@@ -32,7 +32,8 @@
  * which libpok no longer has.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; (void) for a function without parameters; the entry points
+ * of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -361,7 +362,7 @@ void* com_thread_func(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main ()
+int main (void)
 {
     PROCESS_ATTRIBUTE_TYPE tattr_com;
     PROCESS_ATTRIBUTE_TYPE tattr_pro_spdi;
@@ -400,7 +401,7 @@ int main ()
     printf("Init PROC partition\n");
 
     /* Set Communication process */
-    tattr_com.ENTRY_POINT = com_thread_func;
+    tattr_com.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) com_thread_func;
     tattr_com.DEADLINE = HARD;
     tattr_com.PERIOD = GPS_PERIOD;
     tattr_com.STACK_SIZE = 8192;
@@ -410,7 +411,7 @@ int main ()
     memcpy(&tattr_com.NAME, "PROC_COM_A653\0", 14 * sizeof(char));
 
     /* Set spdi computation process */
-    tattr_pro_spdi.ENTRY_POINT = pro_spdi_thread_func;
+    tattr_pro_spdi.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) pro_spdi_thread_func;
     tattr_pro_spdi.DEADLINE = HARD;
     tattr_pro_spdi.PERIOD = GPS_PERIOD;
     tattr_pro_spdi.STACK_SIZE = 8192;
@@ -420,7 +421,7 @@ int main ()
     memcpy(&tattr_pro_spdi.NAME, "PROC_SPDI_A653\0", 15 * sizeof(char));
 
     /* Set altr computation process */
-    tattr_pro_alpr.ENTRY_POINT = pro_alpr_thread_func;
+    tattr_pro_alpr.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) pro_alpr_thread_func;
     tattr_pro_alpr.DEADLINE = HARD;
     tattr_pro_alpr.PERIOD = GPS_PERIOD;
     tattr_pro_alpr.STACK_SIZE = 8192;

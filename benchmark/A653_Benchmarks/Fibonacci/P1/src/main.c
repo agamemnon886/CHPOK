@@ -17,7 +17,8 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; (void) for a function without parameters; the entry points
+ * of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -97,7 +98,7 @@ void* fib_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_fib;
     PROCESS_ATTRIBUTE_TYPE th_attr_fib;
@@ -106,7 +107,7 @@ int main()
 
 
     /* Set FIB manipulation process */
-    th_attr_fib.ENTRY_POINT = fib_thread;
+    th_attr_fib.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) fib_thread;
     th_attr_fib.DEADLINE = HARD;
     th_attr_fib.PERIOD = 100000000;
     th_attr_fib.STACK_SIZE = 8192;

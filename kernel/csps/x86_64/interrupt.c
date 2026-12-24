@@ -68,7 +68,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; if and else instead of the conditional operator.
+ * binary operators; if and else instead of the conditional operator; the C17
+ * spelling __asm__ of the keyword asm.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -146,7 +147,7 @@ static idt_entry_t pok_idt[IDT_SIZE] __attribute__((aligned(16)));
  */
 static void cpu_load_idt(const sysdesc_t* desc)
 {
-   asm volatile ("lidt %0" : : "m" (*desc));
+   __asm__ volatile ("lidt %0" : : "m" (*desc));
 }
 
 /**
@@ -188,7 +189,7 @@ static uint64_t cpu_read_cr2(void)
 {
    uint64_t cr2;
 
-   asm volatile ("mov %%cr2, %0" : "=r" (cr2));
+   __asm__ volatile ("mov %%cr2, %0" : "=r" (cr2));
    return cr2;
 }
 

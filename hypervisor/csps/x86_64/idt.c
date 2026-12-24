@@ -53,6 +53,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 /**
@@ -194,7 +197,7 @@ void hv_idt_load(void)
 
     desc.limit = (uint16_t) (sizeof(idt) - 1U);
     desc.base = (uint64_t) (uintptr_t) idt;
-    asm volatile ("lidt %0" : : "m" (desc));
+    __asm__ volatile ("lidt %0" : : "m" (desc));
 }
 
 /**
@@ -235,7 +238,7 @@ static uint64_t read_cr2(void)
 {
     uint64_t value;
 
-    asm volatile ("mov %%cr2, %0" : "=r" (value));
+    __asm__ volatile ("mov %%cr2, %0" : "=r" (value));
     return value;
 }
 

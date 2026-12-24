@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the entry points of processes and
+ * the error handler are converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -209,7 +212,7 @@ static PROCESS_ID_TYPE start_process(const char *name, void (*entry)(void),
         .STACK_SIZE = 8192,
         .BASE_PRIORITY = priority,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = entry,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) entry,
     };
 
     (void) snprintf(attrs.NAME, sizeof(attrs.NAME), "%s", name);
@@ -228,7 +231,7 @@ void main(void)
     test_assert_true();
     check_int("setvbuf(stderr, buffer of the test, _IOFBF)",
               setvbuf(stderr, err_buf, _IOFBF, sizeof(err_buf)), 0);
-    CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, 8192, &ret);
     check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     abort_pid = start_process("ABORT", abort_process, 10);
     (void) start_process("ALIVE", alive_process, 20);

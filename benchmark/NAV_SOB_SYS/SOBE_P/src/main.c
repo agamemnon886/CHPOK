@@ -24,7 +24,9 @@
  * which libpok no longer has.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast; no semicolon after a function.
  *
  ******************************************************************************/
 
@@ -75,7 +77,7 @@ static uint8_t image[MAT_SIZE * MAT_SIZE];
 static inline uint8_t getVal(int index, int xDiff, int yDiff, int img_width, uint8_t * Y) 
 { 
 	return Y[index + (yDiff * img_width) + xDiff]; 
-};
+}
 
 uint8_t sobel_operator(const int index, const int imgWidth, uint8_t * image)
 {
@@ -175,7 +177,7 @@ void* pro_thread_func(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main ()
+int main (void)
 {
     PROCESS_ATTRIBUTE_TYPE tattr_sob;
     PROCESS_ID_TYPE        thread_sob;
@@ -184,7 +186,7 @@ int main ()
     printf("Init SOBE partition\n");
 
     /* Set spdi computation process */
-    tattr_sob.ENTRY_POINT = pro_thread_func;
+    tattr_sob.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) pro_thread_func;
     tattr_sob.DEADLINE = HARD;
     tattr_sob.PERIOD = GPS_PERIOD;
     tattr_sob.STACK_SIZE = 8192;

@@ -29,6 +29,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function headers use the
  * shorthand commands of misc/docs/Doxyfile.common (@p, @table, @row,
  * @endtable) and name the functions without backticks in @funcname.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: an instance without initial values
+ * has no initializer, as C17 has no empty one; (void) for a function without
+ * parameters.
  */
 
 /**
@@ -102,9 +106,7 @@
         };
 
     #include <UDP_RECEIVER_gen.h>
-        UDP_RECEIVER udp_receiver = {
-
-        };
+        UDP_RECEIVER udp_receiver;
 
     #include <ROUTER_gen.h>
             port_ops_t router_array_for_portArray[1];
@@ -200,7 +202,7 @@
  * - `__ROUTER_init__()`
  * - `__ARINC_RECEIVER_init__()`
  */
-void __components_init__()
+void __components_init__(void)
 {
             __ARINC_SENDER_init__(&arinc_sender_1);
 
@@ -301,7 +303,7 @@ void __components_init__()
  * - `__ROUTER_activity__()`
  * - `__ARINC_RECEIVER_activity__()`
  */
-void __components_activity__()
+void __components_activity__(void)
 {
     while (1) {
                 __ARINC_SENDER_activity__(&arinc_sender_1);

@@ -45,7 +45,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces; if and else
- * instead of the conditional operator.
+ * instead of the conditional operator; (void) for a function without
+ * parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -211,7 +213,7 @@ void* cache_thread_func_0(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_cache_0;
     PROCESS_ATTRIBUTE_TYPE tattr_cache_0;
@@ -220,7 +222,7 @@ int main()
 
 
     /* Set CACHE manipulation process */
-    tattr_cache_0.ENTRY_POINT = cache_thread_func_0;
+    tattr_cache_0.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) cache_thread_func_0;
     tattr_cache_0.DEADLINE = HARD;
     tattr_cache_0.PERIOD = 200000000;
     tattr_cache_0.STACK_SIZE = 8192;

@@ -11,7 +11,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: an unused counter is removed. One
  * space on each side of the binary operators; if and else instead of the
- * conditional operator.
+ * conditional operator; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  */
 #include <stdio.h>
 #include <string.h>
@@ -61,7 +62,7 @@ static int32_t real_main(void)
     CREATE_QUEUING_PORT(qp2_name, 64, 10, DESTINATION, FIFO, &QP2, &ret);
 
     // create process 1
-    process_attrs.ENTRY_POINT = first_process;
+    process_attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) first_process;
     strncpy(process_attrs.NAME, "process 1", sizeof(PROCESS_NAME_TYPE));
 
     CREATE_PROCESS(&process_attrs, &pid, &ret);

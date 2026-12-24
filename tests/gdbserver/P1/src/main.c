@@ -50,7 +50,8 @@
  * the GDB server is on x86_64 only.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; the entry points of processes and the error handler are
+ * converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 #include <stdio.h>
 #include <string.h>
@@ -148,13 +149,13 @@ void main(void)
         .STACK_SIZE = 8192,
         .BASE_PRIORITY = 10,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = worker,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) worker,
     };
 
     GET_PARTITION_STATUS(&pst, &ret);
     partition_id = (int32_t) pst.IDENTIFIER;
 
-    CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, 8192, &ret);
     check("CREATE_ERROR_HANDLER", ret, NO_ERROR);
 
     strncpy(attrs.NAME, "worker", sizeof(PROCESS_NAME_TYPE));

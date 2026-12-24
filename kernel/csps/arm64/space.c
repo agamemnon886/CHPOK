@@ -99,7 +99,8 @@
  * <uapi/jetos_errno.h>, which is removed.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; if and else instead of the conditional operator.
+ * binary operators; if and else instead of the conditional operator; the C17
+ * spelling __asm__ of the keyword asm.
  */
 
 /**
@@ -711,7 +712,7 @@ static void memory_blocks_init(uintptr_t phys_first)
  */
 static void tlb_flush_all(void)
 {
-    asm volatile("dsb ish\n tlbi vmalle1\n dsb ish" ::: "memory");
+    __asm__ volatile("dsb ish\n tlbi vmalle1\n dsb ish" ::: "memory");
 }
 
 /**

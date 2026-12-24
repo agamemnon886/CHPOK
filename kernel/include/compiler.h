@@ -24,7 +24,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
- * compiler, which is clang now, instead of GCC.
+ * compiler, which is clang now, instead of GCC; the C17 spelling __typeof__ of
+ * the keyword typeof.
  */
 
 #ifndef POK_COMPILER_H
@@ -72,11 +73,11 @@
  * @endtable
  */
 /*
- * MISRA C:2025 Dir 1.2 deviation: typeof (a GNU extension) gives the volatile
- * access the type of the variable, for variables of any type; standard C99
- * has no equivalent.
+ * MISRA C:2025 Dir 1.2 deviation: __typeof__ (a GNU extension) gives the
+ * volatile access the type of the variable, for variables of any type; C17 has
+ * no equivalent.
  */
-#define ACCESS_ONCE(x) (*(volatile typeof(x) *)&(x))
+#define ACCESS_ONCE(x) (*(volatile __typeof__(x) *)&(x))
 
 /**
  * @macroname flag_set

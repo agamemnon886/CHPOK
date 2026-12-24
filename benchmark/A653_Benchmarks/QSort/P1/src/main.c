@@ -21,7 +21,9 @@
  * is 8192 bytes (1000 overflowed on 64-bit targets).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -156,7 +158,7 @@ void* qsort_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_qsort;
     PROCESS_ATTRIBUTE_TYPE th_attr_qsort;
@@ -165,7 +167,7 @@ int main()
 
 
     /* Set QSORT manipulation process */
-    th_attr_qsort.ENTRY_POINT = qsort_thread;
+    th_attr_qsort.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) qsort_thread;
     th_attr_qsort.DEADLINE = HARD;
     th_attr_qsort.PERIOD = 100000000;
     th_attr_qsort.STACK_SIZE = 8192;

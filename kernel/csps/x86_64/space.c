@@ -99,7 +99,8 @@
  * <uapi/jetos_errno.h>, which is removed.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; if and else instead of the conditional operator.
+ * binary operators; if and else instead of the conditional operator; the C17
+ * spelling __asm__ of the keyword asm.
  */
 
 /**
@@ -200,7 +201,7 @@ static uint64_t kernel_cr3;
  */
 static void cpu_write_cr3(uint64_t cr3)
 {
-    asm volatile ("mov %0, %%cr3" : : "r" (cr3) : "memory");
+    __asm__ volatile ("mov %0, %%cr3" : : "r" (cr3) : "memory");
 }
 
 /**
@@ -1186,7 +1187,7 @@ jet_space_id ja_space_get_current (void)
  */
 void ja_fp_save(jet_fp_store_t* fp_store)
 {
-    asm volatile ("fxsave64 %0" : "=m" (*fp_store));
+    __asm__ volatile ("fxsave64 %0" : "=m" (*fp_store));
 }
 
 /**
@@ -1226,7 +1227,7 @@ void ja_fp_save(jet_fp_store_t* fp_store)
  */
 void ja_fp_restore(jet_fp_store_t* fp_store)
 {
-    asm volatile ("fxrstor64 %0" : : "m" (*fp_store));
+    __asm__ volatile ("fxrstor64 %0" : : "m" (*fp_store));
 }
 
 /**

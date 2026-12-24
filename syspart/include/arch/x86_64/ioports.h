@@ -31,6 +31,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm; inb(), inw() and inl() are inline functions, not GNU statement
+ * expressions.
  */
 
 
@@ -50,29 +54,23 @@
  * @endtable
  */
 #define outb(port, data)                                        \
-  asm volatile ("outb %b0,%w1"                                  \
-                :						\
-		:"a" (data),"d" (port))
+  __asm__ volatile ("outb %b0,%w1"                              \
+                    :                                           \
+                    : "a" (data), "d" (port))
 
-/**
- * @macroname inb
- *
- * @description
- * Reads a byte from the I/O port @p port (the inb instruction): evaluates to it
- * (uint8_t).
- *
- * @params_macro
- * @row{port, @d{The I/O port.}}
- * @endtable
+/*
+ * Reads a byte from the I/O port port (below 65536) with the
+ * inb instruction and returns it.
  */
-#define inb(port)                                               \
-({                                                              \
-  uint8_t res;                                            \
-  asm volatile ("inb %w1,%0"                                    \
-                :"=a" (res)                                     \
-                :"d" (port));                                   \
-  res;                                                          \
-})
+static inline uint8_t inb(uint32_t port)
+{
+    uint8_t res;
+
+    __asm__ volatile ("inb %w1,%0"
+                      : "=a" (res)
+                      : "d" (port));
+    return res;
+}
 
 /**
  * @macroname outw
@@ -87,29 +85,23 @@
  * @endtable
  */
 #define outw(port, data)                                        \
-  asm volatile ("outw %w0,%w1"					\
-                :						\
-		:"a" (data),"d" (port))
+  __asm__ volatile ("outw %w0,%w1"                              \
+                    :                                           \
+                    : "a" (data), "d" (port))
 
-/**
- * @macroname inw
- *
- * @description
- * Reads a 16-bit word from the I/O port @p port (the inw instruction):
- * evaluates to it (uint16_t).
- *
- * @params_macro
- * @row{port, @d{The I/O port.}}
- * @endtable
+/*
+ * Reads a 16-bit word from the I/O port port (below 65536) with the
+ * inw instruction and returns it.
  */
-#define inw(port)                                               \
-({                                                              \
-  uint16_t res;						\
-  asm volatile ("inw %w1,%0"					\
-                :"=a" (res)                                     \
-                :"d" (port));					\
-  res;                                                          \
-})
+static inline uint16_t inw(uint32_t port)
+{
+    uint16_t res;
+
+    __asm__ volatile ("inw %w1,%0"
+                      : "=a" (res)
+                      : "d" (port));
+    return res;
+}
 
 /**
  * @macroname outl
@@ -124,28 +116,22 @@
  * @endtable
  */
 #define outl(port, data)                                        \
-  asm volatile ("outl %k0,%w1"					\
-                :						\
-		:"a" (data),"d" (port))
+  __asm__ volatile ("outl %k0,%w1"                              \
+                    :                                           \
+                    : "a" (data), "d" (port))
 
-/**
- * @macroname inl
- *
- * @description
- * Reads a 32-bit word from the I/O port @p port (the inl instruction):
- * evaluates to it (uint32_t).
- *
- * @params_macro
- * @row{port, @d{The I/O port.}}
- * @endtable
+/*
+ * Reads a 32-bit word from the I/O port port (below 65536) with the
+ * inl instruction and returns it.
  */
-#define inl(port)                                               \
-({                                                              \
-  uint32_t res;						\
-  asm volatile ("inl %w1,%0"					\
-                :"=a" (res)                                     \
-                :"d" (port));					\
-  res;                                                          \
-})
+static inline uint32_t inl(uint32_t port)
+{
+    uint32_t res;
+
+    __asm__ volatile ("inl %w1,%0"
+                      : "=a" (res)
+                      : "d" (port));
+    return res;
+}
 
 #endif /* POK_SYSPART_X86_64_IOPORTS_H */

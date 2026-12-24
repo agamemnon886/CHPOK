@@ -19,7 +19,9 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -141,7 +143,7 @@ void* binsrch_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_binsrch;
     PROCESS_ATTRIBUTE_TYPE th_attr_binsrch;
@@ -150,7 +152,7 @@ int main()
 
 
     /* Set BINSRCH manipulation process */
-    th_attr_binsrch.ENTRY_POINT = binsrch_thread;
+    th_attr_binsrch.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) binsrch_thread;
     th_attr_binsrch.DEADLINE = HARD;
     th_attr_binsrch.PERIOD = 100000000;
     th_attr_binsrch.STACK_SIZE = 8192;

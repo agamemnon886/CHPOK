@@ -38,6 +38,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
  * written without backticks; the function declarations are hidden from
  * Doxygen by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: a component without a state, in
+ * ports or out ports has no member for them, as C17 has no empty structure.
  */
 
 #ifndef ARINC_RECEIVER_GEN_H
@@ -90,11 +93,6 @@ typedef struct {
     } in;
     /**< The in ports, each with the operations of its interface that the
      * component implements: portA (message_handler). */
-    struct {
-    } out;
-    /**< The out ports, each with the operations of the component it is
-     * connected to and that component (owner):
-     * none. */
 } ARINC_RECEIVER;
 
 

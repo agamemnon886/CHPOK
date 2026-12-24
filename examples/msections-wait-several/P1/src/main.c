@@ -25,7 +25,8 @@
  * POK_ERRNO_* codes.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces; if and else instead of the conditional operator.
+ * are in braces; if and else instead of the conditional operator; the entry
+ * points of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 #include <stdio.h>
@@ -174,7 +175,7 @@ static PROCESS_ID_TYPE run_process_common(const char* process_name,
     PROCESS_ID_TYPE pid;
     PROCESS_ATTRIBUTE_TYPE process_attrs = {
         .PERIOD = INFINITE_TIME_VALUE,
-        .ENTRY_POINT = entry,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) entry,
         .TIME_CAPACITY = INFINITE_TIME_VALUE,
         .STACK_SIZE = 8096, // the only accepted stack size!
         .BASE_PRIORITY = prio,

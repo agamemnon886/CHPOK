@@ -38,6 +38,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
  * written without backticks; the function declarations are hidden from
  * Doxygen by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: a component without a state, in
+ * ports or out ports has no member for them, as C17 has no empty structure.
  */
 
 #ifndef UDP_RECEIVER_GEN_H
@@ -50,15 +53,6 @@
 
     #include <interfaces/udp_message_handler_gen.h>
 
-/**
- * @typename UDP_RECEIVER_state
- *
- * @description
- * The state of an instance of the UDP_RECEIVER component
- * (state_struct in its configuration).
- */
-typedef struct {
-}UDP_RECEIVER_state;
 
 /**
  * @typename UDP_RECEIVER
@@ -70,7 +64,6 @@ typedef struct {
  * passes their payload, with its destination address and port, on (portB).
  */
 typedef struct {
-    UDP_RECEIVER_state state; /**< The state of the instance. */
     struct {
             struct {
                 message_handler ops;

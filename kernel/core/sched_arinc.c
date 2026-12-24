@@ -79,7 +79,8 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; if and else instead of the conditional operator.
+ * binary operators; if and else instead of the conditional operator; the entry
+ * point of a process is converted to a function pointer with a cast.
  */
 
 /**
@@ -145,8 +146,8 @@
  * 1. Set @p thread_current to @p{current_thread}.
  *    @llrref{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
  * 2. Call @p pok_partition_jump_user() with the arguments
- *    @p{thread_current->entry}, @p{thread_current->init_stack_addr} and
- *    @p{thread_current->initial_sp}.
+ *    @p{thread_current->entry} (converted to a function pointer),
+ *    @p{thread_current->init_stack_addr} and @p{thread_current->initial_sp}.
  *    @llrref{LLRQ_SCHED_ARINC_THREAD_START_FUNC_01}
  *
  * @calls
@@ -156,8 +157,10 @@ static void thread_start_func(void)
 {
     pok_thread_t* thread_current = current_thread;
 
+    /* MISRA C:2025 Rule 11.1 deviation: the entry point of a process comes from
+     * user mode as an address (SYSTEM_ADDRESS_TYPE of ARINC 653). */
     pok_partition_jump_user(
-        thread_current->entry,
+        (void (* JET_USER)(void)) thread_current->entry,
         thread_current->init_stack_addr,
         thread_current->initial_sp);
 }

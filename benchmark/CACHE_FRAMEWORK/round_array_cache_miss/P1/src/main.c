@@ -19,7 +19,9 @@
  * printf formats match their arguments, and the array initializer has no
  * extra braces.
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -136,7 +138,7 @@ void* process_func(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main ()
+int main (void)
 {
     PARTITION_STATUS_TYPE part_stat;
     RETURN_CODE_TYPE       ret_type;   
@@ -156,7 +158,7 @@ int main ()
     for (uint32_t i = 0; i < NB_PROCESSES; ++i)
     {
         PROCESS_ATTRIBUTE_TYPE tattr = {
-            .ENTRY_POINT = process_func,
+            .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) process_func,
             .DEADLINE = HARD,
             .PERIOD = PROC_PERIOD,
             .STACK_SIZE = 8096,

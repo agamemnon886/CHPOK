@@ -44,6 +44,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 /*
@@ -229,7 +232,7 @@ static inline uint64_t x86_rdmsr(uint32_t msr)
     uint32_t low;
     uint32_t high;
 
-    asm volatile ("rdmsr" : "=a" (low), "=d" (high) : "c" (msr));
+    __asm__ volatile ("rdmsr" : "=a" (low), "=d" (high) : "c" (msr));
     return ((uint64_t) high << 32) | (uint64_t) low;
 }
 
@@ -241,8 +244,8 @@ static inline void x86_wrmsr(uint32_t msr, uint64_t value)
     uint32_t low = (uint32_t) value;
     uint32_t high = (uint32_t) (value >> 32);
 
-    asm volatile ("wrmsr" : : "c" (msr), "a" (low), "d" (high)
-                  : "memory");
+    __asm__ volatile ("wrmsr" : : "c" (msr), "a" (low), "d" (high)
+                      : "memory");
 }
 
 /*
@@ -256,9 +259,9 @@ static inline void x86_cpuid(uint32_t leaf, uint32_t subleaf,
     uint32_t c;
     uint32_t d;
 
-    asm volatile ("cpuid"
-                  : "=a" (a), "=b" (b), "=c" (c), "=d" (d)
-                  : "a" (leaf), "c" (subleaf));
+    __asm__ volatile ("cpuid"
+                      : "=a" (a), "=b" (b), "=c" (c), "=d" (d)
+                      : "a" (leaf), "c" (subleaf));
     regs[0] = a;
     regs[1] = b;
     regs[2] = c;
@@ -273,7 +276,7 @@ static inline uint64_t x86_rdtsc(void)
     uint32_t low;
     uint32_t high;
 
-    asm volatile ("rdtsc" : "=a" (low), "=d" (high));
+    __asm__ volatile ("rdtsc" : "=a" (low), "=d" (high));
     return ((uint64_t) high << 32) | (uint64_t) low;
 }
 
@@ -282,7 +285,7 @@ static inline uint64_t x86_rdtsc(void)
  */
 static inline void x86_cli(void)
 {
-    asm volatile ("cli" : : : "memory");
+    __asm__ volatile ("cli" : : : "memory");
 }
 
 /*
@@ -292,7 +295,7 @@ static inline void x86_cli(void)
  */
 static inline void x86_wait_interrupt(void)
 {
-    asm volatile ("sti; hlt; cli" : : : "memory");
+    __asm__ volatile ("sti; hlt; cli" : : : "memory");
 }
 
 /*
@@ -300,7 +303,7 @@ static inline void x86_wait_interrupt(void)
  */
 static inline void x86_hlt(void)
 {
-    asm volatile ("hlt" : : : "memory");
+    __asm__ volatile ("hlt" : : : "memory");
 }
 
 /*
@@ -308,7 +311,7 @@ static inline void x86_hlt(void)
  */
 static inline void x86_pause(void)
 {
-    asm volatile ("pause" : : : "memory");
+    __asm__ volatile ("pause" : : : "memory");
 }
 
 /*
@@ -318,7 +321,7 @@ static inline uint32_t x86_xchg32(volatile uint32_t *word, uint32_t value)
 {
     uint32_t old = value;
 
-    asm volatile ("xchgl %0, %1" : "+r" (old), "+m" (*word) : : "memory");
+    __asm__ volatile ("xchgl %0, %1" : "+r" (old), "+m" (*word) : : "memory");
     return old;
 }
 
@@ -327,7 +330,7 @@ static inline uint32_t x86_xchg32(volatile uint32_t *word, uint32_t value)
  */
 static inline void x86_barrier(void)
 {
-    asm volatile ("" : : : "memory");
+    __asm__ volatile ("" : : : "memory");
 }
 
 #endif // HV_X86_H

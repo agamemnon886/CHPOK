@@ -38,6 +38,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * kernel/arch/arm64/include/arch/ioports.h (the CPU support packages are in
  * kernel/csps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 #ifndef JET_ARM64_IOPORTS_H
@@ -57,7 +60,7 @@
 static inline uint32_t ja_mmio_read32(uintptr_t addr)
 {
     uint32_t val = *(volatile uint32_t*)addr;
-    asm volatile("dmb oshld" ::: "memory");
+    __asm__ volatile("dmb oshld" ::: "memory");
     return val;
 }
 
@@ -66,7 +69,7 @@ static inline uint32_t ja_mmio_read32(uintptr_t addr)
  */
 static inline void ja_mmio_write32(uintptr_t addr, uint32_t val)
 {
-    asm volatile("dmb oshst" ::: "memory");
+    __asm__ volatile("dmb oshst" ::: "memory");
     *(volatile uint32_t*)addr = val;
 }
 
@@ -75,7 +78,7 @@ static inline void ja_mmio_write32(uintptr_t addr, uint32_t val)
  */
 static inline void ja_mmio_write8(uintptr_t addr, uint8_t val)
 {
-    asm volatile("dmb oshst" ::: "memory");
+    __asm__ volatile("dmb oshst" ::: "memory");
     *(volatile uint8_t*)addr = val;
 }
 

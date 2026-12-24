@@ -38,6 +38,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
  * written without backticks; the function declarations are hidden from
  * Doxygen by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: a component without a state, in
+ * ports or out ports has no member for them, as C17 has no empty structure.
  */
 
 #ifndef MAC_RECEIVER_GEN_H

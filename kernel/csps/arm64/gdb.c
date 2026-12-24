@@ -75,7 +75,7 @@
  * kernel/include/gdb.h).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
- * conditional operator.
+ * conditional operator; the C17 spelling __asm__ of the keyword asm.
  */
 
 /**
@@ -165,7 +165,7 @@ const uint8_t ja_gdb_breakpoint_insn[JA_GDB_BREAKPOINT_SIZE] = {
  */
 static void cpu_debug_mask(void)
 {
-    asm volatile ("msr daifset, #8" ::: "memory");
+    __asm__ volatile ("msr daifset, #8" ::: "memory");
 }
 
 /**
@@ -200,7 +200,7 @@ static void cpu_debug_mask(void)
  */
 static void cpu_debug_unmask(void)
 {
-    asm volatile ("msr daifclr, #8" ::: "memory");
+    __asm__ volatile ("msr daifclr, #8" ::: "memory");
 }
 
 /**
@@ -373,7 +373,7 @@ static void cpu_mdscr_clear(uint64_t bits)
  */
 static void cpu_os_lock_clear(void)
 {
-    asm volatile ("msr oslar_el1, xzr" ::: "memory");
+    __asm__ volatile ("msr oslar_el1, xzr" ::: "memory");
 }
 
 /**
@@ -413,7 +413,7 @@ static void cpu_os_lock_clear(void)
  */
 static void cpu_dcache_clean(uintptr_t addr)
 {
-    asm volatile ("dc cvau, %0" : : "r" (addr) : "memory");
+    __asm__ volatile ("dc cvau, %0" : : "r" (addr) : "memory");
 }
 
 /**
@@ -449,7 +449,7 @@ static void cpu_dcache_clean(uintptr_t addr)
  */
 static void cpu_icache_invalidate(void)
 {
-    asm volatile ("dsb ish\n ic iallu\n dsb ish\n isb" ::: "memory");
+    __asm__ volatile ("dsb ish\n ic iallu\n dsb ish\n isb" ::: "memory");
 }
 
 /**

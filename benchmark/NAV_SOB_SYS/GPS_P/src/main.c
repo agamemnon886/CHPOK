@@ -33,7 +33,8 @@
  * which libpok no longer has.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; (void) for a function without parameters; the entry points
+ * of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -260,7 +261,7 @@ void* gen_thread_func(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_gen;
     PROCESS_ID_TYPE        thread_com;
@@ -270,7 +271,7 @@ int main()
     RETURN_CODE_TYPE       ret_type;
 
     /* Set GENERATOR process */
-    tattr_gen.ENTRY_POINT = gen_thread_func;
+    tattr_gen.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) gen_thread_func;
     tattr_gen.DEADLINE = HARD;
     tattr_gen.PERIOD = GPS_PERIOD;
     tattr_gen.STACK_SIZE = 8192;
@@ -279,7 +280,7 @@ int main()
     memcpy(tattr_gen.NAME, "GPS_GEN_A653\0", 13 * sizeof(char));
 
     /* Set COMMUNICATION process */
-    tattr_com.ENTRY_POINT = com_thread_func;
+    tattr_com.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) com_thread_func;
     tattr_com.DEADLINE = HARD;
     tattr_com.PERIOD = GPS_PERIOD;
     tattr_com.STACK_SIZE = 8192;

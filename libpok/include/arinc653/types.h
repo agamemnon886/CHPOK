@@ -33,7 +33,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; the conversion of a function pointer to SYSTEM_ADDRESS_TYPE
+ * is documented as a deviation.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -212,6 +213,13 @@ typedef   char             NAME_TYPE[MAX_NAME_LENGTH];
  *
  * @description
  * An address: the entry point of a process.
+ */
+/*
+ * MISRA C:2025 Rule 11.1 deviation (this type and every conversion to it):
+ * ARINC 653 makes an entry point an address of this type, so a partition
+ * converts the pointer to the function of a process or of the error handler to
+ * it with a cast. Function and object pointers have the same representation on
+ * x86_64 and arm64, and the kernel only jumps to the address.
  */
 typedef   void             (* SYSTEM_ADDRESS_TYPE);
 

@@ -56,7 +56,7 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
- * conditional operator.
+ * conditional operator; the C17 spelling __asm__ of the keyword asm.
  */
 
 /**
@@ -132,15 +132,15 @@
  */
 int64_t psci_host_cpu_on(uint64_t mpidr, uint64_t entry, uint64_t context)
 {
-    register uint64_t x0 asm ("x0") = PSCI_CPU_ON_64;
-    register uint64_t x1 asm ("x1") = mpidr;
-    register uint64_t x2 asm ("x2") = entry;
-    register uint64_t x3 asm ("x3") = context;
+    register uint64_t x0 __asm__ ("x0") = PSCI_CPU_ON_64;
+    register uint64_t x1 __asm__ ("x1") = mpidr;
+    register uint64_t x2 __asm__ ("x2") = entry;
+    register uint64_t x3 __asm__ ("x3") = context;
 
-    asm volatile ("smc #0"
-                  : "+r" (x0), "+r" (x1), "+r" (x2), "+r" (x3)
-                  :
-                  : "memory");
+    __asm__ volatile ("smc #0"
+                      : "+r" (x0), "+r" (x1), "+r" (x2), "+r" (x3)
+                      :
+                      : "memory");
     return (int64_t) x0;
 }
 

@@ -21,7 +21,9 @@
  * status fields are 32- and 64-bit values).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -114,13 +116,13 @@ static void* prime_thread_func(void)
 /*******************************************************************************
  * TESTS MAIN
  *************************095*****************************************************/
-int main ()
+int main (void)
 {
     PROCESS_ATTRIBUTE_TYPE tattr;
     PROCESS_ID_TYPE        thread;
     RETURN_CODE_TYPE       ret_type;
 
-    tattr.ENTRY_POINT = prime_thread_func;
+    tattr.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) prime_thread_func;
     tattr.DEADLINE = HARD;
     tattr.PERIOD = 400000000;
     tattr.STACK_SIZE = 8096;

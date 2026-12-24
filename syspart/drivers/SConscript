@@ -2,6 +2,7 @@
 #
 # Institute for System Programming of the Russian Academy of Sciences
 # Copyright (C) 2016 ISPRAS
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -15,11 +16,16 @@
 #
 # See the GNU General Public License version 3 for more details.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: the driver ne2000, which is empty
+# in every configuration, is not compiled.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('syspart_env')
 
-DRIVERS_LIST = ['ne2000', 'pci', 'qemu_vga', 'radeon']
+# The driver ne2000 has no code without SYS_NEEDS_DRIVER_NE2000, which no
+# configuration defines, and C17 has no empty translation unit.
+DRIVERS_LIST = ['pci', 'qemu_vga', 'radeon']
 
 res_obj_list = []
 for driver_dir in DRIVERS_LIST:

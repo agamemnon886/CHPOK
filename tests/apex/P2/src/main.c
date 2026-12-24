@@ -32,6 +32,9 @@
  * WRITE_SAMPLING_MESSAGE() on a destination port returns INVALID_MODE, and
  * a check that the calendar time comes from the real-time clock (after
  * 2025).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the entry points of processes are
+ * converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -148,7 +151,7 @@ void main(void)
     CREATE_SAMPLING_PORT(sp4_name, 64, DESTINATION, 1000000LL, &SP4, &ret);
     check("create SP4 refresh 1 ms", ret, NO_ERROR);
 
-    attrs.ENTRY_POINT = reader;
+    attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) reader;
     strncpy(attrs.NAME, "reader", sizeof(PROCESS_NAME_TYPE));
     CREATE_PROCESS(&attrs, &pid, &ret);
     START(pid, &ret);

@@ -29,7 +29,9 @@
  * MAX_NAME_LENGTH characters), except the invalid name pointer.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the pragmas that turned off a
- * warning of GCC about the invalid name pointer are removed.
+ * warning of GCC about the invalid name pointer are removed; the entry points
+ * of processes and the error handler are converted to SYSTEM_ADDRESS_TYPE with
+ * a cast.
  */
 
 /*
@@ -136,7 +138,7 @@ static void test_configure_error_handler(void)
 
     CONFIGURE_ERROR_HANDLER(PROCESSES_PAUSE, 0, &ret);
     check("CONFIGURE_ERROR_HANDLER before CREATE_ERROR_HANDLER", ret, INVALID_CONFIG);
-    CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, 8192, &ret);
     check("CREATE_ERROR_HANDLER", ret, NO_ERROR);
     CONFIGURE_ERROR_HANDLER(PROCESSES_PAUSE, 0, &ret);
     check("CONFIGURE_ERROR_HANDLER(PAUSE, core 0)", ret, NO_ERROR);
@@ -241,7 +243,7 @@ static RETURN_CODE_TYPE try_create(const char *name, PRIORITY_TYPE prio,
         .STACK_SIZE = 8096,
         .BASE_PRIORITY = prio,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = dummy,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) dummy,
     };
     strncpy(attrs.NAME, name, sizeof(PROCESS_NAME_TYPE));
     CREATE_PROCESS(&attrs, &pid, &ret);
@@ -375,7 +377,7 @@ void main(void)
         check("create 'sp3' (configured as SP3)", ret, NO_ERROR);
         test_names();
         test_configure_error_handler();
-        attrs.ENTRY_POINT = writer;
+        attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) writer;
         strncpy(attrs.NAME, "writer", sizeof(PROCESS_NAME_TYPE));
         CREATE_PROCESS(&attrs, &pid, &ret);
         {
@@ -383,7 +385,7 @@ void main(void)
             GET_PROCESS_ID(writer_upper_case, &pid2, &ret);
             check("GET_PROCESS_ID('WRITER') for 'writer'", ret, NO_ERROR);
             check("  same id", pid2, pid);
-            attrs.ENTRY_POINT = dummy;
+            attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) dummy;
             strncpy(attrs.NAME, "Writer", sizeof(PROCESS_NAME_TYPE));
             CREATE_PROCESS(&attrs, &pid2, &ret);
             check("CREATE_PROCESS('Writer') when 'writer' exists", ret, NO_ACTION);

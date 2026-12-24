@@ -10,12 +10,15 @@
  * Please follow the coding guidelines described in doc/CODING_GUIDELINES
  *
  *                                      Copyright (c) 2007-2009 POK team
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Created by Jean-Baptiste on 22/03/2018
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the name of a process is printed
  * with a format string. One space on each side of the binary operators; the
- * bodies of if, else and loops are in braces.
+ * bodies of if, else and loops are in braces; (void) for a function without
+ * parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*******************************************************************************
@@ -106,7 +109,7 @@ char *itoa(int value, char *buff, int radix)
   return buff;
 }
 
-static uint32_t my_rand()
+static uint32_t my_rand(void)
 {
     uint32_t bit = ((lfsr >> 0) ^ (lfsr >> 2) ^ (lfsr >> 3) ^ (lfsr >> 5)) & 1;
     return lfsr = (lfsr >> 1) | (bit << 15);
@@ -201,7 +204,7 @@ void* multiply_mat_func(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main ()
+int main (void)
 {
     PARTITION_STATUS_TYPE part_stat;
     RETURN_CODE_TYPE       ret_type;   
@@ -218,7 +221,7 @@ int main ()
 
     PROCESS_ID_TYPE        threads[1 + NB_DIVISIONS];
     PROCESS_ATTRIBUTE_TYPE tattr = {
-        .ENTRY_POINT = generate_mat_func,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) generate_mat_func,
         .DEADLINE = HARD,
         .PERIOD = PROC_PERIOD,
         .STACK_SIZE = 8096,
@@ -240,7 +243,7 @@ int main ()
     for (uint32_t i = 0; i < NB_DIVISIONS; ++i)
     {
         PROCESS_ATTRIBUTE_TYPE tattr = {
-            .ENTRY_POINT = multiply_mat_func,
+            .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) multiply_mat_func,
             .DEADLINE = HARD,
             .PERIOD = PROC_PERIOD,
             .STACK_SIZE = 8096,

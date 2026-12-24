@@ -21,7 +21,8 @@
  *     gen_icache_flooder aarch64 32768 icache_flood_aarch64.h
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; the generated code repeats its blocks with .rept, as C17
+ * limits the length of a string.
  *
  ******************************************************************************/
 
@@ -29,6 +30,18 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* The size of a block of x86_64 code, in bytes: lea (7) and jmp (2). */
+#define X86_64_BLOCK_SIZE 9
+
+/* The size of the x86_64 instruction nop, in bytes. */
+#define X86_64_NOP_SIZE 1
+
+/* The size of a block of AArch64 code, in bytes: adr (4) and br (4). */
+#define AARCH64_BLOCK_SIZE 8
+
+/* The size of the AArch64 instruction nop, in bytes. */
+#define AARCH64_NOP_SIZE 4
 
 /*
  * The generated function executes prog_size bytes of code once: blocks
@@ -46,52 +59,53 @@ static void write_header(FILE* output_file, const char* arch,
     fprintf(output_file, "    __asm__ __volatile__(\n");
 }
 
+/*
+ * Writes code (lines of the assembly string) between .rept and .endr, so that
+ * the assembler repeats it count times: the string stays short (C17 guarantees
+ * only 4095 characters).
+ */
+static void write_repeated(FILE* output_file, uint32_t count, const char* code)
+{
+    if(count > 0)
+    {
+        fprintf(output_file, "        \".rept %u\\n\"\n", count);
+        fputs(code, output_file);
+        fprintf(output_file, "        \".endr\\n\"\n");
+    }
+}
+
 static void write_asm_x86_64(const uint32_t prog_size, FILE* output_file)
 {
-    uint32_t current_size = 0;
-
     write_header(output_file, "x86_64", prog_size);
 
-    /* Blocks of 9 B: lea (7 B) + jmp (2 B) to the next block */
-    while(current_size + 9 <= prog_size)
-    {
-        fprintf(output_file, "        \"lea 1f(%%%%rip), %%%%rax\\n\"\n");
-        fprintf(output_file, "        \"jmp *%%%%rax\\n\"\n");
-        fprintf(output_file, "        \"1:\\n\"\n");
-        current_size += 9;
-    }
+    /* Blocks: lea + jmp to the next block */
+    write_repeated(output_file, prog_size / X86_64_BLOCK_SIZE,
+                   "        \"lea 1f(%%rip), %%rax\\n\"\n"
+                   "        \"jmp *%%rax\\n\"\n"
+                   "        \"1:\\n\"\n");
 
-    /* Padding with 1-byte NOPs */
-    while(current_size < prog_size)
-    {
-        fprintf(output_file, "        \"nop\\n\"\n");
-        ++current_size;
-    }
+    /* Padding with NOPs */
+    write_repeated(output_file,
+                   (prog_size % X86_64_BLOCK_SIZE) / X86_64_NOP_SIZE,
+                   "        \"nop\\n\"\n");
 
     fprintf(output_file, "        : : : \"rax\");\n}\n");
 }
 
 static void write_asm_aarch64(const uint32_t prog_size, FILE* output_file)
 {
-    uint32_t current_size = 0;
-
     write_header(output_file, "aarch64", prog_size);
 
-    /* Blocks of 8 B: adr + br to the next block */
-    while(current_size + 8 <= prog_size)
-    {
-        fprintf(output_file, "        \"adr x16, 1f\\n\"\n");
-        fprintf(output_file, "        \"br x16\\n\"\n");
-        fprintf(output_file, "        \"1:\\n\"\n");
-        current_size += 8;
-    }
+    /* Blocks: adr + br to the next block */
+    write_repeated(output_file, prog_size / AARCH64_BLOCK_SIZE,
+                   "        \"adr x16, 1f\\n\"\n"
+                   "        \"br x16\\n\"\n"
+                   "        \"1:\\n\"\n");
 
-    /* Padding with NOPs (4 B each) */
-    while(current_size + 4 <= prog_size)
-    {
-        fprintf(output_file, "        \"nop\\n\"\n");
-        current_size += 4;
-    }
+    /* Padding with NOPs */
+    write_repeated(output_file,
+                   (prog_size % AARCH64_BLOCK_SIZE) / AARCH64_NOP_SIZE,
+                   "        \"nop\\n\"\n");
 
     fprintf(output_file, "        : : : \"x16\");\n}\n");
 }

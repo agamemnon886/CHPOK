@@ -25,7 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; the entry points of processes and the error handler are
+ * converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -174,7 +175,8 @@ static void demo(void)
 
     /* Both services are allowed only during initialization. */
     configure(PROCESSES_PAUSE, 0, " (partition is in NORMAL mode)");
-    CREATE_ERROR_HANDLER(error_handler, STACK_BYTES, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler,
+        STACK_BYTES, &ret);
     printf("demo: CREATE_ERROR_HANDLER: %s (partition is in NORMAL mode)\n",
            return_code_name(ret));
 
@@ -230,7 +232,7 @@ static PROCESS_ID_TYPE create_process(const char *name, void (*entry)(void),
         .STACK_SIZE = STACK_BYTES,
         .BASE_PRIORITY = priority,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = entry,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) entry,
     };
 
     strncpy(attrs.NAME, name, sizeof(PROCESS_NAME_TYPE));
@@ -251,9 +253,11 @@ void main(void)
 
     configure(PROCESSES_PAUSE, 0, " (no error handler yet)");
 
-    CREATE_ERROR_HANDLER(error_handler, STACK_BYTES, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler,
+        STACK_BYTES, &ret);
     printf("P1: CREATE_ERROR_HANDLER: %s\n", return_code_name(ret));
-    CREATE_ERROR_HANDLER(error_handler, STACK_BYTES, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler,
+        STACK_BYTES, &ret);
     printf("P1: CREATE_ERROR_HANDLER again: %s\n", return_code_name(ret));
 
     /*

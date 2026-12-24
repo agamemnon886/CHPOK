@@ -33,6 +33,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the names in @typename are
  * written without backticks; the function declarations are hidden from
  * Doxygen by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: a component without a state, in
+ * ports or out ports has no member for them, as C17 has no empty structure.
  */
 
 #ifndef {{component.name}}_GEN_H
@@ -50,6 +53,7 @@
     #include <interfaces/{{p.type}}_gen.h>
 {% endfor %}
 
+{% if component.state_struct %}
 /**
  * @typename {{component.name}}_state
  *
@@ -58,18 +62,17 @@
  * (state_struct in its configuration).
  */
 typedef struct {
- {% if component.state_struct %}
   {%for name, type in component.state_struct.items()%}
     {{type}} {{name}};
     /**< {{component.get('state_doc', {}).get(name, '')
         | wordwrap(66, False, '\n     * ')}} */
   {% endfor %}
- {% endif %}
 }{{component.name}}_state;
+{% endif %}
 
 {% macro port_list(ports) %}
   {%- for p in ports %}{{p.name}} ({{p.type}}){{ ', ' if not loop.last }}
-  {%- else %}none{% endfor %}
+  {%- endfor %}
 {%- endmacro %}
 /**
  * @typename {{component.name}}
@@ -80,7 +83,10 @@ typedef struct {
  * {{component.get('description', '') | wordwrap(73, False, '\n * ')}}
  */
 typedef struct {
+    {% if component.state_struct %}
     {{component.name}}_state state; /**< The state of the instance. */
+    {% endif %}
+    {% if component.in_ports %}
     struct {
         {% for p in component.in_ports %}
             struct {
@@ -90,6 +96,8 @@ typedef struct {
     } in;
     /**< The in ports, each with the operations of its interface that the
      * component implements: {{port_list(component.in_ports)}}. */
+    {% endif %}
+    {% if component.out_ports %}
     struct {
         {% for p in component.out_ports %}
           {% if p.is_array %}
@@ -108,6 +116,7 @@ typedef struct {
     /**< The out ports, each with the operations of the component it is
      * connected to and that component (owner):
      * {{port_list(component.out_ports)}}. */
+    {% endif %}
 } {{component.name}};
 
 

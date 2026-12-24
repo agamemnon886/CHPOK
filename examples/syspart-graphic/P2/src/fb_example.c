@@ -24,7 +24,8 @@
  * typedef names.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; the pixels of the picture are 32-bit numbers, read without
+ * a cast.
  */
 
 #include <stdio.h>
@@ -40,7 +41,7 @@ struct gimp_image {
   uint32_t      width;
   uint32_t      height;
   uint32_t      bytes_per_pixel; /* 2:RGB16, 3:RGB, 4:RGBA */
-  uint8_t pixel_data[];
+  uint32_t pixel_data[]; /* From the lowest byte: red, green, blue, alpha */
 };
 
 extern const struct gimp_image gimp_image; //Image of airplane
@@ -55,7 +56,7 @@ static void draw_image(uwrm_scm_direct_fb_t *fb, int32_t x_start,
             addr = (uint32_t *) fb->back_surface + (y + y_start) * fb->width +
                 x + x_start;
             uint32_t rgba_pixel =
-                (((uint32_t*)gimp_image.pixel_data)[y * gimp_image.width + x]);
+                gimp_image.pixel_data[y * gimp_image.width + x];
             *addr = rgba_to_argb(rgba_pixel);
         }
     }

@@ -18,7 +18,9 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -317,7 +319,7 @@ void* small_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     RETURN_CODE_TYPE       ret_type;
 
@@ -359,7 +361,7 @@ int main()
     PROCESS_ATTRIBUTE_TYPE th_attr_small;
 
      /* Set Small process */
-    th_attr_small.ENTRY_POINT = small_thread;
+    th_attr_small.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) small_thread;
     th_attr_small.DEADLINE = HARD;
     th_attr_small.PERIOD = 1000000000;
     th_attr_small.STACK_SIZE = 8192;

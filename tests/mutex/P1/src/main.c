@@ -29,7 +29,8 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; the entry points of processes and the error handler are
+ * converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -374,7 +375,7 @@ static PROCESS_ID_TYPE create(const char *name, void (*entry)(void), PRIORITY_TY
         .STACK_SIZE = 8192,
         .BASE_PRIORITY = prio,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = entry,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) entry,
     };
 
     strncpy(attrs.NAME, name, sizeof(PROCESS_NAME_TYPE));
@@ -456,7 +457,7 @@ void main(void)
     check("main: RESET_MUTEX(M2, MAIN_PROCESS_ID)", ret, NO_ERROR);
     check_available("main: M2 after reset", M2);
 
-    CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, 8192, &ret);
     pidA = create("A", proc_a, 10);
     pidB = create("B", proc_b, 15);
     pidC = create("C", proc_c, 12);

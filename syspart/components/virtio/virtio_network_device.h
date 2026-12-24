@@ -32,6 +32,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the format is one of the arguments
+ * of PRINTF(), without the GNU extension , ##__VA_ARGS__.
  */
 
 #ifndef VIRTIO_NETWORK_DEVICE_H
@@ -153,10 +156,9 @@ typedef struct {
  * "VIRTIO_NET_DEV: ", its result discarded.
  *
  * @params_macro
- * @row{fmt, @d{The format (a string literal).}}
- * @row{..., @d{Its arguments.}}
+ * @row{..., @d{The format (a string literal) and its arguments.}}
  * @endtable
  */
-#define PRINTF(fmt, ...) (void) printf("VIRTIO_NET_DEV: " fmt, ##__VA_ARGS__)
+#define PRINTF(...) (void) printf("VIRTIO_NET_DEV: " __VA_ARGS__)
 
 #endif

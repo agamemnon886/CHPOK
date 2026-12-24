@@ -14,7 +14,8 @@
  * result is kept as a float (converting -1 to unsigned int is undefined).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; (void) for a function without parameters; the entry points
+ * of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -54,7 +55,7 @@ float get_matrix_val(int i, int j)
     return matrix[i][j];
 }
 
-void matconv()
+void matconv(void)
 {
     const int kernel_bound = KERNEL_SIZE / 2;
 
@@ -123,7 +124,7 @@ void* matconv_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_matconv;
     PROCESS_ATTRIBUTE_TYPE th_attr_matconv;
@@ -132,7 +133,7 @@ int main()
 
 
     /* Set MATCONV manipulation process */
-    th_attr_matconv.ENTRY_POINT = matconv_thread;
+    th_attr_matconv.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) matconv_thread;
     th_attr_matconv.DEADLINE = HARD;
     th_attr_matconv.PERIOD = 1000000000;
     th_attr_matconv.STACK_SIZE = 4096;

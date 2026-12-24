@@ -46,6 +46,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: container_of() is a plain
+ * expression, without the GNU extensions statement expression and typeof.
  */
 
 #ifndef POK_COMMON_H
@@ -91,15 +94,12 @@
  * 
  * Implementation is taken from Linux kernel.
  *
- * MISRA C:2025 Rule 11.3, Rule 11.4, Rule 18.4 and Dir 1.2 deviation: going
- * from a member back to the structure that contains it needs a conversion
- * between object pointer types and pointer arithmetic outside the member;
- * typeof(((type *)0)->member) converts 0 to a pointer only to name the
- * member's type (it isn't evaluated). This is
- * correct only if ptr points to the member of a 'type' object, which is how
- * the intrusive lists and the partition/thread structures are built. The
- * GNU extensions (statement expression, typeof) make the compiler check
- * that ptr has the member's type, which plain C can't express.
+ * MISRA C:2025 Rule 11.3 and Rule 18.4 deviation: going from a member back to
+ * the structure that contains it needs a conversion between object pointer
+ * types and pointer arithmetic outside the member. This is correct only if ptr
+ * points to the member of a 'type' object, which is how the intrusive lists and
+ * the partition/thread structures are built. The compiler doesn't check that
+ * ptr has the member's type, which plain C can't express.
  */
 
 /**
@@ -116,9 +116,8 @@
  * @row{member, @d{The name of the member within the container.}}
  * @endtable
  */
-#define container_of(ptr, type, member) ({                   \
-    const typeof( ((type *)0)->member)* container_of_mptr = (ptr); \
-    (type *)( (char*) container_of_mptr - offsetof(type, member) ); })
+#define container_of(ptr, type, member) \
+    ((type *) ((char *) (ptr) - offsetof(type, member)))
 
 /*
  * Rounds a value up to a multiple of an alignment.

@@ -21,7 +21,8 @@
  *****************************************************************************
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
- * conditional operator.
+ * conditional operator; the generated code repeats its blocks with .rept, as
+ * C17 limits the length of a string.
  */
 
 #include <stdio.h>
@@ -31,24 +32,52 @@
 
 #define PAGE_SIZE 4096
 
+/* The size of the x86_64 instruction nop, in bytes. */
+#define X86_64_NOP_SIZE 1
+
+/* The size of the AArch64 instruction nop, in bytes. */
+#define AARCH64_NOP_SIZE 4
+
 /*
  * The generated function touches one instruction page after another: each
  * page-aligned block jumps indirectly to the start of the next page. A last
  * page of NOPs follows the final jump.
  */
 
+/*
+ * Writes code (lines of the assembly string) between .rept and .endr, so that
+ * the assembler repeats it count times: the string stays short (C17 guarantees
+ * only 4095 characters).
+ */
+static void write_repeated(FILE* output_file, uint32_t count, const char* code)
+{
+    if(count > 0)
+    {
+        fprintf(output_file, "        \".rept %u\\n\"\n", count);
+        fputs(code, output_file);
+        fprintf(output_file, "        \".endr\\n\"\n");
+    }
+}
+
 static void write_asm(const char* arch, const uint32_t nb_pages,
                       FILE* output_file)
 {
-    uint32_t page;
-    uint32_t i;
-    const int x86 = strcmp(arch, "x86_64") == 0;
-    uint32_t nop_size = 4;
+    uint32_t nop_size = AARCH64_NOP_SIZE;
     const char *scratch = "x16";
+    const char *block = "        \".balign 4096\\n\"\n"
+                        "        \"adr x16, 1f\\n\"\n"
+                        "        \"br x16\\n\"\n"
+                        "        \".balign 4096\\n\"\n"
+                        "        \"1:\\n\"\n";
 
-    if (x86) {
-        nop_size = 1;
+    if (strcmp(arch, "x86_64") == 0) {
+        nop_size = X86_64_NOP_SIZE;
         scratch = "rax";
+        block = "        \".balign 4096\\n\"\n"
+                "        \"lea 1f(%%rip), %%rax\\n\"\n"
+                "        \"jmp *%%rax\\n\"\n"
+                "        \".balign 4096\\n\"\n"
+                "        \"1:\\n\"\n";
     }
 
     fprintf(output_file,
@@ -58,28 +87,11 @@ static void write_asm(const char* arch, const uint32_t nb_pages,
     fprintf(output_file, "void asm_tbl_flood(void)\n{\n");
     fprintf(output_file, "    __asm__ __volatile__(\n");
 
-    for(page = 0; page < nb_pages - 1; ++page)
-    {
-        fprintf(output_file, "        \".balign 4096\\n\"\n");
-        if(x86)
-        {
-            fprintf(output_file, "        \"lea 1f(%%%%rip), %%%%rax\\n\"\n");
-            fprintf(output_file, "        \"jmp *%%%%rax\\n\"\n");
-        }
-        else
-        {
-            fprintf(output_file, "        \"adr x16, 1f\\n\"\n");
-            fprintf(output_file, "        \"br x16\\n\"\n");
-        }
-        fprintf(output_file, "        \".balign 4096\\n\"\n");
-        fprintf(output_file, "        \"1:\\n\"\n");
-    }
+    write_repeated(output_file, nb_pages - 1, block);
 
     /* Last page: NOPs, so that nothing unknown follows the last jump */
-    for(i = 0; i < PAGE_SIZE; i += nop_size)
-    {
-        fprintf(output_file, "        \"nop\\n\"\n");
-    }
+    write_repeated(output_file, PAGE_SIZE / nop_size,
+                   "        \"nop\\n\"\n");
 
     fprintf(output_file, "        : : : \"%s\");\n}\n", scratch);
 }

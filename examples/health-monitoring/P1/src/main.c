@@ -29,7 +29,8 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -144,7 +145,7 @@ static void create_port_and_writer(void)
     RETURN_CODE_TYPE ret;
     PROCESS_ID_TYPE pid;
     PROCESS_ATTRIBUTE_TYPE attributes = {
-        .ENTRY_POINT = writer,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) writer,
         .STACK_SIZE = 8096,
         .BASE_PRIORITY = MIN_PRIORITY_VALUE,
         .PERIOD = INFINITE_TIME_VALUE,

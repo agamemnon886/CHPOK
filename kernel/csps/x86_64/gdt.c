@@ -51,6 +51,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -115,7 +117,7 @@ static tss_t pok_tss __attribute__((aligned(16)));
  */
 static void cpu_load_gdt(const sysdesc_t* desc)
 {
-   asm volatile ("lgdt %0" : : "m" (*desc));
+   __asm__ volatile ("lgdt %0" : : "m" (*desc));
 }
 
 /**
@@ -155,7 +157,7 @@ static void cpu_load_gdt(const sysdesc_t* desc)
  */
 static void cpu_load_task_register(uint16_t selector)
 {
-   asm volatile ("ltr %w0" : : "r" (selector));
+   __asm__ volatile ("ltr %w0" : : "r" (selector));
 }
 
 /**

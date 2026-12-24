@@ -19,7 +19,9 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -48,7 +50,7 @@ double x2[2];
 
 int flag;
 
-int  qurt()
+int  qurt(void)
 {
 	double  d, w1, w2;
 
@@ -129,7 +131,7 @@ void* qurt_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_qurt;
     PROCESS_ATTRIBUTE_TYPE th_attr_qurt;
@@ -138,7 +140,7 @@ int main()
 
 
     /* Set QURT manipulation process */
-    th_attr_qurt.ENTRY_POINT = qurt_thread;
+    th_attr_qurt.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) qurt_thread;
     th_attr_qurt.DEADLINE = HARD;
     th_attr_qurt.PERIOD = 100000000;
     th_attr_qurt.STACK_SIZE = 8192;

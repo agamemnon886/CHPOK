@@ -71,7 +71,7 @@
  * kernel/include/gdb.h).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
- * conditional operator.
+ * conditional operator; the C17 spelling __asm__ of the keyword asm.
  */
 
 /**
@@ -143,7 +143,7 @@ static uint64_t cpu_read_dr6(void)
 {
     uint64_t value;
 
-    asm volatile ("mov %%dr6, %0" : "=r" (value));
+    __asm__ volatile ("mov %%dr6, %0" : "=r" (value));
     return value;
 }
 
@@ -184,7 +184,7 @@ static uint64_t cpu_read_dr6(void)
  */
 static void cpu_write_dr6(uint64_t value)
 {
-    asm volatile ("mov %0, %%dr6" : : "r" (value));
+    __asm__ volatile ("mov %0, %%dr6" : : "r" (value));
 }
 
 /**
@@ -224,7 +224,7 @@ static void cpu_write_dr6(uint64_t value)
  */
 static void cpu_write_dr7(uint64_t value)
 {
-    asm volatile ("mov %0, %%dr7" : : "r" (value));
+    __asm__ volatile ("mov %0, %%dr7" : : "r" (value));
 }
 
 /**
@@ -286,16 +286,16 @@ static void cpu_write_dr_addr(uint32_t index, uint64_t value)
     switch (index)
     {
     case 0U:
-        asm volatile ("mov %0, %%dr0" : : "r" (value));
+        __asm__ volatile ("mov %0, %%dr0" : : "r" (value));
         break;
     case 1U:
-        asm volatile ("mov %0, %%dr1" : : "r" (value));
+        __asm__ volatile ("mov %0, %%dr1" : : "r" (value));
         break;
     case 2U:
-        asm volatile ("mov %0, %%dr2" : : "r" (value));
+        __asm__ volatile ("mov %0, %%dr2" : : "r" (value));
         break;
     case 3U:
-        asm volatile ("mov %0, %%dr3" : : "r" (value));
+        __asm__ volatile ("mov %0, %%dr3" : : "r" (value));
         break;
     default:
         // There are only 4 address registers.

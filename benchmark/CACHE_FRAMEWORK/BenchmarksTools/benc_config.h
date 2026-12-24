@@ -13,6 +13,10 @@
  * (cache geometry, ARCH_* selection) comes from BENCH_TOOLS/arch_config.h
  * and depends on the target (x86_64 or aarch64) instead of a fixed PowerPC
  * e200z7 one.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the format is one of the arguments
+ * of OUTPUT(), without the GNU extension , ##__VA_ARGS__, and the result of
+ * printf() is discarded explicitly.
  ******************************************************************************/
 
 #ifndef __CONFIG_H_
@@ -59,9 +63,9 @@
 #elif OPERATING_SYSTEM == CHPOK
 
 #if OUTPUT_ENABLED
-#define OUTPUT(FMT, ...) printf(FMT, ##__VA_ARGS__)
+#define OUTPUT(...) ((void) printf(__VA_ARGS__))
 #else
-#define OUTPUT(FMT, ...)
+#define OUTPUT(...)
 #endif
 
 #include <stdio.h>

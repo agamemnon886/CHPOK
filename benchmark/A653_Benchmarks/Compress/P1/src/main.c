@@ -28,7 +28,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces; if and else
- * instead of the conditional operator.
+ * instead of the conditional operator; (void) for a function without
+ * parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -604,7 +606,7 @@ void output( code_int code )
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_compress;
     PROCESS_ATTRIBUTE_TYPE th_attr_compress;
@@ -613,7 +615,7 @@ int main()
 
 
     /* Set COMPRESS manipulation process */
-    th_attr_compress.ENTRY_POINT = compress_thread;
+    th_attr_compress.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) compress_thread;
     th_attr_compress.DEADLINE = HARD;
     th_attr_compress.PERIOD = 10000000000;
     th_attr_compress.STACK_SIZE = 8192;

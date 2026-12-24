@@ -16,7 +16,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the sums, which the benchmark only
  * computes, are marked as not used. One space on each side of the binary
  * operators; the bodies of if, else and loops are in braces; if and else
- * instead of the conditional operator.
+ * instead of the conditional operator; (void) for a function without
+ * parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast; assert() is a statement, whose two cases had
+ * different types.
  *
  ******************************************************************************/
 
@@ -37,11 +40,11 @@
 #define MIN_EDGS 0
 #define MAX_EDGE 255
 
-#define assert(expr) ( \
-    (expr) ? \
-    ((void) 0) : \
-    OUTPUT("ASSERT Failed") \
-)
+#define assert(expr) do { \
+    if (!(expr)) { \
+        OUTPUT("ASSERT Failed"); \
+    } \
+} while (0)
 
 /*
  * main()
@@ -65,7 +68,7 @@ int randInt(int minimum_number, int max_number) {
     return rand() % (max_number + 1 - minimum_number) + minimum_number;
 }
 
-void closure()
+void closure(void)
 {
     unsigned int *din, *dout;
     unsigned int n;
@@ -171,7 +174,7 @@ void* transitive_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_transitive;
     PROCESS_ATTRIBUTE_TYPE th_attr_transitive;
@@ -180,7 +183,7 @@ int main()
 
 
     /* Set TRANSITIVE manipulation process */
-    th_attr_transitive.ENTRY_POINT = transitive_thread;
+    th_attr_transitive.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) transitive_thread;
     th_attr_transitive.DEADLINE = HARD;
     th_attr_transitive.PERIOD = 1000000000;
     th_attr_transitive.STACK_SIZE = 4096;

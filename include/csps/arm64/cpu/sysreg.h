@@ -56,6 +56,9 @@
  * exception level in CurrentEL and the bits of HCR_EL2, CNTHCTL_EL2 and
  * CPACR_EL1 that the start-up code sets are macros here, for the assembly
  * of the kernel and of the hypervisor.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm; read_sysreg() is marked with __extension__.
  */
 
 #ifndef JET_ARM64_SYSREG_H
@@ -223,13 +226,13 @@
 /*
  * MISRA C:2025 Dir 1.2 and Dir 4.3 deviation (this header): system registers
  * are reached with GNU inline assembly, isolated in these macros and in
- * isb(); read_sysreg() is a GNU statement expression, so that it yields the
- * value read. Rule 20.10 (advisory): # makes the register name a part of the
- * instruction.
+ * isb(); read_sysreg() is a GNU statement expression, marked with
+ * __extension__, so that it yields the value read. Rule 20.10
+ * (advisory): # makes the register name a part of the instruction.
  */
-#define read_sysreg(reg) ({                                 \
+#define read_sysreg(reg) __extension__ ({                   \
     uint64_t sysreg_val;                                    \
-    asm volatile("mrs %0, " #reg : "=r" (sysreg_val));      \
+    __asm__ volatile("mrs %0, " #reg : "=r" (sysreg_val));  \
     sysreg_val;                                             \
 })
 
@@ -246,8 +249,8 @@
  */
 #define write_sysreg(reg, val) do {                         \
     uint64_t sysreg_val = (uint64_t)(val);                  \
-    asm volatile("msr " #reg ", %0" : : "r" (sysreg_val)    \
-                 : "memory");                               \
+    __asm__ volatile("msr " #reg ", %0" :                   \
+                     : "r" (sysreg_val) : "memory");        \
 } while(false)
 
 /*
@@ -256,7 +259,7 @@
  */
 static inline void isb(void)
 {
-    asm volatile("isb" ::: "memory");
+    __asm__ volatile("isb" ::: "memory");
 }
 
 /**

@@ -77,7 +77,8 @@
  * The warning of clang about the conversion %mls, which it doesn't know, is
  * turned off for its two checks; if and else instead of the conditional
  * operator; the check of DBL_MAX names the requirement of the double, HLR 05 of
- * __libc_format_float().
+ * __libc_format_float(); the entry points of processes and the error handler
+ * are converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 /*
@@ -3355,7 +3356,7 @@ void main(void)
         .STACK_SIZE = 8192,
         .BASE_PRIORITY = 10,
         .DEADLINE = SOFT,
-        .ENTRY_POINT = errno_process,
+        .ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) errno_process,
         .NAME = "ERRNO",
     };
 
@@ -3377,7 +3378,7 @@ void main(void)
     test_setjmp();
     test_profile();
     fails += lang_test();
-    CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, 8192, &ret);
     check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     CREATE_PROCESS(&attrs, &pid, &ret);
     check_int("CREATE_PROCESS(ERRNO)", ret, NO_ERROR);

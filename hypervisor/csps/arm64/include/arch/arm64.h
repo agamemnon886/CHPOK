@@ -38,6 +38,9 @@
  * architecture is in hypervisor/csps); read_sysreg(), write_sysreg() and isb()
  * come from include/csps/arm64/cpu/sysreg.h, shared with the kernel (they were
  * HV_READ_SYSREG, HV_WRITE_SYSREG and arm64_isb()).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 /*
@@ -65,7 +68,7 @@
  */
 static inline void arm64_dsb_ish(void)
 {
-    asm volatile ("dsb ish" : : : "memory");
+    __asm__ volatile ("dsb ish" : : : "memory");
 }
 
 /*
@@ -74,7 +77,7 @@ static inline void arm64_dsb_ish(void)
  */
 static inline void arm64_dmb_ish(void)
 {
-    asm volatile ("dmb ish" : : : "memory");
+    __asm__ volatile ("dmb ish" : : : "memory");
 }
 
 /*
@@ -82,7 +85,7 @@ static inline void arm64_dmb_ish(void)
  */
 static inline void arm64_mask_all(void)
 {
-    asm volatile ("msr daifset, #0xf" : : : "memory");
+    __asm__ volatile ("msr daifset, #0xf" : : : "memory");
 }
 
 /*
@@ -90,7 +93,7 @@ static inline void arm64_mask_all(void)
  */
 static inline void arm64_wfi(void)
 {
-    asm volatile ("wfi" : : : "memory");
+    __asm__ volatile ("wfi" : : : "memory");
 }
 
 /*
@@ -98,7 +101,7 @@ static inline void arm64_wfi(void)
  */
 static inline void arm64_yield(void)
 {
-    asm volatile ("yield" : : : "memory");
+    __asm__ volatile ("yield" : : : "memory");
 }
 
 /*
@@ -107,7 +110,7 @@ static inline void arm64_yield(void)
  */
 static inline void arm64_dc_cvac(uint64_t address)
 {
-    asm volatile ("dc cvac, %0" : : "r" (address) : "memory");
+    __asm__ volatile ("dc cvac, %0" : : "r" (address) : "memory");
 }
 
 /*
@@ -115,7 +118,7 @@ static inline void arm64_dc_cvac(uint64_t address)
  */
 static inline void arm64_ic_iallu(void)
 {
-    asm volatile ("ic iallu" : : : "memory");
+    __asm__ volatile ("ic iallu" : : : "memory");
 }
 
 /*
@@ -124,7 +127,7 @@ static inline void arm64_ic_iallu(void)
  */
 static inline void arm64_tlbi_vmalls12e1(void)
 {
-    asm volatile ("tlbi vmalls12e1" : : : "memory");
+    __asm__ volatile ("tlbi vmalls12e1" : : : "memory");
 }
 
 /*
@@ -135,12 +138,12 @@ static inline uint32_t arm64_xchg32(volatile uint32_t *word, uint32_t value)
     uint32_t old;
     uint32_t failed;
 
-    asm volatile ("1: ldaxr %w0, %2\n"
-                  "   stxr %w1, %w3, %2\n"
-                  "   cbnz %w1, 1b"
-                  : "=&r" (old), "=&r" (failed), "+Q" (*word)
-                  : "r" (value)
-                  : "memory");
+    __asm__ volatile ("1: ldaxr %w0, %2\n"
+                      "   stxr %w1, %w3, %2\n"
+                      "   cbnz %w1, 1b"
+                      : "=&r" (old), "=&r" (failed), "+Q" (*word)
+                      : "r" (value)
+                      : "memory");
     return old;
 }
 

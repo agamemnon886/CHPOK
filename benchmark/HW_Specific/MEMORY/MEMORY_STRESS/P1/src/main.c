@@ -26,7 +26,9 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the value read by the walk is
- * marked as not used. One space on each side of the binary operators.
+ * marked as not used. One space on each side of the binary operators; (void)
+ * for a function without parameters; the entry points of processes are
+ * converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -143,7 +145,7 @@ void* mem_thread_func_0(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_mem_0;
     PROCESS_ATTRIBUTE_TYPE tattr_mem_0;
@@ -152,7 +154,7 @@ int main()
 
 
     /* Set MEM manipulation process */
-    tattr_mem_0.ENTRY_POINT = mem_thread_func_0;
+    tattr_mem_0.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) mem_thread_func_0;
     tattr_mem_0.DEADLINE = HARD;
     tattr_mem_0.PERIOD = 200000000;
     tattr_mem_0.STACK_SIZE = 8192;

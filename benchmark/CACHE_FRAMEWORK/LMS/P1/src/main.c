@@ -19,7 +19,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: log() is defined with a prototype.
  * One space on each side of the binary operators; the bodies of if, else and
- * loops are in braces.
+ * loops are in braces; (void) for a function without parameters; the entry
+ * points of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -55,7 +56,7 @@ static float log(float r)
   return 4.5;
 }
 
-static float gaussian()
+static float gaussian(void)
 {
     static int ready = 0;       /* flag to indicated stored value */
     static float gstore;        /* place to store other value */
@@ -205,7 +206,7 @@ void* lms_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_lms;
     PROCESS_ATTRIBUTE_TYPE th_attr_lms;
@@ -214,7 +215,7 @@ int main()
 
 
     /* Set LMS manipulation process */
-    th_attr_lms.ENTRY_POINT = lms_thread;
+    th_attr_lms.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) lms_thread;
     th_attr_lms.DEADLINE = HARD;
     th_attr_lms.PERIOD = 100000000;
     th_attr_lms.STACK_SIZE = 4096;

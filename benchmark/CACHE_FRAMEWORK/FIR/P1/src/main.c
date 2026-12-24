@@ -1,5 +1,7 @@
 /* Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  */
 /*******************************************************************************
  * ARINC-653 RTOS Benchmark
@@ -179,7 +181,7 @@ float gaussian()
 
 *************************************************************************/
 
-static float gaussian()
+static float gaussian(void)
 {
     static int ready = 0;       /* flag to indicated stored value */
     static float gstore;        /* place to store other value */
@@ -291,7 +293,7 @@ void* fir_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_fir;
     PROCESS_ATTRIBUTE_TYPE th_attr_fir;
@@ -300,7 +302,7 @@ int main()
 
 
     /* Set FIR manipulation process */
-    th_attr_fir.ENTRY_POINT = fir_thread;
+    th_attr_fir.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) fir_thread;
     th_attr_fir.DEADLINE = HARD;
     th_attr_fir.PERIOD = 200000000;
     th_attr_fir.STACK_SIZE = 4096;

@@ -22,7 +22,9 @@
  * larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; (void) for
+ * a function without parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -157,7 +159,7 @@ void* gen_thread_func(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main ()
+int main (void)
 {
     PROCESS_ATTRIBUTE_TYPE tattr_gen;
     PROCESS_ATTRIBUTE_TYPE tattr_sort;
@@ -168,7 +170,7 @@ int main ()
     printf("Init SORT3 partition\n");
 
     /* Set GENERATOR process */
-    tattr_gen.ENTRY_POINT = gen_thread_func;
+    tattr_gen.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) gen_thread_func;
     tattr_gen.DEADLINE = HARD;
     tattr_gen.PERIOD = 4700000000;
     tattr_gen.STACK_SIZE = 8192;
@@ -177,7 +179,7 @@ int main ()
     memcpy(&tattr_gen.NAME, "GEN_A653\0", 9 * sizeof(char));
 
     /* Set SORTER process */
-    tattr_sort.ENTRY_POINT = sort_thread_func;
+    tattr_sort.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) sort_thread_func;
     tattr_sort.DEADLINE = HARD;
     tattr_sort.PERIOD = 4700000000;
     tattr_sort.STACK_SIZE = 8192;

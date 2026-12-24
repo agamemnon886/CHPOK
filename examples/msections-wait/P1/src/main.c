@@ -19,6 +19,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: struct msection is used by its
  * typedef name, msection_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the entry points of processes are
+ * converted to SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 #include <stdio.h>
@@ -90,7 +93,7 @@ static int32_t real_main(void)
     msection_init(&s);
 
     // create process 1
-    process_attrs.ENTRY_POINT = first_process;
+    process_attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) first_process;
     strncpy(process_attrs.NAME, "process 1", sizeof(PROCESS_NAME_TYPE));
 
     CREATE_PROCESS(&process_attrs, &pid, &ret);
@@ -110,7 +113,7 @@ static int32_t real_main(void)
     }
 
     // create process 2
-    process_attrs.ENTRY_POINT = second_process;
+    process_attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) second_process;
     process_attrs.BASE_PRIORITY ++;
     strncpy(process_attrs.NAME, "process 2", sizeof(PROCESS_NAME_TYPE));
 

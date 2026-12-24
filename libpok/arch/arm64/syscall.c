@@ -52,6 +52,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 /**
@@ -107,14 +110,14 @@
  */
 int32_t lja_do_syscall (pok_syscall_id_e syscall_id, pok_syscall_args_t* args)
 {
-   register uint64_t x0 asm("x0") = (uint64_t)syscall_id;
-   register uint64_t x1 asm("x1") = (uint64_t)(uintptr_t)args;
+   register uint64_t x0 __asm__("x0") = (uint64_t)syscall_id;
+   register uint64_t x1 __asm__("x1") = (uint64_t)(uintptr_t)args;
 
    // The kernel reads arguments and may write to user memory.
-   asm volatile ("svc #0"
-                 : "+r" (x0)
-                 : "r" (x1)
-                 : "memory");
+   __asm__ volatile ("svc #0"
+                     : "+r" (x0)
+                     : "r" (x1)
+                     : "memory");
 
    return (int32_t)x0;
 }

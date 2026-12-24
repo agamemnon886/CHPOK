@@ -10,7 +10,8 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  */
 #include <stdio.h>
 #include <string.h>
@@ -65,7 +66,7 @@ static int32_t real_main(void)
     };
 
     // create process 1
-    process_attrs.ENTRY_POINT = first_process;
+    process_attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) first_process;
     strncpy(process_attrs.NAME, "process 1", sizeof(PROCESS_NAME_TYPE));
 
     CREATE_PROCESS(&process_attrs, &pid, &ret);

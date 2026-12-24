@@ -77,6 +77,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
+ * keyword asm.
  */
 
 /**
@@ -189,7 +192,7 @@ void pok_arch_init (void)
  */
 void ja_preempt_disable(void)
 {
-  asm volatile ("cli" ::: "memory");
+  __asm__ volatile ("cli" ::: "memory");
 }
 
 /**
@@ -224,7 +227,7 @@ void ja_preempt_disable(void)
  */
 void ja_preempt_enable(void)
 {
-  asm volatile ("sti" ::: "memory");
+  __asm__ volatile ("sti" ::: "memory");
 }
 
 /**
@@ -265,7 +268,7 @@ static uintptr_t get_flags(void)
 {
   uintptr_t ret;
 
-  asm volatile(
+  __asm__ volatile(
     "pushfq\n"
     "pop %0"
     : "=rm" (ret)
@@ -366,7 +369,7 @@ _Noreturn void ja_inf_loop(void)
 {
    while (true)
    {
-      asm volatile ("hlt");
+      __asm__ volatile ("hlt");
    }
 }
 

@@ -19,7 +19,8 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; (void) for a function without parameters; the entry points
+ * of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
  ******************************************************************************/
 
@@ -191,7 +192,7 @@ DCTELEM data[64];
  */
 
 GLOBAL void
-jpeg_fdct_islow ()
+jpeg_fdct_islow (void)
 {
   INT32 tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7;
   INT32 tmp10, tmp11, tmp12, tmp13;
@@ -382,7 +383,7 @@ void* dct_thread(void)
 /*******************************************************************************
  * TESTS MAIN
  ******************************************************************************/
-int main()
+int main(void)
 {
     PROCESS_ID_TYPE        thread_dct;
     PROCESS_ATTRIBUTE_TYPE th_attr_dct;
@@ -391,7 +392,7 @@ int main()
 
 
     /* Set DCT manipulation process */
-    th_attr_dct.ENTRY_POINT = dct_thread;
+    th_attr_dct.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) dct_thread;
     th_attr_dct.DEADLINE = HARD;
     th_attr_dct.PERIOD = 100000000;
     th_attr_dct.STACK_SIZE = 8192;

@@ -16,6 +16,10 @@
  * Modified by Kirill Brazhnikov, 2026-10-31: built-in integer types (int,
  * unsigned, short, long, ...) are replaced with the fixed-width types
  * from <stdint.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: (void) for a function without
+ * parameters; the entry points of processes are converted to
+ * SYSTEM_ADDRESS_TYPE with a cast.
  */
 
 #include <stdio.h>
@@ -41,7 +45,7 @@ static void first_process(void)
     STOP_SELF();
 }
 
-void vga_init();
+void vga_init(void);
 
 static int32_t real_main(void)
 {
@@ -56,7 +60,7 @@ static int32_t real_main(void)
     };
 
     // create process 1
-    process_attrs.ENTRY_POINT = first_process;
+    process_attrs.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) first_process;
     strncpy(process_attrs.NAME, "process 1", sizeof(PROCESS_NAME_TYPE));
 
     CREATE_PROCESS(&process_attrs, &pid, &ret);
