@@ -126,11 +126,12 @@ is compiled with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on
   arm64, which has no instruction for it: `libpok/libm/arm64/softfloat`
-  adds, subtracts, multiplies and divides it in software, in the current
-  rounding direction and with the exceptions. It is ported from Berkeley
-  SoftFloat 3e, by John R. Hauser, under its 3-clause BSD licence (in the
-  header of each file). The comparisons and the conversions are still those
-  of GCC's libgcc.
+  adds, subtracts, multiplies, divides and compares it in software, in the
+  current rounding direction and with the exceptions. It is ported from
+  Berkeley SoftFloat 3e, by John R. Hauser, under its 3-clause BSD licence
+  (in the header of each file). The compiler calls the comparisons through
+  `libpok/libm/arm64/tf.c`. The conversions are still those of GCC's
+  libgcc.
 - Every function may be called from several processes of a partition
   at the same time, except `asctime()`, `ctime()`, `gmtime()`,
   `localtime()`, `localeconv()`, `rand()`, `srand()`, `setlocale()`,

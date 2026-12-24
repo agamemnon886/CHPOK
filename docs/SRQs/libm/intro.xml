@@ -69,8 +69,8 @@
     binary32 and binary64 formats of IEC 60559. <literal>long
     double</literal> is the 80-bit extended format of the x87 on x86_64
     and the binary128 format of IEC 60559 on arm64, where the library does
-    its arithmetic in software, and the compiler's run-time library its
-    comparisons and conversions.</para>
+    its arithmetic and its comparisons in software, and the compiler's
+    run-time library its conversions.</para>
     <para>A process of POSIX.1-2024 is a partition of JetOS, and a thread
     is an ARINC 653 process of the partition. Each ARINC 653 process has
     its own floating-point environment, which the kernel saves and

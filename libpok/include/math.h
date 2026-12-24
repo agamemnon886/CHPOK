@@ -67,7 +67,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_MATH_H, so that an application may
- * use every other name.
+ * use every other name. The comparison macros but isunordered() call a function
+ * of the library for a long double (__isgreaterl() ... __islessgreaterl()),
+ * which raises no exception for a quiet NaN whatever the compiler.
  */
 
 /*
@@ -75,9 +77,9 @@
  * and constants and the declarations of its functions (docs/SRQs/libm).
  * The classification macros call a function for each type, which the size
  * of their argument chooses. The comparison macros use the comparisons of the
- * compiler, which raise no exception for a NaN. The XSI names (the
- * constants M_*, the Bessel functions, signgam) are visible when the
- * application defines _XOPEN_SOURCE or neither _POSIX_C_SOURCE nor
+ * compiler, which raise no exception for a NaN, or functions for a long double.
+ * The XSI names (the constants M_*, the Bessel functions, signgam) are visible
+ * when the application defines _XOPEN_SOURCE or neither _POSIX_C_SOURCE nor
  * _XOPEN_SOURCE.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
@@ -690,75 +692,110 @@ typedef double double_t;
  *
  * @description
  * 1 or 0: whether @p x is greater than @p y (0 if one of them is a NaN),
- * without raising the invalid floating-point exception for a NaN (GCC's
- * @p{__builtin_isgreater()}).
+ * without raising the invalid floating-point exception for a NaN: the value of
+ * @p{__isgreaterl()} if the size of one of them is that of a long double,
+ * larger than a double on x86_64 and arm64, and GCC's @p{__builtin_isgreater()}
+ * if not. The sizes, which @p{sizeof} gives without evaluating the arguments,
+ * choose; the arguments are evaluated once.
  *
  * @params_macro
- * @row{x, @d{The first number, of any real floating type.}}
- * @row{y, @d{The second number, of any real floating type.}}
+ * @row{x, @d{The first number, of any real floating type, without side effects
+ *   (MISRA C:2025 Rule 13.6: it is the operand of @p{sizeof}).}}
+ * @row{y, @d{The second number, as @p{x}.}}
  * @endtable
  */
-#define isgreater(x, y) __builtin_isgreater((x), (y))
+#define isgreater(x, y) (((sizeof(x) == sizeof(long double)) || \
+    (sizeof(y) == sizeof(long double))) ? \
+    __isgreaterl((long double) (x), (long double) (y)) : \
+    __builtin_isgreater((x), (y)))
 
 /**
  * @macroname isgreaterequal
  *
  * @description
  * 1 or 0: whether @p x is greater than or equal to @p y (0 if one of them is a
- * NaN), without raising the invalid floating-point exception for a NaN (GCC's
- * @p{__builtin_isgreaterequal()}).
+ * NaN), without raising the invalid floating-point exception for a NaN: the
+ * value of @p{__isgreaterequall()} if the size of one of them is that of a long
+ * double, larger than a double on x86_64 and arm64, and GCC's
+ * @p{__builtin_isgreaterequal()} if not. The sizes, which @p{sizeof} gives
+ * without evaluating the arguments, choose; the arguments are evaluated once.
  *
  * @params_macro
- * @row{x, @d{The first number, of any real floating type.}}
- * @row{y, @d{The second number, of any real floating type.}}
+ * @row{x, @d{The first number, of any real floating type, without side effects
+ *   (MISRA C:2025 Rule 13.6: it is the operand of @p{sizeof}).}}
+ * @row{y, @d{The second number, as @p{x}.}}
  * @endtable
  */
-#define isgreaterequal(x, y) __builtin_isgreaterequal((x), (y))
+#define isgreaterequal(x, y) (((sizeof(x) == sizeof(long double)) || \
+    (sizeof(y) == sizeof(long double))) ? \
+    __isgreaterequall((long double) (x), (long double) (y)) : \
+    __builtin_isgreaterequal((x), (y)))
 
 /**
  * @macroname isless
  *
  * @description
  * 1 or 0: whether @p x is less than @p y (0 if one of them is a NaN), without
- * raising the invalid floating-point exception for a NaN (GCC's
- * @p{__builtin_isless()}).
+ * raising the invalid floating-point exception for a NaN: the value of
+ * @p{__islessl()} if the size of one of them is that of a long double, larger
+ * than a double on x86_64 and arm64, and GCC's @p{__builtin_isless()} if not.
+ * The sizes, which @p{sizeof} gives without evaluating the arguments, choose;
+ * the arguments are evaluated once.
  *
  * @params_macro
- * @row{x, @d{The first number, of any real floating type.}}
- * @row{y, @d{The second number, of any real floating type.}}
+ * @row{x, @d{The first number, of any real floating type, without side effects
+ *   (MISRA C:2025 Rule 13.6: it is the operand of @p{sizeof}).}}
+ * @row{y, @d{The second number, as @p{x}.}}
  * @endtable
  */
-#define isless(x, y) __builtin_isless((x), (y))
+#define isless(x, y) (((sizeof(x) == sizeof(long double)) || \
+    (sizeof(y) == sizeof(long double))) ? \
+    __islessl((long double) (x), (long double) (y)) : \
+    __builtin_isless((x), (y)))
 
 /**
  * @macroname islessequal
  *
  * @description
  * 1 or 0: whether @p x is less than or equal to @p y (0 if one of them is a
- * NaN), without raising the invalid floating-point exception for a NaN (GCC's
- * @p{__builtin_islessequal()}).
+ * NaN), without raising the invalid floating-point exception for a NaN: the
+ * value of @p{__islessequall()} if the size of one of them is that of a long
+ * double, larger than a double on x86_64 and arm64, and GCC's
+ * @p{__builtin_islessequal()} if not. The sizes, which @p{sizeof} gives without
+ * evaluating the arguments, choose; the arguments are evaluated once.
  *
  * @params_macro
- * @row{x, @d{The first number, of any real floating type.}}
- * @row{y, @d{The second number, of any real floating type.}}
+ * @row{x, @d{The first number, of any real floating type, without side effects
+ *   (MISRA C:2025 Rule 13.6: it is the operand of @p{sizeof}).}}
+ * @row{y, @d{The second number, as @p{x}.}}
  * @endtable
  */
-#define islessequal(x, y) __builtin_islessequal((x), (y))
+#define islessequal(x, y) (((sizeof(x) == sizeof(long double)) || \
+    (sizeof(y) == sizeof(long double))) ? \
+    __islessequall((long double) (x), (long double) (y)) : \
+    __builtin_islessequal((x), (y)))
 
 /**
  * @macroname islessgreater
  *
  * @description
  * 1 or 0: whether @p x is less than or greater than @p y (0 if one of them is a
- * NaN), without raising the invalid floating-point exception for a NaN (GCC's
- * @p{__builtin_islessgreater()}).
+ * NaN), without raising the invalid floating-point exception for a NaN: the
+ * value of @p{__islessgreaterl()} if the size of one of them is that of a long
+ * double, larger than a double on x86_64 and arm64, and GCC's
+ * @p{__builtin_islessgreater()} if not. The sizes, which @p{sizeof} gives
+ * without evaluating the arguments, choose; the arguments are evaluated once.
  *
  * @params_macro
- * @row{x, @d{The first number, of any real floating type.}}
- * @row{y, @d{The second number, of any real floating type.}}
+ * @row{x, @d{The first number, of any real floating type, without side effects
+ *   (MISRA C:2025 Rule 13.6: it is the operand of @p{sizeof}).}}
+ * @row{y, @d{The second number, as @p{x}.}}
  * @endtable
  */
-#define islessgreater(x, y) __builtin_islessgreater((x), (y))
+#define islessgreater(x, y) (((sizeof(x) == sizeof(long double)) || \
+    (sizeof(y) == sizeof(long double))) ? \
+    __islessgreaterl((long double) (x), (long double) (y)) : \
+    __builtin_islessgreater((x), (y)))
 
 /**
  * @macroname isunordered
@@ -794,6 +831,11 @@ int __isnormall(long double e);
 int __signbitf(float f);
 int __signbit(double d);
 int __signbitl(long double e);
+int __isgreaterl(long double x, long double y);
+int __isgreaterequall(long double x, long double y);
+int __islessl(long double x, long double y);
+int __islessequall(long double x, long double y);
+int __islessgreaterl(long double x, long double y);
 
 double   acos(double x);
 float    acosf(float x);

@@ -208,9 +208,26 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>Not applicable: met by the declarations of
-        <literal>&lt;math.h&gt;</literal>, whose macros use the comparisons of
-        the compiler, not implemented by a function.</para>
+      <para>HLRQ_LIBM_COMPAREL___ISGREATERL_01
+        HLRQ_LIBM_COMPAREL___ISGREATERL_02
+        HLRQ_LIBM_COMPAREL___ISGREATERL_03
+        HLRQ_LIBM_COMPAREL___ISGREATERL_04
+        HLRQ_LIBM_COMPAREL___ISGREATEREQUALL_01
+        HLRQ_LIBM_COMPAREL___ISGREATEREQUALL_02
+        HLRQ_LIBM_COMPAREL___ISGREATEREQUALL_03
+        HLRQ_LIBM_COMPAREL___ISGREATEREQUALL_04
+        HLRQ_LIBM_COMPAREL___ISLESSL_01
+        HLRQ_LIBM_COMPAREL___ISLESSL_02
+        HLRQ_LIBM_COMPAREL___ISLESSL_03
+        HLRQ_LIBM_COMPAREL___ISLESSL_04
+        HLRQ_LIBM_COMPAREL___ISLESSEQUALL_01
+        HLRQ_LIBM_COMPAREL___ISLESSEQUALL_02
+        HLRQ_LIBM_COMPAREL___ISLESSEQUALL_03
+        HLRQ_LIBM_COMPAREL___ISLESSEQUALL_04
+        HLRQ_LIBM_COMPAREL___ISLESSGREATERL_01
+        HLRQ_LIBM_COMPAREL___ISLESSGREATERL_02
+        HLRQ_LIBM_COMPAREL___ISLESSGREATERL_03
+        HLRQ_LIBM_COMPAREL___ISLESSGREATERL_04</para>
     </formalpara>
   </section>
 

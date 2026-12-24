@@ -37,13 +37,14 @@
  * libpok's mathematical library (libpok/libm/arm64/softfloat), in one file:
  * what the arithmetic of binary128 numbers needs of them, with float128_t the
  * long double of arm64, the structures and the union typedefs without a tag,
- * reserved names for the external functions, and Doxygen headers.
+ * reserved names for the external functions, the functions of tf.c, and Doxygen
+ * headers.
  */
 
 /*
  * The types, the macros and the functions of the software arithmetic of
  * binary128 numbers, the long double of arm64: for the files of this
- * directory only.
+ * directory and for tf.c, the comparisons that the compiler calls.
  */
 #ifndef _LIBM_ARM64_SOFTFLOAT_H_
 #define _LIBM_ARM64_SOFTFLOAT_H_
@@ -234,13 +235,25 @@ typedef union {
 
 /** @prototypes */
 
-/* The arithmetic of binary128 numbers: f128.c. */
+/* The arithmetic and the comparisons of binary128 numbers: f128.c. */
 float128_t __addtf3( float128_t a, float128_t b );
 float128_t __subtf3( float128_t a, float128_t b );
 float128_t __multf3( float128_t a, float128_t b );
 float128_t __divtf3( float128_t a, float128_t b );
+bool __sf_f128_eq( float128_t a, float128_t b );
+bool __sf_f128_lt( float128_t a, float128_t b );
+bool __sf_f128_le( float128_t a, float128_t b );
 
-/* Their parts: s_f128.c. */
+/* The comparisons that the compiler calls: ../tf.c. */
+int32_t __eqtf2(float128_t a, float128_t b);
+int32_t __netf2(float128_t a, float128_t b);
+int32_t __lttf2(float128_t a, float128_t b);
+int32_t __letf2(float128_t a, float128_t b);
+int32_t __gttf2(float128_t a, float128_t b);
+int32_t __getf2(float128_t a, float128_t b);
+int32_t __unordtf2(float128_t a, float128_t b);
+
+/* The steps of the arithmetic: s_f128.c. */
 float128_t
  __sf_addMagsF128(
      uint_fast64_t uiA64,

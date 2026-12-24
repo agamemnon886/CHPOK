@@ -123,8 +123,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the main process also runs the
  * checks of <tgmath.h> (tgmath_test.c), which the file of their own keeps
  * apart from these checks: the header replaces the names of the functions
- * with its macros. The main process also runs the checks of the arithmetic of
- * long double on arm64 (tf_test.c).
+ * with its macros. The main process also runs the checks of the arithmetic and
+ * the comparisons of long double on arm64 (tf_test.c). The comparison macros
+ * are also checked with two long doubles, each case with the HLR of the
+ * function that the macro calls and the exceptions that it raises.
  */
 
 /*
@@ -146,8 +148,8 @@
  * trunc(), fmod(), remainder(), copysign(), nextafter(), nearbyint(),
  * lrint(), llrint(), lround(), llround()): their results, what they store
  * and their exceptions. The checks of the type-generic macros of <tgmath.h>
- * are in tgmath_test.c, those of the arithmetic of long double on arm64 in
- * tf_test.c. The
+ * are in tgmath_test.c, those of the arithmetic and the comparisons of long
+ * double on arm64 in tf_test.c. The
  * other references are written with GCC's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
  * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
@@ -193,6 +195,20 @@
 
 /* A value that is no rounding direction on either architecture. */
 #define NOT_A_ROUNDING 0x1000
+
+/* The comparison macros that call a function for a long double. */
+#define COMPARE_GREATER 0U
+#define COMPARE_GREATEREQUAL 1U
+#define COMPARE_LESS 2U
+#define COMPARE_LESSEQUAL 3U
+#define COMPARE_LESSGREATER 4U
+#define N_COMPARE 5U
+
+/* The HLRs of these functions: the answer 1, 0, a quiet and a signaling NaN. */
+#define COMPARE_HLR_TRUE 1
+#define COMPARE_HLR_FALSE 2
+#define COMPARE_HLR_QUIET 3
+#define COMPARE_HLR_SIGNALING 4
 
 /* The time that the process ENV_A waits for ENV_B: 10 ms, in nanoseconds. */
 #define ENV_WAIT 10000000
@@ -568,6 +584,93 @@ static void test_comparison(void)
               isunordered(one, nan), 1);
     check_int("SRQ_LIBM_CLASS_008: isunordered(1, 2)",
               isunordered(one, two), 0);
+}
+
+/* Returns the comparison macro number op of x and y. */
+static int32_t compare_long(uint32_t op, long double x, long double y)
+{
+    int32_t answer;
+
+    switch (op) {
+    case COMPARE_GREATER:
+        answer = isgreater(x, y);
+        break;
+    case COMPARE_GREATEREQUAL:
+        answer = isgreaterequal(x, y);
+        break;
+    case COMPARE_LESS:
+        answer = isless(x, y);
+        break;
+    case COMPARE_LESSEQUAL:
+        answer = islessequal(x, y);
+        break;
+    default:
+        answer = islessgreater(x, y);
+        break;
+    }
+    return answer;
+}
+
+/*
+ * The comparison macros with two long doubles, whose functions raise the
+ * invalid exception for a signaling NaN only.
+ */
+static void test_comparison_long(void)
+{
+    /* The functions of the macros, by number, in the names of the HLRs. */
+    static const char *const names[N_COMPARE] = {
+        "ISGREATERL", "ISGREATEREQUALL", "ISLESSL", "ISLESSEQUALL",
+        "ISLESSGREATERL"
+    };
+    /*
+     * The two numbers, and for each macro the HLR of its function that they
+     * verify (COMPARE_HLR_TRUE ... COMPARE_HLR_SIGNALING).
+     */
+    static const struct {
+        const char *what;
+        long double x;
+        long double y;
+        int32_t hlrs[N_COMPARE];
+    } cases[] = {
+        { "(1, 2)", 1.0L, 2.0L, { 2, 2, 1, 1, 1 } },
+        { "(2, 1)", 2.0L, 1.0L, { 1, 1, 2, 2, 1 } },
+        { "(1, 1)", 1.0L, 1.0L, { 2, 1, 2, 1, 2 } },
+        { "(0, -0)", 0.0L, -0.0L, { 2, 1, 2, 1, 2 } },
+        { "(-infinity, infinity)", -__builtin_infl(), __builtin_infl(),
+          { 2, 2, 1, 1, 1 } },
+        { "(1, 1 + epsilon)", 1.0L, 1.0L + LDBL_EPSILON, { 2, 2, 1, 1, 1 } },
+        { "(NaN, 1)", __builtin_nanl(""), 1.0L, { 3, 3, 3, 3, 3 } },
+        { "(1, NaN)", 1.0L, __builtin_nanl(""), { 3, 3, 3, 3, 3 } },
+        { "(NaN, NaN)", __builtin_nanl(""), __builtin_nanl(""),
+          { 3, 3, 3, 3, 3 } },
+        { "(signaling NaN, 1)", __builtin_nansl(""), 1.0L,
+          { 4, 4, 4, 4, 4 } },
+        { "(1, signaling NaN)", 1.0L, __builtin_nansl(""),
+          { 4, 4, 4, 4, 4 } }
+    };
+    char name[NAME_SIZE];
+    size_t i;
+    uint32_t op;
+
+    for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
+        for (op = 0U; op < N_COMPARE; op++) {
+            const int32_t hlr = cases[i].hlrs[op];
+            int32_t answer;
+            int32_t raised;
+
+            (void) feclearexcept(FE_ALL_EXCEPT);
+            answer = compare_long(op, cases[i].x, cases[i].y);
+            raised = fetestexcept(FE_ALL_EXCEPT);
+            (void) feclearexcept(FE_ALL_EXCEPT);
+            (void) snprintf(name, sizeof(name),
+                            "HLRQ_LIBM_COMPAREL___%s_%02d: %s", names[op],
+                            (int) hlr, cases[i].what);
+            check_true(name,
+                       (answer == ((hlr == COMPARE_HLR_TRUE) ? 1 : 0)) &&
+                       (raised == ((hlr == COMPARE_HLR_SIGNALING) ?
+                                   FE_INVALID : 0)));
+        }
+    }
 }
 
 /*
@@ -7727,6 +7830,7 @@ void main(void)
     test_header();
     test_classification();
     test_comparison();
+    test_comparison_long();
     test_fenv_flags();
     test_fenv_rounding();
     test_fenv_env();

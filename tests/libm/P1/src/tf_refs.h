@@ -26,9 +26,9 @@
  */
 
 /*
- * The references of the checks of the arithmetic of long double on arm64
- * (binary128), which tests/libm/gen_tf_refs.py writes into tf_refs.c: only
- * where long double is binary128.
+ * The references of the checks of the arithmetic and the comparisons of long
+ * double on arm64 (binary128), which tests/libm/gen_tf_refs.py writes into
+ * tf_refs.c: only where long double is binary128.
  */
 
 #ifndef TF_REFS_H
@@ -42,11 +42,35 @@
 /* The number of the operations of tf_cases[]: gen_tf_refs.py checks it. */
 #define TF_CASES 572U
 
+/* The number of the pairs of tf_pairs[]: gen_tf_refs.py checks it. */
+#define TF_PAIRS 65U
+
 /* The operations. */
 #define TF_ADD 0
 #define TF_SUB 1
 #define TF_MUL 2
 #define TF_DIV 3
+
+/* The comparisons. */
+#define TF_EQ 0U
+#define TF_NE 1U
+#define TF_LT 2U
+#define TF_LE 3U
+#define TF_GT 4U
+#define TF_GE 5U
+#define TF_UNORDERED 6U
+#define TF_COMPARISONS 7U
+
+/*
+ * How a number compares with another: less, equal, greater, or unordered with
+ * a quiet NaN and no signaling one, or with a signaling NaN.
+ */
+#define TF_LESS 0
+#define TF_EQUAL 1
+#define TF_GREATER 2
+#define TF_QUIET 3
+#define TF_SIGNALING 4
+#define TF_RELATIONS 5
 
 /* The bits of a binary128 number: its upper and its lower 64 bits. */
 typedef struct {
@@ -69,6 +93,14 @@ typedef struct {
     int32_t exceptions;
 } tf_case_t;
 
+/* Two numbers to compare, and how the first compares with the second. */
+typedef struct {
+    int32_t relation;
+    tf_bits_t a;
+    tf_bits_t b;
+} tf_pair_t;
+
 extern const tf_case_t tf_cases[TF_CASES];
+extern const tf_pair_t tf_pairs[TF_PAIRS];
 
 #endif

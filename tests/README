@@ -129,7 +129,8 @@ libm    One partition. P1 checks libpok's mathematical library: the
         narrower or wider type checks that the macro calls the function of
         its size, which the sizes of float, double and long double,
         checked to differ, tell apart); the comparison macros, with NaNs
-        and arguments of different types; and <fenv.h>: the flags that
+        and arguments of different types, and with two long doubles (a
+        quiet NaN raises no exception); and <fenv.h>: the flags that
         operations set (in long double too), feclearexcept(),
         fetestexcept(), fegetexceptflag(), fesetexceptflag() and
         feraiseexcept() (with bits outside FE_ALL_EXCEPT, which change
@@ -262,8 +263,10 @@ libm    One partition. P1 checks libpok's mathematical library: the
         software: every bit of the result and the exceptions, in the four
         rounding directions, at operands that take every branch of the
         code (tests/libm/tf_operands.txt), against the exact results that
-        tests/libm/gen_tf_refs.py writes into tf_refs.c. The checks named
-        after an HLR (HLRQ_LIBM_...) or an SRQ verify it.
+        tests/libm/gen_tf_refs.py writes into tf_refs.c; and its operators
+        ==, !=, <, <=, > and >= and isunordered() at pairs of operands of
+        the same file: the answer, and the invalid exception for NaNs. The
+        checks named after an HLR (HLRQ_LIBM_...) or an SRQ verify it.
 
 mutex   One partition. Checks every mutex service and return code:
         CREATE_MUTEX limits and parameters, GET_MUTEX_ID, GET_MUTEX_STATUS,

@@ -519,12 +519,12 @@ sf_uint128_t
  * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_LT128_01}: If A is less than B, of the
  *   integers of 128 bits A (@p a64 its upper half, @p a0 its lower half) and B
  *   (@p b64 and @p b0), @p{__sf_lt128()} shall return true.
- *   @traced_from{SRQ_LIBM_BIN128_001}
+ *   @traced_from{SRQ_LIBM_BIN128_001, SRQ_LIBM_BIN128_002}
  *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_LT128_01}
  * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_LT128_02}: If A is greater than or equal
  *   to B, of the integers of 128 bits A (@p a64 its upper half, @p a0 its lower
  *   half) and B (@p b64 and @p b0), @p{__sf_lt128()} shall return false.
- *   @traced_from{SRQ_LIBM_BIN128_001}
+ *   @traced_from{SRQ_LIBM_BIN128_001, SRQ_LIBM_BIN128_002}
  *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_LT128_02}
  *
  * @llr

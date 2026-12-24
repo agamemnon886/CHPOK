@@ -32,25 +32,27 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: ported from Berkeley SoftFloat 3e
- * (source/f128_add.c, f128_sub.c, f128_mul.c and f128_div.c) to libpok's
- * mathematical library (libpok/libm/arm64/softfloat), in one file: f128_add(),
- * f128_sub(), f128_mul() and f128_div() have the names that the compiler calls,
- * __addtf3(), __subtf3(), __multf3() and __divtf3(); the sum and the difference
- * call the functions of the magnitudes directly, not through a pointer
- * (INLINE_LEVEL 2); the rounding direction is that of FPCR and the exceptions
- * are the flags of FPSR, through fegetround() and feraiseexcept(), instead of
- * the variables of SoftFloat; the names of the external functions are reserved
- * ones (__sf_ for softfloat_); the structures and the union are the typedefs of
- * softfloat.h; the switches of the configuration are resolved
- * (SOFTFLOAT_FAST_INT64, little endian); the file and the functions have
- * Doxygen headers, with their requirements.
+ * (source/f128_add.c, f128_sub.c, f128_mul.c, f128_div.c, f128_eq.c, f128_lt.c
+ * and f128_le.c) to libpok's mathematical library
+ * (libpok/libm/arm64/softfloat), in one file: f128_add(), f128_sub(),
+ * f128_mul() and f128_div() have the names that the compiler calls, __addtf3(),
+ * __subtf3(), __multf3() and __divtf3(); the sum and the difference call the
+ * functions of the magnitudes directly, not through a pointer (INLINE_LEVEL 2);
+ * the rounding direction is that of FPCR and the exceptions are the flags of
+ * FPSR, through fegetround() and feraiseexcept(), instead of the variables of
+ * SoftFloat; the names of the other external functions are reserved ones
+ * (__sf_f128_ for f128_, __sf_ for softfloat_); the structures and the union
+ * are the typedefs of softfloat.h; the switches of the configuration are
+ * resolved (SOFTFLOAT_FAST_INT64, little endian); the file and the functions
+ * have Doxygen headers, with their requirements.
  */
 
 /**
  * @file
- * The arithmetic of long double on arm64, binary128 numbers, in software: the
- * functions that the compiler calls for its operators (libpok's math library,
- * from Berkeley SoftFloat 3e).
+ * The arithmetic and the comparisons of long double on arm64, binary128
+ * numbers, in software: the functions that the compiler calls for the
+ * arithmetic operators, and those that tf.c compares with (libpok's math
+ * library, from Berkeley SoftFloat 3e).
  */
 
 #include <fenv.h>
@@ -1482,5 +1484,442 @@ float128_t __divtf3( float128_t a, float128_t b )
  uiZ:
     uZ.ui = uiZ;
     return uZ.f;
+
+}
+
+/**
+ * @funcname __sf_f128_eq
+ *
+ * @description
+ * Tells whether two binary128 numbers are equal, for @p{__eqtf2()},
+ * @p{__netf2()} and @p{__unordtf2()} (SoftFloat's f128_eq()): a quiet
+ * comparison, for which only a signaling NaN is an invalid operation.
+ *
+ * @params
+ * @table
+ * @row{a, float128_t, [in] The first number.}
+ * @row{b, float128_t, [in] The second number.}
+ * @endtable
+ *
+ * @return True if @p a is equal to @p b (zeros are equal whatever their signs),
+ * false if it is not or if one of them is a NaN.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{uA, sf_ui128_f128_t, @p a and its bits}
+ * @row{uiA64, uint_fast64_t, The upper 64 bits of @p{a}}
+ * @row{uiA0, uint_fast64_t, The lower 64 bits of @p{a}}
+ * @row{uB, sf_ui128_f128_t, @p b and its bits}
+ * @row{uiB64, uint_fast64_t, The upper 64 bits of @p{b}}
+ * @row{uiB0, uint_fast64_t, The lower 64 bits of @p{b}}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_EQ_01}: If neither @p a nor @p b is a NaN
+ *   and @p a is equal to @p b, @p{__sf_f128_eq()} shall return true and raise
+ *   no floating-point exception.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_EQ_01, LLRQ_LIBM_F128___SF_F128_EQ_04,
+ *     LLRQ_LIBM_F128___SF_F128_EQ_05}
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_EQ_02}: If neither @p a nor @p b is a NaN
+ *   and @p a is not equal to @p b, @p{__sf_f128_eq()} shall return false and
+ *   raise no floating-point exception.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_EQ_01, LLRQ_LIBM_F128___SF_F128_EQ_06,
+ *     LLRQ_LIBM_F128___SF_F128_EQ_07}
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_EQ_03}: If @p a or @p b is a NaN and
+ *   neither is a signaling NaN, @p{__sf_f128_eq()} shall return false and raise
+ *   no floating-point exception.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_EQ_01, LLRQ_LIBM_F128___SF_F128_EQ_03}
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_EQ_04}: If @p a or @p b is a signaling NaN,
+ *   @p{__sf_f128_eq()} shall return false and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_EQ_01, LLRQ_LIBM_F128___SF_F128_EQ_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_EQ_01}: @p{__sf_f128_eq()} shall take from
+ *   the bits of @p a its upper and lower 64 bits, @p uiA64 and @p uiA0, and
+ *   from those of @p b, in the same way, @p uiB64 and @p uiB0.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_EQ_01,
+ *     HLRQ_LIBM_F128___SF_F128_EQ_02, HLRQ_LIBM_F128___SF_F128_EQ_03,
+ *     HLRQ_LIBM_F128___SF_F128_EQ_04}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_EQ_02}: If @p a or @p b is a signaling NaN,
+ *   @p{__sf_f128_eq()} shall call @p feraiseexcept() once with @p{FE_INVALID}
+ *   and return false.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_EQ_04}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_EQ_03}: If @p a or @p b is a NaN and
+ *   neither is a signaling NaN, @p{__sf_f128_eq()} shall return false without
+ *   calling @p feraiseexcept().
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_EQ_03}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_EQ_04}: If neither @p a nor @p b is a NaN,
+ *   @p uiA0 is equal to @p uiB0 and @p uiA64 is equal to @p uiB64,
+ *   @p{__sf_f128_eq()} shall return true.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_EQ_01}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_EQ_05}: If neither @p a nor @p b is a NaN,
+ *   @p uiA0 and @p uiB0 are 0, and @p uiA64 and @p uiB64 differ and have no bit
+ *   set but bit 63 (zeros of opposite signs), @p{__sf_f128_eq()} shall return
+ *   true.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_EQ_01}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_EQ_06}: If neither @p a nor @p b is a NaN
+ *   and @p uiA0 is not equal to @p uiB0, @p{__sf_f128_eq()} shall return false.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_EQ_02}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_EQ_07}: If neither @p a nor @p b is a NaN,
+ *   @p uiA0 is equal to @p uiB0, @p uiA64 is not equal to @p uiB64, and @p uiA0
+ *   is not 0 or a bit other than bit 63 is set in @p uiA64 or @p uiB64,
+ *   @p{__sf_f128_eq()} shall return false.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_EQ_02}
+ *
+ * @design
+ * 1. Set @p uA.f to @p a. @llrref{LLRQ_LIBM_F128___SF_F128_EQ_01}
+ * 2. Set @p uiA64 to @p uA.ui.v64. @llrref{LLRQ_LIBM_F128___SF_F128_EQ_01}
+ * 3. Set @p uiA0 to @p uA.ui.v0. @llrref{LLRQ_LIBM_F128___SF_F128_EQ_01}
+ * 4. Set @p uB.f to @p b. @llrref{LLRQ_LIBM_F128___SF_F128_EQ_01}
+ * 5. Set @p uiB64 to @p uB.ui.v64. @llrref{LLRQ_LIBM_F128___SF_F128_EQ_01}
+ * 6. Set @p uiB0 to @p uB.ui.v0. @llrref{LLRQ_LIBM_F128___SF_F128_EQ_01}
+ * 7. If @p a or @p b is a NaN (@p isNaNF128UI() of its bits):
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_EQ_02},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_EQ_03}
+ *    1. If @p a or @p b is a signaling NaN (@p softfloat_isSigNaNF128UI() of
+ *       its bits): @llrref{LLRQ_LIBM_F128___SF_F128_EQ_02}
+ *       1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
+ *    2. Return false.
+ * 8. Return true if @p uiA0 is equal to @p uiB0, and either @p uiA64 is equal
+ *    to @p uiB64, or @p uiA0 is 0 and
+ *    @p{(uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF )} is 0; otherwise
+ *    false. @llrref{LLRQ_LIBM_F128___SF_F128_EQ_04},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_EQ_05},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_EQ_06},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_EQ_07}
+ *
+ * @calls
+ * - feraiseexcept()
+ */
+bool __sf_f128_eq( float128_t a, float128_t b )
+{
+    sf_ui128_f128_t uA;
+    uint_fast64_t uiA64, uiA0;
+    sf_ui128_f128_t uB;
+    uint_fast64_t uiB64, uiB0;
+
+    uA.f = a;
+    uiA64 = uA.ui.v64;
+    uiA0  = uA.ui.v0;
+    uB.f = b;
+    uiB64 = uB.ui.v64;
+    uiB0  = uB.ui.v0;
+    if ( isNaNF128UI( uiA64, uiA0 ) || isNaNF128UI( uiB64, uiB0 ) ) {
+        if (
+               softfloat_isSigNaNF128UI( uiA64, uiA0 )
+            || softfloat_isSigNaNF128UI( uiB64, uiB0 )
+        ) {
+            (void) feraiseexcept( FE_INVALID );
+        }
+        return false;
+    }
+    return
+           (uiA0 == uiB0)
+        && (   (uiA64 == uiB64)
+            || (! uiA0 && ! ((uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF )))
+           );
+
+}
+
+/**
+ * @funcname __sf_f128_lt
+ *
+ * @description
+ * Tells whether a binary128 number, @p a, is less than another, @p b, for
+ * @p{__lttf2()} and @p{__gttf2()} (SoftFloat's f128_lt()): a signaling
+ * comparison, for which any NaN is an invalid operation.
+ *
+ * @params
+ * @table
+ * @row{a, float128_t, [in] The first number.}
+ * @row{b, float128_t, [in] The second number.}
+ * @endtable
+ *
+ * @return True if @p a is less than @p b (zeros are equal whatever their
+ * signs), false if it is not or if one of them is a NaN.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{uA, sf_ui128_f128_t, @p a and its bits}
+ * @row{uiA64, uint_fast64_t, The upper 64 bits of @p{a}}
+ * @row{uiA0, uint_fast64_t, The lower 64 bits of @p{a}}
+ * @row{uB, sf_ui128_f128_t, @p b and its bits}
+ * @row{uiB64, uint_fast64_t, The upper 64 bits of @p{b}}
+ * @row{uiB0, uint_fast64_t, The lower 64 bits of @p{b}}
+ * @row{signA, bool, The sign of @p{a}: true if it is negative}
+ * @row{signB, bool, The sign of @p{b}: true if it is negative}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_LT_01}: If neither @p a nor @p b is a NaN
+ *   and @p a is less than @p b, @p{__sf_f128_lt()} shall return true and raise
+ *   no floating-point exception.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_LT_01, LLRQ_LIBM_F128___SF_F128_LT_03,
+ *     LLRQ_LIBM_F128___SF_F128_LT_06}
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_LT_02}: If neither @p a nor @p b is a NaN
+ *   and @p a is greater than or equal to @p b, @p{__sf_f128_lt()} shall return
+ *   false and raise no floating-point exception.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_LT_01, LLRQ_LIBM_F128___SF_F128_LT_04,
+ *     LLRQ_LIBM_F128___SF_F128_LT_05, LLRQ_LIBM_F128___SF_F128_LT_06}
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_LT_03}: If @p a or @p b is a NaN, quiet or
+ *   signaling, @p{__sf_f128_lt()} shall return false and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_LT_01, LLRQ_LIBM_F128___SF_F128_LT_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LT_01}: @p{__sf_f128_lt()} shall take from
+ *   the bits of @p a its upper and lower 64 bits, @p uiA64 and @p uiA0, and
+ *   from those of @p b, in the same way, @p uiB64 and @p uiB0.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LT_01,
+ *     HLRQ_LIBM_F128___SF_F128_LT_02, HLRQ_LIBM_F128___SF_F128_LT_03}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LT_02}: If @p a or @p b is a NaN, quiet or
+ *   signaling, @p{__sf_f128_lt()} shall call @p feraiseexcept() once with
+ *   @p{FE_INVALID} and return false.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LT_03}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LT_03}: If neither @p a nor @p b is a NaN,
+ *   their signs differ, @p a is negative and a bit other than the signs is set
+ *   in one of the two numbers, @p{__sf_f128_lt()} shall return true.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LT_01}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LT_04}: If neither @p a nor @p b is a NaN,
+ *   their signs differ, and @p a is positive or no bit is set in the two
+ *   numbers but their signs (both are zeros), @p{__sf_f128_lt()} shall return
+ *   false.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LT_02}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LT_05}: If neither @p a nor @p b is a NaN,
+ *   their signs are the same and their bits are equal, @p{__sf_f128_lt()} shall
+ *   return false without calling @p{__sf_lt128()}.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LT_02}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LT_06}: If neither @p a nor @p b is a NaN,
+ *   their signs are the same and their bits differ, @p{__sf_f128_lt()} shall
+ *   call @p{__sf_lt128()} once with @p uiA64, @p uiA0, @p uiB64 and @p uiB0,
+ *   and return its result if @p a is positive, and the opposite of its result
+ *   if @p a is negative.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LT_01,
+ *     HLRQ_LIBM_F128___SF_F128_LT_02}
+ *
+ * @design
+ * 1. Set @p uA.f to @p a. @llrref{LLRQ_LIBM_F128___SF_F128_LT_01}
+ * 2. Set @p uiA64 to @p uA.ui.v64. @llrref{LLRQ_LIBM_F128___SF_F128_LT_01}
+ * 3. Set @p uiA0 to @p uA.ui.v0. @llrref{LLRQ_LIBM_F128___SF_F128_LT_01}
+ * 4. Set @p uB.f to @p b. @llrref{LLRQ_LIBM_F128___SF_F128_LT_01}
+ * 5. Set @p uiB64 to @p uB.ui.v64. @llrref{LLRQ_LIBM_F128___SF_F128_LT_01}
+ * 6. Set @p uiB0 to @p uB.ui.v0. @llrref{LLRQ_LIBM_F128___SF_F128_LT_01}
+ * 7. If @p a or @p b is a NaN (@p isNaNF128UI() of its bits):
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_02}
+ *    1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
+ *    2. Return false.
+ * 8. Set @p signA to @p{signF128UI64( uiA64 )}.
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_03},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_04},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_05},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_06}
+ * 9. Set @p signB to @p{signF128UI64( uiB64 )}.
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_03},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_04},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_05},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LT_06}
+ * 10. If @p signA is not equal to @p{signB}:
+ *     @llrref{LLRQ_LIBM_F128___SF_F128_LT_03},
+ *     @llrref{LLRQ_LIBM_F128___SF_F128_LT_04}
+ *     1. Return true if @p signA is true and @p{((uiA64 | uiB64) & UINT64_C(
+ *        0x7FFFFFFFFFFFFFFF )) | uiA0 | uiB0} is not 0, otherwise false.
+ * 11. Otherwise: @llrref{LLRQ_LIBM_F128___SF_F128_LT_05},
+ *     @llrref{LLRQ_LIBM_F128___SF_F128_LT_06}
+ *     1. Return false if @p uiA64 is equal to @p uiB64 and @p uiA0 is equal to
+ *        @p uiB0; otherwise call @p{__sf_lt128()} with the arguments @p uiA64,
+ *        @p uiA0, @p uiB64 and @p uiB0, and return the exclusive or of @p signA
+ *        and its result.
+ *
+ * @calls
+ * - feraiseexcept()
+ * - `__sf_lt128()`
+ */
+bool __sf_f128_lt( float128_t a, float128_t b )
+{
+    sf_ui128_f128_t uA;
+    uint_fast64_t uiA64, uiA0;
+    sf_ui128_f128_t uB;
+    uint_fast64_t uiB64, uiB0;
+    bool signA, signB;
+
+    uA.f = a;
+    uiA64 = uA.ui.v64;
+    uiA0  = uA.ui.v0;
+    uB.f = b;
+    uiB64 = uB.ui.v64;
+    uiB0  = uB.ui.v0;
+    if ( isNaNF128UI( uiA64, uiA0 ) || isNaNF128UI( uiB64, uiB0 ) ) {
+        (void) feraiseexcept( FE_INVALID );
+        return false;
+    }
+    signA = signF128UI64( uiA64 );
+    signB = signF128UI64( uiB64 );
+    return
+        (signA != signB)
+            ? signA
+                  && (((uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF ))
+                          | uiA0 | uiB0)
+            : ((uiA64 != uiB64) || (uiA0 != uiB0))
+                  && (signA ^ __sf_lt128( uiA64, uiA0, uiB64, uiB0 ));
+
+}
+
+/**
+ * @funcname __sf_f128_le
+ *
+ * @description
+ * Tells whether a binary128 number, @p a, is less than or equal to another,
+ * @p b, for @p{__letf2()} and @p{__getf2()} (SoftFloat's f128_le()): a
+ * signaling comparison, for which any NaN is an invalid operation.
+ *
+ * @params
+ * @table
+ * @row{a, float128_t, [in] The first number.}
+ * @row{b, float128_t, [in] The second number.}
+ * @endtable
+ *
+ * @return True if @p a is less than or equal to @p b (zeros are equal whatever
+ * their signs), false if it is not or if one of them is a NaN.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{uA, sf_ui128_f128_t, @p a and its bits}
+ * @row{uiA64, uint_fast64_t, The upper 64 bits of @p{a}}
+ * @row{uiA0, uint_fast64_t, The lower 64 bits of @p{a}}
+ * @row{uB, sf_ui128_f128_t, @p b and its bits}
+ * @row{uiB64, uint_fast64_t, The upper 64 bits of @p{b}}
+ * @row{uiB0, uint_fast64_t, The lower 64 bits of @p{b}}
+ * @row{signA, bool, The sign of @p{a}: true if it is negative}
+ * @row{signB, bool, The sign of @p{b}: true if it is negative}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_LE_01}: If neither @p a nor @p b is a NaN
+ *   and @p a is less than or equal to @p b, @p{__sf_f128_le()} shall return
+ *   true and raise no floating-point exception.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_LE_01, LLRQ_LIBM_F128___SF_F128_LE_03,
+ *     LLRQ_LIBM_F128___SF_F128_LE_05, LLRQ_LIBM_F128___SF_F128_LE_06}
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_LE_02}: If neither @p a nor @p b is a NaN
+ *   and @p a is greater than @p b, @p{__sf_f128_le()} shall return false and
+ *   raise no floating-point exception.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_LE_01, LLRQ_LIBM_F128___SF_F128_LE_04,
+ *     LLRQ_LIBM_F128___SF_F128_LE_06}
+ * - @hlrid{HLRQ_LIBM_F128___SF_F128_LE_03}: If @p a or @p b is a NaN, quiet or
+ *   signaling, @p{__sf_f128_le()} shall return false and raise @p{FE_INVALID}.
+ *   @traced_from{SRQ_LIBM_BIN128_002}
+ *   @traces_to{LLRQ_LIBM_F128___SF_F128_LE_01, LLRQ_LIBM_F128___SF_F128_LE_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LE_01}: @p{__sf_f128_le()} shall take from
+ *   the bits of @p a its upper and lower 64 bits, @p uiA64 and @p uiA0, and
+ *   from those of @p b, in the same way, @p uiB64 and @p uiB0.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LE_01,
+ *     HLRQ_LIBM_F128___SF_F128_LE_02, HLRQ_LIBM_F128___SF_F128_LE_03}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LE_02}: If @p a or @p b is a NaN, quiet or
+ *   signaling, @p{__sf_f128_le()} shall call @p feraiseexcept() once with
+ *   @p{FE_INVALID} and return false.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LE_03}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LE_03}: If neither @p a nor @p b is a NaN,
+ *   their signs differ, and @p a is negative or no bit is set in the two
+ *   numbers but their signs (both are zeros), @p{__sf_f128_le()} shall return
+ *   true.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LE_01}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LE_04}: If neither @p a nor @p b is a NaN,
+ *   their signs differ, @p a is positive and a bit other than the signs is set
+ *   in one of the two numbers, @p{__sf_f128_le()} shall return false.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LE_02}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LE_05}: If neither @p a nor @p b is a NaN,
+ *   their signs are the same and their bits are equal, @p{__sf_f128_le()} shall
+ *   return true without calling @p{__sf_lt128()}.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LE_01}
+ * - @llrid{LLRQ_LIBM_F128___SF_F128_LE_06}: If neither @p a nor @p b is a NaN,
+ *   their signs are the same and their bits differ, @p{__sf_f128_le()} shall
+ *   call @p{__sf_lt128()} once with @p uiA64, @p uiA0, @p uiB64 and @p uiB0,
+ *   and return its result if @p a is positive, and the opposite of its result
+ *   if @p a is negative.
+ *   @traced_from{HLRQ_LIBM_F128___SF_F128_LE_01,
+ *     HLRQ_LIBM_F128___SF_F128_LE_02}
+ *
+ * @design
+ * 1. Set @p uA.f to @p a. @llrref{LLRQ_LIBM_F128___SF_F128_LE_01}
+ * 2. Set @p uiA64 to @p uA.ui.v64. @llrref{LLRQ_LIBM_F128___SF_F128_LE_01}
+ * 3. Set @p uiA0 to @p uA.ui.v0. @llrref{LLRQ_LIBM_F128___SF_F128_LE_01}
+ * 4. Set @p uB.f to @p b. @llrref{LLRQ_LIBM_F128___SF_F128_LE_01}
+ * 5. Set @p uiB64 to @p uB.ui.v64. @llrref{LLRQ_LIBM_F128___SF_F128_LE_01}
+ * 6. Set @p uiB0 to @p uB.ui.v0. @llrref{LLRQ_LIBM_F128___SF_F128_LE_01}
+ * 7. If @p a or @p b is a NaN (@p isNaNF128UI() of its bits):
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_02}
+ *    1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
+ *    2. Return false.
+ * 8. Set @p signA to @p{signF128UI64( uiA64 )}.
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_03},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_04},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_05},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_06}
+ * 9. Set @p signB to @p{signF128UI64( uiB64 )}.
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_03},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_04},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_05},
+ *    @llrref{LLRQ_LIBM_F128___SF_F128_LE_06}
+ * 10. If @p signA is not equal to @p{signB}:
+ *     @llrref{LLRQ_LIBM_F128___SF_F128_LE_03},
+ *     @llrref{LLRQ_LIBM_F128___SF_F128_LE_04}
+ *     1. Return true if @p signA is true or @p{((uiA64 | uiB64) & UINT64_C(
+ *        0x7FFFFFFFFFFFFFFF )) | uiA0 | uiB0} is 0, otherwise false.
+ * 11. Otherwise: @llrref{LLRQ_LIBM_F128___SF_F128_LE_05},
+ *     @llrref{LLRQ_LIBM_F128___SF_F128_LE_06}
+ *     1. Return true if @p uiA64 is equal to @p uiB64 and @p uiA0 is equal to
+ *        @p uiB0; otherwise call @p{__sf_lt128()} with the arguments @p uiA64,
+ *        @p uiA0, @p uiB64 and @p uiB0, and return the exclusive or of @p signA
+ *        and its result.
+ *
+ * @calls
+ * - feraiseexcept()
+ * - `__sf_lt128()`
+ */
+bool __sf_f128_le( float128_t a, float128_t b )
+{
+    sf_ui128_f128_t uA;
+    uint_fast64_t uiA64, uiA0;
+    sf_ui128_f128_t uB;
+    uint_fast64_t uiB64, uiB0;
+    bool signA, signB;
+
+    uA.f = a;
+    uiA64 = uA.ui.v64;
+    uiA0  = uA.ui.v0;
+    uB.f = b;
+    uiB64 = uB.ui.v64;
+    uiB0  = uB.ui.v0;
+    if ( isNaNF128UI( uiA64, uiA0 ) || isNaNF128UI( uiB64, uiB0 ) ) {
+        (void) feraiseexcept( FE_INVALID );
+        return false;
+    }
+    signA = signF128UI64( uiA64 );
+    signB = signF128UI64( uiB64 );
+    return
+        (signA != signB)
+            ? signA
+                  || ! (((uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF ))
+                            | uiA0 | uiB0)
+            : ((uiA64 == uiB64) && (uiA0 == uiB0))
+                  || (signA ^ __sf_lt128( uiA64, uiA0, uiB64, uiB0 ));
 
 }

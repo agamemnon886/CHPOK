@@ -26,11 +26,13 @@
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <!--
-  libm System Requirements, chapter "Arithmetic of long double on arm64".
+  libm System Requirements, chapter "Arithmetic and comparisons of long double
+  on arm64".
 -->
 <chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
          xml:id="libm-bin128">
-  <title>Arithmetic of <literal>long double</literal> on arm64</title>
+  <title>Arithmetic and comparisons of <literal>long double</literal> on
+    arm64</title>
   <para>The requirements of this chapter follow IEC 60559 (the operations of
     the format binary128) and XBD <literal>&lt;fenv.h&gt;</literal>. The
     processor has no instruction for this format, so the compiler calls a
@@ -144,6 +146,69 @@
         HLRQ_LIBM_PRIMITIVES___SF_MUL128BY32_01
         HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_01
         HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_BIN128_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_BIN128_002</phrase></title>
+    <para>On arm64, the mathematical library shall provide the functions that
+      the compiler calls for the operators <literal>==</literal>,
+      <literal>!=</literal>, <literal>&lt;</literal>,
+      <literal>&lt;=</literal>, <literal>&gt;</literal> and
+      <literal>&gt;=</literal> of <literal>long double</literal> and for
+      testing whether two <literal>long double</literal> numbers are
+      unordered, which compare their two arguments, numbers of the 128-bit
+      binary format, with the floating-point exceptions of IEC 60559.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The other functions of the library for <literal>long
+        double</literal> and the applications compare with these operators.
+        The operators <literal>==</literal> and <literal>!=</literal> and the
+        test for unordered numbers raise the invalid exception for a signaling
+        NaN only, the other operators for any NaN, as the instructions of
+        arm64 for the other formats do.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBM_TF___EQTF2_01
+        HLRQ_LIBM_TF___EQTF2_02
+        HLRQ_LIBM_TF___EQTF2_03
+        HLRQ_LIBM_TF___EQTF2_04
+        HLRQ_LIBM_TF___NETF2_01
+        HLRQ_LIBM_TF___NETF2_02
+        HLRQ_LIBM_TF___NETF2_03
+        HLRQ_LIBM_TF___NETF2_04
+        HLRQ_LIBM_TF___LTTF2_01
+        HLRQ_LIBM_TF___LTTF2_02
+        HLRQ_LIBM_TF___LTTF2_03
+        HLRQ_LIBM_TF___LETF2_01
+        HLRQ_LIBM_TF___LETF2_02
+        HLRQ_LIBM_TF___LETF2_03
+        HLRQ_LIBM_TF___GTTF2_01
+        HLRQ_LIBM_TF___GTTF2_02
+        HLRQ_LIBM_TF___GTTF2_03
+        HLRQ_LIBM_TF___GETF2_01
+        HLRQ_LIBM_TF___GETF2_02
+        HLRQ_LIBM_TF___GETF2_03
+        HLRQ_LIBM_TF___UNORDTF2_01
+        HLRQ_LIBM_TF___UNORDTF2_02
+        HLRQ_LIBM_TF___UNORDTF2_03
+        HLRQ_LIBM_F128___SF_F128_EQ_01
+        HLRQ_LIBM_F128___SF_F128_EQ_02
+        HLRQ_LIBM_F128___SF_F128_EQ_03
+        HLRQ_LIBM_F128___SF_F128_EQ_04
+        HLRQ_LIBM_F128___SF_F128_LT_01
+        HLRQ_LIBM_F128___SF_F128_LT_02
+        HLRQ_LIBM_F128___SF_F128_LT_03
+        HLRQ_LIBM_F128___SF_F128_LE_01
+        HLRQ_LIBM_F128___SF_F128_LE_02
+        HLRQ_LIBM_F128___SF_F128_LE_03
+        HLRQ_LIBM_PRIMITIVES___SF_LT128_01
+        HLRQ_LIBM_PRIMITIVES___SF_LT128_02</para>
     </formalpara>
   </section>
 </chapter>

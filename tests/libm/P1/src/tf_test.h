@@ -26,8 +26,8 @@
  */
 
 /*
- * The checks of the arithmetic of long double on arm64 in the libm test
- * (tf_test.c), which the main process of P1 runs (main.c).
+ * The checks of the arithmetic and the comparisons of long double on arm64 in
+ * the libm test (tf_test.c), which the main process of P1 runs (main.c).
  */
 
 #ifndef TF_TEST_H
@@ -36,9 +36,9 @@
 #include <stdint.h>
 
 /*
- * Runs the checks of the arithmetic of long double, printing a line for
- * each, and returns the number of checks that failed: 0, without any check,
- * where long double is not binary128 (x86_64).
+ * Runs the checks of the arithmetic and the comparisons of long double,
+ * printing a line for each, and returns the number of checks that failed: 0,
+ * without any check, where long double is not binary128 (x86_64).
  */
 int32_t tf_test(void);
 

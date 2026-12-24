@@ -32,7 +32,11 @@
  * library (libpok/libm/arm64/softfloat/f128.c), at the operands of tf_refs.c.
  * Each check compares every bit of the result, the exceptions raised and the
  * rounding direction left behind with the references, and names the HLR of
- * the function that the case verifies.
+ * the function that the case verifies. Then the operators ==, !=, <, <=, >
+ * and >= and the macro isunordered(), for which the compiler calls __eqtf2(),
+ * __netf2(), __lttf2(), __letf2(), __gttf2(), __getf2() and __unordtf2()
+ * (libpok/libm/arm64/tf.c), at the pairs of operands of tf_refs.c: each check
+ * compares the answer and the exceptions raised.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the test sets the rounding
  * direction and reads the exception flags with libpok's <fenv.h>.
@@ -44,6 +48,7 @@
 
 #include <fenv.h>
 #include <float.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -129,6 +134,99 @@ static bool tf_check(const tf_case_t *c, uint32_t index)
     return ok;
 }
 
+/*
+ * What a comparison gives for each relation of its operands: the answer, the
+ * exceptions, and the number of the HLR of its function that this verifies.
+ */
+typedef struct {
+    const char *name;
+    int32_t answers[TF_RELATIONS];
+    int32_t exceptions[TF_RELATIONS];
+    int32_t hlrs[TF_RELATIONS];
+} tf_comparison_t;
+
+/* Returns the answer of the comparison number op of a and b: 1 or 0. */
+static int32_t tf_compare(uint32_t op, long double a, long double b)
+{
+    bool answer;
+
+    switch (op) {
+    case TF_EQ:
+        answer = (a == b);
+        break;
+    case TF_NE:
+        answer = (a != b);
+        break;
+    case TF_LT:
+        answer = (a < b);
+        break;
+    case TF_LE:
+        answer = (a <= b);
+        break;
+    case TF_GT:
+        answer = (a > b);
+        break;
+    case TF_GE:
+        answer = (a >= b);
+        break;
+    default:
+        answer = (isunordered(a, b) != 0);
+        break;
+    }
+    return answer ? 1 : 0;
+}
+
+/*
+ * Checks every comparison of the pair p, the number index of tf_pairs[], and
+ * returns the number of checks that failed.
+ */
+static int32_t tf_check_pair(const tf_pair_t *p, uint32_t index)
+{
+    /* The comparisons, by number. */
+    static const tf_comparison_t comparisons[TF_COMPARISONS] = {
+        { "EQTF2", { 0, 1, 0, 0, 0 }, { 0, 0, 0, 0, FE_INVALID },
+          { 2, 1, 2, 3, 4 } },
+        { "NETF2", { 1, 0, 1, 1, 1 }, { 0, 0, 0, 0, FE_INVALID },
+          { 2, 1, 2, 3, 4 } },
+        { "LTTF2", { 1, 0, 0, 0, 0 }, { 0, 0, 0, FE_INVALID, FE_INVALID },
+          { 1, 2, 2, 3, 3 } },
+        { "LETF2", { 1, 1, 0, 0, 0 }, { 0, 0, 0, FE_INVALID, FE_INVALID },
+          { 1, 1, 2, 3, 3 } },
+        { "GTTF2", { 0, 0, 1, 0, 0 }, { 0, 0, 0, FE_INVALID, FE_INVALID },
+          { 2, 2, 1, 3, 3 } },
+        { "GETF2", { 0, 1, 1, 0, 0 }, { 0, 0, 0, FE_INVALID, FE_INVALID },
+          { 2, 1, 1, 3, 3 } },
+        { "UNORDTF2", { 0, 0, 0, 1, 1 }, { 0, 0, 0, 0, FE_INVALID },
+          { 1, 1, 1, 2, 3 } }
+    };
+    const long double a = tf_number(&p->a);
+    const long double b = tf_number(&p->b);
+    int32_t failures = 0;
+    uint32_t op;
+
+    for (op = 0U; op < TF_COMPARISONS; op++) {
+        const tf_comparison_t *const c = &comparisons[op];
+        int32_t answer;
+        int32_t raised;
+        bool ok;
+
+        (void) feclearexcept(FE_ALL_EXCEPT);
+        answer = tf_compare(op, a, b);
+        raised = fetestexcept(FE_ALL_EXCEPT);
+        (void) feclearexcept(FE_ALL_EXCEPT);
+
+        ok = (answer == c->answers[p->relation]) &&
+            (raised == c->exceptions[p->relation]);
+        (void) printf("TEST HLRQ_LIBM_TF___%s_%02d: pair %u: %s\n", c->name,
+                      (int) c->hlrs[p->relation], (unsigned int) index,
+                      ok ? "PASS" : "FAIL");
+        if (!ok) {
+            failures++;
+        }
+    }
+    return failures;
+}
+
 int32_t tf_test(void)
 {
     int32_t failures = 0;
@@ -138,6 +236,9 @@ int32_t tf_test(void)
         if (!tf_check(&tf_cases[i], i)) {
             failures++;
         }
+    }
+    for (i = 0U; i < TF_PAIRS; i++) {
+        failures += tf_check_pair(&tf_pairs[i], i);
     }
     return failures;
 }
