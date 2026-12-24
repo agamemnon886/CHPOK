@@ -42,7 +42,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; the requirement of poly() that had two "shall"
+ * is split.
  */
 
 /*
@@ -237,7 +238,7 @@ static const long double pi_lo = 0x1.cd129024e088a67cc74020bbea64p-114L;
  *   and each sum rounded to the long double.
  *   @traced_from{SRQ_LIBM_ERF_004}
  *   @traces_to{LLRQ_LIBM_TGAMMAL_ARM64_POLY_01,
- *     LLRQ_LIBM_TGAMMAL_ARM64_POLY_02}
+ *     LLRQ_LIBM_TGAMMAL_ARM64_POLY_02, LLRQ_LIBM_TGAMMAL_ARM64_POLY_03}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_POLY_01}: @p poly() shall decrement @p n and
@@ -245,14 +246,17 @@ static const long double pi_lo = 0x1.cd129024e088a67cc74020bbea64p-114L;
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_POLY_01}
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_POLY_02}: While @p n is greater than 0,
  *   @p poly() shall decrement @p n and set @p result to @p{(result * x) +
- *   coeffs[n]}, and it shall then return @p result.
+ *   coeffs[n]}.
+ *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_POLY_01}
+ * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_POLY_03}: @p poly() shall then return
+ *   @p result.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_POLY_01}
  *
  * @design
  * 1. Set @p result to @p{coeffs[--n]}. @llrref{LLRQ_LIBM_TGAMMAL_ARM64_POLY_01}
  * 2. While @p n is greater than @p 0: @llrref{LLRQ_LIBM_TGAMMAL_ARM64_POLY_02}
  *    1. Set @p result to @p{(result * x) + coeffs[--n]}.
- * 3. Return @p result. @llrref{LLRQ_LIBM_TGAMMAL_ARM64_POLY_02}
+ * 3. Return @p result. @llrref{LLRQ_LIBM_TGAMMAL_ARM64_POLY_03}
  *
  * @calls
  * None.

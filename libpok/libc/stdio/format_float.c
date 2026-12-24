@@ -31,7 +31,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator; the low level requirements of put_hex() and
  * put_scientific() that said what is written after the call of
- * __libc_format_begin() are requirements of their own.
+ * __libc_format_begin() are requirements of their own; the requirements of
+ * exponent_width() and __libc_format_float() that had two "shall" are split.
  */
 
 /*
@@ -705,7 +706,8 @@ static size_t digit_bound(const format_float_t *x)
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_02,
  *     LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_03,
- *     LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_04}
+ *     LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_04,
+ *     LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_01}: If @p value is negative,
@@ -719,8 +721,10 @@ static size_t digit_bound(const format_float_t *x)
  *   each.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_01}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_04}: If and only if that count
- *   is less than @p min, @p exponent_width() shall take @p min instead; it
- *   shall return the count plus 1.
+ *   is less than @p min, @p exponent_width() shall take @p min instead.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_01}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_05}: @p exponent_width() shall
+ *   return the count plus 1.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_01}
  *
  * @design
@@ -737,7 +741,7 @@ static size_t digit_bound(const format_float_t *x)
  * 5. If @p n is less than @p min:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_04}
  *    1. Set @p n to @p min.
- * 6. Return @p{n + 1U}. @llrref{LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_04}
+ * 6. Return @p{n + 1U}. @llrref{LLRQ_LIBC_FORMAT_FLOAT_EXPONENT_WIDTH_05}
  *
  * @calls
  * None.
@@ -2588,11 +2592,9 @@ static void put_decimal(format_state_t *st, const format_spec_t *spec,
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01}: If @p{spec->length}
  *   is @p{FORMAT_LENGTH_BIG_L}, @p{__libc_format_float()} shall convert
  *   @p{arg->ld} in the long double format of the target, the x87 extended
- *   format on x86_64 and IEEE 754 binary128 on arm64; if not, it shall convert
- *   @p{arg->d} as an IEEE 754 binary64 double.
+ *   format on x86_64 and IEEE 754 binary128 on arm64.
  *   @traced_from{SRQ_LIBC_STDIO_001}
- *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01,
- *     LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02}
+ *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01}
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02}: If the value is an
  *   infinity or a NaN, @p{__libc_format_float()} shall write it as
  *   @p put_special() does.
@@ -2614,6 +2616,11 @@ static void put_decimal(format_state_t *st, const format_spec_t *spec,
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01,
  *     LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02,
  *     LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_05}
+ * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_05}: If @p{spec->length}
+ *   is not @p{FORMAT_LENGTH_BIG_L}, @p{__libc_format_float()} shall convert
+ *   @p{arg->d} as an IEEE 754 binary64 double.
+ *   @traced_from{SRQ_LIBC_STDIO_001}
+ *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01}: If @p{spec->length}
@@ -2628,10 +2635,10 @@ static void put_decimal(format_state_t *st, const format_spec_t *spec,
  *   is not @p{FORMAT_LENGTH_BIG_L}, @p{__libc_format_float()} shall set
  *   @p{value.d} to @p{arg->d} and call @p decompose() once with the address of
  *   @p{double_layout}, @p{value.bytes} and the address of @p x.
- *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01,
- *     HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02,
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_02,
  *     HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_03,
- *     HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_04}
+ *     HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_04,
+ *     HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_05}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_03}: If @p{x.class} is
  *   @p{FORMAT_CLASS_INFINITY} or @p{FORMAT_CLASS_NAN},
  *   @p{__libc_format_float()} shall call @p put_special() once with @p st,

@@ -34,7 +34,8 @@
  * __libc_decimal_round() also rounds to no digit kept.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
- * conditional operator.
+ * conditional operator; the requirement of div10() that had two "shall" is
+ * split.
  */
 
 /*
@@ -1114,13 +1115,15 @@ void __libc_decimal_rounded_integer(const decimal_t *a, uint64_t *hi,
  *   that @p{limbs[0]} to @p{limbs[3]} hold, @p{limbs[0]} its most significant
  *   32 bits, by its quotient by 10, and return the remainder.
  *   @traced_from{SRQ_LIBC_STDIO_001}
- *   @traces_to{LLRQ_LIBC_DECIMAL_DIV10_01}
+ *   @traces_to{LLRQ_LIBC_DECIMAL_DIV10_01, LLRQ_LIBC_DECIMAL_DIV10_02}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_DECIMAL_DIV10_01}: For each @p i from 0 to 3, @p div10()
  *   shall set @p{limbs[i]} to the quotient by 10 of the remainder so far
  *   shifted left by 32 bits plus @p{limbs[i]}, and the remainder so far to the
- *   remainder of that division, starting from 0; it shall return the last
+ *   remainder of that division, starting from 0.
+ *   @traced_from{HLRQ_LIBC_DECIMAL_DIV10_01}
+ * - @llrid{LLRQ_LIBC_DECIMAL_DIV10_02}: @p div10() shall return the last
  *   remainder.
  *   @traced_from{HLRQ_LIBC_DECIMAL_DIV10_01}
  *
@@ -1131,7 +1134,7 @@ void __libc_decimal_rounded_integer(const decimal_t *a, uint64_t *hi,
  *    1. Set @p part to @p{(rest << 32) | limbs[i]}.
  *    2. Set @p{limbs[i]} to @p{(uint32_t)(part / 10U)}.
  *    3. Set @p rest to @p{part % 10U}.
- * 3. Return @p{(uint32_t)rest}. @llrref{LLRQ_LIBC_DECIMAL_DIV10_01}
+ * 3. Return @p{(uint32_t)rest}. @llrref{LLRQ_LIBC_DECIMAL_DIV10_02}
  *
  * @calls
  * None.

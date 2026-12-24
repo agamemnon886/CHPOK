@@ -38,6 +38,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: puts() writes as one call that
  * holds the lock of stdout, and returns EOF if a write fails.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the requirement of puts() that had
+ * two "shall" is split.
  */
 
 /**
@@ -87,13 +90,13 @@
  *   @p{stdout}, holding its lock for the whole call, and return 0.
  *   @traced_from{SRQ_LIBC_STDIO_013, SRQ_LIBC_STDIO_026}
  *   @traces_to{LLRQ_LIBC_PUTS_PUTS_01, LLRQ_LIBC_PUTS_PUTS_02,
- *     LLRQ_LIBC_PUTS_PUTS_03}
+ *     LLRQ_LIBC_PUTS_PUTS_03, LLRQ_LIBC_PUTS_PUTS_05}
  * - @hlrid{HLRQ_LIBC_PUTS_PUTS_02}: If @p{stdout} refuses a byte, @p puts()
  *   shall write no byte after it, set the error indicator of @p{stdout} and
  *   @p errno to @p{EIO}, and return @p{EOF}.
  *   @traced_from{SRQ_LIBC_STDIO_013, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_PUTS_PUTS_01, LLRQ_LIBC_PUTS_PUTS_02,
- *     LLRQ_LIBC_PUTS_PUTS_04}
+ *     LLRQ_LIBC_PUTS_PUTS_04, LLRQ_LIBC_PUTS_PUTS_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PUTS_PUTS_01}: @p puts() shall call @p msection_enter()
@@ -102,8 +105,7 @@
  *   @traced_from{HLRQ_LIBC_PUTS_PUTS_01, HLRQ_LIBC_PUTS_PUTS_02}
  * - @llrid{LLRQ_LIBC_PUTS_PUTS_02}: If and only if @p{__libc_stream_text()}
  *   returns @p true, @p puts() shall call @p{__libc_stream_put()} once with
- *   @p{stdout} and @p{'\n'}; it shall then call @p{__libc_stream_end()} once
- *   with @p{stdout}.
+ *   @p{stdout} and @p{'\n'}.
  *   @traced_from{HLRQ_LIBC_PUTS_PUTS_01, HLRQ_LIBC_PUTS_PUTS_02}
  * - @llrid{LLRQ_LIBC_PUTS_PUTS_03}: If those calls all return @p true,
  *   @p puts() shall return 0.
@@ -111,6 +113,9 @@
  * - @llrid{LLRQ_LIBC_PUTS_PUTS_04}: If one of them returns @p false, @p puts()
  *   shall return @p{EOF}.
  *   @traced_from{HLRQ_LIBC_PUTS_PUTS_02}
+ * - @llrid{LLRQ_LIBC_PUTS_PUTS_05}: @p puts() shall then call
+ *   @p{__libc_stream_end()} once with @p{stdout}.
+ *   @traced_from{HLRQ_LIBC_PUTS_PUTS_01, HLRQ_LIBC_PUTS_PUTS_02}
  *
  * @design
  * 1. Set @p result to @p{EOF}. @llrref{LLRQ_LIBC_PUTS_PUTS_04}
@@ -122,7 +127,7 @@
  *    1. Call @p{__libc_stream_put()} with the arguments @p{stdout} and
  *       @p{'\n'}, and store the result in @p written.
  * 5. Call @p{__libc_stream_end()} with the argument @p{stdout}, and store the
- *    result in @p flushed. @llrref{LLRQ_LIBC_PUTS_PUTS_02}
+ *    result in @p flushed. @llrref{LLRQ_LIBC_PUTS_PUTS_05}
  * 6. If @p written is @p true and @p flushed is @p true:
  *    @llrref{LLRQ_LIBC_PUTS_PUTS_03}
  *    1. Set @p result to @p 0.

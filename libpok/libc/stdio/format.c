@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: parse_length() is renamed
  * __libc_format_length() and has external linkage: sscanf() reads the length
  * modifiers with it too.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the requirements of a wide
+ * character that is none are traced from SRQ_LIBC_LOCALE_006, split from
+ * SRQ_LIBC_LOCALE_005.
  */
 
 /*
@@ -2814,7 +2818,7 @@ static void put_unsigned(format_state_t *st, const format_spec_t *spec,
  *   @p{FORMAT_LENGTH_L} and @p arg is less than 0 or greater than
  *   @p{UCHAR_MAX}, @p put_char() shall set @p{st->error} to @p{EILSEQ}, writing
  *   nothing.
- *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_LOCALE_005}
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_LOCALE_006}
  *   @traces_to{LLRQ_LIBC_FORMAT_PUT_CHAR_01}
  * - @hlrid{HLRQ_LIBC_FORMAT_PUT_CHAR_02}: If @p{spec->length} is not
  *   @p{FORMAT_LENGTH_L}, or @p arg is from 0 to @p{UCHAR_MAX}, @p put_char()
@@ -3090,7 +3094,7 @@ static void put_string(format_state_t *st, const format_spec_t *spec,
  * - @hlrid{HLRQ_LIBC_FORMAT_PUT_WIDE_02}: If one of those wide characters has a
  *   code less than 0 or greater than @p{UCHAR_MAX}, @p put_wide() shall set
  *   @p{st->error} to @p{EILSEQ}, writing nothing.
- *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_LOCALE_005}
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_LOCALE_006}
  *   @traces_to{LLRQ_LIBC_FORMAT_PUT_WIDE_02, LLRQ_LIBC_FORMAT_PUT_WIDE_04}
  * - @hlrid{HLRQ_LIBC_FORMAT_PUT_WIDE_03}: If @p arg is @p NULL, @p put_wide()
  *   shall write the wide string @p{L"(null)"} as it writes a wide string.
@@ -3873,7 +3877,7 @@ static void run_numbered(format_state_t *st, const char *format,
  *   @p{%%lc} or @p{%%ls} conversion has a code less than 0 or greater than
  *   @p{UCHAR_MAX}, @p{__libc_format()} shall write the output before that
  *   conversion, set @p errno to @p{EILSEQ} and return -1.
- *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_ERRNO_003, SRQ_LIBC_LOCALE_005}
+ *   @traced_from{SRQ_LIBC_STDIO_001, SRQ_LIBC_ERRNO_003, SRQ_LIBC_LOCALE_006}
  *   @traces_to{LLRQ_LIBC_FORMAT___LIBC_FORMAT_01,
  *     LLRQ_LIBC_FORMAT___LIBC_FORMAT_02, LLRQ_LIBC_FORMAT___LIBC_FORMAT_03,
  *     LLRQ_LIBC_FORMAT___LIBC_FORMAT_04, LLRQ_LIBC_FORMAT___LIBC_FORMAT_05,

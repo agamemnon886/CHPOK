@@ -76,7 +76,8 @@
  * <iso646.h> makes macros of words such as and and not. SSIZE_MAX is LLONG_MAX.
  * The warning of clang about the conversion %mls, which it doesn't know, is
  * turned off for its two checks; if and else instead of the conditional
- * operator.
+ * operator; the check of DBL_MAX names the requirement of the double, HLR 05 of
+ * __libc_format_float().
  */
 
 /*
@@ -1469,7 +1470,7 @@ static void test_printf_floats(void)
               "[%+013.2e][%-13.2e][%13.2e]", 1.5, 1.5, 1.5);
     check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04: the padding of %a",
               "[-0x0001p+0][0x1p+0  ]", 22, "[%010a][%-8a]", -1.0, 1.0);
-    check_fmt("HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_01: DBL_MAX",
+    check_fmt("HLRQ_LIBC_FORMAT_FLOAT___LIBC_FORMAT_FLOAT_05: DBL_MAX",
               "1.7976931348623157e+308", 23, "%.16e", DBL_MAX);
     check_fmt("HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01: the least double",
               "4.9406564584124654417656879286822137236505980e-324", 50,

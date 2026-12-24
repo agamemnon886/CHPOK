@@ -914,7 +914,8 @@ again.
 
 `make docs-trace` (also run by `make docs`) checks the trace with
 `misc/docs/trace.py` (Python 3, on the host), which fails if an
-identifier is defined twice, an SRQ has no `Traces To:` field, an HLR
+identifier is defined twice, an SRQ, an HLR or an LLR doesn't have exactly
+one "shall" in its statement, an SRQ has no `Traces To:` field, an HLR
 is traced from no SRQ or from one that doesn't exist or belongs to
 another program, an identifier of libpok's libraries lacks the name of
 its library, an LLR is traced from no HLR or from an HLR of another

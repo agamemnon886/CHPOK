@@ -145,7 +145,8 @@
 # (SRQ_LIBC_GEN_*, SRQ_LIBC_LIMITS_*, SRQ_LIBC_UNISTD_*), are met by the
 # headers and the build of the C library: the requirements of both
 # libraries are complete, and ROLLOUT is removed, so that the strict check
-# covers every function and every SRQ.
+# covers every function and every SRQ. A requirement (an SRQ, an HLR or an
+# LLR) whose statement doesn't have exactly one "shall" is an error.
 
 import argparse
 import collections
@@ -206,6 +207,9 @@ TO = "Traces To:"
 LABELS = re.compile("(" + FROM + "|" + TO + ")")
 SRQ_FIELD = "Traces To:"
 NONE = " * None."
+# The word that a requirement has once: it states one behaviour
+# (README.md, "Requirements traceability").
+SHALL = re.compile(r"\bshall\b")
 # A row of a table: @row{name, type, description} (parameters, variables)
 # or @row{name, @d{description}} (the parameters of a macro), in the C
 # files and headers of ROW_DIRS, the directories of the documented code
@@ -217,6 +221,15 @@ ROW_DIRS = ("kernel", "common", "include", "hypervisor", "libpok", "syspart")
 def program(path):
     """The entry of PROGRAMS for the C file path (of TRACE_DIRS)."""
     return [p for p in PROGRAMS if path.startswith(p[0])][0]
+
+
+def shall_error(req, text):
+    """The error of the statement text of the requirement req, or "" if
+    it has exactly one "shall"."""
+    count = len(SHALL.findall(text))
+    if count == 1:
+        return ""
+    return '%s has %d "shall", not one' % (req, count)
 
 
 class Headers:
@@ -263,6 +276,7 @@ class Headers:
         self.stack = []       # the steps before: (indent, linked, number)
         self.step = ""        # the current step, e.g. "4.2.1"
         self.item = ""        # the current requirement
+        self.statement = ""   # its text before its trace lists
         self.parents = 0      # the number of its parents
         self.label = ""       # its last label read (FROM or TO)
         self.list = ""        # the label of the open trace list, if any
@@ -356,6 +370,7 @@ class Headers:
         if m:
             self.end_item()
             self.item = m.group(2)
+            self.statement = ""
             if self.item[0] != self.field:
                 self.err(self.item + " is in the wrong field")
             if m.group(1) != self.item[:3].lower():
@@ -417,6 +432,8 @@ class Headers:
                              "has not")
             elif self.label != "":
                 self.read_links(part)
+            else:
+                self.statement += part + " "
 
     def end_list(self):
         """Reads the identifiers of the trace list that has just ended."""
@@ -476,6 +493,10 @@ class Headers:
             self.list = ""
         if self.item != "" and self.parents == 0:
             self.err(self.item + " is traced from nothing")
+        if self.item != "":
+            error = shall_error(self.item, self.statement)
+            if error != "":
+                self.err(error)
         self.item = ""
         self.parents = 0
         self.label = ""
@@ -661,9 +682,10 @@ def local(tag):
 
 def read_srqs():
     """Reads the SRQs: their identifiers, their Traces To fields (one
-    identifier per field), the pairs (SRQ, HLR) that the fields list and
-    the SRQs whose Traces To is "Not applicable"."""
-    srqs, fields, lists, na = [], [], [], set()
+    identifier per field), the pairs (SRQ, HLR) that the fields list, the
+    SRQs whose Traces To is "Not applicable" and the errors of their
+    statements (the text of an SRQ without its title and its fields)."""
+    srqs, fields, lists, na, errors = [], [], [], set(), []
     xml_id = "{http://www.w3.org/XML/1998/namespace}id"
     for path in sorted(glob.glob(SRQ_FILES)):
         for e in ET.parse(path).getroot().iter():
@@ -671,8 +693,11 @@ def read_srqs():
             if not srq.startswith("SRQ_"):
                 continue
             srqs.append(srq)
+            statement = ""
             for fp in e:
                 if local(fp.tag) != "formalpara":
+                    if local(fp.tag) != "title":
+                        statement += "".join(fp.itertext()) + " "
                     continue
                 title = [c for c in fp if local(c.tag) == "title"]
                 if not title or \
@@ -685,7 +710,10 @@ def read_srqs():
                     na.add(srq)
                 lists += [(srq, h)
                           for h in re.findall(r"HLRQ_[A-Z0-9_]+", text)]
-    return srqs, fields, lists, na
+            error = shall_error(srq, statement)
+            if error != "":
+                errors.append("%s: %s" % (path, error))
+    return srqs, fields, lists, na, errors
 
 
 def duplicates(ids):
@@ -709,8 +737,9 @@ def minus(a, b):
 def check(headers, srqs, fields, lists, na):
     """The errors of the trace: those found in the headers (an LLR or a
     step that links to a requirement of another function, a requirement
-    that is traced from nothing, an HLR without LLR, an LLR without step,
-    an HLR and its LLRs that disagree, a misplaced None., ...), then the
+    that is traced from nothing or doesn't have exactly one "shall", an
+    HLR without LLR, an LLR without step, an HLR and its LLRs that
+    disagree, a misplaced None., ...), then the
     identifiers defined twice, the SRQs without one Traces To field, the
     SRQs that HLRs are traced from but that don't exist, the HLRs and the
     Traces To fields of the SRQs that disagree, and the SRQs that are "Not
@@ -776,8 +805,9 @@ def main():
     if hlrdocs:
         write_hlrdocs(headers, hlrdocs)
         return 0
-    srqs, fields, lists, na = read_srqs()
+    srqs, fields, lists, na, statements = read_srqs()
     errors, without = check(headers, srqs, fields, lists, na)
+    errors += statements
     errors += check_rows()
     errors += check_fields()
     uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 0]
