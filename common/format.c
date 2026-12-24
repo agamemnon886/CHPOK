@@ -53,6 +53,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the signed types that are read
+ * from the variable arguments are written with the keyword signed.
  */
 
 /**
@@ -405,7 +408,7 @@ static void put_string(const format_out_t *out, const char *s,
  *
  * @description
  * Reads the next variable argument as an unsigned number of the
- * conversion's length (unsigned int, long or long long).
+ * conversion's length (unsigned int, unsigned long or unsigned long long).
  *
  * @params
  * @table
@@ -481,7 +484,7 @@ static uint64_t unsigned_argument(const format_conv_t *conv,
  *
  * @description
  * Reads the next variable argument as a signed number of the conversion's
- * length (int, long or long long).
+ * length (signed int, signed long or signed long long).
  *
  * @params
  * @table
@@ -510,26 +513,26 @@ static uint64_t unsigned_argument(const format_conv_t *conv,
  * @llr
  * - @llrid{LLRQ_FORMAT_SIGNED_ARGUMENT_01}: If @p longs of @p conv is 2 or
  *   more, @p signed_argument() shall return the next argument of @p args, taken
- *   as a @p{long long}.
+ *   as a @p{signed long long}.
  *   @traced_from{HLRQ_FORMAT_SIGNED_ARGUMENT_01}
  * - @llrid{LLRQ_FORMAT_SIGNED_ARGUMENT_02}: If @p longs of @p conv is 1,
  *   @p signed_argument() shall return the next argument of @p args, taken as a
- *   @p long.
+ *   @p{signed long}.
  *   @traced_from{HLRQ_FORMAT_SIGNED_ARGUMENT_01}
  * - @llrid{LLRQ_FORMAT_SIGNED_ARGUMENT_03}: If @p longs of @p conv is 0,
- *   @p signed_argument() shall return the next argument of @p args, taken as an
- *   @p int.
+ *   @p signed_argument() shall return the next argument of @p args, taken as a
+ *   @p{signed int}.
  *   @traced_from{HLRQ_FORMAT_SIGNED_ARGUMENT_01}
  *
  * @design
  * 1. If @p{conv->longs} is greater than or equal to @p{2U}:
  *    @llrref{LLRQ_FORMAT_SIGNED_ARGUMENT_01}
- *    1. Set @p value to @p{va_arg(*args, long long)}.
+ *    1. Set @p value to @p{va_arg(*args, signed long long)}.
  * 2. Otherwise, if @p{conv->longs} is equal to @p{1U}:
  *    @llrref{LLRQ_FORMAT_SIGNED_ARGUMENT_02}
- *    1. Set @p value to @p{va_arg(*args, long)}.
+ *    1. Set @p value to @p{va_arg(*args, signed long)}.
  * 3. Otherwise: @llrref{LLRQ_FORMAT_SIGNED_ARGUMENT_03}
- *    1. Set @p value to @p{va_arg(*args, int)}.
+ *    1. Set @p value to @p{va_arg(*args, signed int)}.
  * 4. Return @p value. @llrref{LLRQ_FORMAT_SIGNED_ARGUMENT_01},
  *    @llrref{LLRQ_FORMAT_SIGNED_ARGUMENT_02},
  *    @llrref{LLRQ_FORMAT_SIGNED_ARGUMENT_03}
@@ -542,11 +545,11 @@ static int64_t signed_argument(const format_conv_t *conv, va_list *args)
     int64_t value;
 
     if (conv->longs >= 2U) {
-        value = va_arg(*args, long long);
+        value = va_arg(*args, signed long long);
     } else if (conv->longs == 1U) {
-        value = va_arg(*args, long);
+        value = va_arg(*args, signed long);
     } else {
-        value = va_arg(*args, int);
+        value = va_arg(*args, signed int);
     }
     return value;
 }
@@ -624,7 +627,7 @@ static int64_t signed_argument(const format_conv_t *conv, va_list *args)
  *   @traced_from{HLRQ_FORMAT_PUT_CONVERSION_01}
  * - @llrid{LLRQ_FORMAT_PUT_CONVERSION_07}: If @p c is @p{'c'},
  *   @p put_conversion() shall call @p put() once with @p out and the next
- *   argument of @p args (taken as an @p int) converted to @p char.
+ *   argument of @p args (taken as a @p{signed int}) converted to @p char.
  *   @traced_from{HLRQ_FORMAT_PUT_CONVERSION_01}
  * - @llrid{LLRQ_FORMAT_PUT_CONVERSION_08}: If @p c is @p{'%%'},
  *   @p put_conversion() shall call @p put() once with @p out and @p{'%%'}.
@@ -675,7 +678,7 @@ static int64_t signed_argument(const format_conv_t *conv, va_list *args)
  *       2. Leave the switch.
  *    6. Case @p{'c'}: @llrref{LLRQ_FORMAT_PUT_CONVERSION_07}
  *       1. Call @p put() with the arguments @p out and
- *          @p{(char) va_arg(*args, int)}.
+ *          @p{(char) va_arg(*args, signed int)}.
  *       2. Leave the switch.
  *    7. Case @p{'%%'}: @llrref{LLRQ_FORMAT_PUT_CONVERSION_08}
  *       1. Call @p put() with the arguments @p out and @p{'%%'}.
@@ -732,7 +735,7 @@ static void put_conversion(const format_out_t *out, char c,
             put_string(out, va_arg(*args, const char *), conv);
             break;
         case 'c':
-            put(out, (char) va_arg(*args, int));
+            put(out, (char) va_arg(*args, signed int));
             break;
         case '%':
             put(out, '%');

@@ -42,6 +42,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-24: getchar2() is declared with the
+ * type of its definition, int32_t.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -106,7 +108,7 @@ int snprintf(char *dst, size_t size, const char *format, ...)
     __attribute__ ((format(printf, 3, 4)));
 char * readline(const char *prompt);
 int getchar(void);
-int getchar2(void);
+int32_t getchar2(void);
 void monitor(void);
 
 void pok_monitor_thread(void);

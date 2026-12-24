@@ -67,6 +67,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the type of a cast in snprintf()
+ * is written with the keyword signed.
  */
 
 /**
@@ -539,7 +542,7 @@ int printf(const char *format, ...)
  * 7. If @p size is greater than @p{0U}: @llrref{LLRQ_PRINTF_SNPRINTF_02},
  *    @llrref{LLRQ_PRINTF_SNPRINTF_03}
  *    1. Set @p{dst[out.written]} to @p{'\0'}. @llrref{LLRQ_PRINTF_SNPRINTF_02}
- * 8. Return @p{(int) out.written}. @llrref{LLRQ_PRINTF_SNPRINTF_01}
+ * 8. Return @p{(signed int) out.written}. @llrref{LLRQ_PRINTF_SNPRINTF_01}
  *
  * @calls
  * - jet_format()
@@ -561,7 +564,7 @@ int snprintf(char *dst, size_t size, const char *format, ...)
     }
 
     // The count doesn't fit into int only for outputs of 2 GiB or more.
-    return (int) out.written;
+    return (signed int) out.written;
 }
 
 

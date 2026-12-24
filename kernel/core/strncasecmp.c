@@ -51,6 +51,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the local variable of
+ * strncasecmp() is written with the keyword signed.
  */
 
 /**
@@ -150,7 +153,7 @@ static char to_upper(char c)
  * @row{c2, uint8_t, The character of s2, in upper case}
  * @row{done, bool, Whether the comparison is over}
  * @row{i, size_t, The index of the character}
- * @row{result, int, The result}
+ * @row{result, signed int, The result}
  * @endtable
  *
  * @hlr
@@ -231,7 +234,7 @@ static char to_upper(char c)
 __attribute__ ((weak))
 int strncasecmp(const char *s1, const char *s2, size_t size)
 {
-    int result = 0;
+    signed int result = 0;
     size_t i = 0U;
     bool done = false;
 

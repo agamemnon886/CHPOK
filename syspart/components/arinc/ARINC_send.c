@@ -37,6 +37,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the types of the casts of the
+ * error codes are written with the keyword signed.
  */
 
 /**
@@ -91,7 +94,7 @@
  *    1. If @p ret is not equal to @p{NOT_AVAILABLE}:
  *       1. Call @p printf() with the arguments
  *          @p{"ARINC_SENDER: %%s port error: %%d\n"},
- *          @p{self->state.port_name} and @p{(int) ret}.
+ *          @p{self->state.port_name} and @p{(signed int) ret}.
  *    2. Return @p -1.
  * 4. Return @p 0.
  *
@@ -116,7 +119,7 @@ static int32_t receive_msg_queuing(ARINC_SENDER *self)
         if (ret != NOT_AVAILABLE) {
             (void) printf(
                 "ARINC_SENDER: %s port error: %d\n",
-                self->state.port_name, (int) ret);
+                self->state.port_name, (signed int) ret);
         }
         return -1;
     }
@@ -162,7 +165,7 @@ static int32_t receive_msg_queuing(ARINC_SENDER *self)
  *    1. If @p ret is not equal to @p{NOT_AVAILABLE}:
  *       1. Call @p printf() with the arguments
  *          @p{"ARINC_SENDER: %%s port error: %%d\n"},
- *          @p{self->state.port_name} and @p{(int) ret}.
+ *          @p{self->state.port_name} and @p{(signed int) ret}.
  *    2. Return @p -1.
  * 5. Return @p 0.
  *
@@ -192,7 +195,7 @@ static int32_t receive_msg_samping(ARINC_SENDER *self)
         if (ret != NOT_AVAILABLE) {
             (void) printf(
                 "ARINC_SENDER: %s port error: %d\n",
-                self->state.port_name, (int) ret);
+                self->state.port_name, (signed int) ret);
         }
         return -1;
     }

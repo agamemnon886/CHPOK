@@ -55,6 +55,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the local variable of memcmp() is
+ * written with the keyword signed.
  */
 
 /**
@@ -85,7 +88,7 @@
  *
  * @locals
  * @table
- * @row{diff, int, The difference of the bytes}
+ * @row{diff, signed int, The difference of the bytes}
  * @row{i, size_t, The index of the byte}
  * @row{s1, const unsigned char *, The first block, as bytes}
  * @row{s2, const unsigned char *, The second block, as bytes}
@@ -139,7 +142,7 @@ int memcmp (const void* v1, const void* v2, size_t n)
    size_t  i;
 
    for (i = 0; i < n; i++) {
-      int diff = s1[i] - s2[i];
+      signed int diff = s1[i] - s2[i];
       if (diff != 0) {
          return diff;
       }

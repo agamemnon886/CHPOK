@@ -73,6 +73,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the types of the casts in
+ * thread_deadline_occured() are written with the keyword signed.
  */
 
 /**
@@ -728,8 +731,8 @@ void thread_delay_event(pok_thread_t* t, pok_time_t delay_time,
  *    @p{current_partition_arinc->threads[handler_id]}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
  * 2. Evaluate @p{printf_debug("[%%lld] Deadline miss occured for thread %%s
- *    (Id: %%d, Part: %%d)\n", (long long)jet_system_time(), thread->name,
- *    (int)handler_id, current_partition->partition_id)}.
+ *    (Id: %%d, Part: %%d)\n", (signed long long)jet_system_time(),
+ *    thread->name, (signed int)handler_id, current_partition->partition_id)}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
  * 3. Call @p pok_thread_emit_deadline_missed() with the argument @p thread.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DEADLINE_OCCURED_01}
@@ -743,8 +746,8 @@ static void thread_deadline_occured(uint16_t handler_id)
 {
     pok_thread_t* thread = &current_partition_arinc->threads[handler_id];
     printf_debug("[%lld] Deadline miss occured for thread %s (Id: %d, Part: %d)\n",
-                 (long long)jet_system_time(), thread->name,
-                 (int)handler_id,
+                 (signed long long)jet_system_time(), thread->name,
+                 (signed int)handler_id,
              current_partition->partition_id);
     pok_thread_emit_deadline_missed(thread);
 

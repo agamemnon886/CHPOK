@@ -41,6 +41,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-24: the type of compare() and that of
+ * its local variable are written with the keyword signed.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -78,7 +80,7 @@
  * @table
  * @row{done, bool, Whether the comparison is over}
  * @row{i, size_t, The index of the character}
- * @row{result, int, The result}
+ * @row{result, signed int, The result}
  * @endtable
  *
  * @hlr
@@ -142,10 +144,10 @@
  * @calls
  * None.
  */
-static int compare(const char *s1, const char *s2, size_t size)
+static signed int compare(const char *s1, const char *s2, size_t size)
 {
    size_t i = 0U;
-   int result = 0;
+   signed int result = 0;
    bool done = false;
 
    while ((!done) && (i < size))
