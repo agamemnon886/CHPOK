@@ -55,6 +55,10 @@ comments that described the functions are in their Doxygen headers, the lines
 past 80 columns are broken (a comment after the code on a line of its own
 above it); the file and the functions have Doxygen headers, with their
 requirements.
+
+Modified by Kirill Brazhnikov, 2026-12-24: the conditional expressions with
+constants on both sides, which clang computes both, and those of the same block
+are if statements, with their bodies in braces.
 */
 
 /* Correctly-rounded power function for two binary64 values.
@@ -1528,8 +1532,10 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *         @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_16}
  * 14. If @p{a->ex} is greater than or equal to @p 16384:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_17}
- *     1. Return @p{-0x1p16383L - 0x1p16383L} if @p invert is true, and
- *        @p{0x1p16383L + 0x1p16383L} if it is not.
+ *     1. If @p invert is true:
+ *        1. Return @p{-0x1p16383L - 0x1p16383L}.
+ *     2. Otherwise:
+ *        1. Return @p{0x1p16383L + 0x1p16383L}.
  * 15. Return @p{v.f}. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_18}
  *
  * @calls
@@ -1694,8 +1700,11 @@ static long double qint_told(qint64_t* a, uint64_t extralow,
 	}
 
 	if(__builtin_expect(a->ex >= 16384, 0)) {// overflow case
-	  return invert ? (-0x1p16383L - 0x1p16383L) : (0x1p16383L +
-	      0x1p16383L);
+	  if(invert) {
+	    return -0x1p16383L - 0x1p16383L;
+	  } else {
+	    return 0x1p16383L + 0x1p16383L;
+	  }
 	}
 	return v.f;
 }
@@ -6724,8 +6733,10 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *        4. If @p shiftby is greater than @p 65:
  *           @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_08}
  *           1. Set @p{*fail} to @p false.
- *           2. Return @p{-0x1p-16445L*.25L} if @p invert is true, and
- *              @p{0x1p-16445L*0.25L} if it is not.
+ *           2. If @p invert is true:
+ *              1. Return @p{-0x1p-16445L * .25L}.
+ *           3. Otherwise:
+ *              1. Return @p{0x1p-16445L * 0.25L}.
  *     3. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_09}
  *        1. Set @p ml to @p{(uint64_t)ml >> shiftby}.
  *        2. Set @p ml to @p{ml | mh << (64 - shiftby)}.
@@ -6768,8 +6779,10 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_16}
  * 30. If @p wanted_exponent is greater than or equal to @p 32767 and @p{*fail}
  *     is false: @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_17}
- *     1. Return @p{-0x1p16383L - 0x1p16383L} if @p invert is true, and
- *        @p{0x1p16383L + 0x1p16383L} if it is not.
+ *     1. If @p invert is true:
+ *        1. Return @p{-0x1p16383L - 0x1p16383L}.
+ *     2. Otherwise:
+ *        1. Return @p{0x1p16383L + 0x1p16383L}.
  * 31. If @p wanted_exponent is equal to @p 0 and @p{*fail} is false:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_18}
  *     1. Call @p feraiseexcept() with the argument @p{FE_UNDERFLOW}.
@@ -6827,8 +6840,12 @@ long double fastpath_roundtest(double rh, double rl, int extra_exp,
 		if(__builtin_expect(shiftby >= 64, 0)) {	
 			ml = mh >> (shiftby - 64); mh = 0; eps = 1;
 			if(__builtin_expect(shiftby > 65, 0)) {
-				*fail = false; return invert ? -0x1p-16445L*.25L
-				: 0x1p-16445L*0.25L;
+				*fail = false;
+				if(invert) {
+					return -0x1p-16445L * .25L;
+				} else {
+					return 0x1p-16445L * 0.25L;
+				}
 			}
 			// This overestimates epsilon, which is safe
 		} else {
@@ -6885,8 +6902,11 @@ long double fastpath_roundtest(double rh, double rl, int extra_exp,
 
 	// Infinity output case, when we know we won't take the accurate path
 	if(__builtin_expect(wanted_exponent >= 32767 && !*fail, 0)) {
-		return (invert ? -0x1p16383L - 0x1p16383L : 0x1p16383L +
-		    0x1p16383L);
+		if(invert) {
+			return -0x1p16383L - 0x1p16383L;
+		} else {
+			return 0x1p16383L + 0x1p16383L;
+		}
 	}
 
 	// inexact underflow case
@@ -9536,11 +9556,15 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *        1. Return @p sign.
  *     5. If @p y_exp is equal to @p{0x7fff - 16383}:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_20}
- *        1. Return @p{sign*0L} if @p lt1 is true, and @p{sign*inf} if it is
- *           not.
+ *        1. If @p lt1 is true:
+ *           1. Return @p{sign * 0L}.
+ *        2. Otherwise:
+ *           1. Return @p{sign * inf}.
  *     6. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_21}
- *        1. Return @p{(sign*0x1p-16445L)*.25L} if @p lt1 is true, and
- *           @p{(sign*0x1p16383L)*2L} if it is not.
+ *        1. If @p lt1 is true:
+ *           1. Return @p{(sign * 0x1p-16445L) * .25L}.
+ *        2. Otherwise:
+ *           1. Return @p{(sign * 0x1p16383L) * 2L}.
  * 12. Otherwise, if @p y_exp is less than or equal to @p -81:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_22},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_23}
@@ -9548,8 +9572,10 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_22}
  *        1. Return @p{1.L}.
  *     2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_23}
- *        1. Return @p{1. - 0x1p-16445L} if @p lt1 is true, and @p{1. +
- *           0x1p-16445L} if it is not.
+ *        1. If @p lt1 is true:
+ *           1. Return @p{1. - 0x1p-16445L}.
+ *        2. Otherwise:
+ *           1. Return @p{1. + 0x1p-16445L}.
  * 13. Call @p get_flag(), and store the result in @p inex.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_24}
  * 14. If @p{cvt_x.m >> 63} is not equal to @p 0:
@@ -9679,10 +9705,17 @@ long double powl(long double x, long double y) {
 		if(x == -1.L) {return sign;}
 		// y == +-infty
 		if(y_exp == 0x7fff - 16383) {
-			return lt1 ? sign*0L : sign*inf;
+			if(lt1) {
+				return sign * 0L;
+			} else {
+				return sign * inf;
+			}
 		} else {
-			return lt1 ? (sign*0x1p-16445L)*.25L : (
-			    sign*0x1p16383L)*2L;
+			if(lt1) {
+				return (sign * 0x1p-16445L) * .25L;
+			} else {
+				return (sign * 0x1p16383L) * 2L;
+			}
 		}
 	} else if(__builtin_expect(y_exp <= -81, 0)) {
 		/* For y_exp <= -81, we have |y| < 2^-80,
@@ -9693,8 +9726,11 @@ long double powl(long double x, long double y) {
 		if(!cvt_y.m || x == 1.L) {
 			return 1.L;
 		} else { // Here we know sign == 1.
-				return lt1 ? 1. - 0x1p-16445L : 1. +
-				    0x1p-16445L; 
+			if(lt1) {
+				return 1. - 0x1p-16445L;
+			} else {
+				return 1. + 0x1p-16445L;
+			}
 		}
 	}
 

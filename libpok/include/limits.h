@@ -29,7 +29,8 @@
  * use every other name. TZNAME_MAX is defined, and so are the least values that
  * the standard allows for the limits of the profile: _POSIX_CLOCKRES_MIN,
  * _POSIX_SSIZE_MAX and _POSIX_TZNAME_MAX. SSIZE_MAX is LLONG_MAX, since ssize_t
- * is a signed long long.
+ * is a signed long long. The values of the limits come from the macros of clang
+ * now.
  */
 
 /*
@@ -40,10 +41,10 @@
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
  * <limits.h> header of libpok's own C library, so it defines the standard
- * names; their values come from the macros that GCC predefines for the target
- * (__CHAR_BIT__, __INT_MAX__, __CHAR_UNSIGNED__, ...). Its include guard is a
- * name reserved for the implementation, so that an application may use every
- * other name.
+ * names; their values come from the macros that the compiler predefines for the
+ * target (__CHAR_BIT__, __INT_MAX__, __CHAR_UNSIGNED__, ...). Its include guard
+ * is a name reserved for the implementation, so that an application may use
+ * every other name.
  */
 #ifndef _LIBJET_LIMITS_H
 #define _LIBJET_LIMITS_H

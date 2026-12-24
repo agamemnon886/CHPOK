@@ -18,6 +18,9 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the value read by the walk is
+ * marked as not used.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -107,7 +110,7 @@ void* tlb_flood(void)
             tmp = *start_address;
             start_address += SYSTEM_PAGE_SIZE;
         }
-        ++tmp;
+        (void) tmp;
 
 #if CLEAR_TLB
         current_bank = (current_bank + 1) % 2;

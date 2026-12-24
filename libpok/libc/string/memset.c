@@ -32,11 +32,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
  * links of memset().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
+ * compiler, which is clang now, instead of GCC.
  */
 
 /**
  * @file
- * memset() of libpok (GCC requires it even for a freestanding
+ * memset() of libpok (the compiler requires it even for a freestanding
  * environment).
  */
 

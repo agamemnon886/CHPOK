@@ -22,6 +22,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
+ * compiler, which is clang now, instead of GCC.
  */
 
 #ifndef POK_COMPILER_H
@@ -34,7 +37,7 @@
  * Normally, there are operations which disables some compiler
  * optimizations, which can invalidate semanic when interrupts occures.
  * 
- * Currently assume compiler to be gcc.
+ * They are written for clang, with the extensions of GNU C.
  */
 
 /**
@@ -42,11 +45,11 @@
  *
  * @description
  * A compiler memory barrier: the compiler doesn't move memory accesses across
- * it (GCC inline assembly).
+ * it (inline assembly).
  */
 /*
  * MISRA C:2025 Dir 4.3 and Dir 1.2 deviation: a compiler memory barrier can
- * only be written as GCC inline assembly; it is isolated in this macro.
+ * only be written as inline assembly; it is isolated in this macro.
  */
 #define barrier() __asm__ __volatile__("": : :"memory")
 

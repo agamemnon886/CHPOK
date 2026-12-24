@@ -33,6 +33,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: ether_hdr_t no longer ends with
+ * the payload, a flexible array member: other structures contain it, which only
+ * GNU C allows then.
  */
 
 #ifndef POK_NET_ETHER_H
@@ -71,7 +75,7 @@ typedef enum {
  * @typename ether_hdr_t
  *
  * @description
- * An Ethernet header, followed by the payload.
+ * An Ethernet header; the payload of the frame follows it.
  */
 typedef struct {
     uint8_t dst[ETH_ALEN]; /**< The destination MAC address. */
@@ -80,9 +84,6 @@ typedef struct {
      * The type of the payload (ethertype_e, network order).
      */
     uint16_t ethertype;
-    /* MISRA C:2025 Rule 18.7 deviation: the frame's payload follows the
-     * header. */
-    char payload[]; /**< The payload. */
 } __attribute__((packed)) ether_hdr_t;
 
 /*

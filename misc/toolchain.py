@@ -1,0 +1,302 @@
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The toolchain of JetOS and of the hypervisor, for misc/SConscript and
+# hypervisor/SConstruct: the pinned version of LLVM, the names of its tools,
+# the options of each component, and the check of every command that the
+# build runs.
+#
+# The options are an allow-list. The options of each command of the compiler,
+# of the linker and of the other LLVM tools must be exactly those of its
+# component, in their order; only what names files and defines macros (-I, -D,
+# -include, -o, the sources) is free. A command with an option added, missing
+# or changed (also by the flags of a project) stops the build, and so does a
+# command of another compiler or linker. So no option of the -ffast-math
+# family, no -mfpmath=, no processor of the build machine (-march=native) and
+# no optimization can get into the build unnoticed.
+
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+# The release that the images are built and tested with (misc/docker/
+# Dockerfile installs it); the build stops with any other one.
+LLVM_VERSION = '23.1.8'
+
+CC = 'clang'
+LINK = 'ld.lld'
+AR = 'llvm-ar'
+RANLIB = 'llvm-ranlib'
+OBJCOPY = 'llvm-objcopy'
+OBJDUMP = 'llvm-objdump'
+
+# The target: a bare-metal triple, and the processor by its name, for C and
+# assembly files. The atomic operations of arm64 are instructions, not calls
+# of a run-time library.
+TARGET = {
+    'x86_64': '--target=x86_64-unknown-none-elf -march=x86-64 -mtune=generic',
+    'arm64': '--target=aarch64-unknown-none-elf -mcpu=cortex-a53'
+             ' -mtune=cortex-a53 -mno-outline-atomics',
+}
+
+# The options of every C file. Warnings stop the build (-Werror).
+C_COMMON = ('-Wall -Wextra -Werror -Wuninitialized -ffreestanding -nostdinc'
+            ' -g -O0 -fno-pie -fno-pic -fno-stack-protector')
+
+# The options of every assembly file. They have no .note.GNU-stack section,
+# without which a linker may take the stack to be executable.
+ASM_COMMON = '-Wall -Wextra -Werror -nostdinc -g -Wa,--noexecstack'
+
+# Code that runs in the kernel's or in the hypervisor's mode doesn't save the
+# floating-point registers on entry, so it must not use them. On x86_64 its
+# interrupts are taken on the same stack, so there is no red zone; on arm64
+# the early boot code runs with the MMU off, where unaligned accesses fault.
+PRIVILEGED = {
+    'x86_64': '-mgeneral-regs-only -mno-red-zone',
+    'arm64': '-mgeneral-regs-only -mstrict-align',
+}
+
+# The options of each component in addition to TARGET and C_COMMON. The
+# partitions (user: libpok, syspart and the partitions themselves) are C17,
+# the base of POSIX.1-2024, which their C library follows. Their
+# floating-point operations keep the rounding direction and the exceptions
+# that the environment asks for: -ffp-model=strict, without which clang
+# computes constant expressions itself and joins a*b+c into one operation.
+COMPONENTS = {
+    'kernel': lambda arch: '-std=gnu99 ' + PRIVILEGED[arch],
+    'hypervisor': lambda arch: '-std=gnu99 ' + PRIVILEGED[arch] +
+                               ' -fno-strict-aliasing'
+                               ' -fno-asynchronous-unwind-tables',
+    'user': lambda arch: '-std=gnu17 -ffp-model=strict',
+}
+
+# sanitize=1: the C code checks for undefined behaviour (signed overflow,
+# shifts, bounds, null and misaligned pointers, conversions of floating-point
+# numbers, ...). A failed check executes a trapping instruction (ud2 on
+# x86_64, brk on arm64), which the kernel reports as an exception of the
+# kernel or of the partition: there is no run-time library to print a
+# message. The code grows by about three times; a build for testing only, not
+# the one that is delivered.
+SANITIZE = '-fsanitize=undefined -fsanitize-trap=undefined'
+
+EMULATION = {
+    'x86_64': 'elf_x86_64',
+    'arm64': 'aarch64elf',
+}
+
+# The options of an image (pok.elf, part.elf, hv.elf), after -m and -T. The
+# linker is called directly, never through the compiler, so that it adds no
+# file and no library. It changes no instruction (--no-relax). Every segment
+# is given by the linker scripts.
+LINK_IMAGE = ('-static -nostdlib --no-pie --no-relax -z norelro'
+              ' -z noexecstack -z max-page-size=4096 --build-id=none'
+              ' --fatal-warnings')
+
+# The options that name a file or define a macro: with their value in the
+# next word, or in the same word.
+FREE_WITH_VALUE = ('-I', '-D', '-include', '-o')
+FREE_PREFIXES = ('-I', '-D')
+
+# The compilers, linkers and binary tools that the build must not run.
+FOREIGN_TOOLS = re.compile(
+    r'(.*-)?(gcc|g\+\+|cc|c\+\+|cpp|clang\+\+|as|ld|ld\.bfd|ld\.gold|lld|ar|'
+    r'ranlib|objcopy|strip)(-[0-9.]+)?$')
+
+
+def c_flags(component, arch, sanitize=False):
+    """The options of the C files of a component."""
+    flags = [TARGET[arch], C_COMMON, COMPONENTS[component](arch)]
+    if sanitize:
+        flags.append(SANITIZE)
+    return ' '.join(flags)
+
+
+def asm_flags(arch):
+    """The options of the assembly files."""
+    return TARGET[arch] + ' ' + ASM_COMMON
+
+
+def link_flags(arch, script=None):
+    """The options of the linker: for an image with its script, or without
+    one for a relocatable object (.lo)."""
+    if script is None:
+        return '-m %s -r' % EMULATION[arch]
+    return '-m %s -T %s %s' % (EMULATION[arch], script, LINK_IMAGE)
+
+
+def check_version(path=None):
+    """Stops the build unless the compiler and the linker found on the path
+    are those of LLVM_VERSION."""
+    for tool, pattern in ((CC, r'clang version (\S+)'), (LINK, r'LLD (\S+)')):
+        try:
+            text = subprocess.run([tool, '--version'], check=True,
+                                  stdout=subprocess.PIPE,
+                                  env=dict(os.environ, PATH=path)
+                                  if path else None).stdout.decode()
+        except (OSError, subprocess.CalledProcessError) as e:
+            sys.exit('toolchain: %s cannot be run: %s' % (tool, e))
+        found = re.search(pattern, text)
+        if found is None or found.group(1) != LLVM_VERSION:
+            sys.exit('toolchain: %s is not of LLVM %s, which JetOS is built '
+                     'with: %s' % (tool, LLVM_VERSION, text.split('\n')[0]))
+
+
+class CommandError(Exception):
+    """A command that the allow-list doesn't have."""
+
+
+def split_command(words):
+    """Splits the words of a command after the name of the tool: its options
+    (without the free ones), its files and its output."""
+    options, files, output = [], [], None
+    words = iter(words)
+    for word in words:
+        if word in FREE_WITH_VALUE:
+            value = next(words, None)
+            if word == '-o':
+                output = value
+        elif word.startswith(FREE_PREFIXES):
+            pass
+        elif word.startswith('-'):
+            options.append(word)
+        else:
+            # A word that isn't an option: a file, or the value of the option
+            # before it (-m elf_x86_64, -T script, -z norelro).
+            if options and options[-1] in ('-m', '-T', '-z'):
+                options.append(word)
+            else:
+                files.append(word)
+    return options, files, output
+
+
+class Checker:
+    """Runs the commands of the build (SPAWN of an Environment of SCons)
+    after checking them against the options of this module.
+
+    arch and sanitize are those of the build; component(path) names the
+    component of COMPONENTS that an object file belongs to; scripts are the
+    linker scripts of the images; spawn runs a command."""
+
+    def __init__(self, arch, sanitize, component, scripts, spawn):
+        self.arch = arch
+        self.sanitize = sanitize
+        self.component = component
+        self.scripts = scripts
+        self.spawn = spawn
+
+    def __call__(self, shell, escape, command, args, env):
+        try:
+            self.check(shlex.split(' '.join(args)))
+        except CommandError as e:
+            sys.stderr.write('toolchain: %s\ntoolchain: in the command: %s\n'
+                             % (e, ' '.join(args)))
+            return 1
+        return self.spawn(shell, escape, command, args, env)
+
+    def check(self, words):
+        """Raises CommandError for a command that isn't allowed."""
+        if not words:
+            return
+        tool = os.path.basename(words[0])
+        if tool == CC:
+            self.check_compiler(words[1:])
+        elif tool == LINK:
+            self.check_linker(words[1:])
+        elif tool == OBJCOPY:
+            self.check_objcopy(words[1:])
+        elif tool in (AR, RANLIB):
+            options = split_command(words[1:])[0]
+            if options:
+                raise CommandError('%s takes no options: %s'
+                                   % (tool, ' '.join(options)))
+        elif FOREIGN_TOOLS.match(tool):
+            raise CommandError('%s is not a tool of this build' % tool)
+
+    def check_compiler(self, words):
+        options, files, output = split_command(words)
+        if output is None or len(files) != 1:
+            raise CommandError('one source and one object are expected')
+        if options.count('-c') != 1:
+            raise CommandError('only -c is allowed: %s calls the linker'
+                               % CC)
+        options.remove('-c')
+        if files[0].endswith('.S'):
+            what, wanted = 'assembly', asm_flags(self.arch)
+        elif files[0].endswith('.c'):
+            what = self.component(os.path.abspath(output))
+            wanted = c_flags(what, self.arch, self.sanitize)
+        else:
+            raise CommandError('%s is not a C or assembly file' % files[0])
+        compare(what, options, wanted.split())
+
+    def check_linker(self, words):
+        options, _, output = split_command(words)
+        if output is None:
+            raise CommandError('an output file is expected')
+        script = None
+        if '-T' in options:
+            script = options[options.index('-T') + 1]
+            if os.path.abspath(script) not in [os.path.abspath(s)
+                                               for s in self.scripts]:
+                raise CommandError('%s is not a linker script of this build'
+                                   % script)
+        compare('image' if script else 'relocatable object', options,
+                link_flags(self.arch, script).split())
+
+    @staticmethod
+    def check_objcopy(words):
+        """Either strips an image for the archive of the partitions, or adds
+        that archive to an object."""
+        if words[:1] == ['--strip-all'] and len(words) == 3:
+            return
+        if (len(words) == 5 and words[0] == '--add-section' and
+                words[1].startswith(ARCHIVE_SECTION + '=') and
+                words[2:4] == ['--set-section-flags', ARCHIVE_FLAGS]):
+            return
+        raise CommandError('this use of %s is not expected' % OBJCOPY)
+
+
+# The section of the kernel's image that holds the images of the partitions
+# (kernel.lds), and its flags: without them, the linker would leave it out of
+# the image.
+ARCHIVE_SECTION = '.archive2'
+ARCHIVE_FLAGS = ARCHIVE_SECTION + '=alloc,load,contents,data'
+
+
+def compare(what, options, wanted):
+    """Raises CommandError unless the options are those wanted."""
+    if options == wanted:
+        return
+    extra = [o for o in options if o not in wanted]
+    missing = [o for o in wanted if o not in options]
+    raise CommandError(
+        'the options of the %s code are not those of misc/toolchain.py%s%s%s'
+        % (what,
+           '; added: ' + ' '.join(extra) if extra else '',
+           '; missing: ' + ' '.join(missing) if missing else '',
+           '' if extra or missing else '; they are repeated or in another '
+                                       'order'))

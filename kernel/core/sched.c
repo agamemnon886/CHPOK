@@ -82,6 +82,11 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: pok_sched_next_major_frame, the
+ * start of the next major frame, is removed: it was written and never read. The
+ * end of each slot is the end of the one before it plus its duration, also in a
+ * new major frame.
  */
 
 /**
@@ -121,7 +126,6 @@
 
 
 static pok_time_t            pok_sched_next_deadline;
-static pok_time_t            pok_sched_next_major_frame;
 static uint8_t               pok_sched_current_slot = 0; /* Which slot are we executing at this time ?*/
 
 pok_partition_t* current_partition = NULL;
@@ -750,14 +754,10 @@ static void inter_partition_switch(pok_partition_t* part)
  * @row{idle_sp, jet_context_t *, The idle context}
  * @row{idle_stack, uint32_t, The stack of the idle context}
  * @row{kernel_state, pok_system_state_t, The kernel's system state}
- * @row{pok_config_scheduling_major_frame, const pok_time_t, The major time
- *   frame (generated)}
  * @row{pok_module_sched, const pok_sched_slot_t[], The module schedule: the
  *   slots (generated)}
  * @row{pok_sched_current_slot, uint8_t, The slot that runs}
  * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
- * @row{pok_sched_next_major_frame, pok_time_t, The start of the next major
- *   frame}
  * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
  *   time}
  * @endtable
@@ -787,11 +787,9 @@ static void inter_partition_switch(pok_partition_t* part)
  *   @p{idle_function} (with @p{POK_NEEDS_MONITOR}), call
  *   @p for_each_partition() with @p{pok_partition_reset}, set
  *   @p sched_need_recheck to @p{FALSE}, call @p barrier(), set
- *   @p pok_sched_current_slot to 0, @p pok_sched_next_major_frame to
- *   @p first_frame_starts plus @p pok_config_scheduling_major_frame,
- *   @p pok_sched_next_deadline to @p duration of @p{pok_module_sched[0]} plus
- *   @p first_frame_starts, and @p current_partition to @p partition of
- *   @p{pok_module_sched[0]}.
+ *   @p pok_sched_current_slot to 0, @p pok_sched_next_deadline to @p duration
+ *   of @p{pok_module_sched[0]} plus @p first_frame_starts, and
+ *   @p current_partition to @p partition of @p{pok_module_sched[0]}.
  *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
  * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_02}: With @p{POK_NEEDS_MONITOR}, if
  *   @p is_paused of that partition is true, @p pok_sched_restart() shall take
@@ -829,32 +827,29 @@ static void inter_partition_switch(pok_partition_t* part)
  *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
  * 6. Set @p pok_sched_current_slot to @p 0.
  *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 7. Set @p pok_sched_next_major_frame to
- *    @p{first_frame_starts + pok_config_scheduling_major_frame}.
- *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 8. Set @p pok_sched_next_deadline to
+ * 7. Set @p pok_sched_next_deadline to
  *    @p{pok_module_sched[0].duration + first_frame_starts}.
  *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 9. Set @p current_partition to @p{pok_module_sched[0].partition}.
+ * 8. Set @p current_partition to @p{pok_module_sched[0].partition}.
  *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_01}
- * 10. Set @p new_sp to the address of @p{current_partition->sp}.
- *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
- * 11. If @p{current_partition->is_paused} is true:
+ * 9. Set @p new_sp to the address of @p{current_partition->sp}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
+ * 10. If @p{current_partition->is_paused} is true:
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_02}
  *     1. Set @p new_sp to the address of @p idle_sp.
- * 12. Set @p current_partition_is_paused to @p{current_partition->is_paused}.
+ * 11. Set @p current_partition_is_paused to @p{current_partition->is_paused}.
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_02},
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_03}
- * 13. If the value at @p new_sp is NULL:
+ * 12. If the value at @p new_sp is NULL:
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_04}
  *     1. Call @p ja_context_init() with the arguments
  *        @p{current_partition->initial_sp} and the address of
  *        @p{start_partition}, and store the result in @p{*new_sp}.
- * 14. Call @p ja_space_switch() with the argument
+ * 13. Call @p ja_space_switch() with the argument
  *     @p{current_partition->space_id}. @llrref{LLRQ_SCHED_POK_SCHED_RESTART_05}
- * 15. Set @p kernel_state to @p{POK_SYSTEM_STATE_OS_PART}.
+ * 14. Set @p kernel_state to @p{POK_SYSTEM_STATE_OS_PART}.
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
- * 16. Call @p ja_context_jump() with the value at @p new_sp.
+ * 15. Call @p ja_context_jump() with the value at @p new_sp.
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
  *
  * @calls
@@ -883,7 +878,6 @@ void pok_sched_restart (void)
 
     // Navigate to the first slot
     pok_sched_current_slot = 0;
-    pok_sched_next_major_frame = first_frame_starts + pok_config_scheduling_major_frame;
     pok_sched_next_deadline = pok_module_sched[0].duration + first_frame_starts;
 
     current_partition = pok_module_sched[0].partition;
@@ -978,15 +972,11 @@ static int32_t nb_major_time_frame = 0;
  * @globals
  * @table
  * @row{current_partition, pok_partition_t *, The running partition}
- * @row{pok_config_scheduling_major_frame, const pok_time_t, The major time
- *   frame (generated)}
  * @row{pok_module_sched, const pok_sched_slot_t[], The module schedule: the
  *   slots (generated)}
  * @row{pok_module_sched_n, const uint8_t, The number of slots of the schedule}
  * @row{pok_sched_current_slot, uint8_t, The slot that runs}
  * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
- * @row{pok_sched_next_major_frame, pok_time_t, The start of the next major
- *   frame}
  * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
  *   time}
  * @endtable
@@ -1039,8 +1029,7 @@ static int32_t nb_major_time_frame = 0;
  *   @traced_from{HLRQ_SCHED_POK_SCHED_01}
  * - @llrid{LLRQ_SCHED_POK_SCHED_04}: If and only if the incremented
  *   @p pok_sched_current_slot is @p pok_module_sched_n, @p pok_sched() shall
- *   add @p pok_config_scheduling_major_frame to @p pok_sched_next_major_frame
- *   and set @p pok_sched_current_slot to 0, before it adds the duration.
+ *   set @p pok_sched_current_slot to 0, before it adds the duration.
  *   @traced_from{HLRQ_SCHED_POK_SCHED_01}
  * - @llrid{LLRQ_SCHED_POK_SCHED_05}: If the slot ended and @p partition of the
  *   new slot is @p current_partition (at entry), @p pok_sched() shall call
@@ -1076,9 +1065,7 @@ static int32_t nb_major_time_frame = 0;
  *    @llrref{LLRQ_SCHED_POK_SCHED_03}
  * 6. If @p pok_sched_current_slot is equal to @p{pok_module_sched_n}:
  *    @llrref{LLRQ_SCHED_POK_SCHED_04}
- *    1. Add @p pok_config_scheduling_major_frame to
- *       @p pok_sched_next_major_frame.
- *    2. Set @p pok_sched_current_slot to @p 0.
+ *    1. Set @p pok_sched_current_slot to @p 0.
  * 7. Add @p{pok_module_sched[pok_sched_current_slot].duration} to
  *    @p pok_sched_next_deadline. @llrref{LLRQ_SCHED_POK_SCHED_03}
  * 8. Set @p new_partition to
@@ -1131,7 +1118,6 @@ static void pok_sched(void)
     pok_sched_current_slot = (pok_sched_current_slot + 1U);
     if(pok_sched_current_slot == pok_module_sched_n)
     {
-        pok_sched_next_major_frame += pok_config_scheduling_major_frame;
         pok_sched_current_slot = 0;
 
         /********Added code for qemu trace ************/

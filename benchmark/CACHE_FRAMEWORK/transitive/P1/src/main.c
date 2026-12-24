@@ -13,6 +13,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: closure() doesn't check the
  * unsigned number of edges against the lower bound 0.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the sums, which the benchmark only
+ * computes, are marked as not used.
+ *
  ******************************************************************************/
 
 #include "../../../../A653_Benchmarks/BenchmarksTools/benc_config.h"
@@ -124,6 +127,7 @@ void closure()
                 sum += *(din+j*n+i);
         }
     }
+    (void) sum;
 }
 
 void* transitive_thread(void)

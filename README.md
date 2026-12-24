@@ -82,7 +82,26 @@ The kernel, `common/` and the hypervisor are compiled as C99
 POSIX.1-2024, which their C library follows (see "libpok and
 POSIX.1-2024").
 All of them are compiled with `-Wall -Wextra -Werror`, so a warning stops
-the build.
+the build, and without optimization (`-O0`).
+
+The compiler is clang, for both architectures (`--target=`), with the
+linker `ld.lld` and the binary tools of LLVM; no GCC and no run-time
+library of a compiler is used. `misc/toolchain.py` holds the version
+(23.1.8, which `misc/docker/Dockerfile` installs from the official release;
+the build stops with any other) and the options of each component: the
+kernel with `common/`, the hypervisor, the code of the partitions, the
+assembly files and the links. Every command of the build is checked
+against them: an option that is added, missing or changed, also by the
+`cflags` of a project (which may only have `-D` and `-I`), stops the build.
+The code of the partitions is compiled with `-ffp-model=strict`, so that
+its floating-point operations follow the rounding direction and raise the
+exceptions of `<fenv.h>`. clang still computes both sides of a conditional
+expression whose sides are constant expressions
+(`c ? huge * huge : tiny * tiny`) and raises the exceptions of both: such
+an operation has to be in an `if` statement.
+
+The partitions are in the kernel's image without their symbols and debug
+sections; GDB reads those from the `part.elf` of each partition.
 
 The resulting kernel image `examples/<name>/build/<board>/pok.elf` runs in QEMU:
 
@@ -132,8 +151,8 @@ with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
   arm64, which has no instruction for it: `libpok/libm/arm64/softfloat`
   adds, subtracts, multiplies, divides, compares and converts it in
   software, in the current rounding direction and with the exceptions, so
-  libpok needs no function of the compiler's run-time library (GCC's
-  libgcc). It is ported from Berkeley SoftFloat 3e, by John R. Hauser,
+  libpok needs no function of a compiler's run-time library. It is ported
+  from Berkeley SoftFloat 3e, by John R. Hauser,
   under its 3-clause BSD licence (in the header of each file). The
   compiler calls the comparisons through `libpok/libm/arm64/tf.c`.
 - Every function may be called from several processes of a partition
@@ -296,7 +315,8 @@ examples.
 
 Hypervisor configurations are in `examples/hv-*/config.xml`. Run these
 commands from the top-level directory. Like the examples, the build runs in
-the Docker build image (`NATIVE=1` builds on the host):
+the Docker build image (`NATIVE=1` builds on the host, with the same
+version of LLVM):
 
     make hv                      # examples/hv-two-vms
     make hv HV=<name>            # examples/<name>/config.xml
@@ -657,8 +677,8 @@ host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
 See `tests/README` for what each test covers and how to add one.
 
 `SANITIZE=1` builds the C code of the kernel, libpok, the partitions and
-the hypervisor with `-fsanitize=undefined
--fsanitize-undefined-trap-on-error`, for testing only:
+the hypervisor with `-fsanitize=undefined -fsanitize-trap=undefined`, for
+testing only:
 
     make SANITIZE=1 run               # the tests, with the checks
     make BSP=arm64-qemu SANITIZE=1 run
@@ -666,12 +686,13 @@ the hypervisor with `-fsanitize=undefined
 
 Each operation whose behaviour C leaves undefined is then checked (signed
 overflow, shifts, indexes out of bounds, null and misaligned pointers,
-accesses beyond an object, ...). There is no run-time library to print
-a message: a failed check executes a trapping instruction (`ud2` on
-x86_64, `brk` on arm64), which the kernel reports as an invalid opcode or
-an exception at an address (`addr2line -e pok.elf <address>` gives the
-line). The code is about three times larger. Changing `SANITIZE` rebuilds
-every object, so build again without it afterwards (`make tests`).
+accesses beyond an object, ...). There is no run-time library to print a
+message: a failed check executes a trapping instruction (`ud2` on x86_64,
+`brk` on arm64), which the kernel reports as an invalid opcode or an
+exception at an address (`llvm-addr2line -e pok.elf <address>`, in the
+build image, gives the line). The code is about three times larger.
+Changing `SANITIZE` rebuilds every object, so build again without it
+afterwards (`make tests`).
 
 ## System requirements
 
@@ -959,8 +980,7 @@ from 0 to 28, ..."), with the phrases of `@design` (below) and "Push
 `sysreg` into `r`.", "Write `r` to `sysreg`.", "Jump to `f()`.", "Branch
 to `f()`." and "Execute `insn`.". The constants of the code are macros
 of a header that the `.S` file includes, whose C declarations are under
-`#ifndef __ASSEMBLER__` (GNU as takes the `U` and `UL` suffixes, but not
-on `0`: a zero that the assembly uses is `0x0U`).
+`#ifndef __ASSEMBLER__` (the assembler takes the `U` and `UL` suffixes).
 
 The two documents of a component are made from the same headers. The SRD
 has the chapters "File Index" and "Functions": each C file with its

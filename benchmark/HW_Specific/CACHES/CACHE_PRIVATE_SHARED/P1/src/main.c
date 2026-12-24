@@ -29,6 +29,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: evict_data is defined only
  * when a preload option uses it.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the value read by the walk is
+ * marked as not used.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -127,8 +130,7 @@ void* cache_thread_func_0(void)
         }
 
 #if CACHE_RDONLY
-        /* Avoid compiler warning */
-        ++tmp;
+        (void) tmp;
 #endif
         if(++k == 100)
         {

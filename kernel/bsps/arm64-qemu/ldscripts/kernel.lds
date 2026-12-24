@@ -17,11 +17,23 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * boards/arm64-qemu/ldscripts/kernel.lds (the board support packages are in
  * kernel/bsps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the segment and its flags are
+ * written out, as ld.lld makes a segment for each kind of section otherwise.
  */
 
 OUTPUT_FORMAT("elf64-littleaarch64");
 OUTPUT_ARCH("aarch64")
 ENTRY(_core_entry)
+
+/*
+ * One segment for the whole kernel, which maps its own memory itself,
+ * writable and executable, whatever the flags of the segment say.
+ */
+PHDRS
+{
+	kernel PT_LOAD FLAGS(7);
+}
 
 SECTIONS
 {
@@ -34,12 +46,12 @@ SECTIONS
 	{
 		*(.text.boot)
 		*(.text .text.*)
-	}
+	} :kernel
 
 	.rodata :
 	{
 		*(.rodata .rodata.*)
-	}
+	} :kernel
 
 	.data :
 	{
@@ -52,7 +64,7 @@ SECTIONS
 		__archive2_begin = .;
 		*(.archive2)
 		__archive2_end = .;
-	}
+	} :kernel
 
 	. = ALIGN(16);
 	__pok_end = . ;

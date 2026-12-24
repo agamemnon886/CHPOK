@@ -32,6 +32,11 @@
 #
 # Modified by Kirill Brazhnikov, 2026-11-15: a comment names kernel/csps
 # (it was kernel/arch).
+#
+# Modified by Kirill Brazhnikov, 2026-12-24: check_interrupt_step() is for a
+# 'next' with a large count (smoke.gdb). connect() lets the system run until
+# both partitions have created their processes, which slow code may not have
+# done yet when GDB connects.
 
 import os
 import time
@@ -41,6 +46,10 @@ import gdb
 
 # Signal of the last stop (SignalEvent), e.g. "SIGINT".
 last_stop = {"signal": None}
+
+# The periods of the workers (100 ms) that connect() waits at most for the
+# partitions to create their processes.
+MAX_PERIODS = 20
 
 
 def on_stop(event):
@@ -72,6 +81,15 @@ def counter():
 
 def connect():
     gdb.execute("target extended-remote " + os.environ["GDB_TARGET"])
+    # The server answers as soon as the kernel polls it, which may be before
+    # the partitions have created their processes: the system runs on until
+    # they have, a period of a worker at a time.
+    for _ in range(MAX_PERIODS):
+        threads = run("info threads")
+        if "P1.worker" in threads and "P2.worker" in threads:
+            break
+        gdb.execute("tbreak gdb_marker")
+        gdb.execute("continue")
 
 
 def check_connection():
@@ -313,9 +331,9 @@ def check_interrupt():
 
 
 def check_interrupt_step():
-    # 'next' in the polling loop of the GDB partition doesn't end by
-    # itself: Ctrl-C, which comes while the system is stopped between the
-    # steps, has to stop it.
+    # 'next' with a large count in the polling loop of the GDB partition
+    # doesn't end by itself: Ctrl-C, which comes while the system is
+    # stopped between the steps, has to stop it.
     check("interrupt during next: SIGINT", last_stop["signal"] == "SIGINT",
           str(last_stop["signal"]))
     check("interrupt during next: GDB partition",

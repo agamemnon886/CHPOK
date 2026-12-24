@@ -34,6 +34,9 @@
  * hypervisor/arch/x86_64/hv.lds (the code of the board, its devices and the
  * virtual devices of the VMs is in hypervisor/bsps); the comments name the new
  * paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the flags of the segment are
+ * written out.
  */
 
 /*
@@ -56,7 +59,7 @@ ENTRY(hv_entry32)
 
 PHDRS
 {
-	hv PT_LOAD FILEHDR PHDRS;
+	hv PT_LOAD FILEHDR PHDRS FLAGS(7);
 }
 
 SECTIONS

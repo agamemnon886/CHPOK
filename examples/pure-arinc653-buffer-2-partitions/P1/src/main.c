@@ -5,6 +5,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the buffer name is passed as
  * a BUFFER_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: global_buffer_id is used by
+ * commented out code only.
  */
 #include <stdio.h>
 #include <string.h>
@@ -18,6 +21,7 @@ static void first_process(void)
 {
     //~ RETURN_CODE_TYPE ret;
     //~ int i = 0;
+    (void) global_buffer_id;
     while (1) {
         //~ SEND_BUFFER(global_buffer_id, (MESSAGE_ADDR_TYPE) &i, sizeof(i), 0, &ret);
         //~ if (ret != NO_ERROR) {

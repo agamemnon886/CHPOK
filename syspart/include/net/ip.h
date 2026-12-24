@@ -35,6 +35,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: ip_hdr_t no longer ends with the
+ * options, a flexible array member that nothing used: udp_ip_packet_t contains
+ * it, which only GNU C allows then.
  */
 
 #ifndef POK_NET_IP_H
@@ -62,7 +66,7 @@
  * @typename ip_hdr_t
  *
  * @description
- * An IPv4 header, followed by its options.
+ * An IPv4 header without its options, which may follow it.
  */
 typedef struct {
     /**
@@ -80,10 +84,7 @@ typedef struct {
 
     uint32_t src; /**< The source address. */
     uint32_t dst; /**< The destination address. */
-    
-    /* MISRA C:2025 Rule 18.7 deviation: the options follow the fixed header. */
-    char options[]; /**< The options. */
-} __attribute__((packed)) ip_hdr_t; 
+} __attribute__((packed)) ip_hdr_t;
 
 /** @prototypes */
 uint16_t ip_hdr_checksum(const ip_hdr_t *ip_hdr);

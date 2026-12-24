@@ -38,6 +38,9 @@
  * __ieee754_yn() returns +HUGE_VAL for a zero x and a negative odd n and +0 for
  * +infinity, as POSIX requires; high and low level requirements of
  * __ieee754_jn() and __ieee754_yn().
+ * Modified by Kirill Brazhnikov, 2026-12-24: The conditional expressions with
+ * constants on both sides, which clang computes both, are if statements, and
+ * the bodies of these are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -1112,7 +1115,13 @@ __ieee754_yn(int n, double x)
 		un = (uint32_t)n;
 	}
 	/* -inf, +inf for negative odd n */
-	if((ix|lx)==0) return (sign>0) ? -one/zero : one/zero;
+	if((ix | lx) == 0) {
+		if(sign > 0) {
+			return -one / zero;
+		} else {
+			return one / zero;
+		}
+	}
 	if(hx<0) return zero/zero;
 	if(ix==0x7ff00000) return zero;	/* Y(n,+inf) is +0 */
 	if(un==0) return(__ieee754_y0(x));

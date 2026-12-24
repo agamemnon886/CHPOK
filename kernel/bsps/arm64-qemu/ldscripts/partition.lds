@@ -21,11 +21,25 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * boards/arm64-qemu/ldscripts/partition.lds (the board support packages are in
  * kernel/bsps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the segment and its flags are
+ * written out, as ld.lld makes a segment for each kind of section otherwise.
  */
 
 OUTPUT_FORMAT("elf64-littleaarch64");
 OUTPUT_ARCH("aarch64")
 ENTRY(pok_partition_start)
+
+/*
+ * One segment for the whole partition: the kernel maps the memory of the
+ * partition itself, writable and executable, whatever the flags of the
+ * segment say. It starts at __partition_begin: the ELF headers aren't
+ * loaded (the page before it is the data shared with the kernel).
+ */
+PHDRS
+{
+	partition PT_LOAD FLAGS(7);
+}
 
 SECTIONS
 {
@@ -39,17 +53,17 @@ SECTIONS
 	.text :
 	{
 		*(.text .text.*)
-	}
+	} :partition
 
 	.rodata :
 	{
 		*(.rodata .rodata.*)
-	}
+	} :partition
 
 	.data :
 	{
 		*(.data .data.*) *(.got .got.*) *(.bss .bss.*) *(COMMON)
-	}
+	} :partition
 
 	__partition_end = . ;
 

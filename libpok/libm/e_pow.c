@@ -36,6 +36,11 @@
  * shift could overflow) and the sign of x is taken from an unsigned copy of hx
  * (a right shift of a negative number is implementation-defined); high and low
  * level requirements of __ieee754_pow().
+ * Modified by Kirill Brazhnikov, 2026-12-24: clang computes both sides of a
+ * conditional expression whose sides are constant expressions, even with
+ * -ffp-model=strict, and so raises the exceptions of both: the sides that
+ * overflow and underflow are in if statements. The bodies of these statements
+ * are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -1054,12 +1059,16 @@ ivln2_l  =  1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_23}
  *        1. If @p ix is less than or equal to @p{0x3fefffff}:
  *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_22}
- *           1. Return @p{huge*huge} if @p hy is less than @p 0, otherwise
- *              @p{tiny*tiny}.
+ *           1. If @p hy is less than @p 0:
+ *              1. Return @p{huge * huge}.
+ *           2. Otherwise:
+ *              1. Return @p{tiny * tiny}.
  *        2. If @p ix is greater than or equal to @p{0x3ff00000}:
  *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_23}
- *           1. Return @p{huge*huge} if @p hy is greater than @p 0, otherwise
- *              @p{tiny*tiny}.
+ *           1. If @p hy is greater than @p 0:
+ *              1. Return @p{huge * huge}.
+ *           2. Otherwise:
+ *              1. Return @p{tiny * tiny}.
  *     2. If @p ix is less than @p{0x3fefffff}:
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_24}
  *        1. Return @p{s*huge*huge} if @p hy is less than @p 0, otherwise
@@ -1328,8 +1337,20 @@ __ieee754_pow(double x, double y)
     /* |y| is huge */
 	if(iy>0x41e00000) { /* if |y| > 2**31 */
 	    if(iy>0x43f00000){	/* if |y| > 2**64, must o/uflow */
-		if(ix<=0x3fefffff) return (hy<0)? huge*huge:tiny*tiny;
-		if(ix>=0x3ff00000) return (hy>0)? huge*huge:tiny*tiny;
+		if(ix <= 0x3fefffff) {
+		    if(hy < 0) {
+			return huge * huge;
+		    } else {
+			return tiny * tiny;
+		    }
+		}
+		if(ix >= 0x3ff00000) {
+		    if(hy > 0) {
+			return huge * huge;
+		    } else {
+			return tiny * tiny;
+		    }
+		}
 	    }
 	/* over/underflow if x is not close to one */
 	    if(ix<0x3fefffff) return (hy<0)? s*huge*huge:s*tiny*tiny;

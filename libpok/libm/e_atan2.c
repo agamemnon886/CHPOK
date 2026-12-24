@@ -33,6 +33,9 @@
  * FreeBSD's lib/msun/src/e_atan2.c does, hx==0x3ff00000&&lx==0: hx-0x3ff00000
  * overflowed for a negative x, which is undefined behaviour (the sanitizer
  * stopped there).
+ * Modified by Kirill Brazhnikov, 2026-12-24: The conditional expressions with
+ * constants on both sides, which clang computes both, are if statements, and
+ * the bodies of these are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -318,8 +321,10 @@ pi_lo   = 1.2246467991473531772E-16; /* 0x3CA1A626, 0x33145C07 */
  *          1. Return @p{-pi-tiny}.
  * 9. If @p{(ix|lx)} is equal to @p 0:
  *    @llrref{LLRQ_LIBM_E_ATAN2___IEEE754_ATAN2_05}
- *    1. Return @p{-pi_o_2-tiny} if @p hy is less than @p 0, otherwise
- *       @p{pi_o_2+tiny}.
+ *    1. If @p hy is less than @p 0:
+ *       1. Return @p{-pi_o_2 - tiny}.
+ *    2. Otherwise:
+ *       1. Return @p{pi_o_2 + tiny}.
  * 10. If @p ix is equal to @p{0x7ff00000}:
  *     @llrref{LLRQ_LIBM_E_ATAN2___IEEE754_ATAN2_06},
  *     @llrref{LLRQ_LIBM_E_ATAN2___IEEE754_ATAN2_07}
@@ -346,8 +351,10 @@ pi_lo   = 1.2246467991473531772E-16; /* 0x3CA1A626, 0x33145C07 */
  *              1. Return @p{-pi-tiny}.
  * 11. If @p iy is equal to @p{0x7ff00000}:
  *     @llrref{LLRQ_LIBM_E_ATAN2___IEEE754_ATAN2_08}
- *     1. Return @p{-pi_o_2-tiny} if @p hy is less than @p 0, otherwise
- *        @p{pi_o_2+tiny}.
+ *     1. If @p hy is less than @p 0:
+ *        1. Return @p{-pi_o_2 - tiny}.
+ *     2. Otherwise:
+ *        1. Return @p{pi_o_2 + tiny}.
  * 12. Set @p k to @p{(iy-ix)>>20}.
  *     @llrref{LLRQ_LIBM_E_ATAN2___IEEE754_ATAN2_09}
  * 13. If @p k is greater than @p 60:
@@ -403,7 +410,13 @@ __ieee754_atan2(double y, double x)
 	    }
 	}
     /* when x = 0 */
-	if((ix|lx)==0) return (hy<0)?  -pi_o_2-tiny: pi_o_2+tiny;
+	if((ix | lx) == 0) {
+	    if(hy < 0) {
+		return -pi_o_2 - tiny;
+	    } else {
+		return pi_o_2 + tiny;
+	    }
+	}
 
     /* when x is INF */
 	if(ix==0x7ff00000) {
@@ -424,7 +437,13 @@ __ieee754_atan2(double y, double x)
 	    }
 	}
     /* when y is INF */
-	if(iy==0x7ff00000) return (hy<0)? -pi_o_2-tiny: pi_o_2+tiny;
+	if(iy == 0x7ff00000) {
+	    if(hy < 0) {
+		return -pi_o_2 - tiny;
+	    } else {
+		return pi_o_2 + tiny;
+	    }
+	}
 
     /* compute y/x */
 	k = (iy-ix)>>20;

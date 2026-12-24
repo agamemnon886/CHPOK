@@ -17,6 +17,8 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: log() discards its unused
  * parameter (it returns a constant).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: log() is defined with a prototype.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -45,8 +47,7 @@ static float gaussian(void);
 /* set convergence parameter */
 float mu = 0.01;
 
-static float log(r)
-float r;
+static float log(float r)
 {
   (void) r;
   return 4.5;

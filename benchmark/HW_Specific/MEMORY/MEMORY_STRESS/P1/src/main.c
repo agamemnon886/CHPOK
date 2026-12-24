@@ -25,6 +25,9 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the value read by the walk is
+ * marked as not used.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -114,7 +117,7 @@ void* mem_thread_func_0(void)
             tmp = *start_address;
             start_address += CACHE_LINE_SIZE_LLC;
         }
-        ++tmp;
+        (void) tmp;
 
 #if CLEAR_CACHE
         current_bank = (current_bank + 1) % 2;

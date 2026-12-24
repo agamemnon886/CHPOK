@@ -57,6 +57,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: wait_online() and zero_ram()
  * are declared here; hypervisor/csps/common defines them for both
  * architectures (they were static functions of each).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
+ * compiler, which is clang now, instead of GCC.
  */
 
 /*
@@ -321,8 +324,8 @@ uint32_t hv_crc32(const uint8_t *data, size_t length);
 void hv_image_check(void);
 
 /*
- * MISRA C:2025 Rule 5.10 deviation: GCC may emit calls to memset() and
- * memcpy() (C standard semantics) even in freestanding code, so the
+ * MISRA C:2025 Rule 5.10 deviation: the compiler may emit calls to memset()
+ * and memcpy() (C standard semantics) even in freestanding code, so the
  * hypervisor, which has no C library, defines these reserved names.
  */
 void *memset(void *dst, int value, size_t size);

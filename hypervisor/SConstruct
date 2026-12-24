@@ -38,8 +38,7 @@
 # The output goes to build/<bsp>/ next to the configuration file: hv.elf,
 # the generated files and qemu.sh. The images named in the configuration
 # must be built first, for the same BSP (the top-level Makefile's hv target
-# does it). PREFIX is the cross toolchain prefix (default
-# x86_64-linux-gnu- or aarch64-linux-gnu-). After linking, hvcrc.py writes
+# does it). After linking, hvcrc.py writes
 # the CRC-32 of the image into hv.elf, which the hypervisor checks at
 # boot. The common code is in core/, the code of each processor
 # architecture in csps/<arch>/ and the code of each board (its devices
@@ -59,37 +58,31 @@
 # the trapping checks of -fsanitize=undefined, as misc/SConscript does for
 # JetOS.
 #
-# Modified by Kirill Brazhnikov, 2026-12-24: <stddef.h>, <stdint.h> and the
-# like are those of posix/include, shared with the kernel and libpok, instead
-# of the compiler's (-iwithprefix include is removed).
+# Modified by Kirill Brazhnikov, 2026-12-24: <stddef.h>, <stdint.h> and the like
+# are those of posix/include, shared with the kernel and libpok, instead of the
+# compiler's (-iwithprefix include is removed). The hypervisor is built with
+# LLVM and the options of misc/toolchain.py, without optimization (it was -O2);
+# there is no toolchain prefix (PREFIX) any more.
 
 import os
 import sys
 
 sys.path.insert(0, Dir('.').abspath)
+sys.path.insert(1, Dir('../misc').abspath)
 import hvconfig
+import toolchain
 
 BSPS = {
-    'x86_64-qemu': {
-        'arch': 'x86_64',
-        'prefix': 'x86_64-linux-gnu-',
-        'cflags': ' -mgeneral-regs-only -mno-red-zone',
-        'ldflags': '-m elf_x86_64',
-    },
-    'arm64-qemu': {
-        'arch': 'arm64',
-        'prefix': 'aarch64-linux-gnu-',
-        'cflags': ' -mgeneral-regs-only -mstrict-align',
-        'ldflags': '-m aarch64elf',
-    },
+    'x86_64-qemu': 'x86_64',
+    'arm64-qemu': 'arm64',
 }
 
 bsp = ARGUMENTS.get('bsp', 'x86_64-qemu')
 if bsp not in BSPS:
     print('unknown bsp=%s; use x86_64-qemu or arm64-qemu' % bsp)
     Exit(1)
-target = BSPS[bsp]
-csp_dir = os.path.join('csps', target['arch'])
+arch = BSPS[bsp]
+csp_dir = os.path.join('csps', arch)
 bsp_dir = os.path.join('bsps', bsp)
 # The headers that the hypervisor shares with the kernel (include/ of the
 # repository: common/, csps/<arch>/cpu/ and bsps/<bsp>/dev/).
@@ -101,7 +94,6 @@ posix_dir = os.path.join('..', 'posix', 'include')
 config = ARGUMENTS.get('config', '../examples/hv-two-vms/config.xml')
 config = os.path.abspath(config)
 build = os.path.join(os.path.dirname(config), 'build', bsp)
-prefix = os.environ.get('PREFIX', target['prefix'])
 
 try:
     images = hvconfig.image_paths(config, bsp)
@@ -109,26 +101,18 @@ except hvconfig.ConfigError as e:
     print('hvconfig.py: %s: %s' % (config, e))
     Exit(1)
 
-flags = ('-std=gnu99 -ffreestanding -nostdlib -nostdinc'
-         ' -Wall -Wextra -Werror -Wuninitialized -g -O2 -fno-pie -fno-pic'
-         ' -fno-stack-protector -fno-asynchronous-unwind-tables'
-         ' -fno-strict-aliasing -fno-tree-loop-distribute-patterns'
-         + target['cflags'] +
-         # Fixed low addresses (on x86_64: BIOS data, the AP trampoline)
-         # are not null pointer offsets.
-         ' --param=min-pagesize=0')
-# sanitize=1: see misc/SConscript.
-cflags = flags
-if ARGUMENTS.get('sanitize', '0') != '0':
-    cflags += ' -fsanitize=undefined -fsanitize-undefined-trap-on-error'
+# LLVM and the options of the compiler and the linker: misc/toolchain.py,
+# which also checks every command of the build.
+toolchain.check_version()
+sanitize = ARGUMENTS.get('sanitize', '0') != '0'
 lds = File(os.path.join(bsp_dir, 'hv.lds'))
 
 env = Environment(ENV=os.environ,
-                  CC=prefix + 'gcc',
-                  AS=prefix + 'gcc',
-                  LINK=prefix + 'ld',
-                  CFLAGS=cflags,
-                  ASFLAGS=flags + ' -c',
+                  CC=toolchain.CC,
+                  AS=toolchain.CC,
+                  LINK=toolchain.LINK,
+                  CFLAGS=toolchain.c_flags('hypervisor', arch, sanitize),
+                  ASFLAGS=toolchain.asm_flags(arch) + ' -c',
                   CPPPATH=[Dir(os.path.join('core', 'include')),
                            Dir(os.path.join(csp_dir, 'include')),
                            # The headers shared with the kernel.
@@ -136,10 +120,9 @@ env = Environment(ENV=os.environ,
                            Dir(os.path.join(shared_dir, csp_dir)),
                            Dir(os.path.join(shared_dir, bsp_dir)),
                            Dir(posix_dir)],
-                  LINKFLAGS=target['ldflags'] + ' -nostdlib'
-                            ' -z max-page-size=0x1000'
-                            ' -z noexecstack --no-warn-rwx-segments'
-                            ' -T ' + lds.abspath)
+                  LINKFLAGS=toolchain.link_flags(arch, lds.abspath))
+env['SPAWN'] = toolchain.Checker(arch, sanitize, lambda path: 'hypervisor',
+                                 [lds.abspath], env['SPAWN'])
 env['ASCOM'] = '$AS $ASFLAGS $_CPPINCFLAGS -o $TARGET $SOURCES'
 env['ASPPCOM'] = env['ASCOM']
 env['LINKCOM'] = '$LINK $LINKFLAGS -o $TARGET $SOURCES'
@@ -172,7 +155,7 @@ objects.append(env.Object(generated[0]))
 images_object = env.Object(generated[1])
 # hv_images.S includes the image of each VM (and its device tree on arm64).
 binaries = ['image%d.bin' % i for i in range(len(images))]
-if target['arch'] == 'arm64':
+if arch == 'arm64':
     binaries += ['dtb%d.bin' % i for i in range(len(images))]
 env.Depends(images_object, [os.path.join(build, b) for b in binaries])
 objects.append(images_object)

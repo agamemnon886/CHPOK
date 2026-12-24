@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: FLT_ROUNDS is the current rounding
+ * direction, which clang can give, instead of 1.
  */
 
 /*
@@ -65,11 +68,12 @@
  * @macroname FLT_ROUNDS
  *
  * @description
- * The rounding of an addition: 1, to nearest, the direction with which every
- * process starts. The compiler can't give the current direction, which
- * fegetround() of <fenv.h> returns.
+ * The rounding of an addition, the current direction of the process: 0 toward
+ * zero, 1 to nearest (with which every process starts), 2 upward and 3
+ * downward. fesetround() of <fenv.h> changes it, so it isn't a constant
+ * expression.
  */
-#define FLT_ROUNDS 1
+#define FLT_ROUNDS (__builtin_flt_rounds())
 
 /**
  * @macroname FLT_EVAL_METHOD

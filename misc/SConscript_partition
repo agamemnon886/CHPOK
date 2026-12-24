@@ -22,6 +22,10 @@
 # Modified by Kirill Brazhnikov, 2026-12-06: the partitions are compiled with
 # CFLAGS_USER (C17), as libpok.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: the linker options are those of
+# misc/toolchain.py (LINKFLAGS_ELF is removed), and no library of the compiler
+# is linked.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
@@ -30,6 +34,7 @@ from lxml import etree
 import arinc653_xml_conf
 import chpok_configuration
 import template_generation
+import toolchain
 
 Import('env')
 Import('part_build_dir')
@@ -78,8 +83,8 @@ part_env.Append(CFLAGS = ' -include '+part_env['POK_PATH']+'libpok/include/confi
 
 ldscript_partition = part_env['LDSCRIPT_PARTITION']
 # Rewrite LINKFLAGS, as we build '.elf'.
-part_env['LINKFLAGS'] = (' -T ' + ldscript_partition +
-                         part_env['LINKFLAGS_ELF'])
+part_env['LINKFLAGS'] = toolchain.link_flags(part_env['ARCH'],
+                                             ldscript_partition)
 
 libpok = part_env['POK_PATH']+'build/'+part_env['BSP']+'/libpok/libpok.a'
 
@@ -96,14 +101,11 @@ for d in src_dirs:
 for d in src_script_dirs:
     objs += SConscript(os.path.join(d, 'SConscript'), exports = ['part_env', 'part_build_dir'])
 
-print(part_env['LIBGCC'])
-
 part_elf = part_env.Program(target = part_build_dir+'part.elf', source = [
     objs,
     part_build_dir + 'deployment.c',
     syspart_lo,
-    libpok,
-    part_env['LIBGCC']])
+    libpok])
 
 part_env.Depends(part_elf, ldscript_partition)
 part_env.Depends(part_elf, part_build_dir + "deployment.c")

@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: names are passed to the APEX
  * services as objects of their name types (the services read all
  * MAX_NAME_LENGTH characters), except the invalid name pointer.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the pragmas that turned off a
+ * warning of GCC about the invalid name pointer are removed.
  */
 
 /*
@@ -289,11 +292,8 @@ static void test_names(void)
     check("GET_MEMORY_BLOCK_STATUS unknown name", ret, INVALID_CONFIG);
     // The kernel used to dereference this pointer without checking it.
     /* MISRA C:2025 Rule 17.5 deviation: the test passes an invalid name
-     * pointer on purpose, so GCC's warning about it is turned off. */
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wstringop-overread"
+     * pointer on purpose. */
     GET_MEMORY_BLOCK_STATUS((char *) 0x10, &mb, &ret);
-#pragma GCC diagnostic pop
     check("GET_MEMORY_BLOCK_STATUS bad name pointer", ret, INVALID_CONFIG);
 }
 

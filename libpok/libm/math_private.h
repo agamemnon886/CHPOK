@@ -89,6 +89,8 @@
  * declaration of __k_logl() of libpok/libm/ld128/logl.c (k_logl(), which was
  * static there), for tgammal() of libpok/libm/ld128/tgammal.c; logl_ld_t names
  * that function.
+ * Modified by Kirill Brazhnikov, 2026-12-24: the description of u128 speaks of
+ * the compiler, which is clang now, instead of GCC.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -884,8 +886,9 @@ typedef union {
  * @typename u128
  *
  * @description
- * An unsigned 128-bit integer (GCC's unsigned __int128), for the arithmetic
- * of qint64_t in powl() of libpok/libm/ld80/powl.c (CORE-MATH).
+ * An unsigned 128-bit integer (the compiler's unsigned __int128, an extension
+ * of GNU C), for the arithmetic of qint64_t in powl() of
+ * libpok/libm/ld80/powl.c (CORE-MATH).
  */
 typedef unsigned __int128 u128;
 

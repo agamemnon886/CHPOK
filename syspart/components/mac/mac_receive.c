@@ -33,6 +33,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the payload is taken from the
+ * frame, after its header (ether_hdr_t has no payload member).
  */
 
 /**
@@ -102,10 +105,12 @@
  *    2. Return @p{EINVAL}.
  * 5. If @p{ether_hdr->ethertype} is equal to @p{hton16(ETH_P_ARP)}:
  *    1. Call @p MAC_RECEIVER_call_port_ARP_handle() with the arguments @p self,
- *       @p{ether_hdr->payload} and @p len, and return its result.
+ *       the address of @p{data[sizeof(ether_hdr_t)]} and @p len, and return its
+ *       result.
  * 6. Otherwise, if @p{ether_hdr->ethertype} is equal to @p{hton16(ETH_P_IP)}:
  *    1. Call @p MAC_RECEIVER_call_port_UDP_handle() with the arguments @p self,
- *       @p{ether_hdr->payload} and @p len, and return its result.
+ *       the address of @p{data[sizeof(ether_hdr_t)]} and @p len, and return its
+ *       result.
  * 7. Otherwise:
  *    1. Return @p{EINVAL}.
  *
@@ -147,9 +152,11 @@ int32_t mac_receive(MAC_RECEIVER *self, const char *data, size_t len)
     }
 
     if (ether_hdr->ethertype == hton16(ETH_P_ARP)) {
-        return MAC_RECEIVER_call_port_ARP_handle(self, ether_hdr->payload, len);
+        return MAC_RECEIVER_call_port_ARP_handle(self,
+                &data[sizeof(ether_hdr_t)], len);
     } else if(ether_hdr->ethertype == hton16(ETH_P_IP)){
-        return MAC_RECEIVER_call_port_UDP_handle(self, ether_hdr->payload, len);
+        return MAC_RECEIVER_call_port_UDP_handle(self,
+                &data[sizeof(ether_hdr_t)], len);
     } else {
         // we don't know anything except IPv4
         return EINVAL;

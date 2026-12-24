@@ -23,6 +23,11 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the conversions to integers call
+ * the functions of the library directly: some of the numbers don't fit in the
+ * type, and the conversion operator of C is then undefined (the checks of clang
+ * with SANITIZE=1 stopped there).
  */
 
 /*
@@ -40,7 +45,9 @@
  * and to float, double and the signed and unsigned integers of 32 and 64 bits,
  * for which the compiler calls __extendsftf2() ... __floatunditf()
  * (libpok/libm/arm64/softfloat/conv.c), at the operands of tf_refs.c, with the
- * same comparisons as the operators.
+ * same comparisons as the operators. The conversions to the integers call the
+ * functions directly, as some of the numbers don't fit in the type: C leaves
+ * the conversion operator undefined then.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the test sets the rounding
  * direction and reads the exception flags with libpok's <fenv.h>.
@@ -60,6 +67,16 @@
 #include "tf_test.h"
 
 #if LDBL_MANT_DIG == TF_MANT_DIG
+/*
+ * MISRA C:2025 Rule 8.5 and Rule 21.2 deviation: these functions of the
+ * library, whose reserved names the compiler gives, have no header for the
+ * partitions: only the code that the compiler makes calls them.
+ */
+int32_t __fixtfsi(long double a);
+int64_t __fixtfdi(long double a);
+uint32_t __fixunstfsi(long double a);
+uint64_t __fixunstfdi(long double a);
+
 
 /* A long double and its bits, the lower 64 first in memory. */
 typedef union {
@@ -275,16 +292,16 @@ static tf_bits_t tf_convert_from(int32_t op, const tf_bits_t *a)
         result.lo = d.bits;
         break;
     case TF_FIXSI:
-        result.lo = (uint32_t) (int32_t) number;
+        result.lo = (uint32_t) __fixtfsi(number);
         break;
     case TF_FIXDI:
-        result.lo = (uint64_t) (int64_t) number;
+        result.lo = (uint64_t) __fixtfdi(number);
         break;
     case TF_FIXUNSSI:
-        result.lo = (uint32_t) number;
+        result.lo = __fixunstfsi(number);
         break;
     default:
-        result.lo = (uint64_t) number;
+        result.lo = __fixunstfdi(number);
         break;
     }
     return result;

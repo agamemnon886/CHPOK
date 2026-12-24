@@ -19,6 +19,9 @@
 # Modified by Kirill Brazhnikov, 2026-10-31: removed the ppc_dtsec
 # component (PowerPC only).
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: the code is compiled without
+# optimization (-O3 is removed), like all code.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 COMPONENTS_DIR = "syspart/components"
@@ -39,7 +42,6 @@ Import('part_build_dir')
 
 
 P2_env = part_env.Clone()
-P2_env.Append(CFLAGS = ' -O3')
 
 for comp in COMPONENTS_LIST:
     P2_env.Append(CPPPATH = os.path.join(P2_env['POK_PATH'], COMPONENTS_DIR, comp))

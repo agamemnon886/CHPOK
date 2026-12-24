@@ -39,15 +39,14 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-24: the image also has LLVM 23
 # (clang, ld.lld and the llvm-* tools of the official release, in
-# /opt/llvm), which is to replace GCC.
+# /opt/llvm), which replaces GCC and binutils: they are no longer installed.
 #
 # Build environment for CHPOK's x86_64-qemu and arm64-qemu examples, used
 # by the top-level Makefile (`make all`), and of the function documentation
 # and the system requirements documents (`make docs`). Works the same on
 # macOS and Linux hosts.
 #
-# Uses Debian's native compiler for the host architecture and a genuine
-# cross-compiler for the other one, so the image runs natively (no
+# One clang compiles for both targets, and the image runs natively (no
 # emulation) on both arm64 (Apple Silicon, ARM Linux) and amd64 hosts.
 #
 # The image contains only tools: the source tree is bind-mounted at
@@ -130,26 +129,16 @@ RUN case "$(dpkg --print-architecture)" in \
 
 FROM debian:bookworm-slim
 
-# Debian's native gcc/binutils already provide the <host-triplet>-*
-# tools (e.g. aarch64-linux-gnu-gcc on arm64); the other target needs
-# the cross packages. gdb-multiarch debugs both targets: through the
-# kernel's GDB server, or QEMU's gdb stub (see README.md).
-RUN case "$(dpkg --print-architecture)" in \
-        arm64) cross_tools="gcc-x86-64-linux-gnu binutils-x86-64-linux-gnu" ;; \
-        amd64) cross_tools="gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu" ;; \
-        *) echo "Unsupported host architecture" >&2; exit 1 ;; \
-    esac \
-    && apt-get update && apt-get install -y --no-install-recommends \
+# The build tools. gdb-multiarch debugs both targets: through the kernel's
+# GDB server, or QEMU's gdb stub (see README.md).
+RUN apt-get update && apt-get install -y --no-install-recommends \
         scons \
         python3 \
         python3-pip \
         python3-jinja2 \
         python3-lxml \
         python3-yaml \
-        gcc \
-        binutils \
         gdb-multiarch \
-        $cross_tools \
     && rm -rf /var/lib/apt/lists/* \
     && pip3 install --no-cache-dir --break-system-packages ipaddr
 

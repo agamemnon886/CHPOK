@@ -49,6 +49,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
+ * compiler, which is clang now, instead of GCC.
  */
 
 /**
@@ -63,8 +66,8 @@
 
 /*
  * MISRA C:2025 Rule 17.1 deviation (this file): hv_printf() takes
- * variable arguments, which jet_format() reads with va_arg(); GCC checks
- * each call against its format (HV_PRINTF).
+ * variable arguments, which jet_format() reads with va_arg(); the compiler
+ * checks each call against its format (HV_PRINTF).
  * MISRA C:2025 Rule 11.5 deviation (this file): buffer_put() gets the
  * output buffer of hv_printf() as a pointer to void, through jet_format().
  */

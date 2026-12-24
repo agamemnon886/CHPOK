@@ -12,6 +12,9 @@
  *                                      Copyright (c) 2007-2009 POK team
  *
  * Created by Jean-Baptiste on 22/03/2018
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the name of a process is printed
+ * with a format string.
  */
 
 /*******************************************************************************
@@ -255,7 +258,7 @@ int main ()
                     partition_id, i, ret_type);
         }
         printf("[Part %d] ", partition_id);
-        printf(tattr.NAME);
+        printf("%s", tattr.NAME);
         printf(" thread number: %d\n", threads[1+i]);
     }
 

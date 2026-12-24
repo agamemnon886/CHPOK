@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: FLT_ROUNDS, which isn't a constant
+ * expression any more, is checked apart from the table of the constants.
  */
 
 /*
@@ -345,7 +348,6 @@ static int32_t lang_values(void)
         { "SRQ_LIBC_LANG_004: __alignof_is_defined", __alignof_is_defined, 1 },
         { "SRQ_LIBC_LANG_001: FLT_RADIX", FLT_RADIX, 2 },
         { "SRQ_LIBC_LANG_001: FLT_EVAL_METHOD", FLT_EVAL_METHOD, 0 },
-        { "SRQ_LIBC_LANG_002: FLT_ROUNDS", FLT_ROUNDS, 1 },
         { "SRQ_LIBC_LANG_001: FLT_MANT_DIG", FLT_MANT_DIG, 24 },
         { "SRQ_LIBC_LANG_001: DBL_MANT_DIG", DBL_MANT_DIG, 53 },
         { "SRQ_LIBC_LANG_001: LDBL_MANT_DIG", LDBL_MANT_DIG, LANG_MANT_DIG },
@@ -380,6 +382,7 @@ static int32_t lang_values(void)
         failures += lang_check(values[i].name,
                                values[i].got == values[i].want);
     }
+    failures += lang_check("SRQ_LIBC_LANG_002: FLT_ROUNDS", FLT_ROUNDS == 1);
     return failures;
 }
 

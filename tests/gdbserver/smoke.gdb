@@ -9,6 +9,10 @@
 # Modified by Kirill Brazhnikov, 2026-11-05: the board is given in
 # $GDB_BSP (x86_64-qemu or arm64-qemu); the kernel's hardware breakpoints
 # and watchpoints are checked.
+#
+# Modified by Kirill Brazhnikov, 2026-12-24: the 'next' that is interrupted
+# has a count: clang gives every line of the polling loop code of its own, so
+# that a single one ends.
 
 set pagination off
 set confirm off
@@ -35,12 +39,13 @@ python gdb.write("GDB-TEST-INTERRUPT 1\n"); gdb.flush()
 continue
 python check_interrupt()
 
-# Into the polling loop of the GDB partition, where 'next' doesn't end.
+# Into the polling loop of the GDB partition: the last 'next', of very many
+# steps, doesn't end by itself.
 next
 next
 next
 python gdb.write("GDB-TEST-INTERRUPT 2\n"); gdb.flush()
-next
+next 1000000
 python check_interrupt_step()
 
 # GDB still takes the interrupted 'next' for in progress, and would

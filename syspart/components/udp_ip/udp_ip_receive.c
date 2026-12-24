@@ -33,6 +33,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the payload is taken from the
+ * packet, after the UDP header (udp_hdr_t has no payload member).
  */
 
 /**
@@ -123,7 +126,8 @@
  *        @p{"(received buffer size vs. specified "} @p{"in UDP header).\n"}.
  *     2. Return @p{EINVAL}.
  * 11. Call @p UDP_RECEIVER_call_portB_udp_message_handle() with the arguments
- *     @p self, @p{udp_hdr->payload}, @p{len-sizeof(udp_hdr_t)},
+ *     @p self, the address of @p{data[sizeof(udp_hdr_t)]},
+ *     @p{len - sizeof(udp_hdr_t)},
  *     @p{ntoh32(ip_hdr->dst)} and @p{ntoh16(udp_hdr->dst_port)}, and return its
  *     result.
  *
@@ -186,8 +190,8 @@ int32_t udp_receive(UDP_RECEIVER *self, const char *data, size_t len)
     }
 
     return UDP_RECEIVER_call_portB_udp_message_handle(self,
-            udp_hdr->payload,
-            len-sizeof(udp_hdr_t),
+            &data[sizeof(udp_hdr_t)],
+            len - sizeof(udp_hdr_t),
             ntoh32(ip_hdr->dst),
             ntoh16(udp_hdr->dst_port));
 }

@@ -69,7 +69,8 @@
  * reserved for the implementation, _LIBJET_MATH_H, so that an application may
  * use every other name. The comparison macros but isunordered() call a function
  * of the library for a long double (__isgreaterl() ... __islessgreaterl()),
- * which raises no exception for a quiet NaN whatever the compiler.
+ * which raises no exception for a quiet NaN whatever the compiler. The comments
+ * speak of the compiler, which is clang now, instead of GCC.
  */
 
 /*
@@ -92,9 +93,10 @@
  *
  * MISRA C:2025 Dir 1.2 deviation (this header): HUGE_VAL, HUGE_VALF,
  * HUGE_VALL, INFINITY, NAN and the comparison macros are written with
- * GCC's built-in functions (__builtin_huge_val(), __builtin_isgreater(),
- * ...): C has no other way to write an infinity or a NaN as a constant
- * expression, or to compare without raising the invalid exception.
+ * the compiler's built-in functions (__builtin_huge_val(),
+ * __builtin_isgreater(), ...): C has no other way to write an infinity or a NaN
+ * as a constant expression, or to compare without raising the invalid
+ * exception.
  */
 #ifndef _LIBJET_MATH_H
 #define _LIBJET_MATH_H
@@ -104,7 +106,7 @@
  *
  * @description
  * The type in which the library evaluates expressions of type float: float,
- * since GCC evaluates float and double in their own types
+ * since the compiler evaluates float and double in their own types
  * (@p{FLT_EVAL_METHOD} is 0) on x86_64 and arm64.
  */
 typedef float float_t;
@@ -213,8 +215,8 @@ typedef double double_t;
  * @macroname FP_ILOGB0
  *
  * @description
- * The value that ilogb() returns for a zero: -@p{INT_MAX} (written with GCC's
- * @p{__INT_MAX__}, so that the header doesn't include <limits.h>).
+ * The value that ilogb() returns for a zero: -@p{INT_MAX} (written with the
+ * compiler's @p{__INT_MAX__}, so that the header doesn't include <limits.h>).
  */
 #define FP_ILOGB0 (-__INT_MAX__)
 
@@ -694,9 +696,9 @@ typedef double double_t;
  * 1 or 0: whether @p x is greater than @p y (0 if one of them is a NaN),
  * without raising the invalid floating-point exception for a NaN: the value of
  * @p{__isgreaterl()} if the size of one of them is that of a long double,
- * larger than a double on x86_64 and arm64, and GCC's @p{__builtin_isgreater()}
- * if not. The sizes, which @p{sizeof} gives without evaluating the arguments,
- * choose; the arguments are evaluated once.
+ * larger than a double on x86_64 and arm64, and the compiler's
+ * @p{__builtin_isgreater()} if not. The sizes, which @p{sizeof} gives without
+ * evaluating the arguments, choose; the arguments are evaluated once.
  *
  * @params_macro
  * @row{x, @d{The first number, of any real floating type, without side effects
@@ -716,7 +718,7 @@ typedef double double_t;
  * 1 or 0: whether @p x is greater than or equal to @p y (0 if one of them is a
  * NaN), without raising the invalid floating-point exception for a NaN: the
  * value of @p{__isgreaterequall()} if the size of one of them is that of a long
- * double, larger than a double on x86_64 and arm64, and GCC's
+ * double, larger than a double on x86_64 and arm64, and the compiler's
  * @p{__builtin_isgreaterequal()} if not. The sizes, which @p{sizeof} gives
  * without evaluating the arguments, choose; the arguments are evaluated once.
  *
@@ -738,9 +740,9 @@ typedef double double_t;
  * 1 or 0: whether @p x is less than @p y (0 if one of them is a NaN), without
  * raising the invalid floating-point exception for a NaN: the value of
  * @p{__islessl()} if the size of one of them is that of a long double, larger
- * than a double on x86_64 and arm64, and GCC's @p{__builtin_isless()} if not.
- * The sizes, which @p{sizeof} gives without evaluating the arguments, choose;
- * the arguments are evaluated once.
+ * than a double on x86_64 and arm64, and the compiler's @p{__builtin_isless()}
+ * if not. The sizes, which @p{sizeof} gives without evaluating the arguments,
+ * choose; the arguments are evaluated once.
  *
  * @params_macro
  * @row{x, @d{The first number, of any real floating type, without side effects
@@ -760,7 +762,7 @@ typedef double double_t;
  * 1 or 0: whether @p x is less than or equal to @p y (0 if one of them is a
  * NaN), without raising the invalid floating-point exception for a NaN: the
  * value of @p{__islessequall()} if the size of one of them is that of a long
- * double, larger than a double on x86_64 and arm64, and GCC's
+ * double, larger than a double on x86_64 and arm64, and the compiler's
  * @p{__builtin_islessequal()} if not. The sizes, which @p{sizeof} gives without
  * evaluating the arguments, choose; the arguments are evaluated once.
  *
@@ -782,7 +784,7 @@ typedef double double_t;
  * 1 or 0: whether @p x is less than or greater than @p y (0 if one of them is a
  * NaN), without raising the invalid floating-point exception for a NaN: the
  * value of @p{__islessgreaterl()} if the size of one of them is that of a long
- * double, larger than a double on x86_64 and arm64, and GCC's
+ * double, larger than a double on x86_64 and arm64, and the compiler's
  * @p{__builtin_islessgreater()} if not. The sizes, which @p{sizeof} gives
  * without evaluating the arguments, choose; the arguments are evaluated once.
  *
@@ -802,7 +804,7 @@ typedef double double_t;
  *
  * @description
  * 1 or 0: whether @p x and @p y are unordered (one of them is a NaN), without
- * raising the invalid floating-point exception for a NaN (GCC's
+ * raising the invalid floating-point exception for a NaN (the compiler's
  * @p{__builtin_isunordered()}).
  *
  * @params_macro

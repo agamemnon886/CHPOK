@@ -83,13 +83,14 @@
   <section xml:id="SRQ_LIBC_LANG_002" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_LANG_002</phrase></title>
     <para><literal>&lt;float.h&gt;</literal> shall define the macro
-      <literal>FLT_ROUNDS</literal>, the rounding of an addition, as 1, to
-      nearest.</para>
+      <literal>FLT_ROUNDS</literal>, the rounding of an addition in the
+      current rounding direction: 0 toward zero, 1 to nearest, 2 upward and 3
+      downward.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Every process starts with this rounding direction. The compiler
-        doesn't give the current one, which <literal>fegetround()</literal>
-        returns.</para>
+      <para><literal>fesetround()</literal> changes the direction, with
+        which every process starts to nearest, so the macro isn't a constant
+        expression.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

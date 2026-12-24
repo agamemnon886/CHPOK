@@ -34,6 +34,9 @@
  * misc/templates/arch/x86_64/deployment_kernel.tpl and
  * misc/templates/arch/arm64/deployment_kernel.tpl, which differed only in
  * the name of the type and are removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: pok_config_scheduling_major_frame
+ * is removed: the kernel doesn't read it.
  */
 
 #include <config.h>
@@ -311,8 +314,6 @@ const pok_sched_slot_t pok_module_sched[{{conf.slots | length}}] = {
 };
 
 const uint8_t pok_module_sched_n = {{conf.slots | length}};
-
-const pok_time_t pok_config_scheduling_major_frame = {{conf.major_frame}};
 
 /************************ Memory blocks ************************/
 {%if not conf.memory_blocks%}

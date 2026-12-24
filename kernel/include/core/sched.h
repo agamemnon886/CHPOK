@@ -46,6 +46,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: pok_config_scheduling_major_frame
+ * is removed: nothing reads it.
  */
 
 
@@ -128,13 +131,6 @@ extern const pok_sched_slot_t pok_module_sched[];
  * Set in deployment.c.
  */
 extern const uint8_t pok_module_sched_n;
-
-/*
- * Major time frame.
- * 
- * Set in deployment.c.
- */
-extern const pok_time_t pok_config_scheduling_major_frame;
 
 /** @prototypes */
 void pok_sched_init(void); /* Initialize scheduling stuff */

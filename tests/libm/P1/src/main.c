@@ -121,12 +121,15 @@
  * one for each format.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the main process also runs the
- * checks of <tgmath.h> (tgmath_test.c), which the file of their own keeps
- * apart from these checks: the header replaces the names of the functions
- * with its macros. The main process also runs the checks of the arithmetic, the
+ * checks of <tgmath.h> (tgmath_test.c), which the file of their own keeps apart
+ * from these checks: the header replaces the names of the functions with its
+ * macros. The main process also runs the checks of the arithmetic, the
  * comparisons and the conversions of long double on arm64 (tf_test.c). The
  * comparison macros are also checked with two long doubles, each case with the
  * HLR of the function that the macro calls and the exceptions that it raises.
+ * pow() and powf() are also checked with exponents above 2^64 in magnitude, and
+ * the checks of an overflow make sure that no underflow is raised with it.
+ * FLT_ROUNDS is checked in each rounding direction.
  */
 
 /*
@@ -150,7 +153,7 @@
  * and their exceptions. The checks of the type-generic macros of <tgmath.h>
  * are in tgmath_test.c, those of the arithmetic, the comparisons and the
  * conversions of long double on arm64 in tf_test.c. The
- * other references are written with GCC's built-in constants and
+ * other references are written with the compiler's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
  * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
  * requirement (HLRQ_..., SRQ_...) verify it.
@@ -159,8 +162,8 @@
  * functions of libpok's <fenv.h>, so it has to use them.
  *
  * MISRA C:2025 Dir 1.2 deviation (this file): the reference values are
- * GCC's built-in infinities and NaNs (__builtin_inff(), __builtin_nansf(),
- * ...), which C can't write otherwise.
+ * the compiler's built-in infinities and NaNs (__builtin_inff(),
+ * __builtin_nansf(), ...), which C can't write otherwise.
  */
 
 #include <ctype.h>
@@ -923,6 +926,14 @@ static void test_fenv_rounding(void)
     check_fenv("FESETROUND", 1, "FE_TONEAREST",
                (fesetround(FE_TONEAREST) == 0) &&
                (fegetround() == FE_TONEAREST));
+    check_true("SRQ_LIBC_LANG_002: FLT_ROUNDS to nearest", FLT_ROUNDS == 1);
+    (void) fesetround(FE_TOWARDZERO);
+    check_true("SRQ_LIBC_LANG_002: FLT_ROUNDS toward zero", FLT_ROUNDS == 0);
+    (void) fesetround(FE_UPWARD);
+    check_true("SRQ_LIBC_LANG_002: FLT_ROUNDS upward", FLT_ROUNDS == 2);
+    (void) fesetround(FE_DOWNWARD);
+    check_true("SRQ_LIBC_LANG_002: FLT_ROUNDS downward", FLT_ROUNDS == 3);
+    (void) fesetround(FE_TONEAREST);
 }
 
 /* The environment: saving, restoring, holding and updating. */
@@ -1482,6 +1493,8 @@ static void test_specials(void)
         { "hypot", 5, -0.0, 2.0, RESULT_NUMBER, 2.0, 0, 0 },
         { "hypot", 5, 5.0, 0.0, RESULT_NUMBER, 5.0, 0, 0 },
         { "hypot", 5, -5.0, -0.0, RESULT_NUMBER, 5.0, 0, 0 },
+        { "pow", 1, 0.5, 1e20, RESULT_NUMBER, 0.0, 0, 0 },
+        { "pow", 1, 1.5, -1e20, RESULT_NUMBER, 0.0, 0, 0 },
         { "pow", 2, NAN, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
         { "pow", 2, 2.0, -0.0, RESULT_NUMBER, 1.0, 0, 0 },
         { "pow", 2, INFINITY, 0.0, RESULT_NUMBER, 1.0, 0, 0 },
@@ -2474,6 +2487,10 @@ static void test_overflow(void)
         { "POW_POW", "POWF_POWF", pow, powf, 20, -10.0, 401.0, -10.0F, 51.0F,
           -INFINITY },
         { "POW_POW", "POWF_POWF", pow, powf, 20, 1.5, 1e10, 1.5F, 1e10F,
+          INFINITY },
+        { "POW_POW", "POWF_POWF", pow, powf, 20, 1.5, 1e20, 1.5F, 1e20F,
+          INFINITY },
+        { "POW_POW", "POWF_POWF", pow, powf, 20, 0.5, -1e20, 0.5F, -1e20F,
           INFINITY }
     };
     char what[NAME_SIZE];
@@ -2487,7 +2504,7 @@ static void test_overflow(void)
 
         (void) feclearexcept(FE_ALL_EXCEPT);
         got = c->d2(c->y, c->x);
-        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        raised = fetestexcept(BINARY_EXCEPTIONS);
         (void) snprintf(what, sizeof(what), "overflow at (%g, %g)", c->y,
                         c->x);
         check_hlr(c->id, c->hlr, what,
@@ -2495,7 +2512,7 @@ static void test_overflow(void)
                   TRUE : FALSE);
         (void) feclearexcept(FE_ALL_EXCEPT);
         got_f = c->f2(c->yf, c->xf);
-        raised = fetestexcept(CHECKED_EXCEPTIONS);
+        raised = fetestexcept(BINARY_EXCEPTIONS);
         (void) feclearexcept(FE_ALL_EXCEPT);
         (void) snprintf(what, sizeof(what), "overflow at (%g, %g)",
                         (double) c->yf, (double) c->xf);

@@ -8,6 +8,8 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the port and memory block
  * names are passed as QUEUING_PORT_NAME_TYPE and MEMORY_BLOCK_NAME_TYPE
  * (the APEX services read all MAX_NAME_LENGTH characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: an unused counter is removed.
  */
 #include <stdio.h>
 #include <string.h>
@@ -22,7 +24,6 @@ void *mb0addr;
 static void first_process(void)
 {
     RETURN_CODE_TYPE ret;
-    int32_t i = 0;
     int32_t status;
     while (1) {
         MESSAGE_SIZE_TYPE msg_len;
@@ -37,7 +38,6 @@ static void first_process(void)
         }
 
         printf("P2: string in memory block '%s'\n", (char *)mb0addr);
-        i++;
     }
 }
 

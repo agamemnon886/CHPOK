@@ -38,11 +38,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
  * the phrases of README.md ("is greater than or equal to", "is less than
  * or equal to", "and return its result").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
+ * compiler, which is clang now, instead of GCC.
  */
 
 /**
  * @file
- * memmove() of libpok (GCC requires it even for a freestanding
+ * memmove() of libpok (the compiler requires it even for a freestanding
  * environment).
  */
 

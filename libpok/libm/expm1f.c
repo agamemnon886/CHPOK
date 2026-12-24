@@ -31,6 +31,9 @@
  * an unsigned number, (int32_t)((uint32_t)k<<23): it may be negative, and a
  * left shift of a negative number is undefined behaviour (the sanitizer stopped
  * there). High and low level requirements of expm1f().
+ * Modified by Kirill Brazhnikov, 2026-12-24: The conditional expressions with
+ * constants on both sides, which clang computes both, are if statements, and
+ * the bodies of these are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -365,10 +368,13 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbb */
  *          2. Set @p lo to @p{-ln2_lo}.
  *          3. Set @p k to @p -1.
  *    2. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_08}
- *       1. Set @p k to @p{invln2*x+((xsb==0)?(float)0.5:(float)-0.5)}.
- *       2. Set @p t to @p k.
- *       3. Set @p hi to @p{x - t*ln2_hi}.
- *       4. Set @p lo to @p{t*ln2_lo}.
+ *       1. If @p xsb is equal to @p 0:
+ *          1. Set @p k to @p{invln2 * x + (float)0.5}.
+ *       2. Otherwise:
+ *          1. Set @p k to @p{invln2 * x + (float)-0.5}.
+ *       3. Set @p t to @p k.
+ *       4. Set @p hi to @p{x - t * ln2_hi}.
+ *       5. Set @p lo to @p{t * ln2_lo}.
  *    3. Set @p x to @p{hi - lo}.
  *    4. Set @p c to @p{(hi-x)-lo}.
  * 9. Otherwise, if @p hx is less than @p{0x33000000}:
@@ -468,10 +474,14 @@ expm1f(float x)
 		else
 		    {hi = x + ln2_hi; lo = -ln2_lo;  k = -1;}
 	    } else {
-		k  = invln2*x+((xsb==0)?(float)0.5:(float)-0.5);
+		if(xsb == 0) {
+		    k = invln2 * x + (float)0.5;
+		} else {
+		    k = invln2 * x + (float)-0.5;
+		}
 		t  = k;
-		hi = x - t*ln2_hi;	/* t*ln2_hi is exact here */
-		lo = t*ln2_lo;
+		hi = x - t * ln2_hi;	/* t*ln2_hi is exact here */
+		lo = t * ln2_lo;
 	    }
 	    x  = hi - lo;
 	    c  = (hi-x)-lo;

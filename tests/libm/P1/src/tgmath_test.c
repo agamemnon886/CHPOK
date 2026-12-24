@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the checks of tg_one(),
+ * tg_exact(), tg_two() and tg_mixed() are split into functions of 30 checks at
+ * most, whose frames fit in the stack of the main process with clang.
  */
 
 /*
@@ -110,7 +114,9 @@ static void tg_check_long(const char *name, long double got, float v)
 
 /*
  * Checks the functions of one argument with an inexact result, at an argument
- * of each type.
+ * of each type: acos(), asin(), atan(), acosh() and asinh(). The functions of
+ * the test are kept small: each call needs its own part of the frame, and the
+ * stack of the main process has 8 KB.
  */
 static void tg_one(void)
 {
@@ -205,6 +211,19 @@ static void tg_one(void)
     tg_check("SRQ_LIBM_TGMATH_001: asinh(int64_t)", asinh(x64),
              (asinh)((double) x64), asinhf((float) x64),
              asinhl((long double) x64));
+}
+
+/*
+ * The same for atanh(), cos(), sin(), tan() and cosh().
+ */
+static void tg_one_atanh(void)
+{
+    float xf;
+    double xd;
+    long double xl;
+    int32_t x32;
+    int64_t x64;
+
     xf = 0.3f;
     tg_check("SRQ_LIBM_TGMATH_001: atanh(float)", atanh(xf), atanhf(xf),
              (atanh)((double) xf), atanhl((long double) xf));
@@ -282,6 +301,19 @@ static void tg_one(void)
     tg_check("SRQ_LIBM_TGMATH_001: cosh(int64_t)", cosh(x64),
              (cosh)((double) x64), coshf((float) x64),
              coshl((long double) x64));
+}
+
+/*
+ * The same for sinh(), tanh(), exp(), log() and sqrt().
+ */
+static void tg_one_sinh(void)
+{
+    float xf;
+    double xd;
+    long double xl;
+    int32_t x32;
+    int64_t x64;
+
     xf = 0.3f;
     tg_check("SRQ_LIBM_TGMATH_001: sinh(float)", sinh(xf), sinhf(xf),
              (sinh)((double) xf), sinhl((long double) xf));
@@ -363,6 +395,19 @@ static void tg_one(void)
     tg_check("SRQ_LIBM_TGMATH_001: sqrt(int64_t)", sqrt(x64),
              (sqrt)((double) x64), sqrtf((float) x64),
              sqrtl((long double) x64));
+}
+
+/*
+ * The same for cbrt(), erf(), erfc(), exp2() and expm1().
+ */
+static void tg_one_cbrt(void)
+{
+    float xf;
+    double xd;
+    long double xl;
+    int32_t x32;
+    int64_t x64;
+
     xf = 0.3f;
     tg_check("SRQ_LIBM_TGMATH_001: cbrt(float)", cbrt(xf), cbrtf(xf),
              (cbrt)((double) xf), cbrtl((long double) xf));
@@ -444,6 +489,19 @@ static void tg_one(void)
     tg_check("SRQ_LIBM_TGMATH_001: expm1(int64_t)", expm1(x64),
              (expm1)((double) x64), expm1f((float) x64),
              expm1l((long double) x64));
+}
+
+/*
+ * The same for lgamma(), log10(), log1p(), log2() and tgamma().
+ */
+static void tg_one_lgamma(void)
+{
+    float xf;
+    double xd;
+    long double xl;
+    int32_t x32;
+    int64_t x64;
+
     xf = 0.3f;
     tg_check("SRQ_LIBM_TGMATH_001: lgamma(float)", lgamma(xf), lgammaf(xf),
              (lgamma)((double) xf), lgammal((long double) xf));
@@ -533,7 +591,8 @@ static void tg_one(void)
 
 /*
  * Checks the functions of one argument with an exact result, at an argument of
- * each type that the narrower types can't hold.
+ * each type that the narrower types can't hold: fabs(), ceil(), floor() and
+ * trunc().
  */
 static void tg_exact(void)
 {
@@ -607,6 +666,19 @@ static void tg_exact(void)
     tg_check("SRQ_LIBM_TGMATH_001: trunc(int64_t)", trunc(x64),
              (trunc)((double) x64), truncf((float) x64),
              truncl((long double) x64));
+}
+
+/*
+ * The same for round(), rint(), nearbyint() and logb().
+ */
+static void tg_exact_round(void)
+{
+    float xf;
+    double xd;
+    long double xl;
+    int32_t x32;
+    int64_t x64;
+
     xf = 1.5f;
     tg_check_same("SRQ_LIBM_TGMATH_001: round(float)", round(xf), roundf(xf));
     xd = 16777216.5;
@@ -671,6 +743,19 @@ static void tg_exact(void)
     x64 = 18014398172020737;
     tg_check("SRQ_LIBM_TGMATH_001: logb(int64_t)", logb(x64),
              (logb)((double) x64), logbf((float) x64), logbf((float) x64));
+}
+
+/*
+ * The same for ilogb(), lrint(), llrint() and lround().
+ */
+static void tg_exact_ilogb(void)
+{
+    float xf;
+    double xd;
+    long double xl;
+    int32_t x32;
+    int64_t x64;
+
     xf = 0.3f;
     tg_check_same("SRQ_LIBM_TGMATH_001: ilogb(float)", ilogb(xf), ilogbf(xf));
     xd = 33554431.5;
@@ -736,6 +821,19 @@ static void tg_exact(void)
     tg_check("SRQ_LIBM_TGMATH_001: lround(int64_t)", lround(x64),
              (lround)((double) x64), lroundf((float) x64),
              lroundl((long double) x64));
+}
+
+/*
+ * The same for  and llround().
+ */
+static void tg_exact_llround(void)
+{
+    float xf;
+    double xd;
+    long double xl;
+    int32_t x32;
+    int64_t x64;
+
     xf = 1.5f;
     tg_check_same("SRQ_LIBM_TGMATH_001: llround(float)", llround(xf),
                   llroundf(xf));
@@ -895,28 +993,22 @@ static void tg_exponent(void)
              nexttowardf((float) x64, tl), nexttowardl((long double) x64, tl));
 }
 
-/* Checks the functions of two arguments, both of one type. */
+/*
+ * Checks the functions of two arguments, both of one type: atan2(),
+ * copysign(), fdim(), fmax(), fmin() and fmod().
+ */
 static void tg_two(void)
 {
     float xf;
     float yf;
-    float zf;
     double xd;
     double yd;
-    double zd;
     long double xl;
     long double yl;
-    long double zl;
-    int32_t q0;
-    int32_t q1;
-    int32_t q2;
-    int32_t q3;
     int32_t x32;
     int32_t y32;
-    int32_t z32;
     int64_t x64;
     int64_t y64;
-    int64_t z64;
 
     xf = 0.3f;
     yf = 0.7f;
@@ -1077,6 +1169,33 @@ static void tg_two(void)
              (fmod)((double) x64, (double) y64),
              fmodf((float) x64, (float) y64),
              fmodl((long double) x64, (long double) y64));
+}
+
+/*
+ * The same for hypot(), nextafter(), pow(), remainder(), remquo() and fma().
+ */
+static void tg_two_hypot(void)
+{
+    float xf;
+    float yf;
+    float zf;
+    double xd;
+    double yd;
+    double zd;
+    long double xl;
+    long double yl;
+    long double zl;
+    int32_t q0;
+    int32_t q1;
+    int32_t q2;
+    int32_t q3;
+    int32_t x32;
+    int32_t y32;
+    int32_t z32;
+    int64_t x64;
+    int64_t y64;
+    int64_t z64;
+
     xf = 0.3f;
     yf = 0.7f;
     tg_check("SRQ_LIBM_TGMATH_001: hypot(float, float)", hypot(xf, yf),
@@ -1253,28 +1372,20 @@ static void tg_two(void)
 
 /*
  * Checks the functions of several arguments of different types, where the
- * largest chooses.
+ * largest chooses: atan2(), copysign() and fdim().
  */
 static void tg_mixed(void)
 {
     float xf;
     float yf;
-    float zf;
     double xd;
     double yd;
-    double zd;
     long double xl;
     long double yl;
-    long double zl;
-    int32_t q0;
-    int32_t q1;
-    int32_t q2;
-    int32_t q3;
     int32_t x32;
     int32_t y32;
     int64_t x64;
     int64_t y64;
-    int64_t z64;
 
     xf = 0.7f;
     yd = 0.3;
@@ -1423,6 +1534,24 @@ static void tg_mixed(void)
     tg_check("SRQ_LIBM_TGMATH_001: fdim(int64_t, float)", fdim(x64, yf),
              (fdim)((double) x64, (double) yf), fdimf((float) x64, yf),
              fdiml((long double) x64, (long double) yf));
+}
+
+/*
+ * The same for fmax(), fmin() and fmod().
+ */
+static void tg_mixed_fmax(void)
+{
+    float xf;
+    float yf;
+    double xd;
+    double yd;
+    long double xl;
+    long double yl;
+    int32_t x32;
+    int32_t y32;
+    int64_t x64;
+    int64_t y64;
+
     xf = 0.1f;
     yd = 0.3;
     tg_check("SRQ_LIBM_TGMATH_001: fmax(float, double)", fmax(xf, yd),
@@ -1573,6 +1702,24 @@ static void tg_mixed(void)
     tg_check("SRQ_LIBM_TGMATH_001: fmod(int64_t, float)", fmod(x64, yf),
              (fmod)((double) x64, (double) yf), fmodf((float) x64, yf),
              fmodl((long double) x64, (long double) yf));
+}
+
+/*
+ * The same for hypot(), nextafter() and pow().
+ */
+static void tg_mixed_hypot(void)
+{
+    float xf;
+    float yf;
+    double xd;
+    double yd;
+    long double xl;
+    long double yl;
+    int32_t x32;
+    int32_t y32;
+    int64_t x64;
+    int64_t y64;
+
     xf = 0.7f;
     yd = 0.3;
     tg_check("SRQ_LIBM_TGMATH_001: hypot(float, double)", hypot(xf, yd),
@@ -1727,6 +1874,32 @@ static void tg_mixed(void)
     tg_check("SRQ_LIBM_TGMATH_001: pow(int64_t, float)", pow(x64, yf),
              (pow)((double) x64, (double) yf), powf((float) x64, yf),
              powl((long double) x64, (long double) yf));
+}
+
+/*
+ * The same for remainder(), remquo() and fma().
+ */
+static void tg_mixed_remainder(void)
+{
+    float xf;
+    float yf;
+    float zf;
+    double xd;
+    double yd;
+    double zd;
+    long double xl;
+    long double yl;
+    long double zl;
+    int32_t q0;
+    int32_t q1;
+    int32_t q2;
+    int32_t q3;
+    int32_t x32;
+    int32_t y32;
+    int64_t x64;
+    int64_t y64;
+    int64_t z64;
+
     xf = 0.7f;
     yd = 0.3;
     tg_check("SRQ_LIBM_TGMATH_001: remainder(float, double)", remainder(xf, yd),
@@ -2099,10 +2272,21 @@ static void tg_types(void)
 int32_t tgmath_test(void)
 {
     tg_one();
+    tg_one_atanh();
+    tg_one_sinh();
+    tg_one_cbrt();
+    tg_one_lgamma();
     tg_exact();
+    tg_exact_round();
+    tg_exact_ilogb();
+    tg_exact_llround();
     tg_exponent();
     tg_two();
+    tg_two_hypot();
     tg_mixed();
+    tg_mixed_fmax();
+    tg_mixed_hypot();
+    tg_mixed_remainder();
     tg_types();
     return tg_fails;
 }

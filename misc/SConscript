@@ -56,15 +56,21 @@
 # (there is no run-time library).
 #
 # Modified by Kirill Brazhnikov, 2026-12-24: the code of the partitions is
-# compiled with __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ defined. The
-# headers of the compiler are no longer on the include path (-iwithprefix
-# include is removed): <stddef.h>, <stdint.h> and the like are those of
-# posix/include.
+# compiled with __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ defined. The headers
+# of the compiler are no longer on the include path (-iwithprefix include is
+# removed): <stddef.h>, <stdint.h> and the like are those of posix/include. The
+# build uses LLVM, one compiler for both architectures with its linker and
+# binary tools, instead of GCC and binutils: the version, the options of each
+# component and the check of every command are in misc/toolchain.py. No run-time
+# library of the compiler is linked.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
 import os
+
+sys.path.insert(1, os.path.join(os.environ['POK_PATH'], 'misc'))
+import toolchain
 
 def print_cmd_line(s, target, src, env):
     # s is the original command line, target and src are lists of target
@@ -129,8 +135,6 @@ SConsignFile(None)
 
 # Flags common for all architectures
 env['PRINT_CMD_LINE_FUNC'] = print_cmd_line
-# Linker flags for '.lo' objects, but not for '.elf'
-env['LINKFLAGS'] = '-r'
 env['QEMU_FLAGS'] = ' -serial stdio'
 # 16 MBytes
 env['MAX_PART_SIZE'] = 40 * 2**20
@@ -141,6 +145,8 @@ bsp_arch_dict = {
     'arm64-qemu':      'arm64'
 }
 env['ARCH'] = bsp_arch_dict[env['BSP']]
+# Linker flags for '.lo' objects, but not for '.elf'
+env['LINKFLAGS'] = toolchain.link_flags(env['ARCH'])
 
 env['KERNEL_CPPPATH'] = [
     env['POK_PATH']+'/kernel/include',
@@ -165,11 +171,6 @@ env['LIBPOK_CPPPATH'] = [
 ]
 
 
-arch_prefix_dict = {
-    'x86_64': '',
-    'arm64':  'aarch64-linux-gnu-'
-}
-
 arch_gdb_dict = {
     'x86_64': 'gdb',
     'arm64':  'gdb-multiarch'
@@ -181,108 +182,51 @@ arch_qemu_dict = {
 }
 
 tools_dict = {
-    'PREFIX':    arch_prefix_dict,
     'GDB':       arch_gdb_dict,
     'QEMU':      arch_qemu_dict
 }
 
 # These might be specified as Linux environment variables
-tools = ['PREFIX', 'GDB', 'QEMU']
+tools = ['GDB', 'QEMU']
 
 for tool in tools:
     try:
         env[tool] = os.environ[tool]
     except:
         env[tool] = tools_dict[tool][env['ARCH']]
-print(env['PREFIX'])
-# These depend only on prefix
-env['AR']      = env['PREFIX'] + 'ar'
-env['CC']      = env['PREFIX'] + 'gcc'
 
-arch_link_emulation_dict = {
-    'x86_64': 'elf_x86_64',
-    'arm64':  'aarch64elf'
-}
-env['LINK']    = env['PREFIX'] + 'ld -m ' + arch_link_emulation_dict[env['ARCH']]
-env['OBJCOPY'] = env['PREFIX'] + 'objcopy'
-env['OBJDUMP'] = env['PREFIX'] + 'objdump'
-env['RANLIB']  = env['PREFIX'] + 'ranlib'
+# LLVM (misc/toolchain.py): one compiler for every architecture, with its
+# linker and binary tools. No other version builds JetOS.
+toolchain.check_version(env['ENV'].get('PATH'))
+env['CC']      = toolchain.CC
+env['LINK']    = toolchain.LINK
+env['AR']      = toolchain.AR
+env['RANLIB']  = toolchain.RANLIB
+env['OBJCOPY'] = toolchain.OBJCOPY
+env['OBJDUMP'] = toolchain.OBJDUMP
 
-env['LIBGCC'] = os.popen(env['CC']+' -print-libgcc-file-name').read().replace('\n', '')
-
-# Flags for linking pok.elf and part.elf. ld 2.39 and later warn about
-# segments that are writable and executable. The kernel's image is a
-# single segment on purpose (on x86_64, the Multiboot loader loads it as
-# one block), and the kernel maps its own and each partition's memory
-# itself, writable and executable, whatever the ELF segment flags say,
-# so the warning doesn't apply. Older ld doesn't know the option.
-env['LINKFLAGS_ELF'] = ''
-if '--no-warn-rwx-segments' in os.popen(env['LINK'] + ' --help').read():
-    env['LINKFLAGS_ELF'] = ' --no-warn-rwx-segments'
-
+# The macros and include paths that the project adds (-D and -I only).
 Import('cflags')
-# Warnings stop the build (-Werror), also those of the assembly files,
-# whose flags are copied from CFLAGS below.
-env['CFLAGS'] = ('-std=gnu99 -Wall -Wextra -Werror'
-                 ' -Wuninitialized -ffreestanding -nostdlib -nostdinc -g -O0')
-env.Append(CFLAGS = cflags)
+env['CFLAGS'] = cflags
 
-cflags_arch_dict = {
-    # Kernel and partitions are linked below 2 GiB (default code model).
-    'x86_64': ' -fno-pie -fno-pic -fno-stack-protector',
-    # Debian's aarch64 gcc defaults to PIE and to outline atomics (the
-    # latter need libc's getauxval); neither fits a freestanding build.
-    'arm64':  ' -fno-pie -fno-pic -mno-outline-atomics -fno-stack-protector'
-}
-env.Append(CFLAGS = cflags_arch_dict[env['ARCH']])
+env['SANITIZE'] = bool(env.get('sanitize', False))
+env['ASFLAGS'] = toolchain.asm_flags(env['ARCH'])
 
-# The assembly files have no .note.GNU-stack section, without which ld
-# takes the stack to be executable (and warns about it).
-env['ASFLAGS'] = env['CFLAGS'] + ' -Wa,--noexecstack'
-
-# sanitize=1: the C code checks for undefined behaviour (signed overflow,
-# shifts, bounds, null and misaligned pointers, object sizes, ...). A failed
-# check executes a trapping instruction (ud2 on x86_64, brk on arm64), which
-# the kernel reports as an exception of the kernel or of the partition:
-# there is no run-time library to print a message. The code grows by about
-# three times; a build for testing only, not the one that is delivered.
-if env.get('sanitize', False):
-    env.Append(CFLAGS = ' -fsanitize=undefined'
-                        ' -fsanitize-undefined-trap-on-error')
-
-bsp_cpu_dict = {
-    'x86_64-qemu':     '',
-    'arm64-qemu':      ' -mcpu=cortex-a53'
-}
-env.Append(CFLAGS = bsp_cpu_dict[env['BSP']])
-
-# Additional compile flags for kernel-only
-arch_kernel_flags_dict = {
-    # The kernel doesn't save SSE registers on entry (only when switching
-    # user threads), so it must not use them. Interrupts in the kernel
-    # are taken on the same stack, so there is no red zone.
-    'x86_64': '-mgeneral-regs-only -mno-red-zone',
-    # The kernel doesn't save FP/SIMD registers on entry (only when
-    # switching user threads), so it must not use them. Early boot code
-    # runs with the MMU off, where unaligned accesses fault.
-    'arm64':  '-mgeneral-regs-only -mstrict-align',
-}
-
+# The flags of the C code of the kernel, common/ and the generated files that
+# are linked into the kernel.
 # __JETOS_KERNEL__ tells the shared headers that they are compiled for the
 # kernel (<errno.h> then has no errno: only libpok defines it).
-env['CFLAGS_KERNEL'] = (arch_kernel_flags_dict.get(env['ARCH'], "") +
-                        ' -D__JETOS_KERNEL__')
+env['CFLAGS_KERNEL'] = (
+    ' ' + toolchain.c_flags('kernel', env['ARCH'], env['SANITIZE']) +
+    ' -D__JETOS_KERNEL__')
 
-# Additional compile flags for the code of the partitions (libpok, syspart
-# and the partitions): their C library follows POSIX.1-2024, whose base is
-# C17 (max_align_t, _Noreturn, aligned_alloc(), ...). The kernel and the
-# rest keep -std=gnu99 of CFLAGS: GCC takes the last -std that it is given.
-# __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ (1) tell the partitions that
-# their C library provides neither <complex.h> nor <threads.h>; GCC doesn't
-# define them by itself (the C library of a system does, in its
-# stdc-predef.h, which a freestanding build doesn't read).
-env['CFLAGS_USER'] = (' -std=gnu17'
-                      ' -D__STDC_NO_COMPLEX__=1 -D__STDC_NO_THREADS__=1')
+# The flags of the C code of the partitions (libpok, syspart and the
+# partitions). __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ (1) tell the
+# partitions that their C library provides neither <complex.h> nor
+# <threads.h>; the compiler doesn't define them by itself.
+env['CFLAGS_USER'] = (
+    ' ' + toolchain.c_flags('user', env['ARCH'], env['SANITIZE']) +
+    ' -D__STDC_NO_COMPLEX__=1 -D__STDC_NO_THREADS__=1')
 
 # ldscript for kernel.
 arch_kernel_ldscript_dict = {
@@ -303,6 +247,25 @@ arch_partition_ldscript_dict = {
 }
 
 env['LDSCRIPT_PARTITION'] = arch_partition_ldscript_dict.get(env['ARCH'])
+
+# Every command of the build is checked against the options of
+# misc/toolchain.py. The objects of the kernel and of common/, and those that
+# SConscript_base makes in the project's build directory (KERNEL_OBJECTS),
+# belong to the kernel, the others to the partitions.
+kernel_dirs = tuple(
+    os.path.abspath(os.path.join(env['POK_PATH'], 'build', env['BSP'], d))
+    + os.sep for d in ('kernel', 'common'))
+env['KERNEL_OBJECTS'] = []
+kernel_objects = env['KERNEL_OBJECTS']
+
+def component_of(path):
+    if path.startswith(kernel_dirs) or path in kernel_objects:
+        return 'kernel'
+    return 'user'
+
+env['SPAWN'] = toolchain.Checker(
+    env['ARCH'], env['SANITIZE'], component_of,
+    [env['LDSCRIPT_KERNEL'], env['LDSCRIPT_PARTITION']], env['SPAWN'])
 
 bsp_qemu_dict = {
     # -vga none: without it, QEMU's default machine auto-attaches a VGA

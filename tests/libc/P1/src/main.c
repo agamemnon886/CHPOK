@@ -73,8 +73,9 @@
  * environment (__STDC_NO_COMPLEX__, __STDC_NO_THREADS__), named after their
  * SRQs. The main process also runs the checks of the headers of C of
  * posix/include (lang_test.c), which a file of their own keeps apart:
- * <iso646.h> makes macros of words such as and and not. SSIZE_MAX is
- * LLONG_MAX.
+ * <iso646.h> makes macros of words such as and and not. SSIZE_MAX is LLONG_MAX.
+ * The warning of clang about the conversion %mls, which it doesn't know, is
+ * turned off for its two checks.
  */
 
 /*
@@ -1934,7 +1935,12 @@ static void test_scanf_chars(void)
     check_true("HLRQ_LIBC_SCAN_STORE_WIDE_01: %2lc",
                (ret == 1) && (w[0] == (wchar_t) 'x') &&
                (w[1] == (wchar_t) 'y'));
+    /* MISRA C:2025 Dir 1.2 deviation: clang doesn't know the conversion %mls
+     * of POSIX and warns about it. */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat"
     ret = sscanf("wide", "%mls", &wm);
+#pragma clang diagnostic pop
     check_true("HLRQ_LIBC_SCAN_STORE_WIDE_02: %mls",
                (ret == 1) && (wm != NULL) && (wm[0] == (wchar_t) 'w') &&
                (wm[3] == (wchar_t) 'e') && (wm[4] == (wchar_t) 0));
@@ -2039,7 +2045,11 @@ static void test_scanf_memory(void)
     check_true("HLRQ_LIBC_SCAN___LIBC_SCAN_05: ENOMEM after a conversion",
                (ret == 1) && (errno == ENOMEM) && (a == 1));
     errno = 0;
+    /* MISRA C:2025 Dir 1.2 deviation: see test_scanf_chars(). */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat"
     ret = sscanf("wide", "%mls", &wm);
+#pragma clang diagnostic pop
     check_true("HLRQ_LIBC_SCAN_STORE_WIDE_03: %mls without memory",
                (ret == EOF) && (errno == ENOMEM) && (wm == NULL));
     errno = 0;

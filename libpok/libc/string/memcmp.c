@@ -31,11 +31,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
  * links of memcmp().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
+ * compiler, which is clang now, instead of GCC.
  */
 
 /**
  * @file
- * memcmp() of libpok (GCC requires it even for a freestanding
+ * memcmp() of libpok (the compiler requires it even for a freestanding
  * environment).
  */
 

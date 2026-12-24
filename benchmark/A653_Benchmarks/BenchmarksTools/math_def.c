@@ -16,6 +16,9 @@
  *  Modified by Kirill Brazhnikov, 2026-11-07: log() discards its unused
  *  parameter (it returns a constant).
  *
+ *  Modified by Kirill Brazhnikov, 2026-12-24: an assignment of x to itself is
+ *  removed.
+ *
  ******************************************************************************/
 
 #include "standalone_libs.h"
@@ -66,8 +69,6 @@ double sqrt(double val)
 	  diff = val - (x*x);
 	  if (fabs(diff) <= min_tol) flag = 1;
 	}
-	else
-	  x =x;
       }
   }
   return (x);

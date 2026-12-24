@@ -32,11 +32,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the parameters have the names of
  * the standard (s1, s2, n); the requirements and the design links of memcpy().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
+ * compiler, which is clang now, instead of GCC.
  */
 
 /**
  * @file
- * memcpy() of libpok (GCC requires it even for a freestanding
+ * memcpy() of libpok (the compiler requires it even for a freestanding
  * environment).
  */
 

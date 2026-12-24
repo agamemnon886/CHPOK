@@ -17,6 +17,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-15: moved from
  * boards/x86_64-qemu/ldscripts/kernel.lds (the board support packages are in
  * kernel/bsps).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the flags of the segment are
+ * written out.
  */
 
 OUTPUT_FORMAT("elf64-x86-64");
@@ -31,7 +34,7 @@ ENTRY(_core_entry)
  */
 PHDRS
 {
-	kernel PT_LOAD FILEHDR PHDRS;
+	kernel PT_LOAD FILEHDR PHDRS FLAGS(7);
 }
 
 SECTIONS

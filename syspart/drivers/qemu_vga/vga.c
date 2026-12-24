@@ -36,6 +36,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the variable initialized is
+ * removed: it was written and never read.
  */
 
 /**
@@ -60,7 +63,6 @@
  */
 
 static pci_dev_t vga_dev;
-static int32_t initialized = 0;
 
 
 
@@ -113,7 +115,6 @@ static void vbe_write(uint16_t reg, uint16_t val)
  *
  * @globals
  * @table
- * @row{initialized, int32_t, Whether the VGA is initialized}
  * @row{vga_dev, pci_dev_t, The PCI device of the VGA}
  * @endtable
  *
@@ -155,7 +156,6 @@ static void vbe_write(uint16_t reg, uint16_t val)
  *     @p{(uint8_t *) pci_convert_legacy_port(&vga_dev, 0x3c0)}.
  * 14. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_VIRT_WIDTH and
  *     @p{SCREEN_WIDTH}.
- * 15. Set @p initialized to @p 1.
  *
  * @calls
  * - printf()
@@ -202,7 +202,6 @@ void vga_init(void)
     iowrite8(VGA_PAS, (uint8_t *) pci_convert_legacy_port(&vga_dev, 0x3c0));
 
     vbe_write(VBE_DISPI_INDEX_VIRT_WIDTH, SCREEN_WIDTH);
-    initialized = 1;
 }
 
 /**

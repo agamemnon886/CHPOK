@@ -26,6 +26,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: udp_hdr_t no longer ends with the
+ * payload, a flexible array member: udp_ip_packet_t contains it, which only GNU
+ * C allows then.
  */
 
 #ifndef POK_NET_UDP_H
@@ -38,7 +42,7 @@
  * @typename udp_hdr_t
  *
  * @description
- * A UDP header, followed by the payload.
+ * A UDP header; the payload of the datagram follows it.
  */
 typedef struct {
     uint16_t src_port; /**< The source port (network order). */
@@ -48,9 +52,6 @@ typedef struct {
      */
     uint16_t length;
     uint16_t checksum; /**< The checksum. */
-
-    /* MISRA C:2025 Rule 18.7 deviation: the UDP payload follows the header. */
-    char payload[]; /**< The payload. */
 } __attribute__((packed)) udp_hdr_t;
 
 /**

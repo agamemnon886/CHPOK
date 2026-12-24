@@ -30,6 +30,12 @@
  * alias of the binary128 name (__weak_reference), which libpok doesn't have, is
  * left out; the file and the function have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: clang computes both sides of a
+ * conditional expression whose sides are constant expressions, even with
+ * -ffp-model=strict, and so raises the exceptions of both: the sides that
+ * overflow and underflow are in if statements. The bodies of these statements
+ * are in braces.
  */
 
 /*
@@ -810,19 +816,27 @@ static const long double
  *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_24}
  *        1. If @p ix is less than or equal to @p{0x3ffeffff}:
  *           @llrref{LLRQ_LIBM_POWL_ARM64_POWL_23}
- *           1. Return @p{huge * huge} if @p hy is less than @p 0, and @p{tiny *
- *              tiny} if it is not.
+ *           1. If @p hy is less than @p 0:
+ *              1. Return @p{huge * huge}.
+ *           2. Otherwise:
+ *              1. Return @p{tiny * tiny}.
  *        2. Otherwise: @llrref{LLRQ_LIBM_POWL_ARM64_POWL_24}
- *           1. Return @p{huge * huge} if @p hy is greater than @p 0, and
- *              @p{tiny * tiny} if it is not.
+ *           1. If @p hy is greater than @p 0:
+ *              1. Return @p{huge * huge}.
+ *           2. Otherwise:
+ *              1. Return @p{tiny * tiny}.
  *     2. If @p ix is less than @p{0x3ffeffff}:
  *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_25}
- *        1. Return @p{huge * huge} if @p hy is less than @p 0, and @p{tiny *
- *           tiny} if it is not.
+ *        1. If @p hy is less than @p 0:
+ *           1. Return @p{huge * huge}.
+ *        2. Otherwise:
+ *           1. Return @p{tiny * tiny}.
  *     3. If @p ix is greater than @p{0x3fff0000}:
  *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_26}
- *        1. Return @p{huge * huge} if @p hy is greater than @p 0, and @p{tiny *
- *           tiny} if it is not.
+ *        1. If @p hy is greater than @p 0:
+ *           1. Return @p{huge * huge}.
+ *        2. Otherwise:
+ *           1. Return @p{tiny * tiny}.
  * 18. Set @p n to @p 0. @llrref{LLRQ_LIBM_POWL_ARM64_POWL_27}
  * 19. If @p ix is less than @p{0x00010000}:
  *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_27}
@@ -1108,15 +1122,51 @@ powl(long double x, long double y)
       if (iy > 0x407d654b)
 	{
 	  if (ix <= 0x3ffeffff)
-	    return (hy < 0) ? huge * huge : tiny * tiny;
+	    {
+	      if (hy < 0)
+		{
+		  return huge * huge;
+		}
+	      else
+		{
+		  return tiny * tiny;
+		}
+	    }
 	  else
-	    return (hy > 0) ? huge * huge : tiny * tiny;
+	    {
+	      if (hy > 0)
+		{
+		  return huge * huge;
+		}
+	      else
+		{
+		  return tiny * tiny;
+		}
+	    }
 	}
       /* over/underflow if x is not close to one */
       if (ix < 0x3ffeffff)
-	return (hy < 0) ? huge * huge : tiny * tiny;
+	{
+	  if (hy < 0)
+	    {
+	      return huge * huge;
+	    }
+	  else
+	    {
+	      return tiny * tiny;
+	    }
+	}
       if (ix > 0x3fff0000)
-	return (hy > 0) ? huge * huge : tiny * tiny;
+	{
+	  if (hy > 0)
+	    {
+	      return huge * huge;
+	    }
+	  else
+	    {
+	      return tiny * tiny;
+	    }
+	}
     }
 
   n = 0;

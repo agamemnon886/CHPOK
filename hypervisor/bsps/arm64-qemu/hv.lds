@@ -28,6 +28,10 @@
  * hypervisor/arch/arm64/hv.lds (the code of the board, its devices and the
  * virtual devices of the VMs is in hypervisor/bsps); the comments name the new
  * paths.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the flags of the segment are
+ * written out; the 16 bytes of .bss are its alignment, not its address, which
+ * ld.lld doesn't raise to the alignment of the sections in it.
  */
 
 /*
@@ -50,7 +54,7 @@ ENTRY(hv_entry)
 
 PHDRS
 {
-	hv PT_LOAD FILEHDR PHDRS;
+	hv PT_LOAD FILEHDR PHDRS FLAGS(7);
 }
 
 SECTIONS
@@ -83,7 +87,7 @@ SECTIONS
 	} :hv
 
 	/* Cleared by entry.S (8-byte stores). */
-	.bss ALIGN(16) :
+	.bss : ALIGN(16)
 	{
 		__bss_start = .;
 		*(.bss .bss.*) *(COMMON)

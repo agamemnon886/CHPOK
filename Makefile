@@ -68,9 +68,9 @@
 #
 # Variables:
 #   BSP=<board>          # target board: x86_64-qemu (default) or arm64-qemu
-#   NATIVE=1             # skip Docker, run scons directly on the host with
-#                        # whatever toolchain is on PATH (set PREFIX=... in
-#                        # the environment for a prefixed cross-compiler)
+#   NATIVE=1             # skip Docker, run scons directly on the host, with
+#                        # the LLVM on PATH, which must be the version of
+#                        # misc/toolchain.py
 #   VERBOSE=0            # make run: show only the result of each test, not
 #                        # the output of the running test (VERBOSE=1, default)
 #   SANITIZE=1           # the C code traps on undefined behaviour
@@ -170,6 +170,10 @@
 # Modified by Kirill Brazhnikov, 2026-12-13: all code is built with -Werror;
 # SANITIZE=1 builds the C code with the trapping checks of
 # -fsanitize=undefined.
+#
+# Modified by Kirill Brazhnikov, 2026-12-24: the build uses LLVM
+# (misc/toolchain.py), one compiler for both boards, so there is no toolchain
+# prefix (PREFIX) any more.
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -192,6 +196,7 @@ TESTS_DIR := tests
 TESTS := $(sort $(notdir $(patsubst %/,%,$(dir $(wildcard $(TESTS_DIR)/*/SConstruct)))))
 
 SCONS := scons
+BSPS := x86_64-qemu arm64-qemu
 BSP ?= x86_64-qemu
 # SANITIZE=1: the C code traps on undefined behaviour (misc/SConscript,
 # hypervisor/SConstruct).
@@ -209,23 +214,15 @@ DOCKER ?= docker
 DOCKER_IMAGE := chpok-build
 DOCKER_DIR := misc/docker
 
-# Toolchain prefix inside the Docker image, per board.
-DOCKER_PREFIX_x86_64-qemu := x86_64-linux-gnu-
-DOCKER_PREFIX_arm64-qemu := aarch64-linux-gnu-
-DOCKER_PREFIX := $(DOCKER_PREFIX_$(BSP))
-
 # The source tree is mounted at the same path inside the container, so
 # absolute paths recorded by scons stay valid for native builds too. The
 # build runs as the host user so that, on Linux, generated files are not
-# owned by root. $(call DOCKER_RUN_WITH,<prefix>) runs with another
-# toolchain prefix (the hypervisor is always built for x86_64).
-DOCKER_RUN_WITH = $(DOCKER) run --rm \
+# owned by root.
+DOCKER_RUN := $(DOCKER) run --rm \
 	--user $(shell id -u):$(shell id -g) \
 	-v "$(POK_PATH):$(POK_PATH)" \
 	-e POK_PATH="$(POK_PATH)" \
-	-e PREFIX="$(1)" \
 	$(DOCKER_IMAGE)
-DOCKER_RUN := $(call DOCKER_RUN_WITH,$(DOCKER_PREFIX))
 
 # All examples compile the kernel and libpok into the same shared
 # $(POK_PATH)/build/ directory, so example builds must not run
@@ -295,7 +292,7 @@ $(EXAMPLES):
 	cd $(EXAMPLES_DIR)/$@ && $(SCONS) $(SCONS_ARGS)
 else
 $(EXAMPLES): docker-image
-ifeq ($(DOCKER_PREFIX),)
+ifeq ($(filter $(BSP),$(BSPS)),)
 	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
 endif
 	$(DOCKER_RUN) sh -c 'cd "$(POK_PATH)/$(EXAMPLES_DIR)/$@" && $(SCONS) $(SCONS_ARGS)'
@@ -311,7 +308,7 @@ benchmarks:
 	$(BENCH_BUILD)
 else
 benchmarks: docker-image
-ifeq ($(DOCKER_PREFIX),)
+ifeq ($(filter $(BSP),$(BSPS)),)
 	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
 endif
 	$(DOCKER_RUN) sh -c '$(BENCH_BUILD)'
@@ -334,13 +331,13 @@ $(addprefix run-,$(TESTS)):
 	$(RUN_TEST) $(patsubst run-%,%,$@) $(BSP)
 else
 tests: docker-image
-ifeq ($(DOCKER_PREFIX),)
+ifeq ($(filter $(BSP),$(BSPS)),)
 	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
 endif
 	$(DOCKER_RUN) sh -c '$(call TEST_BUILD,$(TESTS))'
 
 $(addprefix run-,$(TESTS)): docker-image
-ifeq ($(DOCKER_PREFIX),)
+ifeq ($(filter $(BSP),$(BSPS)),)
 	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
 endif
 	$(DOCKER_RUN) sh -c '$(call TEST_BUILD,$(patsubst run-%,%,$@))'
@@ -399,15 +396,14 @@ ifdef NATIVE
 HV_RUN_BUILD = $(call HV_BUILD,$(1))
 HV_DOCKER_IMAGE :=
 else
-HV_RUN_BUILD = $(call DOCKER_RUN_WITH,$(DOCKER_PREFIX)) \
-	sh -c '$(call HV_BUILD,$(1))'
+HV_RUN_BUILD = $(DOCKER_RUN) sh -c '$(call HV_BUILD,$(1))'
 HV_DOCKER_IMAGE := docker-image
 endif
 
 .PHONY: hv run-hv hv-test clean-hv
 
 hv: $(HV_DOCKER_IMAGE)
-ifeq ($(DOCKER_PREFIX),)
+ifeq ($(filter $(BSP),$(BSPS)),)
 	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
 endif
 	$(call HV_RUN_BUILD,$(HV_CONFIG_PATH))
@@ -418,7 +414,7 @@ run-hv: hv
 # Builds every configuration under tests/hypervisor (in one container),
 # then runs them.
 hv-test: $(HV_DOCKER_IMAGE)
-ifeq ($(DOCKER_PREFIX),)
+ifeq ($(filter $(BSP),$(BSPS)),)
 	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
 endif
 	$(call HV_RUN_BUILD,$(HV_TEST_CONFIGS))

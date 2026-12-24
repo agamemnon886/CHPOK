@@ -146,7 +146,7 @@
   <section xml:id="SRQ_LIBC_GEN_006" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_GEN_006</phrase></title>
     <para>The headers of the C library shall be usable in the compilation
-      environment of the partitions: GCC with <literal>-std=gnu17</literal>,
+      environment of the partitions: clang with <literal>-std=gnu17</literal>,
       <literal>-ffreestanding</literal> and <literal>-nostdinc</literal>, in
       which <literal>__STDC_HOSTED__</literal> is 0 and no header of the
       compiler is found.</para>
