@@ -61,7 +61,8 @@
  * with their requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -1173,9 +1174,11 @@ expl(long double x)
  *       1. If @p ix is less than @p{LDBL_EXP_BIAS - 113}:
  *          @llrref{LLRQ_LIBM_EXPL_ARM64_EXPM1L_06},
  *          @llrref{LLRQ_LIBM_EXPL_ARM64_EXPM1L_07}
- *          1. Return @p x if @p x is equal to @p 0, and @p{(0x1p200 * x +
- *             fabsl(x)) * 0x1p-200} if it is not (calling @p fabsl() with the
- *             argument @p x).
+ *          1. If @p x is equal to @p 0: @llrref{LLRQ_LIBM_EXPL_ARM64_EXPM1L_06}
+ *             1. Return @p x.
+ *          2. Otherwise: @llrref{LLRQ_LIBM_EXPL_ARM64_EXPM1L_07}
+ *             1. Call @p fabsl() with the argument @p x, and return
+ *                @p{(0x1p200 * x + fabsl(x)) * 0x1p-200}.
  *       2. Set @p q to @p{x * x2 * C3 + x2 * x2 * (C4 + x * (C5 + x * (C6 + x *
  *          (C7 + x * (C8 + x * (C9 + x * (C10 + x * (C11 + x * (C12 + x *
  *          (C13 + dx * (C14 + dx * (C15 + dx * (C16 + dx * (C17 + dx *
@@ -1295,8 +1298,12 @@ expm1l(long double x)
 		if (x < T3) {
 			if (ix < LDBL_EXP_BIAS - 113) {	/* |x| < 0x1p-113 */
 				/* x (rounded) with inexact if x != 0: */
-				return (x == 0 ? x :
-				    (0x1p200 * x + fabsl(x)) * 0x1p-200);
+				if (x == 0) {
+					return x;
+				} else {
+					return (0x1p200 * x + fabsl(x)) *
+						0x1p-200;
+				}
 			}
 			q = x * x2 * C3 + x2 * x2 * (C4 + x * (C5 + x * (C6 +
 			    x * (C7 + x * (C8 + x * (C9 + x * (C10 +

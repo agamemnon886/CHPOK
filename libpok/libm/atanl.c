@@ -27,7 +27,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /**
@@ -265,7 +266,10 @@ huge = 1.0e300;
  *     @llrref{LLRQ_LIBM_ATANL_ATANL_15}
  *     1. Set @p z to @p{_ItL_atanhi[id] - ((x * (s1 + s2) - _ItL_atanlo[id]) -
  *        x)}.
- *     2. Return @p{(expsign < 0) ? -z : z}.
+ *     2. If @p expsign is less than @p 0: @llrref{LLRQ_LIBM_ATANL_ATANL_14}
+ *        1. Return @p{-z}.
+ *     3. Otherwise: @llrref{LLRQ_LIBM_ATANL_ATANL_15}
+ *        1. Return @p z.
  *
  * @calls
  * - fabsl()
@@ -334,6 +338,10 @@ atanl(long double x)
 	    return x - x * (s1 + s2);
 	} else {
 	    z = _ItL_atanhi[id] - ((x * (s1 + s2) - _ItL_atanlo[id]) - x);
-	    return (expsign < 0) ? -z : z;
+	    if (expsign < 0) {
+		return -z;
+	    } else {
+		return z;
+	    }
 	}
 }

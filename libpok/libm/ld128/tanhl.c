@@ -33,7 +33,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /**
@@ -359,8 +360,10 @@ divl(long double a, long double b, long double c, long double d,
  *    1. If @p ix is less than @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2}:
  *       @llrref{LLRQ_LIBM_TANHL_ARM64_TANHL_04},
  *       @llrref{LLRQ_LIBM_TANHL_ARM64_TANHL_05}
- *       1. Return @p x if @p x is equal to @p 0, and @p{(0x1p200 * x - x) *
- *          0x1p-200} if it is not.
+ *       1. If @p x is equal to @p 0: @llrref{LLRQ_LIBM_TANHL_ARM64_TANHL_04}
+ *          1. Return @p x.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_TANHL_ARM64_TANHL_05}
+ *          1. Return @p{(0x1p200 * x - x) * 0x1p-200}.
  *    2. If @p ix is less than @p{0x3ffd}:
  *       @llrref{LLRQ_LIBM_TANHL_ARM64_TANHL_06}
  *       1. Set @p x2 to @p{x * x}.
@@ -415,7 +418,11 @@ tanhl(long double x)
 	if (ix < 0x4004 || fabsl(x) < 40) {	/* |x|<40 */
 	    if (ix < LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2) {	/* |x|<TINY */
 		/* tanh(+-0) = +0; tanh(tiny) = tiny(-+) with inexact: */
-		return (x == 0 ? x : (0x1p200 * x - x) * 0x1p-200);
+		if (x == 0) {
+		    return x;
+		} else {
+		    return (0x1p200 * x - x) * 0x1p-200;
+		}
 	    }
 	    if (ix < 0x3ffd) {		/* |x|<0.25 */
 		x2 = x * x;

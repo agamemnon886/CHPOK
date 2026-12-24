@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /*
@@ -108,7 +111,10 @@
  * 2. If @p{isunordered(x, y)} is equal to 0:
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATERL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATERL_03}
- *    1. Set @p result to 1 if @p{x > y} is true, otherwise to 0.
+ *    1. If @p{x > y} is true: @llrref{LLRQ_LIBM_COMPAREL___ISGREATERL_02}
+ *       1. Set @p result to 1.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_COMPAREL___ISGREATERL_03}
+ *       1. Set @p result to 0.
  * 3. Return @p result. @llrref{LLRQ_LIBM_COMPAREL___ISGREATERL_01},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATERL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATERL_03}
@@ -121,7 +127,11 @@ int __isgreaterl(long double x, long double y)
     int result = 0;
 
     if (isunordered(x, y) == 0) {
-        result = (x > y) ? 1 : 0;
+        if (x > y) {
+            result = 1;
+        } else {
+            result = 0;
+        }
     }
     return result;
 }
@@ -194,7 +204,10 @@ int __isgreaterl(long double x, long double y)
  * 2. If @p{isunordered(x, y)} is equal to 0:
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATEREQUALL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATEREQUALL_03}
- *    1. Set @p result to 1 if @p{x >= y} is true, otherwise to 0.
+ *    1. If @p{x >= y} is true: @llrref{LLRQ_LIBM_COMPAREL___ISGREATEREQUALL_02}
+ *       1. Set @p result to 1.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_COMPAREL___ISGREATEREQUALL_03}
+ *       1. Set @p result to 0.
  * 3. Return @p result. @llrref{LLRQ_LIBM_COMPAREL___ISGREATEREQUALL_01},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATEREQUALL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISGREATEREQUALL_03}
@@ -207,7 +220,11 @@ int __isgreaterequall(long double x, long double y)
     int result = 0;
 
     if (isunordered(x, y) == 0) {
-        result = (x >= y) ? 1 : 0;
+        if (x >= y) {
+            result = 1;
+        } else {
+            result = 0;
+        }
     }
     return result;
 }
@@ -277,7 +294,10 @@ int __isgreaterequall(long double x, long double y)
  * 2. If @p{isunordered(x, y)} is equal to 0:
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSL_03}
- *    1. Set @p result to 1 if @p{x < y} is true, otherwise to 0.
+ *    1. If @p{x < y} is true: @llrref{LLRQ_LIBM_COMPAREL___ISLESSL_02}
+ *       1. Set @p result to 1.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_COMPAREL___ISLESSL_03}
+ *       1. Set @p result to 0.
  * 3. Return @p result. @llrref{LLRQ_LIBM_COMPAREL___ISLESSL_01},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSL_03}
@@ -290,7 +310,11 @@ int __islessl(long double x, long double y)
     int result = 0;
 
     if (isunordered(x, y) == 0) {
-        result = (x < y) ? 1 : 0;
+        if (x < y) {
+            result = 1;
+        } else {
+            result = 0;
+        }
     }
     return result;
 }
@@ -362,7 +386,10 @@ int __islessl(long double x, long double y)
  * 2. If @p{isunordered(x, y)} is equal to 0:
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSEQUALL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSEQUALL_03}
- *    1. Set @p result to 1 if @p{x <= y} is true, otherwise to 0.
+ *    1. If @p{x <= y} is true: @llrref{LLRQ_LIBM_COMPAREL___ISLESSEQUALL_02}
+ *       1. Set @p result to 1.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_COMPAREL___ISLESSEQUALL_03}
+ *       1. Set @p result to 0.
  * 3. Return @p result. @llrref{LLRQ_LIBM_COMPAREL___ISLESSEQUALL_01},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSEQUALL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSEQUALL_03}
@@ -375,7 +402,11 @@ int __islessequall(long double x, long double y)
     int result = 0;
 
     if (isunordered(x, y) == 0) {
-        result = (x <= y) ? 1 : 0;
+        if (x <= y) {
+            result = 1;
+        } else {
+            result = 0;
+        }
     }
     return result;
 }
@@ -448,7 +479,10 @@ int __islessequall(long double x, long double y)
  * 2. If @p{isunordered(x, y)} is equal to 0:
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSGREATERL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSGREATERL_03}
- *    1. Set @p result to 1 if @p{x != y} is true, otherwise to 0.
+ *    1. If @p{x != y} is true: @llrref{LLRQ_LIBM_COMPAREL___ISLESSGREATERL_02}
+ *       1. Set @p result to 1.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_COMPAREL___ISLESSGREATERL_03}
+ *       1. Set @p result to 0.
  * 3. Return @p result. @llrref{LLRQ_LIBM_COMPAREL___ISLESSGREATERL_01},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSGREATERL_02},
  *    @llrref{LLRQ_LIBM_COMPAREL___ISLESSGREATERL_03}
@@ -461,7 +495,11 @@ int __islessgreaterl(long double x, long double y)
     int result = 0;
 
     if (isunordered(x, y) == 0) {
-        result = (x != y) ? 1 : 0;
+        if (x != y) {
+            result = 1;
+        } else {
+            result = 0;
+        }
     }
     return result;
 }

@@ -31,7 +31,8 @@
  * atanf().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -132,7 +133,8 @@ huge = 1.0e30;
  *   @traced_from{SRQ_LIBM_TRIG_003, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_ATANF_ATANF_02, LLRQ_LIBM_ATANF_ATANF_03,
  *     LLRQ_LIBM_ATANF_ATANF_04, LLRQ_LIBM_ATANF_ATANF_05,
- *     LLRQ_LIBM_ATANF_ATANF_06, LLRQ_LIBM_ATANF_ATANF_07}
+ *     LLRQ_LIBM_ATANF_ATANF_06, LLRQ_LIBM_ATANF_ATANF_07,
+ *     LLRQ_LIBM_ATANF_ATANF_08}
  * - @hlrid{HLRQ_LIBM_ATANF_ATANF_02}: If @p x is +0 or -0, @p atanf() shall
  *   return @p x.
  *   @traced_from{SRQ_LIBM_TRIG_003}
@@ -178,10 +180,16 @@ huge = 1.0e30;
  *   @p{0x401c0000}.
  *   @traced_from{HLRQ_LIBM_ATANF_ATANF_01}
  * - @llrid{LLRQ_LIBM_ATANF_ATANF_07}: If @p ix is at least @p{0x3ee00000} and
- *   less than @p{0x50800000}, @p atanf() shall return @p{-z} if @p hx is less
- *   than 0, and @p z if it is not, with @p z @p{atanhi[id] - ((x * (s1 + s2) -
- *   atanlo[id]) - x)} and @p s1 and @p s2 the terms of the polynomial in the
- *   square of the reduced @p x.
+ *   less than @p{0x50800000}, and @p hx is less than 0, @p atanf() shall return
+ *   @p{-z}, with @p z @p{atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x)} and
+ *   @p s1 and @p s2 the terms of the polynomial in the square of the reduced
+ *   @p x.
+ *   @traced_from{HLRQ_LIBM_ATANF_ATANF_01}
+ * - @llrid{LLRQ_LIBM_ATANF_ATANF_08}: If @p ix is at least @p{0x3ee00000} and
+ *   less than @p{0x50800000}, and @p hx is not less than 0, @p atanf() shall
+ *   return @p z, with @p z @p{atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x)}
+ *   and @p s1 and @p s2 the terms of the polynomial in the square of the
+ *   reduced @p x.
  *   @traced_from{HLRQ_LIBM_ATANF_ATANF_01}
  *
  * @design
@@ -189,11 +197,12 @@ huge = 1.0e30;
  *    @llrref{LLRQ_LIBM_ATANF_ATANF_01}, @llrref{LLRQ_LIBM_ATANF_ATANF_02},
  *    @llrref{LLRQ_LIBM_ATANF_ATANF_03}, @llrref{LLRQ_LIBM_ATANF_ATANF_04},
  *    @llrref{LLRQ_LIBM_ATANF_ATANF_05}, @llrref{LLRQ_LIBM_ATANF_ATANF_06},
- *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}, @llrref{LLRQ_LIBM_ATANF_ATANF_08}
  * 2. Set @p ix to @p{hx & 0x7fffffff}. @llrref{LLRQ_LIBM_ATANF_ATANF_01},
  *    @llrref{LLRQ_LIBM_ATANF_ATANF_02}, @llrref{LLRQ_LIBM_ATANF_ATANF_03},
  *    @llrref{LLRQ_LIBM_ATANF_ATANF_04}, @llrref{LLRQ_LIBM_ATANF_ATANF_05},
- *    @llrref{LLRQ_LIBM_ATANF_ATANF_06}, @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_06}, @llrref{LLRQ_LIBM_ATANF_ATANF_07},
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_08}
  * 3. If @p ix is greater than or equal to @p{0x50800000}:
  *    @llrref{LLRQ_LIBM_ATANF_ATANF_01}, @llrref{LLRQ_LIBM_ATANF_ATANF_02},
  *    @llrref{LLRQ_LIBM_ATANF_ATANF_03}
@@ -211,7 +220,7 @@ huge = 1.0e30;
  *          1. Return @p x.
  *    2. Set @p id to @p -1. @llrref{LLRQ_LIBM_ATANF_ATANF_05}
  * 5. Otherwise: @llrref{LLRQ_LIBM_ATANF_ATANF_06},
- *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}, @llrref{LLRQ_LIBM_ATANF_ATANF_08}
  *    1. Call @p fabsf() with the argument @p x, and store the result in @p x.
  *    2. If @p ix is less than @p{0x3f980000}:
  *       1. If @p ix is less than @p{0x3f300000}:
@@ -228,21 +237,24 @@ huge = 1.0e30;
  *          1. Set @p id to @p 3.
  *          2. Set @p x to @p{-(float)1.0 / x}.
  * 6. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_ATANF_ATANF_05},
- *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}, @llrref{LLRQ_LIBM_ATANF_ATANF_08}
  * 7. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_ATANF_ATANF_05},
- *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}
- * 8. Set @p s1 to
- *    @p{z * (aT[0] + w * (aT[2] + w * (aT[4] + w * (aT[6] + w * (aT[8] + w *
- *    aT[10])))))}. @llrref{LLRQ_LIBM_ATANF_ATANF_05},
- *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}, @llrref{LLRQ_LIBM_ATANF_ATANF_08}
+ * 8. Set @p s1 to @p{z * (aT[0] + w * (aT[2] + w * (aT[4] + w * (aT[6] + w *
+ *    (aT[8] + w * aT[10])))))}. @llrref{LLRQ_LIBM_ATANF_ATANF_05},
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}, @llrref{LLRQ_LIBM_ATANF_ATANF_08}
  * 9. Set @p s2 to @p{w * (aT[1] + w * (aT[3] + w * (aT[5] + w * (aT[7] + w *
  *    aT[9]))))}. @llrref{LLRQ_LIBM_ATANF_ATANF_05},
- *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ *    @llrref{LLRQ_LIBM_ATANF_ATANF_07}, @llrref{LLRQ_LIBM_ATANF_ATANF_08}
  * 10. If @p id is less than @p 0: @llrref{LLRQ_LIBM_ATANF_ATANF_05}
  *     1. Return @p{x - x * (s1 + s2)}.
- * 11. Otherwise: @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ * 11. Otherwise: @llrref{LLRQ_LIBM_ATANF_ATANF_07},
+ *     @llrref{LLRQ_LIBM_ATANF_ATANF_08}
  *     1. Set @p z to @p{atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x)}.
- *     2. Return @p{-z} if @p hx is less than @p 0, otherwise @p z.
+ *     2. If @p hx is less than 0: @llrref{LLRQ_LIBM_ATANF_ATANF_07}
+ *        1. Return @p{-z}.
+ *     3. Otherwise: @llrref{LLRQ_LIBM_ATANF_ATANF_08}
+ *        1. Return @p z.
  *
  * @calls
  * - fabsf()
@@ -297,6 +309,10 @@ atanf(float x)
 	    return x - x * (s1 + s2);
 	} else {
 	    z = atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x);
-	    return (hx < 0) ? -z : z;
+	    if (hx < 0) {
+		return -z;
+	    } else {
+		return z;
+	    }
 	}
 }

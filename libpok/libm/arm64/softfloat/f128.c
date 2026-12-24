@@ -46,7 +46,8 @@
  * resolved (SOFTFLOAT_FAST_INT64, little endian); the file and the functions
  * have Doxygen headers, with their requirements. One space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /**
@@ -1788,13 +1789,13 @@ bool __sf_f128_lt( float128_t a, float128_t b )
     }
     signA = signF128UI64( uiA64 );
     signB = signF128UI64( uiB64 );
-    return
-        (signA != signB)
-            ? signA
-                  && (((uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF ))
-                          | uiA0 | uiB0)
-            : ((uiA64 != uiB64) || (uiA0 != uiB0))
-                  && (signA ^ __sf_lt128( uiA64, uiA0, uiB64, uiB0 ));
+    if ( signA != signB ) {
+        return signA && (((uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF ))
+                       | uiA0 | uiB0);
+    } else {
+        return ((uiA64 != uiB64) || (uiA0 != uiB0))
+                   && (signA ^ __sf_lt128( uiA64, uiA0, uiB64, uiB0 ));
+    }
 
 }
 
@@ -1936,12 +1937,12 @@ bool __sf_f128_le( float128_t a, float128_t b )
     }
     signA = signF128UI64( uiA64 );
     signB = signF128UI64( uiB64 );
-    return
-        (signA != signB)
-            ? signA
-                  || ! (((uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF ))
-                            | uiA0 | uiB0)
-            : ((uiA64 == uiB64) && (uiA0 == uiB0))
-                  || (signA ^ __sf_lt128( uiA64, uiA0, uiB64, uiB0 ));
+    if ( signA != signB ) {
+        return signA || ! (((uiA64 | uiB64) & UINT64_C( 0x7FFFFFFFFFFFFFFF ))
+                       | uiA0 | uiB0);
+    } else {
+        return ((uiA64 == uiB64) && (uiA0 == uiB0))
+                   || (signA ^ __sf_lt128( uiA64, uiA0, uiB64, uiB0 ));
+    }
 
 }

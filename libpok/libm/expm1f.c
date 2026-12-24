@@ -35,7 +35,7 @@
  * constants on both sides, which clang computes both, are if statements, and
  * the bodies of these are in braces. One space on each side of the binary
  * operators, also in the code that the comments quote; the bodies of if, else
- * and loops are in braces.
+ * and loops are in braces; if and else instead of the conditional operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -350,7 +350,10 @@ Q5 = -2.0109921195e-07; /* 0xb457edbb */
  *       2. If @p hx is equal to @p{0x7f800000}:
  *          @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02},
  *          @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03}
- *          1. Return @p x if @p xsb is equal to @p 0, otherwise @p{-1.0}.
+ *          1. If @p xsb is equal to @p 0: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_02}
+ *             1. Return @p x.
+ *          2. Otherwise: @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_03}
+ *             1. Return @p{-1.0}.
  *       3. If @p x is greater than @p{o_threshold}:
  *          @llrref{LLRQ_LIBM_EXPM1F_EXPM1F_04}
  *          1. Return @p{huge * huge}.
@@ -467,7 +470,11 @@ expm1f(float x)
 		    return x + x; 	 /* NaN */
                 }
 		if(hx == 0x7f800000) {
-		    return (xsb == 0) ? x : -1.0;/* exp(+-inf)={inf,-1} */
+		    if (xsb == 0) {	/* exp(+-inf)={inf,-1} */
+			return x;
+		    } else {
+			return -1.0;
+		    }
 		}
 	        if(x > o_threshold) {
 		    return huge * huge; /* overflow */

@@ -23,7 +23,7 @@
  * function have Doxygen headers, with their requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; if and else instead of the conditional operator.
  */
 
 /*
@@ -90,7 +90,8 @@ static const long double huge = 1.0e300;
  *     LLRQ_LIBM_FLOORL_ARM64_FLOORL_04, LLRQ_LIBM_FLOORL_ARM64_FLOORL_05,
  *     LLRQ_LIBM_FLOORL_ARM64_FLOORL_06, LLRQ_LIBM_FLOORL_ARM64_FLOORL_08,
  *     LLRQ_LIBM_FLOORL_ARM64_FLOORL_09, LLRQ_LIBM_FLOORL_ARM64_FLOORL_10,
- *     LLRQ_LIBM_FLOORL_ARM64_FLOORL_11, LLRQ_LIBM_FLOORL_ARM64_FLOORL_13}
+ *     LLRQ_LIBM_FLOORL_ARM64_FLOORL_11, LLRQ_LIBM_FLOORL_ARM64_FLOORL_13,
+ *     LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}
  * - @hlrid{HLRQ_LIBM_FLOORL_ARM64_FLOORL_02}: If @p x is an integral value, +0,
  *   -0 or an infinity, @p floorl() shall return @p x.
  *   @traced_from{SRQ_LIBM_NEAR_002}
@@ -110,9 +111,8 @@ static const long double huge = 1.0e300;
  * - @llrid{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01}: If @p e, the unbiased exponent of
  *   @p x (@p{u.bits.exp - LDBL_MAX_EXP + 1}), is less than 0 and @p x is not +0
  *   or -0 (@p{u.bits.exp} is greater than 0 or @p{(u.bits.manh | u.bits.manl)}
- *   is not 0) (@p{huge + x} is then greater than 0), @p floorl() shall set
- *   @p{u.e} to -1.0 if the sign bit of @p x, @p{u.bits.sign}, is set and to 0.0
- *   if it is not.
+ *   is not 0) (@p{huge + x} is then greater than 0), and the sign bit of @p x,
+ *   @p{u.bits.sign}, is set, @p floorl() shall set @p{u.e} to -1.0.
  *   @traced_from{HLRQ_LIBM_FLOORL_ARM64_FLOORL_01}
  * - @llrid{LLRQ_LIBM_FLOORL_ARM64_FLOORL_02}: If @p e is less than 0 and @p x
  *   is +0 or -0, @p floorl() shall leave @p{u.e} as it is.
@@ -189,6 +189,12 @@ static const long double huge = 1.0e300;
  *   @p floorl() shall return @p{u.e}.
  *   @traced_from{HLRQ_LIBM_FLOORL_ARM64_FLOORL_01,
  *     HLRQ_LIBM_FLOORL_ARM64_FLOORL_02}
+ * - @llrid{LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}: If @p e, the unbiased exponent of
+ *   @p x (@p{u.bits.exp - LDBL_MAX_EXP + 1}), is less than 0 and @p x is not +0
+ *   or -0 (@p{u.bits.exp} is greater than 0 or @p{(u.bits.manh | u.bits.manl)}
+ *   is not 0) (@p{huge + x} is then greater than 0), and the sign bit of @p x,
+ *   @p{u.bits.sign}, is not set, @p floorl() shall set @p{u.e} to 0.0.
+ *   @traced_from{HLRQ_LIBM_FLOORL_ARM64_FLOORL_01}
  *
  * @design
  * 1. Set @p{u.e} to @p x. @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01},
@@ -203,7 +209,8 @@ static const long double huge = 1.0e300;
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_10},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_11},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_12},
- *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_13}
+ *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_13},
+ *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}
  * 2. Set @p e to @p{u.bits.exp - LDBL_MAX_EXP + 1}.
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_02},
@@ -217,21 +224,29 @@ static const long double huge = 1.0e300;
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_10},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_11},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_12},
- *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_13}
+ *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_13},
+ *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}
  * 3. If @p e is less than @p{LDBL_MANH_BITS - 1}:
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_02},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_03},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_04},
  *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_05},
- *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_06}
+ *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_06},
+ *    @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}
  *    1. If @p e is less than @p 0: @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01},
- *       @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_02}
+ *       @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_02},
+ *       @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}
  *       1. If @p{huge + x} is greater than @p{0.0}:
  *          1. If @p{u.bits.exp} is greater than @p 0 or @p{(u.bits.manh |
  *             u.bits.manl)} is not equal to @p 0:
- *             @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01}
- *             1. Set @p{u.e} to @p{u.bits.sign ? -1.0 : 0.0}.
+ *             @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01},
+ *             @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}
+ *             1. If @p{u.bits.sign} is not equal to @p 0:
+ *                @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_01}
+ *                1. Set @p{u.e} to @p{-1.0}.
+ *             2. Otherwise: @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_14}
+ *                1. Set @p{u.e} to @p{0.0}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_03},
  *       @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_04},
  *       @llrref{LLRQ_LIBM_FLOORL_ARM64_FLOORL_05},
@@ -305,7 +320,11 @@ floorl(long double x)
 			if (huge + x > 0.0) {
 				if (u.bits.exp > 0 ||
 				    (u.bits.manh | u.bits.manl) != 0) {
-					u.e = u.bits.sign ? -1.0 : 0.0;
+					if (u.bits.sign != 0) {
+						u.e = -1.0;
+					} else {
+						u.e = 0.0;
+					}
 				}
 			}
 		} else {

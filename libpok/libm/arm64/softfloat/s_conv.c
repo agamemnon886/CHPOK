@@ -46,7 +46,8 @@
  * the configuration are resolved (SOFTFLOAT_FAST_INT64, little endian); the
  * file and the functions have Doxygen headers, with their requirements. One
  * space on each side of the binary operators, also in the code that the
- * comments quote; the bodies of if, else and loops are in braces.
+ * comments quote; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -224,6 +225,7 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  * @locals
  * @table
  * @row{roundingMode, int, The rounding direction}
+ * @row{awayMode, int, The rounding direction away from zero for the sign}
  * @row{roundNearEven, bool, Whether the direction is to nearest}
  * @row{roundIncrement, uint_fast8_t, What is added to the significand to round
  *   it}
@@ -246,7 +248,10 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_09,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_10,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_11,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_12}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_12,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02}: If the magnitude is not a
  *   float and is not below the least normal float, and if, rounded in the
  *   current rounding direction, it is not above the largest finite float,
@@ -259,7 +264,10 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_09,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_10,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_11,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_12}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_12,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03}: If the magnitude is below
  *   the least normal float and is not a float, @p{__sf_roundPackToF32()} shall
  *   return the number with the sign @p sign, rounded to a multiple of the least
@@ -274,7 +282,10 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_09,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_10,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_11,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_12}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_12,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_04}: If the magnitude, rounded
  *   to 24 bits in the current rounding direction, is above the largest finite
  *   float, and the direction is @p{FE_TONEAREST} or the one toward the infinity
@@ -285,7 +296,10 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_06,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_07}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_07,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_05}: If the magnitude, rounded
  *   to 24 bits in the current rounding direction, is above the largest finite
  *   float, and the direction is @p{FE_TOWARDZERO} or the one away from the
@@ -296,7 +310,10 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *   @traces_to{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_06,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_08}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_08,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_15}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01}: @p{__sf_roundPackToF32()}
@@ -316,9 +333,8 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_04}
  * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03}: If @p roundNearEven is
- *   false, @p{__sf_roundPackToF32()} shall set @p roundIncrement to 0x7F if
- *   @p roundingMode is the direction away from zero (@p{FE_DOWNWARD} if @p sign
- *   is true, @p{FE_UPWARD} if it is false), and to 0 if it is not.
+ *   false and @p roundingMode is the direction away from zero,
+ *   @p{__sf_roundPackToF32()} shall set @p roundIncrement to 0x7F.
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03,
@@ -376,6 +392,30 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03}
+ * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13}: If @p roundNearEven is
+ *   false and @p roundingMode is not the direction away from zero,
+ *   @p{__sf_roundPackToF32()} shall set @p roundIncrement to 0.
+ *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_04,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_05}
+ * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_14}: If @p sign is true,
+ *   @p{__sf_roundPackToF32()} shall take @p{FE_DOWNWARD} as the direction away
+ *   from zero.
+ *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_04,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_05}
+ * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_15}: If @p sign is false,
+ *   @p{__sf_roundPackToF32()} shall take @p{FE_UPWARD} as the direction away
+ *   from zero.
+ *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_04,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_05}
  *
  * @design
  * 1. Call @p fegetround(), and store the result in @p roundingMode.
@@ -385,9 +425,17 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  * 3. Set @p roundIncrement to @p{0x40}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02}
  * 4. If @p roundNearEven is false:
- *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03}
- *    1. Set @p roundIncrement to @p{0x7F} if @p roundingMode is equal to
- *       @p{(sign ? FE_DOWNWARD : FE_UPWARD)}, and to @p 0 if it is not.
+ *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03},
+ *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13}
+ *    1. If @p sign is true: @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_14}
+ *       1. Set @p awayMode to @p{FE_DOWNWARD}.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_15}
+ *       1. Set @p awayMode to @p{FE_UPWARD}.
+ *    3. If @p roundingMode is equal to @p awayMode:
+ *       @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03}
+ *       1. Set @p roundIncrement to @p{0x7F}.
+ *    4. Otherwise: @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_13}
+ *       1. Set @p roundIncrement to @p 0.
  * 5. Set @p roundBits to @p{sig & 0x7F}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_09},
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_10}
@@ -455,6 +503,7 @@ float32_t
  __sf_roundPackToF32( bool sign, int_fast16_t exp, uint_fast32_t sig )
 {
     int roundingMode;
+    int awayMode;
     bool roundNearEven;
     uint_fast8_t roundIncrement, roundBits;
     uint_fast32_t uiZ;
@@ -464,11 +513,16 @@ float32_t
     roundNearEven = (roundingMode == FE_TONEAREST);
     roundIncrement = 0x40;
     if ( ! roundNearEven ) {
-        roundIncrement =
-            (roundingMode
-                 == (sign ? FE_DOWNWARD : FE_UPWARD))
-                ? 0x7F
-                : 0;
+        if ( sign ) {
+            awayMode = FE_DOWNWARD;
+        } else {
+            awayMode = FE_UPWARD;
+        }
+        if ( roundingMode == awayMode ) {
+            roundIncrement = 0x7F;
+        } else {
+            roundIncrement = 0;
+        }
     }
     roundBits = sig & 0x7F;
     if ( 0xFD <= (unsigned int) exp ) {
@@ -532,6 +586,7 @@ float32_t
  * @locals
  * @table
  * @row{roundingMode, int, The rounding direction}
+ * @row{awayMode, int, The rounding direction away from zero for the sign}
  * @row{roundNearEven, bool, Whether the direction is to nearest}
  * @row{roundIncrement, uint_fast16_t, What is added to the significand to round
  *   it}
@@ -554,7 +609,10 @@ float32_t
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_09,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_10,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_11,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_12}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_12,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02}: If the magnitude is not a
  *   double and is not below the least normal double, and if, rounded in the
  *   current rounding direction, it is not above the largest finite double,
@@ -567,7 +625,10 @@ float32_t
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_09,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_10,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_11,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_12}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_12,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03}: If the magnitude is below
  *   the least normal double and is not a double, @p{__sf_roundPackToF64()}
  *   shall return the number with the sign @p sign, rounded to a multiple of the
@@ -582,7 +643,10 @@ float32_t
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_09,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_10,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_11,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_12}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_12,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_04}: If the magnitude, rounded
  *   to 53 bits in the current rounding direction, is above the largest finite
  *   double, and the direction is @p{FE_TONEAREST} or the one toward the
@@ -593,7 +657,10 @@ float32_t
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_06,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_07}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_07,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_15}
  * - @hlrid{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_05}: If the magnitude, rounded
  *   to 53 bits in the current rounding direction, is above the largest finite
  *   double, and the direction is @p{FE_TOWARDZERO} or the one away from the
@@ -604,7 +671,10 @@ float32_t
  *   @traces_to{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03,
  *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_06,
- *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_08}
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_08,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_14,
+ *     LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_15}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01}: @p{__sf_roundPackToF64()}
@@ -624,9 +694,8 @@ float32_t
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_04}
  * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03}: If @p roundNearEven is
- *   false, @p{__sf_roundPackToF64()} shall set @p roundIncrement to 0x3FF if
- *   @p roundingMode is the direction away from zero (@p{FE_DOWNWARD} if @p sign
- *   is true, @p{FE_UPWARD} if it is false), and to 0 if it is not.
+ *   false and @p roundingMode is the direction away from zero,
+ *   @p{__sf_roundPackToF64()} shall set @p roundIncrement to 0x3FF.
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03,
@@ -685,6 +754,30 @@ float32_t
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02,
  *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03}
+ * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13}: If @p roundNearEven is
+ *   false and @p roundingMode is not the direction away from zero,
+ *   @p{__sf_roundPackToF64()} shall set @p roundIncrement to 0.
+ *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_04,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_05}
+ * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_14}: If @p sign is true,
+ *   @p{__sf_roundPackToF64()} shall take @p{FE_DOWNWARD} as the direction away
+ *   from zero.
+ *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_04,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_05}
+ * - @llrid{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_15}: If @p sign is false,
+ *   @p{__sf_roundPackToF64()} shall take @p{FE_UPWARD} as the direction away
+ *   from zero.
+ *   @traced_from{HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_04,
+ *     HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_05}
  *
  * @design
  * 1. Call @p fegetround(), and store the result in @p roundingMode.
@@ -694,9 +787,17 @@ float32_t
  * 3. Set @p roundIncrement to @p{0x200}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02}
  * 4. If @p roundNearEven is false:
- *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03}
- *    1. Set @p roundIncrement to @p{0x3FF} if @p roundingMode is equal to
- *       @p{(sign ? FE_DOWNWARD : FE_UPWARD)}, and to @p 0 if it is not.
+ *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03},
+ *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13}
+ *    1. If @p sign is true: @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_14}
+ *       1. Set @p awayMode to @p{FE_DOWNWARD}.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_15}
+ *       1. Set @p awayMode to @p{FE_UPWARD}.
+ *    3. If @p roundingMode is equal to @p awayMode:
+ *       @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03}
+ *       1. Set @p roundIncrement to @p{0x3FF}.
+ *    4. Otherwise: @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_13}
+ *       1. Set @p roundIncrement to @p 0.
  * 5. Set @p roundBits to @p{sig & 0x3FF}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_09},
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_10}
@@ -765,6 +866,7 @@ float64_t
  __sf_roundPackToF64( bool sign, int_fast16_t exp, uint_fast64_t sig )
 {
     int roundingMode;
+    int awayMode;
     bool roundNearEven;
     uint_fast16_t roundIncrement, roundBits;
     uint_fast64_t uiZ;
@@ -774,11 +876,16 @@ float64_t
     roundNearEven = (roundingMode == FE_TONEAREST);
     roundIncrement = 0x200;
     if ( ! roundNearEven ) {
-        roundIncrement =
-            (roundingMode
-                 == (sign ? FE_DOWNWARD : FE_UPWARD))
-                ? 0x3FF
-                : 0;
+        if ( sign ) {
+            awayMode = FE_DOWNWARD;
+        } else {
+            awayMode = FE_UPWARD;
+        }
+        if ( roundingMode == awayMode ) {
+            roundIncrement = 0x3FF;
+        } else {
+            roundIncrement = 0;
+        }
     }
     roundBits = sig & 0x3FF;
     if ( 0x7FD <= (uint16_t) exp ) {

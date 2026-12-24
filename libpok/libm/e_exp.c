@@ -35,7 +35,8 @@
  * requirements of __ieee754_exp().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -361,7 +362,11 @@ P5 = 4.13813679705723846039e-08; /* 0x3E663769, 0x72BEA4D0 */
  *          1. Return @p{x + x}.
  *       3. Otherwise: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02},
  *          @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03}
- *          1. Return @p x if @p xsb is equal to @p 0, otherwise @p{0.0}.
+ *          1. If @p xsb is equal to @p 0:
+ *             @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_02}
+ *             1. Return @p x.
+ *          2. Otherwise: @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_03}
+ *             1. Return @p{0.0}.
  *    2. If @p x is greater than @p{o_threshold}:
  *       @llrref{LLRQ_LIBM_E_EXP___IEEE754_EXP_04}
  *       1. Return @p{huge * huge}.
@@ -437,7 +442,11 @@ __ieee754_exp(double x)	/* default IEEE double exp */
 		if(((hx & 0xfffff) | lx) != 0) {
 		    return x + x; 		/* NaN */
 		} else {
-		    return (xsb == 0) ? x : 0.0;	/* exp(+-inf)={inf,0} */
+		    if (xsb == 0) {	/* exp(+-inf)={inf,0} */
+			return x;
+		    } else {
+			return 0.0;
+		    }
 		}
 	    }
 	    if(x > o_threshold) {

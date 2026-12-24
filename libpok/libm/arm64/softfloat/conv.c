@@ -49,7 +49,8 @@
  * the configuration are resolved (SOFTFLOAT_FAST_INT64, little endian); the
  * file and the functions have Doxygen headers, with their requirements. One
  * space on each side of the binary operators, also in the code that the
- * comments quote; the bodies of if, else and loops are in braces.
+ * comments quote; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -929,7 +930,8 @@ float64_t __trunctfdf2( float128_t a )
  *   @traced_from{SRQ_LIBM_BIN128_003}
  *   @traces_to{LLRQ_LIBM_CONV___FIXTFSI_01, LLRQ_LIBM_CONV___FIXTFSI_02,
  *     LLRQ_LIBM_CONV___FIXTFSI_04, LLRQ_LIBM_CONV___FIXTFSI_09,
- *     LLRQ_LIBM_CONV___FIXTFSI_10}
+ *     LLRQ_LIBM_CONV___FIXTFSI_10, LLRQ_LIBM_CONV___FIXTFSI_11,
+ *     LLRQ_LIBM_CONV___FIXTFSI_12}
  * - @hlrid{HLRQ_LIBM_CONV___FIXTFSI_02}: If @p a is finite and not an integer,
  *   and @p a rounded toward zero is from @p{INT32_MIN} to @p{INT32_MAX},
  *   @p{__fixtfsi()} shall return @p a rounded toward zero and raise
@@ -937,7 +939,8 @@ float64_t __trunctfdf2( float128_t a )
  *   @traced_from{SRQ_LIBM_BIN128_003}
  *   @traces_to{LLRQ_LIBM_CONV___FIXTFSI_01, LLRQ_LIBM_CONV___FIXTFSI_03,
  *     LLRQ_LIBM_CONV___FIXTFSI_05, LLRQ_LIBM_CONV___FIXTFSI_09,
- *     LLRQ_LIBM_CONV___FIXTFSI_10}
+ *     LLRQ_LIBM_CONV___FIXTFSI_10, LLRQ_LIBM_CONV___FIXTFSI_11,
+ *     LLRQ_LIBM_CONV___FIXTFSI_12}
  * - @hlrid{HLRQ_LIBM_CONV___FIXTFSI_03}: If @p a is not a NaN and @p a rounded
  *   toward zero is above @p{INT32_MAX}, an infinity included, @p{__fixtfsi()}
  *   shall return @p{INT32_MAX} and raise @p{FE_INVALID}.
@@ -994,13 +997,18 @@ float64_t __trunctfdf2( float128_t a )
  *   @p{i32_fromPosOverflow}.
  *   @traced_from{HLRQ_LIBM_CONV___FIXTFSI_03}
  * - @llrid{LLRQ_LIBM_CONV___FIXTFSI_09}: If @p shiftDist is from 18 to 48,
- *   @p{__fixtfsi()} shall set bit 48 of @p sig64, set @p absZ to @p sig64
- *   shifted right by @p shiftDist bits, and return @p{-absZ} if @p a is
- *   negative and @p absZ if it is positive.
+ *   @p{__fixtfsi()} shall set bit 48 of @p sig64 and set @p absZ to @p sig64
+ *   shifted right by @p shiftDist bits.
  *   @traced_from{HLRQ_LIBM_CONV___FIXTFSI_01, HLRQ_LIBM_CONV___FIXTFSI_02}
  * - @llrid{LLRQ_LIBM_CONV___FIXTFSI_10}: If and only if @p shiftDist is from 18
  *   to 48 and a bit shifted out of @p sig64 is not 0, @p{__fixtfsi()} shall
  *   call @p feraiseexcept() once with @p{FE_INEXACT}.
+ *   @traced_from{HLRQ_LIBM_CONV___FIXTFSI_01, HLRQ_LIBM_CONV___FIXTFSI_02}
+ * - @llrid{LLRQ_LIBM_CONV___FIXTFSI_11}: If @p shiftDist is from 18 to 48 and
+ *   @p a is negative, @p{__fixtfsi()} shall return @p{-absZ}.
+ *   @traced_from{HLRQ_LIBM_CONV___FIXTFSI_01, HLRQ_LIBM_CONV___FIXTFSI_02}
+ * - @llrid{LLRQ_LIBM_CONV___FIXTFSI_12}: If @p shiftDist is from 18 to 48 and
+ *   @p a is positive, @p{__fixtfsi()} shall return @p absZ.
  *   @traced_from{HLRQ_LIBM_CONV___FIXTFSI_01, HLRQ_LIBM_CONV___FIXTFSI_02}
  *
  * @design
@@ -1036,12 +1044,13 @@ float64_t __trunctfdf2( float128_t a )
  *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_06},
  *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_07},
  *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_08}
- *    3. Return @p{i32_fromNaN} if @p exp is equal to @p{0x7FFF} and @p sig64 is
- *       not equal to @p 0; otherwise @p{i32_fromNegOverflow} if @p sign is true
- *       and @p{i32_fromPosOverflow} if it is false.
- *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_06},
- *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_07},
- *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_08}
+ *    3. If @p exp is equal to @p{0x7FFF} and @p sig64 is not equal to @p 0:
+ *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_06}
+ *       1. Return @p{i32_fromNaN}.
+ *    4. Otherwise, if @p sign is true: @llrref{LLRQ_LIBM_CONV___FIXTFSI_07}
+ *       1. Return @p{i32_fromNegOverflow}.
+ *    5. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXTFSI_08}
+ *       1. Return @p{i32_fromPosOverflow}.
  * 10. Set the bits @p{UINT64_C( 0x0001000000000000 )} in @p sig64.
  *     @llrref{LLRQ_LIBM_CONV___FIXTFSI_09}
  * 11. Set @p absZ to @p{sig64 >> shiftDist}.
@@ -1049,8 +1058,10 @@ float64_t __trunctfdf2( float128_t a )
  * 12. If @p{(uint_fast64_t) (uint_fast32_t) absZ << shiftDist} is not equal to
  *     @p{sig64}: @llrref{LLRQ_LIBM_CONV___FIXTFSI_10}
  *     1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
- * 13. Return @p{-absZ} if @p sign is true, and @p absZ if it is false.
- *     @llrref{LLRQ_LIBM_CONV___FIXTFSI_09}
+ * 13. If @p sign is true: @llrref{LLRQ_LIBM_CONV___FIXTFSI_11}
+ *     1. Return @p{-absZ}.
+ * 14. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXTFSI_12}
+ *     1. Return @p absZ.
  *
  * @calls
  * - feraiseexcept()
@@ -1089,16 +1100,24 @@ int32_t __fixtfsi( float128_t a )
             return -0x7FFFFFFF - 1;
         }
         (void) feraiseexcept( FE_INVALID );
-        return
-            (exp == 0x7FFF) && sig64 ? i32_fromNaN
-                : sign ? i32_fromNegOverflow : i32_fromPosOverflow;
+        if ( (exp == 0x7FFF) && sig64 ) {
+            return i32_fromNaN;
+        } else if ( sign ) {
+            return i32_fromNegOverflow;
+        } else {
+            return i32_fromPosOverflow;
+        }
     }
     sig64 |= UINT64_C( 0x0001000000000000 );
     absZ = sig64 >> shiftDist;
     if ( (uint_fast64_t) (uint_fast32_t) absZ << shiftDist != sig64 ) {
         (void) feraiseexcept( FE_INEXACT );
     }
-    return sign ? -absZ : absZ;
+    if ( sign ) {
+        return -absZ;
+    } else {
+        return absZ;
+    }
 
 }
 
@@ -1148,7 +1167,8 @@ int32_t __fixtfsi( float128_t a )
  *   @traces_to{LLRQ_LIBM_CONV___FIXTFDI_01, LLRQ_LIBM_CONV___FIXTFDI_02,
  *     LLRQ_LIBM_CONV___FIXTFDI_07, LLRQ_LIBM_CONV___FIXTFDI_08,
  *     LLRQ_LIBM_CONV___FIXTFDI_09, LLRQ_LIBM_CONV___FIXTFDI_11,
- *     LLRQ_LIBM_CONV___FIXTFDI_12}
+ *     LLRQ_LIBM_CONV___FIXTFDI_12, LLRQ_LIBM_CONV___FIXTFDI_13,
+ *     LLRQ_LIBM_CONV___FIXTFDI_14}
  * - @hlrid{HLRQ_LIBM_CONV___FIXTFDI_02}: If @p a is finite and not an integer,
  *   and @p a rounded toward zero is from @p{INT64_MIN} to @p{INT64_MAX},
  *   @p{__fixtfdi()} shall return @p a rounded toward zero and raise
@@ -1157,7 +1177,8 @@ int32_t __fixtfsi( float128_t a )
  *   @traces_to{LLRQ_LIBM_CONV___FIXTFDI_01, LLRQ_LIBM_CONV___FIXTFDI_03,
  *     LLRQ_LIBM_CONV___FIXTFDI_07, LLRQ_LIBM_CONV___FIXTFDI_08,
  *     LLRQ_LIBM_CONV___FIXTFDI_10, LLRQ_LIBM_CONV___FIXTFDI_11,
- *     LLRQ_LIBM_CONV___FIXTFDI_12}
+ *     LLRQ_LIBM_CONV___FIXTFDI_12, LLRQ_LIBM_CONV___FIXTFDI_13,
+ *     LLRQ_LIBM_CONV___FIXTFDI_14}
  * - @hlrid{HLRQ_LIBM_CONV___FIXTFDI_03}: If @p a is not a NaN and @p a rounded
  *   toward zero is above @p{INT64_MAX}, an infinity included, @p{__fixtfdi()}
  *   shall return @p{INT64_MAX} and raise @p{FE_INVALID}.
@@ -1207,8 +1228,7 @@ int32_t __fixtfsi( float128_t a )
  * - @llrid{LLRQ_LIBM_CONV___FIXTFDI_07}: If @p shiftDist is from -14 to -1,
  *   @p{__fixtfdi()} shall set bit 48 of @p sig64 and shift the 128 bits of
  *   @p sig64 and @p sig0 left by @p{-shiftDist} bits, whose upper half is
- *   @p absZ, and return @p{-absZ} if @p a is negative and @p absZ if it is
- *   positive.
+ *   @p absZ.
  *   @traced_from{HLRQ_LIBM_CONV___FIXTFDI_01, HLRQ_LIBM_CONV___FIXTFDI_02}
  * - @llrid{LLRQ_LIBM_CONV___FIXTFDI_08}: If and only if @p shiftDist is from
  *   -14 to -1 and the lower half of the shifted bits is not 0, @p{__fixtfdi()}
@@ -1224,13 +1244,18 @@ int32_t __fixtfsi( float128_t a )
  *   return 0.
  *   @traced_from{HLRQ_LIBM_CONV___FIXTFDI_02}
  * - @llrid{LLRQ_LIBM_CONV___FIXTFDI_11}: If @p shiftDist is from 0 to 48,
- *   @p{__fixtfdi()} shall set bit 48 of @p sig64, set @p absZ to @p sig64
- *   shifted right by @p shiftDist bits, and return @p{-absZ} if @p a is
- *   negative and @p absZ if it is positive.
+ *   @p{__fixtfdi()} shall set bit 48 of @p sig64 and set @p absZ to @p sig64
+ *   shifted right by @p shiftDist bits.
  *   @traced_from{HLRQ_LIBM_CONV___FIXTFDI_01, HLRQ_LIBM_CONV___FIXTFDI_02}
  * - @llrid{LLRQ_LIBM_CONV___FIXTFDI_12}: If and only if @p shiftDist is from 0
  *   to 48 and @p sig0 or a bit shifted out of @p sig64 is not 0,
  *   @p{__fixtfdi()} shall call @p feraiseexcept() once with @p{FE_INEXACT}.
+ *   @traced_from{HLRQ_LIBM_CONV___FIXTFDI_01, HLRQ_LIBM_CONV___FIXTFDI_02}
+ * - @llrid{LLRQ_LIBM_CONV___FIXTFDI_13}: If @p shiftDist is from -14 to 48 and
+ *   @p a is negative, @p{__fixtfdi()} shall return @p{-absZ}.
+ *   @traced_from{HLRQ_LIBM_CONV___FIXTFDI_01, HLRQ_LIBM_CONV___FIXTFDI_02}
+ * - @llrid{LLRQ_LIBM_CONV___FIXTFDI_14}: If @p shiftDist is from -14 to 48 and
+ *   @p a is positive, @p{__fixtfdi()} shall return @p absZ.
  *   @traced_from{HLRQ_LIBM_CONV___FIXTFDI_01, HLRQ_LIBM_CONV___FIXTFDI_02}
  *
  * @design
@@ -1269,13 +1294,13 @@ int32_t __fixtfsi( float128_t a )
  *          @llrref{LLRQ_LIBM_CONV___FIXTFDI_04},
  *          @llrref{LLRQ_LIBM_CONV___FIXTFDI_05},
  *          @llrref{LLRQ_LIBM_CONV___FIXTFDI_06}
- *       3. Return @p{i64_fromNaN} if @p exp is equal to @p{0x7FFF} and
- *          @p{sig64 | sig0} is not equal to @p 0; otherwise
- *          @p{i64_fromNegOverflow} if @p sign is true and
- *          @p{i64_fromPosOverflow} if it is false.
- *          @llrref{LLRQ_LIBM_CONV___FIXTFDI_04},
- *          @llrref{LLRQ_LIBM_CONV___FIXTFDI_05},
- *          @llrref{LLRQ_LIBM_CONV___FIXTFDI_06}
+ *       3. If @p exp is equal to @p{0x7FFF} and @p{sig64 | sig0} is not equal
+ *          to @p 0: @llrref{LLRQ_LIBM_CONV___FIXTFDI_04}
+ *          1. Return @p{i64_fromNaN}.
+ *       4. Otherwise, if @p sign is true: @llrref{LLRQ_LIBM_CONV___FIXTFDI_05}
+ *          1. Return @p{i64_fromNegOverflow}.
+ *       5. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXTFDI_06}
+ *          1. Return @p{i64_fromPosOverflow}.
  *    2. Set the bits @p{UINT64_C( 0x0001000000000000 )} in @p sig64.
  *       @llrref{LLRQ_LIBM_CONV___FIXTFDI_07}
  *    3. Set @p negShiftDist to @p{-shiftDist}.
@@ -1304,9 +1329,10 @@ int32_t __fixtfsi( float128_t a )
  *        shiftDist} is not equal to @p{sig64}:
  *        @llrref{LLRQ_LIBM_CONV___FIXTFDI_12}
  *        1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
- * 11. Return @p{-absZ} if @p sign is true, and @p absZ if it is false.
- *     @llrref{LLRQ_LIBM_CONV___FIXTFDI_07},
- *     @llrref{LLRQ_LIBM_CONV___FIXTFDI_11}
+ * 11. If @p sign is true: @llrref{LLRQ_LIBM_CONV___FIXTFDI_13}
+ *     1. Return @p{-absZ}.
+ * 12. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXTFDI_14}
+ *     1. Return @p absZ.
  *
  * @calls
  * - feraiseexcept()
@@ -1342,9 +1368,13 @@ int64_t __fixtfdi( float128_t a )
                 return -INT64_C( 0x7FFFFFFFFFFFFFFF ) - 1;
             }
             (void) feraiseexcept( FE_INVALID );
-            return
-                (exp == 0x7FFF) && (sig64 | sig0) ? i64_fromNaN
-                    : sign ? i64_fromNegOverflow : i64_fromPosOverflow;
+            if ( (exp == 0x7FFF) && (sig64 | sig0) ) {
+                return i64_fromNaN;
+            } else if ( sign ) {
+                return i64_fromNegOverflow;
+            } else {
+                return i64_fromPosOverflow;
+            }
         }
         sig64 |= UINT64_C( 0x0001000000000000 );
         negShiftDist = -shiftDist;
@@ -1365,7 +1395,11 @@ int64_t __fixtfdi( float128_t a )
             (void) feraiseexcept( FE_INEXACT );
         }
     }
-    return sign ? -absZ : absZ;
+    if ( sign ) {
+        return -absZ;
+    } else {
+        return absZ;
+    }
 
 }
 
@@ -1499,9 +1533,13 @@ int64_t __fixtfdi( float128_t a )
  *    @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_05},
  *    @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_06}
  *    1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
- *    2. Return @p{ui32_fromNaN} if @p exp is equal to @p{0x7FFF} and @p sig64
- *       is not equal to @p 0; otherwise @p{ui32_fromNegOverflow} if @p sign is
- *       true and @p{ui32_fromPosOverflow} if it is false.
+ *    2. If @p exp is equal to @p{0x7FFF} and @p sig64 is not equal to @p 0:
+ *       @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_04}
+ *       1. Return @p{ui32_fromNaN}.
+ *    3. Otherwise, if @p sign is true: @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_05}
+ *       1. Return @p{ui32_fromNegOverflow}.
+ *    4. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_06}
+ *       1. Return @p{ui32_fromPosOverflow}.
  * 10. Set the bits @p{UINT64_C( 0x0001000000000000 )} in @p sig64.
  *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_07}
  * 11. Set @p z to @p{sig64 >> shiftDist}.
@@ -1539,9 +1577,13 @@ uint32_t __fixunstfsi( float128_t a )
     sign = signF128UI64( uiA64 );
     if ( sign || (shiftDist < 17) ) {
         (void) feraiseexcept( FE_INVALID );
-        return
-            (exp == 0x7FFF) && sig64 ? ui32_fromNaN
-                : sign ? ui32_fromNegOverflow : ui32_fromPosOverflow;
+        if ( (exp == 0x7FFF) && sig64 ) {
+            return ui32_fromNaN;
+        } else if ( sign ) {
+            return ui32_fromNegOverflow;
+        } else {
+            return ui32_fromPosOverflow;
+        }
     }
     sig64 |= UINT64_C( 0x0001000000000000 );
     z = sig64 >> shiftDist;
@@ -1739,12 +1781,13 @@ uint32_t __fixunstfsi( float128_t a )
  *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_02},
  *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_03},
  *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_04}
- * 14. Return @p{ui64_fromNaN} if @p exp is equal to @p{0x7FFF} and
- *     @p{sig64 | sig0} is not equal to @p 0; otherwise @p{ui64_fromNegOverflow}
- *     if @p sign is true and @p{ui64_fromPosOverflow} if it is false.
- *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_02},
- *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_03},
- *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_04}
+ * 14. If @p exp is equal to @p{0x7FFF} and @p{sig64 | sig0} is not equal to
+ *     @p 0: @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_02}
+ *     1. Return @p{ui64_fromNaN}.
+ * 15. Otherwise, if @p sign is true: @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_03}
+ *     1. Return @p{ui64_fromNegOverflow}.
+ * 16. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_04}
+ *     1. Return @p{ui64_fromPosOverflow}.
  *
  * @calls
  * - feraiseexcept()
@@ -1797,9 +1840,13 @@ uint64_t __fixunstfdi( float128_t a )
     return z;
  invalid:
     (void) feraiseexcept( FE_INVALID );
-    return
-        (exp == 0x7FFF) && (sig64 | sig0) ? ui64_fromNaN
-            : sign ? ui64_fromNegOverflow : ui64_fromPosOverflow;
+    if ( (exp == 0x7FFF) && (sig64 | sig0) ) {
+        return ui64_fromNaN;
+    } else if ( sign ) {
+        return ui64_fromNegOverflow;
+    } else {
+        return ui64_fromPosOverflow;
+    }
 
 }
 
@@ -1858,13 +1905,14 @@ uint64_t __fixunstfdi( float128_t a )
  * 2. If @p a is not equal to @p 0: @llrref{LLRQ_LIBM_CONV___FLOATSITF_02},
  *    @llrref{LLRQ_LIBM_CONV___FLOATSITF_03}
  *    1. Set @p sign to @p{(a < 0)}. @llrref{LLRQ_LIBM_CONV___FLOATSITF_02}
- *    2. Set @p absA to @p{-(uint_fast32_t) a} if @p sign is true, and to
- *       @p{(uint_fast32_t) a} if it is false.
- *       @llrref{LLRQ_LIBM_CONV___FLOATSITF_02}
- *    3. Call @p{__sf_countLeadingZeros32()} with the argument @p absA, and set
+ *    2. If @p sign is true: @llrref{LLRQ_LIBM_CONV___FLOATSITF_02}
+ *       1. Set @p absA to @p{-(uint_fast32_t) a}.
+ *    3. Otherwise: @llrref{LLRQ_LIBM_CONV___FLOATSITF_02}
+ *       1. Set @p absA to @p{(uint_fast32_t) a}.
+ *    4. Call @p{__sf_countLeadingZeros32()} with the argument @p absA, and set
  *       @p shiftDist to its result plus @p 17.
  *       @llrref{LLRQ_LIBM_CONV___FLOATSITF_02}
- *    4. Set @p uiZ64 to @p{packToF128UI64( sign, 0x402E - shiftDist,
+ *    5. Set @p uiZ64 to @p{packToF128UI64( sign, 0x402E - shiftDist,
  *       (uint_fast64_t) absA << shiftDist )}.
  *       @llrref{LLRQ_LIBM_CONV___FLOATSITF_03}
  * 3. Set @p uZ.ui.v64 to @p uiZ64. @llrref{LLRQ_LIBM_CONV___FLOATSITF_01},
@@ -1888,7 +1936,11 @@ float128_t __floatsitf( int32_t a )
     uiZ64 = 0;
     if ( a ) {
         sign = (a < 0);
-        absA = sign ? -(uint_fast32_t) a : (uint_fast32_t) a;
+        if ( sign ) {
+            absA = -(uint_fast32_t) a;
+        } else {
+            absA = (uint_fast32_t) a;
+        }
         shiftDist = __sf_countLeadingZeros32( absA ) + 17;
         uiZ64 =
             packToF128UI64(
@@ -1970,23 +2022,24 @@ float128_t __floatsitf( int32_t a )
  *    @llrref{LLRQ_LIBM_CONV___FLOATDITF_04},
  *    @llrref{LLRQ_LIBM_CONV___FLOATDITF_05}
  *    1. Set @p sign to @p{(a < 0)}. @llrref{LLRQ_LIBM_CONV___FLOATDITF_02}
- *    2. Set @p absA to @p{-(uint_fast64_t) a} if @p sign is true, and to
- *       @p{(uint_fast64_t) a} if it is false.
- *       @llrref{LLRQ_LIBM_CONV___FLOATDITF_02}
- *    3. Call @p{__sf_countLeadingZeros64()} with the argument @p absA, and set
+ *    2. If @p sign is true: @llrref{LLRQ_LIBM_CONV___FLOATDITF_02}
+ *       1. Set @p absA to @p{-(uint_fast64_t) a}.
+ *    3. Otherwise: @llrref{LLRQ_LIBM_CONV___FLOATDITF_02}
+ *       1. Set @p absA to @p{(uint_fast64_t) a}.
+ *    4. Call @p{__sf_countLeadingZeros64()} with the argument @p absA, and set
  *       @p shiftDist to its result plus @p 49.
  *       @llrref{LLRQ_LIBM_CONV___FLOATDITF_02}
- *    4. If @p shiftDist is greater than or equal to @p 64:
+ *    5. If @p shiftDist is greater than or equal to @p 64:
  *       @llrref{LLRQ_LIBM_CONV___FLOATDITF_03}
  *       1. Set @p zSig.v64 to @p{absA << (shiftDist - 64)}.
  *       2. Set @p zSig.v0 to @p 0.
- *    5. Otherwise: @llrref{LLRQ_LIBM_CONV___FLOATDITF_04}
+ *    6. Otherwise: @llrref{LLRQ_LIBM_CONV___FLOATDITF_04}
  *       1. Call @p{__sf_shortShiftLeft128()} with the arguments @p 0, @p absA
  *          and @p shiftDist, and store the result in @p zSig.
- *    6. Set @p uiZ64 to
+ *    7. Set @p uiZ64 to
  *       @p{packToF128UI64( sign, 0x406E - shiftDist, zSig.v64 )}.
  *       @llrref{LLRQ_LIBM_CONV___FLOATDITF_05}
- *    7. Set @p uiZ0 to @p zSig.v0. @llrref{LLRQ_LIBM_CONV___FLOATDITF_05}
+ *    8. Set @p uiZ0 to @p zSig.v0. @llrref{LLRQ_LIBM_CONV___FLOATDITF_05}
  * 3. Set @p uZ.ui.v64 to @p uiZ64. @llrref{LLRQ_LIBM_CONV___FLOATDITF_01},
  *    @llrref{LLRQ_LIBM_CONV___FLOATDITF_05}
  * 4. Set @p uZ.ui.v0 to @p uiZ0. @llrref{LLRQ_LIBM_CONV___FLOATDITF_01},
@@ -2012,7 +2065,11 @@ float128_t __floatditf( int64_t a )
         uiZ0 = 0;
     } else {
         sign = (a < 0);
-        absA = sign ? -(uint_fast64_t) a : (uint_fast64_t) a;
+        if ( sign ) {
+            absA = -(uint_fast64_t) a;
+        } else {
+            absA = (uint_fast64_t) a;
+        }
         shiftDist = __sf_countLeadingZeros64( absA ) + 49;
         if ( 64 <= shiftDist ) {
             zSig.v64 = absA << (shiftDist - 64);

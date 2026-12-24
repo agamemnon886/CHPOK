@@ -20,7 +20,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /*
@@ -112,18 +113,20 @@ static const double Zero[] = {0.0, -0.0,};
  *     LLRQ_LIBM_REMQUO_REMQUO_26, LLRQ_LIBM_REMQUO_REMQUO_27,
  *     LLRQ_LIBM_REMQUO_REMQUO_28, LLRQ_LIBM_REMQUO_REMQUO_29,
  *     LLRQ_LIBM_REMQUO_REMQUO_30, LLRQ_LIBM_REMQUO_REMQUO_31,
- *     LLRQ_LIBM_REMQUO_REMQUO_32}
+ *     LLRQ_LIBM_REMQUO_REMQUO_32, LLRQ_LIBM_REMQUO_REMQUO_33,
+ *     LLRQ_LIBM_REMQUO_REMQUO_34, LLRQ_LIBM_REMQUO_REMQUO_35}
  * - @hlrid{HLRQ_LIBM_REMQUO_REMQUO_02}: If @p x is +0 or -0 and @p y is neither
  *   zero nor a NaN, @p remquo() shall return @p x and store 0 at @p quo.
  *   @traced_from{SRQ_LIBM_REM_003}
  *   @traces_to{LLRQ_LIBM_REMQUO_REMQUO_02, LLRQ_LIBM_REMQUO_REMQUO_29,
  *     LLRQ_LIBM_REMQUO_REMQUO_30, LLRQ_LIBM_REMQUO_REMQUO_31,
- *     LLRQ_LIBM_REMQUO_REMQUO_32}
+ *     LLRQ_LIBM_REMQUO_REMQUO_32, LLRQ_LIBM_REMQUO_REMQUO_35}
  * - @hlrid{HLRQ_LIBM_REMQUO_REMQUO_03}: If @p x is finite and @p y is an
  *   infinity, @p remquo() shall return @p x and store 0 at @p quo.
  *   @traced_from{SRQ_LIBM_REM_003}
  *   @traces_to{LLRQ_LIBM_REMQUO_REMQUO_02, LLRQ_LIBM_REMQUO_REMQUO_29,
- *     LLRQ_LIBM_REMQUO_REMQUO_31, LLRQ_LIBM_REMQUO_REMQUO_32}
+ *     LLRQ_LIBM_REMQUO_REMQUO_31, LLRQ_LIBM_REMQUO_REMQUO_32,
+ *     LLRQ_LIBM_REMQUO_REMQUO_35}
  * - @hlrid{HLRQ_LIBM_REMQUO_REMQUO_04}: If @p x is an infinity or @p y is +0 or
  *   -0, and neither is a NaN, @p remquo() shall return a NaN, raise
  *   @p{FE_INVALID} and leave the integer at @p quo as it was.
@@ -150,9 +153,9 @@ static const double Zero[] = {0.0, -0.0,};
  *     HLRQ_LIBM_REMQUO_REMQUO_03}
  * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_03}: If @p y is neither zero nor a NaN and
  *   @p x is finite and @p hx is equal to @p hy and @p lx to @p ly (the
- *   magnitudes are equal), @p remquo() shall store at @p quo -1 if @p sxy, the
- *   sign bit of the bits of @p x exclusive-or those of @p y, is not 0 and 1 if
- *   it is, and return @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
+ *   magnitudes are equal), and @p sxy, the sign bit of the bits of @p x
+ *   exclusive-or those of @p y, is not 0, @p remquo() shall store at @p quo -1,
+ *   and return @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
  *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01}
  * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_04}: If the magnitude of @p x is greater
  *   than that of @p y, @p x being finite and @p y neither zero nor a NaN and
@@ -247,10 +250,10 @@ static const double Zero[] = {0.0, -0.0,};
  *   @p lx to @p lz and add 1 to @p q.
  *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01}
  * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_23}: If the loop of LLR 16 ends and @p hx
- *   and @p lx are then 0, @p remquo() shall keep only the bits @p{0x7fffffff}
- *   of @p q, store at @p quo @p{-q} converted to @p{int} if @p sxy, the sign
- *   bit of the bits of @p x exclusive-or those of @p y, is not 0 and @p q if it
- *   is, and return @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
+ *   and @p lx are then 0, and @p sxy, the sign bit of the bits of @p x
+ *   exclusive-or those of @p y, is not 0, @p remquo() shall keep only the bits
+ *   @p{0x7fffffff} of @p q, store at @p quo @p{-q} converted to @p{int}, and
+ *   return @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
  *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01}
  * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_24}: If the loop of LLR 16 ends and @p hx or
  *   @p lx is then not 0, @p remquo() shall, while @p hx is less than
@@ -292,12 +295,30 @@ static const double Zero[] = {0.0, -0.0,};
  *   and subtract @p y from @p x.
  *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01, HLRQ_LIBM_REMQUO_REMQUO_02,
  *     HLRQ_LIBM_REMQUO_REMQUO_03}
- * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_32}: After the label @p fixup, @p remquo()
- *   shall toggle the bits @p sx, the sign bit of @p x as it was passed, in the
- *   high word of @p x, keep only the bits @p{0x7fffffff} of @p q, store at
- *   @p quo @p{-q} converted to @p{int} if @p sxy, the sign bit of the bits of
- *   @p x exclusive-or those of @p y, is not 0 and @p q if it is, and return
- *   @p x.
+ * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_32}: After the label @p fixup, if @p sxy,
+ *   the sign bit of the bits of @p x exclusive-or those of @p y, is not 0,
+ *   @p remquo() shall toggle the bits @p sx, the sign bit of @p x as it was
+ *   passed, in the high word of @p x, keep only the bits @p{0x7fffffff} of
+ *   @p q, store at @p quo @p{-q} converted to @p{int}, and return @p x.
+ *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01, HLRQ_LIBM_REMQUO_REMQUO_02,
+ *     HLRQ_LIBM_REMQUO_REMQUO_03}
+ * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_33}: If @p y is neither zero nor a NaN and
+ *   @p x is finite and @p hx is equal to @p hy and @p lx to @p ly (the
+ *   magnitudes are equal), and @p sxy, the sign bit of the bits of @p x
+ *   exclusive-or those of @p y, is 0, @p remquo() shall store at @p quo 1, and
+ *   return @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
+ *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01}
+ * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_34}: If the loop of LLR 16 ends and @p hx
+ *   and @p lx are then 0, and @p sxy, the sign bit of the bits of @p x
+ *   exclusive-or those of @p y, is 0, @p remquo() shall keep only the bits
+ *   @p{0x7fffffff} of @p q, store at @p quo @p q, and return
+ *   @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
+ *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01}
+ * - @llrid{LLRQ_LIBM_REMQUO_REMQUO_35}: After the label @p fixup, if @p sxy,
+ *   the sign bit of the bits of @p x exclusive-or those of @p y, is 0,
+ *   @p remquo() shall toggle the bits @p sx, the sign bit of @p x as it was
+ *   passed, in the high word of @p x, keep only the bits @p{0x7fffffff} of
+ *   @p q, store at @p quo @p q, and return @p x.
  *   @traced_from{HLRQ_LIBM_REMQUO_REMQUO_01, HLRQ_LIBM_REMQUO_REMQUO_02,
  *     HLRQ_LIBM_REMQUO_REMQUO_03}
  *
@@ -318,7 +339,9 @@ static const double Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_25}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_26},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_27}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_28},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_29}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_30},
- *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_33}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_34},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 2. Use the macro @p EXTRACT_WORDS() with the arguments @p hy, @p ly and @p y.
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_01}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_02},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_03}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_04},
@@ -335,7 +358,9 @@ static const double Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_25}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_26},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_27}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_28},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_29}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_30},
- *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_33}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_34},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 3. Set @p sxy to @p{(hx ^ hy) & 0x80000000}.
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_01}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_02},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_03}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_04},
@@ -352,7 +377,9 @@ static const double Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_25}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_26},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_27}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_28},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_29}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_30},
- *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_33}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_34},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 4. Set @p sx to @p{hx & 0x80000000}. @llrref{LLRQ_LIBM_REMQUO_REMQUO_01},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_02}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_03},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_04}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_05},
@@ -369,7 +396,8 @@ static const double Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_26}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_27},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_28}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_29},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_30}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_31},
- *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_33},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_34}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 5. Toggle the bits @p sx in @p hx. @llrref{LLRQ_LIBM_REMQUO_REMQUO_01},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_02}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_03},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_04}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_05},
@@ -386,7 +414,8 @@ static const double Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_26}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_27},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_28}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_29},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_30}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_31},
- *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_33},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_34}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 6. Keep only the bits @p{0x7fffffff} of @p hy.
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_01}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_02},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_03}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_04},
@@ -403,20 +432,27 @@ static const double Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_25}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_26},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_27}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_28},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_29}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_30},
- *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_31}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_32},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_33}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_34},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 7. If @p{(hy | ly)} is equal to @p 0 or @p hx is greater than or equal to
  *    @p{0x7ff00000} or @p{(hy | ((ly | -ly) >> 31))} is greater than
  *    @p{0x7ff00000}: @llrref{LLRQ_LIBM_REMQUO_REMQUO_01}
  *    1. Return @p{(x * y) / (x * y)}.
  * 8. If @p hx is less than or equal to @p{hy}:
- *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_02}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_03}
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_02}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_03},
+ *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_33}
  *    1. If @p hx is less than @p hy or @p lx is less than @p{ly}:
  *       @llrref{LLRQ_LIBM_REMQUO_REMQUO_02}
  *       1. Set @p q to @p 0.
  *       2. Go to the label @p{fixup}.
- *    2. If @p lx is equal to @p{ly}: @llrref{LLRQ_LIBM_REMQUO_REMQUO_03}
- *       1. Set @p{*quo} to @p{(sxy ? -1 : 1)}.
- *       2. Return @p{Zero[(uint32_t)sx >> 31]}.
+ *    2. If @p lx is equal to @p{ly}: @llrref{LLRQ_LIBM_REMQUO_REMQUO_03},
+ *       @llrref{LLRQ_LIBM_REMQUO_REMQUO_33}
+ *       1. If @p sxy is not equal to @p 0: @llrref{LLRQ_LIBM_REMQUO_REMQUO_03}
+ *          1. Set @p{*quo} to @p -1.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_REMQUO_REMQUO_33}
+ *          1. Set @p{*quo} to @p 1.
+ *       3. Return @p{Zero[(uint32_t)sx >> 31]}.
  * 9. If @p hx is less than @p{0x00100000}: @llrref{LLRQ_LIBM_REMQUO_REMQUO_04},
  *    @llrref{LLRQ_LIBM_REMQUO_REMQUO_05}
  *    1. If @p hx is equal to @p 0: @llrref{LLRQ_LIBM_REMQUO_REMQUO_04}
@@ -495,10 +531,14 @@ static const double Zero[] = {0.0, -0.0,};
  *     1. Set @p hx to @p hz.
  *     2. Set @p lx to @p lz.
  *     3. Increment @p q.
- * 24. If @p{(hx | lx)} is equal to @p 0: @llrref{LLRQ_LIBM_REMQUO_REMQUO_23}
+ * 24. If @p{(hx | lx)} is equal to @p 0: @llrref{LLRQ_LIBM_REMQUO_REMQUO_23},
+ *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_34}
  *     1. Keep only the bits @p{0x7fffffff} of @p q.
- *     2. Set @p{*quo} to @p{(sxy ? -q : q)}.
- *     3. Return @p{Zero[(uint32_t)sx >> 31]}.
+ *     2. If @p sxy is not equal to @p 0: @llrref{LLRQ_LIBM_REMQUO_REMQUO_23}
+ *        1. Set @p{*quo} to @p{-q}.
+ *     3. Otherwise: @llrref{LLRQ_LIBM_REMQUO_REMQUO_34}
+ *        1. Set @p{*quo} to @p q.
+ *     4. Return @p{Zero[(uint32_t)sx >> 31]}.
  * 25. While @p hx is less than @p{0x00100000}:
  *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_24}
  *     1. Set @p hx to @p{hx + hx + (lx >> 31)}.
@@ -537,13 +577,17 @@ static const double Zero[] = {0.0, -0.0,};
  *     1. Increment @p q.
  *     2. Subtract @p y from @p x.
  * 33. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 34. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p{hx ^ sx}.
- *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  * 35. Keep only the bits @p{0x7fffffff} of @p q.
- *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
- * 36. Set @p{*quo} to @p{(sxy ? -q : q)}. @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
- * 37. Return @p x. @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}, @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
+ * 36. If @p sxy is not equal to @p 0: @llrref{LLRQ_LIBM_REMQUO_REMQUO_32}
+ *     1. Set @p{*quo} to @p{-q}.
+ * 37. Otherwise: @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
+ *     1. Set @p{*quo} to @p q.
+ * 38. Return @p x. @llrref{LLRQ_LIBM_REMQUO_REMQUO_32},
+ *     @llrref{LLRQ_LIBM_REMQUO_REMQUO_35}
  *
  * @calls
  * - fabs()
@@ -572,7 +616,11 @@ remquo(double x, double y, int *quo)
 		goto fixup;	/* |x|<|y| return x or x-y */
 	    }
 	    if(lx == ly) {
-		*quo = (sxy ? -1 : 1);
+		if (sxy != 0) {
+		    *quo = -1;
+		} else {
+		    *quo = 1;
+		}
 		return Zero[(uint32_t)sx >> 31];	/* |x|=|y| return x*0*/
 	    }
 	}
@@ -656,7 +704,11 @@ remquo(double x, double y, int *quo)
     /* convert back to floating value and restore the sign */
 	if((hx | lx) == 0) {			/* return sign(x)*0 */
 	    q &= 0x7fffffff;
-	    *quo = (sxy ? -q : q);
+	    if (sxy != 0) {
+		*quo = -q;
+	    } else {
+		*quo = q;
+	    }
 	    return Zero[(uint32_t)sx >> 31];
 	}
 	while(hx < 0x00100000) {		/* normalize x */
@@ -691,6 +743,10 @@ fixup:
 	GET_HIGH_WORD(hx,x);
 	SET_HIGH_WORD(x,hx ^ sx);
 	q &= 0x7fffffff;
-	*quo = (sxy ? -q : q);
+	if (sxy != 0) {
+	    *quo = -q;
+	} else {
+	    *quo = q;
+	}
 	return x;
 }

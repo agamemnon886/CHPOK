@@ -33,7 +33,8 @@
  * there). High and low level requirements of expm1().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -226,7 +227,8 @@ Q5 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *     LLRQ_LIBM_EXPM1_EXPM1_11, LLRQ_LIBM_EXPM1_EXPM1_12,
  *     LLRQ_LIBM_EXPM1_EXPM1_13, LLRQ_LIBM_EXPM1_EXPM1_14,
  *     LLRQ_LIBM_EXPM1_EXPM1_15, LLRQ_LIBM_EXPM1_EXPM1_16,
- *     LLRQ_LIBM_EXPM1_EXPM1_17, LLRQ_LIBM_EXPM1_EXPM1_18}
+ *     LLRQ_LIBM_EXPM1_EXPM1_17, LLRQ_LIBM_EXPM1_EXPM1_18,
+ *     LLRQ_LIBM_EXPM1_EXPM1_19, LLRQ_LIBM_EXPM1_EXPM1_20}
  * - @hlrid{HLRQ_LIBM_EXPM1_EXPM1_02}: If @p x is +0 or -0, @p expm1() shall
  *   return @p x.
  *   @traced_from{SRQ_LIBM_EXP_003}
@@ -289,9 +291,9 @@ Q5 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *   its sign bit, is at least @p{0x3FF0A2B2}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A}, @p expm1() shall set @p k to @p{invln2 * x} plus
- *   0.5 if @p xsb is 0 and -0.5 if not, converted to an integer, @p hi to
- *   @p{x - t * ln2_hi}, @p lo to @p{t * ln2_lo}, @p x to @p{hi - lo} and @p c
- *   to @p{(hi - x) - lo}, with @p t @p k converted to a double.
+ *   the rounding term, converted to an integer, @p hi to @p{x - t * ln2_hi},
+ *   @p lo to @p{t * ln2_lo}, @p x to @p{hi - lo} and @p c to @p{(hi - x) - lo},
+ *   with @p t @p k converted to a double.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_09}: If @p hx, the high word of @p x without
  *   its sign bit, is less than @p{0x3c900000}, @p expm1() shall return @p{x -
@@ -359,6 +361,12 @@ Q5 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *   @p expm1() shall set the high word of @p t to @p{((0x3ff - k) << 20)}, with
  *   @p t 1 before, set @p y to @p{x - (e + t)} plus @p one, add
  *   @p{(int32_t)((uint32_t)k << 20)} to the high word of @p y and return @p y.
+ *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
+ * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_19}: If @p xsb is 0, @p expm1() shall take 0.5
+ *   as the rounding term of @p k.
+ *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
+ * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_20}: If @p xsb is not 0, @p expm1() shall take
+ *   -0.5 as the rounding term of @p k.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  *
  * @design
@@ -441,7 +449,10 @@ Q5 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *             1. Return @p{x + x}.
  *          3. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_02},
  *             @llrref{LLRQ_LIBM_EXPM1_EXPM1_03}
- *             1. Return @p x if @p xsb is equal to @p 0, otherwise @p{-1.0}.
+ *             1. If @p xsb is equal to @p 0: @llrref{LLRQ_LIBM_EXPM1_EXPM1_02}
+ *                1. Return @p x.
+ *             2. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_03}
+ *                1. Return @p{-1.0}.
  *       2. If @p x is greater than @p{o_threshold}:
  *          @llrref{LLRQ_LIBM_EXPM1_EXPM1_04}
  *          1. Return @p{huge * huge}.
@@ -462,10 +473,15 @@ Q5 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *          2. Set @p lo to @p{-ln2_lo}.
  *          3. Set @p k to @p -1.
  *    2. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_08}
- *       1. Set @p k to @p{invln2 * x + ((xsb == 0) ? 0.5 : -0.5)}.
- *       2. Set @p t to @p k.
- *       3. Set @p hi to @p{x - t * ln2_hi}.
- *       4. Set @p lo to @p{t * ln2_lo}.
+ *       1. If @p xsb is equal to @p 0: @llrref{LLRQ_LIBM_EXPM1_EXPM1_08},
+ *          @llrref{LLRQ_LIBM_EXPM1_EXPM1_19}
+ *          1. Set @p k to @p{invln2 * x + 0.5}.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_08},
+ *          @llrref{LLRQ_LIBM_EXPM1_EXPM1_20}
+ *          1. Set @p k to @p{invln2 * x - 0.5}.
+ *       3. Set @p t to @p k.
+ *       4. Set @p hi to @p{x - t * ln2_hi}.
+ *       5. Set @p lo to @p{t * ln2_lo}.
  *    3. Set @p x to @p{hi - lo}.
  *    4. Set @p c to @p{(hi - x) - lo}.
  * 9. Otherwise, if @p hx is less than @p{0x3c900000}:
@@ -557,7 +573,11 @@ expm1(double x)
 		    if(((hx & 0xfffff) | low) != 0) {
 			return x + x; 	 /* NaN */
 		    } else {
-			return (xsb == 0) ? x : -1.0;/* exp(+-inf)={inf,-1} */
+			if (xsb == 0) {	/* exp(+-inf)={inf,-1} */
+			    return x;
+			} else {
+			    return -1.0;
+			}
 		    }
 	        }
 	        if(x > o_threshold) {
@@ -579,7 +599,11 @@ expm1(double x)
 		else
 		    {hi = x + ln2_hi; lo = -ln2_lo;  k = -1;}
 	    } else {
-		k = invln2 * x + ((xsb == 0) ? 0.5 : -0.5);
+		if (xsb == 0) {
+		    k = invln2 * x + 0.5;
+		} else {
+		    k = invln2 * x - 0.5;
+		}
 		t = k;
 		hi = x - t * ln2_hi;	/* t*ln2_hi is exact here */
 		lo = t * ln2_lo;

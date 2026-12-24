@@ -45,7 +45,8 @@
  * configuration are resolved (SOFTFLOAT_FAST_INT64, little endian); the file
  * and the functions have Doxygen headers, with their requirements. One space on
  * each side of the binary operators, also in the code that the comments quote;
- * the bodies of if, else and loops are in braces.
+ * the bodies of if, else and loops are in braces; if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -1161,10 +1162,13 @@ float128_t
  *    2. If @p{(uint32_t) exp} is less than @p{0x7FFD}:
  *       @llrref{LLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_04},
  *       @llrref{LLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_05}
- *       1. Set @p uZ.ui.v64 to
- *          @p{packToF128UI64( sign, sig64 | sig0 ? exp : 0, sig64 )}.
- *       2. Set @p uZ.ui.v0 to @p sig0.
- *       3. Return @p uZ.f.
+ *       1. If @p{sig64 | sig0} is not equal to @p 0:
+ *          @llrref{LLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_04}
+ *          1. Set @p uZ.ui.v64 to @p{packToF128UI64( sign, exp, sig64 )}.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_05}
+ *          1. Set @p uZ.ui.v64 to @p{packToF128UI64( sign, 0, sig64 )}.
+ *       3. Set @p uZ.ui.v0 to @p sig0.
+ *       4. Return @p uZ.f.
  *    3. Set @p sigExtra to @p 0.
  *       @llrref{LLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_06}
  * 5. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_07}
@@ -1209,7 +1213,11 @@ float128_t
             sig0 = sig128.v0;
         }
         if ( (uint32_t) exp < 0x7FFD ) {
-            uZ.ui.v64 = packToF128UI64( sign, sig64 | sig0 ? exp : 0, sig64 );
+            if ( sig64 | sig0 ) {
+                uZ.ui.v64 = packToF128UI64( sign, exp, sig64 );
+            } else {
+                uZ.ui.v64 = packToF128UI64( sign, 0, sig64 );
+            }
             uZ.ui.v0 = sig0;
             return uZ.f;
         }
@@ -1258,6 +1266,7 @@ float128_t
  * @locals
  * @table
  * @row{roundingMode, int, The rounding direction}
+ * @row{awayMode, int, The rounding direction away from zero for the sign}
  * @row{roundNearEven, bool, Whether the direction is to nearest}
  * @row{doIncrement, bool, Whether the significand is rounded up in magnitude}
  * @row{sig128Extra, sf_uint128_extra_t, The significand of a subnormal result}
@@ -1279,7 +1288,9 @@ float128_t
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_09,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_12,
- *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_14,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_15}
  * - @hlrid{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02}: If the magnitude is not a
  *   long double and is not below the least normal long double, and if, rounded
  *   in the current rounding direction, it is not above the largest finite long
@@ -1292,7 +1303,9 @@ float128_t
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_09,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_10,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_12,
- *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_14,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_15}
  * - @hlrid{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03}: If the magnitude is below
  *   the least normal long double and is not a long double,
  *   @p{__sf_roundPackToF128()} shall return the number with the sign @p sign,
@@ -1308,7 +1321,9 @@ float128_t
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_10,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_11,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_12,
- *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_14,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_15}
  * - @hlrid{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04}: If the magnitude, rounded
  *   to 113 bits in the current rounding direction, is above the largest finite
  *   long double, and the direction is @p{FE_TONEAREST} or the one toward the
@@ -1319,7 +1334,9 @@ float128_t
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_06,
- *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07}
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_14,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_15}
  * - @hlrid{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05}: If the magnitude, rounded
  *   to 113 bits in the current rounding direction, is above the largest finite
  *   long double, and the direction is @p{FE_TOWARDZERO} or the one away from
@@ -1330,7 +1347,9 @@ float128_t
  *   @traces_to{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03,
  *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_06,
- *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08}
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_14,
+ *     LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_15}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01}:
@@ -1351,9 +1370,8 @@ float128_t
  *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04}
  * - @llrid{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03}: If @p roundNearEven is
  *   false, @p{__sf_roundPackToF128()} shall set @p doIncrement to true if
- *   @p roundingMode is the direction away from zero (@p{FE_DOWNWARD} if @p sign
- *   is true, @p{FE_UPWARD} if it is false) and @p sigExtra is not 0, and to
- *   false if @p roundingMode is not that direction or @p sigExtra is 0.
+ *   @p roundingMode is the direction away from zero and @p sigExtra is not 0,
+ *   and to false if @p roundingMode is not that direction or @p sigExtra is 0.
  *   @traced_from{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01,
  *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02,
  *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03,
@@ -1382,15 +1400,13 @@ float128_t
  *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05}
  * - @llrid{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07}: If the number overflows
  *   (LLR 06), and @p roundNearEven is true or @p roundingMode is the direction
- *   away from zero (@p{FE_DOWNWARD} if @p sign is true, @p{FE_UPWARD} if it is
- *   false), @p{__sf_roundPackToF128()} shall return the infinity with the sign
- *   @p sign.
+ *   away from zero, @p{__sf_roundPackToF128()} shall return the infinity with
+ *   the sign @p sign.
  *   @traced_from{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04}
  * - @llrid{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08}: If the number overflows
  *   (LLR 06), @p roundNearEven is false and @p roundingMode is not the
- *   direction away from zero (@p{FE_DOWNWARD} if @p sign is true, @p{FE_UPWARD}
- *   if it is false), @p{__sf_roundPackToF128()} shall return the largest finite
- *   long double with the sign @p sign.
+ *   direction away from zero, @p{__sf_roundPackToF128()} shall return the
+ *   largest finite long double with the sign @p sign.
  *   @traced_from{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05}
  * - @llrid{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_09}: If and only if the number
  *   does not overflow (LLR 06) and @p sigExtra (shifted, if @p exp was less
@@ -1423,19 +1439,38 @@ float128_t
  *   @traced_from{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01,
  *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02,
  *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03}
+ * - @llrid{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_14}: If @p sign is true,
+ *   @p{__sf_roundPackToF128()} shall take @p{FE_DOWNWARD} as the direction away
+ *   from zero.
+ *   @traced_from{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05}
+ * - @llrid{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_15}: If @p sign is false,
+ *   @p{__sf_roundPackToF128()} shall take @p{FE_UPWARD} as the direction away
+ *   from zero.
+ *   @traced_from{HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04,
+ *     HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05}
  *
  * @design
  * 1. Call @p fegetround(), and store the result in @p roundingMode.
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01}
- * 2. Set @p roundNearEven to @p{(roundingMode == FE_TONEAREST)}.
+ * 2. If @p sign is true: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_14}
+ *    1. Set @p awayMode to @p{FE_DOWNWARD}.
+ * 3. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_15}
+ *    1. Set @p awayMode to @p{FE_UPWARD}.
+ * 4. Set @p roundNearEven to @p{(roundingMode == FE_TONEAREST)}.
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01}
- * 3. Set @p doIncrement to @p{(UINT64_C( 0x8000000000000000 ) <= sigExtra)}.
+ * 5. Set @p doIncrement to @p{(UINT64_C( 0x8000000000000000 ) <= sigExtra)}.
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02}
- * 4. If @p roundNearEven is false:
+ * 6. If @p roundNearEven is false:
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03}
- *    1. Set @p doIncrement to @p{(roundingMode == (sign ? FE_DOWNWARD :
- *       FE_UPWARD)) && sigExtra}.
- * 5. If @p{(uint32_t) exp} is greater than or equal to @p{0x7FFD}:
+ *    1. Set @p doIncrement to @p{(roundingMode == awayMode) && sigExtra}.
+ * 7. If @p{(uint32_t) exp} is greater than or equal to @p{0x7FFD}:
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04},
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05},
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_06},
@@ -1463,8 +1498,7 @@ float128_t
  *          @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04}
  *       8. If @p roundNearEven is false:
  *          @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04}
- *          1. Set @p doIncrement to @p{(roundingMode == (sign ? FE_DOWNWARD :
- *             FE_UPWARD)) && sigExtra}.
+ *          1. Set @p doIncrement to @p{(roundingMode == awayMode) && sigExtra}.
  *    2. Otherwise, if @p exp is greater than @p{0x7FFD}, or @p exp is equal to
  *       @p{0x7FFD} and the result of @p{__sf_eq128()}, called with the
  *       arguments @p sig64, @p sig0, @p{UINT64_C( 0x0001FFFFFFFFFFFF )} and
@@ -1476,8 +1510,7 @@ float128_t
  *          @p{FE_OVERFLOW | FE_INEXACT}.
  *          @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_06}
  *       2. If @p roundNearEven is true or @p roundingMode is equal to
- *          @p{(sign ? FE_DOWNWARD : FE_UPWARD)}:
- *          @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07}
+ *          @p awayMode: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07}
  *          1. Set @p uiZ64 to @p{packToF128UI64( sign, 0x7FFF, 0 )}.
  *          2. Set @p uiZ0 to @p 0.
  *       3. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08}
@@ -1487,37 +1520,37 @@ float128_t
  *       4. Go to the label @p{uiZ}.
  *          @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07},
  *          @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08}
- * 6. If @p sigExtra is not equal to @p 0:
+ * 8. If @p sigExtra is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_09}
  *    1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
- * 7. If @p doIncrement is true:
+ * 9. If @p doIncrement is true:
  *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_10}
  *    1. Call @p{__sf_add128()} with the arguments @p sig64, @p sig0, @p 0 and
  *       @p 1, and store the result in @p sig128.
  *    2. Set @p sig64 to @p sig128.v64.
  *    3. Set @p sig0 to @p{sig128.v0 & ~(uint64_t) (! (sigExtra & UINT64_C(
  *       0x7FFFFFFFFFFFFFFF )) & roundNearEven)}.
- * 8. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_11},
- *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_12}
- *    1. If @p{sig64 | sig0} is equal to @p 0:
- *       @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_11},
- *       @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_12}
- *       1. Set @p exp to @p 0.
- * 9. Set @p uiZ64 to @p{packToF128UI64( sign, exp, sig64 )}.
- *    @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
- * 10. Set @p uiZ0 to @p sig0. @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
- * 11. Label @p{uiZ}: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07},
+ * 10. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_11},
+ *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_12}
+ *     1. If @p{sig64 | sig0} is equal to @p 0:
+ *        @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_11},
+ *        @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_12}
+ *        1. Set @p exp to @p 0.
+ * 11. Set @p uiZ64 to @p{packToF128UI64( sign, exp, sig64 )}.
+ *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
+ * 12. Set @p uiZ0 to @p sig0. @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
+ * 13. Label @p{uiZ}: @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
- * 12. Set @p uZ.ui.v64 to @p uiZ64.
+ * 14. Set @p uZ.ui.v64 to @p uiZ64.
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
- * 13. Set @p uZ.ui.v0 to @p uiZ0.
+ * 15. Set @p uZ.ui.v0 to @p uiZ0.
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
- * 14. Return @p uZ.f. @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07},
+ * 16. Return @p uZ.f. @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_07},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_08},
  *     @llrref{LLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_13}
  *
@@ -1538,6 +1571,7 @@ float128_t
  )
 {
     int roundingMode;
+    int awayMode;
     bool roundNearEven, doIncrement;
     sf_uint128_extra_t sig128Extra;
     uint_fast64_t uiZ64, uiZ0;
@@ -1545,13 +1579,15 @@ float128_t
     sf_ui128_f128_t uZ;
 
     roundingMode = fegetround();
+    if ( sign ) {
+        awayMode = FE_DOWNWARD;
+    } else {
+        awayMode = FE_UPWARD;
+    }
     roundNearEven = (roundingMode == FE_TONEAREST);
     doIncrement = (UINT64_C( 0x8000000000000000 ) <= sigExtra);
     if ( ! roundNearEven ) {
-        doIncrement =
-            (roundingMode
-                 == (sign ? FE_DOWNWARD : FE_UPWARD))
-                && sigExtra;
+        doIncrement = (roundingMode == awayMode) && sigExtra;
     }
     if ( 0x7FFD <= (uint32_t) exp ) {
         if ( exp < 0 ) {
@@ -1566,10 +1602,7 @@ float128_t
             }
             doIncrement = (UINT64_C( 0x8000000000000000 ) <= sigExtra);
             if ( ! roundNearEven ) {
-                doIncrement =
-                    (roundingMode
-                         == (sign ? FE_DOWNWARD : FE_UPWARD))
-                        && sigExtra;
+                doIncrement = (roundingMode == awayMode) && sigExtra;
             }
         } else if (
                (0x7FFD < exp)
@@ -1584,11 +1617,7 @@ float128_t
         ) {
             (void) feraiseexcept(
                 FE_OVERFLOW | FE_INEXACT );
-            if (
-                   roundNearEven
-                || (roundingMode
-                        == (sign ? FE_DOWNWARD : FE_UPWARD))
-            ) {
+            if ( roundNearEven || (roundingMode == awayMode) ) {
                 uiZ64 = packToF128UI64( sign, 0x7FFF, 0 );
                 uiZ0 = 0;
             } else {

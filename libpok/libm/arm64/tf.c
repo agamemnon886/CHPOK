@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /*
@@ -106,16 +109,23 @@
  *     HLRQ_LIBM_TF___EQTF2_04}
  *
  * @design
- * 1. Return 0 if @p{__sf_f128_eq()}, called with the arguments @p a and @p b,
- *    returns true, otherwise 1. @llrref{LLRQ_LIBM_TF___EQTF2_01},
- *    @llrref{LLRQ_LIBM_TF___EQTF2_02}, @llrref{LLRQ_LIBM_TF___EQTF2_03}
+ * 1. If @p{__sf_f128_eq(a, b)} is true: @llrref{LLRQ_LIBM_TF___EQTF2_01},
+ *    @llrref{LLRQ_LIBM_TF___EQTF2_02}
+ *    1. Return @p 0.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_TF___EQTF2_01},
+ *    @llrref{LLRQ_LIBM_TF___EQTF2_03}
+ *    1. Return @p 1.
  *
  * @calls
  * - `__sf_f128_eq()`
  */
 int32_t __eqtf2(float128_t a, float128_t b)
 {
-    return __sf_f128_eq(a, b) ? 0 : 1;
+    if (__sf_f128_eq(a, b)) {
+        return 0;
+    } else {
+        return 1;
+    }
 }
 
 /**
@@ -176,16 +186,23 @@ int32_t __eqtf2(float128_t a, float128_t b)
  *     HLRQ_LIBM_TF___NETF2_04}
  *
  * @design
- * 1. Return 0 if @p{__sf_f128_eq()}, called with the arguments @p a and @p b,
- *    returns true, otherwise 1. @llrref{LLRQ_LIBM_TF___NETF2_01},
- *    @llrref{LLRQ_LIBM_TF___NETF2_02}, @llrref{LLRQ_LIBM_TF___NETF2_03}
+ * 1. If @p{__sf_f128_eq(a, b)} is true: @llrref{LLRQ_LIBM_TF___NETF2_01},
+ *    @llrref{LLRQ_LIBM_TF___NETF2_02}
+ *    1. Return @p 0.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_TF___NETF2_01},
+ *    @llrref{LLRQ_LIBM_TF___NETF2_03}
+ *    1. Return @p 1.
  *
  * @calls
  * - `__sf_f128_eq()`
  */
 int32_t __netf2(float128_t a, float128_t b)
 {
-    return __sf_f128_eq(a, b) ? 0 : 1;
+    if (__sf_f128_eq(a, b)) {
+        return 0;
+    } else {
+        return 1;
+    }
 }
 
 /**
@@ -240,16 +257,23 @@ int32_t __netf2(float128_t a, float128_t b)
  *   @traced_from{HLRQ_LIBM_TF___LTTF2_02, HLRQ_LIBM_TF___LTTF2_03}
  *
  * @design
- * 1. Return -1 if @p{__sf_f128_lt()}, called with the arguments @p a and @p b,
- *    returns true, otherwise 0. @llrref{LLRQ_LIBM_TF___LTTF2_01},
- *    @llrref{LLRQ_LIBM_TF___LTTF2_02}, @llrref{LLRQ_LIBM_TF___LTTF2_03}
+ * 1. If @p{__sf_f128_lt(a, b)} is true: @llrref{LLRQ_LIBM_TF___LTTF2_01},
+ *    @llrref{LLRQ_LIBM_TF___LTTF2_02}
+ *    1. Return @p -1.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_TF___LTTF2_01},
+ *    @llrref{LLRQ_LIBM_TF___LTTF2_03}
+ *    1. Return @p 0.
  *
  * @calls
  * - `__sf_f128_lt()`
  */
 int32_t __lttf2(float128_t a, float128_t b)
 {
-    return __sf_f128_lt(a, b) ? -1 : 0;
+    if (__sf_f128_lt(a, b)) {
+        return -1;
+    } else {
+        return 0;
+    }
 }
 
 /**
@@ -305,16 +329,23 @@ int32_t __lttf2(float128_t a, float128_t b)
  *   @traced_from{HLRQ_LIBM_TF___LETF2_02, HLRQ_LIBM_TF___LETF2_03}
  *
  * @design
- * 1. Return 0 if @p{__sf_f128_le()}, called with the arguments @p a and @p b,
- *    returns true, otherwise 1. @llrref{LLRQ_LIBM_TF___LETF2_01},
- *    @llrref{LLRQ_LIBM_TF___LETF2_02}, @llrref{LLRQ_LIBM_TF___LETF2_03}
+ * 1. If @p{__sf_f128_le(a, b)} is true: @llrref{LLRQ_LIBM_TF___LETF2_01},
+ *    @llrref{LLRQ_LIBM_TF___LETF2_02}
+ *    1. Return @p 0.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_TF___LETF2_01},
+ *    @llrref{LLRQ_LIBM_TF___LETF2_03}
+ *    1. Return @p 1.
  *
  * @calls
  * - `__sf_f128_le()`
  */
 int32_t __letf2(float128_t a, float128_t b)
 {
-    return __sf_f128_le(a, b) ? 0 : 1;
+    if (__sf_f128_le(a, b)) {
+        return 0;
+    } else {
+        return 1;
+    }
 }
 
 /**
@@ -369,16 +400,23 @@ int32_t __letf2(float128_t a, float128_t b)
  *   @traced_from{HLRQ_LIBM_TF___GTTF2_02, HLRQ_LIBM_TF___GTTF2_03}
  *
  * @design
- * 1. Return 1 if @p{__sf_f128_lt()}, called with the arguments @p b and @p a,
- *    returns true, otherwise 0. @llrref{LLRQ_LIBM_TF___GTTF2_01},
- *    @llrref{LLRQ_LIBM_TF___GTTF2_02}, @llrref{LLRQ_LIBM_TF___GTTF2_03}
+ * 1. If @p{__sf_f128_lt(b, a)} is true: @llrref{LLRQ_LIBM_TF___GTTF2_01},
+ *    @llrref{LLRQ_LIBM_TF___GTTF2_02}
+ *    1. Return @p 1.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_TF___GTTF2_01},
+ *    @llrref{LLRQ_LIBM_TF___GTTF2_03}
+ *    1. Return @p 0.
  *
  * @calls
  * - `__sf_f128_lt()`
  */
 int32_t __gttf2(float128_t a, float128_t b)
 {
-    return __sf_f128_lt(b, a) ? 1 : 0;
+    if (__sf_f128_lt(b, a)) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 
 /**
@@ -434,16 +472,23 @@ int32_t __gttf2(float128_t a, float128_t b)
  *   @traced_from{HLRQ_LIBM_TF___GETF2_02, HLRQ_LIBM_TF___GETF2_03}
  *
  * @design
- * 1. Return 0 if @p{__sf_f128_le()}, called with the arguments @p b and @p a,
- *    returns true, otherwise -1. @llrref{LLRQ_LIBM_TF___GETF2_01},
- *    @llrref{LLRQ_LIBM_TF___GETF2_02}, @llrref{LLRQ_LIBM_TF___GETF2_03}
+ * 1. If @p{__sf_f128_le(b, a)} is true: @llrref{LLRQ_LIBM_TF___GETF2_01},
+ *    @llrref{LLRQ_LIBM_TF___GETF2_02}
+ *    1. Return @p 0.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_TF___GETF2_01},
+ *    @llrref{LLRQ_LIBM_TF___GETF2_03}
+ *    1. Return @p -1.
  *
  * @calls
  * - `__sf_f128_le()`
  */
 int32_t __getf2(float128_t a, float128_t b)
 {
-    return __sf_f128_le(b, a) ? 0 : -1;
+    if (__sf_f128_le(b, a)) {
+        return 0;
+    } else {
+        return -1;
+    }
 }
 
 /**
@@ -505,8 +550,11 @@ int32_t __getf2(float128_t a, float128_t b)
  *    result in @p a_ordered. @llrref{LLRQ_LIBM_TF___UNORDTF2_01}
  * 2. Call @p{__sf_f128_eq()} with the arguments @p b and @p b, and store the
  *    result in @p b_ordered. @llrref{LLRQ_LIBM_TF___UNORDTF2_01}
- * 3. Return 0 if @p a_ordered and @p b_ordered are true, otherwise 1.
- *    @llrref{LLRQ_LIBM_TF___UNORDTF2_02}, @llrref{LLRQ_LIBM_TF___UNORDTF2_03}
+ * 3. If @p a_ordered and @p b_ordered are true:
+ *    @llrref{LLRQ_LIBM_TF___UNORDTF2_02}
+ *    1. Return @p 0.
+ * 4. Otherwise: @llrref{LLRQ_LIBM_TF___UNORDTF2_03}
+ *    1. Return @p 1.
  *
  * @calls
  * - `__sf_f128_eq()`
@@ -516,5 +564,9 @@ int32_t __unordtf2(float128_t a, float128_t b)
     const bool a_ordered = __sf_f128_eq(a, a);
     const bool b_ordered = __sf_f128_eq(b, b);
 
-    return (a_ordered && b_ordered) ? 0 : 1;
+    if (a_ordered && b_ordered) {
+        return 0;
+    } else {
+        return 1;
+    }
 }

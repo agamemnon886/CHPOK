@@ -35,7 +35,8 @@
  * conditional expression whose sides are constant expressions, even with
  * -ffp-model=strict, and so raises the exceptions of both: the sides that
  * overflow and underflow are in if statements. The bodies of these statements
- * are in braces. The bodies of if, else and loops are in braces.
+ * are in braces. The bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /*
@@ -308,7 +309,8 @@ static const long double
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_08}: If @p x is +0 or -0 and @p y is
  *   -infinity, @p powl() shall return +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_12}
+ *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_12,
+ *     LLRQ_LIBM_POWL_ARM64_POWL_44}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_09}: If @p x is +0 or -0 and @p y is a
  *   positive odd integer, @p powl() shall return @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -326,7 +328,7 @@ static const long double
  *     LLRQ_LIBM_POWL_ARM64_POWL_09, LLRQ_LIBM_POWL_ARM64_POWL_12,
  *     LLRQ_LIBM_POWL_ARM64_POWL_15, LLRQ_LIBM_POWL_ARM64_POWL_16,
  *     LLRQ_LIBM_POWL_ARM64_POWL_17, LLRQ_LIBM_POWL_ARM64_POWL_18,
- *     LLRQ_LIBM_POWL_ARM64_POWL_21}
+ *     LLRQ_LIBM_POWL_ARM64_POWL_21, LLRQ_LIBM_POWL_ARM64_POWL_44}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_11}: If @p x is -1 and @p y is an
  *   infinity, @p powl() shall return 1.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -334,19 +336,23 @@ static const long double
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_12}: If the magnitude of @p x is less than
  *   1 and @p y is -infinity, @p powl() shall return +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_12}
+ *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_12,
+ *     LLRQ_LIBM_POWL_ARM64_POWL_44}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_13}: If the magnitude of @p x is greater
  *   than 1 and @p y is -infinity, @p powl() shall return +0.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_11}
+ *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_11,
+ *     LLRQ_LIBM_POWL_ARM64_POWL_43}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_14}: If the magnitude of @p x is less than
  *   1 and @p y is +infinity, @p powl() shall return +0.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_12}
+ *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_12,
+ *     LLRQ_LIBM_POWL_ARM64_POWL_44}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_15}: If the magnitude of @p x is greater
  *   than 1 and @p y is +infinity, @p powl() shall return +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_11}
+ *   @traces_to{LLRQ_LIBM_POWL_ARM64_POWL_01, LLRQ_LIBM_POWL_ARM64_POWL_11,
+ *     LLRQ_LIBM_POWL_ARM64_POWL_43}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_16}: If @p x is an infinity and @p y is a
  *   negative odd integer, @p powl() shall return 0 with the sign of @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -363,7 +369,7 @@ static const long double
  *     LLRQ_LIBM_POWL_ARM64_POWL_07, LLRQ_LIBM_POWL_ARM64_POWL_08,
  *     LLRQ_LIBM_POWL_ARM64_POWL_09, LLRQ_LIBM_POWL_ARM64_POWL_11,
  *     LLRQ_LIBM_POWL_ARM64_POWL_17, LLRQ_LIBM_POWL_ARM64_POWL_18,
- *     LLRQ_LIBM_POWL_ARM64_POWL_21}
+ *     LLRQ_LIBM_POWL_ARM64_POWL_21, LLRQ_LIBM_POWL_ARM64_POWL_43}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_18}: If @p x is an infinity and @p y is a
  *   positive odd integer, @p powl() shall return @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -381,7 +387,7 @@ static const long double
  *     LLRQ_LIBM_POWL_ARM64_POWL_09, LLRQ_LIBM_POWL_ARM64_POWL_11,
  *     LLRQ_LIBM_POWL_ARM64_POWL_15, LLRQ_LIBM_POWL_ARM64_POWL_16,
  *     LLRQ_LIBM_POWL_ARM64_POWL_17, LLRQ_LIBM_POWL_ARM64_POWL_18,
- *     LLRQ_LIBM_POWL_ARM64_POWL_21}
+ *     LLRQ_LIBM_POWL_ARM64_POWL_21, LLRQ_LIBM_POWL_ARM64_POWL_43}
  * - @hlrid{HLRQ_LIBM_POWL_ARM64_POWL_20}: If @p x and @p y are finite and the
  *   magnitude of @p x raised to the power @p y is greater than the largest
  *   finite long double, @p powl() shall return @p{HUGE_VALL} with the sign of
@@ -475,16 +481,15 @@ static const long double
  *   @p{(q.parts32.mswlo | q.parts32.lswhi | q.parts32.lswlo)} is 0 (the lower
  *   96 bits of @p y are 0), @p iy is @p{0x7fff0000} (@p y is an infinity) and
  *   @p ix is at least @p{0x3fff0000} (the magnitude of @p x greater than 1),
- *   @p powl() shall return @p y if @p hy is at least 0 and @p zero if it is
- *   not.
+ *   and @p hy is at least 0, @p powl() shall return @p y.
  *   @traced_from{HLRQ_LIBM_POWL_ARM64_POWL_13, HLRQ_LIBM_POWL_ARM64_POWL_15,
  *     HLRQ_LIBM_POWL_ARM64_POWL_17, HLRQ_LIBM_POWL_ARM64_POWL_19}
  * - @llrid{LLRQ_LIBM_POWL_ARM64_POWL_12}: If @p y is not 0, @p x is not 1, @p x
  *   is not -1 with @p y an infinity, and neither @p x nor @p y is a NaN, and
  *   @p{(q.parts32.mswlo | q.parts32.lswhi | q.parts32.lswlo)} is 0 (the lower
  *   96 bits of @p y are 0), @p iy is @p{0x7fff0000} and @p ix is less than
- *   @p{0x3fff0000} (the magnitude of @p x less than 1), @p powl() shall return
- *   @p{-y} if @p hy is less than 0 and @p zero if it is not.
+ *   @p{0x3fff0000} (the magnitude of @p x less than 1), and @p hy is less than
+ *   0, @p powl() shall return @p{-y}.
  *   @traced_from{HLRQ_LIBM_POWL_ARM64_POWL_08, HLRQ_LIBM_POWL_ARM64_POWL_10,
  *     HLRQ_LIBM_POWL_ARM64_POWL_12, HLRQ_LIBM_POWL_ARM64_POWL_14}
  * - @llrid{LLRQ_LIBM_POWL_ARM64_POWL_13}: If @p y is not 0, @p x is not 1, @p x
@@ -704,6 +709,22 @@ static const long double
  * - @llrid{LLRQ_LIBM_POWL_ARM64_POWL_42}: In the case of LLR 37, @p powl()
  *   shall then return @p{s * z}.
  *   @traced_from{HLRQ_LIBM_POWL_ARM64_POWL_01, HLRQ_LIBM_POWL_ARM64_POWL_20}
+ * - @llrid{LLRQ_LIBM_POWL_ARM64_POWL_43}: If @p y is not 0, @p x is not 1, @p x
+ *   is not -1 with @p y an infinity, and neither @p x nor @p y is a NaN, and
+ *   @p{(q.parts32.mswlo | q.parts32.lswhi | q.parts32.lswlo)} is 0 (the lower
+ *   96 bits of @p y are 0), @p iy is @p{0x7fff0000} (@p y is an infinity) and
+ *   @p ix is at least @p{0x3fff0000} (the magnitude of @p x greater than 1),
+ *   and @p hy is less than 0, @p powl() shall return @p zero.
+ *   @traced_from{HLRQ_LIBM_POWL_ARM64_POWL_13, HLRQ_LIBM_POWL_ARM64_POWL_15,
+ *     HLRQ_LIBM_POWL_ARM64_POWL_17, HLRQ_LIBM_POWL_ARM64_POWL_19}
+ * - @llrid{LLRQ_LIBM_POWL_ARM64_POWL_44}: If @p y is not 0, @p x is not 1, @p x
+ *   is not -1 with @p y an infinity, and neither @p x nor @p y is a NaN, and
+ *   @p{(q.parts32.mswlo | q.parts32.lswhi | q.parts32.lswlo)} is 0 (the lower
+ *   96 bits of @p y are 0), @p iy is @p{0x7fff0000} and @p ix is less than
+ *   @p{0x3fff0000} (the magnitude of @p x less than 1), and @p hy is at least
+ *   0, @p powl() shall return @p zero.
+ *   @traced_from{HLRQ_LIBM_POWL_ARM64_POWL_08, HLRQ_LIBM_POWL_ARM64_POWL_10,
+ *     HLRQ_LIBM_POWL_ARM64_POWL_12, HLRQ_LIBM_POWL_ARM64_POWL_14}
  *
  * @design
  * 1. Set @p{p.value} to @p x. @llrref{LLRQ_LIBM_POWL_ARM64_POWL_01}
@@ -758,17 +779,29 @@ static const long double
  *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_13},
  *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_14},
  *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_15},
- *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_16}
+ *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_16},
+ *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_43},
+ *     @llrref{LLRQ_LIBM_POWL_ARM64_POWL_44}
  *     1. If @p iy is equal to @p{0x7fff0000}:
  *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_11},
- *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_12}
+ *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_12},
+ *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_43},
+ *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_44}
  *        1. If @p ix is greater than or equal to @p{0x3fff0000}:
- *           @llrref{LLRQ_LIBM_POWL_ARM64_POWL_11}
- *           1. Return @p y if @p hy is greater than or equal to @p 0, and
- *              @p zero if it is not.
- *        2. Otherwise: @llrref{LLRQ_LIBM_POWL_ARM64_POWL_12}
- *           1. Return @p{-y} if @p hy is less than @p 0, and @p zero if it is
- *              not.
+ *           @llrref{LLRQ_LIBM_POWL_ARM64_POWL_11},
+ *           @llrref{LLRQ_LIBM_POWL_ARM64_POWL_43}
+ *           1. If @p hy is greater than or equal to @p 0:
+ *              @llrref{LLRQ_LIBM_POWL_ARM64_POWL_11}
+ *              1. Return @p y.
+ *           2. Otherwise: @llrref{LLRQ_LIBM_POWL_ARM64_POWL_43}
+ *              1. Return @p zero.
+ *        2. Otherwise: @llrref{LLRQ_LIBM_POWL_ARM64_POWL_12},
+ *           @llrref{LLRQ_LIBM_POWL_ARM64_POWL_44}
+ *           1. If @p hy is less than @p 0:
+ *              @llrref{LLRQ_LIBM_POWL_ARM64_POWL_12}
+ *              1. Return @p{-y}.
+ *           2. Otherwise: @llrref{LLRQ_LIBM_POWL_ARM64_POWL_44}
+ *              1. Return @p zero.
  *     2. If @p iy is equal to @p{0x3fff0000}:
  *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_13},
  *        @llrref{LLRQ_LIBM_POWL_ARM64_POWL_14}
@@ -1082,11 +1115,19 @@ powl(long double x, long double y)
 	{
 	  if (ix >= 0x3fff0000)	/* (|x|>1)**+-inf = inf,0 */
 	    {
-	      return (hy >= 0) ? y : zero;
+	      if (hy >= 0) {
+		  return y;
+	      } else {
+		  return zero;
+	      }
 	    }
 	  else			/* (|x|<1)**-,+inf = inf,0 */
 	    {
-	      return (hy < 0) ? -y : zero;
+	      if (hy < 0) {
+		  return -y;
+	      } else {
+		  return zero;
+	      }
 	    }
 	}
       if (iy == 0x3fff0000)

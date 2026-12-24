@@ -36,7 +36,8 @@
  * requirements are written anew.
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -111,7 +112,8 @@ s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *   @traced_from{SRQ_LIBM_TRIG_006, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_SINF_SINF_01, LLRQ_LIBM_SINF_SINF_02,
  *     LLRQ_LIBM_SINF_SINF_03, LLRQ_LIBM_SINF_SINF_04, LLRQ_LIBM_SINF_SINF_05,
- *     LLRQ_LIBM_SINF_SINF_06, LLRQ_LIBM_SINF_SINF_08}
+ *     LLRQ_LIBM_SINF_SINF_06, LLRQ_LIBM_SINF_SINF_08, LLRQ_LIBM_SINF_SINF_09,
+ *     LLRQ_LIBM_SINF_SINF_10}
  * - @hlrid{HLRQ_LIBM_SINF_SINF_02}: If @p x is +0 or -0, @p sinf() shall return
  *   @p x.
  *   @traced_from{SRQ_LIBM_TRIG_006}
@@ -140,9 +142,9 @@ s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *   and once with @p{x + s1pio2} and return its result negated if it is not.
  *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
  * - @llrid{LLRQ_LIBM_SINF_SINF_04}: If @p ix is greater than @p{0x4016cbe3} and
- *   not greater than @p{0x407b53d1}, @p sinf() shall call @p{__kernel_sindf()}
- *   once with @p{s2pio2 - x} if @p hx is greater than 0, and with @p{-s2pio2 -
- *   x} if it is not, and return its result.
+ *   not greater than @p{0x407b53d1}, and @p hx is greater than 0, @p sinf()
+ *   shall call @p{__kernel_sindf()} once with @p{s2pio2 - x}, and return its
+ *   result.
  *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
  * - @llrid{LLRQ_LIBM_SINF_SINF_05}: If @p ix is greater than @p{0x407b53d1} and
  *   not greater than @p{0x40afeddf}, @p sinf() shall call @p{__kernel_cosdf()}
@@ -150,9 +152,9 @@ s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *   than 0, and once with @p{x + s3pio2} and return its result if it is not.
  *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
  * - @llrid{LLRQ_LIBM_SINF_SINF_06}: If @p ix is greater than @p{0x40afeddf} and
- *   not greater than @p{0x40e231d5}, @p sinf() shall call @p{__kernel_sindf()}
- *   once with @p{x - s4pio2} if @p hx is greater than 0, and with @p{x +
- *   s4pio2} if it is not, and return its result.
+ *   not greater than @p{0x40e231d5}, and @p hx is greater than 0, @p sinf()
+ *   shall call @p{__kernel_sindf()} once with @p{x - s4pio2}, and return its
+ *   result.
  *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
  * - @llrid{LLRQ_LIBM_SINF_SINF_07}: If @p ix is at least @p{0x7f800000} (@p x
  *   is an infinity or a NaN), @p sinf() shall return @p{x - x}.
@@ -165,18 +167,30 @@ s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *   @p{__kernel_sindf()} called once with @p{-y} if it is 2, and the negated
  *   result of @p{__kernel_cosdf()} called once with @p y if it is 3.
  *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
+ * - @llrid{LLRQ_LIBM_SINF_SINF_09}: If @p ix is greater than @p{0x4016cbe3} and
+ *   not greater than @p{0x407b53d1}, and @p hx is not greater than 0, @p sinf()
+ *   shall call @p{__kernel_sindf()} once with @p{-s2pio2 - x}, and return its
+ *   result.
+ *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
+ * - @llrid{LLRQ_LIBM_SINF_SINF_10}: If @p ix is greater than @p{0x40afeddf} and
+ *   not greater than @p{0x40e231d5}, and @p hx is not greater than 0, @p sinf()
+ *   shall call @p{__kernel_sindf()} once with @p{x + s4pio2}, and return its
+ *   result.
+ *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
  *    @llrref{LLRQ_LIBM_SINF_SINF_01}, @llrref{LLRQ_LIBM_SINF_SINF_02},
  *    @llrref{LLRQ_LIBM_SINF_SINF_03}, @llrref{LLRQ_LIBM_SINF_SINF_04},
  *    @llrref{LLRQ_LIBM_SINF_SINF_05}, @llrref{LLRQ_LIBM_SINF_SINF_06},
- *    @llrref{LLRQ_LIBM_SINF_SINF_07}, @llrref{LLRQ_LIBM_SINF_SINF_08}
+ *    @llrref{LLRQ_LIBM_SINF_SINF_07}, @llrref{LLRQ_LIBM_SINF_SINF_08},
+ *    @llrref{LLRQ_LIBM_SINF_SINF_09}, @llrref{LLRQ_LIBM_SINF_SINF_10}
  * 2. Set @p ix to @p{hx & 0x7fffffff}. @llrref{LLRQ_LIBM_SINF_SINF_01},
  *    @llrref{LLRQ_LIBM_SINF_SINF_02}, @llrref{LLRQ_LIBM_SINF_SINF_03},
  *    @llrref{LLRQ_LIBM_SINF_SINF_04}, @llrref{LLRQ_LIBM_SINF_SINF_05},
  *    @llrref{LLRQ_LIBM_SINF_SINF_06}, @llrref{LLRQ_LIBM_SINF_SINF_07},
- *    @llrref{LLRQ_LIBM_SINF_SINF_08}
+ *    @llrref{LLRQ_LIBM_SINF_SINF_08}, @llrref{LLRQ_LIBM_SINF_SINF_09},
+ *    @llrref{LLRQ_LIBM_SINF_SINF_10}
  * 3. If @p ix is less than or equal to @p{0x3f490fda}:
  *    @llrref{LLRQ_LIBM_SINF_SINF_01}, @llrref{LLRQ_LIBM_SINF_SINF_02}
  *    1. If @p ix is less than @p{0x39800000}: @llrref{LLRQ_LIBM_SINF_SINF_01}
@@ -185,7 +199,8 @@ s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *    2. Call @p{__kernel_sindf()} with the argument @p x, and return its
  *       result. @llrref{LLRQ_LIBM_SINF_SINF_02}
  * 4. If @p ix is less than or equal to @p{0x407b53d1}:
- *    @llrref{LLRQ_LIBM_SINF_SINF_03}, @llrref{LLRQ_LIBM_SINF_SINF_04}
+ *    @llrref{LLRQ_LIBM_SINF_SINF_03}, @llrref{LLRQ_LIBM_SINF_SINF_04},
+ *    @llrref{LLRQ_LIBM_SINF_SINF_09}
  *    1. If @p ix is less than or equal to @p{0x4016cbe3}:
  *       @llrref{LLRQ_LIBM_SINF_SINF_03}
  *       1. If @p hx is greater than @p 0:
@@ -193,11 +208,17 @@ s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *             return its result.
  *       2. Otherwise:
  *          1. Return @p{-__kernel_cosdf(x + s1pio2)}.
- *    2. Otherwise: @llrref{LLRQ_LIBM_SINF_SINF_04}
- *       1. Call @p{__kernel_sindf()} with the argument @p{(hx > 0 ? s2pio2 :
- *          -s2pio2) - x}, and return its result.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_SINF_SINF_04},
+ *       @llrref{LLRQ_LIBM_SINF_SINF_09}
+ *       1. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_SINF_SINF_04}
+ *          1. Call @p{__kernel_sindf()} with the argument @p{s2pio2 - x}, and
+ *             return its result.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_SINF_SINF_09}
+ *          1. Call @p{__kernel_sindf()} with the argument @p{-s2pio2 - x}, and
+ *             return its result.
  * 5. If @p ix is less than or equal to @p{0x40e231d5}:
- *    @llrref{LLRQ_LIBM_SINF_SINF_05}, @llrref{LLRQ_LIBM_SINF_SINF_06}
+ *    @llrref{LLRQ_LIBM_SINF_SINF_05}, @llrref{LLRQ_LIBM_SINF_SINF_06},
+ *    @llrref{LLRQ_LIBM_SINF_SINF_10}
  *    1. If @p ix is less than or equal to @p{0x40afeddf}:
  *       @llrref{LLRQ_LIBM_SINF_SINF_05}
  *       1. If @p hx is greater than @p 0:
@@ -205,9 +226,14 @@ s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *       2. Otherwise:
  *          1. Call @p{__kernel_cosdf()} with the argument @p{x + s3pio2}, and
  *             return its result.
- *    2. Otherwise: @llrref{LLRQ_LIBM_SINF_SINF_06}
- *       1. Call @p{__kernel_sindf()} with the argument @p{x + (hx > 0 ? -s4pio2
- *          : s4pio2)}, and return its result.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_SINF_SINF_06},
+ *       @llrref{LLRQ_LIBM_SINF_SINF_10}
+ *       1. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_SINF_SINF_06}
+ *          1. Call @p{__kernel_sindf()} with the argument @p{x - s4pio2}, and
+ *             return its result.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_SINF_SINF_10}
+ *          1. Call @p{__kernel_sindf()} with the argument @p{x + s4pio2}, and
+ *             return its result.
  * 6. Otherwise, if @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_SINF_SINF_07}
  *    1. Return @p{x - x}.
@@ -257,7 +283,11 @@ sinf(float x)
 		    return -__kernel_cosdf(x + s1pio2);
 		}
 	    } else {
-		return __kernel_sindf((hx > 0 ? s2pio2 : -s2pio2) - x);
+		if (hx > 0) {
+		    return __kernel_sindf(s2pio2 - x);
+		} else {
+		    return __kernel_sindf(-s2pio2 - x);
+		}
 	    }
 	}
 	if(ix <= 0x40e231d5) {		/* |x| ~<= 9*pi/4 */
@@ -268,7 +298,11 @@ sinf(float x)
 		    return __kernel_cosdf(x + s3pio2);
 		}
 	    } else {
-		return __kernel_sindf(x + (hx > 0 ? -s4pio2 : s4pio2));
+		if (hx > 0) {
+		    return __kernel_sindf(x - s4pio2);
+		} else {
+		    return __kernel_sindf(x + s4pio2);
+		}
 	    }
 	}
 

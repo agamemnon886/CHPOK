@@ -39,7 +39,7 @@
  * the file and the function have Doxygen headers, with their requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; if and else instead of the conditional operator.
  */
 
 /**
@@ -156,7 +156,10 @@
  *    @llrref{LLRQ_LIBM_TANL_TANL_05}
  *    1. Call @p{__kernel_tanl()} with the arguments @p{z.e}, @p 0 and @p 0, and
  *       store the result in @p hi.
- *    2. Return @p{(s ? -hi : hi)}.
+ *    2. If @p s is not equal to @p 0: @llrref{LLRQ_LIBM_TANL_TANL_05}
+ *       1. Return @p{-hi}.
+ *    3. Otherwise: @llrref{LLRQ_LIBM_TANL_TANL_04}
+ *       1. Return @p hi.
  * 7. Call @p{__ieee754_rem_pio2l()} with the arguments @p x and @p y, and store
  *    the result in @p e0. @llrref{LLRQ_LIBM_TANL_TANL_06}
  * 8. Set @p hi to @p{y[0]}. @llrref{LLRQ_LIBM_TANL_TANL_06}
@@ -201,7 +204,11 @@ tanl(long double x)
 	/* Optimize the case where x is already within range. */
 	if (z.e < M_PI_4) {
 		hi = __kernel_tanl(z.e, 0, 0);
-		return (s ? -hi : hi);
+		if (s != 0) {
+			return -hi;
+		} else {
+			return hi;
+		}
 	}
 
 	e0 = __ieee754_rem_pio2l(x, y);

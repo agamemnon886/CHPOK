@@ -32,7 +32,8 @@
  * their requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -89,7 +90,8 @@ pi_lo = -2.7818135228334233e-08;	/* 0xbe5dde97 0x3dcb3b3a */
  *   is to nearest.
  *   @traced_from{SRQ_LIBM_ERF_004, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_02,
- *     LLRQ_LIBM_K_SINPI___KERNEL_SINPI_03}
+ *     LLRQ_LIBM_K_SINPI___KERNEL_SINPI_03, LLRQ_LIBM_K_SINPI___KERNEL_SINPI_04,
+ *     LLRQ_LIBM_K_SINPI___KERNEL_SINPI_05}
  * - @hlrid{HLRQ_LIBM_K_SINPI___KERNEL_SINPI_02}: If @p x is +0 or -0,
  *   @p{__kernel_sinpi()} shall return @p x.
  *   @traced_from{SRQ_LIBM_ERF_004}
@@ -111,9 +113,16 @@ pi_lo = -2.7818135228334233e-08;	/* 0xbe5dde97 0x3dcb3b3a */
  *   @p{0x3e200000}, @p{__kernel_sinpi()} shall set @p hi to @p ax, the
  *   magnitude of @p x, converted to a float, @p lo to @p{(ax - hi) * (pi_lo +
  *   pi_hi) + hi * pi_lo} and @p hi to @p{hi * pi_hi}, then @p hi and @p lo to
- *   their sum rounded and its error, set @p s to the result of
- *   @p{__kernel_sin()} called once with @p hi, @p lo and 1, and return @p{-s}
- *   if the sign bit of @p hx is set and @p s if it is not.
+ *   their sum rounded and its error, and set @p s to the result of
+ *   @p{__kernel_sin()} called once with @p hi, @p lo and 1.
+ *   @traced_from{HLRQ_LIBM_K_SINPI___KERNEL_SINPI_01}
+ * - @llrid{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_04}: If @p ix is at least
+ *   @p{0x3e200000} and the sign bit of @p hx is set, @p{__kernel_sinpi()} shall
+ *   return @p{-s}.
+ *   @traced_from{HLRQ_LIBM_K_SINPI___KERNEL_SINPI_01}
+ * - @llrid{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_05}: If @p ix is at least
+ *   @p{0x3e200000} and the sign bit of @p hx is not set, @p{__kernel_sinpi()}
+ *   shall return @p s.
  *   @traced_from{HLRQ_LIBM_K_SINPI___KERNEL_SINPI_01}
  *
  * @design
@@ -152,8 +161,11 @@ pi_lo = -2.7818135228334233e-08;	/* 0xbe5dde97 0x3dcb3b3a */
  * 11. Set @p hi to @p s. @llrref{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_03}
  * 12. Call @p{__kernel_sin()} with the arguments @p hi, @p lo and @p 1, and
  *     store the result in @p s. @llrref{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_03}
- * 13. Return @p{((hx & 0x80000000) ? -s : s)}.
- *     @llrref{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_03}
+ * 13. If @p{(hx & 0x80000000)} is not equal to @p 0:
+ *     @llrref{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_04}
+ *     1. Return @p{-s}.
+ * 14. Otherwise: @llrref{LLRQ_LIBM_K_SINPI___KERNEL_SINPI_05}
+ *     1. Return @p s.
  *
  * @calls
  * - `__kernel_sin()`
@@ -193,5 +205,9 @@ __kernel_sinpi(double x)
 	lo = (hi - s) + lo;
 	hi = s;
 	s = __kernel_sin(hi, lo, 1);
-	return ((hx & 0x80000000) ? -s : s);
+	if ((hx & 0x80000000) != 0) {
+		return -s;
+	} else {
+		return s;
+	}
 }

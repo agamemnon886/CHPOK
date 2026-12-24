@@ -31,7 +31,8 @@
  * log1p().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -188,7 +189,8 @@ static const double zero = 0.0;
  *     LLRQ_LIBM_LOG1P_LOG1P_10, LLRQ_LIBM_LOG1P_LOG1P_11,
  *     LLRQ_LIBM_LOG1P_LOG1P_12, LLRQ_LIBM_LOG1P_LOG1P_13,
  *     LLRQ_LIBM_LOG1P_LOG1P_14, LLRQ_LIBM_LOG1P_LOG1P_15,
- *     LLRQ_LIBM_LOG1P_LOG1P_16}
+ *     LLRQ_LIBM_LOG1P_LOG1P_16, LLRQ_LIBM_LOG1P_LOG1P_17,
+ *     LLRQ_LIBM_LOG1P_LOG1P_18}
  * - @hlrid{HLRQ_LIBM_LOG1P_LOG1P_02}: If @p x is +0 or -0, @p log1p() shall
  *   return @p x.
  *   @traced_from{SRQ_LIBM_EXP_009}
@@ -245,9 +247,8 @@ static const double zero = 0.0;
  *   @p hx, the high word of @p x, is at least @p{0x3FDA827A} and less than
  *   @p{0x43400000} or @p hx is negative and greater than
  *   @p{((int32_t)0xbfd2bec3)}, @p log1p() shall set @p u to @p{1.0 + x}, @p hu
- *   to the high word of @p u, @p k to @p{(hu >> 20) - 1023} and @p c to
- *   @p{1.0 - (u - x)} if @p k is greater than 0 and @p{x - (u - 1.0)} if not,
- *   divided by @p u.
+ *   to the high word of @p u, @p k to @p{(hu >> 20) - 1023} and @p c to the
+ *   correction term divided by @p u.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_08}: If @p hx, the high word of @p x, is at
  *   least @p{0x43400000} and less than @p{0x7ff00000}, @p log1p() shall set
@@ -300,6 +301,12 @@ static const double zero = 0.0;
  *   ln2_lo + c))) - f)}, with @p hfsq @p{0.5 * f * f}, @p s @p{f / (2.0 + f)},
  *   @p z @p{s * s} and @p R @p{z * (Lp1 + z * (Lp2 + z * (Lp3 + z * (Lp4 + z *
  *   (Lp5 + z * (Lp6 + z * Lp7))))))}.
+ *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
+ * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_17}: If @p k is greater than 0, @p log1p()
+ *   shall take @p{1.0 - (u - x)} as the correction term.
+ *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
+ * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_18}: If @p k is not greater than 0, @p log1p()
+ *   shall take @p{x - (u - 1.0)} as the correction term.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  *
  * @design
@@ -379,9 +386,13 @@ static const double zero = 0.0;
  *       1. Set @p u to @p{1.0 + x}.
  *       2. Use the macro @p GET_HIGH_WORD() with the arguments @p hu and @p u.
  *       3. Set @p k to @p{(hu >> 20) - 1023}.
- *       4. Set @p c to @p{1.0 - (u - x)} if @p k is greater than @p 0,
- *          otherwise @p{x - (u - 1.0)}.
- *       5. Divide @p c by @p u.
+ *       4. If @p k is greater than @p 0: @llrref{LLRQ_LIBM_LOG1P_LOG1P_07},
+ *          @llrref{LLRQ_LIBM_LOG1P_LOG1P_17}
+ *          1. Set @p c to @p{1.0 - (u - x)}.
+ *       5. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_07},
+ *          @llrref{LLRQ_LIBM_LOG1P_LOG1P_18}
+ *          1. Set @p c to @p{x - (u - 1.0)}.
+ *       6. Divide @p c by @p u.
  *    2. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_08}
  *       1. Set @p u to @p x.
  *       2. Use the macro @p GET_HIGH_WORD() with the arguments @p hu and @p u.
@@ -475,7 +486,11 @@ log1p(double x)
 		GET_HIGH_WORD(hu,u);
 	        k = (hu >> 20) - 1023;
 	        /* correction term */
-	        c = (k > 0) ? 1.0 - (u - x) : x - (u - 1.0);
+		if (k > 0) {
+		    c = 1.0 - (u - x);
+		} else {
+		    c = x - (u - 1.0);
+		}
 		c /= u;
 	    } else {
 		u = x;

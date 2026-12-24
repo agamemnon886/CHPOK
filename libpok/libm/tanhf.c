@@ -31,7 +31,8 @@
  * tanhf().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -96,7 +97,7 @@ static const float one = 1.0, two = 2.0, tiny = 1.0e-30;
  *   @traced_from{SRQ_LIBM_HYP_006, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_TANHF_TANHF_03, LLRQ_LIBM_TANHF_TANHF_04,
  *     LLRQ_LIBM_TANHF_TANHF_05, LLRQ_LIBM_TANHF_TANHF_06,
- *     LLRQ_LIBM_TANHF_TANHF_07}
+ *     LLRQ_LIBM_TANHF_TANHF_07, LLRQ_LIBM_TANHF_TANHF_08}
  * - @hlrid{HLRQ_LIBM_TANHF_TANHF_02}: If @p x is +0 or -0, @p tanhf() shall
  *   return @p x.
  *   @traced_from{SRQ_LIBM_HYP_006}
@@ -137,8 +138,12 @@ static const float one = 1.0, two = 2.0, tiny = 1.0e-30;
  *   less than @p{0x7f800000}, @p tanhf() shall set @p z to @p{one - tiny}.
  *   @traced_from{HLRQ_LIBM_TANHF_TANHF_01}
  * - @llrid{LLRQ_LIBM_TANHF_TANHF_07}: If @p ix is at least @p{0x24000000} and
- *   less than @p{0x7f800000}, @p tanhf() shall return @p z if @p jx is not less
- *   than 0, and @p{-z} if it is.
+ *   less than @p{0x7f800000}, and @p jx is not less than 0, @p tanhf() shall
+ *   return @p z.
+ *   @traced_from{HLRQ_LIBM_TANHF_TANHF_01}
+ * - @llrid{LLRQ_LIBM_TANHF_TANHF_08}: If @p ix is at least @p{0x24000000} and
+ *   less than @p{0x7f800000}, and @p jx is less than 0, @p tanhf() shall return
+ *   @p{-z}.
  *   @traced_from{HLRQ_LIBM_TANHF_TANHF_01}
  *
  * @design
@@ -146,11 +151,12 @@ static const float one = 1.0, two = 2.0, tiny = 1.0e-30;
  *    @llrref{LLRQ_LIBM_TANHF_TANHF_01}, @llrref{LLRQ_LIBM_TANHF_TANHF_02},
  *    @llrref{LLRQ_LIBM_TANHF_TANHF_03}, @llrref{LLRQ_LIBM_TANHF_TANHF_04},
  *    @llrref{LLRQ_LIBM_TANHF_TANHF_05}, @llrref{LLRQ_LIBM_TANHF_TANHF_06},
- *    @llrref{LLRQ_LIBM_TANHF_TANHF_07}
+ *    @llrref{LLRQ_LIBM_TANHF_TANHF_07}, @llrref{LLRQ_LIBM_TANHF_TANHF_08}
  * 2. Set @p ix to @p{jx & 0x7fffffff}. @llrref{LLRQ_LIBM_TANHF_TANHF_01},
  *    @llrref{LLRQ_LIBM_TANHF_TANHF_02}, @llrref{LLRQ_LIBM_TANHF_TANHF_03},
  *    @llrref{LLRQ_LIBM_TANHF_TANHF_04}, @llrref{LLRQ_LIBM_TANHF_TANHF_05},
- *    @llrref{LLRQ_LIBM_TANHF_TANHF_06}, @llrref{LLRQ_LIBM_TANHF_TANHF_07}
+ *    @llrref{LLRQ_LIBM_TANHF_TANHF_06}, @llrref{LLRQ_LIBM_TANHF_TANHF_07},
+ *    @llrref{LLRQ_LIBM_TANHF_TANHF_08}
  * 3. If @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_TANHF_TANHF_01}, @llrref{LLRQ_LIBM_TANHF_TANHF_02}
  *    1. If @p jx is greater than or equal to @p 0:
@@ -173,8 +179,11 @@ static const float one = 1.0, two = 2.0, tiny = 1.0e-30;
  *       2. Set @p z to @p{-t / (t + two)}.
  * 5. Otherwise: @llrref{LLRQ_LIBM_TANHF_TANHF_06}
  *    1. Set @p z to @p{one - tiny}.
- * 6. Return @p z if @p jx is greater than or equal to @p 0, otherwise @p{-z}.
+ * 6. If @p jx is greater than or equal to @p 0:
  *    @llrref{LLRQ_LIBM_TANHF_TANHF_07}
+ *    1. Return @p z.
+ * 7. Otherwise: @llrref{LLRQ_LIBM_TANHF_TANHF_08}
+ *    1. Return @p{-z}.
  *
  * @calls
  * - expm1f()
@@ -214,5 +223,9 @@ tanhf(float x)
 	} else {
 	    z = one - tiny;		/* raised inexact flag */
 	}
-	return (jx >= 0) ? z : -z;
+	if (jx >= 0) {
+	    return z;
+	} else {
+	    return -z;
+	}
 }

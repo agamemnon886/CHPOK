@@ -35,7 +35,8 @@
  * of __ieee754_expf().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -297,7 +298,11 @@ P5 = 4.1381369442e-08; /* 0x3331bb4c */
  *    2. If @p hx is equal to @p{0x7f800000}:
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_02},
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_03}
- *       1. Return @p x if @p xsb is equal to @p 0, otherwise @p{0.0}.
+ *       1. If @p xsb is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_02}
+ *          1. Return @p x.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_03}
+ *          1. Return @p{0.0}.
  *    3. If @p x is greater than @p{o_threshold}:
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_04}
  *       1. Return @p{huge * huge}.
@@ -371,7 +376,11 @@ __ieee754_expf(float x)	/* default IEEE double exp */
 		return x + x;	 		/* NaN */
 	    }
             if(hx == 0x7f800000) {
-		return (xsb == 0) ? x : 0.0;		/* exp(+-inf)={inf,0} */
+		if (xsb == 0) {	/* exp(+-inf)={inf,0} */
+		    return x;
+		} else {
+		    return 0.0;
+		}
             }
 	    if(x > o_threshold) {
 		return huge * huge; /* overflow */

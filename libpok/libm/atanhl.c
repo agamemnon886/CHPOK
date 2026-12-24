@@ -26,7 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /*
@@ -194,7 +195,11 @@ atanhl(long double x)
 	GET_LDBL_EXPSIGN(hx, x);
 	ix = hx & 0x7fff;
 	if (ix >= 0x3fff) {		/* |x| >= 1, or NaN or misnormal */
-	    return fabsl(x) == 1 ? x / zero : (x - x) / (x - x);
+	    if (fabsl(x) == 1) {
+		return x / zero;
+	    } else {
+		return (x - x) / (x - x);
+	    }
 	}
 	if (ix < LDBL_INVHYP_TINY && (huge + x) > zero) {
 	    return x;			/* x is tiny */
@@ -206,5 +211,9 @@ atanhl(long double x)
 	} else {
 	    t = 0.5 * log1pl((x + x) / (one - x));
 	}
-	return (hx & 0x8000) == 0 ? t : -t;
+	if ((hx & 0x8000) == 0) {
+	    return t;
+	} else {
+	    return -t;
+	}
 }

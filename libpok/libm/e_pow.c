@@ -41,7 +41,8 @@
  * -ffp-model=strict, and so raises the exceptions of both: the sides that
  * overflow and underflow are in if statements. The bodies of these statements
  * are in braces. One space on each side of the binary operators, also in the
- * code that the comments quote; the bodies of if, else and loops are in braces.
+ * code that the comments quote; the bodies of if, else and loops are in braces;
+ * if and else instead of the conditional operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -249,7 +250,8 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     LLRQ_LIBM_E_POW___IEEE754_POW_33, LLRQ_LIBM_E_POW___IEEE754_POW_36,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_37, LLRQ_LIBM_E_POW___IEEE754_POW_38,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_39, LLRQ_LIBM_E_POW___IEEE754_POW_40,
- *     LLRQ_LIBM_E_POW___IEEE754_POW_41, LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_41, LLRQ_LIBM_E_POW___IEEE754_POW_42,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_45, LLRQ_LIBM_E_POW___IEEE754_POW_46}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_02}: If @p y is +0 or -0,
  *   @p{__ieee754_pow()} shall return 1, also if @p x is a NaN.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -289,7 +291,8 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_08}: If @p x is +0 or -0 and @p y is
  *   -infinity, @p{__ieee754_pow()} shall return +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_10}
+ *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_10,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_44}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_09}: If @p x is +0 or -0 and @p y is a
  *   positive odd integer, @p{__ieee754_pow()} shall return @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -305,7 +308,8 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     LLRQ_LIBM_E_POW___IEEE754_POW_06, LLRQ_LIBM_E_POW___IEEE754_POW_07,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_10, LLRQ_LIBM_E_POW___IEEE754_POW_13,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_14, LLRQ_LIBM_E_POW___IEEE754_POW_15,
- *     LLRQ_LIBM_E_POW___IEEE754_POW_18, LLRQ_LIBM_E_POW___IEEE754_POW_19}
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_18, LLRQ_LIBM_E_POW___IEEE754_POW_19,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_44}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_11}: If @p x is -1 and @p y is an
  *   infinity, @p{__ieee754_pow()} shall return 1.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -313,20 +317,24 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_12}: If the magnitude of @p x is less
  *   than 1 and @p y is -infinity, @p{__ieee754_pow()} shall return +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_10}
+ *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_10,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_44}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_13}: If the magnitude of @p x is
  *   greater than 1 and @p y is -infinity, @p{__ieee754_pow()} shall return +0.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_09}
+ *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_09,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_43}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_14}: If the magnitude of @p x is less
  *   than 1 and @p y is +infinity, @p{__ieee754_pow()} shall return +0.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_10}
+ *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_10,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_44}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_15}: If the magnitude of @p x is
  *   greater than 1 and @p y is +infinity, @p{__ieee754_pow()} shall return
  *   +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_09}
+ *   @traces_to{LLRQ_LIBM_E_POW___IEEE754_POW_09,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_43}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_16}: If @p x is an infinity and @p y
  *   is a negative odd integer, @p{__ieee754_pow()} shall return 0 with the sign
  *   of @p x.
@@ -343,7 +351,7 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     LLRQ_LIBM_E_POW___IEEE754_POW_05, LLRQ_LIBM_E_POW___IEEE754_POW_06,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_07, LLRQ_LIBM_E_POW___IEEE754_POW_09,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_15, LLRQ_LIBM_E_POW___IEEE754_POW_18,
- *     LLRQ_LIBM_E_POW___IEEE754_POW_19}
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_19, LLRQ_LIBM_E_POW___IEEE754_POW_43}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_18}: If @p x is an infinity and @p y
  *   is a positive odd integer, @p{__ieee754_pow()} shall return @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -360,7 +368,7 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     LLRQ_LIBM_E_POW___IEEE754_POW_07, LLRQ_LIBM_E_POW___IEEE754_POW_09,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_13, LLRQ_LIBM_E_POW___IEEE754_POW_14,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_15, LLRQ_LIBM_E_POW___IEEE754_POW_18,
- *     LLRQ_LIBM_E_POW___IEEE754_POW_19}
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_19, LLRQ_LIBM_E_POW___IEEE754_POW_43}
  * - @hlrid{HLRQ_LIBM_E_POW___IEEE754_POW_20}: If @p x and @p y are finite and
  *   the magnitude of @p x raised to the power @p y is greater than the largest
  *   finite double, @p{__ieee754_pow()} shall return @p{HUGE_VAL} with the sign
@@ -376,7 +384,8 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     LLRQ_LIBM_E_POW___IEEE754_POW_32, LLRQ_LIBM_E_POW___IEEE754_POW_33,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_34, LLRQ_LIBM_E_POW___IEEE754_POW_35,
  *     LLRQ_LIBM_E_POW___IEEE754_POW_38, LLRQ_LIBM_E_POW___IEEE754_POW_40,
- *     LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_42, LLRQ_LIBM_E_POW___IEEE754_POW_45,
+ *     LLRQ_LIBM_E_POW___IEEE754_POW_46}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_01}: If @p y is +0 or -0 (@p{(iy |
@@ -439,16 +448,15 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_09}: If @p x is not 1, neither @p x
  *   nor @p y is a NaN, @p y is not 0 and @p ly, the low word of @p y, is 0,
  *   @p y is an infinity and @p ix is at least @p{0x3ff00000} and @p x is not 1
- *   or -1, @p{__ieee754_pow()} shall return @p y if @p hy, the high word of
- *   @p y, is not less than 0, and @p zero if it is.
+ *   or -1, and @p hy, the high word of @p y, is not less than 0,
+ *   @p{__ieee754_pow()} shall return @p y.
  *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_13,
  *     HLRQ_LIBM_E_POW___IEEE754_POW_15, HLRQ_LIBM_E_POW___IEEE754_POW_17,
  *     HLRQ_LIBM_E_POW___IEEE754_POW_19}
  * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_10}: If @p x is not 1, neither @p x
  *   nor @p y is a NaN, @p y is not 0 and @p ly, the low word of @p y, is 0,
- *   @p y is an infinity and @p ix is less than @p{0x3ff00000},
- *   @p{__ieee754_pow()} shall return @p{-y} if @p hy is less than 0, and
- *   @p zero if it is not.
+ *   @p y is an infinity and @p ix is less than @p{0x3ff00000}, and @p hy is
+ *   less than 0, @p{__ieee754_pow()} shall return @p{-y}.
  *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_08,
  *     HLRQ_LIBM_E_POW___IEEE754_POW_10, HLRQ_LIBM_E_POW___IEEE754_POW_12,
  *     HLRQ_LIBM_E_POW___IEEE754_POW_14}
@@ -555,18 +563,16 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *   is not 0, 1 or -1, @p y is not 0, 1, -1 or 2, and @p y is not 0.5 or @p x
  *   is negative, and @p x is positive or @p y is an integer @p iy is greater
  *   than @p{0x41e00000} (2 raised to the power 31), not greater than
- *   @p{0x43f00000}, and @p ix is less than @p{0x3fefffff}, @p{__ieee754_pow()}
- *   shall return @p{s * huge * huge} if @p hy is less than 0, and @p{s * tiny *
- *   tiny} if it is not.
+ *   @p{0x43f00000}, and @p ix is less than @p{0x3fefffff}, and @p hy is less
+ *   than 0, @p{__ieee754_pow()} shall return @p{s * huge * huge}.
  *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_01,
  *     HLRQ_LIBM_E_POW___IEEE754_POW_20}
  * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_25}: If @p x and @p y are finite, @p x
  *   is not 0, 1 or -1, @p y is not 0, 1, -1 or 2, and @p y is not 0.5 or @p x
  *   is negative, and @p x is positive or @p y is an integer @p iy is greater
  *   than @p{0x41e00000} (2 raised to the power 31), not greater than
- *   @p{0x43f00000}, and @p ix is greater than @p{0x3ff00000},
- *   @p{__ieee754_pow()} shall return @p{s * huge * huge} if @p hy is greater
- *   than 0, and @p{s * tiny * tiny} if it is not.
+ *   @p{0x43f00000}, and @p ix is greater than @p{0x3ff00000}, and @p hy is
+ *   greater than 0, @p{__ieee754_pow()} shall return @p{s * huge * huge}.
  *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_01,
  *     HLRQ_LIBM_E_POW___IEEE754_POW_20}
  * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_26}: If @p x and @p y are finite, @p x
@@ -726,6 +732,37 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *   the high word of @p z to @p j and return @p{s * z}.
  *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_01,
  *     HLRQ_LIBM_E_POW___IEEE754_POW_20}
+ * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_43}: If @p x is not 1, neither @p x
+ *   nor @p y is a NaN, @p y is not 0 and @p ly, the low word of @p y, is 0,
+ *   @p y is an infinity and @p ix is at least @p{0x3ff00000} and @p x is not 1
+ *   or -1, and @p hy, the high word of @p y, is less than 0,
+ *   @p{__ieee754_pow()} shall return @p zero.
+ *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_13,
+ *     HLRQ_LIBM_E_POW___IEEE754_POW_15, HLRQ_LIBM_E_POW___IEEE754_POW_17,
+ *     HLRQ_LIBM_E_POW___IEEE754_POW_19}
+ * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_44}: If @p x is not 1, neither @p x
+ *   nor @p y is a NaN, @p y is not 0 and @p ly, the low word of @p y, is 0,
+ *   @p y is an infinity and @p ix is less than @p{0x3ff00000}, and @p hy is not
+ *   less than 0, @p{__ieee754_pow()} shall return @p zero.
+ *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_08,
+ *     HLRQ_LIBM_E_POW___IEEE754_POW_10, HLRQ_LIBM_E_POW___IEEE754_POW_12,
+ *     HLRQ_LIBM_E_POW___IEEE754_POW_14}
+ * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_45}: If @p x and @p y are finite, @p x
+ *   is not 0, 1 or -1, @p y is not 0, 1, -1 or 2, and @p y is not 0.5 or @p x
+ *   is negative, and @p x is positive or @p y is an integer @p iy is greater
+ *   than @p{0x41e00000} (2 raised to the power 31), not greater than
+ *   @p{0x43f00000}, and @p ix is less than @p{0x3fefffff}, and @p hy is not
+ *   less than 0, @p{__ieee754_pow()} shall return @p{s * tiny * tiny}.
+ *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_01,
+ *     HLRQ_LIBM_E_POW___IEEE754_POW_20}
+ * - @llrid{LLRQ_LIBM_E_POW___IEEE754_POW_46}: If @p x and @p y are finite, @p x
+ *   is not 0, 1 or -1, @p y is not 0, 1, -1 or 2, and @p y is not 0.5 or @p x
+ *   is negative, and @p x is positive or @p y is an integer @p iy is greater
+ *   than @p{0x41e00000} (2 raised to the power 31), not greater than
+ *   @p{0x43f00000}, and @p ix is greater than @p{0x3ff00000}, and @p hy is not
+ *   greater than 0, @p{__ieee754_pow()} shall return @p{s * tiny * tiny}.
+ *   @traced_from{HLRQ_LIBM_E_POW___IEEE754_POW_01,
+ *     HLRQ_LIBM_E_POW___IEEE754_POW_20}
  *
  * @design
  * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
@@ -770,7 +807,11 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_39},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_40},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_41},
- *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
  * 2. Use the macro @p EXTRACT_WORDS() with the arguments @p hy, @p ly and @p y.
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_01},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_02},
@@ -813,7 +854,11 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_39},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_40},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_41},
- *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
  * 3. Set @p ix to @p{hx & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_01},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_02},
@@ -856,7 +901,11 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_39},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_40},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_41},
- *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
  * 4. Set @p iy to @p{hy & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_01},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_02},
@@ -899,7 +948,11 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_39},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_40},
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_41},
- *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45},
+ *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
  * 5. If @p{(iy | ly)} is equal to @p 0:
  *    @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_01}
  *    1. Return @p one.
@@ -947,20 +1000,33 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_11},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_12},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_13},
- *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_14}
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_14},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44}
  *     1. If @p iy is equal to @p{0x7ff00000}:
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_08},
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_09},
- *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_10}
+ *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_10},
+ *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43},
+ *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44}
  *        1. If @p{((ix - 0x3ff00000) | lx)} is equal to @p 0:
  *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_08}
  *           1. Return @p one.
  *        2. Otherwise, if @p ix is greater than or equal to @p{0x3ff00000}:
- *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_09}
- *           1. Return @p y if @p hy is greater than or equal to @p 0, otherwise
- *              @p zero.
- *        3. Otherwise: @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_10}
- *           1. Return @p{-y} if @p hy is less than @p 0, otherwise @p zero.
+ *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_09},
+ *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43}
+ *           1. If @p hy is greater than or equal to @p 0:
+ *              @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_09}
+ *              1. Return @p y.
+ *           2. Otherwise: @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_43}
+ *              1. Return @p zero.
+ *        3. Otherwise: @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_10},
+ *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44}
+ *           1. If @p hy is less than @p 0:
+ *              @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_10}
+ *              1. Return @p{-y}.
+ *           2. Otherwise: @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_44}
+ *              1. Return @p zero.
  *     2. If @p iy is equal to @p{0x3ff00000}:
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_11},
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_12}
@@ -1001,7 +1067,9 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_39},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_40},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_41},
- *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
  * 12. If @p lx is equal to @p 0: @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_15},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_16},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_17},
@@ -1049,7 +1117,9 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_39},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_40},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_41},
- *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42}
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_42},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
  * 14. If @p{(n | yisint)} is equal to @p 0:
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_20}
  *     1. Return @p{(x - x) / (x - x)}.
@@ -1062,7 +1132,9 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_23},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_24},
  *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_25},
- *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_26}
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_26},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45},
+ *     @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
  *     1. If @p iy is greater than @p{0x43f00000}:
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_22},
  *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_23}
@@ -1079,13 +1151,21 @@ ivln2_l = 1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
  *           2. Otherwise:
  *              1. Return @p{tiny * tiny}.
  *     2. If @p ix is less than @p{0x3fefffff}:
- *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_24}
- *        1. Return @p{s * huge * huge} if @p hy is less than @p 0, otherwise
- *           @p{s * tiny * tiny}.
+ *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_24},
+ *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45}
+ *        1. If @p hy is less than @p 0:
+ *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_24}
+ *           1. Return @p{s * huge * huge}.
+ *        2. Otherwise: @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_45}
+ *           1. Return @p{s * tiny * tiny}.
  *     3. If @p ix is greater than @p{0x3ff00000}:
- *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_25}
- *        1. Return @p{s * huge * huge} if @p hy is greater than @p 0, otherwise
- *           @p{s * tiny * tiny}.
+ *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_25},
+ *        @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
+ *        1. If @p hy is greater than @p 0:
+ *           @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_25}
+ *           1. Return @p{s * huge * huge}.
+ *        2. Otherwise: @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_46}
+ *           1. Return @p{s * tiny * tiny}.
  *     4. Set @p t to @p{ax - one}. @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_26}
  *     5. Set @p w to @p{(t * t) * (0.5 - t * (0.3333333333333333333333 - t *
  *        0.25))}. @llrref{LLRQ_LIBM_E_POW___IEEE754_POW_26}
@@ -1316,9 +1396,17 @@ __ieee754_pow(double x, double y)
 	        if(((ix - 0x3ff00000) | lx) == 0) {
 		    return  one;	/* (-1)**+-inf is 1 */
 		} else if (ix >= 0x3ff00000) {/* (|x|>1)**+-inf = inf,0 */
-		    return (hy >= 0) ? y : zero;
+		    if (hy >= 0) {
+			return y;
+		    } else {
+			return zero;
+		    }
 		} else {			/* (|x|<1)**-,+inf = inf,0 */
-		    return (hy < 0) ? -y : zero;
+		    if (hy < 0) {
+			return -y;
+		    } else {
+			return zero;
+		    }
 		}
 	    }
 	    if(iy == 0x3ff00000) {	/* y is  +-1 */
@@ -1393,10 +1481,18 @@ __ieee754_pow(double x, double y)
 	    }
 	/* over/underflow if x is not close to one */
 	    if(ix < 0x3fefffff) {
-		return (hy < 0) ? s * huge * huge : s * tiny * tiny;
+		if (hy < 0) {
+		    return s * huge * huge;
+		} else {
+		    return s * tiny * tiny;
+		}
 	    }
 	    if(ix > 0x3ff00000) {
-		return (hy > 0) ? s * huge * huge : s * tiny * tiny;
+		if (hy > 0) {
+		    return s * huge * huge;
+		} else {
+		    return s * tiny * tiny;
+		}
 	    }
 	/* now |1-x| is tiny <= 2**-20, suffice to compute
 	   log(x) by x-x^2/2+x^3/3-x^4/4 */

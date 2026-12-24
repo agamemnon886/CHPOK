@@ -31,7 +31,8 @@
  * log1pf().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -127,7 +128,8 @@ static const float zero = 0.0;
  *     LLRQ_LIBM_LOG1PF_LOG1PF_10, LLRQ_LIBM_LOG1PF_LOG1PF_11,
  *     LLRQ_LIBM_LOG1PF_LOG1PF_12, LLRQ_LIBM_LOG1PF_LOG1PF_13,
  *     LLRQ_LIBM_LOG1PF_LOG1PF_14, LLRQ_LIBM_LOG1PF_LOG1PF_15,
- *     LLRQ_LIBM_LOG1PF_LOG1PF_16}
+ *     LLRQ_LIBM_LOG1PF_LOG1PF_16, LLRQ_LIBM_LOG1PF_LOG1PF_17,
+ *     LLRQ_LIBM_LOG1PF_LOG1PF_18}
  * - @hlrid{HLRQ_LIBM_LOG1PF_LOG1PF_02}: If @p x is +0 or -0, @p log1pf() shall
  *   return @p x.
  *   @traced_from{SRQ_LIBM_EXP_009}
@@ -184,9 +186,8 @@ static const float zero = 0.0;
  *   @p hx, the bits of @p x, is at least @p{0x3ed413d7} and less than
  *   @p{0x5a000000} or @p hx is negative and greater than
  *   @p{((int32_t)0xbe95f61f)}, @p log1pf() shall set @p u to @p{(float)1.0 +
- *   x}, @p hu to the bits of @p u, @p k to @p{(hu >> 23) - 127} and @p c to
- *   @p{(float)1.0 - (u - x)} if @p k is greater than 0 and @p{x - (u -
- *   (float)1.0)} if not, divided by @p u.
+ *   x}, @p hu to the bits of @p u, @p k to @p{(hu >> 23) - 127} and @p c to the
+ *   correction term divided by @p u.
  *   @traced_from{HLRQ_LIBM_LOG1PF_LOG1PF_01}
  * - @llrid{LLRQ_LIBM_LOG1PF_LOG1PF_08}: If @p hx, the bits of @p x, is at least
  *   @p{0x5a000000} and less than @p{0x7f800000}, @p log1pf() shall set @p u to
@@ -241,6 +242,12 @@ static const float zero = 0.0;
  *   ln2_lo + c))) - f)}, with @p hfsq @p{(float)0.5 * f * f}, @p s @p{f /
  *   ((float)2.0 + f)}, @p z @p{s * s} and @p R @p{z * (Lp1 + z * (Lp2 + z *
  *   (Lp3 + z * (Lp4 + z * (Lp5 + z * (Lp6 + z * Lp7))))))}.
+ *   @traced_from{HLRQ_LIBM_LOG1PF_LOG1PF_01}
+ * - @llrid{LLRQ_LIBM_LOG1PF_LOG1PF_17}: If @p k is greater than 0, @p log1pf()
+ *   shall take @p{(float)1.0 - (u - x)} as the correction term.
+ *   @traced_from{HLRQ_LIBM_LOG1PF_LOG1PF_01}
+ * - @llrid{LLRQ_LIBM_LOG1PF_LOG1PF_18}: If @p k is not greater than 0,
+ *   @p log1pf() shall take @p{x - (u - (float)1.0)} as the correction term.
  *   @traced_from{HLRQ_LIBM_LOG1PF_LOG1PF_01}
  *
  * @design
@@ -324,9 +331,13 @@ static const float zero = 0.0;
  *       1. Set @p u to @p{(float)1.0 + x}.
  *       2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hu and @p u.
  *       3. Set @p k to @p{(hu >> 23) - 127}.
- *       4. Set @p c to @p{(float)1.0 - (u - x)} if @p k is greater than @p 0,
- *          otherwise @p{x - (u - (float)1.0)}.
- *       5. Divide @p c by @p u.
+ *       4. If @p k is greater than @p 0: @llrref{LLRQ_LIBM_LOG1PF_LOG1PF_07},
+ *          @llrref{LLRQ_LIBM_LOG1PF_LOG1PF_17}
+ *          1. Set @p c to @p{(float)1.0 - (u - x)}.
+ *       5. Otherwise: @llrref{LLRQ_LIBM_LOG1PF_LOG1PF_07},
+ *          @llrref{LLRQ_LIBM_LOG1PF_LOG1PF_18}
+ *          1. Set @p c to @p{x - (u - (float)1.0)}.
+ *       6. Divide @p c by @p u.
  *    2. Otherwise: @llrref{LLRQ_LIBM_LOG1PF_LOG1PF_08}
  *       1. Set @p u to @p x.
  *       2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hu and @p u.
@@ -422,7 +433,11 @@ log1pf(float x)
 		GET_FLOAT_WORD(hu,u);
 	        k = (hu >> 23) - 127;
 		/* correction term */
-	        c = (k > 0) ? (float)1.0 - (u - x) : x - (u - (float)1.0);
+		if (k > 0) {
+		    c = (float)1.0 - (u - x);
+		} else {
+		    c = x - (u - (float)1.0);
+		}
 		c /= u;
 	    } else {
 		u = x;

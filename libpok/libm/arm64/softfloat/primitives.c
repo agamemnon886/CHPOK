@@ -44,7 +44,8 @@
  * union are the typedefs of softfloat.h; the switches of the configuration are
  * resolved (SOFTFLOAT_FAST_INT64, little endian); the file and the functions
  * have Doxygen headers, with their requirements. One space on each side of the
- * binary operators, also in the code that the comments quote.
+ * binary operators, also in the code that the comments quote; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -123,9 +124,12 @@
  * 2. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_02},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_03}
  *    1. Set @p z.v64 to @p 0.
- *    2. Set @p z.v0 to @p{a64 >> (dist & 63) | (((a64 & (((uint_fast64_t)
- *       1 << (dist & 63)) - 1)) | a0) != 0)} if @p dist is less than @p 127,
- *       and to @p{((a64 | a0) != 0)} if it is not.
+ *    2. If @p dist is less than @p 127:
+ *       @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_02}
+ *       1. Set @p z.v0 to @p{a64 >> (dist & 63) | (((a64 & (((uint_fast64_t)
+ *          1 << (dist & 63)) - 1)) | a0) != 0)}.
+ *    3. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_03}
+ *       1. Set @p z.v0 to @p{((a64 | a0) != 0)}.
  * 3. Return @p z. @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_01},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_02},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_03}
@@ -147,12 +151,14 @@ sf_uint128_t
                 | ((uint64_t) (a0 << (u8NegDist & 63)) != 0);
     } else {
         z.v64 = 0;
-        z.v0 =
-            (dist < 127)
-                ? a64 >> (dist & 63)
-                      | (((a64 & (((uint_fast64_t) 1 << (dist & 63)) - 1)) | a0)
-                             != 0)
-                : ((a64 | a0) != 0);
+        if ( dist < 127 ) {
+            z.v0 =
+                a64 >> (dist & 63)
+                    | (((a64 & (((uint_fast64_t) 1 << (dist & 63)) - 1)) | a0)
+                           != 0);
+        } else {
+            z.v0 = ((a64 | a0) != 0);
+        }
     }
     return z;
 
@@ -256,8 +262,12 @@ sf_uint128_t
  *          @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_04},
  *          @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_05}
  *          1. Set @p z.v.v0 to @p 0.
- *          2. Set @p z.extra to @p a64 if @p dist is equal to @p 128, and to
- *             @p{(a64 != 0)} if it is not.
+ *          2. If @p dist is equal to @p 128:
+ *             @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_04}
+ *             1. Set @p z.extra to @p a64.
+ *          3. Otherwise:
+ *             @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_05}
+ *             1. Set @p z.extra to @p{(a64 != 0)}.
  * 4. Set the bits @p{(extra != 0)} in @p z.extra.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_01},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_02},
@@ -297,7 +307,11 @@ sf_uint128_extra_t
                 z.extra = a64 << (u8NegDist & 63);
             } else {
                 z.v.v0 = 0;
-                z.extra = (dist == 128) ? a64 : (a64 != 0);
+                if ( dist == 128 ) {
+                    z.extra = a64;
+                } else {
+                    z.extra = (a64 != 0);
+                }
             }
         }
     }
@@ -1052,9 +1066,11 @@ sf_uint128_t __sf_mul128By32( uint64_t a64, uint64_t a0, uint32_t b )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02}
  *
  * @design
- * 1. Return @p{__builtin_clzll( a )} if @p a is not equal to @p 0, and @p 64 if
- *    it is. @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_01},
- *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02}
+ * 1. If @p a is not equal to @p 0:
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_01}
+ *    1. Return @p{__builtin_clzll( a )}.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02}
+ *    1. Return @p 64.
  *
  * @calls
  * None.
@@ -1062,7 +1078,11 @@ sf_uint128_t __sf_mul128By32( uint64_t a64, uint64_t a0, uint32_t b )
 uint_fast8_t __sf_countLeadingZeros64( uint64_t a )
 {
 
-    return a ? __builtin_clzll( a ) : 64;
+    if ( a ) {
+        return __builtin_clzll( a );
+    } else {
+        return 64;
+    }
 
 }
 
@@ -1108,10 +1128,11 @@ uint_fast8_t __sf_countLeadingZeros64( uint64_t a )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01}
  *
  * @design
- * 1. Return @p{a >> dist | ((uint32_t) (a << (-dist & 31)) != 0)} if @p dist is
- *    less than @p 31, and @p{(a != 0)} if it is not.
- *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01},
- *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_02}
+ * 1. If @p dist is less than @p 31:
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01}
+ *    1. Return @p{a >> dist | ((uint32_t) (a << (-dist & 31)) != 0)}.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_02}
+ *    1. Return @p{(a != 0)}.
  *
  * @calls
  * None.
@@ -1119,9 +1140,11 @@ uint_fast8_t __sf_countLeadingZeros64( uint64_t a )
 uint32_t __sf_shiftRightJam32( uint32_t a, uint_fast16_t dist )
 {
 
-    return
-        (dist < 31) ? a >> dist | ((uint32_t) (a << (-dist & 31)) != 0) :
-        (a != 0);
+    if ( dist < 31 ) {
+        return a >> dist | ((uint32_t) (a << (-dist & 31)) != 0);
+    } else {
+        return (a != 0);
+    }
 
 }
 
@@ -1167,10 +1190,11 @@ uint32_t __sf_shiftRightJam32( uint32_t a, uint_fast16_t dist )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01}
  *
  * @design
- * 1. Return @p{a >> dist | ((uint64_t) (a << (-dist & 63)) != 0)} if @p dist is
- *    less than @p 63, and @p{(a != 0)} if it is not.
- *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01},
- *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_02}
+ * 1. If @p dist is less than @p 63:
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01}
+ *    1. Return @p{a >> dist | ((uint64_t) (a << (-dist & 63)) != 0)}.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_02}
+ *    1. Return @p{(a != 0)}.
  *
  * @calls
  * None.
@@ -1178,9 +1202,11 @@ uint32_t __sf_shiftRightJam32( uint32_t a, uint_fast16_t dist )
 uint64_t __sf_shiftRightJam64( uint64_t a, uint_fast32_t dist )
 {
 
-    return
-        (dist < 63) ? a >> dist | ((uint64_t) (a << (-dist & 63)) != 0) :
-        (a != 0);
+    if ( dist < 63 ) {
+        return a >> dist | ((uint64_t) (a << (-dist & 63)) != 0);
+    } else {
+        return (a != 0);
+    }
 
 }
 
@@ -1335,9 +1361,11 @@ sf_uint128_t
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}
  *
  * @design
- * 1. Return @p{__builtin_clz( a )} if @p a is not equal to @p 0, and @p 32 if
- *    it is. @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01},
- *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}
+ * 1. If @p a is not equal to @p 0:
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01}
+ *    1. Return @p{__builtin_clz( a )}.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}
+ *    1. Return @p 32.
  *
  * @calls
  * None.
@@ -1345,6 +1373,10 @@ sf_uint128_t
 uint_fast8_t __sf_countLeadingZeros32( uint32_t a )
 {
 
-    return a ? __builtin_clz( a ) : 32;
+    if ( a ) {
+        return __builtin_clz( a );
+    } else {
+        return 32;
+    }
 
 }

@@ -29,7 +29,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /**
@@ -110,7 +111,7 @@ pi = 3.14159265358979323846264338327950280e+00L;
  *     LLRQ_LIBM_ATAN2L_ATAN2L_04, LLRQ_LIBM_ATAN2L_ATAN2L_06,
  *     LLRQ_LIBM_ATAN2L_ATAN2L_10, LLRQ_LIBM_ATAN2L_ATAN2L_11,
  *     LLRQ_LIBM_ATAN2L_ATAN2L_12, LLRQ_LIBM_ATAN2L_ATAN2L_13,
- *     LLRQ_LIBM_ATAN2L_ATAN2L_14}
+ *     LLRQ_LIBM_ATAN2L_ATAN2L_14, LLRQ_LIBM_ATAN2L_ATAN2L_15}
  * - @hlrid{HLRQ_LIBM_ATAN2L_ATAN2L_02}: If @p y is +0 or -0 and @p x is +0 or
  *   positive, @p atan2l() shall return @p y.
  *   @traced_from{SRQ_LIBM_TRIG_004}
@@ -127,7 +128,8 @@ pi = 3.14159265358979323846264338327950280e+00L;
  *   sign of @p y, when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_TRIG_004}
  *   @traces_to{LLRQ_LIBM_ATAN2L_ATAN2L_01, LLRQ_LIBM_ATAN2L_ATAN2L_03,
- *     LLRQ_LIBM_ATAN2L_ATAN2L_06, LLRQ_LIBM_ATAN2L_ATAN2L_09}
+ *     LLRQ_LIBM_ATAN2L_ATAN2L_06, LLRQ_LIBM_ATAN2L_ATAN2L_09,
+ *     LLRQ_LIBM_ATAN2L_ATAN2L_15, LLRQ_LIBM_ATAN2L_ATAN2L_16}
  * - @hlrid{HLRQ_LIBM_ATAN2L_ATAN2L_05}: If @p y is finite and @p x is
  *   +infinity, @p atan2l() shall return 0 with the sign of @p y.
  *   @traced_from{SRQ_LIBM_TRIG_004}
@@ -193,10 +195,9 @@ pi = 3.14159265358979323846264338327950280e+00L;
  *   is 0 or 1, @p{pi + tiny} if it is 2 and @p{-pi - tiny} if it is 3.
  *   @traced_from{HLRQ_LIBM_ATAN2L_ATAN2L_02, HLRQ_LIBM_ATAN2L_ATAN2L_03}
  * - @llrid{LLRQ_LIBM_ATAN2L_ATAN2L_06}: If @p x and @p y are not NaNs, @p x is
- *   not 1, @p y is not zero and @p exptx is 0 and
- *   @p{((ux.bits.manh & ~LDBL_NBIT) | ux.bits.manl)} is 0 (@p x is zero),
- *   @p atan2l() shall return @p{-INVTRIGL_PIO2_HI - tiny} if @p expsigny is
- *   less than 0 and @p{INVTRIGL_PIO2_HI + tiny} if it is not.
+ *   not 1, @p y is not zero and @p exptx is 0 and @p{((ux.bits.manh &
+ *   ~LDBL_NBIT) | ux.bits.manl)} is 0 (@p x is zero), and @p expsigny is less
+ *   than 0, @p atan2l() shall return @p{-INVTRIGL_PIO2_HI - tiny}.
  *   @traced_from{HLRQ_LIBM_ATAN2L_ATAN2L_01, HLRQ_LIBM_ATAN2L_ATAN2L_04}
  * - @llrid{LLRQ_LIBM_ATAN2L_ATAN2L_07}: If @p x and @p y are not NaNs, @p x is
  *   not 1, @p y is not zero, @p x is not zero, @p exptx is
@@ -214,9 +215,9 @@ pi = 3.14159265358979323846264338327950280e+00L;
  *   @traced_from{HLRQ_LIBM_ATAN2L_ATAN2L_05, HLRQ_LIBM_ATAN2L_ATAN2L_06}
  * - @llrid{LLRQ_LIBM_ATAN2L_ATAN2L_09}: If @p x and @p y are not NaNs, @p x is
  *   not 1, @p y is not zero, @p x is not zero, @p x is not an infinity and
- *   @p expty is @p{LDBL_EXP_BIAS + LDBL_MAX_EXP} (@p y is an infinity),
- *   @p atan2l() shall return @p{-INVTRIGL_PIO2_HI - tiny} if @p expsigny is
- *   less than 0 and @p{INVTRIGL_PIO2_HI + tiny} if it is not.
+ *   @p expty is @p{LDBL_EXP_BIAS + LDBL_MAX_EXP} (@p y is an infinity), and
+ *   @p expsigny is less than 0, @p atan2l() shall return @p{-INVTRIGL_PIO2_HI -
+ *   tiny}.
  *   @traced_from{HLRQ_LIBM_ATAN2L_ATAN2L_04}
  * - @llrid{LLRQ_LIBM_ATAN2L_ATAN2L_10}: If @p x and @p y are finite and not
  *   zero and @p x is not 1, @p atan2l() shall set @p k to @p{expty - exptx}.
@@ -243,6 +244,17 @@ pi = 3.14159265358979323846264338327950280e+00L;
  *   @p{-z} if it is 1, @p{pi - (z - _ItL_pi_lo)} if it is 2 and
  *   @p{(z - _ItL_pi_lo) - pi} if it is 3.
  *   @traced_from{HLRQ_LIBM_ATAN2L_ATAN2L_01}
+ * - @llrid{LLRQ_LIBM_ATAN2L_ATAN2L_15}: If @p x and @p y are not NaNs, @p x is
+ *   not 1, @p y is not zero and @p exptx is 0 and @p{((ux.bits.manh &
+ *   ~LDBL_NBIT) | ux.bits.manl)} is 0 (@p x is zero), and @p expsigny is not
+ *   less than 0, @p atan2l() shall return @p{INVTRIGL_PIO2_HI + tiny}.
+ *   @traced_from{HLRQ_LIBM_ATAN2L_ATAN2L_01, HLRQ_LIBM_ATAN2L_ATAN2L_04}
+ * - @llrid{LLRQ_LIBM_ATAN2L_ATAN2L_16}: If @p x and @p y are not NaNs, @p x is
+ *   not 1, @p y is not zero, @p x is not zero, @p x is not an infinity and
+ *   @p expty is @p{LDBL_EXP_BIAS + LDBL_MAX_EXP} (@p y is an infinity), and
+ *   @p expsigny is not less than 0, @p atan2l() shall return
+ *   @p{INVTRIGL_PIO2_HI + tiny}.
+ *   @traced_from{HLRQ_LIBM_ATAN2L_ATAN2L_04}
  *
  * @design
  * 1. Set @p{uy.e} to @p y. @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_01}
@@ -275,11 +287,13 @@ pi = 3.14159265358979323846264338327950280e+00L;
  *           1. Return @p{pi + tiny}.
  *        3. Case @p 3:
  *           1. Return @p{-pi - tiny}.
- * 11. If @p exptx is equal to @p 0 and
- *     @p{((ux.bits.manh & ~LDBL_NBIT) | ux.bits.manl)} is equal to @p 0:
- *     @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_06}
- *     1. Return @p{(expsigny < 0) ? -INVTRIGL_PIO2_HI - tiny :
- *        INVTRIGL_PIO2_HI + tiny}.
+ * 11. If @p exptx is equal to @p 0 and @p{((ux.bits.manh & ~LDBL_NBIT) |
+ *     ux.bits.manl)} is equal to @p 0: @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_06},
+ *     @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_15}
+ *     1. If @p expsigny is less than @p 0: @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_06}
+ *        1. Return @p{-INVTRIGL_PIO2_HI - tiny}.
+ *     2. Otherwise: @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_15}
+ *        1. Return @p{INVTRIGL_PIO2_HI + tiny}.
  * 12. If @p exptx is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP}:
  *     @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_07}, @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_08}
  *     1. If @p expty is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP}:
@@ -304,9 +318,11 @@ pi = 3.14159265358979323846264338327950280e+00L;
  *           4. Case @p 3:
  *              1. Return @p{-pi - tiny}.
  * 13. If @p expty is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP}:
- *     @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_09}
- *     1. Return @p{(expsigny < 0) ? -INVTRIGL_PIO2_HI - tiny :
- *        INVTRIGL_PIO2_HI + tiny}.
+ *     @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_09}, @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_16}
+ *     1. If @p expsigny is less than @p 0: @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_09}
+ *        1. Return @p{-INVTRIGL_PIO2_HI - tiny}.
+ *     2. Otherwise: @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_16}
+ *        1. Return @p{INVTRIGL_PIO2_HI + tiny}.
  * 14. Set @p k to @p{expty - exptx}. @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_10}
  * 15. If @p k is greater than @p{LDBL_MANT_DIG + 2}:
  *     @llrref{LLRQ_LIBM_ATAN2L_ATAN2L_11}
@@ -373,8 +389,11 @@ atan2l(long double y, long double x)
 	}
     /* when x = 0 */
 	if(exptx == 0 && ((ux.bits.manh & ~LDBL_NBIT) | ux.bits.manl) == 0) {
-	    return (expsigny < 0) ? -INVTRIGL_PIO2_HI - tiny :
-		INVTRIGL_PIO2_HI + tiny;
+	    if (expsigny < 0) {
+		return -INVTRIGL_PIO2_HI - tiny;
+	    } else {
+		return INVTRIGL_PIO2_HI + tiny;
+	    }
 	}
 
     /* when x is INF */
@@ -401,8 +420,11 @@ atan2l(long double y, long double x)
 	}
     /* when y is INF */
 	if(expty == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
-	    return (expsigny < 0) ? -INVTRIGL_PIO2_HI - tiny :
-		INVTRIGL_PIO2_HI + tiny;
+	    if (expsigny < 0) {
+		return -INVTRIGL_PIO2_HI - tiny;
+	    } else {
+		return INVTRIGL_PIO2_HI + tiny;
+	    }
 	}
 
     /* compute y/x */

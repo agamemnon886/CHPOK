@@ -60,7 +60,7 @@ Modified by Kirill Brazhnikov, 2026-12-24: the conditional expressions with
 constants on both sides, which clang computes both, and those of the same block
 are if statements, with their bodies in braces. One space on each side of the
 binary operators, also in the code that the comments quote; the bodies of if,
-else and loops are in braces.
+else and loops are in braces; if and else instead of the conditional operator.
 */
 
 /* Correctly-rounded power function for two binary64 values.
@@ -504,11 +504,12 @@ static inline void cp_qint (qint64_t *r, const qint64_t *a) {
  * 1. Set @p{_x.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_FAST_EXTRACT_01}
  * 2. Set @p{*e} to @p{(_x.u >> 52) & 0x7ff}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FAST_EXTRACT_01}
- * 3. Set @p{*m} to @p{(_x.u & (~0ull >> 12)) + (1ull << 52)} if @p{*e} is not
- *    equal to @p 0, and to @p{(_x.u & (~0ull >> 12)) + 0} if it is.
- *    @llrref{LLRQ_LIBM_POWL_X86_64_FAST_EXTRACT_02},
- *    @llrref{LLRQ_LIBM_POWL_X86_64_FAST_EXTRACT_03}
- * 4. Set @p{*e} to @p{*e - 0x3ff}.
+ * 3. If @p{*e} is not equal to @p 0:
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_FAST_EXTRACT_02}
+ *    1. Set @p{*m} to @p{(_x.u & (~0ull >> 12)) + (1ull << 52)}.
+ * 4. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_FAST_EXTRACT_03}
+ *    1. Set @p{*m} to @p{_x.u & (~0ull >> 12)}.
+ * 5. Set @p{*e} to @p{*e - 0x3ff}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FAST_EXTRACT_04}
  *
  * @calls
@@ -518,7 +519,11 @@ static inline void fast_extract (int64_t *e, uint64_t *m, double x) {
   f64_u _x = {.f = x};
 
   *e = (_x.u >> 52) & 0x7ff;
-  *m = (_x.u & (~0ull >> 12)) + (*e ? (1ull << 52) : 0);
+  if (*e != 0) {
+    *m = (_x.u & (~0ull >> 12)) + (1ull << 52);
+  } else {
+    *m = _x.u & (~0ull >> 12);
+  }
   *e = *e - 0x3ff;
 }
 
@@ -582,7 +587,7 @@ static inline void fast_extract (int64_t *e, uint64_t *m, double x) {
  *   @p qint_fromd() shall set @p{a->ex} to @p{a->ex - (t - 12)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMD_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_06}: If @p t is not greater than
- *   11, @p qint_fromd() shall leave @p{a->ex} as it is (@p{a->ex - 0}).
+ *   11, @p qint_fromd() shall leave @p{a->ex} as it is.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMD_01,
  *     HLRQ_LIBM_POWL_X86_64_QINT_FROMD_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}: @p qint_fromd() shall then set
@@ -593,20 +598,23 @@ static inline void fast_extract (int64_t *e, uint64_t *m, double x) {
  * @design
  * 1. Call @p fast_extract() with the arguments @p{&a->ex}, @p{&a->hh} and @p b.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_01}
- * 2. Set @p t to @p{__builtin_clzll (a->hh)} if @p{a->hh} is not equal to @p 0,
- *    and to @p 0 if it is. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_02},
- *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_03}
- * 3. Set @p{a->sgn} to @p 1 if @p b is less than @p{0.0}, and to @p 0 if it is
+ * 2. If @p{a->hh} is not equal to @p 0:
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_02}
+ *    1. Set @p t to @p{__builtin_clzll (a->hh)}.
+ * 3. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_03}
+ *    1. Set @p t to @p 0.
+ * 4. Set @p{a->sgn} to @p 1 if @p b is less than @p{0.0}, and to @p 0 if it is
  *    not. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_04}
- * 4. Set @p{a->ex} to @p{a->ex - (t - 12)} if @p t is greater than @p 11, and
- *    to @p{a->ex - 0} if it is not.
+ * 5. If @p t is greater than @p 11:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_05},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_06}
- * 5. Set @p{a->hh} to @p{a->hh << t}.
+ *    1. Set @p{a->ex} to @p{a->ex - (t - 12)}.
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_05}
+ * 6. Set @p{a->hh} to @p{a->hh << t}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}
- * 6. Set @p{a->lh} to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}
- * 7. Set @p{a->hl} to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}
- * 8. Set @p{a->ll} to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}
+ * 7. Set @p{a->lh} to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}
+ * 8. Set @p{a->hl} to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}
+ * 9. Set @p{a->ll} to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMD_07}
  *
  * @calls
  * - fast_extract()
@@ -616,10 +624,18 @@ static inline void qint_fromd (qint64_t *a, double b) {
 
   /* |b| = 2^(ex-52)*hi */
 
-  uint32_t t = (a->hh) ? __builtin_clzll (a->hh) : 0;
+  uint32_t t;
+
+  if (a->hh != 0) {
+    t = __builtin_clzll (a->hh);
+  } else {
+    t = 0;
+  }
 
   a->sgn = b < 0.0;
-  a->ex = a->ex - (t > 11 ? t - 12 : 0);
+  if (t > 11) {
+    a->ex = a->ex - (t - 12);
+  }
   a->hh = a->hh << t;
   a->lh = 0;
   a->hl = 0;
@@ -1783,7 +1799,9 @@ static inline int cmpu128 (u128 a, u128 b) { return (a > b) - (a < b); }
  * None.
  *
  * @locals
- * None.
+ * @table
+ * @row{c, signed char, The result of the last comparison}
+ * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_CMP_QINT_01}: If the absolute value of the
@@ -1803,42 +1821,53 @@ static inline int cmpu128 (u128 a, u128 b) { return (a > b) - (a < b); }
  *     LLRQ_LIBM_POWL_X86_64_CMP_QINT_02, LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_01}: If @p cmp() called with
- *   @p{a->ex} and @p{b->ex} returns a value other than 0, @p cmp_qint() shall
- *   return it, calling @p cmp() twice.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_01}: If @p cmp(), called once with
+ *   @p{a->ex} and @p{b->ex}, returns a value other than 0, @p cmp_qint() shall
+ *   return it without calling @p cmpu128().
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_CMP_QINT_01,
  *     HLRQ_LIBM_POWL_X86_64_CMP_QINT_02, HLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_02}: If @p cmp() called with
- *   @p{a->ex} and @p{b->ex} returns 0 and @p cmpu128() called with @p{a->rh}
- *   and @p{b->rh} returns a value other than 0, @p cmp_qint() shall return it,
- *   calling @p cmpu128() twice.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_02}: If @p cmp() returns 0 and
+ *   @p cmpu128(), called with @p{a->rh} and @p{b->rh}, returns a value other
+ *   than 0, @p cmp_qint() shall return it, calling @p cmpu128() once.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_CMP_QINT_01,
  *     HLRQ_LIBM_POWL_X86_64_CMP_QINT_02, HLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}: If @p cmp() called with
- *   @p{a->ex} and @p{b->ex} and @p cmpu128() called with @p{a->rh} and
- *   @p{b->rh} return 0, @p cmp_qint() shall return the result of @p cmpu128()
- *   called with @p{a->rl} and @p{b->rl}.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}: If @p cmp() returns 0 and
+ *   @p cmpu128(), called with @p{a->rh} and @p{b->rh}, returns 0, @p cmp_qint()
+ *   shall return the result of @p cmpu128() called once with @p{a->rl} and
+ *   @p{b->rl}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_CMP_QINT_01,
  *     HLRQ_LIBM_POWL_X86_64_CMP_QINT_02, HLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
  *
  * @design
- * 1. Call @p cmp() with the arguments @p{a->ex} and @p{b->ex}; if its result is
- *    not equal to @p 0, call it again with the same arguments and return its
- *    result. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_01}
- * 2. Otherwise, call @p cmpu128() with the arguments @p{a->rh} and @p{b->rh};
- *    if its result is not equal to @p 0, call it again with the same arguments
- *    and return its result. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_02}
- * 3. Otherwise, call @p cmpu128() with the arguments @p{a->rl} and @p{b->rl},
- *    and return its result. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
+ * 1. Call @p cmp() with the arguments @p{a->ex} and @p{b->ex}, and store the
+ *    result in @p c. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_01},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_02},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
+ * 2. If @p c is equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_02},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
+ *    1. Call @p cmpu128() with the arguments @p{a->rh} and @p{b->rh}, and store
+ *       the result in @p c.
+ * 3. If @p c is equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
+ *    1. Call @p cmpu128() with the arguments @p{a->rl} and @p{b->rl}, and store
+ *       the result in @p c.
+ * 4. Return @p c. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_01},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_02},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_03}
  *
  * @calls
  * - cmp()
  * - cmpu128()
  */
 static inline signed char cmp_qint(const qint64_t *a, const qint64_t *b) {
-  return cmp(a->ex, b->ex) ? cmp(a->ex, b->ex)
-    : cmpu128(a->rh, b->rh) ? cmpu128(a->rh, b->rh)
-    : cmpu128(a->rl, b->rl);
+  signed char c = cmp(a->ex, b->ex);
+
+  if (c == 0) {
+    c = cmpu128(a->rh, b->rh);
+  }
+  if (c == 0) {
+    c = cmpu128(a->rl, b->rl);
+  }
+  return c;
 }
 
 /**
@@ -1862,7 +1891,9 @@ static inline signed char cmp_qint(const qint64_t *a, const qint64_t *b) {
  * None.
  *
  * @locals
- * None.
+ * @table
+ * @row{c, signed char, The result of the last comparison}
+ * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01}: If the absolute value of the
@@ -1885,34 +1916,40 @@ static inline signed char cmp_qint(const qint64_t *a, const qint64_t *b) {
  *     LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01}: If @p cmp() called with
- *   @p{a->ex} and @p{b->ex} returns a value other than 0, @p cmp_qint_22()
- *   shall return it, calling @p cmp() twice.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01}: If @p cmp(), called once with
+ *   @p{a->ex} and @p{b->ex}, returns a value other than 0, @p cmp_qint_22()
+ *   shall return it without calling @p cmpu128().
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01,
  *     HLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02,
  *     HLRQ_LIBM_POWL_X86_64_CMP_QINT_22_03}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02}: If @p cmp() called with
- *   @p{a->ex} and @p{b->ex} returns 0, @p cmp_qint_22() shall return the result
- *   of @p cmpu128() called with @p{a->rh} and @p{b->rh}, calling it once if it
- *   returns 0 and twice if it does not.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02}: If @p cmp() returns 0,
+ *   @p cmp_qint_22() shall return the result of @p cmpu128(), called once with
+ *   @p{a->rh} and @p{b->rh}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01,
  *     HLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02,
  *     HLRQ_LIBM_POWL_X86_64_CMP_QINT_22_03}
  *
  * @design
- * 1. Call @p cmp() with the arguments @p{a->ex} and @p{b->ex}; if its result is
- *    not equal to @p 0, call it again with the same arguments and return its
- *    result. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01}
- * 2. Otherwise, call @p cmpu128() with the arguments @p{a->rh} and @p{b->rh},
- *    and return its result. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02}
+ * 1. Call @p cmp() with the arguments @p{a->ex} and @p{b->ex}, and store the
+ *    result in @p c. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02}
+ * 2. If @p c is equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02}
+ *    1. Call @p cmpu128() with the arguments @p{a->rh} and @p{b->rh}, and store
+ *       the result in @p c.
+ * 3. Return @p c. @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_01},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_CMP_QINT_22_02}
  *
  * @calls
  * - cmp()
  * - cmpu128()
  */
 static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
-  return cmp(a->ex, b->ex) ? cmp(a->ex, b->ex)
-    : cmpu128(a->rh, b->rh);
+  signed char c = cmp(a->ex, b->ex);
+
+  if (c == 0) {
+    c = cmpu128(a->rh, b->rh);
+  }
+  return c;
 }
 
 /**
@@ -1996,7 +2033,10 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_16, LLRQ_LIBM_POWL_X86_64_ADD_QINT_17,
  *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_18, LLRQ_LIBM_POWL_X86_64_ADD_QINT_19,
  *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_20, LLRQ_LIBM_POWL_X86_64_ADD_QINT_21,
- *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22, LLRQ_LIBM_POWL_X86_64_ADD_QINT_23}
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22, LLRQ_LIBM_POWL_X86_64_ADD_QINT_23,
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_24, LLRQ_LIBM_POWL_X86_64_ADD_QINT_25,
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_26, LLRQ_LIBM_POWL_X86_64_ADD_QINT_27,
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_28}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_01}: If the significand of @p a is 0
@@ -2029,10 +2069,9 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *   @p k to @p{a->ex - b->ex}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_07}: If @p a and @p b have nonzero
- *   significands and @p cmp_qint() called with @p a and @p b returns 1
- *   (|a| > |b|), and @p k is at least 128, @p add_qint() shall then set @p bl
- *   to @p{bh >> (k - 128)} if @p k is less than 256 and to 0 if it is not, and
- *   @p bh to 0.
+ *   significands and @p cmp_qint() called with @p a and @p b returns 1 (|a| >
+ *   |b|), and @p k is at least 128 and less than 256, @p add_qint() shall then
+ *   set @p bl to @p{bh >> (k - 128)} and @p bh to 0.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_08}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint() called with @p a and @p b returns 1
@@ -2046,15 +2085,12 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *   @p{r->ex} to @p m_ex.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10}: If @p a and @p b have nonzero
- *   significands and @p cmp_qint() called with @p a and @p b returns 1
- *   (|a| > |b|), and @p{a->sgn ^ b->sgn} is not 0 (different signs),
- *   @p add_qint() shall then set @p ch to @p{ah - bh}, call @p subu128() once
- *   with @p al, @p bl and @p{&cl} and set @p ch to @p{ch - 1} if it returns a
- *   value other than 0, and set @p chh to @p{ch >> 64}, @p clh to @p{cl >> 64}
- *   and @p ex to the number of leading zero bits of the 256-bit number of @p ch
- *   and @p cl (@p{__builtin_clzll()} of @p chh, of the lower 64 bits of @p ch
- *   plus 64, of @p clh plus 128 or of the lower 64 bits of @p cl plus 192, the
- *   first of them that is not 0).
+ *   significands and @p cmp_qint() called with @p a and @p b returns 1 (|a| >
+ *   |b|), and @p{a->sgn ^ b->sgn} is not 0 (different signs), @p add_qint()
+ *   shall then set @p ch to @p{ah - bh}, call @p subu128() once with @p al,
+ *   @p bl and @p{&cl} and set @p ch to @p{ch - 1} if it returns a value other
+ *   than 0, and set @p chh to @p{ch >> 64}, @p clh to @p{cl >> 64} and @p ex to
+ *   the number of leading zero bits of the 256-bit number of @p ch and @p cl.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_11}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint() called with @p a and @p b returns 1
@@ -2101,16 +2137,13 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *   @p bh to @p{bh >> j}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18}: If @p a and @p b have nonzero
- *   significands and @p cmp_qint() called with @p a and @p b returns 1
- *   (|a| > |b|), and @p{a->sgn ^ b->sgn} is not 0 (different signs), and @p ex
- *   was greater than 0, @p add_qint() shall then set @p{r->ex} to @p{r->ex -
- *   ex}, @p ch to @p{ah - bh}, call @p subu128() once with @p al, @p bl and
- *   @p{&cl} and set @p ch to @p{ch - 1} if it returns a value other than 0, and
- *   set @p chh to @p{ch >> 64}, @p clh to @p{cl >> 64} and @p ex to the number
- *   of leading zero bits of the 256-bit number of @p ch and @p cl
- *   (@p{__builtin_clzll()} of @p chh, of the lower 64 bits of @p ch plus 64, of
- *   @p clh plus 128 or of the lower 64 bits of @p cl plus 192, the first of
- *   them that is not 0).
+ *   significands and @p cmp_qint() called with @p a and @p b returns 1 (|a| >
+ *   |b|), and @p{a->sgn ^ b->sgn} is not 0 (different signs), and @p ex was
+ *   greater than 0, @p add_qint() shall then set @p{r->ex} to @p{r->ex - ex},
+ *   @p ch to @p{ah - bh}, call @p subu128() once with @p al, @p bl and @p{&cl}
+ *   and set @p ch to @p{ch - 1} if it returns a value other than 0, and set
+ *   @p chh to @p{ch >> 64}, @p clh to @p{cl >> 64} and @p ex to the number of
+ *   leading zero bits of the 256-bit number of @p ch and @p cl.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_19}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint() called with @p a and @p b returns 1
@@ -2142,6 +2175,27 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *   significands and @p cmp_qint() called with @p a and @p b returns 1
  *   (|a| > |b|), @p add_qint() shall then set @p{r->sgn} to @p sgn, @p{r->rh}
  *   to @p ch and @p{r->rl} to @p cl.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_24}: If @p a and @p b have nonzero
+ *   significands and @p cmp_qint() called with @p a and @p b returns 1 (|a| >
+ *   |b|), and @p k is at least 256, @p add_qint() shall then set @p bl and
+ *   @p bh to 0.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_25}: If @p chh is not 0,
+ *   @p add_qint() shall take @p{__builtin_clzll(chh)} as the number of leading
+ *   zero bits of the 256-bit number of @p ch and @p cl.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_26}: If @p chh is 0 and @p ch is not
+ *   0, @p add_qint() shall take 64 plus @p{__builtin_clzll(ch)} as the number
+ *   of leading zero bits of the 256-bit number of @p ch and @p cl.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_27}: If @p ch is 0 and @p clh is not
+ *   0, @p add_qint() shall take 128 plus @p{__builtin_clzll(clh)} as the number
+ *   of leading zero bits of the 256-bit number of @p ch and @p cl.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_28}: If @p ch and @p clh are 0,
+ *   @p add_qint() shall take 192 plus @p{__builtin_clzll(cl)} as the number of
+ *   leading zero bits of the 256-bit number of @p ch and @p cl.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  *
  * @design
@@ -2178,12 +2232,17 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  * 8. Set @p m_ex to @p{a->ex}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_06}
  * 9. Set @p k to @p{a->ex - b->ex}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_06}
  * 10. If @p k is greater than @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_07},
- *     @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_08}
+ *     @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_08},
+ *     @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_24}
  *     1. If @p k is greater than or equal to @p 128:
- *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_07}
- *        1. Set @p bl to @p{bh >> (k - 128)} if @p k is less than @p 256, and
- *           to @p 0 if it is not.
- *        2. Set @p bh to @p 0.
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_07},
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_24}
+ *        1. If @p k is less than @p 256:
+ *           @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_07}
+ *           1. Set @p bl to @p{bh >> (k - 128)}.
+ *        2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_24}
+ *           1. Set @p bl to @p 0.
+ *        3. Set @p bh to @p 0.
  *     2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_08}
  *        1. Set @p bl to @p{(bl >> k) | (bh << (128 - k))}.
  *        2. Set @p bh to @p{bh >> k}.
@@ -2208,12 +2267,22 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *        1. Set @p ch to @p{ch - 1}.
  *     3. Set @p chh to @p{ch >> 64}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10}
  *     4. Set @p clh to @p{cl >> 64}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10}
- *     5. Set @p ex to @p{__builtin_clzll(chh)} if @p chh is not equal to @p 0;
- *        otherwise to @p{64 + __builtin_clzll(ch)} if @p ch is not equal to
- *        @p 0; otherwise to @p{64 + 64 + __builtin_clzll(clh)} if @p clh is not
- *        equal to @p 0; and otherwise to @p{64 + 64 + 64 +
- *        __builtin_clzll(cl)}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10}
- *     6. If @p ex is greater than @p 0:
+ *     5. If @p chh is not equal to @p 0:
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10},
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_25}
+ *        1. Set @p ex to @p{__builtin_clzll(chh)}.
+ *     6. Otherwise, if @p ch is not equal to @p 0:
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10},
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_26}
+ *        1. Set @p ex to @p{64 + __builtin_clzll(ch)}.
+ *     7. Otherwise, if @p clh is not equal to @p 0:
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10},
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_27}
+ *        1. Set @p ex to @p{64 + (64 + __builtin_clzll(clh))}.
+ *     8. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_10},
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_28}
+ *        1. Set @p ex to @p{64 + (64 + (64 + __builtin_clzll(cl)))}.
+ *     9. If @p ex is greater than @p 0:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_11},
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_12},
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_13},
@@ -2265,17 +2334,27 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18}
  *        12. Set @p clh to @p{cl >> 64}.
  *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18}
- *        13. Set @p ex to @p{__builtin_clzll(chh)} if @p chh is not equal to
- *            @p 0; otherwise to @p{64 + __builtin_clzll(ch)} if @p ch is not
- *            equal to @p 0; otherwise to @p{64 + 64 + __builtin_clzll(clh)} if
- *            @p clh is not equal to @p 0; and otherwise to @p{64 + 64 + 64 +
- *            __builtin_clzll(cl)}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18}
- *     7. If @p ex is not equal to @p 0:
- *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_19}
- *        1. Set @p ch to @p{(ch << ex) | (cl >> (128 - ex))}.
- *        2. Set @p cl to @p{cl << ex}.
- *     8. Set @p{r->ex} to @p{r->ex - ex}.
- *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_20}
+ *        13. If @p chh is not equal to @p 0:
+ *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18},
+ *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_25}
+ *            1. Set @p ex to @p{__builtin_clzll(chh)}.
+ *        14. Otherwise, if @p ch is not equal to @p 0:
+ *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18},
+ *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_26}
+ *            1. Set @p ex to @p{64 + __builtin_clzll(ch)}.
+ *        15. Otherwise, if @p clh is not equal to @p 0:
+ *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18},
+ *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_27}
+ *            1. Set @p ex to @p{64 + (64 + __builtin_clzll(clh))}.
+ *        16. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_18},
+ *            @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_28}
+ *            1. Set @p ex to @p{64 + (64 + (64 + __builtin_clzll(cl)))}.
+ *     10. If @p ex is not equal to @p 0:
+ *         @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_19}
+ *         1. Set @p ch to @p{(ch << ex) | (cl >> (128 - ex))}.
+ *         2. Set @p cl to @p{cl << ex}.
+ *     11. Set @p{r->ex} to @p{r->ex - ex}.
+ *         @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_20}
  * 14. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_21},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22}
  *     1. Call @p addu128() with the arguments @p ah, @p bh and @p{&ch}, and
@@ -2340,7 +2419,11 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
 
   if (k > 0) {
     if (k >= 128) {
-      bl = (k < 256) ? bh >> (k - 128) : 0;
+      if (k < 256) {
+        bl = bh >> (k - 128);
+      } else {
+        bl = 0;
+      }
       bh = 0;
     } else { /* 1 <= k <= 127 */
       bl = (bl >> k) | (bh << (128 - k));
@@ -2366,11 +2449,15 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
     }
     /* we cannot have C=0 since |A| > |B| */
     uint64_t chh = ch >> 64, clh = cl >> 64;
-    ex =
-      chh ? __builtin_clzll(chh)
-      : 64 + (ch ? __builtin_clzll(ch)
-              : 64 + (clh ? __builtin_clzll(clh)
-                      : 64 + __builtin_clzll(cl)));
+    if (chh != 0) {
+      ex = __builtin_clzll(chh);
+    } else if (ch != 0) {
+      ex = 64 + __builtin_clzll(ch);
+    } else if (clh != 0) {
+      ex = 64 + (64 + __builtin_clzll(clh));
+    } else {
+      ex = 64 + (64 + (64 + __builtin_clzll(cl)));
+    }
     /* ex < 256 since |A| > |B| */
 
     /* If ex=0 or ex=1, the rounding error is bounded by 2 ulps. */
@@ -2420,11 +2507,15 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
         /* we cannot have C=0 since |A| > |B| */
         chh = ch >> 64;
         clh = cl >> 64;
-        ex =
-          chh ? __builtin_clzll(chh)
-          : 64 + (ch ? __builtin_clzll(ch)
-                  : 64 + (clh ? __builtin_clzll(clh)
-                          : 64 + __builtin_clzll(cl)));
+        if (chh != 0) {
+          ex = __builtin_clzll(chh);
+        } else if (ch != 0) {
+          ex = 64 + __builtin_clzll(ch);
+        } else if (clh != 0) {
+          ex = 64 + (64 + __builtin_clzll(clh));
+        } else {
+          ex = 64 + (64 + (64 + __builtin_clzll(cl)));
+        }
       }
     if (ex) {
       ch = (ch << ex) | (cl >> (128 - ex));
@@ -2530,7 +2621,11 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_09,
  *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_10,
  *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_11,
- *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_12}
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_12,
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_13,
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_14,
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_15,
+ *     LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_16}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_01}: If the significand of @p a is
@@ -2560,17 +2655,13 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
  *   (|a| > |b|), @p add_qint_22() shall set @p ah to @p{a->rh}, @p bh to
  *   @p{b->rh}, @p m_ex to @p{a->ex}, @p k to @p{a->ex - b->ex} (as a uint64_t),
- *   @p sgn to @p{a->sgn} and @p{r->ex} to @p m_ex, and, if and only if @p k is
- *   greater than 0, @p bh to 0 if @p k is at least 128 and to @p{bh >> k} if it
- *   is not.
+ *   @p sgn to @p{a->sgn} and @p{r->ex} to @p m_ex.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_07}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
  *   (|a| > |b|), and @p{a->sgn ^ b->sgn} is not 0 (different signs),
  *   @p add_qint_22() shall then set @p ch to @p{ah - bh}, @p chh to @p{ch >>
- *   64} and @p ex to the number of leading zero bits of @p ch
- *   (@p{__builtin_clzll()} of @p chh if it is not 0, else of the lower 64 bits
- *   of @p ch plus 64).
+ *   64} and @p ex to the number of leading zero bits of @p ch.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_08}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
@@ -2579,8 +2670,7 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *   ex}, @p bh to @p{b->rh << (ex - k)} if @p ex is at least @p k and to
  *   @p{b->rh >> (k - ex)} if it is not, @p{r->ex} to @p{r->ex - ex}, @p ch to
  *   @p{ah - bh}, @p chh to @p{ch >> 64} and @p ex to the number of leading zero
- *   bits of @p ch (@p{__builtin_clzll()} of @p chh if it is not 0, else of the
- *   lower 64 bits of @p ch plus 64).
+ *   bits of @p ch.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_09}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
@@ -2604,6 +2694,24 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
  *   (|a| > |b|), @p add_qint_22() shall then set @p{r->sgn} to @p sgn,
  *   @p{r->rh} to @p ch and @p{r->rl} to 0.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_13}: If @p a and @p b have nonzero
+ *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
+ *   (|a| > |b|), and @p k is at least 128, @p add_qint_22() shall then set
+ *   @p bh to 0.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_14}: If @p a and @p b have nonzero
+ *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
+ *   (|a| > |b|), and @p k is greater than 0 and less than 128, @p add_qint_22()
+ *   shall then set @p bh to @p{bh >> k}.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_15}: If @p chh is not 0,
+ *   @p add_qint_22() shall take @p{__builtin_clzll(chh)} as the number of
+ *   leading zero bits of @p ch.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_16}: If @p chh is 0,
+ *   @p add_qint_22() shall take 64 plus @p{__builtin_clzll(ch)} as the number
+ *   of leading zero bits of @p ch.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
  *
  * @design
@@ -2640,8 +2748,11 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}
  * 8. If @p k is greater than @p 0:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}
- *    1. Set @p bh to @p 0 if @p k is greater than or equal to @p 128, and to
- *       @p{bh >> k} if it is not.
+ *    1. If @p k is greater than or equal to @p 128:
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_13}
+ *       1. Set @p bh to @p 0.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_14}
+ *       1. Set @p bh to @p{bh >> k}.
  * 9. Set @p sgn to @p{a->sgn}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}
  * 10. Set @p{r->ex} to @p m_ex. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}
  * 11. If @p{a->sgn ^ b->sgn} is not equal to @p 0:
@@ -2652,10 +2763,14 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_07}
  *     2. Set @p chh to @p{ch >> 64}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_07}
- *     3. Set @p ex to @p{__builtin_clzll(chh)} if @p chh is not equal to @p 0,
- *        and @p{64 + __builtin_clzll(ch)} if it is.
- *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_07}
- *     4. If @p ex is greater than @p 0:
+ *     3. If @p chh is not equal to @p 0:
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_07},
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_15}
+ *        1. Set @p ex to @p{__builtin_clzll(chh)}.
+ *     4. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_07},
+ *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_16}
+ *        1. Set @p ex to @p{64 + __builtin_clzll(ch)}.
+ *     5. If @p ex is greater than @p 0:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_08}
  *        1. Set @p ah to @p{ah << ex}.
  *        2. If @p ex is greater than or equal to @p k:
@@ -2665,11 +2780,16 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *        4. Set @p{r->ex} to @p{r->ex - ex}.
  *        5. Set @p ch to @p{ah - bh}.
  *        6. Set @p chh to @p{ch >> 64}.
- *        7. Set @p ex to @p{__builtin_clzll(chh)} if @p chh is not equal to
- *           @p 0, and @p{64 + __builtin_clzll(ch)} if it is.
- *     5. Set @p ch to @p{ch << ex}.
+ *        7. If @p chh is not equal to @p 0:
+ *           @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_08},
+ *           @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_15}
+ *           1. Set @p ex to @p{__builtin_clzll(chh)}.
+ *        8. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_08},
+ *           @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_16}
+ *           1. Set @p ex to @p{64 + __builtin_clzll(ch)}.
+ *     6. Set @p ch to @p{ch << ex}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_09}
- *     6. Set @p{r->ex} to @p{r->ex - ex}.
+ *     7. Set @p{r->ex} to @p{r->ex - ex}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_09}
  * 12. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_10},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_11}
@@ -2727,7 +2847,11 @@ add_qint_22 (qint64_t *r, const qint64_t *a, const qint64_t *b) {
   uint64_t k = a->ex - b->ex;
 
   if (k > 0) {
-    bh = (k >= 128) ? 0 : bh >> k;
+    if (k >= 128) {
+      bh = 0;
+    } else {
+      bh = bh >> k;
+    }
   }
 
   /* now we have to add ah + bh, with error <= 1 ulp
@@ -2745,7 +2869,11 @@ add_qint_22 (qint64_t *r, const qint64_t *a, const qint64_t *b) {
 
     /* we cannot have ch=0 since |A| > |B| */
     uint64_t chh = ch >> 64;
-    ex = chh ? __builtin_clzll(chh) : 64 + __builtin_clzll(ch);
+    if (chh != 0) {
+      ex = __builtin_clzll(chh);
+    } else {
+      ex = 64 + __builtin_clzll(ch);
+    }
 
     /* ex < 128 since |A| > |B| */
 
@@ -2766,7 +2894,11 @@ add_qint_22 (qint64_t *r, const qint64_t *a, const qint64_t *b) {
 
         /* we cannot have C=0 since |A| > |B| */
         chh = ch >> 64;
-        ex = chh ? __builtin_clzll(chh) : 64 + __builtin_clzll(ch);
+        if (chh != 0) {
+          ex = __builtin_clzll(chh);
+        } else {
+          ex = 64 + __builtin_clzll(ch);
+        }
         /* rounding error is bounded by 1 ulp(128) */
       }
     ch = ch << ex;
@@ -7175,7 +7307,7 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
  *   (shiftamnt - 1)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_03}: If @p shiftamnt is 0,
- *   @p q_log2pow() shall then leave @p extra_int as it is (@p{extra_int - 0}).
+ *   @p q_log2pow() shall then leave @p extra_int as it is.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}: @p q_log2pow() shall then, in
  *   this order, set @p{cvt_x.m} to @p{cvt_x.m << shiftamnt}; set @p{cvt_x.e} to
@@ -7202,10 +7334,11 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
  * 3. Set @p shiftamnt to @p{__builtin_clzll(cvt_x.m)}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
- * 4. Set @p extra_int to @p{extra_int - (shiftamnt - 1)} if @p shiftamnt is not
- *    equal to @p 0, and to @p{extra_int - 0} if it is.
+ * 4. If @p shiftamnt is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_02},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_03}
+ *    1. Subtract @p{shiftamnt - 1} from @p extra_int.
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_02}
  * 5. Set @p{cvt_x.m} to @p{cvt_x.m << shiftamnt}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 6. Set @p{cvt_x.e} to @p 16383. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
@@ -7262,7 +7395,9 @@ void q_log2pow(qint64_t* r, long double x, long double y) {
 	// We know x is not 0 so not UB
 	int shiftamnt = __builtin_clzll(cvt_x.m);
 
-	extra_int -= shiftamnt ? (shiftamnt - 1) : 0;
+	if (shiftamnt != 0) {
+	  extra_int -= shiftamnt - 1;
+	}
 	cvt_x.m <<= shiftamnt; // Handle denormals
 	cvt_x.e = 16383; // new wanted exponent
 	x = cvt_x.f; // original x = 2^extra_int * x
@@ -7465,11 +7600,11 @@ void q_log2pow(qint64_t* r, long double x, long double y) {
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2XS_04}: If @p corr_h is then not 0,
  *   @p q_exp2xs() shall set @p shift to @p{__builtin_clzll(corr_h)}; set
  *   @p corr_h to @p{(uint64_t)corr_h << shift}; set @p corr_h to @p{corr_h |
- *   (corr_l >> (128 - shift))} if @p shift is not equal to @p 0, and to
- *   @p{corr_h | 0} if it is; set @p corr_l to @p{corr_l << shift}; set
- *   @p{corr->hh} to @p corr_h; set @p{corr->hl} to @p{corr_l >> 64}; set
- *   @p{corr->lh} to @p{(uint64_t) corr_l}; set @p{corr->ll} to @p 0; set
- *   @p{corr->sgn} to @p sgn; set @p{corr->ex} to @p{exponent - shift}.
+ *   (corr_l >> (128 - shift))} if and only if @p shift is not 0; set @p corr_l
+ *   to @p{corr_l << shift}; set @p{corr->hh} to @p corr_h; set @p{corr->hl} to
+ *   @p{corr_l >> 64}; set @p{corr->lh} to @p{(uint64_t) corr_l}; set
+ *   @p{corr->ll} to @p 0; set @p{corr->sgn} to @p sgn; set @p{corr->ex} to
+ *   @p{exponent - shift}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2XS_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2XS_05}: @p q_exp2xs() shall then, in
  *   this order, call @p mul_qint_22() with the arguments @p acc0, @p tmp0 and
@@ -7522,8 +7657,8 @@ void q_log2pow(qint64_t* r, long double x, long double y) {
  * 21. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2XS_04}
  *     1. Set @p shift to @p{__builtin_clzll(corr_h)}.
  *     2. Set @p corr_h to @p{(uint64_t)corr_h << shift}.
- *     3. Set @p corr_h to @p{corr_h | (corr_l >> (128 - shift))} if @p shift is
- *        not equal to @p 0, and to @p{corr_h | 0} if it is.
+ *     3. If @p shift is not equal to @p 0:
+ *        1. Set the bits @p{corr_l >> (128 - shift)} in @p corr_h.
  *     4. Set @p corr_l to @p{corr_l << shift}.
  *     5. Set @p{corr->hh} to @p corr_h.
  *     6. Set @p{corr->hl} to @p{corr_l >> 64}.
@@ -7596,7 +7731,9 @@ void q_exp2xs(qint64_t* r, uint64_t fracpart, qint64_t* corr) {
 		// Convert corr_h and corr_l to a qint
 		int shift = __builtin_clzll(corr_h);
 		corr_h = (uint64_t)corr_h << shift;
-		corr_h |= shift ? (corr_l >> (128 - shift)) : 0;
+		if (shift != 0) {
+			corr_h |= corr_l >> (128 - shift);
+		}
 		corr_l <<= shift;
 		corr->hh = corr_h;
 		corr->hl = corr_l >> 64;
@@ -7790,16 +7927,14 @@ void q_exp2poly(qint64_t* r, const qint64_t* x) {
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_Q_EXP2_01,
  *     LLRQ_LIBM_POWL_X86_64_Q_EXP2_02, LLRQ_LIBM_POWL_X86_64_Q_EXP2_03,
  *     LLRQ_LIBM_POWL_X86_64_Q_EXP2_04, LLRQ_LIBM_POWL_X86_64_Q_EXP2_05,
- *     LLRQ_LIBM_POWL_X86_64_Q_EXP2_06}
+ *     LLRQ_LIBM_POWL_X86_64_Q_EXP2_06, LLRQ_LIBM_POWL_X86_64_Q_EXP2_07,
+ *     LLRQ_LIBM_POWL_X86_64_Q_EXP2_08}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_01}: @p q_exp2() shall set @p xs to
- *   @p{x->hh >> (43 - x->ex)} if @p{x->ex} is at least -20 and to 0 if it is
- *   not, @p{reducted->hh} to @p{xs << (43 - x->ex)} if @p{x->ex} is at least
- *   -20 and to 0 if it is not, @p{reducted->hl}, @p{reducted->lh} and
- *   @p{reducted->ll} to 0, @p{reducted->sgn} to @p{x->sgn ^ 1} and
- *   @p{reducted->ex} to @p{x->ex}, and call @p add_qint() once with
- *   @p reducted, @p x and @p reducted.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_01}: @p q_exp2() shall then set
+ *   @p{reducted->hl}, @p{reducted->lh} and @p{reducted->ll} to 0,
+ *   @p{reducted->sgn} to @p{x->sgn ^ 1} and @p{reducted->ex} to @p{x->ex}, and
+ *   call @p add_qint() once with @p reducted, @p x and @p reducted.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_02}: If @p{x->sgn} is not 0,
  *   @p q_exp2() shall then set @p fracpart to @p{(1 << 20) - xs}.
@@ -7822,14 +7957,22 @@ void q_exp2poly(qint64_t* r, const qint64_t* x) {
  *   arguments @p r, @p exp2red and @p exp2frac; set @p{r->ex} to @p{r->ex +
  *   extra_exp}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_07}: If @p{x->ex} is at least -20,
+ *   @p q_exp2() shall set @p xs to @p{x->hh >> (43 - x->ex)} and
+ *   @p{reducted->hh} to @p{xs << (43 - x->ex)}.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_08}: If @p{x->ex} is less than -20,
+ *   @p q_exp2() shall set @p xs and @p{reducted->hh} to 0.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
  *
  * @design
- * 1. Set @p xs to @p{x->hh >> (43 - x->ex)} if @p{x->ex} is greater than or
- *    equal to @p -20, and to @p 0 if it is not.
- *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
- * 2. Set @p{reducted->hh} to @p{xs << (43 - x->ex)} if @p{x->ex} is greater
- *    than or equal to @p -20, and to @p 0 if it is not.
- *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
+ * 1. If @p{x->ex} is greater than or equal to @p -20:
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_07}
+ *    1. Set @p xs to @p{x->hh >> (43 - x->ex)}.
+ *    2. Set @p{reducted->hh} to @p{xs << (43 - x->ex)}.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_08}
+ *    1. Set @p xs to @p 0.
+ *    2. Set @p{reducted->hh} to @p 0.
  * 3. Set @p{reducted->ll} to @p 0, then @p{reducted->lh} to @p{reducted->ll},
  *    then @p{reducted->hl} to @p{reducted->lh}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
@@ -7874,12 +8017,18 @@ void q_exp2poly(qint64_t* r, const qint64_t* x) {
  */
 inline static
 void q_exp2(qint64_t* r, const qint64_t* x) {
-	uint64_t xs = x->ex >= -20 ? (x->hh >> (43 - x->ex)) : 0;
+	uint64_t xs;
 	// xs = trunc(2^20*x), with low bit of xs having weight 2^-20,
 	// and xs having the same (implicit) sign as x
 
 	qint64_t reducted[1];
-	reducted->hh = x->ex >= -20 ? (xs << (43 - x->ex)) : 0;
+	if(x->ex >= -20) {
+		xs = x->hh >> (43 - x->ex);
+		reducted->hh = xs << (43 - x->ex);
+	} else {
+		xs = 0;
+		reducted->hh = 0;
+	}
 	reducted->hl = reducted->lh = reducted->ll = 0;
 	reducted->sgn = x->sgn ^ 1;
 	reducted->ex = x->ex;
@@ -8773,6 +8922,8 @@ int _issnan(long double x) {
  * @locals
  * @table
  * @row{q_r, qint64_t[1], y*log2|x|, then x^y}
+ * @row{limit, long double, The value whose product underflows or overflows,
+ *   with the sign of the result}
  * @row{rm, unsigned, The rounding direction}
  * @row{subqr, qint64_t[1], The result, subnormalized}
  * @row{extralow, uint64_t[1], The bits below the result}
@@ -8817,7 +8968,8 @@ int _issnan(long double x) {
  *   rounding direction is to nearest).
  *   @traced_from{SRQ_LIBM_POW_004}
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_01,
- *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
+ *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03,
+ *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_13}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}: If @p y times the base 2
  *   logarithm of the magnitude of @p x is not greater than -2 raised to the
  *   power 15, or @p x raised to the power @p y is less than 2 raised to the
@@ -8828,7 +8980,9 @@ int _issnan(long double x) {
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_01,
  *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02,
  *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04,
- *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_05}
+ *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_05,
+ *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_12,
+ *     LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_14}
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_01}: @p accurate_path() shall
@@ -8838,12 +8992,12 @@ int _issnan(long double x) {
  *     HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03,
  *     HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02}: If @p{q_r->ex} is at least
- *   15 and @p{q_r->sgn} is not 0, @p accurate_path() shall return @p{(invert ?
- *   -0x1p-16445L : 0x1p-16445L) * .25L}.
+ *   15 and @p{q_r->sgn} is not 0, and @p invert is true, @p accurate_path()
+ *   shall return @p{-0x1p-16445L * .25L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}: If @p{q_r->ex} is at least
- *   15 and @p{q_r->sgn} is 0, @p accurate_path() shall return @p{(invert ?
- *   -0x1p16383L : 0x1p16383L) * 2L}.
+ *   15 and @p{q_r->sgn} is 0, and @p invert is true, @p accurate_path() shall
+ *   return @p{-0x1p16383L * 2L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}: If @p{q_r->ex} is less than
  *   15, @p accurate_path() shall call @p q_exp2() once with @p q_r and @p q_r,
@@ -8852,8 +9006,8 @@ int _issnan(long double x) {
  *     HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02,
  *     HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_05}: If @p{q_r->ex} is less than
- *   15 and @p{q_r->ex} is then not greater than -16448, @p accurate_path()
- *   shall return @p{(invert ? -0x1p-16445L : 0x1p-16445L) * .25L}.
+ *   15 and @p{q_r->ex} is then not greater than -16448, and @p invert is true,
+ *   @p accurate_path() shall return @p{-0x1p-16445L * .25L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_06}: If @p{q_r->ex} is less than
  *   15 and @p{q_r->ex} is then greater than -16448 after @p q_exp2(),
@@ -8899,25 +9053,62 @@ int _issnan(long double x) {
  *   once with @p{FE_UNDERFLOW} if and only if @p{cvt.e & 0x7fff} is 0, and
  *   return @p r.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_01}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_12}: If @p{q_r->ex} is less than
+ *   15 and @p{q_r->ex} is then not greater than -16448, and @p invert is false,
+ *   @p accurate_path() shall return @p{0x1p-16445L * .25L}.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_13}: If @p{q_r->ex} is at least
+ *   15 and @p{q_r->sgn} is 0, and @p invert is false, @p accurate_path() shall
+ *   return @p{0x1p16383L * 2L}.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_14}: If @p{q_r->ex} is at least
+ *   15 and @p{q_r->sgn} is not 0, and @p invert is false, @p accurate_path()
+ *   shall return @p{0x1p-16445L * .25L}.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  *
  * @design
  * 1. Call @p q_log2pow() with the arguments @p q_r, @p x and @p y.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_01}
  * 2. If @p{q_r->ex} is greater than or equal to @p 15:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02},
- *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_13},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_14}
  *    1. If @p{q_r->sgn} is not equal to @p 0:
- *       @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02}
- *       1. Return @p{(invert ? -0x1p-16445L : 0x1p-16445L) * .25L}.
- *    2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
- *       1. Return @p{(invert ? -0x1p16383L : 0x1p16383L) * 2L}.
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02},
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_14}
+ *       1. If @p invert is true:
+ *          @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02}
+ *          1. Set @p limit to @p{-0x1p-16445L}.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_14}
+ *          1. Set @p limit to @p{0x1p-16445L}.
+ *       3. Return @p{limit * .25L}.
+ *          @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02},
+ *          @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_14}
+ *    2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03},
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_13}
+ *       1. If @p invert is true:
+ *          @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
+ *          1. Set @p limit to @p{-0x1p16383L}.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_13}
+ *          1. Set @p limit to @p{0x1p16383L}.
+ *       3. Return @p{limit * 2L}.
+ *          @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03},
+ *          @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_13}
  * 3. Call @p q_exp2() with the arguments @p q_r and @p q_r.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * 4. Call @p get_rounding_mode(), and store the result in @p rm.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * 5. If @p{q_r->ex} is less than or equal to @p -16448:
- *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_05}
- *    1. Return @p{(invert ? -0x1p-16445L : 0x1p-16445L) * .25L}.
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_05},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_12}
+ *    1. If @p invert is true: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_05}
+ *       1. Set @p limit to @p{-0x1p-16445L}.
+ *    2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_12}
+ *       1. Set @p limit to @p{0x1p-16445L}.
+ *    3. Return @p{limit * .25L}.
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_05},
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_12}
  * 6. Set @p{extralow[0]} to @p 0.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_06}
  * 7. Call @p qint_subnormalize() with the arguments @p subqr, @p extralow and
@@ -8977,6 +9168,7 @@ __attribute__((cold))
 static
 long double accurate_path(long double x, long double y, fexcept_t inex,
     bool invert) {
+	long double limit;
 	qint64_t q_r[1]; q_log2pow(q_r, x, y);
 	// q_r = y*log2|x| * (1 + eps_log) with |eps_log| < 2^-249.334
 
@@ -8984,9 +9176,19 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
 		// |q_r| >= 2^15 thus |y*log2|x|| >= 2^15/(1 + 2^-249.334) >
 		// 32767
 		if(q_r->sgn) { // y*log2|x| < -32768: underflow
-			return (invert ? -0x1p-16445L : 0x1p-16445L) * .25L;
+			if (invert) {
+				limit = -0x1p-16445L;
+			} else {
+				limit = 0x1p-16445L;
+			}
+			return limit * .25L;
 		} else { // y*log2|x| > 32767: overflow
-			return (invert ? -0x1p16383L : 0x1p16383L) * 2L;
+			if (invert) {
+				limit = -0x1p16383L;
+			} else {
+				limit = 0x1p16383L;
+			}
+			return limit * 2L;
 		}
 	}
 
@@ -9010,7 +9212,12 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
 		because
 		   of errors, then round to 1p-16445.
 		*/
-		return (invert ? -0x1p-16445L : 0x1p-16445L) * .25L;
+		if (invert) {
+			limit = -0x1p-16445L;
+		} else {
+			limit = 0x1p-16445L;
+		}
+		return limit * .25L;
 	}
 
 	uint64_t extralow[1] = {0};
@@ -9205,27 +9412,30 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   @p x and raise @p{FE_DIVBYZERO}.
  *   @traced_from{SRQ_LIBM_POW_004}
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_05,
- *     LLRQ_LIBM_POWL_X86_64_POWL_14, LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *     LLRQ_LIBM_POWL_X86_64_POWL_14, LLRQ_LIBM_POWL_X86_64_POWL_15,
+ *     LLRQ_LIBM_POWL_X86_64_POWL_33}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_07}: If @p x is +0 or -0 and @p y is
  *   finite, negative and not an odd integer, @p powl() shall return
  *   @p{HUGE_VALL} and raise @p{FE_DIVBYZERO}.
  *   @traced_from{SRQ_LIBM_POW_004}
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_14,
- *     LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *     LLRQ_LIBM_POWL_X86_64_POWL_15, LLRQ_LIBM_POWL_X86_64_POWL_33}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_08}: If @p x is +0 or -0 and @p y is
  *   -infinity, @p powl() shall return +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_15,
+ *     LLRQ_LIBM_POWL_X86_64_POWL_33}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_09}: If @p x is +0 or -0 and @p y is a
  *   positive odd integer, @p powl() shall return @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_05,
- *     LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *     LLRQ_LIBM_POWL_X86_64_POWL_15, LLRQ_LIBM_POWL_X86_64_POWL_33}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_10}: If @p x is +0 or -0 and @p y is
  *   positive and not an odd integer, +infinity included, @p powl() shall return
  *   +0.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_15,
+ *     LLRQ_LIBM_POWL_X86_64_POWL_33}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_11}: If @p x is -1 and @p y is an
  *   infinity, @p powl() shall return 1.
  *   @traced_from{SRQ_LIBM_POW_004}
@@ -9250,22 +9460,24 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   negative odd integer, @p powl() shall return 0 with the sign of @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_05,
- *     LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *     LLRQ_LIBM_POWL_X86_64_POWL_10, LLRQ_LIBM_POWL_X86_64_POWL_32}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_17}: If @p x is an infinity and @p y is
  *   negative and not an odd integer, -infinity included, @p powl() shall return
  *   +0.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_10,
+ *     LLRQ_LIBM_POWL_X86_64_POWL_32}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_18}: If @p x is an infinity and @p y is a
  *   positive odd integer, @p powl() shall return @p x.
  *   @traced_from{SRQ_LIBM_POW_004}
  *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_05,
- *     LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *     LLRQ_LIBM_POWL_X86_64_POWL_10, LLRQ_LIBM_POWL_X86_64_POWL_32}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_19}: If @p x is an infinity and @p y is
  *   positive and not an odd integer, +infinity included, @p powl() shall return
  *   +infinity.
  *   @traced_from{SRQ_LIBM_POW_004}
- *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *   @traces_to{LLRQ_LIBM_POWL_X86_64_POWL_01, LLRQ_LIBM_POWL_X86_64_POWL_10,
+ *     LLRQ_LIBM_POWL_X86_64_POWL_32}
  * - @hlrid{HLRQ_LIBM_POWL_X86_64_POWL_20}: If @p x and @p y are finite and the
  *   magnitude of @p x raised to the power @p y is greater than the largest
  *   finite long double, @p powl() shall return @p{HUGE_VALL} with the sign of
@@ -9353,8 +9565,7 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_10}: If @p x_exp is @p{0x7fff - 16383}
  *   (@p x is an infinity or a NaN), @p x and @p y are not NaNs and @p y is not
- *   zero, @p powl() shall return @p{sign * 0L} if @p lt1 is true and @p{sign *
- *   inf} if it is not.
+ *   zero, and @p lt1 is true, @p powl() shall return @p{sign * 0L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_16, HLRQ_LIBM_POWL_X86_64_POWL_17,
  *     HLRQ_LIBM_POWL_X86_64_POWL_18, HLRQ_LIBM_POWL_X86_64_POWL_19}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_11}: If @p x_exp is not @p{0x7fff -
@@ -9381,8 +9592,8 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_06, HLRQ_LIBM_POWL_X86_64_POWL_07}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_15}: If @p x_exp is not @p{0x7fff -
  *   16383} and @p{cvt_x.m} is 0 (@p x is +0 or -0), @p y is not a NaN and
- *   @p{cvt_y.m} is not 0, @p powl() shall then return @p{sign * 0L} if @p lt1
- *   is true and @p{sign * inf} if it is not.
+ *   @p{cvt_y.m} is not 0, and @p lt1 is true, @p powl() shall then return
+ *   @p{sign * 0L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_06, HLRQ_LIBM_POWL_X86_64_POWL_07,
  *     HLRQ_LIBM_POWL_X86_64_POWL_08, HLRQ_LIBM_POWL_X86_64_POWL_09,
  *     HLRQ_LIBM_POWL_X86_64_POWL_10}
@@ -9500,6 +9711,18 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   @p fail is then true, @p powl() shall call @p accurate_path() once with
  *   @p x, @p y, @p inex and @p invert, and return its result.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_01, HLRQ_LIBM_POWL_X86_64_POWL_20}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_32}: If @p x_exp is @p{0x7fff - 16383}
+ *   (@p x is an infinity or a NaN), @p x and @p y are not NaNs and @p y is not
+ *   zero, and @p lt1 is false, @p powl() shall return @p{sign * inf}.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_16, HLRQ_LIBM_POWL_X86_64_POWL_17,
+ *     HLRQ_LIBM_POWL_X86_64_POWL_18, HLRQ_LIBM_POWL_X86_64_POWL_19}
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_33}: If @p x_exp is not @p{0x7fff -
+ *   16383} and @p{cvt_x.m} is 0 (@p x is +0 or -0), @p y is not a NaN and
+ *   @p{cvt_y.m} is not 0, and @p lt1 is false, @p powl() shall then return
+ *   @p{sign * inf}.
+ *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_06, HLRQ_LIBM_POWL_X86_64_POWL_07,
+ *     HLRQ_LIBM_POWL_X86_64_POWL_08, HLRQ_LIBM_POWL_X86_64_POWL_09,
+ *     HLRQ_LIBM_POWL_X86_64_POWL_10}
  *
  * @design
  * 1. Set @p{cvt_x.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
@@ -9538,7 +9761,8 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_07},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_08},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_09},
- *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_10},
+ *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_32}
  *    1. If @p{_issnan()} called with the argument @p x returns a value not
  *       equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_06}
  *       1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
@@ -9553,14 +9777,17 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *          equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_08}
  *          1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
  *       2. Return @p{__builtin_nanl("")}.
- *    4. Return @p{sign * 0L} if @p lt1 is true, and @p{sign * inf} if it is
- *       not. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *    4. If @p lt1 is true: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *       1. Return @p{sign * 0L}.
+ *    5. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_32}
+ *       1. Return @p{sign * inf}.
  * 10. Otherwise, if @p{cvt_x.m} is equal to @p 0:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_11},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_12},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_13},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_14},
- *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_15},
+ *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_33}
  *     1. If @p{_isnan()} called with the argument @p y returns a value not
  *        equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_11},
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_12}
@@ -9574,8 +9801,10 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *     3. If @p{cvt_y.e >> 15} is not equal to @p 0 and @p{cvt_y.e} is not equal
  *        to @p{0xffff}: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_14}
  *        1. Call @p feraiseexcept() with the argument @p{FE_DIVBYZERO}.
- *     4. Return @p{sign * 0L} if @p lt1 is true, and @p{sign * inf} if it is
- *        not. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *     4. If @p lt1 is true: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *        1. Return @p{sign * 0L}.
+ *     5. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_33}
+ *        1. Return @p{sign * inf}.
  * 11. Otherwise, if @p y_exp is greater than or equal to @p 78:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_16},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_17},
@@ -9717,7 +9946,11 @@ long double powl(long double x, long double y) {
 			return __builtin_nanl("");
 		}
 		// Here x == +-infty and y != 0
-		return lt1 ? sign * 0L : sign * inf;
+		if (lt1) {
+			return sign * 0L;
+		} else {
+			return sign * inf;
+		}
 	}
 	// From now on, x is normal
 	else if(__builtin_expect(!cvt_x.m, 0)) { // x == +-0
@@ -9727,7 +9960,11 @@ long double powl(long double x, long double y) {
 		if(cvt_y.e >> 15 && cvt_y.e != 0xffff) {
 		  feraiseexcept(FE_DIVBYZERO);
 		}
-		return lt1 ? sign * 0L : sign * inf;
+		if (lt1) {
+			return sign * 0L;
+		} else {
+			return sign * inf;
+		}
 	}
 
 	/* For |y| >= 2^78, and |x| <> 1, the smallest value of

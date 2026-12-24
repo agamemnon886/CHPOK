@@ -28,7 +28,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /*
@@ -215,5 +216,9 @@ asinhl(long double x)
 	    t = x * x;
 	    w = log1pl(fabsl(x) + t / (one + sqrtl(one + t)));
 	}
-	return (hx & 0x8000) == 0 ? w : -w;
+	if ((hx & 0x8000) == 0) {
+	    return w;
+	} else {
+	    return -w;
+	}
 }

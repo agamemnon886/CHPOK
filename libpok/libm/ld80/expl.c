@@ -61,7 +61,8 @@
  * functions have Doxygen headers, with their requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -925,9 +926,11 @@ expl(long double x)
  *    1. If @p ix is less than @p{LDBL_EXP_BIAS - 74}:
  *       @llrref{LLRQ_LIBM_EXPL_X86_64_EXPM1L_06},
  *       @llrref{LLRQ_LIBM_EXPL_X86_64_EXPM1L_07}
- *       1. Return @p x if @p x is equal to @p 0, and @p{(0x1p100 * x +
- *          fabsl(x)) * 0x1p-100} if it is not (calling @p fabsl() with the
- *          argument @p x).
+ *       1. If @p x is equal to @p 0: @llrref{LLRQ_LIBM_EXPL_X86_64_EXPM1L_06}
+ *          1. Return @p x.
+ *       2. Otherwise: @llrref{LLRQ_LIBM_EXPL_X86_64_EXPM1L_07}
+ *          1. Call @p fabsl() with the argument @p x, and return @p{(0x1p100 *
+ *             x + fabsl(x)) * 0x1p-100}.
  *    2. Set @p x2 to @p{x * x}. @llrref{LLRQ_LIBM_EXPL_X86_64_EXPM1L_08}
  *    3. Set @p x4 to @p{x2 * x2}. @llrref{LLRQ_LIBM_EXPL_X86_64_EXPM1L_08}
  *    4. Set @p q to @p{x4 * (x2 * (x4 * (x2 * B12 + (x * B11 + B10)) + (x2 *
@@ -1036,8 +1039,11 @@ expm1l(long double x)
 		if (ix < LDBL_EXP_BIAS - 74) {
 			/* |x| < 0x1p-74 (includes pseudos) */
 			/* x (rounded) with inexact if x != 0: */
-			return (x == 0 ? x :
-			    (0x1p100 * x + fabsl(x)) * 0x1p-100);
+			if (x == 0) {
+				return x;
+			} else {
+				return (0x1p100 * x + fabsl(x)) * 0x1p-100;
+			}
 		}
 
 		x2 = x * x;

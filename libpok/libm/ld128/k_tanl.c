@@ -18,7 +18,8 @@
  * headers, with their requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -158,7 +159,10 @@ T57 = 1.4912469681508012e-10;		/*  0x147edbdba6f43a.0p-85 */
  *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_04,
  *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05,
  *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_06,
- *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_07}
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_07,
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_09,
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_10,
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_11}
  * - @hlrid{HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02}: If @p y is 0 or less in
  *   magnitude than half an ulp of @p x, and the magnitude of @p x is not
  *   greater than 0.7854 (just above pi/4), @p x is not 0 and @p iy is 1,
@@ -171,12 +175,14 @@ T57 = 1.4912469681508012e-10;		/*  0x147edbdba6f43a.0p-85 */
  *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_04,
  *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05,
  *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_06,
- *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_08}
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_08,
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_09,
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_10,
+ *     LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_11}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01}: @p{__kernel_tanl()} shall
- *   set @p iy to -1 if @p iy is 1 and to 1 if it is not, and @p osign to 1.0 if
- *   @p x is at least 0 and to -1.0 if it is not.
+ * - @llrid{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01}: If @p iy is 1,
+ *   @p{__kernel_tanl()} shall set @p iy to -1.
  *   @traced_from{HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01,
  *     HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02}
  * - @llrid{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02}: If the result of
@@ -219,13 +225,31 @@ T57 = 1.4912469681508012e-10;		/*  0x147edbdba6f43a.0p-85 */
  *   @p t to @p{-1.0 / w}, @p t to @p{t + 0x1p32 - 0x1p32} and @p s to @p{1.0 +
  *   t * z}, and return @p{t + a * (s + t * v)}.
  *   @traced_from{HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02}
+ * - @llrid{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_09}: If @p iy is not 1,
+ *   @p{__kernel_tanl()} shall set @p iy to 1.
+ *   @traced_from{HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01,
+ *     HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02}
+ * - @llrid{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_10}: If @p x is at least 0,
+ *   @p{__kernel_tanl()} shall set @p osign to 1.0.
+ *   @traced_from{HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01,
+ *     HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02}
+ * - @llrid{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_11}: If @p x is not at least 0,
+ *   @p{__kernel_tanl()} shall set @p osign to -1.0.
+ *   @traced_from{HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01,
+ *     HLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02}
  *
  * @design
- * 1. Set @p iy to @p{(iy == 1 ? -1 : 1)}.
+ * 1. If @p iy is equal to @p 1:
  *    @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01}
- * 2. Set @p osign to @p{(x >= 0 ? 1.0 : -1.0)}.
- *    @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_01}
- * 3. If @p{fabsl(x)} is greater than or equal to @p{0.67434}:
+ *    1. Set @p iy to @p -1.
+ * 2. Otherwise: @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_09}
+ *    1. Set @p iy to @p 1.
+ * 3. If @p x is greater than or equal to @p 0:
+ *    @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_10}
+ *    1. Set @p osign to @p{1.0}.
+ * 4. Otherwise: @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_11}
+ *    1. Set @p osign to @p{-1.0}.
+ * 5. If @p{fabsl(x)} is greater than or equal to @p{0.67434}:
  *    @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_02},
  *    @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_03}
  *    1. If @p x is less than @p 0:
@@ -239,30 +263,30 @@ T57 = 1.4912469681508012e-10;		/*  0x147edbdba6f43a.0p-85 */
  *    4. Set @p x to @p{z + w}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_03}
  *    5. Set @p y to @p{0.0}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_03}
  *    6. Set @p i to @p 1. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_03}
- * 4. Otherwise: @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_04}
+ * 6. Otherwise: @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_04}
  *    1. Set @p i to @p 0.
- * 5. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 6. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 7. Set @p r to @p{T5 + w * (T9 + w * (T13 + w * (T17 + w * (T21 + w * (T25 +
+ * 7. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
+ * 8. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
+ * 9. Set @p r to @p{T5 + w * (T9 + w * (T13 + w * (T17 + w * (T21 + w * (T25 +
  *    w * (T29 + w * (T33 + w * (T37 + w * (T41 + w * (T45 + w * (T49 + w *
  *    (T53 + w * T57))))))))))))}.
  *    @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 8. Set @p v to @p{z * (T7 + w * (T11 + w * (T15 + w * (T19 + w * (T23 + w *
- *    (T27 + w * (T31 + w * (T35 + w * (T39 + w * (T43 + w * (T47 + w * (T51 +
- *    w * T55))))))))))))}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 9. Set @p s to @p{z * x}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 10. Set @p r to @p{y + z * (s * (r + v) + y)}.
+ * 10. Set @p v to @p{z * (T7 + w * (T11 + w * (T15 + w * (T19 + w * (T23 + w *
+ *     (T27 + w * (T31 + w * (T35 + w * (T39 + w * (T43 + w * (T47 + w * (T51 +
+ *     w * T55))))))))))))}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
+ * 11. Set @p s to @p{z * x}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
+ * 12. Set @p r to @p{y + z * (s * (r + v) + y)}.
  *     @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 11. Add @p{T3 * s} to @p r. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 12. Set @p w to @p{x + r}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
- * 13. If @p i is equal to @p 1:
+ * 13. Add @p{T3 * s} to @p r. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
+ * 14. Set @p w to @p{x + r}. @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_05}
+ * 15. If @p i is equal to @p 1:
  *     @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_06}
  *     1. Set @p v to @p{(long double) iy}.
  *     2. Return @p{osign * (v - 2.0 * (x - (w * w / (w + v) - r)))}.
- * 14. If @p iy is equal to @p 1:
+ * 16. If @p iy is equal to @p 1:
  *     @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_07}
  *     1. Return @p w.
- * 15. Otherwise: @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_08}
+ * 17. Otherwise: @llrref{LLRQ_LIBM_K_TANL_ARM64___KERNEL_TANL_08}
  *     1. Set @p z to @p w.
  *     2. Set @p z to @p{z + 0x1p32 - 0x1p32}.
  *     3. Set @p v to @p{r - (z - x)}.
@@ -280,8 +304,16 @@ __kernel_tanl(long double x, long double y, int iy) {
 	long double osign;
 	int i;
 
-	iy = (iy == 1 ? -1 : 1);	/* XXX recover original interface */
-	osign = (x >= 0 ? 1.0 : -1.0);	/* XXX slow, probably wrong for -0 */
+	if (iy == 1) {	/* XXX recover original interface */
+		iy = -1;
+	} else {
+		iy = 1;
+	}
+	if (x >= 0) {	/* XXX slow, probably wrong for -0 */
+		osign = 1.0;
+	} else {
+		osign = -1.0;
+	}
 	if (fabsl(x) >= 0.67434) {
 		if (x < 0) {
 			x = -x;

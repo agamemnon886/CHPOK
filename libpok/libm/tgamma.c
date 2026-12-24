@@ -49,7 +49,8 @@
  * requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /*
@@ -797,11 +798,19 @@ __exp__D(double x, double c)
 			return (ldexp(1 + (hi - (lo - c)), k));
 		} else {
 			/* exp(-INF) is 0. exp(-big) underflows to 0.  */
-			return (isfinite(x) ? ldexp(1., -5000) : 0);
+			if (isfinite(x)) {
+				return ldexp(1., -5000);
+			} else {
+				return 0;
+			}
 		}
 	} else {
 	/* exp(INF) is INF, exp(+big#) overflows to INF */
-		return (isfinite(x) ? ldexp(1., 5000) : x);
+		if (isfinite(x)) {
+			return ldexp(1., 5000);
+		} else {
+			return x;
+		}
 	}
 }
 

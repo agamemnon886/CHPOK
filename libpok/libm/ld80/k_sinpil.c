@@ -35,7 +35,8 @@
  * function have Doxygen headers, with their requirements.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -96,7 +97,9 @@ pi_lo = 1.21542010130123852029e-10L;
  *   is to nearest.
  *   @traced_from{SRQ_LIBM_ERF_004, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_02,
- *     LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_03}
+ *     LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_03,
+ *     LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_04,
+ *     LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_05}
  * - @hlrid{HLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_02}: If @p x is +0 or -0,
  *   @p{__kernel_sinpil()} shall return @p x.
  *   @traced_from{SRQ_LIBM_ERF_004}
@@ -118,9 +121,16 @@ pi_lo = 1.21542010130123852029e-10L;
  *   @p{0x3fdd}, @p{__kernel_sinpil()} shall set @p hi to @p ax, the magnitude
  *   of @p x, converted to a float, @p lo to @p{(ax - hi) * (pi_lo + pi_hi) +
  *   hi * pi_lo} and @p hi to @p{hi * pi_hi}, then @p hi and @p lo to their sum
- *   rounded and its error, set @p s to the result of @p{__kernel_sinl()} called
- *   once with @p hi, @p lo and 1, and return @p{-s} if the sign bit of @p hx is
- *   set and @p s if it is not.
+ *   rounded and its error, and set @p s to the result of @p{__kernel_sinl()}
+ *   called once with @p hi, @p lo and 1.
+ *   @traced_from{HLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_01}
+ * - @llrid{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_04}: If @p ix is at least
+ *   @p{0x3fdd} and the sign bit of @p hx is set, @p{__kernel_sinpil()} shall
+ *   return @p{-s}.
+ *   @traced_from{HLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_01}
+ * - @llrid{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_05}: If @p ix is at least
+ *   @p{0x3fdd} and the sign bit of @p hx is not set, @p{__kernel_sinpil()}
+ *   shall return @p s.
  *   @traced_from{HLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_01}
  *
  * @design
@@ -163,8 +173,11 @@ pi_lo = 1.21542010130123852029e-10L;
  * 11. Set @p hi to @p s. @llrref{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_03}
  * 12. Call @p{__kernel_sinl()} with the arguments @p hi, @p lo and @p 1, and
  *     store the result in @p s. @llrref{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_03}
- * 13. Return @p{((hx & 0x8000) ? -s : s)}.
- *     @llrref{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_03}
+ * 13. If @p{(hx & 0x8000)} is not equal to @p 0:
+ *     @llrref{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_04}
+ *     1. Return @p{-s}.
+ * 14. Otherwise: @llrref{LLRQ_LIBM_K_SINPIL___KERNEL_SINPIL_05}
+ *     1. Return @p s.
  *
  * @calls
  * - `__kernel_sinl()`
@@ -200,5 +213,9 @@ __kernel_sinpil(long double x)
 	lo = (hi - s) + lo;
 	hi = s;
 	s = __kernel_sinl(hi, lo, 1);
-	return ((hx & 0x8000) ? -s : s);
+	if ((hx & 0x8000) != 0) {
+		return -s;
+	} else {
+		return s;
+	}
 }
