@@ -265,8 +265,11 @@ libm    One partition. P1 checks libpok's mathematical library: the
         code (tests/libm/tf_operands.txt), against the exact results that
         tests/libm/gen_tf_refs.py writes into tf_refs.c; and its operators
         ==, !=, <, <=, > and >= and isunordered() at pairs of operands of
-        the same file: the answer, and the invalid exception for NaNs. The
-        checks named after an HLR (HLRQ_LIBM_...) or an SRQ verify it.
+        the same file: the answer, and the invalid exception for NaNs; and
+        its conversions from and to float, double and the integers of 32
+        and 64 bits, at the operands of the same file: every bit of the
+        result and the exceptions. The checks named after an HLR
+        (HLRQ_LIBM_...) or an SRQ verify it.
 
 mutex   One partition. Checks every mutex service and return code:
         CREATE_MUTEX limits and parameters, GET_MUTEX_ID, GET_MUTEX_STATUS,

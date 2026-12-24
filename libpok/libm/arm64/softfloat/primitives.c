@@ -35,18 +35,22 @@
  * (source/s_shiftRightJam128.c, s_shiftRightJam128Extra.c,
  * s_shortShiftRightJam128Extra.c, s_add128.c, s_sub128.c, s_lt128.c, s_le128.c,
  * s_eq128.c, s_shortShiftLeft128.c, s_mul64To128.c, s_mul128To256M.c,
- * s_mul128By32.c and, from include/opts-GCC.h, softfloat_countLeadingZeros64())
- * to libpok's mathematical library (libpok/libm/arm64/softfloat), in one file:
- * the names of the external functions are reserved ones (__sf_ for softfloat_);
- * the structures and the union are the typedefs of softfloat.h; the switches of
- * the configuration are resolved (SOFTFLOAT_FAST_INT64, little endian); the
- * file and the functions have Doxygen headers, with their requirements.
+ * s_mul128By32.c, s_shiftRightJam32.c, s_shiftRightJam64.c,
+ * s_shortShiftRightJam64.c, s_shortShiftRight128.c and, from
+ * include/opts-GCC.h, softfloat_countLeadingZeros64() and
+ * softfloat_countLeadingZeros32()) to libpok's mathematical library
+ * (libpok/libm/arm64/softfloat), in one file: the names of the external
+ * functions are reserved ones (__sf_ for softfloat_); the structures and the
+ * union are the typedefs of softfloat.h; the switches of the configuration are
+ * resolved (SOFTFLOAT_FAST_INT64, little endian); the file and the functions
+ * have Doxygen headers, with their requirements.
  */
 
 /**
  * @file
- * The operations on integers of 128 bits for the arithmetic of binary128
- * numbers (libpok's math library, from Berkeley SoftFloat 3e).
+ * The operations on integers of 128, 64 and 32 bits for the arithmetic and the
+ * conversions of binary128 numbers (libpok's math library, from Berkeley
+ * SoftFloat 3e).
  */
 
 #include <stdbool.h>
@@ -700,7 +704,7 @@ bool __sf_eq128( uint64_t a64, uint64_t a0, uint64_t b64, uint64_t b0 )
  *   1 to 63, @p{__sf_shortShiftLeft128()} shall return the integer of 128 bits
  *   A (@p a64 its upper half, @p a0 its lower half) shifted left by @p dist
  *   bits, modulo 2 raised to the power 128.
- *   @traced_from{SRQ_LIBM_BIN128_001}
+ *   @traced_from{SRQ_LIBM_BIN128_001, SRQ_LIBM_BIN128_003}
  *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTLEFT128_01}
  *
  * @llr
@@ -1028,11 +1032,11 @@ sf_uint128_t __sf_mul128By32( uint64_t a64, uint64_t a0, uint32_t b )
  * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_01}: If @p a is not 0,
  *   @p{__sf_countLeadingZeros64()} shall return the number of bits 0 above its
  *   leading bit 1, from 0 to 63.
- *   @traced_from{SRQ_LIBM_BIN128_001}
+ *   @traced_from{SRQ_LIBM_BIN128_001, SRQ_LIBM_BIN128_003}
  *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_01}
  * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02}: If @p a is 0,
  *   @p{__sf_countLeadingZeros64()} shall return 64.
- *   @traced_from{SRQ_LIBM_BIN128_001}
+ *   @traced_from{SRQ_LIBM_BIN128_001, SRQ_LIBM_BIN128_003}
  *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02}
  *
  * @llr
@@ -1056,5 +1060,286 @@ uint_fast8_t __sf_countLeadingZeros64( uint64_t a )
 {
 
     return a ? __builtin_clzll( a ) : 64;
+
+}
+
+/**
+ * @funcname __sf_shiftRightJam32
+ *
+ * @description
+ * Shifts an integer of 32 bits right and keeps in bit 0 of the result whether a
+ * bit that is not 0 was lost (jamming), so that a later rounding is right
+ * (softfloat_shiftRightJam32() of SoftFloat).
+ *
+ * @params
+ * @table
+ * @row{a, uint32_t, [in] The integer.}
+ * @row{dist, uint_fast16_t, [in] The distance, not 0.}
+ * @endtable
+ *
+ * @return The shifted integer.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01}: If @p dist is not 0,
+ *   @p{__sf_shiftRightJam32()} shall return @p a shifted right by @p dist bits,
+ *   with bit 0 set if any bit shifted out is not 0.
+ *   @traced_from{SRQ_LIBM_BIN128_003}
+ *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01,
+ *     LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01}: If @p dist is from 1
+ *   to 30, @p{__sf_shiftRightJam32()} shall return @p a shifted right by
+ *   @p dist bits, with bit 0 set if any of the lowest @p dist bits of @p a is
+ *   not 0.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01}
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_02}: If @p dist is 31 or
+ *   more, @p{__sf_shiftRightJam32()} shall return 1 if @p a is not 0, and 0 if
+ *   it is.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01}
+ *
+ * @design
+ * 1. Return @p{a>>dist | ((uint32_t) (a<<(-dist & 31)) != 0)} if @p dist is
+ *    less than @p 31, and @p{(a != 0)} if it is not.
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01},
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_02}
+ *
+ * @calls
+ * None.
+ */
+uint32_t __sf_shiftRightJam32( uint32_t a, uint_fast16_t dist )
+{
+
+    return
+        (dist < 31) ? a>>dist | ((uint32_t) (a<<(-dist & 31)) != 0) : (a != 0);
+
+}
+
+/**
+ * @funcname __sf_shiftRightJam64
+ *
+ * @description
+ * Shifts an integer of 64 bits right and keeps in bit 0 of the result whether a
+ * bit that is not 0 was lost (jamming), so that a later rounding is right
+ * (softfloat_shiftRightJam64() of SoftFloat).
+ *
+ * @params
+ * @table
+ * @row{a, uint64_t, [in] The integer.}
+ * @row{dist, uint_fast32_t, [in] The distance, not 0.}
+ * @endtable
+ *
+ * @return The shifted integer.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01}: If @p dist is not 0,
+ *   @p{__sf_shiftRightJam64()} shall return @p a shifted right by @p dist bits,
+ *   with bit 0 set if any bit shifted out is not 0.
+ *   @traced_from{SRQ_LIBM_BIN128_003}
+ *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01,
+ *     LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01}: If @p dist is from 1
+ *   to 62, @p{__sf_shiftRightJam64()} shall return @p a shifted right by
+ *   @p dist bits, with bit 0 set if any of the lowest @p dist bits of @p a is
+ *   not 0.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01}
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_02}: If @p dist is 63 or
+ *   more, @p{__sf_shiftRightJam64()} shall return 1 if @p a is not 0, and 0 if
+ *   it is.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01}
+ *
+ * @design
+ * 1. Return @p{a>>dist | ((uint64_t) (a<<(-dist & 63)) != 0)} if @p dist is
+ *    less than @p 63, and @p{(a != 0)} if it is not.
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01},
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_02}
+ *
+ * @calls
+ * None.
+ */
+uint64_t __sf_shiftRightJam64( uint64_t a, uint_fast32_t dist )
+{
+
+    return
+        (dist < 63) ? a>>dist | ((uint64_t) (a<<(-dist & 63)) != 0) : (a != 0);
+
+}
+
+/**
+ * @funcname __sf_shortShiftRightJam64
+ *
+ * @description
+ * Shifts an integer of 64 bits right by less than 64 bits and keeps in bit 0 of
+ * the result whether a bit that is not 0 was lost
+ * (softfloat_shortShiftRightJam64() of SoftFloat).
+ *
+ * @params
+ * @table
+ * @row{a, uint64_t, [in] The integer.}
+ * @row{dist, uint_fast8_t, [in] The distance, from 1 to 63.}
+ * @endtable
+ *
+ * @return The shifted integer.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01}: If @p dist is
+ *   from 1 to 63, @p{__sf_shortShiftRightJam64()} shall return @p a shifted
+ *   right by @p dist bits, with bit 0 set if any bit shifted out is not 0.
+ *   @traced_from{SRQ_LIBM_BIN128_003}
+ *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01}:
+ *   @p{__sf_shortShiftRightJam64()} shall return @p a shifted right by @p dist
+ *   bits, with bit 0 set if any of the lowest @p dist bits of @p a is not 0.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01}
+ *
+ * @design
+ * 1. Return @p{a>>dist | ((a & (((uint_fast64_t) 1<<dist) - 1)) != 0)}.
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01}
+ *
+ * @calls
+ * None.
+ */
+uint64_t __sf_shortShiftRightJam64( uint64_t a, uint_fast8_t dist )
+{
+
+    return a>>dist | ((a & (((uint_fast64_t) 1<<dist) - 1)) != 0);
+
+}
+
+/**
+ * @funcname __sf_shortShiftRight128
+ *
+ * @description
+ * Shifts an integer of 128 bits right by less than 64 bits
+ * (softfloat_shortShiftRight128() of SoftFloat).
+ *
+ * @params
+ * @table
+ * @row{a64, uint64_t, [in] The upper 64 bits of A.}
+ * @row{a0, uint64_t, [in] The lower 64 bits of A.}
+ * @row{dist, uint_fast8_t, [in] The distance, from 1 to 63.}
+ * @endtable
+ *
+ * @return The shifted integer.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{z, sf_uint128_t, The result}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}: If @p dist is from
+ *   1 to 63, @p{__sf_shortShiftRight128()} shall return the integer of 128 bits
+ *   A (@p a64 its upper half, @p a0 its lower half) shifted right by @p dist
+ *   bits.
+ *   @traced_from{SRQ_LIBM_BIN128_003}
+ *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}:
+ *   @p{__sf_shortShiftRight128()} shall return @p a64 shifted right by @p dist
+ *   bits as the upper half, and as the lower half the lowest @p dist bits of
+ *   @p a64 followed by the upper bits of @p a0.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
+ *
+ * @design
+ * 1. Set @p z.v64 to @p{a64>>dist}.
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
+ * 2. Set @p z.v0 to @p{a64<<(-dist & 63) | a0>>dist}.
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
+ * 3. Return @p z. @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
+ *
+ * @calls
+ * None.
+ */
+sf_uint128_t
+ __sf_shortShiftRight128( uint64_t a64, uint64_t a0, uint_fast8_t dist )
+{
+    sf_uint128_t z;
+
+    z.v64 = a64>>dist;
+    z.v0 = a64<<(-dist & 63) | a0>>dist;
+    return z;
+
+}
+
+/**
+ * @funcname __sf_countLeadingZeros32
+ *
+ * @description
+ * Counts the bits 0 above the leading bit 1 of an integer of 32 bits
+ * (softfloat_countLeadingZeros32() of SoftFloat, the version for GCC's built-in
+ * functions).
+ *
+ * @params
+ * @table
+ * @row{a, uint32_t, [in] The integer.}
+ * @endtable
+ *
+ * @return The number of bits, 32 if @p a is 0.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01}: If @p a is not 0,
+ *   @p{__sf_countLeadingZeros32()} shall return the number of bits 0 above its
+ *   leading bit 1, from 0 to 31.
+ *   @traced_from{SRQ_LIBM_BIN128_003}
+ *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01}
+ * - @hlrid{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}: If @p a is 0,
+ *   @p{__sf_countLeadingZeros32()} shall return 32.
+ *   @traced_from{SRQ_LIBM_BIN128_003}
+ *   @traces_to{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01}: If @p a is not 0,
+ *   @p{__sf_countLeadingZeros32()} shall return the number of its leading bits
+ *   that are 0.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01}
+ * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}: If @p a is 0,
+ *   @p{__sf_countLeadingZeros32()} shall return 32.
+ *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}
+ *
+ * @design
+ * 1. Return @p{__builtin_clz( a )} if @p a is not equal to @p 0, and @p 32 if
+ *    it is. @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01},
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02}
+ *
+ * @calls
+ * None.
+ */
+uint_fast8_t __sf_countLeadingZeros32( uint32_t a )
+{
+
+    return a ? __builtin_clz( a ) : 32;
 
 }

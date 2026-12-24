@@ -26,9 +26,10 @@
  */
 
 /*
- * The references of the checks of the arithmetic and the comparisons of long
- * double on arm64 (binary128), which tests/libm/gen_tf_refs.py writes into
- * tf_refs.c: only where long double is binary128.
+ * The references of the checks of the arithmetic, the comparisons and the
+ * conversions of long double on arm64 (binary128), which
+ * tests/libm/gen_tf_refs.py writes into tf_refs.c: only where long double is
+ * binary128.
  */
 
 #ifndef TF_REFS_H
@@ -45,6 +46,9 @@
 /* The number of the pairs of tf_pairs[]: gen_tf_refs.py checks it. */
 #define TF_PAIRS 65U
 
+/* The number of the conversions of tf_conversions[]: checked likewise. */
+#define TF_CONVERSIONS 886U
+
 /* The operations. */
 #define TF_ADD 0
 #define TF_SUB 1
@@ -60,6 +64,20 @@
 #define TF_GE 5U
 #define TF_UNORDERED 6U
 #define TF_COMPARISONS 7U
+
+/* The conversions. */
+#define TF_EXTENDSF 0
+#define TF_EXTENDDF 1
+#define TF_TRUNCSF 2
+#define TF_TRUNCDF 3
+#define TF_FIXSI 4
+#define TF_FIXDI 5
+#define TF_FIXUNSSI 6
+#define TF_FIXUNSDI 7
+#define TF_FLOATSI 8
+#define TF_FLOATDI 9
+#define TF_FLOATUNSSI 10
+#define TF_FLOATUNSDI 11
 
 /*
  * How a number compares with another: less, equal, greater, or unordered with
@@ -100,7 +118,23 @@ typedef struct {
     tf_bits_t b;
 } tf_pair_t;
 
+/*
+ * A conversion: which one, the rounding direction, the number of the HLR of its
+ * function that it verifies, the bits of its operand and of the result (the
+ * lower ones, if the type has fewer than 128) and the floating-point
+ * exceptions that it raises.
+ */
+typedef struct {
+    int32_t op;
+    int32_t direction;
+    int32_t hlr;
+    tf_bits_t a;
+    tf_bits_t result;
+    int32_t exceptions;
+} tf_conversion_t;
+
 extern const tf_case_t tf_cases[TF_CASES];
 extern const tf_pair_t tf_pairs[TF_PAIRS];
+extern const tf_conversion_t tf_conversions[TF_CONVERSIONS];
 
 #endif

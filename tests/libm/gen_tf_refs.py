@@ -28,7 +28,8 @@
 # the arithmetic of long double on arm64 (tf_test.c): for each operation of
 # tests/libm/tf_operands.txt, its operands, the result, the floating-point
 # exceptions and the HLR of the function that the case verifies, and for each
-# pair of operands of the comparisons, how they compare. The result is computed
+# pair of operands of the comparisons, how they compare. Then the operand, the
+# result, the exceptions and the HLR of each conversion. The result is computed
 # here with exact fractions and rounded as IEC 60559 requires, with tininess
 # detected before rounding and the NaNs of arm64, and not with the code under
 # test. Run it when the operands change:
@@ -37,6 +38,7 @@
 #
 # and commit the new tf_refs.c with them.
 
+import collections
 import fractions
 import os
 import sys
@@ -52,11 +54,9 @@ FRAC_BITS = 112
 EXP_MAX = 0x7fff
 LEAST = -16494
 QUIET = 1 << (FRAC_BITS - 1)
-FRAC_MASK = (1 << FRAC_BITS) - 1
 SIGN_BIT = 1 << 127
 INFINITY = EXP_MAX << FRAC_BITS
 DEFAULT_NAN = INFINITY | QUIET
-LARGEST = INFINITY - 1
 
 OPS = {"add": "TF_ADD", "sub": "TF_SUB", "mul": "TF_MUL", "div": "TF_DIV"}
 DIRECTIONS = {"n": "FE_TONEAREST", "z": "FE_TOWARDZERO",
@@ -75,20 +75,44 @@ HLRS = {
 }
 HLRS["sub"] = HLRS["add"]
 
+# A binary format: the bits of its fraction, the exponent of its least
+# subnormal number, the bits of its infinity and of its sign.
+Format = collections.namedtuple("Format", "frac least infinity sign")
+BINARY128 = Format(FRAC_BITS, LEAST, INFINITY, SIGN_BIT)
+BINARY64 = Format(52, -1074, 0x7ff << 52, 1 << 63)
+BINARY32 = Format(23, -149, 0xff << 23, 1 << 31)
 
-def is_nan(x):
+# The conversions, by name: how tf_refs.h names them, and the format or the
+# integer type (its bits, whether it is signed) on the other side.
+CONVERSIONS = {
+    "extsf": ("TF_EXTENDSF", BINARY32), "extdf": ("TF_EXTENDDF", BINARY64),
+    "truncsf": ("TF_TRUNCSF", BINARY32), "truncdf": ("TF_TRUNCDF", BINARY64),
+    "fixsi": ("TF_FIXSI", (32, True)), "fixdi": ("TF_FIXDI", (64, True)),
+    "fixunssi": ("TF_FIXUNSSI", (32, False)),
+    "fixunsdi": ("TF_FIXUNSDI", (64, False)),
+    "floatsi": ("TF_FLOATSI", (32, True)),
+    "floatdi": ("TF_FLOATDI", (64, True)),
+    "floatunssi": ("TF_FLOATUNSSI", (32, False)),
+    "floatunsdi": ("TF_FLOATUNSDI", (64, False)),
+}
+# The numbers of the HLRs of the conversions to float and double, by the case.
+TRUNC_HLRS = {"exact": 1, "inexact": 2, "tiny": 3, "infinite": 4,
+              "largest": 5, "infinity": 6, "quiet": 7, "signaling": 8}
+
+
+def is_nan(x, fmt=BINARY128):
     """Tells whether the bits x are a NaN."""
-    return (x & ~SIGN_BIT) > INFINITY
+    return (x & ~fmt.sign) > fmt.infinity
 
 
-def is_signaling(x):
+def is_signaling(x, fmt=BINARY128):
     """Tells whether the bits x are a signaling NaN."""
-    return is_nan(x) and (x & QUIET) == 0
+    return is_nan(x, fmt) and (x & (1 << (fmt.frac - 1))) == 0
 
 
-def is_infinite(x):
+def is_infinite(x, fmt=BINARY128):
     """Tells whether the bits x are an infinity."""
-    return (x & ~SIGN_BIT) == INFINITY
+    return (x & ~fmt.sign) == fmt.infinity
 
 
 def is_zero(x):
@@ -96,30 +120,30 @@ def is_zero(x):
     return (x & ~SIGN_BIT) == 0
 
 
-def value(x):
+def value(x, fmt=BINARY128):
     """Returns the exact value of the finite number whose bits are x."""
-    exp = (x >> FRAC_BITS) & EXP_MAX
-    sig = x & FRAC_MASK
+    exp = (x & fmt.infinity) >> fmt.frac
+    sig = x & ((1 << fmt.frac) - 1)
     if exp != 0:
-        sig |= 1 << FRAC_BITS
+        sig |= 1 << fmt.frac
         exp -= 1
-    result = sig * fractions.Fraction(2) ** (LEAST + exp)
-    return -result if x & SIGN_BIT else result
+    result = sig * fractions.Fraction(2) ** (fmt.least + exp)
+    return -result if x & fmt.sign else result
 
 
-def rounded(exact, direction):
+def rounded(exact, direction, fmt=BINARY128):
     """Rounds exact, not 0, and returns the bits, the exceptions, the case."""
-    sign = SIGN_BIT if exact < 0 else 0
+    sign = fmt.sign if exact < 0 else 0
     mag = abs(exact)
-    # The exponent of the last bit of the significand of 113 bits.
+    # The exponent of the last bit of the significand.
     exp = (mag.numerator.bit_length() - mag.denominator.bit_length()
-           - FRAC_BITS)
-    while mag >= fractions.Fraction(2) ** (exp + FRAC_BITS + 1):
+           - fmt.frac)
+    while mag >= fractions.Fraction(2) ** (exp + fmt.frac + 1):
         exp += 1
-    while mag < fractions.Fraction(2) ** (exp + FRAC_BITS):
+    while mag < fractions.Fraction(2) ** (exp + fmt.frac):
         exp -= 1
-    tiny = exp < LEAST
-    exp = max(exp, LEAST)
+    tiny = exp < fmt.least
+    exp = max(exp, fmt.least)
     scaled = mag / fractions.Fraction(2) ** exp
     sig = scaled.numerator // scaled.denominator
     rest = scaled - sig
@@ -130,12 +154,12 @@ def rounded(exact, direction):
             and (rest > half or (rest == half and sig & 1))):
         sig += 1
     # A carry out of the significand goes into the exponent.
-    bits = ((exp - LEAST) << FRAC_BITS) + sig
-    if bits >= INFINITY:
+    bits = ((exp - fmt.least) << fmt.frac) + sig
+    if bits >= fmt.infinity:
         flags = ["FE_OVERFLOW", "FE_INEXACT"]
         if direction in ("n", away):
-            return sign | INFINITY, flags, "infinite"
-        return sign | LARGEST, flags, "largest"
+            return sign | fmt.infinity, flags, "infinite"
+        return sign | (fmt.infinity - 1), flags, "largest"
     if rest == 0:
         return sign | bits, [], "exact"
     if tiny:
@@ -203,6 +227,92 @@ def compute(op, direction, a, b):
     return result, flags, HLRS[op][case]
 
 
+def reformat(x, source, target):
+    """Returns the bits of a NaN or an infinity, x, in another format."""
+    sign = target.sign if x & source.sign else 0
+    frac = x & ((1 << source.frac) - 1)
+    if target.frac > source.frac:
+        frac <<= target.frac - source.frac
+    else:
+        frac >>= source.frac - target.frac
+    if is_nan(x, source):
+        frac |= 1 << (target.frac - 1)
+    return sign | target.infinity | frac
+
+
+def extend(x, fmt):
+    """Converts the number x of a narrower format to binary128."""
+    if is_nan(x, fmt) or is_infinite(x, fmt):
+        signaling = is_signaling(x, fmt)
+        flags = ["FE_INVALID"] if signaling else []
+        hlr = 3 if signaling else 2 if is_nan(x, fmt) else 1
+        return reformat(x, fmt, BINARY128), flags, hlr
+    exact = value(x, fmt)
+    if exact == 0:
+        return (SIGN_BIT if x & fmt.sign else 0), [], 1
+    result, flags, _ = rounded(exact, "n")
+    return result, flags, 1
+
+
+def truncate(x, direction, fmt):
+    """Converts the binary128 number x to a narrower format."""
+    if is_nan(x) or is_infinite(x):
+        case = ("signaling" if is_signaling(x) else
+                "quiet" if is_nan(x) else "infinity")
+        flags = ["FE_INVALID"] if case == "signaling" else []
+        return reformat(x, BINARY128, fmt), flags, TRUNC_HLRS[case]
+    if is_zero(x):
+        return (fmt.sign if x & SIGN_BIT else 0), [], TRUNC_HLRS["exact"]
+    result, flags, case = rounded(value(x), direction, fmt)
+    return result, flags, TRUNC_HLRS[case]
+
+
+def to_integer(x, bits, signed):
+    """Converts the binary128 number x to an integer, toward zero."""
+    low = -(1 << (bits - 1)) if signed else 0
+    high = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+    if is_nan(x):
+        return 0, ["FE_INVALID"], 5
+    negative = x & SIGN_BIT != 0
+    if is_infinite(x):
+        whole = low - 1 if negative else high + 1
+        exact = True
+    else:
+        # int() rounds a fraction toward zero.
+        whole = int(value(x))
+        exact = whole == value(x)
+    if whole > high:
+        result, flags, hlr = high, ["FE_INVALID"], 3
+    elif whole < low:
+        result, flags, hlr = low, ["FE_INVALID"], 4
+    elif exact:
+        result, flags, hlr = whole, [], 1
+    else:
+        result, flags, hlr = whole, ["FE_INEXACT"], 2
+    return result & ((1 << bits) - 1), flags, hlr
+
+
+def from_integer(x, bits, signed):
+    """Converts the integer whose bits are x to binary128."""
+    number = x - (1 << bits) if signed and x >> (bits - 1) else x
+    if number == 0:
+        return 0, [], 1
+    result, flags, _ = rounded(fractions.Fraction(number), "n")
+    return result, flags, 1
+
+
+def convert(name, direction, x):
+    """Returns the bits of the result, the exceptions and the HLR."""
+    other = CONVERSIONS[name][1]
+    if name.startswith("ext"):
+        return extend(x, other)
+    if name.startswith("trunc"):
+        return truncate(x, direction, other)
+    if name.startswith("fix"):
+        return to_integer(x, *other)
+    return from_integer(x, *other)
+
+
 def relation(a, b):
     """Returns how the number a compares with b, as tf_refs.h names it."""
     if is_signaling(a) or is_signaling(b):
@@ -226,14 +336,18 @@ def words(x):
 
 
 def read_operands():
-    """Returns the operations and the comparisons of tf_operands.txt."""
+    """Returns the operations, comparisons, conversions of tf_operands.txt."""
     with open(OPERANDS, encoding="ascii") as source:
         lines = [line.split() for line in source if line[0] != "#"]
     cases = [(line[0], line[1], int(line[2], 16), int(line[3], 16))
-             for line in lines if line[0] != "cmp"]
+             for line in lines if line[0] in OPS]
     pairs = [(int(line[1], 16), int(line[2], 16))
              for line in lines if line[0] == "cmp"]
-    return cases, pairs
+    conversions = [(line[0], line[1], int(line[2], 16))
+                   for line in lines if line[0] in CONVERSIONS]
+    if len(cases) + len(pairs) + len(conversions) != len(lines):
+        sys.exit("tf_operands.txt has a line of another kind")
+    return cases, pairs, conversions
 
 
 def licence():
@@ -247,17 +361,18 @@ def licence():
 
 def main():
     """Writes tf_refs.c."""
-    cases, pairs = read_operands()
+    cases, pairs, conversions = read_operands()
     with open(HEADER, encoding="ascii") as header:
         text = header.read()
-    for name, table in (("TF_CASES", cases), ("TF_PAIRS", pairs)):
+    for name, table in (("TF_CASES", cases), ("TF_PAIRS", pairs),
+                        ("TF_CONVERSIONS", conversions)):
         if "#define %s %dU\n" % (name, len(table)) not in text:
             sys.exit("%s of tf_refs.h is not %d" % (name, len(table)))
     out = [licence(), """
 /*
- * The references of the checks of the arithmetic and the comparisons of long
- * double on arm64: GENERATED by tests/libm/gen_tf_refs.py from
- * tests/libm/tf_operands.txt, DO NOT MODIFY.
+ * The references of the checks of the arithmetic, the comparisons and the
+ * conversions of long double on arm64: GENERATED by tests/libm/gen_tf_refs.py
+ * from tests/libm/tf_operands.txt, DO NOT MODIFY.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the references name the
  * rounding directions and the exceptions of libpok's <fenv.h>.
@@ -284,6 +399,16 @@ def main():
         out.append("    {%s," % relation(a, b))
         out.append("     %s," % words(a))
         out.append("     %s}," % words(b))
+    out.append("};")
+    out.append("")
+    out.append("const tf_conversion_t tf_conversions[TF_CONVERSIONS] = {")
+    for name, rnd, x in conversions:
+        result, flags, hlr = convert(name, rnd, x)
+        out.append("    {%s, %s, %d," % (CONVERSIONS[name][0],
+                                          DIRECTIONS[rnd], hlr))
+        out.append("     %s," % words(x))
+        out.append("     %s," % words(result))
+        out.append("     %s}," % (" | ".join(flags) or "0"))
     out.append("};")
     out.append("#endif")
     with open(OUT, "w", encoding="ascii") as target:

@@ -123,10 +123,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the main process also runs the
  * checks of <tgmath.h> (tgmath_test.c), which the file of their own keeps
  * apart from these checks: the header replaces the names of the functions
- * with its macros. The main process also runs the checks of the arithmetic and
- * the comparisons of long double on arm64 (tf_test.c). The comparison macros
- * are also checked with two long doubles, each case with the HLR of the
- * function that the macro calls and the exceptions that it raises.
+ * with its macros. The main process also runs the checks of the arithmetic, the
+ * comparisons and the conversions of long double on arm64 (tf_test.c). The
+ * comparison macros are also checked with two long doubles, each case with the
+ * HLR of the function that the macro calls and the exceptions that it raises.
  */
 
 /*
@@ -148,8 +148,8 @@
  * trunc(), fmod(), remainder(), copysign(), nextafter(), nearbyint(),
  * lrint(), llrint(), lround(), llround()): their results, what they store
  * and their exceptions. The checks of the type-generic macros of <tgmath.h>
- * are in tgmath_test.c, those of the arithmetic and the comparisons of long
- * double on arm64 in tf_test.c. The
+ * are in tgmath_test.c, those of the arithmetic, the comparisons and the
+ * conversions of long double on arm64 in tf_test.c. The
  * other references are written with GCC's built-in constants and
  * hexadecimal constants, not with the functions under test. The last line
  * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a

@@ -36,7 +36,11 @@
  * and >= and the macro isunordered(), for which the compiler calls __eqtf2(),
  * __netf2(), __lttf2(), __letf2(), __gttf2(), __getf2() and __unordtf2()
  * (libpok/libm/arm64/tf.c), at the pairs of operands of tf_refs.c: each check
- * compares the answer and the exceptions raised.
+ * compares the answer and the exceptions raised. Last, the conversions from
+ * and to float, double and the signed and unsigned integers of 32 and 64 bits,
+ * for which the compiler calls __extendsftf2() ... __floatunditf()
+ * (libpok/libm/arm64/softfloat/conv.c), at the operands of tf_refs.c, with the
+ * same comparisons as the operators.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the test sets the rounding
  * direction and reads the exception flags with libpok's <fenv.h>.
@@ -62,6 +66,17 @@ typedef union {
     long double number;
     uint64_t words[2];
 } tf_number_t;
+
+/* A float and its bits, a double and its bits. */
+typedef union {
+    float number;
+    uint32_t bits;
+} tf_float_t;
+
+typedef union {
+    double number;
+    uint64_t bits;
+} tf_double_t;
 
 /* Returns the long double whose bits are bits. */
 static long double tf_number(const tf_bits_t *bits)
@@ -227,6 +242,121 @@ static int32_t tf_check_pair(const tf_pair_t *p, uint32_t index)
     return failures;
 }
 
+/* Returns the bits of number. */
+static tf_bits_t tf_bits(long double number)
+{
+    tf_number_t u;
+    tf_bits_t bits;
+
+    u.number = number;
+    bits.hi = u.words[1];
+    bits.lo = u.words[0];
+    return bits;
+}
+
+/*
+ * Returns the bits of the result of the conversion op from long double of the
+ * number whose bits are a: the upper 64 are 0.
+ */
+static tf_bits_t tf_convert_from(int32_t op, const tf_bits_t *a)
+{
+    const long double number = tf_number(a);
+    tf_bits_t result = { 0U, 0U };
+    tf_float_t f;
+    tf_double_t d;
+
+    switch (op) {
+    case TF_TRUNCSF:
+        f.number = (float) number;
+        result.lo = f.bits;
+        break;
+    case TF_TRUNCDF:
+        d.number = (double) number;
+        result.lo = d.bits;
+        break;
+    case TF_FIXSI:
+        result.lo = (uint32_t) (int32_t) number;
+        break;
+    case TF_FIXDI:
+        result.lo = (uint64_t) (int64_t) number;
+        break;
+    case TF_FIXUNSSI:
+        result.lo = (uint32_t) number;
+        break;
+    default:
+        result.lo = (uint64_t) number;
+        break;
+    }
+    return result;
+}
+
+/*
+ * Returns the bits of the result of the conversion op to long double of the
+ * number whose bits are the lower ones of a.
+ */
+static tf_bits_t tf_convert_to(int32_t op, const tf_bits_t *a)
+{
+    long double result;
+    tf_float_t f;
+    tf_double_t d;
+
+    switch (op) {
+    case TF_EXTENDSF:
+        f.bits = (uint32_t) a->lo;
+        result = (long double) f.number;
+        break;
+    case TF_EXTENDDF:
+        d.bits = a->lo;
+        result = (long double) d.number;
+        break;
+    case TF_FLOATSI:
+        result = (long double) (int32_t) (uint32_t) a->lo;
+        break;
+    case TF_FLOATDI:
+        result = (long double) (int64_t) a->lo;
+        break;
+    case TF_FLOATUNSSI:
+        result = (long double) (uint32_t) a->lo;
+        break;
+    default:
+        result = (long double) a->lo;
+        break;
+    }
+    return tf_bits(result);
+}
+
+/* Checks the conversion c, the number index of tf_conversions[]. */
+static bool tf_check_conversion(const tf_conversion_t *c, uint32_t index)
+{
+    /* The functions, in the names of their HLRs, by conversion. */
+    static const char *const names[] = {
+        "EXTENDSFTF2", "EXTENDDFTF2", "TRUNCTFSF2", "TRUNCTFDF2",
+        "FIXTFSI", "FIXTFDI", "FIXUNSTFSI", "FIXUNSTFDI",
+        "FLOATSITF", "FLOATDITF", "FLOATUNSITF", "FLOATUNDITF"
+    };
+    const bool from = (c->op >= TF_TRUNCSF) && (c->op <= TF_FIXUNSDI);
+    tf_bits_t result;
+    int32_t raised;
+    int32_t direction;
+    bool ok;
+
+    (void) fesetround(c->direction);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    result = from ? tf_convert_from(c->op, &c->a) :
+        tf_convert_to(c->op, &c->a);
+    raised = fetestexcept(FE_ALL_EXCEPT);
+    direction = fegetround();
+    (void) fesetround(FE_TONEAREST);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+
+    ok = (result.hi == c->result.hi) && (result.lo == c->result.lo) &&
+        (raised == c->exceptions) && (direction == c->direction);
+    (void) printf("TEST HLRQ_LIBM_CONV___%s_%02d: conversion %u: %s\n",
+                  names[c->op], (int) c->hlr, (unsigned int) index,
+                  ok ? "PASS" : "FAIL");
+    return ok;
+}
+
 int32_t tf_test(void)
 {
     int32_t failures = 0;
@@ -239,6 +369,11 @@ int32_t tf_test(void)
     }
     for (i = 0U; i < TF_PAIRS; i++) {
         failures += tf_check_pair(&tf_pairs[i], i);
+    }
+    for (i = 0U; i < TF_CONVERSIONS; i++) {
+        if (!tf_check_conversion(&tf_conversions[i], i)) {
+            failures++;
+        }
     }
     return failures;
 }

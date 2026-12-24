@@ -26,17 +26,17 @@
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <!--
-  libm System Requirements, chapter "Arithmetic and comparisons of long double
-  on arm64".
+  libm System Requirements, chapter "Arithmetic, comparisons and conversions of
+  long double on arm64".
 -->
 <chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
          xml:id="libm-bin128">
-  <title>Arithmetic and comparisons of <literal>long double</literal> on
-    arm64</title>
+  <title>Arithmetic, comparisons and conversions of <literal>long
+    double</literal> on arm64</title>
   <para>The requirements of this chapter follow IEC 60559 (the operations of
     the format binary128) and XBD <literal>&lt;fenv.h&gt;</literal>. The
     processor has no instruction for this format, so the compiler calls a
-    function of the library for each operator.</para>
+    function of the library for each operator and each conversion.</para>
 
   <section xml:id="SRQ_LIBM_BIN128_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBM_BIN128_001</phrase></title>
@@ -209,6 +209,111 @@
         HLRQ_LIBM_F128___SF_F128_LE_03
         HLRQ_LIBM_PRIMITIVES___SF_LT128_01
         HLRQ_LIBM_PRIMITIVES___SF_LT128_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBM_BIN128_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_BIN128_003</phrase></title>
+    <para>On arm64, the mathematical library shall provide the functions that
+      the compiler calls to convert a <literal>long double</literal>, a number
+      of the 128-bit binary format, to <literal>float</literal> and
+      <literal>double</literal>, correctly rounded in the current rounding
+      direction, and to signed and unsigned integers of 32 and 64 bits,
+      rounded toward zero, and to convert numbers of these types to
+      <literal>long double</literal>, with the floating-point exceptions of
+      IEC 60559.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The other functions of the library for <literal>long
+        double</literal> and the applications convert numbers. A conversion to
+        <literal>long double</literal> is exact. A conversion to an integer
+        gives the limit of the type for a number out of its range and 0 for a
+        NaN, with the invalid exception, and raises the inexact exception for
+        a number that is not an integer, as the instructions of arm64 for the
+        other formats do.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBM_CONV___EXTENDSFTF2_01
+        HLRQ_LIBM_CONV___EXTENDSFTF2_02
+        HLRQ_LIBM_CONV___EXTENDSFTF2_03
+        HLRQ_LIBM_CONV___EXTENDDFTF2_01
+        HLRQ_LIBM_CONV___EXTENDDFTF2_02
+        HLRQ_LIBM_CONV___EXTENDDFTF2_03
+        HLRQ_LIBM_CONV___TRUNCTFSF2_01
+        HLRQ_LIBM_CONV___TRUNCTFSF2_02
+        HLRQ_LIBM_CONV___TRUNCTFSF2_03
+        HLRQ_LIBM_CONV___TRUNCTFSF2_04
+        HLRQ_LIBM_CONV___TRUNCTFSF2_05
+        HLRQ_LIBM_CONV___TRUNCTFSF2_06
+        HLRQ_LIBM_CONV___TRUNCTFSF2_07
+        HLRQ_LIBM_CONV___TRUNCTFSF2_08
+        HLRQ_LIBM_CONV___TRUNCTFDF2_01
+        HLRQ_LIBM_CONV___TRUNCTFDF2_02
+        HLRQ_LIBM_CONV___TRUNCTFDF2_03
+        HLRQ_LIBM_CONV___TRUNCTFDF2_04
+        HLRQ_LIBM_CONV___TRUNCTFDF2_05
+        HLRQ_LIBM_CONV___TRUNCTFDF2_06
+        HLRQ_LIBM_CONV___TRUNCTFDF2_07
+        HLRQ_LIBM_CONV___TRUNCTFDF2_08
+        HLRQ_LIBM_CONV___FIXTFSI_01
+        HLRQ_LIBM_CONV___FIXTFSI_02
+        HLRQ_LIBM_CONV___FIXTFSI_03
+        HLRQ_LIBM_CONV___FIXTFSI_04
+        HLRQ_LIBM_CONV___FIXTFSI_05
+        HLRQ_LIBM_CONV___FIXTFDI_01
+        HLRQ_LIBM_CONV___FIXTFDI_02
+        HLRQ_LIBM_CONV___FIXTFDI_03
+        HLRQ_LIBM_CONV___FIXTFDI_04
+        HLRQ_LIBM_CONV___FIXTFDI_05
+        HLRQ_LIBM_CONV___FIXUNSTFSI_01
+        HLRQ_LIBM_CONV___FIXUNSTFSI_02
+        HLRQ_LIBM_CONV___FIXUNSTFSI_03
+        HLRQ_LIBM_CONV___FIXUNSTFSI_04
+        HLRQ_LIBM_CONV___FIXUNSTFSI_05
+        HLRQ_LIBM_CONV___FIXUNSTFDI_01
+        HLRQ_LIBM_CONV___FIXUNSTFDI_02
+        HLRQ_LIBM_CONV___FIXUNSTFDI_03
+        HLRQ_LIBM_CONV___FIXUNSTFDI_04
+        HLRQ_LIBM_CONV___FIXUNSTFDI_05
+        HLRQ_LIBM_CONV___FLOATSITF_01
+        HLRQ_LIBM_CONV___FLOATDITF_01
+        HLRQ_LIBM_CONV___FLOATUNSITF_01
+        HLRQ_LIBM_CONV___FLOATUNDITF_01
+        HLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF32SIG_01
+        HLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF64SIG_01
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_01
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_02
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_03
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_04
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_05
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_01
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_02
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_03
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_04
+        HLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_05
+        HLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_01
+        HLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_02
+        HLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_01
+        HLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_02
+        HLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_01
+        HLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_02
+        HLRQ_LIBM_S_CONV___SF_COMMONNANTOF32UI_01
+        HLRQ_LIBM_S_CONV___SF_COMMONNANTOF64UI_01
+        HLRQ_LIBM_S_CONV___SF_COMMONNANTOF128UI_01
+        HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTLEFT128_01
+        HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_01
+        HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02
+        HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01
+        HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01
+        HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01
+        HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01
+        HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_01
+        HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS32_02</para>
     </formalpara>
   </section>
 </chapter>
