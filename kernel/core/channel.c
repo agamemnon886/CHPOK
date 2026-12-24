@@ -63,6 +63,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -315,11 +318,11 @@ uint16_t channel_queuing_cyclic_add(pok_channel_queuing_t* channel,
  *   @traced_from{HLRQ_CHANNEL_CHANNEL_QUEUING_CYCLIC_SUB_01}
  *
  * @design
- * 1. Return @p{(pos_end - pos_start)} if @p pos_end is greater than or equal to
- *    @p pos_start, otherwise
- *    @p{(pos_end + channel->max_nb_message - pos_start)}.
- *    @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_CYCLIC_SUB_01},
- *    @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_CYCLIC_SUB_02}
+ * 1. If @p pos_end is greater than or equal to @p pos_start:
+ *    @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_CYCLIC_SUB_01}
+ *    1. Return @p{pos_end - pos_start}.
+ * 2. Otherwise: @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_CYCLIC_SUB_02}
+ *    1. Return @p{pos_end + channel->max_nb_message - pos_start}.
  *
  * @calls
  * None.
@@ -328,9 +331,11 @@ static inline
 pok_message_range_t channel_queuing_cyclic_sub(pok_channel_queuing_t* channel,
     pok_message_range_t pos_end, pok_message_range_t pos_start)
 {
-    return (pos_end >= pos_start)
-        ? (pos_end - pos_start)
-        : (pos_end + channel->max_nb_message - pos_start);
+    if (pos_end >= pos_start) {
+        return pos_end - pos_start;
+    } else {
+        return pos_end + channel->max_nb_message - pos_start;
+    }
 }
 
 /**

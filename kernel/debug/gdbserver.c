@@ -66,6 +66,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; the first process of the user partitions and the
+ * largest memory block of a packet are named by macros of gdb.h.
  */
 
 /**
@@ -947,10 +951,12 @@ static uint32_t gdb_process_threads(uint32_t pid)
  *   @traced_from{HLRQ_GDBSERVER_GDB_THREAD_INDEX_02}
  *
  * @design
- * 1. Set @p index to @p{0U} if @p{t->pid} is equal to @p{GDB_PID_KERNEL},
- *    otherwise @p{(t->tid - 1U)}. @llrref{LLRQ_GDBSERVER_GDB_THREAD_INDEX_01},
- *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_INDEX_02}
- * 2. Return @p{(int32_t)index}. @llrref{LLRQ_GDBSERVER_GDB_THREAD_INDEX_01},
+ * 1. If @p{t->pid} is equal to @p{GDB_PID_KERNEL}:
+ *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_INDEX_01}
+ *    1. Set @p index to @p{0U}.
+ * 2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_THREAD_INDEX_02}
+ *    1. Set @p index to @p{t->tid - 1U}.
+ * 3. Return @p{(int32_t)index}. @llrref{LLRQ_GDBSERVER_GDB_THREAD_INDEX_01},
  *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_INDEX_02}
  *
  * @calls
@@ -958,8 +964,14 @@ static uint32_t gdb_process_threads(uint32_t pid)
  */
 static int32_t gdb_thread_index(const gdb_thread_t* t)
 {
-    // A kernel-only partition has a single thread.
-    uint32_t index = (t->pid == GDB_PID_KERNEL) ? 0U : (t->tid - 1U);
+    uint32_t index;
+
+    if (t->pid == GDB_PID_KERNEL) {
+        // A kernel-only partition has a single thread.
+        index = 0U;
+    } else {
+        index = t->tid - 1U;
+    }
 
     return (int32_t)index;
 }
@@ -1340,7 +1352,8 @@ static uint32_t gdb_process_current_tid(uint32_t pid)
  *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_04,
  *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05,
  *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_06,
- *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_07}
+ *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_07,
+ *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_08}
  * - @hlrid{HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_02}: If the stopped context is
  *   a kernel-only partition that the debugger lists, or the code of a user
  *   partition, @p gdb_thread_get_current() shall give the current thread of
@@ -1350,7 +1363,8 @@ static uint32_t gdb_process_current_tid(uint32_t pid)
  *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_04,
  *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05,
  *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_06,
- *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_07}
+ *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_07,
+ *     LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_08}
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_01}: If @p current_partition
@@ -1378,10 +1392,10 @@ static uint32_t gdb_process_current_tid(uint32_t pid)
  *   @traced_from{HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_01,
  *     HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_02}
  * - @llrid{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05}: If the result of
- *   @p gdb_partition_pid() for the partition is not @p{GDB_PID_KERNEL},
- *   @p gdb_thread_get_current() shall take as the thread ID the result of the
- *   function @p get_current_thread_index of @p part_sched_ops of the partition
- *   plus 1 if that result is not less than 0, and 1 if it is less than 0.
+ *   @p gdb_partition_pid() for the partition is not @p{GDB_PID_KERNEL} and the
+ *   result of the function @p get_current_thread_index of @p part_sched_ops of
+ *   the partition is not less than 0, @p gdb_thread_get_current() shall take as
+ *   the thread ID that result plus 1.
  *   @traced_from{HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_01,
  *     HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_02}
  * - @llrid{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_06}: If @p gdb_thread_find()
@@ -1394,6 +1408,13 @@ static uint32_t gdb_process_current_tid(uint32_t pid)
  *   returns true for @p t, that process ID and that thread ID,
  *   @p gdb_thread_get_current() shall leave the thread that it stored at @p t
  *   as it is.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_01,
+ *     HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_02}
+ * - @llrid{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_08}: If the result of
+ *   @p gdb_partition_pid() for the partition is not @p{GDB_PID_KERNEL} and the
+ *   result of the function @p get_current_thread_index of @p part_sched_ops of
+ *   the partition is less than 0, @p gdb_thread_get_current() shall take 1 as
+ *   the thread ID.
  *   @traced_from{HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_01,
  *     HLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_02}
  *
@@ -1414,15 +1435,20 @@ static uint32_t gdb_process_current_tid(uint32_t pid)
  *       @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_02}
  * 4. Call @p gdb_partition_pid() with the argument @p part, and store the
  *    result in @p pid. @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_04},
- *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05}
+ *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05},
+ *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_08}
  * 5. If @p pid is equal to @p{GDB_PID_KERNEL}:
  *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_04}
  *    1. Set @p tid to @p{gdb_partition_index(part) + 1U}.
- * 6. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05}
+ * 6. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05},
+ *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_08}
  *    1. Call the function @p{part->part_sched_ops->get_current_thread_index}
  *       with the argument @p part, and store the result in @p index.
- *    2. Set @p tid to @p{((uint32_t)index + 1U)} if @p index is greater than or
- *       equal to @p 0, otherwise @p{1U}.
+ *    2. If @p index is greater than or equal to @p 0:
+ *       @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_05}
+ *       1. Set @p tid to @p{(uint32_t)index + 1U}.
+ *    3. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_08}
+ *       1. Set @p tid to @p{1U}.
  * 7. If @p{gdb_thread_find(t, pid, tid)} is false:
  *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_06},
  *    @llrref{LLRQ_GDBSERVER_GDB_THREAD_GET_CURRENT_07}
@@ -1485,7 +1511,11 @@ static void gdb_thread_get_current(gdb_thread_t* t,
     {
         int32_t index = part->part_sched_ops->get_current_thread_index(part);
 
-        tid = (index >= 0) ? ((uint32_t)index + 1U) : 1U;
+        if (index >= 0) {
+            tid = (uint32_t)index + 1U;
+        } else {
+            tid = 1U;
+        }
     }
 
     if (!gdb_thread_find(t, pid, tid))
@@ -2206,12 +2236,12 @@ static pok_bool_t gdb_attached_none(void)
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_01}: If @p pid is 0 and the result
- *   of @p gdb_process_last() is 2 or more, @p gdb_process_next() shall
- *   return 2.
+ *   of @p gdb_process_last() is @p{GDB_PID_PARTITIONS} or more,
+ *   @p gdb_process_next() shall return @p{GDB_PID_PARTITIONS}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_PROCESS_NEXT_01}
  * - @llrid{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_02}: If @p pid is 0 and the result
- *   of @p gdb_process_last() is less than 2, @p gdb_process_next() shall return
- *   @p{GDB_PID_KERNEL}.
+ *   of @p gdb_process_last() is less than @p{GDB_PID_PARTITIONS},
+ *   @p gdb_process_next() shall return @p{GDB_PID_KERNEL}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_PROCESS_NEXT_03}
  * - @llrid{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_03}: If @p pid is
  *   @p{GDB_PID_KERNEL}, @p gdb_process_next() shall return 0.
@@ -2234,8 +2264,11 @@ static pok_bool_t gdb_attached_none(void)
  *    @llrref{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_05}
  * 2. If @p pid is equal to @p{0U}: @llrref{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_01},
  *    @llrref{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_02}
- *    1. Set @p{next} to @p{2U} if @p last is greater than or equal to @p{2U},
- *       otherwise @p{GDB_PID_KERNEL}.
+ *    1. If @p last is greater than or equal to @p{GDB_PID_PARTITIONS}:
+ *       @llrref{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_01}
+ *       1. Set @p{next} to @p{GDB_PID_PARTITIONS}.
+ *    2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_02}
+ *       1. Set @p{next} to @p{GDB_PID_KERNEL}.
  * 3. Otherwise, if @p pid is equal to @p{GDB_PID_KERNEL}:
  *    @llrref{LLRQ_GDBSERVER_GDB_PROCESS_NEXT_03}
  *    1. Set @p{next} to @p{0U}.
@@ -2259,7 +2292,11 @@ static uint32_t gdb_process_next(uint32_t pid)
     uint32_t next;
 
     if (pid == 0U) {
-        next = (last >= 2U) ? 2U : GDB_PID_KERNEL;
+        if (last >= GDB_PID_PARTITIONS) {
+            next = GDB_PID_PARTITIONS;
+        } else {
+            next = GDB_PID_KERNEL;
+        }
     } else if (pid == GDB_PID_KERNEL) {
         next = 0U;
     } else if (pid < last) {
@@ -4332,16 +4369,22 @@ static void out_print_cb(const void* data, size_t len, void* cb_data)
  *   @traced_from{HLRQ_GDBSERVER_IN_PEEK_02}
  *
  * @design
- * 1. Return @p{gdb_in[gdb_in_pos]} if @p gdb_in_pos is less than @p gdb_in_len,
- *    otherwise @p{'\0'}. @llrref{LLRQ_GDBSERVER_IN_PEEK_01},
- *    @llrref{LLRQ_GDBSERVER_IN_PEEK_02}
+ * 1. If @p gdb_in_pos is less than @p gdb_in_len:
+ *    @llrref{LLRQ_GDBSERVER_IN_PEEK_01}
+ *    1. Return @p{gdb_in[gdb_in_pos]}.
+ * 2. Otherwise: @llrref{LLRQ_GDBSERVER_IN_PEEK_02}
+ *    1. Return @p{'\0'}.
  *
  * @calls
  * None.
  */
 static char in_peek(void)
 {
-    return (gdb_in_pos < gdb_in_len) ? gdb_in[gdb_in_pos] : '\0';
+    if (gdb_in_pos < gdb_in_len) {
+        return gdb_in[gdb_in_pos];
+    } else {
+        return '\0';
+    }
 }
 
 /**
@@ -6191,7 +6234,8 @@ static void gdb_cmd_read_registers(void)
  *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_04,
  *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_05,
  *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_06,
- *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}
+ *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07,
+ *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_08}
  * - @hlrid{HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_02}: If the packet gives each
  *   register in hexadecimal or as @p{"xx"}, @p gdb_cmd_write_registers() shall
  *   reply @p{"OK"}.
@@ -6205,7 +6249,7 @@ static void gdb_cmd_read_registers(void)
  *   @traced_from{SRQ_JET_DBG_004}
  *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_04,
  *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_06,
- *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}
+ *     LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_08}
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_01}: If the context of
@@ -6245,12 +6289,15 @@ static void gdb_cmd_read_registers(void)
  *   and its size, @p gdb_cmd_write_registers() shall take the packet as bad.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_01,
  *     HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_03}
- * - @llrid{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}:
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}: If the packet is good,
  *   @p gdb_cmd_write_registers() shall then set @p gdb_registers_changed to
- *   @p{TRUE}, and call @p out_str() with @p{"OK"} if the packet is good, and
- *   with @p{"E01"} if it is bad.
+ *   @p{TRUE} and call @p out_str() once with @p{"OK"}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_01,
- *     HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_02,
+ *     HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_02}
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_08}: If the packet is bad,
+ *   @p gdb_cmd_write_registers() shall then set @p gdb_registers_changed to
+ *   @p{TRUE} and call @p out_str() once with @p{"E01"}.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_01,
  *     HLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_03}
  *
  * @design
@@ -6265,7 +6312,8 @@ static void gdb_cmd_read_registers(void)
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_02}
  *    1. Set @p ctx to @p NULL.
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_01}
- * 4. Set @p ok to @p{TRUE}. @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}
+ * 4. Set @p ok to @p{TRUE}. @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_08}
  * 5. Set @p regno to @p{0U}; then while @p ok is true and @p regno is less than
  *    @p{JA_GDB_NUM_REGS} and @p gdb_in_pos is less than @p gdb_in_len, repeat
  *    (after each pass: increment @p regno):
@@ -6289,9 +6337,12 @@ static void gdb_cmd_read_registers(void)
  *    4. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_06}
  *       1. Set @p ok to @p{FALSE}.
  * 6. Set @p gdb_registers_changed to @p{TRUE}.
- *    @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}
- * 7. Call @p out_str() with the argument @p{"OK"} if @p ok is true, otherwise
- *    @p{"E01"}. @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_08}
+ * 7. If @p ok is true: @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_07}
+ *    1. Call @p out_str() with the argument @p{"OK"}.
+ * 8. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_WRITE_REGISTERS_08}
+ *    1. Call @p out_str() with the argument @p{"E01"}.
  *
  * @calls
  * - gdb_thread_regs()
@@ -6340,7 +6391,11 @@ static void gdb_cmd_write_registers(void)
     }
 
     gdb_registers_changed = TRUE;
-    out_str(ok ? "OK" : "E01");
+    if (ok) {
+        out_str("OK");
+    } else {
+        out_str("E01");
+    }
 }
 
 /**
@@ -6395,7 +6450,7 @@ static jet_space_id gdb_selected_space(void)
  * @locals
  * @table
  * @row{addr, uintptr_t, The address}
- * @row{copy, static uint8_t[2048], A copy of the memory}
+ * @row{copy, static uint8_t[GDB_MEMORY_MAX], A copy of the memory}
  * @row{len, uintptr_t, The length asked for}
  * @row{mem, const uint8_t *, The memory, at its kernel address}
  * @row{readable, size_t, The length that can be read}
@@ -6412,7 +6467,8 @@ static jet_space_id gdb_selected_space(void)
  *     LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_02,
  *     LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_03,
  *     LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_04,
- *     LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_05}
+ *     LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_05,
+ *     LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_06}
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_01}: If @p in_hex() returns false
@@ -6420,9 +6476,9 @@ static jet_space_id gdb_selected_space(void)
  *   @p in_hex() returns false for the length, @p gdb_cmd_read_memory() shall
  *   call @p out_str() with @p{"E01"}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_01}
- * - @llrid{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_02}: If the packet is good,
- *   @p gdb_cmd_read_memory() shall take as the size the length if it is less
- *   than @p{GDB_PACKET_SIZE / 2}, and @p{GDB_PACKET_SIZE / 2} if it is not.
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_02}: If the packet is good and
+ *   the length is less than @p{GDB_MEMORY_MAX}, @p gdb_cmd_read_memory() shall
+ *   take the length as the size.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_01}
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_03}: If @p ja_addr_to_gdb_ro()
  *   returns an address for the address, the size and the result of
@@ -6442,24 +6498,31 @@ static jet_space_id gdb_selected_space(void)
  *   @p ja_addr_to_gdb_ro() for the address and the size is NULL,
  *   @p gdb_cmd_read_memory() shall call @p out_str() with @p{"E03"}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_01}
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_06}: If the packet is good and
+ *   the length is not less than @p{GDB_MEMORY_MAX}, @p gdb_cmd_read_memory()
+ *   shall take @p{GDB_MEMORY_MAX} as the size.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_01}
  *
  * @design
  * 1. If @p{in_hex(&addr) && in_expect(',') && in_hex(&len)} holds:
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_02},
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_03},
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_04},
- *    @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_05}
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_05},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_06}
  *    1. Call @p gdb_selected_space(), and store the result in @p space_id.
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_03}
- *    2. Set @p size to @p len if @p len is less than
- *       @p{(GDB_PACKET_SIZE / 2U)}, otherwise @p{(GDB_PACKET_SIZE / 2U)}.
+ *    2. If @p len is less than @p{GDB_MEMORY_MAX}:
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_02}
- *    3. Call @p ja_addr_to_gdb_ro() with the arguments @p addr, @p size and
+ *       1. Set @p size to @p len.
+ *    3. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_06}
+ *       1. Set @p size to @p{GDB_MEMORY_MAX}.
+ *    4. Call @p ja_addr_to_gdb_ro() with the arguments @p addr, @p size and
  *       @p space_id, and store the result in @p mem.
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_03},
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_04},
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_05}
- *    4. If @p mem is NULL and @p size is greater than @p{1U}:
+ *    5. If @p mem is NULL and @p size is greater than @p{1U}:
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_04}
  *       1. Set @p readable to @p{0U}.
  *       2. While @p readable is less than @p size and
@@ -6468,12 +6531,12 @@ static jet_space_id gdb_selected_space(void)
  *       3. Set @p size to @p readable.
  *       4. Call @p ja_addr_to_gdb_ro() with the arguments @p addr, @p size and
  *          @p space_id, and store the result in @p mem.
- *    5. If @p mem is not NULL: @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_03}
+ *    6. If @p mem is not NULL: @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_03}
  *       1. Call @p memcpy() with the arguments @p copy, @p mem and @p size.
  *       2. Call @p gdb_sw_hide() with the arguments @p space_id, @p addr,
  *          @p copy and @p size.
  *       3. Call @p out_bytes() with the arguments @p copy and @p size.
- *    6. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_05}
+ *    7. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_05}
  *       1. Call @p out_str() with the argument @p{"E03"}.
  * 2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_READ_MEMORY_01}
  *    1. Call @p out_str() with the argument @p{"E01"}.
@@ -6496,8 +6559,14 @@ static void gdb_cmd_read_memory(void)
     if (in_hex(&addr) && in_expect(',') && in_hex(&len))
     {
         jet_space_id space_id = gdb_selected_space();
-        size_t size = (len < (GDB_PACKET_SIZE / 2U)) ? len
-            : (GDB_PACKET_SIZE / 2U);
+        size_t size;
+
+        if (len < GDB_MEMORY_MAX) {
+            size = len;
+        } else {
+            size = GDB_MEMORY_MAX;
+        }
+
         const uint8_t* mem = ja_addr_to_gdb_ro(addr, size, space_id);
 
         if ((mem == NULL) && (size > 1U))
@@ -6516,7 +6585,7 @@ static void gdb_cmd_read_memory(void)
         if (mem != NULL)
         {
             // GDB doesn't see the breakpoints it has inserted.
-            static uint8_t copy[GDB_PACKET_SIZE / 2U];
+            static uint8_t copy[GDB_MEMORY_MAX];
 
             (void) memcpy(copy, mem, size);
             gdb_sw_hide(space_id, addr, copy, size);
@@ -6696,7 +6765,9 @@ static void gdb_cmd_write_memory(void)
  *     LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03,
  *     LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_04,
  *     LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_05,
- *     LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_06}
+ *     LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_06,
+ *     LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_07,
+ *     LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}: If @p in_hex() returns false
@@ -6705,16 +6776,14 @@ static void gdb_cmd_write_memory(void)
  *   second @p{','}, or @p in_hex() returns false for the kind,
  *   @p gdb_cmd_breakpoint() shall call @p out_str() with @p{"E01"}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}
- * - @llrid{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02}: If the packet is good and the
- *   type is 0, @p gdb_cmd_breakpoint() shall take as the result that of
- *   @p gdb_sw_insert() for the result of @p gdb_selected_space(), the address
- *   and the kind if @p insert is true, and that of @p gdb_sw_remove() for the
- *   space and the address if @p insert is false.
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02}: If the packet is good, the
+ *   type is 0 and @p insert is true, @p gdb_cmd_breakpoint() shall take as the
+ *   result that of @p gdb_sw_insert() for the result of
+ *   @p gdb_selected_space(), the address and the kind.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}
- * - @llrid{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}: If the packet is good and the
- *   type is 1, 2, 3 or 4, @p gdb_cmd_breakpoint() shall take as the result that
- *   of @p ja_gdb_hw_insert() if @p insert is true, and that of
- *   @p ja_gdb_hw_remove() if @p insert is false, for @p{JA_GDB_HW_EXEC},
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}: If the packet is good, the
+ *   type is 1, 2, 3 or 4 and @p insert is true, @p gdb_cmd_breakpoint() shall
+ *   take as the result that of @p ja_gdb_hw_insert() for @p{JA_GDB_HW_EXEC},
  *   @p{JA_GDB_HW_WRITE}, @p{JA_GDB_HW_READ} or @p{JA_GDB_HW_ACCESS}, in this
  *   order, the address, the kind and the result of @p gdb_selected_space().
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}
@@ -6731,51 +6800,82 @@ static void gdb_cmd_write_memory(void)
  *   reply and call none of @p gdb_sw_insert(), @p gdb_sw_remove(),
  *   @p ja_gdb_hw_insert() and @p ja_gdb_hw_remove().
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_07}: If the packet is good, the
+ *   type is 0 and @p insert is false, @p gdb_cmd_breakpoint() shall take as the
+ *   result that of @p gdb_sw_remove() for the result of @p gdb_selected_space()
+ *   and the address.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}: If the packet is good, the
+ *   type is 1, 2, 3 or 4 and @p insert is false, @p gdb_cmd_breakpoint() shall
+ *   take as the result that of @p ja_gdb_hw_remove() for @p{JA_GDB_HW_EXEC},
+ *   @p{JA_GDB_HW_WRITE}, @p{JA_GDB_HW_READ} or @p{JA_GDB_HW_ACCESS}, in this
+ *   order, the address, the kind and the result of @p gdb_selected_space().
+ *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}
  *
  * @design
- * 1. If
- *    @p{in_hex(&type) && in_expect(',') && in_hex(&addr) && in_expect(',') &&}
- *    @p{in_hex(&kind)} holds: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02},
+ * 1. If @p{in_hex(&type) && in_expect(',') && in_hex(&addr) &&
+ *    in_expect(',') &&} @p{in_hex(&kind)} holds:
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02},
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03},
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_04},
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_05},
- *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_06}
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_06},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_07},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
  *    1. Call @p gdb_selected_space(), and store the result in @p space_id.
  *    2. Set @p ok to @p{FALSE}.
  *    3. Set @p{supported} to @p{TRUE}.
  *    4. Set @p hw_type to @p{JA_GDB_HW_EXEC}.
  *    5. Depending on @p{type}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02},
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03},
- *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_06}
- *       1. Case @p{0U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02}
- *          1. Set @p ok to @p{gdb_sw_insert(space_id, addr, kind)} if @p insert
- *             is true, otherwise @p{gdb_sw_remove(space_id, addr)}.
- *          2. Leave the switch.
- *       2. Case @p{1U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}
+ *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_06},
+ *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_07},
+ *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
+ *       1. Case @p{0U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02},
+ *          @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_07}
+ *          1. If @p insert is true:
+ *             @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_02}
+ *             1. Call @p gdb_sw_insert() with the arguments @p space_id,
+ *                @p addr and @p kind, and store the result in @p ok.
+ *          2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_07}
+ *             1. Call @p gdb_sw_remove() with the arguments @p space_id and
+ *                @p addr, and store the result in @p ok.
+ *          3. Leave the switch.
+ *       2. Case @p{1U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03},
+ *          @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
  *          1. Set @p hw_type to @p{JA_GDB_HW_EXEC}.
  *          2. Leave the switch.
- *       3. Case @p{2U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}
+ *       3. Case @p{2U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03},
+ *          @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
  *          1. Set @p hw_type to @p{JA_GDB_HW_WRITE}.
  *          2. Leave the switch.
- *       4. Case @p{3U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}
+ *       4. Case @p{3U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03},
+ *          @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
  *          1. Set @p hw_type to @p{JA_GDB_HW_READ}.
  *          2. Leave the switch.
- *       5. Case @p{4U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}
+ *       5. Case @p{4U}: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03},
+ *          @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
  *          1. Set @p hw_type to @p{JA_GDB_HW_ACCESS}.
  *          2. Leave the switch.
  *       6. Otherwise (default): @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_06}
  *          1. Set @p{supported} to @p{FALSE}.
  *          2. Leave the switch.
  *    6. If @p{supported} is true and @p type is not equal to @p{0U}:
- *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}
- *       1. Set @p ok to @p{ja_gdb_hw_insert(hw_type, addr, kind, space_id)} if
- *          @p insert is true, otherwise
- *          @p{ja_gdb_hw_remove(hw_type, addr, kind, space_id)}.
+ *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03},
+ *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
+ *       1. If @p insert is true: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_03}
+ *          1. Call @p ja_gdb_hw_insert() with the arguments @p hw_type,
+ *             @p addr, @p kind and @p space_id, and store the result in @p ok.
+ *       2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_08}
+ *          1. Call @p ja_gdb_hw_remove() with the arguments @p hw_type,
+ *             @p addr, @p kind and @p space_id, and store the result in @p ok.
  *    7. If @p{supported} is true:
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_04},
  *       @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_05}
- *       1. Call @p out_str() with the argument @p{"OK"} if @p ok is true,
- *          otherwise @p{"E22"}.
+ *       1. If @p ok is true: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_04}
+ *          1. Call @p out_str() with the argument @p{"OK"}.
+ *       2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_05}
+ *          1. Call @p out_str() with the argument @p{"E22"}.
  * 2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_BREAKPOINT_01}
  *    1. Call @p out_str() with the argument @p{"E01"}.
  *
@@ -6806,8 +6906,11 @@ static void gdb_cmd_breakpoint(pok_bool_t insert)
         switch (type)
         {
         case 0U:
-            ok = insert ? gdb_sw_insert(space_id, addr, kind)
-                : gdb_sw_remove(space_id, addr);
+            if (insert) {
+                ok = gdb_sw_insert(space_id, addr, kind);
+            } else {
+                ok = gdb_sw_remove(space_id, addr);
+            }
             break;
         case 1U: hw_type = JA_GDB_HW_EXEC; break;
         case 2U: hw_type = JA_GDB_HW_WRITE; break;
@@ -6818,12 +6921,19 @@ static void gdb_cmd_breakpoint(pok_bool_t insert)
 
         if (supported && (type != 0U))
         {
-            ok = insert ? ja_gdb_hw_insert(hw_type, addr, kind, space_id)
-                : ja_gdb_hw_remove(hw_type, addr, kind, space_id);
+            if (insert) {
+                ok = ja_gdb_hw_insert(hw_type, addr, kind, space_id);
+            } else {
+                ok = ja_gdb_hw_remove(hw_type, addr, kind, space_id);
+            }
         }
 
         if (supported) {
-            out_str(ok ? "OK" : "E22");
+            if (ok) {
+                out_str("OK");
+            } else {
+                out_str("E22");
+            }
         }
     }
     else
@@ -7146,13 +7256,13 @@ static void gdb_cmd_attach(void)
  *   @p gdb_cmd_v() shall detach from the process, end the session, reply
  *   @p{"OK"} and return @p{TRUE}.
  *   @traced_from{SRQ_JET_DBG_007}
- *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_V_02}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_V_02, LLRQ_GDBSERVER_GDB_CMD_V_05}
  * - @hlrid{HLRQ_GDBSERVER_GDB_CMD_V_03}: If the request is a kill request with
  *   a process identifier and the debugger is then still attached to a process,
  *   @p gdb_cmd_v() shall detach from the process, reply @p{"OK"} and return
  *   @p{FALSE}.
  *   @traced_from{SRQ_JET_DBG_007}
- *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_V_02}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_V_02, LLRQ_GDBSERVER_GDB_CMD_V_05}
  * - @hlrid{HLRQ_GDBSERVER_GDB_CMD_V_04}: If the request is a kill request
  *   without a process identifier, @p gdb_cmd_v() shall reply @p{"E01"} and
  *   return @p{FALSE}.
@@ -7170,10 +7280,10 @@ static void gdb_cmd_attach(void)
  *   @p{FALSE}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_V_01}
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_V_02}: If @p in_prefix() returns true for
- *   @p{"Kill;"} and @p in_hex() returns true for a process ID, @p gdb_cmd_v()
- *   shall call @p gdb_detach() with the ID if it is not greater than
- *   @p{GDB_PID_MAX}, and with 0 if it is, call @p out_str() with @p{"OK"}, and
- *   return the result of @p gdb_detach().
+ *   @p{"Kill;"} and @p in_hex() returns true for a process ID that is not
+ *   greater than @p{GDB_PID_MAX}, @p gdb_cmd_v() shall call @p gdb_detach()
+ *   with the ID, call @p out_str() with @p{"OK"}, and return the result of
+ *   @p gdb_detach().
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_V_02, HLRQ_GDBSERVER_GDB_CMD_V_03}
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_V_03}: If @p in_prefix() returns true for
  *   @p{"Kill;"} and @p in_hex() returns false, @p gdb_cmd_v() shall call
@@ -7183,6 +7293,11 @@ static void gdb_cmd_attach(void)
  *   @p{"Attach;"} and for @p{"Kill;"}, @p gdb_cmd_v() shall return @p{FALSE}
  *   and add nothing to the reply.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_V_05}
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_V_05}: If @p in_prefix() returns true for
+ *   @p{"Kill;"} and @p in_hex() returns true for a process ID that is greater
+ *   than @p{GDB_PID_MAX}, @p gdb_cmd_v() shall call @p gdb_detach() with 0,
+ *   call @p out_str() with @p{"OK"}, and return the result of @p gdb_detach().
+ *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_V_02, HLRQ_GDBSERVER_GDB_CMD_V_03}
  *
  * @design
  * 1. Set @p resume to @p{FALSE}. @llrref{LLRQ_GDBSERVER_GDB_CMD_V_01},
@@ -7191,17 +7306,24 @@ static void gdb_cmd_attach(void)
  *    1. Call @p gdb_cmd_attach().
  * 3. Otherwise, if @p{in_prefix("Kill;")} is true:
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_02},
- *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_03}, @llrref{LLRQ_GDBSERVER_GDB_CMD_V_04}
- *    1. If @p{in_hex(&pid)} is true: @llrref{LLRQ_GDBSERVER_GDB_CMD_V_02}
- *       1. Call @p gdb_detach() with the argument @p{(uint32_t)pid} if @p pid
- *          is less than or equal to @p{GDB_PID_MAX}, otherwise @p{0U}, and
- *          store the result in @p resume.
- *       2. Call @p out_str() with the argument @p{"OK"}.
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_03},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_04}, @llrref{LLRQ_GDBSERVER_GDB_CMD_V_05}
+ *    1. If @p{in_hex(&pid)} is true: @llrref{LLRQ_GDBSERVER_GDB_CMD_V_02},
+ *       @llrref{LLRQ_GDBSERVER_GDB_CMD_V_05}
+ *       1. If @p pid is less than or equal to @p{GDB_PID_MAX}:
+ *          @llrref{LLRQ_GDBSERVER_GDB_CMD_V_02}
+ *          1. Call @p gdb_detach() with the argument @p{(uint32_t)pid}, and
+ *             store the result in @p resume.
+ *       2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_V_05}
+ *          1. Call @p gdb_detach() with the argument @p{0U}, and store the
+ *             result in @p resume.
+ *       3. Call @p out_str() with the argument @p{"OK"}.
  *    2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_V_03}
  *       1. Call @p out_str() with the argument @p{"E01"}.
  * 4. Return @p resume. @llrref{LLRQ_GDBSERVER_GDB_CMD_V_01},
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_02},
- *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_03}, @llrref{LLRQ_GDBSERVER_GDB_CMD_V_04}
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_03},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_V_04}, @llrref{LLRQ_GDBSERVER_GDB_CMD_V_05}
  *
  * @calls
  * - in_prefix()
@@ -7222,7 +7344,11 @@ static pok_bool_t gdb_cmd_v(void)
     else if (in_prefix("Kill;"))
     {
         if (in_hex(&pid)) {
-            resume = gdb_detach((pid <= GDB_PID_MAX) ? (uint32_t)pid : 0U);
+            if (pid <= GDB_PID_MAX) {
+                resume = gdb_detach((uint32_t)pid);
+            } else {
+                resume = gdb_detach(0U);
+            }
             out_str("OK");
         } else {
             out_str("E01");
@@ -7264,13 +7390,15 @@ static pok_bool_t gdb_cmd_v(void)
  *   @p gdb_cmd_detach() shall detach from it, end the session, reply @p{"OK"}
  *   and return @p{TRUE}.
  *   @traced_from{SRQ_JET_DBG_007, SRQ_JET_DBG_015}
- *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_DETACH_02}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_DETACH_02,
+ *     LLRQ_GDBSERVER_GDB_CMD_DETACH_04}
  * - @hlrid{HLRQ_GDBSERVER_GDB_CMD_DETACH_03}: If the detach request names a
  *   process and the debugger is then still attached to a process,
  *   @p gdb_cmd_detach() shall detach from it, reply @p{"OK"} and return
  *   @p{FALSE}.
  *   @traced_from{SRQ_JET_DBG_007}
- *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_DETACH_02}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_CMD_DETACH_02,
+ *     LLRQ_GDBSERVER_GDB_CMD_DETACH_04}
  * - @hlrid{HLRQ_GDBSERVER_GDB_CMD_DETACH_04}: If the detach request has a
  *   @p{';'} without a process identifier, @p gdb_cmd_detach() shall reply
  *   @p{"E01"} and return @p{FALSE}.
@@ -7283,16 +7411,23 @@ static pok_bool_t gdb_cmd_v(void)
  *   @p out_str() with @p{"OK"}, and return @p{TRUE}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_DETACH_01}
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_DETACH_02}: If @p in_expect() returns true
- *   for @p{';'} and @p in_hex() returns true for a process ID,
- *   @p gdb_cmd_detach() shall call @p gdb_detach() with the ID if it is not
- *   greater than @p{GDB_PID_MAX}, and with 0 if it is, call @p out_str() with
- *   @p{"OK"}, and return the result of @p gdb_detach().
+ *   for @p{';'} and @p in_hex() returns true for a process ID that is not
+ *   greater than @p{GDB_PID_MAX}, @p gdb_cmd_detach() shall call
+ *   @p gdb_detach() with the ID, call @p out_str() with @p{"OK"}, and return
+ *   the result of @p gdb_detach().
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_DETACH_02,
  *     HLRQ_GDBSERVER_GDB_CMD_DETACH_03}
  * - @llrid{LLRQ_GDBSERVER_GDB_CMD_DETACH_03}: If @p in_expect() returns true
  *   for @p{';'} and @p in_hex() returns false, @p gdb_cmd_detach() shall call
  *   @p out_str() with @p{"E01"} and return @p{FALSE}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_DETACH_04}
+ * - @llrid{LLRQ_GDBSERVER_GDB_CMD_DETACH_04}: If @p in_expect() returns true
+ *   for @p{';'} and @p in_hex() returns true for a process ID that is greater
+ *   than @p{GDB_PID_MAX}, @p gdb_cmd_detach() shall call @p gdb_detach() with
+ *   0, call @p out_str() with @p{"OK"}, and return the result of
+ *   @p gdb_detach().
+ *   @traced_from{HLRQ_GDBSERVER_GDB_CMD_DETACH_02,
+ *     HLRQ_GDBSERVER_GDB_CMD_DETACH_03}
  *
  * @design
  * 1. Set @p resume to @p{FALSE}. @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_03}
@@ -7301,16 +7436,22 @@ static pok_bool_t gdb_cmd_v(void)
  *    2. Set @p resume to @p{TRUE}.
  *    3. Call @p out_str() with the argument @p{"OK"}.
  * 3. Otherwise, if @p{in_hex(&pid)} is true:
- *    @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_02}
- *    1. Call @p gdb_detach() with the argument @p{(uint32_t)pid} if @p pid is
- *       less than or equal to @p{GDB_PID_MAX}, otherwise @p{0U}, and store the
- *       result in @p resume.
- *    2. Call @p out_str() with the argument @p{"OK"}.
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_02},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_04}
+ *    1. If @p pid is less than or equal to @p{GDB_PID_MAX}:
+ *       @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_02}
+ *       1. Call @p gdb_detach() with the argument @p{(uint32_t)pid}, and store
+ *          the result in @p resume.
+ *    2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_04}
+ *       1. Call @p gdb_detach() with the argument @p{0U}, and store the result
+ *          in @p resume.
+ *    3. Call @p out_str() with the argument @p{"OK"}.
  * 4. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_03}
  *    1. Call @p out_str() with the argument @p{"E01"}.
  * 5. Return @p resume. @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_01},
  *    @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_02},
- *    @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_03}
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_03},
+ *    @llrref{LLRQ_GDBSERVER_GDB_CMD_DETACH_04}
  *
  * @calls
  * - in_expect()
@@ -7332,7 +7473,11 @@ static pok_bool_t gdb_cmd_detach(void)
     }
     else if (in_hex(&pid))
     {
-        resume = gdb_detach((pid <= GDB_PID_MAX) ? (uint32_t)pid : 0U);
+        if (pid <= GDB_PID_MAX) {
+            resume = gdb_detach((uint32_t)pid);
+        } else {
+            resume = gdb_detach(0U);
+        }
         out_str("OK");
     }
     else

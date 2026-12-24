@@ -54,6 +54,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: zero_ram(), the same in
  * hypervisor/csps/x86_64/multiboot.c, is moved to
  * hypervisor/csps/common/load.c.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -429,16 +432,18 @@ static void clean_caches(uint64_t pa, uint64_t size)
  *    @llrref{LLRQ_LOAD_VM_LOAD_02}
  * 2. Set @p image_size to the value at @p{cfg->image_size}.
  *    @llrref{LLRQ_LOAD_VM_LOAD_01}, @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 3. Set @p dtb_size to the value at @p{cfg->boot_data_size} if
- *    @p{cfg->boot_data_size} is not NULL, otherwise @p{0U}.
- *    @llrref{LLRQ_LOAD_VM_LOAD_01}, @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 4. Set @p{load} to @p{cfg->load_addr}. @llrref{LLRQ_LOAD_VM_LOAD_01},
+ * 3. Set @p{load} to @p{cfg->load_addr}. @llrref{LLRQ_LOAD_VM_LOAD_01},
  *    @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 5. Set @p load_end to @p{load + image_size}. @llrref{LLRQ_LOAD_VM_LOAD_01},
+ * 4. Set @p load_end to @p{load + image_size}. @llrref{LLRQ_LOAD_VM_LOAD_01},
  *    @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 6. Set @p ram_end to @p{HV_GUEST_RAM + cfg->memory_size}.
+ * 5. Set @p ram_end to @p{HV_GUEST_RAM + cfg->memory_size}.
  *    @llrref{LLRQ_LOAD_VM_LOAD_01}, @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 7. If @p{cfg->boot_data} is NULL or @p dtb_size is greater than
+ * 6. If @p{cfg->boot_data_size} is not NULL: @llrref{LLRQ_LOAD_VM_LOAD_01},
+ *    @llrref{LLRQ_LOAD_VM_LOAD_02}
+ *    1. Set @p dtb_size to the value at @p{cfg->boot_data_size}.
+ * 7. Otherwise: @llrref{LLRQ_LOAD_VM_LOAD_01}, @llrref{LLRQ_LOAD_VM_LOAD_02}
+ *    1. Set @p dtb_size to @p{0U}.
+ * 8. If @p{cfg->boot_data} is NULL or @p dtb_size is greater than
  *    @p{HV_GUEST_DTB_SPACE} or @p{load} is less than
  *    @p{(HV_GUEST_RAM + HV_GUEST_DTB_SPACE)} or @p load_end is greater than
  *    @p{cfg->bss_end} or @p{cfg->bss_end} is greater than @p ram_end or
@@ -447,25 +452,25 @@ static void clean_caches(uint64_t pa, uint64_t size)
  *    1. Call @p vm_print() with the arguments @p vm and
  *       @p{"image doesn't fit into the VM's RAM"}.
  *    2. Call @p hv_fatal() with the argument @p{"bad VM image"}.
- * 8. Call @p zero_ram() with the arguments @p{vm->ram_base} and
+ * 9. Call @p zero_ram() with the arguments @p{vm->ram_base} and
  *    @p{cfg->memory_size}. @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 9. Call @p memcpy() with the arguments
- *    @p{(uint8_t *) (uintptr_t) vm->ram_base}, @p{cfg->boot_data} and
- *    @p{(size_t) dtb_size}. @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 10. Call @p memcpy() with the arguments
+ * 10. Call @p memcpy() with the arguments @p{(uint8_t *) (uintptr_t)
+ *     vm->ram_base}, @p{cfg->boot_data} and @p{(size_t) dtb_size}.
+ *     @llrref{LLRQ_LOAD_VM_LOAD_02}
+ * 11. Call @p memcpy() with the arguments
  *     @p{(uint8_t *) (uintptr_t) (vm->ram_base + (load - HV_GUEST_RAM))},
  *     @p{cfg->image} and @p{(size_t) image_size}. @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 11. Call @p clean_caches() with the arguments @p{vm->ram_base} and
+ * 12. Call @p clean_caches() with the arguments @p{vm->ram_base} and
  *     @p{cfg->memory_size}. @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 12. Call @p vgicd_reset() with the address of @p{vm->arch.gicd}.
+ * 13. Call @p vgicd_reset() with the address of @p{vm->arch.gicd}.
  *     @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 13. Call @p vuart_reset() with the address of @p{vm->arch.uart[0]}.
+ * 14. Call @p vuart_reset() with the address of @p{vm->arch.uart[0]}.
  *     @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 14. Call @p vuart_reset() with the address of @p{vm->arch.uart[1]}.
+ * 15. Call @p vuart_reset() with the address of @p{vm->arch.uart[1]}.
  *     @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 15. Set @p{vm->arch.timer_pending} to @p false. @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 16. Set @p{vm->arch.timer_irqs} to @p{0U}. @llrref{LLRQ_LOAD_VM_LOAD_02}
- * 17. Call @p memset() with the arguments @p{vm->arch.mmio_logged}, @p 0 and
+ * 16. Set @p{vm->arch.timer_pending} to @p false. @llrref{LLRQ_LOAD_VM_LOAD_02}
+ * 17. Set @p{vm->arch.timer_irqs} to @p{0U}. @llrref{LLRQ_LOAD_VM_LOAD_02}
+ * 18. Call @p memset() with the arguments @p{vm->arch.mmio_logged}, @p 0 and
  *     @p{sizeof(vm->arch.mmio_logged)}. @llrref{LLRQ_LOAD_VM_LOAD_02}
  *
  * @calls
@@ -482,11 +487,16 @@ void vm_load(hv_vm_t *vm)
 {
     const hv_vm_config_t *cfg = vm->config;
     uint64_t image_size = *cfg->image_size;
-    uint64_t dtb_size = (cfg->boot_data_size != NULL) ? *cfg->boot_data_size
-                                                      : 0U;
+    uint64_t dtb_size;
     uint64_t load = cfg->load_addr;
     uint64_t load_end = load + image_size;
     uint64_t ram_end = HV_GUEST_RAM + cfg->memory_size;
+
+    if (cfg->boot_data_size != NULL) {
+        dtb_size = *cfg->boot_data_size;
+    } else {
+        dtb_size = 0U;
+    }
 
     // hvconfig.py checks this too; the RAM is never written outside.
     if ((cfg->boot_data == NULL) || (dtb_size > HV_GUEST_DTB_SPACE)

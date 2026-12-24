@@ -55,7 +55,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the signed types that are read
- * from the variable arguments are written with the keyword signed.
+ * from the variable arguments are written with the keyword signed; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -239,28 +240,31 @@ static void put_repeated(const format_out_t *out, char c, uint32_t count)
  *    1. Set @p{digits[count]} to @p{digit_chars[rest % base]}.
  *    2. Divide @p rest by @p base.
  *    3. Increment @p count.
- * 5. Set @p length to @p{(count + 1U)} if @p negative is true, otherwise
- *    @p count. @llrref{LLRQ_FORMAT_PUT_NUMBER_02},
+ * 5. If @p negative is true: @llrref{LLRQ_FORMAT_PUT_NUMBER_02},
  *    @llrref{LLRQ_FORMAT_PUT_NUMBER_03}
- * 6. If @p{conv->width} is greater than @p{length}:
+ *    1. Set @p length to @p{count + 1U}.
+ * 6. Otherwise: @llrref{LLRQ_FORMAT_PUT_NUMBER_02},
+ *    @llrref{LLRQ_FORMAT_PUT_NUMBER_03}
+ *    1. Set @p length to @p count.
+ * 7. If @p{conv->width} is greater than @p{length}:
  *    @llrref{LLRQ_FORMAT_PUT_NUMBER_02}, @llrref{LLRQ_FORMAT_PUT_NUMBER_03}
  *    1. Set @p padding to @p{conv->width - length}.
  *       @llrref{LLRQ_FORMAT_PUT_NUMBER_02}
- * 7. If @p{conv->zero_pad} is true: @llrref{LLRQ_FORMAT_PUT_NUMBER_04},
+ * 8. If @p{conv->zero_pad} is true: @llrref{LLRQ_FORMAT_PUT_NUMBER_04},
  *    @llrref{LLRQ_FORMAT_PUT_NUMBER_06}
  *    1. If @p negative is true: @llrref{LLRQ_FORMAT_PUT_NUMBER_06}
  *       1. Call @p put() with the arguments @p out and @p{'-'}.
  *    2. Call @p put_repeated() with the arguments @p out, @p{'0'} and
  *       @p padding. @llrref{LLRQ_FORMAT_PUT_NUMBER_04}
- * 8. Otherwise: @llrref{LLRQ_FORMAT_PUT_NUMBER_05},
+ * 9. Otherwise: @llrref{LLRQ_FORMAT_PUT_NUMBER_05},
  *    @llrref{LLRQ_FORMAT_PUT_NUMBER_06}
  *    1. Call @p put_repeated() with the arguments @p out, @p{' '} and
  *       @p padding. @llrref{LLRQ_FORMAT_PUT_NUMBER_05}
  *    2. If @p negative is true: @llrref{LLRQ_FORMAT_PUT_NUMBER_06}
  *       1. Call @p put() with the arguments @p out and @p{'-'}.
- * 9. While @p count is greater than @p{0U}: @llrref{LLRQ_FORMAT_PUT_NUMBER_01}
- *    1. Decrement @p count.
- *    2. Call @p put() with the arguments @p out and @p{digits[count]}.
+ * 10. While @p count is greater than @p{0U}: @llrref{LLRQ_FORMAT_PUT_NUMBER_01}
+ *     1. Decrement @p count.
+ *     2. Call @p put() with the arguments @p out and @p{digits[count]}.
  *
  * @calls
  * - put()
@@ -282,7 +286,11 @@ static void put_number(const format_out_t *out, uint64_t value, uint32_t base,
         count++;
     } while (rest != 0U);
 
-    length = negative ? (count + 1U) : count;
+    if (negative) {
+        length = count + 1U;
+    } else {
+        length = count;
+    }
     if (conv->width > length) {
         padding = conv->width - length;
     }
@@ -335,11 +343,12 @@ static void put_number(const format_out_t *out, uint64_t value, uint32_t base,
  *   a precision that is given, and @p{"(null)"} for NULL.
  *   @traced_from{SRQ_JET_LIB_002, SRQ_HV_LIB_001}
  *   @traces_to{LLRQ_FORMAT_PUT_STRING_01, LLRQ_FORMAT_PUT_STRING_02,
- *     LLRQ_FORMAT_PUT_STRING_03, LLRQ_FORMAT_PUT_STRING_04}
+ *     LLRQ_FORMAT_PUT_STRING_03, LLRQ_FORMAT_PUT_STRING_04,
+ *     LLRQ_FORMAT_PUT_STRING_05}
  *
  * @llr
- * - @llrid{LLRQ_FORMAT_PUT_STRING_01}: @p put_string() shall take as the text
- *   the string at @p s, and @p{"(null)"} if and only if @p s is NULL.
+ * - @llrid{LLRQ_FORMAT_PUT_STRING_01}: If @p s is not NULL, @p put_string()
+ *   shall take as the text the string at @p s.
  *   @traced_from{HLRQ_FORMAT_PUT_STRING_01}
  * - @llrid{LLRQ_FORMAT_PUT_STRING_02}: If @p precision of @p conv is greater
  *   than 0 and less than the number of characters of the text before its
@@ -356,25 +365,30 @@ static void put_number(const format_out_t *out, uint64_t value, uint32_t base,
  *   shall first call @p put_repeated() once with @p out, @p{' '} and @p width
  *   minus that number.
  *   @traced_from{HLRQ_FORMAT_PUT_STRING_01}
+ * - @llrid{LLRQ_FORMAT_PUT_STRING_05}: If @p s is NULL, @p put_string() shall
+ *   take as the text @p{"(null)"}.
+ *   @traced_from{HLRQ_FORMAT_PUT_STRING_01}
  *
  * @design
- * 1. Set @p text to @p s if @p s is not NULL, otherwise @p{"(null)"}.
- *    @llrref{LLRQ_FORMAT_PUT_STRING_01}
- * 2. Set @p length to @p{0U}. @llrref{LLRQ_FORMAT_PUT_STRING_02},
+ * 1. Set @p length to @p{0U}. @llrref{LLRQ_FORMAT_PUT_STRING_02},
  *    @llrref{LLRQ_FORMAT_PUT_STRING_03}
- * 3. While @p{text[length]} is not equal to @p{'\0'}:
+ * 2. If @p s is not NULL: @llrref{LLRQ_FORMAT_PUT_STRING_01}
+ *    1. Set @p text to @p s.
+ * 3. Otherwise: @llrref{LLRQ_FORMAT_PUT_STRING_05}
+ *    1. Set @p text to @p{"(null)"}.
+ * 4. While @p{text[length]} is not equal to @p{'\0'}:
  *    @llrref{LLRQ_FORMAT_PUT_STRING_02}, @llrref{LLRQ_FORMAT_PUT_STRING_03}
  *    1. Increment @p length.
- * 4. If @p{conv->precision} is greater than @p{0U} and @p{conv->precision} is
+ * 5. If @p{conv->precision} is greater than @p{0U} and @p{conv->precision} is
  *    less than @p{length}: @llrref{LLRQ_FORMAT_PUT_STRING_02},
  *    @llrref{LLRQ_FORMAT_PUT_STRING_03}
  *    1. Set @p length to @p{conv->precision}.
  *       @llrref{LLRQ_FORMAT_PUT_STRING_02}
- * 5. If @p{conv->width} is greater than @p{length}:
+ * 6. If @p{conv->width} is greater than @p{length}:
  *    @llrref{LLRQ_FORMAT_PUT_STRING_04}
  *    1. Call @p put_repeated() with the arguments @p out, @p{' '} and
  *       @p{conv->width - length}.
- * 6. Set @p i to @p{0U}; then while @p i is less than @p length, repeat (after
+ * 7. Set @p i to @p{0U}; then while @p i is less than @p length, repeat (after
  *    each pass: increment @p i): @llrref{LLRQ_FORMAT_PUT_STRING_02},
  *    @llrref{LLRQ_FORMAT_PUT_STRING_03}
  *    1. Call @p put() with the arguments @p out and @p{text[i]}.
@@ -386,9 +400,14 @@ static void put_number(const format_out_t *out, uint64_t value, uint32_t base,
 static void put_string(const format_out_t *out, const char *s,
                        const format_conv_t *conv)
 {
-    const char *text = (s != NULL) ? s : "(null)";
+    const char *text;
     uint32_t length = 0U;
 
+    if (s != NULL) {
+        text = s;
+    } else {
+        text = "(null)";
+    }
     while (text[length] != '\0') {
         length++;
     }
@@ -652,11 +671,14 @@ static int64_t signed_argument(const format_conv_t *conv, va_list *args)
  *       @llrref{LLRQ_FORMAT_PUT_CONVERSION_02}
  *       1. Call @p signed_argument() with the arguments @p conv and @p args,
  *          and store the result in @p value.
- *       2. Set @p magnitude to @p{(0U - (uint64_t) value)} if @p value is less
- *          than @p 0, otherwise @p{(uint64_t) value}.
- *       3. Call @p put_number() with the arguments @p out, @p magnitude,
+ *       2. If @p value is less than @p 0:
+ *          @llrref{LLRQ_FORMAT_PUT_CONVERSION_01}
+ *          1. Set @p magnitude to @p{0U - (uint64_t) value}.
+ *       3. Otherwise: @llrref{LLRQ_FORMAT_PUT_CONVERSION_02}
+ *          1. Set @p magnitude to @p{(uint64_t) value}.
+ *       4. Call @p put_number() with the arguments @p out, @p magnitude,
  *          @p{10U}, @p{value < 0} and @p conv.
- *       4. Leave the switch.
+ *       5. Leave the switch.
  *    2. Case @p{'u'}: @llrref{LLRQ_FORMAT_PUT_CONVERSION_03}
  *       1. Call @p put_number() with the arguments @p out,
  *          @p{unsigned_argument(conv, args)}, @p{10U}, @p false and @p conv.
@@ -703,10 +725,14 @@ static void put_conversion(const format_out_t *out, char c,
         case 'i':
             {
                 int64_t value = signed_argument(conv, args);
-                // The magnitude of the most negative value fits too.
-                uint64_t magnitude = (value < 0) ? (0U - (uint64_t) value)
-                                                 : (uint64_t) value;
+                uint64_t magnitude;
 
+                // The magnitude of the most negative value fits too.
+                if (value < 0) {
+                    magnitude = 0U - (uint64_t) value;
+                } else {
+                    magnitude = (uint64_t) value;
+                }
                 put_number(out, magnitude, 10U, value < 0, conv);
             }
             break;
@@ -926,9 +952,12 @@ static bool is_digit(char c)
  *       6. While @p{format[i]} is equal to @p{'l'} or @p{format[i]} is equal to
  *          @p{'z'}: @llrref{LLRQ_FORMAT_JET_FORMAT_06},
  *          @llrref{LLRQ_FORMAT_JET_FORMAT_07}
- *          1. Set @p conv.longs to @p{1U} if @p{format[i]} is equal to @p{'z'},
- *             otherwise @p{(conv.longs + 1U)}.
- *          2. Increment @p i.
+ *          1. If @p{format[i]} is equal to @p{'z'}:
+ *             @llrref{LLRQ_FORMAT_JET_FORMAT_07}
+ *             1. Set @p conv.longs to @p{1U}.
+ *          2. Otherwise: @llrref{LLRQ_FORMAT_JET_FORMAT_06}
+ *             1. Increment @p conv.longs.
+ *          3. Increment @p i.
  *       7. If @p{format[i]} is not equal to @p{'\0'}:
  *          @llrref{LLRQ_FORMAT_JET_FORMAT_08},
  *          @llrref{LLRQ_FORMAT_JET_FORMAT_09}
@@ -976,7 +1005,11 @@ void jet_format(format_emit_fn_t emit, void *data, const char *format,
                 }
             }
             while ((format[i] == 'l') || (format[i] == 'z')) {
-                conv.longs = (format[i] == 'z') ? 1U : (conv.longs + 1U);
+                if (format[i] == 'z') {
+                    conv.longs = 1U;
+                } else {
+                    conv.longs++;
+                }
                 i++;
             }
             if (format[i] != '\0') {

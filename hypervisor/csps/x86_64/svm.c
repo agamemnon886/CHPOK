@@ -62,6 +62,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -1554,6 +1557,7 @@ static void handle_cpuid(hv_vcpu_t *vcpu)
  * @row{nb_logged, static uint32_t, The number of MSRs reported}
  * @row{found, bool, Whether the MSR was reported}
  * @row{i, uint32_t, The index in logged}
+ * @row{access, const char *, "read" or "write"}
  * @endtable
  *
  * @hlr
@@ -1593,11 +1597,14 @@ static void handle_cpuid(hv_vcpu_t *vcpu)
  * 3. If @p found is false and @p nb_logged is less than @p{NB_LOGGED_MSRS}:
  *    @llrref{LLRQ_SVM_LOG_MSR_01}, @llrref{LLRQ_SVM_LOG_MSR_02},
  *    @llrref{LLRQ_SVM_LOG_MSR_03}
- *    1. Set @p{logged[nb_logged]} to @p msr.
- *    2. Increment @p nb_logged.
- *    3. Call @p hv_printf() with the arguments
- *       @p{"[hv] %%s: %%s of MSR 0x%%x ignored\n"}, @p{vcpu->vm->config->name},
- *       @p{"write"} if @p write is true, otherwise @p{"read"} and @p msr.
+ *    1. If @p write is true: @llrref{LLRQ_SVM_LOG_MSR_01}
+ *       1. Set @p access to @p{"write"}.
+ *    2. Otherwise: @llrref{LLRQ_SVM_LOG_MSR_02}
+ *       1. Set @p access to @p{"read"}.
+ *    3. Set @p{logged[nb_logged]} to @p msr.
+ *    4. Increment @p nb_logged.
+ *    5. Call @p hv_printf() with the arguments @p{"[hv] %%s: %%s of MSR 0x%%x
+ *       ignored\n"}, @p{vcpu->vm->config->name}, @p access and @p msr.
  *
  * @calls
  * - hv_printf()
@@ -1613,10 +1620,17 @@ static void log_msr(const hv_vcpu_t *vcpu, uint32_t msr, bool write)
     }
     // Report each MSR once; beyond the table, nothing more is reported.
     if (!found && (nb_logged < NB_LOGGED_MSRS)) {
+        const char *access;
+
+        if (write) {
+            access = "write";
+        } else {
+            access = "read";
+        }
         logged[nb_logged] = msr;
         nb_logged++;
         hv_printf("[hv] %s: %s of MSR 0x%x ignored\n",
-                  vcpu->vm->config->name, write ? "write" : "read", msr);
+                  vcpu->vm->config->name, access, msr);
     }
 }
 
@@ -2377,26 +2391,27 @@ static hv_action_e handle_exit(hv_cpu_t *cpu)
  *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
  *    3. Call @p inject_interrupt() with the argument @p vcpu.
  *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    4. Set @p{c->tlb_control} to @p{SVM_TLB_FLUSH_ALL} if
- *       @p{vcpu->arch.flush_tlb} is true, otherwise @p{SVM_TLB_DO_NOTHING}.
+ *    4. If @p{vcpu->arch.flush_tlb} is true:
+ *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02}
+ *       1. Set @p{c->tlb_control} to @p{SVM_TLB_FLUSH_ALL}.
+ *    5. Otherwise: @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
+ *       1. Set @p{c->tlb_control} to @p{SVM_TLB_DO_NOTHING}.
+ *    6. Set @p{vcpu->arch.flush_tlb} to @p false.
  *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
  *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
- *    5. Set @p{vcpu->arch.flush_tlb} to @p false.
- *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_02},
- *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_03}
- *    6. Call @p svm_vmrun() with the arguments the address of
+ *    7. Call @p svm_vmrun() with the arguments the address of
  *       @p{vcpu->arch.regs} and @p{vcpu->arch.vmcb_pa}.
  *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    7. Set @p{c->event_inj} to @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    8. Call @p handle_exit() with the argument @p cpu, and store the result in
+ *    8. Set @p{c->event_inj} to @p{0U}. @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
+ *    9. Call @p handle_exit() with the argument @p cpu, and store the result in
  *       @p action. @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_01}
- *    9. If @p action is equal to @p{HV_RESET}:
- *       @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
- *       1. Increment @p{vm->resets}.
- *       2. Call @p vm_print() with the arguments @p vm and @p{"reset"}.
- *       3. Call @p vm_load() with the argument @p vm.
- *       4. Call @p hv_arch_vcpu_init() with the argument @p vcpu.
- *    10. Otherwise, if @p action is equal to @p{HV_STOP}:
+ *    10. If @p action is equal to @p{HV_RESET}:
+ *        @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_04}
+ *        1. Increment @p{vm->resets}.
+ *        2. Call @p vm_print() with the arguments @p vm and @p{"reset"}.
+ *        3. Call @p vm_load() with the argument @p vm.
+ *        4. Call @p hv_arch_vcpu_init() with the argument @p vcpu.
+ *    11. Otherwise, if @p action is equal to @p{HV_STOP}:
  *        @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_05},
  *        @llrref{LLRQ_SVM_HV_ARCH_VCPU_RUN_06}
  *        1. Call @p lapic_timer_stop().
@@ -2427,8 +2442,11 @@ void hv_arch_vcpu_run(hv_cpu_t *cpu)
         deliver_ticks(cpu, vm);
         inject_interrupt(vcpu);
         // The guest's TLB is flushed after a (re)start only.
-        c->tlb_control = vcpu->arch.flush_tlb ? SVM_TLB_FLUSH_ALL
-                                         : SVM_TLB_DO_NOTHING;
+        if (vcpu->arch.flush_tlb) {
+            c->tlb_control = SVM_TLB_FLUSH_ALL;
+        } else {
+            c->tlb_control = SVM_TLB_DO_NOTHING;
+        }
         vcpu->arch.flush_tlb = false;
 
         svm_vmrun(&vcpu->arch.regs, vcpu->arch.vmcb_pa);

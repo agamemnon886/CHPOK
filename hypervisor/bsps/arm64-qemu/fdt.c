@@ -58,6 +58,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; use_property() names the size of a cell
+ * (FDT_CELL_SIZE).
  */
 
 /**
@@ -699,46 +703,48 @@ static node_e node_kind(const fdt_t *fdt, uint32_t offset, uint32_t limit,
  *
  * @llr
  * - @llrid{LLRQ_FDT_USE_PROPERTY_01}: If @p node is @p{NODE_ROOT}, @p length is
- *   4 and @p prop_is() returns true for @p nameoff and @p{"#address-cells"},
- *   @p use_property() shall set @p address_cells of @p cells to the result of
- *   @p be32() for the value.
+ *   @p{FDT_CELL_SIZE} and @p prop_is() returns true for @p nameoff and
+ *   @p{"#address-cells"}, @p use_property() shall set @p address_cells of
+ *   @p cells to the result of @p be32() for the value.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_02}: If @p node is @p{NODE_ROOT}, @p length is
- *   4, and @p prop_is() returns false for @p{"#address-cells"} and true for
- *   @p{"#size-cells"}, @p use_property() shall set @p size_cells of @p cells to
- *   the result of @p be32() for the value.
+ *   @p{FDT_CELL_SIZE}, and @p prop_is() returns false for @p{"#address-cells"}
+ *   and true for @p{"#size-cells"}, @p use_property() shall set @p size_cells
+ *   of @p cells to the result of @p be32() for the value.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_03}: If @p node is @p{NODE_CPUS}, @p length is
- *   4 and @p prop_is() returns true for @p nameoff and @p{"#address-cells"},
- *   @p use_property() shall set @p cpu_cells of @p cells to the result of
- *   @p be32() for the value.
+ *   @p{FDT_CELL_SIZE} and @p prop_is() returns true for @p nameoff and
+ *   @p{"#address-cells"}, @p use_property() shall set @p cpu_cells of @p cells
+ *   to the result of @p be32() for the value.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_04}: If @p node is @p{NODE_CPU}, @p prop_is()
- *   returns true for @p{"reg"}, @p cpu_cells is 1 or 2, @p length is 4 times
- *   @p cpu_cells and @p nb_cpus of @p info is less than @p{HV_MAX_CPUS},
- *   @p use_property() shall set @p{mpidr[nb_cpus]} of @p info to the low 24
- *   bits of the result of @p be32() for the last 4 bytes of the value, and
- *   increment @p nb_cpus.
+ *   returns true for @p{"reg"}, @p cpu_cells is 1 or 2, @p length is
+ *   @p{FDT_CELL_SIZE} times @p cpu_cells and @p nb_cpus of @p info is less than
+ *   @p{HV_MAX_CPUS}, @p use_property() shall set @p{mpidr[nb_cpus]} of @p info
+ *   to the low 24 bits of the result of @p be32() for the last
+ *   @p{FDT_CELL_SIZE} bytes of the value, and increment @p nb_cpus.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_05}: If @p node is @p{NODE_CPU}, @p prop_is()
- *   returns true for @p{"reg"}, @p cpu_cells is 1 or 2, @p length is 4 times
- *   @p cpu_cells and @p nb_cpus of @p info is @p{HV_MAX_CPUS} or more,
- *   @p use_property() shall increment @p nb_cpus and leave @p mpidr as it is.
+ *   returns true for @p{"reg"}, @p cpu_cells is 1 or 2, @p length is
+ *   @p{FDT_CELL_SIZE} times @p cpu_cells and @p nb_cpus of @p info is
+ *   @p{HV_MAX_CPUS} or more, @p use_property() shall increment @p nb_cpus and
+ *   leave @p mpidr as it is.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_06}: If @p node is @p{NODE_MEMORY},
  *   @p prop_is() returns true for @p{"reg"}, @p address_cells and @p size_cells
- *   are each 1 or 2, @p length is not less than 4 times their sum and
- *   @p ram_size of @p info is 0, @p use_property() shall set @p ram_base to the
- *   result of @p cells_value() for the value and @p address_cells, and
- *   @p ram_size to the result of @p cells_value() for the value plus 4 times
- *   @p address_cells and @p size_cells.
+ *   are each 1 or 2, @p length is not less than @p{FDT_CELL_SIZE} times their
+ *   sum and @p ram_size of @p info is 0, @p use_property() shall set
+ *   @p ram_base to the result of @p cells_value() for the value and
+ *   @p address_cells, and @p ram_size to the result of @p cells_value() for the
+ *   value plus @p{FDT_CELL_SIZE} times @p address_cells and @p size_cells.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_07}: If @p node is @p{NODE_PCIE}, @p prop_is()
  *   returns true for @p{"reg"}, @p address_cells and @p size_cells are each 1
- *   or 2 and @p length is not less than 4 times their sum, @p use_property()
- *   shall set @p ecam_base to the result of @p cells_value() for the value and
- *   @p address_cells, and @p ecam_size to the result of @p cells_value() for
- *   the value plus 4 times @p address_cells and @p size_cells.
+ *   or 2 and @p length is not less than @p{FDT_CELL_SIZE} times their sum,
+ *   @p use_property() shall set @p ecam_base to the result of @p cells_value()
+ *   for the value and @p address_cells, and @p ecam_size to the result of
+ *   @p cells_value() for the value plus @p{FDT_CELL_SIZE} times
+ *   @p address_cells and @p size_cells.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_08}: If @p node is @p{NODE_GIC} and
  *   @p prop_is() returns true for @p{"compatible"}, @p use_property() shall set
@@ -748,41 +754,42 @@ static node_e node_kind(const fdt_t *fdt, uint32_t offset, uint32_t limit,
  * - @llrid{LLRQ_FDT_USE_PROPERTY_09}: If @p node is @p{NODE_GIC}, @p prop_is()
  *   returns false for @p{"compatible"} and true for @p{"reg"}, and
  *   @p address_cells and @p size_cells are each 1 or 2, @p use_property() shall
- *   set @p gic_regs of @p info to @p length divided by 4 times their sum, and
- *   @p gicd, @p gicc, @p gich and @p gicv, in this order, as many as
- *   @p gic_regs and at most 4, to the results of @p cells_value() for the
- *   addresses of the entries of the value.
+ *   set @p gic_regs of @p info to @p length divided by @p{FDT_CELL_SIZE} times
+ *   their sum, and @p gicd, @p gicc, @p gich and @p gicv, in this order, as
+ *   many as @p gic_regs and at most 4, to the results of @p cells_value() for
+ *   the addresses of the entries of the value.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_10}: If @p node is @p{NODE_GIC}, @p prop_is()
  *   returns false for @p{"compatible"} and true for @p{"reg"}, @p address_cells
- *   and @p size_cells are each 1 or 2 and @p length divided by 4 times their
- *   sum is 4 or more, @p use_property() shall set @p gicv_size of @p info to
- *   the result of @p cells_value() for the size of the fourth entry of the
- *   value.
+ *   and @p size_cells are each 1 or 2 and @p length divided by
+ *   @p{FDT_CELL_SIZE} times their sum is 4 or more, @p use_property() shall set
+ *   @p gicv_size of @p info to the result of @p cells_value() for the size of
+ *   the fourth entry of the value.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_11}: If @p node is @p{NODE_GIC}, @p prop_is()
  *   returns false for @p{"compatible"} and true for @p{"reg"}, @p address_cells
- *   and @p size_cells are each 1 or 2 and @p length divided by 4 times their
- *   sum is less than 4, @p use_property() shall leave @p gicv_size of @p info
- *   as it is.
+ *   and @p size_cells are each 1 or 2 and @p length divided by
+ *   @p{FDT_CELL_SIZE} times their sum is less than 4, @p use_property() shall
+ *   leave @p gicv_size of @p info as it is.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_12}: If @p node is @p{NODE_ROOT} and @p length
- *   is not 4 or @p prop_is() returns false for @p{"#address-cells"} and
- *   @p{"#size-cells"}, or @p node is @p{NODE_CPUS} and @p length is not 4 or
- *   @p prop_is() returns false for @p{"#address-cells"}, @p use_property()
- *   shall leave @p cells and @p info as they are.
+ *   is not @p{FDT_CELL_SIZE} or @p prop_is() returns false for
+ *   @p{"#address-cells"} and @p{"#size-cells"}, or @p node is @p{NODE_CPUS} and
+ *   @p length is not @p{FDT_CELL_SIZE} or @p prop_is() returns false for
+ *   @p{"#address-cells"}, @p use_property() shall leave @p cells and @p info as
+ *   they are.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_13}: If @p node is @p{NODE_CPU}, and
  *   @p prop_is() returns false for @p{"reg"}, or @p cpu_cells is neither 1 nor
- *   2, or @p length is not 4 times @p cpu_cells, @p use_property() shall leave
- *   @p cells and @p info as they are.
+ *   2, or @p length is not @p{FDT_CELL_SIZE} times @p cpu_cells,
+ *   @p use_property() shall leave @p cells and @p info as they are.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_14}: If @p node is @p{NODE_MEMORY} or
  *   @p{NODE_PCIE}, and @p prop_is() returns false for @p{"reg"}, or
  *   @p address_cells or @p size_cells is neither 1 nor 2, or @p length is less
- *   than 4 times their sum, or @p node is @p{NODE_MEMORY} and @p ram_size of
- *   @p info is not 0, @p use_property() shall leave @p cells and @p info as
- *   they are.
+ *   than @p{FDT_CELL_SIZE} times their sum, or @p node is @p{NODE_MEMORY} and
+ *   @p ram_size of @p info is not 0, @p use_property() shall leave @p cells and
+ *   @p info as they are.
  *   @traced_from{HLRQ_FDT_USE_PROPERTY_01}
  * - @llrid{LLRQ_FDT_USE_PROPERTY_15}: If @p node is @p{NODE_GIC}, and
  *   @p prop_is() returns false for @p{"compatible"} and @p{"reg"}, or returns
@@ -803,14 +810,18 @@ static node_e node_kind(const fdt_t *fdt, uint32_t offset, uint32_t limit,
  *    @llrref{LLRQ_FDT_USE_PROPERTY_09}, @llrref{LLRQ_FDT_USE_PROPERTY_10},
  *    @llrref{LLRQ_FDT_USE_PROPERTY_11}, @llrref{LLRQ_FDT_USE_PROPERTY_14},
  *    @llrref{LLRQ_FDT_USE_PROPERTY_15}
- * 2. Set @p entry to @p{((cells->address_cells + cells->size_cells) * 4U)} if
- *    @p cells_ok is true, otherwise @p{0U}. @llrref{LLRQ_FDT_USE_PROPERTY_06},
+ * 2. If @p cells_ok is true: @llrref{LLRQ_FDT_USE_PROPERTY_06},
  *    @llrref{LLRQ_FDT_USE_PROPERTY_07}, @llrref{LLRQ_FDT_USE_PROPERTY_09},
  *    @llrref{LLRQ_FDT_USE_PROPERTY_10}, @llrref{LLRQ_FDT_USE_PROPERTY_11},
- *    @llrref{LLRQ_FDT_USE_PROPERTY_14}, @llrref{LLRQ_FDT_USE_PROPERTY_15}
- * 3. If @p node is equal to @p{NODE_ROOT} and @p length is equal to @p{4U}:
- *    @llrref{LLRQ_FDT_USE_PROPERTY_01}, @llrref{LLRQ_FDT_USE_PROPERTY_02},
- *    @llrref{LLRQ_FDT_USE_PROPERTY_12}
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_14}
+ *    1. Set @p entry to @p{(cells->address_cells + cells->size_cells) *
+ *       FDT_CELL_SIZE}.
+ * 3. Otherwise: @llrref{LLRQ_FDT_USE_PROPERTY_14},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_15}
+ *    1. Set @p entry to @p{0U}.
+ * 4. If @p node is equal to @p{NODE_ROOT} and @p length is equal to
+ *    @p{FDT_CELL_SIZE}: @llrref{LLRQ_FDT_USE_PROPERTY_01},
+ *    @llrref{LLRQ_FDT_USE_PROPERTY_02}, @llrref{LLRQ_FDT_USE_PROPERTY_12}
  *    1. If @p{prop_is(fdt, nameoff, "#address-cells")} is true:
  *       @llrref{LLRQ_FDT_USE_PROPERTY_01}
  *       1. Call @p be32() with the arguments @p{fdt->blob} and @p value, and
@@ -819,69 +830,68 @@ static node_e node_kind(const fdt_t *fdt, uint32_t offset, uint32_t limit,
  *       @llrref{LLRQ_FDT_USE_PROPERTY_02}, @llrref{LLRQ_FDT_USE_PROPERTY_12}
  *       1. Call @p be32() with the arguments @p{fdt->blob} and @p value, and
  *          store the result in @p{cells->size_cells}.
- * 4. Otherwise, if @p node is equal to @p{NODE_CPUS} and @p length is equal to
- *    @p{4U} and @p{prop_is(fdt, nameoff, "#address-cells")} is true:
+ * 5. Otherwise, if @p node is equal to @p{NODE_CPUS} and @p length is equal to
+ *    @p{FDT_CELL_SIZE} and @p{prop_is(fdt, nameoff, "#address-cells")} is true:
  *    @llrref{LLRQ_FDT_USE_PROPERTY_03}, @llrref{LLRQ_FDT_USE_PROPERTY_12}
  *    1. Call @p be32() with the arguments @p{fdt->blob} and @p value, and store
  *       the result in @p{cells->cpu_cells}.
- * 5. Otherwise, if @p node is equal to @p{NODE_CPU} and
- *    @p{prop_is(fdt, nameoff, "reg")} is true and @p{cells->cpu_cells} is
- *    greater than or equal to @p{1U} and @p{cells->cpu_cells} is less than or
- *    equal to @p{2U} and @p length is equal to @p{(cells->cpu_cells * 4U)}:
+ * 6. Otherwise, if @p node is equal to @p{NODE_CPU} and @p{prop_is(fdt,
+ *    nameoff, "reg")} is true and @p{cells->cpu_cells} is greater than or equal
+ *    to @p{1U} and @p{cells->cpu_cells} is less than or equal to @p{2U} and
+ *    @p length is equal to @p{(cells->cpu_cells * FDT_CELL_SIZE)}:
  *    @llrref{LLRQ_FDT_USE_PROPERTY_04}, @llrref{LLRQ_FDT_USE_PROPERTY_05},
  *    @llrref{LLRQ_FDT_USE_PROPERTY_13}
  *    1. If @p{info->nb_cpus} is less than @p{HV_MAX_CPUS}:
  *       @llrref{LLRQ_FDT_USE_PROPERTY_04}, @llrref{LLRQ_FDT_USE_PROPERTY_05}
- *       1. Set @p{info->mpidr[info->nb_cpus]} to
- *          @p{be32(fdt->blob, (value + length) - 4U) & 0xFFFFFFU}.
+ *       1. Set @p{info->mpidr[info->nb_cpus]} to @p{be32(fdt->blob, (value +
+ *          length) - FDT_CELL_SIZE) & 0xFFFFFFU}.
  *    2. Increment @p{info->nb_cpus}. @llrref{LLRQ_FDT_USE_PROPERTY_04},
  *       @llrref{LLRQ_FDT_USE_PROPERTY_05}
- * 6. Otherwise, if @p node is equal to @p{NODE_MEMORY} and
+ * 7. Otherwise, if @p node is equal to @p{NODE_MEMORY} and
  *    @p{prop_is(fdt, nameoff, "reg")} is true and @p entry is not equal to
  *    @p{0U} and @p length is greater than or equal to @p entry and
  *    @p{info->ram_size} is equal to @p{0U}: @llrref{LLRQ_FDT_USE_PROPERTY_06},
  *    @llrref{LLRQ_FDT_USE_PROPERTY_14}
  *    1. Call @p cells_value() with the arguments @p fdt, @p value and
  *       @p{cells->address_cells}, and store the result in @p{info->ram_base}.
- *    2. Call @p cells_value() with the arguments @p fdt,
- *       @p{value + (cells->address_cells * 4U)} and @p{cells->size_cells}, and
+ *    2. Call @p cells_value() with the arguments @p fdt, @p{value +
+ *       (cells->address_cells * FDT_CELL_SIZE)} and @p{cells->size_cells}, and
  *       store the result in @p{info->ram_size}.
- * 7. Otherwise, if @p node is equal to @p{NODE_PCIE} and
+ * 8. Otherwise, if @p node is equal to @p{NODE_PCIE} and
  *    @p{prop_is(fdt, nameoff, "reg")} is true and @p entry is not equal to
  *    @p{0U} and @p length is greater than or equal to @p{entry}:
  *    @llrref{LLRQ_FDT_USE_PROPERTY_07}, @llrref{LLRQ_FDT_USE_PROPERTY_14}
  *    1. Call @p cells_value() with the arguments @p fdt, @p value and
  *       @p{cells->address_cells}, and store the result in @p{info->ecam_base}.
- *    2. Call @p cells_value() with the arguments @p fdt,
- *       @p{value + (cells->address_cells * 4U)} and @p{cells->size_cells}, and
+ *    2. Call @p cells_value() with the arguments @p fdt, @p{value +
+ *       (cells->address_cells * FDT_CELL_SIZE)} and @p{cells->size_cells}, and
  *       store the result in @p{info->ecam_size}.
- * 8. Otherwise, if @p node is equal to @p{NODE_GIC} and
+ * 9. Otherwise, if @p node is equal to @p{NODE_GIC} and
  *    @p{prop_is(fdt, nameoff, "compatible")} is true:
  *    @llrref{LLRQ_FDT_USE_PROPERTY_08}, @llrref{LLRQ_FDT_USE_PROPERTY_15}
  *    1. Call @p value_has_string() with the arguments @p fdt, @p value,
  *       @p length and @p{"arm,cortex-a15-gic"}, and store the result in
  *       @p{info->gic_v2}.
- * 9. Otherwise, if @p node is equal to @p{NODE_GIC} and
- *    @p{prop_is(fdt, nameoff, "reg")} is true and @p entry is not equal to
- *    @p{0U}: @llrref{LLRQ_FDT_USE_PROPERTY_09},
- *    @llrref{LLRQ_FDT_USE_PROPERTY_10}, @llrref{LLRQ_FDT_USE_PROPERTY_11},
- *    @llrref{LLRQ_FDT_USE_PROPERTY_15}, @llrref{LLRQ_FDT_USE_PROPERTY_16}
- *    1. Set @p bases to
- *       @p{{ &info->gicd, &info->gicc, &info->gich, &info->gicv }}.
- *       @llrref{LLRQ_FDT_USE_PROPERTY_09}
- *    2. Set @p{info->gic_regs} to @p{length / entry}.
- *       @llrref{LLRQ_FDT_USE_PROPERTY_09}
- *    3. Set @p i to @p{0U}; then while @p i is less than @p{info->gic_regs} and
- *       @p i is less than @p{4U}, repeat (after each pass: increment @p i):
- *       @llrref{LLRQ_FDT_USE_PROPERTY_09}
- *       1. Call @p cells_value() with the arguments @p fdt,
- *          @p{value + (i * entry)} and @p{cells->address_cells}, and store the
- *          result in @p{*bases[i]}.
- *    4. If @p{info->gic_regs} is greater than or equal to @p{4U}:
- *       @llrref{LLRQ_FDT_USE_PROPERTY_10}, @llrref{LLRQ_FDT_USE_PROPERTY_11}
- *       1. Call @p cells_value() with the arguments @p fdt,
- *          @p{value + (3U * entry) + (cells->address_cells * 4U)} and
- *          @p{cells->size_cells}, and store the result in @p{info->gicv_size}.
+ * 10. Otherwise, if @p node is equal to @p{NODE_GIC} and @p{prop_is(fdt,
+ *     nameoff, "reg")} is true and @p entry is not equal to @p{0U}:
+ *     @llrref{LLRQ_FDT_USE_PROPERTY_09}, @llrref{LLRQ_FDT_USE_PROPERTY_10},
+ *     @llrref{LLRQ_FDT_USE_PROPERTY_11}, @llrref{LLRQ_FDT_USE_PROPERTY_15},
+ *     @llrref{LLRQ_FDT_USE_PROPERTY_16}
+ *     1. Set @p bases to @p{{ &info->gicd, &info->gicc, &info->gich,
+ *        &info->gicv }}. @llrref{LLRQ_FDT_USE_PROPERTY_09}
+ *     2. Set @p{info->gic_regs} to @p{length / entry}.
+ *        @llrref{LLRQ_FDT_USE_PROPERTY_09}
+ *     3. Set @p i to @p{0U}; then while @p i is less than @p{info->gic_regs}
+ *        and @p i is less than @p{4U}, repeat (after each pass: increment
+ *        @p i): @llrref{LLRQ_FDT_USE_PROPERTY_09}
+ *        1. Call @p cells_value() with the arguments @p fdt, @p{value + (i *
+ *           entry)} and @p{cells->address_cells}, and store the result in
+ *           @p{*bases[i]}.
+ *     4. If @p{info->gic_regs} is greater than or equal to @p{4U}:
+ *        @llrref{LLRQ_FDT_USE_PROPERTY_10}, @llrref{LLRQ_FDT_USE_PROPERTY_11}
+ *        1. Call @p cells_value() with the arguments @p fdt, @p{value + (3U *
+ *           entry) + (cells->address_cells * FDT_CELL_SIZE)} and
+ *           @p{cells->size_cells}, and store the result in @p{info->gicv_size}.
  *
  * @calls
  * - prop_is()
@@ -897,10 +907,15 @@ static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
                     && (cells->address_cells <= 2U)
                     && (cells->size_cells >= 1U) && (cells->size_cells <= 2U);
     // Bytes of one (address, size) entry of a reg property; 0: not known.
-    uint32_t entry = cells_ok ? ((cells->address_cells + cells->size_cells)
-                                 * 4U) : 0U;
+    uint32_t entry;
 
-    if ((node == NODE_ROOT) && (length == 4U)) {
+    if (cells_ok) {
+        entry = (cells->address_cells + cells->size_cells) * FDT_CELL_SIZE;
+    } else {
+        entry = 0U;
+    }
+
+    if ((node == NODE_ROOT) && (length == FDT_CELL_SIZE)) {
         if (prop_is(fdt, nameoff, "#address-cells")) {
             cells->address_cells = be32(fdt->blob, value);
         } else if (prop_is(fdt, nameoff, "#size-cells")) {
@@ -908,16 +923,16 @@ static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
         } else {
             // Not needed.
         }
-    } else if ((node == NODE_CPUS) && (length == 4U)
+    } else if ((node == NODE_CPUS) && (length == FDT_CELL_SIZE)
                && prop_is(fdt, nameoff, "#address-cells")) {
         cells->cpu_cells = be32(fdt->blob, value);
     } else if ((node == NODE_CPU) && prop_is(fdt, nameoff, "reg")
                && (cells->cpu_cells >= 1U) && (cells->cpu_cells <= 2U)
-               && (length == (cells->cpu_cells * 4U))) {
+               && (length == (cells->cpu_cells * FDT_CELL_SIZE))) {
         // Affinity levels 0-2 of the MPIDR (the last cell).
         if (info->nb_cpus < HV_MAX_CPUS) {
             info->mpidr[info->nb_cpus] =
-                be32(fdt->blob, (value + length) - 4U) & 0xFFFFFFU;
+                be32(fdt->blob, (value + length) - FDT_CELL_SIZE) & 0xFFFFFFU;
         }
         info->nb_cpus++;
     } else if ((node == NODE_MEMORY) && prop_is(fdt, nameoff, "reg")
@@ -925,13 +940,13 @@ static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
                && (info->ram_size == 0U)) {
         info->ram_base = cells_value(fdt, value, cells->address_cells);
         info->ram_size = cells_value(fdt, value
-                                     + (cells->address_cells * 4U),
+                                     + (cells->address_cells * FDT_CELL_SIZE),
                                      cells->size_cells);
     } else if ((node == NODE_PCIE) && prop_is(fdt, nameoff, "reg")
                && (entry != 0U) && (length >= entry)) {
         info->ecam_base = cells_value(fdt, value, cells->address_cells);
         info->ecam_size = cells_value(fdt, value
-                                      + (cells->address_cells * 4U),
+                                      + (cells->address_cells * FDT_CELL_SIZE),
                                       cells->size_cells);
     } else if ((node == NODE_GIC) && prop_is(fdt, nameoff, "compatible")) {
         info->gic_v2 = value_has_string(fdt, value, length,
@@ -951,8 +966,7 @@ static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
         }
         if (info->gic_regs >= 4U) {
             info->gicv_size = cells_value(fdt, value + (3U * entry)
-                                          + (cells->address_cells * 4U),
-                                          cells->size_cells);
+                + (cells->address_cells * FDT_CELL_SIZE), cells->size_cells);
         }
     } else {
         // Not needed.
@@ -1119,15 +1133,17 @@ static void use_property(const fdt_t *fdt, node_e node, uint32_t nameoff,
  *     3. If @p token is equal to @p{FDT_BEGIN_NODE}:
  *        @llrref{LLRQ_FDT_FDT_READ_06}, @llrref{LLRQ_FDT_FDT_READ_07}
  *        1. Set @p name to @p pos.
- *        2. Set @p parent to @p{stack[depth - 1U]} if @p depth is greater than
- *           @p{0U}, otherwise @p{NODE_OTHER}.
- *        3. While @p pos is less than @p end and @p{fdt.blob[pos]} is not equal
+ *        2. If @p depth is greater than @p{0U}:
+ *           1. Set @p parent to @p{stack[depth - 1U]}.
+ *        3. Otherwise:
+ *           1. Set @p parent to @p{NODE_OTHER}.
+ *        4. While @p pos is less than @p end and @p{fdt.blob[pos]} is not equal
  *           to @p{0U}:
  *           1. Increment @p pos.
- *        4. If @p pos is greater than or equal to @p end or @p depth is greater
+ *        5. If @p pos is greater than or equal to @p end or @p depth is greater
  *           than or equal to @p{DEPTH_MAX}: @llrref{LLRQ_FDT_FDT_READ_07}
  *           1. Set @p ok to @p false.
- *        5. Otherwise: @llrref{LLRQ_FDT_FDT_READ_06}
+ *        6. Otherwise: @llrref{LLRQ_FDT_FDT_READ_06}
  *           1. Increment @p depth.
  *           2. Call @p node_kind() with the arguments the address of @p fdt,
  *              @p name, @p end, @p depth, @p parent and @p info, and store the
@@ -1221,8 +1237,13 @@ bool fdt_read(uint64_t address, hv_fdt_info_t *info)
         }
         if (token == FDT_BEGIN_NODE) {
             uint32_t name = pos;
-            node_e parent = (depth > 0U) ? stack[depth - 1U] : NODE_OTHER;
+            node_e parent;
 
+            if (depth > 0U) {
+                parent = stack[depth - 1U];
+            } else {
+                parent = NODE_OTHER;
+            }
             while ((pos < end) && (fdt.blob[pos] != 0U)) {
                 pos++;
             }

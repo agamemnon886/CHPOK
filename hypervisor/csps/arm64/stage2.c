@@ -53,6 +53,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -199,11 +202,12 @@ static uint32_t index_of(uint64_t address, uint32_t shift)
  *   @traced_from{HLRQ_STAGE2_MAP_DEVICE_01}
  *
  * @design
- * 1. Set @p l3 to @p{t->l3_gic} if
- *    @p{index_of(ipa, L2_SHIFT) == index_of(HV_GUEST_GICD, L2_SHIFT)} holds,
- *    otherwise @p{t->l3_uart}. @llrref{LLRQ_STAGE2_MAP_DEVICE_01},
- *    @llrref{LLRQ_STAGE2_MAP_DEVICE_02}
- * 2. Set @p{l3[index_of(ipa, L3_SHIFT)]} to @p{pa | S2_DEVICE}.
+ * 1. If @p{index_of(ipa, L2_SHIFT)} is equal to @p{index_of(HV_GUEST_GICD,
+ *    L2_SHIFT)}: @llrref{LLRQ_STAGE2_MAP_DEVICE_01}
+ *    1. Set @p l3 to @p{t->l3_gic}.
+ * 2. Otherwise: @llrref{LLRQ_STAGE2_MAP_DEVICE_02}
+ *    1. Set @p l3 to @p{t->l3_uart}.
+ * 3. Set @p{l3[index_of(ipa, L3_SHIFT)]} to @p{pa | S2_DEVICE}.
  *    @llrref{LLRQ_STAGE2_MAP_DEVICE_01}, @llrref{LLRQ_STAGE2_MAP_DEVICE_02}
  *
  * @calls
@@ -211,9 +215,13 @@ static uint32_t index_of(uint64_t address, uint32_t shift)
  */
 static void map_device(stage2_tables_t *t, uint64_t ipa, uint64_t pa)
 {
-    uint64_t *l3 = (index_of(ipa, L2_SHIFT) == index_of(HV_GUEST_GICD,
-                                                        L2_SHIFT))
-                   ? t->l3_gic : t->l3_uart;
+    uint64_t *l3;
+
+    if (index_of(ipa, L2_SHIFT) == index_of(HV_GUEST_GICD, L2_SHIFT)) {
+        l3 = t->l3_gic;
+    } else {
+        l3 = t->l3_uart;
+    }
 
     l3[index_of(ipa, L3_SHIFT)] = pa | S2_DEVICE;
 }

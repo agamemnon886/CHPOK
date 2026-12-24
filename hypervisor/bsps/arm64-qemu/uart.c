@@ -58,6 +58,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -513,8 +516,10 @@ bool hv_uart_is_pl011(uint16_t port)
  * @design
  * 1. Call @p port_of() with the argument @p port, and store the result in @p p.
  *    @llrref{LLRQ_UART_HV_UART_BASE_01}, @llrref{LLRQ_UART_HV_UART_BASE_02}
- * 2. Return @p{p->base} if @p p is not NULL, otherwise @p{0U}.
- *    @llrref{LLRQ_UART_HV_UART_BASE_01}, @llrref{LLRQ_UART_HV_UART_BASE_02}
+ * 2. If @p p is not NULL: @llrref{LLRQ_UART_HV_UART_BASE_01}
+ *    1. Return @p{p->base}.
+ * 3. Otherwise: @llrref{LLRQ_UART_HV_UART_BASE_02}
+ *    1. Return @p{0U}.
  *
  * @calls
  * - port_of()
@@ -523,7 +528,11 @@ uint64_t hv_uart_base(uint16_t port)
 {
     const host_port_t *p = port_of(port);
 
-    return (p != NULL) ? p->base : 0U;
+    if (p != NULL) {
+        return p->base;
+    } else {
+        return 0U;
+    }
 }
 
 /**
@@ -571,10 +580,11 @@ uint64_t hv_uart_base(uint16_t port)
  *   @traced_from{HLRQ_UART_ARM64_HV_PORT_NAME_02}
  *
  * @design
- * 1. Return @p{port_names[port]} if @p port is less than or equal to
- *    @p{HV_NB_PORTS}, otherwise @p{port_names[0]}.
- *    @llrref{LLRQ_UART_ARM64_HV_PORT_NAME_01},
- *    @llrref{LLRQ_UART_ARM64_HV_PORT_NAME_02}
+ * 1. If @p port is less than or equal to @p{HV_NB_PORTS}:
+ *    @llrref{LLRQ_UART_ARM64_HV_PORT_NAME_01}
+ *    1. Return @p{port_names[port]}.
+ * 2. Otherwise: @llrref{LLRQ_UART_ARM64_HV_PORT_NAME_02}
+ *    1. Return @p{port_names[0]}.
  *
  * @calls
  * None.
@@ -587,7 +597,11 @@ const char *hv_port_name(uint16_t port)
         "COM15", "COM16"
     };
 
-    return (port <= HV_NB_PORTS) ? port_names[port] : port_names[0];
+    if (port <= HV_NB_PORTS) {
+        return port_names[port];
+    } else {
+        return port_names[0];
+    }
 }
 
 /**

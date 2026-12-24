@@ -69,6 +69,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -393,10 +396,11 @@ static void perform_module_action(pok_error_module_action_t action)
  *    @llrref{LLRQ_ERROR_GET_CURRENT_STATE_04}
  * 3. If @p user_space is false: @llrref{LLRQ_ERROR_GET_CURRENT_STATE_02}
  *    1. Return @p{POK_SYSTEM_STATE_OS_PART}.
- * 4. Return @p{POK_SYSTEM_STATE_ERROR_HANDLER} if @p{part->is_error_handler} is
- *    true, otherwise @p{POK_SYSTEM_STATE_USER}.
- *    @llrref{LLRQ_ERROR_GET_CURRENT_STATE_03},
- *    @llrref{LLRQ_ERROR_GET_CURRENT_STATE_04}
+ * 4. If @p{part->is_error_handler} is true:
+ *    @llrref{LLRQ_ERROR_GET_CURRENT_STATE_03}
+ *    1. Return @p{POK_SYSTEM_STATE_ERROR_HANDLER}.
+ * 5. Otherwise: @llrref{LLRQ_ERROR_GET_CURRENT_STATE_04}
+ *    1. Return @p{POK_SYSTEM_STATE_USER}.
  *
  * @calls
  * None.
@@ -415,9 +419,11 @@ static pok_system_state_t get_current_state(pok_bool_t user_space)
         return POK_SYSTEM_STATE_OS_PART;
     }
 
-    return part->is_error_handler
-        ? POK_SYSTEM_STATE_ERROR_HANDLER
-        : POK_SYSTEM_STATE_USER;
+    if (part->is_error_handler) {
+        return POK_SYSTEM_STATE_ERROR_HANDLER;
+    } else {
+        return POK_SYSTEM_STATE_USER;
+    }
 }
 
 

@@ -60,6 +60,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; find_madt() names the offsets and sizes of the tables
+ * (RSDP_*, RSDT_ENTRY_SIZE, XSDT_ENTRY_SIZE).
  */
 
 /**
@@ -580,15 +584,16 @@ static uint64_t find_rsdp(void)
  *
  * @llr
  * - @llrid{LLRQ_ACPI_FIND_MADT_01}: If the revision (the byte at @p rsdp plus
- *   15, @p read8()) is 2 or more and the 64-bit address at @p rsdp plus 24
- *   (@p read64()) is not 0, @p find_madt() shall use that address as the root
- *   table (the XSDT), whose entries are 64-bit addresses.
+ *   @p{RSDP_REVISION}, @p read8()) is @p{RSDP_REVISION_XSDT} or more and the
+ *   64-bit address at @p rsdp plus @p{RSDP_XSDT} (@p read64()) is not 0,
+ *   @p find_madt() shall use that address as the root table (the XSDT), whose
+ *   entries are 64-bit addresses.
  *   @traced_from{HLRQ_ACPI_FIND_MADT_01, HLRQ_ACPI_FIND_MADT_02}
  * - @llrid{LLRQ_ACPI_FIND_MADT_02}: If the revision (the byte at @p rsdp plus
- *   15, @p read8()) is less than 2, or the 64-bit address at @p rsdp plus 24 is
- *   0, @p find_madt() shall use the 32-bit address at @p rsdp plus 16
- *   (@p read32()) as the root table (the RSDT), whose entries are 32-bit
- *   addresses.
+ *   @p{RSDP_REVISION}, @p read8()) is less than @p{RSDP_REVISION_XSDT}, or the
+ *   64-bit address at @p rsdp plus @p{RSDP_XSDT} is 0, @p find_madt() shall use
+ *   the 32-bit address at @p rsdp plus @p{RSDP_RSDT} (@p read32()) as the root
+ *   table (the RSDT), whose entries are 32-bit addresses.
  *   @traced_from{HLRQ_ACPI_FIND_MADT_01, HLRQ_ACPI_FIND_MADT_02}
  * - @llrid{LLRQ_ACPI_FIND_MADT_03}: If the length of the root table (the 32-bit
  *   value at its offset 4, @p read32()) is less than @p{SDT_HEADER_SIZE},
@@ -607,28 +612,32 @@ static uint64_t find_rsdp(void)
  *   @traced_from{HLRQ_ACPI_FIND_MADT_02}
  *
  * @design
- * 1. Set @p xsdt to
- *    @p{(read8(rsdp + 15U) >= 2U) && (read64(rsdp + 24U) != 0U)}.
- *    @llrref{LLRQ_ACPI_FIND_MADT_01}, @llrref{LLRQ_ACPI_FIND_MADT_02}
- * 2. Set @p sdt to @p{read64(rsdp + 24U)} if @p xsdt is true, otherwise
- *    @p{(uint64_t) read32(rsdp + 16U)}. @llrref{LLRQ_ACPI_FIND_MADT_01},
+ * 1. Set @p xsdt to @p{(read8(rsdp + RSDP_REVISION) >= RSDP_REVISION_XSDT) &&
+ *    (read64(rsdp + RSDP_XSDT) != 0U)}. @llrref{LLRQ_ACPI_FIND_MADT_01},
  *    @llrref{LLRQ_ACPI_FIND_MADT_02}
- * 3. Set @p entry_size to @p{8U} if @p xsdt is true, otherwise @p{4U}.
- *    @llrref{LLRQ_ACPI_FIND_MADT_01}, @llrref{LLRQ_ACPI_FIND_MADT_02}
- * 4. Call @p read32() with the argument @p{sdt + 4U}, and store the result in
+ * 2. Set @p madt to @p{0U}. @llrref{LLRQ_ACPI_FIND_MADT_03},
+ *    @llrref{LLRQ_ACPI_FIND_MADT_05}
+ * 3. If @p xsdt is true: @llrref{LLRQ_ACPI_FIND_MADT_01}
+ *    1. Call @p read64() with the argument @p{rsdp + RSDP_XSDT}, and store the
+ *       result in @p sdt.
+ *    2. Set @p entry_size to @p{XSDT_ENTRY_SIZE}.
+ * 4. Otherwise: @llrref{LLRQ_ACPI_FIND_MADT_02}
+ *    1. Set @p sdt to @p{(uint64_t) read32(rsdp + RSDP_RSDT)}.
+ *    2. Set @p entry_size to @p{RSDT_ENTRY_SIZE}.
+ * 5. Call @p read32() with the argument @p{sdt + 4U}, and store the result in
  *    @p length. @llrref{LLRQ_ACPI_FIND_MADT_03},
  *    @llrref{LLRQ_ACPI_FIND_MADT_04}, @llrref{LLRQ_ACPI_FIND_MADT_05}
- * 5. Set @p madt to @p{0U}. @llrref{LLRQ_ACPI_FIND_MADT_03},
- *    @llrref{LLRQ_ACPI_FIND_MADT_05}
  * 6. Set @p off to @p{SDT_HEADER_SIZE}; then while @p{(off + entry_size)} is
  *    less than or equal to @p length and @p madt is equal to @p{0U}, repeat
  *    (after each pass: add @p entry_size to @p off):
  *    @llrref{LLRQ_ACPI_FIND_MADT_03}, @llrref{LLRQ_ACPI_FIND_MADT_04},
  *    @llrref{LLRQ_ACPI_FIND_MADT_05}
- *    1. Set @p table to @p{read64(sdt + off)} if @p xsdt is true, otherwise
- *       @p{(uint64_t) read32(sdt + off)}. @llrref{LLRQ_ACPI_FIND_MADT_01},
- *       @llrref{LLRQ_ACPI_FIND_MADT_02}
- *    2. If @p{signature_is(table, "APIC", 4U)} is true:
+ *    1. If @p xsdt is true: @llrref{LLRQ_ACPI_FIND_MADT_01}
+ *       1. Call @p read64() with the argument @p{sdt + off}, and store the
+ *          result in @p table.
+ *    2. Otherwise: @llrref{LLRQ_ACPI_FIND_MADT_02}
+ *       1. Set @p table to @p{(uint64_t) read32(sdt + off)}.
+ *    3. If @p{signature_is(table, "APIC", 4U)} is true:
  *       @llrref{LLRQ_ACPI_FIND_MADT_04}
  *       1. Set @p madt to @p table.
  * 7. Return @p madt. @llrref{LLRQ_ACPI_FIND_MADT_03},
@@ -643,11 +652,21 @@ static uint64_t find_rsdp(void)
 static uint64_t find_madt(uint64_t rsdp)
 {
     // ACPI 2.0 and later (revision >= 2) have the 64-bit XSDT.
-    bool xsdt = (read8(rsdp + 15U) >= 2U) && (read64(rsdp + 24U) != 0U);
-    uint64_t sdt = xsdt ? read64(rsdp + 24U) : (uint64_t) read32(rsdp + 16U);
-    uint32_t entry_size = xsdt ? 8U : 4U;
-    uint32_t length = read32(sdt + 4U);
+    bool xsdt = (read8(rsdp + RSDP_REVISION) >= RSDP_REVISION_XSDT)
+                && (read64(rsdp + RSDP_XSDT) != 0U);
+    uint64_t sdt;
+    uint32_t entry_size;
     uint64_t madt = 0U;
+
+    if (xsdt) {
+        sdt = read64(rsdp + RSDP_XSDT);
+        entry_size = XSDT_ENTRY_SIZE;
+    } else {
+        sdt = (uint64_t) read32(rsdp + RSDP_RSDT);
+        entry_size = RSDT_ENTRY_SIZE;
+    }
+
+    uint32_t length = read32(sdt + 4U);
 
     /*
      * The table's header is followed by the addresses of the other tables;
@@ -656,9 +675,13 @@ static uint64_t find_madt(uint64_t rsdp)
     for (uint32_t off = SDT_HEADER_SIZE;
          ((off + entry_size) <= length) && (madt == 0U);
          off += entry_size) {
-        uint64_t table = xsdt ? read64(sdt + off)
-                              : (uint64_t) read32(sdt + off);
+        uint64_t table;
 
+        if (xsdt) {
+            table = read64(sdt + off);
+        } else {
+            table = (uint64_t) read32(sdt + off);
+        }
         if (signature_is(table, "APIC", 4U)) {
             madt = table;
         }
@@ -755,17 +778,19 @@ static uint64_t find_madt(uint64_t rsdp)
  * @design
  * 1. Call @p find_rsdp(), and store the result in @p rsdp.
  *    @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_01}, @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_02}
- * 2. Set @p madt to @p{find_madt(rsdp)} if @p rsdp is not equal to @p{0U},
- *    otherwise @p{0U}. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_01},
- *    @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_02}
- * 3. Set @p count to @p{0U}. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
- * 4. If @p madt is equal to @p{0U}: @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_01},
+ * 2. Set @p count to @p{0U}. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
+ * 3. If @p rsdp is not equal to @p{0U}: @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_02}
+ *    1. Call @p find_madt() with the argument @p rsdp, and store the result in
+ *       @p madt.
+ * 4. Otherwise: @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_01}
+ *    1. Set @p madt to @p{0U}.
+ * 5. If @p madt is equal to @p{0U}: @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_01},
  *    @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_02}
  *    1. Call @p hv_fatal() with the argument @p{"no ACPI MADT found"}.
- * 5. Call @p read32() with the argument @p{madt + 4U}, and store the result in
+ * 6. Call @p read32() with the argument @p{madt + 4U}, and store the result in
  *    @p length. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
- * 6. Set @p off to @p{MADT_ENTRIES}. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
- * 7. While @p{(off + 2U)} is less than or equal to @p length and @p count is
+ * 7. Set @p off to @p{MADT_ENTRIES}. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
+ * 8. While @p{(off + 2U)} is less than or equal to @p length and @p count is
  *    less than @p{max}: @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
  *    1. Call @p read8() with the argument @p{madt + off}, and store the result
  *       in @p type. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_04},
@@ -808,7 +833,7 @@ static uint64_t find_madt(uint64_t rsdp)
  *       1. Set @p off to @p length.
  *    10. Otherwise: @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_08}
  *        1. Add @p entry_length to @p off.
- * 8. Return @p count. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
+ * 9. Return @p count. @llrref{LLRQ_ACPI_ACPI_FIND_CPUS_03}
  *
  * @calls
  * - find_rsdp()
@@ -820,9 +845,14 @@ static uint64_t find_madt(uint64_t rsdp)
 uint32_t acpi_find_cpus(uint32_t apic_ids[], uint32_t max)
 {
     uint64_t rsdp = find_rsdp();
-    uint64_t madt = (rsdp != 0U) ? find_madt(rsdp) : 0U;
+    uint64_t madt;
     uint32_t count = 0U;
 
+    if (rsdp != 0U) {
+        madt = find_madt(rsdp);
+    } else {
+        madt = 0U;
+    }
     if (madt == 0U) {
         hv_fatal("no ACPI MADT found");
     }

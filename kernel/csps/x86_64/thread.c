@@ -51,7 +51,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator; the
+ * interrupt flag is RFLAGS_IF of <asp/gdb.h>.
  */
 
 /**
@@ -63,6 +64,7 @@
 
 #include <libc.h>
 #include <asp/cswitch.h>
+#include <asp/gdb.h>
 
 #include "thread.h"
 
@@ -98,7 +100,8 @@
  *   has now.
  *   @traced_from{SRQ_JET_THR_013}
  *   @traces_to{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01,
- *     LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}
+ *     LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02,
+ *     LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_03}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}: @p ja_context_init() shall
@@ -107,9 +110,13 @@
  *   the address of @p ja_kernel_thread, and return its address (@p sp minus its
  *   size).
  *   @traced_from{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * - @llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}: @p ja_context_init() shall
- *   set @p rflags of the context to @p{1UL << 9} if @p ja_preempt_enabled()
- *   returns true, and to 0 if it returns false.
+ * - @llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}: If @p ja_preempt_enabled()
+ *   returns true, @p ja_context_init() shall set @p rflags of the context to
+ *   @p{RFLAGS_IF}.
+ *   @traced_from{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * - @llrid{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_03}: If @p ja_preempt_enabled()
+ *   returns false, @p ja_context_init() shall set @p rflags of the context
+ *   to 0.
  *   @traced_from{HLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
  *
  * @design
@@ -117,14 +124,17 @@
  *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
  * 2. Call @p memset() with the arguments @p ctx, @p 0 and @p{sizeof (*ctx)}.
  *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 3. Set @p{ctx->rflags} to @p{(1UL << 9)} if @p ja_preempt_enabled() is true,
- *    otherwise @p{0UL}. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}
- * 4. Set @p{ctx->rbp} to @p 0. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 5. Set @p{ctx->rbx} to @p{(uint64_t)entry}.
+ * 3. If @p ja_preempt_enabled() is true:
+ *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_02}
+ *    1. Set @p{ctx->rflags} to @p{RFLAGS_IF}.
+ * 4. Otherwise: @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_03}
+ *    1. Set @p{ctx->rflags} to @p{0U}.
+ * 5. Set @p{ctx->rbp} to @p 0. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 6. Set @p{ctx->rbx} to @p{(uint64_t)entry}.
  *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 6. Set @p{ctx->ret} to @p{(uint64_t)ja_kernel_thread}.
+ * 7. Set @p{ctx->ret} to @p{(uint64_t)ja_kernel_thread}.
  *    @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
- * 7. Return @p ctx. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
+ * 8. Return @p ctx. @llrref{LLRQ_THREAD_X86_64_JA_CONTEXT_INIT_01}
  *
  * @calls
  * - memset()
@@ -152,7 +162,11 @@ jet_context_t* ja_context_init (jet_stack_t sp, void (*entry)(void))
     * In the future Interrupt Enabled flag should be same as one for
     * context we switched from.
     */
-    ctx->rflags = ja_preempt_enabled() ? (1UL << 9) : 0UL;
+    if (ja_preempt_enabled()) {
+        ctx->rflags = RFLAGS_IF;
+    } else {
+        ctx->rflags = 0U;
+    }
     // Registers below are filled in accordance to ja_kernel_thread().
     ctx->rbp = 0;
     ctx->rbx = (uint64_t)entry;

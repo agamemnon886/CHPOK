@@ -74,7 +74,7 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -943,16 +943,22 @@ static size_t debug_write(const char* s, size_t length)
  *   @traced_from{HLRQ_CONS_DEBUG_READ_02}
  *
  * @design
- * 1. Return @p{uart_read(BOARD_UART1_BASE, s, length)} if @p uart1_present is
- *    true, otherwise @p{0U}. @llrref{LLRQ_CONS_DEBUG_READ_01},
- *    @llrref{LLRQ_CONS_DEBUG_READ_02}
+ * 1. If @p uart1_present is true: @llrref{LLRQ_CONS_DEBUG_READ_01}
+ *    1. Call @p uart_read() with the arguments @p{BOARD_UART1_BASE}, @p s and
+ *       @p length, and return its result.
+ * 2. Otherwise: @llrref{LLRQ_CONS_DEBUG_READ_02}
+ *    1. Return @p{0U}.
  *
  * @calls
  * - uart_read()
  */
 static size_t debug_read(char* s, size_t length)
 {
-    return uart1_present ? uart_read(BOARD_UART1_BASE, s, length) : 0U;
+    if (uart1_present) {
+        return uart_read(BOARD_UART1_BASE, s, length);
+    } else {
+        return 0U;
+    }
 }
 
 static jet_iostream_t arm64_stream_debug =

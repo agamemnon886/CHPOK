@@ -57,6 +57,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; chip_of() and vpic_read() name the bits of a port that
+ * give the PIC (PIC_PORT_MASK).
  */
 
 /**
@@ -204,25 +208,32 @@ void vpic_reset(vpic_t *pic)
  *   @traces_to{LLRQ_VPIC_CHIP_OF_01, LLRQ_VPIC_CHIP_OF_02}
  *
  * @llr
- * - @llrid{LLRQ_VPIC_CHIP_OF_01}: If the bits @p{0xF0} of @p port are equal to
- *   @p{PIC_SLAVE}, @p chip_of() shall return the address of @p{pic->chip[1]}.
+ * - @llrid{LLRQ_VPIC_CHIP_OF_01}: If the bits @p{PIC_PORT_MASK} of @p port are
+ *   equal to @p{PIC_SLAVE}, @p chip_of() shall return the address of
+ *   @p{pic->chip[1]}.
  *   @traced_from{HLRQ_VPIC_CHIP_OF_01}
- * - @llrid{LLRQ_VPIC_CHIP_OF_02}: If the bits @p{0xF0} of @p port are not equal
- *   to @p{PIC_SLAVE}, @p chip_of() shall return the address of
+ * - @llrid{LLRQ_VPIC_CHIP_OF_02}: If the bits @p{PIC_PORT_MASK} of @p port are
+ *   not equal to @p{PIC_SLAVE}, @p chip_of() shall return the address of
  *   @p{pic->chip[0]}.
  *   @traced_from{HLRQ_VPIC_CHIP_OF_01}
  *
  * @design
- * 1. Return the address of @p{pic->chip[1]} if @p{(port & 0xF0U)} is equal to
- *    @p{PIC_SLAVE}, otherwise the address of @p{pic->chip[0]}.
- *    @llrref{LLRQ_VPIC_CHIP_OF_01}, @llrref{LLRQ_VPIC_CHIP_OF_02}
+ * 1. If @p{(port & PIC_PORT_MASK)} is equal to @p{PIC_SLAVE}:
+ *    @llrref{LLRQ_VPIC_CHIP_OF_01}
+ *    1. Return the address of @p{pic->chip[1]}.
+ * 2. Otherwise: @llrref{LLRQ_VPIC_CHIP_OF_02}
+ *    1. Return the address of @p{pic->chip[0]}.
  *
  * @calls
  * None.
  */
 static vpic_chip_t *chip_of(vpic_t *pic, uint16_t port)
 {
-    return ((port & 0xF0U) == PIC_SLAVE) ? &pic->chip[1] : &pic->chip[0];
+    if ((port & PIC_PORT_MASK) == PIC_SLAVE) {
+        return &pic->chip[1];
+    } else {
+        return &pic->chip[0];
+    }
 }
 
 /**
@@ -499,8 +510,10 @@ static void pic_command(vpic_chip_t *chip, uint8_t value)
  *       1. Set @p{chip->init_step} to @p{STEP_NONE}.
  * 3. Otherwise, if @p step is equal to @p{STEP_ICW3}:
  *    @llrref{LLRQ_VPIC_PIC_DATA_05}, @llrref{LLRQ_VPIC_PIC_DATA_06}
- *    1. Set @p{chip->init_step} to @p{STEP_ICW4} if @p{chip->icw4_needed} is
- *       true, otherwise @p{STEP_NONE}.
+ *    1. If @p{chip->icw4_needed} is true: @llrref{LLRQ_VPIC_PIC_DATA_05}
+ *       1. Set @p{chip->init_step} to @p{STEP_ICW4}.
+ *    2. Otherwise: @llrref{LLRQ_VPIC_PIC_DATA_06}
+ *       1. Set @p{chip->init_step} to @p{STEP_NONE}.
  * 4. Otherwise, if @p step is equal to @p{STEP_ICW4}:
  *    @llrref{LLRQ_VPIC_PIC_DATA_07}
  *    1. Set @p{chip->auto_eoi} to @p{(value & ICW4_AUTO_EOI) != 0U}.
@@ -527,7 +540,11 @@ static void pic_data(vpic_chip_t *chip, uint8_t value)
         }
     } else if (step == STEP_ICW3) {
         // The cascade wiring is fixed (slave on IRQ 2): nothing to keep.
-        chip->init_step = chip->icw4_needed ? STEP_ICW4 : STEP_NONE;
+        if (chip->icw4_needed) {
+            chip->init_step = STEP_ICW4;
+        } else {
+            chip->init_step = STEP_NONE;
+        }
     } else if (step == STEP_ICW4) {
         chip->auto_eoi = (value & ICW4_AUTO_EOI) != 0U;
         chip->init_step = STEP_NONE;
@@ -642,12 +659,13 @@ void vpic_write(vpic_t *pic, uint16_t port, uint8_t value)
  *     LLRQ_VPIC_VPIC_READ_05}
  *
  * @llr
- * - @llrid{LLRQ_VPIC_VPIC_READ_01}: If the bits @p{0xF0} of @p port are equal
- *   to @p{PIC_SLAVE}, @p vpic_read() shall read the chip @p{pic->chip[1]}.
+ * - @llrid{LLRQ_VPIC_VPIC_READ_01}: If the bits @p{PIC_PORT_MASK} of @p port
+ *   are equal to @p{PIC_SLAVE}, @p vpic_read() shall read the chip
+ *   @p{pic->chip[1]}.
  *   @traced_from{HLRQ_VPIC_VPIC_READ_01, HLRQ_VPIC_VPIC_READ_02,
  *     HLRQ_VPIC_VPIC_READ_03}
- * - @llrid{LLRQ_VPIC_VPIC_READ_02}: If the bits @p{0xF0} of @p port are not
- *   equal to @p{PIC_SLAVE}, @p vpic_read() shall read the chip
+ * - @llrid{LLRQ_VPIC_VPIC_READ_02}: If the bits @p{PIC_PORT_MASK} of @p port
+ *   are not equal to @p{PIC_SLAVE}, @p vpic_read() shall read the chip
  *   @p{pic->chip[0]}.
  *   @traced_from{HLRQ_VPIC_VPIC_READ_01, HLRQ_VPIC_VPIC_READ_02,
  *     HLRQ_VPIC_VPIC_READ_03}
@@ -662,16 +680,18 @@ void vpic_write(vpic_t *pic, uint16_t port, uint8_t value)
  *   @traced_from{HLRQ_VPIC_VPIC_READ_03}
  *
  * @design
- * 1. Set @p chip to the address of @p{pic->chip[1]} if @p{(port & 0xF0U)} is
- *    equal to @p{PIC_SLAVE}, otherwise the address of @p{pic->chip[0]}.
- *    @llrref{LLRQ_VPIC_VPIC_READ_01}, @llrref{LLRQ_VPIC_VPIC_READ_02}
- * 2. If @p{(port & 1U)} is not equal to @p{0U}: @llrref{LLRQ_VPIC_VPIC_READ_03}
+ * 1. If @p{(port & PIC_PORT_MASK)} is equal to @p{PIC_SLAVE}:
+ *    @llrref{LLRQ_VPIC_VPIC_READ_01}
+ *    1. Set @p chip to the address of @p{pic->chip[1]}.
+ * 2. Otherwise: @llrref{LLRQ_VPIC_VPIC_READ_02}
+ *    1. Set @p chip to the address of @p{pic->chip[0]}.
+ * 3. If @p{(port & 1U)} is not equal to @p{0U}: @llrref{LLRQ_VPIC_VPIC_READ_03}
  *    1. Set @p value to @p{chip->imr}.
- * 3. Otherwise, if @p{chip->read_isr} is true: @llrref{LLRQ_VPIC_VPIC_READ_04}
+ * 4. Otherwise, if @p{chip->read_isr} is true: @llrref{LLRQ_VPIC_VPIC_READ_04}
  *    1. Set @p value to @p{chip->isr}.
- * 4. Otherwise: @llrref{LLRQ_VPIC_VPIC_READ_05}
+ * 5. Otherwise: @llrref{LLRQ_VPIC_VPIC_READ_05}
  *    1. Set @p value to @p{chip->irr}.
- * 5. Return @p value. @llrref{LLRQ_VPIC_VPIC_READ_03},
+ * 6. Return @p value. @llrref{LLRQ_VPIC_VPIC_READ_03},
  *    @llrref{LLRQ_VPIC_VPIC_READ_04}, @llrref{LLRQ_VPIC_VPIC_READ_05}
  *
  * @calls
@@ -679,9 +699,14 @@ void vpic_write(vpic_t *pic, uint16_t port, uint8_t value)
  */
 uint8_t vpic_read(const vpic_t *pic, uint16_t port)
 {
-    const vpic_chip_t *chip = ((port & 0xF0U) == PIC_SLAVE)
-                                   ? &pic->chip[1] : &pic->chip[0];
+    const vpic_chip_t *chip;
     uint8_t value;
+
+    if ((port & PIC_PORT_MASK) == PIC_SLAVE) {
+        chip = &pic->chip[1];
+    } else {
+        chip = &pic->chip[0];
+    }
 
     if ((port & 1U) != 0U) {
         value = chip->imr;
@@ -815,9 +840,11 @@ void vpic_raise(vpic_t *pic, uint32_t irq)
  * 3. Call @p first_bit() with the argument @p{chip->isr}, and store the result
  *    in @p in_service. @llrref{LLRQ_VPIC_CHIP_REQUEST_01},
  *    @llrref{LLRQ_VPIC_CHIP_REQUEST_02}
- * 4. Return @p request if @p request is less than @p in_service, otherwise
- *    @p{PIC_IRQS}. @llrref{LLRQ_VPIC_CHIP_REQUEST_01},
- *    @llrref{LLRQ_VPIC_CHIP_REQUEST_02}
+ * 4. If @p request is less than @p in_service:
+ *    @llrref{LLRQ_VPIC_CHIP_REQUEST_01}
+ *    1. Return @p request.
+ * 5. Otherwise: @llrref{LLRQ_VPIC_CHIP_REQUEST_02}
+ *    1. Return @p{PIC_IRQS}.
  *
  * @calls
  * - first_bit()
@@ -830,7 +857,11 @@ static uint32_t chip_request(const vpic_chip_t *chip, uint8_t extra)
     uint32_t in_service = first_bit(chip->isr);
 
     // Only a request of higher priority than all in service is delivered.
-    return (request < in_service) ? request : PIC_IRQS;
+    if (request < in_service) {
+        return request;
+    } else {
+        return PIC_IRQS;
+    }
 }
 
 /**

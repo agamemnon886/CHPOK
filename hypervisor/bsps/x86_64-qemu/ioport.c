@@ -64,6 +64,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: the ports 0x70 and 0x71 of the
  * real-time clock go to the virtual real-time clock of the VM (vrtc.c).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -422,6 +425,7 @@ static void serial_access(uint16_t host_base, uint16_t offset, uint32_t size,
  * @table
  * @row{byte, uint32_t, The byte of the port's bit in io_logged}
  * @row{bit, uint8_t, The port's bit in that byte}
+ * @row{access, const char *, "read" or "write"}
  * @endtable
  *
  * @hlr
@@ -458,11 +462,14 @@ static void serial_access(uint16_t host_base, uint16_t offset, uint32_t size,
  * 3. If @p{(vm->arch.io_logged[byte] & bit)} is equal to @p{0U}:
  *    @llrref{LLRQ_IOPORT_REPORT_PORT_01}, @llrref{LLRQ_IOPORT_REPORT_PORT_02},
  *    @llrref{LLRQ_IOPORT_REPORT_PORT_03}
- *    1. Set the bits @p bit in @p{vm->arch.io_logged[byte]}.
- *    2. Call @p hv_printf() with the arguments
- *       @p{"[hv] %%s: %%s of I/O port 0x%%x ignored\n"}, @p{vm->config->name},
- *       @p{"read"} if @p is_in is true, otherwise @p{"write"} and
- *       @p{(uint32_t) port}.
+ *    1. If @p is_in is true: @llrref{LLRQ_IOPORT_REPORT_PORT_01}
+ *       1. Set @p access to @p{"read"}.
+ *    2. Otherwise: @llrref{LLRQ_IOPORT_REPORT_PORT_02}
+ *       1. Set @p access to @p{"write"}.
+ *    3. Set the bits @p bit in @p{vm->arch.io_logged[byte]}.
+ *    4. Call @p hv_printf() with the arguments @p{"[hv] %%s: %%s of I/O port
+ *       0x%%x ignored\n"}, @p{vm->config->name}, @p access and @p{(uint32_t)
+ *       port}.
  *
  * @calls
  * - hv_printf()
@@ -474,10 +481,16 @@ static void report_port(hv_vm_t *vm, uint16_t port, bool is_in)
     uint8_t bit = (uint8_t) (1U << ((uint32_t) port % 8U));
 
     if ((vm->arch.io_logged[byte] & bit) == 0U) {
+        const char *access;
+
+        if (is_in) {
+            access = "read";
+        } else {
+            access = "write";
+        }
         vm->arch.io_logged[byte] |= bit;
         hv_printf("[hv] %s: %s of I/O port 0x%x ignored\n",
-                  vm->config->name, is_in ? "read" : "write",
-                  (uint32_t) port);
+                  vm->config->name, access, (uint32_t) port);
     }
 }
 

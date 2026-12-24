@@ -44,6 +44,10 @@
  * hw_slot_is(), hw_stop_reason(), pok_trap_addr() and trap_space() are
  * declared here; kernel/csps/common/gdb.c defines them for the GDB code of
  * both architectures (they were static functions of each).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: GDB_MEMORY_MAX, the most bytes of
+ * memory in a packet, and GDB_PID_PARTITIONS, the first process of the user
+ * partitions.
  */
 
 #ifndef POK_GDB_H
@@ -194,6 +198,15 @@ jet_space_id trap_space(pok_bool_t from_user);
 #define GDB_PACKET_SIZE 4096U
 
 /**
+ * @macroname GDB_MEMORY_MAX
+ *
+ * @description
+ * Largest number of bytes of memory in one packet: the packet gives each byte
+ * as two hexadecimal digits.
+ */
+#define GDB_MEMORY_MAX (GDB_PACKET_SIZE / 2U)
+
+/**
  * @macroname GDB_SW_BREAKPOINTS
  *
  * @description
@@ -215,6 +228,14 @@ jet_space_id trap_space(pok_bool_t from_user);
  * Process of the kernel-only partitions.
  */
 #define GDB_PID_KERNEL 1U
+
+/**
+ * @macroname GDB_PID_PARTITIONS
+ *
+ * @description
+ * First process of the user partitions: user partition U is process U + 2.
+ */
+#define GDB_PID_PARTITIONS 2U
 
 /**
  * @macroname GDB_PID_MAX

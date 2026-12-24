@@ -58,6 +58,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -477,19 +480,21 @@ void hv_el2_exception(uint64_t kind)
  *    @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_01},
  *    @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_02},
  *    @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_03}
- * 2. Set @p found to @p{info->nb_cpus} if @p{info->nb_cpus} is less than
- *    @p{HV_MAX_CPUS}, otherwise @p{HV_MAX_CPUS}.
+ * 2. Set @p count to @p{1U}. @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_04}
+ * 3. If @p{info->nb_cpus} is less than @p{HV_MAX_CPUS}:
  *    @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_02}
- * 3. Set @p count to @p{1U}. @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_04}
- * 4. Set @p{mpidrs[0]} to @p boot. @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_01}
- * 5. Set @p i to @p{0U}; then while @p i is less than @p found and @p count is
+ *    1. Set @p found to @p{info->nb_cpus}.
+ * 4. Otherwise: @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_02}
+ *    1. Set @p found to @p{HV_MAX_CPUS}.
+ * 5. Set @p{mpidrs[0]} to @p boot. @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_01}
+ * 6. Set @p i to @p{0U}; then while @p i is less than @p found and @p count is
  *    less than @p{HV_MAX_CPUS}, repeat (after each pass: increment @p i):
  *    @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_02},
  *    @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_03}
  *    1. If @p{info->mpidr[i]} is not equal to @p{boot}:
  *       1. Set @p{mpidrs[count]} to @p{info->mpidr[i]}.
  *       2. Increment @p count.
- * 6. Return @p count. @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_04}
+ * 7. Return @p count. @llrref{LLRQ_MAIN_ARM64_FIND_CPUS_04}
  *
  * @calls
  * - this_mpidr()
@@ -498,9 +503,14 @@ static uint32_t find_cpus(const hv_fdt_info_t *info,
                           uint32_t mpidrs[HV_MAX_CPUS])
 {
     uint32_t boot = this_mpidr();
-    uint32_t found = (info->nb_cpus < HV_MAX_CPUS) ? info->nb_cpus
-                                                   : HV_MAX_CPUS;
+    uint32_t found;
     uint32_t count = 1U;
+
+    if (info->nb_cpus < HV_MAX_CPUS) {
+        found = info->nb_cpus;
+    } else {
+        found = HV_MAX_CPUS;
+    }
 
     mpidrs[0] = boot;
     for (uint32_t i = 0U; (i < found) && (count < HV_MAX_CPUS); i++) {

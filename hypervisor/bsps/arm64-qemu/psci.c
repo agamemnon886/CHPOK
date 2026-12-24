@@ -54,6 +54,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -407,22 +410,30 @@ static bool supported(uint32_t function)
  *       2. Leave the switch.
  *    2. Case @p{PSCI_FEATURES}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02},
  *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03}
- *       1. Set @p result to @p{PSCI_SUCCESS} if
- *          @p{supported((uint32_t) regs->x[1])} is true, otherwise
- *          @p{PSCI_NOT_SUPPORTED}.
- *       2. Leave the switch.
+ *       1. If @p{supported((uint32_t) regs->x[1])} is true:
+ *          @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_02}
+ *          1. Set @p result to @p{PSCI_SUCCESS}.
+ *       2. Otherwise: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_03}
+ *          1. Set @p result to @p{PSCI_NOT_SUPPORTED}.
+ *       3. Leave the switch.
  *    3. Case @p{PSCI_AFFINITY_INFO_32} or @p{PSCI_AFFINITY_INFO_64}:
  *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04},
  *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
- *       1. Set @p result to @p{PSCI_AFFINITY_ON} if @p target is equal to
- *          @p{vcpu->index}, otherwise @p{PSCI_INVALID_PARAMETERS}.
- *       2. Leave the switch.
+ *       1. If @p target is equal to @p{vcpu->index}:
+ *          @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_04}
+ *          1. Set @p result to @p{PSCI_AFFINITY_ON}.
+ *       2. Otherwise: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
+ *          1. Set @p result to @p{PSCI_INVALID_PARAMETERS}.
+ *       3. Leave the switch.
  *    4. Case @p{PSCI_CPU_ON_32} or @p{PSCI_CPU_ON_64}:
  *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05},
  *       @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
- *       1. Set @p result to @p{PSCI_ALREADY_ON} if @p target is equal to
- *          @p{vcpu->index}, otherwise @p{PSCI_INVALID_PARAMETERS}.
- *       2. Leave the switch.
+ *       1. If @p target is equal to @p{vcpu->index}:
+ *          @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_05}
+ *          1. Set @p result to @p{PSCI_ALREADY_ON}.
+ *       2. Otherwise: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_06}
+ *          1. Set @p result to @p{PSCI_INVALID_PARAMETERS}.
+ *       3. Leave the switch.
  *    5. Case @p{PSCI_CPU_OFF}: @llrref{LLRQ_PSCI_PSCI_GUEST_CALL_08}
  *       1. Call @p vm_print() with the arguments @p{vcpu->vm} and
  *          @p{"turned its CPU off (PSCI CPU_OFF)"}.
@@ -472,19 +483,28 @@ hv_action_e psci_guest_call(hv_vcpu_t *vcpu, uint32_t immediate)
             result = PSCI_VERSION_1_0;
             break;
         case PSCI_FEATURES:
-            result = supported((uint32_t) regs->x[1]) ? PSCI_SUCCESS
-                                                       : PSCI_NOT_SUPPORTED;
+            if (supported((uint32_t) regs->x[1])) {
+                result = PSCI_SUCCESS;
+            } else {
+                result = PSCI_NOT_SUPPORTED;
+            }
             break;
         case PSCI_AFFINITY_INFO_32:
         case PSCI_AFFINITY_INFO_64:
-            result = (target == vcpu->index) ? PSCI_AFFINITY_ON
-                                             : PSCI_INVALID_PARAMETERS;
+            if (target == vcpu->index) {
+                result = PSCI_AFFINITY_ON;
+            } else {
+                result = PSCI_INVALID_PARAMETERS;
+            }
             break;
         case PSCI_CPU_ON_32:
         case PSCI_CPU_ON_64:
             // The VM runs on one vCPU, which is on.
-            result = (target == vcpu->index) ? PSCI_ALREADY_ON
-                                             : PSCI_INVALID_PARAMETERS;
+            if (target == vcpu->index) {
+                result = PSCI_ALREADY_ON;
+            } else {
+                result = PSCI_INVALID_PARAMETERS;
+            }
             break;
         case PSCI_CPU_OFF:
             vm_print(vcpu->vm, "turned its CPU off (PSCI CPU_OFF)");

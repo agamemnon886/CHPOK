@@ -66,7 +66,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators, also in the code that the comments quote.
+ * binary operators, also in the code that the comments quote; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -424,12 +425,13 @@ void pok_partition_add_event(pok_partition_t* part,
  * 5. Set @p{*event} to
  *    @p{ACCESS_ONCE(part->partition_events[partition_event_begin])}.
  *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
- * 6. Use the macro @p ACCESS_ONCE() with the argument
- *    @p{part->partition_event_begin) = (partition_event_begin ==}
- *    @p{part->partition_event_max) ? 0U : (partition_event_begin + 1U}.
- *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
- *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
- * 7. Return @p{TRUE}. @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
+ * 6. If @p partition_event_begin is equal to @p{part->partition_event_max}:
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03}
+ *    1. Set @p{ACCESS_ONCE(part->partition_event_begin)} to @p{0U}.
+ * 7. Otherwise: @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
+ *    1. Set @p{ACCESS_ONCE(part->partition_event_begin)} to
+ *       @p{partition_event_begin + 1U}.
+ * 8. Return @p{TRUE}. @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
  *
  * @calls
  * None.
@@ -447,9 +449,11 @@ pok_bool_t pok_partition_get_event(jet_partition_event_t* event)
 
    *event = ACCESS_ONCE(part->partition_events[partition_event_begin]);
 
-   ACCESS_ONCE(part->partition_event_begin) =
-      (partition_event_begin == part->partition_event_max) ?
-         0U : (partition_event_begin + 1U);
+   if (partition_event_begin == part->partition_event_max) {
+      ACCESS_ONCE(part->partition_event_begin) = 0U;
+   } else {
+      ACCESS_ONCE(part->partition_event_begin) = partition_event_begin + 1U;
+   }
 
    return TRUE;
 }
@@ -670,9 +674,11 @@ static int32_t kernel_thread_get_current_thread_index(pok_partition_t* part)
  *   @traced_from{HLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
  *
  * @design
- * 1. Return @p 0 if @p index is equal to @p 0, otherwise @p 1.
- *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01},
- *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
+ * 1. If @p index is equal to @p 0:
+ *    @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_01}
+ *    1. Return @p 0.
+ * 2. Otherwise: @llrref{LLRQ_PARTITION_KERNEL_THREAD_GET_THREAD_AT_INDEX_02}
+ *    1. Return @p 1.
  *
  * @calls
  * None.
@@ -682,7 +688,11 @@ static int32_t kernel_thread_get_thread_at_index(pok_partition_t* part,
 {
    (void)part;
    (void)private;
-   return (index == 0) ? 0 : 1;
+   if (index == 0) {
+      return 0;
+   } else {
+      return 1;
+   }
 }
 
 /**

@@ -50,6 +50,10 @@
  * and vectors.S too: the macros that they use, some shared with the C code
  * (HV_HOST_UART0, HV_EXIT_*), are at its top, and the rest is left out for
  * assembly (__ASSEMBLER__).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the sizes of a cell of the device
+ * tree and of the registers of the distributor (FDT_CELL_SIZE, GICD_WORD_SIZE,
+ * GICD_BYTE_MASK).
  */
 
 /*
@@ -402,6 +406,15 @@ extern hv_mmu_regs_t hv_el2_mmu;
  * The deepest nesting of nodes that is tracked.
  */
 #define DEPTH_MAX           16U
+
+/**
+ * @macroname FDT_CELL_SIZE
+ *
+ * @description
+ * The size of a cell of a property of the device tree, in bytes (a 32-bit
+ * big-endian word).
+ */
+#define FDT_CELL_SIZE       4U
 
 /**
  * @typename node_e
@@ -1493,6 +1506,23 @@ _Static_assert(offsetof(hv_guest_regs_t, spsr) == 256U, "regs spsr");
 _Static_assert(offsetof(hv_guest_regs_t, host_sp) == 264U,
                "regs host_sp");
 _Static_assert(offsetof(hv_arch_vcpu_t, regs) == 0U, "vcpu regs");
+
+/**
+ * @macroname GICD_WORD_SIZE
+ *
+ * @description
+ * The size of a register of the distributor, in bytes.
+ */
+#define GICD_WORD_SIZE      4U
+
+/**
+ * @macroname GICD_BYTE_MASK
+ *
+ * @description
+ * The bits of one byte of a register of the distributor (the priorities, the
+ * targets and the pending software interrupts can be accessed by byte).
+ */
+#define GICD_BYTE_MASK      0xFFU
 
 /**
  * @macroname GICD_IGROUPR0

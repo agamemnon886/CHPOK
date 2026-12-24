@@ -54,6 +54,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -934,18 +937,19 @@ static void maintenance(hv_vm_t *vm, uint32_t iar)
  *    @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_08}
  *    1. Call @p gic_write32() with the arguments @p gicc, @p{GICC_DIR} and
  *       @p iar. @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_05}
- *    2. Set @p bit to @p{((uint32_t) 1U << irq)} if @p irq is less than
- *       @p{PPIS}, otherwise @p{0U}. @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_06},
- *       @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_07},
+ *    2. If @p irq is less than @p{PPIS}: @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_06},
  *       @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_08}
- *    3. If @p bit is not equal to @p{0U} and @p{(cpu->arch.irqs_logged & bit)}
+ *       1. Set @p bit to @p{(uint32_t) 1U << irq}.
+ *    3. Otherwise: @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_07}
+ *       1. Set @p bit to @p{0U}.
+ *    4. If @p bit is not equal to @p{0U} and @p{(cpu->arch.irqs_logged & bit)}
  *       is equal to @p{0U}: @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_06},
  *       @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_08}
  *       1. Set the bits @p bit in @p{cpu->arch.irqs_logged}.
  *       2. Call @p hv_printf() with the arguments
  *          @p{"[hv] CPU %%u: unexpected interrupt %%u\n"}, @p{cpu->index} and
  *          @p irq.
- *    4. Otherwise, if @p irq is greater than or equal to @p{PPIS}:
+ *    5. Otherwise, if @p irq is greater than or equal to @p{PPIS}:
  *       @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_07},
  *       @llrref{LLRQ_GIC_GIC_HANDLE_IRQ_08}
  *       1. Call @p hv_printf() with the arguments
@@ -976,8 +980,14 @@ void gic_handle_irq(hv_cpu_t *cpu)
     } else if (irq == IRQ_MAINTENANCE) {
         maintenance(cpu->vcpu.vm, iar);
     } else {
+        uint32_t bit;
+
         gic_write32(gicc, GICC_DIR, iar);
-        uint32_t bit = (irq < PPIS) ? ((uint32_t) 1U << irq) : 0U;
+        if (irq < PPIS) {
+            bit = (uint32_t) 1U << irq;
+        } else {
+            bit = 0U;
+        }
 
         if ((bit != 0U) && ((cpu->arch.irqs_logged & bit) == 0U)) {
             cpu->arch.irqs_logged |= bit;

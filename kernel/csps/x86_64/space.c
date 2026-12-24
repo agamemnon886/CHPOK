@@ -99,7 +99,7 @@
  * <uapi/jetos_errno.h>, which is removed.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -412,6 +412,7 @@ static uint64_t* table_next(uint64_t* entry)
  * @row{pd, uint64_t *, The page directory}
  * @row{pdpt, uint64_t *, The page directory pointer table}
  * @row{pt, uint64_t *, The page table}
+ * @row{pte, uint64_t, The page table entry of the page}
  * @endtable
  *
  * @hlr
@@ -431,13 +432,11 @@ static uint64_t* table_next(uint64_t* entry)
  *   @p{TABLE_INDEX(va, PT_SHIFT)} of the last table to @p pa with @p{PTE_P} and
  *   @p{PTE_US}.
  *   @traced_from{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * - @llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02}: @p map_user_page() shall set
- *   @p{PTE_RW} in that entry if @p writable is true, and leave it clear if
- *   @p writable is false.
+ * - @llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02}: If and only if @p writable is
+ *   true, @p map_user_page() shall set @p{PTE_RW} in that entry.
  *   @traced_from{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * - @llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}: @p map_user_page() shall set
- *   @p{PTE_NX} in that entry if @p exec is false, and leave it clear if @p exec
- *   is true.
+ * - @llrid{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}: If and only if @p exec is
+ *   false, @p map_user_page() shall set @p{PTE_NX} in that entry.
  *   @traced_from{HLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
  *
  * @design
@@ -450,8 +449,13 @@ static uint64_t* table_next(uint64_t* entry)
  * 3. Call @p table_next() with the address of
  *    @p{pd[TABLE_INDEX(va, PD_SHIFT)]}, and store the result in @p pt.
  *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
- * 4. Set @p{pt[TABLE_INDEX(va, PT_SHIFT)]} to
- *    @p{pa | PTE_P | PTE_US | (writable ? PTE_RW : 0U) | (exec ? 0U : PTE_NX)}.
+ * 4. Set @p pte to @p{pa | PTE_P | PTE_US}.
+ *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01}
+ * 5. If @p writable is true: @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02}
+ *    1. Set the bits @p{PTE_RW} in @p pte.
+ * 6. If @p exec is false: @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}
+ *    1. Set the bits @p{PTE_NX} in @p pte.
+ * 7. Set @p{pt[TABLE_INDEX(va, PT_SHIFT)]} to @p pte.
  *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_01},
  *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_02},
  *    @llrref{LLRQ_SPACE_X86_64_MAP_USER_PAGE_03}
@@ -465,10 +469,15 @@ static void map_user_page(uint64_t* pml4, uint64_t va, uint64_t pa,
     uint64_t* pdpt = table_next(&pml4[TABLE_INDEX(va, PML4_SHIFT)]);
     uint64_t* pd = table_next(&pdpt[TABLE_INDEX(va, PDPT_SHIFT)]);
     uint64_t* pt = table_next(&pd[TABLE_INDEX(va, PD_SHIFT)]);
+    uint64_t pte = pa | PTE_P | PTE_US;
 
-    pt[TABLE_INDEX(va, PT_SHIFT)] = pa | PTE_P | PTE_US
-        | (writable ? PTE_RW : 0U)
-        | (exec ? 0U : PTE_NX);
+    if (writable) {
+        pte |= PTE_RW;
+    }
+    if (!exec) {
+        pte |= PTE_NX;
+    }
+    pt[TABLE_INDEX(va, PT_SHIFT)] = pte;
 }
 
 /**
@@ -1067,14 +1076,15 @@ void ja_space_init(void)
  * 1. If @p space_id is equal to @p{current_space_id}:
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
  *    1. Return.
- * 2. Set @p cr3 to @p{ja_spaces[space_id - 1U].cr3} if @p space_id is not equal
- *    to @p{0U}, otherwise @p kernel_cr3.
+ * 2. If @p space_id is not equal to @p{0U}:
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
+ *    1. Set @p cr3 to @p{ja_spaces[space_id - 1U].cr3}.
+ * 3. Otherwise: @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
+ *    1. Set @p cr3 to @p kernel_cr3.
+ * 4. Call @p cpu_write_cr3() with the argument @p cr3.
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
- * 3. Call @p cpu_write_cr3() with the argument @p cr3.
- *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
- *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
- * 4. Set @p current_space_id to @p space_id.
+ * 5. Set @p current_space_id to @p space_id.
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
  *
@@ -1087,8 +1097,14 @@ void ja_space_switch (jet_space_id space_id)
         return;
     }
 
+    uint64_t cr3;
+
+    if (space_id != 0U) {
+        cr3 = ja_spaces[space_id - 1U].cr3;
+    } else {
+        cr3 = kernel_cr3;
+    }
     // Kernel's mappings are global, so they stay in the TLB.
-    uint64_t cr3 = (space_id != 0U) ? ja_spaces[space_id - 1U].cr3 : kernel_cr3;
     cpu_write_cr3(cr3);
 
     current_space_id = space_id;

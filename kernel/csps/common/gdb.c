@@ -72,6 +72,9 @@
  * for both architectures, and are no longer static (kernel/include/gdb.h
  * declares them); the identifiers of their requirements no longer name
  * the architecture.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -422,16 +425,21 @@ uintptr_t pok_trap_addr(void)
  *   @traced_from{HLRQ_GDB_TRAP_SPACE_01}
  *
  * @design
- * 1. Return @p ja_space_get_current() if @p from_user is true, otherwise
- *    @p{0U}. @llrref{LLRQ_GDB_TRAP_SPACE_01},
- *    @llrref{LLRQ_GDB_TRAP_SPACE_02}
+ * 1. If @p from_user is true: @llrref{LLRQ_GDB_TRAP_SPACE_01}
+ *    1. Call @p ja_space_get_current(), and return its result.
+ * 2. Otherwise: @llrref{LLRQ_GDB_TRAP_SPACE_02}
+ *    1. Return @p{0U}.
  *
  * @calls
  * - ja_space_get_current()
  */
 jet_space_id trap_space(pok_bool_t from_user)
 {
-    return from_user ? ja_space_get_current() : 0U;
+    if (from_user) {
+        return ja_space_get_current();
+    } else {
+        return 0U;
+    }
 }
 
 #endif /* POK_NEEDS_GDB */

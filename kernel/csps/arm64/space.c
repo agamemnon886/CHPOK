@@ -99,7 +99,7 @@
  * <uapi/jetos_errno.h>, which is removed.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -376,6 +376,7 @@ static uint64_t* table_next(uint64_t* entry)
  *
  * @locals
  * @table
+ * @row{desc, uint64_t, The descriptor of the page}
  * @row{l2, uint64_t *, The level-2 table}
  * @row{l3, uint64_t *, The level-3 table}
  * @endtable
@@ -386,7 +387,8 @@ static uint64_t* table_next(uint64_t* entry)
  *   executable or not.
  *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_MEM_004}
  *   @traces_to{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01,
- *     LLRQ_SPACE_ARM64_MAP_USER_PAGE_02, LLRQ_SPACE_ARM64_MAP_USER_PAGE_03}
+ *     LLRQ_SPACE_ARM64_MAP_USER_PAGE_02, LLRQ_SPACE_ARM64_MAP_USER_PAGE_03,
+ *     LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}
  *
  * @llr
  * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01}: @p map_user_page() shall call
@@ -395,13 +397,14 @@ static uint64_t* table_next(uint64_t* entry)
  *   that it returns, and set the entry @p{TABLE_INDEX(va, L3_SHIFT)} of the
  *   last table to @p pa with @p{DESC_USER_PAGE}.
  *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
- * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02}: @p map_user_page() shall set
- *   @p{DESC_AP_ALL_RW} in that entry if @p writable is true, and
- *   @p{DESC_AP_ALL_RO} if @p writable is false.
+ * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02}: If @p writable is true,
+ *   @p map_user_page() shall set @p{DESC_AP_ALL_RW} in that entry.
  *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
- * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03}: @p map_user_page() shall set
- *   @p{DESC_UXN} in that entry if @p exec is false, and leave it clear if
- *   @p exec is true.
+ * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03}: If and only if @p exec is false,
+ *   @p map_user_page() shall set @p{DESC_UXN} in that entry.
+ *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
+ * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}: If @p writable is false,
+ *   @p map_user_page() shall set @p{DESC_AP_ALL_RO} in that entry.
  *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
  *
  * @design
@@ -411,11 +414,19 @@ static uint64_t* table_next(uint64_t* entry)
  * 2. Call @p table_next() with the address of
  *    @p{l2[TABLE_INDEX(va, L2_SHIFT)]}, and store the result in @p l3.
  *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
- * 3. Set @p{l3[TABLE_INDEX(va, L3_SHIFT)]} to
- *    @p{pa | DESC_USER_PAGE | (writable ? DESC_AP_ALL_RW : DESC_AP_ALL_RO) |}
- *    @p{(exec ? 0U : DESC_UXN)}. @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01},
+ * 3. Set @p desc to @p{pa | DESC_USER_PAGE}.
+ *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
+ * 4. If @p writable is true: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02}
+ *    1. Set the bits @p{DESC_AP_ALL_RW} in @p desc.
+ * 5. Otherwise: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}
+ *    1. Set the bits @p{DESC_AP_ALL_RO} in @p desc.
+ * 6. If @p exec is false: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03}
+ *    1. Set the bits @p{DESC_UXN} in @p desc.
+ * 7. Set @p{l3[TABLE_INDEX(va, L3_SHIFT)]} to @p desc.
+ *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01},
  *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02},
- *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03}
+ *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03},
+ *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}
  *
  * @calls
  * - table_next()
@@ -425,10 +436,17 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
 {
     uint64_t* l2 = table_next(&l1[TABLE_INDEX(va, L1_SHIFT)]);
     uint64_t* l3 = table_next(&l2[TABLE_INDEX(va, L2_SHIFT)]);
+    uint64_t desc = pa | DESC_USER_PAGE;
 
-    l3[TABLE_INDEX(va, L3_SHIFT)] = pa | DESC_USER_PAGE
-        | (writable ? DESC_AP_ALL_RW : DESC_AP_ALL_RO)
-        | (exec ? 0U : DESC_UXN);
+    if (writable) {
+        desc |= DESC_AP_ALL_RW;
+    } else {
+        desc |= DESC_AP_ALL_RO;
+    }
+    if (!exec) {
+        desc |= DESC_UXN;
+    }
+    l3[TABLE_INDEX(va, L3_SHIFT)] = desc;
 }
 
 /**
@@ -1105,7 +1123,9 @@ void ja_space_init(void)
  * @endtable
  *
  * @locals
- * None.
+ * @table
+ * @row{ttbr0, uint64_t, The value of TTBR0_EL1}
+ * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01}: @p ja_space_switch() shall
@@ -1144,16 +1164,20 @@ void ja_space_init(void)
  * 1. If @p space_id is equal to @p{current_space_id}:
  *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01}
  *    1. Return.
- * 2. Use the macro @p write_sysreg() with the arguments @p ttbr0_el1 and
- *    @p{space_id ? ja_spaces[space_id - 1U].ttbr0 : kernel_ttbr0}.
+ * 2. If @p space_id is not equal to @p{0U}:
+ *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02}
+ *    1. Set @p ttbr0 to @p{ja_spaces[space_id - 1U].ttbr0}.
+ * 3. Otherwise: @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}
+ *    1. Set @p ttbr0 to @p kernel_ttbr0.
+ * 4. Use the macro @p write_sysreg() with the arguments @p ttbr0_el1 and
+ *    @p ttbr0. @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02},
+ *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}
+ * 5. Call @p isb(). @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02},
+ *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}
+ * 6. Set @p current_space_id to @p space_id.
  *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02},
  *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}
- * 3. Call @p isb(). @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02},
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}
- * 4. Set @p current_space_id to @p space_id.
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02},
- *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}
- * 5. Call @p ja_gdb_hw_program() with the argument @p space_id.
+ * 7. Call @p ja_gdb_hw_program() with the argument @p space_id.
  *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_04}
  *
  * @calls
@@ -1166,8 +1190,14 @@ void ja_space_switch (jet_space_id space_id)
         return;
     }
 
-    write_sysreg(ttbr0_el1,
-                 space_id ? ja_spaces[space_id - 1U].ttbr0 : kernel_ttbr0);
+    uint64_t ttbr0;
+
+    if (space_id != 0U) {
+        ttbr0 = ja_spaces[space_id - 1U].ttbr0;
+    } else {
+        ttbr0 = kernel_ttbr0;
+    }
+    write_sysreg(ttbr0_el1, ttbr0);
     isb();
 
     current_space_id = space_id;

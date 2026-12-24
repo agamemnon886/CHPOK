@@ -73,6 +73,9 @@
  * hw_slot_is(), hw_stop_reason(), pok_trap_addr() and trap_space(), the
  * same on x86_64, are moved to kernel/csps/common/gdb.c (declared in
  * kernel/include/gdb.h).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -922,8 +925,11 @@ pok_bool_t ja_gdb_context_is_user(const interrupt_frame* ctx)
  * 2. Otherwise, if @p regno is equal to @p{REG_SP}:
  *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02},
  *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
- *    1. Set @p value to @p{ja_gdb_context_is_user(frame) ? frame->sp_el0 :}
- *       @p{((uint64_t)(uintptr_t)frame + sizeof(*frame))}.
+ *    1. If @p{ja_gdb_context_is_user(frame)} is true:
+ *       @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_02}
+ *       1. Set @p value to @p{frame->sp_el0}.
+ *    2. Otherwise: @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_03}
+ *       1. Set @p value to @p{(uint64_t)(uintptr_t)frame + sizeof(*frame)}.
  * 3. Otherwise, if @p regno is equal to @p{REG_PC}:
  *    @llrref{LLRQ_GDB_ARM64_FRAME_REGISTER_GET_04}
  *    1. Set @p value to @p{frame->elr}.
@@ -952,8 +958,11 @@ static uint64_t frame_register_get(const interrupt_frame* frame,
     if (regno < 31U) {
         value = frame->x[regno];
     } else if (regno == REG_SP) {
-        value = ja_gdb_context_is_user(frame) ? frame->sp_el0
-            : ((uint64_t)(uintptr_t)frame + sizeof(*frame));
+        if (ja_gdb_context_is_user(frame)) {
+            value = frame->sp_el0;
+        } else {
+            value = (uint64_t)(uintptr_t)frame + sizeof(*frame);
+        }
     } else if (regno == REG_PC) {
         value = frame->elr;
     } else {
@@ -2266,18 +2275,17 @@ static uint32_t hw_watchpoints_n = 0U;
  *   none of them set, debug exceptions enabled in the kernel and unmasked.
  *   @traced_from{SRQ_JET_DBG_005, SRQ_JET_BOOT_002}
  *   @traces_to{LLRQ_GDB_JA_GDB_INIT_01, LLRQ_GDB_JA_GDB_INIT_02,
- *     LLRQ_GDB_JA_GDB_INIT_03, LLRQ_GDB_JA_GDB_INIT_04}
+ *     LLRQ_GDB_JA_GDB_INIT_03, LLRQ_GDB_JA_GDB_INIT_04,
+ *     LLRQ_GDB_JA_GDB_INIT_05, LLRQ_GDB_JA_GDB_INIT_06}
  *
  * @llr
- * - @llrid{LLRQ_GDB_JA_GDB_INIT_01}: @p ja_gdb_init() shall set
- *   @p hw_breakpoints_n to the bits 15 to 12 of ID_AA64DFR0_EL1 plus 1 if that
- *   number is less than @p{JA_GDB_HW_BREAKPOINTS}, and to
- *   @p{JA_GDB_HW_BREAKPOINTS} if it is not.
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_01}: If the bits 15 to 12 of
+ *   @p{ID_AA64DFR0_EL1} plus 1 are less than @p{JA_GDB_HW_BREAKPOINTS},
+ *   @p ja_gdb_init() shall set @p hw_breakpoints_n to that number.
  *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
- * - @llrid{LLRQ_GDB_JA_GDB_INIT_02}: @p ja_gdb_init() shall set
- *   @p hw_watchpoints_n to the bits 23 to 20 of ID_AA64DFR0_EL1 plus 1 if that
- *   number is less than @p{JA_GDB_HW_WATCHPOINTS}, and to
- *   @p{JA_GDB_HW_WATCHPOINTS} if it is not.
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_02}: If the bits 23 to 20 of
+ *   @p{ID_AA64DFR0_EL1} plus 1 are less than @p{JA_GDB_HW_WATCHPOINTS},
+ *   @p ja_gdb_init() shall set @p hw_watchpoints_n to that number.
  *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
  * - @llrid{LLRQ_GDB_JA_GDB_INIT_03}: @p ja_gdb_init() shall then write
  *   @p{MDSCR_KDE} to MDSCR_EL1 (@p write_sysreg()), call
@@ -2288,33 +2296,49 @@ static uint32_t hw_watchpoints_n = 0U;
  * - @llrid{LLRQ_GDB_JA_GDB_INIT_04}: @p ja_gdb_init() shall then call, in this
  *   order, @p cpu_os_lock_clear(), @p isb() and @p cpu_debug_unmask().
  *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_05}: If the bits 15 to 12 of
+ *   @p{ID_AA64DFR0_EL1} plus 1 are not less than @p{JA_GDB_HW_BREAKPOINTS},
+ *   @p ja_gdb_init() shall set @p hw_breakpoints_n to
+ *   @p{JA_GDB_HW_BREAKPOINTS}.
+ *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_INIT_06}: If the bits 23 to 20 of
+ *   @p{ID_AA64DFR0_EL1} plus 1 are not less than @p{JA_GDB_HW_WATCHPOINTS},
+ *   @p ja_gdb_init() shall set @p hw_watchpoints_n to
+ *   @p{JA_GDB_HW_WATCHPOINTS}.
+ *   @traced_from{HLRQ_GDB_JA_GDB_INIT_01}
  *
  * @design
  * 1. Set @p dfr0 to @p{read_sysreg(id_aa64dfr0_el1)}.
- *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}, @llrref{LLRQ_GDB_JA_GDB_INIT_02}
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}, @llrref{LLRQ_GDB_JA_GDB_INIT_02},
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_05}, @llrref{LLRQ_GDB_JA_GDB_INIT_06}
  * 2. Set @p breakpoints to @p{(uint32_t)((dfr0 >> 12) & 0xFU) + 1U}.
- *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}, @llrref{LLRQ_GDB_JA_GDB_INIT_05}
  * 3. Set @p watchpoints to @p{(uint32_t)((dfr0 >> 20) & 0xFU) + 1U}.
- *    @llrref{LLRQ_GDB_JA_GDB_INIT_02}
- * 4. Set @p hw_breakpoints_n to @p breakpoints if @p breakpoints is less than
- *    @p{JA_GDB_HW_BREAKPOINTS}, otherwise @p{JA_GDB_HW_BREAKPOINTS}.
+ *    @llrref{LLRQ_GDB_JA_GDB_INIT_02}, @llrref{LLRQ_GDB_JA_GDB_INIT_06}
+ * 4. If @p breakpoints is less than @p{JA_GDB_HW_BREAKPOINTS}:
  *    @llrref{LLRQ_GDB_JA_GDB_INIT_01}
- * 5. Set @p hw_watchpoints_n to @p watchpoints if @p watchpoints is less than
- *    @p{JA_GDB_HW_WATCHPOINTS}, otherwise @p{JA_GDB_HW_WATCHPOINTS}.
+ *    1. Set @p hw_breakpoints_n to @p breakpoints.
+ * 5. Otherwise: @llrref{LLRQ_GDB_JA_GDB_INIT_05}
+ *    1. Set @p hw_breakpoints_n to @p{JA_GDB_HW_BREAKPOINTS}.
+ * 6. If @p watchpoints is less than @p{JA_GDB_HW_WATCHPOINTS}:
  *    @llrref{LLRQ_GDB_JA_GDB_INIT_02}
- * 6. Use the macro @p write_sysreg() with the arguments @p mdscr_el1 and
+ *    1. Set @p hw_watchpoints_n to @p watchpoints.
+ * 7. Otherwise: @llrref{LLRQ_GDB_JA_GDB_INIT_06}
+ *    1. Set @p hw_watchpoints_n to @p{JA_GDB_HW_WATCHPOINTS}.
+ * 8. Use the macro @p write_sysreg() with the arguments @p mdscr_el1 and
  *    @p{MDSCR_KDE}. @llrref{LLRQ_GDB_JA_GDB_INIT_03}
- * 7. Set @p i to @p{0U}; then while @p i is less than @p hw_breakpoints_n,
+ * 9. Set @p i to @p{0U}; then while @p i is less than @p hw_breakpoints_n,
  *    repeat (after each pass: increment @p i): @llrref{LLRQ_GDB_JA_GDB_INIT_03}
  *    1. Call @p hw_breakpoint_write() with the arguments @p i, @p{0U} and
  *       @p{0U}.
- * 8. Set @p i to @p{0U}; then while @p i is less than @p hw_watchpoints_n,
- *    repeat (after each pass: increment @p i): @llrref{LLRQ_GDB_JA_GDB_INIT_03}
- *    1. Call @p hw_watchpoint_write() with the arguments @p i, @p{0U} and
- *       @p{0U}.
- * 9. Call @p cpu_os_lock_clear(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
- * 10. Call @p isb(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
- * 11. Call @p cpu_debug_unmask(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
+ * 10. Set @p i to @p{0U}; then while @p i is less than @p hw_watchpoints_n,
+ *     repeat (after each pass: increment @p i):
+ *     @llrref{LLRQ_GDB_JA_GDB_INIT_03}
+ *     1. Call @p hw_watchpoint_write() with the arguments @p i, @p{0U} and
+ *        @p{0U}.
+ * 11. Call @p cpu_os_lock_clear(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
+ * 12. Call @p isb(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
+ * 13. Call @p cpu_debug_unmask(). @llrref{LLRQ_GDB_JA_GDB_INIT_04}
  *
  * @calls
  * - hw_breakpoint_write()
@@ -2329,10 +2353,16 @@ void ja_gdb_init(void)
     uint32_t breakpoints = (uint32_t)((dfr0 >> 12) & 0xFU) + 1U;
     uint32_t watchpoints = (uint32_t)((dfr0 >> 20) & 0xFU) + 1U;
 
-    hw_breakpoints_n = (breakpoints < JA_GDB_HW_BREAKPOINTS)
-        ? breakpoints : JA_GDB_HW_BREAKPOINTS;
-    hw_watchpoints_n = (watchpoints < JA_GDB_HW_WATCHPOINTS)
-        ? watchpoints : JA_GDB_HW_WATCHPOINTS;
+    if (breakpoints < JA_GDB_HW_BREAKPOINTS) {
+        hw_breakpoints_n = breakpoints;
+    } else {
+        hw_breakpoints_n = JA_GDB_HW_BREAKPOINTS;
+    }
+    if (watchpoints < JA_GDB_HW_WATCHPOINTS) {
+        hw_watchpoints_n = watchpoints;
+    } else {
+        hw_watchpoints_n = JA_GDB_HW_WATCHPOINTS;
+    }
 
     /*
      * The debug registers are UNKNOWN after reset: no step, no hardware
@@ -2937,10 +2967,12 @@ static pok_bool_t hw_slot_enabled(const hw_slot_t* slot,
  *   @traced_from{HLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
  *
  * @design
- * 1. Set @p pmc to @p{BCR_PMC_EL1} if @p{slot->space_id} is equal to @p{0U},
- *    otherwise @p{BCR_PMC_EL0}. @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01},
- *    @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
- * 2. Return @p{BCR_E | pmc | BCR_BAS_ALL}.
+ * 1. If @p{slot->space_id} is equal to @p{0U}:
+ *    @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01}
+ *    1. Set @p pmc to @p{BCR_PMC_EL1}.
+ * 2. Otherwise: @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
+ *    1. Set @p pmc to @p{BCR_PMC_EL0}.
+ * 3. Return @p{BCR_E | pmc | BCR_BAS_ALL}.
  *    @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_01},
  *    @llrref{LLRQ_GDB_HW_BREAKPOINT_CONTROL_02}
  *
@@ -2949,7 +2981,13 @@ static pok_bool_t hw_slot_enabled(const hw_slot_t* slot,
  */
 static uint64_t hw_breakpoint_control(const hw_slot_t* slot)
 {
-    uint64_t pmc = (slot->space_id == 0U) ? BCR_PMC_EL1 : BCR_PMC_EL0;
+    uint64_t pmc;
+
+    if (slot->space_id == 0U) {
+        pmc = BCR_PMC_EL1;
+    } else {
+        pmc = BCR_PMC_EL0;
+    }
 
     return BCR_E | pmc | BCR_BAS_ALL;
 }
@@ -2985,7 +3023,7 @@ static uint64_t hw_breakpoint_control(const hw_slot_t* slot)
  *   @traced_from{SRQ_JET_DBG_005}
  *   @traces_to{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01,
  *     LLRQ_GDB_HW_WATCHPOINT_CONTROL_02, LLRQ_GDB_HW_WATCHPOINT_CONTROL_03,
- *     LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
+ *     LLRQ_GDB_HW_WATCHPOINT_CONTROL_04, LLRQ_GDB_HW_WATCHPOINT_CONTROL_05}
  *
  * @llr
  * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01}: @p hw_watchpoint_control() shall
@@ -2993,9 +3031,9 @@ static uint64_t hw_breakpoint_control(const hw_slot_t* slot)
  *   @p{WCR_BAS_SHIFT}, the byte mask: as many 1 bits as @p len of @p slot,
  *   shifted left by the low 3 bits of its @p addr.
  *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
- * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}: @p hw_watchpoint_control() shall
- *   take as the privilege field @p{WCR_PAC_EL1} if @p space_id of @p slot is 0,
- *   and @p{WCR_PAC_EL0} if it is not.
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}: If @p space_id of @p slot is 0,
+ *   @p hw_watchpoint_control() shall take as the privilege field
+ *   @p{WCR_PAC_EL1}.
  *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
  * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}: If @p type of @p slot is
  *   @p{JA_GDB_HW_WRITE} or @p{JA_GDB_HW_READ}, @p hw_watchpoint_control() shall
@@ -3006,13 +3044,20 @@ static uint64_t hw_breakpoint_control(const hw_slot_t* slot)
  *   @p{JA_GDB_HW_WRITE} nor @p{JA_GDB_HW_READ}, @p hw_watchpoint_control()
  *   shall take @p{WCR_LSC_STORE | WCR_LSC_LOAD} as the access field.
  *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
+ * - @llrid{LLRQ_GDB_HW_WATCHPOINT_CONTROL_05}: If @p space_id of @p slot is not
+ *   0, @p hw_watchpoint_control() shall take as the privilege field
+ *   @p{WCR_PAC_EL0}.
+ *   @traced_from{HLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
  *
  * @design
- * 1. Set @p pac to @p{WCR_PAC_EL1} if @p{slot->space_id} is equal to @p{0U},
- *    otherwise @p{WCR_PAC_EL0}. @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}
- * 2. Set @p bytes to @p{((uint64_t)1U << slot->len) - 1U}.
+ * 1. Set @p bytes to @p{((uint64_t)1U << slot->len) - 1U}.
  *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01}
- * 3. Depending on @p{slot->type}: @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03},
+ * 2. If @p{slot->space_id} is equal to @p{0U}:
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02}
+ *    1. Set @p pac to @p{WCR_PAC_EL1}.
+ * 3. Otherwise: @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_05}
+ *    1. Set @p pac to @p{WCR_PAC_EL0}.
+ * 4. Depending on @p{slot->type}: @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03},
  *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
  *    1. Case @p{JA_GDB_HW_WRITE}: @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03}
  *       1. Set @p lsc to @p{WCR_LSC_STORE}.
@@ -3023,21 +3068,27 @@ static uint64_t hw_breakpoint_control(const hw_slot_t* slot)
  *    3. Otherwise (default): @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
  *       1. Set @p lsc to @p{WCR_LSC_STORE | WCR_LSC_LOAD}.
  *       2. Leave the switch.
- * 4. Return
- *    @p{WCR_E | pac | lsc | ((bytes << (slot->addr & 7U)) << WCR_BAS_SHIFT)}.
- *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01},
+ * 5. Return @p{WCR_E | pac | lsc | ((bytes << (slot->addr & 7U)) <<
+ *    WCR_BAS_SHIFT)}. @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_01},
  *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_02},
  *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_03},
- *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04}
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_04},
+ *    @llrref{LLRQ_GDB_HW_WATCHPOINT_CONTROL_05}
  *
  * @calls
  * None.
  */
 static uint64_t hw_watchpoint_control(const hw_slot_t* slot)
 {
-    uint64_t pac = (slot->space_id == 0U) ? WCR_PAC_EL1 : WCR_PAC_EL0;
+    uint64_t pac;
     uint64_t bytes = ((uint64_t)1U << slot->len) - 1U;
     uint64_t lsc;
+
+    if (slot->space_id == 0U) {
+        pac = WCR_PAC_EL1;
+    } else {
+        pac = WCR_PAC_EL0;
+    }
 
     switch (slot->type)
     {
@@ -3152,6 +3203,7 @@ static pok_bool_t hw_any_used(void)
  *
  * @locals
  * @table
+ * @row{control, uint64_t, The control value of the slot's register}
  * @row{enabled, pok_bool_t, Whether some register is enabled now}
  * @row{hw_enabled, static pok_bool_t, Whether some debug register is enabled}
  * @row{i, uint32_t, The index of a slot}
@@ -3167,7 +3219,8 @@ static pok_bool_t hw_any_used(void)
  *   @traced_from{SRQ_JET_DBG_005}
  *   @traces_to{LLRQ_GDB_JA_GDB_HW_PROGRAM_01, LLRQ_GDB_JA_GDB_HW_PROGRAM_02,
  *     LLRQ_GDB_JA_GDB_HW_PROGRAM_03, LLRQ_GDB_JA_GDB_HW_PROGRAM_04,
- *     LLRQ_GDB_JA_GDB_HW_PROGRAM_05, LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
+ *     LLRQ_GDB_JA_GDB_HW_PROGRAM_05, LLRQ_GDB_JA_GDB_HW_PROGRAM_06,
+ *     LLRQ_GDB_JA_GDB_HW_PROGRAM_07}
  *
  * @llr
  * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_01}: If @p hw_enabled is false and
@@ -3182,10 +3235,10 @@ static pok_bool_t hw_any_used(void)
  *   @p{hw_watchpoints[i]} with its low 3 bits cleared and its control for each
  *   @p i less than @p hw_watchpoints_n.
  *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
- * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_03}: @p ja_gdb_hw_program() shall take as
- *   the control of a slot the result of @p hw_breakpoint_control() or
- *   @p hw_watchpoint_control() for the slot if @p hw_slot_enabled() returns
- *   true for the slot and @p space_id, and 0 if it returns false.
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_03}: If @p hw_slot_enabled() returns true
+ *   for a slot and @p space_id, @p ja_gdb_hw_program() shall take as the
+ *   control of the slot the result of @p hw_breakpoint_control() or
+ *   @p hw_watchpoint_control() for it.
  *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
  * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_04}: If @p hw_slot_enabled() returned
  *   true for at least one slot, @p ja_gdb_hw_program() shall then call
@@ -3201,6 +3254,10 @@ static pok_bool_t hw_any_used(void)
  *   returned false before the call of @p cpu_debug_mask(),
  *   @p ja_gdb_hw_program() shall call @p cpu_debug_unmask() at the end.
  *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
+ * - @llrid{LLRQ_GDB_JA_GDB_HW_PROGRAM_07}: If @p hw_slot_enabled() returns
+ *   false for a slot and @p space_id, @p ja_gdb_hw_program() shall take 0 as
+ *   the control of the slot.
+ *   @traced_from{HLRQ_GDB_JA_GDB_HW_PROGRAM_01}
  *
  * @design
  * 1. If @p hw_enabled is true or @p hw_any_used() is true:
@@ -3209,7 +3266,8 @@ static pok_bool_t hw_any_used(void)
  *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
  *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
  *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05},
- *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06},
+ *    @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_07}
  *    1. Call @p cpu_debug_masked(), and store the result in @p was_masked.
  *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_06}
  *    2. Set @p enabled to @p{FALSE}. @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
@@ -3220,27 +3278,37 @@ static pok_bool_t hw_any_used(void)
  *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
  *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
  *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_07}
  *       1. Set @p slot to the address of @p{hw_breakpoints[i]}.
  *       2. Call @p hw_slot_enabled() with the arguments @p slot and
  *          @p space_id, and store the result in @p on.
- *       3. Call @p hw_breakpoint_write() with the arguments @p i,
- *          @p{slot->addr} and @p{hw_breakpoint_control(slot)} if @p on is true,
- *          otherwise @p{0U}.
- *       4. Set @p enabled to @p{enabled || on}.
+ *       3. If @p on is true: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03}
+ *          1. Call @p hw_breakpoint_control() with the argument @p slot, and
+ *             store the result in @p control.
+ *       4. Otherwise: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_07}
+ *          1. Set @p control to @p{0U}.
+ *       5. Call @p hw_breakpoint_write() with the arguments @p i,
+ *          @p{slot->addr} and @p control.
+ *       6. Set @p enabled to @p{enabled || on}.
  *    5. Set @p i to @p{0U}; then while @p i is less than @p hw_watchpoints_n,
  *       repeat (after each pass: increment @p i):
  *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_02},
  *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03},
  *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04},
- *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05},
+ *       @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_07}
  *       1. Set @p slot to the address of @p{hw_watchpoints[i]}.
  *       2. Call @p hw_slot_enabled() with the arguments @p slot and
  *          @p space_id, and store the result in @p on.
- *       3. Call @p hw_watchpoint_write() with the arguments @p i,
- *          @p{slot->addr & ~(uint64_t)7U} and @p{hw_watchpoint_control(slot)}
- *          if @p on is true, otherwise @p{0U}.
- *       4. Set @p enabled to @p{enabled || on}.
+ *       3. If @p on is true: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_03}
+ *          1. Call @p hw_watchpoint_control() with the argument @p slot, and
+ *             store the result in @p control.
+ *       4. Otherwise: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_07}
+ *          1. Set @p control to @p{0U}.
+ *       5. Call @p hw_watchpoint_write() with the arguments @p i,
+ *          @p{slot->addr & ~(uint64_t)7U} and @p control.
+ *       6. Set @p enabled to @p{enabled || on}.
  *    6. If @p enabled is true: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_04}
  *       1. Call @p cpu_mdscr_set() with the argument @p{MDSCR_MDE}.
  *    7. Otherwise: @llrref{LLRQ_GDB_JA_GDB_HW_PROGRAM_05}
@@ -3258,10 +3326,10 @@ static pok_bool_t hw_any_used(void)
  * - cpu_debug_masked()
  * - cpu_debug_mask()
  * - hw_slot_enabled()
- * - hw_breakpoint_write()
  * - hw_breakpoint_control()
- * - hw_watchpoint_write()
+ * - hw_breakpoint_write()
  * - hw_watchpoint_control()
+ * - hw_watchpoint_write()
  * - cpu_mdscr_set()
  * - cpu_mdscr_clear()
  * - isb()
@@ -3283,9 +3351,14 @@ void ja_gdb_hw_program(jet_space_id space_id)
         {
             const hw_slot_t* slot = &hw_breakpoints[i];
             pok_bool_t on = hw_slot_enabled(slot, space_id);
+            uint64_t control;
 
-            hw_breakpoint_write(i, slot->addr,
-                on ? hw_breakpoint_control(slot) : 0U);
+            if (on) {
+                control = hw_breakpoint_control(slot);
+            } else {
+                control = 0U;
+            }
+            hw_breakpoint_write(i, slot->addr, control);
             enabled = enabled || on;
         }
 
@@ -3293,9 +3366,14 @@ void ja_gdb_hw_program(jet_space_id space_id)
         {
             const hw_slot_t* slot = &hw_watchpoints[i];
             pok_bool_t on = hw_slot_enabled(slot, space_id);
+            uint64_t control;
 
-            hw_watchpoint_write(i, slot->addr & ~(uint64_t)7U,
-                on ? hw_watchpoint_control(slot) : 0U);
+            if (on) {
+                control = hw_watchpoint_control(slot);
+            } else {
+                control = 0U;
+            }
+            hw_watchpoint_write(i, slot->addr & ~(uint64_t)7U, control);
             enabled = enabled || on;
         }
 

@@ -52,6 +52,10 @@
  * and isr.S too: the macros that they use, some shared with the C code
  * (IDT_ENTRIES, ISR_STUB_SIZE, GDT_CODE64, AP_TRAMPOLINE), are at its top,
  * and the rest is left out for assembly (__ASSEMBLER__).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the offsets and sizes of the ACPI
+ * tables that find_madt() reads (RSDP_*, RSDT_ENTRY_SIZE, XSDT_ENTRY_SIZE),
+ * PIC_PORT_MASK, PIT_MODE_MAX and PIT_MODE_ALIAS.
  */
 
 /*
@@ -291,6 +295,55 @@
  * The sizes and values of the ACPI tables the hypervisor reads.
  * @{
  */
+
+/**
+ * @macroname RSDP_REVISION
+ *
+ * @description
+ * The offset of the revision in the root system description pointer (RSDP), a
+ * byte.
+ */
+#define RSDP_REVISION       15U
+
+/**
+ * @macroname RSDP_RSDT
+ *
+ * @description
+ * The offset of the 32-bit address of the RSDT in the RSDP.
+ */
+#define RSDP_RSDT           16U
+
+/**
+ * @macroname RSDP_XSDT
+ *
+ * @description
+ * The offset of the 64-bit address of the XSDT in the RSDP.
+ */
+#define RSDP_XSDT           24U
+
+/**
+ * @macroname RSDP_REVISION_XSDT
+ *
+ * @description
+ * The first revision of the RSDP that has the address of the XSDT (ACPI 2.0).
+ */
+#define RSDP_REVISION_XSDT  2U
+
+/**
+ * @macroname RSDT_ENTRY_SIZE
+ *
+ * @description
+ * The size of an entry of the RSDT, in bytes (a 32-bit address).
+ */
+#define RSDT_ENTRY_SIZE     4U
+
+/**
+ * @macroname XSDT_ENTRY_SIZE
+ *
+ * @description
+ * The size of an entry of the XSDT, in bytes (a 64-bit address).
+ */
+#define XSDT_ENTRY_SIZE     8U
 
 /**
  * @macroname SDT_HEADER_SIZE
@@ -1003,6 +1056,15 @@ typedef struct {
 #define PIC_SLAVE           0xA0U
 
 /**
+ * @macroname PIC_PORT_MASK
+ *
+ * @description
+ * The bits of an I/O port of a PIC that are the same for all its ports: they
+ * give its first port (PIC_MASTER or PIC_SLAVE).
+ */
+#define PIC_PORT_MASK       0xF0U
+
+/**
  * @name PIT and port B
  * The I/O ports and bits of the PIT and of port B.
  * @{
@@ -1389,6 +1451,24 @@ extern volatile uint32_t hv_ap_cpu_index;
  * The count that a reload value of 0 means.
  */
 #define PIT_MAX_COUNT       0x10000U
+
+/**
+ * @macroname PIT_MODE_MAX
+ *
+ * @description
+ * The largest operating mode of a channel; the values 6 and 7 of the mode field
+ * stand for the modes 2 and 3.
+ */
+#define PIT_MODE_MAX        5U
+
+/**
+ * @macroname PIT_MODE_ALIAS
+ *
+ * @description
+ * The difference between a value of the mode field above PIT_MODE_MAX and the
+ * mode that it stands for.
+ */
+#define PIT_MODE_ALIAS      4U
 
 /**
  * @macroname READ_BACK_NO_COUNT

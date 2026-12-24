@@ -53,7 +53,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the local variable of
- * strncasecmp() is written with the keyword signed.
+ * strncasecmp() is written with the keyword signed; if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -211,8 +212,11 @@ static char to_upper(char c)
  *    3. If @p c1 is not equal to @p{c2}:
  *       @llrref{LLRQ_STRNCASECMP_STRNCASECMP_01},
  *       @llrref{LLRQ_STRNCASECMP_STRNCASECMP_02}
- *       1. Set @p result to @p -1 if @p c1 is less than @p c2, otherwise @p 1.
- *       2. Set @p done to @p true.
+ *       1. If @p c1 is less than @p c2:
+ *          1. Set @p result to @p -1.
+ *       2. Otherwise:
+ *          1. Set @p result to @p 1.
+ *       3. Set @p done to @p true.
  *    4. Otherwise, if @p c1 is equal to @p{0U}:
  *       @llrref{LLRQ_STRNCASECMP_STRNCASECMP_03}
  *       1. Set @p done to @p true.
@@ -243,7 +247,11 @@ int strncasecmp(const char *s1, const char *s2, size_t size)
         uint8_t c2 = (uint8_t) to_upper(s2[i]);
 
         if (c1 != c2) {
-            result = (c1 < c2) ? -1 : 1;
+            if (c1 < c2) {
+                result = -1;
+            } else {
+                result = 1;
+            }
             done = true;
         } else if (c1 == 0U) {
             done = true; // Both strings end here.

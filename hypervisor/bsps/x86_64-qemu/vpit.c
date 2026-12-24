@@ -57,6 +57,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; pit_command() names the largest mode and the difference
+ * of its aliases (PIT_MODE_MAX, PIT_MODE_ALIAS).
  */
 
 /**
@@ -719,13 +723,15 @@ static void start(vpit_channel_t *ch, bool gate)
  *    @llrref{LLRQ_VPIT_LOAD_01}, @llrref{LLRQ_VPIT_LOAD_02},
  *    @llrref{LLRQ_VPIT_LOAD_03}, @llrref{LLRQ_VPIT_LOAD_04},
  *    @llrref{LLRQ_VPIT_LOAD_05}, @llrref{LLRQ_VPIT_LOAD_06}
- * 2. Set @p{ch->reload} to @p{PIT_MAX_COUNT} if @p count is equal to @p{0U},
- *    otherwise @p count. @llrref{LLRQ_VPIT_LOAD_01}, @llrref{LLRQ_VPIT_LOAD_02}
- * 3. Set @p{ch->loaded} to @p true. @llrref{LLRQ_VPIT_LOAD_03}
- * 4. Call @p start() with the arguments @p ch and
+ * 2. If @p count is equal to @p{0U}: @llrref{LLRQ_VPIT_LOAD_01}
+ *    1. Set @p{ch->reload} to @p{PIT_MAX_COUNT}.
+ * 3. Otherwise: @llrref{LLRQ_VPIT_LOAD_02}
+ *    1. Set @p{ch->reload} to @p count.
+ * 4. Set @p{ch->loaded} to @p true. @llrref{LLRQ_VPIT_LOAD_03}
+ * 5. Call @p start() with the arguments @p ch and
  *    @p{(index != 2U) || pit->gate2}. @llrref{LLRQ_VPIT_LOAD_04},
  *    @llrref{LLRQ_VPIT_LOAD_05}
- * 5. If @p index is equal to @p{0U}: @llrref{LLRQ_VPIT_LOAD_06}
+ * 6. If @p index is equal to @p{0U}: @llrref{LLRQ_VPIT_LOAD_06}
  *    1. Call @p update_timer() with the argument @p ch.
  *
  * @calls
@@ -736,7 +742,11 @@ static void load(vpit_t *pit, uint32_t index, uint32_t count)
 {
     vpit_channel_t *ch = &pit->channel[index];
 
-    ch->reload = (count == 0U) ? PIT_MAX_COUNT : count;
+    if (count == 0U) {
+        ch->reload = PIT_MAX_COUNT;
+    } else {
+        ch->reload = count;
+    }
     ch->loaded = true;
     start(ch, (index != 2U) || pit->gate2);
     if (index == 0U) {
@@ -846,13 +856,15 @@ static void latch(vpit_channel_t *ch)
  *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
  * - @llrid{LLRQ_VPIT_PIT_COMMAND_04}: If the bits 7 to 6 of @p value are not
  *   @p{PIT_READ_BACK}, its bits 5 to 4 are not @p{PIT_ACCESS_LATCH} and its
- *   bits 3 to 1 are more than 5, @p pit_command() shall set @p mode of the
- *   channel whose number is in the bits 7 to 6 to the bits 3 to 1 minus 4.
+ *   bits 3 to 1 are more than @p{PIT_MODE_MAX}, @p pit_command() shall set
+ *   @p mode of the channel whose number is in the bits 7 to 6 to the bits 3 to
+ *   1 minus @p{PIT_MODE_ALIAS}.
  *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
  * - @llrid{LLRQ_VPIT_PIT_COMMAND_05}: If the bits 7 to 6 of @p value are not
  *   @p{PIT_READ_BACK}, its bits 5 to 4 are not @p{PIT_ACCESS_LATCH} and its
- *   bits 3 to 1 are 5 or less, @p pit_command() shall set @p mode of the
- *   channel whose number is in the bits 7 to 6 to the bits 3 to 1.
+ *   bits 3 to 1 are @p{PIT_MODE_MAX} or less, @p pit_command() shall set
+ *   @p mode of the channel whose number is in the bits 7 to 6 to the bits 3
+ *   to 1.
  *   @traced_from{HLRQ_VPIT_PIT_COMMAND_01}
  * - @llrid{LLRQ_VPIT_PIT_COMMAND_06}: If the bits 7 to 6 of @p value are not
  *   @p{PIT_READ_BACK} and its bits 5 to 4 are not @p{PIT_ACCESS_LATCH},
@@ -893,17 +905,19 @@ static void latch(vpit_channel_t *ch)
  *    1. Set @p ch to the address of @p{pit->channel[index]}.
  *    2. Set @p mode to @p{(uint8_t) (((uint32_t) value >> 1) & 7U)}.
  *       @llrref{LLRQ_VPIT_PIT_COMMAND_04}, @llrref{LLRQ_VPIT_PIT_COMMAND_05}
- *    3. Set @p{ch->mode} to @p{(uint8_t) (mode - 4U)} if @p mode is greater
- *       than @p{5U}, otherwise @p mode. @llrref{LLRQ_VPIT_PIT_COMMAND_04},
- *       @llrref{LLRQ_VPIT_PIT_COMMAND_05}
- *    4. Set @p{ch->access} to @p{(uint8_t) access}.
+ *    3. If @p mode is greater than @p{PIT_MODE_MAX}:
+ *       @llrref{LLRQ_VPIT_PIT_COMMAND_04}
+ *       1. Set @p{ch->mode} to @p{(uint8_t) (mode - PIT_MODE_ALIAS)}.
+ *    4. Otherwise: @llrref{LLRQ_VPIT_PIT_COMMAND_05}
+ *       1. Set @p{ch->mode} to @p mode.
+ *    5. Set @p{ch->access} to @p{(uint8_t) access}.
  *       @llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    5. Set @p{ch->write_msb} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    6. Set @p{ch->read_msb} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    7. Set @p{ch->latched} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    8. Set @p{ch->loaded} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    9. Set @p{ch->counting} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
- *    10. If @p index is equal to @p{0U}: @llrref{LLRQ_VPIT_PIT_COMMAND_07}
+ *    6. Set @p{ch->write_msb} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    7. Set @p{ch->read_msb} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    8. Set @p{ch->latched} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    9. Set @p{ch->loaded} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    10. Set @p{ch->counting} to @p false. @llrref{LLRQ_VPIT_PIT_COMMAND_06}
+ *    11. If @p index is equal to @p{0U}: @llrref{LLRQ_VPIT_PIT_COMMAND_07}
  *        1. Call @p update_timer() with the argument @p ch.
  *
  * @calls
@@ -932,7 +946,11 @@ static void pit_command(vpit_t *pit, uint8_t value)
         uint8_t mode = (uint8_t) (((uint32_t) value >> 1) & 7U);
 
         // Modes 6 and 7 are modes 2 and 3.
-        ch->mode = (mode > 5U) ? (uint8_t) (mode - 4U) : mode;
+        if (mode > PIT_MODE_MAX) {
+            ch->mode = (uint8_t) (mode - PIT_MODE_ALIAS);
+        } else {
+            ch->mode = mode;
+        }
         ch->access = (uint8_t) access;
         ch->write_msb = false;
         ch->read_msb = false;
@@ -1094,25 +1112,27 @@ static void write_count(vpit_t *pit, uint32_t index, uint8_t value)
  *   @traced_from{HLRQ_VPIT_READ_COUNT_01}
  *
  * @design
- * 1. Set @p count to @p{ch->latch} if @p{ch->latched} is true, otherwise
- *    @p{current_count(ch)}. @llrref{LLRQ_VPIT_READ_COUNT_01},
- *    @llrref{LLRQ_VPIT_READ_COUNT_02}
- * 2. If @p{ch->access} is equal to @p{PIT_ACCESS_LSB}:
+ * 1. If @p{ch->latched} is true: @llrref{LLRQ_VPIT_READ_COUNT_01}
+ *    1. Set @p count to @p{ch->latch}.
+ * 2. Otherwise: @llrref{LLRQ_VPIT_READ_COUNT_02}
+ *    1. Call @p current_count() with the argument @p ch, and store the result
+ *       in @p count.
+ * 3. If @p{ch->access} is equal to @p{PIT_ACCESS_LSB}:
  *    @llrref{LLRQ_VPIT_READ_COUNT_03}
  *    1. Set @p value to @p{(uint8_t) count}.
  *    2. Set @p{ch->latched} to @p false.
- * 3. Otherwise, if @p{ch->access} is equal to @p{PIT_ACCESS_MSB}:
+ * 4. Otherwise, if @p{ch->access} is equal to @p{PIT_ACCESS_MSB}:
  *    @llrref{LLRQ_VPIT_READ_COUNT_04}
  *    1. Set @p value to @p{(uint8_t) (count >> 8)}.
  *    2. Set @p{ch->latched} to @p false.
- * 4. Otherwise, if @p{ch->read_msb} is false: @llrref{LLRQ_VPIT_READ_COUNT_05}
+ * 5. Otherwise, if @p{ch->read_msb} is false: @llrref{LLRQ_VPIT_READ_COUNT_05}
  *    1. Set @p value to @p{(uint8_t) count}.
  *    2. Set @p{ch->read_msb} to @p true.
- * 5. Otherwise: @llrref{LLRQ_VPIT_READ_COUNT_06}
+ * 6. Otherwise: @llrref{LLRQ_VPIT_READ_COUNT_06}
  *    1. Set @p value to @p{(uint8_t) (count >> 8)}.
  *    2. Set @p{ch->read_msb} to @p false.
  *    3. Set @p{ch->latched} to @p false.
- * 6. Return @p value. @llrref{LLRQ_VPIT_READ_COUNT_03},
+ * 7. Return @p value. @llrref{LLRQ_VPIT_READ_COUNT_03},
  *    @llrref{LLRQ_VPIT_READ_COUNT_04}, @llrref{LLRQ_VPIT_READ_COUNT_05},
  *    @llrref{LLRQ_VPIT_READ_COUNT_06}
  *
@@ -1121,8 +1141,14 @@ static void write_count(vpit_t *pit, uint32_t index, uint8_t value)
  */
 static uint8_t read_count(vpit_channel_t *ch)
 {
-    uint16_t count = ch->latched ? ch->latch : current_count(ch);
+    uint16_t count;
     uint8_t value;
+
+    if (ch->latched) {
+        count = ch->latch;
+    } else {
+        count = current_count(ch);
+    }
 
     if (ch->access == PIT_ACCESS_LSB) {
         value = (uint8_t) count;

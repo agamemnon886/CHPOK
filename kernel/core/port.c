@@ -71,7 +71,7 @@
  * were POK_ERRNO_MODE).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -261,9 +261,11 @@ static pok_port_queuing_t* find_port_queuing(const char* JET_KUSER k_name)
  * 3. Set @p port_queuing to the address of @p{part->ports_queuing[id]}.
  *    @llrref{LLRQ_PORT_GET_PORT_QUEUING_02},
  *    @llrref{LLRQ_PORT_GET_PORT_QUEUING_03}
- * 4. Return @p port_queuing if @p{port_queuing->is_created} is true, otherwise
- *    @p NULL. @llrref{LLRQ_PORT_GET_PORT_QUEUING_02},
- *    @llrref{LLRQ_PORT_GET_PORT_QUEUING_03}
+ * 4. If @p{port_queuing->is_created} is true:
+ *    @llrref{LLRQ_PORT_GET_PORT_QUEUING_02}
+ *    1. Return @p port_queuing.
+ * 5. Otherwise: @llrref{LLRQ_PORT_GET_PORT_QUEUING_03}
+ *    1. Return @p NULL.
  *
  * @calls
  * None.
@@ -281,7 +283,11 @@ static pok_port_queuing_t* get_port_queuing(pok_port_id_t id)
 
     port_queuing = &part->ports_queuing[id];
 
-    return port_queuing->is_created ? port_queuing : NULL;
+    if (port_queuing->is_created) {
+        return port_queuing;
+    } else {
+        return NULL;
+    }
 }
 
 
@@ -356,10 +362,11 @@ static pok_port_queuing_t* get_port_queuing(pok_port_id_t id)
  * 4. Call @p pok_channel_queuing_r_consume_message() with the arguments
  *    @p{port->channel} and the address of @p message_discarded.
  *    @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_01}
- * 5. Set @p{t->wait_result} to @p{EOVERFLOW} if @p message_discarded is
- *    true, otherwise @p{EOK}.
- *    @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_02},
- *    @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_03}
+ * 5. If @p message_discarded is true:
+ *    @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_02}
+ *    1. Set @p{t->wait_result} to @p{EOVERFLOW}.
+ * 6. Otherwise: @llrref{LLRQ_PORT_PORT_QUEUING_RECEIVE_03}
+ *    1. Set @p{t->wait_result} to @p{EOK}.
  *
  * @calls
  * - pok_channel_queuing_r_get_message()
@@ -380,7 +387,11 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t)
     pok_bool_t message_discarded;
     pok_channel_queuing_r_consume_message(port->channel, &message_discarded);
 
-    t->wait_result = message_discarded ? EOVERFLOW : EOK;
+    if (message_discarded) {
+        t->wait_result = EOVERFLOW;
+    } else {
+        t->wait_result = EOK;
+    }
 }
 
 /**
@@ -994,7 +1005,7 @@ int32_t pok_port_queuing_create_packed(
  *   @p pok_port_queuing_receive() shall store 0 at @p len and return
  *   @p{ETIMEDOUT}.
  *   @traced_from{SRQ_JET_IPC_021}
- *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
+ *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_12}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09}: If @p id is a created
  *   queuing source port of the current partition and the partition may write
  *   @p data and @p len and read @p timeout, @p pok_port_queuing_receive() shall
@@ -1076,14 +1087,17 @@ int32_t pok_port_queuing_create_packed(
  *   thread to the kernel address of @p data and call @p port_queuing_receive()
  *   with the port and the thread.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_01}
- * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}: After the wait or the
- *   receive, @p pok_port_queuing_receive() shall store at @p len @p wait_len of
- *   the thread if its @p wait_result is @p{EOK} or
- *   @p{EOVERFLOW}, and 0 if it is another value, and return
- *   @p wait_result.
+ * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}: If @p wait_result of the
+ *   thread is @p{EOK} or @p{EOVERFLOW} after the wait or the receive,
+ *   @p pok_port_queuing_receive() shall store at @p len @p wait_len of the
+ *   thread, and return @p wait_result.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06,
- *     HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07,
- *     HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}
+ *     HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07}
+ * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_12}: If @p wait_result of the
+ *   thread is neither @p{EOK} nor @p{EOVERFLOW} after the wait or the receive,
+ *   @p pok_port_queuing_receive() shall store at @p len 0, and return
+ *   @p wait_result.
+ *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}
  *
  * @design
  * 1. Call @p get_port_queuing() with the argument @p id, and store the result
@@ -1117,7 +1131,8 @@ int32_t pok_port_queuing_create_packed(
  * 12. Set @p t to @p{current_thread}.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_10},
- *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_12}
  * 13. If @p kernel_timeout is equal to @p 0:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07}
  *     1. Set @p ret to @p{ENOMSG}.
@@ -1152,19 +1167,23 @@ int32_t pok_port_queuing_create_packed(
  *     @p t. @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_10}
  * 19. Label @p{out}: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_09},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_10},
- *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_12}
  * 20. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06}
- * 21. Set @p{*k_len} to @p{t->wait_len} if (@p{t->wait_result} is equal to
- *     @p{EOK} or @p{t->wait_result} is equal to
- *     @p{EOVERFLOW}), otherwise @p{0U}.
- *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
- * 22. Return @p{t->wait_result}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
- * 23. Label @p{err}: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
+ * 21. If @p{t->wait_result} is equal to @p{EOK} or @p{t->wait_result} is equal
+ *     to @p{EOVERFLOW}: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11}
+ *     1. Set @p{*k_len} to @p{t->wait_len}.
+ * 22. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_12}
+ *     1. Set @p{*k_len} to @p{0U}.
+ * 23. Return @p{t->wait_result}.
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_12}
+ * 24. Label @p{err}: @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}
- * 24. Call @p pok_preemption_local_enable().
+ * 25. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_06}
- * 25. Return @p ret. @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
+ * 26. Return @p ret. @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_07},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_RECEIVE_08}
  *
  * @calls
@@ -1273,10 +1292,12 @@ int32_t pok_port_queuing_receive(
 out:
     pok_preemption_local_enable(); // Possible wait here
 
-    *k_len = ((t->wait_result == EOK)
-              || (t->wait_result == EOVERFLOW)) ?
-        t->wait_len : // Success.
-        0U; // Fail
+    if ((t->wait_result == EOK) || (t->wait_result == EOVERFLOW)) {
+        *k_len = t->wait_len;
+    } else {
+        // No message was received.
+        *k_len = 0U;
+    }
 
     return t->wait_result;
 
@@ -2201,9 +2222,11 @@ static pok_port_sampling_t* find_port_sampling(const char* JET_KUSER k_name)
  *    @p{current_partition_arinc->ports_sampling[id]}.
  *    @llrref{LLRQ_PORT_GET_PORT_SAMPLING_02},
  *    @llrref{LLRQ_PORT_GET_PORT_SAMPLING_03}
- * 3. Return @p port_sampling if @p{port_sampling->is_created} is true,
- *    otherwise @p NULL. @llrref{LLRQ_PORT_GET_PORT_SAMPLING_02},
- *    @llrref{LLRQ_PORT_GET_PORT_SAMPLING_03}
+ * 3. If @p{port_sampling->is_created} is true:
+ *    @llrref{LLRQ_PORT_GET_PORT_SAMPLING_02}
+ *    1. Return @p port_sampling.
+ * 4. Otherwise: @llrref{LLRQ_PORT_GET_PORT_SAMPLING_03}
+ *    1. Return @p NULL.
  *
  * @calls
  * None.
@@ -2219,7 +2242,11 @@ static pok_port_sampling_t* get_port_sampling(pok_port_id_t id)
 
     port_sampling = &current_partition_arinc->ports_sampling[id];
 
-    return port_sampling->is_created ? port_sampling : NULL;
+    if (port_sampling->is_created) {
+        return port_sampling;
+    } else {
+        return NULL;
+    }
 }
 
 /**
@@ -2871,10 +2898,13 @@ int32_t pok_port_sampling_write(
  *        @p message_size.
  *     2. Set @p{*k_len} to @p{(pok_port_size_t)message_size}.
  *     3. Set @p current_time to @p jet_system_time().
- *     4. Set @p{port_sampling->last_message_validity} to @p{TRUE} if
- *        @p{(current_time - ts)} is less than or equal to
- *        @p{port_sampling->refresh_period}, otherwise @p{FALSE}.
- *     5. Set @p ret to @p{EOK}.
+ *     4. If @p{(current_time - ts)} is less than or equal to
+ *        @p{port_sampling->refresh_period}:
+ *        @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_07}
+ *        1. Set @p{port_sampling->last_message_validity} to @p{TRUE}.
+ *     5. Otherwise: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_08}
+ *        1. Set @p{port_sampling->last_message_validity} to @p{FALSE}.
+ *     6. Set @p ret to @p{EOK}.
  * 13. Otherwise: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_READ_09}
  *     1. Set @p{*k_len} to @p 0.
  *     2. Set @p{port_sampling->last_message_validity} to @p{FALSE}.
@@ -2949,9 +2979,11 @@ int32_t pok_port_sampling_read(
          * computing ts + refresh_period, which overflows for large
          * periods. ts is never later than current_time.
          */
-        port_sampling->last_message_validity =
-            ((current_time - ts) <= port_sampling->refresh_period)
-            ? TRUE : FALSE;
+        if ((current_time - ts) <= port_sampling->refresh_period) {
+            port_sampling->last_message_validity = TRUE;
+        } else {
+            port_sampling->last_message_validity = FALSE;
+        }
         ret = EOK;
     }
     else
@@ -3304,14 +3336,14 @@ int32_t pok_port_sampling_status (
  *    1. Return @p{ENOTSUP}.
  * 4. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_03}
- * 5. Set @p ret to @p{EOK} if
- *    @p{pok_channel_sampling_r_check_new_message(port_sampling->channel)} is
- *    true, otherwise @p{ENOMSG}.
- *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_04},
- *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_05}
- * 6. Call @p pok_preemption_local_enable().
+ * 5. If @p{pok_channel_sampling_r_check_new_message(port_sampling->channel)} is
+ *    true: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_04}
+ *    1. Set @p ret to @p{EOK}.
+ * 6. Otherwise: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_05}
+ *    1. Set @p ret to @p{ENOMSG}.
+ * 7. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_03}
- * 7. Return @p ret. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_04},
+ * 8. Return @p ret. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_04},
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CHECK_05}
  *
  * @calls
@@ -3338,9 +3370,11 @@ int32_t pok_port_sampling_check(pok_port_id_t id)
 
 
     pok_preemption_local_disable();
-    ret = pok_channel_sampling_r_check_new_message(port_sampling->channel)
-        ? EOK
-        : ENOMSG;
+    if (pok_channel_sampling_r_check_new_message(port_sampling->channel)) {
+        ret = EOK;
+    } else {
+        ret = ENOMSG;
+    }
     pok_preemption_local_enable();
 
     return ret;

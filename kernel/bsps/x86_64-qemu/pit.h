@@ -37,6 +37,8 @@
  * real-time clock (the start of the Epoch as the default calendar time, the
  * numbers of tries, the places of the registers read, the centuries); it
  * includes <dev/mc146818.h>.
+ * Modified by Kirill Brazhnikov, 2026-12-24: the months of days_from_civil()
+ * (RTC_FEBRUARY, RTC_MARCH, RTC_MONTHS_PER_YEAR).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -213,6 +215,40 @@ void pok_x86_qemu_timer_init (void);
  * @p{RTC_MIN_CENTURY} to @p{RTC_MAX_CENTURY}.
  */
 #define RTC_DEFAULT_CENTURY 20U
+
+/**
+ * @name Months
+ * The months that the conversion of a date to a number of days uses; 1 is
+ * January.
+ * @{
+ */
+
+/**
+ * @macroname RTC_FEBRUARY
+ *
+ * @description
+ * February, the last month of a year that is counted from March.
+ */
+#define RTC_FEBRUARY 2U
+
+/**
+ * @macroname RTC_MARCH
+ *
+ * @description
+ * March, the first month of a year that is counted from March, so that the
+ * leap day is its last day.
+ */
+#define RTC_MARCH 3U
+
+/**
+ * @macroname RTC_MONTHS_PER_YEAR
+ *
+ * @description
+ * The number of months of a year.
+ */
+#define RTC_MONTHS_PER_YEAR 12U
+
+/** @} */
 
 #endif /* !__POK_X86_PIT_H_ */
 

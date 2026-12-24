@@ -79,7 +79,7 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -1069,11 +1069,13 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  * 15. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
  *     1. Set @p{part->kshd->current_thread_id} to
  *        @p{new_thread - part->threads}.
- * 16. Set @p old_sp to the address of @p{old_thread->sp} if @p old_thread is
- *     not NULL, otherwise the address of @p{part->idle_sp}.
- *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ * 16. If @p old_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * 17. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
+ *     1. Set @p old_sp to the address of @p{old_thread->sp}.
+ * 17. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ *     1. Set @p old_sp to the address of @p{part->idle_sp}.
+ * 18. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_23}
  *     1. Set @p new_sp to @p{new_thread->sp}.
  *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22}
@@ -1081,7 +1083,7 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *           @p{new_thread->initial_sp} and the address of
  *           @p{thread_start_func}, and store the result in @p new_sp.
  *        2. Set @p{new_thread->sp} to @p new_sp.
- * 18. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
+ * 19. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_25}
  *     1. Set @p new_sp to @p{part->idle_sp}.
  *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24}
@@ -1089,21 +1091,21 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *           @p{part->base_part.initial_sp} and the address of
  *           @p{do_nothing_func}, and store the result in @p new_sp.
  *        2. Set @p{part->idle_sp} to @p new_sp.
- * 19. If the value at @p old_sp is NULL:
+ * 20. If the value at @p old_sp is NULL:
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Set @p old_sp to @p NULL. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * 20. If @p old_thread is not NULL and @p{part->base_part.entry_sp_user} is not
+ * 21. If @p old_thread is not NULL and @p{part->base_part.entry_sp_user} is not
  *     NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26}
  *     1. Set @p{old_thread->entry_sp_user} to
  *        @p{part->base_part.entry_sp_user}.
  *     2. Set @p{part->base_part.entry_sp_user} to @p NULL.
- * 21. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
+ * 22. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
  *     1. Set @p{part->base_part.fp_store_current} to @p{new_thread->fp_store}.
- * 22. If @p old_sp is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
+ * 23. If @p old_sp is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
  *     1. Call @p ja_context_switch() with the arguments @p old_sp and
  *        @p new_sp.
- * 23. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ * 24. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Call @p ja_context_jump() with the argument @p new_sp.
  *
  * @calls
@@ -1272,9 +1274,14 @@ static void sched_arinc(void)
         part->kshd->current_thread_id = new_thread - part->threads;
     }
 
-    jet_context_t** old_sp = (old_thread != NULL) ? &old_thread->sp
-        : &part->idle_sp;
+    jet_context_t** old_sp;
     jet_context_t* new_sp;
+
+    if(old_thread != NULL) {
+        old_sp = &old_thread->sp;
+    } else {
+        old_sp = &part->idle_sp;
+    }
 
     if(new_thread != NULL)
     {

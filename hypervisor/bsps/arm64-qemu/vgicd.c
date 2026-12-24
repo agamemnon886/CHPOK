@@ -59,6 +59,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; vgicd_access() names the size and the bytes of a
+ * register (GICD_WORD_SIZE, GICD_BYTE_MASK).
  */
 
 /**
@@ -363,7 +367,7 @@ static uint32_t priority_word(const hv_vgicd_t *gicd, uint32_t first)
  *     LLRQ_VGICD_READ_WORD_03, LLRQ_VGICD_READ_WORD_04,
  *     LLRQ_VGICD_READ_WORD_05, LLRQ_VGICD_READ_WORD_06,
  *     LLRQ_VGICD_READ_WORD_07, LLRQ_VGICD_READ_WORD_08,
- *     LLRQ_VGICD_READ_WORD_10}
+ *     LLRQ_VGICD_READ_WORD_10, LLRQ_VGICD_READ_WORD_12}
  * - @hlrid{HLRQ_VGICD_READ_WORD_02}: If @p offset is a register of the emulated
  *   distributor that reads as zero (the groups, the pending and active bits,
  *   the pending software interrupts), @p read_word() shall store 0 at @p value
@@ -377,9 +381,9 @@ static uint32_t priority_word(const hv_vgicd_t *gicd, uint32_t first)
  *   @traces_to{LLRQ_VGICD_READ_WORD_09, LLRQ_VGICD_READ_WORD_11}
  *
  * @llr
- * - @llrid{LLRQ_VGICD_READ_WORD_01}: If @p offset is @p{GICD_CTLR},
- *   @p read_word() shall store 1 at @p value if @p enabled of the distributor
- *   is true, and 0 if it is false.
+ * - @llrid{LLRQ_VGICD_READ_WORD_01}: If @p offset is @p{GICD_CTLR} and
+ *   @p enabled of the distributor is true, @p read_word() shall store
+ *   @p{GICD_CTLR_ENABLE} at @p value.
  *   @traced_from{HLRQ_VGICD_READ_WORD_01}
  * - @llrid{LLRQ_VGICD_READ_WORD_02}: If @p offset is @p{GICD_TYPER},
  *   @p read_word() shall store 0 at @p value.
@@ -433,12 +437,19 @@ static uint32_t priority_word(const hv_vgicd_t *gicd, uint32_t first)
  *   @p{GICD_SGI_PEND_END} and from @p{GICD_ID_FIRST} to below @p{GICD_ID_END},
  *   @p read_word() shall return false.
  *   @traced_from{HLRQ_VGICD_READ_WORD_03}
+ * - @llrid{LLRQ_VGICD_READ_WORD_12}: If @p offset is @p{GICD_CTLR} and
+ *   @p enabled of the distributor is false, @p read_word() shall store 0 at
+ *   @p value.
+ *   @traced_from{HLRQ_VGICD_READ_WORD_01}
  *
  * @design
  * 1. Set @p known to @p true. @llrref{LLRQ_VGICD_READ_WORD_10}
- * 2. If @p offset is equal to @p{GICD_CTLR}: @llrref{LLRQ_VGICD_READ_WORD_01}
- *    1. Set @p{*value} to @p{1U} if @p{gicd->enabled} is true, otherwise
- *       @p{0U}.
+ * 2. If @p offset is equal to @p{GICD_CTLR}: @llrref{LLRQ_VGICD_READ_WORD_01},
+ *    @llrref{LLRQ_VGICD_READ_WORD_12}
+ *    1. If @p{gicd->enabled} is true: @llrref{LLRQ_VGICD_READ_WORD_01}
+ *       1. Set @p{*value} to @p{GICD_CTLR_ENABLE}.
+ *    2. Otherwise: @llrref{LLRQ_VGICD_READ_WORD_12}
+ *       1. Set @p{*value} to @p{0U}.
  * 3. Otherwise, if @p offset is equal to @p{GICD_TYPER}:
  *    @llrref{LLRQ_VGICD_READ_WORD_02}
  *    1. Set @p{*value} to @p{0U}.
@@ -484,7 +495,11 @@ static bool read_word(const hv_vgicd_t *gicd, uint32_t offset,
     bool known = true;
 
     if (offset == GICD_CTLR) {
-        *value = gicd->enabled ? 1U : 0U;
+        if (gicd->enabled) {
+            *value = GICD_CTLR_ENABLE;
+        } else {
+            *value = 0U;
+        }
     } else if (offset == GICD_TYPER) {
         *value = 0U;
     } else if (offset == GICD_IIDR) {
@@ -723,19 +738,19 @@ static bool write_word(hv_vgicd_t *gicd, uint32_t offset, uint32_t value)
  *     LLRQ_VGICD_VGICD_ACCESS_05}
  *
  * @llr
- * - @llrid{LLRQ_VGICD_VGICD_ACCESS_01}: If @p size is 4 and @p offset is not a
- *   multiple of 4, or @p size is 1 and @p offset with its low 2 bits cleared is
- *   in none of the ranges from @p{GICD_IPRIORITYR0} to below
- *   @p{GICD_IPRIORITYR_END} (@p in()), from @p{GICD_ITARGETSR0} to below
+ * - @llrid{LLRQ_VGICD_VGICD_ACCESS_01}: If @p size is @p{GICD_WORD_SIZE} and
+ *   @p offset is not a multiple of 4, or @p size is 1 and @p offset with its
+ *   low 2 bits cleared is in none of the ranges from @p{GICD_IPRIORITYR0} to
+ *   below @p{GICD_IPRIORITYR_END} (@p in()), from @p{GICD_ITARGETSR0} to below
  *   @p{GICD_ITARGETSR_END} and from @p{GICD_SGI_PEND_FIRST} to below
- *   @p{GICD_SGI_PEND_END}, or @p size is neither 4 nor 1, @p vgicd_access()
- *   shall store 0 at @p value and return false, without calling @p read_word(),
- *   @p write_word() or @p gic_update().
+ *   @p{GICD_SGI_PEND_END}, or @p size is neither @p{GICD_WORD_SIZE} nor 1,
+ *   @p vgicd_access() shall store 0 at @p value and return false, without
+ *   calling @p read_word(), @p write_word() or @p gic_update().
  *   @traced_from{HLRQ_VGICD_VGICD_ACCESS_03}
- * - @llrid{LLRQ_VGICD_VGICD_ACCESS_02}: If @p size is 4, @p offset is a
- *   multiple of 4 and @p write is false, @p vgicd_access() shall store at
- *   @p value the word that @p read_word() gives for the distributor of the VM
- *   and @p offset, and return the result of @p read_word().
+ * - @llrid{LLRQ_VGICD_VGICD_ACCESS_02}: If @p size is @p{GICD_WORD_SIZE},
+ *   @p offset is a multiple of 4 and @p write is false, @p vgicd_access() shall
+ *   store at @p value the word that @p read_word() gives for the distributor of
+ *   the VM and @p offset, and return the result of @p read_word().
  *   @traced_from{HLRQ_VGICD_VGICD_ACCESS_01, HLRQ_VGICD_VGICD_ACCESS_02,
  *     HLRQ_VGICD_VGICD_ACCESS_03}
  * - @llrid{LLRQ_VGICD_VGICD_ACCESS_03}: If @p size is 1, @p offset with its low
@@ -748,10 +763,10 @@ static bool write_word(hv_vgicd_t *gicd, uint32_t offset, uint32_t value)
  *   and return the result of @p read_word().
  *   @traced_from{HLRQ_VGICD_VGICD_ACCESS_01, HLRQ_VGICD_VGICD_ACCESS_02,
  *     HLRQ_VGICD_VGICD_ACCESS_03}
- * - @llrid{LLRQ_VGICD_VGICD_ACCESS_04}: If @p size is 4, @p offset is a
- *   multiple of 4 and @p write is true, @p vgicd_access() shall call
- *   @p write_word() once with the distributor of the VM, @p offset and the low
- *   32 bits of the value at @p value, and return its result.
+ * - @llrid{LLRQ_VGICD_VGICD_ACCESS_04}: If @p size is @p{GICD_WORD_SIZE},
+ *   @p offset is a multiple of 4 and @p write is true, @p vgicd_access() shall
+ *   call @p write_word() once with the distributor of the VM, @p offset and the
+ *   low 32 bits of the value at @p value, and return its result.
  *   @traced_from{HLRQ_VGICD_VGICD_ACCESS_01, HLRQ_VGICD_VGICD_ACCESS_02,
  *     HLRQ_VGICD_VGICD_ACCESS_03}
  * - @llrid{LLRQ_VGICD_VGICD_ACCESS_05}: If @p size is 1, @p offset with its low
@@ -766,9 +781,9 @@ static bool write_word(hv_vgicd_t *gicd, uint32_t offset, uint32_t value)
  *   @traced_from{HLRQ_VGICD_VGICD_ACCESS_01, HLRQ_VGICD_VGICD_ACCESS_02,
  *     HLRQ_VGICD_VGICD_ACCESS_03}
  * - @llrid{LLRQ_VGICD_VGICD_ACCESS_06}: If and only if @p write is true, and
- *   @p size is 4 and @p offset is a multiple of 4, or @p size is 1 and
- *   @p offset with its low 2 bits cleared is from @p{GICD_IPRIORITYR0} to below
- *   @p{GICD_IPRIORITYR_END}, from @p{GICD_ITARGETSR0} to below
+ *   @p size is @p{GICD_WORD_SIZE} and @p offset is a multiple of 4, or @p size
+ *   is 1 and @p offset with its low 2 bits cleared is from @p{GICD_IPRIORITYR0}
+ *   to below @p{GICD_IPRIORITYR_END}, from @p{GICD_ITARGETSR0} to below
  *   @p{GICD_ITARGETSR_END} or from @p{GICD_SGI_PEND_FIRST} to below
  *   @p{GICD_SGI_PEND_END}, @p vgicd_access() shall call @p gic_update() once
  *   with @p vm, after @p write_word().
@@ -793,8 +808,8 @@ static bool write_word(hv_vgicd_t *gicd, uint32_t offset, uint32_t value)
  *    in(word_offset,} @p{GICD_SGI_PEND_FIRST, GICD_SGI_PEND_END)}.
  *    @llrref{LLRQ_VGICD_VGICD_ACCESS_01}, @llrref{LLRQ_VGICD_VGICD_ACCESS_03},
  *    @llrref{LLRQ_VGICD_VGICD_ACCESS_05}, @llrref{LLRQ_VGICD_VGICD_ACCESS_06}
- * 6. If not ((@p size is equal to @p{4U} and @p shift is equal to @p{0U})) and
- *    not ((@p size is equal to @p{1U} and @p bytes is true)):
+ * 6. If not ((@p size is equal to @p{GICD_WORD_SIZE} and @p shift is equal to
+ *    @p{0U})) and not ((@p size is equal to @p{1U} and @p bytes is true)):
  *    @llrref{LLRQ_VGICD_VGICD_ACCESS_01}
  *    1. Set @p{*value} to @p{0U}.
  *    2. Return @p false.
@@ -804,15 +819,18 @@ static bool write_word(hv_vgicd_t *gicd, uint32_t offset, uint32_t value)
  *    @llrref{LLRQ_VGICD_VGICD_ACCESS_04}, @llrref{LLRQ_VGICD_VGICD_ACCESS_05}
  * 8. If @p write is false: @llrref{LLRQ_VGICD_VGICD_ACCESS_02},
  *    @llrref{LLRQ_VGICD_VGICD_ACCESS_03}
- *    1. Set @p read to @p word if @p size is equal to @p{4U}, otherwise
- *       @p{((word >> shift) & 0xFFU)}.
- *    2. Set @p{*value} to @p read.
- * 9. Otherwise, if @p size is equal to @p{4U}:
+ *    1. If @p size is equal to @p{GICD_WORD_SIZE}:
+ *       @llrref{LLRQ_VGICD_VGICD_ACCESS_02}
+ *       1. Set @p read to @p word.
+ *    2. Otherwise: @llrref{LLRQ_VGICD_VGICD_ACCESS_03}
+ *       1. Set @p read to @p{(word >> shift) & GICD_BYTE_MASK}.
+ *    3. Set @p{*value} to @p read.
+ * 9. Otherwise, if @p size is equal to @p{GICD_WORD_SIZE}:
  *    @llrref{LLRQ_VGICD_VGICD_ACCESS_04}
  *    1. Call @p write_word() with the arguments @p gicd, @p word_offset and
  *       @p{(uint32_t) *value}, and store the result in @p known.
  * 10. Otherwise: @llrref{LLRQ_VGICD_VGICD_ACCESS_05}
- *     1. Set @p mask to @p{0xFFU << shift}.
+ *     1. Set @p mask to @p{GICD_BYTE_MASK << shift}.
  *     2. Set @p word to
  *        @p{(word & ~mask) | (((uint32_t) *value << shift) & mask)}.
  *     3. Call @p write_word() with the arguments @p gicd, @p word_offset and
@@ -841,20 +859,26 @@ bool vgicd_access(hv_vm_t *vm, uint32_t offset, uint32_t size, bool write,
                  || in(word_offset, GICD_SGI_PEND_FIRST, GICD_SGI_PEND_END);
     bool known;
 
-    if (!((size == 4U) && (shift == 0U)) && !((size == 1U) && bytes)) {
+    if (!((size == GICD_WORD_SIZE) && (shift == 0U))
+        && !((size == 1U) && bytes)) {
         *value = 0U;
         return false;
     }
     known = read_word(gicd, word_offset, &word);
     if (!write) {
-        uint32_t read = (size == 4U) ? word : ((word >> shift) & 0xFFU);
+        uint32_t read;
 
+        if (size == GICD_WORD_SIZE) {
+            read = word;
+        } else {
+            read = (word >> shift) & GICD_BYTE_MASK;
+        }
         *value = read;
-    } else if (size == 4U) {
+    } else if (size == GICD_WORD_SIZE) {
         known = write_word(gicd, word_offset, (uint32_t) *value);
     } else {
         // A byte: the other bytes of the word are written as they are.
-        uint32_t mask = 0xFFU << shift;
+        uint32_t mask = GICD_BYTE_MASK << shift;
 
         word = (word & ~mask) | (((uint32_t) *value << shift) & mask);
         known = write_word(gicd, word_offset, word);

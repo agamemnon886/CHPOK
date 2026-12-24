@@ -69,6 +69,9 @@
  * hw_slot_is(), hw_stop_reason(), pok_trap_addr() and trap_space(), the
  * same on arm64, are moved to kernel/csps/common/gdb.c (declared in
  * kernel/include/gdb.h).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -817,14 +820,18 @@ static void frame_register_set(interrupt_frame* frame, uint32_t regno,
  *    1. Set @p tag to @p{FP_TAG_SPECIAL}.
  * 7. Otherwise, if @p exponent is equal to @p{0U}: @llrref{LLRQ_GDB_FP_TAG_02},
  *    @llrref{LLRQ_GDB_FP_TAG_03}
- *    1. Set @p tag to @p{FP_TAG_ZERO} if (@p fraction_zero is true and
- *       @p integer is false), otherwise @p{FP_TAG_SPECIAL}.
- * 8. Otherwise: @llrref{LLRQ_GDB_FP_TAG_04}, @llrref{LLRQ_GDB_FP_TAG_05}
- *    1. Set @p tag to @p{FP_TAG_VALID} if @p integer is true, otherwise
- *       @p{FP_TAG_SPECIAL}.
- * 9. Return @p tag. @llrref{LLRQ_GDB_FP_TAG_01}, @llrref{LLRQ_GDB_FP_TAG_02},
- *    @llrref{LLRQ_GDB_FP_TAG_03}, @llrref{LLRQ_GDB_FP_TAG_04},
- *    @llrref{LLRQ_GDB_FP_TAG_05}
+ *    1. If @p fraction_zero is true and @p integer is false:
+ *       @llrref{LLRQ_GDB_FP_TAG_02}
+ *       1. Set @p tag to @p{FP_TAG_ZERO}.
+ *    2. Otherwise: @llrref{LLRQ_GDB_FP_TAG_03}
+ *       1. Set @p tag to @p{FP_TAG_SPECIAL}.
+ * 8. Otherwise, if @p integer is true: @llrref{LLRQ_GDB_FP_TAG_04}
+ *    1. Set @p tag to @p{FP_TAG_VALID}.
+ * 9. Otherwise: @llrref{LLRQ_GDB_FP_TAG_05}
+ *    1. Set @p tag to @p{FP_TAG_SPECIAL}.
+ * 10. Return @p tag. @llrref{LLRQ_GDB_FP_TAG_01}, @llrref{LLRQ_GDB_FP_TAG_02},
+ *     @llrref{LLRQ_GDB_FP_TAG_03}, @llrref{LLRQ_GDB_FP_TAG_04},
+ *     @llrref{LLRQ_GDB_FP_TAG_05}
  *
  * @calls
  * None.
@@ -848,9 +855,15 @@ static uint32_t fp_tag(const uint8_t* fx, uint32_t st)
     if (exponent == 0x7FFFU) {
         tag = FP_TAG_SPECIAL;
     } else if (exponent == 0U) {
-        tag = (fraction_zero && !integer) ? FP_TAG_ZERO : FP_TAG_SPECIAL;
+        if (fraction_zero && !integer) {
+            tag = FP_TAG_ZERO;
+        } else {
+            tag = FP_TAG_SPECIAL;
+        }
+    } else if (integer) {
+        tag = FP_TAG_VALID;
     } else {
-        tag = integer ? FP_TAG_VALID : FP_TAG_SPECIAL;
+        tag = FP_TAG_SPECIAL;
     }
 
     return tag;
@@ -1838,19 +1851,19 @@ static pok_bool_t step_enable_interrupts = FALSE;
  *   @traced_from{SRQ_JET_DBG_006}
  *   @traces_to{LLRQ_GDB_INSN_CHANGES_IF_01, LLRQ_GDB_INSN_CHANGES_IF_02,
  *     LLRQ_GDB_INSN_CHANGES_IF_03, LLRQ_GDB_INSN_CHANGES_IF_04,
- *     LLRQ_GDB_INSN_CHANGES_IF_05}
+ *     LLRQ_GDB_INSN_CHANGES_IF_05, LLRQ_GDB_INSN_CHANGES_IF_07}
  * - @hlrid{HLRQ_GDB_INSN_CHANGES_IF_02}: If the instruction at the program
  *   counter of a context can be read and is none of these, @p insn_changes_if()
  *   shall return @p{FALSE}.
  *   @traced_from{SRQ_JET_DBG_006}
  *   @traces_to{LLRQ_GDB_INSN_CHANGES_IF_01, LLRQ_GDB_INSN_CHANGES_IF_03,
- *     LLRQ_GDB_INSN_CHANGES_IF_04, LLRQ_GDB_INSN_CHANGES_IF_06}
+ *     LLRQ_GDB_INSN_CHANGES_IF_04, LLRQ_GDB_INSN_CHANGES_IF_06,
+ *     LLRQ_GDB_INSN_CHANGES_IF_07}
  *
  * @llr
- * - @llrid{LLRQ_GDB_INSN_CHANGES_IF_01}: @p insn_changes_if() shall call
- *   @p ja_addr_to_gdb_ro() once with @p rip of @p ctx, 2 and the space: the
- *   result of @p ja_space_get_current() if @p ja_gdb_context_is_user() returns
- *   true for @p ctx, and 0 if it returns false.
+ * - @llrid{LLRQ_GDB_INSN_CHANGES_IF_01}: If @p ja_gdb_context_is_user() returns
+ *   true for @p ctx, @p insn_changes_if() shall call @p ja_addr_to_gdb_ro()
+ *   once with @p rip of @p ctx, 2 and the result of @p ja_space_get_current().
  *   @traced_from{HLRQ_GDB_INSN_CHANGES_IF_01, HLRQ_GDB_INSN_CHANGES_IF_02}
  * - @llrid{LLRQ_GDB_INSN_CHANGES_IF_02}: If @p ja_addr_to_gdb_ro() returns
  *   NULL, @p insn_changes_if() shall return @p{TRUE}.
@@ -1872,16 +1885,23 @@ static pok_bool_t step_enable_interrupts = FALSE;
  *   @p{0xFB}, @p{0x9D} and @p{0xCF}, @p insn_changes_if() shall return
  *   @p{FALSE}.
  *   @traced_from{HLRQ_GDB_INSN_CHANGES_IF_02}
+ * - @llrid{LLRQ_GDB_INSN_CHANGES_IF_07}: If @p ja_gdb_context_is_user() returns
+ *   false for @p ctx, @p insn_changes_if() shall call @p ja_addr_to_gdb_ro()
+ *   once with @p rip of @p ctx, 2 and 0, without calling
+ *   @p ja_space_get_current().
+ *   @traced_from{HLRQ_GDB_INSN_CHANGES_IF_01, HLRQ_GDB_INSN_CHANGES_IF_02}
  *
  * @design
- * 1. Set @p space_id to @p ja_space_get_current() if
- *    @p{ja_gdb_context_is_user(ctx)} is true, otherwise @p{0U}.
+ * 1. Set @p changes to @p{TRUE}. @llrref{LLRQ_GDB_INSN_CHANGES_IF_02}
+ * 2. If @p{ja_gdb_context_is_user(ctx)} is true:
  *    @llrref{LLRQ_GDB_INSN_CHANGES_IF_01}
- * 2. Call @p ja_addr_to_gdb_ro() with the arguments @p{ctx->rip}, @p{2U} and
+ *    1. Call @p ja_space_get_current(), and store the result in @p space_id.
+ * 3. Otherwise: @llrref{LLRQ_GDB_INSN_CHANGES_IF_07}
+ *    1. Set @p space_id to @p{0U}.
+ * 4. Call @p ja_addr_to_gdb_ro() with the arguments @p{ctx->rip}, @p{2U} and
  *    @p space_id, and store the result in @p code.
- *    @llrref{LLRQ_GDB_INSN_CHANGES_IF_01}
- * 3. Set @p changes to @p{TRUE}. @llrref{LLRQ_GDB_INSN_CHANGES_IF_02}
- * 4. If @p code is not NULL: @llrref{LLRQ_GDB_INSN_CHANGES_IF_03},
+ *    @llrref{LLRQ_GDB_INSN_CHANGES_IF_01}, @llrref{LLRQ_GDB_INSN_CHANGES_IF_07}
+ * 5. If @p code is not NULL: @llrref{LLRQ_GDB_INSN_CHANGES_IF_03},
  *    @llrref{LLRQ_GDB_INSN_CHANGES_IF_04},
  *    @llrref{LLRQ_GDB_INSN_CHANGES_IF_05}, @llrref{LLRQ_GDB_INSN_CHANGES_IF_06}
  *    1. Set @p opcode to @p{code[0]}. @llrref{LLRQ_GDB_INSN_CHANGES_IF_03},
@@ -1895,7 +1915,7 @@ static pok_bool_t step_enable_interrupts = FALSE;
  *       @p{(opcode == 0xFAU) || (opcode == 0xFBU) || (opcode == 0x9DU) ||}
  *       @p{(opcode == 0xCFU)}. @llrref{LLRQ_GDB_INSN_CHANGES_IF_05},
  *       @llrref{LLRQ_GDB_INSN_CHANGES_IF_06}
- * 5. Return @p changes. @llrref{LLRQ_GDB_INSN_CHANGES_IF_02},
+ * 6. Return @p changes. @llrref{LLRQ_GDB_INSN_CHANGES_IF_02},
  *    @llrref{LLRQ_GDB_INSN_CHANGES_IF_05}, @llrref{LLRQ_GDB_INSN_CHANGES_IF_06}
  *
  * @calls
@@ -1913,10 +1933,16 @@ static pok_bool_t step_enable_interrupts = FALSE;
  */
 static pok_bool_t insn_changes_if(const interrupt_frame* ctx)
 {
-    jet_space_id space_id = ja_gdb_context_is_user(ctx)
-        ? ja_space_get_current() : 0U;
-    const uint8_t* code = ja_addr_to_gdb_ro(ctx->rip, 2U, space_id);
+    jet_space_id space_id;
     pok_bool_t changes = TRUE;
+
+    if (ja_gdb_context_is_user(ctx)) {
+        space_id = ja_space_get_current();
+    } else {
+        space_id = 0U;
+    }
+
+    const uint8_t* code = ja_addr_to_gdb_ro(ctx->rip, 2U, space_id);
 
     if (code != NULL)
     {

@@ -68,7 +68,7 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -559,15 +559,13 @@ static void dump_registers(const interrupt_frame* frame)
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02},
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03},
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * 2. Set @p name to @p{exceptions[vector].name} if @p{exceptions[vector].name}
- *    is not NULL, otherwise @p{"reserved"}.
- *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
- *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
- * 3. Set @p error_id to @p{exceptions[vector].error_id} if
- *    @p{exceptions[vector].name} is not NULL, otherwise
- *    @p{POK_ERROR_ID_UNHANDLED_INT}.
- *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
- *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
+ * 2. If @p{exceptions[vector].name} is not NULL:
+ *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01}
+ *    1. Set @p name to @p{exceptions[vector].name}.
+ *    2. Set @p error_id to @p{exceptions[vector].error_id}.
+ * 3. Otherwise: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
+ *    1. Set @p name to @p{"reserved"}.
+ *    2. Set @p error_id to @p{POK_ERROR_ID_UNHANDLED_INT}.
  * 4. Call @p dump_registers() with the argument @p frame.
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03},
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
@@ -622,10 +620,16 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
    };
 
    uint32_t vector = frame->vector;
-   const char* name = (exceptions[vector].name != NULL)
-       ? exceptions[vector].name : "reserved";
-   pok_error_id_t error_id = (exceptions[vector].name != NULL) ?
-      exceptions[vector].error_id : POK_ERROR_ID_UNHANDLED_INT;
+   const char* name;
+   pok_error_id_t error_id;
+
+   if (exceptions[vector].name != NULL) {
+      name = exceptions[vector].name;
+      error_id = exceptions[vector].error_id;
+   } else {
+      name = "reserved";
+      error_id = POK_ERROR_ID_UNHANDLED_INT;
+   }
 
    dump_registers(frame);
    if (vector == 14U)

@@ -58,6 +58,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -449,9 +452,11 @@ static uint32_t *stored_register(hv_vuart_t *uart, uint32_t offset)
  *    @llrref{LLRQ_VUART_ARM64_VUART_ACCESS_09}
  *    1. If @p write is false: @llrref{LLRQ_VUART_ARM64_VUART_ACCESS_03},
  *       @llrref{LLRQ_VUART_ARM64_VUART_ACCESS_08}
- *       1. Set @p{*value} to
- *          @p{(hv_uart_rx_ready(uart->host_port) ? 0U : PL011_FR_RXFE) |}
- *          @p{(hv_uart_tx_empty(uart->host_port) ? PL011_FR_TXFE : 0U)}.
+ *       1. Set @p{*value} to @p{0U}.
+ *       2. If @p{hv_uart_rx_ready(uart->host_port)} is false:
+ *          1. Set the bits @p{PL011_FR_RXFE} in @p{*value}.
+ *       3. If @p{hv_uart_tx_empty(uart->host_port)} is true:
+ *          1. Set the bits @p{PL011_FR_TXFE} in @p{*value}.
  * 5. Otherwise, if @p reg is not NULL:
  *    @llrref{LLRQ_VUART_ARM64_VUART_ACCESS_04},
  *    @llrref{LLRQ_VUART_ARM64_VUART_ACCESS_05},
@@ -505,9 +510,13 @@ bool vuart_access(hv_vuart_t *uart, uint32_t offset, bool write,
         }
     } else if (offset == PL011_FR) {
         if (!write) {
-            *value = (hv_uart_rx_ready(uart->host_port) ? 0U : PL011_FR_RXFE)
-                     | (hv_uart_tx_empty(uart->host_port) ? PL011_FR_TXFE
-                                                           : 0U);
+            *value = 0U;
+            if (!hv_uart_rx_ready(uart->host_port)) {
+                *value |= PL011_FR_RXFE;
+            }
+            if (hv_uart_tx_empty(uart->host_port)) {
+                *value |= PL011_FR_TXFE;
+            }
         }
     } else if (reg != NULL) {
         if (write) {

@@ -59,6 +59,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -104,6 +107,7 @@ static const char *const device_names[HV_MMIO_DEVICES] = {
  * @row{word, uint32_t, The index of the register's word}
  * @row{bit, uint8_t, The word's bit in its byte of mmio_logged}
  * @row{logged, uint8_t *, The byte of mmio_logged}
+ * @row{access, const char *, "read" or "write"}
  * @endtable
  *
  * @hlr
@@ -148,11 +152,15 @@ static const char *const device_names[HV_MMIO_DEVICES] = {
  * 4. If @p{(*logged & bit)} is equal to @p{0U}:
  *    @llrref{LLRQ_MMIO_LOG_UNHANDLED_01}, @llrref{LLRQ_MMIO_LOG_UNHANDLED_02},
  *    @llrref{LLRQ_MMIO_LOG_UNHANDLED_03}
- *    1. Set the bits @p bit in @p{*logged}.
- *    2. Call @p hv_printf() with the arguments
- *       @p{"[hv] %%s: %%s of %%s register 0x%%x, which isn't emulated "}
- *       @p{"(reported once)\n"}, @p{vm->config->name}, @p{"write"} if @p write
- *       is true, otherwise @p{"read"}, @p{device_names[device]} and @p offset.
+ *    1. If @p write is true: @llrref{LLRQ_MMIO_LOG_UNHANDLED_01}
+ *       1. Set @p access to @p{"write"}.
+ *    2. Otherwise: @llrref{LLRQ_MMIO_LOG_UNHANDLED_02}
+ *       1. Set @p access to @p{"read"}.
+ *    3. Set the bits @p bit in @p{*logged}.
+ *    4. Call @p hv_printf() with the arguments @p{"[hv] %%s: %%s of %%s
+ *       register 0x%%x, which isn't emulated "} @p{"(reported once)\n"},
+ *       @p{vm->config->name}, @p access, @p{device_names[device]} and
+ *       @p offset.
  *
  * @calls
  * - hv_printf()
@@ -165,10 +173,17 @@ static void log_unhandled(hv_vm_t *vm, uint32_t device, uint32_t offset,
     uint8_t *logged = &vm->arch.mmio_logged[device][word / 8U];
 
     if ((*logged & bit) == 0U) {
+        const char *access;
+
+        if (write) {
+            access = "write";
+        } else {
+            access = "read";
+        }
         *logged |= bit;
         hv_printf("[hv] %s: %s of %s register 0x%x, which isn't emulated "
-                  "(reported once)\n", vm->config->name,
-                  write ? "write" : "read", device_names[device], offset);
+                  "(reported once)\n", vm->config->name, access,
+                  device_names[device], offset);
     }
 }
 

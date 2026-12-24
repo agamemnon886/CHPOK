@@ -69,6 +69,9 @@
  * start of the Epoch if it gives none (it was the fixed date of 28 November
  * 2016); ja_calendar_time() is renamed ja_boot_calendar_time() and gives that
  * calendar time at boot: the kernel adds the system time to it.
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; the months of days_from_civil() are named by macros of
+ * pit.h.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -594,13 +597,14 @@ static uint32_t rtc_value(uint8_t raw, bool binary)
  *     LLRQ_PIT_DAYS_FROM_CIVIL_03}
  *
  * @llr
- * - @llrid{LLRQ_PIT_DAYS_FROM_CIVIL_01}: If @p month is 1 or 2,
- *   @p days_from_civil() shall count from the year before (@p y is @p year
- *   minus 1) and from the month @p month plus 9 (@p mp).
+ * - @llrid{LLRQ_PIT_DAYS_FROM_CIVIL_01}: If @p month is @p{RTC_FEBRUARY} or
+ *   less, @p days_from_civil() shall count from the year before (@p y is
+ *   @p year minus 1) and from the month @p month plus @p{RTC_MONTHS_PER_YEAR}
+ *   minus @p{RTC_MARCH} (@p mp).
  *   @traced_from{HLRQ_PIT_DAYS_FROM_CIVIL_01}
- * - @llrid{LLRQ_PIT_DAYS_FROM_CIVIL_02}: If @p month is 3 or more,
- *   @p days_from_civil() shall count from @p year (@p y) and from the month
- *   @p month minus 3 (@p mp).
+ * - @llrid{LLRQ_PIT_DAYS_FROM_CIVIL_02}: If @p month is more than
+ *   @p{RTC_FEBRUARY}, @p days_from_civil() shall count from @p year (@p y) and
+ *   from the month @p month minus @p{RTC_MARCH} (@p mp).
  *   @traced_from{HLRQ_PIT_DAYS_FROM_CIVIL_01}
  * - @llrid{LLRQ_PIT_DAYS_FROM_CIVIL_03}: @p days_from_civil() shall return
  *   @p era times 146097 plus @p doe minus 719468, where @p era is @p y divided
@@ -610,14 +614,15 @@ static uint32_t rtc_value(uint8_t raw, bool binary)
  *   @traced_from{HLRQ_PIT_DAYS_FROM_CIVIL_01}
  *
  * @design
- * 1. Set @p y to @p{year - 1U} if @p month is less than or equal to @p{2U}, and
- *    to @p year if not. @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_01},
- *    @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_02}
- * 2. Set @p era to @p{y / 400U}. @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_03}
- * 3. Set @p yoe to @p{y - (era * 400U)}. @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_03}
- * 4. Set @p mp to @p{month - 3U} if @p month is greater than @p{2U}, and to
- *    @p{month + 9U} if not. @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_01},
- *    @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_02}
+ * 1. If @p month is less than or equal to @p{RTC_FEBRUARY}:
+ *    @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_01}
+ *    1. Set @p y to @p{year - 1U}.
+ *    2. Set @p mp to @p{(month + RTC_MONTHS_PER_YEAR) - RTC_MARCH}.
+ * 2. Otherwise: @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_02}
+ *    1. Set @p y to @p year.
+ *    2. Set @p mp to @p{month - RTC_MARCH}.
+ * 3. Set @p era to @p{y / 400U}. @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_03}
+ * 4. Set @p yoe to @p{y - (era * 400U)}. @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_03}
  * 5. Set @p doy to @p{((((153U * mp) + 2U) / 5U) + day) - 1U}.
  *    @llrref{LLRQ_PIT_DAYS_FROM_CIVIL_03}
  * 6. Set @p doe to @p{(((yoe * 365U) + (yoe / 4U)) + doy) - (yoe / 100U)}.
@@ -630,10 +635,19 @@ static uint32_t rtc_value(uint8_t raw, bool binary)
  */
 static int64_t days_from_civil(uint32_t year, uint32_t month, uint32_t day)
 {
-   uint32_t y = (month <= 2U) ? (year - 1U) : year;
+   uint32_t y;
+   uint32_t mp;
+
+   if (month <= RTC_FEBRUARY) {
+      y = year - 1U;
+      mp = (month + RTC_MONTHS_PER_YEAR) - RTC_MARCH;
+   } else {
+      y = year;
+      mp = month - RTC_MARCH;
+   }
+
    uint32_t era = y / 400U;
    uint32_t yoe = y - (era * 400U);
-   uint32_t mp = (month > 2U) ? (month - 3U) : (month + 9U);
    uint32_t doy = ((((153U * mp) + 2U) / 5U) + day) - 1U;
    uint32_t doe = (((yoe * 365U) + (yoe / 4U)) + doy) - (yoe / 100U);
 
