@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: size_t is taken from <stddef.h> of
+ * posix/include. clock_t is a long long, as time_t, and ssize_t a signed long
+ * long (they were long).
  */
 
 /*
@@ -41,7 +45,7 @@
  * defines the standard names, and its include guard is a name reserved for
  * the implementation, so that an application may use every other name.
  *
- * MISRA C:2025 Rule 20.15 deviation: __need_size_t is the name that GCC's
+ * MISRA C:2025 Rule 20.15 deviation: __need_size_t is the name that
  * <stddef.h> takes to define only size_t, so that this header doesn't
  * define the other names of <stddef.h>, which the standard doesn't allow it
  * to.
@@ -78,18 +82,20 @@ typedef int clockid_t;
  *
  * @description
  * A processor time, in units of clock() (@p{CLOCKS_PER_SEC} a second): a
- * 64-bit signed integer.
+ * 64-bit signed integer, a @p{long long}, as time_t.
  */
-typedef long clock_t;
+typedef long long clock_t;
 
 /**
  * @typename ssize_t
  *
  * @description
- * A number of bytes, or -1 for an error (POSIX): a 64-bit signed integer,
- * whose largest value is @p{SSIZE_MAX}.
+ * A number of bytes, or -1 for an error (POSIX): a 64-bit signed integer, a
+ * @p{signed long long} (the standard defines its sign), whose largest value is
+ * @p{SSIZE_MAX}. The conversion of printf() for it is @p{%%lld}: @p{%%zd} is
+ * for the signed type of the size of @p{size_t}, @p{ptrdiff_t}.
  */
-typedef long ssize_t;
+typedef signed long long ssize_t;
 #endif
 
 #endif /* _JETOS_SYS_TYPES_H */

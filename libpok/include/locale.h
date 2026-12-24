@@ -41,7 +41,7 @@
  * defines the LC_ macros. Its include guard is a name reserved for the
  * implementation, so that an application may use every other name.
  *
- * MISRA C:2025 Rule 20.15 deviation: __need_NULL is the name that GCC's
+ * MISRA C:2025 Rule 20.15 deviation: __need_NULL is the name that
  * <stddef.h> takes to define only NULL, so that this header doesn't define
  * the other names of <stddef.h>, which the standard doesn't allow it to.
  */

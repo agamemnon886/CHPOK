@@ -68,10 +68,13 @@
  * strtold(), atof() and the floating conversions of snprintf() in the four
  * rounding directions of <fenv.h>.
  *
- * Modified by Kirill Brazhnikov, 2026-12-24: checks of the macros and types
- * of <unistd.h>, <sys/types.h> and <limits.h> and of the macros of the
- * compilation environment (__STDC_NO_COMPLEX__, __STDC_NO_THREADS__), named
- * after their SRQs.
+ * Modified by Kirill Brazhnikov, 2026-12-24: checks of the macros and types of
+ * <unistd.h>, <sys/types.h> and <limits.h> and of the macros of the compilation
+ * environment (__STDC_NO_COMPLEX__, __STDC_NO_THREADS__), named after their
+ * SRQs. The main process also runs the checks of the headers of C of
+ * posix/include (lang_test.c), which a file of their own keeps apart:
+ * <iso646.h> makes macros of words such as and and not. SSIZE_MAX is
+ * LLONG_MAX.
  */
 
 /*
@@ -80,7 +83,8 @@
  * Checks libpok's C library: string and memory functions, snprintf()
  * formats, sscanf(), ctype, the time functions, the locale, setjmp() and
  * longjmp(), errno, strerror() and strerror_r(), and the macros and types
- * of the profile (<unistd.h>, <sys/types.h>, <limits.h>).
+ * of the profile (<unistd.h>, <sys/types.h>, <limits.h>). The checks of
+ * <float.h>, <stddef.h>, <stdint.h> and the like are in lang_test.c.
  * The comparisons use local helpers, not the functions under test. The main
  * process runs the checks, then starts the process ERRNO and sets the
  * partition to NORMAL mode; ERRNO checks that its errno is its own and
@@ -123,6 +127,7 @@
 #include <arinc653/process.h>
 #include <arinc653/error.h>
 #include <arinc653/time.h>
+#include "lang_test.h"
 
 /*
  * The time that the process ERRNO waits before the DONE line: 500 ms, in
@@ -3150,8 +3155,8 @@ static void test_profile(void)
                (sizeof(size_t) == sizeof(uint64_t)));
     check_true("SRQ_LIBC_UNISTD_003: intptr_t holds a pointer",
                sizeof(intptr_t) == sizeof(void *));
-    check_int("SRQ_LIBC_LIMITS_001: SSIZE_MAX is LONG_MAX", SSIZE_MAX,
-              LONG_MAX);
+    check_int("SRQ_LIBC_LIMITS_001: SSIZE_MAX is LLONG_MAX", SSIZE_MAX,
+              LLONG_MAX);
     check_int("SRQ_LIBC_LIMITS_001: _POSIX_CLOCKRES_MIN is 20000000",
               _POSIX_CLOCKRES_MIN, 20000000);
     check_int("SRQ_LIBC_LIMITS_001: _POSIX_SSIZE_MAX is 32767",
@@ -3350,6 +3355,7 @@ void main(void)
     test_locale();
     test_setjmp();
     test_profile();
+    fails += lang_test();
     CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
     check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     CREATE_PROCESS(&attrs, &pid, &ret);

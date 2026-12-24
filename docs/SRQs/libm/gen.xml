@@ -160,8 +160,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>Not applicable: met by the compiler (GCC on both architectures),
-        not implemented by a function of the library.</para>
+      <para>Not applicable: met by the compiler, whose evaluation method
+        <literal>&lt;float.h&gt;</literal> gives, not implemented by a
+        function of the library.</para>
     </formalpara>
   </section>
 

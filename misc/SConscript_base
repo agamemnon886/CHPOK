@@ -30,6 +30,9 @@
 # Modified by Kirill Brazhnikov, 2026-11-15: the kernel is linked with
 # kernel/bsps/bsp.lo and common/common.lo.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: sizes.c is compiled with
+# posix/include on the include path, for the <stddef.h> and <stdint.h> there.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
@@ -168,8 +171,11 @@ pok_env.Depends(sizes_c_command, part_elf_list)
 compile_sizes = pok_env.Command(target = pok_env['BUILD_DIR']+'sizes.o',
     source = pok_env['BUILD_DIR']+'sizes.c',
     action = [
-        pok_env['CC']+' -c -o '+pok_env['BUILD_DIR']+'sizes.o '+pok_env['CFLAGS']+' -I'+pok_env['POK_PATH']+'/kernel/include '+
-        pok_env['BUILD_DIR']+'sizes.c',
+        pok_env['CC'] + ' -c -o ' + pok_env['BUILD_DIR'] + 'sizes.o ' +
+        pok_env['CFLAGS'] +
+        ' -I' + pok_env['POK_PATH'] + '/kernel/include' +
+        ' -I' + pok_env['POK_PATH'] + '/posix/include ' +
+        pok_env['BUILD_DIR'] + 'sizes.c',
         pok_env['OBJCOPY']+' --add-section .archive2='+pok_env['BUILD_DIR']+'partitions.bin '+pok_env['BUILD_DIR']+'sizes.o'])
 pok_env.Depends(compile_sizes, [part_elf_list, merge_command])
 

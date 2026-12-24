@@ -105,7 +105,12 @@ libc    Two partitions, each with an error handler. P1 checks libpok's C
         and prints the DONE line), and the messages of strerror() and
         strerror_r(), with their truncation and ERANGE, and the macros and
         types of the profile (<unistd.h>, <sys/types.h>, the limits of
-        <limits.h>, __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__); ERRNO
+        <limits.h>, __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__), and the
+        headers of C of posix/include (lang_test.c): the sizes, the signs
+        and the limits of the types of <stdint.h> and <stddef.h>, their
+        constants, the characteristics of the floating-point types of
+        <float.h>, the operators of <iso646.h>, <stdarg.h>, <stdbool.h>,
+        <stdalign.h> and <stdnoreturn.h>; ERRNO
         waits 500 ms before the DONE line. P2 checks assert() (nothing
         evaluated with NDEBUG, the expression evaluated once without it,
         static_assert) and a false assertion: the message that it writes to

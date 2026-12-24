@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Types and names of the language".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-lang">
+  <title>Types and names of the language</title>
+  <para>The requirements of this chapter follow the pages of these headers in
+    XBD: <literal>&lt;float.h&gt;</literal>,
+    <literal>&lt;iso646.h&gt;</literal>,
+    <literal>&lt;stdalign.h&gt;</literal>,
+    <literal>&lt;stdarg.h&gt;</literal>, <literal>&lt;stdbool.h&gt;</literal>,
+    <literal>&lt;stddef.h&gt;</literal>, <literal>&lt;stdint.h&gt;</literal>
+    and <literal>&lt;stdnoreturn.h&gt;</literal>, the headers that C requires
+    of a freestanding implementation, together with
+    <literal>&lt;limits.h&gt;</literal>. The kernel and the hypervisor use
+    them too (<literal>posix/include</literal>).</para>
+
+  <section xml:id="SRQ_LIBC_LANG_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_001</phrase></title>
+    <para><literal>&lt;float.h&gt;</literal> shall define, as constant
+      expressions, the macros of the characteristics of the types
+      <literal>float</literal>, <literal>double</literal> and
+      <literal>long double</literal>, whose names begin with
+      <literal>FLT_</literal>, <literal>DBL_</literal> and
+      <literal>LDBL_</literal>: their digits (<literal>_MANT_DIG</literal>,
+      <literal>_DIG</literal>, <literal>_DECIMAL_DIG</literal>), the ranges of
+      their exponents (<literal>_MIN_EXP</literal>,
+      <literal>_MAX_EXP</literal>, <literal>_MIN_10_EXP</literal>,
+      <literal>_MAX_10_EXP</literal>), their limits (<literal>_MAX</literal>,
+      <literal>_MIN</literal>, <literal>_TRUE_MIN</literal>,
+      <literal>_EPSILON</literal>) and whether they have subnormal numbers
+      (<literal>_HAS_SUBNORM</literal>, 1), and the macros
+      <literal>FLT_RADIX</literal>, the base of their exponents (2),
+      <literal>FLT_EVAL_METHOD</literal>, the format in which expressions are
+      evaluated (0, that of their type), and <literal>DECIMAL_DIG</literal>,
+      the number of decimal digits that identify a
+      <literal>long double</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications and the mathematical library depend on the formats of
+        these types, and <literal>long double</literal> differs between the
+        architectures.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;float.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_002</phrase></title>
+    <para><literal>&lt;float.h&gt;</literal> shall define the macro
+      <literal>FLT_ROUNDS</literal>, the rounding of an addition, as 1, to
+      nearest.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Every process starts with this rounding direction. The compiler
+        doesn't give the current one, which <literal>fegetround()</literal>
+        returns.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;float.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_003</phrase></title>
+    <para><literal>&lt;iso646.h&gt;</literal> shall define the macros
+      <literal>and</literal>, <literal>and_eq</literal>,
+      <literal>bitand</literal>, <literal>bitor</literal>,
+      <literal>compl</literal>, <literal>not</literal>,
+      <literal>not_eq</literal>, <literal>or</literal>,
+      <literal>or_eq</literal>, <literal>xor</literal> and
+      <literal>xor_eq</literal>, names for the operators
+      <literal>&amp;&amp;</literal>, <literal>&amp;=</literal>,
+      <literal>&amp;</literal>, <literal>|</literal>, <literal> </literal>,
+      <literal>!</literal>, <literal>!=</literal>, <literal>||</literal>,
+      <literal>|=</literal>, <literal>^</literal> and
+      <literal>^=</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard has these names for keyboards without the characters
+        of the operators.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;iso646.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_004</phrase></title>
+    <para><literal>&lt;stdalign.h&gt;</literal> shall define the macros
+      <literal>alignas</literal> and <literal>alignof</literal>, names for the
+      specifier <literal>_Alignas</literal> and the operator
+      <literal>_Alignof</literal>, and the macros
+      <literal>__alignas_is_defined</literal> and
+      <literal>__alignof_is_defined</literal> as 1.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications align their objects with these names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdalign.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_005</phrase></title>
+    <para><literal>&lt;stdarg.h&gt;</literal> shall define the type
+      <literal>va_list</literal>, the arguments of a function with a variable
+      number of them, and the macros <literal>va_start()</literal>,
+      <literal>va_arg()</literal>, <literal>va_copy()</literal> and
+      <literal>va_end()</literal>, which start the traversal of these
+      arguments, give the next one, copy the traversal and end it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications write functions such as
+        <literal>printf()</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdarg.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_006</phrase></title>
+    <para><literal>&lt;stdbool.h&gt;</literal> shall define the macros
+      <literal>bool</literal>, the type <literal>_Bool</literal>,
+      <literal>true</literal>, 1, <literal>false</literal>, 0, and
+      <literal>__bool_true_false_are_defined</literal>, 1.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications use the Boolean type by these names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdbool.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_007</phrase></title>
+    <para><literal>&lt;stddef.h&gt;</literal> shall define the types
+      <literal>ptrdiff_t</literal>, the difference of two pointers,
+      <literal>size_t</literal>, the size of an object,
+      <literal>wchar_t</literal>, a wide character (an integer of 32 bits),
+      and <literal>max_align_t</literal>, a type with the greatest alignment
+      of the types of C (16 bytes), and the macros <literal>NULL</literal>,
+      the null pointer <literal>((void *) 0)</literal>, and
+      <literal>offsetof()</literal>, the offset of a member of a
+      structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The other headers and the applications use these types and macros.
+        The standard requires that <literal>NULL</literal> be a pointer to
+        <literal>void</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stddef.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_008</phrase></title>
+    <para><literal>&lt;stdint.h&gt;</literal> shall define the integer types
+      of an exact size (<literal>int8_t</literal> ...
+      <literal>uint64_t</literal>), the smallest ones of at least a size
+      (<literal>int_least8_t</literal> ... <literal>uint_least64_t</literal>),
+      the fast ones of at least a size (<literal>int_fast8_t</literal> ...
+      <literal>uint_fast64_t</literal>), the ones for pointers
+      (<literal>intptr_t</literal>, <literal>uintptr_t</literal>) and the
+      largest ones (<literal>intmax_t</literal>,
+      <literal>uintmax_t</literal>), the macros of the limits of these types
+      and of <literal>ptrdiff_t</literal>, <literal>sig_atomic_t</literal>,
+      <literal>size_t</literal>, <literal>wchar_t</literal> and
+      <literal>wint_t</literal>, and the macros of their constants
+      (<literal>INT8_C()</literal> ... <literal>UINTMAX_C()</literal>).</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The code of the library and the applications use integers of known
+        sizes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdint.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_009</phrase></title>
+    <para>The types <literal>int_fast16_t</literal>,
+      <literal>uint_fast16_t</literal>, <literal>int_fast32_t</literal> and
+      <literal>uint_fast32_t</literal> of <literal>&lt;stdint.h&gt;</literal>
+      shall have 64 bits.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The macros of <literal>&lt;inttypes.h&gt;</literal> for these
+        types convert integers of 64 bits, whatever the size that a compiler
+        prefers.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdint.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LANG_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LANG_010</phrase></title>
+    <para><literal>&lt;stdnoreturn.h&gt;</literal> shall define the macro
+      <literal>noreturn</literal>, a name for the specifier
+      <literal>_Noreturn</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications may use it for their own functions; the library
+        declares none of its functions with it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;stdnoreturn.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

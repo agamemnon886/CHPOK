@@ -38,9 +38,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_STDIO_H, so that an application may
  * use every other name. The header makes visible only the names that the
- * standard allows it to: it defines va_list from the type that GCC's
- * <stdarg.h> gives, without the macros of <stdarg.h>, and the tag of FILE is
- * __libc_stream.
+ * standard allows it to: it takes va_list from <stdarg.h> (posix/include),
+ * without the macros of <stdarg.h>, and the tag of FILE is __libc_stream.
  */
 
 /*
@@ -51,11 +50,9 @@
  * stdin, stdout and stderr, whose streams and the tag of FILE have names
  * reserved for the implementation (__libc_). Its include guard is a name
  * reserved for the implementation, so that an application may use every
- * other name. __need___va_list is the name that GCC's <stdarg.h> takes to
- * define only __gnuc_va_list, the type of va_list, and _VA_LIST_DEFINED
- * the name with which its <stdarg.h> leaves out its own definition of
- * va_list, so that this header doesn't define the macros of <stdarg.h>,
- * which the standard doesn't allow it to.
+ * other name. __need_va_list is the name that <stdarg.h> takes to define
+ * only va_list, so that this header doesn't define the macros of
+ * <stdarg.h>, which the standard doesn't allow it to.
  *
  * MISRA C:2025 Rule 17.1 deviation (this header): vprintf(), vfprintf(),
  * vsnprintf(), vsprintf() and vsscanf() take a va_list, as in the C
@@ -65,20 +62,8 @@
 #define _LIBJET_STDIO_H
 
 #include <stddef.h>
-#define __need___va_list
+#define __need_va_list
 #include <stdarg.h>
-
-#ifndef _VA_LIST_DEFINED
-/**
- * @typename va_list
- *
- * @description
- * The arguments of a function with a variable number of arguments, as
- * vprintf() and the like take them (the type of GCC's <stdarg.h>).
- */
-typedef __gnuc_va_list va_list;
-#define _VA_LIST_DEFINED
-#endif
 
 /**
  * @macroname BUFSIZ

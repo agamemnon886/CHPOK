@@ -58,6 +58,10 @@
 # -Werror, and sanitize=1 compiles the C code with
 # the trapping checks of -fsanitize=undefined, as misc/SConscript does for
 # JetOS.
+#
+# Modified by Kirill Brazhnikov, 2026-12-24: <stddef.h>, <stdint.h> and the
+# like are those of posix/include, shared with the kernel and libpok, instead
+# of the compiler's (-iwithprefix include is removed).
 
 import os
 import sys
@@ -90,6 +94,9 @@ bsp_dir = os.path.join('bsps', bsp)
 # The headers that the hypervisor shares with the kernel (include/ of the
 # repository: common/, csps/<arch>/cpu/ and bsps/<bsp>/dev/).
 shared_dir = os.path.join('..', 'include')
+# The headers of C that it shares with the kernel and libpok (<stddef.h>,
+# <stdint.h>, ...).
+posix_dir = os.path.join('..', 'posix', 'include')
 
 config = ARGUMENTS.get('config', '../examples/hv-two-vms/config.xml')
 config = os.path.abspath(config)
@@ -102,7 +109,7 @@ except hvconfig.ConfigError as e:
     print('hvconfig.py: %s: %s' % (config, e))
     Exit(1)
 
-flags = ('-std=gnu99 -ffreestanding -nostdlib -nostdinc -iwithprefix include'
+flags = ('-std=gnu99 -ffreestanding -nostdlib -nostdinc'
          ' -Wall -Wextra -Werror -Wuninitialized -g -O2 -fno-pie -fno-pic'
          ' -fno-stack-protector -fno-asynchronous-unwind-tables'
          ' -fno-strict-aliasing -fno-tree-loop-distribute-patterns'
@@ -127,7 +134,8 @@ env = Environment(ENV=os.environ,
                            # The headers shared with the kernel.
                            Dir(shared_dir),
                            Dir(os.path.join(shared_dir, csp_dir)),
-                           Dir(os.path.join(shared_dir, bsp_dir))],
+                           Dir(os.path.join(shared_dir, bsp_dir)),
+                           Dir(posix_dir)],
                   LINKFLAGS=target['ldflags'] + ' -nostdlib'
                             ' -z max-page-size=0x1000'
                             ' -z noexecstack --no-warn-rwx-segments'

@@ -31,9 +31,10 @@ JetOS supports x86_64 and arm64 (AArch64).
       csps/common/        their code that is the same on both
       bsps/<bsp>/         board support packages: the devices of the
                           board and the virtual devices of the VMs
-    posix/include/        POSIX headers shared by the kernel, libpok and
-                          the partitions (BSD-2-Clause): <errno.h>,
-                          <sys/types.h>
+    posix/include/        C and POSIX headers shared by the kernel, the
+                          hypervisor, libpok and the partitions
+                          (BSD-2-Clause): <stddef.h>, <stdint.h>,
+                          <errno.h>, <sys/types.h>, ...
     libpok/               library of the partitions (ARINC 653 APEX, C
                           library, libm)
     syspart/              drivers and network components of system
@@ -44,7 +45,7 @@ JetOS supports x86_64 and arm64 (AArch64).
 
 The kernel and the hypervisor are separate programs under different
 licences (the hypervisor is BSD-only), so they share only code under the
-BSD-2-Clause or POK licence: `common/` and `include/`.
+BSD-2-Clause or POK licence: `common/`, `include/` and `posix/`.
 
 The services of the kernel return `EOK` (0) or an error number of POSIX,
 defined in `posix/include/errno.h`, the `<errno.h>` of the kernel, of
@@ -105,11 +106,14 @@ partition. The headers of the profile:
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`posix/include`, shared with the kernel) |
 | `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
+| `<float.h>` | the characteristics of the floating-point types (`posix/include`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
+| `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`posix/include`) |
 | `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
+| `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`posix/include`, shared with the kernel and the hypervisor) |
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers, the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
@@ -117,11 +121,11 @@ partition. The headers of the profile:
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the calendar time in UTC, `strftime()` |
 
-GCC's own `<stddef.h>`, `<stdint.h>`, `<stdarg.h>`, `<stdbool.h>`,
-`<float.h>`, `<iso646.h>`, `<stdalign.h>` and `<stdnoreturn.h>` complete
-them. The profile has no files, processes, signals, threads, wide
-characters, complex numbers or environment: the code of the partitions
-is compiled with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
+All code, that of the kernel and the hypervisor too, is built with
+`-nostdinc`: no header of the compiler or of the system is used. The
+profile has no files, processes, signals, threads, wide characters,
+complex numbers or environment: the code of the partitions is compiled
+with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
 (`CFLAGS_USER` in `misc/SConscript`).
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on

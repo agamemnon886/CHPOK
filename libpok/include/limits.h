@@ -26,16 +26,17 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_LIMITS_H, so that an application may
- * use every other name. TZNAME_MAX is defined, and so are the least values
- * that the standard allows for the limits of the profile: _POSIX_CLOCKRES_MIN,
- * _POSIX_SSIZE_MAX and _POSIX_TZNAME_MAX.
+ * use every other name. TZNAME_MAX is defined, and so are the least values that
+ * the standard allows for the limits of the profile: _POSIX_CLOCKRES_MIN,
+ * _POSIX_SSIZE_MAX and _POSIX_TZNAME_MAX. SSIZE_MAX is LLONG_MAX, since ssize_t
+ * is a signed long long.
  */
 
 /*
  * The <limits.h> header of libpok's C library: the limits of the integer
  * types and the limits of the interfaces of the library (docs/SRQs/libc,
- * chapter "Limits"). GCC's own <limits.h> can't be used: built with
- * -nostdinc, it fails to include the system one.
+ * chapter "Limits"). The code is built without the headers of the compiler
+ * and of the system (-nostdinc).
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
  * <limits.h> header of libpok's own C library, so it defines the standard
@@ -251,9 +252,9 @@
  * @macroname SSIZE_MAX
  *
  * @description
- * The largest value of an ssize_t, a long.
+ * The largest value of an @p{ssize_t}, a @p{signed long long}.
  */
-#define SSIZE_MAX LONG_MAX
+#define SSIZE_MAX LLONG_MAX
 
 /**
  * @macroname TZNAME_MAX

@@ -52,7 +52,7 @@
  * implementation, so that an application may use every other name.
  *
  * MISRA C:2025 Rule 20.15 deviation: __need_size_t and __need_NULL are the
- * names that GCC's <stddef.h> takes to define only size_t and NULL, so that
+ * names that <stddef.h> takes to define only size_t and NULL, so that
  * this header doesn't define the other names of <stddef.h>, which the
  * standard doesn't allow it to.
  */

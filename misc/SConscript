@@ -56,7 +56,10 @@
 # (there is no run-time library).
 #
 # Modified by Kirill Brazhnikov, 2026-12-24: the code of the partitions is
-# compiled with __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ defined.
+# compiled with __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ defined. The
+# headers of the compiler are no longer on the include path (-iwithprefix
+# include is removed): <stddef.h>, <stdint.h> and the like are those of
+# posix/include.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -147,13 +150,15 @@ env['KERNEL_CPPPATH'] = [
     env['POK_PATH']+'/include',
     env['POK_PATH']+'/include/csps/' + env['ARCH'],
     env['POK_PATH']+'/include/bsps/' + env['BSP'],
-    # The POSIX headers that the kernel shares with libpok (<errno.h>).
+    # The C and POSIX headers that the kernel shares with libpok (<errno.h>,
+    # <stddef.h>, <stdint.h>, ...).
     env['POK_PATH']+'/posix/include',
 ]
 
 env['LIBPOK_CPPPATH'] = [
     env['POK_PATH']+'/libpok/include',
-    # The POSIX headers that libpok shares with the kernel (<errno.h>).
+    # The C and POSIX headers that libpok shares with the kernel (<errno.h>,
+    # <stddef.h>, <stdint.h>, ...).
     env['POK_PATH']+'/posix/include',
     # The headers that differ for each architecture (<arch/setjmp.h>).
     env['POK_PATH']+'/libpok/arch/' + env['ARCH'] + '/include',
@@ -218,7 +223,7 @@ if '--no-warn-rwx-segments' in os.popen(env['LINK'] + ' --help').read():
 Import('cflags')
 # Warnings stop the build (-Werror), also those of the assembly files,
 # whose flags are copied from CFLAGS below.
-env['CFLAGS'] = ('-std=gnu99 -iwithprefix include -Wall -Wextra -Werror'
+env['CFLAGS'] = ('-std=gnu99 -Wall -Wextra -Werror'
                  ' -Wuninitialized -ffreestanding -nostdlib -nostdinc -g -O0')
 env.Append(CFLAGS = cflags)
 

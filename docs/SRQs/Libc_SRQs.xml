@@ -60,4 +60,5 @@
   <xi:include href="libc/assert.xml"/>
   <xi:include href="libc/unistd.xml"/>
   <xi:include href="libc/limits.xml"/>
+  <xi:include href="libc/lang.xml"/>
 </book>
