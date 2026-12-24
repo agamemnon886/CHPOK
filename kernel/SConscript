@@ -23,6 +23,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-13: -Werror is no longer added here:
 # misc/SConscript gives it to all code.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('env')
@@ -44,7 +47,7 @@ core = SConscript('core/SConscript')
 debug = SConscript('debug/SConscript')
 csps = SConscript('csps/SConscript')
 
-kernel_objects=[core, debug, csps]
+kernel_objects = [core, debug, csps]
 
 kernel_env.Program(target = 'core.lo', source = kernel_objects)
 

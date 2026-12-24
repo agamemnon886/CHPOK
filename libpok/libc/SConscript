@@ -26,15 +26,18 @@
 # setjmp() and longjmp() (libpok/libc/setjmp), and assert()
 # (libpok/libc/assert).
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('libpok_env')
 
-stdio  = SConscript('stdio/SConscript')
+stdio = SConscript('stdio/SConscript')
 string = SConscript('string/SConscript')
 stdlib = SConscript('stdlib/SConscript')
 ctype = SConscript('ctype/SConscript')
-time_lib =  SConscript('time/SConscript')
+time_lib = SConscript('time/SConscript')
 errno = SConscript('errno/SConscript')
 locale = SConscript('locale/SConscript')
 setjmp = SConscript('setjmp/SConscript')

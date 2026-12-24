@@ -19,17 +19,20 @@
 # Modified by Kirill Brazhnikov, 2026-11-01: copied from
 # examples/inter_partition_sampling/P1/SConstruct for the APEX test (tests/apex).
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
 
 cflags = ''
-SConscript(os.environ['POK_PATH']+'/misc/SConscript', exports = 'cflags')
+SConscript(os.environ['POK_PATH'] + '/misc/SConscript', exports = 'cflags')
 
 Import('env')
 SConscript('SConscript')
 
-env.Clean('chpok', env['POK_PATH']+'/build/')
+env.Clean('chpok', env['POK_PATH'] + '/build/')
 env.Clean('local', 'build')
 
 # EOF

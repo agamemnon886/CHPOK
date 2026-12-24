@@ -19,6 +19,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-06: the system partitions are compiled with
 # CFLAGS_USER (C17), as the other code of the partitions.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('env')
@@ -27,7 +30,7 @@ syspart_env = env.Clone()
 syspart_env.Append(CFLAGS = syspart_env['CFLAGS_USER'])
 
 syspart_env['CPPPATH'] = env['LIBPOK_CPPPATH'] + [
-        env['POK_PATH']+'/syspart/include',
+        env['POK_PATH'] + '/syspart/include',
         ]
 
 Export('syspart_env')
@@ -40,6 +43,6 @@ syspart_program = syspart_env.Program(target = 'syspart.lo', source = [
     components,
     'pool.c'
 ])
-syspart_env.Depends(syspart_program, env['POK_PATH']+'/libpok/')
+syspart_env.Depends(syspart_program, env['POK_PATH'] + '/libpok/')
 
 # EOF

@@ -2,6 +2,7 @@
 #
 # Institute for System Programming of the Russian Academy of Sciences
 # Copyright (C) 2016 ISPRAS
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -14,6 +15,9 @@
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 #
 # See the GNU General Public License version 3 for more details.
+#
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -49,7 +53,7 @@ class Net(QThread):
 
         j = 0
         while 1:
-            j+=1
+            j += 1
             if self.stop_flag:
                 break
             s.sendto(bytes([count]) + bytes(SIZE - 1), ('192.168.56.101', 10001))
@@ -63,10 +67,10 @@ class Net(QThread):
                 print("recv packet ", data[0])
             stop = time.time()
 
-            val = SIZE*count/(stop - start)/1024/1024
+            val = SIZE * count / (stop - start) / 1024 / 1024
             #print(val)
             sum_val += val
-            f = round(sum_val/(j+1), 2)
+            f = round(sum_val / (j + 1), 2)
 
             print(f)
             self.perf_data.emit("{:.2f}".format(f))

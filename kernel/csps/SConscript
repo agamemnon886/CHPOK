@@ -23,6 +23,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-06: builds kernel/csps/common too,
 # the code that is the same on x86_64 and arm64.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('kernel_env')
@@ -31,7 +34,7 @@ arch_env = kernel_env.Clone()
 
 Export('arch_env')
 
-arch = SConscript(arch_env['ARCH']+'/SConscript')
+arch = SConscript(arch_env['ARCH'] + '/SConscript')
 common = SConscript('common/SConscript')
 
 csps = arch + common

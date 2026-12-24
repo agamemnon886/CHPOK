@@ -17,7 +17,8 @@
 # See the GNU General Public License version 3 for more details.
 #
 # Modified by Kirill Brazhnikov, 2026-12-24: BuildAsmOffsets() and its functions
-# are removed: nothing used them, and they read the assembly output of GCC.
+# are removed: nothing used them, and they read the assembly output of GCC. One
+# space on each side of the binary operators.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -44,7 +45,7 @@ def format_title(title, target, source, env):
         directory is calculated.
     """
     if title.find('%source%'):
-        source_base_dir=env.get('SOURCE_BASE_DIR')
+        source_base_dir = env.get('SOURCE_BASE_DIR')
         if source_base_dir is None:
             source_base_dir = env.Dir('.').abspath
         source_path = os.path.relpath(source[0].srcnode().abspath, source_base_dir)
@@ -400,7 +401,7 @@ def syscall_build_action(target, source, env):
             pc.print_syscall_parse_error("Missed argument name after last type")
             return 1
 
-        for pair in zip(*[iter(args_tokens)]*2):
+        for pair in zip(*[iter(args_tokens)] * 2):
             is_pointer = 0
             if pair[0].find("*") != -1:
                 is_pointer = 1

@@ -19,6 +19,9 @@
 # Modified by Kirill Brazhnikov, 2026-10-31: removed the ppc_dtsec
 # component (PowerPC only).
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
@@ -88,7 +91,7 @@ def generate_component_files():
         cwd_path = os.path.join(COMPONENTS_PATH, cwd)
         cur_config_file = os.path.join(cwd_path, CONFIG)
         cur_config = yaml.load(open(cur_config_file), Loader=yaml.SafeLoader)
-        interfaces =  get_interfaces_config(INTERFACES_DIR)
+        interfaces = get_interfaces_config(INTERFACES_DIR)
         for component in cur_config:
             jinja_env = {
                     'component': component,

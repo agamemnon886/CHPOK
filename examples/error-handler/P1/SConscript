@@ -22,6 +22,9 @@
 # Modified by Kirill Brazhnikov, 2026-11-01: copied from
 # examples/health-monitoring/P1/SConscript for the error-handler example.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
@@ -36,5 +39,5 @@ src_script_dirs = []
 
 part_xml = os.path.join(part_dir, 'config.xml')
 
-SConscript(env['POK_PATH']+'/misc/SConscript_partition',
+SConscript(env['POK_PATH'] + '/misc/SConscript_partition',
     exports = ['part_build_dir', 'src_dirs', 'src_script_dirs', 'part_xml'])

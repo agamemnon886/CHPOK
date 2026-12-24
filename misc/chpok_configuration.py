@@ -26,6 +26,9 @@
 # Modified by Kirill Brazhnikov, 2026-11-08: memory blocks that a partition
 # maps at overlapping virtual addresses are reported as an error.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 """
@@ -706,7 +709,7 @@ class Memory_block:
     def __init__(self, name, size, conf):
         self.name = name
         self.actual_size = size
-        aligned_size = max(4**math.ceil(math.log(size, 4)), 0x1000)
+        aligned_size = max(4 ** math.ceil(math.log(size, 4)), 0x1000)
         self.str_size = size_to_str(aligned_size)
 
         self.virt_addr = 0

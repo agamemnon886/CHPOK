@@ -25,6 +25,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-06: libpok/arinc653 is renamed
 # libpok/libarinc653. libpok is compiled with CFLAGS_USER (C17).
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+# binary operators.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('env')
@@ -36,11 +39,11 @@ libpok_env.Append(CFLAGS = libpok_env['CFLAGS_USER'])
 
 Export('libpok_env')
 
-arch        =  SConscript('arch/SConscript')
-libarinc653 =  SConscript('libarinc653/SConscript')
-libcore     =  SConscript('libcore/SConscript')
-libc        =  SConscript('libc/SConscript')
-libm        =  SConscript('libm/SConscript')
+arch = SConscript('arch/SConscript')
+libarinc653 = SConscript('libarinc653/SConscript')
+libcore = SConscript('libcore/SConscript')
+libc = SConscript('libc/SConscript')
+libm = SConscript('libm/SConscript')
 
 user_objects = [arch, libarinc653, libcore, libc, libm]
 

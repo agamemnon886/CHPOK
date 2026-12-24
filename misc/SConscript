@@ -62,7 +62,8 @@
 # build uses LLVM, one compiler for both architectures with its linker and
 # binary tools, instead of GCC and binutils: the version, the options of each
 # component and the check of every command are in misc/toolchain.py. No run-time
-# library of the compiler is linked.
+# library of the compiler is linked. One space on each side of the binary
+# operators.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -77,19 +78,20 @@ def print_cmd_line(s, target, src, env):
     # and source nodes respectively, and env is the environment.
     global log_file_opened
     if not log_file_opened and str(target[0]) != 'run':
-        open(env['SCONSTRUCT_DIR']+'/scons_build.log', 'w')
+        open(env['SCONSTRUCT_DIR'] + '/scons_build.log', 'w')
         log_file_opened = True
 
     if str(target[0]) != 'run':
-        with open(env['SCONSTRUCT_DIR']+'/scons_build.log', 'a') as log:
-                log.write("%s\n"%s)
+        with open(env['SCONSTRUCT_DIR'] + '/scons_build.log', 'a') as log:
+                log.write("%s\n" % s)
 
     # For now len is always 1
     if len(target) == 1:
         x = str(target[0])
         sys.stdout.write("%s ...\n" % os.path.relpath(x, start=env['POK_PATH']))
     else:
-        sys.stdout.write("Making %s...\n" %(' and '.join([str(x) for x in target])))
+        sys.stdout.write("Making %s...\n" %
+                         (' and '.join([str(x) for x in target])))
 
 try:
     Import('env')
@@ -137,7 +139,7 @@ SConsignFile(None)
 env['PRINT_CMD_LINE_FUNC'] = print_cmd_line
 env['QEMU_FLAGS'] = ' -serial stdio'
 # 16 MBytes
-env['MAX_PART_SIZE'] = 40 * 2**20
+env['MAX_PART_SIZE'] = 40 * 2 ** 20
 
 # Architecture-dependent parameters
 bsp_arch_dict = {
@@ -149,25 +151,25 @@ env['ARCH'] = bsp_arch_dict[env['BSP']]
 env['LINKFLAGS'] = toolchain.link_flags(env['ARCH'])
 
 env['KERNEL_CPPPATH'] = [
-    env['POK_PATH']+'/kernel/include',
-    env['POK_PATH']+'/kernel/csps/' + env['ARCH'] + '/include',
-    env['POK_PATH']+'/kernel/bsps/' + env['BSP'] + '/include',
+    env['POK_PATH'] + '/kernel/include',
+    env['POK_PATH'] + '/kernel/csps/' + env['ARCH'] + '/include',
+    env['POK_PATH'] + '/kernel/bsps/' + env['BSP'] + '/include',
     # The headers that the kernel shares with the hypervisor.
-    env['POK_PATH']+'/include',
-    env['POK_PATH']+'/include/csps/' + env['ARCH'],
-    env['POK_PATH']+'/include/bsps/' + env['BSP'],
+    env['POK_PATH'] + '/include',
+    env['POK_PATH'] + '/include/csps/' + env['ARCH'],
+    env['POK_PATH'] + '/include/bsps/' + env['BSP'],
     # The C and POSIX headers that the kernel shares with libpok (<errno.h>,
     # <stddef.h>, <stdint.h>, ...).
-    env['POK_PATH']+'/posix/include',
+    env['POK_PATH'] + '/posix/include',
 ]
 
 env['LIBPOK_CPPPATH'] = [
-    env['POK_PATH']+'/libpok/include',
+    env['POK_PATH'] + '/libpok/include',
     # The C and POSIX headers that libpok shares with the kernel (<errno.h>,
     # <stddef.h>, <stdint.h>, ...).
-    env['POK_PATH']+'/posix/include',
+    env['POK_PATH'] + '/posix/include',
     # The headers that differ for each architecture (<arch/setjmp.h>).
-    env['POK_PATH']+'/libpok/arch/' + env['ARCH'] + '/include',
+    env['POK_PATH'] + '/libpok/arch/' + env['ARCH'] + '/include',
 ]
 
 
@@ -198,10 +200,10 @@ for tool in tools:
 # LLVM (misc/toolchain.py): one compiler for every architecture, with its
 # linker and binary tools. No other version builds JetOS.
 toolchain.check_version(env['ENV'].get('PATH'))
-env['CC']      = toolchain.CC
-env['LINK']    = toolchain.LINK
-env['AR']      = toolchain.AR
-env['RANLIB']  = toolchain.RANLIB
+env['CC'] = toolchain.CC
+env['LINK'] = toolchain.LINK
+env['AR'] = toolchain.AR
+env['RANLIB'] = toolchain.RANLIB
 env['OBJCOPY'] = toolchain.OBJCOPY
 env['OBJDUMP'] = toolchain.OBJDUMP
 
@@ -278,7 +280,8 @@ bsp_qemu_dict = {
 }
 env.Append(QEMU_FLAGS = bsp_qemu_dict[env['BSP']])
 
-env.Append(QEMU_FLAGS = ' -m 1G -serial /dev/stdout -kernel '+env['BUILD_DIR']+'pok.elf')
+env.Append(QEMU_FLAGS = ' -m 1G -serial /dev/stdout -kernel ' +
+                        env['BUILD_DIR'] + 'pok.elf')
 
 #env.Append(QEMU_FLAGS = ' -display none')
 
@@ -287,7 +290,7 @@ env.Append(QEMU_FLAGS = ' -m 1G -serial /dev/stdout -kernel '+env['BUILD_DIR']+'
 if 'QEMU_EXTRA_FLAGS' in os.environ:
     env.Append(QEMU_FLAGS = ' ' + os.environ['QEMU_EXTRA_FLAGS'])
 
-env.Command('run_cmd', [], env['QEMU']+env['QEMU_FLAGS'])
+env.Command('run_cmd', [], env['QEMU'] + env['QEMU_FLAGS'])
 env.Alias('run', 'run_cmd')
 
 env.Command('run_tap_cmd', [], env['QEMU'] + env['QEMU_FLAGS'] + ' -net nic,model=virtio -net tap,ifname=tap0,script=no,downscript=no')
@@ -300,20 +303,23 @@ env.Command('run_tap_cmd_ne2k', [], env['QEMU'] + env['QEMU_FLAGS'] + ' -net nic
 env.Alias('run-tap-ne2k', 'run_tap_cmd_ne2k')
 
 # The second serial port is the GDB server's: QEMU waits for GDB there.
-env.Command('run_with_2_ports', [], env['QEMU']+env['QEMU_FLAGS']+
+env.Command('run_with_2_ports', [], env['QEMU'] + env['QEMU_FLAGS'] +
     ' -serial tcp:127.0.0.1:8000,server=on,wait=on')
 env.Alias('run-gdb', 'run_with_2_ports')
 
 env.Command('run_debug_cmd', [], [
 env.Append(QEMU_FLAGS = ' -S -s'),
-env['QEMU']+env['QEMU_FLAGS']])
+env['QEMU'] + env['QEMU_FLAGS']])
 env.Alias('rundbg', 'run_debug_cmd')
 
-env.Command('debug_cmd', [], env['GDB']+' '+env['BUILD_DIR']+'pok.elf -ex "target remote :1234"')
+env.Command('debug_cmd', [], env['GDB'] + ' ' + env['BUILD_DIR'] +
+            'pok.elf -ex "target remote :1234"')
 env.Alias('debug', 'debug_cmd')
 
 gdb_commands_file = env['BUILD_DIR'] + '/GDB_commands'
-command_debug_gdb = env.Command('debug_gdb', [gdb_commands_file,], env['GDB']+' '+env['BUILD_DIR']+'pok.elf -ex "source '+gdb_commands_file+'" \
+command_debug_gdb = env.Command('debug_gdb', [gdb_commands_file,],
+    env['GDB'] + ' ' + env['BUILD_DIR'] + 'pok.elf -ex "source ' +
+    gdb_commands_file + '" \
                                                                             -ex "target extended-remote 127.0.0.1:8000"')
 env.Alias('debug-gdb', 'debug_gdb')
 
@@ -338,9 +344,12 @@ Export('env')
 # The library that the kernel shares with the hypervisor (common/); the
 # board support packages are built by kernel/SConscript (kernel/bsps).
 SConscript('../common/SConscript',
-           variant_dir = '../build/'+env['BSP']+'/common', duplicate = 0)
-SConscript('../kernel/SConscript', variant_dir = '../build/'+env['BSP']+'/kernel', duplicate = 0)
-SConscript('../libpok/SConscript', variant_dir = '../build/'+env['BSP']+'/libpok', duplicate = 0)
-SConscript('../syspart/SConscript', variant_dir = '../build/'+env['BSP']+'/syspart', duplicate = 0)
+           variant_dir = '../build/' + env['BSP'] + '/common', duplicate = 0)
+SConscript('../kernel/SConscript',
+           variant_dir = '../build/' + env['BSP'] + '/kernel', duplicate = 0)
+SConscript('../libpok/SConscript',
+           variant_dir = '../build/' + env['BSP'] + '/libpok', duplicate = 0)
+SConscript('../syspart/SConscript',
+           variant_dir = '../build/' + env['BSP'] + '/syspart', duplicate = 0)
 
 # EOF

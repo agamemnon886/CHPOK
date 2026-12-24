@@ -34,7 +34,8 @@
 # posix/include on the include path, for the <stddef.h> and <stdint.h> there.
 # The images of the partitions are put into the kernel without their symbols and
 # debug sections. The linker options are those of misc/toolchain.py
-# (LINKFLAGS_ELF is removed), and no library of the compiler is linked.
+# (LINKFLAGS_ELF is removed), and no library of the compiler is linked. One
+# space on each side of the binary operators.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -84,7 +85,8 @@ env['PARTITION_BUILD_DIRS'] = []
 for i in range(len(env['PARTITIONS'])):
     env['PARTITION_BUILD_DIRS'].append(os.path.join(env['SCONSTRUCT_DIR'], env['PARTITIONS'][i], 'build', env['BSP'], ''))
 
-env.Command('clean_cmd', [], Delete(['build/']+[pdir+'/build' for pdir in env['PARTITIONS']]))
+env.Command('clean_cmd', [], Delete(
+    ['build/'] + [pdir + '/build' for pdir in env['PARTITIONS']]))
 env.Alias('clean', 'clean_cmd')
 
 if not os.path.exists(env['BUILD_DIR']):
@@ -141,11 +143,11 @@ env['KERNEL_OBJECTS'] += [
     os.path.abspath(os.path.join(env['BUILD_DIR'], f))
     for f in ('deployment.o', 'sizes.o')]
 
-env.Program(target = env['BUILD_DIR']+'kernel.lo', source = [
-env['POK_PATH']+'/build/'+env['BSP']+'/kernel/core.lo',
-env['POK_PATH']+'/build/'+env['BSP']+'/kernel/bsps/bsp.lo',
-env['POK_PATH']+'/build/'+env['BSP']+'/common/common.lo',
-env['BUILD_DIR']+'deployment.c'])
+env.Program(target = env['BUILD_DIR'] + 'kernel.lo', source = [
+env['POK_PATH'] + '/build/' + env['BSP'] + '/kernel/core.lo',
+env['POK_PATH'] + '/build/' + env['BSP'] + '/kernel/bsps/bsp.lo',
+env['POK_PATH'] + '/build/' + env['BSP'] + '/common/common.lo',
+env['BUILD_DIR'] + 'deployment.c'])
 
 # there should (perhaps) also be padding to get aligned file size
 def merge_partitions(target, source, env):
@@ -179,16 +181,17 @@ stripped_list = [
         action = '$OBJCOPY --strip-all $SOURCE $TARGET')
     for i, part_elf in enumerate(part_elf_list)]
 
-merge_command = pok_env.Command(target = pok_env['BUILD_DIR']+'partitions.bin',
+merge_command = pok_env.Command(
+    target = pok_env['BUILD_DIR'] + 'partitions.bin',
     source = stripped_list,
     action = merge_partitions)
 
-sizes_c_command = pok_env.Command(target = pok_env['BUILD_DIR']+'sizes.c',
+sizes_c_command = pok_env.Command(target = pok_env['BUILD_DIR'] + 'sizes.c',
     source = stripped_list,
     action = create_sizes_c)
 
-compile_sizes = pok_env.Command(target = pok_env['BUILD_DIR']+'sizes.o',
-    source = pok_env['BUILD_DIR']+'sizes.c',
+compile_sizes = pok_env.Command(target = pok_env['BUILD_DIR'] + 'sizes.o',
+    source = pok_env['BUILD_DIR'] + 'sizes.c',
     action = [
         pok_env['CC'] + ' -c -o ' + pok_env['BUILD_DIR'] + 'sizes.o ' +
         pok_env['CFLAGS'] + pok_env['CFLAGS_KERNEL'] +
@@ -206,9 +209,10 @@ ldscript_kernel = pok_env['LDSCRIPT_KERNEL']
 pok_env['LINKFLAGS'] = toolchain.link_flags(pok_env['ARCH'], ldscript_kernel)
 
 
-pok_target = pok_env.Program(target = pok_env['BUILD_DIR']+'pok.elf', source = [
-    pok_env['BUILD_DIR']+'sizes.o',
-    pok_env['BUILD_DIR']+'kernel.lo'])
+pok_target = pok_env.Program(
+    target = pok_env['BUILD_DIR'] + 'pok.elf', source = [
+    pok_env['BUILD_DIR'] + 'sizes.o',
+    pok_env['BUILD_DIR'] + 'kernel.lo'])
 pok_env.Depends(pok_target, [compile_sizes, ldscript_kernel])
 Default(pok_target)
 
