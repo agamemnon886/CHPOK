@@ -41,6 +41,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  */
 
 /**
@@ -544,7 +547,7 @@ static uintptr_t get_resource_addr_from_config(uint8_t bus, uint8_t dev,
  *    2. Set @p base to @p{val & PCI_ROM_ADDRESS_MASK}.
  *    3. Set @p{resource->pci_addr} to @p base.
  *    4. Keep only the bits @p{PCI_ROM_ADDRESS_MASK} of @p size.
- * 10. Otherwise, if @p{(val&PCI_BASE_ADDRESS_SPACE)} is equal to
+ * 10. Otherwise, if @p{(val & PCI_BASE_ADDRESS_SPACE)} is equal to
  *     @p{PCI_BASE_ADDRESS_SPACE_IO}:
  *     1. Set @p{resource->type} to @p{PCI_RESOURCE_TYPE_BAR_IO}.
  *     2. Set @p base to @p{val & PCI_BASE_ADDRESS_IO_MASK}.
@@ -594,7 +597,7 @@ static void pci_fill_resource(pci_dev_t *dev, pci_resource_index_e res_idx)
 
     if (res_idx != PCI_RESOURCE_ROM) {
         reg = PCI_BASE_ADDRESS_0 + ((int32_t) res_idx * 4);
-        mask =  0xffffffffU;
+        mask = 0xffffffffU;
     } else {
         reg = PCI_ROM_ADDRESS;
         mask = PCI_ROM_ADDRESS_MASK;
@@ -611,7 +614,7 @@ static void pci_fill_resource(pci_dev_t *dev, pci_resource_index_e res_idx)
         resource->pci_addr = base;
         size &= PCI_ROM_ADDRESS_MASK;
 
-    } else if ((val&PCI_BASE_ADDRESS_SPACE) == PCI_BASE_ADDRESS_SPACE_IO) {
+    } else if ((val & PCI_BASE_ADDRESS_SPACE) == PCI_BASE_ADDRESS_SPACE_IO) {
         resource->type = PCI_RESOURCE_TYPE_BAR_IO;
         uint32_t base = val & PCI_BASE_ADDRESS_IO_MASK;
         resource->pci_addr = base;
@@ -893,8 +896,10 @@ void pci_list(void)
                         printf("I/O ");
                     } else {
                         printf("%s bit %smem ",
-                            res->mem_flags & PCI_RESOURCE_MEM_MASK_32 ? "32": "<UNSUPPORTED> 64",
-                            res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH ? "prefetch ":"");
+                            res->mem_flags & PCI_RESOURCE_MEM_MASK_32 ? "32" :
+                                "<UNSUPPORTED> 64",
+                            res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH ?
+                                "prefetch " : "");
                     }
                 }
                 else {
@@ -1055,7 +1060,7 @@ void pci_init(void)
 
         pci_dev.bus = dev_config->bus;
         pci_dev.dev = dev_config->dev;
-        pci_dev.fn =  dev_config->fn;
+        pci_dev.fn = dev_config->fn;
 
         {
             uint16_t vendor_id;

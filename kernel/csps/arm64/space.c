@@ -97,6 +97,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -1034,7 +1037,7 @@ void ja_space_init(void)
         }
 
         // Store intermediate result.
-        space->heap_end =  size_total;
+        space->heap_end = size_total;
 
         size_total = ALIGN_VAL(size_total, 16) + space->size_stack;
 

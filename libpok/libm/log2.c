@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * log2().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -123,13 +125,17 @@ log2(double x)		/* wrapper log10 */
 #else
 	double z;
 	z = __ieee754_log2(x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x)) return z;
-	if(x<=0.0) {
-	    if(x==0.0)
-	        return __kernel_standard(x,x,48); /* log2(0) */
-	    else
-	        return __kernel_standard(x,x,49); /* log2(x<0) */
-	} else
+	if(_LIB_VERSION == _IEEE_ || isnan(x)) {
 	    return z;
+	}
+	if(x <= 0.0) {
+	    if(x == 0.0) {
+	        return __kernel_standard(x,x,48); /* log2(0) */
+	    } else {
+	        return __kernel_standard(x,x,49); /* log2(x<0) */
+	    }
+	} else {
+	    return z;
+	}
 #endif
 }

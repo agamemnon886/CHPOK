@@ -31,6 +31,9 @@
  * exponent as if it were normalised, as in FreeBSD's lib/msun/src/s_logbf.c
  * (main, 2813ca7d2514) (it was -126); high and low level requirements of
  * logbf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -113,16 +116,16 @@ two25 = 3.355443200e+07;		/* 0x4c000000 */
  *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_02}
  * - @llrid{LLRQ_LIBM_LOGBF_LOGBF_02}: If @p ix, the bits of @p x without its
  *   sign bit, is at least @p{0x7f800000} (@p x is an infinity or a NaN),
- *   @p logbf() shall return @p{x*x}.
+ *   @p logbf() shall return @p{x * x}.
  *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_03, HLRQ_LIBM_LOGBF_LOGBF_04}
  * - @llrid{LLRQ_LIBM_LOGBF_LOGBF_03}: If @p ix, the bits of @p x without its
  *   sign bit, is not 0 and less than @p{0x00800000} (@p x is subnormal),
- *   @p logbf() shall return @p{(ix>>23)-127-25} converted to a float, with
- *   @p ix the bits of @p{x*two25} without its sign bit.
+ *   @p logbf() shall return @p{(ix >> 23) - 127 - 25} converted to a float,
+ *   with @p ix the bits of @p{x * two25} without its sign bit.
  *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_01}
  * - @llrid{LLRQ_LIBM_LOGBF_LOGBF_04}: If @p ix, the bits of @p x without its
  *   sign bit, is at least @p{0x00800000} and less than @p{0x7f800000},
- *   @p logbf() shall return @p{(ix>>23)-127} converted to a float.
+ *   @p logbf() shall return @p{(ix >> 23) - 127} converted to a float.
  *   @traced_from{HLRQ_LIBM_LOGBF_LOGBF_01}
  *
  * @design
@@ -133,17 +136,17 @@ two25 = 3.355443200e+07;		/* 0x4c000000 */
  *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_01}, @llrref{LLRQ_LIBM_LOGBF_LOGBF_02},
  *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_03}, @llrref{LLRQ_LIBM_LOGBF_LOGBF_04}
  * 3. If @p ix is equal to @p 0: @llrref{LLRQ_LIBM_LOGBF_LOGBF_01}
- *    1. Return @p{(float)-1.0/fabsf(x)}.
+ *    1. Return @p{(float)-1.0 / fabsf(x)}.
  * 4. If @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_LOGBF_LOGBF_02}
- *    1. Return @p{x*x}.
+ *    1. Return @p{x * x}.
  * 5. If @p ix is less than @p{0x00800000}: @llrref{LLRQ_LIBM_LOGBF_LOGBF_03}
  *    1. Multiply @p x by @p two25.
  *    2. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
  *    3. Keep only the bits @p{0x7fffffff} of @p ix.
- *    4. Return @p{(float) ((ix>>23)-127-25)}.
+ *    4. Return @p{(float) ((ix >> 23) - 127 - 25)}.
  * 6. Otherwise: @llrref{LLRQ_LIBM_LOGBF_LOGBF_04}
- *    1. Return @p{(float) ((ix>>23)-127)}.
+ *    1. Return @p{(float) ((ix >> 23) - 127)}.
  *
  * @calls
  * - fabsf()
@@ -154,13 +157,18 @@ logbf(float x)
 	int32_t ix;
 	GET_FLOAT_WORD(ix,x);
 	ix &= 0x7fffffff;			/* high |x| */
-	if(ix==0) return (float)-1.0/fabsf(x);
-	if(ix>=0x7f800000) return x*x;
-	if(ix<0x00800000) {
+	if(ix == 0) {
+		return (float)-1.0 / fabsf(x);
+	}
+	if(ix >= 0x7f800000) {
+		return x * x;
+	}
+	if(ix < 0x00800000) {
 		x *= two25;		 /* convert subnormal x to normal */
 		GET_FLOAT_WORD(ix,x);
 		ix &= 0x7fffffff;
-		return (float) ((ix>>23)-127-25);
-	} else
-		return (float) ((ix>>23)-127);
+		return (float) ((ix >> 23) - 127 - 25);
+	} else {
+		return (float) ((ix >> 23) - 127);
+	}
 }

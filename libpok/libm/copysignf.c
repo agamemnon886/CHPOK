@@ -29,6 +29,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
  * copysignf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -102,7 +104,7 @@
  * 2. Use the macro @p GET_FLOAT_WORD() with the arguments @p iy and @p y.
  *    @llrref{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  * 3. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
- *    @p{(ix&0x7fffffff)|(iy&0x80000000)}.
+ *    @p{(ix & 0x7fffffff) | (iy & 0x80000000)}.
  *    @llrref{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  * 4. Return @p x. @llrref{LLRQ_LIBM_COPYSIGNF_COPYSIGNF_01}
  *
@@ -115,6 +117,6 @@ copysignf(float x, float y)
 	uint32_t ix,iy;
 	GET_FLOAT_WORD(ix,x);
 	GET_FLOAT_WORD(iy,y);
-	SET_FLOAT_WORD(x,(ix&0x7fffffff)|(iy&0x80000000));
+	SET_FLOAT_WORD(x,(ix & 0x7fffffff) | (iy & 0x80000000));
         return x;
 }

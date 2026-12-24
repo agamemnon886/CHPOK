@@ -18,6 +18,9 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -47,7 +50,7 @@
 #define GLOBAL
 #define RIGHT_SHIFT(x,shft)	((x) >> (shft))
 #define ONE	((INT32) 1)
-#define DESCALE(x,n)  RIGHT_SHIFT((x) + (ONE << ((n)-1)), n)
+#define DESCALE(x,n)  RIGHT_SHIFT((x) + (ONE << ((n) - 1)), n)
 #define SHIFT_TEMPS
 
 
@@ -202,7 +205,7 @@ jpeg_fdct_islow ()
   /* furthermore, we scale the results by 2**PASS1_BITS. */
 
   dataptr = data;
-  for (ctr = DCTSIZE-1; ctr >= 0; ctr--) {
+  for (ctr = DCTSIZE - 1; ctr >= 0; ctr--) {
     tmp0 = dataptr[0] + dataptr[7];
     tmp7 = dataptr[0] - dataptr[7];
     tmp1 = dataptr[1] + dataptr[6];
@@ -226,9 +229,9 @@ jpeg_fdct_islow ()
 
     z1 = MULTIPLY(tmp12 + tmp13, FIX_0_541196100);
     dataptr[2] = (DCTELEM) DESCALE(z1 + MULTIPLY(tmp13, FIX_0_765366865),
-				   CONST_BITS-PASS1_BITS);
+				   CONST_BITS - PASS1_BITS);
     dataptr[6] = (DCTELEM) DESCALE(z1 + MULTIPLY(tmp12, - FIX_1_847759065),
-				   CONST_BITS-PASS1_BITS);
+				   CONST_BITS - PASS1_BITS);
 
     /* Odd part per figure 8 --- note paper omits factor of sqrt(2).
      * cK represents cos(K*pi/16).
@@ -253,10 +256,10 @@ jpeg_fdct_islow ()
     z3 += z5;
     z4 += z5;
 
-    dataptr[7] = (DCTELEM) DESCALE(tmp4 + z1 + z3, CONST_BITS-PASS1_BITS);
-    dataptr[5] = (DCTELEM) DESCALE(tmp5 + z2 + z4, CONST_BITS-PASS1_BITS);
-    dataptr[3] = (DCTELEM) DESCALE(tmp6 + z2 + z3, CONST_BITS-PASS1_BITS);
-    dataptr[1] = (DCTELEM) DESCALE(tmp7 + z1 + z4, CONST_BITS-PASS1_BITS);
+    dataptr[7] = (DCTELEM) DESCALE(tmp4 + z1 + z3, CONST_BITS - PASS1_BITS);
+    dataptr[5] = (DCTELEM) DESCALE(tmp5 + z2 + z4, CONST_BITS - PASS1_BITS);
+    dataptr[3] = (DCTELEM) DESCALE(tmp6 + z2 + z3, CONST_BITS - PASS1_BITS);
+    dataptr[1] = (DCTELEM) DESCALE(tmp7 + z1 + z4, CONST_BITS - PASS1_BITS);
 
     dataptr += DCTSIZE;		/* advance pointer to next row */
   }
@@ -267,15 +270,15 @@ jpeg_fdct_islow ()
    */
 
   dataptr = data;
-  for (ctr = DCTSIZE-1; ctr >= 0; ctr--) {
-    tmp0 = dataptr[DCTSIZE*0] + dataptr[DCTSIZE*7];
-    tmp7 = dataptr[DCTSIZE*0] - dataptr[DCTSIZE*7];
-    tmp1 = dataptr[DCTSIZE*1] + dataptr[DCTSIZE*6];
-    tmp6 = dataptr[DCTSIZE*1] - dataptr[DCTSIZE*6];
-    tmp2 = dataptr[DCTSIZE*2] + dataptr[DCTSIZE*5];
-    tmp5 = dataptr[DCTSIZE*2] - dataptr[DCTSIZE*5];
-    tmp3 = dataptr[DCTSIZE*3] + dataptr[DCTSIZE*4];
-    tmp4 = dataptr[DCTSIZE*3] - dataptr[DCTSIZE*4];
+  for (ctr = DCTSIZE - 1; ctr >= 0; ctr--) {
+    tmp0 = dataptr[DCTSIZE * 0] + dataptr[DCTSIZE * 7];
+    tmp7 = dataptr[DCTSIZE * 0] - dataptr[DCTSIZE * 7];
+    tmp1 = dataptr[DCTSIZE * 1] + dataptr[DCTSIZE * 6];
+    tmp6 = dataptr[DCTSIZE * 1] - dataptr[DCTSIZE * 6];
+    tmp2 = dataptr[DCTSIZE * 2] + dataptr[DCTSIZE * 5];
+    tmp5 = dataptr[DCTSIZE * 2] - dataptr[DCTSIZE * 5];
+    tmp3 = dataptr[DCTSIZE * 3] + dataptr[DCTSIZE * 4];
+    tmp4 = dataptr[DCTSIZE * 3] - dataptr[DCTSIZE * 4];
 
     /* Even part per LL&M figure 1 --- note that published figure is faulty;
      * rotator "sqrt(2)*c1" should be "sqrt(2)*c6".
@@ -286,14 +289,16 @@ jpeg_fdct_islow ()
     tmp11 = tmp1 + tmp2;
     tmp12 = tmp1 - tmp2;
 
-    dataptr[DCTSIZE*0] = (DCTELEM) DESCALE(tmp10 + tmp11, PASS1_BITS);
-    dataptr[DCTSIZE*4] = (DCTELEM) DESCALE(tmp10 - tmp11, PASS1_BITS);
+    dataptr[DCTSIZE * 0] = (DCTELEM) DESCALE(tmp10 + tmp11, PASS1_BITS);
+    dataptr[DCTSIZE * 4] = (DCTELEM) DESCALE(tmp10 - tmp11, PASS1_BITS);
 
     z1 = MULTIPLY(tmp12 + tmp13, FIX_0_541196100);
-    dataptr[DCTSIZE*2] = (DCTELEM) DESCALE(z1 + MULTIPLY(tmp13, FIX_0_765366865),
-					   CONST_BITS+PASS1_BITS);
-    dataptr[DCTSIZE*6] = (DCTELEM) DESCALE(z1 + MULTIPLY(tmp12, - FIX_1_847759065),
-					   CONST_BITS+PASS1_BITS);
+    dataptr[DCTSIZE * 2] = (DCTELEM) DESCALE(z1 +
+					   MULTIPLY(tmp13, FIX_0_765366865),
+					   CONST_BITS + PASS1_BITS);
+    dataptr[DCTSIZE * 6] = (DCTELEM) DESCALE(z1 +
+					   MULTIPLY(tmp12, - FIX_1_847759065),
+					   CONST_BITS + PASS1_BITS);
 
     /* Odd part per figure 8 --- note paper omits factor of sqrt(2).
      * cK represents cos(K*pi/16).
@@ -318,14 +323,14 @@ jpeg_fdct_islow ()
     z3 += z5;
     z4 += z5;
 
-    dataptr[DCTSIZE*7] = (DCTELEM) DESCALE(tmp4 + z1 + z3,
-					   CONST_BITS+PASS1_BITS);
-    dataptr[DCTSIZE*5] = (DCTELEM) DESCALE(tmp5 + z2 + z4,
-					   CONST_BITS+PASS1_BITS);
-    dataptr[DCTSIZE*3] = (DCTELEM) DESCALE(tmp6 + z2 + z3,
-					   CONST_BITS+PASS1_BITS);
-    dataptr[DCTSIZE*1] = (DCTELEM) DESCALE(tmp7 + z1 + z4,
-					   CONST_BITS+PASS1_BITS);
+    dataptr[DCTSIZE * 7] = (DCTELEM) DESCALE(tmp4 + z1 + z3,
+					   CONST_BITS + PASS1_BITS);
+    dataptr[DCTSIZE * 5] = (DCTELEM) DESCALE(tmp5 + z2 + z4,
+					   CONST_BITS + PASS1_BITS);
+    dataptr[DCTSIZE * 3] = (DCTELEM) DESCALE(tmp6 + z2 + z3,
+					   CONST_BITS + PASS1_BITS);
+    dataptr[DCTSIZE * 1] = (DCTELEM) DESCALE(tmp7 + z1 + z4,
+					   CONST_BITS + PASS1_BITS);
 
     dataptr++;			/* advance pointer to next column */
   }
@@ -386,10 +391,10 @@ int main()
 
 
     /* Set DCT manipulation process */
-    th_attr_dct.ENTRY_POINT   = dct_thread;
-    th_attr_dct.DEADLINE      = HARD;
-    th_attr_dct.PERIOD        = 100000000;
-    th_attr_dct.STACK_SIZE    = 8192;
+    th_attr_dct.ENTRY_POINT = dct_thread;
+    th_attr_dct.DEADLINE = HARD;
+    th_attr_dct.PERIOD = 100000000;
+    th_attr_dct.STACK_SIZE = 8192;
     th_attr_dct.TIME_CAPACITY = 100000000;
     th_attr_dct.BASE_PRIORITY = 1;
     memcpy(th_attr_dct.NAME, "DCT_A653\0", 9 * sizeof(char));

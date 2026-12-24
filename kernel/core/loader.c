@@ -66,6 +66,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: the image is taken from the
  * archive as an element of the array __archive2_begin (it was an offset from
  * the address of a single char, which is undefined behaviour).
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -379,8 +381,8 @@ void jet_loader_elf_load   (uint8_t elf_id,
     elf_header = (const Elf_Ehdr*)elf_start;
 
     if ((elf_header->e_ident[0] != 0x7fU) ||
-         (elf_header->e_ident[1] != 0x45U) ||     /* 'E' */
-         (elf_header->e_ident[2] != 0x4cU) ||     /* 'L' */
+         (elf_header->e_ident[1] != 0x45U) || /* 'E' */
+         (elf_header->e_ident[2] != 0x4cU) || /* 'L' */
          (elf_header->e_ident[3] != 0x46U))       /* 'F' */
     {
         (void) printf("Partition's ELF has incorrect format");

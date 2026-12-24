@@ -20,6 +20,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the port names are passed as
  * QUEUING_PORT_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 #include <stdio.h>
 #include <string.h>
@@ -39,7 +42,7 @@ static void first_process(void)
     char msg[64];
 
     /* Wait a little until second partition is initialized */
-    TIMED_WAIT(SECOND/5, &ret);
+    TIMED_WAIT(SECOND / 5, &ret);
 
     for (int32_t i = 0; i < 30; i++) {
         printf("P1: sending %d msg\n", i);

@@ -26,6 +26,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: the descriptions name the XSI
  * option; high and low level requirements of j1() and y1().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -84,7 +87,7 @@
  * - @hlrid{HLRQ_LIBM_J1_J1_02}: If @p x is finite and its magnitude is at least
  *   0.5, @p j1() shall return the Bessel function of the first kind of order 1
  *   of @p x with an error not greater than 5 ulp of the larger of the magnitude
- *   of the exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of its
+ *   of the exact value and @p{sqrt(2 / (pi * |x|))}, the amplitude of its
  *   oscillation, when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_J1_J1_01}
@@ -122,11 +125,14 @@ j1(double x)		/* wrapper j1 */
 #else
 	double z;
 	z = __ieee754_j1(x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x) ) return z;
-	if(fabs(x)>X_TLOSS) {
+	if(_LIB_VERSION == _IEEE_ || isnan(x) ) {
+		return z;
+	}
+	if(fabs(x) > X_TLOSS) {
 	        return __kernel_standard(x,x,36); /* j1(|x|>X_TLOSS) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }
 
@@ -161,8 +167,8 @@ j1(double x)		/* wrapper j1 */
  * - @hlrid{HLRQ_LIBM_J1_Y1_02}: If @p x is finite and at least 0.5, @p y1()
  *   shall return the Bessel function of the second kind of order 1 of @p x with
  *   an error not greater than 5 ulp of the larger of the magnitude of the exact
- *   value and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation, when the
- *   rounding direction is to nearest.
+ *   value and @p{sqrt(2 / (pi * |x|))}, the amplitude of its oscillation, when
+ *   the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_J1_Y1_01}
  * - @hlrid{HLRQ_LIBM_J1_Y1_03}: If @p x is +0 or -0, @p y1() shall return
@@ -208,18 +214,22 @@ y1(double x)		/* wrapper y1 */
 #else
 	double z;
 	z = __ieee754_y1(x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x) ) return z;
+	if(_LIB_VERSION == _IEEE_ || isnan(x) ) {
+		return z;
+	}
         if(x <= 0.0){
-                if(x==0.0)
+                if(x == 0.0) {
                     /* d= -one/(x-x); */
                     return __kernel_standard(x,x,10);
-                else
+                } else {
                     /* d = zero/(x-x); */
                     return __kernel_standard(x,x,11);
+                }
         }
-	if(x>X_TLOSS) {
+	if(x > X_TLOSS) {
 	        return __kernel_standard(x,x,37); /* y1(x>X_TLOSS) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

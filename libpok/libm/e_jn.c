@@ -40,7 +40,9 @@
  * __ieee754_jn() and __ieee754_yn().
  * Modified by Kirill Brazhnikov, 2026-12-24: The conditional expressions with
  * constants on both sides, which clang computes both, are if statements, and
- * the bodies of these are in braces.
+ * the bodies of these are in braces. One space on each side of the binary
+ * operators, also in the code that the comments quote; the bodies of if, else
+ * and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -93,11 +95,11 @@
 #include <math.h>
 
 static const double
-invsqrtpi=  5.64189583547756279280e-01, /* 0x3FE20DD7, 0x50429B6D */
-two   =  2.00000000000000000000e+00, /* 0x40000000, 0x00000000 */
-one   =  1.00000000000000000000e+00; /* 0x3FF00000, 0x00000000 */
+invsqrtpi = 5.64189583547756279280e-01, /* 0x3FE20DD7, 0x50429B6D */
+two = 2.00000000000000000000e+00, /* 0x40000000, 0x00000000 */
+one = 1.00000000000000000000e+00; /* 0x3FF00000, 0x00000000 */
 
-static const double zero  =  0.00000000000000000000e+00;
+static const double zero = 0.00000000000000000000e+00;
 
 /**
  * @funcname __ieee754_jn
@@ -159,7 +161,7 @@ static const double zero  =  0.00000000000000000000e+00;
  *   finite with a magnitude of at least 0.5, @p{__ieee754_jn()} shall return
  *   the Bessel function of the first kind of order @p n of @p x with an error
  *   not greater than 5 ulp of the larger of the magnitude of the exact value
- *   and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation, when the
+ *   and @p{sqrt(2 / (pi * |x|))}, the amplitude of its oscillation, when the
  *   rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_JN___IEEE754_JN_03, LLRQ_LIBM_E_JN___IEEE754_JN_04,
@@ -182,8 +184,9 @@ static const double zero  =  0.00000000000000000000e+00;
  *   least 2 and @p x is finite with a magnitude of at least that of @p n,
  *   @p{__ieee754_jn()} shall return the Bessel function of the first kind of
  *   order @p n of @p x with an error not greater than @p{|n| + 5} ulp of the
- *   larger of the magnitude of the exact value and @p{sqrt(2/(pi*|x|))}, the
- *   amplitude of its oscillation, when the rounding direction is to nearest.
+ *   larger of the magnitude of the exact value and @p{sqrt(2 / (pi * |x|))},
+ *   the amplitude of its oscillation, when the rounding direction is to
+ *   nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_JN___IEEE754_JN_03, LLRQ_LIBM_E_JN___IEEE754_JN_04,
  *     LLRQ_LIBM_E_JN___IEEE754_JN_07, LLRQ_LIBM_E_JN___IEEE754_JN_09,
@@ -235,9 +238,9 @@ static const double zero  =  0.00000000000000000000e+00;
  *
  * @llr
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_01}: If
- *   @p{(ix|((uint32_t)(lx|-lx))>>31)}, with @p ix the high word of @p x without
- *   its sign bit and @p lx its low word, is greater than @p{0x7ff00000} (@p x
- *   is a NaN), @p{__ieee754_jn()} shall return @p{x+x}.
+ *   @p{(ix | ((uint32_t)(lx | -lx)) >> 31)}, with @p ix the high word of @p x
+ *   without its sign bit and @p lx its low word, is greater than @p{0x7ff00000}
+ *   (@p x is a NaN), @p{__ieee754_jn()} shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_12}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_02}: If @p hx, the high word of @p x, is
  *   @p{0x7ff00000} (@p x is +infinity), @p{__ieee754_jn()} shall return
@@ -245,7 +248,7 @@ static const double zero  =  0.00000000000000000000e+00;
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_09}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_03}: If @p x is not a NaN or +infinity
  *   and @p n is less than 0, @p{__ieee754_jn()} shall set @p un to
- *   @p{0U-(uint32_t)n}, the magnitude of @p n, @p x to @p{-x}, and toggle the
+ *   @p{0U - (uint32_t)n}, the magnitude of @p n, @p x to @p{-x}, and toggle the
  *   bit @p{0x80000000} of @p hx.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_01,
  *     HLRQ_LIBM_E_JN___IEEE754_JN_02, HLRQ_LIBM_E_JN___IEEE754_JN_03,
@@ -273,15 +276,15 @@ static const double zero  =  0.00000000000000000000e+00;
  *     HLRQ_LIBM_E_JN___IEEE754_JN_08, HLRQ_LIBM_E_JN___IEEE754_JN_10,
  *     HLRQ_LIBM_E_JN___IEEE754_JN_11}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_07}: If @p un, the magnitude of @p n, is
- *   at least 2, @p{__ieee754_jn()} shall set @p sgn to @p{(un&1)&(hx>>31)}, 1
- *   if @p un is odd and the sign bit of @p hx is set and 0 if not, and call
- *   @p fabs() once with @p x and set @p x to its result.
+ *   at least 2, @p{__ieee754_jn()} shall set @p sgn to @p{(un & 1) & (hx >>
+ *   31)}, 1 if @p un is odd and the sign bit of @p hx is set and 0 if not, and
+ *   call @p fabs() once with @p x and set @p x to its result.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03,
  *     HLRQ_LIBM_E_JN___IEEE754_JN_04, HLRQ_LIBM_E_JN___IEEE754_JN_06,
  *     HLRQ_LIBM_E_JN___IEEE754_JN_07, HLRQ_LIBM_E_JN___IEEE754_JN_08,
  *     HLRQ_LIBM_E_JN___IEEE754_JN_10, HLRQ_LIBM_E_JN___IEEE754_JN_11}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_08}: If @p un is at least 2 and
- *   @p{(ix|lx)} is 0 or @p ix is at least @p{0x7ff00000} (@p x is +0, -0 or
+ *   @p{(ix | lx)} is 0 or @p ix is at least @p{0x7ff00000} (@p x is +0, -0 or
  *   -infinity), @p{__ieee754_jn()} shall set @p b to @p{zero}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_06,
  *     HLRQ_LIBM_E_JN___IEEE754_JN_07, HLRQ_LIBM_E_JN___IEEE754_JN_08,
@@ -289,17 +292,17 @@ static const double zero  =  0.00000000000000000000e+00;
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_09}: If @p un is at least 2, @p x is
  *   finite and not zero, @p{(double)un} is not greater than the magnitude of
  *   @p x and @p ix is at least @p{0x52D00000}, @p{__ieee754_jn()} shall call
- *   @p cos() and @p sin() once each with @p x, set @p temp, for @p{un&3} equal
- *   to 0, 1, 2 and 3, to @p{cos(x)+sin(x)}, @p{-cos(x)+sin(x)},
- *   @p{-cos(x)-sin(x)} and @p{cos(x)-sin(x)}, call @p sqrt() once with @p x and
- *   set @p b to @p{invsqrtpi*temp/sqrt(x)}.
+ *   @p cos() and @p sin() once each with @p x, set @p temp, for @p{un & 3}
+ *   equal to 0, 1, 2 and 3, to @p{cos(x) + sin(x)}, @p{-cos(x) + sin(x)},
+ *   @p{-cos(x) - sin(x)} and @p{cos(x) - sin(x)}, call @p sqrt() once with @p x
+ *   and set @p b to @p{invsqrtpi * temp / sqrt(x)}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_04}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_10}: If @p un is at least 2, @p x is
  *   finite and not zero, @p{(double)un} is not greater than the magnitude of
  *   @p x and @p ix is less than @p{0x52D00000}, @p{__ieee754_jn()} shall call
  *   @p{__ieee754_j0()} and @p{__ieee754_j1()} once each with @p x and set @p a
- *   and @p b to their results, then, for @p i from 1 to @p{un-1}, set @p b to
- *   @p{b*((two*(double)i)/x) - a} and @p a to the previous @p b.
+ *   and @p b to their results, then, for @p i from 1 to @p{un - 1}, set @p b to
+ *   @p{b * ((two * (double)i) / x) - a} and @p a to the previous @p b.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_04}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_11}: If @p un is at least 2, @p x is not
  *   zero, @p ix is less than @p{0x3e100000} and @p un is greater than 33,
@@ -307,49 +310,49 @@ static const double zero  =  0.00000000000000000000e+00;
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_12}: If @p un is at least 2 and not
  *   greater than 33, @p x is not zero and @p ix is less than @p{0x3e100000},
- *   @p{__ieee754_jn()} shall set @p temp and @p b to @p{x*0.5} and @p a to
+ *   @p{__ieee754_jn()} shall set @p temp and @p b to @p{x * 0.5} and @p a to
  *   @p{one}, then, for @p i from 2 to @p un, multiply @p a by @p{(double)i} and
- *   @p b by @p temp, and then set @p b to @p{b/a}.
+ *   @p b by @p temp, and then set @p b to @p{b / a}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_13}: If @p un is at least 2, @p x is not
  *   zero and @p{(double)un} is greater than the magnitude of @p x, and @p ix,
  *   the high word of @p x without its sign bit, is at least @p{0x3e100000},
- *   @p{__ieee754_jn()} shall set @p w to @p{(two*(double)un)/x}, @p h to
- *   @p{2.0/(double)x}, @p q0 to @p w, @p z to @p{w+h}, @p q1 to @p{w*z - 1.0}
- *   and @p k to 1, then, while @p q1 is less than @p{1.0e9}, add 1 to @p k and
- *   @p h to @p z, and set @p q1 to @p{z*q1 - q0} and @p q0 to the previous
- *   @p q1.
+ *   @p{__ieee754_jn()} shall set @p w to @p{(two * (double)un) / x}, @p h to
+ *   @p{2.0 / (double)x}, @p q0 to @p w, @p z to @p{w + h}, @p q1 to @p{w * z -
+ *   1.0} and @p k to 1, then, while @p q1 is less than @p{1.0e9}, add 1 to @p k
+ *   and @p h to @p z, and set @p q1 to @p{z * q1 - q0} and @p q0 to the
+ *   previous @p q1.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_14}: If @p un is at least 2, @p x is not
  *   zero and @p{(double)un} is greater than the magnitude of @p x, and @p ix,
  *   the high word of @p x without its sign bit, is at least @p{0x3e100000},
- *   @p{__ieee754_jn()} shall set @p dm to @p{two*(double)un} and @p t to
- *   @p{zero}, then, for @p di from @p{two*((double)un+(double)k)} down to @p dm
- *   in steps of @p{two}, set @p t to @p{one/(di/x-t)}, and then set @p a to
- *   @p t and @p b to @p{one}.
+ *   @p{__ieee754_jn()} shall set @p dm to @p{two * (double)un} and @p t to
+ *   @p{zero}, then, for @p di from @p{two * ((double)un + (double)k)} down to
+ *   @p dm in steps of @p{two}, set @p t to @p{one / (di / x - t)}, and then set
+ *   @p a to @p t and @p b to @p{one}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_15}: If @p un is at least 2, @p x is not
  *   zero and @p{(double)un} is greater than the magnitude of @p x, and @p ix,
  *   the high word of @p x without its sign bit, is at least @p{0x3e100000},
- *   @p{__ieee754_jn()} shall set @p v to @p{two/x}, call @p fabs() once with
- *   @p{v*(double)un}, call @p{__ieee754_log()} once with its result and set
+ *   @p{__ieee754_jn()} shall set @p v to @p{two / x}, call @p fabs() once with
+ *   @p{v * (double)un}, call @p{__ieee754_log()} once with its result and set
  *   @p tmp to @p{(double)un} times the logarithm.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_16}: If @p un is at least 2, @p x is not
  *   zero and @p{(double)un} is greater than the magnitude of @p x, and @p ix,
  *   the high word of @p x without its sign bit, is at least @p{0x3e100000} and
  *   @p tmp is less than @p{7.09782712893383973096e+02}, @p{__ieee754_jn()}
- *   shall, for @p i from @p{un-1} down to 1 with @p di from
- *   @p{two*(double)(un-1)} down in steps of @p{two}, set @p b to @p{(b*di)/x -
- *   a} and @p a to the previous @p b.
+ *   shall, for @p i from @p{un - 1} down to 1 with @p di from
+ *   @p{two * (double)(un - 1)} down in steps of @p{two}, set @p b to @p{(b *
+ *   di) / x - a} and @p a to the previous @p b.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_17}: If @p un is at least 2, @p x is not
  *   zero and @p{(double)un} is greater than the magnitude of @p x, and @p ix,
  *   the high word of @p x without its sign bit, is at least @p{0x3e100000} and
  *   @p tmp is not less than @p{7.09782712893383973096e+02}, @p{__ieee754_jn()}
- *   shall, for @p i from @p{un-1} down to 1 with @p di from
- *   @p{two*(double)(un-1)} down in steps of @p{two}, set @p b to @p{(b*di)/x -
- *   a} and @p a to the previous @p b.
+ *   shall, for @p i from @p{un - 1} down to 1 with @p di from
+ *   @p{two * (double)(un - 1)} down in steps of @p{two}, set @p b to @p{(b *
+ *   di) / x - a} and @p a to the previous @p b.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_18}: If and only if @p un is at least 2,
  *   @p x is not zero and @p{(double)un} is greater than the magnitude of @p x,
@@ -369,13 +372,13 @@ static const double zero  =  0.00000000000000000000e+00;
  *   zero and @p{(double)un} is greater than the magnitude of @p x, and @p ix,
  *   the high word of @p x without its sign bit, is at least @p{0x3e100000} and
  *   the magnitude of @p z is not less than that of @p w, as @p fabs() gives
- *   them, @p{__ieee754_jn()} shall set @p b to @p{(t*z/b)}.
+ *   them, @p{__ieee754_jn()} shall set @p b to @p{(t * z / b)}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_21}: If @p un is at least 2, @p x is not
  *   zero and @p{(double)un} is greater than the magnitude of @p x, and @p ix,
  *   the high word of @p x without its sign bit, is at least @p{0x3e100000} and
  *   the magnitude of @p z is less than that of @p w, as @p fabs() gives them,
- *   @p{__ieee754_jn()} shall set @p b to @p{(t*w/a)}.
+ *   @p{__ieee754_jn()} shall set @p b to @p{(t * w / a)}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_JN_03}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_JN_22}: If @p un is at least 2 and @p sgn
  *   is 1, @p{__ieee754_jn()} shall return @p{-b}.
@@ -437,7 +440,7 @@ static const double zero  =  0.00000000000000000000e+00;
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_21},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_22},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_23}
- * 3. Set @p ix to @p{0x7fffffff&hx}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_01},
+ * 3. Set @p ix to @p{0x7fffffff & hx}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_01},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_02},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_03},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_04},
@@ -460,14 +463,14 @@ static const double zero  =  0.00000000000000000000e+00;
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_21},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_22},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_23}
- * 4. If @p{(ix|((uint32_t)(lx|-lx))>>31)} is greater than @p{0x7ff00000}:
+ * 4. If @p{(ix | ((uint32_t)(lx | -lx)) >> 31)} is greater than @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_01}
- *    1. Return @p{x+x}.
+ *    1. Return @p{x + x}.
  * 5. If @p hx is equal to @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_02}
  *    1. Return @p{zero}.
  * 6. If @p n is less than @p 0: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_03}
- *    1. Set @p un to @p{0U-(uint32_t)n}.
+ *    1. Set @p un to @p{0U - (uint32_t)n}.
  *    2. Set @p x to @p{-x}.
  *    3. Toggle the bits @p{0x80000000} in @p hx.
  * 7. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_04}
@@ -476,11 +479,11 @@ static const double zero  =  0.00000000000000000000e+00;
  *    1. Call @p{__ieee754_j0()} with the argument @p x, and return its result.
  * 9. If @p un is equal to @p 1: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_06}
  *    1. Call @p{__ieee754_j1()} with the argument @p x, and return its result.
- * 10. Set @p sgn to @p{(un&1)&(hx>>31)}.
+ * 10. Set @p sgn to @p{(un & 1) & (hx >> 31)}.
  *     @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_07}
  * 11. Call @p fabs() with the argument @p x, and store the result in @p x.
  *     @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_07}
- * 12. If @p{(ix|lx)} is equal to @p 0 or @p ix is greater than or equal to
+ * 12. If @p{(ix | lx)} is equal to @p 0 or @p ix is greater than or equal to
  *     @p{0x7ff00000}: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_08}
  *     1. Set @p b to @p{zero}.
  * 13. Otherwise, if @p{(double)un} is less than or equal to @p x:
@@ -488,20 +491,20 @@ static const double zero  =  0.00000000000000000000e+00;
  *     @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_10}
  *     1. If @p ix is greater than or equal to @p{0x52D00000}:
  *        @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_09}
- *        1. Depending on @p{un&3}:
+ *        1. Depending on @p{un & 3}:
  *           1. Case @p 0:
- *              1. Set @p temp to @p{cos(x)+sin(x)}.
+ *              1. Set @p temp to @p{cos(x) + sin(x)}.
  *              2. Leave the switch.
  *           2. Case @p 1:
- *              1. Set @p temp to @p{-cos(x)+sin(x)}.
+ *              1. Set @p temp to @p{-cos(x) + sin(x)}.
  *              2. Leave the switch.
  *           3. Case @p 2:
- *              1. Set @p temp to @p{-cos(x)-sin(x)}.
+ *              1. Set @p temp to @p{-cos(x) - sin(x)}.
  *              2. Leave the switch.
  *           4. Case @p 3:
- *              1. Set @p temp to @p{cos(x)-sin(x)}.
+ *              1. Set @p temp to @p{cos(x) - sin(x)}.
  *              2. Leave the switch.
- *        2. Set @p b to @p{invsqrtpi*temp/sqrt(x)}.
+ *        2. Set @p b to @p{invsqrtpi * temp / sqrt(x)}.
  *     2. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_10}
  *        1. Call @p{__ieee754_j0()} with the argument @p x, and store the
  *           result in @p a.
@@ -510,7 +513,7 @@ static const double zero  =  0.00000000000000000000e+00;
  *        3. Set @p i to @p 1; then while @p i is less than @p un, repeat (after
  *           each pass: increment @p i):
  *           1. Set @p temp to @p b.
- *           2. Set @p b to @p{b*((two*(double)i)/x) - a}.
+ *           2. Set @p b to @p{b * ((two * (double)i) / x) - a}.
  *           3. Set @p a to @p temp.
  * 14. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_11},
  *     @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_12},
@@ -530,61 +533,62 @@ static const double zero  =  0.00000000000000000000e+00;
  *           @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_11}
  *           1. Set @p b to @p{zero}.
  *        2. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_12}
- *           1. Set @p temp to @p{x*0.5}.
+ *           1. Set @p temp to @p{x * 0.5}.
  *           2. Set @p b to @p temp.
  *           3. Set @p a to @p{one}. Set @p i to @p 2; then while @p i is less
  *              than or equal to @p un, repeat (after each pass: increment
  *              @p i):
  *              1. Multiply @p a by @p{(double)i}.
  *              2. Multiply @p b by @p temp.
- *           4. Set @p b to @p{b/a}.
+ *           4. Set @p b to @p{b / a}.
  *     2. Otherwise:
- *        1. Set @p w to @p{(two*(double)un)/x}.
+ *        1. Set @p w to @p{(two * (double)un) / x}.
  *           @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
- *        2. Set @p h to @p{2.0/(double)x}.
+ *        2. Set @p h to @p{2.0 / (double)x}.
  *           @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
  *        3. Set @p q0 to @p w. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
- *        4. Set @p z to @p{w+h}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
- *        5. Set @p q1 to @p{w*z - 1.0}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
+ *        4. Set @p z to @p{w + h}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
+ *        5. Set @p q1 to @p{w * z - 1.0}.
+ *           @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
  *        6. Set @p k to @p 1. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
  *        7. While @p q1 is less than @p{1.0e9}:
  *           @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_13}
  *           1. Add @p 1 to @p k.
  *           2. Add @p h to @p z.
- *           3. Set @p tmp to @p{z*q1 - q0}.
+ *           3. Set @p tmp to @p{z * q1 - q0}.
  *           4. Set @p q0 to @p q1.
  *           5. Set @p q1 to @p tmp.
- *        8. Set @p dm to @p{two*(double)un}.
+ *        8. Set @p dm to @p{two * (double)un}.
  *           @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_14}
- *        9. Set @p t to @p{zero}. Set @p di to @p{two*((double)un+(double)k)};
- *           then while @p di is greater than or equal to @p dm, repeat (after
- *           each pass: subtract @p{two} from @p di):
+ *        9. Set @p t to @p{zero}. Set @p di to @p{two * ((double)un +
+ *           (double)k)}; then while @p di is greater than or equal to @p dm,
+ *           repeat (after each pass: subtract @p{two} from @p di):
  *           @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_14}
- *           1. Set @p t to @p{one/(di/x-t)}.
+ *           1. Set @p t to @p{one / (di / x - t)}.
  *        10. Set @p a to @p t. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_14}
  *        11. Set @p b to @p{one}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_14}
  *        12. Set @p tmp to @p{(double)un}.
  *            @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_15}
- *        13. Set @p v to @p{two/x}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_15}
- *        14. Set @p tmp to @p{tmp*__ieee754_log(fabs(v*tmp))}.
+ *        13. Set @p v to @p{two / x}. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_15}
+ *        14. Set @p tmp to @p{tmp * __ieee754_log(fabs(v * tmp))}.
  *            @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_15}
  *        15. If @p tmp is less than @p{7.09782712893383973096e+02}:
  *            @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_16}
- *            1. Set @p i to @p{un-1}. Set @p di to @p{two*(double)i}; then
+ *            1. Set @p i to @p{un - 1}. Set @p di to @p{two * (double)i}; then
  *               while @p i is greater than @p 0, repeat (after each pass:
  *               decrement @p i):
  *               1. Set @p temp to @p b.
  *               2. Multiply @p b by @p di.
- *               3. Set @p b to @p{b/x - a}.
+ *               3. Set @p b to @p{b / x - a}.
  *               4. Set @p a to @p temp.
  *               5. Subtract @p{two} from @p di.
  *        16. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_17}
- *            1. Set @p i to @p{un-1}. Set @p di to @p{two*(double)i}; then
+ *            1. Set @p i to @p{un - 1}. Set @p di to @p{two * (double)i}; then
  *               while @p i is greater than @p 0, repeat (after each pass:
  *               decrement @p i):
  *               1. Set @p temp to @p b.
  *               2. Multiply @p b by @p di.
- *               3. Set @p b to @p{b/x - a}.
+ *               3. Set @p b to @p{b / x - a}.
  *               4. Set @p a to @p temp.
  *               5. Subtract @p{two} from @p di.
  *               6. If @p b is greater than @p{1e100}:
@@ -598,9 +602,9 @@ static const double zero  =  0.00000000000000000000e+00;
  *            result in @p w. @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_19}
  *        19. If @p{fabs(z)} is greater than or equal to @p{fabs(w)}:
  *            @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_20}
- *            1. Set @p b to @p{(t*z/b)}.
+ *            1. Set @p b to @p{(t * z / b)}.
  *        20. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_21}
- *            1. Set @p b to @p{(t*w/a)}.
+ *            1. Set @p b to @p{(t * w / a)}.
  * 15. If @p sgn is equal to @p 1: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_22}
  *     1. Return @p{-b}.
  * 16. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_JN_23}
@@ -628,26 +632,34 @@ __ieee754_jn(int n, double x)
      * Thus, J(-n,x) = J(n,-x)
      */
 	EXTRACT_WORDS(hx,lx,x);
-	ix = 0x7fffffff&hx;
+	ix = 0x7fffffff & hx;
     /* if J(n,NaN) is NaN */
-	if((ix|((uint32_t)(lx|-lx))>>31)>0x7ff00000) return x+x;
-	if(hx==0x7ff00000) return zero;	/* J(n,+inf) is +0 */
-	if(n<0){
-		un = 0U-(uint32_t)n;	/* |n|, also for INT_MIN */
+	if((ix | ((uint32_t)(lx | -lx)) >> 31) > 0x7ff00000) {
+	    return x + x;
+	}
+	if(hx == 0x7ff00000) {
+	    return zero;	/* J(n,+inf) is +0 */
+	}
+	if(n < 0){
+		un = 0U - (uint32_t)n;	/* |n|, also for INT_MIN */
 		x = -x;
 		hx ^= 0x80000000;
 	} else {
 		un = (uint32_t)n;
 	}
-	if(un==0) return(__ieee754_j0(x));
-	if(un==1) return(__ieee754_j1(x));
-	sgn = (un&1)&(hx>>31);	/* even n -- 0, odd n -- sign(x) */
+	if(un == 0) {
+	    return(__ieee754_j0(x));
+	}
+	if(un == 1) {
+	    return(__ieee754_j1(x));
+	}
+	sgn = (un & 1) & (hx >> 31);	/* even n -- 0, odd n -- sign(x) */
 	x = fabs(x);
-	if((ix|lx)==0||ix>=0x7ff00000) 	/* if x is 0 or inf */
+	if((ix | lx) == 0 || ix >= 0x7ff00000) { 	/* if x is 0 or inf */
 	    b = zero;
-	else if((double)un<=x) {
+	} else if((double)un <= x) {
 		/* Safe to use J(n+1,x)=2n/x *J(n,x)-J(n-1,x) */
-	    if(ix>=0x52D00000) { /* x > 2**302 */
+	    if(ix >= 0x52D00000) { /* x > 2**302 */
     /* (x >> n**2)
      *	    Jn(x) = cos(x-(2n+1)*pi/4)*sqrt(2/x*pi)
      *	    Yn(x) = sin(x-(2n+1)*pi/4)*sqrt(2/x*pi)
@@ -661,36 +673,36 @@ __ieee754_jn(int n, double x)
      *		   2	-s+c		-c-s
      *		   3	 s+c		 c-s
      */
-		switch(un&3) {
-		    case 0: temp =  cos(x)+sin(x); break;
-		    case 1: temp = -cos(x)+sin(x); break;
-		    case 2: temp = -cos(x)-sin(x); break;
-		    case 3: temp =  cos(x)-sin(x); break;
+		switch(un & 3) {
+		    case 0: temp = cos(x) + sin(x); break;
+		    case 1: temp = -cos(x) + sin(x); break;
+		    case 2: temp = -cos(x) - sin(x); break;
+		    case 3: temp = cos(x) - sin(x); break;
 		}
-		b = invsqrtpi*temp/sqrt(x);
+		b = invsqrtpi * temp / sqrt(x);
 	    } else {
 	        a = __ieee754_j0(x);
 	        b = __ieee754_j1(x);
-	        for(i=1;i<un;i++){
+	        for(i = 1;i < un;i++){
 		    temp = b;
-		    b = b*((two*(double)i)/x) - a; /* avoid underflow */
+		    b = b * ((two * (double)i) / x) - a; /* avoid underflow */
 		    a = temp;
 	        }
 	    }
 	} else {
-	    if(ix<0x3e100000) {	/* x < 2**-29 */
+	    if(ix < 0x3e100000) {	/* x < 2**-29 */
     /* x is tiny, return the first Taylor expansion of J(n,x)
      * J(n,x) = 1/n!*(x/2)^n  - ...
      */
-		if(un>33)	/* underflow */
+		if(un > 33) {	/* underflow */
 		    b = zero;
-		else {
-		    temp = x*0.5; b = temp;
-		    for (a=one,i=2;i<=un;i++) {
+		} else {
+		    temp = x * 0.5; b = temp;
+		    for (a = one,i = 2;i <= un;i++) {
 			a *= (double)i;		/* a = n! */
 			b *= temp;		/* b = (x/2)^n */
 		    }
-		    b = b/a;
+		    b = b / a;
 		}
 	    } else {
 		/* use backward recurrence */
@@ -724,17 +736,19 @@ __ieee754_jn(int n, double x)
 	    /* determine k */
 		double t,v;
 		double q0,q1,h,tmp,dm; int32_t k;
-		w  = (two*(double)un)/x; h = 2.0/(double)x;
-		q0 = w;  z = w+h; q1 = w*z - 1.0; k=1;
-		while(q1<1.0e9) {
+		w = (two * (double)un) / x; h = 2.0 / (double)x;
+		q0 = w;  z = w + h; q1 = w * z - 1.0; k = 1;
+		while(q1 < 1.0e9) {
 			k += 1; z += h;
-			tmp = z*q1 - q0;
+			tmp = z * q1 - q0;
 			q0 = q1;
 			q1 = tmp;
 		}
-		dm = two*(double)un;
-		for(t=zero, di = two*((double)un+(double)k); di>=dm; di -= two)
-		    t = one/(di/x-t);
+		dm = two * (double)un;
+		for(t = zero, di = two * ((double)un + (double)k); di >= dm;
+		    di -= two) {
+		    t = one / (di / x - t);
+		}
 		a = t;
 		b = one;
 		/*  estimate log((2/x)^n*n!) = n*log(2/x)+n*ln(n)
@@ -746,28 +760,28 @@ __ieee754_jn(int n, double x)
 		 *  likely underflow to zero
 		 */
 		tmp = (double)un;
-		v = two/x;
-		tmp = tmp*__ieee754_log(fabs(v*tmp));
-		if(tmp<7.09782712893383973096e+02) {
-	    	    for(i=un-1,di=two*(double)i;i>0;i--){
+		v = two / x;
+		tmp = tmp * __ieee754_log(fabs(v * tmp));
+		if(tmp < 7.09782712893383973096e+02) {
+	    	    for(i = un - 1,di = two * (double)i;i > 0;i--){
 		        temp = b;
 			b *= di;
-			b  = b/x - a;
+			b = b / x - a;
 		        a = temp;
 			di -= two;
 	     	    }
 		} else {
-	    	    for(i=un-1,di=two*(double)i;i>0;i--){
+	    	    for(i = un - 1,di = two * (double)i;i > 0;i--){
 		        temp = b;
 			b *= di;
-			b  = b/x - a;
+			b = b / x - a;
 		        a = temp;
 			di -= two;
 		    /* scale b to avoid spurious overflow */
-			if(b>1e100) {
+			if(b > 1e100) {
 			    a /= b;
 			    t /= b;
-			    b  = one;
+			    b = one;
 			}
 	     	    }
 		}
@@ -775,11 +789,18 @@ __ieee754_jn(int n, double x)
 	     * which never coincide: scale by the one of larger magnitude. */
 		z = __ieee754_j0(x);
 		w = __ieee754_j1(x);
-		if(fabs(z)>=fabs(w)) b = (t*z/b);
-		else b = (t*w/a);
+		if(fabs(z) >= fabs(w)) {
+		    b = (t * z / b);
+		} else {
+		    b = (t * w / a);
+		}
 	    }
 	}
-	if(sgn==1) return -b; else return b;
+	if(sgn == 1) {
+	    return -b;
+	} else {
+	    return b;
+	}
 }
 
 /**
@@ -831,8 +852,8 @@ __ieee754_jn(int n, double x)
  *   finite and at least 0.5, @p{__ieee754_yn()} shall return the Bessel
  *   function of the second kind of order @p n of @p x with an error not greater
  *   than 5 ulp of the larger of the magnitude of the exact value and
- *   @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation, when the rounding
- *   direction is to nearest.
+ *   @p{sqrt(2 / (pi * |x|))}, the amplitude of its oscillation, when the
+ *   rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_JN___IEEE754_YN_02, LLRQ_LIBM_E_JN___IEEE754_YN_03,
  *     LLRQ_LIBM_E_JN___IEEE754_YN_08, LLRQ_LIBM_E_JN___IEEE754_YN_09}
@@ -850,8 +871,9 @@ __ieee754_jn(int n, double x)
  *   least 2 and @p x is finite and at least the magnitude of @p n,
  *   @p{__ieee754_yn()} shall return the Bessel function of the second kind of
  *   order @p n of @p x with an error not greater than @p{|n| + 5} ulp of the
- *   larger of the magnitude of the exact value and @p{sqrt(2/(pi*|x|))}, the
- *   amplitude of its oscillation, when the rounding direction is to nearest.
+ *   larger of the magnitude of the exact value and @p{sqrt(2 / (pi * |x|))},
+ *   the amplitude of its oscillation, when the rounding direction is to
+ *   nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_JN___IEEE754_YN_02, LLRQ_LIBM_E_JN___IEEE754_YN_03,
  *     LLRQ_LIBM_E_JN___IEEE754_YN_10, LLRQ_LIBM_E_JN___IEEE754_YN_11,
@@ -908,14 +930,14 @@ __ieee754_jn(int n, double x)
  *
  * @llr
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_01}: If
- *   @p{(ix|((uint32_t)(lx|-lx))>>31)}, with @p ix the high word of @p x without
- *   its sign bit and @p lx its low word, is greater than @p{0x7ff00000} (@p x
- *   is a NaN), @p{__ieee754_yn()} shall return @p{x+x}.
+ *   @p{(ix | ((uint32_t)(lx | -lx)) >> 31)}, with @p ix the high word of @p x
+ *   without its sign bit and @p lx its low word, is greater than @p{0x7ff00000}
+ *   (@p x is a NaN), @p{__ieee754_yn()} shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_YN_09}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_02}: If @p x is not a NaN and @p n is
- *   less than 0, @p{__ieee754_yn()} shall set @p un to @p{0U-(uint32_t)n}, the
- *   magnitude of @p n, and @p sign to @p{1 - (int32_t)((un&1)<<1)}, -1 if @p un
- *   is odd and 1 if it is even.
+ *   less than 0, @p{__ieee754_yn()} shall set @p un to @p{0U - (uint32_t)n},
+ *   the magnitude of @p n, and @p sign to @p{1 - (int32_t)((un & 1) << 1)}, -1
+ *   if @p un is odd and 1 if it is even.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_YN_01,
  *     HLRQ_LIBM_E_JN___IEEE754_YN_02, HLRQ_LIBM_E_JN___IEEE754_YN_03,
  *     HLRQ_LIBM_E_JN___IEEE754_YN_04, HLRQ_LIBM_E_JN___IEEE754_YN_05,
@@ -928,17 +950,17 @@ __ieee754_jn(int n, double x)
  *     HLRQ_LIBM_E_JN___IEEE754_YN_02, HLRQ_LIBM_E_JN___IEEE754_YN_03,
  *     HLRQ_LIBM_E_JN___IEEE754_YN_04, HLRQ_LIBM_E_JN___IEEE754_YN_05,
  *     HLRQ_LIBM_E_JN___IEEE754_YN_10, HLRQ_LIBM_E_JN___IEEE754_YN_12}
- * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_04}: If @p{(ix|lx)} is 0 (@p x is +0 or
- *   -0) and @p sign is greater than 0, @p{__ieee754_yn()} shall return
- *   @p{-one/zero}.
+ * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_04}: If @p{(ix | lx)} is 0 (@p x is +0
+ *   or -0) and @p sign is greater than 0, @p{__ieee754_yn()} shall return
+ *   @p{-one / zero}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_YN_05}
- * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_05}: If @p{(ix|lx)} is 0 (@p x is +0 or
- *   -0) and @p sign is not greater than 0, @p{__ieee754_yn()} shall return
- *   @p{one/zero}.
+ * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_05}: If @p{(ix | lx)} is 0 (@p x is +0
+ *   or -0) and @p sign is not greater than 0, @p{__ieee754_yn()} shall return
+ *   @p{one / zero}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_YN_06}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_06}: If @p hx, the high word of @p x, is
  *   less than 0, @p x is not -0 and @p x is not a NaN (@p x is negative),
- *   @p{__ieee754_yn()} shall return @p{zero/zero}.
+ *   @p{__ieee754_yn()} shall return @p{zero / zero}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_YN_07}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_07}: If @p ix is @p{0x7ff00000} and
  *   @p hx is not less than 0 (@p x is +infinity), @p{__ieee754_yn()} shall
@@ -958,9 +980,9 @@ __ieee754_jn(int n, double x)
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_10}: If @p x is positive and finite,
  *   @p un is at least 2 and @p ix is at least @p{0x52D00000},
  *   @p{__ieee754_yn()} shall call @p sin() and @p cos() once each with @p x,
- *   set @p temp, for @p{un&3} equal to 0, 1, 2 and 3, to @p{sin(x)-cos(x)},
- *   @p{-sin(x)-cos(x)}, @p{-sin(x)+cos(x)} and @p{sin(x)+cos(x)}, call
- *   @p sqrt() once with @p x and set @p b to @p{invsqrtpi*temp/sqrt(x)}.
+ *   set @p temp, for @p{un & 3} equal to 0, 1, 2 and 3, to @p{sin(x) - cos(x)},
+ *   @p{-sin(x) - cos(x)}, @p{-sin(x) + cos(x)} and @p{sin(x) + cos(x)}, call
+ *   @p sqrt() once with @p x and set @p b to @p{invsqrtpi * temp / sqrt(x)}.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_YN_04}
  * - @llrid{LLRQ_LIBM_E_JN___IEEE754_YN_11}: If @p x is positive and finite,
  *   @p un is at least 2 and @p ix is less than @p{0x52D00000},
@@ -968,7 +990,7 @@ __ieee754_jn(int n, double x)
  *   once each with @p x and set @p a and @p b to their results, then, for @p i
  *   from 1 while @p i is less than @p un and the high word of @p b is not
  *   @p{0xfff00000} (@p b is not -infinity), set @p b to
- *   @p{((two*(double)i)/x)*b - a} and @p a to the previous @p b.
+ *   @p{((two * (double)i) / x) * b - a} and @p a to the previous @p b.
  *   @traced_from{HLRQ_LIBM_E_JN___IEEE754_YN_03,
  *     HLRQ_LIBM_E_JN___IEEE754_YN_04, HLRQ_LIBM_E_JN___IEEE754_YN_10,
  *     HLRQ_LIBM_E_JN___IEEE754_YN_11, HLRQ_LIBM_E_JN___IEEE754_YN_12}
@@ -1013,7 +1035,7 @@ __ieee754_jn(int n, double x)
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_11},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_12},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_13}
- * 3. Set @p ix to @p{0x7fffffff&hx}. @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_01},
+ * 3. Set @p ix to @p{0x7fffffff & hx}. @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_01},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_02},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_03},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_04},
@@ -1026,25 +1048,26 @@ __ieee754_jn(int n, double x)
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_11},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_12},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_13}
- * 4. If @p{(ix|((uint32_t)(lx|-lx))>>31)} is greater than @p{0x7ff00000}:
+ * 4. If @p{(ix | ((uint32_t)(lx | -lx)) >> 31)} is greater than @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_01}
- *    1. Return @p{x+x}.
+ *    1. Return @p{x + x}.
  * 5. Set @p sign to @p 1. @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_02},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_03}
  * 6. If @p n is less than @p 0: @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_02}
- *    1. Set @p un to @p{0U-(uint32_t)n}.
- *    2. Set @p sign to @p{1 - (int32_t)((un&1)<<1)}.
+ *    1. Set @p un to @p{0U - (uint32_t)n}.
+ *    2. Set @p sign to @p{1 - (int32_t)((un & 1) << 1)}.
  * 7. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_03}
  *    1. Set @p un to @p{(uint32_t)n}.
- * 8. If @p{(ix|lx)} is equal to @p 0: @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_04},
+ * 8. If @p{(ix | lx)} is equal to @p 0:
+ *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_04},
  *    @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_05}
  *    1. If @p sign is greater than @p 0:
  *       @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_04}
- *       1. Return @p{-one/zero}.
+ *       1. Return @p{-one / zero}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_05}
- *       1. Return @p{one/zero}.
+ *       1. Return @p{one / zero}.
  * 9. If @p hx is less than @p 0: @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_06}
- *    1. Return @p{zero/zero}.
+ *    1. Return @p{zero / zero}.
  * 10. If @p ix is equal to @p{0x7ff00000}:
  *     @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_07}
  *     1. Return @p{zero}.
@@ -1055,20 +1078,20 @@ __ieee754_jn(int n, double x)
  *        times its result.
  * 13. If @p ix is greater than or equal to @p{0x52D00000}:
  *     @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_10}
- *     1. Depending on @p{un&3}:
+ *     1. Depending on @p{un & 3}:
  *        1. Case @p 0:
- *           1. Set @p temp to @p{sin(x)-cos(x)}.
+ *           1. Set @p temp to @p{sin(x) - cos(x)}.
  *           2. Leave the switch.
  *        2. Case @p 1:
- *           1. Set @p temp to @p{-sin(x)-cos(x)}.
+ *           1. Set @p temp to @p{-sin(x) - cos(x)}.
  *           2. Leave the switch.
  *        3. Case @p 2:
- *           1. Set @p temp to @p{-sin(x)+cos(x)}.
+ *           1. Set @p temp to @p{-sin(x) + cos(x)}.
  *           2. Leave the switch.
  *        4. Case @p 3:
- *           1. Set @p temp to @p{sin(x)+cos(x)}.
+ *           1. Set @p temp to @p{sin(x) + cos(x)}.
  *           2. Leave the switch.
- *     2. Set @p b to @p{invsqrtpi*temp/sqrt(x)}.
+ *     2. Set @p b to @p{invsqrtpi * temp / sqrt(x)}.
  * 14. Otherwise: @llrref{LLRQ_LIBM_E_JN___IEEE754_YN_11}
  *     1. Call @p{__ieee754_y0()} with the argument @p x, and store the result
  *        in @p a.
@@ -1078,7 +1101,7 @@ __ieee754_jn(int n, double x)
  *     4. Set @p i to @p 1; then while @p i is less than @p un and @p high is
  *        not equal to @p{0xfff00000}, repeat (after each pass: increment @p i):
  *        1. Set @p temp to @p b.
- *        2. Set @p b to @p{((two*(double)i)/x)*b - a}.
+ *        2. Set @p b to @p{((two * (double)i) / x) * b - a}.
  *        3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *           @p b.
  *        4. Set @p a to @p temp.
@@ -1104,13 +1127,15 @@ __ieee754_yn(int n, double x)
 
 	temp = 0;
 	EXTRACT_WORDS(hx,lx,x);
-	ix = 0x7fffffff&hx;
+	ix = 0x7fffffff & hx;
     /* if Y(n,NaN) is NaN */
-	if((ix|((uint32_t)(lx|-lx))>>31)>0x7ff00000) return x+x;
+	if((ix | ((uint32_t)(lx | -lx)) >> 31) > 0x7ff00000) {
+	    return x + x;
+	}
 	sign = 1;
-	if(n<0){
-		un = 0U-(uint32_t)n;	/* |n|, also for INT_MIN */
-		sign = 1 - (int32_t)((un&1)<<1);
+	if(n < 0){
+		un = 0U - (uint32_t)n;	/* |n|, also for INT_MIN */
+		sign = 1 - (int32_t)((un & 1) << 1);
 	} else {
 		un = (uint32_t)n;
 	}
@@ -1122,11 +1147,19 @@ __ieee754_yn(int n, double x)
 			return one / zero;
 		}
 	}
-	if(hx<0) return zero/zero;
-	if(ix==0x7ff00000) return zero;	/* Y(n,+inf) is +0 */
-	if(un==0) return(__ieee754_y0(x));
-	if(un==1) return(sign*__ieee754_y1(x));
-	if(ix>=0x52D00000) { /* x > 2**302 */
+	if(hx < 0) {
+	    return zero / zero;
+	}
+	if(ix == 0x7ff00000) {
+	    return zero;	/* Y(n,+inf) is +0 */
+	}
+	if(un == 0) {
+	    return(__ieee754_y0(x));
+	}
+	if(un == 1) {
+	    return(sign * __ieee754_y1(x));
+	}
+	if(ix >= 0x52D00000) { /* x > 2**302 */
     /* (x >> n**2)
      *	    Jn(x) = cos(x-(2n+1)*pi/4)*sqrt(2/x*pi)
      *	    Yn(x) = sin(x-(2n+1)*pi/4)*sqrt(2/x*pi)
@@ -1140,25 +1173,29 @@ __ieee754_yn(int n, double x)
      *		   2	-s+c		-c-s
      *		   3	 s+c		 c-s
      */
-		switch(un&3) {
-		    case 0: temp =  sin(x)-cos(x); break;
-		    case 1: temp = -sin(x)-cos(x); break;
-		    case 2: temp = -sin(x)+cos(x); break;
-		    case 3: temp =  sin(x)+cos(x); break;
+		switch(un & 3) {
+		    case 0: temp = sin(x) - cos(x); break;
+		    case 1: temp = -sin(x) - cos(x); break;
+		    case 2: temp = -sin(x) + cos(x); break;
+		    case 3: temp = sin(x) + cos(x); break;
 		}
-		b = invsqrtpi*temp/sqrt(x);
+		b = invsqrtpi * temp / sqrt(x);
 	} else {
 	    uint32_t high;
 	    a = __ieee754_y0(x);
 	    b = __ieee754_y1(x);
 	/* quit if b is -inf */
 	    GET_HIGH_WORD(high,b);
-	    for(i=1;i<un&&high!=0xfff00000;i++){
+	    for(i = 1;i < un && high != 0xfff00000;i++){
 		temp = b;
-		b = ((two*(double)i)/x)*b - a;
+		b = ((two * (double)i) / x) * b - a;
 		GET_HIGH_WORD(high,b);
 		a = temp;
 	    }
 	}
-	if(sign>0) return b; else return -b;
+	if(sign > 0) {
+	    return b;
+	} else {
+	    return -b;
+	}
 }

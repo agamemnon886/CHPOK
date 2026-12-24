@@ -28,6 +28,8 @@
  * <math.h> replaces finite(), which POSIX doesn't have.
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * ldexp().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -127,7 +129,9 @@
 double
 ldexp(double value, int exp0)
 {
-	if(!isfinite(value)||value==0.0) return value;
+	if(!isfinite(value) || value == 0.0) {
+	    return value;
+	}
 	value = scalbn(value,exp0);
 	/*if(!finite(value)||value==0.0) errno = POK_ERRNO_ERANGE;*/
 	return value;

@@ -21,6 +21,9 @@
  * (1000 to 2500 bytes overflowed on 64-bit targets, whose call frames are
  * larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -89,7 +92,7 @@ void* sort_thread_func(void)
 
         for(i = 0; i < GENERATOR_LOAD - 1; ++i)
         {
-            if(to_sort[i] > to_sort[i+1])
+            if(to_sort[i] > to_sort[i + 1])
             {
                 printf("ERROR: Array is not sorted!");
                 break;
@@ -171,19 +174,19 @@ int main ()
     printf("Init SORT1 partition\n");
 
     /* Set GENERATOR process */
-    tattr_gen.ENTRY_POINT   = gen_thread_func;
-    tattr_gen.DEADLINE      = HARD;
-    tattr_gen.PERIOD        = 4700000000;
-    tattr_gen.STACK_SIZE    = 8192;
+    tattr_gen.ENTRY_POINT = gen_thread_func;
+    tattr_gen.DEADLINE = HARD;
+    tattr_gen.PERIOD = 4700000000;
+    tattr_gen.STACK_SIZE = 8192;
     tattr_gen.TIME_CAPACITY = 10000000;
     tattr_gen.BASE_PRIORITY = 1;
     memcpy(tattr_gen.NAME, "GEN_A653\0", 9 * sizeof(char));
 
     /* Set SORTER process */
-    tattr_sort.ENTRY_POINT   = sort_thread_func;
-    tattr_sort.DEADLINE      = HARD;
-    tattr_sort.PERIOD        = 4700000000;
-    tattr_sort.STACK_SIZE    = 8192;
+    tattr_sort.ENTRY_POINT = sort_thread_func;
+    tattr_sort.DEADLINE = HARD;
+    tattr_sort.PERIOD = 4700000000;
+    tattr_sort.STACK_SIZE = 8192;
     tattr_sort.TIME_CAPACITY = 1290000000;
     tattr_sort.BASE_PRIORITY = 1;
     memcpy(tattr_sort.NAME, "SORT_A653\0", 10 * sizeof(char));

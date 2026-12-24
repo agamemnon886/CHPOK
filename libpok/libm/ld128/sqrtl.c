@@ -41,6 +41,9 @@
  * functions are in their Doxygen headers; the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * functions have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -482,16 +485,19 @@ sqrtl(long double x)
 	/* If x = NaN, then sqrt(x) = NaN. */
 	/* If x = Inf, then sqrt(x) = Inf. */
 	/* If x = -Inf, then sqrt(x) = NaN. */
-	if (u.bits.exp == LDBL_MAX_EXP * 2 - 1)
+	if (u.bits.exp == LDBL_MAX_EXP * 2 - 1) {
 		return (x * x + x);
+	}
 
 	/* If x = +-0, then sqrt(x) = +-0. */
-	if ((u.bits.manh | u.bits.manl | u.bits.exp) == 0)
+	if ((u.bits.manh | u.bits.manl | u.bits.exp) == 0) {
 		return (x);
+	}
 
 	/* If x < 0, then raise invalid and return NaN */
-	if (u.bits.sign)
+	if (u.bits.sign) {
 		return ((x - x) / (x - x));
+	}
 
 	feholdexcept(&env);
 

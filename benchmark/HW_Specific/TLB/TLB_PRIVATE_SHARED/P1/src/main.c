@@ -19,7 +19,7 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the value read by the walk is
- * marked as not used.
+ * marked as not used. One space on each side of the binary operators.
  *
  ******************************************************************************/
 
@@ -96,12 +96,12 @@ void* tlb_flood(void)
         if(current_bank == 0)
         {
             start_address = data0;
-            end_address =  MIN((data0 + DATA_SIZE), (data0 + WALK_SIZE));
+            end_address = MIN((data0 + DATA_SIZE), (data0 + WALK_SIZE));
         }
         else
         {
             start_address = data1;
-            end_address =  MIN((data1 + DATA_SIZE), (data1 + WALK_SIZE));
+            end_address = MIN((data1 + DATA_SIZE), (data1 + WALK_SIZE));
         }
 
         /* Walk the memory */
@@ -145,10 +145,10 @@ int main()
 
 
     /* Set TLB manipulation process */
-    tattr_tlb_0.ENTRY_POINT   = tlb_flood;
-    tattr_tlb_0.DEADLINE      = HARD;
-    tattr_tlb_0.PERIOD        = 200000000;
-    tattr_tlb_0.STACK_SIZE    = 8192;
+    tattr_tlb_0.ENTRY_POINT = tlb_flood;
+    tattr_tlb_0.DEADLINE = HARD;
+    tattr_tlb_0.PERIOD = 200000000;
+    tattr_tlb_0.STACK_SIZE = 8192;
     tattr_tlb_0.TIME_CAPACITY = 200000000;
     tattr_tlb_0.BASE_PRIORITY = 1;
     memcpy(tattr_tlb_0.NAME, "TLB0_A653\0", 11 * sizeof(char));

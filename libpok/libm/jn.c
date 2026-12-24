@@ -26,6 +26,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: the descriptions name the XSI
  * option; high and low level requirements of jn() and yn().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -107,8 +110,8 @@
  * - @hlrid{HLRQ_LIBM_JN_JN_02}: If @p n is -1, 0 or 1 and @p x is finite with a
  *   magnitude of at least 0.5, @p jn() shall return the Bessel function of the
  *   first kind of order @p n of @p x with an error not greater than 5 ulp of
- *   the larger of the magnitude of the exact value and @p{sqrt(2/(pi*|x|))},
- *   the amplitude of its oscillation, when the rounding direction is to
+ *   the larger of the magnitude of the exact value and @p{sqrt(2 / (pi *
+ *   |x|))}, the amplitude of its oscillation, when the rounding direction is to
  *   nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_JN_JN_01}
@@ -122,7 +125,7 @@
  *   is finite with a magnitude of at least that of @p n, @p jn() shall return
  *   the Bessel function of the first kind of order @p n of @p x with an error
  *   not greater than @p{|n| + 5} ulp of the larger of the magnitude of the
- *   exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation,
+ *   exact value and @p{sqrt(2 / (pi * |x|))}, the amplitude of its oscillation,
  *   when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_JN_JN_01}
@@ -180,11 +183,14 @@ jn(int n, double x)	/* wrapper jn */
 #else
 	double z;
 	z = __ieee754_jn(n,x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x) ) return z;
-	if(fabs(x)>X_TLOSS) {
-	    return __kernel_standard((double)n,x,38); /* jn(|x|>X_TLOSS,n) */
-	} else
+	if(_LIB_VERSION == _IEEE_ || isnan(x) ) {
 	    return z;
+	}
+	if(fabs(x) > X_TLOSS) {
+	    return __kernel_standard((double)n,x,38); /* jn(|x|>X_TLOSS,n) */
+	} else {
+	    return z;
+	}
 #endif
 }
 
@@ -220,8 +226,8 @@ jn(int n, double x)	/* wrapper jn */
  * - @hlrid{HLRQ_LIBM_JN_YN_02}: If @p n is -1, 0 or 1 and @p x is finite and at
  *   least 0.5, @p yn() shall return the Bessel function of the second kind of
  *   order @p n of @p x with an error not greater than 5 ulp of the larger of
- *   the magnitude of the exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of
- *   its oscillation, when the rounding direction is to nearest.
+ *   the magnitude of the exact value and @p{sqrt(2 / (pi * |x|))}, the
+ *   amplitude of its oscillation, when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_JN_YN_01}
  * - @hlrid{HLRQ_LIBM_JN_YN_03}: If the magnitude of @p n is at least 2, @p x is
@@ -236,8 +242,8 @@ jn(int n, double x)	/* wrapper jn */
  *   is finite and at least the magnitude of @p n, @p yn() shall return the
  *   Bessel function of the second kind of order @p n of @p x with an error not
  *   greater than @p{|n| + 5} ulp of the larger of the magnitude of the exact
- *   value and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation, when the
- *   rounding direction is to nearest.
+ *   value and @p{sqrt(2 / (pi * |x|))}, the amplitude of its oscillation, when
+ *   the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_JN_YN_01}
  * - @hlrid{HLRQ_LIBM_JN_YN_05}: If @p x is +0 or -0 and @p n is not both
@@ -303,18 +309,22 @@ yn(int n, double x)	/* wrapper yn */
 #else
 	double z;
 	z = __ieee754_yn(n,x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x) ) return z;
+	if(_LIB_VERSION == _IEEE_ || isnan(x) ) {
+	    return z;
+	}
         if(x <= 0.0){
-                if(x==0.0)
+                if(x == 0.0) {
                     /* d= -one/(x-x); */
                     return __kernel_standard((double)n,x,12);
-                else
+                } else {
                     /* d = zero/(x-x); */
                     return __kernel_standard((double)n,x,13);
+                }
         }
-	if(x>X_TLOSS) {
+	if(x > X_TLOSS) {
 	    return __kernel_standard((double)n,x,39); /* yn(x>X_TLOSS,n) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

@@ -35,7 +35,7 @@
  * conditional expression whose sides are constant expressions, even with
  * -ffp-model=strict, and so raises the exceptions of both: the sides that
  * overflow and underflow are in if statements. The bodies of these statements
- * are in braces.
+ * are in braces. The bodies of if, else and loops are in braces.
  */
 
 /*
@@ -1020,14 +1020,20 @@ powl(long double x, long double y)
 
   /* y==zero: x**0 = 1 */
   if ((iy | q.parts32.mswlo | q.parts32.lswhi | q.parts32.lswlo) == 0)
-    return one;
+    {
+      return one;
+    }
 
   /* 1.0**y = 1; -1.0**+-Inf = 1 */
   if (x == one)
-    return one;
+    {
+      return one;
+    }
   if (x == -1.0L && iy == 0x7fff0000
       && (q.parts32.mswlo | q.parts32.lswhi | q.parts32.lswlo) == 0)
-    return one;
+    {
+      return one;
+    }
 
   /* +-NaN return x+y */
   if ((ix > 0x7fff0000)
@@ -1036,7 +1042,9 @@ powl(long double x, long double y)
       || (iy > 0x7fff0000)
       || ((iy == 0x7fff0000)
 	  && ((q.parts32.mswlo | q.parts32.lswhi | q.parts32.lswlo) != 0)))
-    return (x + 0.0L) + (y + 0);
+    {
+      return (x + 0.0L) + (y + 0);
+    }
 
   /* determine if y is an odd int when x < 0
    * yisint = 0       ... y is not an integer
@@ -1047,16 +1055,22 @@ powl(long double x, long double y)
   if (hx < 0)
     {
       if (iy >= 0x40700000)	/* 2^113 */
-	yisint = 2;		/* even integer y */
+	{
+	  yisint = 2;		/* even integer y */
+	}
       else if (iy >= 0x3fff0000)	/* 1.0 */
 	{
 	  if (floorl (y) == y)
 	    {
 	      z = 0.5 * y;
 	      if (floorl (z) == z)
-		yisint = 2;
+		{
+		  yisint = 2;
+		}
 	      else
-		yisint = 1;
+		{
+		  yisint = 1;
+		}
 	    }
 	}
     }
@@ -1067,23 +1081,35 @@ powl(long double x, long double y)
       if (iy == 0x7fff0000)	/* y is +-inf */
 	{
 	  if (ix >= 0x3fff0000)	/* (|x|>1)**+-inf = inf,0 */
-	    return (hy >= 0) ? y : zero;
+	    {
+	      return (hy >= 0) ? y : zero;
+	    }
 	  else			/* (|x|<1)**-,+inf = inf,0 */
-	    return (hy < 0) ? -y : zero;
+	    {
+	      return (hy < 0) ? -y : zero;
+	    }
 	}
       if (iy == 0x3fff0000)
 	{			/* y is  +-1 */
 	  if (hy < 0)
-	    return one / x;
+	    {
+	      return one / x;
+	    }
 	  else
-	    return x;
+	    {
+	      return x;
+	    }
 	}
       if (hy == 0x40000000)
-	return x * x;		/* y is  2 */
+	{
+	  return x * x;		/* y is  2 */
+	}
       if (hy == 0x3ffe0000)
 	{			/* y is  0.5 */
 	  if (hx >= 0)		/* x >= +0 */
-	    return sqrtl (x);
+	    {
+	      return sqrtl (x);
+	    }
 	}
     }
 
@@ -1095,7 +1121,9 @@ powl(long double x, long double y)
 	{
 	  z = ax;		/*x is +-0,+-inf,+-1 */
 	  if (hy < 0)
-	    z = one / z;	/* z = (1/|x|) */
+	    {
+	      z = one / z;	/* z = (1/|x|) */
+	    }
 	  if (hx < 0)
 	    {
 	      if (((ix - 0x3fff0000) | yisint) == 0)
@@ -1103,7 +1131,9 @@ powl(long double x, long double y)
 		  z = (z - z) / (z - z);	/* (-1)**non-int is NaN */
 		}
 	      else if (yisint == 1)
-		z = -z;		/* (x<0)**odd = -(|x|**odd) */
+		{
+		  z = -z;		/* (x<0)**odd = -(|x|**odd) */
+		}
 	    }
 	  return z;
 	}
@@ -1111,7 +1141,9 @@ powl(long double x, long double y)
 
   /* (x<0)**(non-int) is NaN */
   if (((((uint32_t) hx >> 31) - 1) | yisint) == 0)
-    return (x - x) / (x - x);
+    {
+      return (x - x) / (x - x);
+    }
 
   /* |y| is huge.
      2^-16495 = 1/2 of smallest representable value.
@@ -1183,9 +1215,13 @@ powl(long double x, long double y)
   /* determine interval */
   ix = j | 0x3fff0000;		/* normalize ix */
   if (j <= 0x3988)
-    k = 0;			/* |x|<sqrt(3/2) */
+    {
+      k = 0;			/* |x|<sqrt(3/2) */
+    }
   else if (j < 0xbb67)
-    k = 1;			/* |x|<sqrt(3)   */
+    {
+      k = 1;			/* |x|<sqrt(3)   */
+    }
   else
     {
       k = 0;
@@ -1253,7 +1289,9 @@ powl(long double x, long double y)
   /* s (sign of result -ve**odd) = -1 else = 1 */
   s = one;
   if (((((uint32_t) hx >> 31) - 1) | (yisint - 1)) == 0)
-    s = -one;			/* (-ve)**(odd int) */
+    {
+      s = -one;			/* (-ve)**(odd int) */
+    }
 
   /* split up y into yy1+y2 and compute (yy1+y2)*(t1+t2) */
   yy1 = y;
@@ -1271,11 +1309,15 @@ powl(long double x, long double y)
       /* if z > 16384 */
       if (((j - 0x400d0000) | o.parts32.mswlo | o.parts32.lswhi |
 	o.parts32.lswlo) != 0)
-	return s * huge * huge;	/* overflow */
+	{
+	  return s * huge * huge;	/* overflow */
+	}
       else
 	{
 	  if (p_l + ovt > z - p_h)
-	    return s * huge * huge;	/* overflow */
+	    {
+	      return s * huge * huge;	/* overflow */
+	    }
 	}
     }
   else if ((j & 0x7fffffff) >= 0x400d01b9)	/* z <= -16495 */
@@ -1284,11 +1326,15 @@ powl(long double x, long double y)
       if (((j - 0xc00d01bc) | o.parts32.mswlo | o.parts32.lswhi |
 	o.parts32.lswlo)
 	  != 0)
-	return s * tiny * tiny;	/* underflow */
+	{
+	  return s * tiny * tiny;	/* underflow */
+	}
       else
 	{
 	  if (p_l <= z - p_h)
-	    return s * tiny * tiny;	/* underflow */
+	    {
+	      return s * tiny * tiny;	/* underflow */
+	    }
 	}
     }
   /* compute 2**(p_h+p_l) */
@@ -1320,7 +1366,9 @@ powl(long double x, long double y)
   j = o.parts32.mswhi;
   j += (int32_t)((uint32_t)n << 16);
   if ((j >> 16) <= 0)
-    z = scalbnl (z, n);	/* subnormal output */
+    {
+      z = scalbnl (z, n);	/* subnormal output */
+    }
   else
     {
       o.parts32.mswhi = j;

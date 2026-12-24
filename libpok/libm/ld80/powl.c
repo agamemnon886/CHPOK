@@ -58,7 +58,9 @@ requirements.
 
 Modified by Kirill Brazhnikov, 2026-12-24: the conditional expressions with
 constants on both sides, which clang computes both, and those of the same block
-are if statements, with their bodies in braces.
+are if statements, with their bodies in braces. One space on each side of the
+binary operators, also in the code that the comments quote; the bodies of if,
+else and loops are in braces.
 */
 
 /* Correctly-rounded power function for two binary64 values.
@@ -658,18 +660,18 @@ static inline void qint_fromd (qint64_t *a, double b) {
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_FROMLD_01}: @p qint_fromld() shall set
- *   @p{cvt_x.f} to @p x, @p{a->sgn} to @p{cvt_x.e>>15}, @p{a->ex} to
- *   @p{(cvt_x.e&0x7fff) - 16383}, @p{a->hh} to @p{cvt_x.m}, @p shiftamnt to the
- *   number of leading zero bits of @p{a->hh} (@p{__builtin_clzll(a->hh)}),
+ *   @p{cvt_x.f} to @p x, @p{a->sgn} to @p{cvt_x.e >> 15}, @p{a->ex} to
+ *   @p{(cvt_x.e & 0x7fff) - 16383}, @p{a->hh} to @p{cvt_x.m}, @p shiftamnt to
+ *   the number of leading zero bits of @p{a->hh} (@p{__builtin_clzll(a->hh)}),
  *   @p{a->hh} to @p{a->hh << shiftamnt}, @p{a->ex} to @p{a->ex - shiftamnt},
  *   and @p{a->hl}, @p{a->lh} and @p{a->ll} to 0.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMLD_01}
  *
  * @design
  * 1. Set @p{cvt_x.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMLD_01}
- * 2. Set @p{a->sgn} to @p{cvt_x.e>>15}.
+ * 2. Set @p{a->sgn} to @p{cvt_x.e >> 15}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMLD_01}
- * 3. Set @p{a->ex} to @p{(cvt_x.e&0x7fff) - 16383}.
+ * 3. Set @p{a->ex} to @p{(cvt_x.e & 0x7fff) - 16383}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMLD_01}
  * 4. Set @p{a->hh} to @p{cvt_x.m}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMLD_01}
@@ -687,12 +689,12 @@ static inline void qint_fromd (qint64_t *a, double b) {
  */
 static inline void qint_fromld(qint64_t* a, long double x) {
 	b80u80_t cvt_x = {.f = x};
-	a->sgn = cvt_x.e>>15;
-	a->ex  = (cvt_x.e&0x7fff) - 16383;
-	a->hh  = cvt_x.m;
+	a->sgn = cvt_x.e >> 15;
+	a->ex = (cvt_x.e & 0x7fff) - 16383;
+	a->hh = cvt_x.m;
 	int shiftamnt = __builtin_clzll(a->hh);
 	a->hh <<= shiftamnt;
-	a->ex -=  shiftamnt; // Subnormal handling
+	a->ex -= shiftamnt; // Subnormal handling
 	a->hl = a->lh = a->ll = 0;
 }
 
@@ -772,8 +774,8 @@ static inline void qint_fromld(qint64_t* a, long double x) {
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_01}: @p qint_fromdd() shall set
  *   @p{u.f} to @p h, @p{a->sgn} to @p{u.u >> 63}, @p{a->rl} to 0, @p ax to
- *   @p{u.u & (-1ll ^ (1ull<<63))}, @p{u.f} to @p l and @p bx to @p{u.u & (-1ll
- *   ^ (1ull<<63))}.
+ *   @p{u.u & (-1ll ^ (1ull << 63))}, @p{u.f} to @p l and @p bx to @p{u.u &
+ *   (-1ll ^ (1ull << 63))}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_01,
  *     HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_02,
  *     HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_03}
@@ -790,11 +792,11 @@ static inline void qint_fromld(qint64_t* a, long double x) {
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_04}: If and only if @p ax is not 0
  *   and @p{bx >> 52} is not 0, @p qint_fromdd() shall then set @p de to
  *   @p{(ax >> 52) - (bx >> 52)} and @p mantissa_b to @p{(1ull << 52) | (bx &
- *   ((1ull<<52)-1))} shifted left by @p{75 - de} bits.
+ *   ((1ull << 52) - 1))} shifted left by @p{75 - de} bits.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_02,
  *     HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_03}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_05}: If @p ax is not 0, @p{bx >>
- *   52} is not 0 and @p{(u.u>>63) ^ a->sgn} is not 0 (@p h and @p l have
+ *   52} is not 0 and @p{(u.u >> 63) ^ a->sgn} is not 0 (@p h and @p l have
  *   different signs), @p qint_fromdd() shall then set @p new_mantissa to
  *   @p{mantissa - mantissa_b}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_02,
@@ -819,7 +821,7 @@ static inline void qint_fromld(qint64_t* a, long double x) {
  *   @p{new_mantissa << shiftamnt} and @p{a->ex} to @p{a->ex - shiftamnt}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_09}: If @p ax is not 0, @p{bx >>
- *   52} is not 0 and @p{(u.u>>63) ^ a->sgn} is 0 (@p h and @p l have the same
+ *   52} is not 0 and @p{(u.u >> 63) ^ a->sgn} is 0 (@p h and @p l have the same
  *   sign), @p qint_fromdd() shall then set @p new_mantissa to @p{mantissa +
  *   mantissa_b}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_FROMDD_02,
@@ -842,10 +844,10 @@ static inline void qint_fromld(qint64_t* a, long double x) {
  * 2. Set @p{a->sgn} to @p{u.u >> 63}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_01}
  * 3. Set @p{a->rl} to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_01}
- * 4. Set @p ax to @p{u.u & (-1ll ^ (1ull<<63))}.
+ * 4. Set @p ax to @p{u.u & (-1ll ^ (1ull << 63))}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_01}
  * 5. Set @p{u.f} to @p l. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_01}
- * 6. Set @p bx to @p{u.u & (-1ll ^ (1ull<<63))}.
+ * 6. Set @p bx to @p{u.u & (-1ll ^ (1ull << 63))}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_01}
  * 7. If @p ax is equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_02}
  *    1. Call @p qint_fromd() with the arguments @p a and @p l.
@@ -870,11 +872,11 @@ static inline void qint_fromld(qint64_t* a, long double x) {
  *     @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_11}
  *     1. Set @p de to @p{(ax >> 52) - (bx >> 52)}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_04}
- *     2. Set @p mantissa_b to @p{(1ull << 52) | (bx & ((1ull<<52)-1))}.
+ *     2. Set @p mantissa_b to @p{(1ull << 52) | (bx & ((1ull << 52) - 1))}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_04}
  *     3. Set @p mantissa_b to @p{mantissa_b << (75 - de)}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_04}
- *     4. If @p{(u.u>>63) ^ a->sgn} is not equal to @p 0:
+ *     4. If @p{(u.u >> 63) ^ a->sgn} is not equal to @p 0:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_05},
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_06},
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_FROMDD_07},
@@ -921,9 +923,9 @@ static inline void qint_fromdd(qint64_t* a, double h, double l) {
 	a->sgn = u.u >> 63;
 	a->rl = 0;
 
-	uint64_t ax = u.u & (-1ll ^ (1ull<<63));
+	uint64_t ax = u.u & (-1ll ^ (1ull << 63));
 	u.f = l;
-	uint64_t bx = u.u & (-1ll ^ (1ull<<63));
+	uint64_t bx = u.u & (-1ll ^ (1ull << 63));
 
 	if(__builtin_expect(ax == 0, 0)) {
 		qint_fromd(a, l);
@@ -939,11 +941,11 @@ static inline void qint_fromdd(qint64_t* a, double h, double l) {
 	if(__builtin_expect(bx >> 52 != 0, 1)) { // bx != 0
 		int de = (ax >> 52) - (bx >> 52);
 		unsigned __int128 mantissa_b = (1ull << 52) |
-		    (bx & ((1ull<<52)-1));
+		    (bx & ((1ull << 52) - 1));
 		mantissa_b <<= 75 - de;
 
 		unsigned __int128 new_mantissa;
-		if((u.u>>63) ^ a->sgn) {
+		if((u.u >> 63) ^ a->sgn) {
 			new_mantissa = mantissa - mantissa_b;
 			// underflow
 			if(__builtin_expect(new_mantissa > mantissa, 0)) {
@@ -1232,7 +1234,7 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
 			a->ll = ((x->hl << (63 - shiftby)) << 1) |
 			    (x->lh >> shiftby);
 			*extralow = ((x->lh << (63 - shiftby)) << 1) | (x->ll >>
-			shiftby) | (x->ll&1);
+			shiftby) | (x->ll & 1);
 			// If shiftby = 0, the last part does nothing. If
 			// shiftby = 1 it ensures
 			// that we can correctly compute directed roundings. In
@@ -1352,14 +1354,14 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_01,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}: If @p rm is @p{FE_TONEAREST},
- *   @p qint_told() shall set @p{a->hh} to @p{a->hh + (a->hl>>63)}, @p f to
- *   @p{a->hl>>63} and @p{a->hl} to @p{a->hl ^ ((uint64_t) 1 << 63)}.
+ *   @p qint_told() shall set @p{a->hh} to @p{a->hh + (a->hl >> 63)}, @p f to
+ *   @p{a->hl >> 63} and @p{a->hl} to @p{a->hl ^ ((uint64_t) 1 << 63)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_01,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_03}: If @p rm is @p{FE_TONEAREST},
  *   and @p{a->hl}, @p{a->lh}, @p{a->ll} and @p extralow are then 0 and
- *   @p{a->hh&1} is not 0 (a tie rounded to odd), @p qint_told() shall then set
- *   @p{a->hh} to @p{a->hh - 1} and @p f to false.
+ *   @p{a->hh & 1} is not 0 (a tie rounded to odd), @p qint_told() shall then
+ *   set @p{a->hh} to @p{a->hh - 1} and @p f to false.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_04}: If @p rm is not
  *   @p{FE_TONEAREST}, and either @p rm is @p{FE_UPWARD} and @p invert is false,
@@ -1377,13 +1379,13 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *   @p{a->ex + 1}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_01,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_06}: If and only if @p{a->hh>>63} is
- *   then not 0 and @p{a->ex} is -16383, @p qint_told() shall set @p{a->ex} to
- *   -16382.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_06}: If and only if @p{a->hh >> 63}
+ *   is then not 0 and @p{a->ex} is -16383, @p qint_told() shall set @p{a->ex}
+ *   to -16382.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_07}: @p qint_told() shall then set
  *   @p{v.m} to @p{a->hh}, @p{v.e} to @p{a->ex + 16383 + sign_bit[invert]}
- *   (@p sign_bit being @p 0 and @p{1<<15}) and @p original_hl to @p{a->hl}.
+ *   (@p sign_bit being @p 0 and @p{1 << 15}) and @p original_hl to @p{a->hl}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_08}: If and only if @p rm is
  *   @p{FE_TONEAREST}, @p qint_told() shall then set @p{a->hl} to @p{(a->hl
@@ -1396,27 +1398,27 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *   @p d to @p{((unsigned __int128) a->hl << 64) + a->lh}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_03,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_04}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_10}: If @p d is not 0 and @p{d+1} is
- *   not 0, @p qint_told() shall store false at @p hard.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_10}: If @p d is not 0 and @p{d + 1}
+ *   is not 0, @p qint_told() shall store false at @p hard.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_04}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_11}: If @p d is 0 or @p{d+1} is 0,
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_11}: If @p d is 0 or @p{d + 1} is 0,
  *   @p qint_told() shall set @p d to @p{(d << 64) + a->ll}, @p d_extra to
  *   @p extralow, @p eps to @p{((unsigned __int128)(a->hh) << 64) + original_hl}
  *   and @p eps_extra to 0.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_03,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_04}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_12}: If @p d is 0 or @p{d+1} is 0
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_12}: If @p d is 0 or @p{d + 1} is 0
  *   and @p rm is @p{FE_TONEAREST}, @p qint_told() shall then set @p eps_extra
- *   to @p{(uint64_t)(eps >> (105-64))} and @p eps to @p{eps >> 105}.
+ *   to @p{(uint64_t)(eps >> (105 - 64))} and @p eps to @p{eps >> 105}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_03,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_04}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_13}: If @p d is 0 or @p{d+1} is 0
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_13}: If @p d is 0 or @p{d + 1} is 0
  *   and @p rm is not @p{FE_TONEAREST}, @p qint_told() shall then set
- *   @p eps_extra to @p{(uint64_t) (eps >> (106-64))} and @p eps to @p{eps >>
+ *   @p eps_extra to @p{(uint64_t) (eps >> (106 - 64))} and @p eps to @p{eps >>
  *   106}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_03,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_04}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_14}: If @p d is 0 or @p{d+1} is 0,
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_14}: If @p d is 0 or @p{d + 1} is 0,
  *   @p qint_told() shall then set @p eps_extra to @p{eps_extra + 1},
  *   @p d_plus_eps_extra to @p{eps_extra + d_extra}, @p d_plus_eps to @p{d +
  *   eps} plus 1 if @p d_plus_eps_extra is less than @p eps_extra (the carry),
@@ -1424,12 +1426,12 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *   (eps_extra >> 63)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_03,
  *     HLRQ_LIBM_POWL_X86_64_QINT_TOLD_04}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_15}: If @p d is 0 or @p{d+1} is 0,
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_15}: If @p d is 0 or @p{d + 1} is 0,
  *   and either @p d_plus_eps is less than @p eps2, or @p d_plus_eps is @p eps2
  *   and @p d_plus_eps_extra is less than @p eps2_extra, @p qint_told() shall
  *   then store true at @p hard.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_QINT_TOLD_03}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_16}: If @p d is 0 or @p{d+1} is 0,
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_16}: If @p d is 0 or @p{d + 1} is 0,
  *   and @p d_plus_eps is not less than @p eps2, and either @p d_plus_eps is not
  *   @p eps2 or @p d_plus_eps_extra is not less than @p eps2_extra,
  *   @p qint_told() shall then store false at @p hard.
@@ -1447,13 +1449,14 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  * 2. If @p rm is equal to @p{FE_TONEAREST}:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_02},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_03}
- *    1. Set @p{a->hh} to @p{a->hh + (a->hl>>63)}.
+ *    1. Set @p{a->hh} to @p{a->hh + (a->hl >> 63)}.
  *       @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}
- *    2. Set @p f to @p{a->hl>>63}. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}
+ *    2. Set @p f to @p{a->hl >> 63}.
+ *       @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}
  *    3. Set @p{a->hl} to @p{a->hl ^ ((uint64_t) 1 << 63)}.
  *       @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_02}
  *    4. If @p{a->hl} is equal to @p 0, @p{a->lh} is equal to @p 0, @p{a->ll} is
- *       equal to @p 0, @p extralow is equal to @p 0 and @p{a->hh&1} is not
+ *       equal to @p 0, @p extralow is equal to @p 0 and @p{a->hh & 1} is not
  *       equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_03}
  *       1. Set @p{a->hh} to @p{a->hh - 1}.
  *       2. Set @p f to @p false.
@@ -1471,8 +1474,8 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *    4. Set @p{a->lh} to @p{(a->lh >> 1) | (a->hl << 63)}.
  *    5. Set @p{a->hl} to @p{(a->hl >> 1) | (a->hl & ((uint64_t)1 << 63))}.
  *    6. Set @p{a->ex} to @p{a->ex + 1}.
- * 5. If @p{a->hh>>63} is not equal to @p 0 and @p{a->ex} is equal to @p -16383:
- *    @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_06}
+ * 5. If @p{a->hh >> 63} is not equal to @p 0 and @p{a->ex} is equal to
+ *    @p -16383: @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_06}
  *    1. Set @p{a->ex} to @p -16382.
  * 6. Set @p{v.m} to @p{a->hh}. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_07}
  * 7. Set @p{v.e} to @p{a->ex + 16383}.
@@ -1489,7 +1492,7 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *     4. Set @p extralow to @p{extralow << 1}.
  * 11. Set @p d to @p{((unsigned __int128) a->hl << 64) + a->lh}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_09}
- * 12. If @p d is not equal to @p 0 and @p{d+1} is not equal to @p 0:
+ * 12. If @p d is not equal to @p 0 and @p{d + 1} is not equal to @p 0:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_10}
  *     1. Set @p{*hard} to @p false.
  * 13. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_11},
@@ -1507,10 +1510,10 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
  *     4. Set @p eps_extra to @p 0. @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_11}
  *     5. If @p rm is equal to @p{FE_TONEAREST}:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_12}
- *        1. Set @p eps_extra to @p{(uint64_t)(eps >> (105-64))}.
+ *        1. Set @p eps_extra to @p{(uint64_t)(eps >> (105 - 64))}.
  *        2. Set @p eps to @p{eps >> 105}.
  *     6. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_13}
- *        1. Set @p eps_extra to @p{(uint64_t) (eps >> (106-64))}.
+ *        1. Set @p eps_extra to @p{(uint64_t) (eps >> (106 - 64))}.
  *        2. Set @p eps to @p{eps >> 106}.
  *     7. Set @p eps_extra to @p{eps_extra + 1}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_QINT_TOLD_14}
@@ -1544,18 +1547,19 @@ static void qint_subnormalize(qint64_t* a, uint64_t* extralow, const qint64_t*
 static long double qint_told(qint64_t* a, uint64_t extralow,
                       unsigned rm, bool invert, bool* hard) {
 	bool f = false; // true iff overflow is possible
-	if(rm==FE_TONEAREST) {
-		a->hh += a->hl>>63;
-		f = a->hl>>63; // round bit
+	if(rm == FE_TONEAREST) {
+		a->hh += a->hl >> 63;
+		f = a->hl >> 63; // round bit
 		a->hl ^= (uint64_t) 1 << 63;
-		if(a->hl == 0 && a->lh == 0 && a->ll == 0 && extralow==0 &&
-		    (a->hh&1)) {
+		if(a->hl == 0 && a->lh == 0 && a->ll == 0 && extralow == 0 &&
+		    (a->hh & 1)) {
 			// We were on the rounding boundary and rounded away
 			// instead of to zero
 			a->hh -= 1;
 			f = false;
 		}
-	} else if((rm==FE_UPWARD && !invert) || (rm==FE_DOWNWARD && invert)) {
+	} else if((rm == FE_UPWARD && !invert) ||
+	    (rm == FE_DOWNWARD && invert)) {
 		// The special handling of extralow described above ensures this
 		// is
 		// correct in all cases.
@@ -1581,18 +1585,18 @@ static long double qint_told(qint64_t* a, uint64_t extralow,
 	   the exponent shift by 1 which was done by qint_subnormalize()
 	   to correctly encode this smallest normal number
 	*/
-	if(__builtin_expect((a->hh>>63) && a->ex == -16383, 0)) {
+	if(__builtin_expect((a->hh >> 63) && a->ex == -16383, 0)) {
 		a->ex = -16382;
 	}
 
 	b80u80_t v;
 	v.m = a->hh;         // significand
 	v.e = a->ex + 16383; // biased exponent
-	static const int sign_bit[] = {0, 1<<15};
+	static const int sign_bit[] = {0, 1 << 15};
 	v.e += sign_bit[invert];
 
 	uint64_t original_hl = a->hl;
-	if(rm==FE_TONEAREST) {
+	if(rm == FE_TONEAREST) {
 		/* We shift the rounding part, so that for rm==FE_TONEAREST, it
 		   represents the cfrac of the distance to the closest rounding
 		   boundary
@@ -1624,7 +1628,7 @@ static long double qint_told(qint64_t* a, uint64_t extralow,
 	   If we are in the denormal range, d has even more relative weight
 	   and this stays true.
 	*/
-	if(__builtin_expect(d != 0 && d+1 != 0, 1)) {
+	if(__builtin_expect(d != 0 && d + 1 != 0, 1)) {
 		*hard = false;
 	} else {
 		/* d||d_extra holds the 192 low bits of the fractional part. The
@@ -1638,7 +1642,7 @@ static long double qint_told(qint64_t* a, uint64_t extralow,
 	     boundary, in terms of ulp(v) */
 		unsigned __int128 eps = ((unsigned __int128)(a->hh) << 64) +
 		    original_hl;
-		uint64_t eps_extra  = 0;
+		uint64_t eps_extra = 0;
 
 		/* Not counting the lower limbs, the error bound is
 		   2^-234.861*|v| <= 2^-234.861 * hh * ulp(v),
@@ -1657,11 +1661,11 @@ static long double qint_told(qint64_t* a, uint64_t extralow,
 		introduced,
 		   we only shift by 105 bits.
 		*/
-		if(rm==FE_TONEAREST) {
-			eps_extra = (uint64_t)(eps >> (105-64));
+		if(rm == FE_TONEAREST) {
+			eps_extra = (uint64_t)(eps >> (105 - 64));
 			eps >>= 105;
 		} else {
-			eps_extra = (uint64_t) (eps >> (106-64));
+			eps_extra = (uint64_t) (eps >> (106 - 64));
 			eps >>= 106;
 		}
 
@@ -1688,8 +1692,9 @@ static long double qint_told(qint64_t* a, uint64_t extralow,
 		bits */
 		uint64_t d_plus_eps_extra = eps_extra + d_extra; 
 		unsigned __int128 d_plus_eps = d + eps;
-		if (d_plus_eps_extra < eps_extra)
+		if (d_plus_eps_extra < eps_extra) {
 			d_plus_eps++; // carry in eps_extra + d_extra
+		}
 
 		uint64_t eps2_extra = eps_extra << 1;
 		unsigned __int128 eps2 = (eps << 1) | (eps_extra >> 63);
@@ -1831,7 +1836,7 @@ static inline int cmpu128 (u128 a, u128 b) { return (a > b) - (a < b); }
  * - cmpu128()
  */
 static inline signed char cmp_qint(const qint64_t *a, const qint64_t *b) {
-  return cmp(a->ex, b->ex)  ? cmp(a->ex, b->ex)
+  return cmp(a->ex, b->ex) ? cmp(a->ex, b->ex)
     : cmpu128(a->rh, b->rh) ? cmpu128(a->rh, b->rh)
     : cmpu128(a->rl, b->rl);
 }
@@ -1906,7 +1911,7 @@ static inline signed char cmp_qint(const qint64_t *a, const qint64_t *b) {
  * - cmpu128()
  */
 static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
-  return cmp(a->ex, b->ex)  ? cmp(a->ex, b->ex)
+  return cmp(a->ex, b->ex) ? cmp(a->ex, b->ex)
     : cmpu128(a->rh, b->rh);
 }
 
@@ -2356,8 +2361,9 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
     /* a and b have different signs: C = A + (-B) */
     ch = ah - bh;
 
-    if (subu128 (al, bl, &cl))
+    if (subu128 (al, bl, &cl)) {
       ch --;
+    }
     /* we cannot have C=0 since |A| > |B| */
     uint64_t chh = ch >> 64, clh = cl >> 64;
     ex =
@@ -2408,8 +2414,9 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
         r->ex -= ex;
         ch = ah - bh;
 
-        if (subu128 (al, bl, &cl))
+        if (subu128 (al, bl, &cl)) {
           ch --;
+        }
         /* we cannot have C=0 since |A| > |B| */
         chh = ch >> 64;
         clh = cl >> 64;
@@ -2434,8 +2441,9 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
   } else { // addition case
     char cy = addu128 (ah, bh, &ch);
 
-    if (addu128 (al, bl, &cl))
+    if (addu128 (al, bl, &cl)) {
       cy += !(++ch);
+    }
 
     /* 0 <= cy <= 1 */
 
@@ -2718,8 +2726,9 @@ add_qint_22 (qint64_t *r, const qint64_t *a, const qint64_t *b) {
   int64_t m_ex = a->ex;
   uint64_t k = a->ex - b->ex;
 
-  if (k > 0)
+  if (k > 0) {
     bh = (k >= 128) ? 0 : bh >> k;
+  }
 
   /* now we have to add ah + bh, with error <= 1 ulp
      corresponding to the ignored part of bh */
@@ -2745,10 +2754,11 @@ add_qint_22 (qint64_t *r, const qint64_t *a, const qint64_t *b) {
         /* shift A and B by ex bits to the left */
         ah = ah << ex;
         /* for B, we have to shift by k bits to the right and ex to the left */
-        if (ex >= k)
+        if (ex >= k) {
           bh = b->rh << (ex - k); // since ex < 128, the shift is well defined
-        else
+        } else {
           bh = b->rh >> (k - ex);
+        }
         /* since k < 128 (otherwise bh=0 and ch=ah thus ex=0), this shift is
            also well defined */
         r->ex -= ex;
@@ -3473,7 +3483,7 @@ void split(double* rh, double* rl, long double x) {
 	// be
 	// -32 + 52, i.e. 20, or 0x413. Note how the explicit 1 bit of x helps
 	// here.
-	cvt_w.u =  (0x413ull << (64 - 12)) | (cvt_x.m >> 31);
+	cvt_w.u = (0x413ull << (64 - 12)) | (cvt_x.m >> 31);
 	*rh = cvt_w.f - 0x1p20;
 }
 
@@ -3672,12 +3682,12 @@ void high_sum(double* rh, double* rl, double a, double bh, double bl) {
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_A_MUL_01}: @p a_mul() shall set @p{*rh} to
- *   @p{a*b} and @p{*rl} to @p{__builtin_fma(a,b,-*rh)}, @p a times @p b minus
+ *   @p{a * b} and @p{*rl} to @p{__builtin_fma(a,b,-*rh)}, @p a times @p b minus
  *   @p{*rh} with one rounding.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_A_MUL_01}
  *
  * @design
- * 1. Set @p{*rh} to @p{a*b}. @llrref{LLRQ_LIBM_POWL_X86_64_A_MUL_01}
+ * 1. Set @p{*rh} to @p{a * b}. @llrref{LLRQ_LIBM_POWL_X86_64_A_MUL_01}
  * 2. Set @p{*rl} to @p{__builtin_fma(a,b,-*rh)}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_A_MUL_01}
  *
@@ -3686,7 +3696,7 @@ void high_sum(double* rh, double* rl, double a, double bh, double bl) {
  */
 static inline
 void a_mul(double* rh, double* rl, double a, double b) {
-	*rh = a*b;
+	*rh = a * b;
 	*rl = __builtin_fma(a,b,-*rh);
 }
 
@@ -4776,69 +4786,69 @@ static const double t3[32][2] = {
   Table generated by corr_tk(k=0) from powl.sage.
 */
 static const corr_t t0_corr[32] = {
-   {.h=0LL,.lh=0ULL,.ll=0ULL},
-   {.h=774929132767867848LL,.lh=1877417623945036096ULL,
-       .ll=2946102060019946640ULL},
-   {.h=1152983087779699084LL,.lh=2854112676240020970ULL,
-       .ll=3486792221048696928ULL},
-   {.h=411479515052328607LL,.lh=3461372359994950289ULL,
-       .ll=12152312648290311971ULL},
-   {.h=430489315293535351LL,.lh=1304363903236854336ULL,
-       .ll=14851609239966531299ULL},
-   {.h=1567191953159852675LL,.lh=4143902603473940408ULL,
-       .ll=16353543234576344964ULL},
-   {.h=193532155547004167LL,.lh=2953378289009346596ULL,
-       .ll=673337807639235256ULL},
-   {.h=-459684616915234986LL,.lh=292091744314364626ULL,
-       .ll=5385086044652010622ULL},
-   {.h=-1081731661819227306LL,.lh=4167479800343936943ULL,
-       .ll=12635046618239985139ULL},
-   {.h=403814243698214526LL,.lh=278569040164944092ULL,
-       .ll=17660525355986562313ULL},
-   {.h=555070806723885411LL,.lh=2248257256854233118ULL,
-       .ll=17663579771879729817ULL},
-   {.h=-407470032062119841LL,.lh=1857294676771971437ULL,
-       .ll=13195107672451562259ULL},
-   {.h=-1063427881900495373LL,.lh=2963675100164639311ULL,
-       .ll=3462274273898311817ULL},
-   {.h=-423382515246486031LL,.lh=329378069527744126ULL,
-       .ll=2537249758277897189ULL},
-   {.h=440261468897549132LL,.lh=1558056522350020454ULL,
-       .ll=6310835967003904796ULL},
-   {.h=-742659601358045413LL,.lh=4515058680046460125ULL,
-       .ll=13918117927443431125ULL},
-   {.h=77157518026342326LL,.lh=3021537648705645327ULL,
-       .ll=17407997819184859975ULL},
-   {.h=826111294894068145LL,.lh=1828098466315393397ULL,
-       .ll=8834480979744875422ULL},
-   {.h=-838411632912129652LL,.lh=3155534129043983369ULL,
-       .ll=18154696080117488242ULL},
-   {.h=1652397245814591285LL,.lh=286192135387568950ULL,
-       .ll=15186312101125587588ULL},
-   {.h=-306699853796005661LL,.lh=2119012223438506862ULL,
-       .ll=1231966673515674499ULL},
-   {.h=-3644671385737491LL,.lh=1953199599587706369ULL,
-       .ll=13095817821484027179ULL},
-   {.h=401458940920939123LL,.lh=603430287886083932ULL,
-       .ll=7452633664463290281ULL},
-   {.h=-735396084717356438LL,.lh=4324740189561577495ULL,
-       .ll=16216502057870408483ULL},
-   {.h=272037800551873727LL,.lh=2355714735010911589ULL,
-       .ll=2910903783960484167ULL},
-   {.h=-729907917177577149LL,.lh=1287765903212814545ULL,
-       .ll=8344584172273110709ULL},
-   {.h=410449045200200515LL,.lh=206050814502223634ULL,
-       .ll=15736071637589171320ULL},
-   {.h=381051676181877819LL,.lh=3076490124979304507ULL,
-       .ll=3520072396569624453ULL},
-   {.h=-1582054453251485069LL,.lh=524480126911522609ULL,
-       .ll=8296779138412573297ULL},
-   {.h=79750016149675063LL,.lh=4242381716696743401ULL,
-       .ll=282803620515757307ULL},
-   {.h=-600563029754532991LL,.lh=1930698367164787072ULL,
-       .ll=3628592756075222996ULL},
-   {.h=-292580942853584671LL,.lh=332452509863185593ULL,
-       .ll=14405767013311328059ULL},
+   {.h = 0LL,.lh = 0ULL,.ll = 0ULL},
+   {.h = 774929132767867848LL,.lh = 1877417623945036096ULL,
+       .ll = 2946102060019946640ULL},
+   {.h = 1152983087779699084LL,.lh = 2854112676240020970ULL,
+       .ll = 3486792221048696928ULL},
+   {.h = 411479515052328607LL,.lh = 3461372359994950289ULL,
+       .ll = 12152312648290311971ULL},
+   {.h = 430489315293535351LL,.lh = 1304363903236854336ULL,
+       .ll = 14851609239966531299ULL},
+   {.h = 1567191953159852675LL,.lh = 4143902603473940408ULL,
+       .ll = 16353543234576344964ULL},
+   {.h = 193532155547004167LL,.lh = 2953378289009346596ULL,
+       .ll = 673337807639235256ULL},
+   {.h = -459684616915234986LL,.lh = 292091744314364626ULL,
+       .ll = 5385086044652010622ULL},
+   {.h = -1081731661819227306LL,.lh = 4167479800343936943ULL,
+       .ll = 12635046618239985139ULL},
+   {.h = 403814243698214526LL,.lh = 278569040164944092ULL,
+       .ll = 17660525355986562313ULL},
+   {.h = 555070806723885411LL,.lh = 2248257256854233118ULL,
+       .ll = 17663579771879729817ULL},
+   {.h = -407470032062119841LL,.lh = 1857294676771971437ULL,
+       .ll = 13195107672451562259ULL},
+   {.h = -1063427881900495373LL,.lh = 2963675100164639311ULL,
+       .ll = 3462274273898311817ULL},
+   {.h = -423382515246486031LL,.lh = 329378069527744126ULL,
+       .ll = 2537249758277897189ULL},
+   {.h = 440261468897549132LL,.lh = 1558056522350020454ULL,
+       .ll = 6310835967003904796ULL},
+   {.h = -742659601358045413LL,.lh = 4515058680046460125ULL,
+       .ll = 13918117927443431125ULL},
+   {.h = 77157518026342326LL,.lh = 3021537648705645327ULL,
+       .ll = 17407997819184859975ULL},
+   {.h = 826111294894068145LL,.lh = 1828098466315393397ULL,
+       .ll = 8834480979744875422ULL},
+   {.h = -838411632912129652LL,.lh = 3155534129043983369ULL,
+       .ll = 18154696080117488242ULL},
+   {.h = 1652397245814591285LL,.lh = 286192135387568950ULL,
+       .ll = 15186312101125587588ULL},
+   {.h = -306699853796005661LL,.lh = 2119012223438506862ULL,
+       .ll = 1231966673515674499ULL},
+   {.h = -3644671385737491LL,.lh = 1953199599587706369ULL,
+       .ll = 13095817821484027179ULL},
+   {.h = 401458940920939123LL,.lh = 603430287886083932ULL,
+       .ll = 7452633664463290281ULL},
+   {.h = -735396084717356438LL,.lh = 4324740189561577495ULL,
+       .ll = 16216502057870408483ULL},
+   {.h = 272037800551873727LL,.lh = 2355714735010911589ULL,
+       .ll = 2910903783960484167ULL},
+   {.h = -729907917177577149LL,.lh = 1287765903212814545ULL,
+       .ll = 8344584172273110709ULL},
+   {.h = 410449045200200515LL,.lh = 206050814502223634ULL,
+       .ll = 15736071637589171320ULL},
+   {.h = 381051676181877819LL,.lh = 3076490124979304507ULL,
+       .ll = 3520072396569624453ULL},
+   {.h = -1582054453251485069LL,.lh = 524480126911522609ULL,
+       .ll = 8296779138412573297ULL},
+   {.h = 79750016149675063LL,.lh = 4242381716696743401ULL,
+       .ll = 282803620515757307ULL},
+   {.h = -600563029754532991LL,.lh = 1930698367164787072ULL,
+       .ll = 3628592756075222996ULL},
+   {.h = -292580942853584671LL,.lh = 332452509863185593ULL,
+       .ll = 14405767013311328059ULL},
 };
 
 /* For 0 <= i < 32, let (h, l) denote t1_corr[i]. Then 
@@ -4851,69 +4861,69 @@ static const corr_t t0_corr[32] = {
   Table generated by corr_tk(k=1) from powl.sage.
 */
 static const corr_t t1_corr[32] = {
-   {.h=0LL,.lh=0ULL,.ll=0ULL},
-   {.h=1188953751062791134LL,.lh=2086390938573950067ULL,
-       .ll=4826928784532323317ULL},
-   {.h=1200389652625304084LL,.lh=2685434046295363506ULL,
-       .ll=15420523437626342ULL},
-   {.h=-262518421427856831LL,.lh=370061188545645089ULL,
-       .ll=4789785131903739441ULL},
-   {.h=-908785239346841084LL,.lh=569295103404623815ULL,
-       .ll=9269529158181861301ULL},
-   {.h=-269435382309264733LL,.lh=376243117343056489ULL,
-       .ll=1550763655202437534ULL},
-   {.h=21766436124569359LL,.lh=3424377584541956478ULL,
-       .ll=17671383104086764196ULL},
-   {.h=-435358558109268233LL,.lh=3022457375774224007ULL,
-       .ll=7794973847800415989ULL},
-   {.h=-1018110162167119661LL,.lh=1507442351835637750ULL,
-       .ll=14689795751289072121ULL},
-   {.h=-1023552101470246661LL,.lh=3916829430730806602ULL,
-       .ll=6951684205434248043ULL},
-   {.h=-191443270819959372LL,.lh=80570590733043138ULL,
-       .ll=17190356786238666267ULL},
-   {.h=-150406130943380018LL,.lh=2673858577758106594ULL,
-       .ll=14119339113821199808ULL},
-   {.h=-23466250249022719LL,.lh=2853918773925218492ULL,
-       .ll=17696018260859624766ULL},
-   {.h=-1047390836450858784LL,.lh=3865978597360116630ULL,
-       .ll=15500526870105070121ULL},
-   {.h=692913748158290335LL,.lh=48225857049655798ULL,
-       .ll=14840543958109069277ULL},
-   {.h=-561814798314761789LL,.lh=3010485976946184646ULL,
-       .ll=8819873022417789679ULL},
-   {.h=-98619637063377440LL,.lh=4441957806117115117ULL,
-       .ll=3120479350716796085ULL},
-   {.h=-249870542080734769LL,.lh=3398325503434046707ULL,
-       .ll=17551487887720366469ULL},
-   {.h=634295850579542383LL,.lh=3308853313819620192ULL,
-       .ll=7993625654491051464ULL},
-   {.h=65417985188852312LL,.lh=483096963561942340ULL,
-       .ll=12962680571670057447ULL},
-   {.h=-614426543014302436LL,.lh=2959377363482573051ULL,
-       .ll=8593076768362713803ULL},
-   {.h=-120634774829195467LL,.lh=2952588742932461954ULL,
-       .ll=4601605825241518030ULL},
-   {.h=650954664248522803LL,.lh=2812558602123452894ULL,
-       .ll=11640820773396380270ULL},
-   {.h=40401537892522165LL,.lh=1390447014275346772ULL,
-       .ll=9517543706821362178ULL},
-   {.h=-140444997293478671LL,.lh=3223338636967069385ULL,
-       .ll=6705968974674712053ULL},
-   {.h=90807363200474862LL,.lh=3426000142274961548ULL,
-       .ll=4684375371610364606ULL},
-   {.h=-45104394707644236LL,.lh=1113926508569668020ULL,
-       .ll=5643244807667921623ULL},
-   {.h=56086847392660778LL,.lh=440343167786255728ULL,
-       .ll=17726412119615946138ULL},
-   {.h=313968424617421027LL,.lh=1388509411243765078ULL,
-       .ll=6480652115689029191ULL},
-   {.h=859153589799647659LL,.lh=4058183983073243992ULL,
-       .ll=13755433644881233825ULL},
-   {.h=1433175892871988186LL,.lh=481220814130565949ULL,
-       .ll=10568594051040564370ULL},
-   {.h=1274706280519865680LL,.lh=2043227249338976831ULL,
-       .ll=2220543334117998846ULL},
+   {.h = 0LL,.lh = 0ULL,.ll = 0ULL},
+   {.h = 1188953751062791134LL,.lh = 2086390938573950067ULL,
+       .ll = 4826928784532323317ULL},
+   {.h = 1200389652625304084LL,.lh = 2685434046295363506ULL,
+       .ll = 15420523437626342ULL},
+   {.h = -262518421427856831LL,.lh = 370061188545645089ULL,
+       .ll = 4789785131903739441ULL},
+   {.h = -908785239346841084LL,.lh = 569295103404623815ULL,
+       .ll = 9269529158181861301ULL},
+   {.h = -269435382309264733LL,.lh = 376243117343056489ULL,
+       .ll = 1550763655202437534ULL},
+   {.h = 21766436124569359LL,.lh = 3424377584541956478ULL,
+       .ll = 17671383104086764196ULL},
+   {.h = -435358558109268233LL,.lh = 3022457375774224007ULL,
+       .ll = 7794973847800415989ULL},
+   {.h = -1018110162167119661LL,.lh = 1507442351835637750ULL,
+       .ll = 14689795751289072121ULL},
+   {.h = -1023552101470246661LL,.lh = 3916829430730806602ULL,
+       .ll = 6951684205434248043ULL},
+   {.h = -191443270819959372LL,.lh = 80570590733043138ULL,
+       .ll = 17190356786238666267ULL},
+   {.h = -150406130943380018LL,.lh = 2673858577758106594ULL,
+       .ll = 14119339113821199808ULL},
+   {.h = -23466250249022719LL,.lh = 2853918773925218492ULL,
+       .ll = 17696018260859624766ULL},
+   {.h = -1047390836450858784LL,.lh = 3865978597360116630ULL,
+       .ll = 15500526870105070121ULL},
+   {.h = 692913748158290335LL,.lh = 48225857049655798ULL,
+       .ll = 14840543958109069277ULL},
+   {.h = -561814798314761789LL,.lh = 3010485976946184646ULL,
+       .ll = 8819873022417789679ULL},
+   {.h = -98619637063377440LL,.lh = 4441957806117115117ULL,
+       .ll = 3120479350716796085ULL},
+   {.h = -249870542080734769LL,.lh = 3398325503434046707ULL,
+       .ll = 17551487887720366469ULL},
+   {.h = 634295850579542383LL,.lh = 3308853313819620192ULL,
+       .ll = 7993625654491051464ULL},
+   {.h = 65417985188852312LL,.lh = 483096963561942340ULL,
+       .ll = 12962680571670057447ULL},
+   {.h = -614426543014302436LL,.lh = 2959377363482573051ULL,
+       .ll = 8593076768362713803ULL},
+   {.h = -120634774829195467LL,.lh = 2952588742932461954ULL,
+       .ll = 4601605825241518030ULL},
+   {.h = 650954664248522803LL,.lh = 2812558602123452894ULL,
+       .ll = 11640820773396380270ULL},
+   {.h = 40401537892522165LL,.lh = 1390447014275346772ULL,
+       .ll = 9517543706821362178ULL},
+   {.h = -140444997293478671LL,.lh = 3223338636967069385ULL,
+       .ll = 6705968974674712053ULL},
+   {.h = 90807363200474862LL,.lh = 3426000142274961548ULL,
+       .ll = 4684375371610364606ULL},
+   {.h = -45104394707644236LL,.lh = 1113926508569668020ULL,
+       .ll = 5643244807667921623ULL},
+   {.h = 56086847392660778LL,.lh = 440343167786255728ULL,
+       .ll = 17726412119615946138ULL},
+   {.h = 313968424617421027LL,.lh = 1388509411243765078ULL,
+       .ll = 6480652115689029191ULL},
+   {.h = 859153589799647659LL,.lh = 4058183983073243992ULL,
+       .ll = 13755433644881233825ULL},
+   {.h = 1433175892871988186LL,.lh = 481220814130565949ULL,
+       .ll = 10568594051040564370ULL},
+   {.h = 1274706280519865680LL,.lh = 2043227249338976831ULL,
+       .ll = 2220543334117998846ULL},
 };
 
 /* For 0 <= i < 32, let (h, l) denote t2_corr[i]. Then 
@@ -4926,68 +4936,69 @@ static const corr_t t1_corr[32] = {
   Table generated by corr_tk(k=2) from powl.sage.
 */
 static const corr_t t2_corr[32] = {
-   {.h=0LL,.lh=0ULL,.ll=0ULL},
-   {.h=-188307883512772844LL,.lh=2410844611908356161ULL,
-       .ll=3259474191313504333ULL},
-   {.h=30899402473242025LL,.lh=99506931431156031ULL,.ll=9115491649412450447ULL},
-   {.h=-183084639610094399LL,.lh=316406921196805977ULL,
-       .ll=15807824707186179010ULL},
-   {.h=177126679395176436LL,.lh=2493466133869669288ULL,
-       .ll=14014745001407256872ULL},
-   {.h=93711878749387220LL,.lh=814518508474159762ULL,
-       .ll=17118407983521651530ULL},
-   {.h=-1516806312206829980LL,.lh=1055629578944731337ULL,
-       .ll=3972137515475016116ULL},
-   {.h=-24941479673346993LL,.lh=1662386239127867813ULL,
-       .ll=8836118942562781912ULL},
-   {.h=-722608765708183549LL,.lh=3992200137705468115ULL,
-       .ll=3070148369932205617ULL},
-   {.h=280612129753096217LL,.lh=915955601849647438ULL,
-       .ll=7336019846715816097ULL},
-   {.h=258264642599563278LL,.lh=3739827987035027307ULL,
-       .ll=3070153845635869456ULL},
-   {.h=575970606347324151LL,.lh=3539738491708450130ULL,
-       .ll=3985292187679621297ULL},
-   {.h=-659504653164687154LL,.lh=1634604970579418053ULL,
-       .ll=14865027500063008369ULL},
-   {.h=366989966692612624LL,.lh=2276009490437258263ULL,
-       .ll=12698362779344005483ULL},
-   {.h=-316381934404329247LL,.lh=1990354443775676678ULL,
-       .ll=3990420129654373517ULL},
-   {.h=-69850577703358217LL,.lh=606211083069833436ULL,
-       .ll=10836831226689198039ULL},
-   {.h=321786155128740907LL,.lh=619734742249425359ULL,
-       .ll=2614880292394325790ULL},
-   {.h=695201931622403780LL,.lh=2367943190397363748ULL,
-       .ll=16157159210176547445ULL},
-   {.h=-1059086935495191657LL,.lh=4391608553143888379ULL,
-       .ll=10428413797829054458ULL},
-   {.h=-918375444553218847LL,.lh=3692879288808004408ULL,
-       .ll=7442162413167536634ULL},
-   {.h=-110202101002749059LL,.lh=4176510134762466156ULL,
-       .ll=13200978654128253757ULL},
-   {.h=-676287131838980318LL,.lh=86315641924652997ULL,
-       .ll=6305117425079219000ULL},
-   {.h=1596739555728066819LL,.lh=3256238251107249571ULL,
-       .ll=14488885967158892366ULL},
-   {.h=-370995194150133280LL,.lh=13028588970736891ULL,
-       .ll=11997346769447419934ULL},
-   {.h=80144785045674986LL,.lh=2994342203253780641ULL,
-       .ll=7669120248247274852ULL},
-   {.h=-126712138571263884LL,.lh=2875272507626330788ULL,
-       .ll=2300033439168195317ULL},
-   {.h=-14589956054825194LL,.lh=1936388569361743967ULL,
-       .ll=1720456326551757696ULL},
-   {.h=-142616120879745389LL,.lh=1375004853685207001ULL,
-       .ll=5270073902699376551ULL},
-   {.h=806088904884413571LL,.lh=2109369290898968069ULL,
-       .ll=13975569175908520449ULL},
-   {.h=-1590384436753558841LL,.lh=301871397133273971ULL,
-       .ll=2237600872356608982ULL},
-   {.h=-509185878654638947LL,.lh=2394733518962377818ULL,
-       .ll=1221069478597070359ULL},
-   {.h=448804372824836685LL,.lh=2881204071100539228ULL,
-       .ll=1878524264513842465ULL},
+   {.h = 0LL,.lh = 0ULL,.ll = 0ULL},
+   {.h = -188307883512772844LL,.lh = 2410844611908356161ULL,
+       .ll = 3259474191313504333ULL},
+   {.h = 30899402473242025LL,.lh = 99506931431156031ULL,
+       .ll = 9115491649412450447ULL},
+   {.h = -183084639610094399LL,.lh = 316406921196805977ULL,
+       .ll = 15807824707186179010ULL},
+   {.h = 177126679395176436LL,.lh = 2493466133869669288ULL,
+       .ll = 14014745001407256872ULL},
+   {.h = 93711878749387220LL,.lh = 814518508474159762ULL,
+       .ll = 17118407983521651530ULL},
+   {.h = -1516806312206829980LL,.lh = 1055629578944731337ULL,
+       .ll = 3972137515475016116ULL},
+   {.h = -24941479673346993LL,.lh = 1662386239127867813ULL,
+       .ll = 8836118942562781912ULL},
+   {.h = -722608765708183549LL,.lh = 3992200137705468115ULL,
+       .ll = 3070148369932205617ULL},
+   {.h = 280612129753096217LL,.lh = 915955601849647438ULL,
+       .ll = 7336019846715816097ULL},
+   {.h = 258264642599563278LL,.lh = 3739827987035027307ULL,
+       .ll = 3070153845635869456ULL},
+   {.h = 575970606347324151LL,.lh = 3539738491708450130ULL,
+       .ll = 3985292187679621297ULL},
+   {.h = -659504653164687154LL,.lh = 1634604970579418053ULL,
+       .ll = 14865027500063008369ULL},
+   {.h = 366989966692612624LL,.lh = 2276009490437258263ULL,
+       .ll = 12698362779344005483ULL},
+   {.h = -316381934404329247LL,.lh = 1990354443775676678ULL,
+       .ll = 3990420129654373517ULL},
+   {.h = -69850577703358217LL,.lh = 606211083069833436ULL,
+       .ll = 10836831226689198039ULL},
+   {.h = 321786155128740907LL,.lh = 619734742249425359ULL,
+       .ll = 2614880292394325790ULL},
+   {.h = 695201931622403780LL,.lh = 2367943190397363748ULL,
+       .ll = 16157159210176547445ULL},
+   {.h = -1059086935495191657LL,.lh = 4391608553143888379ULL,
+       .ll = 10428413797829054458ULL},
+   {.h = -918375444553218847LL,.lh = 3692879288808004408ULL,
+       .ll = 7442162413167536634ULL},
+   {.h = -110202101002749059LL,.lh = 4176510134762466156ULL,
+       .ll = 13200978654128253757ULL},
+   {.h = -676287131838980318LL,.lh = 86315641924652997ULL,
+       .ll = 6305117425079219000ULL},
+   {.h = 1596739555728066819LL,.lh = 3256238251107249571ULL,
+       .ll = 14488885967158892366ULL},
+   {.h = -370995194150133280LL,.lh = 13028588970736891ULL,
+       .ll = 11997346769447419934ULL},
+   {.h = 80144785045674986LL,.lh = 2994342203253780641ULL,
+       .ll = 7669120248247274852ULL},
+   {.h = -126712138571263884LL,.lh = 2875272507626330788ULL,
+       .ll = 2300033439168195317ULL},
+   {.h = -14589956054825194LL,.lh = 1936388569361743967ULL,
+       .ll = 1720456326551757696ULL},
+   {.h = -142616120879745389LL,.lh = 1375004853685207001ULL,
+       .ll = 5270073902699376551ULL},
+   {.h = 806088904884413571LL,.lh = 2109369290898968069ULL,
+       .ll = 13975569175908520449ULL},
+   {.h = -1590384436753558841LL,.lh = 301871397133273971ULL,
+       .ll = 2237600872356608982ULL},
+   {.h = -509185878654638947LL,.lh = 2394733518962377818ULL,
+       .ll = 1221069478597070359ULL},
+   {.h = 448804372824836685LL,.lh = 2881204071100539228ULL,
+       .ll = 1878524264513842465ULL},
 };
 
 /* For 0 <= i < 32, let (h, l) denote t2_corr[i]. Then 
@@ -5000,68 +5011,69 @@ static const corr_t t2_corr[32] = {
   Table generated by corr_tk(k=3) from powl.sage.
 */
 static const corr_t t3_corr[32] = {
-   {.h=0LL,.lh=0ULL,.ll=0ULL},
-   {.h=-208226367701282158LL,.lh=1881570934240644082ULL,
-       .ll=15338819650725614653ULL},
-   {.h=1119274665622562301LL,.lh=2517131680502636761ULL,
-       .ll=9378771030972421185ULL},
-   {.h=-629168700988933009LL,.lh=739493678094436468ULL,
-       .ll=7285546516964456887ULL},
-   {.h=-499197934480165415LL,.lh=2698125982893885588ULL,
-       .ll=12015933767608214597ULL},
-   {.h=-357393333899758965LL,.lh=2801229783848713977ULL,
-       .ll=2674411754993612838ULL},
-   {.h=475748881828669037LL,.lh=2409886748982518349ULL,
-       .ll=2106396925452827155ULL},
-   {.h=-166913298225837269LL,.lh=2340580690462637113ULL,
-       .ll=13729683591743264762ULL},
-   {.h=-259165434006226852LL,.lh=1601131655016755876ULL,
-       .ll=3107479007111675603ULL},
-   {.h=-1047620489869692439LL,.lh=3872804356043530363ULL,
-       .ll=10942914093977802813ULL},
-   {.h=502979394423616205LL,.lh=851717704527474417ULL,
-       .ll=6995383462306494888ULL},
-   {.h=10670118888958124LL,.lh=2613337229448379932ULL,
-       .ll=16921086789830932861ULL},
-   {.h=-35104003081013887LL,.lh=2438831117652664538ULL,
-       .ll=18434283172698894815ULL},
-   {.h=-155187790775441390LL,.lh=3792271529799350494ULL,
-       .ll=12066909573461054687ULL},
-   {.h=446556360731515709LL,.lh=2629004368722206680ULL,
-       .ll=5407469421139352287ULL},
-   {.h=-102570831938393666LL,.lh=144654838951527966ULL,
-       .ll=8494382579545102407ULL},
-   {.h=-789823721317163766LL,.lh=2941246313035683936ULL,
-       .ll=17617563917519369003ULL},
-   {.h=331110760208688850LL,.lh=2014295525521940319ULL,
-       .ll=240982654137616228ULL},
-   {.h=22141420441671789LL,.lh=3029582134116773332ULL,
-       .ll=11451783793520962921ULL},
-   {.h=-36516181296444371LL,.lh=1235474536028442665ULL,
-       .ll=10180433785616392820ULL},
-   {.h=160299981716298225LL,.lh=702717725859271960ULL,
-       .ll=18364202384433195573ULL},
-   {.h=-93145740376935802LL,.lh=2231567242581460491ULL,
-       .ll=5607261700634016052ULL},
-   {.h=-179259222679467842LL,.lh=2856992477232342896ULL,
-       .ll=611472291143024564ULL},
-   {.h=110503065377981329LL,.lh=3201046376444073516ULL,
-       .ll=961354040646285774ULL},
-   {.h=-818994019092100952LL,.lh=1330825122818542156ULL,
-       .ll=15419063310223941516ULL},
-   {.h=-100749619560038133LL,.lh=3302455342723020156ULL,
-       .ll=17662084632639004973ULL},
-   {.h=-189552648221788760LL,.lh=2584278066041020632ULL,
-       .ll=9391744468253842460ULL},
-   {.h=-213804761512417499LL,.lh=3118190346710438594ULL,
-       .ll=16041918579043621716ULL},
-   {.h=94550045031401536LL,.lh=4641018140424848ULL,.ll=1501664960935400521ULL},
-   {.h=-761190116124262793LL,.lh=505424527786331920ULL,
-       .ll=14732173486610909752ULL},
-   {.h=430896508243880519LL,.lh=3478349114999142212ULL,
-       .ll=16444891105338311032ULL},
-   {.h=132833613503630502LL,.lh=1258898424917789488ULL,
-       .ll=7728941749525249307ULL},
+   {.h = 0LL,.lh = 0ULL,.ll = 0ULL},
+   {.h = -208226367701282158LL,.lh = 1881570934240644082ULL,
+       .ll = 15338819650725614653ULL},
+   {.h = 1119274665622562301LL,.lh = 2517131680502636761ULL,
+       .ll = 9378771030972421185ULL},
+   {.h = -629168700988933009LL,.lh = 739493678094436468ULL,
+       .ll = 7285546516964456887ULL},
+   {.h = -499197934480165415LL,.lh = 2698125982893885588ULL,
+       .ll = 12015933767608214597ULL},
+   {.h = -357393333899758965LL,.lh = 2801229783848713977ULL,
+       .ll = 2674411754993612838ULL},
+   {.h = 475748881828669037LL,.lh = 2409886748982518349ULL,
+       .ll = 2106396925452827155ULL},
+   {.h = -166913298225837269LL,.lh = 2340580690462637113ULL,
+       .ll = 13729683591743264762ULL},
+   {.h = -259165434006226852LL,.lh = 1601131655016755876ULL,
+       .ll = 3107479007111675603ULL},
+   {.h = -1047620489869692439LL,.lh = 3872804356043530363ULL,
+       .ll = 10942914093977802813ULL},
+   {.h = 502979394423616205LL,.lh = 851717704527474417ULL,
+       .ll = 6995383462306494888ULL},
+   {.h = 10670118888958124LL,.lh = 2613337229448379932ULL,
+       .ll = 16921086789830932861ULL},
+   {.h = -35104003081013887LL,.lh = 2438831117652664538ULL,
+       .ll = 18434283172698894815ULL},
+   {.h = -155187790775441390LL,.lh = 3792271529799350494ULL,
+       .ll = 12066909573461054687ULL},
+   {.h = 446556360731515709LL,.lh = 2629004368722206680ULL,
+       .ll = 5407469421139352287ULL},
+   {.h = -102570831938393666LL,.lh = 144654838951527966ULL,
+       .ll = 8494382579545102407ULL},
+   {.h = -789823721317163766LL,.lh = 2941246313035683936ULL,
+       .ll = 17617563917519369003ULL},
+   {.h = 331110760208688850LL,.lh = 2014295525521940319ULL,
+       .ll = 240982654137616228ULL},
+   {.h = 22141420441671789LL,.lh = 3029582134116773332ULL,
+       .ll = 11451783793520962921ULL},
+   {.h = -36516181296444371LL,.lh = 1235474536028442665ULL,
+       .ll = 10180433785616392820ULL},
+   {.h = 160299981716298225LL,.lh = 702717725859271960ULL,
+       .ll = 18364202384433195573ULL},
+   {.h = -93145740376935802LL,.lh = 2231567242581460491ULL,
+       .ll = 5607261700634016052ULL},
+   {.h = -179259222679467842LL,.lh = 2856992477232342896ULL,
+       .ll = 611472291143024564ULL},
+   {.h = 110503065377981329LL,.lh = 3201046376444073516ULL,
+       .ll = 961354040646285774ULL},
+   {.h = -818994019092100952LL,.lh = 1330825122818542156ULL,
+       .ll = 15419063310223941516ULL},
+   {.h = -100749619560038133LL,.lh = 3302455342723020156ULL,
+       .ll = 17662084632639004973ULL},
+   {.h = -189552648221788760LL,.lh = 2584278066041020632ULL,
+       .ll = 9391744468253842460ULL},
+   {.h = -213804761512417499LL,.lh = 3118190346710438594ULL,
+       .ll = 16041918579043621716ULL},
+   {.h = 94550045031401536LL,.lh = 4641018140424848ULL,
+       .ll = 1501664960935400521ULL},
+   {.h = -761190116124262793LL,.lh = 505424527786331920ULL,
+       .ll = 14732173486610909752ULL},
+   {.h = 430896508243880519LL,.lh = 3478349114999142212ULL,
+       .ll = 16444891105338311032ULL},
+   {.h = 132833613503630502LL,.lh = 1258898424917789488ULL,
+       .ll = 7728941749525249307ULL},
 };
 
 /**
@@ -5120,33 +5132,34 @@ static const corr_t t3_corr[32] = {
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}: @p polyeval() shall, in this
  *   order, call @p d_mul() with the arguments @p{&scaleh}, @p{&scalel},
- *   @p ln2invh, @p ln2invl, @p xh and @p xl; set @p ord01h to @p{-xh/2}; set
- *   @p ord01l to @p{-xl/2}; call @p high_sum() with the arguments @p{&ord01h},
- *   @p{&ord01l}, @p{1.0}, @p ord01h and @p ord01l; set @p ord23h to @p{-xh/4};
- *   set @p ord23l to @p{__builtin_fma(-xl, 1./4, 0x1.55555a5b705aap-56)}; call
- *   @p high_sum() with the arguments @p{&ord23h}, @p{&ord23l},
- *   @p{0x1.5555555555555p-2}, @p ord23h and @p ord23l; call @p d_mul() with the
- *   arguments @p{&xsqh}, @p{&xsql}, @p xh, @p xl, @p xh and @p xl; call
- *   @p d_mul() with the arguments @p{&ord23h}, @p{&ord23l}, @p ord23h,
- *   @p ord23l, @p xsqh and @p xsql; set @p x4 to @p{xsqh*xsqh}; set @p acc to
- *   @p{__builtin_fma(xh, -0x1.555555555554dp-3, 0x1.999999999998ap-3)}; set
- *   @p bcc to @p{__builtin_fma(xh, -0x1.0000014f8ec21p-3,
- *   0x1.24924ad7557bep-3)}; set @p acc to @p{__builtin_fma(xsqh, bcc, acc)};
- *   set @p ord01l to @p{__builtin_fma(x4, acc, ord01l)}; call @p high_sum()
- *   with the arguments @p{&ord23h}, @p{&ord23l}, @p ord01h, @p ord23h and
- *   @p ord23l; set @p ord23l to @p{ord23l + ord01l}; call @p d_mul() with the
- *   arguments @p rh, @p rl, @p scaleh, @p scalel, @p ord23h and @p ord23l.
+ *   @p ln2invh, @p ln2invl, @p xh and @p xl; set @p ord01h to @p{-xh / 2}; set
+ *   @p ord01l to @p{-xl / 2}; call @p high_sum() with the arguments
+ *   @p{&ord01h}, @p{&ord01l}, @p{1.0}, @p ord01h and @p ord01l; set @p ord23h
+ *   to @p{-xh / 4}; set @p ord23l to @p{__builtin_fma(-xl, 1. / 4,
+ *   0x1.55555a5b705aap-56)}; call @p high_sum() with the arguments @p{&ord23h},
+ *   @p{&ord23l}, @p{0x1.5555555555555p-2}, @p ord23h and @p ord23l; call
+ *   @p d_mul() with the arguments @p{&xsqh}, @p{&xsql}, @p xh, @p xl, @p xh and
+ *   @p xl; call @p d_mul() with the arguments @p{&ord23h}, @p{&ord23l},
+ *   @p ord23h, @p ord23l, @p xsqh and @p xsql; set @p x4 to @p{xsqh * xsqh};
+ *   set @p acc to @p{__builtin_fma(xh, -0x1.555555555554dp-3,
+ *   0x1.999999999998ap-3)}; set @p bcc to @p{__builtin_fma(xh,
+ *   -0x1.0000014f8ec21p-3, 0x1.24924ad7557bep-3)}; set @p acc to
+ *   @p{__builtin_fma(xsqh, bcc, acc)}; set @p ord01l to @p{__builtin_fma(x4,
+ *   acc, ord01l)}; call @p high_sum() with the arguments @p{&ord23h},
+ *   @p{&ord23l}, @p ord01h, @p ord23h and @p ord23l; set @p ord23l to
+ *   @p{ord23l + ord01l}; call @p d_mul() with the arguments @p rh, @p rl,
+ *   @p scaleh, @p scalel, @p ord23h and @p ord23l.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
  *
  * @design
  * 1. Call @p d_mul() with the arguments @p{&scaleh}, @p{&scalel}, @p ln2invh,
  *    @p ln2invl, @p xh and @p xl. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
- * 2. Set @p ord01h to @p{-xh/2}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
- * 3. Set @p ord01l to @p{-xl/2}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
+ * 2. Set @p ord01h to @p{-xh / 2}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
+ * 3. Set @p ord01l to @p{-xl / 2}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
  * 4. Call @p high_sum() with the arguments @p{&ord01h}, @p{&ord01l}, @p{1.0},
  *    @p ord01h and @p ord01l. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
- * 5. Set @p ord23h to @p{-xh/4}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
- * 6. Set @p ord23l to @p{__builtin_fma(-xl, 1./4, 0x1.55555a5b705aap-56)}.
+ * 5. Set @p ord23h to @p{-xh / 4}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
+ * 6. Set @p ord23l to @p{__builtin_fma(-xl, 1. / 4, 0x1.55555a5b705aap-56)}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
  * 7. Call @p high_sum() with the arguments @p{&ord23h}, @p{&ord23l},
  *    @p{0x1.5555555555555p-2}, @p ord23h and @p ord23l.
@@ -5155,7 +5168,7 @@ static const corr_t t3_corr[32] = {
  *    @p xh and @p xl. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
  * 9. Call @p d_mul() with the arguments @p{&ord23h}, @p{&ord23l}, @p ord23h,
  *    @p ord23l, @p xsqh and @p xsql. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
- * 10. Set @p x4 to @p{xsqh*xsqh}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
+ * 10. Set @p x4 to @p{xsqh * xsqh}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
  * 11. Set @p acc to @p{__builtin_fma(xh, -0x1.555555555554dp-3,
  *     0x1.999999999998ap-3)}. @llrref{LLRQ_LIBM_POWL_X86_64_POLYEVAL_01}
  * 12. Set @p bcc to @p{__builtin_fma(xh, -0x1.0000014f8ec21p-3,
@@ -5211,7 +5224,7 @@ void polyeval(double* rh, double* rl, double xh, double xl) {
 
 	// compute c0 + c1*x = 1 - x/2
 	double ord01h, ord01l;
-	ord01h = -xh/2; ord01l = -xl/2; // Exact since c1=-1/2
+	ord01h = -xh / 2; ord01l = -xl / 2; // Exact since c1=-1/2
 	high_sum(&ord01h, &ord01l, 1.0, ord01h, ord01l);
 	/* Expanding the high_sum call we get that :
 	   - the fast_two_sum incurs an error <= 2^-105(1 + 2^-11.999)
@@ -5227,8 +5240,8 @@ void polyeval(double* rh, double* rl, double xh, double xl) {
 
 	// compute c2 + c3*x = 0x1.555555555555555555696dc16a8p-2 - x/4
 	double ord23h, ord23l;
-	ord23h = -xh/4; /*c3 = -1/4*/
-	ord23l = __builtin_fma(-xl, 1./4, 0x1.55555a5b705aap-56); /*c2l*/
+	ord23h = -xh / 4; /*c3 = -1/4*/
+	ord23l = __builtin_fma(-xl, 1. / 4, 0x1.55555a5b705aap-56); /*c2l*/
 	/*c2h*/
 	high_sum(&ord23h, &ord23l, 0x1.5555555555555p-2, ord23h, ord23l);
 	/* We compute that
@@ -5292,7 +5305,7 @@ void polyeval(double* rh, double* rl, double xh, double xl) {
 	   |ord23h + ord23l - (c2*x^2 + c3*x^3)| < 2^-125.781
 	*/
 
-	double x4 = xsqh*xsqh;
+	double x4 = xsqh * xsqh;
 	/* Neglecting 2*xsqh*xsql + xsql^2 creates an error of at most
 	   2*2^-23.997*2^-74.413 + 2^(-74.413*2) <= 2^-97.409.
 	   Also, |xsqh*xsqh| <= 2^(-23.997*2) <= 2^-47.994. Therefore,
@@ -5537,44 +5550,45 @@ void polyeval(double* rh, double* rl, double xh, double xl) {
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}: @p compute_log2pow()
  *   shall, in this order, set @p{cvt_x.f} to @p x; set @p extra_int to
- *   @p{(cvt_x.e&0x7fff) - 16383}; set @p{cvt_x.e} to @p 16383; set @p x to
+ *   @p{(cvt_x.e & 0x7fff) - 16383}; set @p{cvt_x.e} to @p 16383; set @p x to
  *   @p{cvt_x.f}; call @p split() with the arguments @p{&xh}, @p{&xl} and @p x;
- *   set @p l to @p{coarse[cvt_x.m>>56 & 0x7f]}; set @p r1 to @p{l.r}; set
+ *   set @p l to @p{coarse[cvt_x.m >> 56 & 0x7f]}; set @p r1 to @p{l.r}; set
  *   @p mlogr1h to @p{l.mlogrh}; set @p mlogr1l to @p{l.mlogrl}; set
  *   @p extra_int to @p{extra_int + l.z}; set @p xh to @p{xh * r1}; set @p xl to
- *   @p{xl * r1}; set @p{cvt_xh.f} to @p xh; set @p l2 to @p{fine[(cvt_xh.u>>40)
- *   & 0x7f]}; set @p r2 to @p{l2.r}; set @p mlogr2h to @p{l2.mlogrh}; set
- *   @p mlogr2l to @p{l2.mlogrl}; call @p high_sum() with the arguments
- *   @p{&mlogrh}, @p{&mlogrl}, @p extra_int, @p mlogr1h and @p mlogr1l; call
- *   @p high_sum() with the arguments @p{&mlogr12h}, @p{&mlogr12l}, @p mlogrh,
- *   @p mlogr2h and @p mlogr2l; set @p mlogr12l to @p{mlogr12l + mlogrl}; call
- *   @p fast_two_sum() with the arguments @p{&mlogr12h}, @p{&mlogr12l},
- *   @p mlogr12h and @p mlogr12l; set @p xh to @p{__builtin_fma(r2, xh, -1)};
- *   set @p xl to @p{xl * r2}; call @p two_sum() with the arguments @p{&xh},
- *   @p{&xl}, @p xh and @p xl; call @p polyeval() with the arguments @p rh,
- *   @p rl, @p xh and @p xl; call @p high_sum() with the arguments @p rh, @p rl,
- *   @p mlogr12h, @p{*rh} and @p{*rl}; set @p{*rl} to @p{*rl + mlogr12l}; set
- *   @p{cvt_y.f} to @p y; set @p{cvt_w.u} to @p{((cvt_y.e&0x8000ull) << (63 -
- *   15)) | (((cvt_y.e&0x7fffull) + (1023ull - 16383ull)) << (64 - 12)) |
- *   ((cvt_y.m >> 11) & ~(1ull << 52))}; set @p yh to @p{cvt_w.f}; set
- *   @p{cvt_w.u} to @p{((cvt_y.e&0x8000ull) << (63 - 15)) |
- *   (((cvt_y.e&0x7fffull) + (1023ull - 16383ull - 11)) << (64 - 12)) | (cvt_y.m
- *   & ((1ull << 11) - 1ull))}; set @p{cvt_aux.u} to @p{((cvt_y.e&0x8000ull) <<
- *   (63 - 15)) | (((cvt_y.e&0x7fffull) + (1023ull - 16383ull - 11)) << (64 -
- *   12))}; set @p yl to @p{cvt_w.f - cvt_aux.f}; call @p d_mul() with the
- *   arguments @p rh, @p rl, @p yh, @p yl, @p{*rh} and @p{*rl}.
+ *   @p{xl * r1}; set @p{cvt_xh.f} to @p xh; set @p l2 to
+ *   @p{fine[(cvt_xh.u >> 40) & 0x7f]}; set @p r2 to @p{l2.r}; set @p mlogr2h to
+ *   @p{l2.mlogrh}; set @p mlogr2l to @p{l2.mlogrl}; call @p high_sum() with the
+ *   arguments @p{&mlogrh}, @p{&mlogrl}, @p extra_int, @p mlogr1h and
+ *   @p mlogr1l; call @p high_sum() with the arguments @p{&mlogr12h},
+ *   @p{&mlogr12l}, @p mlogrh, @p mlogr2h and @p mlogr2l; set @p mlogr12l to
+ *   @p{mlogr12l + mlogrl}; call @p fast_two_sum() with the arguments
+ *   @p{&mlogr12h}, @p{&mlogr12l}, @p mlogr12h and @p mlogr12l; set @p xh to
+ *   @p{__builtin_fma(r2, xh, -1)}; set @p xl to @p{xl * r2}; call @p two_sum()
+ *   with the arguments @p{&xh}, @p{&xl}, @p xh and @p xl; call @p polyeval()
+ *   with the arguments @p rh, @p rl, @p xh and @p xl; call @p high_sum() with
+ *   the arguments @p rh, @p rl, @p mlogr12h, @p{*rh} and @p{*rl}; set @p{*rl}
+ *   to @p{*rl + mlogr12l}; set @p{cvt_y.f} to @p y; set @p{cvt_w.u} to
+ *   @p{((cvt_y.e & 0x8000ull) << (63 - 15)) | (((cvt_y.e & 0x7fffull) +
+ *   (1023ull - 16383ull)) << (64 - 12)) | ((cvt_y.m >> 11) & ~(1ull << 52))};
+ *   set @p yh to @p{cvt_w.f}; set @p{cvt_w.u} to @p{((cvt_y.e & 0x8000ull) <<
+ *   (63 - 15)) | (((cvt_y.e & 0x7fffull) + (1023ull - 16383ull - 11)) << (64 -
+ *   12)) | (cvt_y.m & ((1ull << 11) - 1ull))}; set @p{cvt_aux.u} to
+ *   @p{((cvt_y.e & 0x8000ull) << (63 - 15)) | (((cvt_y.e & 0x7fffull) +
+ *   (1023ull - 16383ull - 11)) << (64 - 12))}; set @p yl to @p{cvt_w.f -
+ *   cvt_aux.f}; call @p d_mul() with the arguments @p rh, @p rl, @p yh, @p yl,
+ *   @p{*rh} and @p{*rl}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  *
  * @design
  * 1. Set @p{cvt_x.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
- * 2. Set @p extra_int to @p{(cvt_x.e&0x7fff) - 16383}.
+ * 2. Set @p extra_int to @p{(cvt_x.e & 0x7fff) - 16383}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 3. Set @p{cvt_x.e} to @p 16383.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 4. Set @p x to @p{cvt_x.f}. @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 5. Call @p split() with the arguments @p{&xh}, @p{&xl} and @p x.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
- * 6. Set @p l to @p{coarse[cvt_x.m>>56 & 0x7f]}.
+ * 6. Set @p l to @p{coarse[cvt_x.m >> 56 & 0x7f]}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 7. Set @p r1 to @p{l.r}. @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 8. Set @p mlogr1h to @p{l.mlogrh}.
@@ -5589,7 +5603,7 @@ void polyeval(double* rh, double* rl, double xh, double xl) {
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 13. Set @p{cvt_xh.f} to @p xh.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
- * 14. Set @p l2 to @p{fine[(cvt_xh.u>>40) & 0x7f]}.
+ * 14. Set @p l2 to @p{fine[(cvt_xh.u >> 40) & 0x7f]}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 15. Set @p r2 to @p{l2.r}. @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 16. Set @p mlogr2h to @p{l2.mlogrh}.
@@ -5621,18 +5635,18 @@ void polyeval(double* rh, double* rl, double xh, double xl) {
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 28. Set @p{cvt_y.f} to @p y.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
- * 29. Set @p{cvt_w.u} to @p{((cvt_y.e&0x8000ull) << (63 - 15)) |
- *     (((cvt_y.e&0x7fffull) + (1023ull - 16383ull)) << (64 - 12)) |
+ * 29. Set @p{cvt_w.u} to @p{((cvt_y.e & 0x8000ull) << (63 - 15)) |
+ *     (((cvt_y.e & 0x7fffull) + (1023ull - 16383ull)) << (64 - 12)) |
  *     ((cvt_y.m >> 11) & ~(1ull << 52))}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 30. Set @p yh to @p{cvt_w.f}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
- * 31. Set @p{cvt_w.u} to @p{((cvt_y.e&0x8000ull) << (63 - 15)) |
- *     (((cvt_y.e&0x7fffull) + (1023ull - 16383ull - 11)) << (64 - 12)) |
+ * 31. Set @p{cvt_w.u} to @p{((cvt_y.e & 0x8000ull) << (63 - 15)) |
+ *     (((cvt_y.e & 0x7fffull) + (1023ull - 16383ull - 11)) << (64 - 12)) |
  *     (cvt_y.m & ((1ull << 11) - 1ull))}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
- * 32. Set @p{cvt_aux.u} to @p{((cvt_y.e&0x8000ull) << (63 - 15)) |
- *     (((cvt_y.e&0x7fffull) + (1023ull - 16383ull - 11)) << (64 - 12))}.
+ * 32. Set @p{cvt_aux.u} to @p{((cvt_y.e & 0x8000ull) << (63 - 15)) |
+ *     (((cvt_y.e & 0x7fffull) + (1023ull - 16383ull - 11)) << (64 - 12))}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
  * 33. Set @p yl to @p{cvt_w.f - cvt_aux.f}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_COMPUTE_LOG2POW_01}
@@ -5650,7 +5664,7 @@ void polyeval(double* rh, double* rl, double xh, double xl) {
 static inline
 void compute_log2pow(double* rh, double* rl, long double x, long double y) {
 	b80u80_t cvt_x = {.f = x};
-	int extra_int = (cvt_x.e&0x7fff) - 16383;
+	int extra_int = (cvt_x.e & 0x7fff) - 16383;
 	// -16382 <= extra_int <= 16383
 	cvt_x.e = 16383; // New wanted exponent
 	x = cvt_x.f;
@@ -5661,17 +5675,17 @@ void compute_log2pow(double* rh, double* rl, long double x, long double y) {
 	// x = xh + xl with xh on 33 bits and xl on 31 bits, |xl| < 2^-32
 
 	// Uses the high 7 bits of x's mantissa.
-	lut_t l = coarse[cvt_x.m>>56 & 0x7f];
+	lut_t l = coarse[cvt_x.m >> 56 & 0x7f];
 
 	/* We always have |x*r1 - 1| <= 0x1p-7. The term l.z is chosen such that
 	   l.z+mlogr1h + mlogr1 approximates -log2(r1) with
 	   relative error < 2^-107.22. Note that |mlogr1h+mlogr1l| < .5
 	   The tables are constructed in such a way that r fits in 9 bits.
 	*/
-	double r1      = l.r;
+	double r1 = l.r;
 	double mlogr1h = l.mlogrh;
 	double mlogr1l = l.mlogrl;
-	extra_int     += l.z;
+	extra_int += l.z;
 
 	xh *= r1; xl *= r1;
 	/* The above multiplications are exact.
@@ -5695,7 +5709,7 @@ void compute_log2pow(double* rh, double* rl, long double x, long double y) {
 	*/
 
 	b64u64_t cvt_xh = {.f = xh};
-	lut_t l2 = fine[(cvt_xh.u>>40) & 0x7f]; // k' = (cvt_xh.u>>40) & 0x7f
+	lut_t l2 = fine[(cvt_xh.u >> 40) & 0x7f]; // k' = (cvt_xh.u>>40) & 0x7f
 	// bit 52 goes to 6+5 = 11. Bits 11 - 8
 	double r2 = l2.r;
 	double mlogr2h = l2.mlogrh;
@@ -5905,8 +5919,8 @@ void compute_log2pow(double* rh, double* rl, long double x, long double y) {
 	   is a normal number.
 	*/
 
-	cvt_w.u = ((cvt_y.e&0x8000ull) << (63 - 15)) | (((cvt_y.e&0x7fffull) +
-	    (1023ull - 16383ull)) << (64 - 12)) |
+	cvt_w.u = ((cvt_y.e & 0x8000ull) << (63 - 15)) |
+	    (((cvt_y.e & 0x7fffull) + (1023ull - 16383ull)) << (64 - 12)) |
 		// Explicitely remove leading 1 bit
 		((cvt_y.m >> 11) & ~(1ull << 52));
 	double yh = cvt_w.f;
@@ -5916,13 +5930,13 @@ void compute_log2pow(double* rh, double* rl, long double x, long double y) {
 	   Therefore, the exponent of yl should (at first) be e - 63 + 52 = e -
 	       11
 	*/
-	cvt_w.u = ((cvt_y.e&0x8000ull) << (63 - 15)) | (((cvt_y.e&0x7fffull) +
-	    (1023ull - 16383ull - 11)) << (64 - 12)) |
-		(cvt_y.m & ((1ull << 11) - 1ull));
+	cvt_w.u = ((cvt_y.e & 0x8000ull) << (63 - 15)) |
+	    (((cvt_y.e & 0x7fffull) + (1023ull - 16383ull - 11)) << (64 - 12)) |
+	    (cvt_y.m & ((1ull << 11) - 1ull));
 
 	// Replicate parasitic implicit leading bit
-	cvt_aux.u = ((cvt_y.e&0x8000ull) << (63 - 15)) | (((cvt_y.e&0x7fffull) +
-	    (1023ull - 16383ull - 11)) << (64 - 12));
+	cvt_aux.u = ((cvt_y.e & 0x8000ull) << (63 - 15)) |
+	    (((cvt_y.e & 0x7fffull) + (1023ull - 16383ull - 11)) << (64 - 12));
 	// Remove implicit one introduced before
 	double yl = cvt_w.f - cvt_aux.f;
 
@@ -6039,7 +6053,7 @@ void compute_log2pow(double* rh, double* rl, long double x, long double y) {
  * - @llrid{LLRQ_LIBM_POWL_X86_64_EXP2D_01}: @p exp2d() shall set @p{cvt.f} to
  *   @p xh, @p do_red to true if @p{cvt.e} is at least @p{-20 + 0x3ff} and to
  *   false if it is not, @p{y.f} to @p{xh + C}, @p fracpart to @p{y.u} and
- *   @p extra_exponent to @p{y.u>>20}.
+ *   @p extra_exponent to @p{y.u >> 20}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_EXP2D_01,
  *     HLRQ_LIBM_POWL_X86_64_EXP2D_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_EXP2D_02}: If and only if @p do_red is true,
@@ -6084,7 +6098,7 @@ void compute_log2pow(double* rh, double* rl, long double x, long double y) {
  *    @llrref{LLRQ_LIBM_POWL_X86_64_EXP2D_01}
  * 3. Set @p{y.f} to @p{xh + C}. @llrref{LLRQ_LIBM_POWL_X86_64_EXP2D_01}
  * 4. Set @p fracpart to @p{y.u}. @llrref{LLRQ_LIBM_POWL_X86_64_EXP2D_01}
- * 5. Set @p extra_exponent to @p{y.u>>20}.
+ * 5. Set @p extra_exponent to @p{y.u >> 20}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_EXP2D_01}
  * 6. If @p do_red is true: @llrref{LLRQ_LIBM_POWL_X86_64_EXP2D_02}
  *    1. Set @p rem to @p{xh - (y.f - C)}.
@@ -6134,13 +6148,13 @@ void compute_log2pow(double* rh, double* rl, long double x, long double y) {
 static inline
 int exp2d(double* resh, double* resl, double xh, double xl) {
 	b64u64_t cvt = {.f = xh};
-	bool do_red	= cvt.e >= -20 + 0x3ff;
+	bool do_red = cvt.e >= -20 + 0x3ff;
         // do_red is true iff |xh| >= 2^-20
 
 	static const double C = 0x1.8p+32; // ulp(C) = 2^-20
 	b64u64_t y = {.f = xh + C};
 	uint64_t fracpart = y.u;
-	int16_t extra_exponent = y.u>>20;
+	int16_t extra_exponent = y.u >> 20;
 
 	// r = y.f - C is the rounding of xh to an integer multiple of 2^-20
 	// extra_exponent is the integer part of r
@@ -6525,10 +6539,10 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *   @p fastpath_roundtest() shall, in this order, call @p get_rounding_mode(),
  *   and store the result in @p rm; call @p fast_two_sum() with the arguments
  *   @p{&rh}, @p{&rl}, @p rh and @p rl; set @p{th.f} to @p rh; set @p{tl.f} to
- *   @p rl; set @p eh to @p{th.u>>52}; set @p el to @p{(tl.u>>52)&0x3ff}; set
- *   @p de to @p{eh - el}; set @p ml to @p{(tl.u&~(0xfffull<<52))|1ll<<52}; set
- *   @p sgnl to @p{-(tl.u>>63)}; set @p ml to @p{(ml^sgnl) - sgnl}; set @p sh to
- *   @p{de-11}.
+ *   @p rl; set @p eh to @p{th.u >> 52}; set @p el to @p{(tl.u >> 52) & 0x3ff};
+ *   set @p de to @p{eh - el}; set @p ml to @p{(tl.u & ~(0xfffull << 52)) |
+ *   1ll << 52}; set @p sgnl to @p{-(tl.u >> 63)}; set @p ml to @p{(ml ^ sgnl) -
+ *   sgnl}; set @p sh to @p{de - 11}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03,
@@ -6536,8 +6550,8 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02}: If @p sh is greater
  *   than 63, @p fastpath_roundtest() shall then set @p mlt to @p sgnl, and
- *   @p ml to @p sgnl if @p{sh-64} is greater than 63 and to @p{ml >> (sh-64)}
- *   if it is not.
+ *   @p ml to @p sgnl if @p{sh - 64} is greater than 63 and to @p{ml >> (sh -
+ *   64)} if it is not.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03,
@@ -6545,23 +6559,23 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03}: If @p sh is not
  *   greater than 63, @p fastpath_roundtest() shall then set @p mlt to
- *   @p{ml>>sh} and @p ml to @p{(uint64_t)ml << (64-sh)}.
+ *   @p{ml >> sh} and @p ml to @p{(uint64_t)ml << (64 - sh)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_04,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_04}:
- *   @p fastpath_roundtest() shall then set @p mh to @p{((th.u<<11)|1ull<<63) +
- *   mlt}.
+ *   @p fastpath_roundtest() shall then set @p mh to @p{((th.u << 11) |
+ *   1ull << 63) + mlt}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_04,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}: If and only if
- *   @p{mh>>63} is then 0, @p fastpath_roundtest() shall set @p mh to @p{mh<<1 |
- *   (uint64_t)ml>>63}, @p ml to @p{(uint64_t)ml<<1} and @p extra_exp to
+ *   @p{mh >> 63} is then 0, @p fastpath_roundtest() shall set @p mh to @p{mh <<
+ *   1 | (uint64_t)ml >> 63}, @p ml to @p{(uint64_t)ml << 1} and @p extra_exp to
  *   @p{extra_exp - 1}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02,
@@ -6587,8 +6601,8 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_08}: If @p wanted_exponent
  *   is not greater than 0 and @p shiftby is greater than 65,
  *   @p fastpath_roundtest() shall then store false at @p fail and return
- *   @p{-0x1p-16445L*.25L} if @p invert is true and @p{0x1p-16445L*0.25L} if it
- *   is not.
+ *   @p{-0x1p-16445L * .25L} if @p invert is true and @p{0x1p-16445L * 0.25L} if
+ *   it is not.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_09}: If @p wanted_exponent
  *   is not greater than 0 and @p shiftby is less than 64,
@@ -6614,8 +6628,8 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_12}: If, in the case of LLR
  *   11, @p rm is @p{FE_TONEAREST}, @p fastpath_roundtest() shall then set @p mh
- *   to @p{mh + ((uint64_t)ml>>63)}, @p ml to @p{(uint64_t)ml<<1} and @p eps to
- *   @p{eps << 1}.
+ *   to @p{mh + ((uint64_t)ml >> 63)}, @p ml to @p{(uint64_t)ml << 1} and @p eps
+ *   to @p{eps << 1}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03,
@@ -6630,7 +6644,7 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_14}: If and only if, in the
  *   case of LLR 11, @p mh is then less than @p oldmh (the rounding carried out
- *   of @p mh), @p fastpath_roundtest() shall set @p ml to @p{ml/2}, @p eps to
+ *   of @p mh), @p fastpath_roundtest() shall set @p ml to @p{ml / 2}, @p eps to
  *   @p{eps >> 1}, @p mh to @p{(uint64_t) 1 << 63} and @p wanted_exponent to
  *   @p{wanted_exponent + 1}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
@@ -6638,15 +6652,15 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_15}: If and only if, in the
- *   case of LLR 11, @p{mh>>63} is then not 0 and @p wanted_exponent is 0 (a
+ *   case of LLR 11, @p{mh >> 63} is then not 0 and @p wanted_exponent is 0 (a
  *   subnormal result rounded up to the smallest normal number),
  *   @p fastpath_roundtest() shall set @p wanted_exponent to 1.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_16}: In the case of LLR 11,
  *   @p fastpath_roundtest() shall then set @p{v.m} to @p mh, @p{v.e} to
- *   @p wanted_exponent plus @p{1<<15} if @p invert is true and plus 0 if it is
- *   not, @p b1 to true if @p{(uint64_t)ml + eps} is not greater than
- *   @p{(uint64_t)(2*eps)} and to false if it is, and @p{*fail} to @p b1.
+ *   @p wanted_exponent plus @p{1 << 15} if @p invert is true and plus 0 if it
+ *   is not, @p b1 to true if @p{(uint64_t)ml + eps} is not greater than
+ *   @p{(uint64_t)(2 * eps)} and to false if it is, and @p{*fail} to @p b1.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02,
  *     HLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03,
@@ -6677,38 +6691,38 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
  * 4. Set @p{tl.f} to @p rl.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
- * 5. Set @p eh to @p{th.u>>52}.
+ * 5. Set @p eh to @p{th.u >> 52}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
- * 6. Set @p el to @p{(tl.u>>52)&0x3ff}.
+ * 6. Set @p el to @p{(tl.u >> 52) & 0x3ff}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
  * 7. Set @p de to @p{eh - el}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
- * 8. Set @p ml to @p{(tl.u&~(0xfffull<<52))|1ll<<52}.
+ * 8. Set @p ml to @p{(tl.u & ~(0xfffull << 52)) | 1ll << 52}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
- * 9. Set @p sgnl to @p{-(tl.u>>63)}.
+ * 9. Set @p sgnl to @p{-(tl.u >> 63)}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
- * 10. Set @p ml to @p{(ml^sgnl) - sgnl}.
+ * 10. Set @p ml to @p{(ml ^ sgnl) - sgnl}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
- * 11. Set @p sh to @p{de-11}.
+ * 11. Set @p sh to @p{de - 11}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_01}
  * 12. If @p sh is greater than @p 63:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_02}
  *     1. Set @p mlt to @p sgnl.
- *     2. If @p{sh-64} is greater than @p 63:
+ *     2. If @p{sh - 64} is greater than @p 63:
  *        1. Set @p ml to @p sgnl.
  *     3. Otherwise:
- *        1. Set @p ml to @p{ml >> (sh-64)}.
+ *        1. Set @p ml to @p{ml >> (sh - 64)}.
  * 13. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_03}
- *     1. Set @p mlt to @p{ml>>sh}.
- *     2. Set @p ml to @p{(uint64_t)ml << (64-sh)}.
- * 14. Set @p mh to @p{((th.u<<11)|1ull<<63)}.
+ *     1. Set @p mlt to @p{ml >> sh}.
+ *     2. Set @p ml to @p{(uint64_t)ml << (64 - sh)}.
+ * 14. Set @p mh to @p{((th.u << 11) | 1ull << 63)}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_04}
  * 15. Set @p mh to @p{mh + mlt}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_04}
- * 16. If @p{mh>>63} is equal to @p 0:
+ * 16. If @p{mh >> 63} is equal to @p 0:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_05}
- *     1. Set @p mh to @p{mh<<1 | (uint64_t)ml>>63}.
- *     2. Set @p ml to @p{(uint64_t)ml<<1}.
+ *     1. Set @p mh to @p{mh << 1 | (uint64_t)ml >> 63}.
+ *     2. Set @p ml to @p{(uint64_t)ml << 1}.
  *     3. Set @p extra_exp to @p{extra_exp - 1}.
  * 17. Set @p eps to @p{(mh >> (83 - 64))}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_06}
@@ -6749,8 +6763,8 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_11}
  * 21. If @p rm is equal to @p{FE_TONEAREST}:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_12}
- *     1. Set @p mh to @p{mh + ((uint64_t)ml>>63)}.
- *     2. Set @p ml to @p{(uint64_t)ml<<1}.
+ *     1. Set @p mh to @p{mh + ((uint64_t)ml >> 63)}.
+ *     2. Set @p ml to @p{(uint64_t)ml << 1}.
  *     3. Set @p eps to @p{eps << 1}.
  * 22. Otherwise, if @p rm is equal to @p{FE_UPWARD} and @p invert is false, or
  *     @p rm is equal to @p{FE_DOWNWARD} and @p invert is true:
@@ -6758,11 +6772,11 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     1. Set @p mh to @p{mh + 1}.
  * 23. If @p mh is less than @p oldmh:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_14}
- *     1. Set @p ml to @p{ml/2}.
+ *     1. Set @p ml to @p{ml / 2}.
  *     2. Set @p eps to @p{eps >> 1}.
  *     3. Set @p mh to @p{(uint64_t) 1 << 63}.
  *     4. Set @p wanted_exponent to @p{wanted_exponent + 1}.
- * 24. If @p{mh>>63} is not equal to @p 0 and @p wanted_exponent is equal to
+ * 24. If @p{mh >> 63} is not equal to @p 0 and @p wanted_exponent is equal to
  *     @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_15}
  *     1. Set @p wanted_exponent to @p 1.
  * 25. Set @p{v.m} to @p mh.
@@ -6771,9 +6785,9 @@ int exp2d(double* resh, double* resl, double xh, double xl) {
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_16}
  * 27. If @p invert is true:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_16}
- *     1. Set @p{v.e} to @p{v.e + (1<<15)}.
+ *     1. Set @p{v.e} to @p{v.e + (1 << 15)}.
  * 28. Set @p b1 to @p true if @p{(uint64_t)ml + eps} is less than or equal to
- *     @p{(uint64_t)(2*eps)}, and to @p false if it is not.
+ *     @p{(uint64_t)(2 * eps)}, and to @p false if it is not.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_16}
  * 29. Set @p{*fail} to @p b1.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_FASTPATH_ROUNDTEST_16}
@@ -6801,32 +6815,36 @@ long double fastpath_roundtest(double rh, double rl, int extra_exp,
 	fast_two_sum(&rh, &rl, rh, rl);
 
 	b64u64_t th = {.f = rh}, tl = {.f = rl};
-	long long eh = th.u>>52, el = (tl.u>>52)&0x3ff, de = eh - el;
+	long long eh = th.u >> 52, el = (tl.u >> 52) & 0x3ff, de = eh - el;
 	// the high part is always positive, the low part can be positive or
 	// negative
 	// represent the mantissa of the low part in two's complement format
-	long long ml = (tl.u&~(0xfffull<<52))|1ll<<52, sgnl = -(tl.u>>63);
-	ml = (ml^sgnl) - sgnl;
+	long long ml = (tl.u & ~(0xfffull << 52)) | 1ll << 52,
+	    sgnl = -(tl.u >> 63);
+	ml = (ml ^ sgnl) - sgnl;
 	int64_t mlt;
-	long long sh = de-11;
-	if(__builtin_expect(sh>63,0)){
+	long long sh = de - 11;
+	if(__builtin_expect(sh > 63,0)){
 		mlt = sgnl;
-		if(__builtin_expect(sh-64>63,0)) ml = sgnl;
-		else ml >>= sh-64;
+		if(__builtin_expect(sh - 64 > 63,0)) {
+			ml = sgnl;
+		} else {
+			ml >>= sh - 64;
+		}
 	} else {
-		mlt = ml>>sh;
-		ml = (uint64_t)ml << (64-sh);
+		mlt = ml >> sh;
+		ml = (uint64_t)ml << (64 - sh);
 	}
 
 	// construct the mantissa of the long double number
-	uint64_t mh = ((th.u<<11)|1ull<<63);
+	uint64_t mh = ((th.u << 11) | 1ull << 63);
 
 	mh += mlt;
-	if(__builtin_expect(!(mh>>63),0)){ // the low part is negative and
+	if(__builtin_expect(!(mh >> 63),0)){ // the low part is negative and
 	                                   // can unset the msb so shift the
 	                                   // number back
-		mh = mh<<1 | (uint64_t)ml>>63;
-		ml = (uint64_t)ml<<1;
+		mh = mh << 1 | (uint64_t)ml >> 63;
+		ml = (uint64_t)ml << 1;
 		extra_exp--;
 	}
 	int64_t eps = (mh >> (83 - 64));
@@ -6859,9 +6877,9 @@ long double fastpath_roundtest(double rh, double rl, int extra_exp,
 	}
 
 	uint64_t oldmh = mh; // For overflow detection
-	if(rm==FE_TONEAREST){ // round to nearest
-		mh += (uint64_t)ml>>63; // add the round bit
-		ml = (uint64_t)ml<<1;
+	if(rm == FE_TONEAREST){ // round to nearest
+		mh += (uint64_t)ml >> 63; // add the round bit
+		ml = (uint64_t)ml << 1;
                 eps <<= 1;
 		/* Multiplying ml by 2 we discard the round bit,
 		   thus the rounding test will fail even if we are
@@ -6870,7 +6888,8 @@ long double fastpath_roundtest(double rh, double rl, int extra_exp,
 		   testing whether x^y is exact is expensive, we delegate
 		   this case to the accurate path. Thus we sacrifice
 		   x^y exact to make the average case faster. */
-	} else if((rm==FE_UPWARD && !invert) || (rm==FE_DOWNWARD && invert)) {
+	} else if((rm == FE_UPWARD && !invert) ||
+	    (rm == FE_DOWNWARD && invert)) {
 		mh += 1;
 		// This is as if ml had a trailing 1.
 		// We are not precise up to an LSB of ml anyway.
@@ -6879,22 +6898,22 @@ long double fastpath_roundtest(double rh, double rl, int extra_exp,
 	// This branch can only be taken if wanted_exponent != 0
 	// Else we simply cannot have an overflow
 	if(__builtin_expect(mh < oldmh, 0)) {
-		ml = ml/2; // Signed semantics matter
+		ml = ml / 2; // Signed semantics matter
 		eps >>= 1;
 		mh = (uint64_t) 1 << 63;
 		wanted_exponent++;
 	}
 
 	// We had a denormal but rounding made it into the smallest normal
-	if(__builtin_expect((mh>>63) && !wanted_exponent, 0)) {
+	if(__builtin_expect((mh >> 63) && !wanted_exponent, 0)) {
 		wanted_exponent = 1;
 	}
 
 	b80u80_t v;
 	v.m = mh; // mantissa
 	v.e = wanted_exponent; // exponent
-	if(__builtin_expect(invert, 0)) {v.e += (1<<15);}
-	bool b1 = (uint64_t)ml + eps <= (uint64_t)(2*eps);
+	if(__builtin_expect(invert, 0)) {v.e += (1 << 15);}
+	bool b1 = (uint64_t)ml + eps <= (uint64_t)(2 * eps);
 	*fail = b1;
 
 	// Denormals *inside* the computation don't seem to be a problem
@@ -7147,7 +7166,7 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}: @p q_log2pow() shall set
- *   @p{cvt_x.f} to @p x, @p extra_int to @p{(cvt_x.e&0x7fff) - 16383} and
+ *   @p{cvt_x.f} to @p x, @p extra_int to @p{(cvt_x.e & 0x7fff) - 16383} and
  *   @p shiftamnt to the number of leading zero bits of @p{cvt_x.m}
  *   (@p{__builtin_clzll(cvt_x.m)}).
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
@@ -7161,11 +7180,11 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}: @p q_log2pow() shall then, in
  *   this order, set @p{cvt_x.m} to @p{cvt_x.m << shiftamnt}; set @p{cvt_x.e} to
  *   @p 16383; set @p x to @p{cvt_x.f}; call @p split() with the arguments
- *   @p{&xh}, @p{&xl} and @p x; set @p i1 to @p{cvt_x.m>>56 & 0x7f}; set @p l to
- *   @p{coarse[i1]}; set @p extra_int to @p{extra_int + l.z}; set @p xh to
+ *   @p{&xh}, @p{&xl} and @p x; set @p i1 to @p{cvt_x.m >> 56 & 0x7f}; set @p l
+ *   to @p{coarse[i1]}; set @p extra_int to @p{extra_int + l.z}; set @p xh to
  *   @p{xh * l.r}; set @p xl to @p{xl * l.r}; set @p{cvt_xh.f} to @p xh; set
- *   @p i2 to @p{(cvt_xh.u>>40) & 0x7f}; set @p l2 to @p{fine[i2]}; set @p xh to
- *   @p{__builtin_fma(l2.r, xh, -1)}; set @p xl to @p{xl * l2.r}; call
+ *   @p i2 to @p{(cvt_xh.u >> 40) & 0x7f}; set @p l2 to @p{fine[i2]}; set @p xh
+ *   to @p{__builtin_fma(l2.r, xh, -1)}; set @p xl to @p{xl * l2.r}; call
  *   @p two_sum() with the arguments @p{&xh}, @p{&xl}, @p xh and @p xl; call
  *   @p qint_fromdd() with the arguments @p reducted, @p xh and @p xl; call
  *   @p qint_fromsi() with the arguments @p eint and @p extra_int; call
@@ -7179,7 +7198,7 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
  *
  * @design
  * 1. Set @p{cvt_x.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
- * 2. Set @p extra_int to @p{(cvt_x.e&0x7fff) - 16383}.
+ * 2. Set @p extra_int to @p{(cvt_x.e & 0x7fff) - 16383}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
  * 3. Set @p shiftamnt to @p{__builtin_clzll(cvt_x.m)}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_01}
@@ -7193,7 +7212,7 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
  * 7. Set @p x to @p{cvt_x.f}. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 8. Call @p split() with the arguments @p{&xh}, @p{&xl} and @p x.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
- * 9. Set @p i1 to @p{cvt_x.m>>56 & 0x7f}.
+ * 9. Set @p i1 to @p{cvt_x.m >> 56 & 0x7f}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 10. Set @p l to @p{coarse[i1]}. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 11. Set @p extra_int to @p{extra_int + l.z}.
@@ -7201,7 +7220,7 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
  * 12. Set @p xh to @p{xh * l.r}. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 13. Set @p xl to @p{xl * l.r}. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 14. Set @p{cvt_xh.f} to @p xh. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
- * 15. Set @p i2 to @p{(cvt_xh.u>>40) & 0x7f}.
+ * 15. Set @p i2 to @p{(cvt_xh.u >> 40) & 0x7f}.
  *     @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 16. Set @p l2 to @p{fine[i2]}. @llrref{LLRQ_LIBM_POWL_X86_64_Q_LOG2POW_04}
  * 17. Set @p xh to @p{__builtin_fma(l2.r, xh, -1)}.
@@ -7239,7 +7258,7 @@ void q_logpoly(qint64_t* r, const qint64_t* x) {
 inline static
 void q_log2pow(qint64_t* r, long double x, long double y) {
 	b80u80_t cvt_x = {.f = x};
-	int extra_int = (cvt_x.e&0x7fff) - 16383;
+	int extra_int = (cvt_x.e & 0x7fff) - 16383;
 	// We know x is not 0 so not UB
 	int shiftamnt = __builtin_clzll(cvt_x.m);
 
@@ -7257,13 +7276,13 @@ void q_log2pow(qint64_t* r, long double x, long double y) {
 	// since 1 <= |x| < 2, xl is multiple of 2^-63
 
 	// Uses the high 7 bits of x's mantissa.
-	int i1 = cvt_x.m>>56 & 0x7f; // index in the coarse[] table
+	int i1 = cvt_x.m >> 56 & 0x7f; // index in the coarse[] table
 	lut_t l = coarse[i1];
 	extra_int += l.z;
 	xh *= l.r; xl *= l.r; // exact (see compute_log2pow)
 
 	b64u64_t cvt_xh = {.f = xh};
-	int i2 = (cvt_xh.u>>40) & 0x7f; // index in the fine[] table
+	int i2 = (cvt_xh.u >> 40) & 0x7f; // index in the fine[] table
 	lut_t l2 = fine[i2];
 	// bit 52 goes to 6+5 = 11. Bits 11 - 8
 	xh = __builtin_fma(l2.r, xh, -1); xl *= l2.r;
@@ -7445,7 +7464,7 @@ void q_log2pow(qint64_t* r, long double x, long double y) {
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2XS_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2XS_04}: If @p corr_h is then not 0,
  *   @p q_exp2xs() shall set @p shift to @p{__builtin_clzll(corr_h)}; set
- *   @p corr_h to @p{(uint64_t)corr_h<<shift}; set @p corr_h to @p{corr_h |
+ *   @p corr_h to @p{(uint64_t)corr_h << shift}; set @p corr_h to @p{corr_h |
  *   (corr_l >> (128 - shift))} if @p shift is not equal to @p 0, and to
  *   @p{corr_h | 0} if it is; set @p corr_l to @p{corr_l << shift}; set
  *   @p{corr->hh} to @p corr_h; set @p{corr->hl} to @p{corr_l >> 64}; set
@@ -7502,7 +7521,7 @@ void q_log2pow(qint64_t* r, long double x, long double y) {
  *     1. Call @p cp_qint() with the arguments @p corr and @p{&ZERO_Q}.
  * 21. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2XS_04}
  *     1. Set @p shift to @p{__builtin_clzll(corr_h)}.
- *     2. Set @p corr_h to @p{(uint64_t)corr_h<<shift}.
+ *     2. Set @p corr_h to @p{(uint64_t)corr_h << shift}.
  *     3. Set @p corr_h to @p{corr_h | (corr_l >> (128 - shift))} if @p shift is
  *        not equal to @p 0, and to @p{corr_h | 0} if it is.
  *     4. Set @p corr_l to @p{corr_l << shift}.
@@ -7576,7 +7595,7 @@ void q_exp2xs(qint64_t* r, uint64_t fracpart, qint64_t* corr) {
 	} else {
 		// Convert corr_h and corr_l to a qint
 		int shift = __builtin_clzll(corr_h);
-		corr_h = (uint64_t)corr_h<<shift;
+		corr_h = (uint64_t)corr_h << shift;
 		corr_h |= shift ? (corr_l >> (128 - shift)) : 0;
 		corr_l <<= shift;
 		corr->hh = corr_h;
@@ -7787,13 +7806,13 @@ void q_exp2poly(qint64_t* r, const qint64_t* x) {
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_03}: If @p{x->sgn} is not 0 and @p{xs &
  *   0xfffff} is not 0, @p q_exp2() shall then set @p extra_exp to
- *   @p{-(xs>>20) - 1}.
+ *   @p{-(xs >> 20) - 1}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_04}: If @p{x->sgn} is not 0 and @p{xs &
- *   0xfffff} is 0, @p q_exp2() shall then set @p extra_exp to @p{-(xs>>20)}.
+ *   0xfffff} is 0, @p q_exp2() shall then set @p extra_exp to @p{-(xs >> 20)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_05}: If @p{x->sgn} is 0, @p q_exp2()
- *   shall then set @p extra_exp to @p{xs>>20} and @p fracpart to @p xs.
+ *   shall then set @p extra_exp to @p{xs >> 20} and @p fracpart to @p xs.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXP2_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXP2_06}: @p q_exp2() shall then, in this
  *   order, call @p q_exp2xs() with the arguments @p exp2frac, @p fracpart and
@@ -7828,11 +7847,11 @@ void q_exp2poly(qint64_t* r, const qint64_t* x) {
  *       @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_02}
  *    2. If @p{xs & 0xfffff} is not equal to @p 0:
  *       @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_03}
- *       1. Set @p extra_exp to @p{-(xs>>20) - 1}.
+ *       1. Set @p extra_exp to @p{-(xs >> 20) - 1}.
  *    3. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_04}
- *       1. Set @p extra_exp to @p{-(xs>>20)}.
+ *       1. Set @p extra_exp to @p{-(xs >> 20)}.
  * 8. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_05}
- *    1. Set @p extra_exp to @p{xs>>20}.
+ *    1. Set @p extra_exp to @p{xs >> 20}.
  *    2. Set @p fracpart to @p xs.
  * 9. Call @p q_exp2xs() with the arguments @p exp2frac, @p fracpart and
  *    @p corr. @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXP2_06}
@@ -7885,13 +7904,13 @@ void q_exp2(qint64_t* r, const qint64_t* x) {
 		// Only the low bits matter, notice that 0 -> 0.
 		fracpart = (1 << 20) - xs;
 		if(__builtin_expect(xs & 0xfffff, 1)) {
-			extra_exp = -(xs>>20) - 1;
+			extra_exp = -(xs >> 20) - 1;
 		} else {
-			extra_exp = -(xs>>20); // case low(fracpart) = 0
+			extra_exp = -(xs >> 20); // case low(fracpart) = 0
 		}
 	} else {
-		extra_exp = xs>>20;
-		fracpart  = xs;
+		extra_exp = xs >> 20;
+		fracpart = xs;
 	}
 	// now xs/2^20 * (-1)^x->sgn = extra_exp + low(fracpart)/2^20
 	// with 0 <= low(fracpart) < 2^20
@@ -7969,7 +7988,7 @@ void q_exp2(qint64_t* r, const qint64_t* x) {
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXTRACT_01}: @p q_extract() shall set
  *   @p{cvt_x.f} to @p x, @p shift to the number of trailing zero bits of
  *   @p{cvt_x.m} (@p{__builtin_ctzll(cvt_x.m)}) and @p exponent to
- *   @p{(cvt_x.e&0x7fff) - 16383}.
+ *   @p{(cvt_x.e & 0x7fff) - 16383}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_Q_EXTRACT_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_Q_EXTRACT_02}: If and only if @p exponent is
  *   then -16383, @p q_extract() shall set @p exponent to -16382.
@@ -7982,7 +8001,7 @@ void q_exp2(qint64_t* r, const qint64_t* x) {
  * 1. Set @p{cvt_x.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXTRACT_01}
  * 2. Set @p shift to @p{__builtin_ctzll(cvt_x.m)}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXTRACT_01}
- * 3. Set @p exponent to @p{(cvt_x.e&0x7fff) - 16383}.
+ * 3. Set @p exponent to @p{(cvt_x.e & 0x7fff) - 16383}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXTRACT_01}
  * 4. If @p exponent is equal to @p -16383:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_Q_EXTRACT_02}
@@ -7999,7 +8018,7 @@ static inline
 void q_extract(int64_t* e, uint64_t* m, long double x) {
 	const b80u80_t cvt_x = {.f = x};
 	int shift = __builtin_ctzll(cvt_x.m);
-	int exponent = (cvt_x.e&0x7fff) - 16383;	
+	int exponent = (cvt_x.e & 0x7fff) - 16383;	
 	if(exponent == -16383) {exponent++;}
 
 	*e = exponent - (63 - shift);
@@ -8075,7 +8094,7 @@ static inline
 void q_extract65(int64_t* e, const qint64_t* z) {
 	uint64_t l = (z->hl >> 62) | (z->hh << 2), h = z->hh >> 62;
 	// now h has 2 bits and l has 64 bits, thus 66 bits in total
-	if(l & 1) {l+=1; if(l == 0) {h++;}}
+	if(l & 1) {l += 1; if(l == 0) {h++;}}
 
 	if(l == 0) { // Bit 1 of h has weight z->ex
 		*e = z->ex + __builtin_ctzll(h) - 1;
@@ -8115,7 +8134,7 @@ void q_extract65(int64_t* e, const qint64_t* z) {
  * @row{E, int64_t, The exponent of |x| with @p m}
  * @row{n, uint64_t, The odd part of |y|}
  * @row{F, int64_t, The exponent of |y| with @p n}
- * @row{off, int64_t, The exponent of the lowest bit of the power, @p{n*(E >>
+ * @row{off, int64_t, The exponent of the lowest bit of the power, @p{n * (E >>
  *   (-F))}}
  * @row{G, int64_t, The exponent of the lowest bit of @p z rounded to 65 bits}
  * @endtable
@@ -8179,7 +8198,7 @@ void q_extract65(int64_t* e, const qint64_t* z) {
  *   less than 0, @p F is not greater than 5, @p n is not greater than 41, and
  *   either @p F is less than 0 or @p{n * (1 << F)} is not greater than 41, @p F
  *   is not less than -5 and less than 0 and @p{E & (((int64_t)1 << (-F)) - 1)}
- *   is 0, @p check_rb() shall then set @p off to @p{n*(E >> (-F))}, call
+ *   is 0, @p check_rb() shall then set @p off to @p{n * (E >> (-F))}, call
  *   @p q_extract65() once with @p{&G} and @p z, and return false if @p G is not
  *   @p off and true if it is.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_CHECK_RB_01,
@@ -8219,7 +8238,7 @@ void q_extract65(int64_t* e, const qint64_t* z) {
  *    1. If @p{E & (((int64_t)1 << (-F)) - 1)} is not equal to @p 0:
  *       @llrref{LLRQ_LIBM_POWL_X86_64_CHECK_RB_08}
  *       1. Return @p false.
- *    2. Set @p off to @p{n*(E >> (-F))}.
+ *    2. Set @p off to @p{n * (E >> (-F))}.
  *       @llrref{LLRQ_LIBM_POWL_X86_64_CHECK_RB_09}
  *    3. Call @p q_extract65() with the arguments @p{&G} and @p z.
  *       @llrref{LLRQ_LIBM_POWL_X86_64_CHECK_RB_09}
@@ -8244,25 +8263,34 @@ bool check_rb(long double x, long double y, const qint64_t* z) {
 	q_extract(&F, &n, y); // |y| = n*2^F
 
 	if (m == 1) { // This is exact iff E*n*2^F is in Z, that is 2^-F | E
-		if(F >= 0) return true;
-		if(F <= -31) return false;
+		if(F >= 0) {
+			return true;
+		}
+		if(F <= -31) {
+			return false;
+		}
 		// Lower |F| bits of E must be 0 if exact.
 		return !(E & (((int64_t)1 << (-F)) - 1));
 	}
 
 	/* x is not a power of 2 */	
-	if(y < 0) return false;
+	if(y < 0) {
+		return false;
+	}
 	/* Since m is odd >= 3, the numerator of x^y contains some non-zero
 	   power of m, thus cannot be a power of 2 */
 
-	if(F > 5 || n > 41 || (F >= 0 && (n * (1 << F) > 41)))
+	if(F > 5 || n > 41 || (F >= 0 && (n * (1 << F) > 41))) {
           return false; // y>41
+	}
 	/* If F > 5, then m^(2^F) >= 3^(2^6) which does not fit in 65 bits.
 	   If n > 41, then m^n >= 3^42 which does not fit in 65 bits.
 	   If F >= 0 and n*2^F > 41, then y is integer and m^y >= 3^42 too.
 	*/
 
-	if (F < -5) return false;
+	if (F < -5) {
+		return false;
+	}
 	/* We would have to extract at least 6 times an exact square root
 	   from m, which is not possible for m < 2^64. */
 
@@ -8273,14 +8301,18 @@ bool check_rb(long double x, long double y, const qint64_t* z) {
 		       times an exact square
 		   root from 2^E. The second condition requires 2^|F|
 		       divides E. */
-		if(E & (((int64_t)1 << (-F)) - 1)) return false;
+		if(E & (((int64_t)1 << (-F)) - 1)) {
+			return false;
+		}
 		// 2^|F| does not divide E
 		// Cannot overflow given the ranges.
-		int64_t off = n*(E >> (-F));
+		int64_t off = n * (E >> (-F));
 		int64_t G;
 		q_extract65(&G, z);
 		// Finds G such that round65(z) = 2^G*k for some odd k
-		if(G != off) return false;
+		if(G != off) {
+			return false;
+		}
 		// The test 2^(G - E*y)k in 2Z + 1 in detectRoundingBoundaryCase
 		// [2] becomes
 		// G == E*y.
@@ -8321,24 +8353,24 @@ bool check_rb(long double x, long double y, const qint64_t* z) {
  *     LLRQ_LIBM_POWL_X86_64_EXACTIFY_04}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_POWL_X86_64_EXACTIFY_01}: If and only if @p{(a->hl>>62) &
- *   1} is not 0, @p exactify() shall set @p oldhl to @p{a->hl} and @p{a->hl} to
- *   @p{a->hl + (1ull << 63)}.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_EXACTIFY_01}: If and only if
+ *   @p{(a->hl >> 62) & 1} is not 0, @p exactify() shall set @p oldhl to
+ *   @p{a->hl} and @p{a->hl} to @p{a->hl + (1ull << 63)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_EXACTIFY_01}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_EXACTIFY_02}: If @p{(a->hl>>62) & 1} is not 0
- *   and @p{a->hl} is then less than @p oldhl, @p exactify() shall then set
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_EXACTIFY_02}: If @p{(a->hl >> 62) & 1} is not
+ *   0 and @p{a->hl} is then less than @p oldhl, @p exactify() shall then set
  *   @p{a->hh} to @p{a->hh + 1}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_EXACTIFY_01}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_EXACTIFY_03}: If @p{(a->hl>>62) & 1} is not 0
- *   and @p{a->hh} is then 0, @p exactify() shall then set @p{a->hh} to @p{1ull
- *   << 63} and @p{a->ex} to @p{a->ex + 1}.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_EXACTIFY_03}: If @p{(a->hl >> 62) & 1} is not
+ *   0 and @p{a->hh} is then 0, @p exactify() shall then set @p{a->hh} to
+ *   @p{1ull << 63} and @p{a->ex} to @p{a->ex + 1}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_EXACTIFY_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_EXACTIFY_04}: @p exactify() shall then set
- *   @p{a->hl} to @p{a->hl & 1ull<<63}, and @p{a->ll} and @p{a->lh} to 0.
+ *   @p{a->hl} to @p{a->hl & 1ull << 63}, and @p{a->ll} and @p{a->lh} to 0.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_EXACTIFY_01}
  *
  * @design
- * 1. If @p{(a->hl>>62) & 1} is not equal to @p 0:
+ * 1. If @p{(a->hl >> 62) & 1} is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_EXACTIFY_01},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_EXACTIFY_02},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_EXACTIFY_03}
@@ -8352,7 +8384,7 @@ bool check_rb(long double x, long double y, const qint64_t* z) {
  *       @llrref{LLRQ_LIBM_POWL_X86_64_EXACTIFY_03}
  *       1. Set @p{a->hh} to @p{1ull << 63}.
  *       2. Set @p{a->ex} to @p{a->ex + 1}.
- * 2. Set @p{a->hl} to @p{a->hl & 1ull<<63}.
+ * 2. Set @p{a->hl} to @p{a->hl & 1ull << 63}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_EXACTIFY_04}
  * 3. Set @p{a->ll} to @p 0, then @p{a->lh} to @p{a->ll}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_EXACTIFY_04}
@@ -8362,7 +8394,7 @@ bool check_rb(long double x, long double y, const qint64_t* z) {
  */
 static inline
 void exactify(qint64_t* a) {
-	if((a->hl>>62) & 1) {
+	if((a->hl >> 62) & 1) {
 		uint64_t oldhl = a->hl;
 		a->hl += (1ull << 63);
 		if(a->hl < oldhl) {
@@ -8374,7 +8406,7 @@ void exactify(qint64_t* a) {
 			a->ex++;
 		}
 	}
-	a->hl &= 1ull<<63; a->lh = a->ll = 0;
+	a->hl &= 1ull << 63; a->lh = a->ll = 0;
 }
 
 /**
@@ -8467,9 +8499,12 @@ inline static
 bool is_integer(long double x) {
 	const b80u80_t cvt = {.f = x};
 	int e = (cvt.e & 0x7fff) - 16383; // 2^e <= |x| < 2^(e+1)
-	if (e >= 63) return true; // ulp(x) >= ulp(2^63) = 1 thus x is integer
-	else {
-		if (e <= -1) return cvt.m == 0; // |x| < 1
+	if (e >= 63) {
+		return true; // ulp(x) >= ulp(2^63) = 1 thus x is integer
+	} else {
+		if (e <= -1) {
+			return cvt.m == 0; // |x| < 1
+		}
 		// bit 0 of cvt.m has weight 2^(e-63)
 		// thus bit 62-e corresponds to weight 1/2
 		// we need the low 63-e bits to equal 000...000
@@ -8521,7 +8556,7 @@ bool is_integer(long double x) {
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_IS_ODD_INTEGER_01}: @p is_odd_integer() shall
- *   set @p{cvt.f} to @p x and @p e to @p{(cvt.e&0x7fff) - 16383}.
+ *   set @p{cvt.f} to @p x and @p e to @p{(cvt.e & 0x7fff) - 16383}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_IS_ODD_INTEGER_01,
  *     HLRQ_LIBM_POWL_X86_64_IS_ODD_INTEGER_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_IS_ODD_INTEGER_02}: If @p e is at least 64, or
@@ -8538,7 +8573,7 @@ bool is_integer(long double x) {
  *
  * @design
  * 1. Set @p{cvt.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_IS_ODD_INTEGER_01}
- * 2. Set @p e to @p{(cvt.e&0x7fff) - 16383}.
+ * 2. Set @p e to @p{(cvt.e & 0x7fff) - 16383}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_IS_ODD_INTEGER_01}
  * 3. If @p e is greater than or equal to @p 64:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_IS_ODD_INTEGER_02}
@@ -8561,10 +8596,13 @@ bool is_integer(long double x) {
 inline static
 bool is_odd_integer(long double x) {
 	const b80u80_t cvt = {.f = x};
-	int e = (cvt.e&0x7fff) - 16383; // 2^e <= |x| < 2^(e+1)
-	if (e >= 64) return false; // ulp(x) >= ulp(2^64) = 2 thus x is even
-	else {
-		if (e <= -1) return false; // |x| < 1
+	int e = (cvt.e & 0x7fff) - 16383; // 2^e <= |x| < 2^(e+1)
+	if (e >= 64) {
+		return false; // ulp(x) >= ulp(2^64) = 2 thus x is even
+	} else {
+		if (e <= -1) {
+			return false; // |x| < 1
+		}
 		// bit 0 of cvt.m has weight 2^(e-63)
 		// thus bit 63-e corresponds to weight 1
 		// we need the low 64-e bits to equal 1000...000
@@ -8615,17 +8653,18 @@ bool is_odd_integer(long double x) {
  *   @p x.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64__ISNAN_01,
  *     HLRQ_LIBM_POWL_X86_64__ISNAN_02}
- * - @llrid{LLRQ_LIBM_POWL_X86_64__ISNAN_02}: If @p{v.e&0x7fff} is @p{0x7fff}
- *   and @p{v.m<<1} is not 0, @p{_isnan()} shall then return 1.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64__ISNAN_02}: If @p{v.e & 0x7fff} is @p{0x7fff}
+ *   and @p{v.m << 1} is not 0, @p{_isnan()} shall then return 1.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64__ISNAN_01}
- * - @llrid{LLRQ_LIBM_POWL_X86_64__ISNAN_03}: If @p{v.e&0x7fff} is not
- *   @p{0x7fff} or @p{v.m<<1} is 0, @p{_isnan()} shall then return 0.
+ * - @llrid{LLRQ_LIBM_POWL_X86_64__ISNAN_03}: If @p{v.e & 0x7fff} is not
+ *   @p{0x7fff} or @p{v.m << 1} is 0, @p{_isnan()} shall then return 0.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64__ISNAN_02}
  *
  * @design
  * 1. Set @p{v.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64__ISNAN_01}
- * 2. Return @p 1 if @p{v.e&0x7fff} is equal to @p{0x7fff} and @p{v.m<<1} is not
- *    equal to @p 0, and @p 0 if not. @llrref{LLRQ_LIBM_POWL_X86_64__ISNAN_02},
+ * 2. Return @p 1 if @p{v.e & 0x7fff} is equal to @p{0x7fff} and @p{v.m << 1} is
+ *    not equal to @p 0, and @p 0 if not.
+ *    @llrref{LLRQ_LIBM_POWL_X86_64__ISNAN_02},
  *    @llrref{LLRQ_LIBM_POWL_X86_64__ISNAN_03}
  *
  * @calls
@@ -8634,7 +8673,7 @@ bool is_odd_integer(long double x) {
 inline static
 int _isnan(long double x) {
 	const b80u80_t v = {.f = x};
-	return ((v.e&0x7fff) == 0x7fff && (v.m<<1));
+	return ((v.e & 0x7fff) == 0x7fff && (v.m << 1));
 }
 
 /**
@@ -8677,18 +8716,19 @@ int _isnan(long double x) {
  *   @traced_from{HLRQ_LIBM_POWL_X86_64__ISSNAN_01,
  *     HLRQ_LIBM_POWL_X86_64__ISSNAN_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64__ISSNAN_02}: If @p{_isnan()} returns a value
- *   other than 0 and @p{(int64_t)(v.m<<1)} is greater than 0, @p{_issnan()}
+ *   other than 0 and @p{(int64_t)(v.m << 1)} is greater than 0, @p{_issnan()}
  *   shall return 1.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64__ISSNAN_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64__ISSNAN_03}: If @p{_isnan()} returns 0, or
- *   @p{(int64_t)(v.m<<1)} is not greater than 0, @p{_issnan()} shall return 0.
+ *   @p{(int64_t)(v.m << 1)} is not greater than 0, @p{_issnan()} shall
+ *   return 0.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64__ISSNAN_02}
  *
  * @design
  * 1. Set @p{v.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64__ISSNAN_01}
  * 2. Call @p{_isnan()} with the argument @p x; return @p 1 if its result is not
- *    equal to @p 0 and @p{(int64_t)(v.m<<1)} is greater than @p 0, and @p 0 if
- *    not. @llrref{LLRQ_LIBM_POWL_X86_64__ISSNAN_01},
+ *    equal to @p 0 and @p{(int64_t)(v.m << 1)} is greater than @p 0, and @p 0
+ *    if not. @llrref{LLRQ_LIBM_POWL_X86_64__ISSNAN_01},
  *    @llrref{LLRQ_LIBM_POWL_X86_64__ISSNAN_02},
  *    @llrref{LLRQ_LIBM_POWL_X86_64__ISSNAN_03}
  *
@@ -8698,7 +8738,7 @@ int _isnan(long double x) {
 inline static
 int _issnan(long double x) {
 	const b80u80_t v = {.f = x};
-	return _isnan(x) && ((int64_t)(v.m<<1) > 0);
+	return _isnan(x) && ((int64_t)(v.m << 1) > 0);
 }
 
 /**
@@ -8799,7 +8839,7 @@ int _issnan(long double x) {
  *     HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02}: If @p{q_r->ex} is at least
  *   15 and @p{q_r->sgn} is not 0, @p accurate_path() shall return @p{(invert ?
- *   -0x1p-16445L : 0x1p-16445L)*.25L}.
+ *   -0x1p-16445L : 0x1p-16445L) * .25L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}: If @p{q_r->ex} is at least
  *   15 and @p{q_r->sgn} is 0, @p accurate_path() shall return @p{(invert ?
@@ -8830,7 +8870,7 @@ int _issnan(long double x) {
  *   @p hard and @p exact_if_hard are true, @p accurate_path() shall then call
  *   @p exactify() once with @p q_r and @p qint_subnormalize() once with
  *   @p subqr, @p extralow and @p q_r, and set @p restore_flags to true if
- *   @p{cvt_r.e&0x7fff} is not @p{0x7fff} and @p{subqr->hl} and @p{subqr->lh}
+ *   @p{cvt_r.e & 0x7fff} is not @p{0x7fff} and @p{subqr->hl} and @p{subqr->lh}
  *   are 0, and to false if not.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_08}: If @p{q_r->ex} is less than
@@ -8849,15 +8889,15 @@ int _issnan(long double x) {
  *   @p hard and @p exact_if_hard are true, @p accurate_path() shall then set
  *   @p{cvt.f} to the result of @p qint_told() called once with @p subqr,
  *   @p{*extralow}, @p rm, @p invert and @p{&hard}, call @p feraiseexcept() once
- *   with @p{FE_UNDERFLOW} if and only if @p{cvt.e&0x7fff} is 0 and
+ *   with @p{FE_UNDERFLOW} if and only if @p{cvt.e & 0x7fff} is 0 and
  *   @p restore_flags is false, and return @p{cvt.f}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_11}: If @p{q_r->ex} is less than
  *   15 and @p{q_r->ex} is then greater than -16448 after @p q_exp2(), and
  *   @p hard or @p exact_if_hard is false, @p accurate_path() shall then set
  *   @p{cvt.f} to @p r, call @p feraiseexcept() once with @p{FE_INEXACT}, and
- *   once with @p{FE_UNDERFLOW} if and only if @p{cvt.e&0x7fff} is 0, and return
- *   @p r.
+ *   once with @p{FE_UNDERFLOW} if and only if @p{cvt.e & 0x7fff} is 0, and
+ *   return @p r.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_01}
  *
  * @design
@@ -8868,7 +8908,7 @@ int _issnan(long double x) {
  *    @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
  *    1. If @p{q_r->sgn} is not equal to @p 0:
  *       @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_02}
- *       1. Return @p{(invert ? -0x1p-16445L : 0x1p-16445L)*.25L}.
+ *       1. Return @p{(invert ? -0x1p-16445L : 0x1p-16445L) * .25L}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_03}
  *       1. Return @p{(invert ? -0x1p16383L : 0x1p16383L) * 2L}.
  * 3. Call @p q_exp2() with the arguments @p q_r and @p q_r.
@@ -8899,9 +8939,9 @@ int _issnan(long double x) {
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_07}
  *     2. Call @p qint_subnormalize() with the arguments @p subqr, @p extralow
  *        and @p q_r. @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_07}
- *     3. Set @p restore_flags to @p true if @p{cvt_r.e&0x7fff} is not equal to
- *        @p{0x7fff}, @p{subqr->hl} is equal to @p 0 and @p{subqr->lh} is equal
- *        to @p 0, and to @p false if not.
+ *     3. Set @p restore_flags to @p true if @p{cvt_r.e & 0x7fff} is not equal
+ *        to @p{0x7fff}, @p{subqr->hl} is equal to @p 0 and @p{subqr->lh} is
+ *        equal to @p 0, and to @p false if not.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_07}
  *     4. If @p restore_flags is true:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_08}
@@ -8911,14 +8951,14 @@ int _issnan(long double x) {
  *     6. Call @p qint_told() with the arguments @p subqr, @p{*extralow}, @p rm,
  *        @p invert and @p{&hard}, and store the result in @p{cvt.f}.
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_10}
- *     7. If @p{cvt.e&0x7fff} is equal to @p 0 and @p restore_flags is false:
+ *     7. If @p{cvt.e & 0x7fff} is equal to @p 0 and @p restore_flags is false:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_10}
  *        1. Call @p feraiseexcept() with the argument @p{FE_UNDERFLOW}.
  *     8. Return @p{cvt.f}. @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_10}
  * 13. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_ACCURATE_PATH_11}
  *     1. Set @p{cvt.f} to @p r.
  *     2. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
- *     3. If @p{cvt.e&0x7fff} is equal to @p 0:
+ *     3. If @p{cvt.e & 0x7fff} is equal to @p 0:
  *        1. Call @p feraiseexcept() with the argument @p{FE_UNDERFLOW}.
  *     4. Return @p r.
  *
@@ -8944,7 +8984,7 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
 		// |q_r| >= 2^15 thus |y*log2|x|| >= 2^15/(1 + 2^-249.334) >
 		// 32767
 		if(q_r->sgn) { // y*log2|x| < -32768: underflow
-			return (invert ? -0x1p-16445L : 0x1p-16445L)*.25L;
+			return (invert ? -0x1p-16445L : 0x1p-16445L) * .25L;
 		} else { // y*log2|x| > 32767: overflow
 			return (invert ? -0x1p16383L : 0x1p16383L) * 2L;
 		}
@@ -9038,7 +9078,7 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
 
 		qint_subnormalize(subqr,extralow, q_r);
 
-		bool restore_flags = ((cvt_r.e&0x7fff) != 0x7fff) &&
+		bool restore_flags = ((cvt_r.e & 0x7fff) != 0x7fff) &&
 		    !subqr->hl && !subqr->lh;
 		// restore the inexact flag
 		if( restore_flags ) {
@@ -9057,7 +9097,7 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
 		b80u80_t cvt = {.f = qint_told(subqr,*extralow, rm, invert,
 		    &hard)};
 		// We return a non-exact subnormal
-		if((cvt.e&0x7fff) == 0 && !restore_flags) {
+		if((cvt.e & 0x7fff) == 0 && !restore_flags) {
 			feraiseexcept(FE_UNDERFLOW);
 		}
 
@@ -9067,7 +9107,7 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
 	else {
 		b80u80_t cvt = {.f = r};
 		feraiseexcept(FE_INEXACT);
-		if((cvt.e&0x7fff) == 0) { // We return a non-exact subnormal
+		if((cvt.e & 0x7fff) == 0) { // We return a non-exact subnormal
 			feraiseexcept(FE_UNDERFLOW);
 		}
 		return r;
@@ -9245,9 +9285,9 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *
  * @llr
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_01}: @p powl() shall set @p{cvt_x.f} to
- *   @p x, @p{cvt_y.f} to @p y, @p x_exp to @p{(cvt_x.e&0x7fff) - 16383},
- *   @p y_exp to @p{(cvt_y.e&0x7fff) - 16383}, @p invert to false, @p sign to
- *   1.0 and @p lt1 to @p{(x_exp < 0) ^ (cvt_y.e>>15)}.
+ *   @p x, @p{cvt_y.f} to @p y, @p x_exp to @p{(cvt_x.e & 0x7fff) - 16383},
+ *   @p y_exp to @p{(cvt_y.e & 0x7fff) - 16383}, @p invert to false, @p sign to
+ *   1.0 and @p lt1 to @p{(x_exp < 0) ^ (cvt_y.e >> 15)}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_01, HLRQ_LIBM_POWL_X86_64_POWL_02,
  *     HLRQ_LIBM_POWL_X86_64_POWL_03, HLRQ_LIBM_POWL_X86_64_POWL_04,
  *     HLRQ_LIBM_POWL_X86_64_POWL_05, HLRQ_LIBM_POWL_X86_64_POWL_06,
@@ -9259,25 +9299,25 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *     HLRQ_LIBM_POWL_X86_64_POWL_17, HLRQ_LIBM_POWL_X86_64_POWL_18,
  *     HLRQ_LIBM_POWL_X86_64_POWL_19, HLRQ_LIBM_POWL_X86_64_POWL_20,
  *     HLRQ_LIBM_POWL_X86_64_POWL_21}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_02}: If @p{cvt_x.e>>15} is not 0 (the
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_02}: If @p{cvt_x.e >> 15} is not 0 (the
  *   sign bit of @p x is set), and @p{_isnan()} and @p{_issnan()} called once
  *   with @p y return values other than 0, @p powl() shall call
  *   @p feraiseexcept() once with @p{FE_INVALID} and return a quiet NaN
  *   (@p{__builtin_nanl("")}).
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_21}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_03}: If @p{cvt_x.e>>15} is not 0 (the
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_03}: If @p{cvt_x.e >> 15} is not 0 (the
  *   sign bit of @p x is set), @p{_isnan()} called with @p y returns a value
  *   other than 0 and @p{_issnan()} called once with @p y returns 0, @p powl()
  *   shall return a quiet NaN (@p{__builtin_nanl("")}).
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_04}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_04}: If @p{cvt_x.e>>15} is not 0 (the
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_04}: If @p{cvt_x.e >> 15} is not 0 (the
  *   sign bit of @p x is set), @p y is not a NaN, @p is_integer() called once
  *   with @p y returns false, and @p x_exp is not @p{0x7fff - 16383} and
  *   @p{cvt_x.m} is not 0 (@p x is finite and not zero), @p powl() shall call
  *   @p feraiseexcept() once with @p{FE_INVALID} and return a quiet NaN
  *   (@p{__builtin_nanl("")}).
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_05}
- * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_05}: If and only if @p{cvt_x.e>>15} is
+ * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_05}: If and only if @p{cvt_x.e >> 15} is
  *   not 0 (the sign bit of @p x is set), @p y is not a NaN, either
  *   @p is_integer() returns true for @p y or @p x is not finite and nonzero,
  *   and @p is_odd_integer() called once with @p y returns true, @p powl() shall
@@ -9313,8 +9353,8 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_10}: If @p x_exp is @p{0x7fff - 16383}
  *   (@p x is an infinity or a NaN), @p x and @p y are not NaNs and @p y is not
- *   zero, @p powl() shall return @p{sign*0L} if @p lt1 is true and @p{sign*inf}
- *   if it is not.
+ *   zero, @p powl() shall return @p{sign * 0L} if @p lt1 is true and @p{sign *
+ *   inf} if it is not.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_16, HLRQ_LIBM_POWL_X86_64_POWL_17,
  *     HLRQ_LIBM_POWL_X86_64_POWL_18, HLRQ_LIBM_POWL_X86_64_POWL_19}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_11}: If @p x_exp is not @p{0x7fff -
@@ -9335,14 +9375,14 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_02}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_14}: If and only if @p x_exp is not
  *   @p{0x7fff - 16383} and @p{cvt_x.m} is 0 (@p x is +0 or -0), @p y is not a
- *   NaN, @p{cvt_y.m} is not 0, @p{cvt_y.e>>15} is not 0 and @p{cvt_y.e} is not
- *   @p{0xffff} (@p y is negative and not -infinity), @p powl() shall call
+ *   NaN, @p{cvt_y.m} is not 0, @p{cvt_y.e >> 15} is not 0 and @p{cvt_y.e} is
+ *   not @p{0xffff} (@p y is negative and not -infinity), @p powl() shall call
  *   @p feraiseexcept() once with @p{FE_DIVBYZERO}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_06, HLRQ_LIBM_POWL_X86_64_POWL_07}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_15}: If @p x_exp is not @p{0x7fff -
  *   16383} and @p{cvt_x.m} is 0 (@p x is +0 or -0), @p y is not a NaN and
- *   @p{cvt_y.m} is not 0, @p powl() shall then return @p{sign*0L} if @p lt1 is
- *   true and @p{sign*inf} if it is not.
+ *   @p{cvt_y.m} is not 0, @p powl() shall then return @p{sign * 0L} if @p lt1
+ *   is true and @p{sign * inf} if it is not.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_06, HLRQ_LIBM_POWL_X86_64_POWL_07,
  *     HLRQ_LIBM_POWL_X86_64_POWL_08, HLRQ_LIBM_POWL_X86_64_POWL_09,
  *     HLRQ_LIBM_POWL_X86_64_POWL_10}
@@ -9377,15 +9417,15 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   of @p x is 0, or @p y is not a NaN and @p is_integer() returns true for
  *   @p y, and @p y_exp is at least 78, @p x is not 1 or -1, @p y is not a NaN
  *   and @p y_exp is @p{0x7fff - 16383} (@p y is an infinity), @p powl() shall
- *   return @p{sign*0L} if @p lt1 is true and @p{sign*inf} if it is not.
+ *   return @p{sign * 0L} if @p lt1 is true and @p{sign * inf} if it is not.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_12, HLRQ_LIBM_POWL_X86_64_POWL_13,
  *     HLRQ_LIBM_POWL_X86_64_POWL_14, HLRQ_LIBM_POWL_X86_64_POWL_15}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_21}: If @p x_exp is not @p{0x7fff -
  *   16383} and @p{cvt_x.m} is not 0 (@p x is finite and not zero), the sign bit
  *   of @p x is 0, or @p y is not a NaN and @p is_integer() returns true for
  *   @p y, and @p y_exp is at least 78, @p x is not 1 or -1 and @p y is finite,
- *   @p powl() shall return @p{(sign*0x1p-16445L)*.25L} if @p lt1 is true and
- *   @p{(sign*0x1p16383L)*2L} if it is not.
+ *   @p powl() shall return @p{(sign * 0x1p-16445L) * .25L} if @p lt1 is true
+ *   and @p{(sign * 0x1p16383L) * 2L} if it is not.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_01, HLRQ_LIBM_POWL_X86_64_POWL_20}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_22}: If @p x_exp is not @p{0x7fff -
  *   16383} and @p{cvt_x.m} is not 0 (@p x is finite and not zero), the sign bit
@@ -9413,7 +9453,7 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   @p y, and @p y_exp is greater than -81 and less than 78, and @p{cvt_x.m >>
  *   63} is not 0 (@p x is normal), @p powl() shall then call
  *   @p compute_log2pow() once with @p{&rh}, @p{&rl}, @p x and @p y, and set
- *   @p rhsq to @p{rh*rh}.
+ *   @p rhsq to @p{rh * rh}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_01, HLRQ_LIBM_POWL_X86_64_POWL_20}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_26}: If @p x_exp is not @p{0x7fff -
  *   16383} and @p{cvt_x.m} is not 0 (@p x is finite and not zero), the sign bit
@@ -9426,24 +9466,24 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *   16383} and @p{cvt_x.m} is not 0 (@p x is finite and not zero), the sign bit
  *   of @p x is 0, or @p y is not a NaN and @p is_integer() returns true for
  *   @p y, and @p y_exp is greater than -81 and less than 78, and @p{cvt_x.m >>
- *   63} is not 0 (@p x is normal), @p rhsq is then at least @p{16447*16447} and
- *   @p rh is greater than 0, @p powl() shall return @p{sign*0x1p16383L +
- *   sign*0x1p16383L}.
+ *   63} is not 0 (@p x is normal), @p rhsq is then at least @p{16447 * 16447}
+ *   and @p rh is greater than 0, @p powl() shall return @p{sign * 0x1p16383L +
+ *   sign * 0x1p16383L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_20}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_28}: If @p x_exp is not @p{0x7fff -
  *   16383} and @p{cvt_x.m} is not 0 (@p x is finite and not zero), the sign bit
  *   of @p x is 0, or @p y is not a NaN and @p is_integer() returns true for
  *   @p y, and @p y_exp is greater than -81 and less than 78, and @p{cvt_x.m >>
- *   63} is not 0 (@p x is normal), @p rhsq is then at least @p{16447*16447} and
- *   @p rh is not greater than 0, @p powl() shall return
- *   @p{(sign*0x1p-16445L)*.25L}.
+ *   63} is not 0 (@p x is normal), @p rhsq is then at least @p{16447 * 16447}
+ *   and @p rh is not greater than 0, @p powl() shall return @p{(sign *
+ *   0x1p-16445L) * .25L}.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_POWL_01}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_POWL_29}: If @p x_exp is not @p{0x7fff -
  *   16383} and @p{cvt_x.m} is not 0 (@p x is finite and not zero), the sign bit
  *   of @p x is 0, or @p y is not a NaN and @p is_integer() returns true for
  *   @p y, and @p y_exp is greater than -81 and less than 78, and @p{cvt_x.m >>
  *   63} is not 0 (@p x is normal), and @p rhsq is then greater than
- *   @p{0x1p-132} and less than @p{16447*16447}, @p powl() shall set
+ *   @p{0x1p-132} and less than @p{16447 * 16447}, @p powl() shall set
  *   @p extra_exponent to the result of @p exp2d() called once with @p{&resh},
  *   @p{&resl}, @p rh and @p rl, @p fail to false, and @p r to the result of
  *   @p fastpath_roundtest() called once with @p resh, @p resl,
@@ -9464,15 +9504,15 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  * @design
  * 1. Set @p{cvt_x.f} to @p x. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
  * 2. Set @p{cvt_y.f} to @p y. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
- * 3. Set @p x_exp to @p{(cvt_x.e&0x7fff) - 16383}.
+ * 3. Set @p x_exp to @p{(cvt_x.e & 0x7fff) - 16383}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
- * 4. Set @p y_exp to @p{(cvt_y.e&0x7fff) - 16383}.
+ * 4. Set @p y_exp to @p{(cvt_y.e & 0x7fff) - 16383}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
  * 5. Set @p invert to @p false. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
  * 6. Set @p sign to @p{1.0L}. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
- * 7. Set @p lt1 to @p{(x_exp < 0) ^ (cvt_y.e>>15)}.
+ * 7. Set @p lt1 to @p{(x_exp < 0) ^ (cvt_y.e >> 15)}.
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_01}
- * 8. If @p{cvt_x.e>>15} is not equal to @p 0:
+ * 8. If @p{cvt_x.e >> 15} is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_02},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_03},
  *    @llrref{LLRQ_LIBM_POWL_X86_64_POWL_04},
@@ -9513,8 +9553,8 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *          equal to @p 0: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_08}
  *          1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
  *       2. Return @p{__builtin_nanl("")}.
- *    4. Return @p{sign*0L} if @p lt1 is true, and @p{sign*inf} if it is not.
- *       @llrref{LLRQ_LIBM_POWL_X86_64_POWL_10}
+ *    4. Return @p{sign * 0L} if @p lt1 is true, and @p{sign * inf} if it is
+ *       not. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_10}
  * 10. Otherwise, if @p{cvt_x.m} is equal to @p 0:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_11},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_12},
@@ -9531,11 +9571,11 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *     2. If @p{cvt_y.m} is equal to @p 0:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_13}
  *        1. Return @p 1L.
- *     3. If @p{cvt_y.e>>15} is not equal to @p 0 and @p{cvt_y.e} is not equal
+ *     3. If @p{cvt_y.e >> 15} is not equal to @p 0 and @p{cvt_y.e} is not equal
  *        to @p{0xffff}: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_14}
  *        1. Call @p feraiseexcept() with the argument @p{FE_DIVBYZERO}.
- *     4. Return @p{sign*0L} if @p lt1 is true, and @p{sign*inf} if it is not.
- *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_15}
+ *     4. Return @p{sign * 0L} if @p lt1 is true, and @p{sign * inf} if it is
+ *        not. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_15}
  * 11. Otherwise, if @p y_exp is greater than or equal to @p 78:
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_16},
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_17},
@@ -9587,18 +9627,18 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  *     @llrref{LLRQ_LIBM_POWL_X86_64_POWL_30}
  *     1. Call @p compute_log2pow() with the arguments @p{&rh}, @p{&rl}, @p x
  *        and @p y. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_25}
- *     2. Set @p rhsq to @p{rh*rh}. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_25}
+ *     2. Set @p rhsq to @p{rh * rh}. @llrref{LLRQ_LIBM_POWL_X86_64_POWL_25}
  *     3. If @p rhsq is less than or equal to @p{0x1p-132}:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_26}
  *        1. Return @p{sign * 1.L + sign * rh}.
- *     4. Otherwise, if @p rhsq is greater than or equal to @p{(16447*16447)}:
+ *     4. Otherwise, if @p rhsq is greater than or equal to @p{(16447 * 16447)}:
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_27},
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_28}
  *        1. If @p rh is greater than @p 0:
  *           @llrref{LLRQ_LIBM_POWL_X86_64_POWL_27}
- *           1. Return @p{sign*0x1p16383L + sign*0x1p16383L}.
+ *           1. Return @p{sign * 0x1p16383L + sign * 0x1p16383L}.
  *        2. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_28}
- *           1. Return @p{(sign*0x1p-16445L)*.25L}.
+ *           1. Return @p{(sign * 0x1p-16445L) * .25L}.
  *     5. Otherwise: @llrref{LLRQ_LIBM_POWL_X86_64_POWL_29},
  *        @llrref{LLRQ_LIBM_POWL_X86_64_POWL_30}
  *        1. Call @p exp2d() with the arguments @p{&resh}, @p{&resl}, @p rh and
@@ -9627,8 +9667,8 @@ long double accurate_path(long double x, long double y, fexcept_t inex,
  */
 long double powl(long double x, long double y) {
 	const b80u80_t cvt_x = {.f = x}, cvt_y = {.f = y};
-	int x_exp = (cvt_x.e&0x7fff) - 16383;
-	int y_exp = (cvt_y.e&0x7fff) - 16383;
+	int x_exp = (cvt_x.e & 0x7fff) - 16383;
+	int y_exp = (cvt_y.e & 0x7fff) - 16383;
 
 	bool invert = false;     // true iff x^y < 0
 	long double sign = 1.0L; // sign of x^y
@@ -9638,12 +9678,12 @@ long double powl(long double x, long double y) {
 	*/
 
 	static const long double inf = __builtin_infl();
-	bool lt1 = (x_exp < 0) ^ (cvt_y.e>>15);
+	bool lt1 = (x_exp < 0) ^ (cvt_y.e >> 15);
 	// If lt1 is set, then |x|^y < 1.
 	// If lt1 is not set, then either |x|^y > 1 or |x|==1
 
 	/* x is negative */
-	if(__builtin_expect(cvt_x.e>>15, 0)) {
+	if(__builtin_expect(cvt_x.e >> 15, 0)) {
 		if(_isnan(y)) {
 			if(_issnan(y)) {
 				feraiseexcept(FE_INVALID);
@@ -9651,7 +9691,7 @@ long double powl(long double x, long double y) {
 			return __builtin_nanl("");
 		}
 		if(__builtin_expect(!is_integer(y) && cvt_x.m && x_exp !=
-		    0x7fff-16383
+		    0x7fff - 16383
 		                    ,0)) {
 			feraiseexcept(FE_INVALID);
 			return __builtin_nanl("");
@@ -9677,18 +9717,17 @@ long double powl(long double x, long double y) {
 			return __builtin_nanl("");
 		}
 		// Here x == +-infty and y != 0
-		return lt1 ? sign*0L : sign*inf;
-	} else
-
+		return lt1 ? sign * 0L : sign * inf;
+	}
 	// From now on, x is normal
-	if(__builtin_expect(!cvt_x.m, 0)) { // x == +-0
+	else if(__builtin_expect(!cvt_x.m, 0)) { // x == +-0
 		if(_isnan(y)) {if(_issnan(y)) {feraiseexcept(
 		    FE_INVALID);} return __builtin_nanl("");}
 		if(!cvt_y.m) {return 1L;} // y == 0
-		if(cvt_y.e>>15 && cvt_y.e != 0xffff) {
+		if(cvt_y.e >> 15 && cvt_y.e != 0xffff) {
 		  feraiseexcept(FE_DIVBYZERO);
 		}
-		return lt1 ? sign*0L : sign*inf;
+		return lt1 ? sign * 0L : sign * inf;
 	}
 
 	/* For |y| >= 2^78, and |x| <> 1, the smallest value of
@@ -9744,7 +9783,7 @@ long double powl(long double x, long double y) {
 		compute_log2pow(&rh, &rl, x, y);
                 // rh + rl = y * log2(x) * (1 + eps1) with
                 // |eps1| <= 2^-97.286 |rh| and |rl| <= 2^-48.262 |rh|
-		double rhsq = rh*rh;
+		double rhsq = rh * rh;
 		/* This implies |rh| <= 1p-66;
 		   Since |rl| <= 2^-48.262 |rh|,
 		   |y * log2(x)| < 2^-66 * (1+2^-48.262) * (1+2^-97.286)
@@ -9753,13 +9792,16 @@ long double powl(long double x, long double y) {
 		   to nearest. */
 		if(__builtin_expect(rhsq <= 0x1p-132, 0)) {
 			return sign * 1.L + sign * rh;
-		} else if(__builtin_expect(rhsq >= (16447*16447), 0)) {
+		} else if(__builtin_expect(rhsq >= (16447 * 16447), 0)) {
 		/* If |rh| >= 16447, then |rh + rl| > 164456.9 and depending on
 		the
 		   sign of rh we can deduce the correctly rounded result.
 		*/
-			if(rh > 0) {return sign*0x1p16383L + sign*0x1p16383L;}
-			else {return (sign*0x1p-16445L)*.25L;}
+			if(rh > 0) {
+				return sign * 0x1p16383L + sign * 0x1p16383L;
+			} else {
+				return (sign * 0x1p-16445L) * .25L;
+			}
 		} else {
 			// rh + rl approximates y*log2(x)
 			double resh, resl;

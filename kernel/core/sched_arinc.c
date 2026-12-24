@@ -77,6 +77,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -1269,7 +1272,7 @@ static void sched_arinc(void)
         part->kshd->current_thread_id = new_thread - part->threads;
     }
 
-    jet_context_t** old_sp = (old_thread != NULL)? &old_thread->sp
+    jet_context_t** old_sp = (old_thread != NULL) ? &old_thread->sp
         : &part->idle_sp;
     jet_context_t* new_sp;
 

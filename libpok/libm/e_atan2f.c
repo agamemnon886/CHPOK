@@ -34,6 +34,9 @@
  * quotient above 2^26 (not 2^60) gives pi/2 with only the sign of y kept,
  * one below -2^26 with a negative x gives 0, and z is negated for a
  * negative y with the minus operator.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -62,14 +65,14 @@
 #include "math_private.h"
 
 static volatile float
-tiny  = 1.0e-30;
+tiny = 1.0e-30;
 static const float
-zero  = 0.0,
-pi_o_4  = 7.8539818525e-01, /* 0x3f490fdb */
-pi_o_2  = 1.5707963705e+00, /* 0x3fc90fdb */
-pi      = 3.1415927410e+00; /* 0x40490fdb */
+zero = 0.0,
+pi_o_4 = 7.8539818525e-01, /* 0x3f490fdb */
+pi_o_2 = 1.5707963705e+00, /* 0x3fc90fdb */
+pi = 3.1415927410e+00; /* 0x40490fdb */
 static volatile float
-pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
+pi_lo = -8.7422776573e-08; /* 0xb3bbbd2e */
 
 /**
  * @funcname __ieee754_atan2f
@@ -165,7 +168,7 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  * @llr
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01}: If @p ix or @p iy is
  *   greater than @p{0x7f800000} (@p x or @p y is a NaN), @p{__ieee754_atan2f()}
- *   shall return @p{x+y}.
+ *   shall return @p{x + y}.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_02}: If @p x and @p y are not
  *   NaNs and @p hx is @p{0x3f800000} (@p x is 1), @p{__ieee754_atan2f()} shall
@@ -175,54 +178,55 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  *     HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_04}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_03}: If @p x and @p y are not
  *   NaNs, @p x is not 1 and @p iy is 0 (@p y is 0) and @p m
- *   (@p{((hy>>31)&1)|((hx>>30)&2)}) is 0 or 1, @p{__ieee754_atan2f()} shall
- *   return @p y.
+ *   (@p{((hy >> 31) & 1) | ((hx >> 30) & 2)}) is 0 or 1, @p{__ieee754_atan2f()}
+ *   shall return @p y.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_02,
  *     HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_05}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_04}: If @p x and @p y are not
- *   NaNs, @p x is not 1, @p iy is 0 and @p m (@p{((hy>>31)&1)|((hx>>30)&2)}) is
- *   2, @p{__ieee754_atan2f()} shall return @p{pi+tiny}, and if it is 3,
- *   @p{-pi-tiny}.
+ *   NaNs, @p x is not 1, @p iy is 0 and @p m (@p{((hy >> 31) & 1) |
+ *   ((hx >> 30) & 2)}) is 2, @p{__ieee754_atan2f()} shall return @p{pi + tiny},
+ *   and if it is 3, @p{-pi - tiny}.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_03,
  *     HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_06}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_05}: If @p x and @p y are not
  *   NaNs, @p x is not 1, @p y is not 0 and @p ix is 0 (@p x is 0),
- *   @p{__ieee754_atan2f()} shall return @p{-pi_o_2-tiny} if @p hy is less than
- *   0, and @p{pi_o_2+tiny} if it is not.
+ *   @p{__ieee754_atan2f()} shall return @p{-pi_o_2 - tiny} if @p hy is less
+ *   than 0, and @p{pi_o_2 + tiny} if it is not.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01,
  *     HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_04}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_06}: If @p x and @p y are not
  *   NaNs, @p x is not 1, @p y and @p x are not 0, and @p ix and @p iy are
  *   @p{0x7f800000} (both are infinities), @p{__ieee754_atan2f()} shall return
- *   @p{pi_o_4+tiny}, @p{-pi_o_4-tiny}, @p{3.0*pi_o_4+tiny} or
- *   @p{-3.0*pi_o_4-tiny} for @p m (@p{((hy>>31)&1)|((hx>>30)&2)}) 0, 1, 2 or 3.
+ *   @p{pi_o_4 + tiny}, @p{-pi_o_4 - tiny}, @p{3.0 * pi_o_4 + tiny} or
+ *   @p{-3.0 * pi_o_4 - tiny} for @p m (@p{((hy >> 31) & 1) | ((hx >> 30) & 2)})
+ *   0, 1, 2 or 3.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_07,
  *     HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_08}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_07}: If @p x and @p y are not
  *   NaNs, @p x is not 1, @p y and @p x are not 0, @p ix is @p{0x7f800000} and
  *   @p iy is not (@p x is an infinity and @p y finite), @p{__ieee754_atan2f()}
- *   shall return @p zero, @p{-zero}, @p{pi+tiny} or @p{-pi-tiny} for @p m
- *   (@p{((hy>>31)&1)|((hx>>30)&2)}) 0, 1, 2 or 3.
+ *   shall return @p zero, @p{-zero}, @p{pi + tiny} or @p{-pi - tiny} for @p m
+ *   (@p{((hy >> 31) & 1) | ((hx >> 30) & 2)}) 0, 1, 2 or 3.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_05,
  *     HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_06}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_08}: If @p x and @p y are not
  *   NaNs, @p x is not 1, @p y and @p x are not 0, @p ix is not @p{0x7f800000}
  *   and @p iy is (@p y is an infinity and @p x finite), @p{__ieee754_atan2f()}
- *   shall return @p{-pi_o_2-tiny} if @p hy is less than 0, and @p{pi_o_2+tiny}
- *   if it is not.
+ *   shall return @p{-pi_o_2 - tiny} if @p hy is less than 0, and @p{pi_o_2 +
+ *   tiny} if it is not.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_04}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09}: If @p x and @p y are finite
  *   and not 0 and @p x is not 1, @p{__ieee754_atan2f()} shall set @p z to
- *   @p{pi_o_2+(float)0.5*pi_lo} and keep only the bit 1 of @p m
- *   (@p{((hy>>31)&1)|((hx>>30)&2)}) if @p k, @p{(iy-ix)>>23}, is greater than
- *   26, set @p z to 0 if @p k is less than -26 and @p hx is less than 0, and
- *   set @p z to the result of @p atanf(), called once with the result of
- *   @p fabsf() for @p{y/x}, if neither holds.
+ *   @p{pi_o_2 + (float)0.5 * pi_lo} and keep only the bit 1 of @p m
+ *   (@p{((hy >> 31) & 1) | ((hx >> 30) & 2)}) if @p k, @p{(iy - ix) >> 23}, is
+ *   greater than 26, set @p z to 0 if @p k is less than -26 and @p hx is less
+ *   than 0, and set @p z to the result of @p atanf(), called once with the
+ *   result of @p fabsf() for @p{y / x}, if neither holds.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01}
  * - @llrid{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_10}: If @p x and @p y are finite
  *   and not 0 and @p x is not 1, @p{__ieee754_atan2f()} shall return @p z if
- *   @p m (@p{((hy>>31)&1)|((hx>>30)&2)}) is 0, @p{-z} if it is 1,
- *   @p{pi-(z-pi_lo)} if it is 2, and @p{(z-pi_lo)-pi} if it is 3.
+ *   @p m (@p{((hy >> 31) & 1) | ((hx >> 30) & 2)}) is 0, @p{-z} if it is 1,
+ *   @p{pi - (z - pi_lo)} if it is 2, and @p{(z - pi_lo) - pi} if it is 3.
  *   @traced_from{HLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01}
  *
  * @design
@@ -237,7 +241,7 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_08},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_10}
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 2. Set @p ix to @p{hx & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_02},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_03},
@@ -259,7 +263,7 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_08},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_10}
- * 4. Set @p iy to @p{hy&0x7fffffff}.
+ * 4. Set @p iy to @p{hy & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_02},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_03},
@@ -272,11 +276,11 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_10}
  * 5. If @p ix is greater than @p{0x7f800000} or @p iy is greater than
  *    @p{0x7f800000}: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_01}
- *    1. Return @p{x+y}.
+ *    1. Return @p{x + y}.
  * 6. If @p hx is equal to @p{0x3f800000}:
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_02}
  *    1. Call @p atanf() with the argument @p y, and return its result.
- * 7. Set @p m to @p{((hy>>31)&1)|((hx>>30)&2)}.
+ * 7. Set @p m to @p{((hy >> 31) & 1) | ((hx >> 30) & 2)}.
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_03},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_04},
  *    @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_06},
@@ -289,12 +293,12 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  *       1. Case @p 0 or @p 1: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_03}
  *          1. Return @p y.
  *       2. Case @p 2: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_04}
- *          1. Return @p{pi+tiny}.
+ *          1. Return @p{pi + tiny}.
  *       3. Case @p 3: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_04}
- *          1. Return @p{-pi-tiny}.
+ *          1. Return @p{-pi - tiny}.
  * 9. If @p ix is equal to @p 0: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_05}
- *    1. Return @p{-pi_o_2-tiny} if @p hy is less than @p 0, otherwise
- *       @p{pi_o_2+tiny}.
+ *    1. Return @p{-pi_o_2 - tiny} if @p hy is less than @p 0, otherwise
+ *       @p{pi_o_2 + tiny}.
  * 10. If @p ix is equal to @p{0x7f800000}:
  *     @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_06},
  *     @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_07}
@@ -302,13 +306,13 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  *        @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_06}
  *        1. Depending on @p{m}:
  *           1. Case @p 0:
- *              1. Return @p{pi_o_4+tiny}.
+ *              1. Return @p{pi_o_4 + tiny}.
  *           2. Case @p 1:
- *              1. Return @p{-pi_o_4-tiny}.
+ *              1. Return @p{-pi_o_4 - tiny}.
  *           3. Case @p 2:
- *              1. Return @p{(float)3.0*pi_o_4+tiny}.
+ *              1. Return @p{(float)3.0 * pi_o_4 + tiny}.
  *           4. Case @p 3:
- *              1. Return @p{(float)-3.0*pi_o_4-tiny}.
+ *              1. Return @p{(float)-3.0 * pi_o_4 - tiny}.
  *     2. Otherwise: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_07}
  *        1. Depending on @p{m}:
  *           1. Case @p 0:
@@ -316,34 +320,34 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2e */
  *           2. Case @p 1:
  *              1. Return @p{-zero}.
  *           3. Case @p 2:
- *              1. Return @p{pi+tiny}.
+ *              1. Return @p{pi + tiny}.
  *           4. Case @p 3:
- *              1. Return @p{-pi-tiny}.
+ *              1. Return @p{-pi - tiny}.
  * 11. If @p iy is equal to @p{0x7f800000}:
  *     @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_08}
- *     1. Return @p{-pi_o_2-tiny} if @p hy is less than @p 0, otherwise
- *        @p{pi_o_2+tiny}.
- * 12. Set @p k to @p{(iy-ix)>>23}.
+ *     1. Return @p{-pi_o_2 - tiny} if @p hy is less than @p 0, otherwise
+ *        @p{pi_o_2 + tiny}.
+ * 12. Set @p k to @p{(iy - ix) >> 23}.
  *     @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09}
  * 13. If @p k is greater than @p 26:
  *     @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09}
- *     1. Set @p z to @p{pi_o_2+(float)0.5*pi_lo}.
+ *     1. Set @p z to @p{pi_o_2 + (float)0.5 * pi_lo}.
  *     2. Keep only the bits @p 1 of @p m.
  * 14. Otherwise, if @p k is less than @p -26 and @p hx is less than @p 0:
  *     @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09}
  *     1. Set @p z to @p{0.0}.
  * 15. Otherwise: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_09}
- *     1. Call @p atanf() with the argument @p{fabsf(y/x)}, and store the result
- *        in @p z.
+ *     1. Call @p atanf() with the argument @p{fabsf(y / x)}, and store the
+ *        result in @p z.
  * 16. Depending on @p{m}: @llrref{LLRQ_LIBM_E_ATAN2F___IEEE754_ATAN2F_10}
  *     1. Case @p 0:
  *        1. Return @p z.
  *     2. Case @p 1:
  *        1. Return @p{-z}.
  *     3. Case @p 2:
- *        1. Return @p{pi-(z-pi_lo)}.
+ *        1. Return @p{pi - (z - pi_lo)}.
  *     4. Otherwise (default):
- *        1. Return @p{(z-pi_lo)-pi}.
+ *        1. Return @p{(z - pi_lo) - pi}.
  *
  * @calls
  * - atanf()
@@ -356,61 +360,73 @@ __ieee754_atan2f(float y, float x)
 	int32_t k,m,hx,hy,ix,iy;
 
 	GET_FLOAT_WORD(hx,x);
-	ix = hx&0x7fffffff;
+	ix = hx & 0x7fffffff;
 	GET_FLOAT_WORD(hy,y);
-	iy = hy&0x7fffffff;
-	if((ix>0x7f800000)||
-	   (iy>0x7f800000))	/* x or y is NaN */
-	   return x+y;
-	if(hx==0x3f800000) return atanf(y);   /* x=1.0 */
-	m = ((hy>>31)&1)|((hx>>30)&2);	/* 2*sign(x)+sign(y) */
+	iy = hy & 0x7fffffff;
+	if((ix > 0x7f800000) ||
+	   (iy > 0x7f800000)) {	/* x or y is NaN */
+	   return x + y;
+	}
+	if(hx == 0x3f800000) {
+	    return atanf(y);   /* x=1.0 */
+	}
+	m = ((hy >> 31) & 1) | ((hx >> 30) & 2);	/* 2*sign(x)+sign(y) */
 
     /* when y = 0 */
-	if(iy==0) {
+	if(iy == 0) {
 	    switch(m) {
 		case 0:
 		case 1: return y; 	/* atan(+-0,+anything)=+-0 */
-		case 2: return  pi+tiny;/* atan(+0,-anything) = pi */
-		case 3: return -pi-tiny;/* atan(-0,-anything) =-pi */
+		case 2: return  pi + tiny;/* atan(+0,-anything) = pi */
+		case 3: return -pi - tiny;/* atan(-0,-anything) =-pi */
 	    }
 	}
     /* when x = 0 */
-	if(ix==0) return (hy<0)?  -pi_o_2-tiny: pi_o_2+tiny;
+	if(ix == 0) {
+	    return (hy < 0) ? -pi_o_2 - tiny : pi_o_2 + tiny;
+	}
 
     /* when x is INF */
-	if(ix==0x7f800000) {
-	    if(iy==0x7f800000) {
+	if(ix == 0x7f800000) {
+	    if(iy == 0x7f800000) {
 		switch(m) {
-		    case 0: return  pi_o_4+tiny;/* atan(+INF,+INF) */
-		    case 1: return -pi_o_4-tiny;/* atan(-INF,+INF) */
-		    case 2: return  (float)3.0*pi_o_4+tiny;/*atan(+INF,-INF)*/
-		    case 3: return (float)-3.0*pi_o_4-tiny;/*atan(-INF,-INF)*/
+		    case 0: return  pi_o_4 + tiny;/* atan(+INF,+INF) */
+		    case 1: return -pi_o_4 - tiny;/* atan(-INF,+INF) */
+		    /*atan(+INF,-INF)*/
+		    case 2: return  (float)3.0 * pi_o_4 + tiny;
+		    /*atan(-INF,-INF)*/
+		    case 3: return (float)-3.0 * pi_o_4 - tiny;
 		}
 	    } else {
 		switch(m) {
 		    case 0: return  zero  ;	/* atan(+...,+INF) */
 		    case 1: return -zero  ;	/* atan(-...,+INF) */
-		    case 2: return  pi+tiny  ;	/* atan(+...,-INF) */
-		    case 3: return -pi-tiny  ;	/* atan(-...,-INF) */
+		    case 2: return  pi + tiny  ;	/* atan(+...,-INF) */
+		    case 3: return -pi - tiny  ;	/* atan(-...,-INF) */
 		}
 	    }
 	}
     /* when y is INF */
-	if(iy==0x7f800000) return (hy<0)? -pi_o_2-tiny: pi_o_2+tiny;
+	if(iy == 0x7f800000) {
+	    return (hy < 0) ? -pi_o_2 - tiny : pi_o_2 + tiny;
+	}
 
     /* compute y/x */
-	k = (iy-ix)>>23;
+	k = (iy - ix) >> 23;
 	if(k > 26) {			/* |y/x| >  2**26 */
-	    z=pi_o_2+(float)0.5*pi_lo;
-	    m&=1;
+	    z = pi_o_2 + (float)0.5 * pi_lo;
+	    m &= 1;
 	}
-	else if(k<-26&&hx<0) z=0.0; 	/* 0 > |y|/x > -2**-26 */
-	else z=atanf(fabsf(y/x));	/* safe to do y/x */
+	else if(k < -26 && hx < 0) {
+	    z = 0.0; 	/* 0 > |y|/x > -2**-26 */
+	} else {
+	    z = atanf(fabsf(y / x));	/* safe to do y/x */
+	}
 	switch (m) {
 	    case 0: return       z  ;	/* atan(+,+) */
 	    case 1: return      -z  ;	/* atan(-,+) */
-	    case 2: return  pi-(z-pi_lo);/* atan(+,-) */
+	    case 2: return  pi - (z - pi_lo);/* atan(+,-) */
 	    default: /* case 3 */
-	    	    return  (z-pi_lo)-pi;/* atan(-,-) */
+	    	    return  (z - pi_lo) - pi;/* atan(-,-) */
 	}
 }

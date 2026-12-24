@@ -26,6 +26,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: the descriptions name the XSI
  * option; high and low level requirements of j0() and y0().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -84,7 +87,7 @@
  * - @hlrid{HLRQ_LIBM_J0_J0_02}: If @p x is finite and its magnitude is at least
  *   0.5, @p j0() shall return the Bessel function of the first kind of order 0
  *   of @p x with an error not greater than 5 ulp of the larger of the magnitude
- *   of the exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of its
+ *   of the exact value and @p{sqrt(2 / (pi * |x|))}, the amplitude of its
  *   oscillation, when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_J0_J0_01}
@@ -119,11 +122,14 @@ j0(double x)		/* wrapper j0 */
 	return __ieee754_j0(x);
 #else
 	double z = __ieee754_j0(x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x)) return z;
-	if(fabs(x)>X_TLOSS) {
+	if(_LIB_VERSION == _IEEE_ || isnan(x)) {
+		return z;
+	}
+	if(fabs(x) > X_TLOSS) {
 	        return __kernel_standard(x,x,34); /* j0(|x|>X_TLOSS) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }
 
@@ -156,8 +162,8 @@ j0(double x)		/* wrapper j0 */
  * - @hlrid{HLRQ_LIBM_J0_Y0_02}: If @p x is finite and at least 0.5, @p y0()
  *   shall return the Bessel function of the second kind of order 0 of @p x with
  *   an error not greater than 5 ulp of the larger of the magnitude of the exact
- *   value and @p{sqrt(2/(pi*|x|))}, the amplitude of its oscillation, when the
- *   rounding direction is to nearest.
+ *   value and @p{sqrt(2 / (pi * |x|))}, the amplitude of its oscillation, when
+ *   the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_J0_Y0_01}
  * - @hlrid{HLRQ_LIBM_J0_Y0_03}: If @p x is +0 or -0, @p y0() shall return
@@ -196,18 +202,22 @@ y0(double x)		/* wrapper y0 */
 #else
 	double z;
 	z = __ieee754_y0(x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x) ) return z;
+	if(_LIB_VERSION == _IEEE_ || isnan(x) ) {
+		return z;
+	}
         if(x <= 0.0){
-                if(x==0.0)
+                if(x == 0.0) {
                     /* d= -one/(x-x); */
                     return __kernel_standard(x,x,8);
-                else
+                } else {
                     /* d = zero/(x-x); */
                     return __kernel_standard(x,x,9);
+                }
         }
-	if(x>X_TLOSS) {
+	if(x > X_TLOSS) {
 	        return __kernel_standard(x,x,35); /* y0(x>X_TLOSS) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

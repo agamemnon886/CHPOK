@@ -25,6 +25,10 @@
  * (80 columns); the alias of the binary128 name (__weak_reference), which
  * libpok doesn't have, is left out; the file and the function have Doxygen
  * headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /*
@@ -48,12 +52,12 @@
 #include "math_private.h"
 
 static const double
-one =  1.00000000000000000000e+00, /* 0x3FF00000, 0x00000000 */
-huge=  1.00000000000000000000e+300;
+one = 1.00000000000000000000e+00, /* 0x3FF00000, 0x00000000 */
+huge = 1.00000000000000000000e+300;
 
 /* 0x162e42fefa39ef35793c7673007e6.0p-113 */
 static const long double
-ln2 =  6.93147180559945309417232121458176568e-1L;
+ln2 = 6.93147180559945309417232121458176568e-1L;
 
 /**
  * @funcname asinhl
@@ -118,7 +122,7 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  *   @traced_from{HLRQ_LIBM_ASINHL_ASINHL_01, HLRQ_LIBM_ASINHL_ASINHL_02,
  *     HLRQ_LIBM_ASINHL_ASINHL_03, HLRQ_LIBM_ASINHL_ASINHL_04}
  * - @llrid{LLRQ_LIBM_ASINHL_ASINHL_02}: If @p ix is at least @p{0x7fff} (@p x
- *   is an infinity or a NaN), @p asinhl() shall return @p{x+x}.
+ *   is an infinity or a NaN), @p asinhl() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_ASINHL_ASINHL_03, HLRQ_LIBM_ASINHL_ASINHL_04}
  * - @llrid{LLRQ_LIBM_ASINHL_ASINHL_03}: If @p ix is less than
  *   @p{LDBL_INVHYP_TINY} (@p{huge + x} is then greater than @p one),
@@ -131,14 +135,14 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  *   @traced_from{HLRQ_LIBM_ASINHL_ASINHL_01}
  * - @llrid{LLRQ_LIBM_ASINHL_ASINHL_05}: If @p ix is at least @p{0x4000} and
  *   less than @p{LDBL_INVHYP_LARGE}, @p asinhl() shall call @p fabsl() once
- *   with @p x, @p sqrtl() once with @p{x*x+one} and @p logl() once with
- *   @p{2.0*t+one/(s+t)}, and set @p w to the result of @p logl(), with @p t the
- *   result of @p fabsl() and @p s that of @p sqrtl().
+ *   with @p x, @p sqrtl() once with @p{x * x + one} and @p logl() once with
+ *   @p{2.0 * t + one / (s + t)}, and set @p w to the result of @p logl(), with
+ *   @p t the result of @p fabsl() and @p s that of @p sqrtl().
  *   @traced_from{HLRQ_LIBM_ASINHL_ASINHL_01}
  * - @llrid{LLRQ_LIBM_ASINHL_ASINHL_06}: If @p ix is at least
  *   @p{LDBL_INVHYP_TINY} and less than @p{0x4000}, @p asinhl() shall call
- *   @p sqrtl() once with @p{one+t}, @p fabsl() once with @p x and @p log1pl()
- *   once with @p{fabsl(x)+t/(one+s)}, and set @p w to the result of
+ *   @p sqrtl() once with @p{one + t}, @p fabsl() once with @p x and @p log1pl()
+ *   once with @p{fabsl(x) + t / (one + s)}, and set @p w to the result of
  *   @p log1pl(), with @p t the square of @p x and @p s the result of
  *   @p sqrtl().
  *   @traced_from{HLRQ_LIBM_ASINHL_ASINHL_01}
@@ -157,7 +161,7 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  * 2. Set @p ix to @p{hx & 0x7fff}. @llrref{LLRQ_LIBM_ASINHL_ASINHL_01}
  * 3. If @p ix is greater than or equal to @p{0x7fff}:
  *    @llrref{LLRQ_LIBM_ASINHL_ASINHL_02}
- *    1. Return @p{x+x}.
+ *    1. Return @p{x + x}.
  * 4. If @p ix is less than @p{LDBL_INVHYP_TINY}:
  *    @llrref{LLRQ_LIBM_ASINHL_ASINHL_03}
  *    1. If @p{huge + x} is greater than @p one:
@@ -169,12 +173,12 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  * 6. Otherwise, if @p ix is greater than or equal to @p{0x4000}:
  *    @llrref{LLRQ_LIBM_ASINHL_ASINHL_05}
  *    1. Call @p fabsl() with the argument @p x, and store the result in @p t.
- *    2. Call @p logl() with the argument @p{2.0*t+one/(sqrtl(x*x+one)+t)}, and
- *       store the result in @p w.
+ *    2. Call @p logl() with the argument @p{2.0 * t + one / (sqrtl(x * x +
+ *       one) + t)}, and store the result in @p w.
  * 7. Otherwise: @llrref{LLRQ_LIBM_ASINHL_ASINHL_06}
- *    1. Set @p t to @p{x*x}.
- *    2. Call @p log1pl() with the argument @p{fabsl(x)+t/(one+sqrtl(one+t))},
- *       and store the result in @p w.
+ *    1. Set @p t to @p{x * x}.
+ *    2. Call @p log1pl() with the argument @p{fabsl(x) + t / (one + sqrtl(one +
+ *       t))}, and store the result in @p w.
  * 8. If @p{(hx & 0x8000)} is equal to @p 0: @llrref{LLRQ_LIBM_ASINHL_ASINHL_07}
  *    1. Return @p w.
  * 9. Otherwise: @llrref{LLRQ_LIBM_ASINHL_ASINHL_08}
@@ -194,18 +198,22 @@ asinhl(long double x)
 
 	GET_LDBL_EXPSIGN(hx, x);
 	ix = hx & 0x7fff;
-	if (ix >= 0x7fff) return x+x;	/* x is inf, NaN or misnormal */
+	if (ix >= 0x7fff) {
+	    return x + x;	/* x is inf, NaN or misnormal */
+	}
 	if (ix < LDBL_INVHYP_TINY) {	/* |x| < TINY, or misnormal */
-	    if (huge + x > one) return x;	/* return x inexact except 0 */
+	    if (huge + x > one) {
+		return x;	/* return x inexact except 0 */
+	    }
 	}
 	if (ix >= LDBL_INVHYP_LARGE) {	/* |x| >= LARGE, or misnormal */
-	    w = logl(fabsl(x))+ln2;
+	    w = logl(fabsl(x)) + ln2;
 	} else if (ix >= 0x4000) {	/* LARGE > |x| >= 2.0, or misnormal */
 	    t = fabsl(x);
-	    w = logl(2.0*t+one/(sqrtl(x*x+one)+t));
+	    w = logl(2.0 * t + one / (sqrtl(x * x + one) + t));
 	} else {		/* 2.0 > |x| >= TINY, or misnormal */
-	    t = x*x;
-	    w =log1pl(fabsl(x)+t/(one+sqrtl(one+t)));
+	    t = x * x;
+	    w = log1pl(fabsl(x) + t / (one + sqrtl(one + t)));
 	}
 	return (hx & 0x8000) == 0 ? w : -w;
 }

@@ -38,6 +38,9 @@
  * as FreeBSD's difference of the magnitudes raises the invalid exception for
  * two infinities; its Doxygen header and its high and low level requirements
  * are written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -145,83 +148,83 @@
  *     LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_12}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01}: If @p{ha-hb}, with @p ha
+ * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01}: If @p{ha - hb}, with @p ha
  *   and @p hb, the bitss of @p x and @p y without their sign bits and swapped
  *   if @p hb is greater than @p ha, so that @p a and @p b are the magnitudes of
  *   the larger and the smaller argument, is greater than @p{0xf000000},
- *   @p{__ieee754_hypotf()} shall return @p{a+b}.
+ *   @p{__ieee754_hypotf()} shall return @p{a + b}.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_03,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_05}
- * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02}: If @p{ha-hb} is not greater
- *   than @p{0xf000000}, and @p ha is at least @p{0x7f800000} (@p a is an
- *   infinity or a NaN), @p{__ieee754_hypotf()} shall set @p w to @p{a+b} and
- *   return @p w.
+ * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02}: If @p{ha - hb} is not
+ *   greater than @p{0xf000000}, and @p ha is at least @p{0x7f800000} (@p a is
+ *   an infinity or a NaN), @p{__ieee754_hypotf()} shall set @p w to @p{a + b}
+ *   and return @p w.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_03}
- * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_03}: If @p{ha-hb} is not greater
- *   than @p{0xf000000}, @p ha is at least @p{0x7f800000} and @p ha is
+ * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_03}: If @p{ha - hb} is not
+ *   greater than @p{0xf000000}, @p ha is at least @p{0x7f800000} and @p ha is
  *   @p{0x7f800000} (@p a is an infinity), @p{__ieee754_hypotf()} shall set @p w
  *   to @p a before it returns @p w.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02}
- * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04}: If @p{ha-hb} is not greater
- *   than @p{0xf000000}, @p ha is at least @p{0x7f800000} and @p hb is
+ * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04}: If @p{ha - hb} is not
+ *   greater than @p{0xf000000}, @p ha is at least @p{0x7f800000} and @p hb is
  *   @p{0x7f800000} (@p b is an infinity), @p{__ieee754_hypotf()} shall set @p w
  *   to @p b before it returns @p w.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_05}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000} and @p ha is greater
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000} and @p ha is greater
  *   than @p{0x58800000} and less than @p{0x7f800000}, @p{__ieee754_hypotf()}
  *   shall subtract @p{0x22000000} from @p ha and @p hb, add 68 to @p k and set
  *   the bitss of @p a and @p b to @p ha and @p hb.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_06}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000} and @p hb is less than
- *   @p{0x26800000} and not greater than @p{0x007fffff} and @p hb is 0 (@p b is
- *   0), @p{__ieee754_hypotf()} shall return @p a.
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000} and @p hb is less
+ *   than @p{0x26800000} and not greater than @p{0x007fffff} and @p hb is 0 (@p
+ *   b is 0), @p{__ieee754_hypotf()} shall return @p a.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_05}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_07}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000} and @p hb is not
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000} and @p hb is not
  *   greater than @p{0x007fffff} and @p hb is not 0 (@p b is subnormal),
  *   @p{__ieee754_hypotf()} shall multiply @p a and @p b by 2 raised to the
  *   power 126 and subtract 126 from @p k.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_08}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000} and @p hb is greater
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000} and @p hb is greater
  *   than @p{0x007fffff} and less than @p{0x26800000}, @p{__ieee754_hypotf()}
  *   shall add @p{0x22000000} to @p ha and @p hb, subtract 68 from @p k and set
  *   the bitss of @p a and @p b to @p ha and @p hb.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_09}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000} and @p b is not 0, and
- *   @p{a-b} is greater than @p b, @p{__ieee754_hypotf()} shall set @p w to
- *   @p{a-b}, @p t1 to the float of bits @p{ha&0xfffff000} and @p t2 to
- *   @p{a-t1}, call @p{__ieee754_sqrtf()} once with @p{t1*t1-(b*(-b)-t2*(a+t1))}
- *   and set @p w to the result.
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000} and @p b is not 0,
+ *   and @p{a - b} is greater than @p b, @p{__ieee754_hypotf()} shall set @p w
+ *   to @p{a - b}, @p t1 to the float of bits @p{ha & 0xfffff000} and @p t2 to
+ *   @p{a - t1}, call @p{__ieee754_sqrtf()} once with @p{t1 * t1 - (b * (-b) -
+ *   t2 * (a + t1))} and set @p w to the result.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_10}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000} and @p b is not 0, and
- *   @p{a-b} is not greater than @p b, @p{__ieee754_hypotf()} shall set @p w to
- *   @p{a-b}, double @p a, set @p yy1 to the float of bits @p{hb&0xfffff000},
- *   @p y2 to @p{b - yy1}, @p t1 to the float of bits
- *   @p{(ha+0x00800000)&0xfffff000} and @p t2 to @p{a - t1}, call
- *   @p{__ieee754_sqrtf()} once with @p{t1*yy1-(w*(-w)-(t1*y2+t2*b))} and set
- *   @p w to the result.
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000} and @p b is not 0,
+ *   and @p{a - b} is not greater than @p b, @p{__ieee754_hypotf()} shall set
+ *   @p w to @p{a - b}, double @p a, set @p yy1 to the float of bits @p{hb &
+ *   0xfffff000}, @p y2 to @p{b - yy1}, @p t1 to the float of bits @p{(ha +
+ *   0x00800000) & 0xfffff000} and @p t2 to @p{a - t1}, call
+ *   @p{__ieee754_sqrtf()} once with @p{t1 * yy1 - (w * (-w) - (t1 * y2 + t2 *
+ *   b))} and set @p w to the result.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_11}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000}, @p b is not 0 and @p k
- *   is not 0, @p{__ieee754_hypotf()} shall return @p{t1*w}, with @p t1 the
- *   float of bits @p{(127+k)<<23}.
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000}, @p b is not 0 and
+ *   @p k is not 0, @p{__ieee754_hypotf()} shall return @p{t1 * w}, with @p t1
+ *   the float of bits @p{(127 + k) << 23}.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04}
  * - @llrid{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_12}: If @p x and @p y are
- *   finite, @p{ha-hb} is not greater than @p{0xf000000}, @p b is not 0 and @p k
- *   is 0, @p{__ieee754_hypotf()} shall return @p w.
+ *   finite, @p{ha - hb} is not greater than @p{0xf000000}, @p b is not 0 and
+ *   @p k is 0, @p{__ieee754_hypotf()} shall return @p w.
  *   @traced_from{HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01,
  *     HLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_05}
  *
@@ -336,9 +339,9 @@
  *    @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_10},
  *    @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_11},
  *    @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_12}
- * 9. If @p{(ha-hb)} is greater than @p{0xf000000}:
+ * 9. If @p{(ha - hb)} is greater than @p{0xf000000}:
  *    @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_01}
- *    1. Return @p{a+b}.
+ *    1. Return @p{a + b}.
  * 10. Set @p k to @p 0. @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02},
  *     @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_03},
  *     @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04},
@@ -359,7 +362,7 @@
  *        @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02},
  *        @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_03},
  *        @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_04}
- *        1. Set @p w to @p{a+b}.
+ *        1. Set @p w to @p{a + b}.
  *           @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_02}
  *        2. If @p ha is equal to @p{0x7f800000}:
  *           @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_03}
@@ -403,30 +406,32 @@
  *           @p ha.
  *        5. Use the macro @p SET_FLOAT_WORD() with the arguments @p b and
  *           @p hb.
- * 13. Set @p w to @p{a-b}. @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_09},
+ * 13. Set @p w to @p{a - b}. @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_09},
  *     @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_10}
  * 14. If @p w is greater than @p b:
  *     @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_09}
  *     1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t1 and
- *        @p{ha&0xfffff000}.
- *     2. Set @p t2 to @p{a-t1}.
+ *        @p{ha & 0xfffff000}.
+ *     2. Set @p t2 to @p{a - t1}.
  *     3. Call @p{__ieee754_sqrtf()} with the argument
- *        @p{t1*t1-(b*(-b)-t2*(a+t1))}, and store the result in @p w.
+ *        @p{t1 * t1 - (b * (-b) - t2 * (a + t1))}, and store the result in
+ *        @p w.
  * 15. Otherwise: @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_10}
- *     1. Set @p a to @p{a+a}.
+ *     1. Set @p a to @p{a + a}.
  *     2. Use the macro @p SET_FLOAT_WORD() with the arguments @p yy1 and
- *        @p{hb&0xfffff000}.
+ *        @p{hb & 0xfffff000}.
  *     3. Set @p y2 to @p{b - yy1}.
  *     4. Use the macro @p SET_FLOAT_WORD() with the arguments @p t1 and
- *        @p{(ha+0x00800000)&0xfffff000}.
+ *        @p{(ha + 0x00800000) & 0xfffff000}.
  *     5. Set @p t2 to @p{a - t1}.
  *     6. Call @p{__ieee754_sqrtf()} with the argument
- *        @p{t1*yy1-(w*(-w)-(t1*y2+t2*b))}, and store the result in @p w.
+ *        @p{t1 * yy1 - (w * (-w) - (t1 * y2 + t2 * b))}, and store the result
+ *        in @p w.
  * 16. If @p k is not equal to @p 0:
  *     @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_11}
  *     1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t1 and
- *        @p{(127+k)<<23}.
- *     2. Return @p{t1*w}.
+ *        @p{(127 + k) << 23}.
+ *     2. Return @p{t1 * w}.
  * 17. Otherwise: @llrref{LLRQ_LIBM_E_HYPOTF___IEEE754_HYPOTF_12}
  *     1. Return @p w.
  *
@@ -444,16 +449,20 @@ __ieee754_hypotf(float x, float y)
 	ha &= 0x7fffffff;
 	GET_FLOAT_WORD(hb,y);
 	hb &= 0x7fffffff;
-	if(hb > ha) {a=y;b=x;j=ha; ha=hb;hb=j;} else {a=x;b=y;}
+	if(hb > ha) {a = y;b = x;j = ha; ha = hb;hb = j;} else {a = x;b = y;}
 	a = fabsf(a);
 	b = fabsf(b);
-	if((ha-hb)>0xf000000) {return a+b;} /* x/y > 2**30 */
-	k=0;
+	if((ha - hb) > 0xf000000) {return a + b;} /* x/y > 2**30 */
+	k = 0;
 	if(ha > 0x58800000) {	/* a>2**50 */
 	   if(ha >= 0x7f800000) {	/* Inf or NaN */
-	       w = a+b;			/* for sNaN */
-	       if(ha == 0x7f800000) w = a;
-	       if(hb == 0x7f800000) w = b;
+	       w = a + b;			/* for sNaN */
+	       if(ha == 0x7f800000) {
+		   w = a;
+	       }
+	       if(hb == 0x7f800000) {
+		   w = b;
+	       }
 	       return w;
 	   }
 	   /* scale a and b by 2**-68 */
@@ -463,7 +472,9 @@ __ieee754_hypotf(float x, float y)
 	}
 	if(hb < 0x26800000) {	/* b < 2**-50 */
 	    if(hb <= 0x007fffff) {	/* subnormal b or 0 */
-	        if(hb==0) return a;
+	        if(hb == 0) {
+		    return a;
+		}
 		SET_FLOAT_WORD(t1,0x7e800000);	/* t1=2^126 */
 		b *= t1;
 		a *= t1;
@@ -477,21 +488,23 @@ __ieee754_hypotf(float x, float y)
 	    }
 	}
     /* medium size a and b */
-	w = a-b;
-	if (w>b) {
-	    SET_FLOAT_WORD(t1,ha&0xfffff000);
-	    t2 = a-t1;
-	    w  = __ieee754_sqrtf(t1*t1-(b*(-b)-t2*(a+t1)));
-	} else {
-	    a  = a+a;
-	    SET_FLOAT_WORD(yy1,hb&0xfffff000);
-	    y2 = b - yy1;
-	    SET_FLOAT_WORD(t1,(ha+0x00800000)&0xfffff000);
+	w = a - b;
+	if (w > b) {
+	    SET_FLOAT_WORD(t1,ha & 0xfffff000);
 	    t2 = a - t1;
-	    w  = __ieee754_sqrtf(t1*yy1-(w*(-w)-(t1*y2+t2*b)));
+	    w = __ieee754_sqrtf(t1 * t1 - (b * (-b) - t2 * (a + t1)));
+	} else {
+	    a = a + a;
+	    SET_FLOAT_WORD(yy1,hb & 0xfffff000);
+	    y2 = b - yy1;
+	    SET_FLOAT_WORD(t1,(ha + 0x00800000) & 0xfffff000);
+	    t2 = a - t1;
+	    w = __ieee754_sqrtf(t1 * yy1 - (w * (-w) - (t1 * y2 + t2 * b)));
 	}
-	if(k!=0) {
-	    SET_FLOAT_WORD(t1,(127+k)<<23);
-	    return t1*w;
-	} else return w;
+	if(k != 0) {
+	    SET_FLOAT_WORD(t1,(127 + k) << 23);
+	    return t1 * w;
+	} else {
+	    return w;
+	}
 }

@@ -48,6 +48,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-05: the comment doesn't say that
  * the GDB server is on x86_64 only.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 #include <stdio.h>
 #include <string.h>
@@ -94,8 +97,9 @@ static void error_handler(void)
 
     for (;;) {
         GET_ERROR_STATUS(&es, &ret);
-        if (ret != NO_ERROR)
+        if (ret != NO_ERROR) {
             break;
+        }
         printf("TEST P%d error %d of process %d: FAIL\n",
                (int) partition_id, (int) es.ERROR_CODE,
                (int) es.FAILED_PROCESS_ID);
@@ -123,8 +127,9 @@ static void worker(void)
             printf("P%d POKE %d\n", (int) partition_id, (int) poke);
         }
         TIMED_WAIT(WORKER_PERIOD, &ret);
-        if (ret != NO_ERROR)
+        if (ret != NO_ERROR) {
             check("TIMED_WAIT", ret, NO_ERROR);
+        }
     }
 
     check("periods done", gdb_counter, ITERATIONS);

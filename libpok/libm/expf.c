@@ -30,6 +30,8 @@
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * expf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -63,8 +65,8 @@
 
 #ifndef _IEEE_LIBM
 static const float
-o_threshold=  8.8721679688e+01,  /* 0x42b17180 */
-u_threshold= -1.0397208405e+02;  /* 0xc2cff1b5 */
+o_threshold = 8.8721679688e+01,  /* 0x42b17180 */
+u_threshold = -1.0397208405e+02;  /* 0xc2cff1b5 */
 #endif
 
 /**
@@ -139,14 +141,17 @@ expf(float x)		/* wrapper expf */
 #else
 	float z;
 	z = __ieee754_expf(x);
-	if(_LIB_VERSION == _IEEE_) return z;
+	if(_LIB_VERSION == _IEEE_) {
+	    return z;
+	}
 	if(finitef(x)) {
-	    if(x>o_threshold)
+	    if(x > o_threshold) {
 	        /* exp overflow */
 	        return (float)__kernel_standard((double)x,(double)x,106);
-	    else if(x<u_threshold)
+	    } else if(x < u_threshold) {
 	        /* exp underflow */
 	        return (float)__kernel_standard((double)x,(double)x,107);
+	    }
 	}
 	return z;
 #endif

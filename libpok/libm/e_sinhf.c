@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __ieee754_sinhf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -121,25 +124,25 @@ static const float one = 1.0, shuge = 1.0e37;
  * @llr
  * - @llrid{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_01}: If @p ix, the bits of @p x
  *   without its sign bit, is at least @p{0x7f800000} (@p x is an infinity or a
- *   NaN), @p{__ieee754_sinhf()} shall return @p{x+x}.
+ *   NaN), @p{__ieee754_sinhf()} shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_E_SINHF___IEEE754_SINHF_03,
  *     HLRQ_LIBM_E_SINHF___IEEE754_SINHF_04}
  * - @llrid{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_02}: If @p ix is less than
- *   @p{0x31800000} (@p{shuge+x} is then greater than @p one),
+ *   @p{0x31800000} (@p{shuge + x} is then greater than @p one),
  *   @p{__ieee754_sinhf()} shall return @p x.
  *   @traced_from{HLRQ_LIBM_E_SINHF___IEEE754_SINHF_01,
  *     HLRQ_LIBM_E_SINHF___IEEE754_SINHF_02}
  * - @llrid{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_03}: If @p ix is at least
  *   @p{0x31800000} and less than @p{0x3f800000}, @p{__ieee754_sinhf()} shall
  *   call @p fabsf() once with @p x and @p expm1f() once with the result, and
- *   return @p{h*(2.0*t-t*t/(t+one))}, with @p t the result of @p expm1f(), with
- *   @p h 0.5 if @p jx is not less than 0 and -0.5 if it is.
+ *   return @p{h * (2.0 * t - t * t / (t + one))}, with @p t the result of
+ *   @p expm1f(), with @p h 0.5 if @p jx is not less than 0 and -0.5 if it is.
  *   @traced_from{HLRQ_LIBM_E_SINHF___IEEE754_SINHF_01}
  * - @llrid{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_04}: If @p ix is at least
  *   @p{0x3f800000} and less than @p{0x41b00000}, @p{__ieee754_sinhf()} shall
  *   call @p fabsf() once with @p x and @p expm1f() once with the result, and
- *   return @p{h*(t+t/(t+one))}, with @p t the result of @p expm1f(), with @p h
- *   0.5 if @p jx is not less than 0 and -0.5 if it is.
+ *   return @p{h * (t + t / (t + one))}, with @p t the result of @p expm1f(),
+ *   with @p h 0.5 if @p jx is not less than 0 and -0.5 if it is.
  *   @traced_from{HLRQ_LIBM_E_SINHF___IEEE754_SINHF_01}
  * - @llrid{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_05}: If @p ix is at least
  *   @p{0x41b00000} and less than @p{0x42b17180}, @p{__ieee754_sinhf()} shall
@@ -150,13 +153,13 @@ static const float one = 1.0, shuge = 1.0e37;
  * - @llrid{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_06}: If @p ix is at least
  *   @p{0x42b17180} and @p ix is not greater than @p{0x42b2d4fc},
  *   @p{__ieee754_sinhf()} shall call @p fabsf() once with @p x and
- *   @p{__ieee754_expf()} once with half the result, and return @p{t*w}, with
- *   @p w the result of @p{__ieee754_expf()} and @p t @p{h*w}, with @p h 0.5 if
- *   @p jx is not less than 0 and -0.5 if it is.
+ *   @p{__ieee754_expf()} once with half the result, and return @p{t * w}, with
+ *   @p w the result of @p{__ieee754_expf()} and @p t @p{h * w}, with @p h 0.5
+ *   if @p jx is not less than 0 and -0.5 if it is.
  *   @traced_from{HLRQ_LIBM_E_SINHF___IEEE754_SINHF_01}
  * - @llrid{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_07}: If @p ix is less than
  *   @p{0x7f800000} and @p ix is greater than @p{0x42b2d4fc},
- *   @p{__ieee754_sinhf()} shall return @p{x*shuge}.
+ *   @p{__ieee754_sinhf()} shall return @p{x * shuge}.
  *   @traced_from{HLRQ_LIBM_E_SINHF___IEEE754_SINHF_05}
  *
  * @design
@@ -168,7 +171,7 @@ static const float one = 1.0, shuge = 1.0e37;
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_05},
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_06},
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_07}
- * 2. Set @p ix to @p{jx&0x7fffffff}.
+ * 2. Set @p ix to @p{jx & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_01},
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_02},
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_03},
@@ -178,7 +181,7 @@ static const float one = 1.0, shuge = 1.0e37;
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_07}
  * 3. If @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_01}
- *    1. Return @p{x+x}.
+ *    1. Return @p{x + x}.
  * 4. Set @p h to @p{0.5}. @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_03},
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_04},
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_05},
@@ -196,26 +199,26 @@ static const float one = 1.0, shuge = 1.0e37;
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_04}
  *    1. If @p ix is less than @p{0x31800000}:
  *       @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_02}
- *       1. If @p{shuge+x} is greater than @p{one}:
+ *       1. If @p{shuge + x} is greater than @p{one}:
  *          1. Return @p x.
  *    2. Call @p expm1f() with the argument @p{fabsf(x)}, and store the result
  *       in @p t. @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_03},
  *       @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_04}
  *    3. If @p ix is less than @p{0x3f800000}:
  *       @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_03}
- *       1. Return @p{h*((float)2.0*t-t*t/(t+one))}.
- *    4. Return @p{h*(t+t/(t+one))}.
+ *       1. Return @p{h * ((float)2.0 * t - t * t / (t + one))}.
+ *    4. Return @p{h * (t + t / (t + one))}.
  *       @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_04}
  * 7. If @p ix is less than @p{0x42b17180}:
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_05}
- *    1. Return @p{h*__ieee754_expf(fabsf(x))}.
+ *    1. Return @p{h * __ieee754_expf(fabsf(x))}.
  * 8. If @p ix is less than or equal to @p{0x42b2d4fc}:
  *    @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_06}
- *    1. Call @p{__ieee754_expf()} with the argument @p{(float)0.5*fabsf(x)},
+ *    1. Call @p{__ieee754_expf()} with the argument @p{(float)0.5 * fabsf(x)},
  *       and store the result in @p w.
- *    2. Set @p t to @p{h*w}.
- *    3. Return @p{t*w}.
- * 9. Return @p{x*shuge}. @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_07}
+ *    2. Set @p t to @p{h * w}.
+ *    3. Return @p{t * w}.
+ * 9. Return @p{x * shuge}. @llrref{LLRQ_LIBM_E_SINHF___IEEE754_SINHF_07}
  *
  * @calls
  * - expm1f()
@@ -229,32 +232,43 @@ __ieee754_sinhf(float x)
 	int32_t ix,jx;
 
 	GET_FLOAT_WORD(jx,x);
-	ix = jx&0x7fffffff;
+	ix = jx & 0x7fffffff;
 
     /* x is INF or NaN */
-	if(ix>=0x7f800000) return x+x;
+	if(ix >= 0x7f800000) {
+	    return x + x;
+	}
 
 	h = 0.5;
-	if (jx<0) h = -h;
+	if (jx < 0) {
+	    h = -h;
+	}
     /* |x| in [0,22], return sign(x)*0.5*(E+E/(E+1))) */
 	if (ix < 0x41b00000) {		/* |x|<22 */
-	    if (ix<0x31800000) 		/* |x|<2**-28 */
-		if(shuge+x>one) return x;/* sinh(tiny) = tiny with inexact */
+	    if (ix < 0x31800000) { 		/* |x|<2**-28 */
+		if(shuge + x > one) {
+		    return x;/* sinh(tiny) = tiny with inexact */
+		}
+	    }
 	    t = expm1f(fabsf(x));
-	    if(ix<0x3f800000) return h*((float)2.0*t-t*t/(t+one));
-	    return h*(t+t/(t+one));
+	    if(ix < 0x3f800000) {
+		return h * ((float)2.0 * t - t * t / (t + one));
+	    }
+	    return h * (t + t / (t + one));
 	}
 
     /* |x| in [22, log(maxdouble)] return 0.5*exp(|x|) */
-	if (ix < 0x42b17180)  return h*__ieee754_expf(fabsf(x));
+	if (ix < 0x42b17180) {
+	    return h * __ieee754_expf(fabsf(x));
+	}
 
     /* |x| in [log(maxdouble), overflowthresold] */
-	if (ix<=0x42b2d4fc) {
-	    w = __ieee754_expf((float)0.5*fabsf(x));
-	    t = h*w;
-	    return t*w;
+	if (ix <= 0x42b2d4fc) {
+	    w = __ieee754_expf((float)0.5 * fabsf(x));
+	    t = h * w;
+	    return t * w;
 	}
 
     /* |x| > overflowthresold, sinh(x) overflow */
-	return x*shuge;
+	return x * shuge;
 }

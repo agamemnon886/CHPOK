@@ -75,6 +75,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -346,7 +348,7 @@ static int32_t read_serial(int32_t port)
 	}
 
    int32_t data;
-	data=inb((uint16_t)port); /* COM_RX: register 0 */
+	data = inb((uint16_t)port); /* COM_RX: register 0 */
 	if ( (inb((uint16_t)port + COM_LSR) & (uint8_t)COM_LSR_RFE) == 0U ) {
 		return data;
 	}
@@ -984,7 +986,7 @@ static void iostream_init_main(void)
 static jet_iostream_t x86_stream_main =
 {
     .write = &iostream_write_main,
-    .read  = &iostream_read_main,
+    .read = &iostream_read_main,
     .init = &iostream_init_main
 };
 
@@ -1127,7 +1129,7 @@ static void iostream_init_debug(void)
 static jet_iostream_t x86_stream_debug =
 {
     .write = &iostream_write_debug,
-    .read  = &iostream_read_debug,
+    .read = &iostream_read_debug,
     .init = &iostream_init_debug
 };
 

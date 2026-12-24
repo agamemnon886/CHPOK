@@ -34,6 +34,9 @@
  * double after subtracting a multiple of pi/2 up to 9*pi/4 (the old code was up
  * to 400 ulp wrong above 1e4); its Doxygen header and its high and low level
  * requirements are written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -65,10 +68,10 @@
 
 /* Small multiples of pi/2 rounded to double precision. */
 static const double
-s1pio2 = 1*M_PI_2,			/* 0x3FF921FB, 0x54442D18 */
-s2pio2 = 2*M_PI_2,			/* 0x400921FB, 0x54442D18 */
-s3pio2 = 3*M_PI_2,			/* 0x4012D97C, 0x7F3321D2 */
-s4pio2 = 4*M_PI_2;			/* 0x401921FB, 0x54442D18 */
+s1pio2 = 1 * M_PI_2,			/* 0x3FF921FB, 0x54442D18 */
+s2pio2 = 2 * M_PI_2,			/* 0x400921FB, 0x54442D18 */
+s3pio2 = 3 * M_PI_2,			/* 0x4012D97C, 0x7F3321D2 */
+s4pio2 = 4 * M_PI_2;			/* 0x401921FB, 0x54442D18 */
 
 /**
  * @funcname sinf
@@ -152,12 +155,12 @@ s4pio2 = 4*M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *   s4pio2} if it is not, and return its result.
  *   @traced_from{HLRQ_LIBM_SINF_SINF_01}
  * - @llrid{LLRQ_LIBM_SINF_SINF_07}: If @p ix is at least @p{0x7f800000} (@p x
- *   is an infinity or a NaN), @p sinf() shall return @p{x-x}.
+ *   is an infinity or a NaN), @p sinf() shall return @p{x - x}.
  *   @traced_from{HLRQ_LIBM_SINF_SINF_03, HLRQ_LIBM_SINF_SINF_04}
  * - @llrid{LLRQ_LIBM_SINF_SINF_08}: If @p ix is greater than @p{0x40e231d5} and
  *   less than @p{0x7f800000}, @p sinf() shall call @p{__ieee754_rem_pio2f()}
  *   once with @p x and the address of @p y, and, with @p n the result, return
- *   the result of @p{__kernel_sindf()} called once with @p y if @p{n&3} is 0,
+ *   the result of @p{__kernel_sindf()} called once with @p y if @p{n & 3} is 0,
  *   of @p{__kernel_cosdf()} called once with @p y if it is 1, of
  *   @p{__kernel_sindf()} called once with @p{-y} if it is 2, and the negated
  *   result of @p{__kernel_cosdf()} called once with @p y if it is 3.
@@ -207,11 +210,11 @@ s4pio2 = 4*M_PI_2;			/* 0x401921FB, 0x54442D18 */
  *          : s4pio2)}, and return its result.
  * 6. Otherwise, if @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_SINF_SINF_07}
- *    1. Return @p{x-x}.
+ *    1. Return @p{x - x}.
  * 7. Otherwise: @llrref{LLRQ_LIBM_SINF_SINF_08}
  *    1. Call @p{__ieee754_rem_pio2f()} with the arguments @p x and @p{&y}, and
  *       store the result in @p n.
- *    2. Depending on @p{n&3}:
+ *    2. Depending on @p{n & 3}:
  *       1. Case @p 0:
  *          1. Call @p{__kernel_sindf()} with the argument @p y, and return its
  *             result.
@@ -239,36 +242,45 @@ sinf(float x)
 	ix = hx & 0x7fffffff;
 
 	if(ix <= 0x3f490fda) {		/* |x| ~<= pi/4 */
-	    if(ix<0x39800000)		/* |x| < 2**-12 */
-		if(((int)x)==0) return x;	/* x with inexact if x != 0 */
+	    if(ix < 0x39800000) {		/* |x| < 2**-12 */
+		if(((int)x) == 0) {
+		    return x;	/* x with inexact if x != 0 */
+		}
+	    }
 	    return __kernel_sindf(x);
 	}
-	if(ix<=0x407b53d1) {		/* |x| ~<= 5*pi/4 */
-	    if(ix<=0x4016cbe3) {	/* |x| ~<= 3pi/4 */
-		if(hx>0)
+	if(ix <= 0x407b53d1) {		/* |x| ~<= 5*pi/4 */
+	    if(ix <= 0x4016cbe3) {	/* |x| ~<= 3pi/4 */
+		if(hx > 0) {
 		    return __kernel_cosdf(x - s1pio2);
-		else
+		} else {
 		    return -__kernel_cosdf(x + s1pio2);
-	    } else
+		}
+	    } else {
 		return __kernel_sindf((hx > 0 ? s2pio2 : -s2pio2) - x);
+	    }
 	}
-	if(ix<=0x40e231d5) {		/* |x| ~<= 9*pi/4 */
-	    if(ix<=0x40afeddf) {	/* |x| ~<= 7*pi/4 */
-		if(hx>0)
+	if(ix <= 0x40e231d5) {		/* |x| ~<= 9*pi/4 */
+	    if(ix <= 0x40afeddf) {	/* |x| ~<= 7*pi/4 */
+		if(hx > 0) {
 		    return -__kernel_cosdf(x - s3pio2);
-		else
+		} else {
 		    return __kernel_cosdf(x + s3pio2);
-	    } else
+		}
+	    } else {
 		return __kernel_sindf(x + (hx > 0 ? -s4pio2 : s4pio2));
+	    }
 	}
 
     /* sin(Inf or NaN) is NaN */
-	else if (ix>=0x7f800000) return x-x;
+	else if (ix >= 0x7f800000) {
+	    return x - x;
+	}
 
     /* general argument reduction needed */
 	else {
 	    n = __ieee754_rem_pio2f(x,&y);
-	    switch(n&3) {
+	    switch(n & 3) {
 		case 0: return  __kernel_sindf(y);
 		case 1: return  __kernel_cosdf(y);
 		case 2: return  __kernel_sindf(-y);

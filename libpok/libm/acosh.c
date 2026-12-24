@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * acosh().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -117,10 +119,13 @@ acosh(double x)		/* wrapper acosh */
 #else
 	double z;
 	z = __ieee754_acosh(x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x)) return z;
-	if(x<1.0) {
+	if(_LIB_VERSION == _IEEE_ || isnan(x)) {
+		return z;
+	}
+	if(x < 1.0) {
 	        return __kernel_standard(x,x,29); /* acosh(x<1) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

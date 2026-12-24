@@ -28,6 +28,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -79,17 +81,17 @@ typedef  APEX_BYTE      ERROR_MESSAGE_TYPE[MAX_ERROR_MESSAGE_SIZE];
  * The kind of a process level error.
  */
 typedef enum {
-   DEADLINE_MISSED      = 0, /**< A process missed its deadline. */
+   DEADLINE_MISSED = 0, /**< A process missed its deadline. */
    /**
     * The application reported an error (RAISE_APPLICATION_ERROR()).
     */
-   APPLICATION_ERROR    = 1,
-   NUMERIC_ERROR        = 2, /**< A numeric error (e.g. a division by zero). */
-   ILLEGAL_REQUEST      = 3, /**< An illegal request to the operating system. */
-   STACK_OVERFLOW       = 4, /**< A stack overflow. */
-   MEMORY_VIOLATION     = 5, /**< A memory access violation. */
-   HARDWARE_FAULT       = 6, /**< A hardware fault. */
-   POWER_FAIL           = 7 /**< A power failure. */
+   APPLICATION_ERROR = 1,
+   NUMERIC_ERROR = 2, /**< A numeric error (e.g. a division by zero). */
+   ILLEGAL_REQUEST = 3, /**< An illegal request to the operating system. */
+   STACK_OVERFLOW = 4, /**< A stack overflow. */
+   MEMORY_VIOLATION = 5, /**< A memory access violation. */
+   HARDWARE_FAULT = 6, /**< A hardware fault. */
+   POWER_FAIL = 7 /**< A power failure. */
 } ERROR_CODE_TYPE;
 
 /**
@@ -123,11 +125,11 @@ typedef enum {
    /**
     * The other processes are paused while the handler runs.
     */
-   PROCESSES_PAUSE      = 0,
+   PROCESSES_PAUSE = 0,
    /**
     * The other processes are scheduled while the handler runs.
     */
-   PROCESSES_SCHEDULED  = 1
+   PROCESSES_SCHEDULED = 1
 } ERROR_HANDLER_CONCURRENCY_CONTROL_TYPE;
 
 /** @prototypes */

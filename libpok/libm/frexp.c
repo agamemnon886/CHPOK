@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * frexp().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -63,7 +66,7 @@
 #include "math_private.h"
 
 static const double
-two54 =  1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
+two54 = 1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
 
 /**
  * @funcname frexp
@@ -113,42 +116,42 @@ two54 =  1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_FREXP_FREXP_01}: If @p ix, the high word of @p x without
- *   its sign bit, is at least @p{0x7ff00000} or @p{(ix|lx)}, with @p lx the low
- *   word of @p x, is 0 (@p x is +0, -0, an infinity or a NaN), @p frexp() shall
- *   store 0 at @p eptr and return @p x.
+ *   its sign bit, is at least @p{0x7ff00000} or @p{(ix | lx)}, with @p lx the
+ *   low word of @p x, is 0 (@p x is +0, -0, an infinity or a NaN), @p frexp()
+ *   shall store 0 at @p eptr and return @p x.
  *   @traced_from{HLRQ_LIBM_FREXP_FREXP_02, HLRQ_LIBM_FREXP_FREXP_03,
  *     HLRQ_LIBM_FREXP_FREXP_04}
  * - @llrid{LLRQ_LIBM_FREXP_FREXP_02}: If @p ix, the high word of @p x without
- *   its sign bit, is less than @p{0x00100000} and @p{(ix|lx)} is not 0 (@p x is
- *   subnormal), @p frexp() shall multiply @p x by @p{two54}, set @p hx to the
- *   high word of the product and @p ix to @p{hx&0x7fffffff}, and store -54 at
- *   @p eptr.
+ *   its sign bit, is less than @p{0x00100000} and @p{(ix | lx)} is not 0 (@p x
+ *   is subnormal), @p frexp() shall multiply @p x by @p{two54}, set @p hx to
+ *   the high word of the product and @p ix to @p{hx & 0x7fffffff}, and store
+ *   -54 at @p eptr.
  *   @traced_from{HLRQ_LIBM_FREXP_FREXP_01}
  * - @llrid{LLRQ_LIBM_FREXP_FREXP_03}: If @p x is finite and not zero,
- *   @p frexp() shall add @p{((uint32_t)ix>>20)-1022} to the value at @p eptr, 0
- *   before for a normal @p x, set the high word of @p x to
- *   @p{(hx&0x800fffff)|0x3fe00000} and return @p x.
+ *   @p frexp() shall add @p{((uint32_t)ix >> 20) - 1022} to the value at
+ *   @p eptr, 0 before for a normal @p x, set the high word of @p x to @p{(hx &
+ *   0x800fffff) | 0x3fe00000} and return @p x.
  *   @traced_from{HLRQ_LIBM_FREXP_FREXP_01}
  *
  * @design
  * 1. Use the macro @p EXTRACT_WORDS() with the arguments @p hx, @p lx and @p x.
  *    @llrref{LLRQ_LIBM_FREXP_FREXP_01}, @llrref{LLRQ_LIBM_FREXP_FREXP_02},
  *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
- * 2. Set @p ix to @p{0x7fffffff&hx}. @llrref{LLRQ_LIBM_FREXP_FREXP_01},
+ * 2. Set @p ix to @p{0x7fffffff & hx}. @llrref{LLRQ_LIBM_FREXP_FREXP_01},
  *    @llrref{LLRQ_LIBM_FREXP_FREXP_02}, @llrref{LLRQ_LIBM_FREXP_FREXP_03}
  * 3. Set @p{*eptr} to @p 0. @llrref{LLRQ_LIBM_FREXP_FREXP_01},
  *    @llrref{LLRQ_LIBM_FREXP_FREXP_02}, @llrref{LLRQ_LIBM_FREXP_FREXP_03}
- * 4. If @p ix is greater than or equal to @p{0x7ff00000} or @p{(ix|lx)} is
+ * 4. If @p ix is greater than or equal to @p{0x7ff00000} or @p{(ix | lx)} is
  *    equal to @p 0: @llrref{LLRQ_LIBM_FREXP_FREXP_01}
  *    1. Return @p x.
  * 5. If @p ix is less than @p{0x00100000}: @llrref{LLRQ_LIBM_FREXP_FREXP_02}
  *    1. Multiply @p x by @p two54.
  *    2. Use the macro @p GET_HIGH_WORD() with the arguments @p hx and @p x.
- *    3. Set @p ix to @p{hx&0x7fffffff}.
+ *    3. Set @p ix to @p{hx & 0x7fffffff}.
  *    4. Set @p{*eptr} to @p -54.
- * 6. Add @p{((uint32_t)ix>>20)-1022} to @p{*eptr}.
+ * 6. Add @p{((uint32_t)ix >> 20) - 1022} to @p{*eptr}.
  *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
- * 7. Set @p hx to @p{(hx&0x800fffff)|0x3fe00000}.
+ * 7. Set @p hx to @p{(hx & 0x800fffff) | 0x3fe00000}.
  *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
  * 8. Use the macro @p SET_HIGH_WORD() with the arguments @p x and @p hx.
  *    @llrref{LLRQ_LIBM_FREXP_FREXP_03}
@@ -162,17 +165,19 @@ frexp(double x, int *eptr)
 {
 	int32_t hx, ix, lx;
 	EXTRACT_WORDS(hx,lx,x);
-	ix = 0x7fffffff&hx;
+	ix = 0x7fffffff & hx;
 	*eptr = 0;
-	if(ix>=0x7ff00000||((ix|lx)==0)) return x;	/* 0,inf,nan */
-	if (ix<0x00100000) {		/* subnormal */
+	if(ix >= 0x7ff00000 || ((ix | lx) == 0)) {
+	    return x;	/* 0,inf,nan */
+	}
+	if (ix < 0x00100000) {		/* subnormal */
 	    x *= two54;
 	    GET_HIGH_WORD(hx,x);
-	    ix = hx&0x7fffffff;
+	    ix = hx & 0x7fffffff;
 	    *eptr = -54;
 	}
-	*eptr += ((uint32_t)ix>>20)-1022;
-	hx = (hx&0x800fffff)|0x3fe00000;
+	*eptr += ((uint32_t)ix >> 20) - 1022;
+	hx = (hx & 0x800fffff) | 0x3fe00000;
 	SET_HIGH_WORD(x,hx);
 	return x;
 }

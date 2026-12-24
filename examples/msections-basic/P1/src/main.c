@@ -19,6 +19,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-13: struct msection is used by its
  * typedef name, msection_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 #include <stdio.h>
@@ -39,8 +42,9 @@ static void first_process(void)
     msection_enter(&s);
     printf("First process has been entered mutual section.\n");
 
-    for(int32_t i = 0; i < 5000000; i++)
+    for(int32_t i = 0; i < 5000000; i++) {
         global_val ++;
+    }
 
     printf("First process is leaving the section.\n");
     msection_leave(&s);

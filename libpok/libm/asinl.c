@@ -25,6 +25,10 @@
  * alias of the binary128 name (__weak_reference), which libpok doesn't have, is
  * left out; the file and the function have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -41,7 +45,7 @@
 #include "math_private.h"
 
 static const long double
-one =  1.00000000000000000000e+00,
+one = 1.00000000000000000000e+00,
 huge = 1.000e+300;
 
 /**
@@ -124,56 +128,56 @@ huge = 1.000e+300;
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01, HLRQ_LIBM_ASINL_ASINL_02,
  *     HLRQ_LIBM_ASINL_ASINL_03, HLRQ_LIBM_ASINL_ASINL_04}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_02}: If @p expt is at least @p{LDBL_EXP_BIAS},
- *   @p expt is @p{LDBL_EXP_BIAS} and @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)}
- *   is 0 (@p x is 1 or -1), @p asinl() shall return
- *   @p{x*INVTRIGL_PIO2_HI+x*INVTRIGL_PIO2_LO}.
+ *   @p expt is @p{LDBL_EXP_BIAS} and @p{((u.bits.manh & ~LDBL_NBIT) |
+ *   u.bits.manl)} is 0 (@p x is 1 or -1), @p asinl() shall return @p{x *
+ *   INVTRIGL_PIO2_HI + x * INVTRIGL_PIO2_LO}.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_03}: If @p expt is at least @p{LDBL_EXP_BIAS}
  *   and either @p expt is not @p{LDBL_EXP_BIAS} or
- *   @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is not 0 (@p x is greater than 1
- *   in magnitude, an infinity or a NaN), @p asinl() shall return
- *   @p{(x-x)/(x-x)}.
+ *   @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is not 0 (@p x is greater
+ *   than 1 in magnitude, an infinity or a NaN), @p asinl() shall return @p{(x -
+ *   x) / (x - x)}.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_03, HLRQ_LIBM_ASINL_ASINL_04}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_04}: If @p expt is less than
- *   @p{LDBL_EXP_BIAS-1}, @p expt is less than @p{LDBL_ASIN_LINEAR} and
- *   @p{huge+x} is greater than @p one, @p asinl() shall return @p x.
+ *   @p{LDBL_EXP_BIAS - 1}, @p expt is less than @p{LDBL_ASIN_LINEAR} and
+ *   @p{huge + x} is greater than @p one, @p asinl() shall return @p x.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01, HLRQ_LIBM_ASINL_ASINL_02}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_05}: If @p expt is less than
- *   @p{LDBL_EXP_BIAS-1} and either @p expt is not less than
- *   @p{LDBL_ASIN_LINEAR} or @p{huge+x} is not greater than @p one, @p asinl()
- *   shall set @p t to @p{x*x}, @p p to the result of @p{_ItL_P()} called once
+ *   @p{LDBL_EXP_BIAS - 1} and either @p expt is not less than
+ *   @p{LDBL_ASIN_LINEAR} or @p{huge + x} is not greater than @p one, @p asinl()
+ *   shall set @p t to @p{x * x}, @p p to the result of @p{_ItL_P()} called once
  *   with @p t, @p q to that of @p{_ItL_Q()} called once with @p t and @p w to
- *   @p{p/q}, and return @p{x+x*w}.
+ *   @p{p / q}, and return @p{x + x * w}.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_06}: If @p expt is at least
- *   @p{LDBL_EXP_BIAS-1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1) in
- *   magnitude), @p asinl() shall set @p w to @p one minus the result of
- *   @p fabsl() called once with @p x, @p t to @p{w*0.5}, @p p to the result of
- *   @p{_ItL_P()} called once with @p t, @p q to that of @p{_ItL_Q()} called
+ *   @p{LDBL_EXP_BIAS - 1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1)
+ *   in magnitude), @p asinl() shall set @p w to @p one minus the result of
+ *   @p fabsl() called once with @p x, @p t to @p{w * 0.5}, @p p to the result
+ *   of @p{_ItL_P()} called once with @p t, @p q to that of @p{_ItL_Q()} called
  *   once with @p t and @p s to that of @p sqrtl() called once with @p t.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_07}: If @p expt is at least
- *   @p{LDBL_EXP_BIAS-1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1) in
- *   magnitude) and @p{u.bits.manh} is at least @p{INVTRIGL_THRESH} (@p x is
- *   close to 1 in magnitude), @p asinl() shall then set @p w to @p{p/q} and
- *   @p t to @p{INVTRIGL_PIO2_HI-(2.0*(s+s*w)-INVTRIGL_PIO2_LO)}.
+ *   @p{LDBL_EXP_BIAS - 1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1)
+ *   in magnitude) and @p{u.bits.manh} is at least @p{INVTRIGL_THRESH} (@p x is
+ *   close to 1 in magnitude), @p asinl() shall then set @p w to @p{p / q} and
+ *   @p t to @p{INVTRIGL_PIO2_HI - (2.0 * (s + s * w) - INVTRIGL_PIO2_LO)}.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_08}: If @p expt is at least
- *   @p{LDBL_EXP_BIAS-1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1) in
- *   magnitude) and @p{u.bits.manh} is less than @p{INVTRIGL_THRESH}, @p asinl()
- *   shall then set @p{u.e} to @p s, @p{u.bits.manl} to 0, @p w to @p{u.e}, @p c
- *   to @p{(t-w*w)/(s+w)}, @p r to @p{p/q}, @p p to
- *   @p{2.0*s*r-(INVTRIGL_PIO2_LO-2.0*c)}, @p q to @p{INVTRIGL_PIO4_HI-2.0*w}
- *   and @p t to @p{INVTRIGL_PIO4_HI-(p-q)}.
+ *   @p{LDBL_EXP_BIAS - 1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1)
+ *   in magnitude) and @p{u.bits.manh} is less than @p{INVTRIGL_THRESH},
+ *   @p asinl() shall then set @p{u.e} to @p s, @p{u.bits.manl} to 0, @p w to
+ *   @p{u.e}, @p c to @p{(t - w * w) / (s + w)}, @p r to @p{p / q}, @p p to
+ *   @p{2.0 * s * r - (INVTRIGL_PIO2_LO - 2.0 * c)}, @p q to
+ *   @p{INVTRIGL_PIO4_HI - 2.0 * w} and @p t to @p{INVTRIGL_PIO4_HI - (p - q)}.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_09}: If @p expt is at least
- *   @p{LDBL_EXP_BIAS-1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1) in
- *   magnitude) and @p expsign is greater than 0, @p asinl() shall then return
- *   @p t.
+ *   @p{LDBL_EXP_BIAS - 1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1)
+ *   in magnitude) and @p expsign is greater than 0, @p asinl() shall then
+ *   return @p t.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01}
  * - @llrid{LLRQ_LIBM_ASINL_ASINL_10}: If @p expt is at least
- *   @p{LDBL_EXP_BIAS-1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1) in
- *   magnitude) and @p expsign is not greater than 0, @p asinl() shall then
+ *   @p{LDBL_EXP_BIAS - 1} and less than @p{LDBL_EXP_BIAS} (@p x is in [0.5, 1)
+ *   in magnitude) and @p expsign is not greater than 0, @p asinl() shall then
  *   return @p{-t}.
  *   @traced_from{HLRQ_LIBM_ASINL_ASINL_01}
  *
@@ -185,27 +189,27 @@ huge = 1.000e+300;
  * 5. If @p expt is greater than or equal to @p{LDBL_EXP_BIAS}:
  *    @llrref{LLRQ_LIBM_ASINL_ASINL_02}, @llrref{LLRQ_LIBM_ASINL_ASINL_03}
  *    1. If @p expt is equal to @p{LDBL_EXP_BIAS} and
- *       @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is equal to @p 0:
+ *       @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is equal to @p 0:
  *       @llrref{LLRQ_LIBM_ASINL_ASINL_02}
- *       1. Return @p{x*INVTRIGL_PIO2_HI+x*INVTRIGL_PIO2_LO}.
- *    2. Return @p{(x-x)/(x-x)}. @llrref{LLRQ_LIBM_ASINL_ASINL_03}
- * 6. Otherwise, if @p expt is less than @p{LDBL_EXP_BIAS-1}:
+ *       1. Return @p{x * INVTRIGL_PIO2_HI + x * INVTRIGL_PIO2_LO}.
+ *    2. Return @p{(x - x) / (x - x)}. @llrref{LLRQ_LIBM_ASINL_ASINL_03}
+ * 6. Otherwise, if @p expt is less than @p{LDBL_EXP_BIAS - 1}:
  *    @llrref{LLRQ_LIBM_ASINL_ASINL_04}, @llrref{LLRQ_LIBM_ASINL_ASINL_05}
  *    1. If @p expt is less than @p{LDBL_ASIN_LINEAR}:
  *       @llrref{LLRQ_LIBM_ASINL_ASINL_04}, @llrref{LLRQ_LIBM_ASINL_ASINL_05}
- *       1. If @p{huge+x} is greater than @p one:
+ *       1. If @p{huge + x} is greater than @p one:
  *          @llrref{LLRQ_LIBM_ASINL_ASINL_04}
  *          1. Return @p x.
- *    2. Set @p t to @p{x*x}. @llrref{LLRQ_LIBM_ASINL_ASINL_05}
+ *    2. Set @p t to @p{x * x}. @llrref{LLRQ_LIBM_ASINL_ASINL_05}
  *    3. Call @p{_ItL_P()} with the argument @p t, and store the result in @p p.
  *       @llrref{LLRQ_LIBM_ASINL_ASINL_05}
  *    4. Call @p{_ItL_Q()} with the argument @p t, and store the result in @p q.
  *       @llrref{LLRQ_LIBM_ASINL_ASINL_05}
- *    5. Set @p w to @p{p/q}. @llrref{LLRQ_LIBM_ASINL_ASINL_05}
- *    6. Return @p{x+x*w}. @llrref{LLRQ_LIBM_ASINL_ASINL_05}
+ *    5. Set @p w to @p{p / q}. @llrref{LLRQ_LIBM_ASINL_ASINL_05}
+ *    6. Return @p{x + x * w}. @llrref{LLRQ_LIBM_ASINL_ASINL_05}
  * 7. Call @p fabsl() with the argument @p x, and set @p w to @p one minus the
  *    result. @llrref{LLRQ_LIBM_ASINL_ASINL_06}
- * 8. Set @p t to @p{w*0.5}. @llrref{LLRQ_LIBM_ASINL_ASINL_06}
+ * 8. Set @p t to @p{w * 0.5}. @llrref{LLRQ_LIBM_ASINL_ASINL_06}
  * 9. Call @p{_ItL_P()} with the argument @p t, and store the result in @p p.
  *    @llrref{LLRQ_LIBM_ASINL_ASINL_06}
  * 10. Call @p{_ItL_Q()} with the argument @p t, and store the result in @p q.
@@ -214,17 +218,18 @@ huge = 1.000e+300;
  *     @llrref{LLRQ_LIBM_ASINL_ASINL_06}
  * 12. If @p{u.bits.manh} is greater than or equal to @p{INVTRIGL_THRESH}:
  *     @llrref{LLRQ_LIBM_ASINL_ASINL_07}
- *     1. Set @p w to @p{p/q}.
- *     2. Set @p t to @p{INVTRIGL_PIO2_HI-(2.0*(s+s*w)-INVTRIGL_PIO2_LO)}.
+ *     1. Set @p w to @p{p / q}.
+ *     2. Set @p t to @p{INVTRIGL_PIO2_HI - (2.0 * (s + s * w) -
+ *        INVTRIGL_PIO2_LO)}.
  * 13. Otherwise: @llrref{LLRQ_LIBM_ASINL_ASINL_08}
  *     1. Set @p{u.e} to @p s.
  *     2. Set @p{u.bits.manl} to @p 0.
  *     3. Set @p w to @p{u.e}.
- *     4. Set @p c to @p{(t-w*w)/(s+w)}.
- *     5. Set @p r to @p{p/q}.
- *     6. Set @p p to @p{2.0*s*r-(INVTRIGL_PIO2_LO-2.0*c)}.
- *     7. Set @p q to @p{INVTRIGL_PIO4_HI-2.0*w}.
- *     8. Set @p t to @p{INVTRIGL_PIO4_HI-(p-q)}.
+ *     4. Set @p c to @p{(t - w * w) / (s + w)}.
+ *     5. Set @p r to @p{p / q}.
+ *     6. Set @p p to @p{2.0 * s * r - (INVTRIGL_PIO2_LO - 2.0 * c)}.
+ *     7. Set @p q to @p{INVTRIGL_PIO4_HI - 2.0 * w}.
+ *     8. Set @p t to @p{INVTRIGL_PIO4_HI - (p - q)}.
  * 14. If @p expsign is greater than @p 0: @llrref{LLRQ_LIBM_ASINL_ASINL_09}
  *     1. Return @p t.
  * 15. Otherwise: @llrref{LLRQ_LIBM_ASINL_ASINL_10}
@@ -240,45 +245,52 @@ long double
 asinl(long double x)
 {
 	ieee_l2bits_t u;
-	long double t=0.0,w,p,q,c,r,s;
+	long double t = 0.0,w,p,q,c,r,s;
 	int16_t expsign, expt;
 	u.e = x;
 	expsign = u.xbits.expsign;
 	expt = expsign & 0x7fff;
 	if(expt >= LDBL_EXP_BIAS) {		/* |x|>= 1 */
-		if(expt==LDBL_EXP_BIAS &&
-		   ((u.bits.manh&~LDBL_NBIT)|u.bits.manl)==0)
+		if(expt == LDBL_EXP_BIAS &&
+		   ((u.bits.manh & ~LDBL_NBIT) | u.bits.manl) == 0) {
 		    /* asin(1)=+-pi/2 with inexact */
-		    return x*INVTRIGL_PIO2_HI+x*INVTRIGL_PIO2_LO;
-	    return (x-x)/(x-x);		/* asin(|x|>1) is NaN */
-	} else if (expt<LDBL_EXP_BIAS-1) {	/* |x|<0.5 */
-	    if(expt<LDBL_ASIN_LINEAR) {	/* if |x| is small, asinl(x)=x */
-		if(huge+x>one) return x;/* return x with inexact if x!=0*/
+		    return x * INVTRIGL_PIO2_HI + x * INVTRIGL_PIO2_LO;
+		}
+	    return (x - x) / (x - x);		/* asin(|x|>1) is NaN */
+	} else if (expt < LDBL_EXP_BIAS - 1) {	/* |x|<0.5 */
+	    if(expt < LDBL_ASIN_LINEAR) { /* if |x| is small, asinl(x)=x */
+		if(huge + x > one) {
+		    return x;/* return x with inexact if x!=0*/
+		}
 	    }
-	    t = x*x;
+	    t = x * x;
 	    p = _ItL_P(t);
 	    q = _ItL_Q(t);
-	    w = p/q;
-	    return x+x*w;
+	    w = p / q;
+	    return x + x * w;
 	}
 	/* 1> |x|>= 0.5 */
-	w = one-fabsl(x);
-	t = w*0.5;
+	w = one - fabsl(x);
+	t = w * 0.5;
 	p = _ItL_P(t);
 	q = _ItL_Q(t);
 	s = sqrtl(t);
-	if(u.bits.manh>=INVTRIGL_THRESH) { 	/* if |x| is close to 1 */
-	    w = p/q;
-	    t = INVTRIGL_PIO2_HI-(2.0*(s+s*w)-INVTRIGL_PIO2_LO);
+	if(u.bits.manh >= INVTRIGL_THRESH) { 	/* if |x| is close to 1 */
+	    w = p / q;
+	    t = INVTRIGL_PIO2_HI - (2.0 * (s + s * w) - INVTRIGL_PIO2_LO);
 	} else {
 	    u.e = s;
 	    u.bits.manl = 0;
 	    w = u.e;
-	    c  = (t-w*w)/(s+w);
-	    r  = p/q;
-	    p  = 2.0*s*r-(INVTRIGL_PIO2_LO-2.0*c);
-	    q  = INVTRIGL_PIO4_HI-2.0*w;
-	    t  = INVTRIGL_PIO4_HI-(p-q);
+	    c = (t - w * w) / (s + w);
+	    r = p / q;
+	    p = 2.0 * s * r - (INVTRIGL_PIO2_LO - 2.0 * c);
+	    q = INVTRIGL_PIO4_HI - 2.0 * w;
+	    t = INVTRIGL_PIO4_HI - (p - q);
 	}
-	if(expsign>0) return t; else return -t;
+	if(expsign > 0) {
+	    return t;
+	} else {
+	    return -t;
+	}
 }

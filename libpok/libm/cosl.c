@@ -40,6 +40,9 @@
  * the accuracy is in the Doxygen header; the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -183,16 +186,19 @@ cosl(long double x)
 	z.bits.sign = 0;
 
 	/* If x = +-0 or x is a subnormal number, then cos(x) = 1 */
-	if (z.bits.exp == 0)
+	if (z.bits.exp == 0) {
 		return (1.0);
+	}
 
 	/* If x = NaN or Inf, then cos(x) = NaN. */
-	if (z.bits.exp == 32767)
+	if (z.bits.exp == 32767) {
 		return ((x - x) / (x - x));
+	}
 
 	/* Optimize the case where x is already within range. */
-	if (z.e < M_PI_4l)
+	if (z.e < M_PI_4l) {
 		return (__kernel_cosl(z.e, 0));
+	}
 
 	e0 = __ieee754_rem_pio2l(x, y);
 	hi = y[0];

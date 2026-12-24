@@ -38,6 +38,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 #ifndef JET_UAPI_PARTITION_ARINC_H
@@ -78,12 +81,12 @@ typedef enum
     *
     * No resources can be allocated.
     */
-   POK_PARTITION_MODE_NORMAL    = 3, 
+   POK_PARTITION_MODE_NORMAL = 3, 
 
    /**
     * Partition is stopped.
     */
-   POK_PARTITION_MODE_IDLE      = 4,
+   POK_PARTITION_MODE_IDLE = 4,
 }pok_partition_mode_e;
 
 /**

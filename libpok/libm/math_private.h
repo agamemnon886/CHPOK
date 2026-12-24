@@ -90,7 +90,8 @@
  * static there), for tgammal() of libpok/libm/ld128/tgammal.c; logl_ld_t names
  * that function.
  * Modified by Kirill Brazhnikov, 2026-12-24: the description of u128 speaks of
- * the compiler, which is clang now, instead of GCC.
+ * the compiler, which is clang now, instead of GCC. One space on each side of
+ * the binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -629,7 +630,7 @@ do {								\
  * @row{x, @d{The array.}}
  * @endtable
  */
-#define lenof(x) (sizeof(x)/sizeof(*(x)))
+#define lenof(x) (sizeof(x) / sizeof(*(x)))
 
 /**
  * @macroname SET_LDBL_EXPSIGN

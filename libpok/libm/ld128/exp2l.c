@@ -38,6 +38,9 @@
  * is removed; math_private.h is included, for its macros; the alias of the
  * binary128 name (__weak_reference), which libpok doesn't have, is left out;
  * the file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -53,23 +56,23 @@
 #include "math_private.h"
 
 static volatile long double
-    huge      = 0x1p10000L,
+    huge = 0x1p10000L,
     twom10000 = 0x1p-10000L;
 
 static const long double
-    P1        = 0x1.62e42fefa39ef35793c7673007e6p-1L,
-    P2	      = 0x1.ebfbdff82c58ea86f16b06ec9736p-3L,
-    P3        = 0x1.c6b08d704a0bf8b33a762bad3459p-5L,
-    P4        = 0x1.3b2ab6fba4e7729ccbbe0b4f3fc2p-7L,
-    P5        = 0x1.5d87fe78a67311071dee13fd11d9p-10L,
-    P6        = 0x1.430912f86c7876f4b663b23c5fe5p-13L;
+    P1 = 0x1.62e42fefa39ef35793c7673007e6p-1L,
+    P2 = 0x1.ebfbdff82c58ea86f16b06ec9736p-3L,
+    P3 = 0x1.c6b08d704a0bf8b33a762bad3459p-5L,
+    P4 = 0x1.3b2ab6fba4e7729ccbbe0b4f3fc2p-7L,
+    P5 = 0x1.5d87fe78a67311071dee13fd11d9p-10L,
+    P6 = 0x1.430912f86c7876f4b663b23c5fe5p-13L;
 
 static const double
-    P7        = 0x1.ffcbfc588b041p-17,
-    P8        = 0x1.62c0223a5c7c7p-20,
-    P9        = 0x1.b52541ff59713p-24,
-    P10       = 0x1.e4cf56a391e22p-28,
-    redux     = 0x1.8p112 / EXP2L_TBLSIZE;
+    P7 = 0x1.ffcbfc588b041p-17,
+    P8 = 0x1.62c0223a5c7c7p-20,
+    P9 = 0x1.b52541ff59713p-24,
+    P10 = 0x1.e4cf56a391e22p-28,
+    redux = 0x1.8p112 / EXP2L_TBLSIZE;
 
 static const long double tbl[EXP2L_TBLSIZE] = {
 	0x1.6a09e667f3bcc908b2fb1366dfeap-1L,
@@ -625,15 +628,18 @@ exp2l(long double x)
 		if (ix == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
 			if (u.xbits.manh != 0
 			    || u.xbits.manl != 0
-			    || (hx & 0x8000) == 0)
+			    || (hx & 0x8000) == 0) {
 				return (x + x);	/* x is NaN or +Inf */
-			else
+			} else {
 				return (0.0);	/* x is -Inf */
+			}
 		}
-		if (x >= 16384)
+		if (x >= 16384) {
 			return (huge * huge); /* overflow */
-		if (x <= -16495)
+		}
+		if (x <= -16495) {
 			return (twom10000 * twom10000); /* underflow */
+		}
 	} else if (ix <= LDBL_EXP_BIAS - 115) {		/* |x| < 0x1p-115 */
 		return (1.0 + x);
 	}
@@ -676,8 +682,9 @@ exp2l(long double x)
 
 	/* Scale by 2**k. */
 	if(k >= LDBL_MIN_EXP) {
-		if (k == LDBL_MAX_EXP)
+		if (k == LDBL_MAX_EXP) {
 			return (r * 2.0 * 0x1p16383L);
+		}
 		return (r * twopk);
 	} else {
 		return (r * twopkp10000 * twom10000);

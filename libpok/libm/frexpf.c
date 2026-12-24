@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * frexpf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -57,7 +60,7 @@
 #include "math_private.h"
 
 static const float
-two25 =  3.3554432000e+07; /* 0x4c000000 */
+two25 = 3.3554432000e+07; /* 0x4c000000 */
 
 /**
  * @funcname frexpf
@@ -113,20 +116,20 @@ two25 =  3.3554432000e+07; /* 0x4c000000 */
  * - @llrid{LLRQ_LIBM_FREXPF_FREXPF_02}: If @p ix, the bits of @p x without its
  *   sign bit, is less than @p{0x00800000} and @p ix is not 0 (@p x is
  *   subnormal), @p frexpf() shall multiply @p x by @p{two25}, set @p hx to the
- *   bits of the product and @p ix to @p{hx&0x7fffffff}, and store -25 at
+ *   bits of the product and @p ix to @p{hx & 0x7fffffff}, and store -25 at
  *   @p eptr.
  *   @traced_from{HLRQ_LIBM_FREXPF_FREXPF_01}
  * - @llrid{LLRQ_LIBM_FREXPF_FREXPF_03}: If @p x is finite and not zero,
- *   @p frexpf() shall add @p{(ix>>23)-126} to the value at @p eptr, 0 before
- *   for a normal @p x, set the bits of @p x to @p{(hx&0x807fffff)|0x3f000000}
- *   and return @p x.
+ *   @p frexpf() shall add @p{(ix >> 23) - 126} to the value at @p eptr, 0
+ *   before for a normal @p x, set the bits of @p x to @p{(hx & 0x807fffff) |
+ *   0x3f000000} and return @p x.
  *   @traced_from{HLRQ_LIBM_FREXPF_FREXPF_01}
  *
  * @design
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
  *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_01}, @llrref{LLRQ_LIBM_FREXPF_FREXPF_02},
  *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
- * 2. Set @p ix to @p{0x7fffffff&hx}. @llrref{LLRQ_LIBM_FREXPF_FREXPF_01},
+ * 2. Set @p ix to @p{0x7fffffff & hx}. @llrref{LLRQ_LIBM_FREXPF_FREXPF_01},
  *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_02}, @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
  * 3. Set @p{*eptr} to @p 0. @llrref{LLRQ_LIBM_FREXPF_FREXPF_01},
  *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_02}, @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
@@ -136,10 +139,10 @@ two25 =  3.3554432000e+07; /* 0x4c000000 */
  * 5. If @p ix is less than @p{0x00800000}: @llrref{LLRQ_LIBM_FREXPF_FREXPF_02}
  *    1. Multiply @p x by @p two25.
  *    2. Use the macro @p GET_FLOAT_WORD() with the arguments @p hx and @p x.
- *    3. Set @p ix to @p{hx&0x7fffffff}.
+ *    3. Set @p ix to @p{hx & 0x7fffffff}.
  *    4. Set @p{*eptr} to @p -25.
- * 6. Add @p{(ix>>23)-126} to @p{*eptr}. @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
- * 7. Set @p hx to @p{(hx&0x807fffff)|0x3f000000}.
+ * 6. Add @p{(ix >> 23) - 126} to @p{*eptr}. @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
+ * 7. Set @p hx to @p{(hx & 0x807fffff) | 0x3f000000}.
  *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
  * 8. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p hx.
  *    @llrref{LLRQ_LIBM_FREXPF_FREXPF_03}
@@ -153,17 +156,19 @@ frexpf(float x, int *eptr)
 {
 	int32_t hx,ix;
 	GET_FLOAT_WORD(hx,x);
-	ix = 0x7fffffff&hx;
+	ix = 0x7fffffff & hx;
 	*eptr = 0;
-	if(ix>=0x7f800000||(ix==0)) return x;	/* 0,inf,nan */
-	if (ix<0x00800000) {		/* subnormal */
+	if(ix >= 0x7f800000 || (ix == 0)) {
+	    return x;	/* 0,inf,nan */
+	}
+	if (ix < 0x00800000) {		/* subnormal */
 	    x *= two25;
 	    GET_FLOAT_WORD(hx,x);
-	    ix = hx&0x7fffffff;
+	    ix = hx & 0x7fffffff;
 	    *eptr = -25;
 	}
-	*eptr += (ix>>23)-126;
-	hx = (hx&0x807fffff)|0x3f000000;
+	*eptr += (ix >> 23) - 126;
+	hx = (hx & 0x807fffff) | 0x3f000000;
 	SET_FLOAT_WORD(x,hx);
 	return x;
 }

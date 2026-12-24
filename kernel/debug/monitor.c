@@ -80,6 +80,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  */
 
 /**
@@ -355,7 +358,7 @@ static uint8_t partition_pause_get(pok_partition_id_t id)
     return (uint8_t) ((partition_on_pause_bits >> id) & 1U);
 }
 
-static pok_bool_t want_to_exit=FALSE; 
+static pok_bool_t want_to_exit = FALSE; 
 
 static command_t commands[] = {
     { "help", "" , "Display all list of commands", mon_help },
@@ -868,8 +871,8 @@ int32_t info_partition(int32_t argc,char **argv){
         return 0;
     }    
 
-    int32_t number=0;
-    number=parse_number(argv[1]);
+    int32_t number = 0;
+    number = parse_number(argv[1]);
     if ((number < 0) || (number >= (int32_t) pok_partitions_arinc_n)) {
         (void) printf("There is no such partition!\n");
         return 0;        
@@ -1016,8 +1019,8 @@ pause_N(int32_t argc, char **argv){
         (void) printf("Missing parameter - Number of partition!\n");
         return 0;
     }    
-    int32_t number=0;
-    number=parse_number(argv[1]);
+    int32_t number = 0;
+    number = parse_number(argv[1]);
     if ((number < 0) || (number >= (int32_t) pok_partitions_arinc_n)) {
         (void) printf("There is no such partition!\n");
         return 0;        
@@ -1136,8 +1139,8 @@ resume_N(int32_t argc, char **argv){
         return 0;
     }    
 
-    int32_t number=0;
-    number=parse_number(argv[1]);
+    int32_t number = 0;
+    number = parse_number(argv[1]);
     if ((number < 0) || (number >= (int32_t) pok_partitions_arinc_n)) {
         (void) printf("There is no such partition!\n");
         return 0;        
@@ -1257,8 +1260,8 @@ restart_N(int32_t argc, char **argv){
         return 0;
     }    
 
-    int32_t number=0;
-    number=parse_number(argv[1]);
+    int32_t number = 0;
+    number = parse_number(argv[1]);
     if ((number < 0) || (number >= (int32_t) pok_partitions_arinc_n)) {
         (void) printf("There is no such partition!\n");
         return 0;        
@@ -1318,7 +1321,7 @@ exit_from_monitor(int32_t argc, char **argv){
 
     (void) argc;
     (void) argv;
-    want_to_exit=TRUE;
+    want_to_exit = TRUE;
     return 0;
 
 }
@@ -1467,7 +1470,8 @@ int32_t cpu_reset(int32_t argc, char **argv)
  *    2. If the value at @p buf is equal to @p{'\0'}:
  *       @llrref{LLRQ_MONITOR_RUNCMD_01}
  *       1. Leave the loop.
- *    3. If @p argc is equal to @p{(MAXARGS-1)}: @llrref{LLRQ_MONITOR_RUNCMD_02}
+ *    3. If @p argc is equal to @p{(MAXARGS - 1)}:
+ *       @llrref{LLRQ_MONITOR_RUNCMD_02}
  *       1. Call @p printf() with the arguments
  *          @p{"Too many arguments (max %%d)\n"} and @p{MAXARGS}.
  *       2. Return @p 0.
@@ -1519,7 +1523,7 @@ runcmd(char *line)
         }
 
         // save and scan past next arg
-        if (argc == (MAXARGS-1)) {
+        if (argc == (MAXARGS - 1)) {
             (void) printf("Too many arguments (max %d)\n", MAXARGS);
             return 0;
         }
@@ -1614,7 +1618,7 @@ void
 monitor(void)
 {
     char *buf;
-    want_to_exit=FALSE;
+    want_to_exit = FALSE;
     (void) printf("Welcome to the monitor!\n");
     (void) printf("Type 'help' for a list of commands.\n");
 
@@ -1758,7 +1762,7 @@ static void monitor_start_func(void)
                 pok_partition_arinc_t* part = &pok_partitions_arinc[i];
                 if (!part->base_part.is_paused){ 
                     partition_pause_set(i, 0U);
-                    part->base_part.is_paused=TRUE;
+                    part->base_part.is_paused = TRUE;
                 }
             }
             pok_preemption_enable();
@@ -1768,7 +1772,7 @@ static void monitor_start_func(void)
             pok_preemption_disable();
             for (pok_partition_id_t i = 0U; i < pok_partitions_arinc_n; i++){
                 if (partition_pause_get(i) == 0U){ 
-                    pok_partitions_arinc[i].base_part.is_paused=FALSE;
+                    pok_partitions_arinc[i].base_part.is_paused = FALSE;
                 }
             }
             pok_preemption_enable();

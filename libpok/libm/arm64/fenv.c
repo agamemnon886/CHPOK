@@ -38,6 +38,9 @@
  * feenableexcept(), fedisableexcept() and fegetexcept(), which POSIX doesn't
  * have, are left out; the file and the functions have Doxygen headers, with
  * their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -487,8 +490,9 @@ fesetround(int rounding)
 {
 	fenv_t r;
 
-	if (rounding & ~_ROUND_MASK)
+	if (rounding & ~_ROUND_MASK) {
 		return (-1);
+	}
 	__mrs_fpcr(r);
 	r &= ~(_ROUND_MASK << _ROUND_SHIFT);
 	r |= rounding << _ROUND_SHIFT;

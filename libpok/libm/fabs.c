@@ -29,6 +29,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * fabs().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -105,7 +107,7 @@
  * 1. Use the macro @p GET_HIGH_WORD() with the arguments @p high and @p x.
  *    @llrref{LLRQ_LIBM_FABS_FABS_01}
  * 2. Use the macro @p SET_HIGH_WORD() with the arguments @p x and
- *    @p{high&0x7fffffff}. @llrref{LLRQ_LIBM_FABS_FABS_01}
+ *    @p{high & 0x7fffffff}. @llrref{LLRQ_LIBM_FABS_FABS_01}
  * 3. Return @p x. @llrref{LLRQ_LIBM_FABS_FABS_01}
  *
  * @calls
@@ -116,6 +118,6 @@ fabs(double x)
 {
 	uint32_t high;
 	GET_HIGH_WORD(high,x);
-	SET_HIGH_WORD(x,high&0x7fffffff);
+	SET_HIGH_WORD(x,high & 0x7fffffff);
         return x;
 }

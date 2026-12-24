@@ -31,6 +31,9 @@
  * an unsigned number, (int32_t)((uint32_t)k<<20): it may be negative, and a
  * left shift of a negative number is undefined behaviour (the sanitizer stopped
  * there). High and low level requirements of expm1().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -150,19 +153,19 @@
 #include "math_private.h"
 
 static const double
-one		= 1.0,
-huge		= 1.0e+300,
-tiny		= 1.0e-300,
-o_threshold	= 7.09782712893383973096e+02,/* 0x40862E42, 0xFEFA39EF */
-ln2_hi		= 6.93147180369123816490e-01,/* 0x3fe62e42, 0xfee00000 */
-ln2_lo		= 1.90821492927058770002e-10,/* 0x3dea39ef, 0x35793c76 */
-invln2		= 1.44269504088896338700e+00,/* 0x3ff71547, 0x652b82fe */
+one = 1.0,
+huge = 1.0e+300,
+tiny = 1.0e-300,
+o_threshold = 7.09782712893383973096e+02,/* 0x40862E42, 0xFEFA39EF */
+ln2_hi = 6.93147180369123816490e-01,/* 0x3fe62e42, 0xfee00000 */
+ln2_lo = 1.90821492927058770002e-10,/* 0x3dea39ef, 0x35793c76 */
+invln2 = 1.44269504088896338700e+00,/* 0x3ff71547, 0x652b82fe */
 	/* scaled coefficients related to expm1 */
-Q1  =  -3.33333333333331316428e-02, /* BFA11111 111110F4 */
-Q2  =   1.58730158725481460165e-03, /* 3F5A01A0 19FE5585 */
-Q3  =  -7.93650757867487942473e-05, /* BF14CE19 9EAADBB7 */
-Q4  =   4.00821782732936239552e-06, /* 3ED0CFCA 86E65239 */
-Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
+Q1 = -3.33333333333331316428e-02, /* BFA11111 111110F4 */
+Q2 = 1.58730158725481460165e-03, /* 3F5A01A0 19FE5585 */
+Q3 = -7.93650757867487942473e-05, /* BF14CE19 9EAADBB7 */
+Q4 = 4.00821782732936239552e-06, /* 3ED0CFCA 86E65239 */
+Q5 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
 
 /**
  * @funcname expm1
@@ -249,112 +252,113 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_01}: If @p hx, the high word of @p x without
- *   its sign bit, is at least @p{0x7ff00000} and @p{((hx&0xfffff)|low)}, with
- *   @p low the low word of @p x, is not 0 (@p x is a NaN), @p expm1() shall
- *   return @p{x+x}.
+ *   its sign bit, is at least @p{0x7ff00000} and @p{((hx & 0xfffff) | low)},
+ *   with @p low the low word of @p x, is not 0 (@p x is a NaN), @p expm1()
+ *   shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_05}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_02}: If @p hx is at least @p{0x7ff00000},
- *   @p{((hx&0xfffff)|low)} is 0 and @p xsb, the sign bit of @p x, is 0 (@p x is
- *   +infinity), @p expm1() shall return @p x.
+ *   @p{((hx & 0xfffff) | low)} is 0 and @p xsb, the sign bit of @p x, is 0 (@p
+ *   x is +infinity), @p expm1() shall return @p x.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_03}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_03}: If @p hx is at least @p{0x7ff00000},
- *   @p{((hx&0xfffff)|low)} is 0 and @p xsb, the sign bit of @p x, is not 0
+ *   @p{((hx & 0xfffff) | low)} is 0 and @p xsb, the sign bit of @p x, is not 0
  *   (@p x is -infinity), @p expm1() shall return @p{-1.0}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_04}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_04}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x40862E42}, @p x is finite and @p x is
- *   greater than @p{o_threshold}, @p expm1() shall return @p{huge*huge}.
+ *   greater than @p{o_threshold}, @p expm1() shall return @p{huge * huge}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_06}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_05}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x4043687A}, @p x is finite and @p xsb, the
- *   sign bit of @p x, is not 0 (@p{x+tiny} is then less than 0), @p expm1()
- *   shall return @p{tiny-one}.
+ *   sign bit of @p x, is not 0 (@p{x + tiny} is then less than 0), @p expm1()
+ *   shall return @p{tiny - one}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_06}: If @p hx, the high word of @p x without
  *   its sign bit, is greater than @p{0x3fd62e42} and less than @p{0x3FF0A2B2}
  *   and @p xsb, the sign bit of @p x, is 0, @p expm1() shall set @p hi to
  *   @p{x - ln2_hi}, @p lo to @p ln2_lo, @p k to 1, @p x to @p{hi - lo} and @p c
- *   to @p{(hi-x)-lo}.
+ *   to @p{(hi - x) - lo}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_07}: If @p hx, the high word of @p x without
  *   its sign bit, is greater than @p{0x3fd62e42} and less than @p{0x3FF0A2B2}
  *   and @p xsb, the sign bit of @p x, is not 0, @p expm1() shall set @p hi to
  *   @p{x + ln2_hi}, @p lo to @p{-ln2_lo}, @p k to -1, @p x to @p{hi - lo} and
- *   @p c to @p{(hi-x)-lo}.
+ *   @p c to @p{(hi - x) - lo}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_08}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3FF0A2B2}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
- *   less than @p{0x4043687A}, @p expm1() shall set @p k to @p{invln2*x} plus
+ *   less than @p{0x4043687A}, @p expm1() shall set @p k to @p{invln2 * x} plus
  *   0.5 if @p xsb is 0 and -0.5 if not, converted to an integer, @p hi to
- *   @p{x - t*ln2_hi}, @p lo to @p{t*ln2_lo}, @p x to @p{hi - lo} and @p c to
- *   @p{(hi-x)-lo}, with @p t @p k converted to a double.
+ *   @p{x - t * ln2_hi}, @p lo to @p{t * ln2_lo}, @p x to @p{hi - lo} and @p c
+ *   to @p{(hi - x) - lo}, with @p t @p k converted to a double.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_09}: If @p hx, the high word of @p x without
  *   its sign bit, is less than @p{0x3c900000}, @p expm1() shall return @p{x -
- *   (t-(huge+x))}, with @p t @p{huge+x}.
+ *   (t - (huge + x))}, with @p t @p{huge + x}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01, HLRQ_LIBM_EXPM1_EXPM1_02}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_10}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
- *   less than @p{0x4043687A}, @p expm1() shall set @p hfx to @p{0.5*x}, @p hxs
- *   to @p{x*hfx}, @p r1 to @p{one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))))},
- *   @p t to @p{3.0-r1*hfx} and @p e to @p{hxs*((r1-t)/(6.0 - x*t))}, of @p x
- *   reduced if @p hx is greater than @p{0x3fd62e42}.
+ *   less than @p{0x4043687A}, @p expm1() shall set @p hfx to @p{0.5 * x},
+ *   @p hxs to @p{x * hfx}, @p r1 to @p{one + hxs * (Q1 + hxs * (Q2 + hxs *
+ *   (Q3 + hxs * (Q4 + hxs * Q5))))}, @p t to @p{3.0 - r1 * hfx} and @p e to
+ *   @p{hxs * ((r1 - t) / (6.0 - x * t))}, of @p x reduced if @p hx is greater
+ *   than @p{0x3fd62e42}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_11}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A}, and @p hx is not greater than @p{0x3fd62e42}
- *   (@p k is 0), @p expm1() shall return @p{x - (x*e-hxs)}.
+ *   (@p k is 0), @p expm1() shall return @p{x - (x * e - hxs)}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_12}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A}, and @p k is not 0, @p expm1() shall set @p e to
- *   @p{(x*(e-c)-c)} minus @p hxs.
+ *   @p{(x * (e - c) - c)} minus @p hxs.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_13}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A}, and @p k is -1, @p expm1() shall return
- *   @p{0.5*(x-e)-0.5}.
+ *   @p{0.5 * (x - e) - 0.5}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_14}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A},, @p k is 1 and the reduced @p x is less than
- *   @p{-0.25}, @p expm1() shall return @p{-2.0*(e-(x+0.5))}.
+ *   @p{-0.25}, @p expm1() shall return @p{-2.0 * (e - (x + 0.5))}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_15}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A},, @p k is 1 and the reduced @p x is not less than
- *   @p{-0.25}, @p expm1() shall return @p{one+2.0*(x-e)}.
+ *   @p{-0.25}, @p expm1() shall return @p{one + 2.0 * (x - e)}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_16}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A}, and @p k is not greater than -2 or greater than
- *   56, @p expm1() shall set @p y to @p{one-(e-x)}, add
- *   @p{(int32_t)((uint32_t)k<<20)} to the high word of @p y and return
- *   @p{y-one}.
+ *   56, @p expm1() shall set @p y to @p{one - (e - x)}, add
+ *   @p{(int32_t)((uint32_t)k << 20)} to the high word of @p y and return
+ *   @p{y - one}.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_17}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A}, and @p k is at least 2 and less than 20,
  *   @p expm1() shall set the high word of @p t to @p{0x3ff00000 -
- *   (0x200000>>k)} and its low word to 0, set @p y to @p{t-(e-x)}, add
- *   @p{(int32_t)((uint32_t)k<<20)} to the high word of @p y and return @p y.
+ *   (0x200000 >> k)} and its low word to 0, set @p y to @p{t - (e - x)}, add
+ *   @p{(int32_t)((uint32_t)k << 20)} to the high word of @p y and return @p y.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  * - @llrid{LLRQ_LIBM_EXPM1_EXPM1_18}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000}, @p x is finite and not greater
  *   than @p{o_threshold}, and @p xsb, the sign bit of @p x, is 0 or @p hx is
  *   less than @p{0x4043687A}, and @p k is at least 20 and not greater than 56,
- *   @p expm1() shall set the high word of @p t to @p{((0x3ff-k)<<20)}, with
- *   @p t 1 before, set @p y to @p{x-(e+t)} plus @p one, add
- *   @p{(int32_t)((uint32_t)k<<20)} to the high word of @p y and return @p y.
+ *   @p expm1() shall set the high word of @p t to @p{((0x3ff - k) << 20)}, with
+ *   @p t 1 before, set @p y to @p{x - (e + t)} plus @p one, add
+ *   @p{(int32_t)((uint32_t)k << 20)} to the high word of @p y and return @p y.
  *   @traced_from{HLRQ_LIBM_EXPM1_EXPM1_01}
  *
  * @design
@@ -378,7 +382,7 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_13}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_14},
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_15}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_16},
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_17}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_18}
- * 3. Set @p xsb to @p{hx&0x80000000}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_01},
+ * 3. Set @p xsb to @p{hx & 0x80000000}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_01},
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_02}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_03},
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_04}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_05},
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_06}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_07},
@@ -432,18 +436,18 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *          @llrref{LLRQ_LIBM_EXPM1_EXPM1_02}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_03}
  *          1. Use the macro @p GET_LOW_WORD() with the arguments @p low and
  *             @p x.
- *          2. If @p{((hx&0xfffff)|low)} is not equal to @p 0:
+ *          2. If @p{((hx & 0xfffff) | low)} is not equal to @p 0:
  *             @llrref{LLRQ_LIBM_EXPM1_EXPM1_01}
- *             1. Return @p{x+x}.
+ *             1. Return @p{x + x}.
  *          3. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_02},
  *             @llrref{LLRQ_LIBM_EXPM1_EXPM1_03}
  *             1. Return @p x if @p xsb is equal to @p 0, otherwise @p{-1.0}.
  *       2. If @p x is greater than @p{o_threshold}:
  *          @llrref{LLRQ_LIBM_EXPM1_EXPM1_04}
- *          1. Return @p{huge*huge}.
+ *          1. Return @p{huge * huge}.
  *    2. If @p xsb is not equal to @p 0: @llrref{LLRQ_LIBM_EXPM1_EXPM1_05}
- *       1. If @p{x+tiny} is less than @p{0.0}:
- *          1. Return @p{tiny-one}.
+ *       1. If @p{x + tiny} is less than @p{0.0}:
+ *          1. Return @p{tiny - one}.
  * 8. If @p hx is greater than @p{0x3fd62e42}:
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_06}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_07},
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_08}
@@ -458,69 +462,69 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
  *          2. Set @p lo to @p{-ln2_lo}.
  *          3. Set @p k to @p -1.
  *    2. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_08}
- *       1. Set @p k to @p{invln2*x+((xsb==0)?0.5:-0.5)}.
+ *       1. Set @p k to @p{invln2 * x + ((xsb == 0) ? 0.5 : -0.5)}.
  *       2. Set @p t to @p k.
- *       3. Set @p hi to @p{x - t*ln2_hi}.
- *       4. Set @p lo to @p{t*ln2_lo}.
+ *       3. Set @p hi to @p{x - t * ln2_hi}.
+ *       4. Set @p lo to @p{t * ln2_lo}.
  *    3. Set @p x to @p{hi - lo}.
- *    4. Set @p c to @p{(hi-x)-lo}.
+ *    4. Set @p c to @p{(hi - x) - lo}.
  * 9. Otherwise, if @p hx is less than @p{0x3c900000}:
  *    @llrref{LLRQ_LIBM_EXPM1_EXPM1_09}
- *    1. Set @p t to @p{huge+x}.
- *    2. Return @p{x - (t-(huge+x))}.
+ *    1. Set @p t to @p{huge + x}.
+ *    2. Return @p{x - (t - (huge + x))}.
  * 10. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_10},
  *     @llrref{LLRQ_LIBM_EXPM1_EXPM1_11}
  *     1. Set @p k to @p 0.
- * 11. Set @p hfx to @p{0.5*x}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
- * 12. Set @p hxs to @p{x*hfx}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
- * 13. Set @p r1 to @p{one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))))}.
- *     @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
- * 14. Set @p t to @p{3.0-r1*hfx}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
- * 15. Set @p e to @p{hxs*((r1-t)/(6.0 - x*t))}.
+ * 11. Set @p hfx to @p{0.5 * x}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
+ * 12. Set @p hxs to @p{x * hfx}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
+ * 13. Set @p r1 to @p{one + hxs * (Q1 + hxs * (Q2 + hxs * (Q3 + hxs * (Q4 +
+ *     hxs * Q5))))}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
+ * 14. Set @p t to @p{3.0 - r1 * hfx}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
+ * 15. Set @p e to @p{hxs * ((r1 - t) / (6.0 - x * t))}.
  *     @llrref{LLRQ_LIBM_EXPM1_EXPM1_10}
  * 16. If @p k is equal to @p 0: @llrref{LLRQ_LIBM_EXPM1_EXPM1_11}
- *     1. Return @p{x - (x*e-hxs)}.
+ *     1. Return @p{x - (x * e - hxs)}.
  * 17. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_12},
  *     @llrref{LLRQ_LIBM_EXPM1_EXPM1_13}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_14},
  *     @llrref{LLRQ_LIBM_EXPM1_EXPM1_15}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_16},
  *     @llrref{LLRQ_LIBM_EXPM1_EXPM1_17}, @llrref{LLRQ_LIBM_EXPM1_EXPM1_18}
- *     1. Set @p e to @p{(x*(e-c)-c)}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_12}
+ *     1. Set @p e to @p{(x * (e - c) - c)}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_12}
  *     2. Subtract @p hxs from @p e. @llrref{LLRQ_LIBM_EXPM1_EXPM1_12}
  *     3. If @p k is equal to @p -1: @llrref{LLRQ_LIBM_EXPM1_EXPM1_13}
- *        1. Return @p{0.5*(x-e)-0.5}.
+ *        1. Return @p{0.5 * (x - e) - 0.5}.
  *     4. If @p k is equal to @p 1: @llrref{LLRQ_LIBM_EXPM1_EXPM1_14},
  *        @llrref{LLRQ_LIBM_EXPM1_EXPM1_15}
  *        1. If @p x is less than @p{-0.25}: @llrref{LLRQ_LIBM_EXPM1_EXPM1_14}
- *           1. Return @p{-2.0*(e-(x+0.5))}.
+ *           1. Return @p{-2.0 * (e - (x + 0.5))}.
  *        2. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_15}
- *           1. Return @p{one+2.0*(x-e)}.
+ *           1. Return @p{one + 2.0 * (x - e)}.
  *     5. If @p k is less than or equal to @p -2 or @p k is greater than @p 56:
  *        @llrref{LLRQ_LIBM_EXPM1_EXPM1_16}
- *        1. Set @p y to @p{one-(e-x)}.
+ *        1. Set @p y to @p{one - (e - x)}.
  *        2. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *           @p y.
  *        3. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
- *           @p{high+((int32_t)((uint32_t)k<<20))}.
- *        4. Return @p{y-one}.
+ *           @p{high + ((int32_t)((uint32_t)k << 20))}.
+ *        4. Return @p{y - one}.
  *     6. Set @p t to @p{one}. @llrref{LLRQ_LIBM_EXPM1_EXPM1_17},
  *        @llrref{LLRQ_LIBM_EXPM1_EXPM1_18}
  *     7. If @p k is less than @p 20: @llrref{LLRQ_LIBM_EXPM1_EXPM1_17}
  *        1. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
- *           @p{0x3ff00000 - (0x200000>>k)}.
- *        2. Set @p y to @p{t-(e-x)}.
+ *           @p{0x3ff00000 - (0x200000 >> k)}.
+ *        2. Set @p y to @p{t - (e - x)}.
  *        3. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *           @p y.
  *        4. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
- *           @p{high+((int32_t)((uint32_t)k<<20))}.
+ *           @p{high + ((int32_t)((uint32_t)k << 20))}.
  *     8. Otherwise: @llrref{LLRQ_LIBM_EXPM1_EXPM1_18}
  *        1. Use the macro @p SET_HIGH_WORD() with the arguments @p t and
- *           @p{((0x3ff-k)<<20)}.
- *        2. Set @p y to @p{x-(e+t)}.
+ *           @p{((0x3ff - k) << 20)}.
+ *        2. Set @p y to @p{x - (e + t)}.
  *        3. Add @p{one} to @p y.
  *        4. Use the macro @p GET_HIGH_WORD() with the arguments @p high and
  *           @p y.
  *        5. Use the macro @p SET_HIGH_WORD() with the arguments @p y and
- *           @p{high+((int32_t)((uint32_t)k<<20))}.
+ *           @p{high + ((int32_t)((uint32_t)k << 20))}.
  * 18. Return @p y. @llrref{LLRQ_LIBM_EXPM1_EXPM1_17},
  *     @llrref{LLRQ_LIBM_EXPM1_EXPM1_18}
  *
@@ -536,89 +540,106 @@ expm1(double x)
 
 	c = 0;
 	GET_HIGH_WORD(hx,x);
-	xsb = hx&0x80000000;		/* sign bit of x */
-	if(xsb==0) y=x; else y= -x;	/* y = |x| */
+	xsb = hx & 0x80000000;		/* sign bit of x */
+	if(xsb == 0) {
+	    y = x;
+	} else {
+	    y = -x;	/* y = |x| */
+	}
 	hx &= 0x7fffffff;		/* high word of |x| */
 
     /* filter out huge and non-finite argument */
 	if(hx >= 0x4043687A) {			/* if |x|>=56*ln2 */
 	    if(hx >= 0x40862E42) {		/* if |x|>=709.78... */
-                if(hx>=0x7ff00000) {
+                if(hx >= 0x7ff00000) {
 		    uint32_t low;
 		    GET_LOW_WORD(low,x);
-		    if(((hx&0xfffff)|low)!=0)
-		         return x+x; 	 /* NaN */
-		    else return (xsb==0)? x:-1.0;/* exp(+-inf)={inf,-1} */
+		    if(((hx & 0xfffff) | low) != 0) {
+			return x + x; 	 /* NaN */
+		    } else {
+			return (xsb == 0) ? x : -1.0;/* exp(+-inf)={inf,-1} */
+		    }
 	        }
-	        if(x > o_threshold) return huge*huge; /* overflow */
+	        if(x > o_threshold) {
+		    return huge * huge; /* overflow */
+		}
 	    }
-	    if(xsb!=0) { /* x < -56*ln2, return -1.0 with inexact */
-		if(x+tiny<0.0)		/* raise inexact */
-		return tiny-one;	/* return -1 */
+	    if(xsb != 0) { /* x < -56*ln2, return -1.0 with inexact */
+		if(x + tiny < 0.0) {		/* raise inexact */
+		    return tiny - one;	/* return -1 */
+		}
 	    }
 	}
 
     /* argument reduction */
 	if(hx > 0x3fd62e42) {		/* if  |x| > 0.5 ln2 */
 	    if(hx < 0x3FF0A2B2) {	/* and |x| < 1.5 ln2 */
-		if(xsb==0)
-		    {hi = x - ln2_hi; lo =  ln2_lo;  k =  1;}
+		if(xsb == 0)
+		    {hi = x - ln2_hi; lo = ln2_lo;  k = 1;}
 		else
 		    {hi = x + ln2_hi; lo = -ln2_lo;  k = -1;}
 	    } else {
-		k  = invln2*x+((xsb==0)?0.5:-0.5);
-		t  = k;
-		hi = x - t*ln2_hi;	/* t*ln2_hi is exact here */
-		lo = t*ln2_lo;
+		k = invln2 * x + ((xsb == 0) ? 0.5 : -0.5);
+		t = k;
+		hi = x - t * ln2_hi;	/* t*ln2_hi is exact here */
+		lo = t * ln2_lo;
 	    }
-	    x  = hi - lo;
-	    c  = (hi-x)-lo;
+	    x = hi - lo;
+	    c = (hi - x) - lo;
 	}
 	else if(hx < 0x3c900000) {  	/* when |x|<2**-54, return x */
-	    t = huge+x;	/* return x with inexact flags when x!=0 */
-	    return x - (t-(huge+x));
+	    t = huge + x;	/* return x with inexact flags when x!=0 */
+	    return x - (t - (huge + x));
 	}
-	else k = 0;
+	else {
+	    k = 0;
+	}
 
     /* x is now in primary range */
-	hfx = 0.5*x;
-	hxs = x*hfx;
-	r1 = one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))));
-	t  = 3.0-r1*hfx;
-	e  = hxs*((r1-t)/(6.0 - x*t));
-	if(k==0) return x - (x*e-hxs);		/* c is 0 */
-	else {
-	    e  = (x*(e-c)-c);
+	hfx = 0.5 * x;
+	hxs = x * hfx;
+	r1 = one + hxs * (Q1 + hxs * (Q2 + hxs * (Q3 + hxs * (Q4 + hxs * Q5))));
+	t = 3.0 - r1 * hfx;
+	e = hxs * ((r1 - t) / (6.0 - x * t));
+	if(k == 0) {
+	    return x - (x * e - hxs);		/* c is 0 */
+	} else {
+	    e = (x * (e - c) - c);
 	    e -= hxs;
-	    if(k== -1) return 0.5*(x-e)-0.5;
-	    if(k==1)  {
-	       	if(x < -0.25) return -2.0*(e-(x+0.5));
-	       	else 	      return  one+2.0*(x-e);
+	    if(k == -1) {
+		return 0.5 * (x - e) - 0.5;
 	    }
-	    if (k <= -2 || k>56) {   /* suffice to return exp(x)-1 */
+	    if(k == 1)  {
+	       	if(x < -0.25) {
+		    return -2.0 * (e - (x + 0.5));
+		} else {
+		    return  one + 2.0 * (x - e);
+		}
+	    }
+	    if (k <= -2 || k > 56) {   /* suffice to return exp(x)-1 */
 	        uint32_t high;
-	        y = one-(e-x);
+	        y = one - (e - x);
 		GET_HIGH_WORD(high,y);
 		/* add k to y's exponent */
-		SET_HIGH_WORD(y,high+((int32_t)((uint32_t)k<<20)));
-	        return y-one;
+		SET_HIGH_WORD(y,high + ((int32_t)((uint32_t)k << 20)));
+	        return y - one;
 	    }
 	    t = one;
-	    if(k<20) {
+	    if(k < 20) {
 	        uint32_t high;
-	        SET_HIGH_WORD(t,0x3ff00000 - (0x200000>>k));  /* t=1-2^-k */
-	       	y = t-(e-x);
+	        SET_HIGH_WORD(t,0x3ff00000 - (0x200000 >> k));  /* t=1-2^-k */
+	       	y = t - (e - x);
 		GET_HIGH_WORD(high,y);
 		/* add k to y's exponent */
-		SET_HIGH_WORD(y,high+((int32_t)((uint32_t)k<<20)));
+		SET_HIGH_WORD(y,high + ((int32_t)((uint32_t)k << 20)));
 	   } else {
 	        uint32_t high;
-		SET_HIGH_WORD(t,((0x3ff-k)<<20));	/* 2^-k */
-	       	y = x-(e+t);
+		SET_HIGH_WORD(t,((0x3ff - k) << 20));	/* 2^-k */
+	       	y = x - (e + t);
 	       	y += one;
 		GET_HIGH_WORD(high,y);
 		/* add k to y's exponent */
-		SET_HIGH_WORD(y,high+((int32_t)((uint32_t)k<<20)));
+		SET_HIGH_WORD(y,high + ((int32_t)((uint32_t)k << 20)));
 	    }
 	}
 	return y;

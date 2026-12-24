@@ -49,6 +49,9 @@
  * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
  * codes, to the same return codes of ARINC 653; the results of the kernel are
  * int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -760,7 +763,7 @@ void GET_BLACKBOARD_STATUS (
 
    msection_enter(&blackboard->section);
    BLACKBOARD_STATUS->EMPTY_INDICATOR = (blackboard->message_size == 0)
-      ? EMPTY: OCCUPIED;
+      ? EMPTY : OCCUPIED;
    BLACKBOARD_STATUS->WAITING_PROCESSES =
       msection_wq_size(&blackboard->section, &blackboard->process_queue);
    msection_leave(&blackboard->section);

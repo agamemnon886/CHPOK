@@ -18,6 +18,9 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -49,8 +52,10 @@ int  qurt()
 {
 	double  d, w1, w2;
 
-	if(a[0] == 0.0) return(999);
-	d = a[1]*a[1] - 4 * a[0] * a[2];
+	if(a[0] == 0.0) {
+	    return(999);
+	}
+	d = a[1] * a[1] - 4 * a[0] * a[2];
 	w1 = 2.0 * a[0];
 	w2 = sqrt(fabs(d));
 	if(d > 0.0)
@@ -133,10 +138,10 @@ int main()
 
 
     /* Set QURT manipulation process */
-    th_attr_qurt.ENTRY_POINT   = qurt_thread;
-    th_attr_qurt.DEADLINE      = HARD;
-    th_attr_qurt.PERIOD        = 100000000;
-    th_attr_qurt.STACK_SIZE    = 8192;
+    th_attr_qurt.ENTRY_POINT = qurt_thread;
+    th_attr_qurt.DEADLINE = HARD;
+    th_attr_qurt.PERIOD = 100000000;
+    th_attr_qurt.STACK_SIZE = 8192;
     th_attr_qurt.TIME_CAPACITY = 100000000;
     th_attr_qurt.BASE_PRIORITY = 1;
     memcpy(th_attr_qurt.NAME, "QURT_A653\0", 9 * sizeof(char));

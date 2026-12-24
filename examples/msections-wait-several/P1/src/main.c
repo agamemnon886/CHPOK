@@ -23,6 +23,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of msection_wait() are
  * EOK, ECANCELED and ETIMEDOUT, the error numbers of POSIX, instead of the
  * POK_ERRNO_* codes.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 #include <stdio.h>
@@ -47,7 +50,9 @@ static void notify_process(void)
     msection_enter(&section);
     
     // Do some work
-    for(some_work = 0; some_work < 10000000; some_work++);
+    for(some_work = 0; some_work < 10000000; some_work++) {
+        ;
+    }
     
     printf("Work is done.\n");
     

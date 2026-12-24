@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * acoshf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -123,11 +125,14 @@ acoshf(float x)		/* wrapper acoshf */
 #else
 	float z;
 	z = __ieee754_acoshf(x);
-	if(_LIB_VERSION == _IEEE_ || isnanf(x)) return z;
-	if(x<(float)1.0) {
+	if(_LIB_VERSION == _IEEE_ || isnanf(x)) {
+	    return z;
+	}
+	if(x < (float)1.0) {
 		/* acosh(x<1) */
 	        return (float)__kernel_standard((double)x,(double)x,129);
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __ieee754_atanhf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -121,27 +124,27 @@ static const float zero = 0.0;
  * - @llrid{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01}: If @p ix is greater than
  *   @p{0x3f800000} (@p x is a number of magnitude greater than 1, an infinity
  *   or a NaN; @p ix is the bits of @p x without its sign bit),
- *   @p{__ieee754_atanhf()} shall return @p{(x-x)/(x-x)}.
+ *   @p{__ieee754_atanhf()} shall return @p{(x - x) / (x - x)}.
  *   @traced_from{HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_04,
  *     HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_05}
  * - @llrid{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_02}: If @p ix is not greater
  *   than @p{0x3f800000} and @p ix is @p{0x3f800000} (@p x is 1 or -1),
- *   @p{__ieee754_atanhf()} shall return @p{x/zero}.
+ *   @p{__ieee754_atanhf()} shall return @p{x / zero}.
  *   @traced_from{HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_03}
  * - @llrid{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_03}: If @p ix is less than
- *   @p{0x31800000} and @p{(huge+x)} is greater than @p zero,
+ *   @p{0x31800000} and @p{(huge + x)} is greater than @p zero,
  *   @p{__ieee754_atanhf()} shall return @p x.
  *   @traced_from{HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01,
  *     HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_02}
  * - @llrid{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_04}: If @p ix is at least
  *   @p{0x31800000} and less than @p{0x3f000000}, @p{__ieee754_atanhf()} shall
- *   call @p log1pf() once with @p{t+t*x/(one-x)}, with @p x its magnitude and
- *   @p t @p{x+x}, and set @p t to half the result.
+ *   call @p log1pf() once with @p{t + t * x / (one - x)}, with @p x its
+ *   magnitude and @p t @p{x + x}, and set @p t to half the result.
  *   @traced_from{HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01}
  * - @llrid{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_05}: If @p ix is at least
  *   @p{0x3f000000} and less than @p{0x3f800000}, @p{__ieee754_atanhf()} shall
- *   call @p log1pf() once with @p{(x+x)/(one-x)}, with @p x its magnitude, and
- *   set @p t to half the result.
+ *   call @p log1pf() once with @p{(x + x) / (one - x)}, with @p x its
+ *   magnitude, and set @p t to half the result.
  *   @traced_from{HLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01}
  * - @llrid{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_06}: If @p ix is at least
  *   @p{0x31800000} and less than @p{0x3f800000}, @p{__ieee754_atanhf()} shall
@@ -156,7 +159,7 @@ static const float zero = 0.0;
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_04},
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_05},
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_06}
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 2. Set @p ix to @p{hx & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01},
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_02},
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_03},
@@ -165,11 +168,11 @@ static const float zero = 0.0;
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_06}
  * 3. If @p ix is greater than @p{0x3f800000}:
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_01}
- *    1. Return @p{(x-x)/(x-x)}.
+ *    1. Return @p{(x - x) / (x - x)}.
  * 4. If @p ix is equal to @p{0x3f800000}:
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_02}
- *    1. Return @p{x/zero}.
- * 5. If @p ix is less than @p{0x31800000} and @p{(huge+x)} is greater than
+ *    1. Return @p{x / zero}.
+ * 5. If @p ix is less than @p{0x31800000} and @p{(huge + x)} is greater than
  *    @p{zero}: @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_03}
  *    1. Return @p x.
  * 6. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p ix.
@@ -177,10 +180,10 @@ static const float zero = 0.0;
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_05}
  * 7. If @p ix is less than @p{0x3f000000}:
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_04}
- *    1. Set @p t to @p{x+x}.
- *    2. Set @p t to @p{(float)0.5*log1pf(t+t*x/(one-x))}.
+ *    1. Set @p t to @p{x + x}.
+ *    2. Set @p t to @p{(float)0.5 * log1pf(t + t * x / (one - x))}.
  * 8. Otherwise: @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_05}
- *    1. Set @p t to @p{(float)0.5*log1pf((x+x)/(one-x))}.
+ *    1. Set @p t to @p{(float)0.5 * log1pf((x + x) / (one - x))}.
  * 9. If @p hx is greater than or equal to @p 0:
  *    @llrref{LLRQ_LIBM_E_ATANHF___IEEE754_ATANHF_06}
  *    1. Return @p t.
@@ -196,17 +199,26 @@ __ieee754_atanhf(float x)
 	float t;
 	int32_t hx,ix;
 	GET_FLOAT_WORD(hx,x);
-	ix = hx&0x7fffffff;
-	if (ix>0x3f800000) 		/* |x|>1 */
-	    return (x-x)/(x-x);
-	if(ix==0x3f800000)
-	    return x/zero;
-	if(ix<0x31800000&&(huge+x)>zero) return x;	/* x<2**-28 */
+	ix = hx & 0x7fffffff;
+	if (ix > 0x3f800000) { 		/* |x|>1 */
+	    return (x - x) / (x - x);
+	}
+	if(ix == 0x3f800000) {
+	    return x / zero;
+	}
+	if(ix < 0x31800000 && (huge + x) > zero) {
+	    return x;	/* x<2**-28 */
+	}
 	SET_FLOAT_WORD(x,ix);
-	if(ix<0x3f000000) {		/* x < 0.5 */
-	    t = x+x;
-	    t = (float)0.5*log1pf(t+t*x/(one-x));
-	} else
-	    t = (float)0.5*log1pf((x+x)/(one-x));
-	if(hx>=0) return t; else return -t;
+	if(ix < 0x3f000000) {		/* x < 0.5 */
+	    t = x + x;
+	    t = (float)0.5 * log1pf(t + t * x / (one - x));
+	} else {
+	    t = (float)0.5 * log1pf((x + x) / (one - x));
+	}
+	if(hx >= 0) {
+	    return t;
+	} else {
+	    return -t;
+	}
 }

@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * log1p().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -118,9 +121,9 @@
 #include "math_private.h"
 
 static const double
-ln2_hi  =  6.93147180369123816490e-01,	/* 3fe62e42 fee00000 */
-ln2_lo  =  1.90821492927058770002e-10,	/* 3dea39ef 35793c76 */
-two54   =  1.80143985094819840000e+16,  /* 43500000 00000000 */
+ln2_hi = 6.93147180369123816490e-01,	/* 3fe62e42 fee00000 */
+ln2_lo = 1.90821492927058770002e-10,	/* 3dea39ef 35793c76 */
+two54 = 1.80143985094819840000e+16,  /* 43500000 00000000 */
 Lp1 = 6.666666666666735130e-01,  /* 3FE55555 55555593 */
 Lp2 = 3.999999999940941908e-01,  /* 3FD99999 9997FA04 */
 Lp3 = 2.857142874366239149e-01,  /* 3FD24924 94229359 */
@@ -211,20 +214,21 @@ static const double zero = 0.0;
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_01}: If @p hx, the high word of @p x, is less
  *   than @p{0x3FDA827A}, @p ax, the high word of @p x without its sign bit, is
  *   at least @p{0x3ff00000} and @p x is -1, @p log1p() shall return
- *   @p{-two54/zero}.
+ *   @p{-two54 / zero}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_03}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_02}: If @p hx, the high word of @p x, is less
  *   than @p{0x3FDA827A}, @p ax, the high word of @p x without its sign bit, is
  *   at least @p{0x3ff00000} and @p x is not -1 (@p x is less than -1, -infinity
- *   or a NaN with its sign bit set), @p log1p() shall return @p{(x-x)/(x-x)}.
+ *   or a NaN with its sign bit set), @p log1p() shall return @p{(x - x) / (x -
+ *   x)}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_04, HLRQ_LIBM_LOG1P_LOG1P_06}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_03}: If @p ax, the high word of @p x without
- *   its sign bit, is less than @p{0x3c900000} (@p{two54+x} is then greater than
- *   @p zero), @p log1p() shall return @p x.
+ *   its sign bit, is less than @p{0x3c900000} (@p{two54 + x} is then greater
+ *   than @p zero), @p log1p() shall return @p x.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01, HLRQ_LIBM_LOG1P_LOG1P_02}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_04}: If @p ax, the high word of @p x without
  *   its sign bit, is at least @p{0x3c900000} and less than @p{0x3e200000},
- *   @p log1p() shall return @p{x - x*x*0.5}.
+ *   @p log1p() shall return @p{x - x * x * 0.5}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_05}: If @p ax, the high word of @p x without
  *   its sign bit, is at least @p{0x3e200000} and either @p hx, the high word of
@@ -235,33 +239,35 @@ static const double zero = 0.0;
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_06}: If @p hx, the high word of @p x, is at
  *   least @p{0x7ff00000} (@p x is +infinity or a NaN without its sign bit),
- *   @p log1p() shall return @p{x+x}.
+ *   @p log1p() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_05, HLRQ_LIBM_LOG1P_LOG1P_06}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_07}: If @p x is greater than -1 and either
  *   @p hx, the high word of @p x, is at least @p{0x3FDA827A} and less than
  *   @p{0x43400000} or @p hx is negative and greater than
- *   @p{((int32_t)0xbfd2bec3)}, @p log1p() shall set @p u to @p{1.0+x}, @p hu to
- *   the high word of @p u, @p k to @p{(hu>>20)-1023} and @p c to @p{1.0-(u-x)}
- *   if @p k is greater than 0 and @p{x-(u-1.0)} if not, divided by @p u.
+ *   @p{((int32_t)0xbfd2bec3)}, @p log1p() shall set @p u to @p{1.0 + x}, @p hu
+ *   to the high word of @p u, @p k to @p{(hu >> 20) - 1023} and @p c to
+ *   @p{1.0 - (u - x)} if @p k is greater than 0 and @p{x - (u - 1.0)} if not,
+ *   divided by @p u.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_08}: If @p hx, the high word of @p x, is at
  *   least @p{0x43400000} and less than @p{0x7ff00000}, @p log1p() shall set
- *   @p u to @p x, @p hu to the high word of @p u, @p k to @p{(hu>>20)-1023} and
- *   @p c to 0.
+ *   @p u to @p x, @p hu to the high word of @p u, @p k to @p{(hu >> 20) - 1023}
+ *   and @p c to 0.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_09}: If @p x is finite and greater than -1,
  *   either @p hx, the high word of @p x, is at least @p{0x3FDA827A} or @p hx is
  *   negative and greater than @p{((int32_t)0xbfd2bec3)}, and @p hu masked with
  *   @p{0x000fffff} is less than @p{0x6a09e}, @p log1p() shall keep only the
  *   bits @p{0x000fffff} of @p hu, set the high word of @p u to
- *   @p{hu|0x3ff00000} and @p f to @p{u-1.0}.
+ *   @p{hu | 0x3ff00000} and @p f to @p{u - 1.0}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_10}: If @p x is finite and greater than -1,
  *   either @p hx, the high word of @p x, is at least @p{0x3FDA827A} or @p hx is
  *   negative and greater than @p{((int32_t)0xbfd2bec3)}, and @p hu masked with
  *   @p{0x000fffff} is at least @p{0x6a09e}, @p log1p() shall keep only the bits
  *   @p{0x000fffff} of @p hu, add 1 to @p k, set the high word of @p u to
- *   @p{hu|0x3fe00000}, @p hu to @p{(0x00100000-hu)>>2} and @p f to @p{u-1.0}.
+ *   @p{hu | 0x3fe00000}, @p hu to @p{(0x00100000 - hu) >> 2} and @p f to @p{u -
+ *   1.0}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_11}: If @p x is finite and greater than -1,
  *   @p ax is at least @p{0x3e200000}, @p hu is 0, @p f is 0 and @p k is 0,
@@ -269,29 +275,31 @@ static const double zero = 0.0;
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_12}: If @p x is finite and greater than -1,
  *   @p ax is at least @p{0x3e200000}, @p hu is 0, @p f is 0 and @p k is not 0,
- *   @p log1p() shall add @p{k*ln2_lo} to @p c and return @p{k*ln2_hi+c}.
+ *   @p log1p() shall add @p{k * ln2_lo} to @p c and return @p{k * ln2_hi + c}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_13}: If @p x is finite and greater than -1,
  *   @p ax is at least @p{0x3e200000}, @p hu is 0, @p f is not 0 and @p k is 0,
- *   @p log1p() shall return @p{f-R}, with @p R
- *   @p{hfsq*(1.0-0.66666666666666666*f)} and @p hfsq @p{0.5*f*f}.
+ *   @p log1p() shall return @p{f - R}, with @p R
+ *   @p{hfsq * (1.0 - 0.66666666666666666 * f)} and @p hfsq @p{0.5 * f * f}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_14}: If @p x is finite and greater than -1,
  *   @p ax is at least @p{0x3e200000}, @p hu is 0, @p f is not 0 and @p k is not
- *   0, @p log1p() shall return @p{k*ln2_hi-((R-(k*ln2_lo+c))-f)}, with @p R
- *   @p{hfsq*(1.0-0.66666666666666666*f)} and @p hfsq @p{0.5*f*f}.
+ *   0, @p log1p() shall return @p{k * ln2_hi - ((R - (k * ln2_lo + c)) - f)},
+ *   with @p R @p{hfsq * (1.0 - 0.66666666666666666 * f)} and @p hfsq @p{0.5 *
+ *   f * f}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_15}: If @p x is finite and greater than -1,
  *   @p ax is at least @p{0x3e200000}, @p hu is not 0 and @p k is 0, @p log1p()
- *   shall return @p{f-(hfsq-s*(hfsq+R))}, with @p hfsq @p{0.5*f*f}, @p s
- *   @p{f/(2.0+f)}, @p z @p{s*s} and @p R
- *   @p{z*(Lp1+z*(Lp2+z*(Lp3+z*(Lp4+z*(Lp5+z*(Lp6+z*Lp7))))))}.
+ *   shall return @p{f - (hfsq - s * (hfsq + R))}, with @p hfsq @p{0.5 * f * f},
+ *   @p s @p{f / (2.0 + f)}, @p z @p{s * s} and @p R @p{z * (Lp1 + z * (Lp2 +
+ *   z * (Lp3 + z * (Lp4 + z * (Lp5 + z * (Lp6 + z * Lp7))))))}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  * - @llrid{LLRQ_LIBM_LOG1P_LOG1P_16}: If @p x is finite and greater than -1,
  *   @p ax is at least @p{0x3e200000}, @p hu is not 0 and @p k is not 0,
- *   @p log1p() shall return @p{k*ln2_hi-((hfsq-(s*(hfsq+R)+(k*ln2_lo+c)))-f)},
- *   with @p hfsq @p{0.5*f*f}, @p s @p{f/(2.0+f)}, @p z @p{s*s} and @p R
- *   @p{z*(Lp1+z*(Lp2+z*(Lp3+z*(Lp4+z*(Lp5+z*(Lp6+z*Lp7))))))}.
+ *   @p log1p() shall return @p{k * ln2_hi - ((hfsq - (s * (hfsq + R) + (k *
+ *   ln2_lo + c))) - f)}, with @p hfsq @p{0.5 * f * f}, @p s @p{f / (2.0 + f)},
+ *   @p z @p{s * s} and @p R @p{z * (Lp1 + z * (Lp2 + z * (Lp3 + z * (Lp4 + z *
+ *   (Lp5 + z * (Lp6 + z * Lp7))))))}.
  *   @traced_from{HLRQ_LIBM_LOG1P_LOG1P_01}
  *
  * @design
@@ -322,7 +330,7 @@ static const double zero = 0.0;
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_11}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_12},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_13}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_14},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_15}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_16}
- * 4. Set @p ax to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_01},
+ * 4. Set @p ax to @p{hx & 0x7fffffff}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_01},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_02}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_03},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_04}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_05},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_06}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_07},
@@ -346,16 +354,16 @@ static const double zero = 0.0;
  *    1. If @p ax is greater than or equal to @p{0x3ff00000}:
  *       @llrref{LLRQ_LIBM_LOG1P_LOG1P_01}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_02}
  *       1. If @p x is equal to @p{-1.0}: @llrref{LLRQ_LIBM_LOG1P_LOG1P_01}
- *          1. Return @p{-two54/zero}.
+ *          1. Return @p{-two54 / zero}.
  *       2. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_02}
- *          1. Return @p{(x-x)/(x-x)}.
+ *          1. Return @p{(x - x) / (x - x)}.
  *    2. If @p ax is less than @p{0x3e200000}:
  *       @llrref{LLRQ_LIBM_LOG1P_LOG1P_03}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_04}
- *       1. If @p{two54+x} is greater than @p zero and @p ax is less than
+ *       1. If @p{two54 + x} is greater than @p zero and @p ax is less than
  *          @p{0x3c900000}: @llrref{LLRQ_LIBM_LOG1P_LOG1P_03}
  *          1. Return @p x.
  *       2. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_04}
- *          1. Return @p{x - x*x*0.5}.
+ *          1. Return @p{x - x * x * 0.5}.
  *    3. If @p hx is greater than @p 0 or @p hx is less than or equal to
  *       @p{((int32_t)0xbfd2bec3)}: @llrref{LLRQ_LIBM_LOG1P_LOG1P_05}
  *       1. Set @p k to @p 0.
@@ -363,35 +371,35 @@ static const double zero = 0.0;
  *       3. Set @p hu to @p 1.
  * 7. If @p hx is greater than or equal to @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_06}
- *    1. Return @p{x+x}.
+ *    1. Return @p{x + x}.
  * 8. If @p k is not equal to @p 0: @llrref{LLRQ_LIBM_LOG1P_LOG1P_07},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_08}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_09},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_10}
  *    1. If @p hx is less than @p{0x43400000}: @llrref{LLRQ_LIBM_LOG1P_LOG1P_07}
- *       1. Set @p u to @p{1.0+x}.
+ *       1. Set @p u to @p{1.0 + x}.
  *       2. Use the macro @p GET_HIGH_WORD() with the arguments @p hu and @p u.
- *       3. Set @p k to @p{(hu>>20)-1023}.
- *       4. Set @p c to @p{1.0-(u-x)} if @p k is greater than @p 0, otherwise
- *          @p{x-(u-1.0)}.
+ *       3. Set @p k to @p{(hu >> 20) - 1023}.
+ *       4. Set @p c to @p{1.0 - (u - x)} if @p k is greater than @p 0,
+ *          otherwise @p{x - (u - 1.0)}.
  *       5. Divide @p c by @p u.
  *    2. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_08}
  *       1. Set @p u to @p x.
  *       2. Use the macro @p GET_HIGH_WORD() with the arguments @p hu and @p u.
- *       3. Set @p k to @p{(hu>>20)-1023}.
+ *       3. Set @p k to @p{(hu >> 20) - 1023}.
  *       4. Set @p c to @p 0.
  *    3. Keep only the bits @p{0x000fffff} of @p hu.
  *       @llrref{LLRQ_LIBM_LOG1P_LOG1P_09}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_10}
  *    4. If @p hu is less than @p{0x6a09e}: @llrref{LLRQ_LIBM_LOG1P_LOG1P_09}
  *       1. Use the macro @p SET_HIGH_WORD() with the arguments @p u and
- *          @p{hu|0x3ff00000}.
+ *          @p{hu | 0x3ff00000}.
  *    5. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_10}
  *       1. Add @p 1 to @p k.
  *       2. Use the macro @p SET_HIGH_WORD() with the arguments @p u and
- *          @p{hu|0x3fe00000}.
- *       3. Set @p hu to @p{(0x00100000-hu)>>2}.
- *    6. Set @p f to @p{u-1.0}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_09},
+ *          @p{hu | 0x3fe00000}.
+ *       3. Set @p hu to @p{(0x00100000 - hu) >> 2}.
+ *    6. Set @p f to @p{u - 1.0}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_09},
  *       @llrref{LLRQ_LIBM_LOG1P_LOG1P_10}
- * 9. Set @p hfsq to @p{0.5*f*f}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_11},
+ * 9. Set @p hfsq to @p{0.5 * f * f}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_11},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_12}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_13},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_14}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_15},
  *    @llrref{LLRQ_LIBM_LOG1P_LOG1P_16}
@@ -403,24 +411,26 @@ static const double zero = 0.0;
  *        1. If @p k is equal to @p 0: @llrref{LLRQ_LIBM_LOG1P_LOG1P_11}
  *           1. Return @p zero.
  *        2. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_12}
- *           1. Add @p{k*ln2_lo} to @p c.
- *           2. Return @p{k*ln2_hi+c}.
- *     2. Set @p R to @p{hfsq*(1.0-0.66666666666666666*f)}.
+ *           1. Add @p{k * ln2_lo} to @p c.
+ *           2. Return @p{k * ln2_hi + c}.
+ *     2. Set @p R to @p{hfsq * (1.0 - 0.66666666666666666 * f)}.
  *        @llrref{LLRQ_LIBM_LOG1P_LOG1P_13}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_14}
  *     3. If @p k is equal to @p 0: @llrref{LLRQ_LIBM_LOG1P_LOG1P_13}
- *        1. Return @p{f-R}.
+ *        1. Return @p{f - R}.
  *     4. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_14}
- *        1. Return @p{k*ln2_hi-((R-(k*ln2_lo+c))-f)}.
- * 11. Set @p s to @p{f/(2.0+f)}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_15},
+ *        1. Return @p{k * ln2_hi - ((R - (k * ln2_lo + c)) - f)}.
+ * 11. Set @p s to @p{f / (2.0 + f)}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_15},
  *     @llrref{LLRQ_LIBM_LOG1P_LOG1P_16}
- * 12. Set @p z to @p{s*s}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_15},
+ * 12. Set @p z to @p{s * s}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_15},
  *     @llrref{LLRQ_LIBM_LOG1P_LOG1P_16}
- * 13. Set @p R to @p{z*(Lp1+z*(Lp2+z*(Lp3+z*(Lp4+z*(Lp5+z*(Lp6+z*Lp7))))))}.
- *     @llrref{LLRQ_LIBM_LOG1P_LOG1P_15}, @llrref{LLRQ_LIBM_LOG1P_LOG1P_16}
+ * 13. Set @p R to @p{z * (Lp1 + z * (Lp2 + z * (Lp3 + z * (Lp4 + z * (Lp5 + z *
+ *     (Lp6 + z * Lp7))))))}. @llrref{LLRQ_LIBM_LOG1P_LOG1P_15},
+ *     @llrref{LLRQ_LIBM_LOG1P_LOG1P_16}
  * 14. If @p k is equal to @p 0: @llrref{LLRQ_LIBM_LOG1P_LOG1P_15}
- *     1. Return @p{f-(hfsq-s*(hfsq+R))}.
+ *     1. Return @p{f - (hfsq - s * (hfsq + R))}.
  * 15. Otherwise: @llrref{LLRQ_LIBM_LOG1P_LOG1P_16}
- *     1. Return @p{k*ln2_hi-((hfsq-(s*(hfsq+R)+(k*ln2_lo+c)))-f)}.
+ *     1. Return @p{k * ln2_hi - ((hfsq - (s * (hfsq + R) + (k * ln2_lo + c))) -
+ *        f)}.
  *
  * @calls
  * None.
@@ -434,60 +444,80 @@ log1p(double x)
 	f = c = 0;
 	hu = 0;
 	GET_HIGH_WORD(hx,x);
-	ax = hx&0x7fffffff;
+	ax = hx & 0x7fffffff;
 
 	k = 1;
 	if (hx < 0x3FDA827A) {			/* x < 0.41422  */
-	    if(ax>=0x3ff00000) {		/* x <= -1.0 */
-		if(x==-1.0) return -two54/zero; /* log1p(-1)=+inf */
-		else return (x-x)/(x-x);	/* log1p(x<-1)=NaN */
+	    if(ax >= 0x3ff00000) {		/* x <= -1.0 */
+		if(x == -1.0) {
+		    return -two54 / zero; /* log1p(-1)=+inf */
+		} else {
+		    return (x - x) / (x - x);	/* log1p(x<-1)=NaN */
+		}
 	    }
-	    if(ax<0x3e200000) {			/* |x| < 2**-29 */
-		if(two54+x>zero			/* raise inexact */
-	            &&ax<0x3c900000) 		/* |x| < 2**-54 */
+	    if(ax < 0x3e200000) {			/* |x| < 2**-29 */
+		if(two54 + x > zero			/* raise inexact */
+	            && ax < 0x3c900000) { 		/* |x| < 2**-54 */
 		    return x;
-		else
-		    return x - x*x*0.5;
+		} else {
+		    return x - x * x * 0.5;
+		}
 	    }
-	    if(hx>0||hx<=((int32_t)0xbfd2bec3)) {
-		k=0;f=x;hu=1;}	/* -0.2929<x<0.41422 */
+	    if(hx > 0 || hx <= ((int32_t)0xbfd2bec3)) {
+		k = 0;f = x;hu = 1;}	/* -0.2929<x<0.41422 */
 	}
-	if (hx >= 0x7ff00000) return x+x;
-	if(k!=0) {
-	    if(hx<0x43400000) {
-		u  = 1.0+x;
+	if (hx >= 0x7ff00000) {
+	    return x + x;
+	}
+	if(k != 0) {
+	    if(hx < 0x43400000) {
+		u = 1.0 + x;
 		GET_HIGH_WORD(hu,u);
-	        k  = (hu>>20)-1023;
-	        c  = (k>0)? 1.0-(u-x):x-(u-1.0);/* correction term */
+	        k = (hu >> 20) - 1023;
+	        /* correction term */
+	        c = (k > 0) ? 1.0 - (u - x) : x - (u - 1.0);
 		c /= u;
 	    } else {
-		u  = x;
+		u = x;
 		GET_HIGH_WORD(hu,u);
-	        k  = (hu>>20)-1023;
-		c  = 0;
+	        k = (hu >> 20) - 1023;
+		c = 0;
 	    }
 	    hu &= 0x000fffff;
-	    if(hu<0x6a09e) {
-	        SET_HIGH_WORD(u,hu|0x3ff00000);	/* normalize u */
+	    if(hu < 0x6a09e) {
+	        SET_HIGH_WORD(u,hu | 0x3ff00000);	/* normalize u */
 	    } else {
 	        k += 1;
-		SET_HIGH_WORD(u,hu|0x3fe00000);	/* normalize u/2 */
-	        hu = (0x00100000-hu)>>2;
+		SET_HIGH_WORD(u,hu | 0x3fe00000);	/* normalize u/2 */
+	        hu = (0x00100000 - hu) >> 2;
 	    }
-	    f = u-1.0;
+	    f = u - 1.0;
 	}
-	hfsq=0.5*f*f;
-	if(hu==0) {	/* |f| < 2**-20 */
-	    if(f==zero) { if(k==0) return zero;
-			  else {c += k*ln2_lo; return k*ln2_hi+c;}
+	hfsq = 0.5 * f * f;
+	if(hu == 0) {	/* |f| < 2**-20 */
+	    if(f == zero) {
+		if(k == 0) {
+		    return zero;
+		} else {
+		    c += k * ln2_lo;
+		    return k * ln2_hi + c;
+		}
 	    }
-	    R = hfsq*(1.0-0.66666666666666666*f);
-	    if(k==0) return f-R; else
-	    	     return k*ln2_hi-((R-(k*ln2_lo+c))-f);
+	    R = hfsq * (1.0 - 0.66666666666666666 * f);
+	    if(k == 0) {
+		return f - R;
+	    } else {
+		return k * ln2_hi - ((R - (k * ln2_lo + c)) - f);
+	    }
 	}
- 	s = f/(2.0+f);
-	z = s*s;
-	R = z*(Lp1+z*(Lp2+z*(Lp3+z*(Lp4+z*(Lp5+z*(Lp6+z*Lp7))))));
-	if(k==0) return f-(hfsq-s*(hfsq+R)); else
-		 return k*ln2_hi-((hfsq-(s*(hfsq+R)+(k*ln2_lo+c)))-f);
+ 	s = f / (2.0 + f);
+	z = s * s;
+	R = z * (Lp1 + z * (Lp2 + z * (Lp3 + z * (Lp4 + z * (Lp5 + z * (Lp6 +
+	    z * Lp7))))));
+	if(k == 0) {
+	    return f - (hfsq - s * (hfsq + R));
+	} else {
+	    return k * ln2_hi - ((hfsq - (s * (hfsq + R) + (k * ln2_lo + c))) -
+		f);
+	}
 }

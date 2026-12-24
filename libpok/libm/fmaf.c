@@ -36,6 +36,9 @@
  * USE_BUILTIN_FMAF and _RENAME_FMAF, which no build defines, are left out; the
  * comments that described the functions are in their Doxygen headers; the file
  * and the functions have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -360,8 +363,9 @@ add_and_denormalize(float a, float b, int scale)
 			hibits += 1 - (((hibits ^ lobits) >> 30) & 2);
 			SET_FLOAT_WORD(sum.hi, hibits);
 		}
-		if (bits_lost == 1)
+		if (bits_lost == 1) {
 			feraiseexcept(FE_UNDERFLOW);
+		}
 	}
 	return (ldexpf(sum.hi, scale));
 }
@@ -859,14 +863,18 @@ fmaf(float x, float y, float z)
 	 * return values here are crucial in handling special cases involving
 	 * infinities, NaNs, overflows, and signed zeroes correctly.
 	 */
-	if (x == 0 || y == 0)
+	if (x == 0 || y == 0) {
 		return (x * y + z);
-	if (z == 0)
+	}
+	if (z == 0) {
 		return (x * y);
-	if (!isfinite(x) || !isfinite(y))
+	}
+	if (!isfinite(x) || !isfinite(y)) {
 		return (x * y + z);
-	if (!isfinite(z))
+	}
+	if (!isfinite(z)) {
 		return (z);
+	}
 
 	xs = frexpf(x, &ex);
 	ys = frexpf(y, &ey);
@@ -883,32 +891,37 @@ fmaf(float x, float y, float z)
 	 */
 	if (spread < -FLT_MANT_DIG - 1) {
 		feraiseexcept(FE_INEXACT);
-		if (!isnormal(z))
+		if (!isnormal(z)) {
 			feraiseexcept(FE_UNDERFLOW);
+		}
 		switch (oround) {
 		case FE_TONEAREST:
 			return (z);
 		case FE_TOWARDZERO:
-			if ((x > 0) ^ (y < 0) ^ (z < 0))
+			if ((x > 0) ^ (y < 0) ^ (z < 0)) {
 				return (z);
-			else
+			} else {
 				return (nextafterf(z, 0));
+			}
 		case FE_DOWNWARD:
-			if ((x > 0) ^ (y < 0))
+			if ((x > 0) ^ (y < 0)) {
 				return (z);
-			else
+			} else {
 				return (nextafterf(z, -INFINITY));
+			}
 		default:	/* FE_UPWARD */
-			if ((x > 0) ^ (y < 0))
+			if ((x > 0) ^ (y < 0)) {
 				return (nextafterf(z, INFINITY));
-			else
+			} else {
 				return (z);
+			}
 		}
 	}
-	if (spread <= FLT_MANT_DIG * 2)
+	if (spread <= FLT_MANT_DIG * 2) {
 		zs = ldexpf(zs, -spread);
-	else
+	} else {
 		zs = copysignf(FLT_MIN, zs);
+	}
 
 	inexact = fetestexcept(FE_INEXACT);
 	fesetround(FE_TONEAREST);
@@ -931,8 +944,9 @@ fmaf(float x, float y, float z)
 	 * or xy.hi + zs does not fit in a float.  The operations
 	 * below raise it when x*y + z is inexact.
 	 */
-	if (inexact == 0)
+	if (inexact == 0) {
 		feclearexcept(FE_INEXACT);
+	}
 
 	spread = ex + ey;
 
@@ -957,16 +971,18 @@ fmaf(float x, float y, float z)
 		/* work around clang issue #8472 */
 		volatile float vlo = sum.lo;
 		ret = ldexpf(sum.hi + vlo, spread);
-		if (sum.lo != 0 && fabsf(ret) < FLT_MIN)
+		if (sum.lo != 0 && fabsf(ret) < FLT_MIN) {
 			feraiseexcept(FE_UNDERFLOW);
+		}
 		return (ret);
 	}
 
 	adj = add_adjusted(r.lo, xy.lo);
 
 	/* After cancellation, r.hi can be normal while the sum is not. */
-	if (spread + ilogbf(r.hi + adj) > -127)
+	if (spread + ilogbf(r.hi + adj) > -127) {
 		return (ldexpf(r.hi + adj, spread));
-	else
+	} else {
 		return (add_and_denormalize(r.hi, adj, spread));
+	}
 }

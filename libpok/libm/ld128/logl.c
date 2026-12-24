@@ -64,6 +64,9 @@
  * external function declared in math_private.h (it was static inline), for
  * tgammal() of libpok/libm/ld128/tgammal.c, which needs the logarithm in extra
  * precision; the IDs of its requirements are renamed with it.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -86,24 +89,24 @@
 static const long double
 P2 = -0.5L,
 /*  0x15555555555555555555555554d42.0p-114L */
-P3 =  3.33333333333333333333333333333233795e-1L,
+P3 = 3.33333333333333333333333333333233795e-1L,
 /* -0x1ffffffffffffffffffffffdab14e.0p-115L */
 P4 = -2.49999999999999999999999999941139296e-1L,
 /*  0x19999999999999999999a6d3567f4.0p-115L */
-P5 =  2.00000000000000000000000085468039943e-1L,
+P5 = 2.00000000000000000000000085468039943e-1L,
 /* -0x15555555555555555567267a58e13.0p-115L */
 P6 = -1.66666666666666666666696142372698408e-1L,
 /*  0x1249249249249248ed79a0ae434de.0p-115L */
-P7 =  1.42857142857142857119522943477166120e-1L,
+P7 = 1.42857142857142857119522943477166120e-1L,
 /* -0x1fffffffffffffa13e91765e46140.0p-116L */
 P8 = -1.24999999999999994863289015033581301e-1L;
 /* Double precision gives ~ 53 + log2(P9 * max(|d|)**8) ~= 120 bits. */
 static const double
-P9 =  1.1111111111111401e-1,		/*  0x1c71c71c71c7ed.0p-56 */
+P9 = 1.1111111111111401e-1,		/*  0x1c71c71c71c7ed.0p-56 */
 P10 = -1.0000000000040135e-1,		/* -0x199999999a0a92.0p-56 */
-P11 =  9.0909090728136258e-2,		/*  0x1745d173962111.0p-56 */
+P11 = 9.0909090728136258e-2,		/*  0x1745d173962111.0p-56 */
 P12 = -8.3333318851855284e-2,		/* -0x1555551722c7a3.0p-56 */
-P13 =  7.6928634666404178e-2,		/*  0x13b1985204a4ae.0p-56 */
+P13 = 7.6928634666404178e-2,		/*  0x13b1985204a4ae.0p-56 */
 P14 = -7.1626810078462499e-2;		/* -0x12562276cdc5d0.0p-56 */
 
 static volatile const double zero = 0;
@@ -530,13 +533,13 @@ static const logl_utbl_t U[LOGL_TSIZE] = {
  * slow long double precision multiplication.
  */
 static const double
-invln10_hi =  4.3429448176175356e-1,		/*  0x1bcb7b15000000.0p-54 */
-invln2_hi =  1.4426950402557850e0;		/*  0x17154765000000.0p-52 */
+invln10_hi = 4.3429448176175356e-1,		/*  0x1bcb7b15000000.0p-54 */
+invln2_hi = 1.4426950402557850e0;		/*  0x17154765000000.0p-52 */
 static const long double
 /*  0x137287195355baaafad33dc323ee3.0p-145L */
-invln10_lo =  1.41498268538580090791605082294397000e-10L,
+invln10_lo = 1.41498268538580090791605082294397000e-10L,
 /*  0x15c17f0bbbe87fed0691d3e88eb57.0p-143L */
-invln2_lo =  6.33178418956604368501892137426645911e-10L,
+invln2_lo = 6.33178418956604368501892137426645911e-10L,
 invln10_lo_plus_hi = invln10_lo + invln10_hi,
 invln2_lo_plus_hi = invln2_lo + invln2_hi;
 
@@ -753,8 +756,9 @@ __k_logl(long double x, logl_ld_t *rp)
 	EXTRACT_LDBL128_WORDS(hx, lx, llx, x);
 	k = -16383;
 #if 0 /* Hard to do efficiently.  Don't do it until we support all modes. */
-	if (x == 1)
+	if (x == 1) {
 		RETURN1(rp, 0);		/* log(1) = +0 in all rounding modes */
+	}
 #endif
 	if (hx == 0 || hx >= 0x8000) {	/* zero, negative or subnormal? */
 		if (((hx & 0x7fff) | lx | llx) == 0) {
@@ -1096,14 +1100,16 @@ log1pl(long double x)
 	if (hx < 0x3fff) {		/* x < 1, or x neg NaN */
 		ax = hx & 0x7fff;
 		if (ax >= 0x3fff) {	/* x <= -1, or x neg NaN */
-			if (ax == 0x3fff && (lx | llx) == 0)
+			if (ax == 0x3fff && (lx | llx) == 0) {
 				return (-1 / zero);	/* log1p(-1) = -Inf */
+			}
 			/* log1p(x < 1, or x NaN) = qNaN: */
 			return ((x - x) / (x - x));
 		}
 		if (ax <= 0x3f8d) {	/* |x| < 2**-113 */
-			if ((int)x == 0)
+			if ((int)x == 0) {
 				return (x);	/* x with inexact if x != 0 */
+			}
 		}
 		f_hi = 1;
 		f_lo = x;
@@ -1258,8 +1264,9 @@ logl(long double x)
 	logl_ld_t r;
 
 	__k_logl(x, &r);
-	if (!r.lo_set)
+	if (!r.lo_set) {
 		return (r.hi);
+	}
 	return (r.hi + r.lo);
 }
 
@@ -1375,8 +1382,9 @@ log10l(long double x)
 	long double hi, lo, w;
 
 	__k_logl(x, &r);
-	if (!r.lo_set)
+	if (!r.lo_set) {
 		return (r.hi);
+	}
 	w = r.hi + r.lo;
 	r.lo = (r.hi - w) + r.lo;
 	r.hi = w;
@@ -1492,8 +1500,9 @@ log2l(long double x)
 	long double hi, lo, w;
 
 	__k_logl(x, &r);
-	if (!r.lo_set)
+	if (!r.lo_set) {
 		return (r.hi);
+	}
 	w = r.hi + r.lo;
 	r.lo = (r.hi - w) + r.lo;
 	r.hi = w;

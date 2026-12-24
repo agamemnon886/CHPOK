@@ -28,6 +28,8 @@
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * atan2().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -147,9 +149,10 @@ atan2(double y, double x)	/* wrapper atan2 */
 	double z;
 	z = __ieee754_atan2(y,x);
       return z;
-	if(x==0.0&&y==0.0) {
+	if(x == 0.0 && y == 0.0) {
 	        return __kernel_standard(y,x,3); /* atan2(+-0,+-0) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

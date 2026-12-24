@@ -28,6 +28,8 @@
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * hypot().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -125,10 +127,13 @@ hypot(double x, double y)/* wrapper hypot */
 #else
 	double z;
 	z = __ieee754_hypot(x,y);
-	if(_LIB_VERSION == _IEEE_) return z;
-	if((!finite(z))&&finite(x)&&finite(y))
-	    return __kernel_standard(x,y,4); /* hypot overflow */
-	else
+	if(_LIB_VERSION == _IEEE_) {
 	    return z;
+	}
+	if((!finite(z)) && finite(x) && finite(y)) {
+	    return __kernel_standard(x,y,4); /* hypot overflow */
+	} else {
+	    return z;
+	}
 #endif
 }

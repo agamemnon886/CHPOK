@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * atan().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -102,8 +105,8 @@ static const double aT[] = {
 };
 
 	static const double
-one   = 1.0,
-huge   = 1.0e300;
+one = 1.0,
+huge = 1.0e300;
 
 /**
  * @funcname atan
@@ -164,35 +167,37 @@ huge   = 1.0e300;
  * @llr
  * - @llrid{LLRQ_LIBM_ATAN_ATAN_01}: If @p ix is at least @p{0x44100000} and
  *   @p ix is greater than @p{0x7ff00000}, or is @p{0x7ff00000} and @p low, the
- *   low word of @p x, is not 0 (@p x is a NaN), @p atan() shall return @p{x+x}.
+ *   low word of @p x, is not 0 (@p x is a NaN), @p atan() shall return @p{x +
+ *   x}.
  *   @traced_from{HLRQ_LIBM_ATAN_ATAN_04}
  * - @llrid{LLRQ_LIBM_ATAN_ATAN_02}: If @p ix is at least @p{0x44100000}, @p x
  *   is not a NaN and @p hx is greater than 0, @p atan() shall return
- *   @p{atanhi[3]+atanlo[3]}.
+ *   @p{atanhi[3] + atanlo[3]}.
  *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01, HLRQ_LIBM_ATAN_ATAN_03}
  * - @llrid{LLRQ_LIBM_ATAN_ATAN_03}: If @p ix is at least @p{0x44100000}, @p x
  *   is not a NaN and @p hx is not greater than 0, @p atan() shall return
- *   @p{-atanhi[3]-atanlo[3]}.
+ *   @p{-atanhi[3] - atanlo[3]}.
  *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01, HLRQ_LIBM_ATAN_ATAN_03}
  * - @llrid{LLRQ_LIBM_ATAN_ATAN_04}: If @p ix is less than @p{0x3e200000}
- *   (@p{huge+x} is then greater than @p one), @p atan() shall return @p x.
+ *   (@p{huge + x} is then greater than @p one), @p atan() shall return @p x.
  *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01, HLRQ_LIBM_ATAN_ATAN_02}
  * - @llrid{LLRQ_LIBM_ATAN_ATAN_05}: If @p ix is at least @p{0x3e200000} and
- *   less than @p{0x3fdc0000}, @p atan() shall return @p{x - x*(s1+s2)}, with
- *   @p s1 and @p s2 the odd and even terms of the polynomial of @p{aT[0]} to
- *   @p{aT[10]} in @p z, the square of @p x.
+ *   less than @p{0x3fdc0000}, @p atan() shall return @p{x - x * (s1 + s2)},
+ *   with @p s1 and @p s2 the odd and even terms of the polynomial of @p{aT[0]}
+ *   to @p{aT[10]} in @p z, the square of @p x.
  *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01}
  * - @llrid{LLRQ_LIBM_ATAN_ATAN_06}: If @p ix is at least @p{0x3fdc0000} and
  *   less than @p{0x44100000}, @p atan() shall call @p fabs() once with @p x
- *   and, with @p a the result, set @p id and @p x to 0 and @p{(2*a-1)/(2+a)} if
- *   @p ix is less than @p{0x3fe60000}, to 1 and @p{(a-1)/(a+1)} if it is at
- *   least @p{0x3fe60000} and less than @p{0x3ff30000}, to 2 and
- *   @p{(a-1.5)/(1+1.5*a)} if it is at least @p{0x3ff30000} and less than
- *   @p{0x40038000}, and to 3 and @p{-1/a} if it is at least @p{0x40038000}.
+ *   and, with @p a the result, set @p id and @p x to 0 and @p{(2 * a - 1) /
+ *   (2 + a)} if @p ix is less than @p{0x3fe60000}, to 1 and @p{(a - 1) / (a +
+ *   1)} if it is at least @p{0x3fe60000} and less than @p{0x3ff30000}, to 2 and
+ *   @p{(a - 1.5) / (1 + 1.5 * a)} if it is at least @p{0x3ff30000} and less
+ *   than @p{0x40038000}, and to 3 and @p{-1 / a} if it is at least
+ *   @p{0x40038000}.
  *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01}
  * - @llrid{LLRQ_LIBM_ATAN_ATAN_07}: If @p ix is at least @p{0x3fdc0000} and
  *   less than @p{0x44100000}, @p atan() shall return @p{-z} if @p hx is less
- *   than 0, and @p z if it is not, with @p z @p{atanhi[id] - ((x*(s1+s2) -
+ *   than 0, and @p z if it is not, with @p z @p{atanhi[id] - ((x * (s1 + s2) -
  *   atanlo[id]) - x)} and @p s1 and @p s2 the terms of the polynomial in the
  *   square of the reduced @p x.
  *   @traced_from{HLRQ_LIBM_ATAN_ATAN_01}
@@ -203,7 +208,7 @@ huge   = 1.0e300;
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_03}, @llrref{LLRQ_LIBM_ATAN_ATAN_04},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}, @llrref{LLRQ_LIBM_ATAN_ATAN_06},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
- * 2. Set @p ix to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_ATAN_ATAN_01},
+ * 2. Set @p ix to @p{hx & 0x7fffffff}. @llrref{LLRQ_LIBM_ATAN_ATAN_01},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_02}, @llrref{LLRQ_LIBM_ATAN_ATAN_03},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_04}, @llrref{LLRQ_LIBM_ATAN_ATAN_05},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_06}, @llrref{LLRQ_LIBM_ATAN_ATAN_07}
@@ -214,15 +219,15 @@ huge   = 1.0e300;
  *    2. If @p ix is greater than @p{0x7ff00000} or (@p ix is equal to
  *       @p{0x7ff00000} and @p low is not equal to @p 0):
  *       @llrref{LLRQ_LIBM_ATAN_ATAN_01}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    3. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_ATAN_ATAN_02}
- *       1. Return @p{atanhi[3]+atanlo[3]}.
+ *       1. Return @p{atanhi[3] + atanlo[3]}.
  *    4. Otherwise: @llrref{LLRQ_LIBM_ATAN_ATAN_03}
- *       1. Return @p{-atanhi[3]-atanlo[3]}.
+ *       1. Return @p{-atanhi[3] - atanlo[3]}.
  * 4. If @p ix is less than @p{0x3fdc0000}: @llrref{LLRQ_LIBM_ATAN_ATAN_04},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}
  *    1. If @p ix is less than @p{0x3e200000}: @llrref{LLRQ_LIBM_ATAN_ATAN_04}
- *       1. If @p{huge+x} is greater than @p{one}:
+ *       1. If @p{huge + x} is greater than @p{one}:
  *          1. Return @p x.
  *    2. Set @p id to @p -1. @llrref{LLRQ_LIBM_ATAN_ATAN_05}
  * 5. Otherwise: @llrref{LLRQ_LIBM_ATAN_ATAN_06},
@@ -231,30 +236,32 @@ huge   = 1.0e300;
  *    2. If @p ix is less than @p{0x3ff30000}:
  *       1. If @p ix is less than @p{0x3fe60000}:
  *          1. Set @p id to @p 0.
- *          2. Set @p x to @p{(2.0*x-one)/(2.0+x)}.
+ *          2. Set @p x to @p{(2.0 * x - one) / (2.0 + x)}.
  *       2. Otherwise:
  *          1. Set @p id to @p 1.
- *          2. Set @p x to @p{(x-one)/(x+one)}.
+ *          2. Set @p x to @p{(x - one) / (x + one)}.
  *    3. Otherwise:
  *       1. If @p ix is less than @p{0x40038000}:
  *          1. Set @p id to @p 2.
- *          2. Set @p x to @p{(x-1.5)/(one+1.5*x)}.
+ *          2. Set @p x to @p{(x - 1.5) / (one + 1.5 * x)}.
  *       2. Otherwise:
  *          1. Set @p id to @p 3.
- *          2. Set @p x to @p{-1.0/x}.
- * 6. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
+ *          2. Set @p x to @p{-1.0 / x}.
+ * 6. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
- * 7. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
+ * 7. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
  *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
  * 8. Set @p s1 to
- *    @p{z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))))}.
- *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}, @llrref{LLRQ_LIBM_ATAN_ATAN_07}
- * 9. Set @p s2 to @p{w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))))}.
- *    @llrref{LLRQ_LIBM_ATAN_ATAN_05}, @llrref{LLRQ_LIBM_ATAN_ATAN_07}
+ *    @p{z * (aT[0] + w * (aT[2] + w * (aT[4] + w * (aT[6] + w * (aT[8] + w *
+ *    aT[10])))))}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
+ * 9. Set @p s2 to @p{w * (aT[1] + w * (aT[3] + w * (aT[5] + w * (aT[7] + w *
+ *    aT[9]))))}. @llrref{LLRQ_LIBM_ATAN_ATAN_05},
+ *    @llrref{LLRQ_LIBM_ATAN_ATAN_07}
  * 10. If @p id is less than @p 0: @llrref{LLRQ_LIBM_ATAN_ATAN_05}
- *     1. Return @p{x - x*(s1+s2)}.
+ *     1. Return @p{x - x * (s1 + s2)}.
  * 11. Otherwise: @llrref{LLRQ_LIBM_ATAN_ATAN_07}
- *     1. Set @p z to @p{atanhi[id] - ((x*(s1+s2) - atanlo[id]) - x)}.
+ *     1. Set @p z to @p{atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x)}.
  *     2. Return @p{-z} if @p hx is less than @p 0, otherwise @p z.
  *
  * @calls
@@ -267,44 +274,52 @@ atan(double x)
 	int32_t ix,hx,id;
 
 	GET_HIGH_WORD(hx,x);
-	ix = hx&0x7fffffff;
-	if(ix>=0x44100000) {	/* if |x| >= 2^66 */
+	ix = hx & 0x7fffffff;
+	if(ix >= 0x44100000) {	/* if |x| >= 2^66 */
 	    uint32_t low;
 	    GET_LOW_WORD(low,x);
-	    if(ix>0x7ff00000||
-		(ix==0x7ff00000&&(low!=0)))
-		return x+x;		/* NaN */
-	    if(hx>0) return  atanhi[3]+atanlo[3];
-	    else     return -atanhi[3]-atanlo[3];
+	    if(ix > 0x7ff00000 ||
+		(ix == 0x7ff00000 && (low != 0))) {
+		return x + x;		/* NaN */
+	    }
+	    if(hx > 0) {
+		return  atanhi[3] + atanlo[3];
+	    } else {
+		return -atanhi[3] - atanlo[3];
+	    }
 	} if (ix < 0x3fdc0000) {	/* |x| < 0.4375 */
 	    if (ix < 0x3e200000) {	/* |x| < 2^-29 */
-		if(huge+x>one) return x;	/* raise inexact */
+		if(huge + x > one) {
+		    return x;	/* raise inexact */
+		}
 	    }
 	    id = -1;
 	} else {
 	x = fabs(x);
 	if (ix < 0x3ff30000) {		/* |x| < 1.1875 */
 	    if (ix < 0x3fe60000) {	/* 7/16 <=|x|<11/16 */
-		id = 0; x = (2.0*x-one)/(2.0+x);
+		id = 0; x = (2.0 * x - one) / (2.0 + x);
 	    } else {			/* 11/16<=|x|< 19/16 */
-		id = 1; x  = (x-one)/(x+one);
+		id = 1; x = (x - one) / (x + one);
 	    }
 	} else {
 	    if (ix < 0x40038000) {	/* |x| < 2.4375 */
-		id = 2; x  = (x-1.5)/(one+1.5*x);
+		id = 2; x = (x - 1.5) / (one + 1.5 * x);
 	    } else {			/* 2.4375 <= |x| < 2^66 */
-		id = 3; x  = -1.0/x;
+		id = 3; x = -1.0 / x;
 	    }
 	}}
     /* end of argument reduction */
-	z = x*x;
-	w = z*z;
+	z = x * x;
+	w = z * z;
     /* break sum from i=0 to 10 aT[i]z**(i+1) into odd and even poly */
-	s1 = z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))));
-	s2 = w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))));
-	if (id<0) return x - x*(s1+s2);
-	else {
-	    z = atanhi[id] - ((x*(s1+s2) - atanlo[id]) - x);
-	    return (hx<0)? -z:z;
+	s1 = z * (aT[0] + w * (aT[2] + w * (aT[4] + w * (aT[6] + w * (aT[8] +
+	    w * aT[10])))));
+	s2 = w * (aT[1] + w * (aT[3] + w * (aT[5] + w * (aT[7] + w * aT[9]))));
+	if (id < 0) {
+	    return x - x * (s1 + s2);
+	} else {
+	    z = atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x);
+	    return (hx < 0) ? -z : z;
 	}
 }

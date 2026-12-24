@@ -1,3 +1,6 @@
+/* Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ */
 /*******************************************************************************
  * ARINC-653 RTOS Benchmark
  *
@@ -149,7 +152,9 @@ float fir_filter(float input,float *coef,int n,float *history)
 /* form output accumulation */
     output = *hist_ptr++ * (*coef_ptr--);
 #ifdef DEBUG
-    if (n > Cnt2) Cnt2 = n;
+    if (n > Cnt2) {
+        Cnt2 = n;
+    }
 #endif
     for(i = 2 ; i < n ; i++) {
         *hist1_ptr++ = *hist_ptr;            /* update history array */
@@ -178,8 +183,8 @@ static float gaussian()
 {
     static int ready = 0;       /* flag to indicated stored value */
     static float gstore;        /* place to store other value */
-    static float rconst1 = (float)(2.0/RAND_MAX);
-    static float rconst2 = (float)(RAND_MAX/2.0);
+    static float rconst1 = (float)(2.0 / RAND_MAX);
+    static float rconst2 = (float)(RAND_MAX / 2.0);
     float v1,v2,r,fac;
     float gaus;
 
@@ -189,13 +194,13 @@ static float gaussian()
       v2 = (float)rand() - rconst2;
       v1 *= rconst1;
       v2 *= rconst1;
-      r = v1*v1 + v2*v2;
+      r = v1 * v1 + v2 * v2;
       while(r > 1.0f) {
 	v1 = (float)rand() - rconst2;
 	v2 = (float)rand() - rconst2;
 	v1 *= rconst1;
 	v2 *= rconst1;
-	r = v1*v1 + v2*v2;
+	r = v1 * v1 + v2 * v2;
 #ifdef DEBUG
 	OUTPUT("*");
 #endif
@@ -204,8 +209,8 @@ static float gaussian()
 /* remap v1 and v2 to two Gaussian numbers */
       /*        fac = sqrt(-2.0f*log(r)/r);  */
         fac = sqrt(-2.0f * 0.1);
-        gstore = v1*fac;        /* store one */
-        gaus = v2*fac;          /* return one */
+        gstore = v1 * fac;        /* store one */
+        gaus = v2 * fac;          /* return one */
         ready = 1;              /* set ready flag */
     }
 
@@ -256,13 +261,13 @@ void* fir_thread(void)
             static float hist[34];
             /* first with filter */
             for(i = 0 ; i < 10 ; i++) {
-                x[j] = sin(0.05*2*PI*i) + sigma*gaussian();
+                x[j] = sin(0.05 * 2 * PI * i) + sigma * gaussian();
                 x[j] *= 25000.0;         /* scale for D/A converter */
                 fir_filter(x[j],fir_lpf35,35,hist);
             }
             /* now without filter */
             for(i = 0 ; i < 10 ; i++) {
-                x[j] = sin(0.05*2*PI*i) + sigma*gaussian();
+                x[j] = sin(0.05 * 2 * PI * i) + sigma * gaussian();
                 x[j] *= 25000.0;         /* scale for D/A converter */
             }
 
@@ -295,10 +300,10 @@ int main()
 
 
     /* Set FIR manipulation process */
-    th_attr_fir.ENTRY_POINT   = fir_thread;
-    th_attr_fir.DEADLINE      = HARD;
-    th_attr_fir.PERIOD        = 200000000;
-    th_attr_fir.STACK_SIZE    = 4096;
+    th_attr_fir.ENTRY_POINT = fir_thread;
+    th_attr_fir.DEADLINE = HARD;
+    th_attr_fir.PERIOD = 200000000;
+    th_attr_fir.STACK_SIZE = 4096;
     th_attr_fir.TIME_CAPACITY = 200000000;
     th_attr_fir.BASE_PRIORITY = 1;
     memcpy(th_attr_fir.NAME, "FIR_A653\0", 9 * sizeof(char));

@@ -17,6 +17,9 @@
  * ieee_l2bits_t of libpok/libm/fpmath.h; the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -173,18 +176,21 @@ logbl(long double x)
 		/* denormalized */
 		if (u.bits.manh == 0) {
 			m = 1lu << (LDBL_MANL_SIZE - 1);
-			for (b = LDBL_MANH_SIZE; !(u.bits.manl & m); m >>= 1)
+			for (b = LDBL_MANH_SIZE; !(u.bits.manl & m); m >>= 1) {
 				b++;
+			}
 		} else {
 			m = 1lu << (LDBL_MANH_SIZE - 1);
-			for (b = 0; !(u.bits.manh & m); m >>= 1)
+			for (b = 0; !(u.bits.manh & m); m >>= 1) {
 				b++;
+			}
 		}
 		b++;
 		return ((long double)(LDBL_MIN_EXP - b - 1));
 	}
-	if (u.bits.exp < (LDBL_MAX_EXP << 1) - 1)	/* normal */
+	if (u.bits.exp < (LDBL_MAX_EXP << 1) - 1) {	/* normal */
 		return ((long double)(u.bits.exp - LDBL_MAX_EXP + 1));
-	else						/* +/- inf or nan */
+	} else { /* +/- inf or nan */
 		return (x * x);
+	}
 }

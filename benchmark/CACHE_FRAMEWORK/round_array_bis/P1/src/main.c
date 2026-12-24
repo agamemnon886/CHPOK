@@ -17,6 +17,8 @@
  * Modified by Kirill Brazhnikov, 2026-10-31: ported to x86_64 and AArch64:
  * the tracer markers are emitted only with CACHE_TRACE_MARKERS on x86_64,
  * process IDs use PROCESS_ID_TYPE and printf formats match their types.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -82,7 +84,8 @@
 /*******************************************************************************
  * PARTITION SPECIFIC VARIABLES
  ******************************************************************************/
-static volatile uint32_t __attribute__ ((aligned (LINE_SIZE))) tabs[NB_SETS*NB_WAYS*LINE_SIZE/4] = {0};
+static volatile uint32_t __attribute__ ((aligned (LINE_SIZE)))
+    tabs[NB_SETS * NB_WAYS * LINE_SIZE / 4] = {0};
 
 static uint32_t partition_id;
 
@@ -136,10 +139,10 @@ int main ()
 
 
     PROCESS_ATTRIBUTE_TYPE tattr = {
-        .ENTRY_POINT   = process_func,
-        .DEADLINE      = HARD,
-        .PERIOD        = PROC_PERIOD,
-        .STACK_SIZE    = 8096,
+        .ENTRY_POINT = process_func,
+        .DEADLINE = HARD,
+        .PERIOD = PROC_PERIOD,
+        .STACK_SIZE = 8096,
         .TIME_CAPACITY = PROC_DEADLINE,
         .BASE_PRIORITY = 1,
         .NAME = "ROUND_ARRAY_A653_PROC_0"

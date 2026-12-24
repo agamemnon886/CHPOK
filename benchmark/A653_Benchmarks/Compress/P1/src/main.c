@@ -26,6 +26,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the unused variable tabort is
  * removed from initbuffer().
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -99,7 +102,7 @@ void trace(char *s)
 /*----------------------------------------------------------------------*/
 /*----------------------------------------------------------------------*/
 
-#define min(a,b)    ((a>b) ? b : a)
+#define min(a,b)    ((a > b) ? b : a)
 
 /*
  * Set USERMEM to the maximum amount of physical user memory available
@@ -184,7 +187,7 @@ count_int fsize;
 
 #define tab_prefixof(i) codetabof(i)
 #define tab_suffixof(i) ((char_type *)(htab))[i]
-#define de_stack        ((char_type *)&tab_suffixof(1<<BITS))
+#define de_stack        ((char_type *)&tab_suffixof(1 << BITS))
 
 code_int free_ent = 0;          /* first unused entry */
 int exit_stat = 0;
@@ -217,7 +220,7 @@ unsigned char *InBuff;
 unsigned char *OutBuff;
 
 char orig_text_buffer[BUFFERSIZE];
-char comp_text_buffer[BUFFERSIZE+5];
+char comp_text_buffer[BUFFERSIZE + 5];
 
 count_int htab [HSIZE];
 unsigned short codetab [HSIZE];
@@ -386,8 +389,9 @@ probe:
          continue;
       }
 
-      if ( (long)htabof (i) > 0 && (++apsim_bound111 < in_count) )
+      if ( (long)htabof (i) > 0 && (++apsim_bound111 < in_count) ) {
          goto probe;
+      }
 nomatch:
 
       out_count++;
@@ -440,29 +444,29 @@ void cl_block (void)        /* table clear for block compress */
 
 void cl_hash(count_int hsize)       /* reset code table */
 {
-   register count_int *htab_p = htab+hsize;
+   register count_int *htab_p = htab + hsize;
    register long i;
    register long m1 = -1;
 
    i = hsize - 16;
    do {             /* might use Sys V memset(3) here */
 
-      *(htab_p-16) = m1;
-      *(htab_p-15) = m1;
-      *(htab_p-14) = m1;
-      *(htab_p-13) = m1;
-      *(htab_p-12) = m1;
-      *(htab_p-11) = m1;
-      *(htab_p-10) = m1;
-      *(htab_p-9) = m1;
-      *(htab_p-8) = m1;
-      *(htab_p-7) = m1;
-      *(htab_p-6) = m1;
-      *(htab_p-5) = m1;
-      *(htab_p-4) = m1;
-      *(htab_p-3) = m1;
-      *(htab_p-2) = m1;
-      *(htab_p-1) = m1;
+      *(htab_p - 16) = m1;
+      *(htab_p - 15) = m1;
+      *(htab_p - 14) = m1;
+      *(htab_p - 13) = m1;
+      *(htab_p - 12) = m1;
+      *(htab_p - 11) = m1;
+      *(htab_p - 10) = m1;
+      *(htab_p - 9) = m1;
+      *(htab_p - 8) = m1;
+      *(htab_p - 7) = m1;
+      *(htab_p - 6) = m1;
+      *(htab_p - 5) = m1;
+      *(htab_p - 4) = m1;
+      *(htab_p - 3) = m1;
+      *(htab_p - 2) = m1;
+      *(htab_p - 1) = m1;
       htab_p -= 16;
    } while ((i -= 16) >= 0);
    for ( i += 16; i > 0; i-- ) {
@@ -491,7 +495,7 @@ void putbyte( char c )
 void writebytes( char *buf, int n )
 {
    int i;
-   for( i=0; (i<n) && /*apsim*/ (i < BITS) ; i++ ) {
+   for( i = 0; (i < n) && /*apsim*/ (i < BITS) ; i++ ) {
       *OutBuff++ = buf[i];               /* apsim_unknown comp_text_buffer */
    }
 }
@@ -507,7 +511,7 @@ void output( code_int code )
    * On the VAX, it is important to have the register declarations
    * in exactly the order given, or the asm will break.
    */
-   register int r_off = offset, bits= n_bits;
+   register int r_off = offset, bits = n_bits;
    register char * bp = buf;
 
    if ( code >= 0 ) {
@@ -604,10 +608,10 @@ int main()
 
 
     /* Set COMPRESS manipulation process */
-    th_attr_compress.ENTRY_POINT   = compress_thread;
-    th_attr_compress.DEADLINE      = HARD;
-    th_attr_compress.PERIOD        = 10000000000;
-    th_attr_compress.STACK_SIZE    = 8192;
+    th_attr_compress.ENTRY_POINT = compress_thread;
+    th_attr_compress.DEADLINE = HARD;
+    th_attr_compress.PERIOD = 10000000000;
+    th_attr_compress.STACK_SIZE = 8192;
     th_attr_compress.TIME_CAPACITY = 10000000000;
     th_attr_compress.BASE_PRIORITY = 1;
     memcpy(th_attr_compress.NAME, "COMPRESS_A653\0", 9 * sizeof(char));

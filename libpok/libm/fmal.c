@@ -35,6 +35,9 @@
  * in their Doxygen headers; the alias of the binary128 name (__weak_reference),
  * which libpok doesn't have, is left out; the file and the functions have
  * Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -205,8 +208,9 @@ add_adjusted(long double a, long double b)
 	sum = dd_add(a, b);
 	if (sum.lo != 0) {
 		u.e = sum.hi;
-		if ((u.bits.manl & 1) == 0)
+		if ((u.bits.manl & 1) == 0) {
 			sum.hi = nextafterl(sum.hi, INFINITY * sum.lo);
+		}
 	}
 	return (sum.hi);
 }
@@ -335,10 +339,12 @@ add_and_denormalize(long double a, long double b, int scale)
 	if (sum.lo != 0) {
 		u.e = sum.hi;
 		bits_lost = -u.bits.exp - scale + 1;
-		if ((bits_lost != 1) ^ (int)(u.bits.manl & 1))
+		if ((bits_lost != 1) ^ (int)(u.bits.manl & 1)) {
 			sum.hi = nextafterl(sum.hi, INFINITY * sum.lo);
-		if (bits_lost == 1)
+		}
+		if (bits_lost == 1) {
 			feraiseexcept(FE_UNDERFLOW);
+		}
 	}
 	return (ldexpl(sum.hi, scale));
 }
@@ -844,14 +850,18 @@ fmal(long double x, long double y, long double z)
 	 * return values here are crucial in handling special cases involving
 	 * infinities, NaNs, overflows, and signed zeroes correctly.
 	 */
-	if (x == 0.0 || y == 0.0)
+	if (x == 0.0 || y == 0.0) {
 		return (x * y + z);
-	if (z == 0.0)
+	}
+	if (z == 0.0) {
 		return (x * y);
-	if (!isfinite(x) || !isfinite(y))
+	}
+	if (!isfinite(x) || !isfinite(y)) {
 		return (x * y + z);
-	if (!isfinite(z))
+	}
+	if (!isfinite(z)) {
 		return (z);
+	}
 
 	xs = frexpl(x, &ex);
 	ys = frexpl(y, &ey);
@@ -868,32 +878,37 @@ fmal(long double x, long double y, long double z)
 	 */
 	if (spread < -LDBL_MANT_DIG - 1) {
 		feraiseexcept(FE_INEXACT);
-		if (!isnormal(z))
+		if (!isnormal(z)) {
 			feraiseexcept(FE_UNDERFLOW);
+		}
 		switch (oround) {
 		case FE_TONEAREST:
 			return (z);
 		case FE_TOWARDZERO:
-			if ((x > 0.0) ^ (y < 0.0) ^ (z < 0.0))
+			if ((x > 0.0) ^ (y < 0.0) ^ (z < 0.0)) {
 				return (z);
-			else
+			} else {
 				return (nextafterl(z, 0));
+			}
 		case FE_DOWNWARD:
-			if ((x > 0.0) ^ (y < 0.0))
+			if ((x > 0.0) ^ (y < 0.0)) {
 				return (z);
-			else
+			} else {
 				return (nextafterl(z, -INFINITY));
+			}
 		default:	/* FE_UPWARD */
-			if ((x > 0.0) ^ (y < 0.0))
+			if ((x > 0.0) ^ (y < 0.0)) {
 				return (nextafterl(z, INFINITY));
-			else
+			} else {
 				return (z);
+			}
 		}
 	}
-	if (spread <= LDBL_MANT_DIG * 2)
+	if (spread <= LDBL_MANT_DIG * 2) {
 		zs = ldexpl(zs, -spread);
-	else
+	} else {
 		zs = copysignl(LDBL_MIN, zs);
+	}
 
 	inexact = fetestexcept(FE_INEXACT);
 	fesetround(FE_TONEAREST);
@@ -916,8 +931,9 @@ fmal(long double x, long double y, long double z)
 	 * or xy.hi + zs does not fit in a long double.  The operations
 	 * below raise it when x*y + z is inexact.
 	 */
-	if (inexact == 0)
+	if (inexact == 0) {
 		feclearexcept(FE_INEXACT);
+	}
 
 	spread = ex + ey;
 
@@ -942,15 +958,17 @@ fmal(long double x, long double y, long double z)
 		/* work around clang issue #8472 */
 		volatile long double vlo = sum.lo;
 		ret = ldexpl(sum.hi + vlo, spread);
-		if (sum.lo != 0 && fabsl(ret) < LDBL_MIN)
+		if (sum.lo != 0 && fabsl(ret) < LDBL_MIN) {
 			feraiseexcept(FE_UNDERFLOW);
+		}
 		return (ret);
 	}
 
 	adj = add_adjusted(r.lo, xy.lo);
 	/* After cancellation, r.hi can be normal while the sum is not. */
-	if (spread + ilogbl(r.hi + adj) > -16383)
+	if (spread + ilogbl(r.hi + adj) > -16383) {
 		return (ldexpl(r.hi + adj, spread));
-	else
+	} else {
 		return (add_and_denormalize(r.hi, adj, spread));
+	}
 }

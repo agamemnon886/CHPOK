@@ -33,6 +33,9 @@
  * its bits, as in FreeBSD's lib/msun/src/s_ilogbf.c (main, 2813ca7d2514) (the
  * old loop shifted a signed number into its sign bit, which is undefined
  * behaviour); high and low level requirements of ilogbf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -120,7 +123,7 @@
  *   @traced_from{HLRQ_LIBM_ILOGBF_ILOGBF_01}
  * - @llrid{LLRQ_LIBM_ILOGBF_ILOGBF_03}: If @p hx, the bits of @p x without its
  *   sign bit, is at least @p{0x00800000} and less than @p{0x7f800000},
- *   @p ilogbf() shall return @p{(hx>>23)-127}.
+ *   @p ilogbf() shall return @p{(hx >> 23) - 127}.
  *   @traced_from{HLRQ_LIBM_ILOGBF_ILOGBF_01}
  * - @llrid{LLRQ_LIBM_ILOGBF_ILOGBF_04}: If @p hx, the bits of @p x without its
  *   sign bit, is greater than @p{0x7f800000} (@p x is a NaN), @p ilogbf() shall
@@ -154,7 +157,7 @@
  *    4. Return @p ix. @llrref{LLRQ_LIBM_ILOGBF_ILOGBF_02}
  * 4. Otherwise, if @p hx is less than @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_ILOGBF_ILOGBF_03}
- *    1. Return @p{(hx>>23)-127}.
+ *    1. Return @p{(hx >> 23) - 127}.
  * 5. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
  *    @llrref{LLRQ_LIBM_ILOGBF_ILOGBF_04}, @llrref{LLRQ_LIBM_ILOGBF_ILOGBF_05}
  * 6. If @p hx is greater than @p{0x7f800000}:
@@ -173,18 +176,24 @@ ilogbf(float x)
 
 	GET_FLOAT_WORD(hx,x);
 	hx &= 0x7fffffff;
-	if(hx<0x00800000) {
-	    if(hx==0) {
+	if(hx < 0x00800000) {
+	    if(hx == 0) {
 		feraiseexcept(FE_INVALID);
 		return FP_ILOGB0;
 	    }
 	    /* subnormal x */
 	    i = (uint32_t)hx << 8;
-	    for (ix = -126; i < 0x7fffffff; i <<= 1) ix -= 1;
+	    for (ix = -126; i < 0x7fffffff; i <<= 1) {
+		ix -= 1;
+	    }
 	    return ix;
 	}
-	else if (hx<0x7f800000) return (hx>>23)-127;
+	else if (hx < 0x7f800000) {
+	    return (hx >> 23) - 127;
+	}
 	feraiseexcept(FE_INVALID);
-	if (hx>0x7f800000) return FP_ILOGBNAN;
+	if (hx > 0x7f800000) {
+	    return FP_ILOGBNAN;
+	}
 	return INT_MAX;
 }

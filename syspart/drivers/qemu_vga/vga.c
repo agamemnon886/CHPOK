@@ -38,7 +38,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the variable initialized is
- * removed: it was written and never read.
+ * removed: it was written and never read. One space on each side of the binary
+ * operators, also in the code that the comments quote.
  */
 
 /**
@@ -228,14 +229,14 @@ void vga_init(void)
  * @llr
  *
  * @design
- * 1. Return @p{(rgba_color>>8) | ((rgba_color&0xffU)<<24)}.
+ * 1. Return @p{(rgba_color >> 8) | ((rgba_color & 0xffU) << 24)}.
  *
  * @calls
  * None.
  */
 uint32_t rgba_to_argb(uint32_t rgba_color)
 {
-    return (rgba_color>>8) | ((rgba_color&0xffU)<<24);
+    return (rgba_color >> 8) | ((rgba_color & 0xffU) << 24);
 }
 
 
@@ -276,7 +277,7 @@ static int32_t fb_initialized = 0;
  * 3. Set @p{fb->hfb} to @p{DEFAULT_FB_DESCRIPTOR}.
  * 4. Set @p{fb->back_surface} to
  *    @p{(uint32_t *)vga_dev.resources[PCI_RESOURCE_BAR0].addr +}
- *    @p{(SCREEN_WIDTH*SCREEN_HEIGHT)}.
+ *    @p{(SCREEN_WIDTH * SCREEN_HEIGHT)}.
  * 5. Set @p{fb->front_surface} to
  *    @p{(void *) vga_dev.resources[PCI_RESOURCE_BAR0].addr}.
  * 6. Set @p{fb->width} to @p{SCREEN_WIDTH}.
@@ -296,7 +297,7 @@ int32_t uwrm_scm_get_direct_fb(uwrm_scm_direct_fb_t * fb)
     fb->hfb = DEFAULT_FB_DESCRIPTOR;
     fb->back_surface =
         (uint32_t *)vga_dev.resources[PCI_RESOURCE_BAR0].addr
-            + (SCREEN_WIDTH*SCREEN_HEIGHT);
+            + (SCREEN_WIDTH * SCREEN_HEIGHT);
     fb->front_surface = (void *) vga_dev.resources[PCI_RESOURCE_BAR0].addr;
     fb->width = SCREEN_WIDTH;
     fb->height = SCREEN_HEIGHT;
@@ -341,8 +342,8 @@ int32_t uwrm_scm_get_direct_fb(uwrm_scm_direct_fb_t * fb)
  * 3. Set @p{fb->front_surface} to @p{fb->back_surface}.
  * 4. Set @p{fb->back_surface} to @p tmp.
  * 5. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_Y_OFFSET and
- *    @p{SCREEN_HEIGHT*first}.
- * 6. Set @p first to @p{1-first}.
+ *    @p{SCREEN_HEIGHT * first}.
+ * 6. Set @p first to @p{1 - first}.
  * 7. Return @p{UWRM_OK}.
  *
  * @calls
@@ -358,9 +359,9 @@ int32_t uwrm_scm_fb_swap(uwrm_scm_direct_fb_t *fb)
     fb->front_surface = fb->back_surface;
     fb->back_surface = tmp;
 
-    vbe_write(VBE_DISPI_INDEX_Y_OFFSET, SCREEN_HEIGHT*first);
+    vbe_write(VBE_DISPI_INDEX_Y_OFFSET, SCREEN_HEIGHT * first);
 
-    first = 1-first;
+    first = 1 - first;
 
     return UWRM_OK;
 }

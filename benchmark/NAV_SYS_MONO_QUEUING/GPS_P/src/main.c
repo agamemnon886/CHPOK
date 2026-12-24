@@ -32,6 +32,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>,
  * which libpok no longer has.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -286,19 +289,19 @@ int main()
     RETURN_CODE_TYPE       ret_type;
 
     /* Set GENERATOR process */
-    tattr_gen.ENTRY_POINT   = gen_thread_func;
-    tattr_gen.DEADLINE      = HARD;
-    tattr_gen.PERIOD        = GPS_PERIOD;
-    tattr_gen.STACK_SIZE    = 8192;
+    tattr_gen.ENTRY_POINT = gen_thread_func;
+    tattr_gen.DEADLINE = HARD;
+    tattr_gen.PERIOD = GPS_PERIOD;
+    tattr_gen.STACK_SIZE = 8192;
     tattr_gen.TIME_CAPACITY = 2000000000;
     tattr_gen.BASE_PRIORITY = 25;
     memcpy(tattr_gen.NAME, "GPS_GEN_A653\0", 13 * sizeof(char));
 
     /* Set COMMUNICATION process */
-    tattr_com.ENTRY_POINT   = com_thread_func;
-    tattr_com.DEADLINE      = HARD;
-    tattr_com.PERIOD        = GPS_PERIOD;
-    tattr_com.STACK_SIZE    = 8192;
+    tattr_com.ENTRY_POINT = com_thread_func;
+    tattr_com.DEADLINE = HARD;
+    tattr_com.PERIOD = GPS_PERIOD;
+    tattr_com.STACK_SIZE = 8192;
     tattr_com.TIME_CAPACITY = 2000000000;
     tattr_com.BASE_PRIORITY = 50;
     memcpy(tattr_com.NAME, "GPS_COM_A653\0", 13 * sizeof(char));

@@ -19,6 +19,10 @@
  * Example (headers used by HW_Specific/CACHES/ICACHE_PRIVATE):
  *     gen_icache_flooder x86_64  32768 icache_flood_x86_64.h
  *     gen_icache_flooder aarch64 32768 icache_flood_aarch64.h
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -125,10 +129,11 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    if(strcmp(argv[1], "x86_64") == 0)
+    if(strcmp(argv[1], "x86_64") == 0) {
         write_asm_x86_64((uint32_t)prog_size, output_file);
-    else
+    } else {
         write_asm_aarch64((uint32_t)prog_size, output_file);
+    }
 
     if(fclose(output_file) != 0)
     {

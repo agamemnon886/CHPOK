@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the port name is passed as a
  * SAMPLING_PORT_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -108,8 +111,9 @@ static void report(const char *text)
 
     REPORT_APPLICATION_MESSAGE((MESSAGE_ADDR_TYPE) text,
                                (MESSAGE_SIZE_TYPE) strlen(text), &ret);
-    if (ret != NO_ERROR)
+    if (ret != NO_ERROR) {
         printf("P1: REPORT_APPLICATION_MESSAGE failed: %s\n", return_code_name(ret));
+    }
 }
 
 static void writer(void)
@@ -121,10 +125,11 @@ static void writer(void)
         snprintf(reading, sizeof(reading), "reading #%d", (int) i);
         WRITE_SAMPLING_MESSAGE(sp_out, (MESSAGE_ADDR_TYPE) reading,
                                (MESSAGE_SIZE_TYPE) strlen(reading) + 1, &ret);
-        if (ret != NO_ERROR)
+        if (ret != NO_ERROR) {
             printf("P1: WRITE_SAMPLING_MESSAGE failed: %s\n", return_code_name(ret));
-        else
+        } else {
             printf("P1: wrote \"%s\"\n", reading);
+        }
 
         TIMED_WAIT(500 * MILLISECOND, &ret);
     }
@@ -160,8 +165,9 @@ static void create_port_and_writer(void)
                          1000 * MILLISECOND, &sp_out, &ret);
     printf("P1: CREATE_SAMPLING_PORT(SP_OUT, size %d): %s\n",
            READING_SIZE, return_code_name(ret));
-    if (ret != NO_ERROR)
+    if (ret != NO_ERROR) {
         return;
+    }
 
     strncpy(attributes.NAME, "writer", sizeof(PROCESS_NAME_TYPE));
     CREATE_PROCESS(&attributes, &pid, &ret);
@@ -170,8 +176,9 @@ static void create_port_and_writer(void)
         return;
     }
     START(pid, &ret);
-    if (ret != NO_ERROR)
+    if (ret != NO_ERROR) {
         printf("P1: START failed: %s\n", return_code_name(ret));
+    }
 }
 
 void main(void)

@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
  * fmodf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -125,11 +127,14 @@ fmodf(float x, float y)	/* wrapper fmodf */
 #else
 	float z;
 	z = __ieee754_fmodf(x,y);
-	if(_LIB_VERSION == _IEEE_ ||isnanf(y)||isnanf(x)) return z;
-	if(y==(float)0.0) {
+	if(_LIB_VERSION == _IEEE_ || isnanf(y) || isnanf(x)) {
+	    return z;
+	}
+	if(y == (float)0.0) {
 		/* fmodf(x,0) */
 	        return (float)__kernel_standard((double)x,(double)y,127);
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

@@ -44,7 +44,9 @@
  * (__sf_f128_ for f128_, __sf_ for softfloat_); the structures and the union
  * are the typedefs of softfloat.h; the switches of the configuration are
  * resolved (SOFTFLOAT_FAST_INT64, little endian); the file and the functions
- * have Doxygen headers, with their requirements.
+ * have Doxygen headers, with their requirements. One space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -226,11 +228,11 @@ float128_t __addtf3( float128_t a, float128_t b )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
+    uiA0 = uA.ui.v0;
     signA = signF128UI64( uiA64 );
     uB.f = b;
     uiB64 = uB.ui.v64;
-    uiB0  = uB.ui.v0;
+    uiB0 = uB.ui.v0;
     signB = signF128UI64( uiB64 );
     if ( signA == signB ) {
         return __sf_addMagsF128( uiA64, uiA0, uiB64, uiB0, signA );
@@ -405,11 +407,11 @@ float128_t __subtf3( float128_t a, float128_t b )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
+    uiA0 = uA.ui.v0;
     signA = signF128UI64( uiA64 );
     uB.f = b;
     uiB64 = uB.ui.v64;
-    uiB0  = uB.ui.v0;
+    uiB0 = uB.ui.v0;
     signB = signF128UI64( uiB64 );
     if ( signA == signB ) {
         return __sf_subMagsF128( uiA64, uiA0, uiB64, uiB0, signA );
@@ -782,18 +784,18 @@ float128_t __multf3( float128_t a, float128_t b )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
+    uiA0 = uA.ui.v0;
     signA = signF128UI64( uiA64 );
-    expA  = expF128UI64( uiA64 );
+    expA = expF128UI64( uiA64 );
     sigA.v64 = fracF128UI64( uiA64 );
-    sigA.v0  = uiA0;
+    sigA.v0 = uiA0;
     uB.f = b;
     uiB64 = uB.ui.v64;
-    uiB0  = uB.ui.v0;
+    uiB0 = uB.ui.v0;
     signB = signF128UI64( uiB64 );
-    expB  = expF128UI64( uiB64 );
+    expB = expF128UI64( uiB64 );
     sigB.v64 = fracF128UI64( uiB64 );
-    sigB.v0  = uiB0;
+    sigB.v0 = uiB0;
     signZ = signA ^ signB;
     if ( expA == 0x7FFF ) {
         if (
@@ -805,18 +807,24 @@ float128_t __multf3( float128_t a, float128_t b )
         goto infArg;
     }
     if ( expB == 0x7FFF ) {
-        if ( sigB.v64 | sigB.v0 ) goto propagateNaN;
+        if ( sigB.v64 | sigB.v0 ) {
+            goto propagateNaN;
+        }
         magBits = expA | sigA.v64 | sigA.v0;
         goto infArg;
     }
     if ( ! expA ) {
-        if ( ! (sigA.v64 | sigA.v0) ) goto zero;
+        if ( ! (sigA.v64 | sigA.v0) ) {
+            goto zero;
+        }
         normExpSig = __sf_normSubnormalF128Sig( sigA.v64, sigA.v0 );
         expA = normExpSig.exp;
         sigA = normExpSig.sig;
     }
     if ( ! expB ) {
-        if ( ! (sigB.v64 | sigB.v0) ) goto zero;
+        if ( ! (sigB.v64 | sigB.v0) ) {
+            goto zero;
+        }
         normExpSig = __sf_normSubnormalF128Sig( sigB.v64, sigB.v0 );
         expB = normExpSig.exp;
         sigB = normExpSig.sig;
@@ -848,7 +856,7 @@ float128_t __multf3( float128_t a, float128_t b )
     if ( ! magBits ) {
         (void) feraiseexcept( FE_INVALID );
         uiZ.v64 = defaultNaNF128UI64;
-        uiZ.v0  = defaultNaNF128UI0;
+        uiZ.v0 = defaultNaNF128UI0;
         goto uiZ;
     }
     uiZ.v64 = packToF128UI64( signZ, 0x7FFF, 0 );
@@ -1093,7 +1101,7 @@ float128_t __multf3( float128_t a, float128_t b )
  *     HLRQ_LIBM_F128___DIVTF3_05}
  * - @llrid{LLRQ_LIBM_F128___DIVTF3_11}: If @p a and @p b are finite and neither
  *   is a zero, @p{__divtf3()} shall set @p recip32 to
- *   @p{softfloat_approxRecip32_1( sigB.v64>>17 )} and compute, for @p ix 2, 1
+ *   @p{softfloat_approxRecip32_1( sigB.v64 >> 17 )} and compute, for @p ix 2, 1
  *   and 0 in this order, 29 bits of the quotient: @p q, the product of bits 19
  *   to 50 of @p rem.v64 and @p recip32, divided by 2 raised to the power 32 and
  *   rounded to the nearest integer; @p rem, shifted left by 29 bits, less the
@@ -1235,15 +1243,15 @@ float128_t __multf3( float128_t a, float128_t b )
  *     1. Decrement @p expZ.
  *     2. Call @p{__sf_add128()} with the arguments @p sigA.v64, @p sigA.v0,
  *        @p sigA.v64 and @p sigA.v0, and store the result in @p rem.
- * 25. Set @p recip32 to @p{softfloat_approxRecip32_1( sigB.v64>>17 )}.
+ * 25. Set @p recip32 to @p{softfloat_approxRecip32_1( sigB.v64 >> 17 )}.
  *     @llrref{LLRQ_LIBM_F128___DIVTF3_11}
  * 26. Set @p ix to @p 3. @llrref{LLRQ_LIBM_F128___DIVTF3_11}
  * 27. Repeat forever: @llrref{LLRQ_LIBM_F128___DIVTF3_11},
  *     @llrref{LLRQ_LIBM_F128___DIVTF3_12}, @llrref{LLRQ_LIBM_F128___DIVTF3_13}
- *     1. Set @p q64 to @p{(uint_fast64_t) (uint32_t) (rem.v64>>19) * recip32}.
- *        @llrref{LLRQ_LIBM_F128___DIVTF3_11},
+ *     1. Set @p q64 to @p{(uint_fast64_t) (uint32_t) (rem.v64 >> 19) *
+ *        recip32}. @llrref{LLRQ_LIBM_F128___DIVTF3_11},
  *        @llrref{LLRQ_LIBM_F128___DIVTF3_13}
- *     2. Set @p q to @p{(q64 + 0x80000000)>>32}.
+ *     2. Set @p q to @p{(q64 + 0x80000000) >> 32}.
  *        @llrref{LLRQ_LIBM_F128___DIVTF3_11},
  *        @llrref{LLRQ_LIBM_F128___DIVTF3_13}
  *     3. Decrement @p ix. @llrref{LLRQ_LIBM_F128___DIVTF3_11},
@@ -1292,14 +1300,15 @@ float128_t __multf3( float128_t a, float128_t b )
  *     6. If @p{rem.v64 | rem.v0} is not equal to @p 0:
  *        @llrref{LLRQ_LIBM_F128___DIVTF3_17}
  *        1. Set the bits @p 1 in @p q.
- * 29. Set @p sigZExtra to @p{(uint64_t) ((uint_fast64_t) q<<60)}.
+ * 29. Set @p sigZExtra to @p{(uint64_t) ((uint_fast64_t) q << 60)}.
  *     @llrref{LLRQ_LIBM_F128___DIVTF3_18}
  * 30. Call @p{__sf_shortShiftLeft128()} with the arguments @p 0, @p{qs[1]} and
  *     @p 54, and store the result in @p term.
  *     @llrref{LLRQ_LIBM_F128___DIVTF3_18}
- * 31. Call @p{__sf_add128()} with the arguments @p{(uint_fast64_t) qs[2]<<19},
- *     @p{((uint_fast64_t) qs[0]<<25) + (q>>4)}, @p term.v64 and @p term.v0, and
- *     store the result in @p sigZ. @llrref{LLRQ_LIBM_F128___DIVTF3_18}
+ * 31. Call @p{__sf_add128()} with the arguments @p{(uint_fast64_t) qs[2] <<
+ *     19}, @p{((uint_fast64_t) qs[0] << 25) + (q >> 4)}, @p term.v64 and
+ *     @p term.v0, and store the result in @p sigZ.
+ *     @llrref{LLRQ_LIBM_F128___DIVTF3_18}
  * 32. Call @p{__sf_roundPackToF128()} with the arguments @p signZ, @p expZ,
  *     @p sigZ.v64, @p sigZ.v0 and @p sigZExtra, and return its result.
  *     @llrref{LLRQ_LIBM_F128___DIVTF3_18}
@@ -1379,34 +1388,42 @@ float128_t __divtf3( float128_t a, float128_t b )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
+    uiA0 = uA.ui.v0;
     signA = signF128UI64( uiA64 );
-    expA  = expF128UI64( uiA64 );
+    expA = expF128UI64( uiA64 );
     sigA.v64 = fracF128UI64( uiA64 );
-    sigA.v0  = uiA0;
+    sigA.v0 = uiA0;
     uB.f = b;
     uiB64 = uB.ui.v64;
-    uiB0  = uB.ui.v0;
+    uiB0 = uB.ui.v0;
     signB = signF128UI64( uiB64 );
-    expB  = expF128UI64( uiB64 );
+    expB = expF128UI64( uiB64 );
     sigB.v64 = fracF128UI64( uiB64 );
-    sigB.v0  = uiB0;
+    sigB.v0 = uiB0;
     signZ = signA ^ signB;
     if ( expA == 0x7FFF ) {
-        if ( sigA.v64 | sigA.v0 ) goto propagateNaN;
+        if ( sigA.v64 | sigA.v0 ) {
+            goto propagateNaN;
+        }
         if ( expB == 0x7FFF ) {
-            if ( sigB.v64 | sigB.v0 ) goto propagateNaN;
+            if ( sigB.v64 | sigB.v0 ) {
+                goto propagateNaN;
+            }
             goto invalid;
         }
         goto infinity;
     }
     if ( expB == 0x7FFF ) {
-        if ( sigB.v64 | sigB.v0 ) goto propagateNaN;
+        if ( sigB.v64 | sigB.v0 ) {
+            goto propagateNaN;
+        }
         goto zero;
     }
     if ( ! expB ) {
         if ( ! (sigB.v64 | sigB.v0) ) {
-            if ( ! (expA | sigA.v64 | sigA.v0) ) goto invalid;
+            if ( ! (expA | sigA.v64 | sigA.v0) ) {
+                goto invalid;
+            }
             (void) feraiseexcept( FE_DIVBYZERO );
             goto infinity;
         }
@@ -1415,7 +1432,9 @@ float128_t __divtf3( float128_t a, float128_t b )
         sigB = normExpSig.sig;
     }
     if ( ! expA ) {
-        if ( ! (sigA.v64 | sigA.v0) ) goto zero;
+        if ( ! (sigA.v64 | sigA.v0) ) {
+            goto zero;
+        }
         normExpSig = __sf_normSubnormalF128Sig( sigA.v64, sigA.v0 );
         expA = normExpSig.exp;
         sigA = normExpSig.sig;
@@ -1428,13 +1447,15 @@ float128_t __divtf3( float128_t a, float128_t b )
         --expZ;
         rem = __sf_add128( sigA.v64, sigA.v0, sigA.v64, sigA.v0 );
     }
-    recip32 = softfloat_approxRecip32_1( sigB.v64>>17 );
+    recip32 = softfloat_approxRecip32_1( sigB.v64 >> 17 );
     ix = 3;
     for (;;) {
-        q64 = (uint_fast64_t) (uint32_t) (rem.v64>>19) * recip32;
-        q = (q64 + 0x80000000)>>32;
+        q64 = (uint_fast64_t) (uint32_t) (rem.v64 >> 19) * recip32;
+        q = (q64 + 0x80000000) >> 32;
         --ix;
-        if ( ix < 0 ) break;
+        if ( ix < 0 ) {
+            break;
+        }
         rem = __sf_shortShiftLeft128( rem.v64, rem.v0, 29 );
         term = __sf_mul128By32( sigB.v64, sigB.v0, q );
         rem = __sf_sub128( rem.v64, rem.v0, term.v64, term.v0 );
@@ -1455,15 +1476,16 @@ float128_t __divtf3( float128_t a, float128_t b )
             ++q;
             rem = __sf_sub128( rem.v64, rem.v0, sigB.v64, sigB.v0 );
         }
-        if ( rem.v64 | rem.v0 ) q |= 1;
+        if ( rem.v64 | rem.v0 ) {
+            q |= 1;
+        }
     }
-    sigZExtra = (uint64_t) ((uint_fast64_t) q<<60);
+    sigZExtra = (uint64_t) ((uint_fast64_t) q << 60);
     term = __sf_shortShiftLeft128( 0, qs[1], 54 );
     sigZ =
         __sf_add128(
-            (uint_fast64_t) qs[2]<<19, ((uint_fast64_t) qs[0]<<25) + (q>>4),
-            term.v64, term.v0
-        );
+            (uint_fast64_t) qs[2] << 19, ((uint_fast64_t) qs[0] << 25) +
+            (q >> 4), term.v64, term.v0 );
     return
         __sf_roundPackToF128( signZ, expZ, sigZ.v64, sigZ.v0, sigZExtra );
  propagateNaN:
@@ -1472,7 +1494,7 @@ float128_t __divtf3( float128_t a, float128_t b )
  invalid:
     (void) feraiseexcept( FE_INVALID );
     uiZ.v64 = defaultNaNF128UI64;
-    uiZ.v0  = defaultNaNF128UI0;
+    uiZ.v0 = defaultNaNF128UI0;
     goto uiZ;
  infinity:
     uiZ.v64 = packToF128UI64( signZ, 0x7FFF, 0 );
@@ -1607,10 +1629,10 @@ bool __sf_f128_eq( float128_t a, float128_t b )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
+    uiA0 = uA.ui.v0;
     uB.f = b;
     uiB64 = uB.ui.v64;
-    uiB0  = uB.ui.v0;
+    uiB0 = uB.ui.v0;
     if ( isNaNF128UI( uiA64, uiA0 ) || isNaNF128UI( uiB64, uiB0 ) ) {
         if (
                softfloat_isSigNaNF128UI( uiA64, uiA0 )
@@ -1756,10 +1778,10 @@ bool __sf_f128_lt( float128_t a, float128_t b )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
+    uiA0 = uA.ui.v0;
     uB.f = b;
     uiB64 = uB.ui.v64;
-    uiB0  = uB.ui.v0;
+    uiB0 = uB.ui.v0;
     if ( isNaNF128UI( uiA64, uiA0 ) || isNaNF128UI( uiB64, uiB0 ) ) {
         (void) feraiseexcept( FE_INVALID );
         return false;
@@ -1904,10 +1926,10 @@ bool __sf_f128_le( float128_t a, float128_t b )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
+    uiA0 = uA.ui.v0;
     uB.f = b;
     uiB64 = uB.ui.v64;
-    uiB0  = uB.ui.v0;
+    uiB0 = uB.ui.v0;
     if ( isNaNF128UI( uiA64, uiA0 ) || isNaNF128UI( uiB64, uiB0 ) ) {
         (void) feraiseexcept( FE_INVALID );
         return false;

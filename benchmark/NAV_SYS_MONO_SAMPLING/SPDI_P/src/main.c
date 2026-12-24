@@ -30,6 +30,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>,
  * which libpok no longer has.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -119,7 +122,7 @@ static SEMAPHORE_ID_TYPE      sync_sem;
             distance = d_2 * EARTH_RAD;
 
             /* Compute speed */
-            speed = distance *  (double)HOUR / (double)GPS_PERIOD;
+            speed = distance * (double)HOUR / (double)GPS_PERIOD;
 
             /* Compute bearing */
             lat1 = TO_RAD(current_position.lat);
@@ -247,20 +250,20 @@ int main ()
     printf("Init SPDI partition\n");
 
     /* Set Communication process */
-    tattr_com.ENTRY_POINT   = com_thread_func;
-    tattr_com.DEADLINE      = HARD;
-    tattr_com.PERIOD        = GPS_PERIOD;
-    tattr_com.STACK_SIZE    = 8192;
+    tattr_com.ENTRY_POINT = com_thread_func;
+    tattr_com.DEADLINE = HARD;
+    tattr_com.PERIOD = GPS_PERIOD;
+    tattr_com.STACK_SIZE = 8192;
     tattr_com.TIME_CAPACITY = 2000000000;
     tattr_com.BASE_PRIORITY = 1;
 
     memcpy(&tattr_com.NAME, "SPDI_COM_A653\0", 14 * sizeof(char));
 
     /* Set computation process */
-    tattr_pro.ENTRY_POINT   = pro_thread_func;
-    tattr_pro.DEADLINE      = HARD;
-    tattr_pro.PERIOD        = GPS_PERIOD;
-    tattr_pro.STACK_SIZE    = 8192;
+    tattr_pro.ENTRY_POINT = pro_thread_func;
+    tattr_pro.DEADLINE = HARD;
+    tattr_pro.PERIOD = GPS_PERIOD;
+    tattr_pro.STACK_SIZE = 8192;
     tattr_pro.TIME_CAPACITY = 2000000000;
     tattr_pro.BASE_PRIORITY = 1;
 

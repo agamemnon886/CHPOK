@@ -47,6 +47,9 @@
  * tgammal() is left out; the comments that described the functions are in their
  * Doxygen headers; the file and the functions have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /*
@@ -116,9 +119,9 @@
  * Domain of x is [0,1./256] with 2**(-64.187) precision.
  */
 static const double
-    A1 =  8.3333333333333329e-02, /* 0x3fb55555, 0x55555555 */
-    A2 =  1.2499999999943598e-02, /* 0x3f899999, 0x99991a98 */
-    A3 =  2.2321527525957776e-03; /* 0x3f624929, 0xe24e70be */
+    A1 = 8.3333333333333329e-02, /* 0x3fb55555, 0x55555555 */
+    A2 = 1.2499999999943598e-02, /* 0x3f899999, 0x99991a98 */
+    A3 = 2.2321527525957776e-03; /* 0x3f624929, 0xe24e70be */
 
 /*
  * Table of log(Fj) = logF_head[j] + logF_tail[j], for Fj = 1+j/128.
@@ -130,7 +133,7 @@ static const double
  * Values for log(F) were generated using error < 10^-57 absolute
  * with the bc -l package.
  */
-static double logF_head[LOG_D_N+1] = {
+static double logF_head[LOG_D_N + 1] = {
 	0.,
 	.007782140442060381246,
 	.015504186535963526694,
@@ -262,7 +265,7 @@ static double logF_head[LOG_D_N+1] = {
 	.693147180560117703862
 };
 
-static double logF_tail[LOG_D_N+1] = {
+static double logF_tail[LOG_D_N + 1] = {
 	0.,
 	-.00000000000000543229938420049,
 	 .00000000000000172745674997061,
@@ -606,20 +609,20 @@ __log__D(double x)
  *	error was 0.869 ulps (units in the last place).
  */
 static const double
-    p1 =  1.6666666666666660e-01, /* 0x3fc55555, 0x55555553 */
+    p1 = 1.6666666666666660e-01, /* 0x3fc55555, 0x55555553 */
     p2 = -2.7777777777564776e-03, /* 0xbf66c16c, 0x16c0ac3c */
-    p3 =  6.6137564717940088e-05, /* 0x3f11566a, 0xb5c2ba0d */
+    p3 = 6.6137564717940088e-05, /* 0x3f11566a, 0xb5c2ba0d */
     p4 = -1.6534060280704225e-06, /* 0xbebbbd53, 0x273e8fb7 */
-    p5 =  4.1437773411069054e-08; /* 0x3e663f2a, 0x09c94b6c */
+    p5 = 4.1437773411069054e-08; /* 0x3e663f2a, 0x09c94b6c */
 
 static const double
     ln2hi = 0x1.62e42fee00000p-1,   /* High 32 bits round-down. */
     ln2lo = 0x1.a39ef35793c76p-33;  /* Next 53 bits round-to-nearst. */
 
 static const double
-    lnhuge =  0x1.6602b15b7ecf2p9,  /* (DBL_MAX_EXP + 9) * log(2.) */
+    lnhuge = 0x1.6602b15b7ecf2p9,  /* (DBL_MAX_EXP + 9) * log(2.) */
     lntiny = -0x1.77af8ebeae354p9,  /* (DBL_MIN_EXP - 53 - 10) * log(2.) */
-    invln2 =  0x1.71547652b82fep0;  /* 1 / log(2.) */
+    invln2 = 0x1.71547652b82fep0;  /* 1 / log(2.) */
 
 
 /**
@@ -767,8 +770,9 @@ __exp__D(double x, double c)
 	double hi, lo, z;
 	int k;
 
-	if (x != x)	/* x is NaN. */
+	if (x != x) {	/* x is NaN. */
 		return(x);
+	}
 
 	if (x <= lnhuge) {
 		if (x >= lntiny) {
@@ -795,9 +799,10 @@ __exp__D(double x, double c)
 			/* exp(-INF) is 0. exp(-big) underflows to 0.  */
 			return (isfinite(x) ? ldexp(1., -5000) : 0);
 		}
-	} else
+	} else {
 	/* exp(INF) is INF, exp(+big#) overflows to INF */
 		return (isfinite(x) ? ldexp(1., 5000) : x);
+	}
 }
 
 /*
@@ -847,15 +852,15 @@ static const volatile double tiny = 1e-300;
  * Accurate to max(ulp(1/128) absolute, 2^-66 relative) error.
  */
 static const double
-    ln2pi_hi =  0.41894531250000000,
+    ln2pi_hi = 0.41894531250000000,
     ln2pi_lo = -6.7792953272582197e-6,
-    Pa0 =  8.3333333333333329e-02, /* 0x3fb55555, 0x55555555 */
+    Pa0 = 8.3333333333333329e-02, /* 0x3fb55555, 0x55555555 */
     Pa1 = -2.7777777777735404e-03, /* 0xbf66c16c, 0x16c145ec */
-    Pa2 =  7.9365079044114095e-04, /* 0x3f4a01a0, 0x183de82d */
+    Pa2 = 7.9365079044114095e-04, /* 0x3f4a01a0, 0x183de82d */
     Pa3 = -5.9523715464225254e-04, /* 0xbf438136, 0x0e681f62 */
-    Pa4 =  8.4161391899445698e-04, /* 0x3f4b93f8, 0x21042a13 */
+    Pa4 = 8.4161391899445698e-04, /* 0x3f4b93f8, 0x21042a13 */
     Pa5 = -1.9065246069191080e-03, /* 0xbf5f3c8b, 0x357cb64e */
-    Pa6 =  5.9047708485785158e-03, /* 0x3f782f99, 0xdaf5d65f */
+    Pa6 = 5.9047708485785158e-03, /* 0x3f782f99, 0xdaf5d65f */
     Pa7 = -1.6484018705183290e-02; /* 0xbf90e12f, 0xc4fb4df0 */
 
 /**
@@ -989,26 +994,26 @@ large_gam(double x)
  */
 static const double
 #if 0
-    a0_hi =  8.8560319441088875e-1,
+    a0_hi = 8.8560319441088875e-1,
     a0_lo = -4.9964270364690197e-17,
 #else
-    a0_hi =  8.8560319441088875e-01, /* 0x3fec56dc, 0x82a74aef */
+    a0_hi = 8.8560319441088875e-01, /* 0x3fec56dc, 0x82a74aef */
     a0_lo = -4.9642368725563397e-17, /* 0xbc8c9deb, 0xaa64afc3 */
 #endif
-    P0 =  6.2138957182182086e-1,
-    P1 =  2.6575719865153347e-1,
-    P2 =  5.5385944642991746e-3,
-    P3 =  1.3845669830409657e-3,
-    P4 =  2.4065995003271137e-3,
-    Q0 =  1.4501953125000000e+0,
-    Q1 =  1.0625852194801617e+0,
+    P0 = 6.2138957182182086e-1,
+    P1 = 2.6575719865153347e-1,
+    P2 = 5.5385944642991746e-3,
+    P3 = 1.3845669830409657e-3,
+    P4 = 2.4065995003271137e-3,
+    Q0 = 1.4501953125000000e+0,
+    Q1 = 1.0625852194801617e+0,
     Q2 = -2.0747456194385994e-1,
     Q3 = -1.4673413178200542e-1,
-    Q4 =  3.0787817615617552e-2,
-    Q5 =  5.1244934798066622e-3,
+    Q4 = 3.0787817615617552e-2,
+    Q5 = 5.1244934798066622e-3,
     Q6 = -1.7601274143166700e-3,
-    Q7 =  9.3502102357378894e-5,
-    Q8 =  6.1327550747244396e-6;
+    Q7 = 9.3502102357378894e-5,
+    Q8 = 6.1327550747244396e-6;
 
 /**
  * @funcname ratfun_gam
@@ -1585,27 +1590,32 @@ neg_gam(double x)
 	double y, z;
 
 	y = ceil(x);
-	if (y == x)		/* Negative integer. */
+	if (y == x) {		/* Negative integer. */
 		return ((x - x) / zero);
+	}
 
 	z = y - x;
-	if (z > 0.5)
+	if (z > 0.5) {
 		z = 1 - z;
+	}
 
 	y = y / 2;
-	if (y == ceil(y))
+	if (y == ceil(y)) {
 		sgn = -1;
+	}
 
-	if (z < 0.25)
+	if (z < 0.25) {
 		z = __kernel_sinpi(z);
-	else
+	} else {
 		z = __kernel_cospi(0.5 - z);
+	}
 
 	/* Special case: G(1-x) = Inf; G(x) may be nonzero. */
 	if (x < -170) {
 
-		if (x < -190)
+		if (x < -190) {
 			return (sgn * tiny * tiny);
+		}
 
 		y = 1 - x;			/* exact: 128 < |x| < 255 */
 		lg = large_gam(y);
@@ -1615,17 +1625,22 @@ neg_gam(double x)
 		y = -(lg.hi + lg.lo);
 		z = -((y + lg.hi) + lg.lo);
 		y = __exp__D(y, z);
-		if (sgn < 0) y = -y;
+		if (sgn < 0) {
+			y = -y;
+		}
 		return (y);
 	}
 
 	y = 1 - x;
-	if (1 - y == x)
+	if (1 - y == x) {
 		y = tgamma(y);
-	else		/* 1-x is inexact */
+	} else {		/* 1-x is inexact */
 		y = - x * tgamma(-x);
+	}
 
-	if (sgn < 0) y = -y;
+	if (sgn < 0) {
+		y = -y;
+	}
 	return (M_PI / (y * z));
 }
 /*
@@ -1795,30 +1810,36 @@ tgamma(double x)
 {
 	libm_dd_t u;
 
-	if (x != x)			/* x is NaN */
+	if (x != x) {			/* x is NaN */
 		return (x + x);
+	}
 
 	if (x >= 6) {
-		if (x > xmax)
+		if (x > xmax) {
 			return (x * 0x1p1023);	/* overflow */
+		}
 		u = large_gam(x);
 		return (__exp__D(u.hi, u.lo));
 	}
 
-	if (x >= 1 + left + x0)
+	if (x >= 1 + left + x0) {
 		return (small_gam(x));
+	}
 
-	if (x > iota)
+	if (x > iota) {
 		return (smaller_gam(x));
+	}
 
 	if (x > -iota) {
-		if (x != 0.)
+		if (x != 0.) {
 			u.hi = 1 - tiny;	/* raise inexact */
+		}
 		return (1 / x);
 	}
 
-	if (!isfinite(x))
+	if (!isfinite(x)) {
 		return (x - x);		/* x is NaN or -Inf */
+	}
 
 	return (neg_gam(x));
 }

@@ -52,6 +52,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -740,7 +743,7 @@ readline(const char *prompt)
                     if ((ch == '\r') || (ch == '\n')) {
                         (void) printf("\n");
                         if (number_of_last_buf != -1){
-                            int32_t prev=number_of_last_buf;
+                            int32_t prev = number_of_last_buf;
                             number_of_last_buf = (number_of_last_buf + 1) % BUFMEM;
                             current_buf_number = BUFMEM;
                             if (more_than_2_in_MEM){
@@ -749,22 +752,22 @@ readline(const char *prompt)
                                     buffers[number_of_last_buf].tail
                                     || buffers[(number_of_last_buf + 1)
                                                % BUFMEM].tail;
-                                buffers[prev].tail=FALSE;
-                                buffers[number_of_last_buf].tail=FALSE;
+                                buffers[prev].tail = FALSE;
+                                buffers[number_of_last_buf].tail = FALSE;
                             }
-                            buffers[prev].head=FALSE;
+                            buffers[prev].head = FALSE;
                             if (number_of_last_buf > 1) {
-                                more_than_2_in_MEM=TRUE;
+                                more_than_2_in_MEM = TRUE;
                             }
                             }else{
                                 number_of_last_buf = (number_of_last_buf + 1) % BUFMEM;
                                 current_buf_number = BUFMEM;
-                                buffers[0].tail=TRUE;
+                                buffers[0].tail = TRUE;
                             }
                         buf[i] = '\0';
                         buf_transfer(buf,buffers[number_of_last_buf].buf,i - 1);
                         buffers[number_of_last_buf].size = i - 1;
-                        buffers[number_of_last_buf].head=TRUE;
+                        buffers[number_of_last_buf].head = TRUE;
                         return buf;
                     }
                     buf[i] = ch;
@@ -806,7 +809,7 @@ readline(const char *prompt)
         }  else if ((ch == '\r') || (ch == '\n')) {//if c=Enter or end of string
             (void) printf("\n");
             if (number_of_last_buf != -1){
-                int32_t prev=number_of_last_buf;
+                int32_t prev = number_of_last_buf;
                 number_of_last_buf = (number_of_last_buf + 1) % BUFMEM;
                 current_buf_number = BUFMEM;
                 if (more_than_2_in_MEM){
@@ -814,22 +817,22 @@ readline(const char *prompt)
                         buffers[number_of_last_buf].tail
                         || buffers[(number_of_last_buf + 1)
                                    % BUFMEM].tail;
-                    buffers[prev].tail=FALSE;
-                    buffers[number_of_last_buf].tail=FALSE;
+                    buffers[prev].tail = FALSE;
+                    buffers[number_of_last_buf].tail = FALSE;
                 }
-                buffers[prev].head=FALSE;
+                buffers[prev].head = FALSE;
                 if (number_of_last_buf > 1) {
-                    more_than_2_in_MEM=TRUE;
+                    more_than_2_in_MEM = TRUE;
                 }
             }else{
                 number_of_last_buf = (number_of_last_buf + 1) % BUFMEM;
                 current_buf_number = BUFMEM;
-                buffers[0].tail=TRUE;
+                buffers[0].tail = TRUE;
             }
             buf[i] = '\0';
             buf_transfer(buf,buffers[number_of_last_buf].buf,i - 1);
             buffers[number_of_last_buf].size = i - 1;
-            buffers[number_of_last_buf].head=TRUE;
+            buffers[number_of_last_buf].head = TRUE;
             return buf;
         } else {
             // Other control characters are ignored.

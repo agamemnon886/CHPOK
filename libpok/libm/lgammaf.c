@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
  * lgammaf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -143,15 +145,19 @@ lgammaf(float x)
 #else
         float y;
         y = __ieee754_lgammaf_r(x,&signgam);
-        if(_LIB_VERSION == _IEEE_) return y;
-        if(!finitef(y)&&finitef(x)) {
-            if(floorf(x)==x&&x<=(float)0.0)
+        if(_LIB_VERSION == _IEEE_) {
+            return y;
+        }
+        if(!finitef(y) && finitef(x)) {
+            if(floorf(x) == x && x <= (float)0.0) {
 	        /* lgamma pole */
                 return (float)__kernel_standard((double)x,(double)x,115);
-            else
+            } else {
 	        /* lgamma overflow */
                 return (float)__kernel_standard((double)x,(double)x,114);
-        } else
+            }
+        } else {
             return y;
+        }
 #endif
 }

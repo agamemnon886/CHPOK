@@ -1,3 +1,6 @@
+/* Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ */
 /*******************************************************************************
  * ARINC-653 Multicore RTOS Benchmark
  *
@@ -48,10 +51,10 @@
         ++EX_ET_STAT;                                                          \
         OUTPUT("[%s] ET %ums, WCET %ums, BCET %ums, ACET %ums, EXE %u\n",      \
                PROCESS_STATUS_ET_STAT.ATTRIBUTES.NAME,                         \
-               (uint32_t)(DIFF_ET_STAT/1000000),                               \
-               (uint32_t)(WCET_ET_STAT/1000000),                               \
-               (uint32_t)(BCET_ET_STAT/1000000),                               \
-               (uint32_t)(ACET_ET_STAT/1000000),                               \
+               (uint32_t)(DIFF_ET_STAT / 1000000),                             \
+               (uint32_t)(WCET_ET_STAT / 1000000),                             \
+               (uint32_t)(BCET_ET_STAT / 1000000),                             \
+               (uint32_t)(ACET_ET_STAT / 1000000),                             \
                (uint32_t)EX_ET_STAT);
 #else
     #define GET_ET_STAT_1_3

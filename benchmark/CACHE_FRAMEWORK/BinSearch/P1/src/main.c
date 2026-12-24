@@ -18,6 +18,9 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -78,7 +81,7 @@ int binary_search(int x)
 	OUTPUT("FOUND!!\n");
 #endif
     }
-    else  /* not found */
+    else {  /* not found */
       if ( data[mid].key > x ) 	{
 	up = mid - 1;
 #ifdef DEBUG
@@ -91,6 +94,7 @@ int binary_search(int x)
 	OUTPUT("MID+1\n");
 #endif
       }
+    }
 #ifdef DEBUG
 	cnt1++;
 #endif
@@ -147,10 +151,10 @@ int main()
 
 
     /* Set BINSRCH manipulation process */
-    th_attr_binsrch.ENTRY_POINT   = binsrch_thread;
-    th_attr_binsrch.DEADLINE      = HARD;
-    th_attr_binsrch.PERIOD        = 100000000;
-    th_attr_binsrch.STACK_SIZE    = 8192;
+    th_attr_binsrch.ENTRY_POINT = binsrch_thread;
+    th_attr_binsrch.DEADLINE = HARD;
+    th_attr_binsrch.PERIOD = 100000000;
+    th_attr_binsrch.STACK_SIZE = 8192;
     th_attr_binsrch.TIME_CAPACITY = 100000000;
     th_attr_binsrch.BASE_PRIORITY = 1;
     memcpy(th_attr_binsrch.NAME, "BINSRCH_A653\0", 9 * sizeof(char));

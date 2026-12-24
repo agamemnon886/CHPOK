@@ -39,6 +39,10 @@
  * reflection formula, and 1/(g*x) of tgamma_tiny()) are computed by the new
  * function recip_prod() with exact products and one rounding; the file and the
  * functions have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /*
@@ -113,13 +117,13 @@ static const long double coeffs_tiny[] = {
 
 /* The location within the interval [1,2] where gamma has a minimum.
  * Specified as the sum of two 128-bit values, for extra precision. */
-static const long double min_x_hi =  0x1.762d86356be3f6e1a9c8865e0a4fp+0L;
-static const long double min_x_lo =  0x1.ac54d7d218de21303a7c60f08840p-118L;
+static const long double min_x_hi = 0x1.762d86356be3f6e1a9c8865e0a4fp+0L;
+static const long double min_x_lo = 0x1.ac54d7d218de21303a7c60f08840p-118L;
 
 /* The actual minimum value that gamma takes at that location.
  * Again specified as the sum of two 128-bit values. */
-static const long double min_y_hi =  0x1.c56dc82a74aee8d8851566d40f32p-1L;
-static const long double min_y_lo =  0x1.8ed98685742c353ce55e5794686fp-114L;
+static const long double min_y_hi = 0x1.c56dc82a74aee8d8851566d40f32p-1L;
+static const long double min_y_lo = 0x1.8ed98685742c353ce55e5794686fp-114L;
 
 /* Coefficients of the polynomial used in the tgamma_central() subroutine
  * for computing gamma on the interval [1,min_x] */
@@ -194,10 +198,10 @@ static const long double coeffs_central_pos[] = {
 
 /* 128-bit float value of pi, used by the sin_pi_x_over_pi subroutine
  */
-static const long double pi =  0x1.921fb54442d18469898cc51701b8p+1L;
+static const long double pi = 0x1.921fb54442d18469898cc51701b8p+1L;
 
 /* pi - pi rounded, used by the sin_pi_x_over_pi subroutine */
-static const long double pi_lo =  0x1.cd129024e088a67cc74020bbea64p-114L;
+static const long double pi_lo = 0x1.cd129024e088a67cc74020bbea64p-114L;
 
 /**
  * @funcname poly
@@ -257,8 +261,9 @@ static long double poly(const long double *coeffs, size_t n, long double x)
 {
     long double result = coeffs[--n];
 
-    while (n > 0)
+    while (n > 0) {
         result = (result * x) + coeffs[--n];
+    }
 
     return result;
 }
@@ -392,8 +397,9 @@ static long double sin_pi_x_over_pi(long double x)
     long double hi, lo, s;
 
     long double sign = 1.0L;
-    if (quo & 2)
+    if (quo & 2) {
         sign = -sign;
+    }
     quo &= 1;
 
     if (quo == 0 && fabsl(fracpart) < 0x1.p-58L) {
@@ -559,7 +565,7 @@ static long double recip_prod(long double g_hi, long double g_lo,
  * @row{p, long double, The polynomial K at @p t}
  * @row{lg, logl_ld_t, The natural logarithm of @p x as the sum @p{lg.hi +
  *   lg.lo}}
- * @row{xh, long double, @p{x - 1/2}}
+ * @row{xh, long double, @p{x - 1 / 2}}
  * @row{a, long double, The product of @p xh and @p{lg.hi - 1}, rounded}
  * @row{b, long double, The rest of L, then the rest of @p{a + b}}
  * @row{s, long double, L rounded}
@@ -598,7 +604,7 @@ static long double recip_prod(long double g_hi, long double g_lo,
  *
  * @llr
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_LARGE_01}: @p{tgamma_large()} shall
- *   set @p t to @p{1/x}, @p p to the result of @p poly() called once with
+ *   set @p t to @p{1 / x}, @p p to the result of @p poly() called once with
  *   @p{coeffs_large}, @p{lenof(coeffs_large)} and @p t, call @p{__k_logl()}
  *   once with @p x and the address of @p lg, set @p xh to @p{x - 0.5L}, @p a to
  *   @p{xh * (lg.hi - 1)}, @p b to @p{fmal(xh, lg.hi - 1, -a) + xh * lg.lo},
@@ -621,7 +627,7 @@ static long double recip_prod(long double g_hi, long double g_lo,
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_LARGE_03}
  *
  * @design
- * 1. Set @p t to @p{1/x}. @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_LARGE_01}
+ * 1. Set @p t to @p{1 / x}. @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_LARGE_01}
  * 2. Call @p poly() with the arguments @p{coeffs_large},
  *    @p{lenof(coeffs_large)} and @p t, and store the result in @p p.
  *    @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_LARGE_01}
@@ -671,7 +677,7 @@ static long double tgamma_large(long double x,
      * I tried the Lanczos approximation itself and it suffers badly
      * from big cancellation leading to loss of significance.)
      */
-    long double t = 1/x;
+    long double t = 1 / x;
     long double p = poly(coeffs_large, lenof(coeffs_large), t);
     logl_ld_t lg;
     long double xh, a, b, s, h, l, r, rl;
@@ -703,8 +709,9 @@ static long double tgamma_large(long double x,
      * The scaling by 2^k comes last, so that a result that overflows
      * (or, for a negative x, underflows) does so only there.
      */
-    if (!negative)
+    if (!negative) {
         return scalbnl(r + rl, k);
+    }
     /*
      * Apply the reflection formula as commented below: 1 / (gamma(x) *
      * x * negadjust), with gamma(x)/2^k as r + rl.
@@ -800,10 +807,11 @@ static long double tgamma_tiny(long double x,
      * g = 1/(x*gamma(x)), and then return 1/(g*x).
      */
     long double g = poly(coeffs_tiny, lenof(coeffs_tiny), x);
-    if (!negative)
+    if (!negative) {
         return recip_prod(g, 0, x, 1.0L);
-    else
+    } else {
         return g / negadjust;
+    }
 }
 
 /**
@@ -872,10 +880,11 @@ static long double tgamma_ultratiny(long double x, bool negative,
      * so we skip the polynomial evaluation in tgamma_tiny, partly to
      * save time and partly to avoid the tiny intermediate values
      * setting the underflow exception flag. */
-    if (!negative)
+    if (!negative) {
         return 1.0L / x;
-    else
+    } else {
         return 1.0L / negadjust;
+    }
 }
 
 /**
@@ -941,7 +950,7 @@ static long double tgamma_ultratiny(long double x, bool negative,
  *   once with @p{coeffs_central_pos}, @p{lenof(coeffs_central_pos)} and @p t.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_CENTRAL_01}
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_CENTRAL_04}: @p{tgamma_central()}
- *   shall return @p{(min_y_lo + p * (t*t)) + min_y_hi}.
+ *   shall return @p{(min_y_lo + p * (t * t)) + min_y_hi}.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_CENTRAL_01}
  *
  * @design
@@ -954,7 +963,7 @@ static long double tgamma_ultratiny(long double x, bool negative,
  * 3. Otherwise: @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_CENTRAL_03}
  *    1. Call @p poly() with the arguments @p{coeffs_central_pos},
  *       @p{lenof(coeffs_central_pos)} and @p t, and store the result in @p p.
- * 4. Return @p{(min_y_lo + p * (t*t)) + min_y_hi}.
+ * 4. Return @p{(min_y_lo + p * (t * t)) + min_y_hi}.
  *    @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMA_CENTRAL_04}
  *
  * @calls
@@ -979,12 +988,13 @@ static long double tgamma_central(long double x)
      * [m,2].
      */
     long double p;
-    if (t < 0)
+    if (t < 0) {
         p = poly(coeffs_central_neg, lenof(coeffs_central_neg), -t);
-    else
+    } else {
         p = poly(coeffs_central_pos, lenof(coeffs_central_pos), t);
+    }
 
-    return (min_y_lo + p * (t*t)) + min_y_hi;
+    return (min_y_lo + p * (t * t)) + min_y_hi;
 }
 
 /**
@@ -1105,13 +1115,14 @@ static long double tgamma_central(long double x)
  *     HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_04, HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_05,
  *     HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_06, HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_07}
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_02}: If @p x is a NaN
- *   (@p{fpclassify()} gives @p{FP_NAN}), @p tgammal() shall return @p{x+x}.
+ *   (@p{fpclassify()} gives @p{FP_NAN}), @p tgammal() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_06}
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_03}: If @p x is +0 or -0
- *   (@p{FP_ZERO}), @p tgammal() shall return @p{1/x}.
+ *   (@p{FP_ZERO}), @p tgammal() shall return @p{1 / x}.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_03}
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_04}: If @p x is an infinity
- *   (@p{FP_INFINITE}) and @p sign is not 0, @p tgammal() shall return @p{x-x}.
+ *   (@p{FP_INFINITE}) and @p sign is not 0, @p tgammal() shall return @p{x -
+ *   x}.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_04}
  * - @llrid{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_05}: If @p x is an infinity and
  *   @p sign is 0, @p tgammal() shall return @p x.
@@ -1184,7 +1195,7 @@ static long double tgamma_central(long double x)
  *   @p x is not a negative integer and @p exponent, the exponent of the
  *   magnitude of @p x (-16384 for a subnormal), is at least -5 and less than 0,
  *   @p tgammal() shall set @p c to the result of @p{tgamma_central()} called
- *   once with @p{1+x}, @p{g_hi} to @p{c / x} and @p{g_lo} to the result of
+ *   once with @p{1 + x}, @p{g_hi} to @p{c / x} and @p{g_lo} to the result of
  *   @p fmal() called once with @p{-g_hi}, @p x and @p c, divided by @p x.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_01,
  *     HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_02}
@@ -1192,11 +1203,11 @@ static long double tgamma_central(long double x)
  *   @p x is not a negative integer and @p exponent, the exponent of the
  *   magnitude of @p x (-16384 for a subnormal), is 1 or 2, @p tgammal() shall
  *   set @p i to @p x converted to an @p{int}, @p{m_hi} to @p{x - 1} and
- *   @p{m_lo} to 0, then for each @p j from 2 to @p{i-1} set @p f to @p{x - j},
- *   @p w to @p{m_hi * f}, @p{m_lo} to @p{fmal(m_hi, f, -w) + m_lo * f} and
+ *   @p{m_lo} to 0, then for each @p j from 2 to @p{i - 1} set @p f to @p{x -
+ *   j}, @p w to @p{m_hi * f}, @p{m_lo} to @p{fmal(m_hi, f, -w) + m_lo * f} and
  *   @p{m_hi} to @p w, calling @p fmal() once, and then set @p c to the result
- *   of @p{tgamma_central()} called once with @p{x - (i-1)}, @p{g_hi} to @p{c *
- *   m_hi} and @p{g_lo} to @p{fmal(c, m_hi, -g_hi) + c * m_lo}, calling
+ *   of @p{tgamma_central()} called once with @p{x - (i - 1)}, @p{g_hi} to
+ *   @p{c * m_hi} and @p{g_lo} to @p{fmal(c, m_hi, -g_hi) + c * m_lo}, calling
  *   @p fmal() once.
  *   @traced_from{HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_01,
  *     HLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_02}
@@ -1223,14 +1234,14 @@ static long double tgamma_central(long double x)
  *    @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_06},
  *    @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_07}
  *    1. Case @p{FP_NAN}: @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_02}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    2. Case @p{FP_ZERO}: @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_03}
- *       1. Return @p{1/x}.
+ *       1. Return @p{1 / x}.
  *    3. Case @p{FP_INFINITE}: @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_04},
  *       @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_05}
  *       1. If @p sign is not equal to @p 0:
  *          @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_04}
- *          1. Return @p{x-x}.
+ *          1. Return @p{x - x}.
  *       2. Return @p x. @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_05}
  *    4. Case @p{FP_SUBNORMAL}: @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_06}
  *       1. Set @p exponent to @p{-16384}.
@@ -1279,7 +1290,7 @@ static long double tgamma_central(long double x)
  *     2. Set @p{g_lo} to @p 0.
  * 11. Otherwise, if @p exponent is less than @p 0:
  *     @llrref{LLRQ_LIBM_TGAMMAL_ARM64_TGAMMAL_17}
- *     1. Call @p{tgamma_central()} with the argument @p{1+x}, and store the
+ *     1. Call @p{tgamma_central()} with the argument @p{1 + x}, and store the
  *        result in @p c.
  *     2. Set @p{g_hi} to @p{c / x}.
  *     3. Call @p fmal() with the arguments @p{-g_hi}, @p x and @p c, and set
@@ -1295,7 +1306,7 @@ static long double tgamma_central(long double x)
  *        3. Call @p fmal() with the arguments @p{m_hi}, @p f and @p{-w}, and
  *           set @p{m_lo} to its result plus @p{m_lo * f}.
  *        4. Set @p{m_hi} to @p w.
- *     5. Call @p{tgamma_central()} with the argument @p{x - (i-1)}, and store
+ *     5. Call @p{tgamma_central()} with the argument @p{x - (i - 1)}, and store
  *        the result in @p c.
  *     6. Set @p{g_hi} to @p{c * m_hi}.
  *     7. Call @p fmal() with the arguments @p c, @p{m_hi} and @p{-g_hi}, and
@@ -1337,12 +1348,12 @@ long double tgammal(long double x)
     int exponent;
     switch (fpclassify(x)) {
       case FP_NAN:
-        return x+x; /* propagate QNaN, make SNaN throw an exception */
+        return x + x; /* propagate QNaN, make SNaN throw an exception */
       case FP_ZERO:
-        return 1/x; /* divide by zero on purpose to indicate a pole */
+        return 1 / x; /* divide by zero on purpose to indicate a pole */
       case FP_INFINITE:
         if (sign) {
-            return x-x; /* gamma(-inf) has indeterminate sign, so provoke an
+            return x - x; /* gamma(-inf) has indeterminate sign, so provoke an
                          * IEEE invalid operation exception to indicate that */
         }
         return x;     /* but gamma(+inf) is just +inf with no error */
@@ -1449,7 +1460,7 @@ long double tgammal(long double x)
          * [1,2), using the inverse of the normal recurrence formula:
          * gamma(x) = gamma(x+1)/x, as the sum g_hi + g_lo.
          */
-        long double c = tgamma_central(1+x);
+        long double c = tgamma_central(1 + x);
         g_hi = c / x;
         g_lo = fmal(-g_hi, x, c) / x;
     } else {
@@ -1472,7 +1483,7 @@ long double tgammal(long double x)
             m_lo = fmal(m_hi, f, -w) + m_lo * f;
             m_hi = w;
         }
-        c = tgamma_central(x - (i-1));
+        c = tgamma_central(x - (i - 1));
         g_hi = c * m_hi;
         g_lo = fmal(c, m_hi, -g_hi) + c * m_lo;
     }

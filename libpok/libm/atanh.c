@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * atanh().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -121,14 +123,18 @@ atanh(double x)		/* wrapper atanh */
 #else
 	double z,y;
 	z = __ieee754_atanh(x);
-	if(_LIB_VERSION == _IEEE_ || isnan(x)) return z;
-	y = fabs(x);
-	if(y>=1.0) {
-	    if(y>1.0)
-	        return __kernel_standard(x,x,30); /* atanh(|x|>1) */
-	    else
-	        return __kernel_standard(x,x,31); /* atanh(|x|==1) */
-	} else
+	if(_LIB_VERSION == _IEEE_ || isnan(x)) {
 	    return z;
+	}
+	y = fabs(x);
+	if(y >= 1.0) {
+	    if(y > 1.0) {
+	        return __kernel_standard(x,x,30); /* atanh(|x|>1) */
+	    } else {
+	        return __kernel_standard(x,x,31); /* atanh(|x|==1) */
+	    }
+	} else {
+	    return z;
+	}
 #endif
 }

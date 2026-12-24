@@ -37,6 +37,9 @@
  * i386; the comment on the accuracy is in the Doxygen header; the alias of the
  * binary128 name (__weak_reference), which libpok doesn't have, is left out;
  * the file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -186,12 +189,14 @@ tanl(long double x)
 	z.bits.sign = 0;
 
 	/* If x = +-0 or x is subnormal, then tan(x) = x. */
-	if (z.bits.exp == 0)
+	if (z.bits.exp == 0) {
 		return (x);
+	}
 
 	/* If x = NaN or Inf, then tan(x) = NaN. */
-	if (z.bits.exp == 32767)
+	if (z.bits.exp == 32767) {
 		return ((x - x) / (x - x));
+	}
 
 	/* Optimize the case where x is already within range. */
 	if (z.e < M_PI_4) {

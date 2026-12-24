@@ -56,6 +56,9 @@
  * after a +; the space at the end of a line is removed; the alias of the
  * binary128 name (__weak_reference), which libpok doesn't have, is left out;
  * the file and the functions have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -77,11 +80,11 @@
  */
 static const double
 P2 = -0.5,
-P3 =  3.3333333333333359e-1,		/*  0x1555555555555a.0p-54 */
+P3 = 3.3333333333333359e-1,		/*  0x1555555555555a.0p-54 */
 P4 = -2.5000000000004424e-1,		/* -0x1000000000031d.0p-54 */
-P5 =  1.9999999992970016e-1,		/*  0x1999999972f3c7.0p-55 */
+P5 = 1.9999999992970016e-1,		/*  0x1999999972f3c7.0p-55 */
 P6 = -1.6666666072191585e-1,		/* -0x15555548912c09.0p-55 */
-P7 =  1.4286227413310518e-1,		/*  0x12494f9d9def91.0p-55 */
+P7 = 1.4286227413310518e-1,		/*  0x12494f9d9def91.0p-55 */
 P8 = -1.2518388626763144e-1;		/* -0x1006068cc0b97c.0p-55 */
 
 static volatile const double zero = 0;
@@ -591,8 +594,9 @@ k_logl(long double x, logl_ld_t *rp)
 	EXTRACT_LDBL80_WORDS(hx, lx, x);
 	k = -16383;
 #if 0 /* Hard to do efficiently.  Don't do it until we support all modes. */
-	if (x == 1)
+	if (x == 1) {
 		RETURN1(rp, 0);		/* log(1) = +0 in all rounding modes */
+	}
 #endif
 	if (hx == 0 || hx >= 0x8000) {	/* zero, negative or subnormal? */
 		if (((hx & 0x7fff) | lx) == 0) {
@@ -922,14 +926,16 @@ log1pl(long double x)
 	if (hx < 0x3fff) {		/* x < 1, or x neg NaN */
 		ax = hx & 0x7fff;
 		if (ax >= 0x3fff) {	/* x <= -1, or x neg NaN */
-			if (ax == 0x3fff && lx == 0x8000000000000000ULL)
+			if (ax == 0x3fff && lx == 0x8000000000000000ULL) {
 				return (-1 / zero);	/* log1p(-1) = -Inf */
+			}
 			/* log1p(x < 1, or x [pseudo-]NaN) = qNaN: */
 			return ((x - x) / (x - x));
 		}
 		if (ax <= 0x3fbe) {	/* |x| < 2**-64 */
-			if ((int)x == 0)
+			if ((int)x == 0) {
 				return (x);	/* x with inexact if x != 0 */
+			}
 		}
 		f_hi = 1;
 		f_lo = x;
@@ -1086,8 +1092,9 @@ logl(long double x)
 	logl_ld_t r;
 
 	k_logl(x, &r);
-	if (!r.lo_set)
+	if (!r.lo_set) {
 		return (r.hi);
+	}
 	return (r.hi + r.lo);
 }
 
@@ -1208,8 +1215,9 @@ log10l(long double x)
 	long double hi, lo, w;
 
 	k_logl(x, &r);
-	if (!r.lo_set)
+	if (!r.lo_set) {
 		return (r.hi);
+	}
 	w = r.hi + r.lo;
 	r.lo = (r.hi - w) + r.lo;
 	r.hi = w;
@@ -1329,8 +1337,9 @@ log2l(long double x)
 	long double hi, lo, w;
 
 	k_logl(x, &r);
-	if (!r.lo_set)
+	if (!r.lo_set) {
 		return (r.hi);
+	}
 	w = r.hi + r.lo;
 	r.lo = (r.hi - w) + r.lo;
 	r.hi = w;

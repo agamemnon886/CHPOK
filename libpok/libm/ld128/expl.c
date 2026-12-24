@@ -59,6 +59,9 @@
  * opens); the alias of the binary128 name (__weak_reference), which libpok
  * doesn't have, is left out; the file and the functions have Doxygen headers,
  * with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -84,7 +87,7 @@ INV_L = 1.8466496523378731e+2,		/*  0x171547652b82fe.0p-45 */
 L2 = -1.0253670638894731e-29;		/* -0x1.9ff0342542fc3p-97 */
 static const long double
 /* 0x1.62e42fefa39ef35793c768000000p-8 */
-L1 =  5.41521234812457272982212595914567508e-3L;
+L1 = 5.41521234812457272982212595914567508e-3L;
 
 /*
  * XXX values in hex in comments have been lost (or were never present)
@@ -98,17 +101,17 @@ static const long double
  *
  * XXX the coeffs aren't very carefully rounded, and I get 3.6 more bits.
  */
-A2  =  0.5,
-A3  =  1.66666666666666666666666666651085500e-1L,
-A4  =  4.16666666666666666666666666425885320e-2L,
-A5  =  8.33333333333333333334522877160175842e-3L,
-A6  =  1.38888888888888888889971139751596836e-3L;
+A2 = 0.5,
+A3 = 1.66666666666666666666666666651085500e-1L,
+A4 = 4.16666666666666666666666666425885320e-2L,
+A5 = 8.33333333333333333334522877160175842e-3L,
+A6 = 1.38888888888888888889971139751596836e-3L;
 
 static const double
-A7  =  1.9841269841269470e-4,		/*  0x1.a01a01a019f91p-13 */
-A8  =  2.4801587301585286e-5,		/*  0x1.71de3ec75a967p-19 */
-A9  =  2.7557324277411235e-6,		/*  0x1.71de3ec75a967p-19 */
-A10 =  2.7557333722375069e-7;		/*  0x1.27e505ab56259p-22 */
+A7 = 1.9841269841269470e-4,		/*  0x1.a01a01a019f91p-13 */
+A8 = 2.4801587301585286e-5,		/*  0x1.71de3ec75a967p-19 */
+A9 = 2.7557324277411235e-6,		/*  0x1.71de3ec75a967p-19 */
+A10 = 2.7557333722375069e-7;		/*  0x1.27e505ab56259p-22 */
 
 /*
  * hi must be rounded to at most 106 bits so that multiplication
@@ -397,7 +400,7 @@ twom10000 = 0x1p-10000L;
 static const long double
 /* log(2**16384 - 0.5) rounded towards zero: */
 /* log(2**16384 - 0.5 + 1) rounded towards zero for expm1l() is the same: */
-o_threshold =  11356.523406294143949491931077970763428L,
+o_threshold = 11356.523406294143949491931077970763428L,
 /* log(2**(-16381-64-1)) rounded towards zero: */
 u_threshold = -11433.462743336297878837243843452621503L;
 
@@ -424,8 +427,8 @@ u_threshold = -11433.462743336297878837243843452621503L;
  */
 static const double
 T1 = -0.1659,				/* ~-30.625/128 * log(2) */
-T2 =  0.1659,				/* ~30.625/128 * log(2) */
-T3 =  0.03125;
+T2 = 0.1659,				/* ~30.625/128 * log(2) */
+T3 = 0.03125;
 
 /*
  * Domain [-0.1659, 0.03125], range ~[2.9134e-44, 1.8404e-37]:
@@ -438,17 +441,17 @@ T3 =  0.03125;
  * places.
  */
 static const long double
-C3  =  1.66666666666666666666666666666666667e-1L,
-C4  =  4.16666666666666666666666666666666645e-2L,
-C5  =  8.33333333333333333333333333333371638e-3L,
-C6  =  1.38888888888888888888888888891188658e-3L,
-C7  =  1.98412698412698412698412697235950394e-4L,
-C8  =  2.48015873015873015873015112487849040e-5L,
-C9  =  2.75573192239858906525606685484412005e-6L,
-C10 =  2.75573192239858906612966093057020362e-7L,
-C11 =  2.50521083854417203619031960151253944e-8L,
-C12 =  2.08767569878679576457272282566520649e-9L,
-C13 =  1.60590438367252471783548748824255707e-10L;
+C3 = 1.66666666666666666666666666666666667e-1L,
+C4 = 4.16666666666666666666666666666666645e-2L,
+C5 = 8.33333333333333333333333333333371638e-3L,
+C6 = 1.38888888888888888888888888891188658e-3L,
+C7 = 1.98412698412698412698412697235950394e-4L,
+C8 = 2.48015873015873015873015112487849040e-5L,
+C9 = 2.75573192239858906525606685484412005e-6L,
+C10 = 2.75573192239858906612966093057020362e-7L,
+C11 = 2.50521083854417203619031960151253944e-8L,
+C12 = 2.08767569878679576457272282566520649e-9L,
+C13 = 1.60590438367252471783548748824255707e-10L;
 
 /*
  * XXX this has 1 more coeff than needed.
@@ -458,28 +461,28 @@ C13 =  1.60590438367252471783548748824255707e-10L;
  * |(exp(x)-1-x-x**2/2)/x - p(x)| ~< 2**-122.65
  */
 static const double
-C14 =  1.1470745580491932e-11,		/*  0x1.93974a81dae30p-37 */
-C15 =  7.6471620181090468e-13,		/*  0x1.ae7f3820adab1p-41 */
-C16 =  4.7793721460260450e-14,		/*  0x1.ae7cd18a18eacp-45 */
-C17 =  2.8074757356658877e-15,		/*  0x1.949992a1937d9p-49 */
-C18 =  1.4760610323699476e-16;		/*  0x1.545b43aabfbcdp-53 */
+C14 = 1.1470745580491932e-11,		/*  0x1.93974a81dae30p-37 */
+C15 = 7.6471620181090468e-13,		/*  0x1.ae7f3820adab1p-41 */
+C16 = 4.7793721460260450e-14,		/*  0x1.ae7cd18a18eacp-45 */
+C17 = 2.8074757356658877e-15,		/*  0x1.949992a1937d9p-49 */
+C18 = 1.4760610323699476e-16;		/*  0x1.545b43aabfbcdp-53 */
 
 /*
  * Domain [0.03125, 0.1659], range ~[-2.7676e-37, -1.0367e-38]:
  * |(exp(x)-1-x-x**2/2)/x - p(x)| < 2**-121.44
  */
 static const long double
-D3  =  1.66666666666666666666666666666682245e-1L,
-D4  =  4.16666666666666666666666666634228324e-2L,
-D5  =  8.33333333333333333333333364022244481e-3L,
-D6  =  1.38888888888888888888887138722762072e-3L,
-D7  =  1.98412698412698412699085805424661471e-4L,
-D8  =  2.48015873015873015687993712101479612e-5L,
-D9  =  2.75573192239858944101036288338208042e-6L,
-D10 =  2.75573192239853161148064676533754048e-7L,
-D11 =  2.50521083855084570046480450935267433e-8L,
-D12 =  2.08767569819738524488686318024854942e-9L,
-D13 =  1.60590442297008495301927448122499313e-10L;
+D3 = 1.66666666666666666666666666666682245e-1L,
+D4 = 4.16666666666666666666666666634228324e-2L,
+D5 = 8.33333333333333333333333364022244481e-3L,
+D6 = 1.38888888888888888888887138722762072e-3L,
+D7 = 1.98412698412698412699085805424661471e-4L,
+D8 = 2.48015873015873015687993712101479612e-5L,
+D9 = 2.75573192239858944101036288338208042e-6L,
+D10 = 2.75573192239853161148064676533754048e-7L,
+D11 = 2.50521083855084570046480450935267433e-8L,
+D12 = 2.08767569819738524488686318024854942e-9L,
+D13 = 1.60590442297008495301927448122499313e-10L;
 
 /*
  * XXX this has 1 more coeff than needed.
@@ -489,10 +492,10 @@ D13 =  1.60590442297008495301927448122499313e-10L;
  * |(exp(x)-1-x-x**2/2)/x - p(x)| ~< 2**-122.65
  */
 static const double
-D14 =  1.1470726176204336e-11,		/*  0x1.93971dc395d9ep-37 */
-D15 =  7.6478532249581686e-13,		/*  0x1.ae892e3D16fcep-41 */
-D16 =  4.7628892832607741e-14,		/*  0x1.ad00Dfe41feccp-45 */
-D17 =  3.0524857220358650e-15;		/*  0x1.D7e8d886Df921p-49 */
+D14 = 1.1470726176204336e-11,		/*  0x1.93971dc395d9ep-37 */
+D15 = 7.6478532249581686e-13,		/*  0x1.ae892e3D16fcep-41 */
+D16 = 4.7628892832607741e-14,		/*  0x1.ad00Dfe41feccp-45 */
+D17 = 3.0524857220358650e-15;		/*  0x1.D7e8d886Df921p-49 */
 
 /**
  * @funcname __k_expl
@@ -826,14 +829,17 @@ expl(long double x)
 	ix = hx & 0x7fff;
 	if (ix >= LDBL_EXP_BIAS + 13) {		/* |x| >= 8192 or x is NaN */
 		if (ix == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
-			if (hx & 0x8000)  /* x is -Inf or -NaN */
+			if (hx & 0x8000) {  /* x is -Inf or -NaN */
 				return (-1 / x);
+			}
 			return (x + x);	/* x is +Inf or +NaN */
 		}
-		if (x > o_threshold)
+		if (x > o_threshold) {
 			return (huge * huge);
-		if (x < u_threshold)
+		}
+		if (x < u_threshold) {
 			return (tiny * tiny);
+		}
 	} else if (ix < LDBL_EXP_BIAS - 114) {	/* |x| < 0x1p-114 */
 		return (1 + x);		/* 1 with inexact iff x != 0 */
 	}
@@ -844,8 +850,9 @@ expl(long double x)
 
 	/* Scale by 2**k. */
 	if (k >= LDBL_MIN_EXP) {
-		if (k == LDBL_MAX_EXP)
+		if (k == LDBL_MAX_EXP) {
 			return (t * 2 * 0x1p16383L);
+		}
 		SET_LDBL_EXPSIGN(twopk, LDBL_EXP_BIAS + k);
 		return (t * twopk);
 	} else {
@@ -1261,12 +1268,14 @@ expm1l(long double x)
 	ix = hx & 0x7fff;
 	if (ix >= LDBL_EXP_BIAS + 7) {		/* |x| >= 128 or x is NaN */
 		if (ix == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
-			if (hx & 0x8000)  /* x is -Inf or -NaN */
+			if (hx & 0x8000) {  /* x is -Inf or -NaN */
 				return (-1 / x - 1);
+			}
 			return (x + x);	/* x is +Inf or +NaN */
 		}
-		if (x > o_threshold)
+		if (x > o_threshold) {
 			return (huge * huge);
+		}
 		/*
 		 * expm1l() never underflows, but it must avoid
 		 * unrepresentable large negative exponents.  We used a
@@ -1274,8 +1283,9 @@ expm1l(long double x)
 		 * expl() so as to handle not so large negative exponents
 		 * in the same way as large ones here.
 		 */
-		if (hx & 0x8000)	/* x <= -128 */
+		if (hx & 0x8000) {	/* x <= -128 */
 			return (tiny - 1);	/* good for x < -114ln2 - eps */
+		}
 	}
 
 	if (T1 < x && x < T2) {
@@ -1305,10 +1315,11 @@ expm1l(long double x)
 		x_lo = x - x_hi;
 		hx2_hi = x_hi * x_hi / 2;
 		hx2_lo = x_lo * (x + x_hi) / 2;
-		if (ix >= LDBL_EXP_BIAS - 7)
+		if (ix >= LDBL_EXP_BIAS - 7) {
 			return ((hx2_hi + x_hi) + (hx2_lo + x_lo + q));
-		else
+		} else {
 			return (x + (hx2_lo + q + hx2_hi));
+		}
 	}
 
 	/* Reduce x to (k*ln2 + endpoint[n2] + r1 + r2). */
@@ -1351,18 +1362,20 @@ expm1l(long double x)
 	}
 	if (k > 2 * LDBL_MANT_DIG - 1) {
 		t = tbl[n2].hi + (tbl[n2].lo + t * (q + r1));
-		if (k == LDBL_MAX_EXP)
+		if (k == LDBL_MAX_EXP) {
 			return (t * 2 * 0x1p16383L - 1);
+		}
 		return (t * twopk - 1);
 	}
 
 	v.xbits.expsign = LDBL_EXP_BIAS - k;
 	twomk = v.e;
 
-	if (k > LDBL_MANT_DIG - 1)
+	if (k > LDBL_MANT_DIG - 1) {
 		t = tbl[n2].hi + (tbl[n2].lo - twomk + t * (q + r1));
-	else
+	} else {
 		t = (tbl[n2].hi - twomk) + (tbl[n2].lo + t * (q + r1));
+	}
 	return (t * twopk);
 }
 

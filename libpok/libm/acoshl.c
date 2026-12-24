@@ -29,6 +29,10 @@
  * (the error was up to 2.06 ulp near 1; s is not less than x-1); the alias of
  * the binary128 name (__weak_reference), which libpok doesn't have, is left
  * out; the file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /*
@@ -52,11 +56,11 @@
 #include "math_private.h"
 
 static const double
-one	= 1.0;
+one = 1.0;
 
 /* 0x162e42fefa39ef35793c7673007e6.0p-113 */
 static const long double
-ln2 =  6.93147180559945309417232121458176568e-1L;
+ln2 = 6.93147180559945309417232121458176568e-1L;
 
 /**
  * @funcname acoshl
@@ -86,7 +90,7 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  * @locals
  * @table
  * @row{t, long double, The square of @p x, or @p{x - 1}}
- * @row{s, long double, The square root of @p{2t + t*t}}
+ * @row{s, long double, The square root of @p{2t + t * t}}
  * @row{u, long double, The sum of @p s and @p t, rounded}
  * @row{hx, int16_t, The bits of the sign and the exponent of @p x}
  * @endtable
@@ -119,10 +123,10 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  * - @llrid{LLRQ_LIBM_ACOSHL_ACOSHL_01}: If @p hx, the bits of the sign and the
  *   exponent of @p x (@p{GET_LDBL_EXPSIGN()}), is less than @p{0x3fff} (@p x is
  *   less than 1, -infinity or a NaN with the sign bit set), @p acoshl() shall
- *   return @p{(x-x)/(x-x)}.
+ *   return @p{(x - x) / (x - x)}.
  *   @traced_from{HLRQ_LIBM_ACOSHL_ACOSHL_04, HLRQ_LIBM_ACOSHL_ACOSHL_05}
  * - @llrid{LLRQ_LIBM_ACOSHL_ACOSHL_02}: If @p hx is at least @p{0x7fff} (@p x
- *   is +infinity or a NaN), @p acoshl() shall return @p{x+x}.
+ *   is +infinity or a NaN), @p acoshl() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_ACOSHL_ACOSHL_03, HLRQ_LIBM_ACOSHL_ACOSHL_05}
  * - @llrid{LLRQ_LIBM_ACOSHL_ACOSHL_03}: If @p hx is at least
  *   @p{LDBL_INVHYP_LARGE} and less than @p{0x7fff}, @p acoshl() shall call
@@ -133,14 +137,14 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  *   @traced_from{HLRQ_LIBM_ACOSHL_ACOSHL_01, HLRQ_LIBM_ACOSHL_ACOSHL_02}
  * - @llrid{LLRQ_LIBM_ACOSHL_ACOSHL_05}: If @p hx is at least @p{0x4000} and
  *   less than @p{LDBL_INVHYP_LARGE}, @p acoshl() shall call @p sqrtl() once
- *   with @p{t-one} and @p logl() once with @p{2.0*x-one/(x+sqrtl(t-one))}, with
- *   @p t the square of @p x, and return the result of @p logl().
+ *   with @p{t - one} and @p logl() once with @p{2.0 * x - one / (x + sqrtl(t -
+ *   one))}, with @p t the square of @p x, and return the result of @p logl().
  *   @traced_from{HLRQ_LIBM_ACOSHL_ACOSHL_01}
  * - @llrid{LLRQ_LIBM_ACOSHL_ACOSHL_06}: If @p hx is @p{0x3fff} and @p x is not
- *   1 (@p x is in (1, 2)), @p acoshl() shall set @p t to @p{x-one}, call
- *   @p sqrtl() once with @p{2.0*t+t*t}, set @p s to its result and @p u to
- *   @p{s+t}, call @p log1pl() once with @p u and return its result plus
- *   @p{(t-(u-s))/(one+u)}.
+ *   1 (@p x is in (1, 2)), @p acoshl() shall set @p t to @p{x - one}, call
+ *   @p sqrtl() once with @p{2.0 * t + t * t}, set @p s to its result and @p u
+ *   to @p{s + t}, call @p log1pl() once with @p u and return its result plus
+ *   @p{(t - (u - s)) / (one + u)}.
  *   @traced_from{HLRQ_LIBM_ACOSHL_ACOSHL_01}
  *
  * @design
@@ -149,12 +153,12 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  *    @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_03}, @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_04},
  *    @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_05}, @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_06}
  * 2. If @p hx is less than @p{0x3fff}: @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_01}
- *    1. Return @p{(x-x)/(x-x)}.
+ *    1. Return @p{(x - x) / (x - x)}.
  * 3. Otherwise, if @p hx is greater than or equal to @p{LDBL_INVHYP_LARGE}:
  *    @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_02}, @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_03}
  *    1. If @p hx is greater than or equal to @p{0x7fff}:
  *       @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_02}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_03}
  *       1. Call @p logl() with the argument @p x, and return its result plus
  *          @p ln2.
@@ -163,16 +167,16 @@ ln2 =  6.93147180559945309417232121458176568e-1L;
  *    1. Return @p{0.0}.
  * 5. Otherwise, if @p hx is greater than or equal to @p{0x4000}:
  *    @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_05}
- *    1. Set @p t to @p{x*x}.
- *    2. Call @p logl() with the argument @p{2.0*x-one/(x+sqrtl(t-one))}, and
- *       return its result.
+ *    1. Set @p t to @p{x * x}.
+ *    2. Call @p logl() with the argument @p{2.0 * x - one / (x + sqrtl(t -
+ *       one))}, and return its result.
  * 6. Otherwise: @llrref{LLRQ_LIBM_ACOSHL_ACOSHL_06}
- *    1. Set @p t to @p{x-one}.
- *    2. Call @p sqrtl() with the argument @p{2.0*t+t*t}, and store the result
- *       in @p s.
- *    3. Set @p u to @p{s+t}.
+ *    1. Set @p t to @p{x - one}.
+ *    2. Call @p sqrtl() with the argument @p{2.0 * t + t * t}, and store the
+ *       result in @p s.
+ *    3. Set @p u to @p{s + t}.
  *    4. Call @p log1pl() with the argument @p u, and return its result plus
- *       @p{(t-(u-s))/(one+u)}.
+ *       @p{(t - (u - s)) / (one + u)}.
  *
  * @calls
  * - logl()
@@ -187,21 +191,22 @@ acoshl(long double x)
 
 	GET_LDBL_EXPSIGN(hx, x);
 	if (hx < 0x3fff) {		/* x < 1, or misnormal */
-	    return (x-x)/(x-x);
+	    return (x - x) / (x - x);
 	} else if (hx >= LDBL_INVHYP_LARGE) { /* x >= LARGE */
 	    if (hx >= 0x7fff) {		/* x is inf, NaN or misnormal */
-	        return x+x;
-	    } else
-		return logl(x)+ln2;	/* acosh(huge)=log(2x), or misnormal */
+	        return x + x;
+	    } else {
+		return logl(x) + ln2;	/* acosh(huge)=log(2x), or misnormal */
+	    }
 	} else if (hx == 0x3fff && x == 1) {
 	    return 0.0;		/* acosh(1) = 0 */
 	} else if (hx >= 0x4000) {	/* LARGE > x >= 2, or misnormal */
-	    t=x*x;
-	    return logl(2.0*x-one/(x+sqrtl(t-one)));
+	    t = x * x;
+	    return logl(2.0 * x - one / (x + sqrtl(t - one)));
 	} else {			/* 1<x<2 */
-	    t = x-one;
-	    s = sqrtl(2.0*t+t*t);
-	    u = s+t;		/* its rounding error is added */
-	    return log1pl(u)+(t-(u-s))/(one+u);
+	    t = x - one;
+	    s = sqrtl(2.0 * t + t * t);
+	    u = s + t;		/* its rounding error is added */
+	    return log1pl(u) + (t - (u - s)) / (one + u);
 	}
 }

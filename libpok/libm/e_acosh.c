@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __ieee754_acosh().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -68,8 +71,8 @@
 #include "math_private.h"
 
 static const double
-one	= 1.0,
-ln2	= 6.93147180559945286227e-01;  /* 0x3FE62E42, 0xFEFA39EF */
+one = 1.0,
+ln2 = 6.93147180559945286227e-01;  /* 0x3FE62E42, 0xFEFA39EF */
 
 /**
  * @funcname __ieee754_acosh
@@ -129,12 +132,13 @@ ln2	= 6.93147180559945286227e-01;  /* 0x3FE62E42, 0xFEFA39EF */
  * @llr
  * - @llrid{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01}: If @p hx, the high word of
  *   @p x, is less than @p{0x3ff00000} (@p x is less than 1, -infinity or a NaN
- *   with the sign bit set), @p{__ieee754_acosh()} shall return @p{(x-x)/(x-x)}.
+ *   with the sign bit set), @p{__ieee754_acosh()} shall return @p{(x - x) /
+ *   (x - x)}.
  *   @traced_from{HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_04,
  *     HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_05}
  * - @llrid{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_02}: If @p hx is at least
  *   @p{0x7ff00000} (@p x is +infinity or a NaN), @p{__ieee754_acosh()} shall
- *   return @p{x+x}.
+ *   return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_03,
  *     HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_05}
  * - @llrid{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_03}: If @p hx is at least
@@ -142,21 +146,22 @@ ln2	= 6.93147180559945286227e-01;  /* 0x3FE62E42, 0xFEFA39EF */
  *   call @p{__ieee754_log()} once with @p x and return its result plus @p ln2.
  *   @traced_from{HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01}
  * - @llrid{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_04}: If @p hx is at least
- *   @p{0x3ff00000} and less than @p{0x41b00000} and @p{((hx-0x3ff00000)|lx)} is
- *   0 (@p x is 1), @p{__ieee754_acosh()} shall return 0.
+ *   @p{0x3ff00000} and less than @p{0x41b00000} and @p{((hx - 0x3ff00000) |
+ *   lx)} is 0 (@p x is 1), @p{__ieee754_acosh()} shall return 0.
  *   @traced_from{HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01,
  *     HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_02}
  * - @llrid{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_05}: If @p hx is greater than
  *   @p{0x40000000} and less than @p{0x41b00000}, @p{__ieee754_acosh()} shall
- *   call @p{__ieee754_sqrt()} once with @p{t-one} and @p{__ieee754_log()} once
- *   with @p{2.0*x-one/(x+s)}, with @p t the square of @p x and @p s the result
- *   of @p{__ieee754_sqrt()}, and return the result of @p{__ieee754_log()}.
+ *   call @p{__ieee754_sqrt()} once with @p{t - one} and @p{__ieee754_log()}
+ *   once with @p{2.0 * x - one / (x + s)}, with @p t the square of @p x and
+ *   @p s the result of @p{__ieee754_sqrt()}, and return the result of
+ *   @p{__ieee754_log()}.
  *   @traced_from{HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01}
  * - @llrid{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_06}: If @p hx is at least
  *   @p{0x3ff00000} and not greater than @p{0x40000000} and @p x is not 1,
- *   @p{__ieee754_acosh()} shall call @p sqrt() once with @p{2.0*t+t*t} and
- *   @p log1p() once with @p{t+s}, with @p t @p{x-one} and @p s the result of
- *   @p sqrt(), and return the result of @p log1p().
+ *   @p{__ieee754_acosh()} shall call @p sqrt() once with @p{2.0 * t + t * t}
+ *   and @p log1p() once with @p{t + s}, with @p t @p{x - one} and @p s the
+ *   result of @p sqrt(), and return the result of @p log1p().
  *   @traced_from{HLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01}
  *
  * @design
@@ -169,27 +174,28 @@ ln2	= 6.93147180559945286227e-01;  /* 0x3FE62E42, 0xFEFA39EF */
  *    @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_06}
  * 2. If @p hx is less than @p{0x3ff00000}:
  *    @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_01}
- *    1. Return @p{(x-x)/(x-x)}.
+ *    1. Return @p{(x - x) / (x - x)}.
  * 3. Otherwise, if @p hx is greater than or equal to @p{0x41b00000}:
  *    @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_02},
  *    @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_03}
  *    1. If @p hx is greater than or equal to @p{0x7ff00000}:
  *       @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_02}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_03}
- *       1. Return @p{__ieee754_log(x)+ln2}.
- * 4. Otherwise, if @p{((hx-0x3ff00000)|lx)} is equal to @p 0:
+ *       1. Return @p{__ieee754_log(x) + ln2}.
+ * 4. Otherwise, if @p{((hx - 0x3ff00000) | lx)} is equal to @p 0:
  *    @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_04}
  *    1. Return @p{0.0}.
  * 5. Otherwise, if @p hx is greater than @p{0x40000000}:
  *    @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_05}
- *    1. Set @p t to @p{x*x}.
+ *    1. Set @p t to @p{x * x}.
  *    2. Call @p{__ieee754_log()} with the argument
- *       @p{2.0*x-one/(x+__ieee754_sqrt(t-one))}, and return its result.
- * 6. Otherwise: @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_06}
- *    1. Set @p t to @p{x-one}.
- *    2. Call @p log1p() with the argument @p{t+sqrt(2.0*t+t*t)}, and return its
+ *       @p{2.0 * x - one / (x + __ieee754_sqrt(t - one))}, and return its
  *       result.
+ * 6. Otherwise: @llrref{LLRQ_LIBM_E_ACOSH___IEEE754_ACOSH_06}
+ *    1. Set @p t to @p{x - one}.
+ *    2. Call @p log1p() with the argument @p{t + sqrt(2.0 * t + t * t)}, and
+ *       return its result.
  *
  * @calls
  * - `__ieee754_log()`
@@ -204,20 +210,21 @@ __ieee754_acosh(double x)
 	int32_t hx;
 	uint32_t lx;
 	EXTRACT_WORDS(hx,lx,x);
-	if(hx<0x3ff00000) {		/* x < 1 */
-	    return (x-x)/(x-x);
-	} else if(hx >=0x41b00000) {	/* x > 2**28 */
-	    if(hx >=0x7ff00000) {	/* x is inf of NaN */
-	        return x+x;
-	    } else
-		return __ieee754_log(x)+ln2;	/* acosh(huge)=log(2x) */
-	} else if(((hx-0x3ff00000)|lx)==0) {
+	if(hx < 0x3ff00000) {		/* x < 1 */
+	    return (x - x) / (x - x);
+	} else if(hx >= 0x41b00000) {	/* x > 2**28 */
+	    if(hx >= 0x7ff00000) {	/* x is inf of NaN */
+	        return x + x;
+	    } else {
+		return __ieee754_log(x) + ln2;	/* acosh(huge)=log(2x) */
+	    }
+	} else if(((hx - 0x3ff00000) | lx) == 0) {
 	    return 0.0;			/* acosh(1) = 0 */
 	} else if (hx > 0x40000000) {	/* 2**28 > x > 2 */
-	    t=x*x;
-	    return __ieee754_log(2.0*x-one/(x+__ieee754_sqrt(t-one)));
+	    t = x * x;
+	    return __ieee754_log(2.0 * x - one / (x + __ieee754_sqrt(t - one)));
 	} else {			/* 1<x<2 */
-	    t = x-one;
-	    return log1p(t+sqrt(2.0*t+t*t));
+	    t = x - one;
+	    return log1p(t + sqrt(2.0 * t + t * t));
 	}
 }

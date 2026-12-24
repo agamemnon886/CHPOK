@@ -1,6 +1,9 @@
 /* Modified by Kirill Brazhnikov, 2026-10-31: built-in integer types (int,
  * unsigned, short, long, ...) are replaced with the fixed-width types
  * from <stdint.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 #include <stdio.h>
 #include <string.h>
@@ -12,9 +15,11 @@
 static void first_process_105(void)
 {
     while (1) {
-        int32_t a=0;
+        int32_t a = 0;
         a++;
-        if (a < 1) printf("WAAAAAAT?");
+        if (a < 1) {
+            printf("WAAAAAAT?");
+        }
         //~ RETURN_CODE_TYPE ret;
         //~ printf("Second partition\n" );
         //~ asm("trap");

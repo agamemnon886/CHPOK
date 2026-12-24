@@ -32,6 +32,9 @@
  * 2), so that no path reads through the null pointers that p and q were set to
  * first; the headers of the two describe what they compute; high and low level
  * requirements of __ieee754_j1(), __ieee754_y1(), pone() and qone().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -104,22 +107,22 @@
 static double pone(double), qone(double);
 
 static const double
-huge    = 1e300,
-one	= 1.0,
-invsqrtpi=  5.64189583547756279280e-01, /* 0x3FE20DD7, 0x50429B6D */
-tpi      =  6.36619772367581382433e-01, /* 0x3FE45F30, 0x6DC9C883 */
+huge = 1e300,
+one = 1.0,
+invsqrtpi = 5.64189583547756279280e-01, /* 0x3FE20DD7, 0x50429B6D */
+tpi = 6.36619772367581382433e-01, /* 0x3FE45F30, 0x6DC9C883 */
 	/* R0/S0 on [0,2] */
-r00  = -6.25000000000000000000e-02, /* 0xBFB00000, 0x00000000 */
-r01  =  1.40705666955189706048e-03, /* 0x3F570D9F, 0x98472C61 */
-r02  = -1.59955631084035597520e-05, /* 0xBEF0C5C6, 0xBA169668 */
-r03  =  4.96727999609584448412e-08, /* 0x3E6AAAFA, 0x46CA0BD9 */
-s01  =  1.91537599538363460805e-02, /* 0x3F939D0B, 0x12637E53 */
-s02  =  1.85946785588630915560e-04, /* 0x3F285F56, 0xB9CDF664 */
-s03  =  1.17718464042623683263e-06, /* 0x3EB3BFF8, 0x333F8498 */
-s04  =  5.04636257076217042715e-09, /* 0x3E35AC88, 0xC97DFF2C */
-s05  =  1.23542274426137913908e-11; /* 0x3DAB2ACF, 0xCFB97ED8 */
+r00 = -6.25000000000000000000e-02, /* 0xBFB00000, 0x00000000 */
+r01 = 1.40705666955189706048e-03, /* 0x3F570D9F, 0x98472C61 */
+r02 = -1.59955631084035597520e-05, /* 0xBEF0C5C6, 0xBA169668 */
+r03 = 4.96727999609584448412e-08, /* 0x3E6AAAFA, 0x46CA0BD9 */
+s01 = 1.91537599538363460805e-02, /* 0x3F939D0B, 0x12637E53 */
+s02 = 1.85946785588630915560e-04, /* 0x3F285F56, 0xB9CDF664 */
+s03 = 1.17718464042623683263e-06, /* 0x3EB3BFF8, 0x333F8498 */
+s04 = 5.04636257076217042715e-09, /* 0x3E35AC88, 0xC97DFF2C */
+s05 = 1.23542274426137913908e-11; /* 0x3DAB2ACF, 0xCFB97ED8 */
 
-static const double zero    = 0.0;
+static const double zero = 0.0;
 
 /**
  * @funcname __ieee754_j1
@@ -178,8 +181,9 @@ static const double zero    = 0.0;
  * - @hlrid{HLRQ_LIBM_E_J1___IEEE754_J1_02}: If @p x is finite and its magnitude
  *   is at least 0.5, @p{__ieee754_j1()} shall return the Bessel function of the
  *   first kind of order 1 of @p x with an error not greater than 5 ulp of the
- *   larger of the magnitude of the exact value and @p{sqrt(2/(pi*|x|))}, the
- *   amplitude of its oscillation, when the rounding direction is to nearest.
+ *   larger of the magnitude of the exact value and @p{sqrt(2 / (pi * |x|))},
+ *   the amplitude of its oscillation, when the rounding direction is to
+ *   nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_J1___IEEE754_J1_02, LLRQ_LIBM_E_J1___IEEE754_J1_03,
  *     LLRQ_LIBM_E_J1___IEEE754_J1_04, LLRQ_LIBM_E_J1___IEEE754_J1_05,
@@ -206,7 +210,7 @@ static const double zero    = 0.0;
  * @llr
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_01}: If @p ix, the high word of @p x
  *   without its sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a
- *   NaN), @p{__ieee754_j1()} shall return @p{one/x}.
+ *   NaN), @p{__ieee754_j1()} shall return @p{one / x}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_04,
  *     HLRQ_LIBM_E_J1___IEEE754_J1_05, HLRQ_LIBM_E_J1___IEEE754_J1_06}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_02}: If @p ix, the high word of @p x
@@ -218,30 +222,30 @@ static const double zero    = 0.0;
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_03}: If @p ix is at least @p{0x40000000}
  *   and less than @p{0x7ff00000} (the magnitude of @p x is at least 2 and
  *   finite), @p{__ieee754_j1()} shall call @p sin() and @p cos() once each with
- *   @p y, set @p s and @p c to their results, @p ss to @p{-s-c} and @p cc to
- *   @p{s-c}.
+ *   @p y, set @p s and @p c to their results, @p ss to @p{-s - c} and @p cc to
+ *   @p{s - c}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_04}: If and only if @p ix is at least
  *   @p{0x40000000} and less than @p{0x7fe00000}, @p{__ieee754_j1()} shall call
- *   @p cos() once with @p{y+y} and set @p z to its result.
+ *   @p cos() once with @p{y + y} and set @p z to its result.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_05}: If @p ix is at least @p{0x40000000}
- *   and less than @p{0x7fe00000} and @p{s*c} is greater than @p{zero},
- *   @p{__ieee754_j1()} shall set @p cc to @p{z/ss}.
+ *   and less than @p{0x7fe00000} and @p{s * c} is greater than @p{zero},
+ *   @p{__ieee754_j1()} shall set @p cc to @p{z / ss}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_06}: If @p ix is at least @p{0x40000000}
- *   and less than @p{0x7fe00000} and @p{s*c} is not greater than @p{zero},
- *   @p{__ieee754_j1()} shall set @p ss to @p{z/cc}.
+ *   and less than @p{0x7fe00000} and @p{s * c} is not greater than @p{zero},
+ *   @p{__ieee754_j1()} shall set @p ss to @p{z / cc}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_07}: If @p ix is greater than
  *   @p{0x48000000} and less than @p{0x7ff00000}, @p{__ieee754_j1()} shall call
- *   @p sqrt() once with @p y and set @p z to @p{(invsqrtpi*cc)/sqrt(y)}.
+ *   @p sqrt() once with @p y and set @p z to @p{(invsqrtpi * cc) / sqrt(y)}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_08}: If @p ix is at least @p{0x40000000}
  *   and not greater than @p{0x48000000}, @p{__ieee754_j1()} shall call
  *   @p pone() and @p qone() once each with @p y, set @p u and @p v to their
  *   results, call @p sqrt() once with @p y and set @p z to
- *   @p{invsqrtpi*(u*cc-v*ss)/sqrt(y)}.
+ *   @p{invsqrtpi * (u * cc - v * ss) / sqrt(y)}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_09}: If @p ix is at least @p{0x40000000}
  *   and less than @p{0x7ff00000} and @p hx, the high word of @p x, is less than
@@ -253,14 +257,15 @@ static const double zero    = 0.0;
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_11}: If @p ix is less than
  *   @p{0x3e400000} (the magnitude of @p x is less than 2 raised to the power
- *   -27; @p{huge+x} is then greater than @p{one}), @p{__ieee754_j1()} shall
- *   return @p{0.5*x}.
+ *   -27; @p{huge + x} is then greater than @p{one}), @p{__ieee754_j1()} shall
+ *   return @p{0.5 * x}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_01,
  *     HLRQ_LIBM_E_J1___IEEE754_J1_03}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_J1_12}: If @p ix is at least @p{0x3e400000}
- *   and less than @p{0x40000000}, @p{__ieee754_j1()} shall set @p z to @p{x*x},
- *   @p r to @p{z*(r00+z*(r01+z*(r02+z*r03)))} times @p x and @p s to
- *   @p{one+z*(s01+z*(s02+z*(s03+z*(s04+z*s05))))}, and return @p{(x*0.5+r/s)}.
+ *   and less than @p{0x40000000}, @p{__ieee754_j1()} shall set @p z to @p{x *
+ *   x}, @p r to @p{z * (r00 + z * (r01 + z * (r02 + z * r03)))} times @p x and
+ *   @p s to @p{one + z * (s01 + z * (s02 + z * (s03 + z * (s04 + z * s05))))},
+ *   and return @p{(x * 0.5 + r / s)}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_J1_01,
  *     HLRQ_LIBM_E_J1___IEEE754_J1_02}
  *
@@ -278,7 +283,7 @@ static const double zero    = 0.0;
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_10},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_11},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
- * 2. Set @p ix to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_01},
+ * 2. Set @p ix to @p{hx & 0x7fffffff}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_01},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_02},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_03},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_04},
@@ -292,7 +297,7 @@ static const double zero    = 0.0;
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
  * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_01}
- *    1. Return @p{one/x}.
+ *    1. Return @p{one / x}.
  * 4. Call @p fabs() with the argument @p x, and store the result in @p y.
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_02}
  * 5. If @p ix is greater than or equal to @p{0x40000000}:
@@ -308,41 +313,41 @@ static const double zero    = 0.0;
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_03}
  *    2. Call @p cos() with the argument @p y, and store the result in @p c.
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_03}
- *    3. Set @p ss to @p{-s-c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_03}
- *    4. Set @p cc to @p{s-c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_03}
+ *    3. Set @p ss to @p{-s - c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_03}
+ *    4. Set @p cc to @p{s - c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_03}
  *    5. If @p ix is less than @p{0x7fe00000}:
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_04},
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_05},
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_06}
- *       1. Call @p cos() with the argument @p{y+y}, and store the result in
+ *       1. Call @p cos() with the argument @p{y + y}, and store the result in
  *          @p z. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_04}
- *       2. If @p{(s*c)} is greater than @p{zero}:
+ *       2. If @p{(s * c)} is greater than @p{zero}:
  *          @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_05}
- *          1. Set @p cc to @p{z/ss}.
+ *          1. Set @p cc to @p{z / ss}.
  *       3. Otherwise: @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_06}
- *          1. Set @p ss to @p{z/cc}.
+ *          1. Set @p ss to @p{z / cc}.
  *    6. If @p ix is greater than @p{0x48000000}:
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_07}
- *       1. Set @p z to @p{(invsqrtpi*cc)/sqrt(y)}.
+ *       1. Set @p z to @p{(invsqrtpi * cc) / sqrt(y)}.
  *    7. Otherwise: @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_08}
  *       1. Call @p pone() with the argument @p y, and store the result in @p u.
  *       2. Call @p qone() with the argument @p y, and store the result in @p v.
- *       3. Set @p z to @p{invsqrtpi*(u*cc-v*ss)/sqrt(y)}.
+ *       3. Set @p z to @p{invsqrtpi * (u * cc - v * ss) / sqrt(y)}.
  *    8. If @p hx is less than @p 0: @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_09}
  *       1. Return @p{-z}.
  *    9. Otherwise: @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_10}
  *       1. Return @p z.
  * 6. If @p ix is less than @p{0x3e400000}:
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_11}
- *    1. If @p{huge+x} is greater than @p{one}:
- *       1. Return @p{0.5*x}.
- * 7. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
- * 8. Set @p r to @p{z*(r00+z*(r01+z*(r02+z*r03)))}.
+ *    1. If @p{huge + x} is greater than @p{one}:
+ *       1. Return @p{0.5 * x}.
+ * 7. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
+ * 8. Set @p r to @p{z * (r00 + z * (r01 + z * (r02 + z * r03)))}.
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
- * 9. Set @p s to @p{one+z*(s01+z*(s02+z*(s03+z*(s04+z*s05))))}.
- *    @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
+ * 9. Set @p s to @p{one + z * (s01 + z * (s02 + z * (s03 + z * (s04 + z *
+ *    s05))))}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
  * 10. Multiply @p r by @p x. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
- * 11. Return @p{(x*0.5+r/s)}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
+ * 11. Return @p{(x * 0.5 + r / s)}. @llrref{LLRQ_LIBM_E_J1___IEEE754_J1_12}
  *
  * @calls
  * - fabs()
@@ -359,39 +364,50 @@ __ieee754_j1(double x)
 	int32_t hx,ix;
 
 	GET_HIGH_WORD(hx,x);
-	ix = hx&0x7fffffff;
-	if(ix>=0x7ff00000) return one/x;
+	ix = hx & 0x7fffffff;
+	if(ix >= 0x7ff00000) {
+	    return one / x;
+	}
 	y = fabs(x);
 	if(ix >= 0x40000000) {	/* |x| >= 2.0 */
 		s = sin(y);
 		c = cos(y);
-		ss = -s-c;
-		cc = s-c;
-		if(ix<0x7fe00000) {  /* make sure y+y not overflow */
-		    z = cos(y+y);
-		    if ((s*c)>zero) cc = z/ss;
-		    else 	    ss = z/cc;
+		ss = -s - c;
+		cc = s - c;
+		if(ix < 0x7fe00000) {  /* make sure y+y not overflow */
+		    z = cos(y + y);
+		    if ((s * c) > zero) {
+			cc = z / ss;
+		    } else {
+			ss = z / cc;
+		    }
 		}
 	/*
 	 * j1(x) = 1/sqrt(pi) * (P(1,x)*cc - Q(1,x)*ss) / sqrt(x)
 	 * y1(x) = 1/sqrt(pi) * (P(1,x)*ss + Q(1,x)*cc) / sqrt(x)
 	 */
-		if(ix>0x48000000) z = (invsqrtpi*cc)/sqrt(y);
-		else {
+		if(ix > 0x48000000) {
+		    z = (invsqrtpi * cc) / sqrt(y);
+		} else {
 		    u = pone(y); v = qone(y);
-		    z = invsqrtpi*(u*cc-v*ss)/sqrt(y);
+		    z = invsqrtpi * (u * cc - v * ss) / sqrt(y);
 		}
-		if(hx<0) return -z;
-		else  	 return  z;
+		if(hx < 0) {
+		    return -z;
+		} else {
+		    return  z;
+		}
 	}
-	if(ix<0x3e400000) {	/* |x|<2**-27 */
-	    if(huge+x>one) return 0.5*x;/* inexact if x!=0 necessary */
+	if(ix < 0x3e400000) {	/* |x|<2**-27 */
+	    if(huge + x > one) {
+		return 0.5 * x;/* inexact if x!=0 necessary */
+	    }
 	}
-	z = x*x;
-	r =  z*(r00+z*(r01+z*(r02+z*r03)));
-	s =  one+z*(s01+z*(s02+z*(s03+z*(s04+z*s05))));
+	z = x * x;
+	r = z * (r00 + z * (r01 + z * (r02 + z * r03)));
+	s = one + z * (s01 + z * (s02 + z * (s03 + z * (s04 + z * s05))));
 	r *= x;
-	return(x*0.5+r/s);
+	return(x * 0.5 + r / s);
 }
 
 static const double U0[5] = {
@@ -458,8 +474,8 @@ static const double V0[5] = {
  * - @hlrid{HLRQ_LIBM_E_J1___IEEE754_Y1_02}: If @p x is finite and at least 0.5,
  *   @p{__ieee754_y1()} shall return the Bessel function of the second kind of
  *   order 1 of @p x with an error not greater than 5 ulp of the larger of the
- *   magnitude of the exact value and @p{sqrt(2/(pi*|x|))}, the amplitude of its
- *   oscillation, when the rounding direction is to nearest.
+ *   magnitude of the exact value and @p{sqrt(2 / (pi * |x|))}, the amplitude of
+ *   its oscillation, when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_J1___IEEE754_Y1_04, LLRQ_LIBM_E_J1___IEEE754_Y1_05,
  *     LLRQ_LIBM_E_J1___IEEE754_Y1_06, LLRQ_LIBM_E_J1___IEEE754_Y1_07,
@@ -492,57 +508,58 @@ static const double V0[5] = {
  * @llr
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_01}: If @p ix, the high word of @p x
  *   without its sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a
- *   NaN), @p{__ieee754_y1()} shall return @p{one/(x+x*x)}.
+ *   NaN), @p{__ieee754_y1()} shall return @p{one / (x + x * x)}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_04,
  *     HLRQ_LIBM_E_J1___IEEE754_Y1_05, HLRQ_LIBM_E_J1___IEEE754_Y1_06}
- * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_02}: If @p{(ix|lx)}, the high word of
+ * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_02}: If @p{(ix | lx)}, the high word of
  *   @p x without its sign bit or'ed with its low word, is 0 (@p x is +0 or -0),
- *   @p{__ieee754_y1()} shall return @p{-one/zero}.
+ *   @p{__ieee754_y1()} shall return @p{-one / zero}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_03}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_03}: If @p hx, the high word of @p x, is
  *   less than 0, @p x is not -0 and @p ix is less than @p{0x7ff00000} (@p x is
- *   negative and finite), @p{__ieee754_y1()} shall return @p{zero/zero}.
+ *   negative and finite), @p{__ieee754_y1()} shall return @p{zero / zero}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_04}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_04}: If @p x is positive and finite and
  *   @p ix is at least @p{0x40000000} (@p x is at least 2), @p{__ieee754_y1()}
  *   shall call @p sin() and @p cos() once each with @p x, set @p s and @p c to
- *   their results, @p ss to @p{-s-c} and @p cc to @p{s-c}.
+ *   their results, @p ss to @p{-s - c} and @p cc to @p{s - c}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_05}: If and only if @p x is positive and
  *   @p ix is at least @p{0x40000000} and less than @p{0x7fe00000},
- *   @p{__ieee754_y1()} shall call @p cos() once with @p{x+x} and set @p z to
+ *   @p{__ieee754_y1()} shall call @p cos() once with @p{x + x} and set @p z to
  *   its result.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_06}: If @p x is positive, @p ix is at
- *   least @p{0x40000000} and less than @p{0x7fe00000} and @p{s*c} is greater
- *   than @p{zero}, @p{__ieee754_y1()} shall set @p cc to @p{z/ss}.
+ *   least @p{0x40000000} and less than @p{0x7fe00000} and @p{s * c} is greater
+ *   than @p{zero}, @p{__ieee754_y1()} shall set @p cc to @p{z / ss}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_07}: If @p x is positive, @p ix is at
- *   least @p{0x40000000} and less than @p{0x7fe00000} and @p{s*c} is not
- *   greater than @p{zero}, @p{__ieee754_y1()} shall set @p ss to @p{z/cc}.
+ *   least @p{0x40000000} and less than @p{0x7fe00000} and @p{s * c} is not
+ *   greater than @p{zero}, @p{__ieee754_y1()} shall set @p ss to @p{z / cc}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_08}: If @p x is positive and finite and
  *   @p ix is greater than @p{0x48000000}, @p{__ieee754_y1()} shall call
- *   @p sqrt() once with @p x and return @p{(invsqrtpi*ss)/sqrt(x)}.
+ *   @p sqrt() once with @p x and return @p{(invsqrtpi * ss) / sqrt(x)}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_09}: If @p x is positive and @p ix is at
  *   least @p{0x40000000} and not greater than @p{0x48000000},
  *   @p{__ieee754_y1()} shall call @p pone() and @p qone() once each with @p x,
  *   set @p u and @p v to their results, call @p sqrt() once with @p x and
- *   return @p{invsqrtpi*(u*ss+v*cc)/sqrt(x)}.
+ *   return @p{invsqrtpi * (u * ss + v * cc) / sqrt(x)}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_02}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_10}: If @p x is positive and @p ix is
  *   not greater than @p{0x3c900000} (@p x is not greater than 2 raised to the
- *   power -54), @p{__ieee754_y1()} shall return @p{(-tpi/x)}.
+ *   power -54), @p{__ieee754_y1()} shall return @p{(-tpi / x)}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_01,
  *     HLRQ_LIBM_E_J1___IEEE754_Y1_07}
  * - @llrid{LLRQ_LIBM_E_J1___IEEE754_Y1_11}: If @p x is positive and @p ix is
  *   greater than @p{0x3c900000} and less than @p{0x40000000},
- *   @p{__ieee754_y1()} shall set @p z to @p{x*x}, @p u to
- *   @p{U0[0]+z*(U0[1]+z*(U0[2]+z*(U0[3]+z*U0[4])))} and @p v to
- *   @p{one+z*(V0[0]+z*(V0[1]+z*(V0[2]+z*(V0[3]+z*V0[4]))))}, call
- *   @p{__ieee754_j1()} and @p{__ieee754_log()} once each with @p x, and return
- *   @p{(x*(u/v) + tpi*(__ieee754_j1(x)*__ieee754_log(x)-one/x))}.
+ *   @p{__ieee754_y1()} shall set @p z to @p{x * x}, @p u to
+ *   @p{U0[0] + z * (U0[1] + z * (U0[2] + z * (U0[3] + z * U0[4])))} and @p v to
+ *   @p{one + z * (V0[0] + z * (V0[1] + z * (V0[2] + z * (V0[3] + z *
+ *   V0[4]))))}, call @p{__ieee754_j1()} and @p{__ieee754_log()} once each with
+ *   @p x, and return @p{(x * (u / v) + tpi * (__ieee754_j1(x) *
+ *   __ieee754_log(x) - one / x))}.
  *   @traced_from{HLRQ_LIBM_E_J1___IEEE754_Y1_01,
  *     HLRQ_LIBM_E_J1___IEEE754_Y1_02}
  *
@@ -559,7 +576,7 @@ static const double V0[5] = {
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_09},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_10},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
- * 2. Set @p ix to @p{0x7fffffff&hx}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_01},
+ * 2. Set @p ix to @p{0x7fffffff & hx}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_01},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_02},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_03},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04},
@@ -572,11 +589,11 @@ static const double V0[5] = {
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
  * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_01}
- *    1. Return @p{one/(x+x*x)}.
- * 4. If @p{(ix|lx)} is equal to @p 0: @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_02}
- *    1. Return @p{-one/zero}.
+ *    1. Return @p{one / (x + x * x)}.
+ * 4. If @p{(ix | lx)} is equal to @p 0: @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_02}
+ *    1. Return @p{-one / zero}.
  * 5. If @p hx is less than @p 0: @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_03}
- *    1. Return @p{zero/zero}.
+ *    1. Return @p{zero / zero}.
  * 6. If @p ix is greater than or equal to @p{0x40000000}:
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04},
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_05},
@@ -588,38 +605,38 @@ static const double V0[5] = {
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04}
  *    2. Call @p cos() with the argument @p x, and store the result in @p c.
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04}
- *    3. Set @p ss to @p{-s-c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04}
- *    4. Set @p cc to @p{s-c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04}
+ *    3. Set @p ss to @p{-s - c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04}
+ *    4. Set @p cc to @p{s - c}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_04}
  *    5. If @p ix is less than @p{0x7fe00000}:
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_05},
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_06},
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_07}
- *       1. Call @p cos() with the argument @p{x+x}, and store the result in
+ *       1. Call @p cos() with the argument @p{x + x}, and store the result in
  *          @p z. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_05}
- *       2. If @p{(s*c)} is greater than @p{zero}:
+ *       2. If @p{(s * c)} is greater than @p{zero}:
  *          @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_06}
- *          1. Set @p cc to @p{z/ss}.
+ *          1. Set @p cc to @p{z / ss}.
  *       3. Otherwise: @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_07}
- *          1. Set @p ss to @p{z/cc}.
+ *          1. Set @p ss to @p{z / cc}.
  *    6. If @p ix is greater than @p{0x48000000}:
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_08}
- *       1. Set @p z to @p{(invsqrtpi*ss)/sqrt(x)}.
+ *       1. Set @p z to @p{(invsqrtpi * ss) / sqrt(x)}.
  *    7. Otherwise: @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_09}
  *       1. Call @p pone() with the argument @p x, and store the result in @p u.
  *       2. Call @p qone() with the argument @p x, and store the result in @p v.
- *       3. Set @p z to @p{invsqrtpi*(u*ss+v*cc)/sqrt(x)}.
+ *       3. Set @p z to @p{invsqrtpi * (u * ss + v * cc) / sqrt(x)}.
  *    8. Return @p z. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_08},
  *       @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_09}
  * 7. If @p ix is less than or equal to @p{0x3c900000}:
  *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_10}
- *    1. Return @p{(-tpi/x)}.
- * 8. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
- * 9. Set @p u to @p{U0[0]+z*(U0[1]+z*(U0[2]+z*(U0[3]+z*U0[4])))}.
- *    @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
- * 10. Set @p v to @p{one+z*(V0[0]+z*(V0[1]+z*(V0[2]+z*(V0[3]+z*V0[4]))))}.
- *     @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
- * 11. Return @p{(x*(u/v) + tpi*(__ieee754_j1(x)*__ieee754_log(x)-one/x))}.
- *     @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
+ *    1. Return @p{(-tpi / x)}.
+ * 8. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
+ * 9. Set @p u to @p{U0[0] + z * (U0[1] + z * (U0[2] + z * (U0[3] + z *
+ *    U0[4])))}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
+ * 10. Set @p v to @p{one + z * (V0[0] + z * (V0[1] + z * (V0[2] + z * (V0[3] +
+ *     z * V0[4]))))}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
+ * 11. Return @p{(x * (u / v) + tpi * (__ieee754_j1(x) * __ieee754_log(x) -
+ *     one / x))}. @llrref{LLRQ_LIBM_E_J1___IEEE754_Y1_11}
  *
  * @calls
  * - sin()
@@ -637,20 +654,29 @@ __ieee754_y1(double x)
 	int32_t hx,ix,lx;
 
 	EXTRACT_WORDS(hx,lx,x);
-        ix = 0x7fffffff&hx;
+        ix = 0x7fffffff & hx;
     /* if Y1(NaN) is NaN, Y1(-inf) is NaN, Y1(inf) is 0 */
-	if(ix>=0x7ff00000) return  one/(x+x*x);
-        if((ix|lx)==0) return -one/zero;
-        if(hx<0) return zero/zero;
+	if(ix >= 0x7ff00000) {
+	    return  one / (x + x * x);
+	}
+        if((ix | lx) == 0) {
+            return -one / zero;
+        }
+        if(hx < 0) {
+            return zero / zero;
+        }
         if(ix >= 0x40000000) {  /* |x| >= 2.0 */
                 s = sin(x);
                 c = cos(x);
-                ss = -s-c;
-                cc = s-c;
-                if(ix<0x7fe00000) {  /* make sure x+x not overflow */
-                    z = cos(x+x);
-                    if ((s*c)>zero) cc = z/ss;
-                    else            ss = z/cc;
+                ss = -s - c;
+                cc = s - c;
+                if(ix < 0x7fe00000) {  /* make sure x+x not overflow */
+                    z = cos(x + x);
+                    if ((s * c) > zero) {
+                        cc = z / ss;
+                    } else {
+                        ss = z / cc;
+                    }
                 }
         /* y1(x) = sqrt(2/(pi*x))*(p1(x)*sin(x0)+q1(x)*cos(x0))
          * where x0 = x-3pi/4
@@ -663,20 +689,23 @@ __ieee754_y1(double x)
          *              sin(x) +- cos(x) = -cos(2x)/(sin(x) -+ cos(x))
          * to compute the worse one.
          */
-                if(ix>0x48000000) z = (invsqrtpi*ss)/sqrt(x);
-                else {
+                if(ix > 0x48000000) {
+                    z = (invsqrtpi * ss) / sqrt(x);
+                } else {
                     u = pone(x); v = qone(x);
-                    z = invsqrtpi*(u*ss+v*cc)/sqrt(x);
+                    z = invsqrtpi * (u * ss + v * cc) / sqrt(x);
                 }
                 return z;
         }
-        if(ix<=0x3c900000) {    /* x < 2**-54 */
-            return(-tpi/x);
+        if(ix <= 0x3c900000) {    /* x < 2**-54 */
+            return(-tpi / x);
         }
-        z = x*x;
-        u = U0[0]+z*(U0[1]+z*(U0[2]+z*(U0[3]+z*U0[4])));
-        v = one+z*(V0[0]+z*(V0[1]+z*(V0[2]+z*(V0[3]+z*V0[4]))));
-        return(x*(u/v) + tpi*(__ieee754_j1(x)*__ieee754_log(x)-one/x));
+        z = x * x;
+        u = U0[0] + z * (U0[1] + z * (U0[2] + z * (U0[3] + z * U0[4])));
+        v = one + z * (V0[0] + z * (V0[1] + z * (V0[2] + z * (V0[3] +
+            z * V0[4]))));
+        return(x * (u / v) + tpi * (__ieee754_j1(x) * __ieee754_log(x) -
+            one / x));
 }
 
 /* For x >= 8, the asymptotic expansions of pone is
@@ -759,9 +788,10 @@ static const double ps2[5] = {
  * @description
  * Computes P1(x) for an @p x not less than 2, the factor of the cosine in the
  * asymptotic form of the Bessel function of the first kind of order 1, @p{J1(x)
- * = sqrt(2/(pi*x))*(P1(x)*cos(x-3*pi/4) - Q1(x)*sin(x-3*pi/4))}, and of the
- * second kind, with a rational approximation in @p{1/(x*x)} on four intervals
- * of @p x; @p{__ieee754_j1()} and @p{__ieee754_y1()} call it.
+ * = sqrt(2 / (pi * x)) * (P1(x) * cos(x - 3 * pi / 4) - Q1(x) * sin(x - 3 *
+ * pi / 4))}, and of the second kind, with a rational approximation in @p{1 /
+ * (x * x)} on four intervals of @p x; @p{__ieee754_j1()} and @p{__ieee754_y1()}
+ * call it.
  *
  * @params
  * @table
@@ -799,8 +829,9 @@ static const double ps2[5] = {
  * - @hlrid{HLRQ_LIBM_E_J1_PONE_01}: If @p x is finite and at least 2, @p pone()
  *   shall return P1(x) within 1 ulp of the exact value when the rounding
  *   direction is to nearest, where P1(x) is
- *   @p{sqrt(pi*x/2)*(J1(x)*cos(x-3*pi/4) + Y1(x)*sin(x-3*pi/4))} with J1 and
- *   Y1, the Bessel functions of the first and second kinds of order 1.
+ *   @p{sqrt(pi * x / 2) * (J1(x) * cos(x - 3 * pi / 4) + Y1(x) * sin(x - 3 *
+ *   pi / 4))} with J1 and Y1, the Bessel functions of the first and second
+ *   kinds of order 1.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_J1_PONE_01, LLRQ_LIBM_E_J1_PONE_02,
  *     LLRQ_LIBM_E_J1_PONE_03, LLRQ_LIBM_E_J1_PONE_04, LLRQ_LIBM_E_J1_PONE_05}
@@ -822,10 +853,10 @@ static const double ps2[5] = {
  *   sign bit, is less than @p{0x4006DB6D}, @p pone() shall set @p p to @p{pr2}
  *   and @p q to @p{ps2}.
  *   @traced_from{HLRQ_LIBM_E_J1_PONE_01}
- * - @llrid{LLRQ_LIBM_E_J1_PONE_05}: @p pone() shall set @p z to @p{one/(x*x)},
- *   @p r to @p{p[0]+z*(p[1]+z*(p[2]+z*(p[3]+z*(p[4]+z*p[5]))))} and @p s to
- *   @p{one+z*(q[0]+z*(q[1]+z*(q[2]+z*(q[3]+z*q[4]))))}, and return @p{one+
- *   r/s}.
+ * - @llrid{LLRQ_LIBM_E_J1_PONE_05}: @p pone() shall set @p z to @p{one / (x *
+ *   x)}, @p r to @p{p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z *
+ *   p[5]))))} and @p s to @p{one + z * (q[0] + z * (q[1] + z * (q[2] + z *
+ *   (q[3] + z * q[4]))))}, and return @p{one + r / s}.
  *   @traced_from{HLRQ_LIBM_E_J1_PONE_01}
  *
  * @design
@@ -852,12 +883,12 @@ static const double ps2[5] = {
  * 6. Otherwise: @llrref{LLRQ_LIBM_E_J1_PONE_04}
  *    1. Set @p p to @p{pr2}.
  *    2. Set @p q to @p{ps2}.
- * 7. Set @p z to @p{one/(x*x)}. @llrref{LLRQ_LIBM_E_J1_PONE_05}
- * 8. Set @p r to @p{p[0]+z*(p[1]+z*(p[2]+z*(p[3]+z*(p[4]+z*p[5]))))}.
- *    @llrref{LLRQ_LIBM_E_J1_PONE_05}
- * 9. Set @p s to @p{one+z*(q[0]+z*(q[1]+z*(q[2]+z*(q[3]+z*q[4]))))}.
- *    @llrref{LLRQ_LIBM_E_J1_PONE_05}
- * 10. Return @p{one+ r/s}. @llrref{LLRQ_LIBM_E_J1_PONE_05}
+ * 7. Set @p z to @p{one / (x * x)}. @llrref{LLRQ_LIBM_E_J1_PONE_05}
+ * 8. Set @p r to @p{p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z *
+ *    p[5]))))}. @llrref{LLRQ_LIBM_E_J1_PONE_05}
+ * 9. Set @p s to @p{one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z *
+ *    q[4]))))}. @llrref{LLRQ_LIBM_E_J1_PONE_05}
+ * 10. Return @p{one + r / s}. @llrref{LLRQ_LIBM_E_J1_PONE_05}
  *
  * @calls
  * None.
@@ -871,14 +902,14 @@ pone(double x)
 
 	GET_HIGH_WORD(ix,x);
 	ix &= 0x7fffffff;
-        if(ix>=0x40200000)     {p = pr8; q= ps8;}
-        else if(ix>=0x40122E8B){p = pr5; q= ps5;}
-        else if(ix>=0x4006DB6D){p = pr3; q= ps3;}
-        else {p = pr2; q= ps2;}	/* ix >= 0x40000000 */
-        z = one/(x*x);
-        r = p[0]+z*(p[1]+z*(p[2]+z*(p[3]+z*(p[4]+z*p[5]))));
-        s = one+z*(q[0]+z*(q[1]+z*(q[2]+z*(q[3]+z*q[4]))));
-        return one+ r/s;
+        if(ix >= 0x40200000)     {p = pr8; q = ps8;}
+        else if(ix >= 0x40122E8B){p = pr5; q = ps5;}
+        else if(ix >= 0x4006DB6D){p = pr3; q = ps3;}
+        else {p = pr2; q = ps2;}	/* ix >= 0x40000000 */
+        z = one / (x * x);
+        r = p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z * p[5]))));
+        s = one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z * q[4]))));
+        return one + r / s;
 }
 
 
@@ -966,9 +997,10 @@ static const double qs2[6] = {
  * @description
  * Computes Q1(x) for an @p x not less than 2, the factor of the sine in the
  * asymptotic form of the Bessel function of the first kind of order 1, @p{J1(x)
- * = sqrt(2/(pi*x))*(P1(x)*cos(x-3*pi/4) - Q1(x)*sin(x-3*pi/4))}, and of the
- * second kind, with a rational approximation in @p{1/(x*x)} on four intervals
- * of @p x; @p{__ieee754_j1()} and @p{__ieee754_y1()} call it.
+ * = sqrt(2 / (pi * x)) * (P1(x) * cos(x - 3 * pi / 4) - Q1(x) * sin(x - 3 *
+ * pi / 4))}, and of the second kind, with a rational approximation in @p{1 /
+ * (x * x)} on four intervals of @p x; @p{__ieee754_j1()} and @p{__ieee754_y1()}
+ * call it.
  *
  * @params
  * @table
@@ -1006,8 +1038,9 @@ static const double qs2[6] = {
  * - @hlrid{HLRQ_LIBM_E_J1_QONE_01}: If @p x is finite and at least 2, @p qone()
  *   shall return Q1(x) within 2 ulp of the exact value when the rounding
  *   direction is to nearest, where Q1(x) is
- *   @p{sqrt(pi*x/2)*(Y1(x)*cos(x-3*pi/4) - J1(x)*sin(x-3*pi/4))} with J1 and
- *   Y1, the Bessel functions of the first and second kinds of order 1.
+ *   @p{sqrt(pi * x / 2) * (Y1(x) * cos(x - 3 * pi / 4) - J1(x) * sin(x - 3 *
+ *   pi / 4))} with J1 and Y1, the Bessel functions of the first and second
+ *   kinds of order 1.
  *   @traced_from{SRQ_LIBM_BESSEL_001, SRQ_LIBM_BESSEL_002, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_E_J1_QONE_01, LLRQ_LIBM_E_J1_QONE_02,
  *     LLRQ_LIBM_E_J1_QONE_03, LLRQ_LIBM_E_J1_QONE_04, LLRQ_LIBM_E_J1_QONE_05}
@@ -1029,10 +1062,10 @@ static const double qs2[6] = {
  *   sign bit, is less than @p{0x4006DB6D}, @p qone() shall set @p p to @p{qr2}
  *   and @p q to @p{qs2}.
  *   @traced_from{HLRQ_LIBM_E_J1_QONE_01}
- * - @llrid{LLRQ_LIBM_E_J1_QONE_05}: @p qone() shall set @p z to @p{one/(x*x)},
- *   @p r to @p{p[0]+z*(p[1]+z*(p[2]+z*(p[3]+z*(p[4]+z*p[5]))))} and @p s to
- *   @p{one+z*(q[0]+z*(q[1]+z*(q[2]+z*(q[3]+z*(q[4]+z*q[5])))))}, and return
- *   @p{(.375 + r/s)/x}.
+ * - @llrid{LLRQ_LIBM_E_J1_QONE_05}: @p qone() shall set @p z to @p{one / (x *
+ *   x)}, @p r to @p{p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z *
+ *   p[5]))))} and @p s to @p{one + z * (q[0] + z * (q[1] + z * (q[2] + z *
+ *   (q[3] + z * (q[4] + z * q[5])))))}, and return @p{(.375 + r / s) / x}.
  *   @traced_from{HLRQ_LIBM_E_J1_QONE_01}
  *
  * @design
@@ -1059,12 +1092,12 @@ static const double qs2[6] = {
  * 6. Otherwise: @llrref{LLRQ_LIBM_E_J1_QONE_04}
  *    1. Set @p p to @p{qr2}.
  *    2. Set @p q to @p{qs2}.
- * 7. Set @p z to @p{one/(x*x)}. @llrref{LLRQ_LIBM_E_J1_QONE_05}
- * 8. Set @p r to @p{p[0]+z*(p[1]+z*(p[2]+z*(p[3]+z*(p[4]+z*p[5]))))}.
- *    @llrref{LLRQ_LIBM_E_J1_QONE_05}
- * 9. Set @p s to @p{one+z*(q[0]+z*(q[1]+z*(q[2]+z*(q[3]+z*(q[4]+z*q[5])))))}.
- *    @llrref{LLRQ_LIBM_E_J1_QONE_05}
- * 10. Return @p{(.375 + r/s)/x}. @llrref{LLRQ_LIBM_E_J1_QONE_05}
+ * 7. Set @p z to @p{one / (x * x)}. @llrref{LLRQ_LIBM_E_J1_QONE_05}
+ * 8. Set @p r to @p{p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z *
+ *    p[5]))))}. @llrref{LLRQ_LIBM_E_J1_QONE_05}
+ * 9. Set @p s to @p{one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z *
+ *    (q[4] + z * q[5])))))}. @llrref{LLRQ_LIBM_E_J1_QONE_05}
+ * 10. Return @p{(.375 + r / s) / x}. @llrref{LLRQ_LIBM_E_J1_QONE_05}
  *
  * @calls
  * None.
@@ -1078,12 +1111,13 @@ qone(double x)
 
 	GET_HIGH_WORD(ix,x);
 	ix &= 0x7fffffff;
-	if(ix>=0x40200000)     {p = qr8; q= qs8;}
-	else if(ix>=0x40122E8B){p = qr5; q= qs5;}
-	else if(ix>=0x4006DB6D){p = qr3; q= qs3;}
-	else {p = qr2; q= qs2;}	/* ix >= 0x40000000 */
-	z = one/(x*x);
-	r = p[0]+z*(p[1]+z*(p[2]+z*(p[3]+z*(p[4]+z*p[5]))));
-	s = one+z*(q[0]+z*(q[1]+z*(q[2]+z*(q[3]+z*(q[4]+z*q[5])))));
-	return (.375 + r/s)/x;
+	if(ix >= 0x40200000)     {p = qr8; q = qs8;}
+	else if(ix >= 0x40122E8B){p = qr5; q = qs5;}
+	else if(ix >= 0x4006DB6D){p = qr3; q = qs3;}
+	else {p = qr2; q = qs2;}	/* ix >= 0x40000000 */
+	z = one / (x * x);
+	r = p[0] + z * (p[1] + z * (p[2] + z * (p[3] + z * (p[4] + z * p[5]))));
+	s = one + z * (q[0] + z * (q[1] + z * (q[2] + z * (q[3] + z * (q[4] +
+	    z * q[5])))));
+	return (.375 + r / s) / x;
 }

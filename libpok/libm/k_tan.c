@@ -27,6 +27,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __kernel_tan().
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -359,12 +361,12 @@ __kernel_tan(double x, double y, int iy)
 		if ((int) x == 0) {		/* generate inexact */
 			uint32_t low;
 			GET_LOW_WORD(low, x);
-			if(((ix | low) | (iy + 1)) == 0)
+			if(((ix | low) | (iy + 1)) == 0) {
 				return one / fabs(x);
-			else {
-				if (iy == 1)
+			} else {
+				if (iy == 1) {
 					return x;
-				else {	/* compute -1 / (x+y) carefully */
+				} else { /* compute -1 / (x+y) carefully */
 					double a, t;
 
 					z = w = x + y;
@@ -408,9 +410,9 @@ __kernel_tan(double x, double y, int iy)
 		return (double) (1 - ((hx >> 30) & 2)) *
 			(v - 2.0 * (x - (w * w / (w + v) - r)));
 	}
-	if (iy == 1)
+	if (iy == 1) {
 		return w;
-	else {
+	} else {
 		/*
 		 * if allow error up to 2 ulp, simply return
 		 * -1.0 / (x+r) here

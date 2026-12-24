@@ -33,6 +33,9 @@
  * sanitizer stopped there). The exponent k+100 of a subnormal result is shifted
  * as an unsigned number too, as it is negative; high and low level requirements
  * of __ieee754_expf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -63,21 +66,21 @@
 static const float huge = 1.0e+30;
 
 static const float
-one	= 1.0,
-halF[2]	= {0.5,-0.5,},
+one = 1.0,
+halF[2] = {0.5,-0.5,},
 twom100 = 7.8886090522e-31,      /* 2**-100=0x0d800000 */
-o_threshold=  8.8721679688e+01,  /* 0x42b17180 */
-u_threshold= -1.0397208405e+02,  /* 0xc2cff1b5 */
-ln2HI[2]   ={ 6.9313812256e-01,		/* 0x3f317180 */
+o_threshold = 8.8721679688e+01,  /* 0x42b17180 */
+u_threshold = -1.0397208405e+02,  /* 0xc2cff1b5 */
+ln2HI[2] = { 6.9313812256e-01,		/* 0x3f317180 */
 	     -6.9313812256e-01,},	/* 0xbf317180 */
-ln2LO[2]   ={ 9.0580006145e-06,  	/* 0x3717f7d1 */
+ln2LO[2] = { 9.0580006145e-06,  	/* 0x3717f7d1 */
 	     -9.0580006145e-06,},	/* 0xb717f7d1 */
-invln2 =  1.4426950216e+00, 		/* 0x3fb8aa3b */
-P1   =  1.6666667163e-01, /* 0x3e2aaaab */
-P2   = -2.7777778450e-03, /* 0xbb360b61 */
-P3   =  6.6137559770e-05, /* 0x388ab355 */
-P4   = -1.6533901999e-06, /* 0xb5ddea0e */
-P5   =  4.1381369442e-08; /* 0x3331bb4c */
+invln2 = 1.4426950216e+00, 		/* 0x3fb8aa3b */
+P1 = 1.6666667163e-01, /* 0x3e2aaaab */
+P2 = -2.7777778450e-03, /* 0xbb360b61 */
+P3 = 6.6137559770e-05, /* 0x388ab355 */
+P4 = -1.6533901999e-06, /* 0xb5ddea0e */
+P5 = 4.1381369442e-08; /* 0x3331bb4c */
 
 /**
  * @funcname __ieee754_expf
@@ -159,7 +162,7 @@ P5   =  4.1381369442e-08; /* 0x3331bb4c */
  * @llr
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}: If @p hx, the bits of @p x
  *   without its sign bit, is greater than @p{0x7f800000} (@p x is a NaN),
- *   @p{__ieee754_expf()} shall return @p{x+x}.
+ *   @p{__ieee754_expf()} shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_05}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_02}: If @p hx is @p{0x7f800000} and
  *   @p xsb, the sign bit of @p x, is 0 (@p x is +infinity),
@@ -172,54 +175,55 @@ P5   =  4.1381369442e-08; /* 0x3331bb4c */
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_04}: If @p hx, the bits of @p x
  *   without its sign bit, is at least @p{0x42b17218}, @p x is finite and @p x
  *   is greater than @p{o_threshold}, @p{__ieee754_expf()} shall return
- *   @p{huge*huge}.
+ *   @p{huge * huge}.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_06}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_05}: If @p hx, the bits of @p x
  *   without its sign bit, is at least @p{0x42b17218}, @p x is finite and @p x
  *   is less than @p{u_threshold}, @p{__ieee754_expf()} shall return
- *   @p{twom100*twom100}.
+ *   @p{twom100 * twom100}.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_06}: If @p hx, the bits of @p x
- *   without its sign bit, is less than @p{0x31800000} and @p{huge+x} is greater
- *   than @p{one}, @p{__ieee754_expf()} shall return @p{one+x}.
+ *   without its sign bit, is less than @p{0x31800000} and @p{huge + x} is
+ *   greater than @p{one}, @p{__ieee754_expf()} shall return @p{one + x}.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01,
  *     HLRQ_LIBM_E_EXPF___IEEE754_EXPF_02}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_07}: If @p hx, the bits of @p x
  *   without its sign bit, is at least @p{0x31800000} and not greater than
  *   @p{0x3eb17218}, @p{__ieee754_expf()} shall return
- *   @p{one-((x*c)/(c-(float)2.0)-x)}, with @p t @p{x*x} and @p c @p{x -
- *   t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))}.
+ *   @p{one - ((x * c) / (c - (float)2.0) - x)}, with @p t @p{x * x} and @p c
+ *   @p{x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))))}.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_08}: If @p hx, the bits of @p x
  *   without its sign bit, is greater than @p{0x3eb17218} and less than
- *   @p{0x3F851592}, @p{__ieee754_expf()} shall set @p hi to @p{x-ln2HI[xsb]},
- *   @p lo to @p{ln2LO[xsb]}, @p k to @p{1-xsb-xsb} and @p x to @p{hi - lo},
+ *   @p{0x3F851592}, @p{__ieee754_expf()} shall set @p hi to @p{x - ln2HI[xsb]},
+ *   @p lo to @p{ln2LO[xsb]}, @p k to @p{1 - xsb - xsb} and @p x to @p{hi - lo},
  *   with @p xsb the sign bit of @p x.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_09}: If @p hx, the bits of @p x
  *   without its sign bit, is at least @p{0x3F851592} and @p x is finite, not
  *   greater than @p{o_threshold} and not less than @p{u_threshold},
- *   @p{__ieee754_expf()} shall set @p k to @p{invln2*x+halF[xsb]} converted to
- *   an integer, @p hi to @p{x - t*ln2HI[0]}, @p lo to @p{t*ln2LO[0]} and @p x
- *   to @p{hi - lo}, with @p t @p k converted to a float and @p xsb the sign bit
- *   of @p x.
+ *   @p{__ieee754_expf()} shall set @p k to @p{invln2 * x + halF[xsb]} converted
+ *   to an integer, @p hi to @p{x - t * ln2HI[0]}, @p lo to @p{t * ln2LO[0]} and
+ *   @p x to @p{hi - lo}, with @p t @p k converted to a float and @p xsb the
+ *   sign bit of @p x.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_10}: If @p hx, the bits of @p x
  *   without its sign bit, is greater than @p{0x3eb17218}, @p x is finite, not
  *   greater than @p{o_threshold} and not less than @p{u_threshold}, and @p k is
  *   at least @p -125, @p{__ieee754_expf()} shall set @p y to
- *   @p{one-((lo-(x*c)/((float)2.0-c))-hi)}, with @p t @p{x*x} and @p c @p{x -
- *   t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))} of the reduced @p x, add
- *   @p{(int32_t)((uint32_t)k<<23)} to the bits of @p y and return @p y.
+ *   @p{one - ((lo - (x * c) / ((float)2.0 - c)) - hi)}, with @p t @p{x * x} and
+ *   @p c @p{x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))))} of the
+ *   reduced @p x, add @p{(int32_t)((uint32_t)k << 23)} to the bits of @p y and
+ *   return @p y.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}
  * - @llrid{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_11}: If @p hx, the bits of @p x
  *   without its sign bit, is greater than @p{0x3eb17218}, @p x is finite, not
  *   greater than @p{o_threshold} and not less than @p{u_threshold}, and @p k is
  *   less than @p -125, @p{__ieee754_expf()} shall set @p y to
- *   @p{one-((lo-(x*c)/((float)2.0-c))-hi)}, with @p t @p{x*x} and @p c @p{x -
- *   t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))} of the reduced @p x, add
- *   @p{(int32_t)((uint32_t)(k+100)<<23)} to the bits of @p y and return
- *   @p{y*twom100}.
+ *   @p{one - ((lo - (x * c) / ((float)2.0 - c)) - hi)}, with @p t @p{x * x} and
+ *   @p c @p{x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))))} of the
+ *   reduced @p x, add @p{(int32_t)((uint32_t)(k + 100) << 23)} to the bits of
+ *   @p y and return @p{y * twom100}.
  *   @traced_from{HLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}
  *
  * @design
@@ -257,7 +261,8 @@ P5   =  4.1381369442e-08; /* 0x3331bb4c */
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_09},
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_10},
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_11}
- * 4. Set @p xsb to @p{(hx>>31)&1}. @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_01},
+ * 4. Set @p xsb to @p{(hx >> 31) & 1}.
+ *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_01},
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_02},
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_03},
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_04},
@@ -288,61 +293,61 @@ P5   =  4.1381369442e-08; /* 0x3331bb4c */
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_05}
  *    1. If @p hx is greater than @p{0x7f800000}:
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_01}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    2. If @p hx is equal to @p{0x7f800000}:
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_02},
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_03}
  *       1. Return @p x if @p xsb is equal to @p 0, otherwise @p{0.0}.
  *    3. If @p x is greater than @p{o_threshold}:
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_04}
- *       1. Return @p{huge*huge}.
+ *       1. Return @p{huge * huge}.
  *    4. If @p x is less than @p{u_threshold}:
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_05}
- *       1. Return @p{twom100*twom100}.
+ *       1. Return @p{twom100 * twom100}.
  * 7. If @p hx is greater than @p{0x3eb17218}:
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_08},
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_09}
  *    1. If @p hx is less than @p{0x3F851592}:
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_08}
- *       1. Set @p hi to @p{x-ln2HI[xsb]}.
+ *       1. Set @p hi to @p{x - ln2HI[xsb]}.
  *       2. Set @p lo to @p{ln2LO[xsb]}.
- *       3. Set @p k to @p{1-xsb-xsb}.
+ *       3. Set @p k to @p{1 - xsb - xsb}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_09}
- *       1. Set @p k to @p{invln2*x+halF[xsb]}.
+ *       1. Set @p k to @p{invln2 * x + halF[xsb]}.
  *       2. Set @p t to @p k.
- *       3. Set @p hi to @p{x - t*ln2HI[0]}.
- *       4. Set @p lo to @p{t*ln2LO[0]}.
+ *       3. Set @p hi to @p{x - t * ln2HI[0]}.
+ *       4. Set @p lo to @p{t * ln2LO[0]}.
  *    3. Set @p x to @p{hi - lo}. @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_08},
  *       @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_09}
  * 8. Otherwise, if @p hx is less than @p{0x31800000}:
  *    @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_06}
- *    1. If @p{huge+x} is greater than @p{one}:
- *       1. Return @p{one+x}.
+ *    1. If @p{huge + x} is greater than @p{one}:
+ *       1. Return @p{one + x}.
  * 9. Otherwise: @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_07}
  *    1. Set @p k to @p 0.
- * 10. Set @p t to @p{x*x}. @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_07},
+ * 10. Set @p t to @p{x * x}. @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_07},
  *     @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_10},
  *     @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_11}
- * 11. Set @p c to @p{x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))))}.
+ * 11. Set @p c to @p{x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))))}.
  *     @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_07},
  *     @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_10},
  *     @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_11}
  * 12. If @p k is equal to @p 0: @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_07}
- *     1. Return @p{one-((x*c)/(c-(float)2.0)-x)}.
+ *     1. Return @p{one - ((x * c) / (c - (float)2.0) - x)}.
  * 13. Otherwise: @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_10},
  *     @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_11}
- *     1. Set @p y to @p{one-((lo-(x*c)/((float)2.0-c))-hi)}.
+ *     1. Set @p y to @p{one - ((lo - (x * c) / ((float)2.0 - c)) - hi)}.
  * 14. If @p k is greater than or equal to @p -125:
  *     @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_10}
  *     1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hy and @p y.
  *     2. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
- *        @p{hy+((int32_t)((uint32_t)k<<23))}.
+ *        @p{hy + ((int32_t)((uint32_t)k << 23))}.
  *     3. Return @p y.
  * 15. Otherwise: @llrref{LLRQ_LIBM_E_EXPF___IEEE754_EXPF_11}
  *     1. Use the macro @p GET_FLOAT_WORD() with the arguments @p hy and @p y.
  *     2. Use the macro @p SET_FLOAT_WORD() with the arguments @p y and
- *        @p{hy+((int32_t)((uint32_t)(k+100)<<23))}.
- *     3. Return @p{y*twom100}.
+ *        @p{hy + ((int32_t)((uint32_t)(k + 100) << 23))}.
+ *     3. Return @p{y * twom100}.
  *
  * @calls
  * None.
@@ -357,52 +362,65 @@ __ieee754_expf(float x)	/* default IEEE double exp */
 	hi = lo = 0;
 	k = 0;
 	GET_FLOAT_WORD(hx,x);
-	xsb = (hx>>31)&1;		/* sign bit of x */
+	xsb = (hx >> 31) & 1;		/* sign bit of x */
 	hx &= 0x7fffffff;		/* high word of |x| */
 
     /* filter out non-finite argument */
 	if(hx >= 0x42b17218) {			/* if |x|>=88.721... */
-	    if(hx>0x7f800000)
-		 return x+x;	 		/* NaN */
-            if(hx==0x7f800000)
-		return (xsb==0)? x:0.0;		/* exp(+-inf)={inf,0} */
-	    if(x > o_threshold) return huge*huge; /* overflow */
-	    if(x < u_threshold) return twom100*twom100; /* underflow */
+	    if(hx > 0x7f800000) {
+		return x + x;	 		/* NaN */
+	    }
+            if(hx == 0x7f800000) {
+		return (xsb == 0) ? x : 0.0;		/* exp(+-inf)={inf,0} */
+            }
+	    if(x > o_threshold) {
+		return huge * huge; /* overflow */
+	    }
+	    if(x < u_threshold) {
+		return twom100 * twom100; /* underflow */
+	    }
 	}
 
     /* argument reduction */
 	if(hx > 0x3eb17218) {		/* if  |x| > 0.5 ln2 */
 	    if(hx < 0x3F851592) {	/* and |x| < 1.5 ln2 */
-		hi = x-ln2HI[xsb]; lo=ln2LO[xsb]; k = 1-xsb-xsb;
+		hi = x - ln2HI[xsb]; lo = ln2LO[xsb]; k = 1 - xsb - xsb;
 	    } else {
-		k  = invln2*x+halF[xsb];
-		t  = k;
-		hi = x - t*ln2HI[0];	/* t*ln2HI is exact here */
-		lo = t*ln2LO[0];
+		k = invln2 * x + halF[xsb];
+		t = k;
+		hi = x - t * ln2HI[0];	/* t*ln2HI is exact here */
+		lo = t * ln2LO[0];
 	    }
-	    x  = hi - lo;
+	    x = hi - lo;
 	}
 	else if(hx < 0x31800000)  {	/* when |x|<2**-28 */
-	    if(huge+x>one) return one+x;/* trigger inexact */
+	    if(huge + x > one) {
+		return one + x;/* trigger inexact */
+	    }
 	}
-	else k = 0;
+	else {
+	    k = 0;
+	}
 
     /* x is now in primary range */
-	t  = x*x;
-	c  = x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))));
-	if(k==0) 	return one-((x*c)/(c-(float)2.0)-x);
-	else 		y = one-((lo-(x*c)/((float)2.0-c))-hi);
+	t = x * x;
+	c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
+	if(k == 0) {
+	    return one - ((x * c) / (c - (float)2.0) - x);
+	} else {
+	    y = one - ((lo - (x * c) / ((float)2.0 - c)) - hi);
+	}
 	if(k >= -125) {
 	    uint32_t hy;
 	    GET_FLOAT_WORD(hy,y);
 	    /* add k to y's exponent */
-	    SET_FLOAT_WORD(y,hy+((int32_t)((uint32_t)k<<23)));
+	    SET_FLOAT_WORD(y,hy + ((int32_t)((uint32_t)k << 23)));
 	    return y;
 	} else {
 	    uint32_t hy;
 	    GET_FLOAT_WORD(hy,y);
 	    /* add k to y's exponent */
-	    SET_FLOAT_WORD(y,hy+((int32_t)((uint32_t)(k+100)<<23)));
-	    return y*twom100;
+	    SET_FLOAT_WORD(y,hy + ((int32_t)((uint32_t)(k + 100) << 23)));
+	    return y * twom100;
 	}
 }

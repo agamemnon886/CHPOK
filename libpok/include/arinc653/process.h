@@ -35,6 +35,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -162,7 +164,7 @@ typedef APEX_INTEGER         PRIORITY_TYPE;
 typedef enum
 {
    DORMANT = 0, /**< Not started, or stopped. */
-   READY    = 1, /**< Able to run. */
+   READY = 1, /**< Able to run. */
    RUNNING = 2, /**< Running. */
    WAITING = 3, /**< Waiting (for a resource, a time or a resumption). */
    FAULTED = 4 /**< Not reported by JetOS yet. */

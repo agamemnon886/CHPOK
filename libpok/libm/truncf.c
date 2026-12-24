@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
  * truncf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -113,20 +116,21 @@ static const float huge = 1.0e30F;
  *
  * @llr
  * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_01}: If @p jj0, the unbiased exponent of
- *   @p x, is less than 0 (@p{huge+x} is then greater than 0), @p truncf() shall
- *   keep only the sign bit of @p i0, the bits of @p x.
+ *   @p x, is less than 0 (@p{huge + x} is then greater than 0), @p truncf()
+ *   shall keep only the sign bit of @p i0, the bits of @p x.
  *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_01, HLRQ_LIBM_TRUNCF_TRUNCF_02}
  * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_02}: If @p jj0 is at least 0 and less than
- *   23 and @p{(i0&i)}, with @p i @p{(0x007fffff)>>jj0}, is 0 (@p x is an
+ *   23 and @p{(i0 & i)}, with @p i @p{(0x007fffff) >> jj0}, is 0 (@p x is an
  *   integral value), @p truncf() shall return @p x.
  *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_02}
  * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_03}: If @p jj0 is at least 0 and less than
- *   23 and @p{(i0&i)}, with @p i @p{(0x007fffff)>>jj0}, is not 0 (@p x is not
- *   an integral value, and @p{huge+x} is then greater than 0), @p truncf()
- *   shall clear the bits @p i of @p i0.
+ *   23 and @p{(i0 & i)}, with @p i @p{(0x007fffff) >> jj0}, is not 0 (@p x is
+ *   not an integral value, and @p{huge + x} is then greater than 0),
+ *   @p truncf() shall clear the bits @p i of @p i0.
  *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_01}
  * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_04}: If @p jj0 is at least 23 and is
- *   @p{0x80} (@p x is an infinity or a NaN), @p truncf() shall return @p{x+x}.
+ *   @p{0x80} (@p x is an infinity or a NaN), @p truncf() shall return @p{x +
+ *   x}.
  *   @traced_from{HLRQ_LIBM_TRUNCF_TRUNCF_02, HLRQ_LIBM_TRUNCF_TRUNCF_03,
  *     HLRQ_LIBM_TRUNCF_TRUNCF_04}
  * - @llrid{LLRQ_LIBM_TRUNCF_TRUNCF_05}: If @p jj0 is at least 23 and is not
@@ -142,30 +146,31 @@ static const float huge = 1.0e30F;
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04},
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_06}
- * 2. Set @p jj0 to @p{((i0>>23)&0xff)-0x7f}.
+ * 2. Set @p jj0 to @p{((i0 >> 23) & 0xff) - 0x7f}.
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04},
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_06}
  * 3. If @p jj0 is less than @p 23: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01},
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02}, @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
  *    1. If @p jj0 is less than @p 0: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}
- *       1. If @p{huge+x} is greater than @p{0.0F}:
+ *       1. If @p{huge + x} is greater than @p{0.0F}:
  *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_01}
  *          1. Keep only the bits @p{0x80000000} of @p i0.
  *    2. Otherwise: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
  *       @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
- *       1. Set @p i to @p{(0x007fffff)>>jj0}.
+ *       1. Set @p i to @p{(0x007fffff) >> jj0}.
  *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02},
  *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
- *       2. If @p{(i0&i)} is equal to @p 0: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02}
+ *       2. If @p{(i0 & i)} is equal to @p 0:
+ *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_02}
  *          1. Return @p x.
- *       3. If @p{huge+x} is greater than @p{0.0F}:
+ *       3. If @p{huge + x} is greater than @p{0.0F}:
  *          @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_03}
  *          1. Keep only the bits @p{~i} of @p i0.
  * 4. Otherwise: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04},
  *    @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}
  *    1. If @p jj0 is equal to @p{0x80}: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_04}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_TRUNCF_TRUNCF_05}
  *       1. Return @p x.
  * 5. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and @p i0.
@@ -181,20 +186,27 @@ truncf(float x)
 	int32_t i0,jj0;
 	uint32_t i;
 	GET_FLOAT_WORD(i0,x);
-	jj0 = ((i0>>23)&0xff)-0x7f;
-	if(jj0<23) {
-	    if(jj0<0) { 	/* raise inexact if x != 0 */
-		if(huge+x>0.0F)		/* |x|<1, so return 0*sign(x) */
+	jj0 = ((i0 >> 23) & 0xff) - 0x7f;
+	if(jj0 < 23) {
+	    if(jj0 < 0) { 	/* raise inexact if x != 0 */
+		if(huge + x > 0.0F) {		/* |x|<1, so return 0*sign(x) */
 		    i0 &= 0x80000000;
+		}
 	    } else {
-		i = (0x007fffff)>>jj0;
-		if((i0&i)==0) return x; /* x is integral */
-		if(huge+x>0.0F)		/* raise inexact flag */
+		i = (0x007fffff) >> jj0;
+		if((i0 & i) == 0) {
+		    return x; /* x is integral */
+		}
+		if(huge + x > 0.0F) {		/* raise inexact flag */
 		    i0 &= (~i);
+		}
 	    }
 	} else {
-	    if(jj0==0x80) return x+x;	/* inf or NaN */
-	    else return x;		/* x is integral */
+	    if(jj0 == 0x80) {
+		return x + x;	/* inf or NaN */
+	    } else {
+		return x;		/* x is integral */
+	    }
 	}
 	SET_FLOAT_WORD(x,i0);
 	return x;

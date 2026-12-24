@@ -33,6 +33,9 @@
  * alias exp2l() is left out; the comment that described the function is in its
  * Doxygen header; the file and the function have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -47,15 +50,15 @@
 
 
 static const double
-    redux    = 0x1.8p52 / EXP2_TBLSIZE,
-    P1	     = 0x1.62e42fefa39efp-1,
-    P2	     = 0x1.ebfbdff82c575p-3,
-    P3	     = 0x1.c6b08d704a0a6p-5,
-    P4	     = 0x1.3b2ab88f70400p-7,
-    P5	     = 0x1.5d88003875c74p-10;
+    redux = 0x1.8p52 / EXP2_TBLSIZE,
+    P1 = 0x1.62e42fefa39efp-1,
+    P2 = 0x1.ebfbdff82c575p-3,
+    P3 = 0x1.c6b08d704a0a6p-5,
+    P4 = 0x1.3b2ab88f70400p-7,
+    P5 = 0x1.5d88003875c74p-10;
 
 static volatile double
-    huge     = 0x1p1000,
+    huge = 0x1p1000,
     twom1000 = 0x1p-1000;
 
 static const double tbl[EXP2_TBLSIZE * 2] = {
@@ -524,15 +527,19 @@ exp2(double x)
 	if(ix >= 0x40900000) {			/* |x| >= 1024 */
 		if(ix >= 0x7ff00000) {
 			GET_LOW_WORD(lx,x);
-			if(((ix & 0xfffff) | lx) != 0 || (hx & 0x80000000) == 0)
+			if(((ix & 0xfffff) | lx) != 0 ||
+			    (hx & 0x80000000) == 0) {
 				return (x + x);	/* x is NaN or +Inf */
-			else 
+			} else { 
 				return (0.0);	/* x is -Inf */
+			}
 		}
-		if(x >= 0x1.0p10)
+		if(x >= 0x1.0p10) {
 			return (huge * huge); /* overflow */
-		if(x <= -0x1.0ccp10)
+		}
+		if(x <= -0x1.0ccp10) {
 			return (twom1000 * twom1000); /* underflow */
+		}
 	} else if (ix < 0x3c900000) {		/* |x| < 0x1p-54 */
 		return (1.0 + x);
 	}
@@ -549,16 +556,18 @@ exp2(double x)
 	/* Compute r = exp2(y) = exp2t[i0] * p(z - eps[i]). */
 	t = tbl[i0];		/* exp2t[i0] */
 	z -= tbl[i0 + 1];	/* eps[i0]   */
-	if (k >= -(1021 << 20))
+	if (k >= -(1021 << 20)) {
 		INSERT_WORDS(twopk, 0x3ff00000 + k, 0);
-	else
+	} else {
 		INSERT_WORDS(twopkp1000, 0x3ff00000 + k + (1000 << 20), 0);
+	}
 	r = t + t * z * (P1 + z * (P2 + z * (P3 + z * (P4 + z * P5))));
 
 	/* Scale by 2**(k>>20). */
 	if(k >= -(1021 << 20)) {
-		if (k == 1024 << 20)
+		if (k == 1024 << 20) {
 			return (r * 2.0 * 0x1p1023);
+		}
 		return (r * twopk);
 	} else {
 		return (r * twopkp1000 * twom1000);

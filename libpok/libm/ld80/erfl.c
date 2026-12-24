@@ -28,6 +28,10 @@
  * decimal values, which is what LD80C() gives on x86_64; the space at the end
  * of a line is removed; the file and the functions have Doxygen headers, with
  * their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /*
@@ -53,7 +57,7 @@
 static const volatile long double tiny = 0x1p-10000L;
 
 static const double
-half= 0.5,
+half = 0.5,
 one = 1,
 two = 2;
 /*
@@ -62,106 +66,106 @@ two = 2;
  * terms is less than 2**-102.
  */
 static const long double
-efx   =  1.28379167095512573902e-1L,
-efx8  =  1.02703333676410059122e+0L,
+efx = 1.28379167095512573902e-1L,
+efx8 = 1.02703333676410059122e+0L,
 /*
  * Domain [0, 0.84375], range ~[-1.423e-22, 1.423e-22]:
  * |(erf(x) - x)/x - pp(x)/qq(x)| < 2**-72.573
  */
-pp0   =  1.28379167095512573902e-1L,
-pp1   = -3.21140201054840180596e-1L,
-pp2   = -3.78893851760347812082e-2L,
-pp3   = -7.83032847030604679616e-3L,
-pp4   = -3.03765663857082048459e-4L,
-pp5   = -1.89266527398167917502e-5L,
-qq1   =  4.28310832832310510579e-1L,
-qq2   =  8.07896272074540216658e-2L,
-qq3   =  8.51579638189385354266e-3L,
-qq4   =  5.15746855583604912827e-4L,
-qq5   =  1.56492109706256700009e-5L,
-qq6   =  1.14435527803073879724e-7L;
+pp0 = 1.28379167095512573902e-1L,
+pp1 = -3.21140201054840180596e-1L,
+pp2 = -3.78893851760347812082e-2L,
+pp3 = -7.83032847030604679616e-3L,
+pp4 = -3.03765663857082048459e-4L,
+pp5 = -1.89266527398167917502e-5L,
+qq1 = 4.28310832832310510579e-1L,
+qq2 = 8.07896272074540216658e-2L,
+qq3 = 8.51579638189385354266e-3L,
+qq4 = 5.15746855583604912827e-4L,
+qq5 = 1.56492109706256700009e-5L,
+qq6 = 1.14435527803073879724e-7L;
 static const long double
-erx   =  8.42700779438018798828e-1L,
+erx = 8.42700779438018798828e-1L,
 /*
  * Domain [0.84375, 1.25], range ~[-8.132e-22, 8.113e-22]:
  * |(erf(x) - erx) - pa(x)/qa(x)| < 2**-71.762
  */
-pa0   =  1.35116960705131296711e-8L,
-pa1   =  4.15107507167065612570e-1L,
-pa2   = -1.15675565215949226989e-1L,
-pa3   =  9.80589241379624665791e-2L,
-pa4   =  3.71984145558422368847e-2L,
-pa5   = -5.05718799340957673661e-3L,
-pa6   =  4.08277919612202243721e-3L,
-pa7   =  2.11476292145347530794e-4L,
-qa1   =  7.21335860303380361298e-1L,
-qa2   =  6.24227891731886593333e-1L,
-qa3   =  3.06727455774491855801e-1L,
-qa4   =  1.32912674218195890535e-1L,
-qa5   =  4.55792134233613027584e-2L,
-qa6   =  1.01783980070527682680e-2L,
-qa7   =  2.19204436518951438183e-3L;
+pa0 = 1.35116960705131296711e-8L,
+pa1 = 4.15107507167065612570e-1L,
+pa2 = -1.15675565215949226989e-1L,
+pa3 = 9.80589241379624665791e-2L,
+pa4 = 3.71984145558422368847e-2L,
+pa5 = -5.05718799340957673661e-3L,
+pa6 = 4.08277919612202243721e-3L,
+pa7 = 2.11476292145347530794e-4L,
+qa1 = 7.21335860303380361298e-1L,
+qa2 = 6.24227891731886593333e-1L,
+qa3 = 3.06727455774491855801e-1L,
+qa4 = 1.32912674218195890535e-1L,
+qa5 = 4.55792134233613027584e-2L,
+qa6 = 1.01783980070527682680e-2L,
+qa7 = 2.19204436518951438183e-3L;
 static const long double
 /*
  * Domain [1.25,2.85715], range ~[-2.334e-22,2.334e-22]:
  * |log(x*erfc(x)) + x**2 + 0.5625 - ra(x)/sa(x)| < 2**-71.860
  */
-ra0   = -9.86494298915814308249e-3L,
-ra1   = -7.60510460864878271275e-1L,
-ra2   = -1.51754798236892278250e+1L,
-ra3   = -1.29237335516455333420e+2L,
-ra4   = -5.40871625829510494776e+2L,
-ra5   = -1.15194769466026108551e+3L,
-ra6   = -1.21767039790249025544e+3L,
-ra7   = -5.86618463370624636688e+2L,
-ra8   = -1.06838132335777049840e+2L,
-ra9   = -4.60303980944467334806e+0L,
-sa1   =  2.64077014928547064865e+1L,
-sa2   =  2.63217811300123973067e+2L,
-sa3   =  1.27639775710344617587e+3L,
-sa4   =  3.24251544209971162003e+3L,
-sa5   =  4.33883591261332837874e+3L,
-sa6   =  2.92697460344182158454e+3L,
-sa7   =  8.96670799139389559818e+2L,
-sa8   =  1.00084987800048510018e+2L,
-sa9   =  2.29591004455459083843e+0L;
+ra0 = -9.86494298915814308249e-3L,
+ra1 = -7.60510460864878271275e-1L,
+ra2 = -1.51754798236892278250e+1L,
+ra3 = -1.29237335516455333420e+2L,
+ra4 = -5.40871625829510494776e+2L,
+ra5 = -1.15194769466026108551e+3L,
+ra6 = -1.21767039790249025544e+3L,
+ra7 = -5.86618463370624636688e+2L,
+ra8 = -1.06838132335777049840e+2L,
+ra9 = -4.60303980944467334806e+0L,
+sa1 = 2.64077014928547064865e+1L,
+sa2 = 2.63217811300123973067e+2L,
+sa3 = 1.27639775710344617587e+3L,
+sa4 = 3.24251544209971162003e+3L,
+sa5 = 4.33883591261332837874e+3L,
+sa6 = 2.92697460344182158454e+3L,
+sa7 = 8.96670799139389559818e+2L,
+sa8 = 1.00084987800048510018e+2L,
+sa9 = 2.29591004455459083843e+0L;
 /*
  * Domain [2.85715,7], range ~[-8.323e-22,8.390e-22]:
  * |log(x*erfc(x)) + x**2 + 0.5625 - rb(x)/sb(x)| < 2**-70.326
  */
 static const long double
-rb0  = -9.86494292470284646962e-3L,
-rb1  = -8.18804618389296662837e-1L,
-rb2  = -1.92879967111618594779e+1L,
-rb3  = -1.91940164551245394969e+2L,
-rb4  = -8.87508080766577324539e+2L,
-rb5  = -1.85271506669474503781e+3L,
-rb6  = -1.49569795581333675349e+3L,
-rb7  = -2.99641547972948019157e+2L,
-sb1  =  3.23169247732868256569e+1L,
-sb2  =  3.80593618534539961773e+2L,
-sb3  =  2.05776827838541292848e+3L,
-sb4  =  5.29031455540062116327e+3L,
-sb5  =  6.04730608102312640462e+3L,
-sb6  =  2.51260238030767176221e+3L,
-sb7  =  2.14459898308561015684e+2L;
+rb0 = -9.86494292470284646962e-3L,
+rb1 = -8.18804618389296662837e-1L,
+rb2 = -1.92879967111618594779e+1L,
+rb3 = -1.91940164551245394969e+2L,
+rb4 = -8.87508080766577324539e+2L,
+rb5 = -1.85271506669474503781e+3L,
+rb6 = -1.49569795581333675349e+3L,
+rb7 = -2.99641547972948019157e+2L,
+sb1 = 3.23169247732868256569e+1L,
+sb2 = 3.80593618534539961773e+2L,
+sb3 = 2.05776827838541292848e+3L,
+sb4 = 5.29031455540062116327e+3L,
+sb5 = 6.04730608102312640462e+3L,
+sb6 = 2.51260238030767176221e+3L,
+sb7 = 2.14459898308561015684e+2L;
 /*
  * Domain [7,108], range ~[-4.422e-22,4.422e-22]:
  * |log(x*erfc(x)) + x**2 + 0.5625 - rc(x)/sc(x)| < 2**-70.938
  */
 static const long double
 /* err = -4.422092275318925082e-22 -70.937689 */
-rc0  = -9.86494292470008707260e-3L,
-rc1  = -7.44045595049165939261e-1L,
-rc2  = -1.36970155085888424425e+1L,
-rc3  = -9.09816453742625888546e+1L,
-rc4  = -2.15587750997584074147e+2L,
-rc5  = -1.27161142938347796666e+2L,
-sc1  =  2.47386727842204312937e+1L,
-sc2  =  1.97941248254913378865e+2L,
-sc3  =  6.01222441484087787522e+2L,
-sc4  =  6.14970430845978077827e+2L,
-sc5  =  1.24027318931184605891e+2L;
+rc0 = -9.86494292470008707260e-3L,
+rc1 = -7.44045595049165939261e-1L,
+rc2 = -1.36970155085888424425e+1L,
+rc3 = -9.09816453742625888546e+1L,
+rc4 = -2.15587750997584074147e+2L,
+rc5 = -1.27161142938347796666e+2L,
+sc1 = 2.47386727842204312937e+1L,
+sc2 = 1.97941248254913378865e+2L,
+sc3 = 6.01222441484087787522e+2L,
+sc4 = 6.14970430845978077827e+2L,
+sc5 = 1.24027318931184605891e+2L;
 
 /**
  * @funcname erfl
@@ -368,12 +372,12 @@ sc5  =  1.24027318931184605891e+2L;
  * @row{P, long double, The numerator of the approximation on [0.84375, 1.25]}
  * @row{Q, long double, The denominator of the approximation on [0.84375, 1.25]}
  * @row{s, long double, The denominator of the approximation below 0.84375,
- *   @p{ax - 1} or @p{1/(ax*ax)}}
+ *   @p{ax - 1} or @p{1 / (ax * ax)}}
  * @row{y, long double, The quotient of the approximation below 0.84375}
  * @row{z, long double, The square of @p x, @p ax rounded to a float, or a part
  *   of the result}
  * @row{r, long double, The numerator of the approximation below 0.84375, or
- *   @p{exp(-ax*ax - 0.5625 + R/S)}}
+ *   @p{exp(-ax * ax - 0.5625 + R / S)}}
  * @row{i, int32_t, 2 if the sign bit of @p x is set, 0 if it is not}
  * @row{hx, uint16_t, The bits of the sign and the exponent of @p x}
  * @endtable
@@ -408,72 +412,75 @@ sc5  =  1.24027318931184605891e+2L;
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_01}: If @p{(hx & 0x7fff)} is @p{0x7fff},
  *   @p hx being the bits of the sign and the exponent of @p x
  *   (@p{GET_LDBL_EXPSIGN()}; @p x is an infinity or a NaN), @p erfl() shall
- *   return @p{(1-i)+one/x}, with @p i set to @p{(hx>>15)<<1}, 2 if the sign bit
- *   of @p x is set and 0 if it is not.
+ *   return @p{(1 - i) + one / x}, with @p i set to @p{(hx >> 15) << 1}, 2 if
+ *   the sign bit of @p x is set and 0 if it is not.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_03, HLRQ_LIBM_ERFL_X86_64_ERFL_04}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_02}: If @p{(hx & 0x7fff)} is not
  *   @p{0x7fff}, @p erfl() shall call @p fabsl() once with @p x and set @p ax to
  *   its result.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01, HLRQ_LIBM_ERFL_X86_64_ERFL_02}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_03}: If @p ax is less than
- *   @p{0x1p-16373L}, @p erfl() shall return @p{(8*x+efx8*x)/8}.
+ *   @p{0x1p-16373L}, @p erfl() shall return @p{(8 * x + efx8 * x) / 8}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01, HLRQ_LIBM_ERFL_X86_64_ERFL_02}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_04}: If @p ax is at least @p{0x1p-16373L}
- *   and less than @p{LDBL_ERF_TINY}, @p erfl() shall return @p{x + efx*x}.
+ *   and less than @p{LDBL_ERF_TINY}, @p erfl() shall return @p{x + efx * x}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_05}: If @p ax is at least
  *   @p{LDBL_ERF_TINY} and less than @p{0.84375}, @p erfl() shall set @p z to
- *   @p{x*x}, @p r to @p{pp0 + z*(pp1 + z*(pp2 + z*(pp3 + z*(pp4 + z*pp5))))},
- *   @p s to @p{one + z*(qq1 + z*(qq2 + z*(qq3 + z*(qq4 + z*(qq5 + z*qq6)))))}
- *   and @p y to @p{r/s}, and return @p{x + x*y}.
+ *   @p{x * x}, @p r to @p{pp0 + z * (pp1 + z * (pp2 + z * (pp3 + z * (pp4 + z *
+ *   pp5))))}, @p s to @p{one + z * (qq1 + z * (qq2 + z * (qq3 + z * (qq4 + z *
+ *   (qq5 + z * qq6)))))} and @p y to @p{r / s}, and return @p{x + x * y}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_06}: If @p ax is at least @p{0.84375} and
- *   less than @p{1.25}, @p erfl() shall set @p s to @p{ax-one}, @p P to
- *   @p{pa0 + s*(pa1 + s*(pa2 + s*(pa3 + s*(pa4 + s*(pa5 + s*(pa6 + s*pa7))))))}
- *   and @p Q to @p{one + s*(qa1 + s*(qa2 + s*(qa3 + s*(qa4 + s*(qa5 + s*(qa6 +
- *   s*qa7))))))}.
+ *   less than @p{1.25}, @p erfl() shall set @p s to @p{ax - one}, @p P to
+ *   @p{pa0 + s * (pa1 + s * (pa2 + s * (pa3 + s * (pa4 + s * (pa5 + s * (pa6 +
+ *   s * pa7))))))} and @p Q to @p{one + s * (qa1 + s * (qa2 + s * (qa3 + s *
+ *   (qa4 + s * (qa5 + s * (qa6 + s * qa7))))))}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_07}: If @p ax is at least @p{0.84375} and
  *   less than @p{1.25} and @p x is not less than 0, @p erfl() shall return
- *   @p{erx + P/Q}.
+ *   @p{erx + P / Q}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_08}: If @p ax is at least @p{0.84375} and
  *   less than @p{1.25} and @p x is less than 0, @p erfl() shall return
- *   @p{-erx - P/Q}.
+ *   @p{-erx - P / Q}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_09}: If @p ax is at least 7, @p{(hx &
  *   0x7fff)} is not @p{0x7fff} and @p x is not less than 0, @p erfl() shall
- *   return @p{one-tiny}.
+ *   return @p{one - tiny}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_10}: If @p ax is at least 7, @p{(hx &
  *   0x7fff)} is not @p{0x7fff} and @p x is less than 0, @p erfl() shall return
- *   @p{tiny-one}.
+ *   @p{tiny - one}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_11}: If @p ax is at least @p{1.25} and
- *   less than 7, @p erfl() shall set @p s to @p{one/(ax*ax)}.
+ *   less than 7, @p erfl() shall set @p s to @p{one / (ax * ax)}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_12}: If @p ax is at least @p{1.25} and
- *   less than @p{2.85715}, @p erfl() shall set @p R to @p{ra0 + s*(ra1 +
- *   s*(ra2 + s*(ra3 + s*(ra4 + s*(ra5 + s*(ra6 + s*(ra7 + s*(ra8 +
- *   s*ra9))))))))} and @p S to @p{one + s*(sa1 + s*(sa2 + s*(sa3 + s*(sa4 +
- *   s*(sa5 + s*(sa6 + s*(sa7 + s*(sa8 + s*sa9))))))))}.
+ *   less than @p{2.85715}, @p erfl() shall set @p R to @p{ra0 + s * (ra1 +
+ *   s * (ra2 + s * (ra3 + s * (ra4 + s * (ra5 + s * (ra6 + s * (ra7 + s *
+ *   (ra8 + s * ra9))))))))} and @p S to @p{one + s * (sa1 + s * (sa2 + s *
+ *   (sa3 + s * (sa4 + s * (sa5 + s * (sa6 + s * (sa7 + s * (sa8 + s *
+ *   sa9))))))))}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_13}: If @p ax is at least @p{2.85715} and
- *   less than 7, @p erfl() shall set @p R to @p{rb0 + s*(rb1 + s*(rb2 +
- *   s*(rb3 + s*(rb4 + s*(rb5 + s*(rb6 + s*rb7))))))} and @p S to @p{one +
- *   s*(sb1 + s*(sb2 + s*(sb3 + s*(sb4 + s*(sb5 + s*(sb6 + s*sb7))))))}.
+ *   less than 7, @p erfl() shall set @p R to @p{rb0 + s * (rb1 + s * (rb2 +
+ *   s * (rb3 + s * (rb4 + s * (rb5 + s * (rb6 + s * rb7))))))} and @p S to
+ *   @p{one + s * (sb1 + s * (sb2 + s * (sb3 + s * (sb4 + s * (sb5 + s * (sb6 +
+ *   s * sb7))))))}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_14}: If @p ax is at least @p{1.25} and
  *   less than 7, @p erfl() shall set @p z to @p ax rounded to a float and @p r
- *   to the product of the results of @p expl() called once with @p{-z*z-0.5625}
- *   and once with @p{(z-ax)*(z+ax)+R/S}.
+ *   to the product of the results of @p expl() called once with @p{-z * z -
+ *   0.5625} and once with @p{(z - ax) * (z + ax) + R / S}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_15}: If @p ax is at least @p{1.25} and
  *   less than 7 and @p x is not less than 0, @p erfl() shall return
- *   @p{one-r/ax}.
+ *   @p{one - r / ax}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFL_16}: If @p ax is at least @p{1.25} and
- *   less than 7 and @p x is less than 0, @p erfl() shall return @p{r/ax-one}.
+ *   less than 7 and @p x is less than 0, @p erfl() shall return @p{r / ax -
+ *   one}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFL_01}
  *
  * @design
@@ -496,8 +503,8 @@ sc5  =  1.24027318931184605891e+2L;
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_16}
  * 2. If @p{(hx & 0x7fff)} is equal to @p{0x7fff}:
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_01}
- *    1. Set @p i to @p{(hx>>15)<<1}.
- *    2. Return @p{(1-i)+one/x}.
+ *    1. Set @p i to @p{(hx >> 15) << 1}.
+ *    2. Return @p{(1 - i) + one / x}.
  * 3. Call @p fabsl() with the argument @p x, and store the result in @p ax.
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_02}
  * 4. If @p ax is less than @p{0.84375}: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_03},
@@ -508,56 +515,58 @@ sc5  =  1.24027318931184605891e+2L;
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_04}
  *       1. If @p ax is less than @p{0x1p-16373L}:
  *          @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_03}
- *          1. Return @p{(8*x+efx8*x)/8}.
- *       2. Return @p{x + efx*x}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_04}
- *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
- *    3. Set @p r to @p{pp0 + z*(pp1 + z*(pp2 + z*(pp3 + z*(pp4 + z*pp5))))}.
- *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
- *    4. Set @p s to @p{one + z*(qq1 + z*(qq2 + z*(qq3 + z*(qq4 + z*(qq5 +
- *       z*qq6)))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
- *    5. Set @p y to @p{r/s}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
- *    6. Return @p{x + x*y}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
+ *          1. Return @p{(8 * x + efx8 * x) / 8}.
+ *       2. Return @p{x + efx * x}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_04}
+ *    2. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
+ *    3. Set @p r to @p{pp0 + z * (pp1 + z * (pp2 + z * (pp3 + z * (pp4 + z *
+ *       pp5))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
+ *    4. Set @p s to @p{one + z * (qq1 + z * (qq2 + z * (qq3 + z * (qq4 + z *
+ *       (qq5 + z * qq6)))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
+ *    5. Set @p y to @p{r / s}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
+ *    6. Return @p{x + x * y}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_05}
  * 5. If @p ax is less than @p{1.25}: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_06},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_07},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_08}
- *    1. Set @p s to @p{ax-one}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_06}
- *    2. Set @p P to @p{pa0 + s*(pa1 + s*(pa2 + s*(pa3 + s*(pa4 + s*(pa5 +
- *       s*(pa6 + s*pa7))))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_06}
- *    3. Set @p Q to @p{one + s*(qa1 + s*(qa2 + s*(qa3 + s*(qa4 + s*(qa5 +
- *       s*(qa6 + s*qa7))))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_06}
+ *    1. Set @p s to @p{ax - one}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_06}
+ *    2. Set @p P to @p{pa0 + s * (pa1 + s * (pa2 + s * (pa3 + s * (pa4 + s *
+ *       (pa5 + s * (pa6 + s * pa7))))))}.
+ *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_06}
+ *    3. Set @p Q to @p{one + s * (qa1 + s * (qa2 + s * (qa3 + s * (qa4 + s *
+ *       (qa5 + s * (qa6 + s * qa7))))))}.
+ *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_06}
  *    4. If @p x is greater than or equal to @p 0:
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_07}
- *       1. Return @p{erx + P/Q}.
+ *       1. Return @p{erx + P / Q}.
  *    5. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_08}
- *       1. Return @p{-erx - P/Q}.
+ *       1. Return @p{-erx - P / Q}.
  * 6. If @p ax is greater than or equal to @p 7:
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_09},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_10}
  *    1. If @p x is greater than or equal to @p 0:
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_09}
- *       1. Return @p{one-tiny}.
+ *       1. Return @p{one - tiny}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_10}
- *       1. Return @p{tiny-one}.
- * 7. Set @p s to @p{one/(ax*ax)}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_11}
+ *       1. Return @p{tiny - one}.
+ * 7. Set @p s to @p{one / (ax * ax)}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_11}
  * 8. If @p ax is less than @p{2.85715}: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_12}
- *    1. Set @p R to @p{ra0 + s*(ra1 + s*(ra2 + s*(ra3 + s*(ra4 + s*(ra5 +
- *       s*(ra6 + s*(ra7 + s*(ra8 + s*ra9))))))))}.
- *    2. Set @p S to @p{one + s*(sa1 + s*(sa2 + s*(sa3 + s*(sa4 + s*(sa5 +
- *       s*(sa6 + s*(sa7 + s*(sa8 + s*sa9))))))))}.
+ *    1. Set @p R to @p{ra0 + s * (ra1 + s * (ra2 + s * (ra3 + s * (ra4 + s *
+ *       (ra5 + s * (ra6 + s * (ra7 + s * (ra8 + s * ra9))))))))}.
+ *    2. Set @p S to @p{one + s * (sa1 + s * (sa2 + s * (sa3 + s * (sa4 + s *
+ *       (sa5 + s * (sa6 + s * (sa7 + s * (sa8 + s * sa9))))))))}.
  * 9. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_13}
- *    1. Set @p R to @p{rb0 + s*(rb1 + s*(rb2 + s*(rb3 + s*(rb4 + s*(rb5 +
- *       s*(rb6 + s*rb7))))))}.
- *    2. Set @p S to @p{one + s*(sb1 + s*(sb2 + s*(sb3 + s*(sb4 + s*(sb5 +
- *       s*(sb6 + s*sb7))))))}.
+ *    1. Set @p R to @p{rb0 + s * (rb1 + s * (rb2 + s * (rb3 + s * (rb4 + s *
+ *       (rb5 + s * (rb6 + s * rb7))))))}.
+ *    2. Set @p S to @p{one + s * (sb1 + s * (sb2 + s * (sb3 + s * (sb4 + s *
+ *       (sb5 + s * (sb6 + s * sb7))))))}.
  * 10. Set @p z to @p{(float)ax}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_14}
- * 11. Call @p expl() with the argument @p{-z*z-0.5625}, call @p expl() with the
- *     argument @p{(z-ax)*(z+ax)+R/S}, and set @p r to the product of the
- *     results. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_14}
+ * 11. Call @p expl() with the argument @p{-z * z - 0.5625}, call @p expl() with
+ *     the argument @p{(z - ax) * (z + ax) + R / S}, and set @p r to the product
+ *     of the results. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_14}
  * 12. If @p x is greater than or equal to @p 0:
  *     @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_15}
- *     1. Return @p{one-r/ax}.
+ *     1. Return @p{one - r / ax}.
  * 13. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFL_16}
- *     1. Return @p{r/ax-one}.
+ *     1. Return @p{r / ax - one}.
  *
  * @calls
  * - fabsl()
@@ -573,45 +582,64 @@ erfl(long double x)
 	GET_LDBL_EXPSIGN(hx, x);
 
 	if((hx & 0x7fff) == 0x7fff) {	/* erfl(nan)=nan */
-		i = (hx>>15)<<1;
-		return (1-i)+one/x;	/* erfl(+-inf)=+-1 */
+		i = (hx >> 15) << 1;
+		return (1 - i) + one / x;	/* erfl(+-inf)=+-1 */
 	}
 
 	ax = fabsl(x);
 	if(ax < 0.84375) {
 	    if(ax < LDBL_ERF_TINY) {
-	        if(ax < 0x1p-16373L)
-		    return ((8*x+efx8*x)/8);	/* avoid spurious underflow */
-		return (x + efx*x);
+	        if(ax < 0x1p-16373L) {
+		    /* avoid spurious underflow */
+		    return ((8 * x + efx8 * x) / 8);
+		}
+		return (x + efx * x);
 	    }
-	    z = x*x;
-	    r = pp0+z*(pp1+z*(pp2+z*(pp3+z*(pp4+z*pp5))));
-	    s = one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*(qq5+z*qq6)))));
-	    y = r/s;
-	    return (x + x*y);
+	    z = x * x;
+	    r = pp0 + z * (pp1 + z * (pp2 + z * (pp3 + z * (pp4 + z * pp5))));
+	    s = one + z * (qq1 + z * (qq2 + z * (qq3 + z * (qq4 + z * (qq5 +
+		z * qq6)))));
+	    y = r / s;
+	    return (x + x * y);
 	}
 	if(ax < 1.25) {
-	    s = ax-one;
-	    P = pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*(pa6+s*pa7))))));
-	    Q = one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*(qa6+s*qa7))))));
-	    if(x>=0) return (erx + P/Q); else return (-erx - P/Q);
+	    s = ax - one;
+	    P = pa0 + s * (pa1 + s * (pa2 + s * (pa3 + s * (pa4 + s * (pa5 +
+		s * (pa6 + s * pa7))))));
+	    Q = one + s * (qa1 + s * (qa2 + s * (qa3 + s * (qa4 + s * (qa5 +
+		s * (qa6 + s * qa7))))));
+	    if(x >= 0) {
+		return (erx + P / Q);
+	    } else {
+		return (-erx - P / Q);
+	    }
 	}
 	if(ax >= 7) {			/* inf>|x|>= 7 */
-	    if(x>=0) return (one-tiny); else return (tiny-one);
+	    if(x >= 0) {
+		return (one - tiny);
+	    } else {
+		return (tiny - one);
+	    }
 	}
-	s = one/(ax*ax);
+	s = one / (ax * ax);
 	if(ax < 2.85715) {	/* |x| < 2.85715 */
-	    R=ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*(ra7+
-		s*(ra8+s*ra9))))))));
-	    S=one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+
-		s*(sa8+s*sa9))))))));
+	    R = ra0 + s * (ra1 + s * (ra2 + s * (ra3 + s * (ra4 + s * (ra5 +
+		s * (ra6 + s * (ra7 + s * (ra8 + s * ra9))))))));
+	    S = one + s * (sa1 + s * (sa2 + s * (sa3 + s * (sa4 + s * (sa5 +
+		s * (sa6 + s * (sa7 + s * (sa8 + s * sa9))))))));
 	} else {	/* |x| >= 2.85715 */
-	    R=rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*(rb6+s*rb7))))));
-	    S=one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7))))));
+	    R = rb0 + s * (rb1 + s * (rb2 + s * (rb3 + s * (rb4 + s * (rb5 +
+		s * (rb6 + s * rb7))))));
+	    S = one + s * (sb1 + s * (sb2 + s * (sb3 + s * (sb4 + s * (sb5 +
+		s * (sb6 + s * sb7))))));
 	}
-	z=(float)ax;
-	r=expl(-z*z-0.5625)*expl((z-ax)*(z+ax)+R/S);
-	if(x>=0) return (one-r/ax); else return (r/ax-one);
+	z = (float)ax;
+	r = expl(-z * z - 0.5625) * expl((z - ax) * (z + ax) + R / S);
+	if(x >= 0) {
+	    return (one - r / ax);
+	} else {
+	    return (r / ax - one);
+	}
 }
 
 
@@ -855,12 +883,12 @@ erfl(long double x)
  * @row{P, long double, The numerator of the approximation on [0.84375, 1.25]}
  * @row{Q, long double, The denominator of the approximation on [0.84375, 1.25]}
  * @row{s, long double, The denominator of the approximation below 0.84375,
- *   @p{ax - 1} or @p{1/(ax*ax)}}
+ *   @p{ax - 1} or @p{1 / (ax * ax)}}
  * @row{y, long double, The quotient of the approximation below 0.84375}
  * @row{z, long double, The square of @p x, @p ax rounded to a float, or a part
  *   of the result}
  * @row{r, long double, The numerator of the approximation below 0.84375, or
- *   @p{exp(-ax*ax - 0.5625 + R/S)}}
+ *   @p{exp(-ax * ax - 0.5625 + R / S)}}
  * @row{hx, uint16_t, The bits of the sign and the exponent of @p x}
  * @endtable
  *
@@ -899,7 +927,7 @@ erfl(long double x)
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_01}: If @p{(hx & 0x7fff)} is @p{0x7fff},
  *   @p hx being the bits of the sign and the exponent of @p x
  *   (@p{GET_LDBL_EXPSIGN()}; @p x is an infinity or a NaN), @p erfcl() shall
- *   return @p{((hx>>15)<<1)+one/x}.
+ *   return @p{((hx >> 15) << 1) + one / x}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_03,
  *     HLRQ_LIBM_ERFL_X86_64_ERFCL_04, HLRQ_LIBM_ERFL_X86_64_ERFCL_05}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_02}: If @p{(hx & 0x7fff)} is not
@@ -908,80 +936,82 @@ erfl(long double x)
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01,
  *     HLRQ_LIBM_ERFL_X86_64_ERFCL_02}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_03}: If @p ax is less than
- *   @p{LDBL_ERFC_TINY}, @p erfcl() shall return @p{one-x}.
+ *   @p{LDBL_ERFC_TINY}, @p erfcl() shall return @p{one - x}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01,
  *     HLRQ_LIBM_ERFL_X86_64_ERFCL_02}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}: If @p ax is at least
  *   @p{LDBL_ERFC_TINY} and less than @p{0.84375}, @p erfcl() shall set @p z to
- *   @p{x*x}, @p r to @p{pp0 + z*(pp1 + z*(pp2 + z*(pp3 + z*(pp4 + z*pp5))))},
- *   @p s to @p{one + z*(qq1 + z*(qq2 + z*(qq3 + z*(qq4 + z*(qq5 + z*qq6)))))}
- *   and @p y to @p{r/s}.
+ *   @p{x * x}, @p r to @p{pp0 + z * (pp1 + z * (pp2 + z * (pp3 + z * (pp4 + z *
+ *   pp5))))}, @p s to @p{one + z * (qq1 + z * (qq2 + z * (qq3 + z * (qq4 + z *
+ *   (qq5 + z * qq6)))))} and @p y to @p{r / s}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_05}: If @p ax is at least
  *   @p{LDBL_ERFC_TINY} and less than @p{0.25}, @p erfcl() shall return
- *   @p{one-(x+x*y)}.
+ *   @p{one - (x + x * y)}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_06}: If @p ax is at least @p{0.25} and
- *   less than @p{0.84375}, @p erfcl() shall set @p r to @p{x*y}, add @p{x-half}
- *   to it and return @p{half - r}.
+ *   less than @p{0.84375}, @p erfcl() shall set @p r to @p{x * y}, add @p{x -
+ *   half} to it and return @p{half - r}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_07}: If @p ax is at least @p{0.84375}
- *   and less than @p{1.25}, @p erfcl() shall set @p s to @p{ax-one}, @p P to
- *   @p{pa0 + s*(pa1 + s*(pa2 + s*(pa3 + s*(pa4 + s*(pa5 + s*(pa6 + s*pa7))))))}
- *   and @p Q to @p{one + s*(qa1 + s*(qa2 + s*(qa3 + s*(qa4 + s*(qa5 + s*(qa6 +
- *   s*qa7))))))}.
+ *   and less than @p{1.25}, @p erfcl() shall set @p s to @p{ax - one}, @p P to
+ *   @p{pa0 + s * (pa1 + s * (pa2 + s * (pa3 + s * (pa4 + s * (pa5 + s * (pa6 +
+ *   s * pa7))))))} and @p Q to @p{one + s * (qa1 + s * (qa2 + s * (qa3 + s *
+ *   (qa4 + s * (qa5 + s * (qa6 + s * qa7))))))}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_08}: If @p ax is at least @p{0.84375}
  *   and less than @p{1.25} and @p x is not less than 0, @p erfcl() shall set
- *   @p z to @p{one-erx} and return @p{z - P/Q}.
+ *   @p z to @p{one - erx} and return @p{z - P / Q}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_09}: If @p ax is at least @p{0.84375}
  *   and less than @p{1.25} and @p x is less than 0, @p erfcl() shall set @p z
- *   to @p{erx+P/Q} and return @p{one+z}.
+ *   to @p{erx + P / Q} and return @p{one + z}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_10}: If @p ax is at least @p{1.25} and
- *   less than 108, @p erfcl() shall set @p s to @p{one/(ax*ax)}.
+ *   less than 108, @p erfcl() shall set @p s to @p{one / (ax * ax)}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_11}: If @p ax is at least @p{1.25} and
- *   less than @p{2.85715}, @p erfcl() shall set @p R to @p{ra0 + s*(ra1 +
- *   s*(ra2 + s*(ra3 + s*(ra4 + s*(ra5 + s*(ra6 + s*(ra7 + s*(ra8 +
- *   s*ra9))))))))} and @p S to @p{one + s*(sa1 + s*(sa2 + s*(sa3 + s*(sa4 +
- *   s*(sa5 + s*(sa6 + s*(sa7 + s*(sa8 + s*sa9))))))))}.
+ *   less than @p{2.85715}, @p erfcl() shall set @p R to @p{ra0 + s * (ra1 +
+ *   s * (ra2 + s * (ra3 + s * (ra4 + s * (ra5 + s * (ra6 + s * (ra7 + s *
+ *   (ra8 + s * ra9))))))))} and @p S to @p{one + s * (sa1 + s * (sa2 + s *
+ *   (sa3 + s * (sa4 + s * (sa5 + s * (sa6 + s * (sa7 + s * (sa8 + s *
+ *   sa9))))))))}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_12}: If @p ax is at least @p{2.85715}
- *   and less than 7, @p erfcl() shall set @p R to @p{rb0 + s*(rb1 + s*(rb2 +
- *   s*(rb3 + s*(rb4 + s*(rb5 + s*(rb6 + s*rb7))))))} and @p S to @p{one +
- *   s*(sb1 + s*(sb2 + s*(sb3 + s*(sb4 + s*(sb5 + s*(sb6 + s*sb7))))))}.
+ *   and less than 7, @p erfcl() shall set @p R to @p{rb0 + s * (rb1 + s *
+ *   (rb2 + s * (rb3 + s * (rb4 + s * (rb5 + s * (rb6 + s * rb7))))))} and @p S
+ *   to @p{one + s * (sb1 + s * (sb2 + s * (sb3 + s * (sb4 + s * (sb5 + s *
+ *   (sb6 + s * sb7))))))}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_13}: If @p ax is at least 7 and less
- *   than 108 and @p x is less than -7, @p erfcl() shall return @p{two-tiny}.
+ *   than 108 and @p x is less than -7, @p erfcl() shall return @p{two - tiny}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_14}: If @p ax is at least 7 and less
  *   than 108 and @p x is not less than -7, @p erfcl() shall set @p R to
- *   @p{rc0 + s*(rc1 + s*(rc2 + s*(rc3 + s*(rc4 + s*rc5))))} and @p S to
- *   @p{one + s*(sc1 + s*(sc2 + s*(sc3 + s*(sc4 + s*sc5))))}.
+ *   @p{rc0 + s * (rc1 + s * (rc2 + s * (rc3 + s * (rc4 + s * rc5))))} and @p S
+ *   to @p{one + s * (sc1 + s * (sc2 + s * (sc3 + s * (sc4 + s * sc5))))}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_15}: If @p ax is at least @p{1.25} and
  *   less than 108, and @p x is not less than -7, @p erfcl() shall set @p z to
  *   @p ax rounded to a float and @p r to the product of the results of
- *   @p expl() called once with @p{-z*z-0.5625} and once with
- *   @p{(z-ax)*(z+ax)+R/S}.
+ *   @p expl() called once with @p{-z * z - 0.5625} and once with
+ *   @p{(z - ax) * (z + ax) + R / S}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_16}: If @p ax is at least @p{1.25} and
  *   less than 108, and @p x is not less than -7 and @p x is greater than 0,
- *   @p erfcl() shall return @p{r/ax}.
+ *   @p erfcl() shall return @p{r / ax}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_17}: If @p ax is at least @p{1.25} and
  *   less than 108, and @p x is not less than -7 and @p x is not greater than 0,
- *   @p erfcl() shall return @p{two-r/ax}.
+ *   @p erfcl() shall return @p{two - r / ax}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_18}: If @p ax is at least 108, @p{(hx &
  *   0x7fff)} is not @p{0x7fff} and @p x is greater than 0, @p erfcl() shall
- *   return @p{tiny*tiny}.
+ *   return @p{tiny * tiny}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  * - @llrid{LLRQ_LIBM_ERFL_X86_64_ERFCL_19}: If @p ax is at least 108, @p{(hx &
  *   0x7fff)} is not @p{0x7fff} and @p x is not greater than 0, @p erfcl() shall
- *   return @p{two-tiny}.
+ *   return @p{two - tiny}.
  *   @traced_from{HLRQ_LIBM_ERFL_X86_64_ERFCL_01}
  *
  * @design
@@ -1007,7 +1037,7 @@ erfl(long double x)
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_19}
  * 2. If @p{(hx & 0x7fff)} is equal to @p{0x7fff}:
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_01}
- *    1. Return @p{((hx>>15)<<1)+one/x}.
+ *    1. Return @p{((hx >> 15) << 1) + one / x}.
  * 3. Call @p fabsl() with the argument @p x, and store the result in @p ax.
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_02}
  * 4. If @p ax is less than @p{0.84375L}:
@@ -1017,35 +1047,37 @@ erfl(long double x)
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_06}
  *    1. If @p ax is less than @p{LDBL_ERFC_TINY}:
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_03}
- *       1. Return @p{one-x}.
- *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
- *    3. Set @p r to @p{pp0 + z*(pp1 + z*(pp2 + z*(pp3 + z*(pp4 + z*pp5))))}.
- *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
- *    4. Set @p s to @p{one + z*(qq1 + z*(qq2 + z*(qq3 + z*(qq4 + z*(qq5 +
- *       z*qq6)))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
- *    5. Set @p y to @p{r/s}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
+ *       1. Return @p{one - x}.
+ *    2. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
+ *    3. Set @p r to @p{pp0 + z * (pp1 + z * (pp2 + z * (pp3 + z * (pp4 + z *
+ *       pp5))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
+ *    4. Set @p s to @p{one + z * (qq1 + z * (qq2 + z * (qq3 + z * (qq4 + z *
+ *       (qq5 + z * qq6)))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
+ *    5. Set @p y to @p{r / s}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_04}
  *    6. If @p ax is less than @p{0.25L}:
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_05}
- *       1. Return @p{one-(x+x*y)}.
+ *       1. Return @p{one - (x + x * y)}.
  *    7. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_06}
- *       1. Set @p r to @p{x*y}.
- *       2. Add @p{(x-half)} to @p r.
+ *       1. Set @p r to @p{x * y}.
+ *       2. Add @p{(x - half)} to @p r.
  *       3. Return @p{half - r}.
  * 5. If @p ax is less than @p{1.25L}: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_07},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_08},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_09}
- *    1. Set @p s to @p{ax-one}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_07}
- *    2. Set @p P to @p{pa0 + s*(pa1 + s*(pa2 + s*(pa3 + s*(pa4 + s*(pa5 +
- *       s*(pa6 + s*pa7))))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_07}
- *    3. Set @p Q to @p{one + s*(qa1 + s*(qa2 + s*(qa3 + s*(qa4 + s*(qa5 +
- *       s*(qa6 + s*qa7))))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_07}
+ *    1. Set @p s to @p{ax - one}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_07}
+ *    2. Set @p P to @p{pa0 + s * (pa1 + s * (pa2 + s * (pa3 + s * (pa4 + s *
+ *       (pa5 + s * (pa6 + s * pa7))))))}.
+ *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_07}
+ *    3. Set @p Q to @p{one + s * (qa1 + s * (qa2 + s * (qa3 + s * (qa4 + s *
+ *       (qa5 + s * (qa6 + s * qa7))))))}.
+ *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_07}
  *    4. If @p x is greater than or equal to @p 0:
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_08}
- *       1. Set @p z to @p{one-erx}.
- *       2. Return @p{z - P/Q}.
+ *       1. Set @p z to @p{one - erx}.
+ *       2. Return @p{z - P / Q}.
  *    5. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_09}
- *       1. Set @p z to @p{erx+P/Q}.
- *       2. Return @p{one+z}.
+ *       1. Set @p z to @p{erx + P / Q}.
+ *       2. Return @p{one + z}.
  * 6. If @p ax is less than @p 108: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_10},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_11},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_12},
@@ -1054,41 +1086,42 @@ erfl(long double x)
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_15},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_16},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_17}
- *    1. Set @p s to @p{one/(ax*ax)}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_10}
+ *    1. Set @p s to @p{one / (ax * ax)}.
+ *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_10}
  *    2. If @p ax is less than @p{2.85715}:
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_11}
- *       1. Set @p R to @p{ra0 + s*(ra1 + s*(ra2 + s*(ra3 + s*(ra4 + s*(ra5 +
- *          s*(ra6 + s*(ra7 + s*(ra8 + s*ra9))))))))}.
- *       2. Set @p S to @p{one + s*(sa1 + s*(sa2 + s*(sa3 + s*(sa4 + s*(sa5 +
- *          s*(sa6 + s*(sa7 + s*(sa8 + s*sa9))))))))}.
+ *       1. Set @p R to @p{ra0 + s * (ra1 + s * (ra2 + s * (ra3 + s * (ra4 + s *
+ *          (ra5 + s * (ra6 + s * (ra7 + s * (ra8 + s * ra9))))))))}.
+ *       2. Set @p S to @p{one + s * (sa1 + s * (sa2 + s * (sa3 + s * (sa4 + s *
+ *          (sa5 + s * (sa6 + s * (sa7 + s * (sa8 + s * sa9))))))))}.
  *    3. Otherwise, if @p ax is less than @p 7:
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_12}
- *       1. Set @p R to @p{rb0 + s*(rb1 + s*(rb2 + s*(rb3 + s*(rb4 + s*(rb5 +
- *          s*(rb6 + s*rb7))))))}.
- *       2. Set @p S to @p{one + s*(sb1 + s*(sb2 + s*(sb3 + s*(sb4 + s*(sb5 +
- *          s*(sb6 + s*sb7))))))}.
+ *       1. Set @p R to @p{rb0 + s * (rb1 + s * (rb2 + s * (rb3 + s * (rb4 + s *
+ *          (rb5 + s * (rb6 + s * rb7))))))}.
+ *       2. Set @p S to @p{one + s * (sb1 + s * (sb2 + s * (sb3 + s * (sb4 + s *
+ *          (sb5 + s * (sb6 + s * sb7))))))}.
  *    4. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_13},
  *       @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_14}
  *       1. If @p x is less than @p{-7}: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_13}
- *          1. Return @p{two-tiny}.
- *       2. Set @p R to @p{rc0 + s*(rc1 + s*(rc2 + s*(rc3 + s*(rc4 + s*rc5))))}.
- *          @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_14}
- *       3. Set @p S to @p{one + s*(sc1 + s*(sc2 + s*(sc3 + s*(sc4 + s*sc5))))}.
- *          @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_14}
+ *          1. Return @p{two - tiny}.
+ *       2. Set @p R to @p{rc0 + s * (rc1 + s * (rc2 + s * (rc3 + s * (rc4 + s *
+ *          rc5))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_14}
+ *       3. Set @p S to @p{one + s * (sc1 + s * (sc2 + s * (sc3 + s * (sc4 + s *
+ *          sc5))))}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_14}
  *    5. Set @p z to @p{(float)ax}. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_15}
- *    6. Call @p expl() with the argument @p{-z*z-0.5625}, call @p expl() with
- *       the argument @p{(z-ax)*(z+ax)+R/S}, and set @p r to the product of the
- *       results. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_15}
+ *    6. Call @p expl() with the argument @p{-z * z - 0.5625}, call @p expl()
+ *       with the argument @p{(z - ax) * (z + ax) + R / S}, and set @p r to the
+ *       product of the results. @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_15}
  *    7. If @p x is greater than @p 0: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_16}
- *       1. Return @p{r/ax}.
+ *       1. Return @p{r / ax}.
  *    8. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_17}
- *       1. Return @p{two-r/ax}.
+ *       1. Return @p{two - r / ax}.
  * 7. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_18},
  *    @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_19}
  *    1. If @p x is greater than @p 0: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_18}
- *       1. Return @p{tiny*tiny}.
+ *       1. Return @p{tiny * tiny}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_ERFL_X86_64_ERFCL_19}
- *       1. Return @p{two-tiny}.
+ *       1. Return @p{two - tiny}.
  *
  * @calls
  * - fabsl()
@@ -1104,56 +1137,74 @@ erfcl(long double x)
 
 	if((hx & 0x7fff) == 0x7fff) {	/* erfcl(nan)=nan */
 					/* erfcl(+-inf)=0,2 */
-	    return ((hx>>15)<<1)+one/x;
+	    return ((hx >> 15) << 1) + one / x;
 	}
 
 	ax = fabsl(x);
 	if(ax < 0.84375L) {
-	    if(ax < LDBL_ERFC_TINY)
-		return (one-x);
-	    z = x*x;
-	    r = pp0+z*(pp1+z*(pp2+z*(pp3+z*(pp4+z*pp5))));
-	    s = one+z*(qq1+z*(qq2+z*(qq3+z*(qq4+z*(qq5+z*qq6)))));
-	    y = r/s;
+	    if(ax < LDBL_ERFC_TINY) {
+		return (one - x);
+	    }
+	    z = x * x;
+	    r = pp0 + z * (pp1 + z * (pp2 + z * (pp3 + z * (pp4 + z * pp5))));
+	    s = one + z * (qq1 + z * (qq2 + z * (qq3 + z * (qq4 + z * (qq5 +
+		z * qq6)))));
+	    y = r / s;
 	    if(ax < 0.25L) {  	/* x<1/4 */
-		return (one-(x+x*y));
+		return (one - (x + x * y));
 	    } else {
-		r = x*y;
-		r += (x-half);
+		r = x * y;
+		r += (x - half);
 	       return (half - r);
 	    }
 	}
 	if(ax < 1.25L) {
-	    s = ax-one;
-	    P = pa0+s*(pa1+s*(pa2+s*(pa3+s*(pa4+s*(pa5+s*(pa6+s*pa7))))));
-	    Q = one+s*(qa1+s*(qa2+s*(qa3+s*(qa4+s*(qa5+s*(qa6+s*qa7))))));
-	    if(x>=0) {
-	        z  = one-erx; return (z - P/Q);
+	    s = ax - one;
+	    P = pa0 + s * (pa1 + s * (pa2 + s * (pa3 + s * (pa4 + s * (pa5 +
+		s * (pa6 + s * pa7))))));
+	    Q = one + s * (qa1 + s * (qa2 + s * (qa3 + s * (qa4 + s * (qa5 +
+		s * (qa6 + s * qa7))))));
+	    if(x >= 0) {
+	        z = one - erx; return (z - P / Q);
 	    } else {
-		z = (erx+P/Q); return (one+z);
+		z = (erx + P / Q); return (one + z);
 	    }
 	}
 
 	if(ax < 108) {			/* |x| < 108 */
- 	    s = one/(ax*ax);
+ 	    s = one / (ax * ax);
 	    if(ax < 2.85715) {		/* |x| < 2.85715 */
-		R=ra0+s*(ra1+s*(ra2+s*(ra3+s*(ra4+s*(ra5+s*(ra6+s*(ra7+
-		    s*(ra8+s*ra9))))))));
-		S=one+s*(sa1+s*(sa2+s*(sa3+s*(sa4+s*(sa5+s*(sa6+s*(sa7+
-		    s*(sa8+s*sa9))))))));
+		R = ra0 + s * (ra1 + s * (ra2 + s * (ra3 + s * (ra4 + s * (ra5 +
+		    s * (ra6 + s * (ra7 + s * (ra8 + s * ra9))))))));
+		S = one + s * (sa1 + s * (sa2 + s * (sa3 + s * (sa4 + s * (sa5 +
+		    s * (sa6 + s * (sa7 + s * (sa8 + s * sa9))))))));
 	    } else if(ax < 7) {		/* | |x| < 7 */
-		R=rb0+s*(rb1+s*(rb2+s*(rb3+s*(rb4+s*(rb5+s*(rb6+s*rb7))))));
-		S=one+s*(sb1+s*(sb2+s*(sb3+s*(sb4+s*(sb5+s*(sb6+s*sb7))))));
+		R = rb0 + s * (rb1 + s * (rb2 + s * (rb3 + s * (rb4 + s * (rb5 +
+		    s * (rb6 + s * rb7))))));
+		S = one + s * (sb1 + s * (sb2 + s * (sb3 + s * (sb4 + s * (sb5 +
+		    s * (sb6 + s * sb7))))));
 	    } else {
-		if(x < -7) return (two-tiny);/* x < -7 */
-		R=rc0+s*(rc1+s*(rc2+s*(rc3+s*(rc4+s*rc5))));
-		S=one+s*(sc1+s*(sc2+s*(sc3+s*(sc4+s*sc5))));
+		if(x < -7) {
+		    return (two - tiny);/* x < -7 */
+		}
+		R = rc0 + s * (rc1 + s * (rc2 + s * (rc3 + s * (rc4 +
+		    s * rc5))));
+		S = one + s * (sc1 + s * (sc2 + s * (sc3 + s * (sc4 +
+		    s * sc5))));
 	    }
 	    z = (float)ax;
-	    r = expl(-z*z-0.5625)*expl((z-ax)*(z+ax)+R/S);
-	    if(x>0) return (r/ax); else return (two-r/ax);
+	    r = expl(-z * z - 0.5625) * expl((z - ax) * (z + ax) + R / S);
+	    if(x > 0) {
+		return (r / ax);
+	    } else {
+		return (two - r / ax);
+	    }
 	} else {
-	    if(x>0) return (tiny*tiny); else return (two-tiny);
+	    if(x > 0) {
+		return (tiny * tiny);
+	    } else {
+		return (two - tiny);
+	    }
 	}
 }
 

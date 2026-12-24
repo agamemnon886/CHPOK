@@ -44,7 +44,9 @@
  * the external functions are reserved ones (__sf_ for softfloat_); the
  * structures and the unions are the typedefs of softfloat.h; the switches of
  * the configuration are resolved (SOFTFLOAT_FAST_INT64, little endian); the
- * file and the functions have Doxygen headers, with their requirements.
+ * file and the functions have Doxygen headers, with their requirements. One
+ * space on each side of the binary operators, also in the code that the
+ * comments quote; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -107,7 +109,7 @@
  *    @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF32SIG_01}
  * 2. Set @p z.exp to @p{1 - shiftDist}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF32SIG_01}
- * 3. Set @p z.sig to @p{sig<<shiftDist}.
+ * 3. Set @p z.sig to @p{sig << shiftDist}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF32SIG_01}
  * 4. Return @p z. @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF32SIG_01}
  *
@@ -121,7 +123,7 @@ sf_exp16_sig32_t __sf_normSubnormalF32Sig( uint_fast32_t sig )
 
     shiftDist = __sf_countLeadingZeros32( sig ) - 8;
     z.exp = 1 - shiftDist;
-    z.sig = sig<<shiftDist;
+    z.sig = sig << shiftDist;
     return z;
 
 }
@@ -173,7 +175,7 @@ sf_exp16_sig32_t __sf_normSubnormalF32Sig( uint_fast32_t sig )
  *    @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF64SIG_01}
  * 2. Set @p z.exp to @p{1 - shiftDist}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF64SIG_01}
- * 3. Set @p z.sig to @p{sig<<shiftDist}.
+ * 3. Set @p z.sig to @p{sig << shiftDist}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF64SIG_01}
  * 4. Return @p z. @llrref{LLRQ_LIBM_S_CONV___SF_NORMSUBNORMALF64SIG_01}
  *
@@ -187,7 +189,7 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
 
     shiftDist = __sf_countLeadingZeros64( sig ) - 11;
     z.exp = 1 - shiftDist;
-    z.sig = sig<<shiftDist;
+    z.sig = sig << shiftDist;
     return z;
 
 }
@@ -422,7 +424,7 @@ sf_exp16_sig64_t __sf_normSubnormalF64Sig( uint_fast64_t sig )
  *       3. Go to the label @p uiZ.
  *          @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_07},
  *          @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_08}
- * 7. Set @p sig to @p{(sig + roundIncrement)>>7}.
+ * 7. Set @p sig to @p{(sig + roundIncrement) >> 7}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_10}
  * 8. If @p roundBits is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF32_09}
@@ -484,12 +486,14 @@ float32_t
             goto uiZ;
         }
     }
-    sig = (sig + roundIncrement)>>7;
+    sig = (sig + roundIncrement) >> 7;
     if ( roundBits ) {
         (void) feraiseexcept( FE_INEXACT );
     }
     sig &= ~(uint_fast32_t) (! (roundBits ^ 0x40) & roundNearEven);
-    if ( ! sig ) exp = 0;
+    if ( ! sig ) {
+        exp = 0;
+    }
     uiZ = packToF32UI( sign, exp, sig );
  uiZ:
     uZ.ui = uiZ;
@@ -730,7 +734,7 @@ float32_t
  *       3. Go to the label @p uiZ.
  *          @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_07},
  *          @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_08}
- * 7. Set @p sig to @p{(sig + roundIncrement)>>10}.
+ * 7. Set @p sig to @p{(sig + roundIncrement) >> 10}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_10}
  * 8. If @p roundBits is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_S_CONV___SF_ROUNDPACKTOF64_09}
@@ -795,12 +799,14 @@ float64_t
             goto uiZ;
         }
     }
-    sig = (sig + roundIncrement)>>10;
+    sig = (sig + roundIncrement) >> 10;
     if ( roundBits ) {
         (void) feraiseexcept( FE_INEXACT );
     }
     sig &= ~(uint_fast64_t) (! (roundBits ^ 0x200) & roundNearEven);
-    if ( ! sig ) exp = 0;
+    if ( ! sig ) {
+        exp = 0;
+    }
     uiZ = packToF64UI( sign, exp, sig );
  uiZ:
     uZ.ui = uiZ;
@@ -851,7 +857,7 @@ float64_t
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_01,
  *     HLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_02}
  * - @llrid{LLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_02}:
- *   @p{__sf_f32UIToCommonNaN()} shall set @p{zPtr->sign} to @p{uiA>>31},
+ *   @p{__sf_f32UIToCommonNaN()} shall set @p{zPtr->sign} to @p{uiA >> 31},
  *   @p{zPtr->v64} to @p uiA shifted left by 41 bits and @p{zPtr->v0} to 0.
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_01,
  *     HLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_02}
@@ -860,9 +866,9 @@ float64_t
  * 1. If @p{softfloat_isSigNaNF32UI( uiA )} is true:
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_01}
  *    1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
- * 2. Set @p{zPtr->sign} to @p{uiA>>31}.
+ * 2. Set @p{zPtr->sign} to @p{uiA >> 31}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_02}
- * 3. Set @p{zPtr->v64} to @p{(uint_fast64_t) uiA<<41}.
+ * 3. Set @p{zPtr->v64} to @p{(uint_fast64_t) uiA << 41}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_02}
  * 4. Set @p{zPtr->v0} to @p 0.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F32UITOCOMMONNAN_02}
@@ -876,9 +882,9 @@ void __sf_f32UIToCommonNaN( uint_fast32_t uiA, sf_common_nan_t *zPtr )
     if ( softfloat_isSigNaNF32UI( uiA ) ) {
         (void) feraiseexcept( FE_INVALID );
     }
-    zPtr->sign = uiA>>31;
-    zPtr->v64  = (uint_fast64_t) uiA<<41;
-    zPtr->v0   = 0;
+    zPtr->sign = uiA >> 31;
+    zPtr->v64 = (uint_fast64_t) uiA << 41;
+    zPtr->v0 = 0;
 
 }
 
@@ -925,7 +931,7 @@ void __sf_f32UIToCommonNaN( uint_fast32_t uiA, sf_common_nan_t *zPtr )
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_01,
  *     HLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_02}
  * - @llrid{LLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_02}:
- *   @p{__sf_f64UIToCommonNaN()} shall set @p{zPtr->sign} to @p{uiA>>63},
+ *   @p{__sf_f64UIToCommonNaN()} shall set @p{zPtr->sign} to @p{uiA >> 63},
  *   @p{zPtr->v64} to @p uiA shifted left by 12 bits and @p{zPtr->v0} to 0.
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_01,
  *     HLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_02}
@@ -934,9 +940,9 @@ void __sf_f32UIToCommonNaN( uint_fast32_t uiA, sf_common_nan_t *zPtr )
  * 1. If @p{softfloat_isSigNaNF64UI( uiA )} is true:
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_01}
  *    1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
- * 2. Set @p{zPtr->sign} to @p{uiA>>63}.
+ * 2. Set @p{zPtr->sign} to @p{uiA >> 63}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_02}
- * 3. Set @p{zPtr->v64} to @p{uiA<<12}.
+ * 3. Set @p{zPtr->v64} to @p{uiA << 12}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_02}
  * 4. Set @p{zPtr->v0} to @p 0.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F64UITOCOMMONNAN_02}
@@ -950,9 +956,9 @@ void __sf_f64UIToCommonNaN( uint_fast64_t uiA, sf_common_nan_t *zPtr )
     if ( softfloat_isSigNaNF64UI( uiA ) ) {
         (void) feraiseexcept( FE_INVALID );
     }
-    zPtr->sign = uiA>>63;
-    zPtr->v64  = uiA<<12;
-    zPtr->v0   = 0;
+    zPtr->sign = uiA >> 63;
+    zPtr->v64 = uiA << 12;
+    zPtr->v0 = 0;
 
 }
 
@@ -1003,10 +1009,10 @@ void __sf_f64UIToCommonNaN( uint_fast64_t uiA, sf_common_nan_t *zPtr )
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_01,
  *     HLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_02}
  * - @llrid{LLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_02}:
- *   @p{__sf_f128UIToCommonNaN()} shall set @p{zPtr->sign} to @p{uiA64>>63}, and
- *   @p{zPtr->v64} and @p{zPtr->v0} to the halves of the 128 bits of @p uiA64
- *   and @p uiA0 shifted left by 16 bits with @p{__sf_shortShiftLeft128()},
- *   called once.
+ *   @p{__sf_f128UIToCommonNaN()} shall set @p{zPtr->sign} to @p{uiA64 >> 63},
+ *   and @p{zPtr->v64} and @p{zPtr->v0} to the halves of the 128 bits of
+ *   @p uiA64 and @p uiA0 shifted left by 16 bits with
+ *   @p{__sf_shortShiftLeft128()}, called once.
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_01,
  *     HLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_02}
  *
@@ -1017,7 +1023,7 @@ void __sf_f64UIToCommonNaN( uint_fast64_t uiA, sf_common_nan_t *zPtr )
  * 2. Call @p{__sf_shortShiftLeft128()} with the arguments @p uiA64, @p uiA0 and
  *    @p 16, and store the result in @p NaNSig.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_02}
- * 3. Set @p{zPtr->sign} to @p{uiA64>>63}.
+ * 3. Set @p{zPtr->sign} to @p{uiA64 >> 63}.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_02}
  * 4. Set @p{zPtr->v64} to @p NaNSig.v64.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_F128UITOCOMMONNAN_02}
@@ -1038,9 +1044,9 @@ void
         (void) feraiseexcept( FE_INVALID );
     }
     NaNSig = __sf_shortShiftLeft128( uiA64, uiA0, 16 );
-    zPtr->sign = uiA64>>63;
-    zPtr->v64  = NaNSig.v64;
-    zPtr->v0   = NaNSig.v0;
+    zPtr->sign = uiA64 >> 63;
+    zPtr->v64 = NaNSig.v64;
+    zPtr->v0 = NaNSig.v0;
 
 }
 
@@ -1080,8 +1086,8 @@ void
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_COMMONNANTOF32UI_01}
  *
  * @design
- * 1. Return @p{(uint_fast32_t) aPtr->sign<<31 | 0x7FC00000 | aPtr->v64>>41}.
- *    @llrref{LLRQ_LIBM_S_CONV___SF_COMMONNANTOF32UI_01}
+ * 1. Return @p{(uint_fast32_t) aPtr->sign << 31 | 0x7FC00000 | aPtr->v64 >>
+ *    41}. @llrref{LLRQ_LIBM_S_CONV___SF_COMMONNANTOF32UI_01}
  *
  * @calls
  * None.
@@ -1089,7 +1095,7 @@ void
 uint_fast32_t __sf_commonNaNToF32UI( const sf_common_nan_t *aPtr )
 {
 
-    return (uint_fast32_t) aPtr->sign<<31 | 0x7FC00000 | aPtr->v64>>41;
+    return (uint_fast32_t) aPtr->sign << 31 | 0x7FC00000 | aPtr->v64 >> 41;
 
 }
 
@@ -1129,8 +1135,8 @@ uint_fast32_t __sf_commonNaNToF32UI( const sf_common_nan_t *aPtr )
  *   @traced_from{HLRQ_LIBM_S_CONV___SF_COMMONNANTOF64UI_01}
  *
  * @design
- * 1. Return @p{(uint_fast64_t) aPtr->sign<<63 | UINT64_C( 0x7FF8000000000000 )
- *    | aPtr->v64>>12}. @llrref{LLRQ_LIBM_S_CONV___SF_COMMONNANTOF64UI_01}
+ * 1. Return @p{(uint_fast64_t) aPtr->sign << 63 | UINT64_C( 0x7FF8000000000000
+ *    ) | aPtr->v64 >> 12}. @llrref{LLRQ_LIBM_S_CONV___SF_COMMONNANTOF64UI_01}
  *
  * @calls
  * None.
@@ -1139,8 +1145,8 @@ uint_fast64_t __sf_commonNaNToF64UI( const sf_common_nan_t *aPtr )
 {
 
     return
-        (uint_fast64_t) aPtr->sign<<63 | UINT64_C( 0x7FF8000000000000 )
-            | aPtr->v64>>12;
+        (uint_fast64_t) aPtr->sign << 63 | UINT64_C( 0x7FF8000000000000 )
+            | aPtr->v64 >> 12;
 
 }
 
@@ -1187,7 +1193,7 @@ uint_fast64_t __sf_commonNaNToF64UI( const sf_common_nan_t *aPtr )
  * 1. Call @p{__sf_shortShiftRight128()} with the arguments @p{aPtr->v64},
  *    @p{aPtr->v0} and @p 16, and store the result in @p uiZ.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_COMMONNANTOF128UI_01}
- * 2. Set the bits @p{(uint_fast64_t) aPtr->sign<<63 | UINT64_C(
+ * 2. Set the bits @p{(uint_fast64_t) aPtr->sign << 63 | UINT64_C(
  *    0x7FFF800000000000 )} in @p uiZ.v64.
  *    @llrref{LLRQ_LIBM_S_CONV___SF_COMMONNANTOF128UI_01}
  * 3. Return @p uiZ. @llrref{LLRQ_LIBM_S_CONV___SF_COMMONNANTOF128UI_01}
@@ -1200,7 +1206,8 @@ sf_uint128_t __sf_commonNaNToF128UI( const sf_common_nan_t *aPtr )
     sf_uint128_t uiZ;
 
     uiZ = __sf_shortShiftRight128( aPtr->v64, aPtr->v0, 16 );
-    uiZ.v64 |= (uint_fast64_t) aPtr->sign<<63 | UINT64_C( 0x7FFF800000000000 );
+    uiZ.v64 |= (uint_fast64_t) aPtr->sign << 63 |
+        UINT64_C( 0x7FFF800000000000 );
     return uiZ;
 
 }

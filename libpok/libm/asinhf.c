@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * asinhf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -58,9 +61,9 @@
 #include "math_private.h"
 
 static const float
-one =  1.0000000000e+00, /* 0x3F800000 */
-ln2 =  6.9314718246e-01, /* 0x3f317218 */
-huge=  1.0000000000e+30;
+one = 1.0000000000e+00, /* 0x3F800000 */
+ln2 = 6.9314718246e-01, /* 0x3f317218 */
+huge = 1.0000000000e+30;
 
 /**
  * @funcname asinhf
@@ -114,10 +117,10 @@ huge=  1.0000000000e+30;
  * @llr
  * - @llrid{LLRQ_LIBM_ASINHF_ASINHF_01}: If @p ix, the bits of @p x without its
  *   sign bit, is at least @p{0x7f800000} (@p x is an infinity or a NaN),
- *   @p asinhf() shall return @p{x+x}.
+ *   @p asinhf() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_ASINHF_ASINHF_03, HLRQ_LIBM_ASINHF_ASINHF_04}
  * - @llrid{LLRQ_LIBM_ASINHF_ASINHF_02}: If @p ix is less than @p{0x31800000}
- *   (@p{huge+x} is then greater than @p one), @p asinhf() shall return @p x.
+ *   (@p{huge + x} is then greater than @p one), @p asinhf() shall return @p x.
  *   @traced_from{HLRQ_LIBM_ASINHF_ASINHF_01, HLRQ_LIBM_ASINHF_ASINHF_02}
  * - @llrid{LLRQ_LIBM_ASINHF_ASINHF_03}: If @p ix is greater than @p{0x4d800000}
  *   and less than @p{0x7f800000}, @p asinhf() shall call @p fabsf() once with
@@ -126,16 +129,16 @@ huge=  1.0000000000e+30;
  *   @traced_from{HLRQ_LIBM_ASINHF_ASINHF_01}
  * - @llrid{LLRQ_LIBM_ASINHF_ASINHF_04}: If @p ix is greater than @p{0x40000000}
  *   and not greater than @p{0x4d800000}, @p asinhf() shall call @p fabsf() once
- *   with @p x, @p{__ieee754_sqrtf()} once with @p{x*x+one} and
- *   @p{__ieee754_logf()} once with @p{2.0*t+one/(s+t)}, and set @p w to the
- *   result of @p{__ieee754_logf()}, with @p t the result of @p fabsf() and @p s
- *   that of @p{__ieee754_sqrtf()}.
+ *   with @p x, @p{__ieee754_sqrtf()} once with @p{x * x + one} and
+ *   @p{__ieee754_logf()} once with @p{2.0 * t + one / (s + t)}, and set @p w to
+ *   the result of @p{__ieee754_logf()}, with @p t the result of @p fabsf() and
+ *   @p s that of @p{__ieee754_sqrtf()}.
  *   @traced_from{HLRQ_LIBM_ASINHF_ASINHF_01}
  * - @llrid{LLRQ_LIBM_ASINHF_ASINHF_05}: If @p ix is at least @p{0x31800000} and
  *   not greater than @p{0x40000000}, @p asinhf() shall call
- *   @p{__ieee754_sqrtf()} once with @p{one+t}, @p fabsf() once with @p x and
- *   @p log1pf() once with @p{fabsf(x)+t/(one+s)}, and set @p w to the result of
- *   @p log1pf(), with @p t the square of @p x and @p s the result of
+ *   @p{__ieee754_sqrtf()} once with @p{one + t}, @p fabsf() once with @p x and
+ *   @p log1pf() once with @p{fabsf(x) + t / (one + s)}, and set @p w to the
+ *   result of @p log1pf(), with @p t the square of @p x and @p s the result of
  *   @p{__ieee754_sqrtf()}.
  *   @traced_from{HLRQ_LIBM_ASINHF_ASINHF_01}
  * - @llrid{LLRQ_LIBM_ASINHF_ASINHF_06}: If @p ix is at least @p{0x31800000} and
@@ -148,31 +151,31 @@ huge=  1.0000000000e+30;
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_01}, @llrref{LLRQ_LIBM_ASINHF_ASINHF_02},
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_03}, @llrref{LLRQ_LIBM_ASINHF_ASINHF_04},
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_05}, @llrref{LLRQ_LIBM_ASINHF_ASINHF_06}
- * 2. Set @p ix to @p{hx&0x7fffffff}. @llrref{LLRQ_LIBM_ASINHF_ASINHF_01},
+ * 2. Set @p ix to @p{hx & 0x7fffffff}. @llrref{LLRQ_LIBM_ASINHF_ASINHF_01},
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_02}, @llrref{LLRQ_LIBM_ASINHF_ASINHF_03},
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_04}, @llrref{LLRQ_LIBM_ASINHF_ASINHF_05},
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_06}
  * 3. If @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_01}
- *    1. Return @p{x+x}.
+ *    1. Return @p{x + x}.
  * 4. If @p ix is less than @p{0x31800000}: @llrref{LLRQ_LIBM_ASINHF_ASINHF_02}
- *    1. If @p{huge+x} is greater than @p{one}:
+ *    1. If @p{huge + x} is greater than @p{one}:
  *       1. Return @p x.
  * 5. If @p ix is greater than @p{0x4d800000}:
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_03}
- *    1. Set @p w to @p{__ieee754_logf(fabsf(x))+ln2}.
+ *    1. Set @p w to @p{__ieee754_logf(fabsf(x)) + ln2}.
  * 6. Otherwise, if @p ix is greater than @p{0x40000000}:
  *    @llrref{LLRQ_LIBM_ASINHF_ASINHF_04}, @llrref{LLRQ_LIBM_ASINHF_ASINHF_05}
  *    1. Call @p fabsf() with the argument @p x, and store the result in @p t.
  *       @llrref{LLRQ_LIBM_ASINHF_ASINHF_04}
  *    2. Call @p{__ieee754_logf()} with the argument
- *       @p{(float)2.0*t+one/(__ieee754_sqrtf(x*x+one)+t)}, and store the result
- *       in @p w. @llrref{LLRQ_LIBM_ASINHF_ASINHF_04}
+ *       @p{(float)2.0 * t + one / (__ieee754_sqrtf(x * x + one) + t)}, and
+ *       store the result in @p w. @llrref{LLRQ_LIBM_ASINHF_ASINHF_04}
  * 7. Otherwise: @llrref{LLRQ_LIBM_ASINHF_ASINHF_05}
- *    1. Set @p t to @p{x*x}.
+ *    1. Set @p t to @p{x * x}.
  *    2. Call @p log1pf() with the argument
- *       @p{fabsf(x)+t/(one+__ieee754_sqrtf(one+t))}, and store the result in
- *       @p w.
+ *       @p{fabsf(x) + t / (one + __ieee754_sqrtf(one + t))}, and store the
+ *       result in @p w.
  * 8. If @p hx is greater than @p 0: @llrref{LLRQ_LIBM_ASINHF_ASINHF_06}
  *    1. Return @p w.
  * 9. Otherwise: @llrref{LLRQ_LIBM_ASINHF_ASINHF_06}
@@ -190,19 +193,28 @@ asinhf(float x)
 	float t,w;
 	int32_t hx,ix;
 	GET_FLOAT_WORD(hx,x);
-	ix = hx&0x7fffffff;
-	if(ix>=0x7f800000) return x+x;	/* x is inf or NaN */
-	if(ix< 0x31800000) {	/* |x|<2**-28 */
-	    if(huge+x>one) return x;	/* return x inexact except 0 */
+	ix = hx & 0x7fffffff;
+	if(ix >= 0x7f800000) {
+	    return x + x;	/* x is inf or NaN */
 	}
-	if(ix>0x4d800000) {	/* |x| > 2**28 */
-	    w = __ieee754_logf(fabsf(x))+ln2;
-	} else if (ix>0x40000000) {	/* 2**28 > |x| > 2.0 */
+	if(ix < 0x31800000) {	/* |x|<2**-28 */
+	    if(huge + x > one) {
+		return x;	/* return x inexact except 0 */
+	    }
+	}
+	if(ix > 0x4d800000) {	/* |x| > 2**28 */
+	    w = __ieee754_logf(fabsf(x)) + ln2;
+	} else if (ix > 0x40000000) {	/* 2**28 > |x| > 2.0 */
 	    t = fabsf(x);
-	    w = __ieee754_logf((float)2.0*t+one/(__ieee754_sqrtf(x*x+one)+t));
+	    w = __ieee754_logf((float)2.0 * t +
+		one / (__ieee754_sqrtf(x * x + one) + t));
 	} else {		/* 2.0 > |x| > 2**-28 */
-	    t = x*x;
-	    w =log1pf(fabsf(x)+t/(one+__ieee754_sqrtf(one+t)));
+	    t = x * x;
+	    w = log1pf(fabsf(x) + t / (one + __ieee754_sqrtf(one + t)));
 	}
-	if(hx>0) return w; else return -w;
+	if(hx > 0) {
+	    return w;
+	} else {
+	    return -w;
+	}
 }

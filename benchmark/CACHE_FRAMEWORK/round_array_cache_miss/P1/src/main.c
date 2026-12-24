@@ -18,6 +18,8 @@
  * process IDs use PROCESS_ID_TYPE (GET_MY_ID wrote 4 bytes into a long),
  * printf formats match their arguments, and the array initializer has no
  * extra braces.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -61,7 +63,8 @@
 /*******************************************************************************
  * PARTITION SPECIFIC VARIABLES
  ******************************************************************************/
-static volatile uint8_t __attribute__ ((aligned (LINE_SIZE))) tabs[NB_PROCESSES*WAY_SIZE] = {0};
+static volatile uint8_t __attribute__ ((aligned (LINE_SIZE)))
+    tabs[NB_PROCESSES * WAY_SIZE] = {0};
 
 static uint32_t partition_id;
 
@@ -82,23 +85,25 @@ char *itoa(int value, char *buff, int radix)
     uvalue = -value;
     buff[j++] = '-';
   }
-  else
+  else {
     uvalue = value;
+  }
 
   do
   {
     digit = uvalue % radix;
-    uvalue = (uvalue - digit)/radix;
-    if (digit < 10)
+    uvalue = (uvalue - digit) / radix;
+    if (digit < 10) {
       temp[i++] = (char)('0' + digit);
-    else
+    } else {
       temp[i++] = (char)('a' + (digit - 10));
+    }
   }
   while (uvalue != 0);
   --i;
-  do
+  do {
     buff[j++] = temp[i--];
-  while (i >= 0);
+  } while (i >= 0);
   buff[j] = '\0';
   return buff;
 }
@@ -118,9 +123,9 @@ void* process_func(void)
         }
         for(register int j = 0; j < NB_PROCESSES; ++j)
         {
-            for(register int i=0; i < WAY_SIZE; i += LINE_SIZE)
+            for(register int i = 0; i < WAY_SIZE; i += LINE_SIZE)
             {
-                tabs[j*WAY_SIZE + i]++;
+                tabs[j * WAY_SIZE + i]++;
             }
         }
         printf(".");
@@ -151,18 +156,18 @@ int main ()
     for (uint32_t i = 0; i < NB_PROCESSES; ++i)
     {
         PROCESS_ATTRIBUTE_TYPE tattr = {
-            .ENTRY_POINT   = process_func,
-            .DEADLINE      = HARD,
-            .PERIOD        = PROC_PERIOD,
-            .STACK_SIZE    = 8096,
+            .ENTRY_POINT = process_func,
+            .DEADLINE = HARD,
+            .PERIOD = PROC_PERIOD,
+            .STACK_SIZE = 8096,
             .TIME_CAPACITY = PROC_DEADLINE,
-            .BASE_PRIORITY = i+1,
+            .BASE_PRIORITY = i + 1,
             .NAME = "ROUND_ARRAY_A653_PROC_"
         };
         char index_char[10];
         itoa(i,index_char,10);
-        for(uint32_t k=0; k<strlen(index_char)+1; ++k){
-            tattr.NAME[22+k] = index_char[k];
+        for(uint32_t k = 0; k < strlen(index_char) + 1; ++k){
+            tattr.NAME[22 + k] = index_char[k];
         }
 
         CREATE_PROCESS(&tattr, &threads[i], &ret_type);

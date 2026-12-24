@@ -30,6 +30,9 @@
  * k_sinpi.h written in it (its _2sumF() written out, double_t as double), for
  * neg_gam() of tgamma.c; the file and the function have Doxygen headers, with
  * their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -42,7 +45,7 @@
 
 static const double
 pi_hi = 3.1415926814079285e+00,	/* 0x400921fb 0x58000000 */
-pi_lo =-2.7818135228334233e-08;	/* 0xbe5dde97 0x3dcb3b3a */
+pi_lo = -2.7818135228334233e-08;	/* 0xbe5dde97 0x3dcb3b3a */
 
 /**
  * @funcname __kernel_sinpi
@@ -166,8 +169,9 @@ __kernel_sinpi(double x)
 	INSERT_WORDS(ax, ix, lx);
 
 	if (ix < 0x3e200000) {	/* |x| < 0x1p-29 */
-		if (x == 0)
+		if (x == 0) {
 			return (x);
+		}
 		/*
 		 * To avoid issues with subnormal values,
 		 * scale the computation and rescale on 

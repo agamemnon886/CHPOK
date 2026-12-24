@@ -23,6 +23,10 @@
  * the end of a line of code; the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /*
@@ -127,12 +131,13 @@ static const double zero = 0.0;
  * - @llrid{LLRQ_LIBM_ATANHL_ATANHL_04}: If @p ix is at least
  *   @p{LDBL_INVHYP_TINY} and less than @p{0x3ffe}, @p atanhl() shall set @p x
  *   to its magnitude with @p{SET_LDBL_EXPSIGN()}, call @p log1pl() once with
- *   @p{t+t*x/(one-x)}, with @p t @p{x+x}, and set @p t to half the result.
+ *   @p{t + t * x / (one - x)}, with @p t @p{x + x}, and set @p t to half the
+ *   result.
  *   @traced_from{HLRQ_LIBM_ATANHL_ATANHL_01}
  * - @llrid{LLRQ_LIBM_ATANHL_ATANHL_05}: If @p ix is at least @p{0x3ffe} and
  *   less than @p{0x3fff}, @p atanhl() shall set @p x to its magnitude with
- *   @p{SET_LDBL_EXPSIGN()}, call @p log1pl() once with @p{(x+x)/(one-x)} and
- *   set @p t to half the result.
+ *   @p{SET_LDBL_EXPSIGN()}, call @p log1pl() once with @p{(x + x) / (one - x)}
+ *   and set @p t to half the result.
  *   @traced_from{HLRQ_LIBM_ATANHL_ATANHL_01}
  * - @llrid{LLRQ_LIBM_ATANHL_ATANHL_06}: If @p ix is at least
  *   @p{LDBL_INVHYP_TINY} and less than @p{0x3fff} and @p{(hx & 0x8000)} is 0,
@@ -165,12 +170,12 @@ static const double zero = 0.0;
  * 5. Use the macro @p{SET_LDBL_EXPSIGN()} with the arguments @p x and @p ix.
  *    @llrref{LLRQ_LIBM_ATANHL_ATANHL_04}, @llrref{LLRQ_LIBM_ATANHL_ATANHL_05}
  * 6. If @p ix is less than @p{0x3ffe}: @llrref{LLRQ_LIBM_ATANHL_ATANHL_04}
- *    1. Set @p t to @p{x+x}.
- *    2. Call @p log1pl() with the argument @p{t+t*x/(one-x)}, and set @p t to
- *       @p{0.5} times the result.
+ *    1. Set @p t to @p{x + x}.
+ *    2. Call @p log1pl() with the argument @p{t + t * x / (one - x)}, and set
+ *       @p t to @p{0.5} times the result.
  * 7. Otherwise: @llrref{LLRQ_LIBM_ATANHL_ATANHL_05}
- *    1. Call @p log1pl() with the argument @p{(x+x)/(one-x)}, and set @p t to
- *       @p{0.5} times the result.
+ *    1. Call @p log1pl() with the argument @p{(x + x) / (one - x)}, and set
+ *       @p t to @p{0.5} times the result.
  * 8. If @p{(hx & 0x8000)} is equal to @p 0: @llrref{LLRQ_LIBM_ATANHL_ATANHL_06}
  *    1. Return @p t.
  * 9. Otherwise: @llrref{LLRQ_LIBM_ATANHL_ATANHL_07}
@@ -188,15 +193,18 @@ atanhl(long double x)
 
 	GET_LDBL_EXPSIGN(hx, x);
 	ix = hx & 0x7fff;
-	if (ix >= 0x3fff)		/* |x| >= 1, or NaN or misnormal */
+	if (ix >= 0x3fff) {		/* |x| >= 1, or NaN or misnormal */
 	    return fabsl(x) == 1 ? x / zero : (x - x) / (x - x);
-	if (ix < LDBL_INVHYP_TINY && (huge + x) > zero)
+	}
+	if (ix < LDBL_INVHYP_TINY && (huge + x) > zero) {
 	    return x;			/* x is tiny */
+	}
 	SET_LDBL_EXPSIGN(x, ix);
 	if (ix < 0x3ffe) {		/* |x| < 0.5, or misnormal */
-	    t = x+x;
-	    t = 0.5*log1pl(t+t*x/(one-x));
-	} else
-	    t = 0.5*log1pl((x+x)/(one-x));
+	    t = x + x;
+	    t = 0.5 * log1pl(t + t * x / (one - x));
+	} else {
+	    t = 0.5 * log1pl((x + x) / (one - x));
+	}
 	return (hx & 0x8000) == 0 ? t : -t;
 }

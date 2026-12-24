@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * tanh().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -77,7 +80,7 @@
 #include <math.h>
 #include "math_private.h"
 
-static const double one=1.0, two=2.0, tiny = 1.0e-300;
+static const double one = 1.0, two = 2.0, tiny = 1.0e-300;
 
 /**
  * @funcname tanh
@@ -131,24 +134,24 @@ static const double one=1.0, two=2.0, tiny = 1.0e-300;
  * - @llrid{LLRQ_LIBM_TANH_TANH_01}: If @p ix, the high word of @p x without its
  *   sign bit, is at least @p{0x7ff00000} and @p jx, the high word of @p x, is
  *   not less than 0 (@p x is +infinity or a NaN), @p tanh() shall return
- *   @p{one/x+one}.
+ *   @p{one / x + one}.
  *   @traced_from{HLRQ_LIBM_TANH_TANH_03, HLRQ_LIBM_TANH_TANH_04}
  * - @llrid{LLRQ_LIBM_TANH_TANH_02}: If @p ix is at least @p{0x7ff00000} and
  *   @p jx is less than 0 (@p x is -infinity or a NaN), @p tanh() shall return
- *   @p{one/x-one}.
+ *   @p{one / x - one}.
  *   @traced_from{HLRQ_LIBM_TANH_TANH_03, HLRQ_LIBM_TANH_TANH_04}
  * - @llrid{LLRQ_LIBM_TANH_TANH_03}: If @p ix is less than @p{0x3c800000},
- *   @p tanh() shall return @p{x*(one+x)}.
+ *   @p tanh() shall return @p{x * (one + x)}.
  *   @traced_from{HLRQ_LIBM_TANH_TANH_01, HLRQ_LIBM_TANH_TANH_02}
  * - @llrid{LLRQ_LIBM_TANH_TANH_04}: If @p ix is at least @p{0x3ff00000} and
  *   less than @p{0x40360000}, @p tanh() shall call @p fabs() once with @p x and
  *   @p expm1() once with @p two times the result, and set @p z to @p{one -
- *   two/(t+two)}, with @p t the result of @p expm1().
+ *   two / (t + two)}, with @p t the result of @p expm1().
  *   @traced_from{HLRQ_LIBM_TANH_TANH_01}
  * - @llrid{LLRQ_LIBM_TANH_TANH_05}: If @p ix is at least @p{0x3c800000} and
  *   less than @p{0x3ff00000}, @p tanh() shall call @p fabs() once with @p x and
  *   @p expm1() once with @p{-two} times the result, and set @p z to
- *   @p{-t/(t+two)}, with @p t the result of @p expm1().
+ *   @p{-t / (t + two)}, with @p t the result of @p expm1().
  *   @traced_from{HLRQ_LIBM_TANH_TANH_01}
  * - @llrid{LLRQ_LIBM_TANH_TANH_06}: If @p ix is at least @p{0x40360000} and
  *   less than @p{0x7ff00000}, @p tanh() shall set @p z to @p{one - tiny}.
@@ -164,7 +167,7 @@ static const double one=1.0, two=2.0, tiny = 1.0e-300;
  *    @llrref{LLRQ_LIBM_TANH_TANH_03}, @llrref{LLRQ_LIBM_TANH_TANH_04},
  *    @llrref{LLRQ_LIBM_TANH_TANH_05}, @llrref{LLRQ_LIBM_TANH_TANH_06},
  *    @llrref{LLRQ_LIBM_TANH_TANH_07}
- * 2. Set @p ix to @p{jx&0x7fffffff}. @llrref{LLRQ_LIBM_TANH_TANH_01},
+ * 2. Set @p ix to @p{jx & 0x7fffffff}. @llrref{LLRQ_LIBM_TANH_TANH_01},
  *    @llrref{LLRQ_LIBM_TANH_TANH_02}, @llrref{LLRQ_LIBM_TANH_TANH_03},
  *    @llrref{LLRQ_LIBM_TANH_TANH_04}, @llrref{LLRQ_LIBM_TANH_TANH_05},
  *    @llrref{LLRQ_LIBM_TANH_TANH_06}, @llrref{LLRQ_LIBM_TANH_TANH_07}
@@ -172,22 +175,22 @@ static const double one=1.0, two=2.0, tiny = 1.0e-300;
  *    @llrref{LLRQ_LIBM_TANH_TANH_01}, @llrref{LLRQ_LIBM_TANH_TANH_02}
  *    1. If @p jx is greater than or equal to @p 0:
  *       @llrref{LLRQ_LIBM_TANH_TANH_01}
- *       1. Return @p{one/x+one}.
+ *       1. Return @p{one / x + one}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_TANH_TANH_02}
- *       1. Return @p{one/x-one}.
+ *       1. Return @p{one / x - one}.
  * 4. If @p ix is less than @p{0x40360000}: @llrref{LLRQ_LIBM_TANH_TANH_03},
  *    @llrref{LLRQ_LIBM_TANH_TANH_04}, @llrref{LLRQ_LIBM_TANH_TANH_05}
  *    1. If @p ix is less than @p{0x3c800000}: @llrref{LLRQ_LIBM_TANH_TANH_03}
- *       1. Return @p{x*(one+x)}.
+ *       1. Return @p{x * (one + x)}.
  *    2. If @p ix is greater than or equal to @p{0x3ff00000}:
  *       @llrref{LLRQ_LIBM_TANH_TANH_04}
- *       1. Call @p expm1() with the argument @p{two*fabs(x)}, and store the
+ *       1. Call @p expm1() with the argument @p{two * fabs(x)}, and store the
  *          result in @p t.
- *       2. Set @p z to @p{one - two/(t+two)}.
+ *       2. Set @p z to @p{one - two / (t + two)}.
  *    3. Otherwise: @llrref{LLRQ_LIBM_TANH_TANH_05}
- *       1. Call @p expm1() with the argument @p{-two*fabs(x)}, and store the
+ *       1. Call @p expm1() with the argument @p{-two * fabs(x)}, and store the
  *          result in @p t.
- *       2. Set @p z to @p{-t/(t+two)}.
+ *       2. Set @p z to @p{-t / (t + two)}.
  * 5. Otherwise: @llrref{LLRQ_LIBM_TANH_TANH_06}
  *    1. Set @p z to @p{one - tiny}.
  * 6. Return @p z if @p jx is greater than or equal to @p 0, otherwise @p{-z}.
@@ -205,28 +208,32 @@ tanh(double x)
 
     /* High word of |x|. */
 	GET_HIGH_WORD(jx,x);
-	ix = jx&0x7fffffff;
+	ix = jx & 0x7fffffff;
 
     /* x is INF or NaN */
-	if(ix>=0x7ff00000) {
-	    if (jx>=0) return one/x+one;    /* tanh(+-inf)=+-1 */
-	    else       return one/x-one;    /* tanh(NaN) = NaN */
+	if(ix >= 0x7ff00000) {
+	    if (jx >= 0) {
+		return one / x + one;    /* tanh(+-inf)=+-1 */
+	    } else {
+		return one / x - one;    /* tanh(NaN) = NaN */
+	    }
 	}
 
     /* |x| < 22 */
 	if (ix < 0x40360000) {		/* |x|<22 */
-	    if (ix<0x3c800000) 		/* |x|<2**-55 */
-		return x*(one+x);    	/* tanh(small) = small */
-	    if (ix>=0x3ff00000) {	/* |x|>=1  */
-		t = expm1(two*fabs(x));
-		z = one - two/(t+two);
+	    if (ix < 0x3c800000) { 		/* |x|<2**-55 */
+		return x * (one + x);    	/* tanh(small) = small */
+	    }
+	    if (ix >= 0x3ff00000) {	/* |x|>=1  */
+		t = expm1(two * fabs(x));
+		z = one - two / (t + two);
 	    } else {
-	        t = expm1(-two*fabs(x));
-	        z= -t/(t+two);
+	        t = expm1(-two * fabs(x));
+	        z = -t / (t + two);
 	    }
     /* |x| > 22, return +-1 */
 	} else {
 	    z = one - tiny;		/* raised inexact flag */
 	}
-	return (jx>=0)? z: -z;
+	return (jx >= 0) ? z : -z;
 }

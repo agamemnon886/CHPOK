@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
  * remainder().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -122,10 +124,13 @@ remainder(double x, double y)	/* wrapper remainder */
 #else
 	double z;
 	z = __ieee754_remainder(x,y);
-	if(_LIB_VERSION == _IEEE_ || isnan(y)) return z;
-	if(y==0.0)
-	    return __kernel_standard(x,y,28); /* remainder(x,0) */
-	else
+	if(_LIB_VERSION == _IEEE_ || isnan(y)) {
 	    return z;
+	}
+	if(y == 0.0) {
+	    return __kernel_standard(x,y,28); /* remainder(x,0) */
+	} else {
+	    return z;
+	}
 #endif
 }

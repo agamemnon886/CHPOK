@@ -32,6 +32,9 @@
  * approximation with two Halley iterations in double (the old code was up to
  * 2.3 ulp wrong); its Doxygen header and its high and low level requirements
  * are written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -122,7 +125,7 @@ static const unsigned
  * @llr
  * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_01}: If @p hx, the bits of @p x without its
  *   sign bit, is at least @p{0x7f800000} (@p x is an infinity or a NaN),
- *   @p cbrtf() shall return @p{(x+x)}.
+ *   @p cbrtf() shall return @p{(x + x)}.
  *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_03, HLRQ_LIBM_CBRTF_CBRTF_04}
  * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_02}: If @p hx, the bits of @p x without its
  *   sign bit, is 0 (@p x is +0 or -0), @p cbrtf() shall return @p{(x)}.
@@ -130,18 +133,18 @@ static const unsigned
  * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_03}: If @p hx, the bits of @p x without its
  *   sign bit, is not 0 and less than @p{0x00800000} (@p x is subnormal),
  *   @p cbrtf() shall set @p t to the float of bits
- *   @p{sign|((high&0x7fffffff)/3+B2)}, with @p sign the sign bit of @p x and
- *   @p high the bits of @p x times 2 raised to the power 24.
+ *   @p{sign | ((high & 0x7fffffff) / 3 + B2)}, with @p sign the sign bit of
+ *   @p x and @p high the bits of @p x times 2 raised to the power 24.
  *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_01}
  * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_04}: If @p hx, the bits of @p x without its
  *   sign bit, is at least @p{0x00800000} and less than @p{0x7f800000},
- *   @p cbrtf() shall set @p t to the float of bits @p{sign|(hx/3+B1)}, with
- *   @p sign the sign bit of @p x.
+ *   @p cbrtf() shall set @p t to the float of bits @p{sign | (hx / 3 + B1)},
+ *   with @p sign the sign bit of @p x.
  *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_01}
  * - @llrid{LLRQ_LIBM_CBRTF_CBRTF_05}: If @p x is finite and not zero,
  *   @p cbrtf() shall set @p T to @p t converted to a double, then twice @p r to
- *   @p{T*T*T} and @p T to @p{T*((double)x+x+r)/(x+r+r)}, and return @p T
- *   converted to a float.
+ *   @p{T * T * T} and @p T to @p{T * ((double)x + x + r) / (x + r + r)}, and
+ *   return @p T converted to a float.
  *   @traced_from{HLRQ_LIBM_CBRTF_CBRTF_01}
  *
  * @design
@@ -149,7 +152,7 @@ static const unsigned
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_01}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_02},
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_04},
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
- * 2. Set @p sign to @p{hx&0x80000000}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_01},
+ * 2. Set @p sign to @p{hx & 0x80000000}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_01},
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_02}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_03},
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_04}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
  * 3. Toggle the bits @p sign in @p hx. @llrref{LLRQ_LIBM_CBRTF_CBRTF_01},
@@ -157,7 +160,7 @@ static const unsigned
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_04}, @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
  * 4. If @p hx is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_01}
- *    1. Return @p{(x+x)}.
+ *    1. Return @p{(x + x)}.
  * 5. If @p hx is less than @p{0x00800000}: @llrref{LLRQ_LIBM_CBRTF_CBRTF_02},
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
  *    1. If @p hx is equal to @p 0: @llrref{LLRQ_LIBM_CBRTF_CBRTF_02}
@@ -168,16 +171,17 @@ static const unsigned
  *    4. Use the macro @p GET_FLOAT_WORD() with the arguments @p high and @p t.
  *       @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
  *    5. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
- *       @p{sign|((high&0x7fffffff)/3+B2)}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
+ *       @p{sign | ((high & 0x7fffffff) / 3 + B2)}.
+ *       @llrref{LLRQ_LIBM_CBRTF_CBRTF_03}
  * 6. Otherwise: @llrref{LLRQ_LIBM_CBRTF_CBRTF_04}
  *    1. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
- *       @p{sign|(hx/3+B1)}.
+ *       @p{sign | (hx / 3 + B1)}.
  * 7. Set @p T to @p t. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
- * 8. Set @p r to @p{T*T*T}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
- * 9. Set @p T to @p{T*((double)x+x+r)/(x+r+r)}.
+ * 8. Set @p r to @p{T * T * T}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 9. Set @p T to @p{T * ((double)x + x + r) / (x + r + r)}.
  *    @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
- * 10. Set @p r to @p{T*T*T}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
- * 11. Set @p T to @p{T*((double)x+x+r)/(x+r+r)}.
+ * 10. Set @p r to @p{T * T * T}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
+ * 11. Set @p T to @p{T * ((double)x + x + r) / (x + r + r)}.
  *     @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
  * 12. Return @p{(T)}. @llrref{LLRQ_LIBM_CBRTF_CBRTF_05}
  *
@@ -194,36 +198,40 @@ cbrtf(float x)
 	uint32_t high;
 
 	GET_FLOAT_WORD(hx,x);
-	sign=hx&0x80000000; 		/* sign= sign(x) */
-	hx  ^=sign;
-	if(hx>=0x7f800000) return(x+x); /* cbrt(NaN,INF) is itself */
+	sign = hx & 0x80000000; 		/* sign= sign(x) */
+	hx ^= sign;
+	if(hx >= 0x7f800000) {
+	    return(x + x); /* cbrt(NaN,INF) is itself */
+	}
 
     /* rough cbrt to 5 bits */
-	if(hx<0x00800000) { 		/* zero or subnormal? */
-	    if(hx==0)
+	if(hx < 0x00800000) { 		/* zero or subnormal? */
+	    if(hx == 0) {
 		return(x);		/* cbrt(+-0) is itself */
+	    }
 	    SET_FLOAT_WORD(t,0x4b800000); /* set t= 2**24 */
-	    t*=x;
+	    t *= x;
 	    GET_FLOAT_WORD(high,t);
-	    SET_FLOAT_WORD(t,sign|((high&0x7fffffff)/3+B2));
-	} else
-	    SET_FLOAT_WORD(t,sign|(hx/3+B1));
+	    SET_FLOAT_WORD(t,sign | ((high & 0x7fffffff) / 3 + B2));
+	} else {
+	    SET_FLOAT_WORD(t,sign | (hx / 3 + B1));
+	}
 
     /*
      * First step Halley iteration (solving t*t-x/t == 0) to 16 bits.  In
      * double precision so that its terms can be arranged for efficiency
      * without causing overflow or underflow.
      */
-	T=t;
-	r=T*T*T;
-	T=T*((double)x+x+r)/(x+r+r);
+	T = t;
+	r = T * T * T;
+	T = T * ((double)x + x + r) / (x + r + r);
 
     /*
      * Second step Halley iteration to 47 bits.  In double precision for
      * efficiency and accuracy.
      */
-	r=T*T*T;
-	T=T*((double)x+x+r)/(x+r+r);
+	r = T * T * T;
+	T = T * ((double)x + x + r) / (x + r + r);
 
     /* rounding to 24 bits is perfect in round-to-nearest mode */
 	return(T);

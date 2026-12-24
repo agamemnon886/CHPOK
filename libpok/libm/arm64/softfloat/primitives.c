@@ -43,7 +43,8 @@
  * functions are reserved ones (__sf_ for softfloat_); the structures and the
  * union are the typedefs of softfloat.h; the switches of the configuration are
  * resolved (SOFTFLOAT_FAST_INT64, little endian); the file and the functions
- * have Doxygen headers, with their requirements.
+ * have Doxygen headers, with their requirements. One space on each side of the
+ * binary operators, also in the code that the comments quote.
  */
 
 /**
@@ -116,15 +117,15 @@
  * 1. If @p dist is less than @p 64:
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_01}
  *    1. Set @p u8NegDist to @p{-dist}.
- *    2. Set @p z.v64 to @p{a64>>dist}.
- *    3. Set @p z.v0 to @p{a64<<(u8NegDist & 63) | a0>>dist | ((uint64_t)
- *       (a0<<(u8NegDist & 63)) != 0)}.
+ *    2. Set @p z.v64 to @p{a64 >> dist}.
+ *    3. Set @p z.v0 to @p{a64 << (u8NegDist & 63) | a0 >> dist | ((uint64_t)
+ *       (a0 << (u8NegDist & 63)) != 0)}.
  * 2. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_02},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_03}
  *    1. Set @p z.v64 to @p 0.
- *    2. Set @p z.v0 to @p{a64>>(dist & 63) | (((a64 & (((uint_fast64_t)
- *       1<<(dist & 63)) - 1)) | a0) != 0)} if @p dist is less than @p 127, and
- *       to @p{((a64 | a0) != 0)} if it is not.
+ *    2. Set @p z.v0 to @p{a64 >> (dist & 63) | (((a64 & (((uint_fast64_t)
+ *       1 << (dist & 63)) - 1)) | a0) != 0)} if @p dist is less than @p 127,
+ *       and to @p{((a64 | a0) != 0)} if it is not.
  * 3. Return @p z. @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_01},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_02},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_03}
@@ -140,16 +141,16 @@ sf_uint128_t
 
     if ( dist < 64 ) {
         u8NegDist = -dist;
-        z.v64 = a64>>dist;
+        z.v64 = a64 >> dist;
         z.v0 =
-            a64<<(u8NegDist & 63) | a0>>dist
-                | ((uint64_t) (a0<<(u8NegDist & 63)) != 0);
+            a64 << (u8NegDist & 63) | a0 >> dist
+                | ((uint64_t) (a0 << (u8NegDist & 63)) != 0);
     } else {
         z.v64 = 0;
         z.v0 =
             (dist < 127)
-                ? a64>>(dist & 63)
-                      | (((a64 & (((uint_fast64_t) 1<<(dist & 63)) - 1)) | a0)
+                ? a64 >> (dist & 63)
+                      | (((a64 & (((uint_fast64_t) 1 << (dist & 63)) - 1)) | a0)
                              != 0)
                 : ((a64 | a0) != 0);
     }
@@ -231,9 +232,9 @@ sf_uint128_t
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_03}
  * 2. If @p dist is less than @p 64:
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_01}
- *    1. Set @p z.v.v64 to @p{a64>>dist}.
- *    2. Set @p z.v.v0 to @p{a64<<(u8NegDist & 63) | a0>>dist}.
- *    3. Set @p z.extra to @p{a0<<(u8NegDist & 63)}.
+ *    1. Set @p z.v.v64 to @p{a64 >> dist}.
+ *    2. Set @p z.v.v0 to @p{a64 << (u8NegDist & 63) | a0 >> dist}.
+ *    3. Set @p z.extra to @p{a0 << (u8NegDist & 63)}.
  * 3. Otherwise: @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_02},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_03},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_04},
@@ -249,8 +250,8 @@ sf_uint128_t
  *       1. Set the bits @p a0 in @p extra.
  *       2. If @p dist is less than @p 128:
  *          @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_03}
- *          1. Set @p z.v.v0 to @p{a64>>(dist & 63)}.
- *          2. Set @p z.extra to @p{a64<<(u8NegDist & 63)}.
+ *          1. Set @p z.v.v0 to @p{a64 >> (dist & 63)}.
+ *          2. Set @p z.extra to @p{a64 << (u8NegDist & 63)}.
  *       3. Otherwise:
  *          @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_04},
  *          @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_05}
@@ -281,9 +282,9 @@ sf_uint128_extra_t
 
     u8NegDist = -dist;
     if ( dist < 64 ) {
-        z.v.v64 = a64>>dist;
-        z.v.v0 = a64<<(u8NegDist & 63) | a0>>dist;
-        z.extra = a0<<(u8NegDist & 63);
+        z.v.v64 = a64 >> dist;
+        z.v.v0 = a64 << (u8NegDist & 63) | a0 >> dist;
+        z.extra = a0 << (u8NegDist & 63);
     } else {
         z.v.v64 = 0;
         if ( dist == 64 ) {
@@ -292,8 +293,8 @@ sf_uint128_extra_t
         } else {
             extra |= a0;
             if ( dist < 128 ) {
-                z.v.v0 = a64>>(dist & 63);
-                z.extra = a64<<(u8NegDist & 63);
+                z.v.v0 = a64 >> (dist & 63);
+                z.extra = a64 << (u8NegDist & 63);
             } else {
                 z.v.v0 = 0;
                 z.extra = (dist == 128) ? a64 : (a64 != 0);
@@ -343,7 +344,7 @@ sf_uint128_extra_t
  *
  * @llr
  * - @llrid{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM128EXTRA_01}:
- *   @p{__sf_shortShiftRightJam128Extra()} shall return @p{a64>>dist} as
+ *   @p{__sf_shortShiftRightJam128Extra()} shall return @p{a64 >> dist} as
  *   @p z.v.v64, the lowest @p dist bits of @p a64 followed by the upper bits of
  *   @p a0 as @p z.v.v0, and as @p z.extra the lowest @p dist bits of @p a0 as
  *   its upper bits, with bit 0 set if @p extra is not 0.
@@ -352,11 +353,11 @@ sf_uint128_extra_t
  * @design
  * 1. Set @p uNegDist to @p{-dist}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM128EXTRA_01}
- * 2. Set @p z.v.v64 to @p{a64>>dist}.
+ * 2. Set @p z.v.v64 to @p{a64 >> dist}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM128EXTRA_01}
- * 3. Set @p z.v.v0 to @p{a64<<(uNegDist & 63) | a0>>dist}.
+ * 3. Set @p z.v.v0 to @p{a64 << (uNegDist & 63) | a0 >> dist}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM128EXTRA_01}
- * 4. Set @p z.extra to @p{a0<<(uNegDist & 63) | (extra != 0)}.
+ * 4. Set @p z.extra to @p{a0 << (uNegDist & 63) | (extra != 0)}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM128EXTRA_01}
  * 5. Return @p z.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM128EXTRA_01}
@@ -372,9 +373,9 @@ sf_uint128_extra_t
     sf_uint128_extra_t z;
 
     uNegDist = -dist;
-    z.v.v64 = a64>>dist;
-    z.v.v0 = a64<<(uNegDist & 63) | a0>>dist;
-    z.extra = a0<<(uNegDist & 63) | (extra != 0);
+    z.v.v64 = a64 >> dist;
+    z.v.v0 = a64 << (uNegDist & 63) | a0 >> dist;
+    z.extra = a0 << (uNegDist & 63) | (extra != 0);
     return z;
 
 }
@@ -715,9 +716,9 @@ bool __sf_eq128( uint64_t a64, uint64_t a0, uint64_t b64, uint64_t b0 )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTLEFT128_01}
  *
  * @design
- * 1. Set @p z.v64 to @p{a64<<dist | a0>>(-dist & 63)}.
+ * 1. Set @p z.v64 to @p{a64 << dist | a0 >> (-dist & 63)}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTLEFT128_01}
- * 2. Set @p z.v0 to @p{a0<<dist}.
+ * 2. Set @p z.v0 to @p{a0 << dist}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTLEFT128_01}
  * 3. Return @p z. @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTLEFT128_01}
  *
@@ -729,8 +730,8 @@ sf_uint128_t
 {
     sf_uint128_t z;
 
-    z.v64 = a64<<dist | a0>>(-dist & 63);
-    z.v0 = a0<<dist;
+    z.v64 = a64 << dist | a0 >> (-dist & 63);
+    z.v0 = a0 << dist;
     return z;
 
 }
@@ -782,9 +783,11 @@ sf_uint128_t
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
  *
  * @design
- * 1. Set @p a32 to @p{a>>32}. @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
+ * 1. Set @p a32 to @p{a >> 32}.
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
  * 2. Set @p a0 to @p a. @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
- * 3. Set @p b32 to @p{b>>32}. @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
+ * 3. Set @p b32 to @p{b >> 32}.
+ *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
  * 4. Set @p b0 to @p b. @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
  * 5. Set @p z.v0 to @p{(uint_fast64_t) a0 * b0}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
@@ -794,7 +797,7 @@ sf_uint128_t
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
  * 8. Set @p z.v64 to @p{(uint_fast64_t) a32 * b32}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
- * 9. Add @p{(uint_fast64_t) (mid < mid1)<<32 | mid>>32} to @p z.v64.
+ * 9. Add @p{(uint_fast64_t) (mid < mid1) << 32 | mid >> 32} to @p z.v64.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
  * 10. Shift @p mid left by @p 32 bits.
  *     @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01}
@@ -812,15 +815,15 @@ sf_uint128_t __sf_mul64To128( uint64_t a, uint64_t b )
     sf_uint128_t z;
     uint64_t mid1, mid;
 
-    a32 = a>>32;
+    a32 = a >> 32;
     a0 = a;
-    b32 = b>>32;
+    b32 = b >> 32;
     b0 = b;
     z.v0 = (uint_fast64_t) a0 * b0;
     mid1 = (uint_fast64_t) a32 * b0;
     mid = mid1 + (uint_fast64_t) a0 * b32;
     z.v64 = (uint_fast64_t) a32 * b32;
-    z.v64 += (uint_fast64_t) (mid < mid1)<<32 | mid>>32;
+    z.v64 += (uint_fast64_t) (mid < mid1) << 32 | mid >> 32;
     mid <<= 32;
     z.v0 += mid;
     z.v64 += (z.v0 < mid);
@@ -982,11 +985,11 @@ void
  * @design
  * 1. Set @p z.v0 to @p{a0 * b}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL128BY32_01}
- * 2. Set @p mid to @p{(uint_fast64_t) (uint32_t) (a0>>32) * b}.
+ * 2. Set @p mid to @p{(uint_fast64_t) (uint32_t) (a0 >> 32) * b}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL128BY32_01}
- * 3. Set @p carry to @p{(uint32_t) ((uint_fast32_t) (z.v0>>32) -
+ * 3. Set @p carry to @p{(uint32_t) ((uint_fast32_t) (z.v0 >> 32) -
  *    (uint_fast32_t) mid)}. @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL128BY32_01}
- * 4. Set @p z.v64 to @p{a64 * b + (uint_fast32_t) ((mid + carry)>>32)}.
+ * 4. Set @p z.v64 to @p{a64 * b + (uint_fast32_t) ((mid + carry) >> 32)}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL128BY32_01}
  * 5. Return @p z. @llrref{LLRQ_LIBM_PRIMITIVES___SF_MUL128BY32_01}
  *
@@ -1000,9 +1003,9 @@ sf_uint128_t __sf_mul128By32( uint64_t a64, uint64_t a0, uint32_t b )
     uint_fast32_t carry;
 
     z.v0 = a0 * b;
-    mid = (uint_fast64_t) (uint32_t) (a0>>32) * b;
-    carry = (uint32_t) ((uint_fast32_t) (z.v0>>32) - (uint_fast32_t) mid);
-    z.v64 = a64 * b + (uint_fast32_t) ((mid + carry)>>32);
+    mid = (uint_fast64_t) (uint32_t) (a0 >> 32) * b;
+    carry = (uint32_t) ((uint_fast32_t) (z.v0 >> 32) - (uint_fast32_t) mid);
+    z.v64 = a64 * b + (uint_fast32_t) ((mid + carry) >> 32);
     return z;
 
 }
@@ -1105,7 +1108,7 @@ uint_fast8_t __sf_countLeadingZeros64( uint64_t a )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01}
  *
  * @design
- * 1. Return @p{a>>dist | ((uint32_t) (a<<(-dist & 31)) != 0)} if @p dist is
+ * 1. Return @p{a >> dist | ((uint32_t) (a << (-dist & 31)) != 0)} if @p dist is
  *    less than @p 31, and @p{(a != 0)} if it is not.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_01},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM32_02}
@@ -1117,7 +1120,8 @@ uint32_t __sf_shiftRightJam32( uint32_t a, uint_fast16_t dist )
 {
 
     return
-        (dist < 31) ? a>>dist | ((uint32_t) (a<<(-dist & 31)) != 0) : (a != 0);
+        (dist < 31) ? a >> dist | ((uint32_t) (a << (-dist & 31)) != 0) :
+        (a != 0);
 
 }
 
@@ -1163,7 +1167,7 @@ uint32_t __sf_shiftRightJam32( uint32_t a, uint_fast16_t dist )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01}
  *
  * @design
- * 1. Return @p{a>>dist | ((uint64_t) (a<<(-dist & 63)) != 0)} if @p dist is
+ * 1. Return @p{a >> dist | ((uint64_t) (a << (-dist & 63)) != 0)} if @p dist is
  *    less than @p 63, and @p{(a != 0)} if it is not.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_01},
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM64_02}
@@ -1175,7 +1179,8 @@ uint64_t __sf_shiftRightJam64( uint64_t a, uint_fast32_t dist )
 {
 
     return
-        (dist < 63) ? a>>dist | ((uint64_t) (a<<(-dist & 63)) != 0) : (a != 0);
+        (dist < 63) ? a >> dist | ((uint64_t) (a << (-dist & 63)) != 0) :
+        (a != 0);
 
 }
 
@@ -1215,7 +1220,7 @@ uint64_t __sf_shiftRightJam64( uint64_t a, uint_fast32_t dist )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01}
  *
  * @design
- * 1. Return @p{a>>dist | ((a & (((uint_fast64_t) 1<<dist) - 1)) != 0)}.
+ * 1. Return @p{a >> dist | ((a & (((uint_fast64_t) 1 << dist) - 1)) != 0)}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM64_01}
  *
  * @calls
@@ -1224,7 +1229,7 @@ uint64_t __sf_shiftRightJam64( uint64_t a, uint_fast32_t dist )
 uint64_t __sf_shortShiftRightJam64( uint64_t a, uint_fast8_t dist )
 {
 
-    return a>>dist | ((a & (((uint_fast64_t) 1<<dist) - 1)) != 0);
+    return a >> dist | ((a & (((uint_fast64_t) 1 << dist) - 1)) != 0);
 
 }
 
@@ -1268,9 +1273,9 @@ uint64_t __sf_shortShiftRightJam64( uint64_t a, uint_fast8_t dist )
  *   @traced_from{HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
  *
  * @design
- * 1. Set @p z.v64 to @p{a64>>dist}.
+ * 1. Set @p z.v64 to @p{a64 >> dist}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
- * 2. Set @p z.v0 to @p{a64<<(-dist & 63) | a0>>dist}.
+ * 2. Set @p z.v0 to @p{a64 << (-dist & 63) | a0 >> dist}.
  *    @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
  * 3. Return @p z. @llrref{LLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHT128_01}
  *
@@ -1282,8 +1287,8 @@ sf_uint128_t
 {
     sf_uint128_t z;
 
-    z.v64 = a64>>dist;
-    z.v0 = a64<<(-dist & 63) | a0>>dist;
+    z.v64 = a64 >> dist;
+    z.v0 = a64 << (-dist & 63) | a0 >> dist;
     return z;
 
 }

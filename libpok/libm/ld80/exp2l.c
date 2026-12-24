@@ -42,6 +42,9 @@
  * of its own, inside the block that the line opens; the alias of the binary128
  * name (__weak_reference), which libpok doesn't have, is left out; the file and
  * the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -483,14 +486,17 @@ exp2l(long double x)
 	ix = hx & 0x7fff;
 	if (ix >= LDBL_EXP_BIAS + 14) {		/* |x| >= 16384 or x is NaN */
 		if (ix == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
-			if (hx & 0x8000 && u.xbits.man == 1ULL << 63)
+			if (hx & 0x8000 && u.xbits.man == 1ULL << 63) {
 				return (0.0L);	/* x is -Inf */
+			}
 			return (x + x); /* x is +Inf, NaN or unsupported */
 		}
-		if (x >= 16384)
+		if (x >= 16384) {
 			return (huge * huge);	/* overflow */
-		if (x <= -16446)
+		}
+		if (x <= -16446) {
 			return (twom10000 * twom10000);	/* underflow */
+		}
 	} else if (ix <= LDBL_EXP_BIAS - 66) {
 		/* |x| < 0x1p-65 (includes pseudos) */
 		return (1.0L + x);	/* 1 with inexact */
@@ -533,8 +539,9 @@ exp2l(long double x)
 
 	/* Scale by 2**k. */
 	if (k >= LDBL_MIN_EXP) {
-		if (k == LDBL_MAX_EXP)
+		if (k == LDBL_MAX_EXP) {
 			return (r * 2.0 * 0x1p16383L);
+		}
 		return (r * twopk);
 	} else {
 		return (r * twopkp10000 * twom10000);

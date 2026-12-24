@@ -88,6 +88,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -2680,7 +2683,7 @@ int32_t pok_error_get (pok_error_status_t* JET_USER status,
     k_status->failed_thread = thread - part->threads;
     /* MISRA C:2025 Rule 11.6 deviation: the failed address is reported as a
      * number. */
-    k_status->failed_addr =  (uintptr_t)failed_addr;
+    k_status->failed_addr = (uintptr_t)failed_addr;
 
     return EOK;
 }

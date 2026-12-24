@@ -31,6 +31,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>,
  * which libpok no longer has.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -236,7 +239,7 @@ void* pro_alpr_thread_func(void)
         distance = d_2 * EARTH_RAD;
 
         /* Compute speed */
-        speed = distance *  (double)HOUR / (double)GPS_PERIOD;
+        speed = distance * (double)HOUR / (double)GPS_PERIOD;
 
         /* Compute bearing */
         lat1 = TO_RAD(current_position.lat);
@@ -397,30 +400,30 @@ int main ()
     printf("Init PROC partition\n");
 
     /* Set Communication process */
-    tattr_com.ENTRY_POINT   = com_thread_func;
-    tattr_com.DEADLINE      = HARD;
-    tattr_com.PERIOD        = GPS_PERIOD;
-    tattr_com.STACK_SIZE    = 8192;
+    tattr_com.ENTRY_POINT = com_thread_func;
+    tattr_com.DEADLINE = HARD;
+    tattr_com.PERIOD = GPS_PERIOD;
+    tattr_com.STACK_SIZE = 8192;
     tattr_com.TIME_CAPACITY = 5000000000;
     tattr_com.BASE_PRIORITY = 1;
 
     memcpy(&tattr_com.NAME, "PROC_COM_A653\0", 14 * sizeof(char));
 
     /* Set spdi computation process */
-    tattr_pro_spdi.ENTRY_POINT   = pro_spdi_thread_func;
-    tattr_pro_spdi.DEADLINE      = HARD;
-    tattr_pro_spdi.PERIOD        = GPS_PERIOD;
-    tattr_pro_spdi.STACK_SIZE    = 8192;
+    tattr_pro_spdi.ENTRY_POINT = pro_spdi_thread_func;
+    tattr_pro_spdi.DEADLINE = HARD;
+    tattr_pro_spdi.PERIOD = GPS_PERIOD;
+    tattr_pro_spdi.STACK_SIZE = 8192;
     tattr_pro_spdi.TIME_CAPACITY = 3750000000;
     tattr_pro_spdi.BASE_PRIORITY = 1;
 
     memcpy(&tattr_pro_spdi.NAME, "PROC_SPDI_A653\0", 15 * sizeof(char));
 
     /* Set altr computation process */
-    tattr_pro_alpr.ENTRY_POINT   = pro_alpr_thread_func;
-    tattr_pro_alpr.DEADLINE      = HARD;
-    tattr_pro_alpr.PERIOD        = GPS_PERIOD;
-    tattr_pro_alpr.STACK_SIZE    = 8192;
+    tattr_pro_alpr.ENTRY_POINT = pro_alpr_thread_func;
+    tattr_pro_alpr.DEADLINE = HARD;
+    tattr_pro_alpr.PERIOD = GPS_PERIOD;
+    tattr_pro_alpr.STACK_SIZE = 8192;
     tattr_pro_alpr.TIME_CAPACITY = 3750000000;
     tattr_pro_alpr.BASE_PRIORITY = 5;
 

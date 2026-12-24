@@ -32,6 +32,9 @@
  * 2 raised to the power 23 without changing the bits below the half first, as
  * that change rounded some arguments wrongly (2097152.75 gave 2097152); its
  * Doxygen header and its high and low level requirements are written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -60,7 +63,7 @@
 #include "math_private.h"
 
 static const float
-TWO23[2]={
+TWO23[2] = {
   8.3886080000e+06, /* 0x4b000000 */
  -8.3886080000e+06, /* 0xcb000000 */
 };
@@ -122,14 +125,15 @@ TWO23[2]={
  *   @traced_from{HLRQ_LIBM_RINTF_RINTF_02}
  * - @llrid{LLRQ_LIBM_RINTF_RINTF_02}: If @p jj0 is less than 0 and @p x is not
  *   zero, @p rintf() shall set @p w to @p{TWO23[sx]}, 2 raised to the power 23
- *   with the sign of @p x, plus @p x, @p t to @p{w-TWO23[sx]}, and return @p t
- *   with its sign bit set to that of @p x.
+ *   with the sign of @p x, plus @p x, @p t to @p{w - TWO23[sx]}, and return
+ *   @p t with its sign bit set to that of @p x.
  *   @traced_from{HLRQ_LIBM_RINTF_RINTF_01}
  * - @llrid{LLRQ_LIBM_RINTF_RINTF_03}: If @p jj0 is at least 0 and less than 23,
- *   @p rintf() shall set @p w to @p{TWO23[sx]+x} and return @p{w-TWO23[sx]}.
+ *   @p rintf() shall set @p w to @p{TWO23[sx] + x} and return @p{w -
+ *   TWO23[sx]}.
  *   @traced_from{HLRQ_LIBM_RINTF_RINTF_01, HLRQ_LIBM_RINTF_RINTF_02}
  * - @llrid{LLRQ_LIBM_RINTF_RINTF_04}: If @p jj0 is @p{0x80} (@p x is an
- *   infinity or a NaN), @p rintf() shall return @p{x+x}.
+ *   infinity or a NaN), @p rintf() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_RINTF_RINTF_02, HLRQ_LIBM_RINTF_RINTF_03,
  *     HLRQ_LIBM_RINTF_RINTF_04}
  * - @llrid{LLRQ_LIBM_RINTF_RINTF_05}: If @p jj0 is at least 23 and is not
@@ -141,31 +145,32 @@ TWO23[2]={
  *    @llrref{LLRQ_LIBM_RINTF_RINTF_01}, @llrref{LLRQ_LIBM_RINTF_RINTF_02},
  *    @llrref{LLRQ_LIBM_RINTF_RINTF_03}, @llrref{LLRQ_LIBM_RINTF_RINTF_04},
  *    @llrref{LLRQ_LIBM_RINTF_RINTF_05}
- * 2. Set @p sx to @p{(i0>>31)&1}. @llrref{LLRQ_LIBM_RINTF_RINTF_01},
+ * 2. Set @p sx to @p{(i0 >> 31) & 1}. @llrref{LLRQ_LIBM_RINTF_RINTF_01},
  *    @llrref{LLRQ_LIBM_RINTF_RINTF_02}, @llrref{LLRQ_LIBM_RINTF_RINTF_03},
  *    @llrref{LLRQ_LIBM_RINTF_RINTF_04}, @llrref{LLRQ_LIBM_RINTF_RINTF_05}
- * 3. Set @p jj0 to @p{((i0>>23)&0xff)-0x7f}. @llrref{LLRQ_LIBM_RINTF_RINTF_01},
- *    @llrref{LLRQ_LIBM_RINTF_RINTF_02}, @llrref{LLRQ_LIBM_RINTF_RINTF_03},
- *    @llrref{LLRQ_LIBM_RINTF_RINTF_04}, @llrref{LLRQ_LIBM_RINTF_RINTF_05}
+ * 3. Set @p jj0 to @p{((i0 >> 23) & 0xff) - 0x7f}.
+ *    @llrref{LLRQ_LIBM_RINTF_RINTF_01}, @llrref{LLRQ_LIBM_RINTF_RINTF_02},
+ *    @llrref{LLRQ_LIBM_RINTF_RINTF_03}, @llrref{LLRQ_LIBM_RINTF_RINTF_04},
+ *    @llrref{LLRQ_LIBM_RINTF_RINTF_05}
  * 4. If @p jj0 is less than @p 23: @llrref{LLRQ_LIBM_RINTF_RINTF_01},
  *    @llrref{LLRQ_LIBM_RINTF_RINTF_02}, @llrref{LLRQ_LIBM_RINTF_RINTF_03}
  *    1. If @p jj0 is less than @p 0: @llrref{LLRQ_LIBM_RINTF_RINTF_01},
  *       @llrref{LLRQ_LIBM_RINTF_RINTF_02}
- *       1. If @p{(i0&0x7fffffff)} is equal to @p 0:
+ *       1. If @p{(i0 & 0x7fffffff)} is equal to @p 0:
  *          @llrref{LLRQ_LIBM_RINTF_RINTF_01}
  *          1. Return @p x.
- *       2. Set @p w to @p{TWO23[sx]+x}. @llrref{LLRQ_LIBM_RINTF_RINTF_02}
- *       3. Set @p t to @p{w-TWO23[sx]}. @llrref{LLRQ_LIBM_RINTF_RINTF_02}
+ *       2. Set @p w to @p{TWO23[sx] + x}. @llrref{LLRQ_LIBM_RINTF_RINTF_02}
+ *       3. Set @p t to @p{w - TWO23[sx]}. @llrref{LLRQ_LIBM_RINTF_RINTF_02}
  *       4. Use the macro @p GET_FLOAT_WORD() with the arguments @p i0 and @p t.
  *          @llrref{LLRQ_LIBM_RINTF_RINTF_02}
  *       5. Use the macro @p SET_FLOAT_WORD() with the arguments @p t and
- *          @p{(i0&0x7fffffff)|((uint32_t)sx<<31)}.
+ *          @p{(i0 & 0x7fffffff) | ((uint32_t)sx << 31)}.
  *          @llrref{LLRQ_LIBM_RINTF_RINTF_02}
  *       6. Return @p t. @llrref{LLRQ_LIBM_RINTF_RINTF_02}
- *    2. Set @p w to @p{TWO23[sx]+x}. @llrref{LLRQ_LIBM_RINTF_RINTF_03}
- *    3. Return @p{w-TWO23[sx]}. @llrref{LLRQ_LIBM_RINTF_RINTF_03}
+ *    2. Set @p w to @p{TWO23[sx] + x}. @llrref{LLRQ_LIBM_RINTF_RINTF_03}
+ *    3. Return @p{w - TWO23[sx]}. @llrref{LLRQ_LIBM_RINTF_RINTF_03}
  * 5. If @p jj0 is equal to @p{0x80}: @llrref{LLRQ_LIBM_RINTF_RINTF_04}
- *    1. Return @p{x+x}.
+ *    1. Return @p{x + x}.
  * 6. Otherwise: @llrref{LLRQ_LIBM_RINTF_RINTF_05}
  *    1. Return @p x.
  *
@@ -178,20 +183,25 @@ rintf(float x)
 	int32_t i0,jj0,sx;
 	float w,t;
 	GET_FLOAT_WORD(i0,x);
-	sx = (i0>>31)&1;
-	jj0 = ((i0>>23)&0xff)-0x7f;
-	if(jj0<23) {
-	    if(jj0<0) {
-		if((i0&0x7fffffff)==0) return x;
-	        w = TWO23[sx]+x;
-	        t =  w-TWO23[sx];
+	sx = (i0 >> 31) & 1;
+	jj0 = ((i0 >> 23) & 0xff) - 0x7f;
+	if(jj0 < 23) {
+	    if(jj0 < 0) {
+		if((i0 & 0x7fffffff) == 0) {
+		    return x;
+		}
+	        w = TWO23[sx] + x;
+	        t = w - TWO23[sx];
 		GET_FLOAT_WORD(i0,t);
-		SET_FLOAT_WORD(t,(i0&0x7fffffff)|((uint32_t)sx<<31));
+		SET_FLOAT_WORD(t,(i0 & 0x7fffffff) | ((uint32_t)sx << 31));
 	        return t;
 	    }
-	    w = TWO23[sx]+x;
-	    return w-TWO23[sx];
+	    w = TWO23[sx] + x;
+	    return w - TWO23[sx];
 	}
-	if(jj0==0x80) return x+x;	/* inf or NaN */
-	else return x;			/* x is integral */
+	if(jj0 == 0x80) {
+	    return x + x;	/* inf or NaN */
+	} else {
+	    return x;			/* x is integral */
+	}
 }

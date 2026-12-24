@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * tan().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -132,13 +135,13 @@
  *   @p{__kernel_tan()} once with @p x, 0 and 1, and return its result.
  *   @traced_from{HLRQ_LIBM_TAN_TAN_01, HLRQ_LIBM_TAN_TAN_02}
  * - @llrid{LLRQ_LIBM_TAN_TAN_02}: If @p ix is at least @p{0x7ff00000} (@p x is
- *   an infinity or a NaN), @p tan() shall return @p{x-x}.
+ *   an infinity or a NaN), @p tan() shall return @p{x - x}.
  *   @traced_from{HLRQ_LIBM_TAN_TAN_03, HLRQ_LIBM_TAN_TAN_04}
  * - @llrid{LLRQ_LIBM_TAN_TAN_03}: If @p ix is greater than @p{0x3fe921fb} and
  *   less than @p{0x7ff00000}, @p tan() shall call @p{__ieee754_rem_pio2()} once
  *   with @p x and @p y, and, with @p n the result, call @p{__kernel_tan()} once
- *   with @p{y[0]}, @p{y[1]} and @p{1-((n&1)<<1)} (1 for an even @p n, -1 for an
- *   odd one), and return its result.
+ *   with @p{y[0]}, @p{y[1]} and @p{1 - ((n & 1) << 1)} (1 for an even @p n, -1
+ *   for an odd one), and return its result.
  *   @traced_from{HLRQ_LIBM_TAN_TAN_01}
  *
  * @design
@@ -155,12 +158,12 @@
  *       return its result.
  * 5. Otherwise, if @p ix is greater than or equal to @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_TAN_TAN_02}
- *    1. Return @p{x-x}.
+ *    1. Return @p{x - x}.
  * 6. Otherwise: @llrref{LLRQ_LIBM_TAN_TAN_03}
  *    1. Call @p{__ieee754_rem_pio2()} with the arguments @p x and @p y, and
  *       store the result in @p n.
  *    2. Call @p{__kernel_tan()} with the arguments @p{y[0]}, @p{y[1]} and
- *       @p{1-((n&1)<<1)}, and return its result.
+ *       @p{1 - ((n & 1) << 1)}, and return its result.
  *
  * @calls
  * - `__kernel_tan()`
@@ -169,7 +172,7 @@
 double
 tan(double x)
 {
-	double y[2],z=0.0;
+	double y[2],z = 0.0;
 	int32_t n, ix;
 
     /* High word of x. */
@@ -177,15 +180,19 @@ tan(double x)
 
     /* |x| ~< pi/4 */
 	ix &= 0x7fffffff;
-	if(ix <= 0x3fe921fb) return __kernel_tan(x,z,1);
+	if(ix <= 0x3fe921fb) {
+	    return __kernel_tan(x,z,1);
+	}
 
     /* tan(Inf or NaN) is NaN */
-	else if (ix>=0x7ff00000) return x-x;		/* NaN */
+	else if (ix >= 0x7ff00000) {
+	    return x - x;		/* NaN */
+	}
 
     /* argument reduction needed */
 	else {
 	    n = __ieee754_rem_pio2(x,y);
-	    return __kernel_tan(y[0],y[1],1-((n&1)<<1)); /*   1 -- n even
+	    return __kernel_tan(y[0],y[1],1 - ((n & 1) << 1)); /*   1 -- n even
 							-1 -- n odd */
 	}
 }

@@ -19,6 +19,10 @@
  * of two volatile doubles: the macros that stood for the sums (S1) are written
  * out where they are used; the first comment, which pointed to k_sin.c, is left
  * out; the file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -32,7 +36,7 @@
 #include "math_private.h"
 
 static const double
-half =  0.5;
+half = 0.5;
 
 /*
  * Domain [-0.7854, 0.7854], range ~[-1.89e-22, 1.915e-22]
@@ -46,13 +50,13 @@ S1hi = -0.16666666666666666,		/* -0x15555555555555.0p-55 */
 S1lo = -9.2563760475949941e-18;		/* -0x15580000000000.0p-109 */
 
 static const double
-S2 =  0.0083333333333333332,		/*  0x11111111111111.0p-59 */
+S2 = 0.0083333333333333332,		/*  0x11111111111111.0p-59 */
 S3 = -0.00019841269841269427,		/* -0x1a01a01a019f81.0p-65 */
-S4 =  0.0000027557319223597490,		/*  0x171de3a55560f7.0p-71 */
+S4 = 0.0000027557319223597490,		/*  0x171de3a55560f7.0p-71 */
 S5 = -0.000000025052108218074604,	/* -0x1ae64564f16cad.0p-78 */
-S6 =  1.6059006598854211e-10,		/*  0x161242b90243b5.0p-85 */
+S6 = 1.6059006598854211e-10,		/*  0x161242b90243b5.0p-85 */
 S7 = -7.6429779983024564e-13,		/* -0x1ae42ebd1b2e00.0p-93 */
-S8 =  2.6174587166648325e-15;		/*  0x179372ea0b3f64.0p-101 */
+S8 = 2.6174587166648325e-15;		/*  0x179372ea0b3f64.0p-101 */
 
 /**
  * @funcname __kernel_sinl
@@ -114,33 +118,35 @@ S8 =  2.6174587166648325e-15;		/*  0x179372ea0b3f64.0p-101 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01}: @p{__kernel_sinl()} shall
- *   set @p z to @p{x*x}, @p v to @p{z*x} and @p r to
- *   @p{S2+z*(S3+z*(S4+z*(S5+z*(S6+z*(S7+z*S8)))))}.
+ *   set @p z to @p{x * x}, @p v to @p{z * x} and @p r to
+ *   @p{S2 + z * (S3 + z * (S4 + z * (S5 + z * (S6 + z * (S7 + z * S8)))))}.
  *   @traced_from{HLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01}
  * - @llrid{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_02}: If @p iy is 0,
- *   @p{__kernel_sinl()} shall return @p{x+v*(((long double)S1hi + S1lo)+z*r)}.
+ *   @p{__kernel_sinl()} shall return @p{x + v * (((long double)S1hi + S1lo) +
+ *   z * r)}.
  *   @traced_from{HLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01}
  * - @llrid{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_03}: If @p iy is not 0,
- *   @p{__kernel_sinl()} shall return @p{x-((z*(half*y-v*r)-y)-v*((long
- *   double)S1hi + S1lo))}.
+ *   @p{__kernel_sinl()} shall return @p{x - ((z * (half * y - v * r) - y) - v *
+ *   ((long double)S1hi + S1lo))}.
  *   @traced_from{HLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01}
  *
  * @design
- * 1. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01},
+ * 1. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01},
  *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_02},
  *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_03}
- * 2. Set @p v to @p{z*x}. @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01},
+ * 2. Set @p v to @p{z * x}. @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01},
  *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_02},
  *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_03}
- * 3. Set @p r to @p{S2+z*(S3+z*(S4+z*(S5+z*(S6+z*(S7+z*S8)))))}.
- *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01},
+ * 3. Set @p r to @p{S2 + z * (S3 + z * (S4 + z * (S5 + z * (S6 + z * (S7 + z *
+ *    S8)))))}. @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_01},
  *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_02},
  *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_03}
  * 4. If @p iy is equal to @p 0:
  *    @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_02}
- *    1. Return @p{x+v*(((long double)S1hi + S1lo)+z*r)}.
+ *    1. Return @p{x + v * (((long double)S1hi + S1lo) + z * r)}.
  * 5. Otherwise: @llrref{LLRQ_LIBM_K_SINL_X86_64___KERNEL_SINL_03}
- *    1. Return @p{x-((z*(half*y-v*r)-y)-v*((long double)S1hi + S1lo))}.
+ *    1. Return @p{x - ((z * (half * y - v * r) - y) - v * ((long double)S1hi +
+ *       S1lo))}.
  *
  * @calls
  * None.
@@ -150,9 +156,13 @@ __kernel_sinl(long double x, long double y, int iy)
 {
 	long double z,r,v;
 
-	z	=  x*x;
-	v	=  z*x;
-	r	=  S2+z*(S3+z*(S4+z*(S5+z*(S6+z*(S7+z*S8)))));
-	if(iy==0) return x+v*(((long double)S1hi + S1lo)+z*r);
-	else      return x-((z*(half*y-v*r)-y)-v*((long double)S1hi + S1lo));
+	z = x * x;
+	v = z * x;
+	r = S2 + z * (S3 + z * (S4 + z * (S5 + z * (S6 + z * (S7 + z * S8)))));
+	if(iy == 0) {
+	    return x + v * (((long double)S1hi + S1lo) + z * r);
+	} else {
+	    return x - ((z * (half * y - v * r) - y) -
+		v * ((long double)S1hi + S1lo));
+	}
 }

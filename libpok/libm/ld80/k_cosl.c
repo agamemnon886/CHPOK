@@ -19,6 +19,9 @@
  * of two volatile doubles: the macros that stood for the sums (C1) are written
  * out where they are used; the first comment, which pointed to k_cos.c, is left
  * out; the file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  */
 
 /**
@@ -64,11 +67,11 @@ C1lo = 2.2598839032744733e-18;		/*  0x14d80000000000.0p-111 */
 
 static const double
 C2 = -0.0013888888888888874,		/* -0x16c16c16c16c10.0p-62 */
-C3 =  0.000024801587301571716,		/*  0x1a01a01a018e22.0p-68 */
+C3 = 0.000024801587301571716,		/*  0x1a01a01a018e22.0p-68 */
 C4 = -0.00000027557319215507120,	/* -0x127e4fb7602f22.0p-74 */
-C5 =  0.0000000020876754400407278,	/*  0x11eed8caaeccf1.0p-81 */
+C5 = 0.0000000020876754400407278,	/*  0x11eed8caaeccf1.0p-81 */
 C6 = -1.1470297442401303e-11,		/* -0x19393412bd1529.0p-89 */
-C7 =  4.7383039476436467e-14;		/*  0x1aac9d9af5c43e.0p-97 */
+C7 = 4.7383039476436467e-14;		/*  0x1aac9d9af5c43e.0p-97 */
 
 /**
  * @funcname __kernel_cosl
@@ -128,18 +131,22 @@ C7 =  4.7383039476436467e-14;		/*  0x1aac9d9af5c43e.0p-97 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}: @p{__kernel_cosl()} shall
- *   set @p z to @p{x*x}, @p r to @p{z*(((long double)C1hi +
- *   C1lo)+z*(C2+z*(C3+z*(C4+z*(C5+ z*(C6+z*C7))))))}, @p hz to @p{0.5*z} and
- *   @p w to @p{one-hz}, and return @p{w + (((one-w)-hz) + (z*r-x*y))}.
+ *   set @p z to @p{x * x}, @p r to @p{z * (((long double)C1hi +
+ *   C1lo) + z * (C2 + z * (C3 + z * (C4 + z * (C5 + z * (C6 + z * C7))))))},
+ *   @p hz to @p{0.5 * z} and @p w to @p{one - hz}, and return @p{w + (((one -
+ *   w) - hz) + (z * r - x * y))}.
  *   @traced_from{HLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
  *
  * @design
- * 1. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
- * 2. Set @p r to @p{z*(((long double)C1hi + C1lo)+z*(C2+z*(C3+z*(C4+z*(C5+
- *    z*(C6+z*C7))))))}. @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
- * 3. Set @p hz to @p{0.5*z}. @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
- * 4. Set @p w to @p{one-hz}. @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
- * 5. Return @p{w + (((one-w)-hz) + (z*r-x*y))}.
+ * 1. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
+ * 2. Set @p r to @p{z * (((long double)C1hi + C1lo) + z * (C2 + z * (C3 + z *
+ *    (C4 + z * (C5 + z * (C6 + z * C7))))))}.
+ *    @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
+ * 3. Set @p hz to @p{0.5 * z}.
+ *    @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
+ * 4. Set @p w to @p{one - hz}.
+ *    @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
+ * 5. Return @p{w + (((one - w) - hz) + (z * r - x * y))}.
  *    @llrref{LLRQ_LIBM_K_COSL_X86_64___KERNEL_COSL_01}
  *
  * @calls
@@ -150,10 +157,10 @@ __kernel_cosl(long double x, long double y)
 {
 	long double hz,z,r,w;
 
-	z  = x*x;
-	r  = z*(((long double)C1hi + C1lo)+z*(C2+z*(C3+z*(C4+z*(C5+
-	    z*(C6+z*C7))))));
-	hz = 0.5*z;
-	w  = one-hz;
-	return w + (((one-w)-hz) + (z*r-x*y));
+	z = x * x;
+	r = z * (((long double)C1hi + C1lo) + z * (C2 + z * (C3 + z * (C4 +
+	    z * (C5 + z * (C6 + z * C7))))));
+	hz = 0.5 * z;
+	w = one - hz;
+	return w + (((one - w) - hz) + (z * r - x * y));
 }

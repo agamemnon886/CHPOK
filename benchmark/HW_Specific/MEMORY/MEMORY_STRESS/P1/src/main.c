@@ -26,7 +26,7 @@
  * targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the value read by the walk is
- * marked as not used.
+ * marked as not used. One space on each side of the binary operators.
  *
  ******************************************************************************/
 
@@ -103,12 +103,12 @@ void* mem_thread_func_0(void)
         if(current_bank == 0)
         {
             start_address = data0;
-            end_address =  MIN((data0 + DATA_SIZE), (data0 + WALK_SIZE));
+            end_address = MIN((data0 + DATA_SIZE), (data0 + WALK_SIZE));
         }
         else
         {
             start_address = data1;
-            end_address =  MIN((data1 + DATA_SIZE), (data1 + WALK_SIZE));
+            end_address = MIN((data1 + DATA_SIZE), (data1 + WALK_SIZE));
         }
 
         /* Walk the memory */
@@ -152,10 +152,10 @@ int main()
 
 
     /* Set MEM manipulation process */
-    tattr_mem_0.ENTRY_POINT   = mem_thread_func_0;
-    tattr_mem_0.DEADLINE      = HARD;
-    tattr_mem_0.PERIOD        = 200000000;
-    tattr_mem_0.STACK_SIZE    = 8192;
+    tattr_mem_0.ENTRY_POINT = mem_thread_func_0;
+    tattr_mem_0.DEADLINE = HARD;
+    tattr_mem_0.PERIOD = 200000000;
+    tattr_mem_0.STACK_SIZE = 8192;
     tattr_mem_0.TIME_CAPACITY = 200000000;
     tattr_mem_0.BASE_PRIORITY = 1;
     memcpy(tattr_mem_0.NAME, "MEM_A653\0", 9 * sizeof(char));

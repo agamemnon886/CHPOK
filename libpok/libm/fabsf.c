@@ -29,6 +29,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * fabsf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -109,7 +111,7 @@
  * 1. Use the macro @p GET_FLOAT_WORD() with the arguments @p ix and @p x.
  *    @llrref{LLRQ_LIBM_FABSF_FABSF_01}
  * 2. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
- *    @p{ix&0x7fffffff}. @llrref{LLRQ_LIBM_FABSF_FABSF_01}
+ *    @p{ix & 0x7fffffff}. @llrref{LLRQ_LIBM_FABSF_FABSF_01}
  * 3. Return @p x. @llrref{LLRQ_LIBM_FABSF_FABSF_01}
  *
  * @calls
@@ -120,6 +122,6 @@ fabsf(float x)
 {
 	uint32_t ix;
 	GET_FLOAT_WORD(ix,x);
-	SET_FLOAT_WORD(x,ix&0x7fffffff);
+	SET_FLOAT_WORD(x,ix & 0x7fffffff);
         return x;
 }

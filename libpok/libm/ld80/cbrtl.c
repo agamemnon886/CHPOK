@@ -27,6 +27,10 @@
  * <ieeefp.h>, for i386; the alias of the binary128 name (__weak_reference),
  * which libpok doesn't have, is left out; the file and the function have
  * Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -146,11 +150,11 @@ static const unsigned
  *   and @p x to @p{u.e}.
  *   @traced_from{HLRQ_LIBM_CBRTL_X86_64_CBRTL_01}
  * - @llrid{LLRQ_LIBM_CBRTL_X86_64_CBRTL_07}: If @p x is finite and not zero and
- *   @p{k % 3} is 1 or -2, @p cbrtl() shall set @p x to @p{2*x} and decrement
+ *   @p{k % 3} is 1 or -2, @p cbrtl() shall set @p x to @p{2 * x} and decrement
  *   @p k.
  *   @traced_from{HLRQ_LIBM_CBRTL_X86_64_CBRTL_01}
  * - @llrid{LLRQ_LIBM_CBRTL_X86_64_CBRTL_08}: If @p x is finite and not zero and
- *   @p{k % 3} is 2 or -1, @p cbrtl() shall set @p x to @p{4*x} and subtract 2
+ *   @p{k % 3} is 2 or -1, @p cbrtl() shall set @p x to @p{4 * x} and subtract 2
  *   from @p k.
  *   @traced_from{HLRQ_LIBM_CBRTL_X86_64_CBRTL_01}
  * - @llrid{LLRQ_LIBM_CBRTL_X86_64_CBRTL_09}: If @p x is finite and not zero and
@@ -163,9 +167,9 @@ static const unsigned
  *   and @p dt to @p ft, then twice @p dr to @p{dt * dt * dt} and @p dt to
  *   @p{dt * (dx + dx + dr) / (dx + dr + dr)}, set @p vd2 to @p{0x1.0p32},
  *   @p vd1 to @p{0x1.0p-31} and @p t to @p{dt + ((long double)vd2 + vd1) -
- *   0x1.0p32}, @p s to @p{t*t}, @p r to @p{x/s}, @p w to @p{t+t}, @p r to
- *   @p{(r-t)/(w+r)} and @p t to @p{t+t*r}, multiply @p t by @p{v.e} and return
- *   @p t.
+ *   0x1.0p32}, @p s to @p{t * t}, @p r to @p{x / s}, @p w to @p{t + t}, @p r to
+ *   @p{(r - t) / (w + r)} and @p t to @p{t + t * r}, multiply @p t by @p{v.e}
+ *   and return @p t.
  *   @traced_from{HLRQ_LIBM_CBRTL_X86_64_CBRTL_01}
  *
  * @design
@@ -224,11 +228,11 @@ static const unsigned
  *     @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_08},
  *     @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_09}
  *     1. Case @p 1 and case @p -2: @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_07}
- *        1. Set @p x to @p{2*x}.
+ *        1. Set @p x to @p{2 * x}.
  *        2. Decrement @p k.
  *        3. Leave the switch.
  *     2. Case @p 2 and case @p -1: @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_08}
- *        1. Set @p x to @p{4*x}.
+ *        1. Set @p x to @p{4 * x}.
  *        2. Subtract @p 2 from @p k.
  *        3. Leave the switch.
  * 11. Set @p{v.xbits.expsign} to @p{(expsign & 0x8000) | (LDBL_EXP_BIAS + k /
@@ -250,11 +254,12 @@ static const unsigned
  * 22. Set @p vd1 to @p{0x1.0p-31}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
  * 23. Set @p t to @p{dt + ((long double)vd2 + vd1) - 0x1.0p32}.
  *     @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
- * 24. Set @p s to @p{t*t}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
- * 25. Set @p r to @p{x/s}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
- * 26. Set @p w to @p{t+t}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
- * 27. Set @p r to @p{(r-t)/(w+r)}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
- * 28. Set @p t to @p{t+t*r}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
+ * 24. Set @p s to @p{t * t}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
+ * 25. Set @p r to @p{x / s}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
+ * 26. Set @p w to @p{t + t}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
+ * 27. Set @p r to @p{(r - t) / (w + r)}.
+ *     @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
+ * 28. Set @p t to @p{t + t * r}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
  * 29. Multiply @p t by @p{v.e}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
  * 30. Return @p{(t)}. @llrref{LLRQ_LIBM_CBRTL_X86_64_CBRTL_10}
  *
@@ -280,19 +285,22 @@ cbrtl(long double x)
 	 * If x = +-Inf, then cbrt(x) = +-Inf.
 	 * If x = NaN, then cbrt(x) = NaN.
 	 */
-	if (k == LDBL_EXP_BIAS + LDBL_MAX_EXP)
+	if (k == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
 		return (x + x);
+	}
 
 	if (k == 0) {
 		/* If x = +-0, then cbrt(x) = +-0. */
-		if ((u.bits.manh | u.bits.manl) == 0)
+		if ((u.bits.manh | u.bits.manl) == 0) {
 			return (x);
+		}
 		/* Adjust subnormal numbers. */
 		u.e *= 0x1.0p514;
 		k = u.bits.exp;
 		k -= LDBL_EXP_BIAS + 514;
-	} else
+	} else {
 		k -= LDBL_EXP_BIAS;
+	}
 	u.xbits.expsign = LDBL_EXP_BIAS;
 	v.e = 1;
 
@@ -300,12 +308,12 @@ cbrtl(long double x)
 	switch (k % 3) {
 	case 1:
 	case -2:
-		x = 2*x;
+		x = 2 * x;
 		k--;
 		break;
 	case 2:
 	case -1:
-		x = 4*x;
+		x = 4 * x;
 		k -= 2;
 		break;
 	}
@@ -346,11 +354,11 @@ cbrtl(long double x)
 	 * Final step Halley iteration to 64 or 113 bits with
 	 * error < 0.667 ulps
 	 */
-	s=t*t;				/* t*t is exact */
-	r=x/s;				/* error <= 0.5 ulps; |r| < |t| */
-	w=t+t;				/* t+t is exact */
-	r=(r-t)/(w+r);			/* r-t is exact; w+r ~= 3*t */
-	t=t+t*r;			/* error <= (0.5 + 0.5/3) * ulp */
+	s = t * t;				/* t*t is exact */
+	r = x / s; /* error <= 0.5 ulps; |r| < |t| */
+	w = t + t;				/* t+t is exact */
+	r = (r - t) / (w + r);			/* r-t is exact; w+r ~= 3*t */
+	t = t + t * r;			/* error <= (0.5 + 0.5/3) * ulp */
 
 	t *= v.e;
 	return (t);

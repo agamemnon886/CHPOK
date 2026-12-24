@@ -38,7 +38,8 @@
  * what the arithmetic and the conversions of binary128 numbers need of them,
  * with float128_t, float64_t and float32_t the types of the compiler, the
  * structures and the unions typedefs without a tag, reserved names for the
- * external functions, the functions of tf.c, and Doxygen headers.
+ * external functions, the functions of tf.c, and Doxygen headers. One space on
+ * each side of the binary operators.
  */
 
 /*
@@ -199,7 +200,7 @@ typedef union {
  * @row{a, @d{The bits of the number.}}
  * @endtable
  */
-#define signF32UI( a ) ((bool) ((uint32_t) (a)>>31))
+#define signF32UI( a ) ((bool) ((uint32_t) (a) >> 31))
 
 /**
  * @macroname expF32UI
@@ -212,7 +213,7 @@ typedef union {
  * @row{a, @d{The bits of the number.}}
  * @endtable
  */
-#define expF32UI( a ) ((int_fast16_t) ((a)>>23) & 0xFF)
+#define expF32UI( a ) ((int_fast16_t) ((a) >> 23) & 0xFF)
 
 /**
  * @macroname fracF32UI
@@ -242,7 +243,7 @@ typedef union {
  * @endtable
  */
 #define packToF32UI( sign, exp, sig ) \
-    (((uint32_t) (sign)<<31) + ((uint32_t) (exp)<<23) + (sig))
+    (((uint32_t) (sign) << 31) + ((uint32_t) (exp) << 23) + (sig))
 
 /**
  * @macroname softfloat_isSigNaNF32UI
@@ -268,7 +269,7 @@ typedef union {
  * @row{a, @d{The bits of the number.}}
  * @endtable
  */
-#define signF64UI( a ) ((bool) ((uint64_t) (a)>>63))
+#define signF64UI( a ) ((bool) ((uint64_t) (a) >> 63))
 
 /**
  * @macroname expF64UI
@@ -281,7 +282,7 @@ typedef union {
  * @row{a, @d{The bits of the number.}}
  * @endtable
  */
-#define expF64UI( a ) ((int_fast16_t) ((a)>>52) & 0x7FF)
+#define expF64UI( a ) ((int_fast16_t) ((a) >> 52) & 0x7FF)
 
 /**
  * @macroname fracF64UI
@@ -311,8 +312,8 @@ typedef union {
  * @endtable
  */
 #define packToF64UI( sign, exp, sig ) \
-    ((uint64_t) (((uint_fast64_t) (sign)<<63) \
-        + ((uint_fast64_t) (exp)<<52) + (sig)))
+    ((uint64_t) (((uint_fast64_t) (sign) << 63) \
+        + ((uint_fast64_t) (exp) << 52) + (sig)))
 
 /**
  * @macroname softfloat_isSigNaNF64UI
@@ -340,7 +341,7 @@ typedef union {
  * @row{a64, @d{The upper 64 bits of the number.}}
  * @endtable
  */
-#define signF128UI64( a64 ) ((bool) ((uint64_t) (a64)>>63))
+#define signF128UI64( a64 ) ((bool) ((uint64_t) (a64) >> 63))
 
 /**
  * @macroname expF128UI64
@@ -353,7 +354,7 @@ typedef union {
  * @row{a64, @d{The upper 64 bits of the number.}}
  * @endtable
  */
-#define expF128UI64( a64 ) ((int_fast32_t) ((a64)>>48) & 0x7FFF)
+#define expF128UI64( a64 ) ((int_fast32_t) ((a64) >> 48) & 0x7FFF)
 
 /**
  * @macroname fracF128UI64
@@ -383,7 +384,7 @@ typedef union {
  * @endtable
  */
 #define packToF128UI64( sign, exp, sig64 ) \
-    (((uint_fast64_t) (sign)<<63) + ((uint_fast64_t) (exp)<<48) + (sig64))
+    (((uint_fast64_t) (sign) << 63) + ((uint_fast64_t) (exp) << 48) + (sig64))
 
 /**
  * @macroname isNaNF128UI

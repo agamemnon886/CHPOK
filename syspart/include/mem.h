@@ -34,6 +34,9 @@
  * result of the syscall to uintptr_t before the pointer (-Werror: a cast to a
  * pointer from an integer of another size); the comments of both functions
  * say that the kernel returns the address as an int32_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 #ifndef POK_SYSNET_MEM_H
@@ -52,7 +55,7 @@
  * @row{size, @d{The alignment, a power of 2.}}
  * @endtable
  */
-#define ALIGN_UP(addr,size) (((addr)+((size)-1U))&(~((size)-1U)))
+#define ALIGN_UP(addr,size) (((addr) + ((size) - 1U)) & (~((size) - 1U)))
 
 /*
  * Returns the physical address of an address of the partition (a syscall).

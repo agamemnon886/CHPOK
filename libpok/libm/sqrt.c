@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * sqrt().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -115,10 +117,13 @@ double sqrt (double x)		/* wrapper sqrt */
 #else
 	double z;
 	z = __ieee754_sqrt(x);
-	if(isnan(x)) return z;
-	if(x<0.0) {
-	    return -1.0;
-	} else
+	if(isnan(x)) {
 	    return z;
+	}
+	if(x < 0.0) {
+	    return -1.0;
+	} else {
+	    return z;
+	}
 #endif
 }

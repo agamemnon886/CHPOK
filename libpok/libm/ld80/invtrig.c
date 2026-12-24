@@ -44,6 +44,9 @@
  * libpok/libm/<arch>/_fpmath.h and math_private.h; the type LONGDOUBLE of the
  * header (a struct for STRUCT_DECLS, which nothing defines) is long double; the
  * file and the functions have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -59,17 +62,17 @@
  * asinl() and acosl()
  */
 static const long double
-pS0 =  1.66666666666666666631e-01L,
+pS0 = 1.66666666666666666631e-01L,
 pS1 = -4.16313987993683104320e-01L,
-pS2 =  3.69068046323246813704e-01L,
+pS2 = 3.69068046323246813704e-01L,
 pS3 = -1.36213932016738603108e-01L,
-pS4 =  1.78324189708471965733e-02L,
+pS4 = 1.78324189708471965733e-02L,
 pS5 = -2.19216428382605211588e-04L,
 pS6 = -7.10526623669075243183e-06L,
 qS1 = -2.94788392796209867269e+00L,
-qS2 =  3.27309890266528636716e+00L,
+qS2 = 3.27309890266528636716e+00L,
 qS3 = -1.68285799854822427013e+00L,
-qS4 =  3.90699412641738801874e-01L,
+qS4 = 3.90699412641738801874e-01L,
 qS5 = -3.14365703596053263322e-02L;
 
 /*

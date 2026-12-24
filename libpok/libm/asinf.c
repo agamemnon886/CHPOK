@@ -28,6 +28,8 @@
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * asinf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -120,11 +122,14 @@ asinf(float x)		/* wrapper asinf */
 #else
 	float z;
 	z = __ieee754_asinf(x);
-	if(_LIB_VERSION == _IEEE_ || isnanf(x)) return z;
-	if(fabsf(x)>(float)1.0) {
+	if(_LIB_VERSION == _IEEE_ || isnanf(x)) {
+	    return z;
+	}
+	if(fabsf(x) > (float)1.0) {
 	    /* asinf(|x|>1) */
 	    return (float)__kernel_standard((double)x,(double)x,102);
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

@@ -18,6 +18,8 @@
  * parameter (it returns a constant).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: log() is defined with a prototype.
+ * One space on each side of the binary operators; the bodies of if, else and
+ * loops are in braces.
  *
  ******************************************************************************/
 
@@ -57,8 +59,8 @@ static float gaussian()
 {
     static int ready = 0;       /* flag to indicated stored value */
     static float gstore;        /* place to store other value */
-    static float rconst1 = (float)(2.0/RAND_MAX);
-    static float rconst2 = (float)(RAND_MAX/2.0);
+    static float rconst1 = (float)(2.0 / RAND_MAX);
+    static float rconst2 = (float)(RAND_MAX / 2.0);
     float v1,v2,r,fac;
     float gaus;
 
@@ -68,19 +70,19 @@ static float gaussian()
             v2 = (float)rand() - rconst2;
             v1 *= rconst1;
             v2 *= rconst1;
-            r = v1*v1 + v2*v2;
+            r = v1 * v1 + v2 * v2;
         while (r > 1.0f) {
             v1 = (float)rand() - rconst2;
             v2 = (float)rand() - rconst2;
             v1 *= rconst1;
             v2 *= rconst1;
-            r = v1*v1 + v2*v2;
+            r = v1 * v1 + v2 * v2;
         }       /* make radius less than 1 */
 
 /* remap v1 and v2 to two Gaussian numbers */
-        fac = sqrt(-2.0f*log(r)/r);
-        gstore = v1*fac;        /* store one */
-        gaus = v2*fac;          /* return one */
+        fac = sqrt(-2.0f * log(r) / r);
+        gstore = v1 * fac;        /* store one */
+        gaus = v2 * fac;          /* return one */
         ready = 1;              /* set ready flag */
     }
 
@@ -116,29 +118,32 @@ float lms(float x,float d,float *b,int l,
     static float px[51];      /* max L = 50 */
     static float sigma = 2.0; /* start at 2 and update internally */
 
-    px[0]=x;
+    px[0] = x;
 
 /* calculate filter output */
-    y=b[0]*px[0];
+    y = b[0] * px[0];
 #ifdef DEBUG
     OUTPUT("l=%d\n",l);
 #endif
-    for(ll = 1 ; ll <= l ; ll++)
-        y=y+b[ll]*px[ll];
+    for(ll = 1 ; ll <= l ; ll++) {
+        y = y + b[ll] * px[ll];
+    }
 
 /* error signal */
-    e=d-y;
+    e = d - y;
 
 /* update sigma */
-    sigma=alpha*(px[0]*px[0])+(1-alpha)*sigma;
-    mu_e=mu*e/sigma;
+    sigma = alpha * (px[0] * px[0]) + (1 - alpha) * sigma;
+    mu_e = mu * e / sigma;
 
 /* update coefficients */
-    for(ll = 0 ; ll <= l ; ll++)
-        b[ll]=b[ll]+mu_e*px[ll];
+    for(ll = 0 ; ll <= l ; ll++) {
+        b[ll] = b[ll] + mu_e * px[ll];
+    }
 /* update history */
-    for(ll = l ; ll >= 1 ; ll--)
-        px[ll]=px[ll-1];
+    for(ll = l ; ll >= 1 ; ll--) {
+        px[ll] = px[ll - 1];
+    }
 
     return(y);
 }
@@ -169,14 +174,14 @@ void* lms_thread(void)
 
         /* create signal plus noise */
             signal_amp = sqrt(2.0);
-            noise_amp = 0.2*sqrt(12.0);
-            arg = 2.0*PI/20.0;
+            noise_amp = 0.2 * sqrt(12.0);
+            arg = 2.0 * PI / 20.0;
             for(k = 0 ; k < N ; k++) {
-                d[k] = signal_amp*sin(arg*k) + noise_amp*gaussian();
+                d[k] = signal_amp * sin(arg * k) + noise_amp * gaussian();
             }
 
         /* scale based on L */
-            mu = 2.0*mu/(L+1);
+            mu = 2.0 * mu / (L + 1);
 
             x = 0.0;
             for(k = 0 ; k < N ; k++) {
@@ -209,10 +214,10 @@ int main()
 
 
     /* Set LMS manipulation process */
-    th_attr_lms.ENTRY_POINT   = lms_thread;
-    th_attr_lms.DEADLINE      = HARD;
-    th_attr_lms.PERIOD        = 100000000;
-    th_attr_lms.STACK_SIZE    = 4096;
+    th_attr_lms.ENTRY_POINT = lms_thread;
+    th_attr_lms.DEADLINE = HARD;
+    th_attr_lms.PERIOD = 100000000;
+    th_attr_lms.STACK_SIZE = 4096;
     th_attr_lms.TIME_CAPACITY = 100000000;
     th_attr_lms.BASE_PRIORITY = 1;
     memcpy(th_attr_lms.NAME, "LMS_A653\0", 9 * sizeof(char));

@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __ieee754_asin().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -85,22 +88,22 @@
 #include "math_private.h"
 
 static const double
-one =  1.00000000000000000000e+00, /* 0x3FF00000, 0x00000000 */
-huge =  1.000e+300,
-pio2_hi =  1.57079632679489655800e+00, /* 0x3FF921FB, 0x54442D18 */
-pio2_lo =  6.12323399573676603587e-17, /* 0x3C91A626, 0x33145C07 */
-pio4_hi =  7.85398163397448278999e-01, /* 0x3FE921FB, 0x54442D18 */
+one = 1.00000000000000000000e+00, /* 0x3FF00000, 0x00000000 */
+huge = 1.000e+300,
+pio2_hi = 1.57079632679489655800e+00, /* 0x3FF921FB, 0x54442D18 */
+pio2_lo = 6.12323399573676603587e-17, /* 0x3C91A626, 0x33145C07 */
+pio4_hi = 7.85398163397448278999e-01, /* 0x3FE921FB, 0x54442D18 */
 	/* coefficient for R(x^2) */
-pS0 =  1.66666666666666657415e-01, /* 0x3FC55555, 0x55555555 */
+pS0 = 1.66666666666666657415e-01, /* 0x3FC55555, 0x55555555 */
 pS1 = -3.25565818622400915405e-01, /* 0xBFD4D612, 0x03EB6F7D */
-pS2 =  2.01212532134862925881e-01, /* 0x3FC9C155, 0x0E884455 */
+pS2 = 2.01212532134862925881e-01, /* 0x3FC9C155, 0x0E884455 */
 pS3 = -4.00555345006794114027e-02, /* 0xBFA48228, 0xB5688F3B */
-pS4 =  7.91534994289814532176e-04, /* 0x3F49EFE0, 0x7501B288 */
-pS5 =  3.47933107596021167570e-05, /* 0x3F023DE1, 0x0DFDF709 */
+pS4 = 7.91534994289814532176e-04, /* 0x3F49EFE0, 0x7501B288 */
+pS5 = 3.47933107596021167570e-05, /* 0x3F023DE1, 0x0DFDF709 */
 qS1 = -2.40339491173441421878e+00, /* 0xC0033A27, 0x1C8A2D4B */
-qS2 =  2.02094576023350569471e+00, /* 0x40002AE5, 0x9C598AC8 */
+qS2 = 2.02094576023350569471e+00, /* 0x40002AE5, 0x9C598AC8 */
 qS3 = -6.88283971605453293030e-01, /* 0xBFE6066C, 0x1B8D0159 */
-qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
+qS4 = 7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
 
 /**
  * @funcname __ieee754_asin
@@ -172,35 +175,35 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_01}: If @p ix is at least
- *   @p{0x3ff00000} and @p{((ix-0x3ff00000)|lx)} is 0 (@p x is 1 or -1),
- *   @p{__ieee754_asin()} shall return @p{x*pio2_hi+x*pio2_lo}.
+ *   @p{0x3ff00000} and @p{((ix - 0x3ff00000) | lx)} is 0 (@p x is 1 or -1),
+ *   @p{__ieee754_asin()} shall return @p{x * pio2_hi + x * pio2_lo}.
  *   @traced_from{HLRQ_LIBM_E_ASIN___IEEE754_ASIN_01}
  * - @llrid{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_02}: If @p ix is at least
- *   @p{0x3ff00000} and @p{((ix-0x3ff00000)|lx)} is not 0 (@p x is a number of
- *   magnitude greater than 1, an infinity or a NaN), @p{__ieee754_asin()} shall
- *   return @p{(x-x)/(x-x)}.
+ *   @p{0x3ff00000} and @p{((ix - 0x3ff00000) | lx)} is not 0 (@p x is a number
+ *   of magnitude greater than 1, an infinity or a NaN), @p{__ieee754_asin()}
+ *   shall return @p{(x - x) / (x - x)}.
  *   @traced_from{HLRQ_LIBM_E_ASIN___IEEE754_ASIN_03,
  *     HLRQ_LIBM_E_ASIN___IEEE754_ASIN_04}
  * - @llrid{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_03}: If @p ix is less than
- *   @p{0x3e400000} (@p{huge+x} is then greater than @p one),
+ *   @p{0x3e400000} (@p{huge + x} is then greater than @p one),
  *   @p{__ieee754_asin()} shall return @p x.
  *   @traced_from{HLRQ_LIBM_E_ASIN___IEEE754_ASIN_01,
  *     HLRQ_LIBM_E_ASIN___IEEE754_ASIN_02}
  * - @llrid{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_04}: If @p ix is at least
  *   @p{0x3e400000} and less than @p{0x3fe00000}, @p{__ieee754_asin()} shall
- *   return @p{x+x*w}, with @p w the quotient @p{p/q} of the polynomials @p p
- *   (of @p pS0 to @p pS5) and @p q (of @p one and @p qS1 to @p qS4) in @p t,
- *   the square of @p x.
+ *   return @p{x + x * w}, with @p w the quotient @p{p / q} of the polynomials
+ *   @p p (of @p pS0 to @p pS5) and @p q (of @p one and @p qS1 to @p qS4) in
+ *   @p t, the square of @p x.
  *   @traced_from{HLRQ_LIBM_E_ASIN___IEEE754_ASIN_01}
  * - @llrid{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05}: If @p ix is at least
  *   @p{0x3fe00000} and less than @p{0x3ff00000}, @p{__ieee754_asin()} shall
  *   call @p fabs() once with @p x and @p{__ieee754_sqrt()} once with @p t,
- *   @p{(one-fabs(x))*0.5}, and, with @p s the result and @p p and @p q the
- *   polynomials in @p t, set @p t to @p{pio2_hi-(2.0*(s+s*w)-pio2_lo)}, @p w
- *   @p{p/q}, if @p ix is at least @p{0x3FEF3333}, and to @p{pio4_hi-(p-q)} with
- *   @p p @p{2.0*s*r-(pio2_lo-2.0*c)} and @p q @p{pio4_hi-2.0*w}, @p w @p s with
- *   its low word set to 0, @p c @p{(t-w*w)/(s+w)} and @p r @p{p/q}, if it is
- *   not.
+ *   @p{(one - fabs(x)) * 0.5}, and, with @p s the result and @p p and @p q the
+ *   polynomials in @p t, set @p t to @p{pio2_hi - (2.0 * (s + s * w) -
+ *   pio2_lo)}, @p w @p{p / q}, if @p ix is at least @p{0x3FEF3333}, and to
+ *   @p{pio4_hi - (p - q)} with @p p @p{2.0 * s * r - (pio2_lo - 2.0 * c)} and
+ *   @p q @p{pio4_hi - 2.0 * w}, @p w @p s with its low word set to 0, @p c
+ *   @p{(t - w * w) / (s + w)} and @p r @p{p / q}, if it is not.
  *   @traced_from{HLRQ_LIBM_E_ASIN___IEEE754_ASIN_01}
  * - @llrid{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}: If @p ix is at least
  *   @p{0x3fe00000} and less than @p{0x3ff00000}, @p{__ieee754_asin()} shall
@@ -221,7 +224,7 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_04},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
- * 3. Set @p ix to @p{hx&0x7fffffff}.
+ * 3. Set @p ix to @p{hx & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_01},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_02},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_03},
@@ -232,30 +235,33 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_01},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_02}
  *    1. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
- *    2. If @p{((ix-0x3ff00000)|lx)} is equal to @p 0:
+ *    2. If @p{((ix - 0x3ff00000) | lx)} is equal to @p 0:
  *       @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_01}
- *       1. Return @p{x*pio2_hi+x*pio2_lo}.
- *    3. Return @p{(x-x)/(x-x)}. @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_02}
+ *       1. Return @p{x * pio2_hi + x * pio2_lo}.
+ *    3. Return @p{(x - x) / (x - x)}.
+ *       @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_02}
  * 5. Otherwise, if @p ix is less than @p{0x3fe00000}:
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_03},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_04}
  *    1. If @p ix is less than @p{0x3e400000}:
  *       @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_03}
- *       1. If @p{huge+x} is greater than @p{one}:
+ *       1. If @p{huge + x} is greater than @p{one}:
  *          1. Return @p x.
- *    2. Set @p t to @p{x*x}. @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_04}
- *    3. Set @p p to @p{t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))))}.
- *    4. Set @p q to @p{one+t*(qS1+t*(qS2+t*(qS3+t*qS4)))}.
- *    5. Set @p w to @p{p/q}.
- *    6. Return @p{x+x*w}.
- * 6. Set @p w to @p{one-fabs(x)}. @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05},
- *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
- * 7. Set @p t to @p{w*0.5}. @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05},
- *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
- * 8. Set @p p to @p{t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))))}.
+ *    2. Set @p t to @p{x * x}. @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_04}
+ *    3. Set @p p to @p{t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 +
+ *       t * pS5)))))}.
+ *    4. Set @p q to @p{one + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)))}.
+ *    5. Set @p w to @p{p / q}.
+ *    6. Return @p{x + x * w}.
+ * 6. Set @p w to @p{one - fabs(x)}.
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
- * 9. Set @p q to @p{one+t*(qS1+t*(qS2+t*(qS3+t*qS4)))}.
+ * 7. Set @p t to @p{w * 0.5}. @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05},
+ *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
+ * 8. Set @p p to @p{t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 + t *
+ *    pS5)))))}. @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05},
+ *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
+ * 9. Set @p q to @p{one + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)))}.
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05},
  *    @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
  * 10. Call @p{__ieee754_sqrt()} with the argument @p t, and store the result in
@@ -263,16 +269,16 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
  *     @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
  * 11. If @p ix is greater than or equal to @p{0x3FEF3333}:
  *     @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05}
- *     1. Set @p w to @p{p/q}.
- *     2. Set @p t to @p{pio2_hi-(2.0*(s+s*w)-pio2_lo)}.
+ *     1. Set @p w to @p{p / q}.
+ *     2. Set @p t to @p{pio2_hi - (2.0 * (s + s * w) - pio2_lo)}.
  * 12. Otherwise: @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_05}
  *     1. Set @p w to @p s.
  *     2. Use the macro @p SET_LOW_WORD() with the arguments @p w and @p 0.
- *     3. Set @p c to @p{(t-w*w)/(s+w)}.
- *     4. Set @p r to @p{p/q}.
- *     5. Set @p p to @p{2.0*s*r-(pio2_lo-2.0*c)}.
- *     6. Set @p q to @p{pio4_hi-2.0*w}.
- *     7. Set @p t to @p{pio4_hi-(p-q)}.
+ *     3. Set @p c to @p{(t - w * w) / (s + w)}.
+ *     4. Set @p r to @p{p / q}.
+ *     5. Set @p p to @p{2.0 * s * r - (pio2_lo - 2.0 * c)}.
+ *     6. Set @p q to @p{pio4_hi - 2.0 * w}.
+ *     7. Set @p t to @p{pio4_hi - (p - q)}.
  * 13. If @p hx is greater than @p 0:
  *     @llrref{LLRQ_LIBM_E_ASIN___IEEE754_ASIN_06}
  *     1. Return @p t.
@@ -291,41 +297,49 @@ __ieee754_asin(double x)
 
 	t = 0;
 	GET_HIGH_WORD(hx,x);
-	ix = hx&0x7fffffff;
-	if(ix>= 0x3ff00000) {		/* |x|>= 1 */
+	ix = hx & 0x7fffffff;
+	if(ix >= 0x3ff00000) {		/* |x|>= 1 */
 	    uint32_t lx;
 	    GET_LOW_WORD(lx,x);
-	    if(((ix-0x3ff00000)|lx)==0)
+	    if(((ix - 0x3ff00000) | lx) == 0) {
 		    /* asin(1)=+-pi/2 with inexact */
-		return x*pio2_hi+x*pio2_lo;
-	    return (x-x)/(x-x);		/* asin(|x|>1) is NaN */
-	} else if (ix<0x3fe00000) {	/* |x|<0.5 */
-	    if(ix<0x3e400000) {		/* if |x| < 2**-27 */
-			if(huge+x>one) return x;/* return x with inexact if x!=0*/
+		return x * pio2_hi + x * pio2_lo;
 	    }
-		t = x*x;
-		p = t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))));
-		q = one+t*(qS1+t*(qS2+t*(qS3+t*qS4)));
-		w = p/q;
-		return x+x*w;
+	    return (x - x) / (x - x);		/* asin(|x|>1) is NaN */
+	} else if (ix < 0x3fe00000) {	/* |x|<0.5 */
+	    if(ix < 0x3e400000) {		/* if |x| < 2**-27 */
+			if(huge + x > one) {
+			    return x;/* return x with inexact if x!=0*/
+			}
+	    }
+		t = x * x;
+		p = t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 +
+		    t * pS5)))));
+		q = one + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)));
+		w = p / q;
+		return x + x * w;
 	}
 	/* 1> |x|>= 0.5 */
-	w = one-fabs(x);
-	t = w*0.5;
-	p = t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))));
-	q = one+t*(qS1+t*(qS2+t*(qS3+t*qS4)));
+	w = one - fabs(x);
+	t = w * 0.5;
+	p = t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 + t * pS5)))));
+	q = one + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)));
 	s = __ieee754_sqrt(t);
-	if(ix>=0x3FEF3333) { 	/* if |x| > 0.975 */
-	    w = p/q;
-	    t = pio2_hi-(2.0*(s+s*w)-pio2_lo);
+	if(ix >= 0x3FEF3333) { 	/* if |x| > 0.975 */
+	    w = p / q;
+	    t = pio2_hi - (2.0 * (s + s * w) - pio2_lo);
 	} else {
-	    w  = s;
+	    w = s;
 	    SET_LOW_WORD(w,0);
-	    c  = (t-w*w)/(s+w);
-	    r  = p/q;
-	    p  = 2.0*s*r-(pio2_lo-2.0*c);
-	    q  = pio4_hi-2.0*w;
-	    t  = pio4_hi-(p-q);
+	    c = (t - w * w) / (s + w);
+	    r = p / q;
+	    p = 2.0 * s * r - (pio2_lo - 2.0 * c);
+	    q = pio4_hi - 2.0 * w;
+	    t = pio4_hi - (p - q);
 	}
-	if(hx>0) return t; else return -t;
+	if(hx > 0) {
+	    return t;
+	} else {
+	    return -t;
+	}
 }

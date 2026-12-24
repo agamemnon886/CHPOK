@@ -77,6 +77,9 @@
  * the results of the kernel's services are EOK and the error numbers of POSIX
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
  * instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -472,7 +475,7 @@ static size_t jet_console_read_common(jet_console_t* console, char* s,
          break;
       }
 
-      res+= bytes;
+      res += bytes;
       length_rest -= bytes;
       s_rest += bytes;
    }
@@ -639,7 +642,7 @@ static size_t jet_console_write_common(jet_console_t* console,
    {
       size_t bytes = console->write_stream->write(s_rest, length_rest);
 
-      res+= bytes;
+      res += bytes;
       length_rest -= bytes;
       s_rest += bytes;
    }

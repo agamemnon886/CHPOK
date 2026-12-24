@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * log2f().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -126,15 +128,19 @@ log2f(float x)		/* wrapper log2f */
 #else
 	float z;
 	z = __ieee754_log2f(x);
-	if(_LIB_VERSION == _IEEE_ || isnanf(x)) return z;
-	if(x<=(float)0.0) {
-	    if(x==(float)0.0)
+	if(_LIB_VERSION == _IEEE_ || isnanf(x)) {
+	    return z;
+	}
+	if(x <= (float)0.0) {
+	    if(x == (float)0.0) {
 	        /* log2(0) */
 	        return (float)__kernel_standard((double)x,(double)x,148);
-	    else
+	    } else {
 	        /* log2(x<0) */
 	        return (float)__kernel_standard((double)x,(double)x,149);
-	} else
+	    }
+	} else {
 	    return z;
+	}
 #endif
 }

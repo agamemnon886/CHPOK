@@ -21,6 +21,9 @@
  * trunc() give it, instead of x unchanged; the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -299,20 +302,24 @@ floorl(long double x)
 	e = u.bits.exp - LDBL_MAX_EXP + 1;
 	if (e < LDBL_MANH_BITS - 1) {
 		if (e < 0) {			/* raise inexact if x != 0 */
-			if (huge + x > 0.0)
+			if (huge + x > 0.0) {
 				if (u.bits.exp > 0 ||
-				    (u.bits.manh | u.bits.manl) != 0)
+				    (u.bits.manh | u.bits.manl) != 0) {
 					u.e = u.bits.sign ? -1.0 : 0.0;
+				}
+			}
 		} else {
 			uint64_t m = ((1llu << LDBL_MANH_BITS) - 1) >> (e + 1);
-			if (((u.bits.manh & m) | u.bits.manl) == 0)
+			if (((u.bits.manh & m) | u.bits.manl) == 0) {
 				return (x);	/* x is integral */
+			}
 			if (u.bits.sign) {
-				if (e == 0)
+				if (e == 0) {
 					u.bits.exp++;
-				else
+				} else {
 					LDBL_INC_MANH(u,
 					    1llu << (LDBL_MANH_BITS - e - 1));
+				}
 			}
 			if (huge + x > 0.0) {	/* raise inexact flag */
 				u.bits.manh &= ~m;
@@ -321,21 +328,25 @@ floorl(long double x)
 		}
 	} else if (e < LDBL_MANT_DIG - 1) {
 		uint64_t m = (uint64_t)-1 >> (64 - LDBL_MANT_DIG + e + 1);
-		if ((u.bits.manl & m) == 0)
+		if ((u.bits.manl & m) == 0) {
 			return (x);	/* x is integral */
+		}
 		if (u.bits.sign) {
-			if (e == LDBL_MANH_BITS - 1)
+			if (e == LDBL_MANH_BITS - 1) {
 				LDBL_INC_MANH(u, 1);
-			else {
+			} else {
 				uint64_t o = u.bits.manl;
 				u.bits.manl += 1llu << (LDBL_MANT_DIG - e - 1);
-				if (u.bits.manl < o)	/* got a carry */
+				if (u.bits.manl < o) {	/* got a carry */
 					LDBL_INC_MANH(u, 1);
+				}
 			}
 		}
-		if (huge + x > 0.0)		/* raise inexact flag */
+		if (huge + x > 0.0) {		/* raise inexact flag */
 			u.bits.manl &= ~m;
-	} else if (e == LDBL_MAX_EXP)
+		}
+	} else if (e == LDBL_MAX_EXP) {
 		return (x + x);		/* inf or NaN */
+	}
 	return (u.e);
 }

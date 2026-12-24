@@ -14,7 +14,8 @@
  * unsigned number of edges against the lower bound 0.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the sums, which the benchmark only
- * computes, are marked as not used.
+ * computes, are marked as not used. One space on each side of the binary
+ * operators; the bodies of if, else and loops are in braces.
  *
  ******************************************************************************/
 
@@ -78,34 +79,34 @@ void closure()
     assert((n >= MIN_VERTICES) && (n <= MAX_VERTICES));
     // m is unsigned, so m >= MIN_EDGES (0) always holds.
     assert(m <= (unsigned int) MAX_EDGES);
-    assert (m <= n*n);
+    assert (m <= n * n);
 
     din = din_arr;
     dout = dout_arr;
 
-    for (i=0; i<n*n; i++){
+    for (i = 0; i < n * n; i++){
         *(din + i) = NO_PATH;
         *(dout + i) = NO_PATH;
     }
 
-    for (k=0; k<m; k++){
+    for (k = 0; k < m; k++){
         i = randInt(0, n);
         j = randInt(0, n);
-        *(din + j*n + i) = randInt(MIN_EDGES, MAX_EDGES);
+        *(din + j * n + i) = randInt(MIN_EDGES, MAX_EDGES);
     }
 
-    for (k=0; k<n; k++){
+    for (k = 0; k < n; k++){
         unsigned int old;
         unsigned int new1;
         unsigned int *dtemp;
 
-        for (i=0; i<n; i++){
-            for (j=0; j<n; j++){
-                old = *(din + j*n + i);
-                new1 = *(din + j*n + k) + *(din + k*n + i);
-                *(dout + j*n + i) = (new1 < old ? new1: old);
-                assert (*(dout + j*n + i) <= NO_PATH);
-                assert (*(dout + j*n + i) <= *(din + j*n + i));
+        for (i = 0; i < n; i++){
+            for (j = 0; j < n; j++){
+                old = *(din + j * n + i);
+                new1 = *(din + j * n + k) + *(din + k * n + i);
+                *(dout + j * n + i) = (new1 < old ? new1 : old);
+                assert (*(dout + j * n + i) <= NO_PATH);
+                assert (*(dout + j * n + i) <= *(din + j * n + i));
             }
         }
         dtemp = dout;
@@ -113,18 +114,20 @@ void closure()
         din = dtemp;
     }
 
-    for (j=0; j<n; j++){
+    for (j = 0; j < n; j++){
         sum = 0;
-        for (i=0; i<n; i++){
-            if (*(din + j*n + i) != NO_PATH)
-                sum += *(din + j*n + i);
+        for (i = 0; i < n; i++){
+            if (*(din + j * n + i) != NO_PATH) {
+                sum += *(din + j * n + i);
+            }
         }
     }
-    for (i=0; i<n; i++){
+    for (i = 0; i < n; i++){
         sum = 0;
-        for (j=0; j<n; j++){
-            if (*(din + j*n + i) != NO_PATH)
-                sum += *(din+j*n+i);
+        for (j = 0; j < n; j++){
+            if (*(din + j * n + i) != NO_PATH) {
+                sum += *(din + j * n + i);
+            }
         }
     }
     (void) sum;
@@ -172,13 +175,13 @@ int main()
 
 
     /* Set TRANSITIVE manipulation process */
-    th_attr_transitive.ENTRY_POINT   = transitive_thread;
-    th_attr_transitive.DEADLINE      = HARD;
-    th_attr_transitive.PERIOD        = 1000000000;
-    th_attr_transitive.STACK_SIZE    = 4096;
+    th_attr_transitive.ENTRY_POINT = transitive_thread;
+    th_attr_transitive.DEADLINE = HARD;
+    th_attr_transitive.PERIOD = 1000000000;
+    th_attr_transitive.STACK_SIZE = 4096;
     th_attr_transitive.TIME_CAPACITY = 1000000000;
     th_attr_transitive.BASE_PRIORITY = 1;
-    memcpy(th_attr_transitive.NAME, "TRANSITIVE_A653\0", 13* sizeof(char));
+    memcpy(th_attr_transitive.NAME, "TRANSITIVE_A653\0", 13 * sizeof(char));
 
     OUTPUT("Init P0 partition\n");
 

@@ -40,6 +40,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 
@@ -61,7 +64,7 @@ typedef struct pok_partition_arinc pok_partition_arinc_t;
  */
 static inline pok_bool_t pok_time_is_infinity(pok_time_t t)
 {
-    return (t<0);
+    return (t < 0);
 }
 
 /*

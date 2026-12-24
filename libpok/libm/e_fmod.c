@@ -31,6 +31,9 @@
  * argument is counted with an unsigned i, and the high word is shifted as an
  * unsigned number for a subnormal result (shifting a 1 into the sign bit of an
  * int is undefined); high and low level requirements of __ieee754_fmod().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -146,9 +149,9 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}: If @p hy and @p ly, the high
  *   word of @p y without its sign bit and its low word, are 0, or @p hx, the
  *   high word of @p x without its sign bit, is at least @p{0x7ff00000}, or
- *   @p{(hy|((ly|-ly)>>31))} is greater than @p{0x7ff00000} (@p y is zero, @p x
- *   is not finite or @p y is a NaN), @p{__ieee754_fmod()} shall return
- *   @p{(x*y)/(x*y)}.
+ *   @p{(hy | ((ly | -ly) >> 31))} is greater than @p{0x7ff00000} (@p y is zero,
+ *   @p x is not finite or @p y is a NaN), @p{__ieee754_fmod()} shall return
+ *   @p{(x * y) / (x * y)}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_04,
  *     HLRQ_LIBM_E_FMOD___IEEE754_FMOD_05}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_02}: If @p y is neither zero nor a
@@ -160,7 +163,7 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_03}: If @p y is neither zero nor a
  *   NaN and @p x is finite and @p hx is equal to @p hy and @p lx to @p ly (the
  *   magnitudes are equal), @p{__ieee754_fmod()} shall return
- *   @p{Zero[(uint32_t)sx>>31]}, 0 with the sign of @p x.
+ *   @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_04}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
@@ -171,12 +174,12 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN and @p hx is not 0 and less than @p{0x00100000}, @p{__ieee754_fmod()}
  *   shall set @p ix to -1022 minus the number of shifts left by 1 bit that
- *   @p{(uint32_t)hx<<11} needs to set its bit 31.
+ *   @p{(uint32_t)hx << 11} needs to set its bit 31.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_06}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN and @p hx is at least @p{0x00100000}, @p{__ieee754_fmod()} shall set
- *   @p ix to @p{(hx>>20)-1023}.
+ *   @p ix to @p{(hx >> 20) - 1023}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_07}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
@@ -187,49 +190,49 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN and @p hy is not 0 and less than @p{0x00100000}, @p{__ieee754_fmod()}
  *   shall set @p iy to -1022 minus the number of shifts left by 1 bit that
- *   @p{(uint32_t)hy<<11} needs to set its bit 31.
+ *   @p{(uint32_t)hy << 11} needs to set its bit 31.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_09}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN and @p hy is at least @p{0x00100000}, @p{__ieee754_fmod()} shall set
- *   @p iy to @p{(hy>>20)-1023}.
+ *   @p iy to @p{(hy >> 20) - 1023}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_10}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN and @p ix is at least -1022, @p{__ieee754_fmod()} shall set @p hx to
- *   @p{0x00100000|(0x000fffff&hx)}.
+ *   @p{0x00100000 | (0x000fffff & hx)}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_11}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
- *   NaN and @p n, @p{-1022-ix}, is at least 1 and not greater than 31,
- *   @p{__ieee754_fmod()} shall set @p hx to @p{(hx<<n)|(lx>>(32-n))} and shift
- *   @p lx left by @p n bits.
+ *   NaN and @p n, @p{-1022 - ix}, is at least 1 and not greater than 31,
+ *   @p{__ieee754_fmod()} shall set @p hx to @p{(hx << n) | (lx >> (32 - n))}
+ *   and shift @p lx left by @p n bits.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_12}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
- *   NaN and @p n, @p{-1022-ix}, is greater than 31, @p{__ieee754_fmod()} shall
- *   set @p hx to @p{lx<<(n-32)} and @p lx to 0.
+ *   NaN and @p n, @p{-1022 - ix}, is greater than 31, @p{__ieee754_fmod()}
+ *   shall set @p hx to @p{lx << (n - 32)} and @p lx to 0.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_13}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN and @p iy is at least -1022, @p{__ieee754_fmod()} shall set @p hy to
- *   @p{0x00100000|(0x000fffff&hy)}.
+ *   @p{0x00100000 | (0x000fffff & hy)}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_14}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
- *   NaN and @p n, @p{-1022-iy}, is at least 1 and not greater than 31,
- *   @p{__ieee754_fmod()} shall set @p hy to @p{(hy<<n)|(ly>>(32-n))} and shift
- *   @p ly left by @p n bits.
+ *   NaN and @p n, @p{-1022 - iy}, is at least 1 and not greater than 31,
+ *   @p{__ieee754_fmod()} shall set @p hy to @p{(hy << n) | (ly >> (32 - n))}
+ *   and shift @p ly left by @p n bits.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_15}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
- *   NaN and @p n, @p{-1022-iy}, is greater than 31, @p{__ieee754_fmod()} shall
- *   set @p hy to @p{ly<<(n-32)} and @p ly to 0.
+ *   NaN and @p n, @p{-1022 - iy}, is greater than 31, @p{__ieee754_fmod()}
+ *   shall set @p hy to @p{ly << (n - 32)} and @p ly to 0.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_16}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN, @p{__ieee754_fmod()} shall run a loop @p{ix - iy} times, each pass
- *   setting @p hz to @p{hx-hy} and @p lz to @p{lx-ly}.
+ *   setting @p hz to @p{hx - hy} and @p lz to @p{lx - ly}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_17}: If and only if, in a pass of
  *   the loop of LLR 16, @p lx is less than @p ly, @p{__ieee754_fmod()} shall
@@ -237,22 +240,22 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_18}: If, in a pass of the loop of
  *   LLR 16, @p hz is less than 0, @p{__ieee754_fmod()} shall set @p hx to
- *   @p{hx+hx+(lx>>31)} and @p lx to @p{lx+lx}.
+ *   @p{hx + hx + (lx >> 31)} and @p lx to @p{lx + lx}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_19}: If, in a pass of the loop of
  *   LLR 16, @p hz is not less than 0 and @p hz and @p lz are 0,
- *   @p{__ieee754_fmod()} shall return @p{Zero[(uint32_t)sx>>31]}, 0 with the
+ *   @p{__ieee754_fmod()} shall return @p{Zero[(uint32_t)sx >> 31]}, 0 with the
  *   sign of @p x.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_20}: If, in a pass of the loop of
  *   LLR 16, @p hz is not less than 0 and @p hz or @p lz is not 0,
- *   @p{__ieee754_fmod()} shall set @p hx to @p{hz+hz+(lz>>31)} and @p lx to
- *   @p{lz+lz}.
+ *   @p{__ieee754_fmod()} shall set @p hx to @p{hz + hz + (lz >> 31)} and @p lx
+ *   to @p{lz + lz}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_21}: If the magnitude of @p x is
  *   greater than that of @p y, @p x being finite and @p y neither zero nor a
  *   NaN and the loop of LLR 16 ends, @p{__ieee754_fmod()} shall set @p hz to
- *   @p{hx-hy} and @p lz to @p{lx-ly}.
+ *   @p{hx - hy} and @p lz to @p{lx - ly}.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_22}: If and only if the loop of LLR
  *   16 ends and @p lx is then less than @p ly, @p{__ieee754_fmod()} shall
@@ -264,37 +267,39 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_24}: If the loop of LLR 16 ends and
  *   @p hx and @p lx are then 0, @p{__ieee754_fmod()} shall return
- *   @p{Zero[(uint32_t)sx>>31]}, 0 with the sign of @p x.
+ *   @p{Zero[(uint32_t)sx >> 31]}, 0 with the sign of @p x.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_25}: If the loop of LLR 16 ends and
  *   @p hx or @p lx is then not 0, @p{__ieee754_fmod()} shall, while @p hx is
- *   less than @p{0x00100000}, set @p hx to @p{hx+hx+(lx>>31)}, @p lx to
- *   @p{lx+lx} and subtract 1 from @p iy.
+ *   less than @p{0x00100000}, set @p hx to @p{hx + hx + (lx >> 31)}, @p lx to
+ *   @p{lx + lx} and subtract 1 from @p iy.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_26}: If the loop of LLR 16 ends,
  *   @p hx or @p lx is not 0 and @p iy is then at least -1022,
  *   @p{__ieee754_fmod()} shall set @p hx to
- *   @p{((hx-0x00100000)|((iy+1023)<<20))} and @p x to the number whose high
- *   word is @p{hx|sx} and whose low word is @p lx.
+ *   @p{((hx - 0x00100000) | ((iy + 1023) << 20))} and @p x to the number whose
+ *   high word is @p{hx | sx} and whose low word is @p lx.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_27}: If the loop of LLR 16 ends,
  *   @p hx or @p lx is not 0 and @p n, @p{-1022 - iy}, is at least 1 and not
  *   greater than 20, @p{__ieee754_fmod()} shall set @p lx to
- *   @p{(lx>>n)|((uint32_t)hx<<(32-n))} and shift @p hx right by @p n bits.
+ *   @p{(lx >> n) | ((uint32_t)hx << (32 - n))} and shift @p hx right by @p n
+ *   bits.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_28}: If the loop of LLR 16 ends,
  *   @p hx or @p lx is not 0 and @p n, @p{-1022 - iy}, is greater than 20 and
  *   not greater than 31, @p{__ieee754_fmod()} shall set @p lx to
- *   @p{((uint32_t)hx<<(32-n))|(lx>>n)} and @p hx to @p sx.
+ *   @p{((uint32_t)hx << (32 - n)) | (lx >> n)} and @p hx to @p sx.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_29}: If the loop of LLR 16 ends,
  *   @p hx or @p lx is not 0 and @p n, @p{-1022 - iy}, is greater than 31,
- *   @p{__ieee754_fmod()} shall set @p lx to @p{hx>>(n-32)} and @p hx to @p sx.
+ *   @p{__ieee754_fmod()} shall set @p lx to @p{hx >> (n - 32)} and @p hx to
+ *   @p sx.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_30}: If the loop of LLR 16 ends,
  *   @p hx or @p lx is not 0 and @p iy is then less than -1022,
  *   @p{__ieee754_fmod()} shall set @p x to the number whose high word is
- *   @p{hx|sx} and whose low word is @p lx, and multiply @p x by @p one.
+ *   @p{hx | sx} and whose low word is @p lx, and multiply @p x by @p one.
  *   @traced_from{HLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
  * - @llrid{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_31}: If the loop of LLR 16 ends and
  *   @p hx or @p lx is not 0, @p{__ieee754_fmod()} shall return @p x.
@@ -365,7 +370,7 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_29},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_30},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_31}
- * 3. Set @p sx to @p{hx&0x80000000}.
+ * 3. Set @p sx to @p{hx & 0x80000000}.
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_01},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_02},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_03},
@@ -461,10 +466,10 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_29},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_30},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_31}
- * 6. If @p{(hy|ly)} is equal to @p 0 or @p hx is greater than or equal to
- *    @p{0x7ff00000} or @p{(hy|((ly|-ly)>>31))} is greater than @p{0x7ff00000}:
- *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
- *    1. Return @p{(x*y)/(x*y)}.
+ * 6. If @p{(hy | ly)} is equal to @p 0 or @p hx is greater than or equal to
+ *    @p{0x7ff00000} or @p{(hy | ((ly | -ly) >> 31))} is greater than
+ *    @p{0x7ff00000}: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_01}
+ *    1. Return @p{(x * y) / (x * y)}.
  * 7. If @p hx is less than or equal to @p{hy}:
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_02},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_03}
@@ -473,7 +478,7 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *       1. Return @p x.
  *    2. If @p lx is equal to @p{ly}:
  *       @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_03}
- *       1. Return @p{Zero[(uint32_t)sx>>31]}.
+ *       1. Return @p{Zero[(uint32_t)sx >> 31]}.
  * 8. If @p hx is less than @p{0x00100000}:
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_04},
  *    @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_05}
@@ -483,12 +488,12 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *          @p 1 bits):
  *          1. Subtract @p 1 from @p ix.
  *    2. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_05}
- *       1. Set @p ix to @p -1022. Set @p i to @p{((uint32_t)hx<<11)}; then
+ *       1. Set @p ix to @p -1022. Set @p i to @p{((uint32_t)hx << 11)}; then
  *          while @p i is less than @p{0x80000000U}, repeat (after each pass:
  *          shift @p i left by @p 1 bits):
  *          1. Subtract @p 1 from @p ix.
  * 9. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_06}
- *    1. Set @p ix to @p{(hx>>20)-1023}.
+ *    1. Set @p ix to @p{(hx >> 20) - 1023}.
  * 10. If @p hy is less than @p{0x00100000}:
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_07},
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_08}
@@ -498,78 +503,79 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *           @p 1 bits):
  *           1. Subtract @p 1 from @p iy.
  *     2. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_08}
- *        1. Set @p iy to @p -1022. Set @p i to @p{((uint32_t)hy<<11)}; then
+ *        1. Set @p iy to @p -1022. Set @p i to @p{((uint32_t)hy << 11)}; then
  *           while @p i is less than @p{0x80000000U}, repeat (after each pass:
  *           shift @p i left by @p 1 bits):
  *           1. Subtract @p 1 from @p iy.
  * 11. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_09}
- *     1. Set @p iy to @p{(hy>>20)-1023}.
+ *     1. Set @p iy to @p{(hy >> 20) - 1023}.
  * 12. If @p ix is greater than or equal to @p -1022:
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_10}
- *     1. Set @p hx to @p{0x00100000|(0x000fffff&hx)}.
+ *     1. Set @p hx to @p{0x00100000 | (0x000fffff & hx)}.
  * 13. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_11},
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_12}
- *     1. Set @p n to @p{-1022-ix}.
+ *     1. Set @p n to @p{-1022 - ix}.
  *     2. If @p n is less than or equal to @p 31:
  *        @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_11}
- *        1. Set @p hx to @p{(hx<<n)|(lx>>(32-n))}.
+ *        1. Set @p hx to @p{(hx << n) | (lx >> (32 - n))}.
  *        2. Shift @p lx left by @p n bits.
  *     3. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_12}
- *        1. Set @p hx to @p{lx<<(n-32)}.
+ *        1. Set @p hx to @p{lx << (n - 32)}.
  *        2. Set @p lx to @p 0.
  * 14. If @p iy is greater than or equal to @p -1022:
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_13}
- *     1. Set @p hy to @p{0x00100000|(0x000fffff&hy)}.
+ *     1. Set @p hy to @p{0x00100000 | (0x000fffff & hy)}.
  * 15. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_14},
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_15}
- *     1. Set @p n to @p{-1022-iy}.
+ *     1. Set @p n to @p{-1022 - iy}.
  *     2. If @p n is less than or equal to @p 31:
  *        @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_14}
- *        1. Set @p hy to @p{(hy<<n)|(ly>>(32-n))}.
+ *        1. Set @p hy to @p{(hy << n) | (ly >> (32 - n))}.
  *        2. Shift @p ly left by @p n bits.
  *     3. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_15}
- *        1. Set @p hy to @p{ly<<(n-32)}.
+ *        1. Set @p hy to @p{ly << (n - 32)}.
  *        2. Set @p ly to @p 0.
  * 16. Set @p n to @p{ix - iy}. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_16}
  * 17. While @p{n--} is true: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_16}
- *     1. Set @p hz to @p{hx-hy}.
- *     2. Set @p lz to @p{lx-ly}.
+ *     1. Set @p hz to @p{hx - hy}.
+ *     2. Set @p lz to @p{lx - ly}.
  *     3. If @p lx is less than @p{ly}:
  *        @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_17}
  *        1. Subtract @p 1 from @p hz.
  *     4. If @p hz is less than @p 0:
  *        @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_18}
- *        1. Set @p hx to @p{hx+hx+(lx>>31)}.
- *        2. Set @p lx to @p{lx+lx}.
+ *        1. Set @p hx to @p{hx + hx + (lx >> 31)}.
+ *        2. Set @p lx to @p{lx + lx}.
  *     5. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_19},
  *        @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_20}
- *        1. If @p{(hz|lz)} is equal to @p 0:
+ *        1. If @p{(hz | lz)} is equal to @p 0:
  *           @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_19}
- *           1. Return @p{Zero[(uint32_t)sx>>31]}.
- *        2. Set @p hx to @p{hz+hz+(lz>>31)}.
+ *           1. Return @p{Zero[(uint32_t)sx >> 31]}.
+ *        2. Set @p hx to @p{hz + hz + (lz >> 31)}.
  *           @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_20}
- *        3. Set @p lx to @p{lz+lz}. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_20}
- * 18. Set @p hz to @p{hx-hy}. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_21}
- * 19. Set @p lz to @p{lx-ly}. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_21}
+ *        3. Set @p lx to @p{lz + lz}.
+ *           @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_20}
+ * 18. Set @p hz to @p{hx - hy}. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_21}
+ * 19. Set @p lz to @p{lx - ly}. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_21}
  * 20. If @p lx is less than @p{ly}: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_22}
  *     1. Subtract @p 1 from @p hz.
  * 21. If @p hz is greater than or equal to @p 0:
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_23}
  *     1. Set @p hx to @p hz.
  *     2. Set @p lx to @p lz.
- * 22. If @p{(hx|lx)} is equal to @p 0:
+ * 22. If @p{(hx | lx)} is equal to @p 0:
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_24}
- *     1. Return @p{Zero[(uint32_t)sx>>31]}.
+ *     1. Return @p{Zero[(uint32_t)sx >> 31]}.
  * 23. While @p hx is less than @p{0x00100000}:
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_25}
- *     1. Set @p hx to @p{hx+hx+(lx>>31)}.
- *     2. Set @p lx to @p{lx+lx}.
+ *     1. Set @p hx to @p{hx + hx + (lx >> 31)}.
+ *     2. Set @p lx to @p{lx + lx}.
  *     3. Subtract @p 1 from @p iy.
  * 24. If @p iy is greater than or equal to @p -1022:
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_26}
- *     1. Set @p hx to @p{((hx-0x00100000)|((iy+1023)<<20))}.
- *     2. Use the macro @p INSERT_WORDS() with the arguments @p x, @p{hx|sx} and
- *        @p lx.
+ *     1. Set @p hx to @p{((hx - 0x00100000) | ((iy + 1023) << 20))}.
+ *     2. Use the macro @p INSERT_WORDS() with the arguments @p x, @p{hx | sx}
+ *        and @p lx.
  * 25. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_27},
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_28},
  *     @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_29},
@@ -577,17 +583,17 @@ static const double one = 1.0, Zero[] = {0.0, -0.0,};
  *     1. Set @p n to @p{-1022 - iy}.
  *     2. If @p n is less than or equal to @p 20:
  *        @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_27}
- *        1. Set @p lx to @p{(lx>>n)|((uint32_t)hx<<(32-n))}.
+ *        1. Set @p lx to @p{(lx >> n) | ((uint32_t)hx << (32 - n))}.
  *        2. Shift @p hx right by @p n bits.
  *     3. Otherwise, if @p n is less than or equal to @p 31:
  *        @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_28}
- *        1. Set @p lx to @p{((uint32_t)hx<<(32-n))|(lx>>n)}.
+ *        1. Set @p lx to @p{((uint32_t)hx << (32 - n)) | (lx >> n)}.
  *        2. Set @p hx to @p sx.
  *     4. Otherwise: @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_29}
- *        1. Set @p lx to @p{hx>>(n-32)}.
+ *        1. Set @p lx to @p{hx >> (n - 32)}.
  *        2. Set @p hx to @p sx.
- *     5. Use the macro @p INSERT_WORDS() with the arguments @p x, @p{hx|sx} and
- *        @p lx. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_30}
+ *     5. Use the macro @p INSERT_WORDS() with the arguments @p x, @p{hx | sx}
+ *        and @p lx. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_30}
  *     6. Multiply @p x by @p{one}. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_30}
  * 26. Return @p x. @llrref{LLRQ_LIBM_E_FMOD___IEEE754_FMOD_31}
  *
@@ -602,60 +608,78 @@ __ieee754_fmod(double x, double y)
 
 	EXTRACT_WORDS(hx,lx,x);
 	EXTRACT_WORDS(hy,ly,y);
-	sx = hx&0x80000000;		/* sign of x */
-	hx ^=sx;		/* |x| */
+	sx = hx & 0x80000000;		/* sign of x */
+	hx ^= sx;		/* |x| */
 	hy &= 0x7fffffff;	/* |y| */
 
     /* purge off exception values */
-	if((hy|ly)==0||(hx>=0x7ff00000)||	/* y=0,or x not finite */
-	  ((hy|((ly|-ly)>>31))>0x7ff00000))	/* or y is NaN */
-	    return (x*y)/(x*y);
-	if(hx<=hy) {
-	    if((hx<hy)||(lx<ly)) return x;	/* |x|<|y| return x */
-	    if(lx==ly)
-		return Zero[(uint32_t)sx>>31];	/* |x|=|y| return x*0*/
+	if((hy | ly) == 0 || (hx >= 0x7ff00000) || /* y=0,or x not finite */
+	  ((hy | ((ly | -ly) >> 31)) > 0x7ff00000)) {	/* or y is NaN */
+	    return (x * y) / (x * y);
+	}
+	if(hx <= hy) {
+	    if((hx < hy) || (lx < ly)) {
+		return x;	/* |x|<|y| return x */
+	    }
+	    if(lx == ly) {
+		return Zero[(uint32_t)sx >> 31];	/* |x|=|y| return x*0*/
+	    }
 	}
 
     /* determine ix = ilogb(x) */
-	if(hx<0x00100000) {	/* subnormal x */
-	    if(hx==0) {
-		for (ix = -1043, i=lx; i<0x80000000U; i<<=1) ix -=1;
+	if(hx < 0x00100000) {	/* subnormal x */
+	    if(hx == 0) {
+		for (ix = -1043, i = lx; i < 0x80000000U; i <<= 1) {
+		    ix -= 1;
+		}
 	    } else {
-		for (ix = -1022,i=((uint32_t)hx<<11); i<0x80000000U; i<<=1) ix -=1;
+		for (ix = -1022,i = ((uint32_t)hx << 11); i < 0x80000000U;
+		    i <<= 1) {
+		    ix -= 1;
+		}
 	    }
-	} else ix = (hx>>20)-1023;
+	} else {
+	    ix = (hx >> 20) - 1023;
+	}
 
     /* determine iy = ilogb(y) */
-	if(hy<0x00100000) {	/* subnormal y */
-	    if(hy==0) {
-		for (iy = -1043, i=ly; i<0x80000000U; i<<=1) iy -=1;
+	if(hy < 0x00100000) {	/* subnormal y */
+	    if(hy == 0) {
+		for (iy = -1043, i = ly; i < 0x80000000U; i <<= 1) {
+		    iy -= 1;
+		}
 	    } else {
-		for (iy = -1022,i=((uint32_t)hy<<11); i<0x80000000U; i<<=1) iy -=1;
+		for (iy = -1022,i = ((uint32_t)hy << 11); i < 0x80000000U;
+		    i <<= 1) {
+		    iy -= 1;
+		}
 	    }
-	} else iy = (hy>>20)-1023;
+	} else {
+	    iy = (hy >> 20) - 1023;
+	}
 
     /* set up {hx,lx}, {hy,ly} and align y to x */
-	if(ix >= -1022)
-	    hx = 0x00100000|(0x000fffff&hx);
-	else {		/* subnormal x, shift x to normal */
-	    n = -1022-ix;
-	    if(n<=31) {
-	        hx = (hx<<n)|(lx>>(32-n));
+	if(ix >= -1022) {
+	    hx = 0x00100000 | (0x000fffff & hx);
+	} else {		/* subnormal x, shift x to normal */
+	    n = -1022 - ix;
+	    if(n <= 31) {
+	        hx = (hx << n) | (lx >> (32 - n));
 	        lx <<= n;
 	    } else {
-		hx = lx<<(n-32);
+		hx = lx << (n - 32);
 		lx = 0;
 	    }
 	}
-	if(iy >= -1022)
-	    hy = 0x00100000|(0x000fffff&hy);
-	else {		/* subnormal y, shift y to normal */
-	    n = -1022-iy;
-	    if(n<=31) {
-	        hy = (hy<<n)|(ly>>(32-n));
+	if(iy >= -1022) {
+	    hy = 0x00100000 | (0x000fffff & hy);
+	} else {		/* subnormal y, shift y to normal */
+	    n = -1022 - iy;
+	    if(n <= 31) {
+	        hy = (hy << n) | (ly >> (32 - n));
 	        ly <<= n;
 	    } else {
-		hy = ly<<(n-32);
+		hy = ly << (n - 32);
 		ly = 0;
 	    }
 	}
@@ -663,38 +687,46 @@ __ieee754_fmod(double x, double y)
     /* fix point fmod */
 	n = ix - iy;
 	while(n--) {
-	    hz=hx-hy;lz=lx-ly; if(lx<ly) hz -= 1;
-	    if(hz<0){hx = hx+hx+(lx>>31); lx = lx+lx;}
+	    hz = hx - hy;lz = lx - ly;
+	    if(lx < ly) {
+		hz -= 1;
+	    }
+	    if(hz < 0){hx = hx + hx + (lx >> 31); lx = lx + lx;}
 	    else {
-	    	if((hz|lz)==0) 		/* return sign(x)*0 */
-		    return Zero[(uint32_t)sx>>31];
-	    	hx = hz+hz+(lz>>31); lx = lz+lz;
+	    	if((hz | lz) == 0) { 		/* return sign(x)*0 */
+		    return Zero[(uint32_t)sx >> 31];
+		}
+	    	hx = hz + hz + (lz >> 31); lx = lz + lz;
 	    }
 	}
-	hz=hx-hy;lz=lx-ly; if(lx<ly) hz -= 1;
-	if(hz>=0) {hx=hz;lx=lz;}
+	hz = hx - hy;lz = lx - ly;
+	if(lx < ly) {
+	    hz -= 1;
+	}
+	if(hz >= 0) {hx = hz;lx = lz;}
 
     /* convert back to floating value and restore the sign */
-	if((hx|lx)==0) 			/* return sign(x)*0 */
-	    return Zero[(uint32_t)sx>>31];
-	while(hx<0x00100000) {		/* normalize x */
-	    hx = hx+hx+(lx>>31); lx = lx+lx;
+	if((hx | lx) == 0) { 			/* return sign(x)*0 */
+	    return Zero[(uint32_t)sx >> 31];
+	}
+	while(hx < 0x00100000) {		/* normalize x */
+	    hx = hx + hx + (lx >> 31); lx = lx + lx;
 	    iy -= 1;
 	}
-	if(iy>= -1022) {	/* normalize output */
-	    hx = ((hx-0x00100000)|((iy+1023)<<20));
-	    INSERT_WORDS(x,hx|sx,lx);
+	if(iy >= -1022) {	/* normalize output */
+	    hx = ((hx - 0x00100000) | ((iy + 1023) << 20));
+	    INSERT_WORDS(x,hx | sx,lx);
 	} else {		/* subnormal output */
 	    n = -1022 - iy;
-	    if(n<=20) {
-		lx = (lx>>n)|((uint32_t)hx<<(32-n));
+	    if(n <= 20) {
+		lx = (lx >> n) | ((uint32_t)hx << (32 - n));
 		hx >>= n;
-	    } else if (n<=31) {
-		lx = ((uint32_t)hx<<(32-n))|(lx>>n); hx = sx;
+	    } else if (n <= 31) {
+		lx = ((uint32_t)hx << (32 - n)) | (lx >> n); hx = sx;
 	    } else {
-		lx = hx>>(n-32); hx = sx;
+		lx = hx >> (n - 32); hx = sx;
 	    }
-	    INSERT_WORDS(x,hx|sx,lx);
+	    INSERT_WORDS(x,hx | sx,lx);
 	    x *= one;		/* create necessary signal */
 	}
 	return x;		/* exact output */

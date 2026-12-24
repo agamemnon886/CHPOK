@@ -23,6 +23,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>,
  * which libpok no longer has.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -106,10 +109,11 @@ uint8_t sobel_operator(const int index, const int imgWidth, uint8_t * image)
 	edge_val = (255 - (uint8_t)(edge_weight));
 
 	//Edge thresholding
-	if (edge_val > 200)
+	if (edge_val > 200) {
 		edge_val = 255;
-	else if (edge_val < 100)
+	} else if (edge_val < 100) {
 		edge_val = 0;
+	}
 
 	return edge_val;
 }
@@ -134,12 +138,12 @@ void* pro_thread_func(void)
 
         /* Computation simulation */
         for (unsigned int i = 0; i < MAT_SIZE; ++i) {
-            mat[i*MAT_SIZE] = 0;
-            mat[(i + 1)*MAT_SIZE - 1] = 0;
+            mat[i * MAT_SIZE] = 0;
+            mat[(i + 1) * MAT_SIZE - 1] = 0;
         }
         for (unsigned int j = 1; j < MAT_SIZE - 1; ++j) {
             mat[j] = 0;
-            mat[(MAT_SIZE - 1)*MAT_SIZE + j] = 0;
+            mat[(MAT_SIZE - 1) * MAT_SIZE + j] = 0;
         }
 
         /*Filtrage Sobel de l'image*/
@@ -147,7 +151,7 @@ void* pro_thread_func(void)
         for (unsigned int i = 1; i < MAT_SIZE - 1; ++i)
         {
             for (unsigned int j = 1; j < MAT_SIZE - 1; ++j) {
-                index = i*MAT_SIZE + j;
+                index = i * MAT_SIZE + j;
                 mat[index] = sobel_operator(index, MAT_SIZE, image);
             }
         }
@@ -180,10 +184,10 @@ int main ()
     printf("Init SOBE partition\n");
 
     /* Set spdi computation process */
-    tattr_sob.ENTRY_POINT   = pro_thread_func;
-    tattr_sob.DEADLINE      = HARD;
-    tattr_sob.PERIOD        = GPS_PERIOD;
-    tattr_sob.STACK_SIZE    = 8192;
+    tattr_sob.ENTRY_POINT = pro_thread_func;
+    tattr_sob.DEADLINE = HARD;
+    tattr_sob.PERIOD = GPS_PERIOD;
+    tattr_sob.STACK_SIZE = 8192;
     tattr_sob.TIME_CAPACITY = 5000000000;
     tattr_sob.BASE_PRIORITY = 1;
 

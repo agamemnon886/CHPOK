@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * __ieee754_log2f().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -58,7 +61,7 @@
 
 static const float
 ln2 = 0.6931471805599452862268, 
-two25 =    3.355443200e+07,	/* 0x4c000000 */
+two25 = 3.355443200e+07,	/* 0x4c000000 */
 Lg1 = 6.6666668653e-01,	/* 3F2AAAAB */
 Lg2 = 4.0000000596e-01,	/* 3ECCCCCD */
 Lg3 = 2.8571429849e-01, /* 3E924925 */
@@ -67,7 +70,7 @@ Lg5 = 1.8183572590e-01, /* 3E3A3325 */
 Lg6 = 1.5313838422e-01, /* 3E1CD04F */
 Lg7 = 1.4798198640e-01; /* 3E178897 */
 
-static const float zero   =  0.0;
+static const float zero = 0.0;
 
 /**
  * @funcname __ieee754_log2f
@@ -152,59 +155,60 @@ static const float zero   =  0.0;
  *
  * @llr
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01}: If @p ix, the bits of @p x,
- *   is less than @p{0x00800000} and @p{(ix&0x7fffffff)} is 0 (@p x is +0 or
- *   -0), @p{__ieee754_log2f()} shall return @p{-two25/zero}.
+ *   is less than @p{0x00800000} and @p{(ix & 0x7fffffff)} is 0 (@p x is +0 or
+ *   -0), @p{__ieee754_log2f()} shall return @p{-two25 / zero}.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_03}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_02}: If @p ix, the bits of @p x,
- *   is less than 0 and @p{(ix&0x7fffffff)} is not 0 (@p x is negative,
+ *   is less than 0 and @p{(ix & 0x7fffffff)} is not 0 (@p x is negative,
  *   -infinity or a NaN with its sign bit set), @p{__ieee754_log2f()} shall
- *   return @p{(x-x)/zero}.
+ *   return @p{(x - x) / zero}.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_04,
  *     HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_06}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_03}: If @p ix, the bits of @p x,
- *   is at least 0 and less than @p{0x00800000} and @p{(ix&0x7fffffff)} is not 0
- *   (@p x is subnormal), @p{__ieee754_log2f()} shall subtract 25 from @p k,
+ *   is at least 0 and less than @p{0x00800000} and @p{(ix & 0x7fffffff)} is not
+ *   0 (@p x is subnormal), @p{__ieee754_log2f()} shall subtract 25 from @p k,
  *   multiply @p x by @p{two25} and set @p ix to the bits of the product.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_04}: If @p ix, the bits of @p x,,
  *   after the scaling of a subnormal @p x, is at least @p{0x7f800000} (@p x is
  *   +infinity or a NaN without its sign bit), @p{__ieee754_log2f()} shall
- *   return @p{x+x}.
+ *   return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05,
  *     HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_06}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}: If @p x is positive and
- *   finite, @p{__ieee754_log2f()} shall add @p{(ix>>23)-127} to @p k, keep only
- *   the bits @p{0x007fffff} of @p ix, set @p i to
- *   @p{(ix+(0x95f64<<3))&0x800000}, set the bits of @p x to
- *   @p{ix|(i^0x3f800000)}, add @p{(i>>23)} to @p k, and set @p dk to @p k
- *   converted to a float and @p f to @p{x-(float)1.0}, with @p k 0 before.
+ *   finite, @p{__ieee754_log2f()} shall add @p{(ix >> 23) - 127} to @p k, keep
+ *   only the bits @p{0x007fffff} of @p ix, set @p i to @p{(ix + (0x95f64 <<
+ *   3)) & 0x800000}, set the bits of @p x to @p{ix | (i ^ 0x3f800000)}, add
+ *   @p{(i >> 23)} to @p k, and set @p dk to @p k converted to a float and @p f
+ *   to @p{x - (float)1.0}, with @p k 0 before.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01,
  *     HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_02}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_06}: If @p x is positive and
- *   finite, @p{(0x007fffff&(15+ix))} is less than 16 and @p f is 0,
+ *   finite, @p{(0x007fffff & (15 + ix))} is less than 16 and @p f is 0,
  *   @p{__ieee754_log2f()} shall return @p dk.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01,
  *     HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_02}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_07}: If @p x is positive and
- *   finite, @p{(0x007fffff&(15+ix))} is less than 16 and @p f is not 0,
- *   @p{__ieee754_log2f()} shall return @p{(dk-(R-f)/ln2)}, with @p R
- *   @p{f*f*((float)0.5-(float)0.33333333333333333*f)}.
+ *   finite, @p{(0x007fffff & (15 + ix))} is less than 16 and @p f is not 0,
+ *   @p{__ieee754_log2f()} shall return @p{(dk - (R - f) / ln2)}, with @p R
+ *   @p{f * f * ((float)0.5 - (float)0.33333333333333333 * f)}.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}: If @p x is positive and
- *   finite and @p{(0x007fffff&(15+ix))} is at least 16, @p{__ieee754_log2f()}
- *   shall set @p s to @p{f/((float)2.0+f)}, @p z to @p{s*s}, @p w to @p{z*z},
- *   @p t1 to @p{w*(Lg2+w*(Lg4+w*Lg6))}, @p t2 to
- *   @p{z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)))}, @p R to @p{t2+t1} and @p i to
- *   @p{(ix-(0x6147a<<3))|((0x6b851<<3)-ix)}.
+ *   finite and @p{(0x007fffff & (15 + ix))} is at least 16,
+ *   @p{__ieee754_log2f()} shall set @p s to @p{f / ((float)2.0 + f)}, @p z to
+ *   @p{s * s}, @p w to @p{z * z}, @p t1 to @p{w * (Lg2 + w * (Lg4 + w * Lg6))},
+ *   @p t2 to @p{z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)))}, @p R to @p{t2 +
+ *   t1} and @p i to @p{(ix - (0x6147a << 3)) | ((0x6b851 << 3) - ix)}.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_09}: If @p x is positive and
- *   finite, @p{(0x007fffff&(15+ix))} is at least 16 and @p i is greater than 0,
- *   @p{__ieee754_log2f()} shall return @p{(dk-(hfsq-s*(hfsq+R)-f)/ln2)}, with
- *   @p hfsq @p{(float)0.5*f*f}.
+ *   finite, @p{(0x007fffff & (15 + ix))} is at least 16 and @p i is greater
+ *   than 0, @p{__ieee754_log2f()} shall return @p{(dk - (hfsq - s * (hfsq +
+ *   R) - f) / ln2)}, with @p hfsq @p{(float)0.5 * f * f}.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01}
  * - @llrid{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_10}: If @p x is positive and
- *   finite, @p{(0x007fffff&(15+ix))} is at least 16 and @p i is not greater
- *   than 0, @p{__ieee754_log2f()} shall return @p{(dk-((s*(f-R))-f)/ln2)}.
+ *   finite, @p{(0x007fffff & (15 + ix))} is at least 16 and @p i is not greater
+ *   than 0, @p{__ieee754_log2f()} shall return @p{(dk - ((s * (f - R)) - f) /
+ *   ln2)}.
  *   @traced_from{HLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01}
  *
  * @design
@@ -233,12 +237,12 @@ static const float zero   =  0.0;
  *    @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01},
  *    @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_02},
  *    @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_03}
- *    1. If @p{(ix&0x7fffffff)} is equal to @p 0:
+ *    1. If @p{(ix & 0x7fffffff)} is equal to @p 0:
  *       @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_01}
- *       1. Return @p{-two25/zero}.
+ *       1. Return @p{-two25 / zero}.
  *    2. If @p ix is less than @p 0:
  *       @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_02}
- *       1. Return @p{(x-x)/zero}.
+ *       1. Return @p{(x - x) / zero}.
  *    3. Subtract @p 25 from @p k. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_03}
  *    4. Multiply @p x by @p two25.
  *       @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_03}
@@ -246,49 +250,49 @@ static const float zero   =  0.0;
  *       @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_03}
  * 4. If @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_04}
- *    1. Return @p{x+x}.
- * 5. Add @p{(ix>>23)-127} to @p k.
+ *    1. Return @p{x + x}.
+ * 5. Add @p{(ix >> 23) - 127} to @p k.
  *    @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
  * 6. Keep only the bits @p{0x007fffff} of @p ix.
  *    @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
- * 7. Set @p i to @p{(ix+(0x95f64<<3))&0x800000}.
+ * 7. Set @p i to @p{(ix + (0x95f64 << 3)) & 0x800000}.
  *    @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
  * 8. Use the macro @p SET_FLOAT_WORD() with the arguments @p x and
- *    @p{ix|(i^0x3f800000)}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
- * 9. Add @p{(i>>23)} to @p k. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
+ *    @p{ix | (i ^ 0x3f800000)}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
+ * 9. Add @p{(i >> 23)} to @p k. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
  * 10. Set @p dk to @p{(float)k}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
- * 11. Set @p f to @p{x-(float)1.0}.
+ * 11. Set @p f to @p{x - (float)1.0}.
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_05}
- * 12. If @p{(0x007fffff&(15+ix))} is less than @p 16:
+ * 12. If @p{(0x007fffff & (15 + ix))} is less than @p 16:
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_06},
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_07}
  *     1. If @p f is equal to @p{zero}:
  *        @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_06}
  *        1. Return @p{(dk)}.
- *     2. Set @p R to @p{f*f*((float)0.5-(float)0.33333333333333333*f)}.
+ *     2. Set @p R to @p{f * f * ((float)0.5 - (float)0.33333333333333333 * f)}.
  *        @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_07}
- *     3. Return @p{(dk-(R-f)/ln2)}.
+ *     3. Return @p{(dk - (R - f) / ln2)}.
  *        @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_07}
- * 13. Set @p s to @p{f/((float)2.0+f)}.
+ * 13. Set @p s to @p{f / ((float)2.0 + f)}.
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
- * 14. Set @p z to @p{s*s}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
- * 15. Set @p i to @p{ix-(0x6147a<<3)}.
+ * 14. Set @p z to @p{s * s}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
+ * 15. Set @p i to @p{ix - (0x6147a << 3)}.
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
- * 16. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
- * 17. Set @p j to @p{(0x6b851<<3)-ix}.
+ * 16. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
+ * 17. Set @p j to @p{(0x6b851 << 3) - ix}.
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
- * 18. Set @p t1 to @p{w*(Lg2+w*(Lg4+w*Lg6))}.
+ * 18. Set @p t1 to @p{w * (Lg2 + w * (Lg4 + w * Lg6))}.
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
- * 19. Set @p t2 to @p{z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)))}.
+ * 19. Set @p t2 to @p{z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)))}.
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
  * 20. Set the bits @p j in @p i. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
- * 21. Set @p R to @p{t2+t1}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
+ * 21. Set @p R to @p{t2 + t1}. @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_08}
  * 22. If @p i is greater than @p 0:
  *     @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_09}
- *     1. Set @p hfsq to @p{(float)0.5*f*f}.
- *     2. Return @p{(dk-(hfsq-s*(hfsq+R)-f)/ln2)}.
+ *     1. Set @p hfsq to @p{(float)0.5 * f * f}.
+ *     2. Return @p{(dk - (hfsq - s * (hfsq + R) - f) / ln2)}.
  * 23. Otherwise: @llrref{LLRQ_LIBM_E_LOG2F___IEEE754_LOG2F_10}
- *     1. Return @p{(dk-((s*(f-R))-f)/ln2)}.
+ *     1. Return @p{(dk - ((s * (f - R)) - f) / ln2)}.
  *
  * @calls
  * None.
@@ -301,40 +305,47 @@ __ieee754_log2f(float x)
 
 	GET_FLOAT_WORD(ix,x);
 
-	k=0;
+	k = 0;
 	if (ix < 0x00800000) {			/* x < 2**-126  */
-	    if ((ix&0x7fffffff)==0)
-		return -two25/zero;		/* log(+-0)=-inf */
-	    if (ix<0) return (x-x)/zero;	/* log(-#) = NaN */
+	    if ((ix & 0x7fffffff) == 0) {
+		return -two25 / zero;		/* log(+-0)=-inf */
+	    }
+	    if (ix < 0) {
+		return (x - x) / zero;	/* log(-#) = NaN */
+	    }
 	    k -= 25; x *= two25; /* subnormal number, scale up x */
 	    GET_FLOAT_WORD(ix,x);
 	}
-	if (ix >= 0x7f800000) return x+x;
-	k += (ix>>23)-127;
-	ix &= 0x007fffff;
-	i = (ix+(0x95f64<<3))&0x800000;
-	SET_FLOAT_WORD(x,ix|(i^0x3f800000));	/* normalize x or x/2 */
-	k += (i>>23);
-	dk = (float)k;
-	f = x-(float)1.0;
-	if((0x007fffff&(15+ix))<16) {	/* |f| < 2**-20 */
-	    if (f==zero) 
-		    return (dk);
-	    R = f*f*((float)0.5-(float)0.33333333333333333*f);
-	    return (dk-(R-f)/ln2);
+	if (ix >= 0x7f800000) {
+	    return x + x;
 	}
- 	s = f/((float)2.0+f);
-	z = s*s;
-	i = ix-(0x6147a<<3);
-	w = z*z;
-	j = (0x6b851<<3)-ix;
-	t1= w*(Lg2+w*(Lg4+w*Lg6));
-	t2= z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)));
+	k += (ix >> 23) - 127;
+	ix &= 0x007fffff;
+	i = (ix + (0x95f64 << 3)) & 0x800000;
+	SET_FLOAT_WORD(x,ix | (i ^ 0x3f800000));	/* normalize x or x/2 */
+	k += (i >> 23);
+	dk = (float)k;
+	f = x - (float)1.0;
+	if((0x007fffff & (15 + ix)) < 16) {	/* |f| < 2**-20 */
+	    if (f == zero) { 
+		    return (dk);
+	    }
+	    R = f * f * ((float)0.5 - (float)0.33333333333333333 * f);
+	    return (dk - (R - f) / ln2);
+	}
+ 	s = f / ((float)2.0 + f);
+	z = s * s;
+	i = ix - (0x6147a << 3);
+	w = z * z;
+	j = (0x6b851 << 3) - ix;
+	t1 = w * (Lg2 + w * (Lg4 + w * Lg6));
+	t2 = z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)));
 	i |= j;
-	R = t2+t1;
-	if(i>0) {
-	    hfsq=(float)0.5*f*f;
-	    return (dk-(hfsq-s*(hfsq+R)-f)/ln2);
-	} else
-		return (dk-((s*(f-R))-f)/ln2);
+	R = t2 + t1;
+	if(i > 0) {
+	    hfsq = (float)0.5 * f * f;
+	    return (dk - (hfsq - s * (hfsq + R) - f) / ln2);
+	} else {
+		return (dk - ((s * (f - R)) - f) / ln2);
+	}
 }

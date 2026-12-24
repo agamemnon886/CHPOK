@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the mutex names are passed
  * as MUTEX_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -101,8 +104,9 @@ static int32_t now_ms(void)
     RETURN_CODE_TYPE ret;
 
     GET_TIME(&now, &ret);
-    if (t0 < 0)
+    if (t0 < 0) {
         t0 = now;               /* the first process to ask sets it */
+    }
     return (int32_t) (((now - t0) / MILLISECOND + 5) / 10 * 10);
 }
 
@@ -111,8 +115,9 @@ static void wait_until(int32_t ms)
     RETURN_CODE_TYPE ret;
     int32_t delay = ms - now_ms();
 
-    if (delay > 0)
+    if (delay > 0) {
         TIMED_WAIT(delay * MILLISECOND, &ret);
+    }
 }
 
 static PRIORITY_TYPE current_priority(void)
@@ -131,8 +136,9 @@ static const char *process_name(PROCESS_ID_TYPE pid)
     static PROCESS_STATUS_TYPE status;
     RETURN_CODE_TYPE ret;
 
-    if (pid == NULL_PROCESS_ID)
+    if (pid == NULL_PROCESS_ID) {
         return "nobody";
+    }
     GET_PROCESS_STATUS(pid, &status, &ret);
     return ret == NO_ERROR ? status.ATTRIBUTES.NAME : "?";
 }
@@ -175,8 +181,9 @@ static void writer(void)
         nav.valid = 0;
         nav.update = update;
         nav.altitude_ft = 10000 + 500 * update;
-        if (update == 1)
+        if (update == 1) {
             wait_until(100);    /* a long update: others have to wait */
+        }
         nav.valid = 1;
 
         printf("[%4d] writer: wrote update #%d, RELEASE_MUTEX\n",
@@ -202,12 +209,13 @@ static void display(void)
         ACQUIRE_MUTEX(id, INFINITE_TIME_VALUE, &ret);
         printf("[%4d] display: ACQUIRE_MUTEX: %s, priority %d (base 14)\n",
                (int) now_ms(), return_code_name(ret), (int) current_priority());
-        if (nav.valid)
+        if (nav.valid) {
             printf("[%4d] display: update #%d, altitude %d ft\n",
                    (int) now_ms(), (int) nav.update, (int) nav.altitude_ft);
-        else
+        } else {
             printf("[%4d] display: data invalid (update #%d didn't finish)\n",
                    (int) now_ms(), (int) nav.update);
+        }
         RELEASE_MUTEX(id, &ret);
     }
     STOP_SELF();
@@ -232,8 +240,9 @@ static void monitor(void)
     ACQUIRE_MUTEX(id, 0, &ret);
     printf("[%4d] monitor: ACQUIRE_MUTEX, TIME_OUT 0: %s, update #%d\n",
            (int) now_ms(), return_code_name(ret), (int) nav.update);
-    if (ret == NO_ERROR)
+    if (ret == NO_ERROR) {
         RELEASE_MUTEX(id, &ret);
+    }
     STOP_SELF();
 }
 
@@ -272,8 +281,9 @@ static void error_handler(void)
 
     for (;;) {
         GET_ERROR_STATUS(&status, &ret);
-        if (ret != NO_ERROR)
+        if (ret != NO_ERROR) {
             break;
+        }
 
         status.MESSAGE[status.LENGTH < MAX_ERROR_MESSAGE_SIZE ? status.LENGTH : 0] = 0;
         printf("[%4d] error handler: error in %s: \"%s\"\n", (int) now_ms(),
@@ -314,8 +324,9 @@ static PROCESS_ID_TYPE create_process(const char *name, void (*entry)(void),
 
     strncpy(attrs.NAME, name, sizeof(PROCESS_NAME_TYPE));
     CREATE_PROCESS(&attrs, &pid, &ret);
-    if (ret != NO_ERROR)
+    if (ret != NO_ERROR) {
         printf("P1: CREATE_PROCESS(%s): %s\n", name, return_code_name(ret));
+    }
     START(pid, &ret);
     return pid;
 }

@@ -31,6 +31,10 @@
  * (the value is an integer); a comment that went past 80 columns is on a line
  * of its own; the file and the function have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -57,20 +61,20 @@
  */
 
 static const double
-zero =  0.00000000000000000000e+00, /* 0x00000000, 0x00000000 */
-two24 =  1.67772160000000000000e+07, /* 0x41700000, 0x00000000 */
-pio2_1  =  1.57079632679597125389e+00,	/* 0x3FF921FB, 0x54444000 */
-pio2_2  = -1.07463465549783099519e-12,	/* -0x12e7b967674000.0p-92 */
-pio2_3  =  6.36831716351370313614e-25;	/*  0x18a2e037074000.0p-133 */
+zero = 0.00000000000000000000e+00, /* 0x00000000, 0x00000000 */
+two24 = 1.67772160000000000000e+07, /* 0x41700000, 0x00000000 */
+pio2_1 = 1.57079632679597125389e+00,	/* 0x3FF921FB, 0x54444000 */
+pio2_2 = -1.07463465549783099519e-12,	/* -0x12e7b967674000.0p-92 */
+pio2_3 = 6.36831716351370313614e-25;	/*  0x18a2e037074000.0p-133 */
 
 /* Long double constants are slow on these arches, and broken on i386. */
 static const volatile double
-invpio2hi =  6.3661977236758138e-01,	/*  0x145f306dc9c883.0p-53 */
+invpio2hi = 6.3661977236758138e-01,	/*  0x145f306dc9c883.0p-53 */
 invpio2lo = -3.9356538861223811e-17,	/* -0x16b00000000000.0p-107 */
 pio2_1thi = -1.0746346554971943e-12,	/* -0x12e7b9676733af.0p-92 */
-pio2_1tlo =  8.8451028997905949e-29,	/*  0x1c080000000000.0p-146 */
-pio2_2thi =  6.3683171635109499e-25,	/*  0x18a2e03707344a.0p-133 */
-pio2_2tlo =  2.3183081793789774e-41,	/*  0x10280000000000.0p-187 */
+pio2_1tlo = 8.8451028997905949e-29,	/*  0x1c080000000000.0p-146 */
+pio2_2thi = 6.3683171635109499e-25,	/*  0x18a2e03707344a.0p-133 */
+pio2_2tlo = 2.3183081793789774e-41,	/*  0x10280000000000.0p-187 */
 pio2_3thi = -2.7529965190440717e-37,	/* -0x176b7ed8fbbacc.0p-174 */
 pio2_3tlo = -4.2006647512740502e-54;	/* -0x19c00000000000.0p-230 */
 
@@ -188,40 +192,42 @@ pio2_3tlo = -4.2006647512740502e-54;	/* -0x19c00000000000.0p-230 */
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}: If @p ex is
  *   less than @p{LDBL_EXP_BIAS + 25}, or equal to it with @p{u.bits.manh} less
  *   than @p{0xc90fdaa2} (the magnitude of @p x is less than 0x1.921fb544p+25),
- *   @p{__ieee754_rem_pio2l()} shall set @p fn to @p{x*((long double)invpio2hi +
- *   invpio2lo) + LDBL_RNINT_SHIFT - LDBL_RNINT_SHIFT}, @p n to @p{(int)fn},
- *   @p r to @p{x-fn*pio2_1}, @p w to @p{fn*((long double)pio2_1thi +
- *   pio2_1tlo)}, @p j to @p ex, @p{y[0]} to @p{r-w}, @p{u2.e} to @p{y[0]},
- *   @p ex1 to @p{u2.xbits.expsign & 0x7fff} and @p i to @p{j-ex1}.
+ *   @p{__ieee754_rem_pio2l()} shall set @p fn to @p{x * ((long
+ *   double)invpio2hi + invpio2lo) + LDBL_RNINT_SHIFT - LDBL_RNINT_SHIFT}, @p n
+ *   to @p{(int)fn}, @p r to @p{x - fn * pio2_1}, @p w to @p{fn * ((long
+ *   double)pio2_1thi + pio2_1tlo)}, @p j to @p ex, @p{y[0]} to @p{r - w},
+ *   @p{u2.e} to @p{y[0]}, @p ex1 to @p{u2.xbits.expsign & 0x7fff} and @p i to
+ *   @p{j - ex1}.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_01}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}: If and only if
  *   @p ex is less than @p{LDBL_EXP_BIAS + 25}, or equal to it with
  *   @p{u.bits.manh} less than @p{0xc90fdaa2} (the magnitude of @p x is less
  *   than 0x1.921fb544p+25) and @p i is greater than 22,
  *   @p{__ieee754_rem_pio2l()} shall then set @p t to @p r, @p w to
- *   @p{fn*pio2_2}, @p r to @p{t-w}, @p w to @p{fn*((long double)pio2_2thi +
- *   pio2_2tlo)-((t-r)-w)}, @p{y[0]} to @p{r-w}, @p{u2.e} to @p{y[0]}, @p ex1 to
- *   @p{u2.xbits.expsign & 0x7fff} and @p i to @p{j-ex1}.
+ *   @p{fn * pio2_2}, @p r to @p{t - w}, @p w to @p{fn * ((long
+ *   double)pio2_2thi + pio2_2tlo) - ((t - r) - w)}, @p{y[0]} to @p{r - w},
+ *   @p{u2.e} to @p{y[0]}, @p ex1 to @p{u2.xbits.expsign & 0x7fff} and @p i to
+ *   @p{j - ex1}.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_01}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_04}: If and only if
  *   @p ex is less than @p{LDBL_EXP_BIAS + 25}, or equal to it with
  *   @p{u.bits.manh} less than @p{0xc90fdaa2} (the magnitude of @p x is less
  *   than 0x1.921fb544p+25), @p i is greater than 22 and the @p i of LLR 03 is
  *   greater than 61, @p{__ieee754_rem_pio2l()} shall then set @p t to @p r,
- *   @p w to @p{fn*pio2_3}, @p r to @p{t-w}, @p w to @p{fn*((long
- *   double)pio2_3thi + pio2_3tlo)-((t-r)-w)} and @p{y[0]} to @p{r-w}.
+ *   @p w to @p{fn * pio2_3}, @p r to @p{t - w}, @p w to @p{fn * ((long
+ *   double)pio2_3thi + pio2_3tlo) - ((t - r) - w)} and @p{y[0]} to @p{r - w}.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_01}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_05}: If @p ex is
  *   less than @p{LDBL_EXP_BIAS + 25}, or equal to it with @p{u.bits.manh} less
  *   than @p{0xc90fdaa2} (the magnitude of @p x is less than 0x1.921fb544p+25),
- *   @p{__ieee754_rem_pio2l()} shall then set @p{y[1]} to @p{(r-y[0])-w} and
+ *   @p{__ieee754_rem_pio2l()} shall then set @p{y[1]} to @p{(r - y[0]) - w} and
  *   return @p n.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_01}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_06}: If @p ex is
  *   greater than @p{LDBL_EXP_BIAS + 25}, or equal to it with @p{u.bits.manh}
  *   not less than @p{0xc90fdaa2} and @p ex is @p{0x7fff} (@p x is an infinity
  *   or a NaN), @p{__ieee754_rem_pio2l()} shall set @p{y[0]} and @p{y[1]} to
- *   @p{x-x} and return 0.
+ *   @p{x - x} and return 0.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_07}: If @p ex is
  *   greater than @p{LDBL_EXP_BIAS + 25}, or equal to it with @p{u.bits.manh}
@@ -229,14 +235,14 @@ pio2_3tlo = -4.2006647512740502e-54;	/* -0x19c00000000000.0p-230 */
  *   @p{__ieee754_rem_pio2l()} shall set @p{u1.e} to @p x, @p e0 to @p{ex -
  *   LDBL_EXP_BIAS - 23}, @p{u1.xbits.expsign} to @p{ex - e0} and @p z to
  *   @p{u1.e}, then, for @p i from 0 to 1, set @p{tx[i]} to
- *   @p{(double)((int32_t)(z))} and @p z to @p{(z-tx[i])*two24}, and set
+ *   @p{(double)((int32_t)(z))} and @p z to @p{(z - tx[i]) * two24}, and set
  *   @p{tx[2]} to @p z and @p nx to 3.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_08}: If @p ex is
  *   greater than @p{LDBL_EXP_BIAS + 25}, or equal to it with @p{u.bits.manh}
  *   not less than @p{0xc90fdaa2} and @p ex is not @p{0x7fff},
- *   @p{__ieee754_rem_pio2l()} shall then decrement @p nx while @p{tx[nx-1]} is
- *   equal to @p zero.
+ *   @p{__ieee754_rem_pio2l()} shall then decrement @p nx while @p{tx[nx - 1]}
+ *   is equal to @p zero.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_09}: If @p ex is
  *   greater than @p{LDBL_EXP_BIAS + 25}, or equal to it with @p{u.bits.manh}
@@ -301,59 +307,60 @@ pio2_3tlo = -4.2006647512740502e-54;	/* -0x19c00000000000.0p-230 */
  *    @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03},
  *    @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_04},
  *    @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_05}
- *    1. Set @p fn to @p{x*((long double)invpio2hi + invpio2lo) +
+ *    1. Set @p fn to @p{x * ((long double)invpio2hi + invpio2lo) +
  *       LDBL_RNINT_SHIFT - LDBL_RNINT_SHIFT}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
  *    2. Set @p n to @p{(int)fn}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
- *    3. Set @p r to @p{x-fn*pio2_1}.
+ *    3. Set @p r to @p{x - fn * pio2_1}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
- *    4. Set @p w to @p{fn*((long double)pio2_1thi + pio2_1tlo)}.
+ *    4. Set @p w to @p{fn * ((long double)pio2_1thi + pio2_1tlo)}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
  *    5. Set @p j to @p ex.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
- *    6. Set @p{y[0]} to @p{r-w}.
+ *    6. Set @p{y[0]} to @p{r - w}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
  *    7. Set @p{u2.e} to @p{y[0]}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
  *    8. Set @p ex1 to @p{u2.xbits.expsign & 0x7fff}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
- *    9. Set @p i to @p{j-ex1}.
+ *    9. Set @p i to @p{j - ex1}.
  *       @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_02}
  *    10. If @p i is greater than @p 22:
  *        @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03},
  *        @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_04}
  *        1. Set @p t to @p r.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
- *        2. Set @p w to @p{fn*pio2_2}.
+ *        2. Set @p w to @p{fn * pio2_2}.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
- *        3. Set @p r to @p{t-w}.
+ *        3. Set @p r to @p{t - w}.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
- *        4. Set @p w to @p{fn*((long double)pio2_2thi + pio2_2tlo)-((t-r)-w)}.
+ *        4. Set @p w to @p{fn * ((long double)pio2_2thi + pio2_2tlo) - ((t -
+ *           r) - w)}.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
- *        5. Set @p{y[0]} to @p{r-w}.
+ *        5. Set @p{y[0]} to @p{r - w}.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
  *        6. Set @p{u2.e} to @p{y[0]}.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
  *        7. Set @p ex1 to @p{u2.xbits.expsign & 0x7fff}.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
- *        8. Set @p i to @p{j-ex1}.
+ *        8. Set @p i to @p{j - ex1}.
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_03}
  *        9. If @p i is greater than @p 61:
  *           @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_04}
  *           1. Set @p t to @p r.
- *           2. Set @p w to @p{fn*pio2_3}.
- *           3. Set @p r to @p{t-w}.
- *           4. Set @p w to @p{fn*((long double)pio2_3thi +
- *              pio2_3tlo)-((t-r)-w)}.
- *           5. Set @p{y[0]} to @p{r-w}.
- *    11. Set @p{y[1]} to @p{(r-y[0])-w}.
+ *           2. Set @p w to @p{fn * pio2_3}.
+ *           3. Set @p r to @p{t - w}.
+ *           4. Set @p w to @p{fn * ((long double)pio2_3thi +
+ *              pio2_3tlo) - ((t - r) - w)}.
+ *           5. Set @p{y[0]} to @p{r - w}.
+ *    11. Set @p{y[1]} to @p{(r - y[0]) - w}.
  *        @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_05}
  *    12. Return @p n.
  *        @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_05}
  * 5. If @p ex is equal to @p{0x7fff}:
  *    @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_06}
- *    1. Set @p{y[0]} and @p{y[1]} to @p{x-x}.
+ *    1. Set @p{y[0]} and @p{y[1]} to @p{x - x}.
  *    2. Return @p 0.
  * 6. Set @p{u1.e} to @p x.
  *    @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_07}
@@ -367,12 +374,12 @@ pio2_3tlo = -4.2006647512740502e-54;	/* -0x19c00000000000.0p-230 */
  *     pass: increment @p i):
  *     @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_07}
  *     1. Set @p{tx[i]} to @p{(double)((int32_t)(z))}.
- *     2. Set @p z to @p{(z-tx[i])*two24}.
+ *     2. Set @p z to @p{(z - tx[i]) * two24}.
  * 11. Set @p{tx[2]} to @p z.
  *     @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_07}
  * 12. Set @p nx to @p 3.
  *     @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_07}
- * 13. While @p{tx[nx-1]} is equal to @p zero:
+ * 13. While @p{tx[nx - 1]} is equal to @p zero:
  *     @llrref{LLRQ_LIBM_E_REM_PIO2L_X86_64___IEEE754_REM_PIO2L_08}
  *     1. Decrement @p nx.
  * 14. Call @p{__kernel_rem_pio2()} with the arguments @p tx, @p ty, @p e0,
@@ -411,62 +418,66 @@ __ieee754_rem_pio2l(long double x, long double *y)
 	if (ex < LDBL_EXP_BIAS + 25 ||
 	    (ex == LDBL_EXP_BIAS + 25 && u.bits.manh < 0xc90fdaa2)) {
 	    /* |x| ~< 2^25*(pi/2), medium size */
-	    fn = x*((long double)invpio2hi + invpio2lo) + LDBL_RNINT_SHIFT -
+	    fn = x * ((long double)invpio2hi + invpio2lo) + LDBL_RNINT_SHIFT -
 		LDBL_RNINT_SHIFT;
-	    n  = (int)fn;
-	    r  = x-fn*pio2_1;
+	    n = (int)fn;
+	    r = x - fn * pio2_1;
 	    /* 1st round good to 102 bit */
-	    w  = fn*((long double)pio2_1thi + pio2_1tlo);
+	    w = fn * ((long double)pio2_1thi + pio2_1tlo);
 	    {
 		ieee_l2bits_t u2;
 	        int ex1;
-	        j  = ex;
-	        y[0] = r-w;
+	        j = ex;
+	        y[0] = r - w;
 		u2.e = y[0];
 		ex1 = u2.xbits.expsign & 0x7fff;
-	        i = j-ex1;
-	        if(i>22) {  /* 2nd iteration needed, good to 141 */
-		    t  = r;
-		    w  = fn*pio2_2;
-		    r  = t-w;
-		    w  = fn*((long double)pio2_2thi + pio2_2tlo)-((t-r)-w);
-		    y[0] = r-w;
+	        i = j - ex1;
+	        if(i > 22) {  /* 2nd iteration needed, good to 141 */
+		    t = r;
+		    w = fn * pio2_2;
+		    r = t - w;
+		    w = fn * ((long double)pio2_2thi + pio2_2tlo) -
+			((t - r) - w);
+		    y[0] = r - w;
 		    u2.e = y[0];
 		    ex1 = u2.xbits.expsign & 0x7fff;
-		    i = j-ex1;
-		    if(i>61) {	/* 3rd iteration need, 180 bits acc */
-		    	t  = r;	/* will cover all possible cases */
-		    	w  = fn*pio2_3;
-		    	r  = t-w;
-		    	w  = fn*((long double)pio2_3thi + pio2_3tlo)-((t-r)-w);
-		    	y[0] = r-w;
+		    i = j - ex1;
+		    if(i > 61) {	/* 3rd iteration need, 180 bits acc */
+		    	t = r;	/* will cover all possible cases */
+		    	w = fn * pio2_3;
+		    	r = t - w;
+		    	w = fn * ((long double)pio2_3thi + pio2_3tlo) -
+			    ((t - r) - w);
+		    	y[0] = r - w;
 		    }
 		}
 	    }
-	    y[1] = (r-y[0])-w;
+	    y[1] = (r - y[0]) - w;
 	    return n;
 	}
     /*
      * all other (large) arguments
      */
-	if(ex==0x7fff) {		/* x is inf or NaN */
-	    y[0]=y[1]=x-x; return 0;
+	if(ex == 0x7fff) {		/* x is inf or NaN */
+	    y[0] = y[1] = x - x; return 0;
 	}
     /* set z = scalbn(|x|,ilogb(x)-23) */
 	u1.e = x;
 	e0 = ex - LDBL_EXP_BIAS - 23;		/* e0 = ilogb(|x|)-23; */
 	u1.xbits.expsign = ex - e0;
 	z = u1.e;
-	for(i=0;i<2;i++) {
+	for(i = 0;i < 2;i++) {
 		tx[i] = (double)((int32_t)(z));
-		z     = (z-tx[i])*two24;
+		z = (z - tx[i]) * two24;
 	}
 	tx[2] = z;
 	nx = 3;
-	while(tx[nx-1]==zero) nx--;	/* skip zero term */
-	n  =  __kernel_rem_pio2(tx,ty,e0,nx,2);
+	while(tx[nx - 1] == zero) {
+	    nx--;	/* skip zero term */
+	}
+	n = __kernel_rem_pio2(tx,ty,e0,nx,2);
 	r = (long double)ty[0] + ty[1];
 	w = ty[1] - (r - ty[0]);
-	if(expsign<0) {y[0] = -r; y[1] = -w; return -n;}
+	if(expsign < 0) {y[0] = -r; y[1] = -w; return -n;}
 	y[0] = r; y[1] = w; return n;
 }

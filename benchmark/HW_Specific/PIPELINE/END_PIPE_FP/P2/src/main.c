@@ -20,6 +20,9 @@
  * printf arguments are cast to the types their formats expect (partition
  * status fields are 32- and 64-bit values).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -70,8 +73,9 @@ static void* sqrt_thread_func(void)
         sum = 0;
         for(i = 1; i < SQRT_ITER_COUNT; ++i)
         {
-            for(j = 1; j < SQRT_ITER_COUNT; ++j)
+            for(j = 1; j < SQRT_ITER_COUNT; ++j) {
                 sum += sqrt(i) * sqrt(j);
+            }
 
         }
 
@@ -107,10 +111,10 @@ int main ()
     PROCESS_ID_TYPE        thread;
     RETURN_CODE_TYPE       ret_type;
 
-    tattr.ENTRY_POINT   = sqrt_thread_func;
-    tattr.DEADLINE      = HARD;
-    tattr.PERIOD        = 400000000;
-    tattr.STACK_SIZE    = 8096;
+    tattr.ENTRY_POINT = sqrt_thread_func;
+    tattr.DEADLINE = HARD;
+    tattr.PERIOD = 400000000;
+    tattr.STACK_SIZE = 8096;
     tattr.TIME_CAPACITY = 200000000;
     tattr.BASE_PRIORITY = MIN_PRIORITY_VALUE;
     memcpy(&tattr.NAME, "SQRT_A653\0", 10 * sizeof(char));

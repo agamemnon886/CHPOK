@@ -14,6 +14,9 @@
  * function of that header, is __kernel_log1p() of its own C file, declared in
  * math_private.h, for __ieee754_log10() and __ieee754_log2(); the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  */
 
 /*
@@ -57,10 +60,10 @@ Lg7 = 1.479819860511658591e-01;  /* 3FC2F112 DF3E5244 */
  *
  * @description
  * The natural logarithm of 1 plus @p f, minus @p f, plus half the square of
- * @p f, for 1 plus @p f in [sqrt(2)/2, sqrt(2)], computed as @p{s*(hfsq+R)},
- * with @p s @p{f/(2+f)}, @p hfsq @p{f*f/2} and @p R a polynomial of degree 14
- * in @p s; @p{__ieee754_log10()} and @p{__ieee754_log2()} add @p f minus
- * @p hfsq to it, in extra precision.
+ * @p f, for 1 plus @p f in [sqrt(2)/2, sqrt(2)], computed as @p{s * (hfsq +
+ * R)}, with @p s @p{f / (2 + f)}, @p hfsq @p{f * f / 2} and @p R a polynomial
+ * of degree 14 in @p s; @p{__ieee754_log10()} and @p{__ieee754_log2()} add @p f
+ * minus @p hfsq to it, in extra precision.
  *
  * @params
  * @table
@@ -102,22 +105,23 @@ Lg7 = 1.479819860511658591e-01;  /* 3FC2F112 DF3E5244 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}: @p{__kernel_log1p()} shall
- *   return @p{s*(hfsq+R)}, with @p s @p{f/(2.0+f)}, @p z @p{s*s}, @p w @p{z*z},
- *   @p t1 @p{w*(Lg2+w*(Lg4+w*Lg6))}, @p t2 @p{z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)))},
- *   @p R @p{t2+t1} and @p hfsq @p{0.5*f*f}.
+ *   return @p{s * (hfsq + R)}, with @p s @p{f / (2.0 + f)}, @p z @p{s * s},
+ *   @p w @p{z * z}, @p t1 @p{w * (Lg2 + w * (Lg4 + w * Lg6))}, @p t2 @p{z *
+ *   (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)))}, @p R @p{t2 + t1} and @p hfsq
+ *   @p{0.5 * f * f}.
  *   @traced_from{HLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
  *
  * @design
- * 1. Set @p s to @p{f/(2.0+f)}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
- * 2. Set @p z to @p{s*s}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
- * 3. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
- * 4. Set @p t1 to @p{w*(Lg2+w*(Lg4+w*Lg6))}.
+ * 1. Set @p s to @p{f / (2.0 + f)}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
+ * 2. Set @p z to @p{s * s}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
+ * 3. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
+ * 4. Set @p t1 to @p{w * (Lg2 + w * (Lg4 + w * Lg6))}.
  *    @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
- * 5. Set @p t2 to @p{z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)))}.
+ * 5. Set @p t2 to @p{z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)))}.
  *    @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
- * 6. Set @p R to @p{t2+t1}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
- * 7. Set @p hfsq to @p{0.5*f*f}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
- * 8. Return @p{s*(hfsq+R)}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
+ * 6. Set @p R to @p{t2 + t1}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
+ * 7. Set @p hfsq to @p{0.5 * f * f}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
+ * 8. Return @p{s * (hfsq + R)}. @llrref{LLRQ_LIBM_K_LOG___KERNEL_LOG1P_01}
  *
  * @calls
  * None.
@@ -127,12 +131,12 @@ __kernel_log1p(double f)
 {
 	double hfsq,s,z,R,w,t1,t2;
 
- 	s = f/(2.0+f);
-	z = s*s;
-	w = z*z;
-	t1= w*(Lg2+w*(Lg4+w*Lg6));
-	t2= z*(Lg1+w*(Lg3+w*(Lg5+w*Lg7)));
-	R = t2+t1;
-	hfsq=0.5*f*f;
-	return s*(hfsq+R);
+ 	s = f / (2.0 + f);
+	z = s * s;
+	w = z * z;
+	t1 = w * (Lg2 + w * (Lg4 + w * Lg6));
+	t2 = z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)));
+	R = t2 + t1;
+	hfsq = 0.5 * f * f;
+	return s * (hfsq + R);
 }

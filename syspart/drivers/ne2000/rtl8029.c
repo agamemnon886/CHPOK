@@ -31,6 +31,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -220,9 +224,9 @@ static int32_t ne2000_read_header(
     outb_inverse((inb((dev)->addr + NE2000_CR) & ~(NE2000_CR_RD1 | NE2000_CR_RD2)) |
             NE2000_CR_RD0, (dev)->addr);
     hdr->status = inb(dev->addr + NE2000_DMA_PORT);
-    hdr->next   = inb(dev->addr + NE2000_DMA_PORT);
-    hdr->size   = inb(dev->addr + NE2000_DMA_PORT);
-    hdr->size  |= inb(dev->addr + NE2000_DMA_PORT) << 8;
+    hdr->next = inb(dev->addr + NE2000_DMA_PORT);
+    hdr->size = inb(dev->addr + NE2000_DMA_PORT);
+    hdr->size |= inb(dev->addr + NE2000_DMA_PORT) << 8;
 
     return count;
 }
@@ -421,14 +425,17 @@ void rtl8029_polling(pok_netdevice_t * netdev)
     NE2000_SELECT_PAGE(drv_info, 0);
 
     // do we have an interrupt flag set?
-    if ((state = inb(drv_info->addr + NE2000_ISR)) == 0)
+    if ((state = inb(drv_info->addr + NE2000_ISR)) == 0) {
         goto POLL_END;
+    }
 
-    if (!state & NE2000_ISR_PRX)
+    if (!state & NE2000_ISR_PRX) {
         goto POLL_END;
+    }
 
-    if ((inb(drv_info->addr + NE2000_RSR) & NE2000_RSR_PRX) == 0)
+    if ((inb(drv_info->addr + NE2000_RSR) & NE2000_RSR_PRX) == 0) {
         goto POLL_END;
+    }
 
     /* This register is used to prevent overwrite of the receive buffer ring.
        It is typically used as a pointer indicating the last receive buffer
@@ -442,8 +449,9 @@ void rtl8029_polling(pok_netdevice_t * netdev)
     end = inb(drv_info->addr + NE2000_CURR);
     NE2000_SELECT_PAGE(drv_info, 0);
 
-    if ((end % NE2000_MEMSZ) == (start % NE2000_MEMSZ))
+    if ((end % NE2000_MEMSZ) == (start % NE2000_MEMSZ)) {
         goto POLL_END;
+    }
 
     /* et on decapsule! */
 
@@ -473,12 +481,24 @@ void rtl8029_polling(pok_netdevice_t * netdev)
 
 POLL_END:
     //Clear flags
-    if (state & NE2000_ISR_PTX) outb_inverse(NE2000_ISR_PTX, drv_info->addr + NE2000_ISR);
-    if (state & NE2000_ISR_RXE) outb_inverse(NE2000_ISR_RXE, drv_info->addr + NE2000_ISR);
-    if (state & NE2000_ISR_TXE) outb_inverse(NE2000_ISR_TXE, drv_info->addr + NE2000_ISR);
-    if (state & NE2000_ISR_OVW) outb_inverse(NE2000_ISR_OVW, drv_info->addr + NE2000_ISR);
-    if (state & NE2000_ISR_CNT) outb_inverse(NE2000_ISR_CNT, drv_info->addr + NE2000_ISR);
-    if (state & NE2000_ISR_RST) outb_inverse(NE2000_ISR_RST, drv_info->addr + NE2000_ISR);
+    if (state & NE2000_ISR_PTX) {
+        outb_inverse(NE2000_ISR_PTX, drv_info->addr + NE2000_ISR);
+    }
+    if (state & NE2000_ISR_RXE) {
+        outb_inverse(NE2000_ISR_RXE, drv_info->addr + NE2000_ISR);
+    }
+    if (state & NE2000_ISR_TXE) {
+        outb_inverse(NE2000_ISR_TXE, drv_info->addr + NE2000_ISR);
+    }
+    if (state & NE2000_ISR_OVW) {
+        outb_inverse(NE2000_ISR_OVW, drv_info->addr + NE2000_ISR);
+    }
+    if (state & NE2000_ISR_CNT) {
+        outb_inverse(NE2000_ISR_CNT, drv_info->addr + NE2000_ISR);
+    }
+    if (state & NE2000_ISR_RST) {
+        outb_inverse(NE2000_ISR_RST, drv_info->addr + NE2000_ISR);
+    }
 }
 
 
@@ -518,7 +538,7 @@ POLL_END:
  *    @p{outb_inverse(NE2000_CR_STP, drv_info->addr + NE2000_CR)}.
  * 5. Execute the assembly code
  *    @p{outb_inverse(0x00, drv_info->addr + NE2000_TCR)}.
- * 6. Execute the assembly code @p{outb_inverse(NE2000_RCR_AB|NE2000_RCR_AR,
+ * 6. Execute the assembly code @p{outb_inverse(NE2000_RCR_AB | NE2000_RCR_AR,
  *    drv_info->addr + NE2000_RCR)}.
  * 7. Execute the assembly code
  *    @p{outb_inverse(NE2000_DCR_LS | NE2000_DCR_FT1, drv_info->addr +}
@@ -584,7 +604,7 @@ static int32_t rtl8029_init (pci_dev_t *pci_dev, ne2000_dev_t *drv_info)
 
     // Sets several options... Read the datasheet!
     outb_inverse(0x00, drv_info->addr + NE2000_TCR);
-    outb_inverse(NE2000_RCR_AB|NE2000_RCR_AR, drv_info->addr + NE2000_RCR);
+    outb_inverse(NE2000_RCR_AB | NE2000_RCR_AR, drv_info->addr + NE2000_RCR);
     outb_inverse(NE2000_DCR_LS | NE2000_DCR_FT1, drv_info->addr + NE2000_DCR);
 
     /* The Page Start register sets the start page address
@@ -833,7 +853,7 @@ static pok_bool_t send_frame(
         pok_network_buffer_callback_t callback,
         void *callback_arg)
 {
-    pok_network_sg_list_t sg_list[1] = {{.buffer=buffer, .size=size}};
+    pok_network_sg_list_t sg_list[1] = {{.buffer = buffer, .size = size}};
     return send_frame_gather(netdev, sg_list, 1, callback, callback_arg);
 }
 
@@ -989,7 +1009,7 @@ static const pok_network_driver_ops_t driver_ops = {
 static pok_bool_t probe_device(pci_dev_t *pci_dev)
 {
     static int32_t dev_count = 0;
-    ne2000_dev_t *drv_info =  smalloc(sizeof(*drv_info));
+    ne2000_dev_t *drv_info = smalloc(sizeof(*drv_info));
     rtl8029_init(pci_dev, drv_info);
 
     /* Register netdevice */
@@ -1012,8 +1032,8 @@ const struct pci_dev_id ne2000_pci_tbl[] = {
 };
 
 struct pci_driver ne2000_pci_driver = {
-    .name     = DRV_NAME,
-    .probe    = probe_device,
+    .name = DRV_NAME,
+    .probe = probe_device,
     .id_table = ne2000_pci_tbl
 };
 

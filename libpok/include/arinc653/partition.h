@@ -25,6 +25,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -56,10 +58,10 @@
  */
 typedef enum
 {
-   IDLE       = 0, /**< The partition is stopped. */
+   IDLE = 0, /**< The partition is stopped. */
    COLD_START = 1, /**< The partition is initializing after a cold start. */
    WARM_START = 2, /**< The partition is initializing after a warm start. */
-   NORMAL     = 3 /**< The partition runs its processes. */
+   NORMAL = 3 /**< The partition runs its processes. */
 } OPERATING_MODE_TYPE;
 
 /**
@@ -78,13 +80,13 @@ typedef   APEX_INTEGER     PARTITION_ID_TYPE;
  */
 typedef enum
 {
-   NORMAL_START          = 0, /**< The module was powered on. */
+   NORMAL_START = 0, /**< The module was powered on. */
    /**
     * The partition restarted itself (SET_PARTITION_MODE()).
     */
-   PARTITION_RESTART     = 1,
-   HM_MODULE_RESTART     = 2, /**< Health monitoring restarted the module. */
-   HM_PARTITION_RESTART  = 3 /**< Health monitoring restarted the partition. */
+   PARTITION_RESTART = 1,
+   HM_MODULE_RESTART = 2, /**< Health monitoring restarted the module. */
+   HM_PARTITION_RESTART = 3 /**< Health monitoring restarted the partition. */
 } START_CONDITION_TYPE;
 
 /**

@@ -21,6 +21,10 @@
  * the alias of the binary128 name (__weak_reference), which libpok doesn't
  * have, is left out; the file and the function have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /*
@@ -132,11 +136,11 @@ static const long double one = 1.0L, Zero[] = {0.0L, -0.0L};
  *     HLRQ_LIBM_FMODL_FMODL_03, HLRQ_LIBM_FMODL_FMODL_04,
  *     HLRQ_LIBM_FMODL_FMODL_05}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_02}: If
- *   @p{(uy.bits.exp|uy.bits.manh|uy.bits.manl)} is 0, or @p{ux.bits.exp} is
+ *   @p{(uy.bits.exp | uy.bits.manh | uy.bits.manl)} is 0, or @p{ux.bits.exp} is
  *   @p{LDBL_EXP_BIAS + LDBL_MAX_EXP}, or @p{uy.bits.exp} is @p{LDBL_EXP_BIAS +
- *   LDBL_MAX_EXP} and @p{((uy.bits.manh&~LDBL_NBIT)|uy.bits.manl)} is not 0
+ *   LDBL_MAX_EXP} and @p{((uy.bits.manh & ~LDBL_NBIT) | uy.bits.manl)} is not 0
  *   (@p y is zero, @p x is not finite or @p y is a NaN), @p fmodl() shall
- *   return @p{(x*y)/(x*y)}.
+ *   return @p{(x * y) / (x * y)}.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_04, HLRQ_LIBM_FMODL_FMODL_05}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_03}: If @p y is neither zero nor a NaN and
  *   @p x is finite and @p{ux.bits.exp} is less than @p{uy.bits.exp}, or equal
@@ -178,27 +182,27 @@ static const long double one = 1.0L, Zero[] = {0.0L, -0.0L};
  *   shall set @p hx to @p{LDBL_SET_NBIT(ux.bits.manh)}, @p hy to
  *   @p{LDBL_SET_NBIT(uy.bits.manh)}, @p lx to @p{ux.bits.manl}, @p ly to
  *   @p{uy.bits.manl}, @p n to @p{ix - iy} and run a loop @p{ix - iy} times,
- *   each pass setting @p hz to @p{hx-hy} and @p lz to @p{lx-ly}.
+ *   each pass setting @p hz to @p{hx - hy} and @p lz to @p{lx - ly}.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_10}: If and only if, in a pass of the loop of
  *   LLR 9, @p lx is less than @p ly, @p fmodl() shall subtract 1 from @p hz.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_11}: If, in a pass of the loop of LLR 9, @p hz
  *   is less than 0, @p fmodl() shall set @p hx to
- *   @p{hx+hx+(lx>>LDBL_MANL_SHIFT)} and @p lx to @p{lx+lx}.
+ *   @p{hx + hx + (lx >> LDBL_MANL_SHIFT)} and @p lx to @p{lx + lx}.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_12}: If, in a pass of the loop of LLR 9, @p hz
- *   is not less than 0 and @p{(hz|lz)} is 0, @p fmodl() shall return
+ *   is not less than 0 and @p{(hz | lz)} is 0, @p fmodl() shall return
  *   @p{Zero[sx]}, 0 with the sign of @p x.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_13}: If, in a pass of the loop of LLR 9, @p hz
- *   is not less than 0 and @p{(hz|lz)} is not 0, @p fmodl() shall set @p hx to
- *   @p{hz+hz+(lz>>LDBL_MANL_SHIFT)} and @p lx to @p{lz+lz}.
+ *   is not less than 0 and @p{(hz | lz)} is not 0, @p fmodl() shall set @p hx
+ *   to @p{hz + hz + (lz >> LDBL_MANL_SHIFT)} and @p lx to @p{lz + lz}.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_14}: If the magnitude of @p x is greater than
  *   that of @p y, @p x being finite and @p y neither zero nor a NaN and the
- *   loop of LLR 9 ends, @p fmodl() shall set @p hz to @p{hx-hy} and @p lz to
- *   @p{lx-ly}.
+ *   loop of LLR 9 ends, @p fmodl() shall set @p hz to @p{hx - hy} and @p lz to
+ *   @p{lx - ly}.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
  * - @llrid{LLRQ_LIBM_FMODL_FMODL_15}: If and only if the loop of LLR 9 ends and
  *   @p lx is then less than @p ly, @p fmodl() shall subtract 1 from @p hz.
@@ -207,26 +211,27 @@ static const long double one = 1.0L, Zero[] = {0.0L, -0.0L};
  *   @p hz is then not less than 0, @p fmodl() shall set @p hx to @p hz and
  *   @p lx to @p lz.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
- * - @llrid{LLRQ_LIBM_FMODL_FMODL_17}: If the loop of LLR 9 ends and @p{(hx|lx)}
- *   is then 0, @p fmodl() shall return @p{Zero[sx]}, 0 with the sign of @p x.
+ * - @llrid{LLRQ_LIBM_FMODL_FMODL_17}: If the loop of LLR 9 ends and @p{(hx |
+ *   lx)} is then 0, @p fmodl() shall return @p{Zero[sx]}, 0 with the sign of
+ *   @p x.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
- * - @llrid{LLRQ_LIBM_FMODL_FMODL_18}: If the loop of LLR 9 ends and @p{(hx|lx)}
- *   is not 0, @p fmodl() shall, while @p hx is less than
- *   @p{(int64_t)(1ULL<<LDBL_HFRAC_BITS)}, set @p hx to
- *   @p{hx+hx+(lx>>LDBL_MANL_SHIFT)}, @p lx to @p{lx+lx} and subtract 1 from
- *   @p iy, then set @p{ux.bits.manh} to @p hx and @p{ux.bits.manl} to @p lx.
+ * - @llrid{LLRQ_LIBM_FMODL_FMODL_18}: If the loop of LLR 9 ends and @p{(hx |
+ *   lx)} is not 0, @p fmodl() shall, while @p hx is less than
+ *   @p{(int64_t)(1ULL << LDBL_HFRAC_BITS)}, set @p hx to @p{hx + hx + (lx >>
+ *   LDBL_MANL_SHIFT)}, @p lx to @p{lx + lx} and subtract 1 from @p iy, then set
+ *   @p{ux.bits.manh} to @p hx and @p{ux.bits.manl} to @p lx.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
- * - @llrid{LLRQ_LIBM_FMODL_FMODL_19}: If the loop of LLR 9 ends, @p{(hx|lx)} is
- *   not 0 and @p iy is then less than @p{LDBL_MIN_EXP} (the result is
+ * - @llrid{LLRQ_LIBM_FMODL_FMODL_19}: If the loop of LLR 9 ends, @p{(hx | lx)}
+ *   is not 0 and @p iy is then less than @p{LDBL_MIN_EXP} (the result is
  *   subnormal), @p fmodl() shall set @p{ux.bits.exp} to @p{iy +
  *   (LDBL_EXP_BIAS + 512)} and multiply @p{ux.e} by @p{0x1p-512}.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
- * - @llrid{LLRQ_LIBM_FMODL_FMODL_20}: If the loop of LLR 9 ends, @p{(hx|lx)} is
- *   not 0 and @p iy is then not less than @p{LDBL_MIN_EXP}, @p fmodl() shall
+ * - @llrid{LLRQ_LIBM_FMODL_FMODL_20}: If the loop of LLR 9 ends, @p{(hx | lx)}
+ *   is not 0 and @p iy is then not less than @p{LDBL_MIN_EXP}, @p fmodl() shall
  *   set @p{ux.bits.exp} to @p{iy + LDBL_EXP_BIAS}.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
- * - @llrid{LLRQ_LIBM_FMODL_FMODL_21}: If the loop of LLR 9 ends and @p{(hx|lx)}
- *   is not 0, @p fmodl() shall set @p x to @p{ux.e * one} and return @p x.
+ * - @llrid{LLRQ_LIBM_FMODL_FMODL_21}: If the loop of LLR 9 ends and @p{(hx |
+ *   lx)} is not 0, @p fmodl() shall set @p x to @p{ux.e * one} and return @p x.
  *   @traced_from{HLRQ_LIBM_FMODL_FMODL_01}
  *
  * @design
@@ -263,12 +268,12 @@ static const long double one = 1.0L, Zero[] = {0.0L, -0.0L};
  *    @llrref{LLRQ_LIBM_FMODL_FMODL_16}, @llrref{LLRQ_LIBM_FMODL_FMODL_17},
  *    @llrref{LLRQ_LIBM_FMODL_FMODL_18}, @llrref{LLRQ_LIBM_FMODL_FMODL_19},
  *    @llrref{LLRQ_LIBM_FMODL_FMODL_20}, @llrref{LLRQ_LIBM_FMODL_FMODL_21}
- * 4. If @p{(uy.bits.exp|uy.bits.manh|uy.bits.manl)} is equal to @p 0, or
+ * 4. If @p{(uy.bits.exp | uy.bits.manh | uy.bits.manl)} is equal to @p 0, or
  *    @p{ux.bits.exp} is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP}, or
  *    @p{uy.bits.exp} is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP} and
- *    @p{((uy.bits.manh&~LDBL_NBIT)|uy.bits.manl)} is not equal to @p 0:
+ *    @p{((uy.bits.manh & ~LDBL_NBIT) | uy.bits.manl)} is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_FMODL_FMODL_02}
- *    1. Return @p{(x*y)/(x*y)}.
+ *    1. Return @p{(x * y) / (x * y)}.
  * 5. If @p{ux.bits.exp} is less than or equal to @p{uy.bits.exp}:
  *    @llrref{LLRQ_LIBM_FMODL_FMODL_03}, @llrref{LLRQ_LIBM_FMODL_FMODL_04}
  *    1. If @p{ux.bits.exp} is less than @p{uy.bits.exp}, or @p{ux.bits.manh} is
@@ -297,34 +302,35 @@ static const long double one = 1.0L, Zero[] = {0.0L, -0.0L};
  * 13. Set @p ly to @p{uy.bits.manl}. @llrref{LLRQ_LIBM_FMODL_FMODL_09}
  * 14. Set @p n to @p{ix - iy}. @llrref{LLRQ_LIBM_FMODL_FMODL_09}
  * 15. While @p{n--} is true: @llrref{LLRQ_LIBM_FMODL_FMODL_09}
- *     1. Set @p hz to @p{hx-hy}.
- *     2. Set @p lz to @p{lx-ly}.
+ *     1. Set @p hz to @p{hx - hy}.
+ *     2. Set @p lz to @p{lx - ly}.
  *     3. If @p lx is less than @p{ly}: @llrref{LLRQ_LIBM_FMODL_FMODL_10}
  *        1. Subtract @p 1 from @p hz.
  *     4. If @p hz is less than @p 0: @llrref{LLRQ_LIBM_FMODL_FMODL_11}
- *        1. Set @p hx to @p{hx+hx+(lx>>LDBL_MANL_SHIFT)}.
- *        2. Set @p lx to @p{lx+lx}.
+ *        1. Set @p hx to @p{hx + hx + (lx >> LDBL_MANL_SHIFT)}.
+ *        2. Set @p lx to @p{lx + lx}.
  *     5. Otherwise: @llrref{LLRQ_LIBM_FMODL_FMODL_12},
  *        @llrref{LLRQ_LIBM_FMODL_FMODL_13}
- *        1. If @p{(hz|lz)} is equal to @p 0: @llrref{LLRQ_LIBM_FMODL_FMODL_12}
+ *        1. If @p{(hz | lz)} is equal to @p 0:
+ *           @llrref{LLRQ_LIBM_FMODL_FMODL_12}
  *           1. Return @p{Zero[sx]}.
- *        2. Set @p hx to @p{hz+hz+(lz>>LDBL_MANL_SHIFT)}.
+ *        2. Set @p hx to @p{hz + hz + (lz >> LDBL_MANL_SHIFT)}.
  *           @llrref{LLRQ_LIBM_FMODL_FMODL_13}
- *        3. Set @p lx to @p{lz+lz}. @llrref{LLRQ_LIBM_FMODL_FMODL_13}
- * 16. Set @p hz to @p{hx-hy}. @llrref{LLRQ_LIBM_FMODL_FMODL_14}
- * 17. Set @p lz to @p{lx-ly}. @llrref{LLRQ_LIBM_FMODL_FMODL_14}
+ *        3. Set @p lx to @p{lz + lz}. @llrref{LLRQ_LIBM_FMODL_FMODL_13}
+ * 16. Set @p hz to @p{hx - hy}. @llrref{LLRQ_LIBM_FMODL_FMODL_14}
+ * 17. Set @p lz to @p{lx - ly}. @llrref{LLRQ_LIBM_FMODL_FMODL_14}
  * 18. If @p lx is less than @p{ly}: @llrref{LLRQ_LIBM_FMODL_FMODL_15}
  *     1. Subtract @p 1 from @p hz.
  * 19. If @p hz is greater than or equal to @p 0:
  *     @llrref{LLRQ_LIBM_FMODL_FMODL_16}
  *     1. Set @p hx to @p hz.
  *     2. Set @p lx to @p lz.
- * 20. If @p{(hx|lx)} is equal to @p 0: @llrref{LLRQ_LIBM_FMODL_FMODL_17}
+ * 20. If @p{(hx | lx)} is equal to @p 0: @llrref{LLRQ_LIBM_FMODL_FMODL_17}
  *     1. Return @p{Zero[sx]}.
- * 21. While @p hx is less than @p{(int64_t)(1ULL<<LDBL_HFRAC_BITS)}:
+ * 21. While @p hx is less than @p{(int64_t)(1ULL << LDBL_HFRAC_BITS)}:
  *     @llrref{LLRQ_LIBM_FMODL_FMODL_18}
- *     1. Set @p hx to @p{hx+hx+(lx>>LDBL_MANL_SHIFT)}.
- *     2. Set @p lx to @p{lx+lx}.
+ *     1. Set @p hx to @p{hx + hx + (lx >> LDBL_MANL_SHIFT)}.
+ *     2. Set @p lx to @p{lx + lx}.
  *     3. Subtract @p 1 from @p iy.
  * 22. Set @p{ux.bits.manh} to @p hx. @llrref{LLRQ_LIBM_FMODL_FMODL_18}
  * 23. Set @p{ux.bits.manl} to @p lx. @llrref{LLRQ_LIBM_FMODL_FMODL_18}
@@ -353,20 +359,22 @@ fmodl(long double x, long double y)
 	sx = ux.bits.sign;
 
     /* purge off exception values */
-	if((uy.bits.exp|uy.bits.manh|uy.bits.manl)==0 || /* y=0 */
+	if((uy.bits.exp | uy.bits.manh | uy.bits.manl) == 0 || /* y=0 */
 	   /* or x not finite */
 	   (ux.bits.exp == LDBL_EXP_BIAS + LDBL_MAX_EXP) ||
 	   (uy.bits.exp == LDBL_EXP_BIAS + LDBL_MAX_EXP &&
-	    ((uy.bits.manh&~LDBL_NBIT)|uy.bits.manl)!=0)) /* or y is NaN */
-	    return (x*y)/(x*y);
-	if(ux.bits.exp<=uy.bits.exp) {
-	    if((ux.bits.exp<uy.bits.exp) ||
-	       (ux.bits.manh<=uy.bits.manh &&
-		(ux.bits.manh<uy.bits.manh ||
-		 ux.bits.manl<uy.bits.manl))) {
+	    ((uy.bits.manh & ~LDBL_NBIT) |
+	     uy.bits.manl) != 0)) { /* or y is NaN */
+	    return (x * y) / (x * y);
+	}
+	if(ux.bits.exp <= uy.bits.exp) {
+	    if((ux.bits.exp < uy.bits.exp) ||
+	       (ux.bits.manh <= uy.bits.manh &&
+		(ux.bits.manh < uy.bits.manh ||
+		 ux.bits.manl < uy.bits.manl))) {
 		return x;		/* |x|<|y| return x or x-y */
 	    }
-	    if(ux.bits.manh==uy.bits.manh && ux.bits.manl==uy.bits.manl) {
+	    if(ux.bits.manh == uy.bits.manh && ux.bits.manl == uy.bits.manl) {
 		return Zero[sx];	/* |x|=|y| return x*0*/
 	    }
 	}
@@ -397,22 +405,30 @@ fmodl(long double x, long double y)
 	n = ix - iy;
 
 	while(n--) {
-	    hz=hx-hy;lz=lx-ly; if(lx<ly) hz -= 1;
-	    if(hz<0){hx = hx+hx+(lx>>LDBL_MANL_SHIFT); lx = lx+lx;}
+	    hz = hx - hy;lz = lx - ly;
+	    if(lx < ly) {
+		hz -= 1;
+	    }
+	    if(hz < 0){hx = hx + hx + (lx >> LDBL_MANL_SHIFT); lx = lx + lx;}
 	    else {
-		if ((hz|lz)==0)		/* return sign(x)*0 */
+		if ((hz | lz) == 0) {		/* return sign(x)*0 */
 		    return Zero[sx];
-		hx = hz+hz+(lz>>LDBL_MANL_SHIFT); lx = lz+lz;
+		}
+		hx = hz + hz + (lz >> LDBL_MANL_SHIFT); lx = lz + lz;
 	    }
 	}
-	hz=hx-hy;lz=lx-ly; if(lx<ly) hz -= 1;
-	if(hz>=0) {hx=hz;lx=lz;}
+	hz = hx - hy;lz = lx - ly;
+	if(lx < ly) {
+	    hz -= 1;
+	}
+	if(hz >= 0) {hx = hz;lx = lz;}
 
     /* convert back to floating value and restore the sign */
-	if((hx|lx)==0)			/* return sign(x)*0 */
+	if((hx | lx) == 0) {			/* return sign(x)*0 */
 	    return Zero[sx];
-	while(hx<(int64_t)(1ULL<<LDBL_HFRAC_BITS)) {	/* normalize x */
-	    hx = hx+hx+(lx>>LDBL_MANL_SHIFT); lx = lx+lx;
+	}
+	while(hx < (int64_t)(1ULL << LDBL_HFRAC_BITS)) { /* normalize x */
+	    hx = hx + hx + (lx >> LDBL_MANL_SHIFT); lx = lx + lx;
 	    iy -= 1;
 	}
 	ux.bits.manh = hx; /* The mantissa is truncated here if needed. */

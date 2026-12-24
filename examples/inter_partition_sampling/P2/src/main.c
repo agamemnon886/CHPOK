@@ -10,6 +10,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the port name is passed as a
  * SAMPLING_PORT_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 #include <stdio.h>
 #include <string.h>
@@ -103,7 +106,7 @@ static int32_t real_main(void)
     //CREATE_QUEUING_PORT("QP1", 64, 10, DESTINATION, FIFO, &QP1, &ret);
     // Name, size and direction must match P2/config.xml.
     static const SAMPLING_PORT_NAME_TYPE sp2_name = "SP2";
-    CREATE_SAMPLING_PORT(sp2_name, 64, DESTINATION, 5*SECOND, &SP2, &ret);
+    CREATE_SAMPLING_PORT(sp2_name, 64, DESTINATION, 5 * SECOND, &SP2, &ret);
     if (ret != NO_ERROR) {
         printf("couldn't create sampling port SP2: %d\n", (int) ret);
         return 1;

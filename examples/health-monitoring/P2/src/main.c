@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the port name is passed as a
  * SAMPLING_PORT_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -122,10 +125,11 @@ void main(void)
     };
 
     GET_PARTITION_STATUS(&status, &ret);
-    if (ret == NO_ERROR)
+    if (ret == NO_ERROR) {
         printf("P2: partition %d started, start condition %s\n",
                (int) status.IDENTIFIER,
                status.START_CONDITION == NORMAL_START ? "NORMAL_START" : "restart");
+    }
 
     /*
      * Destination port: messages older than REFRESH_PERIOD are INVALID.
@@ -135,8 +139,9 @@ void main(void)
                          REFRESH_PERIOD, &sp_in, &ret);
     printf("P2: CREATE_SAMPLING_PORT(SP_IN, refresh %lld ms): %s\n",
            (long long) (REFRESH_PERIOD / MILLISECOND), return_code_name(ret));
-    if (ret != NO_ERROR)
+    if (ret != NO_ERROR) {
         STOP_SELF();
+    }
 
     strncpy(attributes.NAME, "reader", sizeof(PROCESS_NAME_TYPE));
     CREATE_PROCESS(&attributes, &pid, &ret);

@@ -33,6 +33,9 @@
  * its bits, as in FreeBSD's lib/msun/src/s_ilogb.c (main, 2813ca7d2514) (the
  * old loop shifted a signed number into its sign bit, which is undefined
  * behaviour); high and low level requirements of ilogb().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -114,7 +117,7 @@
  *
  * @llr
  * - @llrid{LLRQ_LIBM_ILOGB_ILOGB_01}: If @p hx, the high word of @p x without
- *   its sign bit, is less than @p{0x00100000} and @p{(hx|lx)}, with @p lx the
+ *   its sign bit, is less than @p{0x00100000} and @p{(hx | lx)}, with @p lx the
  *   low word of @p x, is 0 (@p x is +0 or -0), @p ilogb() shall call
  *   @p feraiseexcept() once with @p{FE_INVALID} and return @p{FP_ILOGB0}.
  *   @traced_from{HLRQ_LIBM_ILOGB_ILOGB_02}
@@ -132,7 +135,7 @@
  *   @traced_from{HLRQ_LIBM_ILOGB_ILOGB_01}
  * - @llrid{LLRQ_LIBM_ILOGB_ILOGB_04}: If @p hx, the high word of @p x without
  *   its sign bit, is at least @p{0x00100000} and less than @p{0x7ff00000},
- *   @p ilogb() shall return @p{(hx>>20)-1023}.
+ *   @p ilogb() shall return @p{(hx >> 20) - 1023}.
  *   @traced_from{HLRQ_LIBM_ILOGB_ILOGB_01}
  * - @llrid{LLRQ_LIBM_ILOGB_ILOGB_05}: If @p hx, the high word of @p x without
  *   its sign bit, is greater than @p{0x7ff00000}, or is @p{0x7ff00000} and
@@ -157,7 +160,7 @@
  *    @llrref{LLRQ_LIBM_ILOGB_ILOGB_05}, @llrref{LLRQ_LIBM_ILOGB_ILOGB_06}
  * 3. If @p hx is less than @p{0x00100000}: @llrref{LLRQ_LIBM_ILOGB_ILOGB_01},
  *    @llrref{LLRQ_LIBM_ILOGB_ILOGB_02}, @llrref{LLRQ_LIBM_ILOGB_ILOGB_03}
- *    1. If @p{(hx|lx)} is equal to @p 0: @llrref{LLRQ_LIBM_ILOGB_ILOGB_01}
+ *    1. If @p{(hx | lx)} is equal to @p 0: @llrref{LLRQ_LIBM_ILOGB_ILOGB_01}
  *       1. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
  *       2. Return @p{FP_ILOGB0}.
  *    2. Set @p ix to @p -1022. @llrref{LLRQ_LIBM_ILOGB_ILOGB_02},
@@ -175,7 +178,7 @@
  *       @llrref{LLRQ_LIBM_ILOGB_ILOGB_03}
  * 4. Otherwise, if @p hx is less than @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_ILOGB_ILOGB_04}
- *    1. Return @p{(hx>>20)-1023}.
+ *    1. Return @p{(hx >> 20) - 1023}.
  * 5. Call @p feraiseexcept() with the argument @p{FE_INVALID}.
  *    @llrref{LLRQ_LIBM_ILOGB_ILOGB_05}, @llrref{LLRQ_LIBM_ILOGB_ILOGB_06}
  * 6. If @p hx is greater than @p{0x7ff00000} or @p lx is not equal to @p 0:
@@ -194,23 +197,30 @@ ilogb(double x)
 
 	EXTRACT_WORDS(hx,lx,x);
 	hx &= 0x7fffffff;
-	if(hx<0x00100000) {
-	    if((hx|lx)==0) {
+	if(hx < 0x00100000) {
+	    if((hx | lx) == 0) {
 		feraiseexcept(FE_INVALID);
 		return FP_ILOGB0;
 	    }
 	    /* subnormal x */
 	    ix = -1022;
-	    if(hx==0) {
+	    if(hx == 0) {
 		ix -= 21;
 		i = (uint32_t)lx;
-	    } else
+	    } else {
 		i = (uint32_t)hx << 11;
-	    for (; i < 0x7fffffff; i <<= 1) ix -= 1;
+	    }
+	    for (; i < 0x7fffffff; i <<= 1) {
+		ix -= 1;
+	    }
 	    return ix;
 	}
-	else if (hx<0x7ff00000) return (hx>>20)-1023;
+	else if (hx < 0x7ff00000) {
+	    return (hx >> 20) - 1023;
+	}
 	feraiseexcept(FE_INVALID);
-	if (hx>0x7ff00000 || lx!=0) return FP_ILOGBNAN;
+	if (hx > 0x7ff00000 || lx != 0) {
+	    return FP_ILOGBNAN;
+	}
 	return INT_MAX;
 }

@@ -62,6 +62,9 @@
  * erfcl() below which they return x + efx*x and 1 - x, LDBL_ERF_TINY and
  * LDBL_ERFC_TINY (the constants of FreeBSD's ld80/s_erfl.c and ld128/s_erfl.c,
  * those of erfcl() and of erfl() on arm64 corrected).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -148,8 +151,9 @@ typedef union {
 #define	LDBL_INC_MANH(u, c)	do {				\
 	uint64_t o = (u).bits.manh;				\
 	(u).bits.manh += (c);					\
-	if ((u).bits.manh < o)					\
+	if ((u).bits.manh < o) {				\
 		(u).bits.exp++;					\
+	}							\
 } while (0)
 
 /*

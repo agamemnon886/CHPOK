@@ -24,6 +24,10 @@
  * lines of their own (80 columns); the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -40,8 +44,8 @@
 #include "math_private.h"
 
 static const long double
-one   = 1.0,
-huge   = 1.0e300;
+one = 1.0,
+huge = 1.0e300;
 
 /**
  * @funcname atanl
@@ -123,20 +127,20 @@ huge   = 1.0e300;
  *     HLRQ_LIBM_ATANL_ATANL_03, HLRQ_LIBM_ATANL_ATANL_04}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_02}: If @p expt is at least
  *   @p{LDBL_ATAN_CONST} and @p expt is @p{LDBL_EXP_BIAS + LDBL_MAX_EXP} and
- *   @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is not 0 (@p x is a NaN),
- *   @p atanl() shall return @p{x+x}.
+ *   @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is not 0 (@p x is a NaN),
+ *   @p atanl() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_04}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_03}: If @p expt is at least
  *   @p{LDBL_ATAN_CONST}, @p x is not a NaN (@p expt is not @p{LDBL_EXP_BIAS +
- *   LDBL_MAX_EXP} or @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is 0) and
+ *   LDBL_MAX_EXP} or @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is 0) and
  *   @p expsign is greater than 0, @p atanl() shall return
- *   @p{_ItL_atanhi[3]+_ItL_atanlo[3]}.
+ *   @p{_ItL_atanhi[3] + _ItL_atanlo[3]}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01, HLRQ_LIBM_ATANL_ATANL_03}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_04}: If @p expt is at least
  *   @p{LDBL_ATAN_CONST}, @p x is not a NaN (@p expt is not @p{LDBL_EXP_BIAS +
- *   LDBL_MAX_EXP} or @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is 0) and
+ *   LDBL_MAX_EXP} or @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is 0) and
  *   @p expsign is not greater than 0, @p atanl() shall return
- *   @p{-_ItL_atanhi[3]-_ItL_atanlo[3]}.
+ *   @p{-_ItL_atanhi[3] - _ItL_atanlo[3]}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01, HLRQ_LIBM_ATANL_ATANL_03}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_05}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST}, @p atanl() shall set @p expman to @p{(expt << 8) |
@@ -144,61 +148,61 @@ huge   = 1.0e300;
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01, HLRQ_LIBM_ATANL_ATANL_02}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_06}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST}, @p expman is less than @p{((LDBL_EXP_BIAS - 2) << 8) +
- *   0xc0}, @p expt is less than @p{LDBL_ATAN_LINEAR} and @p{huge+x} is greater
- *   than @p one, @p atanl() shall return @p x.
+ *   0xc0}, @p expt is less than @p{LDBL_ATAN_LINEAR} and @p{huge + x} is
+ *   greater than @p one, @p atanl() shall return @p x.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01, HLRQ_LIBM_ATANL_ATANL_02}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_07}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST}, @p expman is less than @p{((LDBL_EXP_BIAS - 2) << 8) +
  *   0xc0} and either @p expt is not less than @p{LDBL_ATAN_LINEAR} or
- *   @p{huge+x} is not greater than @p one, @p atanl() shall set @p id to -1.
+ *   @p{huge + x} is not greater than @p one, @p atanl() shall set @p id to -1.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_08}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST} and @p expman is at least @p{((LDBL_EXP_BIAS - 2) <<
  *   8) + 0xc0} and less than @p{((LDBL_EXP_BIAS - 1) << 8) + 0x60}, @p atanl()
  *   shall set @p x to the result of @p fabsl() called once with @p x, @p id to
- *   0 and @p x to @p{(2.0*x-one)/(2.0+x)}.
+ *   0 and @p x to @p{(2.0 * x - one) / (2.0 + x)}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_09}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST} and @p expman is at least @p{((LDBL_EXP_BIAS - 1) <<
  *   8) + 0x60} and less than @p{(LDBL_EXP_BIAS << 8) + 0x30}, @p atanl() shall
  *   set @p x to the result of @p fabsl() called once with @p x, @p id to 1 and
- *   @p x to @p{(x-one)/(x+one)}.
+ *   @p x to @p{(x - one) / (x + one)}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_10}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST} and @p expman is at least @p{(LDBL_EXP_BIAS << 8) +
  *   0x30} and less than @p{((LDBL_EXP_BIAS + 1) << 8) + 0x38}, @p atanl() shall
  *   set @p x to the result of @p fabsl() called once with @p x, @p id to 2 and
- *   @p x to @p{(x-1.5)/(one+1.5*x)}.
+ *   @p x to @p{(x - 1.5) / (one + 1.5 * x)}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_11}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST} and @p expman is at least @p{((LDBL_EXP_BIAS + 1) <<
  *   8) + 0x38}, @p atanl() shall set @p x to the result of @p fabsl() called
- *   once with @p x, @p id to 3 and @p x to @p{-1.0/x}.
+ *   once with @p x, @p id to 3 and @p x to @p{-1.0 / x}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_12}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST} and either @p expman is at least @p{((LDBL_EXP_BIAS -
  *   2) << 8) + 0xc0}, @p expt is not less than @p{LDBL_ATAN_LINEAR} or
- *   @p{huge+x} is not greater than @p one, @p atanl() shall then set @p z to
- *   @p{x*x}, @p w to @p{z*z}, @p s1 to @p z times the result of
+ *   @p{huge + x} is not greater than @p one, @p atanl() shall then set @p z to
+ *   @p{x * x}, @p w to @p{z * z}, @p s1 to @p z times the result of
  *   @p{_ItL_T_even()} called once with @p w and @p s2 to @p w times the result
  *   of @p{_ItL_T_odd()} called once with @p w.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_13}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST}, @p expman is less than @p{((LDBL_EXP_BIAS - 2) << 8) +
  *   0xc0} and either @p expt is not less than @p{LDBL_ATAN_LINEAR} or
- *   @p{huge+x} is not greater than @p one, @p atanl() shall then return @p{x -
- *   x*(s1+s2)}.
+ *   @p{huge + x} is not greater than @p one, @p atanl() shall then return
+ *   @p{x - x * (s1 + s2)}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_14}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST} and @p expman is at least @p{((LDBL_EXP_BIAS - 2) <<
  *   8) + 0xc0} and @p expsign is less than 0, @p atanl() shall then set @p z to
- *   @p{_ItL_atanhi[id] - ((x*(s1+s2) - _ItL_atanlo[id]) - x)} and return
+ *   @p{_ItL_atanhi[id] - ((x * (s1 + s2) - _ItL_atanlo[id]) - x)} and return
  *   @p{-z}.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  * - @llrid{LLRQ_LIBM_ATANL_ATANL_15}: If @p expt is less than
  *   @p{LDBL_ATAN_CONST} and @p expman is at least @p{((LDBL_EXP_BIAS - 2) <<
  *   8) + 0xc0} and @p expsign is not less than 0, @p atanl() shall then set
- *   @p z to @p{_ItL_atanhi[id] - ((x*(s1+s2) - _ItL_atanlo[id]) - x)} and
+ *   @p z to @p{_ItL_atanhi[id] - ((x * (s1 + s2) - _ItL_atanlo[id]) - x)} and
  *   return @p z.
  *   @traced_from{HLRQ_LIBM_ATANL_ATANL_01}
  *
@@ -210,20 +214,20 @@ huge   = 1.0e300;
  *    @llrref{LLRQ_LIBM_ATANL_ATANL_02}, @llrref{LLRQ_LIBM_ATANL_ATANL_03},
  *    @llrref{LLRQ_LIBM_ATANL_ATANL_04}
  *    1. If @p expt is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP} and
- *       @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is not equal to @p 0:
+ *       @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is not equal to @p 0:
  *       @llrref{LLRQ_LIBM_ATANL_ATANL_02}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    2. If @p expsign is greater than @p 0: @llrref{LLRQ_LIBM_ATANL_ATANL_03}
- *       1. Return @p{_ItL_atanhi[3]+_ItL_atanlo[3]}.
+ *       1. Return @p{_ItL_atanhi[3] + _ItL_atanlo[3]}.
  *    3. Otherwise: @llrref{LLRQ_LIBM_ATANL_ATANL_04}
- *       1. Return @p{-_ItL_atanhi[3]-_ItL_atanlo[3]}.
+ *       1. Return @p{-_ItL_atanhi[3] - _ItL_atanlo[3]}.
  * 5. Set @p expman to @p{(expt << 8) | ((u.bits.manh >> (LDBL_MANH_BITS - 9)) &
  *    0xff)}. @llrref{LLRQ_LIBM_ATANL_ATANL_05}
  * 6. If @p expman is less than @p{((LDBL_EXP_BIAS - 2) << 8) + 0xc0}:
  *    @llrref{LLRQ_LIBM_ATANL_ATANL_06}, @llrref{LLRQ_LIBM_ATANL_ATANL_07}
  *    1. If @p expt is less than @p{LDBL_ATAN_LINEAR}:
  *       @llrref{LLRQ_LIBM_ATANL_ATANL_06}, @llrref{LLRQ_LIBM_ATANL_ATANL_07}
- *       1. If @p{huge+x} is greater than @p one:
+ *       1. If @p{huge + x} is greater than @p one:
  *          @llrref{LLRQ_LIBM_ATANL_ATANL_06}
  *          1. Return @p x.
  *    2. Set @p id to @p -1. @llrref{LLRQ_LIBM_ATANL_ATANL_07}
@@ -236,31 +240,32 @@ huge   = 1.0e300;
  *       1. If @p expman is less than @p{((LDBL_EXP_BIAS - 1) << 8) + 0x60}:
  *          @llrref{LLRQ_LIBM_ATANL_ATANL_08}
  *          1. Set @p id to @p 0.
- *          2. Set @p x to @p{(2.0*x-one)/(2.0+x)}.
+ *          2. Set @p x to @p{(2.0 * x - one) / (2.0 + x)}.
  *       2. Otherwise: @llrref{LLRQ_LIBM_ATANL_ATANL_09}
  *          1. Set @p id to @p 1.
- *          2. Set @p x to @p{(x-one)/(x+one)}.
+ *          2. Set @p x to @p{(x - one) / (x + one)}.
  *    3. Otherwise: @llrref{LLRQ_LIBM_ATANL_ATANL_10},
  *       @llrref{LLRQ_LIBM_ATANL_ATANL_11}
  *       1. If @p expman is less than @p{((LDBL_EXP_BIAS + 1) << 8) + 0x38}:
  *          @llrref{LLRQ_LIBM_ATANL_ATANL_10}
  *          1. Set @p id to @p 2.
- *          2. Set @p x to @p{(x-1.5)/(one+1.5*x)}.
+ *          2. Set @p x to @p{(x - 1.5) / (one + 1.5 * x)}.
  *       2. Otherwise: @llrref{LLRQ_LIBM_ATANL_ATANL_11}
  *          1. Set @p id to @p 3.
- *          2. Set @p x to @p{-1.0/x}.
- * 8. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ATANL_ATANL_12}
- * 9. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_ATANL_ATANL_12}
+ *          2. Set @p x to @p{-1.0 / x}.
+ * 8. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_ATANL_ATANL_12}
+ * 9. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_ATANL_ATANL_12}
  * 10. Call @p{_ItL_T_even()} with the argument @p w, and set @p s1 to @p z
  *     times the result. @llrref{LLRQ_LIBM_ATANL_ATANL_12}
  * 11. Call @p{_ItL_T_odd()} with the argument @p w, and set @p s2 to @p w times
  *     the result. @llrref{LLRQ_LIBM_ATANL_ATANL_12}
  * 12. If @p id is less than @p 0: @llrref{LLRQ_LIBM_ATANL_ATANL_13}
- *     1. Return @p{x - x*(s1+s2)}.
+ *     1. Return @p{x - x * (s1 + s2)}.
  * 13. Otherwise: @llrref{LLRQ_LIBM_ATANL_ATANL_14},
  *     @llrref{LLRQ_LIBM_ATANL_ATANL_15}
- *     1. Set @p z to @p{_ItL_atanhi[id] - ((x*(s1+s2) - _ItL_atanlo[id]) - x)}.
- *     2. Return @p{(expsign<0)? -z:z}.
+ *     1. Set @p z to @p{_ItL_atanhi[id] - ((x * (s1 + s2) - _ItL_atanlo[id]) -
+ *        x)}.
+ *     2. Return @p{(expsign < 0) ? -z : z}.
  *
  * @calls
  * - fabsl()
@@ -281,10 +286,14 @@ atanl(long double x)
 	expt = expsign & 0x7fff;
 	if(expt >= LDBL_ATAN_CONST) {	/* if |x| is large, atan(x)~=pi/2 */
 	    if(expt == LDBL_EXP_BIAS + LDBL_MAX_EXP &&
-	       ((u.bits.manh&~LDBL_NBIT)|u.bits.manl)!=0)
-		return x+x;		/* NaN */
-	    if(expsign>0) return  _ItL_atanhi[3]+_ItL_atanlo[3];
-	    else     return -_ItL_atanhi[3]-_ItL_atanlo[3];
+	       ((u.bits.manh & ~LDBL_NBIT) | u.bits.manl) != 0) {
+		return x + x;		/* NaN */
+	    }
+	    if(expsign > 0) {
+		return  _ItL_atanhi[3] + _ItL_atanlo[3];
+	    } else {
+		return -_ItL_atanhi[3] - _ItL_atanlo[3];
+	    }
 	}
 	/* Extract the exponent and the first few bits of the mantissa. */
 	/* XXX There should be a more convenient way to do this. */
@@ -293,7 +302,9 @@ atanl(long double x)
 	if (expman < ((LDBL_EXP_BIAS - 2) << 8) + 0xc0) {
 	    /* if |x| is small, atanl(x)~=x */
 	    if (expt < LDBL_ATAN_LINEAR) {
-		if(huge+x>one) return x;	/* raise inexact */
+		if(huge + x > one) {
+		    return x;	/* raise inexact */
+		}
 	    }
 	    id = -1;
 	} else {
@@ -301,27 +312,28 @@ atanl(long double x)
 	if (expman < (LDBL_EXP_BIAS << 8) + 0x30) {	/* |x| < 1.1875 */
 	    /* 7/16 <=|x|<11/16 */
 	    if (expman < ((LDBL_EXP_BIAS - 1) << 8) + 0x60) {
-		id = 0; x = (2.0*x-one)/(2.0+x);
+		id = 0; x = (2.0 * x - one) / (2.0 + x);
 	    } else {			/* 11/16<=|x|< 19/16 */
-		id = 1; x  = (x-one)/(x+one);
+		id = 1; x = (x - one) / (x + one);
 	    }
 	} else {
 	    /* |x| < 2.4375 */
 	    if (expman < ((LDBL_EXP_BIAS + 1) << 8) + 0x38) {
-		id = 2; x  = (x-1.5)/(one+1.5*x);
+		id = 2; x = (x - 1.5) / (one + 1.5 * x);
 	    } else {			/* 2.4375 <= |x| < 2^ATAN_CONST */
-		id = 3; x  = -1.0/x;
+		id = 3; x = -1.0 / x;
 	    }
 	}}
     /* end of argument reduction */
-	z = x*x;
-	w = z*z;
+	z = x * x;
+	w = z * z;
     /* break sum aT[i]z**(i+1) into odd and even poly */
-	s1 = z*_ItL_T_even(w);
-	s2 = w*_ItL_T_odd(w);
-	if (id<0) return x - x*(s1+s2);
-	else {
-	    z = _ItL_atanhi[id] - ((x*(s1+s2) - _ItL_atanlo[id]) - x);
-	    return (expsign<0)? -z:z;
+	s1 = z * _ItL_T_even(w);
+	s2 = w * _ItL_T_odd(w);
+	if (id < 0) {
+	    return x - x * (s1 + s2);
+	} else {
+	    z = _ItL_atanhi[id] - ((x * (s1 + s2) - _ItL_atanlo[id]) - x);
+	    return (expsign < 0) ? -z : z;
 	}
 }

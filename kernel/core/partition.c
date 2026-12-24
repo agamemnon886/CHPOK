@@ -64,6 +64,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  */
 
 /**
@@ -423,7 +426,7 @@ void pok_partition_add_event(pok_partition_t* part,
  *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
  * 6. Use the macro @p ACCESS_ONCE() with the argument
  *    @p{part->partition_event_begin) = (partition_event_begin ==}
- *    @p{part->partition_event_max) ? 0U: (partition_event_begin + 1U}.
+ *    @p{part->partition_event_max) ? 0U : (partition_event_begin + 1U}.
  *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_03},
  *    @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_04}
  * 7. Return @p{TRUE}. @llrref{LLRQ_PARTITION_POK_PARTITION_GET_EVENT_02}
@@ -446,7 +449,7 @@ pok_bool_t pok_partition_get_event(jet_partition_event_t* event)
 
    ACCESS_ONCE(part->partition_event_begin) =
       (partition_event_begin == part->partition_event_max) ?
-         0U: (partition_event_begin + 1U);
+         0U : (partition_event_begin + 1U);
 
    return TRUE;
 }

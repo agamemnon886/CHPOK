@@ -67,6 +67,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -255,13 +257,13 @@ static void idt_set_gate(uint32_t index, void (*entry)(void), uint32_t dpl)
 {
    uint64_t offset = (uint64_t)entry;
 
-   pok_idt[index].offset_low  = (uint16_t) (offset & 0xFFFFU);
-   pok_idt[index].selector    = GDT_KERNEL_CODE;
-   pok_idt[index].ist         = 0;
-   pok_idt[index].type_attr   = IDT_INTERRUPT_GATE(dpl);
-   pok_idt[index].offset_mid  = (uint16_t) ((offset >> 16) & 0xFFFFU);
+   pok_idt[index].offset_low = (uint16_t) (offset & 0xFFFFU);
+   pok_idt[index].selector = GDT_KERNEL_CODE;
+   pok_idt[index].ist = 0;
+   pok_idt[index].type_attr = IDT_INTERRUPT_GATE(dpl);
+   pok_idt[index].offset_mid = (uint16_t) ((offset >> 16) & 0xFFFFU);
    pok_idt[index].offset_high = (uint32_t) (offset >> 32);
-   pok_idt[index].reserved    = 0;
+   pok_idt[index].reserved = 0;
 }
 
 /**
@@ -598,16 +600,16 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
    /* Same mapping as for (32-bit) x86. */
    static const exception_info_t exceptions[EXCEPTION_COUNT] =
    {
-      [0]  = {"divide by zero error", POK_ERROR_ID_NUMERIC_ERROR},
-      [1]  = {"debug", POK_ERROR_ID_ILLEGAL_REQUEST},
-      [2]  = {"NMI fault", POK_ERROR_ID_ILLEGAL_REQUEST},
-      [3]  = {"breakpoint", POK_ERROR_ID_ILLEGAL_REQUEST},
-      [4]  = {"overflow", POK_ERROR_ID_STACK_OVERFLOW},
-      [5]  = {"bound range fault", POK_ERROR_ID_MEMORY_VIOLATION},
-      [6]  = {"invalid opcode fault", POK_ERROR_ID_ILLEGAL_REQUEST},
-      [7]  = {"no math coprocessor fault", POK_ERROR_ID_ILLEGAL_REQUEST},
-      [8]  = {"double fault", POK_ERROR_ID_UNHANDLED_INT},
-      [9]  = {"copseg overrun fault", POK_ERROR_ID_MEMORY_VIOLATION},
+      [0] = {"divide by zero error", POK_ERROR_ID_NUMERIC_ERROR},
+      [1] = {"debug", POK_ERROR_ID_ILLEGAL_REQUEST},
+      [2] = {"NMI fault", POK_ERROR_ID_ILLEGAL_REQUEST},
+      [3] = {"breakpoint", POK_ERROR_ID_ILLEGAL_REQUEST},
+      [4] = {"overflow", POK_ERROR_ID_STACK_OVERFLOW},
+      [5] = {"bound range fault", POK_ERROR_ID_MEMORY_VIOLATION},
+      [6] = {"invalid opcode fault", POK_ERROR_ID_ILLEGAL_REQUEST},
+      [7] = {"no math coprocessor fault", POK_ERROR_ID_ILLEGAL_REQUEST},
+      [8] = {"double fault", POK_ERROR_ID_UNHANDLED_INT},
+      [9] = {"copseg overrun fault", POK_ERROR_ID_MEMORY_VIOLATION},
       [10] = {"invalid TSS fault", POK_ERROR_ID_MEMORY_VIOLATION},
       [11] = {"segment not present fault", POK_ERROR_ID_MEMORY_VIOLATION},
       [12] = {"stack segment fault", POK_ERROR_ID_MEMORY_VIOLATION},

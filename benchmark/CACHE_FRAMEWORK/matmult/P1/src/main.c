@@ -1,3 +1,6 @@
+/* Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ */
 /*******************************************************************************
  * ARINC-653 RTOS Benchmark
  *
@@ -94,13 +97,13 @@ int main()
 
 
     /* Set MATMULT manipulation process */
-    th_attr_matmult.ENTRY_POINT   = matmult_thread;
-    th_attr_matmult.DEADLINE      = HARD;
-    th_attr_matmult.PERIOD        = 1000000000;
-    th_attr_matmult.STACK_SIZE    = 4096;
+    th_attr_matmult.ENTRY_POINT = matmult_thread;
+    th_attr_matmult.DEADLINE = HARD;
+    th_attr_matmult.PERIOD = 1000000000;
+    th_attr_matmult.STACK_SIZE = 4096;
     th_attr_matmult.TIME_CAPACITY = 1000000000;
     th_attr_matmult.BASE_PRIORITY = 1;
-    memcpy(th_attr_matmult.NAME, "MATMULT_A653\0", 13* sizeof(char));
+    memcpy(th_attr_matmult.NAME, "MATMULT_A653\0", 13 * sizeof(char));
 
     OUTPUT("Init P0 partition\n");
 

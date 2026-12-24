@@ -34,6 +34,8 @@
  * written anew.
  * Modified by Kirill Brazhnikov, 2026-12-18: the description no longer names
  * sin_pif() of lgammaf(), which is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -65,11 +67,11 @@
 
 /* |cos(x) - c(x)| < 2**-34.1 (~[-5.37e-11, 5.295e-11]). */
 static const double
-one =  1.0,
-C0  = -0x1ffffffd0c5e81.0p-54,	/* -0.499999997251031003120 */
-C1  =  0x155553e1053a42.0p-57,	/*  0.0416666233237390631894 */
-C2  = -0x16c087e80f1e27.0p-62,	/* -0.00138867637746099294692 */
-C3  =  0x199342e0ee5069.0p-68;	/*  0.0000243904487962774090654 */
+one = 1.0,
+C0 = -0x1ffffffd0c5e81.0p-54,	/* -0.499999997251031003120 */
+C1 = 0x155553e1053a42.0p-57,	/*  0.0416666233237390631894 */
+C2 = -0x16c087e80f1e27.0p-62,	/* -0.00138867637746099294692 */
+C3 = 0x199342e0ee5069.0p-68;	/*  0.0000243904487962774090654 */
 
 /**
  * @funcname __kernel_cosdf
@@ -112,15 +114,16 @@ C3  =  0x199342e0ee5069.0p-68;	/*  0.0000243904487962774090654 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}: @p{__kernel_cosdf()} shall
- *   return @p{((one+z*C0) + w*C1) + (w*z)*r}, rounded to a float, with @p z the
- *   square of @p x, @p w the square of @p z and @p r @p{C2+z*C3}.
+ *   return @p{((one + z * C0) + w * C1) + (w * z) * r}, rounded to a float,
+ *   with @p z the square of @p x, @p w the square of @p z and @p r @p{C2 + z *
+ *   C3}.
  *   @traced_from{HLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
  *
  * @design
- * 1. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
- * 2. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
- * 3. Set @p r to @p{C2+z*C3}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
- * 4. Return @p{((one+z*C0) + w*C1) + (w*z)*r}, converted to a float.
+ * 1. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
+ * 2. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
+ * 3. Set @p r to @p{C2 + z * C3}. @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
+ * 4. Return @p{((one + z * C0) + w * C1) + (w * z) * r}, converted to a float.
  *    @llrref{LLRQ_LIBM_K_COSF___KERNEL_COSDF_01}
  *
  * @calls
@@ -132,8 +135,8 @@ __kernel_cosdf(double x)
 	double r, w, z;
 
 	/* Try to optimize for parallel evaluation as in k_tanf.c. */
-	z = x*x;
-	w = z*z;
-	r = C2+z*C3;
-	return ((one+z*C0) + w*C1) + (w*z)*r;
+	z = x * x;
+	w = z * z;
+	r = C2 + z * C3;
+	return ((one + z * C0) + w * C1) + (w * z) * r;
 }

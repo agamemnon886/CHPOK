@@ -42,6 +42,10 @@
  * types their formats expect (partition status fields are 32- and 64-bit
  * values); the process stack is 8192 bytes (1000 to 2500 bytes overflowed
  * on 64-bit targets, whose call frames are larger).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -177,11 +181,13 @@ void* cache_thread_func_0(void)
             GET_TIME(&end_time, &ret_type);
             ex_time = end_time - start_time;
 
-            if(ex_time > wcet)
+            if(ex_time > wcet) {
                 wcet = ex_time;
+            }
 
-            if(ex_time < bcet)
+            if(ex_time < bcet) {
                 bcet = ex_time;
+            }
 
             acet = (acet * (nb_exec) + ex_time) / (nb_exec + 1);
         }
@@ -211,10 +217,10 @@ int main()
 
 
     /* Set CACHE manipulation process */
-    tattr_cache_0.ENTRY_POINT   = cache_thread_func_0;
-    tattr_cache_0.DEADLINE      = HARD;
-    tattr_cache_0.PERIOD        = 200000000;
-    tattr_cache_0.STACK_SIZE    = 8192;
+    tattr_cache_0.ENTRY_POINT = cache_thread_func_0;
+    tattr_cache_0.DEADLINE = HARD;
+    tattr_cache_0.PERIOD = 200000000;
+    tattr_cache_0.STACK_SIZE = 8192;
     tattr_cache_0.TIME_CAPACITY = 200000000;
     tattr_cache_0.BASE_PRIORITY = 1;
     memcpy(tattr_cache_0.NAME, "CACHE0_A653\0", 12 * sizeof(char));

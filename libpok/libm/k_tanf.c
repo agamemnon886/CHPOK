@@ -32,6 +32,9 @@
  * __kernel_tanf() and computes in double; the INLINE_KERNEL_TANDF switch is
  * dropped; its Doxygen header and its high and low level requirements are
  * written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -62,7 +65,7 @@
 
 /* |tan(x)/x - t(x)| < 2**-25.5 (~[-2e-08, 2e-08]). */
 static const double
-T[] =  {
+T[] = {
   0x15554d3418c99f.0p-54,	/* 0.333331395030791399758 */
   0x1112fd38999f72.0p-55,	/* 0.133392002712976742718 */
   0x1b54c91d865afe.0p-57,	/* 0.0533812378445670393523 */
@@ -119,36 +122,39 @@ T[] =  {
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01}: If @p iy is 1,
- *   @p{__kernel_tandf()} shall return @p r, @p{(x+s*u)+(s*w)*(t+w*r)}, rounded
- *   to a float, with @p z the square of @p x, @p w the square of @p z, @p s
- *   @p{z*x}, @p u @p{T[0]+z*T[1]}, @p t @p{T[2]+z*T[3]} and @p r first
- *   @p{T[4]+z*T[5]}.
+ *   @p{__kernel_tandf()} shall return @p r, @p{(x + s * u) + (s * w) * (t + w *
+ *   r)}, rounded to a float, with @p z the square of @p x, @p w the square of
+ *   @p z, @p s @p{z * x}, @p u @p{T[0] + z * T[1]}, @p t @p{T[2] + z * T[3]}
+ *   and @p r first @p{T[4] + z * T[5]}.
  *   @traced_from{HLRQ_LIBM_K_TANF___KERNEL_TANDF_01}
  * - @llrid{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}: If @p iy is not 1,
- *   @p{__kernel_tandf()} shall return @p{-1.0/r}, rounded to a float, with @p r
- *   as when @p iy is 1.
+ *   @p{__kernel_tandf()} shall return @p{-1.0 / r}, rounded to a float, with
+ *   @p r as when @p iy is 1.
  *   @traced_from{HLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
  *
  * @design
- * 1. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
+ * 1. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
- * 2. Set @p r to @p{T[4]+z*T[5]}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
+ * 2. Set @p r to @p{T[4] + z * T[5]}.
+ *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
- * 3. Set @p t to @p{T[2]+z*T[3]}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
+ * 3. Set @p t to @p{T[2] + z * T[3]}.
+ *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
- * 4. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
+ * 4. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
- * 5. Set @p s to @p{z*x}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
+ * 5. Set @p s to @p{z * x}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
- * 6. Set @p u to @p{T[0]+z*T[1]}. @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
+ * 6. Set @p u to @p{T[0] + z * T[1]}.
+ *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
- * 7. Set @p r to @p{(x+s*u)+(s*w)*(t+w*r)}.
+ * 7. Set @p r to @p{(x + s * u) + (s * w) * (t + w * r)}.
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01},
  *    @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
  * 8. If @p iy is equal to @p 1: @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_01}
  *    1. Return @p r, converted to a float.
  * 9. Otherwise: @llrref{LLRQ_LIBM_K_TANF___KERNEL_TANDF_02}
- *    1. Return @p{-1.0/r}, converted to a float.
+ *    1. Return @p{-1.0 / r}, converted to a float.
  *
  * @calls
  * None.
@@ -158,7 +164,7 @@ __kernel_tandf(double x, int iy)
 {
 	double z,r,w,s,t,u;
 
-	z	=  x*x;
+	z = x * x;
 	/*
 	 * Split up the polynomial into small independent terms to give
 	 * opportunities for parallel evaluation.  The chosen splitting is
@@ -173,12 +179,15 @@ __kernel_tandf(double x, int iy)
 	 * and would give results as accurate as Horner's method if the
 	 * small terms were added from highest degree down.
 	 */
-	r = T[4]+z*T[5];
-	t = T[2]+z*T[3];
-	w = z*z;
-	s = z*x;
-	u = T[0]+z*T[1];
-	r = (x+s*u)+(s*w)*(t+w*r);
-	if(iy==1) return r;
-	else return -1.0/r;
+	r = T[4] + z * T[5];
+	t = T[2] + z * T[3];
+	w = z * z;
+	s = z * x;
+	u = T[0] + z * T[1];
+	r = (x + s * u) + (s * w) * (t + w * r);
+	if(iy == 1) {
+	    return r;
+	} else {
+	    return -1.0 / r;
+	}
 }

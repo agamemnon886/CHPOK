@@ -13,6 +13,9 @@
  * for row and column MATRIX_SIZE too (it read past the matrix), and its
  * result is kept as a float (converting -1 to unsigned int is undefined).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include "../../../../A653_Benchmarks/BenchmarksTools/benc_config.h"
@@ -69,7 +72,7 @@ void matconv()
     {
         for(unsigned int j = 0; j < MATRIX_SIZE; ++j)
         {
-            unsigned int acc    = 0;
+            unsigned int acc = 0;
 
             for(int k = -kernel_bound; k < kernel_bound; ++k)
             {
@@ -129,13 +132,13 @@ int main()
 
 
     /* Set MATCONV manipulation process */
-    th_attr_matconv.ENTRY_POINT   = matconv_thread;
-    th_attr_matconv.DEADLINE      = HARD;
-    th_attr_matconv.PERIOD        = 1000000000;
-    th_attr_matconv.STACK_SIZE    = 4096;
+    th_attr_matconv.ENTRY_POINT = matconv_thread;
+    th_attr_matconv.DEADLINE = HARD;
+    th_attr_matconv.PERIOD = 1000000000;
+    th_attr_matconv.STACK_SIZE = 4096;
     th_attr_matconv.TIME_CAPACITY = 1000000000;
     th_attr_matconv.BASE_PRIORITY = 1;
-    memcpy(th_attr_matconv.NAME, "MATCONV_A653\0", 13* sizeof(char));
+    memcpy(th_attr_matconv.NAME, "MATCONV_A653\0", 13 * sizeof(char));
 
     OUTPUT("Init P0 partition\n");
 

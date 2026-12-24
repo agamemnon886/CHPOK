@@ -16,6 +16,9 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -103,10 +106,10 @@ int main()
 
 
     /* Set FIB manipulation process */
-    th_attr_fib.ENTRY_POINT   = fib_thread;
-    th_attr_fib.DEADLINE      = HARD;
-    th_attr_fib.PERIOD        = 100000000;
-    th_attr_fib.STACK_SIZE    = 8192;
+    th_attr_fib.ENTRY_POINT = fib_thread;
+    th_attr_fib.DEADLINE = HARD;
+    th_attr_fib.PERIOD = 100000000;
+    th_attr_fib.STACK_SIZE = 8192;
     th_attr_fib.TIME_CAPACITY = 100000000;
     th_attr_fib.BASE_PRIORITY = 1;
     memcpy(th_attr_fib.NAME, "FIB_A653\0", 9 * sizeof(char));

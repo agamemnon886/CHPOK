@@ -30,7 +30,7 @@
  * when a preload option uses it.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the value read by the walk is
- * marked as not used.
+ * marked as not used. One space on each side of the binary operators.
  *
  ******************************************************************************/
 
@@ -116,7 +116,7 @@ void* cache_thread_func_0(void)
     while(1)
     {
         start_address = data;
-        end_address =  MIN((data + DATA_SIZE), (data + WALK_SIZE));
+        end_address = MIN((data + DATA_SIZE), (data + WALK_SIZE));
 
         /* Walk the memory */
         while(start_address < end_address)
@@ -160,10 +160,10 @@ int main()
     RETURN_CODE_TYPE       ret_type;
 
     /* Set CACHE manipulation process */
-    tattr_cache_0.ENTRY_POINT   = cache_thread_func_0;
-    tattr_cache_0.DEADLINE      = HARD;
-    tattr_cache_0.PERIOD        = 200000000;
-    tattr_cache_0.STACK_SIZE    = 8192;
+    tattr_cache_0.ENTRY_POINT = cache_thread_func_0;
+    tattr_cache_0.DEADLINE = HARD;
+    tattr_cache_0.PERIOD = 200000000;
+    tattr_cache_0.STACK_SIZE = 8192;
     tattr_cache_0.TIME_CAPACITY = 200000000;
     tattr_cache_0.BASE_PRIORITY = 1;
     memcpy(tattr_cache_0.NAME, "CACHE0_A653\0", 12 * sizeof(char));
@@ -184,7 +184,7 @@ int main()
     uint8_t tmp;
 
     /* Preload the L2 caches */
-    end_address =  MIN((data + DATA_SIZE), (data + CACHE_SIZE_L2));
+    end_address = MIN((data + DATA_SIZE), (data + CACHE_SIZE_L2));
     start_address = data;
 
     while(start_address != end_address)
@@ -194,7 +194,7 @@ int main()
     }
 
     /* Evict L1 caches */
-    end_address =  evict_data + CACHE_SIZE_L1_DATA;
+    end_address = evict_data + CACHE_SIZE_L1_DATA;
     start_address = evict_data;
 
     while(start_address != end_address)
@@ -209,7 +209,7 @@ int main()
     uint8_t tmp;
 
     /* Preload the L3 caches */
-    end_address =  MIN((data + DATA_SIZE), (data + CACHE_SIZE_L3));
+    end_address = MIN((data + DATA_SIZE), (data + CACHE_SIZE_L3));
     start_address = data;
 
     while(start_address != end_address)
@@ -219,7 +219,7 @@ int main()
     }
 
     /* Evict L1 and L2 caches */
-    end_address =  evict_data + CACHE_SIZE_L2;
+    end_address = evict_data + CACHE_SIZE_L2;
     start_address = evict_data;
 
     while(start_address != end_address)

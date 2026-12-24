@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
  * lgamma().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -154,13 +156,17 @@ lgamma(double x)
 #else
         double y;
         y = __ieee754_lgamma_r(x,&signgam);
-        if(_LIB_VERSION == _IEEE_) return y;
-        if(!finite(y)&&finite(x)) {
-            if(floor(x)==x&&x<=0.0)
-                return __kernel_standard(x,x,15); /* lgamma pole */
-            else
-                return __kernel_standard(x,x,14); /* lgamma overflow */
-        } else
+        if(_LIB_VERSION == _IEEE_) {
             return y;
+        }
+        if(!finite(y) && finite(x)) {
+            if(floor(x) == x && x <= 0.0) {
+                return __kernel_standard(x,x,15); /* lgamma pole */
+            } else {
+                return __kernel_standard(x,x,14); /* lgamma overflow */
+            }
+        } else {
+            return y;
+        }
 #endif
 }

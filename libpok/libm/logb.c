@@ -31,6 +31,9 @@
  * exponent as if it were normalised, as in FreeBSD's lib/msun/src/s_logb.c
  * (main, 2813ca7d2514) (it was -1022); high and low level requirements of
  * logb().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -110,23 +113,23 @@ two54 = 1.80143985094819840000e+16;	/* 43500000 00000000 */
  *   @traces_to{LLRQ_LIBM_LOGB_LOGB_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBM_LOGB_LOGB_01}: If @p{(ix|lx)}, with @p ix, the high word
+ * - @llrid{LLRQ_LIBM_LOGB_LOGB_01}: If @p{(ix | lx)}, with @p ix, the high word
  *   of @p x without its sign bit, and @p lx its low word, is 0 (@p x is +0 or
  *   -0), @p logb() shall call @p fabs() once with @p x and return @p{-1.0}
  *   divided by the result.
  *   @traced_from{HLRQ_LIBM_LOGB_LOGB_02}
  * - @llrid{LLRQ_LIBM_LOGB_LOGB_02}: If @p ix, the high word of @p x without its
  *   sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a NaN),
- *   @p logb() shall return @p{x*x}.
+ *   @p logb() shall return @p{x * x}.
  *   @traced_from{HLRQ_LIBM_LOGB_LOGB_03, HLRQ_LIBM_LOGB_LOGB_04}
  * - @llrid{LLRQ_LIBM_LOGB_LOGB_03}: If @p ix, the high word of @p x without its
- *   sign bit, is less than @p{0x00100000} and @p{(ix|lx)} is not 0 (@p x is
- *   subnormal), @p logb() shall return @p{(ix>>20)-1023-54} converted to a
- *   double, with @p ix the high word of @p{x*two54} without its sign bit.
+ *   sign bit, is less than @p{0x00100000} and @p{(ix | lx)} is not 0 (@p x is
+ *   subnormal), @p logb() shall return @p{(ix >> 20) - 1023 - 54} converted to
+ *   a double, with @p ix the high word of @p{x * two54} without its sign bit.
  *   @traced_from{HLRQ_LIBM_LOGB_LOGB_01}
  * - @llrid{LLRQ_LIBM_LOGB_LOGB_04}: If @p ix, the high word of @p x without its
  *   sign bit, is at least @p{0x00100000} and less than @p{0x7ff00000},
- *   @p logb() shall return @p{(ix>>20)-1023} converted to a double.
+ *   @p logb() shall return @p{(ix >> 20) - 1023} converted to a double.
  *   @traced_from{HLRQ_LIBM_LOGB_LOGB_01}
  *
  * @design
@@ -136,18 +139,18 @@ two54 = 1.80143985094819840000e+16;	/* 43500000 00000000 */
  * 2. Keep only the bits @p{0x7fffffff} of @p ix.
  *    @llrref{LLRQ_LIBM_LOGB_LOGB_01}, @llrref{LLRQ_LIBM_LOGB_LOGB_02},
  *    @llrref{LLRQ_LIBM_LOGB_LOGB_03}, @llrref{LLRQ_LIBM_LOGB_LOGB_04}
- * 3. If @p{(ix|lx)} is equal to @p 0: @llrref{LLRQ_LIBM_LOGB_LOGB_01}
- *    1. Return @p{-1.0/fabs(x)}.
+ * 3. If @p{(ix | lx)} is equal to @p 0: @llrref{LLRQ_LIBM_LOGB_LOGB_01}
+ *    1. Return @p{-1.0 / fabs(x)}.
  * 4. If @p ix is greater than or equal to @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_LOGB_LOGB_02}
- *    1. Return @p{x*x}.
+ *    1. Return @p{x * x}.
  * 5. If @p ix is less than @p{0x00100000}: @llrref{LLRQ_LIBM_LOGB_LOGB_03}
  *    1. Multiply @p x by @p two54.
  *    2. Use the macro @p GET_HIGH_WORD() with the arguments @p ix and @p x.
  *    3. Keep only the bits @p{0x7fffffff} of @p ix.
- *    4. Return @p{(double) ((ix>>20)-1023-54)}.
+ *    4. Return @p{(double) ((ix >> 20) - 1023 - 54)}.
  * 6. Otherwise: @llrref{LLRQ_LIBM_LOGB_LOGB_04}
- *    1. Return @p{(double) ((ix>>20)-1023)}.
+ *    1. Return @p{(double) ((ix >> 20) - 1023)}.
  *
  * @calls
  * - fabs()
@@ -158,13 +161,18 @@ logb(double x)
 	int32_t lx,ix;
 	EXTRACT_WORDS(ix,lx,x);
 	ix &= 0x7fffffff;			/* high |x| */
-	if((ix|lx)==0) return -1.0/fabs(x);
-	if(ix>=0x7ff00000) return x*x;
-	if(ix<0x00100000) {
+	if((ix | lx) == 0) {
+		return -1.0 / fabs(x);
+	}
+	if(ix >= 0x7ff00000) {
+		return x * x;
+	}
+	if(ix < 0x00100000) {
 		x *= two54;		 /* convert subnormal x to normal */
 		GET_HIGH_WORD(ix,x);
 		ix &= 0x7fffffff;
-		return (double) ((ix>>20)-1023-54);
-	} else
-		return (double) ((ix>>20)-1023);
+		return (double) ((ix >> 20) - 1023 - 54);
+	} else {
+		return (double) ((ix >> 20) - 1023);
+	}
 }

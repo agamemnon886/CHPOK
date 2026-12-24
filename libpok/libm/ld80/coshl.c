@@ -27,6 +27,10 @@
  * in the Doxygen header; the alias of the binary128 name (__weak_reference),
  * which libpok doesn't have, is left out; the file and the function have
  * Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -50,17 +54,17 @@ static const volatile long double huge = 0x1p10000L, tiny = 0x1p-10000L;
 static const long double
 C4 = 4.16666666666666682297e-2L;
 static const double
-C2  =  0.5,
-C6  =  1.3888888888888616e-3,		/*  0x16c16c16c16b99.0p-62 */
-C8  =  2.4801587301767953e-5,		/*  0x1a01a01a027061.0p-68 */
-C10 =  2.7557319163300398e-7,		/*  0x127e4fb6c9b55f.0p-74 */
-C12 =  2.0876768371393075e-9,		/*  0x11eed99406a3f4.0p-81 */
-C14 =  1.1469537039374480e-11,		/*  0x1938c67cd18c48.0p-89 */
-C16 =  4.8473490896852041e-14;		/*  0x1b49c429701e45.0p-97 */
+C2 = 0.5,
+C6 = 1.3888888888888616e-3,		/*  0x16c16c16c16b99.0p-62 */
+C8 = 2.4801587301767953e-5,		/*  0x1a01a01a027061.0p-68 */
+C10 = 2.7557319163300398e-7,		/*  0x127e4fb6c9b55f.0p-74 */
+C12 = 2.0876768371393075e-9,		/*  0x11eed99406a3f4.0p-81 */
+C14 = 1.1469537039374480e-11,		/*  0x1938c67cd18c48.0p-89 */
+C16 = 4.8473490896852041e-14;		/*  0x1b49c429701e45.0p-97 */
 
 /* log(2**16385 - 0.5) rounded up: */
 static const float
-o_threshold =  1.13572168e4;		/*  0xb174de.0p-10 */
+o_threshold = 1.13572168e4;		/*  0xb174de.0p-10 */
 
 /**
  * @funcname coshl
@@ -151,23 +155,25 @@ o_threshold =  1.13572168e4;		/*  0xb174de.0p-10 */
  *     HLRQ_LIBM_COSHL_X86_64_COSHL_02, HLRQ_LIBM_COSHL_X86_64_COSHL_03,
  *     HLRQ_LIBM_COSHL_X86_64_COSHL_04, HLRQ_LIBM_COSHL_X86_64_COSHL_05}
  * - @llrid{LLRQ_LIBM_COSHL_X86_64_COSHL_02}: If @p ix is at least @p{0x7fff}
- *   (@p x is an infinity or a NaN), @p coshl() shall return @p{x*x}.
+ *   (@p x is an infinity or a NaN), @p coshl() shall return @p{x * x}.
  *   @traced_from{HLRQ_LIBM_COSHL_X86_64_COSHL_03,
  *     HLRQ_LIBM_COSHL_X86_64_COSHL_04}
  * - @llrid{LLRQ_LIBM_COSHL_X86_64_COSHL_03}: If @p ix is less than
- *   @p{LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2}, @p coshl() shall return @p{1+tiny}.
+ *   @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2}, @p coshl() shall return @p{1 +
+ *   tiny}.
  *   @traced_from{HLRQ_LIBM_COSHL_X86_64_COSHL_01,
  *     HLRQ_LIBM_COSHL_X86_64_COSHL_02}
  * - @llrid{LLRQ_LIBM_COSHL_X86_64_COSHL_04}: If @p ix is less than @p{0x3fff}
  *   (@p x is less than 1 in magnitude) and not less than
- *   @p{LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2}, @p coshl() shall set @p x2 to
- *   @p{x*x} and @p x4 to @p{x2*x2}, and return @p{((C16*x2 + C14)*x4 +
- *   (C12*x2 + C10))*(x4*x4*x2) + ((C8*x2 + C6)*x2 + C4)*x4 + C2*x2 + 1}.
+ *   @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2}, @p coshl() shall set @p x2 to
+ *   @p{x * x} and @p x4 to @p{x2 * x2}, and return @p{((C16 * x2 + C14) * x4 +
+ *   (C12 * x2 + C10)) * (x4 * x4 * x2) + ((C8 * x2 + C6) * x2 + C4) * x4 + C2 *
+ *   x2 + 1}.
  *   @traced_from{HLRQ_LIBM_COSHL_X86_64_COSHL_01}
  * - @llrid{LLRQ_LIBM_COSHL_X86_64_COSHL_05}: If @p ix is at least @p{0x3fff}
  *   and less than @p{0x4005} (@p x is in [1, 64) in magnitude), @p coshl()
  *   shall call @p{__k_hexpl()} once with the result of @p fabsl() called with
- *   @p x, @p{&hi} and @p{&lo}, and return @p{lo + 0.25/(hi + lo) + hi}.
+ *   @p x, @p{&hi} and @p{&lo}, and return @p{lo + 0.25 / (hi + lo) + hi}.
  *   @traced_from{HLRQ_LIBM_COSHL_X86_64_COSHL_01}
  * - @llrid{LLRQ_LIBM_COSHL_X86_64_COSHL_06}: If @p ix is at least @p{0x4005}
  *   and less than @p{0x7fff} and the result of @p fabsl() called with @p x is
@@ -177,7 +183,7 @@ o_threshold =  1.13572168e4;		/*  0xb174de.0p-10 */
  *     HLRQ_LIBM_COSHL_X86_64_COSHL_05}
  * - @llrid{LLRQ_LIBM_COSHL_X86_64_COSHL_07}: If @p ix is at least @p{0x4005}
  *   and less than @p{0x7fff} and the result of @p fabsl() called with @p x is
- *   greater than @p{o_threshold}, @p coshl() shall return @p{huge*huge}.
+ *   greater than @p{o_threshold}, @p coshl() shall return @p{huge * huge}.
  *   @traced_from{HLRQ_LIBM_COSHL_X86_64_COSHL_05}
  *
  * @design
@@ -186,26 +192,27 @@ o_threshold =  1.13572168e4;		/*  0xb174de.0p-10 */
  * 2. Set @p ix to @p{ix & 0x7fff}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_01}
  * 3. If @p ix is greater than or equal to @p{0x7fff}:
  *    @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_02}
- *    1. Return @p{x*x}.
+ *    1. Return @p{x * x}.
  * 4. If @p ix is less than @p{0x3fff}:
  *    @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_03},
  *    @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_04}
- *    1. If @p ix is less than @p{LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2}:
+ *    1. If @p ix is less than @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2}:
  *       @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_03}
- *       1. Return @p{1+tiny}.
- *    2. Set @p x2 to @p{x*x}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_04}
- *    3. Set @p x4 to @p{x2*x2}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_04}
- *    4. Return @p{((C16*x2 + C14)*x4 + (C12*x2 + C10))*(x4*x4*x2) + ((C8*x2 +
- *       C6)*x2 + C4)*x4 + C2*x2 + 1}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_04}
+ *       1. Return @p{1 + tiny}.
+ *    2. Set @p x2 to @p{x * x}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_04}
+ *    3. Set @p x4 to @p{x2 * x2}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_04}
+ *    4. Return @p{((C16 * x2 + C14) * x4 + (C12 * x2 + C10)) * (x4 * x4 * x2) +
+ *       ((C8 * x2 + C6) * x2 + C4) * x4 + C2 * x2 + 1}.
+ *       @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_04}
  * 5. If @p ix is less than @p{0x4005}: @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_05}
  *    1. Call @p fabsl() with the argument @p x, then @p{__k_hexpl()} with the
  *       arguments that result, @p{&hi} and @p{&lo}.
- *    2. Return @p{lo + 0.25/(hi + lo) + hi}.
+ *    2. Return @p{lo + 0.25 / (hi + lo) + hi}.
  * 6. If the result of @p fabsl() called with the argument @p x is less than or
  *    equal to @p{o_threshold}: @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_06}
  *    1. Call @p fabsl() with the argument @p x, then @p{__hexpl()} with that
  *       result, and return its result.
- * 7. Return @p{huge*huge}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_07}
+ * 7. Return @p{huge * huge}. @llrref{LLRQ_LIBM_COSHL_X86_64_COSHL_07}
  *
  * @calls
  * - fabsl()
@@ -222,29 +229,33 @@ coshl(long double x)
 	ix &= 0x7fff;
 
     /* x is INF or NaN */
-	if(ix>=0x7fff) return x*x;
+	if(ix >= 0x7fff) {
+	    return x * x;
+	}
 
     /* |x| < 1, return 1 or c(x) */
-	if(ix<0x3fff) {
-	    if (ix<LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2) 	/* |x| < TINY */
-		return(1+tiny);	/* cosh(tiny) = 1(+) with inexact */
-	    x2 = x*x;
-	    x4 = x2*x2;
-	    return(((C16*x2 + C14)*x4 + (C12*x2 + C10))*(x4*x4*x2) +
-		((C8*x2 + C6)*x2 + C4)*x4 + C2*x2 + 1);
+	if(ix < 0x3fff) {
+	    if (ix < LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2) { /* |x| < TINY */
+		return(1 + tiny);	/* cosh(tiny) = 1(+) with inexact */
+	    }
+	    x2 = x * x;
+	    x4 = x2 * x2;
+	    return(((C16 * x2 + C14) * x4 + (C12 * x2 + C10)) * (x4 * x4 * x2) +
+		((C8 * x2 + C6) * x2 + C4) * x4 + C2 * x2 + 1);
 	}
 
     /* |x| in [1, 64), return accurate exp(|x|)/2+1/exp(|x|)/2 */
 	if (ix < 0x4005) {
 	    __k_hexpl(fabsl(x), &hi, &lo);
-	    return(lo + 0.25/(hi + lo) + hi);
+	    return(lo + 0.25 / (hi + lo) + hi);
 	}
 
     /* |x| in [64, o_threshold], return correctly-overflowing exp(|x|)/2 */
-	if (fabsl(x) <= o_threshold)
+	if (fabsl(x) <= o_threshold) {
 	    return(__hexpl(fabsl(x)));
+	}
 
     /* |x| > o_threshold, cosh(x) overflow */
-	return(huge*huge);
+	return(huge * huge);
 }
 

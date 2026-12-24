@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __kernel_cos().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -89,13 +92,13 @@
 #include "math_private.h"
 
 static const double
-one =  1.00000000000000000000e+00, /* 0x3FF00000, 0x00000000 */
-C1  =  4.16666666666666019037e-02, /* 0x3FA55555, 0x5555554C */
-C2  = -1.38888888888741095749e-03, /* 0xBF56C16C, 0x16C15177 */
-C3  =  2.48015872894767294178e-05, /* 0x3EFA01A0, 0x19CB1590 */
-C4  = -2.75573143513906633035e-07, /* 0xBE927E4F, 0x809C52AD */
-C5  =  2.08757232129817482790e-09, /* 0x3E21EE9E, 0xBDB4B1C4 */
-C6  = -1.13596475577881948265e-11; /* 0xBDA8FAE9, 0xBE8838D4 */
+one = 1.00000000000000000000e+00, /* 0x3FF00000, 0x00000000 */
+C1 = 4.16666666666666019037e-02, /* 0x3FA55555, 0x5555554C */
+C2 = -1.38888888888741095749e-03, /* 0xBF56C16C, 0x16C15177 */
+C3 = 2.48015872894767294178e-05, /* 0x3EFA01A0, 0x19CB1590 */
+C4 = -2.75573143513906633035e-07, /* 0xBE927E4F, 0x809C52AD */
+C5 = 2.08757232129817482790e-09, /* 0x3E21EE9E, 0xBDB4B1C4 */
+C6 = -1.13596475577881948265e-11; /* 0xBDA8FAE9, 0xBE8838D4 */
 
 /**
  * @funcname __kernel_cos
@@ -154,14 +157,15 @@ C6  = -1.13596475577881948265e-11; /* 0xBDA8FAE9, 0xBE8838D4 */
  *     HLRQ_LIBM_K_COS___KERNEL_COS_02}
  * - @llrid{LLRQ_LIBM_K_COS___KERNEL_COS_02}: If @p ix is at least
  *   @p{0x3e400000} and less than @p{0x3FD33333}, @p{__kernel_cos()} shall
- *   return @p{one - (0.5*z - (z*r - x*y))}, with @p z the square of @p x and
- *   @p r the polynomial of @p C1 to @p C6 in @p z.
+ *   return @p{one - (0.5 * z - (z * r - x * y))}, with @p z the square of @p x
+ *   and @p r the polynomial of @p C1 to @p C6 in @p z.
  *   @traced_from{HLRQ_LIBM_K_COS___KERNEL_COS_01}
  * - @llrid{LLRQ_LIBM_K_COS___KERNEL_COS_03}: If @p ix is at least
- *   @p{0x3FD33333}, @p{__kernel_cos()} shall return @p{a - (hz - (z*r-x*y))},
- *   with @p hz @p{0.5*z-qx}, @p a @p{one-qx}, @p z and @p r as below
- *   @p{0x3FD33333}, and @p qx 0.28125 if @p ix is greater than @p{0x3fe90000},
- *   and @p x/4 with its low word 0 (high word @p{ix-0x00200000}) if it is not.
+ *   @p{0x3FD33333}, @p{__kernel_cos()} shall return @p{a - (hz - (z * r - x *
+ *   y))}, with @p hz @p{0.5 * z - qx}, @p a @p{one - qx}, @p z and @p r as
+ *   below @p{0x3FD33333}, and @p qx 0.28125 if @p ix is greater than
+ *   @p{0x3fe90000}, and @p x/4 with its low word 0 (high word @p{ix -
+ *   0x00200000}) if it is not.
  *   @traced_from{HLRQ_LIBM_K_COS___KERNEL_COS_01}
  *
  * @design
@@ -177,23 +181,23 @@ C6  = -1.13596475577881948265e-11; /* 0xBDA8FAE9, 0xBE8838D4 */
  *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_01}
  *    1. If @p{((int)x)} is equal to @p 0:
  *       1. Return @p{one}.
- * 4. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
+ * 4. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
  *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
- * 5. Set @p r to @p{z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))))}.
- *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
+ * 5. Set @p r to @p{z * (C1 + z * (C2 + z * (C3 + z * (C4 + z * (C5 + z *
+ *    C6)))))}. @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02},
  *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
  * 6. If @p ix is less than @p{0x3FD33333}:
  *    @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_02}
- *    1. Return @p{one - (0.5*z - (z*r - x*y))}.
+ *    1. Return @p{one - (0.5 * z - (z * r - x * y))}.
  * 7. Otherwise: @llrref{LLRQ_LIBM_K_COS___KERNEL_COS_03}
  *    1. If @p ix is greater than @p{0x3fe90000}:
  *       1. Set @p qx to @p{0.28125}.
  *    2. Otherwise:
  *       1. Use the macro @p INSERT_WORDS() with the arguments @p qx,
- *          @p{ix-0x00200000} and @p 0.
- *    3. Set @p hz to @p{0.5*z-qx}.
- *    4. Set @p a to @p{one-qx}.
- *    5. Return @p{a - (hz - (z*r-x*y))}.
+ *          @p{ix - 0x00200000} and @p 0.
+ *    3. Set @p hz to @p{0.5 * z - qx}.
+ *    4. Set @p a to @p{one - qx}.
+ *    5. Return @p{a - (hz - (z * r - x * y))}.
  *
  * @calls
  * None.
@@ -205,21 +209,23 @@ __kernel_cos(double x, double y)
 	int32_t ix;
 	GET_HIGH_WORD(ix,x);
 	ix &= 0x7fffffff;			/* ix = |x|'s high word*/
-	if(ix<0x3e400000) {			/* if x < 2**27 */
-	    if(((int)x)==0) return one;		/* generate inexact */
+	if(ix < 0x3e400000) {			/* if x < 2**27 */
+	    if(((int)x) == 0) {
+		return one;		/* generate inexact */
+	    }
 	}
-	z  = x*x;
-	r  = z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))));
-	if(ix < 0x3FD33333) 			/* if |x| < 0.3 */
-	    return one - (0.5*z - (z*r - x*y));
-	else {
+	z = x * x;
+	r = z * (C1 + z * (C2 + z * (C3 + z * (C4 + z * (C5 + z * C6)))));
+	if(ix < 0x3FD33333) { 			/* if |x| < 0.3 */
+	    return one - (0.5 * z - (z * r - x * y));
+	} else {
 	    if(ix > 0x3fe90000) {		/* x > 0.78125 */
 		qx = 0.28125;
 	    } else {
-	        INSERT_WORDS(qx,ix-0x00200000,0);	/* x/4 */
+	        INSERT_WORDS(qx,ix - 0x00200000,0);	/* x/4 */
 	    }
-	    hz = 0.5*z-qx;
-	    a  = one-qx;
-	    return a - (hz - (z*r-x*y));
+	    hz = 0.5 * z - qx;
+	    a = one - qx;
+	    return a - (hz - (z * r - x * y));
 	}
 }

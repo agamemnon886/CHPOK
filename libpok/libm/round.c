@@ -31,6 +31,8 @@
  * as x+x, as in FreeBSD's lib/msun/src/s_round.c (main, 2813ca7d2514), so that
  * a signaling NaN raises the invalid exception; high and low level requirements
  * of round().
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -184,19 +186,22 @@ round(double x)
 	int i;
 
 	i = fpclassify(x);
-	if (i == FP_INFINITE || i == FP_NAN)
+	if (i == FP_INFINITE || i == FP_NAN) {
 		return (x + x);
+	}
 
 	if (x >= 0.0) {
 		t = floor(x);
-		if (x - t >= 0.5)
+		if (x - t >= 0.5) {
 			t += 1.0;
+		}
 		return (t);
 	} else {
 		x = -x;
 		t = floor(x);
-		if (x - t >= 0.5)
+		if (x - t >= 0.5) {
 			t += 1.0;
+		}
 		return (-t);
 	}
 }

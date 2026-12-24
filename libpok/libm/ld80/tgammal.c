@@ -71,6 +71,9 @@
  * 2 raised to the powers -5000 and 5000 of the double version, finite long
  * doubles; the file and the functions have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /*
@@ -112,10 +115,10 @@
  * Domain of x is [0,1./256] with 2**(-84.48) precision.
  */
 static const long double
-    A1  =  8.33333333333333333356e-02L,
-    A2  =  1.25000000000000000781e-02L,
-    A3  =  2.23214285711721994134e-03L,
-    A4  =  4.34030476540000360640e-04L;
+    A1 = 8.33333333333333333356e-02L,
+    A2 = 1.25000000000000000781e-02L,
+    A3 = 2.23214285711721994134e-03L,
+    A4 = 4.34030476540000360640e-04L;
 
 /*
  * Table of log(Fj) = logF_head[j] + logF_tail[j], for Fj = 1+j/128.
@@ -128,7 +131,7 @@ static const long double
  * with the bc -l package.
  */
 
-static double logF_head[LOG_D_N+1] = {
+static double logF_head[LOG_D_N + 1] = {
 	0.,
 	.007782140442060381246,
 	.015504186535963526694,
@@ -260,7 +263,7 @@ static double logF_head[LOG_D_N+1] = {
 	.693147180560117703862
 };
 
-static double logF_tail[LOG_D_N+1] = {
+static double logF_tail[LOG_D_N + 1] = {
 	0.,
 	-.00000000000000543229938420049,
 	 .00000000000000172745674997061,
@@ -583,13 +586,13 @@ __log__D(long double x)
  */
 
 static const long double
-    p1  =  1.66666666666666666671e-01L,
-    p2  = -2.77777777777777775377e-03L,
-    p3  =  6.61375661375629297465e-05L,
-    p4  = -1.65343915327882529784e-06L,
-    p5  =  4.17535101591534118469e-08L,
-    p6  = -1.05679137034774806475e-09L,
-    p7  =  2.64819349895429516863e-11L;
+    p1 = 1.66666666666666666671e-01L,
+    p2 = -2.77777777777777775377e-03L,
+    p3 = 6.61375661375629297465e-05L,
+    p4 = -1.65343915327882529784e-06L,
+    p5 = 4.17535101591534118469e-08L,
+    p6 = -1.05679137034774806475e-09L,
+    p7 = 2.64819349895429516863e-11L;
 
 /*
  * lnhuge = (LDBL_MAX_EXP + 9) * log(2.)
@@ -597,11 +600,11 @@ static const long double
  * invln2 = 1 / log(2.)
  */
 static const long double
-ln2hi   =  6.93147180369123816490e-01L,
-ln2lo   =  1.90821492927058781614e-10L,
-lnhuge  =  1.13627617309191834574e+04L,
-lntiny  = -1.14057368561139000667e+04L,
-invln2  =  1.44269504088896340739e+00L;
+ln2hi = 6.93147180369123816490e-01L,
+ln2lo = 1.90821492927058781614e-10L,
+lnhuge = 1.13627617309191834574e+04L,
+lntiny = -1.14057368561139000667e+04L,
+invln2 = 1.44269504088896340739e+00L;
 
 /**
  * @funcname __exp__D
@@ -755,8 +758,9 @@ __exp__D(long double x, long double c)
 	long double hi, lo, z;
 	int k;
 
-	if (x != x)	/* x is NaN. */
+	if (x != x) {	/* x is NaN. */
 		return(x);
+	}
 
 	if (x <= lnhuge) {
 		if (x >= lntiny) {
@@ -783,9 +787,10 @@ __exp__D(long double x, long double c)
 			/* exp(-INF) is 0. exp(-big) underflows to 0.  */
 			return (isfinite(x) ? ldexpl(1., 2 * LDBL_MIN_EXP) : 0);
 		}
-	} else
+	} else {
 		/* exp(INF) is INF, exp(+big#) overflows to INF */
 		return (isfinite(x) ? ldexpl(1., 2 * LDBL_MAX_EXP) : x);
+	}
 }
 
 static const double zero = 0.;
@@ -811,20 +816,20 @@ static const volatile double tiny = 1e-300;
  * variables are clearly misnamed.
  */
 static const long double
-ln2pi_hi  =  4.18945312500000000000e-01L,
-ln2pi_lo  = -6.77929532725821967032e-06L;
+ln2pi_hi = 4.18945312500000000000e-01L,
+ln2pi_lo = -6.77929532725821967032e-06L;
 
 static const long double
-    Pa0  =  8.33333333333333333288e-02L,
-    Pa1  = -2.77777777777776516326e-03L,
-    Pa2  =  7.93650793635429639018e-04L,
-    Pa3  = -5.95238087960599252215e-04L,
-    Pa4  =  8.41749082509607342883e-04L,
-    Pa5  = -1.91728055205541624556e-03L,
-    Pa6  =  6.38893788027752396194e-03L,
-    Pa7  = -2.83771309846297590312e-02L,
-    Pa8  =  1.38341887683837576925e-01L,
-    Pa9  = -4.69876818515470146031e-01L;
+    Pa0 = 8.33333333333333333288e-02L,
+    Pa1 = -2.77777777777776516326e-03L,
+    Pa2 = 7.93650793635429639018e-04L,
+    Pa3 = -5.95238087960599252215e-04L,
+    Pa4 = 8.41749082509607342883e-04L,
+    Pa5 = -1.91728055205541624556e-03L,
+    Pa6 = 6.38893788027752396194e-03L,
+    Pa7 = -2.83771309846297590312e-02L,
+    Pa8 = 1.38341887683837576925e-01L,
+    Pa9 = -4.69876818515470146031e-01L;
 
 /**
  * @funcname large_gam
@@ -966,27 +971,27 @@ large_gam(long double x)
  * Returns r.a + r.b = a0 + (z + c)^2 * p / q, with r.a truncated.
  */
 static const long double
-    a0_hi  =  8.85603194410888700265e-01L,
-    a0_lo  =  1.40907742727049706207e-20L;
+    a0_hi = 8.85603194410888700265e-01L,
+    a0_lo = 1.40907742727049706207e-20L;
 
 static const long double
-P0  =  4.28486815855585429733e-01L,
-P1  =  2.25543885805587730552e-01L,
-P2  =  2.86644652514293482381e-02L,
-P3  =  4.78512567772456362048e-03L,
-P4  =  2.18273781132301146458e-03L,
-P5  =  2.20487522485636008928e-04L,
-P6  =  2.46095923774929264284e-05L,
-P7  =  2.42946473022376182921e-06L,
-P8  =  1.63549217667765869987e-07L,
-Q1  =  8.31409582658993993626e-01L,
-Q2  = -5.49785826915643198508e-02L,
-Q3  = -1.02429960435139887683e-01L,
-Q4  =  1.02484853505908820524e-02L,
-Q5  =  4.02161632832052872697e-03L,
-Q6  = -7.27898206351223022157e-04L,
-Q7  =  7.12342421869453515194e-06L,
-Q8  =  3.62522053809474067060e-06L;
+P0 = 4.28486815855585429733e-01L,
+P1 = 2.25543885805587730552e-01L,
+P2 = 2.86644652514293482381e-02L,
+P3 = 4.78512567772456362048e-03L,
+P4 = 2.18273781132301146458e-03L,
+P5 = 2.20487522485636008928e-04L,
+P6 = 2.46095923774929264284e-05L,
+P7 = 2.42946473022376182921e-06L,
+P8 = 1.63549217667765869987e-07L,
+Q1 = 8.31409582658993993626e-01L,
+Q2 = -5.49785826915643198508e-02L,
+Q3 = -1.02429960435139887683e-01L,
+Q4 = 1.02484853505908820524e-02L,
+Q5 = 4.02161632832052872697e-03L,
+Q6 = -7.27898206351223022157e-04L,
+Q7 = 7.12342421869453515194e-06L,
+Q8 = 3.62522053809474067060e-06L;
 
 /**
  * @funcname ratfun_gam
@@ -1105,7 +1110,7 @@ ratfun_gam(long double z, long double c)
 	long double p, q, thi, tlo;
 	libm_ddl_t r;
 
-	q = 1  + z * (Q1 + z * (Q2 + z * (Q3 + z * (Q4 + z * (Q5 +
+	q = 1 + z * (Q1 + z * (Q2 + z * (Q3 + z * (Q4 + z * (Q5 +
 	    z * (Q6 + z * (Q7 + z * Q8)))))));
 	p = P0 + z * (P1 + z * (P2 + z * (P3 + z * (P4 + z * (P5 +
 	    z * (P6 + z * (P7 + z * P8)))))));
@@ -1144,7 +1149,7 @@ ratfun_gam(long double z, long double c)
  * It also has correct monotonicity.
  */
 static const long double
-  x0   =  4.61632144968362341254e-01L;
+  x0 = 4.61632144968362341254e-01L;
 
 static const double
     left = -0.3955078125;	/* left boundary for rat. approx */
@@ -1430,7 +1435,7 @@ smaller_gam(long double x)
  * At negative integers, return NaN and raise invalid.
  */
 static const long double
-pi  =  3.14159265358979323851e+00L;
+pi = 3.14159265358979323851e+00L;
 
 /**
  * @funcname neg_gam
@@ -1613,27 +1618,32 @@ neg_gam(long double x)
 	long double y, z;
 
 	y = ceill(x);
-	if (y == x)		/* Negative integer. */
+	if (y == x) {		/* Negative integer. */
 		return ((x - x) / zero);
+	}
 
 	z = y - x;
-	if (z > 0.5)
+	if (z > 0.5) {
 		z = 1 - z;
+	}
 
 	y = y / 2;
-	if (y == ceill(y))
+	if (y == ceill(y)) {
 		sgn = -1;
+	}
 
-	if (z < 0.25)
+	if (z < 0.25) {
 		z = __kernel_sinpil(z);
-	else
+	} else {
 		z = __kernel_cospil(0.5 - z);
+	}
 
 	/* Special case: G(1-x) = Inf; G(x) may be nonzero. */
 	if (x < -1753) {
 
-		if (x < -1766)
+		if (x < -1766) {
 			return (sgn * tiny * tiny);
+		}
 
 		y = 1 - x;			/* exact: 1024 < |x| < 2048 */
 		lg = large_gam(y);
@@ -1643,17 +1653,22 @@ neg_gam(long double x)
 		y = -(lg.hi + lg.lo);
 		z = -((y + lg.hi) + lg.lo);
 		y = __exp__D(y, z);
-		if (sgn < 0) y = -y;
+		if (sgn < 0) {
+			y = -y;
+		}
 		return (y);
 	}
 
 	y = 1 - x;
-	if (1 - y == x)
+	if (1 - y == x) {
 		y = tgammal(y);
-	else		/* 1-x is inexact */
+	} else {		/* 1-x is inexact */
 		y = - x * tgammal(-x);
+	}
 
-	if (sgn < 0) y = -y;
+	if (sgn < 0) {
+		y = -y;
+	}
 	return (pi / (y * z));
 }
 
@@ -1838,30 +1853,36 @@ tgammal(long double x)
 {
 	libm_ddl_t u;
 
-	if (x != x)			/* x is NaN */
+	if (x != x) {			/* x is NaN */
 		return (x + x);
+	}
 
 	if (x >= 6) {
-		if (x > xmax)
+		if (x > xmax) {
 			return (x * LDBL_MAX);	/* overflow */
+		}
 		u = large_gam(x);
 		return (__exp__D(u.hi, u.lo));
 	}
 
-	if (x >= 1 + left + x0)
+	if (x >= 1 + left + x0) {
 		return (small_gam(x));
+	}
 
-	if (x > iota)
+	if (x > iota) {
 		return (smaller_gam(x));
+	}
 
 	if (x > -iota) {
-		if (x != 0)
+		if (x != 0) {
 			u.hi = 1 - tiny;	/* raise inexact */
+		}
 		return (1 / x);
 	}
 
-	if (!isfinite(x))
+	if (!isfinite(x)) {
 		return (x - x);		/* x is NaN or -Inf */
+	}
 
 	return (neg_gam(x));
 }

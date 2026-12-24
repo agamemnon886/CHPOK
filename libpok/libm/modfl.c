@@ -47,6 +47,9 @@
  * [1, 2) (undefined behaviour); the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -227,8 +230,9 @@ modfl(long double x, long double *iptr)
 		}
 	} else if (e >= LDBL_MANT_DIG - 1) {	/* x has no fraction part. */
 		*iptr = x;
-		if (x != x)			/* Handle NaNs. */
+		if (x != x) {			/* Handle NaNs. */
 			return (x);
+		}
 		return (zero[ux.bits.sign]);
 	} else {				/* Fraction part is in manl. */
 		if (MODFL_GETFRAC(ux.bits.manl, LDBL_MANT_DIG - 1 - e) == 0) {

@@ -20,6 +20,9 @@
  * wrapped the unsigned index below 0, reading before arr. The process stack
  * is 8192 bytes (1000 overflowed on 64-bit targets).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -28,7 +31,7 @@
  * TESTS SETTINGS
  ******************************************************************************/
 #define ARRAY_SIZE 2000
-#define SWAP(a,b) temp=(a);(a)=(b);(b)=temp;
+#define SWAP(a,b) temp = (a);(a) = (b);(b) = temp;
 #define M 7
 #define NSTACK 100
 
@@ -45,56 +48,66 @@ int istack[NSTACK];
 
 void sort(unsigned long n)
 {
-	unsigned long i,ir=n-1,j,k,l=0;	/* sorts arr[0..n-1] */
-	int jstack=0;
+	unsigned long i,ir = n - 1,j,k,l = 0;	/* sorts arr[0..n-1] */
+	int jstack = 0;
 	float a,temp;
 
 	for (;;) {
-		if (ir-l < M) {
-			for (j=l+1;j<=ir;j++) {
-				a=arr[j];
+		if (ir - l < M) {
+			for (j = l + 1;j <= ir;j++) {
+				a = arr[j];
 				/* i stops at l: i-- below 0 would wrap (unsigned) */
-				for (i=j;i>l && arr[i-1]>a;i--) {
-					arr[i]=arr[i-1];
+				for (i = j;i > l && arr[i - 1] > a;i--) {
+					arr[i] = arr[i - 1];
 				}
-				arr[i]=a;
+				arr[i] = a;
 			}
-			if (jstack == 0) break;
-			ir=istack[jstack--];
-			l=istack[jstack--];
+			if (jstack == 0) {
+				break;
+			}
+			ir = istack[jstack--];
+			l = istack[jstack--];
 		} else {
-			k=(l+ir) >> 1;
-			SWAP(arr[k],arr[l+1])
+			k = (l + ir) >> 1;
+			SWAP(arr[k],arr[l + 1])
 			if (arr[l] > arr[ir]) {
 				SWAP(arr[l],arr[ir])
 			}
-			if (arr[l+1] > arr[ir]) {
-				SWAP(arr[l+1],arr[ir])
+			if (arr[l + 1] > arr[ir]) {
+				SWAP(arr[l + 1],arr[ir])
 			}
-			if (arr[l] > arr[l+1]) {
-				SWAP(arr[l],arr[l+1])
+			if (arr[l] > arr[l + 1]) {
+				SWAP(arr[l],arr[l + 1])
 			}
-			i=l+1;
-			j=ir;
-			a=arr[l+1];
+			i = l + 1;
+			j = ir;
+			a = arr[l + 1];
 			for (;;) {
-				i++; while (arr[i] < a) i++;
-				j--; while (arr[j] > a) j--;
-				if (j < i) break;
+				i++;
+				while (arr[i] < a) {
+					i++;
+				}
+				j--;
+				while (arr[j] > a) {
+					j--;
+				}
+				if (j < i) {
+					break;
+				}
 				SWAP(arr[i],arr[j]);
 			}
-			arr[l+1]=arr[j];
-			arr[j]=a;
+			arr[l + 1] = arr[j];
+			arr[j] = a;
 			jstack += 2;
 
-			if (ir-i+1 >= j-l) {
-				istack[jstack]=ir;
-				istack[jstack-1]=i;
-				ir=j-1;
+			if (ir - i + 1 >= j - l) {
+				istack[jstack] = ir;
+				istack[jstack - 1] = i;
+				ir = j - 1;
 			} else {
-				istack[jstack]=j-1;
-				istack[jstack-1]=l;
-				l=i;
+				istack[jstack] = j - 1;
+				istack[jstack - 1] = l;
+				l = i;
 			}
 		}
 	}
@@ -152,10 +165,10 @@ int main()
 
 
     /* Set QSORT manipulation process */
-    th_attr_qsort.ENTRY_POINT   = qsort_thread;
-    th_attr_qsort.DEADLINE      = HARD;
-    th_attr_qsort.PERIOD        = 100000000;
-    th_attr_qsort.STACK_SIZE    = 8192;
+    th_attr_qsort.ENTRY_POINT = qsort_thread;
+    th_attr_qsort.DEADLINE = HARD;
+    th_attr_qsort.PERIOD = 100000000;
+    th_attr_qsort.STACK_SIZE = 8192;
     th_attr_qsort.TIME_CAPACITY = 100000000;
     th_attr_qsort.BASE_PRIORITY = 1;
     memcpy(th_attr_qsort.NAME, "QSORT_A653\0", 9 * sizeof(char));

@@ -32,6 +32,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -185,13 +187,13 @@ _Static_assert(sizeof(APEX_LONG_INTEGER) == 8U,
  */
 typedef
 enum {
-   NO_ERROR        =  0, /**< Request valid and operation performed. */
-   NO_ACTION       =  1, /**< Status of system unaffected by request. */
-   NOT_AVAILABLE   =  2, /**< Resource required by request unavailable. */
-   INVALID_PARAM   =  3, /**< Invalid parameter specified in request. */
-   INVALID_CONFIG  =  4, /**< Parameter incompatible with configuration. */
-   INVALID_MODE    =  5, /**< Request incompatible with current mode. */
-   TIMED_OUT       =  6 /**< Time-out tied up with request has expired. */
+   NO_ERROR = 0, /**< Request valid and operation performed. */
+   NO_ACTION = 1, /**< Status of system unaffected by request. */
+   NOT_AVAILABLE = 2, /**< Resource required by request unavailable. */
+   INVALID_PARAM = 3, /**< Invalid parameter specified in request. */
+   INVALID_CONFIG = 4, /**< Parameter incompatible with configuration. */
+   INVALID_MODE = 5, /**< Request incompatible with current mode. */
+   TIMED_OUT = 6 /**< Time-out tied up with request has expired. */
 } RETURN_CODE_TYPE;
 
 /* Documented in uapi/types.h (the same value). */

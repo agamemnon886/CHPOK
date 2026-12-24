@@ -29,6 +29,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-18: high and low level requirements of
  * copysign().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -100,7 +102,7 @@
  * 2. Use the macro @p GET_HIGH_WORD() with the arguments @p hy and @p y.
  *    @llrref{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  * 3. Use the macro @p SET_HIGH_WORD() with the arguments @p x and
- *    @p{(hx&0x7fffffff)|(hy&0x80000000)}.
+ *    @p{(hx & 0x7fffffff) | (hy & 0x80000000)}.
  *    @llrref{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  * 4. Return @p x. @llrref{LLRQ_LIBM_COPYSIGN_COPYSIGN_01}
  *
@@ -113,6 +115,6 @@ copysign(double x, double y)
 	uint32_t hx,hy;
 	GET_HIGH_WORD(hx,x);
 	GET_HIGH_WORD(hy,y);
-	SET_HIGH_WORD(x,(hx&0x7fffffff)|(hy&0x80000000));
+	SET_HIGH_WORD(x,(hx & 0x7fffffff) | (hy & 0x80000000));
         return x;
 }

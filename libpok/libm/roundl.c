@@ -33,6 +33,9 @@
  * RETURNI(t) being return (t) on the other architectures; the alias of the
  * binary128 name (__weak_reference), which libpok doesn't have, is left out;
  * the file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -165,18 +168,21 @@ roundl(long double x)
 	uint16_t hx;
 
 	GET_LDBL_EXPSIGN(hx, x);
-	if ((hx & 0x7fff) == 0x7fff)
+	if ((hx & 0x7fff) == 0x7fff) {
 		return (x + x);
+	}
 
 	if (!(hx & 0x8000)) {
 		t = floorl(x);
-		if (t - x <= -0.5L)
+		if (t - x <= -0.5L) {
 			t += 1;
+		}
 		return (t);
 	} else {
 		t = floorl(-x);
-		if (t + x <= -0.5L)
+		if (t + x <= -0.5L) {
 			t += 1;
+		}
 		return (-t);
 	}
 }

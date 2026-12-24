@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * log10f().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -127,15 +129,19 @@ log10f(float x)		/* wrapper log10f */
 #else
 	float z;
 	z = __ieee754_log10f(x);
-	if(_LIB_VERSION == _IEEE_ || isnanf(x)) return z;
-	if(x<=(float)0.0) {
-	    if(x==(float)0.0)
+	if(_LIB_VERSION == _IEEE_ || isnanf(x)) {
+	    return z;
+	}
+	if(x <= (float)0.0) {
+	    if(x == (float)0.0) {
 	        /* log10(0) */
 	        return (float)__kernel_standard((double)x,(double)x,118);
-	    else
+	    } else {
 	        /* log10(x<0) */
 	        return (float)__kernel_standard((double)x,(double)x,119);
-	} else
+	    }
+	} else {
 	    return z;
+	}
 #endif
 }

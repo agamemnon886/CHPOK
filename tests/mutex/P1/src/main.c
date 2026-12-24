@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the mutex names are passed
  * as MUTEX_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -103,8 +106,9 @@ static void get_status(MUTEX_ID_TYPE m, MUTEX_STATUS_TYPE *st)
     RETURN_CODE_TYPE ret;
 
     GET_MUTEX_STATUS(m, st, &ret);
-    if (ret != NO_ERROR)
+    if (ret != NO_ERROR) {
         check("GET_MUTEX_STATUS", ret, NO_ERROR);
+    }
 }
 
 static void check_available(const char *name, MUTEX_ID_TYPE m)
@@ -128,8 +132,9 @@ static void error_handler(void)
 
     for (;;) {
         GET_ERROR_STATUS(&es, &ret);
-        if (ret != NO_ERROR)
+        if (ret != NO_ERROR) {
             break;
+        }
         ACQUIRE_MUTEX(M1, 0, &ret);
         check("error handler: ACQUIRE_MUTEX", ret, INVALID_MODE);
     }
@@ -374,8 +379,9 @@ static PROCESS_ID_TYPE create(const char *name, void (*entry)(void), PRIORITY_TY
 
     strncpy(attrs.NAME, name, sizeof(PROCESS_NAME_TYPE));
     CREATE_PROCESS(&attrs, &pid, &ret);
-    if (ret != NO_ERROR)
+    if (ret != NO_ERROR) {
         check(name, ret, NO_ERROR);
+    }
     return pid;
 }
 

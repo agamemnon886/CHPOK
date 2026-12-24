@@ -30,6 +30,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: <math.h> replaces <libm.h>,
  * which libpok no longer has.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -297,20 +300,20 @@ int main ()
     }
 
     /* Set Communication process */
-    tattr_com.ENTRY_POINT   = com_thread_func;
-    tattr_com.DEADLINE      = HARD;
-    tattr_com.PERIOD        = GPS_PERIOD;
-    tattr_com.STACK_SIZE    = 8192;
+    tattr_com.ENTRY_POINT = com_thread_func;
+    tattr_com.DEADLINE = HARD;
+    tattr_com.PERIOD = GPS_PERIOD;
+    tattr_com.STACK_SIZE = 8192;
     tattr_com.TIME_CAPACITY = 2000000000;
     tattr_com.BASE_PRIORITY = 1;
 
     memcpy(&tattr_com.NAME, "ALPR_COM_A653\0", 14 * sizeof(char));
 
     /* Set computation process */
-    tattr_pro.ENTRY_POINT   = pro_thread_func;
-    tattr_pro.DEADLINE      = HARD;
-    tattr_pro.PERIOD        = GPS_PERIOD;
-    tattr_pro.STACK_SIZE    = 8192;
+    tattr_pro.ENTRY_POINT = pro_thread_func;
+    tattr_pro.DEADLINE = HARD;
+    tattr_pro.PERIOD = GPS_PERIOD;
+    tattr_pro.STACK_SIZE = 8192;
     tattr_pro.TIME_CAPACITY = 2000000000;
     tattr_pro.BASE_PRIORITY = 1;
 

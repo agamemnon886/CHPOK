@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __ieee754_acoshf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -58,8 +61,8 @@
 #include "math_private.h"
 
 static const float
-one	= 1.0,
-ln2	= 6.9314718246e-01;  /* 0x3f317218 */
+one = 1.0,
+ln2 = 6.9314718246e-01;  /* 0x3f317218 */
 
 /**
  * @funcname __ieee754_acoshf
@@ -119,12 +122,13 @@ ln2	= 6.9314718246e-01;  /* 0x3f317218 */
  * @llr
  * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}: If @p hx, the bits of @p x,
  *   is less than @p{0x3f800000} (@p x is less than 1, -infinity or a NaN with
- *   the sign bit set), @p{__ieee754_acoshf()} shall return @p{(x-x)/(x-x)}.
+ *   the sign bit set), @p{__ieee754_acoshf()} shall return @p{(x - x) / (x -
+ *   x)}.
  *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04,
  *     HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}
  * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}: If @p hx is at least
  *   @p{0x7f800000} (@p x is +infinity or a NaN), @p{__ieee754_acoshf()} shall
- *   return @p{x+x}.
+ *   return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03,
  *     HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}
  * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03}: If @p hx is at least
@@ -138,16 +142,16 @@ ln2	= 6.9314718246e-01;  /* 0x3f317218 */
  *     HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}
  * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}: If @p hx is greater than
  *   @p{0x40000000} and less than @p{0x4d800000}, @p{__ieee754_acoshf()} shall
- *   call @p{__ieee754_sqrtf()} once with @p{t-one} and @p{__ieee754_logf()}
- *   once with @p{2.0*x-one/(x+s)}, with @p t the square of @p x and @p s the
- *   result of @p{__ieee754_sqrtf()}, and return the result of
+ *   call @p{__ieee754_sqrtf()} once with @p{t - one} and @p{__ieee754_logf()}
+ *   once with @p{2.0 * x - one / (x + s)}, with @p t the square of @p x and
+ *   @p s the result of @p{__ieee754_sqrtf()}, and return the result of
  *   @p{__ieee754_logf()}.
  *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
  * - @llrid{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_06}: If @p hx is at least
  *   @p{0x3f800000} and not greater than @p{0x40000000} and @p x is not 1,
- *   @p{__ieee754_acoshf()} shall call @p sqrtf() once with @p{2.0*t+t*t} and
- *   @p log1pf() once with @p{t+s}, with @p t @p{x-one} and @p s the result of
- *   @p sqrtf(), and return the result of @p log1pf().
+ *   @p{__ieee754_acoshf()} shall call @p sqrtf() once with @p{2.0 * t + t * t}
+ *   and @p log1pf() once with @p{t + s}, with @p t @p{x - one} and @p s the
+ *   result of @p sqrtf(), and return the result of @p log1pf().
  *   @traced_from{HLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
  *
  * @design
@@ -160,27 +164,28 @@ ln2	= 6.9314718246e-01;  /* 0x3f317218 */
  *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_06}
  * 2. If @p hx is less than @p{0x3f800000}:
  *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_01}
- *    1. Return @p{(x-x)/(x-x)}.
+ *    1. Return @p{(x - x) / (x - x)}.
  * 3. Otherwise, if @p hx is greater than or equal to @p{0x4d800000}:
  *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02},
  *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03}
  *    1. If @p hx is greater than or equal to @p{0x7f800000}:
  *       @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_02}
- *       1. Return @p{x+x}.
+ *       1. Return @p{x + x}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_03}
- *       1. Return @p{__ieee754_logf(x)+ln2}.
+ *       1. Return @p{__ieee754_logf(x) + ln2}.
  * 4. Otherwise, if @p hx is equal to @p{0x3f800000}:
  *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_04}
  *    1. Return @p{0.0}.
  * 5. Otherwise, if @p hx is greater than @p{0x40000000}:
  *    @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_05}
- *    1. Set @p t to @p{x*x}.
+ *    1. Set @p t to @p{x * x}.
  *    2. Call @p{__ieee754_logf()} with the argument
- *       @p{(float)2.0*x-one/(x+__ieee754_sqrtf(t-one))}, and return its result.
+ *       @p{(float)2.0 * x - one / (x + __ieee754_sqrtf(t - one))}, and return
+ *       its result.
  * 6. Otherwise: @llrref{LLRQ_LIBM_E_ACOSHF___IEEE754_ACOSHF_06}
- *    1. Set @p t to @p{x-one}.
- *    2. Call @p log1pf() with the argument @p{t+sqrtf((float)2.0*t+t*t)}, and
- *       return its result.
+ *    1. Set @p t to @p{x - one}.
+ *    2. Call @p log1pf() with the argument @p{t + sqrtf((float)2.0 * t + t *
+ *       t)}, and return its result.
  *
  * @calls
  * - `__ieee754_logf()`
@@ -194,20 +199,22 @@ __ieee754_acoshf(float x)
 	float t;
 	int32_t hx;
 	GET_FLOAT_WORD(hx,x);
-	if(hx<0x3f800000) {		/* x < 1 */
-	    return (x-x)/(x-x);
-	} else if(hx >=0x4d800000) {	/* x > 2**28 */
-	    if(hx >=0x7f800000) {	/* x is inf of NaN */
-	        return x+x;
-	    } else
-		return __ieee754_logf(x)+ln2;	/* acosh(huge)=log(2x) */
-	} else if (hx==0x3f800000) {
+	if(hx < 0x3f800000) {		/* x < 1 */
+	    return (x - x) / (x - x);
+	} else if(hx >= 0x4d800000) {	/* x > 2**28 */
+	    if(hx >= 0x7f800000) {	/* x is inf of NaN */
+	        return x + x;
+	    } else {
+		return __ieee754_logf(x) + ln2;	/* acosh(huge)=log(2x) */
+	    }
+	} else if (hx == 0x3f800000) {
 	    return 0.0;			/* acosh(1) = 0 */
 	} else if (hx > 0x40000000) {	/* 2**28 > x > 2 */
-	    t=x*x;
-	    return __ieee754_logf((float)2.0*x-one/(x+__ieee754_sqrtf(t-one)));
+	    t = x * x;
+	    return __ieee754_logf((float)2.0 * x -
+		one / (x + __ieee754_sqrtf(t - one)));
 	} else {			/* 1<x<2 */
-	    t = x-one;
-	    return log1pf(t+sqrtf((float)2.0*t+t*t));
+	    t = x - one;
+	    return log1pf(t + sqrtf((float)2.0 * t + t * t));
 	}
 }

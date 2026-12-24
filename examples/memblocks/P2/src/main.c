@@ -9,7 +9,8 @@
  * names are passed as QUEUING_PORT_NAME_TYPE and MEMORY_BLOCK_NAME_TYPE
  * (the APEX services read all MAX_NAME_LENGTH characters).
  *
- * Modified by Kirill Brazhnikov, 2026-12-24: an unused counter is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-24: an unused counter is removed. One
+ * space on each side of the binary operators.
  */
 #include <stdio.h>
 #include <string.h>
@@ -86,7 +87,7 @@ static int32_t real_main(void)
         return 1;
     }
     printf("P1 memblock: %s %p [0x%lx]\n",
-            status.MEMORY_BLOCK_MODE == MB_READ? "MB_READ": "MB_READ_WRITE",
+            status.MEMORY_BLOCK_MODE == MB_READ ? "MB_READ" : "MB_READ_WRITE",
             status.MEMORY_BLOCK_ADDR,
             (unsigned long) status.MEMORY_BLOCK_SIZE);
     mb0addr = status.MEMORY_BLOCK_ADDR;

@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __kernel_sin().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -82,13 +85,13 @@
 #include "math_private.h"
 
 static const double
-half =  5.00000000000000000000e-01, /* 0x3FE00000, 0x00000000 */
-S1  = -1.66666666666666324348e-01, /* 0xBFC55555, 0x55555549 */
-S2  =  8.33333333332248946124e-03, /* 0x3F811111, 0x1110F8A6 */
-S3  = -1.98412698298579493134e-04, /* 0xBF2A01A0, 0x19C161D5 */
-S4  =  2.75573137070700676789e-06, /* 0x3EC71DE3, 0x57B1FE7D */
-S5  = -2.50507602534068634195e-08, /* 0xBE5AE5E6, 0x8A2B9CEB */
-S6  =  1.58969099521155010221e-10; /* 0x3DE5D93A, 0x5ACFD57C */
+half = 5.00000000000000000000e-01, /* 0x3FE00000, 0x00000000 */
+S1 = -1.66666666666666324348e-01, /* 0xBFC55555, 0x55555549 */
+S2 = 8.33333333332248946124e-03, /* 0x3F811111, 0x1110F8A6 */
+S3 = -1.98412698298579493134e-04, /* 0xBF2A01A0, 0x19C161D5 */
+S4 = 2.75573137070700676789e-06, /* 0x3EC71DE3, 0x57B1FE7D */
+S5 = -2.50507602534068634195e-08, /* 0xBE5AE5E6, 0x8A2B9CEB */
+S6 = 1.58969099521155010221e-10; /* 0x3DE5D93A, 0x5ACFD57C */
 
 /**
  * @funcname __kernel_sin
@@ -146,13 +149,13 @@ S6  =  1.58969099521155010221e-10; /* 0x3DE5D93A, 0x5ACFD57C */
  *     HLRQ_LIBM_K_SIN___KERNEL_SIN_02}
  * - @llrid{LLRQ_LIBM_K_SIN___KERNEL_SIN_02}: If @p ix is at least
  *   @p{0x3e400000} and @p iy is 0, @p{__kernel_sin()} shall return
- *   @p{x+v*(S1+z*r)}, with @p z the square of @p x, @p v @p{z*x} and @p r the
- *   polynomial of @p S2 to @p S6 in @p z.
+ *   @p{x + v * (S1 + z * r)}, with @p z the square of @p x, @p v @p{z * x} and
+ *   @p r the polynomial of @p S2 to @p S6 in @p z.
  *   @traced_from{HLRQ_LIBM_K_SIN___KERNEL_SIN_01}
  * - @llrid{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}: If @p ix is at least
  *   @p{0x3e400000} and @p iy is not 0, @p{__kernel_sin()} shall return
- *   @p{x-((z*(half*y-v*r)-y)-v*S1)}, with @p z, @p v and @p r as when @p iy
- *   is 0.
+ *   @p{x - ((z * (half * y - v * r) - y) - v * S1)}, with @p z, @p v and @p r
+ *   as when @p iy is 0.
  *   @traced_from{HLRQ_LIBM_K_SIN___KERNEL_SIN_01}
  *
  * @design
@@ -168,17 +171,17 @@ S6  =  1.58969099521155010221e-10; /* 0x3DE5D93A, 0x5ACFD57C */
  *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_01}
  *    1. If @p{(int)x} is equal to @p 0:
  *       1. Return @p x.
- * 4. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
+ * 4. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
  *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
- * 5. Set @p v to @p{z*x}. @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
+ * 5. Set @p v to @p{z * x}. @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
  *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
- * 6. Set @p r to @p{S2+z*(S3+z*(S4+z*(S5+z*S6)))}.
+ * 6. Set @p r to @p{S2 + z * (S3 + z * (S4 + z * (S5 + z * S6)))}.
  *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02},
  *    @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
  * 7. If @p iy is equal to @p 0: @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_02}
- *    1. Return @p{x+v*(S1+z*r)}.
+ *    1. Return @p{x + v * (S1 + z * r)}.
  * 8. Otherwise: @llrref{LLRQ_LIBM_K_SIN___KERNEL_SIN_03}
- *    1. Return @p{x-((z*(half*y-v*r)-y)-v*S1)}.
+ *    1. Return @p{x - ((z * (half * y - v * r) - y) - v * S1)}.
  *
  * @calls
  * None.
@@ -190,11 +193,17 @@ __kernel_sin(double x, double y, int iy)
 	int32_t ix;
 	GET_HIGH_WORD(ix,x);
 	ix &= 0x7fffffff;			/* high word of x */
-	if(ix<0x3e400000)			/* |x| < 2**-27 */
-	   {if((int)x==0) return x;}		/* generate inexact */
-	z	=  x*x;
-	v	=  z*x;
-	r	=  S2+z*(S3+z*(S4+z*(S5+z*S6)));
-	if(iy==0) return x+v*(S1+z*r);
-	else      return x-((z*(half*y-v*r)-y)-v*S1);
+	if(ix < 0x3e400000) {			/* |x| < 2**-27 */
+	    if((int)x == 0) {			/* generate inexact */
+		return x;
+	    }
+	}
+	z = x * x;
+	v = z * x;
+	r = S2 + z * (S3 + z * (S4 + z * (S5 + z * S6)));
+	if(iy == 0) {
+	    return x + v * (S1 + z * r);
+	} else {
+	    return x - ((z * (half * y - v * r) - y) - v * S1);
+	}
 }

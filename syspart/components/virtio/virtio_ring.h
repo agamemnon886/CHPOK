@@ -8,6 +8,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 #ifndef POK_VIRTIO_RING_H
@@ -278,7 +281,7 @@ static inline void vring_init(vring_t *vr, uint32_t num, void *p,
 	 * starts at the next multiple of align after the available ring, as
 	 * the virtio specification lays the rings out. */
 	vr->used = (void *)(((uintptr_t)&vr->avail->ring[num] + sizeof(uint16_t)
-		+ align-1U) & ~(align - 1U));
+		+ align - 1U) & ~(align - 1U));
 }
 
 /*

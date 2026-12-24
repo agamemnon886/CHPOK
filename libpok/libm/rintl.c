@@ -35,6 +35,9 @@
  * libpok/libm/<arch>/_fpmath.h of each architecture; the alias of the binary128
  * name (__weak_reference), which libpok doesn't have, is left out; the file and
  * the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -175,8 +178,9 @@ rintl(long double x)
 	ex = expsign & 0x7fff;
 
 	if (ex >= LDBL_EXP_BIAS + LDBL_MANT_DIG - 1) {
-		if (ex == LDBL_EXP_BIAS + LDBL_MAX_EXP)
+		if (ex == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
 			return (x + x);	/* Inf, NaN, or unsupported format */
+		}
 		return (x);		/* finite and already an integer */
 	}
 	sign = expsign >> 15;
@@ -195,8 +199,9 @@ rintl(long double x)
 	 * If the result is +-0, then it must have the same sign as x, but
 	 * the above calculation doesn't always give this.  Fix up the sign.
 	 */
-	if (ex < LDBL_EXP_BIAS && x == 0.0L)
+	if (ex < LDBL_EXP_BIAS && x == 0.0L) {
 		return (zero[sign]);
+	}
 
 	return (x);
 }

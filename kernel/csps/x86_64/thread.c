@@ -49,6 +49,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -149,7 +152,7 @@ jet_context_t* ja_context_init (jet_stack_t sp, void (*entry)(void))
     * In the future Interrupt Enabled flag should be same as one for
     * context we switched from.
     */
-    ctx->rflags  = ja_preempt_enabled() ? (1UL << 9) : 0UL;
+    ctx->rflags = ja_preempt_enabled() ? (1UL << 9) : 0UL;
     // Registers below are filled in accordance to ja_kernel_thread().
     ctx->rbp = 0;
     ctx->rbx = (uint64_t)entry;

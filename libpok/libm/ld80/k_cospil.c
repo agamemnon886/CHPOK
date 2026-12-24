@@ -33,6 +33,9 @@
  * and their macros (pi_hi and pi_lo) are long doubles initialised with the
  * decimal values, which is what LD80C() gives on x86_64; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -47,8 +50,8 @@
 #include "math_private.h"
 
 static const long double
-pi_hi   =  3.14159265346825122833e+00L,
-pi_lo   =  1.21542010130123852029e-10L;
+pi_hi = 3.14159265346825122833e+00L,
+pi_lo = 1.21542010130123852029e-10L;
 
 /**
  * @funcname __kernel_cospil
@@ -150,8 +153,9 @@ __kernel_cospil(long double x)
 	INSERT_LDBL80_WORDS(ax, ix, lx);
 
 	if (ix < 0x3fdd) {	/* |x| < 0x1p-34 */
-		if ((int)x == 0)
+		if ((int)x == 0) {
 			return (1);
+		}
 	}
 
 	hi = (float)ax;

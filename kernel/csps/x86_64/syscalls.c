@@ -50,6 +50,9 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. The
  * modifications are distributed under the POK licence (BSD-2-Clause, see
  * POK-LICENSE). Long lines are wrapped at 80 columns.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -167,7 +170,7 @@ void process_syscall(interrupt_frame* frame)
     */
    syscall_info.partition = 0; // Has no sence with new scheduler
    syscall_info.base_addr = 0; // Has no sence with new scheduler
-   syscall_info.thread    = 0; // Has no sence with new scheduler
+   syscall_info.thread = 0; // Has no sence with new scheduler
 
    /*
     * Get the syscall id in the rax register

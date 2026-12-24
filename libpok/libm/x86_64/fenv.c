@@ -39,6 +39,9 @@
  * environment is written with __INITIAL_FPUCW__ and __INITIAL_MXCSR__ of
  * libpok/libm/x86_64/_fpmath.h; the file and the functions have Doxygen
  * headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -567,8 +570,9 @@ fesetround(int rounding)
 	uint32_t mxcsr;
 	uint16_t control;
 
-	if (rounding & ~_ROUND_MASK)
+	if (rounding & ~_ROUND_MASK) {
 		return (-1);
+	}
 	__fnstcw(&control);
 	control &= ~_ROUND_MASK;
 	control |= rounding;

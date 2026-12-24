@@ -30,6 +30,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: the requirements of
  * __fpclassifyf() and __fpclassifyd(), which the macro fpclassify() of
  * <math.h> calls, and the links of their designs to them.
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -149,18 +151,19 @@ __fpclassifyf (float x)
 
   GET_FLOAT_WORD(w,x);
   
-  if (w == 0x00000000 || w == 0x80000000)
+  if (w == 0x00000000 || w == 0x80000000) {
     return FP_ZERO;
-  else if ((w >= 0x00800000 && w <= 0x7f7fffff) ||
-           (w >= 0x80800000 && w <= 0xff7fffff))
+  } else if ((w >= 0x00800000 && w <= 0x7f7fffff) ||
+           (w >= 0x80800000 && w <= 0xff7fffff)) {
     return FP_NORMAL;
-  else if ((w >= 0x00000001 && w <= 0x007fffff) ||
-           (w >= 0x80000001 && w <= 0x807fffff))
+  } else if ((w >= 0x00000001 && w <= 0x007fffff) ||
+           (w >= 0x80000001 && w <= 0x807fffff)) {
     return FP_SUBNORMAL;
-  else if (w == 0x7f800000 || w == 0xff800000)
+  } else if (w == 0x7f800000 || w == 0xff800000) {
     return FP_INFINITE;
-  else
+  } else {
     return FP_NAN;
+  }
 }
 
 /**
@@ -275,22 +278,24 @@ __fpclassifyd (double x)
   EXTRACT_WORDS(msw,lsw,x);
 
   if ((msw == 0x00000000 && lsw == 0x00000000) ||
-      (msw == 0x80000000 && lsw == 0x00000000))
+      (msw == 0x80000000 && lsw == 0x00000000)) {
     return FP_ZERO;
-  else if ((msw >= 0x00100000 && msw <= 0x7fefffff) ||
-           (msw >= 0x80100000 && msw <= 0xffefffff))
+  } else if ((msw >= 0x00100000 && msw <= 0x7fefffff) ||
+           (msw >= 0x80100000 && msw <= 0xffefffff)) {
     return FP_NORMAL;
+  }
   /*
   else if ((msw >= 0x00000000 && msw <= 0x000fffff) ||
 bugfix : msw is an uint32_t (unsigned) value, always positive
   */
   else if ((msw <= 0x000fffff) ||
-           (msw >= 0x80000000 && msw <= 0x800fffff))
+           (msw >= 0x80000000 && msw <= 0x800fffff)) {
     /* zero is already handled above */
     return FP_SUBNORMAL;
-  else if ((msw == 0x7ff00000 && lsw == 0x00000000) ||
-           (msw == 0xfff00000 && lsw == 0x00000000))
+  } else if ((msw == 0x7ff00000 && lsw == 0x00000000) ||
+           (msw == 0xfff00000 && lsw == 0x00000000)) {
     return FP_INFINITE;
-  else
+  } else {
     return FP_NAN;
+  }
 }

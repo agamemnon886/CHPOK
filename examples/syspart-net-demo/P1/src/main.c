@@ -20,6 +20,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-07: the port names are passed as
  * QUEUING_PORT_NAME_TYPE (the APEX services read all MAX_NAME_LENGTH
  * characters).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 #include <stdio.h>
 #include <string.h>
@@ -42,7 +45,7 @@ static void first_process(void)
     MESSAGE_SIZE_TYPE len;
 
     /* Wait a little until second partition is initialized */
-    TIMED_WAIT(SECOND/5, &ret);
+    TIMED_WAIT(SECOND / 5, &ret);
 
     SEND_QUEUING_MESSAGE(QP1, (MESSAGE_ADDR_TYPE) "Hello", 6, INFINITE_TIME_VALUE, &ret);
 
@@ -134,9 +137,13 @@ static int32_t real_main(void)
     static const QUEUING_PORT_NAME_TYPE qp1_name = "QP1";
     static const QUEUING_PORT_NAME_TYPE qp2_name = "QP2";
     CREATE_QUEUING_PORT(qp1_name, 4096, 150, SOURCE,      FIFO, &QP1, &ret);
-    if (ret != NO_ERROR) printf("P1: cannot create QP1\n");
+    if (ret != NO_ERROR) {
+        printf("P1: cannot create QP1\n");
+    }
     CREATE_QUEUING_PORT(qp2_name, 4096, 150, DESTINATION, FIFO, &QP2, &ret);
-    if (ret != NO_ERROR) printf("P1: cannot create QP2\n");
+    if (ret != NO_ERROR) {
+        printf("P1: cannot create QP2\n");
+    }
 
 
     // transition to NORMAL operating mode

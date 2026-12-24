@@ -34,6 +34,9 @@
  * union is the typedef ieee_l2bits_t of libpok/libm/fpmath.h; the branch for a
  * long double of 53 bits, which neither x86_64 nor arm64 has, is left out; the
  * file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -155,14 +158,16 @@ __fpclassifyl(long double e)
 
 	u.e = e;
 	if (u.bits.exp == 0) {
-		if ((u.bits.manl | u.bits.manh) == 0)
+		if ((u.bits.manl | u.bits.manh) == 0) {
 			return (FP_ZERO);
+		}
 		return (FP_SUBNORMAL);
 	}
 	mask_nbit_l(u);		/* Mask normalization bit if applicable. */
 	if (u.bits.exp == 32767) {
-		if ((u.bits.manl | u.bits.manh) == 0)
+		if ((u.bits.manl | u.bits.manh) == 0) {
 			return (FP_INFINITE);
+		}
 		return (FP_NAN);
 	}
 	return (FP_NORMAL);

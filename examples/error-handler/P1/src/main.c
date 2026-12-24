@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -125,12 +128,14 @@ static void error_handler(void)
 
     for (;;) {
         GET_ERROR_STATUS(&status, &ret);
-        if (ret != NO_ERROR)
+        if (ret != NO_ERROR) {
             break;              /* NO_ACTION: no more pending errors */
+        }
 
         GET_PROCESS_STATUS(status.FAILED_PROCESS_ID, &process, &ret);
-        if (ret != NO_ERROR)
+        if (ret != NO_ERROR) {
             strcpy(process.ATTRIBUTES.NAME, "?");
+        }
 
         /* The message isn't NUL-terminated: it's LENGTH bytes long. */
         memcpy(message, status.MESSAGE, status.LENGTH);

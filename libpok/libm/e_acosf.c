@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __ieee754_acosf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -57,20 +60,20 @@
 #include "math_private.h"
 
 static const float
-one =  1.0000000000e+00, /* 0x3F800000 */
-pi =  3.1415925026e+00, /* 0x40490fda */
-pio2_hi =  1.5707962513e+00, /* 0x3fc90fda */
-pio2_lo =  7.5497894159e-08, /* 0x33a22168 */
-pS0 =  1.6666667163e-01, /* 0x3e2aaaab */
+one = 1.0000000000e+00, /* 0x3F800000 */
+pi = 3.1415925026e+00, /* 0x40490fda */
+pio2_hi = 1.5707962513e+00, /* 0x3fc90fda */
+pio2_lo = 7.5497894159e-08, /* 0x33a22168 */
+pS0 = 1.6666667163e-01, /* 0x3e2aaaab */
 pS1 = -3.2556581497e-01, /* 0xbea6b090 */
-pS2 =  2.0121252537e-01, /* 0x3e4e0aa8 */
+pS2 = 2.0121252537e-01, /* 0x3e4e0aa8 */
 pS3 = -4.0055535734e-02, /* 0xbd241146 */
-pS4 =  7.9153501429e-04, /* 0x3a4f7f04 */
-pS5 =  3.4793309169e-05, /* 0x3811ef08 */
+pS4 = 7.9153501429e-04, /* 0x3a4f7f04 */
+pS5 = 3.4793309169e-05, /* 0x3811ef08 */
 qS1 = -2.4033949375e+00, /* 0xc019d139 */
-qS2 =  2.0209457874e+00, /* 0x4001572d */
+qS2 = 2.0209457874e+00, /* 0x4001572d */
 qS3 = -6.8828397989e-01, /* 0xbf303361 */
-qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
+qS4 = 7.7038154006e-02; /* 0x3d9dc62e */
 
 /**
  * @funcname __ieee754_acosf
@@ -151,34 +154,36 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
  *     HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}
  * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}: If @p ix is @p{0x3f800000}
  *   and @p hx is not greater than 0, @p{__ieee754_acosf()} shall return
- *   @p{pi+(float)2.0*pio2_lo}.
+ *   @p{pi + (float)2.0 * pio2_lo}.
  *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03}: If @p ix is greater than
  *   @p{0x3f800000} (@p x is a number of magnitude greater than 1, an infinity
- *   or a NaN), @p{__ieee754_acosf()} shall return @p{(x-x)/(x-x)}.
+ *   or a NaN), @p{__ieee754_acosf()} shall return @p{(x - x) / (x - x)}.
  *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03,
  *     HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04}
  * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04}: If @p ix is not greater than
- *   @p{0x23000000}, @p{__ieee754_acosf()} shall return @p{pio2_hi+pio2_lo}.
+ *   @p{0x23000000}, @p{__ieee754_acosf()} shall return @p{pio2_hi + pio2_lo}.
  *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05}: If @p ix is greater than
  *   @p{0x23000000} and less than @p{0x3f000000}, @p{__ieee754_acosf()} shall
- *   return @p{pio2_hi - (x - (pio2_lo-x*r))}, with @p r the quotient @p{p/q} of
- *   the polynomials @p p (of @p pS0 to @p pS5) and @p q (of @p one and @p qS1
- *   to @p qS4) in @p z, the square of @p x.
+ *   return @p{pio2_hi - (x - (pio2_lo - x * r))}, with @p r the quotient @p{p /
+ *   q} of the polynomials @p p (of @p pS0 to @p pS5) and @p q (of @p one and
+ *   @p qS1 to @p qS4) in @p z, the square of @p x.
  *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06}: If @p ix is at least
  *   @p{0x3f000000}, @p x is less than 1 in magnitude and @p hx is less than 0,
  *   @p{__ieee754_acosf()} shall call @p{__ieee754_sqrtf()} once with @p z,
- *   @p{(one+x)*0.5}, and return @p{pi - 2.0*(s+w)}, with @p s the result and
- *   @p w @p{r*s-pio2_lo}, @p r the quotient of the polynomials in @p z.
+ *   @p{(one + x) * 0.5}, and return @p{pi - 2.0 * (s + w)}, with @p s the
+ *   result and @p w @p{r * s - pio2_lo}, @p r the quotient of the polynomials
+ *   in @p z.
  *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  * - @llrid{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}: If @p ix is at least
  *   @p{0x3f000000}, @p x is less than 1 in magnitude and @p hx is not less than
  *   0, @p{__ieee754_acosf()} shall call @p{__ieee754_sqrtf()} once with @p z,
- *   @p{(one-x)*0.5}, and return @p{2.0*(df+w)}, with @p s the result, @p df,
- *   @p s with the low 12 bits of its bits set to 0, @p c @p{(z-df*df)/(s+df)}
- *   and @p w @p{r*s+c}, @p r the quotient of the polynomials in @p z.
+ *   @p{(one - x) * 0.5}, and return @p{2.0 * (df + w)}, with @p s the result,
+ *   @p df, @p s with the low 12 bits of its bits set to 0, @p c @p{(z - df *
+ *   df) / (s + df)} and @p w @p{r * s + c}, @p r the quotient of the
+ *   polynomials in @p z.
  *   @traced_from{HLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  *
  * @design
@@ -190,7 +195,7 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05},
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06},
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 2. Set @p ix to @p{hx & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01},
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02},
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03},
@@ -205,45 +210,48 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
  *       @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_01}
  *       1. Return @p{0.0}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_02}
- *       1. Return @p{pi+(float)2.0*pio2_lo}.
+ *       1. Return @p{pi + (float)2.0 * pio2_lo}.
  * 4. Otherwise, if @p ix is greater than @p{0x3f800000}:
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_03}
- *    1. Return @p{(x-x)/(x-x)}.
+ *    1. Return @p{(x - x) / (x - x)}.
  * 5. If @p ix is less than @p{0x3f000000}:
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04},
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05}
  *    1. If @p ix is less than or equal to @p{0x23000000}:
  *       @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_04}
- *       1. Return @p{pio2_hi+pio2_lo}.
- *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05}
- *    3. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
- *    4. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
- *    5. Set @p r to @p{p/q}.
- *    6. Return @p{pio2_hi - (x - (pio2_lo-x*r))}.
+ *       1. Return @p{pio2_hi + pio2_lo}.
+ *    2. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_05}
+ *    3. Set @p p to @p{z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 +
+ *       z * pS5)))))}.
+ *    4. Set @p q to @p{one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)))}.
+ *    5. Set @p r to @p{p / q}.
+ *    6. Return @p{pio2_hi - (x - (pio2_lo - x * r))}.
  * 6. Otherwise, if @p hx is less than @p 0:
  *    @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_06}
- *    1. Set @p z to @p{(one+x)*(float)0.5}.
- *    2. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
- *    3. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
+ *    1. Set @p z to @p{(one + x) * (float)0.5}.
+ *    2. Set @p p to @p{z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 +
+ *       z * pS5)))))}.
+ *    3. Set @p q to @p{one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)))}.
  *    4. Call @p{__ieee754_sqrtf()} with the argument @p z, and store the result
  *       in @p s.
- *    5. Set @p r to @p{p/q}.
- *    6. Set @p w to @p{r*s-pio2_lo}.
- *    7. Return @p{pi - (float)2.0*(s+w)}.
+ *    5. Set @p r to @p{p / q}.
+ *    6. Set @p w to @p{r * s - pio2_lo}.
+ *    7. Return @p{pi - (float)2.0 * (s + w)}.
  * 7. Otherwise: @llrref{LLRQ_LIBM_E_ACOSF___IEEE754_ACOSF_07}
- *    1. Set @p z to @p{(one-x)*(float)0.5}.
+ *    1. Set @p z to @p{(one - x) * (float)0.5}.
  *    2. Call @p{__ieee754_sqrtf()} with the argument @p z, and store the result
  *       in @p s.
  *    3. Set @p df to @p s.
  *    4. Use the macro @p GET_FLOAT_WORD() with the arguments @p idf and @p df.
  *    5. Use the macro @p SET_FLOAT_WORD() with the arguments @p df and
- *       @p{idf&0xfffff000}.
- *    6. Set @p c to @p{(z-df*df)/(s+df)}.
- *    7. Set @p p to @p{z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))))}.
- *    8. Set @p q to @p{one+z*(qS1+z*(qS2+z*(qS3+z*qS4)))}.
- *    9. Set @p r to @p{p/q}.
- *    10. Set @p w to @p{r*s+c}.
- *    11. Return @p{(float)2.0*(df+w)}.
+ *       @p{idf & 0xfffff000}.
+ *    6. Set @p c to @p{(z - df * df) / (s + df)}.
+ *    7. Set @p p to @p{z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 +
+ *       z * pS5)))))}.
+ *    8. Set @p q to @p{one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)))}.
+ *    9. Set @p r to @p{p / q}.
+ *    10. Set @p w to @p{r * s + c}.
+ *    11. Return @p{(float)2.0 * (df + w)}.
  *
  * @calls
  * - `__ieee754_sqrtf()`
@@ -254,40 +262,48 @@ __ieee754_acosf(float x)
 	float z,p,q,r,w,s,c,df;
 	int32_t hx,ix;
 	GET_FLOAT_WORD(hx,x);
-	ix = hx&0x7fffffff;
-	if(ix==0x3f800000) {		/* |x|==1 */
-	    if(hx>0) return 0.0;	/* acos(1) = 0  */
-	    else return pi+(float)2.0*pio2_lo;	/* acos(-1)= pi */
-	} else if(ix>0x3f800000) {	/* |x| >= 1 */
-	    return (x-x)/(x-x);		/* acos(|x|>1) is NaN */
+	ix = hx & 0x7fffffff;
+	if(ix == 0x3f800000) {		/* |x|==1 */
+	    if(hx > 0) {
+		return 0.0;	/* acos(1) = 0  */
+	    } else {
+		return pi + (float)2.0 * pio2_lo;	/* acos(-1)= pi */
+	    }
+	} else if(ix > 0x3f800000) {	/* |x| >= 1 */
+	    return (x - x) / (x - x);		/* acos(|x|>1) is NaN */
 	}
-	if(ix<0x3f000000) {	/* |x| < 0.5 */
-	    if(ix<=0x23000000) return pio2_hi+pio2_lo;/*if|x|<2**-57*/
-	    z = x*x;
-	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
-	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
-	    r = p/q;
-	    return pio2_hi - (x - (pio2_lo-x*r));
-	} else  if (hx<0) {		/* x < -0.5 */
-	    z = (one+x)*(float)0.5;
-	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
-	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
+	if(ix < 0x3f000000) {	/* |x| < 0.5 */
+	    if(ix <= 0x23000000) {
+		return pio2_hi + pio2_lo;/*if|x|<2**-57*/
+	    }
+	    z = x * x;
+	    p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 +
+		z * pS5)))));
+	    q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+	    r = p / q;
+	    return pio2_hi - (x - (pio2_lo - x * r));
+	} else  if (hx < 0) {		/* x < -0.5 */
+	    z = (one + x) * (float)0.5;
+	    p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 +
+		z * pS5)))));
+	    q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
 	    s = __ieee754_sqrtf(z);
-	    r = p/q;
-	    w = r*s-pio2_lo;
-	    return pi - (float)2.0*(s+w);
+	    r = p / q;
+	    w = r * s - pio2_lo;
+	    return pi - (float)2.0 * (s + w);
 	} else {			/* x > 0.5 */
 	    int32_t idf;
-	    z = (one-x)*(float)0.5;
+	    z = (one - x) * (float)0.5;
 	    s = __ieee754_sqrtf(z);
 	    df = s;
 	    GET_FLOAT_WORD(idf,df);
-	    SET_FLOAT_WORD(df,idf&0xfffff000);
-	    c  = (z-df*df)/(s+df);
-	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
-	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
-	    r = p/q;
-	    w = r*s+c;
-	    return (float)2.0*(df+w);
+	    SET_FLOAT_WORD(df,idf & 0xfffff000);
+	    c = (z - df * df) / (s + df);
+	    p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 +
+		z * pS5)))));
+	    q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+	    r = p / q;
+	    w = r * s + c;
+	    return (float)2.0 * (df + w);
 	}
 }

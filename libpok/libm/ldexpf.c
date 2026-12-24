@@ -28,6 +28,8 @@
  * <math.h> replaces finitef(), which POSIX doesn't have.
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * ldexpf().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -130,7 +132,9 @@
 float
 ldexpf(float value, int exp0)
 {
-	if(!isfinite(value)||value==(float)0.0) return value;
+	if(!isfinite(value) || value == (float)0.0) {
+	    return value;
+	}
 	value = scalbnf(value,exp0);
 /*	if(!finitef(value)||value==(float)0.0) errno = POK_ERRNO_ERANGE;
  */

@@ -34,6 +34,8 @@
  * in place with the constant toint, its irint() as a cast, and the
  * INLINE_REM_PIO2F switch is dropped; its Doxygen header and its high and low
  * level requirements are written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -79,10 +81,10 @@
  */
 
 static const double
-toint   =  6.75539944105574400000e+15, /* 0x43380000, 0x00000000 */
-invpio2 =  6.36619772367581382433e-01, /* 0x3FE45F30, 0x6DC9C883 */
-pio2_1  =  1.57079631090164184570e+00, /* 0x3FF921FB, 0x50000000 */
-pio2_1t =  1.58932547735281966916e-08; /* 0x3E5110b4, 0x611A6263 */
+toint = 6.75539944105574400000e+15, /* 0x43380000, 0x00000000 */
+invpio2 = 6.36619772367581382433e-01, /* 0x3FE45F30, 0x6DC9C883 */
+pio2_1 = 1.57079631090164184570e+00, /* 0x3FF921FB, 0x50000000 */
+pio2_1t = 1.58932547735281966916e-08; /* 0x3E5110b4, 0x611A6263 */
 
 /**
  * @funcname __ieee754_rem_pio2f
@@ -148,22 +150,22 @@ pio2_1t =  1.58932547735281966916e-08; /* 0x3E5110b4, 0x611A6263 */
  * @llr
  * - @llrid{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_01}: If @p ix, the bits of
  *   @p x without its sign bit, is less than @p{0x4dc90fdb},
- *   @p{__ieee754_rem_pio2f()} shall set @p fn to @p{(x*invpio2+toint)-toint}
- *   (the integer nearest to @p{x*invpio2}), store at @p y @p{r-w} with @p r
- *   @p{x-fn*pio2_1} and @p w @p{fn*pio2_1t}, and return @p fn converted to an
- *   @p{int32_t}.
+ *   @p{__ieee754_rem_pio2f()} shall set @p fn to @p{(x * invpio2 + toint) -
+ *   toint} (the integer nearest to @p{x * invpio2}), store at @p y @p{r - w}
+ *   with @p r @p{x - fn * pio2_1} and @p w @p{fn * pio2_1t}, and return @p fn
+ *   converted to an @p{int32_t}.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_01}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_02}: If @p ix is at least
  *   @p{0x7f800000} (@p x is an infinity or a NaN), @p{__ieee754_rem_pio2f()}
- *   shall store @p{x-x} at @p y and return 0.
+ *   shall store @p{x - x} at @p y and return 0.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_03}
  * - @llrid{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_03}: If @p ix is at least
  *   @p{0x4dc90fdb} and less than @p{0x7f800000}, @p{__ieee754_rem_pio2f()}
  *   shall call @p{__kernel_rem_pio2()} once with the address of @p tx,
- *   @p{tx[0]} the magnitude of @p x with @p{ix>>23} less 150, @p e0, subtracted
- *   from its exponent, the address of @p ty, @p e0, 1 and 0, and, with @p n the
- *   result, store @p{-ty[0]} at @p y and return @p{-n} if @p hx is less than 0,
- *   and store @p{ty[0]} at @p y and return @p n if it is not.
+ *   @p{tx[0]} the magnitude of @p x with @p{ix >> 23} less 150, @p e0,
+ *   subtracted from its exponent, the address of @p ty, @p e0, 1 and 0, and,
+ *   with @p n the result, store @p{-ty[0]} at @p y and return @p{-n} if @p hx
+ *   is less than 0, and store @p{ty[0]} at @p y and return @p n if it is not.
  *   @traced_from{HLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_02}
  *
  * @design
@@ -171,26 +173,26 @@ pio2_1t =  1.58932547735281966916e-08; /* 0x3E5110b4, 0x611A6263 */
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_01},
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_02},
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_03}
- * 2. Set @p ix to @p{hx&0x7fffffff}.
+ * 2. Set @p ix to @p{hx & 0x7fffffff}.
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_01},
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_02},
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_03}
  * 3. If @p ix is less than @p{0x4dc90fdb}:
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_01}
- *    1. Set @p fn to @p{((float_t)x*invpio2+toint)-toint}.
+ *    1. Set @p fn to @p{((float_t)x * invpio2 + toint) - toint}.
  *    2. Set @p n to @p{(int32_t)fn}.
- *    3. Set @p r to @p{x-fn*pio2_1}.
- *    4. Set @p w to @p{fn*pio2_1t}.
- *    5. Set @p{*y} to @p{r-w}.
+ *    3. Set @p r to @p{x - fn * pio2_1}.
+ *    4. Set @p w to @p{fn * pio2_1t}.
+ *    5. Set @p{*y} to @p{r - w}.
  *    6. Return @p n.
  * 4. If @p ix is greater than or equal to @p{0x7f800000}:
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_02}
- *    1. Set @p{*y} to @p{x-x}.
+ *    1. Set @p{*y} to @p{x - x}.
  *    2. Return @p 0.
- * 5. Set @p e0 to @p{(ix>>23)-150}.
+ * 5. Set @p e0 to @p{(ix >> 23) - 150}.
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_03}
  * 6. Use the macro @p SET_FLOAT_WORD() with the arguments @p z and @p{ix -
- *    ((int32_t)((uint32_t)e0<<23))}.
+ *    ((int32_t)((uint32_t)e0 << 23))}.
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_03}
  * 7. Set @p{tx[0]} to @p z.
  *    @llrref{LLRQ_LIBM_E_REM_PIO2F___IEEE754_REM_PIO2F_03}
@@ -217,27 +219,27 @@ __ieee754_rem_pio2f(float x, double *y)
 	int32_t e0,n,ix,hx;
 
 	GET_FLOAT_WORD(hx,x);
-	ix = hx&0x7fffffff;
+	ix = hx & 0x7fffffff;
     /* 33+53 bit pi is good enough for medium size */
-	if(ix<0x4dc90fdb) {		/* |x| ~< 2^28*(pi/2), medium size */
-	    fn = ((float_t)x*invpio2+toint)-toint;
-	    n  = (int32_t)fn;
-	    r  = x-fn*pio2_1;
-	    w  = fn*pio2_1t;
-	    *y = r-w;
+	if(ix < 0x4dc90fdb) {		/* |x| ~< 2^28*(pi/2), medium size */
+	    fn = ((float_t)x * invpio2 + toint) - toint;
+	    n = (int32_t)fn;
+	    r = x - fn * pio2_1;
+	    w = fn * pio2_1t;
+	    *y = r - w;
 	    return n;
 	}
     /*
      * all other (large) arguments
      */
-	if(ix>=0x7f800000) {		/* x is inf or NaN */
-	    *y=x-x; return 0;
+	if(ix >= 0x7f800000) {		/* x is inf or NaN */
+	    *y = x - x; return 0;
 	}
     /* set z = scalbn(|x|,ilogb(|x|)-23) */
-	e0 = (ix>>23)-150;		/* e0 = ilogb(|x|)-23; */
-	SET_FLOAT_WORD(z, ix - ((int32_t)((uint32_t)e0<<23)));
+	e0 = (ix >> 23) - 150;		/* e0 = ilogb(|x|)-23; */
+	SET_FLOAT_WORD(z, ix - ((int32_t)((uint32_t)e0 << 23)));
 	tx[0] = z;
-	n  =  __kernel_rem_pio2(tx,ty,e0,1,0);
-	if(hx<0) {*y = -ty[0]; return -n;}
+	n = __kernel_rem_pio2(tx,ty,e0,1,0);
+	if(hx < 0) {*y = -ty[0]; return -n;}
 	*y = ty[0]; return n;
 }

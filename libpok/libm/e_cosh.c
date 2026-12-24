@@ -29,6 +29,9 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * __ieee754_cosh().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -74,7 +77,7 @@
 #include "math_private.h"
 #include <math.h>
 
-static const double one = 1.0, half=0.5, huge = 1.0e300;
+static const double one = 1.0, half = 0.5, huge = 1.0e300;
 
 /**
  * @funcname __ieee754_cosh
@@ -136,25 +139,26 @@ static const double one = 1.0, half=0.5, huge = 1.0e300;
  * @llr
  * - @llrid{LLRQ_LIBM_E_COSH___IEEE754_COSH_01}: If @p ix, the high word of @p x
  *   without its sign bit, is at least @p{0x7ff00000} (@p x is an infinity or a
- *   NaN), @p{__ieee754_cosh()} shall return @p{x*x}.
+ *   NaN), @p{__ieee754_cosh()} shall return @p{x * x}.
  *   @traced_from{HLRQ_LIBM_E_COSH___IEEE754_COSH_03,
  *     HLRQ_LIBM_E_COSH___IEEE754_COSH_04}
  * - @llrid{LLRQ_LIBM_E_COSH___IEEE754_COSH_02}: If @p ix is less than
  *   @p{0x3c800000}, @p{__ieee754_cosh()} shall call @p fabs() once with @p x
- *   and @p expm1() once with the result, and return @p{one+t}, with @p t the
+ *   and @p expm1() once with the result, and return @p{one + t}, with @p t the
  *   result of @p expm1().
  *   @traced_from{HLRQ_LIBM_E_COSH___IEEE754_COSH_01,
  *     HLRQ_LIBM_E_COSH___IEEE754_COSH_02}
  * - @llrid{LLRQ_LIBM_E_COSH___IEEE754_COSH_03}: If @p ix is at least
  *   @p{0x3c800000} and less than @p{0x3fd62e43}, @p{__ieee754_cosh()} shall
  *   call @p fabs() once with @p x and @p expm1() once with the result, and
- *   return @p{one+(t*t)/(w+w)}, with @p t the result of @p expm1() and @p w
- *   @p{one+t}.
+ *   return @p{one + (t * t) / (w + w)}, with @p t the result of @p expm1() and
+ *   @p w @p{one + t}.
  *   @traced_from{HLRQ_LIBM_E_COSH___IEEE754_COSH_01}
  * - @llrid{LLRQ_LIBM_E_COSH___IEEE754_COSH_04}: If @p ix is at least
  *   @p{0x3fd62e43} and less than @p{0x40360000}, @p{__ieee754_cosh()} shall
  *   call @p fabs() once with @p x and @p{__ieee754_exp()} once with the result,
- *   and return @p{half*t+half/t}, with @p t the result of @p{__ieee754_exp()}.
+ *   and return @p{half * t + half / t}, with @p t the result of
+ *   @p{__ieee754_exp()}.
  *   @traced_from{HLRQ_LIBM_E_COSH___IEEE754_COSH_01}
  * - @llrid{LLRQ_LIBM_E_COSH___IEEE754_COSH_05}: If @p ix is at least
  *   @p{0x40360000} and less than @p{0x40862E42}, @p{__ieee754_cosh()} shall
@@ -166,13 +170,13 @@ static const double one = 1.0, half=0.5, huge = 1.0e300;
  *   and @p lx, the low word of @p x, is not greater than
  *   @p{(uint32_t)0x8fb9f87d}, @p{__ieee754_cosh()} shall call @p fabs() once
  *   with @p x and @p{__ieee754_exp()} once with @p half times the result, and
- *   return @p{t*w}, with @p w the result of @p{__ieee754_exp()} and @p t
- *   @p{half*w}.
+ *   return @p{t * w}, with @p w the result of @p{__ieee754_exp()} and @p t
+ *   @p{half * w}.
  *   @traced_from{HLRQ_LIBM_E_COSH___IEEE754_COSH_01}
  * - @llrid{LLRQ_LIBM_E_COSH___IEEE754_COSH_07}: If @p ix is less than
  *   @p{0x7ff00000} and @p ix is greater than @p{0x408633CE}, or is
  *   @p{0x408633ce} and @p lx is greater than @p{(uint32_t)0x8fb9f87d},
- *   @p{__ieee754_cosh()} shall return @p{huge*huge}.
+ *   @p{__ieee754_cosh()} shall return @p{huge * huge}.
  *   @traced_from{HLRQ_LIBM_E_COSH___IEEE754_COSH_05}
  *
  * @design
@@ -194,36 +198,37 @@ static const double one = 1.0, half=0.5, huge = 1.0e300;
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_07}
  * 3. If @p ix is greater than or equal to @p{0x7ff00000}:
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_01}
- *    1. Return @p{x*x}.
+ *    1. Return @p{x * x}.
  * 4. If @p ix is less than @p{0x3fd62e43}:
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_02},
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_03}
  *    1. Call @p expm1() with the argument @p{fabs(x)}, and store the result in
  *       @p t.
- *    2. Set @p w to @p{one+t}.
+ *    2. Set @p w to @p{one + t}.
  *    3. If @p ix is less than @p{0x3c800000}:
  *       @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_02}
  *       1. Return @p w.
- *    4. Return @p{one+(t*t)/(w+w)}. @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_03}
+ *    4. Return @p{one + (t * t) / (w + w)}.
+ *       @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_03}
  * 5. If @p ix is less than @p{0x40360000}:
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_04}
  *    1. Call @p{__ieee754_exp()} with the argument @p{fabs(x)}, and store the
  *       result in @p t.
- *    2. Return @p{half*t+half/t}.
+ *    2. Return @p{half * t + half / t}.
  * 6. If @p ix is less than @p{0x40862E42}:
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_05}
- *    1. Return @p{half*__ieee754_exp(fabs(x))}.
+ *    1. Return @p{half * __ieee754_exp(fabs(x))}.
  * 7. Use the macro @p GET_LOW_WORD() with the arguments @p lx and @p x.
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_06},
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_07}
  * 8. If @p ix is less than @p{0x408633CE} or (@p ix is equal to @p{0x408633ce}
  *    and @p lx is less than or equal to @p{(uint32_t)0x8fb9f87d}):
  *    @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_06}
- *    1. Call @p{__ieee754_exp()} with the argument @p{half*fabs(x)}, and store
- *       the result in @p w.
- *    2. Set @p t to @p{half*w}.
- *    3. Return @p{t*w}.
- * 9. Return @p{huge*huge}. @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_07}
+ *    1. Call @p{__ieee754_exp()} with the argument @p{half * fabs(x)}, and
+ *       store the result in @p w.
+ *    2. Set @p t to @p{half * w}.
+ *    3. Return @p{t * w}.
+ * 9. Return @p{huge * huge}. @llrref{LLRQ_LIBM_E_COSH___IEEE754_COSH_07}
  *
  * @calls
  * - expm1()
@@ -242,34 +247,40 @@ __ieee754_cosh(double x)
 	ix &= 0x7fffffff;
 
     /* x is INF or NaN */
-	if(ix>=0x7ff00000) return x*x;
+	if(ix >= 0x7ff00000) {
+	    return x * x;
+	}
 
     /* |x| in [0,0.5*ln2], return 1+expm1(|x|)^2/(2*exp(|x|)) */
-	if(ix<0x3fd62e43) {
+	if(ix < 0x3fd62e43) {
 	    t = expm1(fabs(x));
-	    w = one+t;
-	    if (ix<0x3c800000) return w;	/* cosh(tiny) = 1 */
-	    return one+(t*t)/(w+w);
+	    w = one + t;
+	    if (ix < 0x3c800000) {
+		return w;	/* cosh(tiny) = 1 */
+	    }
+	    return one + (t * t) / (w + w);
 	}
 
     /* |x| in [0.5*ln2,22], return (exp(|x|)+1/exp(|x|)/2; */
 	if (ix < 0x40360000) {
 		t = __ieee754_exp(fabs(x));
-		return half*t+half/t;
+		return half * t + half / t;
 	}
 
     /* |x| in [22, log(maxdouble)] return half*exp(|x|) */
-	if (ix < 0x40862E42)  return half*__ieee754_exp(fabs(x));
+	if (ix < 0x40862E42) {
+	    return half * __ieee754_exp(fabs(x));
+	}
 
     /* |x| in [log(maxdouble), overflowthresold] */
 	GET_LOW_WORD(lx,x);
-	if (ix<0x408633CE ||
-	      ((ix==0x408633ce)&&(lx<=(uint32_t)0x8fb9f87d))) {
-	    w = __ieee754_exp(half*fabs(x));
-	    t = half*w;
-	    return t*w;
+	if (ix < 0x408633CE ||
+	      ((ix == 0x408633ce) && (lx <= (uint32_t)0x8fb9f87d))) {
+	    w = __ieee754_exp(half * fabs(x));
+	    t = half * w;
+	    return t * w;
 	}
 
     /* |x| > overflowthresold, cosh(x) overflow */
-	return huge*huge;
+	return huge * huge;
 }

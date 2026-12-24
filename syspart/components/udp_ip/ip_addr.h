@@ -10,6 +10,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 #ifndef UDP_IP_IP_ADDR_H
 #define UDP_IP_IP_ADDR_H
@@ -29,7 +32,7 @@
  */
 #define IP_ADDR(a,b,c,d) (((uint32_t)((a) & 0xffU) << 24) | \
                           ((uint32_t)((b) & 0xffU) << 16) | \
-                          ((uint32_t)((c) & 0xffU) << 8)  | \
+                          ((uint32_t)((c) & 0xffU) << 8) |  \
                            (uint32_t)((d) & 0xffU))
 
 /**

@@ -14,7 +14,8 @@
  * Created by Jean-Baptiste on 22/03/2018
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the name of a process is printed
- * with a format string.
+ * with a format string. One space on each side of the binary operators; the
+ * bodies of if, else and loops are in braces.
  */
 
 /*******************************************************************************
@@ -82,31 +83,33 @@ char *itoa(int value, char *buff, int radix)
     uvalue = -value;
     buff[j++] = '-';
   }
-  else
+  else {
     uvalue = value;
+  }
 
   do
   {
     digit = uvalue % radix;
-    uvalue = (uvalue - digit)/radix;
-    if (digit < 10)
+    uvalue = (uvalue - digit) / radix;
+    if (digit < 10) {
       temp[i++] = (char)('0' + digit);
-    else
+    } else {
       temp[i++] = (char)('a' + (digit - 10));
+    }
   }
   while (uvalue != 0);
   --i;
-  do
+  do {
     buff[j++] = temp[i--];
-  while (i >= 0);
+  } while (i >= 0);
   buff[j] = '\0';
   return buff;
 }
 
 static uint32_t my_rand()
 {
-    uint32_t bit  = ((lfsr >> 0) ^ (lfsr >> 2) ^ (lfsr >> 3) ^ (lfsr >> 5)) & 1;
-    return lfsr =  (lfsr >> 1) | (bit << 15);
+    uint32_t bit = ((lfsr >> 0) ^ (lfsr >> 2) ^ (lfsr >> 3) ^ (lfsr >> 5)) & 1;
+    return lfsr = (lfsr >> 1) | (bit << 15);
 }
 
 static void randomize_matrix(uint32_t n, uint32_t m, uint32_t *mat)
@@ -115,7 +118,7 @@ static void randomize_matrix(uint32_t n, uint32_t m, uint32_t *mat)
     {
         for (uint32_t j = 0; j < m; ++j)
         {
-            *(mat + (i*n +j)) = my_rand();
+            *(mat + (i * n + j)) = my_rand();
         }
     }
     return;
@@ -160,8 +163,8 @@ void* multiply_mat_func(void)
     printf("[Part %d] First pass of mult_mat function index: %d\n", 
             partition_id, my_index);
 
-    uint32_t nb_rows = MAT_SIZE_N/NB_DIVISIONS;
-    uint32_t beg_row = nb_rows*my_index;
+    uint32_t nb_rows = MAT_SIZE_N / NB_DIVISIONS;
+    uint32_t beg_row = nb_rows * my_index;
 
     while(1)
     {
@@ -174,7 +177,7 @@ void* multiply_mat_func(void)
                 uint32_t value = 0;
                 for (uint32_t k = 0; k < MAT_SIZE_N; ++k)
                 {
-                    value += matA[i][k]*matB[k][j];
+                    value += matA[i][k] * matB[k][j];
                 }
                 matC[i][j] = value;
             }
@@ -215,10 +218,10 @@ int main ()
 
     PROCESS_ID_TYPE        threads[1 + NB_DIVISIONS];
     PROCESS_ATTRIBUTE_TYPE tattr = {
-        .ENTRY_POINT   = generate_mat_func,
-        .DEADLINE      = HARD,
-        .PERIOD        = PROC_PERIOD,
-        .STACK_SIZE    = 8096,
+        .ENTRY_POINT = generate_mat_func,
+        .DEADLINE = HARD,
+        .PERIOD = PROC_PERIOD,
+        .STACK_SIZE = 8096,
         .TIME_CAPACITY = PROC_DEADLINE,
         .BASE_PRIORITY = 2,
         .NAME = "GENERATE_MAT_A653"
@@ -237,21 +240,21 @@ int main ()
     for (uint32_t i = 0; i < NB_DIVISIONS; ++i)
     {
         PROCESS_ATTRIBUTE_TYPE tattr = {
-            .ENTRY_POINT   = multiply_mat_func,
-            .DEADLINE      = HARD,
-            .PERIOD        = PROC_PERIOD,
-            .STACK_SIZE    = 8096,
+            .ENTRY_POINT = multiply_mat_func,
+            .DEADLINE = HARD,
+            .PERIOD = PROC_PERIOD,
+            .STACK_SIZE = 8096,
             .TIME_CAPACITY = PROC_DEADLINE,
             .BASE_PRIORITY = 1,
             .NAME = "MAT_MULTIPLY_A653_"
         };
         char index_char[10];
         itoa(i,index_char,10);
-        for(uint32_t k=0; k<strlen(index_char)+1; ++k){
-            tattr.NAME[18+k] = index_char[k];
+        for(uint32_t k = 0; k < strlen(index_char) + 1; ++k){
+            tattr.NAME[18 + k] = index_char[k];
         }
 
-        CREATE_PROCESS(&tattr, &threads[1+i], &ret_type);
+        CREATE_PROCESS(&tattr, &threads[1 + i], &ret_type);
         if(ret_type != NO_ERROR)
         {
             printf("[Part %d] Cannot create MAT_MULTIPLY_N%d process[%d]\n", 
@@ -259,7 +262,7 @@ int main ()
         }
         printf("[Part %d] ", partition_id);
         printf("%s", tattr.NAME);
-        printf(" thread number: %d\n", threads[1+i]);
+        printf(" thread number: %d\n", threads[1 + i]);
     }
 
     START(threads[0], &ret_type);

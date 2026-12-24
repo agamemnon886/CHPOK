@@ -16,6 +16,9 @@
  * for the other format being in libpok/libm/ld80/k_tanl.c; the first comment,
  * which pointed to k_tan.c, is left out; the file and the function have Doxygen
  * headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -57,16 +60,16 @@ pio4 = 0x1.921fb54442d18469898cc51701b8p-1L,
 pio4lo = 0x1.cd129024e088a67cc74020bbea60p-116L;
 
 static const double
-T39 =  0.000000028443389121318352,	/*  0x1e8a7592977938.0p-78 */
-T41 =  0.000000011981013102001973,	/*  0x19baa1b1223219.0p-79 */
-T43 =  0.0000000038303578044958070,	/*  0x107385dfb24529.0p-80 */
-T45 =  0.0000000034664378216909893,	/*  0x1dc6c702a05262.0p-81 */
+T39 = 0.000000028443389121318352,	/*  0x1e8a7592977938.0p-78 */
+T41 = 0.000000011981013102001973,	/*  0x19baa1b1223219.0p-79 */
+T43 = 0.0000000038303578044958070,	/*  0x107385dfb24529.0p-80 */
+T45 = 0.0000000034664378216909893,	/*  0x1dc6c702a05262.0p-81 */
 T47 = -0.0000000015090641701997785,	/* -0x19ecef3569ebb6.0p-82 */
-T49 =  0.0000000029449552300483952,	/*  0x194c0668da786a.0p-81 */
+T49 = 0.0000000029449552300483952,	/*  0x194c0668da786a.0p-81 */
 T51 = -0.0000000022006995706097711,	/* -0x12e763b8845268.0p-81 */
-T53 =  0.0000000015468200913196612,	/*  0x1a92fc98c29554.0p-82 */
+T53 = 0.0000000015468200913196612,	/*  0x1a92fc98c29554.0p-82 */
 T55 = -0.00000000061311613386849674,	/* -0x151106cbc779a9.0p-83 */
-T57 =  1.4912469681508012e-10;		/*  0x147edbdba6f43a.0p-85 */
+T57 = 1.4912469681508012e-10;		/*  0x147edbdba6f43a.0p-85 */
 
 /**
  * @funcname __kernel_tanl
@@ -289,8 +292,9 @@ __kernel_tanl(long double x, long double y, int iy) {
 		x = z + w;
 		y = 0.0;
 		i = 1;
-	} else
+	} else {
 		i = 0;
+	}
 	z = x * x;
 	w = z * z;
 	r = T5 + w * (T9 + w * (T13 + w * (T17 + w * (T21 +
@@ -309,9 +313,9 @@ __kernel_tanl(long double x, long double y, int iy) {
 		return osign *
 			(v - 2.0 * (x - (w * w / (w + v) - r)));
 	}
-	if (iy == 1)
+	if (iy == 1) {
 		return w;
-	else {
+	} else {
 		/*
 		 * if allow error up to 2 ulp, simply return
 		 * -1.0 / (x+r) here

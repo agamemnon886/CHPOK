@@ -72,6 +72,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -328,8 +331,8 @@ static size_t iostream_read(char* s, size_t length)
 static jet_iostream_t arm64_stream_main =
 {
     .write = &iostream_write,
-    .read  = &iostream_read,
-    .init  = NULL // QEMU's PL011 needs no setup.
+    .read = &iostream_read,
+    .init = NULL // QEMU's PL011 needs no setup.
 };
 
 /**
@@ -955,8 +958,8 @@ static size_t debug_read(char* s, size_t length)
 static jet_iostream_t arm64_stream_debug =
 {
     .write = &debug_write,
-    .read  = &debug_read,
-    .init  = &uart1_probe
+    .read = &debug_read,
+    .init = &uart1_probe
 };
 
 jet_iostream_t* ja_stream_default_read = &arm64_stream_main;

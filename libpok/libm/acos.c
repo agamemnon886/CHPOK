@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * acos().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -116,9 +118,10 @@ acos(double x)		/* wrapper acos */
 	double z;
 	z = __ieee754_acos(x);
       return z;
-	if(fabs(x)>1.0) {
+	if(fabs(x) > 1.0) {
 	        return __kernel_standard(x,x,1); /* acos(|x|>1) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

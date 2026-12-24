@@ -26,6 +26,8 @@
  * library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-17: high and low level requirements of
  * pow().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -196,31 +198,38 @@ pow(double x, double y)	/* wrapper pow */
 	return  __ieee754_pow(x,y);
 #else
 	double z;
-	z=__ieee754_pow(x,y);
-	if(_LIB_VERSION == _IEEE_|| isnan(y)) return z;
-	if(isnan(x)) {
-	    if(y==0.0)
-	        return __kernel_standard(x,y,42); /* pow(NaN,0.0) */
-	    else
-		return z;
+	z = __ieee754_pow(x,y);
+	if(_LIB_VERSION == _IEEE_ || isnan(y)) {
+	    return z;
 	}
-	if(x==0.0){
-	    if(y==0.0)
+	if(isnan(x)) {
+	    if(y == 0.0) {
+	        return __kernel_standard(x,y,42); /* pow(NaN,0.0) */
+	    } else {
+		return z;
+	    }
+	}
+	if(x == 0.0){
+	    if(y == 0.0) {
 	        return __kernel_standard(x,y,20); /* pow(0.0,0.0) */
-	    if(finite(y)&&y<0.0)
+	    }
+	    if(finite(y) && y < 0.0) {
 	        return __kernel_standard(x,y,23); /* pow(0.0,negative) */
+	    }
 	    return z;
 	}
 	if(!finite(z)) {
-	    if(finite(x)&&finite(y)) {
-	        if(isnan(z))
+	    if(finite(x) && finite(y)) {
+	        if(isnan(z)) {
 	            return __kernel_standard(x,y,24); /* pow neg**non-int */
-	        else
+		} else {
 	            return __kernel_standard(x,y,21); /* pow overflow */
+		}
 	    }
 	}
-	if(z==0.0&&finite(x)&&finite(y))
+	if(z == 0.0 && finite(x) && finite(y)) {
 	    return __kernel_standard(x,y,22); /* pow underflow */
+	}
 	return z;
 #endif
 }

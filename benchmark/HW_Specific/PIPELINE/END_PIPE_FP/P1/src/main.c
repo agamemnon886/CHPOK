@@ -20,6 +20,9 @@
  * printf arguments are cast to the types their formats expect (partition
  * status fields are 32- and 64-bit values).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -46,12 +49,15 @@ static uint8_t is_prime(uint32_t value)
 {
     uint32_t i;
 
-    if(value == 0)
+    if(value == 0) {
         return 0;
+    }
 
-    for(i = 2; i < value; ++i)
-        if(value % i == 0)
+    for(i = 2; i < value; ++i) {
+        if(value % i == 0) {
             return 0;
+        }
+    }
 
     return 1;
 }
@@ -114,10 +120,10 @@ int main ()
     PROCESS_ID_TYPE        thread;
     RETURN_CODE_TYPE       ret_type;
 
-    tattr.ENTRY_POINT   = prime_thread_func;
-    tattr.DEADLINE      = HARD;
-    tattr.PERIOD        = 400000000;
-    tattr.STACK_SIZE    = 8096;
+    tattr.ENTRY_POINT = prime_thread_func;
+    tattr.DEADLINE = HARD;
+    tattr.PERIOD = 400000000;
+    tattr.STACK_SIZE = 8096;
     tattr.TIME_CAPACITY = 200000000;
     tattr.BASE_PRIORITY = 50;
     memcpy(&tattr.NAME, "PRIME_A653\0", 11 * sizeof(char));

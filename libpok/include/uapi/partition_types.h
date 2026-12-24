@@ -33,6 +33,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 #ifndef JET_UAPI_PARTITION_H
@@ -49,19 +52,19 @@ typedef enum
   /**
    * Normal start (power on).
    */
-  POK_START_CONDITION_NORMAL_START          = 0,
+  POK_START_CONDITION_NORMAL_START = 0,
   /**
    * Restarted by the partition (SET_PARTITION_MODE).
    */
-  POK_START_CONDITION_PARTITION_RESTART     = 1,
+  POK_START_CONDITION_PARTITION_RESTART = 1,
   /**
    * Restarted by the health monitor at module level.
    */
-  POK_START_CONDITION_HM_MODULE_RESTART     = 2,
+  POK_START_CONDITION_HM_MODULE_RESTART = 2,
   /**
    * Restarted by the health monitor at partition level.
    */
-  POK_START_CONDITION_HM_PARTITION_RESTART  = 3
+  POK_START_CONDITION_HM_PARTITION_RESTART = 3
 }pok_start_condition_e;
 
 #endif /* JET_UAPI_PARTITION_H */

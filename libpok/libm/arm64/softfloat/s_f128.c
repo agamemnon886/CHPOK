@@ -43,7 +43,9 @@
  * the external functions are reserved ones (__sf_ for softfloat_); the
  * structures and the union are the typedefs of softfloat.h; the switches of the
  * configuration are resolved (SOFTFLOAT_FAST_INT64, little endian); the file
- * and the functions have Doxygen headers, with their requirements.
+ * and the functions have Doxygen headers, with their requirements. One space on
+ * each side of the binary operators, also in the code that the comments quote;
+ * the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -430,22 +432,24 @@ float128_t
 
     expA = expF128UI64( uiA64 );
     sigA.v64 = fracF128UI64( uiA64 );
-    sigA.v0  = uiA0;
+    sigA.v0 = uiA0;
     expB = expF128UI64( uiB64 );
     sigB.v64 = fracF128UI64( uiB64 );
-    sigB.v0  = uiB0;
+    sigB.v0 = uiB0;
     expDiff = expA - expB;
     if ( ! expDiff ) {
         if ( expA == 0x7FFF ) {
-            if ( sigA.v64 | sigA.v0 | sigB.v64 | sigB.v0 ) goto propagateNaN;
+            if ( sigA.v64 | sigA.v0 | sigB.v64 | sigB.v0 ) {
+                goto propagateNaN;
+            }
             uiZ.v64 = uiA64;
-            uiZ.v0  = uiA0;
+            uiZ.v0 = uiA0;
             goto uiZ;
         }
         sigZ = __sf_add128( sigA.v64, sigA.v0, sigB.v64, sigB.v0 );
         if ( ! expA ) {
             uiZ.v64 = packToF128UI64( signZ, 0, sigZ.v64 );
-            uiZ.v0  = sigZ.v0;
+            uiZ.v0 = sigZ.v0;
             goto uiZ;
         }
         expZ = expA;
@@ -455,9 +459,11 @@ float128_t
     }
     if ( expDiff < 0 ) {
         if ( expB == 0x7FFF ) {
-            if ( sigB.v64 | sigB.v0 ) goto propagateNaN;
+            if ( sigB.v64 | sigB.v0 ) {
+                goto propagateNaN;
+            }
             uiZ.v64 = packToF128UI64( signZ, 0x7FFF, 0 );
-            uiZ.v0  = 0;
+            uiZ.v0 = 0;
             goto uiZ;
         }
         expZ = expB;
@@ -466,7 +472,9 @@ float128_t
         } else {
             ++expDiff;
             sigZExtra = 0;
-            if ( ! expDiff ) goto newlyAligned;
+            if ( ! expDiff ) {
+                goto newlyAligned;
+            }
         }
         sig128Extra =
             __sf_shiftRightJam128Extra( sigA.v64, sigA.v0, 0, -expDiff );
@@ -474,9 +482,11 @@ float128_t
         sigZExtra = sig128Extra.extra;
     } else {
         if ( expA == 0x7FFF ) {
-            if ( sigA.v64 | sigA.v0 ) goto propagateNaN;
+            if ( sigA.v64 | sigA.v0 ) {
+                goto propagateNaN;
+            }
             uiZ.v64 = uiA64;
-            uiZ.v0  = uiA0;
+            uiZ.v0 = uiA0;
             goto uiZ;
         }
         expZ = expA;
@@ -485,7 +495,9 @@ float128_t
         } else {
             --expDiff;
             sigZExtra = 0;
-            if ( ! expDiff ) goto newlyAligned;
+            if ( ! expDiff ) {
+                goto newlyAligned;
+            }
         }
         sig128Extra =
             __sf_shiftRightJam128Extra( sigB.v64, sigB.v0, 0, expDiff );
@@ -501,7 +513,9 @@ float128_t
             sigB.v0
         );
     --expZ;
-    if ( sigZ.v64 < UINT64_C( 0x0002000000000000 ) ) goto roundAndPack;
+    if ( sigZ.v64 < UINT64_C( 0x0002000000000000 ) ) {
+        goto roundAndPack;
+    }
     ++expZ;
  shiftRight1:
     sig128Extra =
@@ -924,28 +938,44 @@ float128_t
 
     expA = expF128UI64( uiA64 );
     sigA.v64 = fracF128UI64( uiA64 );
-    sigA.v0  = uiA0;
+    sigA.v0 = uiA0;
     expB = expF128UI64( uiB64 );
     sigB.v64 = fracF128UI64( uiB64 );
-    sigB.v0  = uiB0;
+    sigB.v0 = uiB0;
     sigA = __sf_shortShiftLeft128( sigA.v64, sigA.v0, 4 );
     sigB = __sf_shortShiftLeft128( sigB.v64, sigB.v0, 4 );
     expDiff = expA - expB;
-    if ( 0 < expDiff ) goto expABigger;
-    if ( expDiff < 0 ) goto expBBigger;
+    if ( 0 < expDiff ) {
+        goto expABigger;
+    }
+    if ( expDiff < 0 ) {
+        goto expBBigger;
+    }
     if ( expA == 0x7FFF ) {
-        if ( sigA.v64 | sigA.v0 | sigB.v64 | sigB.v0 ) goto propagateNaN;
+        if ( sigA.v64 | sigA.v0 | sigB.v64 | sigB.v0 ) {
+            goto propagateNaN;
+        }
         (void) feraiseexcept( FE_INVALID );
         uiZ.v64 = defaultNaNF128UI64;
-        uiZ.v0  = defaultNaNF128UI0;
+        uiZ.v0 = defaultNaNF128UI0;
         goto uiZ;
     }
     expZ = expA;
-    if ( ! expZ ) expZ = 1;
-    if ( sigB.v64 < sigA.v64 ) goto aBigger;
-    if ( sigA.v64 < sigB.v64 ) goto bBigger;
-    if ( sigB.v0 < sigA.v0 ) goto aBigger;
-    if ( sigA.v0 < sigB.v0 ) goto bBigger;
+    if ( ! expZ ) {
+        expZ = 1;
+    }
+    if ( sigB.v64 < sigA.v64 ) {
+        goto aBigger;
+    }
+    if ( sigA.v64 < sigB.v64 ) {
+        goto bBigger;
+    }
+    if ( sigB.v0 < sigA.v0 ) {
+        goto aBigger;
+    }
+    if ( sigA.v0 < sigB.v0 ) {
+        goto bBigger;
+    }
     uiZ.v64 =
         packToF128UI64(
             (fegetround() == FE_DOWNWARD), 0, 0 );
@@ -953,16 +983,20 @@ float128_t
     goto uiZ;
  expBBigger:
     if ( expB == 0x7FFF ) {
-        if ( sigB.v64 | sigB.v0 ) goto propagateNaN;
+        if ( sigB.v64 | sigB.v0 ) {
+            goto propagateNaN;
+        }
         uiZ.v64 = packToF128UI64( signZ ^ 1, 0x7FFF, 0 );
-        uiZ.v0  = 0;
+        uiZ.v0 = 0;
         goto uiZ;
     }
     if ( expA ) {
         sigA.v64 |= UINT64_C( 0x0010000000000000 );
     } else {
         ++expDiff;
-        if ( ! expDiff ) goto newlyAlignedBBigger;
+        if ( ! expDiff ) {
+            goto newlyAlignedBBigger;
+        }
     }
     sigA = __sf_shiftRightJam128( sigA.v64, sigA.v0, -expDiff );
  newlyAlignedBBigger:
@@ -974,16 +1008,20 @@ float128_t
     goto normRoundPack;
  expABigger:
     if ( expA == 0x7FFF ) {
-        if ( sigA.v64 | sigA.v0 ) goto propagateNaN;
+        if ( sigA.v64 | sigA.v0 ) {
+            goto propagateNaN;
+        }
         uiZ.v64 = uiA64;
-        uiZ.v0  = uiA0;
+        uiZ.v0 = uiA0;
         goto uiZ;
     }
     if ( expB ) {
         sigB.v64 |= UINT64_C( 0x0010000000000000 );
     } else {
         --expDiff;
-        if ( ! expDiff ) goto newlyAlignedABigger;
+        if ( ! expDiff ) {
+            goto newlyAlignedABigger;
+        }
     }
     sigB = __sf_shiftRightJam128( sigB.v64, sigB.v0, expDiff );
  newlyAlignedABigger:
@@ -1168,11 +1206,11 @@ float128_t
         if ( shiftDist ) {
             sig128 = __sf_shortShiftLeft128( sig64, sig0, shiftDist );
             sig64 = sig128.v64;
-            sig0  = sig128.v0;
+            sig0 = sig128.v0;
         }
         if ( (uint32_t) exp < 0x7FFD ) {
             uZ.ui.v64 = packToF128UI64( sign, sig64 | sig0 ? exp : 0, sig64 );
-            uZ.ui.v0  = sig0;
+            uZ.ui.v0 = sig0;
             return uZ.f;
         }
         sigExtra = 0;
@@ -1180,7 +1218,7 @@ float128_t
         sig128Extra =
             __sf_shortShiftRightJam128Extra( sig64, sig0, 0, -shiftDist );
         sig64 = sig128Extra.v.v64;
-        sig0  = sig128Extra.v.v0;
+        sig0 = sig128Extra.v.v0;
         sigExtra = sig128Extra.extra;
     }
     return __sf_roundPackToF128( sign, exp, sig64, sig0, sigExtra );
@@ -1520,7 +1558,7 @@ float128_t
             sig128Extra =
                 __sf_shiftRightJam128Extra( sig64, sig0, sigExtra, -exp );
             sig64 = sig128Extra.v.v64;
-            sig0  = sig128Extra.v.v0;
+            sig0 = sig128Extra.v.v0;
             sigExtra = sig128Extra.extra;
             exp = 0;
             if ( sigExtra ) {
@@ -1552,7 +1590,7 @@ float128_t
                         == (sign ? FE_DOWNWARD : FE_UPWARD))
             ) {
                 uiZ64 = packToF128UI64( sign, 0x7FFF, 0 );
-                uiZ0  = 0;
+                uiZ0 = 0;
             } else {
                 uiZ64 =
                     packToF128UI64(
@@ -1574,13 +1612,15 @@ float128_t
                        (! (sigExtra & UINT64_C( 0x7FFFFFFFFFFFFFFF ))
                             & roundNearEven);
     } else {
-        if ( ! (sig64 | sig0) ) exp = 0;
+        if ( ! (sig64 | sig0) ) {
+            exp = 0;
+        }
     }
     uiZ64 = packToF128UI64( sign, exp, sig64 );
-    uiZ0  = sig0;
+    uiZ0 = sig0;
  uiZ:
     uZ.ui.v64 = uiZ64;
-    uZ.ui.v0  = uiZ0;
+    uZ.ui.v0 = uiZ0;
     return uZ.f;
 
 }
@@ -1659,10 +1699,10 @@ float128_t
  *       @llrref{LLRQ_LIBM_S_F128___SF_NORMSUBNORMALF128SIG_01}
  *    3. If @p shiftDist is less than @p 0:
  *       @llrref{LLRQ_LIBM_S_F128___SF_NORMSUBNORMALF128SIG_02}
- *       1. Set @p z.sig.v64 to @p{sig0>>-shiftDist}.
- *       2. Set @p z.sig.v0 to @p{sig0<<(shiftDist & 63)}.
+ *       1. Set @p z.sig.v64 to @p{sig0 >> -shiftDist}.
+ *       2. Set @p z.sig.v0 to @p{sig0 << (shiftDist & 63)}.
  *    4. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_NORMSUBNORMALF128SIG_03}
- *       1. Set @p z.sig.v64 to @p{sig0<<shiftDist}.
+ *       1. Set @p z.sig.v64 to @p{sig0 << shiftDist}.
  *       2. Set @p z.sig.v0 to @p 0.
  * 2. Otherwise: @llrref{LLRQ_LIBM_S_F128___SF_NORMSUBNORMALF128SIG_04}
  *    1. Set @p shiftDist to @p{__sf_countLeadingZeros64( sig64 ) - 15}.
@@ -1688,11 +1728,11 @@ sf_exp32_sig128_t
         shiftDist = __sf_countLeadingZeros64( sig0 ) - 15;
         z.exp = -63 - shiftDist;
         if ( shiftDist < 0 ) {
-            z.sig.v64 = sig0>>-shiftDist;
-            z.sig.v0  = sig0<<(shiftDist & 63);
+            z.sig.v64 = sig0 >> -shiftDist;
+            z.sig.v0 = sig0 << (shiftDist & 63);
         } else {
-            z.sig.v64 = sig0<<shiftDist;
-            z.sig.v0  = 0;
+            z.sig.v64 = sig0 << shiftDist;
+            z.sig.v0 = 0;
         }
     } else {
         shiftDist = __sf_countLeadingZeros64( sig64 ) - 15;
@@ -1822,17 +1862,19 @@ sf_uint128_t
     isSigNaNA = softfloat_isSigNaNF128UI( uiA64, uiA0 );
     if ( isSigNaNA || softfloat_isSigNaNF128UI( uiB64, uiB0 ) ) {
         (void) feraiseexcept( FE_INVALID );
-        if ( isSigNaNA ) goto returnNonsigA;
+        if ( isSigNaNA ) {
+            goto returnNonsigA;
+        }
         goto returnNonsigB;
     }
     if ( isNaNF128UI( uiA64, uiA0 ) ) {
  returnNonsigA:
         uiZ.v64 = uiA64;
-        uiZ.v0  = uiA0;
+        uiZ.v0 = uiA0;
     } else {
  returnNonsigB:
         uiZ.v64 = uiB64;
-        uiZ.v0  = uiB0;
+        uiZ.v0 = uiB0;
     }
     uiZ.v64 |= UINT64_C( 0x0000800000000000 );
     return uiZ;

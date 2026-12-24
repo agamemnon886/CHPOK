@@ -19,6 +19,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the struct types are used by their
  * typedef names.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 #include <pci_config.h>
 #define ARRAY_SIZE(x) (sizeof(x) / sizeof(x[0]))
@@ -27,7 +30,7 @@ pci_dev_config_t pci_configs[] = {
     {
         .bus = 0,
         .dev = 2,
-        .fn  = 0,
+        .fn = 0,
         .resources = {
             [PCI_RESOURCE_BAR0] = {
                 .addr = 0xe1001000,
@@ -39,7 +42,7 @@ pci_dev_config_t pci_configs[] = {
     {
         .bus = 0,
         .dev = 3,
-        .fn  = 0,
+        .fn = 0,
         .resources = {
             [PCI_RESOURCE_BAR0] = {
                 .addr = 0xe1001100,

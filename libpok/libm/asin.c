@@ -28,6 +28,8 @@
  * POK_NEEDS_LIBMATH, which is always defined (the library is always built).
  * Modified by Kirill Brazhnikov, 2026-12-16: high and low level requirements of
  * asin().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -117,9 +119,10 @@ asin(double x)		/* wrapper asin */
 	double z;
 	z = __ieee754_asin(x);
       return z;
-	if(fabs(x)>1.0) {
+	if(fabs(x) > 1.0) {
 	        return __kernel_standard(x,x,2); /* asin(|x|>1) */
-	} else
+	} else {
 	    return z;
+	}
 #endif
 }

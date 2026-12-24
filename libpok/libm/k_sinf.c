@@ -34,6 +34,8 @@
  * written anew.
  * Modified by Kirill Brazhnikov, 2026-12-18: the description no longer names
  * sin_pif() of lgammaf(), which is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -66,9 +68,9 @@
 /* |sin(x)/x - s(x)| < 2**-37.5 (~[-4.89e-12, 4.824e-12]). */
 static const double
 S1 = -0x15555554cbac77.0p-55,	/* -0.166666666416265235595 */
-S2 =  0x111110896efbb2.0p-59,	/*  0.0083333293858894631756 */
+S2 = 0x111110896efbb2.0p-59,	/*  0.0083333293858894631756 */
 S3 = -0x1a00f9e2cae774.0p-65,	/* -0.000198393348360966317347 */
-S4 =  0x16cd878c3b46a7.0p-71;	/*  0.0000027183114939898219064 */
+S4 = 0x16cd878c3b46a7.0p-71;	/*  0.0000027183114939898219064 */
 
 /**
  * @funcname __kernel_sindf
@@ -111,16 +113,17 @@ S4 =  0x16cd878c3b46a7.0p-71;	/*  0.0000027183114939898219064 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}: @p{__kernel_sindf()} shall
- *   return @p{(x + s*(S1+z*S2)) + s*w*r}, rounded to a float, with @p z the
- *   square of @p x, @p w the square of @p z, @p r @p{S3+z*S4} and @p s @p{z*x}.
+ *   return @p{(x + s * (S1 + z * S2)) + s * w * r}, rounded to a float, with
+ *   @p z the square of @p x, @p w the square of @p z, @p r @p{S3 + z * S4} and
+ *   @p s @p{z * x}.
  *   @traced_from{HLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
  *
  * @design
- * 1. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
- * 2. Set @p w to @p{z*z}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
- * 3. Set @p r to @p{S3+z*S4}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
- * 4. Set @p s to @p{z*x}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
- * 5. Return @p{(x + s*(S1+z*S2)) + s*w*r}, converted to a float.
+ * 1. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
+ * 2. Set @p w to @p{z * z}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
+ * 3. Set @p r to @p{S3 + z * S4}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
+ * 4. Set @p s to @p{z * x}. @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
+ * 5. Return @p{(x + s * (S1 + z * S2)) + s * w * r}, converted to a float.
  *    @llrref{LLRQ_LIBM_K_SINF___KERNEL_SINDF_01}
  *
  * @calls
@@ -132,9 +135,9 @@ __kernel_sindf(double x)
 	double r, s, w, z;
 
 	/* Try to optimize for parallel evaluation as in k_tanf.c. */
-	z = x*x;
-	w = z*z;
-	r = S3+z*S4;
-	s = z*x;
-	return (x + s*(S1+z*S2)) + s*w*r;
+	z = x * x;
+	w = z * z;
+	r = S3 + z * S4;
+	s = z * x;
+	return (x + s * (S1 + z * S2)) + s * w * r;
 }

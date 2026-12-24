@@ -17,7 +17,8 @@
  *  parameter (it returns a constant).
  *
  *  Modified by Kirill Brazhnikov, 2026-12-24: an assignment of x to itself is
- *  removed.
+ *  removed. One space on each side of the binary operators; the bodies of if,
+ *  else and loops are in braces.
  *
  ******************************************************************************/
 
@@ -42,14 +43,17 @@ double fabs(double n)
 {
   double f;
 
-  if (n >= 0) f = n;
-  else f = -n;
+  if (n >= 0) {
+    f = n;
+  } else {
+    f = -n;
+  }
   return f;
 }
 
 double sqrt(double val)
 {
-  double x = val/10;
+  double x = val / 10;
 
   double dx;
 
@@ -59,15 +63,18 @@ double sqrt(double val)
   int i, flag;
 
   flag = 0;
-  if (val == 0 ) x = 0;
-  else {
-    for (i=1;i<20;i++)
+  if (val == 0 ) {
+    x = 0;
+  } else {
+    for (i = 1;i < 20;i++)
       {
 	if (!flag) {
-	  dx = (val - (x*x)) / (2.0 * x);
+	  dx = (val - (x * x)) / (2.0 * x);
 	  x = x + dx;
-	  diff = val - (x*x);
-	  if (fabs(diff) <= min_tol) flag = 1;
+	  diff = val - (x * x);
+	  if (fabs(diff) <= min_tol) {
+	    flag = 1;
+	  }
 	}
       }
   }
@@ -103,17 +110,19 @@ double sin(double rad)
   double diff;
   int inc = 1;
 
-  while (rad > 2*PI)
-	rad -= 2*PI;
-  while (rad < -2*PI)
-    rad += 2*PI;
+  while (rad > 2 * PI) {
+    rad -= 2 * PI;
+  }
+  while (rad < -2 * PI) {
+    rad += 2 * PI;
+  }
   app = diff = rad;
-   diff = (diff * (-(rad*rad))) /
+   diff = (diff * (-(rad * rad))) /
       ((2.0 * inc) * (2.0 * inc + 1.0));
     app = app + diff;
     inc++;
   while(fabs(diff) >= 0.00001) {
-    diff = (diff * (-(rad*rad))) /
+    diff = (diff * (-(rad * rad))) /
       ((2.0 * inc) * (2.0 * inc + 1.0));
     app = app + diff;
     inc++;
@@ -125,18 +134,22 @@ double sin(double rad)
 double cos(double x)
 {
 
-  double res=0;
-  double term=1;
-  int k=0;
+  double res = 0;
+  double term = 1;
+  int k = 0;
 
-  if (x<0) x=-x;
-  if (x>360) x -= (int)(x/360)*360;
-  x*=PI/180.0;
+  if (x < 0) {
+    x = -x;
+  }
+  if (x > 360) {
+    x -= (int)(x / 360) * 360;
+  }
+  x *= PI / 180.0;
 
-  while (res+term!=res){
-    res+=term;
-    k+=2;
-    term*=-x*x/k/(k-1);
+  while (res + term != res){
+    res += term;
+    k += 2;
+    term *= -x * x / k / (k - 1);
   }
   return res;
 }
@@ -233,10 +246,12 @@ static double Tail(double x)
 		static const double HalfPi = 0x3.243f6a8885a308d313198a2e037ap-1;
 
 		// For large x, generate inexact and return pi/2.
-		if (0x1p53 <= x)
+		if (0x1p53 <= x) {
 			return HalfPi + Tiny;
-		if (isnan(x))
+		}
+		if (isnan(x)) {
 			return x - x;
+		}
 	}
 
 	static const double p03 = -0x1.5555555554A51p-2;
@@ -254,7 +269,7 @@ static double Tail(double x)
 	static const double p000 = +0x1.921FB54442D18p0;
 	static const double p001 = +0x1.1A62633145C07p-54;
 
-	double y = 1/x;
+	double y = 1 / x;
 
 	// Square y.
 	double y2 = y * y;
@@ -496,68 +511,87 @@ static double atani5(double x)
 // See documentation above.
 double atan(double x)
 {
-	if (x < 0)
-		if (x < -1)
-			if (x < -5/3.)
-				if (x < -2)
+	if (x < 0) {
+		if (x < -1) {
+			if (x < -5 / 3.) {
+				if (x < -2) {
 					return -Tail(-x);
-				else
+				} else {
 					return -atani5(-x);
-			else
-				if (x < -4/3.)
+				}
+			} else {
+				if (x < -4 / 3.) {
 					return -atani4(-x);
-				else
+				} else {
 					return -atani3(-x);
-		else
-			if (x < -.5)
-				if (x < -.75)
+				}
+			}
+		} else {
+			if (x < -.5) {
+				if (x < -.75) {
 					return -atani2(-x);
-				else
+				} else {
 					return -atani1(-x);
-			else
-				if (x < -0x1.d12ed0af1a27fp-27)
+				}
+			} else {
+				if (x < -0x1.d12ed0af1a27fp-27) {
 					return atani0(x);
-				else
-					if (x <= -0x1p-1022)
+				} else {
+					if (x <= -0x1p-1022) {
 						// Generate inexact and return x.
 						return (Tiny + 1) * x;
-					else
-						if (x == 0)
+					} else {
+						if (x == 0) {
 							return x;
-						else
+						} else {
 							// Generate underflow and return x.
-							return x*Tiny + x;
-	else
-		if (x <= +1)
-			if (x <= +.5)
-				if (x <= +0x1.d12ed0af1a27fp-27)
-					if (x < +0x1p-1022)
-						if (x == 0)
+							return x * Tiny + x;
+						}
+					}
+				}
+			}
+		}
+	} else {
+		if (x <= +1) {
+			if (x <= +.5) {
+				if (x <= +0x1.d12ed0af1a27fp-27) {
+					if (x < +0x1p-1022) {
+						if (x == 0) {
 							return x;
-						else
+						} else {
 							// Generate underflow and return x.
-							return x*Tiny + x;
-					else
+							return x * Tiny + x;
+						}
+					} else {
 						// Generate inexact and return x.
 						return (Tiny + 1) * x;
-				else
+					}
+				} else {
 					return atani0(x);
-			else
-				if (x <= +.75)
+				}
+			} else {
+				if (x <= +.75) {
 					return +atani1(+x);
-				else
+				} else {
 					return +atani2(+x);
-		else
-			if (x <= +5/3.)
-				if (x <= +4/3.)
+				}
+			}
+		} else {
+			if (x <= +5 / 3.) {
+				if (x <= +4 / 3.) {
 					return +atani3(+x);
-				else
+				} else {
 					return +atani4(+x);
-			else
-				if (x <= +2)
+				}
+			} else {
+				if (x <= +2) {
 					return +atani5(+x);
-				else
+				} else {
 					return +Tail(+x);
+				}
+			}
+		}
+	}
 }
 
 
@@ -576,7 +610,7 @@ double acos(double x)
   ret = ret - 0.2121144;
   ret = ret * x;
   ret = ret + 1.5707288;
-  ret = ret * sqrt(1.0-x);
+  ret = ret * sqrt(1.0 - x);
   ret = ret - 2 * negate * ret;
   return negate * 3.14159265358979 + ret;
 }

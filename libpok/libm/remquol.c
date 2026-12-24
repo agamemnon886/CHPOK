@@ -23,6 +23,10 @@
  * are stored; the alias of the binary128 name (__weak_reference), which libpok
  * doesn't have, is left out; the file and the function have Doxygen headers,
  * with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /*
@@ -150,11 +154,11 @@ static const long double Zero[] = {0.0L, -0.0L};
  *     HLRQ_LIBM_REMQUOL_REMQUOL_03, HLRQ_LIBM_REMQUOL_REMQUOL_04,
  *     HLRQ_LIBM_REMQUOL_REMQUOL_05}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_02}: If
- *   @p{(uy.bits.exp|uy.bits.manh|uy.bits.manl)} is 0, or @p{ux.bits.exp} is
+ *   @p{(uy.bits.exp | uy.bits.manh | uy.bits.manl)} is 0, or @p{ux.bits.exp} is
  *   @p{LDBL_EXP_BIAS + LDBL_MAX_EXP}, or @p{uy.bits.exp} is @p{LDBL_EXP_BIAS +
- *   LDBL_MAX_EXP} and @p{((uy.bits.manh&~LDBL_NBIT)|uy.bits.manl)} is not 0
+ *   LDBL_MAX_EXP} and @p{((uy.bits.manh & ~LDBL_NBIT) | uy.bits.manl)} is not 0
  *   (@p y is zero, @p x is not finite or @p y is a NaN), @p remquol() shall
- *   return @p{(x*y)/(x*y)}.
+ *   return @p{(x * y) / (x * y)}.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_04, HLRQ_LIBM_REMQUOL_REMQUOL_05}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_03}: If @p y is neither zero nor a NaN and
  *   @p x is finite and @p{ux.bits.exp} is less than @p{uy.bits.exp}, or equal
@@ -197,8 +201,8 @@ static const long double Zero[] = {0.0L, -0.0L};
  *   @p remquol() shall set @p hx to @p{LDBL_SET_NBIT(ux.bits.manh)}, @p hy to
  *   @p{LDBL_SET_NBIT(uy.bits.manh)}, @p lx to @p{ux.bits.manl}, @p ly to
  *   @p{uy.bits.manl}, @p n to @p{ix - iy} and @p q to 0 and run a loop @p{ix -
- *   iy} times, each pass setting @p hz to @p{hx-hy} and @p lz to @p{lx-ly} and
- *   ending with @p q shifted left by 1 bit.
+ *   iy} times, each pass setting @p hz to @p{hx - hy} and @p lz to @p{lx - ly}
+ *   and ending with @p q shifted left by 1 bit.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_10}: If and only if, in a pass of the loop
  *   of LLR 9, @p lx is less than @p ly, @p remquol() shall subtract 1 from
@@ -206,16 +210,17 @@ static const long double Zero[] = {0.0L, -0.0L};
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_11}: If, in a pass of the loop of LLR 9,
  *   @p hz is less than 0, @p remquol() shall set @p hx to
- *   @p{hx+hx+(lx>>LDBL_MANL_SHIFT)} and @p lx to @p{lx+lx}.
+ *   @p{hx + hx + (lx >> LDBL_MANL_SHIFT)} and @p lx to @p{lx + lx}.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_12}: If, in a pass of the loop of LLR 9,
  *   @p hz is not less than 0, @p remquol() shall set @p hx to
- *   @p{hz+hz+(lz>>LDBL_MANL_SHIFT)} and @p lx to @p{lz+lz} and increment @p q.
+ *   @p{hz + hz + (lz >> LDBL_MANL_SHIFT)} and @p lx to @p{lz + lz} and
+ *   increment @p q.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_13}: If the magnitude of @p x is greater
  *   than that of @p y, @p x being finite and @p y neither zero nor a NaN and
- *   the loop of LLR 9 ends, @p remquol() shall set @p hz to @p{hx-hy} and @p lz
- *   to @p{lx-ly}.
+ *   the loop of LLR 9 ends, @p remquol() shall set @p hz to @p{hx - hy} and
+ *   @p lz to @p{lx - ly}.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_14}: If and only if the loop of LLR 9 ends
  *   and @p lx is then less than @p ly, @p remquol() shall subtract 1 from
@@ -226,44 +231,45 @@ static const long double Zero[] = {0.0L, -0.0L};
  *   and @p lx to @p lz and increment @p q.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_16}: If the loop of LLR 9 ends and
- *   @p{(hx|lx)} is then 0, @p remquol() shall keep the last 31 bits of @p q
+ *   @p{(hx | lx)} is then 0, @p remquol() shall keep the last 31 bits of @p q
  *   (@p{q &= 0x7fffffff}), store @p{-(int)q} at @p quo if @p sxy is not 0 and
  *   @p{(int)q} if it is 0, and return @p{Zero[sx]}, 0 with the sign of @p x.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_17}: If the loop of LLR 9 ends and
- *   @p{(hx|lx)} is not 0, @p remquol() shall, while @p hx is less than
- *   @p{(int64_t)(1ULL<<LDBL_HFRAC_BITS)}, set @p hx to
- *   @p{hx+hx+(lx>>LDBL_MANL_SHIFT)}, @p lx to @p{lx+lx} and subtract 1 from
- *   @p iy, then set @p{ux.bits.manh} to @p hx and @p{ux.bits.manl} to @p lx.
+ *   @p{(hx | lx)} is not 0, @p remquol() shall, while @p hx is less than
+ *   @p{(int64_t)(1ULL << LDBL_HFRAC_BITS)}, set @p hx to
+ *   @p{hx + hx + (lx >> LDBL_MANL_SHIFT)}, @p lx to @p{lx + lx} and subtract 1
+ *   from @p iy, then set @p{ux.bits.manh} to @p hx and @p{ux.bits.manl} to
+ *   @p lx.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_18}: If the loop of LLR 9 ends,
- *   @p{(hx|lx)} is not 0 and @p iy is then less than @p{LDBL_MIN_EXP} (the
+ *   @p{(hx | lx)} is not 0 and @p iy is then less than @p{LDBL_MIN_EXP} (the
  *   result is subnormal), @p remquol() shall set @p{ux.bits.exp} to @p{iy +
  *   (LDBL_EXP_BIAS + 512)} and multiply @p{ux.e} by @p{0x1p-512}.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_19}: If the loop of LLR 9 ends,
- *   @p{(hx|lx)} is not 0 and @p iy is then not less than @p{LDBL_MIN_EXP},
+ *   @p{(hx | lx)} is not 0 and @p iy is then not less than @p{LDBL_MIN_EXP},
  *   @p remquol() shall set @p{ux.bits.exp} to @p{iy + LDBL_EXP_BIAS}.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_20}: If @p x and @p y are finite, @p y is
  *   not zero and either the magnitude of @p x is less than that of @p y or the
- *   loop of LLR 9 ends with @p{(hx|lx)} not 0, @p remquol() shall set @p x to
+ *   loop of LLR 9 ends with @p{(hx | lx)} not 0, @p remquol() shall set @p x to
  *   @p{ux.e} and @p y to the result of @p fabsl() called once with @p y.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01, HLRQ_LIBM_REMQUOL_REMQUOL_02,
  *     HLRQ_LIBM_REMQUOL_REMQUOL_03}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_21}: If and only if, after LLR 20, @p y is
- *   less than @p{LDBL_MIN * 2} and @p{x+x} is greater than @p y, or equal to it
- *   with the last bit of @p q 1, @p remquol() shall increment @p q and subtract
- *   @p y from @p x.
+ *   less than @p{LDBL_MIN * 2} and @p{x + x} is greater than @p y, or equal to
+ *   it with the last bit of @p q 1, @p remquol() shall increment @p q and
+ *   subtract @p y from @p x.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_22}: If and only if, after LLR 20, @p y is
- *   not less than @p{LDBL_MIN * 2} and @p x is greater than @p{0.5*y}, or equal
- *   to it with the last bit of @p q 1, @p remquol() shall increment @p q and
- *   subtract @p y from @p x.
+ *   not less than @p{LDBL_MIN * 2} and @p x is greater than @p{0.5 * y}, or
+ *   equal to it with the last bit of @p q 1, @p remquol() shall increment @p q
+ *   and subtract @p y from @p x.
  *   @traced_from{HLRQ_LIBM_REMQUOL_REMQUOL_01}
  * - @llrid{LLRQ_LIBM_REMQUOL_REMQUOL_23}: If @p x and @p y are finite, @p y is
  *   not zero and either the magnitude of @p x is less than that of @p y or the
- *   loop of LLR 9 ends with @p{(hx|lx)} not 0, @p remquol() shall then set
+ *   loop of LLR 9 ends with @p{(hx | lx)} not 0, @p remquol() shall then set
  *   @p{ux.e} to @p x, toggle @p{ux.bits.sign} with @p sx, set @p x to @p{ux.e},
  *   keep the last 31 bits of @p q (@p{q &= 0x7fffffff}), store @p{-(int)q} at
  *   @p quo if @p sxy is not 0 and @p{(int)q} if it is 0, and return @p x.
@@ -410,12 +416,12 @@ static const long double Zero[] = {0.0L, -0.0L};
  *    @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_21},
  *    @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_22},
  *    @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_23}
- * 7. If @p{(uy.bits.exp|uy.bits.manh|uy.bits.manl)} is equal to @p 0, or
+ * 7. If @p{(uy.bits.exp | uy.bits.manh | uy.bits.manl)} is equal to @p 0, or
  *    @p{ux.bits.exp} is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP}, or
  *    @p{uy.bits.exp} is equal to @p{LDBL_EXP_BIAS + LDBL_MAX_EXP} and
- *    @p{((uy.bits.manh&~LDBL_NBIT)|uy.bits.manl)} is not equal to @p 0:
+ *    @p{((uy.bits.manh & ~LDBL_NBIT) | uy.bits.manl)} is not equal to @p 0:
  *    @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_02}
- *    1. Return @p{(x*y)/(x*y)}.
+ *    1. Return @p{(x * y) / (x * y)}.
  * 8. If @p{ux.bits.exp} is less than or equal to @p{uy.bits.exp}:
  *    @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_03},
  *    @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_04}
@@ -449,20 +455,20 @@ static const long double Zero[] = {0.0L, -0.0L};
  * 17. Set @p n to @p{ix - iy}. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_09}
  * 18. Set @p q to @p 0. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_09}
  * 19. While @p{n--} is true: @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_09}
- *     1. Set @p hz to @p{hx-hy}.
- *     2. Set @p lz to @p{lx-ly}.
+ *     1. Set @p hz to @p{hx - hy}.
+ *     2. Set @p lz to @p{lx - ly}.
  *     3. If @p lx is less than @p{ly}: @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_10}
  *        1. Subtract @p 1 from @p hz.
  *     4. If @p hz is less than @p 0: @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_11}
- *        1. Set @p hx to @p{hx+hx+(lx>>LDBL_MANL_SHIFT)}.
- *        2. Set @p lx to @p{lx+lx}.
+ *        1. Set @p hx to @p{hx + hx + (lx >> LDBL_MANL_SHIFT)}.
+ *        2. Set @p lx to @p{lx + lx}.
  *     5. Otherwise: @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_12}
- *        1. Set @p hx to @p{hz+hz+(lz>>LDBL_MANL_SHIFT)}.
- *        2. Set @p lx to @p{lz+lz}.
+ *        1. Set @p hx to @p{hz + hz + (lz >> LDBL_MANL_SHIFT)}.
+ *        2. Set @p lx to @p{lz + lz}.
  *        3. Increment @p q.
  *     6. Shift @p q left by @p 1 bits.
- * 20. Set @p hz to @p{hx-hy}. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_13}
- * 21. Set @p lz to @p{lx-ly}. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_13}
+ * 20. Set @p hz to @p{hx - hy}. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_13}
+ * 21. Set @p lz to @p{lx - ly}. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_13}
  * 22. If @p lx is less than @p{ly}: @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_14}
  *     1. Subtract @p 1 from @p hz.
  * 23. If @p hz is greater than or equal to @p 0:
@@ -470,14 +476,14 @@ static const long double Zero[] = {0.0L, -0.0L};
  *     1. Set @p hx to @p hz.
  *     2. Set @p lx to @p lz.
  *     3. Increment @p q.
- * 24. If @p{(hx|lx)} is equal to @p 0: @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_16}
+ * 24. If @p{(hx | lx)} is equal to @p 0: @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_16}
  *     1. Keep only the bits @p{0x7fffffff} of @p q.
  *     2. Set @p{*quo} to @p{(sxy ? -(int)q : (int)q)}.
  *     3. Return @p{Zero[sx]}.
- * 25. While @p hx is less than @p{(int64_t)(1ULL<<LDBL_HFRAC_BITS)}:
+ * 25. While @p hx is less than @p{(int64_t)(1ULL << LDBL_HFRAC_BITS)}:
  *     @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_17}
- *     1. Set @p hx to @p{hx+hx+(lx>>LDBL_MANL_SHIFT)}.
- *     2. Set @p lx to @p{lx+lx}.
+ *     1. Set @p hx to @p{hx + hx + (lx >> LDBL_MANL_SHIFT)}.
+ *     2. Set @p lx to @p{lx + lx}.
  *     3. Subtract @p 1 from @p iy.
  * 26. Set @p{ux.bits.manh} to @p hx. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_17}
  * 27. Set @p{ux.bits.manl} to @p lx. @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_17}
@@ -493,12 +499,12 @@ static const long double Zero[] = {0.0L, -0.0L};
  *     @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_20}
  * 33. If @p y is less than @p{LDBL_MIN * 2}:
  *     @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_21}
- *     1. If @p{x+x} is greater than @p y, or @p{x+x} is equal to @p y and @p{(q
- *        & 1)} is not equal to @p 0:
+ *     1. If @p{x + x} is greater than @p y, or @p{x + x} is equal to @p y and
+ *        @p{(q & 1)} is not equal to @p 0:
  *        1. Increment @p q.
  *        2. Subtract @p y from @p x.
- * 34. Otherwise, if @p x is greater than @p{0.5*y}, or @p x is equal to
- *     @p{0.5*y} and @p{(q & 1)} is not equal to @p 0:
+ * 34. Otherwise, if @p x is greater than @p{0.5 * y}, or @p x is equal to
+ *     @p{0.5 * y} and @p{(q & 1)} is not equal to @p 0:
  *     @llrref{LLRQ_LIBM_REMQUOL_REMQUOL_22}
  *     1. Increment @p q.
  *     2. Subtract @p y from @p x.
@@ -533,21 +539,23 @@ remquol(long double x, long double y, int *quo)
 	uy.bits.sign = 0;	/* |y| */
 
     /* purge off exception values */
-	if((uy.bits.exp|uy.bits.manh|uy.bits.manl)==0 || /* y=0 */
+	if((uy.bits.exp | uy.bits.manh | uy.bits.manl) == 0 || /* y=0 */
 	   /* or x not finite */
 	   (ux.bits.exp == LDBL_EXP_BIAS + LDBL_MAX_EXP) ||
 	   (uy.bits.exp == LDBL_EXP_BIAS + LDBL_MAX_EXP &&
-	    ((uy.bits.manh&~LDBL_NBIT)|uy.bits.manl)!=0)) /* or y is NaN */
-	    return (x*y)/(x*y);
-	if(ux.bits.exp<=uy.bits.exp) {
-	    if((ux.bits.exp<uy.bits.exp) ||
-	       (ux.bits.manh<=uy.bits.manh &&
-		(ux.bits.manh<uy.bits.manh ||
-		 ux.bits.manl<uy.bits.manl))) {
+	    ((uy.bits.manh & ~LDBL_NBIT) |
+	     uy.bits.manl) != 0)) { /* or y is NaN */
+	    return (x * y) / (x * y);
+	}
+	if(ux.bits.exp <= uy.bits.exp) {
+	    if((ux.bits.exp < uy.bits.exp) ||
+	       (ux.bits.manh <= uy.bits.manh &&
+		(ux.bits.manh < uy.bits.manh ||
+		 ux.bits.manl < uy.bits.manl))) {
 		q = 0;
 		goto fixup;	/* |x|<|y| return x or x-y */
 	    }
-	    if(ux.bits.manh==uy.bits.manh && ux.bits.manl==uy.bits.manl) {
+	    if(ux.bits.manh == uy.bits.manh && ux.bits.manl == uy.bits.manl) {
 		*quo = (sxy ? -1 : 1);
 		return Zero[sx];	/* |x|=|y| return x*0*/
 	    }
@@ -579,22 +587,28 @@ remquol(long double x, long double y, int *quo)
 	n = ix - iy;
 	q = 0;
 	while(n--) {
-	    hz=hx-hy;lz=lx-ly; if(lx<ly) hz -= 1;
-	    if(hz<0){hx = hx+hx+(lx>>LDBL_MANL_SHIFT); lx = lx+lx;}
-	    else {hx = hz+hz+(lz>>LDBL_MANL_SHIFT); lx = lz+lz; q++;}
+	    hz = hx - hy;lz = lx - ly;
+	    if(lx < ly) {
+		hz -= 1;
+	    }
+	    if(hz < 0){hx = hx + hx + (lx >> LDBL_MANL_SHIFT); lx = lx + lx;}
+	    else {hx = hz + hz + (lz >> LDBL_MANL_SHIFT); lx = lz + lz; q++;}
 	    q <<= 1;
 	}
-	hz=hx-hy;lz=lx-ly; if(lx<ly) hz -= 1;
-	if(hz>=0) {hx=hz;lx=lz;q++;}
+	hz = hx - hy;lz = lx - ly;
+	if(lx < ly) {
+	    hz -= 1;
+	}
+	if(hz >= 0) {hx = hz;lx = lz;q++;}
 
     /* convert back to floating value and restore the sign */
-	if((hx|lx)==0) {			/* return sign(x)*0 */
+	if((hx | lx) == 0) {			/* return sign(x)*0 */
 	    q &= 0x7fffffff;
 	    *quo = (sxy ? -(int)q : (int)q);
 	    return Zero[sx];
 	}
-	while(hx<(int64_t)(1ULL<<LDBL_HFRAC_BITS)) {	/* normalize x */
-	    hx = hx+hx+(lx>>LDBL_MANL_SHIFT); lx = lx+lx;
+	while(hx < (int64_t)(1ULL << LDBL_HFRAC_BITS)) { /* normalize x */
+	    hx = hx + hx + (lx >> LDBL_MANL_SHIFT); lx = lx + lx;
 	    iy -= 1;
 	}
 	ux.bits.manh = hx; /* The integer bit is truncated here if needed. */
@@ -609,13 +623,13 @@ fixup:
 	x = ux.e;		/* |x| */
 	y = fabsl(y);
 	if (y < LDBL_MIN * 2) {
-	    if (x+x>y || (x+x==y && (q & 1))) {
+	    if (x + x > y || (x + x == y && (q & 1))) {
 		q++;
-		x-=y;
+		x -= y;
 	    }
-	} else if (x>0.5*y || (x==0.5*y && (q & 1))) {
+	} else if (x > 0.5 * y || (x == 0.5 * y && (q & 1))) {
 	    q++;
-	    x-=y;
+	    x -= y;
 	}
 	ux.e = x;
 	ux.bits.sign ^= sx;

@@ -17,6 +17,10 @@
  * for the other format being in libpok/libm/ld80/k_sinl.c; the first comment,
  * which pointed to k_sin.c, is left out; the file and the function have Doxygen
  * headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -30,7 +34,7 @@
 #include "math_private.h"
 
 static const double
-half =  0.5;
+half = 0.5;
 
 /*
  * Domain [-0.7854, 0.7854], range ~[-1.53e-37, 1.659e-37]
@@ -40,19 +44,19 @@ half =  0.5;
  */
 static const long double
 S1 = -0.16666666666666666666666666666666666606732416116558L,
-S2 =  0.0083333333333333333333333333333331135404851288270047L,
+S2 = 0.0083333333333333333333333333333331135404851288270047L,
 S3 = -0.00019841269841269841269841269839935785325638310428717L,
-S4 =  0.27557319223985890652557316053039946268333231205686e-5L,
+S4 = 0.27557319223985890652557316053039946268333231205686e-5L,
 S5 = -0.25052108385441718775048214826384312253862930064745e-7L,
-S6 =  0.16059043836821614596571832194524392581082444805729e-9L,
+S6 = 0.16059043836821614596571832194524392581082444805729e-9L,
 S7 = -0.76471637318198151807063387954939213287488216303768e-12L,
-S8 =  0.28114572543451292625024967174638477283187397621303e-14L;
+S8 = 0.28114572543451292625024967174638477283187397621303e-14L;
 
 static const double
-S9  = -0.82206352458348947812512122163446202498005154296863e-17,
-S10 =  0.19572940011906109418080609928334380560135358385256e-19,
+S9 = -0.82206352458348947812512122163446202498005154296863e-17,
+S10 = 0.19572940011906109418080609928334380560135358385256e-19,
 S11 = -0.38680813379701966970673724299207480965452616911420e-22,
-S12 =  0.64038150078671872796678569586315881020659912139412e-25;
+S12 = 0.64038150078671872796678569586315881020659912139412e-25;
 
 /**
  * @funcname __kernel_sinl
@@ -115,34 +119,35 @@ S12 =  0.64038150078671872796678569586315881020659912139412e-25;
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01}: @p{__kernel_sinl()} shall
- *   set @p z to @p{x*x}, @p v to @p{z*x} and @p r to
- *   @p{S2+z*(S3+z*(S4+z*(S5+z*(S6+z*(S7+z*(S8+
- *   z*(S9+z*(S10+z*(S11+z*S12)))))))))}.
+ *   set @p z to @p{x * x}, @p v to @p{z * x} and @p r to
+ *   @p{S2 + z * (S3 + z * (S4 + z * (S5 + z * (S6 + z * (S7 + z * (S8 +
+ *   z * (S9 + z * (S10 + z * (S11 + z * S12)))))))))}.
  *   @traced_from{HLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01}
  * - @llrid{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_02}: If @p iy is 0,
- *   @p{__kernel_sinl()} shall return @p{x+v*(S1+z*r)}.
+ *   @p{__kernel_sinl()} shall return @p{x + v * (S1 + z * r)}.
  *   @traced_from{HLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01}
  * - @llrid{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_03}: If @p iy is not 0,
- *   @p{__kernel_sinl()} shall return @p{x-((z*(half*y-v*r)-y)-v*S1)}.
+ *   @p{__kernel_sinl()} shall return @p{x - ((z * (half * y - v * r) - y) - v *
+ *   S1)}.
  *   @traced_from{HLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01}
  *
  * @design
- * 1. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01},
+ * 1. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01},
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_02},
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_03}
- * 2. Set @p v to @p{z*x}. @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01},
+ * 2. Set @p v to @p{z * x}. @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01},
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_02},
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_03}
- * 3. Set @p r to @p{S2+z*(S3+z*(S4+z*(S5+z*(S6+z*(S7+z*(S8+
- *    z*(S9+z*(S10+z*(S11+z*S12)))))))))}.
+ * 3. Set @p r to @p{S2 + z * (S3 + z * (S4 + z * (S5 + z * (S6 + z * (S7 + z *
+ *    (S8 + z * (S9 + z * (S10 + z * (S11 + z * S12)))))))))}.
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_01},
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_02},
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_03}
  * 4. If @p iy is equal to @p 0:
  *    @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_02}
- *    1. Return @p{x+v*(S1+z*r)}.
+ *    1. Return @p{x + v * (S1 + z * r)}.
  * 5. Otherwise: @llrref{LLRQ_LIBM_K_SINL_ARM64___KERNEL_SINL_03}
- *    1. Return @p{x-((z*(half*y-v*r)-y)-v*S1)}.
+ *    1. Return @p{x - ((z * (half * y - v * r) - y) - v * S1)}.
  *
  * @calls
  * None.
@@ -152,10 +157,13 @@ __kernel_sinl(long double x, long double y, int iy)
 {
 	long double z,r,v;
 
-	z	=  x*x;
-	v	=  z*x;
-	r	=  S2+z*(S3+z*(S4+z*(S5+z*(S6+z*(S7+z*(S8+
-	    z*(S9+z*(S10+z*(S11+z*S12)))))))));
-	if(iy==0) return x+v*(S1+z*r);
-	else      return x-((z*(half*y-v*r)-y)-v*S1);
+	z = x * x;
+	v = z * x;
+	r = S2 + z * (S3 + z * (S4 + z * (S5 + z * (S6 + z * (S7 + z * (S8 +
+	    z * (S9 + z * (S10 + z * (S11 + z * S12)))))))));
+	if(iy == 0) {
+	    return x + v * (S1 + z * r);
+	} else {
+	    return x - ((z * (half * y - v * r) - y) - v * S1);
+	}
 }

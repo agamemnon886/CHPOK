@@ -34,6 +34,9 @@
  * 4, 4, 6), which fix the reduction in float; FreeBSD's STRICT_ASSIGN(), an
  * assignment of a variable to itself when FLT_EVAL_METHOD is 0, is left out;
  * high and low level requirements of __kernel_rem_pio2().
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -336,10 +339,10 @@ static const double PIo2[] = {
 };
 
 static const double
-zero   = 0.0,
-one    = 1.0,
-two24   =  1.67772160000000000000e+07, /* 0x41700000, 0x00000000 */
-twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
+zero = 0.0,
+one = 1.0,
+two24 = 1.67772160000000000000e+07, /* 0x41700000, 0x00000000 */
+twon24 = 5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
 
 /**
  * @funcname __kernel_rem_pio2
@@ -461,33 +464,34 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *
  * @llr
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}: @p{__kernel_rem_pio2()}
- *   shall set @p jk and @p jp to @p{init_jk[prec]}, @p jx to @p{nx-1}, @p jv to
- *   @p{(e0-3)/24} or 0 if that is negative, @p q0 to @p{e0-24*(jv+1)}, @p{f[i]}
- *   to @p{ipio2[jv-jx+i]}, 0 for a negative index, for each @p i from 0 to
- *   @p{jx+jk}, @p{q[i]} to the sum of @p{x[j]*f[jx+i-j]} for @p j from 0 to
- *   @p jx, for each @p i from 0 to @p jk, and @p jz to @p jk.
+ *   shall set @p jk and @p jp to @p{init_jk[prec]}, @p jx to @p{nx - 1}, @p jv
+ *   to @p{(e0 - 3) / 24} or 0 if that is negative, @p q0 to @p{e0 - 24 * (jv +
+ *   1)}, @p{f[i]} to @p{ipio2[jv - jx + i]}, 0 for a negative index, for each
+ *   @p i from 0 to @p{jx + jk}, @p{q[i]} to the sum of @p{x[j] * f[jx + i - j]}
+ *   for @p j from 0 to @p jx, for each @p i from 0 to @p jk, and @p jz to
+ *   @p jk.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}: In each pass from the
  *   label @p recompute, @p{__kernel_rem_pio2()} shall store in @p{iq[0]} to
- *   @p{iq[jz-1]} the 24-bit digits of @p{q[jz]} to @p{q[1]}, carried into @p z
- *   from @p{q[0]}, call @p scalbn() once with @p z and @p q0, call @p floor()
- *   once with an eighth of the result, and set @p z to the result of
+ *   @p{iq[jz - 1]} the 24-bit digits of @p{q[jz]} to @p{q[1]}, carried into
+ *   @p z from @p{q[0]}, call @p scalbn() once with @p z and @p q0, call
+ *   @p floor() once with an eighth of the result, and set @p z to the result of
  *   @p scalbn() less 8 times that of @p floor(), @p n to the integer part of
  *   @p z, @p z to its fraction and @p ih to 0.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}: If @p q0 is greater than
- *   0, @p{__kernel_rem_pio2()} shall add to @p n the bits of @p{iq[jz-1]} above
- *   its low 24-@p q0 bits, clear them in @p{iq[jz-1]}, and set @p ih to
- *   @p{iq[jz-1]>>(23-q0)}.
+ *   0, @p{__kernel_rem_pio2()} shall add to @p n the bits of @p{iq[jz - 1]}
+ *   above its low 24-@p q0 bits, clear them in @p{iq[jz - 1]}, and set @p ih to
+ *   @p{iq[jz - 1] >> (23 - q0)}.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_04}: If @p q0 is 0,
- *   @p{__kernel_rem_pio2()} shall set @p ih to @p{iq[jz-1]>>23}.
+ *   @p{__kernel_rem_pio2()} shall set @p ih to @p{iq[jz - 1] >> 23}.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
@@ -499,10 +503,10 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_06}: If @p ih is greater than
  *   0, @p{__kernel_rem_pio2()} shall add 1 to @p n, replace @p{iq[0]} to
- *   @p{iq[jz-1]}, from @p{iq[0]}, by 0 while they are 0, the first one that is
- *   not 0 by @p{0x1000000} minus it and set @p carry to 1, and the next ones by
- *   @p{0xffffff} minus them, and keep only the bits @p{0x7fffff} of
- *   @p{iq[jz-1]} if @p q0 is 1 and the bits @p{0x3fffff} if it is 2.
+ *   @p{iq[jz - 1]}, from @p{iq[0]}, by 0 while they are 0, the first one that
+ *   is not 0 by @p{0x1000000} minus it and set @p carry to 1, and the next ones
+ *   by @p{0xffffff} minus them, and keep only the bits @p{0x7fffff} of
+ *   @p{iq[jz - 1]} if @p q0 is 1 and the bits @p{0x3fffff} if it is 2.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
@@ -514,17 +518,17 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_08}: If @p z is 0 and
- *   @p{iq[jk]} to @p{iq[jz-1]} are all 0, @p{__kernel_rem_pio2()} shall set
- *   @p k to 1 plus the number of the terms @p{iq[jk-1]}, @p{iq[jk-2]}, ... that
- *   are 0 before the first that is not, set @p{f[jx+i]} to @p{ipio2[jv+i]} and
- *   @p{q[i]} to the sum of @p{x[j]*f[jx+i-j]} for @p j from 0 to @p jx, for
- *   each @p i from @p{jz+1} to @p{jz+k}, add @p k to @p jz and go to the label
- *   @p recompute.
+ *   @p{iq[jk]} to @p{iq[jz - 1]} are all 0, @p{__kernel_rem_pio2()} shall set
+ *   @p k to 1 plus the number of the terms @p{iq[jk - 1]}, @p{iq[jk - 2]}, ...
+ *   that are 0 before the first that is not, set @p{f[jx + i]} to @p{ipio2[jv +
+ *   i]} and @p{q[i]} to the sum of @p{x[j] * f[jx + i - j]} for @p j from 0 to
+ *   @p jx, for each @p i from @p{jz + 1} to @p{jz + k}, add @p k to @p jz and
+ *   go to the label @p recompute.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_09}: If @p z is 0 and
- *   @p{iq[jk]} to @p{iq[jz-1]} are not all 0, @p{__kernel_rem_pio2()} shall
+ *   @p{iq[jk]} to @p{iq[jz - 1]} are not all 0, @p{__kernel_rem_pio2()} shall
  *   subtract 1 from @p jz and 24 from @p q0, and then, while @p{iq[jz]} is 0,
  *   subtract 1 from @p jz and 24 from @p q0.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
@@ -533,18 +537,18 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_10}: If @p z is not 0,
  *   @p{__kernel_rem_pio2()} shall call @p scalbn() once with @p z and @p{-q0},
  *   and, with @p z the result, set @p{iq[jz]} to the low 24 bits of the integer
- *   part of @p z, @p{iq[jz+1]} to the bits above them, add 1 to @p jz and 24 to
- *   @p q0 if @p z is at least @p two24, and set @p{iq[jz]} to the integer part
- *   of @p z if it is not.
+ *   part of @p z, @p{iq[jz + 1]} to the bits above them, add 1 to @p jz and 24
+ *   to @p q0 if @p z is at least @p two24, and set @p{iq[jz]} to the integer
+ *   part of @p z if it is not.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_11}: @p{__kernel_rem_pio2()}
  *   shall call @p scalbn() once with @p one and @p q0, set @p{q[i]} to
  *   @p{iq[i]} times the result times 2^(-24*(@p jz-@p i)) for each @p i from
- *   @p jz down to 0, and @p{fq[jz-i]} to the sum of @p{PIo2[k]*q[i+k]} for @p k
- *   from 0 to the lesser of @p jp and @p{jz-i}, for each @p i from @p jz down
- *   to 0.
+ *   @p jz down to 0, and @p{fq[jz - i]} to the sum of @p{PIo2[k] * q[i + k]}
+ *   for @p k from 0 to the lesser of @p jp and @p{jz - i}, for each @p i from
+ *   @p jz down to 0.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
@@ -554,18 +558,18 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_13}: If @p prec is 1 or 2,
  *   @p{__kernel_rem_pio2()} shall set @p{y[0]} to the sum @p fw of @p{fq[jz]}
- *   down to @p{fq[0]}, and @p{y[1]} to @p{fq[0]-fw} plus @p{fq[1]} to
+ *   down to @p{fq[0]}, and @p{y[1]} to @p{fq[0] - fw} plus @p{fq[1]} to
  *   @p{fq[jz]}, if @p ih is 0, and to those values negated if it is not.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_14}: If @p prec is 3,
- *   @p{__kernel_rem_pio2()} shall replace, twice, @p{fq[i-1]} and @p{fq[i]} by
- *   their sum and its rounding error, for each @p i from @p jz down to 1 the
+ *   @p{__kernel_rem_pio2()} shall replace, twice, @p{fq[i - 1]} and @p{fq[i]}
+ *   by their sum and its rounding error, for each @p i from @p jz down to 1 the
  *   first time and down to 2 the second time, and set @p{y[0]} to @p{fq[0]},
  *   @p{y[1]} to @p{fq[1]} and @p{y[2]} to the sum of @p{fq[jz]} down to
  *   @p{fq[2]} if @p ih is 0, and to those values negated if it is not.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
  * - @llrid{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_15}: @p{__kernel_rem_pio2()}
- *   shall return @p{n&7}.
+ *   shall return @p{n & 7}.
  *   @traced_from{HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02,
  *     HLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
@@ -574,16 +578,19 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  * 1. Set @p jk to @p{init_jk[prec]}.
  *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
  * 2. Set @p jp to @p jk. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
- * 3. Set @p jx to @p{nx-1}. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
- * 4. Set @p jv to @p{(e0-3)/24}.
+ * 3. Set @p jx to @p{nx - 1}.
+ *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
+ * 4. Set @p jv to @p{(e0 - 3) / 24}.
  *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
  * 5. If @p jv is less than @p 0:
  *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
  *    1. Set @p jv to @p 0.
- * 6. Set @p q0 to @p{e0-24*(jv+1)}.
+ * 6. Set @p q0 to @p{e0 - 24 * (jv + 1)}.
  *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
- * 7. Set @p j to @p{jv-jx}. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
- * 8. Set @p m to @p{jx+jk}. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
+ * 7. Set @p j to @p{jv - jx}.
+ *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
+ * 8. Set @p m to @p{jx + jk}.
+ *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
  * 9. Set @p i to @p 0; then while @p i is less than or equal to @p m, repeat
  *    (after each pass: increment @p i. Increment @p j):
  *    @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
@@ -594,19 +601,19 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
  *     1. Set @p j to @p 0. Set @p fw to @p{0.0}; then while @p j is less than
  *        or equal to @p jx, repeat (after each pass: increment @p j):
- *        1. Add @p{x[j]*f[jx+i-j]} to @p fw.
+ *        1. Add @p{x[j] * f[jx + i - j]} to @p fw.
  *     2. Set @p{q[i]} to @p fw.
  * 11. Set @p jz to @p jk. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_01}
  * 12. Label @p{recompute}: @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}
  * 13. Set @p i to @p 0. Set @p j to @p jz. Set @p z to @p{q[jz]}; then while
  *     @p j is greater than @p 0, repeat (after each pass: increment @p i.
  *     Decrement @p j): @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}
- *     1. Set @p fw to @p{(double)((int32_t)(twon24* z))}.
- *     2. Set @p{iq[i]} to @p{(int32_t)(z-two24*fw)}.
- *     3. Set @p z to @p{q[j-1]+fw}.
+ *     1. Set @p fw to @p{(double)((int32_t)(twon24 * z))}.
+ *     2. Set @p{iq[i]} to @p{(int32_t)(z - two24 * fw)}.
+ *     3. Set @p z to @p{q[j - 1] + fw}.
  * 14. Call @p scalbn() with the arguments @p z and @p q0, and store the result
  *     in @p z. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}
- * 15. Subtract @p{8.0*floor(z*0.125)} from @p z.
+ * 15. Subtract @p{8.0 * floor(z * 0.125)} from @p z.
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}
  * 16. Set @p n to @p{(int32_t) z}.
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}
@@ -615,13 +622,13 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  * 18. Set @p ih to @p 0. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_02}
  * 19. If @p q0 is greater than @p 0:
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_03}
- *     1. Set @p i to @p{(iq[jz-1]>>(24-q0))}.
+ *     1. Set @p i to @p{(iq[jz - 1] >> (24 - q0))}.
  *     2. Add @p i to @p n.
- *     3. Subtract @p{i<<(24-q0)} from @p{iq[jz-1]}.
- *     4. Set @p ih to @p{iq[jz-1]>>(23-q0)}.
+ *     3. Subtract @p{i << (24 - q0)} from @p{iq[jz - 1]}.
+ *     4. Set @p ih to @p{iq[jz - 1] >> (23 - q0)}.
  * 20. Otherwise, if @p q0 is equal to @p 0:
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_04}
- *     1. Set @p ih to @p{iq[jz-1]>>23}.
+ *     1. Set @p ih to @p{iq[jz - 1] >> 23}.
  * 21. Otherwise, if @p z is greater than or equal to @p{0.5}:
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_05}
  *     1. Set @p ih to @p 2.
@@ -635,16 +642,16 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *        2. If @p carry is equal to @p 0:
  *           1. If @p j is not equal to @p 0:
  *              1. Set @p carry to @p 1.
- *              2. Set @p{iq[i]} to @p{0x1000000- j}.
+ *              2. Set @p{iq[i]} to @p{0x1000000 - j}.
  *        3. Otherwise:
  *           1. Set @p{iq[i]} to @p{0xffffff - j}.
  *     4. If @p q0 is greater than @p 0:
  *        1. Depending on @p{q0}:
  *           1. Case @p 1:
- *              1. Keep only the bits @p{0x7fffff} of @p{iq[jz-1]}.
+ *              1. Keep only the bits @p{0x7fffff} of @p{iq[jz - 1]}.
  *              2. Leave the switch.
  *           2. Case @p 2:
- *              1. Keep only the bits @p{0x3fffff} of @p{iq[jz-1]}.
+ *              1. Keep only the bits @p{0x3fffff} of @p{iq[jz - 1]}.
  *              2. Leave the switch.
  *     5. If @p ih is equal to @p 2:
  *        @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_07}
@@ -655,21 +662,21 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_08},
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_09}
  *     1. Set @p j to @p 0.
- *     2. Set @p i to @p{jz-1}; then while @p i is greater than or equal to
+ *     2. Set @p i to @p{jz - 1}; then while @p i is greater than or equal to
  *        @p jk, repeat (after each pass: decrement @p i):
  *        1. Set the bits @p{iq[i]} in @p j.
  *     3. If @p j is equal to @p 0:
  *        @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_08}
- *        1. Set @p k to @p 1; then while @p{iq[jk-k]} is equal to @p 0, repeat
- *           (after each pass: increment @p k):
+ *        1. Set @p k to @p 1; then while @p{iq[jk - k]} is equal to @p 0,
+ *           repeat (after each pass: increment @p k):
  *           1. Do nothing.
- *        2. Set @p i to @p{jz+1}; then while @p i is less than or equal to
- *           @p{jz+k}, repeat (after each pass: increment @p i):
- *           1. Set @p{f[jx+i]} to @p{(double) ipio2[jv+i]}.
+ *        2. Set @p i to @p{jz + 1}; then while @p i is less than or equal to
+ *           @p{jz + k}, repeat (after each pass: increment @p i):
+ *           1. Set @p{f[jx + i]} to @p{(double) ipio2[jv + i]}.
  *           2. Set @p j to @p 0. Set @p fw to @p{0.0}; then while @p j is less
  *              than or equal to @p jx, repeat (after each pass: increment
  *              @p j):
- *              1. Add @p{x[j]*f[jx+i-j]} to @p fw.
+ *              1. Add @p{x[j] * f[jx + i - j]} to @p fw.
  *           3. Set @p{q[i]} to @p fw.
  *        3. Add @p k to @p jz.
  *        4. Go to the label @p recompute.
@@ -684,8 +691,8 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *     1. Call @p scalbn() with the arguments @p z and @p{-q0}, and store the
  *        result in @p z.
  *     2. If @p z is greater than or equal to @p{two24}:
- *        1. Set @p fw to @p{(double)((int32_t)(twon24*z))}.
- *        2. Set @p{iq[jz]} to @p{(int32_t)(z-two24*fw)}.
+ *        1. Set @p fw to @p{(double)((int32_t)(twon24 * z))}.
+ *        2. Set @p{iq[jz]} to @p{(int32_t)(z - two24 * fw)}.
  *        3. Add @p 1 to @p jz.
  *        4. Add @p 24 to @p q0.
  *        5. Set @p{iq[jz]} to @p{(int32_t) fw}.
@@ -696,16 +703,16 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  * 27. Set @p i to @p jz; then while @p i is greater than or equal to @p 0,
  *     repeat (after each pass: decrement @p i):
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_11}
- *     1. Set @p{q[i]} to @p{fw*(double)iq[i]}.
+ *     1. Set @p{q[i]} to @p{fw * (double)iq[i]}.
  *     2. Multiply @p fw by @p twon24.
  * 28. Set @p i to @p jz; then while @p i is greater than or equal to @p 0,
  *     repeat (after each pass: decrement @p i):
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_11}
  *     1. Set @p fw to @p{0.0}. Set @p k to @p 0; then while @p k is less than
- *        or equal to @p jp and @p k is less than or equal to @p{jz-i}, repeat
+ *        or equal to @p jp and @p k is less than or equal to @p{jz - i}, repeat
  *        (after each pass: increment @p k):
- *        1. Add @p{PIo2[k]*q[i+k]} to @p fw.
- *     2. Set @p{fq[jz-i]} to @p fw.
+ *        1. Add @p{PIo2[k] * q[i + k]} to @p fw.
+ *     2. Set @p{fq[jz - i]} to @p fw.
  * 29. Depending on @p{prec}:
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_12},
  *     @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_13},
@@ -723,7 +730,7 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *           @p 0, repeat (after each pass: decrement @p i):
  *           1. Add @p{fq[i]} to @p fw.
  *        3. Set @p{y[0]} to @p fw if @p ih is equal to @p 0, otherwise @p{-fw}.
- *        4. Set @p fw to @p{fq[0]-fw}.
+ *        4. Set @p fw to @p{fq[0] - fw}.
  *        5. Set @p i to @p 1; then while @p i is less than or equal to @p jz,
  *           repeat (after each pass: increment @p i):
  *           1. Add @p{fq[i]} to @p fw.
@@ -732,14 +739,14 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *     3. Case @p 3: @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_14}
  *        1. Set @p i to @p jz; then while @p i is greater than @p 0, repeat
  *           (after each pass: decrement @p i):
- *           1. Set @p fw to @p{fq[i-1]+fq[i]}.
- *           2. Add @p{fq[i-1]-fw} to @p{fq[i]}.
- *           3. Set @p{fq[i-1]} to @p fw.
+ *           1. Set @p fw to @p{fq[i - 1] + fq[i]}.
+ *           2. Add @p{fq[i - 1] - fw} to @p{fq[i]}.
+ *           3. Set @p{fq[i - 1]} to @p fw.
  *        2. Set @p i to @p jz; then while @p i is greater than @p 1, repeat
  *           (after each pass: decrement @p i):
- *           1. Set @p fw to @p{fq[i-1]+fq[i]}.
- *           2. Add @p{fq[i-1]-fw} to @p{fq[i]}.
- *           3. Set @p{fq[i-1]} to @p fw.
+ *           1. Set @p fw to @p{fq[i - 1] + fq[i]}.
+ *           2. Add @p{fq[i - 1] - fw} to @p{fq[i]}.
+ *           3. Set @p{fq[i - 1]} to @p fw.
  *        3. Set @p fw to @p{0.0}. Set @p i to @p jz; then while @p i is greater
  *           than or equal to @p 2, repeat (after each pass: decrement @p i):
  *           1. Add @p{fq[i]} to @p fw.
@@ -751,7 +758,7 @@ twon24  =  5.96046447753906250000e-08; /* 0x3E700000, 0x00000000 */
  *           1. Set @p{y[0]} to @p{-fq[0]}.
  *           2. Set @p{y[1]} to @p{-fq[1]}.
  *           3. Set @p{y[2]} to @p{-fw}.
- * 30. Return @p{n&7}. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_15}
+ * 30. Return @p{n & 7}. @llrref{LLRQ_LIBM_K_REM_PIO2___KERNEL_REM_PIO2_15}
  *
  * @calls
  * - scalbn()
@@ -768,78 +775,97 @@ __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec)
 	jp = jk;
 
     /* determine jx,jv,q0, note that 3>q0 */
-	jx =  nx-1;
-	jv = (e0-3)/24; if(jv<0) jv=0;
-	q0 =  e0-24*(jv+1);
+	jx = nx - 1;
+	jv = (e0 - 3) / 24;
+	if(jv < 0) {
+	    jv = 0;
+	}
+	q0 = e0 - 24 * (jv + 1);
 
     /* set up f[0] to f[jx+jk] where f[jx+jk] = ipio2[jv+jk] */
-	j = jv-jx; m = jx+jk;
-	for(i=0;i<=m;i++,j++) f[i] = (j<0)? zero : (double) ipio2[j];
+	j = jv - jx; m = jx + jk;
+	for(i = 0;i <= m;i++,j++) {
+	    f[i] = (j < 0) ? zero : (double) ipio2[j];
+	}
 
     /* compute q[0],q[1],...q[jk] */
-	for (i=0;i<=jk;i++) {
-	    for(j=0,fw=0.0;j<=jx;j++)
-            fw += x[j]*f[jx+i-j]; 
+	for (i = 0;i <= jk;i++) {
+	    for(j = 0,fw = 0.0;j <= jx;j++) {
+                fw += x[j] * f[jx + i - j];
+	    } 
         q[i] = fw;
 	}
 
 	jz = jk;
 recompute:
     /* distill q[] into iq[] reversingly */
-	for(i=0,j=jz,z=q[jz];j>0;i++,j--) {
-	    fw    =  (double)((int32_t)(twon24* z));
-	    iq[i] =  (int32_t)(z-two24*fw);
-	    z     =  q[j-1]+fw;
+	for(i = 0,j = jz,z = q[jz];j > 0;i++,j--) {
+	    fw = (double)((int32_t)(twon24 * z));
+	    iq[i] = (int32_t)(z - two24 * fw);
+	    z = q[j - 1] + fw;
 	}
 
     /* compute n */
-	z  = scalbn(z,q0);		/* actual value of z */
-	z -= 8.0*floor(z*0.125);		/* trim off integer >= 8 */
-	n  = (int32_t) z;
+	z = scalbn(z,q0);		/* actual value of z */
+	z -= 8.0 * floor(z * 0.125);		/* trim off integer >= 8 */
+	n = (int32_t) z;
 	z -= (double)n;
 	ih = 0;
-	if(q0>0) {	/* need iq[jz-1] to determine n */
-	    i  = (iq[jz-1]>>(24-q0)); n += i;
-	    iq[jz-1] -= i<<(24-q0);
-	    ih = iq[jz-1]>>(23-q0);
+	if(q0 > 0) {	/* need iq[jz-1] to determine n */
+	    i = (iq[jz - 1] >> (24 - q0)); n += i;
+	    iq[jz - 1] -= i << (24 - q0);
+	    ih = iq[jz - 1] >> (23 - q0);
 	}
-	else if(q0==0) ih = iq[jz-1]>>23;
-	else if(z>=0.5) ih=2;
+	else if(q0 == 0) {
+	    ih = iq[jz - 1] >> 23;
+	} else if(z >= 0.5) {
+	    ih = 2;
+	}
 
-	if(ih>0) {	/* q > 0.5 */
+	if(ih > 0) {	/* q > 0.5 */
 	    n += 1; carry = 0;
-	    for(i=0;i<jz ;i++) {	/* compute 1-q */
+	    for(i = 0;i < jz ;i++) {	/* compute 1-q */
 		j = iq[i];
-		if(carry==0) {
-		    if(j!=0) {
-			carry = 1; iq[i] = 0x1000000- j;
+		if(carry == 0) {
+		    if(j != 0) {
+			carry = 1; iq[i] = 0x1000000 - j;
 		    }
-		} else  iq[i] = 0xffffff - j;
+		} else {
+		    iq[i] = 0xffffff - j;
+		}
 	    }
-	    if(q0>0) {		/* rare case: chance is 1 in 12 */
+	    if(q0 > 0) {		/* rare case: chance is 1 in 12 */
 	        switch(q0) {
 	        case 1:
-	    	   iq[jz-1] &= 0x7fffff; break;
+	    	   iq[jz - 1] &= 0x7fffff; break;
 	    	case 2:
-	    	   iq[jz-1] &= 0x3fffff; break;
+	    	   iq[jz - 1] &= 0x3fffff; break;
 	        }
 	    }
-	    if(ih==2) {
+	    if(ih == 2) {
 		z = one - z;
-		if(carry!=0) z -= scalbn(one,q0);
+		if(carry != 0) {
+		    z -= scalbn(one,q0);
+		}
 	    }
 	}
 
     /* check if recomputation is needed */
-	if(z==zero) {
+	if(z == zero) {
 	    j = 0;
-	    for (i=jz-1;i>=jk;i--) j |= iq[i];
-	    if(j==0) { /* need recomputation */
-		for(k=1;iq[jk-k]==0;k++);   /* k = no. of terms needed */
+	    for (i = jz - 1;i >= jk;i--) {
+		j |= iq[i];
+	    }
+	    if(j == 0) { /* need recomputation */
+		for(k = 1;iq[jk - k] == 0;k++) {
+		    ;   /* k = no. of terms needed */
+		}
 
-		for(i=jz+1;i<=jz+k;i++) {   /* add q[jz+1] to q[jz+k] */
-		    f[jx+i] = (double) ipio2[jv+i];
-		    for(j=0,fw=0.0;j<=jx;j++) fw += x[j]*f[jx+i-j];
+		for(i = jz + 1;i <= jz + k;i++) {   /* add q[jz+1] to q[jz+k] */
+		    f[jx + i] = (double) ipio2[jv + i];
+		    for(j = 0,fw = 0.0;j <= jx;j++) {
+			fw += x[j] * f[jx + i - j];
+		    }
 		    q[i] = fw;
 		}
 		jz += k;
@@ -848,64 +874,76 @@ recompute:
 	}
 
     /* chop off zero terms */
-	if(z==0.0) {
+	if(z == 0.0) {
 	    jz -= 1; q0 -= 24;
-	    while(iq[jz]==0) { jz--; q0-=24;}
+	    while(iq[jz] == 0) { jz--; q0 -= 24;}
 	} else { /* break z into 24-bit if necessary */
 	    z = scalbn(z,-q0);
-	    if(z>=two24) {
-		fw = (double)((int32_t)(twon24*z));
-		iq[jz] = (int32_t)(z-two24*fw);
+	    if(z >= two24) {
+		fw = (double)((int32_t)(twon24 * z));
+		iq[jz] = (int32_t)(z - two24 * fw);
 		jz += 1; q0 += 24;
 		iq[jz] = (int32_t) fw;
-	    } else iq[jz] = (int32_t) z ;
+	    } else {
+		iq[jz] = (int32_t) z ;
+	    }
 	}
 
     /* convert integer "bit" chunk to floating-point value */
 	fw = scalbn(one,q0);
-	for(i=jz;i>=0;i--) {
-	    q[i] = fw*(double)iq[i]; fw*=twon24;
+	for(i = jz;i >= 0;i--) {
+	    q[i] = fw * (double)iq[i]; fw *= twon24;
 	}
 
     /* compute PIo2[0,...,jp]*q[jz,...,0] */
-	for(i=jz;i>=0;i--) {
-	    for(fw=0.0,k=0;k<=jp&&k<=jz-i;k++) fw += PIo2[k]*q[i+k];
-	    fq[jz-i] = fw;
+	for(i = jz;i >= 0;i--) {
+	    for(fw = 0.0,k = 0;k <= jp && k <= jz - i;k++) {
+		fw += PIo2[k] * q[i + k];
+	    }
+	    fq[jz - i] = fw;
 	}
 
     /* compress fq[] into y[] */
 	switch(prec) {
 	    case 0:
 		fw = 0.0;
-		for (i=jz;i>=0;i--) fw += fq[i];
-		y[0] = (ih==0)? fw: -fw;
+		for (i = jz;i >= 0;i--) {
+		    fw += fq[i];
+		}
+		y[0] = (ih == 0) ? fw : -fw;
 		break;
 	    case 1:
 	    case 2:
 		fw = 0.0;
-		for (i=jz;i>=0;i--) fw += fq[i];
-		y[0] = (ih==0)? fw: -fw;
-		fw = fq[0]-fw;
-		for (i=1;i<=jz;i++) fw += fq[i];
-		y[1] = (ih==0)? fw: -fw;
+		for (i = jz;i >= 0;i--) {
+		    fw += fq[i];
+		}
+		y[0] = (ih == 0) ? fw : -fw;
+		fw = fq[0] - fw;
+		for (i = 1;i <= jz;i++) {
+		    fw += fq[i];
+		}
+		y[1] = (ih == 0) ? fw : -fw;
 		break;
 	    case 3:	/* painful */
-		for (i=jz;i>0;i--) {
-		    fw      = fq[i-1]+fq[i];
-		    fq[i]  += fq[i-1]-fw;
-		    fq[i-1] = fw;
+		for (i = jz;i > 0;i--) {
+		    fw = fq[i - 1] + fq[i];
+		    fq[i] += fq[i - 1] - fw;
+		    fq[i - 1] = fw;
 		}
-		for (i=jz;i>1;i--) {
-		    fw      = fq[i-1]+fq[i];
-		    fq[i]  += fq[i-1]-fw;
-		    fq[i-1] = fw;
+		for (i = jz;i > 1;i--) {
+		    fw = fq[i - 1] + fq[i];
+		    fq[i] += fq[i - 1] - fw;
+		    fq[i - 1] = fw;
 		}
-		for (fw=0.0,i=jz;i>=2;i--) fw += fq[i];
-		if(ih==0) {
-		    y[0] =  fq[0]; y[1] =  fq[1]; y[2] =  fw;
+		for (fw = 0.0,i = jz;i >= 2;i--) {
+		    fw += fq[i];
+		}
+		if(ih == 0) {
+		    y[0] = fq[0]; y[1] = fq[1]; y[2] = fw;
 		} else {
 		    y[0] = -fq[0]; y[1] = -fq[1]; y[2] = -fw;
 		}
 	}
-	return n&7;
+	return n & 7;
 }

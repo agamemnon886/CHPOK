@@ -21,6 +21,9 @@
  * gives INT_MAX rather than FP_ILOGBNAN; the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /**
@@ -196,20 +199,24 @@ ilogbl(long double x)
 		/* denormalized */
 		if (u.bits.manh == 0) {
 			m = 1lu << (LDBL_MANL_SIZE - 1);
-			for (b = LDBL_MANH_SIZE; !(u.bits.manl & m); m >>= 1)
+			for (b = LDBL_MANH_SIZE; !(u.bits.manl & m); m >>= 1) {
 				b++;
+			}
 		} else {
 			m = 1lu << (LDBL_MANH_SIZE - 1);
-			for (b = 0; !(u.bits.manh & m); m >>= 1)
+			for (b = 0; !(u.bits.manh & m); m >>= 1) {
 				b++;
+			}
 		}
 		return (LDBL_MIN_EXP - b - 1);
-	} else if (u.bits.exp < (LDBL_MAX_EXP << 1) - 1)
+	} else if (u.bits.exp < (LDBL_MAX_EXP << 1) - 1) {
 		return (u.bits.exp - LDBL_MAX_EXP + 1);
+	}
 	feraiseexcept(FE_INVALID);
 	mask_nbit_l(u);
-	if (u.bits.manl != 0 || u.bits.manh != 0)
+	if (u.bits.manl != 0 || u.bits.manh != 0) {
 		return (FP_ILOGBNAN);
-	else
+	} else {
 		return (INT_MAX);
+	}
 }

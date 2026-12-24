@@ -29,6 +29,10 @@
  * the alias of the binary128 name (__weak_reference), which libpok doesn't
  * have, is left out; the file and the functions have Doxygen headers, with
  * their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -53,13 +57,13 @@ static const double one = 1.0;
 static const long double
 T3 = -3.33333333333333333017e-1L;
 static const double
-T5  =  1.3333333333333314e-1,		/*  0x1111111111110a.0p-55 */
-T7  = -5.3968253968210485e-2,		/* -0x1ba1ba1ba1a1a1.0p-57 */
-T9  =  2.1869488531393817e-2,		/*  0x1664f488172022.0p-58 */
+T5 = 1.3333333333333314e-1,		/*  0x1111111111110a.0p-55 */
+T7 = -5.3968253968210485e-2,		/* -0x1ba1ba1ba1a1a1.0p-57 */
+T9 = 2.1869488531393817e-2,		/*  0x1664f488172022.0p-58 */
 T11 = -8.8632352345964591e-3,		/* -0x1226e34bc138d5.0p-59 */
-T13 =  3.5921169709993771e-3,		/*  0x1d6d371d3e400f.0p-61 */
+T13 = 3.5921169709993771e-3,		/*  0x1d6d371d3e400f.0p-61 */
 T15 = -1.4555786415756001e-3,		/* -0x17d923aa63814d.0p-62 */
-T17 =  5.8645267876296793e-4,		/*  0x13378589b85aa7.0p-63 */
+T17 = 5.8645267876296793e-4,		/*  0x13378589b85aa7.0p-63 */
 T19 = -2.1121033571392224e-4;		/* -0x1baf0af80c4090.0p-65 */
 
 /**
@@ -103,7 +107,7 @@ T19 = -2.1121033571392224e-4;		/* -0x1baf0af80c4090.0p-65 */
  * - @hlrid{HLRQ_LIBM_TANHL_X86_64_DIVL_01}: If @p a and @p d are equal and in
  *   [0.75, 11], @p b and @p e are equal and less than an ulp of @p a in
  *   magnitude, @p c is -0.5 and @p f is 0.5 (as @p tanhl() calls it), @p divl()
- *   shall return @p{(a + b + c)/(d + e + f)}, within 1 ulp of the exact value
+ *   shall return @p{(a + b + c) / (d + e + f)}, within 1 ulp of the exact value
  *   when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_HYP_006, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_TANHL_X86_64_DIVL_01}
@@ -251,33 +255,33 @@ divl(long double a, long double b, long double c, long double d,
  * @llr
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_01}: @p tanhl() shall set @p jx with
  *   @p{GET_LDBL_EXPSIGN()} called with @p jx and @p x (the bits of the sign and
- *   the exponent of @p x) and @p ix to @p{jx&0x7fff}.
+ *   the exponent of @p x) and @p ix to @p{jx & 0x7fff}.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_01,
  *     HLRQ_LIBM_TANHL_X86_64_TANHL_02, HLRQ_LIBM_TANHL_X86_64_TANHL_03,
  *     HLRQ_LIBM_TANHL_X86_64_TANHL_04}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_02}: If @p ix is at least @p{0x7fff}
  *   (@p x is an infinity or a NaN) and @p jx is at least 0, @p tanhl() shall
- *   return @p{one/x+one}.
+ *   return @p{one / x + one}.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_03,
  *     HLRQ_LIBM_TANHL_X86_64_TANHL_04}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_03}: If @p ix is at least @p{0x7fff}
- *   and @p jx is less than 0, @p tanhl() shall return @p{one/x-one}.
+ *   and @p jx is less than 0, @p tanhl() shall return @p{one / x - one}.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_03,
  *     HLRQ_LIBM_TANHL_X86_64_TANHL_04}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_04}: If @p ix is less than
- *   @p{LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2} and @p x is equal to 0, @p tanhl()
- *   shall return @p x.
+ *   @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2} and @p x is equal to 0,
+ *   @p tanhl() shall return @p x.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_02}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_05}: If @p ix is less than
- *   @p{LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2} and @p x is not equal to 0,
+ *   @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2} and @p x is not equal to 0,
  *   @p tanhl() shall return @p{(0x1p200 * x - x) * 0x1p-200}.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_01}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_06}: If @p ix is less than @p{0x3ffd}
  *   (@p x is less than 0.25 in magnitude) and not less than
- *   @p{LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2}, @p tanhl() shall set @p x2 to
- *   @p{x*x} and @p x4 to @p{x2*x2}, and return @p{((T19*x2 + T17)*x4 +
- *   (T15*x2 + T13))*(x2*x*x2*x4*x4) + ((T11*x2 + T9)*x4 + (T7*x2 +
- *   T5))*(x2*x*x2) + T3*(x2*x) + x}.
+ *   @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2}, @p tanhl() shall set @p x2 to
+ *   @p{x * x} and @p x4 to @p{x2 * x2}, and return @p{((T19 * x2 + T17) * x4 +
+ *   (T15 * x2 + T13)) * (x2 * x * x2 * x4 * x4) + ((T11 * x2 + T9) * x4 + (T7 *
+ *   x2 + T5)) * (x2 * x * x2) + T3 * (x2 * x) + x}.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_01}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_07}: If @p ix is at least @p{0x3ffd}
  *   and @p ix is less than @p{0x7fff}, and either @p ix is less than @p{0x4004}
@@ -297,7 +301,7 @@ divl(long double a, long double b, long double c, long double d,
  *   or the result of @p fabsl() called with @p x is less than 40, and either
  *   @p ix is not less than @p{0x4001} or the result of @p fabsl() called with
  *   @p x is not less than 1.5, @p tanhl() shall then set @p z to @p{one -
- *   one/(lo+0.5+hi)}.
+ *   one / (lo + 0.5 + hi)}.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_01}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_10}: If @p ix is at least @p{0x4004}
  *   and less than @p{0x7fff} and the result of @p fabsl() called with @p x is
@@ -305,21 +309,21 @@ divl(long double a, long double b, long double c, long double d,
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_01}
  * - @llrid{LLRQ_LIBM_TANHL_X86_64_TANHL_11}: If @p ix is at least @p{0x3ffd}
  *   and less than @p{0x7fff}, @p tanhl() shall then set @p s to -1 if @p jx is
- *   less than 0 and to 1 if it is not, and return @p{s*z}.
+ *   less than 0 and to 1 if it is not, and return @p{s * z}.
  *   @traced_from{HLRQ_LIBM_TANHL_X86_64_TANHL_01}
  *
  * @design
  * 1. Use the macro @p GET_LDBL_EXPSIGN() with the arguments @p jx and @p x.
  *    @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_01}
- * 2. Set @p ix to @p{jx&0x7fff}. @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_01}
+ * 2. Set @p ix to @p{jx & 0x7fff}. @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_01}
  * 3. If @p ix is greater than or equal to @p{0x7fff}:
  *    @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_02},
  *    @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_03}
  *    1. If @p jx is greater than or equal to @p 0:
  *       @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_02}
- *       1. Return @p{one/x+one}.
+ *       1. Return @p{one / x + one}.
  *    2. Otherwise: @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_03}
- *       1. Return @p{one/x-one}.
+ *       1. Return @p{one / x - one}.
  * 4. If @p ix is less than @p{0x4004} or the result of @p fabsl() called with
  *    the argument @p x is less than @p 40:
  *    @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_04},
@@ -328,17 +332,18 @@ divl(long double a, long double b, long double c, long double d,
  *    @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_07},
  *    @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_08},
  *    @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_09}
- *    1. If @p ix is less than @p{LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2}:
+ *    1. If @p ix is less than @p{LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2}:
  *       @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_04},
  *       @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_05}
  *       1. Return @p x if @p x is equal to @p 0, and @p{(0x1p200 * x - x) *
  *          0x1p-200} if it is not.
  *    2. If @p ix is less than @p{0x3ffd}:
  *       @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_06}
- *       1. Set @p x2 to @p{x*x}.
- *       2. Set @p x4 to @p{x2*x2}.
- *       3. Return @p{((T19*x2 + T17)*x4 + (T15*x2 + T13))*(x2*x*x2*x4*x4) +
- *          ((T11*x2 + T9)*x4 + (T7*x2 + T5))*(x2*x*x2) + T3*(x2*x) + x}.
+ *       1. Set @p x2 to @p{x * x}.
+ *       2. Set @p x4 to @p{x2 * x2}.
+ *       3. Return @p{((T19 * x2 + T17) * x4 + (T15 * x2 + T13)) * (x2 * x *
+ *          x2 * x4 * x4) + ((T11 * x2 + T9) * x4 + (T7 * x2 + T5)) * (x2 * x *
+ *          x2) + T3 * (x2 * x) + x}.
  *    3. Call @p fabsl() with the argument @p x, then @p{__k_hexpl()} with the
  *       arguments 2 times that result, @p{&hi} and @p{&lo}.
  *       @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_07}
@@ -348,13 +353,13 @@ divl(long double a, long double b, long double c, long double d,
  *       1. Call @p divl() with the arguments @p hi, @p lo, @p{-0.5}, @p hi,
  *          @p lo and @p{0.5}, and store the result in @p z.
  *    5. Otherwise: @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_09}
- *       1. Set @p z to @p{one - one/(lo+0.5+hi)}.
+ *       1. Set @p z to @p{one - one / (lo + 0.5 + hi)}.
  * 5. Otherwise: @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_10}
  *    1. Set @p z to @p{one - tiny}.
  * 6. Set @p s to @p 1. @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_11}
  * 7. If @p jx is less than @p 0: @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_11}
  *    1. Set @p s to @p -1.
- * 8. Return @p{s*z}. @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_11}
+ * 8. Return @p{s * z}. @llrref{LLRQ_LIBM_TANHL_X86_64_TANHL_11}
  *
  * @calls
  * - fabsl()
@@ -368,38 +373,44 @@ tanhl(long double x)
 	int16_t jx,ix;
 
 	GET_LDBL_EXPSIGN(jx,x);
-	ix = jx&0x7fff;
+	ix = jx & 0x7fff;
 
     /* x is INF or NaN */
-	if(ix>=0x7fff) {
-	    if (jx>=0) return one/x+one;    /* tanh(+-inf)=+-1 */
-	    else       return one/x-one;    /* tanh(NaN) = NaN */
+	if(ix >= 0x7fff) {
+	    if (jx >= 0) {
+		return one / x + one;    /* tanh(+-inf)=+-1 */
+	    } else {
+		return one / x - one;    /* tanh(NaN) = NaN */
+	    }
 	}
 
     /* |x| < 40 */
 	if (ix < 0x4004 || fabsl(x) < 40) {	/* |x|<40 */
-	    if (ix<LDBL_EXP_BIAS-(LDBL_MANT_DIG+1)/2) {	/* |x|<TINY */
+	    if (ix < LDBL_EXP_BIAS - (LDBL_MANT_DIG + 1) / 2) {	/* |x|<TINY */
 		/* tanh(+-0) = +0; tanh(tiny) = tiny(-+) with inexact: */
 		return (x == 0 ? x : (0x1p200 * x - x) * 0x1p-200);
 	    }
-	    if (ix<0x3ffd) {		/* |x|<0.25 */
-		x2 = x*x;
-		x4 = x2*x2;
-		return(((T19*x2 + T17)*x4 + (T15*x2 + T13))*(x2*x*x2*x4*x4) +
-		    ((T11*x2 + T9)*x4 + (T7*x2 + T5))*(x2*x*x2) +
-		    T3*(x2*x) + x);
+	    if (ix < 0x3ffd) {		/* |x|<0.25 */
+		x2 = x * x;
+		x4 = x2 * x2;
+		return(((T19 * x2 + T17) * x4 + (T15 * x2 + T13)) *
+		    (x2 * x * x2 * x4 * x4) + ((T11 * x2 + T9) * x4 +
+		    (T7 * x2 + T5)) * (x2 * x * x2) + T3 * (x2 * x) + x);
 	    }
-	    __k_hexpl(2*fabsl(x), &hi, &lo);
-	    if (ix<0x4001 && fabsl(x) < 1.5)	/* |x|<1.5 */
+	    __k_hexpl(2 * fabsl(x), &hi, &lo);
+	    if (ix < 0x4001 && fabsl(x) < 1.5) {	/* |x|<1.5 */
 		z = divl(hi, lo, -0.5, hi, lo, 0.5);
-	    else
-		z = one - one/(lo+0.5+hi);
+	    } else {
+		z = one - one / (lo + 0.5 + hi);
+	    }
     /* |x| >= 40, return +-1 */
 	} else {
 	    z = one - tiny;		/* raise inexact flag */
 	}
 	s = 1;
-	if (jx<0) s = -1;
-	return(s*z);
+	if (jx < 0) {
+	    s = -1;
+	}
+	return(s * z);
 }
 

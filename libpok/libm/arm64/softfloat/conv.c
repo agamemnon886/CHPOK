@@ -47,7 +47,9 @@
  * names of the external functions are reserved ones (__sf_ for softfloat_); the
  * structures and the unions are the typedefs of softfloat.h; the switches of
  * the configuration are resolved (SOFTFLOAT_FAST_INT64, little endian); the
- * file and the functions have Doxygen headers, with their requirements.
+ * file and the functions have Doxygen headers, with their requirements. One
+ * space on each side of the binary operators, also in the code that the
+ * comments quote; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -146,7 +148,7 @@
  * - @llrid{LLRQ_LIBM_CONV___EXTENDSFTF2_06}: If @p exp is not 0xFF and @p exp
  *   or @p frac is not 0, @p{__extendsftf2()} shall return the number with the
  *   sign @p sign, whose bits are @p{packToF128UI64( sign, exp + 0x3F80,
- *   (uint_fast64_t) frac<<25 )}, with @p exp and @p frac normalized if @p exp
+ *   (uint_fast64_t) frac << 25 )}, with @p exp and @p frac normalized if @p exp
  *   was 0, and 64 bits 0.
  *   @traced_from{HLRQ_LIBM_CONV___EXTENDSFTF2_01}
  *
@@ -185,7 +187,7 @@
  *    4. Set @p frac to @p normExpSig.sig.
  *       @llrref{LLRQ_LIBM_CONV___EXTENDSFTF2_05}
  * 8. Set @p uiZ.v64 to @p{packToF128UI64( sign, exp + 0x3F80, (uint_fast64_t)
- *    frac<<25 )}. @llrref{LLRQ_LIBM_CONV___EXTENDSFTF2_06}
+ *    frac << 25 )}. @llrref{LLRQ_LIBM_CONV___EXTENDSFTF2_06}
  * 9. Set @p uiZ.v0 to @p 0. @llrref{LLRQ_LIBM_CONV___EXTENDSFTF2_06}
  * 10. Label @p{uiZ}: @llrref{LLRQ_LIBM_CONV___EXTENDSFTF2_02},
  *     @llrref{LLRQ_LIBM_CONV___EXTENDSFTF2_03},
@@ -220,7 +222,7 @@ float128_t __extendsftf2( float32_t a )
     uA.f = a;
     uiA = uA.ui;
     sign = signF32UI( uiA );
-    exp  = expF32UI( uiA );
+    exp = expF32UI( uiA );
     frac = fracF32UI( uiA );
     if ( exp == 0xFF ) {
         if ( frac ) {
@@ -228,22 +230,22 @@ float128_t __extendsftf2( float32_t a )
             uiZ = __sf_commonNaNToF128UI( &commonNaN );
         } else {
             uiZ.v64 = packToF128UI64( sign, 0x7FFF, 0 );
-            uiZ.v0  = 0;
+            uiZ.v0 = 0;
         }
         goto uiZ;
     }
     if ( ! exp ) {
         if ( ! frac ) {
             uiZ.v64 = packToF128UI64( sign, 0, 0 );
-            uiZ.v0  = 0;
+            uiZ.v0 = 0;
             goto uiZ;
         }
         normExpSig = __sf_normSubnormalF32Sig( frac );
         exp = normExpSig.exp - 1;
         frac = normExpSig.sig;
     }
-    uiZ.v64 = packToF128UI64( sign, exp + 0x3F80, (uint_fast64_t) frac<<25 );
-    uiZ.v0  = 0;
+    uiZ.v64 = packToF128UI64( sign, exp + 0x3F80, (uint_fast64_t) frac << 25 );
+    uiZ.v0 = 0;
  uiZ:
     uZ.ui = uiZ;
     return uZ.f;
@@ -414,7 +416,7 @@ float128_t __extenddftf2( float64_t a )
     uA.f = a;
     uiA = uA.ui;
     sign = signF64UI( uiA );
-    exp  = expF64UI( uiA );
+    exp = expF64UI( uiA );
     frac = fracF64UI( uiA );
     if ( exp == 0x7FF ) {
         if ( frac ) {
@@ -422,14 +424,14 @@ float128_t __extenddftf2( float64_t a )
             uiZ = __sf_commonNaNToF128UI( &commonNaN );
         } else {
             uiZ.v64 = packToF128UI64( sign, 0x7FFF, 0 );
-            uiZ.v0  = 0;
+            uiZ.v0 = 0;
         }
         goto uiZ;
     }
     if ( ! exp ) {
         if ( ! frac ) {
             uiZ.v64 = packToF128UI64( sign, 0, 0 );
-            uiZ.v0  = 0;
+            uiZ.v0 = 0;
             goto uiZ;
         }
         normExpSig = __sf_normSubnormalF64Sig( frac );
@@ -438,7 +440,7 @@ float128_t __extenddftf2( float64_t a )
     }
     frac128 = __sf_shortShiftLeft128( 0, frac, 60 );
     uiZ.v64 = packToF128UI64( sign, exp + 0x3C00, frac128.v64 );
-    uiZ.v0  = frac128.v0;
+    uiZ.v0 = frac128.v0;
  uiZ:
     uZ.ui = uiZ;
     return uZ.f;
@@ -633,9 +635,9 @@ float32_t __trunctfsf2( float128_t a )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
-    sign  = signF128UI64( uiA64 );
-    exp   = expF128UI64( uiA64 );
+    uiA0 = uA.ui.v0;
+    sign = signF128UI64( uiA64 );
+    exp = expF128UI64( uiA64 );
     frac64 = fracF128UI64( uiA64 ) | (uiA0 != 0);
     if ( exp == 0x7FFF ) {
         if ( frac64 ) {
@@ -855,11 +857,11 @@ float64_t __trunctfdf2( float128_t a )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
-    sign  = signF128UI64( uiA64 );
-    exp   = expF128UI64( uiA64 );
+    uiA0 = uA.ui.v0;
+    sign = signF128UI64( uiA64 );
+    exp = expF128UI64( uiA64 );
     frac64 = fracF128UI64( uiA64 );
-    frac0  = uiA0;
+    frac0 = uiA0;
     if ( exp == 0x7FFF ) {
         if ( frac64 | frac0 ) {
             __sf_f128UIToCommonNaN( uiA64, uiA0, &commonNaN );
@@ -1042,8 +1044,9 @@ float64_t __trunctfdf2( float128_t a )
  *       @llrref{LLRQ_LIBM_CONV___FIXTFSI_08}
  * 10. Set the bits @p{UINT64_C( 0x0001000000000000 )} in @p sig64.
  *     @llrref{LLRQ_LIBM_CONV___FIXTFSI_09}
- * 11. Set @p absZ to @p{sig64>>shiftDist}. @llrref{LLRQ_LIBM_CONV___FIXTFSI_09}
- * 12. If @p{(uint_fast64_t) (uint_fast32_t) absZ<<shiftDist} is not equal to
+ * 11. Set @p absZ to @p{sig64 >> shiftDist}.
+ *     @llrref{LLRQ_LIBM_CONV___FIXTFSI_09}
+ * 12. If @p{(uint_fast64_t) (uint_fast32_t) absZ << shiftDist} is not equal to
  *     @p{sig64}: @llrref{LLRQ_LIBM_CONV___FIXTFSI_10}
  *     1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
  * 13. Return @p{-absZ} if @p sign is true, and @p absZ if it is false.
@@ -1064,8 +1067,8 @@ int32_t __fixtfsi( float128_t a )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
-    exp   = expF128UI64( uiA64 );
+    uiA0 = uA.ui.v0;
+    exp = expF128UI64( uiA64 );
     sig64 = fracF128UI64( uiA64 ) | (uiA0 != 0);
     shiftDist = 0x402F - exp;
     if ( 49 <= shiftDist ) {
@@ -1091,8 +1094,8 @@ int32_t __fixtfsi( float128_t a )
                 : sign ? i32_fromNegOverflow : i32_fromPosOverflow;
     }
     sig64 |= UINT64_C( 0x0001000000000000 );
-    absZ = sig64>>shiftDist;
-    if ( (uint_fast64_t) (uint_fast32_t) absZ<<shiftDist != sig64 ) {
+    absZ = sig64 >> shiftDist;
+    if ( (uint_fast64_t) (uint_fast32_t) absZ << shiftDist != sig64 ) {
         (void) feraiseexcept( FE_INEXACT );
     }
     return sign ? -absZ : absZ;
@@ -1277,9 +1280,9 @@ int32_t __fixtfsi( float128_t a )
  *       @llrref{LLRQ_LIBM_CONV___FIXTFDI_07}
  *    3. Set @p negShiftDist to @p{-shiftDist}.
  *       @llrref{LLRQ_LIBM_CONV___FIXTFDI_07}
- *    4. Set @p absZ to @p{sig64<<negShiftDist | sig0>>(shiftDist & 63)}.
+ *    4. Set @p absZ to @p{sig64 << negShiftDist | sig0 >> (shiftDist & 63)}.
  *       @llrref{LLRQ_LIBM_CONV___FIXTFDI_07}
- *    5. If @p{(uint64_t) (sig0<<negShiftDist)} is not equal to @p 0:
+ *    5. If @p{(uint64_t) (sig0 << negShiftDist)} is not equal to @p 0:
  *       @llrref{LLRQ_LIBM_CONV___FIXTFDI_08}
  *       1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
  * 10. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXTFDI_09},
@@ -1295,10 +1298,11 @@ int32_t __fixtfsi( float128_t a )
  *        2. Return @p 0.
  *     2. Set the bits @p{UINT64_C( 0x0001000000000000 )} in @p sig64.
  *        @llrref{LLRQ_LIBM_CONV___FIXTFDI_11}
- *     3. Set @p absZ to @p{sig64>>shiftDist}.
+ *     3. Set @p absZ to @p{sig64 >> shiftDist}.
  *        @llrref{LLRQ_LIBM_CONV___FIXTFDI_11}
- *     4. If @p sig0 is not equal to @p 0 or @p{(uint_fast64_t) absZ<<shiftDist}
- *        is not equal to @p{sig64}: @llrref{LLRQ_LIBM_CONV___FIXTFDI_12}
+ *     4. If @p sig0 is not equal to @p 0 or @p{(uint_fast64_t) absZ <<
+ *        shiftDist} is not equal to @p{sig64}:
+ *        @llrref{LLRQ_LIBM_CONV___FIXTFDI_12}
  *        1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
  * 11. Return @p{-absZ} if @p sign is true, and @p absZ if it is false.
  *     @llrref{LLRQ_LIBM_CONV___FIXTFDI_07},
@@ -1320,11 +1324,11 @@ int64_t __fixtfdi( float128_t a )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
-    sign  = signF128UI64( uiA64 );
-    exp   = expF128UI64( uiA64 );
+    uiA0 = uA.ui.v0;
+    sign = signF128UI64( uiA64 );
+    exp = expF128UI64( uiA64 );
     sig64 = fracF128UI64( uiA64 );
-    sig0  = uiA0;
+    sig0 = uiA0;
     shiftDist = 0x402F - exp;
     if ( shiftDist < 0 ) {
         if ( shiftDist < -14 ) {
@@ -1344,8 +1348,8 @@ int64_t __fixtfdi( float128_t a )
         }
         sig64 |= UINT64_C( 0x0001000000000000 );
         negShiftDist = -shiftDist;
-        absZ = sig64<<negShiftDist | sig0>>(shiftDist & 63);
-        if ( (uint64_t) (sig0<<negShiftDist) ) {
+        absZ = sig64 << negShiftDist | sig0 >> (shiftDist & 63);
+        if ( (uint64_t) (sig0 << negShiftDist) ) {
             (void) feraiseexcept( FE_INEXACT );
         }
     } else {
@@ -1356,8 +1360,8 @@ int64_t __fixtfdi( float128_t a )
             return 0;
         }
         sig64 |= UINT64_C( 0x0001000000000000 );
-        absZ = sig64>>shiftDist;
-        if ( sig0 || ((uint_fast64_t) absZ<<shiftDist != sig64) ) {
+        absZ = sig64 >> shiftDist;
+        if ( sig0 || ((uint_fast64_t) absZ << shiftDist != sig64) ) {
             (void) feraiseexcept( FE_INEXACT );
         }
     }
@@ -1500,8 +1504,9 @@ int64_t __fixtfdi( float128_t a )
  *       true and @p{ui32_fromPosOverflow} if it is false.
  * 10. Set the bits @p{UINT64_C( 0x0001000000000000 )} in @p sig64.
  *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_07}
- * 11. Set @p z to @p{sig64>>shiftDist}. @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_07}
- * 12. If @p{(uint_fast64_t) z<<shiftDist} is not equal to @p{sig64}:
+ * 11. Set @p z to @p{sig64 >> shiftDist}.
+ *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_07}
+ * 12. If @p{(uint_fast64_t) z << shiftDist} is not equal to @p{sig64}:
  *     @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_08}
  *     1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
  * 13. Return @p z. @llrref{LLRQ_LIBM_CONV___FIXUNSTFSI_07}
@@ -1521,8 +1526,8 @@ uint32_t __fixunstfsi( float128_t a )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
-    exp   = expF128UI64( uiA64 );
+    uiA0 = uA.ui.v0;
+    exp = expF128UI64( uiA64 );
     sig64 = fracF128UI64( uiA64 ) | (uiA0 != 0);
     shiftDist = 0x402F - exp;
     if ( 49 <= shiftDist ) {
@@ -1539,8 +1544,8 @@ uint32_t __fixunstfsi( float128_t a )
                 : sign ? ui32_fromNegOverflow : ui32_fromPosOverflow;
     }
     sig64 |= UINT64_C( 0x0001000000000000 );
-    z = sig64>>shiftDist;
-    if ( (uint_fast64_t) z<<shiftDist != sig64 ) {
+    z = sig64 >> shiftDist;
+    if ( (uint_fast64_t) z << shiftDist != sig64 ) {
         (void) feraiseexcept( FE_INEXACT );
     }
     return z;
@@ -1699,9 +1704,9 @@ uint32_t __fixunstfsi( float128_t a )
  *       @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_05}
  *    3. Set @p negShiftDist to @p{-shiftDist}.
  *       @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_05}
- *    4. Set @p z to @p{sig64<<negShiftDist | sig0>>(shiftDist & 63)}.
+ *    4. Set @p z to @p{sig64 << negShiftDist | sig0 >> (shiftDist & 63)}.
  *       @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_05}
- *    5. If @p{(uint64_t) (sig0<<negShiftDist)} is not equal to @p 0:
+ *    5. If @p{(uint64_t) (sig0 << negShiftDist)} is not equal to @p 0:
  *       @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_06}
  *       1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
  * 10. Otherwise: @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_03},
@@ -1720,9 +1725,9 @@ uint32_t __fixunstfsi( float128_t a )
  *        1. Go to the label @p{invalid}.
  *     3. Set the bits @p{UINT64_C( 0x0001000000000000 )} in @p sig64.
  *        @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_09}
- *     4. Set @p z to @p{sig64>>shiftDist}.
+ *     4. Set @p z to @p{sig64 >> shiftDist}.
  *        @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_09}
- *     5. If @p sig0 is not equal to @p 0 or @p{z<<shiftDist} is not equal to
+ *     5. If @p sig0 is not equal to @p 0 or @p{z << shiftDist} is not equal to
  *        @p{sig64}: @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_10}
  *        1. Call @p feraiseexcept() with the argument @p{FE_INEXACT}.
  * 11. Return @p z. @llrref{LLRQ_LIBM_CONV___FIXUNSTFDI_05},
@@ -1757,18 +1762,20 @@ uint64_t __fixunstfdi( float128_t a )
 
     uA.f = a;
     uiA64 = uA.ui.v64;
-    uiA0  = uA.ui.v0;
-    sign  = signF128UI64( uiA64 );
-    exp   = expF128UI64( uiA64 );
+    uiA0 = uA.ui.v0;
+    sign = signF128UI64( uiA64 );
+    exp = expF128UI64( uiA64 );
     sig64 = fracF128UI64( uiA64 );
-    sig0  = uiA0;
+    sig0 = uiA0;
     shiftDist = 0x402F - exp;
     if ( shiftDist < 0 ) {
-        if ( sign || (shiftDist < -15) ) goto invalid;
+        if ( sign || (shiftDist < -15) ) {
+            goto invalid;
+        }
         sig64 |= UINT64_C( 0x0001000000000000 );
         negShiftDist = -shiftDist;
-        z = sig64<<negShiftDist | sig0>>(shiftDist & 63);
-        if ( (uint64_t) (sig0<<negShiftDist) ) {
+        z = sig64 << negShiftDist | sig0 >> (shiftDist & 63);
+        if ( (uint64_t) (sig0 << negShiftDist) ) {
             (void) feraiseexcept( FE_INEXACT );
         }
     } else {
@@ -1778,10 +1785,12 @@ uint64_t __fixunstfdi( float128_t a )
             }
             return 0;
         }
-        if ( sign ) goto invalid;
+        if ( sign ) {
+            goto invalid;
+        }
         sig64 |= UINT64_C( 0x0001000000000000 );
-        z = sig64>>shiftDist;
-        if ( sig0 || (z<<shiftDist != sig64) ) {
+        z = sig64 >> shiftDist;
+        if ( sig0 || (z << shiftDist != sig64) ) {
             (void) feraiseexcept( FE_INEXACT );
         }
     }
@@ -1841,7 +1850,7 @@ uint64_t __fixunstfdi( float128_t a )
  *   @traced_from{HLRQ_LIBM_CONV___FLOATSITF_01}
  * - @llrid{LLRQ_LIBM_CONV___FLOATSITF_03}: If @p a is not 0, @p{__floatsitf()}
  *   shall return the number whose bits are @p{packToF128UI64( sign, 0x402E -
- *   shiftDist, (uint_fast64_t) absA<<shiftDist )} and 64 bits 0.
+ *   shiftDist, (uint_fast64_t) absA << shiftDist )} and 64 bits 0.
  *   @traced_from{HLRQ_LIBM_CONV___FLOATSITF_01}
  *
  * @design
@@ -1856,7 +1865,7 @@ uint64_t __fixunstfdi( float128_t a )
  *       @p shiftDist to its result plus @p 17.
  *       @llrref{LLRQ_LIBM_CONV___FLOATSITF_02}
  *    4. Set @p uiZ64 to @p{packToF128UI64( sign, 0x402E - shiftDist,
- *       (uint_fast64_t) absA<<shiftDist )}.
+ *       (uint_fast64_t) absA << shiftDist )}.
  *       @llrref{LLRQ_LIBM_CONV___FLOATSITF_03}
  * 3. Set @p uZ.ui.v64 to @p uiZ64. @llrref{LLRQ_LIBM_CONV___FLOATSITF_01},
  *    @llrref{LLRQ_LIBM_CONV___FLOATSITF_03}
@@ -1883,10 +1892,10 @@ float128_t __floatsitf( int32_t a )
         shiftDist = __sf_countLeadingZeros32( absA ) + 17;
         uiZ64 =
             packToF128UI64(
-                sign, 0x402E - shiftDist, (uint_fast64_t) absA<<shiftDist );
+                sign, 0x402E - shiftDist, (uint_fast64_t) absA << shiftDist );
     }
     uZ.ui.v64 = uiZ64;
-    uZ.ui.v0  = 0;
+    uZ.ui.v0 = 0;
     return uZ.f;
 
 }
@@ -1969,7 +1978,7 @@ float128_t __floatsitf( int32_t a )
  *       @llrref{LLRQ_LIBM_CONV___FLOATDITF_02}
  *    4. If @p shiftDist is greater than or equal to @p 64:
  *       @llrref{LLRQ_LIBM_CONV___FLOATDITF_03}
- *       1. Set @p zSig.v64 to @p{absA<<(shiftDist - 64)}.
+ *       1. Set @p zSig.v64 to @p{absA << (shiftDist - 64)}.
  *       2. Set @p zSig.v0 to @p 0.
  *    5. Otherwise: @llrref{LLRQ_LIBM_CONV___FLOATDITF_04}
  *       1. Call @p{__sf_shortShiftLeft128()} with the arguments @p 0, @p absA
@@ -2000,22 +2009,22 @@ float128_t __floatditf( int64_t a )
 
     if ( ! a ) {
         uiZ64 = 0;
-        uiZ0  = 0;
+        uiZ0 = 0;
     } else {
         sign = (a < 0);
         absA = sign ? -(uint_fast64_t) a : (uint_fast64_t) a;
         shiftDist = __sf_countLeadingZeros64( absA ) + 49;
         if ( 64 <= shiftDist ) {
-            zSig.v64 = absA<<(shiftDist - 64);
-            zSig.v0  = 0;
+            zSig.v64 = absA << (shiftDist - 64);
+            zSig.v0 = 0;
         } else {
             zSig = __sf_shortShiftLeft128( 0, absA, shiftDist );
         }
         uiZ64 = packToF128UI64( sign, 0x406E - shiftDist, zSig.v64 );
-        uiZ0  = zSig.v0;
+        uiZ0 = zSig.v0;
     }
     uZ.ui.v64 = uiZ64;
-    uZ.ui.v0  = uiZ0;
+    uZ.ui.v0 = uiZ0;
     return uZ.f;
 
 }
@@ -2064,7 +2073,7 @@ float128_t __floatditf( int64_t a )
  *   @traced_from{HLRQ_LIBM_CONV___FLOATUNSITF_01}
  * - @llrid{LLRQ_LIBM_CONV___FLOATUNSITF_03}: If @p a is not 0,
  *   @p{__floatunsitf()} shall return the number whose bits are
- *   @p{packToF128UI64( 0, 0x402E - shiftDist, (uint_fast64_t) a<<shiftDist )}
+ *   @p{packToF128UI64( 0, 0x402E - shiftDist, (uint_fast64_t) a << shiftDist )}
  *   and 64 bits 0.
  *   @traced_from{HLRQ_LIBM_CONV___FLOATUNSITF_01}
  *
@@ -2076,7 +2085,7 @@ float128_t __floatditf( int64_t a )
  *       @p shiftDist to its result plus @p 17.
  *       @llrref{LLRQ_LIBM_CONV___FLOATUNSITF_02}
  *    2. Set @p uiZ64 to @p{packToF128UI64( 0, 0x402E - shiftDist,
- *       (uint_fast64_t) a<<shiftDist )}.
+ *       (uint_fast64_t) a << shiftDist )}.
  *       @llrref{LLRQ_LIBM_CONV___FLOATUNSITF_03}
  * 3. Set @p uZ.ui.v64 to @p uiZ64. @llrref{LLRQ_LIBM_CONV___FLOATUNSITF_01},
  *    @llrref{LLRQ_LIBM_CONV___FLOATUNSITF_03}
@@ -2099,10 +2108,10 @@ float128_t __floatunsitf( uint32_t a )
         shiftDist = __sf_countLeadingZeros32( a ) + 17;
         uiZ64 =
             packToF128UI64(
-                0, 0x402E - shiftDist, (uint_fast64_t) a<<shiftDist );
+                0, 0x402E - shiftDist, (uint_fast64_t) a << shiftDist );
     }
     uZ.ui.v64 = uiZ64;
-    uZ.ui.v0  = 0;
+    uZ.ui.v0 = 0;
     return uZ.f;
 
 }
@@ -2178,7 +2187,7 @@ float128_t __floatunsitf( uint32_t a )
  *       @llrref{LLRQ_LIBM_CONV___FLOATUNDITF_02}
  *    2. If @p shiftDist is greater than or equal to @p 64:
  *       @llrref{LLRQ_LIBM_CONV___FLOATUNDITF_03}
- *       1. Set @p zSig.v64 to @p{a<<(shiftDist - 64)}.
+ *       1. Set @p zSig.v64 to @p{a << (shiftDist - 64)}.
  *       2. Set @p zSig.v0 to @p 0.
  *    3. Otherwise: @llrref{LLRQ_LIBM_CONV___FLOATUNDITF_04}
  *       1. Call @p{__sf_shortShiftLeft128()} with the arguments @p 0, @p a and
@@ -2206,20 +2215,20 @@ float128_t __floatunditf( uint64_t a )
 
     if ( ! a ) {
         uiZ64 = 0;
-        uiZ0  = 0;
+        uiZ0 = 0;
     } else {
         shiftDist = __sf_countLeadingZeros64( a ) + 49;
         if ( 64 <= shiftDist ) {
-            zSig.v64 = a<<(shiftDist - 64);
-            zSig.v0  = 0;
+            zSig.v64 = a << (shiftDist - 64);
+            zSig.v0 = 0;
         } else {
             zSig = __sf_shortShiftLeft128( 0, a, shiftDist );
         }
         uiZ64 = packToF128UI64( 0, 0x406E - shiftDist, zSig.v64 );
-        uiZ0  = zSig.v0;
+        uiZ0 = zSig.v0;
     }
     uZ.ui.v64 = uiZ64;
-    uZ.ui.v0  = uiZ0;
+    uZ.ui.v0 = uiZ0;
     return uZ.f;
 
 }

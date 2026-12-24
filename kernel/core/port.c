@@ -69,6 +69,9 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. A port of
  * the wrong direction gives ENOTSUP, a process that may not wait EDEADLK (both
  * were POK_ERRNO_MODE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -377,7 +380,7 @@ void port_queuing_receive(pok_port_queuing_t* port, pok_thread_t* t)
     pok_bool_t message_discarded;
     pok_channel_queuing_r_consume_message(port->channel, &message_discarded);
 
-    t->wait_result = message_discarded? EOVERFLOW : EOK;
+    t->wait_result = message_discarded ? EOVERFLOW : EOK;
 }
 
 /**
@@ -1271,8 +1274,8 @@ out:
     pok_preemption_local_enable(); // Possible wait here
 
     *k_len = ((t->wait_result == EOK)
-              || (t->wait_result == EOVERFLOW))?
-        t->wait_len: // Success.
+              || (t->wait_result == EOVERFLOW)) ?
+        t->wait_len : // Success.
         0U; // Fail
 
     return t->wait_result;
@@ -2948,7 +2951,7 @@ int32_t pok_port_sampling_read(
          */
         port_sampling->last_message_validity =
             ((current_time - ts) <= port_sampling->refresh_period)
-            ? TRUE: FALSE;
+            ? TRUE : FALSE;
         ret = EOK;
     }
     else

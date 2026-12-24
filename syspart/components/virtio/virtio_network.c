@@ -43,6 +43,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote.
  */
 
 /**
@@ -376,7 +379,7 @@ static void read_mac_address(virtio_network_device_t *dev)
  *    2. Return.
  * 9. Set @p{desc->len} to @p{sizeof(*buf)}.
  * 10. Set @p{desc->flags} to @p{VRING_DESC_F_WRITE}.
- * 11. Set @p avail to @p{vq->vring.avail->idx & (vq->vring.num-1U)}.
+ * 11. Set @p avail to @p{vq->vring.avail->idx & (vq->vring.num - 1U)}.
  * 12. Set @p{vq->vring.avail->ring[avail]} to @p head.
  * 13. Call @p{__sync_synchronize()}.
  * 14. Increment @p{vq->vring.avail->idx}.
@@ -413,7 +416,7 @@ static void use_receive_buffer(virtio_network_device_t *dev,
     desc->len = sizeof(*buf);
     desc->flags = VRING_DESC_F_WRITE;
 
-    int32_t avail = vq->vring.avail->idx & (vq->vring.num-1U); // wrap around
+    int32_t avail = vq->vring.avail->idx & (vq->vring.num - 1U); // wrap around
     vq->vring.avail->ring[avail] = head;
     
     __sync_synchronize();
@@ -573,7 +576,7 @@ static void setup_receive_buffers(virtio_network_device_t *dev)
  * 20. Set @p{desc->len} to @p size.
  * 21. Set @p{desc->flags} to @p{0U}.
  * 22. Set @p{vq->free_index} to @p{desc->next}.
- * 23. Set @p avail to @p{vq->vring.avail->idx & (vq->vring.num-1U)}.
+ * 23. Set @p avail to @p{vq->vring.avail->idx & (vq->vring.num - 1U)}.
  * 24. Set @p{vq->vring.avail->ring[avail]} to @p head.
  * 25. Call @p{__sync_synchronize()}.
  * 26. Increment @p{vq->vring.avail->idx}.
@@ -649,7 +652,7 @@ int32_t send_frame(VIRTIO_NET_DEV * self,
     desc->flags = 0U;
     vq->free_index = desc->next;
 
-    int32_t avail = vq->vring.avail->idx & (vq->vring.num-1U); // wrap around
+    int32_t avail = vq->vring.avail->idx & (vq->vring.num - 1U); // wrap around
     vq->vring.avail->ring[avail] = head;
 
     __sync_synchronize();
@@ -692,7 +695,7 @@ int32_t send_frame(VIRTIO_NET_DEV * self,
  * 1. Set @p vq to the address of @p{(info->tx_vq)}.
  * 2. Call @p lock_preemption().
  * 3. While @p{vq->last_seen_used} is not equal to @p{vq->vring.used->idx}:
- *    1. Set @p index to @p{vq->last_seen_used & (vq->vring.num-1U)}.
+ *    1. Set @p index to @p{vq->last_seen_used & (vq->vring.num - 1U)}.
  *    2. Set @p e to the address of @p{vq->vring.used->ring[index]}.
  *    3. Set @p head to the address of @p{vq->vring.desc[e->id]}.
  *    4. Set @p tail to @p head.
@@ -720,7 +723,7 @@ static void reclaim_send_buffers(virtio_network_device_t *info)
     
     lock_preemption();
     while (vq->last_seen_used != vq->vring.used->idx) {
-        uint16_t index = vq->last_seen_used & (vq->vring.num-1U);
+        uint16_t index = vq->last_seen_used & (vq->vring.num - 1U);
         vring_used_elem_t *e = &vq->vring.used->ring[index];
         vring_desc_t *head = &vq->vring.desc[e->id];
         vring_desc_t *tail = head;
@@ -781,7 +784,7 @@ static void reclaim_send_buffers(virtio_network_device_t *info)
  * 3. Call @p lock_preemption().
  * 4. Set @p old_last_seen_used to @p{vq->last_seen_used}.
  * 5. While @p{vq->last_seen_used} is not equal to @p{vq->vring.used->idx}:
- *    1. Set @p index to @p{vq->last_seen_used & (vq->vring.num-1U)}.
+ *    1. Set @p index to @p{vq->last_seen_used & (vq->vring.num - 1U)}.
  *    2. Set @p e to the address of @p{vq->vring.used->ring[index]}.
  *    3. Set @p desc to the address of @p{vq->vring.desc[e->id]}.
  *    4. Call @p pok_phys_to_virt() with the argument @p{desc->addr}, and store
@@ -825,7 +828,7 @@ static void reclaim_receive_buffers(VIRTIO_NET_DEV *self)
     uint16_t old_last_seen_used = vq->last_seen_used;
 
     while (vq->last_seen_used != vq->vring.used->idx) {
-        uint16_t index = vq->last_seen_used & (vq->vring.num-1U);
+        uint16_t index = vq->last_seen_used & (vq->vring.num - 1U);
         vring_used_elem_t *e = &vq->vring.used->ring[index];
         vring_desc_t *desc = &vq->vring.desc[e->id];
 

@@ -26,6 +26,10 @@
  * comment of the tiny case on a line of its own (80 columns); the alias of the
  * binary128 name (__weak_reference), which libpok doesn't have, is left out;
  * the file and the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators, also in the code that the comments quote; the bodies of if,
+ * else and loops are in braces.
  */
 
 /**
@@ -42,10 +46,10 @@
 #include "math_private.h"
 
 static const long double
-one=  1.00000000000000000000e+00;
+one = 1.00000000000000000000e+00;
 
 static const long double
-pi =  3.14159265358979323846264338327950280e+00L;
+pi = 3.14159265358979323846264338327950280e+00L;
 
 /**
  * @funcname acosl
@@ -121,48 +125,48 @@ pi =  3.14159265358979323846264338327950280e+00L;
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_01, HLRQ_LIBM_ACOSL_ACOSL_02,
  *     HLRQ_LIBM_ACOSL_ACOSL_03, HLRQ_LIBM_ACOSL_ACOSL_04}
  * - @llrid{LLRQ_LIBM_ACOSL_ACOSL_02}: If @p expt is at least @p{LDBL_EXP_BIAS},
- *   @p expt is @p{LDBL_EXP_BIAS} and @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)}
- *   is 0 and @p expsign is greater than 0 (@p x is 1), @p acosl() shall return
- *   0.0.
+ *   @p expt is @p{LDBL_EXP_BIAS} and @p{((u.bits.manh & ~LDBL_NBIT) |
+ *   u.bits.manl)} is 0 and @p expsign is greater than 0 (@p x is 1), @p acosl()
+ *   shall return 0.0.
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_02}
  * - @llrid{LLRQ_LIBM_ACOSL_ACOSL_03}: If @p expt is at least @p{LDBL_EXP_BIAS},
- *   @p expt is @p{LDBL_EXP_BIAS} and @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)}
- *   is 0 and @p expsign is not greater than 0 (@p x is -1), @p acosl() shall
- *   return @p{pi+2.0*INVTRIGL_PIO2_LO}.
+ *   @p expt is @p{LDBL_EXP_BIAS} and @p{((u.bits.manh & ~LDBL_NBIT) |
+ *   u.bits.manl)} is 0 and @p expsign is not greater than 0 (@p x is -1),
+ *   @p acosl() shall return @p{pi + 2.0 * INVTRIGL_PIO2_LO}.
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_01}
  * - @llrid{LLRQ_LIBM_ACOSL_ACOSL_04}: If @p expt is at least @p{LDBL_EXP_BIAS}
  *   and either @p expt is not @p{LDBL_EXP_BIAS} or
- *   @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is not 0 (@p x is greater than 1
- *   in magnitude, an infinity or a NaN), @p acosl() shall return
- *   @p{(x-x)/(x-x)}.
+ *   @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is not 0 (@p x is greater
+ *   than 1 in magnitude, an infinity or a NaN), @p acosl() shall return @p{(x -
+ *   x) / (x - x)}.
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_03, HLRQ_LIBM_ACOSL_ACOSL_04}
  * - @llrid{LLRQ_LIBM_ACOSL_ACOSL_05}: If @p expt is less than
- *   @p{LDBL_EXP_BIAS-1} and @p expt is less than @p{LDBL_ACOS_CONST},
- *   @p acosl() shall return @p{INVTRIGL_PIO2_HI+INVTRIGL_PIO2_LO}.
+ *   @p{LDBL_EXP_BIAS - 1} and @p expt is less than @p{LDBL_ACOS_CONST},
+ *   @p acosl() shall return @p{INVTRIGL_PIO2_HI + INVTRIGL_PIO2_LO}.
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_01}
  * - @llrid{LLRQ_LIBM_ACOSL_ACOSL_06}: If @p expt is less than
- *   @p{LDBL_EXP_BIAS-1} and @p expt is not less than @p{LDBL_ACOS_CONST},
- *   @p acosl() shall set @p z to @p{x*x}, @p p to the result of @p{_ItL_P()}
+ *   @p{LDBL_EXP_BIAS - 1} and @p expt is not less than @p{LDBL_ACOS_CONST},
+ *   @p acosl() shall set @p z to @p{x * x}, @p p to the result of @p{_ItL_P()}
  *   called once with @p z, @p q to that of @p{_ItL_Q()} called once with @p z
- *   and @p r to @p{p/q}, and return @p{INVTRIGL_PIO2_HI - (x -
- *   (INVTRIGL_PIO2_LO-x*r))}.
+ *   and @p r to @p{p / q}, and return @p{INVTRIGL_PIO2_HI - (x -
+ *   (INVTRIGL_PIO2_LO - x * r))}.
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_01}
  * - @llrid{LLRQ_LIBM_ACOSL_ACOSL_07}: If @p expt is at least
- *   @p{LDBL_EXP_BIAS-1} and less than @p{LDBL_EXP_BIAS} and @p expsign is less
- *   than 0 (@p x is in (-1, -0.5]), @p acosl() shall set @p z to
- *   @p{(one+x)*0.5}, @p p to the result of @p{_ItL_P()} called once with @p z,
- *   @p q to that of @p{_ItL_Q()} called once with @p z, @p s to that of
- *   @p sqrtl() called once with @p z, @p r to @p{p/q} and @p w to
- *   @p{r*s-INVTRIGL_PIO2_LO}, and return @p{pi - 2.0*(s+w)}.
+ *   @p{LDBL_EXP_BIAS - 1} and less than @p{LDBL_EXP_BIAS} and @p expsign is
+ *   less than 0 (@p x is in (-1, -0.5]), @p acosl() shall set @p z to @p{(one +
+ *   x) * 0.5}, @p p to the result of @p{_ItL_P()} called once with @p z, @p q
+ *   to that of @p{_ItL_Q()} called once with @p z, @p s to that of @p sqrtl()
+ *   called once with @p z, @p r to @p{p / q} and @p w to @p{r * s -
+ *   INVTRIGL_PIO2_LO}, and return @p{pi - 2.0 * (s + w)}.
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_01}
  * - @llrid{LLRQ_LIBM_ACOSL_ACOSL_08}: If @p expt is at least
- *   @p{LDBL_EXP_BIAS-1} and less than @p{LDBL_EXP_BIAS} and @p expsign is not
+ *   @p{LDBL_EXP_BIAS - 1} and less than @p{LDBL_EXP_BIAS} and @p expsign is not
  *   less than 0 (@p x is in [0.5, 1)), @p acosl() shall set @p z to
- *   @p{(one-x)*0.5}, @p s to the result of @p sqrtl() called once with @p z,
- *   @p{u.e} to @p s, @p{u.bits.manl} to 0, @p df to @p{u.e}, @p c to
- *   @p{(z-df*df)/(s+df)}, @p p to the result of @p{_ItL_P()} called once with
- *   @p z, @p q to that of @p{_ItL_Q()} called once with @p z, @p r to @p{p/q}
- *   and @p w to @p{r*s+c}, and return @p{2.0*(df+w)}.
+ *   @p{(one - x) * 0.5}, @p s to the result of @p sqrtl() called once with
+ *   @p z, @p{u.e} to @p s, @p{u.bits.manl} to 0, @p df to @p{u.e}, @p c to
+ *   @p{(z - df * df) / (s + df)}, @p p to the result of @p{_ItL_P()} called
+ *   once with @p z, @p q to that of @p{_ItL_Q()} called once with @p z, @p r to
+ *   @p{p / q} and @p w to @p{r * s + c}, and return @p{2.0 * (df + w)}.
  *   @traced_from{HLRQ_LIBM_ACOSL_ACOSL_01, HLRQ_LIBM_ACOSL_ACOSL_02}
  *
  * @design
@@ -173,48 +177,48 @@ pi =  3.14159265358979323846264338327950280e+00L;
  *    @llrref{LLRQ_LIBM_ACOSL_ACOSL_02}, @llrref{LLRQ_LIBM_ACOSL_ACOSL_03},
  *    @llrref{LLRQ_LIBM_ACOSL_ACOSL_04}
  *    1. If @p expt is equal to @p{LDBL_EXP_BIAS} and
- *       @p{((u.bits.manh&~LDBL_NBIT)|u.bits.manl)} is equal to @p 0:
+ *       @p{((u.bits.manh & ~LDBL_NBIT) | u.bits.manl)} is equal to @p 0:
  *       @llrref{LLRQ_LIBM_ACOSL_ACOSL_02}, @llrref{LLRQ_LIBM_ACOSL_ACOSL_03}
  *       1. If @p expsign is greater than @p 0:
  *          @llrref{LLRQ_LIBM_ACOSL_ACOSL_02}
  *          1. Return @p{0.0}.
  *       2. Otherwise: @llrref{LLRQ_LIBM_ACOSL_ACOSL_03}
- *          1. Return @p{pi+2.0*INVTRIGL_PIO2_LO}.
- *    2. Return @p{(x-x)/(x-x)}. @llrref{LLRQ_LIBM_ACOSL_ACOSL_04}
- * 5. If @p expt is less than @p{LDBL_EXP_BIAS-1}:
+ *          1. Return @p{pi + 2.0 * INVTRIGL_PIO2_LO}.
+ *    2. Return @p{(x - x) / (x - x)}. @llrref{LLRQ_LIBM_ACOSL_ACOSL_04}
+ * 5. If @p expt is less than @p{LDBL_EXP_BIAS - 1}:
  *    @llrref{LLRQ_LIBM_ACOSL_ACOSL_05}, @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
  *    1. If @p expt is less than @p{LDBL_ACOS_CONST}:
  *       @llrref{LLRQ_LIBM_ACOSL_ACOSL_05}
- *       1. Return @p{INVTRIGL_PIO2_HI+INVTRIGL_PIO2_LO}.
- *    2. Set @p z to @p{x*x}. @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
+ *       1. Return @p{INVTRIGL_PIO2_HI + INVTRIGL_PIO2_LO}.
+ *    2. Set @p z to @p{x * x}. @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
  *    3. Call @p{_ItL_P()} with the argument @p z, and store the result in @p p.
  *       @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
  *    4. Call @p{_ItL_Q()} with the argument @p z, and store the result in @p q.
  *       @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
- *    5. Set @p r to @p{p/q}. @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
- *    6. Return @p{INVTRIGL_PIO2_HI - (x - (INVTRIGL_PIO2_LO-x*r))}.
+ *    5. Set @p r to @p{p / q}. @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
+ *    6. Return @p{INVTRIGL_PIO2_HI - (x - (INVTRIGL_PIO2_LO - x * r))}.
  *       @llrref{LLRQ_LIBM_ACOSL_ACOSL_06}
  * 6. Otherwise, if @p expsign is less than @p 0:
  *    @llrref{LLRQ_LIBM_ACOSL_ACOSL_07}
- *    1. Set @p z to @p{(one+x)*0.5}.
+ *    1. Set @p z to @p{(one + x) * 0.5}.
  *    2. Call @p{_ItL_P()} with the argument @p z, and store the result in @p p.
  *    3. Call @p{_ItL_Q()} with the argument @p z, and store the result in @p q.
  *    4. Call @p sqrtl() with the argument @p z, and store the result in @p s.
- *    5. Set @p r to @p{p/q}.
- *    6. Set @p w to @p{r*s-INVTRIGL_PIO2_LO}.
- *    7. Return @p{pi - 2.0*(s+w)}.
+ *    5. Set @p r to @p{p / q}.
+ *    6. Set @p w to @p{r * s - INVTRIGL_PIO2_LO}.
+ *    7. Return @p{pi - 2.0 * (s + w)}.
  * 7. Otherwise: @llrref{LLRQ_LIBM_ACOSL_ACOSL_08}
- *    1. Set @p z to @p{(one-x)*0.5}.
+ *    1. Set @p z to @p{(one - x) * 0.5}.
  *    2. Call @p sqrtl() with the argument @p z, and store the result in @p s.
  *    3. Set @p{u.e} to @p s.
  *    4. Set @p{u.bits.manl} to @p 0.
  *    5. Set @p df to @p{u.e}.
- *    6. Set @p c to @p{(z-df*df)/(s+df)}.
+ *    6. Set @p c to @p{(z - df * df) / (s + df)}.
  *    7. Call @p{_ItL_P()} with the argument @p z, and store the result in @p p.
  *    8. Call @p{_ItL_Q()} with the argument @p z, and store the result in @p q.
- *    9. Set @p r to @p{p/q}.
- *    10. Set @p w to @p{r*s+c}.
- *    11. Return @p{2.0*(df+w)}.
+ *    9. Set @p r to @p{p / q}.
+ *    10. Set @p w to @p{r * s + c}.
+ *    11. Return @p{2.0 * (df + w)}.
  *
  * @calls
  * - `_ItL_P()`
@@ -231,40 +235,45 @@ acosl(long double x)
 	expsign = u.xbits.expsign;
 	expt = expsign & 0x7fff;
 	if(expt >= LDBL_EXP_BIAS) {	/* |x| >= 1 */
-	    if(expt==LDBL_EXP_BIAS &&
-	       ((u.bits.manh&~LDBL_NBIT)|u.bits.manl)==0) {
-		if (expsign>0) return 0.0;	/* acos(1) = 0  */
-		else return pi+2.0*INVTRIGL_PIO2_LO;	/* acos(-1)= pi */
+	    if(expt == LDBL_EXP_BIAS &&
+	       ((u.bits.manh & ~LDBL_NBIT) | u.bits.manl) == 0) {
+		if (expsign > 0) {
+		    return 0.0;	/* acos(1) = 0  */
+		} else {
+		    return pi + 2.0 * INVTRIGL_PIO2_LO;	/* acos(-1)= pi */
+		}
 	    }
-	    return (x-x)/(x-x);		/* acos(|x|>1) is NaN */
+	    return (x - x) / (x - x);		/* acos(|x|>1) is NaN */
 	}
-	if(expt<LDBL_EXP_BIAS-1) {	/* |x| < 0.5 */
+	if(expt < LDBL_EXP_BIAS - 1) {	/* |x| < 0.5 */
 	    /* x tiny: acosl=pi/2 */
-	    if(expt<LDBL_ACOS_CONST) return INVTRIGL_PIO2_HI+INVTRIGL_PIO2_LO;
-	    z = x*x;
+	    if(expt < LDBL_ACOS_CONST) {
+		return INVTRIGL_PIO2_HI + INVTRIGL_PIO2_LO;
+	    }
+	    z = x * x;
 	    p = _ItL_P(z);
 	    q = _ItL_Q(z);
-	    r = p/q;
-	    return INVTRIGL_PIO2_HI - (x - (INVTRIGL_PIO2_LO-x*r));
-	} else  if (expsign<0) {	/* x < -0.5 */
-	    z = (one+x)*0.5;
+	    r = p / q;
+	    return INVTRIGL_PIO2_HI - (x - (INVTRIGL_PIO2_LO - x * r));
+	} else  if (expsign < 0) {	/* x < -0.5 */
+	    z = (one + x) * 0.5;
 	    p = _ItL_P(z);
 	    q = _ItL_Q(z);
 	    s = sqrtl(z);
-	    r = p/q;
-	    w = r*s-INVTRIGL_PIO2_LO;
-	    return pi - 2.0*(s+w);
+	    r = p / q;
+	    w = r * s - INVTRIGL_PIO2_LO;
+	    return pi - 2.0 * (s + w);
 	} else {			/* x > 0.5 */
-	    z = (one-x)*0.5;
+	    z = (one - x) * 0.5;
 	    s = sqrtl(z);
 	    u.e = s;
 	    u.bits.manl = 0;
 	    df = u.e;
-	    c  = (z-df*df)/(s+df);
+	    c = (z - df * df) / (s + df);
 	    p = _ItL_P(z);
 	    q = _ItL_Q(z);
-	    r = p/q;
-	    w = r*s+c;
-	    return 2.0*(df+w);
+	    r = p / q;
+	    w = r * s + c;
+	    return 2.0 * (df + w);
 	}
 }

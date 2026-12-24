@@ -58,6 +58,9 @@
  * codes, to the same return codes of ARINC 653; the results of the kernel are
  * int32_t instead of pok_ret_e. WRITE_SAMPLING_MESSAGE on a destination port
  * returns INVALID_MODE, as ARINC 653 requires, no longer INVALID_CONFIG.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -407,7 +410,7 @@ void READ_SAMPLING_MESSAGE (
     *LENGTH = length;
 
     if(core_ret == EOK){
-        *VALIDITY = core_validity? VALID : INVALID;
+        *VALIDITY = core_validity ? VALID : INVALID;
     }
 
     switch (core_ret) {
@@ -556,7 +559,8 @@ void GET_SAMPLING_PORT_STATUS (
         SAMPLING_PORT_STATUS->REFRESH_PERIOD = status.refresh;
         SAMPLING_PORT_STATUS->MAX_MESSAGE_SIZE = status.size;
         SAMPLING_PORT_STATUS->PORT_DIRECTION = (status.direction == POK_PORT_DIRECTION_OUT) ? SOURCE : DESTINATION;
-        SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY = status.validity? VALID : INVALID;
+        SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY = status.validity ? VALID :
+            INVALID;
     }
 
     switch (core_ret) {

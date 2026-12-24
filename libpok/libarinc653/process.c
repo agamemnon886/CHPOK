@@ -90,6 +90,9 @@
  * codes, to the same return codes of ARINC 653; the results of the kernel are
  * int32_t instead of pok_ret_e. A code of two meanings has a case for each of
  * its error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 
 /**
@@ -475,8 +478,8 @@ void CREATE_PROCESS (
         return;
     }
 
-    core_attr.priority        = (uint8_t) ATTRIBUTES->BASE_PRIORITY;
-    core_attr.period          = ATTRIBUTES->PERIOD;
+    core_attr.priority = (uint8_t) ATTRIBUTES->BASE_PRIORITY;
+    core_attr.period = ATTRIBUTES->PERIOD;
     if (ATTRIBUTES->DEADLINE == SOFT) {
         core_attr.deadline = DEADLINE_SOFT;
     } else if (ATTRIBUTES->DEADLINE == HARD) {
@@ -485,8 +488,8 @@ void CREATE_PROCESS (
         *RETURN_CODE = INVALID_PARAM;
         return;
     }
-    core_attr.time_capacity   = ATTRIBUTES->TIME_CAPACITY;
-    core_attr.stack_size      = ATTRIBUTES->STACK_SIZE;
+    core_attr.time_capacity = ATTRIBUTES->TIME_CAPACITY;
+    core_attr.stack_size = ATTRIBUTES->STACK_SIZE;
     core_ret = pok_thread_create (ATTRIBUTES->NAME, ATTRIBUTES->ENTRY_POINT,
         &core_attr, &core_process_id);
     switch (core_ret) {

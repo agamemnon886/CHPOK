@@ -19,6 +19,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-14: the struct types are used by their
  * typedef names.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
  */
 #include <pci_config.h>
 
@@ -26,7 +29,7 @@ pci_dev_config_t pci_configs[] = {
     {
         .bus = 0,
         .dev = 1,
-        .fn  = 0,
+        .fn = 0,
         .resources = {
             [PCI_RESOURCE_BAR0] = {
                 .addr = 0x21000000,
@@ -43,7 +46,7 @@ pci_dev_config_t pci_configs[] = {
     {
         .bus = 1,
         .dev = 0,
-        .fn  = 0,
+        .fn = 0,
         .resources = {
             [PCI_RESOURCE_BAR0] = {
                 .addr = 0x20000000,
@@ -56,7 +59,7 @@ pci_dev_config_t pci_configs[] = {
                 .type = PCI_RESOURCE_TYPE_BAR_MEM
             },
             [PCI_RESOURCE_ROM] = {
-                .addr =     0x30020000,
+                .addr = 0x30020000,
                 .pci_addr = 0x90020000,
                 .type = PCI_RESOURCE_TYPE_ROM
             }

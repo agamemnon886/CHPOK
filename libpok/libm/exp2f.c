@@ -32,6 +32,9 @@
  * assignment when FLT_EVAL_METHOD is 0, is written as one; the comment that
  * described the function is in its Doxygen header; the file and the function
  * have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -46,14 +49,14 @@
 
 
 static const float
-    redux   = 0x1.8p23f / EXP2F_TBLSIZE,
-    P1	    = 0x1.62e430p-1f,
-    P2	    = 0x1.ebfbe0p-3f,
-    P3	    = 0x1.c6b348p-5f,
-    P4	    = 0x1.3b2c9cp-7f;
+    redux = 0x1.8p23f / EXP2F_TBLSIZE,
+    P1 = 0x1.62e430p-1f,
+    P2 = 0x1.ebfbe0p-3f,
+    P3 = 0x1.c6b348p-5f,
+    P4 = 0x1.3b2c9cp-7f;
 
 static volatile float
-    huge    = 0x1p100f,
+    huge = 0x1p100f,
     twom100 = 0x1p-100f;
 
 static const double exp2ft[EXP2F_TBLSIZE] = {
@@ -248,15 +251,18 @@ exp2f(float x)
 	ix = hx & 0x7fffffff;		/* high word of |x| */
 	if(ix >= 0x43000000) {			/* |x| >= 128 */
 		if(ix >= 0x7f800000) {
-			if ((ix & 0x7fffff) != 0 || (hx & 0x80000000) == 0)
+			if ((ix & 0x7fffff) != 0 || (hx & 0x80000000) == 0) {
 				return (x + x);	/* x is NaN or +Inf */
-			else 
+			} else { 
 				return (0.0);	/* x is -Inf */
+			}
 		}
-		if(x >= 0x1.0p7f)
+		if(x >= 0x1.0p7f) {
 			return (huge * huge);	/* overflow */
-		if(x <= -0x1.2cp7f)
+		}
+		if(x <= -0x1.2cp7f) {
 			return (twom100 * twom100); /* underflow */
+		}
 	} else if (ix <= 0x33000000) {		/* |x| <= 0x1p-25 */
 		return (1.0f + x);
 	}

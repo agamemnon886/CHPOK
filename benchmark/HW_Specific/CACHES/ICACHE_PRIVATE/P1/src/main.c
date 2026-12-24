@@ -25,6 +25,9 @@
  * process stack is 8192 bytes (1000 to 2500 bytes overflowed on 64-bit
  * targets, whose call frames are larger).
  *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators.
+ *
  ******************************************************************************/
 
 #include <stdio.h>
@@ -103,10 +106,10 @@ int main()
     RETURN_CODE_TYPE       ret_type;
 
     /* Set flood manipulation process */
-    th_attr_flood.ENTRY_POINT   = flood_th;
-    th_attr_flood.DEADLINE      = HARD;
-    th_attr_flood.PERIOD        = 50000000;
-    th_attr_flood.STACK_SIZE    = 8192;
+    th_attr_flood.ENTRY_POINT = flood_th;
+    th_attr_flood.DEADLINE = HARD;
+    th_attr_flood.PERIOD = 50000000;
+    th_attr_flood.STACK_SIZE = 8192;
     th_attr_flood.TIME_CAPACITY = 50000000;
     th_attr_flood.BASE_PRIORITY = 1;
     memcpy(th_attr_flood.NAME, "FLOOD_A653\0", 11 * sizeof(char));

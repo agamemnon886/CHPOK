@@ -15,6 +15,9 @@
  * instead of an alias (__strong_reference); the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
+ * are in braces.
  */
 
 /*
@@ -189,8 +192,9 @@ long double scalbnl(long double x, int n)
 		if (n > 16383) {
 			x *= 0x1p16383L;
 			n -= 16383;
-			if (n > 16383)
+			if (n > 16383) {
 				n = 16383;
+			}
 		}
 	} else if (n < -16382) {
 		x *= 0x1p-16382L * 0x1p113L;
@@ -198,8 +202,9 @@ long double scalbnl(long double x, int n)
 		if (n < -16382) {
 			x *= 0x1p-16382L * 0x1p113L;
 			n += 16382 - 113;
-			if (n < -16382)
+			if (n < -16382) {
 				n = -16382;
+			}
 		}
 	}
 	u.e = 1.0;

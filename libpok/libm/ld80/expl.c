@@ -59,6 +59,9 @@
  * (inside the block that the line opens); the alias of the binary128 name
  * (__weak_reference), which libpok doesn't have, is left out; the file and the
  * functions have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
+ * binary operators; the bodies of if, else and loops are in braces.
  */
 
 /**
@@ -81,18 +84,18 @@ static const double
  * bits zero so that multiplication of it by n is exact.
  */
 INV_L = 1.8466496523378731e+2,		/*  0x171547652b82fe.0p-45 */
-L1 =  5.4152123484527692e-3,		/*  0x162e42ff000000.0p-60 */
+L1 = 5.4152123484527692e-3,		/*  0x162e42ff000000.0p-60 */
 L2 = -3.2819649005320973e-13,		/* -0x1718432a1b0e26.0p-94 */
 /*
  * Domain [-0.002708, 0.002708], range ~[-5.7136e-24, 5.7110e-24]:
  * |exp(x) - p(x)| < 2**-77.2
  * (0.002708 is ln2/(2*INTERVALS) rounded up a little).
  */
-A2 =  0.5,
-A3 =  1.6666666666666119e-1,		/*  0x15555555555490.0p-55 */
-A4 =  4.1666666666665887e-2,		/*  0x155555555554e5.0p-57 */
-A5 =  8.3333354987869413e-3,		/*  0x1111115b789919.0p-59 */
-A6 =  1.3888891738560272e-3;		/*  0x16c16c651633ae.0p-62 */
+A2 = 0.5,
+A3 = 1.6666666666666119e-1,		/*  0x15555555555490.0p-55 */
+A4 = 4.1666666666665887e-2,		/*  0x155555555554e5.0p-57 */
+A5 = 8.3333354987869413e-3,		/*  0x1111115b789919.0p-59 */
+A6 = 1.3888891738560272e-3;		/*  0x16c16c651633ae.0p-62 */
 
 /*
  * 2^(i/INTERVALS) for i in [0,INTERVALS] is represented by two values where
@@ -251,7 +254,7 @@ twom10000 = 0x1p-10000L;
 static const long double
 /* log(2**16384 - 0.5) rounded towards zero: */
 /* log(2**16384 - 0.5 + 1) rounded towards zero for expm1l() is the same: */
-o_threshold =  11356.5234062941439488L,
+o_threshold = 11356.5234062941439488L,
 /* log(2**(-16381-64-1)) rounded towards zero: */
 u_threshold = -11399.4985314888605581L;
 
@@ -267,7 +270,7 @@ u_threshold = -11399.4985314888605581L;
  */
 static const double
 T1 = -0.1659,				/* ~-30.625/128 * log(2) */
-T2 =  0.1659;				/* ~30.625/128 * log(2) */
+T2 = 0.1659;				/* ~30.625/128 * log(2) */
 
 /*
  * Domain [-0.1659, 0.1659], range ~[-2.6155e-22, 2.5507e-23]:
@@ -277,18 +280,18 @@ T2 =  0.1659;				/* ~30.625/128 * log(2) */
  * but unlike for ld128 we can't drop any terms.
  */
 static const long double
-B3 =  1.66666666666666666671e-1L,
-B4 =  4.16666666666666666712e-2L;
+B3 = 1.66666666666666666671e-1L,
+B4 = 4.16666666666666666712e-2L;
 
 static const double
-B5  =  8.3333333333333245e-3,		/*  0x1.111111111110cp-7 */
-B6  =  1.3888888888888861e-3,		/*  0x1.6c16c16c16c0ap-10 */
-B7  =  1.9841269841532042e-4,		/*  0x1.a01a01a0319f9p-13 */
-B8  =  2.4801587302069236e-5,		/*  0x1.a01a01a03cbbcp-16 */
-B9  =  2.7557316558468562e-6,		/*  0x1.71de37fd33d67p-19 */
-B10 =  2.7557315829785151e-7,		/*  0x1.27e4f91418144p-22 */
-B11 =  2.5063168199779829e-8,		/*  0x1.ae94fabdc6b27p-26 */
-B12 =  2.0887164654459567e-9;		/*  0x1.1f122d6413fe1p-29 */
+B5 = 8.3333333333333245e-3,		/*  0x1.111111111110cp-7 */
+B6 = 1.3888888888888861e-3,		/*  0x1.6c16c16c16c0ap-10 */
+B7 = 1.9841269841532042e-4,		/*  0x1.a01a01a0319f9p-13 */
+B8 = 2.4801587302069236e-5,		/*  0x1.a01a01a03cbbcp-16 */
+B9 = 2.7557316558468562e-6,		/*  0x1.71de37fd33d67p-19 */
+B10 = 2.7557315829785151e-7,		/*  0x1.27e4f91418144p-22 */
+B11 = 2.5063168199779829e-8,		/*  0x1.ae94fabdc6b27p-26 */
+B12 = 2.0887164654459567e-9;		/*  0x1.1f122d6413fe1p-29 */
 
 /**
  * @funcname __k_expl
@@ -620,14 +623,17 @@ expl(long double x)
 	ix = hx & 0x7fff;
 	if (ix >= LDBL_EXP_BIAS + 13) {		/* |x| >= 8192 or x is NaN */
 		if (ix == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
-			if (hx & 0x8000)  /* x is -Inf, -NaN or unsupported */
+			if (hx & 0x8000) {  /* x is -Inf, -NaN or unsupported */
 				return (-1 / x);
+			}
 			return (x + x);	/* x is +Inf, +NaN or unsupported */
 		}
-		if (x > o_threshold)
+		if (x > o_threshold) {
 			return (huge * huge);
-		if (x < u_threshold)
+		}
+		if (x < u_threshold) {
 			return (tiny * tiny);
+		}
 	} else if (ix < LDBL_EXP_BIAS - 75) {
 		/* |x| < 0x1p-75 (includes pseudos) */
 		return (1 + x);		/* 1 with inexact iff x != 0 */
@@ -639,8 +645,9 @@ expl(long double x)
 
 	/* Scale by 2**k. */
 	if (k >= LDBL_MIN_EXP) {
-		if (k == LDBL_MAX_EXP)
+		if (k == LDBL_MAX_EXP) {
 			return (t * 2 * 0x1p16383L);
+		}
 		SET_LDBL_EXPSIGN(twopk, LDBL_EXP_BIAS + k);
 		return (t * twopk);
 	} else {
@@ -1005,12 +1012,14 @@ expm1l(long double x)
 	ix = hx & 0x7fff;
 	if (ix >= LDBL_EXP_BIAS + 6) {		/* |x| >= 64 or x is NaN */
 		if (ix == LDBL_EXP_BIAS + LDBL_MAX_EXP) {
-			if (hx & 0x8000)  /* x is -Inf, -NaN or unsupported */
+			if (hx & 0x8000) {  /* x is -Inf, -NaN or unsupported */
 				return (-1 / x - 1);
+			}
 			return (x + x);	/* x is +Inf, +NaN or unsupported */
 		}
-		if (x > o_threshold)
+		if (x > o_threshold) {
 			return (huge * huge);
+		}
 		/*
 		 * expm1l() never underflows, but it must avoid
 		 * unrepresentable large negative exponents.  We used a
@@ -1018,8 +1027,9 @@ expm1l(long double x)
 		 * expl() so as to handle not so large negative exponents
 		 * in the same way as large ones here.
 		 */
-		if (hx & 0x8000)	/* x <= -64 */
+		if (hx & 0x8000) {	/* x <= -64 */
 			return (tiny - 1);	/* good for x < -65ln2 - eps */
+		}
 	}
 
 	if (T1 < x && x < T2) {
@@ -1038,18 +1048,19 @@ expm1l(long double x)
 		     * pairwise grouping of all except B3, and the
 		     * grouping is no longer from highest down.
 		     */
-		    (x2 *            B12  + (x * B11 + B10)) +
-		    (x2 * (x * B9 +  B8) +  (x * B7 +  B6))) +
-			  (x * B5 +  B4)) + x2 * x * B3;
+		    (x2 * B12 + (x * B11 + B10)) +
+		    (x2 * (x * B9 + B8) + (x * B7 + B6))) +
+			  (x * B5 + B4)) + x2 * x * B3;
 
 		x_hi = (float)x;
 		x_lo = x - x_hi;
 		hx2_hi = x_hi * x_hi / 2;
 		hx2_lo = x_lo * (x + x_hi) / 2;
-		if (ix >= LDBL_EXP_BIAS - 7)
+		if (ix >= LDBL_EXP_BIAS - 7) {
 			return ((hx2_hi + x_hi) + (hx2_lo + x_lo + q));
-		else
+		} else {
 			return (x + (hx2_lo + q + hx2_hi));
+		}
 	}
 
 	/* Reduce x to (k*ln2 + endpoint[n2] + r1 + r2). */
@@ -1091,18 +1102,20 @@ expm1l(long double x)
 	}
 	if (k > 2 * LDBL_MANT_DIG - 1) {
 		t = tbl[n2].hi + (tbl[n2].lo + t * (q + r1));
-		if (k == LDBL_MAX_EXP)
+		if (k == LDBL_MAX_EXP) {
 			return (t * 2 * 0x1p16383L - 1);
+		}
 		return (t * twopk - 1);
 	}
 
 	v.xbits.expsign = LDBL_EXP_BIAS - k;
 	twomk = v.e;
 
-	if (k > LDBL_MANT_DIG - 1)
+	if (k > LDBL_MANT_DIG - 1) {
 		t = tbl[n2].hi + (tbl[n2].lo - twomk + t * (q + r1));
-	else
+	} else {
 		t = (tbl[n2].hi - twomk) + (tbl[n2].lo + t * (q + r1));
+	}
 	return (t * twopk);
 }
 
