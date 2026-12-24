@@ -141,7 +141,11 @@
 # Modified by Kirill Brazhnikov, 2026-12-24: every function of the
 # mathematical library has its requirements, so libpok/libm left ROLLOUT,
 # as has the area of <tgmath.h> (SRQ_LIBM_TGMATH_*), whose SRQs its macros
-# meet.
+# meet. The last areas, the general constraints, <limits.h> and the profile
+# (SRQ_LIBC_GEN_*, SRQ_LIBC_LIMITS_*, SRQ_LIBC_UNISTD_*), are met by the
+# headers and the build of the C library: the requirements of both
+# libraries are complete, and ROLLOUT is removed, so that the strict check
+# covers every function and every SRQ.
 
 import argparse
 import collections
@@ -172,13 +176,6 @@ PROGRAMS = (("kernel/", ("SRQ_JET_",), ""),
             ("common/", ("SRQ_JET_", "SRQ_HV_"), ""),
             ("libpok/libc/", ("SRQ_LIBC_",), "LIBC_"),
             ("libpok/libm/", ("SRQ_LIBM_",), "LIBM_"))
-# The areas whose requirements are still being written (README.md,
-# "Requirements traceability"): prefixes of the paths of C files and of
-# SRQ identifiers. Their functions without requirements and their SRQs
-# without HLRs are listed, but don't fail the strict check; every other
-# error counts. An area leaves the list with the commit that writes its
-# requirements.
-ROLLOUT = ("SRQ_LIBC_GEN_", "SRQ_LIBC_LIMITS_", "SRQ_LIBC_UNISTD_")
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
 # headers, leave out fields by their place (misc/docs/Doxyfile.srd,
@@ -220,11 +217,6 @@ ROW_DIRS = ("kernel", "common", "include", "hypervisor", "libpok", "syspart")
 def program(path):
     """The entry of PROGRAMS for the C file path (of TRACE_DIRS)."""
     return [p for p in PROGRAMS if path.startswith(p[0])][0]
-
-
-def in_rollout(name):
-    """Whether the C file or the SRQ name is in an area of ROLLOUT."""
-    return name.startswith(ROLLOUT)
 
 
 class Headers:
@@ -788,12 +780,7 @@ def main():
     errors, without = check(headers, srqs, fields, lists, na)
     errors += check_rows()
     errors += check_fields()
-    uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs
-                 if c == 0 and not in_rollout(f)]
-    pending = ["%s: %s" % (f, n) for f, n, c in headers.funcs
-               if c == 0 and in_rollout(f)]
-    pending_srqs = [s for s in without if in_rollout(s)]
-    without = [s for s in without if not in_rollout(s)]
+    uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 0]
     outside = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 2]
     funcs = sum(1 for _, _, c in headers.funcs if c in (0, 1))
     covered = sum(1 for _, _, c in headers.funcs if c == 1)
@@ -806,21 +793,13 @@ def main():
         "Design steps: %d, linked to LLRs: %d"
         % (len(headers.steps), sum(headers.steps)),
     ]
-    if pending or pending_srqs:
-        summary.append("Areas still being written: %d functions without "
-                       "requirements, %d SRQs without HLRs (not counted)"
-                       % (len(pending), len(pending_srqs)))
     summary.append("Errors: %d" % len(errors))
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "trace.txt"), "w") as f:
         f.write("\n".join(summary + errors
                           + ["== Functions without requirements"] + uncovered
                           + ["== Functions outside the requirements (None.)"]
-                          + outside + ["== SRQs without HLRs"] + without
-                          + ["== Areas still being written: functions "
-                             "without requirements"] + pending
-                          + ["== Areas still being written: SRQs without "
-                             "HLRs"] + pending_srqs)
+                          + outside + ["== SRQs without HLRs"] + without)
                 + "\n")
     print("==== Traceability (%s)" % os.path.join(out, "trace.txt"))
     print("\n".join(summary + errors))

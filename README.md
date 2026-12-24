@@ -32,7 +32,8 @@ JetOS supports x86_64 and arm64 (AArch64).
       bsps/<bsp>/         board support packages: the devices of the
                           board and the virtual devices of the VMs
     posix/include/        POSIX headers shared by the kernel, libpok and
-                          the partitions (BSD-2-Clause): <errno.h>
+                          the partitions (BSD-2-Clause): <errno.h>,
+                          <sys/types.h>
     libpok/               library of the partitions (ARINC 653 APEX, C
                           library, libm)
     syspart/              drivers and network components of system
@@ -77,7 +78,8 @@ Then build the examples:
 The kernel, `common/` and the hypervisor are compiled as C99
 (`-std=gnu99`); libpok, the system partitions and the partitions as C17
 (`-std=gnu17`, `CFLAGS_USER` in `misc/SConscript`), the base of
-POSIX.1-2024, which their C library follows (see "System requirements").
+POSIX.1-2024, which their C library follows (see "libpok and
+POSIX.1-2024").
 All of them are compiled with `-Wall -Wextra -Werror`, so a warning stops
 the build.
 
@@ -85,6 +87,66 @@ The resulting kernel image `examples/<name>/build/<board>/pok.elf` runs in QEMU:
 
     qemu-system-x86_64 -vga none -m 1G -nographic -kernel examples/memblocks/build/x86_64-qemu/pok.elf
     qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic -kernel examples/memblocks/build/arm64-qemu/pok.elf
+
+## libpok and POSIX.1-2024
+
+The partitions are linked with libpok, whose C library (`libpok/libc`)
+and mathematical library (`libpok/libm`) follow POSIX.1-2024 (IEEE Std
+1003.1-2024, The Open Group Base Specifications Issue 8, aligned with
+C17) as a subprofile: the interfaces that need no service of the
+operating system beyond the syscalls of JetOS. `<unistd.h>` says so with
+`_POSIX_VERSION` (`202405L`) and `_POSIX_SUBPROFILE` (1). A process of
+the standard is a partition, and a thread an ARINC 653 process of the
+partition. The headers of the profile:
+
+| Header | Contents |
+|--------|----------|
+| `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
+| `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
+| `<errno.h>` | `errno`, one for each process, and the error numbers (`posix/include`, shared with the kernel) |
+| `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
+| `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
+| `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
+| `<setjmp.h>` | `setjmp()` and `longjmp()` |
+| `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
+| `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers, the allocation of memory on the heap of the partition, `abort()` |
+| `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `size_t`, `ssize_t`, `time_t` (`posix/include`, shared with the kernel) and the macros of the profile |
+| `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
+| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the calendar time in UTC, `strftime()` |
+
+GCC's own `<stddef.h>`, `<stdint.h>`, `<stdarg.h>`, `<stdbool.h>`,
+`<float.h>`, `<iso646.h>`, `<stdalign.h>` and `<stdnoreturn.h>` complete
+them. The profile has no files, processes, signals, threads, wide
+characters, complex numbers or environment: the code of the partitions
+is compiled with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
+(`CFLAGS_USER` in `misc/SConscript`).
+
+- Every function may be called from several processes of a partition
+  at the same time, except `asctime()`, `ctime()`, `gmtime()`,
+  `localtime()`, `localeconv()`, `rand()`, `srand()`, `setlocale()`,
+  `strerror()` and `strtok()`, which keep static data (the `_r`
+  variants don't). The output functions hold the lock of their stream,
+  and the allocation functions that of the heap, for the whole call.
+- With `_POSIX_C_SOURCE` defined as `202405L` before the first header, a
+  header makes visible only its names in the standard and names
+  reserved for the implementation (its include guard is one,
+  `_LIBJET_<NAME>_H`); `_XOPEN_SOURCE` defined as 800, or no such macro,
+  adds the XSI names of `<math.h>`. The configuration header
+  `libpok/include/config.h`, which the build includes in every file of a
+  partition, and the APEX interface of libpok are extensions.
+- A function reports an error in `errno`; the mathematical functions
+  raise the floating-point exceptions (`math_errhandling` is
+  `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
+  the standard leaves to the implementation, is a bound in ulp stated by
+  its high level requirements.
+
+`docs/Libc_SRQs.pdf` and `docs/Libm_SRQs.pdf` require the profile and the
+choices that the standard leaves to the implementation (see "System
+requirements"), and the tests `tests/libc` and `tests/libm` check it (see
+"Testing").
 
 ## Debugging
 
@@ -568,9 +630,10 @@ is a GDB thread:
 
 ## Testing
 
-The tests under `tests/` check the APEX services against ARINC 653 and
-libpok's C library (`tests/libc`). They are built like the examples and run in QEMU on the host, so
-`qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
+The tests under `tests/` check the APEX services against ARINC 653, and
+libpok's C library (`tests/libc`) and mathematical library
+(`tests/libm`). They are built like the examples and run in QEMU on the
+host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64
@@ -611,16 +674,16 @@ The system requirements (SRQs) are written in DocBook 5, under
 | `docs/Libm_SRQs.pdf` | `docs/SRQs/Libm_SRQs.xml`, `docs/SRQs/libm/` | the mathematical library of the partitions (`libpok/libm`) |
 
 The C library and the mathematical library of libpok follow POSIX.1-2024
-(IEEE Std 1003.1-2024) as a subprofile: the interfaces that need no
-service of the operating system beyond the syscalls of JetOS. Their two
-documents state that profile and require each of its interfaces with the
-behaviour that the standard specifies, and the choices that the standard
-leaves to the implementation. The standard may be read and kept only for
-personal use: the documents, the requirements and the comments are
-written in our own words and refer to it by volume and name (`XSH
-strlen()`, `XBD <string.h>`), and no text of it goes into the repository.
-The rest of libpok (the ARINC 653 APEX interface and its core) and the
-system partitions (`syspart`) are not covered by these documents.
+(IEEE Std 1003.1-2024) as a subprofile (see "libpok and POSIX.1-2024").
+Their two documents state that profile and require each of its
+interfaces with the behaviour that the standard specifies, and the
+choices that the standard leaves to the implementation. The standard may
+be read and kept only for personal use: the documents, the requirements
+and the comments are written in our own words and refer to it by volume
+and name (`XSH strlen()`, `XBD <string.h>`), and no text of it goes into
+the repository. The rest of libpok (the ARINC 653 APEX interface and its
+core) and the system partitions (`syspart`) are not covered by these
+documents.
 
     make docs                    # these documents, then the function
                                  # documentation
@@ -839,12 +902,7 @@ writes the counts, the errors, the functions without requirements, the
 functions outside the requirements (`None.`, not compiled) and the SRQs
 without HLRs to `build/docs/trace/trace.txt`.
 `make docs-trace TRACE_STRICT=0` (`misc/docs/trace.py --no-strict`) only
-reports the last two (for work in progress). The areas whose requirements
-are still being written (`ROLLOUT` in `misc/docs/trace.py`: while the
-requirements of libpok's two libraries are written, area by area) are
-treated the same way: their functions without requirements and their
-SRQs without HLRs are listed apart and not counted, and every other
-error counts.
+reports the last two (for work in progress).
 
 ## Function documentation
 
