@@ -36,7 +36,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-24: check_interrupt_step() is for a
 # 'next' with a large count (smoke.gdb). connect() lets the system run until
 # both partitions have created their processes, which slow code may not have
-# done yet when GDB connects.
+# done yet when GDB connects; check_connection() checks that GDB finds the
+# sources.
 
 import os
 import time
@@ -100,6 +101,13 @@ def check_connection():
     check("kernel threads listed", "GDB.kernel_thread" in threads, threads)
     check("P1 processes listed", "P1.worker" in threads, threads)
     check("P2 processes listed", "P2.worker" in threads, threads)
+    # The debug information names the sources with /jetos for the root of the
+    # source tree; GDB_commands tells GDB where they are.
+    symtab = gdb.lookup_global_symbol("pok_fatal").symtab
+    check("the source of the kernel is found",
+          symtab.filename.startswith("/jetos/")
+          and os.path.isfile(symtab.fullname()),
+          "%s: %s" % (symtab.filename, symtab.fullname()))
 
 
 def check_breakpoints():

@@ -54,22 +54,84 @@ RANLIB = 'llvm-ranlib'
 OBJCOPY = 'llvm-objcopy'
 OBJDUMP = 'llvm-objdump'
 
-# The target: a bare-metal triple, and the processor by its name, for C and
-# assembly files. The atomic operations of arm64 are instructions, not calls
-# of a run-time library.
+# The root of the source tree, and the name that stands for it in the objects:
+# in the names of the files that __FILE__ gives and that the debug information
+# has. The objects then don't depend on the place of the source tree. GDB gets
+# the real name from the GDB_commands of the build (set substitute-path).
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAPPED_ROOT = '/jetos'
+
+# The target of the C and assembly files: a bare-metal triple, and the
+# processor, the code model and the ABI by their names, so that nothing is left
+# to a default. The atomic operations of arm64 are instructions, not calls of a
+# run-time library, and no instruction is added for the protection of branches
+# (endbr64 on x86_64, PAC and BTI on arm64).
 TARGET = {
-    'x86_64': '--target=x86_64-unknown-none-elf -march=x86-64 -mtune=generic',
+    'x86_64': '--target=x86_64-unknown-none-elf -march=x86-64 -mtune=generic'
+              ' -mcmodel=small -fcf-protection=none',
     'arm64': '--target=aarch64-unknown-none-elf -mcpu=cortex-a53'
-             ' -mtune=cortex-a53 -mno-outline-atomics',
+             ' -mtune=cortex-a53 -mabi=aapcs -mcmodel=small'
+             ' -mno-outline-atomics -mbranch-protection=none',
 }
 
-# The options of every C file. Warnings stop the build (-Werror).
-C_COMMON = ('-Wall -Wextra -Werror -Wuninitialized -ffreestanding -nostdinc'
-            ' -g -O0 -fno-pie -fno-pic -fno-stack-protector')
+# The language: C17 for all code, with no other extensions than those that have
+# a reserved name (__asm__, __attribute__, ...), and every warning is an error.
+# The code is freestanding: no header of the compiler or of the build machine is
+# found, and no function is taken for the one of the standard library that has
+# its name. __DATE__, __TIME__ and arrays of variable length are errors.
+LANGUAGE = ('-std=c17 -pedantic-errors -Wall -Wextra -Werror -Wdate-time -Wvla'
+            ' -ffreestanding -fno-builtin -nostdinc')
+
+# The layout of the data that the C standard leaves to the implementation. A
+# plain char is signed on both architectures (the default of arm64 is
+# unsigned).
+DATA_LAYOUT = ('-fsigned-char -fno-short-enums -fno-short-wchar'
+               ' -fsigned-bitfields')
+
+# The generated code follows the source: no optimization, every call is a call
+# that returns, every function has a frame, and a switch is made of comparisons
+# and branches instead of a table of addresses.
+CODE = ('-O0 -fno-inline -fno-optimize-sibling-calls -fno-omit-frame-pointer'
+        ' -mno-omit-leaf-frame-pointer -fno-jump-tables')
+
+# What the compiler must not take for granted: that pointers to different types
+# point to different objects, that a signed operation doesn't overflow (it
+# wraps), and that an address which is used isn't null. SANITIZE leaves the last
+# one out: with it, null is an address like any other for the check of what is
+# added to a pointer.
+KEEP_NULL_CHECKS = '-fno-delete-null-pointer-checks'
+SEMANTICS = '-fno-strict-aliasing -fwrapv ' + KEEP_NULL_CHECKS
+
+# Floating-point operations are those of the source, in its order: a*b+c isn't
+# joined into one operation, and nothing of the -ffast-math family is on.
+FLOATING_POINT = ('-ffp-contract=off -fno-fast-math -fsigned-zeros'
+                  ' -fno-associative-math -fno-reciprocal-math')
+
+# Nothing is added that the source doesn't ask for: no tables for exceptions, no
+# checks of the stack, no indirection for code that can be moved, no sections
+# for the linker's optimizations. An object that is defined twice is an error.
+NOTHING_HIDDEN = ('-fno-common -fno-exceptions -fno-rtti -fno-use-cxa-atexit'
+                  ' -fno-stack-protector -fno-pic -fno-pie'
+                  ' -fno-asynchronous-unwind-tables -fno-unwind-tables'
+                  ' -fno-addrsig')
+
+# The debug information, which isn't loaded. The sources are given by their
+# absolute names, so the directory of the compilation doesn't matter: it is
+# always the same one.
+DEBUG = ('-g -gdwarf-5 -ffile-prefix-map=%s/=%s/ -ffile-compilation-dir=%s'
+         % (ROOT, MAPPED_ROOT, MAPPED_ROOT))
+
+# The stack that each function uses is written next to its object (.su).
+STACK_USAGE = '-fstack-usage'
+
+# The options of every C file, after TARGET and those of its component.
+C_COMMON = ' '.join((LANGUAGE, DATA_LAYOUT, CODE, SEMANTICS, FLOATING_POINT,
+                     NOTHING_HIDDEN, DEBUG, STACK_USAGE))
 
 # The options of every assembly file. They have no .note.GNU-stack section,
 # without which a linker may take the stack to be executable.
-ASM_COMMON = '-Wall -Wextra -Werror -nostdinc -g -Wa,--noexecstack'
+ASM_COMMON = ('-Wall -Wextra -Werror -nostdinc ' + DEBUG +
+              ' -Wa,--fatal-warnings -Wa,--noexecstack')
 
 # Code that runs in the kernel's or in the hypervisor's mode doesn't save the
 # floating-point registers on entry, so it must not use them. On x86_64 its
@@ -80,18 +142,17 @@ PRIVILEGED = {
     'arm64': '-mgeneral-regs-only -mstrict-align',
 }
 
-# The options of each component in addition to TARGET and C_COMMON. The
-# partitions (user: libpok, syspart and the partitions themselves) are C17,
-# the base of POSIX.1-2024, which their C library follows. Their
-# floating-point operations keep the rounding direction and the exceptions
-# that the environment asks for: -ffp-model=strict, without which clang
-# computes constant expressions itself and joins a*b+c into one operation.
+# The options of each component, before C_COMMON (whose FLOATING_POINT refines
+# the model). The floating-point operations of the partitions (user: libpok,
+# syspart and the partitions themselves) keep the rounding direction and the
+# exceptions that the environment asks for: -ffp-model=strict, without which
+# clang computes constant expressions itself. They are computed in the format of
+# their type (FLT_EVAL_METHOD is 0).
 COMPONENTS = {
-    'kernel': lambda arch: '-std=gnu99 ' + PRIVILEGED[arch],
-    'hypervisor': lambda arch: '-std=gnu99 ' + PRIVILEGED[arch] +
-                               ' -fno-strict-aliasing'
-                               ' -fno-asynchronous-unwind-tables',
-    'user': lambda arch: '-std=gnu17 -ffp-model=strict',
+    'kernel': PRIVILEGED,
+    'hypervisor': PRIVILEGED,
+    'user': dict.fromkeys(TARGET, '-ffp-model=strict'
+                                  ' -ffp-eval-method=source'),
 }
 
 # sanitize=1: the C code checks for undefined behaviour (signed overflow,
@@ -100,8 +161,10 @@ COMPONENTS = {
 # x86_64, brk on arm64), which the kernel reports as an exception of the
 # kernel or of the partition: there is no run-time library to print a
 # message. The code grows by about three times; a build for testing only, not
-# the one that is delivered.
-SANITIZE = '-fsanitize=undefined -fsanitize-trap=undefined'
+# the one that is delivered. With -fwrapv, the group undefined has no check of
+# signed overflow, which is asked for by its name.
+SANITIZE = ('-fsanitize=undefined -fsanitize=signed-integer-overflow'
+            ' -fsanitize-trap=undefined')
 
 EMULATION = {
     'x86_64': 'elf_x86_64',
@@ -111,10 +174,12 @@ EMULATION = {
 # The options of an image (pok.elf, part.elf, hv.elf), after -m and -T. The
 # linker is called directly, never through the compiler, so that it adds no
 # file and no library. It changes no instruction (--no-relax). Every segment
-# is given by the linker scripts.
+# is given by the linker scripts, and so is the place of every section: one that
+# they don't name is an error (--orphan-handling=error). The map of the image,
+# with the objects that use each symbol (--cref), is written next to it.
 LINK_IMAGE = ('-static -nostdlib --no-pie --no-relax -z norelro'
               ' -z noexecstack -z max-page-size=4096 --build-id=none'
-              ' --fatal-warnings')
+              ' --orphan-handling=error --fatal-warnings --cref')
 
 # The options that name a file or define a macro: with their value in the
 # next word, or in the same word.
@@ -129,10 +194,10 @@ FOREIGN_TOOLS = re.compile(
 
 def c_flags(component, arch, sanitize=False):
     """The options of the C files of a component."""
-    flags = [TARGET[arch], C_COMMON, COMPONENTS[component](arch)]
+    flags = ' '.join((TARGET[arch], COMPONENTS[component][arch], C_COMMON))
     if sanitize:
-        flags.append(SANITIZE)
-    return ' '.join(flags)
+        flags = flags.replace(' ' + KEEP_NULL_CHECKS, '') + ' ' + SANITIZE
+    return flags
 
 
 def asm_flags(arch):
@@ -140,12 +205,20 @@ def asm_flags(arch):
     return TARGET[arch] + ' ' + ASM_COMMON
 
 
-def link_flags(arch, script=None):
-    """The options of the linker: for an image with its script, or without
-    one for a relocatable object (.lo)."""
+def link_flags(arch, script=None, output='${TARGET}'):
+    """The options of the linker: for an image with its script and its name
+    (by default, the target of the command of SCons), or without a script for a
+    relocatable object (.lo)."""
     if script is None:
         return '-m %s -r' % EMULATION[arch]
-    return '-m %s -T %s %s' % (EMULATION[arch], script, LINK_IMAGE)
+    return '-m %s -T %s %s -Map=%s.map' % (EMULATION[arch], script, LINK_IMAGE,
+                                           output)
+
+
+def name_sources(command):
+    """The command of SCons with its sources by their absolute names, as DEBUG
+    needs them."""
+    return command.replace('$SOURCES', '${SOURCES.abspath}')
 
 
 def check_version(path=None):
@@ -244,6 +317,9 @@ class Checker:
             raise CommandError('only -c is allowed: %s calls the linker'
                                % CC)
         options.remove('-c')
+        if not files[0].startswith(ROOT + os.sep):
+            raise CommandError('%s is not the absolute name of a file of %s'
+                               % (files[0], ROOT))
         if files[0].endswith('.S'):
             what, wanted = 'assembly', asm_flags(self.arch)
         elif files[0].endswith('.c'):
@@ -265,7 +341,7 @@ class Checker:
                 raise CommandError('%s is not a linker script of this build'
                                    % script)
         compare('image' if script else 'relocatable object', options,
-                link_flags(self.arch, script).split())
+                link_flags(self.arch, script, output).split())
 
     @staticmethod
     def check_objcopy(words):

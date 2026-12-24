@@ -31,7 +31,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the flags of the segment are
  * written out; the 16 bytes of .bss are its alignment, not its address, which
- * ld.lld doesn't raise to the alignment of the sections in it.
+ * ld.lld doesn't raise to the alignment of the sections in it; the sections
+ * that aren't loaded are named, as the linker reports every other one.
  */
 
 /*
@@ -99,4 +100,24 @@ SECTIONS
 	__hv_end = .;
 
 	/DISCARD/ : { *(.comment) *(.note .note.*) *(.eh_frame*) }
+
+	/*
+	 * The sections that aren't loaded: the debug information and the symbols.
+	 * The linker reports every section that this script doesn't name
+	 * (--orphan-handling=error, misc/toolchain.py).
+	 */
+	.debug_abbrev 0 : { *(.debug_abbrev) }
+	.debug_addr 0 : { *(.debug_addr) }
+	.debug_aranges 0 : { *(.debug_aranges) }
+	.debug_frame 0 : { *(.debug_frame) }
+	.debug_info 0 : { *(.debug_info) }
+	.debug_line 0 : { *(.debug_line) }
+	.debug_line_str 0 : { *(.debug_line_str) }
+	.debug_loclists 0 : { *(.debug_loclists) }
+	.debug_rnglists 0 : { *(.debug_rnglists) }
+	.debug_str 0 : { *(.debug_str) }
+	.debug_str_offsets 0 : { *(.debug_str_offsets) }
+	.symtab 0 : { *(.symtab) }
+	.strtab 0 : { *(.strtab) }
+	.shstrtab 0 : { *(.shstrtab) }
 }

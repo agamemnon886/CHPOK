@@ -35,7 +35,8 @@
 # The images of the partitions are put into the kernel without their symbols and
 # debug sections. The linker options are those of misc/toolchain.py
 # (LINKFLAGS_ELF is removed), and no library of the compiler is linked. One
-# space on each side of the binary operators.
+# space on each side of the binary operators; GDB_commands tells GDB where the
+# sources are.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -78,6 +79,9 @@ def get_pok_gdb_definitions(source, env):
     defs = get_pok_definitions(source, env)
 
     defs['partition_build_dirs'] = env['PARTITION_BUILD_DIRS']
+    # The names of the sources in the debug information.
+    defs['mapped_root'] = toolchain.MAPPED_ROOT
+    defs['root'] = toolchain.ROOT
 
     return defs
 

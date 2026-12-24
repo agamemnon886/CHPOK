@@ -2,7 +2,11 @@
    ported to x86_64. The old commands used structures which JetOS no longer
    has; now GDB attaches to every partition after connecting, each with the
    symbols of its part.elf (in Python, so that a partition without
-   registers doesn't stop it). #}
+   registers doesn't stop it).
+
+   Modified by Kirill Brazhnikov, 2026-12-24: GDB is told where the sources
+   are, which the debug information names with /jetos for the root of the
+   source tree (misc/toolchain.py). #}
 # Commands for GDB connected to the JetOS GDB server (see README.md):
 #
 #   gdb-multiarch build/<board>/pok.elf \
@@ -15,6 +19,9 @@
 #
 # A breakpoint is inserted in every inferior which has its location;
 # GDB 14 and later can restrict it to one: break main inferior 2.
+
+# The debug information doesn't name the place of the source tree.
+set substitute-path {{mapped_root}} {{root}}
 
 set remotetimeout 10
 # Resuming always resumes the whole module.

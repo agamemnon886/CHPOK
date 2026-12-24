@@ -53,7 +53,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the sizes of a cell of the device
  * tree and of the registers of the distributor (FDT_CELL_SIZE, GICD_WORD_SIZE,
- * GICD_BYTE_MASK).
+ * GICD_BYTE_MASK); _Static_assert belongs to the language, which is C17.
  */
 
 /*
@@ -1499,8 +1499,7 @@ typedef struct {
  */
 #define EC_DABT_LOW         0x24U
 
-/* MISRA C:2025 Dir 1.2 deviation: _Static_assert is a C11 keyword,
- * accepted by GCC in gnu99 mode; it checks the offsets vectors.S uses. */
+/* The offsets that vectors.S uses. */
 _Static_assert(offsetof(hv_guest_regs_t, elr) == 248U, "regs elr");
 _Static_assert(offsetof(hv_guest_regs_t, spsr) == 256U, "regs spsr");
 _Static_assert(offsetof(hv_guest_regs_t, host_sp) == 264U,

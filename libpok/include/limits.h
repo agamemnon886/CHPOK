@@ -30,7 +30,7 @@
  * the standard allows for the limits of the profile: _POSIX_CLOCKRES_MIN,
  * _POSIX_SSIZE_MAX and _POSIX_TZNAME_MAX. SSIZE_MAX is LLONG_MAX, since ssize_t
  * is a signed long long. The values of the limits come from the macros of clang
- * now.
+ * now; a char is signed on both architectures (-fsigned-char).
  */
 
 /*
@@ -52,8 +52,7 @@
 /**
  * @name Limits of the integer types
  * The widths and the smallest and largest values of the integer types, the
- * same on x86_64 and arm64 except for char, which is signed on x86_64 and
- * unsigned on arm64.
+ * same on x86_64 and arm64; a char is signed.
  * @{
  */
 
@@ -90,30 +89,14 @@
 #define UCHAR_MAX ((SCHAR_MAX * 2) + 1)
 
 #ifdef __CHAR_UNSIGNED__
+#error "A char is signed in JetOS (-fsigned-char, misc/toolchain.py)"
+#endif
 
 /**
  * @macroname CHAR_MIN
  *
  * @description
- * The smallest value of a char, which is unsigned (arm64): 0.
- */
-#define CHAR_MIN 0
-
-/**
- * @macroname CHAR_MAX
- *
- * @description
- * The largest value of a char, which is unsigned (arm64): 255.
- */
-#define CHAR_MAX UCHAR_MAX
-
-#else
-
-/**
- * @macroname CHAR_MIN
- *
- * @description
- * The smallest value of a char, which is signed (x86_64): -128.
+ * The smallest value of a char, which is signed: -128.
  */
 #define CHAR_MIN SCHAR_MIN
 
@@ -121,11 +104,9 @@
  * @macroname CHAR_MAX
  *
  * @description
- * The largest value of a char, which is signed (x86_64): 127.
+ * The largest value of a char, which is signed: 127.
  */
 #define CHAR_MAX SCHAR_MAX
-
-#endif
 
 /**
  * @macroname MB_LEN_MAX

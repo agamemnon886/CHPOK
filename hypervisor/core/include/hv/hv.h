@@ -61,7 +61,7 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
  * compiler, which is clang now, instead of GCC; the functions that don't return
  * are declared without a noreturn attribute, a promise that nothing would
- * check.
+ * check; the comment of the attributes names only those that are left.
  */
 
 /*
@@ -127,8 +127,8 @@
  */
 /*
  * GNU attributes.
- * MISRA C:2025 Dir 1.2 deviation: alignment, format checking and
- * no-return are GNU extensions (the code is compiled with -std=gnu99).
+ * MISRA C:2025 Dir 1.2 deviation: the attributes aligned and format are
+ * GNU extensions.
  */
 #define HV_ALIGNED(n)       __attribute__((aligned(n)))
 

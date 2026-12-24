@@ -63,7 +63,8 @@
 # binary tools, instead of GCC and binutils: the version, the options of each
 # component and the check of every command are in misc/toolchain.py. No run-time
 # library of the compiler is linked. One space on each side of the binary
-# operators.
+# operators. All code is C17 without extensions (-std=c17), and the sources are
+# given to the compiler by their absolute names.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -206,6 +207,8 @@ env['AR'] = toolchain.AR
 env['RANLIB'] = toolchain.RANLIB
 env['OBJCOPY'] = toolchain.OBJCOPY
 env['OBJDUMP'] = toolchain.OBJDUMP
+for command in ('CCCOM', 'ASPPCOM'):
+    env[command] = toolchain.name_sources(env[command])
 
 # The macros and include paths that the project adds (-D and -I only).
 Import('cflags')

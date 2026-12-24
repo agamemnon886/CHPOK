@@ -48,6 +48,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: the places of the registers in
  * hv_guest_regs_t are macros here, which svm_run.S includes; the C
  * declarations are left out for assembly (__ASSEMBLER__).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: _Static_assert belongs to the
+ * language, which is C17.
  */
 
 /*
@@ -1173,8 +1176,7 @@ typedef struct {
  */
 #define NB_LOGGED_MSRS          16U
 
-/* MISRA C:2025 Dir 1.2 deviation: _Static_assert is a C11 keyword,
- * accepted by GCC in gnu99 mode; it checks the VMCB layout. */
+/* The layout of the VMCB. */
 _Static_assert(sizeof(vmcb_t) == VMCB_SIZE, "VMCB size");
 _Static_assert(offsetof(vmcb_t, control.exit_code) == 0x070U,
                         "VMCB exit_code");

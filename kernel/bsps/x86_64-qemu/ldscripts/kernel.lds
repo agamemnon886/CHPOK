@@ -19,7 +19,8 @@
  * kernel/bsps).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the flags of the segment are
- * written out.
+ * written out; the sections that aren't loaded are named, as the linker reports
+ * every other one.
  */
 
 OUTPUT_FORMAT("elf64-x86-64");
@@ -76,4 +77,24 @@ SECTIONS
 
 	/* Kernel heap starts at __pok_end, so nothing may be placed after it. */
 	/DISCARD/ : { *(.comment) *(.note .note.*) *(.eh_frame*) }
+
+	/*
+	 * The sections that aren't loaded: the debug information and the symbols.
+	 * The linker reports every section that this script doesn't name
+	 * (--orphan-handling=error, misc/toolchain.py).
+	 */
+	.debug_abbrev 0 : { *(.debug_abbrev) }
+	.debug_addr 0 : { *(.debug_addr) }
+	.debug_aranges 0 : { *(.debug_aranges) }
+	.debug_frame 0 : { *(.debug_frame) }
+	.debug_info 0 : { *(.debug_info) }
+	.debug_line 0 : { *(.debug_line) }
+	.debug_line_str 0 : { *(.debug_line_str) }
+	.debug_loclists 0 : { *(.debug_loclists) }
+	.debug_rnglists 0 : { *(.debug_rnglists) }
+	.debug_str 0 : { *(.debug_str) }
+	.debug_str_offsets 0 : { *(.debug_str_offsets) }
+	.symtab 0 : { *(.symtab) }
+	.strtab 0 : { *(.strtab) }
+	.shstrtab 0 : { *(.shstrtab) }
 }

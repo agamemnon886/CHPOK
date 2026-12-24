@@ -105,7 +105,8 @@ libc    Two partitions, each with an error handler. P1 checks libpok's C
         and prints the DONE line), and the messages of strerror() and
         strerror_r(), with their truncation and ERANGE, and the macros and
         types of the profile (<unistd.h>, <sys/types.h>, the limits of
-        <limits.h>, __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__), and the
+        <limits.h>, the sign of a char, __STDC_NO_COMPLEX__ and
+        __STDC_NO_THREADS__), and the
         headers of C of posix/include (lang_test.c): the sizes, the signs
         and the limits of the types of <stdint.h> and <stddef.h>, their
         constants, the characteristics of the floating-point types of
@@ -295,6 +296,7 @@ gdbserver
         schedule. make gdb-test runs it with GDB
         (tests/gdbserver/run_gdb_test.sh, smoke.gdb and smoke.py):
         connecting and attaching to both partitions, the thread list,
+        that GDB finds the source files,
         breakpoints in one partition only, stepping and finish, the
         registers (integer, x87 and SSE on x86_64; integer and FP/SIMD
         on arm64), writing registers and memory, a hardware watchpoint in

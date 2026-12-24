@@ -79,7 +79,7 @@
  * operator; the check of DBL_MAX names the requirement of the double, HLR 05 of
  * __libc_format_float(); the entry points of processes and the error handler
  * are converted to SYSTEM_ADDRESS_TYPE with a cast; jump_back() and jump_from()
- * are defined without _Noreturn.
+ * are defined without _Noreturn; checks that a char is signed.
  */
 
 /*
@@ -3162,6 +3162,8 @@ static void test_setjmp(void)
  */
 static void test_profile(void)
 {
+    static const char high_byte[] = "\xff";
+
     check_int("SRQ_LIBC_UNISTD_001: _POSIX_VERSION is 202405L",
               _POSIX_VERSION, 202405L);
     check_int("SRQ_LIBC_UNISTD_001: _POSIX_SUBPROFILE is 1",
@@ -3188,6 +3190,9 @@ static void test_profile(void)
               _POSIX_TZNAME_MAX, 6);
     check_int("SRQ_LIBC_LIMITS_002: NL_ARGMAX is 32", NL_ARGMAX, 32);
     check_int("SRQ_LIBC_LIMITS_003: TZNAME_MAX is 6", TZNAME_MAX, 6);
+    check_int("SRQ_LIBC_LIMITS_004: CHAR_MIN is -128", CHAR_MIN, -128);
+    check_int("SRQ_LIBC_LIMITS_004: CHAR_MAX is 127", CHAR_MAX, 127);
+    check_int("SRQ_LIBC_LIMITS_004: a char of 0xff is -1", *high_byte, -1);
 #if defined(__STDC_NO_COMPLEX__) && defined(__STDC_NO_THREADS__)
     check_int("SRQ_LIBC_GEN_007: __STDC_NO_COMPLEX__ is 1",
               __STDC_NO_COMPLEX__, 1);

@@ -104,4 +104,27 @@
         function.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_004</phrase></title>
+    <para>A plain <literal>char</literal> shall be signed on x86_64 and arm64:
+      <literal>CHAR_MIN</literal> is -128 and <literal>CHAR_MAX</literal> is
+      127.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the sign to the implementation. It is the same
+        on both architectures, so that a partition behaves in the same way on
+        them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal> and by the options of the compiler,
+        not implemented by a function.</para>
+    </formalpara>
+  </section>
 </chapter>

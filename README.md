@@ -76,14 +76,6 @@ Then build the examples:
     make memblocks           # one example
     make help                # other targets and options
 
-The kernel, `common/` and the hypervisor are compiled as C99
-(`-std=gnu99`); libpok, the system partitions and the partitions as C17
-(`-std=gnu17`, `CFLAGS_USER` in `misc/SConscript`), the base of
-POSIX.1-2024, which their C library follows (see "libpok and
-POSIX.1-2024").
-All of them are compiled with `-Wall -Wextra -Werror`, so a warning stops
-the build, and without optimization (`-O0`).
-
 The compiler is clang, for both architectures (`--target=`), with the
 linker `ld.lld` and the binary tools of LLVM; no GCC and no run-time
 library of a compiler is used. `misc/toolchain.py` holds the version
@@ -93,12 +85,39 @@ kernel with `common/`, the hypervisor, the code of the partitions, the
 assembly files and the links. Every command of the build is checked
 against them: an option that is added, missing or changed, also by the
 `cflags` of a project (which may only have `-D` and `-I`), stops the build.
-The code of the partitions is compiled with `-ffp-model=strict`, so that
-its floating-point operations follow the rounding direction and raise the
-exceptions of `<fenv.h>`. clang still computes both sides of a conditional
-expression whose sides are constant expressions
-(`c ? huge * huge : tiny * tiny`) and raises the exceptions of both: such
-an operation has to be in an `if` statement.
+
+All code is C17. A GNU extension is an error, except those with a reserved
+name (`__asm__`, `__attribute__`, `__typeof__`, `__builtin_...`) and one
+expression that is marked with `__extension__` (`read_sysreg()`). A warning
+stops the build too, and nothing is optimized. The options of the C files:
+
+| What they fix | Options |
+|---|---|
+| The target: processor, ABI and code model by name, no instructions for the protection of branches | x86_64: `--target=x86_64-unknown-none-elf -march=x86-64 -mtune=generic -mcmodel=small -fcf-protection=none`; arm64: `--target=aarch64-unknown-none-elf -mcpu=cortex-a53 -mtune=cortex-a53 -mabi=aapcs -mcmodel=small -mno-outline-atomics -mbranch-protection=none` |
+| The language, without a header or a function of the compiler | `-std=c17 -pedantic-errors -Wall -Wextra -Werror -Wdate-time -Wvla -ffreestanding -fno-builtin -nostdinc` |
+| The layout of data; a plain `char` is signed on both architectures | `-fsigned-char -fno-short-enums -fno-short-wchar -fsigned-bitfields` |
+| Code that follows the source: every call is a call, every function has a frame, a `switch` is made of comparisons | `-O0 -fno-inline -fno-optimize-sibling-calls -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-jump-tables` |
+| What the compiler doesn't take for granted: aliasing, overflow, null pointers | `-fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks` |
+| Floating-point operations as they are written | `-ffp-contract=off -fno-fast-math -fsigned-zeros -fno-associative-math -fno-reciprocal-math` |
+| Nothing that the source doesn't ask for | `-fno-common -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-stack-protector -fno-pic -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-addrsig` |
+| Debug information that doesn't depend on the place of the source tree, and the stack of each function (a `.su` file next to the object) | `-g -gdwarf-5 -ffile-prefix-map=<root>/=/jetos/ -ffile-compilation-dir=/jetos -fstack-usage` |
+| Only the kernel and the hypervisor: no floating-point registers; no red zone on x86_64, no unaligned accesses on arm64 | `-mgeneral-regs-only` and `-mno-red-zone` or `-mstrict-align` |
+| Only the partitions: the rounding direction and the exceptions of `<fenv.h>`, operations in the format of their type | `-ffp-model=strict -ffp-eval-method=source` |
+
+`SANITIZE=1` adds `-fsanitize=undefined -fsanitize=signed-integer-overflow
+-fsanitize-trap=undefined` and leaves out `-fno-delete-null-pointer-checks`,
+with which an addition to a null pointer wouldn't be checked. The assembly
+files have the options of the target, of the warnings and of the debug
+information, and `-Wa,--fatal-warnings -Wa,--noexecstack`. The linker
+changes no instruction (`--no-relax`), reports every section that the linker
+script doesn't name (`--orphan-handling=error`) and writes the map of each
+image next to it (`pok.elf.map`, `part.elf.map`, `hv.elf.map`), with the
+objects that use each symbol.
+
+clang still computes both sides of a conditional expression whose sides are
+constant expressions (`c ? huge * huge : tiny * tiny`) and raises the
+exceptions of both, also with `-ffp-model=strict`: such an operation has to
+be in an `if` statement.
 
 The partitions are in the kernel's image without their symbols and debug
 sections; GDB reads those from the `part.elf` of each partition.
@@ -220,6 +239,9 @@ with one, as in `-nographic`, the GDB partition just idles.
 
 The build also makes `build/<board>/GDB_commands`, a GDB script which
 attaches GDB to every partition, each with the symbols of its `part.elf`.
+It also tells GDB where the sources are, which the debug information names
+with `/jetos` for the top-level directory; without the script, use
+`set substitute-path /jetos <top-level directory>`.
 Connect a GDB which supports the target and has Python (such as
 `gdb-multiarch`; not, e.g., `arm-none-eabi-gdb`) from the example
 directory, with the `pok.elf` and `GDB_commands` of the board QEMU runs
@@ -677,7 +699,7 @@ host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
 See `tests/README` for what each test covers and how to add one.
 
 `SANITIZE=1` builds the C code of the kernel, libpok, the partitions and
-the hypervisor with `-fsanitize=undefined -fsanitize-trap=undefined`, for
+the hypervisor with the checks of `-fsanitize=undefined`, for
 testing only:
 
     make SANITIZE=1 run               # the tests, with the checks
