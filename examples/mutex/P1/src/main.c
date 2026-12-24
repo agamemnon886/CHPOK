@@ -29,7 +29,7 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; if and else instead of the conditional operator.
  */
 
 /*
@@ -140,7 +140,11 @@ static const char *process_name(PROCESS_ID_TYPE pid)
         return "nobody";
     }
     GET_PROCESS_STATUS(pid, &status, &ret);
-    return ret == NO_ERROR ? status.ATTRIBUTES.NAME : "?";
+    if (ret == NO_ERROR) {
+        return status.ATTRIBUTES.NAME;
+    } else {
+        return "?";
+    }
 }
 
 /* Every process looks the mutex up by name; names are case insensitive. */
@@ -158,13 +162,15 @@ static void print_status(const char *who, MUTEX_ID_TYPE id)
 {
     MUTEX_STATUS_TYPE status;
     RETURN_CODE_TYPE ret;
+    const char *state = "AVAILABLE";
 
     GET_MUTEX_STATUS(id, &status, &ret);
+    if (status.MUTEX_STATE == OWNED) {
+        state = "OWNED";
+    }
     printf("[%4d] %s: NAV_DATA is %s, owner %s, lock count %d, %d waiting\n",
-           (int) now_ms(), who,
-           status.MUTEX_STATE == OWNED ? "OWNED" : "AVAILABLE",
-           process_name(status.MUTEX_OWNER), (int) status.LOCK_COUNT,
-           (int) status.WAITING_PROCESSES);
+           (int) now_ms(), who, state, process_name(status.MUTEX_OWNER),
+           (int) status.LOCK_COUNT, (int) status.WAITING_PROCESSES);
 }
 
 static void writer(void)
@@ -173,7 +179,11 @@ static void writer(void)
     RETURN_CODE_TYPE ret;
 
     for (int32_t update = 1; update <= 2; update++) {
-        wait_until(update == 1 ? 0 : 500);
+        if (update == 1) {
+            wait_until(0);
+        } else {
+            wait_until(500);
+        }
         ACQUIRE_MUTEX(id, INFINITE_TIME_VALUE, &ret);
         printf("[%4d] writer: ACQUIRE_MUTEX: %s, priority %d (base 12)\n",
                (int) now_ms(), return_code_name(ret), (int) current_priority());
@@ -204,7 +214,11 @@ static void display(void)
     RETURN_CODE_TYPE ret;
 
     for (int32_t round = 1; round <= 2; round++) {
-        wait_until(round == 1 ? 20 : 320);
+        if (round == 1) {
+            wait_until(20);
+        } else {
+            wait_until(320);
+        }
         printf("[%4d] display: ACQUIRE_MUTEX, waiting...\n", (int) now_ms());
         ACQUIRE_MUTEX(id, INFINITE_TIME_VALUE, &ret);
         printf("[%4d] display: ACQUIRE_MUTEX: %s, priority %d (base 14)\n",
@@ -285,7 +299,11 @@ static void error_handler(void)
             break;
         }
 
-        status.MESSAGE[status.LENGTH < MAX_ERROR_MESSAGE_SIZE ? status.LENGTH : 0] = 0;
+        if (status.LENGTH < MAX_ERROR_MESSAGE_SIZE) {
+            status.MESSAGE[status.LENGTH] = 0;
+        } else {
+            status.MESSAGE[0] = 0;
+        }
         printf("[%4d] error handler: error in %s: \"%s\"\n", (int) now_ms(),
                process_name(status.FAILED_PROCESS_ID), (char *) status.MESSAGE);
 

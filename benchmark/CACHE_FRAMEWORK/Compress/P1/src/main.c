@@ -20,7 +20,8 @@
  * memory and faulted.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  *
  ******************************************************************************/
 
@@ -308,7 +309,11 @@ void compress(void)
    in_count = 1;
    checkpoint = CHECK_GAP;
    maxcode = MAXCODE(n_bits = INIT_BITS);
-   free_ent = ((block_compress) ? (FIRST) : (256) );
+   if (block_compress) {
+      free_ent = FIRST;
+   } else {
+      free_ent = 256;
+   }
 
    ent = getbyte ();
 

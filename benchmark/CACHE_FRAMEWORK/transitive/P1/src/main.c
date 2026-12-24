@@ -15,7 +15,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the sums, which the benchmark only
  * computes, are marked as not used. One space on each side of the binary
- * operators; the bodies of if, else and loops are in braces.
+ * operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  *
  ******************************************************************************/
 
@@ -104,7 +105,11 @@ void closure()
             for (j = 0; j < n; j++){
                 old = *(din + j * n + i);
                 new1 = *(din + j * n + k) + *(din + k * n + i);
-                *(dout + j * n + i) = (new1 < old ? new1 : old);
+                if (new1 < old) {
+                    *(dout + j * n + i) = new1;
+                } else {
+                    *(dout + j * n + i) = old;
+                }
                 assert (*(dout + j * n + i) <= NO_PATH);
                 assert (*(dout + j * n + i) <= *(din + j * n + i));
             }

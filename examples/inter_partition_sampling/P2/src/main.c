@@ -12,7 +12,7 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 #include <stdio.h>
 #include <string.h>
@@ -53,9 +53,14 @@ static void first_process(void)
             continue;
         }
 
-        // INVALID: the message is older than the port's refresh period.
-        printf("PR2: got message {%u, \"%s\", %u} (%s)\n", msg.x, msg.message, msg.y,
-               validity == VALID ? "VALID" : "INVALID");
+        const char *state = "VALID";
+
+        if (validity != VALID) {
+            // The message is older than the port's refresh period.
+            state = "INVALID";
+        }
+        printf("PR2: got message {%u, \"%s\", %u} (%s)\n", msg.x, msg.message,
+               msg.y, state);
 
         if (msg.x < last_x) {
             printf("PR2: warning: received SP message out of order\n");

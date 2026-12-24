@@ -25,7 +25,7 @@
  * POK_ERRNO_* codes.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; if and else instead of the conditional operator.
  */
 
 #include <stdio.h>
@@ -99,7 +99,12 @@ static void wait_process_common(SYSTEM_TIME_TYPE timeout)
         
         printf ("Wait process %d waits on waitqueue ...\n", t + 1);
         
-        switch(msection_wait(&section, timeout >= 0 ? timeout / 1000000 : INFINITE_TIME_VALUE))
+        SYSTEM_TIME_TYPE wait_time = INFINITE_TIME_VALUE;
+
+        if (timeout >= 0) {
+            wait_time = timeout / 1000000;
+        }
+        switch(msection_wait(&section, wait_time))
         {
         case EOK:
             printf ("Wait process %d resumes because has been notified.\n", t + 1);

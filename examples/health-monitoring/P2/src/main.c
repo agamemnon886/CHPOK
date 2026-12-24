@@ -29,7 +29,7 @@
  * characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
- * are in braces.
+ * are in braces; if and else instead of the conditional operator.
  */
 
 /*
@@ -89,8 +89,13 @@ static void reader(void)
             printf("P2: READ_SAMPLING_MESSAGE failed: %s\n", return_code_name(ret));
         } else {
             reading[READING_SIZE - 1] = '\0';
+            const char *state = "VALID";
+
+            if (validity != VALID) {
+                state = "INVALID, older than the refresh period";
+            }
             printf("P2: read \"%s\" (%ld bytes): %s\n", reading, (long) length,
-                   validity == VALID ? "VALID" : "INVALID, older than the refresh period");
+                   state);
 
             if (validity == INVALID && !stale_reported) {
                 static const char text[] = "stale reading on SP_IN";
@@ -126,9 +131,13 @@ void main(void)
 
     GET_PARTITION_STATUS(&status, &ret);
     if (ret == NO_ERROR) {
+        const char *condition = "restart";
+
+        if (status.START_CONDITION == NORMAL_START) {
+            condition = "NORMAL_START";
+        }
         printf("P2: partition %d started, start condition %s\n",
-               (int) status.IDENTIFIER,
-               status.START_CONDITION == NORMAL_START ? "NORMAL_START" : "restart");
+               (int) status.IDENTIFIER, condition);
     }
 
     /*

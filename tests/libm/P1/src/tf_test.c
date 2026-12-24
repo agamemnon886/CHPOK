@@ -27,7 +27,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the conversions to integers call
  * the functions of the library directly: some of the numbers don't fit in the
  * type, and the conversion operator of C is then undefined (the checks of clang
- * with SANITIZE=1 stopped there).
+ * with SANITIZE=1 stopped there); if and else instead of the conditional
+ * operator.
  */
 
 /*
@@ -136,6 +137,16 @@ static long double tf_compute(int32_t op, long double a, long double b)
     return result;
 }
 
+/* The result of a check, as it is printed. */
+static const char *verdict(bool ok)
+{
+    if (ok) {
+        return "PASS";
+    } else {
+        return "FAIL";
+    }
+}
+
 /* Checks the case c, the number index of tf_cases[]: true if it passes. */
 static bool tf_check(const tf_case_t *c, uint32_t index)
 {
@@ -162,7 +173,7 @@ static bool tf_check(const tf_case_t *c, uint32_t index)
         (direction == c->direction);
     (void) printf("TEST HLRQ_LIBM_F128___%s_%02d: case %u: %s\n",
                   names[c->op], (int) c->hlr, (unsigned int) index,
-                  ok ? "PASS" : "FAIL");
+                  verdict(ok));
     return ok;
 }
 
@@ -205,7 +216,11 @@ static int32_t tf_compare(uint32_t op, long double a, long double b)
         answer = (isunordered(a, b) != 0);
         break;
     }
-    return answer ? 1 : 0;
+    if (answer) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 
 /*
@@ -251,7 +266,7 @@ static int32_t tf_check_pair(const tf_pair_t *p, uint32_t index)
             (raised == c->exceptions[p->relation]);
         (void) printf("TEST HLRQ_LIBM_TF___%s_%02d: pair %u: %s\n", c->name,
                       (int) c->hlrs[p->relation], (unsigned int) index,
-                      ok ? "PASS" : "FAIL");
+                      verdict(ok));
         if (!ok) {
             failures++;
         }
@@ -359,8 +374,11 @@ static bool tf_check_conversion(const tf_conversion_t *c, uint32_t index)
 
     (void) fesetround(c->direction);
     (void) feclearexcept(FE_ALL_EXCEPT);
-    result = from ? tf_convert_from(c->op, &c->a) :
-        tf_convert_to(c->op, &c->a);
+    if (from) {
+        result = tf_convert_from(c->op, &c->a);
+    } else {
+        result = tf_convert_to(c->op, &c->a);
+    }
     raised = fetestexcept(FE_ALL_EXCEPT);
     direction = fegetround();
     (void) fesetround(FE_TONEAREST);
@@ -370,7 +388,7 @@ static bool tf_check_conversion(const tf_conversion_t *c, uint32_t index)
         (raised == c->exceptions) && (direction == c->direction);
     (void) printf("TEST HLRQ_LIBM_CONV___%s_%02d: conversion %u: %s\n",
                   names[c->op], (int) c->hlr, (unsigned int) index,
-                  ok ? "PASS" : "FAIL");
+                  verdict(ok));
     return ok;
 }
 

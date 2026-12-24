@@ -1,5 +1,8 @@
 /* Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 /*******************************************************************************
  * ARINC-653 Multicore RTOS Benchmark
@@ -40,10 +43,12 @@
         GET_TIME(&END_ET_STAT, &RET_TYPE_ET_STAT);                             \
                                                                                \
         SYSTEM_TIME_TYPE DIFF_ET_STAT = END_ET_STAT - START_ET_STAT;           \
-        WCET_ET_STAT = WCET_ET_STAT < DIFF_ET_STAT ?                           \
-                       DIFF_ET_STAT : WCET_ET_STAT;                            \
-        BCET_ET_STAT = BCET_ET_STAT > DIFF_ET_STAT ?                           \
-                       DIFF_ET_STAT : BCET_ET_STAT;                            \
+        if (WCET_ET_STAT < DIFF_ET_STAT) {                                     \
+            WCET_ET_STAT = DIFF_ET_STAT;                                       \
+        }                                                                      \
+        if (BCET_ET_STAT > DIFF_ET_STAT) {                                     \
+            BCET_ET_STAT = DIFF_ET_STAT;                                       \
+        }                                                                      \
         ACET_ET_STAT = (ACET_ET_STAT * (EX_ET_STAT) + DIFF_ET_STAT) /          \
                        (EX_ET_STAT + 1);                                       \
         ++EX_ET_STAT;                                                          \

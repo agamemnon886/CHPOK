@@ -25,7 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: FLT_ROUNDS, which isn't a constant
- * expression any more, is checked apart from the table of the constants.
+ * expression any more, is checked apart from the table of the constants; if and
+ * else instead of the conditional operator.
  */
 
 /*
@@ -98,8 +99,13 @@ typedef struct {
 /* Prints the result of the check name and returns 1 if it failed, else 0. */
 static int32_t lang_check(const char *name, bool ok)
 {
-    (void) printf("TEST %s: %s\n", name, ok ? "PASS" : "FAIL");
-    return ok ? 0 : 1;
+    if (ok) {
+        (void) printf("TEST %s: PASS\n", name);
+        return 0;
+    } else {
+        (void) printf("TEST %s: FAIL\n", name);
+        return 1;
+    }
 }
 
 /* The integer types: their sizes and whether they are unsigned. */
@@ -308,6 +314,7 @@ static int32_t lang_limits(void)
         { "SRQ_LIBC_LANG_008: UINTMAX_C()",
           (uint64_t) UINTMAX_C(18446744073709551615), 0xffffffffffffffffU }
     };
+    int64_t wchar_min = INT32_MIN;
     int32_t failures = 0;
     size_t i;
 
@@ -315,9 +322,12 @@ static int32_t lang_limits(void)
         failures += lang_check(limits[i].name,
                                limits[i].got == limits[i].want);
     }
+    if ((wchar_t) -1 > (wchar_t) 0) {
+        /* wchar_t is unsigned. */
+        wchar_min = 0;
+    }
     failures += lang_check("SRQ_LIBC_LANG_008: WCHAR_MIN, WCHAR_MAX",
-                           ((int64_t) WCHAR_MIN ==
-                            (((wchar_t) -1 > (wchar_t) 0) ? 0 : INT32_MIN)) &&
+                           ((int64_t) WCHAR_MIN == wchar_min) &&
                            (((int64_t) WCHAR_MAX - (int64_t) WCHAR_MIN) ==
                             (int64_t) UINT32_MAX));
     failures += lang_check("SRQ_LIBC_LANG_008: WINT_MIN, WINT_MAX",

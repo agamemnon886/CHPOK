@@ -10,7 +10,7 @@
  * (the APEX services read all MAX_NAME_LENGTH characters).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 #include <stdio.h>
 #include <string.h>
@@ -86,15 +86,17 @@ static int32_t real_main(void)
     }
 
     MEMORY_BLOCK_STATUS_TYPE status;
+    const char *mode = "MB_READ_WRITE";
     GET_MEMORY_BLOCK_STATUS(mb_name, &status, &ret);
     if (ret != NO_ERROR) {
         printf("couldn't get Memory Block: %d\n", (int) ret);
         return 1;
     }
-    printf("P1 memblock: %s %p [0x%lx]\n",
-            status.MEMORY_BLOCK_MODE == MB_READ ? "MB_READ" : "MB_READ_WRITE",
-            status.MEMORY_BLOCK_ADDR,
-            (unsigned long) status.MEMORY_BLOCK_SIZE);
+    if (status.MEMORY_BLOCK_MODE == MB_READ) {
+        mode = "MB_READ";
+    }
+    printf("P1 memblock: %s %p [0x%lx]\n", mode, status.MEMORY_BLOCK_ADDR,
+           (unsigned long) status.MEMORY_BLOCK_SIZE);
     mb0addr = status.MEMORY_BLOCK_ADDR;
 
 

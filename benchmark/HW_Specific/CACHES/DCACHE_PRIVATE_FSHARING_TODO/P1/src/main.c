@@ -44,7 +44,8 @@
  * on 64-bit targets, whose call frames are larger).
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators; the bodies of if, else and loops are in braces.
+ * binary operators; the bodies of if, else and loops are in braces; if and else
+ * instead of the conditional operator.
  *
  ******************************************************************************/
 
@@ -141,9 +142,9 @@ void* cache_thread_func_0(void)
 
             /* Compute the usable address range */
             end_address = start_address + start_size;
-            end_address = end_address > ((uintptr_t)data + DATA_SIZE) ?
-                                        ((uintptr_t)data + DATA_SIZE) :
-                                        end_address;
+            if (end_address > ((uintptr_t)data + DATA_SIZE)) {
+                end_address = (uintptr_t)data + DATA_SIZE;
+            }
 
             if(nb_exec != 0)
             {

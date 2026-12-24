@@ -1,5 +1,8 @@
 /* Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 /*******************************************************************************
  * ARINC-653 RTOS Benchmark
@@ -55,7 +58,9 @@ void SolveCubic(double  a,
             *solutions = 1;
             x[0] = pow(sqrt(R2_Q3) + fabs(R), 1 / 3.0);
             x[0] += Q / x[0];
-            x[0] *= (R < 0.0) ? 1 : -1;
+            if (!(R < 0.0)) {
+                  x[0] *= -1;
+            }
             x[0] -= a1 / 3.0;
       }
 }

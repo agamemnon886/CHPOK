@@ -129,7 +129,8 @@
  * HLR of the function that the macro calls and the exceptions that it raises.
  * pow() and powf() are also checked with exponents above 2^64 in magnitude, and
  * the checks of an overflow make sure that no underflow is raised with it.
- * FLT_ROUNDS is checked in each rounding direction.
+ * FLT_ROUNDS is checked in each rounding direction; if and else instead of the
+ * conditional operator, and conditions passed as they are.
  */
 
 /*
@@ -387,7 +388,31 @@ static int32_t class_hlr(int32_t cls)
 /* The number of the HLR of a yes/no function: 01 for 1, 02 for 0. */
 static int32_t yes_no_hlr(int32_t want)
 {
-    return (want != 0) ? 1 : 2;
+    if (want != 0) {
+        return 1;
+    } else {
+        return 2;
+    }
+}
+
+/* 1 if yes is TRUE, 0 if it is FALSE. */
+static int32_t one_or_zero(pok_bool_t yes)
+{
+    if (yes == TRUE) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
+/* The text a if yes is TRUE, b if it is FALSE. */
+static const char *text_if(pok_bool_t yes, const char *a, const char *b)
+{
+    if (yes == TRUE) {
+        return a;
+    } else {
+        return b;
+    }
 }
 
 static void check_one(const char *id, int32_t hlr, const char *what,
@@ -407,10 +432,11 @@ static void check_one(const char *id, int32_t hlr, const char *what,
 static void check_case(const char *const ids[N_MACROS], const char *what,
                        int32_t cls, int32_t neg, const int32_t got[N_MACROS])
 {
-    const int32_t finite = ((cls != FP_INFINITE) && (cls != FP_NAN)) ? 1 : 0;
-    const int32_t inf = (cls == FP_INFINITE) ? 1 : 0;
-    const int32_t nan = (cls == FP_NAN) ? 1 : 0;
-    const int32_t normal = (cls == FP_NORMAL) ? 1 : 0;
+    const int32_t finite = one_or_zero((cls != FP_INFINITE) &&
+                                       (cls != FP_NAN));
+    const int32_t inf = one_or_zero(cls == FP_INFINITE);
+    const int32_t nan = one_or_zero(cls == FP_NAN);
+    const int32_t normal = one_or_zero(cls == FP_NORMAL);
 
     check_one(ids[0], class_hlr(cls), what, got[0], cls);
     check_one(ids[1], yes_no_hlr(finite), what, got[1], finite);
@@ -658,9 +684,13 @@ static void test_comparison_long(void)
     for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
         for (op = 0U; op < N_COMPARE; op++) {
             const int32_t hlr = cases[i].hlrs[op];
+            int32_t exceptions = 0;
             int32_t answer;
             int32_t raised;
 
+            if (hlr == COMPARE_HLR_SIGNALING) {
+                exceptions = FE_INVALID;
+            }
             (void) feclearexcept(FE_ALL_EXCEPT);
             answer = compare_long(op, cases[i].x, cases[i].y);
             raised = fetestexcept(FE_ALL_EXCEPT);
@@ -669,9 +699,8 @@ static void test_comparison_long(void)
                             "HLRQ_LIBM_COMPAREL___%s_%02d: %s", names[op],
                             (int) hlr, cases[i].what);
             check_true(name,
-                       (answer == ((hlr == COMPARE_HLR_TRUE) ? 1 : 0)) &&
-                       (raised == ((hlr == COMPARE_HLR_SIGNALING) ?
-                                   FE_INVALID : 0)));
+                       (answer == one_or_zero(hlr == COMPARE_HLR_TRUE)) &&
+                       (raised == exceptions));
         }
     }
 }
@@ -1080,15 +1109,23 @@ static double ulp_double(double v)
 static double ulp_float(double v)
 {
     const int64_t e = (int64_t) exponent_field(v) - DBL_EXPONENT_BIAS;
-    const int64_t u = (e < FLT_LEAST_EXPONENT) ?
-        (FLT_LEAST_EXPONENT - FLT_FRACTION_BITS) : (e - FLT_FRACTION_BITS);
+    int64_t u;
 
+    if (e < FLT_LEAST_EXPONENT) {
+        u = FLT_LEAST_EXPONENT - FLT_FRACTION_BITS;
+    } else {
+        u = e - FLT_FRACTION_BITS;
+    }
     return double_of((uint64_t) (u + DBL_EXPONENT_BIAS) << DBL_FRACTION_BITS);
 }
 
 static double magnitude(double d)
 {
-    return (d < 0.0) ? -d : d;
+    if (d < 0.0) {
+        return -d;
+    } else {
+        return d;
+    }
 }
 
 /* The functions of one argument checked against refs.c. */
@@ -1175,12 +1212,20 @@ static const unary_t unary[] = {
 
 static double call_double(const unary_t *u, double y, double x)
 {
-    return (u->d != NULL) ? u->d(y) : u->d2(y, x);
+    if (u->d != NULL) {
+        return u->d(y);
+    } else {
+        return u->d2(y, x);
+    }
 }
 
 static float call_float(const unary_t *u, float y, float x)
 {
-    return (u->f != NULL) ? u->f(y) : u->f2(y, x);
+    if (u->f != NULL) {
+        return u->f(y);
+    } else {
+        return u->f2(y, x);
+    }
 }
 
 /* Names a check after HLR hlr of the function with the identifier id. */
@@ -1295,14 +1340,16 @@ static pok_bool_t is_expected(const special_t *s, double got)
     pok_bool_t ok;
 
     if (s->result == RESULT_NAN) {
-        ok = isnan(got) ? TRUE : FALSE;
+        ok = (isnan(got) != 0);
     } else if (s->result == RESULT_CONSTANT) {
-        const double c = double_of(ref_constants[s->constant].d);
+        double c = double_of(ref_constants[s->constant].d);
 
-        ok = (bits_of(got) == bits_of((s->value < 0.0) ? -c : c)) ?
-            TRUE : FALSE;
+        if (s->value < 0.0) {
+            c = -c;
+        }
+        ok = (bits_of(got) == bits_of(c));
     } else {
-        ok = (bits_of(got) == bits_of(s->value)) ? TRUE : FALSE;
+        ok = (bits_of(got) == bits_of(s->value));
     }
     return ok;
 }
@@ -1313,15 +1360,16 @@ static pok_bool_t is_expected_float(const special_t *s, float got)
     pok_bool_t ok;
 
     if (s->result == RESULT_NAN) {
-        ok = isnan(got) ? TRUE : FALSE;
+        ok = (isnan(got) != 0);
     } else if (s->result == RESULT_CONSTANT) {
-        const float c = float_of(ref_constants[s->constant].f);
+        float c = float_of(ref_constants[s->constant].f);
 
-        ok = (bits_of_float(got) == bits_of_float((s->value < 0.0) ? -c : c))
-            ? TRUE : FALSE;
+        if (s->value < 0.0) {
+            c = -c;
+        }
+        ok = (bits_of_float(got) == bits_of_float(c));
     } else {
-        ok = (bits_of_float(got) == bits_of_float((float) s->value)) ?
-            TRUE : FALSE;
+        ok = (bits_of_float(got) == bits_of_float((float) s->value));
     }
     return ok;
 }
@@ -1603,8 +1651,7 @@ static void test_specials(void)
             (void) snprintf(what, sizeof(what), "%s(%g)", s->name, s->y);
         }
         check_hlr(u->id, s->hlr, what,
-                  (is_expected(s, got) && (raised == s->raised)) ?
-                  TRUE : FALSE);
+                  is_expected(s, got) && (raised == s->raised));
         if (u->d == NULL) {
             (void) snprintf(what, sizeof(what), "%sf(%g, %g)", s->name,
                             s->y, s->x);
@@ -1612,8 +1659,7 @@ static void test_specials(void)
             (void) snprintf(what, sizeof(what), "%sf(%g)", s->name, s->y);
         }
         check_hlr(u->fid, s->hlr, what,
-                  (is_expected_float(s, got_f) && (raised_f == s->raised)) ?
-                  TRUE : FALSE);
+                  is_expected_float(s, got_f) && (raised_f == s->raised));
     }
 }
 
@@ -1641,9 +1687,9 @@ static pok_bool_t same_double(double got, double want)
     pok_bool_t same;
 
     if (isnan(want) != 0) {
-        same = (isnan(got) != 0) ? TRUE : FALSE;
+        same = (isnan(got) != 0);
     } else {
-        same = (bits_of(got) == bits_of(want)) ? TRUE : FALSE;
+        same = (bits_of(got) == bits_of(want));
     }
     return same;
 }
@@ -1736,7 +1782,7 @@ static void check_exact(const exact_case_t *cases, size_t count,
 
     for (i = 0U; i < count; i++) {
         const exact_case_t *c = &cases[i];
-        const char *suffix = (in_float == TRUE) ? "F" : "";
+        const char *suffix = text_if(in_float, "F", "");
         double stored;
         double got;
         int32_t raised;
@@ -1750,16 +1796,19 @@ static void check_exact(const exact_case_t *cases, size_t count,
         (void) snprintf(id, sizeof(id), "%s%s_%s%s", upper, suffix, upper,
                         suffix);
         (void) feclearexcept(FE_ALL_EXCEPT);
-        got = (in_float == TRUE) ? call_exact_float(c, &stored) :
-            call_exact(c, &stored);
+        if (in_float == TRUE) {
+            got = call_exact_float(c, &stored);
+        } else {
+            got = call_exact(c, &stored);
+        }
         raised = fetestexcept(CHECKED_EXCEPTIONS);
         (void) feclearexcept(FE_ALL_EXCEPT);
         (void) snprintf(what, sizeof(what), "%s%s(%g, %d)", c->name,
-                        (in_float == TRUE) ? "f" : "", c->x, (int) c->n);
+                        text_if(in_float, "f", ""), c->x, (int) c->n);
         check_hlr(id, c->hlr, what,
-                  (same_double(got, c->result) &&
-                   same_double(stored, c->stored) &&
-                   (raised == c->raised)) ? TRUE : FALSE);
+                  same_double(got, c->result) &&
+                  same_double(stored, c->stored) &&
+                  (raised == c->raised));
     }
 }
 
@@ -2099,7 +2148,7 @@ static void check_binary(const binary_case_t *cases, size_t count,
 
     for (i = 0U; i < count; i++) {
         const binary_case_t *c = &cases[i];
-        const char *suffix = (in_float == TRUE) ? "F" : "";
+        const char *suffix = text_if(in_float, "F", "");
         double got;
         int32_t raised;
 
@@ -2111,14 +2160,17 @@ static void check_binary(const binary_case_t *cases, size_t count,
         (void) snprintf(id, sizeof(id), "%s%s_%s%s", upper, suffix, upper,
                         suffix);
         (void) feclearexcept(FE_ALL_EXCEPT);
-        got = (in_float == TRUE) ? call_binary_float(c) : call_binary(c);
+        if (in_float == TRUE) {
+            got = call_binary_float(c);
+        } else {
+            got = call_binary(c);
+        }
         raised = fetestexcept(BINARY_EXCEPTIONS);
         (void) feclearexcept(FE_ALL_EXCEPT);
         (void) snprintf(what, sizeof(what), "%s%s(%g, %g)", c->name,
-                        (in_float == TRUE) ? "f" : "", c->x, c->y);
+                        text_if(in_float, "f", ""), c->x, c->y);
         check_hlr(id, c->hlr, what,
-                  (same_double(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_double(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -2358,13 +2410,12 @@ static void test_rint(void)
         (void) snprintf(what, sizeof(what), "rint(%g) in direction %#x",
                         c->x, (unsigned int) c->mode);
         check_hlr("RINT_RINT", 1, what,
-                  (same_double(got, c->result) && (inexact != 0)) ?
-                  TRUE : FALSE);
+                  same_double(got, c->result) && (inexact != 0));
         (void) snprintf(what, sizeof(what), "rintf(%g) in direction %#x",
                         c->x, (unsigned int) c->mode);
         check_hlr("RINTF_RINTF", 1, what,
-                  (same_double((double) got_f, c->result) &&
-                   (inexact_f != 0)) ? TRUE : FALSE);
+                  same_double((double) got_f, c->result) &&
+                  (inexact_f != 0));
     }
 }
 
@@ -2399,11 +2450,10 @@ static void test_directed(void)
     (void) feclearexcept(FE_ALL_EXCEPT);
     (void) fesetround(FE_TONEAREST);
     check_hlr("NEXTAFTER_NEXTAFTER", 4, "nextafter(DBL_MAX, inf) toward 0",
-              (same_double(got, INFINITY) && (raised == FE_OVERFLOW)) ?
-              TRUE : FALSE);
+              same_double(got, INFINITY) && (raised == FE_OVERFLOW));
     check_hlr("NEXTAFTERF_NEXTAFTERF", 4, "nextafterf(FLT_MAX, inf) toward 0",
-              (same_double((double) got_f, INFINITY) &&
-               (raised_f == FE_OVERFLOW)) ? TRUE : FALSE);
+              same_double((double) got_f, INFINITY) &&
+              (raised_f == FE_OVERFLOW));
 }
 
 /*
@@ -2445,13 +2495,10 @@ static void test_signaling(void)
         raised_f = fetestexcept(CHECKED_EXCEPTIONS);
         (void) feclearexcept(FE_ALL_EXCEPT);
         (void) snprintf(what, sizeof(what), "%s(signaling NaN)", names[i]);
-        check_hlr(ids[i], 4, what,
-                  ((isnan(got) != 0) && (raised == FE_INVALID)) ?
-                  TRUE : FALSE);
+        check_hlr(ids[i], 4, what, (isnan(got) != 0) && (raised == FE_INVALID));
         (void) snprintf(what, sizeof(what), "%sf(signaling NaN)", names[i]);
         check_hlr(fids[i], 4, what,
-                  ((isnan(got_f) != 0) && (raised_f == FE_INVALID)) ?
-                  TRUE : FALSE);
+                  (isnan(got_f) != 0) && (raised_f == FE_INVALID));
     }
 }
 
@@ -2508,8 +2555,7 @@ static void test_overflow(void)
         (void) snprintf(what, sizeof(what), "overflow at (%g, %g)", c->y,
                         c->x);
         check_hlr(c->id, c->hlr, what,
-                  (same_double(got, c->result) && (raised == FE_OVERFLOW)) ?
-                  TRUE : FALSE);
+                  same_double(got, c->result) && (raised == FE_OVERFLOW));
         (void) feclearexcept(FE_ALL_EXCEPT);
         got_f = c->f2(c->yf, c->xf);
         raised = fetestexcept(BINARY_EXCEPTIONS);
@@ -2517,8 +2563,8 @@ static void test_overflow(void)
         (void) snprintf(what, sizeof(what), "overflow at (%g, %g)",
                         (double) c->yf, (double) c->xf);
         check_hlr(c->fid, c->hlr, what,
-                  (same_double((double) got_f, c->result) &&
-                   (raised == FE_OVERFLOW)) ? TRUE : FALSE);
+                  same_double((double) got_f, c->result) &&
+                  (raised == FE_OVERFLOW));
     }
 }
 
@@ -2561,7 +2607,7 @@ static void test_tgamma_negative(void)
     (void) snprintf(what, sizeof(what), "tgamma() within %g ulp at %d "
                     "negative arguments", TGAMMA_NEG_ULP, REF_COUNT);
     check_hlr("TGAMMA_TGAMMA", TGAMMA_HLR_NEGATIVE, what,
-              (worst <= TGAMMA_NEG_ULP) ? TRUE : FALSE);
+              worst <= TGAMMA_NEG_ULP);
 }
 
 /*
@@ -2609,7 +2655,7 @@ static void test_lgamma(void)
                     "terms at %d negative arguments", LGAMMA_NEG_ULP,
                     REF_COUNT);
     check_hlr("LGAMMA_LGAMMA", LGAMMA_HLR_NEGATIVE, what,
-              (worst <= LGAMMA_NEG_ULP) ? TRUE : FALSE);
+              worst <= LGAMMA_NEG_ULP);
 
     (void) feclearexcept(FE_ALL_EXCEPT);
     got = lgamma(LGAMMA_OVERFLOW);
@@ -2618,32 +2664,31 @@ static void test_lgamma(void)
     (void) snprintf(what, sizeof(what), "lgamma() overflows at %g",
                     LGAMMA_OVERFLOW);
     check_hlr("LGAMMA_LGAMMA", LGAMMA_HLR_OVERFLOW, what,
-              (same_double(got, INFINITY) && (raised == FE_OVERFLOW)) ?
-              TRUE : FALSE);
+              same_double(got, INFINITY) && (raised == FE_OVERFLOW));
     got_f = lgammaf(LGAMMAF_OVERFLOW);
     raised = fetestexcept(CHECKED_EXCEPTIONS);
     (void) feclearexcept(FE_ALL_EXCEPT);
     (void) snprintf(what, sizeof(what), "lgammaf() overflows at %g",
                     (double) LGAMMAF_OVERFLOW);
     check_hlr("LGAMMAF_LGAMMAF", LGAMMA_HLR_OVERFLOW, what,
-              (same_double((double) got_f, INFINITY) &&
-               (raised == FE_OVERFLOW)) ? TRUE : FALSE);
+              same_double((double) got_f, INFINITY) &&
+              (raised == FE_OVERFLOW));
 
     for (k = 0U; k < (sizeof(signs) / sizeof(signs[0])); k++) {
         const sign_case_t *c = &signs[k];
-        const int32_t hlr = (c->sign > 0) ? LGAMMA_HLR_PLUS :
-            LGAMMA_HLR_MINUS;
+        int32_t hlr = LGAMMA_HLR_MINUS;
 
+        if (c->sign > 0) {
+            hlr = LGAMMA_HLR_PLUS;
+        }
         signgam = 0;
         (void) lgamma(c->x);
         (void) snprintf(what, sizeof(what), "signgam of lgamma(%g)", c->x);
-        check_hlr("LGAMMA_LGAMMA", hlr, what,
-                  ((int32_t) signgam == c->sign) ? TRUE : FALSE);
+        check_hlr("LGAMMA_LGAMMA", hlr, what, (int32_t) signgam == c->sign);
         signgam = 0;
         (void) lgammaf((float) c->x);
         (void) snprintf(what, sizeof(what), "signgam of lgammaf(%g)", c->x);
-        check_hlr("LGAMMAF_LGAMMAF", hlr, what,
-                  ((int32_t) signgam == c->sign) ? TRUE : FALSE);
+        check_hlr("LGAMMAF_LGAMMAF", hlr, what, (int32_t) signgam == c->sign);
     }
     (void) feclearexcept(FE_ALL_EXCEPT);
 }
@@ -2669,7 +2714,11 @@ static double call_bessel(int32_t fn, int32_t n, double x)
 {
     const bessel_fn_t *b = &bessel_fn[fn];
 
-    return (b->f != NULL) ? b->f(x) : b->fn((int) n, x);
+    if (b->f != NULL) {
+        return b->f(x);
+    } else {
+        return b->fn((int) n, x);
+    }
 }
 
 /*
@@ -2717,7 +2766,7 @@ static void test_bessel(void)
         }
         (void) snprintf(what, sizeof(what), "%s() within its bound at %d "
                         "arguments", b->name, (int) count);
-        check_hlr(b->id, first->hlr, what, (worst <= 1.0) ? TRUE : FALSE);
+        check_hlr(b->id, first->hlr, what, worst <= 1.0);
     }
 }
 
@@ -2815,25 +2864,26 @@ static void test_bessel_specials(void)
 
     for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
         const bessel_special_t *c = &cases[i];
-        const double want = (c->result == RESULT_NAN) ? NAN : c->value;
+        double want = c->value;
         int32_t raised;
 
+        if (c->result == RESULT_NAN) {
+            want = NAN;
+        }
         (void) feclearexcept(FE_ALL_EXCEPT);
         got = call_bessel(c->fn, c->n, c->x);
         raised = fetestexcept(CHECKED_EXCEPTIONS);
         (void) snprintf(what, sizeof(what), "%s(%d, %g)",
                         bessel_fn[c->fn].name, (int) c->n, c->x);
         check_hlr(bessel_fn[c->fn].id, c->hlr, what,
-                  (same_double(got, want) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_double(got, want) && (raised == c->raised));
     }
     (void) feclearexcept(FE_ALL_EXCEPT);
     got = yn(YN_BAND_ORDER, YN_BAND_X);
     (void) feclearexcept(FE_ALL_EXCEPT);
     (void) snprintf(what, sizeof(what), "yn(%d, %a) below half of -DBL_MAX",
                     YN_BAND_ORDER, YN_BAND_X);
-    check_hlr("JN_YN", YN_HLR_BAND, what,
-              (got <= -(DBL_MAX / 2.0)) ? TRUE : FALSE);
+    check_hlr("JN_YN", YN_HLR_BAND, what, got <= -(DBL_MAX / 2.0));
 }
 
 /*
@@ -2892,14 +2942,14 @@ static void test_nearbyint(void)
                             "%#x, inexact flag %#x", c->x,
                             (unsigned int) c->mode, (unsigned int) before[k]);
             check_hlr("NEARBYINT_NEARBYINT", c->hlr, what,
-                      (same_double(got, c->result) &&
-                       (raised == before[k])) ? TRUE : FALSE);
+                      same_double(got, c->result) &&
+                      (raised == before[k]));
             (void) snprintf(what, sizeof(what), "nearbyintf(%g) in direction "
                             "%#x, inexact flag %#x", c->x,
                             (unsigned int) c->mode, (unsigned int) before[k]);
             check_hlr("NEARBYINTF_NEARBYINTF", c->hlr, what,
-                      (same_double((double) got_f, c->result) &&
-                       (raised_f == before[k])) ? TRUE : FALSE);
+                      same_double((double) got_f, c->result) &&
+                      (raised_f == before[k]));
         }
     }
     (void) feclearexcept(FE_ALL_EXCEPT);
@@ -2910,10 +2960,9 @@ static void test_nearbyint(void)
     raised_f = fetestexcept(CHECKED_EXCEPTIONS | FE_INEXACT);
     (void) feclearexcept(FE_ALL_EXCEPT);
     check_hlr("NEARBYINT_NEARBYINT", 4, "nearbyint(signaling NaN)",
-              ((isnan(got) != 0) && (raised == FE_INVALID)) ? TRUE : FALSE);
+              (isnan(got) != 0) && (raised == FE_INVALID));
     check_hlr("NEARBYINTF_NEARBYINTF", 4, "nearbyintf(signaling NaN)",
-              ((isnan(got_f) != 0) && (raised_f == FE_INVALID)) ?
-              TRUE : FALSE);
+              (isnan(got_f) != 0) && (raised_f == FE_INVALID));
 }
 
 /* A conversion to a 64-bit integer that test_conversions() checks. */
@@ -3016,10 +3065,16 @@ static void test_conversions(void)
 
     for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
         const conversion_case_t *c = &cases[i];
-        const int32_t first = c->away ? CONV_FIRST_ROUND : CONV_LRINT;
-        const int32_t mask = c->away ? CHECKED_EXCEPTIONS :
-            (CHECKED_EXCEPTIONS | FE_INEXACT);
+        int32_t first;
+        int32_t mask;
 
+        if (c->away) {
+            first = CONV_FIRST_ROUND;
+            mask = CHECKED_EXCEPTIONS;
+        } else {
+            first = CONV_LRINT;
+            mask = CHECKED_EXCEPTIONS | FE_INEXACT;
+        }
         for (k = first; k < (first + CONV_PER_KIND); k++) {
             int64_t got;
             int32_t raised;
@@ -3034,8 +3089,7 @@ static void test_conversions(void)
                             conversions[k].name, c->x,
                             (unsigned int) c->mode);
             check_hlr(conversions[k].id, c->hlr, what,
-                      ((got == c->result) && (raised == c->raised)) ?
-                      TRUE : FALSE);
+                      (got == c->result) && (raised == c->raised));
         }
     }
 }
@@ -3077,12 +3131,11 @@ static void check_remquo(const remquo_case_t *cases, size_t count,
         raised = fetestexcept(BINARY_EXCEPTIONS);
         (void) feclearexcept(FE_ALL_EXCEPT);
         (void) snprintf(what, sizeof(what), "%s(%a, %a)",
-                        (in_float == TRUE) ? "remquof" : "remquo", c->x,
-                        c->y);
-        check_hlr((in_float == TRUE) ? "REMQUOF_REMQUOF" : "REMQUO_REMQUO",
+                        text_if(in_float, "remquof", "remquo"), c->x, c->y);
+        check_hlr(text_if(in_float, "REMQUOF_REMQUOF", "REMQUO_REMQUO"),
                   c->hlr, what,
-                  (same_double(got, c->result) && ((int32_t) quo == c->quo) &&
-                   (raised == c->raised)) ? TRUE : FALSE);
+                  same_double(got, c->result) && ((int32_t) quo == c->quo) &&
+                  (raised == c->raised));
     }
 }
 
@@ -3176,11 +3229,10 @@ static void check_fma(const fma_case_t *cases, size_t count,
         (void) fesetround(FE_TONEAREST);
         (void) snprintf(what, sizeof(what),
                         "%s(%a, %a, %a) in direction %#x",
-                        (in_float == TRUE) ? "fmaf" : "fma", c->x, c->y, c->z,
+                        text_if(in_float, "fmaf", "fma"), c->x, c->y, c->z,
                         (unsigned int) c->mode);
-        check_hlr((in_float == TRUE) ? "FMAF_FMAF" : "FMA_FMA", c->hlr, what,
-                  (same_double(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+        check_hlr(text_if(in_float, "FMAF_FMAF", "FMA_FMA"), c->hlr, what,
+                  same_double(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -3271,13 +3323,13 @@ static void test_fma(void)
     got = fmax(snan, 2.0);
     raised = fetestexcept(FE_ALL_EXCEPT);
     check_hlr("FMAX_FMAX", 5, "fmax(signaling NaN, 2)",
-              ((got == 2.0) && (raised == 0)) ? TRUE : FALSE);
+              (got == 2.0) && (raised == 0));
     (void) feclearexcept(FE_ALL_EXCEPT);
     got_f = fminf(-3.0F, snanf);
     raised = fetestexcept(FE_ALL_EXCEPT);
     (void) feclearexcept(FE_ALL_EXCEPT);
     check_hlr("FMINF_FMINF", 6, "fminf(-3, signaling NaN)",
-              ((got_f == -3.0F) && (raised == 0)) ? TRUE : FALSE);
+              (got_f == -3.0F) && (raised == 0));
 }
 
 /*
@@ -3299,11 +3351,11 @@ static void test_toward_and_nan(void)
     got_f = nexttowardf(1.0F, above_one);
     raised = fetestexcept(BINARY_EXCEPTIONS);
     check_hlr("NEXTTOWARD_NEXTTOWARD", 1, "nexttoward(1, 1 + LDBL_EPSILON)",
-              (bits_of(got) == bits_of(0x1.0000000000001p0)) ? TRUE : FALSE);
+              bits_of(got) == bits_of(0x1.0000000000001p0));
     check_hlr("NEXTTOWARDF_NEXTTOWARDF", 1,
               "nexttowardf(1, 1 + LDBL_EPSILON)",
-              ((bits_of_float(got_f) == bits_of_float(0x1.000002p0F)) &&
-               (raised == 0)) ? TRUE : FALSE);
+              (bits_of_float(got_f) == bits_of_float(0x1.000002p0F)) &&
+              (raised == 0));
     (void) feclearexcept(FE_ALL_EXCEPT);
     got = nexttoward(DBL_MAX, LDBL_MAX);
     raised = fetestexcept(BINARY_EXCEPTIONS);
@@ -3312,17 +3364,16 @@ static void test_toward_and_nan(void)
     raised_f = fetestexcept(BINARY_EXCEPTIONS);
     (void) feclearexcept(FE_ALL_EXCEPT);
     check_hlr("NEXTTOWARD_NEXTTOWARD", 4, "nexttoward(DBL_MAX, LDBL_MAX)",
-              ((got == INFINITY) && (raised == FE_OVERFLOW)) ? TRUE : FALSE);
+              (got == INFINITY) && (raised == FE_OVERFLOW));
     check_hlr("NEXTTOWARDF_NEXTTOWARDF", 4,
               "nexttowardf(-FLT_MAX, -LDBL_MAX)",
-              ((got_f == -INFINITY) && (raised_f == FE_OVERFLOW)) ?
-              TRUE : FALSE);
+              (got_f == -INFINITY) && (raised_f == FE_OVERFLOW));
     check_hlr("NAN_NAN", 1, "nan(\"\") and nan(\"0x12\")",
-              ((bits_of(nan("")) == NAN_BITS) &&
-               (bits_of(nan("0x12")) == NAN_BITS)) ? TRUE : FALSE);
+              (bits_of(nan("")) == NAN_BITS) &&
+              (bits_of(nan("0x12")) == NAN_BITS));
     check_hlr("NANF_NANF", 1, "nanf(\"\") and nanf(\"abc\")",
-              ((bits_of_float(nanf("")) == NANF_BITS) &&
-               (bits_of_float(nanf("abc")) == NANF_BITS)) ? TRUE : FALSE);
+              (bits_of_float(nanf("")) == NANF_BITS) &&
+              (bits_of_float(nanf("abc")) == NANF_BITS));
 }
 
 /*
@@ -3355,10 +3406,9 @@ static pok_bool_t same_long(long double got, long double want)
     pok_bool_t same;
 
     if (isnan(want) != 0) {
-        same = (isnan(got) != 0) ? TRUE : FALSE;
+        same = (isnan(got) != 0);
     } else {
-        same = ((got == want) && (signbit(got) == signbit(want))) ?
-            TRUE : FALSE;
+        same = ((got == want) && (signbit(got) == signbit(want)));
     }
     return same;
 }
@@ -3484,9 +3534,9 @@ static pok_bool_t nanl_bits(long double v)
                                       0xffU, 0x7fU };
     static const uint8_t want128[] = { 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U,
                                        0U, 0U, 0U, 0U, 0x80U, 0xffU, 0x7fU };
-    const pok_bool_t is80 = (LDBL_MANT_DIG == LDBL80_MANT_DIG) ? TRUE : FALSE;
-    const uint8_t *const want = (is80 == TRUE) ? want80 : want128;
-    const size_t count = (is80 == TRUE) ? sizeof(want80) : sizeof(want128);
+    const pok_bool_t is80 = (LDBL_MANT_DIG == LDBL80_MANT_DIG);
+    const uint8_t *want = want128;
+    size_t count = sizeof(want128);
     union {
         long double e;
         uint8_t b[sizeof(long double)];
@@ -3494,6 +3544,10 @@ static pok_bool_t nanl_bits(long double v)
     size_t k;
     pok_bool_t same = TRUE;
 
+    if (is80 == TRUE) {
+        want = want80;
+        count = sizeof(want80);
+    }
     (void) memset(&u, 0, sizeof(u));
     u.e = v;
     for (k = 0U; k < count; k++) {
@@ -3909,13 +3963,12 @@ static void test_long(void)
                         c->name, c->x, c->y, (long long) c->n,
                         (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) &&
-                   same_long(stored, c->stored) &&
-                   (raised == c->raised)) ? TRUE : FALSE);
+                  same_long(got, c->result) &&
+                  same_long(stored, c->stored) &&
+                  (raised == c->raised));
     }
     check_hlr("NANL_NANL", 1, "nanl(\"\") and nanl(\"0x12\")",
-              (nanl_bits(nanl("")) && nanl_bits(nanl("0x12"))) ?
-              TRUE : FALSE);
+              nanl_bits(nanl("")) && nanl_bits(nanl("0x12")));
 }
 
 /*
@@ -3969,7 +4022,11 @@ static long double call_long3(const long3_case_t *c, int32_t *quo)
     } else {
         result = hypotl(c->x, c->y);
     }
-    *quo = (strcmp(f, "remquol") == 0) ? (int32_t) q : 0;
+    if (strcmp(f, "remquol") == 0) {
+        *quo = (int32_t) q;
+    } else {
+        *quo = 0;
+    }
     return result;
 }
 
@@ -4150,8 +4207,8 @@ static void test_long3(void)
         (void) snprintf(what, sizeof(what), "%s(%La, %La, %La) case %u",
                         c->name, c->x, c->y, c->z, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (quo == c->quo) &&
-                   (raised == c->raised)) ? TRUE : FALSE);
+                  same_long(got, c->result) && (quo == c->quo) &&
+                  (raised == c->raised));
     }
 }
 
@@ -4580,8 +4637,7 @@ static void test_long4(void)
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
                         c->name, c->x, MAX_ULP);
-        check_hlr(id, 1, what,
-                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+        check_hlr(id, 1, what, err <= (long double) MAX_ULP);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long4_special_t *c = &specials[i];
@@ -4596,8 +4652,7 @@ static void test_long4(void)
         (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
                         c->name, c->x, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_long(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -5067,8 +5122,7 @@ static void test_long5(void)
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La, %La) within %g ulp",
                         c->name, c->a, c->b, MAX_ULP);
-        check_hlr(id, 1, what,
-                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+        check_hlr(id, 1, what, err <= (long double) MAX_ULP);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long5_special_t *c = &specials[i];
@@ -5083,8 +5137,7 @@ static void test_long5(void)
         (void) snprintf(what, sizeof(what), "%s(%La, %La) special case %u",
                         c->name, c->a, c->b, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_long(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -5422,8 +5475,7 @@ static void test_long6(void)
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
                         c->name, c->x, MAX_ULP);
-        check_hlr(id, 1, what,
-                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+        check_hlr(id, 1, what, err <= (long double) MAX_ULP);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long4_special_t *c = &specials[i];
@@ -5438,8 +5490,7 @@ static void test_long6(void)
         (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
                         c->name, c->x, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_long(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -5794,8 +5845,7 @@ static void test_long7(void)
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
                         c->name, c->x, MAX_ULP);
-        check_hlr(id, 1, what,
-                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+        check_hlr(id, 1, what, err <= (long double) MAX_ULP);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long4_special_t *c = &specials[i];
@@ -5810,8 +5860,7 @@ static void test_long7(void)
         (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
                         c->name, c->x, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_long(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -6130,8 +6179,7 @@ static void test_long8(void)
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
                         c->name, c->x, MAX_ULP);
-        check_hlr(id, 1, what,
-                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+        check_hlr(id, 1, what, err <= (long double) MAX_ULP);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long4_special_t *c = &specials[i];
@@ -6146,8 +6194,7 @@ static void test_long8(void)
         (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
                         c->name, c->x, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_long(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -6558,8 +6605,7 @@ static void test_long9(void)
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La, %La) within %g ulp",
                         c->name, c->a, c->b, MAX_ULP);
-        check_hlr(id, 1, what,
-                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+        check_hlr(id, 1, what, err <= (long double) MAX_ULP);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long5_special_t *c = &specials[i];
@@ -6574,8 +6620,7 @@ static void test_long9(void)
         (void) snprintf(what, sizeof(what), "%s(%La, %La) special case %u",
                         c->name, c->a, c->b, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_long(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -6844,8 +6889,7 @@ static void test_long10(void)
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
                         c->name, c->x, MAX_ULP);
-        check_hlr(id, 1, what,
-                  (err <= (long double) MAX_ULP) ? TRUE : FALSE);
+        check_hlr(id, 1, what, err <= (long double) MAX_ULP);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long4_special_t *c = &specials[i];
@@ -6860,8 +6904,7 @@ static void test_long10(void)
         (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
                         c->name, c->x, (unsigned int) i);
         check_hlr(id, c->hlr, what,
-                  (same_long(got, c->result) && (raised == c->raised)) ?
-                  TRUE : FALSE);
+                  same_long(got, c->result) && (raised == c->raised));
     }
 }
 
@@ -7726,15 +7769,18 @@ static void test_long11(void)
     for (i = 0U; i < (sizeof(cases) / sizeof(cases[0])); i++) {
         const long11_case_t *c = &cases[i];
         long double got = call_long11(c->name, c->x);
-        long double unit = (c->scale != 0.0L) ? c->scale : c->hi;
-        long double err = fabsl((got - c->hi) - c->lo) /
-            ldexpl(1.0L, ilogbl(unit) - (LDBL_MANT_DIG - 1));
+        long double unit = c->hi;
+        long double err;
 
+        if (c->scale != 0.0L) {
+            unit = c->scale;
+        }
+        err = fabsl((got - c->hi) - c->lo) /
+            ldexpl(1.0L, ilogbl(unit) - (LDBL_MANT_DIG - 1));
         long_id(c->name, id, sizeof(id));
         (void) snprintf(what, sizeof(what), "%s(%La) within %g ulp",
                         c->name, c->x, c->bound);
-        check_hlr(id, c->hlr, what,
-                  (err <= (long double) c->bound) ? TRUE : FALSE);
+        check_hlr(id, c->hlr, what, err <= (long double) c->bound);
     }
     for (i = 0U; i < (sizeof(specials) / sizeof(specials[0])); i++) {
         const long11_special_t *c = &specials[i];
@@ -7750,8 +7796,7 @@ static void test_long11(void)
         (void) feclearexcept(FE_ALL_EXCEPT);
         (void) snprintf(what, sizeof(what), "%s(%La) special case %u",
                         c->name, c->x, (unsigned int) i);
-        ok = (same_long(got, c->result) && (raised == c->raised)) ?
-            TRUE : FALSE;
+        ok = (same_long(got, c->result) && (raised == c->raised));
         if ((c->sign != 0) && (signgam != c->sign)) {
             ok = FALSE;
         }
@@ -7763,8 +7808,7 @@ static void test_long11(void)
         signgam = 0;
         (void) lgammal(c->x);
         (void) snprintf(what, sizeof(what), "signgam of lgammal(%La)", c->x);
-        check_hlr("LGAMMAL_LGAMMAL", c->hlr, what,
-                  (signgam == c->sign) ? TRUE : FALSE);
+        check_hlr("LGAMMAL_LGAMMAL", c->hlr, what, signgam == c->sign);
     }
 }
 

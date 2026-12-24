@@ -75,7 +75,8 @@
  * posix/include (lang_test.c), which a file of their own keeps apart:
  * <iso646.h> makes macros of words such as and and not. SSIZE_MAX is LLONG_MAX.
  * The warning of clang about the conversion %mls, which it doesn't know, is
- * turned off for its two checks.
+ * turned off for its two checks; if and else instead of the conditional
+ * operator.
  */
 
 /*
@@ -176,9 +177,12 @@ static void check_str(const char *name, const char *got, const char *want)
 {
     if ((got != NULL) && same(got, want)) {
         (void) printf("TEST %s: PASS\n", name);
+    } else if (got != NULL) {
+        (void) printf("TEST %s: FAIL (got \"%s\", want \"%s\")\n", name, got,
+                      want);
+        fails++;
     } else {
-        (void) printf("TEST %s: FAIL (got \"%s\", want \"%s\")\n", name,
-                      (got != NULL) ? got : "(null)", want);
+        (void) printf("TEST %s: FAIL (got NULL, want \"%s\")\n", name, want);
         fails++;
     }
 }
@@ -186,7 +190,13 @@ static void check_str(const char *name, const char *got, const char *want)
 /* -1, 0 or 1 for the sign of v. */
 static int64_t sign(int64_t v)
 {
-    return (v < 0) ? -1 : ((v > 0) ? 1 : 0);
+    if (v < 0) {
+        return -1;
+    } else if (v > 0) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 
 static void test_string(void)
