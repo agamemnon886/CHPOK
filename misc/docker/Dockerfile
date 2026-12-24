@@ -37,6 +37,10 @@
 # Modified by Kirill Brazhnikov, 2026-12-16: the image also has mpmath, for
 # the reference values of the tests of the mathematical library.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: the image also has LLVM 23
+# (clang, ld.lld and the llvm-* tools of the official release, in
+# /opt/llvm), which is to replace GCC.
+#
 # Build environment for CHPOK's x86_64-qemu and arm64-qemu examples, used
 # by the top-level Makefile (`make all`), and of the function documentation
 # and the system requirements documents (`make docs`). Works the same on
@@ -78,6 +82,52 @@ RUN curl -fsSL -o /tmp/doxygen.tar.gz \
     && cmake --build /tmp/build -j"$(nproc)" \
     && install -s /tmp/build/bin/doxygen /usr/local/bin/doxygen
 
+# LLVM: one clang for both targets, with ld.lld and the llvm-* tools, from
+# the official release binaries for the host's architecture, checked
+# against their SHA-256 (the digests GitHub publishes for the release
+# assets). The binaries are kept as released, and only the tools the build
+# and its checks use are kept, with clang's resource directory (its
+# <profile/InstrProfData.inc> describes the raw profiles of the coverage
+# build).
+FROM debian:bookworm-slim AS llvm
+
+ARG LLVM_VERSION=23.1.8
+ARG LLVM_SHA256_ARM64_A=958455419baa6365f0cf410432cc9097
+ARG LLVM_SHA256_ARM64_B=87a39a23ad36a94b1feef65fef7f5b2b
+ARG LLVM_SHA256_X64_A=086f7f95f2273575072ad9adaabb5336
+ARG LLVM_SHA256_X64_B=eaa81ea3a9636543c08ef956de4e3d9e
+ARG LLVM_URL=https://github.com/llvm/llvm-project/releases/download
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+RUN case "$(dpkg --print-architecture)" in \
+        arm64) arch=ARM64; \
+            sum="${LLVM_SHA256_ARM64_A}${LLVM_SHA256_ARM64_B}" ;; \
+        amd64) arch=X64; \
+            sum="${LLVM_SHA256_X64_A}${LLVM_SHA256_X64_B}" ;; \
+        *) echo "Unsupported host architecture" >&2; exit 1 ;; \
+    esac \
+    && dir="LLVM-${LLVM_VERSION}-Linux-$arch" \
+    && curl -fsSL -o /tmp/llvm.tar.xz \
+        "${LLVM_URL}/llvmorg-${LLVM_VERSION}/$dir.tar.xz" \
+    && echo "$sum  /tmp/llvm.tar.xz" | sha256sum -c - \
+    && tar -xJf /tmp/llvm.tar.xz -C /tmp \
+        "$dir/bin/clang" "$dir/bin/clang-23" "$dir/bin/clang-tidy" \
+        "$dir/bin/ld.lld" "$dir/bin/lld" \
+        "$dir/bin/llvm-ar" "$dir/bin/llvm-ranlib" \
+        "$dir/bin/llvm-objcopy" "$dir/bin/llvm-strip" \
+        "$dir/bin/llvm-objdump" "$dir/bin/llvm-nm" \
+        "$dir/bin/llvm-readobj" "$dir/bin/llvm-readelf" \
+        "$dir/bin/llvm-size" \
+        "$dir/bin/llvm-symbolizer" "$dir/bin/llvm-addr2line" \
+        "$dir/bin/llvm-cov" "$dir/bin/llvm-profdata" \
+        "$dir/lib/clang" \
+    && mv "/tmp/$dir" /opt/llvm \
+    && rm /tmp/llvm.tar.xz \
+    && /opt/llvm/bin/clang --version
+
 FROM debian:bookworm-slim
 
 # Debian's native gcc/binutils already provide the <host-triplet>-*
@@ -118,6 +168,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         cm-super-minimal \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=doxygen /usr/local/bin/doxygen /usr/local/bin/doxygen
+
+# LLVM (see its stage above), first on the PATH.
+COPY --from=llvm /opt/llvm /opt/llvm
+ENV PATH=/opt/llvm/bin:$PATH
 
 # The system requirements documents (make docs, docs/SRQs): DocBook 5
 # sources, checked against the DocBook 5 RELAX NG schema (docbook5-xml)
