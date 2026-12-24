@@ -24,16 +24,21 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_CTYPE_H, so that an application may
+ * use every other name.
  */
 
 /*
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <ctype.h> header of libpok's own C library (partitions are built
- * freestanding, without the system one), so it declares the standard
- * names.
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <ctype.h> header of libpok's own C library (partitions are built
+ * freestanding, without the system one), so it declares the standard names. Its
+ * include guard is a name reserved for the implementation, so that an
+ * application may use every other name.
  */
-#ifndef LIBJET_CTYPE_H
-#define LIBJET_CTYPE_H
+#ifndef _LIBJET_CTYPE_H
+#define _LIBJET_CTYPE_H
 
 /** @prototypes */
 int isalnum(int c);
@@ -52,4 +57,4 @@ int tolower(int c);
 int toupper(int c);
 /** @endprototypes */
 
-#endif /* LIBJET_CTYPE_H */
+#endif /* _LIBJET_CTYPE_H */

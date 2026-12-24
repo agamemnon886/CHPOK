@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_SETJMP_H, so that an application may
+ * use every other name.
  */
 
 /*
@@ -33,12 +37,14 @@
  * a macro. The signal masks of XSH sigsetjmp() and siglongjmp() are not in
  * the profile: a partition has no signals.
  *
- * MISRA C:2025 Rule 5.10 deviation (this header): this is the <setjmp.h>
- * header of libpok's own C library (partitions are built freestanding,
- * without the system one), so it declares the standard names.
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <setjmp.h> header of libpok's own C library (partitions are built
+ * freestanding, without the system one), so it declares the standard names. Its
+ * include guard is a name reserved for the implementation, so that an
+ * application may use every other name.
  */
-#ifndef LIBJET_SETJMP_H
-#define LIBJET_SETJMP_H
+#ifndef _LIBJET_SETJMP_H
+#define _LIBJET_SETJMP_H
 
 #include <arch/setjmp.h>
 
@@ -47,4 +53,4 @@ int setjmp(jmp_buf env);
 _Noreturn void longjmp(jmp_buf env, int val);
 /** @endprototypes */
 
-#endif /* LIBJET_SETJMP_H */
+#endif /* _LIBJET_SETJMP_H */

@@ -31,28 +31,24 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: CLOCK_MONOTONIC (1) gives the
  * system time and CLOCK_REALTIME the calendar time, in nanoseconds;
  * CLOCK_PROCESS_CPUTIME_ID, which no service supported, is removed.
- */
-
-#ifndef JET_UAPI_TIME_H
-#define JET_UAPI_TIME_H
-
-/**
- * @typename time_t
  *
- * @description
- * A calendar time, in seconds since the Epoch (POSIX).
+ * Modified by Kirill Brazhnikov, 2026-12-24: time_t and clockid_t are
+ * taken from <sys/types.h> of posix/include, their one definition for the
+ * kernel and libpok, where time_t is a long long (it was a long); the
+ * include guard is a name reserved for the implementation, as libpok's
+ * <time.h> includes this header.
  */
-typedef long time_t;
 
-// POSIX
-
-/**
- * @typename clockid_t
- *
- * @description
- * The ID of a clock (POSIX): CLOCK_REALTIME or CLOCK_MONOTONIC.
+/*
+ * MISRA C:2025 Rule 20.15 deviation (this header): libpok's <time.h>
+ * includes this header (its copy in libpok/include/uapi), so its include
+ * guard is a name reserved for the implementation, so that an application
+ * may use every other name.
  */
-typedef int clockid_t;
+#ifndef _JET_UAPI_TIME_H
+#define _JET_UAPI_TIME_H
+
+#include <sys/types.h>
 
 /**
  * @name Clocks
@@ -92,4 +88,4 @@ struct timespec {
 };
 
 
-#endif /* JET_UAPI_TIME_H */
+#endif /* _JET_UAPI_TIME_H */

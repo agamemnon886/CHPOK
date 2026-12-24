@@ -37,21 +37,26 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-10: strdup() and strndup() are
  * declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_STRING_H, so that an application may
+ * use every other name.
  */
 
 /*
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <string.h> header of libpok's own C library (partitions are built
- * freestanding, without the system one), so it declares the standard
- * names.
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <string.h> header of libpok's own C library (partitions are built
+ * freestanding, without the system one), so it declares the standard names. Its
+ * include guard is a name reserved for the implementation, so that an
+ * application may use every other name.
  *
  * MISRA C:2025 Rule 20.15 deviation: __need_size_t and __need_NULL are the
  * names that GCC's <stddef.h> takes to define only size_t and NULL, so that
  * this header doesn't define the other names of <stddef.h>, which the
  * standard doesn't allow it to.
  */
-#ifndef LIBJET_STRING_H
-#define LIBJET_STRING_H
+#ifndef _LIBJET_STRING_H
+#define _LIBJET_STRING_H
 
 #define __need_size_t
 #define __need_NULL
@@ -93,4 +98,4 @@ char *strtok_r(char *s, const char *sep, char **state);
 size_t strxfrm(char *s1, const char *s2, size_t n);
 /** @endprototypes */
 
-#endif /* LIBJET_STRING_H */
+#endif /* _LIBJET_STRING_H */

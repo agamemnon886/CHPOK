@@ -23,6 +23,12 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_LIMITS_H, so that an application may
+ * use every other name. TZNAME_MAX is defined, and so are the least values
+ * that the standard allows for the limits of the profile: _POSIX_CLOCKRES_MIN,
+ * _POSIX_SSIZE_MAX and _POSIX_TZNAME_MAX.
  */
 
 /*
@@ -31,13 +37,15 @@
  * chapter "Limits"). GCC's own <limits.h> can't be used: built with
  * -nostdinc, it fails to include the system one.
  *
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <limits.h> header of libpok's own C library, so it defines the
- * standard names; their values come from the macros that GCC predefines
- * for the target (__CHAR_BIT__, __INT_MAX__, __CHAR_UNSIGNED__, ...).
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <limits.h> header of libpok's own C library, so it defines the standard
+ * names; their values come from the macros that GCC predefines for the target
+ * (__CHAR_BIT__, __INT_MAX__, __CHAR_UNSIGNED__, ...). Its include guard is a
+ * name reserved for the implementation, so that an application may use every
+ * other name.
  */
-#ifndef LIBJET_LIMITS_H
-#define LIBJET_LIMITS_H
+#ifndef _LIBJET_LIMITS_H
+#define _LIBJET_LIMITS_H
 
 /**
  * @name Limits of the integer types
@@ -247,6 +255,50 @@
  */
 #define SSIZE_MAX LONG_MAX
 
+/**
+ * @macroname TZNAME_MAX
+ *
+ * @description
+ * The largest number of bytes of the name of a time zone: 6, the least
+ * value that the standard allows (the library knows only "UTC").
+ */
+#define TZNAME_MAX _POSIX_TZNAME_MAX
+
 /** @} */
 
-#endif /* LIBJET_LIMITS_H */
+/**
+ * @name Minimum values
+ * The least values that the standard allows for the limits of the
+ * interfaces of the profile, the same on every implementation.
+ * @{
+ */
+
+/**
+ * @macroname _POSIX_CLOCKRES_MIN
+ *
+ * @description
+ * The largest resolution that the standard allows for @p{CLOCK_REALTIME}
+ * and @p{CLOCK_MONOTONIC}: 20,000,000 nanoseconds (clock_getres() gives
+ * 1).
+ */
+#define _POSIX_CLOCKRES_MIN 20000000
+
+/**
+ * @macroname _POSIX_SSIZE_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{SSIZE_MAX}: 32,767.
+ */
+#define _POSIX_SSIZE_MAX 32767
+
+/**
+ * @macroname _POSIX_TZNAME_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{TZNAME_MAX}: 6 bytes.
+ */
+#define _POSIX_TZNAME_MAX 6
+
+/** @} */
+
+#endif /* _LIBJET_LIMITS_H */

@@ -103,15 +103,17 @@ libc    Two partitions, each with an error handler. P1 checks libpok's C
         function and from two calls below, 0 giving 1); errno (0 at the
         start, one per process: a second process, ERRNO, runs in NORMAL mode
         and prints the DONE line), and the messages of strerror() and
-        strerror_r(), with their truncation and ERANGE; ERRNO waits 500 ms
-        before the DONE line. P2 checks assert() (nothing evaluated with
-        NDEBUG, the expression evaluated once without it, static_assert)
-        and a false assertion: the message that it writes to stderr (into a
-        buffer of the test, by setvbuf()), the application error "Aborted"
-        of abort() that the error handler receives, and that abort() then
-        sets the partition to IDLE mode and doesn't return (a process that
-        wakes after 100 ms must not run). The checks named after an HLR
-        (HLRQ_LIBC_...) or an SRQ verify it.
+        strerror_r(), with their truncation and ERANGE, and the macros and
+        types of the profile (<unistd.h>, <sys/types.h>, the limits of
+        <limits.h>, __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__); ERRNO
+        waits 500 ms before the DONE line. P2 checks assert() (nothing
+        evaluated with NDEBUG, the expression evaluated once without it,
+        static_assert) and a false assertion: the message that it writes to
+        stderr (into a buffer of the test, by setvbuf()), the application
+        error "Aborted" of abort() that the error handler receives, and that
+        abort() then sets the partition to IDLE mode and doesn't return (a
+        process that wakes after 100 ms must not run). The checks named
+        after an HLR (HLRQ_LIBC_...) or an SRQ verify it.
 
 libm    One partition. P1 checks libpok's mathematical library: the
         types, constants and macros of <math.h> (float_t and double_t,

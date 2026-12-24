@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_TGMATH_H, so that an application may
+ * use every other name.
  */
 
 /*
@@ -50,13 +54,15 @@
  * <tgmath.h> header of libpok's own mathematical library (partitions are built
  * freestanding, without the system one), so it defines the standard names as
  * macros; the macros that choose the version have names reserved to the
- * implementation, so that they take no name of the application.
+ * implementation, so that they take no name of the application. Its include
+ * guard is a name reserved for the implementation, so that an application may
+ * use every other name.
  *
  * MISRA C:2025 Dir 4.9 deviation (this header): the type-generic macros can't
  * be functions, which have one type for each parameter.
  */
-#ifndef LIBJET_TGMATH_H
-#define LIBJET_TGMATH_H
+#ifndef _LIBJET_TGMATH_H
+#define _LIBJET_TGMATH_H
 
 #include <math.h>
 
@@ -1327,4 +1333,4 @@
     trunc((double) (x)) : \
     truncf((float) (x))))
 
-#endif /* LIBJET_TGMATH_H */
+#endif /* _LIBJET_TGMATH_H */

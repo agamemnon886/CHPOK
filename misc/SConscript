@@ -55,6 +55,9 @@
 # the checks for undefined behaviour of -fsanitize=undefined, which trap
 # (there is no run-time library).
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: the code of the partitions is
+# compiled with __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ defined.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
@@ -269,7 +272,12 @@ env['CFLAGS_KERNEL'] = (arch_kernel_flags_dict.get(env['ARCH'], "") +
 # and the partitions): their C library follows POSIX.1-2024, whose base is
 # C17 (max_align_t, _Noreturn, aligned_alloc(), ...). The kernel and the
 # rest keep -std=gnu99 of CFLAGS: GCC takes the last -std that it is given.
-env['CFLAGS_USER'] = ' -std=gnu17'
+# __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ (1) tell the partitions that
+# their C library provides neither <complex.h> nor <threads.h>; GCC doesn't
+# define them by itself (the C library of a system does, in its
+# stdc-predef.h, which a freestanding build doesn't read).
+env['CFLAGS_USER'] = (' -std=gnu17'
+                      ' -D__STDC_NO_COMPLEX__=1 -D__STDC_NO_THREADS__=1')
 
 # ldscript for kernel.
 arch_kernel_ldscript_dict = {

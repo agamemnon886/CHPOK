@@ -64,6 +64,10 @@
  * tgammal() are declared (the library defines them).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_MATH_H, so that an application may
+ * use every other name.
  */
 
 /*
@@ -76,12 +80,13 @@
  * application defines _XOPEN_SOURCE or neither _POSIX_C_SOURCE nor
  * _XOPEN_SOURCE.
  *
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <math.h> header of libpok's own mathematical library (partitions are
- * built freestanding, without the system one), so it declares and defines
- * the standard names; the functions that the classification macros call
- * have names reserved to the implementation, so that they take no name of
- * the application.
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <math.h> header of libpok's own mathematical library (partitions are built
+ * freestanding, without the system one), so it declares and defines the
+ * standard names; the functions that the classification macros call have names
+ * reserved to the implementation, so that they take no name of the application.
+ * Its include guard is a name reserved for the implementation, so that an
+ * application may use every other name.
  *
  * MISRA C:2025 Dir 1.2 deviation (this header): HUGE_VAL, HUGE_VALF,
  * HUGE_VALL, INFINITY, NAN and the comparison macros are written with
@@ -89,8 +94,8 @@
  * ...): C has no other way to write an infinity or a NaN as a constant
  * expression, or to compare without raising the invalid exception.
  */
-#ifndef LIBJET_MATH_H
-#define LIBJET_MATH_H
+#ifndef _LIBJET_MATH_H
+#define _LIBJET_MATH_H
 
 /**
  * @typename float_t
@@ -976,4 +981,4 @@ extern int signgam;
 /** @endprototypes */
 #endif
 
-#endif /* LIBJET_MATH_H */
+#endif /* _LIBJET_MATH_H */

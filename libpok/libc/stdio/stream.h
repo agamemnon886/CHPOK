@@ -42,6 +42,10 @@
  * holds the lock of the stream for the whole call; the operations of a stream
  * and the output operations of the callers are replaced by the functions
  * __libc_stream_*().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the tag of FILE is
+ * __libc_stream, a name reserved for the implementation, which <stdio.h>
+ * makes visible.
  */
 
 /*
@@ -56,7 +60,8 @@
  * MISRA C:2025 Rule 21.6 and Rule 5.10 deviation: this header is internal
  * to the <stdio.h> implementation of libpok's C library; its functions are
  * called from several files of it, so they have names reserved for the
- * implementation (__libc_).
+ * implementation (__libc_), as has the tag of FILE, which <stdio.h> makes
+ * visible to the application.
  */
 #include <stdio.h>
 #include <stdbool.h>
@@ -75,7 +80,7 @@
  * Each call of an output function holds the lock of the stream for the
  * whole call.
  */
-struct stdio_stream
+struct __libc_stream
 {
     char *buffer;          /**< The buffer in use: own, or the application's */
     size_t size;           /**< The size of the buffer in bytes */

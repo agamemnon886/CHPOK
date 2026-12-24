@@ -41,7 +41,11 @@
       <literal>INT_MAX</literal>, <literal>LONG_MAX</literal>, ...) and of the
       limits that the interfaces of the profile use, among them
       <literal>NL_ARGMAX</literal>, <literal>SSIZE_MAX</literal> and
-      <literal>TZNAME_MAX</literal>, as integer constant expressions.</para>
+      <literal>TZNAME_MAX</literal>, and the least values that the standard
+      allows for these limits (<literal>_POSIX_CLOCKRES_MIN</literal>,
+      <literal>_POSIX_SSIZE_MAX</literal> and
+      <literal>_POSIX_TZNAME_MAX</literal>), as integer constant
+      expressions.</para>
     <formalpara>
       <title>Rationale</title>
       <para>Applications size their objects by these limits.</para>
@@ -67,6 +71,27 @@
       <title>Rationale</title>
       <para>The standard requires at least 9; 32 serves the formats of
         existing applications.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_003</phrase></title>
+    <para><literal>TZNAME_MAX</literal>, the greatest number of bytes of the
+      name of a time zone, shall be 6.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library knows only the time zone UTC, and 6 is the least value
+        that the standard allows.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

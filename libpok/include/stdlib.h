@@ -39,19 +39,24 @@
  * strtold() are declared.
  *
  * Modified by Kirill Brazhnikov, 2026-12-13: abort() is declared _Noreturn.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_STDLIB_H, so that an application may
+ * use every other name.
  */
 
 /*
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <stdlib.h> header of libpok's own C library (partitions are built
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <stdlib.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it declares and defines the
- * standard names.
+ * standard names. Its include guard is a name reserved for the implementation,
+ * so that an application may use every other name.
  *
  * MISRA C:2025 Rule 21.9 deviation (this header): it declares bsearch() and
  * qsort(), which the standard requires of the library.
  */
-#ifndef LIBJET_STDLIB_H
-#define LIBJET_STDLIB_H
+#ifndef _LIBJET_STDLIB_H
+#define _LIBJET_STDLIB_H
 
 #include <stddef.h>
 
@@ -160,4 +165,4 @@ unsigned long strtoul(const char *str, char **endptr, int base);
 unsigned long long strtoull(const char *str, char **endptr, int base);
 /** @endprototypes */
 
-#endif /* LIBJET_STDLIB_H */
+#endif /* _LIBJET_STDLIB_H */

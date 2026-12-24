@@ -33,17 +33,23 @@
  * abort(); the header no longer includes <stdbool.h>, <stdio.h> and
  * <stdlib.h>. assert() is defined anew each time the header is included,
  * after NDEBUG as it is then. static_assert is defined.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_ASSERT_H, so that an application may
+ * use every other name.
  */
 
 /*
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <assert.h> header of libpok's own C library (partitions are built
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <assert.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it defines the standard names
  * assert and static_assert, and declares __assert_fail(), a name that the
- * standard reserves for the implementation.
+ * standard reserves for the implementation. Its include guard is a name
+ * reserved for the implementation, so that an application may use every other
+ * name.
  */
-#ifndef LIBJET_ASSERT_H
-#define LIBJET_ASSERT_H
+#ifndef _LIBJET_ASSERT_H
+#define _LIBJET_ASSERT_H
 
 /**
  * @macroname static_assert
@@ -63,7 +69,7 @@ _Noreturn void __assert_fail(const char *expression, const char *file,
                              int line, const char *function);
 /** @endprototypes */
 
-#endif /* LIBJET_ASSERT_H */
+#endif /* _LIBJET_ASSERT_H */
 
 /*
  * MISRA C:2025 Rule 20.5 deviation: as the C standard requires, assert() is

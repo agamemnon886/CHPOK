@@ -32,6 +32,10 @@
  * header makes no other name visible; femode_t and FE_DFL_MODE are left out;
  * the inline functions are functions of libpok/libm/arm64/fenv.c, and their
  * masks, shifts and instruction macros are in libpok/libm/arm64/_fpmath.h.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_ARCH_FENV_H, so that an application
+ * may use every other name.
  */
 
 /*
@@ -44,10 +48,12 @@
  * the <fenv.h> header of libpok's own mathematical library, so it defines the
  * standard names; the default environment has a name reserved to the
  * implementation, __fe_dfl_env, and the members of fenv_t have such names, so
- * that they take no name of the application.
+ * that they take no name of the application. Its include guard is a name
+ * reserved for the implementation, so that an application may use every other
+ * name.
  */
-#ifndef LIBJET_ARCH_FENV_H
-#define LIBJET_ARCH_FENV_H
+#ifndef _LIBJET_ARCH_FENV_H
+#define _LIBJET_ARCH_FENV_H
 
 /*
  * The states of floating-point exception flags.
@@ -182,4 +188,4 @@ extern const fenv_t __fe_dfl_env;
  */
 #define FE_DFL_ENV (&__fe_dfl_env)
 
-#endif /* LIBJET_ARCH_FENV_H */
+#endif /* _LIBJET_ARCH_FENV_H */

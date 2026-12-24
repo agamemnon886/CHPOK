@@ -34,22 +34,51 @@
  * addresses of the three streams; fprintf(), vfprintf(), fputc(), putc(),
  * fputs(), fwrite(), fflush(), perror(), setvbuf(), setbuf(), ferror(),
  * feof() and clearerr() are declared. sscanf() and vsscanf() are declared.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_STDIO_H, so that an application may
+ * use every other name. The header makes visible only the names that the
+ * standard allows it to: it defines va_list from the type that GCC's
+ * <stdarg.h> gives, without the macros of <stdarg.h>, and the tag of FILE is
+ * __libc_stream.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
  * the <stdio.h> header of libpok's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
- * names and defines BUFSIZ, EOF, the _IO*BF buffering modes and stdin,
- * stdout and stderr, whose streams have names reserved for the
- * implementation (__libc_). Rule 17.1: vprintf(), vfprintf(), vsnprintf(),
- * vsprintf() and vsscanf() take a va_list, as in the C standard.
+ * names and defines BUFSIZ, EOF, the _IO*BF buffering modes, va_list and
+ * stdin, stdout and stderr, whose streams and the tag of FILE have names
+ * reserved for the implementation (__libc_). Its include guard is a name
+ * reserved for the implementation, so that an application may use every
+ * other name. __need___va_list is the name that GCC's <stdarg.h> takes to
+ * define only __gnuc_va_list, the type of va_list, and _VA_LIST_DEFINED
+ * the name with which its <stdarg.h> leaves out its own definition of
+ * va_list, so that this header doesn't define the macros of <stdarg.h>,
+ * which the standard doesn't allow it to.
+ *
+ * MISRA C:2025 Rule 17.1 deviation (this header): vprintf(), vfprintf(),
+ * vsnprintf(), vsprintf() and vsscanf() take a va_list, as in the C
+ * standard.
  */
-#ifndef LIBJET_STDIO_H
-#define LIBJET_STDIO_H
+#ifndef _LIBJET_STDIO_H
+#define _LIBJET_STDIO_H
 
 #include <stddef.h>
+#define __need___va_list
 #include <stdarg.h>
+
+#ifndef _VA_LIST_DEFINED
+/**
+ * @typename va_list
+ *
+ * @description
+ * The arguments of a function with a variable number of arguments, as
+ * vprintf() and the like take them (the type of GCC's <stdarg.h>).
+ */
+typedef __gnuc_va_list va_list;
+#define _VA_LIST_DEFINED
+#endif
 
 /**
  * @macroname BUFSIZ
@@ -92,7 +121,7 @@
  */
 #define EOF ((int)(-1))
 
-typedef struct stdio_stream FILE;
+typedef struct __libc_stream FILE;
 
 extern FILE __libc_stdin;
 extern FILE __libc_stdout;
@@ -174,4 +203,4 @@ int feof(FILE *stream);
 void clearerr(FILE *stream);
 /** @endprototypes */
 
-#endif /* __LIBJET_STDIO_H_ */
+#endif /* _LIBJET_STDIO_H */

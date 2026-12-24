@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_LOCALE_H, so that an application may
+ * use every other name.
  */
 
 /*
@@ -31,17 +35,18 @@
  * localeconv() (docs/SRQs/libc, chapter "Locale"). The only locale is the
  * C locale, also named POSIX.
  *
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <locale.h> header of libpok's own C library (partitions are built
- * freestanding, without the system one), so it declares the standard
- * names and defines the LC_ macros.
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <locale.h> header of libpok's own C library (partitions are built
+ * freestanding, without the system one), so it declares the standard names and
+ * defines the LC_ macros. Its include guard is a name reserved for the
+ * implementation, so that an application may use every other name.
  *
  * MISRA C:2025 Rule 20.15 deviation: __need_NULL is the name that GCC's
  * <stddef.h> takes to define only NULL, so that this header doesn't define
  * the other names of <stddef.h>, which the standard doesn't allow it to.
  */
-#ifndef LIBJET_LOCALE_H
-#define LIBJET_LOCALE_H
+#ifndef _LIBJET_LOCALE_H
+#define _LIBJET_LOCALE_H
 
 #define __need_NULL
 #include <stddef.h>
@@ -170,4 +175,4 @@ char *setlocale(int category, const char *locale);
 struct lconv *localeconv(void);
 /** @endprototypes */
 
-#endif /* LIBJET_LOCALE_H */
+#endif /* _LIBJET_LOCALE_H */

@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_ARCH_SETJMP_H, so that an
+ * application may use every other name.
  */
 
 /*
@@ -31,13 +35,14 @@
  * and loads in pairs, and the type jmp_buf. The macros can be included in
  * assembly; the type is left out there (__ASSEMBLER__).
  *
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part
- * of the <setjmp.h> header of libpok's own C library, so it defines the
- * standard name jmp_buf; its macros have names reserved to the
- * implementation, so that they take no name of the application.
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
+ * the <setjmp.h> header of libpok's own C library, so it defines the standard
+ * name jmp_buf; its macros have names reserved to the implementation, so that
+ * they take no name of the application. Its include guard is a name reserved
+ * for the implementation, so that an application may use every other name.
  */
-#ifndef LIBJET_ARCH_SETJMP_H
-#define LIBJET_ARCH_SETJMP_H
+#ifndef _LIBJET_ARCH_SETJMP_H
+#define _LIBJET_ARCH_SETJMP_H
 
 /*
  * The size of a slot of a jump buffer, in bytes.
@@ -194,4 +199,4 @@
 typedef __UINT64_TYPE__ jmp_buf[__JMP_BUF_SLOTS];
 #endif
 
-#endif /* LIBJET_ARCH_SETJMP_H */
+#endif /* _LIBJET_ARCH_SETJMP_H */

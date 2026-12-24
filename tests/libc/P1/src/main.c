@@ -67,6 +67,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-16: checks of strtod(), strtof(),
  * strtold(), atof() and the floating conversions of snprintf() in the four
  * rounding directions of <fenv.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: checks of the macros and types
+ * of <unistd.h>, <sys/types.h> and <limits.h> and of the macros of the
+ * compilation environment (__STDC_NO_COMPLEX__, __STDC_NO_THREADS__), named
+ * after their SRQs.
  */
 
 /*
@@ -74,7 +79,8 @@
  *
  * Checks libpok's C library: string and memory functions, snprintf()
  * formats, sscanf(), ctype, the time functions, the locale, setjmp() and
- * longjmp(), errno, strerror() and strerror_r().
+ * longjmp(), errno, strerror() and strerror_r(), and the macros and types
+ * of the profile (<unistd.h>, <sys/types.h>, <limits.h>).
  * The comparisons use local helpers, not the functions under test. The main
  * process runs the checks, then starts the process ERRNO and sets the
  * partition to NORMAL mode; ERRNO checks that its errno is its own and
@@ -110,6 +116,8 @@
  */
 #include <setjmp.h>
 #include <stddef.h>
+#include <sys/types.h>
+#include <unistd.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
 #include <arinc653/process.h>
@@ -3120,6 +3128,49 @@ static void test_setjmp(void)
     }
 }
 
+/*
+ * The macros and types of the profile: <unistd.h>, <sys/types.h>,
+ * <limits.h>, and the macros of the compilation environment.
+ */
+static void test_profile(void)
+{
+    check_int("SRQ_LIBC_UNISTD_001: _POSIX_VERSION is 202405L",
+              _POSIX_VERSION, 202405L);
+    check_int("SRQ_LIBC_UNISTD_001: _POSIX_SUBPROFILE is 1",
+              _POSIX_SUBPROFILE, 1);
+    check_int("SRQ_LIBC_UNISTD_002: _POSIX_MONOTONIC_CLOCK is 202405L",
+              _POSIX_MONOTONIC_CLOCK, 202405L);
+    check_true("SRQ_LIBC_UNISTD_003: ssize_t is a 64-bit signed integer",
+               (sizeof(ssize_t) == sizeof(int64_t)) && ((ssize_t) -1 < 0));
+    check_true("SRQ_LIBC_UNISTD_003: time_t and clock_t have 64 bits",
+               (sizeof(time_t) == sizeof(int64_t)) &&
+               (sizeof(clock_t) == sizeof(int64_t)));
+    check_true("SRQ_LIBC_UNISTD_003: clockid_t has 32 bits, size_t 64",
+               (sizeof(clockid_t) == sizeof(int32_t)) &&
+               (sizeof(size_t) == sizeof(uint64_t)));
+    check_true("SRQ_LIBC_UNISTD_003: intptr_t holds a pointer",
+               sizeof(intptr_t) == sizeof(void *));
+    check_int("SRQ_LIBC_LIMITS_001: SSIZE_MAX is LONG_MAX", SSIZE_MAX,
+              LONG_MAX);
+    check_int("SRQ_LIBC_LIMITS_001: _POSIX_CLOCKRES_MIN is 20000000",
+              _POSIX_CLOCKRES_MIN, 20000000);
+    check_int("SRQ_LIBC_LIMITS_001: _POSIX_SSIZE_MAX is 32767",
+              _POSIX_SSIZE_MAX, 32767);
+    check_int("SRQ_LIBC_LIMITS_001: _POSIX_TZNAME_MAX is 6",
+              _POSIX_TZNAME_MAX, 6);
+    check_int("SRQ_LIBC_LIMITS_002: NL_ARGMAX is 32", NL_ARGMAX, 32);
+    check_int("SRQ_LIBC_LIMITS_003: TZNAME_MAX is 6", TZNAME_MAX, 6);
+#if defined(__STDC_NO_COMPLEX__) && defined(__STDC_NO_THREADS__)
+    check_int("SRQ_LIBC_GEN_007: __STDC_NO_COMPLEX__ is 1",
+              __STDC_NO_COMPLEX__, 1);
+    check_int("SRQ_LIBC_GEN_007: __STDC_NO_THREADS__ is 1",
+              __STDC_NO_THREADS__, 1);
+#else
+    check_true("SRQ_LIBC_GEN_007: __STDC_NO_COMPLEX__, __STDC_NO_THREADS__",
+               FALSE);
+#endif
+}
+
 static void test_strerror(void)
 {
     char buf[64];
@@ -3298,6 +3349,7 @@ void main(void)
     test_time();
     test_locale();
     test_setjmp();
+    test_profile();
     CREATE_ERROR_HANDLER(error_handler, 8192, &ret);
     check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     CREATE_PROCESS(&attrs, &pid, &ret);

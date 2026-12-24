@@ -41,8 +41,8 @@
     <title><phrase role="srq">SRQ_LIBC_UNISTD_001</phrase></title>
     <para><literal>&lt;unistd.h&gt;</literal> shall define
       <literal>_POSIX_VERSION</literal> as <literal>202405L</literal> and
-      define <literal>_POSIX_SUBPROFILE</literal>, which tell applications
-      that the library provides only a subset of the system interfaces.</para>
+      <literal>_POSIX_SUBPROFILE</literal> as 1, which tell applications that
+      the library provides only a subset of the system interfaces.</para>
     <formalpara>
       <title>Rationale</title>
       <para>A profile that doesn't provide all of the standard must say so

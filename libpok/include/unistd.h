@@ -1,0 +1,75 @@
+/*
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * The <unistd.h> header of libpok's C library: the macros that tell which
+ * version of POSIX.1 the library follows and that it provides a subprofile
+ * of it, and the types of the header (docs/SRQs/libc, chapter "Profile").
+ * It declares no function: those of the standard's <unistd.h> need services
+ * of an operating system (files, processes, ...) that the profile doesn't
+ * provide.
+ *
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
+ * the <unistd.h> header of libpok's own C library (partitions are built
+ * freestanding, without the system one), so it defines the standard names,
+ * and its include guard is a name reserved for the implementation, so that
+ * an application may use every other name.
+ */
+#ifndef _LIBJET_UNISTD_H
+#define _LIBJET_UNISTD_H
+
+#include <stddef.h>
+#include <stdint.h>
+#include <sys/types.h>
+
+/**
+ * @macroname _POSIX_VERSION
+ *
+ * @description
+ * The version of POSIX.1 that the library follows: 202405L, POSIX.1-2024.
+ */
+#define _POSIX_VERSION 202405L
+
+/**
+ * @macroname _POSIX_SUBPROFILE
+ *
+ * @description
+ * Defined, as 1: the library provides only a subprofile of POSIX.1-2024,
+ * the interfaces that need no service of the operating system beyond the
+ * syscalls of JetOS.
+ */
+#define _POSIX_SUBPROFILE 1
+
+/**
+ * @macroname _POSIX_MONOTONIC_CLOCK
+ *
+ * @description
+ * The monotonic clock (@p{CLOCK_MONOTONIC}) is provided: 202405L.
+ */
+#define _POSIX_MONOTONIC_CLOCK 202405L
+
+#endif /* _LIBJET_UNISTD_H */

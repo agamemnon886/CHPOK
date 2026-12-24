@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
+ * reserved for the implementation, _LIBJET_INTTYPES_H, so that an application
+ * may use every other name.
  */
 
 /*
@@ -34,11 +38,13 @@
  * intmax_t and intptr_t are long.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <inttypes.h> header of libpok's own C library, so it defines and declares
- * the standard names (PRI*, SCN*, imaxdiv_t, imaxabs(), ...).
+ * <inttypes.h> header of libpok's own C library, so it defines and declares the
+ * standard names (PRI*, SCN*, imaxdiv_t, imaxabs(), ...). Its include guard is
+ * a name reserved for the implementation, so that an application may use every
+ * other name.
  */
-#ifndef LIBJET_INTTYPES_H
-#define LIBJET_INTTYPES_H
+#ifndef _LIBJET_INTTYPES_H
+#define _LIBJET_INTTYPES_H
 
 #include <stdint.h>
 
@@ -1339,4 +1345,4 @@ intmax_t strtoimax(const char *nptr, char **endptr, int base);
 uintmax_t strtoumax(const char *nptr, char **endptr, int base);
 /** @endprototypes */
 
-#endif /* LIBJET_INTTYPES_H */
+#endif /* _LIBJET_INTTYPES_H */
