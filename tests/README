@@ -257,8 +257,13 @@ libm    One partition. P1 checks libpok's mathematical library: the
         a long double (2^-60 added to it is not rounded off).
         tests/libm/gen_refs.py writes
         refs.c with mpmath, which the build image has; run it as its
-        comment says when the references change. The checks named after
-        an HLR (HLRQ_LIBM_...) or an SRQ verify it.
+        comment says when the references change. On arm64, the operators
+        +, -, * and / of long double (tf_test.c), which libpok computes in
+        software: every bit of the result and the exceptions, in the four
+        rounding directions, at operands that take every branch of the
+        code (tests/libm/tf_operands.txt), against the exact results that
+        tests/libm/gen_tf_refs.py writes into tf_refs.c. The checks named
+        after an HLR (HLRQ_LIBM_...) or an SRQ verify it.
 
 mutex   One partition. Checks every mutex service and return code:
         CREATE_MUTEX limits and parameters, GET_MUTEX_ID, GET_MUTEX_STATUS,

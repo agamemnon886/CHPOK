@@ -1,0 +1,152 @@
+/*
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+ * Checks of the arithmetic of long double on arm64 for the libm test
+ * (partition P1): the operators +, -, * and /, for which the compiler calls
+ * __addtf3(), __subtf3(), __multf3() and __divtf3() of libpok's mathematical
+ * library (libpok/libm/arm64/softfloat/f128.c), at the operands of tf_refs.c.
+ * Each check compares every bit of the result, the exceptions raised and the
+ * rounding direction left behind with the references, and names the HLR of
+ * the function that the case verifies.
+ *
+ * MISRA C:2025 Rule 21.12 deviation (this file): the test sets the rounding
+ * direction and reads the exception flags with libpok's <fenv.h>.
+ *
+ * MISRA C:2025 Rule 19.2 deviation (this file): the test gives and reads the
+ * bits of the numbers through a union; memcpy() between the two types would
+ * violate Rule 21.15.
+ */
+
+#include <fenv.h>
+#include <float.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include "tf_refs.h"
+#include "tf_test.h"
+
+#if LDBL_MANT_DIG == TF_MANT_DIG
+
+/* A long double and its bits, the lower 64 first in memory. */
+typedef union {
+    long double number;
+    uint64_t words[2];
+} tf_number_t;
+
+/* Returns the long double whose bits are bits. */
+static long double tf_number(const tf_bits_t *bits)
+{
+    tf_number_t u;
+
+    u.words[0] = bits->lo;
+    u.words[1] = bits->hi;
+    return u.number;
+}
+
+/* Tells whether the bits of number are bits. */
+static bool tf_same(long double number, const tf_bits_t *bits)
+{
+    tf_number_t u;
+
+    u.number = number;
+    return (u.words[0] == bits->lo) && (u.words[1] == bits->hi);
+}
+
+/* Returns the result of the operation op on a and b. */
+static long double tf_compute(int32_t op, long double a, long double b)
+{
+    long double result;
+
+    switch (op) {
+    case TF_ADD:
+        result = a + b;
+        break;
+    case TF_SUB:
+        result = a - b;
+        break;
+    case TF_MUL:
+        result = a * b;
+        break;
+    default:
+        result = a / b;
+        break;
+    }
+    return result;
+}
+
+/* Checks the case c, the number index of tf_cases[]: true if it passes. */
+static bool tf_check(const tf_case_t *c, uint32_t index)
+{
+    /* The functions, in the names of their HLRs, by operation. */
+    static const char *const names[] = {
+        "ADDTF3", "SUBTF3", "MULTF3", "DIVTF3"
+    };
+    const long double a = tf_number(&c->a);
+    const long double b = tf_number(&c->b);
+    long double result;
+    int32_t raised;
+    int32_t direction;
+    bool ok;
+
+    (void) fesetround(c->direction);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    result = tf_compute(c->op, a, b);
+    raised = fetestexcept(FE_ALL_EXCEPT);
+    direction = fegetround();
+    (void) fesetround(FE_TONEAREST);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+
+    ok = tf_same(result, &c->result) && (raised == c->exceptions) &&
+        (direction == c->direction);
+    (void) printf("TEST HLRQ_LIBM_F128___%s_%02d: case %u: %s\n",
+                  names[c->op], (int) c->hlr, (unsigned int) index,
+                  ok ? "PASS" : "FAIL");
+    return ok;
+}
+
+int32_t tf_test(void)
+{
+    int32_t failures = 0;
+    uint32_t i;
+
+    for (i = 0U; i < TF_CASES; i++) {
+        if (!tf_check(&tf_cases[i], i)) {
+            failures++;
+        }
+    }
+    return failures;
+}
+
+#else
+
+int32_t tf_test(void)
+{
+    return 0;
+}
+
+#endif

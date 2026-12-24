@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libm System Requirements, chapter "Arithmetic of long double on arm64".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libm-bin128">
+  <title>Arithmetic of <literal>long double</literal> on arm64</title>
+  <para>The requirements of this chapter follow IEC 60559 (the operations of
+    the format binary128) and XBD <literal>&lt;fenv.h&gt;</literal>. The
+    processor has no instruction for this format, so the compiler calls a
+    function of the library for each operator.</para>
+
+  <section xml:id="SRQ_LIBM_BIN128_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBM_BIN128_001</phrase></title>
+    <para>On arm64, the mathematical library shall provide the functions that
+      the compiler calls for the operators <literal>+</literal>,
+      <literal>-</literal>, <literal>*</literal> and <literal>/</literal> of
+      <literal>long double</literal>, which compute the sum, the difference,
+      the product and the quotient of their two arguments, numbers of the
+      128-bit binary format, correctly rounded in the current rounding
+      direction, with the floating-point exceptions of IEC 60559.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The other functions of the library for <literal>long
+        double</literal> and the applications compute with these operators.
+        The functions of a compiler's run-time library have no requirements,
+        and those of some compilers ignore the rounding direction or don't
+        raise the exceptions. Tininess is detected before rounding and the
+        NaNs are chosen as the instructions of arm64 for the other formats
+        do.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBM_F128___ADDTF3_01
+        HLRQ_LIBM_F128___ADDTF3_02
+        HLRQ_LIBM_F128___ADDTF3_03
+        HLRQ_LIBM_F128___ADDTF3_04
+        HLRQ_LIBM_F128___ADDTF3_05
+        HLRQ_LIBM_F128___ADDTF3_06
+        HLRQ_LIBM_F128___ADDTF3_07
+        HLRQ_LIBM_F128___ADDTF3_08
+        HLRQ_LIBM_F128___ADDTF3_09
+        HLRQ_LIBM_F128___ADDTF3_10
+        HLRQ_LIBM_F128___ADDTF3_11
+        HLRQ_LIBM_F128___SUBTF3_01
+        HLRQ_LIBM_F128___SUBTF3_02
+        HLRQ_LIBM_F128___SUBTF3_03
+        HLRQ_LIBM_F128___SUBTF3_04
+        HLRQ_LIBM_F128___SUBTF3_05
+        HLRQ_LIBM_F128___SUBTF3_06
+        HLRQ_LIBM_F128___SUBTF3_07
+        HLRQ_LIBM_F128___SUBTF3_08
+        HLRQ_LIBM_F128___SUBTF3_09
+        HLRQ_LIBM_F128___SUBTF3_10
+        HLRQ_LIBM_F128___SUBTF3_11
+        HLRQ_LIBM_F128___MULTF3_01
+        HLRQ_LIBM_F128___MULTF3_02
+        HLRQ_LIBM_F128___MULTF3_03
+        HLRQ_LIBM_F128___MULTF3_04
+        HLRQ_LIBM_F128___MULTF3_05
+        HLRQ_LIBM_F128___MULTF3_06
+        HLRQ_LIBM_F128___MULTF3_07
+        HLRQ_LIBM_F128___MULTF3_08
+        HLRQ_LIBM_F128___MULTF3_09
+        HLRQ_LIBM_F128___MULTF3_10
+        HLRQ_LIBM_F128___DIVTF3_01
+        HLRQ_LIBM_F128___DIVTF3_02
+        HLRQ_LIBM_F128___DIVTF3_03
+        HLRQ_LIBM_F128___DIVTF3_04
+        HLRQ_LIBM_F128___DIVTF3_05
+        HLRQ_LIBM_F128___DIVTF3_06
+        HLRQ_LIBM_F128___DIVTF3_07
+        HLRQ_LIBM_F128___DIVTF3_08
+        HLRQ_LIBM_F128___DIVTF3_09
+        HLRQ_LIBM_F128___DIVTF3_10
+        HLRQ_LIBM_F128___DIVTF3_11
+        HLRQ_LIBM_S_F128___SF_ADDMAGSF128_01
+        HLRQ_LIBM_S_F128___SF_ADDMAGSF128_02
+        HLRQ_LIBM_S_F128___SF_ADDMAGSF128_03
+        HLRQ_LIBM_S_F128___SF_ADDMAGSF128_04
+        HLRQ_LIBM_S_F128___SF_ADDMAGSF128_05
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_01
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_02
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_03
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_04
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_05
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_06
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_07
+        HLRQ_LIBM_S_F128___SF_SUBMAGSF128_08
+        HLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_01
+        HLRQ_LIBM_S_F128___SF_NORMROUNDPACKTOF128_02
+        HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_01
+        HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_02
+        HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_03
+        HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_04
+        HLRQ_LIBM_S_F128___SF_ROUNDPACKTOF128_05
+        HLRQ_LIBM_S_F128___SF_NORMSUBNORMALF128SIG_01
+        HLRQ_LIBM_S_F128___SF_PROPAGATENANF128UI_01
+        HLRQ_LIBM_S_F128___SF_PROPAGATENANF128UI_02
+        HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128_01
+        HLRQ_LIBM_PRIMITIVES___SF_SHIFTRIGHTJAM128EXTRA_01
+        HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTRIGHTJAM128EXTRA_01
+        HLRQ_LIBM_PRIMITIVES___SF_ADD128_01
+        HLRQ_LIBM_PRIMITIVES___SF_SUB128_01
+        HLRQ_LIBM_PRIMITIVES___SF_LT128_01
+        HLRQ_LIBM_PRIMITIVES___SF_LT128_02
+        HLRQ_LIBM_PRIMITIVES___SF_LE128_01
+        HLRQ_LIBM_PRIMITIVES___SF_LE128_02
+        HLRQ_LIBM_PRIMITIVES___SF_EQ128_01
+        HLRQ_LIBM_PRIMITIVES___SF_EQ128_02
+        HLRQ_LIBM_PRIMITIVES___SF_SHORTSHIFTLEFT128_01
+        HLRQ_LIBM_PRIMITIVES___SF_MUL64TO128_01
+        HLRQ_LIBM_PRIMITIVES___SF_MUL128TO256M_01
+        HLRQ_LIBM_PRIMITIVES___SF_MUL128BY32_01
+        HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_01
+        HLRQ_LIBM_PRIMITIVES___SF_COUNTLEADINGZEROS64_02</para>
+    </formalpara>
+  </section>
+</chapter>

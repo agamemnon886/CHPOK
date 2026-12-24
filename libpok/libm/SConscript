@@ -29,6 +29,10 @@
 # directory and libpok/libm are on the include path, for the headers of
 # libpok/libm.
 #
+# Modified by Kirill Brazhnikov, 2026-12-24: the software arithmetic of the
+# long double of arm64 (libpok/libm/arm64/softfloat) is built too, so that the
+# partitions don't need that of the compiler's run-time library.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 Import('libpok_env')
@@ -42,7 +46,8 @@ libm_env.Prepend(CPPPATH = [Dir(libm_env['ARCH']).srcnode().abspath,
     Dir(ldbl_dir).srcnode().abspath, Dir('.').srcnode().abspath])
 
 libm = libm_env.StaticObject(source = Glob('*.c') +
-    Glob(libm_env['ARCH'] + '/*.c') + Glob(ldbl_dir + '/*.c'))
+    Glob(libm_env['ARCH'] + '/*.c') +
+    Glob(libm_env['ARCH'] + '/softfloat/*.c') + Glob(ldbl_dir + '/*.c'))
 
 Return('libm')
 

@@ -62,4 +62,5 @@
   <xi:include href="libm/bessel.xml"/>
   <xi:include href="libm/fenv.xml"/>
   <xi:include href="libm/tgmath.xml"/>
+  <xi:include href="libm/bin128.xml"/>
 </book>
