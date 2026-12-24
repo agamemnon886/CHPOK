@@ -30,6 +30,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
  * links of the functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -97,9 +100,10 @@
  * 3. While @p{s[i]} is not equal to @p{'\0'} and @p{s[i]} is not equal to
  *    @p ch: @llrref{LLRQ_LIBC_STRCHR_STRCHR_01}
  *    1. Increment @p i.
- * 4. Return the address of @p{s[i]}, as @p{char *}, if @p{s[i]} is equal to
- *    @p ch, otherwise @p NULL. @llrref{LLRQ_LIBC_STRCHR_STRCHR_02},
- *    @llrref{LLRQ_LIBC_STRCHR_STRCHR_03}
+ * 4. If @p{s[i]} is equal to @p ch: @llrref{LLRQ_LIBC_STRCHR_STRCHR_02}
+ *    1. Return the address of @p{s[i]}, as @p{char *}.
+ * 5. Otherwise: @llrref{LLRQ_LIBC_STRCHR_STRCHR_03}
+ *    1. Return @p NULL.
  *
  * @calls
  * None.
@@ -113,11 +117,15 @@ char *strchr(const char *s, int c)
     while ((s[i] != '\0') && (s[i] != ch)) {
         i++;
     }
-    /*
-     * MISRA C:2025 Rule 11.8 deviation: the standard strchr() returns a
-     * pointer to char into the string it gets as a pointer to const.
-     */
-    return (s[i] == ch) ? (char *) &s[i] : NULL;
+    if (s[i] == ch) {
+        /*
+         * MISRA C:2025 Rule 11.8 deviation: the standard strchr() returns a
+         * pointer to char into the string it gets as a pointer to const.
+         */
+        return (char *) &s[i];
+    } else {
+        return NULL;
+    }
 }
 
 /**

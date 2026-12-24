@@ -92,7 +92,7 @@
  * its error numbers.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -308,16 +308,17 @@ void GET_MY_ID (PROCESS_ID_TYPE   *PROCESS_ID,
  *       2. Leave the switch.
  * 6. Set @p{PROCESS_STATUS->ATTRIBUTES.BASE_PRIORITY} to
  *    @p status.attributes.priority.
- * 7. Set @p{PROCESS_STATUS->ATTRIBUTES.DEADLINE} to @p{SOFT} if
- *    @p status.attributes.deadline is equal to @p{DEADLINE_SOFT}, otherwise
- *    @p{HARD}.
- * 8. Set @p{PROCESS_STATUS->CURRENT_PRIORITY} to @p status.current_priority.
- * 9. Set @p{PROCESS_STATUS->ATTRIBUTES.PERIOD} to @p status.attributes.period.
- * 10. Set @p{PROCESS_STATUS->ATTRIBUTES.TIME_CAPACITY} to
+ * 7. If @p status.attributes.deadline is equal to @p{DEADLINE_SOFT}:
+ *    1. Set @p{PROCESS_STATUS->ATTRIBUTES.DEADLINE} to @p{SOFT}.
+ * 8. Otherwise:
+ *    1. Set @p{PROCESS_STATUS->ATTRIBUTES.DEADLINE} to @p{HARD}.
+ * 9. Set @p{PROCESS_STATUS->CURRENT_PRIORITY} to @p status.current_priority.
+ * 10. Set @p{PROCESS_STATUS->ATTRIBUTES.PERIOD} to @p status.attributes.period.
+ * 11. Set @p{PROCESS_STATUS->ATTRIBUTES.TIME_CAPACITY} to
  *     @p status.attributes.time_capacity.
- * 11. Set @p{PROCESS_STATUS->ATTRIBUTES.STACK_SIZE} to
+ * 12. Set @p{PROCESS_STATUS->ATTRIBUTES.STACK_SIZE} to
  *     @p status.attributes.stack_size.
- * 12. Set @p{PROCESS_STATUS->DEADLINE_TIME} to @p status.deadline_time.
+ * 13. Set @p{PROCESS_STATUS->DEADLINE_TIME} to @p status.deadline_time.
  *
  * @calls
  * - pok_thread_get_status()
@@ -354,9 +355,11 @@ void GET_PROCESS_STATUS (
         default: assert_os(FALSE); break;   // the kernel has no other states
     }
     PROCESS_STATUS->ATTRIBUTES.BASE_PRIORITY = status.attributes.priority;
-    PROCESS_STATUS->ATTRIBUTES.DEADLINE =
-        (status.attributes.deadline == DEADLINE_SOFT)
-            ? SOFT : HARD;
+    if (status.attributes.deadline == DEADLINE_SOFT) {
+        PROCESS_STATUS->ATTRIBUTES.DEADLINE = SOFT;
+    } else {
+        PROCESS_STATUS->ATTRIBUTES.DEADLINE = HARD;
+    }
     PROCESS_STATUS->CURRENT_PRIORITY = status.current_priority;
     PROCESS_STATUS->ATTRIBUTES.PERIOD = status.attributes.period;
     PROCESS_STATUS->ATTRIBUTES.TIME_CAPACITY = status.attributes.time_capacity;

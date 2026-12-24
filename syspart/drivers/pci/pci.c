@@ -43,7 +43,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators, also in the code that the comments quote.
+ * binary operators, also in the code that the comments quote; if and else
+ * instead of the conditional operator.
  */
 
 /**
@@ -735,9 +736,12 @@ void pci_get_dev_by_bdf(uint8_t bus, uint8_t dev, uint8_t fn,
  * @row{fn, uint32_t, The function}
  * @row{i, int32_t, The index of a resource}
  * @row{pci_dev, pci_dev_t, A device}
+ * @row{prefetch, const char *, "prefetch " for prefetchable memory, else an
+ *   empty string}
  * @row{res, pci_resource_t *, The resource}
  * @row{tmp, uint16_t, A 16-bit register of a bridge}
  * @row{tmp32, uint32_t, A 32-bit register of a bridge}
+ * @row{width, const char *, The width of the addresses of the memory}
  * @endtable
  *
  * @hlr
@@ -807,12 +811,18 @@ void pci_get_dev_by_bdf(uint8_t bus, uint8_t dev, uint8_t fn,
  *                2. If @p{res->type} is equal to @p{PCI_RESOURCE_TYPE_BAR_IO}:
  *                   1. Call @p printf() with the argument @p{"I/O "}.
  *                3. Otherwise:
- *                   1. Call @p printf() with the arguments
- *                      @p{"%%s bit %%smem "}, @p{"32"} if
- *                      @p{res->mem_flags & PCI_RESOURCE_MEM_MASK_32} is true,
- *                      otherwise @p{"<UNSUPPORTED> 64"} and @p{"prefetch "} if
- *                      @p{res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH} is
- *                      true, otherwise @p{""}.
+ *                   1. If @p{(res->mem_flags & PCI_RESOURCE_MEM_MASK_32)} is
+ *                      not equal to @p 0:
+ *                      1. Set @p width to @p{"32"}.
+ *                   2. Otherwise:
+ *                      1. Set @p width to @p{"<UNSUPPORTED> 64"}.
+ *                   3. If @p{(res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH)}
+ *                      is not equal to @p 0:
+ *                      1. Set @p prefetch to @p{"prefetch "}.
+ *                   4. Otherwise:
+ *                      1. Set @p prefetch to @p{""}.
+ *                   5. Call @p printf() with the arguments @p{"%%s bit %%smem
+ *                      "}, @p width and @p prefetch.
  *             4. Otherwise:
  *                1. Call @p printf() with the argument @p{"\t ROM: "}.
  *             5. If @p{res->pci_addr} is true:
@@ -895,11 +905,21 @@ void pci_list(void)
                     if (res->type == PCI_RESOURCE_TYPE_BAR_IO) {
                         printf("I/O ");
                     } else {
-                        printf("%s bit %smem ",
-                            res->mem_flags & PCI_RESOURCE_MEM_MASK_32 ? "32" :
-                                "<UNSUPPORTED> 64",
-                            res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH ?
-                                "prefetch " : "");
+                        const char *width;
+                        const char *prefetch;
+
+                        if ((res->mem_flags & PCI_RESOURCE_MEM_MASK_32) != 0) {
+                            width = "32";
+                        } else {
+                            width = "<UNSUPPORTED> 64";
+                        }
+                        if ((res->mem_flags & PCI_RESOURCE_MEM_MASK_PREFETCH)
+                            != 0) {
+                            prefetch = "prefetch ";
+                        } else {
+                            prefetch = "";
+                        }
+                        printf("%s bit %smem ", width, prefetch);
                     }
                 }
                 else {

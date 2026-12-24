@@ -51,7 +51,7 @@
  * int32_t instead of pok_ret_e.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -733,13 +733,15 @@ void GET_BLACKBOARD_ID (
  * 3. Set @p{BLACKBOARD_STATUS->MAX_MESSAGE_SIZE} to
  *    @p{blackboard->max_message_size}.
  * 4. Call @p msection_enter() with the address of @p{blackboard->section}.
- * 5. Set @p{BLACKBOARD_STATUS->EMPTY_INDICATOR} to @p{EMPTY} if
- *    @p{blackboard->message_size} is equal to @p 0, otherwise @p{OCCUPIED}.
- * 6. Call @p msection_wq_size() with the arguments the address of
+ * 5. If @p{blackboard->message_size} is equal to @p 0:
+ *    1. Set @p{BLACKBOARD_STATUS->EMPTY_INDICATOR} to @p{EMPTY}.
+ * 6. Otherwise:
+ *    1. Set @p{BLACKBOARD_STATUS->EMPTY_INDICATOR} to @p{OCCUPIED}.
+ * 7. Call @p msection_wq_size() with the arguments the address of
  *    @p{blackboard->section} and the address of @p{blackboard->process_queue},
  *    and store the result in @p{BLACKBOARD_STATUS->WAITING_PROCESSES}.
- * 7. Call @p msection_leave() with the address of @p{blackboard->section}.
- * 8. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
+ * 8. Call @p msection_leave() with the address of @p{blackboard->section}.
+ * 9. Set @p{*RETURN_CODE} to @p{NO_ERROR}.
  *
  * @calls
  * - msection_enter()
@@ -762,8 +764,11 @@ void GET_BLACKBOARD_STATUS (
    BLACKBOARD_STATUS->MAX_MESSAGE_SIZE = blackboard->max_message_size;
 
    msection_enter(&blackboard->section);
-   BLACKBOARD_STATUS->EMPTY_INDICATOR = (blackboard->message_size == 0)
-      ? EMPTY : OCCUPIED;
+   if (blackboard->message_size == 0) {
+      BLACKBOARD_STATUS->EMPTY_INDICATOR = EMPTY;
+   } else {
+      BLACKBOARD_STATUS->EMPTY_INDICATOR = OCCUPIED;
+   }
    BLACKBOARD_STATUS->WAITING_PROCESSES =
       msection_wq_size(&blackboard->section, &blackboard->process_queue);
    msection_leave(&blackboard->section);

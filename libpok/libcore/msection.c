@@ -43,6 +43,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -355,34 +358,44 @@ int32_t msection_notify(msection_t* section, pok_thread_id_t thread_id)
  * @llr
  *
  * @design
- * 1. Set @p pnext to the address of @p{kshd.tshd[next].wq_prev} if @p{next} is
- *    not equal to @p{JET_THREAD_ID_NONE}, otherwise the address of
- *    @p{wq->last}.
- * 2. Set @p{prev} to the value at @p pnext.
- * 3. Set @p pprev to the address of @p{kshd.tshd[prev].wq_next} if @p{prev} is
- *    not equal to @p{JET_THREAD_ID_NONE}, otherwise the address of
- *    @p{wq->first}.
- * 4. Set @p tshd_current to the address of
+ * 1. If @p{next} is not equal to @p{JET_THREAD_ID_NONE}:
+ *    1. Set @p pnext to the address of @p{kshd.tshd[next].wq_prev}.
+ * 2. Otherwise:
+ *    1. Set @p pnext to the address of @p{wq->last}.
+ * 3. Set @p{prev} to the value at @p pnext.
+ * 4. If @p{prev} is not equal to @p{JET_THREAD_ID_NONE}:
+ *    1. Set @p pprev to the address of @p{kshd.tshd[prev].wq_next}.
+ * 5. Otherwise:
+ *    1. Set @p pprev to the address of @p{wq->first}.
+ * 6. Set @p tshd_current to the address of
  *    @p{kshd.tshd[kshd.current_thread_id]}.
- * 5. Set @p{tshd_current->wq_next} to @p{next}.
- * 6. Set @p{tshd_current->wq_prev} to @p{prev}.
- * 7. Set @p{*pprev} to @p kshd.current_thread_id.
- * 8. Set @p{*pnext} to @p kshd.current_thread_id.
+ * 7. Set @p{tshd_current->wq_next} to @p{next}.
+ * 8. Set @p{tshd_current->wq_prev} to @p{prev}.
+ * 9. Set @p{*pprev} to @p kshd.current_thread_id.
+ * 10. Set @p{*pnext} to @p kshd.current_thread_id.
  *
  * @calls
  * None.
  */
 void msection_wq_add(msection_wq_t* wq, pok_thread_id_t next)
 {
-    pok_thread_id_t *pnext = (next != JET_THREAD_ID_NONE)
-        ? &kshd.tshd[next].wq_prev
-        : &wq->last;
+    pok_thread_id_t *pnext;
+
+    if (next != JET_THREAD_ID_NONE) {
+        pnext = &kshd.tshd[next].wq_prev;
+    } else {
+        pnext = &wq->last;
+    }
 
     pok_thread_id_t prev = *pnext;
 
-    pok_thread_id_t* pprev = (prev != JET_THREAD_ID_NONE)
-        ? &kshd.tshd[prev].wq_next
-        : &wq->first;
+    pok_thread_id_t* pprev;
+
+    if (prev != JET_THREAD_ID_NONE) {
+        pprev = &kshd.tshd[prev].wq_next;
+    } else {
+        pprev = &wq->first;
+    }
 
     jet_thread_shared_data_t* tshd_current = &kshd.tshd[kshd.current_thread_id];
 
@@ -429,34 +442,44 @@ void msection_wq_add(msection_wq_t* wq, pok_thread_id_t next)
  * @llr
  *
  * @design
- * 1. Set @p pprev to the address of @p{kshd.tshd[prev].wq_next} if @p{prev} is
- *    not equal to @p{JET_THREAD_ID_NONE}, otherwise the address of
- *    @p{wq->first}.
- * 2. Set @p{next} to the value at @p pprev.
- * 3. Set @p pnext to the address of @p{kshd.tshd[next].wq_prev} if @p{next} is
- *    not equal to @p{JET_THREAD_ID_NONE}, otherwise the address of
- *    @p{wq->last}.
- * 4. Set @p tshd_current to the address of
+ * 1. If @p{prev} is not equal to @p{JET_THREAD_ID_NONE}:
+ *    1. Set @p pprev to the address of @p{kshd.tshd[prev].wq_next}.
+ * 2. Otherwise:
+ *    1. Set @p pprev to the address of @p{wq->first}.
+ * 3. Set @p{next} to the value at @p pprev.
+ * 4. If @p{next} is not equal to @p{JET_THREAD_ID_NONE}:
+ *    1. Set @p pnext to the address of @p{kshd.tshd[next].wq_prev}.
+ * 5. Otherwise:
+ *    1. Set @p pnext to the address of @p{wq->last}.
+ * 6. Set @p tshd_current to the address of
  *    @p{kshd.tshd[kshd.current_thread_id]}.
- * 5. Set @p{tshd_current->wq_next} to @p{next}.
- * 6. Set @p{tshd_current->wq_prev} to @p{prev}.
- * 7. Set @p{*pprev} to @p kshd.current_thread_id.
- * 8. Set @p{*pnext} to @p kshd.current_thread_id.
+ * 7. Set @p{tshd_current->wq_next} to @p{next}.
+ * 8. Set @p{tshd_current->wq_prev} to @p{prev}.
+ * 9. Set @p{*pprev} to @p kshd.current_thread_id.
+ * 10. Set @p{*pnext} to @p kshd.current_thread_id.
  *
  * @calls
  * None.
  */
 void msection_wq_add_after(msection_wq_t* wq, pok_thread_id_t prev)
 {
-    pok_thread_id_t* pprev = (prev != JET_THREAD_ID_NONE)
-        ? &kshd.tshd[prev].wq_next
-        : &wq->first;
+    pok_thread_id_t* pprev;
+
+    if (prev != JET_THREAD_ID_NONE) {
+        pprev = &kshd.tshd[prev].wq_next;
+    } else {
+        pprev = &wq->first;
+    }
 
     pok_thread_id_t next = *pprev;
 
-    pok_thread_id_t *pnext = (next != JET_THREAD_ID_NONE)
-        ? &kshd.tshd[next].wq_prev
-        : &wq->last;
+    pok_thread_id_t *pnext;
+
+    if (next != JET_THREAD_ID_NONE) {
+        pnext = &kshd.tshd[next].wq_prev;
+    } else {
+        pnext = &wq->last;
+    }
 
     jet_thread_shared_data_t* tshd_current = &kshd.tshd[kshd.current_thread_id];
 
@@ -504,16 +527,18 @@ void msection_wq_add_after(msection_wq_t* wq, pok_thread_id_t prev)
  * 1. Set @p tshd_t to the address of @p{kshd.tshd[thread]}.
  * 2. Set @p{next} to @p{tshd_t->wq_next}.
  * 3. Set @p{prev} to @p{tshd_t->wq_prev}.
- * 4. Set @p pnext to the address of @p{kshd.tshd[next].wq_prev} if @p{next} is
- *    not equal to @p{JET_THREAD_ID_NONE}, otherwise the address of
- *    @p{wq->last}.
- * 5. Set @p pprev to the address of @p{kshd.tshd[prev].wq_next} if @p{prev} is
- *    not equal to @p{JET_THREAD_ID_NONE}, otherwise the address of
- *    @p{wq->first}.
- * 6. Set @p{*pnext} to @p{prev}.
- * 7. Set @p{*pprev} to @p{next}.
- * 8. Set @p{tshd_t->wq_prev} to @p{JET_THREAD_ID_NONE}.
- * 9. Set @p{tshd_t->wq_next} to @p{JET_THREAD_ID_NONE}.
+ * 4. If @p{next} is not equal to @p{JET_THREAD_ID_NONE}:
+ *    1. Set @p pnext to the address of @p{kshd.tshd[next].wq_prev}.
+ * 5. Otherwise:
+ *    1. Set @p pnext to the address of @p{wq->last}.
+ * 6. If @p{prev} is not equal to @p{JET_THREAD_ID_NONE}:
+ *    1. Set @p pprev to the address of @p{kshd.tshd[prev].wq_next}.
+ * 7. Otherwise:
+ *    1. Set @p pprev to the address of @p{wq->first}.
+ * 8. Set @p{*pnext} to @p{prev}.
+ * 9. Set @p{*pprev} to @p{next}.
+ * 10. Set @p{tshd_t->wq_prev} to @p{JET_THREAD_ID_NONE}.
+ * 11. Set @p{tshd_t->wq_next} to @p{JET_THREAD_ID_NONE}.
  *
  * @calls
  * None.
@@ -525,13 +550,21 @@ void msection_wq_del(msection_wq_t* wq, pok_thread_id_t thread)
     pok_thread_id_t next = tshd_t->wq_next;
     pok_thread_id_t prev = tshd_t->wq_prev;
 
-    pok_thread_id_t *pnext = (next != JET_THREAD_ID_NONE)
-        ? &kshd.tshd[next].wq_prev
-        : &wq->last;
+    pok_thread_id_t *pnext;
 
-    pok_thread_id_t *pprev = (prev != JET_THREAD_ID_NONE)
-        ? &kshd.tshd[prev].wq_next
-        : &wq->first;
+    if (next != JET_THREAD_ID_NONE) {
+        pnext = &kshd.tshd[next].wq_prev;
+    } else {
+        pnext = &wq->last;
+    }
+
+    pok_thread_id_t *pprev;
+
+    if (prev != JET_THREAD_ID_NONE) {
+        pprev = &kshd.tshd[prev].wq_next;
+    } else {
+        pprev = &wq->first;
+    }
 
     *pnext = prev;
     *pprev = next;

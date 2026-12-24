@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /*
@@ -280,9 +283,11 @@ static size_t parse_width(const char *format, size_t *index)
  *       1. Set @p row to @p{2U}.
  *       2. Leave the switch.
  *    4. Case @p{'c'}, @p{'s'} or @p{'['}: @llrref{LLRQ_LIBC_SCAN_SCAN_TYPE_01}
- *       1. Set @p row to @p{4U} if @p{spec->alloc} is @p true, and to @p{3U} if
- *          not.
- *       2. Leave the switch.
+ *       1. If @p{spec->alloc} is @p true:
+ *          1. Set @p row to @p{4U}.
+ *       2. Otherwise:
+ *          1. Set @p row to @p{3U}.
+ *       3. Leave the switch.
  *    5. Case @p{'p'}: @llrref{LLRQ_LIBC_SCAN_SCAN_TYPE_01}
  *       1. Set @p row to @p{5U}.
  *       2. Leave the switch.
@@ -348,7 +353,11 @@ static scan_arg_e scan_type(const scan_spec_t *spec)
         case 'c':
         case 's':
         case '[':
-            row = spec->alloc ? 4U : 3U;
+            if (spec->alloc) {
+                row = 4U;
+            } else {
+                row = 3U;
+            }
             break;
         case 'p':
             row = 5U;
@@ -670,10 +679,12 @@ static bool parse_set(const char *format, size_t *index, scan_spec_t *spec)
  *     @llrref{LLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_11}
  *     1. Set @p valid to @p false.
  * 18. Set @p{*next} to @p i. @llrref{LLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_12}
- * 19. Return @p 0 if @p valid is @p true and the result of @p scan_type() for
- *     @p spec is not equal to @p{SCAN_ARG_NONE}, and @p{EINVAL} if not.
- *     @llrref{LLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_13},
+ * 19. If @p valid is @p true and the result of @p scan_type() for @p spec is
+ *     not equal to @p{SCAN_ARG_NONE}:
  *     @llrref{LLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_14}
+ *     1. Return @p 0.
+ * 20. Otherwise: @llrref{LLRQ_LIBC_SCAN_PARSE_SCAN_SPEC_13}
+ *     1. Return @p{EINVAL}.
  *
  * @calls
  * - parse_width()
@@ -737,7 +748,11 @@ static int32_t parse_scan_spec(const char *format, size_t start,
         valid = false;
     }
     *next = i;
-    return (valid && (scan_type(spec) != SCAN_ARG_NONE)) ? 0 : EINVAL;
+    if (valid && (scan_type(spec) != SCAN_ARG_NONE)) {
+        return 0;
+    } else {
+        return EINVAL;
+    }
 }
 
 /**
@@ -3295,14 +3310,16 @@ static void scan_run_numbered(scan_state_t *st, const char *format,
  *   @traced_from{SRQ_LIBC_STDIO_008, SRQ_LIBC_STDIO_009}
  *   @traces_to{LLRQ_LIBC_SCAN___LIBC_SCAN_01, LLRQ_LIBC_SCAN___LIBC_SCAN_02,
  *     LLRQ_LIBC_SCAN___LIBC_SCAN_03, LLRQ_LIBC_SCAN___LIBC_SCAN_04,
- *     LLRQ_LIBC_SCAN___LIBC_SCAN_06, LLRQ_LIBC_SCAN___LIBC_SCAN_07}
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_06, LLRQ_LIBC_SCAN___LIBC_SCAN_07,
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_09}
  * - @hlrid{HLRQ_LIBC_SCAN___LIBC_SCAN_02}: If @p format is valid and a matching
  *   failure ends the conversion, @p{__libc_scan()} shall return the number of
  *   items assigned before it.
  *   @traced_from{SRQ_LIBC_STDIO_008, SRQ_LIBC_STDIO_009}
  *   @traces_to{LLRQ_LIBC_SCAN___LIBC_SCAN_01, LLRQ_LIBC_SCAN___LIBC_SCAN_02,
  *     LLRQ_LIBC_SCAN___LIBC_SCAN_03, LLRQ_LIBC_SCAN___LIBC_SCAN_04,
- *     LLRQ_LIBC_SCAN___LIBC_SCAN_06, LLRQ_LIBC_SCAN___LIBC_SCAN_07}
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_06, LLRQ_LIBC_SCAN___LIBC_SCAN_07,
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_09}
  * - @hlrid{HLRQ_LIBC_SCAN___LIBC_SCAN_03}: If @p format is valid and the input
  *   ends (an input failure) before the first conversion completes,
  *   @p{__libc_scan()} shall return @p{EOF}.
@@ -3316,7 +3333,8 @@ static void scan_run_numbered(scan_state_t *st, const char *format,
  *   @traced_from{SRQ_LIBC_STDIO_008, SRQ_LIBC_STDIO_009}
  *   @traces_to{LLRQ_LIBC_SCAN___LIBC_SCAN_01, LLRQ_LIBC_SCAN___LIBC_SCAN_02,
  *     LLRQ_LIBC_SCAN___LIBC_SCAN_03, LLRQ_LIBC_SCAN___LIBC_SCAN_04,
- *     LLRQ_LIBC_SCAN___LIBC_SCAN_06, LLRQ_LIBC_SCAN___LIBC_SCAN_07}
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_06, LLRQ_LIBC_SCAN___LIBC_SCAN_07,
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_09}
  * - @hlrid{HLRQ_LIBC_SCAN___LIBC_SCAN_05}: If a conversion of @p m or @p{%%Lf}
  *   fails for lack of memory, @p{__libc_scan()} shall set @p errno to
  *   @p{ENOMEM} and return @p{EOF} if no conversion completed before, and the
@@ -3325,7 +3343,8 @@ static void scan_run_numbered(scan_state_t *st, const char *format,
  *   @traces_to{LLRQ_LIBC_SCAN___LIBC_SCAN_01, LLRQ_LIBC_SCAN___LIBC_SCAN_02,
  *     LLRQ_LIBC_SCAN___LIBC_SCAN_03, LLRQ_LIBC_SCAN___LIBC_SCAN_04,
  *     LLRQ_LIBC_SCAN___LIBC_SCAN_05, LLRQ_LIBC_SCAN___LIBC_SCAN_06,
- *     LLRQ_LIBC_SCAN___LIBC_SCAN_07, LLRQ_LIBC_SCAN___LIBC_SCAN_08}
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_07, LLRQ_LIBC_SCAN___LIBC_SCAN_08,
+ *     LLRQ_LIBC_SCAN___LIBC_SCAN_09}
  * - @hlrid{HLRQ_LIBC_SCAN___LIBC_SCAN_06}: If @p format is invalid,
  *   @p{__libc_scan()} shall read no input, set @p errno to @p{EINVAL} and
  *   return @p{EOF}.
@@ -3370,16 +3389,22 @@ static void scan_run_numbered(scan_state_t *st, const char *format,
  *   @traced_from{HLRQ_LIBC_SCAN___LIBC_SCAN_01, HLRQ_LIBC_SCAN___LIBC_SCAN_02,
  *     HLRQ_LIBC_SCAN___LIBC_SCAN_03, HLRQ_LIBC_SCAN___LIBC_SCAN_04,
  *     HLRQ_LIBC_SCAN___LIBC_SCAN_05, HLRQ_LIBC_SCAN___LIBC_SCAN_06}
- * - @llrid{LLRQ_LIBC_SCAN___LIBC_SCAN_07}: If @p check_format() returned 0 and
- *   @p{st.converted} is @p true, @p{st.matching} is @p true or @p{st.ended} is
- *   @p false, @p{__libc_scan()} shall return @p{st.assigned}, or @p{INT_MAX} if
- *   it is greater.
+ * - @llrid{LLRQ_LIBC_SCAN___LIBC_SCAN_07}: If @p check_format() returned 0,
+ *   @p st.converted is @p true, @p st.matching is @p true or @p st.ended is
+ *   @p false, and @p st.assigned is not greater than @p{INT_MAX},
+ *   @p{__libc_scan()} shall return @p st.assigned.
  *   @traced_from{HLRQ_LIBC_SCAN___LIBC_SCAN_01, HLRQ_LIBC_SCAN___LIBC_SCAN_02,
  *     HLRQ_LIBC_SCAN___LIBC_SCAN_04, HLRQ_LIBC_SCAN___LIBC_SCAN_05}
  * - @llrid{LLRQ_LIBC_SCAN___LIBC_SCAN_08}: If @p check_format() returned 0,
  *   @p{st.converted} and @p{st.matching} are @p false and @p{st.ended} is
  *   @p true, @p{__libc_scan()} shall return @p{EOF}.
  *   @traced_from{HLRQ_LIBC_SCAN___LIBC_SCAN_03, HLRQ_LIBC_SCAN___LIBC_SCAN_05}
+ * - @llrid{LLRQ_LIBC_SCAN___LIBC_SCAN_09}: If @p check_format() returned 0,
+ *   @p st.converted is @p true, @p st.matching is @p true or @p st.ended is
+ *   @p false, and @p st.assigned is greater than @p{INT_MAX}, @p{__libc_scan()}
+ *   shall return @p{INT_MAX}.
+ *   @traced_from{HLRQ_LIBC_SCAN___LIBC_SCAN_01, HLRQ_LIBC_SCAN___LIBC_SCAN_02,
+ *     HLRQ_LIBC_SCAN___LIBC_SCAN_04, HLRQ_LIBC_SCAN___LIBC_SCAN_05}
  *
  * @design
  * 1. Set @p result to @p{EOF}. @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_02},
@@ -3403,7 +3428,8 @@ static void scan_run_numbered(scan_state_t *st, const char *format,
  *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_04},
  *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_05},
  *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_07},
- *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_08}
+ *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_08},
+ *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_09}
  *     1. If @p{scan.numbered} is @p true:
  *        @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_03}
  *        1. Call @p scan_run_numbered() with the arguments @p{&st}, @p format,
@@ -3415,14 +3441,19 @@ static void scan_run_numbered(scan_state_t *st, const char *format,
  *        @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_05}
  *        1. Set @p errno to @p{st.error}.
  *     4. If @p{st.converted} is @p true or @p{st.matching} is @p true or
- *        @p{st.ended} is @p false: @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_07}
- *        1. Set @p result to @p{INT_MAX} if @p{st.assigned} is greater than
- *           @p{(size_t)INT_MAX}, and to @p{(int)st.assigned} if not.
+ *        @p{st.ended} is @p false: @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_07},
+ *        @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_09}
+ *        1. If @p st.assigned is greater than @p{(size_t) INT_MAX}:
+ *           @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_09}
+ *           1. Set @p result to @p{INT_MAX}.
+ *        2. Otherwise: @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_07}
+ *           1. Set @p result to @p{(int) st.assigned}.
  * 15. Use the macro @p va_end() with the argument @p args.
  *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_06}
  * 16. Return @p result. @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_02},
  *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_07},
- *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_08}
+ *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_08},
+ *     @llrref{LLRQ_LIBC_SCAN___LIBC_SCAN_09}
  *
  * @calls
  * - check_format()
@@ -3462,8 +3493,11 @@ int __libc_scan(const char *input, const char *format, va_list ap)
             errno = st.error;
         }
         if (st.converted || st.matching || !st.ended) {
-            result = (st.assigned > (size_t) INT_MAX) ? INT_MAX
-                : (int) st.assigned;
+            if (st.assigned > (size_t) INT_MAX) {
+                result = INT_MAX;
+            } else {
+                result = (int) st.assigned;
+            }
         }
     }
     va_end(args);

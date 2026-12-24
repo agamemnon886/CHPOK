@@ -23,6 +23,9 @@
  * year, __libc_time_seconds() gives the seconds of a broken-down time and
  * __libc_time_init() records the start of the partition for clock(); each
  * function has its requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -174,27 +177,27 @@ void __libc_time_init(void)
  *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01}
  *
  * @design
- * 1. Set @p y to @p{year - 1} if @p month is less than or equal to
- *    @p{TIME_FEBRUARY}, and to @p year if not.
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01},
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_02}
- * 2. Set @p era to @p{y / TIME_YEARS_PER_ERA} if @p y is greater than or equal
- *    to @p 0, and to @p{(y - (TIME_YEARS_PER_ERA - 1)) / TIME_YEARS_PER_ERA} if
- *    not. @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_03},
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_04}
- * 3. Set @p yoe to @p{y - (era * TIME_YEARS_PER_ERA)}.
+ * 1. If @p month is less than or equal to @p{TIME_FEBRUARY}:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01}
+ *    1. Set @p y to @p{year - 1}.
+ *    2. Set @p mp to @p{month + (TIME_MONTHS_PER_YEAR - TIME_MARCH)}.
+ * 2. Otherwise: @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_02}
+ *    1. Set @p y to @p year.
+ *    2. Set @p mp to @p{month - TIME_MARCH}.
+ * 3. If @p y is greater than or equal to @p 0:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_03}
+ *    1. Set @p era to @p{y / TIME_YEARS_PER_ERA}.
+ * 4. Otherwise: @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_04}
+ *    1. Set @p era to @p{(y - (TIME_YEARS_PER_ERA - 1)) / TIME_YEARS_PER_ERA}.
+ * 5. Set @p yoe to @p{y - (era * TIME_YEARS_PER_ERA)}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_05}
- * 4. Set @p mp to @p{month - TIME_MARCH} if @p month is greater than
- *    @p{TIME_FEBRUARY}, and to @p{month + (TIME_MONTHS_PER_YEAR - TIME_MARCH)}
- *    if not. @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_01},
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_02}
- * 5. Set @p doy to @p{((((TIME_MONTH_CYCLE_DAYS * mp) + TIME_MONTH_CYCLE_ROUND)
+ * 6. Set @p doy to @p{((((TIME_MONTH_CYCLE_DAYS * mp) + TIME_MONTH_CYCLE_ROUND)
  *    / TIME_MONTH_CYCLE_MONTHS) + day) - 1}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_05}
- * 6. Set @p doe to @p{(((yoe * TIME_DAYS_PER_YEAR) + (yoe /
+ * 7. Set @p doe to @p{(((yoe * TIME_DAYS_PER_YEAR) + (yoe /
  *    TIME_YEARS_PER_LEAP)) - (yoe / TIME_YEARS_PER_CENTURY)) + doy}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_05}
- * 7. Return @p{((era * TIME_DAYS_PER_ERA) + doe) - TIME_DAYS_TO_EPOCH}.
+ * 8. Return @p{((era * TIME_DAYS_PER_ERA) + doe) - TIME_DAYS_TO_EPOCH}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_DAYS_FROM_CIVIL_05}
  *
  * @calls
@@ -202,12 +205,24 @@ void __libc_time_init(void)
  */
 int64_t __libc_time_days_from_civil(int64_t year, int64_t month, int64_t day)
 {
-    int64_t y = (month <= TIME_FEBRUARY) ? (year - 1) : year;
-    int64_t era = ((y >= 0) ? y : (y - (TIME_YEARS_PER_ERA - 1)))
-        / TIME_YEARS_PER_ERA;
+    int64_t y;
+    int64_t mp;
+    int64_t era;
+
+    if (month <= TIME_FEBRUARY) {
+        y = year - 1;
+        mp = month + (TIME_MONTHS_PER_YEAR - TIME_MARCH);
+    } else {
+        y = year;
+        mp = month - TIME_MARCH;
+    }
+    if (y >= 0) {
+        era = y / TIME_YEARS_PER_ERA;
+    } else {
+        era = (y - (TIME_YEARS_PER_ERA - 1)) / TIME_YEARS_PER_ERA;
+    }
+
     int64_t yoe = y - (era * TIME_YEARS_PER_ERA);
-    int64_t mp = (month > TIME_FEBRUARY) ? (month - TIME_MARCH)
-        : (month + (TIME_MONTHS_PER_YEAR - TIME_MARCH));
     int64_t doy = ((((TIME_MONTH_CYCLE_DAYS * mp) + TIME_MONTH_CYCLE_ROUND)
                     / TIME_MONTH_CYCLE_MONTHS) + day) - 1;
     int64_t doe = (((yoe * TIME_DAYS_PER_YEAR) + (yoe / TIME_YEARS_PER_LEAP))
@@ -310,36 +325,39 @@ int64_t __libc_time_days_from_civil(int64_t year, int64_t month, int64_t day)
  * 1. Set @p z to @p{days + TIME_DAYS_TO_EPOCH}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_01},
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_02}
- * 2. Set @p era to @p{z / TIME_DAYS_PER_ERA} if @p z is greater than or equal
- *    to @p 0, and to @p{(z - (TIME_DAYS_PER_ERA - 1)) / TIME_DAYS_PER_ERA} if
- *    not. @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_01},
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_02}
- * 3. Set @p doe to @p{z - (era * TIME_DAYS_PER_ERA)}.
+ * 2. If @p z is greater than or equal to @p 0:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_01}
+ *    1. Set @p era to @p{z / TIME_DAYS_PER_ERA}.
+ * 3. Otherwise: @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_02}
+ *    1. Set @p era to @p{(z - (TIME_DAYS_PER_ERA - 1)) / TIME_DAYS_PER_ERA}.
+ * 4. Set @p doe to @p{z - (era * TIME_DAYS_PER_ERA)}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_03}
- * 4. Set @p yoe to @p{(((doe - (doe / (TIME_DAYS_PER_4_YEARS - 1))) + (doe /
+ * 5. Set @p yoe to @p{(((doe - (doe / (TIME_DAYS_PER_4_YEARS - 1))) + (doe /
  *    TIME_DAYS_PER_CENTURY)) - (doe / (TIME_DAYS_PER_ERA - 1))) /
  *    TIME_DAYS_PER_YEAR}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_03}
- * 5. Set @p doy to @p{doe - (((TIME_DAYS_PER_YEAR * yoe) + (yoe /
+ * 6. Set @p doy to @p{doe - (((TIME_DAYS_PER_YEAR * yoe) + (yoe /
  *    TIME_YEARS_PER_LEAP)) - (yoe / TIME_YEARS_PER_CENTURY))}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_03}
- * 6. Set @p mp to @p{((TIME_MONTH_CYCLE_MONTHS * doy) + TIME_MONTH_CYCLE_ROUND)
+ * 7. Set @p mp to @p{((TIME_MONTH_CYCLE_MONTHS * doy) + TIME_MONTH_CYCLE_ROUND)
  *    / TIME_MONTH_CYCLE_DAYS}.
  *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_03}
- * 7. Set @p m to @p{mp + TIME_MARCH} if @p mp is less than
- *    @p{TIME_MONTHS_MARCH_TO_DECEMBER}, and to
- *    @p{mp - (TIME_MONTHS_PER_YEAR - TIME_MARCH)} if not.
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_04},
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_05}
- * 8. Set @p{*day} to @p{(int32_t) ((doy - (((TIME_MONTH_CYCLE_DAYS * mp) +
- *    TIME_MONTH_CYCLE_ROUND) / TIME_MONTH_CYCLE_MONTHS)) + 1)}.
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_06}
- * 9. Set @p{*month} to @p{(int32_t) m}.
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_06}
- * 10. Set @p{*year} to @p{yoe + (era * TIME_YEARS_PER_ERA)} plus 1 if @p m is
- *     less than or equal to @p{TIME_FEBRUARY}, and plus 0 if not.
- *     @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_06},
+ * 8. If @p mp is less than @p{TIME_MONTHS_MARCH_TO_DECEMBER}:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_04}
+ *    1. Set @p m to @p{mp + TIME_MARCH}.
+ * 9. Otherwise: @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_05}
+ *    1. Set @p m to @p{mp - (TIME_MONTHS_PER_YEAR - TIME_MARCH)}.
+ * 10. Set @p{*day} to @p{(int32_t) ((doy - (((TIME_MONTH_CYCLE_DAYS * mp) +
+ *     TIME_MONTH_CYCLE_ROUND) / TIME_MONTH_CYCLE_MONTHS)) + 1)}.
+ *     @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_06}
+ * 11. Set @p{*month} to @p{(int32_t) m}.
+ *     @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_06}
+ * 12. If @p m is less than or equal to @p{TIME_FEBRUARY}:
+ *     @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_06}
+ *     1. Set @p{*year} to @p{(yoe + (era * TIME_YEARS_PER_ERA)) + 1}.
+ * 13. Otherwise:
  *     @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CIVIL_FROM_DAYS_07}
+ *     1. Set @p{*year} to @p{yoe + (era * TIME_YEARS_PER_ERA)}.
  *
  * @calls
  * None.
@@ -348,8 +366,14 @@ void __libc_time_civil_from_days(int64_t days, int64_t *year,
                                  int32_t *month, int32_t *day)
 {
     int64_t z = days + TIME_DAYS_TO_EPOCH;
-    int64_t era = ((z >= 0) ? z : (z - (TIME_DAYS_PER_ERA - 1)))
-        / TIME_DAYS_PER_ERA;
+    int64_t era;
+
+    if (z >= 0) {
+        era = z / TIME_DAYS_PER_ERA;
+    } else {
+        era = (z - (TIME_DAYS_PER_ERA - 1)) / TIME_DAYS_PER_ERA;
+    }
+
     int64_t doe = z - (era * TIME_DAYS_PER_ERA);
     int64_t yoe = (((doe - (doe / (TIME_DAYS_PER_4_YEARS - 1)))
                     + (doe / TIME_DAYS_PER_CENTURY))
@@ -359,15 +383,22 @@ void __libc_time_civil_from_days(int64_t days, int64_t *year,
                          - (yoe / TIME_YEARS_PER_CENTURY));
     int64_t mp = ((TIME_MONTH_CYCLE_MONTHS * doy) + TIME_MONTH_CYCLE_ROUND)
         / TIME_MONTH_CYCLE_DAYS;
-    int64_t m = (mp < TIME_MONTHS_MARCH_TO_DECEMBER) ? (mp + TIME_MARCH)
-        : (mp - (TIME_MONTHS_PER_YEAR - TIME_MARCH));
+    int64_t m;
 
+    if (mp < TIME_MONTHS_MARCH_TO_DECEMBER) {
+        m = mp + TIME_MARCH;
+    } else {
+        m = mp - (TIME_MONTHS_PER_YEAR - TIME_MARCH);
+    }
     *day = (int32_t) ((doy - (((TIME_MONTH_CYCLE_DAYS * mp)
                                + TIME_MONTH_CYCLE_ROUND)
                               / TIME_MONTH_CYCLE_MONTHS)) + 1);
     *month = (int32_t) m;
-    *year = ((yoe + (era * TIME_YEARS_PER_ERA))
-             + ((m <= TIME_FEBRUARY) ? 1 : 0));
+    if (m <= TIME_FEBRUARY) {
+        *year = (yoe + (era * TIME_YEARS_PER_ERA)) + 1;
+    } else {
+        *year = yoe + (era * TIME_YEARS_PER_ERA);
+    }
 }
 
 /**

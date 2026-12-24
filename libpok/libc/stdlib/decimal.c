@@ -32,6 +32,9 @@
  * the decimal number (to nearest, toward zero or away from zero), which
  * __libc_decimal_rounding() gives from the current rounding direction;
  * __libc_decimal_round() also rounds to no digit kept.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /*
@@ -1549,15 +1552,21 @@ void __libc_decimal_round(decimal_t *a, int64_t nd)
  *    2. Case @p{FE_UPWARD}:
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03},
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_04}
- *       1. Set @p rounding to @p{ROUNDING_TOWARD_ZERO} if @p negative is
- *          true, and to @p{ROUNDING_AWAY} if not.
- *       2. Leave the switch.
+ *       1. If @p negative is true:
+ *          @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_03}
+ *          1. Set @p rounding to @p{ROUNDING_TOWARD_ZERO}.
+ *       2. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_04}
+ *          1. Set @p rounding to @p{ROUNDING_AWAY}.
+ *       3. Leave the switch.
  *    3. Case @p{FE_DOWNWARD}:
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_05},
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_06}
- *       1. Set @p rounding to @p{ROUNDING_AWAY} if @p negative is true, and
- *          to @p{ROUNDING_TOWARD_ZERO} if not.
- *       2. Leave the switch.
+ *       1. If @p negative is true:
+ *          @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_05}
+ *          1. Set @p rounding to @p{ROUNDING_AWAY}.
+ *       2. Otherwise: @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_06}
+ *          1. Set @p rounding to @p{ROUNDING_TOWARD_ZERO}.
+ *       3. Leave the switch.
  *    4. Otherwise (default):
  *       @llrref{LLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUNDING_07}
  *       1. Leave the switch.
@@ -1581,10 +1590,18 @@ decimal_rounding_e __libc_decimal_rounding(bool negative)
         rounding = ROUNDING_TOWARD_ZERO;
         break;
     case FE_UPWARD:
-        rounding = negative ? ROUNDING_TOWARD_ZERO : ROUNDING_AWAY;
+        if (negative) {
+            rounding = ROUNDING_TOWARD_ZERO;
+        } else {
+            rounding = ROUNDING_AWAY;
+        }
         break;
     case FE_DOWNWARD:
-        rounding = negative ? ROUNDING_AWAY : ROUNDING_TOWARD_ZERO;
+        if (negative) {
+            rounding = ROUNDING_AWAY;
+        } else {
+            rounding = ROUNDING_TOWARD_ZERO;
+        }
         break;
     default:
         /* FE_TONEAREST: to nearest. */

@@ -31,6 +31,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
  * links of memchr().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -106,9 +109,10 @@
  * 4. While @p i is less than @p n and @p{mem[i]} is not equal to @p ch:
  *    @llrref{LLRQ_LIBC_MEMCHR_MEMCHR_01}
  *    1. Increment @p i.
- * 5. Return the address of @p{mem[i]}, as @p{void *}, if @p i is less than
- *    @p n, otherwise @p NULL. @llrref{LLRQ_LIBC_MEMCHR_MEMCHR_02},
- *    @llrref{LLRQ_LIBC_MEMCHR_MEMCHR_03}
+ * 5. If @p i is less than @p n: @llrref{LLRQ_LIBC_MEMCHR_MEMCHR_02}
+ *    1. Return the address of @p{mem[i]}, as @p{void *}.
+ * 6. Otherwise: @llrref{LLRQ_LIBC_MEMCHR_MEMCHR_03}
+ *    1. Return @p NULL.
  *
  * @calls
  * None.
@@ -122,9 +126,13 @@ void *memchr(const void *s, int c, size_t n)
     while ((i < n) && (mem[i] != ch)) {
         i++;
     }
-    /*
-     * MISRA C:2025 Rule 11.8 deviation: the standard memchr() returns a
-     * pointer to void into the memory it gets as a pointer to const.
-     */
-    return (i < n) ? (void *) &mem[i] : NULL;
+    if (i < n) {
+        /*
+         * MISRA C:2025 Rule 11.8 deviation: the standard memchr() returns a
+         * pointer to void into the memory it gets as a pointer to const.
+         */
+        return (void *) &mem[i];
+    } else {
+        return NULL;
+    }
 }

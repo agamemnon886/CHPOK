@@ -27,6 +27,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-16: the conversions round in the
  * current rounding direction, which __libc_decimal_rounding() gives for the
  * sign of the value, instead of to nearest.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator; the low level requirements of put_hex() and
+ * put_scientific() that said what is written after the call of
+ * __libc_format_begin() are requirements of their own.
  */
 
 /*
@@ -790,7 +795,8 @@ static size_t exponent_width(int32_t value, size_t min)
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_02,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_03,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_04}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_04,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_01}: If @p value is negative,
@@ -805,10 +811,14 @@ static size_t exponent_width(int32_t value, size_t min)
  *   store the decimal digits of @p rest in @p digits, at least one, the least
  *   significant first.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_01}
- * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_04}: @p put_exponent() shall
- *   call @p{__libc_format_repeat()} once with @p{'0'} and @p min minus the
- *   number of digits if that is less than @p min, and 0 if not, then
- *   @p{__libc_format_put()} once for each digit, the most significant first.
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_04}: If and only if the number
+ *   of digits is less than @p min, @p put_exponent() shall then call
+ *   @p{__libc_format_repeat()} once with @p{'0'} and @p min minus the number of
+ *   digits.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_01}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_05}: @p put_exponent() shall
+ *   then call @p{__libc_format_put()} once for each digit, the most significant
+ *   first.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_01}
  *
  * @design
@@ -825,11 +835,12 @@ static size_t exponent_width(int32_t value, size_t min)
  *    1. Set @p{digits[n]} to @p{"0123456789"[rest % 10U]}.
  *    2. Set @p rest to @p{rest / 10U}.
  *    3. Increment @p n.
- * 5. Call @p{__libc_format_repeat()} with the arguments @p st, @p{'0'} and
- *    @p{(n < min) ? (min - n) : 0U}.
+ * 5. If @p n is less than @p min:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_04}
+ *    1. Call @p{__libc_format_repeat()} with the arguments @p st, @p{'0'} and
+ *       @p{min - n}.
  * 6. While @p n is greater than @p{0U}:
- *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_04}
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_EXPONENT_05}
  *    1. Decrement @p n.
  *    2. Call @p{__libc_format_put()} with the arguments @p st and
  *       @p{digits[n]}.
@@ -856,7 +867,9 @@ static void put_exponent(format_state_t *st, int32_t value, size_t min)
         rest /= 10U;
         n++;
     } while (rest != 0U);
-    __libc_format_repeat(st, '0', (n < min) ? (min - n) : 0U);
+    if (n < min) {
+        __libc_format_repeat(st, '0', min - n);
+    }
     while (n > 0U) {
         n--;
         __libc_format_put(st, digits[n]);
@@ -995,13 +1008,17 @@ static bool is_upper(char conversion)
  * 1. If @p{x->class} is equal to @p{FORMAT_CLASS_INFINITY}:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_01},
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_02}
- *    1. Call @p is_upper() with the argument @p{spec->conversion}, and set
- *       @p text to @p{"INF"} if the result is @p true and to @p{"inf"} if not.
- * 2. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_03},
- *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_04}
- *    1. Call @p is_upper() with the argument @p{spec->conversion}, and set
- *       @p text to @p{"NAN"} if the result is @p true and to @p{"nan"} if not.
- * 3. Call @p{__libc_format_sign()} with the arguments @p spec and
+ *    1. If @p{is_upper(spec->conversion)} is true:
+ *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_01}
+ *       1. Set @p text to @p{"INF"}.
+ *    2. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_02}
+ *       1. Set @p text to @p{"inf"}.
+ * 2. Otherwise, if @p{is_upper(spec->conversion)} is true:
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_03}
+ *    1. Set @p text to @p{"NAN"}.
+ * 3. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_04}
+ *    1. Set @p text to @p{"nan"}.
+ * 4. Call @p{__libc_format_sign()} with the arguments @p spec and
  *    @p{x->negative}, then @p{__libc_format_begin()} with the arguments @p st,
  *    @p spec, that result, @p{3U}, @p false and @p{&after}; if the result is
  *    @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SPECIAL_05},
@@ -1028,9 +1045,15 @@ static void put_special(format_state_t *st, const format_spec_t *spec,
     size_t after;
 
     if (x->class == FORMAT_CLASS_INFINITY) {
-        text = is_upper(spec->conversion) ? "INF" : "inf";
+        if (is_upper(spec->conversion)) {
+            text = "INF";
+        } else {
+            text = "inf";
+        }
+    } else if (is_upper(spec->conversion)) {
+        text = "NAN";
     } else {
-        text = is_upper(spec->conversion) ? "NAN" : "nan";
+        text = "nan";
     }
     if (__libc_format_begin(st, spec,
                             __libc_format_sign(spec, x->negative), 3U,
@@ -1455,7 +1478,7 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_06,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_07, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_08,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_09, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_11}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_11, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_12}
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02}: If @p{spec->precision} is
  *   @p{FORMAT_NO_PRECISION}, @p put_hex() shall write all the digits after the
  *   point up to the last one that is not 0, the value being exact, and no point
@@ -1463,7 +1486,8 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *   @traced_from{SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_05,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_09, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_09, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_12}
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03}: If @p{spec->precision} is not
  *   negative, @p put_hex() shall write that many digits after the point, zeros
  *   after the last one, the value rounded to them in the current rounding
@@ -1473,12 +1497,13 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_09,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10, LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_12}
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04}: @p put_hex() shall pad the field
  *   with zeros after the prefix if the flag @p{0} is set, and with spaces if
  *   not.
  *   @traced_from{SRQ_LIBC_STDIO_001}
- *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10}
+ *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_12}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01}: If @p{x->class} is
@@ -1526,18 +1551,22 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *   @p{__libc_format_begin()} once with @p st, @p spec, @p prefix, 1, plus 1 if
  *   @p point is @p true, plus @p prec plus 1 plus the result of
  *   @p exponent_width() for @p power2 and 1, @p true if @p{FORMAT_FLAG_ZERO} is
- *   set in @p{spec->flags} and @p false if not, and the address of @p after; if
- *   it returns @p true, @p put_hex() shall write with @p{__libc_format_put()}
- *   the digit @p lead, the point if @p point is @p true, the @p prec digits,
- *   @p{digits[i]} below @p count and @p{'0'} after, and the @p{'p'} or @p{'P'},
- *   then call @p put_exponent() once with @p st, @p power2 and 1, and
- *   @p{__libc_format_repeat()} once with @p{' '} and @p after.
+ *   set in @p{spec->flags} and @p false if not, and the address of @p after.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02, HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03,
  *     HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_11}: If @p{__libc_format_begin()}
  *   returns @p false, @p put_hex() shall write nothing.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_12}: If @p{__libc_format_begin()}
+ *   returns @p true, @p put_hex() shall write with @p{__libc_format_put()} the
+ *   digit @p lead, the point if @p point is @p true, the @p prec digits,
+ *   @p{digits[i]} below @p count and @p{'0'} after, and the @p{'p'} or @p{'P'},
+ *   then call @p put_exponent() once with @p st, @p power2 and 1, and
+ *   @p{__libc_format_repeat()} once with @p{' '} and @p after.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_01,
+ *     HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_02, HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_03,
+ *     HLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_04}
  *
  * @design
  * 1. Set @p set to @p{"0123456789abcdef"}.
@@ -1576,23 +1605,28 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *     1. Set @p{prefix[i]} to @p{sign[i]}.
  *     2. Increment @p i.
  * 13. Set @p{prefix[i]} to @p{'0'}. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_08}
- * 14. Set @p{prefix[i + 1U]} to @p{'X'} if @p upper is @p true and to @p{'x'}
- *     if not. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_06},
- *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_07},
+ * 14. If @p upper is @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_06},
  *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_08}
- * 15. Set @p{prefix[i + 2U]} to @p{'\0'}.
+ *     1. Set @p{prefix[i + 1U]} to @p{'X'}.
+ * 15. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_07},
  *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_08}
- * 16. Set @p point to
+ *     1. Set @p{prefix[i + 1U]} to @p{'x'}.
+ * 16. Set @p{prefix[i + 2U]} to @p{'\0'}.
+ *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_08}
+ * 17. Set @p point to
  *     @p{(prec > 0U) || ((spec->flags & FORMAT_FLAG_HASH) != 0U)}.
  *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_09}
- * 17. Call @p exponent_width() with the arguments @p power2 and @p{1U}, and set
- *     @p len to @p prec plus that result, plus @p{1U} if @p point is @p true,
- *     plus @p{2U}. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10}
- * 18. Call @p{__libc_format_begin()} with the arguments @p st, @p spec,
+ * 18. Call @p exponent_width() with the arguments @p power2 and @p{1U}, and set
+ *     @p len to @p prec plus that result, plus @p{2U}.
+ *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10}
+ * 19. If @p point is @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10}
+ *     1. Increment @p len.
+ * 20. Call @p{__libc_format_begin()} with the arguments @p st, @p spec,
  *     @p prefix, @p len, @p{(spec->flags & FORMAT_FLAG_ZERO) != 0U} and
  *     @p{&after}; if the result is @p true:
  *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_10},
- *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_11}
+ *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_11},
+ *     @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_12}
  *     1. Call @p{__libc_format_put()} with the arguments @p st and
  *        @p{set[lead]}.
  *     2. If @p point is @p true:
@@ -1605,12 +1639,12 @@ static void round_hex(uint8_t *digits, size_t count, size_t keep,
  *        2. Otherwise:
  *           1. Call @p{__libc_format_put()} with the arguments @p st and
  *              @p{'0'}.
- *     4. Call @p{__libc_format_put()} with the arguments @p st and @p{'P'} if
- *        @p upper is @p true, @p{'p'} if not.
- *        @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_06},
- *        @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_07}
- *     5. Call @p put_exponent() with the arguments @p st, @p power2 and @p{1U}.
- *     6. Call @p{__libc_format_repeat()} with the arguments @p st, @p{' '} and
+ *     4. If @p upper is @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_06}
+ *        1. Call @p{__libc_format_put()} with the arguments @p st and @p{'P'}.
+ *     5. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_HEX_07}
+ *        1. Call @p{__libc_format_put()} with the arguments @p st and @p{'p'}.
+ *     6. Call @p put_exponent() with the arguments @p st, @p power2 and @p{1U}.
+ *     7. Call @p{__libc_format_repeat()} with the arguments @p st, @p{' '} and
  *        @p after.
  *
  * @calls
@@ -1664,10 +1698,17 @@ static void put_hex(format_state_t *st, const format_spec_t *spec,
         i++;
     }
     prefix[i] = '0';
-    prefix[i + 1U] = upper ? 'X' : 'x';
+    if (upper) {
+        prefix[i + 1U] = 'X';
+    } else {
+        prefix[i + 1U] = 'x';
+    }
     prefix[i + 2U] = '\0';
     point = (prec > 0U) || ((spec->flags & FORMAT_FLAG_HASH) != 0U);
-    len = prec + exponent_width(power2, 1U) + (point ? 1U : 0U) + 2U;
+    len = prec + exponent_width(power2, 1U) + 2U;
+    if (point) {
+        len++;
+    }
     if (__libc_format_begin(st, spec, prefix, len,
                             (spec->flags & FORMAT_FLAG_ZERO) != 0U,
                             &after)) {
@@ -1682,7 +1723,11 @@ static void put_hex(format_state_t *st, const format_spec_t *spec,
                 __libc_format_put(st, '0');
             }
         }
-        __libc_format_put(st, upper ? 'P' : 'p');
+        if (upper) {
+            __libc_format_put(st, 'P');
+        } else {
+            __libc_format_put(st, 'p');
+        }
         put_exponent(st, power2, 1U);
         __libc_format_repeat(st, ' ', after);
     }
@@ -1795,14 +1840,18 @@ static char digit_at(const decimal_t *a, int64_t index)
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_03,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_04,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_05}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_05,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_06,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_07,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_08}
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02}: @p put_scientific() shall
  *   pad the field with zeros after the sign if the flag @p{0} is set, and with
  *   spaces if not.
  *   @traced_from{SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_03,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_04,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_05}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_05,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01}: @p put_scientific() shall
@@ -1822,13 +1871,7 @@ static char digit_at(const decimal_t *a, int64_t index)
  *   @p{__libc_format_sign()}, called once with @p spec and @p negative, 1, plus
  *   1 if @p point is @p true, plus @p prec plus 1 plus the result of
  *   @p exponent_width() for @p power10 and 2, @p true if @p{FORMAT_FLAG_ZERO}
- *   is set in @p{spec->flags} and @p false if not, and the address of @p after;
- *   if it returns @p true, @p put_scientific() shall write with
- *   @p{__libc_format_put()} the digit 0 of @p a, the point if @p point is
- *   @p true, the digits 1 to @p prec, as @p digit_at() gives them, and @p{'E'}
- *   if @p is_upper() returns @p true for @p{spec->conversion} and @p{'e'} if
- *   not, then call @p put_exponent() once with @p st, @p power10 and 2, and
- *   @p{__libc_format_repeat()} once with @p{' '} and @p after.
+ *   is set in @p{spec->flags} and @p false if not, and the address of @p after.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_05}: If
@@ -1836,6 +1879,23 @@ static char digit_at(const decimal_t *a, int64_t index)
  *   nothing.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_06}: If
+ *   @p{__libc_format_begin()} returns @p true, @p put_scientific() shall write
+ *   with @p{__libc_format_put()} the digit 0 of @p a, the point if @p point is
+ *   @p true, the digits 1 to @p prec, as @p digit_at() gives them, and the
+ *   letter of the exponent, then call @p put_exponent() once with @p st,
+ *   @p power10 and 2, and @p{__libc_format_repeat()} once with @p{' '} and
+ *   @p after.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01,
+ *     HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_07}: If @p is_upper() returns
+ *   @p true for @p{spec->conversion}, @p put_scientific() shall write @p{'E'}
+ *   as the letter of the exponent.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_08}: If @p is_upper() returns
+ *   @p false for @p{spec->conversion}, @p put_scientific() shall write @p{'e'}
+ *   as the letter of the exponent.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_01}
  *
  * @design
  * 1. Set @p power10 to @p 0. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02}
@@ -1848,14 +1908,19 @@ static char digit_at(const decimal_t *a, int64_t index)
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_02}
  *    1. Set @p power10 to @p{a->dp - 1}.
  * 5. Call @p exponent_width() with the arguments @p power10 and @p{2U}, and set
- *    @p len to @p prec plus that result, plus @p{1U} if @p point is @p true,
- *    plus @p{2U}. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_04}
- * 6. Call @p{__libc_format_sign()} with the arguments @p spec and @p negative,
+ *    @p len to @p prec plus that result, plus @p{2U}.
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_04}
+ * 6. If @p point is @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_04}
+ *    1. Increment @p len.
+ * 7. Call @p{__libc_format_sign()} with the arguments @p spec and @p negative,
  *    then @p{__libc_format_begin()} with the arguments @p st, @p spec, that
  *    result, @p len, @p{(spec->flags & FORMAT_FLAG_ZERO) != 0U} and @p{&after};
  *    if the result is @p true:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_04},
- *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_05}
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_05},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_06},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_07},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_08}
  *    1. Call @p digit_at() with the arguments @p a and @p 0, then
  *       @p{__libc_format_put()} with the arguments @p st and that result.
  *    2. If @p point is @p true:
@@ -1864,11 +1929,13 @@ static char digit_at(const decimal_t *a, int64_t index)
  *       repeat (after each pass: increment @p i):
  *       1. Call @p digit_at() with the arguments @p a and @p{(int64_t)i}, then
  *          @p{__libc_format_put()} with the arguments @p st and that result.
- *    4. Call @p is_upper() with the argument @p{spec->conversion}, then
- *       @p{__libc_format_put()} with the arguments @p st and @p{'E'} if the
- *       result is @p true, @p{'e'} if not.
- *    5. Call @p put_exponent() with the arguments @p st, @p power10 and @p{2U}.
- *    6. Call @p{__libc_format_repeat()} with the arguments @p st, @p{' '} and
+ *    4. If @p{is_upper(spec->conversion)} is true:
+ *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_07}
+ *       1. Call @p{__libc_format_put()} with the arguments @p st and @p{'E'}.
+ *    5. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_SCIENTIFIC_08}
+ *       1. Call @p{__libc_format_put()} with the arguments @p st and @p{'e'}.
+ *    6. Call @p put_exponent() with the arguments @p st, @p power10 and @p{2U}.
+ *    7. Call @p{__libc_format_repeat()} with the arguments @p st, @p{' '} and
  *       @p after.
  *
  * @calls
@@ -1895,7 +1962,10 @@ static void put_scientific(format_state_t *st, const format_spec_t *spec,
     if (a->nd > 0U) {
         power10 = a->dp - 1;
     }
-    len = prec + exponent_width(power10, 2U) + (point ? 1U : 0U) + 2U;
+    len = prec + exponent_width(power10, 2U) + 2U;
+    if (point) {
+        len++;
+    }
     if (__libc_format_begin(st, spec, __libc_format_sign(spec, negative),
                             len, (spec->flags & FORMAT_FLAG_ZERO) != 0U,
                             &after)) {
@@ -1906,7 +1976,11 @@ static void put_scientific(format_state_t *st, const format_spec_t *spec,
         for (i = 1U; i <= prec; i++) {
             __libc_format_put(st, digit_at(a, (int64_t) i));
         }
-        __libc_format_put(st, is_upper(spec->conversion) ? 'E' : 'e');
+        if (is_upper(spec->conversion)) {
+            __libc_format_put(st, 'E');
+        } else {
+            __libc_format_put(st, 'e');
+        }
         put_exponent(st, power10, 2U);
         __libc_format_repeat(st, ' ', after);
     }
@@ -2009,9 +2083,11 @@ static void put_scientific(format_state_t *st, const format_spec_t *spec,
  * 4. If @p{a->dp} is greater than @p 0:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_02}
  *    1. Set @p whole to @p{(size_t)a->dp}.
- * 5. Set @p len to @p whole, plus @p{1U} if @p point is @p true, plus @p prec.
+ * 5. Set @p len to @p{whole + prec}.
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_03}
- * 6. Call @p{__libc_format_sign()} with the arguments @p spec and @p negative,
+ * 6. If @p point is @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_03}
+ *    1. Increment @p len.
+ * 7. Call @p{__libc_format_sign()} with the arguments @p spec and @p negative,
  *    then @p{__libc_format_begin()} with the arguments @p st, @p spec, that
  *    result, @p len, @p{(spec->flags & FORMAT_FLAG_ZERO) != 0U} and @p{&after};
  *    if the result is @p true: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_FIXED_03},
@@ -2057,7 +2133,10 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
     if (a->dp > 0) {
         whole = (size_t) a->dp;
     }
-    len = whole + (point ? 1U : 0U) + prec;
+    len = whole + prec;
+    if (point) {
+        len++;
+    }
     if (__libc_format_begin(st, spec, __libc_format_sign(spec, negative),
                             len, (spec->flags & FORMAT_FLAG_ZERO) != 0U,
                             &after)) {
@@ -2123,7 +2202,8 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_03,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_04,
  *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_05,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_09}
  * - @hlrid{HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_02}: If X is at least P or less
  *   than -4, @p put_general() shall write @p a as @p put_scientific() does with
  *   P minus 1 digits after the point.
@@ -2139,7 +2219,8 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
  *   after the point, and the point if no digit is left after it.
  *   @traced_from{SRQ_LIBC_STDIO_001}
  *   @traces_to{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06,
- *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_08}
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_08,
+ *     LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_09}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01}: If @p{spec->precision} is 0,
@@ -2166,11 +2247,10 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
  *   @p p minus 1 minus @p power10 and @p negative.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06}: If @p p is greater than
- *   @p power10, @p power10 is at least -4, the flag @p{#} is not set and
- *   @p{a->nd} minus @p{a->dp} is less than @p p minus 1 minus @p power10,
- *   @p put_general() shall call @p put_fixed() once with @p st, @p spec, @p a,
- *   @p{a->nd} minus @p{a->dp} if it is greater than 0 and 0 if not, and
- *   @p negative.
+ *   @p power10, @p power10 is at least -4, the flag @p{#} is not set, and
+ *   @p{a->nd} minus @p{a->dp} is greater than 0 and less than @p p minus 1
+ *   minus @p power10, @p put_general() shall call @p put_fixed() once with
+ *   @p st, @p spec, @p a, @p{a->nd} minus @p{a->dp} and @p negative.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01,
  *     HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_03}
  * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_07}: If @p p is not greater than
@@ -2186,6 +2266,13 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
  *   @p negative.
  *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_02,
  *     HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_03}
+ * - @llrid{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_09}: If @p p is greater than
+ *   @p power10, @p power10 is at least -4, the flag @p{#} is not set, and
+ *   @p{a->nd} minus @p{a->dp} is not greater than 0 and is less than @p p minus
+ *   1 minus @p power10, @p put_general() shall call @p put_fixed() once with
+ *   @p st, @p spec, @p a, 0 and @p negative.
+ *   @traced_from{HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01,
+ *     HLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_03}
  *
  * @design
  * 1. Set @p p to @p 6. @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_03}
@@ -2194,7 +2281,8 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_05},
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06},
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_07},
- *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_08}
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_08},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_09}
  * 4. If @p{spec->precision} is equal to @p 0:
  *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_01}
  *    1. Set @p p to @p 1.
@@ -2208,13 +2296,18 @@ static void put_fixed(format_state_t *st, const format_spec_t *spec,
  *    1. Set @p power10 to @p{(int64_t)a->dp - 1}.
  * 8. If @p p is greater than @p power10 and @p power10 is greater than or equal
  *    to @p{-4}: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_05},
- *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06}
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06},
+ *    @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_09}
  *    1. Set @p prec to @p{p - 1 - power10}.
  *    2. Set @p shown to @p{(int64_t)a->nd - (int64_t)a->dp}.
  *    3. If @p hash is @p false and @p shown is less than @p prec:
- *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06}
- *       1. Set @p prec to @p shown if @p shown is greater than @p 0, and to
- *          @p 0 if not.
+ *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06},
+ *       @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_09}
+ *       1. If @p shown is greater than @p 0:
+ *          @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_06}
+ *          1. Set @p prec to @p shown.
+ *       2. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_09}
+ *          1. Set @p prec to @p 0.
  *    4. Call @p put_fixed() with the arguments @p st, @p spec, @p a,
  *       @p{(size_t)prec} and @p negative.
  * 9. Otherwise: @llrref{LLRQ_LIBC_FORMAT_FLOAT_PUT_GENERAL_07},
@@ -2256,7 +2349,11 @@ static void put_general(format_state_t *st, const format_spec_t *spec,
         prec = p - 1 - power10;
         shown = (int64_t) a->nd - (int64_t) a->dp;
         if (!hash && (shown < prec)) {
-            prec = (shown > 0) ? shown : 0;
+            if (shown > 0) {
+                prec = shown;
+            } else {
+                prec = 0;
+            }
         }
         put_fixed(st, spec, a, (size_t) prec, negative);
     } else {

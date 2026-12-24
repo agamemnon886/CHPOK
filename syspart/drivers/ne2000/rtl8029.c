@@ -34,7 +34,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
- * else and loops are in braces.
+ * else and loops are in braces; if and else instead of the conditional
+ * operator.
  */
 
 /**
@@ -379,30 +380,33 @@ static int32_t ne2000_read(
  *        @p{*)&recv_packet)}.
  *     2. Set @p packet_len to
  *        @p{ntoh16(ip_hdr->length) + sizeof(ether_hdr_t)}.
- * 16. Execute the assembly code
- *     @p{outb_inverse(ne2000_hdr.next > NE2000_MEMSZ ? NE2000_RXBUF - 1 :}
- *     @p{ne2000_hdr.next - 1, drv_info->addr + NE2000_BNRY)}.
- * 17. Call the function @p{drv_info->packet_received_callback} with the
+ * 16. If @p ne2000_hdr.next is greater than @p{NE2000_MEMSZ}:
+ *     1. Execute the assembly code @p{outb_inverse(NE2000_RXBUF - 1,
+ *        drv_info->addr + NE2000_BNRY)}.
+ * 17. Otherwise:
+ *     1. Execute the assembly code @p{outb_inverse(ne2000_hdr.next - 1,
+ *        drv_info->addr + NE2000_BNRY)}.
+ * 18. Call the function @p{drv_info->packet_received_callback} with the
  *     arguments @p{(const char *)&recv_packet} and @p packet_len.
- * 18. Execute the assembly code
+ * 19. Execute the assembly code
  *     @p{outb_inverse(NE2000_ISR_PRX, drv_info->addr + NE2000_ISR)}.
- * 19. Label @p{POLL_END}:
- * 20. If @p{state & NE2000_ISR_PTX} is true:
+ * 20. Label @p{POLL_END}:
+ * 21. If @p{state & NE2000_ISR_PTX} is true:
  *     1. Execute the assembly code
  *        @p{outb_inverse(NE2000_ISR_PTX, drv_info->addr + NE2000_ISR)}.
- * 21. If @p{state & NE2000_ISR_RXE} is true:
+ * 22. If @p{state & NE2000_ISR_RXE} is true:
  *     1. Execute the assembly code
  *        @p{outb_inverse(NE2000_ISR_RXE, drv_info->addr + NE2000_ISR)}.
- * 22. If @p{state & NE2000_ISR_TXE} is true:
+ * 23. If @p{state & NE2000_ISR_TXE} is true:
  *     1. Execute the assembly code
  *        @p{outb_inverse(NE2000_ISR_TXE, drv_info->addr + NE2000_ISR)}.
- * 23. If @p{state & NE2000_ISR_OVW} is true:
+ * 24. If @p{state & NE2000_ISR_OVW} is true:
  *     1. Execute the assembly code
  *        @p{outb_inverse(NE2000_ISR_OVW, drv_info->addr + NE2000_ISR)}.
- * 24. If @p{state & NE2000_ISR_CNT} is true:
+ * 25. If @p{state & NE2000_ISR_CNT} is true:
  *     1. Execute the assembly code
  *        @p{outb_inverse(NE2000_ISR_CNT, drv_info->addr + NE2000_ISR)}.
- * 25. If @p{state & NE2000_ISR_RST} is true:
+ * 26. If @p{state & NE2000_ISR_RST} is true:
  *     1. Execute the assembly code
  *        @p{outb_inverse(NE2000_ISR_RST, drv_info->addr + NE2000_ISR)}.
  *
@@ -471,8 +475,11 @@ void rtl8029_polling(pok_netdevice_t * netdev)
     }
 
     // update the BNRY register... almost forgot that
-    outb_inverse(ne2000_hdr.next > NE2000_MEMSZ ?
-            NE2000_RXBUF - 1 : ne2000_hdr.next - 1, drv_info->addr + NE2000_BNRY);
+    if (ne2000_hdr.next > NE2000_MEMSZ) {
+        outb_inverse(NE2000_RXBUF - 1, drv_info->addr + NE2000_BNRY);
+    } else {
+        outb_inverse(ne2000_hdr.next - 1, drv_info->addr + NE2000_BNRY);
+    }
 
     //XXX callback should create copy of recv_packet
     drv_info->packet_received_callback((const char *)&recv_packet, packet_len);

@@ -10,7 +10,7 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 #ifndef POK_VIRTIO_RING_H
@@ -308,9 +308,12 @@ static inline int32_t vring_need_event(uint16_t event_idx, uint16_t new_idx, uin
 	 * corresponding to event_idx + 1 and new_idx respectively.
 	 * Note also that req_event and req_prod in Xen start at 1,
 	 * event indexes in virtio start at 0. */
-	return ((uint16_t)(new_idx - event_idx - 1U)
-                < (uint16_t)(new_idx - old))
-		? 1 : 0;
+	if ((uint16_t)(new_idx - event_idx - 1U)
+	    < (uint16_t)(new_idx - old)) {
+		return 1;
+	} else {
+		return 0;
+	}
 }
 
 #endif /* POK_VIRTIO_RING_H */

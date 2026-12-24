@@ -54,6 +54,9 @@
  * of POSIX that the kernel returns (<errno.h>), instead of the POK_ERRNO_*
  * codes, to the same return codes of ARINC 653; the results of the kernel are
  * int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -349,16 +352,21 @@ static arinc_mutex_t* find_owned(pok_thread_id_t thread)
  * @llr
  *
  * @design
- * 1. Return @p{MAIN_PROCESS_ID} if @p thread is equal to @p{MAIN_THREAD_ID},
- *    otherwise @p{((PROCESS_ID_TYPE)thread + 1)}.
+ * 1. If @p thread is equal to @p{MAIN_THREAD_ID}:
+ *    1. Return @p{MAIN_PROCESS_ID}.
+ * 2. Otherwise:
+ *    1. Return @p{(PROCESS_ID_TYPE)thread + 1}.
  *
  * @calls
  * None.
  */
 static PROCESS_ID_TYPE process_id_of(pok_thread_id_t thread)
 {
-   return (thread == MAIN_THREAD_ID) ? MAIN_PROCESS_ID
-       : ((PROCESS_ID_TYPE)thread + 1);
+   if (thread == MAIN_THREAD_ID) {
+      return MAIN_PROCESS_ID;
+   } else {
+      return (PROCESS_ID_TYPE)thread + 1;
+   }
 }
 
 /**

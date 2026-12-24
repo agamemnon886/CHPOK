@@ -29,6 +29,9 @@
  * toward zero gives the largest finite value of its sign, and one below the
  * range of the decimal points gives the least subnormal value when the
  * direction is away from zero.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /*
@@ -298,9 +301,11 @@ static uint64_t hex_digit(char c)
  *    with the argument @p{(int)(unsigned char)s[i]} is equal to
  *    @p{(int)word[i]}: @llrref{LLRQ_LIBC_STRTOD_MATCH_WORD_01}
  *    1. Increment @p i.
- * 3. Return @p i if @p{word[i]} is the null character, otherwise @p{0U}.
- *    @llrref{LLRQ_LIBC_STRTOD_MATCH_WORD_02},
- *    @llrref{LLRQ_LIBC_STRTOD_MATCH_WORD_03}
+ * 3. If @p{word[i]} is the null character:
+ *    @llrref{LLRQ_LIBC_STRTOD_MATCH_WORD_02}
+ *    1. Return @p i.
+ * 4. Otherwise: @llrref{LLRQ_LIBC_STRTOD_MATCH_WORD_03}
+ *    1. Return @p{0U}.
  *
  * @calls
  * - tolower()
@@ -313,7 +318,11 @@ static size_t match_word(const char *s, const char *word)
            (tolower((int) (unsigned char) s[i]) == (int) word[i])) {
         i++;
     }
-    return (word[i] == '\0') ? i : 0U;
+    if (word[i] == '\0') {
+        return i;
+    } else {
+        return 0U;
+    }
 }
 
 /**
@@ -445,7 +454,8 @@ static size_t nan_length(const char *s)
  *   @traces_to{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01,
  *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_03,
  *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_04, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_05,
- *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_06, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
+ *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_06, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07,
+ *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_08, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_09}
  * - @hlrid{HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02}: If @p s starts with @p marker
  *   in either case, then an optional @p{'+'} or @p{'-'}, then decimal digits
  *   whose value is greater than @p{STRTOD_EXPONENT_LIMIT}, @p exponent_length()
@@ -455,7 +465,8 @@ static size_t nan_length(const char *s)
  *   @traces_to{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01,
  *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_03,
  *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_04, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_05,
- *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_06, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
+ *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_06, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07,
+ *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_08, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_09}
  * - @hlrid{HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_03}: If @p s does not start with
  *   @p marker in either case, then an optional @p{'+'} or @p{'-'}, then a
  *   decimal digit, @p exponent_length() shall store 0 at @p value and return 0.
@@ -463,7 +474,8 @@ static size_t nan_length(const char *s)
  *   @traces_to{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01,
  *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_03,
  *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_04, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_05,
- *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
+ *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07, LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_08,
+ *     LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_09}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01}: If and only if the result of
@@ -497,16 +509,23 @@ static size_t nan_length(const char *s)
  *   starts at 0.
  *   @traced_from{HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01,
  *     HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02}
- * - @llrid{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}: @p exponent_length() shall
- *   store @p{-e} at @p value if the exponent is negative and @p e if not, and
+ * - @llrid{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}: If the exponent is negative,
+ *   @p exponent_length() shall store @p{-e} at @p value.
+ *   @traced_from{HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01,
+ *     HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02, HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_03}
+ * - @llrid{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_08}: If the exponent is not
+ *   negative, @p exponent_length() shall store @p e at @p value.
+ *   @traced_from{HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01,
+ *     HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02, HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_03}
+ * - @llrid{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_09}: @p exponent_length() shall
  *   return the length, 0 if no digit is read.
  *   @traced_from{HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_01,
  *     HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_02, HLRQ_LIBC_STRTOD_EXPONENT_LENGTH_03}
  *
  * @design
  * 1. Set @p i to @p{1U}. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_04}
- * 2. Set @p length to @p{0U}. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
- * 3. Set @p negative to @p false. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
+ * 2. Set @p length to @p{0U}. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_09}
+ * 3. Set @p negative to @p false. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_08}
  * 4. Set @p e to @p 0. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_06}
  * 5. If the result of @p tolower() with the argument
  *    @p{(int)(unsigned char)s[0]} is equal to @p{(int)marker}:
@@ -527,9 +546,11 @@ static size_t nan_length(const char *s)
  *             @p{e * 10} plus the result.
  *       2. Increment @p i.
  *       3. Set @p length to @p i.
- * 6. Set @p{*value} to @p{-e} if @p negative is true, otherwise to @p e.
- *    @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
- * 7. Return @p length. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
+ * 6. If @p negative is true: @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_07}
+ *    1. Set @p{*value} to @p{-e}.
+ * 7. Otherwise: @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_08}
+ *    1. Set @p{*value} to @p e.
+ * 8. Return @p length. @llrref{LLRQ_LIBC_STRTOD_EXPONENT_LENGTH_09}
  *
  * @calls
  * - tolower()
@@ -560,7 +581,11 @@ static size_t exponent_length(const char *s, char marker, int64_t *value)
             length = i;
         }
     }
-    *value = negative ? -e : e;
+    if (negative) {
+        *value = -e;
+    } else {
+        *value = e;
+    }
     return length;
 }
 
@@ -603,7 +628,7 @@ static size_t exponent_length(const char *s, char marker, int64_t *value)
  *   @traced_from{SRQ_LIBC_STDLIB_012}
  *   @traces_to{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_01,
  *     LLRQ_LIBC_STRTOD_NUMBER_LENGTH_02, LLRQ_LIBC_STRTOD_NUMBER_LENGTH_03,
- *     LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04}
+ *     LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04, LLRQ_LIBC_STRTOD_NUMBER_LENGTH_06}
  * - @hlrid{HLRQ_LIBC_STRTOD_NUMBER_LENGTH_02}: If @p s does not start with a
  *   digit of that kind, or a point and a digit of that kind, @p number_length()
  *   shall return 0.
@@ -626,14 +651,19 @@ static size_t exponent_length(const char *s, char marker, int64_t *value)
  *   @p number_length() shall count it as a digit.
  *   @traced_from{HLRQ_LIBC_STRTOD_NUMBER_LENGTH_01,
  *     HLRQ_LIBC_STRTOD_NUMBER_LENGTH_02}
- * - @llrid{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04}: If at least one digit is read,
- *   @p number_length() shall call @p exponent_length() once with the bytes
- *   after those read, @p{'p'} if @p hex is @p true and @p{'e'} if not, and
- *   return the number of bytes read plus its result.
+ * - @llrid{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04}: If at least one digit is read
+ *   and @p hex is true, @p number_length() shall call @p exponent_length() once
+ *   with the bytes after those read and @p{'p'}, and return the number of bytes
+ *   read plus its result.
  *   @traced_from{HLRQ_LIBC_STRTOD_NUMBER_LENGTH_01}
  * - @llrid{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_05}: If no digit is read,
  *   @p number_length() shall return 0.
  *   @traced_from{HLRQ_LIBC_STRTOD_NUMBER_LENGTH_02}
+ * - @llrid{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_06}: If at least one digit is read
+ *   and @p hex is false, @p number_length() shall call @p exponent_length()
+ *   once with the bytes after those read and @p{'e'}, and return the number of
+ *   bytes read plus its result.
+ *   @traced_from{HLRQ_LIBC_STRTOD_NUMBER_LENGTH_01}
  *
  * @design
  * 1. Set @p i to @p{0U}. @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_01}
@@ -650,12 +680,17 @@ static size_t exponent_length(const char *s, char marker, int64_t *value)
  *       1. Increment @p digits.
  *    3. Increment @p i.
  * 6. If @p digits is greater than @p{0U}:
- *    @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04}
- *    1. Call @p exponent_length() with the arguments @p{&s[i]},
- *       @p{hex ? 'p' : 'e'} and @p{&exponent}, and set @p length to @p i plus
- *       the result.
+ *    @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04},
+ *    @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_06}
+ *    1. If @p hex is true: @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04}
+ *       1. Call @p exponent_length() with the arguments @p{&s[i]}, @p{'p'} and
+ *          @p{&exponent}, and set @p length to @p i plus the result.
+ *    2. Otherwise: @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_06}
+ *       1. Call @p exponent_length() with the arguments @p{&s[i]}, @p{'e'} and
+ *          @p{&exponent}, and set @p length to @p i plus the result.
  * 7. Return @p length. @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_04},
- *    @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_05}
+ *    @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_05},
+ *    @llrref{LLRQ_LIBC_STRTOD_NUMBER_LENGTH_06}
  *
  * @calls
  * - is_digit()
@@ -678,7 +713,11 @@ static size_t number_length(const char *s, bool hex)
         i++;
     }
     if (digits > 0U) {
-        length = i + exponent_length(&s[i], hex ? 'p' : 'e', &exponent);
+        if (hex) {
+            length = i + exponent_length(&s[i], 'p', &exponent);
+        } else {
+            length = i + exponent_length(&s[i], 'e', &exponent);
+        }
     }
     return length;
 }

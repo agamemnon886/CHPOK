@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-10: strtoimax() and strtoumax() are
  * added.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /*
@@ -451,9 +454,10 @@ static bool has_hex_prefix(const char *s)
  *    1. Set @p{*negative} to @p false.
  * 10. If @p endptr is not @p NULL: @llrref{LLRQ_LIBC_STRTOL_PARSE_INTEGER_14}
  *     1. Set @p{*endptr} to the address of @p{nptr[end]}, as @p{char *}.
- * 11. Return @p{UINT64_MAX} if @p{*overflow} is true, otherwise @p value.
- *     @llrref{LLRQ_LIBC_STRTOL_PARSE_INTEGER_15},
- *     @llrref{LLRQ_LIBC_STRTOL_PARSE_INTEGER_16}
+ * 11. If @p{*overflow} is true: @llrref{LLRQ_LIBC_STRTOL_PARSE_INTEGER_15}
+ *     1. Return @p{UINT64_MAX}.
+ * 12. Otherwise: @llrref{LLRQ_LIBC_STRTOL_PARSE_INTEGER_16}
+ *     1. Return @p value.
  *
  * @calls
  * - `__errno_location()`
@@ -522,7 +526,11 @@ static uint64_t parse_integer(const char *nptr, char **endptr, int base,
          */
         *endptr = (char *) &nptr[end];
     }
-    return (*overflow) ? UINT64_MAX : value;
+    if (*overflow) {
+        return UINT64_MAX;
+    } else {
+        return value;
+    }
 }
 
 /**

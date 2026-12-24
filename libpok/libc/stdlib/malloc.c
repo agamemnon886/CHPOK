@@ -28,6 +28,9 @@
  * at the first allocation (open_arena()), no longer at the start of the
  * partition, so that smalloc() can use the whole heap: a heap of exactly the
  * size of the ARINC 653 objects of the partition is no longer too small.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /*
@@ -2420,6 +2423,7 @@ void *calloc(size_t nelem, size_t elsize)
  * @row{block, malloc_block_t *, The block of ptr}
  * @row{old_size, size_t, The size of the memory of ptr}
  * @row{resized, bool, Whether the block changed size in place}
+ * @row{length, size_t, The number of bytes to copy to the new block}
  * @endtable
  *
  * @hlr
@@ -2520,9 +2524,13 @@ void *calloc(size_t nelem, size_t elsize)
  *       1. Call @p malloc() with the argument @p size, and store the result in
  *          @p result.
  *       2. If @p result is not @p NULL:
- *          1. Call @p memcpy() with the arguments @p result, @p ptr and the
- *             smaller of @p old_size and @p size.
- *          2. Call @p free() with the argument @p ptr.
+ *          1. If @p old_size is less than @p size:
+ *             1. Set @p length to @p old_size.
+ *          2. Otherwise:
+ *             1. Set @p length to @p size.
+ *          3. Call @p memcpy() with the arguments @p result, @p ptr and
+ *             @p length.
+ *          4. Call @p free() with the argument @p ptr.
  * 6. Return @p result. @llrref{LLRQ_LIBC_MALLOC_REALLOC_01},
  *    @llrref{LLRQ_LIBC_MALLOC_REALLOC_04},
  *    @llrref{LLRQ_LIBC_MALLOC_REALLOC_05},
@@ -2567,7 +2575,14 @@ void *realloc(void *ptr, size_t size)
         } else {
             result = malloc(size);
             if (result != NULL) {
-                (void) memcpy(result, ptr, (old_size < size) ? old_size : size);
+                size_t length;
+
+                if (old_size < size) {
+                    length = old_size;
+                } else {
+                    length = size;
+                }
+                (void) memcpy(result, ptr, length);
                 free(ptr);
             }
         }

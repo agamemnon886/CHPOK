@@ -50,6 +50,9 @@
  * %z the offset tm_gmtoff (time_print_zone()), the years are 64-bit, ISO weeks
  * are counted for any year, a result that doesn't fit sets errno to ERANGE, and
  * the C locale is __libc_time_locale_c; each function has its requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
+ * conditional operator.
  */
 
 /**
@@ -318,30 +321,32 @@ static bool time_print_string(time_format_state_t *tfs, const char *s)
  *
  * @design
  * 1. Set @p len to @p{0U}. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_01}
- * 2. Set @p magnitude to @p{0U - (uint64_t) value} if @p value is less than
- *    @p 0, and to @p{(uint64_t) value} if not.
+ * 2. Set @p ok to true. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_05}
+ * 3. If @p value is less than @p 0:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_01}
- * 3. Set @p ok to true. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_05}
- * 4. Repeat the following while @p magnitude is not equal to @p{0U} (at least
+ *    1. Set @p magnitude to @p{0U - (uint64_t) value}.
+ * 4. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_01}
+ *    1. Set @p magnitude to @p{(uint64_t) value}.
+ * 5. Repeat the following while @p magnitude is not equal to @p{0U} (at least
  *    once): @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_01}
  *    1. Set @p{buf[len]} to @p{digits[magnitude % TIME_DECIMAL_BASE]}.
  *    2. Increment @p len.
  *    3. Divide @p magnitude by @p{TIME_DECIMAL_BASE}.
- * 5. If @p value is less than @p 0:
+ * 6. If @p value is less than @p 0:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_02}
  *    1. Set @p{buf[len]} to @p{'-'}.
  *    2. Increment @p len.
- * 6. While @p len is less than @p width and @p len is less than
+ * 7. While @p len is less than @p width and @p len is less than
  *    @p{(uint32_t) sizeof(buf)}:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_03}
  *    1. Set @p{buf[len]} to @p pad.
  *    2. Increment @p len.
- * 7. While @p ok is true and @p len is greater than @p{0U}:
+ * 8. While @p ok is true and @p len is greater than @p{0U}:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_04}
  *    1. Decrement @p len.
  *    2. Call @p time_print_char() with the arguments @p tfs and @p{buf[len]},
  *       and store the result in @p ok.
- * 8. Return @p ok. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_05}
+ * 9. Return @p ok. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NUMBER_05}
  *
  * @calls
  * - time_print_char()
@@ -352,10 +357,14 @@ static bool time_print_number(time_format_state_t *tfs, int64_t value,
     static const char digits[] = "0123456789";
     char buf[TIME_NUMBER_SIZE];
     uint32_t len = 0U;
-    uint64_t magnitude = (value < 0) ? (0U - (uint64_t) value)
-        : (uint64_t) value;
+    uint64_t magnitude;
     bool ok = true;
 
+    if (value < 0) {
+        magnitude = 0U - (uint64_t) value;
+    } else {
+        magnitude = (uint64_t) value;
+    }
     do {
         buf[len] = digits[magnitude % TIME_DECIMAL_BASE];
         len++;
@@ -493,7 +502,8 @@ static uint32_t time_digits(uint64_t magnitude)
  *     LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_03,
  *     LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_04,
  *     LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_05,
- *     LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06}
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06,
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_07}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01}: @p time_print_year() shall
@@ -523,45 +533,55 @@ static uint32_t time_digits(uint64_t magnitude)
  *     HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_02}
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06}: If the appends succeeded,
  *   @p time_print_year() shall return the result of @p time_print_number(),
- *   called once with @p tfs, the absolute value of @p value, 1 and @p{'0'};
- *   else it shall return false.
+ *   called once with @p tfs, the absolute value of @p value, 1 and @p{'0'}.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01,
  *     HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_02}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_07}: If an append failed,
+ *   @p time_print_year() shall return false.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_02}
  *
  * @design
- * 1. Set @p magnitude to @p{0U - (uint64_t) value} if @p value is less than
- *    @p 0, and to @p{(uint64_t) value} if not.
+ * 1. Set @p sign to @p{'\0'}. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_04}
+ * 2. Set @p ok to true. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_07}
+ * 3. If @p value is less than @p 0:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01}
- * 2. Call @p time_digits() with the argument @p magnitude, and store the result
+ *    1. Set @p magnitude to @p{0U - (uint64_t) value}.
+ * 4. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01}
+ *    1. Set @p magnitude to @p{(uint64_t) value}.
+ * 5. Call @p time_digits() with the argument @p magnitude, and store the result
  *    in @p digits. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01}
- * 3. Set @p used to @p digits. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01}
- * 4. Set @p sign to @p{'\0'}. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_04}
- * 5. Set @p ok to true. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06}
- * 6. If @p value is less than @p 0:
+ * 6. Set @p used to @p digits. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_01}
+ * 7. If @p value is less than @p 0:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_02}
  *    1. Set @p sign to @p{'-'}.
  *    2. Increment @p used.
- * 7. Set @p field to @p width if @p width is greater than @p used, and to
- *    @p used if not. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_03}
- * 8. If @p flag is equal to @p{'+'} and @p value is greater than or equal to
- *    @p 0 and @p field is greater than @p threshold:
+ * 8. If @p width is greater than @p used:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_03}
- *    1. Set @p sign to @p{'+'}.
- *    2. Increment @p used.
- * 9. If @p sign is not equal to @p{'\0'}:
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_04}
- *    1. Call @p time_print_char() with the arguments @p tfs and @p sign, and
- *       store the result in @p ok.
- * 10. While @p ok is true and @p used is less than @p width:
+ *    1. Set @p field to @p width.
+ * 9. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_03}
+ *    1. Set @p field to @p used.
+ * 10. If @p flag is equal to @p{'+'} and @p value is greater than or equal to
+ *     @p 0 and @p field is greater than @p threshold:
+ *     @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_03}
+ *     1. Set @p sign to @p{'+'}.
+ *     2. Increment @p used.
+ * 11. If @p sign is not equal to @p{'\0'}:
+ *     @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_04}
+ *     1. Call @p time_print_char() with the arguments @p tfs and @p sign, and
+ *        store the result in @p ok.
+ * 12. While @p ok is true and @p used is less than @p width:
  *     @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_05}
  *     1. Call @p time_print_char() with the arguments @p tfs and @p{'0'}, and
  *        store the result in @p ok.
  *     2. Increment @p used.
- * 11. If @p ok is true: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06}
+ * 13. If @p ok is true: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06},
+ *     @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_07}
  *     1. Call @p time_print_number() with the arguments @p tfs,
  *        @p{(int64_t) magnitude}, @p{TIME_NO_WIDTH} and @p{'0'}, and store the
  *        result in @p ok.
- * 12. Return @p ok. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06}
+ * 14. Return @p ok. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_06},
+ *     @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_YEAR_07}
  *
  * @calls
  * - time_digits()
@@ -571,19 +591,29 @@ static uint32_t time_digits(uint64_t magnitude)
 static bool time_print_year(time_format_state_t *tfs, int64_t value,
                             char flag, uint32_t width, uint32_t threshold)
 {
-    uint64_t magnitude = (value < 0) ? (0U - (uint64_t) value)
-        : (uint64_t) value;
-    uint32_t digits = time_digits(magnitude);
-    uint32_t used = digits;
+    uint64_t magnitude;
+    uint32_t digits;
+    uint32_t used;
     uint32_t field;
     char sign = '\0';
     bool ok = true;
 
     if (value < 0) {
+        magnitude = 0U - (uint64_t) value;
+    } else {
+        magnitude = (uint64_t) value;
+    }
+    digits = time_digits(magnitude);
+    used = digits;
+    if (value < 0) {
         sign = '-';
         used++;
     }
-    field = (width > used) ? width : used;
+    if (width > used) {
+        field = width;
+    } else {
+        field = used;
+    }
     if ((flag == '+') && (value >= 0) && (field > threshold)) {
         sign = '+';
         used++;
@@ -647,11 +677,13 @@ static bool time_print_year(time_format_state_t *tfs, int64_t value,
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_02}
  *
  * @design
- * 1. Call @p time_print_string() with the arguments @p tfs and @p{names[index]}
- *    if @p index is greater than or equal to @p 0 and less than @p count, and
- *    @p{"?"} if not, and return the result.
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_01},
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_02}
+ * 1. If @p index is greater than or equal to @p 0 and @p index is less than
+ *    @p count: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_01}
+ *    1. Call @p time_print_string() with the arguments @p tfs and
+ *       @p{names[index]}, and return its result.
+ * 2. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_NAME_02}
+ *    1. Call @p time_print_string() with the arguments @p tfs and @p{"?"}, and
+ *       return its result.
  *
  * @calls
  * - time_print_string()
@@ -660,8 +692,11 @@ static bool time_print_name(time_format_state_t *tfs,
                             const char *const names[], int32_t count,
                             int32_t index)
 {
-    return time_print_string(tfs,
-        ((index >= 0) && (index < count)) ? names[index] : "?");
+    if ((index >= 0) && (index < count)) {
+        return time_print_string(tfs, names[index]);
+    } else {
+        return time_print_string(tfs, "?");
+    }
 }
 
 /**
@@ -747,11 +782,11 @@ static bool time_print_name(time_format_state_t *tfs,
  * 4. If @p prev_wday is less than @p 0:
  *    @llrref{LLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_03}
  *    1. Add @p{TIME_DAYS_PER_WEEK} to @p prev_wday.
- * 5. Return @p{TIME_ISO_WEEKS_LONG} if @p dec31_wday is equal to
- *    @p{TIME_THURSDAY} or @p prev_wday is equal to @p{TIME_WEDNESDAY}, and
- *    @p{TIME_ISO_WEEKS_SHORT} if not.
- *    @llrref{LLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_04},
- *    @llrref{LLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_05}
+ * 5. If @p dec31_wday is equal to @p{TIME_THURSDAY} or @p prev_wday is equal to
+ *    @p{TIME_WEDNESDAY}: @llrref{LLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_04}
+ *    1. Return @p{TIME_ISO_WEEKS_LONG}.
+ * 6. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_ISO_WEEKS_IN_YEAR_05}
+ *    1. Return @p{TIME_ISO_WEEKS_SHORT}.
  *
  * @calls
  * - `__libc_time_days_from_civil()`
@@ -771,8 +806,11 @@ static int32_t iso_weeks_in_year(int64_t year)
     if (prev_wday < 0) {
         prev_wday += TIME_DAYS_PER_WEEK;
     }
-    return ((dec31_wday == TIME_THURSDAY) || (prev_wday == TIME_WEDNESDAY))
-        ? TIME_ISO_WEEKS_LONG : TIME_ISO_WEEKS_SHORT;
+    if ((dec31_wday == TIME_THURSDAY) || (prev_wday == TIME_WEDNESDAY)) {
+        return TIME_ISO_WEEKS_LONG;
+    } else {
+        return TIME_ISO_WEEKS_SHORT;
+    }
 }
 
 /**
@@ -1032,6 +1070,7 @@ static const char *time_composite_format(char spec)
  * @table
  * @row{east, int64_t, The offset, in seconds east of UTC}
  * @row{minutes, int64_t, Its absolute value, in minutes}
+ * @row{sign, char, The sign of the offset}
  * @row{ok, bool, The result}
  * @endtable
  *
@@ -1044,63 +1083,83 @@ static const char *time_composite_format(char spec)
  *   @traced_from{SRQ_LIBC_TIME_012}
  *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01,
  *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02,
- *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03,
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_05}
  * - @hlrid{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02}: If @p tm_isdst is negative,
  *   @p time_print_zone() shall append nothing and return true.
  *   @traced_from{SRQ_LIBC_TIME_012}
  *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01,
- *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04}
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04,
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_05}
  * - @hlrid{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}: If @p tm_isdst is 0 or more
  *   and the output has no room, @p time_print_zone() shall return false.
  *   @traced_from{SRQ_LIBC_TIME_012}
  *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01,
  *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02,
- *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03,
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_05,
+ *     LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_06}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01}: @p time_print_zone() shall
- *   take @p tm_gmtoff as @p east and its absolute value, divided by
- *   @p{TIME_SECS_PER_MIN}, as @p minutes.
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01}: If @p tm_gmtoff is negative,
+ *   @p time_print_zone() shall take @p{'-'} as the sign and minus @p tm_gmtoff,
+ *   divided by @p{TIME_SECS_PER_MIN}, as @p minutes.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01,
  *     HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02,
  *     HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02}: If @p tm_isdst is 0 or more,
- *   @p time_print_zone() shall append @p{'-'} if @p east is negative and
- *   @p{'+'} if not, with @p time_print_char(), once.
+ *   @p time_print_zone() shall append the sign with @p time_print_char(), once.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01,
  *     HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}: If @p tm_isdst is 0 or more
  *   and the sign was appended, @p time_print_zone() shall append @p minutes
  *   divided by @p{TIME_MINS_PER_HOUR}, times @p{TIME_HHMM_HOURS}, plus
  *   @p minutes modulo @p{TIME_MINS_PER_HOUR}, with @p time_print_number(),
- *   once, in @p{TIME_ZONE_DIGITS} digits, and return its result; if the sign
- *   wasn't appended it shall return false.
+ *   once, in @p{TIME_ZONE_DIGITS} digits, and return its result.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01,
  *     HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04}: If @p tm_isdst is negative,
  *   @p time_print_zone() shall return true without appending.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_05}: If @p tm_gmtoff is 0 or
+ *   more, @p time_print_zone() shall take @p{'+'} as the sign and @p tm_gmtoff,
+ *   divided by @p{TIME_SECS_PER_MIN}, as @p minutes.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01,
+ *     HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02,
+ *     HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_06}: If @p tm_isdst is 0 or more
+ *   and the sign wasn't appended, @p time_print_zone() shall return false.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
  *
  * @design
  * 1. Set @p east to @p{timeptr->tm_gmtoff}.
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_05}
+ * 2. Set @p ok to true. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04}
+ * 3. If @p east is less than @p 0:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01}
- * 2. Set @p minutes to the absolute value of @p east, divided by
- *    @p{TIME_SECS_PER_MIN}. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_01}
- * 3. Set @p ok to true. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04}
- * 4. If @p{timeptr->tm_isdst} is greater than or equal to @p 0:
+ *    1. Set @p sign to @p{'-'}.
+ *    2. Set @p minutes to @p{(-east) / TIME_SECS_PER_MIN}.
+ * 4. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_05}
+ *    1. Set @p sign to @p{'+'}.
+ *    2. Set @p minutes to @p{east / TIME_SECS_PER_MIN}.
+ * 5. If @p{timeptr->tm_isdst} is greater than or equal to @p 0:
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03},
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04}
- *    1. Call @p time_print_char() with the arguments @p tfs and @p{'-'} if
- *       @p east is less than @p 0 and @p{'+'} if not, and store the result in
- *       @p ok. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02}
- *    2. If @p ok is true: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03}
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_06}
+ *    1. Call @p time_print_char() with the arguments @p tfs and @p sign, and
+ *       store the result in @p ok.
+ *       @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_02}
+ *    2. If @p ok is true: @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03},
+ *       @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_06}
  *       1. Call @p time_print_number() with the arguments @p tfs, @p{((minutes
  *          / TIME_MINS_PER_HOUR) * TIME_HHMM_HOURS) + (minutes %
  *          TIME_MINS_PER_HOUR)}, @p{TIME_ZONE_DIGITS} and @p{'0'}, and store
  *          the result in @p ok.
- * 5. Return @p ok. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03},
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04}
+ * 6. Return @p ok. @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_03},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_04},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_PRINT_ZONE_06}
  *
  * @calls
  * - time_print_char()
@@ -1110,11 +1169,19 @@ static bool time_print_zone(time_format_state_t *tfs,
                             const struct tm *timeptr)
 {
     int64_t east = timeptr->tm_gmtoff;
-    int64_t minutes = ((east < 0) ? -east : east) / TIME_SECS_PER_MIN;
+    int64_t minutes;
+    char sign;
     bool ok = true;
 
+    if (east < 0) {
+        sign = '-';
+        minutes = (-east) / TIME_SECS_PER_MIN;
+    } else {
+        sign = '+';
+        minutes = east / TIME_SECS_PER_MIN;
+    }
     if (timeptr->tm_isdst >= 0) {
-        ok = time_print_char(tfs, (east < 0) ? '-' : '+');
+        ok = time_print_char(tfs, sign);
         if (ok) {
             ok = time_print_number(tfs, ((minutes / TIME_MINS_PER_HOUR)
                                          * TIME_HHMM_HOURS)
@@ -1182,19 +1249,22 @@ static bool time_print_zone(time_format_state_t *tfs,
  *   (@p time_print_zone()); @p{'Z'}: @p tm_zone, or nothing if it is NULL;
  *   @p{'%%'}: @p{'%%'}, and return whether the output had room for it.
  *   @traced_from{SRQ_LIBC_TIME_012}
- *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
+ *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01,
+ *     LLRQ_LIBC_STRFTIME_TIME_CONVERT_13, LLRQ_LIBC_STRFTIME_TIME_CONVERT_14}
  * - @hlrid{HLRQ_LIBC_STRFTIME_TIME_CONVERT_02}: For @p{'C'}, @p time_convert()
  *   shall append the year divided by 100 and truncated as @p time_print_year()
  *   does with @p flag, @p width (2 without a flag and a width) and the
  *   threshold 2.
  *   @traced_from{SRQ_LIBC_TIME_012}
- *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02}
+ *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02,
+ *     LLRQ_LIBC_STRFTIME_TIME_CONVERT_08}
  * - @hlrid{HLRQ_LIBC_STRFTIME_TIME_CONVERT_03}: For @p{'F'}, @p time_convert()
  *   shall append the year as @p time_print_year() does with @p flag, @p width
  *   minus 6 (0 for a width of 6 or less) and the threshold 4, then @p{'-'},
  *   @p tm_mon plus 1 in 2 digits, @p{'-'} and @p tm_mday in 2 digits.
  *   @traced_from{SRQ_LIBC_TIME_012}
- *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03}
+ *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03,
+ *     LLRQ_LIBC_STRFTIME_TIME_CONVERT_09, LLRQ_LIBC_STRFTIME_TIME_CONVERT_10}
  * - @hlrid{HLRQ_LIBC_STRFTIME_TIME_CONVERT_04}: For @p{'G'} and @p{'Y'},
  *   @p time_convert() shall append the week-based year and the year, as
  *   @p time_print_year() does with @p flag, @p width and the threshold 4.
@@ -1209,7 +1279,8 @@ static bool time_print_zone(time_format_state_t *tfs,
  *   @p time_convert() shall append the offset from UTC as @p time_print_zone()
  *   does, and @p tm_zone, or nothing if it is NULL.
  *   @traced_from{SRQ_LIBC_TIME_012}
- *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_06}
+ *   @traces_to{LLRQ_LIBC_STRFTIME_TIME_CONVERT_06,
+ *     LLRQ_LIBC_STRFTIME_TIME_CONVERT_11, LLRQ_LIBC_STRFTIME_TIME_CONVERT_12}
  * - @hlrid{HLRQ_LIBC_STRFTIME_TIME_CONVERT_07}: For any other conversion
  *   character, @p time_convert() shall append @p{"??"}.
  *   @traced_from{SRQ_LIBC_TIME_012}
@@ -1237,21 +1308,16 @@ static bool time_print_zone(time_format_state_t *tfs,
  *   (@p time_print_zone()); @p{'Z'}: @p tm_zone, or nothing if it is NULL;
  *   @p{'%%'}: @p{'%%'}.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
- * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02}: If @p spec is @p{'C'},
- *   @p time_convert() shall return the result of @p time_print_year(), called
- *   once with @p tfs, the year divided by @p{TIME_YEARS_PER_CENTURY}, @p flag,
- *   @p{TIME_CENTURY_DIGITS} if @p flag is @p{'\0'} and @p width is 0 and
- *   @p width if not, and @p{TIME_CENTURY_DIGITS}.
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02}: If @p spec is @p{'C'}, @p flag
+ *   is @p{'\0'} and @p width is 0, @p time_convert() shall return the result of
+ *   @p time_print_year(), called once with @p tfs, the year divided by
+ *   @p{TIME_YEARS_PER_CENTURY}, @p flag, @p{TIME_CENTURY_DIGITS} and
+ *   @p{TIME_CENTURY_DIGITS}.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_02}
- * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03}: If @p spec is @p{'F'},
- *   @p time_convert() shall call @p time_print_year() once with @p tfs, the
- *   year, @p flag, @p width minus @p{TIME_MONTH_DAY_SIZE} if it is greater than
- *   @p{TIME_MONTH_DAY_SIZE} and 0 if not, and @p{TIME_YEAR_DIGITS}, then, while
- *   each call returns true, @p time_print_char() with @p{'-'},
- *   @p time_print_number() with @p tm_mon plus 1, @p{TIME_FIELD_DIGITS} and
- *   @p{'0'}, @p time_print_char() with @p{'-'} and @p time_print_number() with
- *   @p tm_mday, @p{TIME_FIELD_DIGITS} and @p{'0'}, and return the result of the
- *   last call made.
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03}: If @p spec is @p{'F'} and
+ *   @p width is greater than @p{TIME_MONTH_DAY_SIZE}, @p time_convert() shall
+ *   first call @p time_print_year() once with @p tfs, the year, @p flag,
+ *   @p width minus @p{TIME_MONTH_DAY_SIZE} and @p{TIME_YEAR_DIGITS}.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_03}
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_04}: If @p spec is @p{'G'} or
  *   @p{'Y'}, @p time_convert() shall return the result of @p time_print_year(),
@@ -1264,14 +1330,48 @@ static bool time_print_zone(time_format_state_t *tfs,
  *   @p{TIME_NO_WIDTH} and @p{'0'}.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_05}
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_06}: If @p spec is @p{'z'},
- *   @p time_convert() shall return the result of @p time_print_zone() for
- *   @p tfs and @p timeptr; if it is @p{'Z'}, that of @p time_print_string() for
- *   @p tfs and @p tm_zone, or @p{""} if it is NULL.
+ *   @p time_convert() shall return the result of @p time_print_zone(), called
+ *   once with @p tfs and @p timeptr.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_06}
  * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_07}: For any other @p spec,
  *   @p time_convert() shall return the result of @p time_print_string(), called
  *   once with @p tfs and @p{"??"}.
  *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_07}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_08}: If @p spec is @p{'C'}, and
+ *   @p flag is not @p{'\0'} or @p width is not 0, @p time_convert() shall
+ *   return the result of @p time_print_year(), called once with @p tfs, the
+ *   year divided by @p{TIME_YEARS_PER_CENTURY}, @p flag, @p width and
+ *   @p{TIME_CENTURY_DIGITS}.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_02}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_09}: If @p spec is @p{'F'} and
+ *   @p width is not greater than @p{TIME_MONTH_DAY_SIZE}, @p time_convert()
+ *   shall first call @p time_print_year() once with @p tfs, the year, @p flag,
+ *   0 and @p{TIME_YEAR_DIGITS}.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_03}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_10}: If @p spec is @p{'F'},
+ *   @p time_convert() shall then, while each call returns true, call
+ *   @p time_print_char() with @p{'-'}, @p time_print_number() with @p tm_mon
+ *   plus 1, @p{TIME_FIELD_DIGITS} and @p{'0'}, @p time_print_char() with
+ *   @p{'-'} and @p time_print_number() with @p tm_mday, @p{TIME_FIELD_DIGITS}
+ *   and @p{'0'}, and return the result of the last call made.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_03}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_11}: If @p spec is @p{'Z'} and
+ *   @p tm_zone is not NULL, @p time_convert() shall return the result of
+ *   @p time_print_string(), called once with @p tfs and @p tm_zone.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_06}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_12}: If @p spec is @p{'Z'} and
+ *   @p tm_zone is NULL, @p time_convert() shall return the result of
+ *   @p time_print_string(), called once with @p tfs and @p{""}.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_06}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_13}: If @p spec is @p{'I'} and
+ *   @p tm_hour is a multiple of @p{TIME_HOURS_PER_HALF_DAY}, @p time_convert()
+ *   shall take @p{TIME_HOURS_PER_HALF_DAY} as the hour of the 12-hour clock.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
+ * - @llrid{LLRQ_LIBC_STRFTIME_TIME_CONVERT_14}: If @p spec is @p{'I'} and
+ *   @p tm_hour is no multiple of @p{TIME_HOURS_PER_HALF_DAY}, @p time_convert()
+ *   shall take @p tm_hour modulo @p{TIME_HOURS_PER_HALF_DAY} as the hour of the
+ *   12-hour clock.
+ *   @traced_from{HLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
  *
  * @design
  * 1. Set @p locale to @p{&__libc_time_locale_c}.
@@ -1280,14 +1380,22 @@ static bool time_print_zone(time_format_state_t *tfs,
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03},
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_04}
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_04},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_08},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_09},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_10}
  * 3. Depending on @p spec: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_04},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_05},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_06},
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_07}
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_07},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_08},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_09},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_10},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_11},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_12}
  *    1. Case @p{'a'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
  *       1. Call @p time_print_name() with the arguments @p tfs,
  *          @p{locale->weekday_abbrev}, @p{TIME_DAYS_PER_WEEK} and
@@ -1308,12 +1416,18 @@ static bool time_print_zone(time_format_state_t *tfs,
  *          @p{locale->month}, @p{TIME_MONTHS_PER_YEAR} and @p{timeptr->tm_mon},
  *          and store the result in @p ok.
  *       2. Leave the switch.
- *    5. Case @p{'C'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02}
- *       1. Call @p time_print_year() with the arguments @p tfs,
- *          @p{year / TIME_YEARS_PER_CENTURY}, @p flag, @p{TIME_CENTURY_DIGITS}
- *          if @p flag is @p{'\0'} and @p width is @p{0U} and @p width if not,
- *          and @p{TIME_CENTURY_DIGITS}, and store the result in @p ok.
- *       2. Leave the switch.
+ *    5. Case @p{'C'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02},
+ *       @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_08}
+ *       1. If @p flag is equal to @p{'\0'} and @p width is equal to @p{0U}:
+ *          @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_02}
+ *          1. Call @p time_print_year() with the arguments @p tfs, @p{year /
+ *             TIME_YEARS_PER_CENTURY}, @p flag, @p{TIME_CENTURY_DIGITS} and
+ *             @p{TIME_CENTURY_DIGITS}, and store the result in @p ok.
+ *       2. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_08}
+ *          1. Call @p time_print_year() with the arguments @p tfs, @p{year /
+ *             TIME_YEARS_PER_CENTURY}, @p flag, @p width and
+ *             @p{TIME_CENTURY_DIGITS}, and store the result in @p ok.
+ *       3. Leave the switch.
  *    6. Case @p{'d'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
  *       1. Call @p time_print_number() with the arguments @p tfs,
  *          @p{timeptr->tm_mday}, @p{TIME_FIELD_DIGITS} and @p{'0'}, and store
@@ -1324,22 +1438,29 @@ static bool time_print_zone(time_format_state_t *tfs,
  *          @p{timeptr->tm_mday}, @p{TIME_FIELD_DIGITS} and @p{' '}, and store
  *          the result in @p ok.
  *       2. Leave the switch.
- *    8. Case @p{'F'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03}
- *       1. Call @p time_print_year() with the arguments @p tfs, @p year,
- *          @p flag, @p{width - TIME_MONTH_DAY_SIZE} if @p width is greater than
- *          @p{TIME_MONTH_DAY_SIZE} and @p{0U} if not, and @p{TIME_YEAR_DIGITS},
- *          and store the result in @p ok.
- *       2. If @p ok is true: call @p time_print_char() with the arguments
+ *    8. Case @p{'F'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03},
+ *       @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_09},
+ *       @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_10}
+ *       1. If @p width is greater than @p{TIME_MONTH_DAY_SIZE}:
+ *          @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_03}
+ *          1. Call @p time_print_year() with the arguments @p tfs, @p year,
+ *             @p flag, @p{width - TIME_MONTH_DAY_SIZE} and
+ *             @p{TIME_YEAR_DIGITS}, and store the result in @p ok.
+ *       2. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_09}
+ *          1. Call @p time_print_year() with the arguments @p tfs, @p year,
+ *             @p flag, @p{0U} and @p{TIME_YEAR_DIGITS}, and store the result in
+ *             @p ok.
+ *       3. If @p ok is true: call @p time_print_char() with the arguments
  *          @p tfs and @p{'-'}, and store the result in @p ok.
- *       3. If @p ok is true: call @p time_print_number() with the arguments
+ *       4. If @p ok is true: call @p time_print_number() with the arguments
  *          @p tfs, @p{(int64_t) timeptr->tm_mon + 1}, @p{TIME_FIELD_DIGITS} and
  *          @p{'0'}, and store the result in @p ok.
- *       4. If @p ok is true: call @p time_print_char() with the arguments
+ *       5. If @p ok is true: call @p time_print_char() with the arguments
  *          @p tfs and @p{'-'}, and store the result in @p ok.
- *       5. If @p ok is true: call @p time_print_number() with the arguments
+ *       6. If @p ok is true: call @p time_print_number() with the arguments
  *          @p tfs, @p{timeptr->tm_mday}, @p{TIME_FIELD_DIGITS} and @p{'0'}, and
  *          store the result in @p ok.
- *       6. Leave the switch.
+ *       7. Leave the switch.
  *    9. Case @p{'g'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
  *       1. Call @p iso_week() with the arguments @p timeptr, @p{&iso_year} and
  *          @p{&iso_week_number}.
@@ -1360,13 +1481,22 @@ static bool time_print_zone(time_format_state_t *tfs,
  *           @p{timeptr->tm_hour}, @p{TIME_FIELD_DIGITS} and @p{'0'}, and store
  *           the result in @p ok.
  *        2. Leave the switch.
- *    12. Case @p{'I'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
- *        1. Call @p time_print_number() with the arguments @p tfs,
- *           @p{TIME_HOURS_PER_HALF_DAY} if
- *           @p{timeptr->tm_hour % TIME_HOURS_PER_HALF_DAY} is 0 and
- *           @p{timeptr->tm_hour % TIME_HOURS_PER_HALF_DAY} if not,
- *           @p{TIME_FIELD_DIGITS} and @p{'0'}, and store the result in @p ok.
- *        2. Leave the switch.
+ *    12. Case @p{'I'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01},
+ *        @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_13},
+ *        @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_14}
+ *        1. If @p{timeptr->tm_hour % TIME_HOURS_PER_HALF_DAY} is equal to @p 0:
+ *           @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01},
+ *           @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_13}
+ *           1. Call @p time_print_number() with the arguments @p tfs,
+ *              @p{TIME_HOURS_PER_HALF_DAY}, @p{TIME_FIELD_DIGITS} and @p{'0'},
+ *              and store the result in @p ok.
+ *        2. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01},
+ *           @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_14}
+ *           1. Call @p time_print_number() with the arguments @p tfs,
+ *              @p{timeptr->tm_hour % TIME_HOURS_PER_HALF_DAY},
+ *              @p{TIME_FIELD_DIGITS} and @p{'0'}, and store the result in
+ *              @p ok.
+ *        3. Leave the switch.
  *    13. Case @p{'j'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
  *        1. Call @p time_print_number() with the arguments @p tfs,
  *           @p{(int64_t) timeptr->tm_yday + 1}, @p{TIME_YDAY_DIGITS} and
@@ -1452,11 +1582,16 @@ static bool time_print_zone(time_format_state_t *tfs,
  *        1. Call @p time_print_zone() with the arguments @p tfs and @p timeptr,
  *           and store the result in @p ok.
  *        2. Leave the switch.
- *    29. Case @p{'Z'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_06}
- *        1. Call @p time_print_string() with the arguments @p tfs and
- *           @p{timeptr->tm_zone} if it is not @p NULL, and @p{""} if it is, and
- *           store the result in @p ok.
- *        2. Leave the switch.
+ *    29. Case @p{'Z'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_11},
+ *        @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_12}
+ *        1. If @p{timeptr->tm_zone} is not NULL:
+ *           @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_11}
+ *           1. Call @p time_print_string() with the arguments @p tfs and
+ *              @p{timeptr->tm_zone}, and store the result in @p ok.
+ *        2. Otherwise: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_12}
+ *           1. Call @p time_print_string() with the arguments @p tfs and
+ *              @p{""}, and store the result in @p ok.
+ *        3. Leave the switch.
  *    30. Case @p{'%%'}: @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_01}
  *        1. Call @p time_print_char() with the arguments @p tfs and @p{'%%'},
  *           and store the result in @p ok.
@@ -1471,7 +1606,12 @@ static bool time_print_zone(time_format_state_t *tfs,
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_04},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_05},
  *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_06},
- *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_07}
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_07},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_08},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_09},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_10},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_11},
+ *    @llrref{LLRQ_LIBC_STRFTIME_TIME_CONVERT_12}
  *
  * @calls
  * - time_print_name()
@@ -1510,10 +1650,13 @@ static bool time_convert(time_format_state_t *tfs, char spec, char flag,
                                  timeptr->tm_mon);
             break;
         case 'C':
-            ok = time_print_year(tfs, year / TIME_YEARS_PER_CENTURY, flag,
-                                 ((flag == '\0') && (width == 0U))
-                                 ? TIME_CENTURY_DIGITS : width,
-                                 TIME_CENTURY_DIGITS);
+            if ((flag == '\0') && (width == 0U)) {
+                ok = time_print_year(tfs, year / TIME_YEARS_PER_CENTURY, flag,
+                                     TIME_CENTURY_DIGITS, TIME_CENTURY_DIGITS);
+            } else {
+                ok = time_print_year(tfs, year / TIME_YEARS_PER_CENTURY, flag,
+                                     width, TIME_CENTURY_DIGITS);
+            }
             break;
         case 'd':
             ok = time_print_number(tfs, timeptr->tm_mday, TIME_FIELD_DIGITS,
@@ -1524,10 +1667,13 @@ static bool time_convert(time_format_state_t *tfs, char spec, char flag,
                                    ' ');
             break;
         case 'F':
-            ok = time_print_year(tfs, year, flag,
-                                 (width > TIME_MONTH_DAY_SIZE)
-                                 ? (width - TIME_MONTH_DAY_SIZE) : 0U,
-                                 TIME_YEAR_DIGITS);
+            if (width > TIME_MONTH_DAY_SIZE) {
+                ok = time_print_year(tfs, year, flag,
+                                     width - TIME_MONTH_DAY_SIZE,
+                                     TIME_YEAR_DIGITS);
+            } else {
+                ok = time_print_year(tfs, year, flag, 0U, TIME_YEAR_DIGITS);
+            }
             if (ok) {
                 ok = time_print_char(tfs, '-');
             }
@@ -1560,11 +1706,14 @@ static bool time_convert(time_format_state_t *tfs, char spec, char flag,
                                    '0');
             break;
         case 'I':
-            ok = time_print_number(tfs,
-                ((timeptr->tm_hour % TIME_HOURS_PER_HALF_DAY) == 0)
-                ? TIME_HOURS_PER_HALF_DAY
-                : (timeptr->tm_hour % TIME_HOURS_PER_HALF_DAY),
-                TIME_FIELD_DIGITS, '0');
+            if ((timeptr->tm_hour % TIME_HOURS_PER_HALF_DAY) == 0) {
+                ok = time_print_number(tfs, TIME_HOURS_PER_HALF_DAY,
+                                       TIME_FIELD_DIGITS, '0');
+            } else {
+                ok = time_print_number(tfs, timeptr->tm_hour
+                                       % TIME_HOURS_PER_HALF_DAY,
+                                       TIME_FIELD_DIGITS, '0');
+            }
             break;
         case 'j':
             ok = time_print_number(tfs, (int64_t) timeptr->tm_yday + 1,
@@ -1636,8 +1785,11 @@ static bool time_convert(time_format_state_t *tfs, char spec, char flag,
             ok = time_print_zone(tfs, timeptr);
             break;
         case 'Z':
-            ok = time_print_string(tfs, (timeptr->tm_zone != NULL)
-                                   ? timeptr->tm_zone : "");
+            if (timeptr->tm_zone != NULL) {
+                ok = time_print_string(tfs, timeptr->tm_zone);
+            } else {
+                ok = time_print_string(tfs, "");
+            }
             break;
         case '%':
             ok = time_print_char(tfs, '%');

@@ -60,7 +60,7 @@
  * returns INVALID_MODE, as ARINC 653 requires, no longer INVALID_CONFIG.
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
- * binary operators.
+ * binary operators; if and else instead of the conditional operator.
  */
 
 /**
@@ -362,8 +362,10 @@ void WRITE_SAMPLING_MESSAGE (
  *    the address of @p core_validity, and store the result in @p core_ret.
  * 4. Set @p{*LENGTH} to @p length.
  * 5. If @p core_ret is equal to @p{EOK}:
- *    1. Set @p{*VALIDITY} to @p{VALID} if @p core_validity is true, otherwise
- *       @p{INVALID}.
+ *    1. If @p core_validity is true:
+ *       1. Set @p{*VALIDITY} to @p{VALID}.
+ *    2. Otherwise:
+ *       1. Set @p{*VALIDITY} to @p{INVALID}.
  * 6. Depending on @p{core_ret}:
  *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
@@ -410,7 +412,11 @@ void READ_SAMPLING_MESSAGE (
     *LENGTH = length;
 
     if(core_ret == EOK){
-        *VALIDITY = core_validity ? VALID : INVALID;
+        if (core_validity) {
+            *VALIDITY = VALID;
+        } else {
+            *VALIDITY = INVALID;
+        }
     }
 
     switch (core_ret) {
@@ -522,11 +528,14 @@ void GET_SAMPLING_PORT_ID (
  * 3. If @p core_ret is equal to @p{EOK}:
  *    1. Set @p{SAMPLING_PORT_STATUS->REFRESH_PERIOD} to @p status.refresh.
  *    2. Set @p{SAMPLING_PORT_STATUS->MAX_MESSAGE_SIZE} to @p status.size.
- *    3. Set @p{SAMPLING_PORT_STATUS->PORT_DIRECTION} to @p{SOURCE} if
- *       @p status.direction is equal to @p{POK_PORT_DIRECTION_OUT}, otherwise
- *       @p{DESTINATION}.
- *    4. Set @p{SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY} to @p{VALID} if
- *       @p status.validity is true, otherwise @p{INVALID}.
+ *    3. If @p status.direction is equal to @p{POK_PORT_DIRECTION_OUT}:
+ *       1. Set @p{SAMPLING_PORT_STATUS->PORT_DIRECTION} to @p{SOURCE}.
+ *    4. Otherwise:
+ *       1. Set @p{SAMPLING_PORT_STATUS->PORT_DIRECTION} to @p{DESTINATION}.
+ *    5. If @p status.validity is true:
+ *       1. Set @p{SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY} to @p{VALID}.
+ *    6. Otherwise:
+ *       1. Set @p{SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY} to @p{INVALID}.
  * 4. Depending on @p{core_ret}:
  *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
@@ -558,9 +567,16 @@ void GET_SAMPLING_PORT_STATUS (
     if (core_ret == EOK) {
         SAMPLING_PORT_STATUS->REFRESH_PERIOD = status.refresh;
         SAMPLING_PORT_STATUS->MAX_MESSAGE_SIZE = status.size;
-        SAMPLING_PORT_STATUS->PORT_DIRECTION = (status.direction == POK_PORT_DIRECTION_OUT) ? SOURCE : DESTINATION;
-        SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY = status.validity ? VALID :
-            INVALID;
+        if (status.direction == POK_PORT_DIRECTION_OUT) {
+            SAMPLING_PORT_STATUS->PORT_DIRECTION = SOURCE;
+        } else {
+            SAMPLING_PORT_STATUS->PORT_DIRECTION = DESTINATION;
+        }
+        if (status.validity) {
+            SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY = VALID;
+        } else {
+            SAMPLING_PORT_STATUS->LAST_MSG_VALIDITY = INVALID;
+        }
     }
 
     switch (core_ret) {
