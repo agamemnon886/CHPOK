@@ -231,7 +231,7 @@ built for the board under `examples/`, or under the directory in `LIST`:
 
 The result, in bytes, for all images together (here those of `tests/`):
 
-    The kernel (6 images)
+    The kernel (7 images)
           size    needed      left
          16384      1304     15080  the boot
           8176      2944      5232  the idle state of a paused partition
@@ -244,7 +244,7 @@ The result, in bytes, for all images together (here those of `tests/`):
          16384      2608     13776  another CPU
             64         4        60  another CPU until it is in 64-bit mode
 
-    The partitions (10 images)
+    The partitions (11 images)
           size    needed      left
           8192      5512      2680  the main process: tests/libm/P1
                     3624            a process, if it starts in error_handler(): tests/libc/P2
@@ -890,8 +890,9 @@ is a GDB thread:
 ## Testing
 
 The tests under `tests/` check the APEX services against ARINC 653, the
-memory blocks (`tests/memblocks`), and libpok's C library (`tests/libc`)
-and mathematical library (`tests/libm`). They are built like the examples
+memory blocks (`tests/memblocks`), the wait queues of critical sections
+(`tests/msections`), and libpok's C library (`tests/libc`) and
+mathematical library (`tests/libm`). They are built like the examples
 and run in QEMU on the host, so `qemu-system-x86_64` /
 `qemu-system-aarch64` must be installed:
 

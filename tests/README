@@ -291,6 +291,20 @@ mutex   One partition. Checks every mutex service and return code:
         owner, a waiting process that is stopped, PREEMPTION_LOCK_MUTEX in
         GET_PROCESS_MUTEX_STATE, and the error handler.
 
+msections
+        One partition. The processes that wait in a critical section are in
+        a queue whose links are in the memory of the partition. Checks the
+        two services of the kernel that follow these links: the number of
+        the waiting processes, and waking one or all of them. With correct
+        queues; with processes in the queue whose wait has ended, which the
+        kernel removes; and with the links of a faulty partition, which
+        the kernel refuses as an illegal request: loops, and identifiers of
+        processes that aren't created or don't wait in the section. The
+        limit of the walk is checked on both sides: as many processes as the
+        partition has created are accepted, and one more is refused. Also
+        bad addresses, and a caller that doesn't own the section. The checks
+        named after an HLR (HLRQ_THREAD_...) verify it.
+
 memblocks
         Two partitions and three memory blocks: RAM that both share, RAM
         of P1 only, and the memory of a device, the HPET (a timer) on

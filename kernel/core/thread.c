@@ -99,6 +99,12 @@
  * pok_thread_create(), ENOTSUP and EPERM in pok_thread_resume() and
  * pok_thread_suspend_target(), ENOTSUP and EDEADLK in pok_thread_suspend() and
  * pok_sched_end_period().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: jet_msection_wq_notify() and
+ * jet_msection_wq_size() look at no more threads than the partition has
+ * created: a wait queue that goes on after them is an illegal request (EINVAL).
+ * jet_msection_wq_size() never returned if the links of the queue, which the
+ * partition writes, made a loop of waiting threads.
  */
 
 /**
@@ -4270,7 +4276,9 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * @description
  * Wakes up the waiting threads of an msection wait queue (the first one, or
  * all); threads in the queue that don't wait are removed from it. Only the
- * owner of the msection may call it.
+ * owner of the msection may call it. The partition writes the links of the
+ * queue: the walk looks at no more threads than the partition has created, so
+ * that it ends for any links.
  *
  * @params
  * @table
@@ -4293,6 +4301,7 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * @table
  * @row{part, pok_partition_arinc_t *, The current partition}
  * @row{done, pok_bool_t, Whether the walk is over}
+ * @row{n_left, uint32_t, How many threads the walk may still look at}
  * @row{ret, int32_t, The result}
  * @row{section_kernel, msection_t *, Kernel address of the msection}
  * @row{t, pok_thread_t *, The thread looked at}
@@ -4305,10 +4314,10 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  * @hlr
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}: If the section and the queue
  *   are accessible, the current process owns the section and the queue holds
- *   only created processes that are entering the section,
+ *   only created processes that are entering the section, each of them once,
  *   @p jet_msection_wq_notify() shall wake the first, or with @p is_all all, of
- *   the processes of the queue that wait, with the result @p{EOK},
- *   removing from the queue those that no longer wait.
+ *   the processes of the queue that wait, with the result @p{EOK}, removing
+ *   from the queue those that no longer wait.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03,
  *     LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04,
@@ -4324,8 +4333,9 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}: If the section and the queue
  *   are accessible, and the current process does not own the section or the
- *   queue holds an identifier of no created process or a process that is not
- *   entering the section, @p jet_msection_wq_notify() shall report the error
+ *   walk along the queue meets an identifier of no created process, a process
+ *   that is not entering the section or more processes than the partition has
+ *   created, @p jet_msection_wq_notify() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
  *   @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
@@ -4378,7 +4388,8 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_01}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}: If @p thread_id_is_used()
  *   returns false for a thread of the queue, or its @p msection_entering is not
- *   the section, or @p msection_wq_del() returns false for it,
+ *   the section, or @p msection_wq_del() returns false for it, or the queue has
+ *   not ended after as many threads as @p nthreads_used of the partition,
  *   @p jet_msection_wq_notify() shall call @p pok_thread_emit_os_error() once
  *   with the current thread, stop the walk and return @p{EINVAL}.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}
@@ -4422,15 +4433,17 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
- * 11. While @p thread_id is not equal to @p{JET_THREAD_ID_NONE} and @p done is
+ * 11. Set @p n_left to @p{part->nthreads_used}.
+ *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
+ * 12. While @p thread_id is not equal to @p{JET_THREAD_ID_NONE} and @p done is
  *     false: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_06},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_07},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
- *     1. If @p{thread_id_is_used(thread_id)} is false or
- *        @p{part->threads[thread_id].msection_entering} is not equal to
- *        @p{section_kernel}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
+ *     1. If @p n_left is equal to @p 0, @p{thread_id_is_used(thread_id)} is
+ *        false or @p{part->threads[thread_id].msection_entering} is not equal
+ *        to @p{section_kernel}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
  *        1. Call @p pok_thread_emit_os_error() with the argument
  *           @p thread_current.
  *        2. Set @p ret to @p{EINVAL}.
@@ -4440,7 +4453,8 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *        1. Set @p t to the address of @p{part->threads[thread_id]}.
  *        2. Set @p tshd_t to the address of @p{part->kshd->tshd[thread_id]}.
  *        3. Set @p thread_id to @p{tshd_t->wq_next}.
- *        4. If @p{t->state} is not equal to @p{POK_STATE_WAITING}:
+ *        4. Decrement @p n_left. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
+ *        5. If @p{t->state} is not equal to @p{POK_STATE_WAITING}:
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04},
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08}
  *           1. If @p{msection_wq_del(wq_kernel, tshd_t)} is false:
@@ -4449,7 +4463,7 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *                 @p thread_current.
  *              2. Set @p ret to @p{EINVAL}.
  *              3. Set @p done to @p{TRUE}.
- *        5. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05},
+ *        6. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05},
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_06},
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_07}
  *           1. Call @p thread_wake_up() with the argument @p t.
@@ -4458,9 +4472,9 @@ static pok_bool_t msection_wq_del(msection_wq_t* wq,
  *           4. Set @p done to @p{!is_all}.
  *              @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_06},
  *              @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_07}
- * 12. Call @p pok_preemption_local_enable().
+ * 13. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03}
- * 13. Return @p ret. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08},
+ * 14. Return @p ret. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_08},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_09}
  *
  * @calls
@@ -4501,12 +4515,18 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
     pok_preemption_local_disable();
 
     pok_thread_id_t thread_id = wq_kernel->first;
+    // A correct queue has each created thread at most once.
+    uint32_t n_left = part->nthreads_used;
 
-    /* TODO: Assert that linkage is correct, so there is no loops in it. */
     while((thread_id != JET_THREAD_ID_NONE) && !done)
     {
-        // The queue is in shared memory, written by the user.
-        if(!thread_id_is_used(thread_id)
+        /*
+         * The queue is in shared memory, written by the user. If it goes on
+         * after as many threads as were created, its links lead back to a
+         * thread that was already looked at.
+         */
+        if((n_left == 0U)
+           || !thread_id_is_used(thread_id)
            || (part->threads[thread_id].msection_entering != section_kernel))
         {
             pok_thread_emit_os_error(thread_current);
@@ -4520,6 +4540,7 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
             jet_thread_shared_data_t* tshd_t = &part->kshd->tshd[thread_id];
 
             thread_id = tshd_t->wq_next;
+            n_left--;
 
             if(t->state != POK_STATE_WAITING)
             {
@@ -4553,7 +4574,8 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  * @description
  * Counts the waiting threads of an msection wait queue; threads in the queue
  * that don't wait are removed from it. Only the owner of the msection may call
- * it.
+ * it. The partition writes the links of the queue: the walk looks at no more
+ * threads than the partition has created, so that it ends for any links.
  *
  * @params
  * @table
@@ -4574,6 +4596,7 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  * @locals
  * @table
  * @row{count, size_t, The number of waiting threads}
+ * @row{n_left, uint32_t, How many threads the walk may still look at}
  * @row{ret, int32_t, The result}
  * @row{part, pok_partition_arinc_t *, The current partition}
  * @row{section_kernel, msection_t *, Kernel address of the msection}
@@ -4589,9 +4612,9 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_01}: If the section, the queue and
  *   the result at @p size are accessible, the current process owns the section
  *   and the queue holds only created processes that are entering the section,
- *   @p jet_msection_wq_size() shall store at @p size the number of the
- *   processes of the queue that wait, removing from the queue those that no
- *   longer wait, and return @p{EOK}.
+ *   each of them once, @p jet_msection_wq_size() shall store at @p size the
+ *   number of the processes of the queue that wait, removing from the queue
+ *   those that no longer wait, and return @p{EOK}.
  *   @traced_from{SRQ_JET_SYNC_003}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_03,
  *     LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04, LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05,
@@ -4604,9 +4627,10 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
  *   @traces_to{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_01}
  * - @hlrid{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}: If these addresses are
- *   accessible, and the current process does not own the section or the queue
- *   holds an identifier of no created process or a process that is not entering
- *   the section, @p jet_msection_wq_size() shall report the error
+ *   accessible, and the current process does not own the section or the walk
+ *   along the queue meets an identifier of no created process, a process that
+ *   is not entering the section or more processes than the partition has
+ *   created, @p jet_msection_wq_size() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
  *   @p{EINVAL} without storing a number.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
@@ -4641,10 +4665,11 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_01}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}: If @p thread_id_is_used()
  *   returns false for a thread of the queue, or its @p msection_entering is not
- *   the section, or @p msection_wq_del() returns false for it,
+ *   the section, or @p msection_wq_del() returns false for it, or the queue has
+ *   not ended after as many threads as @p nthreads_used of the partition,
  *   @p jet_msection_wq_size() shall call @p pok_thread_emit_os_error() once
- *   with the current thread, stop the walk and return @p{EINVAL}
- *   without storing at @p size.
+ *   with the current thread, stop the walk and return @p{EINVAL} without
+ *   storing at @p size.
  *   @traced_from{HLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}
  * - @llrid{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_07}: If the walk ends at the end of
  *   the queue, @p jet_msection_wq_size() shall store the number of the waiting
@@ -4686,13 +4711,15 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
- * 12. While @p thread_id is not equal to @p{JET_THREAD_ID_NONE} and @p ret is
+ * 12. Set @p n_left to @p{part->nthreads_used}.
+ *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
+ * 13. While @p thread_id is not equal to @p{JET_THREAD_ID_NONE} and @p ret is
  *     equal to @p{EOK}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
- *     1. If @p{thread_id_is_used(thread_id)} is false or
- *        @p{part->threads[thread_id].msection_entering} is not equal to
- *        @p{section_kernel}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
+ *     1. If @p n_left is equal to @p 0, @p{thread_id_is_used(thread_id)} is
+ *        false or @p{part->threads[thread_id].msection_entering} is not equal
+ *        to @p{section_kernel}: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
  *        1. Call @p pok_thread_emit_os_error() with the argument
  *           @p thread_current.
  *        2. Set @p ret to @p{EINVAL}.
@@ -4701,7 +4728,8 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  *        1. Set @p t to the address of @p{part->threads[thread_id]}.
  *        2. Set @p tshd_t to the address of @p{part->kshd->tshd[thread_id]}.
  *        3. Set @p thread_id to @p{tshd_t->wq_next}.
- *        4. If @p{t->state} is not equal to @p{POK_STATE_WAITING}:
+ *        4. Decrement @p n_left. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
+ *        5. If @p{t->state} is not equal to @p{POK_STATE_WAITING}:
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_04},
  *           @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06}
  *           1. If @p{msection_wq_del(wq_kernel, tshd_t)} is false:
@@ -4709,15 +4737,15 @@ int32_t jet_msection_wq_notify(msection_t* JET_USER section,
  *              1. Call @p pok_thread_emit_os_error() with the argument
  *                 @p thread_current.
  *              2. Set @p ret to @p{EINVAL}.
- *        5. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05}
+ *        6. Otherwise: @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_05}
  *           1. Increment @p count.
- * 13. Call @p pok_preemption_local_enable().
+ * 14. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_03}
- * 14. If @p ret is equal to @p{EOK}:
+ * 15. If @p ret is equal to @p{EOK}:
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_07}
  *     1. Set @p{*size_kernel} to @p count.
- * 15. Return @p ret. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06},
+ * 16. Return @p ret. @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_06},
  *     @llrref{LLRQ_THREAD_JET_MSECTION_WQ_SIZE_07}
  *
  * @calls
@@ -4759,12 +4787,18 @@ int32_t jet_msection_wq_size(msection_t* JET_USER section,
     pok_preemption_local_disable();
 
     pok_thread_id_t thread_id = wq_kernel->first;
+    // A correct queue has each created thread at most once.
+    uint32_t n_left = part->nthreads_used;
 
-    /* TODO: Assert that linkage is correct, so there is no loops in it. */
     while((thread_id != JET_THREAD_ID_NONE) && (ret == EOK))
     {
-        // The queue is in shared memory, written by the user.
-        if(!thread_id_is_used(thread_id)
+        /*
+         * The queue is in shared memory, written by the user. If it goes on
+         * after as many threads as were created, its links lead back to a
+         * thread that was already looked at: the walk might never end.
+         */
+        if((n_left == 0U)
+           || !thread_id_is_used(thread_id)
            || (part->threads[thread_id].msection_entering != section_kernel))
         {
             pok_thread_emit_os_error(thread_current);
@@ -4777,6 +4811,7 @@ int32_t jet_msection_wq_size(msection_t* JET_USER section,
             jet_thread_shared_data_t* tshd_t = &part->kshd->tshd[thread_id];
 
             thread_id = tshd_t->wq_next;
+            n_left--;
 
             if(t->state != POK_STATE_WAITING)
             {
