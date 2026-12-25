@@ -76,6 +76,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the types of the casts in
  * thread_deadline_occured() are written with the keyword signed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: thread_create() sets
+ * thread_kernel_flags and priority of the thread's shared data. The main
+ * process and the error handler had there what was in the RAM.
  */
 
 /**
@@ -102,7 +106,9 @@
  * @description
  * Initializes a thread whose name, entry, priority, period, time capacity,
  * deadline and stack size are set already: allocates its user stack and puts it
- * in the STOPPED state, in no queue.
+ * in the STOPPED state, in no queue. Sets the fields of its shared data that
+ * libpok reads: for the main process and the error handler, which aren't
+ * started by START or DELAYED_START, nothing else does it.
  *
  * @params
  * @table
@@ -146,8 +152,9 @@
  *   @p thread_create() shall return @p{FALSE} and change nothing else.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}: If that result is not 0,
- *   @p thread_create() shall set @p msection_count to 0 and
- *   @p msection_entering to NULL in the shared data of the thread
+ *   @p thread_create() shall set @p msection_count and
+ *   @p thread_kernel_flags to 0, @p msection_entering to NULL and @p priority
+ *   to @p base_priority of @p t in the shared data of the thread
  *   (@p{kshd->tshd} plus its index), set @p sp, @p entry_sp_user (with
  *   @p{POK_NEEDS_GDB}), @p donate_target, @p first_donator and @p next_donator
  *   of @p relations_stop, and @p msection_entering of @p t to NULL, its
@@ -173,36 +180,40 @@
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 6. Set @p{tshd_t->msection_entering} to @p NULL.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 7. Set @p{t->sp} to @p NULL. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 8. Set @p{t->entry_sp_user} to @p NULL.
+ * 7. Set @p{tshd_t->thread_kernel_flags} to @p 0.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 9. Set @p{t->priority} to @p{t->base_priority}.
+ * 8. Set @p{tshd_t->priority} to @p{t->base_priority}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 10. Set @p{t->state} to @p{POK_STATE_STOPPED}.
+ * 9. Set @p{t->sp} to @p NULL. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 10. Set @p{t->entry_sp_user} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 11. Set @p{t->suspended} to @p{FALSE}.
+ * 11. Set @p{t->priority} to @p{t->base_priority}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 12. Set @p{t->relations_stop.donate_target} to @p NULL.
+ * 12. Set @p{t->state} to @p{POK_STATE_STOPPED}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 13. Set @p{t->relations_stop.first_donator} to @p NULL.
+ * 13. Set @p{t->suspended} to @p{FALSE}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 14. Set @p{t->relations_stop.next_donator} to @p NULL.
+ * 14. Set @p{t->relations_stop.donate_target} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 15. Set @p{t->msection_entering} to @p NULL.
+ * 15. Set @p{t->relations_stop.first_donator} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 16. Call @p delayed_event_init() with the address of
+ * 16. Set @p{t->relations_stop.next_donator} to @p NULL.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 17. Set @p{t->msection_entering} to @p NULL.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 18. Call @p delayed_event_init() with the address of
  *     @p{t->thread_deadline_event}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 17. Call @p delayed_event_init() with the address of
+ * 19. Call @p delayed_event_init() with the address of
  *     @p{t->thread_delayed_event}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 18. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
+ * 20. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 19. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
+ * 21. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 20. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
+ * 22. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 21. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 23. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  *
  * @calls
  * - ja_ustack_alloc()
@@ -226,6 +237,8 @@ pok_bool_t thread_create(pok_thread_t* t)
 	+ (t - part->threads);
     tshd_t->msection_count = 0;
     tshd_t->msection_entering = NULL;
+    tshd_t->thread_kernel_flags = 0;
+    tshd_t->priority = t->base_priority;
 
     /*
      * Do not modify stack here: it will be filled when thread will run.
