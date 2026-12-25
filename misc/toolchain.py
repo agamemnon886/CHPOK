@@ -36,12 +36,19 @@
 # command of another compiler or linker. So no option of the -ffast-math
 # family, no -mfpmath=, no processor of the build machine (-march=native) and
 # no optimization can get into the build unnoticed.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: every option is given by its name
+# (C17, the layout of data, the generated code, ...), and the sources by their
+# absolute names. Every C file is checked for the constructs that JetOS doesn't
+# use (misc/constructs.py).
 
 import os
 import re
 import shlex
 import subprocess
 import sys
+
+import constructs
 
 # The release that the images are built and tested with (misc/docker/
 # Dockerfile installs it); the build stops with any other one.
@@ -242,6 +249,10 @@ class CommandError(Exception):
     """A command that the allow-list doesn't have."""
 
 
+class SourceError(Exception):
+    """A source with constructs that JetOS doesn't use."""
+
+
 def split_command(words):
     """Splits the words of a command after the name of the tool: its options
     (without the free ones), its files and its output."""
@@ -266,9 +277,25 @@ def split_command(words):
     return options, files, output
 
 
+def include_options(words):
+    """The directories of headers (-I) of a command of the compiler, and the
+    headers that it includes before the source (-include)."""
+    directories, headers = [], []
+    words = iter(words)
+    for word in words:
+        if word == '-I':
+            directories.append(next(words, ''))
+        elif word == '-include':
+            headers.append(next(words, ''))
+        elif word.startswith('-I'):
+            directories.append(word[len('-I'):])
+    return directories, headers
+
+
 class Checker:
     """Runs the commands of the build (SPAWN of an Environment of SCons)
-    after checking them against the options of this module.
+    after checking them against the options of this module, and the C files
+    that they compile for the constructs that JetOS doesn't use.
 
     arch and sanitize are those of the build; component(path) names the
     component of COMPONENTS that an object file belongs to; scripts are the
@@ -280,6 +307,7 @@ class Checker:
         self.component = component
         self.scripts = scripts
         self.spawn = spawn
+        self.sources = constructs.Sources(ROOT)
 
     def __call__(self, shell, escape, command, args, env):
         try:
@@ -288,10 +316,15 @@ class Checker:
             sys.stderr.write('toolchain: %s\ntoolchain: in the command: %s\n'
                              % (e, ' '.join(args)))
             return 1
+        except SourceError as e:
+            sys.stderr.write('toolchain: constructs that JetOS doesn\'t use '
+                             '(misc/constructs.py):\n%s\n' % e)
+            return 1
         return self.spawn(shell, escape, command, args, env)
 
     def check(self, words):
-        """Raises CommandError for a command that isn't allowed."""
+        """Raises CommandError for a command that isn't allowed, and
+        SourceError for a C file that isn't."""
         if not words:
             return
         tool = os.path.basename(words[0])
@@ -328,6 +361,10 @@ class Checker:
         else:
             raise CommandError('%s is not a C or assembly file' % files[0])
         compare(what, options, wanted.split())
+        if files[0].endswith('.c'):
+            found = self.sources.check(files[0], *include_options(words))
+            if found:
+                raise SourceError('\n'.join(found))
 
     def check_linker(self, words):
         options, _, output = split_command(words)

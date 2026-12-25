@@ -119,6 +119,31 @@ constant expressions (`c ? huge * huge : tiny * tiny`) and raises the
 exceptions of both, also with `-ffp-model=strict`: such an operation has to
 be in an `if` statement.
 
+Some constructs of C promise the compiler something that nothing checks: if
+the promise is broken, the behaviour is undefined, and no warning and no test
+has to show it. The code does without them, and without what would hide
+something from a review or change the options above. `misc/constructs.py`
+looks for them in every C file that is compiled, generated ones included, and
+in every header that it includes, and one that it finds stops the build:
+
+| Construct | Why |
+|---|---|
+| `restrict` | two pointers to the same object |
+| `_Noreturn`, `noreturn`, the attribute `noreturn` | a function that returns all the same |
+| `static` in the brackets of an array parameter (`int a[static 4]`) | an array with fewer elements |
+| `__builtin_unreachable()`, `__builtin_assume()`, `__builtin_assume_aligned()` | a place that is reached, a condition that is false |
+| Any attribute but `aligned`, `cold`, `format`, `noinline`, `packed` and `weak` | `nonnull`, `pure`, `const`, `malloc` and others are such promises |
+| `alloca()` | the use of the stack has no bound |
+| `_Atomic`, the builtins `__atomic_...` and `__sync_...` | only for one lock of the hypervisor and one barrier of syspart |
+| `inline` without `static` | the function that is called may be another definition |
+| `_Generic` | a review can't see which function is called |
+| A pragma but `STDC FENV_ACCESS ON`, `_Pragma` | it may change the options of the compiler |
+
+The few places that need one all the same are listed in that file, with the
+reason. The compiler itself reports arrays of variable length, `__DATE__` and
+`__TIME__`. A function that never returns is declared like any other one, with
+a comment; `<stdnoreturn.h>` is there for applications outside this tree.
+
 The partitions are in the kernel's image without their symbols and debug
 sections; GDB reads those from the `part.elf` of each partition.
 
