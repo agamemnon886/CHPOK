@@ -37,6 +37,9 @@
 # Modified by Kirill Brazhnikov, 2026-11-08: the hypervisor runs on both
 # BSPs.
 #
+# Modified by Kirill Brazhnikov, 2026-12-25: GDB is interrupted as often as
+# smoke.py asks for it, which may be more than twice.
+#
 # Usage: tests/gdbserver/run_gdb_test.sh
 #   BSP       x86_64-qemu (default) or arm64-qemu
 #   GDB_PORT  TCP port of the GDB server (default 8123)
@@ -139,9 +142,10 @@ wait_for() {
 }
 
 # Ctrl-C: GDB interrupts the system when it gets SIGINT, at each line
-# GDB-TEST-INTERRUPT <n> (the system runs, or GDB steps a loop).
+# GDB-TEST-INTERRUPT <n> (the system runs, or GDB steps a loop). The numbers go
+# up to MAX_INTERRUPTS of smoke.py; those that it doesn't use end with GDB.
 interrupted=0
-for n in 1 2; do
+for n in 1 2 3 4 5 6; do
     if wait_for "$gdb_log" "GDB-TEST-INTERRUPT $n" $gdb_pid; then
         sleep 1
         if [ -n "${NATIVE:-}" ]; then
@@ -189,7 +193,7 @@ failures=""
 grep -aq GDB-TEST-END "$gdb_log" \
     || failures="$failures
     GDB session didn't finish (see $gdb_log)"
-[ "$interrupted" = 2 ] || failures="$failures
+[ "$interrupted" -ge 2 ] || failures="$failures
     GDB wasn't interrupted twice"
 grep -aq 'P1 POKE 42' "$log" \
     || failures="$failures

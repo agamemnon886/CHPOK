@@ -38,6 +38,11 @@
 # both partitions have created their processes, which slow code may not have
 # done yet when GDB connects; check_connection() checks that GDB finds the
 # sources.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: check_connection() looks for the
+# sources of the kernel and of P1, whichever of them GDB has stopped in.
+# interrupt_step() interrupts the 'next' of check_interrupt_step(), again if
+# GDB itself has taken the Ctrl-C.
 
 import os
 import time
@@ -51,6 +56,11 @@ last_stop = {"signal": None}
 # The periods of the workers (100 ms) that connect() waits at most for the
 # partitions to create their processes.
 MAX_PERIODS = 20
+
+# The number of the last Ctrl-C that the test asks run_gdb_test.sh for: the
+# first is for a running system, the others are for interrupt_step(), until one
+# reaches the server.
+MAX_INTERRUPTS = 6
 
 
 def on_stop(event):
@@ -93,6 +103,19 @@ def connect():
         gdb.execute("continue")
 
 
+def source_found(number, function):
+    """Whether GDB finds the source file of a function of an inferior. The
+    debug information names it with /jetos for the root of the source tree;
+    GDB_commands tells GDB where that is."""
+    inferior = [i for i in gdb.inferiors() if i.num == number][0]
+    for objfile in inferior.progspace.objfiles():
+        symbol = objfile.lookup_global_symbol(function)
+        if symbol is not None:
+            return (symbol.symtab.filename.startswith("/jetos/")
+                    and os.path.isfile(symbol.symtab.fullname()))
+    return False
+
+
 def check_connection():
     pids = sorted(inferior.pid for inferior in gdb.inferiors())
     check("attached to the kernel and both partitions", pids == [1, 2, 3],
@@ -101,13 +124,8 @@ def check_connection():
     check("kernel threads listed", "GDB.kernel_thread" in threads, threads)
     check("P1 processes listed", "P1.worker" in threads, threads)
     check("P2 processes listed", "P2.worker" in threads, threads)
-    # The debug information names the sources with /jetos for the root of the
-    # source tree; GDB_commands tells GDB where they are.
-    symtab = gdb.lookup_global_symbol("pok_fatal").symtab
-    check("the source of the kernel is found",
-          symtab.filename.startswith("/jetos/")
-          and os.path.isfile(symtab.fullname()),
-          "%s: %s" % (symtab.filename, symtab.fullname()))
+    check("the source of the kernel is found", source_found(1, "pok_fatal"))
+    check("the source of P1 is found", source_found(2, "gdb_marker"))
 
 
 def check_breakpoints():
@@ -338,10 +356,41 @@ def check_interrupt():
           len(selected) == 1 and "GDB.kernel_thread" in selected[0], threads)
 
 
+def back_to_polling_loop():
+    """Lets the function that the polling loop of the GDB partition has called
+    run to its end, if the system has stopped in one. The server uses those
+    functions too, so a 'next' there would put a breakpoint into the code of
+    the server, which is fatal (README.md)."""
+    # GDB may have been interrupted while it read the stack, and would go on
+    # with the part that it had read.
+    gdb.invalidate_cached_frames()
+    called, frame = None, gdb.newest_frame()
+    while frame is not None and frame.name() != "pok_gdb_thread":
+        called, frame = frame, frame.older()
+    if called is not None:
+        called.select()
+        gdb.execute("finish")
+
+
+def interrupt_step():
+    """Runs a 'next' with a large count in the polling loop of the GDB
+    partition, which doesn't end by itself; run_gdb_test.sh sends Ctrl-C
+    after each line GDB-TEST-INTERRUPT <n>. If it comes while GDB itself works
+    between two steps, GDB ends the command (Quit) and doesn't tell the
+    server: then the 'next' is run and interrupted again."""
+    for n in range(2, MAX_INTERRUPTS + 1):
+        gdb.write("GDB-TEST-INTERRUPT %d\n" % n)
+        gdb.flush()
+        try:
+            gdb.execute("next 1000000")
+            return
+        except KeyboardInterrupt:
+            back_to_polling_loop()
+
+
 def check_interrupt_step():
-    # 'next' with a large count in the polling loop of the GDB partition
-    # doesn't end by itself: Ctrl-C, which comes while the system is
-    # stopped between the steps, has to stop it.
+    # Ctrl-C, which has come while the system was stopped between the steps,
+    # has to stop the 'next' of interrupt_step().
     check("interrupt during next: SIGINT", last_stop["signal"] == "SIGINT",
           str(last_stop["signal"]))
     check("interrupt during next: GDB partition",

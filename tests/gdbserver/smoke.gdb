@@ -3,7 +3,8 @@
 #
 # GDB session of the GDB server test (see run_gdb_test.sh): connects to
 # the GDB server at $GDB_TARGET, runs the checks of smoke.py, interrupts
-# the system twice (run_gdb_test.sh sends SIGINT to GDB after each line
+# the system twice, or more often if GDB itself takes the second
+# interrupt (run_gdb_test.sh sends SIGINT to GDB after each line
 # GDB-TEST-INTERRUPT <n>) and detaches.
 #
 # Modified by Kirill Brazhnikov, 2026-11-05: the board is given in
@@ -13,6 +14,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-24: the 'next' that is interrupted
 # has a count: clang gives every line of the polling loop code of its own, so
 # that a single one ends.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: that 'next' is in smoke.py
+# (interrupt_step()), which runs it again if GDB itself has taken the Ctrl-C.
 
 set pagination off
 set confirm off
@@ -44,8 +48,7 @@ python check_interrupt()
 next
 next
 next
-python gdb.write("GDB-TEST-INTERRUPT 2\n"); gdb.flush()
-next 1000000
+python interrupt_step()
 python check_interrupt_step()
 
 # GDB still takes the interrupted 'next' for in progress, and would
