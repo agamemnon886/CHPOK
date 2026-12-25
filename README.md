@@ -147,10 +147,69 @@ a comment; `<stdnoreturn.h>` is there for applications outside this tree.
 The partitions are in the kernel's image without their symbols and debug
 sections; GDB reads those from the `part.elf` of each partition.
 
+After the link of an image (`pok.elf`, `part.elf`, `hv.elf`), its machine
+code is checked, see "The machine code".
+
 The resulting kernel image `examples/<name>/build/<board>/pok.elf` runs in QEMU:
 
     qemu-system-x86_64 -vga none -m 1G -nographic -kernel examples/memblocks/build/x86_64-qemu/pok.elf
     qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic -kernel examples/memblocks/build/arm64-qemu/pok.elf
+
+### The machine code
+
+`misc/elfcheck.py` checks the machine code of every image after its link. The
+build stops unless
+
+- the image has one segment with the sections of its linker script, and no
+  undefined symbol;
+- every file that is linked into it is of the source tree, and all its code
+  was compiled by clang 23.1.8 from the sources of the tree as they are: the
+  debug information names them, with a checksum of each C file and header;
+- every byte of the code belongs to a function, or to an object among the
+  code, or fills the space between two of them;
+- the code is the one that the options ask for:
+
+| What the code doesn't have | Options |
+|---|---|
+| An instruction that the processor doesn't have, or that only protects branches | `-march=`, `-mcpu=`, `-fcf-protection=none`, `-mbranch-protection=none` |
+| A product and a sum joined into one operation | `-ffp-contract=off` |
+| A choice between two numbers that are both computed (`c ? a : b` with constant expressions, see above) | |
+| In the kernel and the hypervisor: a floating-point register, except where the kernel saves and restores those of the partitions | `-mgeneral-regs-only` |
+| In C: a function without a frame, a jump to another function, a jump to an address that is computed, data among the instructions | `-fno-omit-frame-pointer`, `-fno-optimize-sibling-calls`, `-fno-jump-tables` |
+| An instruction without a line of the source, except those that only move a value between the registers and the frame or go on to the next part of the function (not checked with `SANITIZE=1`, whose checks have no line) | `-g` |
+
+The exceptions are listed in that file. The linker itself reports sections for
+exceptions (`.eh_frame`), for the addresses of objects (`.got`) and for notes,
+since the linker scripts don't name them.
+
+For the review of the machine code against its source, each image has a report
+next to it (`pok.elf.objcode`, ...). It has
+
+- how many instructions have no line of the source, by their names;
+- every call that the compiler added to those of the source, with its line:
+  `memcpy()` and `memset()`, which copy and clear objects, and on arm64 the
+  functions that compute a `long double`;
+- the functions that are in the image but that nothing leads to: no function
+  that is reached from the start of the image, and no data, has a call or the
+  address of them.
+
+`make objlist` writes the machine code of the images under each line of their
+source, with what the compiler added marked (`pok.elf.lst`, ...). It takes the
+images that are built for the board under `examples/`, or under the directory
+in `LIST`:
+
+    make objlist
+    make objlist LIST=examples/mutex
+    make BSP=arm64-qemu objlist LIST=tests/libm
+
+`misc/elfcheck.py` also checks an image by hand; `misc/elfcheck.py --help`
+shows how.
+
+The images don't depend on the place of the source tree or on the time of the
+build: the same sources give the same files. The debug information changes no
+code and no data: without it, only the place of the table of sections would
+differ in the ELF header, which the x86_64 kernel and the hypervisor load with
+their code.
 
 ## libpok and POSIX.1-2024
 
@@ -1063,6 +1122,10 @@ from 0 to 28, ..."), with the phrases of `@design` (below) and "Push
 to `f()`." and "Execute `insn`.". The constants of the code are macros
 of a header that the `.S` file includes, whose C declarations are under
 `#ifndef __ASSEMBLER__` (the assembler takes the `U` and `UL` suffixes).
+Each routine, and each object among the code, has its type and its size
+(`.type`, `.size`), so that every byte of the code belongs to one (see "The
+machine code"); on arm64, `.ltorg` puts the constants of a routine
+(`ldr x0, =symbol`) behind it, before its `.size`.
 
 The two documents of a component are made from the same headers. The SRD
 has the chapters "File Index" and "Functions": each C file with its

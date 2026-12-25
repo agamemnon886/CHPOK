@@ -65,6 +65,9 @@
 # there is no toolchain prefix (PREFIX) any more. All code is C17 without
 # extensions, and the sources and the directories of the headers are given to
 # the compiler by their absolute names.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: the image is linked again when the
+# check of its machine code changes.
 
 import os
 import sys
@@ -167,5 +170,5 @@ objects.append(images_object)
 
 hv = env.Program(os.path.join(build, 'hv.elf'), objects)
 env.AddPostAction(hv, 'python3 %s $TARGET' % File('hvcrc.py').abspath)
-env.Depends(hv, [lds, 'hvcrc.py'])
+env.Depends(hv, [lds, 'hvcrc.py', toolchain.IMAGE_CHECK])
 Default(hv)

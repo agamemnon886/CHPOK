@@ -26,6 +26,9 @@
  * written out, as ld.lld makes a segment for each kind of section otherwise;
  * the sections that aren't loaded are named, as the linker reports every other
  * one.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: a section .eh_frame, .got or .note
+ * is an error of the linker; it was left out or put into the data.
  */
 
 OUTPUT_FORMAT("elf64-littleaarch64");
@@ -64,17 +67,18 @@ SECTIONS
 
 	.data :
 	{
-		*(.data .data.*) *(.got .got.*) *(.bss .bss.*) *(COMMON)
+		*(.data .data.*) *(.bss .bss.*) *(COMMON)
 	} :partition
 
 	__partition_end = . ;
 
-	/DISCARD/ : { *(.comment) *(.note .note.*) *(.eh_frame*) }
+	/DISCARD/ : { *(.comment) }
 
 	/*
 	 * The sections that aren't loaded: the debug information and the symbols.
 	 * The linker reports every section that this script doesn't name
-	 * (--orphan-handling=error, misc/toolchain.py).
+	 * (--orphan-handling=error, misc/toolchain.py): the compiler makes none
+	 * for exceptions (.eh_frame), addresses of objects (.got) or notes.
 	 */
 	.debug_abbrev 0 : { *(.debug_abbrev) }
 	.debug_addr 0 : { *(.debug_addr) }

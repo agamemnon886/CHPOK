@@ -38,6 +38,9 @@
 # space on each side of the binary operators; GDB_commands tells GDB where the
 # sources are.
 #
+# Modified by Kirill Brazhnikov, 2026-12-25: the image is linked again when the
+# check of its machine code changes.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
@@ -217,7 +220,8 @@ pok_target = pok_env.Program(
     target = pok_env['BUILD_DIR'] + 'pok.elf', source = [
     pok_env['BUILD_DIR'] + 'sizes.o',
     pok_env['BUILD_DIR'] + 'kernel.lo'])
-pok_env.Depends(pok_target, [compile_sizes, ldscript_kernel])
+pok_env.Depends(pok_target, [compile_sizes, ldscript_kernel,
+                             toolchain.IMAGE_CHECK])
 Default(pok_target)
 
 # EOF

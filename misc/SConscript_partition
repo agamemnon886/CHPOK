@@ -26,6 +26,9 @@
 # misc/toolchain.py (LINKFLAGS_ELF is removed), and no library of the compiler
 # is linked. One space on each side of the binary operators.
 #
+# Modified by Kirill Brazhnikov, 2026-12-25: the image is linked again when the
+# check of its machine code changes.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import os
@@ -109,7 +112,7 @@ part_elf = part_env.Program(target = part_build_dir + 'part.elf', source = [
     syspart_lo,
     libpok])
 
-part_env.Depends(part_elf, ldscript_partition)
+part_env.Depends(part_elf, [ldscript_partition, toolchain.IMAGE_CHECK])
 part_env.Depends(part_elf, part_build_dir + "deployment.c")
 Default(part_elf)
 

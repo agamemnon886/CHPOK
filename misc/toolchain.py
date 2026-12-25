@@ -40,7 +40,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-25: every option is given by its name
 # (C17, the layout of data, the generated code, ...), and the sources by their
 # absolute names. Every C file is checked for the constructs that JetOS doesn't
-# use (misc/constructs.py).
+# use (misc/constructs.py), and the machine code of an image after its link
+# (misc/elfcheck.py).
 
 import os
 import re
@@ -49,6 +50,7 @@ import subprocess
 import sys
 
 import constructs
+import elfcheck
 
 # The release that the images are built and tested with (misc/docker/
 # Dockerfile installs it); the build stops with any other one.
@@ -188,6 +190,10 @@ LINK_IMAGE = ('-static -nostdlib --no-pie --no-relax -z norelro'
               ' -z noexecstack -z max-page-size=4096 --build-id=none'
               ' --orphan-handling=error --fatal-warnings --cref')
 
+# The check of the machine code of an image after its link. Every image depends
+# on it: they are all linked and checked again when it changes.
+IMAGE_CHECK = os.path.join(ROOT, 'misc', 'elfcheck.py')
+
 # The options that name a file or define a macro: with their value in the
 # next word, or in the same word.
 FREE_WITH_VALUE = ('-I', '-D', '-include', '-o')
@@ -253,6 +259,10 @@ class SourceError(Exception):
     """A source with constructs that JetOS doesn't use."""
 
 
+class CodeError(Exception):
+    """An image whose machine code isn't the one that the options ask for."""
+
+
 def split_command(words):
     """Splits the words of a command after the name of the tool: its options
     (without the free ones), its files and its output."""
@@ -295,7 +305,8 @@ def include_options(words):
 class Checker:
     """Runs the commands of the build (SPAWN of an Environment of SCons)
     after checking them against the options of this module, and the C files
-    that they compile for the constructs that JetOS doesn't use.
+    that they compile for the constructs that JetOS doesn't use. After the link
+    of an image, checks its machine code.
 
     arch and sanitize are those of the build; component(path) names the
     component of COMPONENTS that an object file belongs to; scripts are the
@@ -311,7 +322,12 @@ class Checker:
 
     def __call__(self, shell, escape, command, args, env):
         try:
-            self.check(shlex.split(' '.join(args)))
+            words = shlex.split(' '.join(args))
+            self.check(words)
+            status = self.spawn(shell, escape, command, args, env)
+            if status == 0:
+                self.check_result(words)
+            return status
         except CommandError as e:
             sys.stderr.write('toolchain: %s\ntoolchain: in the command: %s\n'
                              % (e, ' '.join(args)))
@@ -320,7 +336,22 @@ class Checker:
             sys.stderr.write('toolchain: constructs that JetOS doesn\'t use '
                              '(misc/constructs.py):\n%s\n' % e)
             return 1
-        return self.spawn(shell, escape, command, args, env)
+        except (CodeError, elfcheck.ImageError) as e:
+            sys.stderr.write('toolchain: the machine code of an image isn\'t '
+                             'the expected one (misc/elfcheck.py):\n%s\n' % e)
+            return 1
+
+    def check_result(self, words):
+        """Raises CodeError for an image that the linker has just made and
+        that isn't as it should be."""
+        if words and os.path.basename(words[0]) == LINK:
+            options, _, output = split_command(words[1:])
+            if '-T' in options:
+                found = elfcheck.check(output, ROOT, MAPPED_ROOT, LLVM_VERSION,
+                                       self.sanitize)
+                if found:
+                    raise CodeError('\n'.join('%s: %s' % (output, m)
+                                              for m in found))
 
     def check(self, words):
         """Raises CommandError for a command that isn't allowed, and
