@@ -35,6 +35,9 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the places of the registers are macros of
  * <arch/svm.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
+ * size.
  */
 
 /*
@@ -163,6 +166,7 @@
 void svm_vmrun(hv_guest_regs_t *regs, uint64_t vmcb_pa);
 #else
 .globl svm_vmrun
+.type svm_vmrun, @function
 svm_vmrun:
   pushq %rbx
   pushq %rbp
@@ -224,4 +228,5 @@ svm_vmrun:
   popq %rbp
   popq %rbx
   ret
+.size svm_vmrun, . - svm_vmrun
 #endif

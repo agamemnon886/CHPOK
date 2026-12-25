@@ -33,6 +33,9 @@
  * (__DOXYGEN__) and its code; the vectors and the layout of the stubs are
  * macros of interrupt.h, the exceptions with an error code of
  * <cpu/regs.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
+ * size.
  */
 
 /*
@@ -119,6 +122,7 @@
 #ifdef __DOXYGEN__
 static void interrupt_common(void);
 #else
+  .type interrupt_common, @function
 interrupt_common:
   pushq %rax
   pushq %rbx
@@ -155,6 +159,7 @@ interrupt_common:
   popq %rax
   addq $JA_STUB_WORDS_SIZE, %rsp
   iretq
+  .size interrupt_common, . - interrupt_common
 #endif
 
 /**
@@ -216,6 +221,7 @@ void ja_interrupt_stub_vector(void);
 #else
 .irp vector, JA_INTERRUPT_VECTORS
   .balign JA_STUB_ALIGN
+  .type ja_interrupt_stub_\vector, @function
 ja_interrupt_stub_\vector:
   .if X86_HAS_ERROR_CODE(\vector)
   .else
@@ -223,6 +229,7 @@ ja_interrupt_stub_\vector:
   .endif
   pushq $\vector
   jmp interrupt_common
+  .size ja_interrupt_stub_\vector, . - ja_interrupt_stub_\vector
 .endr
 #endif
 
@@ -269,10 +276,12 @@ void ja_interrupt_stub_syscall(void);
 #else
   .balign JA_STUB_ALIGN
   .globl ja_interrupt_stub_syscall
+  .type ja_interrupt_stub_syscall, @function
 ja_interrupt_stub_syscall:
   pushq $0
   pushq $EXCEPTION_SYSCALL
   jmp interrupt_common
+  .size ja_interrupt_stub_syscall, . - ja_interrupt_stub_syscall
 
 /* The addresses of the stubs, indexed by vector (the IDT, interrupt.c). */
   .section .rodata

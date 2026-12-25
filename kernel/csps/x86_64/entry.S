@@ -24,6 +24,9 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the constants are macros of gdt.h,
  * arch/stack.h, <cpu/regs.h> and <common/multiboot.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines and the multiboot
+ * header have a type and a size.
  */
 
 /*
@@ -60,6 +63,7 @@
  */
 .section .multiboot, "a"
   .align MULTIBOOT_HEADER_ALIGN
+  .type multiboot_header, @object
 multiboot_header:
   .long   MULTIBOOT_MAGIC
   .long   MULTIBOOT_LOAD_ADDRS
@@ -69,6 +73,7 @@ multiboot_header:
   .long   __pok_load_end        /* load_end_addr */
   .long   __pok_end             /* bss_end_addr */
   .long   _core_entry           /* entry_addr */
+  .size multiboot_header, . - multiboot_header
 
 .section .text
 #endif
@@ -155,6 +160,7 @@ void _core_entry(void);
 #else
 .code32
 .globl _core_entry
+.type _core_entry, @function
 _core_entry:
   cli
   movl $(boot_stack + JA_BOOT_STACK_SIZE), %esp
@@ -176,6 +182,7 @@ _core_entry:
 
   lgdt boot_gdt_desc
   ljmp $GDT_KERNEL_CODE, $long_mode_entry
+.size _core_entry, . - _core_entry
 #endif
 
 /**
@@ -255,6 +262,7 @@ _core_entry:
 static void long_mode_entry(void);
 #else
 .code64
+.type long_mode_entry, @function
 long_mode_entry:
   movw $GDT_KERNEL_DATA, %ax
   movw %ax, %ds
@@ -280,6 +288,7 @@ long_mode_entry:
 loop:
   hlt
   jmp loop
+.size long_mode_entry, . - long_mode_entry
 #endif
 
 /**
@@ -319,9 +328,11 @@ loop:
 void pok_trap(void);
 #else
   .globl pok_trap
+  .type pok_trap, @function
 pok_trap:
   int3
   ret
+  .size pok_trap, . - pok_trap
 
 .section .data
 

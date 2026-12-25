@@ -36,6 +36,9 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the constants are macros of
  * <arch/internal.h>, <cpu/regs.h> and <common/multiboot.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines and the data in the
+ * code have a type and a size.
  */
 
 /*
@@ -90,6 +93,7 @@
  */
   .section .multiboot, "a"
   .balign MULTIBOOT_HEADER_ALIGN
+  .type multiboot_header, @object
 multiboot_header:
   .long MULTIBOOT_MAGIC
   .long MULTIBOOT_LOAD_ADDRS
@@ -99,6 +103,7 @@ multiboot_header:
   .long __hv_load_end           // end of the loaded part
   .long __hv_end                // end of the BSS
   .long hv_entry32              // entry point
+  .size multiboot_header, . - multiboot_header
 
   .text
 #endif
@@ -172,6 +177,7 @@ void hv_entry32(void);
 #else
   .code32
   .globl hv_entry32
+  .type hv_entry32, @function
 hv_entry32:
   cli
   cld
@@ -187,6 +193,7 @@ hv_entry32:
   call build_page_tables
   call enter_long_mode
   ljmp $GDT_CODE64, $boot_entry64
+  .size hv_entry32, . - hv_entry32
 #endif
 
 /**
@@ -290,6 +297,7 @@ hv_entry32:
 #ifdef __DOXYGEN__
 static void build_page_tables(void);
 #else
+  .type build_page_tables, @function
 build_page_tables:
   movl $(pdpt + (BOOT_PTE_PRESENT | BOOT_PTE_WRITABLE)), pml4
 
@@ -318,6 +326,7 @@ build_page_tables:
   cmpl $HV_BOOT_PD_ENTRIES, %ecx
   jb 2b
   ret
+  .size build_page_tables, . - build_page_tables
 #endif
 
 /**
@@ -387,6 +396,7 @@ build_page_tables:
 #ifdef __DOXYGEN__
 static void enter_long_mode(void);
 #else
+  .type enter_long_mode, @function
 enter_long_mode:
   movl %cr4, %eax
   orl $(CR4_PAE | CR4_PGE), %eax
@@ -405,6 +415,7 @@ enter_long_mode:
 
   lgdt gdt_descriptor
   ret
+  .size enter_long_mode, . - enter_long_mode
 #endif
 
 /**
@@ -472,6 +483,7 @@ enter_long_mode:
 static void boot_entry64(void);
 #else
   .code64
+  .type boot_entry64, @function
 boot_entry64:
   LOAD_DATA_SEGMENTS
   movq $(boot_stack + HV_BOOT_STACK_SIZE), %rsp
@@ -479,6 +491,7 @@ boot_entry64:
   movl multiboot_info(%rip), %edi
   call hv_main
   jmp halt
+  .size boot_entry64, . - boot_entry64
 #endif
 
 /**
@@ -541,12 +554,14 @@ boot_entry64:
 #ifdef __DOXYGEN__
 static void ap_entry64(void);
 #else
+  .type ap_entry64, @function
 ap_entry64:
   LOAD_DATA_SEGMENTS
   movq hv_ap_stack_top(%rip), %rsp
   xorl %ebp, %ebp
   movl hv_ap_cpu_index(%rip), %edi
   call hv_ap_main
+  .size ap_entry64, . - ap_entry64
 #endif
 
 /**
@@ -584,10 +599,12 @@ ap_entry64:
 #ifdef __DOXYGEN__
 static void halt(void);
 #else
+  .type halt, @function
 halt:
   cli
   hlt
   jmp halt
+  .size halt, . - halt
 #endif
 
 /**
@@ -651,6 +668,7 @@ void hv_ap_trampoline(void);
 #else
   .code16
   .globl hv_ap_trampoline
+  .type hv_ap_trampoline, @function
 hv_ap_trampoline:
   cli
   cld
@@ -661,6 +679,7 @@ hv_ap_trampoline:
   orl $CR0_PE, %eax
   movl %eax, %cr0
   ljmpl $GDT_CODE32, $HV_AP_ADDR(ap_protected_mode)
+  .size hv_ap_trampoline, . - hv_ap_trampoline
 #endif
 
 /**
@@ -717,6 +736,7 @@ hv_ap_trampoline:
 static void ap_protected_mode(void);
 #else
   .code32
+  .type ap_protected_mode, @function
 ap_protected_mode:
   movw $GDT_DATA, %ax
   movw %ax, %ds
@@ -726,16 +746,22 @@ ap_protected_mode:
   movl $enter_long_mode, %eax
   call *%eax
   ljmp $GDT_CODE64, $ap_entry64
+  .size ap_protected_mode, . - ap_protected_mode
 
 /* The operand of lgdt in the trampoline: the limit and the address. */
   .balign HV_GDT_ALIGN
+  .type ap_gdt_descriptor, @object
 ap_gdt_descriptor:
   .word gdt_end - gdt - 1
   .long gdt
+  .size ap_gdt_descriptor, . - ap_gdt_descriptor
 
 /* The stack of the trampoline, for the call of enter_long_mode. */
   .balign HV_STACK_ALIGN
+  .type ap_stack, @object
+ap_stack:
   .space HV_AP_STACK_SIZE
+  .size ap_stack, . - ap_stack
 ap_stack_top:
   .globl hv_ap_trampoline_end
 hv_ap_trampoline_end:

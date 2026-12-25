@@ -31,6 +31,9 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the constants are macros of arch/stack.h and
  * <cpu/sysreg.h>; CurrentEL is compared with CURRENTEL_EL2 as it is.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
+ * size, and each one has its constants behind it.
  */
 
 /*
@@ -151,6 +154,7 @@
 void _core_entry(void);
 #else
     .globl _core_entry
+    .type _core_entry, %function
 _core_entry:
     mrs x0, mpidr_el1
     and x0, x0, #MPIDR_AFF0_MASK
@@ -175,6 +179,8 @@ _core_entry:
     ldr x1, =ja_boot_from_el2
     strb w0, [x1]
     eret
+    .ltorg
+    .size _core_entry, . - _core_entry
 #endif
 
 /**
@@ -246,6 +252,7 @@ _core_entry:
 #ifdef __DOXYGEN__
 static void el1_entry(void);
 #else
+    .type el1_entry, %function
 el1_entry:
     ldr x0, =boot_stack_top
     mov sp, x0
@@ -264,6 +271,8 @@ el1_entry:
     bl jet_boot
 2:  wfi
     b 2b
+    .ltorg
+    .size el1_entry, . - el1_entry
 
 /* Whether the kernel was entered at EL2 (bsp.c reads it), 0 or 1. */
     .section .data
@@ -318,7 +327,9 @@ boot_stack_top:
 void pok_trap(void);
 #else
     .globl pok_trap
+    .type pok_trap, %function
 pok_trap:
     brk #0
     ret
+    .size pok_trap, . - pok_trap
 #endif

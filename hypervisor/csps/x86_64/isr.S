@@ -35,6 +35,9 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the constants are macros of
  * <arch/internal.h> and <cpu/regs.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
+ * size.
  */
 
 /*
@@ -122,6 +125,7 @@ void hv_isr_stubs(void);
 #else
   .align ISR_STUB_SIZE
 .globl hv_isr_stubs
+.type hv_isr_stubs, @function
 hv_isr_stubs:
   .set vec, 0
   .rept IDT_ENTRIES
@@ -134,6 +138,7 @@ hv_isr_stubs:
   jmp hv_isr_common
   .set vec, vec + 1
   .endr
+.size hv_isr_stubs, . - hv_isr_stubs
 #endif
 
 /**
@@ -189,6 +194,7 @@ hv_isr_stubs:
 #ifdef __DOXYGEN__
 static void hv_isr_common(void);
 #else
+.type hv_isr_common, @function
 hv_isr_common:
   pushq %rax
   pushq %rcx
@@ -213,4 +219,5 @@ hv_isr_common:
   popq %rax
   addq $HV_ISR_WORDS_SIZE, %rsp
   iretq
+.size hv_isr_common, . - hv_isr_common
 #endif

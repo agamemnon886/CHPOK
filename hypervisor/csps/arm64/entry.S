@@ -32,6 +32,10 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the constants are macros of
  * <arch/internal.h>, <arch/config.h> and <cpu/sysreg.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines and the message in
+ * the code have a type and a size, and each routine has its constants behind
+ * it.
  */
 
 /*
@@ -154,6 +158,7 @@
 void hv_entry(void);
 #else
     .globl hv_entry
+    .type hv_entry, %function
 hv_entry:
     msr daifset, #DAIFSET_ALL
     mrs x1, CurrentEL
@@ -178,6 +183,8 @@ hv_entry:
     mov x30, #0
     bl hv_main
     b hv_park
+    .ltorg
+    .size hv_entry, . - hv_entry
 #endif
 
 /**
@@ -228,6 +235,7 @@ hv_entry:
 #ifdef __DOXYGEN__
 static void not_el2(void);
 #else
+    .type not_el2, %function
 not_el2:
     adr x1, not_el2_message
     ldr x2, =HV_HOST_UART0
@@ -235,6 +243,8 @@ not_el2:
     cbz w3, hv_park
     str w3, [x2]
     b 3b
+    .ltorg
+    .size not_el2, . - not_el2
 #endif
 
 /**
@@ -270,15 +280,19 @@ not_el2:
 #ifdef __DOXYGEN__
 static void hv_park(void);
 #else
+    .type hv_park, %function
 hv_park:
     wfi
     b hv_park
+    .size hv_park, . - hv_park
 
 /* The message of not_el2. */
+    .type not_el2_message, %object
 not_el2_message:
     .ascii "JetOS hypervisor: EL2 is needed "
     .asciz "(QEMU: -machine virt,virtualization=on)\r\n"
     .balign HV_INSN_SIZE
+    .size not_el2_message, . - not_el2_message
 
     .text
 #endif
@@ -368,6 +382,7 @@ not_el2_message:
 void hv_secondary_entry(uint64_t index);
 #else
     .globl hv_secondary_entry
+    .type hv_secondary_entry, %function
 hv_secondary_entry:
     msr daifset, #DAIFSET_ALL
     mov x19, x0
@@ -388,6 +403,8 @@ hv_secondary_entry:
     mov x0, x19
     bl hv_ap_main
     b hv_park
+    .ltorg
+    .size hv_secondary_entry, . - hv_secondary_entry
 #endif
 
 /**
@@ -450,6 +467,7 @@ hv_secondary_entry:
 void hv_mmu_enable(const hv_mmu_regs_t *regs);
 #else
     .globl hv_mmu_enable
+    .type hv_mmu_enable, %function
 hv_mmu_enable:
     ldp x1, x2, [x0, #HV_MMU_MAIR]
     msr mair_el2, x1
@@ -463,6 +481,7 @@ hv_mmu_enable:
     msr sctlr_el2, x2
     isb
     ret
+    .size hv_mmu_enable, . - hv_mmu_enable
 
 /* The stacks of the CPUs, one of HV_CPU_STACK_SIZE bytes for each. */
     .section .bss

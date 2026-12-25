@@ -23,6 +23,8 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the constants are macros of thread.h and
  * gdt.h; CONTEXT_RESTORE is renamed context_restore.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type.
  */
 
 /*
@@ -95,6 +97,7 @@
 #ifdef __DOXYGEN__
 static void context_restore(void);
 #else
+    .type context_restore, @function
 context_restore:
     pop %r15
     pop %r14
@@ -104,6 +107,7 @@ context_restore:
     popfq
     pop %rbp
     ret
+    .size context_restore, . - context_restore
 #endif
 
 /**
@@ -170,6 +174,7 @@ context_restore:
 void ja_context_switch(jet_context_t **old_sp, jet_context_t *new_sp);
 #else
     .globl ja_context_switch
+    .type ja_context_switch, @function
 ja_context_switch:
     push %rbp
     pushfq
@@ -230,6 +235,7 @@ ja_context_switch:
 void ja_context_jump(jet_context_t *new_sp);
 #else
     .globl ja_context_jump
+    .type ja_context_jump, @function
 ja_context_jump:
     mov %rdi, %rsp
     jmp context_restore
@@ -286,6 +292,7 @@ ja_context_jump:
 void ja_kernel_thread(void);
 #else
     .globl ja_kernel_thread
+    .type ja_kernel_thread, @function
 ja_kernel_thread:
     call *%rbx
     // TODO: assert "no return"
@@ -349,6 +356,7 @@ ja_kernel_thread:
 void ja_context_restart(jet_stack_t sp, void (*entry)(void));
 #else
     .globl ja_context_restart
+    .type ja_context_restart, @function
 ja_context_restart:
     mov %rdi, %rsp
     mov %rsi, %rbx
@@ -414,6 +422,7 @@ void ja_context_restart_and_save(jet_stack_t sp, void (*entry)(void),
         jet_context_t **new_context_p);
 #else
     .globl ja_context_restart_and_save
+    .type ja_context_restart_and_save, @function
 ja_context_restart_and_save:
     lea -JA_CONTEXT_SIZE(%rdi), %rax
     mov %rax, (%rdx)
@@ -505,6 +514,7 @@ void ja_x86_64_user_jump(jet_stack_t stack_kernel,
     void (*entry_user)(void), jet_ustack_t stack_user);
 #else
     .globl ja_x86_64_user_jump
+    .type ja_x86_64_user_jump, @function
 ja_x86_64_user_jump:
     mov %rdi, %rsp
     sub $JA_RETURN_ADDRESS_SIZE, %rdx

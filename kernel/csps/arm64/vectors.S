@@ -34,6 +34,9 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the constants are macros of
  * arch/interrupt_frame.h, interrupt.h and <cpu/sysreg.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
+ * size.
  */
 
 /*
@@ -185,6 +188,7 @@ void ja_exception_vectors(void);
 #else
     .balign JA_VECTORS_ALIGN
     .globl ja_exception_vectors
+    .type ja_exception_vectors, %function
 ja_exception_vectors:
     VENTRY el1_sp0
     VENTRY el1_sp0
@@ -202,6 +206,7 @@ ja_exception_vectors:
     VENTRY el0_aarch32
     VENTRY el0_aarch32
     VENTRY el0_aarch32
+    .size ja_exception_vectors, . - ja_exception_vectors
 #endif
 
 /**
@@ -287,11 +292,13 @@ static void handler_entry(void);
 #else
 /* A handled exception: calls 'handler(frame)', then returns. */
 .macro HANDLER name, handler
+    .type \name, %function
 \name:
     SAVE_FRAME
     mov x0, sp
     bl \handler
     RESTORE_FRAME_AND_RETURN
+    .size \name, . - \name
 .endm
 
 HANDLER el1_sync, ja_exception_sync_kernel
@@ -353,12 +360,14 @@ static void unexpected_entry(void);
 #else
 /* An unexpected exception: calls ja_exception_unexpected(frame, kind). */
 .macro UNEXPECTED name, kind
+    .type \name, %function
 \name:
     SAVE_FRAME
     mov x0, sp
     mov x1, #\kind
     bl ja_exception_unexpected
 0:  b 0b
+    .size \name, . - \name
 .endm
 
 UNEXPECTED el1_sp0, JA_KIND_EL1_SP0

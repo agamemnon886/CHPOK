@@ -34,6 +34,8 @@
  * its requirements and design, followed by its prototype for Doxygen
  * (__DOXYGEN__) and its code; the places in struct jet_fp_store are
  * macros of space.h.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type.
  */
 
 /*
@@ -109,6 +111,7 @@
 void ja_fp_save(jet_fp_store_t *fp_store);
 #else
     .globl ja_fp_save
+    .type ja_fp_save, %function
 ja_fp_save:
     stp q0, q1, [x0, #(0 * JA_FP_Q_SIZE)]
     stp q2, q3, [x0, #(2 * JA_FP_Q_SIZE)]
@@ -185,6 +188,7 @@ ja_fp_save:
 void ja_fp_restore(jet_fp_store_t *fp_store);
 #else
     .globl ja_fp_restore
+    .type ja_fp_restore, %function
 ja_fp_restore:
     ldp q0, q1, [x0, #(0 * JA_FP_Q_SIZE)]
     ldp q2, q3, [x0, #(2 * JA_FP_Q_SIZE)]
@@ -248,6 +252,7 @@ ja_fp_restore:
 void ja_fp_init(void);
 #else
     .globl ja_fp_init
+    .type ja_fp_init, %function
 ja_fp_init:
     movi v0.2d, #0
     movi v1.2d, #0

@@ -34,6 +34,9 @@
  * frame of hv_guest_enter(), the kinds of exits and of faults and the
  * layout of the vector table are macros of <arch/arch.h> and
  * <arch/internal.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
+ * size.
  */
 
 /*
@@ -147,6 +150,7 @@
 uint64_t hv_guest_enter(hv_guest_regs_t *regs);
 #else
     .globl hv_guest_enter
+    .type hv_guest_enter, %function
 hv_guest_enter:
     stp x29, x30, [sp, #-HV_HOST_FRAME_SIZE]!
     stp x19, x20, [sp, #(1 * HV_HOST_PAIR_SIZE)]
@@ -179,6 +183,7 @@ hv_guest_enter:
     eret
     dsb nsh
     isb
+    .size hv_guest_enter, . - hv_guest_enter
 #endif
 
 /**
@@ -329,6 +334,7 @@ static void guest_exit_entry(void);
 #ifdef __DOXYGEN__
 static void guest_exit_common(void);
 #else
+    .type guest_exit_common, %function
 guest_exit_common:
     mrs x2, elr_el2
     mrs x3, spsr_el2
@@ -343,6 +349,7 @@ guest_exit_common:
     ldp x29, x30, [sp], #HV_HOST_FRAME_SIZE
     mov x0, x1
     ret
+    .size guest_exit_common, . - guest_exit_common
 #endif
 
 /**
@@ -456,6 +463,7 @@ void hv_el2_vectors(void);
 #else
     .balign HV_VECTORS_ALIGN
     .globl hv_el2_vectors
+    .type hv_el2_vectors, %function
 hv_el2_vectors:
     /* The current EL with SP_EL0 (never used). */
     .balign HV_VECTOR_ENTRY_SIZE
@@ -494,4 +502,5 @@ hv_el2_vectors:
     .balign HV_VECTOR_ENTRY_SIZE
     guest_exit HV_EXIT_AARCH32
     .balign HV_VECTOR_ENTRY_SIZE
+    .size hv_el2_vectors, . - hv_el2_vectors
 #endif
