@@ -42,7 +42,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-25: check_connection() looks for the
 # sources of the kernel and of P1, whichever of them GDB has stopped in.
 # interrupt_step() interrupts the 'next' of check_interrupt_step(), again if
-# GDB itself has taken the Ctrl-C.
+# GDB itself has taken the Ctrl-C. check_breakpoints_both() ends in P1,
+# whichever partition has stopped last. connect() connects again if GDB has got
+# the first answer of the server twice.
 # Run by another program than GDB, the script shows how to run it.
 
 import os
@@ -73,8 +75,13 @@ except ImportError:
 last_stop = {"signal": None}
 
 # The periods of the workers (100 ms) that connect() waits at most for the
-# partitions to create their processes.
+# partitions to create their processes, and check_breakpoints_both() for P1.
 MAX_PERIODS = 20
+
+# How often connect_to_server() connects at most, and what is in the error of
+# GDB if it has got the answer to its first request, qSupported, twice.
+MAX_CONNECTIONS = 3
+ANSWERED_TWICE = "'vMustReplyEmpty': PacketSize="
 
 # The number of the last Ctrl-C that the test asks run_gdb_test.sh for: the
 # first is for a running system, the others are for interrupt_step(), until one
@@ -109,8 +116,24 @@ def counter():
     return int(gdb.parse_and_eval("gdb_counter"))
 
 
+def connect_to_server():
+    """Connects GDB. QEMU starts the system only then, so on a busy machine the
+    first answer can take long. After the remotetimeout of GDB_commands, GDB
+    sends its first request again, the server answers both, and GDB takes the
+    second answer for that to its next request and gives up. The system is up by
+    then, so GDB connects again."""
+    for n in range(1, MAX_CONNECTIONS + 1):
+        try:
+            gdb.execute("target extended-remote " + os.environ["GDB_TARGET"])
+            return
+        except gdb.error as error:
+            if ANSWERED_TWICE not in str(error) or n == MAX_CONNECTIONS:
+                raise
+            print("GDB connects again: %s" % error)
+
+
 def connect():
-    gdb.execute("target extended-remote " + os.environ["GDB_TARGET"])
+    connect_to_server()
     # The server answers as soon as the kernel polls it, which may be before
     # the partitions have created their processes: the system runs on until
     # they have, a period of a worker at a time.
@@ -277,6 +300,13 @@ def check_breakpoints_both():
         check("breakpoint in both partitions %d" % i,
               frame_function() == "gdb_marker", str(frame_function()))
     check("both partitions stop", seen == {2, 3}, str(seen))
+    # The next checks go on from the worker of P1. After a stop in P2, GDB would
+    # take another thread of P1, maybe one without registers, from which it
+    # can't continue.
+    for _ in range(MAX_PERIODS):
+        if gdb.selected_inferior().num == 2:
+            break
+        gdb.execute("continue")
     gdb.execute("delete")
 
 
