@@ -54,12 +54,17 @@
  * <uapi/jetos_errno.h>, which is removed.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: ja_memory_block_place() is
- * declared.
+ * declared. jet_ustack_t is moved here from
+ * kernel/csps/x86_64/include/arch/space.h and
+ * kernel/csps/arm64/include/arch/space.h, which had the same code, and from
+ * their space.h what was the same there: ja_space_init(), the size of the
+ * memory of a partition, and the size of the pages and of the tables.
  */
 
 #ifndef JET_ASP_SPACE_H
 #define JET_ASP_SPACE_H
 
+#include <stdint.h>
 #include <types.h>
 #include <asp/cswitch.h>
 #include <common.h>
@@ -67,14 +72,14 @@
 #include <uapi/kernel_shared_data.h>
 #include <core/memblocks_config.h>
 
-/* 
- * Arch header should define:
- * 
- * type 'jet_ustack_t' - pointer to allocated user stack.
- *   Value 0 should be assignable and comparable to given type, and
- *   never corresponds to allocated stack.
+/**
+ * @typename jet_ustack_t
+ *
+ * @description
+ * The address of a user stack, allocated by ja_ustack_alloc(). 0 is never the
+ * address of a stack: it stands for none.
  */
-#include <arch/space.h>
+typedef uintptr_t jet_ustack_t;
 
 /**
  * @typename jet_space_id
@@ -109,8 +114,75 @@ typedef struct {
     size_t size; /**< Its size, in bytes. */
 } jet_space_layout_t;
 
-/* Fill layout for given user space. */
+/**
+ * @macroname POK_PARTITION_MEMORY_MAX_SIZE
+ *
+ * @description
+ * The maximum size of the memory of one partition, in bytes: 1 GiB, what one
+ * entry of a page directory pointer table (x86_64) or of a level-1 table
+ * (arm64) maps.
+ */
+#define POK_PARTITION_MEMORY_MAX_SIZE 0x40000000ULL
+
+/**
+ * @macroname POK_PARTITION_MEMORY_PHYS_START
+ *
+ * @description
+ * Beginning of the phys memory used for partitions:
+ * @p{BOARD_PARTITION_PHYS_START}, which the board/bsp.h of the board defines.
+ */
+#define POK_PARTITION_MEMORY_PHYS_START BOARD_PARTITION_PHYS_START
+
+/**
+ * @name Translation tables
+ * The geometry of the tables that translate the addresses of a space: the page
+ * tables of x86_64 and the translation tables of arm64. Pages and tables have
+ * 4 KiB on both. x86_64 has 4 levels (PML4_SHIFT to PT_SHIFT,
+ * kernel/csps/x86_64/space.h), and arm64 has 3, for 39-bit virtual addresses
+ * (L1_SHIFT to L3_SHIFT, include/csps/arm64/cpu/mmu.h).
+ * @{
+ */
+
+/**
+ * @macroname PAGE_SIZE
+ *
+ * @description
+ * The size of a page and of a table, in bytes: 4 KiB.
+ */
+#define PAGE_SIZE 0x1000U
+
+/**
+ * @macroname TABLE_ENTRIES
+ *
+ * @description
+ * The number of entries of a table, 64-bit words: 512.
+ */
+#define TABLE_ENTRIES 512U
+
+/**
+ * @macroname TABLE_INDEX
+ *
+ * @description
+ * The index of the entry of a virtual address in the table of a level.
+ *
+ * @params_macro
+ * @row{va, @d{The virtual address.}}
+ * @row{shift, @d{The shift of the level: PML4_SHIFT, PDPT_SHIFT, PD_SHIFT or
+ *   PT_SHIFT on x86_64; L1_SHIFT, L2_SHIFT or L3_SHIFT on arm64.}}
+ * @endtable
+ */
+#define TABLE_INDEX(va, shift) (((va) >> (shift)) & (TABLE_ENTRIES - 1U))
+
+/** @} */
+
+/*
+ * Build the tables of the kernel and of all spaces, and switch to those of the
+ * kernel (on arm64, this enables the MMU). Called by pok_arch_init().
+ */
 /** @prototypes */
+void ja_space_init(void);
+
+/* Fill layout for given user space. */
 void ja_space_layout_get(jet_space_id space_id,
     jet_space_layout_t* space_layout);
 

@@ -39,7 +39,8 @@
  * is removed: the kernel doesn't read it.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the memory blocks that are the
- * memory of a device have its physical address.
+ * memory of a device have its physical address. ja_space_t is in
+ * <asp/deployment.h>.
  */
 
 #include <config.h>
@@ -49,7 +50,7 @@
 #include <core/partition_arinc.h>
 #include <core/partition.h>
 #include <core/memblocks_config.h>
-#include <arch/deployment.h>
+#include <asp/deployment.h>
 
 {# C has no arrays of size 0: an empty array has one unused element, and
    no initializer (the code reads only the first <count> elements). #}

@@ -33,7 +33,8 @@
  * <cpu/sysreg.h>; CurrentEL is compared with CURRENTEL_EL2 as it is.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
- * size, and each one has its constants behind it.
+ * size, and each one has its constants behind it. The macros of the stack are
+ * in <asp/stack.h>, the same for x86_64.
  */
 
 /*
@@ -51,7 +52,7 @@
  * Entry of the kernel on arm64.
  */
 
-#include <arch/stack.h>
+#include <asp/stack.h>
 #include <cpu/sysreg.h>
 
 #ifndef __DOXYGEN__

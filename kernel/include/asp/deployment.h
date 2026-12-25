@@ -46,31 +46,32 @@
  * ja_space_t, the name of the type on arm64 too, so that the code that is
  * the same on both (kernel/csps/common) and the generated deployment.c use
  * one name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: moved from
+ * kernel/csps/x86_64/include/arch/deployment.h. The one of arm64,
+ * kernel/csps/arm64/include/arch/deployment.h, is removed: it differed only in
+ * the name of the last member of ja_space_t, which is table_base on both (it
+ * was cr3 and ttbr0).
  */
 
 /* Definitions which are used in deployment.c */
 
-#ifndef JET_X86_64_DEPLOYMENT_H
-#define JET_X86_64_DEPLOYMENT_H
+#ifndef JET_ASP_DEPLOYMENT_H
+#define JET_ASP_DEPLOYMENT_H
 
 #include <stdint.h>
 #include <stddef.h>
 
-/*
- * Description of one user space.
- */
 /**
  * @typename ja_space_t
  *
  * @description
  * Description of one user space (one for each partition with memory, in
- * ja_spaces of deployment.c). Each architecture defines it in its
- * arch/deployment.h; the two definitions differ only in the last member, the
- * top-level translation table of the space (cr3 on x86_64, ttbr0 on arm64).
+ * ja_spaces of deployment.c).
  */
 typedef struct {
     /**
-     * x86_64: Physical address of memory chunk.
+     * Physical address of memory chunk.
      *
      * If it is set to 0 in deployment.c, it will be filled upon space
      * initialization.
@@ -78,47 +79,49 @@ typedef struct {
     uintptr_t   phys_base;
 
     /**
-     * x86_64: Size of the memory (code and static data).
+     * Size of the memory (code and static data).
      *
      * Set in deployment.c.
      */
     size_t      size_normal;
     /**
-     * x86_64: Size of the memory (heap).
+     * Size of the memory (heap).
      *
      * Set in deployment.c.
      */
     size_t      size_heap;
     /**
-     * x86_64: Size of the memory for stacks.
+     * Size of the memory for stacks.
      *
      * Set in deployment.c.
      */
     size_t size_stack;
 
     /**
-     * x86_64: Total size for partition's use.
+     * Total size for partition's use.
      *
      * Calculated upon space initialization.
      */
     size_t size_total;
     /**
-     * x86_64: Offset from the beginning of the space to the ending of the heap.
+     * Offset from the beginning of the space to the ending of the heap.
      *
      * Calculated upon space initialization.
      */
     size_t heap_end;
     /**
-     * x86_64: Memory currently used for stacks.
+     * Memory currently used for stacks.
      */
     size_t size_stack_used;
 
     /**
-     * x86_64: Value of CR3 (top-level page table) for this space.
+     * Value of the register that gives the processor the top-level translation
+     * table of this space: CR3 on x86_64, TTBR0_EL1 (translation table and
+     * ASID) on arm64.
      *
      * Calculated upon space initialization.
      */
-    uint64_t cr3;
+    uint64_t table_base;
 } ja_space_t;
 
 /*
@@ -129,4 +132,4 @@ typedef struct {
 extern ja_space_t ja_spaces[];
 extern uint32_t ja_spaces_n;
 
-#endif /* JET_X86_64_DEPLOYMENT_H */
+#endif /* JET_ASP_DEPLOYMENT_H */

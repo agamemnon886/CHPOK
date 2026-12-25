@@ -26,7 +26,8 @@
  * arch/stack.h, <cpu/regs.h> and <common/multiboot.h>.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines and the multiboot
- * header have a type and a size.
+ * header have a type and a size. The macros of the stack are in <asp/stack.h>,
+ * the same for arm64.
  */
 
 /*
@@ -51,7 +52,7 @@
  */
 
 #include "gdt.h"
-#include <arch/stack.h>
+#include <asp/stack.h>
 /* Shared with the hypervisor. */
 #include <cpu/regs.h>
 #include <common/multiboot.h>

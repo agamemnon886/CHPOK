@@ -37,6 +37,8 @@
  * function declarations of a header are hidden by the prototypes commands.
  * Modified by Kirill Brazhnikov, 2026-12-13: the vectors of
  * interrupt_entries.S and the layout of its stubs are macros here.
+ * Modified by Kirill Brazhnikov, 2026-12-25: process_syscall() is declared in
+ * <asp/arch.h> and ja_gdb_trap() in <asp/gdb.h>, the same for arm64.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -134,6 +136,7 @@
 
 #include <config.h>
 #include <types.h>
+#include <asp/arch.h>
 #include <arch/interrupt_frame.h>
 #include <stdint.h>
 #include <core/error.h>
@@ -145,23 +148,7 @@ void ja_idt_init(void);
 /* Called from interrupt_entries.S for every interrupt. */
 void ja_interrupt_handler(interrupt_frame* frame);
 
-void process_syscall(interrupt_frame* frame);
-
 /** @endprototypes */
-
-#ifdef POK_NEEDS_GDB
-/*
- * Debug or breakpoint exception: pass it to the GDB server (gdb.c).
- *
- * Return FALSE if it isn't for the GDB server, so it is handled as an
- * ordinary exception.
- */
-/** @prototypes */
-pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t vector,
-    pok_bool_t from_user);
-
-/** @endprototypes */
-#endif /* POK_NEEDS_GDB */
 
 /**
  * @typename idt_entry_t

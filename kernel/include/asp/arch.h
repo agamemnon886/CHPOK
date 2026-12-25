@@ -42,6 +42,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: KERNEL_STACK_SIZE_DEFAULT
  * is the size of every stack of the kernel but that of the boot, and a build
  * may define another one (misc/SConscript does for SANITIZE=1 and COVERAGE=1).
+ * ja_bsp_init() and process_syscall(), which x86_64 and arm64 both have, are
+ * declared here; pok_arch_init() is declared once.
  */
 
 /* Unsorted arch-specific functions. */
@@ -50,6 +52,7 @@
 #define JET_ASP_ARCH_H
 
 #include <types.h>
+#include <asp/cswitch.h>
 
 // TODO: Where should be that definition?
 
@@ -92,8 +95,17 @@ void ja_inf_loop(void);
 /* Architecture initialization, called from the boot code (entry.S). */
 void pok_arch_init(void);
 
-/* Architecture initialization, called from the boot code (entry.S). */
-void pok_arch_init(void);
+/*
+ * Initialize all board-specific stuff. Each board defines it (kernel/bsps), and
+ * pok_arch_init() calls it, on arm64 with the MMU enabled.
+ */
+void ja_bsp_init(void);
+
+/*
+ * Handle a syscall from user space, whose arguments are in the registers of the
+ * frame. The interrupt handler of each architecture calls it.
+ */
+void process_syscall(interrupt_frame* frame);
 
 /*
  * reset cpu

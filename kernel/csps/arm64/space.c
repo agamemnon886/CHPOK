@@ -104,7 +104,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: map_user_page() maps the memory of
  * a device without caching it, and memory_blocks_init() takes the place of a
- * block from ja_memory_block_place().
+ * block from ja_memory_block_place(). ja_space_t is in <asp/deployment.h>, the
+ * same type on both architectures, with the member table_base (it was ttbr0).
  */
 
 /**
@@ -142,7 +143,7 @@
 #include <asp/arch.h>
 #include <asp/alloc.h>
 #include <asp/space.h>
-#include <arch/deployment.h>
+#include <asp/deployment.h>
 #include <core/debug.h>
 #include <core/memblocks_config.h>
 
@@ -553,7 +554,7 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *   from 1 to @p ja_spaces_n and below @p{MAX_PID} whose right of the block
  *   (@p{pid_to_rights[space_id]}) is not @p{MB_CONFIG_NO_ACCESS},
  *   @p memory_blocks_init() shall call @p map_user_page(), for each page of the
- *   block, with the top table of the space (the address in @p ttbr0 of
+ *   block, with the top table of the space (the address in @p table_base of
  *   @p{ja_spaces[space_id - 1]}), @p virt_addr plus the offset of the page, the
  *   result of @p ja_memory_block_place() plus the offset, whether the right is
  *   @p{MB_CONFIG_READ_WRITE}, @p{FALSE} and @p is_device of the block.
@@ -609,7 +610,7 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *       2. If @p rights is equal to @p{MB_CONFIG_NO_ACCESS}:
  *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
  *          1. Go on with the next pass of the loop.
- *       3. Set @p l1 to @p{(uint64_t*)(ja_spaces[space_id - 1U].ttbr0 &}
+ *       3. Set @p l1 to @p{(uint64_t*)(ja_spaces[space_id - 1U].table_base &}
  *          @p{0x0000fffffffff000ULL)}.
  *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
  *       4. Set @p offset to @p{0U}; then while @p offset is less than @p size,
@@ -661,7 +662,7 @@ static void memory_blocks_init(uintptr_t phys_first)
             }
 
             uint64_t* l1 =
-                (uint64_t*)(ja_spaces[space_id - 1U].ttbr0
+                (uint64_t*)(ja_spaces[space_id - 1U].table_base
                             & 0x0000fffffffff000ULL);
             for (size_t offset = 0U; offset < size; offset += PAGE_SIZE)
             {
@@ -944,12 +945,12 @@ void ja_user_space_jump(
  *   @p pok_fatal() with @p{"Not enough memory for partitions"}.
  *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_INIT_03}
  * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_INIT_08}: @p ja_space_init() shall set
- *   @p ttbr0 of a space to the result of @p l1_table_create() with the index of
- *   the space plus 1 at @p{TTBR_ASID_SHIFT}, and call @p map_user_page() with
- *   that table, @p{POK_PARTITION_MEMORY_BASE} plus the offset, @p phys_base
- *   plus the offset, @p{TRUE}, whether the offset is less than @p size_normal
- *   and @p{FALSE}, for each offset from 0 below @p size_total in steps of
- *   @p{PAGE_SIZE}.
+ *   @p table_base of a space to the result of @p l1_table_create() with the
+ *   index of the space plus 1 at @p{TTBR_ASID_SHIFT}, and call
+ *   @p map_user_page() with that table, @p{POK_PARTITION_MEMORY_BASE} plus the
+ *   offset, @p phys_base plus the offset, @p{TRUE}, whether the offset is less
+ *   than @p size_normal and @p{FALSE}, for each offset from 0 below
+ *   @p size_total in steps of @p{PAGE_SIZE}.
  *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_INIT_02}
  * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_INIT_09}: After the spaces,
  *   @p ja_space_init() shall call @p memory_blocks_init() with the next free
@@ -1019,7 +1020,7 @@ void ja_user_space_jump(
  *           @p{POK_PARTITION_MEMORY_BASE + offset},
  *           @p{space->phys_base + offset}, @p{TRUE},
  *           @p{offset < space->size_normal} and @p{FALSE}.
- *    12. Set @p{space->ttbr0} to
+ *    12. Set @p{space->table_base} to
  *        @p{(uint64_t)l1 | (((uint64_t) i + 1U) << TTBR_ASID_SHIFT)}.
  *        @llrref{LLRQ_SPACE_ARM64_JA_SPACE_INIT_08}
  * 4. Call @p memory_blocks_init() with the argument @p phys_start.
@@ -1094,7 +1095,8 @@ void ja_space_init(void)
                 FALSE);
         }
 
-        space->ttbr0 = (uint64_t)l1 | (((uint64_t) i + 1U) << TTBR_ASID_SHIFT);
+        space->table_base =
+            (uint64_t)l1 | (((uint64_t) i + 1U) << TTBR_ASID_SHIFT);
     }
 
     memory_blocks_init(phys_start);
@@ -1145,9 +1147,10 @@ void ja_space_init(void)
  *   TTBR0_EL1 or calling @p ja_gdb_hw_program().
  *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01}
  * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02}: If @p space_id is not
- *   @p current_space_id and is not 0, @p ja_space_switch() shall write @p ttbr0
- *   of @p{ja_spaces[space_id - 1]} to TTBR0_EL1 (@p write_sysreg()), call
- *   @p isb() and set @p current_space_id to @p space_id.
+ *   @p current_space_id and is not 0, @p ja_space_switch() shall write
+ *   @p table_base of @p{ja_spaces[space_id - 1]} to TTBR0_EL1
+ *   (@p write_sysreg()), call @p isb() and set @p current_space_id to
+ *   @p space_id.
  *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01}
  * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}: If @p space_id is not
  *   @p current_space_id and is 0, @p ja_space_switch() shall write
@@ -1165,7 +1168,7 @@ void ja_space_init(void)
  *    1. Return.
  * 2. If @p space_id is not equal to @p{0U}:
  *    @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_02}
- *    1. Set @p ttbr0 to @p{ja_spaces[space_id - 1U].ttbr0}.
+ *    1. Set @p ttbr0 to @p{ja_spaces[space_id - 1U].table_base}.
  * 3. Otherwise: @llrref{LLRQ_SPACE_ARM64_JA_SPACE_SWITCH_03}
  *    1. Set @p ttbr0 to @p kernel_ttbr0.
  * 4. Use the macro @p write_sysreg() with the arguments @p ttbr0_el1 and
@@ -1192,7 +1195,7 @@ void ja_space_switch (jet_space_id space_id)
     uint64_t ttbr0;
 
     if (space_id != 0U) {
-        ttbr0 = ja_spaces[space_id - 1U].ttbr0;
+        ttbr0 = ja_spaces[space_id - 1U].table_base;
     } else {
         ttbr0 = kernel_ttbr0;
     }

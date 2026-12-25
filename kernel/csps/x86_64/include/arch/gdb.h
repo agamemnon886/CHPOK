@@ -40,6 +40,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: JA_GDB_REGISTER_SIZE_MAX, the
+ * same on arm64, is moved to <asp/gdb.h>.
  */
 
 #ifndef JET_X86_64_GDB_H
@@ -70,15 +73,6 @@
  * kernel/csps/arm64/include/arch/gdb.h).
  */
 #define JA_GDB_NUM_REGS 57U
-
-/**
- * @macroname JA_GDB_REGISTER_SIZE_MAX
- *
- * @description
- * Size of the largest register (xmm on x86_64, v0-v31 on arm64: 16 bytes on
- * both).
- */
-#define JA_GDB_REGISTER_SIZE_MAX 16U
 
 /**
  * @macroname JA_GDB_REG_FP

@@ -104,7 +104,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: map_user_page() maps the memory of
  * a device without caching it, and memory_blocks_init() takes the place of a
- * block from ja_memory_block_place().
+ * block from ja_memory_block_place(). ja_space_t is in <asp/deployment.h>, the
+ * same type on both architectures, with the member table_base (it was cr3).
  */
 
 /**
@@ -138,7 +139,7 @@
 #include <asp/arch.h>
 #include <asp/alloc.h>
 #include <asp/space.h>
-#include <arch/deployment.h>
+#include <asp/deployment.h>
 #include <core/debug.h>
 #include <core/memblocks_config.h>
 
@@ -572,7 +573,7 @@ static void map_user_page(uint64_t* pml4, uint64_t va, uint64_t pa,
  *   from 1 to @p ja_spaces_n and below @p{MAX_PID} whose right of the block
  *   (@p{pid_to_rights[space_id]}) is not @p{MB_CONFIG_NO_ACCESS},
  *   @p memory_blocks_init() shall call @p map_user_page(), for each page of the
- *   block, with the top table of the space (@p cr3 of
+ *   block, with the top table of the space (@p table_base of
  *   @p{ja_spaces[space_id - 1]}), @p virt_addr plus the offset of the page, the
  *   result of @p ja_memory_block_place() plus the offset, whether the right is
  *   @p{MB_CONFIG_READ_WRITE}, @p{FALSE} and @p is_device of the block.
@@ -626,7 +627,7 @@ static void map_user_page(uint64_t* pml4, uint64_t va, uint64_t pa,
  *       2. If @p rights is equal to @p{MB_CONFIG_NO_ACCESS}:
  *          @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04}
  *          1. Go on with the next pass of the loop.
- *       3. Set @p pml4 to @p{(uint64_t*)ja_spaces[space_id - 1U].cr3}.
+ *       3. Set @p pml4 to @p{(uint64_t*)ja_spaces[space_id - 1U].table_base}.
  *          @llrref{LLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03}
  *       4. Set @p offset to @p{0U}; then while @p offset is less than @p size,
  *          repeat (after each pass: add @p{PAGE_SIZE} to @p offset):
@@ -676,7 +677,7 @@ static void memory_blocks_init(uintptr_t phys_first)
                 continue;
             }
 
-            uint64_t* pml4 = (uint64_t*)ja_spaces[space_id - 1U].cr3;
+            uint64_t* pml4 = (uint64_t*)ja_spaces[space_id - 1U].table_base;
             for (size_t offset = 0U; offset < size; offset += PAGE_SIZE)
             {
                 map_user_page(pml4, virt + offset, phys + offset,
@@ -841,7 +842,7 @@ void ja_user_space_jump(
  *   @p pok_fatal() with @p{"Not enough memory for partitions"}.
  *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_INIT_03}
  * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}: @p ja_space_init() shall set
- *   @p cr3 of a space to the result of @p pml4_create() and call
+ *   @p table_base of a space to the result of @p pml4_create() and call
  *   @p map_user_page() with that table, @p{POK_PARTITION_MEMORY_BASE} plus the
  *   offset, @p phys_base plus the offset, @p{TRUE}, whether the offset is less
  *   than @p size_normal and @p{FALSE}, for each offset from 0 below
@@ -921,7 +922,7 @@ void ja_user_space_jump(
  *           @p{POK_PARTITION_MEMORY_BASE + offset},
  *           @p{space->phys_base + offset}, @p{TRUE},
  *           @p{offset < space->size_normal} and @p{FALSE}.
- *    12. Set @p{space->cr3} to @p{(uint64_t)pml4}.
+ *    12. Set @p{space->table_base} to @p{(uint64_t)pml4}.
  *        @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_08}
  * 6. Call @p memory_blocks_init() with the argument @p phys_start.
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_INIT_09}
@@ -1006,7 +1007,7 @@ void ja_space_init(void)
                 FALSE);
         }
 
-        space->cr3 = (uint64_t)pml4;
+        space->table_base = (uint64_t)pml4;
     }
 
     memory_blocks_init(phys_start);
@@ -1054,8 +1055,8 @@ void ja_space_init(void)
  *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
  * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}: If @p space_id is not
  *   @p current_space_id and is not 0, @p ja_space_switch() shall call
- *   @p cpu_write_cr3() once with @p cr3 of @p{ja_spaces[space_id - 1]} and set
- *   @p current_space_id to @p space_id.
+ *   @p cpu_write_cr3() once with @p table_base of @p{ja_spaces[space_id - 1]}
+ *   and set @p current_space_id to @p space_id.
  *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
  * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}: If @p space_id is not
  *   @p current_space_id and is 0, @p ja_space_switch() shall call
@@ -1069,7 +1070,7 @@ void ja_space_init(void)
  *    1. Return.
  * 2. If @p space_id is not equal to @p{0U}:
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
- *    1. Set @p cr3 to @p{ja_spaces[space_id - 1U].cr3}.
+ *    1. Set @p cr3 to @p{ja_spaces[space_id - 1U].table_base}.
  * 3. Otherwise: @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
  *    1. Set @p cr3 to @p kernel_cr3.
  * 4. Call @p cpu_write_cr3() with the argument @p cr3.
@@ -1091,7 +1092,7 @@ void ja_space_switch (jet_space_id space_id)
     uint64_t cr3;
 
     if (space_id != 0U) {
-        cr3 = ja_spaces[space_id - 1U].cr3;
+        cr3 = ja_spaces[space_id - 1U].table_base;
     } else {
         cr3 = kernel_cr3;
     }

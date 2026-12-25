@@ -33,6 +33,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_bsp_init(), which every board
+ * has, is declared in <asp/arch.h>.
  */
 
 #ifndef JA_X86_64_BSP_BSP_H
@@ -51,11 +54,8 @@
  */
 #include <board/bsp.h>
 
-/* Initialize all board-specific stuff. */
-/** @prototypes */
-void ja_bsp_init(void);
-
 /* Called when interrupt from the timer occures. */
+/** @prototypes */
 void ja_bsp_process_timer(interrupt_frame* frame);
 /** @endprototypes */
 

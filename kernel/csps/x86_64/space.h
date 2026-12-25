@@ -38,7 +38,9 @@
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
  * Modified by Kirill Brazhnikov, 2026-12-25: the bits for the memory of a
- * device (PTE_PWT, PTE_PCD, PTE_DEVICE).
+ * device (PTE_PWT, PTE_PCD, PTE_DEVICE). What arm64 has too is in
+ * <asp/space.h>: ja_space_init(), POK_PARTITION_MEMORY_MAX_SIZE,
+ * POK_PARTITION_MEMORY_PHYS_START, PAGE_SIZE, TABLE_ENTRIES and TABLE_INDEX().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -48,7 +50,7 @@
 
 #include <types.h>
 #include "thread.h"
-#include <arch/deployment.h>
+#include <asp/deployment.h>
 #include <bsp/bsp.h>
 #include <stdint.h>
 #include <asp/space.h>
@@ -74,30 +76,6 @@
  */
 #define POK_PARTITION_MEMORY_BASE 0x40000000ULL
 
-/**
- * @macroname POK_PARTITION_MEMORY_MAX_SIZE
- *
- * @description
- * Maximum size of the memory of one partition (one PDPT entry on x86_64, one
- * level-1 entry on arm64: the same on both).
- */
-#define POK_PARTITION_MEMORY_MAX_SIZE 0x40000000ULL
-
-/**
- * @macroname POK_PARTITION_MEMORY_PHYS_START
- *
- * @description
- * Beginning of the phys memory used for partitions (the board's, on x86_64 and
- * arm64).
- */
-#define POK_PARTITION_MEMORY_PHYS_START BOARD_PARTITION_PHYS_START
-
-/* Build page tables for all spaces and switch to the kernel's ones. */
-/** @prototypes */
-void ja_space_init(void);
-
-/** @endprototypes */
-
 /*
  * Area for fxsave64/fxrstor64: the x87, MMX and SSE registers of a user
  * thread (see ja_fp_save()). The GDB server reads and writes it too.
@@ -122,27 +100,10 @@ struct jet_fp_store
 
 /**
  * @name Page tables
- * The geometry of the 4-level page tables (4 KiB pages, 2 MiB large pages).
+ * The levels of the 4-level page tables (4 KiB pages, 2 MiB large pages); the
+ * size of a table is in <asp/space.h>.
  * @{
  */
-
-/**
- * @macroname PAGE_SIZE
- *
- * @description
- * The size of a page and of a page table, in bytes. The same on arm64
- * (kernel/csps/arm64/space.h: a page and a translation table).
- */
-#define PAGE_SIZE 0x1000U
-
-/**
- * @macroname TABLE_ENTRIES
- *
- * @description
- * The number of entries of a page table (the same for a translation table on
- * arm64, kernel/csps/arm64/space.h).
- */
-#define TABLE_ENTRIES 512U
 
 /**
  * @macroname PML4_SHIFT
@@ -175,21 +136,6 @@ struct jet_fp_store
  * The shift of the page table index in a virtual address.
  */
 #define PT_SHIFT 12
-
-/**
- * @macroname TABLE_INDEX
- *
- * @description
- * The index of the entry of a virtual address in the table of a level (the
- * same on arm64, kernel/csps/arm64/space.h, with its L1_SHIFT,
- * L2_SHIFT and L3_SHIFT).
- *
- * @params_macro
- * @row{va, @d{The virtual address.}}
- * @row{shift, @d{PML4_SHIFT, PDPT_SHIFT, PD_SHIFT or PT_SHIFT.}}
- * @endtable
- */
-#define TABLE_INDEX(va, shift) (((va) >> (shift)) & (TABLE_ENTRIES - 1U))
 
 /** @} */
 

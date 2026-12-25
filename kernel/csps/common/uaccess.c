@@ -74,6 +74,9 @@
  * built for both architectures; it uses ja_space_t, the type of both (it
  * was ja_x86_64_space_t and ja_arm64_space_t); the identifiers of its
  * requirements no longer name the architecture.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_space_t is in
+ * <asp/deployment.h>.
  */
 
 /**
@@ -85,7 +88,7 @@
 
 #include <asp/uaccess.h>
 #include <assert.h>
-#include <arch/deployment.h>
+#include <asp/deployment.h>
 
 /* The private header of the architecture (kernel/csps/<arch>). */
 #include "space.h"

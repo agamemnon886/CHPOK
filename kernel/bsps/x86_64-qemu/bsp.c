@@ -42,6 +42,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_bsp_init() is declared in
+ * <asp/arch.h>.
  */
 
 /**
@@ -53,6 +56,7 @@
 #include "cons.h"
 #include "pit.h"
 #include "pic.h"
+#include <asp/arch.h>
 #include <asp/entries.h>
 
 #include <assert.h>

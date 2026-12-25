@@ -53,6 +53,10 @@
  * exceptions and the layout of the vector table are macros here, which
  * vectors.S includes; the C declarations are left out for assembly
  * (__ASSEMBLER__).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: jet_stack_t is defined in
+ * <asp/stack.h>, the same for x86_64; process_syscall() is declared in
+ * <asp/arch.h> and ja_gdb_trap() in <asp/gdb.h>.
  */
 
 #ifndef POK_ARM64_INTERRUPT_H
@@ -135,8 +139,9 @@
 
 #include <config.h>
 #include <types.h>
+#include <asp/arch.h>
 #include <asp/space.h>
-#include <arch/stack.h>
+#include <asp/stack.h>
 #include <arch/interrupt_frame.h>
 
 /**
@@ -299,9 +304,6 @@ void ja_exception_sync_kernel(interrupt_frame* frame);
 void ja_exception_irq_kernel(interrupt_frame* frame);
 void ja_exception_irq_user(interrupt_frame* frame);
 void ja_exception_unexpected(interrupt_frame* frame, int32_t kind);
-
-/* Handle 'svc' from user space. */
-void process_syscall(interrupt_frame* frame);
 /** @endprototypes */
 
 #ifdef POK_NEEDS_GDB
@@ -334,16 +336,6 @@ void ja_gdb_exception_leave(interrupt_frame* frame);
  * (ja_user_space_jump()).
  */
 void ja_gdb_user_jump(jet_stack_t stack_kernel);
-
-/*
- * Synchronous exception of class 'ec' (ESR_EL1.EC): if it is a breakpoint,
- * single step or watchpoint, pass it to the GDB server.
- *
- * Return FALSE if it isn't for the GDB server, so it is handled as an
- * ordinary exception.
- */
-pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t ec,
-    pok_bool_t from_user);
 
 /*
  * Enable the hardware breakpoints and watchpoints of the kernel and of

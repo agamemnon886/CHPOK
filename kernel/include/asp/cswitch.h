@@ -35,6 +35,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_kernel_thread() is declared
+ * here, once for x86_64 and arm64 (it was in their thread.h).
  */
 
 #ifndef JET_ASP_CSWITCH_H
@@ -101,6 +104,12 @@ void ja_context_restart(jet_stack_t sp, void (*entry)(void));
  */
 void ja_context_restart_and_save(jet_stack_t sp, void (*entry)(void),
         jet_context_t** new_context_p);
+
+/*
+ * This function starts kernel thread and is defined in cswitch.S. A context
+ * that ja_context_init() makes goes on there.
+ */
+void ja_kernel_thread(void);
 
 /** @endprototypes */
 

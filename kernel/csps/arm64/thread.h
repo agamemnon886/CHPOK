@@ -48,6 +48,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: the places of the registers in
  * struct jet_context and its size are macros here, which cswitch.S includes;
  * the C declarations are left out for assembly (__ASSEMBLER__).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_kernel_thread() is declared
+ * in <asp/cswitch.h>.
  */
 
 #ifndef POK_ARM64_THREAD_H
@@ -162,11 +165,6 @@ struct jet_context
   uint64_t daif;  /**< arm64: the interrupt mask (DAIF). */
   uint64_t pad;   /**< arm64: padding to a multiple of 16 bytes. */
 };
-
-/* This function starts kernel thread and is defined in cswitch.S.*/
-/** @prototypes */
-void ja_kernel_thread(void);
-/** @endprototypes */
 
 #endif /* !__ASSEMBLER__ */
 

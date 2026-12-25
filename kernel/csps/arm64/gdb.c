@@ -76,6 +76,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator; the C17 spelling __asm__ of the keyword asm.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_gdb_trap() is declared in
+ * <asp/gdb.h>, for both architectures, with the parameter exception (the
+ * class).
  */
 
 /**
@@ -3975,7 +3979,7 @@ static pok_bool_t watchpoint_trap(interrupt_frame* frame,
  * @params
  * @table
  * @row{frame, interrupt_frame *, [in,out] The exception frame.}
- * @row{ec, uint32_t, [in] The exception class.}
+ * @row{exception, uint32_t, [in] The class of the exception.}
  * @row{from_user, pok_bool_t, [in] Whether it came from user space.}
  * @endtable
  *
@@ -4010,34 +4014,34 @@ static pok_bool_t watchpoint_trap(interrupt_frame* frame,
  *     LLRQ_GDB_ARM64_JA_GDB_TRAP_05}
  *
  * @llr
- * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}: If @p ec is @p{EC_BRK64},
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_01}: If @p exception is @p{EC_BRK64},
  *   @p ja_gdb_trap() shall return the result of @p brk_trap() for @p frame and
  *   @p from_user.
  *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
  *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}: If @p ec is @p{EC_STEP_LOWER} or
- *   @p{EC_STEP_CUR}, @p ja_gdb_trap() shall return the result of @p step_trap()
- *   for @p frame.
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_02}: If @p exception is @p{EC_STEP_LOWER}
+ *   or @p{EC_STEP_CUR}, @p ja_gdb_trap() shall return the result of
+ *   @p step_trap() for @p frame.
  *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
  *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}: If @p ec is @p{EC_BREAKPOINT_LOWER}
- *   or @p{EC_BREAKPOINT_CUR}, @p ja_gdb_trap() shall return the result of
- *   @p breakpoint_trap() for @p frame and @p from_user.
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_03}: If @p exception is
+ *   @p{EC_BREAKPOINT_LOWER} or @p{EC_BREAKPOINT_CUR}, @p ja_gdb_trap() shall
+ *   return the result of @p breakpoint_trap() for @p frame and @p from_user.
  *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
  *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}: If @p ec is @p{EC_WATCHPOINT_LOWER}
- *   or @p{EC_WATCHPOINT_CUR}, @p ja_gdb_trap() shall return the result of
- *   @p watchpoint_trap() for @p frame and @p from_user.
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_04}: If @p exception is
+ *   @p{EC_WATCHPOINT_LOWER} or @p{EC_WATCHPOINT_CUR}, @p ja_gdb_trap() shall
+ *   return the result of @p watchpoint_trap() for @p frame and @p from_user.
  *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_01, HLRQ_GDB_ARM64_JA_GDB_TRAP_02,
  *     HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
- * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}: If @p ec is none of @p{EC_BRK64},
- *   @p{EC_STEP_LOWER}, @p{EC_STEP_CUR}, @p{EC_BREAKPOINT_LOWER},
+ * - @llrid{LLRQ_GDB_ARM64_JA_GDB_TRAP_05}: If @p exception is none of
+ *   @p{EC_BRK64}, @p{EC_STEP_LOWER}, @p{EC_STEP_CUR}, @p{EC_BREAKPOINT_LOWER},
  *   @p{EC_BREAKPOINT_CUR}, @p{EC_WATCHPOINT_LOWER} and @p{EC_WATCHPOINT_CUR},
  *   @p ja_gdb_trap() shall return @p{FALSE} without calling a trap function.
  *   @traced_from{HLRQ_GDB_ARM64_JA_GDB_TRAP_03}
  *
  * @design
- * 1. Depending on @p{ec}: @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01},
+ * 1. Depending on @p{exception}: @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_01},
  *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_02},
  *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_03},
  *    @llrref{LLRQ_GDB_ARM64_JA_GDB_TRAP_04},
@@ -4076,12 +4080,12 @@ static pok_bool_t watchpoint_trap(interrupt_frame* frame,
  * - breakpoint_trap()
  * - watchpoint_trap()
  */
-pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t ec,
+pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t exception,
     pok_bool_t from_user)
 {
     pok_bool_t handled;
 
-    switch (ec)
+    switch (exception)
     {
     case EC_BRK64:
         handled = brk_trap(frame, from_user);

@@ -38,6 +38,8 @@
  * macros here (JA_CONTEXT_SIZE, the flags register of a process, the size of
  * a return address), which cswitch.S includes; the C declarations are left
  * out for assembly (__ASSEMBLER__).
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_kernel_thread() is declared
+ * in <asp/cswitch.h>.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -145,11 +147,6 @@ struct jet_context
   uint64_t ret;    /**< x86_64: the return address, where the thread
                         continues. */
 };
-
-/* This function starts kernel thread and is defined in cswitch.S.*/
-/** @prototypes */
-void ja_kernel_thread(void);
-/** @endprototypes */
 
 #endif /* !__ASSEMBLER__ */
 

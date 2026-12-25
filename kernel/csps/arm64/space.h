@@ -42,7 +42,9 @@
  * jet_fp_store is described by macros here, which fp.S includes; the C
  * declarations are left out for assembly (__ASSEMBLER__).
  * Modified by Kirill Brazhnikov, 2026-12-25: the descriptor of the memory of a
- * device (DESC_USER_DEVICE).
+ * device (DESC_USER_DEVICE). What x86_64 has too is in <asp/space.h>:
+ * ja_space_init(), POK_PARTITION_MEMORY_MAX_SIZE,
+ * POK_PARTITION_MEMORY_PHYS_START, PAGE_SIZE, TABLE_ENTRIES and TABLE_INDEX().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -87,7 +89,7 @@
 #ifndef __ASSEMBLER__
 
 #include <types.h>
-#include <arch/deployment.h>
+#include <asp/deployment.h>
 #include <bsp/bsp.h>
 #include <stdint.h>
 #include <asp/space.h>
@@ -107,26 +109,6 @@
 #define POK_PARTITION_MEMORY_BASE 0x100000000ULL
 
 /*
- * Maximum size of the memory of one partition (one level-1 entry).
- *
- * Documented with its x86_64 definition: kernel/csps/x86_64/space.h.
- */
-#define POK_PARTITION_MEMORY_MAX_SIZE 0x40000000ULL
-
-/*
- * Beginning of the phys memory used for partitions.
- *
- * Documented with its x86_64 definition: kernel/csps/x86_64/space.h.
- */
-#define POK_PARTITION_MEMORY_PHYS_START BOARD_PARTITION_PHYS_START
-
-/* Build translation tables for all spaces and enable the MMU. */
-/** @prototypes */
-void ja_space_init(void);
-
-/** @endprototypes */
-
-/*
  * FP/SIMD registers of a user thread: the area that ja_fp_save() fills and
  * ja_fp_restore() loads. The GDB server reads and writes it too.
  *
@@ -140,30 +122,6 @@ struct jet_fp_store
   uint64_t fpcr; /**< arm64: FPCR. */
   uint64_t fpsr; /**< arm64: FPSR. */
 };
-
-/**
- * @name Translation tables
- * The geometry of the translation tables (4 KiB granule, 3 levels, 39-bit
- * virtual addresses).
- * @{
- */
-
-/*
- * The same on x86_64 and arm64; documented with its x86_64 definition:
- * kernel/csps/x86_64/space.h. */
-#define PAGE_SIZE 0x1000U
-
-/*
- * The same on x86_64 and arm64; documented with its x86_64 definition:
- * kernel/csps/x86_64/space.h. */
-#define TABLE_ENTRIES 512U
-
-/*
- * The same on x86_64 and arm64; documented with its x86_64 definition:
- * kernel/csps/x86_64/space.h. */
-#define TABLE_INDEX(va, shift) (((va) >> (shift)) & (TABLE_ENTRIES - 1U))
-
-/** @} */
 
 /**
  * @name Descriptor bits

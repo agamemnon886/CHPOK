@@ -96,7 +96,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: ja_memory_block_place(), which
  * gives a memory block its RAM (from memory_blocks_init() of both
- * architectures) or the place of its device.
+ * architectures) or the place of its device. ja_space_t is in
+ * <asp/deployment.h>.
  */
 
 /**
@@ -115,7 +116,7 @@
 #include <asp/alloc.h>
 #include <asp/space.h>
 #include <asp/memory.h>
-#include <arch/deployment.h>
+#include <asp/deployment.h>
 #include <bsp/bsp.h>
 #include <core/debug.h>
 #include <core/memblocks_config.h>

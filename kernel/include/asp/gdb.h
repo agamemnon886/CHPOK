@@ -48,6 +48,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: JA_GDB_REGISTER_SIZE_MAX and
+ * ja_gdb_trap(), which x86_64 and arm64 defined and declared in the same way,
+ * are here.
  */
 
 #ifndef JET_ASP_GDB_H
@@ -63,7 +67,6 @@
  *
  * - JA_GDB_NUM_REGS: number of registers in the 'g' packet, numbered as
  *   in GDB's description of the architecture;
- * - JA_GDB_REGISTER_SIZE_MAX: size of the largest register;
  * - JA_GDB_REG_FP, JA_GDB_REG_SP, JA_GDB_REG_PC: frame pointer, stack
  *   pointer and program counter, sent with every stop reply;
  * - JA_GDB_BREAKPOINT_SIZE: size of the breakpoint instruction.
@@ -73,6 +76,14 @@
  */
 #include <arch/gdb.h>
 
+/**
+ * @macroname JA_GDB_REGISTER_SIZE_MAX
+ *
+ * @description
+ * Size of the largest register, in bytes: 16, that of xmm0 to xmm15 on x86_64
+ * and of v0 to v31 on arm64.
+ */
+#define JA_GDB_REGISTER_SIZE_MAX 16U
 
 /*
  * Context from the last interrupt. Used for extract registers for
@@ -132,6 +143,17 @@ void ja_gdb_single_step(interrupt_frame* ctx,
 
 /* Whether the context was saved on entry from user space. */
 pok_bool_t ja_gdb_context_is_user(const interrupt_frame* ctx);
+
+/*
+ * Exception for the GDB server: a breakpoint, a single step or a watchpoint.
+ * The exception handler of each architecture calls it, with the vector of the
+ * exception on x86_64 and with its class (ESR_EL1.EC) on arm64.
+ *
+ * Return FALSE if it isn't for the GDB server, so it is handled as an
+ * ordinary exception.
+ */
+pok_bool_t ja_gdb_trap(interrupt_frame* frame, uint32_t exception,
+    pok_bool_t from_user);
 
 /** @endprototypes */
 

@@ -82,6 +82,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
  * keyword asm.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_bsp_init() is declared in
+ * <asp/arch.h>.
  */
 
 /**
@@ -94,6 +97,7 @@
 #include <libc.h>
 #include <core/time.h>
 #include <core/debug.h>
+#include <asp/arch.h>
 #include <asp/entries.h>
 #include <asp/time.h>
 #include <arch/ioports.h>
