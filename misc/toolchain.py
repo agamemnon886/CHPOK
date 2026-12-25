@@ -44,7 +44,8 @@
 # (misc/elfcheck.py); it shows with -h and --help, and when it is run, what it
 # is for; coverage=1 measures the coverage of the product's code, not of the
 # tests' (the component partition), and links tests/coverage/coverage.c, which
-# prints the counters, into the image of the kernel.
+# prints the counters, into the image of the kernel. A function that needs too
+# much of its stack is an error (FRAME_LIMIT).
 
 import os
 import re
@@ -145,8 +146,19 @@ NOTHING_HIDDEN = ('-fno-common -fno-exceptions -fno-rtti -fno-use-cxa-atexit'
 DEBUG = ('-g -gdwarf-5 -ffile-prefix-map=%s/=%s/ -ffile-compilation-dir=%s'
          % (ROOT, MAPPED_ROOT, MAPPED_ROOT))
 
-# The stack that each function uses is written next to its object (.su).
+# The stack that each function uses is written next to its object (.su). What a
+# whole image needs of its stacks, misc/stack_usage.py works out.
 STACK_USAGE = '-fstack-usage'
+
+# The most bytes of the stack that a function itself may use, by the components
+# (see COMPONENTS): one that uses more is an error. The largest frames are 288
+# bytes in the kernel, 1568 in the libraries (powl() of arm64) and 2184 in the
+# partitions (tests/libm); the main process of a partition has 8192 for all its
+# functions together. The checks of sanitize=1 and the counters of coverage=1
+# make the frames up to ten times as large.
+FRAME_LIMIT = {'kernel': 512, 'hypervisor': 512, 'coverage': 512,
+               'user': 2048, 'partition': 4096}
+FRAME_LIMIT_TESTING = 4096
 
 # The options of every C file, after TARGET and those of its component.
 C_COMMON = ' '.join((LANGUAGE, DATA_LAYOUT, CODE, SEMANTICS, FLOATING_POINT,
@@ -241,7 +253,10 @@ FOREIGN_TOOLS = re.compile(
 
 def c_flags(component, arch, sanitize=False, coverage=False):
     """The options of the C files of a component."""
-    flags = ' '.join((TARGET[arch], COMPONENTS[component][arch], C_COMMON))
+    limit = (FRAME_LIMIT_TESTING if sanitize or coverage
+             else FRAME_LIMIT[component])
+    flags = ' '.join((TARGET[arch], COMPONENTS[component][arch], C_COMMON,
+                      '-Wframe-larger-than=%d' % limit))
     if sanitize:
         flags = flags.replace(' ' + KEEP_NULL_CHECKS, '') + ' ' + SANITIZE
     if coverage and component not in NOT_COUNTED:

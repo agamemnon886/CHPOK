@@ -104,6 +104,7 @@ stops the build too, and nothing is optimized. The options of the C files:
 | Floating-point operations as they are written | `-ffp-contract=off -fno-fast-math -fsigned-zeros -fno-associative-math -fno-reciprocal-math` |
 | Nothing that the source doesn't ask for | `-fno-common -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-stack-protector -fno-pic -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-addrsig` |
 | Debug information that doesn't depend on the place of the source tree, and the stack of each function (a `.su` file next to the object) | `-g -gdwarf-5 -ffile-prefix-map=<root>/=/jetos/ -ffile-compilation-dir=/jetos -fstack-usage` |
+| A function that uses too much of the stack by itself is an error: more than 512 bytes in the kernel and the hypervisor, 2048 in libpok and syspart, 4096 in a partition (4096 everywhere with `SANITIZE=1` and `COVERAGE=1`) | `-Wframe-larger-than=<bytes>` |
 | Only the kernel and the hypervisor: no floating-point registers; no red zone on x86_64, no unaligned accesses on arm64 | `-mgeneral-regs-only` and `-mno-red-zone` or `-mstrict-align` |
 | Only the partitions: the rounding direction and the exceptions of `<fenv.h>`, operations in the format of their type | `-ffp-model=strict -ffp-eval-method=source` |
 
@@ -217,6 +218,71 @@ build: the same sources give the same files. The debug information changes no
 code and no data: without it, only the place of the table of sections would
 differ in the ELF header, which the x86_64 kernel and the hypervisor load with
 their code.
+
+### The stacks
+
+`make stack-report` works out how much of its stacks each image needs in the
+worst case, and compares it with their sizes. It takes the images that are
+built for the board under `examples/`, or under the directory in `LIST`:
+
+    make stack-report
+    make stack-report LIST=tests
+    make BSP=arm64-qemu stack-report LIST=examples/mutex
+
+The result, in bytes, for all images together (here those of `tests/`):
+
+    The kernel (6 images)
+          size    needed      left
+         16384      1304     15080  the boot
+          8176      2944      5232  the idle state of a paused partition
+          8176      3624      4552  a partition, the monitor, the GDB server
+          8176      3896      4280  a process
+
+    The hypervisor (5 images)
+          size    needed      left
+         16384      2704     13680  CPU 0
+         16384      2608     13776  another CPU
+            64         4        60  another CPU until it is in 64-bit mode
+
+    The partitions (10 images)
+          size    needed      left
+          8192      5512      2680  the main process: tests/libm/P1
+                    3624            a process, if it starts in error_handler(): tests/libc/P2
+
+A stack that is too small, or whose need has no bound, is an error. The size of
+the stack of a process is that of `STACK_SIZE` in `CREATE_PROCESS()`, which the
+report doesn't know: it gives the need for each function that a process may
+start in.
+
+`misc/stack_usage.py` reads the machine code of the image, not the source:
+
+- It follows the stack pointer through every path of every function, also of
+  the routines in assembly, so it knows how deep the stack is at each call.
+- It follows the calls. For a call through a pointer, it finds the functions
+  that the callers give as an argument (`qsort()`, the system calls), or those
+  that a table holds (the operations of a partition, the consoles of a board).
+  If it can't find them in the kernel, the hypervisor or libpok, this is an
+  error: the table `POINTERS` in the script needs an entry. In the other code of
+  a partition, it takes every function whose address is taken; the calls
+  between the components of syspart are listed as not counted.
+- It adds the interrupts. An interrupt of the kernel uses the stack of the code
+  that it interrupts, and at most two are on top of each other: the handler of
+  the first one may call the scheduler of the partition with the interrupts on,
+  that of the second one doesn't (`preempt_local_disabled`).
+- A function that leads back to itself is an error. In the kernel, the
+  scheduler, the deadlines and the error handling call each other, but the
+  state of the partition rules out every way back; the class `Kernel` in the
+  script has these facts, for a review of them.
+
+An exception in the kernel itself isn't counted, since it stops the system, and
+neither is a stop of GDB in the kernel.
+
+The report of an image is next to it (`pok.elf.stack`, ...). It has the deepest
+way on each stack, with the bytes that are used at each call; the functions that
+each call through a pointer may lead to; and for every function the bytes that
+it uses itself and those with all functions that it calls. In the kernel of
+`SANITIZE=1` and `COVERAGE=1`, whose functions use much more, the stacks have
+32 KB instead of 8.
 
 ## libpok and POSIX.1-2024
 

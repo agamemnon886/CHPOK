@@ -243,8 +243,10 @@ if env['SANITIZE'] or env['COVERAGE']:
 
 # The flags of tests/coverage/coverage.c, which is linked into the kernel with
 # coverage=1.
-env['CFLAGS_COVERAGE'] = (' ' + toolchain.c_flags('coverage', env['ARCH']) +
-                          ' -D__JETOS_KERNEL__')
+env['CFLAGS_COVERAGE'] = (
+    ' ' + toolchain.c_flags('coverage', env['ARCH'], env['SANITIZE'],
+                            env['COVERAGE']) +
+    ' -D__JETOS_KERNEL__')
 
 # The flags of the C code of the partitions: CFLAGS_USER of libpok and syspart,
 # CFLAGS_PARTITION of the partitions themselves. __STDC_NO_COMPLEX__ and

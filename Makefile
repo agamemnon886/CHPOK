@@ -72,6 +72,8 @@
 #   make objlist         # write the machine code of every image that is
 #                        # built under LIST (examples/ by default) with its
 #                        # source: <image>.lst
+#   make stack-report    # work out how much of its stacks every image that is
+#                        # built under LIST needs at most: <image>.stack
 #   make clean-docs      # remove the documentation build and the PDFs
 #   make help            # show this help
 #
@@ -188,7 +190,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: make objlist writes the machine
 # code of the images with its source; make coverage measures what the tests run
-# of the kernel and of libpok.
+# of the kernel and of libpok; make stack-report works out what the images need
+# of their stacks.
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -299,6 +302,8 @@ help:
 	@echo "  make clean-docs      Remove the documentation build and PDFs"
 	@echo "  make objlist         List the machine code of the images under"
 	@echo "                       LIST with its source (<image>.lst)"
+	@echo "  make stack-report    Show what the images under LIST need of"
+	@echo "                       their stacks (<image>.stack)"
 	@echo "  make help            Show this help"
 	@echo ""
 	@echo "Variables:"
@@ -307,7 +312,8 @@ help:
 	@echo "  VERBOSE=0            make run: show only the test results"
 	@echo "  SANITIZE=1           C code traps on undefined behaviour"
 	@echo "  HV=<name>            Hypervisor config (default hv-two-vms)"
-	@echo "  LIST=<directory>     Projects of objlist (default examples)"
+	@echo "  LIST=<directory>     Projects of objlist and stack-report"
+	@echo "                       (default examples)"
 	@echo ""
 	@echo "Examples:"
 	@for e in $(EXAMPLES); do echo "  $$e"; done
@@ -342,23 +348,34 @@ endif
 	$(DOCKER_RUN) sh -c '$(BENCH_BUILD)'
 endif
 
-# The machine code of the images that are built for BSP under a directory, with
-# the lines of its source (misc/elfcheck.py), next to each image.
+# The images that are built for BSP under a directory.
 LIST ?= $(EXAMPLES_DIR)
-OBJLIST := cd "$(POK_PATH)" && find $(LIST) \
+IMAGES := cd "$(POK_PATH)" && find $(LIST) \
 	-path "*/build/$(BSP)/pok.elf" -o -path "*/build/$(BSP)/part.elf" -o \
-	-path "*/build/$(BSP)/hv.elf" | sort | \
-	xargs python3 misc/elfcheck.py --list \
+	-path "*/build/$(BSP)/hv.elf" | sort
+
+# Their machine code with the lines of its source (misc/elfcheck.py), next to
+# each image.
+OBJLIST := $(IMAGES) | xargs python3 misc/elfcheck.py --list \
 	$(if $(filter 1,$(SANITIZE)),--sanitize) \
 	$(if $(filter 1,$(COVERAGE)),--coverage)
 
-.PHONY: objlist
+# How much of its stacks each of them needs (misc/stack_usage.py).
+STACK_REPORT := $(IMAGES) | xargs python3 misc/stack_usage.py
+
+.PHONY: objlist stack-report
 ifdef NATIVE
 objlist:
 	$(OBJLIST)
+
+stack-report:
+	@$(STACK_REPORT)
 else
 objlist: docker-image
 	$(DOCKER_RUN) sh -c '$(OBJLIST)'
+
+stack-report: docker-image
+	@$(DOCKER_RUN) sh -c '$(STACK_REPORT)'
 endif
 
 # Tests are built like the benchmarks, in one container; running them
