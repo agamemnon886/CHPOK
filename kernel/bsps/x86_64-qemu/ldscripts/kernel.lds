@@ -23,7 +23,8 @@
  * every other one.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: a section .eh_frame, .got or .note
- * is an error of the linker; it was left out or put into the data.
+ * is an error of the linker; it was left out or put into the data; the sections
+ * of COVERAGE=1 (__llvm_...).
  */
 
 OUTPUT_FORMAT("elf64-x86-64");
@@ -58,6 +59,13 @@ SECTIONS
 	{
 		*(.rodata .rodata.*)
 	} :kernel
+
+	/*
+	 * Only with COVERAGE=1: the counters of the code and the bits of its
+	 * decisions (tests/coverage). Their descriptions aren't loaded (INFO).
+	 */
+	__llvm_prf_cnts : { *(__llvm_prf_cnts) } :kernel
+	__llvm_prf_bits : { *(__llvm_prf_bits) } :kernel
 
 	.data :
 	{
@@ -98,6 +106,10 @@ SECTIONS
 	.debug_rnglists 0 : { *(.debug_rnglists) }
 	.debug_str 0 : { *(.debug_str) }
 	.debug_str_offsets 0 : { *(.debug_str_offsets) }
+	__llvm_prf_data 0 (INFO) : { *(__llvm_prf_data) }
+	__llvm_prf_names 0 (INFO) : { *(__llvm_prf_names) }
+	__llvm_covmap 0 : { *(__llvm_covmap) }
+	__llvm_covfun 0 : { *(__llvm_covfun) }
 	.symtab 0 : { *(.symtab) }
 	.strtab 0 : { *(.strtab) }
 	.shstrtab 0 : { *(.shstrtab) }

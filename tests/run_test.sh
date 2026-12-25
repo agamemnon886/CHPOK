@@ -32,6 +32,8 @@
 #   <board>   x86_64-qemu (default) or arm64-qemu
 #   TIMEOUT   seconds to wait for the test to finish (default 60)
 #   VERBOSE   1: show the output of the test while it runs (default 0)
+#   COVERAGE  1: the test was built with COVERAGE=1: wait for the counters
+#             that the kernel prints after the test (tests/coverage)
 #
 # The test passes if every partition prints its "DONE: 0 failure(s)" line
 # and no line contains ": FAIL" (a failed check). Exit status: 0 passed,
@@ -40,6 +42,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-13: a failed check is a line with
 # ": FAIL", no longer any line with FAIL: the names of the checks of
 # __assert_fail() (HLRQ_LIBC_ASSERT___ASSERT_FAIL_..) contain FAIL.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: with COVERAGE=1, the test ends with
+# the counters that the kernel prints.
 
 set -u
 
@@ -52,6 +57,7 @@ name=$1
 bsp=${2:-x86_64-qemu}
 timeout=${TIMEOUT:-60}
 verbose=${VERBOSE:-0}
+coverage=${COVERAGE:-0}
 dir=$(cd "$(dirname "$0")" && pwd)/$name
 elf=$dir/build/$bsp/pok.elf
 log=$dir/build/$bsp/test.log
@@ -78,21 +84,30 @@ fi
 # One "DONE:" line per partition (the directories with a SConscript).
 expected=$(ls "$dir"/*/SConscript 2> /dev/null | wc -l | tr -d ' ')
 
+# With COVERAGE=1: whether the kernel has printed all counters.
+has_counters() {
+    [ "$coverage" != 1 ] || grep -aq '@cov end' "$log"
+}
+
 # In verbose mode, print the complete lines added to the log since the
-# last call, without carriage returns and terminal escape sequences (the
-# x86_64 BIOS clears the screen).
+# last call, without carriage returns, terminal escape sequences (the
+# x86_64 BIOS clears the screen) and the lines with the counters.
 shown=0
 show_new_lines() {
     [ "$verbose" = 1 ] || return 0
     total=$(wc -l < "$log" | tr -d ' ')
     [ "$total" -gt "$shown" ] || return 0
     sed -n "$((shown + 1)),${total}p" "$log" \
-        | LC_ALL=C awk '{ gsub(/\033\[[0-9;?]*[A-Za-z]|\033c|\r/, ""); print "    " $0 }'
+        | LC_ALL=C awk '/@cov/ { next }
+              { gsub(/\033\[[0-9;?]*[A-Za-z]|\033c|\r/, "")
+                print "    " $0 }'
     shown=$total
 }
 
 [ "$verbose" = 1 ] && echo "== running tests/$name on $bsp"
 
+# The lines of the last run mustn't be taken for this one's.
+: > "$log"
 $qemu -m 1G -nographic -kernel "$elf" > "$log" 2>&1 < /dev/null &
 qemu_pid=$!
 
@@ -100,7 +115,7 @@ qemu_pid=$!
 # when QEMU stops by itself, or after the time-out. Polled 5 times a
 # second.
 ticks=0
-while [ "$(grep -ac 'DONE:' "$log")" -lt "$expected" ] \
+while { [ "$(grep -ac 'DONE:' "$log")" -lt "$expected" ] || ! has_counters; } \
     && [ "$ticks" -lt $((timeout * 5)) ] && kill -0 $qemu_pid 2> /dev/null; do
     sleep 0.2
     ticks=$((ticks + 1))
@@ -116,7 +131,7 @@ done_all=$(grep -ac 'DONE:' "$log")
 done_ok=$(grep -ac 'DONE: 0 failure(s)' "$log")
 result="tests/$name on $bsp"
 
-if [ "$failed" -eq 0 ] && [ "$done_ok" -ge "$expected" ]; then
+if [ "$failed" -eq 0 ] && [ "$done_ok" -ge "$expected" ] && has_counters; then
     echo "PASS $result: $passed checks"
     exit 0
 fi
@@ -126,5 +141,6 @@ tr -d '\r' < "$log" | grep -a ': FAIL' | sed 's/^/    /'
 if [ "$done_all" -lt "$expected" ]; then
     echo "    only $done_all of $expected partition(s) finished within ${timeout} s"
 fi
+has_counters || echo "    the kernel hasn't printed the counters (COVERAGE=1)"
 echo "    full output: $log"
 exit 1

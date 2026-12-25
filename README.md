@@ -109,7 +109,11 @@ stops the build too, and nothing is optimized. The options of the C files:
 
 `SANITIZE=1` adds `-fsanitize=undefined -fsanitize=signed-integer-overflow
 -fsanitize-trap=undefined` and leaves out `-fno-delete-null-pointer-checks`,
-with which an addition to a null pointer wouldn't be checked. The assembly
+with which an addition to a null pointer wouldn't be checked. `COVERAGE=1`
+adds `-fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc
+-fprofile-update=atomic` to the options of the kernel and of the libraries
+(libpok, syspart), and `--wrap=<function>` for five functions of the kernel to
+the link of its image, see "Coverage". The assembly
 files have the options of the target, of the warnings and of the debug
 information, and `-Wa,--fatal-warnings -Wa,--noexecstack`. The linker
 changes no instruction (`--no-relax`), reports every section that the linker
@@ -179,7 +183,7 @@ build stops unless
 | A choice between two numbers that are both computed (`c ? a : b` with constant expressions, see above) | |
 | In the kernel and the hypervisor: a floating-point register, except where the kernel saves and restores those of the partitions | `-mgeneral-regs-only` |
 | In C: a function without a frame, a jump to another function, a jump to an address that is computed, data among the instructions | `-fno-omit-frame-pointer`, `-fno-optimize-sibling-calls`, `-fno-jump-tables` |
-| An instruction without a line of the source, except those that only move a value between the registers and the frame or go on to the next part of the function (not checked with `SANITIZE=1`, whose checks have no line) | `-g` |
+| An instruction without a line of the source, except those that only move a value between the registers and the frame or go on to the next part of the function (not checked with `SANITIZE=1` and `COVERAGE=1`, whose checks and counters have no line) | `-g` |
 
 The exceptions are listed in that file. The linker itself reports sections for
 exceptions (`.eh_frame`), for the addresses of objects (`.got`) and for notes,
@@ -816,6 +820,7 @@ and run in QEMU on the host, so `qemu-system-x86_64` /
     make run VERBOSE=0           # only the results, not the test output
     make hv-test                 # the hypervisor tests (x86_64)
     make BSP=arm64-qemu hv-test  # the hypervisor tests on arm64
+    make coverage                # what the tests run of the code (x86_64)
 
 See `tests/README` for what each test covers and how to add one.
 
@@ -836,6 +841,148 @@ exception at an address (`llvm-addr2line -e pok.elf <address>`, in the
 build image, gives the line). The code is about three times larger.
 Changing `SANITIZE` rebuilds every object, so build again without it
 afterwards (`make tests`).
+
+### Coverage
+
+`make coverage` measures which parts of the kernel (with `common/`) and of
+libpok the tests execute, for the analysis of the structural coverage:
+
+    make coverage                   # x86_64
+    make BSP=arm64-qemu coverage    # arm64
+    make coverage TESTS=mutex       # only one test (or TESTS="apex mutex")
+
+It builds the tests with `COVERAGE=1`, runs them in QEMU, `tests/gdbserver` also
+with GDB, and writes into `build/coverage/<board>`, in place of the last report:
+
+- `summary.txt`: the coverage of each directory and file, in percent;
+- `kernel/index.html` and `libpok/index.html`: every source with the number of
+  times that its lines and branches were run, and the table of the conditions
+  of each decision;
+- `kernel.lcov` and `libpok.lcov`: the same for other tools.
+
+#### The report
+
+`kernel/index.html` lists the files of the kernel. Green is 100 %, yellow 80 %
+and more, red less:
+
+![The list of the files of the kernel with their coverage in
+percent](docs/images/coverage-index.png)
+
+| Column | What is covered |
+|---|---|
+| functions | A function that was called. |
+| lines | A line on which a statement was executed. |
+| regions | A piece of code between two branches, all of whose statements were executed. This is the exact statement coverage: a line with several statements is covered if one of them was executed, a region isn't. |
+| branches | An outcome, true or false, of a condition, or a `case` of a `switch`. For a decision with one condition, this is its decision coverage. |
+| MC/DC | A condition of a decision with two or more conditions, if two runs show that it changes the outcome by itself: the two differ in the outcome, in this condition, and in no other condition that both evaluated (`&&` and `\|\|` don't always evaluate the condition on their right). A condition that is constant isn't counted. |
+
+A click on a file shows its source. This is a function of the GDB server
+(`kernel/debug/gdbserver.c`), which gives the value of a hexadecimal digit:
+
+<img src="docs/images/coverage-source.png" width="750"
+alt="A function with its counts, branches and MC/DC tables">
+
+- "Count" is the number of times that the line has run (25.8k is about 25,800).
+- What no test has run is red: here, `c` was never a capital letter.
+- "Branch" says how often each condition was true and false. In line 3380, the
+  second condition was never false: no test has given a character after `f`.
+- "Executed" lists the ways in which the conditions of a decision have come out:
+  T is true, F is false, and `-` is a condition that wasn't evaluated. Below,
+  for each condition, are the two ways that show that it changes the outcome by
+  itself, or "not covered". In line 3378, this is shown for both conditions
+  (100 %), in line 3380 only for the first one (50 %), and in line 3382 for
+  none.
+
+#### On a board
+
+With `COVERAGE=1`, the compiler adds counters to the code of the kernel and of
+the libraries, not to that of the tests, and the kernel prints them on the
+console as text: half a second after every partition has printed its line with
+`DONE:`, or at a fatal error. So the coverage is measured in the same way on
+every board that has a console, in QEMU, or in a VM:
+
+    make BSP=<board> COVERAGE=1 tests
+    (for each test: run tests/<test>/build/<board>/pok.elf on the board, wait
+    for the line "@cov end" on its console, and save the output into a file)
+    make BSP=<board> coverage-report LOGS="apex.txt mutex.txt"
+
+The files with the output have to be in the repository, since only that is
+mounted in Docker. Each file may have other text before, between and after the
+counters, such as the time that a terminal program writes before each line. The
+report finds the test by the checksum of its code, and refuses a file whose
+counters are damaged or not complete, or of another build. The counters of a
+test are 4 to 16 KB of text, which take one or two seconds at 115200 baud.
+
+The counters of a partition that starts again are added up, in the memory of the
+kernel. No source of the kernel is changed for all this, and its objects are the
+same as without the output: the linker adds `tests/coverage/coverage.c` to the
+image. A new BSP needs the sections `__llvm_...` in its two linker scripts, as
+those of the other boards have them, and memory for images that are up to three
+times larger.
+
+The tools of LLVM add up the counters of all tests (`tests/coverage/report.py`).
+The kernel and libpok have separate reports, because both have a `memcpy()`, a
+`printf()`, ... The report of libpok is about the whole library, also about the
+files that no test uses, and that the linker therefore leaves out of the images.
+
+A few things aren't measured: the assembly files, which have no counters, the
+hypervisor, and a test that hangs, which prints nothing. The failure of an
+`assert()` counts as an outcome of its condition, which no correct run covers.
+
+Like `SANITIZE`, `COVERAGE` rebuilds every object: build again without it
+afterwards. The two can't be used together.
+
+#### Reading the counters
+
+`report.py` reads the counters from the output of the console, so nobody has to
+do it by hand. This is what the lines mean. They begin with `@cov`, and all
+numbers in them are hexadecimal:
+
+| Line | Meaning |
+|---|---|
+| `@cov p <code> <n> <m> <name>` | The kernel or a partition begins: the checksum of its code (CRC-32), the number of its counters, the number of the bytes with the bits of its decisions, and its name. |
+| `@cov c +<i> <value> ...` | Its counters. `+<i>` is the index of the next value; the values after it have the next indexes. Counters that are 0 are left out. |
+| `@cov b +<i> <value> ...` | The bytes with the bits of its decisions, in the same way. |
+| `@cov e <checksum>` | The end of the kernel or the partition: the checksum (CRC-32) of all its counters and bytes. |
+| `@cov end` | The end of all counters. The system goes on, but the output can be saved now. |
+
+An example, from `tests/mutex`:
+
+    @cov p 3d907987 92a 94 kernel
+    @cov c +1 1 +30 1 +35 1 4 4 4 4 +3f 69 69 69 +43 67 67 +46 2 +6c 2
+    ...
+    @cov b +3 3 +7 8 +9 8 1 c +f 1 2 +17 4 1 +1b bf +1d 3 7 2a 2d 8b
+    ...
+    @cov e ce2b236e
+    @cov p 22f78f8f 44d 45 P1
+    ...
+    @cov end
+
+- The kernel has 0x92a (2,346) counters and 0x94 (148) bytes with bits.
+- Counter 0x1 is 1, counter 0x30 is 1, counter 0x35 is 1, the counters 0x36 to
+  0x39 are 4 each, and the counters 0x3f to 0x41 are 0x69 (105) each. Counter 0
+  isn't there, so it is 0.
+
+What the numbers say:
+
+- A counter is the number of times that a piece of the code has run: a function
+  from its beginning, the body of an `if` or of a loop, ... If it is 0, no test
+  has run this piece. The compiler leaves out the counters that it can compute
+  from others: the `else` of an `if` has run as often as the `if` without its
+  body.
+- A decision with two or more conditions has one bit for each way in which they
+  can come out. `a && b` has three: `a` is false; `a` is true and `b` is false;
+  both are true. A bit is 1 if the decision has gone this way at least once.
+  Two such ways together show that a condition changes the outcome by itself
+  (MC/DC).
+- Which counter belongs to which line of the source is only in the ELF file
+  (the sections `__llvm_covmap` and `__llvm_covfun`, which aren't loaded). That
+  is why the report needs the images of the same build, and checks this with the
+  checksum of the code.
+- Two runs of the same test don't have exactly the same numbers in the kernel:
+  the longer a run takes, the more often the timer interrupt and the scheduler
+  run. The coverage hardly changes: only a branch that depends on the moment of
+  an interrupt may be run once and not the other time.
 
 ## System requirements
 

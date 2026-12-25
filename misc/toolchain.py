@@ -42,7 +42,9 @@
 # absolute names. Every C file is checked for the constructs that JetOS doesn't
 # use (misc/constructs.py), and the machine code of an image after its link
 # (misc/elfcheck.py); it shows with -h and --help, and when it is run, what it
-# is for.
+# is for; coverage=1 measures the coverage of the product's code, not of the
+# tests' (the component partition), and links tests/coverage/coverage.c, which
+# prints the counters, into the image of the kernel.
 
 import os
 import re
@@ -165,16 +167,19 @@ PRIVILEGED = {
 }
 
 # The options of each component, before C_COMMON (whose FLOATING_POINT refines
-# the model). The floating-point operations of the partitions (user: libpok,
-# syspart and the partitions themselves) keep the rounding direction and the
-# exceptions that the environment asks for: -ffp-model=strict, without which
+# the model). The floating-point operations of the partitions (user: libpok and
+# syspart; partition: the partitions themselves) keep the rounding direction and
+# the exceptions that the environment asks for: -ffp-model=strict, without which
 # clang computes constant expressions itself. They are computed in the format of
-# their type (FLT_EVAL_METHOD is 0).
+# their type (FLT_EVAL_METHOD is 0). coverage: tests/coverage/coverage.c, which
+# is linked into the kernel with coverage=1.
+USER = dict.fromkeys(TARGET, '-ffp-model=strict -ffp-eval-method=source')
 COMPONENTS = {
     'kernel': PRIVILEGED,
     'hypervisor': PRIVILEGED,
-    'user': dict.fromkeys(TARGET, '-ffp-model=strict'
-                                  ' -ffp-eval-method=source'),
+    'user': USER,
+    'partition': USER,
+    'coverage': PRIVILEGED,
 }
 
 # sanitize=1: the C code checks for undefined behaviour (signed overflow,
@@ -187,6 +192,15 @@ COMPONENTS = {
 # signed overflow, which is asked for by its name.
 SANITIZE = ('-fsanitize=undefined -fsanitize=signed-integer-overflow'
             ' -fsanitize-trap=undefined')
+
+# coverage=1: the code of the kernel and of the libraries counts how often each
+# part of it runs, and notes how the conditions of each decision come out
+# (MC/DC). The counters are raised with atomic operations: an interrupt between
+# reading and writing a counter would lose counts. A build for measuring only,
+# not the one that is delivered.
+COVERAGE = ('-fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc'
+            ' -fprofile-update=atomic')
+NOT_COUNTED = ('partition', 'coverage')
 
 EMULATION = {
     'x86_64': 'elf_x86_64',
@@ -203,6 +217,13 @@ LINK_IMAGE = ('-static -nostdlib --no-pie --no-relax -z norelro'
               ' -z noexecstack -z max-page-size=4096 --build-id=none'
               ' --orphan-handling=error --fatal-warnings --cref')
 
+# coverage=1: the calls of these functions of the kernel go through functions of
+# tests/coverage/coverage.c, which adds up and prints the counters. So the
+# objects of the kernel are the same with and without it.
+COVERAGE_LINK = ('--wrap=pok_sched_start --wrap=jet_loader_elf_load'
+                 ' --wrap=jet_console_write --wrap=jet_on_tick'
+                 ' --wrap=pok_fatal')
+
 # The check of the machine code of an image after its link. Every image depends
 # on it: they are all linked and checked again when it changes.
 IMAGE_CHECK = os.path.join(ROOT, 'misc', 'elfcheck.py')
@@ -218,11 +239,13 @@ FOREIGN_TOOLS = re.compile(
     r'ranlib|objcopy|strip)(-[0-9.]+)?$')
 
 
-def c_flags(component, arch, sanitize=False):
+def c_flags(component, arch, sanitize=False, coverage=False):
     """The options of the C files of a component."""
     flags = ' '.join((TARGET[arch], COMPONENTS[component][arch], C_COMMON))
     if sanitize:
         flags = flags.replace(' ' + KEEP_NULL_CHECKS, '') + ' ' + SANITIZE
+    if coverage and component not in NOT_COUNTED:
+        flags += ' ' + COVERAGE
     return flags
 
 
@@ -321,13 +344,16 @@ class Checker:
     that they compile for the constructs that JetOS doesn't use. After the link
     of an image, checks its machine code.
 
-    arch and sanitize are those of the build; component(path) names the
-    component of COMPONENTS that an object file belongs to; scripts are the
-    linker scripts of the images; spawn runs a command."""
+    arch, sanitize and coverage are those of the build; component(path) names
+    the component of COMPONENTS that an object file belongs to; scripts are the
+    linker scripts of the images, the first one that of the kernel; spawn runs a
+    command."""
 
-    def __init__(self, arch, sanitize, component, scripts, spawn):
+    def __init__(self, arch, sanitize, component, scripts, spawn,
+                 coverage=False):
         self.arch = arch
         self.sanitize = sanitize
+        self.coverage = coverage
         self.component = component
         self.scripts = scripts
         self.spawn = spawn
@@ -361,7 +387,7 @@ class Checker:
             options, _, output = split_command(words[1:])
             if '-T' in options:
                 found = elfcheck.check(output, ROOT, MAPPED_ROOT, LLVM_VERSION,
-                                       self.sanitize)
+                                       self.sanitize, self.coverage)
                 if found:
                     raise CodeError('\n'.join('%s: %s' % (output, m)
                                               for m in found))
@@ -401,7 +427,7 @@ class Checker:
             what, wanted = 'assembly', asm_flags(self.arch)
         elif files[0].endswith('.c'):
             what = self.component(os.path.abspath(output))
-            wanted = c_flags(what, self.arch, self.sanitize)
+            wanted = c_flags(what, self.arch, self.sanitize, self.coverage)
         else:
             raise CommandError('%s is not a C or assembly file' % files[0])
         compare(what, options, wanted.split())
@@ -421,8 +447,13 @@ class Checker:
                                                for s in self.scripts]:
                 raise CommandError('%s is not a linker script of this build'
                                    % script)
+        wanted = link_flags(self.arch, script, output)
+        if (self.coverage and script is not None
+                and os.path.abspath(script) == os.path.abspath(
+                    self.scripts[0])):
+            wanted += ' ' + COVERAGE_LINK
         compare('image' if script else 'relocatable object', options,
-                link_flags(self.arch, script, output).split())
+                wanted.split())
 
     @staticmethod
     def check_objcopy(words):

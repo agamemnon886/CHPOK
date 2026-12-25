@@ -63,6 +63,12 @@
 #                        # (e.g. make docs-kernel)
 #   make docs-srqs       # build the system requirements documents only
 #   make docs-trace      # check the traceability SRQ - HLR - LLR
+#   make coverage        # measure what the tests run of the kernel and of
+#                        # libpok (statements, branches, MC/DC); TESTS=<name>
+#                        # for only one test
+#   make coverage-report LOGS="<file> ..."
+#                        # the same for tests that have run elsewhere (on a
+#                        # board): LOGS are the texts of their consoles
 #   make objlist         # write the machine code of every image that is
 #                        # built under LIST (examples/ by default) with its
 #                        # source: <image>.lst
@@ -79,6 +85,8 @@
 #   SANITIZE=1           # the C code traps on undefined behaviour
 #                        # (-fsanitize=undefined, for testing only; the
 #                        # objects are rebuilt when it changes)
+#   COVERAGE=1           # the code of the kernel and of libpok counts what
+#                        # runs of it (make coverage sets it)
 #   HV=<name>            # hypervisor configuration
 #                        # examples/<name>/config.xml (default
 #                        # hv-two-vms); HV_CONFIG=<file> gives any other one
@@ -179,7 +187,8 @@
 # prefix (PREFIX) any more.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: make objlist writes the machine
-# code of the images with its source.
+# code of the images with its source; make coverage measures what the tests run
+# of the kernel and of libpok.
 
 POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export POK_PATH
@@ -207,7 +216,10 @@ BSP ?= x86_64-qemu
 # SANITIZE=1: the C code traps on undefined behaviour (misc/SConscript,
 # hypervisor/SConstruct).
 SANITIZE ?= 0
-SCONS_ARGS := bsp=$(BSP) sanitize=$(SANITIZE)
+# COVERAGE=1: the code of the kernel and of the libraries counts what runs of it
+# (make coverage).
+COVERAGE ?= 0
+SCONS_ARGS := bsp=$(BSP) sanitize=$(SANITIZE) coverage=$(COVERAGE)
 
 # Examples built by `make all` for the selected board.
 ifeq ($(BSP),arm64-qemu)
@@ -236,7 +248,8 @@ DOCKER_RUN := $(DOCKER) run --rm \
 .NOTPARALLEL:
 
 .PHONY: all clean list help docker-image benchmarks clean-benchmarks \
-	tests run gdb-test clean-tests $(addprefix run-,$(TESTS)) \
+	tests run gdb-test coverage coverage-report clean-tests \
+	$(addprefix run-,$(TESTS)) \
 	$(EXAMPLES) $(addprefix clean-,$(EXAMPLES))
 
 all: $(BSP_EXAMPLES)
@@ -255,6 +268,12 @@ help:
 	@echo "  make run             Build and run all tests in QEMU"
 	@echo "  make run-<name>      Build and run one test (e.g. make run-mutex)"
 	@echo "  make gdb-test        Run tests/gdbserver with GDB"
+	@echo "  make coverage        Measure what the tests run of the kernel"
+	@echo "                       and of libpok (MC/DC): build/coverage;"
+	@echo "                       TESTS=<name> for only one test"
+	@echo "  make coverage-report LOGS=<files>"
+	@echo "                       The report from the console output of"
+	@echo "                       tests that have run on a board"
 	@echo "  make clean-tests     Clean all tests"
 	@echo "  make docker-image    (Re)build the Docker build image"
 	@echo "  make hv              Build the hypervisor (configuration HV)"
@@ -330,7 +349,8 @@ OBJLIST := cd "$(POK_PATH)" && find $(LIST) \
 	-path "*/build/$(BSP)/pok.elf" -o -path "*/build/$(BSP)/part.elf" -o \
 	-path "*/build/$(BSP)/hv.elf" | sort | \
 	xargs python3 misc/elfcheck.py --list \
-	$(if $(filter 1,$(SANITIZE)),--sanitize)
+	$(if $(filter 1,$(SANITIZE)),--sanitize) \
+	$(if $(filter 1,$(COVERAGE)),--coverage)
 
 .PHONY: objlist
 ifdef NATIVE
@@ -344,7 +364,9 @@ endif
 # Tests are built like the benchmarks, in one container; running them
 # needs qemu-system-x86_64 / qemu-system-aarch64 on the host.
 VERBOSE ?= 1
-RUN_TEST := VERBOSE=$(VERBOSE) $(TESTS_DIR)/run_test.sh
+RUN_TEST := VERBOSE=$(VERBOSE) COVERAGE=$(COVERAGE) $(TESTS_DIR)/run_test.sh
+RUN_GDB_TEST = VERBOSE=$(VERBOSE) COVERAGE=$(COVERAGE) NATIVE=$(NATIVE) \
+	BSP=$(BSP) $(TESTS_DIR)/gdbserver/run_gdb_test.sh
 
 TEST_BUILD = set -e; for t in $(1); do \
 	echo "== building $(TESTS_DIR)/$$t"; (cd "$(POK_PATH)/$(TESTS_DIR)/$$t" && $(SCONS) $(SCONS_ARGS)); done
@@ -376,12 +398,31 @@ run: tests
 	@status=0; for t in $(TESTS); do \
 		$(RUN_TEST) $$t $(BSP) || status=1; done; exit $$status
 
+# What the tests run of the kernel and of libpok (tests/coverage): builds them
+# with COVERAGE=1 and runs them, tests/gdbserver also with GDB; the kernel then
+# prints its counters on the console. The report is made from that text (LOGS,
+# in the repository: only that is mounted in Docker), in build/coverage/<BSP>.
+WITH_GDB := $(filter gdbserver,$(TESTS))
+LOGS ?= $(foreach t,$(TESTS),$(TESTS_DIR)/$(t)/build/$(BSP)/test.log) \
+	$(WITH_GDB:%=$(TESTS_DIR)/%/build/$(BSP)/gdb-test.log)
+
+coverage: COVERAGE = 1
+coverage:
+	$(MAKE) BSP=$(BSP) COVERAGE=1 run
+	$(if $(WITH_GDB),$(RUN_GDB_TEST))
+	$(MAKE) BSP=$(BSP) coverage-report
+
+COVERAGE_REPORT = cd "$(POK_PATH)" && \
+	python3 $(TESTS_DIR)/coverage/report.py $(BSP) $(LOGS)
+coverage-report:
+	$(if $(NATIVE),$(COVERAGE_REPORT),\
+		$(DOCKER_RUN) sh -c '$(COVERAGE_REPORT)')
+
 # The GDB server test: GDB (in the build image, or on the host with
 # NATIVE=1) debugs tests/gdbserver while it runs in QEMU.
 ifneq ($(filter $(BSP),x86_64-qemu arm64-qemu),)
 gdb-test: run-gdbserver
-	VERBOSE=$(VERBOSE) NATIVE=$(NATIVE) BSP=$(BSP) \
-		$(TESTS_DIR)/gdbserver/run_gdb_test.sh
+	$(RUN_GDB_TEST)
 else
 gdb-test:
 	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)

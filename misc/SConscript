@@ -66,6 +66,10 @@
 # operators. All code is C17 without extensions (-std=c17), and the sources are
 # given to the compiler by their absolute names.
 #
+# Modified by Kirill Brazhnikov, 2026-12-25: coverage=1 measures the coverage of
+# the kernel and of the libraries (tests/coverage); the code that prints the
+# counters has flags of its own (CFLAGS_COVERAGE).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
@@ -106,7 +110,9 @@ except:
         BoolVariable('jdeveloper', 'Enables developer mode', 0),
         BoolVariable('cdeveloper', 'Enables component developer mode', 0),
         BoolVariable('sanitize',
-                     'Traps on undefined behaviour (-fsanitize=undefined)', 0)
+                     'Traps on undefined behaviour (-fsanitize=undefined)', 0),
+        BoolVariable('coverage',
+                     'Counts what runs of the code (MC/DC, tests/coverage)', 0)
     )
 
     env = Environment(variables = vars, ENV = os.environ)
@@ -215,6 +221,10 @@ Import('cflags')
 env['CFLAGS'] = cflags
 
 env['SANITIZE'] = bool(env.get('sanitize', False))
+env['COVERAGE'] = bool(env.get('coverage', False))
+if env['SANITIZE'] and env['COVERAGE']:
+    print('sanitize=1 and coverage=1 are two different builds')
+    Exit(1)
 env['ASFLAGS'] = toolchain.asm_flags(env['ARCH'])
 
 # The flags of the C code of the kernel, common/ and the generated files that
@@ -222,16 +232,26 @@ env['ASFLAGS'] = toolchain.asm_flags(env['ARCH'])
 # __JETOS_KERNEL__ tells the shared headers that they are compiled for the
 # kernel (<errno.h> then has no errno: only libpok defines it).
 env['CFLAGS_KERNEL'] = (
-    ' ' + toolchain.c_flags('kernel', env['ARCH'], env['SANITIZE']) +
+    ' ' + toolchain.c_flags('kernel', env['ARCH'], env['SANITIZE'],
+                            env['COVERAGE']) +
     ' -D__JETOS_KERNEL__')
 
-# The flags of the C code of the partitions (libpok, syspart and the
-# partitions). __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ (1) tell the
-# partitions that their C library provides neither <complex.h> nor
-# <threads.h>; the compiler doesn't define them by itself.
-env['CFLAGS_USER'] = (
-    ' ' + toolchain.c_flags('user', env['ARCH'], env['SANITIZE']) +
-    ' -D__STDC_NO_COMPLEX__=1 -D__STDC_NO_THREADS__=1')
+# The flags of tests/coverage/coverage.c, which is linked into the kernel with
+# coverage=1.
+env['CFLAGS_COVERAGE'] = (' ' + toolchain.c_flags('coverage', env['ARCH']) +
+                          ' -D__JETOS_KERNEL__')
+
+# The flags of the C code of the partitions: CFLAGS_USER of libpok and syspart,
+# CFLAGS_PARTITION of the partitions themselves. __STDC_NO_COMPLEX__ and
+# __STDC_NO_THREADS__ (1) tell the partitions that their C library provides
+# neither <complex.h> nor <threads.h>; the compiler doesn't define them by
+# itself.
+for name, component in (('CFLAGS_USER', 'user'),
+                        ('CFLAGS_PARTITION', 'partition')):
+    env[name] = (
+        ' ' + toolchain.c_flags(component, env['ARCH'], env['SANITIZE'],
+                                env['COVERAGE']) +
+        ' -D__STDC_NO_COMPLEX__=1 -D__STDC_NO_THREADS__=1')
 
 # ldscript for kernel.
 arch_kernel_ldscript_dict = {
@@ -256,21 +276,37 @@ env['LDSCRIPT_PARTITION'] = arch_partition_ldscript_dict.get(env['ARCH'])
 # Every command of the build is checked against the options of
 # misc/toolchain.py. The objects of the kernel and of common/, and those that
 # SConscript_base makes in the project's build directory (KERNEL_OBJECTS),
-# belong to the kernel, the others to the partitions.
-kernel_dirs = tuple(
-    os.path.abspath(os.path.join(env['POK_PATH'], 'build', env['BSP'], d))
-    + os.sep for d in ('kernel', 'common'))
+# belong to the kernel, those of libpok and syspart to the libraries of the
+# partitions (a generated source of libpok is compiled where it is), the others
+# to the partitions themselves. COVERAGE_OBJECTS are of tests/coverage.
+def directories(*names):
+    return tuple(os.path.abspath(os.path.join(env['POK_PATH'], n)) + os.sep
+                 for n in names)
+
+build_dir = os.path.join('build', env['BSP'])
+kernel_dirs = directories(os.path.join(build_dir, 'kernel'),
+                          os.path.join(build_dir, 'common'))
+user_dirs = directories(os.path.join(build_dir, 'libpok'),
+                        os.path.join(build_dir, 'syspart'),
+                        'libpok', 'syspart')
 env['KERNEL_OBJECTS'] = []
 kernel_objects = env['KERNEL_OBJECTS']
+env['COVERAGE_OBJECTS'] = []
+coverage_objects = env['COVERAGE_OBJECTS']
 
 def component_of(path):
+    if path in coverage_objects:
+        return 'coverage'
     if path.startswith(kernel_dirs) or path in kernel_objects:
         return 'kernel'
-    return 'user'
+    if path.startswith(user_dirs):
+        return 'user'
+    return 'partition'
 
 env['SPAWN'] = toolchain.Checker(
     env['ARCH'], env['SANITIZE'], component_of,
-    [env['LDSCRIPT_KERNEL'], env['LDSCRIPT_PARTITION']], env['SPAWN'])
+    [env['LDSCRIPT_KERNEL'], env['LDSCRIPT_PARTITION']], env['SPAWN'],
+    env['COVERAGE'])
 
 bsp_qemu_dict = {
     # -vga none: without it, QEMU's default machine auto-attaches a VGA

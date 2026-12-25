@@ -47,6 +47,9 @@
 # of its source.
 #
 # To check an image by hand, see misc/elfcheck.py --help.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: the images of COVERAGE=1 have
+# sections of their own.
 
 import bisect
 import collections
@@ -85,6 +88,13 @@ AR_HEADER_SIZE, AR_NAME_SIZE, AR_SIZE = 60, 16, slice(48, 58)
 # The sections of the linker scripts: those that are loaded, and the others.
 LOADED = ('.text', '.rodata', '.hv_crc', '.data', '.bss')
 NOT_LOADED = re.compile(r'\.debug_\w+|\.(sym|str|shstr)tab')
+# The sections of a build with COVERAGE=1: the counters and the bits of the
+# decisions, which are loaded, and their descriptions. Its code names a symbol
+# of LLVM's run-time library, which isn't linked.
+COVERAGE_LOADED = ('__llvm_prf_cnts', '__llvm_prf_bits')
+COVERAGE_NOT_LOADED = ('__llvm_prf_data', '__llvm_prf_names', '__llvm_covmap',
+                       '__llvm_covfun')
+COVERAGE_SYMBOL = '__llvm_profile_runtime'
 # What the linker makes itself: the constants and the strings of the input
 # files, each one once.
 MERGED = re.compile(r'\.rodata\.(cst|str)[\d.]+')
@@ -265,7 +275,9 @@ def read_inputs(image):
             continue
         if name not in files:
             files[name] = files_named(name)
-        if size != 0:
+        # A file has one section of the counters for each of its functions; they
+        # don't refer to any code.
+        if size != 0 and section not in COVERAGE_LOADED + COVERAGE_NOT_LOADED:
             # Two members of an archive with one name: the size of the section
             # tells which one it is.
             of_size = [f for f in files[name] if f.size_of(section) == size]
@@ -723,38 +735,44 @@ def text_of(debug, values, attribute):
     return name_at(debug['.debug_str'], value)
 
 
-def check(path, root, mapped_root, version, sanitize=False):
+def check(path, root, mapped_root, version, sanitize=False, coverage=False):
     """Checks an image. Returns the messages about it or, if there are none,
     writes its report. With sanitize, the code has the checks of -fsanitize,
-    which have no line of the source."""
+    with coverage the counters of -fprofile-instr-generate, which have no line
+    of the source."""
     if os.path.exists(path + REPORT_SUFFIX):
         os.remove(path + REPORT_SUFFIX)
     image = Image(path, root, mapped_root)
-    messages = (list(check_file(image)) + list(check_origin(image, version)) +
+    messages = (list(check_file(image, coverage)) +
+                list(check_origin(image, version)) +
                 list(check_bytes(image, sanitize)))
     for function in image.functions:
-        messages += check_code(image, function, sanitize)
+        messages += check_code(image, function, sanitize or coverage)
     if not messages:
         with open(path + REPORT_SUFFIX, 'w', encoding='utf-8') as f:
             f.write(report(image))
     return messages
 
 
-def check_file(image):
+def check_file(image, coverage):
     """The parts of the file: those of the linker script and no others."""
+    loaded = LOADED + (COVERAGE_LOADED if coverage else ())
+    not_loaded = COVERAGE_NOT_LOADED if coverage else ()
     if image.elf.type != ET_EXEC:
         yield 'it isn\'t an executable file'
     if [segment[0] for segment in image.elf.segments] != [PT_LOAD]:
         yield 'it has not exactly one segment, which is loaded'
     for section in image.elf.sections[1:]:
         if section.flags & SHF_ALLOC:
-            known = section.name in LOADED
+            known = section.name in loaded
         else:
-            known = NOT_LOADED.fullmatch(section.name)
+            known = (NOT_LOADED.fullmatch(section.name)
+                     or section.name in not_loaded)
         if not known:
             yield 'the section %s is not expected' % section.name
     for symbol in image.elf.symbols[1:]:
-        if symbol.section == SHN_UNDEF:
+        if symbol.section == SHN_UNDEF and not (
+                coverage and symbol.name == COVERAGE_SYMBOL):
             yield 'the symbol %s is not defined' % symbol.name
     if image.function_at(image.elf.entry) is None:
         yield 'it doesn\'t start in a function'
@@ -803,7 +821,7 @@ def check_bytes(image, sanitize):
             start = max(start, last)
 
 
-def check_code(image, function, sanitize):
+def check_code(image, function, instrumented):
     """The machine code of a function against the options of
     misc/toolchain.py:
     - every instruction is from a line of the source (-g), or it only moves a
@@ -834,7 +852,7 @@ def check_code(image, function, sanitize):
         messages.append(where + 'it has no frame')
     for i in function.code:
         reasons = []
-        if i.line == 0 and not sanitize and (
+        if i.line == 0 and not instrumented and (
                 assembly or not machine.added.fullmatch(i.text)):
             reasons.append('it has no line of the source')
         if machine.excluded.match(i.text):
@@ -1025,7 +1043,7 @@ def line_of_listing(image, source, instruction):
 
 
 HELP = '''\
-Usage: python3 misc/elfcheck.py [--list] [--sanitize] IMAGE...
+Usage: python3 misc/elfcheck.py [--list] [--sanitize | --coverage] IMAGE...
        python3 misc/elfcheck.py -h | --help
 
 Checks the machine code of images that are built (pok.elf, part.elf, hv.elf),
@@ -1036,6 +1054,7 @@ Options:
   --list       also write the machine code under the lines of its source
                (IMAGE.lst); make objlist does it for many images
   --sanitize   the images were built with SANITIZE=1
+  --coverage   the images were built with COVERAGE=1
   -h, --help   show this help
 
 How to run it, from the top-level directory, for the image of make mutex:
@@ -1052,7 +1071,7 @@ llvm-symbolizer of LLVM %s. With them on the PATH, it runs without Docker:
 Exit status: 0 if every image is as it should be, 1 if one isn't (the messages
 say why), 2 if nothing was checked.
 '''
-OPTIONS = ('--list', '--sanitize')
+OPTIONS = ('--list', '--sanitize', '--coverage')
 
 
 def wrong_command(arguments):
@@ -1089,7 +1108,8 @@ def main(arguments):
         try:
             os.chdir(project_of(path))
             messages = check(path, toolchain.ROOT, toolchain.MAPPED_ROOT,
-                             toolchain.LLVM_VERSION, '--sanitize' in arguments)
+                             toolchain.LLVM_VERSION, '--sanitize' in arguments,
+                             '--coverage' in arguments)
         except (ImageError, OSError) as e:
             messages = [str(e)]
         for message in messages:

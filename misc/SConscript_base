@@ -39,7 +39,8 @@
 # sources are.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: the image is linked again when the
-# check of its machine code changes.
+# check of its machine code changes; with coverage=1, it has the code that
+# prints the counters (tests/coverage/coverage.c).
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -215,11 +216,23 @@ ldscript_kernel = pok_env['LDSCRIPT_KERNEL']
 # Rewrite LINKFLAGS, as we build '.elf'.
 pok_env['LINKFLAGS'] = toolchain.link_flags(pok_env['ARCH'], ldscript_kernel)
 
+# With coverage=1, the code that prints the counters. The rest of the kernel
+# (kernel.lo) is the same without it.
+coverage_objects = []
+if pok_env['COVERAGE']:
+    env['COVERAGE_OBJECTS'] += [
+        os.path.abspath(os.path.join(env['BUILD_DIR'], 'coverage.o'))]
+    pok_env['LINKFLAGS'] += ' ' + toolchain.COVERAGE_LINK
+    coverage_objects = pok_env.Object(
+        target = pok_env['BUILD_DIR'] + 'coverage.o',
+        source = pok_env['POK_PATH'] + '/tests/coverage/coverage.c',
+        CFLAGS = pok_env['CFLAGS'] + pok_env['CFLAGS_COVERAGE'],
+        CPPPATH = pok_env['KERNEL_CPPPATH'])
 
 pok_target = pok_env.Program(
     target = pok_env['BUILD_DIR'] + 'pok.elf', source = [
     pok_env['BUILD_DIR'] + 'sizes.o',
-    pok_env['BUILD_DIR'] + 'kernel.lo'])
+    pok_env['BUILD_DIR'] + 'kernel.lo'] + coverage_objects)
 pok_env.Depends(pok_target, [compile_sizes, ldscript_kernel,
                              toolchain.IMAGE_CHECK])
 Default(pok_target)

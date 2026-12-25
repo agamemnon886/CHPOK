@@ -27,7 +27,8 @@
 # is linked. One space on each side of the binary operators.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: the image is linked again when the
-# check of its machine code changes.
+# check of its machine code changes; the partition has flags of its own
+# (CFLAGS_PARTITION).
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -77,7 +78,7 @@ part_is_system = ("System" in definition_attrib) and (arinc653_xml_conf.parse_bo
 
 part_env = env.Clone()
 part_env['CPPPATH'] = part_env['LIBPOK_CPPPATH']
-part_env.Append(CFLAGS = part_env['CFLAGS_USER'])
+part_env.Append(CFLAGS = part_env['CFLAGS_PARTITION'])
 
 if part_is_system:
     part_env.Append(CPPPATH = part_env['POK_PATH'] + '/syspart/include')

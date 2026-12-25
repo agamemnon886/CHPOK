@@ -38,7 +38,8 @@
 # BSPs.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: GDB is interrupted as often as
-# smoke.py asks for it, which may be more than twice.
+# smoke.py asks for it, which may be more than twice; with COVERAGE=1, the test
+# ends with the counters that the kernel prints.
 #
 # Usage: tests/gdbserver/run_gdb_test.sh
 #   BSP       x86_64-qemu (default) or arm64-qemu
@@ -46,6 +47,8 @@
 #   TIMEOUT   seconds to wait for each step (default 90)
 #   NATIVE    1: run ${GDB:-gdb-multiarch} on the host
 #   VERBOSE   1: show the GDB and QEMU output (default 0)
+#   COVERAGE  1: the test was built with COVERAGE=1: wait for the counters
+#             that the kernel prints after the test (tests/coverage)
 #   HV_QEMU   qemu.sh of a hypervisor build that runs this test as a VM,
 #             with its console on COM1, its GDB port on COM2 and the
 #             hypervisor's console on COM3 (on either BSP)
@@ -164,9 +167,14 @@ if kill -0 $gdb_pid 2> /dev/null; then
 fi
 wait $gdb_pid 2> /dev/null
 
+# With COVERAGE=1: whether the kernel has printed all counters.
+has_counters() {
+    [ "${COVERAGE:-0}" != 1 ] || grep -aq '@cov end' "$log"
+}
+
 # After GDB has detached, the system goes on to the end of the test.
 ticks=0
-while [ "$(grep -ac 'DONE:' "$log")" -lt 2 ] \
+while { [ "$(grep -ac 'DONE:' "$log")" -lt 2 ] || ! has_counters; } \
     && [ "$ticks" -lt $((timeout * 5)) ] && kill -0 $qemu_pid 2> /dev/null; do
     sleep 0.2
     ticks=$((ticks + 1))
@@ -204,6 +212,8 @@ grep -aq 'P1 POKE 42' "$log" \
 [ "$(grep -ac 'DONE: 0 failure(s)' "$log")" -eq 2 ] \
     || failures="$failures
     the partitions didn't finish without failures (see $log)"
+has_counters || failures="$failures
+    the kernel hasn't printed the counters (see $log)"
 ! grep -aq FAIL "$log" \
     || failures="$failures
 $(tr -d '\r' < "$log" | grep -a FAIL | sed 's/^/    /')"
