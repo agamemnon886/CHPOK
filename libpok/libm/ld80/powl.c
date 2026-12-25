@@ -61,6 +61,9 @@ constants on both sides, which clang computes both, and those of the same block
 are if statements, with their bodies in braces. One space on each side of the
 binary operators, also in the code that the comments quote; the bodies of if,
 else and loops are in braces; if and else instead of the conditional operator.
+
+Modified by Kirill Brazhnikov, 2026-12-25: add_qint() and add_qint_22() exchange
+the operands instead of calling themselves with them exchanged (no recursion).
 */
 
 /* Correctly-rounded power function for two binary64 values.
@@ -1958,9 +1961,9 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  * @description
  * Adds the qint64_t numbers at a and b and stores the sum at r, within 2 ulp of
  * its 256-bit significand (CORE-MATH): a zero operand gives the other one;
- * equal magnitudes give 0 or twice a; a smaller |a| has the operands swapped (a
- * recursive call); then b is shifted right by the difference of the exponents
- * and added to or subtracted from a on 256 bits, the result renormalized: a
+ * equal magnitudes give 0 or twice a; a smaller |a| has the operands exchanged;
+ * then b is shifted right by the difference of the exponents and added to or
+ * subtracted from a on 256 bits, the result renormalized: a
  * carry shifts it right by one bit, a cancellation shifts a and b left by the
  * leading zeros of the difference and subtracts again, so that the bits of b
  * dropped by the first shift are used. The sum is exact when Sterbenz's lemma
@@ -1980,6 +1983,8 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *
  * @locals
  * @table
+ * @row{greater, const qint64_t *, The number with the greater magnitude, if it
+ *   is @p b}
  * @row{ah, u128, The upper half of the significand of @p a}
  * @row{al, u128, The lower half of the significand of @p a}
  * @row{bh, u128, The upper half of the significand of @p b, aligned}
@@ -2059,8 +2064,8 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_05}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint() called once with @p a and @p b returns -1,
- *   @p add_qint() shall call @p add_qint() once with @p r, @p b and @p a, and
- *   return.
+ *   @p add_qint() shall do with @p a and @p b exchanged what it does if
+ *   @p cmp_qint() returns 1.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_06}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint() called with @p a and @p b returns 1
@@ -2223,8 +2228,9 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  *          @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_04}
  *       4. Return. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_04}
  *    2. Case @p -1: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_05}
- *       1. Call @p add_qint() with the arguments @p r, @p b and @p a.
- *       2. Return.
+ *       1. Set @p greater to @p b.
+ *       2. Set @p b to @p a.
+ *       3. Set @p a to @p greater.
  * 4. Set @p ah to @p{a->rh}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_06}
  * 5. Set @p al to @p{a->rl}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_06}
  * 6. Set @p bh to @p{b->rh}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_06}
@@ -2377,7 +2383,6 @@ static inline signed char cmp_qint_22(const qint64_t *a, const qint64_t *b) {
  * @calls
  * - cp_qint()
  * - cmp_qint()
- * - add_qint()
  * - subu128()
  * - addu128()
  */
@@ -2405,9 +2410,14 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
     r->ex++; // exact
     return;
 
-  case -1: /* |a| < |b| */
-    add_qint (r, b, a);
-    return;
+  case -1: { /* |a| < |b|: the sum of b and a is the same */
+    /* MISRA C:2025 Rule 17.8 deviation: the operands are exchanged in the
+     * parameters, so that the code below stays that of CORE-MATH. */
+    const qint64_t *greater = b;
+    b = a;
+    a = greater;
+    break;
+  }
   }
 
   // From now on, |A| > |B|
@@ -2576,6 +2586,8 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *
  * @locals
  * @table
+ * @row{greater, const qint64_t *, The number with the greater magnitude, if it
+ *   is @p b}
  * @row{ah, u128, The upper half of the significand of @p a}
  * @row{bh, u128, The upper half of the significand of @p b, aligned}
  * @row{m_ex, int64_t, The exponent of @p a}
@@ -2648,8 +2660,8 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_04}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint_22() called once with @p a and @p b returns
- *   -1, @p add_qint_22() shall call @p add_qint_22() once with @p r, @p b and
- *   @p a, and return.
+ *   -1, @p add_qint_22() shall do with @p a and @p b exchanged what it does if
+ *   @p cmp_qint_22() returns 1.
  *   @traced_from{HLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
  * - @llrid{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}: If @p a and @p b have nonzero
  *   significands and @p cmp_qint_22() called with @p a and @p b returns 1
@@ -2739,8 +2751,9 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *          @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_04}
  *       4. Return. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_04}
  *    2. Case @p -1: @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_05}
- *       1. Call @p add_qint_22() with the arguments @p r, @p b and @p a.
- *       2. Return.
+ *       1. Set @p greater to @p b.
+ *       2. Set @p b to @p a.
+ *       3. Set @p a to @p greater.
  * 4. Set @p ah to @p{a->rh}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}
  * 5. Set @p bh to @p{b->rh}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}
  * 6. Set @p m_ex to @p{a->ex}. @llrref{LLRQ_LIBM_POWL_X86_64_ADD_QINT_22_06}
@@ -2807,7 +2820,6 @@ add_qint (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  * @calls
  * - cp_qint()
  * - cmp_qint_22()
- * - add_qint_22()
  * - addu128()
  */
 static inline void
@@ -2834,9 +2846,14 @@ add_qint_22 (qint64_t *r, const qint64_t *a, const qint64_t *b) {
     r->ex++; // exact
     return;
 
-  case -1: /* |a| < |b| */
-    add_qint_22 (r, b, a);
-    return;
+  case -1: { /* |a| < |b|: the sum of b and a is the same */
+    /* MISRA C:2025 Rule 17.8 deviation: the operands are exchanged in the
+     * parameters, so that the code below stays that of CORE-MATH. */
+    const qint64_t *greater = b;
+    b = a;
+    a = greater;
+    break;
+  }
   }
 
   // From now on, |A| > |B|

@@ -51,6 +51,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: pos_gam() is the part of tgamma()
+ * for a positive argument, which neg_gam() calls too: it called tgamma() again
+ * (no recursion). At -2 raised to the power -56, tgamma() returns 1/x as it
+ * does near 0.
  */
 
 /*
@@ -1431,6 +1436,128 @@ smaller_gam(double x)
 	return (d + r.hi / x);
 }
 
+/*
+ * xmax comes from lgamma(xmax) - emax * log(2) = 0.
+ * static const float  xmax = 35.040095f
+ * static const double xmax = 171.624376956302725;
+ * ld80: LD80C(0xdb718c066b352e20, 10, 1.75554834290446291689e+03L),
+ * ld128: 1.75554834290446291700388921607020320e+03L,
+ *
+ * iota is a sloppy threshold to isolate x = 0.
+ */
+static const double xmax = 171.624376956302725;
+static const double iota = 0x1p-56;
+
+/**
+ * @funcname pos_gam
+ *
+ * @description
+ * Computes the gamma function of a positive x, by ranges: from 6 up, the
+ * exponential of large_gam(); from 1.066 to 6, small_gam(); below,
+ * smaller_gam(). FreeBSD gives an error below 0.9 ulp (provably). Above xmax
+ * (171.62) the result overflows.
+ *
+ * @params
+ * @table
+ * @row{x, double, [in] The argument, greater than @p{iota}.}
+ * @endtable
+ *
+ * @return The gamma function of x.
+ *
+ * @globals
+ * @table
+ * @row{xmax, const double, The largest x whose gamma function is finite, about
+ *   171.62}
+ * @row{left, const double, The left end of the interval of ratfun_gam(), minus
+ *   1 + x0}
+ * @row{x0, const double, The abscissa of the minimum of the gamma function,
+ *   minus 1}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{u, libm_dd_t, The logarithm of the result, from large_gam()}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBM_TGAMMA_POS_GAM_01}: If @p x is finite and greater than 2
+ *   raised to the power -56 and the gamma function of @p x is not greater than
+ *   the largest finite double, @p pos_gam() shall return the gamma function of
+ *   @p x within 2 ulp of the exact value when the rounding direction is to
+ *   nearest.
+ *   @traced_from{SRQ_LIBM_ERF_004, SRQ_LIBM_GEN_007}
+ *   @traces_to{LLRQ_LIBM_TGAMMA_POS_GAM_02, LLRQ_LIBM_TGAMMA_POS_GAM_03,
+ *     LLRQ_LIBM_TGAMMA_POS_GAM_04}
+ * - @hlrid{HLRQ_LIBM_TGAMMA_POS_GAM_02}: If @p x is +infinity, @p pos_gam()
+ *   shall return +infinity.
+ *   @traced_from{SRQ_LIBM_ERF_004}
+ *   @traces_to{LLRQ_LIBM_TGAMMA_POS_GAM_01}
+ * - @hlrid{HLRQ_LIBM_TGAMMA_POS_GAM_03}: If @p x is finite and the gamma
+ *   function of @p x is greater than the largest finite double, @p pos_gam()
+ *   shall return @p{HUGE_VAL} and raise @p{FE_OVERFLOW}, when the rounding
+ *   direction is to nearest.
+ *   @traced_from{SRQ_LIBM_ERF_004}
+ *   @traces_to{LLRQ_LIBM_TGAMMA_POS_GAM_01, LLRQ_LIBM_TGAMMA_POS_GAM_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBM_TGAMMA_POS_GAM_01}: If @p x is greater than @p xmax,
+ *   @p pos_gam() shall return @p{x * 0x1p1023}.
+ *   @traced_from{HLRQ_LIBM_TGAMMA_POS_GAM_02, HLRQ_LIBM_TGAMMA_POS_GAM_03}
+ * - @llrid{LLRQ_LIBM_TGAMMA_POS_GAM_02}: If @p x is at least 6 and not greater
+ *   than @p xmax, @p pos_gam() shall set @p u to the result of @p large_gam()
+ *   called once with @p x and return the result of @p{__exp__D()} called once
+ *   with @p{u.hi} and @p{u.lo}.
+ *   @traced_from{HLRQ_LIBM_TGAMMA_POS_GAM_01, HLRQ_LIBM_TGAMMA_POS_GAM_03}
+ * - @llrid{LLRQ_LIBM_TGAMMA_POS_GAM_03}: If @p x is at least @p{1 + left + x0}
+ *   and less than 6, @p pos_gam() shall return the result of @p small_gam()
+ *   called once with @p x.
+ *   @traced_from{HLRQ_LIBM_TGAMMA_POS_GAM_01}
+ * - @llrid{LLRQ_LIBM_TGAMMA_POS_GAM_04}: If @p x is less than @p{1 + left +
+ *   x0}, @p pos_gam() shall return the result of @p smaller_gam() called once
+ *   with @p x.
+ *   @traced_from{HLRQ_LIBM_TGAMMA_POS_GAM_01}
+ *
+ * @design
+ * 1. If @p x is greater than or equal to @p 6:
+ *    @llrref{LLRQ_LIBM_TGAMMA_POS_GAM_01}, @llrref{LLRQ_LIBM_TGAMMA_POS_GAM_02}
+ *    1. If @p x is greater than @p{xmax}: @llrref{LLRQ_LIBM_TGAMMA_POS_GAM_01}
+ *       1. Return @p{(x * 0x1p1023)}.
+ *    2. Call @p large_gam() with the argument @p x, and store the result in
+ *       @p u. @llrref{LLRQ_LIBM_TGAMMA_POS_GAM_02}
+ *    3. Call @p{__exp__D()} with the arguments @p{u.hi} and @p{u.lo}, and
+ *       return its result. @llrref{LLRQ_LIBM_TGAMMA_POS_GAM_02}
+ * 2. If @p x is greater than or equal to @p{1 + left + x0}:
+ *    @llrref{LLRQ_LIBM_TGAMMA_POS_GAM_03}
+ *    1. Call @p small_gam() with the argument @p x, and return its result.
+ * 3. Call @p smaller_gam() with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_TGAMMA_POS_GAM_04}
+ *
+ * @calls
+ * - large_gam()
+ * - `__exp__D()`
+ * - small_gam()
+ * - smaller_gam()
+ */
+static double
+pos_gam(double x)
+{
+	libm_dd_t u;
+
+	if (x >= 6) {
+		if (x > xmax) {
+			return (x * 0x1p1023);	/* overflow */
+		}
+		u = large_gam(x);
+		return (__exp__D(u.hi, u.lo));
+	}
+
+	if (x >= 1 + left + x0) {
+		return (small_gam(x));
+	}
+
+	return (smaller_gam(x));
+}
+
 /**
  * @funcname neg_gam
  *
@@ -1467,9 +1594,9 @@ smaller_gam(double x)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBM_TGAMMA_NEG_GAM_01}: If @p x is finite, not greater than -2
- *   raised to the power -56 and not an integer, @p neg_gam() shall return the
- *   gamma function of @p x within 4 ulp of the exact value when the rounding
+ * - @hlrid{HLRQ_LIBM_TGAMMA_NEG_GAM_01}: If @p x is finite, less than -2 raised
+ *   to the power -56 and not an integer, @p neg_gam() shall return the gamma
+ *   function of @p x within 4 ulp of the exact value when the rounding
  *   direction is to nearest.
  *   @traced_from{SRQ_LIBM_ERF_004, SRQ_LIBM_GEN_007}
  *   @traces_to{LLRQ_LIBM_TGAMMA_NEG_GAM_01, LLRQ_LIBM_TGAMMA_NEG_GAM_03,
@@ -1519,12 +1646,12 @@ smaller_gam(double x)
  *   @traced_from{HLRQ_LIBM_TGAMMA_NEG_GAM_01}
  * - @llrid{LLRQ_LIBM_TGAMMA_NEG_GAM_09}: If @p x is not an integer, @p x is at
  *   least -170 and @p{1 - y} is equal to @p x, with @p y @p{1 - x},
- *   @p neg_gam() shall set @p y to the result of @p tgamma() called once with
+ *   @p neg_gam() shall set @p y to the result of @p pos_gam() called once with
  *   @p y.
  *   @traced_from{HLRQ_LIBM_TGAMMA_NEG_GAM_01}
  * - @llrid{LLRQ_LIBM_TGAMMA_NEG_GAM_10}: If @p x is not an integer, @p x is at
  *   least -170 and @p{1 - y} is not equal to @p x, with @p y @p{1 - x},
- *   @p neg_gam() shall set @p y to @p{-x} times the result of @p tgamma()
+ *   @p neg_gam() shall set @p y to @p{-x} times the result of @p pos_gam()
  *   called once with @p{-x}.
  *   @traced_from{HLRQ_LIBM_TGAMMA_NEG_GAM_01}
  * - @llrid{LLRQ_LIBM_TGAMMA_NEG_GAM_11}: If @p x is not an integer and @p x is
@@ -1574,9 +1701,10 @@ smaller_gam(double x)
  * 11. Set @p y to @p{1 - x}. @llrref{LLRQ_LIBM_TGAMMA_NEG_GAM_09},
  *     @llrref{LLRQ_LIBM_TGAMMA_NEG_GAM_10}
  * 12. If @p{1 - y} is equal to @p x: @llrref{LLRQ_LIBM_TGAMMA_NEG_GAM_09}
- *     1. Call @p tgamma() with the argument @p y, and store the result in @p y.
+ *     1. Call @p pos_gam() with the argument @p y, and store the result in
+ *        @p y.
  * 13. Otherwise: @llrref{LLRQ_LIBM_TGAMMA_NEG_GAM_10}
- *     1. Call @p tgamma() with the argument @p{-x}, and set @p y to @p{-x}
+ *     1. Call @p pos_gam() with the argument @p{-x}, and set @p y to @p{-x}
  *        times its result.
  * 14. If @p sgn is less than @p 0: @llrref{LLRQ_LIBM_TGAMMA_NEG_GAM_11}
  *     1. Set @p y to @p{-y}.
@@ -1589,7 +1717,7 @@ smaller_gam(double x)
  * - large_gam()
  * - `__log__D()`
  * - `__exp__D()`
- * - tgamma()
+ * - pos_gam()
  */
 static double
 neg_gam(double x)
@@ -1642,9 +1770,9 @@ neg_gam(double x)
 
 	y = 1 - x;
 	if (1 - y == x) {
-		y = tgamma(y);
+		y = pos_gam(y);
 	} else {		/* 1-x is inexact */
-		y = - x * tgamma(-x);
+		y = - x * pos_gam(-x);
 	}
 
 	if (sgn < 0) {
@@ -1652,29 +1780,15 @@ neg_gam(double x)
 	}
 	return (M_PI / (y * z));
 }
-/*
- * xmax comes from lgamma(xmax) - emax * log(2) = 0.
- * static const float  xmax = 35.040095f
- * static const double xmax = 171.624376956302725;
- * ld80: LD80C(0xdb718c066b352e20, 10, 1.75554834290446291689e+03L),
- * ld128: 1.75554834290446291700388921607020320e+03L,
- *
- * iota is a sloppy threshold to isolate x = 0.
- */
-static const double xmax = 171.624376956302725;
-static const double iota = 0x1p-56;
-
 /**
  * @funcname tgamma
  *
  * @description
- * Computes the gamma function of x (C standard), by ranges: from 6 up, the
- * exponential of large_gam(); from 1.066 to 6, small_gam(); from 2 raised to
- * the power -56 to 1.066, smaller_gam(); near 0, 1/x; below, neg_gam() by the
- * reflection formula. FreeBSD gives an error below 0.9 ulp (provably) for x
- * greater than 0 and below 4 ulp (observed) for x less than 0. A NaN is
- * returned at once, without the invalid exception that the comparisons would
- * raise; above xmax (171.62) the result overflows.
+ * Computes the gamma function of x (C standard): above 2 raised to the power
+ * -56, pos_gam(); near 0, 1/x; below, neg_gam() by the reflection formula.
+ * FreeBSD gives an error below 0.9 ulp (provably) for x greater than 0 and
+ * below 4 ulp (observed) for x less than 0. A NaN is returned at once, without
+ * the invalid exception that the comparisons would raise.
  *
  * @params
  * @table
@@ -1685,21 +1799,16 @@ static const double iota = 0x1p-56;
  *
  * @globals
  * @table
- * @row{xmax, const double, The largest x whose gamma function is finite, about
- *   171.62}
  * @row{iota, const double, 2 raised to the power -56: the magnitude below which
  *   the gamma function is 1/x}
- * @row{left, const double, The left end of the interval of ratfun_gam(), minus
- *   1 + x0}
- * @row{x0, const double, The abscissa of the minimum of the gamma function,
- *   minus 1}
  * @row{tiny, const volatile double, 1e-300: 1 minus it raises the inexact
  *   exception}
  * @endtable
  *
  * @locals
  * @table
- * @row{u, libm_dd_t, The logarithm of the result, from large_gam()}
+ * @row{u, libm_dd_t, Its member @p hi gets @p{1 - tiny}, which raises the
+ *   inexact exception}
  * @endtable
  *
  * @hlr
@@ -1708,23 +1817,22 @@ static const double iota = 0x1p-56;
  *   double, @p tgamma() shall return the gamma function of @p x within 2 ulp of
  *   the exact value when the rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_ERF_004, SRQ_LIBM_GEN_007}
- *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_03, LLRQ_LIBM_TGAMMA_TGAMMA_04,
- *     LLRQ_LIBM_TGAMMA_TGAMMA_05, LLRQ_LIBM_TGAMMA_TGAMMA_06}
+ *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_02, LLRQ_LIBM_TGAMMA_TGAMMA_03}
  * - @hlrid{HLRQ_LIBM_TGAMMA_TGAMMA_02}: If @p x is finite, less than 0 and not
  *   an integer and the magnitude of the gamma function of @p x is not greater
  *   than the largest finite double, @p tgamma() shall return the gamma function
  *   of @p x within 4 ulp of the exact value when the rounding direction is to
  *   nearest.
  *   @traced_from{SRQ_LIBM_ERF_004, SRQ_LIBM_GEN_007}
- *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_06, LLRQ_LIBM_TGAMMA_TGAMMA_09}
+ *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_03, LLRQ_LIBM_TGAMMA_TGAMMA_06}
  * - @hlrid{HLRQ_LIBM_TGAMMA_TGAMMA_03}: If @p x is +0 or -0, @p tgamma() shall
  *   return @p{HUGE_VAL} with the sign of @p x and raise @p{FE_DIVBYZERO}.
  *   @traced_from{SRQ_LIBM_ERF_004}
- *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_07}
+ *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_04}
  * - @hlrid{HLRQ_LIBM_TGAMMA_TGAMMA_04}: If @p x is a negative integer or
  *   -infinity, @p tgamma() shall return a NaN and raise @p{FE_INVALID}.
  *   @traced_from{SRQ_LIBM_ERF_004}
- *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_08, LLRQ_LIBM_TGAMMA_TGAMMA_09}
+ *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_05, LLRQ_LIBM_TGAMMA_TGAMMA_06}
  * - @hlrid{HLRQ_LIBM_TGAMMA_TGAMMA_05}: If @p x is +infinity, @p tgamma() shall
  *   return +infinity.
  *   @traced_from{SRQ_LIBM_ERF_004}
@@ -1740,77 +1848,52 @@ static const double iota = 0x1p-56;
  *   rounding direction is to nearest.
  *   @traced_from{SRQ_LIBM_ERF_004}
  *   @traces_to{LLRQ_LIBM_TGAMMA_TGAMMA_02, LLRQ_LIBM_TGAMMA_TGAMMA_03,
- *     LLRQ_LIBM_TGAMMA_TGAMMA_06, LLRQ_LIBM_TGAMMA_TGAMMA_09}
+ *     LLRQ_LIBM_TGAMMA_TGAMMA_06}
+
  *
  * @llr
  * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_01}: If @p x is not equal to itself (a NaN),
  *   @p tgamma() shall return @p{x + x}.
  *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_06}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_02}: If @p x is greater than @p xmax,
- *   @p tgamma() shall return @p{x * 0x1p1023}.
- *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_05, HLRQ_LIBM_TGAMMA_TGAMMA_07}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_03}: If @p x is at least 6 and not greater
- *   than @p xmax, @p tgamma() shall set @p u to the result of @p large_gam()
- *   called once with @p x and return the result of @p{__exp__D()} called once
- *   with @p{u.hi} and @p{u.lo}.
- *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_01, HLRQ_LIBM_TGAMMA_TGAMMA_07}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_04}: If @p x is at least @p{1 + left + x0}
- *   and less than 6, @p tgamma() shall return the result of @p small_gam()
- *   called once with @p x.
- *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_01}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_05}: If @p x is greater than @p iota and
- *   less than @p{1 + left + x0}, @p tgamma() shall return the result of
- *   @p smaller_gam() called once with @p x.
- *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_01}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_06}: If @p x is greater than @p{-iota}, not
+ * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_02}: If @p x is greater than @p iota,
+ *   @p tgamma() shall return the result of @p pos_gam() called once with @p x.
+ *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_01, HLRQ_LIBM_TGAMMA_TGAMMA_05,
+ *     HLRQ_LIBM_TGAMMA_TGAMMA_07}
+ * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_03}: If @p x is at least @p{-iota}, not
  *   greater than @p iota and not 0, @p tgamma() shall set @p{u.hi} to @p{1 -
  *   tiny} and return @p{1 / x}.
  *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_01, HLRQ_LIBM_TGAMMA_TGAMMA_02,
  *     HLRQ_LIBM_TGAMMA_TGAMMA_07}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_07}: If @p x is +0 or -0, @p tgamma() shall
+ * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_04}: If @p x is +0 or -0, @p tgamma() shall
  *   return @p{1 / x}.
  *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_03}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_08}: If @p x is -infinity, @p tgamma() shall
+ * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_05}: If @p x is -infinity, @p tgamma() shall
  *   return @p{x - x}.
  *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_04}
- * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_09}: If @p x is finite and not greater than
+ * - @llrid{LLRQ_LIBM_TGAMMA_TGAMMA_06}: If @p x is finite and less than
  *   @p{-iota}, @p tgamma() shall return the result of @p neg_gam() called once
  *   with @p x.
  *   @traced_from{HLRQ_LIBM_TGAMMA_TGAMMA_02, HLRQ_LIBM_TGAMMA_TGAMMA_04,
  *     HLRQ_LIBM_TGAMMA_TGAMMA_07}
  *
  * @design
- * 1. If @p x is not equal to @p x: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_01}
+ * 1. If @p x is not equal to @p{x}: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_01}
  *    1. Return @p{(x + x)}.
- * 2. If @p x is greater than or equal to @p 6:
- *    @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_02}, @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_03}
- *    1. If @p x is greater than @p xmax: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_02}
- *       1. Return @p{(x * 0x1p1023)}.
- *    2. Call @p large_gam() with the argument @p x, and store the result in
- *       @p u. @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_03}
- *    3. Call @p{__exp__D()} with the arguments @p{u.hi} and @p{u.lo}, and
- *       return its result. @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_03}
- * 3. If @p x is greater than or equal to @p{1 + left + x0}:
- *    @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_04}
- *    1. Call @p small_gam() with the argument @p x, and return its result.
- * 4. If @p x is greater than @p iota: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_05}
- *    1. Call @p smaller_gam() with the argument @p x, and return its result.
- * 5. If @p x is greater than @p{-iota}: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_06},
- *    @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_07}
- *    1. If @p x is not equal to @p{0.}: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_06}
+ * 2. If @p x is greater than @p{iota}: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_02}
+ *    1. Call @p pos_gam() with the argument @p x, and return its result.
+ * 3. If @p x is greater than or equal to @p{-iota}:
+ *    @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_03}, @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_04}
+ *    1. If @p x is not equal to @p{0.}: @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_03}
  *       1. Set @p{u.hi} to @p{1 - tiny}.
- *    2. Return @p{(1 / x)}. @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_06},
- *       @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_07}
- * 6. If not (@p{isfinite(x)} holds): @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_08}
+ *    2. Return @p{(1 / x)}. @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_03},
+ *       @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_04}
+ * 4. If not (@p{isfinite(x)} holds): @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_05}
  *    1. Return @p{(x - x)}.
- * 7. Call @p neg_gam() with the argument @p x, and return its result.
- *    @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_09}
+ * 5. Call @p neg_gam() with the argument @p x, and return its result.
+ *    @llrref{LLRQ_LIBM_TGAMMA_TGAMMA_06}
  *
  * @calls
- * - large_gam()
- * - `__exp__D()`
- * - small_gam()
- * - smaller_gam()
+ * - pos_gam()
  * - `__isfinite()`
  * - neg_gam()
  */
@@ -1823,23 +1906,10 @@ tgamma(double x)
 		return (x + x);
 	}
 
-	if (x >= 6) {
-		if (x > xmax) {
-			return (x * 0x1p1023);	/* overflow */
-		}
-		u = large_gam(x);
-		return (__exp__D(u.hi, u.lo));
-	}
-
-	if (x >= 1 + left + x0) {
-		return (small_gam(x));
-	}
-
 	if (x > iota) {
-		return (smaller_gam(x));
+		return (pos_gam(x));
 	}
-
-	if (x > -iota) {
+	if (x >= -iota) {
 		if (x != 0.) {
 			u.hi = 1 - tiny;	/* raise inexact */
 		}
