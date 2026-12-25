@@ -47,6 +47,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the offsets of the registers are
+ * unsigned, as the address that they are added to (MISRA C:2025 Rule 10.4).
  */
 
 #ifndef POK_VIRTIO_PCI_H
@@ -60,7 +63,7 @@
  * @description
  * A 32-bit r/o bitmask of the features supported by the host.
  */
-#define VIRTIO_PCI_HOST_FEATURES	0
+#define VIRTIO_PCI_HOST_FEATURES	0U
 
 /**
  * @macroname VIRTIO_PCI_GUEST_FEATURES
@@ -68,7 +71,7 @@
  * @description
  * A 32-bit r/w bitmask of features activated by the guest.
  */
-#define VIRTIO_PCI_GUEST_FEATURES	4
+#define VIRTIO_PCI_GUEST_FEATURES	4U
 
 /**
  * @macroname VIRTIO_PCI_QUEUE_PFN
@@ -76,7 +79,7 @@
  * @description
  * A 32-bit r/w PFN for the currently selected queue.
  */
-#define VIRTIO_PCI_QUEUE_PFN		8
+#define VIRTIO_PCI_QUEUE_PFN		8U
 
 /**
  * @macroname VIRTIO_PCI_QUEUE_NUM
@@ -84,7 +87,7 @@
  * @description
  * A 16-bit r/o queue size for the currently selected queue.
  */
-#define VIRTIO_PCI_QUEUE_NUM		12
+#define VIRTIO_PCI_QUEUE_NUM		12U
 
 /**
  * @macroname VIRTIO_PCI_QUEUE_SEL
@@ -92,7 +95,7 @@
  * @description
  * A 16-bit r/w queue selector.
  */
-#define VIRTIO_PCI_QUEUE_SEL		14
+#define VIRTIO_PCI_QUEUE_SEL		14U
 
 /**
  * @macroname VIRTIO_PCI_QUEUE_NOTIFY
@@ -100,7 +103,7 @@
  * @description
  * A 16-bit r/w queue notifier.
  */
-#define VIRTIO_PCI_QUEUE_NOTIFY		16
+#define VIRTIO_PCI_QUEUE_NOTIFY		16U
 
 /**
  * @macroname VIRTIO_PCI_STATUS
@@ -108,7 +111,7 @@
  * @description
  * An 8-bit device status register.
  */
-#define VIRTIO_PCI_STATUS		18
+#define VIRTIO_PCI_STATUS		18U
 
 /**
  * @macroname VIRTIO_PCI_ISR
@@ -118,7 +121,7 @@
  * current contents of the ISR and will also clear it. This is effectively a
  * read-and-acknowledge.
  */
-#define VIRTIO_PCI_ISR			19
+#define VIRTIO_PCI_ISR			19U
 
 /**
  * @macroname VIRTIO_PCI_ISR_CONFIG
@@ -165,7 +168,7 @@
  * @row{msix_enabled, @d{Whether MSI-X is enabled.}}
  * @endtable
  */
-#define VIRTIO_PCI_CONFIG_OFF(msix_enabled)	((msix_enabled) ? 24 : 20)
+#define VIRTIO_PCI_CONFIG_OFF(msix_enabled)	((msix_enabled) ? 24U : 20U)
 
 /**
  * @macroname VIRTIO_PCI_CONFIG

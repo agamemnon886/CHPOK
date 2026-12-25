@@ -48,7 +48,9 @@
  * binary operators, also in the code that the comments quote.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: inb(), inw() and inl(), which are
- * functions now, are among the calls of the functions that use them.
+ * functions now, are among the calls of the functions that use them;
+ * read_mac_address() adds an unsigned index to the address (MISRA C:2025
+ * Rule 10.4).
  */
 
 /**
@@ -322,7 +324,7 @@ static void set_status_bit(pci_dev_t *pcidev, uint8_t bit)
  *    each pass: increment @p i):
  *    1. Set @p{mac[i]} to
  *       @p{inb(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +}
- *       @p{VIRTIO_PCI_CONFIG_OFF(FALSE) + i)}.
+ *       @p{VIRTIO_PCI_CONFIG_OFF(FALSE) + (uint32_t) i)}.
  *
  * @calls
  * - inb()
@@ -333,7 +335,8 @@ static void read_mac_address(virtio_network_device_t *dev)
 
     int32_t i;
     for (i = 0; i < ETH_ALEN; i++) {
-        mac[i] = inb(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr + VIRTIO_PCI_CONFIG_OFF(FALSE) + i);
+        mac[i] = inb(dev->pci_device.resources[PCI_RESOURCE_BAR0].addr +
+                     VIRTIO_PCI_CONFIG_OFF(FALSE) + (uint32_t) i);
     }
 }
 
