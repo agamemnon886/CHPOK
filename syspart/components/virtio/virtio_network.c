@@ -46,6 +46,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: inb(), inw() and inl(), which are
+ * functions now, are among the calls of the functions that use them.
  */
 
 /**
@@ -212,6 +215,7 @@ static void unlock_preemption(void)
  * 8. Return @p{TRUE}.
  *
  * @calls
+ * - inw()
  * - printf()
  * - virtio_virtqueue_setup()
  * - pok_virt_to_phys()
@@ -280,7 +284,7 @@ static pok_bool_t setup_virtqueue(
  *    @p{bit)}.
  *
  * @calls
- * None.
+ * - inb()
  */
 static void set_status_bit(pci_dev_t *pcidev, uint8_t bit)
 {
@@ -321,7 +325,7 @@ static void set_status_bit(pci_dev_t *pcidev, uint8_t bit)
  *       @p{VIRTIO_PCI_CONFIG_OFF(FALSE) + i)}.
  *
  * @calls
- * None.
+ * - inb()
  */
 static void read_mac_address(virtio_network_device_t *dev)
 {
@@ -1001,6 +1005,7 @@ int32_t flush_send(VIRTIO_NET_DEV *self)
  *
  * @calls
  * - pci_get_dev_by_bdf()
+ * - inl()
  * - printf()
  * - set_status_bit()
  * - setup_virtqueue()

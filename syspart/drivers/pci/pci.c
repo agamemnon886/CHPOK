@@ -45,6 +45,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: inb(), inw() and inl(), which are
+ * functions now, are among the calls of the functions that use them.
  */
 
 /**
@@ -186,11 +189,13 @@ static char *get_pci_class_name(int32_t classcode) {
  * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
  *    store the result in @p addr.
  * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
- * 3. Set @p{*val} to @p{inb(PCI_CONFIG_DATA + (where & 3))}.
+ * 3. Call @p inb() with the argument
+ *    @p{PCI_CONFIG_DATA + (where & 3)}, and store the result in @p{*val}.
  * 4. Return @p{OK}.
  *
  * @calls
  * - pci_config_address()
+ * - inb()
  */
 int32_t pci_read_config_byte(pci_dev_t *dev, int32_t where, uint8_t *val)
 {
@@ -232,11 +237,13 @@ int32_t pci_read_config_byte(pci_dev_t *dev, int32_t where, uint8_t *val)
  * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
  *    store the result in @p addr.
  * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
- * 3. Set @p{*val} to @p{inw(PCI_CONFIG_DATA + (where & 2))}.
+ * 3. Call @p inw() with the argument
+ *    @p{PCI_CONFIG_DATA + (where & 2)}, and store the result in @p{*val}.
  * 4. Return @p{OK}.
  *
  * @calls
  * - pci_config_address()
+ * - inw()
  */
 int32_t pci_read_config_word(pci_dev_t *dev, int32_t where, uint16_t *val)
 {
@@ -278,11 +285,13 @@ int32_t pci_read_config_word(pci_dev_t *dev, int32_t where, uint16_t *val)
  * 1. Call @p pci_config_address() with the arguments @p dev and @p where, and
  *    store the result in @p addr.
  * 2. Execute the assembly code @p{outl(PCI_CONFIG_ADDRESS, addr)}.
- * 3. Set @p{*val} to @p{inl(PCI_CONFIG_DATA)}.
+ * 3. Call @p inl() with the argument
+ *    @p{PCI_CONFIG_DATA}, and store the result in @p{*val}.
  * 4. Return @p{OK}.
  *
  * @calls
  * - pci_config_address()
+ * - inl()
  */
 int32_t pci_read_config_dword(pci_dev_t *dev, int32_t where, uint32_t *val)
 {

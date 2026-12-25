@@ -36,6 +36,9 @@
  * binary operators, also in the code that the comments quote; the bodies of if,
  * else and loops are in braces; if and else instead of the conditional
  * operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: inb(), inw() and inl(), which are
+ * functions now, are among the calls of the functions that use them.
  */
 
 /**
@@ -117,7 +120,7 @@
  * 10. Return @p{(ret)}.
  *
  * @calls
- * None.
+ * - inb()
  */
 static int32_t ne2000_write(
         const ne2000_dev_t *dev,
@@ -201,7 +204,7 @@ static int32_t ne2000_write(
  * 12. Return @p count.
  *
  * @calls
- * None.
+ * - inb()
  */
 static int32_t ne2000_read_header(
         const ne2000_dev_t *dev,
@@ -283,7 +286,7 @@ static int32_t ne2000_read_header(
  * 10. Return @p ret.
  *
  * @calls
- * None.
+ * - inb()
  */
 static int32_t ne2000_read(
         const ne2000_dev_t *dev,
@@ -411,6 +414,7 @@ static int32_t ne2000_read(
  *        @p{outb_inverse(NE2000_ISR_RST, drv_info->addr + NE2000_ISR)}.
  *
  * @calls
+ * - inb()
  * - ne2000_read_header()
  * - ne2000_read()
  * - ntoh16()
@@ -732,6 +736,7 @@ static int32_t rtl8029_init (pci_dev_t *pci_dev, ne2000_dev_t *drv_info)
  * @calls
  * - printf()
  * - ne2000_write()
+ * - inb()
  */
 static pok_bool_t send_frame_gather(
         pok_netdevice_t *netdev,
