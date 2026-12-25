@@ -450,7 +450,8 @@ examples.
   emulates both without KVM (TCG), so it runs in QEMU on any host,
   including Macs with Apple silicon (`-cpu qemu64,+svm,+npt`). QEMU's TCG
   doesn't emulate Intel VMX. With KVM on an AMD Linux host, nested SVM
-  should also work (`-enable-kvm -cpu host`), but that hasn't been tested.
+  should also work (`HV_ACCEL=kvm sh <...>/qemu.sh -cpu host`), but that
+  hasn't been tested.
 - **arm64** (`arm64-qemu` images): the hypervisor runs at EL2 on QEMU
   `virt` with the virtualization extensions and a GICv2
   (`-machine virt,virtualization=on,gic-version=2`), with stage-2
@@ -506,6 +507,20 @@ example, to type into a VM's console (the JetOS monitor):
     HV_COM3=tcp:127.0.0.1:8200,server=on,wait=off \
         sh examples/hv-two-vms/build/x86_64-qemu/qemu.sh
     nc 127.0.0.1 8200
+
+On x86_64, `qemu.sh` runs all CPUs in one thread of QEMU (`-accel
+tcg,thread=single`). With a thread for each CPU, which is QEMU's default,
+its TCG has a data race (QEMU 11.1.0, and its development version of
+December 2026): an `fxrstor` on any CPU also writes a word of the state of
+CPU 0, and this can undo that a `vmrun` of CPU 0 has just switched nested
+paging on. The VM on CPU 0 then stops, about once in 150 runs of the test
+`apex-mutex`:
+
+    [hv] apex: shutdown (triple fault)
+
+The hypervisor isn't at fault, and a real processor doesn't do this.
+`HV_ACCEL` replaces the value of `-accel`, for example `HV_ACCEL=tcg` with
+a QEMU that is repaired.
 
 Further arguments of `qemu.sh` are passed to QEMU. Stop QEMU with Ctrl-C
 (or `kill`). The hypervisor console shows the VMs and what happens to

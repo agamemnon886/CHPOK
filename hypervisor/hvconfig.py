@@ -61,6 +61,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: -h and --help show how to run it,
 # also without the packages that it imports; so does a call without arguments.
+# On x86_64, qemu.sh runs all CPUs in one thread of QEMU: with a thread for
+# each CPU, QEMU can lose the nested paging of the VM on CPU 0.
 
 import os
 import struct
@@ -544,7 +546,8 @@ def serial_uses(config):
 
 def qemu_command(config):
     """Comment and option lines of qemu.sh, and the QEMU command. Each COM
-    port can be redirected with HV_COM1..HV_COMn (QEMU -serial syntax)."""
+    port can be redirected with HV_COM1..HV_COMn (QEMU -serial syntax), and
+    on x86_64 HV_ACCEL replaces the accelerator (QEMU -accel syntax)."""
     ports = config.target.ports
     uses = serial_uses(config)
     last = max([ports.index(p) for p in uses] + [0])
@@ -570,8 +573,14 @@ def qemu_command(config):
                 '    -cpu cortex-a53 -smp %d -m %d -display none '
                 '-nodefaults \\' % (cpus, memory)]
     else:
+        # One thread for all CPUs: in QEMU's TCG (seen in 11.1.0), an fxrstor
+        # on any CPU also writes the flags of CPU 0 (cpu_clear_ignne()),
+        # without a lock. In another thread, it can undo what a vmrun of CPU 0
+        # writes there at this moment: its VM then runs without nested paging
+        # and stops with a triple fault.
         qemu = ['exec ${QEMU:-qemu-system-x86_64} -machine pc '
                 '-cpu qemu64,+svm,+npt \\',
+                '    -accel "${HV_ACCEL:-tcg,thread=single}" \\',
                 '    -smp %d -m %d -display none -vga none -nodefaults \\'
                 % (cpus, memory)]
     return lines, qemu + serial + ['    -kernel "$dir/hv.elf" "$@"']
@@ -612,6 +621,9 @@ def generate(config, outdir):
                      '\n'.join(images) + '\n')
 
     lines, command = qemu_command(config)
+    accel = []
+    if config.target.arch == 'x86_64':
+        accel = ['# HV_ACCEL replaces the QEMU -accel value.']
     script = ['#!/bin/sh', '#', '# GENERATED! DO NOT MODIFY!', '#',
               '# Runs the hypervisor of %s (%s) in QEMU'
               % (os.path.relpath(config.path, HERE), config.target.bsp),
@@ -619,7 +631,7 @@ def generate(config, outdir):
               '# HV_COM1..HV_COM%d replace a port\'s QEMU -serial value;'
               % len(lines),
               '# GDB_PORT is the first GDB server\'s TCP port. Further',
-              '# arguments are passed to QEMU.', '',
+              '# arguments are passed to QEMU.'] + accel + ['',
               'dir=$(cd "$(dirname "$0")" && pwd)',
               'GDB_PORT=${GDB_PORT:-%d}' % DEFAULT_GDB_TCP_PORT, ''] \
         + command
