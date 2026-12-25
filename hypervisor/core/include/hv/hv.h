@@ -68,7 +68,8 @@
  * here: the sizes of a word, of a register of a guest and of the stacks, the
  * entries of a table, the time for the start of a CPU, the registers of a 16550
  * UART and hv_udelay(). The assembly code includes the header for them: the
- * rest is left out there (__ASSEMBLER__).
+ * rest is left out there (__ASSEMBLER__). memcpy() and memset() are declared
+ * only in <common/string.h>, with the parameter names of their definitions.
  */
 
 /*
@@ -494,14 +495,6 @@ void hv_fatal(const char *message); // never returns
 /** @prototypes */
 uint32_t hv_crc32(const uint8_t *data, size_t length);
 void hv_image_check(void);
-
-/*
- * MISRA C:2025 Rule 5.10 deviation: the compiler may emit calls to memset()
- * and memcpy() (C standard semantics) even in freestanding code, so the
- * hypervisor, which has no C library, defines these reserved names.
- */
-void *memset(void *dst, int value, size_t size);
-void *memcpy(void *dst, const void *src, size_t size);
 
 // vm.c
 void hv_vms_init(uint64_t ram_start, uint64_t ram_end);
