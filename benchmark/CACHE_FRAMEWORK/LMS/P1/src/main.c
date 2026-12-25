@@ -22,6 +22,9 @@
  * loops are in braces; (void) for a function without parameters; the entry
  * points of processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
  *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the stack of lms_thread() has
+ * LMS_STACK_SIZE bytes, 8192 instead of 4096.
+ *
  ******************************************************************************/
 
 #include "../../../BenchmarksTools/benc_config.h"
@@ -31,6 +34,10 @@
  ******************************************************************************/
 
 #define COMPUTATION_LOAD 15
+
+/* The size of the stack of lms_thread(), in bytes: it needs up to 4480 of them
+ * (make stack-report). */
+#define LMS_STACK_SIZE 8192
 
 /*******************************************************************************
  * PARTITION SPECIFIC VARIABLES
@@ -218,7 +225,7 @@ int main(void)
     th_attr_lms.ENTRY_POINT = (SYSTEM_ADDRESS_TYPE) lms_thread;
     th_attr_lms.DEADLINE = HARD;
     th_attr_lms.PERIOD = 100000000;
-    th_attr_lms.STACK_SIZE = 4096;
+    th_attr_lms.STACK_SIZE = LMS_STACK_SIZE;
     th_attr_lms.TIME_CAPACITY = 100000000;
     th_attr_lms.BASE_PRIORITY = 1;
     memcpy(th_attr_lms.NAME, "LMS_A653\0", 9 * sizeof(char));

@@ -27,6 +27,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the checks of tg_one(),
  * tg_exact(), tg_two() and tg_mixed() are split into functions of 30 checks at
  * most, whose frames fit in the stack of the main process with clang.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: tg_two_hypot(), tg_mixed_fmax(),
+ * tg_mixed_hypot() and tg_mixed_remainder() are split again: with SANITIZE=1 on
+ * arm64, the stack could be too small for them (make stack-report).
  */
 
 /*
@@ -1172,29 +1176,20 @@ static void tg_two(void)
 }
 
 /*
- * The same for hypot(), nextafter(), pow(), remainder(), remquo() and fma().
+ * The same for hypot(), nextafter() and pow().
  */
 static void tg_two_hypot(void)
 {
     float xf;
     float yf;
-    float zf;
     double xd;
     double yd;
-    double zd;
     long double xl;
     long double yl;
-    long double zl;
-    int32_t q0;
-    int32_t q1;
-    int32_t q2;
-    int32_t q3;
     int32_t x32;
     int32_t y32;
-    int32_t z32;
     int64_t x64;
     int64_t y64;
-    int64_t z64;
 
     xf = 0.3f;
     yf = 0.7f;
@@ -1277,6 +1272,33 @@ static void tg_two_hypot(void)
     tg_check("SRQ_LIBM_TGMATH_001: pow(int64_t, int64_t)", pow(x64, y64),
              (pow)((double) x64, (double) y64), powf((float) x64, (float) y64),
              powl((long double) x64, (long double) y64));
+}
+
+/*
+ * The same for remainder(), remquo() and fma().
+ */
+static void tg_two_remainder(void)
+{
+    float xf;
+    float yf;
+    float zf;
+    double xd;
+    double yd;
+    double zd;
+    long double xl;
+    long double yl;
+    long double zl;
+    int32_t q0;
+    int32_t q1;
+    int32_t q2;
+    int32_t q3;
+    int32_t x32;
+    int32_t y32;
+    int32_t z32;
+    int64_t x64;
+    int64_t y64;
+    int64_t z64;
+
     xf = 0.3f;
     yf = 0.1f;
     tg_check_same("SRQ_LIBM_TGMATH_001: remainder(float, float)",
@@ -1537,7 +1559,7 @@ static void tg_mixed(void)
 }
 
 /*
- * The same for fmax(), fmin() and fmod().
+ * The same for fmax() and fmin().
  */
 static void tg_mixed_fmax(void)
 {
@@ -1652,6 +1674,24 @@ static void tg_mixed_fmax(void)
     tg_check("SRQ_LIBM_TGMATH_001: fmin(int64_t, float)", fmin(x64, yf),
              (fmin)((double) x64, (double) yf), fminf((float) x64, yf),
              fminl((long double) x64, (long double) yf));
+}
+
+/*
+ * The same for fmod().
+ */
+static void tg_mixed_fmod(void)
+{
+    float xf;
+    float yf;
+    double xd;
+    double yd;
+    long double xl;
+    long double yl;
+    int32_t x32;
+    int32_t y32;
+    int64_t x64;
+    int64_t y64;
+
     xf = 0.7f;
     yd = 0.3;
     tg_check("SRQ_LIBM_TGMATH_001: fmod(float, double)", fmod(xf, yd),
@@ -1705,7 +1745,7 @@ static void tg_mixed_fmax(void)
 }
 
 /*
- * The same for hypot(), nextafter() and pow().
+ * The same for hypot() and nextafter().
  */
 static void tg_mixed_hypot(void)
 {
@@ -1824,6 +1864,24 @@ static void tg_mixed_hypot(void)
              nextafter(x64, yf), (nextafter)((double) x64, (double) yf),
              nextafterf((float) x64, yf),
              nextafterl((long double) x64, (long double) yf));
+}
+
+/*
+ * The same for pow().
+ */
+static void tg_mixed_pow(void)
+{
+    float xf;
+    float yf;
+    double xd;
+    double yd;
+    long double xl;
+    long double yl;
+    int32_t x32;
+    int32_t y32;
+    int64_t x64;
+    int64_t y64;
+
     xf = 0.7f;
     yd = 0.3;
     tg_check("SRQ_LIBM_TGMATH_001: pow(float, double)", pow(xf, yd),
@@ -1877,28 +1935,20 @@ static void tg_mixed_hypot(void)
 }
 
 /*
- * The same for remainder(), remquo() and fma().
+ * The same for remainder().
  */
 static void tg_mixed_remainder(void)
 {
     float xf;
     float yf;
-    float zf;
     double xd;
     double yd;
-    double zd;
     long double xl;
     long double yl;
-    long double zl;
-    int32_t q0;
-    int32_t q1;
-    int32_t q2;
-    int32_t q3;
     int32_t x32;
     int32_t y32;
     int64_t x64;
     int64_t y64;
-    int64_t z64;
 
     xf = 0.7f;
     yd = 0.3;
@@ -1954,6 +2004,32 @@ static void tg_mixed_remainder(void)
              remainder(x64, yf), (remainder)((double) x64, (double) yf),
              remainderf((float) x64, yf),
              remainderl((long double) x64, (long double) yf));
+}
+
+/*
+ * The same for remquo() and fma().
+ */
+static void tg_mixed_remquo(void)
+{
+    float xf;
+    float yf;
+    float zf;
+    double xd;
+    double yd;
+    double zd;
+    long double xl;
+    long double yl;
+    long double zl;
+    int32_t q0;
+    int32_t q1;
+    int32_t q2;
+    int32_t q3;
+    int32_t x32;
+    int32_t y32;
+    int64_t x64;
+    int64_t y64;
+    int64_t z64;
+
     xf = 0.7f;
     yd = 0.3;
     tg_check("SRQ_LIBM_TGMATH_001: remquo(float, double, int *)",
@@ -2283,10 +2359,14 @@ int32_t tgmath_test(void)
     tg_exponent();
     tg_two();
     tg_two_hypot();
+    tg_two_remainder();
     tg_mixed();
     tg_mixed_fmax();
+    tg_mixed_fmod();
     tg_mixed_hypot();
+    tg_mixed_pow();
     tg_mixed_remainder();
+    tg_mixed_remquo();
     tg_types();
     return tg_fails;
 }
