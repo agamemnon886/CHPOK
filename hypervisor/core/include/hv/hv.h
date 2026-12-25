@@ -62,6 +62,13 @@
  * compiler, which is clang now, instead of GCC; the functions that don't return
  * are declared without a noreturn attribute, a promise that nothing would
  * check; the comment of the attributes names only those that are left.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: what internal.h, svm.h and arch.h
+ * of x86_64 and arm64 defined in the same way, some of it under two names, is
+ * here: the sizes of a word, of a register of a guest and of the stacks, the
+ * entries of a table, the time for the start of a CPU, the registers of a 16550
+ * UART and hv_udelay(). The assembly code includes the header for them: the
+ * rest is left out there (__ASSEMBLER__).
  */
 
 /*
@@ -79,6 +86,42 @@
 
 #ifndef HV_HV_H
 #define HV_HV_H
+
+/**
+ * @macroname HV_WORD_SIZE
+ *
+ * @description
+ * The size of a 64-bit word and its alignment, in bytes: 8.
+ */
+#define HV_WORD_SIZE        8U
+
+/**
+ * @macroname HV_GUEST_REG_SIZE
+ *
+ * @description
+ * The size of a register of a guest in hv_guest_regs_t, in bytes: 8.
+ */
+#define HV_GUEST_REG_SIZE   8
+
+/**
+ * @macroname HV_STACK_ALIGN
+ *
+ * @description
+ * The alignment of the stacks, in bytes: 16, as the ABI requires.
+ */
+#define HV_STACK_ALIGN      16U
+
+/**
+ * @macroname HV_CPU_STACK_SIZE
+ *
+ * @description
+ * The size of the stack of each CPU, in bytes: 16 KiB. On x86_64 boot_stack
+ * (entry.S) for CPU 0 and ap_stacks of hv_smp_start() for the others, on arm64
+ * hv_cpu_stacks (entry.S) for all.
+ */
+#define HV_CPU_STACK_SIZE   16384U
+
+#ifndef __ASSEMBLER__
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -105,6 +148,141 @@
  * The size of a large page (2 MiB), in bytes.
  */
 #define HV_LARGE_PAGE_SIZE  0x200000UL
+
+/**
+ * @macroname HV_TABLE_ENTRIES
+ *
+ * @description
+ * The number of the entries of a translation table, one page of 64-bit words:
+ * of a nested page table on x86_64, and on arm64 of a stage 2 table and of the
+ * level 1 table of the host.
+ */
+#define HV_TABLE_ENTRIES    512U
+
+/**
+ * @macroname HV_START_TIMEOUT_US
+ *
+ * @description
+ * The time to wait for another CPU to start, in microseconds.
+ */
+#define HV_START_TIMEOUT_US 1000000U
+
+/**
+ * @name 16550 UART
+ * The registers of a 16550 UART, as offsets from its first one, and the bits of
+ * its line status register that the hypervisor uses. On x86_64, the serial
+ * ports of the host are such UARTs, at I/O ports; on arm64 the PCI serial cards
+ * are, in the window of the PCI I/O space.
+ * @{
+ */
+
+/**
+ * @macroname UART_RBR
+ *
+ * @description
+ * The offset of the receive buffer register of a 16550 UART (DLAB = 0).
+ */
+#define UART_RBR            0U
+
+/**
+ * @macroname UART_THR
+ *
+ * @description
+ * The offset of the transmit holding register of a 16550 UART (DLAB = 0).
+ */
+#define UART_THR            0U
+
+/**
+ * @macroname UART_IER
+ *
+ * @description
+ * The offset of the interrupt enable register of a 16550 UART (DLAB = 0).
+ */
+#define UART_IER            1U
+
+/**
+ * @macroname UART_DLL
+ *
+ * @description
+ * The offset of the low byte of the divisor latch of a 16550 UART (DLAB = 1).
+ */
+#define UART_DLL            0U
+
+/**
+ * @macroname UART_DLM
+ *
+ * @description
+ * The offset of the high byte of the divisor latch of a 16550 UART (DLAB = 1).
+ */
+#define UART_DLM            1U
+
+/**
+ * @macroname UART_FCR
+ *
+ * @description
+ * The offset of the FIFO control register of a 16550 UART.
+ */
+#define UART_FCR            2U
+
+/**
+ * @macroname UART_LCR
+ *
+ * @description
+ * The offset of the line control register of a 16550 UART.
+ */
+#define UART_LCR            3U
+
+/**
+ * @macroname UART_MCR
+ *
+ * @description
+ * The offset of the modem control register of a 16550 UART.
+ */
+#define UART_MCR            4U
+
+/**
+ * @macroname UART_LSR
+ *
+ * @description
+ * The offset of the line status register of a 16550 UART.
+ */
+#define UART_LSR            5U
+
+/**
+ * @macroname UART_PORTS
+ *
+ * @description
+ * The number of the registers of a 16550 UART.
+ */
+#define UART_PORTS          8U
+
+/**
+ * @macroname UART_LSR_DR
+ *
+ * @description
+ * The bit of the line status register of a 16550 UART: data is ready.
+ */
+#define UART_LSR_DR         0x01U
+
+/**
+ * @macroname UART_LSR_THRE
+ *
+ * @description
+ * The bit of the line status register of a 16550 UART: the transmit holding
+ * register is empty.
+ */
+#define UART_LSR_THRE       0x20U
+
+/**
+ * @macroname UART_LSR_TEMT
+ *
+ * @description
+ * The bit of the line status register of a 16550 UART: the transmitter is
+ * empty.
+ */
+#define UART_LSR_TEMT       0x40U
+
+/** @} */
 
 /**
  * @macroname HV_VM_MAX_MEMORY
@@ -337,6 +515,9 @@ void vm_print(const hv_vm_t *vm, const char *message);
 hv_cpu_t *hv_this_cpu(void);
 uint32_t hv_arch_cpu_id(void);
 void hv_halt_forever(void); // never returns
+
+// arch: waits for a number of microseconds.
+void hv_udelay(uint64_t microseconds);
 /** @endprototypes */
 
 // arch: the host serial port of a COM port name (HV_PORT_COMn).
@@ -366,5 +547,7 @@ void hv_arch_vcpu_run(hv_cpu_t *cpu); // never returns
 bool wait_online(const hv_cpu_t *cpu, uint64_t microseconds);
 void zero_ram(uint64_t pa, uint64_t size);
 /** @endprototypes */
+
+#endif // !__ASSEMBLER__
 
 #endif // HV_HV_H

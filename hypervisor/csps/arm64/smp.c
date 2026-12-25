@@ -56,6 +56,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: wait_online(), the same on
  * x86_64, is moved to hypervisor/csps/common/smp.c.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: HV_START_TIMEOUT_US of <hv/hv.h>
+ * for START_TIMEOUT_US.
  */
 
 /**
@@ -116,13 +119,13 @@
  *   @p{"CPU start-up failed"}.
  *   @traced_from{HLRQ_SMP_ARM64_HV_SMP_START_02}
  * - @llrid{LLRQ_SMP_ARM64_HV_SMP_START_04}: If @p psci_host_cpu_on() returns 0
- *   and @p wait_online() returns false for the CPU and @p{START_TIMEOUT_US},
+ *   and @p wait_online() returns false for the CPU and @p{HV_START_TIMEOUT_US},
  *   @p hv_smp_start() shall call @p hv_printf() with
  *   @p{"[hv] CPU %%u (MPIDR 0x%%x) doesn't start\n"}, @p i and @p hw_id of the
  *   CPU, and then @p hv_fatal() with @p{"CPU start-up failed"}.
  *   @traced_from{HLRQ_SMP_ARM64_HV_SMP_START_02}
  * - @llrid{LLRQ_SMP_ARM64_HV_SMP_START_05}: If @p psci_host_cpu_on() returns 0
- *   and @p wait_online() returns true for the CPU and @p{START_TIMEOUT_US},
+ *   and @p wait_online() returns true for the CPU and @p{HV_START_TIMEOUT_US},
  *   @p hv_smp_start() shall go on with the next CPU, without calling
  *   @p hv_fatal().
  *   @traced_from{HLRQ_SMP_ARM64_HV_SMP_START_01}
@@ -143,7 +146,7 @@
  *          @p{"[hv] CPU %%u (MPIDR 0x%%x): PSCI CPU_ON failed (%%ld)\n"}, @p i,
  *          @p{cpu->hw_id} and @p result.
  *       2. Call @p hv_fatal() with the argument @p{"CPU start-up failed"}.
- *    4. If @p{wait_online(cpu, START_TIMEOUT_US)} is false:
+ *    4. If @p{wait_online(cpu, HV_START_TIMEOUT_US)} is false:
  *       @llrref{LLRQ_SMP_ARM64_HV_SMP_START_04},
  *       @llrref{LLRQ_SMP_ARM64_HV_SMP_START_05}
  *       1. Call @p hv_printf() with the arguments
@@ -176,7 +179,7 @@ void hv_smp_start(void)
                       i, cpu->hw_id, result);
             hv_fatal("CPU start-up failed");
         }
-        if (!wait_online(cpu, START_TIMEOUT_US)) {
+        if (!wait_online(cpu, HV_START_TIMEOUT_US)) {
             hv_printf("[hv] CPU %u (MPIDR 0x%x) doesn't start\n", i,
                       cpu->hw_id);
             hv_fatal("CPU start-up failed");

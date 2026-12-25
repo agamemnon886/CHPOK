@@ -56,6 +56,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: HV_TABLE_ENTRIES of <hv/hv.h> for
+ * ENTRIES.
  */
 
 /**
@@ -145,11 +148,12 @@ static uint64_t table_pa(const uint64_t *table)
  *
  * @llr
  * - @llrid{LLRQ_STAGE2_INDEX_OF_01}: @p index_of() shall return @p address
- *   shifted right by @p shift bits and masked with @p{ENTRIES} minus 1.
+ *   shifted right by @p shift bits and masked with @p{HV_TABLE_ENTRIES} minus
+ *   1.
  *   @traced_from{HLRQ_STAGE2_INDEX_OF_01}
  *
  * @design
- * 1. Return @p{(uint32_t) ((address >> shift) & (ENTRIES - 1U))}.
+ * 1. Return @p{(uint32_t) ((address >> shift) & (HV_TABLE_ENTRIES - 1U))}.
  *    @llrref{LLRQ_STAGE2_INDEX_OF_01}
  *
  * @calls
@@ -157,7 +161,7 @@ static uint64_t table_pa(const uint64_t *table)
  */
 static uint32_t index_of(uint64_t address, uint32_t shift)
 {
-    return (uint32_t) ((address >> shift) & (ENTRIES - 1U));
+    return (uint32_t) ((address >> shift) & (HV_TABLE_ENTRIES - 1U));
 }
 
 /**
@@ -293,9 +297,9 @@ static void map_device(stage2_tables_t *t, uint64_t ipa, uint64_t pa)
  *   @traced_from{HLRQ_STAGE2_STAGE2_BUILD_02}
  * - @llrid{LLRQ_STAGE2_STAGE2_BUILD_04}: For each @p i that is less than the
  *   memory size of the configuration shifted right by @p{L2_SHIFT} and less
- *   than @p{ENTRIES}, @p stage2_build() shall set entry @p i of @p l2_ram to
- *   the RAM base of the VM plus @p i shifted left by @p{L2_SHIFT}, with
- *   @p{S2_RAM}.
+ *   than @p{HV_TABLE_ENTRIES}, @p stage2_build() shall set entry @p i of
+ *   @p l2_ram to the RAM base of the VM plus @p i shifted left by @p{L2_SHIFT},
+ *   with @p{S2_RAM}.
  *   @traced_from{HLRQ_STAGE2_STAGE2_BUILD_01}
  * - @llrid{LLRQ_STAGE2_STAGE2_BUILD_05}: @p stage2_build() shall then call
  *   @p arm64_dsb_ish() and return the index of the VM plus 1, shifted left by
@@ -337,7 +341,7 @@ static void map_device(stage2_tables_t *t, uint64_t ipa, uint64_t pa)
  *        1. Call @p map_device() with the arguments @p t, @p{uarts[i]} and
  *           @p{hv_uart_base(uart->host_port)}.
  * 11. Set @p i to @p{0U}; then while @p i is less than @p blocks and @p i is
- *     less than @p{ENTRIES}, repeat (after each pass: increment @p i):
+ *     less than @p{HV_TABLE_ENTRIES}, repeat (after each pass: increment @p i):
  *     @llrref{LLRQ_STAGE2_STAGE2_BUILD_04}
  *     1. Set @p{t->l2_ram[i]} to @p{(vm->ram_base + (i << L2_SHIFT)) | S2_RAM}.
  * 12. Call @p arm64_dsb_ish(). @llrref{LLRQ_STAGE2_STAGE2_BUILD_05}
@@ -382,7 +386,7 @@ uint64_t stage2_build(const hv_vm_t *vm, uint64_t gicv)
             map_device(t, uarts[i], hv_uart_base(uart->host_port));
         }
     }
-    for (uint64_t i = 0U; (i < blocks) && (i < ENTRIES); i++) {
+    for (uint64_t i = 0U; (i < blocks) && (i < HV_TABLE_ENTRIES); i++) {
         t->l2_ram[i] = (vm->ram_base + (i << L2_SHIFT)) | S2_RAM;
     }
     arm64_dsb_ish();

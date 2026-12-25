@@ -56,6 +56,12 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the offsets and sizes of the ACPI
  * tables that find_madt() reads (RSDP_*, RSDT_ENTRY_SIZE, XSDT_ENTRY_SIZE),
  * PIC_PORT_MASK, PIT_MODE_MAX and PIT_MODE_ALIAS.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: what is the same on arm64 is in
+ * <hv/hv.h>: the registers of a UART, the size and the alignment of the stacks
+ * (HV_CPU_STACK_SIZE for HV_BOOT_STACK_SIZE and AP_STACK_SIZE), HV_WORD_SIZE
+ * (it was HV_WORD_ALIGN), HV_TABLE_ENTRIES (NPT_ENTRIES), HV_START_TIMEOUT_US
+ * (AP_START_TIMEOUT_US) and hv_udelay().
  */
 
 /*
@@ -67,6 +73,7 @@
 #ifndef HV_ARCH_INTERNAL_H
 #define HV_ARCH_INTERNAL_H
 
+#include <hv/hv.h>
 /* Shared with the kernel. */
 #include <cpu/regs.h>
 
@@ -127,33 +134,6 @@
  * point to it, in bytes: 16.
  */
 #define HV_GDT_ALIGN        16
-
-/**
- * @macroname HV_STACK_ALIGN
- *
- * @description
- * The alignment of the stacks of entry.S, in bytes: 16, as the ABI
- * requires.
- */
-#define HV_STACK_ALIGN      16
-
-/**
- * @macroname HV_WORD_ALIGN
- *
- * @description
- * The alignment of the 64-bit words of entry.S that smp.c writes
- * (hv_ap_stack_top), in bytes: 8.
- */
-#define HV_WORD_ALIGN       8
-
-/**
- * @macroname HV_BOOT_STACK_SIZE
- *
- * @description
- * The size of the stack on which the boot CPU starts (entry.S), in bytes:
- * 16 KiB.
- */
-#define HV_BOOT_STACK_SIZE  0x4000
 
 /**
  * @macroname HV_AP_STACK_SIZE
@@ -229,7 +209,6 @@
 
 #ifndef __ASSEMBLER__
 
-#include <hv/hv.h>
 /* Shared with the kernel. */
 #include <dev/i8254.h>
 
@@ -595,14 +574,6 @@ extern const uint8_t hv_isr_stubs[];
 /** @} */
 
 /**
- * @macroname UART_PORTS
- *
- * @description
- * The number of the I/O ports of a 16550 UART.
- */
-#define UART_PORTS          8U
-
-/**
  * @macroname KBD_CMD_RESET
  *
  * @description
@@ -966,14 +937,6 @@ extern const uint8_t hv_isr_stubs[];
  */
 
 /**
- * @macroname NPT_ENTRIES
- *
- * @description
- * The number of the entries of a nested page table.
- */
-#define NPT_ENTRIES     512U
-
-/**
  * @macroname NPT_PRESENT
  *
  * @description
@@ -1034,9 +997,12 @@ typedef struct {
     /**
      * The level 4 table (only its first entry is used).
      */
-    uint64_t pml4[NPT_ENTRIES];
-    uint64_t pdpt[NPT_ENTRIES]; /**< The level 3 table (one entry per GiB). */
-    uint64_t pd[NPT_ENTRIES]; /**< The level 2 table (2 MiB pages). */
+    uint64_t pml4[HV_TABLE_ENTRIES];
+    /**
+     * The level 3 table (one entry per GiB).
+     */
+    uint64_t pdpt[HV_TABLE_ENTRIES];
+    uint64_t pd[HV_TABLE_ENTRIES]; /**< The level 2 table (2 MiB pages). */
 } npt_tables_t;
 
 /**
@@ -1119,108 +1085,12 @@ typedef struct {
  */
 #define AP_SIPI_VECTOR      ((uint8_t) (AP_TRAMPOLINE >> 12))
 
-/**
- * @macroname AP_STACK_SIZE
- *
- * @description
- * The size of the stack of each other CPU, in bytes.
- */
-#define AP_STACK_SIZE       0x4000U
-
-/**
- * @macroname AP_START_TIMEOUT_US
- *
- * @description
- * The time to wait for another CPU to start, in microseconds.
- */
-#define AP_START_TIMEOUT_US 1000000U
-
 /** @} */
 
 extern const uint8_t hv_ap_trampoline[];
 extern const uint8_t hv_ap_trampoline_end[];
 extern volatile uint64_t hv_ap_stack_top;
 extern volatile uint32_t hv_ap_cpu_index;
-
-/**
- * @name UART registers
- * The offsets of the registers of a UART.
- * @{
- */
-
-/**
- * @macroname UART_THR
- *
- * @description
- * The offset of the transmit holding register of a UART (DLAB = 0).
- */
-#define UART_THR    0U
-
-/**
- * @macroname UART_IER
- *
- * @description
- * The offset of the interrupt enable register of a UART (DLAB = 0).
- */
-#define UART_IER    1U
-
-/**
- * @macroname UART_DLL
- *
- * @description
- * The offset of the low byte of the divisor latch of a UART (DLAB = 1).
- */
-#define UART_DLL    0U
-
-/**
- * @macroname UART_DLM
- *
- * @description
- * The offset of the high byte of the divisor latch of a UART (DLAB = 1).
- */
-#define UART_DLM    1U
-
-/**
- * @macroname UART_FCR
- *
- * @description
- * The offset of the FIFO control register of a UART.
- */
-#define UART_FCR    2U
-
-/**
- * @macroname UART_LCR
- *
- * @description
- * The offset of the line control register of a UART.
- */
-#define UART_LCR    3U
-
-/**
- * @macroname UART_MCR
- *
- * @description
- * The offset of the modem control register of a UART.
- */
-#define UART_MCR    4U
-
-/**
- * @macroname UART_LSR
- *
- * @description
- * The offset of the line status register of a UART.
- */
-#define UART_LSR    5U
-
-/** @} */
-
-/**
- * @macroname UART_LSR_THRE
- *
- * @description
- * The bit of the line status register: the transmit holding register is empty.
- */
-#define UART_LSR_THRE   0x20U
 
 /**
  * @macroname PIC_CASCADE_IRQ
@@ -1528,7 +1398,6 @@ void hv_legacy_pic_disable(void);
 void hv_timing_init(void);
 uint64_t hv_tsc_hz(void);
 uint64_t hv_lapic_hz(void);
-void hv_udelay(uint64_t microseconds);
 uint64_t hv_tsc_to_pit_ticks(uint64_t tsc_ticks);
 
 // acpi.c

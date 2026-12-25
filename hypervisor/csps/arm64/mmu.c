@@ -48,6 +48,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: HV_TABLE_ENTRIES of <hv/hv.h> for
+ * L1_ENTRIES.
  */
 
 /**
@@ -82,7 +85,7 @@ hv_mmu_regs_t hv_el2_mmu;
  *
  * @locals
  * @table
- * @row{el2_l1, static uint64_t[L1_ENTRIES], The level 1 table}
+ * @row{el2_l1, static uint64_t[HV_TABLE_ENTRIES], The level 1 table}
  * @row{i, uint32_t, The index of an entry}
  * @endtable
  *
@@ -95,7 +98,7 @@ hv_mmu_regs_t hv_el2_mmu;
  *
  * @llr
  * - @llrid{LLRQ_MMU_HV_MMU_INIT_01}: @p hv_mmu_init() shall set the
- *   @p{L1_ENTRIES} entries of the level 1 table to 0, then entry
+ *   @p{HV_TABLE_ENTRIES} entries of the level 1 table to 0, then entry
  *   @p{GIB_DEVICES} to the address of its GiB with @p{DESC_DEVICE}, each entry
  *   from @p{GIB_RAM_FIRST} to @p{GIB_RAM_LAST} to the address of its GiB with
  *   @p{DESC_NORMAL}, and entry @p{GIB_HIGH_ECAM} to the address of its GiB with
@@ -109,8 +112,8 @@ hv_mmu_regs_t hv_el2_mmu;
  *   @traced_from{HLRQ_MMU_HV_MMU_INIT_01}
  *
  * @design
- * 1. Set @p i to @p{0U}; then while @p i is less than @p{L1_ENTRIES}, repeat
- *    (after each pass: increment @p i): @llrref{LLRQ_MMU_HV_MMU_INIT_01}
+ * 1. Set @p i to @p{0U}; then while @p i is less than @p{HV_TABLE_ENTRIES},
+ *    repeat (after each pass: increment @p i): @llrref{LLRQ_MMU_HV_MMU_INIT_01}
  *    1. Set @p{el2_l1[i]} to @p{0U}.
  * 2. Set @p{el2_l1[GIB_DEVICES]} to
  *    @p{((uint64_t) GIB_DEVICES << L1_SHIFT) | DESC_DEVICE}.
@@ -143,9 +146,9 @@ hv_mmu_regs_t hv_el2_mmu;
  */
 void hv_mmu_init(void)
 {
-    static uint64_t el2_l1[L1_ENTRIES] HV_ALIGNED(4096);
+    static uint64_t el2_l1[HV_TABLE_ENTRIES] HV_ALIGNED(4096);
 
-    for (uint32_t i = 0U; i < L1_ENTRIES; i++) {
+    for (uint32_t i = 0U; i < HV_TABLE_ENTRIES; i++) {
         el2_l1[i] = 0U;
     }
     el2_l1[GIB_DEVICES] = ((uint64_t) GIB_DEVICES << L1_SHIFT)

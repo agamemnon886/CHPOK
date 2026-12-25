@@ -54,6 +54,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the sizes of a cell of the device
  * tree and of the registers of the distributor (FDT_CELL_SIZE, GICD_WORD_SIZE,
  * GICD_BYTE_MASK); _Static_assert belongs to the language, which is C17.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: what is the same on x86_64 is in
+ * <hv/hv.h>: the registers of a 16550 UART, the size and the alignment of the
+ * stacks, HV_WORD_SIZE, HV_TABLE_ENTRIES (it was ENTRIES and L1_ENTRIES),
+ * HV_START_TIMEOUT_US (START_TIMEOUT_US) and hv_udelay().
  */
 
 /*
@@ -67,6 +72,7 @@
 #define HV_ARCH_INTERNAL_H
 
 #include <arch/config.h>
+#include <hv/hv.h>
 
 /**
  * @macroname HV_HOST_UART0
@@ -159,32 +165,6 @@
 /** @} */
 
 /**
- * @macroname HV_CPU_STACK_SIZE
- *
- * @description
- * The size of the stack of each CPU in hv_cpu_stacks (entry.S), in bytes:
- * 16 KiB.
- */
-#define HV_CPU_STACK_SIZE   16384U
-
-/**
- * @macroname HV_STACK_ALIGN
- *
- * @description
- * The alignment of the stacks, in bytes: 16, as the ABI requires.
- */
-#define HV_STACK_ALIGN      16U
-
-/**
- * @macroname HV_WORD_SIZE
- *
- * @description
- * The size of a 64-bit word, the step with which entry.S clears the BSS,
- * in bytes: 8.
- */
-#define HV_WORD_SIZE        8U
-
-/**
  * @macroname HV_INSN_SIZE
  *
  * @description
@@ -234,8 +214,6 @@
 #define HV_VECTOR_ENTRY_SIZE 128U
 
 #ifndef __ASSEMBLER__
-
-#include <hv/hv.h>
 
 /*
  * The registers of the devices of the board and the device tree format,
@@ -851,14 +829,6 @@ typedef struct {
 #define REG_XZR             31U
 
 /**
- * @macroname L1_ENTRIES
- *
- * @description
- * The number of the entries of the level 1 table of the host.
- */
-#define L1_ENTRIES          512U
-
-/**
  * @macroname DESC_AP_RW
  *
  * @description
@@ -1081,22 +1051,6 @@ typedef struct {
 #define SLOTS                   32U
 
 /**
- * @macroname START_TIMEOUT_US
- *
- * @description
- * The time to wait for another CPU to start, in microseconds.
- */
-#define START_TIMEOUT_US    1000000U
-
-/**
- * @macroname ENTRIES
- *
- * @description
- * The number of the entries of a stage 2 table.
- */
-#define ENTRIES             512U
-
-/**
  * @macroname S2_MEMATTR_NORMAL
  *
  * @description
@@ -1177,63 +1131,24 @@ typedef struct {
  * The stage 2 tables of a VM.
  */
 typedef struct {
-    uint64_t l1[ENTRIES]; /**< 4 entries used (4 GiB). */
+    uint64_t l1[HV_TABLE_ENTRIES]; /**< 4 entries used (4 GiB). */
     /**
      * The level 2 table of the gibibyte of the devices.
      */
-    uint64_t l2_devices[ENTRIES];
-    uint64_t l3_gic[ENTRIES]; /**< The level 3 table of the GIC page. */
+    uint64_t l2_devices[HV_TABLE_ENTRIES];
+    /**
+     * The level 3 table of the GIC page.
+     */
+    uint64_t l3_gic[HV_TABLE_ENTRIES];
     /**
      * The level 3 table of the UART and RTC pages.
      */
-    uint64_t l3_uart[ENTRIES];
+    uint64_t l3_uart[HV_TABLE_ENTRIES];
     /**
      * The level 2 table of the gibibyte of the RAM.
      */
-    uint64_t l2_ram[ENTRIES];
+    uint64_t l2_ram[HV_TABLE_ENTRIES];
 } stage2_tables_t;
-
-/**
- * @macroname UART_RBR
- *
- * @description
- * The offset of the receive buffer register of a 16550 (DLAB = 0).
- */
-#define UART_RBR            0U
-/* Documented with its x86_64 definition. */
-#define UART_THR            0U      // Transmit holding register (DLAB = 0)
-/* Documented with its x86_64 definition. */
-#define UART_IER            1U      // Interrupt enable (DLAB = 0)
-/* Documented with its x86_64 definition. */
-#define UART_DLL            0U      // Divisor latch, low byte (DLAB = 1)
-/* Documented with its x86_64 definition. */
-#define UART_DLM            1U      // Divisor latch, high byte (DLAB = 1)
-/* Documented with its x86_64 definition. */
-#define UART_FCR            2U
-/* Documented with its x86_64 definition. */
-#define UART_LCR            3U
-/* Documented with its x86_64 definition. */
-#define UART_MCR            4U
-/* Documented with its x86_64 definition. */
-#define UART_LSR            5U
-
-/**
- * @macroname UART_LSR_DR
- *
- * @description
- * The bit of the line status register: data is ready.
- */
-#define UART_LSR_DR         0x01U
-/* Documented with its x86_64 definition. */
-#define UART_LSR_THRE       0x20U   // Transmit holding register empty
-
-/**
- * @macroname UART_LSR_TEMT
- *
- * @description
- * The bit of the line status register: the transmitter is empty.
- */
-#define UART_LSR_TEMT       0x40U
 
 /**
  * @typename host_port_t
@@ -1807,7 +1722,6 @@ uint64_t hv_guest_enter(hv_guest_regs_t *regs);
 
 // main.c
 uint64_t hv_counter_hz(void);
-void hv_udelay(uint64_t microseconds);
 
 // mmu.c
 void hv_mmu_init(void);

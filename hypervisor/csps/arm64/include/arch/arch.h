@@ -46,6 +46,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: the layout of hv_guest_regs_t
  * and of the frame of hv_guest_enter() are macros here, which vectors.S
  * includes; the C declarations are left out for assembly (__ASSEMBLER__).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: HV_GUEST_REG_SIZE, the same on
+ * x86_64, is in <hv/hv.h>.
  */
 
 #ifndef HV_ARCH_ARCH_H
@@ -58,14 +61,6 @@
  * the stack pointer of the hypervisor.
  * @{
  */
-
-/**
- * @macroname HV_GUEST_REG_SIZE
- *
- * @description
- * The size of a register, in bytes: 8.
- */
-#define HV_GUEST_REG_SIZE   8
 
 /**
  * @macroname HV_GUEST_X30

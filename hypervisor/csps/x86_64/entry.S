@@ -38,7 +38,9 @@
  * <arch/internal.h>, <cpu/regs.h> and <common/multiboot.h>.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines and the data in the
- * code have a type and a size.
+ * code have a type and a size. The size of the stack is HV_CPU_STACK_SIZE and
+ * the alignment of a word HV_WORD_SIZE, the names of both architectures
+ * (<hv/hv.h>).
  */
 
 /*
@@ -122,7 +124,7 @@ multiboot_header:
  * @globals
  * @table
  * @row{multiboot_info, uint32_t, The address of the Multiboot information}
- * @row{boot_stack, char[HV_BOOT_STACK_SIZE], The boot stack}
+ * @row{boot_stack, char[HV_CPU_STACK_SIZE], The boot stack}
  * @endtable
  *
  * @locals
@@ -142,7 +144,7 @@ multiboot_header:
  * - @llrid{LLRQ_ENTRY_HV_ENTRY32_01}: @p hv_entry32() shall clear
  *   the interrupt and direction flags, store ebx at multiboot_info, store
  *   0 in each byte from __hv_load_end to __hv_end, set esp to boot_stack
- *   plus @p{HV_BOOT_STACK_SIZE}, call @p build_page_tables() and
+ *   plus @p{HV_CPU_STACK_SIZE}, call @p build_page_tables() and
  *   @p enter_long_mode(), once each, and jump to @p boot_entry64() with
  *   the selector @p{GDT_CODE64}.
  *   @traced_from{HLRQ_ENTRY_HV_ENTRY32_01}
@@ -161,7 +163,7 @@ multiboot_header:
  *    4. Set @p eax to 0.
  *    5. Store @p al in @p ecx bytes from @p{edi} (@p{rep stosb}).
  * 5. Set @p esp to the address of boot_stack plus
- *    @p{HV_BOOT_STACK_SIZE}. @llrref{LLRQ_ENTRY_HV_ENTRY32_01}
+ *    @p{HV_CPU_STACK_SIZE}. @llrref{LLRQ_ENTRY_HV_ENTRY32_01}
  * 6. Call @p build_page_tables(). @llrref{LLRQ_ENTRY_HV_ENTRY32_01}
  * 7. Call @p enter_long_mode(). @llrref{LLRQ_ENTRY_HV_ENTRY32_01}
  * 8. Jump to @p boot_entry64() with the selector @p{GDT_CODE64}
@@ -189,7 +191,7 @@ hv_entry32:
   xorl %eax, %eax
   rep stosb
 
-  movl $(boot_stack + HV_BOOT_STACK_SIZE), %esp
+  movl $(boot_stack + HV_CPU_STACK_SIZE), %esp
   call build_page_tables
   call enter_long_mode
   ljmp $GDT_CODE64, $boot_entry64
@@ -431,7 +433,7 @@ enter_long_mode:
  * @globals
  * @table
  * @row{multiboot_info, uint32_t, The address of the Multiboot information}
- * @row{boot_stack, char[HV_BOOT_STACK_SIZE], The boot stack}
+ * @row{boot_stack, char[HV_CPU_STACK_SIZE], The boot stack}
  * @endtable
  *
  * @locals
@@ -452,7 +454,7 @@ enter_long_mode:
  * @llr
  * - @llrid{LLRQ_ENTRY_BOOT_ENTRY64_01}: @p boot_entry64() shall
  *   load @p{GDT_DATA} into ds, es and ss and 0 into fs and gs, set rsp to
- *   boot_stack plus @p{HV_BOOT_STACK_SIZE} and ebp to 0, and call hv_main()
+ *   boot_stack plus @p{HV_CPU_STACK_SIZE} and ebp to 0, and call hv_main()
  *   once with edi set to the value of multiboot_info.
  *   @traced_from{HLRQ_ENTRY_BOOT_ENTRY64_01}
  * - @llrid{LLRQ_ENTRY_BOOT_ENTRY64_02}: After hv_main() returns,
@@ -467,7 +469,7 @@ enter_long_mode:
  *    3. Set @p eax to 0.
  *    4. Set @p fs and @p gs to @p{ax}.
  * 2. Set @p rsp to the address of boot_stack plus
- *    @p{HV_BOOT_STACK_SIZE}. @llrref{LLRQ_ENTRY_BOOT_ENTRY64_01}
+ *    @p{HV_CPU_STACK_SIZE}. @llrref{LLRQ_ENTRY_BOOT_ENTRY64_01}
  * 3. Set @p ebp to 0, which ends the frame chain.
  *    @llrref{LLRQ_ENTRY_BOOT_ENTRY64_01}
  * 4. Set @p edi to the value of multiboot_info.
@@ -486,7 +488,7 @@ static void boot_entry64(void);
   .type boot_entry64, @function
 boot_entry64:
   LOAD_DATA_SEGMENTS
-  movq $(boot_stack + HV_BOOT_STACK_SIZE), %rsp
+  movq $(boot_stack + HV_CPU_STACK_SIZE), %rsp
   xorl %ebp, %ebp
   movl multiboot_info(%rip), %edi
   call hv_main
@@ -773,7 +775,7 @@ multiboot_info:
   .long 0
 
 /* The stack and the index of the next CPU to start (smp.c). */
-  .balign HV_WORD_ALIGN
+  .balign HV_WORD_SIZE
   .globl hv_ap_stack_top
 hv_ap_stack_top:
   .quad 0
@@ -810,5 +812,5 @@ page_directories:
 /* The boot stack. */
   .balign HV_STACK_ALIGN
 boot_stack:
-  .space HV_BOOT_STACK_SIZE
+  .space HV_CPU_STACK_SIZE
 #endif

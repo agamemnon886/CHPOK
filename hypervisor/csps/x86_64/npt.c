@@ -53,6 +53,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: HV_TABLE_ENTRIES of <hv/hv.h> for
+ * NPT_ENTRIES.
  */
 
 /**
@@ -154,7 +157,7 @@ static uint64_t npt_pa(const uint64_t *table)
  *   @p{NPT_TABLE}.
  *   @traced_from{HLRQ_NPT_NPT_BUILD_01}
  * - @llrid{LLRQ_NPT_NPT_BUILD_02}: For each @p i that is less than @p size
- *   divided by @p{HV_LARGE_PAGE_SIZE} and less than @p{NPT_ENTRIES},
+ *   divided by @p{HV_LARGE_PAGE_SIZE} and less than @p{HV_TABLE_ENTRIES},
  *   @p npt_build() shall set entry @p i of the page directory to @p ram_base
  *   plus @p i times @p{HV_LARGE_PAGE_SIZE}, with @p{NPT_PAGE}, and leave the
  *   other entries 0.
@@ -176,7 +179,7 @@ static uint64_t npt_pa(const uint64_t *table)
  * 5. Set @p{t->pdpt[0]} to @p{npt_pa(t->pd) | NPT_TABLE}.
  *    @llrref{LLRQ_NPT_NPT_BUILD_01}
  * 6. Set @p i to @p{0U}; then while @p i is less than @p pages and @p i is less
- *    than @p{NPT_ENTRIES}, repeat (after each pass: increment @p i):
+ *    than @p{HV_TABLE_ENTRIES}, repeat (after each pass: increment @p i):
  *    @llrref{LLRQ_NPT_NPT_BUILD_02}
  *    1. Set @p{t->pd[i]} to
  *       @p{(ram_base + (i * HV_LARGE_PAGE_SIZE)) | NPT_PAGE}.
@@ -198,7 +201,7 @@ uint64_t npt_build(uint32_t vm_index, uint64_t ram_base, uint64_t size)
     t->pml4[0] = npt_pa(t->pdpt) | NPT_TABLE;
     t->pdpt[0] = npt_pa(t->pd) | NPT_TABLE;
     // Guest page i is host page ram_base + i * 2 MiB; the rest is absent.
-    for (uint64_t i = 0U; (i < pages) && (i < NPT_ENTRIES); i++) {
+    for (uint64_t i = 0U; (i < pages) && (i < HV_TABLE_ENTRIES); i++) {
         t->pd[i] = (ram_base + (i * HV_LARGE_PAGE_SIZE)) | NPT_PAGE;
     }
     return npt_pa(t->pml4);

@@ -57,6 +57,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-06: wait_online(), the same on
  * arm64, is moved to hypervisor/csps/common/smp.c.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: HV_CPU_STACK_SIZE and
+ * HV_START_TIMEOUT_US of <hv/hv.h> for AP_STACK_SIZE and AP_START_TIMEOUT_US.
  */
 
 /**
@@ -151,8 +154,8 @@ static void copy_trampoline(void)
  *
  * @locals
  * @table
- * @row{ap_stacks, static uint8_t[HV_MAX_CPUS][AP_STACK_SIZE], The stacks of the
- *   CPUs}
+ * @row{ap_stacks, static uint8_t[HV_MAX_CPUS][HV_CPU_STACK_SIZE], The stacks of
+ *   the CPUs}
  * @row{i, uint32_t, The index of the CPU}
  * @row{cpu, const hv_cpu_t *, The CPU being started}
  * @endtable
@@ -176,8 +179,8 @@ static void copy_trampoline(void)
  *   @traced_from{HLRQ_SMP_X86_64_HV_SMP_START_01}
  * - @llrid{LLRQ_SMP_X86_64_HV_SMP_START_02}: For each CPU @p i from 1 to
  *   @p nb_cpus minus 1, in order, @p hv_smp_start() shall set
- *   @p hv_ap_stack_top to the end of the stack of @p{AP_STACK_SIZE} bytes of
- *   that CPU and @p hv_ap_cpu_index to @p i, and then call, in this order,
+ *   @p hv_ap_stack_top to the end of the stack of @p{HV_CPU_STACK_SIZE} bytes
+ *   of that CPU and @p hv_ap_cpu_index to @p i, and then call, in this order,
  *   @p x86_barrier(), @p lapic_send_init() with @p{apic_ids[i]}, @p hv_udelay()
  *   with 10000 and @p lapic_send_sipi() with @p{apic_ids[i]} and
  *   @p{AP_SIPI_VECTOR}.
@@ -188,12 +191,12 @@ static void copy_trampoline(void)
  *   time.
  *   @traced_from{HLRQ_SMP_X86_64_HV_SMP_START_01}
  * - @llrid{LLRQ_SMP_X86_64_HV_SMP_START_04}: If @p wait_online() then returns
- *   false for the CPU and @p{AP_START_TIMEOUT_US}, @p hv_smp_start() shall call
+ *   false for the CPU and @p{HV_START_TIMEOUT_US}, @p hv_smp_start() shall call
  *   @p hv_printf() with @p{"[hv] CPU %%u (APIC ID %%u) doesn't start\n"}, @p i
  *   and @p{apic_ids[i]}, and then @p hv_fatal() with @p{"CPU start-up failed"}.
  *   @traced_from{HLRQ_SMP_X86_64_HV_SMP_START_02}
  * - @llrid{LLRQ_SMP_X86_64_HV_SMP_START_05}: If @p wait_online() then returns
- *   true for the CPU and @p{AP_START_TIMEOUT_US}, @p hv_smp_start() shall go on
+ *   true for the CPU and @p{HV_START_TIMEOUT_US}, @p hv_smp_start() shall go on
  *   with the next CPU, without calling @p hv_fatal().
  *   @traced_from{HLRQ_SMP_X86_64_HV_SMP_START_01}
  *
@@ -205,7 +208,7 @@ static void copy_trampoline(void)
  *    each pass: increment @p i): @llrref{LLRQ_SMP_X86_64_HV_SMP_START_02}
  *    1. Set @p cpu to the address of @p{hv_cpus[i]}.
  *    2. Set @p hv_ap_stack_top to
- *       @p{(uint64_t) ((uintptr_t) &ap_stacks[i][0] + AP_STACK_SIZE)}.
+ *       @p{(uint64_t) ((uintptr_t) &ap_stacks[i][0] + HV_CPU_STACK_SIZE)}.
  *    3. Set @p hv_ap_cpu_index to @p i.
  *    4. Call @p x86_barrier().
  *    5. Call @p lapic_send_init() with the argument @p{apic_ids[i]}.
@@ -216,7 +219,7 @@ static void copy_trampoline(void)
  *       @llrref{LLRQ_SMP_X86_64_HV_SMP_START_03}
  *       1. Call @p lapic_send_sipi() with the arguments @p{apic_ids[i]} and
  *          @p{AP_SIPI_VECTOR}.
- *    9. If @p{wait_online(cpu, AP_START_TIMEOUT_US)} is false:
+ *    9. If @p{wait_online(cpu, HV_START_TIMEOUT_US)} is false:
  *       @llrref{LLRQ_SMP_X86_64_HV_SMP_START_04},
  *       @llrref{LLRQ_SMP_X86_64_HV_SMP_START_05}
  *       1. Call @p hv_printf() with the arguments
@@ -236,7 +239,7 @@ static void copy_trampoline(void)
  */
 void hv_smp_start(uint32_t nb_cpus, const uint32_t apic_ids[])
 {
-    static uint8_t ap_stacks[HV_MAX_CPUS][AP_STACK_SIZE] HV_ALIGNED(16);
+    static uint8_t ap_stacks[HV_MAX_CPUS][HV_CPU_STACK_SIZE] HV_ALIGNED(16);
 
     copy_trampoline();
     hv_cpus[0].online = 1U;
@@ -246,7 +249,7 @@ void hv_smp_start(uint32_t nb_cpus, const uint32_t apic_ids[])
 
         // Stack and index for entry.S, which takes them before C runs.
         hv_ap_stack_top = (uint64_t) ((uintptr_t) &ap_stacks[i][0]
-                                      + AP_STACK_SIZE);
+                                      + HV_CPU_STACK_SIZE);
         hv_ap_cpu_index = i;
         x86_barrier();
 
@@ -257,7 +260,7 @@ void hv_smp_start(uint32_t nb_cpus, const uint32_t apic_ids[])
         if (!wait_online(cpu, 1000U)) {
             lapic_send_sipi(apic_ids[i], AP_SIPI_VECTOR);
         }
-        if (!wait_online(cpu, AP_START_TIMEOUT_US)) {
+        if (!wait_online(cpu, HV_START_TIMEOUT_US)) {
             hv_printf("[hv] CPU %u (APIC ID %u) doesn't start\n", i,
                       apic_ids[i]);
             hv_fatal("CPU start-up failed");

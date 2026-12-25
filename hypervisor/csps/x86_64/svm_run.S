@@ -37,7 +37,7 @@
  * <arch/svm.h>.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
- * size.
+ * size; HV_GUEST_REG_SIZE is in <hv/hv.h>.
  */
 
 /*
@@ -54,6 +54,7 @@
  */
 
 #include <arch/svm.h>
+#include <hv/hv.h>
 
 #ifndef __DOXYGEN__
 .section .text

@@ -51,6 +51,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: _Static_assert belongs to the
  * language, which is C17.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: HV_GUEST_REG_SIZE, the same on
+ * arm64, is in <hv/hv.h>.
  */
 
 /*
@@ -61,14 +64,6 @@
 
 #ifndef HV_SVM_H
 #define HV_SVM_H
-
-/**
- * @macroname HV_GUEST_REG_SIZE
- *
- * @description
- * The size of a register in hv_guest_regs_t and on the stack, in bytes: 8.
- */
-#define HV_GUEST_REG_SIZE 8
 
 /**
  * @name Places of the registers in hv_guest_regs_t on x86_64
