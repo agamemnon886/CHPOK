@@ -36,21 +36,20 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_ARCH_FENV_H, so that an application
  * may use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: FE_ALL_EXCEPT, __fe_dfl_env and
+ * FE_DFL_ENV, the same on x86_64, are moved to <fenv.h>.
  */
 
 /*
- * The floating-point environment of arm64 (FPCR and FPSR), for <fenv.h>: the
- * types fenv_t and fexcept_t, the exceptions, the rounding directions and the
- * default environment FE_DFL_ENV (docs/SRQs/libm, chapter "Floating-point
- * environment: <fenv.h>").
+ * What differs in <fenv.h> on arm64 (FPCR and FPSR), and is included only by
+ * it: the types fenv_t and fexcept_t, the exceptions and the rounding
+ * directions (docs/SRQs/libm, chapter "Floating-point environment: <fenv.h>").
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
  * the <fenv.h> header of libpok's own mathematical library, so it defines the
- * standard names; the default environment has a name reserved to the
- * implementation, __fe_dfl_env, and the members of fenv_t have such names, so
- * that they take no name of the application. Its include guard is a name
- * reserved for the implementation, so that an application may use every other
- * name.
+ * standard names. Its include guard is a name reserved for the implementation,
+ * so that an application may use every other name.
  */
 #ifndef _LIBJET_ARCH_FENV_H
 #define _LIBJET_ARCH_FENV_H
@@ -114,16 +113,6 @@ typedef __UINT64_TYPE__ fexcept_t;
 #define FE_INEXACT 0x00000010
 
 /*
- * The bitwise OR of all the exceptions: @p{FE_DIVBYZERO}, @p{FE_INEXACT},
- * @p{FE_INVALID}, @p{FE_OVERFLOW} and @p{FE_UNDERFLOW}.
- *
- * Documented with its x86_64 definition:
- * libpok/arch/x86_64/include/arch/fenv.h.
- */
-#define FE_ALL_EXCEPT (FE_DIVBYZERO | FE_INEXACT | \
-			 FE_INVALID | FE_OVERFLOW | FE_UNDERFLOW)
-
-/*
  * The rounding directions: not the bits of RMode in FPCR, which would make
  * FE_UPWARD and FE_DOWNWARD negative.
  */
@@ -175,17 +164,5 @@ typedef __UINT64_TYPE__ fexcept_t;
  * architecture have one header.
  */
 typedef __UINT64_TYPE__ fenv_t;
-
-/** @prototypes */
-extern const fenv_t __fe_dfl_env;
-/** @endprototypes */
-
-/*
- * A pointer to the default floating-point environment, __fe_dfl_env.
- *
- * Documented with its x86_64 definition:
- * libpok/arch/x86_64/include/arch/fenv.h.
- */
-#define FE_DFL_ENV (&__fe_dfl_env)
 
 #endif /* _LIBJET_ARCH_FENV_H */

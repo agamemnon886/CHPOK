@@ -40,21 +40,22 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_ARCH_FENV_H, so that an application
  * may use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: FE_ALL_EXCEPT, __fe_dfl_env and
+ * FE_DFL_ENV, the same on arm64, are moved to <fenv.h>.
  */
 
 /*
- * The floating-point environment of x86_64 (the x87 unit and SSE), for
- * <fenv.h>: the types fenv_t and fexcept_t, the exceptions, the rounding
- * directions and the default environment FE_DFL_ENV (docs/SRQs/libm, chapter
- * "Floating-point environment: <fenv.h>").
+ * What differs in <fenv.h> on x86_64 (the x87 unit and SSE), and is included
+ * only by it: the types fenv_t and fexcept_t, the exceptions and the rounding
+ * directions (docs/SRQs/libm, chapter "Floating-point environment: <fenv.h>").
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
  * the <fenv.h> header of libpok's own mathematical library, so it defines the
- * standard names; the default environment has a name reserved to the
- * implementation, __fe_dfl_env, and the members of fenv_t have such names, so
- * that they take no name of the application. Its include guard is a name
- * reserved for the implementation, so that an application may use every other
- * name.
+ * standard names; the members of fenv_t have names reserved for the
+ * implementation, so that they take no name of the application. Its include
+ * guard is a name reserved for the implementation, so that an application may
+ * use every other name.
  */
 #ifndef _LIBJET_ARCH_FENV_H
 #define _LIBJET_ARCH_FENV_H
@@ -125,16 +126,6 @@ typedef __UINT16_TYPE__ fexcept_t;
  * the x87 status word and in MXCSR, 0x20; on arm64 its bit in FPSR, 0x10.
  */
 #define FE_INEXACT 0x20
-
-/**
- * @macroname FE_ALL_EXCEPT
- *
- * @description
- * The bitwise OR of all the exceptions: @p{FE_DIVBYZERO}, @p{FE_INEXACT},
- * @p{FE_INVALID}, @p{FE_OVERFLOW} and @p{FE_UNDERFLOW}.
- */
-#define FE_ALL_EXCEPT (FE_DIVBYZERO | FE_INEXACT | \
-			 FE_INVALID | FE_OVERFLOW | FE_UNDERFLOW)
 
 /** @} */
 
@@ -211,21 +202,5 @@ typedef struct {
 	 */
 	__UINT32_TYPE__		__mxcsr; /**< x86_64: MXCSR. */
 } fenv_t;
-
-/** @prototypes */
-extern const fenv_t __fe_dfl_env;
-/** @endprototypes */
-
-/**
- * @macroname FE_DFL_ENV
- *
- * @description
- * A pointer to the default floating-point environment, @p{__fe_dfl_env}
- * (libpok/libm/x86_64/fenv.c and libpok/libm/arm64/fenv.c), the one each
- * process of a partition starts with: rounding to the nearest, every exception
- * flag clear and every exception masked. On x86_64 the x87 control word 0x037f
- * and MXCSR 0x1f80; on arm64 FPCR and FPSR 0.
- */
-#define FE_DFL_ENV (&__fe_dfl_env)
 
 #endif /* _LIBJET_ARCH_FENV_H */

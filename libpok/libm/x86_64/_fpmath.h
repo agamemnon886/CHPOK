@@ -61,6 +61,9 @@
  * erfcl() below which they return x + efx*x and 1 - x, LDBL_ERF_TINY and
  * LDBL_ERFC_TINY (the constants of FreeBSD's ld80/s_erfl.c and ld128/s_erfl.c,
  * those of erfcl() and of erfl() on arm64 corrected).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: _ROUND_MASK, the same on arm64, is
+ * moved to fpmath.h, so <arch/fenv.h> isn't included any more.
  */
 
 /*
@@ -402,21 +405,6 @@ typedef struct {
  * (with the implicit bit), minus @p{LOGL_LOG2_INTERVALS}.
  */
 #define	LDBL_LOGL_L2I	(64 - LOGL_LOG2_INTERVALS)
-
-
-#include <arch/fenv.h>
-
-/**
- * @macroname _ROUND_MASK
- *
- * @description
- * The bits of the rounding direction: on x86_64 the rounding control field of
- * the x87 control word, the bitwise OR of @p{FE_TONEAREST}, @p{FE_DOWNWARD},
- * @p{FE_UPWARD} and @p{FE_TOWARDZERO}; on arm64 the field RMode of FPCR shifted
- * down to bit 0, the same OR.
- */
-#define	_ROUND_MASK	(FE_TONEAREST | FE_DOWNWARD | \
-			 FE_UPWARD | FE_TOWARDZERO)
 
 /**
  * @macroname _SSE_ROUND_SHIFT

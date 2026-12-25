@@ -26,13 +26,17 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the prototype of longjmp() has no
  * _Noreturn.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: it includes <setjmp.h>, which has
+ * the macros that are the same on both architectures.
  */
 
 /*
  * setjmp() and longjmp() of libpok's C library on arm64, in assembly (the
  * A64 syntax of GNU as): they work on the registers that a C function would
  * change itself. The places of the registers in a jump buffer are the
- * macros __JB_* of <arch/setjmp.h> (libpok/arch/arm64/include).
+ * macros __JB_* of <arch/setjmp.h> (libpok/arch/arm64/include), which
+ * <setjmp.h> includes.
  *
  * Doxygen reads this file as C (misc/docs/Doxyfile.libpok_SRD and
  * Doxyfile.libpok_SDD), with __DOXYGEN__ defined: it finds the header of
@@ -44,7 +48,7 @@
  * setjmp() and longjmp() of libpok on arm64.
  */
 
-#include <arch/setjmp.h>
+#include <setjmp.h>
 
 /**
  * @funcname setjmp

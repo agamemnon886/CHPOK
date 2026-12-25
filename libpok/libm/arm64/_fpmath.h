@@ -65,6 +65,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
  * are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: _ROUND_MASK, the same on x86_64,
+ * is moved to fpmath.h; <fenv.h>, which has FE_ALL_EXCEPT now, is included
+ * instead of <arch/fenv.h>.
  */
 
 /*
@@ -323,16 +327,7 @@ typedef union {
 } ieee_quad_shape_type;
 
 
-#include <arch/fenv.h>
-
-/*
- * The bits of the rounding direction: the field RMode of FPCR shifted down to
- * bit 0.
- *
- * Documented with its x86_64 definition: libpok/libm/x86_64/_fpmath.h.
- */
-#define	_ROUND_MASK	(FE_TONEAREST | FE_DOWNWARD | \
-			 FE_UPWARD | FE_TOWARDZERO)
+#include <fenv.h>
 
 /**
  * @macroname _ROUND_SHIFT

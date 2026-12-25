@@ -35,6 +35,10 @@
  * headers and member comments; DBL_MANH_SIZE and DBL_MANL_SIZE, which no
  * file uses yet, are left out; the union of a long double comes from the
  * _fpmath.h of the architecture (libpok/libm/x86_64, libpok/libm/arm64).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: _ROUND_MASK, for fenv.c, is moved
+ * here from the _fpmath.h of x86_64 and that of arm64, which defined it in the
+ * same way.
  */
 
 /*
@@ -47,7 +51,20 @@
 #ifndef _FPMATH_H_
 #define _FPMATH_H_
 
+#include <fenv.h>
 #include "_fpmath.h"
+
+/**
+ * @macroname _ROUND_MASK
+ *
+ * @description
+ * The bits of the rounding direction, the bitwise OR of @p{FE_TONEAREST},
+ * @p{FE_DOWNWARD}, @p{FE_UPWARD} and @p{FE_TOWARDZERO}: on x86_64 the rounding
+ * control field of the x87 control word, on arm64 the field RMode of FPCR
+ * shifted down to bit 0.
+ */
+#define	_ROUND_MASK	(FE_TONEAREST | FE_DOWNWARD | \
+			 FE_UPWARD | FE_TOWARDZERO)
 
 /**
  * @typename ieee_f2bits_t

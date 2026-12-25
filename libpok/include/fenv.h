@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2004-2005 David Schultz <das@FreeBSD.ORG>
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -27,30 +28,64 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_FENV_H, so that an application may
  * use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: FE_ALL_EXCEPT, __fe_dfl_env and
+ * FE_DFL_ENV are moved here from the <arch/fenv.h> of x86_64 and that of arm64,
+ * which defined them in the same way (ported from FreeBSD lib/msun/x86/fenv.h
+ * and lib/msun/aarch64/fenv.h, main, 2813ca7d2514).
  */
 
 /*
  * The <fenv.h> header of libpok's mathematical library: the floating-point
  * environment of the calling process, its rounding direction, exception
  * flags and masks (docs/SRQs/libm, chapter "Floating-point environment:
- * <fenv.h>"). The types, the exceptions, the rounding directions and
- * FE_DFL_ENV differ on x86_64 and arm64: each architecture defines them in
- * its <arch/fenv.h> (libpok/arch/x86_64/include and
- * libpok/arch/arm64/include), and its functions are in
+ * <fenv.h>").
+ *
+ * The types, the exceptions and the rounding directions differ on x86_64 and
+ * arm64: each architecture defines them in its <arch/fenv.h>
+ * (libpok/arch/x86_64/include and libpok/arch/arm64/include). A build has only
+ * the directory of its own architecture on the include path (LIBPOK_CPPPATH in
+ * misc/SConscript). The functions and the default environment are in
  * libpok/libm/x86_64/fenv.c and libpok/libm/arm64/fenv.c.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
  * <fenv.h> header of libpok's own mathematical library (partitions are built
- * freestanding, without the system one), so it declares the standard names. Its
- * include guard is a name reserved for the implementation, so that an
- * application may use every other name.
+ * freestanding, without the system one), so it declares the standard names. The
+ * default environment has a name reserved for the implementation, __fe_dfl_env,
+ * so that it takes no name of the application. The include guard is a name
+ * reserved for the implementation, so that an application may use every other
+ * name.
  */
 #ifndef _LIBJET_FENV_H
 #define _LIBJET_FENV_H
 
 #include <arch/fenv.h>
 
+/**
+ * @macroname FE_ALL_EXCEPT
+ *
+ * @description
+ * The bitwise OR of all the exceptions: @p{FE_DIVBYZERO}, @p{FE_INEXACT},
+ * @p{FE_INVALID}, @p{FE_OVERFLOW} and @p{FE_UNDERFLOW}.
+ */
+#define FE_ALL_EXCEPT (FE_DIVBYZERO | FE_INEXACT | \
+			 FE_INVALID | FE_OVERFLOW | FE_UNDERFLOW)
+
+/**
+ * @macroname FE_DFL_ENV
+ *
+ * @description
+ * A pointer to the default floating-point environment, @p{__fe_dfl_env}
+ * (libpok/libm/x86_64/fenv.c and libpok/libm/arm64/fenv.c), the one each
+ * process of a partition starts with: rounding to the nearest, every exception
+ * flag clear and every exception masked. On x86_64 the x87 control word 0x037f
+ * and MXCSR 0x1f80; on arm64 FPCR and FPSR 0.
+ */
+#define FE_DFL_ENV (&__fe_dfl_env)
+
 /** @prototypes */
+extern const fenv_t __fe_dfl_env;
+
 int feclearexcept(int excepts);
 int fegetexceptflag(fexcept_t *flagp, int excepts);
 int fesetexceptflag(const fexcept_t *flagp, int excepts);

@@ -42,6 +42,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
  * are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: it includes fpmath.h, which has
+ * _ROUND_MASK now and includes _fpmath.h.
  */
 
 /**
@@ -53,7 +56,7 @@
 #include <stdint.h>
 #include <fenv.h>
 
-#include "_fpmath.h"
+#include "fpmath.h"
 
 /*
  * The default floating-point environment, FE_DFL_ENV: the x87 control word

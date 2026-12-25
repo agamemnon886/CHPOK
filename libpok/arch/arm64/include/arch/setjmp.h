@@ -27,30 +27,23 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_ARCH_SETJMP_H, so that an
  * application may use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: jmp_buf, __JB_SLOT and
+ * __JB_VAL_FOR_ZERO, the same on x86_64, are moved to <setjmp.h>.
  */
 
 /*
- * The jump buffer of setjmp() and longjmp() on arm64, for <setjmp.h>: the
- * places of the registers in it, which libpok/libc/setjmp/arm64.S stores
- * and loads in pairs, and the type jmp_buf. The macros can be included in
- * assembly; the type is left out there (__ASSEMBLER__).
+ * The jump buffer of setjmp() and longjmp() on arm64, for <setjmp.h>, the only
+ * one that includes this header: the places of the registers in it, which
+ * libpok/libc/setjmp/arm64.S stores and loads in pairs, and its size.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
- * the <setjmp.h> header of libpok's own C library, so it defines the standard
- * name jmp_buf; its macros have names reserved to the implementation, so that
- * they take no name of the application. Its include guard is a name reserved
- * for the implementation, so that an application may use every other name.
+ * the <setjmp.h> header of libpok's own C library; its macros and its include
+ * guard have names reserved for the implementation, so that an application may
+ * use every other name.
  */
 #ifndef _LIBJET_ARCH_SETJMP_H
 #define _LIBJET_ARCH_SETJMP_H
-
-/*
- * The size of a slot of a jump buffer, in bytes.
- *
- * Documented with its x86_64 definition:
- * libpok/arch/x86_64/include/arch/setjmp.h.
- */
-#define __JB_SLOT 8
 
 /**
  * @macroname __JB_PAIR
@@ -171,14 +164,6 @@
  */
 #define __JMP_BUF_SLOTS ((__JB_D14 + __JB_PAIR) / __JB_SLOT)
 
-/*
- * The value that setjmp() returns when longjmp() is given 0.
- *
- * Documented with its x86_64 definition:
- * libpok/arch/x86_64/include/arch/setjmp.h.
- */
-#define __JB_VAL_FOR_ZERO 1
-
 /**
  * @macroname __JB_INSN
  *
@@ -187,16 +172,5 @@
  * size of an A64 instruction.
  */
 #define __JB_INSN 4
-
-#ifndef __ASSEMBLER__
-/*
- * The jump buffer of setjmp() and longjmp().
- *
- * Documented with its x86_64 definition
- * (libpok/arch/x86_64/include/arch/setjmp.h): the types defined for each
- * architecture have one header.
- */
-typedef __UINT64_TYPE__ jmp_buf[__JMP_BUF_SLOTS];
-#endif
 
 #endif /* _LIBJET_ARCH_SETJMP_H */

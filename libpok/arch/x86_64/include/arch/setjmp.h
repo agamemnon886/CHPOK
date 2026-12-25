@@ -27,32 +27,23 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_ARCH_SETJMP_H, so that an
  * application may use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: jmp_buf, __JB_SLOT and
+ * __JB_VAL_FOR_ZERO, the same on arm64, are moved to <setjmp.h>.
  */
 
 /*
- * The jump buffer of setjmp() and longjmp() on x86_64, for <setjmp.h>: the
- * places of the registers in it, which libpok/libc/setjmp/x86_64.S stores
- * and loads, and the type jmp_buf. The macros can be included in assembly;
- * the type is left out there (__ASSEMBLER__).
+ * The jump buffer of setjmp() and longjmp() on x86_64, for <setjmp.h>, the only
+ * one that includes this header: the places of the registers in it, which
+ * libpok/libc/setjmp/x86_64.S stores and loads, and its size.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
- * the <setjmp.h> header of libpok's own C library, so it defines the standard
- * name jmp_buf; its macros have names reserved to the implementation, so that
- * they take no name of the application. Its include guard is a name reserved
- * for the implementation, so that an application may use every other name.
+ * the <setjmp.h> header of libpok's own C library; its macros and its include
+ * guard have names reserved for the implementation, so that an application may
+ * use every other name.
  */
 #ifndef _LIBJET_ARCH_SETJMP_H
 #define _LIBJET_ARCH_SETJMP_H
-
-/**
- * @macroname __JB_SLOT
- *
- * @description
- * The size of a slot of a jump buffer, in bytes: 8, a 64-bit register, on
- * x86_64 and on arm64 (libpok/arch/arm64/include/arch/setjmp.h). On x86_64
- * it is also the size of the return address on the stack.
- */
-#define __JB_SLOT 8
 
 /**
  * @name Places of the registers in a jump buffer on x86_64
@@ -141,31 +132,5 @@
  * libpok/arch/arm64/include/arch/setjmp.h).
  */
 #define __JMP_BUF_SLOTS ((__JB_RIP + __JB_SLOT) / __JB_SLOT)
-
-/**
- * @macroname __JB_VAL_FOR_ZERO
- *
- * @description
- * The value that setjmp() returns when longjmp() is given 0, which it may
- * not return again: 1, on x86_64 and on arm64.
- */
-#define __JB_VAL_FOR_ZERO 1
-
-#ifndef __ASSEMBLER__
-/**
- * @typename jmp_buf
- *
- * @description
- * The jump buffer of setjmp() and longjmp(): the environment of the caller
- * of setjmp(), the registers that a function must preserve, its stack
- * pointer and the address it goes on at, which longjmp() restores. An
- * array of @p{__JMP_BUF_SLOTS} unsigned 64-bit integers, one for each
- * register, at the places @p{__JB_RBX} to @p{__JB_RIP} on x86_64 and
- * @p{__JB_X19} to @p{__JB_D14} on arm64. Each architecture defines it in
- * its arch/setjmp.h (libpok/arch/x86_64/include and
- * libpok/arch/arm64/include).
- */
-typedef __UINT64_TYPE__ jmp_buf[__JMP_BUF_SLOTS];
-#endif
 
 #endif /* _LIBJET_ARCH_SETJMP_H */
