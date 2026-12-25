@@ -41,6 +41,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the comment of msection_wq_del()
+ * says what it does for a thread that isn't in the queue any more.
  */
 
 #ifndef LIBJET_MSECTION_H
@@ -131,8 +134,12 @@ void msection_wq_add(msection_wq_t* wq, pok_thread_id_t next);
 void msection_wq_add_after(msection_wq_t* wq, pok_thread_id_t prev);
 
 
-/* 
- * Remove thread from the msection wait queue, if it has been added before.
+/*
+ * Remove thread from the msection wait queue, if it is in the queue.
+ *
+ * A thread whose wait has ended by a time-out or a stop removes itself. The
+ * kernel may have removed it before (see the two functions below): then the
+ * queue stays as it is.
  */
 void msection_wq_del(msection_wq_t* wq, pok_thread_id_t thread);
 

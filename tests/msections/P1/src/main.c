@@ -43,6 +43,10 @@
 	application, a time-out ends such a wait. Here DRIVER ends it with
 	msection_notify(), so that nothing depends on the time.
 
+	A process removes itself from the queue at the end of its wait, as the
+	services of ARINC 653 do in libpok. DRIVER or the kernel may have removed
+	it before: then msection_wq_del() has to leave the queue as it is.
+
 	The kernel looks at no more processes than the partition has created: 6,
 	which are the main process, the error handler, A, B, C and DRIVER.
 	longest_walks() relies on this number.
@@ -334,6 +338,7 @@ static void ended_waits(void)
     check_links("A", "A");
     leave();
     check_results(NOT_BACK, EOK, EOK);
+    check_links("A", "A");
     msection_enter(&section);
     check_notify(FALSE);
     msection_wq_del(&queue, waiter[A]);
@@ -351,6 +356,51 @@ static void ended_waits(void)
     check_links("", "");
     leave();
     check_results(EOK, EOK, EOK);
+}
+
+// Ends the wait of a process, which then removes itself from the queue.
+static void end_wait_and_leave(int32_t i)
+{
+    msection_enter(&section);
+    end_wait(i);
+    leave();
+}
+
+// The processes remove themselves, at each place of the queue.
+static void own_removals(void)
+{
+    subject = "A, the first process, removes itself";
+    fill_queue();
+    leave();
+    end_wait_and_leave(A);
+    check_links("BC", "CB");
+    subject = "C, the last process, removes itself";
+    end_wait_and_leave(C);
+    check_links("B", "B");
+    subject = "B, the only process, removes itself";
+    end_wait_and_leave(B);
+    check_links("", "");
+    check_results(EOK, EOK, EOK);
+
+    subject = "B, between A and C, removes itself";
+    fill_queue();
+    leave();
+    end_wait_and_leave(B);
+    check_links("AC", "CA");
+
+    subject = "A removes itself after the kernel";
+    msection_enter(&section);
+    end_wait(A);
+    check_size(1);
+    leave();
+    check_results(EOK, EOK, NOT_BACK);
+    check_links("C", "C");
+    msection_enter(&section);
+    check_size(1);
+    check_notify(FALSE);
+    leave();
+    check_results(EOK, EOK, EOK);
+    check_links("", "");
 }
 
 // Gives the queue a wrong link and checks that its size is refused.
@@ -538,6 +588,7 @@ static void driver(void)
 {
     correct_queue();
     ended_waits();
+    own_removals();
     bad_arguments();
     size_of_faulty_queues();
     notify_faulty_queues();
@@ -558,6 +609,7 @@ static void wait_in_queue(int32_t i)
     msection_enter(&section);
     msection_wq_add(&queue, JET_THREAD_ID_NONE);
     result[i] = msection_wait(&section, INFINITE_TIME_VALUE);
+    msection_wq_del(&queue, waiter[i]);
     msection_leave(&section);
     STOP_SELF();
 }

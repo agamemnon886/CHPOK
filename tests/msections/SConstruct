@@ -27,7 +27,7 @@ import os
 cflags = ''
 SConscript(os.environ['POK_PATH'] + '/misc/SConscript', exports = 'cflags')
 Import('env')
-env['PARTITIONS'] = ['P1']
+env['PARTITIONS'] = ['P1', 'P2']
 env['XML'] = os.path.join(Dir('.').abspath, 'config.xml')
 SConscript(env['POK_PATH'] + '/misc/SConscript_base')
 

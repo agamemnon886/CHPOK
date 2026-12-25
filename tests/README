@@ -292,8 +292,8 @@ mutex   One partition. Checks every mutex service and return code:
         GET_PROCESS_MUTEX_STATE, and the error handler.
 
 msections
-        One partition. The processes that wait in a critical section are in
-        a queue whose links are in the memory of the partition. Checks the
+        Two partitions. The processes that wait in a critical section are in
+        a queue whose links are in the memory of the partition. P1 checks the
         two services of the kernel that follow these links: the number of
         the waiting processes, and waking one or all of them. With correct
         queues; with processes in the queue whose wait has ended, which the
@@ -303,7 +303,13 @@ msections
         limit of the walk is checked on both sides: as many processes as the
         partition has created are accepted, and one more is refused. Also
         bad addresses, and a caller that doesn't own the section. The checks
-        named after an HLR (HLRQ_THREAD_...) verify it.
+        named after an HLR (HLRQ_THREAD_...) verify it. P1 also checks that a
+        process removes itself from each place of the queue, and leaves the
+        queue as it is if the kernel has removed it before. P2 checks the
+        same with the services of ARINC 653 (semaphores, buffers,
+        blackboards, events and mutexes): the time-out of a process ends, and
+        another one asks for the status before it runs; the processes that
+        still wait must be counted, and released.
 
 memblocks
         Two partitions and three memory blocks: RAM that both share, RAM

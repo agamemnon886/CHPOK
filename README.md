@@ -244,7 +244,7 @@ The result, in bytes, for all images together (here those of `tests/`):
          16384      2608     13776  another CPU
             64         4        60  another CPU until it is in 64-bit mode
 
-    The partitions (11 images)
+    The partitions (12 images)
           size    needed      left
           8192      5512      2680  the main process: tests/libm/P1
                     3624            a process, if it starts in error_handler(): tests/libc/P2

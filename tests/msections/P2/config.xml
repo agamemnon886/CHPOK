@@ -1,0 +1,34 @@
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the wait queues of critical sections, partition P2: the services
+    of ARINC 653 that use them, with the processes A, B and DRIVER.
+-->
+<Partition>
+    <Definition Identifier="2" Name="P2" />
+    <Memory Bytes="300K" />
+    <Threads Count="3" />
+
+    <!-- One object of each kind, but two buffers: an empty and a full one. -->
+    <ARINC653_Buffers Data_Size="64" Count="2" />
+    <ARINC653_Blackboards Data_Size="32" Count="1" />
+    <ARINC653_Events Count="1" />
+    <ARINC653_Semaphores Count="1" />
+    <ARINC653_Mutexes Count="1" />
+
+    <!-- No ports; the configurator requires the element. -->
+    <ARINC653_Ports />
+
+    <!-- An error stops the partition: it has no error handler. -->
+    <HM_Table>
+        <Error Code="POK_ERROR_KIND_DEADLINE_MISSED" Level="PROCESS" ErrorCode="DEADLINE_MISSED" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_APPLICATION_ERROR" Level="PROCESS" ErrorCode="APPLICATION_ERROR" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_NUMERIC_ERROR" Level="PROCESS" ErrorCode="NUMERIC_ERROR" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_ILLEGAL_REQUEST" Level="PROCESS" ErrorCode="ILLEGAL_REQUEST" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_STACK_OVERFLOW" Level="PROCESS" ErrorCode="STACK_OVERFLOW" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_MEMORY_VIOLATION" Level="PROCESS" ErrorCode="MEMORY_VIOLATION" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_HARDWARE_FAULT" Level="PROCESS" ErrorCode="HARDWARE_FAULT" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_POWER_FAIL" Level="PROCESS" ErrorCode="POWER_FAIL" Action="IDLE" />
+    </HM_Table>
+</Partition>

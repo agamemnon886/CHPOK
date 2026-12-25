@@ -46,6 +46,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: msection_wq_del() leaves the queue
+ * as it is if the kernel has already removed the thread. Before, it emptied the
+ * queue then, and the threads that still waited in it were never woken.
  */
 
 /**
@@ -494,11 +498,14 @@ void msection_wq_add_after(msection_wq_t* wq, pok_thread_id_t prev)
  * @funcname msection_wq_del
  *
  * @description
- * Removes a thread from an msection wait queue, if it has been added before.
+ * Removes a thread from an msection wait queue, if it is in the queue. A thread
+ * whose wait has ended by a time-out or a stop removes itself with it; the
+ * kernel may have done so before, as it removes the threads that no longer
+ * wait when it counts or wakes those of the queue.
  *
  * @params
  * @table
- * @row{wq, msection_wq_t *, [in] The wait queue.}
+ * @row{wq, msection_wq_t *, [in,out] The wait queue.}
  * @row{thread, pok_thread_id_t, [in] The thread.}
  * @endtable
  *
@@ -527,18 +534,21 @@ void msection_wq_add_after(msection_wq_t* wq, pok_thread_id_t prev)
  * 1. Set @p tshd_t to the address of @p{kshd.tshd[thread]}.
  * 2. Set @p{next} to @p{tshd_t->wq_next}.
  * 3. Set @p{prev} to @p{tshd_t->wq_prev}.
- * 4. If @p{next} is not equal to @p{JET_THREAD_ID_NONE}:
+ * 4. If @p{prev} is equal to @p{JET_THREAD_ID_NONE} and @p{wq->first} is not
+ *    equal to @p{thread}:
+ *    1. Return.
+ * 5. If @p{next} is not equal to @p{JET_THREAD_ID_NONE}:
  *    1. Set @p pnext to the address of @p{kshd.tshd[next].wq_prev}.
- * 5. Otherwise:
+ * 6. Otherwise:
  *    1. Set @p pnext to the address of @p{wq->last}.
- * 6. If @p{prev} is not equal to @p{JET_THREAD_ID_NONE}:
+ * 7. If @p{prev} is not equal to @p{JET_THREAD_ID_NONE}:
  *    1. Set @p pprev to the address of @p{kshd.tshd[prev].wq_next}.
- * 7. Otherwise:
+ * 8. Otherwise:
  *    1. Set @p pprev to the address of @p{wq->first}.
- * 8. Set @p{*pnext} to @p{prev}.
- * 9. Set @p{*pprev} to @p{next}.
- * 10. Set @p{tshd_t->wq_prev} to @p{JET_THREAD_ID_NONE}.
- * 11. Set @p{tshd_t->wq_next} to @p{JET_THREAD_ID_NONE}.
+ * 9. Set @p{*pnext} to @p{prev}.
+ * 10. Set @p{*pprev} to @p{next}.
+ * 11. Set @p{tshd_t->wq_prev} to @p{JET_THREAD_ID_NONE}.
+ * 12. Set @p{tshd_t->wq_next} to @p{JET_THREAD_ID_NONE}.
  *
  * @calls
  * None.
@@ -549,6 +559,14 @@ void msection_wq_del(msection_wq_t* wq, pok_thread_id_t thread)
 
     pok_thread_id_t next = tshd_t->wq_next;
     pok_thread_id_t prev = tshd_t->wq_prev;
+
+    /*
+     * Only the first thread of the queue has none before it: this one isn't
+     * in the queue any more, the kernel has removed it.
+     */
+    if ((prev == JET_THREAD_ID_NONE) && (wq->first != thread)) {
+        return;
+    }
 
     pok_thread_id_t *pnext;
 
