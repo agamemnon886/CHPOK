@@ -22,48 +22,33 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the graphics card of QEMU's pc
+ * board, in slot 2, and the addresses of its memory blocks; the card of the
+ * P3041 board is removed.
  */
 #include <pci_config.h>
 
+/* The graphics card (qemu-system-x86_64 -vga std): its picture memory and its
+ * ROM get PCI addresses, and are the memory blocks VGA_memory and VGA_ROM of
+ * config.xml at the same addresses. */
 pci_dev_config_t pci_configs[] = {
     {
         .bus = 0,
-        .dev = 1,
+        .dev = 2,
         .fn = 0,
         .resources = {
             [PCI_RESOURCE_BAR0] = {
-                .addr = 0x21000000,
-                .pci_addr = 0x81000000,
+                .addr = 0x81000000U,
+                .pci_addr = 0x81000000U,
                 .type = PCI_RESOURCE_TYPE_BAR_MEM
             },
             [PCI_RESOURCE_ROM] = {
-                .addr = 0x20000000,
-                .pci_addr = 0x80000000,
-                .type = PCI_RESOURCE_TYPE_ROM
-            }
-        }
-    },
-    {
-        .bus = 1,
-        .dev = 0,
-        .fn = 0,
-        .resources = {
-            [PCI_RESOURCE_BAR0] = {
-                .addr = 0x20000000,
-                .pci_addr = 0, //leave unmodified (as set by u-boot)
-                .type = PCI_RESOURCE_TYPE_BAR_MEM
-            },
-            [PCI_RESOURCE_BAR2] = {
-                .addr = 0x30000000,
-                .pci_addr = 0, //leave unmodified (as set by u-boot)
-                .type = PCI_RESOURCE_TYPE_BAR_MEM
-            },
-            [PCI_RESOURCE_ROM] = {
-                .addr = 0x30020000,
-                .pci_addr = 0x90020000,
+                .addr = 0x80000000U,
+                .pci_addr = 0x80000000U,
                 .type = PCI_RESOURCE_TYPE_ROM
             }
         }
     },
 };
-uint32_t pci_configs_nb = 2;
+uint32_t pci_configs_nb = 1;

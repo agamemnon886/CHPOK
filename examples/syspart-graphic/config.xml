@@ -19,26 +19,23 @@
 
 
     <Memory_Blocks>
+        <!--
+            The memory of the graphics card (qemu-system-x86_64 -vga std),
+            at the PCI addresses that the partition P2 gives it (depl.c).
+        -->
         <Memory_Block
-            Name="PCI_IO"
-            VirtualAddress ="0xe1000000"
-            PhysicalAddress="0xe1000000"
-            Size="0x10000"
-            />
-        <Memory_Block
-            Name="vga1"
-            VirtualAddress ="0x20000000"
+            Name="VGA_ROM"
+            VirtualAddress ="0x80000000"
             PhysicalAddress="0x80000000"
-            Size="0x10000000"
+            Size="0x10000"
+            Type="INPUT_OUTPUT"
             />
         <Memory_Block
-            Name="vga2"
-            VirtualAddress ="0x30000000"
-            PhysicalAddress="0x90000000"
-            Size="0x10000000"
+            Name="VGA_memory"
+            VirtualAddress ="0x81000000"
+            PhysicalAddress="0x81000000"
+            Size="0x1000000"
+            Type="INPUT_OUTPUT"
             />
-            <!--
-            CachePolicy="DEFAULT"
-            -->
     </Memory_Blocks>
 </chpok-configuration>

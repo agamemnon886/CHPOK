@@ -26,10 +26,62 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the PCI address and the
+ * identification of the card and the port of the VGA attribute controller.
  */
 
 #ifndef VBE_H
 #define VBE_H
+
+/**
+ * @name PCI address and identification
+ * The place of the card on the PCI bus of QEMU's pc board (-vga std), and its
+ * identification. Without a card, another device may be at its place.
+ * @{
+ */
+
+/**
+ * @macroname VGA_PCI_BUS
+ *
+ * @description
+ * The bus.
+ */
+#define VGA_PCI_BUS 0U
+
+/**
+ * @macroname VGA_PCI_DEV
+ *
+ * @description
+ * The device (slot).
+ */
+#define VGA_PCI_DEV 2U
+
+/**
+ * @macroname VGA_PCI_FN
+ *
+ * @description
+ * The function.
+ */
+#define VGA_PCI_FN 0U
+
+/**
+ * @macroname VGA_PCI_VENDOR_ID
+ *
+ * @description
+ * The vendor ID.
+ */
+#define VGA_PCI_VENDOR_ID 0x1234U
+
+/**
+ * @macroname VGA_PCI_DEVICE_ID
+ *
+ * @description
+ * The device ID.
+ */
+#define VGA_PCI_DEVICE_ID 0x1111U
+
+/** @} */
 
 /**
  * @macroname VBE_DISPI_IOPORT_INDEX
@@ -68,6 +120,14 @@ enum {
     VBE_DISPI_BPP_24 = 0x18,
     VBE_DISPI_BPP_32 = 0x20,
 };
+
+/**
+ * @macroname VGA_ATTRIBUTE_PORT
+ *
+ * @description
+ * The I/O port of the VGA attribute controller: its index, with VGA_PAS.
+ */
+#define VGA_ATTRIBUTE_PORT 0x03C0
 
 /**
  * @macroname VGA_PAS

@@ -253,6 +253,9 @@ access. The code in a block can't be executed. `Type` is one of ARINC 653:
   give a partition a device that the kernel uses itself, such as the interrupt
   controller and the serial ports of arm64.
 
+`examples/syspart-graphic` draws into the memory of a graphics card with two
+such blocks. It needs `-vga std` instead of `-vga none` (see its `README`).
+
 ## Debugging
 
 The kernel (x86_64 and arm64) has a GDB server which knows the partitions

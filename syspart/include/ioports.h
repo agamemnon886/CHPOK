@@ -29,6 +29,9 @@
  * Modified by Kirill Brazhnikov, 2026-11-14: the Doxygen comment of the file is
  * removed (header files are not documented); the Doxygen headers of the static
  * inline functions are plain comments (they are not documented).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ioread8() ... iowrite32() access
+ * the memory of a device; they did nothing on x86_64.
  */
 
 #ifndef JET_IOPORTS_H
@@ -41,57 +44,57 @@
 #endif
 
 /*
- * Reads an 8-bit device register (not implemented for x86_64 yet).
+ * The registers in the memory of a device, which a partition has as a memory
+ * block of the type INPUT_OUTPUT. The registers of PCI devices are
+ * little-endian, as the processor is.
  */
-static inline uint8_t  ioread8 (uint8_t  *addr)
+
+/*
+ * Reads an 8-bit device register.
+ */
+static inline uint8_t ioread8(const volatile uint8_t *addr)
 {
-    (void) addr;
-    return 0;
+    return *addr;
 }
 
 /*
- * Reads a 16-bit device register (not implemented for x86_64 yet).
+ * Reads a 16-bit device register.
  */
-static inline uint16_t ioread16(uint16_t *addr)
+static inline uint16_t ioread16(const volatile uint16_t *addr)
 {
-    (void) addr;
-    return 0;
+    return *addr;
 }
 
 /*
- * Reads a 32-bit device register (not implemented for x86_64 yet).
+ * Reads a 32-bit device register.
  */
-static inline uint32_t ioread32(uint32_t *addr)
+static inline uint32_t ioread32(const volatile uint32_t *addr)
 {
-    (void) addr;
-    return 0;
+    return *addr;
 }
 
 /*
- * Writes an 8-bit device register (not implemented for x86_64 yet: ignored).
+ * Writes an 8-bit device register.
  */
-static inline void iowrite8(uint8_t value, uint8_t *addr)
+static inline void iowrite8(uint8_t value, volatile uint8_t *addr)
 {
-    (void) value;
-    (void) addr;
+    *addr = value;
 }
 
 /*
- * Writes a 16-bit device register (not implemented for x86_64 yet: ignored).
+ * Writes a 16-bit device register.
  */
-static inline void iowrite16(uint16_t value, uint16_t *addr)
+static inline void iowrite16(uint16_t value, volatile uint16_t *addr)
 {
-    (void) value;
-    (void) addr;
+    *addr = value;
 }
 
 /*
- * Writes a 32-bit device register (not implemented for x86_64 yet: ignored).
+ * Writes a 32-bit device register.
  */
-static inline void iowrite32(uint32_t value, uint32_t *addr)
+static inline void iowrite32(uint32_t value, volatile uint32_t *addr)
 {
-    (void) value;
-    (void) addr;
+    *addr = value;
 }
 
 /*

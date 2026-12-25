@@ -47,7 +47,8 @@
  * instead of the conditional operator.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: inb(), inw() and inl(), which are
- * functions now, are among the calls of the functions that use them.
+ * functions now, are among the calls of the functions that use them;
+ * pci_convert_legacy_port() is removed: x86_64 has instructions for the ports.
  */
 
 /**
@@ -950,44 +951,6 @@ void pci_list(void)
       }
     }
 #endif
-}
-
-/**
- * @funcname pci_convert_legacy_port
- *
- * @description
- * Converts a legacy port to the address used by ioread/iowrite (the same for
- * now; dev will be useful when the bridge isn't hardcoded).
- *
- * @params
- * @table
- * @row{dev, pci_dev_t *, [in] The device (not used).}
- * @row{port, uint16_t, [in] The port.}
- * @endtable
- *
- * @return The address.
- *
- * @globals
- * None.
- *
- * @locals
- * None.
- *
- * @hlr
- *
- * @llr
- *
- * @design
- * 1. Mark @p dev as not used.
- * 2. Return @p port.
- *
- * @calls
- * None.
- */
-uintptr_t pci_convert_legacy_port(pci_dev_t *dev, uint16_t port)
-{
-    (void) dev;
-    return port;
 }
 
 /**

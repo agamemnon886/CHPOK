@@ -48,9 +48,8 @@
     </HM_Table>
 
     <Memory_Blocks>
-        <Memory_Block NameRef="PCI_IO" UserAccess="READ_WRITE"/>
-        <Memory_Block NameRef="vga1" UserAccess="READ_WRITE"/>
-        <Memory_Block NameRef="vga2" UserAccess="READ_WRITE"/>
+        <Memory_Block NameRef="VGA_ROM" UserAccess="READ_ONLY"/>
+        <Memory_Block NameRef="VGA_memory" UserAccess="READ_WRITE"/>
     </Memory_Blocks>
 
 </Partition>

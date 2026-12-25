@@ -41,6 +41,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: pci_convert_legacy_port() is
+ * removed: x86_64 has instructions for the ports.
  */
 
 
@@ -579,8 +582,6 @@ int32_t pci_write_config_dword(pci_dev_t *dev, int32_t where, uint32_t val);
 void pci_get_dev_by_bdf(uint8_t bus, uint8_t dev, uint8_t fn,
     pci_dev_t *pci_dev);
 
-//convert legacy port to mem address that can be used in ioread/iowrite functions
-uintptr_t pci_convert_legacy_port(pci_dev_t *dev, uint16_t port);
 /** @endprototypes */
 
 /* The Radeon driver (syspart/drivers/radeon/main.c), which has no header of its

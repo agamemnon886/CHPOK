@@ -40,6 +40,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the variable initialized is
  * removed: it was written and never read. One space on each side of the binary
  * operators, also in the code that the comments quote.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the card is the one of QEMU's pc
+ * board (slot 2), and its ports are written with outw() and outb(). Another
+ * device in the slot isn't used, and there is no frame buffer without the card.
  */
 
 /**
@@ -64,6 +68,7 @@
  */
 
 static pci_dev_t vga_dev;
+static pok_bool_t vga_ready = FALSE;
 
 
 
@@ -80,9 +85,7 @@ static pci_dev_t vga_dev;
  * @endtable
  *
  * @globals
- * @table
- * @row{vga_dev, pci_dev_t, The PCI device of the VGA}
- * @endtable
+ * None.
  *
  * @locals
  * None.
@@ -92,19 +95,16 @@ static pci_dev_t vga_dev;
  * @llr
  *
  * @design
- * 1. Call @p iowrite16() with the arguments @p reg and
- *    @p{(void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_INDEX)}.
- * 2. Call @p iowrite16() with the arguments @p val and
- *    @p{(void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_DATA)}.
+ * 1. Execute the assembly code @p{outw(VBE_DISPI_IOPORT_INDEX, reg)}.
+ * 2. Execute the assembly code @p{outw(VBE_DISPI_IOPORT_DATA, val)}.
  *
  * @calls
- * - iowrite16()
- * - pci_convert_legacy_port()
+ * None.
  */
 static void vbe_write(uint16_t reg, uint16_t val)
 {
-    iowrite16(reg, (void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_INDEX));
-    iowrite16(val, (void *)pci_convert_legacy_port(&vga_dev, VBE_DISPI_IOPORT_DATA));
+    outw(VBE_DISPI_IOPORT_INDEX, reg);
+    outw(VBE_DISPI_IOPORT_DATA, val);
 }
 
 /**
@@ -117,6 +117,7 @@ static void vbe_write(uint16_t reg, uint16_t val)
  * @globals
  * @table
  * @row{vga_dev, pci_dev_t, The PCI device of the VGA}
+ * @row{vga_ready, pok_bool_t, Whether the VGA was found and initialized}
  * @endtable
  *
  * @locals
@@ -128,9 +129,10 @@ static void vbe_write(uint16_t reg, uint16_t val)
  *
  * @design
  * 1. Call @p printf() with the argument @p{"qemu-vga: initializing\n"}.
- * 2. Call @p pci_get_dev_by_bdf() with the arguments @p 0, @p 1, @p 0 and the
- *    address of @p vga_dev.
- * 3. If @p vga_dev.vendor_id is equal to @p{0xFFFFU}:
+ * 2. Call @p pci_get_dev_by_bdf() with the arguments @p{VGA_PCI_BUS},
+ *    @p{VGA_PCI_DEV}, @p{VGA_PCI_FN} and the address of @p vga_dev.
+ * 3. If @p vga_dev.vendor_id is not equal to @p{VGA_PCI_VENDOR_ID} or
+ *    @p vga_dev.device_id is not equal to @p{VGA_PCI_DEVICE_ID}:
  *    1. Call @p printf() with the argument
  *       @p{"qemu-vga: have not found vga device\n"}.
  *    2. Return.
@@ -153,25 +155,24 @@ static void vbe_write(uint16_t reg, uint16_t val)
  *     @p{SCREEN_BPP}.
  * 12. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_ENABLE and
  *     @p 1.
- * 13. Call @p iowrite8() with the arguments @p{VGA_PAS} and
- *     @p{(uint8_t *) pci_convert_legacy_port(&vga_dev, 0x3c0)}.
+ * 13. Execute the assembly code @p{outb(VGA_ATTRIBUTE_PORT, VGA_PAS)}.
  * 14. Call @p vbe_write() with the arguments @p VBE_DISPI_INDEX_VIRT_WIDTH and
  *     @p{SCREEN_WIDTH}.
+ * 15. Set @p vga_ready to @p{TRUE}.
  *
  * @calls
  * - printf()
  * - pci_get_dev_by_bdf()
  * - ioread8()
  * - vbe_write()
- * - iowrite8()
- * - pci_convert_legacy_port()
  */
 void vga_init(void)
 {
     (void) printf("qemu-vga: initializing\n");
 
-    pci_get_dev_by_bdf(0, 1, 0, &vga_dev);
-    if (vga_dev.vendor_id == 0xFFFFU) {
+    pci_get_dev_by_bdf(VGA_PCI_BUS, VGA_PCI_DEV, VGA_PCI_FN, &vga_dev);
+    if ((vga_dev.vendor_id != VGA_PCI_VENDOR_ID)
+        || (vga_dev.device_id != VGA_PCI_DEVICE_ID)) {
         (void) printf("qemu-vga: have not found vga device\n");
         return;
     }
@@ -199,10 +200,11 @@ void vga_init(void)
     vbe_write(VBE_DISPI_INDEX_BPP, SCREEN_BPP);
     vbe_write(VBE_DISPI_INDEX_ENABLE, 1);
 
-    //TODO this is mmio bar
-    iowrite8(VGA_PAS, (uint8_t *) pci_convert_legacy_port(&vga_dev, 0x3c0));
+    outb(VGA_ATTRIBUTE_PORT, VGA_PAS);
 
     vbe_write(VBE_DISPI_INDEX_VIRT_WIDTH, SCREEN_WIDTH);
+
+    vga_ready = TRUE;
 }
 
 /**
@@ -255,10 +257,12 @@ static int32_t fb_initialized = 0;
  * @row{fb, uwrm_scm_direct_fb_t *, [out] Where the frame buffer is described.}
  * @endtable
  *
- * @return UWRM_OK, or UWRM_ERROR if it was given out already.
+ * @return UWRM_OK, or UWRM_ERROR if it was given out already or @p vga_init()
+ * hasn't initialized the VGA.
  *
  * @globals
  * @table
+ * @row{vga_ready, pok_bool_t, Whether the VGA was found and initialized}
  * @row{fb_initialized, int32_t, Whether the frame buffer was given out}
  * @row{vga_dev, pci_dev_t, The PCI device of the VGA}
  * @endtable
@@ -271,7 +275,7 @@ static int32_t fb_initialized = 0;
  * @llr
  *
  * @design
- * 1. If @p fb_initialized is not equal to @p 0:
+ * 1. If @p vga_ready is false or @p fb_initialized is not equal to @p 0:
  *    1. Return @p{UWRM_ERROR}.
  * 2. Set @p fb_initialized to @p 1.
  * 3. Set @p{fb->hfb} to @p{DEFAULT_FB_DESCRIPTOR}.
@@ -290,7 +294,7 @@ static int32_t fb_initialized = 0;
  */
 int32_t uwrm_scm_get_direct_fb(uwrm_scm_direct_fb_t * fb)
 {
-    if (fb_initialized != 0) {
+    if ((!vga_ready) || (fb_initialized != 0)) {
         return UWRM_ERROR;
     }
     fb_initialized = 1;

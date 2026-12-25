@@ -26,6 +26,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the pixels of the picture are 32-bit numbers, read without
  * a cast.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the pixels of the picture are RGBA
+ * numbers; nothing is drawn without a graphics card.
  */
 
 #include <stdio.h>
@@ -41,7 +44,7 @@ struct gimp_image {
   uint32_t      width;
   uint32_t      height;
   uint32_t      bytes_per_pixel; /* 2:RGB16, 3:RGB, 4:RGBA */
-  uint32_t pixel_data[]; /* From the lowest byte: red, green, blue, alpha */
+  uint32_t pixel_data[]; /* 0xRRGGBBAA */
 };
 
 extern const struct gimp_image gimp_image; //Image of airplane
@@ -67,7 +70,9 @@ void fb_example_run(void)
     RETURN_CODE_TYPE ret;
 
     uwrm_scm_direct_fb_t fb;
-    uwrm_scm_get_direct_fb(&fb);
+    if (uwrm_scm_get_direct_fb(&fb) != (int32_t) UWRM_OK) {
+        return; /* No graphics card. */
+    }
 
     int32_t y = fb.height - 100;
     int32_t x = 0;
