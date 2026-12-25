@@ -76,6 +76,9 @@ Then build the examples:
     make memblocks           # one example
     make help                # other targets and options
 
+Every Python script of the source tree shows with `--help`, and also when it
+is started without arguments, what it is for and how to run it.
+
 The compiler is clang, for both architectures (`--target=`), with the
 linker `ld.lld` and the binary tools of LLVM; no GCC and no run-time
 library of a compiler is used. `misc/toolchain.py` holds the version
@@ -1075,8 +1078,8 @@ HLRs. It
 writes the counts, the errors, the functions without requirements, the
 functions outside the requirements (`None.`, not compiled) and the SRQs
 without HLRs to `build/docs/trace/trace.txt`.
-`make docs-trace TRACE_STRICT=0` (`misc/docs/trace.py --no-strict`) only
-reports the last two (for work in progress).
+`make docs-trace TRACE_STRICT=0` (`misc/docs/trace.py --check --no-strict`)
+only reports the last two (for work in progress).
 
 ## Function documentation
 

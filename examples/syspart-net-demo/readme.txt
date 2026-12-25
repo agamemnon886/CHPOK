@@ -17,7 +17,7 @@ JetOS по сети начинает общаться с скриптом, ко�
  4. запустить jetos используя команду 'scons run-tap'
 
  5. в отдельном терминале перейти в корень JetOS и выполнить
-   'sudo ifconfig tap0 192.168.56.1 && sudo ifconfig tap0 up && python3 misc/net_demo.py'.
+   'sudo ifconfig tap0 192.168.56.1 && sudo ifconfig tap0 up && python3 misc/net_demo.py --run'.
    После запуска в появившемся нем должна отображаться скорость сети.
 
 

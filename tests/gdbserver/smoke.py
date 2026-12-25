@@ -43,11 +43,30 @@
 # sources of the kernel and of P1, whichever of them GDB has stopped in.
 # interrupt_step() interrupts the 'next' of check_interrupt_step(), again if
 # GDB itself has taken the Ctrl-C.
+# Run by another program than GDB, the script shows how to run it.
 
 import os
+import sys
 import time
 
-import gdb
+HELP = """\
+Usage: source smoke.py (a command of GDB, see tests/gdbserver/smoke.gdb)
+
+The checks of the test of the GDB server. GDB runs them: they need the module
+gdb of its Python.
+
+How to run the test, from the top-level directory:
+
+    make gdb-test                   # x86_64
+    make BSP=arm64-qemu gdb-test    # arm64
+"""
+
+try:
+    import gdb
+except ImportError:
+    asked = bool({"-h", "--help"}.intersection(sys.argv))
+    print(HELP, end="", file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)
 
 
 # Signal of the last stop (SignalEvent), e.g. "SIGINT".

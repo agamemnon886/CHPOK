@@ -43,10 +43,31 @@
 #
 # Modified by Kirill Brazhnikov, 2026-11-15: the comments name bsps/*/hv.lds
 # and core/crc.c (it was arch/ and src/).
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: -h and --help show how to run it,
+# and so does a call without arguments.
 
 import struct
 import sys
 import zlib
+
+HELP = '''\
+Usage: python3 hypervisor/hvcrc.py [--check] HV.elf
+       python3 hypervisor/hvcrc.py -h | --help
+
+Writes the CRC-32 of the image of the hypervisor into the image, as the build
+does after the link. The hypervisor compares it when it starts.
+
+Options:
+  --check      write nothing: compare the CRC in the image with the one of its
+               bytes; the exit status is 1 if they differ
+  -h, --help   show this help
+
+How to run it, from the top-level directory, after make hv:
+
+    python3 hypervisor/hvcrc.py --check \\
+        examples/hv-two-vms/build/x86_64-qemu/hv.elf
+'''
 
 EM_X86_64 = 62
 EM_AARCH64 = 183
@@ -121,9 +142,12 @@ def covered_range(data):
 
 
 def main(argv):
+    if {'-h', '--help'}.intersection(argv[1:]):
+        sys.stdout.write(HELP)
+        return 0
     check = len(argv) == 3 and argv[1] == '--check'
-    if len(argv) != 2 and not check:
-        sys.stderr.write('usage: hvcrc.py [--check] HV.elf\n')
+    if len(argv) != 2 and not check or argv[-1].startswith('-'):
+        sys.stderr.write(HELP)
         return 2
     path = argv[-1]
     try:

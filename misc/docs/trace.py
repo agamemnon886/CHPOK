@@ -37,7 +37,7 @@
 # which misc/docs/srqs.xsl uses for the links of the SRQ books.
 #
 # Usage (from any directory):
-#   python3 misc/docs/trace.py [--no-strict] [--out DIR]
+#   python3 misc/docs/trace.py --check [--no-strict] [--out DIR]
 #   python3 misc/docs/trace.py --hlrdocs FILE
 #
 # Modified by Kirill Brazhnikov, 2026-12-05: the headers may write the
@@ -147,6 +147,9 @@
 # libraries are complete, and ROLLOUT is removed, so that the strict check
 # covers every function and every SRQ. A requirement (an SRQ, an HLR or an
 # LLR) whose statement doesn't have exactly one "shall" is an error.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: -h and --help show how to run it,
+# and so does a call without arguments; --check asks for the check.
 
 import argparse
 import collections
@@ -783,18 +786,41 @@ def write_hlrdocs(headers, path):
         f.write("\n".join(lines) + "\n")
 
 
+HELP = """\
+Usage: python3 misc/docs/trace.py --check [--no-strict] [--out DIR]
+       python3 misc/docs/trace.py --hlrdocs FILE
+       python3 misc/docs/trace.py -h | --help
+
+Checks the traceability SRQ - HLR - LLR of the requirements in docs/SRQs and in
+the headers of the functions, see "Requirements traceability" in README.md. The
+exit status is 1 if it finds an error.
+
+Options:
+  --check          check it and write the result to trace.txt
+  --no-strict      functions without requirements and SRQs without HLRs are not
+                   errors
+  --out DIR        the directory of trace.txt (build/docs/trace)
+  --hlrdocs FILE   only write the list of the HLRs and their documents to FILE
+  -h, --help       show this help
+
+How to run it, from the top-level directory (make docs-trace does it):
+
+    python3 misc/docs/trace.py --check
+"""
+
+
 def main():
-    parser = argparse.ArgumentParser(
-        description="Check the traceability SRQ - HLR - LLR.")
-    parser.add_argument("--no-strict", action="store_true",
-                        help="functions without requirements and SRQs "
-                        "without HLRs are not errors")
-    parser.add_argument("--out", metavar="DIR",
-                        help="the directory of trace.txt (default: "
-                        + OUT_DIR + ")")
-    parser.add_argument("--hlrdocs", metavar="FILE",
-                        help="only write the list of the HLRs and their "
-                        "documents to FILE")
+    if {"-h", "--help"}.intersection(sys.argv):
+        print(HELP, end="")
+        return 0
+    if len(sys.argv) < 2:
+        print(HELP, end="", file=sys.stderr)
+        return 2
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--no-strict", action="store_true")
+    parser.add_argument("--out", metavar="DIR")
+    parser.add_argument("--hlrdocs", metavar="FILE")
     args = parser.parse_args()
     out = args.out if args.out else OUT_DIR
     out_dir = os.path.abspath(out) if args.out else os.path.join(ROOT, out)

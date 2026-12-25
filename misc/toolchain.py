@@ -41,7 +41,8 @@
 # (C17, the layout of data, the generated code, ...), and the sources by their
 # absolute names. Every C file is checked for the constructs that JetOS doesn't
 # use (misc/constructs.py), and the machine code of an image after its link
-# (misc/elfcheck.py).
+# (misc/elfcheck.py); it shows with -h and --help, and when it is run, what it
+# is for.
 
 import os
 import re
@@ -51,6 +52,18 @@ import sys
 
 import constructs
 import elfcheck
+
+HELP = '''\
+Usage: misc/SConscript and hypervisor/SConstruct import this module; it isn't
+run by itself.
+
+It has the version of LLVM and the options of every part of the code, and checks
+every command of the build. See "Building" in README.md.
+
+How to build, from the top-level directory (make help shows the rest):
+
+    make mutex
+'''
 
 # The release that the images are built and tested with (misc/docker/
 # Dockerfile installs it); the build stops with any other one.
@@ -444,3 +457,10 @@ def compare(what, options, wanted):
            '; missing: ' + ' '.join(missing) if missing else '',
            '' if extra or missing else '; they are repeated or in another '
                                        'order'))
+
+
+# This module isn't run: whoever does it sees what it is for.
+if __name__ == '__main__':
+    asked = bool({'-h', '--help'}.intersection(sys.argv))
+    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)

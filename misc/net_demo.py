@@ -19,14 +19,50 @@
 # Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
 # binary operators.
 #
+# Modified by Kirill Brazhnikov, 2026-12-25: it starts only with --run; -h and
+# --help show how to run it, also without PyQt5, and so does a call without
+# arguments.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
 import time
 import socket
-from PyQt5.QtCore import pyqtSignal, QObject, QThread
-from PyQt5.QtWidgets import QWidget, QMainWindow, QApplication, QProgressBar, QPushButton, QLCDNumber, QVBoxLayout, QHBoxLayout, QLabel
-from PyQt5.QtGui import QFont
+
+HELP = '''\
+Usage: python3 misc/net_demo.py --run
+       python3 misc/net_demo.py -h | --help
+
+The part of the example syspart-net-demo that runs on this computer: it sends
+packets to JetOS (192.168.56.101, port 10001), receives the answers and shows
+the speed of the network in a window.
+
+Options:
+  --run        open the window and start
+  -h, --help   show this help
+
+How to run it, from the top-level directory, while the example runs with the
+network device tap0 (examples/syspart-net-demo/readme.txt). It needs PyQt5:
+
+    sudo ifconfig tap0 192.168.56.1 && sudo ifconfig tap0 up
+    python3 misc/net_demo.py --run
+'''
+
+# Before PyQt5 is imported, which a computer may not have.
+if __name__ == '__main__' and (
+        '--run' not in sys.argv or {'-h', '--help'}.intersection(sys.argv)):
+    asked = bool({'-h', '--help'}.intersection(sys.argv))
+    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)
+
+try:
+    from PyQt5.QtCore import pyqtSignal, QObject, QThread
+    from PyQt5.QtWidgets import (
+        QWidget, QMainWindow, QApplication, QProgressBar, QPushButton,
+        QLCDNumber, QVBoxLayout, QHBoxLayout, QLabel)
+    from PyQt5.QtGui import QFont
+except ImportError as e:
+    sys.exit('net_demo.py: %s (see --help)' % e)
 
 from time import sleep
 

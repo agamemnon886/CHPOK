@@ -57,16 +57,52 @@
 # when the references change:
 #
 #     docker run --rm -v "$PWD:$PWD" -w "$PWD" chpok-build \
-#         python3 tests/libm/gen_refs.py
+#         python3 tests/libm/gen_refs.py --write
 #
 # and commit the new refs.c with the test.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: refs.c is written only with
+# --write; -h and --help show how to run it, also without mpmath, and so does
+# any other call.
 
 import fractions
 import os
 import random
 import struct
+import sys
 
-import mpmath
+HELP = """\
+Usage: python3 tests/libm/gen_refs.py --write
+       python3 tests/libm/gen_refs.py -h | --help
+
+Writes tests/libm/P1/src/refs.c, the reference values of the libm test, which
+mpmath computes. The arguments are drawn with a fixed seed: the same script
+gives the same file.
+
+Options:
+  --write      write refs.c
+  -h, --help   show this help
+
+How to run it when the references change, from the top-level directory, in the
+build image (chpok-build), which has mpmath:
+
+    docker run --rm --user $(id -u):$(id -g) -v "$PWD:$PWD" -w "$PWD" \\
+        chpok-build python3 tests/libm/gen_refs.py --write
+
+Commit the new refs.c with the test.
+"""
+
+# Before the packages are imported, which only the build image has.
+if __name__ == "__main__" and (
+        sys.argv[1:] != ["--write"] or {"-h", "--help"}.intersection(sys.argv)):
+    asked = bool({"-h", "--help"}.intersection(sys.argv))
+    print(HELP, end="", file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)
+
+try:
+    import mpmath
+except ImportError as e:
+    sys.exit("gen_refs.py: %s (see --help)" % e)
 
 PREC = 200
 REF_COUNT = 40

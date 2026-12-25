@@ -30,11 +30,34 @@
 # the monitor and types "reset", then waits for the kernel to boot again.
 # Everything received is written to LOG.
 #
-# Usage: monitor_reset.py PORT LOG TIMEOUT
+# Usage: python3 tests/hypervisor/monitor_reset.py PORT LOG TIMEOUT
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: -h and --help show how to run it,
+# and so does a wrong number of arguments.
 
 import socket
 import sys
 import time
+
+HELP = '''\
+Usage: python3 tests/hypervisor/monitor_reset.py PORT LOG TIMEOUT
+       python3 tests/hypervisor/monitor_reset.py -h | --help
+
+Types reset in the monitor of a JetOS kernel that runs in a VM, and waits until
+the kernel has started again. The exit status is 1 if it doesn't.
+
+Arguments:
+  PORT         the TCP port of this computer that QEMU gives the console of the
+               VM
+  LOG          the file that everything on the console is written to
+  TIMEOUT      the seconds that all this may take
+  -h, --help   show this help
+
+The case reset of the hypervisor tests runs it. How to run that, from the
+top-level directory, after make hv-test has built it:
+
+    tests/hypervisor/run_hv_test.sh reset
+'''
 
 BOOTED = b'JET OS kernel initialized'
 
@@ -83,4 +106,10 @@ def main(port, log_path, timeout):
 
 
 if __name__ == '__main__':
+    if {'-h', '--help'}.intersection(sys.argv):
+        print(HELP, end='')
+        sys.exit(0)
+    if len(sys.argv) != 4:
+        print(HELP, end='', file=sys.stderr)
+        sys.exit(2)
     sys.exit(main(int(sys.argv[1]), sys.argv[2], float(sys.argv[3])))

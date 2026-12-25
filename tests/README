@@ -262,18 +262,18 @@ libm    One partition. P1 checks libpok's mathematical library: the
         of the other versions where the arguments can tell them apart, and
         that the value of a macro whose function returns a floating type is
         a long double (2^-60 added to it is not rounded off).
-        tests/libm/gen_refs.py writes
+        tests/libm/gen_refs.py --write writes
         refs.c with mpmath, which the build image has; run it as its
-        comment says when the references change. On arm64, the operators
+        --help says when the references change. On arm64, the operators
         +, -, * and / of long double (tf_test.c), which libpok computes in
         software: every bit of the result and the exceptions, in the four
         rounding directions, at operands that take every branch of the
         code (tests/libm/tf_operands.txt), against the exact results that
-        tests/libm/gen_tf_refs.py writes into tf_refs.c; and its operators
-        ==, !=, <, <=, > and >= and isunordered() at pairs of operands of
-        the same file: the answer, and the invalid exception for NaNs; and
-        its conversions from and to float, double and the integers of 32
-        and 64 bits, at the operands of the same file: every bit of the
+        tests/libm/gen_tf_refs.py --write writes into tf_refs.c; and its
+        operators ==, !=, <, <=, > and >= and isunordered() at pairs of
+        operands of the same file: the answer, and the invalid exception for
+        NaNs; and its conversions from and to float, double and the integers
+        of 32 and 64 bits, at the operands of the same file: every bit of the
         result and the exceptions. The checks named after an HLR
         (HLRQ_LIBM_...) or an SRQ verify it.
 

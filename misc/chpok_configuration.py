@@ -30,7 +30,8 @@
 # binary operators.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: a memory block may be the memory of
-# a device (is_device), at its physical address.
+# a device (is_device), at its physical address; it shows with -h and --help,
+# and when it is run, what it is for.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -48,9 +49,29 @@ import abc
 import json
 import functools
 import collections
-import ipaddr
 import math
 import string
+
+HELP = '''\
+Usage: misc/arinc653_xml_conf.py, misc/SConscript_base and
+misc/SConscript_partition import this module; it isn't run by itself.
+
+It has the configuration of a project as objects, from which the templates in
+misc/templates make deployment.c.
+
+How to build, from the top-level directory (make help shows the rest):
+
+    make mutex
+'''
+
+# This module isn't run: whoever does it sees what it is for, also without the
+# packages that it imports.
+if __name__ == '__main__':
+    asked = bool({'-h', '--help'}.intersection(sys.argv))
+    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)
+
+import ipaddr
 
 # ARINC 653 names (NAME_TYPE) are case insensitive. The kernel and libpok
 # compare them with strncasecmp(), which folds ASCII letters only, so do

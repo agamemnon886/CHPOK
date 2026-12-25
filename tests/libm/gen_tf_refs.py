@@ -34,14 +34,35 @@
 # detected before rounding and the NaNs of arm64, and not with the code under
 # test. Run it when the operands change:
 #
-#     python3 tests/libm/gen_tf_refs.py
+#     python3 tests/libm/gen_tf_refs.py --write
 #
 # and commit the new tf_refs.c with them.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: tf_refs.c is written only with
+# --write; -h and --help show how to run it, and so does any other call.
 
 import collections
 import fractions
 import os
 import sys
+
+HELP = """\
+Usage: python3 tests/libm/gen_tf_refs.py --write
+       python3 tests/libm/gen_tf_refs.py -h | --help
+
+Writes tests/libm/P1/src/tf_refs.c, the exact results of the operations of long
+double in tests/libm/tf_operands.txt, for the test of libm on arm64.
+
+Options:
+  --write      write tf_refs.c
+  -h, --help   show this help
+
+How to run it when the operands change, from the top-level directory:
+
+    python3 tests/libm/gen_tf_refs.py --write
+
+Commit the new tf_refs.c with them.
+"""
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPERANDS = os.path.join(HERE, "tf_operands.txt")
@@ -416,4 +437,10 @@ def main():
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"}.intersection(sys.argv):
+        print(HELP, end="")
+        sys.exit(0)
+    if sys.argv[1:] != ["--write"]:
+        print(HELP, end="", file=sys.stderr)
+        sys.exit(2)
     main()

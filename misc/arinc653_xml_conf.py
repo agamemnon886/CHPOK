@@ -29,9 +29,30 @@
 # absent).
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: parses the optional attribute Type
-# of a memory block: INPUT_OUTPUT is the memory of a device.
+# of a memory block: INPUT_OUTPUT is the memory of a device; it shows with -h
+# and --help, and when it is run, what it is for.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
+import sys
+
+HELP = '''\
+Usage: misc/SConscript_base and misc/SConscript_partition import this module; it
+isn't run by itself.
+
+It reads the configuration of a project and of its partitions (config.xml).
+
+How to build, from the top-level directory (make help shows the rest):
+
+    make mutex
+'''
+
+# This module isn't run: whoever does it sees what it is for, also without the
+# packages that it imports.
+if __name__ == '__main__':
+    asked = bool({'-h', '--help'}.intersection(sys.argv))
+    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)
 
 import ipaddr
 import chpok_configuration

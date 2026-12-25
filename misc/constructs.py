@@ -41,9 +41,24 @@
 #
 # An object that is up to date isn't compiled again, so its sources aren't
 # looked at either: after a change of the lists below, run make clean first.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: it shows with -h and --help, and
+# when it is run, what it is for.
 
 import os
 import re
+import sys
+
+HELP = '''\
+Usage: misc/toolchain.py imports this module; it isn't run by itself.
+
+It looks for the constructs of C that JetOS doesn't use, in every C file that
+the build compiles and in its headers. See "Building" in README.md.
+
+How to build, from the top-level directory (make help shows the rest):
+
+    make mutex
+'''
 
 NO_RETURN = 'nothing notices a function that returns all the same'
 ALIAS = 'nothing notices pointers to the same object'
@@ -253,3 +268,10 @@ class Sources:
                     seen.add(header)
                     waiting.append(header)
         return messages
+
+
+# This module isn't run: whoever does it sees what it is for.
+if __name__ == '__main__':
+    asked = bool({'-h', '--help'}.intersection(sys.argv))
+    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)

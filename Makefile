@@ -593,7 +593,7 @@ $(SRQS_TARGETS): docs-%: $(DOCS_DOCKER_IMAGE)
 	echo "  $$(grep -c ^Overfull $$o/tex/$*.log) overfull lines"'
 
 docs-trace:
-	@python3 misc/docs/trace.py \
+	@python3 misc/docs/trace.py --check \
 		$(if $(filter 0,$(TRACE_STRICT)),--no-strict)
 
 # docs/ also holds the sources of the system requirements (docs/SRQs),

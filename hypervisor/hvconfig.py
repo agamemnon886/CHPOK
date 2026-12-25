@@ -58,13 +58,48 @@
 # arm64: the images are loaded like QEMU's ELF loader does it: the PT_LOAD
 # segments at their physical addresses; the guest RAM starts at
 # 0x40000000 (QEMU 'virt'), where the VM's device tree is put.
+#
+# Modified by Kirill Brazhnikov, 2026-12-25: -h and --help show how to run it,
+# also without the packages that it imports; so does a call without arguments.
 
 import os
 import struct
 import sys
 
-from lxml import etree
-import jinja2
+HELP = '''\
+Usage: python3 hypervisor/hvconfig.py [--bsp BSP] CONFIG.xml OUTDIR
+       python3 hypervisor/hvconfig.py [--bsp BSP] --projects CONFIG.xml
+       python3 hypervisor/hvconfig.py -h | --help
+
+Checks a configuration of the hypervisor and the images of its VMs, and writes
+what the build needs of them into OUTDIR: hv_config.c, hv_images.S, the images
+and qemu.sh, which runs the hypervisor.
+
+Options:
+  --bsp BSP    the board: x86_64-qemu (the default) or arm64-qemu
+  --projects   only print the directories of the projects that build the images
+  -h, --help   show this help
+
+make hv runs it. How to run it by hand, from the top-level directory, in the
+build image (chpok-build), which has the packages that it needs:
+
+    docker run --rm --user $(id -u):$(id -g) -v "$PWD:$PWD" -w "$PWD" \\
+        chpok-build python3 hypervisor/hvconfig.py --projects \\
+        examples/hv-two-vms/config.xml
+'''
+
+# Before the packages are imported, which only the build image has.
+if __name__ == '__main__' and (
+        len(sys.argv) < 2 or {'-h', '--help'}.intersection(sys.argv)):
+    asked = bool({'-h', '--help'}.intersection(sys.argv))
+    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
+    sys.exit(0 if asked else 2)
+
+try:
+    from lxml import etree
+    import jinja2
+except ImportError as e:
+    sys.exit('hvconfig.py: %s (see --help)' % e)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -611,10 +646,7 @@ def main(argv):
                     print(image[:image.rindex(marker)])
             return 0
         if len(args) != 2 or args[0].startswith('-'):
-            print('usage: hvconfig.py [--bsp BSP] CONFIG.xml OUTDIR\n'
-                  '       hvconfig.py [--bsp BSP] --projects CONFIG.xml\n'
-                  '       (BSP: x86_64-qemu, the default, or arm64-qemu)',
-                  file=sys.stderr)
+            print(HELP, end='', file=sys.stderr)
             return 2
         config = Config(args[0], bsp)
         config.check()
