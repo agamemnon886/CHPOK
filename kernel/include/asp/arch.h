@@ -38,6 +38,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: ja_inf_loop() is declared without
  * _Noreturn, a promise that nothing would check.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: KERNEL_STACK_SIZE_DEFAULT
+ * is the size of every stack of the kernel but that of the boot, and a build
+ * may define another one (misc/SConscript does for SANITIZE=1 and COVERAGE=1).
  */
 
 /* Unsorted arch-specific functions. */
@@ -53,10 +57,15 @@
  * @macroname KERNEL_STACK_SIZE_DEFAULT
  *
  * @description
- * The default size of a kernel stack, in bytes. TODO: Where should be that
- * definition?
+ * The size of each stack of the kernel but that of the boot, in bytes: of the
+ * kernel stacks of the processes and of the partitions, and of the stacks of
+ * the idle partition, of the monitor, of the GDB server and of the idle state.
+ * An interrupt of the kernel uses the stack of the code that it interrupts. A
+ * build may define another size. TODO: Where should be that definition?
  */
+#ifndef KERNEL_STACK_SIZE_DEFAULT
 #define KERNEL_STACK_SIZE_DEFAULT 8192
+#endif
 
 /*
  * Disable interrupts

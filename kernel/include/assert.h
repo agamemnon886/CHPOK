@@ -45,19 +45,27 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: pok_assertion_fail() is defined
  * without _Noreturn, a promise that nothing would check.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: pok_assertion_fail()
+ * disables the interrupts before it prints its message.
  */
 
 #ifndef POK_KERNEL_ASSERT_H
 #define POK_KERNEL_ASSERT_H
 
+#include <asp/arch.h>
 #include <core/debug.h>
 
 /*
  * Reports a false assertion and stops the kernel (assert()). It never returns.
+ * It disables the interrupts first: printf() enables them again when it
+ * returns, and with an interrupt that came in the meantime, the system would go
+ * on.
  */
 static inline void pok_assertion_fail(const char *expression,
                                       const char *file, int32_t line)
 {
+    ja_preempt_disable();
     (void) printf("Assertion failed (%s) in %s:%d\n", expression, file, line);
     pok_fatal("");
 }

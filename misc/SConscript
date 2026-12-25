@@ -68,7 +68,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: coverage=1 measures the coverage of
 # the kernel and of the libraries (tests/coverage); the code that prints the
-# counters has flags of its own (CFLAGS_COVERAGE).
+# counters has flags of its own (CFLAGS_COVERAGE). With sanitize=1 and
+# coverage=1, the kernel has larger stacks.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -235,6 +236,10 @@ env['CFLAGS_KERNEL'] = (
     ' ' + toolchain.c_flags('kernel', env['ARCH'], env['SANITIZE'],
                             env['COVERAGE']) +
     ' -D__JETOS_KERNEL__')
+if env['SANITIZE'] or env['COVERAGE']:
+    # The checks and the counters make the frames of the functions up to ten
+    # times as large, so the kernel needs larger stacks (<asp/arch.h>).
+    env['CFLAGS_KERNEL'] += ' -DKERNEL_STACK_SIZE_DEFAULT=32768'
 
 # The flags of tests/coverage/coverage.c, which is linked into the kernel with
 # coverage=1.

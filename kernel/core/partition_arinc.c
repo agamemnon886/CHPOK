@@ -87,6 +87,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the kernel stack of a
+ * partition has KERNEL_STACK_SIZE_DEFAULT bytes, as that of a process.
  */
 
 /**
@@ -1508,7 +1511,7 @@ static jet_fp_store_t* pok_sched_arinc_get_thread_fp_store(
  * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}:
  *   @p pok_partition_arinc_init() shall call @p pok_partition_init(), link the
  *   base part to the partition, allocate a kernel stack of
- *   @p{DEFAULT_STACK_SIZE} bytes with @p pok_stack_alloc(), call
+ *   @p{KERNEL_STACK_SIZE_DEFAULT} bytes with @p pok_stack_alloc(), call
  *   @p thread_init() for each thread slot, and set the operations to
  *   @p arinc_ops and @p arinc_sched_ops.
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
@@ -1518,8 +1521,8 @@ static jet_fp_store_t* pok_sched_arinc_get_thread_fp_store(
  *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
  * 2. Set @p{part->base_part.part_arinc} to @p part.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
- * 3. Call @p pok_stack_alloc() with the argument @p{DEFAULT_STACK_SIZE}, and
- *    store the result in @p{part->base_part.initial_sp}.
+ * 3. Call @p pok_stack_alloc() with the argument @p{KERNEL_STACK_SIZE_DEFAULT},
+ *    and store the result in @p{part->base_part.initial_sp}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_INIT_01}
  * 4. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads},
  *    repeat (after each pass: increment @p i):
@@ -1559,7 +1562,8 @@ void pok_partition_arinc_init(pok_partition_arinc_t* part)
 	pok_partition_init(&part->base_part);
 	part->base_part.part_arinc = part;
 
-	part->base_part.initial_sp = pok_stack_alloc(DEFAULT_STACK_SIZE);
+	part->base_part.initial_sp =
+		pok_stack_alloc(KERNEL_STACK_SIZE_DEFAULT);
 
 	for(uint32_t i = 0U; i < part->nthreads; i++)
 	{

@@ -74,6 +74,10 @@
  * the results of the kernel's services are EOK and the error numbers of POSIX
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
  * instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: DEFAULT_STACK_SIZE is
+ * removed: the kernel stack of a partition has KERNEL_STACK_SIZE_DEFAULT bytes
+ * (<asp/arch.h>), as all others.
  */
 
 #ifndef POK_THREAD_H
@@ -95,16 +99,6 @@
 #include <asp/cswitch.h>
 
 #include <core/space.h>
-
-/**
- * @macroname DEFAULT_STACK_SIZE
- *
- * @description
- * Default stack size for main process: the size, in bytes, of the kernel
- * stack of a partition (initial_sp of its pok_partition_t, allocated by
- * pok_partition_arinc_init()).
- */
-#define DEFAULT_STACK_SIZE	4096
 
 #ifdef POK_NEEDS_ERROR_HANDLING
 

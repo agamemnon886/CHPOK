@@ -83,6 +83,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the stack of the monitor has
+ * KERNEL_STACK_SIZE_DEFAULT bytes, as those of all others.
  */
 
 /**
@@ -1866,7 +1869,8 @@ static void monitor_process_error(pok_system_state_t partition_state,
  *   of @p partition_sched_ops_kernel, its @p part_ops to the address of
  *   @p monitor_operations (whose @p{start} is @p{monitor_start_func} and whose
  *   @p process_partition_error is @p{monitor_process_error}) and its
- *   @p initial_sp to the result of @p pok_stack_alloc() for 4096.
+ *   @p initial_sp to the result of @p pok_stack_alloc() for
+ *   @p{KERNEL_STACK_SIZE_DEFAULT}.
  *   @traced_from{HLRQ_MONITOR_POK_MONITOR_THREAD_INIT_01}
  *
  * @design
@@ -1877,8 +1881,8 @@ static void monitor_process_error(pok_system_state_t partition_state,
  *    @llrref{LLRQ_MONITOR_POK_MONITOR_THREAD_INIT_01}
  * 3. Set @p partition_monitor.part_ops to the address of @p monitor_operations.
  *    @llrref{LLRQ_MONITOR_POK_MONITOR_THREAD_INIT_01}
- * 4. Call @p pok_stack_alloc() with the argument @p 4096, and store the result
- *    in @p partition_monitor.initial_sp.
+ * 4. Call @p pok_stack_alloc() with the argument @p{KERNEL_STACK_SIZE_DEFAULT},
+ *    and store the result in @p partition_monitor.initial_sp.
  *    @llrref{LLRQ_MONITOR_POK_MONITOR_THREAD_INIT_01}
  *
  * @calls
@@ -1898,7 +1902,8 @@ void pok_monitor_thread_init(void)
 
     partition_monitor.part_sched_ops = &partition_sched_ops_kernel;
     partition_monitor.part_ops = &monitor_operations;
-    partition_monitor.initial_sp = pok_stack_alloc(4096);
+    partition_monitor.initial_sp =
+        pok_stack_alloc(KERNEL_STACK_SIZE_DEFAULT);
 #endif
 }
 

@@ -88,6 +88,10 @@
  * end of each slot is the end of the one before it plus its duration, also in a
  * new major frame; get_next_periodic_processing_start() has a return after
  * unreachable(), as the compiler isn't told that it doesn't return.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the stack of the idle
+ * partition has KERNEL_STACK_SIZE_DEFAULT bytes, as those of all others, and
+ * idle_stack, which holds an address, is a jet_stack_t.
  */
 
 /**
@@ -147,7 +151,7 @@ volatile pok_bool_t pok_in_user_space = FALSE;
 static pok_bool_t current_partition_is_paused;
 
 static jet_context_t* idle_sp;
-static uint32_t idle_stack;
+static jet_stack_t idle_stack;
 
 /**
  * @funcname idle_function
@@ -753,7 +757,7 @@ static void inter_partition_switch(pok_partition_t* part)
  * @row{current_partition_is_paused, pok_bool_t, Whether the context that runs
  *   is the idle one of a paused partition}
  * @row{idle_sp, jet_context_t *, The idle context}
- * @row{idle_stack, uint32_t, The stack of the idle context}
+ * @row{idle_stack, jet_stack_t, The stack of the idle context}
  * @row{kernel_state, pok_system_state_t, The kernel's system state}
  * @row{pok_module_sched, const pok_sched_slot_t[], The module schedule: the
  *   slots (generated)}
@@ -913,7 +917,7 @@ void pok_sched_restart (void)
  *
  * @globals
  * @table
- * @row{idle_stack, uint32_t, The stack of the idle context}
+ * @row{idle_stack, jet_stack_t, The stack of the idle context}
  * @endtable
  *
  * @locals
@@ -2214,14 +2218,16 @@ void pok_partition_restart(void)
  * @llr
  * - @llrid{LLRQ_SCHED_POK_SCHED_INIT_01}: @p pok_sched_init() shall call
  *   @p pok_partition_init() with the address of @p partition_idle and set its
- *   @p initial_sp to the result of @p pok_stack_alloc() for 4096.
+ *   @p initial_sp to the result of @p pok_stack_alloc() for
+ *   @p{KERNEL_STACK_SIZE_DEFAULT}.
  *   @traced_from{HLRQ_SCHED_POK_SCHED_INIT_01}
  *
  * @design
  * 1. Call @p pok_partition_init() with the address of @p partition_idle.
  *    @llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
- * 2. Call @p pok_stack_alloc() with the argument @p 4096, and store the result
- *    in @p partition_idle.initial_sp. @llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
+ * 2. Call @p pok_stack_alloc() with the argument @p{KERNEL_STACK_SIZE_DEFAULT},
+ *    and store the result in @p partition_idle.initial_sp.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_INIT_01}
  *
  * @calls
  * - pok_partition_init()
@@ -2230,5 +2236,5 @@ void pok_partition_restart(void)
 void pok_sched_init(void)
 {
     pok_partition_init(&partition_idle);
-    partition_idle.initial_sp = pok_stack_alloc(4096);
+    partition_idle.initial_sp = pok_stack_alloc(KERNEL_STACK_SIZE_DEFAULT);
 }
