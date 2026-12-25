@@ -30,6 +30,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-25: a memory block may be the memory
+ * of a device (is_device, phys_addr).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -66,12 +68,19 @@ typedef enum {
  * @typename memory_block_t
  *
  * @description
- * A memory block of the configuration (jet_memory_blocks, in deployment.c).
+ * A memory block of the configuration (jet_memory_blocks, in deployment.c): a
+ * block of RAM, which the kernel takes from the RAM after the partitions, or
+ * the memory of a device, which has a fixed place.
  */
 typedef struct {
     char name[MAX_NAME_LENGTH]; /**< Its name. */
     uint32_t virt_addr; /**< Its address in the partitions. */
     uint32_t size; /**< Its size, in bytes. */
+    pok_bool_t is_device; /**< Whether it is the memory of a device. */
+    /**
+     * The physical address of the memory of a device; not used for RAM.
+     */
+    uint32_t phys_addr;
     /**
      * The access of each partition (by index).
      */

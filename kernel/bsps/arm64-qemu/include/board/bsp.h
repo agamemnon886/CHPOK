@@ -55,6 +55,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: BOARD_RAM_BASE is documented with
+ * its x86_64 definition.
  */
 
 #ifndef JET_ARM64_QEMU_BSP_H
@@ -92,12 +95,12 @@
  */
 #define BOARD_DEVICE_SIZE 0x40000000ULL
 
-/**
- * @macroname BOARD_RAM_BASE
- *
- * @description
+/*
  * RAM, as given with '-m 1G': its start. The kernel is linked at
  * 0x40100000.
+ *
+ * Documented with its x86_64 definition:
+ * kernel/bsps/x86_64-qemu/include/board/bsp.h.
  */
 #define BOARD_RAM_BASE    0x40000000ULL
 

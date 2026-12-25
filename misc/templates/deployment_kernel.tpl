@@ -37,6 +37,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: pok_config_scheduling_major_frame
  * is removed: the kernel doesn't read it.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: the memory blocks that are the
+ * memory of a device have its physical address.
  */
 
 #include <config.h>
@@ -325,6 +328,12 @@ memory_block_t jet_memory_blocks[] = {
         .name = "{{mblock.name}}",
         .virt_addr = 0x{{'%x'%mblock.virt_addr}}U,
         .size = {{mblock.actual_size}},
+        {%if mblock.is_device%}
+        .is_device = TRUE,
+        .phys_addr = 0x{{'%x'%mblock.phys_addr}}U,
+        {%else%}
+        .is_device = FALSE,
+        {%endif%}
         .pid_to_rights = {
             {%for pid, access_right in mblock.access.items() %}
                 [{{pid}}] = MB_CONFIG_{{access_right}},

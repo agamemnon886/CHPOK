@@ -41,6 +41,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-13: the layout of struct
  * jet_fp_store is described by macros here, which fp.S includes; the C
  * declarations are left out for assembly (__ASSEMBLER__).
+ * Modified by Kirill Brazhnikov, 2026-12-25: the descriptor of the memory of a
+ * device (DESC_USER_DEVICE).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -287,6 +289,17 @@ struct jet_fp_store
  */
 #define DESC_USER_PAGE     (DESC_PAGE | DESC_ATTR(MAIR_IDX_NORMAL) \
     | DESC_SH_INNER | DESC_AF | DESC_NG | DESC_PXN)
+
+/**
+ * @macroname DESC_USER_DEVICE
+ *
+ * @description
+ * A page of the memory of a device for a partition (its access bits are added):
+ * non-global, never executable at EL1. Accesses are neither cached nor joined
+ * nor reordered.
+ */
+#define DESC_USER_DEVICE   (DESC_PAGE | DESC_ATTR(MAIR_IDX_DEVICE) \
+    | DESC_AF | DESC_NG | DESC_PXN)
 
 /** @} */
 

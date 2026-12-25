@@ -28,6 +28,9 @@
 # <ARINC653_Mutexes Count="..."/> (number of ARINC 653 mutexes, 0 if
 # absent).
 #
+# Modified by Kirill Brazhnikov, 2026-12-25: parses the optional attribute Type
+# of a memory block: INPUT_OUTPUT is the memory of a device.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import ipaddr
@@ -342,6 +345,19 @@ class ArincConfigParser:
 
         mblock.virt_addr = int(mroot.attrib["VirtualAddress"], 0)
         mblock.phys_addr = int(mroot.attrib["PhysicalAddress"], 0)
+
+        # The types of ARINC 653 (Memory_Requirements) that a block can have.
+        mblock_type = mroot.attrib.get("Type", "DATA")
+        if mblock_type not in ("DATA", "INPUT_OUTPUT"):
+            raise RuntimeError(
+                "Memory block %s: Type should be DATA (RAM, the default) or "
+                "INPUT_OUTPUT (the memory of a device), not %s"
+                % (name, mblock_type))
+        mblock.is_device = mblock_type == "INPUT_OUTPUT"
+        if mblock.is_device and mblock.phys_addr + size > 2 ** 32:
+            raise RuntimeError(
+                "Memory block %s: the memory of a device should be below 4 GiB"
+                % name)
 
         if "CachePolicy" in mroot.attrib:
             mblock.cache_policy = mroot.attrib["CachePolicy"]

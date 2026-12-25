@@ -52,6 +52,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_memory_block_place() is
+ * declared.
  */
 
 #ifndef JET_ASP_SPACE_H
@@ -62,6 +65,7 @@
 #include <common.h>
 #include <errno.h>
 #include <uapi/kernel_shared_data.h>
+#include <core/memblocks_config.h>
 
 /* 
  * Arch header should define:
@@ -153,6 +157,13 @@ void ja_ustack_init (jet_space_id space_id);
  * 'space_id' shouldn't be 0.
  */
 jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size);
+
+/*
+ * The physical address of a memory block: that of the device, or RAM from the
+ * address at 'phys_next', which then goes on after the block.
+ */
+uintptr_t ja_memory_block_place(const memory_block_t* mblock, size_t size,
+    uintptr_t* phys_next);
 
 /** @endprototypes */
 

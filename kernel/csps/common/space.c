@@ -93,15 +93,19 @@
  * tables stay in the files of the architectures); they use ja_space_t,
  * the type of both (it was ja_x86_64_space_t and ja_arm64_space_t); the
  * identifiers of the requirements no longer name the architecture.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: ja_memory_block_place(), which
+ * gives a memory block its RAM (from memory_blocks_init() of both
+ * architectures) or the place of its device.
  */
 
 /**
  * @file
  * The parts of the memory spaces of the partitions that are the same on
  * x86_64 and arm64: their layout, shared data, heap and user stacks, the
- * floating point stores, and the translation of addresses of the current
- * space (the page tables are in kernel/csps/x86_64/space.c and
- * kernel/csps/arm64/space.c).
+ * place of the memory blocks, the floating point stores, and the translation of
+ * addresses of the current space (the page tables are in
+ * kernel/csps/x86_64/space.c and kernel/csps/arm64/space.c).
  */
 
 #include <types.h>
@@ -112,7 +116,9 @@
 #include <asp/space.h>
 #include <asp/memory.h>
 #include <arch/deployment.h>
+#include <bsp/bsp.h>
 #include <core/debug.h>
+#include <core/memblocks_config.h>
 
 /* The private header of the architecture (kernel/csps/<arch>). */
 #include "space.h"
@@ -439,6 +445,162 @@ jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size)
     space->size_stack_used = size_stack_new;
 
     return result;
+}
+
+/**
+ * @funcname ja_memory_block_place
+ *
+ * @description
+ * Finds the physical memory of a memory block, for memory_blocks_init() of the
+ * architecture: the place of a device, which the configuration gives, or the
+ * next free RAM, which is cleared. A device in the RAM and a lack of RAM are
+ * fatal.
+ *
+ * @params
+ * @table
+ * @row{mblock, const memory_block_t *, [in] The memory block.}
+ * @row{size, size_t, [in] Its size, a multiple of the page size.}
+ * @row{phys_next, uintptr_t *, [in,out] The next free physical address of the
+ *   RAM.}
+ * @endtable
+ *
+ * @return The physical address of the block.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{phys, uintptr_t, The physical address of the block}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01}: For the memory of a device,
+ *   @p ja_memory_block_place() shall give the physical address of the
+ *   configuration and leave the memory and the free RAM as they are.
+ *   @traced_from{SRQ_JET_MEM_021, SRQ_JET_MEM_023}
+ *   @traces_to{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01}
+ * - @hlrid{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_02}: For the memory of a device
+ *   whose physical address is not page aligned or of which a part is in the RAM
+ *   of the board, @p ja_memory_block_place() shall stop the kernel, with a
+ *   message.
+ *   @traced_from{SRQ_JET_MEM_024, SRQ_JET_BOOT_005, SRQ_JET_BOOT_008}
+ *   @traces_to{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_02}
+ * - @hlrid{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03}: For a block of RAM,
+ *   @p ja_memory_block_place() shall give the address of the next free pages of
+ *   the RAM, cleared, which are not free any more.
+ *   @traced_from{SRQ_JET_MEM_004, SRQ_JET_MEM_014}
+ *   @traces_to{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03}
+ * - @hlrid{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_04}: For a block of RAM that the
+ *   free RAM cannot hold, @p ja_memory_block_place() shall stop the kernel,
+ *   with a message.
+ *   @traced_from{SRQ_JET_BOOT_005, SRQ_JET_BOOT_008}
+ *   @traces_to{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01}: If @p is_device of @p mblock
+ *   is true, its @p phys_addr is a multiple of @p{PAGE_SIZE}, and @p phys_addr
+ *   is not less than @p{BOARD_RAM_BASE + BOARD_RAM_SIZE} or @p phys_addr plus
+ *   @p size is not greater than @p{BOARD_RAM_BASE}, @p ja_memory_block_place()
+ *   shall return @p phys_addr, without calling @p memset() and with the value
+ *   at @p phys_next as it was.
+ *   @traced_from{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01}
+ * - @llrid{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_02}: If @p is_device of @p mblock
+ *   is true, and its @p phys_addr is not a multiple of @p{PAGE_SIZE}, or
+ *   @p phys_addr is less than @p{BOARD_RAM_BASE + BOARD_RAM_SIZE} and
+ *   @p phys_addr plus @p size is greater than @p{BOARD_RAM_BASE},
+ *   @p ja_memory_block_place() shall call @p printf() with @p{"Memory block
+ *   '%%s' of a device at 0x%%lx: physical address should be page-aligned and
+ *   outside the RAM [0x%%llx; 0x%%llx)\n"}, the name of the block,
+ *   @p phys_addr, @p{BOARD_RAM_BASE} and @p{BOARD_RAM_BASE + BOARD_RAM_SIZE},
+ *   and then @p pok_fatal() with @p{"Wrong memory block configuration"}.
+ *   @traced_from{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_02}
+ * - @llrid{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03}: If @p is_device of @p mblock
+ *   is false, and the value at @p phys_next rounded up to @p{PAGE_SIZE} plus
+ *   @p size is not greater than @p{BOARD_RAM_BASE + BOARD_RAM_SIZE},
+ *   @p ja_memory_block_place() shall set the @p size bytes at that rounded
+ *   address to 0 with @p memset(), store the address after them at
+ *   @p phys_next, and return the rounded address.
+ *   @traced_from{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03}
+ * - @llrid{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_04}: If @p is_device of @p mblock
+ *   is false, and the value at @p phys_next rounded up to @p{PAGE_SIZE} plus
+ *   @p size is greater than @p{BOARD_RAM_BASE + BOARD_RAM_SIZE},
+ *   @p ja_memory_block_place() shall call @p pok_fatal() with
+ *   @p{"Not enough memory for memory blocks"}.
+ *   @traced_from{HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_04}
+ *
+ * @design
+ * 1. If @p{mblock->is_device} is true:
+ *    @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01},
+ *    @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_02}
+ *    1. Set @p phys to @p{mblock->phys_addr}.
+ *    2. If @p{(phys & (PAGE_SIZE - 1U))} is not equal to @p{0U}, or @p phys is
+ *       less than @p{(BOARD_RAM_BASE + BOARD_RAM_SIZE)} and @p{(phys + size)}
+ *       is greater than @p{BOARD_RAM_BASE}:
+ *       @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_02}
+ *       1. Call @p printf() with the arguments
+ *          @p{"Memory block '%%s' of a device at 0x%%lx: physical address "}
+ *          @p{"should be page-aligned and outside the RAM "}
+ *          @p{"[0x%%llx; 0x%%llx)\n"}, @p{mblock->name},
+ *          @p{(unsigned long)phys}, @p{BOARD_RAM_BASE} and
+ *          @p{BOARD_RAM_BASE + BOARD_RAM_SIZE}.
+ *       2. Call @p pok_fatal() with the argument
+ *          @p{"Wrong memory block configuration"}.
+ * 2. Otherwise: @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03},
+ *    @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_04}
+ *    1. Call @p ALIGN_VAL() with the arguments @p{*phys_next} and
+ *       @p{PAGE_SIZE}, and store the result in @p phys.
+ *    2. If @p{(phys + size)} is greater than
+ *       @p{(BOARD_RAM_BASE + BOARD_RAM_SIZE)}:
+ *       @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_04}
+ *       1. Call @p pok_fatal() with the argument
+ *          @p{"Not enough memory for memory blocks"}.
+ *    3. Call @p memset() with the arguments @p{(void*)phys}, @p 0 and @p size.
+ *       @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03}
+ *    4. Set @p{*phys_next} to @p{phys + size}.
+ *       @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03}
+ * 3. Return @p phys. @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01},
+ *    @llrref{LLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03}
+ *
+ * @calls
+ * - printf()
+ * - pok_fatal()
+ * - ALIGN_VAL()
+ * - memset()
+ */
+uintptr_t ja_memory_block_place(const memory_block_t* mblock, size_t size,
+    uintptr_t* phys_next)
+{
+    uintptr_t phys;
+
+    if (mblock->is_device) {
+        phys = mblock->phys_addr;
+
+        if (((phys & (PAGE_SIZE - 1U)) != 0U)
+            || ((phys < (BOARD_RAM_BASE + BOARD_RAM_SIZE))
+                && ((phys + size) > BOARD_RAM_BASE)))
+        {
+            // A partition would reach the memory of others through the block.
+            (void) printf(
+                "Memory block '%s' of a device at 0x%lx: physical address "
+                "should be page-aligned and outside the RAM "
+                "[0x%llx; 0x%llx)\n",
+                mblock->name, (unsigned long)phys,
+                BOARD_RAM_BASE, BOARD_RAM_BASE + BOARD_RAM_SIZE);
+            pok_fatal("Wrong memory block configuration");
+        }
+    } else {
+        phys = ALIGN_VAL(*phys_next, PAGE_SIZE);
+
+        if ((phys + size) > (BOARD_RAM_BASE + BOARD_RAM_SIZE)) {
+            pok_fatal("Not enough memory for memory blocks");
+        }
+
+        (void) memset((void*)phys, 0, size);
+        *phys_next = phys + size;
+    }
+
+    return phys;
 }
 
 /**

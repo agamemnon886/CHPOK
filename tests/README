@@ -287,6 +287,20 @@ mutex   One partition. Checks every mutex service and return code:
         owner, a waiting process that is stopped, PREEMPTION_LOCK_MUTEX in
         GET_PROCESS_MUTEX_STATE, and the error handler.
 
+memblocks
+        Two partitions and three memory blocks: RAM that both share, RAM
+        of P1 only, and the memory of a device, the HPET (a timer) on
+        x86_64 and the PL031 (a clock) on arm64, each with a
+        configuration of its own (config-<board>.xml). P1 may write to all
+        of them and checks: GET_MEMORY_BLOCK_STATUS, that the blocks of
+        RAM are cleared and are not the same memory, the identification
+        of the device, that the kernel hasn't written to it, and that
+        what the partition writes has an effect in it. P2 may only read
+        and checks that it sees what P1 has written and the same device,
+        that a write to either is a MEMORY_VIOLATION of the process, and
+        that it doesn't get P1's block. That the device isn't cached
+        can't be tested in QEMU, which has no caches.
+
 gdbserver
         Two partitions built from the same source, so that the same code
         and data are at the same addresses, and a time slot for the GDB

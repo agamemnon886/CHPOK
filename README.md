@@ -223,6 +223,36 @@ choices that the standard leaves to the implementation (see "System
 requirements"), and the tests `tests/libc` and `tests/libm` check it (see
 "Testing").
 
+## Memory blocks
+
+A memory block is memory that the configuration of a module gives to one or
+more partitions in addition to their own (`tests/memblocks`,
+`examples/memblocks`):
+
+    <Memory_Block Name="Shared_RAM" VirtualAddress="0xe0000000"
+        PhysicalAddress="0" Size="0x2000" />
+    <Memory_Block Name="Device" VirtualAddress="0xe1000000"
+        PhysicalAddress="0xfed00000" Size="0x1000" Type="INPUT_OUTPUT" />
+
+`VirtualAddress` is its address in the partitions, from 0x80000000 to
+0xffffffff. Each partition that uses the block names it in its own
+configuration, with its access:
+
+    <Memory_Block NameRef="Device" UserAccess="READ_ONLY"/>
+
+`GET_MEMORY_BLOCK_STATUS()` tells a partition the address, the size and its
+access. The code in a block can't be executed. `Type` is one of ARINC 653:
+
+- `DATA` (the default): RAM. The kernel takes it from the RAM after the
+  partitions and clears it; `PhysicalAddress` isn't used.
+- `INPUT_OUTPUT`: the memory of a device (its registers, or for example the
+  picture memory of a graphics card) at `PhysicalAddress`, which is a multiple
+  of the page size (4 KiB) and below 4 GiB. The kernel maps it without
+  caching it and doesn't write to it. It stops at start-up if a part of the
+  block is in the RAM. It doesn't know the devices: the configuration must not
+  give a partition a device that the kernel uses itself, such as the interrupt
+  controller and the serial ports of arm64.
+
 ## Debugging
 
 The kernel (x86_64 and arm64) has a GDB server which knows the partitions
@@ -709,10 +739,11 @@ is a GDB thread:
 
 ## Testing
 
-The tests under `tests/` check the APEX services against ARINC 653, and
-libpok's C library (`tests/libc`) and mathematical library
-(`tests/libm`). They are built like the examples and run in QEMU on the
-host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
+The tests under `tests/` check the APEX services against ARINC 653, the
+memory blocks (`tests/memblocks`), and libpok's C library (`tests/libc`)
+and mathematical library (`tests/libm`). They are built like the examples
+and run in QEMU on the host, so `qemu-system-x86_64` /
+`qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

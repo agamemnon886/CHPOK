@@ -29,6 +29,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
 # binary operators.
 #
+# Modified by Kirill Brazhnikov, 2026-12-25: a memory block may be the memory of
+# a device (is_device), at its physical address.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 """
@@ -700,6 +703,7 @@ class Memory_block:
         "str_size",
         "virt_addr",
         "phys_addr",
+        "is_device",
         "cache_policy",
         "system_access",
         "access",
@@ -714,6 +718,9 @@ class Memory_block:
 
         self.virt_addr = 0
         self.phys_addr = 0
+        # The memory of a device, at phys_addr. The kernel chooses the place of
+        # a block of RAM itself.
+        self.is_device = False
 
         self.cache_policy = "DEFAULT"
         self.access = dict()

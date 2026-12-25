@@ -37,6 +37,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-25: the bits for the memory of a
+ * device (PTE_PWT, PTE_PCD, PTE_DEVICE).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -222,6 +224,23 @@ struct jet_fp_store
 #define PTE_US  (1ULL << 2)
 
 /**
+ * @macroname PTE_PWT
+ *
+ * @description
+ * Page-level write-through: with PTE_PCD, an index in the PAT of the processor,
+ * which gives the type of the memory.
+ */
+#define PTE_PWT (1ULL << 3)
+
+/**
+ * @macroname PTE_PCD
+ *
+ * @description
+ * Page-level cache disable (see PTE_PWT).
+ */
+#define PTE_PCD (1ULL << 4)
+
+/**
  * @macroname PTE_PS
  *
  * @description
@@ -244,6 +263,16 @@ struct jet_fp_store
  * Not executable.
  */
 #define PTE_NX  (1ULL << 63)
+
+/**
+ * @macroname PTE_DEVICE
+ *
+ * @description
+ * The memory of a device: entry 3 of the PAT, which is strong uncacheable after
+ * a reset (accesses are neither cached nor joined nor reordered). The kernel
+ * doesn't change the PAT.
+ */
+#define PTE_DEVICE (PTE_PCD | PTE_PWT)
 
 /**
  * @macroname PTE_ADDR_MASK

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of memory blocks on arm64-qemu: two partitions, two blocks of RAM and
+    the memory of a device (the PL031, a clock). See tests/README and blocks.h.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="20ms" PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="20ms" PeriodicProcessingStart="true" />
+    </Schedule>
+
+    <Memory_Blocks>
+        <!-- RAM: the kernel chooses its place, PhysicalAddress isn't used. -->
+        <Memory_Block Name="Shared_RAM" VirtualAddress="0xe0000000"
+            PhysicalAddress="0" Size="0x1800" />
+        <Memory_Block Name="P1_RAM" VirtualAddress="0xe2000000"
+            PhysicalAddress="0" Size="0x1000" Type="DATA" />
+        <!-- The PL031, a clock. -->
+        <Memory_Block Name="Device" VirtualAddress="0xe1000000"
+            PhysicalAddress="0x09010000" Size="0x1000" Type="INPUT_OUTPUT" />
+    </Memory_Blocks>
+</chpok-configuration>

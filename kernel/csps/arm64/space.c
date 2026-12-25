@@ -101,6 +101,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; if and else instead of the conditional operator; the C17
  * spelling __asm__ of the keyword asm.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-25: map_user_page() maps the memory of
+ * a device without caching it, and memory_blocks_init() takes the place of a
+ * block from ja_memory_block_place().
  */
 
 /**
@@ -119,9 +123,10 @@
  *
  * Space 0 (kernel) has only the identity mapping.
  *
- * Memory blocks are backed by RAM allocated after partitions' memory
- * and mapped into the spaces which have access to them, read-only or
- * read-write. (The configured PhysicalAddress is not used.)
+ * Memory blocks are mapped into the spaces which have access to them,
+ * read-only or read-write: blocks of RAM, allocated after partitions' memory
+ * (their configured PhysicalAddress is not used), and the memory of devices,
+ * at its configured PhysicalAddress and not cached.
  *
  * The file also has the MMU's setup and space switches (the layout, heap
  * and user stacks of the spaces, the same on x86_64, are in
@@ -361,7 +366,8 @@ static uint64_t* table_next(uint64_t* entry)
  * @funcname map_user_page
  *
  * @description
- * Maps a user page at a virtual address to a physical address.
+ * Maps a user page at a virtual address to a physical address, in the RAM or in
+ * the memory of a device.
  *
  * @params
  * @table
@@ -370,6 +376,7 @@ static uint64_t* table_next(uint64_t* entry)
  * @row{pa, uint64_t, [in] The physical address.}
  * @row{writable, pok_bool_t, [in] Whether it may be written.}
  * @row{exec, pok_bool_t, [in] Whether it may be executed.}
+ * @row{device, pok_bool_t, [in] Whether it is the memory of a device.}
  * @endtable
  *
  * @globals
@@ -389,14 +396,19 @@ static uint64_t* table_next(uint64_t* entry)
  *   @traced_from{SRQ_JET_MEM_001, SRQ_JET_MEM_004}
  *   @traces_to{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01,
  *     LLRQ_SPACE_ARM64_MAP_USER_PAGE_02, LLRQ_SPACE_ARM64_MAP_USER_PAGE_03,
- *     LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}
+ *     LLRQ_SPACE_ARM64_MAP_USER_PAGE_04, LLRQ_SPACE_ARM64_MAP_USER_PAGE_05}
+ * - @hlrid{HLRQ_SPACE_ARM64_MAP_USER_PAGE_02}: For a page of the memory of a
+ *   device, @p map_user_page() shall map it as memory that the processor
+ *   neither caches nor reorders accesses to.
+ *   @traced_from{SRQ_JET_MEM_022}
+ *   @traces_to{LLRQ_SPACE_ARM64_MAP_USER_PAGE_06}
  *
  * @llr
  * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01}: @p map_user_page() shall call
  *   @p table_next() with the address of the entry @p{TABLE_INDEX(va, L1_SHIFT)}
  *   of @p l1, then with the entry @p{TABLE_INDEX(va, L2_SHIFT)} of the table
  *   that it returns, and set the entry @p{TABLE_INDEX(va, L3_SHIFT)} of the
- *   last table to @p pa with @p{DESC_USER_PAGE}.
+ *   last table to @p pa with the bits of the other requirements.
  *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
  * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02}: If @p writable is true,
  *   @p map_user_page() shall set @p{DESC_AP_ALL_RW} in that entry.
@@ -407,6 +419,12 @@ static uint64_t* table_next(uint64_t* entry)
  * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}: If @p writable is false,
  *   @p map_user_page() shall set @p{DESC_AP_ALL_RO} in that entry.
  *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
+ * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_05}: If @p device is false,
+ *   @p map_user_page() shall set @p{DESC_USER_PAGE} in that entry.
+ *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
+ * - @llrid{LLRQ_SPACE_ARM64_MAP_USER_PAGE_06}: If @p device is true,
+ *   @p map_user_page() shall set @p{DESC_USER_DEVICE} in that entry.
+ *   @traced_from{HLRQ_SPACE_ARM64_MAP_USER_PAGE_02}
  *
  * @design
  * 1. Call @p table_next() with the address of
@@ -415,30 +433,41 @@ static uint64_t* table_next(uint64_t* entry)
  * 2. Call @p table_next() with the address of
  *    @p{l2[TABLE_INDEX(va, L2_SHIFT)]}, and store the result in @p l3.
  *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
- * 3. Set @p desc to @p{pa | DESC_USER_PAGE}.
+ * 3. Set @p desc to @p pa.
  *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01}
- * 4. If @p writable is true: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02}
+ * 4. If @p device is true: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_06}
+ *    1. Set the bits @p{DESC_USER_DEVICE} in @p desc.
+ * 5. Otherwise: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_05}
+ *    1. Set the bits @p{DESC_USER_PAGE} in @p desc.
+ * 6. If @p writable is true: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02}
  *    1. Set the bits @p{DESC_AP_ALL_RW} in @p desc.
- * 5. Otherwise: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}
+ * 7. Otherwise: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}
  *    1. Set the bits @p{DESC_AP_ALL_RO} in @p desc.
- * 6. If @p exec is false: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03}
+ * 8. If @p exec is false: @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03}
  *    1. Set the bits @p{DESC_UXN} in @p desc.
- * 7. Set @p{l3[TABLE_INDEX(va, L3_SHIFT)]} to @p desc.
+ * 9. Set @p{l3[TABLE_INDEX(va, L3_SHIFT)]} to @p desc.
  *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_01},
  *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_02},
  *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_03},
- *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04}
+ *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_04},
+ *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_05},
+ *    @llrref{LLRQ_SPACE_ARM64_MAP_USER_PAGE_06}
  *
  * @calls
  * - table_next()
  */
 static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
-    pok_bool_t writable, pok_bool_t exec)
+    pok_bool_t writable, pok_bool_t exec, pok_bool_t device)
 {
     uint64_t* l2 = table_next(&l1[TABLE_INDEX(va, L1_SHIFT)]);
     uint64_t* l3 = table_next(&l2[TABLE_INDEX(va, L2_SHIFT)]);
-    uint64_t desc = pa | DESC_USER_PAGE;
+    uint64_t desc = pa;
 
+    if (device) {
+        desc |= DESC_USER_DEVICE;
+    } else {
+        desc |= DESC_USER_PAGE;
+    }
     if (writable) {
         desc |= DESC_AP_ALL_RW;
     } else {
@@ -454,8 +483,8 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  * @funcname memory_blocks_init
  *
  * @description
- * Allocates RAM for the memory blocks after the partitions and maps each block
- * into the spaces that have access to it (read-only or read-write); a block at
+ * Maps each memory block into the spaces that have access to it (read-only or
+ * read-write): RAM after the partitions or the memory of a device; a block at
  * a bad virtual address is fatal.
  *
  * @params
@@ -488,20 +517,19 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *
  * @hlr
  * - @hlrid{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}: @p memory_blocks_init()
- *   shall place each memory block in RAM after the partitions, cleared, and map
- *   it at its virtual address into each space that may access it, read-only or
- *   read-write, and not executable.
- *   @traced_from{SRQ_JET_MEM_004, SRQ_JET_MEM_014}
- *   @traces_to{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03,
- *     LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04,
- *     LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05}
+ *   shall map each memory block, which is RAM after the partitions or the
+ *   memory of a device, at its virtual address into each space that may access
+ *   it, read-only or read-write, and not executable.
+ *   @traced_from{SRQ_JET_MEM_004, SRQ_JET_MEM_014, SRQ_JET_MEM_021}
+ *   @traces_to{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02,
+ *     LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03,
+ *     LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
  * - @hlrid{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}: @p memory_blocks_init()
- *   shall stop the kernel for a memory block whose virtual address is not page
- *   aligned or not between the end of the RAM and the partitions' area, and if
- *   the RAM cannot hold the blocks.
+ *   shall stop the kernel, with a message, for a memory block whose virtual
+ *   address is not page aligned or that is not between the end of the RAM and
+ *   the partitions' area.
  *   @traced_from{SRQ_JET_BOOT_005, SRQ_JET_BOOT_008}
- *   @traces_to{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01,
- *     LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}
+ *   @traces_to{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}
  *
  * @llr
  * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}: If @p virt_addr of a memory
@@ -516,66 +544,47 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *   @p{POK_PARTITION_MEMORY_BASE}, and then @p pok_fatal() with
  *   @p{"Wrong memory block configuration"}.
  *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}
- * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}: If the physical address of
- *   a block (the end of the block before it, or @p phys_first for the first
- *   block, rounded up to @p{PAGE_SIZE}) plus its size rounded up to
- *   @p{PAGE_SIZE} is greater than @p{BOARD_RAM_BASE + BOARD_RAM_SIZE},
- *   @p memory_blocks_init() shall call @p pok_fatal() with
- *   @p{"Not enough memory for memory blocks"}.
- *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}
- * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}: For each block, in their
- *   order, @p memory_blocks_init() shall set the bytes of its rounded size at
- *   its physical address to 0 with @p memset().
+ * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}: For each block, in their
+ *   order, @p memory_blocks_init() shall call @p ja_memory_block_place() once
+ *   with the block, its size rounded up to @p{PAGE_SIZE} and the address of a
+ *   variable that is @p phys_first before the first block.
  *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}
- * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}: For each space @p space_id
+ * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}: For each space @p space_id
  *   from 1 to @p ja_spaces_n and below @p{MAX_PID} whose right of the block
  *   (@p{pid_to_rights[space_id]}) is not @p{MB_CONFIG_NO_ACCESS},
  *   @p memory_blocks_init() shall call @p map_user_page(), for each page of the
  *   block, with the top table of the space (the address in @p ttbr0 of
  *   @p{ja_spaces[space_id - 1]}), @p virt_addr plus the offset of the page, the
- *   physical address of the block plus the offset, whether the right is
- *   @p{MB_CONFIG_READ_WRITE}, and @p{FALSE}.
+ *   result of @p ja_memory_block_place() plus the offset, whether the right is
+ *   @p{MB_CONFIG_READ_WRITE}, @p{FALSE} and @p is_device of the block.
  *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}
- * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05}: For a space whose right of
+ * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}: For a space whose right of
  *   the block is @p{MB_CONFIG_NO_ACCESS}, @p memory_blocks_init() shall not
  *   call @p map_user_page().
  *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}
  *
  * @design
  * 1. Set @p phys_start to @p phys_first.
- *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
- *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
+ *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}
  * 2. Set @p i to @p 0; then while @p i is less than @p jet_memory_blocks_n,
  *    repeat (after each pass: increment @p i):
  *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01},
  *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
  *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04},
- *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05}
+ *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
  *    1. Set @p mblock to the address of @p{jet_memory_blocks[i]}.
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01},
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
  *    2. Set @p virt to @p{mblock->virt_addr}.
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
  *    3. Call @p ALIGN_VAL() with the arguments @p{mblock->size} and
  *       @p{PAGE_SIZE}, and store the result in @p size.
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01},
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
- *    4. Call @p ALIGN_VAL() with the arguments @p phys_start and @p{PAGE_SIZE},
- *       and store the result in @p phys.
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
- *    5. If @p{(virt & (PAGE_SIZE - 1U))} is not equal to @p{0U} or @p virt is
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
+ *    4. If @p{(virt & (PAGE_SIZE - 1U))} is not equal to @p{0U} or @p virt is
  *       less than @p{(BOARD_RAM_BASE + BOARD_RAM_SIZE)} or @p{(virt + size)} is
  *       greater than @p{POK_PARTITION_MEMORY_BASE}:
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}
@@ -587,41 +596,35 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *          @p{POK_PARTITION_MEMORY_BASE}.
  *       2. Call @p pok_fatal() with the argument
  *          @p{"Wrong memory block configuration"}.
- *    6. If @p{(phys + size)} is greater than
- *       @p{(BOARD_RAM_BASE + BOARD_RAM_SIZE)}:
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02}
- *       1. Call @p pok_fatal() with the argument
- *          @p{"Not enough memory for memory blocks"}.
- *    7. Call @p memset() with the arguments @p{(void*)phys}, @p 0 and @p size.
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
- *    8. Set @p phys_start to @p{phys + size}.
+ *    5. Call @p ja_memory_block_place() with the arguments @p mblock, @p size
+ *       and the address of @p phys_start, and store the result in @p phys.
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
- *    9. Set @p space_id to @p{1U}; then while @p space_id is less than or equal
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
+ *    6. Set @p space_id to @p{1U}; then while @p space_id is less than or equal
  *       to @p ja_spaces_n and @p space_id is less than @p{MAX_PID}, repeat
  *       (after each pass: increment @p space_id):
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05}
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
  *       1. Set @p rights to @p{mblock->pid_to_rights[space_id]}.
  *       2. If @p rights is equal to @p{MB_CONFIG_NO_ACCESS}:
- *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05}
+ *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
  *          1. Go on with the next pass of the loop.
  *       3. Set @p l1 to @p{(uint64_t*)(ja_spaces[space_id - 1U].ttbr0 &}
  *          @p{0x0000fffffffff000ULL)}.
- *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
+ *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
  *       4. Set @p offset to @p{0U}; then while @p offset is less than @p size,
  *          repeat (after each pass: add @p{PAGE_SIZE} to @p offset):
- *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
+ *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
  *          1. Call @p map_user_page() with the arguments @p l1,
  *             @p{virt + offset}, @p{phys + offset},
- *             @p{rights == MB_CONFIG_READ_WRITE} and @p{FALSE}.
+ *             @p{rights == MB_CONFIG_READ_WRITE}, @p{FALSE} and
+ *             @p{mblock->is_device}.
  *
  * @calls
  * - ALIGN_VAL()
  * - printf()
  * - pok_fatal()
- * - memset()
+ * - ja_memory_block_place()
  * - map_user_page()
  */
 static void memory_blocks_init(uintptr_t phys_first)
@@ -633,7 +636,6 @@ static void memory_blocks_init(uintptr_t phys_first)
         memory_block_t* mblock = &jet_memory_blocks[i];
         uint64_t virt = mblock->virt_addr;
         size_t size = ALIGN_VAL(mblock->size, PAGE_SIZE);
-        uintptr_t phys = ALIGN_VAL(phys_start, PAGE_SIZE);
 
         if (((virt & (PAGE_SIZE - 1U)) != 0U)
             // Kernel's identity mapping.
@@ -648,12 +650,7 @@ static void memory_blocks_init(uintptr_t phys_first)
             pok_fatal("Wrong memory block configuration");
         }
 
-        if ((phys + size) > (BOARD_RAM_BASE + BOARD_RAM_SIZE)) {
-            pok_fatal("Not enough memory for memory blocks");
-        }
-
-        (void) memset((void*)phys, 0, size);
-        phys_start = phys + size;
+        uintptr_t phys = ja_memory_block_place(mblock, size, &phys_start);
 
         for (uint32_t space_id = 1U; (space_id <= ja_spaces_n)
              && (space_id < MAX_PID); space_id++)
@@ -669,7 +666,7 @@ static void memory_blocks_init(uintptr_t phys_first)
             for (size_t offset = 0U; offset < size; offset += PAGE_SIZE)
             {
                 map_user_page(l1, virt + offset, phys + offset,
-                    rights == MB_CONFIG_READ_WRITE, FALSE);
+                    rights == MB_CONFIG_READ_WRITE, FALSE, mblock->is_device);
             }
         }
     }
@@ -950,8 +947,8 @@ void ja_user_space_jump(
  *   @p ttbr0 of a space to the result of @p l1_table_create() with the index of
  *   the space plus 1 at @p{TTBR_ASID_SHIFT}, and call @p map_user_page() with
  *   that table, @p{POK_PARTITION_MEMORY_BASE} plus the offset, @p phys_base
- *   plus the offset, @p{TRUE} and whether the offset is less than
- *   @p size_normal, for each offset from 0 below @p size_total in steps of
+ *   plus the offset, @p{TRUE}, whether the offset is less than @p size_normal
+ *   and @p{FALSE}, for each offset from 0 below @p size_total in steps of
  *   @p{PAGE_SIZE}.
  *   @traced_from{HLRQ_SPACE_ARM64_JA_SPACE_INIT_02}
  * - @llrid{LLRQ_SPACE_ARM64_JA_SPACE_INIT_09}: After the spaces,
@@ -1020,8 +1017,8 @@ void ja_user_space_jump(
  *        @p offset): @llrref{LLRQ_SPACE_ARM64_JA_SPACE_INIT_08}
  *        1. Call @p map_user_page() with the arguments @p l1,
  *           @p{POK_PARTITION_MEMORY_BASE + offset},
- *           @p{space->phys_base + offset}, @p{TRUE} and
- *           @p{offset < space->size_normal}.
+ *           @p{space->phys_base + offset}, @p{TRUE},
+ *           @p{offset < space->size_normal} and @p{FALSE}.
  *    12. Set @p{space->ttbr0} to
  *        @p{(uint64_t)l1 | (((uint64_t) i + 1U) << TTBR_ASID_SHIFT)}.
  *        @llrref{LLRQ_SPACE_ARM64_JA_SPACE_INIT_08}
@@ -1093,7 +1090,8 @@ void ja_space_init(void)
         {
             // As on x86, only code and data may be executed.
             map_user_page(l1, POK_PARTITION_MEMORY_BASE + offset,
-                space->phys_base + offset, TRUE, offset < space->size_normal);
+                space->phys_base + offset, TRUE, offset < space->size_normal,
+                FALSE);
         }
 
         space->ttbr0 = (uint64_t)l1 | (((uint64_t) i + 1U) << TTBR_ASID_SHIFT);

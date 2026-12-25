@@ -191,7 +191,8 @@
       <para>HLRQ_SPACE_ARM64_MAP_USER_PAGE_01
         HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01
         HLRQ_SPACE_X86_64_MAP_USER_PAGE_01
-        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01</para>
+        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01
+        HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03</para>
     </formalpara>
   </section>
 
@@ -211,7 +212,92 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01
-        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01</para>
+        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01
+        HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_021" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_021</phrase></title>
+    <para>JetOS shall map a memory block that the configuration declares
+    as the memory of a device at the physical address that the
+    configuration gives for it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The registers and the memory of a device, for example the
+        picture memory of a graphics card, have a fixed place. A system
+        partition drives the device through them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01
+        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_01
+        HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_022" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_022</phrase></title>
+    <para>JetOS shall map the memory of a device so that each access of
+    a partition reaches the device, in the order of the program.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An access to a register has an effect in the device, so the
+        processor may neither keep it in a cache nor join it with another
+        one nor change the order of two of them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Analysis of the page tables: the QEMU boards have no
+        caches.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_ARM64_MAP_USER_PAGE_02
+        HLRQ_SPACE_X86_64_MAP_USER_PAGE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_023" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_023</phrase></title>
+    <para>JetOS shall not write to the memory of a device when it maps
+    it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A write to a register may start an operation of the device. A
+        memory block of RAM, on the other hand, is cleared.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_024" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_024</phrase></title>
+    <para>JetOS shall refuse, at start-up, a memory block that is
+    declared as the memory of a device and has a part in the RAM of the
+    board.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition could otherwise reach the memory of the kernel or
+        of another partition through the block.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_JA_MEMORY_BLOCK_PLACE_02</para>
     </formalpara>
   </section>
 
