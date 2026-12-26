@@ -48,7 +48,7 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
 # are written into build/docs; moved from misc/docs/Doxyfile.kernel_SDD; the CPU
-# support packages have documents of their own.
+# support packages have documents of their own; __JETOS_KERNEL__ is predefined.
 
 @INCLUDE               = misc/configs/docs/Doxyfile.sdd
 
@@ -66,12 +66,15 @@ EXCLUDE                = jetos/kernel/coverage
 
 # Only the features of the kernel (JETOS_FEATURES, which the Makefile lists and
 # passes): code under any other feature has no requirements and is not
-# documented.
+# documented. __JETOS_KERNEL__ selects the kernel's side of the headers that
+# libpok has too: libpok's functions in uapi/syscall_map_arinc.h have the names
+# of functions of the kernel.
 PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
                          __DOXYGEN__ \
+                         __JETOS_KERNEL__ \
                          $(JETOS_FEATURES)
 
 # The HLRs that the LLRs are traced from are in build/docs/kernel_SRD.pdf.

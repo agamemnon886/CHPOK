@@ -15,7 +15,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-10-31: added the
  * POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE syscall, used by
- * REPORT_APPLICATION_MESSAGE.
+ * REPORT_APPLICATION_MESSAGE; the arguments of a syscall are cast to uintptr_t
+ * (64-bit support).
  *
  * Modified by Kirill Brazhnikov, 2026-11-01: added the
  * POK_SYSCALL_ERROR_HANDLER_CONFIGURE syscall, used by
@@ -43,21 +44,45 @@
  * pok_partition_mode_e (was pok_partition_mode_t); the Doxygen comment of the
  * file is removed (header files are not documented).
  *
- * Modified by Kirill Brazhnikov, 2026-12-12: the wrappers return int32_t, EOK
+ * Modified by Kirill Brazhnikov, 2026-12-12: the functions return int32_t, EOK
  * or an error number of <errno.h>, instead of pok_ret_e.
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from syscall_map_arinc.h.in and
- * misc/templates/syscall_declarations_kernel.tpl, which are removed.
+ * misc/templates/syscall_declarations_kernel.tpl, which are removed. It has
+ * both sides of each syscall; libpok's side was in the header of the same name
+ * in jetos/libs/include/uapi, which is a link to this one now. It has an
+ * include guard. The #undef lines for the IDs of the syscalls are removed: the
+ * IDs are enumerators, so these lines did nothing.
  */
 
 /*
- * MISRA C:2025 Rule 11.4, Rule 11.6 and Rule 10.5 deviation: the wrappers
- * pass their arguments to the kernel as uintptr_t (see pok_syscall_args_t),
- * so pointers and Boolean values are converted to integers; the kernel
+ * The syscalls that have functions of their own, each with both of its sides:
+ * that of the kernel and that of libpok (jetos/libs/include/uapi has a link to
+ * this header). The two sides stand next to each other because they have to
+ * agree: the same arguments, in the same order, with the same types. No tool
+ * compares them.
+ *
+ * - The kernel, which is compiled with __JETOS_KERNEL__, has a wrapper: it
+ *   calls the function that implements the syscall, with the arguments of the
+ *   syscall converted to their types. The dispatcher calls the wrapper
+ *   (SYSCALL_ENTRY, <core/syscall.h>).
+ * - libpok has a function with the name of that function: it performs the
+ *   syscall, with its arguments converted to uintptr_t.
+ *
+ * A new syscall also needs its ID in <uapi/syscall_types.h> and a line
+ * SYSCALL_ENTRY in jetos/kernel/core/syscall.c.
+ */
+
+/*
+ * MISRA C:2025 Rule 11.4, Rule 11.6 and Rule 10.5 deviation (this header): the
+ * arguments of a syscall go to the kernel as uintptr_t (pok_syscall_args_t), so
+ * libpok converts pointers and Boolean values to integers, and the kernel
  * converts them back.
  */
 
+#ifndef JET_UAPI_SYSCALL_MAP_ARINC_H
+#define JET_UAPI_SYSCALL_MAP_ARINC_H
 
 #include <uapi/types.h>
 #include <uapi/thread_types.h>
@@ -68,12 +93,8 @@
 #include <uapi/memblock_types.h>
 #include <uapi/msection.h>
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_CREATE:
- * calls pok_thread_create()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_CREATE: pok_thread_create() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_CREATE(
     const pok_syscall_args_t* args)
 {
@@ -83,70 +104,94 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_CREATE(
         (const pok_thread_attr_t* JET_USER)args->arg3,
         (pok_thread_id_t* JET_USER)args->arg4);
 }
+#else
+static inline int32_t pok_thread_create(const char* name,
+    void* entry,
+    const pok_thread_attr_t* attr,
+    pok_thread_id_t* thread_id)
+{
+    return pok_syscall4(POK_SYSCALL_THREAD_CREATE,
+        (uintptr_t)name,
+        (uintptr_t)entry,
+        (uintptr_t)attr,
+        (uintptr_t)thread_id);
+}
+#endif
 
 #ifdef POK_NEEDS_THREAD_SLEEP
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_SLEEP:
- * calls pok_thread_sleep()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_SLEEP: pok_thread_sleep() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP(
     const pok_syscall_args_t* args)
 {
     return pok_thread_sleep(
         (const pok_time_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t pok_thread_sleep(const pok_time_t* duration)
+{
+    return pok_syscall1(POK_SYSCALL_THREAD_SLEEP,
+        (uintptr_t)duration);
+}
 #endif
+#endif /* POK_NEEDS_THREAD_SLEEP */
 
 #ifdef POK_NEEDS_THREAD_SLEEP_UNTIL
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_SLEEP_UNTIL:
- * calls pok_thread_sleep_until()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_SLEEP_UNTIL: pok_thread_sleep_until() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SLEEP_UNTIL(
     const pok_syscall_args_t* args)
 {
     return pok_thread_sleep_until(
         (const pok_time_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t pok_thread_sleep_until(const pok_time_t* until)
+{
+    return pok_syscall1(POK_SYSCALL_THREAD_SLEEP_UNTIL,
+        (uintptr_t)until);
+}
 #endif
+#endif /* POK_NEEDS_THREAD_SLEEP_UNTIL */
+
 /*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_PERIOD:
- * calls pok_sched_end_period()
- * with the arguments of the syscall, converted to their types.
+ * POK_SYSCALL_THREAD_PERIOD: pok_sched_end_period(), which libpok also calls
+ * pok_thread_period() (<core/thread.h>)
  */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_PERIOD(
     const pok_syscall_args_t* args)
 {
     (void) args;
     return pok_sched_end_period();
 }
+#else
+static inline int32_t pok_sched_end_period(void)
+{
+    return pok_syscall0(POK_SYSCALL_THREAD_PERIOD);
+}
+#endif
 
 #if defined (POK_NEEDS_THREAD_SUSPEND) || defined (POK_NEEDS_ERROR_HANDLING)
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_SUSPEND:
- * calls pok_thread_suspend()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_SUSPEND: pok_thread_suspend() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND(
     const pok_syscall_args_t* args)
 {
     return pok_thread_suspend(
         (const pok_time_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t pok_thread_suspend(const pok_time_t* timeout)
+{
+    return pok_syscall1(POK_SYSCALL_THREAD_SUSPEND,
+        (uintptr_t)timeout);
+}
 #endif
+#endif /* POK_NEEDS_THREAD_SUSPEND || POK_NEEDS_ERROR_HANDLING */
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_STATUS:
- * calls pok_thread_get_status()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_STATUS: pok_thread_get_status() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_STATUS(
     const pok_syscall_args_t* args)
 {
@@ -156,13 +201,22 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_STATUS(
         (void** JET_USER)args->arg3,
         (pok_thread_status_t* JET_USER)args->arg4);
 }
+#else
+static inline int32_t pok_thread_get_status(pok_thread_id_t thread_id,
+    char* name,
+    void** entry,
+    pok_thread_status_t* status)
+{
+    return pok_syscall4(POK_SYSCALL_THREAD_STATUS,
+        (uintptr_t)thread_id,
+        (uintptr_t)name,
+        (uintptr_t)entry,
+        (uintptr_t)status);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_DELAYED_START:
- * calls pok_thread_delayed_start()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_DELAYED_START: pok_thread_delayed_start() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_DELAYED_START(
     const pok_syscall_args_t* args)
 {
@@ -170,13 +224,18 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_DELAYED_START(
         (pok_thread_id_t)args->arg1,
         (const pok_time_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_thread_delayed_start(pok_thread_id_t id,
+    const pok_time_t* delay_time)
+{
+    return pok_syscall2(POK_SYSCALL_THREAD_DELAYED_START,
+        (uintptr_t)id,
+        (uintptr_t)delay_time);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_SET_PRIORITY:
- * calls pok_thread_set_priority()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_SET_PRIORITY: pok_thread_set_priority() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_PRIORITY(
     const pok_syscall_args_t* args)
 {
@@ -184,91 +243,115 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_PRIORITY(
         (pok_thread_id_t)args->arg1,
         (uint32_t)args->arg2);
 }
+#else
+static inline int32_t pok_thread_set_priority(pok_thread_id_t thread_id,
+    uint32_t priority)
+{
+    return pok_syscall2(POK_SYSCALL_THREAD_SET_PRIORITY,
+        (uintptr_t)thread_id,
+        (uintptr_t)priority);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_RESUME:
- * calls pok_thread_resume()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_RESUME: pok_thread_resume() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_RESUME(
     const pok_syscall_args_t* args)
 {
     return pok_thread_resume(
         (pok_thread_id_t)args->arg1);
 }
+#else
+static inline int32_t pok_thread_resume(pok_thread_id_t thread_id)
+{
+    return pok_syscall1(POK_SYSCALL_THREAD_RESUME,
+        (uintptr_t)thread_id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_SUSPEND_TARGET:
- * calls pok_thread_suspend_target()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_SUSPEND_TARGET: pok_thread_suspend_target() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SUSPEND_TARGET(
     const pok_syscall_args_t* args)
 {
     return pok_thread_suspend_target(
         (pok_thread_id_t)args->arg1);
 }
+#else
+static inline int32_t pok_thread_suspend_target(pok_thread_id_t thread_id)
+{
+    return pok_syscall1(POK_SYSCALL_THREAD_SUSPEND_TARGET,
+        (uintptr_t)thread_id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_YIELD:
- * calls pok_thread_yield()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_YIELD: pok_thread_yield() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_YIELD(
     const pok_syscall_args_t* args)
 {
     (void) args;
     return pok_thread_yield();
 }
+#else
+static inline int32_t pok_thread_yield(void)
+{
+    return pok_syscall0(POK_SYSCALL_THREAD_YIELD);
+}
+#endif
 
 /*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_REPLENISH:
- * calls pok_sched_replenish()
- * with the arguments of the syscall, converted to their types.
+ * POK_SYSCALL_THREAD_REPLENISH: pok_sched_replenish(), which libpok also calls
+ * pok_thread_replenish() (<core/time.h>)
  */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_REPLENISH(
     const pok_syscall_args_t* args)
 {
     return pok_sched_replenish(
         (const pok_time_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t pok_sched_replenish(const pok_time_t* budget)
+{
+    return pok_syscall1(POK_SYSCALL_THREAD_REPLENISH,
+        (uintptr_t)budget);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_STOP:
- * calls pok_thread_stop_target()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_STOP: pok_thread_stop_target() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_STOP(
     const pok_syscall_args_t* args)
 {
     return pok_thread_stop_target(
         (pok_thread_id_t)args->arg1);
 }
+#else
+static inline int32_t pok_thread_stop_target(pok_thread_id_t thread_id)
+{
+    return pok_syscall1(POK_SYSCALL_THREAD_STOP,
+        (uintptr_t)thread_id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_STOPSELF:
- * calls pok_thread_stop()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_STOPSELF: pok_thread_stop() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_STOPSELF(
     const pok_syscall_args_t* args)
 {
     (void) args;
     return pok_thread_stop();
 }
+#else
+static inline int32_t pok_thread_stop(void)
+{
+    return pok_syscall0(POK_SYSCALL_THREAD_STOPSELF);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_THREAD_FIND:
- * calls pok_thread_find()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_THREAD_FIND: pok_thread_find() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_FIND(
     const pok_syscall_args_t* args)
 {
@@ -276,40 +359,49 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_FIND(
         (const char* JET_USER)args->arg1,
         (pok_thread_id_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_thread_find(const char* name,
+    pok_thread_id_t* id)
+{
+    return pok_syscall2(POK_SYSCALL_THREAD_FIND,
+        (uintptr_t)name,
+        (uintptr_t)id);
+}
+#endif
 
-
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_RESCHED:
- * calls jet_resched()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_RESCHED: jet_resched() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_RESCHED(
     const pok_syscall_args_t* args)
 {
     (void) args;
     return jet_resched();
 }
+#else
+static inline int32_t jet_resched(void)
+{
+    return pok_syscall0(POK_SYSCALL_RESCHED);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MSECTION_ENTER_HELPER:
- * calls jet_msection_enter_helper()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MSECTION_ENTER_HELPER: jet_msection_enter_helper() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_ENTER_HELPER(
     const pok_syscall_args_t* args)
 {
     return jet_msection_enter_helper(
         (msection_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t jet_msection_enter_helper(msection_t* section)
+{
+    return pok_syscall1(POK_SYSCALL_MSECTION_ENTER_HELPER,
+        (uintptr_t)section);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MSECTION_WAIT:
- * calls jet_msection_wait()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MSECTION_WAIT: jet_msection_wait() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WAIT(
     const pok_syscall_args_t* args)
 {
@@ -317,13 +409,18 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WAIT(
         (msection_t* JET_USER)args->arg1,
         (const pok_time_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t jet_msection_wait(msection_t* section,
+    const pok_time_t* timeout)
+{
+    return pok_syscall2(POK_SYSCALL_MSECTION_WAIT,
+        (uintptr_t)section,
+        (uintptr_t)timeout);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MSECTION_NOTIFY:
- * calls jet_msection_notify()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MSECTION_NOTIFY: jet_msection_notify() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_NOTIFY(
     const pok_syscall_args_t* args)
 {
@@ -331,13 +428,18 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_NOTIFY(
         (msection_t* JET_USER)args->arg1,
         (pok_thread_id_t)args->arg2);
 }
+#else
+static inline int32_t jet_msection_notify(msection_t* section,
+    pok_thread_id_t thread_id)
+{
+    return pok_syscall2(POK_SYSCALL_MSECTION_NOTIFY,
+        (uintptr_t)section,
+        (uintptr_t)thread_id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MSECTION_WQ_NOTIFY:
- * calls jet_msection_wq_notify()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MSECTION_WQ_NOTIFY: jet_msection_wq_notify() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_NOTIFY(
     const pok_syscall_args_t* args)
 {
@@ -346,13 +448,20 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_NOTIFY(
         (msection_wq_t* JET_USER)args->arg2,
         (pok_bool_t)args->arg3);
 }
+#else
+static inline int32_t jet_msection_wq_notify(msection_t* section,
+    msection_wq_t* wq,
+    pok_bool_t is_all)
+{
+    return pok_syscall3(POK_SYSCALL_MSECTION_WQ_NOTIFY,
+        (uintptr_t)section,
+        (uintptr_t)wq,
+        (uintptr_t)is_all);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MSECTION_WQ_SIZE:
- * calls jet_msection_wq_size()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MSECTION_WQ_SIZE: jet_msection_wq_size() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_SIZE(
     const pok_syscall_args_t* args)
 {
@@ -361,70 +470,97 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WQ_SIZE(
         (msection_wq_t* JET_USER)args->arg2,
         (size_t* JET_USER)args->arg3);
 }
-
+#else
+static inline int32_t jet_msection_wq_size(msection_t* section,
+    msection_wq_t* wq,
+    size_t* size)
+{
+    return pok_syscall3(POK_SYSCALL_MSECTION_WQ_SIZE,
+        (uintptr_t)section,
+        (uintptr_t)wq,
+        (uintptr_t)size);
+}
+#endif
 
 #ifdef POK_NEEDS_PARTITIONS
 /*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_PARTITION_SET_MODE:
- * calls pok_partition_set_mode_current()
- * with the arguments of the syscall, converted to their types.
+ * POK_SYSCALL_PARTITION_SET_MODE: pok_partition_set_mode_current(), which
+ * libpok also calls pok_partition_set_mode() (<core/partition.h>)
  */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_SET_MODE(
     const pok_syscall_args_t* args)
 {
     return pok_partition_set_mode_current(
         (pok_partition_mode_e)args->arg1);
 }
+#else
+static inline int32_t pok_partition_set_mode_current(pok_partition_mode_e mode)
+{
+    return pok_syscall1(POK_SYSCALL_PARTITION_SET_MODE,
+        (uintptr_t)mode);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_PARTITION_GET_STATUS:
- * calls pok_current_partition_get_status()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_PARTITION_GET_STATUS: pok_current_partition_get_status() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_GET_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_current_partition_get_status(
         (pok_partition_status_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t pok_current_partition_get_status(
+    pok_partition_status_t* status)
+{
+    return pok_syscall1(POK_SYSCALL_PARTITION_GET_STATUS,
+        (uintptr_t)status);
+}
+#endif
 
 /*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_PARTITION_INC_LOCK_LEVEL:
- * calls pok_current_partition_inc_lock_level()
- * with the arguments of the syscall, converted to their types.
+ * POK_SYSCALL_PARTITION_INC_LOCK_LEVEL: pok_current_partition_inc_lock_level(),
+ * which libpok also calls pok_partition_inc_lock_level() (<core/partition.h>)
  */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_INC_LOCK_LEVEL(
     const pok_syscall_args_t* args)
 {
     return pok_current_partition_inc_lock_level(
         (int32_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t pok_current_partition_inc_lock_level(int32_t* lock_level)
+{
+    return pok_syscall1(POK_SYSCALL_PARTITION_INC_LOCK_LEVEL,
+        (uintptr_t)lock_level);
+}
+#endif
 
 /*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL:
- * calls pok_current_partition_dec_lock_level()
- * with the arguments of the syscall, converted to their types.
+ * POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL: pok_current_partition_dec_lock_level(),
+ * which libpok also calls pok_partition_dec_lock_level() (<core/partition.h>)
  */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL(
     const pok_syscall_args_t* args)
 {
     return pok_current_partition_dec_lock_level(
         (int32_t* JET_USER)args->arg1);
 }
+#else
+static inline int32_t pok_current_partition_dec_lock_level(int32_t* lock_level)
+{
+    return pok_syscall1(POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL,
+        (uintptr_t)lock_level);
+}
 #endif
-
+#endif /* POK_NEEDS_PARTITIONS */
 
 #ifdef POK_NEEDS_ERROR_HANDLING
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_ERROR_HANDLER_CREATE:
- * calls pok_error_thread_create()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_ERROR_HANDLER_CREATE: pok_error_thread_create() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CREATE(
     const pok_syscall_args_t* args)
 {
@@ -432,13 +568,18 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CREATE(
         (uint32_t)args->arg1,
         (void* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_error_thread_create(uint32_t stack_size,
+    void* entry)
+{
+    return pok_syscall2(POK_SYSCALL_ERROR_HANDLER_CREATE,
+        (uintptr_t)stack_size,
+        (uintptr_t)entry);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_ERROR_HANDLER_CONFIGURE:
- * calls pok_error_thread_configure()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_ERROR_HANDLER_CONFIGURE: pok_error_thread_configure() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CONFIGURE(
     const pok_syscall_args_t* args)
 {
@@ -446,27 +587,41 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_HANDLER_CONFIGURE(
         (uint32_t)args->arg1,
         (int32_t)args->arg2);
 }
+#else
+static inline int32_t pok_error_thread_configure(uint32_t concurrency_control,
+    int32_t processor_core_id)
+{
+    return pok_syscall2(POK_SYSCALL_ERROR_HANDLER_CONFIGURE,
+        (uintptr_t)concurrency_control,
+        (uintptr_t)processor_core_id);
+}
+#endif
 
 /*
- * The kernel's wrapper of the syscall
  * POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR:
- * calls pok_error_raise_application_error()
- * with the arguments of the syscall, converted to their types.
+ * pok_error_raise_application_error()
  */
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR(
+#if defined(__JETOS_KERNEL__)
+static inline int32_t
+pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR(
     const pok_syscall_args_t* args)
 {
     return pok_error_raise_application_error(
         (const char* JET_USER)args->arg1,
         (size_t)args->arg2);
 }
+#else
+static inline int32_t pok_error_raise_application_error(const char* msg,
+    size_t msg_size)
+{
+    return pok_syscall2(POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR,
+        (uintptr_t)msg,
+        (uintptr_t)msg_size);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_ERROR_GET:
- * calls pok_error_get()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_ERROR_GET: pok_error_get() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_GET(
     const pok_syscall_args_t* args)
 {
@@ -474,28 +629,42 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_GET(
         (pok_error_status_t* JET_USER)args->arg1,
         (void* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_error_get(pok_error_status_t* status,
+    void* msg)
+{
+    return pok_syscall2(POK_SYSCALL_ERROR_GET,
+        (uintptr_t)status,
+        (uintptr_t)msg);
+}
+#endif
 
 /*
- * The kernel's wrapper of the syscall
  * POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE:
- * calls pok_error_report_application_message()
- * with the arguments of the syscall, converted to their types.
+ * pok_error_report_application_message()
  */
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE(
+#if defined(__JETOS_KERNEL__)
+static inline int32_t
+pok_syscall_wrapper_POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE(
     const pok_syscall_args_t* args)
 {
     return pok_error_report_application_message(
         (const char* JET_USER)args->arg1,
         (size_t)args->arg2);
 }
+#else
+static inline int32_t pok_error_report_application_message(const char* msg,
+    size_t msg_size)
+{
+    return pok_syscall2(POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE,
+        (uintptr_t)msg,
+        (uintptr_t)msg_size);
+}
 #endif
+#endif /* POK_NEEDS_ERROR_HANDLING */
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_ERROR_RAISE_OS_ERROR:
- * calls pok_error_raise_os_error()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_ERROR_RAISE_OS_ERROR: pok_error_raise_os_error() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_OS_ERROR(
     const pok_syscall_args_t* args)
 {
@@ -503,17 +672,23 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_ERROR_RAISE_OS_ERROR(
         (const char* JET_USER)args->arg1,
         (size_t)args->arg2);
 }
+#else
+static inline int32_t pok_error_raise_os_error(const char* msg,
+    size_t msg_size)
+{
+    return pok_syscall2(POK_SYSCALL_ERROR_RAISE_OS_ERROR,
+        (uintptr_t)msg,
+        (uintptr_t)msg_size);
+}
+#endif
 
+/* Middleware syscalls */
 
-   /* Middleware syscalls */
 #ifdef POK_NEEDS_PORTS_SAMPLING
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE:
- * calls pok_port_sampling_create()
- * with the arguments of the syscall, converted to their types.
- */
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE(
+/* POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE: pok_port_sampling_create() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t
+pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_create(
@@ -523,13 +698,24 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE
         (const pok_time_t* JET_USER)args->arg4,
         (pok_port_id_t* JET_USER)args->arg5);
 }
+#else
+static inline int32_t pok_port_sampling_create(const char* name,
+    pok_port_size_t size,
+    pok_port_direction_t direction,
+    const pok_time_t* refresh,
+    pok_port_id_t* id)
+{
+    return pok_syscall5(POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE,
+        (uintptr_t)name,
+        (uintptr_t)size,
+        (uintptr_t)direction,
+        (uintptr_t)refresh,
+        (uintptr_t)id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE:
- * calls pok_port_sampling_write()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE: pok_port_sampling_write() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE(
     const pok_syscall_args_t* args)
 {
@@ -538,13 +724,20 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE(
         (const void* JET_USER)args->arg2,
         (pok_port_size_t)args->arg3);
 }
+#else
+static inline int32_t pok_port_sampling_write(pok_port_id_t id,
+    const void* data,
+    pok_port_size_t len)
+{
+    return pok_syscall3(POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE,
+        (uintptr_t)id,
+        (uintptr_t)data,
+        (uintptr_t)len);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_SAMPLING_READ:
- * calls pok_port_sampling_read()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MIDDLEWARE_SAMPLING_READ: pok_port_sampling_read() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_READ(
     const pok_syscall_args_t* args)
 {
@@ -554,13 +747,22 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_READ(
         (pok_port_size_t* JET_USER)args->arg3,
         (pok_bool_t* JET_USER)args->arg4);
 }
+#else
+static inline int32_t pok_port_sampling_read(pok_port_id_t id,
+    void* data,
+    pok_port_size_t* len,
+    pok_bool_t* valid)
+{
+    return pok_syscall4(POK_SYSCALL_MIDDLEWARE_SAMPLING_READ,
+        (uintptr_t)id,
+        (uintptr_t)data,
+        (uintptr_t)len,
+        (uintptr_t)valid);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_SAMPLING_ID:
- * calls pok_port_sampling_id()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MIDDLEWARE_SAMPLING_ID: pok_port_sampling_id() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_ID(
     const pok_syscall_args_t* args)
 {
@@ -568,43 +770,58 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_ID(
         (const char* JET_USER)args->arg1,
         (pok_port_id_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_port_sampling_id(const char* name,
+    pok_port_id_t* id)
+{
+    return pok_syscall2(POK_SYSCALL_MIDDLEWARE_SAMPLING_ID,
+        (uintptr_t)name,
+        (uintptr_t)id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS:
- * calls pok_port_sampling_status()
- * with the arguments of the syscall, converted to their types.
- */
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS(
+/* POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS: pok_port_sampling_status() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t
+pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_status(
         (pok_port_id_t)args->arg1,
         (pok_port_sampling_status_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_port_sampling_status(pok_port_id_t id,
+    pok_port_sampling_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS,
+        (uintptr_t)id,
+        (uintptr_t)status);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK:
- * calls pok_port_sampling_check()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK: pok_port_sampling_check() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK(
     const pok_syscall_args_t* args)
 {
     return pok_port_sampling_check(
         (pok_port_id_t)args->arg1);
 }
+#else
+static inline int32_t pok_port_sampling_check(pok_port_id_t id)
+{
+    return pok_syscall1(POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK,
+        (uintptr_t)id);
+}
+#endif
 #endif /* POK_NEEDS_PORTS_SAMPLING */
 
 #ifdef POK_NEEDS_PORTS_QUEUEING
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE:
- * calls pok_port_queuing_create_packed()
- * with the arguments of the syscall, converted to their types.
- */
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE(
+/* POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE: pok_port_queuing_create_packed() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t
+pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_create_packed(
@@ -612,13 +829,20 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE
         (const pok_port_queuing_create_arg_t* JET_USER)args->arg2,
         (pok_port_id_t* JET_USER)args->arg3);
 }
+#else
+static inline int32_t pok_port_queuing_create_packed(const char* name,
+    const pok_port_queuing_create_arg_t* arg,
+    pok_port_id_t* id)
+{
+    return pok_syscall3(POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE,
+        (uintptr_t)name,
+        (uintptr_t)arg,
+        (uintptr_t)id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND:
- * calls pok_port_queuing_send()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND: pok_port_queuing_send() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND(
     const pok_syscall_args_t* args)
 {
@@ -628,14 +852,24 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND(
         (pok_port_size_t)args->arg3,
         (const pok_time_t* JET_USER)args->arg4);
 }
+#else
+static inline int32_t pok_port_queuing_send(pok_port_id_t id,
+    const void* data,
+    pok_port_size_t len,
+    const pok_time_t* timeout)
+{
+    return pok_syscall4(POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND,
+        (uintptr_t)id,
+        (uintptr_t)data,
+        (uintptr_t)len,
+        (uintptr_t)timeout);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE:
- * calls pok_port_queuing_receive()
- * with the arguments of the syscall, converted to their types.
- */
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE(
+/* POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE: pok_port_queuing_receive() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t
+pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_receive(
@@ -644,13 +878,22 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIV
         (void* JET_USER)args->arg3,
         (pok_port_size_t* JET_USER)args->arg4);
 }
+#else
+static inline int32_t pok_port_queuing_receive(pok_port_id_t id,
+    const pok_time_t* timeout,
+    void* data,
+    pok_port_size_t* len)
+{
+    return pok_syscall4(POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE,
+        (uintptr_t)id,
+        (uintptr_t)timeout,
+        (uintptr_t)data,
+        (uintptr_t)len);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_QUEUEING_ID:
- * calls pok_port_queuing_id()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MIDDLEWARE_QUEUEING_ID: pok_port_queuing_id() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_ID(
     const pok_syscall_args_t* args)
 {
@@ -658,43 +901,55 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_ID(
         (const char* JET_USER)args->arg1,
         (pok_port_id_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_port_queuing_id(const char* name,
+    pok_port_id_t* id)
+{
+    return pok_syscall2(POK_SYSCALL_MIDDLEWARE_QUEUEING_ID,
+        (uintptr_t)name,
+        (uintptr_t)id);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS:
- * calls pok_port_queuing_status()
- * with the arguments of the syscall, converted to their types.
- */
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS(
+/* POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS: pok_port_queuing_status() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t
+pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_status(
         (pok_port_id_t)args->arg1,
         (pok_port_queuing_status_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_port_queuing_status(pok_port_id_t id,
+    pok_port_queuing_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS,
+        (uintptr_t)id,
+        (uintptr_t)status);
+}
+#endif
 
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR:
- * calls pok_port_queuing_clear()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR: pok_port_queuing_clear() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR(
     const pok_syscall_args_t* args)
 {
     return pok_port_queuing_clear(
         (pok_port_id_t)args->arg1);
 }
-
+#else
+static inline int32_t pok_port_queuing_clear(pok_port_id_t id)
+{
+    return pok_syscall1(POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR,
+        (uintptr_t)id);
+}
+#endif
 #endif /* POK_NEEDS_PORTS_QUEUEING */
 
-
-/*
- * The kernel's wrapper of the syscall
- * POK_SYSCALL_MEMORY_BLOCK_GET_STATUS:
- * calls pok_memory_block_get_status()
- * with the arguments of the syscall, converted to their types.
- */
+/* POK_SYSCALL_MEMORY_BLOCK_GET_STATUS: pok_memory_block_get_status() */
+#if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MEMORY_BLOCK_GET_STATUS(
     const pok_syscall_args_t* args)
 {
@@ -702,3 +957,14 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MEMORY_BLOCK_GET_STATUS(
         (const char* JET_USER)args->arg1,
         (jet_memory_block_status_t* JET_USER)args->arg2);
 }
+#else
+static inline int32_t pok_memory_block_get_status(const char* name,
+    jet_memory_block_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS,
+        (uintptr_t)name,
+        (uintptr_t)status);
+}
+#endif
+
+#endif /* JET_UAPI_SYSCALL_MAP_ARINC_H */

@@ -76,8 +76,12 @@ These places hold only files under one of the two licences, as does all of
 hypervisor has the GPL.
 
 The headers of the system calls, `jetos/kernel/include/uapi`, are also there for
-the partitions: `jetos/libs/include/uapi` has links to them. Only
-`syscall_map_arinc.h` is another one for the partitions.
+the partitions: `jetos/libs/include/uapi` has links to them.
+`syscall_map_arinc.h` has both sides of each system call, that of the kernel and
+that of libpok, next to each other: they must have the same arguments, in the
+same order, and no tool compares them. A new system call needs its ID in
+`syscall_types.h`, both sides in `syscall_map_arinc.h`, and a line
+`SYSCALL_ENTRY` in `jetos/kernel/core/syscall.c`.
 
 The links are part of the repository, so it has to be in a file system that has
 symbolic links, as those of Linux and macOS.
