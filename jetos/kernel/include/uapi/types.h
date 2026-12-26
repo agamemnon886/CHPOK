@@ -42,6 +42,10 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * pok_size_t is no longer used: libpok/protocols is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: pok_port_id_t has 32 bits instead
+ * of 8, as the identifiers of ARINC 653: one that is too large by 256 was taken
+ * for another port.
  */
 
 
@@ -116,9 +120,11 @@ typedef uint8_t pok_port_kind_t;
  * @typename pok_port_id_t
  *
  * @description
- * The identifier of a port of a partition (sampling or queuing).
+ * The identifier of a port of a partition (sampling or queuing). It is as wide
+ * as an identifier of ARINC 653 (APEX_INTEGER): a partition may give any number
+ * to a service, and the kernel has to see the whole number to refuse it.
  */
-typedef uint8_t pok_port_id_t;
+typedef uint32_t pok_port_id_t;
 
 /**
  * @typename pok_size_t

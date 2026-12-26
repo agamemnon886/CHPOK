@@ -61,6 +61,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; if and else instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: READ_SAMPLING_MESSAGE returns
+ * INVALID_PARAM instead of INVALID_CONFIG for a port that does not exist, and
+ * stores the validity INVALID if there is no message; GET_SAMPLING_PORT_ID
+ * stores an identifier only if the port exists;
+ * SYS_SAMPLING_PORT_CHECK_IS_NEW_DATA refuses the identifiers of 0 or less
+ * itself.
  */
 
 /**
@@ -332,7 +339,8 @@ void WRITE_SAMPLING_MESSAGE (
  * @row{SAMPLING_PORT_ID, SAMPLING_PORT_ID_TYPE, [in] The port.}
  * @row{MESSAGE_ADDR, MESSAGE_ADDR_TYPE, [out] Where the message is stored.}
  * @row{LENGTH, MESSAGE_SIZE_TYPE *, [in,out] Where its length is stored.}
- * @row{VALIDITY, VALIDITY_TYPE *, [out] Where its validity is stored.}
+ * @row{VALIDITY, VALIDITY_TYPE *, [out] Where its validity is stored (INVALID
+ *   if there is no message).}
  * @row{RETURN_CODE, RETURN_CODE_TYPE *, [out] Where the result is stored:
  *   NO_ERROR, NO_ACTION (no message), INVALID_PARAM, INVALID_MODE or
  *   INVALID_CONFIG.}
@@ -361,7 +369,7 @@ void WRITE_SAMPLING_MESSAGE (
  *    @p{SAMPLING_PORT_ID - 1}, @p MESSAGE_ADDR, the address of @p length and
  *    the address of @p core_validity, and store the result in @p core_ret.
  * 4. Set @p{*LENGTH} to @p length.
- * 5. If @p core_ret is equal to @p{EOK}:
+ * 5. If @p core_ret is equal to @p{EOK} or @p core_ret is equal to @p{ENOMSG}:
  *    1. If @p core_validity is true:
  *       1. Set @p{*VALIDITY} to @p{VALID}.
  *    2. Otherwise:
@@ -375,9 +383,9 @@ void WRITE_SAMPLING_MESSAGE (
  *       1. Use the macro @p MAP_ERROR() with the arguments @p{ENOMSG}
  *          and @p{NO_ACTION}.
  *       2. Leave the switch.
- *    3. Case @p{MAP_ERROR(EINVAL, INVALID_PARAM)}:
- *       1. Use the macro @p MAP_ERROR() with the arguments @p{EINVAL}
- *          and @p{INVALID_PARAM}.
+ *    3. Case @p{MAP_ERROR(EBADF, INVALID_PARAM)}:
+ *       1. Use the macro @p MAP_ERROR() with the arguments @p{EBADF} and
+ *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
  *    4. Case @p{MAP_ERROR(ENOTSUP, INVALID_MODE)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments
@@ -411,7 +419,8 @@ void READ_SAMPLING_MESSAGE (
     core_ret = pok_port_sampling_read (SAMPLING_PORT_ID - 1, MESSAGE_ADDR, &length, &core_validity);
     *LENGTH = length;
 
-    if(core_ret == EOK){
+    // The kernel gives the validity FALSE if there is no message.
+    if ((core_ret == EOK) || (core_ret == ENOMSG)) {
         if (core_validity) {
             *VALIDITY = VALID;
         } else {
@@ -422,7 +431,7 @@ void READ_SAMPLING_MESSAGE (
     switch (core_ret) {
         MAP_ERROR(EOK, NO_ERROR);
         MAP_ERROR(ENOMSG, NO_ACTION);
-        MAP_ERROR(EINVAL, INVALID_PARAM);
+        MAP_ERROR(EBADF, INVALID_PARAM); // the port doesn't exist
         MAP_ERROR(ENOTSUP, INVALID_MODE);
         MAP_ERROR_DEFAULT(INVALID_CONFIG); // random error status, should never happen
     }
@@ -459,7 +468,8 @@ void READ_SAMPLING_MESSAGE (
  * @design
  * 1. Call @p pok_port_sampling_id() with the arguments @p SAMPLING_PORT_NAME
  *    and the address of @p id, and store the result in @p core_ret.
- * 2. Set @p{*SAMPLING_PORT_ID} to @p{(SAMPLING_PORT_ID_TYPE) id + 1}.
+ * 2. If @p core_ret is equal to @p{EOK}:
+ *    1. Set @p{*SAMPLING_PORT_ID} to @p{(SAMPLING_PORT_ID_TYPE) id + 1}.
  * 3. Depending on @p{core_ret}:
  *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
@@ -482,7 +492,9 @@ void GET_SAMPLING_PORT_ID (
     pok_port_id_t id;
 
     core_ret = pok_port_sampling_id(SAMPLING_PORT_NAME, &id);
-    *SAMPLING_PORT_ID = (SAMPLING_PORT_ID_TYPE) id + 1;
+    if (core_ret == EOK) {
+        *SAMPLING_PORT_ID = (SAMPLING_PORT_ID_TYPE) id + 1;
+    }
     switch (core_ret) {
         MAP_ERROR(EOK, NO_ERROR);
         MAP_ERROR_DEFAULT(INVALID_CONFIG);
@@ -611,7 +623,9 @@ void GET_SAMPLING_PORT_STATUS (
  * @llr
  *
  * @design
- * 1. Call @p pok_port_sampling_check() with the argument
+ * 1. If @p SAMPLING_PORT_ID is less than or equal to @p 0:
+ *    1. Return @p{TRUE}.
+ * 2. Call @p pok_port_sampling_check() with the argument
  *    @p{SAMPLING_PORT_ID - 1}, and return its result.
  *
  * @calls
@@ -620,6 +634,10 @@ void GET_SAMPLING_PORT_STATUS (
 pok_bool_t SYS_SAMPLING_PORT_CHECK_IS_NEW_DATA(
         /*in */ SAMPLING_PORT_ID_TYPE      SAMPLING_PORT_ID)
 {
+    if (SAMPLING_PORT_ID <= 0) {
+        return TRUE;
+    }
+
     return pok_port_sampling_check(SAMPLING_PORT_ID - 1);
 }
 

@@ -54,8 +54,9 @@ apex    Two partitions. P1 is started four times and checks: APEX type
         periods above 2^32 ms; case-insensitive names (ports, processes,
         memory blocks); GET_MEMORY_BLOCK_STATUS; CREATE_ERROR_HANDLER and
         CONFIGURE_ERROR_HANDLER; INITIALIZE_PROCESS_CORE_AFFINITY,
-        GET_MY_PROCESSOR_CORE_ID and GET_MY_INDEX; and that the
-        initialization-only services return INVALID_MODE in NORMAL mode.
+        GET_MY_PROCESSOR_CORE_ID and GET_MY_INDEX; the process services with
+        identifiers that no process has; and that the initialization-only
+        services return INVALID_MODE in NORMAL mode.
         P2 checks its start conditions, the validity of sampling messages
         with a huge and a tiny refresh period, that writing to a
         destination sampling port returns INVALID_MODE, and that the

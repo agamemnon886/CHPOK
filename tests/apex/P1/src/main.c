@@ -32,6 +32,9 @@
  * warning of GCC about the invalid name pointer are removed; the entry points
  * of processes and the error handler are converted to SYSTEM_ADDRESS_TYPE with
  * a cast.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the process services with
+ * identifiers that no process has.
  */
 
 /*
@@ -50,9 +53,10 @@
  *                         with action RESET.
  *   HM_MODULE_RESTART     ports again, case-insensitive names,
  *                         CREATE/CONFIGURE_ERROR_HANDLER, the multicore
- *                         process services; then a writer process for P2
- *                         and NORMAL mode, where the writer checks the
- *                         services that are refused in NORMAL mode.
+ *                         process services, identifiers of no process;
+ *                         then a writer process for P2 and NORMAL mode,
+ *                         where the writer checks the services that are
+ *                         refused in NORMAL mode.
  *
  * The return codes of CONFIGURE_ERROR_HANDLER and of the multicore
  * services are JetOS's choices, made from the ARINC653.h header without
@@ -61,6 +65,7 @@
  * Each check prints "TEST P1 <name>: PASS" or "... FAIL"; the last line is
  * "P1 DONE: <n> failure(s)" (see tests/README).
  */
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <arinc653/types.h>
@@ -74,6 +79,9 @@
 #define MS     1000000LL
 #define SECOND 1000000000LL
 #define DAY    (86400LL * SECOND)
+
+// A process ID that is too large by this number has the same low 8 bits.
+#define SAME_LOW_BITS 256
 
 static SAMPLING_PORT_ID_TYPE SP1, SP3;
 static const SAMPLING_PORT_NAME_TYPE sp1_name = "SP1";
@@ -185,6 +193,51 @@ static void test_multicore(PROCESS_ID_TYPE pid)
     check("INITIALIZE_PROCESS_CORE_AFFINITY main process (ID 1)", ret, INVALID_PARAM);
     INITIALIZE_PROCESS_CORE_AFFINITY(2, 0, &ret);
     check("INITIALIZE_PROCESS_CORE_AFFINITY error handler (ID 2)", ret, INVALID_PARAM);
+}
+
+// Checks that a service has refused an identifier that no process has.
+static void check_id(const char *service, PROCESS_ID_TYPE id,
+                     RETURN_CODE_TYPE ret)
+{
+    char name[64];
+
+    (void) snprintf(name, sizeof(name), "%s(process %ld)", service, (long) id);
+    check(name, (int64_t) ret, (int64_t) INVALID_PARAM);
+}
+
+/*
+ * Identifiers that no process has. The last one is that of the writer for a
+ * service that only looks at its low 8 bits, all that the kernel has: STOP()
+ * stopped the writer.
+ */
+static void test_process_ids(PROCESS_ID_TYPE pid)
+{
+    const PROCESS_ID_TYPE ids[] = { 0, -1, INT32_MIN, pid + SAME_LOW_BITS };
+    PROCESS_STATUS_TYPE status;
+    RETURN_CODE_TYPE ret;
+    size_t i;
+
+    for (i = 0; i < (sizeof(ids) / sizeof(ids[0])); i++) {
+        GET_PROCESS_STATUS(ids[i], &status, &ret);
+        check_id("GET_PROCESS_STATUS", ids[i], ret);
+        SET_PRIORITY(ids[i], MIN_PRIORITY_VALUE, &ret);
+        check_id("SET_PRIORITY", ids[i], ret);
+        START(ids[i], &ret);
+        check_id("START", ids[i], ret);
+        DELAYED_START(ids[i], SECOND, &ret);
+        check_id("DELAYED_START", ids[i], ret);
+        SUSPEND(ids[i], &ret);
+        check_id("SUSPEND", ids[i], ret);
+        RESUME(ids[i], &ret);
+        check_id("RESUME", ids[i], ret);
+        STOP(ids[i], &ret);
+        check_id("STOP", ids[i], ret);
+    }
+
+    GET_PROCESS_STATUS(pid, &status, &ret);
+    check("GET_PROCESS_STATUS(writer)", (int64_t) ret, (int64_t) NO_ERROR);
+    check("  none of these calls has started it",
+          (int64_t) status.PROCESS_STATE, (int64_t) DORMANT);
 }
 
 static void test_types(void)
@@ -391,6 +444,7 @@ void main(void)
             check("CREATE_PROCESS('Writer') when 'writer' exists", ret, NO_ACTION);
         }
         test_multicore(pid);
+        test_process_ids(pid);
         printf("P1 DONE: %d failure(s)\n", (int) fails);
         START(pid, &ret);
         SET_PARTITION_MODE(NORMAL, &ret);

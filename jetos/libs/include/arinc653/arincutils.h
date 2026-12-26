@@ -27,7 +27,9 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
- * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. The
+ * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ * Modified by Kirill Brazhnikov, 2026-12-26: CHECK_PROCESS_ID() refuses every
+ * number that can't be a process of the partition, not only 0. The
  * modifications are distributed under the POK licence (BSD-2-Clause, see
  * POK-LICENSE).
  */
@@ -151,12 +153,16 @@ typedef struct {
  *
  * @description
  * Returns from the service with @p{*RETURN_CODE} set to INVALID_PARAM if
- * @p PROCESS_ID (a parameter of the function that uses the macro) is 0, which
- * is
- * no process.
+ * @p PROCESS_ID (a parameter of the function that uses the macro) can't be a
+ * process of the partition: it is less than 1, or greater than the number of
+ * its threads. This has to be checked before the identifier becomes a thread ID
+ * of the kernel, which has 8 bits: a number that is too large by 256 would
+ * stand for another process. Whether the process exists is checked by the
+ * kernel.
  */
 #define CHECK_PROCESS_ID() \
-    if (PROCESS_ID == 0) { \
+    if ((PROCESS_ID < 1) \
+        || (PROCESS_ID > (PROCESS_ID_TYPE)kshd.max_n_threads)) { \
         *RETURN_CODE = INVALID_PARAM; \
         return; \
     }

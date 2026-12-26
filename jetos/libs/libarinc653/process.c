@@ -93,6 +93,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; if and else instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the services refuse a PROCESS_ID
+ * that is too large or less than 0 with INVALID_PARAM (CHECK_PROCESS_ID(), now
+ * also in GET_PROCESS_STATUS). They narrowed it to the thread ID of the kernel,
+ * which has 8 bits: STOP() with the identifier of a process plus 256 stopped
+ * this process.
  */
 
 /**
@@ -257,7 +263,10 @@ void GET_MY_ID (PROCESS_ID_TYPE   *PROCESS_ID,
  * @endtable
  *
  * @globals
- * None.
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
  * @table
@@ -270,11 +279,13 @@ void GET_MY_ID (PROCESS_ID_TYPE   *PROCESS_ID,
  * @llr
  *
  * @design
- * 1. Call @p pok_thread_get_status() with the arguments @p{PROCESS_ID - 1},
+ * 1. Use the macro @p CHECK_PROCESS_ID().
+ * 2. Do nothing.
+ * 3. Call @p pok_thread_get_status() with the arguments @p{PROCESS_ID - 1},
  *    @p{PROCESS_STATUS->ATTRIBUTES.NAME}, the address of
  *    @p{PROCESS_STATUS->ATTRIBUTES.ENTRY_POINT} and the address of @p status,
  *    and store the result in @p core_ret.
- * 2. Depending on @p{core_ret}:
+ * 4. Depending on @p{core_ret}:
  *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
@@ -283,10 +294,10 @@ void GET_MY_ID (PROCESS_ID_TYPE   *PROCESS_ID,
  *       1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *          @p{INVALID_PARAM}.
  *       2. Leave the switch.
- * 3. If @p core_ret is not equal to @p{EOK}:
+ * 5. If @p core_ret is not equal to @p{EOK}:
  *    1. Return.
- * 4. Set @p{PROCESS_STATUS->DEADLINE_TIME} to @p status.deadline_time.
- * 5. Depending on @p{status.state}:
+ * 6. Set @p{PROCESS_STATUS->DEADLINE_TIME} to @p status.deadline_time.
+ * 7. Depending on @p{status.state}:
  *    1. Case @p{MAP_STATUS(POK_STATE_STOPPED, DORMANT)}:
  *       1. Use the macro @p MAP_STATUS() with the arguments
  *          @p{POK_STATE_STOPPED} and @p{DORMANT}.
@@ -306,19 +317,19 @@ void GET_MY_ID (PROCESS_ID_TYPE   *PROCESS_ID,
  *    5. Otherwise (default):
  *       1. Check that @p{FALSE} holds (assert_os: stop otherwise).
  *       2. Leave the switch.
- * 6. Set @p{PROCESS_STATUS->ATTRIBUTES.BASE_PRIORITY} to
+ * 8. Set @p{PROCESS_STATUS->ATTRIBUTES.BASE_PRIORITY} to
  *    @p status.attributes.priority.
- * 7. If @p status.attributes.deadline is equal to @p{DEADLINE_SOFT}:
+ * 9. If @p status.attributes.deadline is equal to @p{DEADLINE_SOFT}:
  *    1. Set @p{PROCESS_STATUS->ATTRIBUTES.DEADLINE} to @p{SOFT}.
- * 8. Otherwise:
- *    1. Set @p{PROCESS_STATUS->ATTRIBUTES.DEADLINE} to @p{HARD}.
- * 9. Set @p{PROCESS_STATUS->CURRENT_PRIORITY} to @p status.current_priority.
- * 10. Set @p{PROCESS_STATUS->ATTRIBUTES.PERIOD} to @p status.attributes.period.
- * 11. Set @p{PROCESS_STATUS->ATTRIBUTES.TIME_CAPACITY} to
+ * 10. Otherwise:
+ *     1. Set @p{PROCESS_STATUS->ATTRIBUTES.DEADLINE} to @p{HARD}.
+ * 11. Set @p{PROCESS_STATUS->CURRENT_PRIORITY} to @p status.current_priority.
+ * 12. Set @p{PROCESS_STATUS->ATTRIBUTES.PERIOD} to @p status.attributes.period.
+ * 13. Set @p{PROCESS_STATUS->ATTRIBUTES.TIME_CAPACITY} to
  *     @p status.attributes.time_capacity.
- * 12. Set @p{PROCESS_STATUS->ATTRIBUTES.STACK_SIZE} to
+ * 14. Set @p{PROCESS_STATUS->ATTRIBUTES.STACK_SIZE} to
  *     @p status.attributes.stack_size.
- * 13. Set @p{PROCESS_STATUS->DEADLINE_TIME} to @p status.deadline_time.
+ * 15. Set @p{PROCESS_STATUS->DEADLINE_TIME} to @p status.deadline_time.
  *
  * @calls
  * - pok_thread_get_status()
@@ -331,6 +342,8 @@ void GET_PROCESS_STATUS (
 {
     pok_thread_status_t status;
     int32_t           core_ret;
+
+    CHECK_PROCESS_ID();
 
     core_ret = pok_thread_get_status(PROCESS_ID - 1,
         PROCESS_STATUS->ATTRIBUTES.NAME,
@@ -578,13 +591,9 @@ void STOP_SELF (void)
  *    greater than @p{MAX_PRIORITY_VALUE}:
  *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
  *    2. Return.
- * 4. If @p PROCESS_ID is less than @p 1 or @p PROCESS_ID is greater than
- *    @p{(PROCESS_ID_TYPE)kshd.max_n_threads}:
- *    1. Set @p{*RETURN_CODE} to @p{INVALID_PARAM}.
- *    2. Return.
- * 5. Call @p arinc_mutex_set_priority() with the arguments @p{PROCESS_ID - 1}
+ * 4. Call @p arinc_mutex_set_priority() with the arguments @p{PROCESS_ID - 1}
  *    and @p priority, and store the result in @p core_ret.
- * 6. Depending on @p{core_ret}:
+ * 5. Depending on @p{core_ret}:
  *    1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
  *       1. Use the macro @p MAP_ERROR() with the arguments @p{EOK} and
  *          @p{NO_ERROR}.
@@ -609,13 +618,6 @@ void SET_PRIORITY (
     CHECK_PROCESS_ID();
 
     if ((priority < MIN_PRIORITY_VALUE) || (priority > MAX_PRIORITY_VALUE)) {
-        *RETURN_CODE = INVALID_PARAM;
-        return;
-    }
-
-    // Check the range before narrowing to the 8-bit kernel thread ID.
-    if ((PROCESS_ID < 1)
-        || (PROCESS_ID > (PROCESS_ID_TYPE)kshd.max_n_threads)) {
         *RETURN_CODE = INVALID_PARAM;
         return;
     }
@@ -714,7 +716,10 @@ void SUSPEND_SELF (
  * @endtable
  *
  * @globals
- * None.
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
  * @table
@@ -785,7 +790,10 @@ void SUSPEND (
  * @endtable
  *
  * @globals
- * None.
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
  * @table
@@ -893,7 +901,10 @@ void START (
  * @endtable
  *
  * @globals
- * None.
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
  * @table
@@ -955,7 +966,10 @@ void STOP(
  * @endtable
  *
  * @globals
- * None.
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition (current thread, threads, partition mode)}
+ * @endtable
  *
  * @locals
  * @table
