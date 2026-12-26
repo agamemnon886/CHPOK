@@ -65,6 +65,8 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = sys.pycache_prefix is None
 
 from check_image import elfcheck
+from common import settings
+from toolchain import options
 
 # The report of an image.
 REPORT_SUFFIX = '.stack'
@@ -1233,13 +1235,11 @@ def summary(results):
 
 def main(arguments):
     """Runs the script, as HELP says."""
-    # toolchain.py imports elfcheck.
-    from toolchain import toolchain
     if '-h' in arguments or '--help' in arguments:
-        sys.stdout.write(HELP % toolchain.LLVM_VERSION)
+        sys.stdout.write(HELP % options.LLVM_VERSION)
         return 0
     if not arguments:
-        sys.stderr.write(HELP % toolchain.LLVM_VERSION)
+        sys.stderr.write(HELP % options.LLVM_VERSION)
         return 2
     for tool in (elfcheck.OBJDUMP, elfcheck.SYMBOLIZER):
         if shutil.which(tool) is None:
@@ -1249,10 +1249,10 @@ def main(arguments):
     results, status = [], 0
     paths = [os.path.abspath(a) for a in arguments]
     # Where the images were linked.
-    os.chdir(toolchain.ROOT)
+    os.chdir(settings.ROOT)
     for path in paths:
         try:
-            result = Result(path, toolchain.ROOT, toolchain.MAPPED_ROOT)
+            result = Result(path, settings.ROOT, settings.MAPPED_ROOT)
         except (elfcheck.ImageError, OSError) as e:
             sys.stderr.write('%s: %s (if it is older than its objects, build '
                              'it again)\n' % (path, e))

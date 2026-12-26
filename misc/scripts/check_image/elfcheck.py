@@ -76,6 +76,9 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # build/pycache. If somebody starts it by hand, Python doesn't keep them.
 sys.dont_write_bytecode = sys.pycache_prefix is None
 
+from common import settings
+from toolchain import options
+
 OBJDUMP = 'llvm-objdump'
 SYMBOLIZER = 'llvm-symbolizer'
 
@@ -1155,13 +1158,11 @@ def wrong_command(arguments):
 def main(arguments):
     """Checks images by hand, as HELP says. The files that an image is made of
     are looked for from the top-level directory, in which it was linked."""
-    # toolchain.py imports this module.
-    from toolchain import toolchain
     if '-h' in arguments or '--help' in arguments:
-        sys.stdout.write(HELP % toolchain.LLVM_VERSION)
+        sys.stdout.write(HELP % options.LLVM_VERSION)
         return 0
     if not arguments:
-        sys.stderr.write(HELP % toolchain.LLVM_VERSION)
+        sys.stderr.write(HELP % options.LLVM_VERSION)
         return 2
     problem = wrong_command(arguments)
     if problem is not None:
@@ -1171,11 +1172,11 @@ def main(arguments):
         return 2
     status = 0
     paths = [os.path.abspath(a) for a in arguments if a not in OPTIONS]
-    os.chdir(toolchain.ROOT)
+    os.chdir(settings.ROOT)
     for path in paths:
         try:
-            messages = check(path, toolchain.ROOT, toolchain.MAPPED_ROOT,
-                             toolchain.LLVM_VERSION, '--sanitize' in arguments,
+            messages = check(path, settings.ROOT, settings.MAPPED_ROOT,
+                             options.LLVM_VERSION, '--sanitize' in arguments,
                              '--coverage' in arguments)
         except (ImageError, OSError) as e:
             messages = [str(e)]
@@ -1184,7 +1185,7 @@ def main(arguments):
         if messages:
             status = 1
         elif '--list' in arguments:
-            image = Image(path, toolchain.ROOT, toolchain.MAPPED_ROOT)
+            image = Image(path, settings.ROOT, settings.MAPPED_ROOT)
             with open(path + LISTING_SUFFIX, 'w', encoding='utf-8') as f:
                 f.write(listing(image))
             print(image_name(image) + LISTING_SUFFIX)

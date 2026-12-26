@@ -2,12 +2,14 @@ toolchain: the compiler and its options
 =======================================
 
     toolchain.py    runs clang, ld.lld, llvm-ar, ... for the Makefiles
+    options.py      the version of LLVM, and the options of each component
+                    (kernel, hypervisor, libpok, partitions)
 
-Every file is compiled and linked by this script. It has the version of LLVM
-and the options of each component (kernel, hypervisor, libpok, partitions). A
-Makefile can't add an option, so none gets into the build unnoticed.
+Every file is compiled and linked by toolchain.py, with the options of
+options.py. A Makefile can't add an option, so none gets into the build
+unnoticed.
 
-The script also starts the two checks that can stop a build:
+toolchain.py also starts the two checks that can stop a build:
 check_source/constructs.py for the C files of each library and image, and
 check_image/elfcheck.py for each image.
 

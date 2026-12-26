@@ -89,7 +89,7 @@ How to measure it on a board:
 '''
 
 from check_image import elfcheck
-from toolchain.toolchain import MAPPED_ROOT, ROOT
+from common.settings import MAPPED_ROOT, ROOT
 
 # The two reports.
 KERNEL, LIBRARY = 'kernel', 'libs'
