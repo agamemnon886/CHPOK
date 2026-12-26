@@ -44,7 +44,7 @@
 # project>), make run also runs it in QEMU. The other targets are at the end.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
-# tree.
+# tree; a partition has only the objects of libsyspart.a that it uses.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -89,7 +89,8 @@ $(eval $(call KEPT,$(KERNEL_SETTINGS),$(PARTITIONS): $(HEADERS_kernel) \
 
 # The partitions. $(call PARTITION,partition):
 # <partition>_OBJECTS  the objects of its C files, then that of deployment.c
-# <partition>_LIBS     the libraries that it is linked with
+# <partition>_LIBS     the libraries that it is linked with: the linker takes
+#                      only the objects that the partition uses
 PARTITION_LIBS := $(USER_LIBS:%=$(LIB)/lib%.a)
 define PARTITION
 $(1)_DIRS ?= $(1)/src
@@ -100,8 +101,7 @@ $(1)_LIBS := $$(PARTITION_LIBS)
 ifneq ($$(filter $(1),$$(SYSTEM_PARTITIONS)),)
 $(1)_SYSTEM := --system
 $(1)_HEADERS := $$(SYSTEM_HEADERS)
-$(1)_LIBS := --whole-archive $$(LIB)/libsyspart.a --no-whole-archive \
-	$$(PARTITION_LIBS)
+$(1)_LIBS := $$(LIB)/libsyspart.a $$(PARTITION_LIBS)
 endif
 ifneq ($$(words $$($(1)_NAMES)),$$(words $$(sort $$($(1)_NAMES))))
 $$(error $(HERE)/$(1): two C files have the same name)
@@ -114,7 +114,7 @@ $$(DIR)/$(1)/deployment.c: $(1)/config.xml $$(PARTITION_SETTINGS)
 $$(foreach source,$$($(1)_SOURCES) $$(DIR)/$(1)/deployment.c, \
 	$$(eval $$(call PARTITION_OBJECT,$(1),$$(source))))
 
-$$(DIR)/$(1)/part.elf: $$($(1)_OBJECTS) $$(filter %.a,$$($(1)_LIBS)) \
+$$(DIR)/$(1)/part.elf: $$($(1)_OBJECTS) $$($(1)_LIBS) \
 		$$(LDSCRIPTS)/partition.lds $$(DIR)/$(1)/contents $$(CHECKS)
 	@$$(TOOL) link partition -T $$(LDSCRIPTS)/partition.lds -o $$@ \
 		$$($(1)_OBJECTS) $$($(1)_LIBS)

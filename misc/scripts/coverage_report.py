@@ -40,7 +40,7 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the images and libpok.a are in
 # build/<board>-coverage; moved from tests/coverage/report.py; the report of
 # libpok is called libs, and the names of the files have more room in the
-# summary.
+# summary; libpok.a is four libraries now.
 
 import glob
 import json
@@ -84,6 +84,8 @@ from toolchain import MAPPED_ROOT, ROOT
 
 # The two reports.
 KERNEL, LIBRARY = 'kernel', 'libs'
+# The libraries of the second one.
+LIBRARIES = 'libarinc653.a', 'libcore.a', 'libc.a', 'libm.a'
 # What is counted, as llvm-cov names it, and its title.
 COUNTED = (('functions', 'functions'), ('lines', 'lines'),
            ('regions', 'regions'), ('branches', 'branches'),
@@ -346,8 +348,8 @@ def files_of(program, kernels, board, directory):
     if program == KERNEL:
         return kernels
     path = os.path.join(directory, LIBRARY + '.o')
-    run(['ld.lld', '-r', '--whole-archive', '-o', path,
-         os.path.join(build_of(board), 'lib', 'libpok.a')])
+    run(['ld.lld', '-r', '--whole-archive', '-o', path] +
+        [os.path.join(build_of(board), 'lib', name) for name in LIBRARIES])
     return [path]
 
 

@@ -20,7 +20,8 @@
 # libpok/SConscript, libpok/libc/ctype/SConscript, syspart/components/SConscript
 # and the SConscripts of the glue code of the syspart examples, whose Python
 # code made these files in SCons. --check compares them with those in the source
-# tree; moved from misc/generate.py; the directories of the new source tree.
+# tree; moved from misc/generate.py; the directories of the new source tree; the
+# headers that libpok has from the kernel are links, no longer copies.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -38,9 +39,9 @@ Usage: python3 misc/scripts/generate.py --write
        python3 misc/scripts/generate.py -h | --help
 
 The source tree has files that are generated: the declarations of the system
-calls and the headers that libpok takes from the kernel, the tables of
-<ctype.h>, and the code of the components of syspart. After a change of their
-sources or of their templates (misc/templates), make them again:
+calls, the tables of <ctype.h>, and the code of the components of syspart. After
+a change of their sources or of their templates (misc/templates), make them
+again:
 
     make regenerate          (--write) writes those that have changed
     make check-generated     (--check) only names them, with the exit status 1
@@ -65,14 +66,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 TEMPLATES = os.path.join(ROOT, 'misc', 'templates')
 
-# The headers of the kernel's interface for the partitions, and those of them
-# that libpok has a copy of.
+# The headers of the kernel's interface for the partitions. Only this one isn't
+# the same for libpok (the others are links there).
 KERNEL_UAPI = 'jetos/kernel/include/uapi'
 USER_UAPI = 'jetos/libs/include/uapi'
-COPIED = ('error_arinc_types.h', 'kernel_shared_data.h', 'memblock_types.h',
-          'msection.h', 'partition_arinc_types.h', 'partition_types.h',
-          'port_types.h', 'syscall_types.h', 'thread_types.h', 'time.h',
-          'types.h')
 SYSCALLS = 'syscall_map_arinc.h'
 
 CTYPE = 'jetos/libs/libc/ctype'
@@ -101,19 +98,13 @@ def generated(source, text):
 
 
 def syscall_headers():
-    """The declarations of the system calls for the kernel and for libpok, and
-    the other headers that libpok has from the kernel."""
+    """The declarations of the system calls for the kernel and for libpok."""
     source = '%s/%s.in' % (KERNEL_UAPI, SYSCALLS)
     for directory, template in ((KERNEL_UAPI, 'syscall_declarations_kernel'),
                                 (USER_UAPI, 'syscall_declarations_user')):
         yield '%s/%s' % (directory, SYSCALLS), generated(
             source, template_generation.expand_syscalls(
                 path_of(source), TEMPLATES, template))
-    for header in COPIED:
-        source = '%s/%s' % (KERNEL_UAPI, header)
-        with open(path_of(source), encoding='utf-8') as f:
-            yield '%s/%s' % (USER_UAPI, header), template_generation.title_of(
-                template_generation.copy_title_c, source) + f.read()
 
 
 class Locale:

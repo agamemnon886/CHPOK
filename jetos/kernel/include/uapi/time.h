@@ -39,12 +39,13 @@
  * <time.h> includes this header.
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * kernel/include/uapi/time.h; the comments name the files by their new places.
+ * kernel/include/uapi/time.h; the comments name the files by their new places;
+ * libpok has a link to it, no longer a copy.
  */
 
 /*
  * MISRA C:2025 Rule 20.15 deviation (this header): libpok's <time.h>
- * includes this header (its copy in jetos/libs/include/uapi), so its include
+ * includes this header (a link in jetos/libs/include/uapi), so its include
  * guard is a name reserved for the implementation, so that an application
  * may use every other name.
  */

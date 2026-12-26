@@ -26,7 +26,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: render(), expand_syscalls() and
 # title_of() replace the functions for SCons (TemplateRender(), ...);
 # misc/deployment.py and misc/generate.py call them; moved from
-# misc/template_generation.py; the comments name the files by their new places.
+# misc/template_generation.py; the comments name the files by their new places;
+# no file is copied any more.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -54,13 +55,6 @@ if __name__ == '__main__':
     sys.exit(0 if asked else 2)
 
 import jinja2
-
-copy_title_c = """/*
- * COPIED! DO NOT MODIFY!
- *
- * Instead of modifying this file, modify original one (%source%).
- */
-"""
 
 generate_title_c = """/*
  * GENERATED! DO NOT MODIFY!

@@ -207,7 +207,8 @@
 # with COVERAGE=1 are next to each other. make regenerate and make
 # check-generated are for the generated files of the source tree. The documents
 # are in build/docs, their rules in misc/make/docs.mk. V=1 and JOBS are new; the
-# directories of the new source tree (jetos/, hypervisor/, misc/scripts/).
+# directories of the new source tree (jetos/, hypervisor/, misc/scripts/); the
+# target library may have several directories.
 
 include misc/make/config.mk
 
@@ -275,7 +276,7 @@ tests:
 #   build     the projects in DIRS, after the libraries
 #   build-hv  the hypervisor with each of the configurations in CONFIGS, after
 #             the projects of their VMs
-#   library   the library in the directory DIR
+#   library   the libraries in the directories DIR
 .PHONY: build build-hv library
 ifdef NATIVE
 # The right tools, and the generated files as their sources give them.
@@ -289,7 +290,7 @@ LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) hypervisor)
 $(LIBRARIES): library/%: tools
 	@$(MAKE) -C $* READY=1
 
-library: library/$(DIR)
+library: $(DIR:%=library/%)
 
 PROJECTS := $(DIRS:%=project/%)
 .PHONY: $(PROJECTS)

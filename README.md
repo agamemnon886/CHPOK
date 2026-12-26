@@ -21,7 +21,7 @@ JetOS supports x86_64 and arm64 (AArch64).
       csps/<arch>/        CPU support packages: x86_64, arm64
       csps/common/        their code that is the same on both
       bsps/<board>/       board support packages: x86_64-qemu, arm64-qemu
-      libs/               libpok, the library of the partitions
+      libs/               the libraries of the partitions, called libpok
         libarinc653/      the ARINC 653 APEX
         libcore/          the system calls, the start of a partition
         libc/, libm/      the C library and the mathematical library
@@ -71,8 +71,14 @@ it:
 
 These places hold only files under one of the two licences, as does all of
 `jetos/libs/include/posix/`. The build stops if a file that is compiled into the
-hypervisor has the GPL. The links are part of the repository, so it has to be
-in a file system that has symbolic links, as those of Linux and macOS.
+hypervisor has the GPL.
+
+The headers of the system calls, `jetos/kernel/include/uapi`, are also there for
+the partitions: `jetos/libs/include/uapi` has links to them. Only
+`syscall_map_arinc.h` is another one for the partitions.
+
+The links are part of the repository, so it has to be in a file system that has
+symbolic links, as those of Linux and macOS.
 
 The services of the kernel return `EOK` (0) or an error number of POSIX,
 defined in `jetos/libs/include/posix/errno.h`, the `<errno.h>` of the kernel, of
@@ -95,7 +101,7 @@ the history of a file from before the move.
 | `common/*.c`, `include/common` | `jetos/kernel/core`, `jetos/kernel/include/common` |
 | `include/csps/<arch>/cpu`, `include/bsps/<board>/dev` | `jetos/csps/<arch>/include/cpu`, `jetos/bsps/<board>/include/dev` |
 | `posix/include` | `jetos/libs/include/posix` |
-| `libpok/include`, `libpok/arch/<arch>/include` | `jetos/libs/include`, `jetos/libs/include/<arch>` |
+| `libpok/include`, `libpok/arch/<arch>/include` | `jetos/libs/include`, `jetos/libs/include/<arch>`; the copied headers in `uapi` are links |
 | `libpok/libarinc653`, `libcore`, `libc`, `libm` | `jetos/libs/` |
 | `libpok/arch/<arch>/syscall.c` | `jetos/libs/libcore/<arch>/syscall.c` |
 | `syspart`, `examples`, `benchmark` | `jetos/` |
@@ -187,7 +193,8 @@ image next to it (`pok.elf.map`, `part.elf.map`, `hv.elf.map`), with the
 objects that use each symbol. The images of the kernel and of the hypervisor
 have all objects of their libraries (`--whole-archive`), also those that
 nothing refers to, so that no file is left out silently; a partition has the
-objects of libpok that it uses. A symbol that two libraries define is an error.
+objects of its libraries that it uses. A symbol that two libraries define is an
+error.
 
 clang still computes both sides of a conditional expression whose sides are
 constant expressions (`c ? huge * huge : tiny * tiny`) and raises the
@@ -282,11 +289,11 @@ only that. `make run` runs a project in QEMU; `make run-gdb` and `make
 debug-gdb` debug it (see "Debugging").
 
 Some files of the source tree are generated: the declarations of the system
-calls, the headers that libpok has from the kernel (`jetos/libs/include/uapi`),
-the tables of `<ctype.h>`, and the code of the components of `jetos/syspart`.
-Their first lines name their source. After a change of a source or of a template
-(`misc/templates`), `make regenerate` makes them again. Every build first
-checks that they are up to date, and stops if one isn't.
+calls (`syscall_map_arinc.h`), the tables of `<ctype.h>`, and the code of the
+components of `jetos/syspart`. Their first lines name their source. After a
+change of a source or of a template (`misc/templates`), `make regenerate` makes
+them again. Every build first checks that they are up to date, and stops if one
+isn't.
 
 ### The machine code
 

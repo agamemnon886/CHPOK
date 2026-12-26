@@ -31,7 +31,7 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
 # tree; the files that the kernel and the hypervisor share are in libkernel.a,
-# no longer in a library of their own.
+# no longer in a library of their own; libpok.a is four libraries now.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -83,8 +83,9 @@ FIRST_partition := -include $(ROOT)/jetos/libs/include/config.h
 # directories. Then those of the partitions; syspart is only for x86_64.
 KERNEL_LIBS := kernel csp_$(ARCH) bsp_$(BSP)
 KERNEL_DIRS := jetos/kernel jetos/csps/$(ARCH) jetos/bsps/$(BSP)
-USER_LIBS := pok
-USER_DIRS := jetos/libs $(if $(filter x86_64,$(ARCH)),jetos/syspart)
+USER_LIBS := arinc653 core c m
+USER_DIRS := $(USER_LIBS:%=jetos/libs/lib%) \
+	$(if $(filter x86_64,$(ARCH)),jetos/syspart)
 
 # The scripts of the build. toolchain.py runs the tools of LLVM.
 SCRIPTS := $(ROOT)/misc/scripts
