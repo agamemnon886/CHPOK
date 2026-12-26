@@ -29,7 +29,7 @@
   The System Requirements of the mathematical library of the partitions
   (libpok/libm): the book, which includes one file of docs/SRQs/libm per
   chapter. `make docs` (or `make docs-Libm_SRQs`) builds
-  docs/Libm_SRQs.pdf from it.
+  build/docs/Libm_SRQs.pdf from it.
 -->
 <book xmlns="http://docbook.org/ns/docbook"
       xmlns:xi="http://www.w3.org/2001/XInclude"

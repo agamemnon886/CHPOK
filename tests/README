@@ -38,7 +38,7 @@ It prints one result line per test, for example
     PASS tests/mutex on x86_64-qemu: 101 checks
 
 or FAIL followed by the failed checks. The full QEMU output is in
-tests/<name>/build/<board>/test.log. make run runs all tests and fails if
+build/<board>/tests/<name>/test.log. make run runs all tests and fails if
 any of them failed.
 
 Tests
@@ -368,9 +368,9 @@ ARINC 653 when in doubt.
 Writing a test
 --------------
 
-A test is a directory tests/<name>/ with an SConstruct, a config.xml and
-one directory per partition (with SConstruct, SConscript, config.xml and
-src/), like an example. make finds it automatically. Its output must
+A test is a directory tests/<name>/ with a Makefile, a config.xml and one
+directory per partition (with config.xml and src/), like an example ("The
+Makefiles" in README.md). make finds it automatically. Its output must
 follow two rules, which tests/run_test.sh relies on:
 
   - each check prints a line "TEST <description>: PASS" or

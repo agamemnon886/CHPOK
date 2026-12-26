@@ -6,11 +6,16 @@
 
    Modified by Kirill Brazhnikov, 2026-12-24: GDB is told where the sources
    are, which the debug information names with /jetos for the root of the
-   source tree (misc/toolchain.py). #}
-# Commands for GDB connected to the JetOS GDB server (see README.md):
+   source tree (misc/toolchain.py).
+
+   Modified by Kirill Brazhnikov, 2026-12-26: the comment names the images where
+   make puts them.
+#}
+# Commands for GDB connected to the JetOS GDB server (see README.md), from the
+# top-level directory:
 #
-#   gdb-multiarch build/<board>/pok.elf \
-#       -ex 'source build/<board>/GDB_commands' \
+#   gdb-multiarch build/<board>/<project>/pok.elf \
+#       -ex 'source build/<board>/<project>/GDB_commands' \
 #       -ex 'target extended-remote 127.0.0.1:8000'
 #
 # Inferior 1 (process 1) is the kernel; its threads are the kernel-only

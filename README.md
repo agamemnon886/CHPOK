@@ -39,13 +39,16 @@ JetOS supports x86_64 and arm64 (AArch64).
                           library, libm)
     syspart/              drivers and network components of system
                           partitions (x86_64)
-    misc/                 build scripts, templates, Docker image, docs
+    misc/                 scripts of the build, the common parts of the
+                          Makefiles (make/), templates, Docker image, docs
     examples/, tests/, benchmark/
     docs/SRQs/            system requirements (DocBook 5)
+    build/                everything that is built (not in git)
 
 The kernel and the hypervisor are separate programs under different
 licences (the hypervisor is BSD-only), so they share only code under the
-BSD-2-Clause or POK licence: `common/`, `include/` and `posix/`.
+BSD-2-Clause or POK licence: `common/`, `include/` and `posix/`. The build
+stops if a file that is compiled into the hypervisor has the GPL.
 
 The services of the kernel return `EOK` (0) or an error number of POSIX,
 defined in `posix/include/errno.h`, the `<errno.h>` of the kernel, of
@@ -76,6 +79,15 @@ Then build the examples:
     make memblocks           # one example
     make help                # other targets and options
 
+Everything that is built goes into `build/`, nothing into the sources (the
+container can only read them): `build/<board>/` has the files of a board,
+each in the directory that its source has in the source tree, and the
+libraries in `lib/`. The builds of both boards, those with `SANITIZE=1`
+(`build/<board>-sanitize/`) and those with `COVERAGE=1`
+(`build/<board>-coverage/`) are next to each other, and can run at the same
+time; a second build of the same one waits for the first. `V=1` shows every
+command of the compiler and of the linker.
+
 Every Python script of the source tree shows with `--help`, and also when it
 is started without arguments, what it is for and how to run it.
 
@@ -85,9 +97,10 @@ library of a compiler is used. `misc/toolchain.py` holds the version
 (23.1.8, which `misc/docker/Dockerfile` installs from the official release;
 the build stops with any other) and the options of each component: the
 kernel with `common/`, the hypervisor, the code of the partitions, the
-assembly files and the links. Every command of the build is checked
-against them: an option that is added, missing or changed, also by the
-`cflags` of a project (which may only have `-D` and `-I`), stops the build.
+assembly files and the links. The Makefiles run every tool through this
+script, which adds the options itself: a Makefile gives only the names of
+the files, directories of headers (`-I`), macros (`-D`) and a header to
+include first (`-include`). Any other option in a Makefile stops the build.
 
 All code is C17. A GNU extension is an error, except those with a reserved
 name (`__asm__`, `__attribute__`, `__typeof__`, `__builtin_...`) and one
@@ -107,6 +120,7 @@ stops the build too, and nothing is optimized. The options of the C files:
 | A function that uses too much of the stack by itself is an error: more than 512 bytes in the kernel and the hypervisor, 2048 in libpok and syspart, 4096 in a partition (4096 everywhere with `SANITIZE=1` and `COVERAGE=1`) | `-Wframe-larger-than=<bytes>` |
 | Only the kernel and the hypervisor: no floating-point registers; no red zone on x86_64, no unaligned accesses on arm64 | `-mgeneral-regs-only` and `-mno-red-zone` or `-mstrict-align` |
 | Only the partitions: the rounding direction and the exceptions of `<fenv.h>`, operations in the format of their type | `-ffp-model=strict -ffp-eval-method=source` |
+| No effect on the code: the names of the headers of each file, for `make` (a `.d` file next to the object) | `-MMD -MP` |
 
 `SANITIZE=1` adds `-fsanitize=undefined -fsanitize=signed-integer-overflow
 -fsanitize-trap=undefined` and leaves out `-fno-delete-null-pointer-checks`,
@@ -120,7 +134,10 @@ information, and `-Wa,--fatal-warnings -Wa,--noexecstack`. The linker
 changes no instruction (`--no-relax`), reports every section that the linker
 script doesn't name (`--orphan-handling=error`) and writes the map of each
 image next to it (`pok.elf.map`, `part.elf.map`, `hv.elf.map`), with the
-objects that use each symbol.
+objects that use each symbol. The images of the kernel and of the hypervisor
+have all objects of their libraries (`--whole-archive`), also those that
+nothing refers to, so that no file is left out silently; a partition has the
+objects of libpok that it uses. A symbol that two libraries define is an error.
 
 clang still computes both sides of a conditional expression whose sides are
 constant expressions (`c ? huge * huge : tiny * tiny`) and raises the
@@ -158,10 +175,67 @@ sections; GDB reads those from the `part.elf` of each partition.
 After the link of an image (`pok.elf`, `part.elf`, `hv.elf`), its machine
 code is checked, see "The machine code".
 
-The resulting kernel image `examples/<name>/build/<board>/pok.elf` runs in QEMU:
+The resulting kernel image `build/<board>/examples/<name>/pok.elf` runs in
+QEMU (Ctrl-A X quits):
 
-    qemu-system-x86_64 -vga none -m 1G -nographic -kernel examples/memblocks/build/x86_64-qemu/pok.elf
-    qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic -kernel examples/memblocks/build/arm64-qemu/pok.elf
+    make -C examples/memblocks run                  # builds it first
+    make -C examples/memblocks run BSP=arm64-qemu
+
+or, without make:
+
+    qemu-system-x86_64 -vga none -m 1G -nographic \
+        -kernel build/x86_64-qemu/examples/memblocks/pok.elf
+    qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic \
+        -kernel build/arm64-qemu/examples/memblocks/pok.elf
+
+### The Makefiles
+
+Each library and each project (an example, a test or a benchmark) has a short
+Makefile, which says what it consists of. How that is built is in `misc/make`:
+
+| File | What it has |
+|---|---|
+| `config.mk` | what all others need: the board, the directories of headers of each component, how the tools are called |
+| `library.mk` | a library, `lib<name>.a` |
+| `project.mk` | a project: the image of a kernel (`pok.elf`) with the images of its partitions (`part.elf`) |
+| `projects.mk` | all projects of a directory (`examples`, `tests`, `benchmark`) |
+| `hypervisor.mk` | the hypervisor with its virtual machines (`hv.elf`) |
+| `docs.mk` | the documents |
+
+The Makefile of a project has the directories of its partitions, in the order
+of `config.xml`, and what isn't as usual:
+
+    PARTITIONS := P1 P2
+    include ../../misc/make/project.mk
+
+| Variable | Meaning |
+|---|---|
+| `PARTITIONS` | the partitions; each directory has a `config.xml` and its C files in `src/` |
+| `<partition>_DIRS` | other directories with C files of a partition than `<partition>/src` |
+| `SYSTEM_PARTITIONS` | the partitions that use `syspart/` (`System="true"` in their `config.xml`) |
+| `CONFIG` | another configuration than `config.xml` |
+| `BOARDS` | the only boards that the project is for |
+| `KERNEL_DEFINES` | macros for the kernel: the project then gets a kernel of its own, compiled with them |
+
+`misc/deployment.py` makes the files of a project that its configuration gives:
+`deployment.c` for the kernel and for each partition, `GDB_commands`, and the
+archive of the partitions that is linked into the kernel's image. `make` runs it
+only if a `config.xml`, a template or a partition has changed.
+
+For a new example or test, a directory with such a Makefile is enough: the
+top-level Makefile finds it. A board describes itself in the file `bsp.mk` of
+its directory in `kernel/bsps`: its architecture and how QEMU runs it.
+
+`make` also works in the directory of a project or of a library, and builds
+only that. `make run` runs a project in QEMU; `make run-gdb` and `make
+debug-gdb` debug it (see "Debugging").
+
+Some files of the source tree are generated: the declarations of the system
+calls, the headers that libpok has from the kernel (`libpok/include/uapi`), the
+tables of `<ctype.h>`, and the code of the components of `syspart`. Their first
+lines name their source. After a change of a source or of a template
+(`misc/templates`), `make regenerate` makes them again. Every build first
+checks that they are up to date, and stops if one isn't.
 
 ### The machine code
 
@@ -207,7 +281,7 @@ images that are built for the board under `examples/`, or under the directory
 in `LIST`:
 
     make objlist
-    make objlist LIST=examples/mutex
+    make objlist LIST=examples/mutex        # build/<board>/examples/mutex
     make BSP=arm64-qemu objlist LIST=tests/libm
 
 `misc/elfcheck.py` also checks an image by hand; `misc/elfcheck.py --help`
@@ -321,7 +395,7 @@ All code, that of the kernel and the hypervisor too, is built with
 profile has no files, processes, signals, threads, wide characters,
 complex numbers or environment: the code of the partitions is compiled
 with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
-(`CFLAGS_USER` in `misc/SConscript`).
+(`MACROS` in `misc/toolchain.py`).
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on
   arm64, which has no instruction for it: `libpok/libm/arm64/softfloat`
@@ -350,7 +424,7 @@ with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
   the standard leaves to the implementation, is a bound in ulp stated by
   its high level requirements.
 
-`docs/Libc_SRQs.pdf` and `docs/Libm_SRQs.pdf` require the profile and the
+`build/docs/Libc_SRQs.pdf` and `Libm_SRQs.pdf` require the profile and the
 choices that the standard leaves to the implementation (see "System
 requirements"), and the tests `tests/libc` and `tests/libm` check it (see
 "Testing").
@@ -408,61 +482,54 @@ or at boot if the kernel is built with `-D POK_NEEDS_WAIT_FOR_GDB` (as
 `examples/pure-arinc653-buffer-2-partitions` is: it waits for GDB before
 it starts the partitions). A partition's initialization (`main()`) has
 already run when the first GDB slot comes; to stop in it, wait for GDB at
-boot (`cflags = ' -D POK_NEEDS_WAIT_FOR_GDB'` in the example's
-`SConstruct`): breakpoints set then stay when the partitions' code is
+boot (`KERNEL_DEFINES := POK_NEEDS_WAIT_FOR_GDB` in the example's
+`Makefile`): breakpoints set then stay when the partitions' code is
 loaded.
 
 Run QEMU with the second serial port on a TCP port; QEMU waits for GDB:
 
-    qemu-system-x86_64 -vga none -m 1G -serial stdio \
+    make -C examples/msections-basic run-gdb
+
+or, without make:
+
+    qemu-system-x86_64 -vga none -m 1G -display none -serial stdio \
         -serial tcp:127.0.0.1:8000,server=on,wait=on \
-        -kernel examples/msections-basic/build/x86_64-qemu/pok.elf
+        -kernel build/x86_64-qemu/examples/msections-basic/pok.elf
 
     qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -display none \
         -serial stdio -serial tcp:127.0.0.1:8000,server=on,wait=on \
-        -kernel examples/msections-basic/build/arm64-qemu/pok.elf
+        -kernel build/arm64-qemu/examples/msections-basic/pok.elf
 
 On arm64 the second serial port exists only if QEMU is given two `-serial`
 options (the `virt` board of a recent QEMU, tested with 11.1, then has a
 second UART, which the kernel finds in the device tree that QEMU passes);
 with one, as in `-nographic`, the GDB partition just idles.
 
-The build also makes `build/<board>/GDB_commands`, a GDB script which
+The build also makes `GDB_commands`, next to the image, a GDB script which
 attaches GDB to every partition, each with the symbols of its `part.elf`.
 It also tells GDB where the sources are, which the debug information names
 with `/jetos` for the top-level directory; without the script, use
 `set substitute-path /jetos <top-level directory>`.
 Connect a GDB which supports the target and has Python (such as
-`gdb-multiarch`; not, e.g., `arm-none-eabi-gdb`) from the example
-directory, with the `pok.elf` and `GDB_commands` of the board QEMU runs
-(with the other board's, GDB misreads the registers, e.g. "Invalid hex
-digit"):
+`gdb-multiarch`; not, e.g., `arm-none-eabi-gdb`), with the `pok.elf` and
+`GDB_commands` of the board QEMU runs (with the other board's, GDB misreads
+the registers, e.g. "Invalid hex digit"):
 
-    # x86_64
-    gdb-multiarch build/x86_64-qemu/pok.elf \
-        -ex 'source build/x86_64-qemu/GDB_commands' \
-        -ex 'target extended-remote 127.0.0.1:8000'
+    make -C examples/msections-basic debug-gdb    # with the host's GDB
 
-    # arm64
-    gdb-multiarch build/arm64-qemu/pok.elf \
-        -ex 'source build/arm64-qemu/GDB_commands' \
+or, without make (on arm64, with `build/arm64-qemu`):
+
+    gdb-multiarch build/x86_64-qemu/examples/msections-basic/pok.elf \
+        -ex 'source build/x86_64-qemu/examples/msections-basic/GDB_commands' \
         -ex 'target extended-remote 127.0.0.1:8000'
 
 `gdb-multiarch` is in the build image; on macOS, run it there (from the
 top-level directory) and connect to QEMU on the host:
 
-    # x86_64
     docker run --rm -it --add-host=host.docker.internal:host-gateway \
-        -v "$PWD:$PWD" -w "$PWD/examples/msections-basic" chpok-build \
-        gdb-multiarch build/x86_64-qemu/pok.elf \
-        -ex 'source build/x86_64-qemu/GDB_commands' \
-        -ex 'target extended-remote host.docker.internal:8000'
-
-    # arm64
-    docker run --rm -it --add-host=host.docker.internal:host-gateway \
-        -v "$PWD:$PWD" -w "$PWD/examples/msections-basic" chpok-build \
-        gdb-multiarch build/arm64-qemu/pok.elf \
-        -ex 'source build/arm64-qemu/GDB_commands' \
+        -v "$PWD:$PWD" -w "$PWD" chpok-build \
+        gdb-multiarch build/x86_64-qemu/examples/msections-basic/pok.elf \
+        -ex 'source build/x86_64-qemu/examples/msections-basic/GDB_commands' \
         -ex 'target extended-remote host.docker.internal:8000'
 
 The system is already running when GDB connects: resume it with
@@ -500,7 +567,7 @@ unfinished and resumes it when another inferior is detached, so resume
 (e.g. `continue`) before `detach inferiors ...`.
 
 QEMU's own gdb stub works on both architectures, without knowledge of the
-partitions (`scons rundbg` and `scons debug` in an example directory).
+partitions (`make run-stopped` and `make debug` in an example directory).
 
 ## Hypervisor
 
@@ -538,10 +605,10 @@ version of LLVM):
     make hv-test                 # the hypervisor tests (tests/hypervisor)
     make BSP=arm64-qemu run-hv   # the same on arm64 (BSP= for any of these)
 
-`make hv` first builds the JetOS projects whose images the configuration
-names, for `BSP`: an image path `.../<project>/build/{bsp}/pok.elf` builds
-`<project>` (`{bsp}` is replaced by `BSP`). Then it builds the hypervisor.
-The results go to `build/<BSP>/` next to the configuration file:
+`make hv` first builds the JetOS projects that the configuration names, for
+`BSP`. Then it builds the hypervisor. The results go to the directory of the
+configuration file under `build/<BSP>/`, for example
+`build/x86_64-qemu/examples/hv-two-vms/`:
 
     hv.elf          the hypervisor, with the VMs' images embedded and
                     its CRC-32 (see Image check below)
@@ -552,26 +619,25 @@ The results go to `build/<BSP>/` next to the configuration file:
     imageN.bin,
     dtbN.bin
 
-`make` and `make clean` skip the `hv-*` directories as examples, because
-they have no `SConstruct`. `make clean` (or `make clean-hv`) removes their
-`build/` directories.
+`make` skips the `hv-*` directories as examples, because they have no
+Makefile. `make clean-hv` removes only what was built of the hypervisor.
 
 `qemu.sh` connects the serial ports in COM order:
 - the hypervisor's console goes to the terminal (stdio);
-- each VM's console goes to the file `build/<vm>.log`;
+- each VM's console goes to the file `<vm>.log` next to `qemu.sh`;
 - each GDB port goes to a TCP port, starting at 8100 (`GDB_PORT` changes
   the first one);
 - unused ports are left unconnected.
 
 To watch a VM's console:
 
-    tail -f examples/hv-two-vms/build/x86_64-qemu/vm1.log
+    tail -f build/x86_64-qemu/examples/hv-two-vms/vm1.log
 
 `HV_COM1`, `HV_COM2`, ... replace the QEMU `-serial` value of a port. For
 example, to type into a VM's console (the JetOS monitor):
 
     HV_COM3=tcp:127.0.0.1:8200,server=on,wait=off \
-        sh examples/hv-two-vms/build/x86_64-qemu/qemu.sh
+        sh build/x86_64-qemu/examples/hv-two-vms/qemu.sh
     nc 127.0.0.1 8200
 
 On x86_64, `qemu.sh` runs all CPUs in one thread of QEMU (`-accel
@@ -634,7 +700,7 @@ address, and the GDT, where the CPU sets the accessed bits. To check a
 file on disk:
 
     python3 hypervisor/hvcrc.py --check \
-        examples/hv-two-vms/build/x86_64-qemu/hv.elf
+        build/x86_64-qemu/examples/hv-two-vms/hv.elf
 
 The CRC is the one of zlib and Ethernet (IEEE 802.3). In an image of this
 size it detects every 1- or 2-bit error and every burst of up to 32 bits;
@@ -654,12 +720,12 @@ an earlier, trusted boot stage.
         <Console Port="COM1"/>
 
         <VM Name="vm1" CPUs="1" Memory="64MiB"
-            Image="../inter_partition_sampling/build/{bsp}/pok.elf">
+            Project="../inter_partition_sampling">
             <Console Port="COM2"/>
         </VM>
 
         <VM Name="vm2" CPUs="2" Memory="32MiB"
-            Image="../msections-wait/build/{bsp}/pok.elf">
+            Project="../msections-wait">
             <Console Port="COM3"/>
             <Gdb Port="COM4"/>
         </VM>
@@ -786,22 +852,22 @@ GDB stops a VM, only that VM stops; the other VMs keep running.
    with one that waits. QEMU then starts no CPU until GDB connects:
 
        HV_COM4=tcp:127.0.0.1:8100,server=on,wait=on \
-           sh examples/hv-two-vms/build/x86_64-qemu/qemu.sh
+           sh build/x86_64-qemu/examples/hv-two-vms/qemu.sh
 
-3. Connect GDB with the VM's image (its example directory, `pok.elf` and
-   `GDB_commands`). For example, for vm2 of `hv-two-vms` (msections-wait,
+3. Connect GDB with the VM's image (`pok.elf` and `GDB_commands` of its
+   project). For example, for vm2 of `hv-two-vms` (msections-wait,
    TCP port 8100), from the top-level directory, through the build image
    on macOS:
 
        docker run --rm -it --add-host=host.docker.internal:host-gateway \
-           -v "$PWD:$PWD" -w "$PWD/examples/msections-wait" chpok-build \
-           gdb-multiarch build/x86_64-qemu/pok.elf \
-           -ex 'source build/x86_64-qemu/GDB_commands' \
+           -v "$PWD:$PWD" -w "$PWD" chpok-build \
+           gdb-multiarch build/x86_64-qemu/examples/msections-wait/pok.elf \
+           -ex 'source build/x86_64-qemu/examples/msections-wait/GDB_commands' \
            -ex 'target extended-remote host.docker.internal:8100'
 
    On a Linux host, run `gdb-multiarch` directly with
-   `target extended-remote 127.0.0.1:8100`. On arm64, use the image's
-   `build/arm64-qemu/` files. Everything in Debugging above works the same
+   `target extended-remote 127.0.0.1:8100`. On arm64, use the files in
+   `build/arm64-qemu/`. Everything in Debugging above works the same
    way (inferiors per partition, breakpoints, `continue` rather than
    `run`, `detach`).
 
@@ -811,12 +877,12 @@ consoles and two GDB ports, the hypervisor console has to go. For example:
 
     <Hypervisor>
         <VM Name="vm1" Memory="64MiB"
-            Image="../inter_partition_sampling/build/{bsp}/pok.elf">
+            Project="../inter_partition_sampling">
             <Console Port="COM1"/>
             <Gdb Port="COM2"/>       <!-- TCP 8100 -->
         </VM>
         <VM Name="vm2" Memory="32MiB"
-            Image="../msections-wait/build/{bsp}/pok.elf">
+            Project="../msections-wait">
             <Console Port="COM3"/>
             <Gdb Port="COM4"/>       <!-- TCP 8101 -->
         </VM>
@@ -832,8 +898,8 @@ directly (`tests/hypervisor/gdb`).
 The hypervisor itself is debugged with QEMU's gdb stub. Each physical CPU
 is a GDB thread:
 
-    sh examples/hv-two-vms/build/x86_64-qemu/qemu.sh -s -S
-    gdb-multiarch examples/hv-two-vms/build/x86_64-qemu/hv.elf \
+    sh build/x86_64-qemu/examples/hv-two-vms/qemu.sh -s -S
+    gdb-multiarch build/x86_64-qemu/examples/hv-two-vms/hv.elf \
         -ex 'target remote 127.0.0.1:1234'
 
 (From the build image: `target remote host.docker.internal:1234`.)
@@ -843,7 +909,7 @@ is a GDB thread:
     hypervisor/config.xsd,      configuration schema and generator (with
     hvconfig.py,                the arm64 ELF loader and device trees)
     templates/hv_config.c.tpl
-    hypervisor/SConstruct       build (bsp= selects the architecture)
+    hypervisor/Makefile         libhv.a (misc/make/hypervisor.mk links it)
     hypervisor/hvcrc.py         image check (CRC-32 written after linking)
     hypervisor/core/            common: CPUs and vCPUs (cpus.c), VM RAM
                                 (vm.c), console (console.c, printf.c),
@@ -921,8 +987,7 @@ message: a failed check executes a trapping instruction (`ud2` on x86_64,
 `brk` on arm64), which the kernel reports as an invalid opcode or an
 exception at an address (`llvm-addr2line -e pok.elf <address>`, in the
 build image, gives the line). The code is about three times larger.
-Changing `SANITIZE` rebuilds every object, so build again without it
-afterwards (`make tests`).
+This build has a directory of its own, `build/<board>-sanitize`.
 
 ### Coverage
 
@@ -984,8 +1049,9 @@ console as text: half a second after every partition has printed its line with
 every board that has a console, in QEMU, or in a VM:
 
     make BSP=<board> COVERAGE=1 tests
-    (for each test: run tests/<test>/build/<board>/pok.elf on the board, wait
-    for the line "@cov end" on its console, and save the output into a file)
+    (for each test: run build/<board>-coverage/tests/<test>/pok.elf on the
+    board, wait for the line "@cov end" on its console, and save the output into
+    a file)
     make BSP=<board> coverage-report LOGS="apex.txt mutex.txt"
 
 The files with the output have to be in the repository, since only that is
@@ -1011,8 +1077,8 @@ A few things aren't measured: the assembly files, which have no counters, the
 hypervisor, and a test that hangs, which prints nothing. The failure of an
 `assert()` counts as an outcome of its condition, which no correct run covers.
 
-Like `SANITIZE`, `COVERAGE` rebuilds every object: build again without it
-afterwards. The two can't be used together.
+Like `SANITIZE`, `COVERAGE` is a build of its own, in
+`build/<board>-coverage`. The two can't be used together.
 
 #### Reading the counters
 
@@ -1073,10 +1139,10 @@ The system requirements (SRQs) are written in DocBook 5, under
 
 | Document | Source | Contents |
 |----------|--------|----------|
-| `docs/JetOS_SRQs.pdf` | `docs/SRQs/JetOS_SRQs.xml`, `docs/SRQs/jetos/` | JetOS: the kernel (`kernel`, with its board support packages, `kernel/bsps`) |
-| `docs/Hypervisor_SRQs.pdf` | `docs/SRQs/Hypervisor_SRQs.xml`, `docs/SRQs/hypervisor/` | the hypervisor (`hypervisor`) |
-| `docs/Libc_SRQs.pdf` | `docs/SRQs/Libc_SRQs.xml`, `docs/SRQs/libc/` | the C library of the partitions (`libpok/libc`) |
-| `docs/Libm_SRQs.pdf` | `docs/SRQs/Libm_SRQs.xml`, `docs/SRQs/libm/` | the mathematical library of the partitions (`libpok/libm`) |
+| `build/docs/JetOS_SRQs.pdf` | `docs/SRQs/JetOS_SRQs.xml`, `docs/SRQs/jetos/` | JetOS: the kernel (`kernel`, with its board support packages, `kernel/bsps`) |
+| `build/docs/Hypervisor_SRQs.pdf` | `docs/SRQs/Hypervisor_SRQs.xml`, `docs/SRQs/hypervisor/` | the hypervisor (`hypervisor`) |
+| `build/docs/Libc_SRQs.pdf` | `docs/SRQs/Libc_SRQs.xml`, `docs/SRQs/libc/` | the C library of the partitions (`libpok/libc`) |
+| `build/docs/Libm_SRQs.pdf` | `docs/SRQs/Libm_SRQs.xml`, `docs/SRQs/libm/` | the mathematical library of the partitions (`libpok/libm`) |
 
 The C library and the mathematical library of libpok follow POSIX.1-2024
 (IEEE Std 1003.1-2024) as a subprofile (see "libpok and POSIX.1-2024").
@@ -1318,19 +1384,19 @@ Doxygen header right before its definition, except the
 `static inline` functions defined in headers, which have a plain comment
 and aren't documented. `make docs` turns
 the headers into two documents per component, its Software Requirements
-Document (SRD), `docs/<component>_SRD.pdf`, and its Software Design
-Document (SDD), `docs/<component>_SDD.pdf`, with Doxygen and LaTeX in the
-build image (`misc/docker/Dockerfile`, which builds Doxygen 1.18 from its
-source release):
+Document (SRD), `<component>_SRD.pdf`, and its Software Design Document
+(SDD), `<component>_SDD.pdf`, with Doxygen and LaTeX in the build image
+(`misc/docker/Dockerfile`, which builds Doxygen 1.18 from its source
+release). All documents are in `build/docs`:
 
 | Component | Documents | Contents |
 |-----------|-----------|----------|
-| `boards` | `docs/boards_SRD.pdf`, `docs/boards_SDD.pdf` | the board support packages (`kernel/bsps`) |
-| `kernel` | `docs/kernel_SRD.pdf`, `docs/kernel_SDD.pdf` | the kernel (`kernel`, without `kernel/bsps`) |
-| `shared` | `docs/shared_SRD.pdf`, `docs/shared_SDD.pdf` | the library and the headers shared by the kernel and the hypervisor (`common`, `include`) |
-| `libpok` | `docs/libpok_SRD.pdf`, `docs/libpok_SDD.pdf` | the library of the partitions (`libpok`) |
-| `syspart` | `docs/syspart_SRD.pdf`, `docs/syspart_SDD.pdf` | the drivers and network components (`syspart`) |
-| `hypervisor` | `docs/hypervisor_SRD.pdf`, `docs/hypervisor_SDD.pdf` | the hypervisor (`hypervisor`) |
+| `boards` | `boards_SRD.pdf`, `boards_SDD.pdf` | the board support packages (`kernel/bsps`) |
+| `kernel` | `kernel_SRD.pdf`, `kernel_SDD.pdf` | the kernel (`kernel`, without `kernel/bsps`) |
+| `shared` | `shared_SRD.pdf`, `shared_SDD.pdf` | the library and the headers shared by the kernel and the hypervisor (`common`, `include`) |
+| `libpok` | `libpok_SRD.pdf`, `libpok_SDD.pdf` | the library of the partitions (`libpok`) |
+| `syspart` | `syspart_SRD.pdf`, `syspart_SDD.pdf` | the drivers and network components (`syspart`) |
+| `hypervisor` | `hypervisor_SRD.pdf`, `hypervisor_SDD.pdf` | the hypervisor (`hypervisor`) |
 
 The functions generated from the C templates of `misc` are in the
 document of the directory that holds the generated file.
@@ -1387,12 +1453,12 @@ are defined in headers). An HLR links its LLRs to the SDD and an LLR its
 HLRs to the SRD (see "Requirements traceability").
 
     make docs                    # build the twelve documents
-    make docs-<name>             # build docs/<name>.pdf only
+    make docs-<name>             # build build/docs/<name>.pdf only
                                  # (e.g. make docs-kernel_SRD)
     make docs-<component>        # build both documents of a component
                                  # (e.g. make docs-kernel)
-    make clean-docs              # remove build/docs and the PDFs
-                                 # (make clean does it too)
+    make clean-docs              # remove build/docs (make clean does it
+                                 # too)
 
 With `NATIVE=1`, the host's `doxygen` and `pdflatex` are used: Doxygen
 1.18 or later is needed (older versions put a table before its heading).
@@ -1589,7 +1655,7 @@ The fields:
   file that defines it, see `misc/docs/srqs.xsl`); the identifiers in
   the titles of the SRQs (`<phrase role="srq">`) are dark red. The links
   between documents name a file in the same directory, so they work
-  while the PDFs stay together in `docs/`, in a viewer that follows
+  while the PDFs stay together in `build/docs/`, in a viewer that follows
   links to other files (Adobe Acrobat Reader, Okular, Evince). Every
   compiled function in `kernel`, `common` and `hypervisor` has both
   fields (`make docs-trace` checks it); a function that is not compiled

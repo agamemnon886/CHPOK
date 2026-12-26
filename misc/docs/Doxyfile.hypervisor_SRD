@@ -23,13 +23,17 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/hypervisor_SRD.pdf, the Software Requirements
+# The configuration of build/docs/hypervisor_SRD.pdf, the Software Requirements
 # Document of the hypervisor (hypervisor/): the description, the parameters
 # and the high level requirements of its functions, built by `make docs`,
 # `make docs-hypervisor_SRD` or `make docs-hypervisor`. Its design, types and
-# macros are in docs/hypervisor_SDD.pdf (misc/docs/Doxyfile.hypervisor_SDD).
-# The settings of an SRD are in misc/docs/Doxyfile.srd, the shared ones in
-# misc/docs/Doxyfile.common, which also explains the input.
+# macros are in build/docs/hypervisor_SDD.pdf
+# (misc/docs/Doxyfile.hypervisor_SDD). The settings of an SRD are in
+# misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common, which
+# also explains the input.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -41,5 +45,5 @@ WARN_LOGFILE           = build/docs/hypervisor_SRD/warnings.log
 # The C files of hypervisor/ (FILE_PATTERNS of Doxyfile.srd).
 INPUT                  = hypervisor
 
-# The LLRs that the HLRs trace to are in docs/hypervisor_SDD.pdf.
+# The LLRs that the HLRs trace to are in build/docs/hypervisor_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{hypervisor_SDD.pdf}"

@@ -40,7 +40,7 @@
     The high level requirements of its functions, which are written in
     the headers of the functions and published in the Software
     Requirements Document of libpok
-    (<filename>docs/libpok_SRD.pdf</filename>), are traced to the
+    (<filename>build/docs/libpok_SRD.pdf</filename>), are traced to the
     requirements of this document. It is also the conformance document
     of the library: it states the choices that POSIX.1-2024 leaves to
     the implementation.</para>

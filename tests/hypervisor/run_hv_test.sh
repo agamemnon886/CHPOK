@@ -30,8 +30,11 @@
 # Modified by Kirill Brazhnikov, 2026-11-08: BSP selects the hypervisor
 # that is tested (x86_64-qemu or arm64-qemu), built in build/$BSP/.
 #
+# Modified by Kirill Brazhnikov, 2026-12-26: the hypervisors and the logs are in
+# build/ (OUT, SANITIZE; see tests/board.sh).
+#
 # Runs the hypervisor tests: each directory here holds a configuration
-# whose build/$BSP/qemu.sh (made by make hv-test, or make hv
+# whose qemu.sh (made in build/ by make hv-test, or make hv
 # HV_CONFIG=...) is run in QEMU on the host, one after another.
 #
 #   apex-mutex  tests/apex and tests/mutex pass side by side
@@ -49,6 +52,8 @@
 #   TIMEOUT   seconds to wait for each case (default 120)
 #   VERBOSE   1: show the logs of each case (default 0)
 #   NATIVE    passed on to run_gdb_test.sh
+#   SANITIZE  1: built with SANITIZE=1
+#   OUT       the directory of the build, if not build/<board>
 #   PORT      first TCP port used (default 8160)
 
 set -u
@@ -61,18 +66,7 @@ verbose=${VERBOSE:-0}
 port=${PORT:-8160}
 cases=${*:-$(cd "$dir" && for c in */config.xml; do dirname "$c"; done)}
 
-case "$bsp" in
-    x86_64-qemu) qemu=qemu-system-x86_64 ;;
-    arm64-qemu)  qemu=qemu-system-aarch64 ;;
-    *)
-        echo "$0: unknown BSP=$bsp; use x86_64-qemu or arm64-qemu" >&2
-        exit 2
-        ;;
-esac
-if ! command -v $qemu > /dev/null; then
-    echo "$0: $qemu not found" >&2
-    exit 2
-fi
+. "$root/tests/board.sh"
 
 show_logs() {
     [ "$verbose" = 1 ] || return 0
@@ -92,7 +86,7 @@ count() {
 # Start the case's QEMU in the background: qemu_pid. The hypervisor
 # console goes to $build/hv.log, the VM consoles to $build/<vm>.log.
 start_qemu() {
-    build=$dir/$1/build/$bsp
+    build=$out/tests/hypervisor/$1
     if [ ! -x "$build/qemu.sh" ] || [ ! -f "$build/hv.elf" ]; then
         echo "$0: $build/hv.elf not found; build it with:" \
             "make hv-test BSP=$bsp" >&2
@@ -122,7 +116,7 @@ wait_until() {
 }
 
 expected_done() {
-    ls "$root/tests/$1"/*/SConscript 2> /dev/null | wc -l | tr -d ' '
+    ls "$root/tests/$1"/*/config.xml 2> /dev/null | wc -l | tr -d ' '
 }
 
 # A JetOS test's console: all partitions done, no failure.
@@ -178,7 +172,7 @@ crc_of() {
 
 case_bad_crc() {
     # The image as built: the check passes and the VM starts.
-    crc=$(crc_of "$dir/bad-crc/build/$bsp/hv.elf") || return 1
+    crc=$(crc_of "$out/tests/hypervisor/bad-crc/hv.elf") || return 1
     set -- $crc
     start_qemu bad-crc
     wait_until "grep -aqs 'mutex: starts on CPU' $build/hv.log"
@@ -217,8 +211,8 @@ case_bad_crc() {
 }
 
 case_gdb() {
-    build=$dir/gdb/build/$bsp
-    BSP=$bsp VERBOSE=$verbose GDB_PORT=$((port + 1)) \
+    build=$out/tests/hypervisor/gdb
+    OUT=$out BSP=$bsp VERBOSE=$verbose GDB_PORT=$((port + 1)) \
         TIMEOUT=$timeout HV_QEMU="$build/qemu.sh" \
         "$root/tests/gdbserver/run_gdb_test.sh"
 }
@@ -226,9 +220,9 @@ case_gdb() {
 # Where a case leaves its logs.
 logs_of() {
     if [ "$1" = gdb ]; then
-        echo "$root/tests/gdbserver/build/$bsp/gdb-test-hv*"
+        echo "$out/tests/gdbserver/gdb-test-hv*"
     else
-        echo "$dir/$1/build/$bsp"
+        echo "$out/tests/hypervisor/$1"
     fi
 }
 

@@ -34,6 +34,8 @@
 #   VERBOSE   1: show the output of the test while it runs (default 0)
 #   COVERAGE  1: the test was built with COVERAGE=1: wait for the counters
 #             that the kernel prints after the test (tests/coverage)
+#   SANITIZE  1: the test was built with SANITIZE=1
+#   OUT       the directory of the build, if not build/<board> (see board.sh)
 #
 # The test passes if every partition prints its "DONE: 0 failure(s)" line
 # and no line contains ": FAIL" (a failed check). Exit status: 0 passed,
@@ -45,6 +47,10 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: with COVERAGE=1, the test ends with
 # the counters that the kernel prints.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the image and the log are in build/
+# (OUT, SANITIZE); how QEMU runs the board is in the bsp.mk of the board
+# (board.sh).
 
 set -u
 
@@ -58,17 +64,13 @@ bsp=${2:-x86_64-qemu}
 timeout=${TIMEOUT:-60}
 verbose=${VERBOSE:-0}
 coverage=${COVERAGE:-0}
-dir=$(cd "$(dirname "$0")" && pwd)/$name
-elf=$dir/build/$bsp/pok.elf
-log=$dir/build/$bsp/test.log
+root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/tests/board.sh"
+dir=$root/tests/$name
+elf=$out/tests/$name/pok.elf
+log=$out/tests/$name/test.log
 
-case $bsp in
-    x86_64-qemu) qemu="qemu-system-x86_64 -vga none" ;;
-    arm64-qemu)  qemu="qemu-system-aarch64 -M virt -cpu cortex-a53" ;;
-    *) echo "$0: unknown board $bsp" >&2; exit 2 ;;
-esac
-
-if [ ! -f "$dir/SConstruct" ]; then
+if [ ! -f "$dir/Makefile" ]; then
     echo "$0: no test tests/$name" >&2
     exit 2
 fi
@@ -76,13 +78,9 @@ if [ ! -f "$elf" ]; then
     echo "$0: $elf not found; build it with: make BSP=$bsp run-$name" >&2
     exit 2
 fi
-if ! command -v "${qemu%% *}" > /dev/null; then
-    echo "$0: ${qemu%% *} not found" >&2
-    exit 2
-fi
 
-# One "DONE:" line per partition (the directories with a SConscript).
-expected=$(ls "$dir"/*/SConscript 2> /dev/null | wc -l | tr -d ' ')
+# One "DONE:" line per partition (the directories with a config.xml).
+expected=$(ls "$dir"/*/config.xml 2> /dev/null | wc -l | tr -d ' ')
 
 # With COVERAGE=1: whether the kernel has printed all counters.
 has_counters() {
@@ -108,7 +106,7 @@ show_new_lines() {
 
 # The lines of the last run mustn't be taken for this one's.
 : > "$log"
-$qemu -m 1G -nographic -kernel "$elf" > "$log" 2>&1 < /dev/null &
+$qemu -nographic -kernel "$elf" > "$log" 2>&1 < /dev/null &
 qemu_pid=$!
 
 # QEMU ignores SIGALRM, so wait here and kill it when the test is done,

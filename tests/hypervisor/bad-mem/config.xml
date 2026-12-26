@@ -28,6 +28,9 @@
   Modified by Kirill Brazhnikov, 2026-11-08: the images are built for
   the hypervisor's BSP ({bsp}).
 
+  Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
+  image; make puts the image into build/.
+
   Hypervisor test: VM "small" has too little RAM for its partitions
   (JetOS puts them at 16 MiB), so it stops with a nested page fault; VM
   "mutex" must not be affected. On arm64 the fault is a stage-2
@@ -37,12 +40,12 @@
     <Console Port="COM1"/>
 
     <VM Name="small" Memory="16MiB"
-        Image="../../../examples/memblocks/build/{bsp}/pok.elf">
+        Project="../../../examples/memblocks">
         <Console Port="COM2"/>
     </VM>
 
     <VM Name="mutex" Memory="64MiB"
-        Image="../../mutex/build/{bsp}/pok.elf">
+        Project="../../mutex">
         <Console Port="COM3"/>
     </VM>
 </Hypervisor>

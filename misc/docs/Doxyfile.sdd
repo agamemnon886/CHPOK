@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The settings shared by the Software Design Documents (SDD) of the
-# components, docs/<component>_SDD.pdf: everything that the headers
+# components, build/docs/<component>_SDD.pdf: everything that the headers
 # document except the high level requirements (HLRs) of the functions,
 # which are in the SRD (misc/docs/Doxyfile.srd): the types, the macros,
 # and the description, the parameters, the return value, the global and
@@ -43,6 +43,9 @@
 # (\jetosplainreqs, in Doxyfile.common), their trace lists shifted right,
 # with an empty line before Traced From: (traced_from, traces_to:
 # \jetostrace, in Doxyfile.common).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.common
 

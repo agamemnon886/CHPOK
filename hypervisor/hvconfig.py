@@ -33,7 +33,7 @@
 #
 # Hypervisor configuration generator.
 #
-#   hvconfig.py [--bsp BSP] CONFIG.xml OUTDIR
+#   hvconfig.py [--bsp BSP] [--build DIR] CONFIG.xml OUTDIR
 #                                   check the configuration and its images
 #                                   and write, into OUTDIR:
 #       hv_config.c   the VM table (templates/hv_config.c.tpl)
@@ -42,14 +42,14 @@
 #       imageN.bin    what a loader would load of VM N's image
 #       dtbN.bin      (arm64) the device tree of VM N
 #       qemu.sh       the QEMU command that runs the hypervisor
-#   hvconfig.py [--bsp BSP] --projects CONFIG.xml
-#                                   print the project directories that
-#                                   build the images (the part of each
-#                                   image path before its last /build/)
+#       generated.d   a rule for make: the files that these are made of
+#   hvconfig.py --projects CONFIG.xml...
+#                                   print the projects that build the
+#                                   images of the configurations
 #
 # BSP is x86_64-qemu (default) or arm64-qemu; the images must be built for
-# it. {bsp} in an Image attribute is replaced by BSP, so that one
-# configuration serves both.
+# it. A VM names the project of its image (Project) or an image (Image, in
+# which {bsp} is replaced by BSP), so that one configuration serves both.
 #
 # x86_64: the images are loaded like QEMU's Multiboot loader does it: the
 # Multiboot header's a.out kludge addresses give the bytes of the file to
@@ -63,23 +63,30 @@
 # also without the packages that it imports; so does a call without arguments.
 # On x86_64, qemu.sh runs all CPUs in one thread of QEMU: with a thread for
 # each CPU, QEMU can lose the nested paging of the VM on CPU 0.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
+# image, which is in the directory of the build (--build); writes generated.d;
+# --projects takes several configurations and names the projects from the
+# top-level directory.
 
 import os
 import struct
 import sys
 
 HELP = '''\
-Usage: python3 hypervisor/hvconfig.py [--bsp BSP] CONFIG.xml OUTDIR
-       python3 hypervisor/hvconfig.py [--bsp BSP] --projects CONFIG.xml
+Usage: python3 hypervisor/hvconfig.py [--bsp BSP] [--build DIR] CONFIG.xml DIR
+       python3 hypervisor/hvconfig.py --projects CONFIG.xml...
        python3 hypervisor/hvconfig.py -h | --help
 
 Checks a configuration of the hypervisor and the images of its VMs, and writes
-what the build needs of them into OUTDIR: hv_config.c, hv_images.S, the images
-and qemu.sh, which runs the hypervisor.
+what the build needs of them into DIR: hv_config.c, hv_images.S, the images and
+qemu.sh, which runs the hypervisor.
 
 Options:
   --bsp BSP    the board: x86_64-qemu (the default) or arm64-qemu
-  --projects   only print the directories of the projects that build the images
+  --build DIR  what make has built for the board (build/BSP), with the images of
+               the projects that the configuration names
+  --projects   only print the projects that build the images
   -h, --help   show this help
 
 make hv runs it. How to run it by hand, from the top-level directory, in the
@@ -104,6 +111,9 @@ except ImportError as e:
     sys.exit('hvconfig.py: %s (see --help)' % e)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SCHEMA = os.path.join(HERE, 'config.xsd')
+TEMPLATE = os.path.join(HERE, 'templates', 'hv_config.c.tpl')
 
 MAX_VMS = 8
 LARGE_PAGE = 2 << 20
@@ -177,11 +187,26 @@ def port_name(element):
 
 
 class VM(object):
-    def __init__(self, index, element, config_dir, bsp):
+    def __init__(self, index, element, config_dir, bsp, build):
         self.index = index
         self.name = element.get('Name')
-        self.image = os.path.normpath(os.path.join(
-            config_dir, element.get('Image').replace('{bsp}', bsp)))
+        self.project = element.get('Project')
+        self.image = element.get('Image')
+        if (self.project is None) == (self.image is None):
+            raise ConfigError('VM %s has either a Project or an Image'
+                              % self.name)
+        if self.project is not None:
+            self.project = os.path.normpath(os.path.join(config_dir,
+                                                         self.project))
+            if build is None:
+                # Where SCons builds it.
+                build = os.path.join(self.project, 'build', bsp)
+            else:
+                build = os.path.join(build, os.path.relpath(self.project, ROOT))
+            self.image = os.path.join(build, 'pok.elf')
+        else:
+            self.image = os.path.normpath(os.path.join(
+                config_dir, self.image.replace('{bsp}', bsp)))
         self.memory = parse_size(element.get('Memory'))
         self.cpus = int(element.get('CPUs', '1'))
         console = element.find('Console')
@@ -199,7 +224,7 @@ class VM(object):
 
 
 class Config(object):
-    def __init__(self, path, bsp='x86_64-qemu'):
+    def __init__(self, path, bsp='x86_64-qemu', build=None):
         if bsp not in TARGETS:
             raise ConfigError('unknown BSP %s (x86_64-qemu or arm64-qemu)'
                               % bsp)
@@ -207,8 +232,7 @@ class Config(object):
         self.path = os.path.abspath(path)
         self.dir = os.path.dirname(self.path)
         try:
-            schema = etree.XMLSchema(etree.parse(os.path.join(HERE,
-                                                              'config.xsd')))
+            schema = etree.XMLSchema(etree.parse(SCHEMA))
             tree = etree.parse(self.path)
         except (OSError, etree.XMLSyntaxError) as e:
             raise ConfigError(str(e))
@@ -217,7 +241,7 @@ class Config(object):
         root = tree.getroot()
         console = root.find('Console')
         self.console = port_name(console) if console is not None else None
-        self.vms = [VM(i, e, self.dir, bsp)
+        self.vms = [VM(i, e, self.dir, bsp, build)
                     for i, e in enumerate(root.findall('VM'))]
 
     def check(self):
@@ -596,9 +620,9 @@ def generate(config, outdir):
             write_if_changed(vm.dtb_bin, vm.dtb)
 
     env = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(os.path.join(HERE, 'templates')),
+        loader=jinja2.FileSystemLoader(os.path.dirname(TEMPLATE)),
         keep_trailing_newline=True)
-    text = env.get_template('hv_config.c.tpl').render(
+    text = env.get_template(os.path.basename(TEMPLATE)).render(
         config=config, source=os.path.relpath(config.path, HERE))
     write_if_changed(os.path.join(outdir, 'hv_config.c'), text)
 
@@ -638,6 +662,14 @@ def generate(config, outdir):
     write_if_changed(os.path.join(outdir, 'qemu.sh'),
                      '\n'.join(script) + '\n', 0o755)
 
+    # The rule for make (misc/make/hypervisor.mk). Each file also gets a rule
+    # without a command: make then goes on if one is deleted.
+    files = [config.path, os.path.abspath(__file__), SCHEMA, TEMPLATE] + [
+        vm.image for vm in config.vms]
+    rule = os.path.join(outdir, 'generated')
+    write_if_changed(rule + '.d', '%s: %s\n%s' % (
+        rule, ' '.join(files), ''.join('%s:\n' % f for f in files)))
+
 
 def image_paths(path, bsp='x86_64-qemu'):
     """Image files of a configuration (for build dependencies)."""
@@ -646,21 +678,22 @@ def image_paths(path, bsp='x86_64-qemu'):
 
 def main(argv):
     args = argv[1:]
-    bsp = 'x86_64-qemu'
-    if len(args) >= 2 and args[0] == '--bsp':
-        bsp = args[1]
+    options = {'--bsp': 'x86_64-qemu', '--build': None}
+    while len(args) >= 2 and args[0] in options:
+        options[args[0]] = args[1]
         args = args[2:]
     try:
-        if len(args) == 2 and args[0] == '--projects':
-            for image in image_paths(args[1], bsp):
-                marker = os.sep + 'build' + os.sep
-                if marker in image:
-                    print(image[:image.rindex(marker)])
+        if args[:1] == ['--projects'] and len(args) > 1:
+            projects = []
+            for path in args[1:]:
+                projects += [os.path.relpath(vm.project, ROOT)
+                             for vm in Config(path).vms if vm.project]
+            print(' '.join(sorted(set(projects))))
             return 0
         if len(args) != 2 or args[0].startswith('-'):
             print(HELP, end='', file=sys.stderr)
             return 2
-        config = Config(args[0], bsp)
+        config = Config(args[0], options['--bsp'], options['--build'])
         config.check()
         generate(config, args[1])
     except ConfigError as e:

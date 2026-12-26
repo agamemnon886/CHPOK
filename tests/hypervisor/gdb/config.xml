@@ -28,6 +28,9 @@
   Modified by Kirill Brazhnikov, 2026-11-08: the image is built for the
   hypervisor's BSP ({bsp}).
 
+  Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
+  image; make puts the image into build/.
+
   Hypervisor test: tests/gdbserver/run_gdb_test.sh with the test running
   as a VM. The VM's serial ports are the host's COM1 and COM2, which it
   uses directly (no forwarding), as without the hypervisor (on arm64:
@@ -39,7 +42,7 @@
     <Console Port="COM3"/>
 
     <VM Name="gdb" Memory="64MiB"
-        Image="../../gdbserver/build/{bsp}/pok.elf">
+        Project="../../gdbserver">
         <Console Port="COM1"/>
         <Gdb Port="COM2"/>
     </VM>

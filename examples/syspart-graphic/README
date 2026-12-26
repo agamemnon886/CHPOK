@@ -67,7 +67,7 @@ From the top-level directory:
     make syspart-graphic
 
     qemu-system-x86_64 -vga std -m 1G -serial stdio \
-        -kernel examples/syspart-graphic/build/x86_64-qemu/pok.elf
+        -kernel build/x86_64-qemu/examples/syspart-graphic/pok.elf
 
 The picture is in QEMU's window, the output of P2 in the terminal. Quit
 with Ctrl-C in the terminal.
@@ -76,9 +76,9 @@ On a computer without a display, QEMU can save the picture to a file, and
 the output to another one:
 
     qemu-system-x86_64 -vga std -m 1G -display none -monitor stdio \
-        -serial file:examples/syspart-graphic/build/serial.log \
-        -kernel examples/syspart-graphic/build/x86_64-qemu/pok.elf
-    (qemu) screendump examples/syspart-graphic/build/airplane.ppm
+        -serial file:build/serial.log \
+        -kernel build/x86_64-qemu/examples/syspart-graphic/pok.elf
+    (qemu) screendump build/airplane.ppm
     (qemu) quit
 
 Expected output:

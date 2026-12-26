@@ -34,16 +34,9 @@ benchmarks).
 Build and run
 -------------
 
-From the top-level directory (builds every benchmark; QEMU needs only the one):
+In this directory (make alone only builds it):
 
-    make benchmarks                     # x86_64
-    make BSP=arm64-qemu benchmarks      # arm64
+    make run                        # x86_64
+    make run BSP=arm64-qemu         # arm64
 
-    qemu-system-x86_64 -vga none -m 1G -nographic \
-        -kernel benchmark/A653_Benchmarks/LMS/build/x86_64-qemu/pok.elf
-    qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic \
-        -kernel benchmark/A653_Benchmarks/LMS/build/arm64-qemu/pok.elf
-
-To build only this benchmark, run "scons bsp=x86_64-qemu" (or bsp=arm64-qemu)
-in this directory with POK_PATH set. The benchmark runs forever; quit QEMU with
-Ctrl-A X.
+The benchmark runs forever; quit QEMU with Ctrl-A X.

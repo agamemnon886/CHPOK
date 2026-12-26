@@ -23,8 +23,8 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/syspart_SDD.pdf, the Software Design Document of
-# the system partitions' code (syspart/: drivers and network components): its
+# The configuration of build/docs/syspart_SDD.pdf, the Software Design Document
+# of the system partitions' code (syspart/: drivers and network components): its
 # functions without their high level requirements, its types and its macros,
 # built by `make docs`, `make docs-syspart_SDD` or `make docs-syspart`. The
 # settings of an SDD are in misc/docs/Doxyfile.sdd, the shared ones in
@@ -35,6 +35,9 @@
 # the description, the parameters and the high level requirements of the
 # functions (misc/docs/Doxyfile.syspart_SRD), and syspart_SDD.pdf, everything
 # but the high level requirements.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -47,5 +50,5 @@ WARN_LOGFILE           = build/docs/syspart_SDD/warnings.log
 # macros.
 INPUT                  = syspart misc/docs/groups.dox
 
-# The HLRs that the LLRs are traced from are in docs/syspart_SRD.pdf.
+# The HLRs that the LLRs are traced from are in build/docs/syspart_SRD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{syspart_SRD.pdf}"

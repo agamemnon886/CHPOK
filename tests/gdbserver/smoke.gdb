@@ -17,13 +17,15 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: that 'next' is in smoke.py
 # (interrupt_step()), which runs it again if GDB itself has taken the Ctrl-C.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: $GDB_COMMANDS, the script that make
+# has written for GDB, is given instead of the board.
 
 set pagination off
 set confirm off
 python
 import os
-bsp = os.environ.get("GDB_BSP", "x86_64-qemu")
-gdb.execute("source build/%s/GDB_commands" % bsp)
+gdb.execute("source " + os.environ["GDB_COMMANDS"])
 end
 source smoke.py
 

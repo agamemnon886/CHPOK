@@ -29,7 +29,7 @@
   The System Requirements of the C library of the partitions
   (libpok/libc): the book, which includes one file of docs/SRQs/libc per
   chapter. `make docs` (or `make docs-Libc_SRQs`) builds
-  docs/Libc_SRQs.pdf from it.
+  build/docs/Libc_SRQs.pdf from it.
 -->
 <book xmlns="http://docbook.org/ns/docbook"
       xmlns:xi="http://www.w3.org/2001/XInclude"

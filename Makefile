@@ -23,15 +23,15 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# Builds the examples under examples/ with scons. By default each build
-# runs inside a Docker container (see misc/docker/Dockerfile), so the
-# only host requirements are make and Docker. Works on macOS and Linux.
+# Builds, tests and documents JetOS and its hypervisor. By default, everything
+# that needs the tools of the build runs in a Docker container (see
+# misc/docker/Dockerfile), so the only host requirements are make and Docker,
+# and QEMU to run the images. Works on macOS and Linux.
 #
 # Usage:
 #   make / make all      # build all examples
 #   make <name>          # build examples/<name> only (e.g. make memblocks)
-#   make clean           # clean all builds: examples, tests, benchmarks,
-#                        # hypervisor and documentation
+#   make clean           # remove everything that was built (build/)
 #   make clean-<name>    # clean examples/<name> only
 #   make list            # list available example names
 #   make benchmarks      # build all benchmarks under benchmark/
@@ -47,17 +47,21 @@
 #                        # hypervisor target)
 #   make hv-test         # run the hypervisor tests (tests/hypervisor)
 #   make clean-hv        # clean the hypervisor builds
+#   make regenerate      # make the generated files of the source tree again
+#                        # after a change of their sources or templates
+#   make check-generated # check that they are what these give (every build
+#                        # does it first)
 #   make docs            # build the documentation of the C functions, two
 #                        # PDFs per component (boards, kernel, shared,
 #                        # libpok, syspart, hypervisor):
-#                        # docs/<component>_SRD.pdf (the requirements) and
-#                        # docs/<component>_SDD.pdf (the design)
+#                        # build/docs/<component>_SRD.pdf (the requirements)
+#                        # and build/docs/<component>_SDD.pdf (the design)
 #                        # (misc/docs, in Docker)
 #                        # and the system requirements documents
-#                        # docs/JetOS_SRQs.pdf, Hypervisor_SRQs.pdf,
+#                        # build/docs/JetOS_SRQs.pdf, Hypervisor_SRQs.pdf,
 #                        # Libc_SRQs.pdf and Libm_SRQs.pdf
 #                        # (docs/SRQs, DocBook 5)
-#   make docs-<name>     # build docs/<name>.pdf only
+#   make docs-<name>     # build build/docs/<name>.pdf only
 #                        # (e.g. make docs-kernel_SRD)
 #   make docs-<component> # build both documents of a component
 #                        # (e.g. make docs-kernel)
@@ -74,19 +78,24 @@
 #                        # source: <image>.lst
 #   make stack-report    # work out how much of its stacks every image that is
 #                        # built under LIST needs at most: <image>.stack
-#   make clean-docs      # remove the documentation build and the PDFs
+#   make clean-docs      # remove the documentation
 #   make help            # show this help
+#
+# make also works in the directory of an example, a test, a benchmark or a
+# library: it builds only that (make run runs it, see misc/make/project.mk).
 #
 # Variables:
 #   BSP=<board>          # target board: x86_64-qemu (default) or arm64-qemu
-#   NATIVE=1             # skip Docker, run scons directly on the host, with
-#                        # the LLVM on PATH, which must be the version of
+#   NATIVE=1             # skip Docker, run everything on the host, with the
+#                        # LLVM on PATH, which must be the version of
 #                        # misc/toolchain.py
 #   VERBOSE=0            # make run: show only the result of each test, not
 #                        # the output of the running test (VERBOSE=1, default)
+#   V=1                  # show the commands of the compiler and of the linker
+#   JOBS=<number>        # commands at a time in Docker (by default as many as
+#                        # its processors)
 #   SANITIZE=1           # the C code traps on undefined behaviour
-#                        # (-fsanitize=undefined, for testing only; the
-#                        # objects are rebuilt when it changes)
+#                        # (-fsanitize=undefined, for testing only)
 #   COVERAGE=1           # the code of the kernel and of libpok counts what
 #                        # runs of it (make coverage sets it)
 #   HV=<name>            # hypervisor configuration
@@ -94,11 +103,10 @@
 #                        # hv-two-vms); HV_CONFIG=<file> gives any other one
 #                        # in the repository (Docker mounts only that)
 #
-# The syspart-* examples use x86_64-only drivers (PCI, virtio-net), so they
-# are not built for arm64-qemu.
-#
-# POK_PATH, required by every example's SConstruct, is derived from this
-# Makefile's location.
+# What is built is in build/<board>/, for SANITIZE=1 in build/<board>-sanitize/
+# and for COVERAGE=1 in build/<board>-coverage/: the image of examples/mutex is
+# build/x86_64-qemu/examples/mutex/pok.elf. Nothing is written into the sources
+# (Docker mounts them read-only).
 #
 # Modified by Kirill Brazhnikov, 2026-11-01: added the tests, run,
 # run-<name> and clean-tests targets for the tests under tests/; make run
@@ -192,360 +200,202 @@
 # code of the images with its source; make coverage measures what the tests run
 # of the kernel and of libpok; make stack-report works out what the images need
 # of their stacks.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: everything is built with make (each
+# library and each project has a Makefile, whose common parts are in misc/make)
+# instead of scons, into build/; the builds of both boards, with SANITIZE=1 and
+# with COVERAGE=1 are next to each other. make regenerate and make
+# check-generated are for the generated files of the source tree. The documents
+# are in build/docs, their rules in misc/make/docs.mk. V=1 and JOBS are new.
 
-POK_PATH := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-export POK_PATH
+include misc/make/config.mk
 
-EXAMPLES_DIR := examples
-EXAMPLES := $(sort $(notdir $(patsubst %/,%,$(dir $(wildcard $(EXAMPLES_DIR)/*/SConstruct)))))
+.DEFAULT_GOAL := all
 
-# Benchmark projects under benchmark/: directories with an SConstruct but
-# no SConscript (their partition directories have both).
-BENCH_DIR := benchmark
-BENCH_SCONSTRUCTS := $(wildcard $(BENCH_DIR)/*/SConstruct $(BENCH_DIR)/*/*/SConstruct \
-	$(BENCH_DIR)/*/*/*/SConstruct)
-BENCH_PARTITIONS := $(dir $(wildcard $(BENCH_DIR)/*/*/SConscript \
-	$(BENCH_DIR)/*/*/*/SConscript $(BENCH_DIR)/*/*/*/*/SConscript))
-BENCHMARKS := $(sort $(patsubst %/,%,$(filter-out $(BENCH_PARTITIONS),$(dir $(BENCH_SCONSTRUCTS)))))
+# The projects: the directories with a Makefile.
+projects = $(patsubst %/Makefile,%,$(sort $(wildcard $(1))))
+EXAMPLES := $(patsubst examples/%,%,$(call projects,examples/*/Makefile))
+TESTS := $(patsubst tests/%,%,$(call projects,tests/*/Makefile))
 
-# Tests under tests/: one project per directory, run in QEMU by
-# tests/run_test.sh (see tests/README).
-TESTS_DIR := tests
-TESTS := $(sort $(notdir $(patsubst %/,%,$(dir $(wildcard $(TESTS_DIR)/*/SConstruct)))))
-
-SCONS := scons
-BSPS := x86_64-qemu arm64-qemu
-BSP ?= x86_64-qemu
-# SANITIZE=1: the C code traps on undefined behaviour (misc/SConscript,
-# hypervisor/SConstruct).
-SANITIZE ?= 0
-# COVERAGE=1: the code of the kernel and of the libraries counts what runs of it
-# (make coverage).
-COVERAGE ?= 0
-SCONS_ARGS := bsp=$(BSP) sanitize=$(SANITIZE) coverage=$(COVERAGE)
-
-# Examples built by `make all` for the selected board.
-ifeq ($(BSP),arm64-qemu)
-BSP_EXAMPLES := $(filter-out syspart-%,$(EXAMPLES))
-else
-BSP_EXAMPLES := $(EXAMPLES)
-endif
-
+# The build runs as the host user so that, on Linux, its files are not owned by
+# root. The source tree has the same path inside the container, so the names in
+# the messages are right on the host too. It is mounted read-only, except for
+# build/.
 DOCKER ?= docker
 DOCKER_IMAGE := chpok-build
 DOCKER_DIR := misc/docker
+DOCKER_RUN = $(DOCKER) run --rm --user $(shell id -u):$(shell id -g) \
+	-w "$(ROOT)" -v "$(ROOT):$(ROOT):ro" -v "$(ROOT)/build:$(ROOT)/build"
+export BSP SANITIZE COVERAGE JOBS
 
-# The source tree is mounted at the same path inside the container, so
-# absolute paths recorded by scons stay valid for native builds too. The
-# build runs as the host user so that, on Linux, generated files are not
-# owned by root.
-DOCKER_RUN := $(DOCKER) run --rm \
-	--user $(shell id -u):$(shell id -g) \
-	-v "$(POK_PATH):$(POK_PATH)" \
-	-e POK_PATH="$(POK_PATH)" \
-	$(DOCKER_IMAGE)
-
-# All examples compile the kernel and libpok into the same shared
-# $(POK_PATH)/build/ directory, so example builds must not run
-# concurrently.
-.NOTPARALLEL:
-
-.PHONY: all clean list help docker-image benchmarks clean-benchmarks \
-	tests run gdb-test coverage coverage-report clean-tests \
-	$(addprefix run-,$(TESTS)) \
-	$(EXAMPLES) $(addprefix clean-,$(EXAMPLES))
-
-all: $(BSP_EXAMPLES)
-
-help:
-	@echo "Usage:"
-	@echo "  make / make all      Build all examples"
-	@echo "  make <name>          Build one example (e.g. make memblocks)"
-	@echo "  make clean           Clean all builds (examples, tests,"
-	@echo "                       benchmarks, hypervisor, docs)"
-	@echo "  make clean-<name>    Clean one example"
-	@echo "  make list            List available example names"
-	@echo "  make benchmarks      Build all benchmarks (benchmark/)"
-	@echo "  make clean-benchmarks Clean all benchmarks"
-	@echo "  make tests           Build all tests (tests/)"
-	@echo "  make run             Build and run all tests in QEMU"
-	@echo "  make run-<name>      Build and run one test (e.g. make run-mutex)"
-	@echo "  make gdb-test        Run tests/gdbserver with GDB"
-	@echo "  make coverage        Measure what the tests run of the kernel"
-	@echo "                       and of libpok (MC/DC): build/coverage;"
-	@echo "                       TESTS=<name> for only one test"
-	@echo "  make coverage-report LOGS=<files>"
-	@echo "                       The report from the console output of"
-	@echo "                       tests that have run on a board"
-	@echo "  make clean-tests     Clean all tests"
-	@echo "  make docker-image    (Re)build the Docker build image"
-	@echo "  make hv              Build the hypervisor (configuration HV)"
-	@echo "  make run-hv          Build and run the hypervisor in QEMU"
-	@echo "  make BSP=arm64-qemu run-hv"
-	@echo "                       The same on arm64 (any hv target)"
-	@echo "  make hv-test         Run the hypervisor tests"
-	@echo "  make clean-hv        Clean the hypervisor builds"
-	@echo "  make docs            Build the function docs, two per"
-	@echo "                       component: docs/<component>_SRD.pdf"
-	@echo "                       (requirements) and _SDD.pdf (design),"
-	@echo "                       and the system requirements:"
-	@echo "                       docs/JetOS_SRQs.pdf,"
-	@echo "                       Hypervisor_SRQs.pdf, Libc_SRQs.pdf"
-	@echo "                       and Libm_SRQs.pdf"
-	@echo "  make docs-<name>     Build one of them"
-	@echo "                       (e.g. make docs-kernel_SRD)"
-	@echo "  make docs-<component> Build both documents of a component"
-	@echo "                       (e.g. make docs-kernel)"
-	@echo "  make docs-srqs       Build the system requirements only"
-	@echo "  make docs-trace      Check the traceability of the"
-	@echo "                       requirements"
-	@echo "  make clean-docs      Remove the documentation build and PDFs"
-	@echo "  make objlist         List the machine code of the images under"
-	@echo "                       LIST with its source (<image>.lst)"
-	@echo "  make stack-report    Show what the images under LIST need of"
-	@echo "                       their stacks (<image>.stack)"
-	@echo "  make help            Show this help"
-	@echo ""
-	@echo "Variables:"
-	@echo "  BSP=<board>          Target board: x86_64-qemu (default) or arm64-qemu"
-	@echo "  NATIVE=1             Run scons on the host instead of in Docker"
-	@echo "  VERBOSE=0            make run: show only the test results"
-	@echo "  SANITIZE=1           C code traps on undefined behaviour"
-	@echo "  HV=<name>            Hypervisor config (default hv-two-vms)"
-	@echo "  LIST=<directory>     Projects of objlist and stack-report"
-	@echo "                       (default examples)"
-	@echo ""
-	@echo "Examples:"
-	@for e in $(EXAMPLES); do echo "  $$e"; done
-	@echo ""
-	@echo "Tests:"
-	@for t in $(TESTS); do echo "  $$t"; done
-
+# $(INSIDE) '<command>': a command of the shell where the tools are.
 ifdef NATIVE
+PREPARE :=
+INSIDE := sh -ec
+else
+PREPARE := build-image build-directory
+INSIDE = $(DOCKER_RUN) $(DOCKER_IMAGE) sh -ec
+endif
+
+# Every build brings the image up to date first, which takes no time if nothing
+# has changed. The first time, it shows the progress: it takes several minutes.
+.PHONY: docker-image build-image build-directory
+docker-image:
+	$(DOCKER) build -t $(DOCKER_IMAGE) $(DOCKER_DIR)
+build-image:
+	@if $(DOCKER) image inspect $(DOCKER_IMAGE) > /dev/null 2>&1; then \
+		$(DOCKER) build -q -t $(DOCKER_IMAGE) $(DOCKER_DIR) \
+			> /dev/null; \
+	else $(DOCKER) build -t $(DOCKER_IMAGE) $(DOCKER_DIR); fi
+# Docker would make it as root.
+build-directory:
+	@mkdir -p build
+
+.PHONY: all clean list help benchmarks clean-benchmarks tests run gdb-test \
+	coverage coverage-run coverage-report clean-tests clean-hv objlist \
+	stack-report hv run-hv hv-test regenerate check-generated \
+	$(TESTS:%=run-%) $(EXAMPLES) $(EXAMPLES:%=clean-%)
+
+all:
+	@$(MAKE) build DIRS="$(EXAMPLES:%=examples/%)"
+
 $(EXAMPLES):
-	cd $(EXAMPLES_DIR)/$@ && $(SCONS) $(SCONS_ARGS)
-else
-$(EXAMPLES): docker-image
-ifeq ($(filter $(BSP),$(BSPS)),)
-	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
-endif
-	$(DOCKER_RUN) sh -c 'cd "$(POK_PATH)/$(EXAMPLES_DIR)/$@" && $(SCONS) $(SCONS_ARGS)'
-endif
+	@$(MAKE) build DIRS=examples/$@
 
-# Benchmarks are built one after another, in one container, stopping at
-# the first failure.
-BENCH_BUILD := set -e; for b in $(BENCHMARKS); do \
-	echo "== $$b"; (cd "$(POK_PATH)/$$b" && $(SCONS) $(SCONS_ARGS)); done
-
-ifdef NATIVE
 benchmarks:
-	$(BENCH_BUILD)
+	@$(MAKE) -C benchmark
+
+tests:
+	@$(MAKE) build DIRS="$(TESTS:%=tests/%)"
+
+# The build itself. Each target above and the Makefiles of the projects and of
+# the libraries call one of these three:
+#   build     the projects in DIRS, after the libraries
+#   build-hv  the hypervisor with each of the configurations in CONFIGS, after
+#             the projects of their VMs
+#   library   the library in the directory DIR
+.PHONY: build build-hv library
+ifdef NATIVE
+# The right tools, and the generated files as their sources give them.
+.PHONY: tools
+tools:
+	@python3 misc/toolchain.py version
+	@python3 misc/generate.py --check > /dev/null
+
+LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) hypervisor)
+.PHONY: $(LIBRARIES)
+$(LIBRARIES): library/%: tools
+	@$(MAKE) -C $* READY=1
+
+library: library/$(DIR)
+
+PROJECTS := $(DIRS:%=project/%)
+.PHONY: $(PROJECTS)
+$(PROJECTS): project/%: $(filter-out %/hypervisor,$(LIBRARIES))
+	@$(MAKE) -C $* READY=1
+
+build: $(PROJECTS)
+
+SYSTEMS := $(CONFIGS:%=system/%)
+.PHONY: vms $(SYSTEMS)
+vms: tools
+	@projects=$$(python3 hypervisor/hvconfig.py --projects $(CONFIGS)) && \
+		$(MAKE) build DIRS="$$projects"
+$(SYSTEMS): system/%: vms library/hypervisor
+	@$(MAKE) -f misc/make/hypervisor.mk CONFIG=$*
+
+build-hv: $(SYSTEMS)
 else
-benchmarks: docker-image
-ifeq ($(filter $(BSP),$(BSPS)),)
-	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
-endif
-	$(DOCKER_RUN) sh -c '$(BENCH_BUILD)'
+# The same in the build image, with a command for each of its processors. Two
+# builds of the same files would disturb each other, so the second one waits
+# until the lock is free (file 9, which make keeps open).
+LOCK := build/$(BSP)$(SUFFIX).lock
+build build-hv library: $(PREPARE)
+	@$(DOCKER_RUN) $(foreach v,BSP SANITIZE COVERAGE V JOBS DIRS CONFIGS \
+		DIR,-e $(v)) $(DOCKER_IMAGE) sh -c 'exec 9> $(LOCK); \
+		flock -n 9 || { echo "  waits for another build"; flock 9; }; \
+		exec make NATIVE=1 -j$${JOBS:-$$(nproc)} \
+		--output-sync=target $@'
 endif
 
-# The images that are built for BSP under a directory.
-LIST ?= $(EXAMPLES_DIR)
-IMAGES := cd "$(POK_PATH)" && find $(LIST) \
-	-path "*/build/$(BSP)/pok.elf" -o -path "*/build/$(BSP)/part.elf" -o \
-	-path "*/build/$(BSP)/hv.elf" | sort
+# The generated files that are part of the source tree (misc/generate.py).
+check-generated: $(PREPARE)
+	@$(INSIDE) 'python3 misc/generate.py --check'
+regenerate: $(PREPARE)
+	@$(subst "$(ROOT):$(ROOT):ro","$(ROOT):$(ROOT)",$(INSIDE)) \
+		'python3 misc/generate.py --write'
+
+# The images that are built for BSP under a directory of the source tree. The
+# test of the image check makes a damaged copy of one (corrupt).
+LIST ?= examples
+IMAGES := find $(patsubst $(ROOT)/%,%,$(LIST:%=$(OUT)/%)) \
+	-name corrupt -prune -o -name pok.elf -print -o -name part.elf \
+	-print -o -name hv.elf -print | sort
 
 # Their machine code with the lines of its source (misc/elfcheck.py), next to
 # each image.
-OBJLIST := $(IMAGES) | xargs python3 misc/elfcheck.py --list \
-	$(if $(filter 1,$(SANITIZE)),--sanitize) \
-	$(if $(filter 1,$(COVERAGE)),--coverage)
+objlist: $(PREPARE)
+	@$(INSIDE) '$(IMAGES) | xargs python3 misc/elfcheck.py --list \
+		$(if $(filter 1,$(SANITIZE)),--sanitize) \
+		$(if $(filter 1,$(COVERAGE)),--coverage)'
 
 # How much of its stacks each of them needs (misc/stack_usage.py).
-STACK_REPORT := $(IMAGES) | xargs python3 misc/stack_usage.py
+stack-report: $(PREPARE)
+	@$(INSIDE) '$(IMAGES) | xargs python3 misc/stack_usage.py'
 
-.PHONY: objlist stack-report
-ifdef NATIVE
-objlist:
-	$(OBJLIST)
-
-stack-report:
-	@$(STACK_REPORT)
-else
-objlist: docker-image
-	$(DOCKER_RUN) sh -c '$(OBJLIST)'
-
-stack-report: docker-image
-	@$(DOCKER_RUN) sh -c '$(STACK_REPORT)'
-endif
-
-# Tests are built like the benchmarks, in one container; running them
-# needs qemu-system-x86_64 / qemu-system-aarch64 on the host.
+# Running the tests needs qemu-system-x86_64 / qemu-system-aarch64 on the host.
 VERBOSE ?= 1
-RUN_TEST := VERBOSE=$(VERBOSE) COVERAGE=$(COVERAGE) $(TESTS_DIR)/run_test.sh
-RUN_GDB_TEST = VERBOSE=$(VERBOSE) COVERAGE=$(COVERAGE) NATIVE=$(NATIVE) \
-	BSP=$(BSP) $(TESTS_DIR)/gdbserver/run_gdb_test.sh
-
-TEST_BUILD = set -e; for t in $(1); do \
-	echo "== building $(TESTS_DIR)/$$t"; (cd "$(POK_PATH)/$(TESTS_DIR)/$$t" && $(SCONS) $(SCONS_ARGS)); done
-
-ifdef NATIVE
-tests:
-	$(call TEST_BUILD,$(TESTS))
-
-$(addprefix run-,$(TESTS)):
-	$(call TEST_BUILD,$(patsubst run-%,%,$@))
-	$(RUN_TEST) $(patsubst run-%,%,$@) $(BSP)
-else
-tests: docker-image
-ifeq ($(filter $(BSP),$(BSPS)),)
-	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
-endif
-	$(DOCKER_RUN) sh -c '$(call TEST_BUILD,$(TESTS))'
-
-$(addprefix run-,$(TESTS)): docker-image
-ifeq ($(filter $(BSP),$(BSPS)),)
-	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
-endif
-	$(DOCKER_RUN) sh -c '$(call TEST_BUILD,$(patsubst run-%,%,$@))'
-	$(RUN_TEST) $(patsubst run-%,%,$@) $(BSP)
-endif
+RUN_TEST := OUT=$(OUT) VERBOSE=$(VERBOSE) COVERAGE=$(COVERAGE) tests/run_test.sh
+RUN_GDB_TEST := OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) NATIVE=$(NATIVE) \
+	COVERAGE=$(COVERAGE) tests/gdbserver/run_gdb_test.sh
 
 # Runs every test, also after a failure, and fails if any test failed.
 run: tests
 	@status=0; for t in $(TESTS); do \
 		$(RUN_TEST) $$t $(BSP) || status=1; done; exit $$status
 
+$(TESTS:%=run-%): run-%:
+	@$(MAKE) build DIRS=tests/$*
+	@$(RUN_TEST) $* $(BSP)
+
+# The GDB server test: GDB (in the build image, or on the host with
+# NATIVE=1) debugs tests/gdbserver while it runs in QEMU.
+gdb-test: run-gdbserver
+	@$(RUN_GDB_TEST)
+
 # What the tests run of the kernel and of libpok (tests/coverage): builds them
 # with COVERAGE=1 and runs them, tests/gdbserver also with GDB; the kernel then
 # prints its counters on the console. The report is made from that text (LOGS,
 # in the repository: only that is mounted in Docker), in build/coverage/<BSP>.
 WITH_GDB := $(filter gdbserver,$(TESTS))
-LOGS ?= $(foreach t,$(TESTS),$(TESTS_DIR)/$(t)/build/$(BSP)/test.log) \
-	$(WITH_GDB:%=$(TESTS_DIR)/%/build/$(BSP)/gdb-test.log)
-
-coverage: COVERAGE = 1
+COVERAGE_OUT := build/$(BSP)-coverage
+LOGS ?= $(TESTS:%=$(COVERAGE_OUT)/tests/%/test.log) \
+	$(WITH_GDB:%=$(COVERAGE_OUT)/tests/%/gdb-test.log)
 coverage:
-	$(MAKE) BSP=$(BSP) COVERAGE=1 run
-	$(if $(WITH_GDB),$(RUN_GDB_TEST))
-	$(MAKE) BSP=$(BSP) coverage-report
+	@$(MAKE) COVERAGE=1 coverage-run
+	@$(MAKE) coverage-report
+coverage-run: run
+	$(if $(WITH_GDB),@$(RUN_GDB_TEST))
+coverage-report: $(PREPARE)
+	@$(INSIDE) 'python3 tests/coverage/report.py $(BSP) $(LOGS)'
 
-COVERAGE_REPORT = cd "$(POK_PATH)" && \
-	python3 $(TESTS_DIR)/coverage/report.py $(BSP) $(LOGS)
-coverage-report:
-	$(if $(NATIVE),$(COVERAGE_REPORT),\
-		$(DOCKER_RUN) sh -c '$(COVERAGE_REPORT)')
-
-# The GDB server test: GDB (in the build image, or on the host with
-# NATIVE=1) debugs tests/gdbserver while it runs in QEMU.
-ifneq ($(filter $(BSP),x86_64-qemu arm64-qemu),)
-gdb-test: run-gdbserver
-	$(RUN_GDB_TEST)
-else
-gdb-test:
-	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
-endif
-
-# The hypervisor (see README.md), for BSP: make hv builds the JetOS images
-# that the configuration names (the projects in front of their /build/
-# directories, {bsp} replaced by BSP) for BSP, then hv.elf and qemu.sh in
-# build/<BSP>/ next to the configuration file. In Docker, only the
-# repository is mounted, so the configuration and its images must be in
-# it.
+# The hypervisor (see README.md), for BSP: make hv builds the JetOS systems that
+# the configuration names, then hv.elf and qemu.sh in the directory of the
+# configuration under build/<BSP>/.
 HV ?= hv-two-vms
-HV_CONFIG ?= $(EXAMPLES_DIR)/$(HV)/config.xml
-HV_CONFIG_PATH = $(abspath $(HV_CONFIG))
-HV_BUILD_DIR = $(dir $(HV_CONFIG_PATH))build/$(BSP)
-HV_TESTS_DIR := $(TESTS_DIR)/hypervisor
-HV_TEST_CONFIGS := $(abspath $(wildcard $(HV_TESTS_DIR)/*/config.xml))
-
-# Shell commands that build the configurations $(1) (absolute paths):
-# the projects of their images, each once, then the hypervisor of each.
-# The project list is assigned first, so that set -e stops on an error.
-HV_BUILD = set -e; cd "$(POK_PATH)"; projects=; \
-	for c in $(1); do \
-		p=$$(python3 hypervisor/hvconfig.py --bsp $(BSP) \
-			--projects "$$c"); \
-		projects="$$projects $$p"; \
-	done; \
-	for p in $$(printf "%s\n" $$projects | sort -u); do \
-		echo "== building $$p"; \
-		(cd "$$p" && $(SCONS) $(SCONS_ARGS)); \
-	done; \
-	cd hypervisor; \
-	for c in $(1); do \
-		echo "== building the hypervisor for $$c"; \
-		$(SCONS) config="$$c" $(SCONS_ARGS); \
-	done
-
-ifdef NATIVE
-HV_RUN_BUILD = $(call HV_BUILD,$(1))
-HV_DOCKER_IMAGE :=
-else
-HV_RUN_BUILD = $(DOCKER_RUN) sh -c '$(call HV_BUILD,$(1))'
-HV_DOCKER_IMAGE := docker-image
-endif
-
-.PHONY: hv run-hv hv-test clean-hv
-
-hv: $(HV_DOCKER_IMAGE)
-ifeq ($(filter $(BSP),$(BSPS)),)
-	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
-endif
-	$(call HV_RUN_BUILD,$(HV_CONFIG_PATH))
-
+HV_CONFIG ?= examples/$(HV)/config.xml
+HV_TESTS := $(sort $(wildcard tests/hypervisor/*/config.xml))
+hv:
+	@$(MAKE) build-hv CONFIGS=$(HV_CONFIG)
 run-hv: hv
-	sh "$(HV_BUILD_DIR)/qemu.sh"
+	sh $(OUT)/$(patsubst $(ROOT)/%,%,$(dir $(abspath $(HV_CONFIG))))qemu.sh
 
-# Builds every configuration under tests/hypervisor (in one container),
-# then runs them.
-hv-test: $(HV_DOCKER_IMAGE)
-ifeq ($(filter $(BSP),$(BSPS)),)
-	$(error Unknown BSP=$(BSP); use x86_64-qemu or arm64-qemu)
-endif
-	$(call HV_RUN_BUILD,$(HV_TEST_CONFIGS))
-	BSP=$(BSP) VERBOSE=$(VERBOSE) NATIVE=$(NATIVE) \
-		$(HV_TESTS_DIR)/run_hv_test.sh
+# Builds every configuration under tests/hypervisor, then runs them.
+hv-test:
+	@$(MAKE) build-hv CONFIGS="$(HV_TESTS)"
+	@OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) NATIVE=$(NATIVE) \
+		tests/hypervisor/run_hv_test.sh
 
-clean-hv:
-	rm -rf $(EXAMPLES_DIR)/hv-*/build $(HV_TESTS_DIR)/*/build \
-		hypervisor/__pycache__
-	if [ -d hypervisor ]; then \
-		find hypervisor -name '.sconsign*' -delete; fi
-
-docker-image:
-	$(DOCKER) build -t $(DOCKER_IMAGE) $(DOCKER_DIR)
-
-# The documentation (README.md: "Function documentation", "System
-# requirements", "Requirements traceability"), in docs/. make docs-<name>
-# builds docs/<name>.pdf in the build image (with NATIVE=1, on the host),
-# with its logs in build/docs/<name>:
-# - for a component of DOCS, Doxygen (1.18 or later) reads
-#   misc/docs/Doxyfile.<name>, shows its progress and fails on any warning
-#   (warnings.log), and the Makefile of the LaTeX output that it writes
-#   makes the PDF;
-# - for a book of SRQS (docs/SRQs/<name>.xml), xmllint checks it against
-#   the DocBook 5 schema SRQS_RNG and resolves its XIncludes,
-#   misc/docs/trace.py lists the HLRs and their documents for its links,
-#   and dblatex (settings in misc/docs/srqs.xsl) makes the PDF.
-# Each prints the number of its overfull lines. make docs-trace checks the
-# traceability with misc/docs/trace.py, on the host (with TRACE_STRICT=0,
-# functions without requirements and SRQs without HLRs aren't errors).
-# make docs builds every document, then checks the traceability. Each
-# component of DOC_COMPONENTS has two documents, made from the same
-# headers: its Software Requirements Document, <component>_SRD (the
-# description, the parameters and the high level requirements of the
-# functions), and its Software Design Document, <component>_SDD
-# (everything but the high level requirements); make docs-<component>
-# builds both.
-DOC_COMPONENTS := boards kernel shared libpok syspart hypervisor
-DOCS := $(foreach c,$(DOC_COMPONENTS),$(c)_SRD $(c)_SDD)
-SRQS := JetOS_SRQs Hypervisor_SRQs Libc_SRQs Libm_SRQs
-DOCS_TARGETS := $(addprefix docs-,$(DOCS))
-COMPONENT_TARGETS := $(addprefix docs-,$(DOC_COMPONENTS))
-SRQS_TARGETS := $(addprefix docs-,$(SRQS))
-DOCS_OUT := build/docs
-SRQS_RNG ?= /usr/share/xml/docbook/schema/rng/5.0/docbook.rng
-TRACE_STRICT ?= 1
 # The features of the kernel (POK_NEEDS_*): those that kernel/include/config.h
 # and dependencies.h define, written out here; keep the list equal to them.
 # Code under any other feature (also POK_NEEDS_WAIT_FOR_GDB, the debug option
@@ -606,91 +456,95 @@ LIBPOK_FEATURES := \
 	POK_NEEDS_THREAD_SLEEP \
 	POK_NEEDS_THREADS
 
-ifdef NATIVE
-DOCS_RUN = cd "$(POK_PATH)" &&
-DOCS_DOCKER_IMAGE :=
-else
-DOCS_RUN = $(DOCKER) run --rm \
-	--user $(shell id -u):$(shell id -g) \
-	-v "$(POK_PATH):$(POK_PATH)" -w "$(POK_PATH)" \
-	$(DOCKER_IMAGE)
-DOCS_DOCKER_IMAGE := docker-image
-endif
+include misc/make/docs.mk
 
-.PHONY: docs docs-srqs docs-trace clean-docs $(DOCS_TARGETS) \
-	$(SRQS_TARGETS) $(COMPONENT_TARGETS)
-
-docs: $(SRQS_TARGETS) $(DOCS_TARGETS)
-	@$(MAKE) --no-print-directory docs-trace
-
-docs-srqs: $(SRQS_TARGETS)
-
-$(COMPONENT_TARGETS): docs-%: docs-%_SRD docs-%_SDD
-
-$(DOCS_TARGETS): docs-%: $(DOCS_DOCKER_IMAGE)
-	@$(DOCS_RUN) sh -ec 'o=$(DOCS_OUT)/$*; rm -rf $$o; mkdir -p $$o docs; \
-	echo "==== docs/$*.pdf"; \
-	JETOS_FEATURES="$(JETOS_FEATURES)" \
-		LIBPOK_FEATURES="$(LIBPOK_FEATURES)" \
-		doxygen misc/docs/Doxyfile.$*; \
-	make -C $$o/latex > $$o/latex.log 2>&1 || \
-		{ tail -20 $$o/latex.log; exit 1; }; \
-	cp $$o/latex/refman.pdf docs/$*.pdf; \
-	echo "  $$(grep -c ^Overfull $$o/latex/refman.log) overfull lines"'
-
-$(SRQS_TARGETS): docs-%: $(DOCS_DOCKER_IMAGE)
-	@$(DOCS_RUN) sh -ec 'o=$(DOCS_OUT)/$*; rm -rf $$o; mkdir -p $$o docs; \
-	echo "==== docs/$*.pdf"; \
-	xmllint --xinclude --noout --relaxng $(SRQS_RNG) docs/SRQs/$*.xml; \
-	xmllint --xinclude --output $$o/$*.xml docs/SRQs/$*.xml; \
-	python3 misc/docs/trace.py --hlrdocs $$o/hlrdocs.xml; \
-	dblatex -d --tmpdir=$$o/tex -p misc/docs/srqs.xsl \
-		-P jetos.hlrdocs=$$PWD/$$o/hlrdocs.xml -o docs/$*.pdf \
-		$$o/$*.xml > $$o/dblatex.log 2>&1 || \
-		{ tail -20 $$o/dblatex.log; exit 1; }; \
-	echo "  $$(grep -c ^Overfull $$o/tex/$*.log) overfull lines"'
-
-docs-trace:
-	@python3 misc/docs/trace.py --check \
-		$(if $(filter 0,$(TRACE_STRICT)),--no-strict)
-
-# docs/ also holds the sources of the system requirements (docs/SRQs),
-# so only the PDFs are removed.
-clean-docs:
-	rm -rf $(DOCS_OUT)
-	rm -f $(addprefix docs/,$(addsuffix .pdf,$(DOCS) $(SRQS)))
-
-# Remove build artifacts directly instead of running `scons -c`: scons
-# has to locate the compiler before it can compute what to clean, and
-# cleaning should work without a toolchain or Docker. Everything removed
-# here is untracked and covered by .gitignore.
-
-# Besides every example, test, benchmark, the hypervisor builds and the
-# documentation, also removes what the examples share: the kernel/libpok
-# objects under build/ and the scons/Python state that the builds and
-# scripts scatter across the source tree.
-clean: $(addprefix clean-,$(EXAMPLES)) clean-tests clean-benchmarks \
-		clean-hv clean-docs
+# Everything that was built, for every board. The other targets only remove
+# their part of it.
+clean:
 	rm -rf build
-	find . -path ./.git -prune -o -type d -name __pycache__ -prune \
-		-exec rm -rf {} +
-	find kernel libpok syspart misc -name '.sconsign*' -delete
-	find kernel libpok syspart -name '*.o' -delete
-
-$(addprefix clean-,$(EXAMPLES)):
-	$(eval EX := $(patsubst clean-%,%,$@))
-	rm -rf $(EXAMPLES_DIR)/$(EX)/build $(EXAMPLES_DIR)/$(EX)/*/build
-	rm -f $(EXAMPLES_DIR)/$(EX)/sizes.c $(EXAMPLES_DIR)/$(EX)/*/deployment.c
-	rm -f $(EXAMPLES_DIR)/$(EX)/scons_build.log
-	find $(EXAMPLES_DIR)/$(EX) -name '.sconsign*' -delete
-
+$(EXAMPLES:%=clean-%): clean-%:
+	rm -rf build/*/examples/$*
 clean-benchmarks:
-	find $(BENCH_DIR) -type d -name build -prune -exec rm -rf {} +
-	find $(BENCH_DIR) \( -name '.sconsign*' -o -name scons_build.log \) -delete
-
+	rm -rf build/*/benchmark
 clean-tests:
-	find $(TESTS_DIR) -type d -name build -prune -exec rm -rf {} +
-	find $(TESTS_DIR) \( -name '.sconsign*' -o -name scons_build.log \) -delete
+	rm -rf build/*/tests
+clean-hv:
+	rm -rf build/*/hypervisor build/*/lib/libhv.a build/*/examples/hv-* \
+		build/*/tests/hypervisor
 
 list:
 	@echo $(EXAMPLES)
+
+help:
+	@echo "Usage:"
+	@echo "  make / make all      Build all examples"
+	@echo "  make <name>          Build one example (e.g. make memblocks)"
+	@echo "  make clean           Remove everything that was built (build/)"
+	@echo "  make clean-<name>    Clean one example"
+	@echo "  make list            List available example names"
+	@echo "  make benchmarks      Build all benchmarks (benchmark/)"
+	@echo "  make clean-benchmarks Clean all benchmarks"
+	@echo "  make tests           Build all tests (tests/)"
+	@echo "  make run             Build and run all tests in QEMU"
+	@echo "  make run-<name>      Build and run one test"
+	@echo "                       (e.g. make run-mutex)"
+	@echo "  make gdb-test        Run tests/gdbserver with GDB"
+	@echo "  make coverage        Measure what the tests run of the kernel"
+	@echo "                       and of libpok (MC/DC): build/coverage;"
+	@echo "                       TESTS=<name> for only one test"
+	@echo "  make coverage-report LOGS=<files>"
+	@echo "                       The report from the console output of"
+	@echo "                       tests that have run on a board"
+	@echo "  make clean-tests     Clean all tests"
+	@echo "  make docker-image    (Re)build the Docker build image"
+	@echo "  make hv              Build the hypervisor (configuration HV)"
+	@echo "  make run-hv          Build and run the hypervisor in QEMU"
+	@echo "  make BSP=arm64-qemu run-hv"
+	@echo "                       The same on arm64 (any hv target)"
+	@echo "  make hv-test         Run the hypervisor tests"
+	@echo "  make clean-hv        Clean the hypervisor builds"
+	@echo "  make regenerate      Make the generated files of the source"
+	@echo "                       tree again (after a change of their"
+	@echo "                       sources)"
+	@echo "  make check-generated Check them (every build does it first)"
+	@echo "  make docs            Build the function docs, two per"
+	@echo "                       component: build/docs/<component>_SRD.pdf"
+	@echo "                       (requirements) and _SDD.pdf (design),"
+	@echo "                       and the system requirements:"
+	@echo "                       build/docs/JetOS_SRQs.pdf,"
+	@echo "                       Hypervisor_SRQs.pdf, Libc_SRQs.pdf"
+	@echo "                       and Libm_SRQs.pdf"
+	@echo "  make docs-<name>     Build one of them"
+	@echo "                       (e.g. make docs-kernel_SRD)"
+	@echo "  make docs-<component> Build both documents of a component"
+	@echo "                       (e.g. make docs-kernel)"
+	@echo "  make docs-srqs       Build the system requirements only"
+	@echo "  make docs-trace      Check the traceability of the"
+	@echo "                       requirements"
+	@echo "  make clean-docs      Remove the documentation"
+	@echo "  make objlist         List the machine code of the images under"
+	@echo "                       LIST with its source (<image>.lst)"
+	@echo "  make stack-report    Show what the images under LIST need of"
+	@echo "                       their stacks (<image>.stack)"
+	@echo "  make help            Show this help"
+	@echo ""
+	@echo "Variables:"
+	@echo "  BSP=<board>          Target board: $(BSPS)"
+	@echo "                       (default x86_64-qemu)"
+	@echo "  NATIVE=1             Run everything on the host, not in Docker"
+	@echo "  VERBOSE=0            make run: show only the test results"
+	@echo "  V=1                  Show the commands of the tools"
+	@echo "  JOBS=<number>        Commands at a time in Docker"
+	@echo "  SANITIZE=1           C code traps on undefined behaviour"
+	@echo "  HV=<name>            Hypervisor config (default hv-two-vms)"
+	@echo "  LIST=<directory>     Projects of objlist and stack-report"
+	@echo "                       (default examples)"
+	@echo ""
+	@echo "What is built is in build/<board>, e.g."
+	@echo "  build/x86_64-qemu/examples/mutex/pok.elf"
+	@echo ""
+	@echo "Examples:"
+	@for e in $(EXAMPLES); do echo "  $$e"; done
+	@echo ""
+	@echo "Tests:"
+	@for t in $(TESTS); do echo "  $$t"; done

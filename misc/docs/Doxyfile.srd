@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The settings shared by the Software Requirements Documents (SRD) of the
-# components, docs/<component>_SRD.pdf: the description, the parameters
+# components, build/docs/<component>_SRD.pdf: the description, the parameters
 # and the high level requirements (HLRs) of the functions, without their
 # design. The SRD of a component has a configuration of its own,
 # misc/docs/Doxyfile.<component>_SRD, which includes this file and gives
@@ -57,6 +57,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-13: the assembly files (.S) are
 # read too (their routines have headers).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.common
 

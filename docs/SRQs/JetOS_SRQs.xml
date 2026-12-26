@@ -29,7 +29,7 @@
   The System Requirements of JetOS (the kernel and the board support
   packages): the book, which includes one file of docs/SRQs/jetos per
   chapter. `make docs` (or `make docs-JetOS_SRQs`) builds
-  docs/JetOS_SRQs.pdf from it.
+  build/docs/JetOS_SRQs.pdf from it.
 -->
 <book xmlns="http://docbook.org/ns/docbook"
       xmlns:xi="http://www.w3.org/2001/XInclude"

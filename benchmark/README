@@ -47,8 +47,8 @@ From the top-level directory:
 Then run one image, for example:
 
     qemu-system-x86_64 -vga none -m 1G -nographic \
-        -kernel benchmark/A653_Benchmarks/QSort/build/x86_64-qemu/pok.elf
+        -kernel build/x86_64-qemu/benchmark/A653_Benchmarks/QSort/pok.elf
     qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic \
-        -kernel benchmark/A653_Benchmarks/QSort/build/arm64-qemu/pok.elf
+        -kernel build/arm64-qemu/benchmark/A653_Benchmarks/QSort/pok.elf
 
 Benchmarks run forever; quit QEMU with Ctrl-A X.

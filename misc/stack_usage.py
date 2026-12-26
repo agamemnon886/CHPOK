@@ -43,6 +43,9 @@
 # a stop of GDB in the kernel.
 #
 # make stack-report runs it. To run it by hand, see misc/stack_usage.py --help.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the images are in build/ and are
+# linked in the top-level directory.
 
 import bisect
 import collections
@@ -1162,7 +1165,7 @@ llvm-symbolizer of LLVM %s:
 
     docker run --rm --user $(id -u):$(id -g) -v "$PWD:$PWD" -w "$PWD" \\
         chpok-build python3 misc/stack_usage.py \\
-        examples/mutex/build/x86_64-qemu/pok.elf
+        build/x86_64-qemu/examples/mutex/pok.elf
 
 Exit status: 0 if every stack is large enough, 1 if one isn't or can't be
 worked out (the messages say why), 2 if nothing was looked at.
@@ -1197,8 +1200,9 @@ def summary(results):
                                        > most[use].way.bytes):
                     name = stack.use
                     if kind == PARTITION:
+                        # Its name is build/<board>/<directory>/part.elf.
                         name += ': ' + os.path.dirname(result.name).split(
-                            os.sep + 'build')[0]
+                            os.sep, 2)[-1]
                     most[use] = Stack(name, stack.size, stack.way)
             if result.uncounted:
                 uncounted.append(result.name)
@@ -1229,9 +1233,11 @@ def main(arguments):
                              'build image\n' % tool)
             return 2
     results, status = [], 0
-    for path in [os.path.abspath(a) for a in arguments]:
+    paths = [os.path.abspath(a) for a in arguments]
+    # Where the images were linked.
+    os.chdir(toolchain.ROOT)
+    for path in paths:
         try:
-            os.chdir(elfcheck.project_of(path))
             result = Result(path, toolchain.ROOT, toolchain.MAPPED_ROOT)
         except (elfcheck.ImageError, OSError) as e:
             sys.stderr.write('%s: %s (if it is older than its objects, build '

@@ -28,6 +28,9 @@
   Modified by Kirill Brazhnikov, 2026-11-08: the images are built for
   the hypervisor's BSP ({bsp}).
 
+  Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
+  image; make puts the image into build/.
+
   Hypervisor test: tests/apex and tests/mutex run side by side, each
   must finish without failures.
 -->
@@ -35,12 +38,12 @@
     <Console Port="COM1"/>
 
     <VM Name="apex" Memory="64MiB"
-        Image="../../apex/build/{bsp}/pok.elf">
+        Project="../../apex">
         <Console Port="COM2"/>
     </VM>
 
     <VM Name="mutex" Memory="64MiB"
-        Image="../../mutex/build/{bsp}/pok.elf">
+        Project="../../mutex">
         <Console Port="COM3"/>
     </VM>
 </Hypervisor>

@@ -24,6 +24,9 @@
   THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+  Modified by Kirill Brazhnikov, 2026-12-26: a comment says that the documents
+  are written into build/docs.
 -->
 <!--
   The dblatex settings of the system requirements documents
@@ -112,7 +115,7 @@
   </xsl:template>
   <!-- The identifiers of $ids (each followed by a space): dark green,
        bold, each a link to the HLR in its document, next to this one in
-       docs/ (plain text if the list doesn't have it: make docs-trace
+       build/docs/ (plain text if the list doesn't have it: make docs-trace
        reports it). -->
   <xsl:template name="jetos.hlrs">
     <xsl:param name="ids"/>

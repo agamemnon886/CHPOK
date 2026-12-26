@@ -25,15 +25,15 @@
 #
 # The Doxygen settings shared by the documents that `make docs` builds (from
 # the repository root), two for each component (boards, kernel, shared, libpok,
-# syspart, hypervisor): docs/<component>_SRD.pdf, the Software Requirements
-# Document (the description, the parameters and the high level requirements of
-# its functions), and docs/<component>_SDD.pdf, the Software Design Document
-# (everything but the high level requirements). Each has a configuration of its
-# own, misc/docs/Doxyfile.<document>, which includes this file (through
-# misc/docs/Doxyfile.srd or Doxyfile.sdd) and gives its name, its input, its
-# output directory (build/docs/<document>) and the other document of its
-# component. Only the settings that differ from Doxygen's defaults are given.
-# The header format is described in README.md ("Function documentation");
+# syspart, hypervisor): build/docs/<component>_SRD.pdf, the Software
+# Requirements Document (the description, the parameters and the high level
+# requirements of its functions), and build/docs/<component>_SDD.pdf, the
+# Software Design Document (everything but the high level requirements). Each
+# has a configuration of its own, misc/docs/Doxyfile.<document>, which includes
+# this file (through misc/docs/Doxyfile.srd or Doxyfile.sdd) and gives its name,
+# its input, its output directory (build/docs/<document>) and the other document
+# of its component. Only the settings that differ from Doxygen's defaults are
+# given. The header format is described in README.md ("Function documentation");
 # Doxygen reads the headers as they are (no input filter), which needs Doxygen
 # 1.18 or later (its Markdown tables).
 #
@@ -70,6 +70,9 @@
 # read too, as C, with __DOXYGEN__ defined: the routines written in
 # assembly have their headers there, each before a prototype that stands
 # for its code (README.md, "Function documentation").
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 STRIP_FROM_PATH        = .
 TAB_SIZE               = 8

@@ -23,17 +23,20 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/kernel_SRD.pdf, the Software Requirements Document
-# of the kernel (kernel/, without kernel/bsps): the description, the parameters
-# and the high level requirements of its functions, built by `make docs`, `make
-# docs-kernel_SRD` or `make docs-kernel`. Its design, types and macros are in
-# docs/kernel_SDD.pdf (misc/docs/Doxyfile.kernel_SDD). The settings of an SRD
-# are in misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common,
-# which also explains the input.
+# The configuration of build/docs/kernel_SRD.pdf, the Software Requirements
+# Document of the kernel (kernel/, without kernel/bsps): the description, the
+# parameters and the high level requirements of its functions, built by `make
+# docs`, `make docs-kernel_SRD` or `make docs-kernel`. Its design, types and
+# macros are in build/docs/kernel_SDD.pdf (misc/docs/Doxyfile.kernel_SDD). The
+# settings of an SRD are in misc/docs/Doxyfile.srd, the shared ones in
+# misc/docs/Doxyfile.common, which also explains the input.
 #
 # Modified by Kirill Brazhnikov, 2026-12-13: __DOXYGEN__ is predefined, for
 # the assembly files (.S), whose routines have their headers before a
 # prototype (misc/docs/Doxyfile.common).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -45,7 +48,7 @@ WARN_LOGFILE           = build/docs/kernel_SRD/warnings.log
 # The C files of kernel/ (FILE_PATTERNS of Doxyfile.srd).
 INPUT                  = kernel
 # The board support packages have their own documents,
-# docs/boards_SRD.pdf and boards_SDD.pdf.
+# build/docs/boards_SRD.pdf and boards_SDD.pdf.
 EXCLUDE                = kernel/bsps
 
 # Only the features of the kernel (JETOS_FEATURES, which the Makefile lists
@@ -58,5 +61,5 @@ PREDEFINED             = __STDC__=1 \
                          __DOXYGEN__ \
                          $(JETOS_FEATURES)
 
-# The LLRs that the HLRs trace to are in docs/kernel_SDD.pdf.
+# The LLRs that the HLRs trace to are in build/docs/kernel_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{kernel_SDD.pdf}"

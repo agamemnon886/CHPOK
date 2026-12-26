@@ -42,15 +42,10 @@ health monitor once.
 Build and run
 -------------
 
-From the top-level directory:
+In this directory (make alone only builds it):
 
-    make health-monitoring                      # x86_64
-    make BSP=arm64-qemu health-monitoring       # arm64
-
-    qemu-system-x86_64 -vga none -m 1G -nographic \
-        -kernel examples/health-monitoring/build/x86_64-qemu/pok.elf
-    qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic \
-        -kernel examples/health-monitoring/build/arm64-qemu/pok.elf
+    make run                        # x86_64
+    make run BSP=arm64-qemu         # arm64
 
 Expected output (shortened; "[HM]" lines come from the kernel's health
 monitor, "[KERNEL]" from the HM recovery action):

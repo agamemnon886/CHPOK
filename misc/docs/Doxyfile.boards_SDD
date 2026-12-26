@@ -23,9 +23,9 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/boards_SDD.pdf, the Software Design Document of the
-# board support packages (kernel/bsps): its functions without their high level
-# requirements, its types and its macros, built by `make docs`, `make
+# The configuration of build/docs/boards_SDD.pdf, the Software Design Document
+# of the board support packages (kernel/bsps): its functions without their high
+# level requirements, its types and its macros, built by `make docs`, `make
 # docs-boards_SDD` or `make docs-boards`. The settings of an SDD are in
 # misc/docs/Doxyfile.sdd, the shared ones in misc/docs/Doxyfile.common, which
 # also explains the input.
@@ -45,6 +45,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-13: __DOXYGEN__ is predefined, for
 # the assembly files (.S), whose routines have their headers before a
 # prototype (misc/docs/Doxyfile.common).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -67,5 +70,5 @@ PREDEFINED             = __STDC__=1 \
                          __DOXYGEN__ \
                          $(JETOS_FEATURES)
 
-# The HLRs that the LLRs are traced from are in docs/boards_SRD.pdf.
+# The HLRs that the LLRs are traced from are in build/docs/boards_SRD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{boards_SRD.pdf}"

@@ -50,6 +50,10 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: the images of COVERAGE=1 have
 # sections of their own.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: defined_twice() finds symbols that
+# two libraries define; the images are linked in the top-level directory. Each
+# library is read only once (a copy for each of its objects took up to 1 GB).
 
 import bisect
 import collections
@@ -84,6 +88,9 @@ R_X86_64_PC32, R_X86_64_PLT32 = 2, 4
 # of its size.
 AR_MAGIC = b'!<arch>\n'
 AR_HEADER_SIZE, AR_NAME_SIZE, AR_SIZE = 60, 16, slice(48, 58)
+# The index of an archive, its first member: the size of its numbers by its
+# name.
+AR_INDEX = {'/': 4, '/SYM64/': 8}
 
 # The sections of the linker scripts: those that are loaded, and the others.
 LOADED = ('.text', '.rodata', '.hv_crc', '.data', '.bss')
@@ -95,6 +102,9 @@ COVERAGE_LOADED = ('__llvm_prf_cnts', '__llvm_prf_bits')
 COVERAGE_NOT_LOADED = ('__llvm_prf_data', '__llvm_prf_names', '__llvm_covmap',
                        '__llvm_covfun')
 COVERAGE_SYMBOL = '__llvm_profile_runtime'
+# The description of a function of a header (__llvm_covfun): every file that
+# includes the header has the same one, and the linker keeps one of them.
+COVERAGE_RECORD = b'__covrec_'
 # What the linker makes itself: the constants and the strings of the input
 # files, each one once.
 MERGED = re.compile(r'\.rodata\.(cst|str)[\d.]+')
@@ -237,6 +247,36 @@ def members(archive):
     return found
 
 
+def index_of(archive):
+    """The symbols that the members of an archive define, from its index: the
+    number of the symbols (big-endian), the place of the member of each, and
+    their names."""
+    if not archive.startswith(AR_MAGIC):
+        raise ImageError('not an archive')
+    start = len(AR_MAGIC) + AR_HEADER_SIZE
+    name = archive[len(AR_MAGIC):start][:AR_NAME_SIZE].decode().rstrip()
+    if name not in AR_INDEX:
+        raise ImageError('an archive without an index')
+    word = AR_INDEX[name]
+    count = int.from_bytes(archive[start:start + word], 'big')
+    names = start + word * (count + 1)
+    return archive[names:].split(b'\0', count)[:count]
+
+
+def defined_twice(archives):
+    """The messages about the symbols that more than one member of the archives
+    defines: the linker would take one of them and say nothing."""
+    places = {}
+    for path in archives:
+        with open(path, 'rb') as f:
+            for symbol in index_of(f.read()):
+                if not symbol.startswith(COVERAGE_RECORD):
+                    places.setdefault(symbol.decode(), []).append(
+                        os.path.basename(path))
+    return ['%s: in %s' % (symbol, ' and '.join(found))
+            for symbol, found in sorted(places.items()) if len(found) > 1]
+
+
 # A line of the map of ld.lld for a section of an input file: its address, its
 # size, and the names of the file and of the section.
 INPUT = re.compile(r'^ *([0-9a-f]+) +[0-9a-f]+ +([0-9a-f]+) +\d+ +'
@@ -266,7 +306,7 @@ def read_inputs(image):
     the sections that the linker made itself."""
     with open(image + '.map') as f:
         text = f.read()
-    files, made = {}, set()
+    files, archives, made = {}, {}, set()
     for address, size, name, section in INPUT.findall(text):
         size = int(size, 16)
         if name == INTERNAL:
@@ -274,7 +314,7 @@ def read_inputs(image):
                 made.add(section)
             continue
         if name not in files:
-            files[name] = files_named(name)
+            files[name] = files_named(name, archives)
         # A file has one section of the counters for each of its functions; they
         # don't refer to any code.
         if size != 0 and section not in COVERAGE_LOADED + COVERAGE_NOT_LOADED:
@@ -288,14 +328,20 @@ def read_inputs(image):
     return [f for named in files.values() for f in named], made
 
 
-def files_named(name):
+def files_named(name, archives):
     """The files that a name of the map stands for: a file, or the members of
-    an archive with a name."""
+    an archive with a name. Each archive that is read is kept in archives, by
+    its name: (its bytes, its members)."""
     member = MEMBER.fullmatch(name)
-    with open(member.group(1) if member else name, 'rb') as f:
-        data = f.read()
-    starts = members(data)[member.group(2)] if member else [0]
-    return [Input(name, Elf(data, start)) for start in starts]
+    path = member.group(1) if member else name
+    if path not in archives:
+        with open(path, 'rb') as f:
+            data = f.read()
+        if member is None:
+            return [Input(name, Elf(data))]
+        archives[path] = data, members(data)
+    data, found = archives[path]
+    return [Input(name, Elf(data, start)) for start in found[member.group(2)]]
 
 
 # What the checks of the machine code look for, by the machine of the ELF
@@ -1061,12 +1107,12 @@ How to run it, from the top-level directory, for the image of make mutex:
 
     docker run --rm --user $(id -u):$(id -g) -v "$PWD:$PWD" -w "$PWD" \\
         chpok-build python3 misc/elfcheck.py \\
-        examples/mutex/build/x86_64-qemu/pok.elf
+        build/x86_64-qemu/examples/mutex/pok.elf
 
 The build image (chpok-build) has the tools that it needs, llvm-objdump and
 llvm-symbolizer of LLVM %s. With them on the PATH, it runs without Docker:
 
-    python3 misc/elfcheck.py examples/mutex/build/x86_64-qemu/pok.elf
+    python3 misc/elfcheck.py build/x86_64-qemu/examples/mutex/pok.elf
 
 Exit status: 0 if every image is as it should be, 1 if one isn't (the messages
 say why), 2 if nothing was checked.
@@ -1089,7 +1135,7 @@ def wrong_command(arguments):
 
 def main(arguments):
     """Checks images by hand, as HELP says. The files that an image is made of
-    are looked for from the directory that it was linked in."""
+    are looked for from the top-level directory, in which it was linked."""
     # misc/toolchain.py imports this module.
     import toolchain
     if '-h' in arguments or '--help' in arguments:
@@ -1104,9 +1150,10 @@ def main(arguments):
                          % problem)
         return 2
     status = 0
-    for path in [os.path.abspath(a) for a in arguments if a not in OPTIONS]:
+    paths = [os.path.abspath(a) for a in arguments if a not in OPTIONS]
+    os.chdir(toolchain.ROOT)
+    for path in paths:
         try:
-            os.chdir(project_of(path))
             messages = check(path, toolchain.ROOT, toolchain.MAPPED_ROOT,
                              toolchain.LLVM_VERSION, '--sanitize' in arguments,
                              '--coverage' in arguments)
@@ -1122,15 +1169,6 @@ def main(arguments):
                 f.write(listing(image))
             print(image_name(image) + LISTING_SUFFIX)
     return status
-
-
-def project_of(path):
-    """The directory of the project of an image, where SCons ran: the one of
-    the SConstruct next to or above its build directory."""
-    directory = path.rsplit(os.sep + 'build' + os.sep, 1)[0]
-    if os.path.basename(path) == PARTITION:
-        directory = os.path.dirname(directory)
-    return directory
 
 
 if __name__ == '__main__':

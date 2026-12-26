@@ -23,14 +23,17 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/shared_SRD.pdf, the Software Requirements Document
-# of the library and the headers that the kernel and the hypervisor share
-# (common/ and include/): the description, the parameters and the high level
-# requirements of its functions, built by `make docs`, `make docs-shared_SRD`
-# or `make docs-shared`. Its design, types and macros are in
-# docs/shared_SDD.pdf (misc/docs/Doxyfile.shared_SDD). The settings of an SRD
-# are in misc/docs/Doxyfile.srd, the shared ones in misc/docs/Doxyfile.common,
-# which also explains the input.
+# The configuration of build/docs/shared_SRD.pdf, the Software Requirements
+# Document of the library and the headers that the kernel and the hypervisor
+# share (common/ and include/): the description, the parameters and the high
+# level requirements of its functions, built by `make docs`, `make
+# docs-shared_SRD` or `make docs-shared`. Its design, types and macros are in
+# build/docs/shared_SDD.pdf (misc/docs/Doxyfile.shared_SDD). The settings of an
+# SRD are in misc/docs/Doxyfile.srd, the shared ones in
+# misc/docs/Doxyfile.common, which also explains the input.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -43,5 +46,5 @@ WARN_LOGFILE           = build/docs/shared_SRD/warnings.log
 # headers).
 INPUT                  = common
 
-# The LLRs that the HLRs trace to are in docs/shared_SDD.pdf.
+# The LLRs that the HLRs trace to are in build/docs/shared_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{shared_SDD.pdf}"

@@ -28,6 +28,9 @@
   Modified by Kirill Brazhnikov, 2026-11-08: COM1-COM16 (arm64 has more
   serial ports than x86_64); the image path may contain {bsp}.
 
+  Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
+  image; make puts the image into build/.
+
   Schema of the hypervisor configuration (see README.md, Hypervisor).
   hvconfig.py validates the file against it, then checks what a schema
   can't: unique names and ports, which ports the architecture has, memory
@@ -78,10 +81,13 @@
               <xs:element name="Gdb" type="PortUse" minOccurs="0"/>
             </xs:all>
             <xs:attribute name="Name" type="VMName" use="required"/>
-            <!-- JetOS pok.elf, relative to this file, built for the
-                 hypervisor's BSP; {bsp} is replaced by the BSP
-                 (x86_64-qemu or arm64-qemu). -->
-            <xs:attribute name="Image" type="xs:string" use="required"/>
+            <!-- The JetOS system that the VM runs, built for the
+                 hypervisor's BSP: either the directory of its project
+                 (make builds it, too), or an image, in which {bsp} is
+                 replaced by the BSP (x86_64-qemu or arm64-qemu). Both
+                 relative to this file. -->
+            <xs:attribute name="Project" type="xs:string"/>
+            <xs:attribute name="Image" type="xs:string"/>
             <xs:attribute name="Memory" type="Size" use="required"/>
             <xs:attribute name="CPUs" type="xs:positiveInteger"
                           default="1"/>

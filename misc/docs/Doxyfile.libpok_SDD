@@ -23,8 +23,8 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The configuration of docs/libpok_SDD.pdf, the Software Design Document of
-# libpok, the library of the partitions (libpok/, with the third-party
+# The configuration of build/docs/libpok_SDD.pdf, the Software Design Document
+# of libpok, the library of the partitions (libpok/, with the third-party
 # libm): its functions without their high level requirements, its types
 # and its macros, built by `make docs`, `make docs-libpok_SDD` or `make
 # docs-libpok`. The settings of an SDD are in misc/docs/Doxyfile.sdd, the
@@ -42,6 +42,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-13: __DOXYGEN__ is predefined, for
 # the assembly files (.S), whose routines have their headers before a
 # prototype (misc/docs/Doxyfile.common).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
+# are written into build/docs.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -64,5 +67,5 @@ PREDEFINED             = __STDC__=1 \
                          __DOXYGEN__ \
                          $(LIBPOK_FEATURES)
 
-# The HLRs that the LLRs are traced from are in docs/libpok_SRD.pdf.
+# The HLRs that the LLRs are traced from are in build/docs/libpok_SRD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{libpok_SRD.pdf}"

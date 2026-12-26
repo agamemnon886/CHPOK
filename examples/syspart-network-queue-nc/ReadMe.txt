@@ -1,7 +1,7 @@
 0. wireshark should be installed in the system
-1. run `./misc/setup-tap_nobr.sh 2` in POK_PATH dir
+1. run `./misc/setup-tap_nobr.sh 2` in the top-level directory
 2. run wireshark on tap0 (or `tshark -i tap0` for command-line interface)
-3. run this example by `scons run-tap`
+3. run this example by `make run-tap` in its directory
 4. In wireshark (or tshark) you will see 30 outgoing udp packets
 
 5. You can also send something in JetOS.

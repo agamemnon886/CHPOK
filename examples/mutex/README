@@ -62,15 +62,10 @@ with INVALID_CONFIG, because the configuration allows one mutex.
 Build and run
 -------------
 
-From the top-level directory:
+In this directory (make alone only builds it):
 
-    make mutex                      # x86_64
-    make BSP=arm64-qemu mutex       # arm64
-
-    qemu-system-x86_64 -vga none -m 1G -nographic \
-        -kernel examples/mutex/build/x86_64-qemu/pok.elf
-    qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic \
-        -kernel examples/mutex/build/arm64-qemu/pok.elf
+    make run                        # x86_64
+    make run BSP=arm64-qemu         # arm64
 
 Quit QEMU with Ctrl-A X.
 

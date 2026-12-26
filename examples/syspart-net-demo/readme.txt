@@ -11,10 +11,10 @@ JetOS по сети начинает общаться с скриптом, ко�
 
  3. Прописать mac адрес tap0 в JetOS:
    в файле 'P2/components-glue/config.yaml' в компоненте 'udp_ip_sender_1'
-   поменять 'dst_mac'. После этого необходимо выполнить 'scons
-   cdeveloper=1 bsp=<нужный bsp>'
+   поменять 'dst_mac'. После этого необходимо выполнить 'make regenerate'
+   в корневой директории JetOS
 
- 4. запустить jetos используя команду 'scons run-tap'
+ 4. запустить jetos, выполнив в директории примера команду 'make run-tap'
 
  5. в отдельном терминале перейти в корень JetOS и выполнить
    'sudo ifconfig tap0 192.168.56.1 && sudo ifconfig tap0 up && python3 misc/net_demo.py --run'.

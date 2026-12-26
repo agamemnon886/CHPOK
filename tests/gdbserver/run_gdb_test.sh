@@ -41,6 +41,11 @@
 # smoke.py asks for it, which may be more than twice; with COVERAGE=1, the test
 # ends with the counters that the kernel prints.
 #
+# Modified by Kirill Brazhnikov, 2026-12-26: the image and the logs are in
+# build/ (OUT, SANITIZE); how QEMU runs the board is in the bsp.mk of the board
+# (tests/board.sh). With NATIVE=1, only the GDB that this script has started is
+# interrupted.
+#
 # Usage: tests/gdbserver/run_gdb_test.sh
 #   BSP       x86_64-qemu (default) or arm64-qemu
 #   GDB_PORT  TCP port of the GDB server (default 8123)
@@ -49,6 +54,9 @@
 #   VERBOSE   1: show the GDB and QEMU output (default 0)
 #   COVERAGE  1: the test was built with COVERAGE=1: wait for the counters
 #             that the kernel prints after the test (tests/coverage)
+#   SANITIZE  1: the test was built with SANITIZE=1
+#   OUT       the directory of the build, if not build/<board> (see
+#             tests/board.sh)
 #   HV_QEMU   qemu.sh of a hypervisor build that runs this test as a VM,
 #             with its console on COM1, its GDB port on COM2 and the
 #             hypervisor's console on COM3 (on either BSP)
@@ -63,10 +71,12 @@ set -u
 dir=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$dir/../.." && pwd)
 bsp=${BSP:-x86_64-qemu}
-elf=$dir/build/$bsp/pok.elf
+. "$root/tests/board.sh"
+build=$out/tests/gdbserver
+elf=$build/pok.elf
 hv=${HV_QEMU:+-hv}
-log=$dir/build/$bsp/gdb-test$hv.log
-gdb_log=$dir/build/$bsp/gdb-test$hv-gdb.log
+log=$build/gdb-test$hv.log
+gdb_log=$build/gdb-test$hv-gdb.log
 port=${GDB_PORT:-8123}
 timeout=${TIMEOUT:-90}
 verbose=${VERBOSE:-0}
@@ -74,24 +84,12 @@ image=chpok-build
 container=chpok-gdb-test-$$
 
 # The build makes GDB_commands (attach GDB to the partitions) too.
-if [ ! -f "$elf" ] || [ ! -f "$dir/build/$bsp/GDB_commands" ]; then
+if [ ! -f "$elf" ] || [ ! -f "$build/GDB_commands" ]; then
     echo "$0: $elf not found; build it with: make run-gdbserver" >&2
     exit 2
 fi
 if [ -n "${HV_QEMU:-}" ] && [ ! -f "$HV_QEMU" ]; then
     echo "$0: $HV_QEMU not found; build it with: make hv-test" >&2
-    exit 2
-fi
-case "$bsp" in
-    x86_64-qemu) qemu="qemu-system-x86_64 -vga none" ;;
-    arm64-qemu)  qemu="qemu-system-aarch64 -M virt -cpu cortex-a53" ;;
-    *)
-        echo "$0: unknown BSP=$bsp; use x86_64-qemu or arm64-qemu" >&2
-        exit 2
-        ;;
-esac
-if ! command -v "${qemu%% *}" > /dev/null; then
-    echo "$0: ${qemu%% *} not found" >&2
     exit 2
 fi
 
@@ -103,7 +101,7 @@ if [ -n "${HV_QEMU:-}" ]; then
     HV_COM1="file:$log" HV_COM2="tcp:127.0.0.1:$port,server=on,wait=on" \
         HV_COM3="file:$log.hypervisor" sh "$HV_QEMU" > /dev/null 2>&1 &
 else
-    $qemu -m 1G -display none -serial "file:$log" \
+    $qemu -display none -serial "file:$log" \
         -serial "tcp:127.0.0.1:$port,server=on,wait=on" -kernel "$elf" \
         > /dev/null 2>&1 &
 fi
@@ -111,9 +109,9 @@ qemu_pid=$!
 sleep 1
 
 if [ -n "${NATIVE:-}" ]; then
-    (cd "$dir" && GDB_BSP=$bsp GDB_TARGET=127.0.0.1:$port \
-        ${GDB:-gdb-multiarch} -batch \
-        -nx "build/$bsp/pok.elf" -x smoke.gdb) > "$gdb_log" 2>&1 &
+    (cd "$dir" && GDB_COMMANDS=$build/GDB_commands \
+        GDB_TARGET=127.0.0.1:$port exec ${GDB:-gdb-multiarch} -batch \
+        -nx "$elf" -x smoke.gdb) > "$gdb_log" 2>&1 &
 else
     # Docker Desktop reaches the host's 127.0.0.1 as host.docker.internal;
     # on Linux the container uses the host's network.
@@ -125,9 +123,9 @@ else
         target=127.0.0.1:$port
     fi
     docker run --rm --init --name $container $net \
-        --user "$(id -u):$(id -g)" -v "$root:$root" -w "$dir" \
-        -e GDB_BSP=$bsp -e GDB_TARGET=$target $image \
-        gdb-multiarch -batch -nx "build/$bsp/pok.elf" -x smoke.gdb \
+        --user "$(id -u):$(id -g)" -v "$root:$root:ro" -w "$dir" \
+        -e GDB_COMMANDS="$build/GDB_commands" -e GDB_TARGET=$target $image \
+        gdb-multiarch -batch -nx "$elf" -x smoke.gdb \
         > "$gdb_log" 2>&1 &
 fi
 gdb_pid=$!
@@ -152,7 +150,7 @@ for n in 1 2 3 4 5 6; do
     if wait_for "$gdb_log" "GDB-TEST-INTERRUPT $n" $gdb_pid; then
         sleep 1
         if [ -n "${NATIVE:-}" ]; then
-            pkill -INT -f "smoke.gdb" && interrupted=$((interrupted + 1))
+            kill -INT $gdb_pid && interrupted=$((interrupted + 1))
         else
             docker kill --signal=INT $container > /dev/null \
                 && interrupted=$((interrupted + 1))

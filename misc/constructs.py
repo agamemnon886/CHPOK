@@ -33,17 +33,21 @@
 # misc/toolchain.py for a part of the code (pragmas) or hide which function is
 # called (_Generic).
 #
-# misc/toolchain.py looks for them in every C file that the build compiles,
-# generated ones included, and in every header that the file includes, and stops
-# the build. What the compiler itself reports isn't looked for here: arrays of
-# variable length (-Wvla), __DATE__ and __TIME__ (-Wdate-time) and the
-# attributes of C23 (-pedantic-errors).
+# misc/toolchain.py looks for them in every C file that is compiled into a
+# library or an image, generated ones included, and in every header that the
+# compiler has read for it, and stops the build. What the compiler itself
+# reports isn't looked for here: arrays of variable length (-Wvla), __DATE__ and
+# __TIME__ (-Wdate-time) and the attributes of C23 (-pedantic-errors).
 #
 # An object that is up to date isn't compiled again, so its sources aren't
 # looked at either: after a change of the lists below, run make clean first.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: it shows with -h and --help, and
 # when it is run, what it is for.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: problems_in() looks at one file:
+# misc/toolchain.py knows from the compiler which files were read.
+# licence_problems() finds a file that the hypervisor may not have.
 
 import os
 import re
@@ -198,6 +202,37 @@ def attributes_at(code, position):
         elif depth == 0 and not c.isspace():
             break
     return [n.strip().strip('_') for n in names.split(',') if n.strip()]
+
+
+def problems_in(path, root):
+    """The messages about the constructs of a C file or of a header of the
+    source tree root."""
+    with open(path, encoding='utf-8', errors='replace') as f:
+        text = CONTINUED.sub(lambda m: join(m.group()), f.read())
+    # Without the comments and without what is in the strings.
+    code = HIDDEN.sub(lambda m: blank(m.group()) if m.group(1)
+                      else '"%s"' % blank(m.group()[2:]), text)
+    name = os.path.relpath(path, root)
+    return ['%s:%d: %s: %s' % (name, code.count('\n', 0, at) + 1, construct,
+                               reason)
+            for at, construct, reason in sorted(problems_of(code))
+            if not construct.startswith(tuple(EXCEPTIONS.get(name, ())))]
+
+
+# The licence that no file of the hypervisor may have: it holds only files with
+# the BSD-2-Clause licence or that of POK (README.md, "Source tree").
+GPL = 'GNU General Public License'
+# What is between two words of a comment, also at the end of a line.
+BETWEEN_WORDS = re.compile(r'[\s*#;/]+')
+
+
+def licence_problems(path, root):
+    """The message about a file with the GPL, if it is one."""
+    with open(path, encoding='utf-8', errors='replace') as f:
+        if GPL in BETWEEN_WORDS.sub(' ', f.read()):
+            return ['%s: a file of the GPL in the hypervisor'
+                    % os.path.relpath(path, root)]
+    return []
 
 
 class Sources:

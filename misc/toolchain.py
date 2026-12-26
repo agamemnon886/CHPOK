@@ -23,19 +23,16 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# The toolchain of JetOS and of the hypervisor, for misc/SConscript and
-# hypervisor/SConstruct: the pinned version of LLVM, the names of its tools,
-# the options of each component, and the check of every command that the
-# build runs.
+# The toolchain of JetOS and of the hypervisor: the pinned version of LLVM, the
+# names of its tools and the options of each component. The Makefiles
+# (misc/make) run every tool through this script, and only through it.
 #
-# The options are an allow-list. The options of each command of the compiler,
-# of the linker and of the other LLVM tools must be exactly those of its
-# component, in their order; only what names files and defines macros (-I, -D,
-# -include, -o, the sources) is free. A command with an option added, missing
-# or changed (also by the flags of a project) stops the build, and so does a
-# command of another compiler or linker. So no option of the -ffast-math
-# family, no -mfpmath=, no processor of the build machine (-march=native) and
-# no optimization can get into the build unnoticed.
+# The options of the tools are written here and nowhere else. A Makefile gives
+# the component and what names files and defines macros (-I, -D, -include, -o,
+# the sources): the script adds the options of the component and runs the tool.
+# Any other option in a Makefile stops the build. So no option of the
+# -ffast-math family, no -mfpmath=, no processor of the build machine
+# (-march=native) and no optimization can get into the build unnoticed.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: every option is given by its name
 # (C17, the layout of data, the generated code, ...), and the sources by their
@@ -46,26 +43,56 @@
 # tests' (the component partition), and links tests/coverage/coverage.c, which
 # prints the counters, into the image of the kernel. A function that needs too
 # much of its stack is an error (FRAME_LIMIT).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the script runs the tools for the
+# Makefiles (cc, ar, link, strip, embed); it adds the options itself
+# instead of checking those of a command. The macros of each component are here
+# too (MACROS). The compiler writes down the headers of each file (HEADERS). The
+# image of the kernel and that of the hypervisor have the whole of their
+# libraries, and no symbol may be in two libraries.
 
+import collections
 import os
 import re
 import shlex
 import subprocess
 import sys
 
-import constructs
-import elfcheck
-
 HELP = '''\
-Usage: misc/SConscript and hypervisor/SConstruct import this module; it isn't
-run by itself.
+Usage: python3 misc/toolchain.py --arch=ARCH [--sanitize | --coverage] COMMAND
+       python3 misc/toolchain.py version
+       python3 misc/toolchain.py -h | --help
 
-It has the version of LLVM and the options of every part of the code, and checks
-every command of the build. See "Building" in README.md.
+Runs a tool of LLVM with the options that this file has for each component. The
+Makefiles of the build (misc/make) call it for every file; it isn't needed by
+hand. See "Building" in README.md.
+
+ARCH is x86_64 or arm64; --sanitize and --coverage are the builds of SANITIZE=1
+and COVERAGE=1. COMPONENT is one of: kernel, hypervisor, user (libpok, syspart),
+partition, coverage. The commands:
+
+  cc COMPONENT [-I DIR] [-D MACRO] [-include HEADER] -o OBJECT SOURCE
+             compiles a C or assembly file, and writes the names of its headers
+             into the file .d next to the object
+  ar COMPONENT LIBRARY OBJECT...
+             makes a static library
+  link COMPONENT -T SCRIPT -o IMAGE [--whole-archive LIBRARY...
+             --no-whole-archive] FILE...
+             links an image and checks its machine code (elfcheck.py)
+  strip IMAGE OUTPUT
+             copies an image without its symbols and its debug information
+  embed ARCHIVE OBJECT
+             adds the archive of the partitions to an object
+  version    stops unless clang and ld.lld are those of LLVM %s
+
+ar and link first look for constructs that the code doesn't use, in the sources
+of the objects and in their headers (constructs.py). With V=1 in the
+environment, every command of a tool is shown.
 
 How to build, from the top-level directory (make help shows the rest):
 
     make mutex
+    make V=1 mutex
 '''
 
 # The release that the images are built and tested with (misc/docker/
@@ -194,6 +221,30 @@ COMPONENTS = {
     'coverage': PRIVILEGED,
 }
 
+# The macros that all C code of a component is compiled with. __JETOS_KERNEL__
+# tells the shared headers that they are compiled for the kernel (<errno.h> then
+# has no errno: only libpok defines it). __STDC_NO_COMPLEX__ and
+# __STDC_NO_THREADS__ tell the partitions that their C library provides neither
+# <complex.h> nor <threads.h>; the compiler doesn't define them by itself.
+USER_MACROS = ('__STDC_NO_COMPLEX__=1', '__STDC_NO_THREADS__=1')
+MACROS = {
+    'kernel': ('__JETOS_KERNEL__',),
+    'hypervisor': (),
+    'user': USER_MACROS,
+    'partition': USER_MACROS,
+    'coverage': ('__JETOS_KERNEL__',),
+}
+
+# The checks of sanitize=1 and the counters of coverage=1 make the frames of the
+# functions up to ten times as large, so the kernel needs larger stacks
+# (<asp/arch.h>).
+LARGE_STACKS = 'KERNEL_STACK_SIZE_DEFAULT=32768'
+
+# The names of the headers that a file includes are written next to its object
+# (.d): make compiles the file again when one of them changes, and the check for
+# constructs (check_files()) reads them.
+HEADERS = '-MMD -MP'
+
 # sanitize=1: the C code checks for undefined behaviour (signed overflow,
 # shifts, bounds, null and misaligned pointers, conversions of floating-point
 # numbers, ...). A failed check executes a trapping instruction (ud2 on
@@ -212,7 +263,7 @@ SANITIZE = ('-fsanitize=undefined -fsanitize=signed-integer-overflow'
 # not the one that is delivered.
 COVERAGE = ('-fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc'
             ' -fprofile-update=atomic')
-NOT_COUNTED = ('partition', 'coverage')
+NOT_COUNTED = ('hypervisor', 'partition', 'coverage')
 
 EMULATION = {
     'x86_64': 'elf_x86_64',
@@ -302,6 +353,249 @@ def check_version(path=None):
                      'with: %s' % (tool, LLVM_VERSION, text.split('\n')[0]))
 
 
+class UseError(Exception):
+    """A command that a Makefile may not give."""
+
+
+class CheckError(Exception):
+    """Sources or an image that aren't as they should be."""
+
+
+# A build: its architecture, and whether it is that of SANITIZE=1 or that of
+# COVERAGE=1.
+Build = collections.namedtuple('Build', 'arch sanitize coverage')
+
+# What the tools see of the environment. The compiler would take directories of
+# headers from it (CPATH, C_INCLUDE_PATH).
+ENVIRONMENT = ('PATH', 'HOME', 'TMPDIR')
+
+
+def relative(path):
+    """The name of a file from the root of the source tree."""
+    return os.path.relpath(path, ROOT)
+
+
+def remove(*paths):
+    """Removes files before they are made again: if that fails, their last
+    version isn't taken for the new one."""
+    for path in paths:
+        if os.path.exists(path):
+            os.remove(path)
+
+
+def run(what, name, command):
+    """Runs a tool in the root of the source tree, and shows what it makes, or
+    with V=1 the command."""
+    if os.environ.get('V') == '1':
+        print(' '.join(shlex.quote(word) for word in command), flush=True)
+    else:
+        print('  %-7s %s' % (what, relative(name)), flush=True)
+    environment = {name: os.environ[name] for name in ENVIRONMENT
+                   if name in os.environ}
+    if subprocess.run(command, cwd=ROOT, env=environment).returncode != 0:
+        # The tool has said why.
+        sys.exit(1)
+
+
+def read_words(words, options):
+    """Splits the words of a command into the values of its options (-I DIR or
+    -IDIR), as {option: [value, ...]}, and the files."""
+    values, files = {option: [] for option in options}, []
+    words = iter(words)
+    for word in words:
+        option = next((o for o in options if word == o or
+                       (len(o) == 2 and word.startswith(o))), None)
+        if option is None:
+            if word.startswith('-'):
+                raise UseError('a Makefile may not give the option %s: the '
+                               'options are in misc/toolchain.py' % word)
+            files.append(word)
+        elif word == option:
+            value = next(words, None)
+            if value is None:
+                raise UseError('%s has no value' % word)
+            values[option].append(value)
+        else:
+            values[option].append(word[len(option):])
+    return values, files
+
+
+def component_in(words):
+    """The component that a command begins with, and the words after it."""
+    if not words or words[0] not in COMPONENTS:
+        raise UseError('one of the components %s is expected'
+                       % ', '.join(sorted(COMPONENTS)))
+    return words[0], words[1:]
+
+
+def compile_file(build, words):
+    """cc: compiles a file of a component."""
+    component, words = component_in(words)
+    values, files = read_words(words, ('-I', '-D', '-include', '-o'))
+    if len(files) != 1 or len(values['-o']) != 1:
+        raise UseError('one source and one object are expected')
+    source, output = files[0], values['-o'][0]
+    if not source.startswith(ROOT + os.sep):
+        raise UseError('%s is not the absolute name of a file of %s'
+                       % (source, ROOT))
+    if source.endswith('.c'):
+        what, flags = 'CC', c_flags(component, *build)
+        macros = MACROS[component]
+        if component == 'kernel' and (build.sanitize or build.coverage):
+            macros += (LARGE_STACKS,)
+    elif source.endswith('.S'):
+        what, flags, macros = 'AS', asm_flags(build.arch), ()
+    else:
+        raise UseError('%s is not a C or assembly file' % source)
+    command = [CC, '-c'] + flags.split() + HEADERS.split()
+    command += ['-D' + macro for macro in macros + tuple(values['-D'])]
+    command += ['-I' + directory for directory in values['-I']]
+    for header in values['-include']:
+        command += ['-include', header]
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    remove(output)
+    run(what, source, command + ['-o', output, source])
+
+
+def files_of(compiled):
+    """The source of an object and the headers that it was compiled with, from
+    the file .d next to it."""
+    with open(os.path.splitext(compiled)[0] + '.d', encoding='utf-8') as f:
+        # The first rule: the object, a colon and the files, on lines that end
+        # with a backslash up to the last one.
+        rule = f.read().replace('\\\n', ' ').split('\n', 1)[0]
+    return rule.split(':', 1)[1].split()
+
+
+def check_files(component, objects):
+    """Raises CheckError for a source of the objects, or a header of them, with
+    a construct that the code doesn't use, or, in the hypervisor, with another
+    licence than it may have."""
+    import constructs
+    names = sorted({name for o in objects for name in files_of(o)})
+    found = [message for name in names if name.endswith(('.c', '.h'))
+             for message in constructs.problems_in(name, ROOT)]
+    if component == 'hypervisor':
+        found += [message for name in names
+                  for message in constructs.licence_problems(name, ROOT)]
+    if found:
+        raise CheckError('constructs that the code doesn\'t use '
+                         '(misc/constructs.py):\n' + '\n'.join(found))
+
+
+def make_library(build, words):
+    """ar: makes a static library of a component."""
+    component, words = component_in(words)
+    (library, *objects) = read_words(words, ())[1] or [None]
+    if not objects:
+        raise UseError('a library and its objects are expected')
+    names = [os.path.basename(o) for o in objects]
+    twice = sorted({name for name in names if names.count(name) > 1})
+    if twice:
+        raise UseError('two objects of %s have the same name: %s'
+                       % (os.path.basename(library), ', '.join(twice)))
+    # llvm-ar would also keep the objects that the library no longer has.
+    remove(library)
+    check_files(component, objects)
+    os.makedirs(os.path.dirname(library), exist_ok=True)
+    run('AR', library, [AR, 'rcs', library] + objects)
+
+
+# The options of the linker that a Makefile gives: the libraries between them
+# are linked with all their objects, also those that nothing refers to.
+WHOLE_ARCHIVE = ('--whole-archive', '--no-whole-archive')
+
+
+def link_image(build, words):
+    """link: links an image and checks its machine code."""
+    import elfcheck
+    component, words = component_in(words)
+    values, files = read_words([w for w in words if w not in WHOLE_ARCHIVE],
+                               ('-T', '-o'))
+    if len(values['-T']) != 1 or len(values['-o']) != 1 or not files:
+        raise UseError('a linker script, an image and its files are expected')
+    script, image = values['-T'][0], values['-o'][0]
+    remove(image, image + '.map')
+    check_files(component, [f for f in files if f.endswith('.o')])
+    found = elfcheck.defined_twice([f for f in files if f.endswith('.a')])
+    if found:
+        raise CheckError('symbols that are defined twice in the libraries:\n' +
+                         '\n'.join(found))
+    flags = link_flags(build.arch, relative(script), relative(image)).split()
+    if build.coverage and component == 'kernel':
+        flags += COVERAGE_LINK.split()
+    os.makedirs(os.path.dirname(image), exist_ok=True)
+    run('LD', image, [LINK] + flags + ['-o', relative(image)] + [
+        w if w in WHOLE_ARCHIVE else relative(w)
+        for w in words if w in WHOLE_ARCHIVE or w in files])
+    os.chdir(ROOT)
+    try:
+        found = elfcheck.check(relative(image), ROOT, MAPPED_ROOT, LLVM_VERSION,
+                               build.sanitize,
+                               build.coverage and component != 'hypervisor')
+    except elfcheck.ImageError as e:
+        found = [str(e)]
+    if found:
+        raise CheckError('the machine code of %s isn\'t the expected one '
+                         '(misc/elfcheck.py):\n%s'
+                         % (relative(image), '\n'.join(found)))
+
+
+def strip_image(build, words):
+    """strip: an image without what isn't loaded."""
+    files = read_words(words, ())[1]
+    if len(files) != 2:
+        raise UseError('an image and an output are expected')
+    remove(files[1])
+    run('STRIP', files[1], [OBJCOPY, '--strip-all'] + files)
+
+
+def embed_archive(build, words):
+    """embed: adds the archive of the partitions to an object."""
+    files = read_words(words, ())[1]
+    if len(files) != 2:
+        raise UseError('an archive and an object are expected')
+    run('EMBED', files[1], [
+        OBJCOPY, '--add-section', '%s=%s' % (ARCHIVE_SECTION, files[0]),
+        '--set-section-flags', ARCHIVE_FLAGS, files[1]])
+
+
+COMMANDS = {'cc': compile_file, 'ar': make_library, 'link': link_image,
+            'strip': strip_image, 'embed': embed_archive}
+
+
+def main(arguments):
+    """Runs a command, as HELP says."""
+    if {'-h', '--help'}.intersection(arguments[:1]):
+        print(HELP % LLVM_VERSION, end='')
+        return 0
+    if arguments == ['version']:
+        check_version()
+        return 0
+    arch, sanitize, coverage = None, False, False
+    while arguments and arguments[0].startswith('--'):
+        option = arguments.pop(0)
+        if option == '--sanitize':
+            sanitize = True
+        elif option == '--coverage':
+            coverage = True
+        elif option.startswith('--arch='):
+            arch = option[len('--arch='):]
+        else:
+            arch = None
+            break
+    if arch not in TARGET or not arguments or arguments[0] not in COMMANDS:
+        print(HELP % LLVM_VERSION, end='', file=sys.stderr)
+        return 2
+    try:
+        COMMANDS[arguments[0]](Build(arch, sanitize, coverage), arguments[1:])
+    except (UseError, CheckError, OSError) as e:
+        sys.stderr.write('toolchain: %s\n' % e)
+        return 1
+    return 0
+
+
+# What follows is only for the build with SCons.
 class CommandError(Exception):
     """A command that the allow-list doesn't have."""
 
@@ -366,6 +660,10 @@ class Checker:
 
     def __init__(self, arch, sanitize, component, scripts, spawn,
                  coverage=False):
+        # SCons has this directory on the path only while it reads its files.
+        import constructs
+        import elfcheck
+        self.elfcheck = elfcheck
         self.arch = arch
         self.sanitize = sanitize
         self.coverage = coverage
@@ -390,7 +688,7 @@ class Checker:
             sys.stderr.write('toolchain: constructs that JetOS doesn\'t use '
                              '(misc/constructs.py):\n%s\n' % e)
             return 1
-        except (CodeError, elfcheck.ImageError) as e:
+        except (CodeError, self.elfcheck.ImageError) as e:
             sys.stderr.write('toolchain: the machine code of an image isn\'t '
                              'the expected one (misc/elfcheck.py):\n%s\n' % e)
             return 1
@@ -401,8 +699,9 @@ class Checker:
         if words and os.path.basename(words[0]) == LINK:
             options, _, output = split_command(words[1:])
             if '-T' in options:
-                found = elfcheck.check(output, ROOT, MAPPED_ROOT, LLVM_VERSION,
-                                       self.sanitize, self.coverage)
+                found = self.elfcheck.check(output, ROOT, MAPPED_ROOT,
+                                            LLVM_VERSION, self.sanitize,
+                                            self.coverage)
                 if found:
                     raise CodeError('\n'.join('%s: %s' % (output, m)
                                               for m in found))
@@ -505,8 +804,5 @@ def compare(what, options, wanted):
                                        'order'))
 
 
-# This module isn't run: whoever does it sees what it is for.
 if __name__ == '__main__':
-    asked = bool({'-h', '--help'}.intersection(sys.argv))
-    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
-    sys.exit(0 if asked else 2)
+    sys.exit(main(sys.argv[1:]))

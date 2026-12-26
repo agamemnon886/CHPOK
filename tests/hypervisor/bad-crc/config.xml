@@ -31,6 +31,9 @@
   Modified by Kirill Brazhnikov, 2026-11-15: a comment names
   hypervisor/core/crc.c (it was hypervisor/src/crc.c).
 
+  Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
+  image; make puts the image into build/.
+
   Hypervisor test: the hypervisor checks the CRC-32 of its image at boot
   (hvcrc.py, hypervisor/core/crc.c). The image as built must pass and start VM
   "mutex"; run_hv_test.sh also boots a copy with one bit flipped, which
@@ -40,7 +43,7 @@
     <Console Port="COM1"/>
 
     <VM Name="mutex" Memory="64MiB"
-        Image="../../mutex/build/{bsp}/pok.elf">
+        Project="../../mutex">
         <Console Port="COM2"/>
     </VM>
 </Hypervisor>

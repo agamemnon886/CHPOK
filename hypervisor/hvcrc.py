@@ -46,6 +46,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: -h and --help show how to run it,
 # and so does a call without arguments.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the help names the image where make
+# puts it.
 
 import struct
 import sys
@@ -66,7 +69,7 @@ Options:
 How to run it, from the top-level directory, after make hv:
 
     python3 hypervisor/hvcrc.py --check \\
-        examples/hv-two-vms/build/x86_64-qemu/hv.elf
+        build/x86_64-qemu/examples/hv-two-vms/hv.elf
 '''
 
 EM_X86_64 = 62

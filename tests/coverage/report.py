@@ -36,6 +36,9 @@
 # the same name (memcpy(), printf(), ...), whose counters mustn't be added. The
 # report of libpok is about the whole library, also about the files that the
 # linker leaves out of the tests because none of them uses them.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the images and libpok.a are in
+# build/<board>-coverage.
 
 import glob
 import json
@@ -69,7 +72,8 @@ How to measure the coverage in QEMU, from the top-level directory:
 How to measure it on a board:
 
     make BSP=BOARD COVERAGE=1 tests
-    (run tests/TEST/build/BOARD/pok.elf and save the output of its console)
+    (run build/BOARD-coverage/tests/TEST/pok.elf and save the output of its
+    console)
     make BSP=BOARD coverage-report LOGS="LOG..."
 '''
 
@@ -173,15 +177,20 @@ def read_log(path):
     return systems
 
 
+def build_of(board):
+    """Where make COVERAGE=1 builds for a board."""
+    return os.path.join(ROOT, 'build', board + '-coverage')
+
+
 def images(board):
     """The images with counters that are built for a board, by their project
     (tests/mutex, ...) and by the checksum of their code and constants, which
     end at the counters: (path, ELF file)."""
-    found = {}
-    for path in (glob.glob(os.path.join(ROOT, '*', '*', 'build', board,
-                                        'pok.elf')) +
-                 glob.glob(os.path.join(ROOT, '*', '*', '*', 'build', board,
-                                        'part.elf'))):
+    found, build = {}, build_of(board)
+    for path in (glob.glob(os.path.join(build, '**', 'pok.elf'),
+                           recursive=True) +
+                 glob.glob(os.path.join(build, '**', 'part.elf'),
+                           recursive=True)):
         with open(path, 'rb') as f:
             elf = elfcheck.Elf(f.read())
         sections = {s.name: s for s in elf.sections}
@@ -192,8 +201,9 @@ def images(board):
                                                                text.address)
             code = elf.data[text.offset - (text.address - begin):
                             sections[COUNTERS].offset]
-            project = os.path.join(*os.path.relpath(path, ROOT).split(
-                os.sep)[:2])
+            project = os.path.dirname(os.path.relpath(path, build))
+            if os.path.basename(path) == 'part.elf':
+                project = os.path.dirname(project)
             found.setdefault(project, {})[zlib.crc32(code)] = path, elf
     return found
 
@@ -338,7 +348,7 @@ def files_of(program, kernels, board, directory):
         return kernels
     path = os.path.join(directory, LIBRARY + '.o')
     run(['ld.lld', '-r', '--whole-archive', '-o', path,
-         os.path.join(ROOT, 'build', board, 'libpok', 'libpok.a')])
+         os.path.join(build_of(board), 'lib', 'libpok.a')])
     return [path]
 
 

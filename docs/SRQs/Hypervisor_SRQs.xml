@@ -28,7 +28,7 @@
 <!--
   The System Requirements of the JetOS hypervisor: the book, which
   includes one file of docs/SRQs/hypervisor per chapter. `make docs` (or
-  `make docs-Hypervisor_SRQs`) builds docs/Hypervisor_SRQs.pdf from it.
+  `make docs-Hypervisor_SRQs`) builds build/docs/Hypervisor_SRQs.pdf from it.
 -->
 <book xmlns="http://docbook.org/ns/docbook"
       xmlns:xi="http://www.w3.org/2001/XInclude"
