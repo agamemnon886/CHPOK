@@ -36,6 +36,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the payload is taken from the
  * frame, after its header (ether_hdr_t has no payload member).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * MAC_RECEIVER.h (it was MAC_RECEIVER_gen.h).
  */
 
 /**
@@ -50,7 +53,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "MAC_RECEIVER_gen.h"
+#include "MAC_RECEIVER.h"
 
 /*
  * MISRA C:2025 Rule 11.3 deviation (this file): network packets arrive and

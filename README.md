@@ -293,13 +293,6 @@ its directory in `jetos/bsps`: its architecture and how QEMU runs it.
 only that. `make run` runs a project in QEMU; `make run-gdb` and `make
 debug-gdb` debug it (see "Debugging").
 
-Some files of the source tree are generated: the declarations of the system
-calls (`syscall_map_arinc.h`), the tables of `<ctype.h>`, and the code of the
-components of `jetos/syspart`. Their first lines name their source. After a
-change of a source or of a template (`misc/templates`), `make regenerate` makes
-them again. Every build first checks that they are up to date, and stops if one
-isn't.
-
 ### The machine code
 
 `misc/scripts/elfcheck.py` checks the machine code of every image after its
@@ -1451,10 +1444,9 @@ only reports the last two (for work in progress).
 
 The documented code is that of `hypervisor` and of the directories
 `kernel`, `csps`, `bsps`, `libs` (with the third-party `libm`) and
-`syspart` of `jetos`. Every C function in it, and in the C templates of
-`misc`, has a Doxygen header right before its definition, except the
-`static inline` functions defined in headers, which have a plain comment
-and aren't documented. `make docs` turns
+`syspart` of `jetos`. Every C function in it has a Doxygen header right
+before its definition, except the `static inline` functions defined in
+headers, which have a plain comment and aren't documented. `make docs` turns
 the headers into two documents per component, its Software Requirements
 Document (SRD), `<component>_SRD.pdf`, and its Software Design Document
 (SDD), `<component>_SDD.pdf`, with Doxygen and LaTeX in the build image
@@ -1474,9 +1466,6 @@ release). All documents are in `build/docs`:
 
 The files that the hypervisor shares with JetOS (see "Source tree") are in
 the documents of both.
-
-The functions generated from the C templates of `misc` are in the
-document of the directory that holds the generated file.
 
 A routine written in assembly (the `.S` files of `jetos/csps`,
 `hypervisor/csps` and `jetos/libs/libc/setjmp`) has its header in its `.S`
@@ -1832,11 +1821,8 @@ Other rules:
   fields, is the sign of a declaration that isn't hidden. Doxygen acts on
   `\cond` and `\endcond`, and on these commands, in any comment, a plain
   `/* */` one too: no comment names them in its text.
-- Generated files get their headers from their templates: the syspart
-  components take the directions of their arguments from `args_dir` in
-  the interfaces' YAML files (`jetos/syspart/include/interfaces`). The syscall
-  functions of `syscall_map_arinc.h` are `static inline` functions of a
-  header: they have a plain comment.
+- The syscall functions of `syscall_map_arinc.h` are `static inline` functions
+  of a header: they have a plain comment.
 
 ### Commands
 
@@ -2026,12 +2012,6 @@ the table of the fields (Name, Type, Description) or of the enumerators:
   `struct jet_context { ... };` in each architecture) is titled by its
   tag (`struct jet_context`) in the document; its header names the
   typedef.
-- The types of the generated syspart headers get their headers from the
-  templates `component.h.tpl` and `interfaces.h.tpl`, with descriptions
-  from the YAML configurations: `description` of a component and
-  `state_doc` (member: description) for the members of its `state_struct`
-  (`jetos/syspart/components/*/config.yaml`), and `description` of an interface
-  and of each of its functions (`jetos/syspart/include/interfaces/*.yaml`).
 
 ### Macros
 

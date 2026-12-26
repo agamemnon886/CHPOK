@@ -40,6 +40,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the types of the casts of the
  * error codes are written with the keyword signed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * ARINC_SENDER.h (it was ARINC_SENDER_gen.h).
  */
 
 /**
@@ -55,7 +58,7 @@
 
 #include <smalloc.h>
 
-#include "ARINC_SENDER_gen.h"
+#include "ARINC_SENDER.h"
 
 /**
  * @funcname receive_msg_queuing

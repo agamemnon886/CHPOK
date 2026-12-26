@@ -32,6 +32,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * ARINC_RECEIVER.h (it was ARINC_RECEIVER_gen.h).
  */
 
 /**
@@ -46,7 +49,7 @@
 
 #include <port_info.h>
 
-#include "ARINC_RECEIVER_gen.h"
+#include "ARINC_RECEIVER.h"
 
 /**
  * @funcname send_msg_to_user_partition_queuing

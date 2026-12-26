@@ -32,6 +32,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * UDP_IP_SENDER.h (it was UDP_IP_SENDER_gen.h).
  */
 
 /**
@@ -47,7 +50,7 @@
 
 #include <stdio.h>
 
-#include "UDP_IP_SENDER_gen.h"
+#include "UDP_IP_SENDER.h"
 
 /**
  * @funcname fill_in_udp_ip_header

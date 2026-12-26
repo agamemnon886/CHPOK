@@ -47,10 +47,6 @@
 #                        # hypervisor target)
 #   make hv-test         # run the hypervisor tests (tests/hypervisor)
 #   make clean-hv        # clean the hypervisor builds
-#   make regenerate      # make the generated files of the source tree again
-#                        # after a change of their sources or templates
-#   make check-generated # check that they are what these give (every build
-#                        # does it first)
 #   make docs            # build the documentation of the C functions, two
 #                        # PDFs for each package and library (a component):
 #                        # build/docs/<component>_SRD.pdf (the requirements)
@@ -202,12 +198,11 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: everything is built with make (each
 # library and each project has a Makefile, whose common parts are in misc/make)
 # instead of scons, into build/; the builds of both boards, with SANITIZE=1 and
-# with COVERAGE=1 are next to each other. make regenerate and make
-# check-generated are for the generated files of the source tree. The documents
-# are in build/docs, their rules in misc/make/docs.mk. V=1 and JOBS are new; the
-# directories of the new source tree (jetos/, hypervisor/, misc/scripts/); the
-# target library may have several directories; the documents are those of the
-# directories docs.
+# with COVERAGE=1 are next to each other. The source tree has no generated files
+# any more. The documents are in build/docs, their rules in misc/make/docs.mk.
+# V=1 and JOBS are new; the directories of the new source tree (jetos/,
+# hypervisor/, misc/scripts/); the target library may have several directories;
+# the documents are those of the directories docs.
 
 include misc/make/config.mk
 
@@ -255,8 +250,8 @@ build-directory:
 
 .PHONY: all clean list help benchmarks clean-benchmarks tests run gdb-test \
 	coverage coverage-run coverage-report clean-tests clean-hv objlist \
-	stack-report hv run-hv hv-test regenerate check-generated \
-	$(TESTS:%=run-%) $(EXAMPLES) $(EXAMPLES:%=clean-%)
+	stack-report hv run-hv hv-test $(TESTS:%=run-%) $(EXAMPLES) \
+	$(EXAMPLES:%=clean-%)
 
 all:
 	@$(MAKE) build DIRS="$(EXAMPLES:%=jetos/examples/%)"
@@ -278,11 +273,10 @@ tests:
 #   library   the libraries in the directories DIR
 .PHONY: build build-hv library
 ifdef NATIVE
-# The right tools, and the generated files as their sources give them.
+# The right tools.
 .PHONY: tools
 tools:
 	@python3 misc/scripts/toolchain.py version
-	@python3 misc/scripts/generate.py --check > /dev/null
 
 LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) hypervisor)
 .PHONY: $(LIBRARIES)
@@ -319,14 +313,6 @@ build build-hv library: $(PREPARE)
 		exec make NATIVE=1 -j$${JOBS:-$$(nproc)} \
 		--output-sync=target $@'
 endif
-
-# The generated files that are part of the source tree
-# (misc/scripts/generate.py).
-check-generated: $(PREPARE)
-	@$(INSIDE) 'python3 misc/scripts/generate.py --check'
-regenerate: $(PREPARE)
-	@$(subst "$(ROOT):$(ROOT):ro","$(ROOT):$(ROOT)",$(INSIDE)) \
-		'python3 misc/scripts/generate.py --write'
 
 # The images that are built for BSP under a directory of the source tree. The
 # test of the image check makes a damaged copy of one (corrupt).
@@ -507,10 +493,6 @@ help:
 	@echo "                       The same on arm64 (any hv target)"
 	@echo "  make hv-test         Run the hypervisor tests"
 	@echo "  make clean-hv        Clean the hypervisor builds"
-	@echo "  make regenerate      Make the generated files of the source"
-	@echo "                       tree again (after a change of their"
-	@echo "                       sources)"
-	@echo "  make check-generated Check them (every build does it first)"
 	@echo "  make docs            Build the function docs, two per"
 	@echo "                       component: build/docs/<component>_SRD.pdf"
 	@echo "                       (requirements) and _SDD.pdf (design),"

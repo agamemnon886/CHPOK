@@ -9,6 +9,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the glue code isn't generated any
+ * more (a comment).
  */
 #ifndef COMMON_H
 #define COMMON_H
@@ -30,9 +33,9 @@ typedef void self_t;
  * @typename port_ops_t
  *
  * @description
- * A port of an array of output ports of a component, in the glue code
- * (misc/templates/glue.c.tpl): the operations of the interface and the
- * component that implements them.
+ * A port of an array of output ports of a component, in the glue code of a
+ * partition: the operations of the interface and the component that implements
+ * them.
  */
 typedef struct {
     void *ops; /**< The operations of the interface. */

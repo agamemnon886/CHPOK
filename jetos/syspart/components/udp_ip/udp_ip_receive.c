@@ -36,6 +36,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the payload is taken from the
  * packet, after the UDP header (udp_hdr_t has no payload member).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * UDP_RECEIVER.h (it was UDP_RECEIVER_gen.h).
  */
 
 /**
@@ -49,7 +52,7 @@
 #include <net/udp.h>
 #include <stdio.h>
 
-#include "UDP_RECEIVER_gen.h"
+#include "UDP_RECEIVER.h"
 
 /*
  * MISRA C:2025 Rule 11.3 deviation (this file): network packets arrive and

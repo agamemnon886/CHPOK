@@ -51,6 +51,9 @@
  * functions now, are among the calls of the functions that use them;
  * read_mac_address() adds an unsigned index to the address (MISRA C:2025
  * Rule 10.4).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * VIRTIO_NET_DEV.h (it was VIRTIO_NET_DEV_gen.h).
  */
 
 /**
@@ -76,7 +79,7 @@
 #include "virtio_net.h"
 #include "virtio_network_device.h"
 
-#include "VIRTIO_NET_DEV_gen.h"
+#include "VIRTIO_NET_DEV.h"
 
 #include <arinc653/process.h>
 

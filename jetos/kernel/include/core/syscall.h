@@ -62,7 +62,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/include/core/syscall.h; the comments name the files by their new
- * places.
+ * places; the wrappers of the syscalls aren't generated any more (comments).
  */
 
 #ifndef POK_SYSCALL_H
@@ -121,7 +121,7 @@ typedef struct
 }pok_syscall_info_t;
 
 /*
- * MISRA C:2025 Rule 20.1 deviation: the generated header uses the types
+ * MISRA C:2025 Rule 20.1 deviation: the header uses the types
  * 'pok_syscall_args_t' and 'pok_syscall_info_t' defined above.
  */
 #include <uapi/syscall_map_arinc.h>
@@ -167,8 +167,8 @@ int32_t pok_syscall_init(void);
  *
  * @description
  * A case of the dispatcher of pok_core_syscall_internal(): for the syscall id,
- * it calls its generated wrapper pok_syscall_wrapper_<id>() with the arguments
- * args (through unprotected_syscall()) and returns its result.
+ * it calls its wrapper pok_syscall_wrapper_<id>() with the arguments args
+ * (through unprotected_syscall()) and returns its result.
  *
  * @params_macro
  * @row{id, @d{The syscall ID (an enumerator of pok_syscall_id_e).}}

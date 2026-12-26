@@ -44,7 +44,8 @@
 # project>), make run also runs it in QEMU. The other targets are at the end.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
-# tree; a partition has only the objects of libsyspart.a that it uses.
+# tree; a partition has only the objects of libsyspart.a that it uses; the
+# components of syspart are found by their headers.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -78,8 +79,8 @@ DEPLOYMENT = echo "  GEN     $(@:$(ROOT)/%=%)"; mkdir -p $(@D); \
 # The directories of headers and the macros of the files of the project: those
 # of the partitions and those of the kernel.
 SYSPART := $(ROOT)/jetos/syspart
-SYSTEM_HEADERS := $(SYSPART)/include $(patsubst %/config.yaml,%, \
-	$(sort $(wildcard $(SYSPART)/components/*/config.yaml)))
+SYSTEM_HEADERS := $(SYSPART)/include $(patsubst %/,%, \
+	$(sort $(dir $(wildcard $(SYSPART)/components/*/*.h))))
 PARTITION_SETTINGS := $(DIR)/partitions.settings
 KERNEL_SETTINGS := $(DIR)/kernel.settings
 $(eval $(call KEPT,$(PARTITION_SETTINGS),$(HEADERS_partition) \

@@ -38,6 +38,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * MAC_SENDER.h (it was MAC_SENDER_gen.h).
  */
 
 /**
@@ -52,7 +55,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "MAC_SENDER_gen.h"
+#include "MAC_SENDER.h"
 
 
 /*

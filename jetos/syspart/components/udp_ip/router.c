@@ -39,6 +39,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * ROUTER.h (it was ROUTER_gen.h).
  */
 
 /**
@@ -52,7 +55,7 @@
 #include <net/udp.h>
 #include <stdio.h>
 
-#include "ROUTER_gen.h"
+#include "ROUTER.h"
 
 /**
  * @funcname get_ip_port_index

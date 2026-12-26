@@ -90,6 +90,9 @@
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
  * instead of pok_ret_e. the clock calls trace to the monotonic clock too
  * (SRQ_JET_TIME_009).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the wrappers of the syscalls
+ * (<uapi/syscall_map_arinc.h>) aren't generated any more (comments).
  */
 
 #include <config.h>
@@ -191,8 +194,8 @@ static int32_t unprotected_syscall(
  *
  * @description
  * Dispatches a syscall by its ID: the console, clock and time syscalls
- * directly, the others through their generated wrappers (SYSCALL_ENTRY), and
- * the address translation syscalls. An unknown ID is an illegal request.
+ * directly, the others through their wrappers (SYSCALL_ENTRY), and the address
+ * translation syscalls. An unknown ID is an illegal request.
  *
  * @params
  * @table
@@ -577,8 +580,8 @@ static int32_t unprotected_syscall(
 /*
  * MISRA C:2025 Rule 11.4 and Rule 11.6 deviation: syscall arguments arrive in
  * registers as integers (pok_syscall_args_t) and are converted to the
- * pointer types of the implementations, here and in the generated
- * wrappers. The implementations check user pointers (see uaccess.h).
+ * pointer types of the implementations, here and in the wrappers. The
+ * implementations check user pointers (see uaccess.h).
  */
 static inline int32_t pok_core_syscall_internal (
                             const pok_syscall_id_e       syscall_id,

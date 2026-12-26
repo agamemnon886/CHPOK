@@ -42,7 +42,7 @@
 # /opt/llvm), which replaces GCC and binutils: they are no longer installed.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: scons is no longer installed: make
-# builds everything.
+# builds everything. Nor is python3-yaml: no script reads YAML files any more.
 #
 # Build environment for CHPOK's x86_64-qemu and arm64-qemu examples, used
 # by the top-level Makefile (`make all`), and of the function documentation
@@ -139,7 +139,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-pip \
         python3-jinja2 \
         python3-lxml \
-        python3-yaml \
         gdb-multiarch \
     && rm -rf /var/lib/apt/lists/* \
     && pip3 install --no-cache-dir --break-system-packages ipaddr

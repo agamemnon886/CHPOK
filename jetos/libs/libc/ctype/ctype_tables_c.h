@@ -1,9 +1,4 @@
 /*
- * GENERATED! DO NOT MODIFY!
- *
- * Instead of modifying this file, modify the one it generated from (jetos/libs/libc/ctype/ctype_c.yaml).
- */
-/*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
  * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
@@ -21,6 +16,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: the tables are const and have
  * names reserved for the implementation (__libc_ctype_*); the classes are
  * uint8_t (were unsigned char).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
+ * generated from ctype_c.yaml and templates/ctype_tables_h.tpl, which are
+ * removed.
  */
 
 #include <stdint.h>

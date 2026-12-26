@@ -23,11 +23,10 @@
 # Modified by Kirill Brazhnikov, 2026-12-25: it shows with -h and --help, and
 # when it is run, what it is for.
 #
-# Modified by Kirill Brazhnikov, 2026-12-26: render(), expand_syscalls() and
-# title_of() replace the functions for SCons (TemplateRender(), ...);
-# misc/deployment.py and misc/generate.py call them; moved from
-# misc/template_generation.py; the comments name the files by their new places;
-# no file is copied any more.
+# Modified by Kirill Brazhnikov, 2026-12-26: render() replaces the functions for
+# SCons (TemplateRender(), ...); misc/scripts/deployment.py calls it; moved from
+# misc/template_generation.py. The functions for the declarations of the system
+# calls are removed: the source tree has no generated files any more.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -36,8 +35,7 @@ import sys
 import os
 
 HELP = '''\
-Usage: misc/scripts/deployment.py and misc/scripts/generate.py import this
-module; it isn't run by itself.
+Usage: misc/scripts/deployment.py imports this module; it isn't run by itself.
 
 It makes files from the templates in misc/templates (Jinja), for example the
 deployment.c of a project.
@@ -55,13 +53,6 @@ if __name__ == '__main__':
     sys.exit(0 if asked else 2)
 
 import jinja2
-
-generate_title_c = """/*
- * GENERATED! DO NOT MODIFY!
- *
- * Instead of modifying this file, modify the one it generated from (%source%).
- */
-"""
 
 generate_title_c_no_track = '/* GENERATED! DO NOT MODIFY! */\n'
 generate_title_python_no_track = '# GENERATED! DO NOT MODIFY!\n'
@@ -98,76 +89,9 @@ jinja_env_global = jinja2.Environment(
     keep_trailing_newline=True # This requires jinja2 >= 2.7
 )
 
-def title_of(title, source):
-    """A title of a generated file, with the name of its source."""
-    return title.replace('%source%', source)
-
-
 def render(template_dir, template, definitions, used=None):
     """The text that a template makes of the definitions, a dictionary. The
     names of all templates that it reads are added to the set used."""
     loader = TemplateLoader(template_dir, used=used)
     return jinja_env_global.overlay(loader=loader).get_template(
         template).render(definitions)
-
-
-######################### Build system calls definitions ###############
-
-# Maximum number of arguments for system call
-SYSCALL_MAX_ARG_NUMBER = 5
-
-class SyscallArg:
-    """ Argument for system call """
-    def __init__(self, arg_type, arg_name, is_pointer):
-        self.arg_type = arg_type
-        self.name = arg_name
-        self.is_pointer = is_pointer
-
-class SyscallDeclaration:
-    """ Declaration of single system call """
-    def __init__(self, syscall_id, syscall_func):
-        self.syscall_id = syscall_id
-        self.func = syscall_func
-        self.args = []
-
-def expand_syscalls(source, template_dir, template):
-    """The text of a file with each SYSCALL_DECLARE(identifier, function, type,
-    name, ...) replaced by what the template makes of it. Lines that start with
-    //! are left out."""
-    loader = TemplateLoader(template_dir)
-    template = jinja_env_global.overlay(loader=loader).get_template(template)
-    with open(source, encoding='utf-8') as f:
-        lines = f.read().split('\n')
-    text, declaration, start = [], None, 0
-    for number, line in enumerate(lines, 1):
-        if declaration is None:
-            if line.startswith('//!'):
-                continue
-            if not line.startswith('SYSCALL_DECLARE('):
-                text.append(line + '\n')
-                continue
-            declaration, start = line[len('SYSCALL_DECLARE('):], number
-        else:
-            declaration += '\n' + line
-        if ')' not in declaration:
-            continue
-        words = [' '.join(word.split())
-                 for word in declaration.replace(')', '').split(',')]
-        if len(words) < 2 or len(words) % 2 == 1:
-            raise ValueError('%s, line %d: a system call is declared with its '
-                             'identifier, its function, and the type and the '
-                             'name of each argument' % (source, start))
-        if len(words) > 2 + 2 * SYSCALL_MAX_ARG_NUMBER:
-            raise ValueError('%s, line %d: a system call has at most %d '
-                             'arguments' % (source, start,
-                                            SYSCALL_MAX_ARG_NUMBER))
-        call = SyscallDeclaration(words[0], words[1])
-        for kind, name in zip(words[2::2], words[3::2]):
-            call.args.append(SyscallArg(kind, name, int('*' in kind)))
-        text.append(template.render(sd=call))
-        declaration = None
-    if declaration is not None:
-        raise ValueError('%s, line %d: the declaration of a system call has no '
-                         'end' % (source, start))
-    # The text after the last line end is no line.
-    return ''.join(text)[:-1]

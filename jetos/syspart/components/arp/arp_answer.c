@@ -41,6 +41,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the functions of the components
  * return int32_t, EOK or an error number of <errno.h>, instead of ret_e, whose
  * constants EOK, EINVAL and EAGAIN were also the names of the error numbers.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the header of the component is
+ * ARP_ANSWERER.h (it was ARP_ANSWERER_gen.h).
  */
 
 /**
@@ -52,7 +55,7 @@
 #include <net/byteorder.h>
 
 #include <stdio.h>
-#include "ARP_ANSWERER_gen.h"
+#include "ARP_ANSWERER.h"
 
 static arp_answer_t arp_answer_buffer;
 
