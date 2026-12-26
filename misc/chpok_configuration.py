@@ -33,6 +33,9 @@
 # a device (is_device), at its physical address; it shows with -h and --help,
 # and when it is run, what it is for.
 #
+# Modified by Kirill Brazhnikov, 2026-12-26: misc/deployment.py imports it (its
+# help says so).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 """
@@ -53,8 +56,8 @@ import math
 import string
 
 HELP = '''\
-Usage: misc/arinc653_xml_conf.py, misc/SConscript_base and
-misc/SConscript_partition import this module; it isn't run by itself.
+Usage: misc/arinc653_xml_conf.py and misc/deployment.py import this module; it
+isn't run by itself.
 
 It has the configuration of a project as objects, from which the templates in
 misc/templates make deployment.c.

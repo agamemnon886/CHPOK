@@ -102,9 +102,7 @@ LLVM_VERSION = '23.1.8'
 CC = 'clang'
 LINK = 'ld.lld'
 AR = 'llvm-ar'
-RANLIB = 'llvm-ranlib'
 OBJCOPY = 'llvm-objcopy'
-OBJDUMP = 'llvm-objdump'
 
 # The root of the source tree, and the name that stands for it in the objects:
 # in the names of the files that __FILE__ gives and that the debug information
@@ -287,19 +285,11 @@ COVERAGE_LINK = ('--wrap=pok_sched_start --wrap=jet_loader_elf_load'
                  ' --wrap=jet_console_write --wrap=jet_on_tick'
                  ' --wrap=pok_fatal')
 
-# The check of the machine code of an image after its link. Every image depends
-# on it: they are all linked and checked again when it changes.
-IMAGE_CHECK = os.path.join(ROOT, 'misc', 'elfcheck.py')
-
-# The options that name a file or define a macro: with their value in the
-# next word, or in the same word.
-FREE_WITH_VALUE = ('-I', '-D', '-include', '-o')
-FREE_PREFIXES = ('-I', '-D')
-
-# The compilers, linkers and binary tools that the build must not run.
-FOREIGN_TOOLS = re.compile(
-    r'(.*-)?(gcc|g\+\+|cc|c\+\+|cpp|clang\+\+|as|ld|ld\.bfd|ld\.gold|lld|ar|'
-    r'ranlib|objcopy|strip)(-[0-9.]+)?$')
+# The section of the kernel's image that holds the images of the partitions
+# (kernel.lds), and its flags: without them, the linker would leave it out of
+# the image.
+ARCHIVE_SECTION = '.archive2'
+ARCHIVE_FLAGS = ARCHIVE_SECTION + '=alloc,load,contents,data'
 
 
 def c_flags(component, arch, sanitize=False, coverage=False):
@@ -320,31 +310,19 @@ def asm_flags(arch):
     return TARGET[arch] + ' ' + ASM_COMMON
 
 
-def link_flags(arch, script=None, output='${TARGET}'):
-    """The options of the linker: for an image with its script and its name
-    (by default, the target of the command of SCons), or without a script for a
-    relocatable object (.lo)."""
-    if script is None:
-        return '-m %s -r' % EMULATION[arch]
+def link_flags(arch, script, output):
+    """The options of the linker for an image, with its script and its name."""
     return '-m %s -T %s %s -Map=%s.map' % (EMULATION[arch], script, LINK_IMAGE,
                                            output)
 
 
-def name_sources(command):
-    """The command of SCons with its sources by their absolute names, as DEBUG
-    needs them."""
-    return command.replace('$SOURCES', '${SOURCES.abspath}')
-
-
-def check_version(path=None):
-    """Stops the build unless the compiler and the linker found on the path
-    are those of LLVM_VERSION."""
+def check_version():
+    """Stops the build unless the compiler and the linker are those of
+    LLVM_VERSION."""
     for tool, pattern in ((CC, r'clang version (\S+)'), (LINK, r'LLD (\S+)')):
         try:
             text = subprocess.run([tool, '--version'], check=True,
-                                  stdout=subprocess.PIPE,
-                                  env=dict(os.environ, PATH=path)
-                                  if path else None).stdout.decode()
+                                  stdout=subprocess.PIPE).stdout.decode()
         except (OSError, subprocess.CalledProcessError) as e:
             sys.exit('toolchain: %s cannot be run: %s' % (tool, e))
         found = re.search(pattern, text)
@@ -593,215 +571,6 @@ def main(arguments):
         sys.stderr.write('toolchain: %s\n' % e)
         return 1
     return 0
-
-
-# What follows is only for the build with SCons.
-class CommandError(Exception):
-    """A command that the allow-list doesn't have."""
-
-
-class SourceError(Exception):
-    """A source with constructs that JetOS doesn't use."""
-
-
-class CodeError(Exception):
-    """An image whose machine code isn't the one that the options ask for."""
-
-
-def split_command(words):
-    """Splits the words of a command after the name of the tool: its options
-    (without the free ones), its files and its output."""
-    options, files, output = [], [], None
-    words = iter(words)
-    for word in words:
-        if word in FREE_WITH_VALUE:
-            value = next(words, None)
-            if word == '-o':
-                output = value
-        elif word.startswith(FREE_PREFIXES):
-            pass
-        elif word.startswith('-'):
-            options.append(word)
-        else:
-            # A word that isn't an option: a file, or the value of the option
-            # before it (-m elf_x86_64, -T script, -z norelro).
-            if options and options[-1] in ('-m', '-T', '-z'):
-                options.append(word)
-            else:
-                files.append(word)
-    return options, files, output
-
-
-def include_options(words):
-    """The directories of headers (-I) of a command of the compiler, and the
-    headers that it includes before the source (-include)."""
-    directories, headers = [], []
-    words = iter(words)
-    for word in words:
-        if word == '-I':
-            directories.append(next(words, ''))
-        elif word == '-include':
-            headers.append(next(words, ''))
-        elif word.startswith('-I'):
-            directories.append(word[len('-I'):])
-    return directories, headers
-
-
-class Checker:
-    """Runs the commands of the build (SPAWN of an Environment of SCons)
-    after checking them against the options of this module, and the C files
-    that they compile for the constructs that JetOS doesn't use. After the link
-    of an image, checks its machine code.
-
-    arch, sanitize and coverage are those of the build; component(path) names
-    the component of COMPONENTS that an object file belongs to; scripts are the
-    linker scripts of the images, the first one that of the kernel; spawn runs a
-    command."""
-
-    def __init__(self, arch, sanitize, component, scripts, spawn,
-                 coverage=False):
-        # SCons has this directory on the path only while it reads its files.
-        import constructs
-        import elfcheck
-        self.elfcheck = elfcheck
-        self.arch = arch
-        self.sanitize = sanitize
-        self.coverage = coverage
-        self.component = component
-        self.scripts = scripts
-        self.spawn = spawn
-        self.sources = constructs.Sources(ROOT)
-
-    def __call__(self, shell, escape, command, args, env):
-        try:
-            words = shlex.split(' '.join(args))
-            self.check(words)
-            status = self.spawn(shell, escape, command, args, env)
-            if status == 0:
-                self.check_result(words)
-            return status
-        except CommandError as e:
-            sys.stderr.write('toolchain: %s\ntoolchain: in the command: %s\n'
-                             % (e, ' '.join(args)))
-            return 1
-        except SourceError as e:
-            sys.stderr.write('toolchain: constructs that JetOS doesn\'t use '
-                             '(misc/constructs.py):\n%s\n' % e)
-            return 1
-        except (CodeError, self.elfcheck.ImageError) as e:
-            sys.stderr.write('toolchain: the machine code of an image isn\'t '
-                             'the expected one (misc/elfcheck.py):\n%s\n' % e)
-            return 1
-
-    def check_result(self, words):
-        """Raises CodeError for an image that the linker has just made and
-        that isn't as it should be."""
-        if words and os.path.basename(words[0]) == LINK:
-            options, _, output = split_command(words[1:])
-            if '-T' in options:
-                found = self.elfcheck.check(output, ROOT, MAPPED_ROOT,
-                                            LLVM_VERSION, self.sanitize,
-                                            self.coverage)
-                if found:
-                    raise CodeError('\n'.join('%s: %s' % (output, m)
-                                              for m in found))
-
-    def check(self, words):
-        """Raises CommandError for a command that isn't allowed, and
-        SourceError for a C file that isn't."""
-        if not words:
-            return
-        tool = os.path.basename(words[0])
-        if tool == CC:
-            self.check_compiler(words[1:])
-        elif tool == LINK:
-            self.check_linker(words[1:])
-        elif tool == OBJCOPY:
-            self.check_objcopy(words[1:])
-        elif tool in (AR, RANLIB):
-            options = split_command(words[1:])[0]
-            if options:
-                raise CommandError('%s takes no options: %s'
-                                   % (tool, ' '.join(options)))
-        elif FOREIGN_TOOLS.match(tool):
-            raise CommandError('%s is not a tool of this build' % tool)
-
-    def check_compiler(self, words):
-        options, files, output = split_command(words)
-        if output is None or len(files) != 1:
-            raise CommandError('one source and one object are expected')
-        if options.count('-c') != 1:
-            raise CommandError('only -c is allowed: %s calls the linker'
-                               % CC)
-        options.remove('-c')
-        if not files[0].startswith(ROOT + os.sep):
-            raise CommandError('%s is not the absolute name of a file of %s'
-                               % (files[0], ROOT))
-        if files[0].endswith('.S'):
-            what, wanted = 'assembly', asm_flags(self.arch)
-        elif files[0].endswith('.c'):
-            what = self.component(os.path.abspath(output))
-            wanted = c_flags(what, self.arch, self.sanitize, self.coverage)
-        else:
-            raise CommandError('%s is not a C or assembly file' % files[0])
-        compare(what, options, wanted.split())
-        if files[0].endswith('.c'):
-            found = self.sources.check(files[0], *include_options(words))
-            if found:
-                raise SourceError('\n'.join(found))
-
-    def check_linker(self, words):
-        options, _, output = split_command(words)
-        if output is None:
-            raise CommandError('an output file is expected')
-        script = None
-        if '-T' in options:
-            script = options[options.index('-T') + 1]
-            if os.path.abspath(script) not in [os.path.abspath(s)
-                                               for s in self.scripts]:
-                raise CommandError('%s is not a linker script of this build'
-                                   % script)
-        wanted = link_flags(self.arch, script, output)
-        if (self.coverage and script is not None
-                and os.path.abspath(script) == os.path.abspath(
-                    self.scripts[0])):
-            wanted += ' ' + COVERAGE_LINK
-        compare('image' if script else 'relocatable object', options,
-                wanted.split())
-
-    @staticmethod
-    def check_objcopy(words):
-        """Either strips an image for the archive of the partitions, or adds
-        that archive to an object."""
-        if words[:1] == ['--strip-all'] and len(words) == 3:
-            return
-        if (len(words) == 5 and words[0] == '--add-section' and
-                words[1].startswith(ARCHIVE_SECTION + '=') and
-                words[2:4] == ['--set-section-flags', ARCHIVE_FLAGS]):
-            return
-        raise CommandError('this use of %s is not expected' % OBJCOPY)
-
-
-# The section of the kernel's image that holds the images of the partitions
-# (kernel.lds), and its flags: without them, the linker would leave it out of
-# the image.
-ARCHIVE_SECTION = '.archive2'
-ARCHIVE_FLAGS = ARCHIVE_SECTION + '=alloc,load,contents,data'
-
-
-def compare(what, options, wanted):
-    """Raises CommandError unless the options are those wanted."""
-    if options == wanted:
-        return
-    extra = [o for o in options if o not in wanted]
-    missing = [o for o in wanted if o not in options]
-    raise CommandError(
-        'the options of the %s code are not those of misc/toolchain.py%s%s%s'
-        % (what,
-           '; added: ' + ' '.join(extra) if extra else '',
-           '; missing: ' + ' '.join(missing) if missing else '',
-           '' if extra or missing else '; they are repeated or in another '
-                                       'order'))
 
 
 if __name__ == '__main__':

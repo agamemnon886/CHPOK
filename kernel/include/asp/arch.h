@@ -41,9 +41,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: KERNEL_STACK_SIZE_DEFAULT
  * is the size of every stack of the kernel but that of the boot, and a build
- * may define another one (misc/SConscript does for SANITIZE=1 and COVERAGE=1).
+ * may define another one (misc/toolchain.py does for SANITIZE=1, COVERAGE=1).
  * ja_bsp_init() and process_syscall(), which x86_64 and arm64 both have, are
  * declared here; pok_arch_init() is declared once.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names a file of the
+ * build with make instead of one of the build with SCons.
  */
 
 /* Unsorted arch-specific functions. */

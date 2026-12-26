@@ -32,13 +32,15 @@
 # of a memory block: INPUT_OUTPUT is the memory of a device; it shows with -h
 # and --help, and when it is run, what it is for.
 #
+# Modified by Kirill Brazhnikov, 2026-12-26: misc/deployment.py imports it
+# (its help says so).
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
 
 HELP = '''\
-Usage: misc/SConscript_base and misc/SConscript_partition import this module; it
-isn't run by itself.
+Usage: misc/deployment.py imports this module; it isn't run by itself.
 
 It reads the configuration of a project and of its partitions (config.xml).
 

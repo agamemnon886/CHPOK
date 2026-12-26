@@ -36,6 +36,8 @@
  * <uapi/jetos_errno.h>, which is removed.
  * Modified by Kirill Brazhnikov, 2026-12-13: __archive2_begin is declared as
  * an array of unknown size: the images are read beyond its first byte.
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names a file of the
+ * build with make instead of one of the build with SCons.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -65,7 +67,7 @@ void jet_loader_elf_load   (uint8_t elf_id,
 
 /*
  * The size of each partition's ELF image, in the order of the images
- * (generated: sizes.c, written by misc/SConscript_base).
+ * (generated: sizes.c, written by misc/deployment.py).
  */
 extern size_t pok_elf_sizes[];
 /*

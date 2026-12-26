@@ -39,9 +39,6 @@
 # reports isn't looked for here: arrays of variable length (-Wvla), __DATE__ and
 # __TIME__ (-Wdate-time) and the attributes of C23 (-pedantic-errors).
 #
-# An object that is up to date isn't compiled again, so its sources aren't
-# looked at either: after a change of the lists below, run make clean first.
-#
 # Modified by Kirill Brazhnikov, 2026-12-25: it shows with -h and --help, and
 # when it is run, what it is for.
 #
@@ -137,8 +134,6 @@ CONTINUED = re.compile(r'^(?:[^\n]*\\\n)+[^\n]*', re.M)
 COMMENT = r'/\*.*?\*/|//[^\n]*'
 TEXT = r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\''
 HIDDEN = re.compile('(%s)|%s' % (COMMENT, TEXT), re.S)
-INCLUDE = re.compile(
-    r'^[ \t]*#[ \t]*include[ \t]*(?:"([^"\n]*)"|<([^>\n]*)>|(.*))', re.M)
 
 
 def blank(text):
@@ -233,76 +228,6 @@ def licence_problems(path, root):
             return ['%s: a file of the GPL in the hypervisor'
                     % os.path.relpath(path, root)]
     return []
-
-
-class Sources:
-    """The files of the source tree root that the build has read so far: each
-    is looked at once."""
-
-    def __init__(self, root):
-        self.root = root
-        self.files = {}
-        self.found = {}
-
-    def read(self, path):
-        """The headers that a file includes, as (name, whether in quotes), and
-        the messages about its constructs."""
-        if path not in self.files:
-            with open(path, encoding='utf-8', errors='replace') as f:
-                text = CONTINUED.sub(lambda m: join(m.group()), f.read())
-            # Without the comments; the strings stay for the names of headers.
-            text = HIDDEN.sub(lambda m: blank(m.group()) if m.group(1)
-                              else m.group(), text)
-            code = HIDDEN.sub(lambda m: '"%s"' % blank(m.group()[2:]), text)
-            name = os.path.relpath(path, self.root)
-            problems = [(at, construct, reason)
-                        for at, construct, reason in problems_of(code)
-                        if not construct.startswith(
-                            tuple(EXCEPTIONS.get(name, ())))]
-            includes = []
-            for m in INCLUDE.finditer(text):
-                if m.group(3) is None:
-                    includes.append((m.group(1) or m.group(2),
-                                     m.group(1) is not None))
-                else:
-                    problems.append((m.start(), '#include ' + m.group(3),
-                                     'the name of the header can\'t be read'))
-            self.files[path] = includes, [
-                '%s:%d: %s: %s' % (name, text.count('\n', 0, at) + 1,
-                                   construct, reason)
-                for at, construct, reason in sorted(problems)]
-        return self.files[path]
-
-    def find(self, name, directories):
-        """The file that the name of a header stands for, or None: a header
-        that only another configuration has."""
-        key = name, directories
-        if key not in self.found:
-            paths = (os.path.join(d, name) for d in directories)
-            self.found[key] = next((os.path.normpath(p) for p in paths
-                                    if os.path.isfile(p)), None)
-        return self.found[key]
-
-    def check(self, source, directories, headers=()):
-        """The messages about a C file that is compiled with the directories
-        of headers (-I) and the headers before the source (-include), and
-        about every header that it includes."""
-        directories = tuple(os.path.abspath(d) for d in directories)
-        # The compiler reports a file that is missing.
-        waiting = [os.path.abspath(f) for f in (source,) + tuple(headers)
-                   if os.path.isfile(f)]
-        seen, messages = set(waiting), []
-        while waiting:
-            path = waiting.pop()
-            includes, found = self.read(path)
-            messages += found
-            for name, quoted in includes:
-                here = (os.path.dirname(path),) if quoted else ()
-                header = self.find(name, here + directories)
-                if header is not None and header not in seen:
-                    seen.add(header)
-                    waiting.append(header)
-        return messages
 
 
 # This module isn't run: whoever does it sees what it is for.

@@ -198,12 +198,8 @@ class VM(object):
         if self.project is not None:
             self.project = os.path.normpath(os.path.join(config_dir,
                                                          self.project))
-            if build is None:
-                # Where SCons builds it.
-                build = os.path.join(self.project, 'build', bsp)
-            else:
-                build = os.path.join(build, os.path.relpath(self.project, ROOT))
-            self.image = os.path.join(build, 'pok.elf')
+            self.image = os.path.join(
+                build, os.path.relpath(self.project, ROOT), 'pok.elf')
         else:
             self.image = os.path.normpath(os.path.join(
                 config_dir, self.image.replace('{bsp}', bsp)))
@@ -224,7 +220,7 @@ class VM(object):
 
 
 class Config(object):
-    def __init__(self, path, bsp='x86_64-qemu', build=None):
+    def __init__(self, path, bsp='x86_64-qemu', build=''):
         if bsp not in TARGETS:
             raise ConfigError('unknown BSP %s (x86_64-qemu or arm64-qemu)'
                               % bsp)
@@ -671,14 +667,9 @@ def generate(config, outdir):
         rule, ' '.join(files), ''.join('%s:\n' % f for f in files)))
 
 
-def image_paths(path, bsp='x86_64-qemu'):
-    """Image files of a configuration (for build dependencies)."""
-    return [vm.image for vm in Config(path, bsp).vms]
-
-
 def main(argv):
     args = argv[1:]
-    options = {'--bsp': 'x86_64-qemu', '--build': None}
+    options = {'--bsp': 'x86_64-qemu', '--build': ''}
     while len(args) >= 2 and args[0] in options:
         options[args[0]] = args[1]
         args = args[2:]

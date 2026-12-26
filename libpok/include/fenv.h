@@ -33,6 +33,9 @@
  * FE_DFL_ENV are moved here from the <arch/fenv.h> of x86_64 and that of arm64,
  * which defined them in the same way (ported from FreeBSD lib/msun/x86/fenv.h
  * and lib/msun/aarch64/fenv.h, main, 2813ca7d2514).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names a file of the
+ * build with make instead of one of the build with SCons.
  */
 
 /*
@@ -44,8 +47,8 @@
  * The types, the exceptions and the rounding directions differ on x86_64 and
  * arm64: each architecture defines them in its <arch/fenv.h>
  * (libpok/arch/x86_64/include and libpok/arch/arm64/include). A build has only
- * the directory of its own architecture on the include path (LIBPOK_CPPPATH in
- * misc/SConscript). The functions and the default environment are in
+ * the directory of its own architecture on the include path (HEADERS_user in
+ * misc/make/config.mk). The functions and the default environment are in
  * libpok/libm/x86_64/fenv.c and libpok/libm/arm64/fenv.c.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the

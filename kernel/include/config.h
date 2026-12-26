@@ -26,6 +26,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comment on POK_DISABLE_GDB
+ * names the variable of a Makefile that sets it.
  */
 
 /**
@@ -130,7 +133,7 @@
  *
  * @description
  * The GDB server, unless POK_DISABLE_GDB is defined. One may set option
- * POK_DISABLE_GDB for some arch/board (in CFLAGS in misc/SConscript), so JET OS
+ * POK_DISABLE_GDB for some arch/board (KERNEL_DEFINES in a Makefile), so JET OS
  * will be built on that arch/board without gdb.
  */
 #define POK_NEEDS_GDB 1

@@ -1,25 +1,12 @@
-/build
-/cache
-/old
-/examples/*/build
-/examples/*/*/build
-/examples/*/sizes.c
-/examples/*/*/deployment.c
-*.o
-*.lo
-*.bin
-*.elf
-*.uboot
-*.map
+# Everything that is built: the libraries, the images, the documents and the
+# reports.
+/build/
+
+# Files of tools, wherever they are.
+__pycache__/
 *.pyc
-build/
-.sconsign*
-*.log
 *.directory
 *.gdb_history
-MISRA.md
 
-# The documents built by make docs: the function documentation
-# (docs/<component>_SRD.pdf and _SDD.pdf) and the system requirements
-# (docs/*_SRQs.pdf, whose sources are in docs/SRQs).
-/docs/*.pdf
+# Local notes.
+MISRA.md

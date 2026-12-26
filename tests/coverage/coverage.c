@@ -23,6 +23,9 @@
 	THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 	(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 	OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+	Modified by Kirill Brazhnikov, 2026-12-26: a comment names a file of the
+	build with make instead of one of the build with SCons.
 */
 
 /*
@@ -521,7 +524,7 @@ static pok_bool_t is_same(const char *a, const char *b)
 /*
 	Finds a section in the ELF file of a partition by its name; NULL if
 	there is none. The files in the kernel have no symbols any more
-	(llvm-objcopy --strip-all, misc/SConscript_base), but still the headers
+	(llvm-objcopy --strip-all, misc/make/project.mk), but still the headers
 	of their sections: a table, whose place is in the header of the file.
 	The names are in a section of their own.
 */

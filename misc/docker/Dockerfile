@@ -41,6 +41,9 @@
 # (clang, ld.lld and the llvm-* tools of the official release, in
 # /opt/llvm), which replaces GCC and binutils: they are no longer installed.
 #
+# Modified by Kirill Brazhnikov, 2026-12-26: scons is no longer installed: make
+# builds everything.
+#
 # Build environment for CHPOK's x86_64-qemu and arm64-qemu examples, used
 # by the top-level Makefile (`make all`), and of the function documentation
 # and the system requirements documents (`make docs`). Works the same on
@@ -132,7 +135,6 @@ FROM debian:bookworm-slim
 # The build tools. gdb-multiarch debugs both targets: through the kernel's
 # GDB server, or QEMU's gdb stub (see README.md).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        scons \
         python3 \
         python3-pip \
         python3-jinja2 \
@@ -142,9 +144,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && pip3 install --no-cache-dir --break-system-packages ipaddr
 
-# The function documentation (make docs): make, and the TeX packages of
-# Doxygen's PDF output (those of Debian's doxygen-latex, without its
-# Doxygen).
+# make, for the build and for the function documentation (make docs), and the
+# TeX packages of Doxygen's PDF output (those of Debian's doxygen-latex,
+# without its Doxygen).
 RUN apt-get update && apt-get install -y --no-install-recommends \
         make \
         texlive-latex-extra \
