@@ -80,6 +80,9 @@
  * __libc_format_float(); the entry points of processes and the error handler
  * are converted to SYSTEM_ADDRESS_TYPE with a cast; jump_back() and jump_from()
  * are defined without _Noreturn; checks that a char is signed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the two checks of the conversion
+ * %mls call scan_v() instead of sscanf(): no warning has to be turned off.
  */
 
 /*
@@ -1948,12 +1951,9 @@ static void test_scanf_chars(void)
     check_true("HLRQ_LIBC_SCAN_STORE_WIDE_01: %2lc",
                (ret == 1) && (w[0] == (wchar_t) 'x') &&
                (w[1] == (wchar_t) 'y'));
-    /* MISRA C:2025 Dir 1.2 deviation: clang doesn't know the conversion %mls
-     * of POSIX and warns about it. */
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wformat"
-    ret = sscanf("wide", "%mls", &wm);
-#pragma clang diagnostic pop
+    /* clang doesn't know the conversion %mls of POSIX and would warn about it
+     * in a call of sscanf(). It doesn't check the format of scan_v(). */
+    ret = scan_v("wide", "%mls", &wm);
     check_true("HLRQ_LIBC_SCAN_STORE_WIDE_02: %mls",
                (ret == 1) && (wm != NULL) && (wm[0] == (wchar_t) 'w') &&
                (wm[3] == (wchar_t) 'e') && (wm[4] == (wchar_t) 0));
@@ -2058,11 +2058,8 @@ static void test_scanf_memory(void)
     check_true("HLRQ_LIBC_SCAN___LIBC_SCAN_05: ENOMEM after a conversion",
                (ret == 1) && (errno == ENOMEM) && (a == 1));
     errno = 0;
-    /* MISRA C:2025 Dir 1.2 deviation: see test_scanf_chars(). */
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wformat"
-    ret = sscanf("wide", "%mls", &wm);
-#pragma clang diagnostic pop
+    /* scan_v() instead of sscanf(): see test_scanf_chars(). */
+    ret = scan_v("wide", "%mls", &wm);
     check_true("HLRQ_LIBC_SCAN_STORE_WIDE_03: %mls without memory",
                (ret == EOF) && (errno == ENOMEM) && (wm == NULL));
     errno = 0;

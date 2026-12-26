@@ -65,7 +65,8 @@
 # finds a file that the hypervisor may not have; moved from misc/constructs.py;
 # the comments name the files by their new places; written anew in simple steps
 # with comments, for readers who know C better than Python; it leaves no
-# compiled scripts (__pycache__) in the source tree.
+# compiled scripts (__pycache__) in the source tree; tests/libc/P1/src/main.c
+# needs no exception any more.
 
 import os
 import re
@@ -150,8 +151,6 @@ EXCEPTIONS = {
                                                '__atomic_clear'),
     # The barrier between the writes to the ring that the device reads.
     'jetos/syspart/components/virtio/virtio_network.c': ('__sync_synchronize',),
-    # Two calls of sscanf() test a conversion that clang doesn't know.
-    'tests/libc/P1/src/main.c': ('clang diagnostic',),
 }
 
 # The licence that no file of the hypervisor may have: it holds only files with
