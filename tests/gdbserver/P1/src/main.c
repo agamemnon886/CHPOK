@@ -35,7 +35,8 @@
  * where GDB sets breakpoints, which writes gdb_counter, which GDB
  * watches; it does some floating point work, so that GDB sees x87 and SSE
  * registers, and it prints "Pn POKE <value>" when GDB has changed
- * gdb_poke. Errors go to the error handler and fail the test.
+ * gdb_poke. When GDB has set gdb_restart, it starts the partition again.
+ * Errors go to the error handler and fail the test.
  *
  * The worker has no deadline: under QEMU the system time follows the
  * host's, which sometimes stalls QEMU for seconds.
@@ -52,6 +53,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
  * are in braces; the entry points of processes and the error handler are
  * converted to SYSTEM_ADDRESS_TYPE with a cast.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: GDB can start a partition again
+ * (gdb_restart).
  */
 #include <stdio.h>
 #include <string.h>
@@ -111,6 +115,8 @@ static void error_handler(void)
 
 static void worker(void)
 {
+    /* Only GDB writes it, as worker::gdb_restart. */
+    static volatile int32_t gdb_restart;
     RETURN_CODE_TYPE ret;
     int32_t poke = 0;
     int32_t i;
@@ -126,6 +132,11 @@ static void worker(void)
         if (gdb_poke != poke) {
             poke = gdb_poke;
             printf("P%d POKE %d\n", (int) partition_id, (int) poke);
+        }
+        if (gdb_restart != 0) {
+            /* The variables get their first values again, also this one. */
+            SET_PARTITION_MODE(COLD_START, &ret);
+            check("SET_PARTITION_MODE COLD_START returned", 1, 0);
         }
         TIMED_WAIT(WORKER_PERIOD, &ret);
         if (ret != NO_ERROR) {

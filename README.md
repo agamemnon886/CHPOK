@@ -552,10 +552,10 @@ time slots of type GDB in the schedule:
 or at boot if the kernel is built with `-D POK_NEEDS_WAIT_FOR_GDB` (as
 `jetos/examples/pure-arinc653-buffer-2-partitions` is: it waits for GDB before
 it starts the partitions). A partition's initialization (`main()`) has
-already run when the first GDB slot comes; to stop in it, wait for GDB at
-boot (`KERNEL_DEFINES := POK_NEEDS_WAIT_FOR_GDB` in the example's
+usually already run when the first GDB slot comes; to stop in it, wait for GDB
+at boot (`KERNEL_DEFINES := POK_NEEDS_WAIT_FOR_GDB` in the example's
 `Makefile`): breakpoints set then stay when the partitions' code is
-loaded.
+loaded, as they do when a partition starts again.
 
 Run QEMU with the second serial port on a TCP port; QEMU waits for GDB:
 

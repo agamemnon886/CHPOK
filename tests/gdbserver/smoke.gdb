@@ -19,7 +19,8 @@
 # (interrupt_step()), which runs it again if GDB itself has taken the Ctrl-C.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: $GDB_COMMANDS, the script that make
-# has written for GDB, is given instead of the board.
+# has written for GDB, is given instead of the board; breakpoints while a
+# partition is being loaded are checked.
 
 set pagination off
 set confirm off
@@ -31,6 +32,7 @@ source smoke.py
 
 python connect()
 python check_connection()
+python check_load()
 python check_breakpoints()
 python check_registers()
 python check_memory()

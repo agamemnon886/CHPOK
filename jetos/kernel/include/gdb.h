@@ -50,7 +50,8 @@
  * partitions.
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from kernel/include/gdb.h;
- * the comments name the files by their new places.
+ * the comments name the files by their new places; jet_gdb_space_loading() and
+ * GDB_SPACES are new.
  */
 
 #ifndef POK_GDB_H
@@ -151,6 +152,12 @@ pok_bool_t jet_gdb_trap(interrupt_frame* ctx,
 pok_bool_t jet_gdb_is_breakpoint(jet_space_id space_id, uintptr_t addr);
 
 /*
+ * Called before the code of space 'space_id' is (re)loaded: until
+ * jet_gdb_space_loaded(), the GDB server doesn't write into that code.
+ */
+void jet_gdb_space_loading(jet_space_id space_id);
+
+/*
  * Called after the code of space 'space_id' has been (re)loaded:
  * inserts the breakpoints of that space again.
  */
@@ -216,6 +223,15 @@ jet_space_id trap_space(pok_bool_t from_user);
  * Software breakpoints GDB may insert at the same time.
  */
 #define GDB_SW_BREAKPOINTS 64U
+
+/**
+ * @macroname GDB_SPACES
+ *
+ * @description
+ * The number of the memory spaces that a @p{jet_space_id} can name: it has 8
+ * bits.
+ */
+#define GDB_SPACES ((uint32_t)UINT8_MAX + 1U)
 
 /**
  * @name GDB processes

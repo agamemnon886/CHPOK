@@ -90,6 +90,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the kernel stack of a
  * partition has KERNEL_STACK_SIZE_DEFAULT bytes, as that of a process.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the GDB server is told before the
+ * code of a partition is loaded, too (jet_gdb_space_loading()).
  */
 
 /**
@@ -369,6 +372,11 @@ static void thread_init(pok_thread_t* t)
  *   back into the image that was loaded.
  *   @traced_from{SRQ_JET_DBG_005}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}:
+ *   @p partition_arinc_start() shall keep the GDB server from writing
+ *   breakpoints into the image while it is being loaded.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_12}
  *
  * @llr
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}: If and only if
@@ -436,6 +444,11 @@ static void thread_init(pok_thread_t* t)
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}:
  *   @p partition_arinc_start() shall end with a call of @p sched_arinc_start().
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_12}: With
+ *   @p{POK_NEEDS_GDB}, @p partition_arinc_start() shall call
+ *   @p jet_gdb_space_loading() once with @p space_id before it calls
+ *   @p jet_loader_elf_load().
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -446,17 +459,20 @@ static void thread_init(pok_thread_t* t)
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}
  *    1. Set @p{part->base_part.restarted_externally} to @p{FALSE}.
  *    2. Set @p{part->mode} to @p{POK_PARTITION_MODE_INIT_COLD}.
- * 3. Call @p jet_loader_elf_load() with the arguments
+ * 3. Call @p jet_gdb_space_loading() with the argument
+ *    @p{part->base_part.space_id}.
+ *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_12}
+ * 4. Call @p jet_loader_elf_load() with the arguments
  *    @p{part->base_part.space_id - 1U}, @p{part->base_part.space_id} and the
  *    address of @p{part->main_entry}.
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
- * 4. Call @p jet_gdb_space_loaded() with the argument
+ * 5. Call @p jet_gdb_space_loaded() with the argument
  *    @p{part->base_part.space_id}.
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03}
- * 5. Call @p ja_space_shared_data() with the argument
+ * 6. Call @p ja_space_shared_data() with the argument
  *    @p{part->base_part.space_id}, and store the result in @p{part->kshd}.
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
- * 6. If @p{part->heap_size} is greater than @p{0U}:
+ * 7. If @p{part->heap_size} is greater than @p{0U}:
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05},
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
  *    1. Call @p ja_space_get_heap() with the argument
@@ -468,79 +484,80 @@ static void thread_init(pok_thread_t* t)
  *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
  *    4. Set @p{part->kshd->heap_end} to @p heap_end.
  *       @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_05}
- * 7. Otherwise: @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
+ * 8. Otherwise: @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_06}
  *    1. Set @p{part->kshd->heap_start} to @p NULL.
  *    2. Set @p{part->kshd->heap_end} to @p NULL.
- * 8. Set @p i to @p{0U}; then while @p i is less than @p{part->nports_queuing},
+ * 9. Set @p i to @p{0U}; then while @p i is less than @p{part->nports_queuing},
  *    repeat (after each pass: increment @p i):
  *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
  *    1. Call @p pok_port_queuing_init() with the address of
  *       @p{part->ports_queuing[i]}.
- * 9. Set @p i to @p{0U}; then while @p i is less than
- *    @p{part->nports_sampling}, repeat (after each pass: increment @p i):
- *    @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- *    1. Call @p pok_port_sampling_init() with the address of
- *       @p{part->ports_sampling[i]}.
- * 10. Call @p ja_ustack_init() with the argument @p{part->base_part.space_id}.
+ * 10. Set @p i to @p{0U}; then while @p i is less than
+ *     @p{part->nports_sampling}, repeat (after each pass: increment @p i):
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 11. Call @p INIT_LIST_HEAD() with the address of @p{part->eligible_threads}.
+ *     1. Call @p pok_port_sampling_init() with the address of
+ *        @p{part->ports_sampling[i]}.
+ * 11. Call @p ja_ustack_init() with the argument @p{part->base_part.space_id}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 12. Call @p delayed_event_queue_init() with the address of
+ * 12. Call @p INIT_LIST_HEAD() with the address of @p{part->eligible_threads}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 13. Call @p delayed_event_queue_init() with the address of
  *     @p{part->partition_delayed_events}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 13. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads},
+ * 14. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads},
  *     repeat (after each pass: increment @p i):
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
  *     1. Call @p thread_reset() with the address of @p{part->threads[i]}.
- * 14. Set @p{part->nthreads_used} to @p 0.
+ * 15. Set @p{part->nthreads_used} to @p 0.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 15. Set @p{part->thread_current} to @p NULL.
+ * 16. Set @p{part->thread_current} to @p NULL.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 16. Set @p{part->thread_error} to @p NULL.
+ * 17. Set @p{part->thread_error} to @p NULL.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 17. Set @p{part->error_handler_concurrency} to
+ * 18. Set @p{part->error_handler_concurrency} to
  *     @p{POK_ERROR_HANDLER_PROCESSES_PAUSE}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 18. Set @p{part->error_handler_core} to @p{POK_CORE_AFFINITY_NO_PREFERENCE}.
+ * 19. Set @p{part->error_handler_core} to @p{POK_CORE_AFFINITY_NO_PREFERENCE}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 19. Call @p INIT_LIST_HEAD() with the address of @p{part->error_list}.
+ * 20. Call @p INIT_LIST_HEAD() with the address of @p{part->error_list}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 20. Set @p thread_main to the address of
+ * 21. Set @p thread_main to the address of
  *     @p{part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 21. Set @p{thread_main->entry} to @p{(void* JET_USER)part->main_entry}.
+ * 22. Set @p{thread_main->entry} to @p{(void* JET_USER)part->main_entry}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 22. Set @p{thread_main->base_priority} to @p 0.
+ * 23. Set @p{thread_main->base_priority} to @p 0.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 23. Set @p{thread_main->period} to @p{POK_TIME_INFINITY}.
+ * 24. Set @p{thread_main->period} to @p{POK_TIME_INFINITY}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 24. Set @p{thread_main->time_capacity} to @p{POK_TIME_INFINITY}.
+ * 25. Set @p{thread_main->time_capacity} to @p{POK_TIME_INFINITY}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 25. Set @p{thread_main->deadline} to @p{DEADLINE_SOFT}.
+ * 26. Set @p{thread_main->deadline} to @p{DEADLINE_SOFT}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 26. Call @p strncpy() with the arguments @p{thread_main->name},
+ * 27. Call @p strncpy() with the arguments @p{thread_main->name},
  *     @p main_thread_name and @p{MAX_NAME_LENGTH}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 27. Set @p{thread_main->user_stack_size} to @p{part->main_user_stack_size}.
+ * 28. Set @p{thread_main->user_stack_size} to @p{part->main_user_stack_size}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 28. If @p{thread_create(thread_main)} is false:
+ * 29. If @p{thread_create(thread_main)} is false:
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08},
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
  *     1. Use the macro @p unreachable().
  *        @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
- * 29. Set @p{part->nthreads_used} to
+ * 30. Set @p{part->nthreads_used} to
  *     @p{POK_PARTITION_ARINC_MAIN_THREAD_ID + 1U}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 30. Set @p{part->kshd->current_thread_id} to @p{JET_THREAD_ID_NONE}.
+ * 31. Set @p{part->kshd->current_thread_id} to @p{JET_THREAD_ID_NONE}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 31. Set @p{part->kshd->max_n_threads} to @p{part->nthreads}.
+ * 32. Set @p{part->kshd->max_n_threads} to @p{part->nthreads}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 32. Set @p{part->kshd->partition_mode} to @p{part->mode}.
+ * 33. Set @p{part->kshd->partition_mode} to @p{part->mode}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 33. Call @p sched_arinc_start().
+ * 34. Call @p sched_arinc_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
+ * - jet_gdb_space_loading()
  * - jet_loader_elf_load()
  * - jet_gdb_space_loaded()
  * - ja_space_shared_data()
@@ -568,6 +585,10 @@ static void partition_arinc_start(void)
 		part->mode = POK_PARTITION_MODE_INIT_COLD;
 	}
 
+#ifdef POK_NEEDS_GDB
+	// The load can take longer than this time slot: GDB can come in between.
+	jet_gdb_space_loading(part->base_part.space_id);
+#endif /* POK_NEEDS_GDB */
 	jet_loader_elf_load(part->base_part.space_id - 1U, /* elf_id*/
 		part->base_part.space_id,
 		&part->main_entry);

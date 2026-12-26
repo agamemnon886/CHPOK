@@ -70,6 +70,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator; the first process of the user partitions and the
  * largest memory block of a packet are named by macros of gdb.h.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the server doesn't write into the
+ * code of a partition while it is being loaded (jet_gdb_space_loading()). If
+ * GDB set or removed a breakpoint at that time, the instruction under it got
+ * lost.
  */
 
 /**
@@ -245,6 +250,14 @@ static uint32_t gdb_list_pid;
 static uint32_t gdb_list_tid;
 
 static gdb_sw_breakpoint_t gdb_sw_breakpoints[GDB_SW_BREAKPOINTS];
+
+/*
+ * Whether an image is being loaded into a memory space. A load can take longer
+ * than a time slot, so GDB can stop the system in the middle of it. Until the
+ * end of the load, the breakpoints of the space are only in the table above:
+ * the code under a breakpoint can't be saved before it is there.
+ */
+static pok_bool_t gdb_space_loading[GDB_SPACES];
 
 /***********************************************************************
  * Partitions and threads.
@@ -2478,17 +2491,21 @@ static gdb_sw_breakpoint_t* gdb_sw_find(jet_space_id space_id,
  * @funcname gdb_sw_write
  *
  * @description
- * Writes a software breakpoint into the code, saving the code under it.
+ * Writes a software breakpoint into the code, saving the code under it. While
+ * an image is being loaded into the memory space, it leaves the code alone:
+ * jet_gdb_space_loaded() calls it again after the load.
  *
  * @params
  * @table
  * @row{bp, gdb_sw_breakpoint_t *, [in,out] The breakpoint.}
  * @endtable
  *
- * @return TRUE if the code could be written.
+ * @return TRUE if the debugger may access the code.
  *
  * @globals
  * @table
+ * @row{gdb_space_loading, pok_bool_t[256], Whether an image is being loaded
+ *   into a memory space}
  * @row{ja_gdb_breakpoint_insn, const uint8_t[1], The breakpoint instruction of
  *   the architecture}
  * @endtable
@@ -2497,14 +2514,14 @@ static gdb_sw_breakpoint_t* gdb_sw_find(jet_space_id space_id,
  * @table
  * @row{code, uint8_t *, The code, at its kernel address}
  * @row{i, uint32_t, The index of a byte}
- * @row{written, pok_bool_t, Whether it was written}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_GDBSERVER_GDB_SW_WRITE_01}: If the debugger may access the code
- *   at the address of a software breakpoint in its memory space,
- *   @p gdb_sw_write() shall write the breakpoint instruction there, keeping the
- *   code under it, and return @p{TRUE}.
+ *   at the address of a software breakpoint in its memory space, and no image
+ *   is being loaded into this space, @p gdb_sw_write() shall write the
+ *   breakpoint instruction there, keeping the code under it, and return
+ *   @p{TRUE}.
  *   @traced_from{SRQ_JET_DBG_005}
  *   @traces_to{LLRQ_GDBSERVER_GDB_SW_WRITE_01}
  * - @hlrid{HLRQ_GDBSERVER_GDB_SW_WRITE_02}: If the debugger may not access the
@@ -2512,28 +2529,42 @@ static gdb_sw_breakpoint_t* gdb_sw_find(jet_space_id space_id,
  *   return @p{FALSE} without writing.
  *   @traced_from{SRQ_JET_DBG_005}
  *   @traces_to{LLRQ_GDBSERVER_GDB_SW_WRITE_02}
+ * - @hlrid{HLRQ_GDBSERVER_GDB_SW_WRITE_03}: If the debugger may access the code
+ *   at the address of a software breakpoint, and an image is being loaded into
+ *   its memory space, @p gdb_sw_write() shall return @p{TRUE} without writing.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_SW_WRITE_03}
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_GDB_SW_WRITE_01}: If @p ja_addr_to_gdb() returns an
  *   address for @p addr of @p bp, @p{JA_GDB_BREAKPOINT_SIZE} and @p space_id of
- *   @p bp, @p gdb_sw_write() shall copy the @p{JA_GDB_BREAKPOINT_SIZE} bytes
- *   there to @p saved of @p bp, replace them with the bytes of
- *   @p ja_gdb_breakpoint_insn, call @p ja_gdb_sync_icache() with the address
- *   and @p{JA_GDB_BREAKPOINT_SIZE}, and return @p{TRUE}.
+ *   @p bp, and the element of @p gdb_space_loading with the index @p space_id
+ *   of @p bp is false, @p gdb_sw_write() shall copy the
+ *   @p{JA_GDB_BREAKPOINT_SIZE} bytes there to @p saved of @p bp, replace them
+ *   with the bytes of @p ja_gdb_breakpoint_insn, call @p ja_gdb_sync_icache()
+ *   with the address and @p{JA_GDB_BREAKPOINT_SIZE}, and return @p{TRUE}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_SW_WRITE_01}
  * - @llrid{LLRQ_GDBSERVER_GDB_SW_WRITE_02}: If @p ja_addr_to_gdb() returns NULL
  *   for @p addr of @p bp, @p{JA_GDB_BREAKPOINT_SIZE} and @p space_id of @p bp,
  *   @p gdb_sw_write() shall return @p{FALSE} and leave @p bp as it is.
  *   @traced_from{HLRQ_GDBSERVER_GDB_SW_WRITE_02}
+ * - @llrid{LLRQ_GDBSERVER_GDB_SW_WRITE_03}: If @p ja_addr_to_gdb() returns an
+ *   address for @p addr of @p bp, @p{JA_GDB_BREAKPOINT_SIZE} and @p space_id of
+ *   @p bp, and the element of @p gdb_space_loading with the index @p space_id
+ *   of @p bp is true, @p gdb_sw_write() shall return @p{TRUE} and leave the
+ *   code and @p bp as they are.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_SW_WRITE_03}
  *
  * @design
  * 1. Call @p ja_addr_to_gdb() with the arguments @p{bp->addr},
  *    @p{JA_GDB_BREAKPOINT_SIZE} and @p{bp->space_id}, and store the result in
  *    @p code. @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01},
- *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_02}
- * 2. Set @p written to @p{FALSE}. @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_02}
- * 3. If @p code is not NULL: @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01},
- *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_02}
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_02},
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_03}
+ * 2. If @p code is not NULL and @p{gdb_space_loading[bp->space_id]} is false:
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01},
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_02},
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_03}
  *    1. Set @p i to @p{0U}; then while @p i is less than
  *       @p{JA_GDB_BREAKPOINT_SIZE}, repeat (after each pass: increment @p i):
  *       @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01}
@@ -2541,9 +2572,9 @@ static gdb_sw_breakpoint_t* gdb_sw_find(jet_space_id space_id,
  *       2. Set @p{code[i]} to @p{ja_gdb_breakpoint_insn[i]}.
  *    2. Call @p ja_gdb_sync_icache() with the arguments @p code and
  *       @p{JA_GDB_BREAKPOINT_SIZE}. @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01}
- *    3. Set @p written to @p{TRUE}. @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01}
- * 4. Return @p written. @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01},
- *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_02}
+ * 3. Return @p{code != NULL}. @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_01},
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_02},
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_WRITE_03}
  *
  * @calls
  * - ja_addr_to_gdb()
@@ -2553,9 +2584,8 @@ static pok_bool_t gdb_sw_write(gdb_sw_breakpoint_t* bp)
 {
     uint8_t* code = ja_addr_to_gdb(bp->addr, JA_GDB_BREAKPOINT_SIZE,
         bp->space_id);
-    pok_bool_t written = FALSE;
 
-    if (code != NULL)
+    if ((code != NULL) && !gdb_space_loading[bp->space_id])
     {
         for (uint32_t i = 0U; i < JA_GDB_BREAKPOINT_SIZE; i++)
         {
@@ -2563,17 +2593,18 @@ static pok_bool_t gdb_sw_write(gdb_sw_breakpoint_t* bp)
             code[i] = ja_gdb_breakpoint_insn[i];
         }
         ja_gdb_sync_icache(code, JA_GDB_BREAKPOINT_SIZE);
-        written = TRUE;
     }
 
-    return written;
+    return code != NULL;
 }
 
 /**
  * @funcname gdb_sw_restore
  *
  * @description
- * Puts back the code under a software breakpoint.
+ * Puts back the code under a software breakpoint. While an image is being
+ * loaded into the memory space, it leaves the code alone: the breakpoint isn't
+ * there.
  *
  * @params
  * @table
@@ -2581,7 +2612,10 @@ static pok_bool_t gdb_sw_write(gdb_sw_breakpoint_t* bp)
  * @endtable
  *
  * @globals
- * None.
+ * @table
+ * @row{gdb_space_loading, pok_bool_t[256], Whether an image is being loaded
+ *   into a memory space}
+ * @endtable
  *
  * @locals
  * @table
@@ -2590,25 +2624,34 @@ static pok_bool_t gdb_sw_write(gdb_sw_breakpoint_t* bp)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_GDBSERVER_GDB_SW_RESTORE_01}: @p gdb_sw_restore() shall put
- *   back the code under a software breakpoint.
+ * - @hlrid{HLRQ_GDBSERVER_GDB_SW_RESTORE_01}: If no image is being loaded into
+ *   the memory space of a software breakpoint, @p gdb_sw_restore() shall put
+ *   back the code under it.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_SW_RESTORE_01}
+ * - @hlrid{HLRQ_GDBSERVER_GDB_SW_RESTORE_02}: If an image is being loaded into
+ *   the memory space of a software breakpoint, @p gdb_sw_restore() shall leave
+ *   the code as it is.
  *   @traced_from{SRQ_JET_DBG_005}
  *   @traces_to{LLRQ_GDBSERVER_GDB_SW_RESTORE_01}
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_GDB_SW_RESTORE_01}: If and only if
  *   @p ja_addr_to_gdb() returns an address for @p addr of @p bp,
- *   @p{JA_GDB_BREAKPOINT_SIZE} and @p space_id of @p bp, @p gdb_sw_restore()
- *   shall copy the @p{JA_GDB_BREAKPOINT_SIZE} bytes of @p saved of @p bp there
- *   and call @p ja_gdb_sync_icache() with the address and
- *   @p{JA_GDB_BREAKPOINT_SIZE}.
- *   @traced_from{HLRQ_GDBSERVER_GDB_SW_RESTORE_01}
+ *   @p{JA_GDB_BREAKPOINT_SIZE} and @p space_id of @p bp, and the element of
+ *   @p gdb_space_loading with the index @p space_id of @p bp is false,
+ *   @p gdb_sw_restore() shall copy the @p{JA_GDB_BREAKPOINT_SIZE} bytes of
+ *   @p saved of @p bp there and call @p ja_gdb_sync_icache() with the address
+ *   and @p{JA_GDB_BREAKPOINT_SIZE}.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_SW_RESTORE_01,
+ *     HLRQ_GDBSERVER_GDB_SW_RESTORE_02}
  *
  * @design
  * 1. Call @p ja_addr_to_gdb() with the arguments @p{bp->addr},
  *    @p{JA_GDB_BREAKPOINT_SIZE} and @p{bp->space_id}, and store the result in
  *    @p code. @llrref{LLRQ_GDBSERVER_GDB_SW_RESTORE_01}
- * 2. If @p code is not NULL: @llrref{LLRQ_GDBSERVER_GDB_SW_RESTORE_01}
+ * 2. If @p code is not NULL and @p{gdb_space_loading[bp->space_id]} is false:
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_RESTORE_01}
  *    1. Set @p i to @p{0U}; then while @p i is less than
  *       @p{JA_GDB_BREAKPOINT_SIZE}, repeat (after each pass: increment @p i):
  *       1. Set @p{code[i]} to @p{bp->saved[i]}.
@@ -2624,7 +2667,7 @@ static void gdb_sw_restore(const gdb_sw_breakpoint_t* bp)
     uint8_t* code = ja_addr_to_gdb(bp->addr, JA_GDB_BREAKPOINT_SIZE,
         bp->space_id);
 
-    if (code != NULL)
+    if ((code != NULL) && !gdb_space_loading[bp->space_id])
     {
         for (uint32_t i = 0U; i < JA_GDB_BREAKPOINT_SIZE; i++)
         {
@@ -2972,11 +3015,13 @@ pok_bool_t jet_gdb_is_breakpoint(jet_space_id space_id, uintptr_t addr)
 }
 
 /**
- * @funcname jet_gdb_space_loaded
+ * @funcname jet_gdb_space_loading
  *
  * @description
- * Writes the software breakpoints of a memory space again after its image was
- * loaded (a partition restart).
+ * Takes the software breakpoints of a memory space out of its code, before an
+ * image is loaded into it (a partition start). Until jet_gdb_space_loaded(),
+ * the server then doesn't write into this code. The load can take longer than a
+ * time slot, so that GDB can set and remove breakpoints in the middle of it.
  *
  * @params
  * @table
@@ -2985,6 +3030,106 @@ pok_bool_t jet_gdb_is_breakpoint(jet_space_id space_id, uintptr_t addr)
  *
  * @globals
  * @table
+ * @row{gdb_space_loading, pok_bool_t[256], Whether an image is being loaded
+ *   into a memory space}
+ * @row{gdb_sw_breakpoints, gdb_sw_breakpoint_t[64], The software breakpoints}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{bp, const gdb_sw_breakpoint_t *, A breakpoint}
+ * @row{i, uint32_t, The index of a breakpoint}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_01}: @p jet_gdb_space_loading()
+ *   shall put back the code under the software breakpoints of a memory space.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_01,
+ *     LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_03}
+ * - @hlrid{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_02}: @p jet_gdb_space_loading()
+ *   shall keep the GDB server from writing software breakpoints into the code
+ *   of a memory space until @p jet_gdb_space_loaded() is called for it.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_02,
+ *     LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_01}: For each of the
+ *   @p{GDB_SW_BREAKPOINTS} elements of @p gdb_sw_breakpoints, if and only if
+ *   its @p used is true and its @p space_id is @p space_id,
+ *   @p jet_gdb_space_loading() shall call @p gdb_sw_restore() with it.
+ *   @traced_from{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_01}
+ * - @llrid{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_02}:
+ *   @p jet_gdb_space_loading() shall then set the element of
+ *   @p gdb_space_loading with the index @p space_id to @p{TRUE}.
+ *   @traced_from{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_02}
+ * - @llrid{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_03}:
+ *   @p jet_gdb_space_loading() shall call @p pok_preemption_disable() before
+ *   its first access to @p gdb_sw_breakpoints and @p{__pok_preemption_enable()}
+ *   after it has set the element of @p gdb_space_loading.
+ *   @traced_from{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_01,
+ *     HLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_02}
+ *
+ * @design
+ * 1. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_03}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p{GDB_SW_BREAKPOINTS},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_01}
+ *    1. Set @p bp to the address of @p{gdb_sw_breakpoints[i]}.
+ *    2. If @p{bp->used} is true and @p{bp->space_id} is equal to @p{space_id}:
+ *       1. Call @p gdb_sw_restore() with the argument @p bp.
+ * 3. Set @p{gdb_space_loading[space_id]} to @p{TRUE}.
+ *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_02}
+ * 4. Call @p{__pok_preemption_enable()}.
+ *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADING_03}
+ *
+ * @calls
+ * - pok_preemption_disable()
+ * - gdb_sw_restore()
+ * - @p{__pok_preemption_enable()}
+ */
+void jet_gdb_space_loading(jet_space_id space_id)
+{
+    // The GDB partition must not run in between: it uses the same table.
+    pok_preemption_disable();
+    for (uint32_t i = 0U; i < GDB_SW_BREAKPOINTS; i++)
+    {
+        const gdb_sw_breakpoint_t* bp = &gdb_sw_breakpoints[i];
+
+        if (bp->used && (bp->space_id == space_id))
+        {
+            gdb_sw_restore(bp);
+        }
+    }
+    gdb_space_loading[space_id] = TRUE;
+    /*
+     * Not pok_preemption_enable(): that one calls the scheduler before it turns
+     * the interrupts on. This is needed if something has changed for the
+     * scheduler, such as a process that is ready to run. Here, only the
+     * breakpoints have changed.
+     */
+    __pok_preemption_enable();
+}
+
+/**
+ * @funcname jet_gdb_space_loaded
+ *
+ * @description
+ * Writes the software breakpoints of a memory space into its code, after an
+ * image was loaded into it (a partition start): those that were there before,
+ * and those that GDB has set since jet_gdb_space_loading().
+ *
+ * @params
+ * @table
+ * @row{space_id, jet_space_id, [in] The memory space.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{gdb_space_loading, pok_bool_t[256], Whether an image is being loaded
+ *   into a memory space}
  * @row{gdb_sw_breakpoints, gdb_sw_breakpoint_t[64], The software breakpoints}
  * @endtable
  *
@@ -2996,10 +3141,18 @@ pok_bool_t jet_gdb_is_breakpoint(jet_space_id space_id, uintptr_t addr)
  *
  * @hlr
  * - @hlrid{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_01}: @p jet_gdb_space_loaded()
- *   shall write the software breakpoints of a memory space again after its
- *   image was loaded, so that they stay across a restart of the partition.
+ *   shall write the software breakpoints of a memory space into its code after
+ *   its image was loaded: those set before the load, so that they stay across a
+ *   restart of the partition, and those set during the load.
  *   @traced_from{SRQ_JET_DBG_005}
- *   @traces_to{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_01}
+ *   @traces_to{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_01,
+ *     LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_03}
+ * - @hlrid{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_02}: @p jet_gdb_space_loaded()
+ *   shall let the GDB server write software breakpoints into the code of the
+ *   memory space again.
+ *   @traced_from{SRQ_JET_DBG_005}
+ *   @traces_to{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_02,
+ *     LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_03}
  *
  * @llr
  * - @llrid{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_01}: For each of the
@@ -3008,21 +3161,42 @@ pok_bool_t jet_gdb_is_breakpoint(jet_space_id space_id, uintptr_t addr)
  *   @p jet_gdb_space_loaded() shall call @p gdb_sw_write() with it and set its
  *   @p used to the result.
  *   @traced_from{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_01}
+ * - @llrid{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_02}: Before that,
+ *   @p jet_gdb_space_loaded() shall set the element of @p gdb_space_loading
+ *   with the index @p space_id to @p{FALSE}.
+ *   @traced_from{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_02}
+ * - @llrid{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_03}: @p jet_gdb_space_loaded()
+ *   shall call @p pok_preemption_disable() before it sets the element of
+ *   @p gdb_space_loading and @p{__pok_preemption_enable()} after its last
+ *   access to @p gdb_sw_breakpoints.
+ *   @traced_from{HLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_01,
+ *     HLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_02}
  *
  * @design
- * 1. Set @p i to @p{0U}; then while @p i is less than @p{GDB_SW_BREAKPOINTS},
+ * 1. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_03}
+ * 2. Set @p{gdb_space_loading[space_id]} to @p{FALSE}.
+ *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_02}
+ * 3. Set @p i to @p{0U}; then while @p i is less than @p{GDB_SW_BREAKPOINTS},
  *    repeat (after each pass: increment @p i):
  *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_01}
  *    1. Set @p bp to the address of @p{gdb_sw_breakpoints[i]}.
  *    2. If @p{bp->used} is true and @p{bp->space_id} is equal to @p{space_id}:
  *       1. Call @p gdb_sw_write() with the argument @p bp, and store the result
  *          in @p{bp->used}.
+ * 4. Call @p{__pok_preemption_enable()}.
+ *    @llrref{LLRQ_GDBSERVER_JET_GDB_SPACE_LOADED_03}
  *
  * @calls
+ * - pok_preemption_disable()
  * - gdb_sw_write()
+ * - @p{__pok_preemption_enable()}
  */
 void jet_gdb_space_loaded(jet_space_id space_id)
 {
+    // The GDB partition must not run in between: it uses the same table.
+    pok_preemption_disable();
+    gdb_space_loading[space_id] = FALSE;
     for (uint32_t i = 0U; i < GDB_SW_BREAKPOINTS; i++)
     {
         gdb_sw_breakpoint_t* bp = &gdb_sw_breakpoints[i];
@@ -3033,6 +3207,8 @@ void jet_gdb_space_loaded(jet_space_id space_id)
             bp->used = gdb_sw_write(bp);
         }
     }
+    // Not pok_preemption_enable(), as in jet_gdb_space_loading().
+    __pok_preemption_enable();
 }
 
 /**
@@ -3040,6 +3216,8 @@ void jet_gdb_space_loaded(jet_space_id space_id)
  *
  * @description
  * Shows GDB the code under the software breakpoints in a copy of memory read.
+ * While an image is being loaded into the memory space, there are none in its
+ * code.
  *
  * @params
  * @table
@@ -3051,6 +3229,8 @@ void jet_gdb_space_loaded(jet_space_id space_id)
  *
  * @globals
  * @table
+ * @row{gdb_space_loading, pok_bool_t[256], Whether an image is being loaded
+ *   into a memory space}
  * @row{gdb_sw_breakpoints, gdb_sw_breakpoint_t[64], The software breakpoints}
  * @endtable
  *
@@ -3063,34 +3243,48 @@ void jet_gdb_space_loaded(jet_space_id space_id)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_GDBSERVER_GDB_SW_HIDE_01}: @p gdb_sw_hide() shall show the
- *   debugger, in the memory that it reads, the code under the software
- *   breakpoints instead of the breakpoints.
+ * - @hlrid{HLRQ_GDBSERVER_GDB_SW_HIDE_01}: If no image is being loaded into the
+ *   memory space, @p gdb_sw_hide() shall show the debugger, in the memory that
+ *   it reads, the code under the software breakpoints instead of the
+ *   breakpoints.
  *   @traced_from{SRQ_JET_DBG_004}
  *   @traces_to{LLRQ_GDBSERVER_GDB_SW_HIDE_01}
+ * - @hlrid{HLRQ_GDBSERVER_GDB_SW_HIDE_02}: If an image is being loaded into the
+ *   memory space, @p gdb_sw_hide() shall show the debugger the memory as it is.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_SW_HIDE_02}
  *
  * @llr
- * - @llrid{LLRQ_GDBSERVER_GDB_SW_HIDE_01}: For each byte @p j, less than
- *   @p{JA_GDB_BREAKPOINT_SIZE}, of each element of @p gdb_sw_breakpoints whose
- *   @p used is true and whose @p space_id is @p space_id, if and only if the
- *   address of the byte (@p addr of the element plus @p j) is not less than
- *   @p addr and is less than @p addr plus @p len, @p gdb_sw_hide() shall store
- *   @p{saved[j]} of the element in @p mem at the index of that address minus
- *   @p addr.
+ * - @llrid{LLRQ_GDBSERVER_GDB_SW_HIDE_01}: If the element of
+ *   @p gdb_space_loading with the index @p space_id is false, then for each
+ *   byte @p j, less than @p{JA_GDB_BREAKPOINT_SIZE}, of each element of
+ *   @p gdb_sw_breakpoints whose @p used is true and whose @p space_id is
+ *   @p space_id, if and only if the address of the byte (@p addr of the element
+ *   plus @p j) is not less than @p addr and is less than @p addr plus @p len,
+ *   @p gdb_sw_hide() shall store @p{saved[j]} of the element in @p mem at the
+ *   index of that address minus @p addr.
  *   @traced_from{HLRQ_GDBSERVER_GDB_SW_HIDE_01}
+ * - @llrid{LLRQ_GDBSERVER_GDB_SW_HIDE_02}: If the element of
+ *   @p gdb_space_loading with the index @p space_id is true, @p gdb_sw_hide()
+ *   shall leave @p mem as it is.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_SW_HIDE_02}
  *
  * @design
- * 1. Set @p i to @p{0U}; then while @p i is less than @p{GDB_SW_BREAKPOINTS},
- *    repeat (after each pass: increment @p i):
- *    @llrref{LLRQ_GDBSERVER_GDB_SW_HIDE_01}
- *    1. Set @p bp to the address of @p{gdb_sw_breakpoints[i]}.
- *    2. Set @p j to @p{0U}; then while @p{bp->used} is true and
- *       @p{bp->space_id} is equal to @p space_id and @p j is less than
- *       @p{JA_GDB_BREAKPOINT_SIZE}, repeat (after each pass: increment @p j):
- *       1. Set @p byte_addr to @p{bp->addr + j}.
- *       2. If @p byte_addr is greater than or equal to @p addr and
- *          @p{(byte_addr - addr)} is less than @p{len}:
- *          1. Set @p{mem[byte_addr - addr]} to @p{bp->saved[j]}.
+ * 1. If @p{gdb_space_loading[space_id]} is false:
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_HIDE_01},
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_HIDE_02}
+ *    1. Set @p i to @p{0U}; then while @p i is less than
+ *       @p{GDB_SW_BREAKPOINTS}, repeat (after each pass: increment @p i):
+ *       @llrref{LLRQ_GDBSERVER_GDB_SW_HIDE_01}
+ *       1. Set @p bp to the address of @p{gdb_sw_breakpoints[i]}.
+ *       2. Set @p j to @p{0U}; then while @p{bp->used} is true and
+ *          @p{bp->space_id} is equal to @p space_id and @p j is less than
+ *          @p{JA_GDB_BREAKPOINT_SIZE}, repeat (after each pass: increment
+ *          @p j):
+ *          1. Set @p byte_addr to @p{bp->addr + j}.
+ *          2. If @p byte_addr is greater than or equal to @p addr and
+ *             @p{(byte_addr - addr)} is less than @p{len}:
+ *             1. Set @p{mem[byte_addr - addr]} to @p{bp->saved[j]}.
  *
  * @calls
  * None.
@@ -3098,17 +3292,20 @@ void jet_gdb_space_loaded(jet_space_id space_id)
 static void gdb_sw_hide(jet_space_id space_id, uintptr_t addr, uint8_t* mem,
     size_t len)
 {
-    for (uint32_t i = 0U; i < GDB_SW_BREAKPOINTS; i++)
+    if (!gdb_space_loading[space_id])
     {
-        const gdb_sw_breakpoint_t* bp = &gdb_sw_breakpoints[i];
-
-        for (uint32_t j = 0U; bp->used && (bp->space_id == space_id)
-            && (j < JA_GDB_BREAKPOINT_SIZE); j++)
+        for (uint32_t i = 0U; i < GDB_SW_BREAKPOINTS; i++)
         {
-            uintptr_t byte_addr = bp->addr + j;
+            const gdb_sw_breakpoint_t* bp = &gdb_sw_breakpoints[i];
 
-            if ((byte_addr >= addr) && ((byte_addr - addr) < len)) {
-                mem[byte_addr - addr] = bp->saved[j];
+            for (uint32_t j = 0U; bp->used && (bp->space_id == space_id)
+                && (j < JA_GDB_BREAKPOINT_SIZE); j++)
+            {
+                uintptr_t byte_addr = bp->addr + j;
+
+                if ((byte_addr >= addr) && ((byte_addr - addr) < len)) {
+                    mem[byte_addr - addr] = bp->saved[j];
+                }
             }
         }
     }
@@ -3119,7 +3316,8 @@ static void gdb_sw_hide(jet_space_id space_id, uintptr_t addr, uint8_t* mem,
  *
  * @description
  * Keeps the software breakpoints in memory that GDB wrote: the new bytes are
- * saved as the code under them, and the breakpoint goes back.
+ * saved as the code under them, and the breakpoint goes back. While an image is
+ * being loaded into the memory space, there are none in its code.
  *
  * @params
  * @table
@@ -3131,6 +3329,8 @@ static void gdb_sw_hide(jet_space_id space_id, uintptr_t addr, uint8_t* mem,
  *
  * @globals
  * @table
+ * @row{gdb_space_loading, pok_bool_t[256], Whether an image is being loaded
+ *   into a memory space}
  * @row{gdb_sw_breakpoints, gdb_sw_breakpoint_t[64], The software breakpoints}
  * @row{ja_gdb_breakpoint_insn, const uint8_t[1], The breakpoint instruction of
  *   the architecture}
@@ -3145,36 +3345,53 @@ static void gdb_sw_hide(jet_space_id space_id, uintptr_t addr, uint8_t* mem,
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_GDBSERVER_GDB_SW_REWRITE_01}: @p gdb_sw_rewrite() shall keep
- *   the software breakpoints in memory that the debugger writes: the new bytes
- *   become the code under them.
+ * - @hlrid{HLRQ_GDBSERVER_GDB_SW_REWRITE_01}: If no image is being loaded into
+ *   the memory space, @p gdb_sw_rewrite() shall keep the software breakpoints
+ *   in memory that the debugger writes: the new bytes become the code under
+ *   them.
  *   @traced_from{SRQ_JET_DBG_004}
  *   @traces_to{LLRQ_GDBSERVER_GDB_SW_REWRITE_01}
+ * - @hlrid{HLRQ_GDBSERVER_GDB_SW_REWRITE_02}: If an image is being loaded into
+ *   the memory space, @p gdb_sw_rewrite() shall leave the bytes that the
+ *   debugger has written as they are.
+ *   @traced_from{SRQ_JET_DBG_004}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_SW_REWRITE_02}
  *
  * @llr
- * - @llrid{LLRQ_GDBSERVER_GDB_SW_REWRITE_01}: For each byte @p j, less than
- *   @p{JA_GDB_BREAKPOINT_SIZE}, of each element of @p gdb_sw_breakpoints whose
- *   @p used is true and whose @p space_id is @p space_id, if and only if the
- *   address of the byte (@p addr of the element plus @p j) is not less than
- *   @p addr and is less than @p addr plus @p len, @p gdb_sw_rewrite() shall set
- *   @p{saved[j]} of the element to the byte of @p mem at the index of that
- *   address minus @p addr, and then replace that byte of @p mem with
- *   @p{ja_gdb_breakpoint_insn[j]}.
+ * - @llrid{LLRQ_GDBSERVER_GDB_SW_REWRITE_01}: If the element of
+ *   @p gdb_space_loading with the index @p space_id is false, then for each
+ *   byte @p j, less than @p{JA_GDB_BREAKPOINT_SIZE}, of each element of
+ *   @p gdb_sw_breakpoints whose @p used is true and whose @p space_id is
+ *   @p space_id, if and only if the address of the byte (@p addr of the element
+ *   plus @p j) is not less than @p addr and is less than @p addr plus @p len,
+ *   @p gdb_sw_rewrite() shall set @p{saved[j]} of the element to the byte of
+ *   @p mem at the index of that address minus @p addr, and then replace that
+ *   byte of @p mem with @p{ja_gdb_breakpoint_insn[j]}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_SW_REWRITE_01}
+ * - @llrid{LLRQ_GDBSERVER_GDB_SW_REWRITE_02}: If the element of
+ *   @p gdb_space_loading with the index @p space_id is true,
+ *   @p gdb_sw_rewrite() shall leave @p mem and @p gdb_sw_breakpoints as they
+ *   are.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_SW_REWRITE_02}
  *
  * @design
- * 1. Set @p i to @p{0U}; then while @p i is less than @p{GDB_SW_BREAKPOINTS},
- *    repeat (after each pass: increment @p i):
- *    @llrref{LLRQ_GDBSERVER_GDB_SW_REWRITE_01}
- *    1. Set @p bp to the address of @p{gdb_sw_breakpoints[i]}.
- *    2. Set @p j to @p{0U}; then while @p{bp->used} is true and
- *       @p{bp->space_id} is equal to @p space_id and @p j is less than
- *       @p{JA_GDB_BREAKPOINT_SIZE}, repeat (after each pass: increment @p j):
- *       1. Set @p byte_addr to @p{bp->addr + j}.
- *       2. If @p byte_addr is greater than or equal to @p addr and
- *          @p{(byte_addr - addr)} is less than @p{len}:
- *          1. Set @p{bp->saved[j]} to @p{mem[byte_addr - addr]}.
- *          2. Set @p{mem[byte_addr - addr]} to @p{ja_gdb_breakpoint_insn[j]}.
+ * 1. If @p{gdb_space_loading[space_id]} is false:
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_REWRITE_01},
+ *    @llrref{LLRQ_GDBSERVER_GDB_SW_REWRITE_02}
+ *    1. Set @p i to @p{0U}; then while @p i is less than
+ *       @p{GDB_SW_BREAKPOINTS}, repeat (after each pass: increment @p i):
+ *       @llrref{LLRQ_GDBSERVER_GDB_SW_REWRITE_01}
+ *       1. Set @p bp to the address of @p{gdb_sw_breakpoints[i]}.
+ *       2. Set @p j to @p{0U}; then while @p{bp->used} is true and
+ *          @p{bp->space_id} is equal to @p space_id and @p j is less than
+ *          @p{JA_GDB_BREAKPOINT_SIZE}, repeat (after each pass: increment
+ *          @p j):
+ *          1. Set @p byte_addr to @p{bp->addr + j}.
+ *          2. If @p byte_addr is greater than or equal to @p addr and
+ *             @p{(byte_addr - addr)} is less than @p{len}:
+ *             1. Set @p{bp->saved[j]} to @p{mem[byte_addr - addr]}.
+ *             2. Set @p{mem[byte_addr - addr]} to
+ *                @p{ja_gdb_breakpoint_insn[j]}.
  *
  * @calls
  * None.
@@ -3182,19 +3399,22 @@ static void gdb_sw_hide(jet_space_id space_id, uintptr_t addr, uint8_t* mem,
 static void gdb_sw_rewrite(jet_space_id space_id, uintptr_t addr,
     uint8_t* mem, size_t len)
 {
-    for (uint32_t i = 0U; i < GDB_SW_BREAKPOINTS; i++)
+    if (!gdb_space_loading[space_id])
     {
-        gdb_sw_breakpoint_t* bp = &gdb_sw_breakpoints[i];
-
-        for (uint32_t j = 0U; bp->used && (bp->space_id == space_id)
-            && (j < JA_GDB_BREAKPOINT_SIZE); j++)
+        for (uint32_t i = 0U; i < GDB_SW_BREAKPOINTS; i++)
         {
-            uintptr_t byte_addr = bp->addr + j;
+            gdb_sw_breakpoint_t* bp = &gdb_sw_breakpoints[i];
 
-            if ((byte_addr >= addr) && ((byte_addr - addr) < len))
+            for (uint32_t j = 0U; bp->used && (bp->space_id == space_id)
+                && (j < JA_GDB_BREAKPOINT_SIZE); j++)
             {
-                bp->saved[j] = mem[byte_addr - addr];
-                mem[byte_addr - addr] = ja_gdb_breakpoint_insn[j];
+                uintptr_t byte_addr = bp->addr + j;
+
+                if ((byte_addr >= addr) && ((byte_addr - addr) < len))
+                {
+                    bp->saved[j] = mem[byte_addr - addr];
+                    mem[byte_addr - addr] = ja_gdb_breakpoint_insn[j];
+                }
             }
         }
     }

@@ -63,7 +63,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the debug information has /src for
 # the top-level directory (it was /jetos); written anew in simple steps with
-# comments, for readers who know C better than Python.
+# comments, for readers who know C better than Python; check_load() is new:
+# breakpoints while a partition is being loaded.
 
 import os
 import sys
@@ -191,12 +192,18 @@ def lines_with(text, word):
 # Sets a breakpoint at gdb_marker() that stops only P1. The code of both
 # partitions is at the same address: GDB finds the function in both of them, and
 # the breakpoint has two locations. That of P2 is disabled.
+#
+#   returns    the address of the breakpoint
 def break_in_p1():
     gdb.execute('break gdb_marker')
     breakpoint = gdb.breakpoints()[-1]
+    address = None
     for location in breakpoint.locations:
         if P2 in location.thread_groups:
             location.enabled = False
+        else:
+            address = location.address
+    return address
 
 
 # ----------------------------------------------------------------------------
@@ -270,6 +277,72 @@ def check_connection():
     check('the source of the kernel is found',
           source_found(KERNEL, 'pok_fatal'), '')
     check('the source of P1 is found', source_found(P1, 'gdb_marker'), '')
+
+
+# ----------------------------------------------------------------------------
+# Breakpoints while a partition is being loaded
+# ----------------------------------------------------------------------------
+
+# The kernel can need more than one time slot to load a partition, so GDB can
+# stop the system in the middle of it. The server must not write into the code
+# then: the code under a breakpoint would get lost. This check stops the system
+# at the start and at the end of a load, with two hardware breakpoints in the
+# kernel, and sets a breakpoint in between.
+def check_load():
+    # This breakpoint has to stay when P1 starts again. It is in both
+    # partitions, but only P1 gets there: P2 has already run main().
+    gdb.execute('break main')
+    # The worker of P1 now starts the partition again.
+    gdb.execute('inferior %d' % P1)
+    gdb.execute('set var worker::gdb_restart = 1')
+
+    # The thread of the GDB partition, for which stops in the kernel are
+    # reported (check_kernel_hw()).
+    gdb.execute('thread 1.2')
+    gdb.execute('hbreak jet_loader_elf_load')
+    gdb.execute('hbreak jet_gdb_space_loaded')
+    gdb.execute('continue')
+    function = stopped_function()
+    check('load: stops before P1 is loaded', function == 'jet_loader_elf_load',
+          str(function))
+
+    # The memory still has the code from before, which is the same. So that a
+    # mistake shows, zeros are written to the place of the breakpoint.
+    gdb.execute('inferior %d' % P1)
+    inferior = gdb.selected_inferior()
+    address = break_in_p1()
+    code = bytes(inferior.read_memory(address, 4))
+    inferior.write_memory(address, bytes(4))
+    gdb.execute('thread 1.2')
+    gdb.execute('continue')
+    function = stopped_function()
+    check('load: stops after P1 is loaded', function == 'jet_gdb_space_loaded',
+          str(function))
+
+    # GDB has removed its breakpoints for this stop.
+    gdb.execute('inferior %d' % P1)
+    seen = bytes(inferior.read_memory(address, 4))
+    check('load: the code is that of the image', seen == code,
+          '%s, not %s' % (seen.hex(), code.hex()))
+
+    # Now it sets them again. P1 starts.
+    gdb.execute('thread 1.2')
+    gdb.execute('continue')
+    function = stopped_function()
+    check('load: a breakpoint stays when P1 starts again',
+          stopped_inferior() == P1 and function == 'main', str(function))
+    gdb.execute('continue')
+    function = stopped_function()
+    check('load: the new breakpoint stops P1',
+          stopped_inferior() == P1 and function == 'gdb_marker', str(function))
+
+    # Without the instruction under the breakpoint, gdb_counter would get
+    # another value.
+    gdb.execute('delete')
+    gdb.execute('finish')
+    counter = value_of('gdb_counter')
+    check('load: the code under the breakpoint runs', counter == 1,
+          'the counter is %d' % counter)
 
 
 # ----------------------------------------------------------------------------
