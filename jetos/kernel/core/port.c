@@ -72,6 +72,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; if and else instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: pok_port_queuing_clear() uses
+ * pok_channel_queuing_r_clear(): the messages that the source port still holds
+ * follow, and a process that waits on the port gets the next message.
  */
 
 /**
@@ -514,7 +518,8 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * @description
  * Creates a queuing port (CREATE_QUEUING_PORT, outside NORMAL mode): the name
  * must be a port of the configuration, with its message size, number of
- * messages and direction; the channel side is initialized.
+ * messages and direction; the channel side is initialized. A destination port
+ * gets the messages that the source port of its channel still holds.
  *
  * @params
  * @table
@@ -606,6 +611,12 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   @p{EPERM} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10}
+ * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_08}: If the port that
+ *   @p pok_port_queuing_create() creates is a destination port,
+ *   @p pok_port_queuing_create() shall give it the messages that the source
+ *   port of its channel holds, as many as it has room for.
+ *   @traced_from{SRQ_JET_IPC_023}
+ *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_01}: If @p jet_user_to_kernel_ro()
@@ -667,7 +678,8 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   its @p recv and the index of the port in @p ports_queuing, store that index
  *   at @p id, and return @p{EOK}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
- *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_02}
+ *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_02,
+ *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_08}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}: If all these checks pass,
  *   @p mode is not @p{POK_PARTITION_MODE_NORMAL} and @p direction is not
  *   @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_create() shall do the same
@@ -1966,7 +1978,9 @@ int32_t pok_port_queuing_id(
  * @funcname pok_port_queuing_clear
  *
  * @description
- * Discards the messages of a queuing IN port (CLEAR_QUEUING_PORT).
+ * Discards the messages of a queuing IN port (CLEAR_QUEUING_PORT). The messages
+ * that the source port of its channel still holds are not discarded: they come
+ * next. A process that waits on the port goes on waiting.
  *
  * @params
  * @table
@@ -1977,9 +1991,7 @@ int32_t pok_port_queuing_id(
  *         port.
  *
  * @globals
- * @table
- * @row{current_partition, pok_partition_t *, The running partition}
- * @endtable
+ * None.
  *
  * @locals
  * @table
@@ -2002,6 +2014,17 @@ int32_t pok_port_queuing_id(
  *   return @p{ENOTSUP} without discarding messages.
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_02}
+ * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_04}: If @p id is a created queuing
+ *   destination port of the current partition, @p pok_port_queuing_clear()
+ *   shall give it, in place of the messages discarded, those that the source
+ *   port of its channel holds, as many as it has room for.
+ *   @traced_from{SRQ_JET_IPC_023}
+ *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
+ * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_05}: If @p id is a created queuing
+ *   destination port of the current partition that processes wait on,
+ *   @p pok_port_queuing_clear() shall let them wait for the next message.
+ *   @traced_from{SRQ_JET_IPC_013}
+ *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}: If @p get_port_queuing()
@@ -2014,10 +2037,11 @@ int32_t pok_port_queuing_id(
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}: If @p direction is
  *   @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_clear() shall call
- *   @p pok_preemption_local_disable(), @p pok_channel_queuing_side_init() with
- *   the channel, its @p recv and the index of the port, and
- *   @p pok_preemption_local_enable(), and return @p{EOK}.
- *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_01}
+ *   @p pok_preemption_local_disable(), @p pok_channel_queuing_r_clear() with
+ *   the channel, and @p pok_preemption_local_enable(), and return @p{EOK}.
+ *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CLEAR_01,
+ *     HLRQ_PORT_POK_PORT_QUEUING_CLEAR_04,
+ *     HLRQ_PORT_POK_PORT_QUEUING_CLEAR_05}
  *
  * @design
  * 1. Call @p get_port_queuing() with the argument @p id, and store the result
@@ -2029,10 +2053,8 @@ int32_t pok_port_queuing_id(
  *    1. Return @p{ENOTSUP}.
  * 4. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
- * 5. Call @p pok_channel_queuing_side_init() with the arguments
- *    @p{port_queuing->channel}, the address of @p{port_queuing->channel->recv}
- *    and @p{port_queuing - current_partition_arinc->ports_queuing}.
- *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
+ * 5. Call @p pok_channel_queuing_r_clear() with the argument
+ *    @p{port_queuing->channel}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  * 6. Call @p pok_preemption_local_enable().
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
  * 7. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CLEAR_03}
@@ -2040,7 +2062,7 @@ int32_t pok_port_queuing_id(
  * @calls
  * - get_port_queuing()
  * - pok_preemption_local_disable()
- * - pok_channel_queuing_side_init()
+ * - pok_channel_queuing_r_clear()
  * - pok_preemption_local_enable()
  */
 int32_t pok_port_queuing_clear(pok_port_id_t id)
@@ -2056,9 +2078,7 @@ int32_t pok_port_queuing_clear(pok_port_id_t id)
     }
 
     pok_preemption_local_disable();
-    pok_channel_queuing_side_init(port_queuing->channel,
-            &port_queuing->channel->recv,
-            port_queuing - current_partition_arinc->ports_queuing);
+    pok_channel_queuing_r_clear(port_queuing->channel);
     pok_preemption_local_enable();
 
     return EOK;

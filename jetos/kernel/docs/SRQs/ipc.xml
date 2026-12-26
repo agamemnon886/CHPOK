@@ -185,6 +185,7 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
+        HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_03
         HLRQ_CHANNEL_POK_CHANNEL_QUEUING_S_PRODUCE_MESSAGE_04
         HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_R_CLEAR_MESSAGE_01
         HLRQ_CHANNEL_POK_CHANNEL_SAMPLING_S_CLEAR_MESSAGE_01
@@ -348,7 +349,8 @@
         HLRQ_PORT_PORT_QUEUING_RECEIVE_01
         HLRQ_PORT_PORT_QUEUING_SEND_01
         HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_GET_MESSAGE_03
-        HLRQ_PORT_PORT_QUEUING_RECEIVE_03</para>
+        HLRQ_PORT_PORT_QUEUING_RECEIVE_03
+        HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01</para>
     </formalpara>
   </section>
 
@@ -525,7 +527,10 @@
         HLRQ_PARTITION_POK_PARTITION_ADD_EVENT_01
         HLRQ_SCHED_ARINC_PORT_QUEUING_FIRED_01
         HLRQ_THREAD_POK_THREAD_WQ_WAKE_UP_01
-        HLRQ_THREAD_POK_THREAD_WQ_WAKE_UP_02</para>
+        HLRQ_THREAD_POK_THREAD_WQ_WAKE_UP_02
+        HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_03
+        HLRQ_PORT_POK_PORT_QUEUING_CLEAR_05</para>
     </formalpara>
   </section>
 
@@ -587,8 +592,35 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01
+      <para>HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01
         HLRQ_PORT_POK_PORT_QUEUING_CLEAR_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_IPC_023" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_023</phrase></title>
+    <para>When a partition creates or clears a queuing destination port,
+      JetOS shall give this port the messages that the source port of its
+      channel still holds, as many as there is room for.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A restart of the partition, or clearing the port, discards
+        only the messages in the queue of the destination port. For the
+        sender, the others have been sent. If they stayed in the source
+        port, it could stay full, and no message would pass the channel
+        any more.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_02
+        HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_02
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_08
+        HLRQ_PORT_POK_PORT_QUEUING_CLEAR_04</para>
     </formalpara>
   </section>
 </chapter>

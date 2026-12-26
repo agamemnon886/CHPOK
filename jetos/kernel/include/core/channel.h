@@ -41,6 +41,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: pok_channel_queuing_r_clear() is
+ * added.
  */
 
 /* 
@@ -189,6 +192,8 @@ void pok_channel_queuing_init(pok_channel_queuing_t* channel);
  * (Re)initialize given side of the channel.
  * 
  * Should be called before all other functions for that side.
+ *
+ * The receiver gets the messages that the sender still holds.
  */
 void pok_channel_queuing_side_init(pok_channel_queuing_t* channel,
     pok_channel_queuing_side_t* side,
@@ -201,6 +206,13 @@ void pok_channel_queuing_side_init(pok_channel_queuing_t* channel,
 /* (Re)initialize receiver connection to the channel. */
 /** @prototypes */
 void pok_channel_queuing_r_init(pok_channel_queuing_t* channel);
+
+/*
+ * Discard the messages on the receiver side.
+ *
+ * The receiver gets the messages that the sender still holds.
+ */
+void pok_channel_queuing_r_clear(pok_channel_queuing_t* channel);
 
 /*
  * Return number of messages on the receiver side.

@@ -66,16 +66,24 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: when the port of the receiver is
+ * created or cleared, the receiver gets the messages that the sender still
+ * holds, and the sender is told that it has room. They stayed with the sender:
+ * a full one blocked the channel for good, and messages that the receiver
+ * hadn't taken were overwritten. pok_channel_queuing_r_clear() clears the port,
+ * and no longer forgets that a process waits for a message.
  */
 
 /**
  * @file
  * Channels between ports. A queuing channel is a ring of messages shared by
  * the sender and the receiver, split by a border into the messages the
- * receiver may take and those still with the sender; each side notifies its
- * partition when room or a message becomes available. A sampling channel
- * keeps the last message in one of three buffers, so that writing never
- * disturbs a read.
+ * receiver may take and those still with the sender. The sender holds messages
+ * only while the receiver has no room for them: every function that gives the
+ * receiver room also moves the border. Each side notifies its partition when
+ * room or a message becomes available. A sampling channel keeps the last
+ * message in one of three buffers, so that writing never disturbs a read.
  */
 
 #include <core/channel.h>
@@ -442,16 +450,148 @@ static inline void channel_queuing_side_notify(pok_channel_queuing_side_t* side,
 }
 
 /**
- * @funcname pok_channel_queuing_side_init
+ * @funcname channel_queuing_pass_messages
  *
  * @description
- * Initializes one side of a queuing channel when its port is created (or
- * cleared): it starts at the border, belongs to the partition's current
- * generation and notifies the port's handler.
+ * Gives the receiver the messages that the sender holds, as many as there is
+ * room for, and notifies the sender of the room. It is called when the queue of
+ * the receiver has been emptied: without it, the messages would stay with the
+ * sender, and a full sender could never send again. The messages of an old
+ * generation of the sender are left out.
+ *
+ * Called with preemption disabled. The caller enables it again with
+ * pok_preemption_enable() and not with @p{__pok_preemption_enable()}: if the
+ * sender is a port of the running partition, too, its event has to be handled
+ * now.
  *
  * @params
  * @table
- * @row{channel, pok_channel_queuing_t *, [in] The channel.}
+ * @row{channel, pok_channel_queuing_t *, [in,out] The channel.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{n_messages, pok_message_range_t, The number of messages to pass}
+ * @row{n_room, pok_message_range_t, The number of messages for which the
+ *   receiver has room}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01}: If the sender of a
+ *   queuing channel holds messages of the current start of its partition,
+ *   @p channel_queuing_pass_messages() shall give the receiver the first of
+ *   them, as many as it has room for.
+ *   @traced_from{SRQ_JET_IPC_009, SRQ_JET_IPC_023}
+ *   @traces_to{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01,
+ *     LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}
+ * - @hlrid{HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}:
+ *   @p channel_queuing_pass_messages() shall tell the sender of a queuing
+ *   channel, if it asked for it, that it has room again.
+ *   @traced_from{SRQ_JET_IPC_013}
+ *   @traces_to{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_03}
+ * - @hlrid{HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_03}: If the partition of
+ *   the sender has restarted and has not created its port again,
+ *   @p channel_queuing_pass_messages() shall give the receiver no message.
+ *   @traced_from{SRQ_JET_IPC_004}
+ *   @traces_to{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01}: If
+ *   @p partition_generation of @p send.part is @p send.generation and the
+ *   number of messages from @p border to @p send.next_message
+ *   (@p channel_queuing_cyclic_sub()) is not greater than
+ *   @p recv.max_nb_message less the number of messages from
+ *   @p recv.next_message to @p border, @p channel_queuing_pass_messages() shall
+ *   set @p border to the result of @p channel_queuing_cyclic_add() for it and
+ *   the first number.
+ *   @traced_from{HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01}
+ * - @llrid{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}: If
+ *   @p partition_generation of @p send.part is @p send.generation and the
+ *   number of messages from @p border to @p send.next_message is greater than
+ *   @p recv.max_nb_message less the number of messages from
+ *   @p recv.next_message to @p border, @p channel_queuing_pass_messages() shall
+ *   set @p border to the result of @p channel_queuing_cyclic_add() for it and
+ *   that difference.
+ *   @traced_from{HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01}
+ * - @llrid{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_03}: If
+ *   @p partition_generation of @p send.part is @p send.generation,
+ *   @p channel_queuing_pass_messages() shall, after it has set @p border, call
+ *   @p channel_queuing_side_notify() once with @p send and
+ *   @p{JET_PARTITION_EVENT_TYPE_PORT_SEND_AVAILABLE}.
+ *   @traced_from{HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}
+ * - @llrid{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_04}: If
+ *   @p partition_generation of @p send.part is not @p send.generation,
+ *   @p channel_queuing_pass_messages() shall leave @p border as it is and not
+ *   call @p channel_queuing_side_notify().
+ *   @traced_from{HLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_03}
+ *
+ * @design
+ * 1. If @p{channel->send.part->partition_generation} is equal to
+ *    @p{channel->send.generation}:
+ *    @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_04}
+ *    1. Call @p channel_queuing_cyclic_sub() with the arguments @p channel,
+ *       @p{channel->send.next_message} and @p{channel->border}, and store the
+ *       result in @p n_messages.
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01},
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}
+ *    2. Set @p n_room to @p{channel->recv.max_nb_message -}
+ *       @p{channel_queuing_cyclic_sub(channel, channel->border,}
+ *       @p{channel->recv.next_message)}.
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01},
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}
+ *    3. If @p n_messages is greater than @p n_room:
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}
+ *       1. Set @p n_messages to @p n_room.
+ *    4. Call @p channel_queuing_cyclic_add() with the arguments @p channel,
+ *       @p{channel->border} and @p n_messages, and store the result in
+ *       @p{channel->border}.
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_01},
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_02}
+ *    5. Call @p channel_queuing_side_notify() with the arguments the address of
+ *       @p{channel->send} and @p{JET_PARTITION_EVENT_TYPE_PORT_SEND_AVAILABLE}.
+ *       @llrref{LLRQ_CHANNEL_CHANNEL_QUEUING_PASS_MESSAGES_03}
+ *
+ * @calls
+ * - channel_queuing_cyclic_sub()
+ * - channel_queuing_cyclic_add()
+ * - channel_queuing_side_notify()
+ */
+static void channel_queuing_pass_messages(pok_channel_queuing_t* channel)
+{
+    if(channel->send.part->partition_generation == channel->send.generation)
+    {
+        pok_message_range_t n_messages = channel_queuing_cyclic_sub(channel,
+            channel->send.next_message, channel->border);
+        const pok_message_range_t n_room = channel->recv.max_nb_message -
+            channel_queuing_cyclic_sub(channel, channel->border,
+                channel->recv.next_message);
+
+        if(n_messages > n_room) {
+            n_messages = n_room;
+        }
+
+        channel->border = channel_queuing_cyclic_add(channel,
+            channel->border, n_messages);
+        channel_queuing_side_notify(&channel->send,
+            JET_PARTITION_EVENT_TYPE_PORT_SEND_AVAILABLE);
+    }
+}
+
+/**
+ * @funcname pok_channel_queuing_side_init
+ *
+ * @description
+ * Initializes one side of a queuing channel when its port is created: it starts
+ * at the border, belongs to the partition's current generation and notifies the
+ * port's handler. The receiver gets the messages that the sender still holds:
+ * the partition of the receiver may have restarted while the sender was full.
+ *
+ * @params
+ * @table
+ * @row{channel, pok_channel_queuing_t *, [in,out] The channel.}
  * @row{side, pok_channel_queuing_side_t *, [in,out] The sending or receiving
  *   side.}
  * @row{handler_id, uint16_t, [in] The port's ID, given with the events.}
@@ -467,18 +607,28 @@ static inline void channel_queuing_side_notify(pok_channel_queuing_side_t* side,
  * - @hlrid{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01}:
  *   @p pok_channel_queuing_side_init() shall attach one side of a queuing
  *   channel to the port of the current start of its partition, when the port is
- *   created or cleared, with no message for it to take.
- *   @traced_from{SRQ_JET_IPC_002, SRQ_JET_IPC_015, SRQ_JET_IPC_004}
+ *   created, without the messages that this side had before.
+ *   @traced_from{SRQ_JET_IPC_002, SRQ_JET_IPC_004}
  *   @traces_to{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01}
+ * - @hlrid{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_02}: If the side is that
+ *   of the receiver, @p pok_channel_queuing_side_init() shall give it the
+ *   messages that the sender holds, as many as it has room for.
+ *   @traced_from{SRQ_JET_IPC_023}
+ *   @traces_to{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_02}
  *
  * @llr
  * - @llrid{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01}:
- *   @p pok_channel_queuing_side_init() shall call @p pok_preemption_disable(),
- *   set @p next_message of @p side to @p border of @p channel, its @p is_notify
- *   to @p{FALSE}, its @p generation to @p partition_generation of its @p part
- *   and its @p handler_id to @p handler_id, and call
- *   @p{__pok_preemption_enable()}.
+ *   @p pok_channel_queuing_side_init() shall call @p pok_preemption_disable()
+ *   first, set @p next_message of @p side to @p border of @p channel, its
+ *   @p is_notify to @p{FALSE}, its @p generation to @p partition_generation of
+ *   its @p part and its @p handler_id to @p handler_id, and call
+ *   @p pok_preemption_enable() at the end.
  *   @traced_from{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01}
+ * - @llrid{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_02}: If and only if
+ *   @p side is the address of @p recv of @p channel,
+ *   @p pok_channel_queuing_side_init() shall, after it has set the members of
+ *   @p side, call @p channel_queuing_pass_messages() once with @p channel.
+ *   @traced_from{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_02}
  *
  * @design
  * 1. Call @p pok_preemption_disable().
@@ -491,12 +641,16 @@ static inline void channel_queuing_side_notify(pok_channel_queuing_side_t* side,
  *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01}
  * 5. Set @p{side->handler_id} to @p handler_id.
  *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01}
- * 6. Call @p{__pok_preemption_enable()}.
+ * 6. If @p side is equal to the address of @p{channel->recv}:
+ *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_02}
+ *    1. Call @p channel_queuing_pass_messages() with the argument @p channel.
+ * 7. Call @p pok_preemption_enable().
  *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_SIDE_INIT_01}
  *
  * @calls
  * - pok_preemption_disable()
- * - @p{__pok_preemption_enable()}
+ * - channel_queuing_pass_messages()
+ * - pok_preemption_enable()
  */
 void pok_channel_queuing_side_init(pok_channel_queuing_t* channel,
     pok_channel_queuing_side_t* side,
@@ -508,7 +662,83 @@ void pok_channel_queuing_side_init(pok_channel_queuing_t* channel,
     side->generation = side->part->partition_generation;
     side->handler_id = handler_id;
 
-    __pok_preemption_enable();
+    if(side == &channel->recv) {
+        channel_queuing_pass_messages(channel);
+    }
+
+    pok_preemption_enable();
+}
+
+/**
+ * @funcname pok_channel_queuing_r_clear
+ *
+ * @description
+ * Empties the queue of the receiver (when its port is cleared) and gives it the
+ * messages that the sender still holds. The receiver keeps its request to be
+ * notified: a process may be waiting for the next message.
+ *
+ * @params
+ * @table
+ * @row{channel, pok_channel_queuing_t *, [in,out] The channel.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}:
+ *   @p pok_channel_queuing_r_clear() shall discard the messages that the
+ *   receiver of a queuing channel may take.
+ *   @traced_from{SRQ_JET_IPC_015}
+ *   @traces_to{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}
+ * - @hlrid{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_02}:
+ *   @p pok_channel_queuing_r_clear() shall give the receiver, in place of the
+ *   messages discarded, those that the sender holds, as many as it has room
+ *   for.
+ *   @traced_from{SRQ_JET_IPC_023}
+ *   @traces_to{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}
+ * - @hlrid{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_03}: If the receiver of a
+ *   queuing channel asked to be told when a message comes,
+ *   @p pok_channel_queuing_r_clear() shall keep this request.
+ *   @traced_from{SRQ_JET_IPC_013}
+ *   @traces_to{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}:
+ *   @p pok_channel_queuing_r_clear() shall call @p pok_preemption_disable(),
+ *   set @p recv.next_message of @p channel to its @p border with
+ *   @p recv.is_notify left as it is, call @p channel_queuing_pass_messages()
+ *   once with @p channel, and call @p pok_preemption_enable().
+ *   @traced_from{HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01,
+ *     HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_02,
+ *     HLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_03}
+ *
+ * @design
+ * 1. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}
+ * 2. Set @p{channel->recv.next_message} to @p{channel->border}.
+ *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}
+ * 3. Call @p channel_queuing_pass_messages() with the argument @p channel.
+ *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}
+ * 4. Call @p pok_preemption_enable().
+ *    @llrref{LLRQ_CHANNEL_POK_CHANNEL_QUEUING_R_CLEAR_01}
+ *
+ * @calls
+ * - pok_preemption_disable()
+ * - channel_queuing_pass_messages()
+ * - pok_preemption_enable()
+ */
+void pok_channel_queuing_r_clear(pok_channel_queuing_t* channel)
+{
+    pok_preemption_disable();
+    /* recv.is_notify stays as it is: if a process waits for a message, it has
+     * to be woken by the next one. */
+    channel->recv.next_message = channel->border;
+    channel_queuing_pass_messages(channel);
+    pok_preemption_enable();
 }
 
 /**
