@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of build/docs/boards_SDD.pdf, the Software Design Document
-# of the board support packages (kernel/bsps): its functions without their high
+# of the board support packages (jetos/bsps): its functions without their high
 # level requirements, its types and its macros, built by `make docs`, `make
 # docs-boards_SDD` or `make docs-boards`. The settings of an SDD are in
 # misc/docs/Doxyfile.sdd, the shared ones in misc/docs/Doxyfile.common, which
@@ -47,7 +47,8 @@
 # prototype (misc/docs/Doxyfile.common).
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the directories of the new source tree; the
+# headers that the hypervisor uses, too, are in the shared documents.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -56,9 +57,12 @@ PROJECT_BRIEF          = "Functions and data types"
 OUTPUT_DIRECTORY       = build/docs/boards_SDD
 WARN_LOGFILE           = build/docs/boards_SDD/warnings.log
 
-# The C files and headers of kernel/bsps, and the groups of the types and
-# macros.
-INPUT                  = kernel/bsps misc/docs/groups.dox
+# The C files and headers of jetos/bsps, and the groups of the types and macros.
+INPUT                  = jetos/bsps \
+                         misc/docs/groups.dox
+# The headers that the hypervisor uses, too, are in build/docs/shared_SDD.pdf.
+EXCLUDE                = jetos/bsps/x86_64-qemu/include/dev \
+                         jetos/bsps/arm64-qemu/include/dev
 
 # Only the features of the kernel (JETOS_FEATURES, which the Makefile lists
 # and passes): code under any other feature has no requirements and is not

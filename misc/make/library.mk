@@ -27,7 +27,7 @@
 #
 #   NAME       the name of the library
 #   COMPONENT  what its files are compiled as: kernel, hypervisor or user
-#              (misc/toolchain.py)
+#              (misc/scripts/toolchain.py)
 #   SOURCES    its C and assembly files, in the order that they have in the
 #              library
 #   PRIVATE    directories of headers that only this library may include
@@ -35,6 +35,9 @@
 # and includes this file. SOURCES and PRIVATE are named from the directory of
 # the Makefile, and may use the variables of config.mk (SOURCES = ... $(ARCH)).
 # DEFINES are macros for all files (see KERNEL_DEFINES in project.mk).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the name of an object may have that
+# of the package of its source in front, but not src.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -54,10 +57,12 @@ OBJECTS_DIR := $(OUT)/$(CURDIR:$(ROOT)/%=%)
 
 # $(call OBJECT,source): the object of a source. The names of the objects in a
 # library have to differ, so if two sources have the same name, the name of
-# their directory is in front of it (common_gdb.o).
+# their directory, or for a directory src of the one that it is in, is in front
+# of it (common_gdb.o).
 NAMES := $(basename $(notdir $(SOURCES)))
 NAME_OF = $(basename $(notdir $(1)))
-DIRECTORY_OF = $(notdir $(patsubst %/,%,$(dir $(abspath $(1)))))
+DIRECTORY_OF = $(notdir $(patsubst %/src,%,$(patsubst %/,%, \
+	$(dir $(abspath $(1))))))
 TWICE = $(filter-out 1,$(words $(filter $(NAME_OF),$(NAMES))))
 OBJECT_NAME = $(if $(TWICE),$(DIRECTORY_OF)_)$(NAME_OF).o
 OBJECT = $(OBJECTS_DIR)/$(subst ./,,$(subst ../,,$(dir $(1))))$(OBJECT_NAME)
@@ -73,15 +78,15 @@ $(eval $(call KEPT,$(SETTINGS),$(PRIVATE) $(HEADERS_$(COMPONENT)) $(DEFINES)))
 $(eval $(call KEPT,$(CONTENTS),$(OBJECTS)))
 
 define OBJECT_RULE
-$(call OBJECT,$(1)): $(1) $(SETTINGS) $(MISC)/toolchain.py
+$(call OBJECT,$(1)): $(1) $(SETTINGS) $(SCRIPTS)/toolchain.py
 	@$$(call COMPILE,$(COMPONENT),$$(abspath $$(PRIVATE)),$$(DEFINES))
 endef
 $(foreach source,$(SOURCES),$(eval $(call OBJECT_RULE,$(source))))
 
-$(LIBRARY): $(OBJECTS) $(CONTENTS) $(MISC)/constructs.py
+$(LIBRARY): $(OBJECTS) $(CONTENTS) $(SCRIPTS)/constructs.py
 	@$(TOOL) ar $(COMPONENT) $@ $(OBJECTS)
 
-# The headers of each object (HEADERS in misc/toolchain.py).
+# The headers of each object (HEADERS in misc/scripts/toolchain.py).
 -include $(OBJECTS:.o=.d)
 
 endif

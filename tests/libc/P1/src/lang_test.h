@@ -23,10 +23,13 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
+ * their new places.
  */
 
 /*
- * The checks of the headers of C of posix/include in the libc test
+ * The checks of the headers of C of jetos/libs/include/posix in the libc test
  * (lang_test.c), which the main process of P1 runs (main.c).
  */
 

@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of build/docs/boards_SRD.pdf, the Software Requirements
-# Document of the board support packages (kernel/bsps): the description, the
+# Document of the board support packages (jetos/bsps): the description, the
 # parameters and the high level requirements of its functions, built by `make
 # docs`, `make docs-boards_SRD` or `make docs-boards`. Its design, types and
 # macros are in build/docs/boards_SDD.pdf (misc/docs/Doxyfile.boards_SDD). The
@@ -36,7 +36,7 @@
 # prototype (misc/docs/Doxyfile.common).
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the directories of the new source tree.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -45,8 +45,8 @@ PROJECT_BRIEF          = "Requirements of the functions"
 OUTPUT_DIRECTORY       = build/docs/boards_SRD
 WARN_LOGFILE           = build/docs/boards_SRD/warnings.log
 
-# The C files of kernel/bsps (FILE_PATTERNS of Doxyfile.srd).
-INPUT                  = kernel/bsps
+# The C files of jetos/bsps (FILE_PATTERNS of Doxyfile.srd).
+INPUT                  = jetos/bsps
 
 # Only the features of the kernel (JETOS_FEATURES, which the Makefile lists
 # and passes): code under any other feature has no requirements and is not

@@ -33,7 +33,7 @@
 #   TIMEOUT   seconds to wait for the test to finish (default 60)
 #   VERBOSE   1: show the output of the test while it runs (default 0)
 #   COVERAGE  1: the test was built with COVERAGE=1: wait for the counters
-#             that the kernel prints after the test (tests/coverage)
+#             that the kernel prints after the test (jetos/kernel/coverage)
 #   SANITIZE  1: the test was built with SANITIZE=1
 #   OUT       the directory of the build, if not build/<board> (see board.sh)
 #
@@ -50,7 +50,7 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the image and the log are in build/
 # (OUT, SANITIZE); how QEMU runs the board is in the bsp.mk of the board
-# (board.sh).
+# (board.sh); the comments name the files by their new places.
 
 set -u
 

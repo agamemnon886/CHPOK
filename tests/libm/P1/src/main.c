@@ -132,6 +132,9 @@
  * FLT_ROUNDS is checked in each rounding direction; if and else instead of the
  * conditional operator, and conditions passed as they are; the entry points of
  * processes are converted to SYSTEM_ADDRESS_TYPE with a cast.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
+ * their new places.
  */
 
 /*
@@ -3474,7 +3477,7 @@ static long double call_long(const long_case_t *c, long double *stored)
 /*
  * The identifier of the HLRs of the function name: <F>_<F>, or
  * <F>_<arch>_<F> for a function with a file for each long double format
- * (libpok/libm/ld80 and ld128), and <G>_<arch>_<F> for a function in the
+ * (jetos/libs/libm/ld80 and ld128), and <G>_<arch>_<F> for a function in the
  * file of another function G (expm1l() in that of expl(), log10l(), log2l()
  * and log1pl() in that of logl()).
  */

@@ -36,7 +36,7 @@
   <section xml:id="libc-intro-purpose">
     <title>Purpose</title>
     <para>This document states the system requirements (SRQs) of the C
-    library of the JetOS partitions, <filename>libpok/libc</filename>.
+    library of the JetOS partitions, <filename>jetos/libs/libc</filename>.
     The high level requirements of its functions, which are written in
     the headers of the functions and published in the Software
     Requirements Document of libpok
@@ -71,7 +71,7 @@
     system and no environment.</para>
     <para>The rest of libpok (the ARINC 653 APEX interface and the core
     of libpok) is not in the scope of this document. Its names, and the
-    configuration header <filename>libpok/include/config.h</filename>
+    configuration header <filename>jetos/libs/include/config.h</filename>
     that the build includes in every source file of a partition, are
     extensions of the implementation (XBD 2.1.1).</para>
   </section>

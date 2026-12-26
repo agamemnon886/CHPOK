@@ -24,11 +24,11 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of build/docs/syspart_SDD.pdf, the Software Design Document
-# of the system partitions' code (syspart/: drivers and network components): its
-# functions without their high level requirements, its types and its macros,
-# built by `make docs`, `make docs-syspart_SDD` or `make docs-syspart`. The
-# settings of an SDD are in misc/docs/Doxyfile.sdd, the shared ones in
-# misc/docs/Doxyfile.common, which also explains the input.
+# of the system partitions' code (jetos/syspart/: drivers and network
+# components): its functions without their high level requirements, its types
+# and its macros, built by `make docs`, `make docs-syspart_SDD` or `make
+# docs-syspart`. The settings of an SDD are in misc/docs/Doxyfile.sdd, the
+# shared ones in misc/docs/Doxyfile.common, which also explains the input.
 #
 # Modified by Kirill Brazhnikov, 2026-12-05: renamed from
 # misc/docs/Doxyfile.syspart; docs/syspart.pdf is split into syspart_SRD.pdf,
@@ -37,7 +37,7 @@
 # but the high level requirements.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the directories of the new source tree.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -46,9 +46,10 @@ PROJECT_BRIEF          = "Functions and data types"
 OUTPUT_DIRECTORY       = build/docs/syspart_SDD
 WARN_LOGFILE           = build/docs/syspart_SDD/warnings.log
 
-# The C files and headers of syspart/, and the groups of the types and
+# The C files and headers of jetos/syspart/, and the groups of the types and
 # macros.
-INPUT                  = syspart misc/docs/groups.dox
+INPUT                  = jetos/syspart \
+                         misc/docs/groups.dox
 
 # The HLRs that the LLRs are traced from are in build/docs/syspart_SRD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{syspart_SRD.pdf}"

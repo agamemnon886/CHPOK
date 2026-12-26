@@ -28,19 +28,23 @@
 # and hypervisor.mk include it.
 #
 # The Makefiles are written for GNU Make 3.81 (that of macOS) and later.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
+# tree; the files that the kernel and the hypervisor share are in libkernel.a,
+# no longer in a library of their own.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
 
-# The board: a directory of kernel/bsps, whose bsp.mk gives its architecture
+# The board: a directory of jetos/bsps, whose bsp.mk gives its architecture
 # (ARCH) and how QEMU runs it (QEMU).
 BSP ?= x86_64-qemu
-BSPS := $(sort $(patsubst $(ROOT)/kernel/bsps/%/bsp.mk,%, \
-	$(wildcard $(ROOT)/kernel/bsps/*/bsp.mk)))
+BSPS := $(sort $(patsubst $(ROOT)/jetos/bsps/%/bsp.mk,%, \
+	$(wildcard $(ROOT)/jetos/bsps/*/bsp.mk)))
 ifeq ($(filter $(BSP),$(BSPS)),)
 $(error Unknown BSP=$(BSP); use one of: $(BSPS))
 endif
-include $(ROOT)/kernel/bsps/$(BSP)/bsp.mk
+include $(ROOT)/jetos/bsps/$(BSP)/bsp.mk
 
 # SANITIZE=1: the C code traps on undefined behaviour. COVERAGE=1: the code of
 # the kernel and of the libraries counts what runs of it. They are builds of
@@ -59,32 +63,32 @@ SUFFIX := $(SUFFIX)$(if $(filter 1,$(COVERAGE)),-coverage)
 OUT ?= $(ROOT)/build/$(BSP)$(SUFFIX)
 LIB = $(OUT)/lib
 
-# The directories of headers of each component (misc/toolchain.py has their
-# options and macros). coverage: tests/coverage/coverage.c, which is linked into
-# the kernel.
-HEADERS_kernel := $(addprefix $(ROOT)/,kernel/include \
-	kernel/csps/$(ARCH)/include kernel/bsps/$(BSP)/include \
-	include include/csps/$(ARCH) include/bsps/$(BSP) posix/include)
+# The directories of headers of each component (misc/scripts/toolchain.py has
+# their options and macros). coverage: jetos/kernel/coverage/coverage.c, which
+# is linked into the kernel. Of the headers of the libraries, the kernel sees
+# only the directory posix: others have the same names as its own (types.h,
+# config.h).
+HEADERS_kernel := $(addprefix $(ROOT)/jetos/,kernel/include \
+	csps/$(ARCH)/include bsps/$(BSP)/include libs/include/posix)
 HEADERS_coverage := $(HEADERS_kernel)
-HEADERS_hypervisor := $(addprefix $(ROOT)/,hypervisor/core/include \
-	hypervisor/csps/$(ARCH)/include \
-	include include/csps/$(ARCH) include/bsps/$(BSP) posix/include)
-HEADERS_user := $(addprefix $(ROOT)/,libpok/include posix/include \
-	libpok/arch/$(ARCH)/include)
+HEADERS_hypervisor := $(addprefix $(ROOT)/hypervisor/,include \
+	csps/$(ARCH)/include bsps/$(BSP)/include)
+HEADERS_user := $(addprefix $(ROOT)/jetos/libs/,include include/posix \
+	include/$(ARCH))
 HEADERS_partition := $(HEADERS_user)
 # The header that every file of a partition includes first.
-FIRST_partition := -include $(ROOT)/libpok/include/config.h
+FIRST_partition := -include $(ROOT)/jetos/libs/include/config.h
 
 # The libraries of the kernel, in the order in which it is linked, and their
 # directories. Then those of the partitions; syspart is only for x86_64.
-KERNEL_LIBS := kernel csp_$(ARCH) bsp_$(BSP) common
-KERNEL_DIRS := kernel kernel/csps/$(ARCH) kernel/bsps/$(BSP) common
+KERNEL_LIBS := kernel csp_$(ARCH) bsp_$(BSP)
+KERNEL_DIRS := jetos/kernel jetos/csps/$(ARCH) jetos/bsps/$(BSP)
 USER_LIBS := pok
-USER_DIRS := libpok $(if $(filter x86_64,$(ARCH)),syspart)
+USER_DIRS := jetos/libs $(if $(filter x86_64,$(ARCH)),jetos/syspart)
 
 # The scripts of the build. toolchain.py runs the tools of LLVM.
-MISC := $(ROOT)/misc
-TOOL := python3 $(MISC)/toolchain.py --arch=$(ARCH) \
+SCRIPTS := $(ROOT)/misc/scripts
+TOOL := python3 $(SCRIPTS)/toolchain.py --arch=$(ARCH) \
 	$(if $(filter 1,$(SANITIZE)),--sanitize) \
 	$(if $(filter 1,$(COVERAGE)),--coverage)
 # Python keeps its compiled scripts here, not next to the scripts.

@@ -37,7 +37,7 @@
     <title>Purpose</title>
     <para>This document states the system requirements (SRQs) of the
     mathematical library of the JetOS partitions,
-    <filename>libpok/libm</filename>. The high level requirements of its
+    <filename>jetos/libs/libm</filename>. The high level requirements of its
     functions, which are written in the headers of the functions and
     published in the Software Requirements Document of libpok
     (<filename>build/docs/libpok_SRD.pdf</filename>), are traced to the

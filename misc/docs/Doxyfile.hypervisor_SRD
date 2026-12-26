@@ -33,7 +33,7 @@
 # also explains the input.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the links to files of JetOS are left out.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -44,6 +44,8 @@ WARN_LOGFILE           = build/docs/hypervisor_SRD/warnings.log
 
 # The C files of hypervisor/ (FILE_PATTERNS of Doxyfile.srd).
 INPUT                  = hypervisor
+# Its links lead to files of JetOS, which are in the documents called shared.
+EXCLUDE_SYMLINKS       = YES
 
 # The LLRs that the HLRs trace to are in build/docs/hypervisor_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{hypervisor_SDD.pdf}"

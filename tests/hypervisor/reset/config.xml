@@ -29,7 +29,7 @@
   hypervisor's BSP ({bsp}).
 
   Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
-  image; make puts the image into build/.
+  image; make puts the image into build/; the example is in jetos/.
 
   Hypervisor test: the monitor's "reset" command (keyboard controller
   reset on x86_64, PSCI SYSTEM_RESET on arm64) restarts the VM, which
@@ -39,7 +39,7 @@
     <Console Port="COM1"/>
 
     <VM Name="mon" Memory="64MiB"
-        Project="../../../examples/memblocks">
+        Project="../../../jetos/examples/memblocks">
         <Console Port="COM2"/>
     </VM>
 </Hypervisor>

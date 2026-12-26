@@ -29,7 +29,7 @@
   the hypervisor's BSP ({bsp}).
 
   Modified by Kirill Brazhnikov, 2026-12-26: a VM names the project of its
-  image; make puts the image into build/.
+  image; make puts the image into build/; the example is in jetos/.
 
   Hypervisor test: VM "small" has too little RAM for its partitions
   (JetOS puts them at 16 MiB), so it stops with a nested page fault; VM
@@ -40,7 +40,7 @@
     <Console Port="COM1"/>
 
     <VM Name="small" Memory="16MiB"
-        Project="../../../examples/memblocks">
+        Project="../../../jetos/examples/memblocks">
         <Console Port="COM2"/>
     </VM>
 

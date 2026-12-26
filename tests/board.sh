@@ -11,11 +11,14 @@
 #   out    where make has built for it: OUT, which make gives, or else
 #          build/<board>, with SANITIZE=1 build/<board>-sanitize and with
 #          COVERAGE=1 build/<board>-coverage
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
+# tree.
 
-qemu=$(sed -n 's/^QEMU := //p' "$root/kernel/bsps/$bsp/bsp.mk" 2> /dev/null)
+qemu=$(sed -n 's/^QEMU := //p' "$root/jetos/bsps/$bsp/bsp.mk" 2> /dev/null)
 if [ -z "$qemu" ]; then
     echo "$0: unknown board $bsp; use one of:" \
-        "$(cd "$root/kernel/bsps" && echo *-*)" >&2
+        "$(cd "$root/jetos/bsps" && echo *-*)" >&2
     exit 2
 fi
 if ! command -v "${qemu%% *}" > /dev/null; then

@@ -27,11 +27,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: FLT_ROUNDS, which isn't a constant
  * expression any more, is checked apart from the table of the constants; if and
  * else instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
+ * their new places.
  */
 
 /*
- * Checks of the headers of C that posix/include has for the kernel, the
- * hypervisor, libpok and the partitions, for the libc test (partition P1):
+ * Checks of the headers of C that jetos/libs/include/posix has for the kernel,
+ * the hypervisor, libpok and the partitions, for the libc test (partition P1):
  * <float.h>, <iso646.h>, <stdalign.h>, <stdarg.h>, <stdbool.h>, <stddef.h>,
  * <stdint.h> and <stdnoreturn.h>. Each check is named after the requirement
  * that it verifies. They are in a file of their own because <iso646.h> makes

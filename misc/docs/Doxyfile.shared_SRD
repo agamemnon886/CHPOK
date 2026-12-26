@@ -24,16 +24,17 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of build/docs/shared_SRD.pdf, the Software Requirements
-# Document of the library and the headers that the kernel and the hypervisor
-# share (common/ and include/): the description, the parameters and the high
-# level requirements of its functions, built by `make docs`, `make
-# docs-shared_SRD` or `make docs-shared`. Its design, types and macros are in
+# Document of the files that the kernel and the hypervisor share (README.md,
+# "Source tree"): the description, the parameters and the high level
+# requirements of their functions, built by `make docs`, `make docs-shared_SRD`
+# or `make docs-shared`. Their design, types and macros are in
 # build/docs/shared_SDD.pdf (misc/docs/Doxyfile.shared_SDD). The settings of an
 # SRD are in misc/docs/Doxyfile.srd, the shared ones in
 # misc/docs/Doxyfile.common, which also explains the input.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the shared files are named one by one, as they
+# are in jetos/ now.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -42,9 +43,10 @@ PROJECT_BRIEF          = "Requirements of the functions"
 OUTPUT_DIRECTORY       = build/docs/shared_SRD
 WARN_LOGFILE           = build/docs/shared_SRD/warnings.log
 
-# The C files of common/ (FILE_PATTERNS of Doxyfile.srd; include/ has only
-# headers).
-INPUT                  = common
+# The C files (FILE_PATTERNS of Doxyfile.srd).
+INPUT                  = jetos/kernel/core/format.c \
+                         jetos/kernel/core/memcpy.c \
+                         jetos/kernel/core/memset.c
 
 # The LLRs that the HLRs trace to are in build/docs/shared_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{shared_SDD.pdf}"

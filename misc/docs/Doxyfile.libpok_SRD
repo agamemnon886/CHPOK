@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of build/docs/libpok_SRD.pdf, the Software Requirements
-# Document of libpok, the library of the partitions (libpok/, with the
+# Document of libpok, the library of the partitions (jetos/libs/, with the
 # third-party libm): the description, the parameters and the high level
 # requirements of its functions, built by `make docs`, `make docs-libpok_SRD`
 # or `make docs-libpok`. Its design, types and macros are in
@@ -39,7 +39,7 @@
 # prototype (misc/docs/Doxyfile.common).
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the directories of the new source tree.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -48,8 +48,8 @@ PROJECT_BRIEF          = "Requirements of the functions"
 OUTPUT_DIRECTORY       = build/docs/libpok_SRD
 WARN_LOGFILE           = build/docs/libpok_SRD/warnings.log
 
-# The C files and the assembly files (.S) of libpok/.
-INPUT                  = libpok
+# The C files and the assembly files (.S) of jetos/libs/.
+INPUT                  = jetos/libs
 
 # Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
 # passes): code under any other feature is built by no configuration and is

@@ -30,7 +30,8 @@
 #                      config.xml; each has its own config.xml
 #   <partition>_DIRS   the directories with the C files of a partition; by
 #                      default <partition>/src
-#   SYSTEM_PARTITIONS  the partitions that use syspart/ (System="true" in their
+#   SYSTEM_PARTITIONS the partitions that use jetos/syspart/ (System="true" in
+#   their
 #                      config.xml)
 #   CONFIG             the configuration; by default config.xml
 #   BOARDS             the boards that it is for; by default all
@@ -41,6 +42,9 @@
 #
 # make builds the project (what it makes is in build/<board>/<directory of the
 # project>), make run also runs it in QEMU. The other targets are at the end.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
+# tree.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -66,15 +70,16 @@ else
 all: $(IMAGE) $(DIR)/GDB_commands
 
 # What an image is made and checked with.
-SCRIPTS := $(addprefix $(MISC)/,toolchain.py elfcheck.py constructs.py)
-LDSCRIPTS := $(ROOT)/kernel/bsps/$(BSP)/ldscripts
+CHECKS := $(addprefix $(SCRIPTS)/,toolchain.py elfcheck.py constructs.py)
+LDSCRIPTS := $(ROOT)/jetos/bsps/$(BSP)/ldscripts
 DEPLOYMENT = echo "  GEN     $(@:$(ROOT)/%=%)"; mkdir -p $(@D); \
-	python3 $(MISC)/deployment.py
+	python3 $(SCRIPTS)/deployment.py
 
 # The directories of headers and the macros of the files of the project: those
 # of the partitions and those of the kernel.
-SYSTEM_HEADERS := $(ROOT)/syspart/include $(patsubst %/config.yaml,%, \
-	$(sort $(wildcard $(ROOT)/syspart/components/*/config.yaml)))
+SYSPART := $(ROOT)/jetos/syspart
+SYSTEM_HEADERS := $(SYSPART)/include $(patsubst %/config.yaml,%, \
+	$(sort $(wildcard $(SYSPART)/components/*/config.yaml)))
 PARTITION_SETTINGS := $(DIR)/partitions.settings
 KERNEL_SETTINGS := $(DIR)/kernel.settings
 $(eval $(call KEPT,$(PARTITION_SETTINGS),$(HEADERS_partition) \
@@ -110,7 +115,7 @@ $$(foreach source,$$($(1)_SOURCES) $$(DIR)/$(1)/deployment.c, \
 	$$(eval $$(call PARTITION_OBJECT,$(1),$$(source))))
 
 $$(DIR)/$(1)/part.elf: $$($(1)_OBJECTS) $$(filter %.a,$$($(1)_LIBS)) \
-		$$(LDSCRIPTS)/partition.lds $$(DIR)/$(1)/contents $$(SCRIPTS)
+		$$(LDSCRIPTS)/partition.lds $$(DIR)/$(1)/contents $$(CHECKS)
 	@$$(TOOL) link partition -T $$(LDSCRIPTS)/partition.lds -o $$@ \
 		$$($(1)_OBJECTS) $$($(1)_LIBS)
 $$(DIR)/$(1)/part_stripped.elf: $$(DIR)/$(1)/part.elf
@@ -122,7 +127,7 @@ endef
 # comes first: deployment.py finds what doesn't agree with config.xml.
 define PARTITION_OBJECT
 $(DIR)/$(1)/$(basename $(notdir $(2))).o: $(2) $(PARTITION_SETTINGS) \
-		$(MISC)/toolchain.py | $(DIR)/$(1)/deployment.c
+		$(SCRIPTS)/toolchain.py | $(DIR)/$(1)/deployment.c
 	@$$(call COMPILE,partition,$$($(1)_HEADERS))
 endef
 $(foreach p,$(PARTITIONS),$(eval $(call PARTITION,$(p))))
@@ -145,7 +150,7 @@ endif
 
 # The image of the kernel: the archive of the partitions, the libraries of the
 # kernel with everything that they have, and the configuration. With COVERAGE=1
-# also the code that prints the counters (tests/coverage).
+# also the code that prints the counters (jetos/kernel/coverage).
 OBJECTS := $(DIR)/sizes.o $(DIR)/deployment.o
 ifeq ($(COVERAGE),1)
 COUNTERS := $(DIR)/coverage.o
@@ -161,16 +166,16 @@ $(DIR)/GDB_commands: $(CONFIG) $(KERNEL_SETTINGS)
 STRIPPED := $(PARTITIONS:%=$(DIR)/%/part_stripped.elf)
 $(DIR)/sizes.c: $(STRIPPED) $(KERNEL_SETTINGS)
 	@$(DEPLOYMENT) archive $@ $(DIR)/partitions.bin $(STRIPPED)
-$(DIR)/sizes.o: $(DIR)/sizes.c $(KERNEL_SETTINGS) $(MISC)/toolchain.py
+$(DIR)/sizes.o: $(DIR)/sizes.c $(KERNEL_SETTINGS) $(SCRIPTS)/toolchain.py
 	@$(call COMPILE,kernel,,$(KERNEL_DEFINES))
 	@$(TOOL) embed $(DIR)/partitions.bin $@
 $(DIR)/deployment.o: $(DIR)/deployment.c $(KERNEL_SETTINGS) \
-		$(MISC)/toolchain.py
+		$(SCRIPTS)/toolchain.py
 	@$(call COMPILE,kernel,,$(KERNEL_DEFINES))
-$(DIR)/coverage.o: $(ROOT)/tests/coverage/coverage.c $(KERNEL_SETTINGS) \
-		$(MISC)/toolchain.py
+$(DIR)/coverage.o: $(ROOT)/jetos/kernel/coverage/coverage.c \
+		$(KERNEL_SETTINGS) $(SCRIPTS)/toolchain.py
 	@$(call COMPILE,coverage)
-$(IMAGE): $(OBJECTS) $(COUNTERS) $(KERNEL) $(LDSCRIPTS)/kernel.lds $(SCRIPTS)
+$(IMAGE): $(OBJECTS) $(COUNTERS) $(KERNEL) $(LDSCRIPTS)/kernel.lds $(CHECKS)
 	@$(TOOL) link kernel -T $(LDSCRIPTS)/kernel.lds -o $@ $(DIR)/sizes.o \
 		--whole-archive $(KERNEL) --no-whole-archive \
 		$(DIR)/deployment.o $(COUNTERS)
@@ -181,11 +186,12 @@ endif
 
 # Running the project on the host, whose QEMU and GDB are used.
 #   run         in QEMU, with the console in the terminal (Ctrl-A X quits)
-#   run-tap     the same with a network card on tap0 (misc/setup-tap_nobr.sh)
-#   run-gdb     in QEMU, which waits for GDB on the second serial port
-#   debug-gdb   GDB for it, with all partitions (see "Debugging" in README.md)
-#   run-stopped in QEMU, which waits for GDB before the first instruction
-#   debug       GDB for it: QEMU's own server, which knows no partitions
+#   run-tap the same with a network card on tap0
+#   (misc/scripts/setup-tap_nobr.sh) run-gdb in QEMU, which waits for GDB on the
+#   second serial port debug-gdb GDB for it, with all partitions (see
+#   "Debugging" in README.md) run-stopped in QEMU, which waits for GDB before
+#   the first instruction debug GDB for it: QEMU's own server, which knows no
+#   partitions
 GDB ?= gdb-multiarch
 GDB_PORT ?= 8000
 TAP := -netdev tap,id=tap0,ifname=tap0,script=no,downscript=no \

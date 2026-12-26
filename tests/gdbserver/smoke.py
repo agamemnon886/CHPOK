@@ -22,6 +22,9 @@
 # THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the debug information has /src for
+# the top-level directory (it was /jetos).
 
 # Checks of the GDB server, run in GDB by smoke.gdb (see run_gdb_test.sh).
 # Each check prints "GDB-TEST <name>: PASS" or "GDB-TEST <name>: FAIL".
@@ -147,13 +150,13 @@ def connect():
 
 def source_found(number, function):
     """Whether GDB finds the source file of a function of an inferior. The
-    debug information names it with /jetos for the root of the source tree;
+    debug information names it with /src for the root of the source tree;
     GDB_commands tells GDB where that is."""
     inferior = [i for i in gdb.inferiors() if i.num == number][0]
     for objfile in inferior.progspace.objfiles():
         symbol = objfile.lookup_global_symbol(function)
         if symbol is not None:
-            return (symbol.symtab.filename.startswith("/jetos/")
+            return (symbol.symtab.filename.startswith("/src/")
                     and os.path.isfile(symbol.symtab.fullname()))
     return False
 
@@ -241,7 +244,7 @@ def check_registers_x86_64():
 
 
 def check_registers_aarch64():
-    # The partitions' memory starts at 0x100000000 (kernel/csps/arm64).
+    # The partitions' memory starts at 0x100000000 (jetos/csps/arm64).
     check("EL0", int(gdb.parse_and_eval("$cpsr")) & 0x1f == 0,
           run("p/x $cpsr"))
     sp = int(gdb.parse_and_eval("$sp"))

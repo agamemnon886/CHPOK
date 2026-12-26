@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of build/docs/syspart_SRD.pdf, the Software Requirements
-# Document of the system partitions' code (syspart/: drivers and network
+# Document of the system partitions' code (jetos/syspart/: drivers and network
 # components): the description, the parameters and the high level requirements
 # of its functions, built by `make docs`, `make docs-syspart_SRD` or `make
 # docs-syspart`. Its design, types and macros are in build/docs/syspart_SDD.pdf
@@ -33,7 +33,7 @@
 # also explains the input.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the directories of the new source tree.
 
 @INCLUDE               = misc/docs/Doxyfile.srd
 
@@ -42,8 +42,8 @@ PROJECT_BRIEF          = "Requirements of the functions"
 OUTPUT_DIRECTORY       = build/docs/syspart_SRD
 WARN_LOGFILE           = build/docs/syspart_SRD/warnings.log
 
-# The C files of syspart/ (FILE_PATTERNS of Doxyfile.srd).
-INPUT                  = syspart
+# The C files of jetos/syspart/ (FILE_PATTERNS of Doxyfile.srd).
+INPUT                  = jetos/syspart
 
 # The LLRs that the HLRs trace to are in build/docs/syspart_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{syspart_SDD.pdf}"

@@ -27,7 +27,7 @@
 -->
 <!--
   The System Requirements of the C library of the partitions
-  (libpok/libc): the book, which includes one file of docs/SRQs/libc per
+  (jetos/libs/libc): the book, which includes one file of docs/SRQs/libc per
   chapter. `make docs` (or `make docs-Libc_SRQs`) builds
   build/docs/Libc_SRQs.pdf from it.
 -->

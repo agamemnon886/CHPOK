@@ -24,9 +24,12 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The hypervisor with its virtual machines, hv.elf: libhv.a (hypervisor/), and
-# what hypervisor/hvconfig.py makes of a configuration and of the images of its
-# VMs. The top-level Makefile first builds the library and the images, and then
-# calls this file for the configuration CONFIG (make hv).
+# what hypervisor/scripts/hvconfig.py makes of a configuration and of the images
+# of its VMs. The top-level Makefile first builds the library and the images,
+# and then calls this file for the configuration CONFIG (make hv).
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
+# tree.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -37,9 +40,9 @@ CONFIG_PATH := $(abspath $(CONFIG))
 DIR := $(OUT)/$(patsubst $(ROOT)/%/,%,$(dir $(CONFIG_PATH)))
 IMAGE := $(DIR)/hv.elf
 HYPERVISOR := $(ROOT)/hypervisor
-LDSCRIPT := $(HYPERVISOR)/bsps/$(BSP)/hv.lds
-SCRIPTS := $(addprefix $(MISC)/,toolchain.py elfcheck.py constructs.py) \
-	$(HYPERVISOR)/hvcrc.py
+LDSCRIPT := $(HYPERVISOR)/bsps/$(BSP)/ldscripts/hv.lds
+CHECKS := $(addprefix $(SCRIPTS)/,toolchain.py elfcheck.py constructs.py) \
+	$(HYPERVISOR)/scripts/hvcrc.py
 
 all: $(IMAGE)
 
@@ -48,23 +51,24 @@ all: $(IMAGE)
 GENERATED := $(DIR)/generated
 $(GENERATED): $(CONFIG_PATH)
 	@echo "  GEN     $(@:$(ROOT)/%=%)"
-	@python3 $(HYPERVISOR)/hvconfig.py --bsp $(BSP) --build $(OUT) $< $(@D)
+	@python3 $(HYPERVISOR)/scripts/hvconfig.py --bsp $(BSP) \
+		--build $(OUT) $< $(@D)
 	@touch $@
 $(DIR)/hv_config.c $(DIR)/hv_images.S $(wildcard $(DIR)/*.bin): $(GENERATED)
 	@:
 -include $(GENERATED).d
 
 # hv_images.S includes the images of the VMs, and on arm64 their device trees.
-$(DIR)/hv_config.o: $(DIR)/hv_config.c $(MISC)/toolchain.py
+$(DIR)/hv_config.o: $(DIR)/hv_config.c $(SCRIPTS)/toolchain.py
 	@$(call COMPILE,hypervisor)
 $(DIR)/hv_images.o: $(DIR)/hv_images.S $(wildcard $(DIR)/*.bin) \
-		$(MISC)/toolchain.py
+		$(SCRIPTS)/toolchain.py
 	@$(call COMPILE,hypervisor)
 -include $(DIR)/hv_config.d $(DIR)/hv_images.d
 
 # hvcrc.py writes the CRC of the image into it.
 OBJECTS := $(DIR)/hv_config.o $(DIR)/hv_images.o
-$(IMAGE): $(OBJECTS) $(LIB)/libhv.a $(LDSCRIPT) $(SCRIPTS)
+$(IMAGE): $(OBJECTS) $(LIB)/libhv.a $(LDSCRIPT) $(CHECKS)
 	@$(TOOL) link hypervisor -T $(LDSCRIPT) -o $@ \
 		--whole-archive $(LIB)/libhv.a --no-whole-archive $(OBJECTS)
-	@python3 $(HYPERVISOR)/hvcrc.py $@
+	@python3 $(HYPERVISOR)/scripts/hvcrc.py $@

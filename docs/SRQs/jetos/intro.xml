@@ -53,34 +53,32 @@
     between partitions. It consists of:</para>
     <itemizedlist>
       <listitem>
-        <para>the kernel (<filename>kernel/</filename>): the
+        <para>the kernel (<filename>jetos/kernel/</filename>): the
         architecture independent core
-        (<filename>kernel/core</filename>), the debugging support
-        (<filename>kernel/debug</filename>), the CPU support packages
+        (<filename>jetos/kernel/core</filename>), the debugging support
+        (<filename>jetos/kernel/debug</filename>), the CPU support packages
         of the supported processor architectures, x86_64 and arm64
-        (<filename>kernel/csps</filename>), and the board support
+        (<filename>jetos/csps</filename>), and the board support
         packages, <literal>x86_64-qemu</literal> and
         <literal>arm64-qemu</literal>
-        (<filename>kernel/bsps</filename>);</para>
+        (<filename>jetos/bsps</filename>);</para>
       </listitem>
       <listitem>
         <para>the library and the headers that the kernel shares with
-        the hypervisor (<filename>common/</filename> and
-        <filename>include/</filename>), as they are used by the
-        kernel.</para>
+        the hypervisor, as they are used by the kernel.</para>
       </listitem>
     </itemizedlist>
     <para>The following are not part of JetOS as defined here, and
     have, or will have, requirements documents of their own:</para>
     <itemizedlist>
       <listitem>
-        <para>the partition library (<filename>libpok/</filename>): the
+        <para>the partition library (<filename>jetos/libs/</filename>): the
         ARINC 653 application executive (APEX) interface, the C
         library and the mathematical library;</para>
       </listitem>
       <listitem>
         <para>the system partitions
-        (<filename>syspart/</filename>);</para>
+        (<filename>jetos/syspart/</filename>);</para>
       </listitem>
       <listitem>
         <para>the hypervisor (<filename>hypervisor/</filename>), whose

@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # The configuration of build/docs/libpok_SDD.pdf, the Software Design Document
-# of libpok, the library of the partitions (libpok/, with the third-party
+# of libpok, the library of the partitions (jetos/libs/, with the third-party
 # libm): its functions without their high level requirements, its types
 # and its macros, built by `make docs`, `make docs-libpok_SDD` or `make
 # docs-libpok`. The settings of an SDD are in misc/docs/Doxyfile.sdd, the
@@ -44,7 +44,8 @@
 # prototype (misc/docs/Doxyfile.common).
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the directories of the new source tree; the
+# headers that the kernel uses, too, are in the shared documents.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -53,9 +54,12 @@ PROJECT_BRIEF          = "Functions and data types"
 OUTPUT_DIRECTORY       = build/docs/libpok_SDD
 WARN_LOGFILE           = build/docs/libpok_SDD/warnings.log
 
-# The C files, the assembly files (.S) and the headers of libpok/, and the
+# The C files, the assembly files (.S) and the headers of jetos/libs/, and the
 # groups of the types and macros.
-INPUT                  = libpok misc/docs/groups.dox
+INPUT                  = jetos/libs \
+                         misc/docs/groups.dox
+# The headers that the kernel uses, too, are in build/docs/shared_SDD.pdf.
+EXCLUDE                = jetos/libs/include/posix
 
 # Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
 # passes): code under any other feature is built by no configuration and is

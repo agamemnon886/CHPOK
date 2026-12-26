@@ -30,11 +30,11 @@
 #
 # Usage:
 #   make / make all      # build all examples
-#   make <name>          # build examples/<name> only (e.g. make memblocks)
+#   make <name>          # build jetos/examples/<name> (e.g. make memblocks)
 #   make clean           # remove everything that was built (build/)
-#   make clean-<name>    # clean examples/<name> only
+#   make clean-<name>    # clean jetos/examples/<name> only
 #   make list            # list available example names
-#   make benchmarks      # build all benchmarks under benchmark/
+#   make benchmarks      # build all benchmarks under jetos/benchmark/
 #   make clean-benchmarks # clean all benchmarks
 #   make tests           # build all tests under tests/
 #   make run             # build and run all tests in QEMU on the host
@@ -74,8 +74,8 @@
 #                        # the same for tests that have run elsewhere (on a
 #                        # board): LOGS are the texts of their consoles
 #   make objlist         # write the machine code of every image that is
-#                        # built under LIST (examples/ by default) with its
-#                        # source: <image>.lst
+#                        # built under LIST (jetos/examples by default) with
+#                        # its source: <image>.lst
 #   make stack-report    # work out how much of its stacks every image that is
 #                        # built under LIST needs at most: <image>.stack
 #   make clean-docs      # remove the documentation
@@ -88,7 +88,7 @@
 #   BSP=<board>          # target board: x86_64-qemu (default) or arm64-qemu
 #   NATIVE=1             # skip Docker, run everything on the host, with the
 #                        # LLVM on PATH, which must be the version of
-#                        # misc/toolchain.py
+#                        # misc/scripts/toolchain.py
 #   VERBOSE=0            # make run: show only the result of each test, not
 #                        # the output of the running test (VERBOSE=1, default)
 #   V=1                  # show the commands of the compiler and of the linker
@@ -99,14 +99,14 @@
 #   COVERAGE=1           # the code of the kernel and of libpok counts what
 #                        # runs of it (make coverage sets it)
 #   HV=<name>            # hypervisor configuration
-#                        # examples/<name>/config.xml (default
+#                        # hypervisor/examples/<name>/config.xml (default
 #                        # hv-two-vms); HV_CONFIG=<file> gives any other one
 #                        # in the repository (Docker mounts only that)
 #
 # What is built is in build/<board>/, for SANITIZE=1 in build/<board>-sanitize/
-# and for COVERAGE=1 in build/<board>-coverage/: the image of examples/mutex is
-# build/x86_64-qemu/examples/mutex/pok.elf. Nothing is written into the sources
-# (Docker mounts them read-only).
+# and for COVERAGE=1 in build/<board>-coverage/: the image of
+# jetos/examples/mutex is build/x86_64-qemu/jetos/examples/mutex/pok.elf.
+# Nothing is written into the sources (Docker mounts them read-only).
 #
 # Modified by Kirill Brazhnikov, 2026-11-01: added the tests, run,
 # run-<name> and clean-tests targets for the tests under tests/; make run
@@ -206,7 +206,8 @@
 # instead of scons, into build/; the builds of both boards, with SANITIZE=1 and
 # with COVERAGE=1 are next to each other. make regenerate and make
 # check-generated are for the generated files of the source tree. The documents
-# are in build/docs, their rules in misc/make/docs.mk. V=1 and JOBS are new.
+# are in build/docs, their rules in misc/make/docs.mk. V=1 and JOBS are new; the
+# directories of the new source tree (jetos/, hypervisor/, misc/scripts/).
 
 include misc/make/config.mk
 
@@ -214,7 +215,8 @@ include misc/make/config.mk
 
 # The projects: the directories with a Makefile.
 projects = $(patsubst %/Makefile,%,$(sort $(wildcard $(1))))
-EXAMPLES := $(patsubst examples/%,%,$(call projects,examples/*/Makefile))
+EXAMPLES := $(patsubst jetos/examples/%,%, \
+	$(call projects,jetos/examples/*/Makefile))
 TESTS := $(patsubst tests/%,%,$(call projects,tests/*/Makefile))
 
 # The build runs as the host user so that, on Linux, its files are not owned by
@@ -257,13 +259,13 @@ build-directory:
 	$(TESTS:%=run-%) $(EXAMPLES) $(EXAMPLES:%=clean-%)
 
 all:
-	@$(MAKE) build DIRS="$(EXAMPLES:%=examples/%)"
+	@$(MAKE) build DIRS="$(EXAMPLES:%=jetos/examples/%)"
 
 $(EXAMPLES):
-	@$(MAKE) build DIRS=examples/$@
+	@$(MAKE) build DIRS=jetos/examples/$@
 
 benchmarks:
-	@$(MAKE) -C benchmark
+	@$(MAKE) -C jetos/benchmark
 
 tests:
 	@$(MAKE) build DIRS="$(TESTS:%=tests/%)"
@@ -279,8 +281,8 @@ ifdef NATIVE
 # The right tools, and the generated files as their sources give them.
 .PHONY: tools
 tools:
-	@python3 misc/toolchain.py version
-	@python3 misc/generate.py --check > /dev/null
+	@python3 misc/scripts/toolchain.py version
+	@python3 misc/scripts/generate.py --check > /dev/null
 
 LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) hypervisor)
 .PHONY: $(LIBRARIES)
@@ -299,8 +301,8 @@ build: $(PROJECTS)
 SYSTEMS := $(CONFIGS:%=system/%)
 .PHONY: vms $(SYSTEMS)
 vms: tools
-	@projects=$$(python3 hypervisor/hvconfig.py --projects $(CONFIGS)) && \
-		$(MAKE) build DIRS="$$projects"
+	@projects=$$(python3 hypervisor/scripts/hvconfig.py \
+		--projects $(CONFIGS)) && $(MAKE) build DIRS="$$projects"
 $(SYSTEMS): system/%: vms library/hypervisor
 	@$(MAKE) -f misc/make/hypervisor.mk CONFIG=$*
 
@@ -318,30 +320,31 @@ build build-hv library: $(PREPARE)
 		--output-sync=target $@'
 endif
 
-# The generated files that are part of the source tree (misc/generate.py).
+# The generated files that are part of the source tree
+# (misc/scripts/generate.py).
 check-generated: $(PREPARE)
-	@$(INSIDE) 'python3 misc/generate.py --check'
+	@$(INSIDE) 'python3 misc/scripts/generate.py --check'
 regenerate: $(PREPARE)
 	@$(subst "$(ROOT):$(ROOT):ro","$(ROOT):$(ROOT)",$(INSIDE)) \
-		'python3 misc/generate.py --write'
+		'python3 misc/scripts/generate.py --write'
 
 # The images that are built for BSP under a directory of the source tree. The
 # test of the image check makes a damaged copy of one (corrupt).
-LIST ?= examples
+LIST ?= jetos/examples
 IMAGES := find $(patsubst $(ROOT)/%,%,$(LIST:%=$(OUT)/%)) \
 	-name corrupt -prune -o -name pok.elf -print -o -name part.elf \
 	-print -o -name hv.elf -print | sort
 
-# Their machine code with the lines of its source (misc/elfcheck.py), next to
-# each image.
+# Their machine code with the lines of its source (misc/scripts/elfcheck.py),
+# next to each image.
 objlist: $(PREPARE)
-	@$(INSIDE) '$(IMAGES) | xargs python3 misc/elfcheck.py --list \
+	@$(INSIDE) '$(IMAGES) | xargs python3 misc/scripts/elfcheck.py --list \
 		$(if $(filter 1,$(SANITIZE)),--sanitize) \
 		$(if $(filter 1,$(COVERAGE)),--coverage)'
 
-# How much of its stacks each of them needs (misc/stack_usage.py).
+# How much of its stacks each of them needs (misc/scripts/stack_usage.py).
 stack-report: $(PREPARE)
-	@$(INSIDE) '$(IMAGES) | xargs python3 misc/stack_usage.py'
+	@$(INSIDE) '$(IMAGES) | xargs python3 misc/scripts/stack_usage.py'
 
 # Running the tests needs qemu-system-x86_64 / qemu-system-aarch64 on the host.
 VERBOSE ?= 1
@@ -363,10 +366,11 @@ $(TESTS:%=run-%): run-%:
 gdb-test: run-gdbserver
 	@$(RUN_GDB_TEST)
 
-# What the tests run of the kernel and of libpok (tests/coverage): builds them
-# with COVERAGE=1 and runs them, tests/gdbserver also with GDB; the kernel then
-# prints its counters on the console. The report is made from that text (LOGS,
-# in the repository: only that is mounted in Docker), in build/coverage/<BSP>.
+# What the tests run of the kernel and of libpok (jetos/kernel/coverage): builds
+# them with COVERAGE=1 and runs them, tests/gdbserver also with GDB; the kernel
+# then prints its counters on the console. The report is made from that text
+# (LOGS, in the repository: only that is mounted in Docker), in
+# build/coverage/<BSP>.
 WITH_GDB := $(filter gdbserver,$(TESTS))
 COVERAGE_OUT := build/$(BSP)-coverage
 LOGS ?= $(TESTS:%=$(COVERAGE_OUT)/tests/%/test.log) \
@@ -377,13 +381,13 @@ coverage:
 coverage-run: run
 	$(if $(WITH_GDB),@$(RUN_GDB_TEST))
 coverage-report: $(PREPARE)
-	@$(INSIDE) 'python3 tests/coverage/report.py $(BSP) $(LOGS)'
+	@$(INSIDE) 'python3 misc/scripts/coverage_report.py $(BSP) $(LOGS)'
 
 # The hypervisor (see README.md), for BSP: make hv builds the JetOS systems that
 # the configuration names, then hv.elf and qemu.sh in the directory of the
 # configuration under build/<BSP>/.
 HV ?= hv-two-vms
-HV_CONFIG ?= examples/$(HV)/config.xml
+HV_CONFIG ?= hypervisor/examples/$(HV)/config.xml
 HV_TESTS := $(sort $(wildcard tests/hypervisor/*/config.xml))
 hv:
 	@$(MAKE) build-hv CONFIGS=$(HV_CONFIG)
@@ -396,13 +400,13 @@ hv-test:
 	@OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) NATIVE=$(NATIVE) \
 		tests/hypervisor/run_hv_test.sh
 
-# The features of the kernel (POK_NEEDS_*): those that kernel/include/config.h
-# and dependencies.h define, written out here; keep the list equal to them.
-# Code under any other feature (also POK_NEEDS_WAIT_FOR_GDB, the debug option
-# that an example adds with -D) has no requirements and no design, and the
-# kernel and boards documents don't show it (their Doxyfiles predefine only
-# these features). The list is used only for the documents: the kernel is
-# built with the features of the headers and of -D.
+# The features of the kernel (POK_NEEDS_*): those that
+# jetos/kernel/include/config.h and dependencies.h define, written out here;
+# keep the list equal to them. Code under any other feature (also
+# POK_NEEDS_WAIT_FOR_GDB, the debug option that an example adds with -D) has no
+# requirements and no design, and the kernel and boards documents don't show it
+# (their Doxyfiles predefine only these features). The list is used only for the
+# documents: the kernel is built with the features of the headers and of -D.
 JETOS_FEATURES := \
 	POK_NEEDS_BLACKBOARDS \
 	POK_NEEDS_BUFFERS \
@@ -424,7 +428,7 @@ JETOS_FEATURES := \
 	POK_NEEDS_TIME
 # The features of libpok (POK_NEEDS_*, POK_CONFIG_NEEDS_*,
 # POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE): those that
-# libpok/include/config.h and libpok/include/core/dependencies.h define,
+# jetos/libs/include/config.h and jetos/libs/include/core/dependencies.h define,
 # written out here; keep the list equal to them. Code under any other
 # feature has no design, and the libpok documents don't show it (their
 # Doxyfiles predefine only these features). The list is used only for the
@@ -463,14 +467,13 @@ include misc/make/docs.mk
 clean:
 	rm -rf build
 $(EXAMPLES:%=clean-%): clean-%:
-	rm -rf build/*/examples/$*
+	rm -rf build/*/jetos/examples/$*
 clean-benchmarks:
-	rm -rf build/*/benchmark
+	rm -rf build/*/jetos/benchmark
 clean-tests:
 	rm -rf build/*/tests
 clean-hv:
-	rm -rf build/*/hypervisor build/*/lib/libhv.a build/*/examples/hv-* \
-		build/*/tests/hypervisor
+	rm -rf build/*/hypervisor build/*/lib/libhv.a build/*/tests/hypervisor
 
 list:
 	@echo $(EXAMPLES)
@@ -482,7 +485,7 @@ help:
 	@echo "  make clean           Remove everything that was built (build/)"
 	@echo "  make clean-<name>    Clean one example"
 	@echo "  make list            List available example names"
-	@echo "  make benchmarks      Build all benchmarks (benchmark/)"
+	@echo "  make benchmarks      Build all benchmarks (jetos/benchmark)"
 	@echo "  make clean-benchmarks Clean all benchmarks"
 	@echo "  make tests           Build all tests (tests/)"
 	@echo "  make run             Build and run all tests in QEMU"
@@ -538,10 +541,10 @@ help:
 	@echo "  SANITIZE=1           C code traps on undefined behaviour"
 	@echo "  HV=<name>            Hypervisor config (default hv-two-vms)"
 	@echo "  LIST=<directory>     Projects of objlist and stack-report"
-	@echo "                       (default examples)"
+	@echo "                       (default jetos/examples)"
 	@echo ""
 	@echo "What is built is in build/<board>, e.g."
-	@echo "  build/x86_64-qemu/examples/mutex/pok.elf"
+	@echo "  build/x86_64-qemu/jetos/examples/mutex/pok.elf"
 	@echo ""
 	@echo "Examples:"
 	@for e in $(EXAMPLES); do echo "  $$e"; done

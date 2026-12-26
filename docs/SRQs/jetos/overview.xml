@@ -49,7 +49,7 @@
     <title>Parts of JetOS</title>
     <itemizedlist>
       <listitem>
-        <para>The core of the kernel (<filename>kernel/core</filename>)
+        <para>The core of the kernel (<filename>jetos/kernel/core</filename>)
         schedules the partitions and their processes, keeps the
         time, loads the partitions, carries messages between ports,
         handles errors and answers system calls. It does not depend on
@@ -57,26 +57,28 @@
       </listitem>
       <listitem>
         <para>The CPU support packages
-        (<filename>kernel/csps</filename>) give the core the memory
+        (<filename>jetos/csps</filename>) give the core the memory
         spaces, the contexts of processes, the entry to the kernel from
         system calls, interrupts and exceptions, and the access to the
         memory of a partition, for x86_64 and for arm64.</para>
       </listitem>
       <listitem>
         <para>The board support packages
-        (<filename>kernel/bsps</filename>) give the core the consoles,
+        (<filename>jetos/bsps</filename>) give the core the consoles,
         the interrupt controller, the timer, the clocks and the reset
         of a board.</para>
       </listitem>
       <listitem>
-        <para>The debugging support (<filename>kernel/debug</filename>),
+        <para>The debugging support (<filename>jetos/kernel/debug</filename>),
         which is present when it is configured, holds the GDB server and
         the monitor.</para>
       </listitem>
       <listitem>
         <para>The library that the kernel shares with the hypervisor
-        (<filename>common/</filename>) holds the memory routines and the
-        formatter of the output.</para>
+        (<filename>format.c</filename>, <filename>memcpy.c</filename> and
+        <filename>memset.c</filename> of
+        <filename>jetos/kernel/core</filename>) holds the memory
+        routines and the formatter of the output.</para>
       </listitem>
     </itemizedlist>
   </section>

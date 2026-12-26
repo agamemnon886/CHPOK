@@ -28,7 +28,7 @@
 # line, its name (add, sub, mul, div), the rounding direction (n: to nearest,
 # z: toward zero, d: downward, u: upward) and the bits of its two operands. They
 # are chosen among the operands of Berkeley TestFloat 3e (testfloat_gen, level
-# 1) so that they take every branch of libpok/libm/arm64/softfloat that an
+# 1) so that they take every branch of jetos/libs/libm/arm64/softfloat that an
 # operation reaches, in each rounding direction where it is taken, and each case
 # of the requirements of the functions in each direction, with 24 more of each
 # operation drawn at random; the last two divisions, found by a search, have a

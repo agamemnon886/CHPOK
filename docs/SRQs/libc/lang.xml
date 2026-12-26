@@ -40,7 +40,7 @@
     and <literal>&lt;stdnoreturn.h&gt;</literal>, the headers that C requires
     of a freestanding implementation, together with
     <literal>&lt;limits.h&gt;</literal>. The kernel and the hypervisor use
-    them too (<literal>posix/include</literal>).</para>
+    them too (<literal>jetos/libs/include/posix</literal>).</para>
 
   <section xml:id="SRQ_LIBC_LANG_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_LANG_001</phrase></title>

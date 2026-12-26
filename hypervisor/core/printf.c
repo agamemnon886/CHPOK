@@ -52,14 +52,17 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
  * compiler, which is clang now, instead of GCC.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
+ * their new places.
  */
 
 /**
  * @file
  * Formatted output of the hypervisor: hv_printf() writes one message to the
  * hypervisor console, under the console lock, so that the messages of different
- * CPUs don't mix. The formatter is jet_format() (common/format.c), which the
- * kernel uses too.
+ * CPUs don't mix. The formatter is jet_format() (jetos/kernel/core/format.c),
+ * which the kernel uses too.
  */
 
 #include <hv/hv.h>

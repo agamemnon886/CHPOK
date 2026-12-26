@@ -11,51 +11,101 @@ JetOS supports x86_64 and arm64 (AArch64).
 
 ## Source tree
 
-    kernel/               JetOS kernel
-      core/               the kernel proper: independent of the processor
+    jetos/                JetOS
+      kernel/             the kernel
+        core/             the kernel proper: independent of the processor
                           and of the board
-      debug/              GDB server, monitor, readline
+        debug/            GDB server, monitor, readline
+        include/          its headers
+        coverage/         prints what the tests have run (see "Coverage")
       csps/<arch>/        CPU support packages: x86_64, arm64
       csps/common/        their code that is the same on both
-      bsps/<bsp>/         board support packages: x86_64-qemu, arm64-qemu
-      include/            the kernel's own headers
-    common/               library shared by the kernel and the hypervisor:
-                          memcpy(), memset() and the printf formatter
-    include/              headers shared by the kernel and the hypervisor:
-      common/             the library, the device tree and Multiboot
-      csps/<arch>/cpu/    registers and instructions of the processor
-      bsps/<bsp>/dev/     registers of the devices of the board
-    hypervisor/           hypervisor (see "Hypervisor")
+      bsps/<board>/       board support packages: x86_64-qemu, arm64-qemu
+      libs/               libpok, the library of the partitions
+        libarinc653/      the ARINC 653 APEX
+        libcore/          the system calls, the start of a partition
+        libc/, libm/      the C library and the mathematical library
+        include/          its headers: posix/ has those of C and POSIX that
+                          the kernel and the hypervisor use too, x86_64/ and
+                          arm64/ what depends on the processor
+      syspart/            drivers and network components of system
+                          partitions (x86_64)
+      examples/, benchmark/
+    hypervisor/           the hypervisor (see "Hypervisor")
       core/               independent of the processor and of the board
+      include/            its headers
       csps/<arch>/        CPU support packages (SVM, EL2)
       csps/common/        their code that is the same on both
-      bsps/<bsp>/         board support packages: the devices of the
+      bsps/<board>/       board support packages: the devices of the
                           board and the virtual devices of the VMs
-    posix/include/        C and POSIX headers shared by the kernel, the
-                          hypervisor, libpok and the partitions
-                          (BSD-2-Clause): <stddef.h>, <stdint.h>,
-                          <errno.h>, <sys/types.h>, ...
-    libpok/               library of the partitions (ARINC 653 APEX, C
-                          library, libm)
-    syspart/              drivers and network components of system
-                          partitions (x86_64)
-    misc/                 scripts of the build, the common parts of the
-                          Makefiles (make/), templates, Docker image, docs
-    examples/, tests/, benchmark/
+      scripts/            read its configuration, write its CRC
+      examples/           configurations with virtual machines
+    misc/
+      make/               the common parts of the Makefiles
+      scripts/            the scripts of the build, of its checks and of
+                          the documents
+      templates/          what the scripts make files of
+      docs/               the settings of the documents
+      docker/             the build image
+    tests/                tests that run in QEMU (see "Testing")
     docs/SRQs/            system requirements (DocBook 5)
     build/                everything that is built (not in git)
 
-The kernel and the hypervisor are separate programs under different
-licences (the hypervisor is BSD-only), so they share only code under the
-BSD-2-Clause or POK licence: `common/`, `include/` and `posix/`. The build
-stops if a file that is compiled into the hypervisor has the GPL.
+A CPU support package or a board support package has its C and assembly files
+in `src/`, its headers in `include/` and its linker scripts in `ldscripts/`.
+The headers in `include/private/` are for the files of the package itself. The
+Makefile of a board is `bsp.mk`, see "The Makefiles".
+
+The kernel and the hypervisor are separate programs under different licences
+(the hypervisor is BSD-only), so they share only code under the BSD-2-Clause
+or POK licence. It is in `jetos/`, and the hypervisor has symbolic links to
+it:
+
+| What they share | Place | Link in `hypervisor/` |
+|---|---|---|
+| `memcpy()`, `memset()` and the formatter of `printf()` | `jetos/kernel/core/memcpy.c`, `memset.c`, `format.c` | `core/` |
+| their headers, those of the device tree and of Multiboot | `jetos/kernel/include/common/` | `include/common` |
+| the registers and instructions of the processor | `jetos/csps/<arch>/include/cpu/` | `csps/<arch>/include/cpu` |
+| the registers of the devices of the board | `jetos/bsps/<board>/include/dev/` | `bsps/<board>/include/dev` |
+| `<stdarg.h>`, `<stdbool.h>`, `<stddef.h>`, `<stdint.h>` | `jetos/libs/include/posix/` | `include/` |
+
+These places hold only files under one of the two licences, as does all of
+`jetos/libs/include/posix/`. The build stops if a file that is compiled into the
+hypervisor has the GPL. The links are part of the repository, so it has to be
+in a file system that has symbolic links, as those of Linux and macOS.
 
 The services of the kernel return `EOK` (0) or an error number of POSIX,
-defined in `posix/include/errno.h`, the `<errno.h>` of the kernel, of
+defined in `jetos/libs/include/posix/errno.h`, the `<errno.h>` of the kernel, of
 libpok and of the partitions; the ARINC 653 APEX services of libpok turn
 them into the return codes of ARINC 653, and the functions of the system
-partitions' components return them as well. Like `common/` and
-`include/`, `posix/` holds only BSD-2-Clause or POK licensed files.
+partitions' components return them as well.
+
+### Where the files were before
+
+On 2026-12-26 the files moved into this tree. The older notes in the files
+(`Modified by ...`) still have the old names; `git log --follow <file>` shows
+the history of a file from before the move.
+
+| Before | Now |
+|---|---|
+| `kernel/core`, `kernel/debug`, `kernel/include` | `jetos/kernel/` |
+| `kernel/csps/<arch>`: `*.c` and `*.S`, `*.h`, `include/` | `jetos/csps/<arch>`: `src/`, `include/private/`, `include/` |
+| `kernel/csps/common` | `jetos/csps/common/src` |
+| `kernel/bsps/<board>`: `*.c`, `*.h`, `include/`, `ldscripts/` | `jetos/bsps/<board>`: `src/`, `include/private/`, `include/`, `ldscripts/` |
+| `common/*.c`, `include/common` | `jetos/kernel/core`, `jetos/kernel/include/common` |
+| `include/csps/<arch>/cpu`, `include/bsps/<board>/dev` | `jetos/csps/<arch>/include/cpu`, `jetos/bsps/<board>/include/dev` |
+| `posix/include` | `jetos/libs/include/posix` |
+| `libpok/include`, `libpok/arch/<arch>/include` | `jetos/libs/include`, `jetos/libs/include/<arch>` |
+| `libpok/libarinc653`, `libcore`, `libc`, `libm` | `jetos/libs/` |
+| `libpok/arch/<arch>/syscall.c` | `jetos/libs/libcore/<arch>/syscall.c` |
+| `syspart`, `examples`, `benchmark` | `jetos/` |
+| `examples/hv-two-vms` | `hypervisor/examples/hv-two-vms` |
+| `hypervisor/core/include` | `hypervisor/include` |
+| `hypervisor/csps/<arch>`, `csps/common`, `bsps/<board>`: `*.c`, `*.S`, `hv.lds` | the same directories: `src/`, `ldscripts/` |
+| `hypervisor/hvconfig.py`, `hvcrc.py`, `config.xsd`, `templates/hv_config.c.tpl` | `hypervisor/scripts/` |
+| `misc/*.py`, `misc/*.sh`, `misc/docs/trace.py` | `misc/scripts/` |
+| `tests/coverage/coverage.c`, `tests/coverage/report.py` | `jetos/kernel/coverage/coverage.c`, `misc/scripts/coverage_report.py` |
+| `docs/images` | `jetos/kernel/coverage/images` |
 
 ## Building
 
@@ -93,13 +143,13 @@ is started without arguments, what it is for and how to run it.
 
 The compiler is clang, for both architectures (`--target=`), with the
 linker `ld.lld` and the binary tools of LLVM; no GCC and no run-time
-library of a compiler is used. `misc/toolchain.py` holds the version
+library of a compiler is used. `misc/scripts/toolchain.py` holds the version
 (23.1.8, which `misc/docker/Dockerfile` installs from the official release;
 the build stops with any other) and the options of each component: the
-kernel with `common/`, the hypervisor, the code of the partitions, the
-assembly files and the links. The Makefiles run every tool through this
-script, which adds the options itself: a Makefile gives only the names of
-the files, directories of headers (`-I`), macros (`-D`) and a header to
+kernel, the hypervisor, the code of the partitions, the assembly files and
+the links. The Makefiles run every tool through this script, which adds
+the options itself: a Makefile gives only the names of the files,
+directories of headers (`-I`), macros (`-D`) and a header to
 include first (`-include`). Any other option in a Makefile stops the build.
 
 All code is C17. A GNU extension is an error, except those with a reserved
@@ -116,7 +166,7 @@ stops the build too, and nothing is optimized. The options of the C files:
 | What the compiler doesn't take for granted: aliasing, overflow, null pointers | `-fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks` |
 | Floating-point operations as they are written | `-ffp-contract=off -fno-fast-math -fsigned-zeros -fno-associative-math -fno-reciprocal-math` |
 | Nothing that the source doesn't ask for | `-fno-common -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-stack-protector -fno-pic -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-addrsig` |
-| Debug information that doesn't depend on the place of the source tree, and the stack of each function (a `.su` file next to the object) | `-g -gdwarf-5 -ffile-prefix-map=<root>/=/jetos/ -ffile-compilation-dir=/jetos -fstack-usage` |
+| Debug information that doesn't depend on the place of the source tree, and the stack of each function (a `.su` file next to the object) | `-g -gdwarf-5 -ffile-prefix-map=<root>/=/src/ -ffile-compilation-dir=/src -fstack-usage` |
 | A function that uses too much of the stack by itself is an error: more than 512 bytes in the kernel and the hypervisor, 2048 in libpok and syspart, 4096 in a partition (4096 everywhere with `SANITIZE=1` and `COVERAGE=1`) | `-Wframe-larger-than=<bytes>` |
 | Only the kernel and the hypervisor: no floating-point registers; no red zone on x86_64, no unaligned accesses on arm64 | `-mgeneral-regs-only` and `-mno-red-zone` or `-mstrict-align` |
 | Only the partitions: the rounding direction and the exceptions of `<fenv.h>`, operations in the format of their type | `-ffp-model=strict -ffp-eval-method=source` |
@@ -147,9 +197,10 @@ be in an `if` statement.
 Some constructs of C promise the compiler something that nothing checks: if
 the promise is broken, the behaviour is undefined, and no warning and no test
 has to show it. The code does without them, and without what would hide
-something from a review or change the options above. `misc/constructs.py`
-looks for them in every C file that is compiled, generated ones included, and
-in every header that it includes, and one that it finds stops the build:
+something from a review or change the options above.
+`misc/scripts/constructs.py` looks for them in every C file that is compiled,
+generated ones included, and in every header that it includes, and one that it
+finds stops the build:
 
 | Construct | Why |
 |---|---|
@@ -175,18 +226,18 @@ sections; GDB reads those from the `part.elf` of each partition.
 After the link of an image (`pok.elf`, `part.elf`, `hv.elf`), its machine
 code is checked, see "The machine code".
 
-The resulting kernel image `build/<board>/examples/<name>/pok.elf` runs in
+The resulting kernel image `build/<board>/jetos/examples/<name>/pok.elf` runs in
 QEMU (Ctrl-A X quits):
 
-    make -C examples/memblocks run                  # builds it first
-    make -C examples/memblocks run BSP=arm64-qemu
+    make -C jetos/examples/memblocks run            # builds it first
+    make -C jetos/examples/memblocks run BSP=arm64-qemu
 
 or, without make:
 
     qemu-system-x86_64 -vga none -m 1G -nographic \
-        -kernel build/x86_64-qemu/examples/memblocks/pok.elf
+        -kernel build/x86_64-qemu/jetos/examples/memblocks/pok.elf
     qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -nographic \
-        -kernel build/arm64-qemu/examples/memblocks/pok.elf
+        -kernel build/arm64-qemu/jetos/examples/memblocks/pok.elf
 
 ### The Makefiles
 
@@ -198,7 +249,7 @@ Makefile, which says what it consists of. How that is built is in `misc/make`:
 | `config.mk` | what all others need: the board, the directories of headers of each component, how the tools are called |
 | `library.mk` | a library, `lib<name>.a` |
 | `project.mk` | a project: the image of a kernel (`pok.elf`) with the images of its partitions (`part.elf`) |
-| `projects.mk` | all projects of a directory (`examples`, `tests`, `benchmark`) |
+| `projects.mk` | all projects of a directory (`jetos/examples`, `jetos/benchmark`, `tests`) |
 | `hypervisor.mk` | the hypervisor with its virtual machines (`hv.elf`) |
 | `docs.mk` | the documents |
 
@@ -206,41 +257,41 @@ The Makefile of a project has the directories of its partitions, in the order
 of `config.xml`, and what isn't as usual:
 
     PARTITIONS := P1 P2
-    include ../../misc/make/project.mk
+    include ../../../misc/make/project.mk
 
 | Variable | Meaning |
 |---|---|
 | `PARTITIONS` | the partitions; each directory has a `config.xml` and its C files in `src/` |
 | `<partition>_DIRS` | other directories with C files of a partition than `<partition>/src` |
-| `SYSTEM_PARTITIONS` | the partitions that use `syspart/` (`System="true"` in their `config.xml`) |
+| `SYSTEM_PARTITIONS` | the partitions that use `jetos/syspart/` (`System="true"` in their `config.xml`) |
 | `CONFIG` | another configuration than `config.xml` |
 | `BOARDS` | the only boards that the project is for |
 | `KERNEL_DEFINES` | macros for the kernel: the project then gets a kernel of its own, compiled with them |
 
-`misc/deployment.py` makes the files of a project that its configuration gives:
-`deployment.c` for the kernel and for each partition, `GDB_commands`, and the
-archive of the partitions that is linked into the kernel's image. `make` runs it
-only if a `config.xml`, a template or a partition has changed.
+`misc/scripts/deployment.py` makes the files of a project that its configuration
+gives: `deployment.c` for the kernel and for each partition, `GDB_commands`, and
+the archive of the partitions that is linked into the kernel's image. `make`
+runs it only if a `config.xml`, a template or a partition has changed.
 
 For a new example or test, a directory with such a Makefile is enough: the
 top-level Makefile finds it. A board describes itself in the file `bsp.mk` of
-its directory in `kernel/bsps`: its architecture and how QEMU runs it.
+its directory in `jetos/bsps`: its architecture and how QEMU runs it.
 
 `make` also works in the directory of a project or of a library, and builds
 only that. `make run` runs a project in QEMU; `make run-gdb` and `make
 debug-gdb` debug it (see "Debugging").
 
 Some files of the source tree are generated: the declarations of the system
-calls, the headers that libpok has from the kernel (`libpok/include/uapi`), the
-tables of `<ctype.h>`, and the code of the components of `syspart`. Their first
-lines name their source. After a change of a source or of a template
+calls, the headers that libpok has from the kernel (`jetos/libs/include/uapi`),
+the tables of `<ctype.h>`, and the code of the components of `jetos/syspart`.
+Their first lines name their source. After a change of a source or of a template
 (`misc/templates`), `make regenerate` makes them again. Every build first
 checks that they are up to date, and stops if one isn't.
 
 ### The machine code
 
-`misc/elfcheck.py` checks the machine code of every image after its link. The
-build stops unless
+`misc/scripts/elfcheck.py` checks the machine code of every image after its
+link. The build stops unless
 
 - the image has one segment with the sections of its linker script, and no
   undefined symbol;
@@ -277,15 +328,15 @@ next to it (`pok.elf.objcode`, ...). It has
 
 `make objlist` writes the machine code of the images under each line of their
 source, with what the compiler added marked (`pok.elf.lst`, ...). It takes the
-images that are built for the board under `examples/`, or under the directory
-in `LIST`:
+images that are built for the board under `jetos/examples/`, or under the
+directory in `LIST`:
 
     make objlist
-    make objlist LIST=examples/mutex        # build/<board>/examples/mutex
+    make objlist LIST=jetos/examples/mutex  # only the images of one project
     make BSP=arm64-qemu objlist LIST=tests/libm
 
-`misc/elfcheck.py` also checks an image by hand; `misc/elfcheck.py --help`
-shows how.
+`misc/scripts/elfcheck.py` also checks an image by hand;
+`misc/scripts/elfcheck.py --help` shows how.
 
 The images don't depend on the place of the source tree or on the time of the
 build: the same sources give the same files. The debug information changes no
@@ -297,11 +348,11 @@ their code.
 
 `make stack-report` works out how much of its stacks each image needs in the
 worst case, and compares it with their sizes. It takes the images that are
-built for the board under `examples/`, or under the directory in `LIST`:
+built for the board under `jetos/examples/`, or under the directory in `LIST`:
 
     make stack-report
     make stack-report LIST=tests
-    make BSP=arm64-qemu stack-report LIST=examples/mutex
+    make BSP=arm64-qemu stack-report LIST=jetos/examples/mutex
 
 The result, in bytes, for all images together (here those of `tests/`):
 
@@ -328,7 +379,8 @@ the stack of a process is that of `STACK_SIZE` in `CREATE_PROCESS()`, which the
 report doesn't know: it gives the need for each function that a process may
 start in.
 
-`misc/stack_usage.py` reads the machine code of the image, not the source:
+`misc/scripts/stack_usage.py` reads the machine code of the image, not the
+source:
 
 - It follows the stack pointer through every path of every function, also of
   the routines in assembly, so it knows how deep the stack is at each call.
@@ -360,8 +412,8 @@ it uses itself and those with all functions that it calls. In the kernel of
 
 ## libpok and POSIX.1-2024
 
-The partitions are linked with libpok, whose C library (`libpok/libc`)
-and mathematical library (`libpok/libm`) follow POSIX.1-2024 (IEEE Std
+The partitions are linked with libpok, whose C library (`jetos/libs/libc`)
+and mathematical library (`jetos/libs/libm`) follow POSIX.1-2024 (IEEE Std
 1003.1-2024, The Open Group Base Specifications Issue 8, aligned with
 C17) as a subprofile: the interfaces that need no service of the
 operating system beyond the syscalls of JetOS. `<unistd.h>` says so with
@@ -373,20 +425,20 @@ partition. The headers of the profile:
 |--------|----------|
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
-| `<errno.h>` | `errno`, one for each process, and the error numbers (`posix/include`, shared with the kernel) |
+| `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
 | `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
-| `<float.h>` | the characteristics of the floating-point types (`posix/include`) |
+| `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
-| `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`posix/include`) |
+| `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
 | `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
-| `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`posix/include`, shared with the kernel and the hypervisor) |
+| `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers, the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `size_t`, `ssize_t`, `time_t` (`posix/include`, shared with the kernel) and the macros of the profile |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the calendar time in UTC, `strftime()` |
 
@@ -395,16 +447,16 @@ All code, that of the kernel and the hypervisor too, is built with
 profile has no files, processes, signals, threads, wide characters,
 complex numbers or environment: the code of the partitions is compiled
 with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
-(`MACROS` in `misc/toolchain.py`).
+(`MACROS` in `misc/scripts/toolchain.py`).
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on
-  arm64, which has no instruction for it: `libpok/libm/arm64/softfloat`
+  arm64, which has no instruction for it: `jetos/libs/libm/arm64/softfloat`
   adds, subtracts, multiplies, divides, compares and converts it in
   software, in the current rounding direction and with the exceptions, so
   libpok needs no function of a compiler's run-time library. It is ported
   from Berkeley SoftFloat 3e, by John R. Hauser,
   under its 3-clause BSD licence (in the header of each file). The
-  compiler calls the comparisons through `libpok/libm/arm64/tf.c`.
+  compiler calls the comparisons through `jetos/libs/libm/arm64/tf.c`.
 - Every function may be called from several processes of a partition
   at the same time, except `asctime()`, `ctime()`, `gmtime()`,
   `localtime()`, `localeconv()`, `rand()`, `srand()`, `setlocale()`,
@@ -416,7 +468,7 @@ with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
   reserved for the implementation (its include guard is one,
   `_LIBJET_<NAME>_H`); `_XOPEN_SOURCE` defined as 800, or no such macro,
   adds the XSI names of `<math.h>`. The configuration header
-  `libpok/include/config.h`, which the build includes in every file of a
+  `jetos/libs/include/config.h`, which the build includes in every file of a
   partition, and the APEX interface of libpok are extensions.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
@@ -433,7 +485,7 @@ requirements"), and the tests `tests/libc` and `tests/libm` check it (see
 
 A memory block is memory that the configuration of a module gives to one or
 more partitions in addition to their own (`tests/memblocks`,
-`examples/memblocks`):
+`jetos/examples/memblocks`):
 
     <Memory_Block Name="Shared_RAM" VirtualAddress="0xe0000000"
         PhysicalAddress="0" Size="0x2000" />
@@ -459,8 +511,8 @@ access. The code in a block can't be executed. `Type` is one of ARINC 653:
   give a partition a device that the kernel uses itself, such as the interrupt
   controller and the serial ports of arm64.
 
-`examples/syspart-graphic` draws into the memory of a graphics card with two
-such blocks. It needs `-vga std` instead of `-vga none` (see its `README`).
+`jetos/examples/syspart-graphic` draws into the memory of a graphics card with
+two such blocks. It needs `-vga std` instead of `-vga none` (see its `README`).
 
 ## Debugging
 
@@ -479,7 +531,7 @@ time slots of type GDB in the schedule:
     <Slot Type="GDB" Duration="10ms" />
 
 or at boot if the kernel is built with `-D POK_NEEDS_WAIT_FOR_GDB` (as
-`examples/pure-arinc653-buffer-2-partitions` is: it waits for GDB before
+`jetos/examples/pure-arinc653-buffer-2-partitions` is: it waits for GDB before
 it starts the partitions). A partition's initialization (`main()`) has
 already run when the first GDB slot comes; to stop in it, wait for GDB at
 boot (`KERNEL_DEFINES := POK_NEEDS_WAIT_FOR_GDB` in the example's
@@ -488,17 +540,17 @@ loaded.
 
 Run QEMU with the second serial port on a TCP port; QEMU waits for GDB:
 
-    make -C examples/msections-basic run-gdb
+    make -C jetos/examples/msections-basic run-gdb
 
 or, without make:
 
     qemu-system-x86_64 -vga none -m 1G -display none -serial stdio \
         -serial tcp:127.0.0.1:8000,server=on,wait=on \
-        -kernel build/x86_64-qemu/examples/msections-basic/pok.elf
+        -kernel build/x86_64-qemu/jetos/examples/msections-basic/pok.elf
 
     qemu-system-aarch64 -M virt -cpu cortex-a53 -m 1G -display none \
         -serial stdio -serial tcp:127.0.0.1:8000,server=on,wait=on \
-        -kernel build/arm64-qemu/examples/msections-basic/pok.elf
+        -kernel build/arm64-qemu/jetos/examples/msections-basic/pok.elf
 
 On arm64 the second serial port exists only if QEMU is given two `-serial`
 options (the `virt` board of a recent QEMU, tested with 11.1, then has a
@@ -508,28 +560,28 @@ with one, as in `-nographic`, the GDB partition just idles.
 The build also makes `GDB_commands`, next to the image, a GDB script which
 attaches GDB to every partition, each with the symbols of its `part.elf`.
 It also tells GDB where the sources are, which the debug information names
-with `/jetos` for the top-level directory; without the script, use
-`set substitute-path /jetos <top-level directory>`.
+with `/src` for the top-level directory; without the script, use
+`set substitute-path /src <top-level directory>`.
 Connect a GDB which supports the target and has Python (such as
 `gdb-multiarch`; not, e.g., `arm-none-eabi-gdb`), with the `pok.elf` and
 `GDB_commands` of the board QEMU runs (with the other board's, GDB misreads
 the registers, e.g. "Invalid hex digit"):
 
-    make -C examples/msections-basic debug-gdb    # with the host's GDB
+    make -C jetos/examples/msections-basic debug-gdb    # with the host's GDB
 
 or, without make (on arm64, with `build/arm64-qemu`):
 
-    gdb-multiarch build/x86_64-qemu/examples/msections-basic/pok.elf \
-        -ex 'source build/x86_64-qemu/examples/msections-basic/GDB_commands' \
+    d=build/x86_64-qemu/jetos/examples/msections-basic
+    gdb-multiarch $d/pok.elf -ex "source $d/GDB_commands" \
         -ex 'target extended-remote 127.0.0.1:8000'
 
 `gdb-multiarch` is in the build image; on macOS, run it there (from the
 top-level directory) and connect to QEMU on the host:
 
+    d=build/x86_64-qemu/jetos/examples/msections-basic
     docker run --rm -it --add-host=host.docker.internal:host-gateway \
         -v "$PWD:$PWD" -w "$PWD" chpok-build \
-        gdb-multiarch build/x86_64-qemu/examples/msections-basic/pok.elf \
-        -ex 'source build/x86_64-qemu/examples/msections-basic/GDB_commands' \
+        gdb-multiarch $d/pok.elf -ex "source $d/GDB_commands" \
         -ex 'target extended-remote host.docker.internal:8000'
 
 The system is already running when GDB connects: resume it with
@@ -593,13 +645,13 @@ examples.
 
 ### Building and running
 
-Hypervisor configurations are in `examples/hv-*/config.xml`. Run these
-commands from the top-level directory. Like the examples, the build runs in
-the Docker build image (`NATIVE=1` builds on the host, with the same
+Hypervisor configurations are in `hypervisor/examples/<name>/config.xml`. Run
+these commands from the top-level directory. Like the examples, the build
+runs in the Docker build image (`NATIVE=1` builds on the host, with the same
 version of LLVM):
 
-    make hv                      # examples/hv-two-vms
-    make hv HV=<name>            # examples/<name>/config.xml
+    make hv                      # hypervisor/examples/hv-two-vms
+    make hv HV=<name>            # hypervisor/examples/<name>
     make hv HV_CONFIG=<file>     # any configuration in the repository
     make run-hv                  # build, then run it in QEMU
     make hv-test                 # the hypervisor tests (tests/hypervisor)
@@ -608,19 +660,18 @@ version of LLVM):
 `make hv` first builds the JetOS projects that the configuration names, for
 `BSP`. Then it builds the hypervisor. The results go to the directory of the
 configuration file under `build/<BSP>/`, for example
-`build/x86_64-qemu/examples/hv-two-vms/`:
+`build/x86_64-qemu/hypervisor/examples/hv-two-vms/`:
 
     hv.elf          the hypervisor, with the VMs' images embedded and
                     its CRC-32 (see Image check below)
     qemu.sh         runs hv.elf in QEMU with the right CPUs, RAM and
                     serial ports
-    hv_config.c,    generated from the configuration (hypervisor/hvconfig.py);
-    hv_images.S,    dtbN.bin is the device tree of VM N (arm64)
-    imageN.bin,
+    hv_config.c,    generated from the configuration
+    hv_images.S,    (hypervisor/scripts/hvconfig.py); dtbN.bin is the
+    imageN.bin,     device tree of VM N (arm64)
     dtbN.bin
 
-`make` skips the `hv-*` directories as examples, because they have no
-Makefile. `make clean-hv` removes only what was built of the hypervisor.
+`make clean-hv` removes only what was built of the hypervisor.
 
 `qemu.sh` connects the serial ports in COM order:
 - the hypervisor's console goes to the terminal (stdio);
@@ -631,13 +682,13 @@ Makefile. `make clean-hv` removes only what was built of the hypervisor.
 
 To watch a VM's console:
 
-    tail -f build/x86_64-qemu/examples/hv-two-vms/vm1.log
+    tail -f build/x86_64-qemu/hypervisor/examples/hv-two-vms/vm1.log
 
 `HV_COM1`, `HV_COM2`, ... replace the QEMU `-serial` value of a port. For
 example, to type into a VM's console (the JetOS monitor):
 
     HV_COM3=tcp:127.0.0.1:8200,server=on,wait=off \
-        sh build/x86_64-qemu/examples/hv-two-vms/qemu.sh
+        sh build/x86_64-qemu/hypervisor/examples/hv-two-vms/qemu.sh
     nc 127.0.0.1 8200
 
 On x86_64, `qemu.sh` runs all CPUs in one thread of QEMU (`-accel
@@ -682,7 +733,7 @@ On arm64 (`make BSP=arm64-qemu run-hv`):
 
 ### Image check
 
-After linking, `hypervisor/hvcrc.py` writes a CRC-32 of the image into
+After linking, `hypervisor/scripts/hvcrc.py` writes a CRC-32 of the image into
 `hv.elf`. At boot, before anything else, the hypervisor computes the CRC
 of its loaded image again (`hypervisor/core/crc.c`) and compares the two.
 If they differ, it prints both and halts. It starts no VM and no other
@@ -692,15 +743,15 @@ CPU:
     [hv] fatal error on CPU 0: the hypervisor image is corrupted
 
 The CRC covers the loaded image from its start up to the CRC word that
-follows `.rodata` (see `hypervisor/bsps/<bsp>/hv.lds`). That includes the
-ELF headers, the code, the constants, the VM table and the VMs' images
+follows `.rodata` (see `hypervisor/bsps/<bsp>/ldscripts/hv.lds`). That includes
+the ELF headers, the code, the constants, the VM table and the VMs' images
 (and device trees, on arm64). It doesn't cover `.data`, a few variables
 that are written before the check: on x86_64, the Multiboot information
 address, and the GDT, where the CPU sets the accessed bits. To check a
 file on disk:
 
-    python3 hypervisor/hvcrc.py --check \
-        build/x86_64-qemu/examples/hv-two-vms/hv.elf
+    python3 hypervisor/scripts/hvcrc.py --check \
+        build/x86_64-qemu/hypervisor/examples/hv-two-vms/hv.elf
 
 The CRC is the one of zlib and Ethernet (IEEE 802.3). In an image of this
 size it detects every 1- or 2-bit error and every burst of up to 32 bits;
@@ -714,7 +765,7 @@ an earlier, trusted boot stage.
 
 ### Configuration
 
-`examples/hv-two-vms/config.xml`:
+`hypervisor/examples/hv-two-vms/config.xml`:
 
     <Hypervisor>
         <Console Port="COM1"/>
@@ -751,7 +802,7 @@ The serial ports are:
 
 Each port can be used at most once. There can be at most 16 CPUs in all
 on x86_64, and 8 on arm64 (GICv2). The VMs and the hypervisor must fit
-into 3 GiB of RAM. `hypervisor/config.xsd` is the schema. `hvconfig.py`
+into 3 GiB of RAM. `hypervisor/scripts/config.xsd` is the schema. `hvconfig.py`
 checks everything else, including the images: an image of the other
 architecture, or one that doesn't fit into its `Memory`, is an error.
 
@@ -816,7 +867,7 @@ interrupt too, which would come again at once if the timer's line were
 still high, and each tick would be counted twice. arm64 images built
 before these changes don't run in a VM: their kernel reads address 0xf8
 when it switches to the idle context (fixed in
-`kernel/core/sched_arinc.c`), which stops the VM. Rebuild them.
+`jetos/kernel/core/sched_arinc.c`), which stops the VM. Rebuild them.
 
 A VM stops when it accesses memory outside its RAM, accesses an emulated
 device with an instruction the hypervisor can't emulate (one without a
@@ -852,17 +903,17 @@ GDB stops a VM, only that VM stops; the other VMs keep running.
    with one that waits. QEMU then starts no CPU until GDB connects:
 
        HV_COM4=tcp:127.0.0.1:8100,server=on,wait=on \
-           sh build/x86_64-qemu/examples/hv-two-vms/qemu.sh
+           sh build/x86_64-qemu/hypervisor/examples/hv-two-vms/qemu.sh
 
 3. Connect GDB with the VM's image (`pok.elf` and `GDB_commands` of its
    project). For example, for vm2 of `hv-two-vms` (msections-wait,
    TCP port 8100), from the top-level directory, through the build image
    on macOS:
 
+       d=build/x86_64-qemu/jetos/examples/msections-wait
        docker run --rm -it --add-host=host.docker.internal:host-gateway \
            -v "$PWD:$PWD" -w "$PWD" chpok-build \
-           gdb-multiarch build/x86_64-qemu/examples/msections-wait/pok.elf \
-           -ex 'source build/x86_64-qemu/examples/msections-wait/GDB_commands' \
+           gdb-multiarch $d/pok.elf -ex "source $d/GDB_commands" \
            -ex 'target extended-remote host.docker.internal:8100'
 
    On a Linux host, run `gdb-multiarch` directly with
@@ -898,59 +949,62 @@ directly (`tests/hypervisor/gdb`).
 The hypervisor itself is debugged with QEMU's gdb stub. Each physical CPU
 is a GDB thread:
 
-    sh build/x86_64-qemu/examples/hv-two-vms/qemu.sh -s -S
-    gdb-multiarch build/x86_64-qemu/examples/hv-two-vms/hv.elf \
+    sh build/x86_64-qemu/hypervisor/examples/hv-two-vms/qemu.sh -s -S
+    gdb-multiarch build/x86_64-qemu/hypervisor/examples/hv-two-vms/hv.elf \
         -ex 'target remote 127.0.0.1:1234'
 
 (From the build image: `target remote host.docker.internal:1234`.)
 
 ### Files
 
-    hypervisor/config.xsd,      configuration schema and generator (with
-    hvconfig.py,                the arm64 ELF loader and device trees)
-    templates/hv_config.c.tpl
     hypervisor/Makefile         libhv.a (misc/make/hypervisor.mk links it)
-    hypervisor/hvcrc.py         image check (CRC-32 written after linking)
+    hypervisor/scripts/
+      hvconfig.py, config.xsd,  generator (with the arm64 ELF loader and
+      hv_config.c.tpl           device trees) and configuration schema
+      hvcrc.py                  image check (CRC-32 written after linking)
     hypervisor/core/            common: CPUs and vCPUs (cpus.c), VM RAM
                                 (vm.c), console (console.c, printf.c),
-                                image check at boot (crc.c)
-      include/hv/               hv.h (data structures and interfaces
+                                image check at boot (crc.c); links to files
+                                of JetOS (see "Source tree")
+    hypervisor/include/hv/      hv.h (data structures and interfaces
                                 between the parts), config.h (the
                                 generated VM table)
     hypervisor/csps/x86_64/     the processor, x86_64:
-      entry.S, main.c, smp.c    Multiboot entry, long mode, start-up, APs
-      lapic.c, idt.c, isr.S     local APIC timer and interrupts
-      svm.c, svm_run.S          SVM: VMCB, run loop, exit handling
-      multiboot.c, npt.c        image loading, nested page tables
+      src/entry.S, main.c,      Multiboot entry, long mode, start-up, APs
+      smp.c
+      src/lapic.c, idt.c,       local APIC timer and interrupts
+      isr.S
+      src/svm.c, svm_run.S      SVM: VMCB, run loop, exit handling
+      src/multiboot.c, npt.c    image loading, nested page tables
       include/arch/             svm.h (VMCB), x86.h (instructions),
                                 arch.h, config.h, internal.h
     hypervisor/bsps/x86_64-qemu/  the board, x86_64:
-      acpi.c, pit.c             ACPI MADT, physical legacy timers
-      ioport.c, vpic.c,         the VMs' I/O ports and emulated devices
+      src/acpi.c, pit.c         ACPI MADT, physical legacy timers
+      src/ioport.c, vpic.c,     the VMs' I/O ports and emulated devices
       vpit.c, vrtc.c, vuart.c,  (PICs, PIT, real-time clock, serial
       uart.c                    ports), the host's serial ports
-      hv.lds                    linker script
+      ldscripts/hv.lds          linker script
     hypervisor/csps/arm64/      the processor, arm64:
-      entry.S, main.c, mmu.c,   EL2 entry, start-up, EL2 page tables,
-      smp.c                     other CPUs
-      vectors.S, vcpu.c         exception vectors, guest entry and exit,
+      src/entry.S, main.c,      EL2 entry, start-up, EL2 page tables,
+      mmu.c, smp.c              other CPUs
+      src/vectors.S, vcpu.c     exception vectors, guest entry and exit,
                                 run loop, exit handling
-      load.c, stage2.c, mmio.c  image loading, stage-2 tables, emulated
-                                device accesses
+      src/load.c, stage2.c,     image loading, stage-2 tables, emulated
+      mmio.c                    device accesses
       include/arch/             arm64.h (instructions), arch.h, config.h,
                                 internal.h
     hypervisor/csps/common/     the processor, the same on both:
-      smp.c, load.c             waiting for a CPU to come online,
+      src/smp.c, load.c         waiting for a CPU to come online,
                                 clearing the RAM of a VM
     hypervisor/bsps/arm64-qemu/   the board, arm64:
-      fdt.c, psci.c             QEMU's device tree, PSCI
-      gic.c, vgicd.c            the host GIC and the virtual timer
+      src/fdt.c, psci.c         QEMU's device tree, PSCI
+      src/gic.c, vgicd.c        the host GIC and the virtual timer
                                 interrupt, the VMs' distributor
-      vuart.c                   the VMs' PL011s and PL031
-      uart.c, pci.c             the host's serial ports (PL011s, PCI
+      src/vuart.c               the VMs' PL011s and PL031
+      src/uart.c, pci.c         the host's serial ports (PL011s, PCI
                                 16550s)
-      hv.lds                    linker script
-    examples/hv-*/              hypervisor configurations
+      ldscripts/hv.lds          linker script
+    hypervisor/examples/        configurations
     tests/hypervisor/           hypervisor tests (make hv-test)
 
 ## Testing
@@ -991,8 +1045,8 @@ This build has a directory of its own, `build/<board>-sanitize`.
 
 ### Coverage
 
-`make coverage` measures which parts of the kernel (with `common/`) and of
-libpok the tests execute, for the analysis of the structural coverage:
+`make coverage` measures which parts of the kernel and of libpok the tests
+execute, for the analysis of the structural coverage:
 
     make coverage                   # x86_64
     make BSP=arm64-qemu coverage    # arm64
@@ -1002,10 +1056,10 @@ It builds the tests with `COVERAGE=1`, runs them in QEMU, `tests/gdbserver` also
 with GDB, and writes into `build/coverage/<board>`, in place of the last report:
 
 - `summary.txt`: the coverage of each directory and file, in percent;
-- `kernel/index.html` and `libpok/index.html`: every source with the number of
+- `kernel/index.html` and `libs/index.html`: every source with the number of
   times that its lines and branches were run, and the table of the conditions
   of each decision;
-- `kernel.lcov` and `libpok.lcov`: the same for other tools.
+- `kernel.lcov` and `libs.lcov`: the same for other tools.
 
 #### The report
 
@@ -1013,7 +1067,7 @@ with GDB, and writes into `build/coverage/<board>`, in place of the last report:
 and more, red less:
 
 ![The list of the files of the kernel with their coverage in
-percent](docs/images/coverage-index.png)
+percent](jetos/kernel/coverage/images/coverage-index.png)
 
 | Column | What is covered |
 |---|---|
@@ -1024,9 +1078,10 @@ percent](docs/images/coverage-index.png)
 | MC/DC | A condition of a decision with two or more conditions, if two runs show that it changes the outcome by itself: the two differ in the outcome, in this condition, and in no other condition that both evaluated (`&&` and `\|\|` don't always evaluate the condition on their right). A condition that is constant isn't counted. |
 
 A click on a file shows its source. This is a function of the GDB server
-(`kernel/debug/gdbserver.c`), which gives the value of a hexadecimal digit:
+(`jetos/kernel/debug/gdbserver.c`), which gives the value of a hexadecimal
+digit:
 
-<img src="docs/images/coverage-source.png" width="750"
+<img src="jetos/kernel/coverage/images/coverage-source.png" width="750"
 alt="A function with its counts, branches and MC/DC tables">
 
 - "Count" is the number of times that the line has run (25.8k is about 25,800).
@@ -1063,15 +1118,16 @@ test are 4 to 16 KB of text, which take one or two seconds at 115200 baud.
 
 The counters of a partition that starts again are added up, in the memory of the
 kernel. No source of the kernel is changed for all this, and its objects are the
-same as without the output: the linker adds `tests/coverage/coverage.c` to the
-image. A new BSP needs the sections `__llvm_...` in its two linker scripts, as
-those of the other boards have them, and memory for images that are up to three
-times larger.
+same as without the output: the linker adds `jetos/kernel/coverage/coverage.c`
+to the image. A new BSP needs the sections `__llvm_...` in its two linker
+scripts, as those of the other boards have them, and memory for images that are
+up to three times larger.
 
-The tools of LLVM add up the counters of all tests (`tests/coverage/report.py`).
-The kernel and libpok have separate reports, because both have a `memcpy()`, a
-`printf()`, ... The report of libpok is about the whole library, also about the
-files that no test uses, and that the linker therefore leaves out of the images.
+The tools of LLVM add up the counters of all tests
+(`misc/scripts/coverage_report.py`). The kernel and libpok have separate
+reports, because both have a `memcpy()`, a `printf()`, ... The report of libpok
+is about the whole library, also about the files that no test uses, and that the
+linker therefore leaves out of the images.
 
 A few things aren't measured: the assembly files, which have no counters, the
 hypervisor, and a test that hangs, which prints nothing. The failure of an
@@ -1082,9 +1138,9 @@ Like `SANITIZE`, `COVERAGE` is a build of its own, in
 
 #### Reading the counters
 
-`report.py` reads the counters from the output of the console, so nobody has to
-do it by hand. This is what the lines mean. They begin with `@cov`, and all
-numbers in them are hexadecimal:
+`coverage_report.py` reads the counters from the output of the console, so
+nobody has to do it by hand. This is what the lines mean. They begin with
+`@cov`, and all numbers in them are hexadecimal:
 
 | Line | Meaning |
 |---|---|
@@ -1139,10 +1195,10 @@ The system requirements (SRQs) are written in DocBook 5, under
 
 | Document | Source | Contents |
 |----------|--------|----------|
-| `build/docs/JetOS_SRQs.pdf` | `docs/SRQs/JetOS_SRQs.xml`, `docs/SRQs/jetos/` | JetOS: the kernel (`kernel`, with its board support packages, `kernel/bsps`) |
+| `build/docs/JetOS_SRQs.pdf` | `docs/SRQs/JetOS_SRQs.xml`, `docs/SRQs/jetos/` | JetOS: the kernel (`jetos/kernel`, `jetos/csps`) and its board support packages (`jetos/bsps`) |
 | `build/docs/Hypervisor_SRQs.pdf` | `docs/SRQs/Hypervisor_SRQs.xml`, `docs/SRQs/hypervisor/` | the hypervisor (`hypervisor`) |
-| `build/docs/Libc_SRQs.pdf` | `docs/SRQs/Libc_SRQs.xml`, `docs/SRQs/libc/` | the C library of the partitions (`libpok/libc`) |
-| `build/docs/Libm_SRQs.pdf` | `docs/SRQs/Libm_SRQs.xml`, `docs/SRQs/libm/` | the mathematical library of the partitions (`libpok/libm`) |
+| `build/docs/Libc_SRQs.pdf` | `docs/SRQs/Libc_SRQs.xml`, `docs/SRQs/libc/` | the C library of the partitions (`jetos/libs/libc`) |
+| `build/docs/Libm_SRQs.pdf` | `docs/SRQs/Libm_SRQs.xml`, `docs/SRQs/libm/` | the mathematical library of the partitions (`jetos/libs/libm`) |
 
 The C library and the mathematical library of libpok follow POSIX.1-2024
 (IEEE Std 1003.1-2024) as a subprofile (see "libpok and POSIX.1-2024").
@@ -1153,7 +1209,7 @@ be read and kept only for personal use: the documents, the requirements
 and the comments are written in our own words and refer to it by volume
 and name (`XSH strlen()`, `XBD <string.h>`), and no text of it goes into
 the repository. The rest of libpok (the ARINC 653 APEX interface and its
-core) and the system partitions (`syspart`) are not covered by these
+core) and the system partitions (`jetos/syspart`) are not covered by these
 documents.
 
     make docs                    # these documents, then the function
@@ -1199,7 +1255,7 @@ are traced from the part that they implement:
 image (with `NATIVE=1`: the host's `xmllint` and `dblatex`, and
 `SRQS_RNG=<path>` for the schema, `docbook.rng`). The links of the
 `Traces To:` fields need the document of each HLR, which
-`misc/docs/trace.py --hlrdocs` lists from the C files. `make` prints the
+`misc/scripts/trace.py --hlrdocs` lists from the C files. `make` prints the
 number of overfull lines of each document; the output of `dblatex` is in
 `build/docs/<name>/dblatex.log`.
 
@@ -1215,11 +1271,11 @@ and low level requirements (LLRs), which are written in the `@hlr` and
   own identifier and traces.
 - An HLR states what a function shall do, seen from its callers. It is
   traced from one or more SRQs of its program (`SRQ_JET_*` from
-  `kernel/`, `SRQ_HV_*` from `hypervisor/`, either from `common/`,
-  `SRQ_LIBC_*` from `libpok/libc/` and `SRQ_LIBM_*` from
-  `libpok/libm/`),
-  which it lists after `Traced From:`, and it traces to the LLRs of
-  the same function that implement it, which it lists after
+  `jetos/kernel`, `jetos/csps` and `jetos/bsps`, `SRQ_HV_*` from
+  `hypervisor/`, either from the C files that both programs have,
+  `SRQ_LIBC_*` from `jetos/libs/libc` and `SRQ_LIBM_*` from
+  `jetos/libs/libm`), which it lists after `Traced From:`, and it traces
+  to the LLRs of the same function that implement it, which it lists after
   `Traces To:`. The HLRs describe the function as a black box: its
   inputs, its outputs and what a caller observes (functional behaviour,
   timing, interfaces and the handling of failures), never its locals or
@@ -1271,7 +1327,7 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     exist for the requirements: it has no SRQ, HLR or LLR and no step in
     `@design`, and no requirement or design mentions it. The features of
     the kernel are the list `JETOS_FEATURES` in the `Makefile`: the
-    `POK_NEEDS_*` macros that `kernel/include/config.h` and
+    `POK_NEEDS_*` macros that `jetos/kernel/include/config.h` and
     `dependencies.h` define, written out by hand and kept equal to them.
     Code under any other `POK_NEEDS_*` macro (`POK_NEEDS_NETWORKING`,
     `POK_NEEDS_INSTRUMENTATION`, `POK_NEEDS_IO`, ..., and the debug
@@ -1286,10 +1342,10 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     (a review does). The list is used only for the documents: it
     doesn't change how the kernel is built. libpok follows the same
     rule with its own features, the list `LIBPOK_FEATURES` in the
-    `Makefile` (those that `libpok/include/config.h` and
-    `libpok/include/core/dependencies.h` define), and the libpok
+    `Makefile` (those that `jetos/libs/include/config.h` and
+    `jetos/libs/include/core/dependencies.h` define), and the libpok
     documents show only the code of these features. Its C library and
-    its mathematical library (`libpok/libc`, `libpok/libm`) have
+    its mathematical library (`jetos/libs/libc`, `jetos/libs/libm`) have
     requirements, as the kernel has, and a function of theirs that no
     configuration compiles has `None.` in all three fields. The rest of
     libpok has no requirements: a function of it that no configuration
@@ -1332,26 +1388,26 @@ Identifiers use underscores: `HLRQ_<FILE>_<FUNCTION>_<NN>` and
 without `.c` and `<FUNCTION>` the name of the function, both in
 capitals, and `<NN>` numbers the HLRs (and the LLRs) of the function
 from 01 (`HLRQ_TIME_POK_CLOCK_GETTIME_01` for `pok_clock_gettime()` in
-`kernel/core/time.c`). A file and a function whose names are the same
+`jetos/kernel/core/time.c`). A file and a function whose names are the same
 on both architectures (`ja_space_switch()` in
-`kernel/csps/x86_64/space.c` and `kernel/csps/arm64/space.c`) have the
+`jetos/csps/x86_64/src/space.c` and `jetos/csps/arm64/src/space.c`) have the
 architecture after the name of the file:
 `HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01` and
 `HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01`; the code that is the same on
-both is in `kernel/csps/common` (`hypervisor/csps/common`), with one
+both is in `jetos/csps/common/src` (`hypervisor/csps/common/src`), with one
 identifier (`HLRQ_SPACE_JA_USTACK_ALLOC_01`). The identifiers of the
 functions of libpok's C library and mathematical library have the name of
 their library first: `HLRQ_LIBC_<FILE>_<FUNCTION>_<NN>` and
 `HLRQ_LIBM_<FILE>_<FUNCTION>_<NN>` (`LLRQ_LIBC_...`, `LLRQ_LIBM_...`), as
 `HLRQ_LIBC_MEMCPY_MEMCPY_01` for `memcpy()` in
-`libpok/libc/string/memcpy.c`, which `common/memcpy.c`
+`jetos/libs/libc/string/memcpy.c`, which `jetos/kernel/core/memcpy.c`
 (`HLRQ_MEMCPY_MEMCPY_01`) would otherwise repeat. An identifier changes
 only with the name of its function or file (and then in the `Traces To:`
 of its SRQs too), and the number of a removed requirement is not used
 again.
 
 `make docs-trace` (also run by `make docs`) checks the trace with
-`misc/docs/trace.py` (Python 3, on the host), which fails if an
+`misc/scripts/trace.py` (Python 3, on the host), which fails if an
 identifier is defined twice, an SRQ, an HLR or an LLR doesn't have exactly
 one "shall" in its statement, an SRQ has no `Traces To:` field, an HLR
 is traced from no SRQ or from one that doesn't exist or belongs to
@@ -1373,14 +1429,15 @@ HLRs. It
 writes the counts, the errors, the functions without requirements, the
 functions outside the requirements (`None.`, not compiled) and the SRQs
 without HLRs to `build/docs/trace/trace.txt`.
-`make docs-trace TRACE_STRICT=0` (`misc/docs/trace.py --check --no-strict`)
+`make docs-trace TRACE_STRICT=0` (`misc/scripts/trace.py --check --no-strict`)
 only reports the last two (for work in progress).
 
 ## Function documentation
 
-Every C function in `common`, `hypervisor`, `kernel`, `libpok` (with the
-third-party `libm`), `syspart` and the C templates of `misc` has a
-Doxygen header right before its definition, except the
+The documented code is that of `hypervisor` and of the directories
+`kernel`, `csps`, `bsps`, `libs` (with the third-party `libm`) and
+`syspart` of `jetos`. Every C function in it, and in the C templates of
+`misc`, has a Doxygen header right before its definition, except the
 `static inline` functions defined in headers, which have a plain comment
 and aren't documented. `make docs` turns
 the headers into two documents per component, its Software Requirements
@@ -1391,18 +1448,18 @@ release). All documents are in `build/docs`:
 
 | Component | Documents | Contents |
 |-----------|-----------|----------|
-| `boards` | `boards_SRD.pdf`, `boards_SDD.pdf` | the board support packages (`kernel/bsps`) |
-| `kernel` | `kernel_SRD.pdf`, `kernel_SDD.pdf` | the kernel (`kernel`, without `kernel/bsps`) |
-| `shared` | `shared_SRD.pdf`, `shared_SDD.pdf` | the library and the headers shared by the kernel and the hypervisor (`common`, `include`) |
-| `libpok` | `libpok_SRD.pdf`, `libpok_SDD.pdf` | the library of the partitions (`libpok`) |
-| `syspart` | `syspart_SRD.pdf`, `syspart_SDD.pdf` | the drivers and network components (`syspart`) |
+| `boards` | `boards_SRD.pdf`, `boards_SDD.pdf` | the board support packages (`jetos/bsps`) |
+| `kernel` | `kernel_SRD.pdf`, `kernel_SDD.pdf` | the kernel (`jetos/kernel`, `jetos/csps`) |
+| `shared` | `shared_SRD.pdf`, `shared_SDD.pdf` | the files that the kernel and the hypervisor share (see "Source tree") |
+| `libpok` | `libpok_SRD.pdf`, `libpok_SDD.pdf` | the library of the partitions (`jetos/libs`) |
+| `syspart` | `syspart_SRD.pdf`, `syspart_SDD.pdf` | the drivers and network components (`jetos/syspart`) |
 | `hypervisor` | `hypervisor_SRD.pdf`, `hypervisor_SDD.pdf` | the hypervisor (`hypervisor`) |
 
 The functions generated from the C templates of `misc` are in the
 document of the directory that holds the generated file.
 
-A routine written in assembly (the `.S` files of `kernel/csps`,
-`hypervisor/csps` and `libpok/libc/setjmp`) has its header in its `.S`
+A routine written in assembly (the `.S` files of `jetos/csps`,
+`hypervisor/csps` and `jetos/libs/libc/setjmp`) has its header in its `.S`
 file, followed by its prototype under `#ifdef __DOXYGEN__` and its code
 under `#else` (up to `#endif`); a local routine has a `static`
 prototype, and the entries that an assembler macro makes for several
@@ -1433,7 +1490,7 @@ Requirements:" fields, whose requirements have no bullets and start
 where the text of the other fields does, with their "Traced From:" and
 "Traces To:" and the lists of these shifted right, under the requirement
 they belong to, and an empty line before "Traced From:". The functions
-of `syspart`, and those of `libpok` outside its C library and its
+of `jetos/syspart`, and those of libpok outside its C library and its
 mathematical library, have no high level requirements (the field
 shows "None."): their SRDs give the description and the parameters of
 each function. The SDD is the whole documentation without the high level
@@ -1657,7 +1714,7 @@ The fields:
   between documents name a file in the same directory, so they work
   while the PDFs stay together in `build/docs/`, in a viewer that follows
   links to other files (Adobe Acrobat Reader, Okular, Evince). Every
-  compiled function in `kernel`, `common` and `hypervisor` has both
+  compiled function of the kernel, the hypervisor, libc and libm has both
   fields (`make docs-trace` checks it); a function that is not compiled
   and the functions of the other components have `None.`.
 - `@design`: every statement of the code, in words and in its order (see
@@ -1759,7 +1816,7 @@ Other rules:
   `/* */` one too: no comment names them in its text.
 - Generated files get their headers from their templates: the syspart
   components take the directions of their arguments from `args_dir` in
-  the interfaces' YAML files (`syspart/include/interfaces`). The syscall
+  the interfaces' YAML files (`jetos/syspart/include/interfaces`). The syscall
   functions of `syscall_map_arinc.h` are `static inline` functions of a
   header: they have a plain comment.
 
@@ -1856,22 +1913,22 @@ The rules:
 
 ### Code layout
 
-The C code of `common`, `hypervisor`, `kernel`, `libpok` (with `libm`)
-and `syspart` is laid out so that each kind of definition has one place:
+The documented code (see above) is laid out so that each kind of definition
+has one place:
 
 - A C file holds `#include` lines, variable definitions (global and
   `static`), function definitions and `MISRA C:2025` deviation comments:
   no macros and no types. The exceptions are what a header shared by
   other files can't hold: the declarations of the file's `static`
   functions, and macros whose names would clash in the other files
-  (`libpok/libm/k_tan.c`'s `one` and `T`).
+  (`jetos/libs/libm/k_tan.c`'s `one` and `T`).
 - A header holds extern function prototypes (between `/** @prototypes */`
   and `/** @endprototypes */`), `extern` variable declarations, `static inline`
   functions (with a plain comment, not a Doxygen header), typedefs and
   macros.
 - The macros and types that only one C file uses are in an existing
   header of its module: the one that declares its functions, or the
-  module's private header (such as `kernel/core/thread_internal.h`); no
+  module's private header (such as `jetos/kernel/core/thread_internal.h`); no
   header is created for them. Those that several files use are in their
   shared header.
 - A macro that a function defined and undefined for its own use has a
@@ -1894,11 +1951,10 @@ and `syspart` is laid out so that each kind of definition has one place:
 
 ### Types
 
-Every type defined at file scope (struct, union, enum and typedef) in
-`common`, `hypervisor`, `kernel`, `libpok` and `syspart` has a header too,
-right before its definition, and each of its members (fields and
-enumerators) has a comment, from which Doxygen makes the table of the
-fields (Name, Type, Description) or of the enumerators:
+Every type that the documented code defines at file scope (struct, union,
+enum and typedef) has a header too, right before its definition, and each of
+its members (fields and enumerators) has a comment, from which Doxygen makes
+the table of the fields (Name, Type, Description) or of the enumerators:
 
     /**
      * @typename delayed_event_t
@@ -1954,8 +2010,8 @@ fields (Name, Type, Description) or of the enumerators:
   templates `component.h.tpl` and `interfaces.h.tpl`, with descriptions
   from the YAML configurations: `description` of a component and
   `state_doc` (member: description) for the members of its `state_struct`
-  (`syspart/components/*/config.yaml`), and `description` of an interface
-  and of each of its functions (`syspart/include/interfaces/*.yaml`).
+  (`jetos/syspart/components/*/config.yaml`), and `description` of an interface
+  and of each of its functions (`jetos/syspart/include/interfaces/*.yaml`).
 
 ### Macros
 
@@ -2023,9 +2079,8 @@ LaTeX style, with the rest of the documents', is in
 
 ## MISRA C:2025
 
-The kernel (with its CPU and board support packages), the shared
-library, libpok, syspart and the hypervisor follow MISRA C:2025. Where a
-guideline can't be followed, a comment that starts with `MISRA C:2025`
-names it and gives the reason:
+JetOS (the kernel with its CPU and board support packages, libpok, syspart)
+and the hypervisor follow MISRA C:2025. Where a guideline can't be followed,
+a comment that starts with `MISRA C:2025` names it and gives the reason:
 
-    grep -rn "MISRA C:2025" kernel common libpok syspart misc hypervisor
+    grep -rn "MISRA C:2025" jetos hypervisor misc

@@ -27,7 +27,7 @@
 -->
 <!--
   The System Requirements of the mathematical library of the partitions
-  (libpok/libm): the book, which includes one file of docs/SRQs/libm per
+  (jetos/libs/libm): the book, which includes one file of docs/SRQs/libm per
   chapter. `make docs` (or `make docs-Libm_SRQs`) builds
   build/docs/Libm_SRQs.pdf from it.
 -->

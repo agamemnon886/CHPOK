@@ -44,7 +44,7 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the image and the logs are in
 # build/ (OUT, SANITIZE); how QEMU runs the board is in the bsp.mk of the board
 # (tests/board.sh). With NATIVE=1, only the GDB that this script has started is
-# interrupted.
+# interrupted; the comments name the files by their new places.
 #
 # Usage: tests/gdbserver/run_gdb_test.sh
 #   BSP       x86_64-qemu (default) or arm64-qemu
@@ -53,7 +53,7 @@
 #   NATIVE    1: run ${GDB:-gdb-multiarch} on the host
 #   VERBOSE   1: show the GDB and QEMU output (default 0)
 #   COVERAGE  1: the test was built with COVERAGE=1: wait for the counters
-#             that the kernel prints after the test (tests/coverage)
+#             that the kernel prints after the test (jetos/kernel/coverage)
 #   SANITIZE  1: the test was built with SANITIZE=1
 #   OUT       the directory of the build, if not build/<board> (see
 #             tests/board.sh)

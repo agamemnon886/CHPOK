@@ -29,26 +29,29 @@
  * type, and the conversion operator of C is then undefined (the checks of clang
  * with SANITIZE=1 stopped there); if and else instead of the conditional
  * operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
+ * their new places.
  */
 
 /*
  * Checks of the arithmetic of long double on arm64 for the libm test
  * (partition P1): the operators +, -, * and /, for which the compiler calls
  * __addtf3(), __subtf3(), __multf3() and __divtf3() of libpok's mathematical
- * library (libpok/libm/arm64/softfloat/f128.c), at the operands of tf_refs.c.
- * Each check compares every bit of the result, the exceptions raised and the
- * rounding direction left behind with the references, and names the HLR of
- * the function that the case verifies. Then the operators ==, !=, <, <=, >
+ * library (jetos/libs/libm/arm64/softfloat/f128.c), at the operands of
+ * tf_refs.c. Each check compares every bit of the result, the exceptions raised
+ * and the rounding direction left behind with the references, and names the HLR
+ * of the function that the case verifies. Then the operators ==, !=, <, <=, >
  * and >= and the macro isunordered(), for which the compiler calls __eqtf2(),
  * __netf2(), __lttf2(), __letf2(), __gttf2(), __getf2() and __unordtf2()
- * (libpok/libm/arm64/tf.c), at the pairs of operands of tf_refs.c: each check
- * compares the answer and the exceptions raised. Last, the conversions from
- * and to float, double and the signed and unsigned integers of 32 and 64 bits,
- * for which the compiler calls __extendsftf2() ... __floatunditf()
- * (libpok/libm/arm64/softfloat/conv.c), at the operands of tf_refs.c, with the
- * same comparisons as the operators. The conversions to the integers call the
- * functions directly, as some of the numbers don't fit in the type: C leaves
- * the conversion operator undefined then.
+ * (jetos/libs/libm/arm64/tf.c), at the pairs of operands of tf_refs.c: each
+ * check compares the answer and the exceptions raised. Last, the conversions
+ * from and to float, double and the signed and unsigned integers of 32 and 64
+ * bits, for which the compiler calls __extendsftf2() ... __floatunditf()
+ * (jetos/libs/libm/arm64/softfloat/conv.c), at the operands of tf_refs.c, with
+ * the same comparisons as the operators. The conversions to the integers call
+ * the functions directly, as some of the numbers don't fit in the type: C
+ * leaves the conversion operator undefined then.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the test sets the rounding
  * direction and reads the exception flags with libpok's <fenv.h>.

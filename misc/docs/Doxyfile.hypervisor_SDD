@@ -37,7 +37,7 @@
 # hypervisor_SDD.pdf, everything but the high level requirements.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
-# are written into build/docs.
+# are written into build/docs; the links to files of JetOS are left out.
 
 @INCLUDE               = misc/docs/Doxyfile.sdd
 
@@ -49,6 +49,8 @@ WARN_LOGFILE           = build/docs/hypervisor_SDD/warnings.log
 # The C files and headers of hypervisor/, and the groups of the types and
 # macros.
 INPUT                  = hypervisor misc/docs/groups.dox
+# Its links lead to files of JetOS, which are in the documents called shared.
+EXCLUDE_SYMLINKS       = YES
 
 # The HLRs that the LLRs are traced from are in build/docs/hypervisor_SRD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{hypervisor_SRD.pdf}"

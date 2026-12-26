@@ -34,10 +34,10 @@
 #   makes the PDF;
 # - for a book of SRQS (docs/SRQs/<name>.xml), xmllint checks it against
 #   the DocBook 5 schema SRQS_RNG and resolves its XIncludes,
-#   misc/docs/trace.py lists the HLRs and their documents for its links,
+#   misc/scripts/trace.py lists the HLRs and their documents for its links,
 #   and dblatex (settings in misc/docs/srqs.xsl) makes the PDF.
 # Each prints the number of its overfull lines. make docs-trace checks the
-# traceability with misc/docs/trace.py, on the host (with TRACE_STRICT=0,
+# traceability with misc/scripts/trace.py, on the host (with TRACE_STRICT=0,
 # functions without requirements and SRQs without HLRs aren't errors).
 # make docs builds every document, then checks the traceability. Each
 # component of DOC_COMPONENTS has two documents, made from the same
@@ -46,6 +46,8 @@
 # functions), and its Software Design Document, <component>_SDD
 # (everything but the high level requirements); make docs-<component>
 # builds both.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: trace.py is in misc/scripts.
 
 DOC_COMPONENTS := boards kernel shared libpok syspart hypervisor
 DOCS := $(foreach c,$(DOC_COMPONENTS),$(c)_SRD $(c)_SDD)
@@ -83,7 +85,7 @@ $(SRQS_TARGETS): docs-%: $(PREPARE)
 	echo "==== $$o.pdf"; \
 	xmllint --xinclude --noout --relaxng $(SRQS_RNG) docs/SRQs/$*.xml; \
 	xmllint --xinclude --output $$o/$*.xml docs/SRQs/$*.xml; \
-	python3 misc/docs/trace.py --hlrdocs $$o/hlrdocs.xml; \
+	python3 misc/scripts/trace.py --hlrdocs $$o/hlrdocs.xml; \
 	dblatex -d --tmpdir=$$o/tex -p misc/docs/srqs.xsl \
 		-P jetos.hlrdocs=$$PWD/$$o/hlrdocs.xml -o $$o.pdf \
 		$$o/$*.xml > $$o/dblatex.log 2>&1 || \
@@ -91,7 +93,7 @@ $(SRQS_TARGETS): docs-%: $(PREPARE)
 	echo "  $$(grep -c ^Overfull $$o/tex/$*.log) overfull lines"'
 
 docs-trace:
-	@python3 misc/docs/trace.py --check \
+	@python3 misc/scripts/trace.py --check \
 		$(if $(filter 0,$(TRACE_STRICT)),--no-strict)
 
 clean-docs:

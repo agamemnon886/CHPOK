@@ -111,8 +111,8 @@ libc    Two partitions, each with an error handler. P1 checks libpok's C
         types of the profile (<unistd.h>, <sys/types.h>, the limits of
         <limits.h>, the sign of a char, __STDC_NO_COMPLEX__ and
         __STDC_NO_THREADS__), and the
-        headers of C of posix/include (lang_test.c): the sizes, the signs
-        and the limits of the types of <stdint.h> and <stddef.h>, their
+        headers of C of jetos/libs/include/posix (lang_test.c): the sizes, the
+        signs and the limits of the types of <stdint.h> and <stddef.h>, their
         constants, the characteristics of the floating-point types of
         <float.h>, the operators of <iso646.h>, <stdarg.h>, <stdbool.h>,
         <stdalign.h> and <stdnoreturn.h>; ERRNO

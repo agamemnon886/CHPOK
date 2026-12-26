@@ -31,7 +31,8 @@
 # that is tested (x86_64-qemu or arm64-qemu), built in build/$BSP/.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the hypervisors and the logs are in
-# build/ (OUT, SANITIZE; see tests/board.sh).
+# build/ (OUT, SANITIZE; see tests/board.sh); the directories of the new source
+# tree.
 #
 # Runs the hypervisor tests: each directory here holds a configuration
 # whose qemu.sh (made in build/ by make hv-test, or make hv
@@ -162,7 +163,7 @@ case_reset() {
 # hvcrc.py --check of hv.elf $1: "<stored> <computed> <size> <offset>"
 # of the checked bytes; the exit status is 1 if the CRCs differ.
 crc_of() {
-    crc_line=$(python3 "$root/hypervisor/hvcrc.py" --check "$1")
+    crc_line=$(python3 "$root/hypervisor/scripts/hvcrc.py" --check "$1")
     crc_status=$?
     crc_pattern='.* of \([0-9]*\) bytes at offset \([0-9]*\): '
     crc_pattern=$crc_pattern'stored \([^,]*\), computed \(.*\)$'
