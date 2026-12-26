@@ -36,7 +36,8 @@
 # says so); moved from misc/arinc653_xml_conf.py, with a name that says what it
 # does; written anew in simple steps with comments, for readers who know C
 # better than Python. Each mistake in a config.xml has a message that names the
-# element. The network, which no config.xml uses, is removed.
+# element. The network, which no config.xml uses, is removed. The size of a
+# message and the number of messages of a port have to be within their limits.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -308,6 +309,22 @@ def read_partition(conf, element, identifier):
     return partition
 
 
+# Checks that a number of a port is from 1 to a largest one. The kernel relies
+# on it: with messages of 0 bytes, the first partition that received one would
+# stop the whole system, and a port for 0 messages would block its channel. The
+# kernel counts messages and bytes in 16 bits, so they may not be too large.
+#
+#   port       the port, for the message
+#   name       the attribute in config.xml that has the number
+#   value      the number
+#   largest    the largest number that is allowed
+def check_limits(port, name, value, largest):
+    if value < 1 or value > largest:
+        raise ConfigError('partition %s: the %s of the port %s is from 1 to '
+                          '%d, not %d' % (port.partition.name, name, port.name,
+                                          largest, value))
+
+
 # Reads <ARINC653_Ports>: the ports of a partition. (The ports of some system
 # partitions also have an attribute Protocol. It is only a remark for readers.)
 def read_ports(partition, element):
@@ -317,6 +334,10 @@ def read_ports(partition, element):
                                 size(item, 'MaxMessageSize'))
         port.max_nb_message = number(item, 'MaxNbMessage')
         partition.add_port(port)
+        check_limits(port, 'MaxMessageSize', port.max_message_size,
+                     config_data.MAX_MESSAGE_SIZE)
+        check_limits(port, 'MaxNbMessage', port.max_nb_message,
+                     config_data.MAX_NB_MESSAGE)
 
     for item in element.findall('Sampling_Port'):
         port = config_data.Port(config_data.SAMPLING, attribute(item, 'Name'),
@@ -327,6 +348,8 @@ def read_ports(partition, element):
         if time(item, 'Refresh') < config_data.MILLISECOND:
             raise ConfigError('port %s: Refresh is at least 1 ms' % port.name)
         partition.add_port(port)
+        check_limits(port, 'MaxMessageSize', port.max_message_size,
+                     config_data.MAX_MESSAGE_SIZE)
 
 
 # Reads the <HM_Table> of a partition: what it does after an error in one of its

@@ -41,7 +41,7 @@
 # called. The direction of sampling ports is checked, too. A port that no
 # channel connects is a mistake, and also one that two channels connect: without
 # a channel of its own it got the channel number 0, and with it the messages of
-# other ports.
+# other ports. The limits of the numbers of a port, for config_reader.py.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -101,6 +101,12 @@ PAGE_SIZE = 4096
 
 # The largest memory block, in bytes: 256 GiB.
 MAX_BLOCK_SIZE = 256 * 1024 * 1024 * 1024
+
+# The most bytes of a message of a port, and the most messages that a queueing
+# port may hold. They are SYSTEM_LIMIT_MESSAGE_SIZE and
+# SYSTEM_LIMIT_NUMBER_OF_MESSAGES in jetos/kernel/include/system_limits.h.
+MAX_MESSAGE_SIZE = 8192
+MAX_NB_MESSAGE = 512
 
 # How many bytes libpok needs in the heap of a partition for each buffer,
 # blackboard, ... of ARINC 653. The messages in buffers and blackboards come on
