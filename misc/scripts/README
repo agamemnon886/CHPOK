@@ -17,6 +17,9 @@ Each directory has one job, and a README that says what its files do:
                     computer
     common/         what the scripts of several directories use
 
+The scripts of the hypervisor are in hypervisor/scripts, with a README of their
+own.
+
 Who runs them
 -------------
 

@@ -1,0 +1,18 @@
+hypervisor/scripts: what the build of the hypervisor runs
+=========================================================
+
+    hvconfig.py         makes the files of a hypervisor from its configuration,
+                        config.xml; misc/make/hypervisor.mk calls it. These
+                        files belong to it:
+      configuration.py      reads config.xml and checks it
+      vm_image.py           finds out what is loaded of the image of a VM
+      device_tree.py        arm64: makes the description of the hardware of a VM
+      config.xsd            the schema: what a configuration consists of
+      hv_config.c.tpl       the template of hv_config.c, the table of the VMs
+    hvcrc.py            writes the CRC of the image of the hypervisor into it,
+                        after the link
+
+    make hv             builds hypervisor/examples/hv-two-vms
+
+The scripts are written for readers who know C. misc/scripts/README explains the
+parts of Python that they use.

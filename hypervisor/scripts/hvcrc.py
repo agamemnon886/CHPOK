@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-#
 # Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
@@ -25,21 +23,21 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
+# Writes the CRC-32 of the image of the hypervisor into the image, after the
+# link. When the hypervisor starts, it computes the CRC of its image again
+# (hypervisor/core/crc.c) and stops if the two differ.
+#
+# The linker script (hypervisor/bsps/*/ldscripts/hv.lds) has two symbols for it:
+#
+#   hv_image_begin    the first byte that the CRC covers
+#   hv_image_crc      the end of these bytes; the CRC itself is here, in 4 bytes
+#
+# hv.elf has only one segment, and the loaders of QEMU copy it into the memory
+# as it is. So the bytes in the file are those that the hypervisor sees. The CRC
+# is the one of zlib and Ethernet (IEEE 802.3).
+#
 # Modified by Kirill Brazhnikov, 2026-11-08: arm64 images too (QEMU's ELF
 # loader copies the segment unchanged as well).
-#
-# CRC-32 of the hypervisor image.
-#
-#   hvcrc.py HV.elf           write the CRC into HV.elf (after linking)
-#   hvcrc.py --check HV.elf   compare the stored CRC with the image's;
-#                             exit status 1 if they differ
-#
-# The CRC covers the loaded bytes from hv_image_begin up to the 4-byte
-# word at hv_image_crc, which holds the CRC (little-endian); see
-# bsps/*/ldscripts/hv.lds. hv.elf is one PT_LOAD segment that QEMU's
-# Multiboot (x86_64) or ELF (arm64) loader copies unchanged, so these are
-# file bytes, and core/crc.c computes the same CRC over the loaded image at
-# boot. The CRC is zlib's (IEEE 802.3).
 #
 # Modified by Kirill Brazhnikov, 2026-11-15: the comments name bsps/*/hv.lds
 # and core/crc.c (it was arch/ and src/).
@@ -49,11 +47,26 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the help names the image where make
 # puts it; moved from hypervisor/hvcrc.py; the comments name the files by their
-# new places.
+# new places; written anew in simple steps with comments, for readers who know C
+# better than Python; common/elf_file.py reads the image.
 
+import os
 import struct
 import sys
 import zlib
+
+# The directory misc/scripts: the lines "from common import ..." below look
+# there for the other scripts, as #include does with the option -I of a C
+# compiler.
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[0] = os.path.join(HERE, '..', '..', 'misc', 'scripts')
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
+
+from common import command_line
+from common import elf_file
+from common.elf_file import ImageError
 
 HELP = '''\
 Usage: python3 hypervisor/scripts/hvcrc.py [--check] HV.elf
@@ -73,109 +86,122 @@ How to run it, from the top-level directory, after make hv:
         build/x86_64-qemu/hypervisor/examples/hv-two-vms/hv.elf
 '''
 
-EM_X86_64 = 62
-EM_AARCH64 = 183
-PT_LOAD = 1
-SHT_SYMTAB = 2
-CRC_SIZE = 4
-
-ELF_HEADER = struct.Struct('<16sHHIQQQIHHHHHH')
-PROGRAM_HEADER = struct.Struct('<IIQQQQQQ')
-SECTION_HEADER = struct.Struct('<IIQQQQIIQQ')
-SYMBOL = struct.Struct('<IBBHQQ')
+# The CRC in the image: a number of 32 bits, little-endian.
+CRC = struct.Struct('<I')
 
 
-class ImageError(Exception):
-    pass
+# The bytes that the CRC covers.
+class Covered:
+    def __init__(self, start, end):
+        self.start = start          # the place of the first one in the file
+        self.end = end              # the place behind the last one: the CRC
 
 
-def c_string(data, offset):
-    end = data.find(b'\0', offset)
-    if end < 0:
-        raise ImageError('bad string table')
-    return data[offset:end].decode('ascii', 'replace')
+# Returns the address of a symbol.
+def address_of(elf, name):
+    for symbol in elf.symbols:
+        if symbol.name == name:
+            return symbol.value
+    raise ImageError('no symbol %s (see hv.lds)' % name)
 
 
-def symbols(data, shoff, shnum, shentsize):
-    """Values of the symbols in .symtab, by name."""
-    sections = [SECTION_HEADER.unpack_from(data, shoff + i * shentsize)
-                for i in range(shnum)]
-    values = {}
-    for sh in sections:
-        if sh[1] != SHT_SYMTAB:
-            continue
-        strtab = sections[sh[6]]
-        names = data[strtab[4]:strtab[4] + strtab[5]]
-        for off in range(sh[4], sh[4] + sh[5], SYMBOL.size):
-            st_name, _, _, _, st_value, _ = SYMBOL.unpack_from(data, off)
-            values[c_string(names, st_name)] = st_value
-    return values
-
-
-def covered_range(data):
-    """File offsets of the checked bytes (start, end); the CRC word is at
-    end."""
-    if len(data) < ELF_HEADER.size:
+# Finds the bytes that the CRC covers.
+#
+#   path       the name of the image
+#   data       the bytes of the file
+#   returns    their places (class Covered)
+def find_covered(path, data):
+    if len(data) < elf_file.ELF_HEADER.size:
         raise ImageError('not an ELF file')
-    (ident, _, machine, _, _, phoff, shoff, _, _, phentsize, phnum,
-     shentsize, shnum, _) = ELF_HEADER.unpack_from(data)
-    if ident[:4] != b'\x7fELF' or ident[4] != 2 or ident[5] != 1:
+    if not data.startswith(elf_file.ELF64_LITTLE_ENDIAN):
         raise ImageError('not a little-endian ELF64 file')
-    if machine not in (EM_X86_64, EM_AARCH64):
+    # The members of the header, with the names of the ABI: phoff is the place
+    # of the table of the segments, phentsize the size of an entry, and phnum
+    # their number.
+    (ident, kind, machine, version, entry, phoff, shoff, flags, ehsize,
+     phentsize, phnum, shentsize, shnum,
+     shstrndx) = elf_file.ELF_HEADER.unpack_from(data)
+    if machine not in (elf_file.EM_X86_64, elf_file.EM_AARCH64):
         raise ImageError('not an x86-64 or AArch64 ELF file')
-    loads = []
+
+    # The entries of the segments that are loaded.
+    segments = []
     for i in range(phnum):
-        ph = PROGRAM_HEADER.unpack_from(data, phoff + i * phentsize)
-        if ph[0] == PT_LOAD:
-            loads.append(ph)
-    if len(loads) != 1:
+        segment = elf_file.PROGRAM_HEADER.unpack_from(data,
+                                                      phoff + i * phentsize)
+        # Its type is the first member.
+        if segment[0] == elf_file.PT_LOAD:
+            segments.append(segment)
+    if len(segments) != 1:
         raise ImageError('%d loadable segments, hv.lds makes one'
-                         % len(loads))
-    _, _, p_offset, p_vaddr, _, p_filesz, _, _ = loads[0]
-    values = symbols(data, shoff, shnum, shentsize)
-    offsets = []
-    for name in ('hv_image_begin', 'hv_image_crc'):
-        if name not in values:
-            raise ImageError('no symbol %s (see hv.lds)' % name)
-        offsets.append(values[name] - p_vaddr + p_offset)
-    start, end = offsets
-    if not (p_offset <= start <= end
-            and end + CRC_SIZE <= p_offset + p_filesz <= len(data)):
+                         % len(segments))
+    # offset is its place in the file, vaddr its address, and filesz its size.
+    (kind, flags, offset, vaddr, paddr, filesz, memsz, align) = segments[0]
+
+    # An address in the segment is as far from its start as the place in the
+    # file is.
+    elf = elf_file.read_elf(path, data, 0)
+    start = address_of(elf, 'hv_image_begin') - vaddr + offset
+    end = address_of(elf, 'hv_image_crc') - vaddr + offset
+    segment_end = offset + filesz
+    if (start < offset or end < start or end + CRC.size > segment_end
+            or segment_end > len(data)):
         raise ImageError('the CRC word is not in the loaded bytes')
-    return start, end
+    return Covered(start, end)
 
 
-def main(argv):
-    if {'-h', '--help'}.intersection(argv[1:]):
-        sys.stdout.write(HELP)
-        return 0
-    check = len(argv) == 3 and argv[1] == '--check'
-    if len(argv) != 2 and not check or argv[-1].startswith('-'):
+# Runs the script, as HELP says.
+#
+#   arguments    the words after the name of the script
+#   returns      the exit status: 0 if all is well, 1 if the CRCs differ
+#                (--check) or the image can't be read, 2 if the arguments are
+#                wrong
+def main(arguments):
+    only_check = False
+    if len(arguments) == 2 and arguments[0] == '--check':
+        only_check = True
+        arguments = arguments[1:]
+    if len(arguments) != 1 or arguments[0].startswith('-'):
         sys.stderr.write(HELP)
         return 2
-    path = argv[-1]
+    path = arguments[0]
+
     try:
-        with open(path, 'rb') as f:
-            data = bytearray(f.read())
-        start, end = covered_range(data)
-    except (OSError, ImageError, struct.error) as e:
-        sys.stderr.write('hvcrc.py: %s: %s\n' % (path, e))
+        # The letter b stands for binary files, as in fopen() of C.
+        with open(path, 'rb') as file:
+            data = file.read()
+        covered = find_covered(path, data)
+    except (ImageError, OSError) as error:
+        sys.stderr.write('hvcrc.py: %s: %s\n' % (path, error))
         return 1
-    computed = zlib.crc32(data[start:end]) & 0xFFFFFFFF
-    stored = struct.unpack_from('<I', data, end)[0]
-    if check:
+    except (struct.error, LookupError, ValueError, OverflowError) as error:
+        # A number in the file leads to a place outside of it, or a name isn't
+        # a text.
+        sys.stderr.write('hvcrc.py: %s: the ELF file is damaged (%s)\n'
+                         % (path, error))
+        return 1
+
+    size = covered.end - covered.start
+    computed = zlib.crc32(data[covered.start:covered.end])
+    # unpack_from() returns a list with one number.
+    stored = CRC.unpack_from(data, covered.end)[0]
+
+    if only_check:
         print('%s: CRC-32 of %d bytes at offset %d: stored 0x%08x, '
-              'computed 0x%08x' % (path, end - start, start, stored,
-                                   computed))
-        return 0 if stored == computed else 1
+              'computed 0x%08x' % (path, size, covered.start, stored, computed))
+        if stored != computed:
+            return 1
+        return 0
+
     if stored != computed:
-        struct.pack_into('<I', data, end, computed)
-        with open(path, 'r+b') as f:
-            f.seek(end)
-            f.write(data[end:end + CRC_SIZE])
-    print('%s: CRC-32 0x%08x of %d bytes' % (path, computed, end - start))
+        # "r+b" stands for reading and writing a file that exists.
+        with open(path, 'r+b') as file:
+            file.seek(covered.end)
+            file.write(CRC.pack(computed))
+    print('%s: CRC-32 0x%08x of %d bytes' % (path, computed, size))
     return 0
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv))
+    command_line.show_help_if_asked(HELP)
+    sys.exit(main(sys.argv[1:]))

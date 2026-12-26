@@ -977,9 +977,12 @@ is a GDB thread:
 ### Files
 
     hypervisor/Makefile         libhv.a (misc/make/hypervisor.mk links it)
-    hypervisor/scripts/
-      hvconfig.py, config.xsd,  generator (with the arm64 ELF loader and
-      hv_config.c.tpl           device trees) and configuration schema
+    hypervisor/scripts/         (see its README)
+      hvconfig.py               makes the files of a configuration;
+                                configuration.py, vm_image.py and
+                                device_tree.py belong to it
+      config.xsd                the schema of a configuration
+      hv_config.c.tpl           the template of the VM table
       hvcrc.py                  image check (CRC-32 written after linking)
     hypervisor/core/            common: CPUs and vCPUs (cpus.c), VM RAM
                                 (vm.c), console (console.c, printf.c),
