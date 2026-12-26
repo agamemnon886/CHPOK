@@ -26,7 +26,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from misc/net_demo.py; the
 # comments name the files by their new places; written anew in simple steps with
 # comments, for readers who know C better than Python, without the code that
-# nothing used; the mean speed is right from the first round on.
+# nothing used; the mean speed is right from the first round on; it no longer
+# waits forever for a packet that is lost.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -101,6 +102,8 @@ COMPUTER = ('192.168.56.1', 10003)
 PACKET_SIZE = 1024          # the bytes of each packet
 PACKETS = 90                # how many packets JetOS sends in a round
 LARGEST_PACKET = 4096       # more bytes of a packet aren't read
+TIMEOUT = 1.0               # how long to wait for a packet, in seconds: much
+                            # longer than JetOS needs for a whole round
 MEGABYTE = 1024 * 1024
 
 
@@ -124,10 +127,15 @@ class Measurement(QThread):
         # A socket for UDP packets.
         connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         connection.bind(COMPUTER)
+        connection.settimeout(TIMEOUT)
         total = 0               # the sum of the speeds of all rounds
         rounds = 0              # their number
         while not self.stop_flag:
-            total += self.measure(connection)
+            speed = self.measure(connection)
+            if speed is None:
+                # This round doesn't count. The next one starts.
+                continue
+            total += speed
             rounds += 1
             mean = round(total / rounds, 2)
             print(mean)
@@ -138,7 +146,8 @@ class Measurement(QThread):
     # Does one round.
     #
     #   connection    the socket
-    #   returns       the speed in megabytes per second
+    #   returns       the speed in megabytes per second, or None if a packet
+    #                 didn't come: with UDP, the network may lose packets
     def measure(self, connection):
         # bytes([90]) is a byte with this value, and bytes(3) are three zeros.
         # JetOS answers with packets of the same size.
@@ -148,11 +157,13 @@ class Measurement(QThread):
         start = time.time()
         for i in range(PACKETS):
             print('receiving', i)
-            # Waits until a packet is here.
-            packet = connection.recv(LARGEST_PACKET)
-            if len(packet) == 0:
+            try:
+                # Waits until a packet is here, but not longer than TIMEOUT.
+                packet = connection.recv(LARGEST_PACKET)
+            except socket.timeout:
                 print('no packet !!!')
-            else:
+                return None
+            if len(packet) > 0:
                 # The first byte is its number.
                 print('recv packet ', packet[0])
         stop = time.time()
