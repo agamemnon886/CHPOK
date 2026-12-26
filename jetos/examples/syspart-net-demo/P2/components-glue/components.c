@@ -31,116 +31,110 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/glue.c.tpl, which are removed,
- * and was called glue_main_gen.c.
+ * and was called glue_main_gen.c. The layout is that of the other files.
  */
 
 /**
  * @file
- * The glue code of the components of a partition: the component
- * instances, their initialization and links, and the loop of their
- * activities.
+ * The glue code of the components of a partition: the component instances,
+ * their initialization and links, and the loop of their activities.
  */
 
 #include <lib/common.h>
+#include <net/ether.h>
+#include <net/udp.h>
 
-    #include <ARINC_SENDER.h>
-        ARINC_SENDER arinc_sender_1 = {
-            .state = {
-                .port_name = "UOUT",
-                .port_direction = DESTINATION,
-                // 14 + 20 + 8: the Ethernet, IPv4 and UDP headers.
-                .overhead = 42,
-                .port_max_message_size = 4096,
-                .is_queuing_port = 1,
-                .q_port_max_nb_messages = 150,
-            },
+#include <ARINC_SENDER.h>
+#include <UDP_IP_SENDER.h>
+#include <MAC_SENDER.h>
+#include <VIRTIO_NET_DEV.h>
+#include <ARP_ANSWERER.h>
+#include <MAC_RECEIVER.h>
+#include <UDP_RECEIVER.h>
+#include <ROUTER.h>
+#include <ARINC_RECEIVER.h>
 
-        };
+ARINC_SENDER arinc_sender_1 = {
+    .state = {
+        .port_name = "UOUT",
+        .port_direction = DESTINATION,
+        // The Ethernet, IPv4 and UDP headers.
+        .overhead = MAC_HEADER_SIZE + UDP_IP_HEADER_SIZE,
+        .port_max_message_size = 4096,
+        .is_queuing_port = 1,
+        .q_port_max_nb_messages = 150,
+    },
+};
 
-    #include <UDP_IP_SENDER.h>
-        UDP_IP_SENDER udp_ip_sender_1 = {
-            .state = {
-                .src_ip = IP_ADDR(192, 168, 56, 101),
-                .src_port = 10002,
-                .dst_ip = IP_ADDR(192, 168, 56, 1),
-                .dst_port = 10003,
-                .dst_mac = {0x42, 0xdc, 0xec, 0x47, 0x99, 0x4d},
-            },
+UDP_IP_SENDER udp_ip_sender_1 = {
+    .state = {
+        .src_ip = IP_ADDR(192, 168, 56, 101),
+        .src_port = 10002,
+        .dst_ip = IP_ADDR(192, 168, 56, 1),
+        .dst_port = 10003,
+        .dst_mac = {0x42, 0xdc, 0xec, 0x47, 0x99, 0x4d},
+    },
+};
 
-        };
+MAC_SENDER mac_sender_1 = {
+    .state = {
+        .src_mac = {0x52, 0x54, 0x00, 0x01, 0x02, 0x03},
+    },
+};
 
-    #include <MAC_SENDER.h>
-        MAC_SENDER mac_sender_1 = {
-            .state = {
-                .src_mac = {0x52, 0x54, 0x00, 0x01, 0x02, 0x03},
-            },
+VIRTIO_NET_DEV net_dev_1 = {
+    .state = {
+        .pci_bus = 0,
+        .pci_dev = 2,
+        .pci_fn = 0,
+    },
+};
 
-        };
+ARP_ANSWERER arp_answerer_1 = {
+    .state = {
+        .good_ips = {IP_ADDR(192, 168, 56, 101), IP_ADDR(192, 168, 56, 102)},
+        .good_ips_len = 2,
+        .src_mac = {0x52, 0x54, 0x00, 0x01, 0x02, 0x03},
+    },
+};
 
-    #include <VIRTIO_NET_DEV.h>
-        VIRTIO_NET_DEV net_dev_1 = {
-            .state = {
-                .pci_bus = 0,
-                .pci_dev = 2,
-                .pci_fn = 0,
-            },
+MAC_RECEIVER mac_receiver_1 = {
+    .state = {
+        .my_mac = {0x52, 0x54, 0x00, 0x01, 0x02, 0x03},
+    },
+};
 
-        };
+UDP_RECEIVER udp_receiver;
 
-    #include <ARP_ANSWERER.h>
-        ARP_ANSWERER arp_answerer_1 = {
-            .state = {
-                .good_ips = {IP_ADDR(192, 168, 56, 101),IP_ADDR(192, 168, 56, 102)},
-                .good_ips_len = 2,
-                .src_mac = {0x52, 0x54, 0x00, 0x01, 0x02, 0x03},
-            },
+// A port for each destination of the router.
+port_ops_t router_array_for_portArray[1];
 
-        };
+ROUTER router = {
+    .state = {
+        .map_ip_port_to_idx = {{IP_ADDR(192, 168, 56, 101), 10001}},
+        .map_ip_port_to_idx_len = 1,
+    },
+    .out = {
+        .portArray = (void *)router_array_for_portArray,
+    },
+};
 
-    #include <MAC_RECEIVER.h>
-        MAC_RECEIVER mac_receiver_1 = {
-            .state = {
-                .my_mac = {0x52, 0x54, 0x00, 0x01, 0x02, 0x03},
-            },
-
-        };
-
-    #include <UDP_RECEIVER.h>
-        UDP_RECEIVER udp_receiver;
-
-    #include <ROUTER.h>
-            port_ops_t router_array_for_portArray[1];
-        ROUTER router = {
-            .state = {
-                .map_ip_port_to_idx = {{IP_ADDR(192, 168, 56, 101), 10001}},
-                .map_ip_port_to_idx_len = 1,
-            },
-
-            .out = {
-                .portArray = (void *)router_array_for_portArray,
-            }
-        };
-
-    #include <ARINC_RECEIVER.h>
-        ARINC_RECEIVER arinc_receiver_1 = {
-            .state = {
-                .port_name = "UIN",
-                .port_direction = SOURCE,
-                .port_max_message_size = 4096,
-                .is_queuing_port = 1,
-                .q_port_max_nb_messages = 150,
-            },
-
-        };
-
-
+ARINC_RECEIVER arinc_receiver_1 = {
+    .state = {
+        .port_name = "UIN",
+        .port_direction = SOURCE,
+        .port_max_message_size = 4096,
+        .is_queuing_port = 1,
+        .q_port_max_nb_messages = 150,
+    },
+};
 
 /**
  * @funcname __components_init__
  *
  * @description
- * Initializes the components of the partition: each one, then the links
- * from their out ports to the in ports of other components.
+ * Initializes the components of the partition: each one, then the links from
+ * their out ports to the in ports of other components.
  *
  * @globals
  * @table
@@ -152,7 +146,8 @@
  * @row{mac_receiver_1, MAC_RECEIVER, The component instance mac_receiver_1}
  * @row{udp_receiver, UDP_RECEIVER, The component instance udp_receiver}
  * @row{router, ROUTER, The component instance router}
- * @row{arinc_receiver_1, ARINC_RECEIVER, The component instance arinc_receiver_1}
+ * @row{arinc_receiver_1, ARINC_RECEIVER, The component instance
+ *   arinc_receiver_1}
  * @endtable
  *
  * @locals
@@ -171,8 +166,10 @@
  * 6. Call @p{__MAC_RECEIVER_init__()} with the argument @p{&mac_receiver_1}.
  * 7. Call @p{__UDP_RECEIVER_init__()} with the argument @p{&udp_receiver}.
  * 8. Call @p{__ROUTER_init__()} with the argument @p{&router}.
- * 9. Call @p{__ARINC_RECEIVER_init__()} with the argument @p{&arinc_receiver_1}.
- * 10. Set @p{arinc_sender_1.out.portA.ops} to @p{&udp_ip_sender_1.in.portA.ops}.
+ * 9. Call @p{__ARINC_RECEIVER_init__()} with the argument
+ *    @p{&arinc_receiver_1}.
+ * 10. Set @p{arinc_sender_1.out.portA.ops} to
+ *     @p{&udp_ip_sender_1.in.portA.ops}.
  * 11. Set @p{arinc_sender_1.out.portA.owner} to @p{&udp_ip_sender_1}.
  * 12. Set @p{udp_ip_sender_1.out.portB.ops} to @p{&mac_sender_1.in.portA.ops}.
  * 13. Set @p{udp_ip_sender_1.out.portB.owner} to @p{&mac_sender_1}.
@@ -180,15 +177,18 @@
  * 15. Set @p{mac_sender_1.out.portB.owner} to @p{&net_dev_1}.
  * 16. Set @p{net_dev_1.out.portB.ops} to @p{&mac_receiver_1.in.portA.ops}.
  * 17. Set @p{net_dev_1.out.portB.owner} to @p{&mac_receiver_1}.
- * 18. Set @p{mac_receiver_1.out.port_ARP.ops} to @p{&arp_answerer_1.in.portA.ops}.
+ * 18. Set @p{mac_receiver_1.out.port_ARP.ops} to
+ *     @p{&arp_answerer_1.in.portA.ops}.
  * 19. Set @p{mac_receiver_1.out.port_ARP.owner} to @p{&arp_answerer_1}.
  * 20. Set @p{arp_answerer_1.out.portB.ops} to @p{&mac_sender_1.in.portA.ops}.
  * 21. Set @p{arp_answerer_1.out.portB.owner} to @p{&mac_sender_1}.
- * 22. Set @p{mac_receiver_1.out.port_UDP.ops} to @p{&udp_receiver.in.portA.ops}.
+ * 22. Set @p{mac_receiver_1.out.port_UDP.ops} to
+ *     @p{&udp_receiver.in.portA.ops}.
  * 23. Set @p{mac_receiver_1.out.port_UDP.owner} to @p{&udp_receiver}.
  * 24. Set @p{udp_receiver.out.portB.ops} to @p{&router.in.portA.ops}.
  * 25. Set @p{udp_receiver.out.portB.owner} to @p{&router}.
- * 26. Set @p{router.out.portArray[0].ops} to @p{&arinc_receiver_1.in.portA.ops}.
+ * 26. Set @p{router.out.portArray[0].ops} to
+ *     @p{&arinc_receiver_1.in.portA.ops}.
  * 27. Set @p{router.out.portArray[0].owner} to @p{&arinc_receiver_1}.
  *
  * @calls
@@ -204,52 +204,44 @@
  */
 void __components_init__(void)
 {
-            __ARINC_SENDER_init__(&arinc_sender_1);
+    __ARINC_SENDER_init__(&arinc_sender_1);
+    __UDP_IP_SENDER_init__(&udp_ip_sender_1);
+    __MAC_SENDER_init__(&mac_sender_1);
+    __VIRTIO_NET_DEV_init__(&net_dev_1);
+    __ARP_ANSWERER_init__(&arp_answerer_1);
+    __MAC_RECEIVER_init__(&mac_receiver_1);
+    __UDP_RECEIVER_init__(&udp_receiver);
+    __ROUTER_init__(&router);
+    __ARINC_RECEIVER_init__(&arinc_receiver_1);
 
-            __UDP_IP_SENDER_init__(&udp_ip_sender_1);
+    arinc_sender_1.out.portA.ops = &udp_ip_sender_1.in.portA.ops;
+    arinc_sender_1.out.portA.owner = &udp_ip_sender_1;
+    udp_ip_sender_1.out.portB.ops = &mac_sender_1.in.portA.ops;
+    udp_ip_sender_1.out.portB.owner = &mac_sender_1;
+    mac_sender_1.out.portB.ops = &net_dev_1.in.portA.ops;
+    mac_sender_1.out.portB.owner = &net_dev_1;
+    net_dev_1.out.portB.ops = &mac_receiver_1.in.portA.ops;
+    net_dev_1.out.portB.owner = &mac_receiver_1;
+    mac_receiver_1.out.port_ARP.ops = &arp_answerer_1.in.portA.ops;
+    mac_receiver_1.out.port_ARP.owner = &arp_answerer_1;
+    arp_answerer_1.out.portB.ops = &mac_sender_1.in.portA.ops;
+    arp_answerer_1.out.portB.owner = &mac_sender_1;
+    mac_receiver_1.out.port_UDP.ops = &udp_receiver.in.portA.ops;
+    mac_receiver_1.out.port_UDP.owner = &udp_receiver;
+    udp_receiver.out.portB.ops = &router.in.portA.ops;
+    udp_receiver.out.portB.owner = &router;
 
-            __MAC_SENDER_init__(&mac_sender_1);
-
-            __VIRTIO_NET_DEV_init__(&net_dev_1);
-
-            __ARP_ANSWERER_init__(&arp_answerer_1);
-
-            __MAC_RECEIVER_init__(&mac_receiver_1);
-
-            __UDP_RECEIVER_init__(&udp_receiver);
-
-            __ROUTER_init__(&router);
-
-            __ARINC_RECEIVER_init__(&arinc_receiver_1);
-
-
-        arinc_sender_1.out.portA.ops = &udp_ip_sender_1.in.portA.ops;
-        arinc_sender_1.out.portA.owner = &udp_ip_sender_1;
-        udp_ip_sender_1.out.portB.ops = &mac_sender_1.in.portA.ops;
-        udp_ip_sender_1.out.portB.owner = &mac_sender_1;
-        mac_sender_1.out.portB.ops = &net_dev_1.in.portA.ops;
-        mac_sender_1.out.portB.owner = &net_dev_1;
-        net_dev_1.out.portB.ops = &mac_receiver_1.in.portA.ops;
-        net_dev_1.out.portB.owner = &mac_receiver_1;
-        mac_receiver_1.out.port_ARP.ops = &arp_answerer_1.in.portA.ops;
-        mac_receiver_1.out.port_ARP.owner = &arp_answerer_1;
-        arp_answerer_1.out.portB.ops = &mac_sender_1.in.portA.ops;
-        arp_answerer_1.out.portB.owner = &mac_sender_1;
-        mac_receiver_1.out.port_UDP.ops = &udp_receiver.in.portA.ops;
-        mac_receiver_1.out.port_UDP.owner = &udp_receiver;
-        udp_receiver.out.portB.ops = &router.in.portA.ops;
-        udp_receiver.out.portB.owner = &router;
-        router.out.portArray[0].ops = &arinc_receiver_1.in.portA.ops;
-        router.out.portArray[0].owner = &arinc_receiver_1;
-
+    // The ports of the router.
+    router.out.portArray[0].ops = &arinc_receiver_1.in.portA.ops;
+    router.out.portArray[0].owner = &arinc_receiver_1;
 }
 
 /**
  * @funcname __components_activity__
  *
  * @description
- * The loop of the partition's components: forever, one step of the
- * activity of each component in turn.
+ * The loop of the partition's components: forever, one step of the activity of
+ * each component in turn.
  *
  * @globals
  * @table
@@ -261,7 +253,8 @@ void __components_init__(void)
  * @row{mac_receiver_1, MAC_RECEIVER, The component instance mac_receiver_1}
  * @row{udp_receiver, UDP_RECEIVER, The component instance udp_receiver}
  * @row{router, ROUTER, The component instance router}
- * @row{arinc_receiver_1, ARINC_RECEIVER, The component instance arinc_receiver_1}
+ * @row{arinc_receiver_1, ARINC_RECEIVER, The component instance
+ *   arinc_receiver_1}
  * @endtable
  *
  * @locals
@@ -273,24 +266,22 @@ void __components_init__(void)
  *
  * @design
  * 1. While @p 1 is true:
- *    1. Call @p{__ARINC_SENDER_activity__()} with the
- *       argument @p{&arinc_sender_1}.
- *    2. Call @p{__UDP_IP_SENDER_activity__()} with the
- *       argument @p{&udp_ip_sender_1}.
- *    3. Call @p{__MAC_SENDER_activity__()} with the
- *       argument @p{&mac_sender_1}.
- *    4. Call @p{__VIRTIO_NET_DEV_activity__()} with the
- *       argument @p{&net_dev_1}.
- *    5. Call @p{__ARP_ANSWERER_activity__()} with the
- *       argument @p{&arp_answerer_1}.
- *    6. Call @p{__MAC_RECEIVER_activity__()} with the
- *       argument @p{&mac_receiver_1}.
- *    7. Call @p{__UDP_RECEIVER_activity__()} with the
- *       argument @p{&udp_receiver}.
- *    8. Call @p{__ROUTER_activity__()} with the
- *       argument @p{&router}.
- *    9. Call @p{__ARINC_RECEIVER_activity__()} with the
- *       argument @p{&arinc_receiver_1}.
+ *    1. Call @p{__ARINC_SENDER_activity__()} with the argument
+ *       @p{&arinc_sender_1}.
+ *    2. Call @p{__UDP_IP_SENDER_activity__()} with the argument
+ *       @p{&udp_ip_sender_1}.
+ *    3. Call @p{__MAC_SENDER_activity__()} with the argument @p{&mac_sender_1}.
+ *    4. Call @p{__VIRTIO_NET_DEV_activity__()} with the argument
+ *       @p{&net_dev_1}.
+ *    5. Call @p{__ARP_ANSWERER_activity__()} with the argument
+ *       @p{&arp_answerer_1}.
+ *    6. Call @p{__MAC_RECEIVER_activity__()} with the argument
+ *       @p{&mac_receiver_1}.
+ *    7. Call @p{__UDP_RECEIVER_activity__()} with the argument
+ *       @p{&udp_receiver}.
+ *    8. Call @p{__ROUTER_activity__()} with the argument @p{&router}.
+ *    9. Call @p{__ARINC_RECEIVER_activity__()} with the argument
+ *       @p{&arinc_receiver_1}.
  *
  * @calls
  * - `__ARINC_SENDER_activity__()`
@@ -306,15 +297,14 @@ void __components_init__(void)
 void __components_activity__(void)
 {
     while (1) {
-                __ARINC_SENDER_activity__(&arinc_sender_1);
-                __UDP_IP_SENDER_activity__(&udp_ip_sender_1);
-                __MAC_SENDER_activity__(&mac_sender_1);
-                __VIRTIO_NET_DEV_activity__(&net_dev_1);
-                __ARP_ANSWERER_activity__(&arp_answerer_1);
-                __MAC_RECEIVER_activity__(&mac_receiver_1);
-                __UDP_RECEIVER_activity__(&udp_receiver);
-                __ROUTER_activity__(&router);
-                __ARINC_RECEIVER_activity__(&arinc_receiver_1);
+        __ARINC_SENDER_activity__(&arinc_sender_1);
+        __UDP_IP_SENDER_activity__(&udp_ip_sender_1);
+        __MAC_SENDER_activity__(&mac_sender_1);
+        __VIRTIO_NET_DEV_activity__(&net_dev_1);
+        __ARP_ANSWERER_activity__(&arp_answerer_1);
+        __MAC_RECEIVER_activity__(&mac_receiver_1);
+        __UDP_RECEIVER_activity__(&udp_receiver);
+        __ROUTER_activity__(&router);
+        __ARINC_RECEIVER_activity__(&arinc_receiver_1);
     }
-
 }

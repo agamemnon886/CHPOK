@@ -45,40 +45,34 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.c.tpl, which are
- * removed, and was called ARINC_SENDER_gen.c.
+ * removed, and was called ARINC_SENDER_gen.c. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 /**
  * @file
- * The glue code of the component ARINC_SENDER: the wrappers of its
- * in ports, the calls of its out ports, and its init and activity
- * functions.
+ * The glue code of the component ARINC_SENDER: the calls of its out ports, and
+ * its init and activity functions.
  */
 
 #include <lib/common.h>
+
 #include "ARINC_SENDER.h"
-
-
-
-
-
-
-
 
 /**
  * @funcname ARINC_SENDER_call_portA_send
  *
  * @description
- * Calls the send operation of the component linked to the out
- * port portA; a port that
- * isn't linked is reported (a configuration error).
+ * Calls the send operation of the component that is linked to the out port
+ * portA. A port that isn't linked is reported (a configuration error).
  *
  * @params
  * @table
  * @row{self, ARINC_SENDER *, [in] The component.}
- * @row{arg1, char *, [in,out] Argument 1 of send.}
- * @row{arg2, size_t, [in] Argument 2 of send.}
- * @row{arg3, size_t, [in] Argument 3 of send.}
+ * @row{payload, char *, [in,out] The payload.}
+ * @row{size, size_t, [in] Its size.}
+ * @row{max_backstep, size_t, [in] The room before the payload for the headers.}
  * @endtable
  *
  * @return The result of the operation.
@@ -99,31 +93,31 @@
  *       @p{"WRONG CONFIG: out port portA of component "}
  *       @p{"ARINC_SENDER was not initialized\n"}.
  * 2. Call the function @p{self->out.portA.ops->send} with the arguments
- *    @p{self->out.portA.owner},
- *    @p{arg1},
- *    @p{arg2} and
- *    @p{arg3}, and return its result.
+ *    @p{self->out.portA.owner}, @p payload, @p size and @p max_backstep, and
+ *    return its result.
  *
  * @calls
  * - printf()
  * - `self->out.portA.ops->send()` (indirect)
  */
-      int32_t ARINC_SENDER_call_portA_send(ARINC_SENDER *self, char * arg1, size_t arg2, size_t arg3)
-      {
-         if (self->out.portA.ops == NULL) {
-             (void) printf("WRONG CONFIG: out port portA of component "
-                           "ARINC_SENDER was not initialized\n");
-             //fatal_error?
-         }
-         return self->out.portA.ops->send(self->out.portA.owner, arg1, arg2, arg3);
-      }
+int32_t ARINC_SENDER_call_portA_send(ARINC_SENDER *self, char *payload,
+    size_t size, size_t max_backstep)
+{
+    if (self->out.portA.ops == NULL) {
+        (void) printf("WRONG CONFIG: out port portA of component "
+                      "ARINC_SENDER was not initialized\n");
+        // fatal_error?
+    }
+    return self->out.portA.ops->send(self->out.portA.owner, payload, size,
+        max_backstep);
+}
+
 /**
  * @funcname ARINC_SENDER_call_portA_flush
  *
  * @description
- * Calls the flush operation of the component linked to the out
- * port portA; a port that
- * isn't linked is reported (a configuration error).
+ * Calls the flush operation of the component that is linked to the out port
+ * portA. A port that isn't linked is reported (a configuration error).
  *
  * @params
  * @table
@@ -154,24 +148,22 @@
  * - printf()
  * - `self->out.portA.ops->flush()` (indirect)
  */
-      int32_t ARINC_SENDER_call_portA_flush(ARINC_SENDER *self)
-      {
-         if (self->out.portA.ops == NULL) {
-             (void) printf("WRONG CONFIG: out port portA of component "
-                           "ARINC_SENDER was not initialized\n");
-             //fatal_error?
-         }
-         return self->out.portA.ops->flush(self->out.portA.owner);
-      }
-
+int32_t ARINC_SENDER_call_portA_flush(ARINC_SENDER *self)
+{
+    if (self->out.portA.ops == NULL) {
+        (void) printf("WRONG CONFIG: out port portA of component "
+                      "ARINC_SENDER was not initialized\n");
+        // fatal_error?
+    }
+    return self->out.portA.ops->flush(self->out.portA.owner);
+}
 
 /**
  * @funcname __ARINC_SENDER_init__
  *
  * @description
- * Initializes the component (from the glue code at partition start): the
- * operations of its in ports, then its init
- * function arinc_sender_init().
+ * Initializes the component (from the glue code at partition start): calls its
+ * init function arinc_sender_init().
  *
  * @params
  * @table
@@ -196,17 +188,15 @@
  */
 void __ARINC_SENDER_init__(ARINC_SENDER *self)
 {
-
-        arinc_sender_init(self);
+    arinc_sender_init(self);
 }
 
 /**
  * @funcname __ARINC_SENDER_activity__
  *
  * @description
- * One step of the component's activity (called in the loop of the glue
- * code): its activity function
- * arinc_sender_activity().
+ * One step of the component's activity (called in the loop of the glue code):
+ * its activity function arinc_sender_activity().
  *
  * @params
  * @table
@@ -231,5 +221,5 @@ void __ARINC_SENDER_init__(ARINC_SENDER *self)
  */
 void __ARINC_SENDER_activity__(ARINC_SENDER *self)
 {
-        arinc_sender_activity(self);
+    arinc_sender_activity(self);
 }

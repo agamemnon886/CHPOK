@@ -45,36 +45,38 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.c.tpl, which are
- * removed, and was called ARINC_RECEIVER_gen.c.
+ * removed, and was called ARINC_RECEIVER_gen.c. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 /**
  * @file
- * The glue code of the component ARINC_RECEIVER: the wrappers of its
- * in ports, the calls of its out ports, and its init and activity
- * functions.
+ * The glue code of the component ARINC_RECEIVER: the wrappers of its in ports,
+ * and its init and activity functions.
  */
 
 #include <lib/common.h>
+
 #include "ARINC_RECEIVER.h"
 
-
-
-
-
+/*
+ * MISRA C:2025 Rule 11.5 deviation (this file): a port passes the component as
+ * a self_t * (void *), which the wrappers convert to the type of the component.
+ */
 
 /**
  * @funcname wrapper_arinc_receive_message
  *
  * @description
- * The handle operation of the in port portA: calls
- * arinc_receive_message() of the component.
+ * The handle operation of the in port portA: calls arinc_receive_message() of
+ * the component.
  *
  * @params
  * @table
- * @row{arg0, self_t *, [in] The component.}
- * @row{arg1, const char *, [in] Argument 1 of handle.}
- * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @row{self, self_t *, [in] The component.}
+ * @row{payload, const char *, [in] The message.}
+ * @row{payload_size, size_t, [in] Its length.}
  * @endtable
  *
  * @return The result of arinc_receive_message().
@@ -91,30 +93,24 @@
  *
  * @design
  * 1. Call @p arinc_receive_message() with the arguments
- *    @p{(ARINC_RECEIVER*) arg0},
- *    @p{arg1} and
- *    @p{arg2}, and return its result.
+ *    @p{(ARINC_RECEIVER *)self}, @p payload and @p payload_size, and return its
+ *    result.
  *
  * @calls
  * - arinc_receive_message()
  */
-    static int32_t wrapper_arinc_receive_message(
-        self_t *arg0, const char * arg1, size_t arg2)
-    {
-        return arinc_receive_message((ARINC_RECEIVER*) arg0, arg1, arg2);
-    }
-
-
-
-
+static int32_t wrapper_arinc_receive_message(self_t *self, const char *payload,
+    size_t payload_size)
+{
+    return arinc_receive_message((ARINC_RECEIVER *)self, payload, payload_size);
+}
 
 /**
  * @funcname __ARINC_RECEIVER_init__
  *
  * @description
  * Initializes the component (from the glue code at partition start): the
- * operations of its in ports, then its init
- * function arinc_receiver_init().
+ * operations of its in ports, then its init function arinc_receiver_init().
  *
  * @params
  * @table
@@ -140,17 +136,17 @@
  */
 void __ARINC_RECEIVER_init__(ARINC_RECEIVER *self)
 {
-            self->in.portA.ops.handle = wrapper_arinc_receive_message;
+    self->in.portA.ops.handle = wrapper_arinc_receive_message;
 
-        arinc_receiver_init(self);
+    arinc_receiver_init(self);
 }
 
 /**
  * @funcname __ARINC_RECEIVER_activity__
  *
  * @description
- * One step of the component's activity (called in the loop of the glue
- * code): the component has none.
+ * One step of the component's activity (called in the loop of the glue code):
+ * the component has none.
  *
  * @params
  * @table
@@ -168,12 +164,12 @@ void __ARINC_RECEIVER_init__(ARINC_RECEIVER *self)
  * @llr
  *
  * @design
- * 1. Mark @p self as not used.
+ * 1. Do nothing.
  *
  * @calls
  * None.
  */
 void __ARINC_RECEIVER_activity__(ARINC_RECEIVER *self)
 {
-        (void) self; // the component has no activity
+    (void) self; // the component has no activity
 }

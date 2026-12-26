@@ -45,38 +45,39 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.c.tpl, which are
- * removed, and was called ROUTER_gen.c.
+ * removed, and was called ROUTER_gen.c. The layout is that of the other files,
+ * and the parameters have names of their own (they were arg1, arg2, ...).
  */
 
 /**
  * @file
- * The glue code of the component ROUTER: the wrappers of its
- * in ports, the calls of its out ports, and its init and activity
- * functions.
+ * The glue code of the component ROUTER: the wrappers of its in ports, the
+ * calls of its out ports, and its init and activity functions.
  */
 
 #include <lib/common.h>
+
 #include "ROUTER.h"
 
-
-
-
-
+/*
+ * MISRA C:2025 Rule 11.5 deviation (this file): a port passes the component as
+ * a self_t * (void *), which the wrappers convert to the type of the component.
+ */
 
 /**
  * @funcname wrapper_receive_packet
  *
  * @description
- * The udp_message_handle operation of the in port portA: calls
- * receive_packet() of the component.
+ * The udp_message_handle operation of the in port portA: calls receive_packet()
+ * of the component.
  *
  * @params
  * @table
- * @row{arg0, self_t *, [in] The component.}
- * @row{arg1, const char *, [in] Argument 1 of udp_message_handle.}
- * @row{arg2, size_t, [in] Argument 2 of udp_message_handle.}
- * @row{arg3, uint32_t, [in] Argument 3 of udp_message_handle.}
- * @row{arg4, uint16_t, [in] Argument 4 of udp_message_handle.}
+ * @row{self, self_t *, [in] The component.}
+ * @row{payload, const char *, [in] The UDP payload.}
+ * @row{payload_size, size_t, [in] Its size.}
+ * @row{ip, uint32_t, [in] The destination IP address.}
+ * @row{port, uint16_t, [in] The destination port.}
  * @endtable
  *
  * @return The result of receive_packet().
@@ -92,38 +93,32 @@
  * @llr
  *
  * @design
- * 1. Call @p receive_packet() with the arguments
- *    @p{(ROUTER*) arg0},
- *    @p{arg1},
- *    @p{arg2},
- *    @p{arg3} and
- *    @p{arg4}, and return its result.
+ * 1. Call @p receive_packet() with the arguments @p{(ROUTER *)self},
+ *    @p payload, @p payload_size, @p ip and @p port, and return its result.
  *
  * @calls
  * - receive_packet()
  */
-    static int32_t wrapper_receive_packet(
-        self_t *arg0, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4)
-    {
-        return receive_packet((ROUTER*) arg0, arg1, arg2, arg3, arg4);
-    }
-
-
+static int32_t wrapper_receive_packet(self_t *self, const char *payload,
+    size_t payload_size, uint32_t ip, uint16_t port)
+{
+    return receive_packet((ROUTER *)self, payload, payload_size, ip, port);
+}
 
 /**
  * @funcname ROUTER_call_portArray_handle_by_index
  *
  * @description
- * Calls the handle operation of the component linked to the out
- * port portArray at an index; a port that
- * isn't linked is reported (a configuration error).
+ * Calls the handle operation of the component that is linked to an element of
+ * the out port portArray. An element that isn't linked is reported (a
+ * configuration error).
  *
  * @params
  * @table
  * @row{idx, int32_t, [in] The index in the port array.}
  * @row{self, ROUTER *, [in] The component.}
- * @row{arg1, const char *, [in] Argument 1 of handle.}
- * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @row{msg, const char *, [in] The message.}
+ * @row{size, size_t, [in] Its size.}
  * @endtable
  *
  * @return The result of the operation.
@@ -143,25 +138,25 @@
  *    1. Call @p printf() with the argument
  *       @p{"WRONG CONFIG: out port portArray of component "}
  *       @p{"ROUTER was not initialized\n"}.
- * 2. Call the function @p{self->out.portArray[idx].ops->handle} with the arguments
- *    @p{self->out.portArray[idx].owner},
- *    @p{arg1} and
- *    @p{arg2}, and return its result.
+ * 2. Call the function @p{self->out.portArray[idx].ops->handle} with the
+ *    arguments @p{self->out.portArray[idx].owner}, @p msg and @p size, and
+ *    return its result.
  *
  * @calls
  * - printf()
  * - `self->out.portArray[idx].ops->handle()` (indirect)
  */
-      int32_t ROUTER_call_portArray_handle_by_index(int32_t idx, ROUTER *self, const char * arg1, size_t arg2)
-      {
-         if (self->out.portArray[idx].ops == NULL) {
-             (void) printf("WRONG CONFIG: out port portArray of component "
-                           "ROUTER was not initialized\n");
-             //fatal_error?
-         }
-         return self->out.portArray[idx].ops->handle(self->out.portArray[idx].owner, arg1, arg2);
-      }
-
+int32_t ROUTER_call_portArray_handle_by_index(int32_t idx, ROUTER *self,
+    const char *msg, size_t size)
+{
+    if (self->out.portArray[idx].ops == NULL) {
+        (void) printf("WRONG CONFIG: out port portArray of component "
+                      "ROUTER was not initialized\n");
+        // fatal_error?
+    }
+    return self->out.portArray[idx].ops->handle(self->out.portArray[idx].owner,
+        msg, size);
+}
 
 /**
  * @funcname __ROUTER_init__
@@ -186,23 +181,23 @@
  * @llr
  *
  * @design
- * 1. Set @p{self->in.portA.ops.udp_message_handle} to @p{wrapper_receive_packet}.
+ * 1. Set @p{self->in.portA.ops.udp_message_handle} to
+ *    @p{wrapper_receive_packet}.
  *
  * @calls
  * None.
  */
 void __ROUTER_init__(ROUTER *self)
 {
-            self->in.portA.ops.udp_message_handle = wrapper_receive_packet;
-
+    self->in.portA.ops.udp_message_handle = wrapper_receive_packet;
 }
 
 /**
  * @funcname __ROUTER_activity__
  *
  * @description
- * One step of the component's activity (called in the loop of the glue
- * code): the component has none.
+ * One step of the component's activity (called in the loop of the glue code):
+ * the component has none.
  *
  * @params
  * @table
@@ -220,12 +215,12 @@ void __ROUTER_init__(ROUTER *self)
  * @llr
  *
  * @design
- * 1. Mark @p self as not used.
+ * 1. Do nothing.
  *
  * @calls
  * None.
  */
 void __ROUTER_activity__(ROUTER *self)
 {
-        (void) self; // the component has no activity
+    (void) self; // the component has no activity
 }

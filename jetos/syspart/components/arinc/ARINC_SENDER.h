@@ -42,18 +42,18 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.h.tpl, which are
- * removed, and was called ARINC_SENDER_gen.h.
+ * removed, and was called ARINC_SENDER_gen.h. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 #ifndef ARINC_SENDER_H
 #define ARINC_SENDER_H
 
-    #include <arinc653/queueing.h>
-    #include <arinc653/sampling.h>
-    #include <port_info.h>
-
-
-    #include <interfaces/preallocated_sender.h>
+#include <arinc653/queueing.h>
+#include <arinc653/sampling.h>
+#include <port_info.h>
+#include <interfaces/preallocated_sender.h>
 
 /**
  * @typename ARINC_SENDER_state
@@ -62,65 +62,56 @@
  * The state of an instance of the ARINC_SENDER component.
  */
 typedef struct {
-    NAME_TYPE port_name;
-    /**< The name of the ARINC 653 port. */
+    NAME_TYPE port_name; /**< The name of the ARINC 653 port. */
+    /**
+     * The direction of the port (DESTINATION: the partition receives on it).
+     */
     PORT_DIRECTION_TYPE port_direction;
-    /**< The direction of the port (DESTINATION: the partition receives on
-     * it). */
+    /** The room before a message for the headers (max_backstep). */
     uint32_t overhead;
-    /**< The room before a message for the headers (max_backstep). */
+    /** The maximum size of a message of the port. */
     MESSAGE_SIZE_TYPE port_max_message_size;
-    /**< The maximum size of a message of the port. */
+    /** Non-zero for a queuing port, zero for a sampling port. */
     int32_t is_queuing_port;
-    /**< Non-zero for a queuing port, zero for a sampling port. */
+    /** The capacity of a queuing port, in messages. */
     MESSAGE_RANGE_TYPE q_port_max_nb_messages;
-    /**< The capacity of a queuing port, in messages. */
+    /** The identifier of the port (set by arinc_sender_init()). */
     APEX_INTEGER port_id;
-    /**< The identifier of the port (set by arinc_sender_init()). */
-    sys_port_data_t * port_buffer;
-    /**< The buffer of a message, with its room for the headers (set by
-     * arinc_sender_init()). */
-}ARINC_SENDER_state;
+    /**
+     * The buffer of a message, with its room for the headers (set by
+     * arinc_sender_init()).
+     */
+    sys_port_data_t *port_buffer;
+} ARINC_SENDER_state;
 
 /**
  * @typename ARINC_SENDER
  *
  * @description
- * An instance of the ARINC_SENDER component: its state and its
- * ports.
- * It reads the messages of an ARINC 653 port of the partition (queuing or
- * sampling) in its activity and sends them on (portA), with room before
- * each for the headers of the components below.
+ * An instance of the ARINC_SENDER component: its state and its ports. It reads
+ * the messages of an ARINC 653 port of the partition (queuing or sampling) in
+ * its activity and sends them on (portA), with room before each for the headers
+ * of the components below.
  */
 typedef struct {
     ARINC_SENDER_state state; /**< The state of the instance. */
     struct {
-            struct {
-                preallocated_sender *ops;
-                self_t *owner;
-            } portA;
+        struct {
+            preallocated_sender *ops;
+            self_t *owner;
+        } portA;
     } out;
     /**< The out ports, each with the operations of the component it is
-     * connected to and that component (owner):
-     * portA (preallocated_sender). */
+     * connected to and that component (owner): portA (preallocated_sender). */
 } ARINC_SENDER;
 
-
 /** @prototypes */
+int32_t ARINC_SENDER_call_portA_send(ARINC_SENDER *self, char *payload,
+    size_t size, size_t max_backstep);
+int32_t ARINC_SENDER_call_portA_flush(ARINC_SENDER *self);
 
-
-      int32_t
-      ARINC_SENDER_call_portA_send(
-          ARINC_SENDER *self, char * arg1, size_t arg2, size_t arg3);
-      int32_t
-      ARINC_SENDER_call_portA_flush(
-          ARINC_SENDER *self);
-
-
-
-    void arinc_sender_init(ARINC_SENDER *self);
-
-    void arinc_sender_activity(ARINC_SENDER *self);
+void arinc_sender_init(ARINC_SENDER *self);
+void arinc_sender_activity(ARINC_SENDER *self);
 
 /*
  * MISRA C:2025 Rule 5.10 deviation: the glue code of a partition calls the
@@ -130,5 +121,4 @@ void __ARINC_SENDER_init__(ARINC_SENDER *self);
 void __ARINC_SENDER_activity__(ARINC_SENDER *self);
 /** @endprototypes */
 
-
-#endif
+#endif /* ARINC_SENDER_H */

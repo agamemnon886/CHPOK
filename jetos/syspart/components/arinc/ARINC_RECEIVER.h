@@ -42,18 +42,18 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.h.tpl, which are
- * removed, and was called ARINC_RECEIVER_gen.h.
+ * removed, and was called ARINC_RECEIVER_gen.h. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 #ifndef ARINC_RECEIVER_H
 #define ARINC_RECEIVER_H
 
-    #include <arinc653/queueing.h>
-    #include <arinc653/sampling.h>
-    #include <port_info.h>
-
-    #include <interfaces/message_handler.h>
-
+#include <arinc653/queueing.h>
+#include <arinc653/sampling.h>
+#include <port_info.h>
+#include <interfaces/message_handler.h>
 
 /**
  * @typename ARINC_RECEIVER_state
@@ -62,51 +62,43 @@
  * The state of an instance of the ARINC_RECEIVER component.
  */
 typedef struct {
-    NAME_TYPE port_name;
-    /**< The name of the ARINC 653 port. */
+    NAME_TYPE port_name; /**< The name of the ARINC 653 port. */
+    /** The direction of the port (SOURCE: the partition sends on it). */
     PORT_DIRECTION_TYPE port_direction;
-    /**< The direction of the port (SOURCE: the partition sends on it). */
+    /** The maximum size of a message of the port. */
     MESSAGE_SIZE_TYPE port_max_message_size;
-    /**< The maximum size of a message of the port. */
+    /** Non-zero for a queuing port, zero for a sampling port. */
     int32_t is_queuing_port;
-    /**< Non-zero for a queuing port, zero for a sampling port. */
+    /** The capacity of a queuing port, in messages. */
     MESSAGE_RANGE_TYPE q_port_max_nb_messages;
-    /**< The capacity of a queuing port, in messages. */
+    /** The identifier of the port (set by arinc_receiver_init()). */
     APEX_INTEGER port_id;
-    /**< The identifier of the port (set by arinc_receiver_init()). */
-}ARINC_RECEIVER_state;
+} ARINC_RECEIVER_state;
 
 /**
  * @typename ARINC_RECEIVER
  *
  * @description
- * An instance of the ARINC_RECEIVER component: its state and its
- * ports.
- * It writes the messages it receives (portA) to an ARINC 653 port of the
- * partition (queuing or sampling).
+ * An instance of the ARINC_RECEIVER component: its state and its ports. It
+ * writes the messages it receives (portA) to an ARINC 653 port of the partition
+ * (queuing or sampling).
  */
 typedef struct {
     ARINC_RECEIVER_state state; /**< The state of the instance. */
     struct {
-            struct {
-                message_handler ops;
-            } portA;
+        struct {
+            message_handler ops;
+        } portA;
     } in;
     /**< The in ports, each with the operations of its interface that the
      * component implements: portA (message_handler). */
 } ARINC_RECEIVER;
 
-
 /** @prototypes */
+int32_t arinc_receive_message(ARINC_RECEIVER *self, const char *payload,
+    size_t payload_size);
 
-      int32_t arinc_receive_message(
-          ARINC_RECEIVER *self, const char * arg1, size_t arg2);
-
-
-
-
-    void arinc_receiver_init(ARINC_RECEIVER *self);
-
+void arinc_receiver_init(ARINC_RECEIVER *self);
 
 /*
  * MISRA C:2025 Rule 5.10 deviation: the glue code of a partition calls the
@@ -116,5 +108,4 @@ void __ARINC_RECEIVER_init__(ARINC_RECEIVER *self);
 void __ARINC_RECEIVER_activity__(ARINC_RECEIVER *self);
 /** @endprototypes */
 
-
-#endif
+#endif /* ARINC_RECEIVER_H */

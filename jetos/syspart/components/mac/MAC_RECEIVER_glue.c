@@ -45,36 +45,38 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.c.tpl, which are
- * removed, and was called MAC_RECEIVER_gen.c.
+ * removed, and was called MAC_RECEIVER_gen.c. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 /**
  * @file
- * The glue code of the component MAC_RECEIVER: the wrappers of its
- * in ports, the calls of its out ports, and its init and activity
- * functions.
+ * The glue code of the component MAC_RECEIVER: the wrappers of its in ports,
+ * the calls of its out ports, and its init and activity functions.
  */
 
 #include <lib/common.h>
+
 #include "MAC_RECEIVER.h"
 
-
-
-
-
+/*
+ * MISRA C:2025 Rule 11.5 deviation (this file): a port passes the component as
+ * a self_t * (void *), which the wrappers convert to the type of the component.
+ */
 
 /**
  * @funcname wrapper_mac_receive
  *
  * @description
- * The handle operation of the in port portA: calls
- * mac_receive() of the component.
+ * The handle operation of the in port portA: calls mac_receive() of the
+ * component.
  *
  * @params
  * @table
- * @row{arg0, self_t *, [in] The component.}
- * @row{arg1, const char *, [in] Argument 1 of handle.}
- * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @row{self, self_t *, [in] The component.}
+ * @row{data, const char *, [in] The frame.}
+ * @row{len, size_t, [in] Its length.}
  * @endtable
  *
  * @return The result of mac_receive().
@@ -90,35 +92,29 @@
  * @llr
  *
  * @design
- * 1. Call @p mac_receive() with the arguments
- *    @p{(MAC_RECEIVER*) arg0},
- *    @p{arg1} and
- *    @p{arg2}, and return its result.
+ * 1. Call @p mac_receive() with the arguments @p{(MAC_RECEIVER *)self}, @p data
+ *    and @p len, and return its result.
  *
  * @calls
  * - mac_receive()
  */
-    static int32_t wrapper_mac_receive(
-        self_t *arg0, const char * arg1, size_t arg2)
-    {
-        return mac_receive((MAC_RECEIVER*) arg0, arg1, arg2);
-    }
-
-
+static int32_t wrapper_mac_receive(self_t *self, const char *data, size_t len)
+{
+    return mac_receive((MAC_RECEIVER *)self, data, len);
+}
 
 /**
  * @funcname MAC_RECEIVER_call_port_UDP_handle
  *
  * @description
- * Calls the handle operation of the component linked to the out
- * port port_UDP; a port that
- * isn't linked is reported (a configuration error).
+ * Calls the handle operation of the component that is linked to the out port
+ * port_UDP. A port that isn't linked is reported (a configuration error).
  *
  * @params
  * @table
  * @row{self, MAC_RECEIVER *, [in] The component.}
- * @row{arg1, const char *, [in] Argument 1 of handle.}
- * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @row{msg, const char *, [in] The message.}
+ * @row{size, size_t, [in] Its size.}
  * @endtable
  *
  * @return The result of the operation.
@@ -139,36 +135,35 @@
  *       @p{"WRONG CONFIG: out port port_UDP of component "}
  *       @p{"MAC_RECEIVER was not initialized\n"}.
  * 2. Call the function @p{self->out.port_UDP.ops->handle} with the arguments
- *    @p{self->out.port_UDP.owner},
- *    @p{arg1} and
- *    @p{arg2}, and return its result.
+ *    @p{self->out.port_UDP.owner}, @p msg and @p size, and return its result.
  *
  * @calls
  * - printf()
  * - `self->out.port_UDP.ops->handle()` (indirect)
  */
-      int32_t MAC_RECEIVER_call_port_UDP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
-      {
-         if (self->out.port_UDP.ops == NULL) {
-             (void) printf("WRONG CONFIG: out port port_UDP of component "
-                           "MAC_RECEIVER was not initialized\n");
-             //fatal_error?
-         }
-         return self->out.port_UDP.ops->handle(self->out.port_UDP.owner, arg1, arg2);
-      }
+int32_t MAC_RECEIVER_call_port_UDP_handle(MAC_RECEIVER *self, const char *msg,
+    size_t size)
+{
+    if (self->out.port_UDP.ops == NULL) {
+        (void) printf("WRONG CONFIG: out port port_UDP of component "
+                      "MAC_RECEIVER was not initialized\n");
+        // fatal_error?
+    }
+    return self->out.port_UDP.ops->handle(self->out.port_UDP.owner, msg, size);
+}
+
 /**
  * @funcname MAC_RECEIVER_call_port_ARP_handle
  *
  * @description
- * Calls the handle operation of the component linked to the out
- * port port_ARP; a port that
- * isn't linked is reported (a configuration error).
+ * Calls the handle operation of the component that is linked to the out port
+ * port_ARP. A port that isn't linked is reported (a configuration error).
  *
  * @params
  * @table
  * @row{self, MAC_RECEIVER *, [in] The component.}
- * @row{arg1, const char *, [in] Argument 1 of handle.}
- * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @row{msg, const char *, [in] The message.}
+ * @row{size, size_t, [in] Its size.}
  * @endtable
  *
  * @return The result of the operation.
@@ -189,24 +184,22 @@
  *       @p{"WRONG CONFIG: out port port_ARP of component "}
  *       @p{"MAC_RECEIVER was not initialized\n"}.
  * 2. Call the function @p{self->out.port_ARP.ops->handle} with the arguments
- *    @p{self->out.port_ARP.owner},
- *    @p{arg1} and
- *    @p{arg2}, and return its result.
+ *    @p{self->out.port_ARP.owner}, @p msg and @p size, and return its result.
  *
  * @calls
  * - printf()
  * - `self->out.port_ARP.ops->handle()` (indirect)
  */
-      int32_t MAC_RECEIVER_call_port_ARP_handle(MAC_RECEIVER *self, const char * arg1, size_t arg2)
-      {
-         if (self->out.port_ARP.ops == NULL) {
-             (void) printf("WRONG CONFIG: out port port_ARP of component "
-                           "MAC_RECEIVER was not initialized\n");
-             //fatal_error?
-         }
-         return self->out.port_ARP.ops->handle(self->out.port_ARP.owner, arg1, arg2);
-      }
-
+int32_t MAC_RECEIVER_call_port_ARP_handle(MAC_RECEIVER *self, const char *msg,
+    size_t size)
+{
+    if (self->out.port_ARP.ops == NULL) {
+        (void) printf("WRONG CONFIG: out port port_ARP of component "
+                      "MAC_RECEIVER was not initialized\n");
+        // fatal_error?
+    }
+    return self->out.port_ARP.ops->handle(self->out.port_ARP.owner, msg, size);
+}
 
 /**
  * @funcname __MAC_RECEIVER_init__
@@ -238,16 +231,15 @@
  */
 void __MAC_RECEIVER_init__(MAC_RECEIVER *self)
 {
-            self->in.portA.ops.handle = wrapper_mac_receive;
-
+    self->in.portA.ops.handle = wrapper_mac_receive;
 }
 
 /**
  * @funcname __MAC_RECEIVER_activity__
  *
  * @description
- * One step of the component's activity (called in the loop of the glue
- * code): the component has none.
+ * One step of the component's activity (called in the loop of the glue code):
+ * the component has none.
  *
  * @params
  * @table
@@ -265,12 +257,12 @@ void __MAC_RECEIVER_init__(MAC_RECEIVER *self)
  * @llr
  *
  * @design
- * 1. Mark @p self as not used.
+ * 1. Do nothing.
  *
  * @calls
  * None.
  */
 void __MAC_RECEIVER_activity__(MAC_RECEIVER *self)
 {
-        (void) self; // the component has no activity
+    (void) self; // the component has no activity
 }

@@ -42,17 +42,16 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.h.tpl, which are
- * removed, and was called MAC_RECEIVER_gen.h.
+ * removed, and was called MAC_RECEIVER_gen.h. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 #ifndef MAC_RECEIVER_H
 #define MAC_RECEIVER_H
 
-
-    #include <interfaces/message_handler.h>
-
-    #include <interfaces/message_handler.h>
-    #include <interfaces/message_handler.h>
+#include <net/ether.h>
+#include <interfaces/message_handler.h>
 
 /**
  * @typename MAC_RECEIVER_state
@@ -61,60 +60,52 @@
  * The state of an instance of the MAC_RECEIVER component.
  */
 typedef struct {
-    uint8_t my_mac[6];
-    /**< The MAC address of the frames it accepts (their destination),
-     * besides the multicast ones. */
-}MAC_RECEIVER_state;
+    /**
+     * The MAC address of the frames it accepts (their destination), besides the
+     * multicast ones.
+     */
+    uint8_t my_mac[ETH_ALEN];
+} MAC_RECEIVER_state;
 
 /**
  * @typename MAC_RECEIVER
  *
  * @description
- * An instance of the MAC_RECEIVER component: its state and its
- * ports.
- * It checks the Ethernet header of the frames it receives (portA) and
- * passes their payload to the UDP (port_UDP) or ARP (port_ARP) component.
+ * An instance of the MAC_RECEIVER component: its state and its ports. It checks
+ * the Ethernet header of the frames it receives (portA) and passes their
+ * payload to the UDP (port_UDP) or ARP (port_ARP) component.
  */
 typedef struct {
     MAC_RECEIVER_state state; /**< The state of the instance. */
     struct {
-            struct {
-                message_handler ops;
-            } portA;
+        struct {
+            message_handler ops;
+        } portA;
     } in;
     /**< The in ports, each with the operations of its interface that the
      * component implements: portA (message_handler). */
     struct {
-            struct {
-                message_handler *ops;
-                self_t *owner;
-            } port_UDP;
-            struct {
-                message_handler *ops;
-                self_t *owner;
-            } port_ARP;
+        struct {
+            message_handler *ops;
+            self_t *owner;
+        } port_UDP;
+        struct {
+            message_handler *ops;
+            self_t *owner;
+        } port_ARP;
     } out;
     /**< The out ports, each with the operations of the component it is
-     * connected to and that component (owner):
-     * port_UDP (message_handler), port_ARP (message_handler). */
+     * connected to and that component (owner): port_UDP (message_handler),
+     * port_ARP (message_handler). */
 } MAC_RECEIVER;
 
-
 /** @prototypes */
+int32_t mac_receive(MAC_RECEIVER *self, const char *data, size_t len);
 
-      int32_t mac_receive(
-          MAC_RECEIVER *self, const char * arg1, size_t arg2);
-
-      int32_t
-      MAC_RECEIVER_call_port_UDP_handle(
-          MAC_RECEIVER *self, const char * arg1, size_t arg2);
-      int32_t
-      MAC_RECEIVER_call_port_ARP_handle(
-          MAC_RECEIVER *self, const char * arg1, size_t arg2);
-
-
-
-
+int32_t MAC_RECEIVER_call_port_UDP_handle(MAC_RECEIVER *self, const char *msg,
+    size_t size);
+int32_t MAC_RECEIVER_call_port_ARP_handle(MAC_RECEIVER *self, const char *msg,
+    size_t size);
 
 /*
  * MISRA C:2025 Rule 5.10 deviation: the glue code of a partition calls the
@@ -124,5 +115,4 @@ void __MAC_RECEIVER_init__(MAC_RECEIVER *self);
 void __MAC_RECEIVER_activity__(MAC_RECEIVER *self);
 /** @endprototypes */
 
-
-#endif
+#endif /* MAC_RECEIVER_H */

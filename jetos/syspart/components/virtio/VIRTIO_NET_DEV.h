@@ -42,17 +42,18 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.h.tpl, which are
- * removed, and was called VIRTIO_NET_DEV_gen.h.
+ * removed, and was called VIRTIO_NET_DEV_gen.h. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 #ifndef VIRTIO_NET_DEV_H
 #define VIRTIO_NET_DEV_H
 
-    #include "virtio_network_device.h"
+#include <interfaces/preallocated_sender.h>
+#include <interfaces/message_handler.h>
 
-    #include <interfaces/preallocated_sender.h>
-
-    #include <interfaces/message_handler.h>
+#include "virtio_network_device.h"
 
 /**
  * @typename VIRTIO_NET_DEV_state
@@ -61,63 +62,50 @@
  * The state of an instance of the VIRTIO_NET_DEV component.
  */
 typedef struct {
-    uint8_t pci_bus;
-    /**< The PCI bus of the card. */
-    uint8_t pci_dev;
-    /**< The PCI device of the card. */
-    uint8_t pci_fn;
-    /**< The PCI function of the card. */
+    uint8_t pci_bus; /**< The PCI bus of the card. */
+    uint8_t pci_dev; /**< The PCI device of the card. */
+    uint8_t pci_fn; /**< The PCI function of the card. */
+    /** The state of the device (set by virtio_init(), not by the glue code). */
     virtio_network_device_t info;
-    /**< The state of the device (set by virtio_init(), not by the glue
-     * code). */
-}VIRTIO_NET_DEV_state;
+} VIRTIO_NET_DEV_state;
 
 /**
  * @typename VIRTIO_NET_DEV
  *
  * @description
- * An instance of the VIRTIO_NET_DEV component: its state and its
- * ports.
- * The driver of a virtio network card: it sends the frames it is given
- * (portA) and passes the frames it receives on (portB).
+ * An instance of the VIRTIO_NET_DEV component: its state and its ports. The
+ * driver of a virtio network card: it sends the frames it is given (portA) and
+ * passes the frames it receives on (portB).
  */
 typedef struct {
     VIRTIO_NET_DEV_state state; /**< The state of the instance. */
     struct {
-            struct {
-                preallocated_sender ops;
-            } portA;
+        struct {
+            preallocated_sender ops;
+        } portA;
     } in;
     /**< The in ports, each with the operations of its interface that the
      * component implements: portA (preallocated_sender). */
     struct {
-            struct {
-                message_handler *ops;
-                self_t *owner;
-            } portB;
+        struct {
+            message_handler *ops;
+            self_t *owner;
+        } portB;
     } out;
     /**< The out ports, each with the operations of the component it is
-     * connected to and that component (owner):
-     * portB (message_handler). */
+     * connected to and that component (owner): portB (message_handler). */
 } VIRTIO_NET_DEV;
 
-
 /** @prototypes */
+int32_t send_frame(VIRTIO_NET_DEV *self, char *buffer, size_t size,
+    size_t max_back_step);
+int32_t flush_send(VIRTIO_NET_DEV *self);
 
-      int32_t send_frame(
-          VIRTIO_NET_DEV *self, char * arg1, size_t arg2, size_t arg3);
-      int32_t flush_send(
-          VIRTIO_NET_DEV *self);
+int32_t VIRTIO_NET_DEV_call_portB_handle(VIRTIO_NET_DEV *self, const char *msg,
+    size_t size);
 
-      int32_t
-      VIRTIO_NET_DEV_call_portB_handle(
-          VIRTIO_NET_DEV *self, const char * arg1, size_t arg2);
-
-
-
-    void virtio_init(VIRTIO_NET_DEV *self);
-
-    void virtio_receive_activity(VIRTIO_NET_DEV *self);
+void virtio_init(VIRTIO_NET_DEV *self);
+void virtio_receive_activity(VIRTIO_NET_DEV *self);
 
 /*
  * MISRA C:2025 Rule 5.10 deviation: the glue code of a partition calls the
@@ -127,5 +115,4 @@ void __VIRTIO_NET_DEV_init__(VIRTIO_NET_DEV *self);
 void __VIRTIO_NET_DEV_activity__(VIRTIO_NET_DEV *self);
 /** @endprototypes */
 
-
-#endif
+#endif /* VIRTIO_NET_DEV_H */

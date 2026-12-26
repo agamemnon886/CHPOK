@@ -42,61 +42,51 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.h.tpl, which are
- * removed, and was called UDP_RECEIVER_gen.h.
+ * removed, and was called UDP_RECEIVER_gen.h. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 #ifndef UDP_RECEIVER_H
 #define UDP_RECEIVER_H
 
-    #include "state_structs.h"
-    #include "ip_addr.h"
+#include <interfaces/message_handler.h>
+#include <interfaces/udp_message_handler.h>
 
-    #include <interfaces/message_handler.h>
-
-    #include <interfaces/udp_message_handler.h>
-
+#include "state_structs.h"
+#include "ip_addr.h"
 
 /**
  * @typename UDP_RECEIVER
  *
  * @description
- * An instance of the UDP_RECEIVER component: its state and its
- * ports.
- * It checks the IPv4 and UDP headers of the packets it receives (portA) and
- * passes their payload, with its destination address and port, on (portB).
+ * An instance of the UDP_RECEIVER component: its ports. It checks the IPv4 and
+ * UDP headers of the packets it receives (portA) and passes their payload, with
+ * its destination address and port, on (portB).
  */
 typedef struct {
     struct {
-            struct {
-                message_handler ops;
-            } portA;
+        struct {
+            message_handler ops;
+        } portA;
     } in;
     /**< The in ports, each with the operations of its interface that the
      * component implements: portA (message_handler). */
     struct {
-            struct {
-                udp_message_handler *ops;
-                self_t *owner;
-            } portB;
+        struct {
+            udp_message_handler *ops;
+            self_t *owner;
+        } portB;
     } out;
     /**< The out ports, each with the operations of the component it is
-     * connected to and that component (owner):
-     * portB (udp_message_handler). */
+     * connected to and that component (owner): portB (udp_message_handler). */
 } UDP_RECEIVER;
 
-
 /** @prototypes */
+int32_t udp_receive(UDP_RECEIVER *self, const char *data, size_t len);
 
-      int32_t udp_receive(
-          UDP_RECEIVER *self, const char * arg1, size_t arg2);
-
-      int32_t
-      UDP_RECEIVER_call_portB_udp_message_handle(
-          UDP_RECEIVER *self, const char * arg1, size_t arg2, uint32_t arg3, uint16_t arg4);
-
-
-
-
+int32_t UDP_RECEIVER_call_portB_udp_message_handle(UDP_RECEIVER *self,
+    const char *udp_msg, size_t size, uint32_t dst_ip, uint16_t dst_udp_port);
 
 /*
  * MISRA C:2025 Rule 5.10 deviation: the glue code of a partition calls the
@@ -106,5 +96,4 @@ void __UDP_RECEIVER_init__(UDP_RECEIVER *self);
 void __UDP_RECEIVER_activity__(UDP_RECEIVER *self);
 /** @endprototypes */
 
-
-#endif
+#endif /* UDP_RECEIVER_H */

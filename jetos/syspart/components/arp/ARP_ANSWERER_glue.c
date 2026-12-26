@@ -45,36 +45,38 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from config.yaml and misc/templates/component.c.tpl, which are
- * removed, and was called ARP_ANSWERER_gen.c.
+ * removed, and was called ARP_ANSWERER_gen.c. The layout is that of the other
+ * files, and the parameters have names of their own (they were arg1, arg2,
+ * ...).
  */
 
 /**
  * @file
- * The glue code of the component ARP_ANSWERER: the wrappers of its
- * in ports, the calls of its out ports, and its init and activity
- * functions.
+ * The glue code of the component ARP_ANSWERER: the wrappers of its in ports,
+ * the calls of its out ports, and its init and activity functions.
  */
 
 #include <lib/common.h>
+
 #include "ARP_ANSWERER.h"
 
-
-
-
-
+/*
+ * MISRA C:2025 Rule 11.5 deviation (this file): a port passes the component as
+ * a self_t * (void *), which the wrappers convert to the type of the component.
+ */
 
 /**
  * @funcname wrapper_arp_receive
  *
  * @description
- * The handle operation of the in port portA: calls
- * arp_receive() of the component.
+ * The handle operation of the in port portA: calls arp_receive() of the
+ * component.
  *
  * @params
  * @table
- * @row{arg0, self_t *, [in] The component.}
- * @row{arg1, const char *, [in] Argument 1 of handle.}
- * @row{arg2, size_t, [in] Argument 2 of handle.}
+ * @row{self, self_t *, [in] The component.}
+ * @row{data, const char *, [in] The ARP packet.}
+ * @row{len, size_t, [in] Its length.}
  * @endtable
  *
  * @return The result of arp_receive().
@@ -90,38 +92,32 @@
  * @llr
  *
  * @design
- * 1. Call @p arp_receive() with the arguments
- *    @p{(ARP_ANSWERER*) arg0},
- *    @p{arg1} and
- *    @p{arg2}, and return its result.
+ * 1. Call @p arp_receive() with the arguments @p{(ARP_ANSWERER *)self}, @p data
+ *    and @p len, and return its result.
  *
  * @calls
  * - arp_receive()
  */
-    static int32_t wrapper_arp_receive(
-        self_t *arg0, const char * arg1, size_t arg2)
-    {
-        return arp_receive((ARP_ANSWERER*) arg0, arg1, arg2);
-    }
-
-
+static int32_t wrapper_arp_receive(self_t *self, const char *data, size_t len)
+{
+    return arp_receive((ARP_ANSWERER *)self, data, len);
+}
 
 /**
  * @funcname ARP_ANSWERER_call_portB_mac_send
  *
  * @description
- * Calls the mac_send operation of the component linked to the out
- * port portB; a port that
- * isn't linked is reported (a configuration error).
+ * Calls the mac_send operation of the component that is linked to the out port
+ * portB. A port that isn't linked is reported (a configuration error).
  *
  * @params
  * @table
  * @row{self, ARP_ANSWERER *, [in] The component.}
- * @row{arg1, char *, [in,out] Argument 1 of mac_send.}
- * @row{arg2, size_t, [in] Argument 2 of mac_send.}
- * @row{arg3, size_t, [in] Argument 3 of mac_send.}
- * @row{arg4, uint8_t *, [in] Argument 4 of mac_send.}
- * @row{arg5, ethertype_e, [in] Argument 5 of mac_send.}
+ * @row{payload, char *, [in,out] The payload.}
+ * @row{payload_size, size_t, [in] Its size.}
+ * @row{max_backstep, size_t, [in] The room before the payload for the headers.}
+ * @row{dst_mac_addr, uint8_t *, [in] The destination MAC address.}
+ * @row{ethertype, ethertype_e, [in] The Ethernet type.}
  * @endtable
  *
  * @return The result of the operation.
@@ -142,33 +138,32 @@
  *       @p{"WRONG CONFIG: out port portB of component "}
  *       @p{"ARP_ANSWERER was not initialized\n"}.
  * 2. Call the function @p{self->out.portB.ops->mac_send} with the arguments
- *    @p{self->out.portB.owner},
- *    @p{arg1},
- *    @p{arg2},
- *    @p{arg3},
- *    @p{arg4} and
- *    @p{arg5}, and return its result.
+ *    @p{self->out.portB.owner}, @p payload, @p payload_size, @p max_backstep,
+ *    @p dst_mac_addr and @p ethertype, and return its result.
  *
  * @calls
  * - printf()
  * - `self->out.portB.ops->mac_send()` (indirect)
  */
-      int32_t ARP_ANSWERER_call_portB_mac_send(ARP_ANSWERER *self, char * arg1, size_t arg2, size_t arg3, uint8_t * arg4, ethertype_e arg5)
-      {
-         if (self->out.portB.ops == NULL) {
-             (void) printf("WRONG CONFIG: out port portB of component "
-                           "ARP_ANSWERER was not initialized\n");
-             //fatal_error?
-         }
-         return self->out.portB.ops->mac_send(self->out.portB.owner, arg1, arg2, arg3, arg4, arg5);
-      }
+int32_t ARP_ANSWERER_call_portB_mac_send(ARP_ANSWERER *self, char *payload,
+    size_t payload_size, size_t max_backstep, uint8_t *dst_mac_addr,
+    ethertype_e ethertype)
+{
+    if (self->out.portB.ops == NULL) {
+        (void) printf("WRONG CONFIG: out port portB of component "
+                      "ARP_ANSWERER was not initialized\n");
+        // fatal_error?
+    }
+    return self->out.portB.ops->mac_send(self->out.portB.owner, payload,
+        payload_size, max_backstep, dst_mac_addr, ethertype);
+}
+
 /**
  * @funcname ARP_ANSWERER_call_portB_flush
  *
  * @description
- * Calls the flush operation of the component linked to the out
- * port portB; a port that
- * isn't linked is reported (a configuration error).
+ * Calls the flush operation of the component that is linked to the out port
+ * portB. A port that isn't linked is reported (a configuration error).
  *
  * @params
  * @table
@@ -199,16 +194,15 @@
  * - printf()
  * - `self->out.portB.ops->flush()` (indirect)
  */
-      int32_t ARP_ANSWERER_call_portB_flush(ARP_ANSWERER *self)
-      {
-         if (self->out.portB.ops == NULL) {
-             (void) printf("WRONG CONFIG: out port portB of component "
-                           "ARP_ANSWERER was not initialized\n");
-             //fatal_error?
-         }
-         return self->out.portB.ops->flush(self->out.portB.owner);
-      }
-
+int32_t ARP_ANSWERER_call_portB_flush(ARP_ANSWERER *self)
+{
+    if (self->out.portB.ops == NULL) {
+        (void) printf("WRONG CONFIG: out port portB of component "
+                      "ARP_ANSWERER was not initialized\n");
+        // fatal_error?
+    }
+    return self->out.portB.ops->flush(self->out.portB.owner);
+}
 
 /**
  * @funcname __ARP_ANSWERER_init__
@@ -240,16 +234,15 @@
  */
 void __ARP_ANSWERER_init__(ARP_ANSWERER *self)
 {
-            self->in.portA.ops.handle = wrapper_arp_receive;
-
+    self->in.portA.ops.handle = wrapper_arp_receive;
 }
 
 /**
  * @funcname __ARP_ANSWERER_activity__
  *
  * @description
- * One step of the component's activity (called in the loop of the glue
- * code): the component has none.
+ * One step of the component's activity (called in the loop of the glue code):
+ * the component has none.
  *
  * @params
  * @table
@@ -267,12 +260,12 @@ void __ARP_ANSWERER_init__(ARP_ANSWERER *self)
  * @llr
  *
  * @design
- * 1. Mark @p self as not used.
+ * 1. Do nothing.
  *
  * @calls
  * None.
  */
 void __ARP_ANSWERER_activity__(ARP_ANSWERER *self)
 {
-        (void) self; // the component has no activity
+    (void) self; // the component has no activity
 }
