@@ -5,3 +5,4 @@ common: what the scripts of several directories use
                         --help or without arguments
     settings.py         the top-level directory, and the name that stands for it
                         in the objects
+    elf_file.py         reads ELF files: objects and images

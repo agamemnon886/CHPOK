@@ -80,6 +80,7 @@ sys.dont_write_bytecode = sys.pycache_prefix is None
 
 from common import command_line
 from common import settings
+from common.elf_file import ImageError
 from toolchain import options
 
 HELP = '''\
@@ -478,12 +479,7 @@ def check_image(build, component, image):
     counted = build.coverage and component != 'hypervisor'
     # elfcheck.py finds the files that the image is made of from here.
     os.chdir(settings.ROOT)
-    try:
-        problems = elfcheck.check(relative(image), settings.ROOT,
-                                  settings.MAPPED_ROOT, options.LLVM_VERSION,
-                                  build.sanitize, counted)
-    except elfcheck.ImageError as error:
-        problems = [str(error)]
+    problems = elfcheck.check(relative(image), build.sanitize, counted, False)
     if len(problems) > 0:
         raise CheckError('the machine code of %s isn\'t the expected one '
                          '(misc/scripts/check_image/elfcheck.py):\n%s'
@@ -566,7 +562,7 @@ def main(arguments):
         else:
             sys.stderr.write(HELP)
             return 2
-    except (UseError, CheckError, OSError) as error:
+    except (UseError, CheckError, ImageError, OSError) as error:
         sys.stderr.write('toolchain: %s\n' % error)
         return 1
     return 0

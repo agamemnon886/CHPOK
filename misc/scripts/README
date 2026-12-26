@@ -51,8 +51,11 @@ which looks like this:
     x == y for two texts            strcmp(x, y) == 0
     '%s: %d' % (name, line)         sprintf(..., "%s: %d", name, line)
     text[2:5]                       the characters 2, 3 and 4 of a text
+    text[:2], text[2:]              the first two characters, and all others
     text[-1]                        the last character
     return a, b                     returns two values
+    a // b                          a / b for integers
+    b'\x7fELF'                      bytes instead of a text
 
     x = [4, 7]                      an array that can grow: x.append(9) adds an
                                     element, len(x) is their number
@@ -82,14 +85,17 @@ re.compile() makes a pattern that a text is searched for. The most important
 signs of a pattern:
 
     \w    a letter, a digit or _        \d    a digit
-    \s    a space, a tab, a line end    \b    the start or the end of a word
-    .     any character                 ^     the start of the text or line
+    \s    a space, a tab, a line end    \S    any other character
+    \b    the start or end of a word    .     any character
+    ^     the start of the text or line $     the end of the text or line
     [ab]  one of the characters a, b    [^ab] any character but a and b
     x*    x any number of times, or not at all
     x+    x at least once
     x?    x once or not at all
+    x{4}  x four times
     x|y   x or y
     (x)   a part that the script asks for by its number: group(1), group(2)
+    (?:x) a part that the script doesn't ask for
     \(    the character ( itself; the same for the other signs
 
 Each pattern in the scripts has an example of a text that it finds.

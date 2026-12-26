@@ -42,7 +42,7 @@
 # libpok is called libs, and the names of the files have more room in the
 # summary; libpok.a is four libraries now; the messages have the new name of the
 # script; the scripts are in directories by their purpose, and leave no compiled
-# scripts (__pycache__) there.
+# scripts (__pycache__) there; common/elf_file.py reads the ELF files.
 
 import glob
 import json
@@ -88,7 +88,7 @@ How to measure it on a board:
     make BSP=BOARD coverage-report LOGS="LOG..."
 '''
 
-from check_image import elfcheck
+from common import elf_file
 from common.settings import MAPPED_ROOT, ROOT
 
 # The two reports.
@@ -109,8 +109,8 @@ STT_FILE, STB_LOCAL = 4, 0
 LINE = re.compile(r'@cov (.*)')
 # The sections of the counters, of the bits of the decisions, of the records of
 # the functions and of their names.
-COUNTERS, BITS, RECORDS, NAMES = (elfcheck.COVERAGE_LOADED +
-                                  elfcheck.COVERAGE_NOT_LOADED[:2])
+COUNTERS, BITS = elf_file.COVERAGE_COUNTERS, elf_file.COVERAGE_BITS
+RECORDS, NAMES = elf_file.COVERAGE_RECORDS, elf_file.COVERAGE_NAMES
 # The raw format of LLVM's profiles (InstrProfData.inc of LLVM 23, version 11):
 # 19 numbers of 64 bits in the header; the size of the record of a function, of
 # a counter and of the units that the parts are filled up to.
@@ -201,8 +201,7 @@ def images(board):
                            recursive=True) +
                  glob.glob(os.path.join(build, '**', 'part.elf'),
                            recursive=True)):
-        with open(path, 'rb') as f:
-            elf = elfcheck.Elf(f.read())
+        elf = elf_file.read_elf_file(path)
         sections = {s.name: s for s in elf.sections}
         if COUNTERS in sections:
             text = sections['.text']
@@ -293,16 +292,15 @@ def check_names(path):
     which would then be added. The name of a static function has only the last
     part of the name of its file (time.c:find), and two files can have the same.
     The same function of a header that both include is no error."""
-    with open(path, 'rb') as f:
-        elf = elfcheck.Elf(f.read())
+    elf = elf_file.read_elf_file(path)
     file, functions = '', []
     for symbol in elf.symbols:
         if symbol.type == STT_FILE:
             file = symbol.name
-        elif (symbol.type == elfcheck.STT_FUNC
+        elif (symbol.type == elf_file.STT_FUNC
               and symbol.binding == STB_LOCAL):
             functions.append((file + ':' + symbol.name, symbol.value))
-    lines = run([elfcheck.SYMBOLIZER, '--obj=' + path, '--functions=none',
+    lines = run(['llvm-symbolizer', '--obj=' + path, '--functions=none',
                  '--no-inlines'],
                 ''.join('0x%x\n' % at for _, at in functions)).split()
     if len(lines) != len(functions):

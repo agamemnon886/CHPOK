@@ -33,7 +33,7 @@
 # tree; the files that the kernel and the hypervisor share are in libkernel.a,
 # no longer in a library of their own; libpok.a is four libraries now; the
 # scripts are in directories by their purpose; the objects also depend on
-# misc/scripts/common/settings.py.
+# misc/scripts/common/settings.py, and the images on elf_file.py there.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -99,7 +99,7 @@ TOOL := python3 $(SCRIPTS)/toolchain/toolchain.py --arch=$(ARCH) \
 TOOLCHAIN := $(wildcard $(SCRIPTS)/toolchain/*.py) \
 	$(SCRIPTS)/common/settings.py
 CHECKS := $(TOOLCHAIN) $(SCRIPTS)/check_source/constructs.py \
-	$(wildcard $(SCRIPTS)/check_image/*.py)
+	$(wildcard $(SCRIPTS)/check_image/*.py) $(SCRIPTS)/common/elf_file.py
 # Python keeps its compiled scripts here, not next to the scripts.
 export PYTHONPYCACHEPREFIX := $(ROOT)/build/pycache
 

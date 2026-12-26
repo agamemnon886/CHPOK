@@ -48,7 +48,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the images are in build/ and are
 # linked in the top-level directory; moved from misc/stack_usage.py; the
 # directories of the new source tree; the scripts are in directories by their
-# purpose, and leave no compiled scripts (__pycache__) there.
+# purpose, and leave no compiled scripts (__pycache__) there; check_image/
+# image.py reads the images.
 
 import bisect
 import collections
@@ -64,8 +65,10 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # build/pycache. If somebody starts it by hand, Python doesn't keep them.
 sys.dont_write_bytecode = sys.pycache_prefix is None
 
-from check_image import elfcheck
+from check_image.image import Function, TOOLS, read_image
+from common import elf_file
 from common import settings
+from common.elf_file import ImageError
 from toolchain import options
 
 # The report of an image.
@@ -227,7 +230,7 @@ def writes_arm64(register):
 
 
 PROCESSORS = {
-    elfcheck.EM_X86_64: Processor(
+    elf_file.EM_X86_64: Processor(
         step=step_x86_64, pointers=POINTERS_X86,
         returns={'callq': 8, 'calll': 4},
         ends=re.compile(r'(ret|iret|ud1|ud2)'),
@@ -235,7 +238,7 @@ PROCESSORS = {
         writes=writes_x86_64,
         argument=re.compile(r'movl \$%s, %%edi' % NUMBER),
         interrupt=48, entry=40),
-    elfcheck.EM_AARCH64: Processor(
+    elf_file.EM_AARCH64: Processor(
         step=step_arm64, pointers=POINTERS_ARM,
         returns={'bl': 0, 'blr': 0},
         ends=re.compile(r'(ret|eret|brk|udf)\b'),
@@ -262,7 +265,7 @@ class Frame:
         self.switch = None
         self.problems = []
         self.reached = {}
-        machine = image.machine
+        machine = image.processor
         processor = PROCESSORS[image.elf.machine]
         places = {i.address: n for n, i in enumerate(function.code)}
         waiting = [(function.start if start is None else start, 0, None)]
@@ -297,7 +300,7 @@ class Frame:
                 waiting.append((target, depth, base))
             if processor.goes_on.match(text):
                 # A jump through a pointer goes on in the function
-                # (elfcheck.INDIRECT_JUMPS).
+                # (INDIRECT_JUMPS in elfcheck.py).
                 if target is None and not text.startswith('ljmp'):
                     waiting.append((after, depth, base))
                 continue
@@ -420,8 +423,9 @@ class Program:
 
     def read_addresses(self):
         """Finds the places where the address of a function is taken."""
-        machine = self.image.machine
-        for address, target in self.image.references:
+        machine = self.image.processor
+        for reference in self.image.references:
+            address, target = reference.address, reference.target
             function = self.image.function_at(target)
             if function is None or function.start != target:
                 continue
@@ -459,7 +463,7 @@ class Program:
             if isinstance(entry, Given):
                 arguments.append((function, place, entry.functions))
                 continue
-            if all(isinstance(o, elfcheck.Function) for o in origins):
+            if all(isinstance(o, Function) for o in origins):
                 self.targets[function, place] = origins
             elif entry is not None and all(isinstance(o, int)
                                            for o in origins):
@@ -525,7 +529,7 @@ class Program:
             self.arguments[call] = {
                 o for register in self.processor.pointers.arguments
                 for o in self.origins(*call, {'register': register})
-                if isinstance(o, elfcheck.Function)}
+                if isinstance(o, Function)}
         return self.arguments[call]
 
     def given_to(self, names):
@@ -536,7 +540,7 @@ class Program:
         """The functions that the objects of an entry of POINTERS hold."""
         found = set()
         for symbol in self.image.elf.symbols:
-            if (symbol.type == elfcheck.STT_OBJECT
+            if (symbol.type == elf_file.STT_OBJECT
                     and re.fullmatch(entry.objects, symbol.name)):
                 places = range(symbol.size) if entry.each else (offset,)
                 found |= {self.held[symbol.value + p] for p in places
@@ -670,7 +674,7 @@ class Program:
             name = '%s() (%s)' % (function.name, self.source(function))
             for problem in frame.problems:
                 yield '%s: %s' % (name, problem)
-            if self.source(function).endswith(elfcheck.ASSEMBLY):
+            if self.source(function).endswith('.S'):
                 continue
             if frame.switch is not None or frame.exits:
                 yield '%s: it leaves its stack' % name
@@ -821,11 +825,11 @@ RESTORE = ('printf', 'buf_flush')
 # The entry of an interrupt of the timer from the kernel, the only one that does
 # more than return, and those from a partition: that of the timer, and that of
 # the system calls and exceptions.
-INTERRUPTS = {elfcheck.EM_X86_64: 'ja_interrupt_stub_32',
-              elfcheck.EM_AARCH64: 'el1_irq'}
-ENTRIES = {elfcheck.EM_X86_64: ('ja_interrupt_stub_32',
+INTERRUPTS = {elf_file.EM_X86_64: 'ja_interrupt_stub_32',
+              elf_file.EM_AARCH64: 'el1_irq'}
+ENTRIES = {elf_file.EM_X86_64: ('ja_interrupt_stub_32',
                                 'ja_interrupt_stub_syscall'),
-           elfcheck.EM_AARCH64: ('el0_irq', 'el0_sync')}
+           elf_file.EM_AARCH64: ('el0_irq', 'el0_sync')}
 
 
 class Kernel(Analysis):
@@ -885,8 +889,8 @@ class Hypervisor(Analysis):
     """The deepest ways in the hypervisor, with an interrupt or a fault on top.
     The state is True where none can come: in its handler."""
 
-    ENTRY = {elfcheck.EM_X86_64: 'hv_isr_stubs',
-             elfcheck.EM_AARCH64: 'hv_el2_vectors'}
+    ENTRY = {elf_file.EM_X86_64: 'hv_isr_stubs',
+             elf_file.EM_AARCH64: 'hv_el2_vectors'}
 
     def on_top(self, state):
         if state:
@@ -923,15 +927,15 @@ ALLOCATE_KEEPS = 16
 Fixed = collections.namedtuple('Fixed', 'use routines header macro masked')
 KERNEL_HEADER = 'jetos/kernel/include/asp/stack.h'
 BOOT_STACKS = {
-    elfcheck.EM_X86_64: Fixed(
+    elf_file.EM_X86_64: Fixed(
         'the boot', ('_core_entry', 'long_mode_entry'), KERNEL_HEADER,
         'JA_BOOT_STACK_SIZE', True),
-    elfcheck.EM_AARCH64: Fixed(
+    elf_file.EM_AARCH64: Fixed(
         'the boot', ('el1_entry',), KERNEL_HEADER, 'JA_BOOT_STACK_SIZE', True),
 }
 HV_HEADER = 'hypervisor/include/hv/hv.h'
 HYPERVISOR_STACKS = {
-    elfcheck.EM_X86_64: (
+    elf_file.EM_X86_64: (
         Fixed('CPU 0', ('hv_entry32', 'boot_entry64'), HV_HEADER,
               'HV_CPU_STACK_SIZE', False),
         Fixed('another CPU', ('ap_entry64',), HV_HEADER, 'HV_CPU_STACK_SIZE',
@@ -939,7 +943,7 @@ HYPERVISOR_STACKS = {
         Fixed('another CPU until it is in 64-bit mode', ('ap_protected_mode',),
               'hypervisor/csps/x86_64/include/arch/internal.h',
               'HV_AP_STACK_SIZE', True)),
-    elfcheck.EM_AARCH64: (
+    elf_file.EM_AARCH64: (
         Fixed('CPU 0', ('hv_entry',), HV_HEADER, 'HV_CPU_STACK_SIZE', False),
         Fixed('another CPU', ('hv_secondary_entry',), HV_HEADER,
               'HV_CPU_STACK_SIZE', False)),
@@ -992,7 +996,7 @@ def kernel_stacks(program, analysis):
     returns = max(program.processor.returns.values())
     anything = State(locked=False, masked=False, timer=False)
     boot = BOOT_STACKS[machine]
-    yield Stack(boot.use, macro_in(program.image.root, boot.header, boot.macro),
+    yield Stack(boot.use, macro_in(settings.ROOT, boot.header, boot.macro),
                 deepest(analysis.start_of(r, State(False, boot.masked, False),
                                           0) for r in boot.routines))
     started = {f.name for f in program.given_to(START_CALLS)}
@@ -1016,7 +1020,7 @@ def hypervisor_stacks(program, analysis):
     """The stacks of the hypervisor."""
     for use, routines, header, macro, masked in HYPERVISOR_STACKS[
             program.image.elf.machine]:
-        yield Stack(use, macro_in(program.image.root, header, macro),
+        yield Stack(use, macro_in(settings.ROOT, header, macro),
                     deepest(analysis.start_of(r, masked, 0) for r in routines))
 
 
@@ -1026,7 +1030,7 @@ def partition_stacks(program, analysis):
     start in, as its address is taken."""
     returns = max(program.processor.returns.values())
     entry = program.image.function_at(program.image.elf.entry)
-    yield Stack('the main process', size_in(program.image.root, *MAIN_STACK),
+    yield Stack('the main process', size_in(settings.ROOT, *MAIN_STACK),
                 analysis.start(entry, NOTHING, returns))
     known = set().union(*(t for (f, p), t in program.targets.items()
                           if f.code[p].target is None
@@ -1043,7 +1047,7 @@ def not_reached(program):
     called = program.called_through_pointers() | program.given_to(START_CALLS)
     for function in program.taken - called:
         source = program.source(function)
-        if (not source.endswith(elfcheck.ASSEMBLY)
+        if (not source.endswith('.S')
                 and function.name not in NOT_CALLED):
             yield ('the address of %s() (%s) is taken, but no call through a '
                    'pointer is known that leads to it (POINTERS in '
@@ -1054,9 +1058,9 @@ def not_reached(program):
 class Result:
     """The stacks of an image, and what is wrong with them."""
 
-    def __init__(self, path, root, mapped_root):
-        self.image = elfcheck.Image(path, root, mapped_root)
-        self.name = elfcheck.image_name(self.image)
+    def __init__(self, path):
+        self.image = read_image(path)
+        self.name = self.image.name
         self.kind = os.path.basename(path)
         self.program = Program(self.image)
         kinds = {KERNEL: (Kernel, kernel_stacks),
@@ -1241,7 +1245,7 @@ def main(arguments):
     if not arguments:
         sys.stderr.write(HELP % options.LLVM_VERSION)
         return 2
-    for tool in (elfcheck.OBJDUMP, elfcheck.SYMBOLIZER):
+    for tool in TOOLS:
         if shutil.which(tool) is None:
             sys.stderr.write('stack_usage: %s isn\'t found: run it in the '
                              'build image\n' % tool)
@@ -1252,8 +1256,8 @@ def main(arguments):
     os.chdir(settings.ROOT)
     for path in paths:
         try:
-            result = Result(path, settings.ROOT, settings.MAPPED_ROOT)
-        except (elfcheck.ImageError, OSError) as e:
+            result = Result(path)
+        except (ImageError, OSError) as e:
             sys.stderr.write('%s: %s (if it is older than its objects, build '
                              'it again)\n' % (path, e))
             status = 1

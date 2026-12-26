@@ -1,7 +1,17 @@
 check_image: check of the machine code
 ======================================
 
-    elfcheck.py     checks an image (pok.elf, part.elf, hv.elf)
+    elfcheck.py     checks an image (pok.elf, part.elf, hv.elf); it has the
+                    exceptions, too. These files belong to it:
+      image.py          reads an image: its functions, their instructions and
+                        their lines of the source
+      linker_map.py     finds the files that an image is made of
+      library.py        reads static libraries, such as libc.a
+      debug_info.py     finds the sources that the code was compiled from, and
+                        the compiler
+      processors.py     what the instructions of x86_64 and arm64 look like, and
+                        which ones the options of the compiler exclude
+      report.py         writes the report and the listing
 
 toolchain/toolchain.py runs it after every link. It stops the build if, for
 example, the image has an instruction that the options don't allow, or code
