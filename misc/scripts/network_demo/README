@@ -1,0 +1,11 @@
+network_demo: the network examples on the computer
+==================================================
+
+    setup-tap_nobr.sh   makes the network devices tap0, tap1, ..., which connect
+                        QEMU with the computer (Linux, as root)
+    net_demo.py         sends packets to JetOS, receives the answers and shows
+                        the speed of the network in a window (needs PyQt5)
+
+The build doesn't use them. The files readme.txt of the examples
+jetos/examples/syspart-net-demo and syspart-network-queue-nc say how to run
+them.

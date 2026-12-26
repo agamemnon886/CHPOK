@@ -1,0 +1,13 @@
+check_source: checks of the C files
+===================================
+
+    constructs.py   looks for constructs of C that the code may not use, such
+                    as restrict, _Noreturn or most attributes, and for files
+                    under the GPL in the hypervisor
+    trace.py        checks the requirements (SRQ, HLR, LLR) and the headers
+                    of the functions
+
+toolchain/toolchain.py runs constructs.py for every library and every image: a
+forbidden construct stops the build. "Building" in README.md lists them.
+
+    make docs-trace     runs trace.py ("Requirements traceability" in README.md)

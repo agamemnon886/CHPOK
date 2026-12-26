@@ -42,12 +42,13 @@
 # Not counted are an exception in the kernel itself, which stops the system, and
 # a stop of GDB in the kernel.
 #
-# make stack-report runs it. To run it by hand, see misc/scripts/stack_usage.py
-# --help.
+# make stack-report runs it. To run it by hand, see
+# misc/scripts/stack_usage/stack_usage.py --help.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the images are in build/ and are
 # linked in the top-level directory; moved from misc/stack_usage.py; the
-# directories of the new source tree.
+# directories of the new source tree; the scripts are in directories by their
+# purpose.
 
 import bisect
 import collections
@@ -56,7 +57,11 @@ import re
 import shutil
 import sys
 
-import elfcheck
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+from check_image import elfcheck
 
 # The report of an image.
 REPORT_SUFFIX = '.stack'
@@ -674,8 +679,8 @@ class Program:
             if source.startswith(KNOWN):
                 yield ('%s() (%s:%d): the functions that it calls through a '
                        'pointer are not known (POINTERS in '
-                       'misc/scripts/stack_usage.py)' % (function.name, source,
-                                                 function.code[place].line))
+                       'misc/scripts/stack_usage/stack_usage.py)'
+                       % (function.name, source, function.code[place].line))
 
 
 # The deepest way down from a function: the bytes that it needs, and its steps.
@@ -830,8 +835,9 @@ class Kernel(Analysis):
         if HANDLER in program.names:
             rules |= {*TIMER_CALLS, *OTHER_CALLS}
         self.wrong = {
-            'a rule of class Kernel (misc/scripts/stack_usage.py) is for %s(), '
-            'and %d sources have such a function' % (n, len(sources))
+            'a rule of class Kernel (misc/scripts/stack_usage/stack_usage.py) '
+            'is for %s(), and %d sources have such a function'
+            % (n, len(sources))
             for n in rules
             for sources in [{program.source(f) for f in program.names[n]}]
             if len(sources) != 1}
@@ -997,7 +1003,7 @@ def kernel_stacks(program, analysis):
         started -= set(starts)
     if started:
         raise StackError('no stack of KERNEL_STACKS '
-                         '(misc/scripts/stack_usage.py) has %s()'
+                         '(misc/scripts/stack_usage/stack_usage.py) has %s()'
                          % '(), '.join(sorted(started)))
 
 
@@ -1036,7 +1042,8 @@ def not_reached(program):
                 and function.name not in NOT_CALLED):
             yield ('the address of %s() (%s) is taken, but no call through a '
                    'pointer is known that leads to it (POINTERS in '
-                   'misc/scripts/stack_usage.py)' % (function.name, source))
+                   'misc/scripts/stack_usage/stack_usage.py)'
+                   % (function.name, source))
 
 
 class Result:
@@ -1071,7 +1078,7 @@ class Result:
 
 REPORT = '''\
 The stacks of {image}
-(misc/scripts/stack_usage.py, see "The stacks" in README.md)
+(misc/scripts/stack_usage/stack_usage.py, see "The stacks" in README.md)
 
 {stacks}
 The deepest way on each stack
@@ -1150,8 +1157,8 @@ def report(result):
 
 
 HELP = '''\
-Usage: python3 misc/scripts/stack_usage.py IMAGE...
-       python3 misc/scripts/stack_usage.py -h | --help
+Usage: python3 misc/scripts/stack_usage/stack_usage.py IMAGE...
+       python3 misc/scripts/stack_usage/stack_usage.py -h | --help
 
 Works out how much of its stacks each image (pok.elf, part.elf, hv.elf) needs in
 the worst case, from its machine code, and compares it with their sizes. The
@@ -1168,7 +1175,7 @@ By hand, it needs the build image (chpok-build), which has llvm-objdump and
 llvm-symbolizer of LLVM %s:
 
     docker run --rm --user $(id -u):$(id -g) -v "$PWD:$PWD" -w "$PWD" \\
-        chpok-build python3 misc/scripts/stack_usage.py \\
+        chpok-build python3 misc/scripts/stack_usage/stack_usage.py \\
         build/x86_64-qemu/jetos/examples/mutex/pok.elf
 
 Exit status: 0 if every stack is large enough, 1 if one isn't or can't be
@@ -1223,8 +1230,8 @@ def summary(results):
 
 def main(arguments):
     """Runs the script, as HELP says."""
-    # misc/scripts/toolchain.py imports elfcheck.
-    import toolchain
+    # toolchain.py imports elfcheck.
+    from toolchain import toolchain
     if '-h' in arguments or '--help' in arguments:
         sys.stdout.write(HELP % toolchain.LLVM_VERSION)
         return 0

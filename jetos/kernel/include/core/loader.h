@@ -69,7 +69,7 @@ void jet_loader_elf_load   (uint8_t elf_id,
 
 /*
  * The size of each partition's ELF image, in the order of the images
- * (generated: sizes.c, written by misc/scripts/deployment.py).
+ * (generated: sizes.c, written by misc/scripts/generate/deployment.py).
  */
 extern size_t pok_elf_sizes[];
 /*

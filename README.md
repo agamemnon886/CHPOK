@@ -42,8 +42,15 @@ JetOS supports x86_64 and arm64 (AArch64).
       examples/           configurations with virtual machines
     misc/
       make/               the common parts of the Makefiles
-      scripts/            the scripts of the build, of its checks and of
-                          the documents
+      scripts/            the scripts of the build; each directory has a
+                          README:
+        toolchain/        run clang, ld.lld and the other tools of LLVM
+        generate/         make deployment.c and GDB_commands
+        check_source/     check the C files, their headers and requirements
+        check_image/      check the machine code of the images
+        stack_usage/      work out how much of its stacks an image needs
+        coverage/         make the report of the coverage
+        network_demo/     the part of syspart-net-demo on the computer
       templates/          what the scripts make files of
       configs/docs/       the settings that all documents share
       docker/             the build image
@@ -115,11 +122,12 @@ the history of a file from before the move.
 | `hypervisor/core/include` | `hypervisor/include` |
 | `hypervisor/csps/<arch>`, `csps/common`, `bsps/<board>`: `*.c`, `*.S`, `hv.lds` | the same directories: `src/`, `ldscripts/` |
 | `hypervisor/hvconfig.py`, `hvcrc.py`, `config.xsd`, `templates/hv_config.c.tpl` | `hypervisor/scripts/` |
-| `misc/*.py`, `misc/*.sh`, `misc/docs/trace.py` | `misc/scripts/` |
+| `misc/*.py`, `misc/*.sh`, `misc/docs/trace.py` | the directories of `misc/scripts` |
+| `misc/arinc653_xml_conf.py`, `chpok_configuration.py`, `template_generation.py` | `config_reader.py`, `config_data.py`, `template.py` in `misc/scripts/generate` |
 | `misc/docs/Doxyfile.<component>_SRD`, `_SDD` | `docs/` of the package or library |
 | `misc/docs`: `Doxyfile.common`, `.srd`, `.sdd`, `DoxygenLayout.xml`, `groups.dox`, `srqs.xsl` | `misc/configs/docs` |
 | `docs/SRQs`: `jetos`, `hypervisor`, `libc`, `libm` | `docs/` of `jetos/kernel`, `hypervisor`, `jetos/libs/libc`, `jetos/libs/libm` |
-| `tests/coverage/coverage.c`, `tests/coverage/report.py` | `jetos/kernel/coverage/coverage.c`, `misc/scripts/coverage_report.py` |
+| `tests/coverage/coverage.c`, `tests/coverage/report.py` | `jetos/kernel/coverage/coverage.c`, `misc/scripts/coverage/coverage_report.py` |
 | `docs/images` | `jetos/kernel/coverage/images` |
 
 ## Building
@@ -158,7 +166,7 @@ is started without arguments, what it is for and how to run it.
 
 The compiler is clang, for both architectures (`--target=`), with the
 linker `ld.lld` and the binary tools of LLVM; no GCC and no run-time
-library of a compiler is used. `misc/scripts/toolchain.py` holds the version
+library of a compiler is used. `misc/scripts/toolchain` holds the version
 (23.1.8, which `misc/docker/Dockerfile` installs from the official release;
 the build stops with any other) and the options of each component: the
 kernel, the hypervisor, the code of the partitions, the assembly files and
@@ -214,9 +222,9 @@ Some constructs of C promise the compiler something that nothing checks: if
 the promise is broken, the behaviour is undefined, and no warning and no test
 has to show it. The code does without them, and without what would hide
 something from a review or change the options above.
-`misc/scripts/constructs.py` looks for them in every C file that is compiled,
-generated ones included, and in every header that it includes, and one that it
-finds stops the build:
+`misc/scripts/check_source/constructs.py` looks for them in every C file that is
+compiled, generated ones included, and in every header that it includes, and one
+that it finds stops the build:
 
 | Construct | Why |
 |---|---|
@@ -284,10 +292,11 @@ of `config.xml`, and what isn't as usual:
 | `BOARDS` | the only boards that the project is for |
 | `KERNEL_DEFINES` | macros for the kernel: the project then gets a kernel of its own, compiled with them |
 
-`misc/scripts/deployment.py` makes the files of a project that its configuration
-gives: `deployment.c` for the kernel and for each partition, `GDB_commands`, and
-the archive of the partitions that is linked into the kernel's image. `make`
-runs it only if a `config.xml`, a template or a partition has changed.
+`misc/scripts/generate/deployment.py` makes the files of a project that its
+configuration gives: `deployment.c` for the kernel and for each partition,
+`GDB_commands`, and the archive of the partitions that is linked into the
+kernel's image. `make` runs it only if a `config.xml`, a template or a partition
+has changed.
 
 For a new example or test, a directory with such a Makefile is enough: the
 top-level Makefile finds it. A board describes itself in the file `bsp.mk` of
@@ -299,8 +308,8 @@ debug-gdb` debug it (see "Debugging").
 
 ### The machine code
 
-`misc/scripts/elfcheck.py` checks the machine code of every image after its
-link. The build stops unless
+`misc/scripts/check_image/elfcheck.py` checks the machine code of every image
+after its link. The build stops unless
 
 - the image has one segment with the sections of its linker script, and no
   undefined symbol;
@@ -344,8 +353,8 @@ directory in `LIST`:
     make objlist LIST=jetos/examples/mutex  # only the images of one project
     make BSP=arm64-qemu objlist LIST=tests/libm
 
-`misc/scripts/elfcheck.py` also checks an image by hand;
-`misc/scripts/elfcheck.py --help` shows how.
+`misc/scripts/check_image/elfcheck.py` also checks an image by hand; with
+`--help`, it shows how.
 
 The images don't depend on the place of the source tree or on the time of the
 build: the same sources give the same files. The debug information changes no
@@ -388,8 +397,8 @@ the stack of a process is that of `STACK_SIZE` in `CREATE_PROCESS()`, which the
 report doesn't know: it gives the need for each function that a process may
 start in.
 
-`misc/scripts/stack_usage.py` reads the machine code of the image, not the
-source:
+`misc/scripts/stack_usage/stack_usage.py` reads the machine code of the image,
+not the source:
 
 - It follows the stack pointer through every path of every function, also of
   the routines in assembly, so it knows how deep the stack is at each call.
@@ -456,7 +465,7 @@ All code, that of the kernel and the hypervisor too, is built with
 profile has no files, processes, signals, threads, wide characters,
 complex numbers or environment: the code of the partitions is compiled
 with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
-(`MACROS` in `misc/scripts/toolchain.py`).
+(`MACROS` in `misc/scripts/toolchain`).
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on
   arm64, which has no instruction for it: `jetos/libs/libm/arm64/softfloat`
@@ -1133,10 +1142,10 @@ scripts, as those of the other boards have them, and memory for images that are
 up to three times larger.
 
 The tools of LLVM add up the counters of all tests
-(`misc/scripts/coverage_report.py`). The kernel and libpok have separate
-reports, because both have a `memcpy()`, a `printf()`, ... The report of libpok
-is about the whole library, also about the files that no test uses, and that the
-linker therefore leaves out of the images.
+(`misc/scripts/coverage/coverage_report.py`). The kernel and libpok have
+separate reports, because both have a `memcpy()`, a `printf()`, ... The report
+of libpok is about the whole library, also about the files that no test uses,
+and that the linker therefore leaves out of the images.
 
 A few things aren't measured: the assembly files, which have no counters, the
 hypervisor, and a test that hangs, which prints nothing. The failure of an
@@ -1265,9 +1274,9 @@ are traced from the part that they implement:
 image (with `NATIVE=1`: the host's `xmllint` and `dblatex`, and
 `SRQS_RNG=<path>` for the schema, `docbook.rng`). The links of the
 `Traces To:` fields need the document of each HLR, which
-`misc/scripts/trace.py --hlrdocs` lists from the C files. `make` prints the
-number of overfull lines of each document; the output of `dblatex` is in
-`build/docs/<name>/dblatex.log`.
+`misc/scripts/check_source/trace.py --hlrdocs` lists from the C files. `make`
+prints the number of overfull lines of each document; the output of `dblatex` is
+in `build/docs/<name>/dblatex.log`.
 
 ### Requirements traceability
 
@@ -1417,9 +1426,9 @@ of its SRQs too), and the number of a removed requirement is not used
 again.
 
 `make docs-trace` (also run by `make docs`) checks the trace with
-`misc/scripts/trace.py` (Python 3, on the host), which reads from the
-Doxyfiles which files are in which document, and fails if a file of the
-code is in no document or in two of the same kind, an
+`misc/scripts/check_source/trace.py` (Python 3, on the host), which reads
+from the Doxyfiles which files are in which document, and fails if a file of
+the code is in no document or in two of the same kind, an
 identifier is defined twice, an SRQ, an HLR or an LLR doesn't have exactly
 one "shall" in its statement, an SRQ has no `Traces To:` field, an HLR
 is traced from no SRQ or from one that doesn't exist or belongs to
@@ -1441,8 +1450,8 @@ HLRs. It
 writes the counts, the errors, the functions without requirements, the
 functions outside the requirements (`None.`, not compiled) and the SRQs
 without HLRs to `build/docs/trace/trace.txt`.
-`make docs-trace TRACE_STRICT=0` (`misc/scripts/trace.py --check --no-strict`)
-only reports the last two (for work in progress).
+`make docs-trace TRACE_STRICT=0` (the option `--no-strict` of `trace.py`) only
+reports the last two (for work in progress).
 
 ## Function documentation
 

@@ -27,17 +27,17 @@
 # Checks the machine code of an image (pok.elf, part.elf, hv.elf) and writes
 # down what a review of the machine code against the source needs.
 #
-# misc/scripts/toolchain.py runs it after every link of an image. The build
-# stops unless
+# misc/scripts/toolchain/toolchain.py runs it after every link of an image. The
+# build stops unless
 # - the image has only the sections and the one segment of its linker script,
 #   and no undefined symbol;
 # - every file that is linked into it is of the source tree, and its code was
-#   compiled by the LLVM of misc/scripts/toolchain.py from the sources of the
+#   compiled by the LLVM of misc/scripts/toolchain from the sources of the
 #   source tree as they are (the debug information has their checksums);
 # - every byte of the code belongs to a function or to an object in the code, or
 #   fills the space between two of them;
-# - the machine code is the one that the options of misc/scripts/toolchain.py
-#   ask for: see check_code().
+# - the machine code is the one that the options of misc/scripts/toolchain ask
+#   for: see check_code().
 #
 # The report, <image>.objcode, has
 # - how many instructions have no line of the source;
@@ -47,7 +47,7 @@
 # make objlist writes the listing, <image>.lst: the machine code under the lines
 # of its source.
 #
-# To check an image by hand, see misc/scripts/elfcheck.py --help.
+# To check an image by hand, see misc/scripts/check_image/elfcheck.py --help.
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: the images of COVERAGE=1 have
 # sections of their own.
@@ -55,7 +55,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: defined_twice() finds symbols that
 # two libraries define; the images are linked in the top-level directory. Each
 # library is read only once (a copy for each of its objects took up to 1 GB);
-# moved from misc/elfcheck.py; a source that is a link has the name of its file.
+# moved from misc/elfcheck.py; a source that is a link has the name of its file;
+# the scripts are in directories by their purpose.
 
 import bisect
 import collections
@@ -66,6 +67,10 @@ import shutil
 import struct
 import subprocess
 import sys
+
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 OBJDUMP = 'llvm-objdump'
 SYMBOLIZER = 'llvm-symbolizer'
@@ -877,7 +882,7 @@ def check_bytes(image, sanitize):
 
 def check_code(image, function, instrumented):
     """The machine code of a function against the options of
-    misc/scripts/toolchain.py:
+    misc/scripts/toolchain:
     - every instruction is from a line of the source (-g), or it only moves a
       value between the registers and the frame or goes on in the function;
     - no instruction that the processor doesn't have (-march, -mcpu) or that
@@ -990,7 +995,7 @@ def instructions_without_line(image):
 
 REPORT = '''\
 The machine code of {image}
-(misc/scripts/elfcheck.py, after the link)
+(misc/scripts/check_image/elfcheck.py, after the link)
 
 Instructions without a line of the source: {lineless} of {instructions}
 
@@ -1013,7 +1018,7 @@ Functions that nothing leads to: {left} of {functions}, {bytes} of {size} bytes
 
 LISTING = '''\
 The machine code of {image} with its source
-(misc/scripts/elfcheck.py --list)
+(misc/scripts/check_image/elfcheck.py --list)
 
 Each line of the source has the instructions under it that were made from it,
 with their addresses. What the compiler added stands under "no line of the
@@ -1097,9 +1102,9 @@ def line_of_listing(image, source, instruction):
 
 
 HELP = '''\
-Usage: python3 misc/scripts/elfcheck.py [--list] [--sanitize | --coverage]
-               IMAGE...
-       python3 misc/scripts/elfcheck.py -h | --help
+Usage: python3 misc/scripts/check_image/elfcheck.py [--list]
+               [--sanitize | --coverage] IMAGE...
+       python3 misc/scripts/check_image/elfcheck.py -h | --help
 
 Checks the machine code of images that are built (pok.elf, part.elf, hv.elf),
 as the build does after every link, and writes the report of each image next to
@@ -1115,13 +1120,13 @@ Options:
 How to run it, from the top-level directory, for the image of make mutex:
 
     docker run --rm --user $(id -u):$(id -g) -v "$PWD:$PWD" -w "$PWD" \\
-        chpok-build python3 misc/scripts/elfcheck.py \\
+        chpok-build python3 misc/scripts/check_image/elfcheck.py \\
         build/x86_64-qemu/jetos/examples/mutex/pok.elf
 
 The build image (chpok-build) has the tools that it needs, llvm-objdump and
 llvm-symbolizer of LLVM %s. With them on the PATH, it runs without Docker:
 
-    python3 misc/scripts/elfcheck.py \\
+    python3 misc/scripts/check_image/elfcheck.py \\
         build/x86_64-qemu/jetos/examples/mutex/pok.elf
 
 Exit status: 0 if every image is as it should be, 1 if one isn't (the messages
@@ -1146,8 +1151,8 @@ def wrong_command(arguments):
 def main(arguments):
     """Checks images by hand, as HELP says. The files that an image is made of
     are looked for from the top-level directory, in which it was linked."""
-    # misc/scripts/toolchain.py imports this module.
-    import toolchain
+    # toolchain.py imports this module.
+    from toolchain import toolchain
     if '-h' in arguments or '--help' in arguments:
         sys.stdout.write(HELP % toolchain.LLVM_VERSION)
         return 0
@@ -1156,7 +1161,8 @@ def main(arguments):
         return 2
     problem = wrong_command(arguments)
     if problem is not None:
-        sys.stderr.write('elfcheck: %s (see misc/scripts/elfcheck.py --help)\n'
+        sys.stderr.write('elfcheck: %s (see '
+                         'misc/scripts/check_image/elfcheck.py --help)\n'
                          % problem)
         return 2
     status = 0

@@ -69,11 +69,9 @@ all:
 else
 all: $(IMAGE) $(DIR)/GDB_commands
 
-# What an image is made and checked with.
-CHECKS := $(addprefix $(SCRIPTS)/,toolchain.py elfcheck.py constructs.py)
 LDSCRIPTS := $(ROOT)/jetos/bsps/$(BSP)/ldscripts
 DEPLOYMENT = echo "  GEN     $(@:$(ROOT)/%=%)"; mkdir -p $(@D); \
-	python3 $(SCRIPTS)/deployment.py
+	python3 $(SCRIPTS)/generate/deployment.py
 
 # The directories of headers and the macros of the files of the project: those
 # of the partitions and those of the kernel.
@@ -127,7 +125,7 @@ endef
 # comes first: deployment.py finds what doesn't agree with config.xml.
 define PARTITION_OBJECT
 $(DIR)/$(1)/$(basename $(notdir $(2))).o: $(2) $(PARTITION_SETTINGS) \
-		$(SCRIPTS)/toolchain.py | $(DIR)/$(1)/deployment.c
+		$(TOOLCHAIN) | $(DIR)/$(1)/deployment.c
 	@$$(call COMPILE,partition,$$($(1)_HEADERS))
 endef
 $(foreach p,$(PARTITIONS),$(eval $(call PARTITION,$(p))))
@@ -166,14 +164,13 @@ $(DIR)/GDB_commands: $(CONFIG) $(KERNEL_SETTINGS)
 STRIPPED := $(PARTITIONS:%=$(DIR)/%/part_stripped.elf)
 $(DIR)/sizes.c: $(STRIPPED) $(KERNEL_SETTINGS)
 	@$(DEPLOYMENT) archive $@ $(DIR)/partitions.bin $(STRIPPED)
-$(DIR)/sizes.o: $(DIR)/sizes.c $(KERNEL_SETTINGS) $(SCRIPTS)/toolchain.py
+$(DIR)/sizes.o: $(DIR)/sizes.c $(KERNEL_SETTINGS) $(TOOLCHAIN)
 	@$(call COMPILE,kernel,,$(KERNEL_DEFINES))
 	@$(TOOL) embed $(DIR)/partitions.bin $@
-$(DIR)/deployment.o: $(DIR)/deployment.c $(KERNEL_SETTINGS) \
-		$(SCRIPTS)/toolchain.py
+$(DIR)/deployment.o: $(DIR)/deployment.c $(KERNEL_SETTINGS) $(TOOLCHAIN)
 	@$(call COMPILE,kernel,,$(KERNEL_DEFINES))
 $(DIR)/coverage.o: $(ROOT)/jetos/kernel/coverage/coverage.c \
-		$(KERNEL_SETTINGS) $(SCRIPTS)/toolchain.py
+		$(KERNEL_SETTINGS) $(TOOLCHAIN)
 	@$(call COMPILE,coverage)
 $(IMAGE): $(OBJECTS) $(COUNTERS) $(KERNEL) $(LDSCRIPTS)/kernel.lds $(CHECKS)
 	@$(TOOL) link kernel -T $(LDSCRIPTS)/kernel.lds -o $@ $(DIR)/sizes.o \
@@ -187,7 +184,7 @@ endif
 # Running the project on the host, whose QEMU and GDB are used.
 #   run         in QEMU, with the console in the terminal (Ctrl-A X quits)
 #   run-tap     the same with a network card on tap0
-#               (misc/scripts/setup-tap_nobr.sh)
+#               (misc/scripts/network_demo/setup-tap_nobr.sh)
 #   run-gdb     in QEMU, which waits for GDB on the second serial port
 #   debug-gdb   GDB for it, with all partitions (see "Debugging" in README.md)
 #   run-stopped in QEMU, which waits for GDB before the first instruction

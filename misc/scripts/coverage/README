@@ -1,0 +1,12 @@
+coverage: what the tests have run
+=================================
+
+    coverage_report.py  makes the report
+
+A system that is built with COVERAGE=1 counts which parts of its code run, and
+prints the counters on the console after the last test (jetos/kernel/coverage).
+The script reads them from the text of the console. The tools of LLVM then show
+which statements, branches and conditions have run. See "Coverage" in README.md.
+
+    make coverage       runs the tests and writes the report into
+                        build/coverage/x86_64-qemu

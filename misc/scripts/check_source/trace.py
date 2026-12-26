@@ -37,8 +37,8 @@
 # which misc/configs/docs/srqs.xsl uses for the links of the SRQ books.
 #
 # Usage (from any directory):
-#   python3 misc/scripts/trace.py --check [--no-strict] [--out DIR]
-#   python3 misc/scripts/trace.py --hlrdocs FILE BOOK
+#   python3 misc/scripts/check_source/trace.py --check [--no-strict] [--out DIR]
+#   python3 misc/scripts/check_source/trace.py --hlrdocs FILE BOOK
 #
 # Modified by Kirill Brazhnikov, 2026-12-05: the headers may write the
 # commands with @ as well as with \ (@hlrid, @llrref, ...) and a trace list
@@ -152,9 +152,9 @@
 # and so does a call without arguments; --check asks for the check.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from misc/docs/trace.py; the
-# directories of the new source tree; links are left out; the Doxyfiles say
-# which files are in which document, and a file of the code that is in none or
-# in two is an error.
+# directories of the new source tree and of the scripts; links are left out; the
+# Doxyfiles say which files are in which document, and a file of the code that
+# is in none or in two is an error.
 
 import argparse
 import collections
@@ -164,8 +164,8 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))))
 
 # The directories docs of the packages and of the libraries: their Doxyfiles say
 # which files each document reads; the books of the SRQs are there too.
@@ -855,9 +855,10 @@ def write_hlrdocs(headers, documents, book, path):
 
 
 HELP = """\
-Usage: python3 misc/scripts/trace.py --check [--no-strict] [--out DIR]
-       python3 misc/scripts/trace.py --hlrdocs FILE BOOK
-       python3 misc/scripts/trace.py -h | --help
+Usage: python3 misc/scripts/check_source/trace.py --check [--no-strict]
+               [--out DIR]
+       python3 misc/scripts/check_source/trace.py --hlrdocs FILE BOOK
+       python3 misc/scripts/check_source/trace.py -h | --help
 
 Checks the traceability SRQ - HLR - LLR of the requirements in the books (in the
 directories docs) and in the headers of the functions, see "Requirements
@@ -876,7 +877,7 @@ Options:
 
 How to run it, from the top-level directory (make docs-trace does it):
 
-    python3 misc/scripts/trace.py --check
+    python3 misc/scripts/check_source/trace.py --check
 """
 
 

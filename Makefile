@@ -82,7 +82,7 @@
 #   BSP=<board>          # target board: x86_64-qemu (default) or arm64-qemu
 #   NATIVE=1             # skip Docker, run everything on the host, with the
 #                        # LLVM on PATH, which must be the version of
-#                        # misc/scripts/toolchain.py
+#                        # misc/scripts/toolchain
 #   VERBOSE=0            # make run: show only the result of each test, not
 #                        # the output of the running test (VERBOSE=1, default)
 #   V=1                  # show the commands of the compiler and of the linker
@@ -276,7 +276,7 @@ ifdef NATIVE
 # The right tools.
 .PHONY: tools
 tools:
-	@python3 misc/scripts/toolchain.py version
+	@python3 misc/scripts/toolchain/toolchain.py version
 
 LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) hypervisor)
 .PHONY: $(LIBRARIES)
@@ -321,16 +321,18 @@ IMAGES := find $(patsubst $(ROOT)/%,%,$(LIST:%=$(OUT)/%)) \
 	-name corrupt -prune -o -name pok.elf -print -o -name part.elf \
 	-print -o -name hv.elf -print | sort
 
-# Their machine code with the lines of its source (misc/scripts/elfcheck.py),
+# Their machine code with the lines of its source (misc/scripts/check_image),
 # next to each image.
 objlist: $(PREPARE)
-	@$(INSIDE) '$(IMAGES) | xargs python3 misc/scripts/elfcheck.py --list \
+	@$(INSIDE) '$(IMAGES) | xargs \
+		python3 misc/scripts/check_image/elfcheck.py --list \
 		$(if $(filter 1,$(SANITIZE)),--sanitize) \
 		$(if $(filter 1,$(COVERAGE)),--coverage)'
 
-# How much of its stacks each of them needs (misc/scripts/stack_usage.py).
+# How much of its stacks each of them needs (misc/scripts/stack_usage).
 stack-report: $(PREPARE)
-	@$(INSIDE) '$(IMAGES) | xargs python3 misc/scripts/stack_usage.py'
+	@$(INSIDE) '$(IMAGES) | xargs \
+		python3 misc/scripts/stack_usage/stack_usage.py'
 
 # Running the tests needs qemu-system-x86_64 / qemu-system-aarch64 on the host.
 VERBOSE ?= 1
@@ -367,7 +369,8 @@ coverage:
 coverage-run: run
 	$(if $(WITH_GDB),@$(RUN_GDB_TEST))
 coverage-report: $(PREPARE)
-	@$(INSIDE) 'python3 misc/scripts/coverage_report.py $(BSP) $(LOGS)'
+	@$(INSIDE) 'python3 misc/scripts/coverage/coverage_report.py $(BSP) \
+		$(LOGS)'
 
 # The hypervisor (see README.md), for BSP: make hv builds the JetOS systems that
 # the configuration names, then hv.elf and qemu.sh in the directory of the

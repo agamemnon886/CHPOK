@@ -1,0 +1,20 @@
+generate: files made from config.xml
+====================================
+
+    deployment.py       makes the files; misc/make/project.mk calls it
+    config_reader.py    reads config.xml
+    config_data.py      the configuration that was read, as structures
+    template.py         fills in a template of misc/templates
+
+They make these files of a project, in build/<board>/<project>:
+
+    deployment.c        the configuration as C data, one file for the kernel
+                        and one for each partition
+    GDB_commands        tells GDB where it finds the partitions
+    partitions.bin      the images of all partitions in one file, and
+    sizes.c             the size of each
+
+The data goes from config.xml through config_reader.py into the structures of
+config_data.py. template.py then writes it into a template.
+
+    make mutex          makes the files of the example mutex

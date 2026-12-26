@@ -93,7 +93,7 @@
 #define UCHAR_MAX ((SCHAR_MAX * 2) + 1)
 
 #ifdef __CHAR_UNSIGNED__
-#error "A char is signed in JetOS (-fsigned-char, misc/scripts/toolchain.py)"
+#error "A char is signed in JetOS (-fsigned-char, misc/scripts/toolchain)"
 #endif
 
 /**

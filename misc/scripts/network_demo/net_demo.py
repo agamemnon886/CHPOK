@@ -33,8 +33,8 @@ import time
 import socket
 
 HELP = '''\
-Usage: python3 misc/scripts/net_demo.py --run
-       python3 misc/scripts/net_demo.py -h | --help
+Usage: python3 misc/scripts/network_demo/net_demo.py --run
+       python3 misc/scripts/network_demo/net_demo.py -h | --help
 
 The part of the example syspart-net-demo that runs on this computer: it sends
 packets to JetOS (192.168.56.101, port 10001), receives the answers and shows
@@ -49,7 +49,7 @@ network device tap0 (jetos/examples/syspart-net-demo/readme.txt). It needs
 PyQt5:
 
     sudo ifconfig tap0 192.168.56.1 && sudo ifconfig tap0 up
-    python3 misc/scripts/net_demo.py --run
+    python3 misc/scripts/network_demo/net_demo.py --run
 '''
 
 # Before PyQt5 is imported, which a computer may not have.

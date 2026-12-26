@@ -31,7 +31,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
 # tree; the files that the kernel and the hypervisor share are in libkernel.a,
-# no longer in a library of their own; libpok.a is four libraries now.
+# no longer in a library of their own; libpok.a is four libraries now; the
+# scripts are in directories by their purpose.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -63,7 +64,7 @@ SUFFIX := $(SUFFIX)$(if $(filter 1,$(COVERAGE)),-coverage)
 OUT ?= $(ROOT)/build/$(BSP)$(SUFFIX)
 LIB = $(OUT)/lib
 
-# The directories of headers of each component (misc/scripts/toolchain.py has
+# The directories of headers of each component (misc/scripts/toolchain has
 # their options and macros). coverage: jetos/kernel/coverage/coverage.c, which
 # is linked into the kernel. Of the headers of the libraries, the kernel sees
 # only the directory posix: others have the same names as its own (types.h,
@@ -89,9 +90,14 @@ USER_DIRS := $(USER_LIBS:%=jetos/libs/lib%) \
 
 # The scripts of the build. toolchain.py runs the tools of LLVM.
 SCRIPTS := $(ROOT)/misc/scripts
-TOOL := python3 $(SCRIPTS)/toolchain.py --arch=$(ARCH) \
+TOOL := python3 $(SCRIPTS)/toolchain/toolchain.py --arch=$(ARCH) \
 	$(if $(filter 1,$(SANITIZE)),--sanitize) \
 	$(if $(filter 1,$(COVERAGE)),--coverage)
+# What an object depends on, and what an image also depends on: if one of these
+# scripts changes, the objects or the images are made again.
+TOOLCHAIN := $(wildcard $(SCRIPTS)/toolchain/*.py)
+CHECKS := $(TOOLCHAIN) $(SCRIPTS)/check_source/constructs.py \
+	$(wildcard $(SCRIPTS)/check_image/*.py)
 # Python keeps its compiled scripts here, not next to the scripts.
 export PYTHONPYCACHEPREFIX := $(ROOT)/build/pycache
 

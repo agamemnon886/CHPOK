@@ -34,13 +34,14 @@
 #   writes makes the PDF;
 # - for a book of SRQS (<name>.xml in a directory docs), xmllint checks it
 #   against the DocBook 5 schema SRQS_RNG and resolves its XIncludes,
-#   misc/scripts/trace.py lists the HLRs and their documents for its links,
-#   and dblatex (settings in misc/configs/docs/srqs.xsl) makes the PDF.
+#   misc/scripts/check_source/trace.py lists the HLRs and their documents for
+#   its links, and dblatex (settings in misc/configs/docs/srqs.xsl) makes the
+#   PDF.
 # The packages and the libraries have such a directory docs each: a new one
 # only has to bring its own.
 # Each prints the number of its overfull lines. make docs-trace checks the
-# traceability with misc/scripts/trace.py, on the host (with TRACE_STRICT=0,
-# functions without requirements and SRQs without HLRs aren't errors).
+# traceability with the same script, on the host (with TRACE_STRICT=0, functions
+# without requirements and SRQs without HLRs aren't errors).
 # make docs builds every document, then checks the traceability. Each
 # component of DOC_COMPONENTS has two documents, made from the same
 # headers: its Software Requirements Document, <component>_SRD (the
@@ -49,9 +50,9 @@
 # (everything but the high level requirements); make docs-<component>
 # builds both.
 #
-# Modified by Kirill Brazhnikov, 2026-12-26: trace.py is in misc/scripts; it
-# finds the Doxyfiles and the books in the directories docs of the packages and
-# libraries.
+# Modified by Kirill Brazhnikov, 2026-12-26: trace.py is in
+# misc/scripts/check_source; it finds the Doxyfiles and the books in the
+# directories docs of the packages and libraries.
 
 DOCS_DIRS := $(wildcard jetos/*/docs jetos/*/*/docs hypervisor/docs \
 	hypervisor/*/*/docs)
@@ -93,7 +94,8 @@ $(SRQS_TARGETS): docs-%: $(PREPARE)
 	b=$(filter %/$*.xml,$(BOOKS)); echo "==== $$o.pdf"; \
 	xmllint --xinclude --noout --relaxng $(SRQS_RNG) $$b; \
 	xmllint --xinclude --output $$o/$*.xml $$b; \
-	python3 misc/scripts/trace.py --hlrdocs $$o/hlrdocs.xml $$b; \
+	python3 misc/scripts/check_source/trace.py \
+		--hlrdocs $$o/hlrdocs.xml $$b; \
 	dblatex -d --tmpdir=$$o/tex -p misc/configs/docs/srqs.xsl \
 		-P jetos.hlrdocs=$$PWD/$$o/hlrdocs.xml -o $$o.pdf \
 		$$o/$*.xml > $$o/dblatex.log 2>&1 || \
@@ -101,7 +103,7 @@ $(SRQS_TARGETS): docs-%: $(PREPARE)
 	echo "  $$(grep -c ^Overfull $$o/tex/$*.log) overfull lines"'
 
 docs-trace:
-	@python3 misc/scripts/trace.py --check \
+	@python3 misc/scripts/check_source/trace.py --check \
 		$(if $(filter 0,$(TRACE_STRICT)),--no-strict)
 
 clean-docs:

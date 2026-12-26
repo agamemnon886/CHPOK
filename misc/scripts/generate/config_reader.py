@@ -32,16 +32,17 @@
 # of a memory block: INPUT_OUTPUT is the memory of a device; it shows with -h
 # and --help, and when it is run, what it is for.
 #
-# Modified by Kirill Brazhnikov, 2026-12-26: misc/deployment.py imports it (its
-# help says so); moved from misc/arinc653_xml_conf.py; the comments name the
-# files by their new places.
+# Modified by Kirill Brazhnikov, 2026-12-26: deployment.py imports it (its help
+# says so); moved from misc/arinc653_xml_conf.py, with a name that says what it
+# does; the comments name the files by their new places.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 import sys
 
 HELP = '''\
-Usage: misc/scripts/deployment.py imports this module; it isn't run by itself.
+Usage: misc/scripts/generate/deployment.py imports this module; it isn't run by
+itself.
 
 It reads the configuration of a project and of its partitions (config.xml).
 
@@ -58,7 +59,7 @@ if __name__ == '__main__':
     sys.exit(0 if asked else 2)
 
 import ipaddr
-import chpok_configuration
+from generate import config_data
 
 def parse_bool(s):
     # this follows xsd:boolean
@@ -127,17 +128,17 @@ class ArincConfigParser:
             if "System" in part_root.find("Definition").attrib:
                 part_is_system = parse_bool(part_root.find("Definition").attrib["System"])
 
-            part_layout = chpok_configuration.PartitionLayout(part_name, part_is_system)
+            part_layout = config_data.PartitionLayout(part_name, part_is_system)
             partitions_layout.append(part_layout)
 
         return partitions_layout
 
     def parse(self, root):
         """
-        Returns chpok_configuration.Configuration object.
+        Returns config_data.Configuration object.
         """
 
-        conf = chpok_configuration.Configuration(self.arch)
+        conf = config_data.Configuration(self.arch)
 
         part_roots = root.find("Partitions").findall("Partition")
         part_ids = self.parse_partition_ids(part_roots)
@@ -253,19 +254,19 @@ class ArincConfigParser:
             slot = None
 
             if slot_type == "Spare":
-                slot = chpok_configuration.TimeSlotSpare(slot_duration)
+                slot = config_data.TimeSlotSpare(slot_duration)
             elif slot_type == "Partition":
                 slot_partition = conf.get_partition_by_name(x.attrib["PartitionNameRef"])
                 slot_periodic_processing_start = parse_bool(x.attrib["PeriodicProcessingStart"])
 
-                slot = chpok_configuration.TimeSlotPartition(slot_duration,
+                slot = config_data.TimeSlotPartition(slot_duration,
                     slot_partition, slot_periodic_processing_start)
             elif slot_type == "Network":
-                slot = chpok_configuration.TimeSlotNetwork(slot_duration)
+                slot = config_data.TimeSlotNetwork(slot_duration)
             elif slot_type == "Monitor":
-                slot = chpok_configuration.TimeSlotMonitor(slot_duration)
+                slot = config_data.TimeSlotMonitor(slot_duration)
             elif slot_type == "GDB":
-                slot = chpok_configuration.TimeSlotGDB(slot_duration)
+                slot = config_data.TimeSlotGDB(slot_duration)
             else:
                 raise ValueError("unknown slot type %r" % slot_type)
 
@@ -278,7 +279,7 @@ class ArincConfigParser:
             port_max_message_size = parse_bytes(qp.attrib["MaxMessageSize"])
             port_max_nb_messages = int(qp.attrib["MaxNbMessage"])
 
-            port = chpok_configuration.QueueingPort(port_name, port_direction,
+            port = config_data.QueueingPort(port_name, port_direction,
                 port_max_message_size, port_max_nb_messages)
 
             if "Protocol" in qp.attrib:
@@ -294,7 +295,7 @@ class ArincConfigParser:
             port_max_message_size = parse_bytes(sp.attrib["MaxMessageSize"])
             port_refresh = parse_time(sp.attrib["Refresh"])
 
-            port = chpok_configuration.SamplingPort(port_name, port_direction,
+            port = config_data.SamplingPort(port_name, port_direction,
                 port_max_message_size, port_refresh)
 
             if "Protocol" in sp.attrib:
@@ -318,10 +319,10 @@ class ArincConfigParser:
                 connection_root.attrib["PartitionName"],
                 connection_root.attrib["PortName"])
 
-            return chpok_configuration.LocalConnection(connection_port)
+            return config_data.LocalConnection(connection_port)
 
         elif connection_root.tag == "UDP":
-            res = chpok_configuration.UDPConnection()
+            res = config_data.UDPConnection()
 
             #print('ipaddr: ', root.attrib['IP'])
             res.host = ipaddr.IPAddress(root.attrib["IP"])
@@ -335,7 +336,7 @@ class ArincConfigParser:
         if root is None:
             return None
 
-        res = chpok_configuration.NetworkConfiguration()
+        res = config_data.NetworkConfiguration()
 
         res.ip = ipaddr.IPAddress(root.attrib["IP"])
 

@@ -51,7 +51,7 @@
 # image of the kernel and that of the hypervisor have the whole of their
 # libraries, and no symbol may be in two libraries; moved from
 # misc/toolchain.py; the debug information has /src for the top-level directory
-# (it was /jetos).
+# (it was /jetos); the scripts are in directories by their purpose.
 
 import collections
 import os
@@ -60,11 +60,15 @@ import shlex
 import subprocess
 import sys
 
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 HELP = '''\
-Usage: python3 misc/scripts/toolchain.py --arch=ARCH [--sanitize | --coverage]
-               COMMAND
-       python3 misc/scripts/toolchain.py version
-       python3 misc/scripts/toolchain.py -h | --help
+Usage: python3 misc/scripts/toolchain/toolchain.py --arch=ARCH
+               [--sanitize | --coverage] COMMAND
+       python3 misc/scripts/toolchain/toolchain.py version
+       python3 misc/scripts/toolchain/toolchain.py -h | --help
 
 Runs a tool of LLVM with the options that this file has for each component. The
 Makefiles of the build (misc/make) call it for every file; it isn't needed by
@@ -111,8 +115,8 @@ OBJCOPY = 'llvm-objcopy'
 # in the names of the files that __FILE__ gives and that the debug information
 # has. The objects then don't depend on the place of the source tree. GDB gets
 # the real name from the GDB_commands of the build (set substitute-path).
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))))
 MAPPED_ROOT = '/src'
 
 # The target of the C and assembly files: a bare-metal triple, and the
@@ -176,7 +180,7 @@ DEBUG = ('-g -gdwarf-5 -ffile-prefix-map=%s/=%s/ -ffile-compilation-dir=%s'
          % (ROOT, MAPPED_ROOT, MAPPED_ROOT))
 
 # The stack that each function uses is written next to its object (.su). What a
-# whole image needs of its stacks, misc/scripts/stack_usage.py works out.
+# whole image needs of its stacks, misc/scripts/stack_usage works out.
 STACK_USAGE = '-fstack-usage'
 
 # The most bytes of the stack that a function itself may use, by the components
@@ -390,7 +394,7 @@ def read_words(words, options):
         if option is None:
             if word.startswith('-'):
                 raise UseError('a Makefile may not give the option %s: the '
-                               'options are in misc/scripts/toolchain.py'
+                               'options are in misc/scripts/toolchain'
                                % word)
             files.append(word)
         elif word == option:
@@ -454,7 +458,7 @@ def check_files(component, objects):
     """Raises CheckError for a source of the objects, or a header of them, with
     a construct that the code doesn't use, or, in the hypervisor, with another
     licence than it may have."""
-    import constructs
+    from check_source import constructs
     names = sorted({name for o in objects for name in files_of(o)})
     found = [message for name in names if name.endswith(('.c', '.h'))
              for message in constructs.problems_in(name, ROOT)]
@@ -463,7 +467,8 @@ def check_files(component, objects):
                   for message in constructs.licence_problems(name, ROOT)]
     if found:
         raise CheckError('constructs that the code doesn\'t use '
-                         '(misc/scripts/constructs.py):\n' + '\n'.join(found))
+                         '(misc/scripts/check_source/constructs.py):\n' +
+                         '\n'.join(found))
 
 
 def make_library(build, words):
@@ -491,7 +496,7 @@ WHOLE_ARCHIVE = ('--whole-archive', '--no-whole-archive')
 
 def link_image(build, words):
     """link: links an image and checks its machine code."""
-    import elfcheck
+    from check_image import elfcheck
     component, words = component_in(words)
     values, files = read_words([w for w in words if w not in WHOLE_ARCHIVE],
                                ('-T', '-o'))
@@ -520,7 +525,7 @@ def link_image(build, words):
         found = [str(e)]
     if found:
         raise CheckError('the machine code of %s isn\'t the expected one '
-                         '(misc/scripts/elfcheck.py):\n%s'
+                         '(misc/scripts/check_image/elfcheck.py):\n%s'
                          % (relative(image), '\n'.join(found)))
 
 

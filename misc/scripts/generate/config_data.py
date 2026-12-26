@@ -33,9 +33,9 @@
 # a device (is_device), at its physical address; it shows with -h and --help,
 # and when it is run, what it is for.
 #
-# Modified by Kirill Brazhnikov, 2026-12-26: misc/deployment.py imports it (its
-# help says so); moved from misc/chpok_configuration.py; the comments name the
-# files by their new places.
+# Modified by Kirill Brazhnikov, 2026-12-26: deployment.py imports it (its help
+# says so); moved from misc/chpok_configuration.py, with a name that says what
+# it has; the comments name the files by their new places.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -57,8 +57,8 @@ import math
 import string
 
 HELP = '''\
-Usage: misc/scripts/arinc653_xml_conf.py and misc/scripts/deployment.py import
-this module; it isn't run by itself.
+Usage: config_reader.py and deployment.py in misc/scripts/generate import this
+module; it isn't run by itself.
 
 It has the configuration of a project as objects, from which the templates in
 misc/templates make deployment.c.

@@ -41,8 +41,6 @@ DIR := $(OUT)/$(patsubst $(ROOT)/%/,%,$(dir $(CONFIG_PATH)))
 IMAGE := $(DIR)/hv.elf
 HYPERVISOR := $(ROOT)/hypervisor
 LDSCRIPT := $(HYPERVISOR)/bsps/$(BSP)/ldscripts/hv.lds
-CHECKS := $(addprefix $(SCRIPTS)/,toolchain.py elfcheck.py constructs.py) \
-	$(HYPERVISOR)/scripts/hvcrc.py
 
 all: $(IMAGE)
 
@@ -59,16 +57,16 @@ $(DIR)/hv_config.c $(DIR)/hv_images.S $(wildcard $(DIR)/*.bin): $(GENERATED)
 -include $(GENERATED).d
 
 # hv_images.S includes the images of the VMs, and on arm64 their device trees.
-$(DIR)/hv_config.o: $(DIR)/hv_config.c $(SCRIPTS)/toolchain.py
+$(DIR)/hv_config.o: $(DIR)/hv_config.c $(TOOLCHAIN)
 	@$(call COMPILE,hypervisor)
-$(DIR)/hv_images.o: $(DIR)/hv_images.S $(wildcard $(DIR)/*.bin) \
-		$(SCRIPTS)/toolchain.py
+$(DIR)/hv_images.o: $(DIR)/hv_images.S $(wildcard $(DIR)/*.bin) $(TOOLCHAIN)
 	@$(call COMPILE,hypervisor)
 -include $(DIR)/hv_config.d $(DIR)/hv_images.d
 
 # hvcrc.py writes the CRC of the image into it.
 OBJECTS := $(DIR)/hv_config.o $(DIR)/hv_images.o
-$(IMAGE): $(OBJECTS) $(LIB)/libhv.a $(LDSCRIPT) $(CHECKS)
+$(IMAGE): $(OBJECTS) $(LIB)/libhv.a $(LDSCRIPT) $(CHECKS) \
+		$(HYPERVISOR)/scripts/hvcrc.py
 	@$(TOOL) link hypervisor -T $(LDSCRIPT) -o $@ \
 		--whole-archive $(LIB)/libhv.a --no-whole-archive $(OBJECTS)
 	@python3 $(HYPERVISOR)/scripts/hvcrc.py $@

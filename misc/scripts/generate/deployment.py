@@ -19,7 +19,7 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: ported from misc/SConscript_base
 # and misc/SConscript_partition, whose Python code made these files in SCons;
 # moved from misc/deployment.py; the help shows the arguments of each command
-# with it.
+# with it; the scripts are in directories by their purpose.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -30,9 +30,13 @@ import os
 import shutil
 import sys
 
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 HELP = '''\
-Usage: python3 misc/scripts/deployment.py COMMAND
-       python3 misc/scripts/deployment.py -h | --help
+Usage: python3 misc/scripts/generate/deployment.py COMMAND
+       python3 misc/scripts/generate/deployment.py -h | --help
 
 Makes the files of a project that its configuration gives. The Makefiles of the
 build (misc/make/project.mk) call it; it needs the packages of the build image.
@@ -73,16 +77,15 @@ if __name__ == '__main__':
 import jinja2
 from lxml import etree
 
-import arinc653_xml_conf
-import chpok_configuration
-import template_generation
-import toolchain
+from generate import config_data
+from generate import config_reader
+from generate import template
+from toolchain import toolchain
 
 TEMPLATES = os.path.join(toolchain.ROOT, 'misc', 'templates')
 # The scripts that these files depend on.
 SCRIPTS = [os.path.abspath(module.__file__) for module in (
-    sys.modules[__name__], arinc653_xml_conf, chpok_configuration,
-    template_generation)]
+    sys.modules[__name__], config_reader, config_data, template)]
 
 XINCLUDE = '{http://www.w3.org/2001/XInclude}include'
 
@@ -134,19 +137,17 @@ def make_kernel(arch, config, output, directories):
     """kernel: deployment.c of the kernel."""
     tree, files = read_config(config)
     check_partitions(files, directories)
-    conf = arinc653_xml_conf.ArincConfigParser(arch).parse(tree)
+    conf = config_reader.ArincConfigParser(arch).parse(tree)
     used = set()
-    text = template_generation.render(TEMPLATES, 'deployment_kernel',
-                                      {'conf': conf}, used)
-    write(output, template_generation.generate_title_c_no_track + text, files,
-          used)
+    text = template.render(TEMPLATES, 'deployment_kernel', {'conf': conf}, used)
+    write(output, template.generate_title_c_no_track + text, files, used)
 
 
 def make_partition(arch, system, config, output):
     """partition: deployment.c of a partition."""
     tree, files = read_config(config)
-    conf = chpok_configuration.Configuration(arch)
-    arinc653_xml_conf.ArincConfigParser(arch).parse_partition(conf, tree)
+    conf = config_data.Configuration(arch)
+    config_reader.ArincConfigParser(arch).parse_partition(conf, tree)
     part = conf.partitions[0]
     if part.is_system and not system:
         raise ConfigError('a system partition (System="true"), which '
@@ -155,28 +156,26 @@ def make_partition(arch, system, config, output):
         raise ConfigError('SYSTEM_PARTITIONS in the Makefile names a partition '
                           'that isn\'t one (System="true")')
     used = set()
-    text = template_generation.render(TEMPLATES, 'deployment_user',
-                                      {'part': part}, used)
+    text = template.render(TEMPLATES, 'deployment_user', {'part': part}, used)
     write(output, text, files, used)
 
 
 def make_gdb_commands(arch, config, output, images):
     """gdb: the commands of GDB for a project."""
     tree, files = read_config(config)
-    conf = arinc653_xml_conf.ArincConfigParser(arch).parse(tree)
+    conf = config_reader.ArincConfigParser(arch).parse(tree)
     if len(images) != len(conf.partitions):
         raise ConfigError('%d partitions, but %d images'
                           % (len(conf.partitions), len(images)))
     used = set()
-    text = template_generation.render(TEMPLATES, 'GDB_commands', {
+    text = template.render(TEMPLATES, 'GDB_commands', {
         'conf': conf,
         'partition_build_dirs': [os.path.join(os.path.dirname(image), '')
                                  for image in images],
         # The names of the sources in the debug information.
         'mapped_root': toolchain.MAPPED_ROOT,
         'root': toolchain.ROOT}, used)
-    write(output, template_generation.generate_title_python_no_track + text,
-          files, used)
+    write(output, template.generate_title_python_no_track + text, files, used)
 
 
 def make_archive(sizes, archive, images):

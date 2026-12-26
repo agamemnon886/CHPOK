@@ -1,0 +1,40 @@
+The scripts of the build
+========================
+
+Each directory has one job, and a README that says what its files do:
+
+    toolchain/      runs clang, ld.lld and the other tools of LLVM, with the
+                    options of each component
+    generate/       makes deployment.c and GDB_commands from the config.xml
+                    of a project
+    check_source/   checks the C files: forbidden constructs, requirements,
+                    headers of the functions
+    check_image/    checks the machine code of an image after its link
+    stack_usage/    works out how much of its stacks an image needs
+    coverage/       reports which code of the kernel and of libpok the tests
+                    have run
+    network_demo/   the part of the example syspart-net-demo that runs on the
+                    computer
+
+Who runs them
+-------------
+
+make does, so you rarely start one by hand:
+
+    make <example>        generate/deployment.py and toolchain/toolchain.py,
+                          which also runs check_source/constructs.py and
+                          check_image/elfcheck.py
+    make objlist          check_image/elfcheck.py --list
+    make stack-report     stack_usage/stack_usage.py
+    make coverage         coverage/coverage_report.py
+    make docs-trace       check_source/trace.py
+
+Every script shows with --help what it is for and how to run it.
+
+How the scripts use each other
+------------------------------
+
+    from check_image import elfcheck
+
+is like #include <check_image/elfcheck.h> in C. The functions of that file are
+then called elfcheck.<name>().

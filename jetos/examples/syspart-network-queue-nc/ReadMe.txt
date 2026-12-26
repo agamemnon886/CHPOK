@@ -1,5 +1,6 @@
 0. wireshark should be installed in the system
-1. run `./misc/scripts/setup-tap_nobr.sh 2` in the top-level directory
+1. run `./misc/scripts/network_demo/setup-tap_nobr.sh 2` in the top-level
+   directory
 2. run wireshark on tap0 (or `tshark -i tap0` for command-line interface)
 3. run this example by `make run-tap` in its directory
 4. In wireshark (or tshark) you will see 30 outgoing udp packets

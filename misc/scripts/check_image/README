@@ -1,0 +1,13 @@
+check_image: check of the machine code
+======================================
+
+    elfcheck.py     checks an image (pok.elf, part.elf, hv.elf)
+
+toolchain/toolchain.py runs it after every link. It stops the build if, for
+example, the image has an instruction that the options don't allow, or code
+that wasn't compiled from the sources of the tree. It also writes a report next
+to the image, <image>.objcode. See "The machine code" in README.md.
+
+    make objlist LIST=jetos/examples/mutex
+
+also writes the machine code under the lines of its source, <image>.lst.

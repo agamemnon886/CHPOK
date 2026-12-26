@@ -34,13 +34,13 @@
 	WHAT THIS FILE DOES
 
 	With COVERAGE=1, the compiler adds counters to the code of the kernel
-	and of libpok (the options are in misc/scripts/toolchain.py): at the
+	and of libpok (the options are in misc/scripts/toolchain): at the
 	start of each piece of the code, an instruction raises a counter in the
 	memory. For each decision with several conditions there are also bits,
 	which note how the conditions came out (MC/DC). The code only counts:
 	something has to bring the counters out of the system at the end. That
 	is this file. It prints them as text on the console, and
-	misc/scripts/coverage_report.py makes the report from that text.
+	misc/scripts/coverage makes the report from that text.
 
 	LLVM has a library for this, which writes the counters into a file when
 	a program ends. It isn't used: there are no files here, and the system
@@ -53,7 +53,7 @@
 
 	The kernel, the BSPs and the partitions know nothing of this file. The
 	linker connects it (--wrap=<function>, COVERAGE_LINK in
-	misc/scripts/toolchain.py): each call of jet_on_tick() in the kernel,
+	misc/scripts/toolchain): each call of jet_on_tick() in the kernel,
 	for example, goes to __wrap_jet_on_tick() below, which does its part and
 	then calls __real_jet_on_tick(), the function of the kernel. So no
 	source of the kernel is changed for the measurement, and its object
@@ -81,7 +81,7 @@
 	The report has to show what the tests have run, not what this file runs:
 
 	- this file is compiled without counters (the component "coverage" of
-	  misc/scripts/toolchain.py);
+	  misc/scripts/toolchain);
 	- it calls only functions of the kernel that run in every test anyway. A
 	  call of strcmp(), for example, would mark strcmp() as tested, although
 	  no test calls it: is_same() below does its work;
@@ -164,8 +164,8 @@
 */
 #define LINE_SIZE 128U
 /*
-	The CRC-32 of IEEE 802.3, which report.py computes with zlib: its
-	polynomial, with the bits in reverse order, and its value before the
+	The CRC-32 of IEEE 802.3, which coverage_report.py computes with zlib:
+	its polynomial, with the bits in reverse order, and its value before the
 	first byte.
 */
 #define CRC_POLYNOMIAL 0xedb88320U
@@ -321,8 +321,8 @@ static uint32_t crc_add(uint32_t crc, uint8_t byte)
 	The checksum of the code and the constants of a program. The text on the
 	console has only the numbers of the counters: which lines of which
 	source a counter belongs to is in the ELF file. With this checksum,
-	report.py finds the ELF file, and notices if the text is of another
-	build, whose counters would mean something else.
+	coverage_report.py finds the ELF file, and notices if the text is of
+	another build, whose counters would mean something else.
 */
 static uint32_t code_crc(const program_t *program)
 {
@@ -336,9 +336,9 @@ static uint32_t code_crc(const program_t *program)
 
 /*
 	The checksum of all sums of a program, also of those that are 0 and
-	aren't printed. A serial line can lose or change a character: report.py
-	computes the checksum of what it has read, and refuses the text if it
-	isn't the same.
+	aren't printed. A serial line can lose or change a character:
+	coverage_report.py computes the checksum of what it has read, and
+	refuses the text if it isn't the same.
 */
 static uint32_t values_crc(const program_t *program)
 {

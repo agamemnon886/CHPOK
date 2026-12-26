@@ -1,0 +1,11 @@
+stack_usage: how much of its stacks an image needs
+==================================================
+
+    stack_usage.py      works it out from the machine code of the image
+
+For each stack, it looks for the way through the calls of the functions that
+needs the most bytes. A stack that is too small is an error, and so is one whose
+need can't be worked out. The report is next to the image, <image>.stack. See
+"The stacks" in README.md.
+
+    make stack-report LIST=tests

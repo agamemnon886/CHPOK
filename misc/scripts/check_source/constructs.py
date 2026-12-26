@@ -30,14 +30,15 @@
 # return (_Noreturn), that a place isn't reached (__builtin_unreachable()), ...
 # If the promise is broken, the behaviour of the program is undefined, and no
 # warning, no trap and no test has to show it. The others change the options of
-# misc/scripts/toolchain.py for a part of the code (pragmas) or hide which
-# function is called (_Generic).
+# misc/scripts/toolchain for a part of the code (pragmas) or hide which function
+# is called (_Generic).
 #
-# misc/scripts/toolchain.py looks for them in every C file that is compiled into
-# a library or an image, generated ones included, and in every header that the
-# compiler has read for it, and stops the build. What the compiler itself
-# reports isn't looked for here: arrays of variable length (-Wvla), __DATE__ and
-# __TIME__ (-Wdate-time) and the attributes of C23 (-pedantic-errors).
+# misc/scripts/toolchain/toolchain.py looks for them in every C file that is
+# compiled into a library or an image, generated ones included, and in every
+# header that the compiler has read for it, and stops the build. What the
+# compiler itself reports isn't looked for here: arrays of variable length
+# (-Wvla), __DATE__ and __TIME__ (-Wdate-time) and the attributes of C23
+# (-pedantic-errors).
 #
 # Modified by Kirill Brazhnikov, 2026-12-25: it shows with -h and --help, and
 # when it is run, what it is for.
@@ -52,7 +53,8 @@ import re
 import sys
 
 HELP = '''\
-Usage: misc/scripts/toolchain.py imports this module; it isn't run by itself.
+Usage: misc/scripts/toolchain/toolchain.py imports this module; it isn't run by
+itself.
 
 It looks for the constructs of C that JetOS doesn't use, in every C file that
 the build compiles and in its headers. See "Building" in README.md.

@@ -111,7 +111,7 @@ SECTIONS
 	/*
 	 * The sections that aren't loaded: the debug information and the symbols.
 	 * The linker reports every section that this script doesn't name
-	 * (--orphan-handling=error, misc/scripts/toolchain.py): the compiler
+	 * (--orphan-handling=error, misc/scripts/toolchain): the compiler
 	 * makes none for exceptions (.eh_frame) or for notes.
 	 */
 	.debug_abbrev 0 : { *(.debug_abbrev) }

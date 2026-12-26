@@ -27,7 +27,7 @@
 #
 #   NAME       the name of the library
 #   COMPONENT  what its files are compiled as: kernel, hypervisor or user
-#              (misc/scripts/toolchain.py)
+#              (misc/scripts/toolchain)
 #   SOURCES    its C and assembly files, in the order that they have in the
 #              library
 #   PRIVATE    directories of headers that only this library may include
@@ -78,15 +78,15 @@ $(eval $(call KEPT,$(SETTINGS),$(PRIVATE) $(HEADERS_$(COMPONENT)) $(DEFINES)))
 $(eval $(call KEPT,$(CONTENTS),$(OBJECTS)))
 
 define OBJECT_RULE
-$(call OBJECT,$(1)): $(1) $(SETTINGS) $(SCRIPTS)/toolchain.py
+$(call OBJECT,$(1)): $(1) $(SETTINGS) $(TOOLCHAIN)
 	@$$(call COMPILE,$(COMPONENT),$$(abspath $$(PRIVATE)),$$(DEFINES))
 endef
 $(foreach source,$(SOURCES),$(eval $(call OBJECT_RULE,$(source))))
 
-$(LIBRARY): $(OBJECTS) $(CONTENTS) $(SCRIPTS)/constructs.py
+$(LIBRARY): $(OBJECTS) $(CONTENTS) $(SCRIPTS)/check_source/constructs.py
 	@$(TOOL) ar $(COMPONENT) $@ $(OBJECTS)
 
-# The headers of each object (HEADERS in misc/scripts/toolchain.py).
+# The headers of each object (HEADERS in misc/scripts/toolchain).
 -include $(OBJECTS:.o=.d)
 
 endif

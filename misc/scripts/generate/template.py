@@ -24,9 +24,10 @@
 # when it is run, what it is for.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: render() replaces the functions for
-# SCons (TemplateRender(), ...); misc/scripts/deployment.py calls it; moved from
-# misc/template_generation.py. The functions for the declarations of the system
-# calls are removed: the source tree has no generated files any more.
+# SCons (TemplateRender(), ...); deployment.py calls it; moved from
+# misc/template_generation.py, with a shorter name. The functions for the
+# declarations of the system calls are removed: the source tree has no generated
+# files any more.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
@@ -35,7 +36,8 @@ import sys
 import os
 
 HELP = '''\
-Usage: misc/scripts/deployment.py imports this module; it isn't run by itself.
+Usage: misc/scripts/generate/deployment.py imports this module; it isn't run by
+itself.
 
 It makes files from the templates in misc/templates (Jinja), for example the
 deployment.c of a project.

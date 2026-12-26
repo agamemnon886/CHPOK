@@ -40,7 +40,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the images and libpok.a are in
 # build/<board>-coverage; moved from tests/coverage/report.py; the report of
 # libpok is called libs, and the names of the files have more room in the
-# summary; libpok.a is four libraries now.
+# summary; libpok.a is four libraries now; the messages have the new name of the
+# script; the scripts are in directories by their purpose.
 
 import glob
 import json
@@ -52,9 +53,13 @@ import subprocess
 import sys
 import zlib
 
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 HELP = '''\
-Usage: python3 misc/scripts/coverage_report.py BOARD LOG...
-       python3 misc/scripts/coverage_report.py -h | --help
+Usage: python3 misc/scripts/coverage/coverage_report.py BOARD LOG...
+       python3 misc/scripts/coverage/coverage_report.py -h | --help
 
 Reports the coverage of the tests (statements, branches, MC/DC). Each LOG is a
 text file with the output of the console of a system that is built with
@@ -79,8 +84,8 @@ How to measure it on a board:
     make BSP=BOARD coverage-report LOGS="LOG..."
 '''
 
-import elfcheck
-from toolchain import MAPPED_ROOT, ROOT
+from check_image import elfcheck
+from toolchain.toolchain import MAPPED_ROOT, ROOT
 
 # The two reports.
 KERNEL, LIBRARY = 'kernel', 'libs'
@@ -274,7 +279,8 @@ def run(command, text=''):
     done = subprocess.run(command, input=text.encode(),
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if done.returncode != 0 or done.stderr:
-        sys.exit('report.py: %s: %s' % (command[0], done.stderr.decode()))
+        sys.exit('coverage_report.py: %s: %s'
+                 % (command[0], done.stderr.decode()))
     return done.stdout.decode()
 
 
@@ -296,13 +302,13 @@ def check_names(path):
                  '--no-inlines'],
                 ''.join('0x%x\n' % at for _, at in functions)).split()
     if len(lines) != len(functions):
-        sys.exit('report.py: %s: a function without a place' % path)
+        sys.exit('coverage_report.py: %s: a function without a place' % path)
     places = {}
     for (name, _), line in zip(functions, lines):
         line = os.path.normpath(line)
         if places.setdefault(name, line) != line:
-            sys.exit('report.py: %s: the counters of two functions have the '
-                     'same name, %s (%s and %s): rename one of them'
+            sys.exit('coverage_report.py: %s: the counters of two functions '
+                     'have the same name, %s (%s and %s): rename one of them'
                      % (path, name, places[name], line))
 
 
