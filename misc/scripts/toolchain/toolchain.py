@@ -51,7 +51,8 @@
 # image of the kernel and that of the hypervisor have the whole of their
 # libraries, and no symbol may be in two libraries; moved from
 # misc/toolchain.py; the debug information has /src for the top-level directory
-# (it was /jetos); the scripts are in directories by their purpose.
+# (it was /jetos); the scripts are in directories by their purpose, and leave no
+# compiled scripts (__pycache__) there.
 
 import collections
 import os
@@ -63,6 +64,9 @@ import sys
 # The directory misc/scripts: the lines "from ... import ..." below look there
 # for the other scripts, as #include does with the option -I of a C compiler.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
 
 HELP = '''\
 Usage: python3 misc/scripts/toolchain/toolchain.py --arch=ARCH

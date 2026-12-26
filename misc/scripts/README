@@ -30,7 +30,9 @@ make does, so you rarely start one by hand:
     make coverage         coverage/coverage_report.py
     make docs-trace       check_source/trace.py
 
-Every script shows with --help what it is for and how to run it.
+Every script shows with --help what it is for and how to run it. make keeps the
+scripts that Python has compiled in build/pycache. A script that is started by
+hand leaves none in the source tree.
 
 Python in the words of C
 ------------------------

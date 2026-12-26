@@ -41,7 +41,8 @@
 # build/<board>-coverage; moved from tests/coverage/report.py; the report of
 # libpok is called libs, and the names of the files have more room in the
 # summary; libpok.a is four libraries now; the messages have the new name of the
-# script; the scripts are in directories by their purpose.
+# script; the scripts are in directories by their purpose, and leave no compiled
+# scripts (__pycache__) there.
 
 import glob
 import json
@@ -56,6 +57,9 @@ import zlib
 # The directory misc/scripts: the lines "from ... import ..." below look there
 # for the other scripts, as #include does with the option -I of a C compiler.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
 
 HELP = '''\
 Usage: python3 misc/scripts/coverage/coverage_report.py BOARD LOG...

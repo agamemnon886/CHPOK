@@ -64,7 +64,8 @@
 # toolchain.py knows from the compiler which files were read. licence_problems()
 # finds a file that the hypervisor may not have; moved from misc/constructs.py;
 # the comments name the files by their new places; written anew in simple steps
-# with comments, for readers who know C better than Python.
+# with comments, for readers who know C better than Python; it leaves no
+# compiled scripts (__pycache__) in the source tree.
 
 import os
 import re
@@ -73,6 +74,9 @@ import sys
 # The directory misc/scripts: the lines "from ... import ..." below look there
 # for the other scripts, as #include does with the option -I of a C compiler.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
 
 from common import command_line
 

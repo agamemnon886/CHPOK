@@ -48,7 +48,7 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the images are in build/ and are
 # linked in the top-level directory; moved from misc/stack_usage.py; the
 # directories of the new source tree; the scripts are in directories by their
-# purpose.
+# purpose, and leave no compiled scripts (__pycache__) there.
 
 import bisect
 import collections
@@ -60,6 +60,9 @@ import sys
 # The directory misc/scripts: the lines "from ... import ..." below look there
 # for the other scripts, as #include does with the option -I of a C compiler.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
 
 from check_image import elfcheck
 

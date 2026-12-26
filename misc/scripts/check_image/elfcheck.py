@@ -56,7 +56,8 @@
 # two libraries define; the images are linked in the top-level directory. Each
 # library is read only once (a copy for each of its objects took up to 1 GB);
 # moved from misc/elfcheck.py; a source that is a link has the name of its file;
-# the scripts are in directories by their purpose.
+# the scripts are in directories by their purpose, and leave no compiled scripts
+# (__pycache__) there.
 
 import bisect
 import collections
@@ -71,6 +72,9 @@ import sys
 # The directory misc/scripts: the lines "from ... import ..." below look there
 # for the other scripts, as #include does with the option -I of a C compiler.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
 
 OBJDUMP = 'llvm-objdump'
 SYMBOLIZER = 'llvm-symbolizer'

@@ -19,7 +19,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: ported from misc/SConscript_base
 # and misc/SConscript_partition, whose Python code made these files in SCons;
 # moved from misc/deployment.py; the help shows the arguments of each command
-# with it; the scripts are in directories by their purpose.
+# with it; the scripts are in directories by their purpose, and leave no
+# compiled scripts (__pycache__) there.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -33,6 +34,9 @@ import sys
 # The directory misc/scripts: the lines "from ... import ..." below look there
 # for the other scripts, as #include does with the option -I of a C compiler.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
 
 HELP = '''\
 Usage: python3 misc/scripts/generate/deployment.py COMMAND
