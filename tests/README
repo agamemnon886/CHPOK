@@ -346,7 +346,9 @@ gdbserver
         while the system runs and during a 'next' which doesn't end, and
         that the system goes on after GDB detaches. gdb-multiarch runs in
         the build image (or on the host with NATIVE=1); QEMU runs on the
-        host.
+        host, with the GDB server on TCP port 8123. To run the test for
+        both boards at the same time, give one of them another port:
+        make BSP=arm64-qemu GDB_PORT=8223 gdb-test.
 
 hypervisor
         Not a JetOS project: configurations of the hypervisor
@@ -359,7 +361,8 @@ hypervisor
         restarts a VM, which boots again), bad-crc (the image passes the
         CRC check at boot, and a copy with one bit flipped stops with a
         CRC mismatch before any VM starts) and gdb (run_gdb_test.sh with
-        tests/gdbserver as a VM, HV_QEMU).
+        tests/gdbserver as a VM, HV_QEMU). They use the TCP ports 8160
+        and 8161; PORT=<port> chooses others.
 
 Some expected return codes come from public sources rather than the
 standard's text (see the comments in the tests); check them against

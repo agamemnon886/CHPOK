@@ -44,11 +44,13 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the image and the logs are in
 # build/ (OUT, SANITIZE); how QEMU runs the board is in the bsp.mk of the board
 # (tests/board.sh). With NATIVE=1, only the GDB that this script has started is
-# interrupted; the comments name the files by their new places.
+# interrupted; the comments name the files by their new places. The test stops
+# if its port is in use; before, GDB connected to whatever had it.
 #
 # Usage: tests/gdbserver/run_gdb_test.sh
 #   BSP       x86_64-qemu (default) or arm64-qemu
-#   GDB_PORT  TCP port of the GDB server (default 8123)
+#   GDB_PORT  TCP port of the GDB server (default 8123); tests that run at the
+#             same time need different ones
 #   TIMEOUT   seconds to wait for each step (default 90)
 #   NATIVE    1: run ${GDB:-gdb-multiarch} on the host
 #   VERBOSE   1: show the GDB and QEMU output (default 0)
@@ -77,6 +79,7 @@ elf=$build/pok.elf
 hv=${HV_QEMU:+-hv}
 log=$build/gdb-test$hv.log
 gdb_log=$build/gdb-test$hv-gdb.log
+qemu_log=$build/gdb-test$hv-qemu.log
 port=${GDB_PORT:-8123}
 timeout=${TIMEOUT:-90}
 verbose=${VERBOSE:-0}
@@ -94,19 +97,19 @@ if [ -n "${HV_QEMU:-}" ] && [ ! -f "$HV_QEMU" ]; then
 fi
 
 # Lines of a previous run mustn't be taken for this one's.
-rm -f "$log" "$gdb_log"
+rm -f "$log" "$gdb_log" "$qemu_log"
 
 # QEMU waits for GDB before it starts the system.
 if [ -n "${HV_QEMU:-}" ]; then
     HV_COM1="file:$log" HV_COM2="tcp:127.0.0.1:$port,server=on,wait=on" \
-        HV_COM3="file:$log.hypervisor" sh "$HV_QEMU" > /dev/null 2>&1 &
+        HV_COM3="file:$log.hypervisor" sh "$HV_QEMU" > "$qemu_log" 2>&1 &
 else
     $qemu -display none -serial "file:$log" \
         -serial "tcp:127.0.0.1:$port,server=on,wait=on" -kernel "$elf" \
-        > /dev/null 2>&1 &
+        > "$qemu_log" 2>&1 &
 fi
 qemu_pid=$!
-sleep 1
+wait_for_port $qemu_pid "$qemu_log" "$port" || exit 2
 
 if [ -n "${NATIVE:-}" ]; then
     (cd "$dir" && GDB_COMMANDS=$build/GDB_commands \

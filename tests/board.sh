@@ -11,9 +11,10 @@
 #   out    where make has built for it: OUT, which make gives, or else
 #          build/<board>, with SANITIZE=1 build/<board>-sanitize and with
 #          COVERAGE=1 build/<board>-coverage
+# and has the function wait_for_port.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
-# tree.
+# tree; wait_for_port.
 
 qemu=$(sed -n 's/^QEMU := //p' "$root/jetos/bsps/$bsp/bsp.mk" 2> /dev/null)
 if [ -z "$qemu" ]; then
@@ -30,3 +31,23 @@ suffix=
 [ "${SANITIZE:-0}" != 1 ] || suffix=-sanitize
 [ "${COVERAGE:-0}" != 1 ] || suffix=-coverage
 out=${OUT:-$root/build/$bsp$suffix}
+
+# Wait (polled 5 times a second, for at most $timeout seconds) until QEMU, the
+# process $1 with its messages in the file $2, says that it waits for a
+# connection on TCP port $3. If something else has the port, for example the
+# test of the other board, QEMU ends instead, and a client would connect to that
+# one: the function shows what QEMU says and returns 1.
+wait_for_port() {
+    ticks=0
+    while ! grep -aq 'waiting for connection' "$2" 2> /dev/null; do
+        if ! kill -0 "$1" 2> /dev/null \
+            || [ "$ticks" -ge $((timeout * 5)) ]; then
+            echo "$0: QEMU doesn't wait on TCP port $3; is it in use?" >&2
+            sed 's/^/    /' "$2" >&2
+            kill "$1" 2> /dev/null
+            return 1
+        fi
+        sleep 0.2
+        ticks=$((ticks + 1))
+    done
+}

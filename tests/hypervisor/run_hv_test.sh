@@ -32,7 +32,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the hypervisors and the logs are in
 # build/ (OUT, SANITIZE; see tests/board.sh); the directories of the new source
-# tree.
+# tree. The reset case fails if its port is in use; before, it connected to
+# whatever had it.
 #
 # Runs the hypervisor tests: each directory here holds a configuration
 # whose qemu.sh (made in build/ by make hv-test, or make hv
@@ -55,7 +56,8 @@
 #   NATIVE    passed on to run_gdb_test.sh
 #   SANITIZE  1: built with SANITIZE=1
 #   OUT       the directory of the build, if not build/<board>
-#   PORT      first TCP port used (default 8160)
+#   PORT      first of the two TCP ports used (default 8160); tests that run
+#             at the same time need different ones
 
 set -u
 
@@ -153,6 +155,7 @@ case_bad_mem() {
 
 case_reset() {
     start_qemu reset HV_COM2="tcp:127.0.0.1:$port,server=on,wait=on"
+    wait_for_port $qemu_pid "$build/qemu.out" "$port" || return 1
     python3 "$dir/monitor_reset.py" "$port" "$build/mon.log" "$timeout"
     result=$?
     stop_qemu
